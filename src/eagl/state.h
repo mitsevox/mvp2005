@@ -158,6 +158,7 @@ public:
     static const int DEFAULT_BASE_VERBOSITY;
 
     static void SetCurrentVertex(unsigned int format, unsigned int dataType);
+    static void GetCurrentVertex(unsigned int& format, unsigned int& dataType);
     // Marks the cache of GX state stale, so the next primitive sets everything again.
     static void InvalidateGlobalCachedState() { gStateInitialized = false; }
     static void SetAttributeFormat(int formatnumber, GCAttr attribute, GCCompCnt count,
