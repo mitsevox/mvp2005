@@ -26,11 +26,15 @@ public:
     virtual cPlayer* GetPlayer();
 };
 
-// The ratings part of a player, at player+0x588. In progress: only Get is known (player code).
+// The ratings part of a player, at player+0x588. Get is player code (0x8025416C); the names are
+// the player lane's.
 class cPlayerRatings {
 public:
-    // The player's rating number attribute (0x20: the signature animation set's id).
+    // The player's rating number attribute with the rating modifiers applied (0x20: the signature
+    // animation set's id).
     int Get(int attribute);
+
+    cPlayer* mPlayer;            // 0x0 the player they belong to
 };
 
 // What the choosers read of the bases cPlayer lists before its choose context: its primary base
@@ -47,7 +51,7 @@ public:
     int mInt488;                 // 0x488 unknown use: the pitching signature id when not fixed
     char mPad48C[0xFC];          // 0x48C not read here
     cPlayerRatings mRatings;     // 0x588
-    char mPad589[0x67];          // 0x589 not read here
+    char mPad58C[0x64];          // 0x58C not read here
 };
 
 // The player as the choosers read it. In progress: see cPlayerChooserView. Its own members start
