@@ -7,6 +7,7 @@
 
 #include "gamelib/tunables.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/animactor.h"
 
 // The game's random number generator. In progress: its code is outside the gameplay objects.
 class cRandomGenerator {
@@ -33,22 +34,38 @@ public:
 };
 
 // What the choosers read of the bases cPlayer lists before its choose context: its primary base
-// cPlayerActor (the scene pointer) and the ratings. In progress: a stand-in until the player
-// code's header declares cPlayer; its offsets are the target's, the bases between are padding.
-class cPlayerChooserView {
+// cPlayerActor (an animated actor, with the scene pointer) and the ratings. In progress: a
+// stand-in until the player code's header declares cPlayer; its offsets are the target's, the
+// bases between are padding.
+class cPlayerChooserView : public cAnimActor {
 public:
-    char mPad000[0x44C];         // 0x000 not read here
+    cPlayerChooserView();
+
+    char mPad360[0xEC];          // 0x360 not read here
     cScene* mScene;              // 0x44C
-    char mPad450[0x138];         // 0x450 not read here
+    char mPad450[0x38];          // 0x450 not read here
+    int mInt488;                 // 0x488 unknown use: the pitching signature id when not fixed
+    char mPad48C[0xFC];          // 0x48C not read here
     cPlayerRatings mRatings;     // 0x588
     char mPad589[0x67];          // 0x589 not read here
+
+    // The player's own signature id for celebrations, for the few players who have one
+    // (0x8024D9A0, player code); false for the rest.
+    bool GetSpecialSignature(int* signature);
 };
 
-// The player as the choosers read it. In progress: see cPlayerChooserView.
+// The player as the choosers read it. In progress: see cPlayerChooserView. Its own members start
+// at 0x5F8: the bases end at 0x5F4 and the class keeps cAnimActor's 8-byte alignment.
 class cPlayer : public cPlayerChooserView, public cChooseContext {
 public:
-    char mPad5F4[0x128];         // 0x5F4 not read here
+    char mPad5F8[0x110];         // 0x5F8 not read here
+    int mInt708;                 // 0x708 unknown use: above 1, the signature chooser skips the
+                                 //       ratings
+    char mPad70C[0x10];          // 0x70C not read here
     int mAnimFlags;              // 0x71C bit 0x800: weight lists use their fixed index
+    char mPad720[0x42C];         // 0x720 not read here
+    int mFixedBattingSignature;  // 0xB4C the batting signature id when the scene's kind is 1
+    int mFixedPitchingSignature; // 0xB50 the pitching signature id when the scene's kind is 1
 };
 
 class cAnimClip;
@@ -115,18 +132,18 @@ public:
     cChooser(unsigned int typeId) : cTunables(typeId) {}
 
     // Choose(choice, context, 0, b, c, 0) (0x80382D70).
-    virtual void Choose(cChoice* choice, cChooseContext* context, int b, int c);
+    virtual int Choose(cChoice* choice, cChooseContext* context, int b, int c);
     virtual int ChooserSlot12();
-    virtual int ChooserSlot13();
+    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context);
     virtual int ChooserSlot14();
     virtual int ChooserSlot15();
     virtual int ChooserSlot16();
-    // Picks an animation for the context's player into *choice.
-    virtual void Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
+    // Picks an animation for the context's player into *choice; returns Finish's answer.
+    virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
 protected:
-    // The shared end of every Choose (0x80382DB4).
-    void Finish(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
+    // The shared end of every Choose (0x80382DB4); returns what the chooser it hands on to returns.
+    int Finish(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 };
 
 #endif

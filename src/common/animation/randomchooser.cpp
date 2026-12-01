@@ -128,7 +128,7 @@ cTunables* cRandom::Create() {
 
 // The first call sums the weights; with one entry it is the choice, with equal weights each is
 // equally likely, else the pick is by weight.
-void cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) {
+int cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) {
     cPlayer* player = context->GetPlayer();
     cAssetWeightList* weights = &mWeights;
     int count = weights->mNumAssets;
@@ -171,5 +171,5 @@ void cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int
     }
     choice->mAsset = asset;
     choice->mBlend = 1.0f;
-    Finish(choice, player, a, b, c, d);
+    return Finish(choice, player, a, b, c, d);
 }

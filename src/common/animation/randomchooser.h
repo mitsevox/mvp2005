@@ -51,8 +51,8 @@ public:
     virtual unsigned int GetTypeId() { return 0x8EE57249; }
     virtual cTunables* Create();
     virtual int ChooserSlot12() { return 0; }
-    virtual int ChooserSlot13() { return 0; }
-    virtual void Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
+    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) { return 0; }
+    virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
     // "cRandom".
     static const char* sName;
