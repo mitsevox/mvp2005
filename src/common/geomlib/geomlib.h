@@ -116,6 +116,14 @@ inline void v4normalize(COORD4* v) {
     v->w *= scale;
 }
 
+// Multiplies *v by s.
+inline void v4scaleby(COORD4* v, float s) {
+    v->x *= s;
+    v->y *= s;
+    v->z *= s;
+    v->w *= s;
+}
+
 // v's x, y and z times s (w is dropped).
 inline GeomVec3 v4scale3(const COORD4& v, float s) {
     return GeomVec3(v.x * s, v.y * s, v.z * s);
@@ -146,6 +154,26 @@ struct GeomBox {
         mMax.x = centre.x + radius;
         mMax.y = centre.y + radius;
         mMax.z = centre.z + radius;
+    }
+
+    // Grows the box to enclose the point p. The same compare form as Enclose.
+    void EnclosePoint(const COORD4& p) {
+        if (!(mMin.x <= p.x)) mMin.x = p.x;
+        if (!(mMin.y <= p.y)) mMin.y = p.y;
+        if (!(mMin.z <= p.z)) mMin.z = p.z;
+        if (!(mMax.x >= p.x)) mMax.x = p.x;
+        if (!(mMax.y >= p.y)) mMax.y = p.y;
+        if (!(mMax.z >= p.z)) mMax.z = p.z;
+    }
+
+    // Grows the box by d on every side.
+    void Grow(float d) {
+        mMin.x -= d;
+        mMin.y -= d;
+        mMin.z -= d;
+        mMax.x += d;
+        mMax.y += d;
+        mMax.z += d;
     }
 
     // Grows the box to enclose a sphere. The same compare form as Enclose.
