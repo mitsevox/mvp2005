@@ -287,21 +287,23 @@ compare. Scratch functions, one per operator, compiled at `-Os -G0 -ffloat-store
 
 Without the flag, `bns`, `ble` and `bge` are what plain compares give; an inverted compare
 (`!(a <= b)`) gives `cror` + `bso`, `blt` or `bgt`, the same as a plain compare with the flag.
-Counted in the split asm, taking the first branch after each `fcmpu` (past any `cror`):
+Counted in the split asm with `tools/research/fcmpbranches.py` (its docstring has the rule: from
+each `fcmpu`, the first conditional branch, its `lr`/`ctr` forms included, before an `mfcr`, the next
+`fcmp` or an unconditional branch):
 
 | Object | `fcmpu` | ordered branches (`bso`, `bgt`, `blt`) | `bns`, `ble`, `bge` | `@sda21` |
 | --- | --- | --- | --- | --- |
-| ai_all | 854 | 685 | 0 | 0 |
-| batter_all | 548 | 493 | 0 | 0 |
-| fielder_all | 967 | 740 | 0 | 0 |
-| pitcher_all | 123 | 93 | 0 | 0 |
-| player_all | 266 | 190 | 0 | 0 |
+| ai_all | 854 | 689 | 0 | 0 |
+| batter_all | 548 | 497 | 0 | 0 |
+| fielder_all | 967 | 751 | 0 | 0 |
+| pitcher_all | 123 | 96 | 0 | 0 |
+| player_all | 266 | 193 | 0 | 0 |
 | runner_all | 296 | 241 | 0 | 0 |
-| animation_all | 852 | 689 | 0 | 0 |
+| animation_all | 852 | 693 | 0 | 0 |
 
 The other `fcmpu` are `==`/`!=` branches (`beq`, `bne`) and compares used as values (`mfcr`),
 which compile the same either way. So either the objects were built with `-ffast-math`, or,
-without it, EA wrote every one of these 3,131 ordered float-compare branches inverted and not one
+without it, EA wrote every one of these 3,160 ordered float-compare branches inverted and not one
 plain `>`, `<`, `>=` or `<=`. The first is the one taken. None of the objects reads small data
 through r13 (`-G0`). A single function's compare can't settle the flag on its own, for the same
 reason.
@@ -329,8 +331,8 @@ keeps its running total on the stack only with `-ffloat-store`. `fn_801D9730` (r
 global) reads it with `lis`/`lwz` only at `-G0`. `-ffast-math` decides which way GCC 2.95 branches
 on a float compare: without it, `if (x > a)` skips its body with `ble`, `if (x < a)` with `bge`,
 and `<=`/`>=` with `cror` and `bns`; with it, `>`/`<` skip with `cror` and `bso`, `<=`/`>=` with
-`bgt`/`blt`. Batter's 548 float compares are followed by 293 `bso` (counted as the branch an `fcmpu` decides; 294 as a raw mnemonic count), 164 `bgt`, 39 `blt` and 40
-`beq`, never `ble`, `bge` or `bns`, and `fn_801C6D2C` (three calls chosen by a value against 0.67
+`bgt`/`blt`. Batter's 548 float compares decide 294 `bso`, 164 `bgt`, 39 `blt`, 35 `beq` and 3 `bne`
+(`fcmpbranches.py`), never `ble`, `bge` or `bns`, and `fn_801C6D2C` (three calls chosen by a value against 0.67
 and 0.33) gets the target's branches only with `-ffast-math`. None of the three functions above
 changes with it. The `compiler` row for 0x801C19B4..0x801D9774 has the details.
 
