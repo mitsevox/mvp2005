@@ -618,6 +618,11 @@ public:
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
+    // Sets +0x918 to player and clears the point at +0x91C (gNoCoords) (0x8024D178). The list of
+    // a linear chooser passes the player itself when it places a player with fixed animations.
+    void Unk8024D178(cPlayer* player);
+    // Sets the point at +0x8F8 (0x8024D1A4). The same list passes a point ahead of the player.
+    void Unk8024D1A4(const COORD3& point);
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
@@ -678,7 +683,7 @@ public:
     float mFloat90C;            // 0x90C unknown use: 0 after Init
     int mInt910;                // 0x910 unknown use: 0 after Init
     int mInt914;                // 0x914 unknown use: 0 after Init
-    int mInt918;                // 0x918 unknown use: 0 after Init
+    cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; Unk8024D178 sets it
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
     int mInt928;                // 0x928 unknown use: 0 after Init
     int mInt92C;                // 0x92C unknown use: 15 after Init

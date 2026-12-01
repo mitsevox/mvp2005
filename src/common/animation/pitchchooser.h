@@ -11,6 +11,10 @@
 // In progress: a stand-in until what builds those objects is read.
 class cPlayerNode618 : public cLibNode {
 public:
+    // Returns +0x888 (0x80382BB8, library code outside the animation object): an angle in
+    // radians, which the linear chooser's list measures a heading against.
+    float GetHeading();
+
     char mPad0C[0x874];          // 0x00C not read here
     cScene* mScene;              // 0x880 the scene the pitch chooser reads
 };
