@@ -145,10 +145,19 @@ snd/cmn/saems.c:
 	.rodata     start:0x80609480 end:0x80609558
 	.data       start:0x8062505C end:0x806251B0
 
+snd/saemsamb.c:
+	.text       start:0x803A6B64 end:0x803A6D80
+
+snd/saemstimupdt.c:
+	.text       start:0x803A7B74 end:0x803A7BEC
+
 snd/cmn/salloc.c:
 	.text       start:0x803A7BEC end:0x803A81E0
 	.data       start:0x806251E0 end:0x806251E4
 	.bss        start:0x8069C870 end:0x8069C87C
+
+snd/sbadd.c:
+	.text       start:0x803A81E0 end:0x803A8438
 
 snd/cmn/sballoc.c:
 	.text       start:0x803A8438 end:0x803A84BC
@@ -168,31 +177,187 @@ snd/cmn/sbvalid.c:
 snd/cmn/scheckpo.c:
 	.text       start:0x803A8834 end:0x803A8860
 
+snd/sevent.c:
+	.text       start:0x803A8860 end:0x803A8BDC
+
 snd/cmn/smemcpy.c:
 	.text       start:0x803A8BDC end:0x803A8DD4
 
 snd/cmn/smemman.c:
 	.text       start:0x803A8DD4 end:0x803A914C
 
+snd/sover.c:
+	.text       start:0x803A914C end:0x803A9170
+
 snd/cmn/spitch.c:
 	.text       start:0x803A9170 end:0x803A9204
+
+snd/spoutlat.c:
+	.text       start:0x803A925C end:0x803A9294
+
+snd/srandom.c:
+	.text       start:0x803A9294 end:0x803A93D0
+
+snd/sresopat.c:
+	.text       start:0x803A93D0 end:0x803A9450
+
+snd/ssine.c:
+	.text       start:0x803A9830 end:0x803A98B0
+
+snd/sstcrtap.c:
+	.text       start:0x803AB13C end:0x803AB17C
 
 snd/cmn/sstgetpv.c:
 	.text       start:0x803AB278 end:0x803AB310
 	.rodata     start:0x80609600 end:0x8060960C
 
+snd/sstgetrp.c:
+	.text       start:0x803AB310 end:0x803AB388
+
+snd/ssthold.c:
+	.text       start:0x803AB3D8 end:0x803AB430
+
+snd/sstop.c:
+	.text       start:0x803AB480 end:0x803AB4E0
+
+snd/sstpmult.c:
+	.text       start:0x803AB56C end:0x803AB5C8
+
+snd/sstqreqi.c:
+	.text       start:0x803AB5C8 end:0x803AB5F4
+
+snd/sstsetgl.c:
+	.text       start:0x803AB858 end:0x803AB8A4
+
+snd/sststat.c:
+	.text       start:0x803AB8A4 end:0x803AB984
+
+snd/ssysserv.c:
+	.text       start:0x803AC7C4 end:0x803AC904
+
+snd/ssysveccsismutex.c:
+	.text       start:0x803AC904 end:0x803AC980
+
+snd/ssysreal.c:
+	.text       start:0x803AD994 end:0x803ADA2C
+
+snd/snddrv.c:
+	.text       start:0x803AE550 end:0x803B1320
+
+snd/slinkmix.c:
+	.text       start:0x803B14D0 end:0x803B1554
+
+snd/sx87d16.c:
+	.text       start:0x803B343C end:0x803B3494
+
 snd/cmn/sctrldry.cpp:
 	.text       start:0x803B3D60 end:0x803B3E18
+
+snd/sgetdata.c:
+	.text       start:0x803B3F60 end:0x803B3FE0
 
 snd/cmn/sgetpvol.c:
 	.text       start:0x803B3FE0 end:0x803B4074
 	.rodata     start:0x806099D8 end:0x806099E4
 
+snd/sgettag.c:
+	.text       start:0x803B4074 end:0x803B4160
+
+snd/slinklst.c:
+	.text       start:0x803B4330 end:0x803B445C
+
+snd/smemhigh.c:
+	.text       start:0x803B44C4 end:0x803B44E4
+
+snd/sndi_cos.c:
+	.text       start:0x803B44E4 end:0x803B457C
+
+snd/sndi_sin.c:
+	.text       start:0x803B457C end:0x803B4610
+
+snd/spantoaz.c:
+	.text       start:0x803B4610 end:0x803B4624
+
 snd/cmn/spatkey.c:
 	.text       start:0x803B4B40 end:0x803B4BEC
 
+snd/spktctoh.c:
+	.text       start:0x803B4BEC end:0x803B4C74
+
+snd/srrange.c:
+	.text       start:0x803B59A4 end:0x803B5A00
+
+snd/saramman.c:
+	.text       start:0x803B5A28 end:0x803B5DCC
+
+snd/sfft24.c:
+	.text       start:0x803B5DCC end:0x803B5E44
+
+snd/sfhpffir8.c:
+	.text       start:0x803B5E44 end:0x803B5F9C
+
+snd/sfir.c:
+	.text       start:0x803B6080 end:0x803B6428
+
+snd/sfir8.c:
+	.text       start:0x803B6428 end:0x803B6514
+
+snd/sflpf.c:
+	.text       start:0x803B6514 end:0x803B66CC
+
+snd/sfrsf.c:
+	.text       start:0x803B66CC end:0x803B6A08
+
+snd/sinit16.c:
+	.text       start:0x803B6A08 end:0x803B6A50
+
+snd/sinitut.c:
+	.text       start:0x803B6A50 end:0x803B6AB0
+
+snd/sinitxa.c:
+	.text       start:0x803B6AB0 end:0x803B6AF8
+
+snd/smixc.c:
+	.text       start:0x803B6AF8 end:0x803B6B28
+
+snd/supf.c:
+	.text       start:0x803B6B28 end:0x803B6C48
+
+snd/suplf.c:
+	.text       start:0x803B6C48 end:0x803B6D50
+
+snd/supmutf.c:
+	.text       start:0x803B6D50 end:0x803B6F14
+
+snd/supmutlf.c:
+	.text       start:0x803B6F14 end:0x803B70F0
+
+snd/supmutpf.c:
+	.text       start:0x803B70F0 end:0x803B7404
+
+snd/suppf.c:
+	.text       start:0x803B7404 end:0x803B75A8
+
+snd/supxaf.c:
+	.text       start:0x803B75A8 end:0x803B7700
+
+snd/supxalf.c:
+	.text       start:0x803B7700 end:0x803B7A94
+
+snd/supxapf.c:
+	.text       start:0x803B7A94 end:0x803B7D08
+
 snd/cmn/sattrdef.c:
 	.text       start:0x803B7D08 end:0x803B7DA0
+
+snd/sgparse.c:
+	.text       start:0x803B7DA0 end:0x803B7FA8
+
+snd/mtdecf.c:
+	.text       start:0x803B84CC end:0x803B9794
+
+snd/scrsfl.c:
+	.text       start:0x803B9794 end:0x803B9858
 
 eagl/device.cpp:
 	.text       start:0x803D7B40 end:0x803D7ED4

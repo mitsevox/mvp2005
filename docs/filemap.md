@@ -85,7 +85,9 @@ names and counts only).
 A checked head or tail places an edge of that file, but it does not prove what owns the MVP
 function on the other side of the edge: MVP's version of the file could have an extra function
 there. So an edge is graded `exact` only where two checks meet (one file's tail and the next
-file's head, or a static-init end), and `provisional` where only one side is checked. Each split
+file's head, or a static-init end), and `provisional` where only one side is checked. A unit
+imported whole and compiled byte-exact in place (`imported_units.tsv`) counts as one checked side:
+its start or end still needs the neighbouring file's own head or tail check to meet it. Each split
 unit has a `unit` row in `evidence.tsv` with its grades and the reason for each.
 
 realcore (EA's base libraries) so far: 27 files split in `splits.txt`, 4 from realfile, 13 from
@@ -109,6 +111,13 @@ EA SND's saems.c starts.
 rcmp (EA's movie and audio player, four libraries from one tree): 13 files, with 23 exact and 3
 provisional edges, placed from UEFA's map; FIFA 2005's map confirms some of them (each row says
 which).
+
+EA SND (libsndgcz.a): 55 more files beside the 16 imported from nfsmw, with 75 exact and 35
+provisional edges, each placed by both maps at the same addresses. The maps give no directory, so
+these sit in snd/ rather than nfsmw's snd/cmn/. Ten checked map objects are left out: six are the
+imported files themselves; sstrmdry.o and sstvol.o claim the same identical code; the maps disagree
+on where ssys.o starts; and the maps' smemcpy.o matches realcore's memcopy.cpp at 0x803FFA60, not
+SND's own copy, which the import already placed at 0x803A8BDC.
 
 ## What this means for matching
 
