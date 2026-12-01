@@ -24,13 +24,7 @@ class cRandomGenerator;
 class cDefStrategyMgr;
 class cPlayer;
 class cPitcherAI;
-
-// The record at +0x3A4 of what the scene's +0x700 points to. In progress: its type and every
-// other member are unknown.
-struct cSceneUnk3A4 {
-    char mPad0[0x128];           // 0x000 layout unknown
-    int mInt128;                 // 0x128 unknown use: the signature chooser compares it with 5
-};
+class cBatterAI;
 
 // The 0xE64-byte records the scene's +0x6F8 object lists at its +0x14, one per team index (the
 // player's +0x708). In progress: every other member is unknown.
@@ -51,7 +45,7 @@ struct cSceneUnk6F8 {
 // (0x801A11B0, constructor 0x8017A430). In progress: every other member is unknown.
 struct cSceneUnk700 {
     char mPad0[0x3A4];           // 0x000 layout unknown
-    cSceneUnk3A4* mUnk3A4;       // 0x3A4
+    cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     char mPad3A8[0x8];           // 0x3A8 layout unknown
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
     char mPad3B4[0x10];          // 0x3B4 layout unknown
