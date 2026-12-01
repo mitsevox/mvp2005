@@ -292,6 +292,72 @@ void cTeamAttributeModifier::Set(int slot, int value)
     mDeltas.mValue[slot] = value;
 }
 
+// Builds the player's parts, counts it, makes sure the shared action pool exists, clears the
+// per-slot tables and resets the player for play.
+cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
+    : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
+      cPlayerPart580(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
+      mInt708(int708), mByte70C(byte70C), mPartA0C(this)
+{
+    gPlayerCount++;
+    mActions = 0;
+    InitPool();
+    for (int i = 0; i < 3; i++)
+        mNodes618[i] = 0;
+    for (int i = 0; i < 6; i++) {
+        mInt628[i] = 0;
+        mRec65C[i].mInt4 = 4;
+        mRec65C[i].mInt0 = 4;
+        mRec65C[i].mInt8 = 0;
+        mInt6A4[i] = 0;
+        mFloat6D4[i] = 1e13f;
+        mInt6EC[i] = 0;
+        mInt640[i] = 0;
+    }
+    mInt658 = 0;
+    mNodeAB8 = 0;
+    mIntB58 = 0;
+    mIntB5C = 0;
+    mIntB60 = 0;
+    Init();
+}
+
+// Frees what the player holds; the last player to go frees the action pool.
+cPlayer::~cPlayer()
+{
+    gPlayerCount--;
+    SetActions(0, 0);
+    if (mNodeAB8) {
+        delete mNodeAB8;
+        mNodeAB8 = 0;
+    }
+    if (gPlayerCount == 0) {
+        delete[] sActionPool;
+        sActionPool = 0;
+    }
+    for (int i = 0; i < 3; i++) {
+        if (mNodes618[i]) {
+            delete mNodes618[i];
+            mNodes618[i] = 0;
+        }
+    }
+}
+
+void cPlayer::InitPool()
+{
+    if (sActionPool == 0) {
+        sActionPool = new (0) cPlayerAction[80];
+        sActionPool[0].mPrev = 0;
+        for (int i = 0; i < 79; i++) {
+            sActionPool[i].mNext = sActionPool + i + 1;
+            sActionPool[i].mNext->mPrev = sActionPool + i;
+            sActionPool[i].mInt0C = 0;
+        }
+        sActionPool[79].mNext = 0;
+        sFreeActions = sActionPool;
+    }
+}
+
 // An actor of the given kind in scene, with nothing playing.
 cPlayerActor::cPlayerActor(int kind, cScene* scene) : cAnimActor(kind, scene), mScene(scene)
 {

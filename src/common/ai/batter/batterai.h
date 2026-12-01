@@ -11,12 +11,22 @@
 
 class cScene;
 
-// A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), built by fn_801D7918. In progress: the
-// name is ours; what it holds is not yet read.
+// A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), set up by fn_801D7918: nine entries,
+// each with two ints and a box given by two corners, looked up by a key from 2 to 10. In progress:
+// the name is ours; what the entries stand for is not yet read.
 class cBatterAIUnk8 {
 public:
-    char mPad0[0xD8];   // 0x00 layout unknown
+    // Nine entries each, looked up by a key from 2 to 10 (entry key - 2).
+    int mUnk0[9];       // 0x00 fn_801D7918 sets each to -1
+    int mUnk24[9];      // 0x24 fn_801D7918 sets the values 0 to 8 in a fixed order
+    COORD2 mUnk48[9];   // 0x48 one corner of each entry's box
+    COORD2 mUnk90[9];   // 0x90 the opposite corner
 
+    int Unk801D7998(COORD2 point);
+    int Unk801D7A3C(int key);
+    void Unk801D7A5C(int key, COORD2 a, COORD2 b);
+    void Unk801D7A88(int key, COORD2* a, COORD2* b);
+    void Unk801D7AB4(int key, int value);
     void Unk801D7AC4(cScene* scene);
 };
 
