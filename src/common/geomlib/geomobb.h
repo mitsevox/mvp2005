@@ -12,7 +12,7 @@ public:
     MATRIX4 mLocalMatrix;  // 0x060 the box's matrix before Transform
     MATRIX4 mMatrix;       // 0x0A0 the box's matrix, from Transform
     MATRIX4 mPrevMatrix;   // 0x0E0 mMatrix before the last Transform
-    MATRIX4 mMove;         // 0x120 worked out by Transform from mPrevMatrix and mMatrix
+    MATRIX4 mPrevInverse;  // 0x120 the inverse of mPrevMatrix, from Transform
     COORD4 mHalfSize;      // 0x160
     Geom* mChild;          // 0x170 a shape moved with the box, owned by it, or NULL
 
