@@ -20,6 +20,7 @@ class	cPlayerPartA0C	src/common/ai/player/player.h
 class	cPlayerRecord734	src/common/ai/player/player.h
 class	cPlayerRecordA0C	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
+class	cRecordA0CSub0C	src/common/ai/player/player.h
 class	cSceneUnk3A4	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSceneUnk700	src/common/ai/scenes/scene.h
@@ -99,6 +100,10 @@ symbol	Unk801CE9CC__9cBatterAI	0x801CE9CC
 symbol	Unk801CE9D8__9cBatterAI	0x801CE9D8
 symbol	Unk801CF1BC__9cBatterAI	0x801CF1BC
 symbol	Unk801D0288__9cBatterAI	0x801D0288
+symbol	Unk801D0294__16cBatterAIUnkPair	0x801D0294
+symbol	Unk801D02E0__16cBatterAIUnkPair	0x801D02E0
+symbol	Unk801D0314__16cBatterAIUnkPair	0x801D0314
+symbol	Unk801D0368__16cBatterAIUnkPair	0x801D0368
 symbol	Unk801D03FC__12cBatterAICPUP9cBatterAIP6cScene	0x801D03FC
 symbol	Unk801D043C__12cBatterAICPU	0x801D043C
 symbol	Unk801D0C30__12cBatterAICPU	0x801D0C30
