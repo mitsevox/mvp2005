@@ -5,6 +5,7 @@
 // (docs/filemap.md). Built inside player_all.cpp. Its start is the object's first function
 // (0x8023BD88); its end is open.
 #include "common/ai/player/player.h"
+#include "gamelib/gamelib.h"
 
 // x limited to lo..hi; x is evaluated up to three times.
 #define CLAMP(x, lo, hi) ((x) > (hi) ? (hi) : (x) < (lo) ? (lo) : (x))
@@ -289,4 +290,61 @@ int cTeamAttributeModifier::Adjust(int slot, int value, int side)
 void cTeamAttributeModifier::Set(int slot, int value)
 {
     mDeltas.mValue[slot] = value;
+}
+
+// An actor of the given kind in scene, with nothing playing.
+cPlayerActor::cPlayerActor(int kind, cScene* scene) : cAnimActor(kind, scene), mScene(scene)
+{
+    Init();
+}
+
+// Back to the origin with both animation records empty and no slot.
+void cPlayerActor::Init()
+{
+    cAnimActor::Init();
+    mAnim360.Reset();
+    mAnim3D4.Reset();
+    mInt448 = 0;
+    mInt450 = 0;
+    mInt454 = 0;
+    mSlot = -1;
+    mInt45C = -1;
+    mInt460 = -1;
+}
+
+// No animation chosen; the debug setting's animation when one is forced.
+void cPlayerAnim::Reset()
+{
+    mNameHash = HashString("", 0);
+    mBits24 = 0;
+    mInt28 = 0;
+    mInt2C = 0;
+    mInt30 = 72;
+    mInt34 = 200;
+    mBits38a = 0;
+    mBits38b = 0;
+    mBits38c = 0;
+    mAnim = NO_ANIM;
+    mFlag3C0 = 0;
+    if (gForceAnim)
+        mAnim = gForcedAnim;
+    mFlag3C1 = 0;
+    mFlag3C2 = 0;
+    mFlag3C3 = 0;
+    mFlag3C4 = 0;
+    mFlag3C5 = 0;
+    mBits3C = 0;
+    mInt40 = 0;
+    mInt44 = 0;
+    mInt48 = 0;
+    mInt4C = 0;
+    mInt50 = 0;
+    mInt54 = 0;
+    mInt58 = 0;
+    mInt64 = 0;
+    mInt68 = 0;
+    mInt5C = 0;
+    mInt60 = 0;
+    mInt6C = 0;
+    mInt70 = 0;
 }

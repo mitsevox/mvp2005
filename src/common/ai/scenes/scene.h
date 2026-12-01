@@ -6,6 +6,20 @@
 #ifndef SCENE_H
 #define SCENE_H
 
+#include "realcore/realmath.h"
+
+// The ballpark's collision geometry as the AI sees it. The class and member names are ours.
+// In progress: only the ray test fielder code calls is declared.
+class cCollider {
+public:
+    // Casts a ray between the points from and to and returns the first hit in hit, in inches. The
+    // other outputs are unknown; the fielder reads none of them.
+    void CastRay(const COORD3* from, const COORD3* to, float*, COORD3* hit, COORD3*, float*, float*,
+                 float);
+
+    void* mUnk0;  // 0x0 passed on to the ray test (0x802C0888); what it points to is unknown
+};
+
 class cRandomGenerator;
 
 // The record at +0x3A4 of what the scene's +0x700 points to. In progress: its type and every
@@ -25,7 +39,9 @@ class cScene {
 public:
     char mPad0[0x554];           // 0x000 layout unknown
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
-    char mPad558[0x19C];         // 0x558 layout unknown
+    char mPad558[0x164];         // 0x558 layout unknown
+    cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
+    char mPad6C0[0x34];          // 0x6C0 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     char mPad6F8[0x8];           // 0x6F8 layout unknown
