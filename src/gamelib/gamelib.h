@@ -20,7 +20,4 @@ void* operator new[](unsigned int size, cMemHeap* heap);
 // up to the terminating zero.
 unsigned int HashString(const char* str, int len);
 
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
 #endif

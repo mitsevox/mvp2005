@@ -5,4 +5,5 @@
 // substitutionmgr, umpireai (docs/filemap.md "The gameplay objects"). Files not yet written in C
 // are left out, so the unit stays unlinked until every file is here.
 // Extent: .text from 0x80176620 to 0x801C19B4, between two static-initializer ends.
+#include "common/geomlib/geomlib.h"
 #include "common/ai/physics/ball.cpp"

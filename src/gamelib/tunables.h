@@ -9,6 +9,7 @@
 
 // A tuning record. Each class passes its type id (HashString of its class name) to the
 // constructor and returns it from GetTypeId; the constructor adds the record to the game's list.
+// In progress: five virtuals are named by their vtable slot (Slot6..Slot10).
 class cTunables {
 public:
     cTunables(unsigned int typeId);
@@ -22,7 +23,7 @@ public:
     virtual cTunables* Create() = 0;
 
     // Five more virtuals, empty in the base (the last returns 0). What they are for is unknown;
-    // no matched class overrides them.
+    // cOutfieldStrategyCoords overrides Slot6 to reset its cached outfielder state.
     virtual void Slot6();
     virtual void Slot7();
     virtual void Slot8();
@@ -51,7 +52,7 @@ public:
 
     cTunables* Find(unsigned int typeId, const char* name);
     // The same with the name already hashed (HashString).
-    cTunables* Find(unsigned int typeId, unsigned int nameHash, int flags);
+    cTunables* Find(unsigned int typeId, unsigned int nameHash, int);
 };
 
 #endif
