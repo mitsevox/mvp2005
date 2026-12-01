@@ -66,7 +66,8 @@ class cScene;
 // only what pitcher code reads is declared.
 class cPitchMeter {
 public:
-    char mPad0[0x64];            // 0x000 layout unknown
+    char mPad0[0x64];            // 0x000 a cAnimClient base (its constructor builds one) and
+                                 //       more; layout unknown
     cScene* mScene;              // 0x064 the scene that holds it
 
     // Whether the size of the pitcher AI's +0x24 is no more than the "GoodAccuracyXlat" curve's
