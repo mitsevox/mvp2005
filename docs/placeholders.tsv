@@ -130,9 +130,14 @@ symbol	Slot8__23cOutfieldStrategyCoords	0x801E68F0
 symbol	GetUnk430__10cPitcherAI	0x8022F168
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
+symbol	GetUnk18__10cPitcherAI	0x80235AB8
+symbol	SetUnk18__10cPitcherAI	0x80235AC4
+symbol	ClearUnk18__10cPitcherAI	0x80235AD4
 symbol	GetUnk20__10cPitcherAI	0x80235BFC
 symbol	GetUnk8__10cPitcherAI	0x80235C68
 symbol	GetUnkC__10cPitcherAI	0x80235E28
+symbol	GetUnk4C__10cPitcherAIii	0x80235E34
+symbol	FindUnk4C__10cPitcherAIii	0x80235E44
 symbol	Slot8__16cPitcherTunables	0x802366AC
 symbol	Unk80242E28__7cPlayerf	0x80242E28
 symbol	Unk802491D8__7cPlayer	0x802491D8
