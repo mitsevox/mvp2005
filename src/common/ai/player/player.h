@@ -1,8 +1,11 @@
 // player.h: the classes defined in EA's player.cpp ("/mvp2004/source/common/ai/player/player.cpp",
 // the asserts' __FILE__). This header's own name and path are not in the binary. In progress: so
-// far only the attribute modifiers that open the file; cPlayer follows.
+// far the attribute modifiers that open the file and the animated body under cPlayer; cPlayer
+// follows.
 #ifndef PLAYER_H
 #define PLAYER_H
+
+#include "common/animation/animactor.h"
 
 // The 15 ratings a modifier can change, one per slot. Their order is EA's: the debug menu's
 // option ids list them as HOME_<name> and AWAY_<name> in this order.
@@ -106,6 +109,77 @@ public:
 
     void Reset();
     void Set(int slot, int value);
+};
+
+// The animation number that means none: one past the last animation.
+#define NO_ANIM 901
+
+// The debug setting that makes every player play one chosen animation, and that animation's number.
+extern int gForceAnim;
+extern int gForcedAnim;
+
+// A player's record of one animation: which animation (mAnim) and how it plays. In progress:
+// only what Reset sets is known.
+struct cPlayerAnim {
+    void Reset();
+
+    char mPad00[0x20];          // 0x00 unknown: not read by matched code
+    unsigned int mNameHash;     // 0x20 HashString of the animation's name
+    unsigned int mBits24 : 7;   // 0x24 unknown use: Reset clears it
+    unsigned int : 25;
+    int mInt28;                 // 0x28 unknown use: Reset clears it
+    int mInt2C;                 // 0x2C unknown use: Reset clears it
+    int mInt30;                 // 0x30 unknown use: Reset sets 72
+    int mInt34;                 // 0x34 unknown use: Reset sets 200
+    // 0x38 unknown use: Reset clears all three; the AI code reads mBits38b.
+    unsigned int mBits38a : 9;
+    unsigned int mBits38b : 3;
+    unsigned int mBits38c : 20;
+    unsigned int mAnim : 10;    // 0x3C the animation's number, NO_ANIM for none
+    // 0x3C unknown use: Reset clears them.
+    unsigned int mFlag3C0 : 1;
+    unsigned int mFlag3C1 : 1;
+    unsigned int mFlag3C2 : 1;
+    unsigned int mFlag3C3 : 1;
+    unsigned int mFlag3C4 : 1;
+    unsigned int mFlag3C5 : 1;
+    unsigned int mBits3C : 6;
+    unsigned int : 10;
+    // 0x40..0x70 unknown use: Reset clears them.
+    int mInt40;
+    int mInt44;
+    int mInt48;
+    int mInt4C;
+    int mInt50;
+    int mInt54;
+    int mInt58;
+    int mInt5C;
+    int mInt60;
+    int mInt64;
+    int mInt68;
+    int mInt6C;
+    int mInt70;
+};
+
+// The animated body every player is built on: the actor, two animation records and the object
+// that owns the player. The class name is ours; cPlayer is its only subclass.
+class cPlayerActor : public cAnimActor {
+public:
+    cPlayerActor(int kind, void* owner);
+
+    // Clears the actor and both animation records.
+    void Init();
+
+    cPlayerAnim mAnim360;   // 0x360 unknown use: Init resets it
+    cPlayerAnim mAnim3D4;   // 0x3D4 unknown use: Init resets it
+    int mInt448;            // 0x448 unknown use: Init clears it
+    void* mOwner;           // 0x44C the game object that made the player
+    int mInt450;            // 0x450 unknown use: Init clears it
+    int mInt454;            // 0x454 unknown use: Init clears it
+    int mSlot;              // 0x458 the player's slot (9 to 12 are the batter-runner and the
+                            //       runners, per the runner code), -1 for none
+    int mInt45C;            // 0x45C unknown use: Init sets -1
+    int mInt460;            // 0x460 unknown use: Init sets -1
 };
 
 #endif
