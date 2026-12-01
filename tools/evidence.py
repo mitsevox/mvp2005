@@ -6,7 +6,11 @@
 Each row has eight tab-separated columns; addresses are `0x` plus eight upper-case hex digits or
 `-`, with an exclusive end after the start; kinds and origins come from the lists below; edge
 claims (start_boundary, end_boundary) other than `-` appear only on function, data, unit, assembly and linker rows;
-no two rows share kind, start, end and subject (the file merges with git's union driver, .gitattributes)."""
+no two rows describe the same record: name, function, data, unit, assembly and linker rows with an address
+are keyed on kind, start and end, other rows on kind, start, end and subject. The file merges with git's union
+driver (.gitattributes); this check catches a row that two branches edited or renamed. It cannot see a row one
+branch deleted and the other edited (the union keeps it): the gate's comparison of a refreshed PR's added and
+removed lines against the reviewed head is the backstop for that."""
 from pathlib import Path
 import re
 import sys
@@ -21,6 +25,7 @@ KINDS={'name','function','data','unit-anchor','unit','type','field','external','
 ORIGINS={'target','signature','related','inferred'}
 EDGES={'exact','provisional','open','-'}
 EDGE_KINDS={'function','data','unit','assembly','linker'}
+ONE_PER_ADDRESS={'name','function','data','unit','assembly','linker'}
 ADDRESS=re.compile(r'0x[0-9A-F]{8}')
 
 
@@ -33,8 +38,10 @@ def check_text(text,name='evidence.tsv'):
     if not lines or lines[0].split('\t')!=COLUMNS:return problems+['%s: header row differs from %s'%(name,'\t'.join(COLUMNS))]
     first={}
     for number,line in enumerate(lines[1:],2):
-        key=tuple(line.split('\t')[:4])
-        if key in first:problems.append('%s:%d: same kind, start, end and subject as line %d (one row per record; a union merge keeps both sides of an edited row)'%(name,number,first[key]))
+        cells=line.split('\t')
+        # One row per address for these kinds; other kinds may share an extent and differ by subject.
+        key=tuple(cells[:3]) if cells[0] in ONE_PER_ADDRESS and cells[1:2]!=['-'] else tuple(cells[:4])
+        if key in first:problems.append('%s:%d: a second row for the same record as line %d (one row per record; a union merge keeps both sides of an edited row)'%(name,number,first[key]))
         else:first[key]=number
         where='%s:%d: '%(name,number);cells=line.split('\t')
         if len(cells)!=len(COLUMNS):problems.append(where+'%d columns, expected %d'%(len(cells),len(COLUMNS)));continue

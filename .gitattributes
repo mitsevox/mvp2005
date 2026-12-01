@@ -14,7 +14,10 @@ config/**/*.txt  text eol=lf
 config/**/*.tsv  text eol=lf
 
 # Evidence rows are appended by parallel PRs: a local merge keeps both sides instead of
-# conflicting. tools/evidence.py fails on two rows with the same kind, start, end and subject,
-# which is what a union merge leaves when two branches edit one row. GitHub's own merge and
-# update-branch button ignore merge drivers, so this helps only merges made with git.
+# conflicting. tools/evidence.py fails when two rows describe one record, which is what a union
+# merge leaves when two branches edit or rename one row. A row deleted on one side and edited on
+# the other comes back without a duplicate; the gate's comparison of a refreshed PR's added and
+# removed lines against its reviewed head catches that. GitHub's own merge and update-branch
+# button ignore merge drivers, so this helps only merges made with git. symbols.txt and
+# splits.txt stay out: their lines are edited in place, and a union would keep both versions.
 config/*/evidence.tsv merge=union
