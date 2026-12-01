@@ -8,6 +8,10 @@
 #include <string.h>
 #include "common/animation/animactor.h"
 
+// The base a runner's field slot stands for: -1 for the batter (9), 0 to 3 for slots 10 to 13,
+// else -1 (0x8014E310).
+int Unk8014E310(int slot);
+
 // The 15 ratings a modifier can change, one per slot. Their order is EA's: the debug menu's
 // option ids list them as HOME_<name> and AWAY_<name> in this order.
 enum {
@@ -284,6 +288,17 @@ public:
     // watch (0x8024FC94).
     void Unk8024FC94();
 
+    // When inactive: refreshes the batter's AI (0x801D865C), then hands over to Unk8024FAE0
+    // when the batter's AI's +0xF8 is set; otherwise watches the runner in slot (going to
+    // the base its slot stands for when mode is 1, else to its mTargetBase), clears the other records and
+    // stores active in mActive (0x8024F810).
+    void Unk8024F810(int active, int unused, int slot, int mode);
+
+    // When inactive: refreshes the batter's AI (0x801D865C), then watches each runner whose
+    // +0x58C part's Unk80254984 returns 1 (going to its mTargetBase, or to Unk80255028
+    // when the part's +0x08 is 0), storing active in mActive; clears the other records (0x8024FAE0).
+    void Unk8024FAE0(int active);
+
     cPlayer* mPlayer;               // 0x00 the player watching
     int mActive;                    // 0x04 0 after Reset
     cWatchedRunner mRunners[4];     // 0x08 slots 9 to 12
@@ -357,6 +372,16 @@ public:
     // Clears the part; Init calls it (0x802546E4).
     void Reset();
 
+    // Unknown; returns 0 or 1 (0x80254984).
+    int Unk80254984();
+
+    // Unknown; returns what 0x80258740 returns for the AI manager's +0x3B4 (0x80255028).
+    int Unk80255028();
+
+    // The base the player's slot stands for (Unk8014E310). An inline defined with the part's
+    // functions in playerpitcher.cpp, so earlier code calls its pooled copy (0x8035E318).
+    int Unk8035E318();
+
     cPlayer* mPlayer;       // 0x00 the player it belongs to
     unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
     unsigned int mFlag04_1 : 1;     //      unknown use: 0 after Reset
@@ -375,7 +400,7 @@ public:
     int mInt2C;             // 0x2C unknown use: -1 after Reset
     int mInt30;             // 0x30 unknown use: -1 after Reset
     int mInt34;             // 0x34 unknown use: -1 after Reset
-    int mInt38;             // 0x38 unknown use: -1 after Reset
+    int mTargetBase;        // 0x38 the base the runner is going to; -1 after Reset
     int mInt3C;             // 0x3C unknown use: -1 after Reset
     int mInt40;             // 0x40 unknown use: -1 after Reset
     int mInt44;             // 0x44 unknown use: 0 after Reset
