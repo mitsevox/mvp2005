@@ -15,6 +15,11 @@ class cPitcherAI;
 class cPitcherAIState;
 class cPitcherTunables;
 
+// The debug menu's "Specify Absolute Target and Speed" setting, and its "Pitch Speed", which
+// replaces the pitch's speed while the setting is on.
+extern int gSpecifyTargetAndSpeed;
+extern float gPitchSpeed;
+
 // In progress: the classes below are named for where they sit until what they hold is read.
 
 // One of the 11 entries of cPitcherAIUnkList (0x34 bytes, vtable 0x80660E48).
@@ -75,7 +80,7 @@ public:
     int mUnk8;                  // 0x008 0 on reset; other pitcherai.cpp code sets it
     int mUnkC;                  // 0x00C
     float mUnk10;               // 0x010
-    float mUnk14;               // 0x014
+    float mSpeed;               // 0x014 the pitch's speed; signed, and readers use its size
     int mUnk18;                 // 0x018 0 on reset
     int mUnk1C;                 // 0x01C
     COORD2 mUnk20;              // 0x020
@@ -94,6 +99,13 @@ public:
     void Clear();
     void Reset();
     void SetUnk8(int value);
+
+    // The pitch's speed, or the debug menu's while its "Specify Absolute Target and Speed" is on.
+    float GetSpeed() {
+        if (gSpecifyTargetAndSpeed)
+            return gPitchSpeed;
+        return mSpeed;
+    }
 };
 
 // The pitcher's AI, made by the AI manager (0x84 bytes, vtable 0x80660D80). It keeps the
@@ -115,8 +127,12 @@ public:
     bool UseStretch();
     COORD2 GetUnk28();
     bool IsWithin(const COORD2* v, float range);
+    bool IsOnEdge(const COORD2* v);
+    bool AreCloseOnEdge(const COORD2* a, const COORD2* b);
+    bool IsExtremeSpeed();
     int GetUnk430();
     void SetUnk60(int value);
+    float GetSpeed();
 };
 
 #endif
