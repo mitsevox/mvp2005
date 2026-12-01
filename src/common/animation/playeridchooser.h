@@ -52,7 +52,7 @@ public:
     virtual const char* GetName() { return sName; }
     virtual unsigned int GetTypeId() { return sTypeId; }
     virtual cTunables* Create();
-    virtual int ChooserSlot12() { return 0; }
+    virtual int ChooserSlot12(cChoice* choice, cChooseContext* context, int d) { return 0; }
     virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) { return 0; }
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
@@ -118,7 +118,7 @@ public:
     virtual const char* GetName() { return sName; }
     virtual unsigned int GetTypeId() { return 0x29505A6D; }
     virtual cTunables* Create();
-    virtual int ChooserSlot12() { return 0; }
+    virtual int ChooserSlot12(cChoice* choice, cChooseContext* context, int d) { return 0; }
     virtual int ChooserSlot13(cChoice* choice, cChooseContext* context);
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
     // Entry index's animation.
