@@ -160,17 +160,20 @@ public:
     void Unk801C97F4();
     void Unk801CB324();
     void Unk801CB344();
-    // Unread; named for their callers Unk801CB324, Unk801C97AC and Unk801C97F4.
+    // Unread; named for their callers Unk801CB324, Unk801C97AC, Unk801C97F4 and Unk801CEADC.
     void Unk801CB360();
     void Unk801C7F38(float value);
     void Unk801C8014(float value);
     float Unk801C8170();
     float Unk801C8240();
     void Unk801CB8B0(float value);
+    float Unk801CEB34();
+    float Unk801CF8CC(float value);
     void Unk801CE9CC();
     void Unk801CE9D8();
     COORD3 Unk801CEA44(int i);
     COORD3 Unk801CEA90(int i);
+    int Unk801CEADC();
     void Unk801D0288();
 };
 

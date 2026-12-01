@@ -25,6 +25,11 @@ add_relocations:
 - source: .init:0x80003160
   type: l
   target: lbl_806EFC40
+# Device::RemoveRenderContext loads the high half of gpCurrentContext's address early on its first
+# branch and stores through it at the end; dtk does not follow the register across the branches.
+- source: .text:0x803D80BC
+  type: ha
+  target: _Q212EAGLInternal13DevicePrivate.gpCurrentContext
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

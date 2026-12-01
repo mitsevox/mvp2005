@@ -123,6 +123,18 @@ void cBatterAICPU::Unk801D5F2C()
     }
 }
 
+// Sets mUnk44's two flags and its two floats at 0xC and 0x10 to 1, then its float at 0x4 to the
+// batter AI's Unk801CF8CC of the first of those.
+void cBatterAICPU::Unk801D63A8()
+{
+    mUnk44.mUnk0 = 1;
+    mUnk44.mUnk8 = 1;
+    mUnk44.mUnkC = 1.0f;
+    mUnk44.mUnk10 = 1.0f;
+    float value = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
+    mUnk44.mUnk4 = value;
+}
+
 // Clears mUnk44's first and third words.
 void cBatterAICPU::Unk801D67CC()
 {
