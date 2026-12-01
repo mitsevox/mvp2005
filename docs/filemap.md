@@ -106,6 +106,10 @@ vp6 (On2's VP6 video decoder): 28 files from libvp6decodez.a, with 53 exact and 
 edges, placed from UEFA's map alone (FIFA 2005 does not link it). Its last file, recon.c, ends where
 EA SND's saems.c starts.
 
+rcmp (EA's movie and audio player, four libraries from one tree): 13 files, with 23 exact and 3
+provisional edges, placed from UEFA's map; FIFA 2005's map confirms some of them (each row says
+which).
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:

@@ -389,6 +389,11 @@ cflags_realgraph = ["-O2"]
 # On2's VP6 video decoder as EA built it (libvp6decodez.a, mostly C) was built apart from the game:
 # -O2 with small data on, without -ffloat-store or -fno-strength-reduce (docs/compiler.md "vp6").
 cflags_vp6 = ["-O2"]
+# EA's movie and audio player libraries (librcmpz.a, librcmpavz.a, librcmpvdz.a, librcmpdecoderz.a,
+# one source tree) were built apart from the game: -O2 with small data on, without -ffloat-store or
+# -fno-strength-reduce, measured on rcmpdecoder and rcmpav; rcmp and rcmpvd are assumed to share
+# them (docs/compiler.md "rcmp").
+cflags_rcmp = ["-O2"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
@@ -417,6 +422,16 @@ def EaglLib(objects: List[Object]) -> Dict[str, Any]:
         "lib": "eagl",
         "mw_version": PRODG_VERSION,
         "cflags": [*cflags_eagl, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
+        "progress_category": "ealib",
+        "objects": objects,
+    }
+
+
+def RcmpLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": PRODG_VERSION,
+        "cflags": [*cflags_rcmp, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
         "progress_category": "ealib",
         "objects": objects,
     }
@@ -527,6 +542,39 @@ def MatchingFor(*versions):
 config.warn_missing_config = True
 config.warn_missing_source = False
 config.libs = [
+    RcmpLib(
+        "rcmpvd",
+        [
+            Object(NonMatching, "rcmp/hwvideodisplaylist.cpp"),
+            Object(NonMatching, "rcmp/bigyuvswizzler.cpp"),
+            Object(NonMatching, "rcmp/bigswizzler.cpp"),
+        ],
+    ),
+    RcmpLib(
+        "rcmpav",
+        [
+            Object(NonMatching, "rcmp/avplayer.cpp"),
+            Object(NonMatching, "rcmp/audioplayer.cpp"),
+        ],
+    ),
+    RcmpLib(
+        "rcmp",
+        [
+            Object(NonMatching, "rcmp/rcmpbase.cpp"),
+        ],
+    ),
+    RcmpLib(
+        "rcmpdecoder",
+        [
+            Object(NonMatching, "rcmp/rcmp_vp6_codec.cpp"),
+            Object(NonMatching, "rcmp/rcmp_vp6_codec_chunk_types.cpp"),
+            Object(NonMatching, "rcmp/rcmp_mad_codec.cpp"),
+            Object(NonMatching, "rcmp/rcmp_mad_codec_chunk_types.cpp"),
+            Object(NonMatching, "rcmp/maddec.cpp"),
+            Object(NonMatching, "rcmp/maddeca.cpp"),
+            Object(NonMatching, "rcmp/madidct.cpp"),
+        ],
+    ),
     Vp6Lib(
         [
             Object(NonMatching, "vp6/allocator.cpp"),

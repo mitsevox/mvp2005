@@ -17,6 +17,45 @@ common/geomlib/geomgroup.cpp:
 	.text       start:0x802E313C end:0x802E377C
 	.rodata     start:0x805E5524 end:0x805E5554
 
+rcmp/hwvideodisplaylist.cpp:
+	.text       start:0x8038BC58 end:0x8038C788
+
+rcmp/bigyuvswizzler.cpp:
+	.text       start:0x8038C788 end:0x8038D02C
+
+rcmp/bigswizzler.cpp:
+	.text       start:0x8038D02C end:0x8038D4E4
+
+rcmp/avplayer.cpp:
+	.text       start:0x8038D4E4 end:0x8038E534
+
+rcmp/audioplayer.cpp:
+	.text       start:0x8038E534 end:0x8038E748
+
+rcmp/rcmpbase.cpp:
+	.text       start:0x8038E7B8 end:0x8038EC58
+
+rcmp/rcmp_vp6_codec.cpp:
+	.text       start:0x8038EC58 end:0x8038F73C
+
+rcmp/rcmp_vp6_codec_chunk_types.cpp:
+	.text       start:0x8038F73C end:0x8038F784
+
+rcmp/rcmp_mad_codec.cpp:
+	.text       start:0x8038F784 end:0x80390214
+
+rcmp/rcmp_mad_codec_chunk_types.cpp:
+	.text       start:0x80390214 end:0x80390248
+
+rcmp/maddec.cpp:
+	.text       start:0x80390248 end:0x80390CFC
+
+rcmp/maddeca.cpp:
+	.text       start:0x80390CFC end:0x80390EC0
+
+rcmp/madidct.cpp:
+	.text       start:0x80390EC0 end:0x803912F8
+
 vp6/allocator.cpp:
 	.text       start:0x803959D8 end:0x80395A94
 
