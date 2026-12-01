@@ -1,0 +1,4 @@
+unit	function	reason
+main/libc/vfprintf	fftoa	Tool limit: the compiled object relocates the lis r11 at +0xA4 (0x8040BC68) to str.13 (R_PPC_ADDR16_HA), but dtk's split object leaves that lis as the absolute high half 0x806C (lbl_806C364C, .bss) with no relocation, so there is nothing to compare it with. The linked bytes are identical (main.dol OK).
+main/libgcc/eabi	__save_gpr	No compiled function of that name: src/libgcc/eabi.s is hand-written assembly (GCC's eabi.asm) that names the routine by its first entry, _savegpr_14, with _savegpr_15.._31 as labels; symbols.txt calls the same 0x4C bytes at 0x8043EFC0 __save_gpr. Only stw instructions relative to r11: no relocation to check.
+main/libgcc/eabi	__restore_gpr	As __save_gpr: eabi.s names the routine _restgpr_14 (labels _restgpr_15.._31); symbols.txt calls the same 0x4C bytes at 0x8043F00C __restore_gpr. Only lwz instructions relative to r11 and the final blr: no relocation to check.
