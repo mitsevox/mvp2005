@@ -87,6 +87,7 @@ public:
     void Unk801D5CDC(int* a, int* b);
     void Unk801D5CF0();
     void Unk801D5F2C();
+    void Unk801D63A8();
     void Unk801D67CC();
     void Update();
     void Unk801D5CBC();
