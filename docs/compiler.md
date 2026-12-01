@@ -178,7 +178,8 @@ matches.)
 So realsystem alone pins `-O2` with small data: `-Os` by `MEM_crc16`, `-O3` by the inlining,
 `-G0` by `DEBUG_break`. realmath rules out `-Os`, `-ffloat-store` and `-fno-strength-reduce`
 itself; realfile rules out `-G0` and `-O3`; realmem rules out `-Os` and `-G0`; realcodec rules
-out `-Os`; realstd rules out `-Os` and `-O3`. The rest is carried over from realsystem, the same
+out `-Os` (its own same-file calls do not settle `-O3`: one callee is too large to inline, the
+other is not reproduced exactly); realstd rules out `-Os` and `-O3`. The rest is carried over from realsystem, the same
 realcore build. Whether the small-data limit is the default 8 or smaller is not measured.
 
 **realgraph (2026-12-01, `librealshapez.a` and `librealfontz.a`, EA's shape-image and font
@@ -220,7 +221,8 @@ allocator.cpp, is assumed to share the flags. EA SND, linked right after it, use
 **rcmp (2026-12-01, EA's movie and audio player: `librcmpz.a`, `librcmpavz.a`, `librcmpvdz.a`,
 `librcmpdecoderz.a`, one tree, the maps' `src/lib/gc/rcmp/lib/`):** `-O2` with small data on,
 without `-ffloat-store` or `-fno-strength-reduce` (`cflags_rcmp`), measured on rcmpdecoder and
-rcmpav; rcmp and rcmpvd are assumed to share it (the `compiler` row for `rcmp` has the details):
+rcmpav. rcmp (rcmpbase.cpp) rules out `-O3` itself; its other flags and all of rcmpvd's are
+assumed to be the same (the `compiler` row for `rcmp` has the details):
 
 | Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -fno-strength-reduce` | `-O2 -ffloat-store` |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -228,8 +230,10 @@ rcmpav; rcmp and rcmpvd are assumed to share it (the `compiler` row for `rcmp` h
 | `fn_8039055C` (maddec.cpp, calls it) | 17/17 | 9/17 | 17/17 | 8/17 | 17/17 | 17/17 |
 | `fn_80390214` (rcmp_mad_codec_chunk_types.cpp) | 13/13 | 13/13 | 9/13 | 13/13 | 4/13 | 13/13 |
 | `fn_8038DDE8` (avplayer.cpp, set volume) | 33/33 | 33/33 | 33/33 | 33/33 | 33/33 | 10/33 |
+| `fn_8038EB78` (rcmpbase.cpp, static init) | 21/21 | 21/21 | 21/21 | 10/21 | 21/21 | 21/21 |
 
-`-O3` inlines the bit skip into its same-file caller (`bl` at 0x80390584).
+`-O3` inlines the bit skip into its same-file caller (`bl` at 0x80390584), and rcmpbase.cpp's
+constructor `fn_8038E7B8` into its static init (`bl` at 0x8038EBA4).
 
 **EA SND (2026-12-01):** the flags come from the nfsmw import, whose 16 files compile byte-exact
 with `cflags_snd`. The 55 SND files split from the maps on 2026-12-01 are assumed to share them
