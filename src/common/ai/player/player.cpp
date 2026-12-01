@@ -541,6 +541,14 @@ void cPlayer::InitPool()
     }
 }
 
+void cPlayer::Unk80242E28(float value)
+{
+    float old = mFloat8EC;
+    mFloat8EC = value;
+    if (old != mFloat8EC)
+        Unk802491D8();
+}
+
 // An actor of the given kind in scene, with nothing playing.
 cPlayerActor::cPlayerActor(int kind, cScene* scene) : cAnimActor(kind, scene), mScene(scene)
 {

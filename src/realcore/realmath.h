@@ -39,6 +39,19 @@ typedef union MATRIX4 {
     float m44[4][4];
 } MATRIX4;
 
+// A 3x3 matrix: union 0x21A08 with typedef 0x21A95 of the same name: m is float[9], m33 is
+// float[3][3].
+typedef union MATRIX3 {
+    float m[9];
+    float m33[3][3];
+} MATRIX3;
+
+// The sine and cosine of an angle given in turns (1.0 is a full circle): realmath's functions at
+// 0x80402908 and 0x8040293C (rmtrigfl.cpp in the FIFA 2005 map), which scale by 2 PI and call
+// sin and cos. The names are ours.
+float SinTurn(float turns);
+float CosTurn(float turns);
+
 // The identity matrix, a realmath global its static setup (0x80402570) fills in. The name is
 // ours.
 extern MATRIX4 gIdentityMatrix;

@@ -31,6 +31,7 @@ enum GeomType {
     GEOM_OBB = 3,
     GEOM_SPHERE = 4,
     GEOM_CONE = 5,
+    GEOM_MESH = 6,
     GEOM_SPHERE_GROUP = 7,
     GEOM_SPHERE_MESH = 8,
     GEOM_GROUP = 10,
@@ -149,6 +150,13 @@ inline GeomVec3 v4scale3(const COORD4& v, float s) {
     return GeomVec3(v.x * s, v.y * s, v.z * s);
 }
 
+// Copies v into *r component by component.
+inline void v3copy(COORD3* r, const COORD3& v) {
+    r->x = v.x;
+    r->y = v.y;
+    r->z = v.z;
+}
+
 // An axis-aligned bounding box.
 struct GeomBox {
     COORD4 mMin;  // 0x00
@@ -225,9 +233,16 @@ inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
     return GeomPlane(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
 }
 
+// The plane's normal (a, b, c) times m, the normal a row vector.
+inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
+    return GeomVec3(m.m33[0][0] * plane.a + m.m33[1][0] * plane.b + m.m33[2][0] * plane.c,
+                    m.m33[0][1] * plane.a + m.m33[1][1] * plane.b + m.m33[2][1] * plane.c,
+                    m.m33[0][2] * plane.a + m.m33[1][2] * plane.b + m.m33[2][2] * plane.c);
+}
+
 class GeomGroup;
 
-// The base of every collision shape. In progress (0x10..0x2F and 0x50..0x5B are not yet read).
+// The base of every collision shape. In progress (0x50..0x5B is not yet read).
 class Geom {
 public:
     unsigned char mType;      // 0x00 GeomType
@@ -237,7 +252,7 @@ public:
     Geom* mParent;            // 0x04 the shape holding this one (a group, skeleton or sphere mesh), or NULL
     int mUserValue;           // 0x08 gGeomDefaultUserValue when built, copied by CopyProperties
     GeomMaterial* mMaterial;  // 0x0C gDefaultMaterial when built
-    char mPad10[0x20];        // unknown: 0x10..0x2F, member count and types not read yet
+    GeomBox mLocalBounds;     // 0x10 the box around the shape in its own space
     GeomBox mBounds;          // 0x30 the box around the shape, recomputed by Transform
     char mPad50[0xC];         // unknown: 0x50..0x5B, member count and types not read yet
     // 0x5C vtable

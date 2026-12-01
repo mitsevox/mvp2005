@@ -239,6 +239,8 @@ struct cWatchedRunner {
     cWatchedRunner() { Reset(); }
 
     void SetWatch(cRunnerWatch* watch);
+
+    // No runner and no base (0x8024FD00).
     void Reset();
 
     cRunnerWatch* mWatch;   // 0x00 the watch it belongs to
@@ -254,14 +256,15 @@ public:
     cRunnerWatch(cPlayer* player);
     virtual ~cRunnerWatch() {}
 
+    // Inactive, with every watched runner cleared (0x8024F7C8).
     void Reset();
 
     cPlayer* mPlayer;               // 0x00 the player watching
-    int mActive;                    // 0x04
+    int mActive;                    // 0x04 0 after Reset
     cWatchedRunner mRunners[4];     // 0x08 slots 9 to 12
 };
 
-// The player's runner watch. In progress: 0x5C..0xA3 are not read by matched code.
+// The player's runner watch. In progress: the use of its own fields is unknown.
 class cPlayerRunnerWatch : public cRunnerWatch {
 public:
     cPlayerRunnerWatch(cPlayer* player) : cRunnerWatch(player), mOwner(player) {}
@@ -270,7 +273,31 @@ public:
     // Clears the watch and its own state; Init calls it (0x8024FFC0).
     void Reset();
 
-    char mPad5C[0x48];      // 0x5C unknown: not read by matched code
+    // Sets +0x74; Reset goes through it.
+    void SetFloat74(float v) { mFloat74 = v; }
+
+    // Unknown; sets +0x80 to 0, +0x84 to -1 and +0x88 to 0. Reset calls it before its last
+    // store (0x80250244).
+    void Unk80250244();
+
+    float mFloat5C;         // 0x5C unknown use: 0 after Reset
+    float mFloat60;         // 0x60 unknown use: 0 after Reset
+    float mFloat64;         // 0x64 unknown use: 0 after Reset
+    float mFloat68;         // 0x68 unknown use: 0 after Reset
+    float mFloat6C;         // 0x6C unknown use: 0 after Reset
+    int mInt70;             // 0x70 unknown use: 0 after Reset
+    float mFloat74;         // 0x74 unknown use: 0 after Reset
+    int mInt78;             // 0x78 unknown use: 0 after Reset
+    int mInt7C;             // 0x7C unknown use: 0 after Reset
+    float mFloat80;         // 0x80 unknown use: 0 after Reset
+    int mInt84;             // 0x84 unknown use: -1 after Reset
+    int mInt88;             // 0x88 unknown use: 0 after Reset
+    float mFloat8C;         // 0x8C unknown use: 0 after Reset
+    int mInt90;             // 0x90 unknown use
+    int mInt94;             // 0x94 unknown use: -1 after Reset
+    int mInt98;             // 0x98 unknown use
+    int mInt9C;             // 0x9C unknown use: -1 after Reset
+    float mFloatA0;         // 0xA0 unknown use: 0 after Reset
     cPlayer* mOwner;        // 0xA4 the player it belongs to
 };
 
@@ -490,6 +517,29 @@ public:
     int mInt194;            // 0x194 unknown use
 };
 
+// One of the two records in the player's +0xA0C part. In progress: its use is unknown.
+struct cPlayerRecordA0C {
+    // Clears the record but +0x0C..+0x27 (inline; the out-of-line copy is 0x8035DEAC).
+    void Reset() {
+        mFloat00 = 0.0f;
+        mFloat04 = 0.0f;
+        mFloat08 = 0.0f;
+        for (int i = 0; i < 3; i++) {
+            mInt28[i] = 0;
+            mInt34[i] = 0;
+            mInt40[i] = 0;
+        }
+    }
+
+    float mFloat00;         // 0x00 unknown use: 0 after Reset
+    float mFloat04;         // 0x04 unknown use: 0 after Reset
+    float mFloat08;         // 0x08 unknown use: 0 after Reset
+    float mFloat0C[7];      // 0x0C unknown use: cleared when built
+    int mInt28[3];          // 0x28 unknown use: 0 after Reset
+    int mInt34[3];          // 0x34 unknown use: 0 after Reset
+    int mInt40[3];          // 0x40 unknown use: 0 after Reset
+};
+
 // A part at +0xA0C of the player (constructor 0x8024EA50). In progress: its use is unknown.
 class cPlayerPartA0C {
 public:
@@ -499,7 +549,9 @@ public:
     void Reset();
     virtual ~cPlayerPartA0C() {}
 
-    char mPad00[0xA0];      // 0x00 unknown: two 0x4C-byte records
+    cPlayerRecordA0C mRecords[2];   // 0x00
+    float mFloat98;         // 0x98 unknown use: 0 after Reset
+    float mFloat9C;         // 0x9C unknown use: 0 after Reset
     cPlayer* mPlayer;       // 0xA0 the player it belongs to
 };
 
@@ -541,6 +593,10 @@ public:
 
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
     void Unk802491D8();
+
+    // Unknown; stores value at +0x8EC and calls Unk802491D8 when it changed (0x80242E28). The
+    // runner code calls it, and ai_all once, mostly with 1.
+    void Unk80242E28(float value);
 
     // The player's own signature id for celebrations, for the few players who have one
     // (0x8024D9A0); false for the rest.

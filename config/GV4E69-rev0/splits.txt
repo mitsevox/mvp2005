@@ -413,7 +413,8 @@ eagl/tevstage.cpp:
 	.text       start:0x803DDCD4 end:0x803DE414
 
 eagl/transform.cpp:
-	.text       start:0x803DE7D0 end:0x803E032C
+	.text       start:0x803DE414 end:0x803E032C
+	.rodata     start:0x8060C6E0 end:0x8060C7BC
 
 eagl/texturerc.cpp:
 	.text       start:0x803E032C end:0x803E097C
