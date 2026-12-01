@@ -22,6 +22,7 @@ public:
 
 class cRandomGenerator;
 class cDefStrategyMgr;
+class cPitcherAI;
 
 // The record at +0x3A4 of what the scene's +0x700 points to. In progress: its type and every
 // other member are unknown.
@@ -34,7 +35,9 @@ struct cSceneUnk3A4 {
 struct cSceneUnk700 {
     char mPad0[0x3A4];           // 0x000 layout unknown
     cSceneUnk3A4* mUnk3A4;       // 0x3A4
-    char mPad3A8[0x1C];          // 0x3A8 layout unknown
+    char mPad3A8[0x8];           // 0x3A8 layout unknown
+    cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI (the AI manager builds it here)
+    char mPad3B4[0x10];          // 0x3B4 layout unknown
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
 };
 

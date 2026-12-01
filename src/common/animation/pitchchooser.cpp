@@ -1,0 +1,50 @@
+// pitchchooser.cpp: cPitchChooser (pitchchooser.h). Its code runs from the constructor (0x80271C64)
+// to Choose (0x80271DBC).
+#include "common/animation/pitchchooser.h"
+#include "common/ai/pitcher/pitcherai.h"
+
+// In progress: cPitchChooser::sName ("cPitchChooser", 0x8061E660), sStretch (0x8061E664) and sStand
+// (0x8061E668) belong here; the object's .data is not split yet, so their definitions wait for
+// that split.
+
+cPitchChooser::cPitchChooser() : cChooser(sName) {
+    if (!sStretch || !sStand) {
+        sStretch = HashString("Stretch", 7);
+        sStand = HashString("Stand", 5);
+    }
+    mResolved = 0;
+}
+
+void cPitchChooser::Register() {
+    AddParsable("pitchanimpairlist", "pitchanimpairs", &mPairs, 0);
+}
+
+cPitchChooser::~cPitchChooser() {
+}
+
+cTunables* cPitchChooser::Create() {
+    return new (gMainHeap) cPitchChooser;
+}
+
+// When the scene's kind is 1 the player's fixed pitching signature decides; otherwise the pitcher's
+// AI does, unless the player is in slot 15 or 16.
+int cPitchChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) {
+    cPlayer* player = context->GetPlayer();
+    int stretch = 0;
+    cScene* scene = ((cPlayerNode618*)player->mNodes618[0])->mScene;
+    if (scene->mMode == 1) {
+        if (cPlayer::IsStretchSignature(player->mFixedPitchingSignature))
+            stretch = 1;
+    } else if (!player->InSlot15Or16())
+        stretch = scene->mUnk700->mPitcherAI->UseStretch();
+    unsigned int key = stretch ? sStretch : sStand;
+    if (!mResolved) {
+        mResolved = 1;
+        mPairs.Resolve("cAnimation");
+        mPairs.Resolve("cSubContainer");
+    }
+    choice->mKind = 1;
+    choice->mAsset = mPairs.Get(key, 0);
+    choice->mBlend = 1.0f;
+    return Finish(choice, player, a, b, c, d);
+}
