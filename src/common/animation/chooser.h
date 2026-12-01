@@ -25,20 +25,29 @@ public:
     virtual cPlayer* GetPlayer();
 };
 
-// The player's first base (constructor 0x8024DD28). In progress: only the scene pointer its
-// constructor stores is read here.
-class cPlayerBase {
+// The ratings part of a player, at player+0x588. In progress: only Get is known (player code).
+class cPlayerRatings {
 public:
-    char mPad000[0x44C];         // 0x000 unknown: not read by matched code
-    cScene* mScene;              // 0x44C
-    char mPad450[0x1A0];         // 0x450 unknown: not read by matched code
+    // The player's rating number attribute (0x20: the signature animation set's id).
+    int Get(int attribute);
 };
 
-// The player as the choosers read it. In progress: the player code's own header will declare
-// the class; this declares only what the choosers read.
-class cPlayer : public cPlayerBase, public cChooseContext {
+// What the choosers read of the bases cPlayer lists before its choose context: its primary base
+// cPlayerActor (the scene pointer) and the ratings. In progress: a stand-in until the player
+// code's header declares cPlayer; its offsets are the target's, the bases between are padding.
+class cPlayerChooserView {
 public:
-    char mPad5F4[0x128];         // 0x5F4 unknown: not read by matched code
+    char mPad000[0x44C];         // 0x000 not read here
+    cScene* mScene;              // 0x44C
+    char mPad450[0x138];         // 0x450 not read here
+    cPlayerRatings mRatings;     // 0x588
+    char mPad589[0x67];          // 0x589 not read here
+};
+
+// The player as the choosers read it. In progress: see cPlayerChooserView.
+class cPlayer : public cPlayerChooserView, public cChooseContext {
+public:
+    char mPad5F4[0x128];         // 0x5F4 not read here
     int mAnimFlags;              // 0x71C bit 0x800: weight lists use their fixed index
 };
 

@@ -9,3 +9,4 @@
 // end of this object's own static initializer.
 #include "common/animation/animactor.cpp"
 #include "common/animation/randomchooser.cpp"
+#include "common/animation/playeridchooser.cpp"
