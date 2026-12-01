@@ -279,7 +279,9 @@ compare. Scratch functions, one per operator, compiled at `-Os -G0 -ffloat-store
 | `a < b` | `bge` | `cror` + `bso` |
 | `a <= b` | `cror` + `bns` | `bgt` |
 
-`bns` appears only without the flag. Counted in the split asm:
+Without the flag, `bns`, `ble` and `bge` are what plain compares give; an inverted compare
+(`!(a <= b)`) gives `cror` + `bso`, `blt` or `bgt`, the same as a plain compare with the flag. Counted
+in the split asm (`ble` and `bge` as the first branch after an `fcmpu`: 0 in every object):
 
 | Object | `fcmpu` | `bso` | `bns` | `@sda21` |
 | --- | --- | --- | --- | --- |
@@ -291,9 +293,10 @@ compare. Scratch functions, one per operator, compiled at `-Os -G0 -ffloat-store
 | runner_all | 296 | 175 | 0 | 0 |
 | animation_all | 852 | 499 | 0 | 0 |
 
-So no float compare in these objects was compiled without `-ffast-math`, and none reads small data
-through r13 (`-G0`). A single function's compare can't settle the flag on its own, because an
-inverted compare (`!(t <= 0.0f)`) gives the other flag's branch.
+So either the objects were built with `-ffast-math`, or, without it, EA wrote every one of these
+3,906 float compares inverted and not one plain `>`, `<`, `>=` or `<=`. The first is the one taken.
+None of the objects reads small data through r13 (`-G0`). A single function's compare can't
+settle the flag on its own, for the same reason.
 
 **AI, physics, umpire and team (`common/ai/ai_all.cpp`).** Six functions from physics/ball.cpp,
 scratch sources, relocations masked, instructions alike:
