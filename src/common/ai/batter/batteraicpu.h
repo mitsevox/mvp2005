@@ -78,12 +78,15 @@ public:
     void Unk801D03FC(cBatterAI* batterAI, cScene* scene);
     void Unk801D043C();
     int Unk801D0C30();
+    int Unk801D5914(int a, int flag);
+    int Unk801D5974();
     void Unk801D5A50(float* a, float* b);
     void Unk801D5C1C();
     void Unk801D5C5C();
     void Unk801D5C7C();
     void Unk801D5CDC(int* a, int* b);
     void Unk801D5CF0();
+    void Unk801D5F2C();
     void Unk801D67CC();
     void Update();
     void Unk801D5CBC();
