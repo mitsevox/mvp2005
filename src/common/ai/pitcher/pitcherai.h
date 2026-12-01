@@ -20,6 +20,11 @@ class cPitcherTunables;
 extern int gOverridePitchAccuracy;
 extern float gPitchAccuracy;
 
+// The same pair for the pitch's effectiveness: "Override Pitch Effectiveness" and "Pitch
+// Effectiveness".
+extern int gOverridePitchEffectiveness;
+extern float gPitchEffectiveness;
+
 // In progress: the classes below are named for where they sit until what they hold is read.
 
 // One of the 11 entries of cPitcherAIUnkList (0x34 bytes, vtable 0x80660E48).
@@ -79,7 +84,7 @@ public:
     cPitcherAI* mAI;            // 0x004
     int mUnk8;                  // 0x008 0 on reset; other pitcherai.cpp code sets it
     int mUnkC;                  // 0x00C
-    float mUnk10;               // 0x010
+    float mEffectiveness;       // 0x010 the pitch's effectiveness
     float mAccuracy;            // 0x014 the pitch's accuracy; signed, and readers use its size
     int mUnk18;                 // 0x018 0 on reset
     int mUnk1C;                 // 0x01C
@@ -105,6 +110,14 @@ public:
         if (gOverridePitchAccuracy)
             return gPitchAccuracy;
         return mAccuracy;
+    }
+
+    // The pitch's effectiveness, or the debug menu's while its "Override Pitch Effectiveness" is
+    // on.
+    float GetEffectiveness() {
+        if (gOverridePitchEffectiveness)
+            return gPitchEffectiveness;
+        return mEffectiveness;
     }
 };
 
@@ -143,6 +156,7 @@ public:
     COORD2 GetAim();
     int GetUnk8();
     float GetAccuracy();
+    float GetEffectiveness();
     int GetUnkC();
     cScene* GetScene();
 };
