@@ -17,61 +17,6 @@ public:
     unsigned int Random(unsigned int range, const char* file, int line);
 };
 
-class cPlayer;
-
-// What a choice is made for: the player's base at +0x5F0 (constructor 0x8035DF28, vtable
-// 0x80661058, whose slots are in the player code). Choose asks it for the player; the shared
-// Finish takes it back. In progress: only slot 1 is known.
-class cChooseContext {
-public:
-    virtual cPlayer* GetPlayer();
-};
-
-// The ratings part of a player, at player+0x588. Get is player code (0x8025416C); the names are
-// the player lane's.
-class cPlayerRatings {
-public:
-    // The player's rating number attribute with the rating modifiers applied (0x20: the signature
-    // animation set's id).
-    int Get(int attribute);
-
-    cPlayer* mPlayer;            // 0x0 the player they belong to
-};
-
-// What the choosers read of the bases cPlayer lists before its choose context: its primary base
-// cPlayerActor (player.h, with the scene pointer) and the ratings. In progress: a stand-in until
-// the player code's header declares cPlayer; its offsets are the target's, the bases between
-// cPlayerActor and the choose context are padding. Its members start at 0x464, where cPlayerActor
-// ends.
-class cPlayerChooserView : public cPlayerActor {
-public:
-    cPlayerChooserView();
-
-    char mPad464[0x24];          // 0x464 not read here
-    int mInt488;                 // 0x488 unknown use: the pitching signature id when not fixed
-    char mPad48C[0xFC];          // 0x48C not read here
-    cPlayerRatings mRatings;     // 0x588
-    char mPad58C[0x64];          // 0x58C not read here
-};
-
-// The player as the choosers read it. In progress: see cPlayerChooserView. Its own members start
-// at 0x5F4, where the bases end.
-class cPlayer : public cPlayerChooserView, public cChooseContext {
-public:
-    char mPad5F4[0x114];         // 0x5F4 not read here
-    int mInt708;                 // 0x708 unknown use: above 1, the signature chooser skips the
-                                 //       ratings
-    char mPad70C[0x10];          // 0x70C not read here
-    int mAnimFlags;              // 0x71C bit 0x800: weight lists use their fixed index
-    char mPad720[0x42C];         // 0x720 not read here
-    int mFixedBattingSignature;  // 0xB4C the batting signature id when the scene's kind is 1
-    int mFixedPitchingSignature; // 0xB50 the pitching signature id when the scene's kind is 1
-
-    // The player's own signature id for celebrations, for the few players who have one
-    // (0x8024D9A0, player code); false for the rest.
-    bool GetSpecialSignature(int* signature);
-};
-
 class cAnimClip;
 
 // An animation a weight list names: a cAnimation or cSubContainer record, found by name.
