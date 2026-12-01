@@ -44,8 +44,9 @@ or function. A class named only from its file name is **T3**, not T2.
 Every name **and every type** gets a row in `config/GV4E69-rev0/evidence.tsv` (the kit's format,
 `config/README.md`): kind `name` (functions, methods, globals, parameters, locals), `type` or
 `field`; `start` is the symbol's address, or `-` for a name with none of its own (a type, a member,
-an inline); origin `target` for T1, `related` for T2 read from a related build, `inferred` for T2
-fixed by the compiler, T3 and T4. The evidence column starts with the tier and its codes
+an inline); origin `target` only for evidence read from `main.dol` itself (its strings, type ids, bytes),
+`related` for T1 read from the disc's libmatd.a DWARF and T2 read from a related build (regime B,
+`config/GV4E69-rev0/README.md`), `inferred` for T2 fixed by the compiler, T3 and T4. The evidence column starts with the tier and its codes
 (`T3 (E6). ...`), then the reason; for a member or inline filed under its class, it names the
 class's vtable. A T4 row's reason starts with `guess:`; the comment still states only what the
 code shows. `name_sources.tsv` is the frozen log of the rows written before 2026-12-01 (it keeps

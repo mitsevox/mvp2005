@@ -1,6 +1,6 @@
 # FROZEN 2026-12-01: these rows now live in evidence.tsv (the kit's format; docs/fidelity.md, rule 1).
 # This file is kept only as the log of previous names, authors and dates. Add nothing here.
-# Where each name came from and why. One row per applied name (docs/fidelity.md, rule 1).
+# Where each name came from and why: one row per name applied before 2026-12-01.
 # T1 EA's own text, T2 strong (EA's name confirmed by the code, or fixed by the compiler), T3
 # read from the code (the tier says how sure; no address suffix). codes: E1 EA text in the
 # binary, E2 name from a related EA build, E3 wrapper or compiler-fixed name, E4 named data,
