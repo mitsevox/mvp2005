@@ -31,4 +31,8 @@ typedef union MATRIX4 {
     float m44[4][4];
 } MATRIX4;
 
+// The identity matrix, a realmath global its static setup (0x80402570) fills in. The name is
+// ours.
+extern MATRIX4 gIdentityMatrix;
+
 #endif

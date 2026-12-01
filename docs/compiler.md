@@ -103,10 +103,9 @@ sit after it, where GCC 2.95 writes a unit's out-of-line inline members; unrefer
 from stripped copies of those members follow (0x805E5910); and the header assert paths appear once
 for the whole library, while every other game file carries its own copy. Built as one unit,
 geomcone, geomgroup and geomray give the same instructions for all 24 functions as separate
-objects did, and the unit's `.rodata` ends with the out-of-line constructors' constants (three
-0, 1e7, 1 groups). With work-in-progress geomsphere.cpp and GeomRay::Set added (not reproducible
-from this revision; to be rechecked when geomsphere lands), the tail was the target's four groups,
-the 1e-5 one included. Separate objects had needed `-fno-implement-inlines` to keep those
+objects did. With geomsphere.cpp and the inline GeomRay::Set in the unit too (2026-12-01), its
+`.rodata` ends with the target's four groups of out-of-line constants: 0, 1e7, 1; 0, 1e-5, 1;
+0, 1e7, 1; 0, 1e7, 1. Separate objects had needed `-fno-implement-inlines` to keep those
 constants out of each file's range; the unit needs no extra flag (evidence.tsv, compiler row).
 
 **EAGL (2026-09-30, `eagl/viewport.cpp`, EA's graphics library `libeaglSNz.a`):** its two exact
