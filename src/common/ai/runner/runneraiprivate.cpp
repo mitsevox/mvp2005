@@ -86,7 +86,7 @@ void cInjuryChecks::AddFielderPlay(cPlayer* runner) {
 
 // Queues the runner by its move id; other ids queue nothing.
 void cInjuryChecks::AddByMove(cPlayer* runner) {
-    switch (runner->mUnk5B4) {
+    switch (runner->mInt5B4) {
     case 14:
     case 15:
     case 16:
@@ -127,6 +127,14 @@ void cSteals::StartDelay(cPlayer* runner, float seconds) {
 void cSteals::UpdateDelay(cPlayer* runner) {
     int i = runner->mSlot - 9;
     mRecords[i].mDelay.Update();
+}
+
+// Clears runner i's record, and sets that runner's +0x8EC value back to 1.
+void cSteals::ResetRunner(int i) {
+    cPlayer* runner = mScene->GetPlayer(i + 9);
+    if (runner)
+        runner->Unk80242E28(1.0f);
+    mRecords[i].Clear();
 }
 
 // No runner broke yet; clears the three runners' records (slots 10..12).

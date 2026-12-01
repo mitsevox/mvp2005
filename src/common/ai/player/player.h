@@ -346,7 +346,7 @@ public:
     int mInt1C;             // 0x1C unknown use: -1 after Reset
     int mInt20;             // 0x20 unknown use: 0 after Reset
     int mInt24;             // 0x24 unknown use: 0 after Reset
-    int mInt28;             // 0x28 unknown use: 26 after Reset
+    int mInt5B4;            // 0x28 (player +0x5B4) unknown use: 26 after Reset
     int mInt2C;             // 0x2C unknown use: -1 after Reset
     int mInt30;             // 0x30 unknown use: -1 after Reset
     int mInt34;             // 0x34 unknown use: -1 after Reset
