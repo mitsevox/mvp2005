@@ -1,8 +1,9 @@
 // geomcone.cpp: GeomCone, the collision shape for a capped cone.
 // Name: EA's path string "/mvp2004/source/common/geomlib/geomcone.cpp" (the asserts' __FILE__).
 // The asserts' __LINE__ values are EA's, set with #line. Built inside geomlib_all.cpp (geomlib is
-// one unit). Its place there (the map's edges are open): from the destructor at 0x802E2218 (slot 2 of _vt.8GeomCone,
-// 0x80664BD8), right after Geom::CopyProperties, to GeomGroup's constructor at 0x802E313C.
+// one unit). Its place there (the map's edges are open): from the destructor at 0x802E2218
+// (slot 2 of _vt.8GeomCone, 0x80664BD8), right after Geom::CopyProperties, to GeomGroup's
+// constructor at 0x802E313C.
 // Not yet exact: CopyFrom, SetScaled and Precompute (docs/tried/).
 #include "common/geomlib/geomcone.h"
 

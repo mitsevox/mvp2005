@@ -102,12 +102,12 @@ has one static initializer, after its last file (0x802F3A90); GeomSphere's destr
 sit after it, where GCC 2.95 writes a unit's out-of-line inline members; unreferenced constants
 from stripped copies of those members follow (0x805E5910); and the header assert paths appear once
 for the whole library, while every other game file carries its own copy. Built as one unit,
-geomcone, geomgroup and geomray give the same instructions for all 27 functions as separate
-objects did. The unit's `.rodata` ends with the out-of-line constructors' constants (three 0, 1e7,
-1 groups with these three files; the target's four groups, 1e-5 one included, with geomsphere.cpp
-and GeomRay::Set added from work in progress). Separate objects
-had needed `-fno-implement-inlines` to keep those constants out of each file's range; the unit
-needs no extra flag (evidence.tsv, compiler row).
+geomcone, geomgroup and geomray give the same instructions for all 24 functions as separate
+objects did, and the unit's `.rodata` ends with the out-of-line constructors' constants (three
+0, 1e7, 1 groups). With work-in-progress geomsphere.cpp and GeomRay::Set added (not reproducible
+from this revision; to be rechecked when geomsphere lands), the tail was the target's four groups,
+the 1e-5 one included. Separate objects had needed `-fno-implement-inlines` to keep those
+constants out of each file's range; the unit needs no extra flag (evidence.tsv, compiler row).
 
 **EAGL (2026-09-30, `eagl/viewport.cpp`, EA's graphics library `libeaglSNz.a`):** its two exact
 functions, `ViewPort::SetPerspective` and `ViewPort::IsSphereInView`, give the same result under
