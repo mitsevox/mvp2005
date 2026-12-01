@@ -9,9 +9,17 @@ deviation from that visible. The byte match is the floor, not the goal. A unit i
 hostile reader who assumes it is AI slop until the code proves otherwise (section 8).
 
 **The fidelity order:** (1) EA's own form, 32-bit habits and all (a `// port:` note marks a hazard
-for a later PC port; the decomp never bends the C to suit one); (2) only when that form can't be
-found, a labelled `// fake match:` that leaves the logic exactly unchanged (rule 4); (3) never
-change what the game does to satisfy the compiler.
+for a later PC port; the decomp never bends the C to suit one); (2) when several forms are
+plausible, the one that matches, with a `// MATCH:` note (rule 4); (3) never a fake match, and
+never change what the game does to satisfy the compiler. When no plausible form matches, the
+function stays unmatched and the original assembly stays linked.
+
+**Fake matches (owner, 2026-12-01).** Telling EA's code from a fake match is an educated guess, and
+the test is plausibility: could a dev at EA have written it this way? If yes, it is not a fake
+match, even when it was picked because it matched. If it is something no one would write except to
+force the bytes, it is a fake match, and fake matches are not allowed in this repository for now
+(this follows the kit's matching-integrity rule in CONTRIBUTING.md). Inline assembly is allowed only
+where evidence shows EA wrote that code in assembly; otherwise it is banned like any fake match.
 
 **The reference file** is `src/common/geomlib/geomgroup.cpp` with `geomgroup.h`, `geomlib.h` and
 `src/realcore/realmath.h`. It was matched in the pilot (PR #47, "Bad" below) and redone to these
@@ -65,13 +73,12 @@ stand-in. A header type says where its name and layout come from in one line.
 Look a type up in MVP's own DWARF first (`tools/research/dwarf_lookup.py`, `docs/disc-inspection.md`):
 where it has the type, declare it as it says: every data member and static member, in the form it
 shows (an unnamed struct behind a typedef has no constructors). Inline member functions whose
-bodies it does not record may be left out, said so in the header. A form it rules out stays only as
-a labelled `// fake match:` with a `docs/tried/` file showing the allowed forms lost (rule 4). "Lost" means measured on every function the fake match touches, covering
-at least: members built in the body, C-style inline helpers taking the result by pointer (the
-shape of EA's own C API for the type), and inlines returning by value; any allowed form within 5
-points of the fake match on a function reopens it. This definition of lost applies to every
-`// fake match:`, whatever rules its form out. A type or helper invented only for its codegen
-is a `// fake match:` (rule 4), unless a cited EA reference shows that exact shape. When no build with debug info gives a type's layout, the type still ships under EA's name, with
+bodies it does not record may be left out, said so in the header. A form it rules out is not used,
+even if it matches; the functions that need it stay unmatched. A type or helper of our own is
+judged by the plausibility test (rule 4): one an EA dev could have written (a small class with a
+float constructor, the habit GeomPlane shows) is allowed with a `// MATCH:` note; one no code needs
+except to force the bytes (a pass-through around a constructor that could be called directly) is a
+fake match and is left out. When no build with debug info gives a type's layout, the type still ships under EA's name, with
 the layout marked unknown: declare only the members matched code reads, say so in the header, and
 tag the guessed member names T4. Leave a type incomplete (`struct MATRIX4;`) until a matched unit
 reads it. The layout is replaced when a DWARF build turns up.
@@ -87,44 +94,46 @@ newlib's prototype (SN's C library is newlib 1.8.2, `docs/sdk.md`); never a stub
 (`src/math.h`). Note: `include/libc/math.h` came from re4 and its `sqrtf` is a CodeWarrior-style
 inline; check what EA's code calls before relying on it.
 
-## 4. Match-forcing is a smell, not a crime
+## 4. Plausible, or it goes
 
-A source shape chosen because the codegen needs it is allowed only when a dev plausibly wrote it,
-and it carries a note giving the codegen reason:
+A source shape chosen because the codegen needs it is allowed only when an EA dev could plausibly
+have written it, and it carries a note giving the codegen reason:
 
 ```
 // MATCH: <what the natural form emits instead, and what this form fixes>
 ```
 
-- `// MATCH:` = a plausible EA form picked from several because only it matches. It may well be
-  what EA wrote. The note names the natural form that was tried and what it emitted.
-- `// fake match:` = a form we believe EA did **not** write, used only
-  after EA's form could not be found. It leaves the logic unchanged.
+`// MATCH:` marks a plausible EA form picked from several because only it matches. It may well be
+what EA wrote. The note names the natural form that was tried and what it emitted.
+
+A shape no dev would write except to force the bytes is a **fake match** and is not committed, not
+even labelled (owner, 2026-12-01; the test is in the fidelity order above). The function keeps its
+best plausible form and stays unmatched, and the attempt goes in the tried-ledger.
 
 Counting: an **unexplained** forced shape (no note, or a note that only says "needed to match")
 means REDO. Explained notes are a signal, not a cap: the reviewer reports the count per file
-(`grep -cE '// (MATCH|fake match):'`), and a high count only triggers a second look at whether a
-more natural form exists.
+(`grep -c '// MATCH:'`), and a high count only triggers a second look at whether a more natural
+form exists.
 
 **Banned outright:** meaningless temporaries (`int tmp = x; use(tmp);` with no meaning), raw
 offsets (`*(float*)((char*)this + 0x30)`), casts to a type the value is not
 (`(const COORD3&)base` where `base` is a `COORD4`: reinterpreting memory to steer codegen), inline
-asm, register variables or `register` hacks, `goto` as a match trick, dead code kept for its bytes.
-An inline helper invented to push the compiler (a pass-through such as `MakePlane` that no other
-code would call and EA's references do not show) counts as a `// fake match:`: it carries that
-label with the codegen reason, or it goes.
+asm without evidence that EA wrote that code in assembly, register variables or `register` hacks,
+`goto` as a match trick, dead code kept for its bytes, aliases and bare blocks that exist only to
+order loads and stores, and inline helpers invented to push the compiler (a pass-through that no
+other code would call, around something that could be called directly).
 
 **Partial units.** A unit can land with some functions not yet exact (its object stays
 `NonMatching` in `configure.py`, so the game still links the asm). Every rule here applies to the
 non-exact functions too, and the hostile review covers them. Their C is the natural EA form at its
-best score; scaffolding written only to chase codegen is labelled `// fake match:` with the reason,
-or it is left out (the attempt goes in the tried-ledger, below). Every function whose
+best score; scaffolding written only to chase codegen is left out (the attempt goes in the
+tried-ledger, below). Every function whose
 C is committed is named and commented in that commit, exact or not: `strip_unused` needs the name
 in `symbols.txt` to score it, and "exact means named and commented" forbids an unnamed exact
 function, not a named inexact one. The name meets the same evidence standard.
 
-**The tried-ledger.** Every function whose C is committed but not yet exact, and every
-`// fake match:` that claims the allowed forms lost, has `docs/tried/<symbol>.md` (the mangled
+**The tried-ledger.** Every function whose C is committed but not yet exact has
+`docs/tried/<symbol>.md` (the mangled
 symbol, as in `symbols.txt`, or the type it is about): every attempt with its score from
 `tools/match/trial.py` or objdiff. Read it before working on that function; never repeat a listed
 attempt unless it adds something new; add your attempts in the same PR.
@@ -180,9 +189,10 @@ What fails here, beyond the general checklist:
   match": REDO;
 - bare `float*`, `float[3]` or `int` standing in for an EA type, modern C++ GCC 2.95 would not
   take, or hand-rolled code where EA used a macro (rule 2);
+- a fake match, labelled or not: a shape no EA dev would write except to force the bytes, or
+  inline asm without evidence that EA wrote it (fidelity order, rule 4): REDO;
 - a member the disc's DWARF gives that is left out or padded over, or a form the DWARF rules out
-  without a `// fake match:` and its tried-ledger entry (rules 3 and 6); the reviewer measures one
-  allowed form itself, and within 5 points is a FAIL;
+  (rules 3 and 6);
 - a T3 or T4 name where a reference map gives a name at that address that the code confirms, a
   signature that differs from the mangled one, a T2 rating on a file name alone, or a quoted EA
   string spelled differently from the binary (rule 1);

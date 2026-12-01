@@ -1,8 +1,14 @@
 # GeomCone::CopyFrom (0x802E22EC), and GeomCone::SetScaled (0x802E247C)
 
-**Solved (2026-09-30): both exact** on the plain COORD4 with GeomLib's vector classes, form #22 in
-`realmath-COORD4.md` (a COORD3 scale into a 12-byte temporary, `v4set3` into a local in a block,
-copied through `COORD4& dst`). What follows is the history before that.
+**Not exact again (2026-12-01): 95.8% / 95.7%** (objdiff), form #11 in `realmath-COORD4.md`: a
+COORD3 scale into a 12-byte temporary, `v4set3` into a local `t`, then `v4copy(&mLocalBase, t)`.
+The 2026-09-30 exact form (#22) copied through a `COORD4& dst` alias inside a bare block, which
+only ordered the loads and stores: a fake match, removed under the owner's 2026-12-01 rule
+(docs/fidelity.md). Measured on this date: #11 95.8 / 95.7; the same with `t` copied field by
+field (`mLocalBase.x = t.x` ...) 96.7 / 97.8, not used because the unit copies with `v4copy`
+everywhere else (rule 5); plain `v4set3(&mLocalBase, ...)` 79.1 / 81.8. What is left: through
+`v4copy(&mLocalBase, t)` the four loads and stores interleave, where the target does all four
+loads first. What follows is the history before 2026-09-30.
 
 Both have the same miss, so this entry covers both.
 

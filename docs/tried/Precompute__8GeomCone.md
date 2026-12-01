@@ -1,6 +1,7 @@
 # GeomCone::Precompute (0x802E2C50)
 
-Best: 97.6% (objdiff), about 30 instructions differ, all around the first plane.
+Committed: 89.0% (objdiff), `PlaneThrough` calling GeomPlane's constructor directly. The best
+score, 97.6%, needed the `MakePlane` pass-through, a fake match removed on 2026-12-01 (below).
 
 **What is left.** For `mBasePlane` the target reads the negated axis temp (sp+0x20) two ways:
 n.x from 0x20(r1), n.y and n.z through a register holding sp+0x20 (for the dot product), and n.y,
@@ -32,4 +33,11 @@ Scored without them (objdiff):
   `*r = GeomPlane(n.x, n.y, n.z, -(dot));`, called for both planes: 86.3% (on the plain COORD4).
 - Without MakePlane on the plain COORD4: still 89.0%.
 
-Every form rule 3 requires lost by more than 5 points, so MakePlane's fake match stands.
+Every form rule 3 required then lost by more than 5 points, so MakePlane's fake match stood.
+
+**Fake match removed (2026-12-01).** The owner's rule (docs/fidelity.md): no fake matches, and
+the test is whether an EA dev could have written it. A pass-through around a constructor that
+can be called directly fails that test, so `MakePlane` is gone and `PlaneThrough` calls
+`GeomPlane(...)` itself: 89.0% (objdiff, measured again on this date). The 97.6% analysis above
+is the next thing to explain: something in EA's form homes the four plane values, and it is not
+found yet.
