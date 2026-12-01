@@ -158,6 +158,17 @@ Two build rules came with it (`GameObject` in `configure.py`):
   vtable into a reference to the copy in dtk's `.data` asm (named `_vt.<class>` in `symbols.txt`).
 - **Unused inline members.** GCC 2.95 emits every inline member of a class in the file holding its
   vtable; ngcld dropped the unused ones, as in SN's libraries, so `strip_unused.py --gcc` runs too.
+- **Compiler-made functions (2026-12-01, found in the pitcher object).** What GCC 2.95 writes on
+  its own (an implicit constructor or destructor, an inline it emits out of line) goes in a weak
+  `.gnu.linkonce.t.<mangled name>` section; ProDG 3.9.3 at `-Os` gives `_._5Inner` and `__5Inner`
+  for a class with an implicit destructor and constructor. ngcld kept one copy of each in a pool
+  after the game code's `.text`, not in the object that uses it: the pitcher AI's base-class
+  constructor is `fn_8035AB00` (it only stores the base vtable 0x80660620, and five gameplay
+  objects call it), and its pitcher state object's destructor is `fn_8035DC4C` (it destroys an
+  array of members, then calls operator delete). The pool's extent is not mapped yet.
+  `tools/linkonce_data.py` treats these sections like the vtables: the object keeps a reference,
+  and the asm's copy, named by its mangled name in `symbols.txt`, is what links. Each gameplay
+  thread names only the pool entries of its own classes.
 
 **realcore (2026-12-01, EA's base libraries `librealmathz.a`, `librealsystemz.a`, `librealfilez.a`,
 `librealmemz.a`, `librealcodecz.a`, `librealstdz.a`):**

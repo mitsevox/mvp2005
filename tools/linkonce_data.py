@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
-"""Leave a ProDG object's vtables to the DOL's .data: link against them instead of placing them.
+"""Leave a ProDG object's vtables and compiler-made functions to the DOL: link against them.
 
 GCC 2.95 puts a class's vtable in its own `.gnu.linkonce.d._vt.<class>` section, and SN's ngcld
 gathered those after every object's .data: all of MVP's vtables sit together at the end of .data
-(0x806492A8..0x80686800), after the libraries' data. dtk splits each DOL section by address in
-one link order, so a game unit (early in .text) cannot own a vtable (late in .data, after the
-libraries) without a cycle. Until vtables get units of their own, the vtable stays in dtk's .data
-asm, named in symbols.txt (`_vt.<class>`), and the object links against it:
+(0x806492A8..0x80686800), after the libraries' data. Functions the compiler writes itself (an
+implicit constructor or destructor, an inline member it could not inline) go the same way: each
+in a `.gnu.linkonce.t.<symbol>` section, weak, and ngcld kept one copy of each in a pool after
+the game code's .text (docs/compiler.md "Compiler-made functions"). dtk splits
+each DOL section by address in one link order, so a game unit (early in .text) cannot own a
+vtable or a pooled function (both late, after other units) without a cycle. Until they get units
+of their own, they stay in dtk's asm, named in symbols.txt (`_vt.<class>`, or the function's
+mangled name), and the object links against them:
 
-  * every .gnu.linkonce.d.* section loses its ALLOC and WRITE flags, so the linker places nothing;
+  * every .gnu.linkonce.d.* and .gnu.linkonce.t.* section loses its ALLOC flag (and WRITE), so
+    the linker places nothing;
   * every symbol it defines becomes an undefined global reference, resolved by the asm's copy.
 
-The object's code is unchanged. What the dropped copy held (the function pointers) is checked
-by main.dol: OK, since the asm's vtable points at this object's functions by name.
+The object's own code is unchanged. What the dropped copy held is checked by main.dol: OK: the
+asm's vtable points at this object's functions by name, and the asm's pooled function is the
+one the original link kept.
 
 usage: linkonce_data.py <object>
 """
 import struct
 import sys
 
-PREFIX = b".gnu.linkonce.d."
+PREFIXES = (b".gnu.linkonce.d.", b".gnu.linkonce.t.")
 SHF_WRITE = 0x1
 SHF_ALLOC = 0x2
 SHT_SYMTAB = 2
@@ -46,7 +52,7 @@ def main():
 
     dropped = set()
     for i in range(shnum):
-        if name(i).startswith(PREFIX):
+        if name(i).startswith(PREFIXES):
             flags, = struct.unpack_from(">I", elf, header(i) + 0x08)
             struct.pack_into(">I", elf, header(i) + 0x08, flags & ~(SHF_WRITE | SHF_ALLOC))
             dropped.add(i)
