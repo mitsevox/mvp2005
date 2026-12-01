@@ -1,8 +1,8 @@
 // circlechooser.h: cCircleChooser, the chooser that picks a player's animation by an angle: a
 // step's direction, a turn, the direction of a catch. Its list sets animations around a circle
-// and picks the one nearest the angle (the list can also blend the two around it). EA's file for it is not known; the header's
-// path is ours. cCircleChooser is EA's name (its name string, whose hash is its type id); every
-// other name is ours.
+// and picks the one nearest the angle (the list can also blend the two around it). EA's file
+// for it is not known; the header's path is ours. cCircleChooser is EA's name (its name string,
+// whose hash is its type id); every other name is ours.
 #ifndef CIRCLECHOOSER_H
 #define CIRCLECHOOSER_H
 
@@ -25,8 +25,8 @@ public:
 
     // Finds the records the entries name, once.
     void Resolve();
-    // Picks the entry nearest angle (in radians), or blends the two around it; returns 1 for a
-    // repeat of the last angle, a blend, or a list of one, else 0.
+    // Picks the entry nearest angle (in turns, 0 to 1), or blends the two around it; returns 1
+    // for a repeat of the last angle, a blend, or a list of one, else 0.
     int Choose(cPlayer* player, float angle, cChoice* choice);
 
     int mCount;               // 0x04
