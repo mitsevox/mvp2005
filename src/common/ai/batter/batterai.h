@@ -92,9 +92,15 @@ public:
     int mUnk124;            // 0x124 compared with 2
     char mPad128[0x1C];     // 0x128 layout not yet read
     float mUnk144;          // 0x144 a value Unk801C3E28 sorts as at least 1, at most -1 or between
-    char mPad148[0x84];     // 0x148 layout not yet read
+    char mPad148[8];        // 0x148 layout not yet read
+    COORD2 mUnk150;         // 0x150 Unk801CB344 clears it
+    char mPad158[0x50];     // 0x158 layout not yet read
+    int mUnk1A8;            // 0x1A8 fn_801CD2CC acts on it: 0 to 3, or 4
+    char mPad1AC[0x20];     // 0x1AC layout not yet read
     int mUnk1CC;            // 0x1CC Unk801CE9CC sets 1
-    char mPad1D0[0x24];     // 0x1D0 layout not yet read
+    char mPad1D0[0xC];      // 0x1D0 layout not yet read
+    float mUnk1DC;          // 0x1DC Unk801C8154 tests whether it is above 0
+    char mPad1E0[0x14];     // 0x1E0 layout not yet read
     int mUnk1F4;            // 0x1F4 Unk801D0288 sets 1
     char mPad1F8[0xC];      // 0x1F8 layout not yet read
     cScene* mScene;         // 0x204
@@ -134,6 +140,18 @@ public:
     void Unk801C4F98();
     void UpdateState6();
     void UpdateState5();
+    bool Unk801C8154();
+    void Unk801C97AC();
+    void Unk801C97F4();
+    void Unk801CB324();
+    void Unk801CB344();
+    // Unread; named for their callers Unk801CB324, Unk801C97AC and Unk801C97F4.
+    void Unk801CB360();
+    void Unk801C7F38(float value);
+    void Unk801C8014(float value);
+    float Unk801C8170();
+    float Unk801C8240();
+    void Unk801CB8B0(float value);
     void Unk801CE9CC();
     void Unk801CE9D8();
     void Unk801D0288();

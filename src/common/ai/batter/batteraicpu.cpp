@@ -104,6 +104,15 @@ cBatterAICPUUnk6C::cBatterAICPUUnk6C()
     Unk801D7084(1, 88.0f);
 }
 
+// Blends entry i of the first pair toward the second pair's (0.4 of it, 0.6 of the old value),
+// then stores value in the second pair.
+void cBatterAICPUUnk6C::Unk801D7030(int i, float value)
+{
+    const float weight = 0.4f;
+    mUnk0[i] = mUnk8[i] * weight + mUnk0[i] * 0.6f;
+    mUnk8[i] = value;
+}
+
 // Returns entry i of the first pair.
 float cBatterAICPUUnk6C::Unk801D7078(int i)
 {
