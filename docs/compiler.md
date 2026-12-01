@@ -192,6 +192,14 @@ out), `tools/match/trial.py` per function:
 So of the EAGL files measured, transform.o and viewport.o were built with automatic inlining and
 profiler_cmn.o without.
 
+**EAGL tevstage.cpp (2026-12-01):** tevstage.o is built with automatic inlining too. Its
+ResetToDefault (0x803DDE7C) has the TevStage constructor, SetMapAndCoord, SetColourIn, SetAlphaIn
+and SetNumActiveStages inlined, none of them declared inline, while their out-of-line copies sit
+after the static initializer (0x803DE1BC on). That is where GCC 2.95 puts the functions it kept
+back as inlining candidates: at the end of the file, in the order they are defined. All 12
+written functions are exact under `-O3 -G0`; under `-O2 -G0` ResetToDefault is 51.4% and the
+copies come out in source order instead.
+
 GCC's pass dumps help find why a function differs: `tools/prodg_cc.py` passes `-dr -dc -dN -dS -dg
 -dR` through (initial RTL, combine, regmove, first scheduling, allocation, second scheduling) and
 the object comes out byte-identical. They showed why SetPerspective needed `DegToRad` inlined:
