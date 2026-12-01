@@ -407,19 +407,23 @@ cflags_spch = ["-O2", "-G0"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
-# vtable stays in the DOL's .data asm and the object links against it (tools/linkonce_data.py).
+# vtable and the functions the compiler writes itself stay in the DOL's asm and the object links
+# against them (tools/linkonce_data.py, which checks those functions against the original first,
+# and fails the build on a difference when the unit is Matching).
 # ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too.
 def GameObject(status: bool, unit: str) -> Object:
+    strict = "--strict " if status else ""
     return Object(
         status,
         unit,
         post_build=[
-            f"$python tools/linkonce_data.py {{out}}",
+            f"$python tools/linkonce_data.py {strict}{{out}}",
             f"$python tools/strip_unused.py --gcc --unit {unit} {{out}}",
         ],
         post_build_implicit=[
             Path("tools/strip_unused.py"),
             Path("tools/linkonce_data.py"),
+            Path("orig") / config.version / "sys" / "main.dol",
             Path("config") / config.version / "splits.txt",
             Path("config") / config.version / "symbols.txt",
         ],
@@ -500,7 +504,8 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": PRODG_VERSION,
-        "cflags": [*cflags_game_os, "-I src", "-I include/libc"],
+        # ProDG's own <stdarg.h> comes first, as for EA's libraries: the libc copy is CodeWarrior's.
+        "cflags": [*cflags_game_os, "-I include/prodg", "-I src", "-I include/libc"],
         "progress_category": "game",
         "objects": objects,
     }

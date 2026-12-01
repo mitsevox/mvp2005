@@ -1,0 +1,151 @@
+// batteraicpu.cpp: cBatterAICPU, the CPU batter, and the batter's tuning record cBatterTunable.
+// Name: EA's path string "/mvp2004/source/common/ai/batter/batteraicpu.cpp" (the asserts'
+// __FILE__). Built inside batter_all.cpp. In progress: only cBatterTunable is written; it follows
+// the last function with this file's asserts (0x801D6D30) and the CPU batter's helpers after it.
+// Its two static members are defined with the object's data, which is not split yet: sClassName
+// (0x8061CBF8, "cBatterTunable") and sNameHash (0x8068C41C), which the object's static initializer
+// sets to HashString("batterai", 0).
+#include "common/ai/batter/batteraicpu.h"
+#include <stdio.h>
+#include <string.h>
+
+cBatterTunable::cBatterTunable() : cTunables(0xC12D4655) {}
+
+void cBatterTunable::Register()
+{
+    char name[100];
+    int i;
+
+    SetTag("bth");
+
+    BeginGroup("LRInfluenceContactQuality");
+    AddParsable("splinedata", "LRInfluence", &LRInfluence, "LRIntent,0,1,InfluenceOnContQual,0,1");
+    EndGroup("LRInfluenceContactQuality");
+
+    BeginGroup("TimingInfluenceContactQuality");
+    AddParsable("splinedata", "TimingInfluence", &TimingInfluence,
+              "Timing,0,1,InfluenceOnContQual,0,1");
+    EndGroup("TimingInfluenceContactQuality");
+
+    BeginGroup("ContQualInfluenceBallSpeed");
+    AddParsable("splinedata", "ContQualInfluence", &ContQualInfluence,
+              "ContactQuality,0,1,InfluenceOnBallSpeed,0,1");
+    EndGroup("ContQualInfluenceBallSpeed");
+
+    strcpy(ContactQualityFactors[0].mName, "Timing");
+    strcpy(ContactQualityFactors[1].mName, "HotColdZone");
+    strcpy(ContactQualityFactors[2].mName, "ContactAttr4Pitch");
+    strcpy(ContactQualityFactors[3].mName, "LRIntent");
+    strcpy(ContactQualityFactors[4].mName, "UDvsPitchType");
+    strcpy(ContactQualityFactors[5].mName, "UDvsPitchLoc");
+    BeginGroup("ContactQualityFactors");
+    for (i = 0; i < 6; i++) {
+        sprintf(name, "ContQuality_%s", ContactQualityFactors[i].mName);
+        AddFloat(name, &ContactQualityFactors[i].mWeight, 0, "30");
+    }
+    for (i = 0; i < 6; i++) {
+        sprintf(name, "ContQualityMinMod_%s", ContactQualityFactors[i].mName);
+        AddFloat(name, &ContactQualityFactors[i].mMinMod, "0,2,.001", "0.0");
+        sprintf(name, "ContQualityMaxMod_%s", ContactQualityFactors[i].mName);
+        AddFloat(name, &ContactQualityFactors[i].mMaxMod, "0,2,.001", "0.0");
+    }
+    EndGroup("ContactQualityFactors");
+
+    strcpy(PitchAttribs[0].mName, "PEffect");
+    strcpy(PitchAttribs[1].mName, "PAccuracy");
+    strcpy(PitchAttribs[2].mName, "PAttribs4Pitch");
+
+    strcpy(BallDesiredUpDownAngleWeights[0].mName, "PitchLoc");
+    strcpy(BallDesiredUpDownAngleWeights[1].mName, "PitchType");
+    BeginGroup("BallDesiredUpDownAngleWeights");
+    for (i = 0; i < 2; i++)
+        AddFloat(BallDesiredUpDownAngleWeights[i].mName, &BallDesiredUpDownAngleWeights[i].mWeight, 0, "1");
+    EndGroup("BallDesiredUpDownAngleWeights");
+
+    strcpy(OutgoingBallSpeedWeights[0].mName, "BatterPower");
+    strcpy(OutgoingBallSpeedWeights[1].mName, "ContactQuality_");
+    strcpy(OutgoingBallSpeedWeights[2].mName, "AmountOfPull");
+    strcpy(OutgoingBallSpeedWeights[3].mName, "PitchSpeed");
+    BeginGroup("OutgoingBallSpeedWeights");
+    for (i = 0; i < 4; i++) {
+        AddFloat(OutgoingBallSpeedWeights[i].mName, &OutgoingBallSpeedWeights[i].mWeight, 0, "1");
+        sprintf(name, "BallSpeedMinMod_%s", OutgoingBallSpeedWeights[i].mName);
+        AddFloat(name, &OutgoingBallSpeedWeights[i].mMinMod, "0,2,.001", "0.0");
+        sprintf(name, "BallSpeedMaxMod_%s", OutgoingBallSpeedWeights[i].mName);
+        AddFloat(name, &OutgoingBallSpeedWeights[i].mMaxMod, "0,2,.001", "0.0");
+    }
+    EndGroup("OutgoingBallSpeedWeights");
+}
+
+cTunables* cBatterTunable::Create()
+{
+    return new (gMainHeap) cBatterTunable;
+}
+
+void cBatterTunable::Slot8()
+{
+}
+
+cBatterTunable* cBatterTunable::Get()
+{
+    return (cBatterTunable*)cTunablesList::Get()->Find(0xC12D4655, sNameHash, 0);
+}
+
+float cBatterTunable::ContactQualityWeight(int i)
+{
+    return ContactQualityFactors[i].mWeight;
+}
+
+float cBatterTunable::ContactQualityMinMod(int i)
+{
+    return ContactQualityFactors[i].mMinMod;
+}
+
+float cBatterTunable::ContactQualityMaxMod(int i)
+{
+    return ContactQualityFactors[i].mMaxMod;
+}
+
+float cBatterTunable::UpDownAngleWeight(int i)
+{
+    return BallDesiredUpDownAngleWeights[i].mWeight;
+}
+
+float cBatterTunable::ContactQualityTotal()
+{
+    float total = 0.0f;
+    for (int i = 0; i < 6; i++)
+        total += ContactQualityWeight(i);
+    return total;
+}
+
+float cBatterTunable::UpDownAngleTotal()
+{
+    float total = 0.0f;
+    for (int i = 0; i < 2; i++)
+        total += UpDownAngleWeight(i);
+    return total;
+}
+
+float cBatterTunable::BallSpeedWeight(int i)
+{
+    return OutgoingBallSpeedWeights[i].mWeight;
+}
+
+float cBatterTunable::BallSpeedMinMod(int i)
+{
+    return OutgoingBallSpeedWeights[i].mMinMod;
+}
+
+float cBatterTunable::BallSpeedMaxMod(int i)
+{
+    return OutgoingBallSpeedWeights[i].mMaxMod;
+}
+
+float cBatterTunable::BallSpeedTotal()
+{
+    float total = 0.0f;
+    for (int i = 0; i < 4; i++)
+        total += BallSpeedWeight(i);
+    return total;
+}

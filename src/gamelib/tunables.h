@@ -1,0 +1,67 @@
+// tunables.h: the base of EA's tuning records, small objects whose members are registered by name
+// so designers can edit them while the game runs (each class lists its members in Register). The
+// code is EA library code (gamelib.h); declarations only. Names are ours
+// (evidence.tsv). Layout: only the vtable pointer at 0x0 is known; derived members start at 0x4.
+#ifndef TUNABLES_H
+#define TUNABLES_H
+
+#include "gamelib/gamelib.h"
+
+class cParsable;
+
+// A tuning record. Each class passes its type id (HashString of its class name) to the
+// constructor and returns it from GetTypeId; the constructor adds the record to the game's list.
+// In progress: five virtuals are named by their vtable slot (Slot6..Slot10).
+class cTunables {
+public:
+    cTunables(unsigned int typeId);
+    virtual ~cTunables();
+
+    // Lists the class's members, with their ranges and defaults, through the Add calls below.
+    virtual void Register() = 0;
+    virtual const char* GetName() = 0;
+    virtual unsigned int GetTypeId() = 0;
+    // A new record of the same class, from gMainHeap.
+    virtual cTunables* Create() = 0;
+
+    // Five more virtuals, empty in the base (the last returns 0). What they are for is unknown;
+    // cOutfieldStrategyCoords overrides Slot8 to put its per-outfielder state back to the
+    // constructor's values; cPitcherTunables overrides it with another empty function.
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8();
+    virtual void Slot9();
+    virtual int Slot10();
+
+protected:
+    // The short tag the record's members are filed under ("bll", "blt"). Does nothing in this
+    // build.
+    void SetTag(const char* tag);
+    // Members added between these two calls belong to the named group.
+    void BeginGroup(const char* group);
+    void EndGroup(const char* group);
+
+    // Adds one member. range is "min,max,step" as text, def the default as text; either may be 0.
+    void AddFloat(const char* name, float* value, const char* range, const char* def);
+    void AddInt(const char* name, int* value, const char* range, const char* def);
+    void AddBool(const char* name, bool* value, const char* range, const char* def);
+    // Adds a member that holds one of choices ("First,Second,..."), stored as its position.
+    void AddEnum(const char* name, int* value, const char* choices);
+    // Adds a member that reads itself from text (cParsable). kind is the kind of text it reads
+    // ("splinedata" for a curve, "a" for an animation list); format describes it, or is 0 (a
+    // curve's two axes with their ranges: "Bias,0,1,Rating,0,1").
+    void AddParsable(const char* kind, const char* name, cParsable* value, const char* format);
+};
+
+// The game's list of tuning records, found by type id and name.
+class cTunablesList {
+public:
+    // The one list, created on first use.
+    static cTunablesList* Get();
+
+    cTunables* Find(unsigned int typeId, const char* name);
+    // The same with the name already hashed (HashString).
+    cTunables* Find(unsigned int typeId, unsigned int nameHash, int);
+};
+
+#endif

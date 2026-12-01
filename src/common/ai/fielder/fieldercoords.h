@@ -1,0 +1,144 @@
+// fieldercoords.h: the tuning records that say where fielders stand before the pitch, one record
+// per defensive alignment ("if_standard_rh", "of_pullhitter_lh", ...). The file name is ours; EA's
+// header for these classes is not in the binary. The class names are EA's (their type ids), and
+// so are the names their members are registered under.
+#ifndef FIELDERCOORDS_H
+#define FIELDERCOORDS_H
+
+#include <math.h>
+
+#include "gamelib/tunables.h"
+#include "realcore/realmath.h"
+#include "common/ai/scenes/scene.h"
+
+// The front of the pitcher's rubber in inches, 60.5 feet from home plate along the diagonal x = z.
+// The name is ours.
+static const COORD3 kPitchersRubber = { 513.3595f, 0.0f, 513.3595f };
+
+// The six infielders in the order the records list them, which is their scorebook number less one.
+// The names are ours.
+enum {
+    INFIELD_PITCHER,
+    INFIELD_CATCHER,
+    INFIELD_FIRSTBASE,
+    INFIELD_SECONDBASE,
+    INFIELD_THIRDBASE,
+    INFIELD_SHORTSTOP,
+    NUM_INFIELDERS
+};
+
+// The three outfielders, left to right. The names are ours.
+enum {
+    OUTFIELD_LEFT,
+    OUTFIELD_CENTER,
+    OUTFIELD_RIGHT,
+    NUM_OUTFIELDERS
+};
+
+// Where each infielder stands for one alignment, filed under "isc": x and z in feet from home
+// plate. y is not registered.
+class cInfieldStrategyCoords : public cTunables {
+public:
+    COORD3 Coords[NUM_INFIELDERS];  // 0x4
+
+    cInfieldStrategyCoords();
+    virtual ~cInfieldStrategyCoords();
+    virtual void Register();
+    virtual const char* GetName() { return ClassName(); }
+    virtual unsigned int GetTypeId() { return 0xDA07F2A0; }
+    virtual cTunables* Create();
+
+    static const char* ClassName() { return sClassName; }
+    // The record registered under name.
+    static cInfieldStrategyCoords* Find(const char* name);
+
+    // Lists the six spots, under the tag "isc", one group per position.
+    void RegisterCoords();
+    // Where the fielder at position stands, in inches on the ground; the pitcher always stands on
+    // the rubber.
+    COORD3 GetCoords(int position);
+    // position's slot in Coords; anything outside the infield reads the pitcher's.
+    static int Index(int position);
+
+    static const char* sClassName;
+};
+
+// An alignment's infield spots that replace the strategy's, filed under "ioc"; Valid says which
+// positions this record moves.
+class cInfieldOverrideCoords : public cTunables {
+public:
+    COORD3 Coords[NUM_INFIELDERS];  // 0x4
+    bool Valid[NUM_INFIELDERS];     // 0x4C
+
+    cInfieldOverrideCoords();
+    virtual ~cInfieldOverrideCoords();
+    virtual void Register();
+    virtual const char* GetName() { return ClassName(); }
+    virtual unsigned int GetTypeId() { return 0xEC1BCE8D; }
+    virtual cTunables* Create();
+
+    static const char* ClassName() { return sClassName; }
+    // The record registered under name.
+    static cInfieldOverrideCoords* Find(const char* name);
+
+    // Lists the six spots and their Valid flags, under the tag "ioc".
+    void RegisterCoords();
+    // As cInfieldStrategyCoords::GetCoords.
+    COORD3 GetCoords(int position);
+    // As cInfieldStrategyCoords::Index.
+    static int Index(int position);
+
+    static const char* sClassName;
+};
+
+// One outfielder's spot in an outfield alignment, as registered ("LeftDepth%", "LeftAngleDeg").
+// The member names are ours.
+struct OutfieldSpot {
+    float Depth;     // percent
+    float AngleDeg;  // degrees
+};
+
+// One outfielder's spot as last worked out, in inches, and the scene and depth setting it was
+// worked out for; not registered. The names are ours.
+struct OutfieldSpotCache {
+    COORD3 Coords;
+    cScene* Scene;     // 0 until the first GetCoords
+    int DepthSetting;  // 2 until the first GetCoords
+};
+
+// Where each outfielder stands for one alignment, filed under "osc": depth and angle.
+class cOutfieldStrategyCoords : public cTunables {
+public:
+    OutfieldSpot Spots[NUM_OUTFIELDERS];        // 0x4
+    OutfieldSpotCache mCache[NUM_OUTFIELDERS];  // 0x1C
+
+    cOutfieldStrategyCoords();
+    virtual ~cOutfieldStrategyCoords();
+    virtual void Register();
+    virtual const char* GetName() { return ClassName(); }
+    virtual unsigned int GetTypeId() { return 0xEAB27FC1; }
+    virtual cTunables* Create();
+    // Clears each outfielder's cached spot, so the next GetCoords works it out again.
+    virtual void Slot8();
+
+    static const char* ClassName() { return sClassName; }
+    // The record registered under name.
+    static cOutfieldStrategyCoords* Find(const char* name);
+
+    // Lists the three spots, under the tag "osc", one group per position.
+    void RegisterCoords();
+    // Where the outfielder at position stands, in inches on the ground, in scene's ballpark.
+    // depthSetting 3 adds 10 to the record's depth percent and 4 takes 10 off. The spot is cached
+    // per outfielder until the scene or the setting changes.
+    COORD3 GetCoords(cScene* scene, int position, int depthSetting);
+    // position's slot in Spots (the outfielders follow the infielders in the position numbers);
+    // anything outside the outfield reads center field's.
+    static int Index(int position);
+    // spot as a point on the ground: spot.AngleDeg degrees off the x axis (a foul line), and
+    // spot.Depth percent of the way from 150 feet out to 12 feet short of the fence along that line.
+    COORD3 CalcCoords(cScene* scene, OutfieldSpot spot, int depthSetting);
+
+    static const char* sClassName;
+};
+
+#endif

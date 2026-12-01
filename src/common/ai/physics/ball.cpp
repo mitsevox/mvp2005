@@ -1,0 +1,54 @@
+// ball.cpp: the baseball: its flight, bounces and spin (EA's C:/mvp2004/source/common/ai/physics/ball.cpp).
+// Only its tuning records are written so far.
+#include "common/ai/physics/ball.h"
+
+cBall::cBall() : cTunables(0x0F245603) {}
+
+void cBall::Register()
+{
+    SetTag("bll");
+    AddFloat("Fatigue", &Fatigue, "0.0,5.0,.01", "1.0");
+    AddFloat("MinSpinRPM", &MinSpinRPM, "0,3000,0", "400");
+    AddFloat("MaxSpinRPM", &MaxSpinRPM, "0,3000,0", "600");
+}
+
+cBall* cBall::Find(const char* name)
+{
+    return (cBall*)cTunablesList::Get()->Find(0x0F245603, name);
+}
+
+cTunables* cBall::Create()
+{
+    return new (gMainHeap) cBall;
+}
+
+cBallTunables::cBallTunables() : cTunables(0xDA319B21) {}
+
+void cBallTunables::Register()
+{
+    SetTag("blt");
+    AddFloat("MaxRPM", &MaxRPM, "0,3000,0", 0);
+    AddFloat("MaxDistance", &MaxDistance, "0, 60, 0", 0);
+    AddInt("MaxIterations", &MaxIterations, 0, 0);
+    AddFloat("MinError", &MinError, "0, 100, 0", 0);
+    AddFloat("mHighRangeThrowSpeed", &mHighRangeThrowSpeed, "0, 100, 0", 0);
+    AddFloat("mLowRangeThrowSpeed", &mLowRangeThrowSpeed, "0, 100, 0", 0);
+    AddFloat("MinThrowSpeed", &MinThrowSpeed, "0, 120, 0", 0);
+    BeginGroup("Orientation");
+    AddBool("Override", &Override, 0, 0);
+    AddFloat("R", &R, "0,5,.05", 0);
+    AddFloat("X", &X, "-1,1,.01", 0);
+    AddFloat("Y", &Y, "-1,1,.01", 0);
+    AddFloat("Z", &Z, "-1,1,.01", 0);
+    EndGroup("Orientation");
+}
+
+cBallTunables* cBallTunables::Find(unsigned int nameHash)
+{
+    return (cBallTunables*)cTunablesList::Get()->Find(0xDA319B21, nameHash, 0);
+}
+
+cTunables* cBallTunables::Create()
+{
+    return new (gMainHeap) cBallTunables;
+}

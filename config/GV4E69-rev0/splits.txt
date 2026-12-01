@@ -17,9 +17,12 @@ common/ai/batter/batter_all.cpp:
 
 common/ai/fielder/fielder_all.cpp:
 	.text       start:0x801D9774 end:0x8022E680
+	.data       start:0x8061CC00 end:0x8061D150
 
 common/ai/pitcher/pitcher_all.cpp:
 	.text       start:0x8022E680 end:0x8023BD88
+	.data       start:0x8061D150 end:0x8061D228
+	.bss        start:0x8068C898 end:0x8068CA90
 
 common/ai/player/player_all.cpp:
 	.text       start:0x8023BD88 end:0x80256F9C

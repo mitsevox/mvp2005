@@ -1,0 +1,26 @@
+// spline.h: a curve that tuning records hold and register with cTunables::AddParsable. Its code is
+// in the unsplit game code (constructor 0x8033CCE0, Parse 0x8033CED8, destructor 0x8033CD28); EA's
+// file for it is not known, so this header's path and every name in it are ours (evidence.tsv).
+// Declarations only.
+#ifndef SPLINE_H
+#define SPLINE_H
+
+#include "common/parsable.h"
+
+// One point of a curve, 12 bytes; matched code does not read its members.
+struct cSplinePoint;
+
+// A curve given as points, read from text that the tuning data supplies.
+class cSpline : public cParsable {
+public:
+    cSpline();
+    // Reads the point count and the points from text, replacing any points held.
+    virtual void Parse(const char* text, int size);
+    virtual ~cSpline();
+
+private:
+    cSplinePoint* mPoints;  // 0x4 allocated with new[], mCount entries
+    int mCount;             // 0x8
+};
+
+#endif
