@@ -261,6 +261,20 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
+**Fielder AI (2026-12-01, `common/ai/fielder/fielder_all.cpp`):** measured, and the same as
+geomlib's `-Os -G0 -ffloat-store`, so it keeps the shared `GameLib "gameplay"` flags. Scratch
+sources, relocations masked, instructions alike:
+
+| Function | `-Os -G0 -ffloat-store` | `-Os -G0` | `-O2 -G0 -ffloat-store` | `-O3 -G0 -ffloat-store` | `-O1 -G0` |
+| --- | --- | --- | --- | --- | --- |
+| `fn_801DCDCC` (leaf check) | 100 | 100 | 71.9 | 71.9 | 40.0 |
+| `fn_801DCE4C` (leaf check) | 100 | 100 | 71.0 | 71.0 | 38.1 |
+
+`-ffloat-store` comes from `fn_80215E94`, which homes its float locals on the stack and reads the
+distance sum straight back after storing it (0x80215F24); a scratch form does the same only with
+the flag (0x38 frame; 0x28 without). `-G0`: 0 `@sda21` references, while the object reads 4-byte
+`.data` globals with `lis`. The `compiler` row has the details.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
