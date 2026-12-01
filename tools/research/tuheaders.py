@@ -4,9 +4,12 @@
 EA's assert macro passes __FILE__, so an inline from a header that asserts puts that header's
 path into the .rodata of every object that uses it. The linker keeps one copy per object. In
 MVP's game code the paths of geomlib.h, geomray.h, ... and main/tp.h always appear together, as
-one block per object, ahead of that object's own .cpp paths. This prints the blocks (keyed on
-geomray.h) and the .cpp paths between them in .rodata order, then compares the block count with
-the static-init file ends in filemap.tsv.
+one block per object, usually ahead of that object's own .cpp paths (not always: geomlib's
+collisionmesh.cpp and collisionspheregroup.cpp sit before its block, so an object's files are
+settled by .text references, not by string position). This prints the blocks (keyed on
+geomray.h) and the .cpp paths around them in .rodata order, then compares the block COUNT with
+the static-init file ends in filemap.tsv; it does not check the pairing. An object with neither
+a static initializer nor a header block is invisible to it.
 
   python tools/research/tuheaders.py
 """

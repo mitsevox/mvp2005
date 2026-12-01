@@ -9,34 +9,30 @@ Sections:
 	.sbss       type:bss align:4
 	.sdata2     type:rodata align:4
 
-common/ai/ai_unity.cpp:
+common/ai/ai_all.cpp:
 	.text       start:0x80176620 end:0x801C19B4
 
-common/ai/batter/batter_unity.cpp:
+common/ai/batter/batter_all.cpp:
 	.text       start:0x801C19B4 end:0x801D9774
 
-common/ai/fielder/fielder_unity.cpp:
+common/ai/fielder/fielder_all.cpp:
 	.text       start:0x801D9774 end:0x8022E680
 
-common/ai/pitcher/pitcher_unity.cpp:
+common/ai/pitcher/pitcher_all.cpp:
 	.text       start:0x8022E680 end:0x8023BD88
 
-common/ai/player/player_unity.cpp:
+common/ai/player/player_all.cpp:
 	.text       start:0x8023BD88 end:0x80256F9C
 
-common/ai/runner/runner_unity.cpp:
+common/ai/runner/runner_all.cpp:
 	.text       start:0x80256F9C end:0x8026C65C
 
-common/animation/animation_unity.cpp:
+common/animation/animation_all.cpp:
 	.text       start:0x8026C65C end:0x802ACDB4
 
-common/geomlib/geomcone.cpp:
-	.text       start:0x802E2218 end:0x802E313C
-	.rodata     start:0x805E54E4 end:0x805E5524
-
-common/geomlib/geomgroup.cpp:
-	.text       start:0x802E313C end:0x802E377C
-	.rodata     start:0x805E5524 end:0x805E5554
+common/geomlib/geomlib_all.cpp:
+	.text       start:0x802DE370 end:0x802F3ABC
+	.rodata     start:0x805E51C8 end:0x805E5940
 
 rcmp/hwvideodisplaylist.cpp:
 	.text       start:0x8038BC58 end:0x8038C788

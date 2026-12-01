@@ -50,6 +50,30 @@ exceptions (`runnerai.cpp` before `runattrib.cpp`, for example) show that the li
 hand. So an unnamed file between two named ones probably sorts between them, but that's a hint
 for matching, not evidence.
 
+## Libraries EA built as one unit (2026-12-01)
+
+An EA object is not always one source file. EA compiled the whole geometry library as one
+translation unit that includes each of its `.cpp` files, so its object is the library
+(0x802DE370..0x802F3ABC; the evidence is the `compiler` row in `evidence.tsv`). Signs that give
+such a unit away:
+
+- **Header strings once.** GCC 2.95 writes a header's inline strings (assert paths, the `"X"`
+  allocation tag) into every file that reads the header. A file built on its own carries its own
+  copy; the 32 other game files that include geomlib's headers each do. One copy for a whole
+  library means one unit.
+- **One static initializer, at the end.** A unit's `.ctors` entry belongs to its last function.
+  geomlib's is after its last file, though the globals it sets up are geomlib.cpp's.
+- **Out-of-line inlines and their constants after the last file.** GCC 2.95 writes those once,
+  at a unit's end (GeomSphere's destructor and Clone, 0x802F3A04 and 0x802F3A80, then constants
+  from stripped copies at 0x805E5910).
+
+Such a library is one unit in `splits.txt`, built from a file with a name of ours (T4) that
+includes EA's `.cpp` files in map order (`src/common/geomlib/geomlib_all.cpp`). It is linked only
+once every file in it matches. The EA libraries placed from the reference maps (realcore,
+realgraph, EAGL, vp6, rcmp, SND, realmemcard, spch, spheremapmanager) are not like this: the
+maps list each of their files as its own archive member. Check a new game library for these signs
+before splitting it by file.
+
 ## What did not work (measured, so nobody repeats it)
 
 Measured against the 206 object changes the FIFA/UEFA maps show in the EA library block, with 519
@@ -126,26 +150,35 @@ were left out above.
 
 ## The gameplay objects (2026-12-01)
 
-EA built its game code one object per folder (or folder group), like geomlib, not one per
-`.cpp`. Each object holds one copy of the shared header paths that EA's asserts put in .rodata
-(`geomlib.h`, `geomray.h`, ... and `main/tp.h`), ahead of its own `.cpp` paths.
-`tools/research/tuheaders.py` lists them: 33 header blocks in game code for 33 static-init ends,
-in the same order. So each static-init end closes one object, and the `.cpp` paths between two
-blocks are that object's files.
+EA built its game code one object per folder (or folder group), like geomlib ("Libraries EA
+built as one unit" above), not one per `.cpp`. Each object holds one copy of the shared header paths that EA's asserts put in .rodata
+(`geomlib.h`, `geomray.h`, ... and `main/tp.h`). `tools/research/tuheaders.py` lists those
+blocks with the `.cpp` paths around them: 33 blocks in game code for 33 static-init ends (the
+last `_GLOBAL_$I`, or `_GLOBAL_$D` when the object has destructors). The script checks the
+count, not the pairing; the pairing below was checked by hand, object by object.
+
+A block need not come before all of an object's `.cpp` paths: geomlib's `collisionmesh.cpp` and
+`collisionspheregroup.cpp` (0x805E51CC, 0x805E5200) sit before its block. So which files an
+object holds is settled by references from its `.text` to their `.cpp` strings, not by where
+the strings fall. An object with neither a static initializer nor a header block would not show
+up in this count at all.
 
 The code that plays a game (EA's `source/common/ai/` and `common/animation/`) is seven of those
-objects, each with both edges exact (a static-init end on each side). They are split in
-`splits.txt` under our names (T4), `.text` only:
+objects, each with both edges exact (a static-init end on each side). The seven are split in
+`splits.txt` under our names (T4), `.text` only. Every `.cpp` listed is referenced from its
+object's `.text`, except runnerinput and runassignment: nothing in the code builds their path
+strings' addresses, so they are placed in the runner object by `.rodata` position alone
+(provisional).
 
 | Object (our name) | .text | What it does in the game | EA files in it |
 | --- | --- | --- | --- |
-| `common/ai/ai_unity.cpp` | 0x80176620..0x801C19B4 | Ball flight, bat contact, stadium, umpire, team strategy and substitutions, the AI manager | bullpenai, benchai, aimanager, stadium, ball, bat, scene, defsubstitutionmgr, offstrategymgr, substitutionmgr, umpireai |
-| `common/ai/batter/batter_unity.cpp` | 0x801C19B4..0x801D9774 | Swing timing, contact quality, CPU batting | batterai, batteraicpu |
-| `common/ai/fielder/fielder_unity.cpp` | 0x801D9774..0x8022E680 | Fielder positions, live-play assignments, catching, throwing | fieldergamecannon, fielderaiprivate, liveplayai, liveplaycatchball, liveplayenum, liveplaytasks |
-| `common/ai/pitcher/pitcher_unity.cpp` | 0x8022E680..0x8023BD88 | Pitch selection, CPU pitching, fatigue | pitcherai, pitcheraicpu |
-| `common/ai/player/player_unity.cpp` | 0x8023BD88..0x80256F9C | The player object every role builds on | player, playerattributes, playerinjuries, playerpitcher |
-| `common/ai/runner/runner_unity.cpp` | 0x80256F9C..0x8026C65C | Baserunning | runnerai, runattrib, runneraiprivate, runnerinput, runassignment |
-| `common/animation/animation_unity.cpp` | 0x8026C65C..0x802ACDB4 | Animation choosers and goals behind every swing, throw and catch | randomchooser, playeridchooser, randomloadedchooser, catchgoal, reachgoal, userpickupballgoal |
+| `common/ai/ai_all.cpp` | 0x80176620..0x801C19B4 | Ball flight, bat contact, stadium, umpire, team strategy and substitutions, the AI manager | bullpenai, benchai, aimanager, stadium, ball, bat, scene, defsubstitutionmgr, offstrategymgr, substitutionmgr, umpireai |
+| `common/ai/batter/batter_all.cpp` | 0x801C19B4..0x801D9774 | Swing timing, contact quality, CPU batting | batterai, batteraicpu |
+| `common/ai/fielder/fielder_all.cpp` | 0x801D9774..0x8022E680 | Fielder positions, live-play assignments, catching, throwing | fieldergamecannon, fielderaiprivate, liveplayai, liveplaycatchball, liveplayenum, liveplaytasks |
+| `common/ai/pitcher/pitcher_all.cpp` | 0x8022E680..0x8023BD88 | Pitch selection, CPU pitching, fatigue | pitcherai, pitcheraicpu |
+| `common/ai/player/player_all.cpp` | 0x8023BD88..0x80256F9C | The player object every role builds on | player, playerattributes, playerinjuries, playerpitcher |
+| `common/ai/runner/runner_all.cpp` | 0x80256F9C..0x8026C65C | Baserunning | runnerai, runattrib, runneraiprivate; runnerinput, runassignment by `.rodata` position only |
+| `common/animation/animation_all.cpp` | 0x8026C65C..0x802ACDB4 | Animation choosers and goals behind every swing, throw and catch | randomchooser, playeridchooser, randomloadedchooser, catchgoal, reachgoal, userpickupballgoal |
 
 The files inside an object follow their `.cpp` path order, which `.text` and `.rodata` agree
 on. Where one file ends and the next begins inside an object is open until matching places it.

@@ -6,8 +6,10 @@ folder, run this, read the diff, repeat. Nothing in src/ or the build is touched
 
 usage: python tools/match/trial.py <unit source> <symbol> [--src variant.cpp] [--version GV4E69-rev0]
 
-  <unit source>  the unit as configure.py knows it, e.g. src/common/geomlib/geomcone.cpp; its
-                 compile command (flags, compiler) comes from build.ninja
+  <unit source>  the unit as configure.py knows it, e.g. src/common/geomlib/geomlib_all.cpp; its
+                 compile command (flags, compiler) comes from build.ninja. For a library built as
+                 one unit, name that unit and pass the file (or a variant of it) with --src:
+                 trial.py src/common/geomlib/geomlib_all.cpp <symbol> --src <copy of geomcone.cpp>
   <symbol>       the function's symbol as in symbols.txt, e.g. Clone__8GeomConePC6COORD4
   --src          the variant to compile instead of the unit's own source (default: the unit)
 

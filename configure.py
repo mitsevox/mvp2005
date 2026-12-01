@@ -407,8 +407,7 @@ cflags_spch = ["-O2", "-G0"]
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
 # vtable stays in the DOL's .data asm and the object links against it (tools/linkonce_data.py).
-# GCC 2.95 also emits every inline member of a class in the file that holds its vtable; ngcld
-# dropped the ones nothing calls, as it did in SN's libraries, so strip_unused --gcc runs too.
+# ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too.
 def GameObject(status: bool, unit: str) -> Object:
     return Object(
         status,
@@ -771,20 +770,21 @@ config.libs = [
     GameLib(
         "gameplay",
         [
-            GameObject(NonMatching, "common/ai/ai_unity.cpp"),
-            GameObject(NonMatching, "common/ai/batter/batter_unity.cpp"),
-            GameObject(NonMatching, "common/ai/fielder/fielder_unity.cpp"),
-            GameObject(NonMatching, "common/ai/pitcher/pitcher_unity.cpp"),
-            GameObject(NonMatching, "common/ai/player/player_unity.cpp"),
-            GameObject(NonMatching, "common/ai/runner/runner_unity.cpp"),
-            GameObject(NonMatching, "common/animation/animation_unity.cpp"),
+            GameObject(NonMatching, "common/ai/ai_all.cpp"),
+            GameObject(NonMatching, "common/ai/batter/batter_all.cpp"),
+            GameObject(NonMatching, "common/ai/fielder/fielder_all.cpp"),
+            GameObject(NonMatching, "common/ai/pitcher/pitcher_all.cpp"),
+            GameObject(NonMatching, "common/ai/player/player_all.cpp"),
+            GameObject(NonMatching, "common/ai/runner/runner_all.cpp"),
+            GameObject(NonMatching, "common/animation/animation_all.cpp"),
         ],
     ),
     GameLib(
         "geomlib",
         [
-            GameObject(NonMatching, "common/geomlib/geomcone.cpp"),
-            GameObject(Matching, "common/geomlib/geomgroup.cpp"),
+            # EA built geomlib as one translation unit (docs/filemap.md): geomlib_all.cpp
+            # includes the library's .cpp files, so it links only once every file matches.
+            GameObject(NonMatching, "common/geomlib/geomlib_all.cpp"),
         ],
     ),
     DolphinLib(
