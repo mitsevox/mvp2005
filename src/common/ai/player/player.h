@@ -433,7 +433,7 @@ struct cPlayerPairs734 {
     cPair<float> mPair028;
     cPair<float> mPair030;
     cPair<float> mPair038;
-    cPair<float> mPair040;
+    cPair<float> mCatchDirection; // radians: the direction of a catch
     cPair<float> mPair048;
     cPair<float> mPair050;
     cPair<int> mPair058;
@@ -453,19 +453,19 @@ struct cPlayerPairs734 {
     cPair<int> mPair0C8;
     cPair<float> mPair0D0;
     cPair<float> mPair0D8;
-    cPair<float> mPair0E0;
-    cPair<float> mPair0E8;
+    cPair<float> mStepDirection; // radians: where a small step goes
+    cPair<float> mStepFacing; // radians: the facing a small step's turn is measured from
     cPair<int> mPair0F0;
     cPair<int> mPair0F8;    // not set by Init; its type is a guess
-    cPair<float> mPair100;
-    cPair<float> mPair108;
+    cPair<float> mMedDistDirection; // radians: where a medium-distance move goes
+    cPair<float> mStrafeDirection; // radians: the direction of a strafe
     cPair<float> mPair110;
     cPair<int> mPair118;
     cPair<int> mPair120;
     cPair<int> mPair128;
     cPair<float> mPair130;
     cPair<int> mPair138;
-    cPair<float> mPair140;
+    cPair<float> mDiveDirection; // radians: the direction to recover from a dive
     cPair<int> mPair148;
     cPair<int> mPair150;
     cPair<int> mPair158;
@@ -486,7 +486,7 @@ public:
     virtual ~cPlayerRecord734() {}
 
     cPlayerPairs734 mPairs; // 0x000 cleared when built
-    int mInt190;            // 0x190 unknown use: 1 when built
+    int mInt190;            // 0x190 which value of each pair is in use: 1 when built
     int mInt194;            // 0x194 unknown use
 };
 
