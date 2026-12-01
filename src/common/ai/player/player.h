@@ -349,7 +349,8 @@ public:
 };
 
 // A player on the field, of any role: the batter, the fielders, the pitcher and the runners
-// all build on it. In progress: the layout is read from the constructor (0x8023CB50).
+// all build on it. In progress: the layout is read from the constructor (0x8023CB50); Init
+// (0x8023CD70) also writes +0xB64..+0xB7B, which are not declared yet.
 class cPlayer : public cPlayerActor,
                 public cPlayerPitcher,
                 public cPlayerRunnerWatch,
