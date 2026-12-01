@@ -37,8 +37,9 @@ struct cBatterAIUnkPoints {
     COORD3 mB;  // 0x0C
 };
 
-// Two ints cBatterAI holds at 0x28C. In progress: the name is ours; what they hold is not yet
-// read.
+// Two ints cBatterAI holds at 0x28C. mB takes the values 0 to 7, which Unk801D0294, Unk801D02E0,
+// Unk801D0314 and Unk801D0368 sort into groups for code across the game. In progress: the name is
+// ours; what they hold is not yet read.
 struct cBatterAIUnkPair {
     int mA;     // 0x0
     int mB;     // 0x4
@@ -50,6 +51,10 @@ struct cBatterAIUnkPair {
     void SetB(int b) {
         mB = b;
     }
+    int Unk801D0294();
+    int Unk801D02E0();
+    int Unk801D0314();
+    int Unk801D0368();
 };
 
 // A member of cBatterAI at 0xE0 (0x40 bytes): its constructor stores the scene, and Unk801D7FD8
