@@ -22,9 +22,12 @@ class	cPlayerRecordA0C	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
 class	cRecordA0CSub0C	src/common/ai/player/player.h
 class	cSceneUnk3A4	src/common/ai/scenes/scene.h
+class	cSceneUnk3B8	src/common/ai/scenes/scene.h
+class	cSceneUnk54C	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSceneUnk700	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
+class	cUnk8065F9B0	src/common/animation/linearchooser.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geomlib.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geomlib.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geomlib.h
@@ -74,7 +77,15 @@ declared	cLibNode::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
 declared	cPlayer::Slot3	src/common/ai/player/player.h
+symbol	Unk8014E388__Fi	0x8014E388
+symbol	Unk80188EF4__10cBallActor	0x80188EF4
+symbol	Unk8018959C__10cBallActorf	0x8018959C
+symbol	Unk80189618__10cBallActorf	0x80189618
+symbol	Unk8018A214__10cBallActor	0x8018A214
+symbol	Unk8018AD2C__10cBallActor	0x8018AD2C
+symbol	Unk8018B648__10cBallActor	0x8018B648
 symbol	SelectUnkAF8__11cBallFlighti	0x80195928
+symbol	Unk801A2034__6cScenei	0x801A2034
 symbol	Unk801C0478__Fv	0x801C0478
 symbol	Unk801C2284__9cBatterAI	0x801C2284
 symbol	Unk801C3330__9cBatterAI	0x801C3330
@@ -136,7 +147,9 @@ symbol	Unk801D7FC8__14cBatterAIUnkE0	0x801D7FC8
 symbol	Unk801D7FCC__14cBatterAIUnkE0	0x801D7FCC
 symbol	Unk801D7FD8__14cBatterAIUnkE0	0x801D7FD8
 symbol	Unk801D801C__14cBatterAIUnkE0i	0x801D801C
+symbol	Unk801DC658__12cSceneUnk3B8P6COORD3i	0x801DC658
 symbol	Slot8__23cOutfieldStrategyCoords	0x801E68F0
+symbol	Unk8020D028__12cUnk8065F9B0P7cPlayerG6COORD3T2	0x8020D028
 symbol	GetUnk430__10cPitcherAI	0x8022F168
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
@@ -145,6 +158,7 @@ symbol	GetUnk8__10cPitcherAI	0x80235C68
 symbol	GetUnkC__10cPitcherAI	0x80235E28
 symbol	Slot8__16cPitcherTunables	0x802366AC
 symbol	Unk80242E28__7cPlayerf	0x80242E28
+symbol	Unk80244858__7cPlayerf	0x80244858
 symbol	Unk802491D8__7cPlayer	0x802491D8
 symbol	Unk8024C0D0__7cPlayer	0x8024C0D0
 symbol	Unk8024C220__7cPlayer	0x8024C220
@@ -154,9 +168,11 @@ symbol	Unk8024CE90__7cPlayer	0x8024CE90
 symbol	Unk8024D178__7cPlayerP7cPlayer	0x8024D178
 symbol	Unk8024D1A4__7cPlayerRC6COORD3	0x8024D1A4
 symbol	Unk8024D4C0__7cPlayer	0x8024D4C0
+symbol	Unk8024F048__14cPlayerPartA0CiP6cSceneii	0x8024F048
 symbol	Unk80250244__18cPlayerRunnerWatch	0x80250244
 symbol	Unk80253100__14cPlayerPitcheri	0x80253100
 symbol	ClientSlot5__10cAnimActor	0x8026CA58
+symbol	Unk8026D184__FP9cScenePadi	0x8026D184
 symbol	ChooserSlot13__17cSignatureChooserP7cChoiceP14cChooseContext	0x8027101C
 symbol	ChooserSlot16__12cHandChooseri	0x80271AF4
 symbol	ChooserSlot14__12cHandChooserP7cChoiceP14cChooseContext	0x80271B30
@@ -177,6 +193,8 @@ symbol	ChooserSlot13__12cHandChooserP7cChoiceP14cChooseContext	0x802AC984
 symbol	ChooserSlot15__12cHandChooser	0x802AC9A4
 symbol	ChooserSlot13__13cPitchChooserP7cChoiceP14cChooseContext	0x802AC9C8
 symbol	ChooserSlot14__13cPitchChooserP7cChoiceP14cChooseContext	0x802AC9D0
+symbol	Unk802D7DB4__9cScenePadi	0x802D7DB4
+symbol	Unk80303CA0__FPCcfffe	0x80303CA0
 symbol	OnSetUnk40__10cBallState	0x8035AD80
 symbol	OnSetUnk4C__10cBallState	0x8035AD84
 symbol	Slot6__9cTunables	0x8037D750

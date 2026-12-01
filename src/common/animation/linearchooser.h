@@ -2,7 +2,7 @@
 // type names (a turn's sharpness, a throw's distance, a speed, a style): its list gives each
 // animation a range of that number. EA's file for it is not known; the header's path is ours.
 // cLinearChooser is EA's name (its name string, whose hash is its type id); every other name is
-// ours. In progress: Choose (0x802735F4) is not written yet.
+// ours. In progress: Choose (0x802735F4) is written but not exact yet.
 #ifndef LINEARCHOOSER_H
 #define LINEARCHOOSER_H
 
@@ -14,6 +14,20 @@ struct cLinearEntry {
     cAnimAsset* mAsset;      // 0x4 the record, once found
     float mMin;              // 0x8
     float mMax;              // 0xC
+};
+
+// The object with the vtable at 0x8065F9B0, which holds only its destructor; the linear chooser
+// builds one on the stack around a point. Stand-in until the code that owns it is read.
+class cUnk8065F9B0 {
+public:
+    cUnk8065F9B0(const COORD3& point) : mPoint(point) {}
+    virtual ~cUnk8065F9B0() {}
+
+    // Returns a point from player and the two points (0x8020D028).
+    COORD3 Unk8020D028(cPlayer* player, COORD3 from, COORD3 to);
+
+    char mPad04[0x4];        // 0x04 not read here
+    COORD3 mPoint;           // 0x08
 };
 
 // The animations a cLinearChooser picks among, read from text: a count, then count
@@ -110,6 +124,10 @@ public:
     virtual int ChooserSlot13(cChoice* choice, cChooseContext* context);
     virtual int ChooserSlot14(cChoice* choice, cChooseContext* context);
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
+
+    // True when the ball is farther than the context's player from the object the scene's +0x54C
+    // record points to (0x80273498).
+    int IsPlayerCloser(cChooseContext* context);
 
     // "cLinearChooser".
     static const char* sName;
