@@ -141,6 +141,56 @@ bool cSteals::IsStealing(cPlayer* runner) {
     return mRecords[runner->mSlot - 9].mRunner != 0;
 }
 
+// cRunAssignments sits further on (0x80269DCC..0x8026A10C, partly written), between the same two
+// functions that pass this file's path.
+
+cRunAssignments::cRunAssignments() {
+}
+
+// Sets the lead steps the runner in slot started the play with.
+void cRunAssignments::SetStartLeadSteps(int slot, int steps) {
+    mRunners[slot - 9].mStartLeadSteps = steps;
+}
+
+// No assignments, no leads.
+void cRunAssignments::Clear() {
+    for (int i = 0; i < 4; i++) {
+        mRunners[i].mState = 0;
+        mRunners[i].mLeadSteps = 0;
+        mRunners[i].mStartLeadSteps = 0;
+    }
+    mUnk0 = 0;
+    mUnk4 = 0;
+    mUnk8 = 0;
+}
+
+void cRunAssignments::ClearRunner(int i) {
+    mRunners[i].mState = 0;
+    mRunners[i].mLeadSteps = 0;
+    mRunners[i].mStartLeadSteps = 0;
+}
+
+// A new play: no assignments, and each runner's lead so far is where they start.
+void cRunAssignments::StartPlay() {
+    for (int i = 0; i < 4; i++) {
+        mRunners[i].mState = 0;
+        mRunners[i].mStartLeadSteps = mRunners[i].mLeadSteps;
+    }
+    mUnk0 = 0;
+}
+
+// A debug log; empty in this build.
+void cRunAssignments::Log(int i, const char* text) {
+}
+
+int cRunAssignments::GetState(cPlayer* runner) {
+    return mRunners[runner->mSlot - 9].mState;
+}
+
+int cRunAssignments::GetLeadSteps(cPlayer* runner) {
+    return mRunners[runner->mSlot - 9].mLeadSteps;
+}
+
 // The private object's player lookups (0x8026B8C0..0x8026B94C), between functions that pass this
 // file's path (0x8026A630 and 0x8026BAD8).
 

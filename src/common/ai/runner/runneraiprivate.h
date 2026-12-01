@@ -89,6 +89,34 @@ public:
     bool IsStealing(cPlayer* runner);
 };
 
+// One runner's assignment, in cRunAssignments. The class name is ours.
+class cRunAssignment {
+public:
+    int mState;           // 0x0 the runner state assigned (STATIONARY, LEADOFFADV, ...); 0 for none
+    int mLeadSteps;       // 0x4 lead steps taken: up one per completed advance, down one per retreat
+    int mStartLeadSteps;  // 0x8 mLeadSteps as it stood when the play began
+};
+
+// What each runner is assigned to do (0x3C bytes, at +0x190 of the runner AI's private object), and
+// how far each has led off. Runners are indexed by slot - 9. The class name is ours, from its debug
+// strings ("SetState RUNASSIGNMENT_LEADOFFADV").
+class cRunAssignments {
+public:
+    int mUnk0;                    // 0x00 unknown use: cleared with the records and at a play's start
+    int mUnk4;                    // 0x04 unknown use: the windup zeroes it
+    int mUnk8;                    // 0x08 unknown use: cleared with the records
+    cRunAssignment mRunners[4];   // 0x0C
+
+    cRunAssignments();
+    void SetStartLeadSteps(int slot, int steps);
+    void Clear();
+    void ClearRunner(int i);
+    void StartPlay();
+    void Log(int i, const char* text);
+    int GetState(cPlayer* runner);
+    int GetLeadSteps(cPlayer* runner);
+};
+
 // The runner AI's private object (0x548 bytes, built by fn_8025CDFC, its vtable 0x806617E8 holds
 // only the destructor fn_8025CF04). In progress: only the members matched code reads or builds
 // are declared.
@@ -100,7 +128,8 @@ public:
     cBaseSnapshot mBases;          // 0x09C
     char mPad0BC[0x68];            // 0x0BC a sub-object, not written yet
     cSteals mSteals;               // 0x124
-    char mPad190[0x5C];            // 0x190 sub-objects, not written yet
+    cRunAssignments mRunAssignments;  // 0x190
+    char mPad1CC[0x20];            // 0x1CC a sub-object, not written yet
     cScene* mScene;              // 0x1EC the scene the runners play in
     char mPad1F0[0x278];           // 0x1F0 layout unknown
     cRunAttrib mRunAttrib;         // 0x468
