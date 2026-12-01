@@ -3,7 +3,7 @@
 // The asserts' __LINE__ values are EA's, set with #line.
 // Extent (the map's edges are open): from the destructor at 0x802E2218 (slot 2 of _vt.8GeomCone,
 // 0x80664BD8), right after Geom::CopyProperties, to GeomGroup's constructor at 0x802E313C.
-// Not yet exact: CopyFrom, SetScaled and Precompute (docs/tried/); the unit is not linked.
+// Not yet exact: Precompute (docs/tried/); the unit is not linked.
 #include "common/geomlib/geomcone.h"
 #include <math.h>
 
@@ -22,10 +22,9 @@ void GeomCone::CopySphereProperties() {
 // Makes this new cone a copy of src at scale: lengths scale by scale x, radii by scale y.
 void GeomCone::CopyFrom(const GeomCone* src, const COORD4* scale) {
     CopyProperties(src);
-    const COORD4& base = src->mLocalBase;
-    COORD4 t;
-    v4set3(&t, v4scale3(base, scale->x), base.w);
-    v4copy(&mLocalBase, t);
+    const COORD4& srcBase = src->mLocalBase;
+    COORD4& base = mLocalBase;
+    v4copy(&base, GeomVec4(v4scale3(srcBase, scale->x), srcBase.w));
     v4copy(&mLocalAxis, src->mLocalAxis);
     mLength = src->mLength * scale->x;
     SetRadius(0, src->mRadius[0] * scale->y);
@@ -40,10 +39,9 @@ void GeomCone::SetScaled(const Geom* src, const COORD4* scale) {
 #line 74 "/mvp2004/source/common/geomlib/geomcone.cpp"
     GEOM_ASSERT(src->mType == GEOM_CONE);
     const GeomCone* cone = (const GeomCone*)src;
-    const COORD4& base = cone->mLocalBase;
-    COORD4 t;
-    v4set3(&t, v4scale3(base, scale->x), base.w);
-    v4copy(&mLocalBase, t);
+    const COORD4& srcBase = cone->mLocalBase;
+    COORD4& base = mLocalBase;
+    v4copy(&base, GeomVec4(v4scale3(srcBase, scale->x), srcBase.w));
     mLength = cone->mLength * scale->x;
     SetRadius(0, cone->mRadius[0] * scale->y);
     SetRadius(1, cone->mRadius[1] * scale->y);

@@ -1,5 +1,23 @@
 # GeomCone::CopyFrom (0x802E22EC), and GeomCone::SetScaled (0x802E247C)
 
+**Exact (2026-12-01, geomlib lane), both.** `const COORD4& srcBase = src->mLocalBase; COORD4& base =
+mLocalBase; v4copy(&base, GeomVec4(v4scale3(srcBase, scale->x), srcBase.w));`, with a second
+GeomVec4 constructor `(const COORD3&, float)` replacing `v4set3`. Two separate fixes, measured with
+trial.py on CopyFrom:
+- The temporary built in the full expression (`v4copy(&mLocalBase, GeomVec4(...))`) frees its stack
+  slot at the end of the statement, so the radii's temporaries reuse sp+8 and sp+16 as the target's
+  do: 96.0%, only the copy order left. A named local `COORD4 t` keeps its slot (95.8, #11 below).
+- The destination named by a reference: the four loads move above the four stores, as in the
+  target: 100. Ruled out on the way (all 96.0 or worse): `-fno-strict-aliasing`/`-fstrict-aliasing`
+  (82.0), `-fargument-noalias` (90.0), a `const` temporary, v4copy by reference, by pointer, by
+  value (39.2), loading into four float locals first (82.7), a struct assignment (75.0), a
+  `SetLocalBase(const COORD4&)` member, mLocalBase as a class with `operator=`, a helper taking the
+  destination and the scale (44.8, its float parameter gets a home). The RTL dumps (`-dS`) show
+  why the loads stay put: the sched pass gives each load a memory dependence on the store through
+  the `&mLocalBase` pointer, and none on the store through `this`.
+The bare-block `COORD4& dst` alias removed earlier today differs: its block existed only to free a
+slot; here the full expression does that, and the two references read as a pair.
+
 **Not exact again (2026-12-01): 95.8% / 95.7%** (objdiff), form #11 in `realmath-COORD4.md`: a
 COORD3 scale into a 12-byte temporary, `v4set3` into a local `t`, then `v4copy(&mLocalBase, t)`.
 The 2026-09-30 exact form (#22) copied through a `COORD4& dst` alias inside a bare block, which
