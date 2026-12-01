@@ -362,38 +362,38 @@ field	-	-	cTeamAttributeModifier::mActive / mUnkC / mDeltas	inferred	-	-	T4 (E6)
 name	0x8023BD88	-	PitcherSlot__18cAttributeModifieri	inferred	-	-	T4 (E6). guess: maps a pitcher rating id to a slot: 4, 9, 14, 19, 24 -> 13 (ATTR_PITCHCONTROL), 0 and 27 -> 14 (ATTR_PITCHERSTAMINA), else 0. Called by ChangesPitcherAttribute and AdjustPitcherAttribute (vtable slot 2).
 name	0x8023BDF0	-	PlayerSlot__18cAttributeModifieri	inferred	-	-	T4 (E6). guess: ids 12..21 -> id-9 (slots 3..12, bunting to baserunning), else 0. fn_8025454C asks it for id 0x15 (baserunning).
 name	0x8023BE08	-	BatterSlot__18cAttributeModifieri	inferred	-	-	T4 (E6). guess: id 0 -> 1 (ATTR_CONTACT), 1 -> 2 (ATTR_POWER), else 0.
-name	0x8023BE30	-	__18cAttributeModifier	inferred	-	-	T4 (E6). Constructor: stores _vt.18cAttributeModifier at +0x04 and 0 at +0x00; called first by the three derived constructors.
+name	0x8023BE30	-	__18cAttributeModifier	inferred	-	-	T4 (E6). guess: Constructor: stores _vt.18cAttributeModifier at +0x04 and 0 at +0x00; called first by the three derived constructors.
 name	0x8023BE4C	-	ChangesPitcherAttribute__18cAttributeModifierii	inferred	-	-	T4 (E6). guess: with needOn == 1 returns 0 unless IsOn (slot 6); then 0 unless IsActive (slot 1); else whether PitcherSlot(id) is 1..14. Called by ModifyPitcherAttribute.
-name	0x8023BEEC	-	ChangesBatterAttribute__18cAttributeModifierii	inferred	-	-	T4 (E6). As ChangesPitcherAttribute with BatterSlot; called by ModifyBatterAttribute.
-name	0x8023BF8C	-	ChangesPlayerAttribute__18cAttributeModifierii	inferred	-	-	T4 (E6). As ChangesPitcherAttribute with PlayerSlot; called by ModifyPlayerAttribute.
-name	0x8023C02C	-	AdjustBatterAttribute__18cAttributeModifieriii	inferred	-	-	T4 (E6). Vtable slot 4 of all four vtables: Adjust (slot 5) on BatterSlot(id), passing value and side through.
-name	0x8023C084	-	AdjustPlayerAttribute__18cAttributeModifieriii	inferred	-	-	T4 (E6). Vtable slot 3: Adjust on PlayerSlot(id).
-name	0x8023C0DC	-	AdjustPitcherAttribute__18cAttributeModifieriii	inferred	-	-	T4 (E6). Vtable slot 2: Adjust on PitcherSlot(id).
+name	0x8023BEEC	-	ChangesBatterAttribute__18cAttributeModifierii	inferred	-	-	T4 (E6). guess: As ChangesPitcherAttribute with BatterSlot; called by ModifyBatterAttribute.
+name	0x8023BF8C	-	ChangesPlayerAttribute__18cAttributeModifierii	inferred	-	-	T4 (E6). guess: As ChangesPitcherAttribute with PlayerSlot; called by ModifyPlayerAttribute.
+name	0x8023C02C	-	AdjustBatterAttribute__18cAttributeModifieriii	inferred	-	-	T4 (E6). guess: Vtable slot 4 of all four vtables: Adjust (slot 5) on BatterSlot(id), passing value and side through.
+name	0x8023C084	-	AdjustPlayerAttribute__18cAttributeModifieriii	inferred	-	-	T4 (E6). guess: Vtable slot 3: Adjust on PlayerSlot(id).
+name	0x8023C0DC	-	AdjustPitcherAttribute__18cAttributeModifieriii	inferred	-	-	T4 (E6). guess: Vtable slot 2: Adjust on PitcherSlot(id).
 name	0x8023C134	-	IsLevelSlot__Fi	inferred	-	-	T4 (E6). guess: true for slots 3, 5..12; the derived Adjusts then work on the level scale (RatingToLevel, limit 15) instead of 0..99. File-static (only this object calls it).
 name	0x8023C18C	-	RatingToLevel__Fi	inferred	-	-	T4 (E6). guess: index before the first entry of the 17-int table sLevelRatings (0..99, then 101) greater than the rating; the loop count is 68 (0x44 = the table's size in bytes) and the fall-through return 67. File-static.
-name	0x8023C1D8	-	IsOn__18cAttributeModifier	inferred	-	-	T4 (E6). Vtable slot 6: returns +0x00.
-name	0x8023C1E0	-	SetOn__18cAttributeModifieri	inferred	-	-	T4 (E6). Stores +0x00; the constructors and the debug menu (0x80333DD4) call it.
+name	0x8023C1D8	-	IsOn__18cAttributeModifier	inferred	-	-	T4 (E6). guess: Vtable slot 6: returns +0x00.
+name	0x8023C1E0	-	SetOn__18cAttributeModifieri	inferred	-	-	T4 (E6). guess: Stores +0x00; the constructors and the debug menu (0x80333DD4) call it.
 name	0x8023C1E8	-	ModifyPitcherAttribute__18cAttributeModifieriPiii	inferred	-	-	T4 (E6). guess: if ChangesPitcherAttribute(id, needOn), *value = AdjustPitcherAttribute(id, *value, side). The database reader 0x800DB9A8 calls it on all three modifiers with needOn 1.
-name	0x8023C254	-	ModifyPlayerAttribute__18cAttributeModifieriPiii	inferred	-	-	T4 (E6). As above for player ids; called from 0x800DBAE0 and fn_8025454C (needOn 0).
-name	0x8023C2C0	-	ModifyBatterAttribute__18cAttributeModifieriPiii	inferred	-	-	T4 (E6). As above for batter ids; called from 0x800DBE54.
+name	0x8023C254	-	ModifyPlayerAttribute__18cAttributeModifieriPiii	inferred	-	-	T4 (E6). guess: As above for player ids; called from 0x800DBAE0 and fn_8025454C (needOn 0).
+name	0x8023C2C0	-	ModifyBatterAttribute__18cAttributeModifieriPiii	inferred	-	-	T4 (E6). guess: As above for batter ids; called from 0x800DBE54.
 name	0x8023C32C	-	SetDefaults__13cAttributeSet	inferred	-	-	T4 (E6). guess: stores the 14 constants 67, 54, 55, 62, 65, 65, 65, 65, 75, 70, 30, 55, 55, 55 into slots 1..14 (slot 0 untouched); the override's constructor runs it on both sides.
-name	0x8023C388	-	__18cAttributeOverride	inferred	-	-	T4 (E6). Constructor: base constructor, vtable 0x80661418, SetOn(1), SetDefaults on +0x08 and +0x44.
-name	0x8023C3E0	-	Get__18cAttributeOverrideii	inferred	-	-	T4 (E6). Returns sets[side][slot] limited to 0..99; the debug menu reads it (0x80334530).
-name	0x8023C414	-	Adjust__18cAttributeOverrideiii	inferred	-	-	T4 (E6). Vtable slot 5: ignores value; returns the clamped menu value, converted by RatingToLevel for a level slot.
-name	0x8023C490	-	Set__18cAttributeOverrideiii	inferred	-	-	T4 (E6). Stores sets[side][slot]; the debug menu writes it (0x80334650).
-name	0x8023C4A8	-	Clear__13cAttributeSet	inferred	-	-	T4 (E6). Zeroes the 15 ints; cTeamAttributeModifier::Reset calls it.
-name	0x8023C4C4	-	__15cAttributeBoost	inferred	-	-	T4 (E6). Constructor: base constructor, +0x0C = 0, vtable 0x806613D8, SetOn(0).
-name	0x8023C620	-	Adjust__15cAttributeBoostiii	inferred	-	-	T4 (E6). Vtable slot 5: value plus the current level's boost for the slot, limited to 0..99; for a level slot value plus RatingToLevel(boost), limited to 0..15.
-name	0x8023C6C4	-	Get__15cAttributeBoosti	inferred	-	-	T4 (E6). Boosts()[slot]; read by the debug menu (0x80333E54).
-name	0x8023C6F8	-	Set__15cAttributeBoostii	inferred	-	-	T4 (E6). Boosts()[slot] = value; written by the debug menu (0x80333EE4).
-name	0x8023C730	-	Boosts__15cAttributeBoost	inferred	-	-	T4 (E6). Returns mBoosts[mLevel] (+0x10 indexed by +0x0C).
-name	0x8023C744	-	__22cTeamAttributeModifier	inferred	-	-	T4 (E6). Constructor: base constructor, vtable 0x80661398, SetOn(0), Reset.
-name	0x8023C794	-	Reset__22cTeamAttributeModifier	inferred	-	-	T4 (E6). Clear on the set at +0x10.
-name	0x8023C7B8	-	Adjust__22cTeamAttributeModifieriii	inferred	-	-	T4 (E6). Vtable slot 5: as cAttributeBoost::Adjust with the team's own set at +0x10.
-name	0x8023C858	-	Set__22cTeamAttributeModifierii	inferred	-	-	T4 (E6). Stores set[slot]; fn_8009DC48 sets slots 1, 2 and 13 to one value.
-name	0x80256978	-	IsActive__18cAttributeOverride	inferred	-	-	T4 (E6). Vtable slot 1 of _vt.18cAttributeOverride; returns +0x84. Out-of-line copy of an in-class inline, placed with the object's other inline copies near its end.
-name	0x80256980	-	IsActive__15cAttributeBoost	inferred	-	-	T4 (E6). Vtable slot 1 of _vt.15cAttributeBoost; returns +0x08. In-class inline, emitted near the object's end.
-name	0x80256988	-	IsActive__22cTeamAttributeModifier	inferred	-	-	T4 (E6). Vtable slot 1 of _vt.22cTeamAttributeModifier; returns +0x08. In-class inline, emitted near the object's end.
+name	0x8023C388	-	__18cAttributeOverride	inferred	-	-	T4 (E6). guess: Constructor: base constructor, vtable 0x80661418, SetOn(1), SetDefaults on +0x08 and +0x44.
+name	0x8023C3E0	-	Get__18cAttributeOverrideii	inferred	-	-	T4 (E6). guess: Returns sets[side][slot] limited to 0..99; the debug menu reads it (0x80334530).
+name	0x8023C414	-	Adjust__18cAttributeOverrideiii	inferred	-	-	T4 (E6). guess: Vtable slot 5: ignores value; returns the clamped menu value, converted by RatingToLevel for a level slot.
+name	0x8023C490	-	Set__18cAttributeOverrideiii	inferred	-	-	T4 (E6). guess: Stores sets[side][slot]; the debug menu writes it (0x80334650).
+name	0x8023C4A8	-	Clear__13cAttributeSet	inferred	-	-	T4 (E6). guess: Zeroes the 15 ints; cTeamAttributeModifier::Reset calls it.
+name	0x8023C4C4	-	__15cAttributeBoost	inferred	-	-	T4 (E6). guess: Constructor: base constructor, +0x0C = 0, vtable 0x806613D8, SetOn(0).
+name	0x8023C620	-	Adjust__15cAttributeBoostiii	inferred	-	-	T4 (E6). guess: Vtable slot 5: value plus the current level's boost for the slot, limited to 0..99; for a level slot value plus RatingToLevel(boost), limited to 0..15.
+name	0x8023C6C4	-	Get__15cAttributeBoosti	inferred	-	-	T4 (E6). guess: Boosts()[slot]; read by the debug menu (0x80333E54).
+name	0x8023C6F8	-	Set__15cAttributeBoostii	inferred	-	-	T4 (E6). guess: Boosts()[slot] = value; written by the debug menu (0x80333EE4).
+name	0x8023C730	-	Boosts__15cAttributeBoost	inferred	-	-	T4 (E6). guess: Returns mBoosts[mLevel] (+0x10 indexed by +0x0C).
+name	0x8023C744	-	__22cTeamAttributeModifier	inferred	-	-	T4 (E6). guess: Constructor: base constructor, vtable 0x80661398, SetOn(0), Reset.
+name	0x8023C794	-	Reset__22cTeamAttributeModifier	inferred	-	-	T4 (E6). guess: Clear on the set at +0x10.
+name	0x8023C7B8	-	Adjust__22cTeamAttributeModifieriii	inferred	-	-	T4 (E6). guess: Vtable slot 5: as cAttributeBoost::Adjust with the team's own set at +0x10.
+name	0x8023C858	-	Set__22cTeamAttributeModifierii	inferred	-	-	T4 (E6). guess: Stores set[slot]; fn_8009DC48 sets slots 1, 2 and 13 to one value.
+name	0x80256978	-	IsActive__18cAttributeOverride	inferred	-	-	T4 (E6). guess: Vtable slot 1 of _vt.18cAttributeOverride; returns +0x84. Out-of-line copy of an in-class inline, placed with the object's other inline copies near its end.
+name	0x80256980	-	IsActive__15cAttributeBoost	inferred	-	-	T4 (E6). guess: Vtable slot 1 of _vt.15cAttributeBoost; returns +0x08. In-class inline, emitted near the object's end.
+name	0x80256988	-	IsActive__22cTeamAttributeModifier	inferred	-	-	T4 (E6). guess: Vtable slot 1 of _vt.22cTeamAttributeModifier; returns +0x08. In-class inline, emitted near the object's end.
 name	0x805D9E50	-	sLevelRatings	inferred	-	-	T4 (E6). guess: .rodata 0x805D9E50, 17 ints 0, 10, ..., 95, 99, 101 (dtk's 0x44 extent), read only by RatingToLevel; file-static const array.
 name	0x80661458	-	_vt.18cAttributeModifier	inferred	-	-	T3 (E6). GCC 2.95's vtable symbol for the class (compiler-fixed form); stored by the class's constructor.
 name	0x80661418	-	_vt.18cAttributeOverride	inferred	-	-	T3 (E6). GCC 2.95's vtable symbol for the class (compiler-fixed form); stored by the class's constructor.
