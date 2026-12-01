@@ -81,6 +81,7 @@ RenderContextBase* Device::GetCurrentContext() {
     return DevicePrivate::gpCurrentContext;
 }
 
+// Makes a screen current, and the target that drawing goes into.
 void DevicePrivate::SetCurrentRenderContext(RenderContext* renderContext) {
     gpCurrentRenderContext = renderContext;
     gpCurrentContext = renderContext;

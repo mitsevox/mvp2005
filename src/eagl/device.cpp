@@ -19,11 +19,14 @@ DevicePrivate::DevicePrivate() {
     mAmInitialized = false;
 }
 
+// Nothing to release.
 DevicePrivate::~DevicePrivate() {
 }
 
+// The platform part of the device; on GameCube it holds only its owner.
 DeviceExtension::DeviceExtension(Device* baseObject) : mpBaseObject(baseObject) {
 }
 
+// Nothing to release.
 DeviceExtension::~DeviceExtension() {
 }
