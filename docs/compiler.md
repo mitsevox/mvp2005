@@ -277,10 +277,9 @@ function-relative):
 target has `lbl_805D9E50`). Without `-ffast-math` a plain `<` between floats branches with `bge`
 where the target has `cror` + `bso`. Without `-ffloat-store` the float argument and result are not
 homed on the stack. `-G0`: 0 `@sda21` references, and `fn_80256F28` reads a 4-byte global with
-`lis`; without `-G0` the same read is one r13-relative load. configure.py needs no player-specific
-change: `cflags_game_os`, which `GameLib "gameplay"` uses, takes `-ffast-math` in #93 (geomlib);
-until then no player source exists, so nothing is built with the old placeholder. The `compiler`
-row has the details.
+`lis`; without `-G0` the same read is one r13-relative load. Until the per-object `extra_cflags`
+on `GameObject` lands, configure.py builds the player object with the shared placeholder (no
+player source exists yet, so nothing is compiled with it). The `compiler` row has the details.
 
 ## What this means for the build
 
