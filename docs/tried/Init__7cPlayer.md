@@ -11,9 +11,9 @@ What is left:
 - register choices that follow from those two.
 
 **Tried (trial.py):**
-- the +0x5F4 fields as separate members of cPlayer: 78.7; as an int array with a loop: below
-  that; the order variants (chained, reversed, float last): below 85.5. An inline
-  `cSub5F4::Reset()`: 85.5 (committed);
+- the +0x5F4 fields as separate members of cPlayer: 78.7; an int array with a loop and the
+  order variants (chained, reversed, float last): each below 85.5, scores not kept (#133). An
+  inline `cSub5F4::Reset()`: 85.5 (committed);
 - the 0x71C and 0xB3C flags as multi-bit fields set to 0 (rlwimi): 85.5; as 1-bit fields
   (rlwinm, as the target): 86.6 (committed);
 - the team record through a direct subscript: 86.6; through a pointer to the indexed record
