@@ -386,6 +386,9 @@ cflags_realcore = ["-O2"]
 # realcore but measure the same: realshape alone pins -O2 with small data, and realfont rules
 # out -Os, -G0 and -ffloat-store itself (docs/compiler.md "realgraph").
 cflags_realgraph = ["-O2"]
+# On2's VP6 video decoder as EA built it (libvp6decodez.a, mostly C) was built apart from the game:
+# -O2 with small data on, without -ffloat-store or -fno-strength-reduce (docs/compiler.md "vp6").
+cflags_vp6 = ["-O2"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
@@ -414,6 +417,16 @@ def EaglLib(objects: List[Object]) -> Dict[str, Any]:
         "lib": "eagl",
         "mw_version": PRODG_VERSION,
         "cflags": [*cflags_eagl, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
+        "progress_category": "ealib",
+        "objects": objects,
+    }
+
+
+def Vp6Lib(objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": "vp6",
+        "mw_version": PRODG_VERSION,
+        "cflags": [*cflags_vp6, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
         "progress_category": "ealib",
         "objects": objects,
     }
@@ -514,6 +527,38 @@ def MatchingFor(*versions):
 config.warn_missing_config = True
 config.warn_missing_source = False
 config.libs = [
+    Vp6Lib(
+        [
+            Object(NonMatching, "vp6/allocator.cpp"),
+            Object(NonMatching, "vp6/pb_globals.c"),
+            Object(NonMatching, "vp6/postproc.c"),
+            Object(NonMatching, "vp6/quantize.c"),
+            Object(NonMatching, "vp6/simpledeblocker.c"),
+            Object(NonMatching, "vp6/vfwpbdll_if.c"),
+            Object(NonMatching, "vp6/vputil.c"),
+            Object(NonMatching, "vp6/doptsystemdependant.c"),
+            Object(NonMatching, "vp6/DSystemDependant.c"),
+            Object(NonMatching, "vp6/uoptsystemdependant.c"),
+            Object(NonMatching, "vp6/boolhuff.c"),
+            Object(NonMatching, "vp6/borders.c"),
+            Object(NonMatching, "vp6/clamp.c"),
+            Object(NonMatching, "vp6/deblock.c"),
+            Object(NonMatching, "vp6/decodembs.c"),
+            Object(NonMatching, "vp6/decodemode.c"),
+            Object(NonMatching, "vp6/decodemv.c"),
+            Object(NonMatching, "vp6/DeInterlace.c"),
+            Object(NonMatching, "vp6/dering.c"),
+            Object(NonMatching, "vp6/DFrameR.c"),
+            Object(NonMatching, "vp6/FrameIni.c"),
+            Object(NonMatching, "vp6/Huffman.c"),
+            Object(NonMatching, "vp6/loopfilter.c"),
+            Object(NonMatching, "vp6/reconstruct.c"),
+            Object(NonMatching, "vp6/scale.c"),
+            Object(NonMatching, "vp6/TokenEntropy.c"),
+            Object(NonMatching, "vp6/criticalpath.c"),
+            Object(NonMatching, "vp6/recon.c"),
+        ],
+    ),
     EaglLib(
         [
             Object(NonMatching, "eagl/device.cpp"),

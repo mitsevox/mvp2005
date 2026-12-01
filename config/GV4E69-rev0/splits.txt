@@ -17,6 +17,90 @@ common/geomlib/geomgroup.cpp:
 	.text       start:0x802E313C end:0x802E377C
 	.rodata     start:0x805E5524 end:0x805E5554
 
+vp6/allocator.cpp:
+	.text       start:0x803959D8 end:0x80395A94
+
+vp6/pb_globals.c:
+	.text       start:0x80395A94 end:0x80395E18
+
+vp6/postproc.c:
+	.text       start:0x80395E18 end:0x80396ADC
+
+vp6/quantize.c:
+	.text       start:0x80396ADC end:0x80396E5C
+
+vp6/simpledeblocker.c:
+	.text       start:0x80396E5C end:0x80397270
+
+vp6/vfwpbdll_if.c:
+	.text       start:0x80397270 end:0x80397AB0
+
+vp6/vputil.c:
+	.text       start:0x80397AB0 end:0x80398324
+
+vp6/doptsystemdependant.c:
+	.text       start:0x80398324 end:0x8039847C
+
+vp6/DSystemDependant.c:
+	.text       start:0x8039847C end:0x80398494
+
+vp6/uoptsystemdependant.c:
+	.text       start:0x80398494 end:0x803985F4
+
+vp6/boolhuff.c:
+	.text       start:0x80398634 end:0x8039868C
+
+vp6/borders.c:
+	.text       start:0x8039868C end:0x80398A78
+
+vp6/clamp.c:
+	.text       start:0x80398A78 end:0x80398B40
+
+vp6/deblock.c:
+	.text       start:0x80398B40 end:0x8039B3E4
+
+vp6/decodembs.c:
+	.text       start:0x8039B3E4 end:0x8039C980
+
+vp6/decodemode.c:
+	.text       start:0x8039C980 end:0x8039CE88
+
+vp6/decodemv.c:
+	.text       start:0x8039CE88 end:0x8039D058
+
+vp6/DeInterlace.c:
+	.text       start:0x8039D058 end:0x8039D120
+
+vp6/dering.c:
+	.text       start:0x8039D120 end:0x8039E914
+
+vp6/DFrameR.c:
+	.text       start:0x8039E914 end:0x8039EFD4
+
+vp6/FrameIni.c:
+	.text       start:0x8039EFD4 end:0x8039F5CC
+
+vp6/Huffman.c:
+	.text       start:0x8039F5CC end:0x8039F94C
+
+vp6/loopfilter.c:
+	.text       start:0x8039F94C end:0x8039FE10
+
+vp6/reconstruct.c:
+	.text       start:0x8039FE10 end:0x803A00A0
+
+vp6/scale.c:
+	.text       start:0x803A00A0 end:0x803A0D54
+
+vp6/TokenEntropy.c:
+	.text       start:0x803A0D54 end:0x803A0E18
+
+vp6/criticalpath.c:
+	.text       start:0x803A0E18 end:0x803A4094
+
+vp6/recon.c:
+	.text       start:0x803A4094 end:0x803A4214
+
 snd/cmn/saems.c:
 	.text       start:0x803A4214 end:0x803A6B64
 	.rodata     start:0x80609480 end:0x80609558
