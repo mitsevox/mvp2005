@@ -7,7 +7,7 @@
 #define ANIMACTOR_H
 
 #include "realcore/realmath.h"
-#include "gamelib/sceneobject.h"
+#include "common/animation/sceneobject.h"
 
 // The first word of every pose saved in a stream. Bits from the top: noPose (no position or
 // rotation follows), mode, frame, 10 unused bits, hasQuat (the rotation was saved as a quaternion).
