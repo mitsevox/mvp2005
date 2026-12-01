@@ -435,8 +435,9 @@ struct cSub5F4 {
     int mInt1C;                 // 0x1C unknown use
 };
 
-// The keys of the player's +0x734 record, one per pair of values. In progress: six are named
-// for the circle chooser's reads; the rest are numbered.
+// The keys of the player's +0x734 record, one per pair of values (Init sets 19 as ints and 29
+// as floats; kValue14 and kValue31 it leaves unset). In progress: the keys the circle chooser
+// reads are named for its "type" strings; the rest are numbered.
 enum ePlayerValue734 {
     kValue00,
     kValue01,
@@ -446,13 +447,13 @@ enum ePlayerValue734 {
     kValue05,
     kValue06,
     kValue07,
-    kCatchDirection,
+    kValueCatchDirection,      // radians: the direction of a catch
     kValue09,
     kValue10,
     kValue11,
     kValue12,
     kValue13,
-    kValue14,
+    kValue14,             // not set by Init
     kValue15,
     kValue16,
     kValue17,
@@ -466,19 +467,19 @@ enum ePlayerValue734 {
     kValue25,
     kValue26,
     kValue27,
-    kStepDirection,
-    kStepFacing,
+    kValueStepDirection,       // radians: where a small step goes
+    kValueStepFacing,          // radians: the facing a small step's turn is measured from
     kValue30,
-    kValue31,
-    kMedDistDirection,
-    kStrafeDirection,
+    kValue31,             // not set by Init
+    kValueMedDistDirection,    // radians: where a medium-distance move goes
+    kValueStrafeDirection,     // radians: the direction of a strafe
     kValue34,
     kValue35,
     kValue36,
     kValue37,
     kValue38,
     kValue39,
-    kDiveDirection,
+    kValueDiveDirection,       // radians: the direction to recover from a dive
     kValue41,
     kValue42,
     kValue43,
@@ -491,8 +492,7 @@ enum ePlayerValue734 {
     kNumPlayerValues734
 };
 
-// One value of the +0x734 record: an int or a float by key (Init sets 19 keys as ints and 29 as
-// floats; it leaves kValue14 and kValue31 unset).
+// One value of the +0x734 record: an int or a float, by key.
 union cPlayerValue734 {
     int i;
     float f;
@@ -523,9 +523,8 @@ public:
     // Key's value in use (mInt190 picks one of the two).
     float Get(int key) { return mValues[key][mInt190].f; }
 
-    cPlayerValue734 mValues[kNumPlayerValues734][2];    // 0x000 two values per key; cleared
-                                                        //       when built
-    int mInt190;            // 0x190 which of each key's two values is in use: 1 when built
+    cPlayerValue734 mValues[kNumPlayerValues734][2];    // 0x000 two per key; cleared when built
+    int mInt190;            // 0x190 which value of each pair is in use: 1 when built
     int mInt194;            // 0x194 unknown use
 };
 
