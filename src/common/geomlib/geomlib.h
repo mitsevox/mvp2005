@@ -30,6 +30,7 @@ enum GeomType {
     GEOM_RAY = 1,
     GEOM_SPHERE = 4,
     GEOM_CONE = 5,
+    GEOM_SPHERE_GROUP = 7,
     GEOM_GROUP = 10,
 };
 
@@ -87,6 +88,11 @@ inline GeomVec4 v4mult(const COORD4& v, const MATRIX4& m) {
 
 inline GeomVec4 v4scale(const COORD4& v, float s) {
     return GeomVec4(v.x * s, v.y * s, v.z * s, v.w * s);
+}
+
+// a times b, component by component.
+inline GeomVec4 v4mul(const COORD4& a, const COORD4& b) {
+    return GeomVec4(a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w);
 }
 
 inline GeomVec4 v4add(const COORD4& a, const COORD4& b) {
@@ -253,6 +259,8 @@ public:
 
     static void* operator new(unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
     static void operator delete(void* block) { gGeomLibHost->Free(block); }
+    static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
+    static void operator delete[](void* block) { gGeomLibHost->Free(block); }
 };
 
 inline GeomGroup*& Geom::Parent() { return mParent; }

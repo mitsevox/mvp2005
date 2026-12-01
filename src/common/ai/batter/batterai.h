@@ -6,6 +6,7 @@
 #define BATTERAI_H
 
 #include "common/ai/batter/batteraicpu.h"
+#include "common/ai/general/aibase.h"
 #include "realcore/realmath.h"
 
 class cScene;
@@ -41,24 +42,33 @@ struct cBatterAIUnkPair {
     }
 };
 
-// A member of cBatterAI at 0xE0 (0x40 bytes): its constructor (fn_801D7FC0) stores the scene, and
-// Unk801D7FD8 sets its words to 6, 0 and -1. In progress: the name is ours; what it holds is not
-// yet read.
+// A member of cBatterAI at 0xE0 (0x40 bytes): its constructor stores the scene, and Unk801D7FD8
+// sets its words to 6, 0 and -1. In progress: the name is ours; what its words mean is not yet
+// read.
 class cBatterAIUnkE0 {
 public:
-    char mPad0[0x40];   // 0x00 layout unknown
+    cScene* mScene;     // 0x00
+    int mUnk4;          // 0x04 Unk801D7FD8 sets 6; Unk801D801C sets its argument
+    int mUnk8;          // 0x08
+    int mUnkC;          // 0x0C
+    int mUnk10;         // 0x10
+    int mUnk14;         // 0x14
+    int mUnk18;         // 0x18
+    int mUnk1C;         // 0x1C
+    int mUnk20;         // 0x20
+    int mUnk24;         // 0x24
+    int mUnk28;         // 0x28
+    int mUnk2C;         // 0x2C
+    int mUnk30;         // 0x30
+    int mUnk34;         // 0x34 Unk801D7FCC clears it
+    int mUnk38;         // 0x38
+    char mPad3C[4];     // 0x3C not yet read
 
+    cBatterAIUnkE0(cScene* scene);
+    void Unk801D7FC8();
     void Unk801D7FCC();
     void Unk801D7FD8();
     void Unk801D801C(int value);
-};
-
-// The base every role's AI derives from: one pure virtual (its vtable at 0x80660620, built by
-// fn_8035AB00). Shared by the batter, fielder, pitcher, runner and ai_all objects.
-// In progress: its name is ours and its own data, if any, is unknown.
-class cAIBase {
-public:
-    virtual void Update() = 0;
 };
 
 // The batter's AI, made by the AI manager (0x2E4 bytes, vtable 0x806606E0). It runs the CPU
@@ -108,8 +118,8 @@ public:
     float Unk801C36AC();
     int Unk801C3E28();
     void Unk801C4F98();
-    void Unk801C53D8();
-    void Unk801C53DC();
+    void UpdateState6();
+    void UpdateState5();
 };
 
 #endif
