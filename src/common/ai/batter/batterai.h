@@ -11,12 +11,22 @@
 
 class cScene;
 
-// A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), built by fn_801D7918. In progress: the
-// name is ours; what it holds is not yet read.
+// A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), set up by fn_801D7918: nine entries,
+// each with two ints and a box given by two corners, looked up by a key from 2 to 10. In progress:
+// the name is ours; what the entries stand for is not yet read.
 class cBatterAIUnk8 {
 public:
-    char mPad0[0xD8];   // 0x00 layout unknown
+    // Nine entries each, looked up by a key from 2 to 10 (entry key - 2).
+    int mUnk0[9];       // 0x00 fn_801D7918 sets each to -1
+    int mUnk24[9];      // 0x24 fn_801D7918 sets the values 0 to 8 in a fixed order
+    COORD2 mUnk48[9];   // 0x48 one corner of each entry's box
+    COORD2 mUnk90[9];   // 0x90 the opposite corner
 
+    int Unk801D7998(COORD2 point);
+    int Unk801D7A3C(int key);
+    void Unk801D7A5C(int key, COORD2 a, COORD2 b);
+    void Unk801D7A88(int key, COORD2* a, COORD2* b);
+    void Unk801D7AB4(int key, int value);
     void Unk801D7AC4(cScene* scene);
 };
 
@@ -82,7 +92,11 @@ public:
     int mUnk124;            // 0x124 compared with 2
     char mPad128[0x1C];     // 0x128 layout not yet read
     float mUnk144;          // 0x144 a value Unk801C3E28 sorts as at least 1, at most -1 or between
-    char mPad148[0xBC];     // 0x148 layout not yet read
+    char mPad148[0x84];     // 0x148 layout not yet read
+    int mUnk1CC;            // 0x1CC Unk801CE9CC sets 1
+    char mPad1D0[0x24];     // 0x1D0 layout not yet read
+    int mUnk1F4;            // 0x1F4 Unk801D0288 sets 1
+    char mPad1F8[0xC];      // 0x1F8 layout not yet read
     cScene* mScene;         // 0x204
     int mState;             // 0x208 Init sets 10
     cBatterAICPU mCPU;      // 0x20C
@@ -120,6 +134,8 @@ public:
     void Unk801C4F98();
     void UpdateState6();
     void UpdateState5();
+    void Unk801CE9CC();
+    void Unk801D0288();
 };
 
 #endif

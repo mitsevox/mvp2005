@@ -16,6 +16,12 @@ void cBatterAICPU::Unk801D043C()
 {
 }
 
+// Returns 1; fn_801D04C0 stores the result to mUnk44's first word.
+int cBatterAICPU::Unk801D0C30()
+{
+    return 1;
+}
+
 // Returns the two floats at 0xC and 0x10 of mUnk44 in a and b.
 void cBatterAICPU::Unk801D5A50(float* a, float* b)
 {
@@ -55,6 +61,33 @@ void cBatterAICPU::Unk801D5CF0()
 {
     mUnk3C = 0;
     mUnk40 = 0;
+}
+
+// Clears mUnk44's first and third words.
+void cBatterAICPU::Unk801D67CC()
+{
+    mUnk44.mUnk0 = 0;
+    mUnk44.mUnk8 = 0;
+}
+
+// Sets both entries to 88.
+cBatterAICPUUnk6C::cBatterAICPUUnk6C()
+{
+    Unk801D7084(0, 88.0f);
+    Unk801D7084(1, 88.0f);
+}
+
+// Returns entry i of the first pair.
+float cBatterAICPUUnk6C::Unk801D7078(int i)
+{
+    return mUnk0[i];
+}
+
+// Sets entry i of both pairs to value.
+void cBatterAICPUUnk6C::Unk801D7084(int i, float value)
+{
+    mUnk8[i] = value;
+    mUnk0[i] = value;
 }
 
 cBatterTunable::cBatterTunable() : cTunables(0xC12D4655) {}
@@ -196,6 +229,49 @@ float cBatterTunable::BallSpeedTotal()
     for (int i = 0; i < 4; i++)
         total += BallSpeedWeight(i);
     return total;
+}
+
+// Returns the key of the first entry whose box holds point (x from mUnk48's to mUnk90's, y from
+// mUnk90's to mUnk48's), or -1 when none does.
+int cBatterAIUnk8::Unk801D7998(COORD2 point)
+{
+    COORD2 a;
+    COORD2 b;
+    for (int key = 2; key < 11; key++) {
+        a = mUnk90[key - 2];
+        b = mUnk48[key - 2];
+        if (point.x <= a.x && point.x >= b.x && point.y >= a.y && point.y <= b.y)
+            return key;
+    }
+    return -1;
+}
+
+// Returns mUnk0 for key, or -1 for key -1.
+int cBatterAIUnk8::Unk801D7A3C(int key)
+{
+    if (key == -1)
+        return -1;
+    return mUnk0[key - 2];
+}
+
+// Sets the two corners of key's box.
+void cBatterAIUnk8::Unk801D7A5C(int key, COORD2 a, COORD2 b)
+{
+    mUnk90[key - 2] = a;
+    mUnk48[key - 2] = b;
+}
+
+// Returns the two corners of key's box in a and b.
+void cBatterAIUnk8::Unk801D7A88(int key, COORD2* a, COORD2* b)
+{
+    *a = mUnk90[key - 2];
+    *b = mUnk48[key - 2];
+}
+
+// Sets mUnk0 for key to value.
+void cBatterAIUnk8::Unk801D7AB4(int key, int value)
+{
+    mUnk0[key - 2] = value;
 }
 
 // Built by the cBatterAI constructor with the scene it is given.
