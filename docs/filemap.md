@@ -158,10 +158,12 @@ last `_GLOBAL_$I`, or `_GLOBAL_$D` when the object has destructors). The script 
 count, not the pairing; the pairing below was checked by hand, object by object.
 
 A block need not come before all of an object's `.cpp` paths: geomlib's `collisionmesh.cpp` and
-`collisionspheregroup.cpp` (0x805E51CC, 0x805E5200) sit before its block. So which files an
-object holds is settled by references from its `.text` to their `.cpp` strings, not by where
-the strings fall. An object with neither a static initializer nor a header block would not show
-up in this count at all.
+`collisionspheregroup.cpp` (0x805E51CC, 0x805E5200) sit before its block. No code references
+either string; they are geomlib's only because they fall inside its exact `.rodata` range
+(0x805E51C8..0x805E5940). So an object's files are settled by references from its `.text` to their
+`.cpp` strings where any exist; otherwise by `.rodata` position, graded provisional unless an
+exact `.rodata` range bounds it. An object with neither a static initializer nor a header block
+would not show up in this count at all.
 
 The code that plays a game (EA's `source/common/ai/` and `common/animation/`) is seven of those
 objects, each with both edges exact (a static-init end on each side). The seven are split in
