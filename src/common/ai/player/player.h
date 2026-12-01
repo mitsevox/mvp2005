@@ -5,6 +5,7 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <string.h>
 #include "common/animation/animactor.h"
 
 // The 15 ratings a modifier can change, one per slot. Their order is EA's: the debug menu's
@@ -184,6 +185,204 @@ public:
                             //       runners, per the runner code), -1 for none
     int mInt45C;            // 0x45C unknown use: Init sets -1
     int mInt460;            // 0x460 unknown use: Init sets -1
+    char mPad464[0x1C];     // 0x464 unknown: not read by matched code
 };
+
+class cPlayer;
+
+// The player's pitching part (its code is in EA's playerpitcher.cpp). In progress: only the
+// player it belongs to is known.
+class cPlayerPitcher {
+public:
+    cPlayerPitcher(cPlayer* player) : mPlayer(player) {}
+    virtual ~cPlayerPitcher() {}
+
+    int mInt00;             // 0x00 unknown use
+    cPlayer* mPlayer;       // 0x04 the player it belongs to
+    char mPad08[0x4C];      // 0x08 unknown: the pitching signature id at 0x08 (animation code)
+};
+
+class cRunnerWatch;
+
+// One runner a player watches: the batter-runner or a runner on base, and the base it is
+// running to.
+struct cWatchedRunner {
+    cWatchedRunner() { Reset(); }
+
+    void SetWatch(cRunnerWatch* watch);
+    void Reset();
+
+    cRunnerWatch* mWatch;   // 0x00 the watch it belongs to
+    int mState;             // 0x04 0 none, 1 watched, 2 reached mBaseReached
+    cPlayer* mRunner;       // 0x08
+    int mBase;              // 0x0C the base the runner is going to, 0 to 2; -1 for none
+    int mBaseReached;       // 0x10 -1 for none
+};
+
+// The batter-runner and the runners on base (field slots 9 to 12) a fielder keeps track of.
+class cRunnerWatch {
+public:
+    cRunnerWatch(cPlayer* player);
+    virtual ~cRunnerWatch() {}
+
+    void Reset();
+
+    cPlayer* mPlayer;               // 0x00 the player watching
+    int mActive;                    // 0x04
+    cWatchedRunner mRunners[4];     // 0x08 slots 9 to 12
+};
+
+// The player's runner watch. In progress: 0x5C..0xA3 are not read by matched code.
+class cPlayerRunnerWatch : public cRunnerWatch {
+public:
+    cPlayerRunnerWatch(cPlayer* player) : cRunnerWatch(player), mOwner(player) {}
+    virtual ~cPlayerRunnerWatch() {}
+
+    char mPad5C[0x48];      // 0x5C unknown: not read by matched code
+    cPlayer* mOwner;        // 0xA4 the player it belongs to
+};
+
+// A part of the player at +0x580. In progress: only the player it belongs to is known.
+class cPlayerPart580 {
+public:
+    cPlayerPart580(cPlayer* player) : mPlayer(player) {}
+    virtual ~cPlayerPart580() {}
+
+    cPlayer* mPlayer;       // 0x00 the player it belongs to
+};
+
+// The player's ratings as the game reads them, with the rating modifiers applied. The names are
+// the animation lane's.
+class cPlayerRatings {
+public:
+    cPlayerRatings(cPlayer* player) : mPlayer(player) {}
+
+    // The player's rating number attribute with the rating modifiers applied (0x20: the
+    // signature animation set's id).
+    int Get(int attribute);
+
+    cPlayer* mPlayer;       // 0x00 the player they belong to
+};
+
+// A part of the player at +0x58C. In progress: only the player it belongs to is known.
+class cPlayerPart58C {
+public:
+    cPlayerPart58C(cPlayer* player) : mPlayer(player) {}
+    virtual ~cPlayerPart58C() {}
+
+    cPlayer* mPlayer;       // 0x00 the player it belongs to
+    char mPad04[0x50];      // 0x04 unknown: not read by matched code
+};
+
+// EA library class the player's +0x5E4 part is built on (constructor 0x803785E4, outside the
+// gameplay objects). In progress: its members are unknown.
+class cLibNode {
+public:
+    cLibNode();
+    virtual ~cLibNode();
+    virtual void Slot2();
+
+    int mInt00;             // 0x00 unknown use
+    int mInt04;             // 0x04 unknown use
+};
+
+// The class the player's +0x5E4 part is (its code is outside the gameplay objects, 0x8034439C).
+// In progress: what its slots do is unknown.
+class cLibNodeUser : public cLibNode {
+public:
+    cLibNodeUser() {}
+    virtual ~cLibNodeUser();
+    virtual void Slot2();
+    virtual void Slot3();
+};
+
+// What a choice is made for: the animation choosers ask it for the player (animation lane's
+// name). In progress: only slot 1 is known.
+class cChooseContext {
+public:
+    virtual cPlayer* GetPlayer() = 0;
+};
+
+// A record at +0x734 of the player, cleared when built. In progress: its use is unknown.
+class cPlayerRecord734 {
+public:
+    cPlayerRecord734() {
+        memset(mData, 0, sizeof(mData));
+        mInt190 = 1;
+    }
+    virtual ~cPlayerRecord734() {}
+
+    char mData[0x190];      // 0x000 unknown: cleared when built
+    int mInt190;            // 0x190 unknown use: 1 when built
+    int mInt194;            // 0x194 unknown use
+};
+
+// A part at +0xA0C of the player (constructor 0x8024EA50). In progress: its use is unknown.
+class cPlayerPartA0C {
+public:
+    cPlayerPartA0C(cPlayer* player);
+    virtual ~cPlayerPartA0C() {}
+
+    char mPad00[0xA0];      // 0x00 unknown: two 0x4C-byte records
+    cPlayer* mPlayer;       // 0xA0 the player it belongs to
+};
+
+// A player on the field, of any role: the batter, the fielders, the pitcher and the runners
+// all build on it. In progress: the layout is read from the constructor (0x8023CB50).
+class cPlayer : public cPlayerActor,
+                public cPlayerPitcher,
+                public cPlayerRunnerWatch,
+                public cPlayerPart580,
+                public cPlayerRatings,
+                public cPlayerPart58C,
+                public cLibNodeUser,
+                public cChooseContext {
+public:
+    cPlayer(cScene* scene, int int704, int int708, char byte70C);
+    virtual ~cPlayer();
+
+    // Resets the player for a new play; the constructor calls it.
+    void Init();
+
+    // Makes sure the shared pool the players draw from exists (0x8023D9C4).
+    static void InitPool();
+
+    virtual void Slot3();
+    virtual cPlayer* GetPlayer() { return this; }
+
+    char mPad5F4[0x24];         // 0x5F4 unknown: not read by matched code
+    int mInt618[3];             // 0x618 unknown use: cleared when built
+    int mInt624;                // 0x624 unknown use
+    int mInt628[6];             // 0x628 unknown use: cleared when built
+    int mInt640[6];             // 0x640 unknown use: cleared when built
+    int mInt658;                // 0x658 unknown use: cleared when built
+    struct {
+        int mInt0;              // 4 when built
+        int mInt4;              // 4 when built
+        int mInt8;              // 0 when built
+    } mRec65C[6];               // 0x65C unknown use
+    int mInt6A4[6];             // 0x6A4 unknown use: cleared when built
+    char mPad6BC[0x18];         // 0x6BC unknown: not read by matched code
+    float mFloat6D4[6];         // 0x6D4 unknown use
+    int mInt6EC[6];             // 0x6EC unknown use: cleared when built
+    int mInt704;                // 0x704 unknown use: constructor argument
+    int mInt708;                // 0x708 unknown use: constructor argument
+    char mByte70C;              // 0x70C unknown use: constructor argument
+    char mPad70D[0x27];         // 0x70D unknown: not read by matched code
+    cPlayerRecord734 mRecord734;        // 0x734
+    char mPad8D0[0x64];         // 0x8D0 unknown: not read by matched code
+    void* mList934;             // 0x934 unknown use: head of a list, empty when built
+    char mPad938[0xD4];         // 0x938 unknown: not read by matched code
+    cPlayerPartA0C mPartA0C;    // 0xA0C
+    char mPadAB4[0x4];          // 0xAB4 unknown: not read by matched code
+    int mIntAB8;                // 0xAB8 unknown use: cleared when built
+    char mPadABC[0x9C];         // 0xABC unknown: not read by matched code
+    int mIntB58;                // 0xB58 unknown use: cleared when built
+    int mIntB5C;                // 0xB5C unknown use: cleared when built
+    int mIntB60;                // 0xB60 unknown use: cleared when built
+};
+
+// How many players have been built.
+extern int gPlayerCount;
 
 #endif

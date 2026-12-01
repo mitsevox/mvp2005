@@ -292,6 +292,34 @@ void cTeamAttributeModifier::Set(int slot, int value)
     mDeltas.mValue[slot] = value;
 }
 
+cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
+    : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
+      cPlayerPart580(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
+      mInt708(int708), mByte70C(byte70C), mPartA0C(this)
+{
+    gPlayerCount++;
+    mList934 = 0;
+    InitPool();
+    for (int i = 0; i < 3; i++)
+        mInt618[i] = 0;
+    for (int i = 0; i < 6; i++) {
+        mInt628[i] = 0;
+        mRec65C[i].mInt4 = 4;
+        mRec65C[i].mInt0 = 4;
+        mRec65C[i].mInt8 = 0;
+        mInt6A4[i] = 0;
+        mFloat6D4[i] = 1e13f;
+        mInt6EC[i] = 0;
+        mInt640[i] = 0;
+    }
+    mInt658 = 0;
+    mIntAB8 = 0;
+    mIntB58 = 0;
+    mIntB5C = 0;
+    mIntB60 = 0;
+    Init();
+}
+
 // An actor of the given kind in scene, with nothing playing.
 cPlayerActor::cPlayerActor(int kind, cScene* scene) : cAnimActor(kind, scene), mScene(scene)
 {
