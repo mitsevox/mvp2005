@@ -45,13 +45,15 @@ struct cBatterAICPUUnk44 {
 };
 
 // A member of cBatterAICPU at 0x6C (0x10 bytes, to the end at 0x7C): two pairs of floats, set
-// together by Unk801D7084 and read from the first pair by Unk801D7078; its constructor sets both
-// entries to 88. In progress: the name is ours; what the floats mean is not yet read.
+// together by Unk801D7084, blended by Unk801D7030 and read from the first pair by Unk801D7078; its
+// constructor sets both entries to 88. In progress: the name is ours; what the floats mean is not
+// yet read.
 struct cBatterAICPUUnk6C {
     float mUnk0[2];     // 0x00
     float mUnk8[2];     // 0x08
 
     cBatterAICPUUnk6C();
+    void Unk801D7030(int i, float value);
     float Unk801D7078(int i);
     void Unk801D7084(int i, float value);
 };
