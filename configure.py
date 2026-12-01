@@ -407,8 +407,10 @@ cflags_spch = ["-O2", "-G0"]
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
 # vtable stays in the DOL's .data asm and the object links against it (tools/linkonce_data.py).
-# GCC 2.95 also emits every inline member of a class in the file that holds its vtable; ngcld
-# dropped the ones nothing calls, as it did in SN's libraries, so strip_unused --gcc runs too.
+# GCC 2.95 also emits every inline member of a class in the file that holds its vtable; geomlib
+# shows EA's objects did not (their float constants are missing from .rodata), so geomlib builds
+# with -fno-implement-inlines (cflags_game_os). ngcld dead-stripped game objects like SN's
+# libraries, so strip_unused --gcc runs too.
 def GameObject(status: bool, unit: str) -> Object:
     return Object(
         status,
