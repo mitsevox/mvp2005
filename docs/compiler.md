@@ -96,6 +96,14 @@ The evidence above does not contradict this: `fn_803B3908` sits in the SND libra
 `cflags_game` is left as it was until more game units say which flags the whole game uses;
 geomlib uses `cflags_game_os`.
 
+**geomlib adds `-ffast-math` (2026-12-01):** without it, a plain float test such as `a > b`
+branches with `ble`/`bge`, and the `cror`/`bso` branch the target has at each of geomlib's float
+tests came only from writing them negated, `!(a <= b)`. With `-ffast-math` the plain compares give
+that branch. Measured on `geomlib_all.cpp` (objdiff report): negated forms without the flag, 25 of
+122 functions exact; negated forms with it, 25 (no other function changes); plain forms with it, 25;
+plain forms without it, 21. So the flag makes the branch, and geomlib's compares are written plain.
+
+
 **geomlib is one translation unit (2026-12-01, owner's call on #87):** EA compiled the whole
 library as one unit, and `src/common/geomlib/geomlib_all.cpp` builds it that way. The library
 has one static initializer, after its last file (0x802F3A90); GeomSphere's destructor and Clone
