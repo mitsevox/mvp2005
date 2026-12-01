@@ -40,7 +40,7 @@ void GeomSphere::Transform(const MATRIX4* matrix, bool keepPrevious) {
 // down when the sphere has not moved), in the sphere's material.
 void GeomSphere::Prepare() {
     mPrepared = 1;
-    if (!(mSweepLength >= 0.001f))
+    if (mSweepLength < 0.001f)
         v4copy(&mSweep, GeomVec4(0.0f, -1.0f, 0.0f, 0.0f));
     mRay.Set(mPrevCenter, mSweep, mRadius, mSweepLength);
     mRay.Material() = Material();
