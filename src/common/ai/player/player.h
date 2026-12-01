@@ -288,15 +288,16 @@ public:
     // watch (0x8024FC94).
     void Unk8024FC94();
 
-    // When inactive: refreshes the batter's AI (0x801D865C), then hands over to Unk8024FAE0
-    // when the batter's AI's +0xF8 is set; otherwise watches the runner in slot (going to
-    // the base its slot stands for when mode is 1, else to its mTargetBase), clears the other records and
-    // stores active in mActive (0x8024F810).
+    // When inactive: calls Unk801D865C on the batter's AI's +0xE0, then hands over to
+    // Unk8024FAE0 when the batter's AI's +0xF8 is set; otherwise watches the runner in slot
+    // (going to the base its slot stands for when mode is 1, else to its mTargetBase), clears
+    // the other records and stores active in mActive (0x8024F810).
     void Unk8024F810(int active, int unused, int slot, int mode);
 
-    // When inactive: refreshes the batter's AI (0x801D865C), then watches each runner whose
-    // +0x58C part's Unk80254984 returns 1 (going to its mTargetBase, or to Unk80255028
-    // when the part's +0x08 is 0), storing active in mActive; clears the other records (0x8024FAE0).
+    // When inactive: calls Unk801D865C on the batter's AI's +0xE0, then watches each runner
+    // whose +0x58C part's Unk80254984 returns 1 (going to its mTargetBase, or to Unk80255028
+    // when the part's +0x08 is 0), storing active in mActive; clears the other records
+    // (0x8024FAE0).
     void Unk8024FAE0(int active);
 
     cPlayer* mPlayer;               // 0x00 the player watching
@@ -400,7 +401,7 @@ public:
     int mInt2C;             // 0x2C unknown use: -1 after Reset
     int mInt30;             // 0x30 unknown use: -1 after Reset
     int mInt34;             // 0x34 unknown use: -1 after Reset
-    int mTargetBase;        // 0x38 the base the runner is going to; -1 after Reset
+    int mTargetBase;        // 0x38 the base the runner watch passes to Watch; -1 after Reset
     int mInt3C;             // 0x3C unknown use: -1 after Reset
     int mInt40;             // 0x40 unknown use: -1 after Reset
     int mInt44;             // 0x44 unknown use: 0 after Reset
