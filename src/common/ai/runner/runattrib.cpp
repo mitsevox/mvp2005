@@ -5,7 +5,7 @@
 // open): from Reset at 0x80259E3C, the first function on cRunAttrib, after runnerai's forwarders
 // into the runner's private object, to GetDelay at 0x8025A780; fn_8025A7C8 after it works on
 // base positions, not on cRunAttrib. RollValue, RollVariations and RollDelays are not written in
-// C yet (their asm stays linked).
+// C++ yet (their asm stays linked).
 #include "common/ai/runner/runattrib.h"
 
 // Clears every runner's delay and values.
