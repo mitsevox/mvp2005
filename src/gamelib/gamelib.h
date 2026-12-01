@@ -1,7 +1,8 @@
-// gamelib.h: what the game code calls in EA's gamelib support code (the unsplit code at about
-// 0x80356000..0x8038B000, its path C:/mvp2004/libraries/gamelib/source/...). Declarations only:
-// that code is not decompiled here. EA's header names and the names below are not in the binary;
-// every name in this file is ours (evidence.tsv).
+// gamelib.h: EA library code the game code calls, not decompiled here (the functions declared
+// below, 0x80377408..0x8037D764). The folder name is ours, after EA's one libraries/gamelib path in
+// the binary (animlib/animation/pathlist.cpp); that this code belongs to the same library is not
+// shown. EA's header names and the names below are not in the binary; every name in this file is
+// ours (evidence.tsv).
 #ifndef GAMELIB_H
 #define GAMELIB_H
 

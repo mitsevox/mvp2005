@@ -1,6 +1,6 @@
 // tunables.h: the base of EA's tuning records, small objects whose members are registered by name
 // so designers can edit them while the game runs (each class lists its members in Register). The
-// code is in EA's gamelib support code (gamelib.h); declarations only. Names are ours
+// code is EA library code (gamelib.h); declarations only. Names are ours
 // (evidence.tsv). Layout: only the vtable pointer at 0x0 is known; derived members start at 0x4.
 #ifndef TUNABLES_H
 #define TUNABLES_H
