@@ -119,6 +119,11 @@ imported files themselves; sstrmdry.o and sstvol.o claim the same identical code
 on where ssys.o starts; and the maps' smemcpy.o matches realcore's memcopy.cpp at 0x803FFA60, not
 SND's own copy, which the import already placed at 0x803A8BDC.
 
+Last files with both ends checked in both maps: realmemcard (EA's memory card library) 3 files,
+spch (EA's speech library) 2, and EAGL's utility library 1 (spheremapmanager.cpp), with 8 exact
+and 4 provisional edges. After these, the maps' remaining objects either lack a checked end or
+were left out above.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:

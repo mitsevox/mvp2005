@@ -235,6 +235,15 @@ rcmpav; rcmp and rcmpvd are assumed to share it (the `compiler` row for `rcmp` h
 with `cflags_snd`. The 55 SND files split from the maps on 2026-12-01 are assumed to share them
 (the `compiler` row for `snd`); none of them has been compiled yet.
 
+**realmemcard and spch (2026-12-01, EA's memory card library `librealmemcardz.a` and speech
+library `libspchz.a`, each its own package):** the functions small enough to try settle only small
+data. realmemcard's memcard_memvectors.cpp reads its allocator pointer through r13, so small data
+was on (`cflags_realmemcard`, `-O2`). spch's sptick.c reads its tick hook with `lis`, so small
+data was off (`cflags_spch`, `-O2 -G0`). Neither tells `-O2` from `-Os` or `-O3`; `-O2` is assumed
+from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
+`libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
+`-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
