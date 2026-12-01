@@ -6,12 +6,24 @@
 // kept here, as player.cpp keeps cPlayerActor, until a reference places it.
 #include "common/ai/player/player.h"
 
+cPlayerPartA0C::cPlayerPartA0C(cPlayer* player) : mPlayer(player)
+{
+    Reset();
+}
+
 void cPlayerPartA0C::Reset()
 {
     mFloat98 = 0.0f;
     mFloat9C = 0.0f;
     mRecords[0].Reset();
     mRecords[1].Reset();
+}
+
+cRunnerWatch::cRunnerWatch(cPlayer* player) : mPlayer(player)
+{
+    for (int i = 0; i < 4; i++)
+        mRunners[i].SetWatch(this);
+    Reset();
 }
 
 void cRunnerWatch::Reset()
@@ -21,12 +33,32 @@ void cRunnerWatch::Reset()
         mRunners[i].Reset();
 }
 
+void cWatchedRunner::SetWatch(cRunnerWatch* watch)
+{
+    mWatch = watch;
+}
+
 void cWatchedRunner::Reset()
 {
     mState = 0;
     mRunner = 0;
     mBase = -1;
     mBaseReached = -1;
+}
+
+void cWatchedRunner::Watch(cPlayer* runner, int base)
+{
+    if (base > 2)
+        return;
+    mState = 1;
+    mRunner = runner;
+    mBase = base;
+}
+
+void cWatchedRunner::Reached(int base)
+{
+    mBaseReached = base;
+    mState = 2;
 }
 
 void cPlayerRunnerWatch::Reset()
