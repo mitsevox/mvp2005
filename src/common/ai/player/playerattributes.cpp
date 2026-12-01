@@ -1,0 +1,56 @@
+// playerattributes.cpp: the player object's second file (player.h).
+// File: EA's path string "/mvp2004/source/common/ai/player/playerattributes.cpp" (asserts'
+// __FILE__), between player.cpp and playerinjuries.cpp in path order (docs/filemap.md). Built
+// inside player_all.cpp. Its __FILE__ references run from 0x8024DF00 to 0x8024E94C; the code up
+// to the injuries file's first reference (0x80250B84) is placed here too.
+#include "common/ai/player/player.h"
+
+void cPlayerPartA0C::Reset()
+{
+    mFloat98 = 0.0f;
+    mFloat9C = 0.0f;
+    mRecords[0].Reset();
+    mRecords[1].Reset();
+}
+
+void cRunnerWatch::Reset()
+{
+    mActive = 0;
+    for (int i = 0; i < 4; i++)
+        mRunners[i].Reset();
+}
+
+void cWatchedRunner::Reset()
+{
+    mState = 0;
+    mRunner = 0;
+    mBase = -1;
+    mBaseReached = -1;
+}
+
+void cPlayerRunnerWatch::Reset()
+{
+    cRunnerWatch::Reset();
+    mFloat5C = 0.0f;
+    SetFloat74(0.0f);
+    mFloat60 = 0.0f;
+    mFloat68 = 0.0f;
+    mFloat6C = 0.0f;
+    mFloatA0 = 0.0f;
+    mFloat64 = 0.0f;
+    mFloat80 = 0.0f;
+    mInt9C = -1;
+    mInt94 = -1;
+    mInt70 = 0;
+    mInt78 = 0;
+    mInt7C = 0;
+    Unk80250244();
+    mFloat8C = 0.0f;
+}
+
+void cPlayerRunnerWatch::Unk80250244()
+{
+    mInt84 = -1;
+    mInt88 = 0;
+    mFloat80 = 0.0f;
+}
