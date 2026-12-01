@@ -27,7 +27,7 @@ public:
     void Clear();
     void SetPhase(int phase);
     void AddPastNextBase(cPlayer* runner);
-    void AddMove(cPlayer* runner, int high);
+    void AddMove(cPlayer* runner, int range);
     void AddFielderPlay(cPlayer* runner);
     void AddByMove(cPlayer* runner);
 };
@@ -37,13 +37,13 @@ public:
 // cRunAttrib's; bases are 0 first, 1 second, 2 third, 3 home.
 class cBaseSnapshot {
 public:
-    float mStartTime;            // 0x00 seconds on the team's frame count when Start ran; -1 before
+    float mStartTime;            // 0x00 seconds of the scene's frame count at Start; -1 before
     int mBase[4];                // 0x04 each runner's next base when taken; -1 for none
-    cTeam* mTeam;                // 0x14 the team whose frame count times the window
+    cScene* mScene;              // 0x14 the scene whose frame count times the window
     cRunnerAIPrivate* mOwner;    // 0x18 the runner AI's private object holding this snapshot
     int mTaken;                  // 0x1C nonzero once the bases are taken
 
-    cBaseSnapshot(cTeam* team, cRunnerAIPrivate* owner);
+    cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner);
     void Reset();
     void Start();
     bool IsValid();
