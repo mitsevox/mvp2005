@@ -85,7 +85,7 @@ public:
     int mUnk1C;                 // 0x01C
     COORD2 mUnk20;              // 0x020
     COORD2 mTarget;             // 0x028 where the pitch goes
-    COORD2 mAim;                // 0x030 where the pitch was aimed: +0x20 copied when it starts
+    COORD2 mAim;                // 0x030 +0x20 copied in; the pitch checks compare it with mTarget
     cPitcherAIUnk38 mUnk38;     // 0x038
     char mPad42C[4];            // 0x42C not yet read
     int mUnk430;                // 0x430

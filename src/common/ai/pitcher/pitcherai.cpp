@@ -175,7 +175,7 @@ COORD2 cPitcherAI::GetUnk20()
     return mState->mUnk20;
 }
 
-// Where the pitch was aimed.
+// The state's mAim, which the pitch checks compare with the target.
 COORD2 cPitcherAI::GetAim()
 {
     return mState->mAim;
