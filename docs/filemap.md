@@ -93,6 +93,9 @@ realsystem, 3 from realmath, 3 from realmem, 3 from realcodec and 1 from realstd
 and 23 provisional edges. Only `.text` is split; each file's data is still in dtk's auto units.
 realmem is placed from FIFA 2005 alone, because UEFA links the debug build of that library.
 
+realgraph (EA's shape-image and font libraries): 21 files, 16 from realshape and 5 from realfont,
+with 29 exact and 13 provisional edges. Both reference builds place them at the same addresses.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:

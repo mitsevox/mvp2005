@@ -380,6 +380,10 @@ cflags_eagl = ["-O2", "-G0"]
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
 # realcodec, realstd) fit and carry the rest over from their siblings (docs/compiler.md "realcore").
 cflags_realcore = ["-O2"]
+# EA's realgraph libraries (librealshapez.a, librealfontz.a) come from a separate tree beside
+# realcore but measure the same: realshape alone pins -O2 with small data, and realfont rules
+# out -Os, -G0 and -ffloat-store itself (docs/compiler.md "realgraph").
+cflags_realgraph = ["-O2"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
@@ -408,6 +412,16 @@ def EaglLib(objects: List[Object]) -> Dict[str, Any]:
         "lib": "eagl",
         "mw_version": PRODG_VERSION,
         "cflags": [*cflags_eagl, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
+        "progress_category": "ealib",
+        "objects": objects,
+    }
+
+
+def RealgraphLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": PRODG_VERSION,
+        "cflags": [*cflags_realgraph, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
         "progress_category": "ealib",
         "objects": objects,
     }
@@ -501,6 +515,37 @@ config.libs = [
     EaglLib(
         [
             GameObject(NonMatching, "eagl/viewport.cpp"),
+        ],
+    ),
+    RealgraphLib(
+        "realfont",
+        [
+            Object(NonMatching, "realgraph/realfont/fontchar.cpp"),
+            Object(NonMatching, "realgraph/realfont/fontcreate.cpp"),
+            Object(NonMatching, "realgraph/realfont/fontdrawf.cpp"),
+            Object(NonMatching, "realgraph/realfont/fontdriver.cpp"),
+            Object(NonMatching, "realgraph/realfont/fontinit.cpp"),
+        ],
+    ),
+    RealgraphLib(
+        "realshape",
+        [
+            Object(NonMatching, "realgraph/realshape/creates.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpclut.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpcomment.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpdestroy.cpp"),
+            Object(NonMatching, "realgraph/realshape/shphot.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpisclut.cpp"),
+            Object(NonMatching, "realgraph/realshape/shplongname.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpreadpix.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpsize.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpsubs.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpswizzle.cpp"),
+            Object(NonMatching, "realgraph/realshape/shptype.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpwritepix.cpp"),
+            Object(NonMatching, "realgraph/realshape/swizzlesize.cpp"),
+            Object(NonMatching, "realgraph/realshape/cluttype.cpp"),
+            Object(NonMatching, "realgraph/realshape/getoffset.cpp"),
         ],
     ),
     RealcoreLib(
