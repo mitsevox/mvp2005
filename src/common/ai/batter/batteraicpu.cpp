@@ -180,11 +180,11 @@ void cBatterAIUnkE0::Unk801D7FD8()
     mUnk14 = 0;
     mUnk18 = 0;
     mUnk1C = 0;
+    mUnk38 = 0;
     mUnk20 = -1;
     mUnk24 = -1;
     mUnk28 = -1;
     mUnk30 = -1;
-    mUnk38 = 0;
     mUnk2C = -1;
 }
 
