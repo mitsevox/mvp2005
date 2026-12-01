@@ -75,6 +75,66 @@ eagl/viewport.cpp:
 	.text       start:0x803E0ACC end:0x803E1F98
 	.rodata     start:0x8060C808 end:0x8060C8E4
 
+realcore/realfile/filesys.cpp:
+	.text       start:0x803F93F4 end:0x803FACFC
+
+realcore/realfile/filesysopts.cpp:
+	.text       start:0x803FACFC end:0x803FAE94
+
+realcore/realfile/loadpack.cpp:
+	.text       start:0x803FC064 end:0x803FC190
+
+realcore/realfile/filedev.cpp:
+	.text       start:0x803FEE70 end:0x803FF850
+
+realcore/realsystem/memcopy.cpp:
+	.text       start:0x803FFA60 end:0x803FFC58
+
+realcore/realsystem/memfill.cpp:
+	.text       start:0x803FFC58 end:0x803FFD9C
+
+realcore/realsystem/threads.cpp:
+	.text       start:0x803FFD9C end:0x8040015C
+
+realcore/realsystem/timerthread.cpp:
+	.text       start:0x8040015C end:0x804002BC
+
+realcore/realsystem/abortmsg.cpp:
+	.text       start:0x804002BC end:0x80400498
+
+realcore/realsystem/cpudetect.cpp:
+	.text       start:0x804004D0 end:0x80400520
+
+realcore/realsystem/crc.cpp:
+	.text       start:0x80400520 end:0x80400560
+
+realcore/realsystem/debugger.cpp:
+	.text       start:0x804005DC end:0x8040061C
+
+realcore/realsystem/memclear.cpp:
+	.text       start:0x8040074C end:0x80400774
+
+realcore/realsystem/memmove.cpp:
+	.text       start:0x80400774 end:0x804007D4
+
+realcore/realsystem/mutex2.cpp:
+	.text       start:0x804007D4 end:0x80400870
+
+realcore/realsystem/validadr.cpp:
+	.text       start:0x80400E8C end:0x80400EF8
+
+realcore/realsystem/signals.cpp:
+	.text       start:0x80400F80 end:0x80401010
+
+realcore/realmath/fixdmult.cpp:
+	.text       start:0x80401BBC end:0x80401BFC
+
+realcore/realmath/mat4math.cpp:
+	.text       start:0x80401D14 end:0x80402570
+
+realcore/realmath/rmv3flot.cpp:
+	.text       start:0x80402A90 end:0x80402ACC
+
 libsn/FSasync.c:
 	.text       start:0x80406DCC end:0x80407604
 	.data       start:0x8062F1F0 end:0x8062F200

@@ -67,6 +67,31 @@ same-object neighbours as the control:
   constructor in `actorscriptconditional.cpp` (0x80151A48) and its type-ID getter at 0x8016F3F4.
   So classes name vtables, not files.
 
+## Library objects placed byte for byte (2026-12-01)
+
+The name lists in `refnames/` keep only functions of 12 instructions or more that matched once,
+so most library file edges stayed open: 1,828 of the 2,570 functions in the library block have no
+name there, and 143 of the 214 places where the named object changes have unnamed functions in
+between. `tools/research/objalign.py` reads the whole UEFA and FIFA 2005 builds instead (their map
+and ELF, downloaded with the owner's OK into scratch and deleted within a day; never in the repo).
+For each library object it anchors the object on its functions that occur exactly once in the searched block (by default the
+library block 0x80364000..0x80403F08, not all of MVP; any size),
+then compares the object's first bytes up to the first anchor, and its last bytes from the last
+anchor, with MVP's. When the head is identical and lands on an MVP function start, MVP's copy of
+that file starts there; the same for the tail and the end. The reports are
+`refnames/objalign-uefa.tsv` and `refnames/objalign-fifa05.tsv` (MVP addresses, object file
+names and counts only).
+
+A checked head or tail places an edge of that file, but it does not prove what owns the MVP
+function on the other side of the edge: MVP's version of the file could have an extra function
+there. So an edge is graded `exact` only where two checks meet (one file's tail and the next
+file's head, or a static-init end), and `provisional` where only one side is checked. Each split
+unit has a `unit` row in `evidence.tsv` with its grades and the reason for each.
+
+First result, realcore (EA's base libraries): 20 files split in `splits.txt`, 4 from realfile,
+13 from realsystem and 3 from realmath, with 23 exact and 17 provisional edges. Only `.text` is
+split; each file's data is still in dtk's auto units.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:
