@@ -10,3 +10,5 @@
 #include "common/animation/animactor.cpp"
 #include "common/animation/randomchooser.cpp"
 #include "common/animation/playeridchooser.cpp"
+#include "common/animation/eventchooser.cpp"
+#include "common/animation/handchooser.cpp"

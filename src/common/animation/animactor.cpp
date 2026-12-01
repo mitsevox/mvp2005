@@ -5,13 +5,13 @@
 // Builds an actor of the given kind with nothing to play.
 cAnimActor::cAnimActor(int kind) : cAnimClient(kind) {
     Init();
-    mModel.mNoPose = 0;
+    mModelNoPose = 0;
 }
 
 // The same, passing owner on to the client base.
 cAnimActor::cAnimActor(int kind, void* owner) : cAnimClient(kind, owner) {
     Init();
-    mModel.mNoPose = 0;
+    mModelNoPose = 0;
 }
 
 cAnimActor::~cAnimActor() {
@@ -22,7 +22,7 @@ cAnimActor::~cAnimActor() {
 void cAnimActor::Init() {
     Reset();
     mNoPose = 1;
-    mModel.mNoPose = 1;
+    mModelNoPose = 1;
     mVec320 = gZeroCoord3;
     mVec32C = gZeroCoord3;
     mVec338 = gZeroCoord3;
@@ -45,13 +45,13 @@ void cAnimActor::Update() {
 int cAnimActor::SavePose(unsigned int** stream) {
     unsigned int* out = *stream;
     cPoseHeader header;
-    header.noPose = mModel.mNoPose;
-    header.mode = mModel.mMode;
+    header.noPose = mModelNoPose;
+    header.mode = mModelMode;
     header.frame = mFrame;
     header.hasQuat = mUseQuat != 0;
     *(cPoseHeader*)out = header;
     out++;
-    if (!mModel.mNoPose) {
+    if (!mModelNoPose) {
         SavePosition(&out);
         SaveRotation(&out);
     }

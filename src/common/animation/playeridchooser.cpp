@@ -113,7 +113,7 @@ int ICommonPlayerID::Choose(cChoice* choice, cChooseContext* context, int a, int
             ids->Get(0, &asset, &playerID);
         } else {
             cPlayer* player = context->GetPlayer();
-            int signature = player->mRatings.Get(0x20);
+            int signature = player->Get(0x20);
             int matches;
             if (signature && (matches = FindMatches(count, signature)))
                 asset = PickMatch(player->mScene, matches);
@@ -227,7 +227,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
             int type = mType;
             if (type == SIG_PITCHING) {
                 if (!fixed)
-                    signature = player->mInt488;
+                    signature = player->mPitchingSignature;
                 else {
                     signature = fixedPitching;
                     if (signature < 0)
@@ -235,7 +235,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
                 }
             } else if (!fixed) {
                 if (type == SIG_HRTOFIRSTCELEBRATION) {
-                    int id = player->mRatings.Get(0x20);
+                    int id = player->Get(0x20);
                     if (!player->GetSpecialSignature(&signature))
                         signature = id;
                 } else if (type == SIG_POWERSWING) {
@@ -247,11 +247,11 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
                     } else {
                         int stance = 0;
                         if (player->mInt708 <= 1)
-                            stance = player->mRatings.Get(0x21);
+                            stance = player->Get(0x21);
                         if (stance == 14)
                             signature = 2;
                         else
-                            signature = player->mRatings.Get(0x20);
+                            signature = player->Get(0x20);
                     }
                 } else {
                     int attribute = 0x21;
@@ -260,7 +260,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
                     else if (type == SIG_BODYTYPE)
                         attribute = 0x2E;
                     if (player->mInt708 <= 1)
-                        signature = player->mRatings.Get(attribute);
+                        signature = player->Get(attribute);
                     else
                         signature = 0;
                 }
