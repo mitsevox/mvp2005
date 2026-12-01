@@ -3,7 +3,10 @@
 #define _STDLIB_H_
 
 #include <stddef.h>
+/* wchar_t is a keyword in C++; wchar.h's stdio.h is the SDK's, which ProDG cannot read. */
+#if !defined(__cplusplus) || defined(__MWERKS__)
 #include <wchar.h>
+#endif
 
 #define RAND_MAX 32767
 
@@ -12,6 +15,18 @@ int rand(void);
 void abort(void);
 void exit(int status);
 size_t wcstombs(char *dest, const wchar_t *src, size_t max);
+
+/* ProDG (GCC) C++ code (EA's game) calls these from SN's newlib libc, whose symbols are C. */
+#if defined(__cplusplus) && !defined(__MWERKS__)
+extern "C" {
+#endif
+
+int atoi(const char *s);
+double atof(const char *s);
+
+#if defined(__cplusplus) && !defined(__MWERKS__)
+}
+#endif
 
 #ifdef __MWERKS__
 #define abs(x) __abs(x)
