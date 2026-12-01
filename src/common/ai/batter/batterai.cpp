@@ -117,10 +117,10 @@ int cBatterAI::Unk801C3E28() {
 }
 
 // The state machine's step in state 6 (fn_801C4530): nothing.
-void cBatterAI::Unk801C53D8() {
+void cBatterAI::UpdateState6() {
 }
 
 // The state machine's step in state 5 (fn_801C4530): Unk801C4F98.
-void cBatterAI::Unk801C53DC() {
+void cBatterAI::UpdateState5() {
     Unk801C4F98();
 }

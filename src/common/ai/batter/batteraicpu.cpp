@@ -1,11 +1,13 @@
 // batteraicpu.cpp: cBatterAICPU, the CPU batter, and the batter's tuning record cBatterTunable.
 // Name: EA's path string "/mvp2004/source/common/ai/batter/batteraicpu.cpp" (the asserts'
-// __FILE__). Built inside batter_all.cpp. In progress: only cBatterTunable is written; it follows
-// the last function with this file's asserts (0x801D6D30) and the CPU batter's helpers after it.
+// __FILE__). Built inside batter_all.cpp. In progress: only cBatterTunable and cBatterAIUnkE0 are
+// written. cBatterTunable follows the last function with this file's asserts (0x801D6D30) and the
+// CPU batter's helpers after it.
 // Its two static members are defined with the object's data, which is not split yet: sClassName
 // (0x8061CBF8, "cBatterTunable") and sNameHash (0x8068C41C), which the object's static initializer
 // sets to HashString("batterai", 0).
 #include "common/ai/batter/batteraicpu.h"
+#include "common/ai/batter/batterai.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -148,4 +150,46 @@ float cBatterTunable::BallSpeedTotal()
     for (int i = 0; i < 4; i++)
         total += BallSpeedWeight(i);
     return total;
+}
+
+// Built by the cBatterAI constructor with the scene it is given.
+cBatterAIUnkE0::cBatterAIUnkE0(cScene* scene)
+{
+    mScene = scene;
+}
+
+// Does nothing; cBatterAI::Init calls it.
+void cBatterAIUnkE0::Unk801D7FC8()
+{
+}
+
+// Clears mUnk34 (the AI manager's event 0x8017AFA0, through cBatterAI).
+void cBatterAIUnkE0::Unk801D7FCC()
+{
+    mUnk34 = 0;
+}
+
+// Resets the member: mUnk4 to 6, the words from 0x8 to 0x1C and mUnk38 to 0, and the words from
+// 0x20 to 0x30 to -1.
+void cBatterAIUnkE0::Unk801D7FD8()
+{
+    mUnk4 = 6;
+    mUnk8 = 0;
+    mUnkC = 0;
+    mUnk10 = 0;
+    mUnk14 = 0;
+    mUnk18 = 0;
+    mUnk1C = 0;
+    mUnk20 = -1;
+    mUnk24 = -1;
+    mUnk28 = -1;
+    mUnk30 = -1;
+    mUnk38 = 0;
+    mUnk2C = -1;
+}
+
+// Sets mUnk4 to value.
+void cBatterAIUnkE0::Unk801D801C(int value)
+{
+    mUnk4 = value;
 }
