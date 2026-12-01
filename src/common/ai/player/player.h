@@ -161,11 +161,15 @@ struct cPlayerAnim {
     int mInt70;
 };
 
-// The animated body every player is built on: the actor, two animation records and the object
-// that owns the player. The class name is ours; cPlayer is its only subclass.
+// The scene: the game's state of play every player reads (batter's class; the scene header is not
+// in this tree yet).
+class cScene;
+
+// The animated body every player is built on: the actor, two animation records and the scene the
+// player is in. The class name is ours; cPlayer is its only subclass.
 class cPlayerActor : public cAnimActor {
 public:
-    cPlayerActor(int kind, void* owner);
+    cPlayerActor(int kind, cScene* scene);
 
     // Clears the actor and both animation records.
     void Init();
@@ -173,7 +177,7 @@ public:
     cPlayerAnim mAnim360;   // 0x360 unknown use: Init resets it
     cPlayerAnim mAnim3D4;   // 0x3D4 unknown use: Init resets it
     int mInt448;            // 0x448 unknown use: Init clears it
-    void* mOwner;           // 0x44C the game object that made the player
+    cScene* mScene;         // 0x44C the scene the player is in
     int mInt450;            // 0x450 unknown use: Init clears it
     int mInt454;            // 0x454 unknown use: Init clears it
     int mSlot;              // 0x458 the player's slot (9 to 12 are the batter-runner and the

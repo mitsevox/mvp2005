@@ -292,8 +292,8 @@ void cTeamAttributeModifier::Set(int slot, int value)
     mDeltas.mValue[slot] = value;
 }
 
-// An actor of the given kind made by owner, with nothing playing.
-cPlayerActor::cPlayerActor(int kind, void* owner) : cAnimActor(kind, owner), mOwner(owner)
+// An actor of the given kind in scene, with nothing playing.
+cPlayerActor::cPlayerActor(int kind, cScene* scene) : cAnimActor(kind, scene), mScene(scene)
 {
     Init();
 }
