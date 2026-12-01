@@ -6,8 +6,9 @@
 #define CHOOSER_H
 
 #include "gamelib/tunables.h"
+#include "common/parsable.h"
 #include "common/ai/scenes/scene.h"
-#include "common/animation/animactor.h"
+#include "common/ai/player/player.h"
 
 // The game's random number generator. In progress: its code is outside the gameplay objects.
 class cRandomGenerator {
@@ -38,16 +39,15 @@ public:
 };
 
 // What the choosers read of the bases cPlayer lists before its choose context: its primary base
-// cPlayerActor (an animated actor, with the scene pointer) and the ratings. In progress: a
-// stand-in until the player code's header declares cPlayer; its offsets are the target's, the
-// bases between are padding.
-class cPlayerChooserView : public cAnimActor {
+// cPlayerActor (player.h, with the scene pointer) and the ratings. In progress: a stand-in until
+// the player code's header declares cPlayer; its offsets are the target's, the bases between
+// cPlayerActor and the choose context are padding. Its members start at 0x464, where cPlayerActor
+// ends.
+class cPlayerChooserView : public cPlayerActor {
 public:
     cPlayerChooserView();
 
-    char mPad360[0xEC];          // 0x360 not read here
-    cScene* mScene;              // 0x44C
-    char mPad450[0x38];          // 0x450 not read here
+    char mPad464[0x24];          // 0x464 not read here
     int mInt488;                 // 0x488 unknown use: the pitching signature id when not fixed
     char mPad48C[0xFC];          // 0x48C not read here
     cPlayerRatings mRatings;     // 0x588
@@ -55,10 +55,10 @@ public:
 };
 
 // The player as the choosers read it. In progress: see cPlayerChooserView. Its own members start
-// at 0x5F8: the bases end at 0x5F4 and the class keeps cAnimActor's 8-byte alignment.
+// at 0x5F4, where the bases end.
 class cPlayer : public cPlayerChooserView, public cChooseContext {
 public:
-    char mPad5F8[0x110];         // 0x5F8 not read here
+    char mPad5F4[0x114];         // 0x5F4 not read here
     int mInt708;                 // 0x708 unknown use: above 1, the signature chooser skips the
                                  //       ratings
     char mPad70C[0x10];          // 0x70C not read here
@@ -130,24 +130,55 @@ struct cChoice {
     float mBlend;             // 0x14
 };
 
-// A tuning record that picks an animation. In progress: slots 11..16 are named by number.
+// A tuning record that picks an animation. In progress: slots 12..16 are named by number; 12 to
+// 14 choose again with a set first number, 15 and 16 count and index a chooser's animations.
 class cChooser : public cTunables {
 public:
     cChooser(unsigned int typeId) : cTunables(typeId) {}
+    cChooser(const char* name) : cTunables(name) {}
 
     // Choose(choice, context, 0, b, c, 0) (0x80382D70).
     virtual int Choose(cChoice* choice, cChooseContext* context, int b, int c);
-    virtual int ChooserSlot12();
+    // 0 in the base (0x8038B860); cEventChooser chooses again with 2 and d.
+    virtual int ChooserSlot12(cChoice* choice, cChooseContext* context, int d);
     virtual int ChooserSlot13(cChoice* choice, cChooseContext* context);
-    virtual int ChooserSlot14();
+    // Slot 13's answer in the base (0x8038B868).
+    virtual int ChooserSlot14(cChoice* choice, cChooseContext* context);
+    // 0 in the base (0x8038B89C); cHandChooser's number of listed animations.
     virtual int ChooserSlot15();
-    virtual int ChooserSlot16();
+    // 0 in the base (0x8038B8A4); cHandChooser's animation at index.
+    virtual cAnimAsset* ChooserSlot16(int index);
     // Picks an animation for the context's player into *choice; returns Finish's answer.
     virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 
 protected:
     // The shared end of every Choose (0x80382DB4); returns what the chooser it hands on to returns.
     int Finish(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
+};
+
+// Animations listed by key (an event id, the hash of a hand's name), read from text. Library
+// code outside the animation object (0x80384F28..0x803853F8, unsplit). In progress: the map at
+// 0xC, its entries and Parse are not known.
+class cAnimPairMap;
+class cAnimPairList : public cParsable {
+public:
+    cAnimPairList();
+    virtual void Parse(const char* text, int size);
+    virtual ~cAnimPairList();
+
+    // Finds the records the entries and the default name among the records of the class
+    // typeName ("cAnimation", "cSubContainer"); names not found keep what they had.
+    void Resolve(const char* typeName);
+    // The offset-th animation listed under key, else the default.
+    cAnimAsset* Get(unsigned int key, int offset);
+    // The number of entries; 0 with no map.
+    int Count();
+    // Entry index's animation, else the default with no map.
+    cAnimAsset* GetAt(int index);
+
+    unsigned int mDefaultName;   // 0x4 the default animation's name hash
+    cAnimAsset* mDefault;        // 0x8 the animation Get answers when the key is not listed
+    cAnimPairMap* mMap;          // 0xC
 };
 
 #endif
