@@ -266,7 +266,7 @@ void ViewPort::ClearViewPort(ClearFlags flags) {
         GXSetProjection(mPrivate.mProjection, GX_PERSPECTIVE);
     else
         GXSetProjection(mPrivate.mProjection, GX_ORTHOGRAPHIC);
-    GeoPrimStateExtension::gStateInitialized = false;
+    GeoPrimStateExtension::InvalidateGlobalCachedState();
 }
 
 // True unless the sphere is wholly outside the view: past the near or far plane, or, in a

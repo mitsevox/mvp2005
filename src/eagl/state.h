@@ -3,9 +3,9 @@
 // (InstanceCrowd.o .debug offsets; all 25 objects agree). That DWARF does not record which scope
 // the GC enums are declared in; EAGL, beside the class that takes them, is a guess. Left out: the
 // inline members whose bodies it does not record (SetBlendMode, InCoPlanarZMode, the CoPlanar
-// reference triangle pair, InvalidateGlobalCachedState, InvalidateVertexDescriptor, GetData, the
-// operator new and delete overloads); SetAttributeFormat is declared because state.o emits it
-// out of line and viewport.o calls that copy.
+// reference triangle pair, InvalidateVertexDescriptor, GetData, the operator new and delete
+// overloads). SetAttributeFormat is declared because state.o emits it out of line and viewport.o
+// calls that copy; InvalidateGlobalCachedState is declared with the one store ClearViewPort makes.
 #ifndef EAGL_STATE_H
 #define EAGL_STATE_H
 
@@ -158,6 +158,8 @@ public:
     static const int DEFAULT_BASE_VERBOSITY;
 
     static void SetCurrentVertex(unsigned int format, unsigned int dataType);
+    // Marks the cache of GX state stale, so the next primitive sets everything again.
+    static void InvalidateGlobalCachedState() { gStateInitialized = false; }
     static void SetAttributeFormat(int formatnumber, GCAttr attribute, GCCompCnt count,
                                    GCCompType type, unsigned char frac);
 };
