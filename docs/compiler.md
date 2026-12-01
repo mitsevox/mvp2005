@@ -169,8 +169,9 @@ Two build rules came with it (`GameObject` in `configure.py`):
   its own (an implicit constructor or destructor, an inline it emits out of line) goes in a weak
   `.gnu.linkonce.t.<mangled name>` section; ProDG 3.9.3 at `-Os` gives `_._5Inner` and `__5Inner`
   for a class with an implicit destructor and constructor. ngcld kept one copy of each in a pool
-  at the end of the game code's `.text`: after the last game static initializer ends (0x80341478)
-  and before EA's libraries, whose first static-init end is 0x803666C0. The pitcher AI's
+  at the end of the game code's `.text`: after the last game static-init function (0x80341478,
+  ending at 0x803414A4) and before EA's libraries, whose first static-init function starts at
+  0x803666C0. The pitcher AI's
   base-class constructor is `fn_8035AB00` (it only stores the base vtable 0x80660620, and five
   gameplay objects call it), its pitcher state object's destructor is `fn_8035DC4C` (it destroys
   an array of members, then calls operator delete), and `fn_8035E47C` asserts with
