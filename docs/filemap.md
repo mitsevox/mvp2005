@@ -124,6 +124,33 @@ spch (EA's speech library) 2, and EAGL's utility library 1 (spheremapmanager.cpp
 and 4 provisional edges. After these, the maps' remaining objects either lack a checked end or
 were left out above.
 
+## The gameplay objects (2026-12-01)
+
+EA built its game code one object per folder (or folder group), like geomlib, not one per
+`.cpp`. Each object holds one copy of the shared header paths that EA's asserts put in .rodata
+(`geomlib.h`, `geomray.h`, ... and `main/tp.h`), ahead of its own `.cpp` paths.
+`tools/research/tuheaders.py` lists them: 33 header blocks in game code for 33 static-init ends,
+in the same order. So each static-init end closes one object, and the `.cpp` paths between two
+blocks are that object's files.
+
+The code that plays a game (EA's `source/common/ai/` and `common/animation/`) is seven of those
+objects, each with both edges exact (a static-init end on each side). They are split in
+`splits.txt` under our names (T4), `.text` only:
+
+| Object (our name) | .text | What it does in the game | EA files in it |
+| --- | --- | --- | --- |
+| `common/ai/ai_unity.cpp` | 0x80176620..0x801C19B4 | Ball flight, bat contact, stadium, umpire, team strategy and substitutions, the AI manager | bullpenai, benchai, aimanager, stadium, ball, bat, scene, defsubstitutionmgr, offstrategymgr, substitutionmgr, umpireai |
+| `common/ai/batter/batter_unity.cpp` | 0x801C19B4..0x801D9774 | Swing timing, contact quality, CPU batting | batterai, batteraicpu |
+| `common/ai/fielder/fielder_unity.cpp` | 0x801D9774..0x8022E680 | Fielder positions, live-play assignments, catching, throwing | fieldergamecannon, fielderaiprivate, liveplayai, liveplaycatchball, liveplayenum, liveplaytasks |
+| `common/ai/pitcher/pitcher_unity.cpp` | 0x8022E680..0x8023BD88 | Pitch selection, CPU pitching, fatigue | pitcherai, pitcheraicpu |
+| `common/ai/player/player_unity.cpp` | 0x8023BD88..0x80256F9C | The player object every role builds on | player, playerattributes, playerinjuries, playerpitcher |
+| `common/ai/runner/runner_unity.cpp` | 0x80256F9C..0x8026C65C | Baserunning | runnerai, runattrib, runneraiprivate, runnerinput, runassignment |
+| `common/animation/animation_unity.cpp` | 0x8026C65C..0x802ACDB4 | Animation choosers and goals behind every swing, throw and catch | randomchooser, playeridchooser, randomloadedchooser, catchgoal, reachgoal, userpickupballgoal |
+
+The files inside an object follow their `.cpp` path order, which `.text` and `.rodata` agree
+on. Where one file ends and the next begins inside an object is open until matching places it.
+Their compiler flags are not measured yet; the first match in each object settles them.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:

@@ -765,6 +765,21 @@ config.libs = [
             Object(NonMatching, "realcore/realstd/locale.cpp"),
         ],
     ),
+    # The gameplay code under source/common/ai/ and common/animation/: one object per folder group,
+    # each between two static-init ends (docs/filemap.md "The gameplay objects"). No source yet;
+    # their flags are unproven, so the geomlib flags are only a placeholder until one matches.
+    GameLib(
+        "gameplay",
+        [
+            GameObject(NonMatching, "common/ai/ai_unity.cpp"),
+            GameObject(NonMatching, "common/ai/batter/batter_unity.cpp"),
+            GameObject(NonMatching, "common/ai/fielder/fielder_unity.cpp"),
+            GameObject(NonMatching, "common/ai/pitcher/pitcher_unity.cpp"),
+            GameObject(NonMatching, "common/ai/player/player_unity.cpp"),
+            GameObject(NonMatching, "common/ai/runner/runner_unity.cpp"),
+            GameObject(NonMatching, "common/animation/animation_unity.cpp"),
+        ],
+    ),
     GameLib(
         "geomlib",
         [
