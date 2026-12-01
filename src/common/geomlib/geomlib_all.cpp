@@ -10,6 +10,7 @@
 #include "common/geomlib/geomcone.cpp"
 #include "common/geomlib/geomgroup.cpp"
 #include "common/geomlib/geomray.cpp"
+#include "common/geomlib/geomskeleton.cpp"
 #include "common/geomlib/geomsphere.cpp"
 #include "common/geomlib/geomspheregroup.cpp"
 #include "common/geomlib/geomspheremesh.cpp"

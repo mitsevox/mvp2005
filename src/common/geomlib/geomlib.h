@@ -33,6 +33,7 @@ enum GeomType {
     GEOM_SPHERE_GROUP = 7,
     GEOM_SPHERE_MESH = 8,
     GEOM_GROUP = 10,
+    GEOM_SKELETON = 11,
 };
 
 // The surface a shape is made of ("Default", "Glass", "Rubber" are set up at startup).
@@ -221,7 +222,7 @@ public:
     unsigned char mUserTag;   // 0x01 zero when built, copied by CopyProperties; no reader found yet
     unsigned char mActive;    // 0x02 one shape's Transform skips its work when 0
     unsigned char mPrepared;  // 0x03 0 after Transform; set by Prepare
-    GeomGroup* mParent;       // 0x04 the GeomGroup holding this shape, or NULL
+    Geom* mParent;            // 0x04 the shape holding this one (a group, skeleton or sphere mesh), or NULL
     int mUserValue;           // 0x08 gGeomDefaultUserValue when built, copied by CopyProperties
     GeomMaterial* mMaterial;  // 0x0C gDefaultMaterial when built
     char mPad10[0x20];        // unknown: 0x10..0x2F, member count and types not read yet
@@ -250,7 +251,7 @@ public:
     // Moves the shape by matrix and recomputes mBounds. keepPrevious is a guessed name (T4 row).
     virtual void Transform(const MATRIX4* matrix, bool keepPrevious) = 0;
 
-    GeomGroup*& Parent();
+    Geom*& Parent();
     int& UserValue();
     unsigned char& UserTag();
     GeomMaterial*& Material();
@@ -264,7 +265,7 @@ public:
     static void operator delete[](void* block) { gGeomLibHost->Free(block); }
 };
 
-inline GeomGroup*& Geom::Parent() { return mParent; }
+inline Geom*& Geom::Parent() { return mParent; }
 inline int& Geom::UserValue() { return mUserValue; }
 inline unsigned char& Geom::UserTag() { return mUserTag; }
 inline GeomMaterial*& Geom::Material() { return mMaterial; }
