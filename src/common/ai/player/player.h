@@ -435,85 +435,97 @@ struct cSub5F4 {
     int mInt1C;                 // 0x1C unknown use
 };
 
-// Two values of one kind, set together.
-template <class T> struct cPair {
-    // Sets both values to v.
-    void SetAll(T v)
-    {
-        for (int i = 0; i < 2; i++)
-            m[i] = v;
-    }
-    // Sets both values to v.
-    void Set(T v) { SetAll(v); }
-
-    T m[2];
+// The keys of the player's +0x734 record, one per pair of values. In progress: six are named
+// for the circle chooser's reads; the rest are numbered.
+enum ePlayerValue734 {
+    kValue00,
+    kValue01,
+    kValue02,
+    kValue03,
+    kValue04,
+    kValue05,
+    kValue06,
+    kValue07,
+    kCatchDirection,
+    kValue09,
+    kValue10,
+    kValue11,
+    kValue12,
+    kValue13,
+    kValue14,
+    kValue15,
+    kValue16,
+    kValue17,
+    kValue18,
+    kValue19,
+    kValue20,
+    kValue21,
+    kValue22,
+    kValue23,
+    kValue24,
+    kValue25,
+    kValue26,
+    kValue27,
+    kStepDirection,
+    kStepFacing,
+    kValue30,
+    kValue31,
+    kMedDistDirection,
+    kStrafeDirection,
+    kValue34,
+    kValue35,
+    kValue36,
+    kValue37,
+    kValue38,
+    kValue39,
+    kDiveDirection,
+    kValue41,
+    kValue42,
+    kValue43,
+    kValue44,
+    kValue45,
+    kValue46,
+    kValue47,
+    kValue48,
+    kValue49,
+    kNumPlayerValues734
 };
 
-// The 50 pairs of values in the player's +0x734 record; Init sets 48 of them, one at a time. In
-// progress: what each pair holds is unknown, so they are named by offset.
-struct cPlayerPairs734 {
-    cPair<float> mPair000;
-    cPair<float> mPair008;
-    cPair<float> mPair010;
-    cPair<int> mPair018;
-    cPair<float> mPair020;
-    cPair<float> mPair028;
-    cPair<float> mPair030;
-    cPair<float> mPair038;
-    cPair<float> mPair040;
-    cPair<float> mPair048;
-    cPair<float> mPair050;
-    cPair<int> mPair058;
-    cPair<float> mPair060;
-    cPair<int> mPair068;
-    cPair<int> mPair070;    // not set by Init; its type is a guess
-    cPair<int> mPair078;
-    cPair<float> mPair080;
-    cPair<float> mPair088;
-    cPair<int> mPair090;
-    cPair<float> mPair098;
-    cPair<int> mPair0A0;
-    cPair<int> mPair0A8;
-    cPair<float> mPair0B0;
-    cPair<float> mPair0B8;
-    cPair<float> mPair0C0;
-    cPair<int> mPair0C8;
-    cPair<float> mPair0D0;
-    cPair<float> mPair0D8;
-    cPair<float> mPair0E0;
-    cPair<float> mPair0E8;
-    cPair<int> mPair0F0;
-    cPair<int> mPair0F8;    // not set by Init; its type is a guess
-    cPair<float> mPair100;
-    cPair<float> mPair108;
-    cPair<float> mPair110;
-    cPair<int> mPair118;
-    cPair<int> mPair120;
-    cPair<int> mPair128;
-    cPair<float> mPair130;
-    cPair<int> mPair138;
-    cPair<float> mPair140;
-    cPair<int> mPair148;
-    cPair<int> mPair150;
-    cPair<int> mPair158;
-    cPair<int> mPair160;
-    cPair<int> mPair168;
-    cPair<float> mPair170;
-    cPair<float> mPair178;
-    cPair<float> mPair180;
-    cPair<int> mPair188;
+// One value of the +0x734 record: an int or a float by key (Init sets 19 keys as ints and 29 as
+// floats; it leaves kValue14 and kValue31 unset).
+union cPlayerValue734 {
+    int i;
+    float f;
 };
 
 class cPlayerRecord734 {
 public:
     cPlayerRecord734() {
-        memset(&mPairs, 0, sizeof(mPairs));
+        memset(mValues, 0, sizeof(mValues));
         mInt190 = 1;
     }
     virtual ~cPlayerRecord734() {}
 
-    cPlayerPairs734 mPairs; // 0x000 cleared when built
-    int mInt190;            // 0x190 unknown use: 1 when built
+    // Sets both of key's values to v.
+    void SetAll(int key, float v)
+    {
+        for (int i = 0; i < 2; i++)
+            mValues[key][i].f = v;
+    }
+    void SetAll(int key, int v)
+    {
+        for (int i = 0; i < 2; i++)
+            mValues[key][i].i = v;
+    }
+    // Sets both of key's values to v.
+    void Set(int key, float v) { SetAll(key, v); }
+    void Set(int key, int v) { SetAll(key, v); }
+    // Key's value in use (mInt190 picks one of the two).
+    float Get(int key) { return mValues[key][mInt190].f; }
+
+    cPlayerValue734 mValues[kNumPlayerValues734][2];    // 0x000 two values per key; cleared
+                                                        //       when built
+    int mInt190;            // 0x190 which of each key's two values is in use: 1 when built
     int mInt194;            // 0x194 unknown use
 };
 
