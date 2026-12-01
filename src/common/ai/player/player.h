@@ -171,6 +171,7 @@ class cScene;
 class cPlayerActor : public cAnimActor {
 public:
     cPlayerActor(int kind, cScene* scene);
+    virtual ~cPlayerActor() {}
 
     // Clears the actor and both animation records.
     void Init();
@@ -274,6 +275,25 @@ public:
     char mPad04[0x50];      // 0x04 unknown: not read by matched code
 };
 
+// One action in a player's list (its class is the animation object's: constructor 0x8027C654).
+// The players share one pool of them. In progress: only the list links are known.
+class cPlayerActionLink {
+public:
+    virtual ~cPlayerActionLink() {}
+
+    class cPlayerAction* mNext;     // 0x00
+    class cPlayerAction* mPrev;     // 0x04
+};
+
+class cPlayerAction : public cPlayerActionLink {
+public:
+    cPlayerAction();
+    virtual ~cPlayerAction();
+
+    int mInt0C;             // 0x0C unknown use: cleared when the pool is built
+    char mPad10[0x32C];     // 0x10 unknown: not read by matched code
+};
+
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4, outside the
 // gameplay objects). In progress: its members are unknown.
 class cLibNode {
@@ -291,7 +311,7 @@ public:
 class cLibNodeUser : public cLibNode {
 public:
     cLibNodeUser() {}
-    virtual ~cLibNodeUser();
+    virtual ~cLibNodeUser() {}
     virtual void Slot2();
     virtual void Slot3();
 };
@@ -344,14 +364,21 @@ public:
     // Resets the player for a new play; the constructor calls it.
     void Init();
 
-    // Makes sure the shared pool the players draw from exists (0x8023D9C4).
+    // Builds the action pool the players share, once.
     static void InitPool();
+
+    static cPlayerAction* sActionPool;  // the pool, 80 actions; freed with the last player
+    static cPlayerAction* sFreeActions; // the pool's unused actions, linked by mNext
+
+    // Replaces the player's action list with actions (0 empties it) and returns the old ones to
+    // the pool (0x80244A64).
+    void SetActions(cPlayerAction* actions, int keep);
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
 
     char mPad5F4[0x24];         // 0x5F4 unknown: not read by matched code
-    int mInt618[3];             // 0x618 unknown use: cleared when built
+    cLibNode* mNodes618[3];     // 0x618 unknown use: deleted with the player
     int mInt624;                // 0x624 unknown use
     int mInt628[6];             // 0x628 unknown use: cleared when built
     int mInt640[6];             // 0x640 unknown use: cleared when built
@@ -371,18 +398,18 @@ public:
     char mPad70D[0x27];         // 0x70D unknown: not read by matched code
     cPlayerRecord734 mRecord734;        // 0x734
     char mPad8D0[0x64];         // 0x8D0 unknown: not read by matched code
-    void* mList934;             // 0x934 unknown use: head of a list, empty when built
+    cPlayerAction* mActions;    // 0x934 the player's action list, empty when built
     char mPad938[0xD4];         // 0x938 unknown: not read by matched code
     cPlayerPartA0C mPartA0C;    // 0xA0C
     char mPadAB4[0x4];          // 0xAB4 unknown: not read by matched code
-    int mIntAB8;                // 0xAB8 unknown use: cleared when built
+    cLibNode* mNodeAB8;         // 0xAB8 unknown use: deleted with the player
     char mPadABC[0x9C];         // 0xABC unknown: not read by matched code
     int mIntB58;                // 0xB58 unknown use: cleared when built
     int mIntB5C;                // 0xB5C unknown use: cleared when built
     int mIntB60;                // 0xB60 unknown use: cleared when built
 };
 
-// How many players have been built.
+// How many players exist.
 extern int gPlayerCount;
 
 #endif

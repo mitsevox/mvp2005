@@ -298,10 +298,10 @@ cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
       mInt708(int708), mByte70C(byte70C), mPartA0C(this)
 {
     gPlayerCount++;
-    mList934 = 0;
+    mActions = 0;
     InitPool();
     for (int i = 0; i < 3; i++)
-        mInt618[i] = 0;
+        mNodes618[i] = 0;
     for (int i = 0; i < 6; i++) {
         mInt628[i] = 0;
         mRec65C[i].mInt4 = 4;
@@ -313,11 +313,47 @@ cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
         mInt640[i] = 0;
     }
     mInt658 = 0;
-    mIntAB8 = 0;
+    mNodeAB8 = 0;
     mIntB58 = 0;
     mIntB5C = 0;
     mIntB60 = 0;
     Init();
+}
+
+// Frees what the player holds; the last player to go frees the action pool.
+cPlayer::~cPlayer()
+{
+    gPlayerCount--;
+    SetActions(0, 0);
+    if (mNodeAB8) {
+        delete mNodeAB8;
+        mNodeAB8 = 0;
+    }
+    if (gPlayerCount == 0) {
+        delete[] sActionPool;
+        sActionPool = 0;
+    }
+    for (int i = 0; i < 3; i++) {
+        if (mNodes618[i]) {
+            delete mNodes618[i];
+            mNodes618[i] = 0;
+        }
+    }
+}
+
+void cPlayer::InitPool()
+{
+    if (sActionPool == 0) {
+        sActionPool = new (0) cPlayerAction[80];
+        sActionPool[0].mPrev = 0;
+        for (int i = 0; i < 79; i++) {
+            sActionPool[i].mNext = sActionPool + i + 1;
+            sActionPool[i].mNext->mPrev = sActionPool + i;
+            sActionPool[i].mInt0C = 0;
+        }
+        sActionPool[79].mNext = 0;
+        sFreeActions = sActionPool;
+    }
 }
 
 // An actor of the given kind in scene, with nothing playing.
