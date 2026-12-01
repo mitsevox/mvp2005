@@ -8,9 +8,9 @@
 #include "gamelib/tunables.h"
 #include "common/spline.h"
 
-// A member of cBatterAICPU at 0x44 (0x28 bytes, up to the member at 0x6C), built by the pooled
-// constructor fn_8035B1C8: ints and floats, all cleared to 0 by it and by Clear. In progress: the
-// name is ours; what it holds is not yet read.
+// A member of cBatterAICPU at 0x44 (0x28 bytes, up to the member at 0x6C): ints and floats, all
+// cleared to 0 by its constructor and by Clear. In progress: the name is ours; what it holds is not
+// yet read.
 struct cBatterAICPUUnk44 {
     int mUnk0;      // 0x00
     float mUnk4;    // 0x04
@@ -23,6 +23,9 @@ struct cBatterAICPUUnk44 {
     int mUnk20;     // 0x20
     float mUnk24;   // 0x24
 
+    cBatterAICPUUnk44() {
+        Clear();
+    }
     void Clear() {
         mUnk0 = 0;
         mUnk4 = 0.0f;
