@@ -11,6 +11,52 @@
 #include <stdio.h>
 #include <string.h>
 
+// Does nothing; cBatterAI's 0x801C2544 calls it.
+void cBatterAICPU::Unk801D043C()
+{
+}
+
+// Returns the two floats at 0xC and 0x10 of mUnk44 in a and b.
+void cBatterAICPU::Unk801D5A50(float* a, float* b)
+{
+    *a = mUnk44.mUnkC;
+    *b = mUnk44.mUnk10;
+}
+
+// Clears mUnk38 and mUnk44.
+void cBatterAICPU::Unk801D5C1C()
+{
+    mUnk38 = 0;
+    mUnk44.Clear();
+}
+
+// Runs Unk801D5CF0.
+void cBatterAICPU::Unk801D5C5C()
+{
+    Unk801D5CF0();
+}
+
+// Clears mUnk38 and mUnk44, as Unk801D5C1C does.
+void cBatterAICPU::Unk801D5C7C()
+{
+    mUnk38 = 0;
+    mUnk44.Clear();
+}
+
+// Returns mUnk3C in a and mUnk40 in b.
+void cBatterAICPU::Unk801D5CDC(int* a, int* b)
+{
+    *a = mUnk3C;
+    *b = mUnk40;
+}
+
+// Clears mUnk3C and mUnk40.
+void cBatterAICPU::Unk801D5CF0()
+{
+    mUnk3C = 0;
+    mUnk40 = 0;
+}
+
 cBatterTunable::cBatterTunable() : cTunables(0xC12D4655) {}
 
 void cBatterTunable::Register()
