@@ -105,8 +105,6 @@ void GeomCone::Precompute() {
 // Puts in out the point on the axis t / (mCosAngle * mSlope) beyond the apex, on the side away
 // from the top (t == 0 gives mApex); raytocone.cpp's ray test uses it.
 void GeomCone::PointOnAxis(float t, COORD4* out) const {
-    // MATCH: along is declared before dist; declared in use order, the two float-store homes
-    // swap (dist at 0xC, along at 0x10).
     float along;
     float dist = (t * mInvCosAngle + mRadius[1]) * mInvSlope;
     along = dist - mLength;

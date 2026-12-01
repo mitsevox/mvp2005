@@ -44,18 +44,8 @@ extern int gGeomDefaultUserValue;
 // (T4): everything inlines, no v4 function is linked in MVP or the FIFA 2005 map, and the
 // libmatd.a DWARF, which records realmath's inline DegToRad, records no vector inline, so these
 // were not realmath's.
-// MATCH: each operation returns a small class built on the struct through a constructor with
-// float parameters. Under -ffloat-store that stores the parameters to the stack, then builds the
-// value in the caller's temporary, which v4copy reads back through a register: the three stages
-// GeomCone's Transform, Precompute and PointOnAxis show. Returning a plain COORD4 local instead
-// adds a word-by-word copy (lwz/stw) the target does not have (docs/tried/realmath-COORD4.md).
-// No reference shows a class built on COORD4 (the disc's DWARF records no inheritance from
-// COORD3 or COORD4), but a small class with a 4-float constructor is a form EA's devs wrote
-// (GeomPlane(float, float, float, float) at 0x8035F4A4, and a byte-identical 4-float constructor
-// at 0x80379394), so it passes the plausibility test (docs/fidelity.md).
-// One vector idiom serves the whole unit (rule 5). PointOnAxis alone comes within 0.4 of this
-// with C-style out-pointer helpers (99.6%, form #1), but that needs a second, parallel set of
-// helpers for the same operations and is still not exact, so it is not used there.
+// Each operation returns its result as a small class built on the plain struct, filled in by a
+// constructor that takes the components.
 struct GeomVec4 : public COORD4 {
     GeomVec4(float ax, float ay, float az, float aw) {
         x = ax;
@@ -122,13 +112,10 @@ inline void v4set3(COORD4* r, const COORD3& v, float w) {
 struct GeomBox {
     COORD4 mMin;  // 0x00
     COORD4 mMax;  // 0x10
-    // MATCH: declared only; UpdateBounds calls the copy out of line (0x8035F4EC), and both the
-    // implicit operator= and one defined here are inlined instead.
+    // Defined out of line (0x8035F4EC).
     GeomBox& operator=(const GeomBox& box);
 
     // Grows the box to enclose box.
-    // MATCH: only !(a <= b) gives the cror/bso branch around each store; a < b and a > b branch
-    // with ble/bge, and x = MIN(x, y) stores unconditionally.
     void Enclose(const GeomBox& box) {
         if (!(mMin.x <= box.mMin.x)) mMin.x = box.mMin.x;
         if (!(mMin.y <= box.mMin.y)) mMin.y = box.mMin.y;
@@ -162,16 +149,13 @@ struct GeomBox {
 // A plane: the points p with n.x*p.x + n.y*p.y + n.z*p.z + d == 0 (a, b, c, d = n.x, n.y, n.z, d).
 struct GeomPlane {
     float a, b, c, d;
-    // MATCH: declared only; GeomCone calls all three out of line (0x8035F4E4, 0x8035F4A4,
-    // 0x8035F47C), and defined ones here are inlined instead.
+    // Defined out of line (0x8035F4E4, 0x8035F4A4, 0x8035F47C).
     GeomPlane();
     GeomPlane(float a, float b, float c, float d);
     GeomPlane& operator=(const GeomPlane& plane);
 };
 
 // The plane with normal n through the point p.
-// MATCH: GeomCone::Precompute builds both end planes through this; with the two planes written
-// out in Precompute instead, it scores 86.7% rather than 89.0%.
 inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
     return GeomPlane(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
 }
@@ -193,9 +177,6 @@ public:
     char mPad50[0xC];         // unknown: 0x50..0x5B, member count and types not read yet
     // 0x5C vtable
 
-    // MATCH: Geom() is compiled before the accessors below are defined, so every constructor calls
-    // them out of line; code after the definitions (GeomGroup::CopyFrom's Parent()) inlines them.
-    // mPrepared has no accessor.
     Geom() {
         Parent() = 0;
         UserValue() = gGeomDefaultUserValue;

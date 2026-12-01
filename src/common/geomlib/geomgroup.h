@@ -23,10 +23,8 @@ public:
     void CopyFrom(const GeomGroup* src, const COORD4* scale);
     void UpdateBounds();
 
-    // MATCH: CopyFrom and SetScaled need this accessor's base-first lwzx/stwx operand order;
-    // AllocChildren, Release, Transform and UpdateBounds need mChildren[i]'s index-first order, so
-    // they index directly.
-    // It is not const, so a const source group's children are always read as src->mChildren[i].
+    // The child at index i, by reference. It is not const, so a const source group's children are
+    // read as src->mChildren[i].
     Geom*& Child(int i) { return mChildren[i]; }
 };
 
