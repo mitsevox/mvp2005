@@ -267,6 +267,139 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
+## Gameplay objects (2026-12-01)
+
+The seven gameplay objects (`common/ai/ai_all.cpp`, the five role objects under `common/ai/`, and
+`common/animation/animation_all.cpp`) all measure `-Os -G0 -ffloat-store -ffast-math`: geomlib's
+flags plus `-ffast-math`. configure.py builds them with `cflags_game_os` through
+`GameLib "gameplay"`. Each object's `compiler` row has its own measurements; one shared row has what
+they have in common.
+
+**Shared: `-ffast-math` and `-G0`.** `-ffast-math` changes how GCC 2.95 branches on a float
+compare. Scratch functions, one per operator, compiled at `-Os -G0 -ffloat-store`:
+
+| Compare | without `-ffast-math` | with `-ffast-math` |
+| --- | --- | --- |
+| `a > b` | `ble` | `cror` + `bso` |
+| `a >= b` | `cror` + `bns` | `blt` |
+| `a < b` | `bge` | `cror` + `bso` |
+| `a <= b` | `cror` + `bns` | `bgt` |
+
+Without the flag, `bns`, `ble` and `bge` are what plain compares give; an inverted compare
+(`!(a <= b)`) gives `cror` + `bso`, `blt` or `bgt`, the same as a plain compare with the flag.
+Counted in the split asm with `tools/research/fcmpbranches.py` (its docstring has the rule: from
+each `fcmpu`, the first conditional branch, its `lr`/`ctr` forms included, before an `mfcr`, the next
+`fcmp` or an unconditional branch):
+
+| Object | `fcmpu` | ordered branches (`bso`, `bgt`, `blt`) | `bns`, `ble`, `bge` | `@sda21` |
+| --- | --- | --- | --- | --- |
+| ai_all | 854 | 689 | 0 | 0 |
+| batter_all | 548 | 497 | 0 | 0 |
+| fielder_all | 967 | 751 | 0 | 0 |
+| pitcher_all | 123 | 96 | 0 | 0 |
+| player_all | 266 | 193 | 0 | 0 |
+| runner_all | 296 | 241 | 0 | 0 |
+| animation_all | 852 | 693 | 0 | 0 |
+
+The other `fcmpu` are `==`/`!=` branches (`beq`, `bne`) and compares used as values (`mfcr`),
+which compile the same either way. So either the objects were built with `-ffast-math`, or,
+without it, EA wrote every one of these 3,160 ordered float-compare branches inverted and not one
+plain `>`, `<`, `>=` or `<=`. The first is the one taken. None of the objects reads small data
+through r13 (`-G0`). A single function's compare can't settle the flag on its own, for the same
+reason.
+
+**AI, physics, umpire and team (`common/ai/ai_all.cpp`).** Six functions from physics/ball.cpp,
+scratch sources, relocations masked, instructions alike:
+
+| Function | all four | no `-ffast-math` | no `-ffloat-store` | `-O2` | `-O3` | `-O1` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fn_8018CA5C` (copies three floats out) | 100 | 100 | 100 | 71.4 | 71.4 | 100 |
+| `fn_8018CBA4` (reads one float) | 100 | 100 | 100 | 100 | 100 | 100 |
+| `fn_8018CDB8` (event time lookup) | 100 | 100 | 33.3 | 100 | 100 | 92.9 |
+| `fn_8018CA78` (the same with a fixed event) | 100 | 100 | 35.7 | 100 | 100 | 73.3 |
+| `fn_8018CBB0` (time since an event) | 100 | 94.7 | 34.0 | 100 | 100 | 89.7 |
+| `fn_8018D2EC` (earliest of five events) | 100 | 87.1 | 58.5 | 21.7 | 21.1 | 32.1 |
+
+`-Os` from `fn_8018CA5C` and `fn_8018D2EC`; `-ffloat-store` from the float parameters stored and
+read back in `fn_8018CDB8`, `fn_8018CA78` and `fn_8018CBB0`.
+
+**Batter AI (2026-12-01, `common/ai/batter/batter_all.cpp`):** Measured from scratch
+C++ with `trial.py`. `fn_801C8974` (a coin flip: EA's random call scaled to 0..1 and compared with
+0.5) rules out `-O2` (83.3% alike, with or without `-fno-strength-reduce`) and needs
+`-ffloat-store` (31 instructions against 36 without it). `fn_801D7788` (sums six weights in a loop)
+keeps its running total on the stack only with `-ffloat-store`. `fn_801D9730` (returns a 4-byte
+global) reads it with `lis`/`lwz` only at `-G0`. `-ffast-math` decides which way GCC 2.95 branches
+on a float compare: without it, `if (x > a)` skips its body with `ble`, `if (x < a)` with `bge`,
+and `<=`/`>=` with `cror` and `bns`; with it, `>`/`<` skip with `cror` and `bso`, `<=`/`>=` with
+`bgt`/`blt`. Batter's 548 float compares decide 294 `bso`, 164 `bgt`, 39 `blt`, 35 `beq` and 3 `bne`
+(`fcmpbranches.py`), never `ble`, `bge` or `bns`, and `fn_801C6D2C` (three calls chosen by a value against 0.67
+and 0.33) gets the target's branches only with `-ffast-math`. None of the three functions above
+changes with it. The `compiler` row for 0x801C19B4..0x801D9774 has the details.
+
+**Fielder AI (2026-12-01, `common/ai/fielder/fielder_all.cpp`):** Scratch sources written with plain compares
+(`x > 0.0f`, `y >= 0.0f`), relocations masked, instructions alike:
+
+| Function | `-Os -G0 -ffloat-store -ffast-math` | `-Os -G0 -ffast-math` | `-Os -G0 -ffloat-store` | `-O2 -G0 -ffloat-store -ffast-math` | `-O3 -G0 -ffloat-store -ffast-math` | `-O1 -G0 -ffast-math` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fn_801DCDCC` (leaf check) | 100 | 100 | 92.1 | 71.9 | 71.9 | 40.0 |
+| `fn_801DCE4C` (leaf check) | 100 | 100 | 92.1 | 71.0 | 71.0 | 38.1 |
+
+Without `-ffast-math` the compare against a constant branches the other way round; an inverted
+form (`!(x <= 0.0f)`) matches with and without the flag, so these two settle `-Os` only.
+`-ffloat-store` is supported, not matched: `fn_80215E94` homes its float locals on the stack and
+reads the distance sum straight back after storing it (0x80215F24); a scratch form does the same
+only with the flag (0x38 frame; 0x28 without). `-G0`: 0 `@sda21` references, while the object
+reads 4-byte `.data` globals with `lis`. The `compiler` row has the details.
+
+**Pitcher AI (2026-12-01, `common/ai/pitcher/pitcher_all.cpp`):** One scratch source of
+six functions, plain C (compares written `r < x`), relocations masked, instructions alike:
+
+| Function | `-Os -G0 -ffloat-store -ffast-math` | `-Os -G0 -ffast-math` | `-Os -G0 -ffloat-store` | `-O2 -G0 -ffloat-store -ffast-math` | `-O3 -G0 -ffloat-store -ffast-math` | `-Os -G0 -ffloat-store -ffast-math -fno-strength-reduce` | `-O1 -G0 -ffloat-store -ffast-math` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `fn_802361F8` (float kept across a call) | 100 | 74 | 100 | 100 | 100 | 100 | 94 |
+| `fn_80236240` (float compare) | 100 | 79 | 90 | 100 | 100 | 100 | 96 |
+| `fn_80234E0C` (float through two inline setters) | 100 | 29 | 100 | 82 | 82 | 100 | 91 |
+| `fn_80237114` (11-step clearing loop) | 100 | 100 | 100 | 40 | 40 | 50 | 25 |
+| `fn_80235E44` (search loop) | 100 | 100 | 100 | 24 | 24 | 39 | 44 |
+
+`-G0`: 0 `@sda21` references in the object, and `fn_8023BD44` reads a 4-byte `.data` word with
+`lis`, which a scratch read gives only at `-G0`. The `compiler` row has the details.
+
+**Player AI (2026-12-01, `common/ai/player/player_all.cpp`):** Scratch sources, instructions alike over the target's (local branch targets
+function-relative):
+
+| Function | `-Os -G0 -ffloat-store -ffast-math` | `-Os -G0 -ffast-math` | `-Os -G0 -ffloat-store` | `-O2 -G0 -ffloat-store -ffast-math` | `-O3 -G0 -ffloat-store -ffast-math` | `-O2 ... -fno-strength-reduce` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fn_802502D0` (float member test) | 26/26 | 26/26 | 23/26 | 20/26 | 20/26 | 20/26 |
+| `fn_8024A550` (rescale on change) | 13/13 | 5/13 | 13/13 | 13/13 | 13/13 | 13/13 |
+| `fn_80248FC8` (switch over floats) | 25/25 | 5/25 | 25/25 | 25/25 | 25/25 | 25/25 |
+| `fn_8023C4A8` (clear loop) | 7/7 | 7/7 | 7/7 | 3/7 | 3/7 | 1/7 |
+| `fn_8023C18C` (table search) | 19/19 | 19/19 | 19/19 | 10/19 | 10/19 | 6/19 |
+
+`fn_8023C18C`'s 19/19 is identical apart from the table's symbol name (the scratch names it, the
+target has `lbl_805D9E50`). Without `-ffast-math` a plain `<` between floats branches with `bge`
+where the target has `cror` + `bso`. Without `-ffloat-store` the float argument and result are not
+homed on the stack. `-G0`: 0 `@sda21` references, and `fn_80256F28` reads a 4-byte global with
+`lis`; without `-G0` the same read is one r13-relative load. The `compiler` row has the details.
+
+**Runner AI (`common/ai/runner/runner_all.cpp`):** measured by the runner lane, scratch sources,
+instructions alike:
+
+| Function | all four | no `-ffast-math` | no `-G0` | `-O2`/`-O3` | `-fno-strength-reduce` added |
+| --- | --- | --- | --- | --- | --- |
+| `fn_8025A3A4` (any delay left) | 100 | 88.9 | 100 | 64.3 | 55.2 |
+| `fn_8025A6F8` (counts delays down) | 100 | 48.5 | 83.6 | 29.4 | 55.9 |
+
+`fn_80267984` stores its float parameter on entry (`stfs f1,8(r1)`): identical with the full set,
+27.8 without `-ffloat-store`. The `compiler` row has the details.
+
+**Animation (`common/animation/animation_all.cpp`):** measured by the animation lane.
+`fn_8027342C` (snaps a float to the nearer of two bounds) is identical only with all four flags:
+93 at `-O2`, 82 without `-ffast-math`, 33 without `-ffloat-store`. `fn_80287A9C` is identical at
+`-Os -G0 -ffloat-store` and 78 at `-O2`, `-O3` and `-O2 -fno-strength-reduce`. `fn_80289390` is
+39 without `-ffloat-store`. `-G0`: `fn_802A7A7C` reads the 4-byte heap word `lbl_806EF9B4` with
+`lis`, and through r13 at default small data. The `compiler` row has the details.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
