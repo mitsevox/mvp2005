@@ -372,7 +372,7 @@ cflags_game = ["-O2", "-G0", "-ffloat-store", "-fno-strength-reduce"]
 # geomlib (the first game unit, 2026-09-30) needs -Os: at -O2 the register choices and a store
 # order differ, and its loops are strength-reduced (ctr loops, pointer steps), so no
 # -fno-strength-reduce. Which flags the rest of the game code uses is still open.
-cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-fno-implement-inlines"]
+cflags_game_os = ["-Os", "-G0", "-ffloat-store"]
 # EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game. Three of its files
 # measure at -O2 -G0 without -ffloat-store: viewport.o rules out -ffloat-store, profiler_cmn.o pins
 # -O2 and -G0, irradiance.o rules out -Os and -fno-strength-reduce. The rest of EAGL's files are
@@ -407,10 +407,7 @@ cflags_spch = ["-O2", "-G0"]
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
 # vtable stays in the DOL's .data asm and the object links against it (tools/linkonce_data.py).
-# GCC 2.95 also emits every inline member of a class in the file that holds its vtable; geomlib
-# shows EA's objects did not (their float constants are missing from .rodata), so geomlib builds
-# with -fno-implement-inlines (cflags_game_os). ngcld dead-stripped game objects like SN's
-# libraries, so strip_unused --gcc runs too.
+# ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too.
 def GameObject(status: bool, unit: str) -> Object:
     return Object(
         status,
@@ -770,9 +767,9 @@ config.libs = [
     GameLib(
         "geomlib",
         [
-            GameObject(NonMatching, "common/geomlib/geomcone.cpp"),
-            GameObject(Matching, "common/geomlib/geomgroup.cpp"),
-            GameObject(Matching, "common/geomlib/geomray.cpp"),
+            # EA built geomlib as one translation unit (docs/filemap.md): geomlib_all.cpp
+            # includes the library's .cpp files, so it links only once every file matches.
+            GameObject(NonMatching, "common/geomlib/geomlib_all.cpp"),
         ],
     ),
     DolphinLib(

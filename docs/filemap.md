@@ -50,6 +50,30 @@ exceptions (`runnerai.cpp` before `runattrib.cpp`, for example) show that the li
 hand. So an unnamed file between two named ones probably sorts between them, but that's a hint
 for matching, not evidence.
 
+## Libraries EA built as one unit (2026-12-01)
+
+An EA object is not always one source file. EA compiled the whole geometry library as one
+translation unit that includes each of its `.cpp` files, so its object is the library
+(0x802DE370..0x802F3ABC; the evidence is the `compiler` row in `evidence.tsv`). Signs that give
+such a unit away:
+
+- **Header strings once.** GCC 2.95 writes a header's inline strings (assert paths, the `"X"`
+  allocation tag) into every file that reads the header. A file built on its own carries its own
+  copy; the 32 other game files that include geomlib's headers each do. One copy for a whole
+  library means one unit.
+- **One static initializer, at the end.** A unit's `.ctors` entry belongs to its last function.
+  geomlib's is after its last file, though the globals it sets up are geomlib.cpp's.
+- **Out-of-line inlines and their constants after the last file.** GCC 2.95 writes those once,
+  at a unit's end (GeomSphere's destructor and Clone, 0x802F3A04 and 0x802F3A80, then constants
+  from stripped copies at 0x805E5910).
+
+Such a library is one unit in `splits.txt`, built from a file with a name of ours (T4) that
+includes EA's `.cpp` files in map order (`src/common/geomlib/geomlib_all.cpp`). It is linked only
+once every file in it matches. The EA libraries placed from the reference maps (realcore,
+realgraph, EAGL, vp6, rcmp, SND, realmemcard, spch, spheremapmanager) are not like this: the
+maps list each of their files as its own archive member. Check a new game library for these signs
+before splitting it by file.
+
 ## What did not work (measured, so nobody repeats it)
 
 Measured against the 206 object changes the FIFA/UEFA maps show in the EA library block, with 519

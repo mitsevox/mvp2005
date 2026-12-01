@@ -1,0 +1,12 @@
+// geomlib_all.cpp: the geometry library as EA built it, one translation unit that includes each
+// of the library's source files in turn. The name is ours: EA's name for it is not in the binary.
+// EA's files are known from their asserts' __FILE__ paths; they follow here in the map's order,
+// which is alphabetical (docs/filemap.md). Files not yet written in C are left out, so the unit
+// stays unlinked until every file is here.
+// Extent: .text from 0x802DE370, after the static initializer that ends the file before
+// (0x802DE344), to 0x802F3ABC, the end of geomlib's own static initializer (0x802F3A90, its only
+// .ctors entry). .rodata from 0x805E51C8, the "X" every allocation passes, to 0x805E5940, where
+// the next file's strings start.
+#include "common/geomlib/geomcone.cpp"
+#include "common/geomlib/geomgroup.cpp"
+#include "common/geomlib/geomray.cpp"

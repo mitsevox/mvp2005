@@ -96,21 +96,18 @@ The evidence above does not contradict this: `fn_803B3908` sits in the SND libra
 `cflags_game` is left as it was until more game units say which flags the whole game uses;
 geomlib uses `cflags_game_os`.
 
-**`-fno-implement-inlines` for geomlib (2026-12-01, `geomray.cpp`):** a file that defines a class's
-first virtual function also writes out that class's inline members (GCC 2.95), so geomray.o and
-geomcone.o carry an out-of-line copy of their inline constructor. The strip step drops the code but
-not its float constants: geomray's `.rodata` was 0x48 bytes against the target's 0x3C (0, 1e7 and
-1.0 extra), and geomcone's 0x4C against 0x40. With `-fno-implement-inlines` neither constructor is
-written out, both sizes match, and geomray links byte-identical. Every function of geomcone,
-geomgroup and geomray compiles to the same code with and without the flag (trial.py), so it is
-added to `cflags_game_os`.
-
-The flag is a model, not EA's switch. EA built geomlib as one translation unit: the library has one
-static initializer, after its last file (0x802F3A90); GeomSphere's destructor and Clone sit after it
-too; unreferenced GeomRay-constructor constants follow (0x805E5910); and the header assert paths
-appear once for the whole library. One unit writes its out-of-line inline copies once, at its end,
-so no single file's range holds them. Separate objects with the flag put the same bytes in each
-file's range (evidence.tsv, compiler row).
+**geomlib is one translation unit (2026-12-01, owner's call on #87):** EA compiled the whole
+library as one unit, and `src/common/geomlib/geomlib_all.cpp` builds it that way. The library
+has one static initializer, after its last file (0x802F3A90); GeomSphere's destructor and Clone
+sit after it, where GCC 2.95 writes a unit's out-of-line inline members; unreferenced constants
+from stripped copies of those members follow (0x805E5910); and the header assert paths appear once
+for the whole library, while every other game file carries its own copy. Built as one unit,
+geomcone, geomgroup and geomray give the same instructions for all 27 functions as separate
+objects did. The unit's `.rodata` ends with the out-of-line constructors' constants (three 0, 1e7,
+1 groups with these three files; the target's four groups, 1e-5 one included, with geomsphere.cpp
+and GeomRay::Set added from work in progress). Separate objects
+had needed `-fno-implement-inlines` to keep those constants out of each file's range; the unit
+needs no extra flag (evidence.tsv, compiler row).
 
 **EAGL (2026-09-30, `eagl/viewport.cpp`, EA's graphics library `libeaglSNz.a`):** its two exact
 functions, `ViewPort::SetPerspective` and `ViewPort::IsSphereInView`, give the same result under

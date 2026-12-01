@@ -203,7 +203,8 @@ What fails here, beyond the general checklist:
 - a T3 or T4 name where a reference map gives a name at that address that the code confirms, a
   signature that differs from the mangled one, a T2 rating on a file name alone, or a quoted EA
   string spelled differently from the binary (rule 1);
-- a unit that is not one of EA's objects, whole, as `filemap.tsv` places it; a split past an open
+- a unit that is not one of EA's objects, whole, as `filemap.tsv` places it (a library EA built as
+  one translation unit is one object: `docs/filemap.md`); a split past an open
   map edge without the top comment citing what places the edge; a flag a unit uses with no
   measurement in `docs/compiler.md`;
 - a pattern used two ways with no explanation (rule 5), or narrating or hedging comments (rule 7).

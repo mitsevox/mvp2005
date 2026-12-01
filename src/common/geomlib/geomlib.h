@@ -16,14 +16,12 @@ public:
     // Reports a failed check: cond false means the check at file:line failed.
     virtual void Assert(bool cond, const char* file, int line);
     virtual void Print(const char* text);
-    // Allocates size bytes; tag names the allocation (GeomLib passes gGeomAllocTag).
+    // Allocates size bytes; tag names the allocation (GeomLib passes "X").
     virtual void* Alloc(unsigned int size, const char* tag);
     virtual void Free(void* block);
 };
 
 extern GeomLibHost* gGeomLibHost;
-// "X", the tag every GeomLib allocation passes to GeomLibHost::Alloc.
-extern const char gGeomAllocTag[];
 
 #define GEOM_ASSERT(cond) gGeomLibHost->Assert((cond), __FILE__, __LINE__)
 
@@ -225,7 +223,7 @@ public:
     // Gives this shape src's properties that are not geometry (what a clone inherits).
     void CopyProperties(const Geom* src);
 
-    static void* operator new(unsigned int size) { return gGeomLibHost->Alloc(size, gGeomAllocTag); }
+    static void* operator new(unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
     static void operator delete(void* block) { gGeomLibHost->Free(block); }
 };
 
