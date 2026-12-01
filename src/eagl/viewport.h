@@ -10,34 +10,31 @@
 #define EAGL_VIEWPORT_H
 
 #include "realcore/realmath.h"
+#include "eagl/base.h"
+#include "eagl/rendercontext.h"
+#include "eagl/transform.h"
 
 namespace EAGL {
 
 class ViewPort;
-class RenderContextBase; // 0x6C66; only pointed to here
+
+// Which buffers ClearViewPort clears (0x1A246).
+enum ClearFlags {
+    CLEAR_CURRENT = 1,
+    CLEAR_Z = 2,
+    CLEAR_STENCIL = 4,
+};
 
 // EAGL's own float constant; libmatd.a's unoptimised objects each keep a copy
 // (_4EAGL.HALFPI_F in .rodata), optimised code folds it into a literal.
 static const float HALFPI_F = 1.57079632679489661923f;
 
-// Per-class log verbosity (0x5644).
-class VerbosityControl {
-public:
-    int mBaseVerbosity;        // 0x0
-    int mDefaultBaseVerbosity; // 0x4
-    int mInitialized;          // 0x8
-
-    static const int sUninitializedVerbosity;
-};
-
-// A packed colour (0x2C93).
-struct Colour {
-    unsigned int c; // 0x0
-};
-
 // The per-object extension slot every EAGL object starts with (0xEE96).
 struct ViewPortExtension {
     ViewPort* mpBaseObject; // 0x0
+
+    ViewPortExtension(ViewPort* baseObject);
+    ~ViewPortExtension();
 
     static VerbosityControl sVerbosityControl;
     static float gProjectionValues[7];
@@ -45,28 +42,12 @@ struct ViewPortExtension {
     static const int DEFAULT_BASE_VERBOSITY;
 };
 
-// A matrix wrapper for transforming points (0xE12D).
-class Transform {
-public:
-    // 0xE171; values 0, 4, 8 (what they index is not recorded).
-    enum Axis {
-        X_AXIS = 0,
-        Y_AXIS = 4,
-        Z_AXIS = 8,
-    };
-
-    MATRIX4 m; // 0x0
-
-    // Out of line at 0x803DFA2C. That it is a constructor taking the matrix by reference is a
-    // guess from the call: it copies 64 bytes from its second argument into its first.
-    Transform(const MATRIX4& matrix);
-    // At 0x803DED40 (transform.o in the FIFA and UEFA maps).
-    void TransformPoint(const COORD3& point, COORD3& result) const;
-};
-
 // The current view matrix. The pointer ViewPort::gpViewMatrix (0x8062C280) holds its address and
 // IsSphereInView reads it directly; its name is a guess.
 extern MATRIX4 gViewMatrix;
+// The current model-view matrix: BeginView resets it to the view matrix. The word at 0x8062C288
+// holds its address; its name is a guess.
+extern MATRIX4 gModelViewMatrix;
 
 } // namespace EAGL
 
@@ -151,6 +132,10 @@ public:
     EAGL::ViewPort* mpBaseObject;             // 0x19C
 
     static EAGL::Colour gScreenColour;
+
+    ViewPortPrivate(EAGL::ViewPort* baseObject);
+    void EnactFogSettings();
+    void ReBegin();
 };
 
 } // namespace EAGLInternal
@@ -177,6 +162,17 @@ public:
     void SetPerspective(float fov, float aspect, float nearPlane, float farPlane);
     // Returns 0 or 1; bool (4 bytes on this target) over int is a guess from the Is name.
     bool IsSphereInView(const COORD3& centre, float radius);
+    void SetShape(float originX, float originY, float width, float height, float nearZ,
+                  float farZ);
+    void BeginView();
+    void ClearViewPort(ClearFlags flags);
+    void GetShape(float& originX, float& originY, float& width, float& height, float& nearZ,
+                  float& farZ) const;
+    void SetViewMatrix(const MATRIX4& matrix);
+    void SetOrthographic(float aspect, float nearPlane, float farPlane);
+    void SetOrthographicScreenSpace(float nearPlane, float farPlane);
+    void EndView();
+    EAGLInternal::ProjectionType GetProjectionType() const;
 };
 
 } // namespace EAGL

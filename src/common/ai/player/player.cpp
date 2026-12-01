@@ -382,7 +382,7 @@ void cPlayer::Init()
     pairs->mPair028.Set(0.0f);
     pairs->mPair030.Set(0.0f);
     pairs->mPair038.Set(0.0f);
-    pairs->mPair040.Set(0.0f);
+    pairs->mCatchDirection.Set(0.0f);
     pairs->mPair048.Set(-1.0f);
     pairs->mPair050.Set(-1.0f);
     pairs->mPair058.Set(0);
@@ -401,18 +401,18 @@ void cPlayer::Init()
     pairs->mPair0C8.Set(0);
     pairs->mPair0D0.Set(0.0f);
     pairs->mPair0D8.Set(1.0f);
-    pairs->mPair0E0.Set(0.0f);
-    pairs->mPair0E8.Set(0.0f);
+    pairs->mStepDirection.Set(0.0f);
+    pairs->mStepFacing.Set(0.0f);
     pairs->mPair0F0.Set(0);
-    pairs->mPair100.Set(0.0f);
-    pairs->mPair108.Set(0.0f);
+    pairs->mMedDistDirection.Set(0.0f);
+    pairs->mStrafeDirection.Set(0.0f);
     pairs->mPair110.Set(0.0f);
     pairs->mPair118.Set(0);
     pairs->mPair120.Set(0);
     pairs->mPair128.Set(0);
     pairs->mPair130.Set(0.0f);
     pairs->mPair138.Set(5);
-    pairs->mPair140.Set(0.0f);
+    pairs->mDiveDirection.Set(0.0f);
     pairs->mPair148.Set(0);
     pairs->mPair150.Set(0);
     pairs->mPair158.Set(0);
@@ -539,6 +539,14 @@ void cPlayer::InitPool()
         sActionPool[79].mNext = 0;
         sFreeActions = sActionPool;
     }
+}
+
+void cPlayer::Unk80242E28(float value)
+{
+    float old = mFloat8EC;
+    mFloat8EC = value;
+    if (old != mFloat8EC)
+        Unk802491D8();
 }
 
 // An actor of the given kind in scene, with nothing playing.

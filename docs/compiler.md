@@ -151,6 +151,47 @@ printmessage.cpp reads `_impure_ptr` (the C library's stdio state) through r13 a
 while the same function reads its own globals with `lis`. Why `_impure_ptr` is small data there is
 not checked. realcore and realgraph, linked after EAGL, use small data (below).
 
+**EAGL transform.cpp (2026-12-01):** transform.o is built with automatic inlining, unlike
+profiler_cmn.o. Its AppendScale, AppendRotate, AppendTranslate, AppendMatrix and PrependScale have
+the Build* function and PostMult bodies inlined, and BuildRotate has BuildIdentity's, while the
+out-of-line copies stay in the object; marking those functions `inline` instead drops the copies.
+Whole file, 30 written functions, objdiff per function:
+
+| Flags | Exact |
+| --- | ---: |
+| `-O3 -G0` (`cflags_eagl_inline`) | 30/30 |
+| `-O3` | 30/30 |
+| `-O3 -G0 -fno-strength-reduce` | 30/30 |
+| `-O2 -G0` (`cflags_eagl`) | 24/30 |
+| `-O3 -G0 -ffloat-store` | 17/30 |
+| `-Os -G0` | 13/30 |
+
+`-O3 -G0` and `-O2 -G0 -finline-functions` give byte-identical objects (in GCC 2.95 `-O3` only
+adds `-finline-functions`), so which of the two EA's makefile said is open; `-O3` is used. At
+`-O3` GCC also holds back small functions it may inline and writes them out later, so the
+object's function order is not the source order. Defining PostMult, BuildScale, BuildTranslate
+and BuildIdentity before BuildRotate, which calls BuildIdentity, gives the original object's order
+for all 30 functions (BuildRotate comes out first, then the four held back); with BuildRotate
+defined before them (the order of their addresses, #61's) BuildRotate's identity path is not
+exact and BuildIdentity comes out after BuildRotate instead.
+
+**EAGL viewport.cpp (2026-12-01):** viewport.o is built the same way. ReBegin's body is EndView
+inlined on its viewport followed by a call to BeginView, and EndView's out-of-line copy comes just
+before it. Whole file, 15 written functions (the static initializer and global constructor left
+out), `tools/match/trial.py` per function:
+
+| Flags | Exact |
+| --- | ---: |
+| `-O3 -G0` (`cflags_eagl_inline`) | 15/15 |
+| `-O2 -G0 -finline-functions` | 15/15 |
+| `-O2 -G0` (`cflags_eagl`) | 14/15 (ReBegin) |
+| `-O3` | 13/15 |
+| `-Os -G0` | 9/15 |
+| `-O3 -G0 -ffloat-store` | 8/15 |
+
+So of the EAGL files measured, transform.o and viewport.o were built with automatic inlining and
+profiler_cmn.o without.
+
 GCC's pass dumps help find why a function differs: `tools/prodg_cc.py` passes `-dr -dc -dN -dS -dg
 -dR` through (initial RTL, combine, regmove, first scheduling, allocation, second scheduling) and
 the object comes out byte-identical. They showed why SetPerspective needed `DegToRad` inlined:
