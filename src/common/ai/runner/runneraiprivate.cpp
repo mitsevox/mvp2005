@@ -39,3 +39,63 @@ int cBaseSnapshot::GetBase(cPlayer* runner) {
         return -1;
     return mBase[runner->mSlot - 9];
 }
+
+// cInjuryChecks sits further on (0x80266388..0x80266568), between functions that pass this file's
+// path (0x80265A80 and 0x8026A630).
+
+cInjuryChecks::cInjuryChecks() {
+    Reset();
+}
+
+// Empties the lists for a new play.
+void cInjuryChecks::Reset() {
+    Clear();
+}
+
+// No runner queued; the phase goes back to 6.
+void cInjuryChecks::Clear() {
+    for (int i = 0; i < 4; i++) {
+        mPastNextBase[i] = 0;
+        mMoveLow[i] = 0;
+        mMoveHigh[i] = 0;
+        mFielderPlay[i] = 0;
+    }
+    mPhase = 6;
+}
+
+void cInjuryChecks::SetPhase(int phase) {
+    mPhase = phase;
+}
+
+void cInjuryChecks::AddPastNextBase(cPlayer* runner) {
+    mPastNextBase[runner->mSlot - 9] = runner;
+}
+
+// high is 1 for a move id of 14..16, 0 for 11..13.
+void cInjuryChecks::AddMove(cPlayer* runner, int high) {
+    int i = runner->mSlot - 9;
+    if (high == 1)
+        mMoveHigh[i] = runner;
+    else
+        mMoveLow[i] = runner;
+}
+
+void cInjuryChecks::AddFielderPlay(cPlayer* runner) {
+    mFielderPlay[runner->mSlot - 9] = runner;
+}
+
+// Queues the runner by its move id; other ids queue nothing.
+void cInjuryChecks::AddByMove(cPlayer* runner) {
+    switch (runner->mUnk5B4) {
+    case 14:
+    case 15:
+    case 16:
+        AddMove(runner, 1);
+        break;
+    case 11:
+    case 12:
+    case 13:
+        AddMove(runner, 0);
+        break;
+    }
+}
