@@ -31,6 +31,7 @@ enum GeomType {
     GEOM_OBB = 3,
     GEOM_SPHERE = 4,
     GEOM_CONE = 5,
+    GEOM_MESH = 6,
     GEOM_SPHERE_GROUP = 7,
     GEOM_SPHERE_MESH = 8,
     GEOM_GROUP = 10,
@@ -149,6 +150,25 @@ inline GeomVec3 v4scale3(const COORD4& v, float s) {
     return GeomVec3(v.x * s, v.y * s, v.z * s);
 }
 
+// Copies v into *r component by component.
+inline void v3copy(COORD3* r, const COORD3& v) {
+    r->x = v.x;
+    r->y = v.y;
+    r->z = v.z;
+}
+
+// A 3x3 matrix: row i is m33[i]; a vector is a row multiplied on the left, as with MATRIX4.
+struct GeomMatrix3 {
+    COORD3 m33[3];
+};
+
+// v's x, y and z times m, v a row vector.
+inline GeomVec3 v3mult(const COORD4& v, const GeomMatrix3& m) {
+    return GeomVec3(m.m33[0].x * v.x + m.m33[1].x * v.y + m.m33[2].x * v.z,
+                    m.m33[0].y * v.x + m.m33[1].y * v.y + m.m33[2].y * v.z,
+                    m.m33[0].z * v.x + m.m33[1].z * v.y + m.m33[2].z * v.z);
+}
+
 // An axis-aligned bounding box.
 struct GeomBox {
     COORD4 mMin;  // 0x00
@@ -237,7 +257,7 @@ public:
     Geom* mParent;            // 0x04 the shape holding this one (a group, skeleton or sphere mesh), or NULL
     int mUserValue;           // 0x08 gGeomDefaultUserValue when built, copied by CopyProperties
     GeomMaterial* mMaterial;  // 0x0C gDefaultMaterial when built
-    char mPad10[0x20];        // unknown: 0x10..0x2F, member count and types not read yet
+    GeomBox mLocalBounds;     // 0x10 the box around the shape in its own space
     GeomBox mBounds;          // 0x30 the box around the shape, recomputed by Transform
     char mPad50[0xC];         // unknown: 0x50..0x5B, member count and types not read yet
     // 0x5C vtable
