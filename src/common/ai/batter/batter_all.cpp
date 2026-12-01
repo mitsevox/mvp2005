@@ -6,3 +6,4 @@
 // Extent: .text from 0x801C19B4, after the static-init function that ends the object before
 // (0x801C1988), to 0x801D9774, the end of this object's own static initializer (0x801D9748).
 #include "common/ai/batter/batterai.cpp"
+#include "common/ai/batter/batteraicpu.cpp"
