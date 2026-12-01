@@ -8,9 +8,9 @@
 #include "gamelib/tunables.h"
 #include "common/spline.h"
 
-// Pitcher tuning, filed under "ptu": pitch counts for the best and worst pitchers, an injury
-// value for low energy, two curves (pitch effectiveness against difficulty, CPU pitch bias
-// against rating), and, for each pairing of CPU or user pitcher (first letter) with CPU or user
+// Pitcher tuning, filed under "ptu": BestPitches and WorstPitches (0 to 300, defaults 135 and
+// 30), a LowEnergyInjury value (0 to 1), two curves (pitch effectiveness against difficulty,
+// CPU pitch bias against rating), and, for each pairing of CPU or user pitcher (first letter) with CPU or user
 // batter (second letter), one value per situation: the same or a new batter, with or without
 // runners, and a runner taking a bigger lead.
 class cPitcherTunables : public cTunables {
