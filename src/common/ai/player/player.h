@@ -273,15 +273,15 @@ public:
     // Inactive, with every watched runner cleared (0x8024F7C8).
     void Reset();
 
-    // Updates each watched runner (0x8024FD38, passing arg on); when none is left watched
-    // or reached, the watch goes inactive (0x8024FBEC).
+    // Calls Unk8024FD38(arg) on each record; when none returned nonzero, clears mActive
+    // (0x8024FBEC).
     void Unk8024FBEC(int arg);
 
     // Clears the watch; its argument is unused (0x8024FC74).
-    void Unk8024FC74(int arg);
+    void Unk8024FC74(int unused);
 
-    // Takes the first runner that reached its base (0x8024FE4C, given mActive), then clears
-    // the watch (0x8024FC94).
+    // Calls Unk8024FE4C(mActive) on the first record in state 2 (reached), then clears the
+    // watch (0x8024FC94).
     void Unk8024FC94();
 
     cPlayer* mPlayer;               // 0x00 the player watching

@@ -42,7 +42,7 @@ void cRunnerWatch::Unk8024FBEC(int arg)
         mActive = 0;
 }
 
-void cRunnerWatch::Unk8024FC74(int arg)
+void cRunnerWatch::Unk8024FC74(int unused)
 {
     Reset();
 }
