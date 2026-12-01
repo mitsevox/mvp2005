@@ -180,7 +180,7 @@ public:
     virtual ~cDefensiveAlignments();
 
     // Where the fielder at position stands under the defense's current choices. mode 0 uses only
-    // the alignments; 1 and 2 also look at what the infielder is doing on this pitch.
+    // the alignments; 1 and 2 also read the infielder's job from cDefStrategyMgr::GetFielderJob.
     FielderSpot GetSpot(int position, int mode);
     // As above, for the given alignment indexes and outfield depth setting.
     FielderSpot GetSpot(int position, int infield, int override, int outfield, int depthSetting,

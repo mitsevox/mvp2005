@@ -15,7 +15,7 @@ public:
     int GetOutfieldAlignment();
     // The outfield depth setting cOutfieldStrategyCoords::GetCoords takes.
     int GetOutfieldDepth();
-    // What the infielder at position (2 to 5) is doing on this pitch; 1 for anyone else.
+    // A job number for the infielder at position (2 to 5); 1 for anyone else.
     int GetFielderJob(int position);
 };
 
