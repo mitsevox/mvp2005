@@ -134,8 +134,7 @@ void cBallFlight::SetStart(const COORD3& position, const COORD3& unk34, const CO
 
 void cBallFlight::SelectUnkAF8(int index)
 {
-    int i;
-    for (i = 0; i < 3; i++)
+    for (int i = 0; i < 3; i++)
         mUnkAF8[i] = 0;
     index = index > 2 ? 2 : index < 0 ? 0 : index;
     mUnkAF8[index] = 1;
