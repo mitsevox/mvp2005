@@ -1,5 +1,5 @@
-// player.cpp: the player object every fielder, batter, pitcher and runner is built on, and the
-// attribute modifiers that adjust the ratings players read from the database.
+// player.cpp: the player object, and the attribute modifiers that adjust the ratings players
+// read from the database.
 // File: EA's path string "/mvp2004/source/common/ai/player/player.cpp" (asserts' __FILE__), the
 // first of the player object's files in path order, which the object's code follows
 // (docs/filemap.md). Built inside player_all.cpp. Its start is the object's first function
@@ -125,13 +125,13 @@ int cAttributeModifier::AdjustPitcherAttribute(int id, int value, int side)
 // Whether slot holds a level (0 to MAX_LEVEL) rather than a rating (0 to MAX_RATING).
 static int IsLevelSlot(int slot)
 {
-    int level = 0;
+    int isLevel = 0;
     if (slot == ATTR_BUNTING || slot == ATTR_THROWSTR || slot == ATTR_THROWACC
         || slot == ATTR_FIELDING || slot == ATTR_RANGE || slot == ATTR_DURABILITY
         || slot == ATTR_PLATEDISCIPLINE || slot == ATTR_STEALAGGRESS
         || slot == ATTR_BASERUNNING)
-        level = 1;
-    return level;
+        isLevel = 1;
+    return isLevel;
 }
 
 // The level a rating falls in: the last level whose start it reaches. The loop runs to the
