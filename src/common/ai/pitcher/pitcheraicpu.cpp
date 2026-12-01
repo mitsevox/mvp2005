@@ -2,8 +2,10 @@
 // Only the pitcher's tuning record is written so far.
 #include "common/ai/pitcher/pitcheraicpu.h"
 
+const char* cPitcherTunables::sClassName = "cPitcherTunables";
+
 // The hash of "pitcher", the name of the record Get finds; computed as the game starts.
-extern unsigned int gPitcherTunablesName;
+unsigned int gPitcherTunablesName = HashString("pitcher", 0);
 
 cPitcherTunables::cPitcherTunables() : cTunables(0x1011A855) {}
 
