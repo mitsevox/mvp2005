@@ -1,6 +1,6 @@
 # GeomCone::SetScaled (0x802E247C)
 
-**Solved (2026-09-30): exact**, as CopyFrom (`CopyFrom__8GeomConePC8GeomConePC6COORD4.md`). What
+**Not exact again (2026-12-01): 95.7%**, as CopyFrom (`CopyFrom__8GeomConePC8GeomConePC6COORD4.md`): the exact form was a fake match, removed. Solved on 2026-09-30 before that. What
 follows is the history before that.
 
 Committed: 78.2% (objdiff), the four-component form. The 95.7% forms need the banned

@@ -50,7 +50,7 @@ scale). Functions not listed stayed at 100; geomgroup was 10/10 whenever measure
 | 24 | #22 with CopyFrom/SetScaled as plain `v4set3(&mLocalBase, v4scale3(base, scale->x), base.w);` (no dst, no block) | 79.1 | 81.8 | 100 | 97.6 | 100 |
 | 25 | #22 with a `GeomVec4 v4from3(const COORD3&, float w)` helper assigned to mLocalBase (coordinator's review) | 77.2 | 80.9 | 100 | 97.6 | 100 |
 
-Committed: #22 (geomcone 7/8 exact; Precompute's 97.6 is its own open item,
+Committed until 2026-12-01: #22 (geomcone 7/8 exact; Precompute's 97.6 is its own open item,
 `Precompute__8GeomCone.md`). Removing `GeomBox() {}`, which only COORD4's constructors needed, is
 neutral.
 
@@ -103,3 +103,16 @@ not exact. On every other function the class form wins by more than 5 points.
 The dst alias and block in CopyFrom and SetScaled are labelled `// fake match:` too: they only
 order loads and stores. The natural forms lose: #24 (79.1 / 81.8), #25 (77.2 / 80.9), #23 (87.4 /
 86.4), #12 (95.9 / 95.7).
+
+## 2026-12-01: fake matches removed
+
+The owner's rule (docs/fidelity.md): no fake matches; the test is whether an EA dev could have
+written the form. Applied to this ledger's forms:
+
+- `GeomVec4` and `GeomVec3` (#22's vector classes) pass: a small class with a float constructor
+  is a form EA's devs wrote (GeomPlane, 0x8035F4A4). They stay, with a `// MATCH:` note.
+- The `COORD4& dst` alias and the bare block in CopyFrom and SetScaled fail: they exist only to
+  order loads and stores. Removed; both now use #11 (95.8 / 95.7, measured again on this date).
+
+Committed: #22's classes with #11 in CopyFrom and SetScaled (geomcone 5/8 exact; Transform and
+PointOnAxis stay 100).

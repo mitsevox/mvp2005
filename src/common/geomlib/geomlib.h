@@ -44,18 +44,18 @@ extern int gGeomDefaultUserValue;
 // (T4): everything inlines, no v4 function is linked in MVP or the FIFA 2005 map, and the
 // libmatd.a DWARF, which records realmath's inline DegToRad, records no vector inline, so these
 // were not realmath's.
-// fake match: nothing shows EA deriving from COORD3 or COORD4 (the only inheritance in the disc's
-// DWARF is RenderContext*/GeoPrim). Each operation returns a small class built on the struct
-// through a constructor with float parameters. Under -ffloat-store that stores the parameters to
-// the stack, then builds the value in the caller's temporary, which v4copy reads back through a
-// register: the three stages GeomCone's Transform, Precompute and PointOnAxis show. Returning a
-// plain COORD4 local instead adds a word-by-word copy (lwz/stw) the target does not have
-// (docs/tried/realmath-COORD4.md). Context, not proof: small classes with a 4-float constructor
-// were an EA habit (GeomPlane(float, float, float, float) at 0x8035F4A4, and a byte-identical
-// 4-float constructor at 0x80379394), but no reference shows one built on COORD4.
+// MATCH: each operation returns a small class built on the struct through a constructor with
+// float parameters. Under -ffloat-store that stores the parameters to the stack, then builds the
+// value in the caller's temporary, which v4copy reads back through a register: the three stages
+// GeomCone's Transform, Precompute and PointOnAxis show. Returning a plain COORD4 local instead
+// adds a word-by-word copy (lwz/stw) the target does not have (docs/tried/realmath-COORD4.md).
+// No reference shows a class built on COORD4 (the disc's DWARF records no inheritance from
+// COORD3 or COORD4), but a small class with a 4-float constructor is a form EA's devs wrote
+// (GeomPlane(float, float, float, float) at 0x8035F4A4, and a byte-identical 4-float constructor
+// at 0x80379394), so it passes the plausibility test (docs/fidelity.md).
 // One vector idiom serves the whole unit (rule 5). PointOnAxis alone comes within 0.4 of this
 // with C-style out-pointer helpers (99.6%, form #1), but that needs a second, parallel set of
-// invented helpers for the same operations and is still not exact, so it is not used there.
+// helpers for the same operations and is still not exact, so it is not used there.
 struct GeomVec4 : public COORD4 {
     GeomVec4(float ax, float ay, float az, float aw) {
         x = ax;
@@ -169,21 +169,11 @@ struct GeomPlane {
     GeomPlane& operator=(const GeomPlane& plane);
 };
 
-// fake match: a pass-through no EA code is known to have. GeomCone::Precompute homes the plane's
-// four values on the stack (0x30..0x3C) before calling GeomPlane(float, float, float, float), which
-// only an inline with float parameters does under -ffloat-store; calling the constructor straight
-// from PlaneThrough drops the homes (Precompute 97.6% -> 89.0%). Precompute is not exact either way.
-// Unlike GeomVec4's constructor, which builds the value itself, MakePlane is a pass-through no
-// source needs, since GeomPlane's constructor can be called directly.
-inline GeomPlane MakePlane(float a, float b, float c, float d) {
-    return GeomPlane(a, b, c, d);
-}
-
 // The plane with normal n through the point p.
 // MATCH: GeomCone::Precompute builds both end planes through this; with the two planes written
-// out in Precompute instead, it scores 86.7% rather than 97.6%.
+// out in Precompute instead, it scores 86.7% rather than 89.0%.
 inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
-    return MakePlane(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
+    return GeomPlane(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
 }
 
 class GeomGroup;
