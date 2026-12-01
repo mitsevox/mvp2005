@@ -64,7 +64,7 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
     v4copy(&mScale, *scale);
     mUniformScale = mScale.x == mScale.y && mScale.x == mScale.z;
     if (canTransform && !mUniformScale) {
-        GeomMatrix3 inverse;
+        MATRIX3 inverse;
         COORD4 point;
         COORD4 normal;
         AllocArrays(data->mNumPlanes, data->mNumPoints);
@@ -76,13 +76,13 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         data->mRefCount++;
         for (int i = mNumPoints - 1; i >= 0; i--)
             v4copy(&mPoints[i], v4mul(mData->mPoints[i], mScale));
-        v3copy(&inverse.m33[0], GeomVec3(1.0f / mScale.x, 0.0f, 0.0f));
-        v3copy(&inverse.m33[1], GeomVec3(0.0f, 1.0f / mScale.y, 0.0f));
-        v3copy(&inverse.m33[2], GeomVec3(0.0f, 0.0f, 1.0f / mScale.z));
+        v3copy((COORD3*)inverse.m33[0], GeomVec3(1.0f / mScale.x, 0.0f, 0.0f));
+        v3copy((COORD3*)inverse.m33[1], GeomVec3(0.0f, 1.0f / mScale.y, 0.0f));
+        v3copy((COORD3*)inverse.m33[2], GeomVec3(0.0f, 0.0f, 1.0f / mScale.z));
         for (int i = mNumPlanes - 1; i >= 0; i--) {
-            const COORD4& plane = mData->mPlanes[i];
-            v4copy(&point, GeomVec4(plane.x * -plane.w * mScale.x, plane.y * -plane.w * mScale.y,
-                                    plane.z * -plane.w * mScale.z, 1.0f));
+            const GeomPlane& plane = mData->mPlanes[i];
+            v4copy(&point, GeomVec4(plane.a * -plane.d * mScale.x, plane.b * -plane.d * mScale.y,
+                                    plane.c * -plane.d * mScale.z, 1.0f));
             v4copy(&normal, GeomVec4(v3mult(plane, inverse), 0.0f));
             v4normalize(&normal);
             mPlanes[i] = PlaneThrough(normal, point);
@@ -94,7 +94,7 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         mOwnsArrays = false;
         mPoints = mData->mPoints;
         mNumPoints = mData->mNumPoints;
-        mPlanes = (GeomPlane*)mData->mPlanes;
+        mPlanes = mData->mPlanes;
         mNumPlanes = mData->mNumPlanes;
         mPrepared = 1;
     }
@@ -133,10 +133,8 @@ void GeomMesh::AllocArrays(int numPlanes, int numPoints) {
 // Frees the arrays if the mesh made them, then lets go of the data.
 void GeomMesh::FreeArrays() {
     if (mOwnsArrays) {
-        if (mPlanes != 0)
-            delete[] mPlanes;
-        if (mPoints != 0)
-            delete[] mPoints;
+        delete[] mPlanes;
+        delete[] mPoints;
         mOwnsArrays = false;
     }
     mPlanes = 0;

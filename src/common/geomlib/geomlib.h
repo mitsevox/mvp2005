@@ -157,18 +157,6 @@ inline void v3copy(COORD3* r, const COORD3& v) {
     r->z = v.z;
 }
 
-// A 3x3 matrix: row i is m33[i]; a vector is a row multiplied on the left, as with MATRIX4.
-struct GeomMatrix3 {
-    COORD3 m33[3];
-};
-
-// v's x, y and z times m, v a row vector.
-inline GeomVec3 v3mult(const COORD4& v, const GeomMatrix3& m) {
-    return GeomVec3(m.m33[0].x * v.x + m.m33[1].x * v.y + m.m33[2].x * v.z,
-                    m.m33[0].y * v.x + m.m33[1].y * v.y + m.m33[2].y * v.z,
-                    m.m33[0].z * v.x + m.m33[1].z * v.y + m.m33[2].z * v.z);
-}
-
 // An axis-aligned bounding box.
 struct GeomBox {
     COORD4 mMin;  // 0x00
@@ -245,9 +233,16 @@ inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
     return GeomPlane(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
 }
 
+// The plane's normal (a, b, c) times m, the normal a row vector.
+inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
+    return GeomVec3(m.m33[0][0] * plane.a + m.m33[1][0] * plane.b + m.m33[2][0] * plane.c,
+                    m.m33[0][1] * plane.a + m.m33[1][1] * plane.b + m.m33[2][1] * plane.c,
+                    m.m33[0][2] * plane.a + m.m33[1][2] * plane.b + m.m33[2][2] * plane.c);
+}
+
 class GeomGroup;
 
-// The base of every collision shape. In progress (0x10..0x2F and 0x50..0x5B are not yet read).
+// The base of every collision shape. In progress (0x50..0x5B is not yet read).
 class Geom {
 public:
     unsigned char mType;      // 0x00 GeomType

@@ -14,7 +14,7 @@ struct GeomMeshData {
     GeomVec4* mPoints;    // 0x08 mNumPoints points
     char mPad0C[0x10];    // unknown: 0x0C..0x1B, member count and types not read yet
     int mNumPlanes;       // 0x1C
-    COORD4* mPlanes;      // 0x20 mNumPlanes planes: the normal in x, y, z and the distance in w
+    GeomPlane* mPlanes;   // 0x20 mNumPlanes planes
 };
 
 // A shape bounded by the planes of a GeomMeshData, scaled when the mesh is set up. A mesh scaled
