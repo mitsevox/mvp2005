@@ -28,6 +28,7 @@ extern GeomLibHost* gGeomLibHost;
 // Geom::mType. Each shape's SetScaled asserts its source is of its own type.
 enum GeomType {
     GEOM_RAY = 1,
+    GEOM_OBB = 3,
     GEOM_SPHERE = 4,
     GEOM_CONE = 5,
     GEOM_SPHERE_GROUP = 7,
@@ -130,6 +131,13 @@ inline void v4scaleby(COORD4* v, float s) {
     v->y *= s;
     v->z *= s;
     v->w *= s;
+}
+
+// Copies v into r's x, y and z (r's w is left as it was).
+inline void v4copy3(COORD4* r, const COORD3& v) {
+    r->x = v.x;
+    r->y = v.y;
+    r->z = v.z;
 }
 
 // v's x, y and z times s (w is dropped).
