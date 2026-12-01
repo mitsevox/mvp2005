@@ -103,7 +103,7 @@ void cInjuryChecks::AddByMove(cPlayer* runner) {
 // The private object's player lookups (0x8026B8C0..0x8026B94C), between functions that pass this
 // file's path (0x8026A630 and 0x8026BAD8).
 
-// The player in a field slot, or 0 past slot 12.
+// The player in a field slot, or 0 outside slots 0..12.
 cPlayer* cRunnerAIPrivate::GetPlayer(int slot) {
     return mScene->GetPlayer(slot);
 }

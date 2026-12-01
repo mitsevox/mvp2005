@@ -55,9 +55,9 @@ public:
     char mPad6F8[0x8];           // 0x6F8 layout unknown
     cSceneUnk700* mUnk700;       // 0x700 unknown use: the signature chooser reads it
 
-    // The player in a field slot, or 0 past slot 12 (a negative slot counts as past it).
+    // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
-        if ((unsigned int)slot <= 12)
+        if (slot >= 0 && slot <= 12)
             return mPlayers[slot];
         return 0;
     }
