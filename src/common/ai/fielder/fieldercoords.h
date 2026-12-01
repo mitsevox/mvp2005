@@ -5,8 +5,11 @@
 #ifndef FIELDERCOORDS_H
 #define FIELDERCOORDS_H
 
+#include <math.h>
+
 #include "gamelib/tunables.h"
 #include "realcore/realmath.h"
+#include "common/ai/scenes/scene.h"
 
 // The front of the pitcher's rubber in inches, 60.5 feet from home plate along the diagonal x = z.
 // The name is ours.
@@ -95,19 +98,19 @@ struct OutfieldSpot {
     float AngleDeg;  // degrees
 };
 
-// Per-outfielder values the record keeps beside its spots; not registered. In progress: only the
-// constructor and Slot8 touch them in matched code, so what they hold is unknown.
-struct OutfieldSpotState {
-    COORD3 mUnk0;  // 0 on construction
-    int mUnkC;     // 0 on construction and on Slot8
-    int mUnk10;    // 2 on construction and on Slot8
+// One outfielder's spot as last worked out, in inches, and the scene and depth setting it was
+// worked out for; not registered. The names are ours.
+struct OutfieldSpotCache {
+    COORD3 Coords;
+    cScene* Scene;     // 0 until the first GetCoords
+    int DepthSetting;  // 2 until the first GetCoords
 };
 
 // Where each outfielder stands for one alignment, filed under "osc": depth and angle.
 class cOutfieldStrategyCoords : public cTunables {
 public:
     OutfieldSpot Spots[NUM_OUTFIELDERS];        // 0x4
-    OutfieldSpotState mState[NUM_OUTFIELDERS];  // 0x1C
+    OutfieldSpotCache mCache[NUM_OUTFIELDERS];  // 0x1C
 
     cOutfieldStrategyCoords();
     virtual ~cOutfieldStrategyCoords();
@@ -115,7 +118,7 @@ public:
     virtual const char* GetName() { return ClassName(); }
     virtual unsigned int GetTypeId() { return 0xEAB27FC1; }
     virtual cTunables* Create();
-    // Puts each outfielder's mUnkC and mUnk10 back to their starting values.
+    // Clears each outfielder's cached spot, so the next GetCoords works it out again.
     virtual void Slot8();
 
     static const char* ClassName() { return sClassName; }
@@ -124,6 +127,16 @@ public:
 
     // Lists the three spots, under the tag "osc", one group per position.
     void RegisterCoords();
+    // Where the outfielder at position stands, in inches on the ground, in scene's ballpark.
+    // depthSetting 3 adds 10 to the record's depth percent and 4 takes 10 off. The spot is cached
+    // per outfielder until the scene or the setting changes.
+    COORD3 GetCoords(cScene* scene, int position, int depthSetting);
+    // position's slot in Spots (the outfielders follow the infielders in the position numbers);
+    // anything outside the outfield reads center field's.
+    static int Index(int position);
+    // spot as a point on the ground: spot.AngleDeg degrees off the x axis (a foul line), and spot.Depth percent
+    // of the way from 150 feet out to 12 feet short of the fence along that line.
+    COORD3 CalcCoords(cScene* scene, OutfieldSpot spot, int depthSetting);
 
     static const char* sClassName;
 };

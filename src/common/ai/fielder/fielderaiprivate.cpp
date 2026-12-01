@@ -172,11 +172,11 @@ cOutfieldStrategyCoords::cOutfieldStrategyCoords() : cTunables(0xEAB27FC1)
     for (int i = 0; i < NUM_OUTFIELDERS; i++) {
         Spots[i].Depth = 0.0f;
         Spots[i].AngleDeg = 0.0f;
-        mState[i].mUnk0.x = 0.0f;
-        mState[i].mUnk0.y = 0.0f;
-        mState[i].mUnk0.z = 0.0f;
-        mState[i].mUnkC = 0;
-        mState[i].mUnk10 = 2;
+        mCache[i].Coords.x = 0.0f;
+        mCache[i].Coords.y = 0.0f;
+        mCache[i].Coords.z = 0.0f;
+        mCache[i].Scene = 0;
+        mCache[i].DepthSetting = 2;
     }
 }
 
@@ -195,8 +195,8 @@ void cOutfieldStrategyCoords::Register()
 void cOutfieldStrategyCoords::Slot8()
 {
     for (int i = 0; i < NUM_OUTFIELDERS; i++) {
-        mState[i].mUnkC = 0;
-        mState[i].mUnk10 = 2;
+        mCache[i].Scene = 0;
+        mCache[i].DepthSetting = 2;
     }
 }
 
@@ -220,6 +220,61 @@ void cOutfieldStrategyCoords::RegisterCoords()
     AddFloat("RightDepth%", &Spots[OUTFIELD_RIGHT].Depth, "-20,120,0.1", "70");
     AddFloat("RightAngleDeg", &Spots[OUTFIELD_RIGHT].AngleDeg, "-20,120,0.1", "75");
     EndGroup("RightField");
+}
+
+COORD3 cOutfieldStrategyCoords::GetCoords(cScene* scene, int position, int depthSetting)
+{
+    int i = Index(position);
+    if (mCache[i].Scene != scene || mCache[i].DepthSetting != depthSetting) {
+        mCache[i].Coords = CalcCoords(scene, Spots[i], depthSetting);
+        mCache[i].Scene = scene;
+        mCache[i].DepthSetting = depthSetting;
+    }
+    return mCache[i].Coords;
+}
+
+int cOutfieldStrategyCoords::Index(int position)
+{
+    unsigned int i = position - NUM_INFIELDERS;
+    if (i <= OUTFIELD_RIGHT)
+        return i;
+    return OUTFIELD_CENTER;
+}
+
+COORD3 cOutfieldStrategyCoords::CalcCoords(cScene* scene, OutfieldSpot spot, int depthSetting)
+{
+    const float kRayLength = 6000.0f;
+    const float kShallowest = 1800.0f;
+    const float kWarningTrack = 144.0f;
+    COORD3 from;
+    COORD3 to;
+    COORD3 hit;
+    COORD3 coords;
+    COORD3 outVec;
+    float sinAngle, cosAngle, fence, range, dist, outA, outC, depth, outB;
+
+    sinAngle = sinf(spot.AngleDeg * (M_PI / 180.0f));
+    cosAngle = cosf(spot.AngleDeg * (M_PI / 180.0f));
+    from.x = 0.0f;
+    from.y = 6.0f;
+    from.z = 0.0f;
+    to.x = cosAngle * kRayLength;
+    to.y = 6.0f;
+    to.z = sinAngle * kRayLength;
+    scene->mCollider->CastRay(&from, &to, &outA, &hit, &outVec, &outB, &outC, 0.0f);
+    fence = hit.x * hit.x + hit.z * hit.z;
+    fence = Sqrt(fence);
+    depth = spot.Depth;
+    range = fence - kWarningTrack - kShallowest;
+    if (depthSetting == 3)
+        depth += 10.0f;
+    else if (depthSetting == 4)
+        depth -= 10.0f;
+    dist = range * depth * 0.01f + kShallowest;
+    coords.x = cosAngle * dist;
+    coords.y = 0.0f;
+    coords.z = sinAngle * dist;
+    return coords;
 }
 
 const char* cOutfieldStrategyCoords::sClassName = "cOutfieldStrategyCoords";
