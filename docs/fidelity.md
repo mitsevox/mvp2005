@@ -31,7 +31,7 @@ The ranking, strongest first:
 
 | Tier | Source | Examples |
 |---|---|---|
-| T1 | EA's own text in the binary naming the thing itself, or MVP's own debug data where the matched code's offsets confirm it | assert and error strings, djb2 type IDs, reflection member names (`docs/names.md`); the DWARF in the disc's `libmatd.a`, a library built from the same headers (`COORD4`, `MATRIX4`, `ViewPort`; `docs/disc-inspection.md`) |
+| T1 | EA's own text in the binary naming the thing itself, or the debug data on MVP's own disc (a separate library, not `main.dol`; regime B, `config/GV4E69-rev0/README.md`) where the matched code's offsets confirm it | assert and error strings, djb2 type IDs, reflection member names (`docs/names.md`); the DWARF in the disc's `libmatd.a`, a library built from the same headers (`COORD4`, `MATRIX4`, `ViewPort`; `docs/disc-inspection.md`) |
 | T2 | EA's name from a related build, confirmed by the code; or a name the compiler fixes | `IsSphereInView` (ge/moh maps at MVP's address); DWARF from GoldenEye, MoH EA, nfsmw (`docs/reference-builds/`) |
 | T3 | Read from the code, a file name, or a convention learned from units already matched | `UpdateBounds`; `GeomGroup` (from the file name `geomgroup.cpp`) |
 | T4 | Judgment: the code does not settle it | `keepPrevious`, the second argument of `Transform` |
