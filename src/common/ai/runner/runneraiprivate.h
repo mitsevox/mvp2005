@@ -6,8 +6,6 @@
 
 #include "common/ai/runner/runattrib.h"
 
-// The runner AI's private object (0x548 bytes, built by fn_8025CDFC). Its layout is not read by
-// any matched function yet.
 class cRunnerAIPrivate;
 
 // The runners queued during a play for an injury roll, in four lists by what queued them; lives at
@@ -49,6 +47,28 @@ public:
     bool IsValid();
     void Clear();
     int GetBase(cPlayer* runner);
+};
+
+// The runner AI's private object (0x548 bytes, built by fn_8025CDFC, its vtable 0x806617E8 holds
+// only the destructor fn_8025CF04). In progress: only the members matched code reads or builds
+// are declared.
+class cRunnerAIPrivate {
+public:
+    char mPad000[0x4];             // 0x000 layout unknown
+    cInjuryChecks mInjuries;       // 0x004
+    char mPad048[0x54];            // 0x048 a sub-object, not written yet
+    cBaseSnapshot mBases;          // 0x09C
+    char mPad0BC[0x130];           // 0x0BC sub-objects, not written yet
+    cScene* mScene;                // 0x1EC the scene the runners play in
+    char mPad1F0[0x278];           // 0x1F0 layout unknown
+    cRunAttrib mRunAttrib;         // 0x468
+    char mPad4BC[0x88];            // 0x4BC layout unknown
+
+    virtual ~cRunnerAIPrivate();
+
+    cPlayer* GetPlayer(int slot);
+    cPlayer* GetRunnerAhead(int slot);
+    cPlayer* GetRunnerBehind(int slot);
 };
 
 #endif
