@@ -10,6 +10,7 @@
 #include "gamelib/tunables.h"
 #include "realcore/realmath.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/team/defstrategymgr.h"
 
 // The front of the pitcher's rubber in inches, 60.5 feet from home plate along the diagonal x = z.
 // The name is ours.
@@ -139,6 +140,59 @@ public:
     COORD3 CalcCoords(cScene* scene, OutfieldSpot spot, int depthSetting);
 
     static const char* sClassName;
+};
+
+// The number of alignments each table below names. The names are ours.
+enum {
+    NUM_INFIELD_ALIGNMENTS = 17,
+    NUM_INFIELD_OVERRIDES = 6,
+    NUM_OUTFIELD_ALIGNMENTS = 14
+};
+
+// The records' names, one per alignment ("if_standard_rh", "ifo_guardlines_lh",
+// "of_pullhitter_lh", ...). The tables are defined outside the fielder's code; the names are ours.
+extern const char* gInfieldAlignmentNames[NUM_INFIELD_ALIGNMENTS];
+extern const char* gInfieldOverrideNames[NUM_INFIELD_OVERRIDES];
+extern const char* gOutfieldAlignmentNames[NUM_OUTFIELD_ALIGNMENTS];
+
+// The point that stands for no spot, (-500, -500, -500) in inches. Defined outside the fielder's
+// code; the name is ours.
+extern const COORD3 gNoCoords;
+
+// Where a fielder should stand. The name is ours. In progress: what mUnkC means is unknown.
+struct FielderSpot {
+    COORD3 Coords;  // gNoCoords when the position has no spot
+    int mUnkC;      // 0, or the lookup mode when the spot is the one for job 3
+
+    FielderSpot() : Coords(gNoCoords), mUnkC(0) {}
+};
+
+// Every alignment's records, looked up once by name, for the fielders of one scene. The class
+// name is ours. In progress: GetJobSpot is not written yet.
+class cDefensiveAlignments {
+public:
+    cScene* mScene;                                                // 0x0
+    cInfieldStrategyCoords* mInfield[NUM_INFIELD_ALIGNMENTS];     // 0x4
+    cInfieldOverrideCoords* mOverrides[NUM_INFIELD_OVERRIDES];    // 0x48
+    cOutfieldStrategyCoords* mOutfield[NUM_OUTFIELD_ALIGNMENTS];  // 0x60
+
+    cDefensiveAlignments(cScene* scene);
+    virtual ~cDefensiveAlignments();
+
+    // Where the fielder at position stands under the defense's current choices. mode 0 uses only
+    // the alignments; 1 and 2 also read the infielder's job from cDefStrategyMgr::GetFielderJob.
+    FielderSpot GetSpot(int position, int mode);
+    // As above, for the given alignment indexes and outfield depth setting.
+    FielderSpot GetSpot(int position, int infield, int override, int outfield, int depthSetting,
+                        int mode);
+    // The fixed spot for an infielder whose job is 2, or a worked-out one for other jobs.
+    COORD3 GetJobSpot(int position, int job);
+    // The fixed spot that replaces the alignment's in mode 2 when UsesFixedSpot says so.
+    COORD3 GetFixedSpot(int position, int job, int infield, int override);
+    // Whether the infielder at position takes GetFixedSpot's spot: the first baseman (2) on job 3
+    // unless the override is 4 or 5, and the third baseman (4) on a job other than 1 unless the
+    // infield alignment is 9 or 12 to 14 or the override is 3 to 5.
+    bool UsesFixedSpot(int position, int job, int infield, int override);
 };
 
 #endif
