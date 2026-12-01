@@ -1,13 +1,12 @@
 // sceneobject.h: the placed object at the root of every animated actor and player: a position, a
-// rotation and a scale. Its out-of-line code is in EA's gamelib support code (gamelib.h); its inline
-// members were emitted as weak copies (the pool after the game code, 0x8035A618..0x8035A6F4).
-// Declarations only. Names are ours (evidence.tsv). In progress: 0x04..0x5F are not read by any
-// matched code yet.
+// rotation and a scale. Its out-of-line code (0x8037D92C..0x8037E050) is unsplit, just past EA's
+// gamelib code, and which library it belongs to is not known; its inline members were emitted as
+// weak copies (the pool after the game code, 0x8035A618..0x8035A6F4). Declarations only. Names are
+// ours (evidence.tsv). In progress: 0x04..0x5F are not read by any matched code yet.
 #ifndef SCENEOBJECT_H
 #define SCENEOBJECT_H
 
 #include "realcore/realmath.h"
-#include "gamelib/gamelib.h"
 
 // A rotation as a quaternion (x, y, z, w). The default constructor (0x80379324) sets all four to 0.
 class cQuat {
@@ -26,8 +25,8 @@ extern const COORD3 gZeroCoord3;
 
 // An object placed in the world. Code saves and blends its placement through word streams, the
 // recorded poses an animated actor plays back (animactor.h).
-// The class is 8-byte aligned: its 0x9C bytes round up to 0xA0 wherever it is embedded. Which member
-// makes it so is unknown.
+// The class is 8-byte aligned: its 0x9C bytes round up to 0xA0 wherever it is embedded. In progress:
+// the alignment stands for a member not yet known.
 class cSceneObject {
 public:
     cSceneObject() { Reset(); }
