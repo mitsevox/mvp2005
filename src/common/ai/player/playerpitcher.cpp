@@ -32,11 +32,6 @@ void cPlayerPitcher::Reset()
     mInt4C = Unk80253100(0xFF);
 }
 
-inline int cPlayerPart58C::Unk8035E318()
-{
-    return Unk8014E310(mPlayer->mSlot);
-}
-
 void cPlayerPart58C::Reset()
 {
     mFloat14 = 0.0f;
@@ -62,4 +57,9 @@ void cPlayerPart58C::Reset()
     mInt44 = 0;
     mFloat4C = 1.0f;
     mTunables50 = Unk801C0478();
+}
+
+inline int cPlayerPart58C::Unk8035E318()
+{
+    return Unk8014E310(mPlayer->mSlot);
 }

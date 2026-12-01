@@ -378,8 +378,8 @@ public:
     // Unknown; returns what 0x80258740 returns for the AI manager's +0x3B4 (0x80255028).
     int Unk80255028();
 
-    // The base the player's slot stands for (Unk8014E310). An inline defined with the part's
-    // functions in playerpitcher.cpp, so earlier code calls its pooled copy (0x8035E318).
+    // The base the player's slot stands for (Unk8014E310). An inline, defined in
+    // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
