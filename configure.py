@@ -380,9 +380,10 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-ffast-math"]
 # assumed to share these flags, and so is spheremapmanager.o from EAGL's utility library
 # (libeaglutilSNz.a), which shows only small data off (docs/compiler.md "EAGL").
 cflags_eagl = ["-O2", "-G0"]
-# transform.o is the exception: its Append* and PrependScale functions have the Build* and PostMult
-# bodies defined before them inlined, which only automatic inlining does (-O3, the same object as
-# -O2 -finline-functions); profiler_cmn.o rules that out for its own file (docs/compiler.md).
+# transform.o and viewport.o are the exceptions: transform's Append* and PrependScale functions
+# have the Build* and PostMult bodies defined before them inlined, and viewport's ReBegin has
+# EndView's, which only automatic inlining does (-O3, the same object as -O2 -finline-functions);
+# profiler_cmn.o rules that out for its own file (docs/compiler.md).
 cflags_eagl_inline = ["-O3", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
@@ -679,7 +680,7 @@ config.libs = [
             EaglInlineObject(NonMatching, "eagl/transform.cpp"),
             Object(NonMatching, "eagl/texturerc.cpp"),
             Object(NonMatching, "eagl/texturerc_cmn.cpp"),
-            GameObject(NonMatching, "eagl/viewport.cpp"),
+            EaglInlineObject(NonMatching, "eagl/viewport.cpp"),
             Object(NonMatching, "eagl/viewport_cmn.cpp"),
             Object(NonMatching, "eagl/profiler_cmn.cpp"),
             Object(NonMatching, "eagl/fonteagl.cpp"),

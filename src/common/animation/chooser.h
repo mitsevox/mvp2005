@@ -71,8 +71,10 @@ public:
 struct cChoice {
     unsigned int mKind : 4;   // 0x00 1 when an animation was picked
     cAnimAsset* mAsset;       // 0x04
-    char mPad08[0xC];         // 0x08 unknown
+    cAnimAsset* mAsset2;      // 0x08 the second animation of a blend
+    char mPad0C[0x8];         // 0x0C unknown
     float mBlend;             // 0x14
+    float mBlend2;            // 0x18 the second animation's weight
 };
 
 // A tuning record that picks an animation. In progress: slots 12..16 are named by number; 12 to
@@ -100,6 +102,20 @@ protected:
     // The shared end of every Choose (0x80382DB4); returns what the chooser it hands on to returns.
     int Finish(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 };
+
+// What a Choose's caller can pass as its c: something with a direction, which the choosers turn
+// to when its +0xBC bit 0 is set. In progress: its class is library code (heading 0x8037B1F0).
+class cChooseTarget {
+public:
+    // Its direction as a heading: -atan2(z, x) (0x8037B1F0).
+    float GetHeading();
+
+    char mPad00[0xBC];        // 0x00 starts with the direction; the rest is unknown
+    int mFlags;               // 0xBC bit 0: the direction is set
+};
+
+// The heading a choice turns to: the target's when it has one, else the player's own (0x8026D504).
+float GetTargetHeading(cPlayer* player, cChooseTarget* target);
 
 // Animations listed by key (an event id, the hash of a hand's name), read from text. Library
 // code outside the animation object (0x80384F28..0x803853F8, unsplit). In progress: the map at

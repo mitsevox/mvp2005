@@ -138,6 +138,11 @@ inline void v4scaleby(COORD4* v, float s) {
     v->w *= s;
 }
 
+// Divides *v by d.
+inline void v4divby(COORD4* v, float d) {
+    v4scaleby(v, 1.0f / d);
+}
+
 // Copies v into r's x, y and z (r's w is left as it was).
 inline void v4copy3(COORD4* r, const COORD3& v) {
     r->x = v.x;
@@ -238,6 +243,64 @@ inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
     return GeomVec3(m.m33[0][0] * plane.a + m.m33[1][0] * plane.b + m.m33[2][0] * plane.c,
                     m.m33[0][1] * plane.a + m.m33[1][1] * plane.b + m.m33[2][1] * plane.c,
                     m.m33[0][2] * plane.a + m.m33[1][2] * plane.b + m.m33[2][2] * plane.c);
+}
+
+// Sets r's sixteen elements, row by row.
+inline void m4set(MATRIX4* r, float m00, float m01, float m02, float m03, float m10, float m11,
+                  float m12, float m13, float m20, float m21, float m22, float m23, float m30,
+                  float m31, float m32, float m33) {
+    r->m44[0][0] = m00;
+    r->m44[0][1] = m01;
+    r->m44[0][2] = m02;
+    r->m44[0][3] = m03;
+    r->m44[1][0] = m10;
+    r->m44[1][1] = m11;
+    r->m44[1][2] = m12;
+    r->m44[1][3] = m13;
+    r->m44[2][0] = m20;
+    r->m44[2][1] = m21;
+    r->m44[2][2] = m22;
+    r->m44[2][3] = m23;
+    r->m44[3][0] = m30;
+    r->m44[3][1] = m31;
+    r->m44[3][2] = m32;
+    r->m44[3][3] = m33;
+}
+
+// The inverse of m, a rotation and a translation: the 3x3 transposed, the translation row taken
+// back through it.
+inline void m4invertrigid(MATRIX4* r, const MATRIX4& m) {
+    m4set(r, m.m44[0][0], m.m44[1][0], m.m44[2][0], 0.0f,
+          m.m44[0][1], m.m44[1][1], m.m44[2][1], 0.0f,
+          m.m44[0][2], m.m44[1][2], m.m44[2][2], 0.0f,
+          -m.m44[3][0] * m.m44[0][0] - m.m44[3][1] * m.m44[0][1] - m.m44[3][2] * m.m44[0][2],
+          -m.m44[3][0] * m.m44[1][0] - m.m44[3][1] * m.m44[1][1] - m.m44[3][2] * m.m44[1][2],
+          -m.m44[3][0] * m.m44[2][0] - m.m44[3][1] * m.m44[2][1] - m.m44[3][2] * m.m44[2][2], 1.0f);
+}
+
+// Sets *r to the box around box moved by m.
+inline void TransformBox(GeomBox* r, const GeomBox& box, const MATRIX4& m) {
+    v4copy(&r->mMax, *(const COORD4*)m.m44[3]);
+    v4copy(&r->mMin, r->mMax);
+    const float* boxMin = &box.mMin.x;
+    const float* boxMax = &box.mMax.x;
+    float* rMin = &r->mMin.x;
+    float* rMax = &r->mMax.x;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            float lo, hi, e;
+            e = m.m44[j][i];
+            lo = e * boxMin[j];
+            hi = e * boxMax[j];
+            if (lo < hi) {
+                rMin[i] += lo;
+                rMax[i] += hi;
+            } else {
+                rMin[i] += hi;
+                rMax[i] += lo;
+            }
+        }
+    }
 }
 
 class GeomGroup;
