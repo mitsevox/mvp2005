@@ -31,6 +31,10 @@ imported file says where it came from on its first line (`tools/import_upstream.
   reconstruction of the Tcl `strtod.c` (University of California and Sun Microsystems, permissive
   licence) that SN built into its libc. Comments that described how
   Resident Evil 4 uses a function were removed or made general.
+- [GCC 2.95.3](https://ftp.gnu.org/gnu/gcc/gcc-2.95.3/) (`gcc-g++-2.95.3.tar.gz`, md5
+  `e77fd46d6ba6a0f07c2c90ae09ca33a8`): `libstdc++/cmath`, the GNU C++ library's math header
+  (`include/prodg/cmath`), as it is in the release. `include/prodg/_G_config.h`, the configure
+  output it includes, is written here and defines only the macro cmath reads.
 
 ## Math library (`src/libm/`)
 

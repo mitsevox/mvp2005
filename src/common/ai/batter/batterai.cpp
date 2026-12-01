@@ -124,3 +124,13 @@ void cBatterAI::UpdateState6() {
 void cBatterAI::UpdateState5() {
     Unk801C4F98();
 }
+
+// Sets mUnk1CC; the player code (0x80245618) calls it on the AI manager's batter AI.
+void cBatterAI::Unk801CE9CC() {
+    mUnk1CC = 1;
+}
+
+// Sets mUnk1F4; the player code (0x80245568) calls it on the AI manager's batter AI.
+void cBatterAI::Unk801D0288() {
+    mUnk1F4 = 1;
+}
