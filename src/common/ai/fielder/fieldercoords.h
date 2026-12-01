@@ -134,8 +134,8 @@ public:
     // position's slot in Spots (the outfielders follow the infielders in the position numbers);
     // anything outside the outfield reads center field's.
     static int Index(int position);
-    // spot as a point on the ground: spot.AngleDeg degrees off the x axis (a foul line), and spot.Depth percent
-    // of the way from 150 feet out to 12 feet short of the fence along that line.
+    // spot as a point on the ground: spot.AngleDeg degrees off the x axis (a foul line), and
+    // spot.Depth percent of the way from 150 feet out to 12 feet short of the fence along that line.
     COORD3 CalcCoords(cScene* scene, OutfieldSpot spot, int depthSetting);
 
     static const char* sClassName;

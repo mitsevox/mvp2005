@@ -235,9 +235,8 @@ COORD3 cOutfieldStrategyCoords::GetCoords(cScene* scene, int position, int depth
 
 int cOutfieldStrategyCoords::Index(int position)
 {
-    unsigned int i = position - NUM_INFIELDERS;
-    if (i <= OUTFIELD_RIGHT)
-        return i;
+    if (position >= NUM_INFIELDERS && position <= NUM_INFIELDERS + OUTFIELD_RIGHT)
+        return position - NUM_INFIELDERS;
     return OUTFIELD_CENTER;
 }
 
