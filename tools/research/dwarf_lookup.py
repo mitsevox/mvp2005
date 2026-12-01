@@ -4,7 +4,7 @@
 Reads the private export (mitsevox/mvp2005-build, disc-debug/GV4E69), written by
 disc_debug_full.py; nothing here needs game files. For each object that defines
 the type completely, prints its members with offsets and types, plus the record
-offsets to cite in name_sources.tsv. Identical definitions from several objects
+offsets to cite in evidence.tsv. Identical definitions from several objects
 are printed once, with every object listed.
 
     python3 tools/research/dwarf_lookup.py ViewPortPrivate
