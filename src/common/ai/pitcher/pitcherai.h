@@ -15,10 +15,10 @@ class cPitcherAI;
 class cPitcherAIState;
 class cPitcherTunables;
 
-// The debug menu's "Specify Absolute Target and Speed" setting, and its "Pitch Speed", which
-// replaces the pitch's speed while the setting is on.
-extern int gSpecifyTargetAndSpeed;
-extern float gPitchSpeed;
+// The debug menu's "Override Pitch Accuracy" setting, and its "Pitch Accuracy", which replaces
+// the pitch's accuracy while the setting is on.
+extern int gOverridePitchAccuracy;
+extern float gPitchAccuracy;
 
 // In progress: the classes below are named for where they sit until what they hold is read.
 
@@ -80,7 +80,7 @@ public:
     int mUnk8;                  // 0x008 0 on reset; other pitcherai.cpp code sets it
     int mUnkC;                  // 0x00C
     float mUnk10;               // 0x010
-    float mSpeed;               // 0x014 the pitch's speed; signed, and readers use its size
+    float mAccuracy;            // 0x014 the pitch's accuracy; signed, and readers use its size
     int mUnk18;                 // 0x018 0 on reset
     int mUnk1C;                 // 0x01C
     COORD2 mUnk20;              // 0x020
@@ -100,11 +100,11 @@ public:
     void Reset();
     void SetUnk8(int value);
 
-    // The pitch's speed, or the debug menu's while its "Specify Absolute Target and Speed" is on.
-    float GetSpeed() {
-        if (gSpecifyTargetAndSpeed)
-            return gPitchSpeed;
-        return mSpeed;
+    // The pitch's accuracy, or the debug menu's while its "Override Pitch Accuracy" is on.
+    float GetAccuracy() {
+        if (gOverridePitchAccuracy)
+            return gPitchAccuracy;
+        return mAccuracy;
     }
 };
 
@@ -129,10 +129,10 @@ public:
     bool IsWithin(const COORD2* v, float range);
     bool IsOnEdge(const COORD2* v);
     bool AreCloseOnEdge(const COORD2* a, const COORD2* b);
-    bool IsExtremeSpeed();
+    bool IsExtremeAccuracy();
     int GetUnk430();
     void SetUnk60(int value);
-    float GetSpeed();
+    float GetAccuracy();
 };
 
 #endif

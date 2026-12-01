@@ -56,10 +56,10 @@ bool cPitcherAI::AreCloseOnEdge(const COORD2* a, const COORD2* b)
     return distance <= range;
 }
 
-// Whether the pitch's speed is 0.75 or more either way.
-bool cPitcherAI::IsExtremeSpeed()
+// Whether the pitch's accuracy is 0.75 or more either way.
+bool cPitcherAI::IsExtremeAccuracy()
 {
-    return abs(mState->GetSpeed()) >= 0.75f;
+    return abs(mState->GetAccuracy()) >= 0.75f;
 }
 
 int cPitcherAI::GetUnk430()
@@ -89,7 +89,7 @@ void cPitcherAIState::Clear()
     mUnk30 = gZeroCoord2;
     mUnkC = 0;
     mUnk10 = 0.0f;
-    mSpeed = 0.0f;
+    mAccuracy = 0.0f;
     mUnk1C = 0;
     mUnk430 = 0;
     mUnk434 = 0;
@@ -110,8 +110,8 @@ void cPitcherAIState::SetUnk8(int value)
     mUnk8 = value;
 }
 
-// The pitch's speed (see cPitcherAIState::GetSpeed); batter code reads it.
-float cPitcherAI::GetSpeed()
+// The pitch's accuracy (see cPitcherAIState::GetAccuracy); batter code reads it.
+float cPitcherAI::GetAccuracy()
 {
-    return mState->GetSpeed();
+    return mState->GetAccuracy();
 }
