@@ -19,6 +19,9 @@ struct cBatterAIUnkPair {
         mA = a;
         mB = b;
     }
+    void SetB(int b) {
+        mB = b;
+    }
 };
 
 // A member of cBatterAI at 0xE0 (0x40 bytes): its constructor (fn_801D7FC0) stores the scene, and

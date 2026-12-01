@@ -29,12 +29,12 @@ void cBatterAI::OnEvent8017B4A0(int unused) {
     StartWait(2.0f);
 }
 
-// The manager's event 0x8017B4F8: sets mUnk28C to (1, 0), or (1, 4) when mUnk124 is 2, and runs
-// the CPU batter's part.
+// The manager's event 0x8017B4F8: sets mUnk28C to (1, 0), then its second word to 4 when mUnk124
+// is 2 and the first is still set, and runs the CPU batter's part.
 void cBatterAI::OnEvent8017B4F8() {
     mUnk28C.Set(1, 0);
     if (mUnk124 == 2 && mUnk28C.mA)
-        mUnk28C.Set(mUnk28C.mA, 4);
+        mUnk28C.SetB(4);
     mCPU.Unk801D5CBC();
 }
 
