@@ -130,6 +130,11 @@ void cBatterAI::Unk801CE9CC() {
     mUnk1CC = 1;
 }
 
+// Runs mUnk8's Unk801D7AC4 with the scene; the animation code (0x802A36D8) calls it.
+void cBatterAI::Unk801CE9D8() {
+    mUnk8.Unk801D7AC4(mScene);
+}
+
 // Sets mUnk1F4; the player code (0x80245568) calls it on the AI manager's batter AI.
 void cBatterAI::Unk801D0288() {
     mUnk1F4 = 1;
