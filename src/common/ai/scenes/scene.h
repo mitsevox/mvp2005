@@ -34,8 +34,8 @@ struct cSceneUnk3A4 {
 // player's +0x708). In progress: every other member is unknown.
 struct cSceneTeam {
     char mPad0[0x1A0];           // 0x000 layout unknown
-    int mPlayerId;               // 0x1A0 a player id: the player's Init compares it with its own
-                                 //       (+0x704)
+    int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
+                                 //       +0x704
     char mPad1A4[0xCC0];         // 0x1A4 layout unknown
 };
 

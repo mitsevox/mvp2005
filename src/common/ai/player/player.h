@@ -198,7 +198,7 @@ public:
     cPlayerPitcher(cPlayer* player) : mPlayer(player) {}
     virtual ~cPlayerPitcher() {}
 
-    // Clears the pitching state for a new play (0x80252D38).
+    // Clears the pitching state; Init calls it (0x80252D38).
     void Reset();
 
     // Unknown; Reset stores its answers for 0xF and 0xFF (0x80253100).
@@ -267,7 +267,7 @@ public:
     cPlayerRunnerWatch(cPlayer* player) : cRunnerWatch(player), mOwner(player) {}
     virtual ~cPlayerRunnerWatch() {}
 
-    // Clears the watch and its own state for a new play (0x8024FFC0).
+    // Clears the watch and its own state; Init calls it (0x8024FFC0).
     void Reset();
 
     char mPad5C[0x48];      // 0x5C unknown: not read by matched code
@@ -302,7 +302,7 @@ public:
     cPlayerPart58C(cPlayer* player) : mPlayer(player) {}
     virtual ~cPlayerPart58C() {}
 
-    // Clears the part for a new play (0x802546E4).
+    // Clears the part; Init calls it (0x802546E4).
     void Reset();
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
@@ -424,7 +424,7 @@ template <class T> struct cPair {
 
 // The 50 pairs of values in the player's +0x734 record; Init sets 48 of them, one at a time. In
 // progress: what each pair holds is unknown, so they are named by offset.
-struct cPlayerStats {
+struct cPlayerPairs734 {
     cPair<float> mPair000;
     cPair<float> mPair008;
     cPair<float> mPair010;
@@ -480,12 +480,12 @@ struct cPlayerStats {
 class cPlayerRecord734 {
 public:
     cPlayerRecord734() {
-        memset(&mStats, 0, sizeof(mStats));
+        memset(&mPairs, 0, sizeof(mPairs));
         mInt190 = 1;
     }
     virtual ~cPlayerRecord734() {}
 
-    cPlayerStats mStats;    // 0x000 cleared when built
+    cPlayerPairs734 mPairs; // 0x000 cleared when built
     int mInt190;            // 0x190 unknown use: 1 when built
     int mInt194;            // 0x194 unknown use
 };
@@ -495,7 +495,7 @@ class cPlayerPartA0C {
 public:
     cPlayerPartA0C(cPlayer* player);
 
-    // Clears both of the part's records for a new play (0x8024EAE4).
+    // Clears both of the part's records; Init calls it (0x8024EAE4).
     void Reset();
     virtual ~cPlayerPartA0C() {}
 
@@ -518,7 +518,7 @@ public:
     cPlayer(cScene* scene, int int704, int int708, char byte70C);
     virtual ~cPlayer();
 
-    // Resets the player for a new play; the constructor calls it.
+    // Sets the player's state to its starting values; the constructor calls it.
     void Init();
 
     // Builds the action pool the players share, once.
@@ -569,7 +569,7 @@ public:
     float mFloat6D4[6];         // 0x6D4 unknown use: 1e13 when built
     int mInt6EC[6];             // 0x6EC unknown use: cleared when built
     int mInt704;                // 0x704 unknown use: constructor argument; Init compares it
-                                //       with the team record's player id
+                                //       with the team record's +0x1A0
     int mInt708;                // 0x708 unknown use: constructor argument; Init picks the team
                                 //       record with it (2: none); above 1, the signature
                                 //       chooser skips the ratings
