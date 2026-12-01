@@ -5,6 +5,7 @@
 #define GEOMLIB_H
 
 #include "realcore/realmath.h"
+#include <math.h>
 
 // The game-side services GeomLib calls through gGeomLibHost. In progress (the word at 0x00).
 class GeomLibHost {
@@ -100,6 +101,21 @@ inline GeomVec4 v4sub(const COORD4& a, const COORD4& b) {
 
 inline GeomVec4 v4neg(const COORD4& v) {
     return GeomVec4(-v.x, -v.y, -v.z, -v.w);
+}
+
+// The length of v, all four components counted.
+inline float v4length(const COORD4& v) {
+    float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w;
+    return sqrt(lengthSq);
+}
+
+// Scales *v to unit length.
+inline void v4normalize(COORD4* v) {
+    float scale = 1.0f / v4length(*v);
+    v->x *= scale;
+    v->y *= scale;
+    v->z *= scale;
+    v->w *= scale;
 }
 
 // v's x, y and z times s (w is dropped).

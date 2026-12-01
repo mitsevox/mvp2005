@@ -17,6 +17,10 @@ common/geomlib/geomgroup.cpp:
 	.text       start:0x802E313C end:0x802E377C
 	.rodata     start:0x805E5524 end:0x805E5554
 
+common/geomlib/geomray.cpp:
+	.text       start:0x802E71AC end:0x802E78EC
+	.rodata     start:0x805E5618 end:0x805E5654
+
 rcmp/hwvideodisplaylist.cpp:
 	.text       start:0x8038BC58 end:0x8038C788
 

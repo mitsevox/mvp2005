@@ -372,7 +372,7 @@ cflags_game = ["-O2", "-G0", "-ffloat-store", "-fno-strength-reduce"]
 # geomlib (the first game unit, 2026-09-30) needs -Os: at -O2 the register choices and a store
 # order differ, and its loops are strength-reduced (ctr loops, pointer steps), so no
 # -fno-strength-reduce. Which flags the rest of the game code uses is still open.
-cflags_game_os = ["-Os", "-G0", "-ffloat-store"]
+cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-fno-implement-inlines"]
 # EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game. Three of its files
 # measure at -O2 -G0 without -ffloat-store: viewport.o rules out -ffloat-store, profiler_cmn.o pins
 # -O2 and -G0, irradiance.o rules out -Os and -fno-strength-reduce. The rest of EAGL's files are
@@ -770,6 +770,7 @@ config.libs = [
         [
             GameObject(NonMatching, "common/geomlib/geomcone.cpp"),
             GameObject(Matching, "common/geomlib/geomgroup.cpp"),
+            GameObject(Matching, "common/geomlib/geomray.cpp"),
         ],
     ),
     DolphinLib(

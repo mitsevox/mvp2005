@@ -96,6 +96,15 @@ The evidence above does not contradict this: `fn_803B3908` sits in the SND libra
 `cflags_game` is left as it was until more game units say which flags the whole game uses;
 geomlib uses `cflags_game_os`.
 
+**`-fno-implement-inlines` for geomlib (2026-12-01, `geomray.cpp`):** a file that defines a class's
+first virtual function also writes out that class's inline members (GCC 2.95), so geomray.o and
+geomcone.o carry an out-of-line copy of their inline constructor. The strip step drops the code but
+not its float constants: geomray's `.rodata` was 0x48 bytes against the target's 0x3C (0, 1e7 and
+1.0 extra), and geomcone's 0x4C against 0x40. With `-fno-implement-inlines` neither constructor is
+written out, both sizes match, and geomray links byte-identical. Every function of geomcone,
+geomgroup and geomray compiles to the same code with and without the flag (trial.py), so it is
+added to `cflags_game_os`.
+
 **EAGL (2026-09-30, `eagl/viewport.cpp`, EA's graphics library `libeaglSNz.a`):** its two exact
 functions, `ViewPort::SetPerspective` and `ViewPort::IsSphereInView`, give the same result under
 each flag set, in one translation unit (report.json, per function):
