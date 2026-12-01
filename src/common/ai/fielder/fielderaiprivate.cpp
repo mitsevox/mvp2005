@@ -289,4 +289,123 @@ cDefensiveAlignments::cDefensiveAlignments(cScene* scene) : mScene(scene)
 
 cDefensiveAlignments::~cDefensiveAlignments() {}
 
+// The point (x, y, z). The name is ours.
+static inline COORD3 MakeCoords(float x, float y, float z)
+{
+    COORD3 c;
+    c.x = x;
+    c.y = y;
+    c.z = z;
+    return c;
+}
+
+FielderSpot cDefensiveAlignments::GetSpot(int position, int mode)
+{
+    cDefStrategyMgr* strategy = mScene->mUnk700->mDefStrategy;
+    int infield = strategy->GetInfieldAlignment();
+    int override = strategy->GetInfieldOverride();
+    int outfield = strategy->GetOutfieldAlignment();
+    int depthSetting = strategy->GetOutfieldDepth();
+
+    if (mScene->mMode == 9) {
+        COORD3 coords = MakeCoords(800.0f, 0.0f, 800.0f);
+        FielderSpot spot;
+        spot.Coords = coords;
+        spot.mUnkC = 0;
+        return spot;
+    }
+    FielderSpot spot = GetSpot(position, infield, override, outfield, depthSetting, mode);
+    return spot;
+}
+
+FielderSpot cDefensiveAlignments::GetSpot(int position, int infield, int override, int outfield,
+                                          int depthSetting, int mode)
+{
+    FielderSpot spot;
+
+    switch (position) {
+    case INFIELD_PITCHER:
+    case INFIELD_CATCHER:
+    case INFIELD_FIRSTBASE:
+    case INFIELD_SECONDBASE:
+    case INFIELD_THIRDBASE:
+    case INFIELD_SHORTSTOP: {
+        cDefStrategyMgr* strategy = mScene->mUnk700->mDefStrategy;
+        int job;
+        if (mode != 0)
+            job = strategy->GetFielderJob(position);
+        else
+            job = 1;
+        if (mode == 2 && UsesFixedSpot(position, job, infield, override) == true) {
+            spot.Coords = GetFixedSpot(position, job, infield, override);
+        } else if (IsSpecialJob(job) == true && mode == 1) {
+            spot.Coords = GetJobSpot(position, job);
+            if (job == 3)
+                spot.mUnkC = mode;
+        } else if (mOverrides[override]->Valid[cInfieldOverrideCoords::Index(position)] == true) {
+            spot.Coords = mOverrides[override]->GetCoords(position);
+        } else {
+            spot.Coords = mInfield[infield]->GetCoords(position);
+        }
+        break;
+    }
+    case NUM_INFIELDERS + OUTFIELD_LEFT:
+    case NUM_INFIELDERS + OUTFIELD_CENTER:
+    case NUM_INFIELDERS + OUTFIELD_RIGHT:
+        spot.Coords = mOutfield[outfield]->GetCoords(mScene, position, depthSetting);
+        break;
+    }
+    return spot;
+}
+
+COORD3 cDefensiveAlignments::GetFixedSpot(int position, int job, int infield, int override)
+{
+    static const COORD3 kFixedSpots[] = {
+        {  132.0f, 0.0f, 1044.0f },  // first base
+        {  900.0f, 0.0f, 1200.0f },  // second base
+        { 1140.0f, 0.0f,  192.0f },  // third base
+        { 1260.0f, 0.0f, 1140.0f }   // shortstop
+    };
+    return kFixedSpots[position - INFIELD_FIRSTBASE];
+}
+
+bool cDefensiveAlignments::UsesFixedSpot(int position, int job, int infield, int override)
+{
+    bool fixed = false;
+    switch (position) {
+    case INFIELD_FIRSTBASE:
+        if (job == 3) {
+            fixed = true;
+            switch (override) {
+            case 4:
+            case 5:
+                fixed = false;
+                break;
+            }
+        }
+        break;
+    case INFIELD_THIRDBASE:
+        if (IsSpecialJob(job) == true) {
+            fixed = true;
+            switch (infield) {
+            case 9:
+            case 12:
+            case 13:
+            case 14:
+                fixed = false;
+                break;
+            }
+            switch (override) {
+            case 3:
+            case 4:
+            case 5:
+                fixed = false;
+                break;
+            }
+        }
+        break;
+    }
+    return fixed;
+}
+
 const char* cOutfieldStrategyCoords::sClassName = "cOutfieldStrategyCoords";
