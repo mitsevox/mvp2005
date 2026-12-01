@@ -132,6 +132,15 @@ void cBallFlight::SetStart(const COORD3& position, const COORD3& unk34, const CO
     mUnkA34.mUnk5C = unk5C;
 }
 
+int cBallState::IsRunning()
+{
+    if (mUnk70)
+        return 0;
+    if (mPose.mUnk1C == 6 || mPose.mUnk1C == 2)
+        mUnk70 = 1;
+    return 1;
+}
+
 float LevelDistance(int level, float t)
 {
     int i = level > 3 ? 3 : level < 0 ? 0 : level;

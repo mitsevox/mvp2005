@@ -61,7 +61,7 @@ class cBallFlight;
 // Where the ball is and how it is turned. In progress: what mUnk1C counts is not known.
 class cBallPose {
 public:
-    cBallPose() : mOrientation(gIdentityQuat), mPosition(gZeroCoord3), mUnk1C(0) {}
+    cBallPose() : mOrientation(gZeroQuat), mPosition(gZeroCoord3), mUnk1C(0) {}
     // Moves the pose to position; mUnk1C becomes 3, as Reset leaves it.
     void SetPosition(const COORD3& position) { mPosition = position; mUnk1C = 3; }
 
@@ -93,6 +93,8 @@ public:
     // Called right after mUnk40 and mUnk4C are set. Both are empty in this build.
     void OnSetUnk40();
     void OnSetUnk4C();
+    // 0 once mUnk70 is set; otherwise sets it when the pose's mUnk1C is 6 or 2, and returns 1.
+    int IsRunning();
 
     cBallFlight* mFlight;       // 0x00
     cBallPose mPose;            // 0x04
@@ -107,7 +109,7 @@ public:
     int mUnk64;                 // 0x64
     int mUnk68;                 // 0x68
     int mUnk6C;                 // 0x6C
-    int mUnk70;                 // 0x70
+    int mUnk70;                 // 0x70 set by IsRunning, 0 after Reset
     int mUnk74;                 // 0x74
     cBallFlightEntry* mEntries; // 0x78 the owner's table
 };
