@@ -595,8 +595,7 @@ public:
     void Unk802491D8();
 
     // Unknown; stores value at +0x8EC and calls Unk802491D8 when it changed (0x80242E28). The
-    // runner code calls it with 1 when it clears a runner's steal record and with the rolled
-    // jump delay times a constant when a runner breaks to steal.
+    // runner code calls it, and ai_all once, mostly with 1.
     void Unk80242E28(float value);
 
     // The player's own signature id for celebrations, for the few players who have one
