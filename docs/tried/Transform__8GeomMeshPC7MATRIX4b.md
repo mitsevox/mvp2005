@@ -19,6 +19,9 @@ when the mesh has no arrays of its own. keepPrevious is not read.
   keeps the row addresses in registers. Through `(COORD4*)scaled.m44[i]` each row is at a fixed
   offset (56.0, 508 instructions).
 - The inverse's rows are divided with `v4divby`, one reciprocal per row then the scale.
+  `v4scaleby(row, 1.0f / s)` at each row gives 62.7 (504 instructions).
+- Both branches copy the matrix and invert it, as the target has that code twice. Hoisted
+  above the `if`, it is emitted once: 22.1 (404 instructions).
 
 **What is left.** Register allocation only: the target keeps the bounds loop's outer counter in
 r0, ours in a saved register, and the two use r27 and r28 the other way round for this and
