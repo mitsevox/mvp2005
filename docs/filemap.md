@@ -85,7 +85,9 @@ names and counts only).
 A checked head or tail places an edge of that file, but it does not prove what owns the MVP
 function on the other side of the edge: MVP's version of the file could have an extra function
 there. So an edge is graded `exact` only where two checks meet (one file's tail and the next
-file's head, or a static-init end), and `provisional` where only one side is checked. Each split
+file's head, or a static-init end), and `provisional` where only one side is checked. A unit
+imported whole and compiled byte-exact in place (`imported_units.tsv`) counts as one checked side:
+its start or end still needs the neighbouring file's own head or tail check to meet it. Each split
 unit has a `unit` row in `evidence.tsv` with its grades and the reason for each.
 
 realcore (EA's base libraries) so far: 27 files split in `splits.txt`, 4 from realfile, 13 from
