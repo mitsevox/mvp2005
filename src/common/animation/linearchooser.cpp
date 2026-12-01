@@ -258,6 +258,11 @@ static inline float FlatLengthSquared(COORD3 v) {
     return v.x * v.x + v.z * v.z;
 }
 
+// The ground heading from from to to, in radians (atan2 of the x and z differences).
+static inline float HeadingTo(const COORD3& from, const COORD3& to) {
+    return atan2f(to.x - from.x, to.z - from.z);
+}
+
 // True when two points differ in any coordinate.
 static inline bool Differs(const COORD3& a, const COORD3& b) {
     return a.x != b.x || a.y != b.y || a.z != b.z;
@@ -298,8 +303,9 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         noBlend = 0;
         place = 1;
         float direction = player->mRecord734.Get(kValue04);
+        float diff;
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
-        float diff = AngleBetween(heading, direction);
+        diff = AngleBetween(heading, direction);
         value = (diff + 3.1415927f) * 0.15915494f;
         value = SnapToRange(value, 0.49f, 0.51f);
         mState = 2;
@@ -310,8 +316,9 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kThrowAngleSpecial: {
         value = 0.5f;
         float direction = player->mRecord734.Get(kValue04);
+        float diff;
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
-        float diff = AngleBetween(heading, direction);
+        diff = AngleBetween(heading, direction);
         if (player->SceneSlot4()) {
             value = (diff + 3.1415927f - 0.7853982f) * 0.15915494f;
             value = 1.0f - value;
@@ -577,10 +584,11 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         }
         COORD3 position = player->mPosition;
         int side = Side(position, spot) < 0.0f;
-        cUnk8065F9B0 line(spot);
+        cUnk8065F9B0 line;
+        COORD3 from = spot;
         COORD3 land = ball->Unk8018959C(ball->Unk8018A214());
-        if (Differs(line.mPoint, land)) {
-            COORD3 closest = line.Unk8020D028(player, line.mPoint, land);
+        if (Differs(from, land)) {
+            COORD3 closest = line.Unk8020D028(player, from, land);
             const float range = 1296.0f;
             if (FlatLengthSquared(Subtract(position, closest)) < range)
                 side = 2;
@@ -625,9 +633,9 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
                 value = 0.063f;
         } else if (wall == 2) {
             if (zone == 0)
-                value = player->SceneSlot4() ? 0.368f : 0.302f;
+                value = !player->SceneSlot4() ? 0.302f : 0.368f;
             else
-                value = player->SceneSlot4() ? 0.302f : 0.368f;
+                value = !player->SceneSlot4() ? 0.368f : 0.302f;
         } else
             value = 0.36f;
         mState = 1;
@@ -641,8 +649,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         COORD3 corner2 = { 90.0f, 1.0f, 90.0f };
         COORD3 corner3 = { 25.0f, 1.0f, 90.0f };
         COORD3 corner4 = { -2.0f, 1.0f, 90.0f };
-        const COORD3& where = player->mPosition;
-        COORD3 position = where;
+        COORD3 position = player->mPosition;
         int zone;
         if (Side(corner0, position) < 0.0f)
             zone = 1;
@@ -658,8 +665,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             zone = 0;
         int stick = Unk8026D184(player->mScene->Unk801A2034(4), 0);
         if (wall == 1) {
-            COORD3 base = Unk8014E388(1);
-            float angle = atan2f(base.x - where.x, base.z - where.z);
+            float angle = HeadingTo(player->mPosition, Unk8014E388(1));
             float turn = ((cPlayerNode618*)player->mNodes618[0])->GetHeading() +
                          AngleBetween(angle, ((cPlayerNode618*)player->mNodes618[0])->GetHeading());
             player->Unk80244858(turn);
@@ -764,8 +770,9 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         noBlend = 1;
         place = 1;
         float direction = player->mRecord734.Get(kValue04);
+        float diff;
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
-        float diff = AngleBetween(heading, direction);
+        diff = AngleBetween(heading, direction);
         mState = 2;
         value = (diff + 3.1415927f) * 0.15915494f;
         if (player->SceneSlot4())
@@ -918,7 +925,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kBattedBallSpeed: {
         value = 0.0f;
         cBallActor* ball = player->mScene->mBall;
-        if (ball && ball->mInt38C == 1) {
+        if (ball && ball->mUnk38C == 1) {
             float speed = Length(ball->Unk80189618(0.0f));
             float fraction = Fraction(0.0f, speed, 2640.0f);
             value = fraction;

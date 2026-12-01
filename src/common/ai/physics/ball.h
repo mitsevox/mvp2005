@@ -203,7 +203,9 @@ float LevelDistance(int level, float t);
 // declared.
 class cBallActor : public cAnimActor {
 public:
-    cBallActor();
+    // kind goes to the cAnimActor base and is kept at +0x44C; a nonzero mode also allocates 120
+    // 0x20-byte objects at +0xBFC and is passed on as the flight model's mode.
+    cBallActor(int kind, int mode);
 
     // True when +0x4E8 is above the scene's frame count scaled by a constant (0x80188EF4).
     bool Unk80188EF4();
@@ -219,7 +221,7 @@ public:
     bool Unk8018B648();
 
     char mPad360[0x2C];     // 0x360 unknown: not read by matched code
-    int mInt38C;            // 0x38C unknown use: the linear chooser compares it with 1
+    int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
 };
 
 #endif
