@@ -130,7 +130,7 @@ public:
     char mPadC[0x3C];           // 0x0C layout not yet read
     int mUnk48;                 // 0x48 how many of mUnk4C are in use
     int mUnk4C[5];              // 0x4C
-    int mUnk60;               // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
+    int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
     char mPad64[0x20];          // 0x64 layout not yet read
 
     cPitcherAI(cAIManager* manager, cScene* scene);
