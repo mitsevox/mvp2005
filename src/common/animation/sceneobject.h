@@ -24,6 +24,9 @@ extern cQuat gIdentityQuat;
 // The zero vector.
 extern const COORD3 gZeroCoord3;
 
+// The zero 2-component vector.
+extern const COORD2 gZeroCoord2;
+
 // An object placed in the world. Code saves and blends its placement through word streams, the
 // recorded poses an animated actor plays back (animactor.h).
 // The class is 8-byte aligned: its 0x9C bytes round up to 0xA0 wherever it is embedded. In progress:
