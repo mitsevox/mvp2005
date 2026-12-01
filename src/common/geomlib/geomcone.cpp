@@ -23,9 +23,7 @@ void GeomCone::CopySphereProperties() {
 void GeomCone::CopyFrom(const GeomCone* src, const COORD4* scale) {
     CopyProperties(src);
     const COORD4& base = src->mLocalBase;
-    COORD4 t;
-    v4set3(&t, v4scale3(base, scale->x), base.w);
-    v4copy(&mLocalBase, t);
+    v4copy(&mLocalBase, GeomVec4(v4scale3(base, scale->x), base.w));
     v4copy(&mLocalAxis, src->mLocalAxis);
     mLength = src->mLength * scale->x;
     SetRadius(0, src->mRadius[0] * scale->y);
@@ -41,9 +39,7 @@ void GeomCone::SetScaled(const Geom* src, const COORD4* scale) {
     GEOM_ASSERT(src->mType == GEOM_CONE);
     const GeomCone* cone = (const GeomCone*)src;
     const COORD4& base = cone->mLocalBase;
-    COORD4 t;
-    v4set3(&t, v4scale3(base, scale->x), base.w);
-    v4copy(&mLocalBase, t);
+    v4copy(&mLocalBase, GeomVec4(v4scale3(base, scale->x), base.w));
     mLength = cone->mLength * scale->x;
     SetRadius(0, cone->mRadius[0] * scale->y);
     SetRadius(1, cone->mRadius[1] * scale->y);

@@ -53,6 +53,13 @@ struct GeomVec4 : public COORD4 {
         z = az;
         w = aw;
     }
+    // The point v with aw as its fourth component.
+    GeomVec4(const COORD3& v, float aw) {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+        w = aw;
+    }
 };
 
 struct GeomVec3 : public COORD3 {
@@ -100,14 +107,6 @@ inline GeomVec3 v4scale3(const COORD4& v, float s) {
     return GeomVec3(v.x * s, v.y * s, v.z * s);
 }
 
-// Sets *r to the point v with w as its fourth component.
-inline void v4set3(COORD4* r, const COORD3& v, float w) {
-    r->x = v.x;
-    r->y = v.y;
-    r->z = v.z;
-    r->w = w;
-}
-
 // An axis-aligned bounding box.
 struct GeomBox {
     COORD4 mMin;  // 0x00
@@ -149,9 +148,13 @@ struct GeomBox {
 // A plane: the points p with n.x*p.x + n.y*p.y + n.z*p.z + d == 0 (a, b, c, d = n.x, n.y, n.z, d).
 struct GeomPlane {
     float a, b, c, d;
-    // Defined out of line (0x8035F4E4, 0x8035F4A4, 0x8035F47C).
+    // Defined out of line (0x8035F4E4, 0x8035F47C).
     GeomPlane();
-    GeomPlane(float a, float b, float c, float d);
+    GeomPlane(float a, float b, float c, float d) {
+        Set(a, b, c, d);
+    }
+    // Sets the four coefficients. Defined out of line (0x8035F4A4).
+    void Set(float a, float b, float c, float d);
     GeomPlane& operator=(const GeomPlane& plane);
 };
 
