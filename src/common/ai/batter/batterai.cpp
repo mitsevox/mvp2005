@@ -73,9 +73,54 @@ void cBatterAI::OnEvent8017B658(int value) {
     mUnkE0.Unk801D801C(value);
 }
 
+// Called by the AI manager's 0x8017E374: runs Unk801C2284, then mUnk8 with the scene, then the
+// CPU batter's part.
+void cBatterAI::Unk801C3330() {
+    Unk801C2284();
+    mUnk8.Unk801D7AC4(mScene);
+    mCPU.Unk801D6108();
+}
+
+// Returns Unk801C34D0's point in a and Unk801C342C's in b (the AI manager and the runner code
+// call it).
+void cBatterAI::Unk801C33B0(COORD3* a, COORD3* b) {
+    *a = Unk801C34D0();
+    *b = Unk801C342C();
+}
+
 // Moves the batter AI to state; in a scene of kind 2, state 9 becomes 0.
 void cBatterAI::SetState(int state) {
     if (mScene->mMode == 2 && state == 9)
         state = 0;
     mState = state;
+}
+
+// Returns the first point of mUnk29C[1].
+COORD3 cBatterAI::Unk801C34D0() {
+    return mUnk29C[1].mA;
+}
+
+// Unk801C34F4's value plus 2.
+float cBatterAI::Unk801C36AC() {
+    const float offset = 2.0f;
+    float value = Unk801C34F4();
+    return value + offset;
+}
+
+// Sorts mUnk144: 0 when it is at least 1, 2 when it is at most -1, otherwise 1.
+int cBatterAI::Unk801C3E28() {
+    if (mUnk144 >= 1.0f)
+        return 0;
+    if (mUnk144 <= -1.0f)
+        return 2;
+    return 1;
+}
+
+// The state machine's step in state 6 (fn_801C4530): nothing.
+void cBatterAI::Unk801C53D8() {
+}
+
+// The state machine's step in state 5 (fn_801C4530): Unk801C4F98.
+void cBatterAI::Unk801C53DC() {
+    Unk801C4F98();
 }

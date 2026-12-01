@@ -18,6 +18,7 @@ public:
     void Update();
     // Unread; named for their caller: cBatterAI::OnEvent8017B4F8 calls Unk801D5CBC.
     void Unk801D5CBC();
+    void Unk801D6108();
 };
 
 // One named weight in cBatterTunable. A weight with no name is unused.
