@@ -62,6 +62,8 @@ class cBallFlight;
 class cBallPose {
 public:
     cBallPose() : mOrientation(gIdentityQuat), mPosition(gZeroCoord3), mUnk1C(0) {}
+    // Moves the pose to position; mUnk1C becomes 3, as Reset leaves it.
+    void SetPosition(const COORD3& position) { mPosition = position; mUnk1C = 3; }
 
     cQuat mOrientation;  // 0x00
     COORD3 mPosition;    // 0x10
@@ -88,6 +90,9 @@ public:
     cBallState(cBallFlight* flight);
     // Back to the starting values, owned by flight.
     void Reset(cBallFlight* flight);
+    // Called right after mUnk40 and mUnk4C are set. Both are empty in this build.
+    void OnSetUnk40();
+    void OnSetUnk4C();
 
     cBallFlight* mFlight;       // 0x00
     cBallPose mPose;            // 0x04
@@ -154,6 +159,10 @@ public:
     // Copies the state at 0xA34 to 0x58, zeroes 0x44..0x54 and rebuilds 0xAB4 with that state's
     // mUnk24 as its kind.
     void Reset();
+    // Fills the state at 0xA34: Reset, then the pose, the vectors, mUnk24 and mUnk5C from the
+    // arguments (position also goes to mUnk28).
+    void SetStart(const COORD3& position, const COORD3& unk34, const COORD3& unk40,
+                  const COORD3& unk4C, const cQuat& orientation, int unk24, float unk5C);
 
     cAnimActor* mActor;                 // 0x00
     char mPad04[0x24];                  // 0x04 unknown: not read by matched code
