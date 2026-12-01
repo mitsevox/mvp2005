@@ -192,7 +192,7 @@ void cOutfieldStrategyCoords::Register()
     RegisterCoords();
 }
 
-void cOutfieldStrategyCoords::Slot6()
+void cOutfieldStrategyCoords::Slot8()
 {
     for (int i = 0; i < NUM_OUTFIELDERS; i++) {
         mState[i].mUnkC = 0;

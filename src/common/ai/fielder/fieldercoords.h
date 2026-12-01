@@ -96,11 +96,11 @@ struct OutfieldSpot {
 };
 
 // Per-outfielder values the record keeps beside its spots; not registered. In progress: only the
-// constructor and Slot6 touch them in matched code, so what they hold is unknown.
+// constructor and Slot8 touch them in matched code, so what they hold is unknown.
 struct OutfieldSpotState {
     COORD3 mUnk0;  // 0 on construction
-    int mUnkC;     // 0 on construction and on Slot6
-    int mUnk10;    // 2 on construction and on Slot6
+    int mUnkC;     // 0 on construction and on Slot8
+    int mUnk10;    // 2 on construction and on Slot8
 };
 
 // Where each outfielder stands for one alignment, filed under "osc": depth and angle.
@@ -116,7 +116,7 @@ public:
     virtual unsigned int GetTypeId() { return 0xEAB27FC1; }
     virtual cTunables* Create();
     // Puts each outfielder's mUnkC and mUnk10 back to their starting values.
-    virtual void Slot6();
+    virtual void Slot8();
 
     static const char* ClassName() { return sClassName; }
     // The record registered under name.
