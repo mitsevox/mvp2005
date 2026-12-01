@@ -110,6 +110,13 @@ rcmp (EA's movie and audio player, four libraries from one tree): 13 files, with
 provisional edges, placed from UEFA's map; FIFA 2005's map confirms some of them (each row says
 which).
 
+EA SND (libsndgcz.a): 55 more files beside the 16 imported from nfsmw, with 75 exact and 35
+provisional edges, each placed by both maps at the same addresses. The maps give no directory, so
+these sit in snd/ rather than nfsmw's snd/cmn/. Ten checked map objects are left out: six are the
+imported files themselves; sstrmdry.o and sstvol.o claim the same identical code; the maps disagree
+on where ssys.o starts; and the maps' smemcpy.o matches realcore's memcopy.cpp at 0x803FFA60, not
+SND's own copy, which the import already placed at 0x803A8BDC.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:

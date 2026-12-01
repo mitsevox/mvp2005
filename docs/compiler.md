@@ -231,6 +231,10 @@ rcmpav; rcmp and rcmpvd are assumed to share it (the `compiler` row for `rcmp` h
 
 `-O3` inlines the bit skip into its same-file caller (`bl` at 0x80390584).
 
+**EA SND (2026-12-01):** the flags come from the nfsmw import, whose 16 files compile byte-exact
+with `cflags_snd`. The 55 SND files split from the maps on 2026-12-01 are assumed to share them
+(the `compiler` row for `snd`); none of them has been compiled yet.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
