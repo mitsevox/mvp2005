@@ -20,7 +20,7 @@ public:
         mActive = 0;
     }
 
-    // Starts it at the frames in seconds, at 60 frames a second.
+    // Starts it with the given seconds as frames, at 60 frames a second.
     void Start(float seconds) {
         mActive = 1;
         mCount = (int)(seconds * 60.0f);

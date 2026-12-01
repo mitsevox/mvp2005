@@ -54,7 +54,7 @@ public:
 class cStealRecord {
 public:
     int mUnk0;          // 0x00 unknown use: only cleared
-    int mNotified;      // 0x04 nonzero once the steal message went out
+    int mNotified;      // 0x04 nonzero once message 0x5E went to the scene for this runner
     cPlayer* mRunner;   // 0x08 the runner once they break; 0 before
     int mUnkC;          // 0x0C unknown use: -1 when clear
     cCountdown mDelay;  // 0x10 the jump: frames from the windup until the runner may break
@@ -71,8 +71,8 @@ public:
 
 // The runners stealing on this pitch (0x6C bytes, at +0x124 of the runner AI's private object): at
 // the windup each runner rolls a jump delay; once it runs out a runner who goes is recorded here and
-// the defense is told. Records are indexed by slot - 9; the batter-runner's (0) is cleared only when
-// built. The class name is ours.
+// a message (0x5E) goes to the scene. Records are indexed by slot - 9; the batter-runner's (0) is
+// cleared only when built. The class name is ours.
 class cSteals {
 public:
     cScene* mScene;              // 0x00 the scene the runners play in
@@ -130,7 +130,7 @@ public:
     cSteals mSteals;               // 0x124
     cRunAssignments mRunAssignments;  // 0x190
     char mPad1CC[0x20];            // 0x1CC a sub-object, not written yet
-    cScene* mScene;              // 0x1EC the scene the runners play in
+    cScene* mScene;                // 0x1EC the scene the runners play in
     char mPad1F0[0x278];           // 0x1F0 layout unknown
     cRunAttrib mRunAttrib;         // 0x468
     char mPad4BC[0x88];            // 0x4BC layout unknown
