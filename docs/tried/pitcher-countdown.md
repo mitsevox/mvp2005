@@ -4,8 +4,9 @@
 constructor (0x8022F17C) and Reset (0x8022F264) are identical with that form.
 
 cCountdown is 8 bytes, {active, count}. Pitcher's code starts it with active 1 and count
-(int)(seconds * rate). Every use in pitcher and runner (8 sites) counts it down as
-`if (IsActive() == 1 && count > 0) count--;`, with IsActive called out of line. Every holder
+(int)(seconds * rate). All 5 IsActive calls (0x80234FE8 in pitcher; 0x80264EB8, 0x802653D4,
+0x802653FC and 0x8026807C in runner) count it down as `if (IsActive() == 1 && count > 0)
+count--;`, with IsActive called out of line. Every holder
 calls the zeroing constructor out of line: the pitcher state's constructor (0x8022F1B0), runner's
 private object (0x8025CEA4, 0x8025CEAC), and the runner's 0x18-byte record, whose pooled implicit
 constructor fn_8035E4D8 calls it for +0x10.

@@ -20,12 +20,6 @@ public:
         mActive = 0;
     }
 
-    // Counts one frame down while running.
-    void Update() {
-        if (IsActive() == 1 && mCount > 0)
-            mCount--;
-    }
-
     int mActive;  // 0x0 1 while running
     int mCount;   // 0x4 frames left
 };
