@@ -105,6 +105,13 @@ written out, both sizes match, and geomray links byte-identical. Every function 
 geomgroup and geomray compiles to the same code with and without the flag (trial.py), so it is
 added to `cflags_game_os`.
 
+The flag is a model, not EA's switch. EA built geomlib as one translation unit: the library has one
+static initializer, after its last file (0x802F3A90); GeomSphere's destructor and Clone sit after it
+too; unreferenced GeomRay-constructor constants follow (0x805E5910); and the header assert paths
+appear once for the whole library. One unit writes its out-of-line inline copies once, at its end,
+so no single file's range holds them. Separate objects with the flag put the same bytes in each
+file's range (evidence.tsv, compiler row).
+
 **EAGL (2026-09-30, `eagl/viewport.cpp`, EA's graphics library `libeaglSNz.a`):** its two exact
 functions, `ViewPort::SetPerspective` and `ViewPort::IsSphereInView`, give the same result under
 each flag set, in one translation unit (report.json, per function):
