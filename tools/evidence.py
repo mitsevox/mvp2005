@@ -5,7 +5,8 @@
 
 Each row has eight tab-separated columns; addresses are `0x` plus eight upper-case hex digits or
 `-`, with an exclusive end after the start; kinds and origins come from the lists below; edge
-claims (start_boundary, end_boundary) other than `-` appear only on function, data, unit, assembly and linker rows."""
+claims (start_boundary, end_boundary) other than `-` appear only on function, data, unit, assembly and linker rows;
+no two rows share kind, start, end and subject (the file merges with git's union driver, .gitattributes)."""
 from pathlib import Path
 import re
 import sys
@@ -30,7 +31,11 @@ def check_text(text,name='evidence.tsv'):
     if lines and lines[-1]=='':lines.pop()
     else:problems.append('%s: no newline at end of file'%name)
     if not lines or lines[0].split('\t')!=COLUMNS:return problems+['%s: header row differs from %s'%(name,'\t'.join(COLUMNS))]
+    first={}
     for number,line in enumerate(lines[1:],2):
+        key=tuple(line.split('\t')[:4])
+        if key in first:problems.append('%s:%d: same kind, start, end and subject as line %d (one row per record; a union merge keeps both sides of an edited row)'%(name,number,first[key]))
+        else:first[key]=number
         where='%s:%d: '%(name,number);cells=line.split('\t')
         if len(cells)!=len(COLUMNS):problems.append(where+'%d columns, expected %d'%(len(cells),len(COLUMNS)));continue
         kind,start,end,subject,origin,start_edge,end_edge,evidence=cells

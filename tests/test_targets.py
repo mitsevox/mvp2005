@@ -306,6 +306,9 @@ class Targets(unittest.TestCase):
                             ('name\t-\t-\tx\tinferred\t-\t-','7 columns')):
             with self.subTest(row=row):self.assertTrue(any(message in p for p in check_text(header+row+'\n')),check_text(header+row+'\n'))
         self.assertTrue(any('header row' in p for p in check_text('kind\tstart\n')))
+        # A union merge of two branches that edited one row leaves both versions.
+        edited=good+'function\t0x80000000\t0x80000010\tfn_80000000\ttarget\texact\texact\tdtk extent, end read\n'
+        self.assertTrue(any('same kind, start, end and subject as line 2' in p for p in check_text(edited)),check_text(edited))
 
     def test_credits_line_and_overrides_are_checked(self):
         self.assertEqual(credits_line('## Scope\n\nCredits: @alice, bob\n'),['alice','bob'])

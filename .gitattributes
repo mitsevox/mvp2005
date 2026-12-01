@@ -12,3 +12,9 @@
 # Toolkit inputs and evidence records are written with LF
 config/**/*.txt  text eol=lf
 config/**/*.tsv  text eol=lf
+
+# Evidence rows are appended by parallel PRs: a local merge keeps both sides instead of
+# conflicting. tools/evidence.py fails on two rows with the same kind, start, end and subject,
+# which is what a union merge leaves when two branches edit one row. GitHub's own merge and
+# update-branch button ignore merge drivers, so this helps only merges made with git.
+config/*/evidence.tsv merge=union
