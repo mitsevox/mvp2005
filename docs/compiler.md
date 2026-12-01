@@ -273,9 +273,9 @@ Without `-ffast-math` the compare against a constant branches the other way roun
 inverted form (`!(x <= 0.0f)`) matches, which is not how anyone writes it. `-ffloat-store` comes from `fn_80215E94`, which homes its float locals on the stack and
 reads the distance sum straight back after storing it (0x80215F24); a scratch form does the same
 only with the flag (0x38 frame; 0x28 without). `-G0`: 0 `@sda21` references, while the object
-reads 4-byte `.data` globals with `lis`. Until the per-object `extra_cflags` on `GameObject` lands,
-configure.py still builds the fielder with the shared placeholder (no fielder source exists yet, so
-nothing is compiled with it). The `compiler` row has the details.
+reads 4-byte `.data` globals with `lis`. configure.py gets `-ffast-math` when the shared gameplay
+flags take it (PR #91, the ai object); until then no fielder source exists, so nothing is built
+with the old placeholder. The `compiler` row has the details.
 
 ## What this means for the build
 
