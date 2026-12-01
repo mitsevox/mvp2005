@@ -262,8 +262,8 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
 **AI, physics, umpire and team (2026-12-01, `common/ai/ai_all.cpp`):** measured
-`-Os -G0 -ffloat-store -ffast-math`: geomlib's flags plus `-ffast-math`, which the object adds with
-`GameObject(..., extra_cflags=["-ffast-math"])` on top of the shared `GameLib "gameplay"` flags.
+`-Os -G0 -ffloat-store -ffast-math`: geomlib's flags plus `-ffast-math`, the same set the other
+gameplay objects measure; it reaches the object through the shared `cflags_game_os`.
 Six functions from physics/ball.cpp, scratch sources, relocations masked, instructions alike:
 
 | Function | all four | no `-ffast-math` | no `-ffloat-store` | `-O2` | `-O3` | `-O1` |
