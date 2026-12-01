@@ -392,8 +392,8 @@ cflags_realgraph = ["-O2"]
 cflags_vp6 = ["-O2"]
 # EA's movie and audio player libraries (librcmpz.a, librcmpavz.a, librcmpvdz.a, librcmpdecoderz.a,
 # one source tree) were built apart from the game: -O2 with small data on, without -ffloat-store or
-# -fno-strength-reduce, measured on rcmpdecoder and rcmpav; rcmp and rcmpvd are assumed to share
-# them (docs/compiler.md "rcmp").
+# -fno-strength-reduce, measured on rcmpdecoder and rcmpav; rcmp rules out -O3 itself, and the
+# rest of rcmp's flags and all of rcmpvd's are assumed to be the same (docs/compiler.md "rcmp").
 cflags_rcmp = ["-O2"]
 # EA's memory card library (librealmemcardz.a, its own package beside realcore) was built apart from
 # the game: small data on, measured on memcard_memvectors.cpp; -O2 and the rest are assumed from
