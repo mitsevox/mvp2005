@@ -15,6 +15,8 @@ class cParsable;
 class cTunables {
 public:
     cTunables(unsigned int typeId);
+    // The same with the class name, which it hashes for the type id (0x8037B3AC).
+    cTunables(const char* name);
     virtual ~cTunables();
 
     // Lists the class's members, with their ranges and defaults, through the Add calls below.
