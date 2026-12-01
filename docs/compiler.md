@@ -260,27 +260,6 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
-**Player AI (2026-12-01, `common/ai/player/player_all.cpp`):** `-Os -G0 -ffloat-store
--ffast-math`: geomlib's flags plus `-ffast-math`, the same set the fielder and runner objects
-measure. Scratch sources, instructions alike over the target's (local branch targets
-function-relative):
-
-| Function | `-Os -G0 -ffloat-store -ffast-math` | `-Os -G0 -ffast-math` | `-Os -G0 -ffloat-store` | `-O2 -G0 -ffloat-store -ffast-math` | `-O3 -G0 -ffloat-store -ffast-math` | `-O2 ... -fno-strength-reduce` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `fn_802502D0` (float member test) | 26/26 | 26/26 | 23/26 | 20/26 | 20/26 | 20/26 |
-| `fn_8024A550` (rescale on change) | 13/13 | 5/13 | 13/13 | 13/13 | 13/13 | 13/13 |
-| `fn_80248FC8` (switch over floats) | 25/25 | 5/25 | 25/25 | 25/25 | 25/25 | 25/25 |
-| `fn_8023C4A8` (clear loop) | 7/7 | 7/7 | 7/7 | 3/7 | 3/7 | 1/7 |
-| `fn_8023C18C` (table search) | 19/19 | 19/19 | 19/19 | 10/19 | 10/19 | 6/19 |
-
-`fn_8023C18C`'s 19/19 is identical apart from the table's symbol name (the scratch names it, the
-target has `lbl_805D9E50`). Without `-ffast-math` a plain `<` between floats branches with `bge`
-where the target has `cror` + `bso`. Without `-ffloat-store` the float argument and result are not
-homed on the stack. `-G0`: 0 `@sda21` references, and `fn_80256F28` reads a 4-byte global with
-`lis`; without `-G0` the same read is one r13-relative load. Until the per-object `extra_cflags`
-on `GameObject` lands, configure.py builds the player object with the shared placeholder (no
-player source exists yet, so nothing is compiled with it). The `compiler` row has the details.
-
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
