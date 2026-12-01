@@ -42,7 +42,7 @@ public:
         v4copy(&mLocalStart, start);
         v4copy(&mLocalDir, dir);
         mRadius = radius;
-        if (!(maxLength <= 0.00001f)) {
+        if (maxLength > 0.00001f) {
             mMaxLength = maxLength;
             mInvMaxLength = 1.0f / maxLength;
         } else {

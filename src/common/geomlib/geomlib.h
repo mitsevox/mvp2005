@@ -138,12 +138,12 @@ struct GeomBox {
 
     // Grows the box to enclose box.
     void Enclose(const GeomBox& box) {
-        if (!(mMin.x <= box.mMin.x)) mMin.x = box.mMin.x;
-        if (!(mMin.y <= box.mMin.y)) mMin.y = box.mMin.y;
-        if (!(mMin.z <= box.mMin.z)) mMin.z = box.mMin.z;
-        if (!(mMax.x >= box.mMax.x)) mMax.x = box.mMax.x;
-        if (!(mMax.y >= box.mMax.y)) mMax.y = box.mMax.y;
-        if (!(mMax.z >= box.mMax.z)) mMax.z = box.mMax.z;
+        if (mMin.x > box.mMin.x) mMin.x = box.mMin.x;
+        if (mMin.y > box.mMin.y) mMin.y = box.mMin.y;
+        if (mMin.z > box.mMin.z) mMin.z = box.mMin.z;
+        if (mMax.x < box.mMax.x) mMax.x = box.mMax.x;
+        if (mMax.y < box.mMax.y) mMax.y = box.mMax.y;
+        if (mMax.z < box.mMax.z) mMax.z = box.mMax.z;
     }
 
     // Sets the box to the one around a sphere (w is left as it was).
@@ -158,12 +158,12 @@ struct GeomBox {
 
     // Grows the box to enclose the point p. The same compare form as Enclose.
     void EnclosePoint(const COORD4& p) {
-        if (!(mMin.x <= p.x)) mMin.x = p.x;
-        if (!(mMin.y <= p.y)) mMin.y = p.y;
-        if (!(mMin.z <= p.z)) mMin.z = p.z;
-        if (!(mMax.x >= p.x)) mMax.x = p.x;
-        if (!(mMax.y >= p.y)) mMax.y = p.y;
-        if (!(mMax.z >= p.z)) mMax.z = p.z;
+        if (mMin.x > p.x) mMin.x = p.x;
+        if (mMin.y > p.y) mMin.y = p.y;
+        if (mMin.z > p.z) mMin.z = p.z;
+        if (mMax.x < p.x) mMax.x = p.x;
+        if (mMax.y < p.y) mMax.y = p.y;
+        if (mMax.z < p.z) mMax.z = p.z;
     }
 
     // Grows the box by d on every side.
@@ -178,12 +178,12 @@ struct GeomBox {
 
     // Grows the box to enclose a sphere. The same compare form as Enclose.
     void EncloseSphere(const COORD4& centre, float radius) {
-        if (!(mMin.x <= centre.x - radius)) mMin.x = centre.x - radius;
-        if (!(mMin.y <= centre.y - radius)) mMin.y = centre.y - radius;
-        if (!(mMin.z <= centre.z - radius)) mMin.z = centre.z - radius;
-        if (!(mMax.x >= centre.x + radius)) mMax.x = centre.x + radius;
-        if (!(mMax.y >= centre.y + radius)) mMax.y = centre.y + radius;
-        if (!(mMax.z >= centre.z + radius)) mMax.z = centre.z + radius;
+        if (mMin.x > centre.x - radius) mMin.x = centre.x - radius;
+        if (mMin.y > centre.y - radius) mMin.y = centre.y - radius;
+        if (mMin.z > centre.z - radius) mMin.z = centre.z - radius;
+        if (mMax.x < centre.x + radius) mMax.x = centre.x + radius;
+        if (mMax.y < centre.y + radius) mMax.y = centre.y + radius;
+        if (mMax.z < centre.z + radius) mMax.z = centre.z + radius;
     }
 };
 

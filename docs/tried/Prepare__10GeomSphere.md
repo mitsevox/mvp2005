@@ -16,7 +16,8 @@ stores in the branch (through r28).
 - the radius by `const float&` (88.2), the reach by `const float&` (86.9);
 - a local `float radius = mRadius` in Prepare (80.4); `this->mRadius` in Prepare or in Set (same
   99.1);
-- `maxLength > 0.00001f` in place of `!(maxLength <= 0.00001f)` (96.8).
+- `maxLength > 0.00001f` in place of `!(maxLength <= 0.00001f)` (96.8 without `-ffast-math`;
+  with it, the plain form is what the source uses, and the radius store is unchanged, still 99.9).
 
 **What is left.** In the target, the address of the radius store folds into the sphere's pointer
 the way the `v4copy` destinations (`&mLocalStart`, `&mLocalDir`) do, so in EA's form the store
