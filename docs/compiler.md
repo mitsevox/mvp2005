@@ -162,13 +162,21 @@ Two build rules came with it (`GameObject` in `configure.py`):
   its own (an implicit constructor or destructor, an inline it emits out of line) goes in a weak
   `.gnu.linkonce.t.<mangled name>` section; ProDG 3.9.3 at `-Os` gives `_._5Inner` and `__5Inner`
   for a class with an implicit destructor and constructor. ngcld kept one copy of each in a pool
-  after the game code's `.text`, not in the object that uses it: the pitcher AI's base-class
-  constructor is `fn_8035AB00` (it only stores the base vtable 0x80660620, and five gameplay
-  objects call it), and its pitcher state object's destructor is `fn_8035DC4C` (it destroys an
-  array of members, then calls operator delete). The pool's extent is not mapped yet.
-  `tools/linkonce_data.py` treats these sections like the vtables: the object keeps a reference,
-  and the asm's copy, named by its mangled name in `symbols.txt`, is what links. Each gameplay
-  thread names only the pool entries of its own classes.
+  at the end of the game code's `.text`: after the last game static initializer ends (0x80341478)
+  and before EA's libraries, whose first static-init end is 0x803666C0. The pitcher AI's
+  base-class constructor is `fn_8035AB00` (it only stores the base vtable 0x80660620, and five
+  gameplay objects call it), its pitcher state object's destructor is `fn_8035DC4C` (it destroys
+  an array of members, then calls operator delete), and `fn_8035E47C` asserts with
+  `runassignment.h`'s path, an inline from a game header. Exactly where the pool ends is not
+  mapped: that stretch also holds other code. `tools/linkonce_data.py` treats these sections like
+  the vtables: the object keeps a reference, and the asm's copy, named by its mangled name in
+  `symbols.txt`, is what links. **The build does not check the dropped copy:** the game links the
+  asm's, so main.dol: OK and objdiff say nothing about it, and a wrong member layout in our
+  headers would pass them. So `linkonce_data.py` diffs each dropped function against the
+  original's bytes at its `symbols.txt` address first (instructions compared, the fields
+  relocations fill masked, their targets not compared). It prints a difference, or a function
+  `symbols.txt` does not name yet; for a Matching unit (`--strict`, passed by `GameObject`) either
+  fails the build. Each gameplay thread names only the pool entries of its own classes.
 
 **realcore (2026-12-01, EA's base libraries `librealmathz.a`, `librealsystemz.a`, `librealfilez.a`,
 `librealmemz.a`, `librealcodecz.a`, `librealstdz.a`):**
