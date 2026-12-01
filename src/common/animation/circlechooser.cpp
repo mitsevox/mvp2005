@@ -8,13 +8,6 @@
 // In progress: cCircleChooser::sName ("cCircleChooser", 0x8061E66C) belongs here; the object's
 // .data is not split yet, so its definition waits for that split.
 
-// The angle from b to a, in radians, brought into -pi to pi.
-static inline float AngleBetween(float a, float b) {
-    float d = a - b;
-    d -= (float)floor(d * 0.15915494f + 0.5f) * 6.2831855f;
-    return d;
-}
-
 cCircleList::cCircleList() {
     mCount = 0;
     mResolved = 0;

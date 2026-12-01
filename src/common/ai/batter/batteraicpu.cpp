@@ -43,6 +43,30 @@ int cBatterAICPU::Unk801D0C30()
     return 1;
 }
 
+// With mUnk38 and mUnk44.mUnk14 set: flag when mUnk44.mUnk1C is set, otherwise whether
+// mUnk44.mUnk18 frames have passed since frame a. 0 when either is clear.
+int cBatterAICPU::Unk801D5914(int a, int flag)
+{
+    if (mUnk38 && mUnk44.mUnk14) {
+        if (mUnk44.mUnk1C) {
+            if (flag)
+                return 1;
+            return 0;
+        }
+        return a + mUnk44.mUnk18 < mScene->mFrameCount;
+    }
+    return 0;
+}
+
+// With mUnk44.mUnk20 set, whether the scene's time in seconds (its frames at 60 Hz) has passed
+// mUnk44.mUnk24.
+int cBatterAICPU::Unk801D5974()
+{
+    if (mUnk44.mUnk20 && mUnk44.mUnk24 < mScene->mFrameCount * (1.0f / 60.0f))
+        return 1;
+    return 0;
+}
+
 // Returns the two floats at 0xC and 0x10 of mUnk44 in a and b.
 void cBatterAICPU::Unk801D5A50(float* a, float* b)
 {
@@ -88,6 +112,15 @@ void cBatterAICPU::Unk801D5CF0()
 {
     mUnk3C = 0;
     mUnk40 = 0;
+}
+
+// Clears mUnk38 and mUnk44 when the scene's mMode is set; cBatterAI's 0x801C2A40 calls it.
+void cBatterAICPU::Unk801D5F2C()
+{
+    if (mScene->mMode) {
+        mUnk38 = 0;
+        mUnk44.Clear();
+    }
 }
 
 // Clears mUnk44's first and third words.

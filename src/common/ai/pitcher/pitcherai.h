@@ -127,7 +127,9 @@ class cPitcherAI : public cAIBase {
 public:
     cPitcherAIState* mState;    // 0x04
     cAIManager* mManager;       // 0x08
-    char mPadC[0x54];           // 0x0C layout not yet read
+    char mPadC[0x3C];           // 0x0C layout not yet read
+    int mUnk48;                 // 0x48 how many of mUnk4C are in use
+    int mUnk4C[5];              // 0x4C
     int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
     char mPad64[0x20];          // 0x64 layout not yet read
 
@@ -151,6 +153,9 @@ public:
     bool IsExtremeTargetIn();
     int GetUnk430();
     void SetUnk60(int value);
+    int GetUnk18();
+    void SetUnk18();
+    void ClearUnk18();
     COORD2 GetPitchTarget();
     COORD2 GetUnk20();
     COORD2 GetAim();
@@ -158,6 +163,8 @@ public:
     float GetAccuracy();
     float GetEffectiveness();
     int GetUnkC();
+    int GetUnk4C(int unused, int index);
+    int FindUnk4C(int unused, int value);
     cScene* GetScene();
 };
 

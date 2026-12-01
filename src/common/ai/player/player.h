@@ -667,6 +667,11 @@ public:
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
+    // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
+    // player itself.
+    void Unk8024D178(cPlayer* player);
+    // Copies point to +0x8F8 (0x8024D1A4).
+    void Unk8024D1A4(const COORD3& point);
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
@@ -727,7 +732,7 @@ public:
     float mFloat90C;            // 0x90C unknown use: 0 after Init
     int mInt910;                // 0x910 unknown use: 0 after Init
     int mInt914;                // 0x914 unknown use: 0 after Init
-    int mInt918;                // 0x918 unknown use: 0 after Init
+    cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; Unk8024D178 sets it
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
     int mInt928;                // 0x928 unknown use: 0 after Init
     int mInt92C;                // 0x92C unknown use: 15 after Init
