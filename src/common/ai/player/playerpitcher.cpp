@@ -1,0 +1,60 @@
+// playerpitcher.cpp: cPlayerPitcher, the player's pitching part (player.h).
+// File: EA's path string "/mvp2004/source/common/ai/player/playerpitcher.cpp" (asserts' __FILE__),
+// the last of the player object's files in path order (docs/filemap.md). Built inside
+// player_all.cpp. Its start is open; its first __FILE__ reference is at 0x80252A94.
+#include "common/ai/player/player.h"
+
+// Unknown; ai_all code (0x801C0478): finds one tunables record by its name hash.
+void* Unk801C0478();
+
+void cPlayerPitcher::Reset()
+{
+    mInt3C = -1;
+    mPitchingSignature = 0;
+    mFloat28 = 0.0f;
+    mFloat24 = 0.0f;
+    mFloat0C = 0.0f;
+    mFloat20 = 0.0f;
+    mFloat1C = 0.0f;
+    mFloat18 = 0.0f;
+    mFloat14 = 0.0f;
+    mFloat10 = 0.0f;
+    mFloat2C = 0.0f;
+    mFlag44_0 = 0;
+    mFlag44_1 = 0;
+    mFlag44_2 = 0;
+    mInt30 = 0;
+    mInt34 = 0;
+    mInt40 = 0;
+    mInt38 = 0;
+    mInt50 = 0;
+    mInt48 = Unk80253100(0xF);
+    mInt4C = Unk80253100(0xFF);
+}
+
+void cPlayerPart58C::Reset()
+{
+    mFloat14 = 0.0f;
+    mFlag04_0 = 0;
+    mFlag04_1 = 0;
+    mFlag04_2 = 0;
+    mFlag04_3 = 0;
+    mFloat0C = 0.0f;
+    mFloat08 = 0.0f;
+    mFloat48 = 0.0f;
+    mFloat18 = 0.0f;
+    mInt1C = -1;
+    mInt20 = 0;
+    mInt10 = -1;
+    mInt24 = 0;
+    mInt3C = -1;
+    mInt38 = -1;
+    mInt34 = -1;
+    mInt28 = 26;
+    mInt30 = -1;
+    mInt2C = -1;
+    mInt40 = -1;
+    mInt44 = 0;
+    mFloat4C = 1.0f;
+    mTunables50 = Unk801C0478();
+}

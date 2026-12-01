@@ -114,6 +114,7 @@ public:
     void Restart();
     bool UseStretch();
     COORD2 GetUnk28();
+    bool IsWithin(const COORD2* v, float range);
     int GetUnk430();
     void SetUnk60(int value);
 };
