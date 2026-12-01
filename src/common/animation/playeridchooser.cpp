@@ -121,9 +121,9 @@ int ICommonPlayerID::Choose(cChoice* choice, cChooseContext* context, int a, int
                 asset = PickDefault(player->mScene, count);
         }
     } else {
-        choice->mKind = count;
+        choice->mKind = 0;
         asset = 0;
-        playerID = count;
+        playerID = 0;
     }
     choice->mAsset = asset;
     choice->mBlend = 1.0f;
@@ -273,7 +273,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
             asset = list->Get(signature);
         }
     } else {
-        choice->mKind = count;
+        choice->mKind = 0;
         asset = 0;
     }
     choice->mAsset = asset;

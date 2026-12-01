@@ -48,10 +48,6 @@ public:
     char mPad48C[0xFC];          // 0x48C not read here
     cPlayerRatings mRatings;     // 0x588
     char mPad589[0x67];          // 0x589 not read here
-
-    // The player's own signature id for celebrations, for the few players who have one
-    // (0x8024D9A0, player code); false for the rest.
-    bool GetSpecialSignature(int* signature);
 };
 
 // The player as the choosers read it. In progress: see cPlayerChooserView. Its own members start
@@ -66,6 +62,10 @@ public:
     char mPad720[0x42C];         // 0x720 not read here
     int mFixedBattingSignature;  // 0xB4C the batting signature id when the scene's kind is 1
     int mFixedPitchingSignature; // 0xB50 the pitching signature id when the scene's kind is 1
+
+    // The player's own signature id for celebrations, for the few players who have one
+    // (0x8024D9A0, player code); false for the rest.
+    bool GetSpecialSignature(int* signature);
 };
 
 class cAnimClip;

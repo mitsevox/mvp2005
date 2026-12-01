@@ -11,7 +11,9 @@ allocation and one common subexpression differ:
 - no `weights` pointer: count and every call through `mWeights` (67.8);
 - the pointer declared inside the loop only (67.8);
 - a `cAssetWeightList&` instead of the pointer (81.5);
-- every call through the pointer, none through `mWeights` (81.5).
+- the later Get and Find calls through `mWeights` while the loop uses the pointer (81.5).
+
+**Committed form:** every call through the `weights` pointer (81.5), one form for all uses (accuracy review, #109).
 
 **Not tried yet:** the summing loop as an inline cAssetWeightList or cRandom member (the
 target's separate address for the later calls suggests a second scope); `same` and `first`
