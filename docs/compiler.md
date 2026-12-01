@@ -175,6 +175,23 @@ for all 30 functions (BuildRotate comes out first, then the four held back); wit
 defined before them (the order of their addresses, #61's) BuildRotate's identity path is not
 exact and BuildIdentity comes out after BuildRotate instead.
 
+**EAGL viewport.cpp (2026-12-01):** viewport.o is built the same way. ReBegin's body is EndView
+inlined on its viewport followed by a call to BeginView, and EndView's out-of-line copy comes just
+before it. Whole file, 15 written functions (the static initializer and global constructor left
+out), `tools/match/trial.py` per function:
+
+| Flags | Exact |
+| --- | ---: |
+| `-O3 -G0` (`cflags_eagl_inline`) | 15/15 |
+| `-O2 -G0 -finline-functions` | 15/15 |
+| `-O2 -G0` (`cflags_eagl`) | 14/15 (ReBegin) |
+| `-O3` | 13/15 |
+| `-Os -G0` | 9/15 |
+| `-O3 -G0 -ffloat-store` | 8/15 |
+
+So of the EAGL files measured, transform.o and viewport.o were built with automatic inlining and
+profiler_cmn.o without.
+
 GCC's pass dumps help find why a function differs: `tools/prodg_cc.py` passes `-dr -dc -dN -dS -dg
 -dR` through (initial RTL, combine, regmove, first scheduling, allocation, second scheduling) and
 the object comes out byte-identical. They showed why SetPerspective needed `DegToRad` inlined:
