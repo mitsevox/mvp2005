@@ -135,6 +135,7 @@ public:
     void UpdateState6();
     void UpdateState5();
     void Unk801CE9CC();
+    void Unk801CE9D8();
     void Unk801D0288();
 };
 

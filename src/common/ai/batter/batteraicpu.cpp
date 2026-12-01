@@ -8,8 +8,29 @@
 // sets to HashString("batterai", 0).
 #include "common/ai/batter/batteraicpu.h"
 #include "common/ai/batter/batterai.h"
+#include "common/ai/scenes/scene.h"
 #include <stdio.h>
 #include <string.h>
+
+// Built by the cBatterAI constructor: no batter AI or scene yet.
+cBatterAICPU::cBatterAICPU()
+{
+    mBatterAI = 0;
+    mScene = 0;
+    mUnk38 = 0;
+    Unk801D5CF0();
+}
+
+// cBatterAI::Init's call: keeps the batter AI and the scene, and the scene's mUnk700.
+void cBatterAICPU::Unk801D03FC(cBatterAI* batterAI, cScene* scene)
+{
+    mBatterAI = batterAI;
+    mScene = scene;
+    mUnk34 = scene->mUnk700;
+    mUnk38 = 0;
+    mUnk28 = 0;
+    Unk801D5CF0();
+}
 
 // Does nothing; cBatterAI's 0x801C2544 calls it.
 void cBatterAICPU::Unk801D043C()
@@ -47,6 +68,12 @@ void cBatterAICPU::Unk801D5C7C()
 {
     mUnk38 = 0;
     mUnk44.Clear();
+}
+
+// Runs Unk801D5D00 (cBatterAI::OnEvent8017B4F8's call).
+void cBatterAICPU::Unk801D5CBC()
+{
+    Unk801D5D00();
 }
 
 // Returns mUnk3C in a and mUnk40 in b.
