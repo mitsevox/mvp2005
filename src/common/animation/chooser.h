@@ -6,20 +6,13 @@
 #define CHOOSER_H
 
 #include "gamelib/tunables.h"
+#include "common/ai/scenes/scene.h"
 
 // The game's random number generator. In progress: its code is outside the gameplay objects.
 class cRandomGenerator {
 public:
     // A number from 0 to range - 1. file and line name the caller (__FILE__, __LINE__).
     unsigned int Random(unsigned int range, const char* file, int line);
-};
-
-// The object every player points at for game-wide services. In progress: only the generator is
-// known.
-class cGameServices {
-public:
-    char mPad000[0x554];         // 0x000 unknown: not read by matched code
-    cRandomGenerator* mRandom;   // 0x554
 };
 
 // The player base the shared choosing code works on (player+0x5F0; constructor 0x8035DF28, vtable
@@ -29,12 +22,12 @@ public:
     virtual ~cAnimBody();
 };
 
-// The player's first base (constructor 0x8024DD28). In progress: only the services pointer its
+// The player's first base (constructor 0x8024DD28). In progress: only the scene pointer its
 // constructor stores is read here.
 class cPlayerBase {
 public:
     char mPad000[0x44C];         // 0x000 unknown: not read by matched code
-    cGameServices* mServices;    // 0x44C
+    cScene* mScene;              // 0x44C
     char mPad450[0x1A0];         // 0x450 unknown: not read by matched code
 };
 

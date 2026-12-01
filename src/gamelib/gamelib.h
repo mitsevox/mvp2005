@@ -22,7 +22,7 @@ void* operator new[](unsigned int size, cMemHeap* heap);
 unsigned int HashString(const char* str, int len);
 
 // Splits the next token off the text at *str (*len chars): *token and *tokenLen get the text up to
-// sep or the end, and *str and *len move past it and the separator.
+// sep or the end, *str and *len move past that text, and *str then steps over sep (*len does not).
 void SplitToken(const char** str, int* len, char sep, const char** token, int* tokenLen);
 
 #endif

@@ -156,12 +156,12 @@ void cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int
             mWeights.Get(player, 0, &asset, &weight);
         } else if (mTotalWeight < 0.0f) {
 #line 283
-            mWeights.Get(player, player->mServices->mRandom->Random(count, __FILE__, __LINE__), &asset,
-                         &weight);
+            mWeights.Get(player, player->mScene->mRandom->Random(count, __FILE__, __LINE__),
+                         &asset, &weight);
         } else {
             float value =
 #line 288
-                player->mServices->mRandom->Random(10000, __FILE__, __LINE__) * mTotalWeight * 0.0001f;
+                player->mScene->mRandom->Random(10000, __FILE__, __LINE__) * mTotalWeight * 0.0001f;
             mWeights.Find(player, &asset, &weight, value);
         }
     } else {

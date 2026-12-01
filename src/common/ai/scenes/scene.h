@@ -6,10 +6,14 @@
 #ifndef SCENE_H
 #define SCENE_H
 
+class cRandomGenerator;
+
 class cScene {
 public:
-    char mPad0[0x6F4];  // 0x000 layout unknown
-    int mMode;          // 0x6F4 the scene's kind; batter compares it with 2 and 3
+    char mPad0[0x554];           // 0x000 layout unknown
+    cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
+    char mPad558[0x19C];         // 0x558 layout unknown
+    int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3
 };
 
 #endif
