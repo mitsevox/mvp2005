@@ -82,6 +82,40 @@ void cBallState::Reset(cBallFlight* flight)
     mUnk70 = 0;
 }
 
+cBallFlight::cBallFlight(cAnimActor* actor, int mode)
+    : mActor(actor),
+      mUnk28(mode ? 2.0f : 0.5f),
+      mUnk2C(mode ? 12.25f : 2.5f),
+      mUnk30(mode ? 13.0f : 3.5f),
+      mUnk34(mode ? 2.0f : 0.5f),
+      mUnk38(mode ? 6.0f : 2.75f),
+      mUnk3C(mode ? 4.0f : 2.75f),
+      mUnk58(this),
+      mUnkA34(this),
+      mUnkAB0(0),
+      mUnkAF0(1)
+{
+    Reset();
+}
+
+cBallFlight::~cBallFlight()
+{
+    delete[] mUnkAB0;
+    mUnkAB0 = 0;
+}
+
+void cBallFlight::Reset()
+{
+    cBallState& start = mUnkA34;
+    mUnk48 = 0.0f;
+    mUnk44 = 0.0f;
+    mUnk50 = 0;
+    mUnk54 = 0;
+    mUnk58 = start;
+    mUnk4C = 0;
+    mUnkAB4 = cBallFlightUnkAB4(start.mUnk24);
+}
+
 float LevelDistance(int level, float t)
 {
     int i = level > 3 ? 3 : level < 0 ? 0 : level;

@@ -72,6 +72,8 @@ public:
 // by matched code.
 class cBallFlightEntry {
 public:
+    cBallFlightEntry() : mUnk00(0), mUnk04(-1.0f) {}
+
     int mUnk00;          // 0x00
     float mUnk04;        // 0x04
     char mPad08[0x10];   // 0x08 unknown: not read by matched code
@@ -105,14 +107,75 @@ public:
     cBallFlightEntry* mEntries; // 0x78 the owner's table
 };
 
-// The ball's flight model, 0xB04 bytes, which the ball actor points to. In progress: only the
-// members matched code uses are declared.
+// The data of a cBallFlightUnkRecord. In progress: what the values are is not known; three are set
+// to -1 and two vectors to zero when the record's kind is 3.
+class cBallFlightUnkData {
+public:
+    float mUnk00;        // 0x00
+    COORD3 mUnk04;       // 0x04
+    float mUnk10;        // 0x10
+    COORD3 mUnk14;       // 0x14
+    float mUnk20;        // 0x20
+    int mUnk24;          // 0x24
+};
+
+// A kind (0..3) and its data; building it with a kind sets the data that kind uses. In progress:
+// what the kinds are is not known.
+class cBallFlightUnkRecord {
+public:
+    cBallFlightUnkRecord() : mKind(0) {}
+    cBallFlightUnkRecord(int kind);
+
+    int mKind;                  // 0x00
+    cBallFlightUnkData mData;   // 0x04
+};
+
+// The flight model's member at 0xAB4: a vector, a float and a record whose kind Reset takes from
+// the state at 0xA34. In progress: the meanings are not known.
+class cBallFlightUnkAB4 {
+public:
+    cBallFlightUnkAB4() : mUnk00(gZeroCoord3), mUnk0C(0.0f) {}
+    cBallFlightUnkAB4(int kind) : mUnk00(gZeroCoord3), mUnk0C(0.0f), mRecord(kind) {}
+
+    COORD3 mUnk00;                  // 0x00
+    float mUnk0C;                   // 0x0C
+    cBallFlightUnkRecord mRecord;   // 0x10
+};
+
+class cAnimActor;
+
+// The ball's flight model, 0xB04 bytes, which the ball actor points to. mode (nonzero or not)
+// picks one of two sets of six floats. In progress: only the members matched code uses are
+// declared.
 class cBallFlight {
 public:
-    char mPad00[0x58];                  // 0x00 unknown here
-    cBallState mUnk58;                  // 0x58
+    cBallFlight(cAnimActor* actor, int mode);
+    ~cBallFlight();
+    // Copies the state at 0xA34 to 0x58, zeroes 0x44..0x54 and rebuilds 0xAB4 with that state's
+    // mUnk24 as its kind.
+    void Reset();
+
+    cAnimActor* mActor;                 // 0x00
+    char mPad04[0x24];                  // 0x04 unknown: not read by matched code
+    float mUnk28;                       // 0x28 0.5, or 2 with mode
+    float mUnk2C;                       // 0x2C 2.5, or 12.25
+    float mUnk30;                       // 0x30 3.5, or 13
+    float mUnk34;                       // 0x34 0.5, or 2
+    float mUnk38;                       // 0x38 2.75, or 6
+    float mUnk3C;                       // 0x3C 2.75, or 4
+    char mPad40[0x4];                   // 0x40 unknown: not read by matched code
+    float mUnk44;                       // 0x44
+    float mUnk48;                       // 0x48
+    int mUnk4C;                         // 0x4C
+    int mUnk50;                         // 0x50
+    int mUnk54;                         // 0x54
+    cBallState mUnk58;                  // 0x58 Reset copies 0xA34 here
     cBallFlightEntry mEntries[100];     // 0xD4
     cBallState mUnkA34;                 // 0xA34
+    int* mUnkAB0;                       // 0xAB0 0 when built; freed by the destructor
+    cBallFlightUnkAB4 mUnkAB4;          // 0xAB4
+    int mUnkAF0;                        // 0xAF0 1 when built
+    char mPadAF4[0x10];                 // 0xAF4 unknown: not read by matched code
 };
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
