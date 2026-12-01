@@ -56,7 +56,8 @@ void ViewPort::SetPerspective(float fov, float aspect, float nearPlane, float fa
 // the side the centre lies towards is tested.
 bool ViewPort::IsSphereInView(const COORD3& centre, float radius) {
     COORD3 viewCentre;
-    Transform viewTransform(gViewMatrix);
+    Transform viewTransform;
+    viewTransform.SetMatrix(gViewMatrix);
     viewTransform.TransformPoint(centre, viewCentre);
 
     // View space looks down -z: z + near is how far the centre lies on the camera side of the

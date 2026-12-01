@@ -8,6 +8,10 @@
 #include "gamelib/tunables.h"
 #include "common/spline.h"
 
+class cBatterAI;
+class cScene;
+struct cSceneUnk700;
+
 // A member of cBatterAICPU at 0x44 (0x28 bytes, up to the member at 0x6C): ints and floats, all
 // cleared to 0 by its constructor and by Clear. In progress: the name is ours; what it holds is not
 // yet read.
@@ -57,13 +61,19 @@ struct cBatterAICPUUnk6C {
 // object.
 class cBatterAICPU {
 public:
-    char mPad0[0x38];   // 0x00 layout not yet read
+    char mPad0[0x28];   // 0x00 layout not yet read
+    int mUnk28;         // 0x28 Unk801D03FC clears it
+    cBatterAI* mBatterAI; // 0x2C the batter AI that holds this one
+    cScene* mScene;     // 0x30
+    cSceneUnk700* mUnk34; // 0x34 the scene's mUnk700
     int mUnk38;         // 0x38 Unk801D5C1C and Unk801D5C7C clear it
     int mUnk3C;         // 0x3C Unk801D5CF0 clears it
     int mUnk40;         // 0x40 Unk801D5CF0 clears it
     cBatterAICPUUnk44 mUnk44; // 0x44
     cBatterAICPUUnk6C mUnk6C; // 0x6C
 
+    cBatterAICPU();
+    void Unk801D03FC(cBatterAI* batterAI, cScene* scene);
     void Unk801D043C();
     int Unk801D0C30();
     void Unk801D5A50(float* a, float* b);
@@ -74,8 +84,8 @@ public:
     void Unk801D5CF0();
     void Unk801D67CC();
     void Update();
-    // Unread; named for their caller: cBatterAI::OnEvent8017B4F8 calls Unk801D5CBC.
     void Unk801D5CBC();
+    void Unk801D5D00();     // not yet read
     void Unk801D6108();
 };
 
