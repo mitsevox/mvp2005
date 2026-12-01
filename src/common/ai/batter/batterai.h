@@ -30,15 +30,17 @@ public:
     void Unk801D7AC4(cScene* scene);
 };
 
-// Two points cBatterAI holds three of at 0x29C, each built by fn_8035B3C4. In progress: the name
-// is ours; what they hold is not yet read.
+// Two points cBatterAI holds three of at 0x29C, each built by fn_8035B3C4; Unk801CEA44 and
+// Unk801CEA90 return one of an entry's points. In progress: the name is ours; what they hold is
+// not yet read.
 struct cBatterAIUnkPoints {
     COORD3 mA;  // 0x00
     COORD3 mB;  // 0x0C
 };
 
-// Two ints cBatterAI holds at 0x28C. In progress: the name is ours; what they hold is not yet
-// read.
+// Two ints cBatterAI holds at 0x28C. mB takes the values 0 to 7, which Unk801D0294, Unk801D02E0,
+// Unk801D0314 and Unk801D0368 sort into groups for code across the game. In progress: the name is
+// ours; what they hold is not yet read.
 struct cBatterAIUnkPair {
     int mA;     // 0x0
     int mB;     // 0x4
@@ -50,6 +52,10 @@ struct cBatterAIUnkPair {
     void SetB(int b) {
         mB = b;
     }
+    int Unk801D0294();
+    int Unk801D02E0();
+    int Unk801D0314();
+    int Unk801D0368();
 };
 
 // A member of cBatterAI at 0xE0 (0x40 bytes): its constructor stores the scene, and Unk801D7FD8
@@ -154,6 +160,8 @@ public:
     void Unk801CB8B0(float value);
     void Unk801CE9CC();
     void Unk801CE9D8();
+    COORD3 Unk801CEA44(int i);
+    COORD3 Unk801CEA90(int i);
     void Unk801D0288();
 };
 

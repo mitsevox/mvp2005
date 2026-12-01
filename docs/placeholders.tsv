@@ -20,6 +20,7 @@ class	cPlayerPartA0C	src/common/ai/player/player.h
 class	cPlayerRecord734	src/common/ai/player/player.h
 class	cPlayerRecordA0C	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
+class	cRecordA0CSub0C	src/common/ai/player/player.h
 class	cSceneUnk3A4	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSceneUnk700	src/common/ai/scenes/scene.h
@@ -97,11 +98,19 @@ symbol	Unk801CB360__9cBatterAI	0x801CB360
 symbol	Unk801CB8B0__9cBatterAIf	0x801CB8B0
 symbol	Unk801CE9CC__9cBatterAI	0x801CE9CC
 symbol	Unk801CE9D8__9cBatterAI	0x801CE9D8
+symbol	Unk801CEA44__9cBatterAIi	0x801CEA44
+symbol	Unk801CEA90__9cBatterAIi	0x801CEA90
 symbol	Unk801CF1BC__9cBatterAI	0x801CF1BC
 symbol	Unk801D0288__9cBatterAI	0x801D0288
+symbol	Unk801D0294__16cBatterAIUnkPair	0x801D0294
+symbol	Unk801D02E0__16cBatterAIUnkPair	0x801D02E0
+symbol	Unk801D0314__16cBatterAIUnkPair	0x801D0314
+symbol	Unk801D0368__16cBatterAIUnkPair	0x801D0368
 symbol	Unk801D03FC__12cBatterAICPUP9cBatterAIP6cScene	0x801D03FC
 symbol	Unk801D043C__12cBatterAICPU	0x801D043C
 symbol	Unk801D0C30__12cBatterAICPU	0x801D0C30
+symbol	Unk801D5914__12cBatterAICPUii	0x801D5914
+symbol	Unk801D5974__12cBatterAICPU	0x801D5974
 symbol	Unk801D5A50__12cBatterAICPUPfT1	0x801D5A50
 symbol	Unk801D5C1C__12cBatterAICPU	0x801D5C1C
 symbol	Unk801D5C5C__12cBatterAICPU	0x801D5C5C
@@ -110,6 +119,7 @@ symbol	Unk801D5CBC__12cBatterAICPU	0x801D5CBC
 symbol	Unk801D5CDC__12cBatterAICPUPiT1	0x801D5CDC
 symbol	Unk801D5CF0__12cBatterAICPU	0x801D5CF0
 symbol	Unk801D5D00__12cBatterAICPU	0x801D5D00
+symbol	Unk801D5F2C__12cBatterAICPU	0x801D5F2C
 symbol	Unk801D6108__12cBatterAICPU	0x801D6108
 symbol	Unk801D67CC__12cBatterAICPU	0x801D67CC
 symbol	Unk801D7030__17cBatterAICPUUnk6Cif	0x801D7030
@@ -146,6 +156,8 @@ symbol	Unk8024C220__7cPlayer	0x8024C220
 symbol	Unk8024C4F0__7cPlayer	0x8024C4F0
 symbol	Unk8024CC08__7cPlayer	0x8024CC08
 symbol	Unk8024CE90__7cPlayer	0x8024CE90
+symbol	Unk8024D178__7cPlayerP7cPlayer	0x8024D178
+symbol	Unk8024D1A4__7cPlayerRC6COORD3	0x8024D1A4
 symbol	Unk8024D4C0__7cPlayer	0x8024D4C0
 symbol	Unk80250244__18cPlayerRunnerWatch	0x80250244
 symbol	Unk80253100__14cPlayerPitcheri	0x80253100

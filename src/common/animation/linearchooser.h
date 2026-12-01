@@ -2,7 +2,7 @@
 // type names (a turn's sharpness, a throw's distance, a speed, a style): its list gives each
 // animation a range of that number. EA's file for it is not known; the header's path is ours.
 // cLinearChooser is EA's name (its name string, whose hash is its type id); every other name is
-// ours. In progress: Choose (0x802735F4) and the list's Choose (0x80272E28) are not written yet.
+// ours. In progress: Choose (0x802735F4) is not written yet.
 #ifndef LINEARCHOOSER_H
 #define LINEARCHOOSER_H
 
@@ -27,11 +27,16 @@ public:
 
     // Finds the records the entries name, once.
     void Resolve();
+    // Picks the entry whose range holds value, or blends it with the entry below; a player with
+    // fixed animations uses mFixedValue, and with place set the list then calls Unk8024D178(player)
+    // and Unk8024D1A4 with the point 1080 from the player's position along the angle between the
+    // player's +0x618 node and (value * 2 - 1) * pi. Returns 0 for an empty list, else 1.
+    int Choose(cPlayer* player, float value, cChoice* choice, int place);
 
     int mCount;               // 0x04
     cLinearEntry* mEntries;   // 0x08
     char mPad0C[0x4];         // 0x0C unknown: not set by matched code
-    int mInt10;               // 0x10 unknown use: the list's Choose tests it
+    int mNoBlend;             // 0x10 pick the entry whose range holds the value, never a blend
     int mResolved;            // 0x14
     float mFixedValue;        // 0x18 the value a player with fixed animations uses
 };
