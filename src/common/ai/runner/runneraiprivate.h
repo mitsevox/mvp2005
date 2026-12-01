@@ -16,9 +16,9 @@ class cInjuryChecks {
 public:
     cPlayer* mPastNextBase[4];  // 0x00 runners heading past their next base; rolled only when
                                 //      mPhase is 6
-    cPlayer* mMoveHigh[4];      // 0x10 runners whose mUnk5B4 was 14..16
+    cPlayer* mMoveHigh[4];      // 0x10 runners whose mInt5B4 was 14..16
     cPlayer* mFielderPlay[4];   // 0x20 runners the fielder code queued through the runner AI
-    cPlayer* mMoveLow[4];       // 0x30 runners whose mUnk5B4 was 11..13
+    cPlayer* mMoveLow[4];       // 0x30 runners whose mInt5B4 was 11..13
     int mPhase;                 // 0x40 the phase the runner AI last passed in; 6 after Clear
 
     cInjuryChecks();
