@@ -22,6 +22,7 @@ public:
 
 class cRandomGenerator;
 class cDefStrategyMgr;
+class cPlayer;
 
 // The record at +0x3A4 of what the scene's +0x700 points to. In progress: its type and every
 // other member are unknown.
@@ -44,13 +45,22 @@ public:
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
     char mPad50[0x504];          // 0x050 layout unknown
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
-    char mPad558[0x164];         // 0x558 layout unknown
+    char mPad558[0x104];         // 0x558 layout unknown
+    cPlayer* mPlayers[13];       // 0x65C the players by field slot; 9..12 are the runners
+    char mPad690[0x2C];          // 0x690 layout unknown
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     char mPad6C0[0x34];          // 0x6C0 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     char mPad6F8[0x8];           // 0x6F8 layout unknown
     cSceneUnk700* mUnk700;       // 0x700 unknown use: the signature chooser reads it
+
+    // The player in a field slot, or 0 past slot 12 (a negative slot counts as past it).
+    cPlayer* GetPlayer(int slot) {
+        if ((unsigned int)slot <= 12)
+            return mPlayers[slot];
+        return 0;
+    }
 };
 
 #endif
