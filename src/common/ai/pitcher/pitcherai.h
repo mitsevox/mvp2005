@@ -84,8 +84,8 @@ public:
     int mUnk18;                 // 0x018 0 on reset
     int mUnk1C;                 // 0x01C
     COORD2 mUnk20;              // 0x020
-    COORD2 mUnk28;              // 0x028
-    COORD2 mUnk30;              // 0x030
+    COORD2 mTarget;             // 0x028 where the pitch goes
+    COORD2 mAim;                // 0x030 where the pitch was aimed: +0x20 copied when it starts
     cPitcherAIUnk38 mUnk38;     // 0x038
     char mPad42C[4];            // 0x42C not yet read
     int mUnk430;                // 0x430
@@ -125,14 +125,26 @@ public:
     void Reset();
     void Restart();
     bool UseStretch();
-    COORD2 GetUnk28();
+    COORD2 GetTarget();
     bool IsWithin(const COORD2* v, float range);
     bool IsOnEdge(const COORD2* v);
     bool AreCloseOnEdge(const COORD2* a, const COORD2* b);
     bool IsExtremeAccuracy();
+    bool IsAimInTargetOut();
+    bool IsAimOnEdgeTargetOut();
+    bool IsExtremeTargetOut();
+    bool IsAimOutTargetIn();
+    bool IsCloseOnEdgeTargetIn();
+    bool IsExtremeTargetIn();
     int GetUnk430();
     void SetUnk60(int value);
+    COORD2 GetPitchTarget();
+    COORD2 GetUnk20();
+    COORD2 GetAim();
+    int GetUnk8();
     float GetAccuracy();
+    int GetUnkC();
+    cScene* GetScene();
 };
 
 #endif

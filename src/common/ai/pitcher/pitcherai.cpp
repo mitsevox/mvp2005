@@ -24,19 +24,20 @@ void cPitcherAI::Restart()
     Reset();
 }
 
-COORD2 cPitcherAI::GetUnk28()
+// The pitch's target; the batter and other AIs read it.
+COORD2 cPitcherAI::GetTarget()
 {
-    return mState->mUnk28;
+    return mState->mTarget;
 }
 
-// Whether v (the state's +0x28 vector when v is 0) is within range of zero on both axes.
+// Whether v (the pitch's target when v is 0) is within range of zero on both axes.
 bool cPitcherAI::IsWithin(const COORD2* v, float range)
 {
     COORD2 p;
     if (v)
         p = *v;
     else
-        p = mState->mUnk28;
+        p = mState->mTarget;
     return abs(p.x) <= range && abs(p.y) <= range;
 }
 
@@ -62,6 +63,59 @@ bool cPitcherAI::IsExtremeAccuracy()
     return abs(mState->GetAccuracy()) >= 0.75f;
 }
 
+// With the accuracy not extreme, whether the aim is within 1 and the target is not.
+bool cPitcherAI::IsAimInTargetOut()
+{
+    COORD2 aim = GetAim();
+    COORD2 target = GetPitchTarget();
+    return IsExtremeAccuracy() == false && IsWithin(&aim, 1.0f) == true
+        && IsWithin(&target, 1.0f) == false;
+}
+
+// With the accuracy not extreme, whether the aim is on the edge and the target is not within 1.
+bool cPitcherAI::IsAimOnEdgeTargetOut()
+{
+    COORD2 aim = GetAim();
+    COORD2 target = GetPitchTarget();
+    return IsExtremeAccuracy() == false && IsOnEdge(&aim) == true
+        && IsWithin(&target, 1.0f) == false;
+}
+
+// With the accuracy extreme, whether the target is not within 1.
+bool cPitcherAI::IsExtremeTargetOut()
+{
+    COORD2 target = GetPitchTarget();
+    return IsExtremeAccuracy() == true
+        && IsWithin(&target, 1.0f) == false;
+}
+
+// With the accuracy not extreme, whether the aim is not within 1 but the target is.
+bool cPitcherAI::IsAimOutTargetIn()
+{
+    COORD2 aim = GetAim();
+    COORD2 target = GetPitchTarget();
+    return IsExtremeAccuracy() == false && IsWithin(&aim, 1.0f) == false
+        && IsWithin(&target, 1.0f) == true;
+}
+
+// With the accuracy not extreme, whether the aim and target are close on the edge and the
+// target is within 1.
+bool cPitcherAI::IsCloseOnEdgeTargetIn()
+{
+    COORD2 aim = GetAim();
+    COORD2 target = GetPitchTarget();
+    return IsExtremeAccuracy() == false && AreCloseOnEdge(&aim, &target) == true
+        && IsWithin(&target, 1.0f) == true;
+}
+
+// With the accuracy extreme, whether the target is within 1.
+bool cPitcherAI::IsExtremeTargetIn()
+{
+    COORD2 target = GetPitchTarget();
+    return IsExtremeAccuracy() == true
+        && IsWithin(&target, 1.0f) == true;
+}
+
 int cPitcherAI::GetUnk430()
 {
     return mState->mUnk430;
@@ -85,8 +139,8 @@ cPitcherAIState::cPitcherAIState(cPitcherAI* ai, cScene* scene)
 void cPitcherAIState::Clear()
 {
     mUnk20 = gZeroCoord2;
-    mUnk28 = gZeroCoord2;
-    mUnk30 = gZeroCoord2;
+    mTarget = gZeroCoord2;
+    mAim = gZeroCoord2;
     mUnkC = 0;
     mUnk10 = 0.0f;
     mAccuracy = 0.0f;
@@ -110,8 +164,40 @@ void cPitcherAIState::SetUnk8(int value)
     mUnk8 = value;
 }
 
+// The pitch's target again: the same read as GetTarget, which the pitch checks use.
+COORD2 cPitcherAI::GetPitchTarget()
+{
+    return mState->mTarget;
+}
+
+COORD2 cPitcherAI::GetUnk20()
+{
+    return mState->mUnk20;
+}
+
+// Where the pitch was aimed.
+COORD2 cPitcherAI::GetAim()
+{
+    return mState->mAim;
+}
+
+int cPitcherAI::GetUnk8()
+{
+    return mState->mUnk8;
+}
+
 // The pitch's accuracy (see cPitcherAIState::GetAccuracy); batter code reads it.
 float cPitcherAI::GetAccuracy()
 {
     return mState->GetAccuracy();
+}
+
+int cPitcherAI::GetUnkC()
+{
+    return mState->mUnkC;
+}
+
+cScene* cPitcherAI::GetScene()
+{
+    return mState->mScene;
 }
