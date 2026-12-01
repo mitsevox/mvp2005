@@ -261,6 +261,20 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
+**Gameplay, batter object (2026-12-01, `common/ai/batter/batter_all.cpp`):** `-Os -G0
+-ffloat-store -ffast-math`, geomlib's `cflags_game_os` plus `-ffast-math`. Measured from scratch
+C++ with `trial.py`. `fn_801C8974` (a coin flip: EA's random call scaled to 0..1 and compared with
+0.5) rules out `-O2` (83.3% alike, with or without `-fno-strength-reduce`) and needs
+`-ffloat-store` (31 instructions against 36 without it). `fn_801D7788` (sums six weights in a loop)
+keeps its running total on the stack only with `-ffloat-store`. `fn_801D9730` (returns a 4-byte
+global) reads it with `lis`/`lwz` only at `-G0`. `-ffast-math` decides which way GCC 2.95 branches
+on a float compare: without it, `if (x > a)` skips its body with `ble`, `if (x < a)` with `bge`,
+and `<=`/`>=` with `cror` and `bns`; with it, `>`/`<` skip with `cror` and `bso`, `<=`/`>=` with
+`bgt`/`blt`. Batter's 548 float compares are followed by 293 `bso`, 164 `bgt`, 39 `blt` and 40
+`beq`, never `ble`, `bge` or `bns`, and `fn_801C6D2C` (three calls chosen by a value against 0.67
+and 0.33) gets the target's branches only with `-ffast-math`. None of the three functions above
+changes with it. The `compiler` row for 0x801C19B4..0x801D9774 has the details.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
