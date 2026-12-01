@@ -100,6 +100,47 @@ void cInjuryChecks::AddByMove(cPlayer* runner) {
     }
 }
 
+// cSteals sits further on (0x80267F34..0x8026878C, partly written), between functions that pass
+// this file's path (0x80265A80 and 0x8026A630).
+
+// Clears the batter-runner's record, which Reset leaves alone, and the runners'.
+cSteals::cSteals(cScene* scene) : mScene(scene), mAnyBroke(0) {
+    mRecords[0].Clear();
+    Reset();
+}
+
+// Whether the runner's jump delay has run out (or never started).
+bool cSteals::IsDelayOver(cPlayer* runner) {
+    int i = runner->mSlot - 9;
+    return mRecords[i].mDelay.IsDone();
+}
+
+// Starts the runner's jump delay; the windup rolls seconds.
+void cSteals::StartDelay(cPlayer* runner, float seconds) {
+    if (runner) {
+        int i = runner->mSlot - 9;
+        mRecords[i].mDelay.Start(seconds);
+    }
+}
+
+// One frame off the runner's jump delay.
+void cSteals::UpdateDelay(cPlayer* runner) {
+    int i = runner->mSlot - 9;
+    mRecords[i].mDelay.Update();
+}
+
+// No runner broke yet; clears the three runners' records (slots 10..12).
+void cSteals::Reset() {
+    mAnyBroke = 0;
+    for (int i = 1; i <= 3; i++)
+        ResetRunner(i);
+}
+
+// Whether the runner has broken to steal on this pitch.
+bool cSteals::IsStealing(cPlayer* runner) {
+    return mRecords[runner->mSlot - 9].mRunner != 0;
+}
+
 // The private object's player lookups (0x8026B8C0..0x8026B94C), between functions that pass this
 // file's path (0x8026A630 and 0x8026BAD8).
 
