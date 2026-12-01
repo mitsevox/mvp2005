@@ -262,7 +262,7 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
 **Gameplay, batter object (2026-12-01, `common/ai/batter/batter_all.cpp`):** `-Os -G0
--ffloat-store -ffast-math`, geomlib's `cflags_game_os` plus `-ffast-math`. Measured from scratch
+-ffloat-store -ffast-math`, the shared `cflags_game_os` (`-ffast-math` from #93). Measured from scratch
 C++ with `trial.py`. `fn_801C8974` (a coin flip: EA's random call scaled to 0..1 and compared with
 0.5) rules out `-O2` (83.3% alike, with or without `-fno-strength-reduce`) and needs
 `-ffloat-store` (31 instructions against 36 without it). `fn_801D7788` (sums six weights in a loop)
