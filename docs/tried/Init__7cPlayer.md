@@ -3,8 +3,8 @@
 **88.0% (trial.py; report 96.46%), 2026-12-01, player lane.** Same instruction count (789).
 What is left:
 - the target loads a zero into r29 before the first call (`li r29,0` ahead of
-  `bl Init__12cPlayerActor`) and stores it to the eight words of the +0x5F4 sub-struct after the
-  part resets; ours materialises the zero in r0 after the calls;
+  `bl Init__12cPlayerActor`) and stores it to the seven int words of the +0x5F4 sub-struct
+  (+0x4..+0x1C; +0x0 is a float store) after the part resets; ours materialises the zero in r0 after the calls;
 - the first record key's loop: the target counts it with the counter (`li r4,2; mtctr r4`) where
   ours computes the two element addresses first (`addi r8,r31,0x734; addi r4,r31,0x738`) and
   compares, which shifts the scheduling of the stores around it;
