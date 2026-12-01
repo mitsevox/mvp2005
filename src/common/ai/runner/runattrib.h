@@ -11,8 +11,13 @@
 extern int gFrameStep;
 
 // The team a runner plays for (it holds the players by field slot and the random generator).
-// Its layout is not read by any matched function yet.
-class cTeam;
+// In progress: the team code (ai_all) owns this class; until it declares it, only the member the
+// matched runner code reads is declared here.
+class cTeam {
+public:
+    char mPad00[0x4C];          // unknown: 0x00..0x4B, not read by matched runner code
+    unsigned int mFrameCount;   // 0x4C frames counted at 60 Hz
+};
 
 // A player on the field. In progress: the player code declares this class; until it does, only
 // the member the matched runner code reads is declared here.
