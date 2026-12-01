@@ -9,6 +9,7 @@
 #include "common/parsable.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/player/player.h"
+#include <math.h>
 
 // The game's random number generator. In progress: its code is outside the gameplay objects.
 class cRandomGenerator {
@@ -116,6 +117,13 @@ public:
 
 // The heading a choice turns to: the target's when it has one, else the player's own (0x8026D504).
 float GetTargetHeading(cPlayer* player, cChooseTarget* target);
+
+// The angle from b to a, in radians, brought into -pi to pi.
+static inline float AngleBetween(float a, float b) {
+    float d = a - b;
+    d -= (float)floor(d * 0.15915494f + 0.5f) * 6.2831855f;
+    return d;
+}
 
 // Animations listed by key (an event id, the hash of a hand's name), read from text. Library
 // code outside the animation object (0x80384F28..0x803853F8, unsplit). In progress: the map at

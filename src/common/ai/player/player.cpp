@@ -435,7 +435,7 @@ void cPlayer::Init()
     mFloat90C = 0.0f;
     mInt910 = 0;
     mInt914 = 0;
-    mInt918 = 0;
+    mPlayer918 = 0;
     mPos91C = gNoCoords;
     mInt928 = 0;
     mInt92C = 15;

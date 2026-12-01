@@ -71,6 +71,100 @@ void cLinearList::Resolve() {
     }
 }
 
+// The flat direction of a heading (radians), with y up.
+static inline COORD3 HeadingDirection(float heading) {
+    COORD3 v;
+    v.x = sinf(heading);
+    v.y = 0.0f;
+    v.z = cosf(heading);
+    return v;
+}
+
+static inline COORD3 Scale(const COORD3& v, float s) {
+    COORD3 r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    return r;
+}
+
+static inline COORD3 Add(const COORD3& a, const COORD3& b) {
+    COORD3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+int cLinearList::Choose(cPlayer* player, float value, cChoice* choice, int place) {
+    Resolve();
+    int found = -1;
+    if (player->mAnimFixed) {
+        value = mFixedValue;
+        if (place) {
+            const COORD3& position = player->mPosition;
+            const float distance = 1080.0f;
+            float heading = (value + value - 1.0f) * 3.1415927f;
+            float turn = AngleBetween(((cPlayerNode618*)player->mNodes618[0])->GetHeading(), heading);
+            COORD3 point = Add(position, Scale(HeadingDirection(turn), distance));
+            player->Unk8024D178(player);
+            player->Unk8024D1A4(point);
+        }
+    }
+    if (mCount == 0)
+        return 0;
+    for (int i = 0; i < mCount; i++) {
+        if (mEntries[i].mMin > value) {
+            found = i;
+            break;
+        }
+    }
+    int pick;
+    if (found != -1)
+        pick = found;
+    else
+        pick = mCount - 1;
+    if (mCount > 1 && found != 0 && found != -1) {
+        int prev = found - 1;
+        float above = mEntries[found].mMin - value;
+        float below = value - mEntries[found - 1].mMin;
+        if (mNoBlend) {
+            pick = found;
+            if (value < mEntries[prev].mMax)
+                pick = prev;
+        } else {
+            pick = found;
+            if (above > below)
+                pick = prev;
+            if (above > 0.001f && below > 0.001f) {
+                float prevMax = mEntries[prev].mMax;
+                if (value < prevMax) {
+                    float min = mEntries[prev].mMin;
+                    float span = prevMax - min;
+                    choice->mBlend2 = below / span * 0.5f;
+                    choice->mBlend = 1.0f - choice->mBlend2;
+                } else if (value > prevMax) {
+                    float next = mEntries[found].mMin;
+                    float span = next - prevMax;
+                    choice->mBlend = above / span * 0.5f;
+                    choice->mBlend2 = 1.0f - choice->mBlend;
+                } else {
+                    choice->mBlend = 0.5f;
+                    choice->mBlend2 = 1.0f - choice->mBlend;
+                }
+                choice->mKind = 2;
+                choice->mAsset = mEntries[prev].mAsset;
+                choice->mAsset2 = mEntries[found].mAsset;
+                return 1;
+            }
+        }
+    }
+    choice->mKind = 1;
+    choice->mAsset = mEntries[pick].mAsset;
+    choice->mBlend = 1.0f;
+    return 1;
+}
+
 cLinearChooser::cLinearChooser() : cChooser(0xF8EB0036) {
     mState = 0;
     mType = kThrowAngle;

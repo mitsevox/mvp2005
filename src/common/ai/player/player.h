@@ -238,10 +238,17 @@ class cRunnerWatch;
 struct cWatchedRunner {
     cWatchedRunner() { Reset(); }
 
+    // The watch this record belongs to (0x8024FCF8).
     void SetWatch(cRunnerWatch* watch);
 
     // No runner and no base (0x8024FD00).
     void Reset();
+
+    // Watches runner going to base; a base above 2 is ignored (0x8024FD1C).
+    void Watch(cPlayer* runner, int base);
+
+    // The runner has reached base (0x8024FE3C).
+    void Reached(int base);
 
     cRunnerWatch* mWatch;   // 0x00 the watch it belongs to
     int mState;             // 0x04 0 none, 1 watched, 2 reached mBaseReached
@@ -528,8 +535,32 @@ public:
     int mInt194;            // 0x194 unknown use
 };
 
+// Seven values at +0x0C of each +0xA0C record, cleared when built. In progress: their use is
+// unknown.
+struct cRecordA0CSub0C {
+    cRecordA0CSub0C() {
+        mFloat00 = 0.0f;
+        mFloat04 = 0.0f;
+        mFloat08 = 0.0f;
+        mFloat0C = 0.0f;
+        mFloat10 = 0.0f;
+        mFloat14 = 0.0f;
+        mFloat18 = 0.0f;
+    }
+
+    float mFloat00;         // 0x00 unknown use: 0 when built
+    float mFloat04;         // 0x04 unknown use: 0 when built
+    float mFloat08;         // 0x08 unknown use: 0 when built
+    float mFloat0C;         // 0x0C unknown use: 0 when built
+    float mFloat10;         // 0x10 unknown use: 0 when built
+    float mFloat14;         // 0x14 unknown use: 0 when built
+    float mFloat18;         // 0x18 unknown use: 0 when built
+};
+
 // One of the two records in the player's +0xA0C part. In progress: its use is unknown.
 struct cPlayerRecordA0C {
+    cPlayerRecordA0C() { Reset(); }
+
     // Clears the record but +0x0C..+0x27 (inline; the out-of-line copy is 0x8035DEAC).
     void Reset() {
         mFloat00 = 0.0f;
@@ -545,7 +576,7 @@ struct cPlayerRecordA0C {
     float mFloat00;         // 0x00 unknown use: 0 after Reset
     float mFloat04;         // 0x04 unknown use: 0 after Reset
     float mFloat08;         // 0x08 unknown use: 0 after Reset
-    float mFloat0C[7];      // 0x0C unknown use: cleared when built
+    cRecordA0CSub0C mSub0C; // 0x0C cleared when built
     int mInt28[3];          // 0x28 unknown use: 0 after Reset
     int mInt34[3];          // 0x34 unknown use: 0 after Reset
     int mInt40[3];          // 0x40 unknown use: 0 after Reset
@@ -618,6 +649,11 @@ public:
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
+    // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
+    // player itself.
+    void Unk8024D178(cPlayer* player);
+    // Copies point to +0x8F8 (0x8024D1A4).
+    void Unk8024D1A4(const COORD3& point);
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
@@ -678,7 +714,7 @@ public:
     float mFloat90C;            // 0x90C unknown use: 0 after Init
     int mInt910;                // 0x910 unknown use: 0 after Init
     int mInt914;                // 0x914 unknown use: 0 after Init
-    int mInt918;                // 0x918 unknown use: 0 after Init
+    cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; Unk8024D178 sets it
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
     int mInt928;                // 0x928 unknown use: 0 after Init
     int mInt92C;                // 0x92C unknown use: 15 after Init
