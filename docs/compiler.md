@@ -261,6 +261,26 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
+**AI, physics, umpire and team (2026-12-01, `common/ai/ai_all.cpp`):** measured
+`-Os -G0 -ffloat-store -ffast-math`: geomlib's flags plus `-ffast-math`, which the object adds with
+`GameObject(..., extra_cflags=["-ffast-math"])` on top of the shared `GameLib "gameplay"` flags.
+Six functions from physics/ball.cpp, scratch sources, relocations masked, instructions alike:
+
+| Function | all four | no `-ffast-math` | no `-ffloat-store` | `-O2` | `-O3` | `-O1` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fn_8018CA5C` (copies three floats out) | 100 | 100 | 100 | 71.4 | 71.4 | 100 |
+| `fn_8018CBA4` (reads one float) | 100 | 100 | 100 | 100 | 100 | 100 |
+| `fn_8018CDB8` (event time lookup) | 100 | 100 | 33.3 | 100 | 100 | 92.9 |
+| `fn_8018CA78` (the same with a fixed event) | 100 | 100 | 35.7 | 100 | 100 | 73.3 |
+| `fn_8018CBB0` (time since an event) | 100 | 94.7 | 34.0 | 100 | 100 | 89.7 |
+| `fn_8018D2EC` (earliest of five events) | 100 | 87.1 | 58.5 | 21.7 | 21.1 | 32.1 |
+
+`-ffast-math`: with it, plain compares (`t > 0.0f`, `t < best`) give the target's
+`cror`/`bso` branches; without it they give `ble`/`bge`, and only a negated form such as
+`!(t <= 0.0f)` gets back to the target in `fn_8018CBB0`, while `fn_8018D2EC` stays at 87.1.
+`-ffloat-store`: the target stores float parameters to the stack and reads them back.
+`-G0`: the object's asm has 0 `@sda21` references. The `compiler` row has the details.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.

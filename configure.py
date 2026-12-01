@@ -15,7 +15,7 @@
 import argparse
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from tools.targets import registry, build_targets, define
 
@@ -408,10 +408,13 @@ cflags_spch = ["-O2", "-G0"]
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
 # vtable stays in the DOL's .data asm and the object links against it (tools/linkonce_data.py).
 # ngcld dead-stripped game objects like SN's libraries, so strip_unused --gcc runs too.
-def GameObject(status: bool, unit: str) -> Object:
+# extra_cflags: flags one object measures on top of its library's (the gameplay objects share the
+# GameLib "gameplay" flags and add their own here, e.g. -ffast-math; docs/compiler.md).
+def GameObject(status: bool, unit: str, extra_cflags: Optional[List[str]] = None) -> Object:
     return Object(
         status,
         unit,
+        extra_cflags=extra_cflags or [],
         post_build=[
             f"$python tools/linkonce_data.py {{out}}",
             f"$python tools/strip_unused.py --gcc --unit {unit} {{out}}",
@@ -770,7 +773,7 @@ config.libs = [
     GameLib(
         "gameplay",
         [
-            GameObject(NonMatching, "common/ai/ai_all.cpp"),
+            GameObject(NonMatching, "common/ai/ai_all.cpp", extra_cflags=["-ffast-math"]),
             GameObject(NonMatching, "common/ai/batter/batter_all.cpp"),
             GameObject(NonMatching, "common/ai/fielder/fielder_all.cpp"),
             GameObject(NonMatching, "common/ai/pitcher/pitcher_all.cpp"),
