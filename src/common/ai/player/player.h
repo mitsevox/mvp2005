@@ -384,7 +384,7 @@ public:
     static bool IsStretchSignature(int signature);
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
-    bool InSlot15Or16();
+    bool Unk8024D4C0();
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }

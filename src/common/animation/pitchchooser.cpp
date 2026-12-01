@@ -27,7 +27,8 @@ cTunables* cPitchChooser::Create() {
 }
 
 // When the scene's kind is 1 the player's fixed pitching signature decides; otherwise the pitcher's
-// AI does, unless the player is in slot 15 or 16.
+// AI does, unless the player is in slot 15 or 16 or the scene's +0x564 record holds 1 or 2 at
+// +0x14 (Unk8024D4C0); then it picks "Stand".
 int cPitchChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) {
     cPlayer* player = context->GetPlayer();
     int stretch = 0;
@@ -35,7 +36,7 @@ int cPitchChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b
     if (scene->mMode == 1) {
         if (cPlayer::IsStretchSignature(player->mFixedPitchingSignature))
             stretch = 1;
-    } else if (!player->InSlot15Or16())
+    } else if (!player->Unk8024D4C0())
         stretch = scene->mUnk700->mPitcherAI->UseStretch();
     unsigned int key = stretch ? sStretch : sStand;
     if (!mResolved) {
