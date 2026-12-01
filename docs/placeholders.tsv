@@ -146,6 +146,8 @@ symbol	Unk8024C220__7cPlayer	0x8024C220
 symbol	Unk8024C4F0__7cPlayer	0x8024C4F0
 symbol	Unk8024CC08__7cPlayer	0x8024CC08
 symbol	Unk8024CE90__7cPlayer	0x8024CE90
+symbol	Unk8024D178__7cPlayerP7cPlayer	0x8024D178
+symbol	Unk8024D1A4__7cPlayerRC6COORD3	0x8024D1A4
 symbol	Unk8024D4C0__7cPlayer	0x8024D4C0
 symbol	Unk80250244__18cPlayerRunnerWatch	0x80250244
 symbol	Unk80253100__14cPlayerPitcheri	0x80253100
