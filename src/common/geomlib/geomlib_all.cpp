@@ -12,3 +12,4 @@
 #include "common/geomlib/geomray.cpp"
 #include "common/geomlib/geomsphere.cpp"
 #include "common/geomlib/geomspheregroup.cpp"
+#include "common/geomlib/geomspheremesh.cpp"

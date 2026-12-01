@@ -31,6 +31,7 @@ enum GeomType {
     GEOM_SPHERE = 4,
     GEOM_CONE = 5,
     GEOM_SPHERE_GROUP = 7,
+    GEOM_SPHERE_MESH = 8,
     GEOM_GROUP = 10,
 };
 
