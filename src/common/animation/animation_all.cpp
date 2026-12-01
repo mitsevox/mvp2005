@@ -1,0 +1,10 @@
+// animation_all.cpp: the animation code as EA built it, one translation unit that includes each of
+// its source files in turn. The name is ours: EA's name for it is not in the binary. EA's files
+// with __FILE__ paths are choosers/randomchooser, choosers/playeridchooser,
+// choosers/randomloadedchooser, goals/catchgoal, goals/reachgoal and goals/userpickupballgoal
+// (docs/filemap.md "The gameplay objects"); files without one are placed by their code. Files
+// follow here in the order of their code. Files not yet written in C are left out, so the unit
+// stays unlinked until every file is here.
+// Extent: .text from 0x8026C65C, after runner's static initializer (0x8026C630), to 0x802ACDB4, the
+// end of this object's own static initializer.
+#include "common/animation/animactor.cpp"
