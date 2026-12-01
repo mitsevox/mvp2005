@@ -13,3 +13,4 @@
 #include "common/animation/eventchooser.cpp"
 #include "common/animation/handchooser.cpp"
 #include "common/animation/pitchchooser.cpp"
+#include "common/animation/circlechooser.cpp"
