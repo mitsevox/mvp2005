@@ -1,22 +1,27 @@
-// geomray.h: GeomRay, the collision shape for a line segment. The folder is geomray.cpp's (EA's
-// path string); this header's own path is not in the binary.
+// geomray.h: GeomRay, the collision shape for a thick ray (a line from a start point, with a
+// radius). The folder is geomray.cpp's (EA's path string); this header's own path is not in the
+// binary.
 #ifndef GEOMRAY_H
 #define GEOMRAY_H
 
 #include "common/geomlib/geomlib.h"
 
-// A ray shape. In progress (0x60..0xAF and 0xB4 are not yet read).
+// A ray with a radius, from a start point along a direction for up to mMaxLength.
 class GeomRay : public Geom {
 public:
-    char mPad60[0x50];   // unknown: 0x60..0xAF, member count and types not read yet
-    float mLength;       // 0xB0 0 when built; SetScaled scales it by scale x
-    char mPadB4[4];      // unknown: 0xB4..0xB7, member count and types not read yet
+    COORD4 mLocalStart;  // 0x60 the start point before Transform
+    COORD4 mLocalDir;    // 0x70 the direction before Transform
+    COORD4 mStart;       // 0x80 the start point, from Transform
+    COORD4 mDir;         // 0x90 the direction, from Transform, made unit length
+    COORD4 mEnd;         // 0xA0 mStart + mDir * mMaxLength
+    float mRadius;       // 0xB0 0 when built; SetScaled scales it by scale x
+    float mRadiusSq;     // 0xB4 mRadius squared, set by Prepare
     float mMaxLength;    // 0xB8 1e7 when built
     float mInvMaxLength; // 0xBC 1 / mMaxLength
 
     GeomRay() {
         mType = GEOM_RAY;
-        mLength = 0.0f;
+        mRadius = 0.0f;
         mMaxLength = 1e7f;
         mInvMaxLength = 1.0f / mMaxLength;
     }
@@ -26,6 +31,8 @@ public:
     virtual Geom* Clone(const COORD4* scale);
     virtual void SetScaled(const Geom* src, const COORD4* scale);
     virtual void Transform(const MATRIX4* matrix, bool keepPrevious);
+
+    void CopyFrom(const GeomRay* src, const COORD4* scale);
 };
 
 #endif

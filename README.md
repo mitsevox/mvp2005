@@ -10,14 +10,15 @@ started, one small geometry library (geomlib, the collision shapes) at a time. H
 counts as exact only once it is also named and commented, in the same commit
 ([`docs/fidelity.md`](docs/fidelity.md)).
 
-**Configured units** (`configure.py`, the source files that build from C): 227.
-- 226 are marked matching and are linked in place of the assembly:
+**Configured units** (`configure.py`, the source files that build from C): 226.
+- 225 are marked matching and are linked in place of the assembly:
   - 209 library units (Nintendo SDK 96, C library 65, libm 33, libgcc 12, SN libsn 3), taken from
     public GameCube decomps (`CREDITS.md`);
-  - 16 EA SND audio units, adapted from the NFS Most Wanted decomp;
-  - 1 game unit, `geomgroup.cpp` (10 of 10 functions exact, named and commented).
-- 1 game unit is configured but not linked yet: `geomcone.cpp` (7 of its 8 functions exact; the
-  last, Precompute, is in [`docs/tried/`](docs/tried/)).
+  - 16 EA SND audio units, adapted from the NFS Most Wanted decomp.
+- 1 game unit is configured but not linked yet: the geometry library, which EA built as one unit
+  (`geomlib_all.cpp`, [`docs/filemap.md`](docs/filemap.md)). Three of its files are in C:
+  `geomgroup.cpp` (10 of 10 functions exact), `geomray.cpp` (6 of 6) and `geomcone.cpp` (5 of 8;
+  the other three are in [`docs/tried/`](docs/tried/)). It links once every file matches.
 
 **Verified numbers**, from CI's objdiff report on PR #59's head `226488a` (2026-09-30):
 

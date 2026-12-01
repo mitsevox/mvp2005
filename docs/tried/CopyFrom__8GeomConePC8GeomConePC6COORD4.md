@@ -14,7 +14,7 @@ memory dependence on the store through the `&mLocalBase` pointer, but none on th
 
 **Rejected as a fake match (#86 review, Hostile REDO and Accuracy FIX):** naming the destination,
 as in `COORD4& base = mLocalBase; v4copy(&base, ...)` (or `COORD4* base = &mLocalBase`), gives 100 /
-100. The review measured that removing only that line returns 96.0 / 95.9. So the reference exists
+100. The review measured that removing only that line returns 96.0 / 95.9 (trial.py; objdiff 95.88 / 95.73). So the reference exists
 only to order loads and stores, which is the same mechanism as the `dst` alias removed earlier the
 same day (fidelity rule 4). Two other forms were rejected with it. Reference accessors
 (`LocalBase()`, after Geom's `Parent()` and others), suggested by the Accuracy review, also reach
