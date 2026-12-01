@@ -40,6 +40,28 @@ bool cPitcherAI::IsWithin(const COORD2* v, float range)
     return abs(p.x) <= range && abs(p.y) <= range;
 }
 
+// Whether v is beyond 0.8 either way on some axis but still within 1 on both.
+bool cPitcherAI::IsOnEdge(const COORD2* v)
+{
+    return (v->x < -0.8f || v->y < -0.8f || v->x > 0.8f || v->y > 0.8f) && IsWithin(v, 1.0f);
+}
+
+// Whether a and b are both on the edge and no more than 1 apart.
+bool cPitcherAI::AreCloseOnEdge(const COORD2* a, const COORD2* b)
+{
+    const float range = 1.0f;
+    if (!IsOnEdge(a) || !IsOnEdge(b))
+        return false;
+    float distance = Sqrt((a->x - b->x) * (a->x - b->x) + (a->y - b->y) * (a->y - b->y));
+    return distance <= range;
+}
+
+// Whether the pitch's accuracy is 0.75 or more either way.
+bool cPitcherAI::IsExtremeAccuracy()
+{
+    return abs(mState->GetAccuracy()) >= 0.75f;
+}
+
 int cPitcherAI::GetUnk430()
 {
     return mState->mUnk430;
@@ -67,7 +89,7 @@ void cPitcherAIState::Clear()
     mUnk30 = gZeroCoord2;
     mUnkC = 0;
     mUnk10 = 0.0f;
-    mUnk14 = 0.0f;
+    mAccuracy = 0.0f;
     mUnk1C = 0;
     mUnk430 = 0;
     mUnk434 = 0;
@@ -86,4 +108,10 @@ void cPitcherAIState::Reset()
 void cPitcherAIState::SetUnk8(int value)
 {
     mUnk8 = value;
+}
+
+// The pitch's accuracy (see cPitcherAIState::GetAccuracy); batter code reads it.
+float cPitcherAI::GetAccuracy()
+{
+    return mState->GetAccuracy();
 }
