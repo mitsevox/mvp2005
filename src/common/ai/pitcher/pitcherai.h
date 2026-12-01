@@ -52,7 +52,7 @@ class cPitcherAIState {
 public:
     cScene* mScene;             // 0x000
     cPitcherAI* mAI;            // 0x004
-    int mUnk8;                  // 0x008 0 on reset; the AI's update sets it
+    int mUnk8;                  // 0x008 0 on reset; other pitcherai.cpp code sets it
     int mUnkC;                  // 0x00C
     float mUnk10;               // 0x010
     float mUnk14;               // 0x014
@@ -61,7 +61,8 @@ public:
     COORD2 mUnk20;              // 0x020
     COORD2 mUnk28;              // 0x028
     COORD2 mUnk30;              // 0x030
-    char mPad38[0x3F8];         // 0x038 a member built by fn_8022FF2C, not yet read
+    char mPad38[0x3F4];         // 0x038 a member built by fn_8022FF2C, not yet read
+    char mPad42C[4];            // 0x42C not yet read
     int mUnk430;                // 0x430
     int mUnk434;                // 0x434
     char mPad438[8];            // 0x438 a countdown, not yet declared
@@ -82,7 +83,7 @@ public:
     cPitcherAIState* mState;    // 0x04
     cAIManager* mManager;       // 0x08
     char mPadC[0x54];           // 0x0C layout not yet read
-    int mUnk60;                 // 0x60 0 on reset; the update sets it to 0 or 1
+    int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
     char mPad64[0x20];          // 0x64 layout not yet read
 
     cPitcherAI(cAIManager* manager, cScene* scene);
