@@ -109,7 +109,7 @@ cBatterAICPUUnk6C::cBatterAICPUUnk6C()
 void cBatterAICPUUnk6C::Unk801D7030(int i, float value)
 {
     const float weight = 0.4f;
-    mUnk0[i] = mUnk8[i] * weight + mUnk0[i] * 0.6f;
+    mUnk0[i] = mUnk8[i] * weight + mUnk0[i] * (1.0f - weight);
     mUnk8[i] = value;
 }
 
