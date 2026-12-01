@@ -2,6 +2,7 @@
 // In progress: the functions are in EA's order, with the ones not yet written left out.
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraicpu.h"
+#include <cmath>
 
 // Made by the AI manager for the scene: builds the pitcher's state, then resets.
 cPitcherAI::cPitcherAI(cAIManager* manager, cScene* scene)
@@ -26,6 +27,17 @@ void cPitcherAI::Restart()
 COORD2 cPitcherAI::GetUnk28()
 {
     return mState->mUnk28;
+}
+
+// Whether v (the state's +0x28 vector when v is 0) is within range of zero on both axes.
+bool cPitcherAI::IsWithin(const COORD2* v, float range)
+{
+    COORD2 p;
+    if (v)
+        p = *v;
+    else
+        p = mState->mUnk28;
+    return abs(p.x) <= range && abs(p.y) <= range;
 }
 
 int cPitcherAI::GetUnk430()
