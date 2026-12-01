@@ -56,6 +56,12 @@ rcmp/maddeca.cpp:
 rcmp/madidct.cpp:
 	.text       start:0x80390EC0 end:0x803912F8
 
+spch/spchsamp.c:
+	.text       start:0x80395774 end:0x8039582C
+
+spch/sptick.c:
+	.text       start:0x8039582C end:0x80395864
+
 vp6/allocator.cpp:
 	.text       start:0x803959D8 end:0x80395A94
 
@@ -359,6 +365,9 @@ snd/mtdecf.c:
 snd/scrsfl.c:
 	.text       start:0x803B9794 end:0x803B9858
 
+eagl/spheremapmanager.cpp:
+	.text       start:0x803D5130 end:0x803D6144
+
 eagl/device.cpp:
 	.text       start:0x803D7B40 end:0x803D7ED4
 
@@ -500,6 +509,15 @@ realcore/realmem/meminitadr.cpp:
 
 realcore/realmem/memunused.cpp:
 	.text       start:0x803EE348 end:0x803EE450
+
+realmemcard/locale.cpp:
+	.text       start:0x803F6AD8 end:0x803F6F48
+
+realmemcard/memcard_memvectors.cpp:
+	.text       start:0x803F6F48 end:0x803F7004
+
+realmemcard/gc_blockcalculator.cpp:
+	.text       start:0x803F7004 end:0x803F713C
 
 realcore/realfile/filesys.cpp:
 	.text       start:0x803F93F4 end:0x803FACFC

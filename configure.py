@@ -376,7 +376,8 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store"]
 # EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game. Three of its files
 # measure at -O2 -G0 without -ffloat-store: viewport.o rules out -ffloat-store, profiler_cmn.o pins
 # -O2 and -G0, irradiance.o rules out -Os and -fno-strength-reduce. The rest of EAGL's files are
-# assumed to share these flags (docs/compiler.md "EAGL").
+# assumed to share these flags, and so is spheremapmanager.o from EAGL's utility library
+# (libeaglutilSNz.a), which shows only small data off (docs/compiler.md "EAGL").
 cflags_eagl = ["-O2", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
@@ -394,6 +395,14 @@ cflags_vp6 = ["-O2"]
 # -fno-strength-reduce, measured on rcmpdecoder and rcmpav; rcmp and rcmpvd are assumed to share
 # them (docs/compiler.md "rcmp").
 cflags_rcmp = ["-O2"]
+# EA's memory card library (librealmemcardz.a, its own package beside realcore) was built apart from
+# the game: small data on, measured on memcard_memvectors.cpp; -O2 and the rest are assumed from
+# the other EA libraries (docs/compiler.md "realmemcard and spch").
+cflags_realmemcard = ["-O2"]
+# EA's speech library (libspchz.a, its own package) was built with small data off, measured on
+# sptick; -O2 and the rest are assumed from the other EA libraries (docs/compiler.md
+# "realmemcard and spch").
+cflags_spch = ["-O2", "-G0"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
@@ -432,6 +441,26 @@ def RcmpLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
         "lib": lib_name,
         "mw_version": PRODG_VERSION,
         "cflags": [*cflags_rcmp, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
+        "progress_category": "ealib",
+        "objects": objects,
+    }
+
+
+def RealmemcardLib(objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": "realmemcard",
+        "mw_version": PRODG_VERSION,
+        "cflags": [*cflags_realmemcard, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
+        "progress_category": "ealib",
+        "objects": objects,
+    }
+
+
+def SpchLib(objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": "spch",
+        "mw_version": PRODG_VERSION,
+        "cflags": [*cflags_spch, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
         "progress_category": "ealib",
         "objects": objects,
     }
@@ -607,8 +636,22 @@ config.libs = [
             Object(NonMatching, "vp6/recon.c"),
         ],
     ),
+    SpchLib(
+        [
+            Object(NonMatching, "spch/spchsamp.c"),
+            Object(NonMatching, "spch/sptick.c"),
+        ],
+    ),
+    RealmemcardLib(
+        [
+            Object(NonMatching, "realmemcard/locale.cpp"),
+            Object(NonMatching, "realmemcard/memcard_memvectors.cpp"),
+            Object(NonMatching, "realmemcard/gc_blockcalculator.cpp"),
+        ],
+    ),
     EaglLib(
         [
+            Object(NonMatching, "eagl/spheremapmanager.cpp"),
             Object(NonMatching, "eagl/device.cpp"),
             Object(NonMatching, "eagl/device_cmn.cpp"),
             Object(NonMatching, "eagl/rendercontext.cpp"),
