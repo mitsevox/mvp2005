@@ -28,4 +28,13 @@ struct Colour {
 
 } // namespace EAGL
 
+namespace EAGLInternal {
+
+// The allocator EAGL's classes get their memory through, set by the game (the DWARF's
+// EAGLMalloc and EAGLFree; both start out as EAGL's default malloc and free).
+extern void* (*EAGLMalloc)(unsigned int size, const char* msg);
+extern void (*EAGLFree)(void* ptr, unsigned int size);
+
+} // namespace EAGLInternal
+
 #endif

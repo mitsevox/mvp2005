@@ -118,6 +118,7 @@ public:
                       // names and types are not recorded and no matched code reads them.
 
     TextureRenderContextExtension(TextureRenderContext* baseObject);
+    virtual ~TextureRenderContextExtension();
 };
 
 } // namespace EAGL
@@ -223,7 +224,13 @@ public:
 // base and fills 0x14 to 0x34; no matched code reads those.
 class TextureRenderContextPrivate : public RenderContextPrivateBase {
 public:
+    char mPad14[0x24]; // 0x14: the constructor stores the owning context at 0x14, zero at 0x1C to
+                       // 0x2C and one at 0x30 and 0x34; names and types are not recorded and no
+                       // matched code reads them. TextureRenderContext places its device right
+                       // after, at 0x38 of this class.
+
     TextureRenderContextPrivate(EAGL::TextureRenderContext* baseObject);
+    virtual ~TextureRenderContextPrivate();
 
     float GetPhysicalXOffset() const;
 };
@@ -253,6 +260,8 @@ public:
     virtual ~RenderContextBase(); // vtable pointer at 0x0C
 
     ViewPort* GetCurrentViewPort() const;
+    ViewPort* NewViewPort();
+    void DeleteViewPort(ViewPort* viewPort);
 };
 
 // The screen (0x701E).
@@ -270,13 +279,22 @@ public:
 };
 
 // In progress: the DWARF does not define this class. Its constructor (0x803E09B4) places the
-// extension at 0x10, the private state at 0x3C and the device at 0x74.
+// extension at 0x10, the private state at 0x3C and the device at 0x74; its destructor frees 0x78
+// bytes.
 class TextureRenderContext : public RenderContextBase {
 public:
     TextureRenderContextExtension EXTENSION_OBJ;        // 0x10
     EAGLInternal::TextureRenderContextPrivate mPrivate; // 0x3C
+    Device* mDevice;                                    // 0x74
+
+    // EAGL's allocator macro, as on the classes the DWARF records.
+    static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 
     TextureRenderContext(Device* device);
+    virtual void BeginFrame();
+    virtual void EndFrame();
+    virtual void GetSize(float& width, float& height) const;
+    virtual ~TextureRenderContext();
 };
 
 // True while the game wants the screen cleared at the start of each frame.

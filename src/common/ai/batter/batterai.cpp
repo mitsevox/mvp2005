@@ -171,3 +171,72 @@ void cBatterAI::Unk801CE9D8() {
 void cBatterAI::Unk801D0288() {
     mUnk1F4 = 1;
 }
+
+// 1 when mB is 1, 2, 4, 6 or 7; 0 otherwise.
+int cBatterAIUnkPair::Unk801D0294() {
+    switch (mB) {
+    case 1:
+    case 2:
+    case 4:
+    case 6:
+    case 7:
+        return 1;
+    case 0:
+    case 3:
+    case 5:
+        return 0;
+    }
+    return 0;
+}
+
+// 1 when mB is 4 to 7; 0 otherwise.
+int cBatterAIUnkPair::Unk801D02E0() {
+    switch (mB) {
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        return 1;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+        return 0;
+    }
+    return 0;
+}
+
+// 0 when mB is 0, 1 when it is 1 to 3 or 7, 2 when it is 4 to 6, 0 for any other value.
+int cBatterAIUnkPair::Unk801D0314() {
+    switch (mB) {
+    case 0:
+        return 0;
+    case 1:
+    case 2:
+    case 3:
+    case 7:
+        return 1;
+    case 4:
+    case 5:
+    case 6:
+        return 2;
+    }
+    return 0;
+}
+
+// 1 when mB is 2 or 3; 0 otherwise.
+int cBatterAIUnkPair::Unk801D0368() {
+    switch (mB) {
+    case 0:
+    case 1:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        return 0;
+    case 2:
+    case 3:
+        return 1;
+    }
+    return 0;
+}

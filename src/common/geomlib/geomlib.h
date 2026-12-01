@@ -464,8 +464,55 @@ public:
     }
 };
 
-// Fills the table of intersection tests with the defaults (findintersection.cpp).
+// The results of a round of intersection tests: the tests add what they find. In progress (the
+// word at 0x04 is not read yet).
+struct GeomIntersectionList {
+    GeomIntersection* mHead;  // 0x00 the first result
+    char mPad04[4];           // unknown: 0x04..0x07
+    int mCount;               // 0x08 how many results the list holds
+};
+
+// The test for one pair of shape types: adds what a and b's intersection gives to results and
+// returns the first result, or NULL when a test adds nothing.
+typedef GeomIntersection* (*GeomTest)(Geom* a, Geom* b, GeomIntersectionList* results);
+
+// The test for each pair of shape types, by a's type then b's (RegisterTests fills it).
+extern GeomTest gIntersectionTests[12][12];
+// A second table of the same size, which only InitIntersectionTests fills (with UnusedTest).
+extern GeomTest gUnusedTests[12][12];
+// Set when InitIntersectionTests has run.
+extern int gIntersectionTestsReady;
+
+// Fills both tables with their defaults (findintersection.cpp).
 void InitIntersectionTests();
+// Makes test the test for a shape of typeA against a shape of typeB.
+void RegisterTest(int typeA, int typeB, GeomTest test);
+// The defaults: no test for the pair, so no result.
+GeomIntersection* NoTest(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* UnusedTest(Geom* a, Geom* b, GeomIntersectionList* results);
+
+// The tests RegisterTests puts in the table, one per pair of shape types. The XToY ones with a
+// file of that name are there (raytocone.cpp, for instance); YToX is XToY with a and b swapped.
+GeomIntersection* ShapeToGroup(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* GroupToShape(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ShapeToSkeleton(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* SkeletonToShape(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* RayToSphere(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* SphereToRay(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* RayToCone(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ConeToRay(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* RayToObb(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ObbToRay(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* RayToMesh(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* MeshToRay(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ObbToSphere(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* SphereToObb(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* SphereToCone(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ConeToSphere(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ObbToObb(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ObbToCone(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ConeToObb(Geom* a, Geom* b, GeomIntersectionList* results);
+GeomIntersection* ConeToCone(Geom* a, Geom* b, GeomIntersectionList* results);
 // Material index's settings, setting up the materials the first time.
 GeomMaterial GeomGetMaterial(int index);
 
