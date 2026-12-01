@@ -16,6 +16,12 @@ void cBatterAICPU::Unk801D043C()
 {
 }
 
+// Returns 1; fn_801D04C0 stores the result to mUnk44's first word.
+int cBatterAICPU::Unk801D0C30()
+{
+    return 1;
+}
+
 // Returns the two floats at 0xC and 0x10 of mUnk44 in a and b.
 void cBatterAICPU::Unk801D5A50(float* a, float* b)
 {
@@ -55,6 +61,13 @@ void cBatterAICPU::Unk801D5CF0()
 {
     mUnk3C = 0;
     mUnk40 = 0;
+}
+
+// Clears mUnk44's first and third words.
+void cBatterAICPU::Unk801D67CC()
+{
+    mUnk44.mUnk0 = 0;
+    mUnk44.mUnk8 = 0;
 }
 
 // Sets both entries to 88.
