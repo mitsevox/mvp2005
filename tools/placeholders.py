@@ -12,13 +12,14 @@ docs/placeholders.tsv, and the count moves where a reviewer sees it.
 
 What counts as a placeholder:
 - a class or struct defined in game source (src/, imported units excluded) whose name holds `Unk`
-  (`cPitcherAIUnk440`, `cPitcherAIUnkList`) or ends in an offset after `Part` or `Record`
-  (`cPlayerPart580`, `cPlayerRecord734`);
-- a named function or global in config/<target>/symbols.txt whose own name holds `Unk`
-  (`Unk801D7FCC`, `GetUnk28`, `OnSetUnk40`). Members of a placeholder class are covered by the
-  class's row; dtk's default names (`fn_`, `lbl_`) are unnamed, not placeholders;
-- a virtual function declared in game source by its vtable slot (`Slot8`), listed as
-  `Class::SlotN` with its header, since a slot with no code of its own has no symbol.
+  (`cPitcherAIUnk440`, `cPitcherAIUnkList`) or ends in an offset: a capitalised word, then two or
+  more uppercase hex digits with at least one digit (`cPlayerPart580`, `cSub5F4`, `cPlayerNode618`);
+- a named function or global in config/<target>/symbols.txt whose own name holds `Unk` or names a
+  vtable slot (`Unk801D7FCC`, `GetUnk28`, `OnSetUnk40`, `Slot8`, `ChooserSlot13`). Members of a
+  placeholder class are covered by the class's row; dtk's default names (`fn_`, `lbl_`) are
+  unnamed, not placeholders;
+- a virtual function declared in game source by its vtable slot (`Slot8`, `ClipSlot17`), listed as
+  `Class::Name` with its header when it has no symbol of its own (a pure or not yet split slot).
 `Unknown` is a word, not a placeholder."""
 import argparse
 import csv
@@ -32,9 +33,10 @@ LIST = ROOT / "docs" / "placeholders.tsv"
 HEADER = ["kind", "name", "where"]
 
 UNK = re.compile(r"Unk(?!now)")
-OFFSET_CLASS = re.compile(r"(?:Part|Record)[0-9A-F]{3,}$")
+OFFSET_CLASS = re.compile(r"[A-Z][a-z]+(?=[0-9A-F]*[0-9])[0-9A-F]{2,}$")
 CLASS_DEF = re.compile(r"^\s*(?:class|struct)\s+(\w+)\s*(?::[^;{]*)?\{", re.M)
-SLOT = re.compile(r"\bSlot\d+(?=\s*\()")
+SLOT = re.compile(r"\b[A-Za-z]*Slot\d+(?=\s*\()")
+SLOT_NAME = re.compile(r"^[A-Za-z]*Slot\d+$")
 SYMBOL = re.compile(r"^(\S+)\s*=\s*\.?\w+:0x([0-9A-Fa-f]+);")
 
 
@@ -71,7 +73,7 @@ def source_classes():
     return [("class", name, where) for name, where in rows.items()]
 
 
-def source_slots():
+def source_slots(with_symbols=()):
     skip = imported_units()
     rows = {}
     for path in sorted((ROOT / "src").rglob("*.h")):
@@ -84,7 +86,9 @@ def source_slots():
             owner = [name for start, name in classes if start < m.start()]
             if not owner:
                 continue
-            rows.setdefault(f"{owner[-1]}::{m.group(0)}", "src/" + rel)
+            key = (owner[-1], m.group(0))
+            if key not in with_symbols:
+                rows.setdefault(f"{owner[-1]}::{m.group(0)}", "src/" + rel)
     return [("virtual", name, where) for name, where in rows.items()]
 
 
@@ -101,6 +105,16 @@ def own_name(symbol):
     return symbol[:cut] if cut > 0 else symbol
 
 
+def mangled_class(symbol):
+    """The class a GCC 2.95 method symbol belongs to (`Name__<len><class>...`), or None."""
+    cut = symbol.find("__", 1)
+    m = re.match(r"(\d+)", symbol[cut + 2:]) if cut > 0 else None
+    if not m:
+        return None
+    start = cut + 2 + len(m.group(1))
+    return symbol[start:start + int(m.group(1))]
+
+
 def symbol_names():
     rows = []
     path = ROOT / "config" / TARGET / "symbols.txt"
@@ -112,14 +126,16 @@ def symbol_names():
         if symbol.startswith(("fn_", "lbl_", "@")):
             continue
         name = own_name(symbol)
-        if name and UNK.search(name):
+        if name and (UNK.search(name) or SLOT_NAME.match(name)):
             rows.append(("symbol", symbol, "0x" + address))
     return rows
 
 
 def collect():
-    return (sorted(source_classes()) + sorted(source_slots())
-            + sorted(symbol_names(), key=lambda r: r[2]))
+    symbols = symbol_names()
+    with_code = {(mangled_class(r[1]), own_name(r[1])) for r in symbols}
+    return (sorted(source_classes()) + sorted(source_slots(with_code))
+            + sorted(symbols, key=lambda r: r[2]))
 
 
 def render(rows):
