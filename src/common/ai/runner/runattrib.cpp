@@ -73,16 +73,16 @@ int cRunAttrib::RunnerIndex(cPlayer* runner) {
     return runner->mSlot - 9;
 }
 
-// Rolls new delays and values for team's runners, each half a second later than Roll's.
-void cRunAttrib::RollLate(cTeam* team) {
-    mTeam = team;
+// Rolls new delays and values for the scene's runners, each half a second later than Roll's.
+void cRunAttrib::RollLate(cScene* scene) {
+    mScene = scene;
     RollDelays(0.5f);
     RollVariations(0.5f);
 }
 
-// Rolls new delays and values for team's runners.
-void cRunAttrib::Roll(cTeam* team) {
-    mTeam = team;
+// Rolls new delays and values for the scene's runners.
+void cRunAttrib::Roll(cScene* scene) {
+    mScene = scene;
     RollDelays(0.0f);
     RollVariations(0.0f);
 }
