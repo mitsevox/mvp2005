@@ -380,6 +380,10 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-ffast-math"]
 # assumed to share these flags, and so is spheremapmanager.o from EAGL's utility library
 # (libeaglutilSNz.a), which shows only small data off (docs/compiler.md "EAGL").
 cflags_eagl = ["-O2", "-G0"]
+# transform.o is the exception: its Append* and PrependScale functions have the Build* and PostMult
+# bodies defined before them inlined, which only automatic inlining does (-O3, the same object as
+# -O2 -finline-functions); profiler_cmn.o rules that out for its own file (docs/compiler.md).
+cflags_eagl_inline = ["-O3", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
 # realcodec, realstd) fit and carry the rest over from their siblings (docs/compiler.md "realcore").
@@ -428,6 +432,13 @@ def GameObject(status: bool, unit: str) -> Object:
             Path("config") / config.version / "symbols.txt",
         ],
     )
+
+
+# An EAGL file built with cflags_eagl_inline instead of cflags_eagl.
+def EaglInlineObject(status: bool, unit: str) -> Object:
+    obj = GameObject(status, unit)
+    obj.options["cflags"] = [*cflags_eagl_inline, "-I include/prodg", "-I include/libc", "-I include", "-I src"]
+    return obj
 
 
 def EaglLib(objects: List[Object]) -> Dict[str, Any]:
@@ -665,7 +676,7 @@ config.libs = [
             Object(NonMatching, "eagl/state.cpp"),
             Object(NonMatching, "eagl/tar.cpp"),
             Object(NonMatching, "eagl/tevstage.cpp"),
-            Object(NonMatching, "eagl/transform.cpp"),
+            EaglInlineObject(NonMatching, "eagl/transform.cpp"),
             Object(NonMatching, "eagl/texturerc.cpp"),
             Object(NonMatching, "eagl/texturerc_cmn.cpp"),
             GameObject(NonMatching, "eagl/viewport.cpp"),
