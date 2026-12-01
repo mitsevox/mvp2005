@@ -111,10 +111,26 @@ each flag set, in one translation unit (report.json, per function):
 
 So EAGL was built without `-ffloat-store`, unlike geomlib, and at `-O2`; `-fno-strength-reduce`
 changes nothing here (no loops), so it is left out until a function needs it. `-G0` changes
-nothing in viewport.o either (why the default gives the same object is not checked); it stays
-because no code from
-0x803E0ACC up to the SN debug stub uses r13 (the survey above), so small data was off. A library compiled
-apart from the game can have its own flags; whether all of EAGL uses these is still open.
+nothing in viewport.o either (why the default gives the same object is not checked).
+
+**EAGL, more files (2026-12-01):** three more EAGL files measured from scratch sources, with
+relocations masked (the `compiler` row for `eagl` has the details):
+
+| Function | `-O2 -G0` | `-O2` (small data) | `-Os -G0` | `-O3 -G0` | `-O2 -G0 -fno-strength-reduce` |
+| --- | --- | --- | --- | --- | --- |
+| `fn_803E3108` (profiler_cmn.cpp, timer constructor) | 28/28 | 10/28 | 25/28 | 5/28 | 28/28 |
+| `fn_803E30A4` (profiler_cmn.cpp, timer start) | 11/11 | 4/11 | 11/11 | 11/11 | 11/11 |
+| `fn_803E303C` (profiler_cmn.cpp) | 5/5 | 2/5 | 5/5 | 5/5 | 5/5 |
+| `fn_803E4818` (irradiance.cpp, a clear loop) | 11/11 | 11/11 | 10/11 | 11/11 | 2/11 |
+
+The timer constructor calls the timer's stop and start, both defined before it in the same file,
+with `bl` (0x803E3154, 0x803E315C); `-O3` inlines both. So profiler_cmn.cpp pins `-O2 -G0`, and
+irradiance.cpp rules out `-Os` and `-fno-strength-reduce`; with viewport.cpp ruling out
+`-ffloat-store`, EAGL is `-O2 -G0` (`cflags_eagl`) in three files, and the rest of its files are
+assumed to share it. In EAGL's placed code (0x803D7B40..0x803EB000) one instruction uses r13:
+printmessage.cpp reads `_impure_ptr` (the C library's stdio state) through r13 at 0x803E73D8,
+while the same function reads its own globals with `lis`. Why `_impure_ptr` is small data there is
+not checked. realcore and realgraph, linked after EAGL, use small data (below).
 
 GCC's pass dumps help find why a function differs: `tools/prodg_cc.py` passes `-dr -dc -dN -dS -dg
 -dR` through (initial RTL, combine, regmove, first scheduling, allocation, second scheduling) and

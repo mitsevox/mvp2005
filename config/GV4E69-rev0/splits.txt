@@ -71,9 +71,75 @@ snd/cmn/spatkey.c:
 snd/cmn/sattrdef.c:
 	.text       start:0x803B7D08 end:0x803B7DA0
 
+eagl/device.cpp:
+	.text       start:0x803D7B40 end:0x803D7ED4
+
+eagl/device_cmn.cpp:
+	.text       start:0x803D7ED4 end:0x803D8234
+
+eagl/rendercontext.cpp:
+	.text       start:0x803D8234 end:0x803D9FE8
+
+eagl/rendercontext_cmn.cpp:
+	.text       start:0x803D9FE8 end:0x803DA188
+
+eagl/rendermethod.cpp:
+	.text       start:0x803DA188 end:0x803DA4EC
+
+eagl/state.cpp:
+	.text       start:0x803DA4EC end:0x803DBFF4
+
+eagl/tar.cpp:
+	.text       start:0x803DBFF4 end:0x803DDCD4
+
+eagl/tevstage.cpp:
+	.text       start:0x803DDCD4 end:0x803DE414
+
+eagl/transform.cpp:
+	.text       start:0x803DE7D0 end:0x803E032C
+
+eagl/texturerc.cpp:
+	.text       start:0x803E032C end:0x803E097C
+
+eagl/texturerc_cmn.cpp:
+	.text       start:0x803E097C end:0x803E0ACC
+
 eagl/viewport.cpp:
 	.text       start:0x803E0ACC end:0x803E1F98
 	.rodata     start:0x8060C808 end:0x8060C8E4
+
+eagl/viewport_cmn.cpp:
+	.text       start:0x803E1F98 end:0x803E2248
+
+eagl/profiler_cmn.cpp:
+	.text       start:0x803E2248 end:0x803E3280
+
+eagl/fonteagl.cpp:
+	.text       start:0x803E3280 end:0x803E3C08
+
+eagl/irradiance.cpp:
+	.text       start:0x803E47E8 end:0x803E4844
+
+eagl/printmessage.cpp:
+	.text       start:0x803E7320 end:0x803E73F4
+
+eagl/cmnstateprop.cpp:
+	.text       start:0x803E7400 end:0x803E7E88
+
+eagl/dlopen.cpp:
+	.text       start:0x803E7E88 end:0x803E9C20
+
+eagl/sympool.cpp:
+	.text       start:0x803E9C20 end:0x803EA2C4
+
+eagl/bitfield.cpp:
+	.text       start:0x803EA2C4 end:0x803EA338
+
+eagl/symbolinit.cpp:
+	.text       start:0x803EAF50 end:0x803EAFE4
+
+eagl/gcbuffer.cpp:
+	.text       start:0x803EAFE4 end:0x803EB000
 
 realgraph/realfont/fontchar.cpp:
 	.text       start:0x803EB2AC end:0x803EB2EC

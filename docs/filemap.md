@@ -96,6 +96,12 @@ realmem is placed from FIFA 2005 alone, because UEFA links the debug build of th
 realgraph (EA's shape-image and font libraries): 21 files, 16 from realshape and 5 from realfont,
 with 29 exact and 13 provisional edges. Both reference builds place them at the same addresses.
 
+EAGL (EA's graphics library): 23 files from libeaglSNz.a, viewport.cpp among them, with 37 exact
+and 9 provisional edges. Both reference builds place them at the same addresses. In 9 of them
+the anchors' offsets disagree, so MVP's copy differs from the references inside the file while
+both edges still line up. state.cpp is placed at 0x803DA4EC with both ends checked; the name
+list's other state.o hit, at 0x80364A90 (above), stays open.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:
