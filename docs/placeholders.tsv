@@ -115,10 +115,12 @@ symbol	Unk801D7FCC__14cBatterAIUnkE0	0x801D7FCC
 symbol	Unk801D7FD8__14cBatterAIUnkE0	0x801D7FD8
 symbol	Unk801D801C__14cBatterAIUnkE0i	0x801D801C
 symbol	Slot8__23cOutfieldStrategyCoords	0x801E68F0
-symbol	GetUnk28__10cPitcherAI	0x8022EA60
 symbol	GetUnk430__10cPitcherAI	0x8022F168
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
+symbol	GetUnk20__10cPitcherAI	0x80235BFC
+symbol	GetUnk8__10cPitcherAI	0x80235C68
+symbol	GetUnkC__10cPitcherAI	0x80235E28
 symbol	Slot8__16cPitcherTunables	0x802366AC
 symbol	Unk80242E28__7cPlayerf	0x80242E28
 symbol	Unk802491D8__7cPlayer	0x802491D8
