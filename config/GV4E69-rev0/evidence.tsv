@@ -866,7 +866,7 @@ type	-	-	cPitcherAIUnkList	inferred	-	-	T4. guess: name ours. 0x2D8 bytes: vtabl
 type	-	-	cPitcherAIUnkEntry	inferred	-	-	T4. guess: name ours. 0x34 bytes: vtable 0x80660E48 at +0x30, one slot, the destructor 0x8035DA60 (stores the vtable, frees when asked).
 name	0x8022E680	-	__10cPitcherAIP10cAIManagerP6cScene	inferred	-	-	T3 class name (type row); constructor. Calls cAIBase's constructor, stores the vtable, allocates 0x73C bytes and builds cPitcherAIState(this, scene) into +0x4, stores the manager at +0x8, then calls Reset (0x8022E748).
 name	0x8022E6EC	-	_._10cPitcherAI	inferred	-	-	T3 class name (type row); vtable slot 2. Deletes the state at +0x4 when set (its pooled destructor 0x8035DC4C with 3), then frees itself when asked; the compiler names destructors (T2, E7).
-name	0x8022E748	-	Reset__10cPitcherAI	inferred	-	-	T4. guess: name ours. Called last by the constructor: clears the AI's own members from +0xC to +0x80 and calls the state's reset (0x8022F264). Not yet matched.
+name	0x8022E748	-	Reset__10cPitcherAI	inferred	-	-	T4. guess: name ours. Called last by the constructor: resets the AI's own members from +0xC to +0x80 and calls the state's reset (0x8022F264). Not yet matched.
 name	0x80235240	-	Update__10cPitcherAI	inferred	-	-	T4. guess: the name is cAIBase's slot name (batterai.h); class name T3 (type row). cPitcherAI vtable slot 1.
 name	0x8022F17C	-	__15cPitcherAIStateP10cPitcherAIP6cScene	inferred	-	-	T4. guess: class name (type row); constructor (see the type row).
 name	0x8022F264	-	Reset__15cPitcherAIState	inferred	-	-	T4. guess: name ours. Called last by cPitcherAIState's constructor and by cPitcherAI::Reset. Not yet matched.
@@ -875,4 +875,4 @@ name	0x8035AB00	-	__7cAIBase	inferred	-	-	T4. guess: class name (cAIBase's type 
 name	0x8035DC4C	-	_._15cPitcherAIState	inferred	-	-	T4. guess: class name (type row). cPitcherAIState's implicit destructor, pooled after the game code: destroys the cPitcherAIUnk440 at +0x440 (inlined), then frees when asked. linkonce_data.py checks the compiled copy against it.
 name	0x8035DB68	-	_._16cPitcherAIUnk440	inferred	-	-	T4. guess: class name (type row). Its inline virtual destructor, pooled; linkonce_data.py checks the compiled copy against it.
 name	0x8035DA94	-	_._17cPitcherAIUnkList	inferred	-	-	T4. guess: class name (type row). Its inline virtual destructor, pooled; linkonce_data.py checks the compiled copy against it.
-name	0x8035DA60	-	_._18cPitcherAIUnkEntry	inferred	-	-	T4. guess: class name (type row). Its inline virtual destructor, pooled; linkonce_data.py checks the compiled copy against it.
+name	0x8035DA60	-	_._18cPitcherAIUnkEntry	inferred	-	-	T4. guess: class name (type row). Its inline virtual destructor, pooled; the name rests on the vtable 0x80660E48's one slot and the destructor's shape. This unit emits no copy yet (nothing here builds an entry), so linkonce_data.py checks it once one is compiled.
