@@ -33,8 +33,9 @@ struct cSceneUnk54C {
     cSceneObject* mUnkC;         // 0x00C unknown use: the linear chooser measures to its position
 };
 
-// What the scene's Unk801A2034 returns (one of the pointers at the scene's +0x58C). In progress:
-// its type and layout are unknown.
+// What the scene's Unk801A2034 returns (one of the pointers at the scene's +0x58C): read as the
+// controller pad, since the stick chooser types read their 0..8 stick value from it. The name is
+// ours. In progress: its layout is unknown.
 class cScenePad {
 public:
     // Unknown (0x802D7DB4); the linear chooser calls it with 0xBE.
