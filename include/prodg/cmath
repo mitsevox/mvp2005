@@ -1,4 +1,4 @@
-// Imported from GCC 2.95.3 (gcc-g++-2.95.3.tar.gz from ftp.gnu.org, md5 e77fd46d6ba6a0f07c2c90ae09ca33a8, libstdc++/cmath). The C++ library header SN ProDG 3.9.3 ships with its GCC 2.95 compiler.
+// Imported from GCC 2.95.3 (gcc-g++-2.95.3.tar.gz from ftp.gnu.org, md5 e77fd46d6ba6a0f07c2c90ae09ca33a8, libstdc++/cmath).
 // The -*- C++ -*- math functions header.
 // This file is part of the GNU ANSI C++ Library.
 
