@@ -96,6 +96,13 @@ The evidence above does not contradict this: `fn_803B3908` sits in the SND libra
 `cflags_game` is left as it was until more game units say which flags the whole game uses;
 geomlib uses `cflags_game_os`.
 
+**geomlib adds `-ffast-math` (2026-12-01):** without it, a plain float test such as `a > b`
+branches with `ble`/`bge`, and the `cror`/`bso` branch the target has at each of geomlib's float
+tests came only from writing them negated, `!(a <= b)`. With `-ffast-math` the plain compares give
+that branch. Measured on `geomlib_all.cpp` (objdiff report): negated forms without the flag, 25 of
+122 functions exact; negated forms with it, 25 (no other function changes); plain forms with it, 25;
+plain forms without it, 21. So the flag makes the branch, and geomlib's compares are written plain.
+
 **geomlib is one translation unit (2026-12-01, owner's call on #87):** EA compiled the whole
 library as one unit, and `src/common/geomlib/geomlib_all.cpp` builds it that way. The library
 has one static initializer, after its last file (0x802F3A90); GeomSphere's destructor and Clone
@@ -103,10 +110,9 @@ sit after it, where GCC 2.95 writes a unit's out-of-line inline members; unrefer
 from stripped copies of those members follow (0x805E5910); and the header assert paths appear once
 for the whole library, while every other game file carries its own copy. Built as one unit,
 geomcone, geomgroup and geomray give the same instructions for all 24 functions as separate
-objects did, and the unit's `.rodata` ends with the out-of-line constructors' constants (three
-0, 1e7, 1 groups). With work-in-progress geomsphere.cpp and GeomRay::Set added (not reproducible
-from this revision; to be rechecked when geomsphere lands), the tail was the target's four groups,
-the 1e-5 one included. Separate objects had needed `-fno-implement-inlines` to keep those
+objects did. With geomsphere.cpp and the inline GeomRay::Set in the unit too (2026-12-01), its
+`.rodata` ends with the target's four groups of out-of-line constants: 0, 1e7, 1; 0, 1e-5, 1;
+0, 1e7, 1; 0, 1e7, 1. Separate objects had needed `-fno-implement-inlines` to keep those
 constants out of each file's range; the unit needs no extra flag (evidence.tsv, compiler row).
 
 **EAGL (2026-09-30, `eagl/viewport.cpp`, EA's graphics library `libeaglSNz.a`):** its two exact
