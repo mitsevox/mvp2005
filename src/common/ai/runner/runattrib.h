@@ -3,7 +3,12 @@
 #ifndef RUNATTRIB_H
 #define RUNATTRIB_H
 
-#include "gamelib/gamelib.h"
+// The larger of a and b. Declared here until a general game-side header exists.
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+// Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
+// Read across the game code; declared here until its owner is known.
+extern int gFrameStep;
 
 // The team a runner plays for (it holds the players by field slot and the random generator).
 // Its layout is not read by any matched function yet.
