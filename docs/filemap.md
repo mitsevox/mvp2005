@@ -74,8 +74,8 @@ so most library file edges stayed open: 1,828 of the 2,570 functions in the libr
 name there, and 143 of the 214 places where the named object changes have unnamed functions in
 between. `tools/research/objalign.py` reads the whole UEFA and FIFA 2005 builds instead (their map
 and ELF, downloaded with the owner's OK into scratch and deleted within a day; never in the repo).
-For each library object it anchors the object on its functions that occur exactly once in the searched block (by default the
-library block 0x80364000..0x80403F08, not all of MVP; any size),
+For each library object it anchors the object on its functions that occur exactly once in the
+searched block (by default the library block 0x80364000..0x80403F08, not all of MVP; any size),
 then compares the object's first bytes up to the first anchor, and its last bytes from the last
 anchor, with MVP's. When the head is identical and lands on an MVP function start, MVP's copy of
 that file starts there; the same for the tail and the end. The reports are
@@ -88,9 +88,10 @@ there. So an edge is graded `exact` only where two checks meet (one file's tail 
 file's head, or a static-init end), and `provisional` where only one side is checked. Each split
 unit has a `unit` row in `evidence.tsv` with its grades and the reason for each.
 
-First result, realcore (EA's base libraries): 20 files split in `splits.txt`, 4 from realfile,
-13 from realsystem and 3 from realmath, with 23 exact and 17 provisional edges. Only `.text` is
-split; each file's data is still in dtk's auto units.
+realcore (EA's base libraries) so far: 27 files split in `splits.txt`, 4 from realfile, 13 from
+realsystem, 3 from realmath, 3 from realmem, 3 from realcodec and 1 from realstd, with 31 exact
+and 23 provisional edges. Only `.text` is split; each file's data is still in dtk's auto units.
+realmem is placed from FIFA 2005 alone, because UEFA links the debug build of that library.
 
 ## What this means for matching
 
