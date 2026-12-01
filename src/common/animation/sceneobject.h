@@ -18,8 +18,10 @@ public:
     float x, y, z, w;
 };
 
-// The identity rotation, filled in at startup.
+// The identity rotation (0, 0, 0, 1), filled in at startup.
 extern cQuat gIdentityQuat;
+// The zero quaternion (all four 0), filled in at startup.
+extern cQuat gZeroQuat;
 
 // The zero vector.
 extern const COORD3 gZeroCoord3;
@@ -56,7 +58,7 @@ public:
         mUseQuat = 0;
         mScale.x = mScale.y = mScale.z = 1.0f;
         mAngles.x = mAngles.y = mAngles.z = 0.0f;
-        mQuat = gIdentityQuat;
+        mQuat = gZeroQuat;
         mPosition.x = mPosition.y = mPosition.z = 0.0f;
     }
 
