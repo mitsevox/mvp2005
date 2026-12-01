@@ -168,7 +168,7 @@ struct FielderSpot {
 };
 
 // Every alignment's records, looked up once by name, for the fielders of one scene. The class
-// name is ours. In progress: only the constructor and destructor are written.
+// name is ours. In progress: GetJobSpot is not written yet.
 class cDefensiveAlignments {
 public:
     cScene* mScene;                                                // 0x0
