@@ -4,6 +4,7 @@
 // C stay in the linked assembly.
 #include "common/ai/batter/batterai.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/sceneobject.h"
 
 // Frees the batter AI.
 cBatterAI::~cBatterAI() {
@@ -123,6 +124,37 @@ void cBatterAI::UpdateState6() {
 // The state machine's step in state 5 (fn_801C4530): Unk801C4F98.
 void cBatterAI::UpdateState5() {
     Unk801C4F98();
+}
+
+// Whether mUnk1DC is above 0; fn_801C8790 tests it.
+bool cBatterAI::Unk801C8154() {
+    return mUnk1DC > 0.0f;
+}
+
+// Takes Unk801C8170's value and hands it to Unk801C7F38 and Unk801CB8B0; fn_801C8790 calls it
+// when its words at 0x128 and 0x130 are both 5.
+void cBatterAI::Unk801C97AC() {
+    float value = Unk801C8170();
+    Unk801C7F38(value);
+    Unk801CB8B0(value);
+}
+
+// Takes Unk801C8240's value and hands it to Unk801C8014 and Unk801CB8B0; fn_801C8790 calls it
+// when its word at 0x130 is 5 and the one at 0x128 is not.
+void cBatterAI::Unk801C97F4() {
+    float value = Unk801C8240();
+    Unk801C8014(value);
+    Unk801CB8B0(value);
+}
+
+// Runs Unk801CB360; fn_801CD2CC calls it while mUnk1A8 is 0 to 3.
+void cBatterAI::Unk801CB324() {
+    Unk801CB360();
+}
+
+// Clears mUnk150; fn_801CD2CC calls it when mUnk1A8 is 4.
+void cBatterAI::Unk801CB344() {
+    mUnk150 = gZeroCoord2;
 }
 
 // Sets mUnk1CC; the player code (0x80245618) calls it on the AI manager's batter AI.

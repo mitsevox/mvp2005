@@ -1,7 +1,7 @@
 """Which names count as placeholders (tools/placeholders.py)."""
 import unittest
 
-from tools.placeholders import DECLARATION, SLOT_NAME, class_spans, is_placeholder, mangled_class, owner_at, own_name
+from tools.placeholders import CLASS_DEF, DECLARATION, SLOT_NAME, class_spans, is_placeholder, mangled_class, owner_at, own_name
 
 
 class OwnName(unittest.TestCase):
@@ -63,6 +63,11 @@ void cPlayer::Init()
     def test_declarations_only(self):
         names = [m.group(1) for m in DECLARATION.finditer(self.SOURCE)]
         self.assertEqual([n for n in names if "Unk" in n], ["Unk08", "Unk10", "Unk18"])
+
+    def test_class_keys(self):
+        source = "struct cSub5F4 {\n};\nclass cPlayerPart580 : public cPart {\n};\nunion cPlayerValue734 {\n    int i;\n};\n"
+        self.assertEqual([m.group(1) for m in CLASS_DEF.finditer(source)],
+                         ["cSub5F4", "cPlayerPart580", "cPlayerValue734"])
 
     def test_owner(self):
         spans = class_spans(self.SOURCE)

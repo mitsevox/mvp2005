@@ -169,7 +169,7 @@ int cCircleChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kSmallStepDirection: {
         mState = 2;
         snap = 1;
-        float direction = player->mRecord734.mPairs.mStepDirection.m[player->mRecord734.mInt190];
+        float direction = player->mRecord734.Get(kValueStepDirection);
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         float diff = AngleBetween(heading, direction);
         angle = diff * 0.15915494f;
@@ -180,13 +180,13 @@ int cCircleChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kSmallStepRotation: {
         mState = 2;
         snap = 1;
-        float direction = player->mRecord734.mPairs.mStepDirection.m[player->mRecord734.mInt190];
+        float direction = player->mRecord734.Get(kValueStepDirection);
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         float delta = direction - heading;
         // The turn to the step's direction, rounded to an eighth of a circle.
         float snapped = (int)(delta * 1.2732395f + 0.5f) * 0.7853982f;
         float turn = snapped + heading;
-        float facing = player->mRecord734.mPairs.mStepFacing.m[player->mRecord734.mInt190];
+        float facing = player->mRecord734.Get(kValueStepFacing);
         float diff = AngleBetween(turn, facing);
         angle = diff * 0.15915494f;
         if (angle < 0.0f)
@@ -196,7 +196,7 @@ int cCircleChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kMedDistLocDirection: {
         mState = 2;
         snap = 1;
-        float direction = player->mRecord734.mPairs.mMedDistDirection.m[player->mRecord734.mInt190];
+        float direction = player->mRecord734.Get(kValueMedDistDirection);
         angle = direction * 0.15915494f;
         if (angle < 0.0f)
             angle += 1.0f;
@@ -205,7 +205,7 @@ int cCircleChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kStrafingDirection: {
         mState = 0;
         snap = 1;
-        float direction = player->mRecord734.mPairs.mStrafeDirection.m[player->mRecord734.mInt190];
+        float direction = player->mRecord734.Get(kValueStrafeDirection);
         angle = direction * 0.15915494f;
         if (angle < 0.0f)
             angle += 1.0f;
@@ -214,7 +214,7 @@ int cCircleChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kCatchDirection: {
         mState = 2;
         snap = 1;
-        float direction = player->mRecord734.mPairs.mCatchDirection.m[player->mRecord734.mInt190];
+        float direction = player->mRecord734.Get(kValueCatchDirection);
         angle = direction * 0.15915494f;
         if (angle < 0.0f)
             angle += 1.0f;
@@ -223,7 +223,7 @@ int cCircleChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kRecoverAfterDiving: {
         mState = 2;
         snap = 1;
-        float direction = player->mRecord734.mPairs.mDiveDirection.m[player->mRecord734.mInt190];
+        float direction = player->mRecord734.Get(kValueDiveDirection);
         float heading = GetTargetHeading(player, (cChooseTarget*)c);
         float diff = AngleBetween(heading, direction);
         angle = diff * 0.15915494f;
