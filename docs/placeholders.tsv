@@ -19,6 +19,7 @@ class	cPlayerPart580	src/common/ai/player/player.h
 class	cPlayerPart58C	src/common/ai/player/player.h
 class	cPlayerPartA0C	src/common/ai/player/player.h
 class	cPlayerRecord734	src/common/ai/player/player.h
+class	cPlayerRecordA0C	src/common/ai/player/player.h
 class	cSceneUnk3A4	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSceneUnk700	src/common/ai/scenes/scene.h
@@ -116,6 +117,7 @@ symbol	GetUnk430__10cPitcherAI	0x8022F168
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
 symbol	Slot8__16cPitcherTunables	0x802366AC
+symbol	Unk80242E28__7cPlayerf	0x80242E28
 symbol	Unk802491D8__7cPlayer	0x802491D8
 symbol	Unk8024C0D0__7cPlayer	0x8024C0D0
 symbol	Unk8024C220__7cPlayer	0x8024C220
@@ -123,6 +125,7 @@ symbol	Unk8024C4F0__7cPlayer	0x8024C4F0
 symbol	Unk8024CC08__7cPlayer	0x8024CC08
 symbol	Unk8024CE90__7cPlayer	0x8024CE90
 symbol	Unk8024D4C0__7cPlayer	0x8024D4C0
+symbol	Unk80250244__18cPlayerRunnerWatch	0x80250244
 symbol	Unk80253100__14cPlayerPitcheri	0x80253100
 symbol	ClientSlot5__10cAnimActor	0x8026CA58
 symbol	ChooserSlot13__17cSignatureChooserP7cChoiceP14cChooseContext	0x8027101C
