@@ -14,7 +14,6 @@ class	cPitcherAIUnk734	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnkEntry	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnkList	src/common/ai/pitcher/pitcherai.h
 class	cPlayerNode618	src/common/animation/pitchchooser.h
-class	cPlayerPairs734	src/common/ai/player/player.h
 class	cPlayerPart580	src/common/ai/player/player.h
 class	cPlayerPart58C	src/common/ai/player/player.h
 class	cPlayerPartA0C	src/common/ai/player/player.h
