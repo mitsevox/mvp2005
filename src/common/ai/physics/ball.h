@@ -111,16 +111,6 @@ public:
 // to -1 and two vectors to zero when the record's kind is 3.
 class cBallFlightUnkData {
 public:
-    void Reset()
-    {
-        mUnk00 = -1.0f;
-        mUnk04 = gZeroCoord3;
-        mUnk10 = -1.0f;
-        mUnk14 = gZeroCoord3;
-        mUnk20 = -1.0f;
-        mUnk24 = 0;
-    }
-
     float mUnk00;        // 0x00
     COORD3 mUnk04;       // 0x04
     float mUnk10;        // 0x10
@@ -185,6 +175,7 @@ public:
     int* mUnkAB0;                       // 0xAB0 0 when built; freed by the destructor
     cBallFlightUnkAB4 mUnkAB4;          // 0xAB4
     int mUnkAF0;                        // 0xAF0 1 when built
+    char mPadAF4[0x10];                 // 0xAF4 unknown: not read by matched code
 };
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
