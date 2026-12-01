@@ -5,7 +5,6 @@
 // 0x80664BD8), right after Geom::CopyProperties, to GeomGroup's constructor at 0x802E313C.
 // Not yet exact: CopyFrom, SetScaled and Precompute (docs/tried/); the unit is not linked.
 #include "common/geomlib/geomcone.h"
-#include <math.h>
 
 // Frees the cone; its end spheres go with it.
 GeomCone::~GeomCone() {

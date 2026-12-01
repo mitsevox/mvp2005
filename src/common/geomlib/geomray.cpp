@@ -1,11 +1,10 @@
 // geomray.cpp: GeomRay, the collision shape for a thick ray.
 // Name: EA's path string "/mvp2004/source/common/geomlib/geomray.cpp" (the asserts' __FILE__).
 // The asserts' __LINE__ values are EA's, set with #line.
-// Extent (the map's edges are open): from the destructor at 0x802E71AC (slot 2 of _vt.7GeomRay,
-// 0x80664CD8), right after the OBB shape's Prepare (slot 1 of its vtable, 0x80664B98), to Prepare
-// at 0x802E78D4, the last function _vt.7GeomRay holds.
+// Extent (both edges exact, evidence.tsv): from the destructor at 0x802E71AC (slot 2 of
+// _vt.7GeomRay, 0x80664CD8), right after the OBB shape's Prepare (slot 1 of its vtable,
+// 0x80664B98), to Prepare at 0x802E78D4, the last function before the skeleton's constructor.
 #include "common/geomlib/geomray.h"
-#include <math.h>
 
 // Frees the ray.
 GeomRay::~GeomRay() {
