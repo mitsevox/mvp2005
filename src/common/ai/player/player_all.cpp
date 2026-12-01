@@ -5,3 +5,4 @@
 // Extent: .text 0x8023BD88, after the static-init function that ends the pitcher object
 // (0x8023BD5C), to 0x80256F9C, the end of this object's own static-init function (0x80256F70).
 #include "common/ai/player/player.cpp"
+#include "common/ai/player/playerpitcher.cpp"

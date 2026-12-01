@@ -35,7 +35,7 @@ void cAssetWeightList::Resolve() {
 
 bool cAssetWeightList::Get(cPlayer* player, int index, cAnimAsset** asset, float* weight) {
     Resolve();
-    if (player->mAnimFlags & 0x800) {
+    if (player->mAnimFixed) {
         int fixed = mFixedIndex;
         if (fixed > mNumAssets - 1)
             fixed = mNumAssets - 1;
@@ -53,7 +53,7 @@ bool cAssetWeightList::Get(cPlayer* player, int index, cAnimAsset** asset, float
 bool cAssetWeightList::Find(cPlayer* player, cAnimAsset** asset, float* weight, float value) {
     int top = mNumAssets - 1;
     int bottom = 0;
-    if (player->mAnimFlags & 0x800)
+    if (player->mAnimFixed)
         return Get(player, mFixedIndex, asset, weight);
 #line 127 "C:/mvp2004/source/common/animation/choosers/randomchooser.cpp"
     assert(value >= 0.0 && value <= mAssetWeights[top].mSumWeight);
