@@ -56,16 +56,18 @@ public:
     char mPad1C[0x8];  // 0x1C unknown: not read by matched code
 };
 
-// The actor's model state. In progress: built by 0x80319218 (render code); only the two words the
-// actor's pose header saves are known.
-class cActorModelBase {
+// The lists of nodes a model is built from. In progress: its code is later in the animation object
+// (constructor 0x802A6334, destructor 0x802A638C), not yet written in C; Update walks the list at
+// 0xC, the destructor frees the one at 0x14.
+class cModelNodeList {
 public:
-    virtual ~cActorModelBase();
+    virtual ~cModelNodeList();
 
-    char mPad00[0x1C];  // 0x00 unknown: not read by matched code
+    char mPad00[0x18];  // 0x00 unknown: not read by matched code
 };
 
-class cActorModel : public cActorModelBase {
+// The actor's model. In progress: built by 0x80319218 (render code).
+class cActorModel {
 public:
     cActorModel();
     virtual ~cActorModel() {}
@@ -75,9 +77,7 @@ public:
     // Brings the model up to date with the actor's pose.
     void Update();
 
-    int mNoPose;         // 0x20 saved as the pose header's noPose bit
-    int mMode;           // 0x24 saved as the pose header's mode
-    char mPad28[0x14];   // 0x28 unknown: not read by matched code
+    cModelNodeList mNodes;  // 0x00
 };
 
 // One playback track: the pose streams it blends between, the weight, and the position the blend
@@ -107,8 +107,14 @@ struct cAnimTrack {
 };
 
 
-// An animated object. In progress: 0x184..0x19F and 0x358..0x35F are not read by matched code.
-class cAnimActor : public cSceneObject, public cAnimClient {
+// The word between the actor's two bases. In progress: no matched code reads it.
+struct cAnimActorWord {
+    int mWord;          // actor 0x9C unknown
+};
+
+// An animated object. In progress: 0x9C, 0x184..0x19F, 0x23C, 0x26C..0x27F, 0x31C and
+// 0x358..0x35F are not read by matched code.
+class cAnimActor : public cSceneObject, public cAnimActorWord, public cAnimClient {
 public:
     cAnimActor(int kind);
     cAnimActor(int kind, void* owner);
@@ -128,7 +134,7 @@ public:
     virtual int SceneSlot5() { return 0; }
     virtual cSceneObject* GetPose() { return &mPose; }
     virtual const cSceneObject* GetPose() const { return &mPose; }
-    virtual void SetModelNoPose(int noPose) { mModel.mNoPose = noPose; }
+    virtual void SetModelNoPose(int noPose) { mModelNoPose = noPose; }
     virtual void SetNoPose(int noPose) { mNoPose = noPose; }
 
     // Resets the actor's own placement and pose state; the constructors call it.
@@ -141,9 +147,14 @@ public:
     cAnimTrack mTracks[6];     // 0x0C4
     char mPad184[0x1C];        // 0x184 unknown: not read by matched code
     cSceneObject mPose;        // 0x1A0 the pose the tracks blend into
+    int mInt23C;               // 0x23C unknown: not read by matched code
     int mNoPose;               // 0x240 no pose to show; Update leaves the model alone
     cActorModel mModel;        // 0x244
+    int mModelNoPose;          // 0x264 saved as the pose header's noPose bit
+    int mModelMode;            // 0x268 saved as the pose header's mode
+    char mPad26C[0x14];        // 0x26C unknown: not read by matched code
     cSceneObject mObject280;   // 0x280 unknown use: Init resets it
+    int mInt31C;               // 0x31C unknown: not read by matched code
     COORD3 mVec320;            // 0x320 unknown use: Init zeroes it
     COORD3 mVec32C;            // 0x32C unknown use: Init zeroes it
     COORD3 mVec338;            // 0x338 unknown use: Init zeroes it
