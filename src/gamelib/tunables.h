@@ -26,7 +26,7 @@ public:
 
     // Five more virtuals, empty in the base (the last returns 0). What they are for is unknown;
     // cOutfieldStrategyCoords overrides Slot8 to put its per-outfielder state back to the
-    // constructor's values.
+    // constructor's values; cPitcherTunables overrides it with another empty function.
     virtual void Slot6();
     virtual void Slot7();
     virtual void Slot8();
