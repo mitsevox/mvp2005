@@ -99,3 +99,29 @@ void cInjuryChecks::AddByMove(cPlayer* runner) {
         break;
     }
 }
+
+// The private object's player lookups (0x8026B8C0..0x8026B94C), between functions that pass this
+// file's path (0x8026A630 and 0x8026BAD8).
+
+// The player in a field slot, or 0 outside slots 0..12.
+cPlayer* cRunnerAIPrivate::GetPlayer(int slot) {
+    return mScene->GetPlayer(slot);
+}
+
+// The runner one base ahead of the one in slot (slot + 1), or 0 when slot + 1 is not a runner's.
+cPlayer* cRunnerAIPrivate::GetRunnerAhead(int slot) {
+    int ahead = slot + 1;
+    cPlayer* runner = 0;
+    if (ahead >= 9 && ahead <= 12)
+        runner = mScene->GetPlayer(ahead);
+    return runner;
+}
+
+// The runner one base behind the one in slot (slot - 1), or 0 when slot - 1 is not a runner's.
+cPlayer* cRunnerAIPrivate::GetRunnerBehind(int slot) {
+    int behind = slot - 1;
+    cPlayer* runner = 0;
+    if (behind >= 9 && behind <= 12)
+        runner = mScene->GetPlayer(behind);
+    return runner;
+}
