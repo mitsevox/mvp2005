@@ -1,4 +1,4 @@
-// scene.h: cScene, the play-by-play scene the AI objects read the game's situation from. The class
+// scene.h: cScene, the scene the AI objects read the game's situation from. The class
 // name is ours, read from EA's file name scenes/scene.cpp (its asserts' __FILE__), which holds the
 // functions called on it; this header's own path is not in the binary.
 // In progress: the layout is unknown; only the members matched code reads are declared. Owner: the
