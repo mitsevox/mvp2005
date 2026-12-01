@@ -102,6 +102,10 @@ the anchors' offsets disagree, so MVP's copy differs from the references inside 
 both edges still line up. state.cpp is placed at 0x803DA4EC with both ends checked; the name
 list's other state.o hit, at 0x80364A90 (above), stays open.
 
+vp6 (On2's VP6 video decoder): 28 files from libvp6decodez.a, with 53 exact and 3 provisional
+edges, placed from UEFA's map alone (FIFA 2005 does not link it). Its last file, recon.c, ends where
+EA SND's saems.c starts.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:

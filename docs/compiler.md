@@ -199,6 +199,24 @@ compiled from one scratch file, `-O3` inlines that call (26/67) and `-O2` keeps 
 `fn_803EB6F8` itself is 14/14). So realshape alone pins `-O2` with small data. realfont rules out
 `-Os`, `-G0` and `-ffloat-store` itself and carries `-O2` over `-O3` from realshape.
 
+**vp6 (2026-12-01, `libvp6decodez.a`, On2's VP6 video decoder as EA built it, mostly C):** from the
+maps' `src/lib/gc/vp6/lib/` (UEFA's map only; FIFA 2005 does not link it). `-O2` with small data on,
+without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`), every flag excluded by the
+library's own code (the `compiler` row for `vp6` has the details):
+
+| Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -fno-strength-reduce` | `-O2 -ffloat-store` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fn_80396DF0` (quantize.c, create) | 27/27 | 27/27 | 27/27 | 11/27 | 27/27 | 27/27 |
+| `fn_80396DA8` (quantize.c, delete) | 18/18 | 18/18 | 18/18 | 7/18 | 18/18 | 18/18 |
+| `fn_80396B50` (postproc.c, scan-order table) | 15/15 | 15/15 | 8/15 | 15/15 | 6/15 | 15/15 |
+| `fn_80396328` (postproc.c, gaussian) | 28/28 | 28/28 | 28/28 | 28/28 | 28/28 | 8/28 |
+| `fn_80398484` (DSystemDependant.c) | 4/4 | 5 instructions | 4/4 | 4/4 | - | - |
+
+quantize.c's create calls its delete, and its delete calls the buffer free, each defined earlier in
+the same file, with `bl` (0x80396E44, 0x80396DC8); `-O3` inlines both. The library's one C++ file,
+allocator.cpp, is assumed to share the flags. EA SND, linked right after it, uses other flags
+(`cflags_snd` in configure.py, with `-fno-strength-reduce`).
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
