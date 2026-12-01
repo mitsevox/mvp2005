@@ -116,6 +116,22 @@ void cBallFlight::Reset()
     mUnkAB4 = cBallFlightUnkAB4(start.mUnk24);
 }
 
+void cBallFlight::SetStart(const COORD3& position, const COORD3& unk34, const COORD3& unk40,
+                           const COORD3& unk4C, const cQuat& orientation, int unk24, float unk5C)
+{
+    mUnkA34.Reset(this);
+    mUnkA34.mPose.SetPosition(position);
+    mUnkA34.mPose.mOrientation = orientation;
+    mUnkA34.mUnk40 = unk40;
+    mUnkA34.OnSetUnk40();
+    mUnkA34.mUnk4C = unk4C;
+    mUnkA34.OnSetUnk4C();
+    mUnkA34.mUnk24 = unk24;
+    mUnkA34.mUnk28 = position;
+    mUnkA34.mUnk34 = unk34;
+    mUnkA34.mUnk5C = unk5C;
+}
+
 float LevelDistance(int level, float t)
 {
     int i = level > 3 ? 3 : level < 0 ? 0 : level;
