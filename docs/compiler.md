@@ -261,6 +261,23 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
+**Pitcher AI (2026-12-01, `common/ai/pitcher/pitcher_all.cpp`):** `-Os -G0 -ffloat-store
+-ffast-math`, the same as the fielder: geomlib's flags plus `-ffast-math`. One scratch source of
+six functions, plain C (compares written `r < x`), relocations masked, instructions alike:
+
+| Function | `-Os -G0 -ffloat-store -ffast-math` | `-Os -G0 -ffast-math` | `-Os -G0 -ffloat-store` | `-O2 -G0 -ffloat-store -ffast-math` | `-O3 -G0 -ffloat-store -ffast-math` | `-Os -G0 -ffloat-store -ffast-math -fno-strength-reduce` | `-O1 -G0 -ffloat-store -ffast-math` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `fn_802361F8` (float kept across a call) | 100 | 74 | 100 | 100 | 100 | 100 | 94 |
+| `fn_80236240` (float compare) | 100 | 79 | 90 | 100 | 100 | 100 | 96 |
+| `fn_80234E0C` (float through two inline setters) | 100 | 29 | 100 | 82 | 82 | 100 | 91 |
+| `fn_80237114` (11-step clearing loop) | 100 | 100 | 100 | 40 | 40 | 50 | 25 |
+| `fn_80235E44` (search loop) | 100 | 100 | 100 | 24 | 24 | 39 | 44 |
+
+`-G0`: 0 `@sda21` references in the object, and `fn_8023BD44` reads a 4-byte `.data` word with
+`lis`, which a scratch read gives only at `-G0`. Until the per-object `extra_cflags` on
+`GameObject` lands, configure.py builds the pitcher with the shared placeholder (no pitcher source
+exists yet, so nothing is compiled with it). The `compiler` row has the details.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
