@@ -58,6 +58,23 @@ struct cSceneUnk700 {
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
 };
 
+class cScene;
+
+// The pitching meter the scene keeps at +0x720 (0xF4 bytes; the scene builds it at 0x801A1404,
+// constructor 0x802F42A4). The class name is ours: its code is in the unsplit text, next to the
+// function that registers the "PitchMeter" tuning record and its curves (0x802FBC7C). In progress:
+// only what pitcher code reads is declared.
+class cPitchMeter {
+public:
+    char mPad0[0x64];            // 0x000 a cAnimClient base (its constructor builds one) and
+                                 //       more; layout unknown
+    cScene* mScene;              // 0x064 the scene that holds it
+
+    // Whether the size of the pitcher AI's +0x24 is no more than the "GoodAccuracyXlat" curve's
+    // value at 1.
+    bool IsGoodAccuracy();
+};
+
 class cScene {
 public:
     char mPad0[0x4C];            // 0x000 layout unknown
@@ -74,6 +91,8 @@ public:
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
     char mPad6FC[0x4];           // 0x6FC layout unknown
     cSceneUnk700* mUnk700;       // 0x700 unknown use: the signature chooser reads it
+    char mPad704[0x1C];          // 0x704 layout unknown
+    cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
