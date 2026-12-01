@@ -179,6 +179,16 @@ COORD3 cBatterAI::Unk801CEA90(int i) {
     return mUnk29C[i].mB;
 }
 
+// Sorts Unk801CEB34's value: 0 below -1, 2 above 1, otherwise 1.
+int cBatterAI::Unk801CEADC() {
+    float value = Unk801CEB34();
+    if (value < -1.0f)
+        return 0;
+    if (value > 1.0f)
+        return 2;
+    return 1;
+}
+
 // Sets mUnk1F4; the player code (0x80245568) calls it on the AI manager's batter AI.
 void cBatterAI::Unk801D0288() {
     mUnk1F4 = 1;

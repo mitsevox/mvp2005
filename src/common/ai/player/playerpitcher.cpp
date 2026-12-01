@@ -48,7 +48,7 @@ void cPlayerPart58C::Reset()
     mInt10 = -1;
     mInt24 = 0;
     mInt3C = -1;
-    mInt38 = -1;
+    mTargetBase = -1;
     mInt34 = -1;
     mInt5B4 = 26;
     mInt30 = -1;
@@ -57,4 +57,9 @@ void cPlayerPart58C::Reset()
     mInt44 = 0;
     mFloat4C = 1.0f;
     mTunables50 = Unk801C0478();
+}
+
+inline int cPlayerPart58C::Unk8035E318()
+{
+    return Unk8014E310(mPlayer->mSlot);
 }

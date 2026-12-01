@@ -2,6 +2,7 @@
 // In progress: the functions are in EA's order, with the ones not yet written left out.
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraicpu.h"
+#include "common/ai/scenes/scene.h"
 #include <cmath>
 
 // Made by the AI manager for the scene: builds the pitcher's state, then resets.
@@ -63,6 +64,16 @@ bool cPitcherAI::IsExtremeAccuracy()
     return abs(mState->GetAccuracy()) >= 0.75f;
 }
 
+// With the accuracy not extreme, whether neither the aim nor the target is within 1 and the
+// meter's accuracy is good.
+bool cPitcherAI::IsGoodAimOutTargetOut()
+{
+    COORD2 aim = GetAim();
+    COORD2 target = GetPitchTarget();
+    return IsExtremeAccuracy() == false && IsWithin(&aim, 1.0f) == false
+        && IsWithin(&target, 1.0f) == false && GetScene()->mPitchMeter->IsGoodAccuracy() == true;
+}
+
 // With the accuracy not extreme, whether the aim is within 1 and the target is not.
 bool cPitcherAI::IsAimInTargetOut()
 {
@@ -87,6 +98,16 @@ bool cPitcherAI::IsExtremeTargetOut()
     COORD2 target = GetPitchTarget();
     return IsExtremeAccuracy() == true
         && IsWithin(&target, 1.0f) == false;
+}
+
+// With the accuracy not extreme, whether the aim and the target are both within 1 and the meter's
+// accuracy is good.
+bool cPitcherAI::IsGoodAimInTargetIn()
+{
+    COORD2 aim = GetAim();
+    COORD2 target = GetPitchTarget();
+    return IsExtremeAccuracy() == false && IsWithin(&aim, 1.0f) == true
+        && IsWithin(&target, 1.0f) == true && GetScene()->mPitchMeter->IsGoodAccuracy() == true;
 }
 
 // With the accuracy not extreme, whether the aim is not within 1 but the target is.
@@ -114,6 +135,12 @@ bool cPitcherAI::IsExtremeTargetIn()
     COORD2 target = GetPitchTarget();
     return IsExtremeAccuracy() == true
         && IsWithin(&target, 1.0f) == true;
+}
+
+// Whether the meter's accuracy is not good.
+bool cPitcherAI::IsNotGoodAccuracy()
+{
+    return GetScene()->mPitchMeter->IsGoodAccuracy() == false;
 }
 
 int cPitcherAI::GetUnk430()

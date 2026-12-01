@@ -24,6 +24,7 @@ class cRandomGenerator;
 class cDefStrategyMgr;
 class cPlayer;
 class cPitcherAI;
+class cBatterAI;
 class cBallActor;
 class cSceneObject;
 
@@ -49,13 +50,6 @@ public:
     bool Unk801DC658(COORD3* point, int);
 };
 
-// The record at +0x3A4 of what the scene's +0x700 points to. In progress: its type and every
-// other member are unknown.
-struct cSceneUnk3A4 {
-    char mPad0[0x128];           // 0x000 layout unknown
-    int mInt128;                 // 0x128 unknown use: the signature chooser compares it with 5
-};
-
 // The 0xE64-byte records the scene's +0x6F8 object lists at its +0x14, one per team index (the
 // player's +0x708). In progress: every other member is unknown.
 struct cSceneTeam {
@@ -75,13 +69,30 @@ struct cSceneUnk6F8 {
 // (0x801A11B0, constructor 0x8017A430). In progress: every other member is unknown.
 struct cSceneUnk700 {
     char mPad0[0x3A4];           // 0x000 layout unknown
-    cSceneUnk3A4* mUnk3A4;       // 0x3A4
+    cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     char mPad3A8[0x8];           // 0x3A8 layout unknown
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
     char mPad3B4[0x4];           // 0x3B4 layout unknown
     cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
     char mPad3BC[0x8];           // 0x3BC layout unknown
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
+};
+
+class cScene;
+
+// The pitching meter the scene keeps at +0x720 (0xF4 bytes; the scene builds it at 0x801A1404,
+// constructor 0x802F42A4). The class name is ours: its code is in the unsplit text, next to the
+// function that registers the "PitchMeter" tuning record and its curves (0x802FBC7C). In progress:
+// only what pitcher code reads is declared.
+class cPitchMeter {
+public:
+    char mPad0[0x64];            // 0x000 a cAnimClient base (its constructor builds one) and
+                                 //       more; layout unknown
+    cScene* mScene;              // 0x064 the scene that holds it
+
+    // Whether the size of the pitcher AI's +0x24 is no more than the "GoodAccuracyXlat" curve's
+    // value at 1.
+    bool IsGoodAccuracy();
 };
 
 class cScene {
@@ -104,6 +115,8 @@ public:
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
     char mPad6FC[0x4];           // 0x6FC layout unknown
     cSceneUnk700* mUnk700;       // 0x700 unknown use: the signature chooser reads it
+    char mPad704[0x1C];          // 0x704 layout unknown
+    cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
 
     // One of the pointers at +0x58C (0x801A2034): index 0..2 picks directly; 3 and 4 pick slot 0
     // or 1 by a flag at +0x1CD0 of the +0x6F8 object's +0x14 (4 the opposite). The linear chooser

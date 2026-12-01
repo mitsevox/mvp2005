@@ -128,7 +128,8 @@ public:
     cPitcherAIState* mState;    // 0x04
     cAIManager* mManager;       // 0x08
     char mPadC[0x3C];           // 0x0C layout not yet read
-    int mUnk48;                 // 0x48 how many of mUnk4C are in use
+    int mUnk48;                 // 0x48 how many of mUnk4C are in use; Reset reaches it and mUnk4C
+                                //      through +0xC, so both may belong to a member there
     int mUnk4C[5];              // 0x4C
     int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
     char mPad64[0x20];          // 0x64 layout not yet read
@@ -145,12 +146,15 @@ public:
     bool IsOnEdge(const COORD2* v);
     bool AreCloseOnEdge(const COORD2* a, const COORD2* b);
     bool IsExtremeAccuracy();
+    bool IsGoodAimOutTargetOut();
     bool IsAimInTargetOut();
     bool IsAimOnEdgeTargetOut();
     bool IsExtremeTargetOut();
+    bool IsGoodAimInTargetIn();
     bool IsAimOutTargetIn();
     bool IsCloseOnEdgeTargetIn();
     bool IsExtremeTargetIn();
+    bool IsNotGoodAccuracy();
     int GetUnk430();
     void SetUnk60(int value);
     int GetUnk18();

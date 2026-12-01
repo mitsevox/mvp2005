@@ -3,6 +3,7 @@
 // destructor, GetName and GetTypeId follow at the end of the object (0x802ACA94).
 #include "common/animation/linearchooser.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/batter/batterai.h"
 #include <stdlib.h>
 
 // In progress: cLinearChooser::sName ("cLinearChooser", 0x8061E670) belongs here; the object's
@@ -899,7 +900,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         cBallActor* ball = player->mScene->mBall;
         int obvious = 0;
         value = 0.0f;
-        if (player->mScene->mUnk700->mUnk3A4->mInt128 == 0) {
+        if (player->mScene->mUnk700->mUnk3A4->mUnk128 == 0) {
             int signature;
             if (player->GetSpecialSignature(&signature))
                 obvious = 1;
@@ -949,7 +950,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kSwingClassification: {
         int swing = 0;
         if (player->mScene->mUnk700)
-            swing = player->mScene->mUnk700->mUnk3A4->mInt128;
+            swing = player->mScene->mUnk700->mUnk3A4->mUnk128;
         value = 0.0f;
         switch (swing) {
         case 0:
