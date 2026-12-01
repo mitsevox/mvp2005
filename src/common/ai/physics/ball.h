@@ -61,7 +61,7 @@ class cBallFlight;
 // Where the ball is and how it is turned. In progress: what mUnk1C counts is not known.
 class cBallPose {
 public:
-    cBallPose() : mOrientation(gIdentityQuat), mPosition(gZeroCoord3), mUnk1C(0) {}
+    cBallPose() : mOrientation(gZeroQuat), mPosition(gZeroCoord3), mUnk1C(0) {}
     // Moves the pose to position; mUnk1C becomes 3, as Reset leaves it.
     void SetPosition(const COORD3& position) { mPosition = position; mUnk1C = 3; }
 
@@ -93,6 +93,8 @@ public:
     // Called right after mUnk40 and mUnk4C are set. Both are empty in this build.
     void OnSetUnk40();
     void OnSetUnk4C();
+    // 0 once mUnk70 is set; otherwise sets it when the pose's mUnk1C is 6 or 2, and returns 1.
+    int IsRunning();
 
     cBallFlight* mFlight;       // 0x00
     cBallPose mPose;            // 0x04
@@ -107,7 +109,7 @@ public:
     int mUnk64;                 // 0x64
     int mUnk68;                 // 0x68
     int mUnk6C;                 // 0x6C
-    int mUnk70;                 // 0x70
+    int mUnk70;                 // 0x70 set by IsRunning, 0 after Reset
     int mUnk74;                 // 0x74
     cBallFlightEntry* mEntries; // 0x78 the owner's table
 };
@@ -163,6 +165,10 @@ public:
     // arguments (position also goes to mUnk28).
     void SetStart(const COORD3& position, const COORD3& unk34, const COORD3& unk40,
                   const COORD3& unk4C, const cQuat& orientation, int unk24, float unk5C);
+    // Clears the three flags at 0xAF8 and sets the one at index, held to 0..2.
+    void SelectUnkAF8(int index);
+    // 1 while mUnk48 - t is at most mUnk2C and the current state's mUnk70 is clear.
+    int IsWithinLimit(float t);
 
     cAnimActor* mActor;                 // 0x00
     char mPad04[0x24];                  // 0x04 unknown: not read by matched code
@@ -184,7 +190,8 @@ public:
     int* mUnkAB0;                       // 0xAB0 0 when built; freed by the destructor
     cBallFlightUnkAB4 mUnkAB4;          // 0xAB4
     int mUnkAF0;                        // 0xAF0 1 when built
-    char mPadAF4[0x10];                 // 0xAF4 unknown: not read by matched code
+    char mPadAF4[0x4];                  // 0xAF4 unknown: not read by matched code
+    int mUnkAF8[3];                     // 0xAF8 one of the three is 1 (SelectUnkAF8)
 };
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
