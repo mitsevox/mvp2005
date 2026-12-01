@@ -5,7 +5,8 @@
 // classes, which that DWARF does not define. It does not record which scope the override and fog
 // enums are declared in; EAGL, beside the class that holds them, is a guess. Left out: the
 // inline members whose bodies it does not record (GetObjectType, GetFrameRate,
-// GetCurrentFrameNumber, the operator new and delete overloads).
+// GetCurrentFrameNumber, and every operator new and delete overload but the RenderContext pair
+// its matched callers use).
 #ifndef EAGL_RENDERCONTEXT_H
 #define EAGL_RENDERCONTEXT_H
 
@@ -275,7 +276,15 @@ public:
     static unsigned int gCurrentFrameNumber;
     static const int DEFAULT_BASE_VERBOSITY;
 
+    // EAGL's allocator macro; the DWARF's __nw(size) and __dl(ptr, size).
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
+    static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
+
     RenderContext(Device* device);
+    virtual void BeginFrame();
+    virtual void EndFrame();
+    virtual void GetSize(float& width, float& height) const;
+    virtual ~RenderContext();
 };
 
 // In progress: the DWARF does not define this class. Its constructor (0x803E09B4) places the
@@ -288,6 +297,7 @@ public:
     Device* mDevice;                                    // 0x74
 
     // EAGL's allocator macro, as on the classes the DWARF records.
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 
     TextureRenderContext(Device* device);
