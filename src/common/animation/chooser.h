@@ -7,7 +7,7 @@
 
 #include "gamelib/tunables.h"
 #include "common/ai/scenes/scene.h"
-#include "common/animation/animactor.h"
+#include "common/ai/player/player.h"
 
 // The game's random number generator. In progress: its code is outside the gameplay objects.
 class cRandomGenerator {
@@ -38,16 +38,15 @@ public:
 };
 
 // What the choosers read of the bases cPlayer lists before its choose context: its primary base
-// cPlayerActor (an animated actor, with the scene pointer) and the ratings. In progress: a
-// stand-in until the player code's header declares cPlayer; its offsets are the target's, the
-// bases between are padding.
-class cPlayerChooserView : public cAnimActor {
+// cPlayerActor (player.h, with the scene pointer) and the ratings. In progress: a stand-in until
+// the player code's header declares cPlayer; its offsets are the target's, the bases between
+// cPlayerActor and the choose context are padding. Its members start at 0x468: cPlayerActor's
+// 0x464 bytes round up to its 8-byte alignment.
+class cPlayerChooserView : public cPlayerActor {
 public:
     cPlayerChooserView();
 
-    char mPad360[0xEC];          // 0x360 not read here
-    cScene* mScene;              // 0x44C
-    char mPad450[0x38];          // 0x450 not read here
+    char mPad468[0x20];          // 0x468 not read here
     int mInt488;                 // 0x488 unknown use: the pitching signature id when not fixed
     char mPad48C[0xFC];          // 0x48C not read here
     cPlayerRatings mRatings;     // 0x588
