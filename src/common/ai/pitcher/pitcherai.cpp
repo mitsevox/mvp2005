@@ -142,7 +142,7 @@ void cPitcherAIState::Clear()
     mTarget = gZeroCoord2;
     mAim = gZeroCoord2;
     mUnkC = 0;
-    mUnk10 = 0.0f;
+    mEffectiveness = 0.0f;
     mAccuracy = 0.0f;
     mUnk1C = 0;
     mUnk430 = 0;
@@ -190,6 +190,12 @@ int cPitcherAI::GetUnk8()
 float cPitcherAI::GetAccuracy()
 {
     return mState->GetAccuracy();
+}
+
+// The pitch's effectiveness (see cPitcherAIState::GetEffectiveness); the batter reads it.
+float cPitcherAI::GetEffectiveness()
+{
+    return mState->GetEffectiveness();
 }
 
 int cPitcherAI::GetUnkC()

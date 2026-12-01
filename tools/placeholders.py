@@ -11,7 +11,7 @@ them is in progress, and this list keeps every one of them in sight until it get
 docs/placeholders.tsv, and the count moves where a reviewer sees it.
 
 What counts as a placeholder:
-- a class or struct defined in game source (src/, imported units excluded) whose name holds `Unk`
+- a class, struct or union defined in game source (src/, imported units excluded) whose name holds `Unk`
   (`cPitcherAIUnk440`, `cPitcherAIUnkList`) or ends in an offset: a capitalised word, then two or
   more uppercase hex digits with at least one digit (`cPlayerPart580`, `cSub5F4`, `cPlayerNode618`);
 - a named function or global in config/<target>/symbols.txt whose own name holds `Unk` or names a
@@ -35,7 +35,7 @@ HEADER = ["kind", "name", "where"]
 
 UNK = re.compile(r"Unk(?!now)")
 OFFSET_CLASS = re.compile(r"[A-Z][a-z]+(?=[0-9A-F]*[0-9])[0-9A-F]{2,}$")
-CLASS_DEF = re.compile(r"^\s*(?:class|struct)\s+(\w+)\s*(?::[^;{]*)?\{", re.M)
+CLASS_DEF = re.compile(r"^\s*(?:class|struct|union)\s+(\w+)\s*(?::[^;{]*)?\{", re.M)
 # A function declaration or in-class definition: a return type, then the name and its parameters.
 # A constructor (no return type), a member initializer (`mUnk68(1)`) or a call does not match.
 DECLARATION = re.compile(
@@ -80,7 +80,7 @@ def source_classes():
 
 
 def class_spans(text):
-    """(start, end, name) of every class or struct body in text, by brace matching."""
+    """(start, end, name) of every class, struct or union body in text, by brace matching."""
     spans = []
     for m in CLASS_DEF.finditer(text):
         depth, i = 0, m.end() - 1
