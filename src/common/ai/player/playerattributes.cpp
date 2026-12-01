@@ -33,6 +33,33 @@ void cRunnerWatch::Reset()
         mRunners[i].Reset();
 }
 
+void cRunnerWatch::Unk8024FBEC(int arg)
+{
+    bool active = false;
+    for (int i = 0; i < 4; i++)
+        active |= mRunners[i].Unk8024FD38(arg) != 0;
+    if (!active)
+        mActive = 0;
+}
+
+void cRunnerWatch::Unk8024FC74(int arg)
+{
+    Reset();
+}
+
+void cRunnerWatch::Unk8024FC94()
+{
+    int i;
+    cWatchedRunner* runner = mRunners;
+    for (i = 0; i < 4; i++, runner++)
+        if (runner->mState == 2)
+            break;
+    if (i < 4) {
+        runner->Unk8024FE4C(mActive);
+        Reset();
+    }
+}
+
 void cWatchedRunner::SetWatch(cRunnerWatch* watch)
 {
     mWatch = watch;

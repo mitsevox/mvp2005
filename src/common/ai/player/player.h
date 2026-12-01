@@ -250,6 +250,13 @@ struct cWatchedRunner {
     // The runner has reached base (0x8024FE3C).
     void Reached(int base);
 
+    // Unknown update of the watched runner: it may clear the record or mark the base reached.
+    // Returns mState (0x8024FD38).
+    int Unk8024FD38(int arg);
+
+    // Unknown (0x8024FE4C).
+    void Unk8024FE4C(int arg);
+
     cRunnerWatch* mWatch;   // 0x00 the watch it belongs to
     int mState;             // 0x04 0 none, 1 watched, 2 reached mBaseReached
     cPlayer* mRunner;       // 0x08
@@ -265,6 +272,17 @@ public:
 
     // Inactive, with every watched runner cleared (0x8024F7C8).
     void Reset();
+
+    // Updates each watched runner (0x8024FD38, passing arg on); when none is left watched
+    // or reached, the watch goes inactive (0x8024FBEC).
+    void Unk8024FBEC(int arg);
+
+    // Clears the watch; its argument is unused (0x8024FC74).
+    void Unk8024FC74(int arg);
+
+    // Takes the first runner that reached its base (0x8024FE4C, given mActive), then clears
+    // the watch (0x8024FC94).
+    void Unk8024FC94();
 
     cPlayer* mPlayer;               // 0x00 the player watching
     int mActive;                    // 0x04 0 after Reset
