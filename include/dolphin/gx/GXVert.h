@@ -26,6 +26,11 @@ typedef union {
 
 #ifdef __MWERKS__
 volatile PPCWGPipe GXWGFifo AT_ADDRESS(GXFIFO_ADDR);
+#elif defined(__SN__)
+// SN ProDG places a variable at a fixed address with its address attribute; the DWARF in the
+// disc's libmatd.a records GXWGFifo as a volatile variable at 0xCC008000 (InstanceCrowd.o
+// .debug 0x21E4F).
+volatile PPCWGPipe GXWGFifo __attribute__((address(GXFIFO_ADDR)));
 #else
 #define GXWGFifo (*(volatile PPCWGPipe *)GXFIFO_ADDR)
 #endif
