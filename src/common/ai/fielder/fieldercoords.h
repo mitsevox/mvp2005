@@ -149,8 +149,7 @@ enum {
 };
 
 // The records' names, one per alignment ("if_standard_rh", "ifo_guardlines_lh",
-// "of_pullhitter_lh", ...). The tables live with the code that picks the alignment; the names are
-// ours.
+// "of_pullhitter_lh", ...). The tables are defined outside the fielder's code; the names are ours.
 extern const char* gInfieldAlignmentNames[NUM_INFIELD_ALIGNMENTS];
 extern const char* gInfieldOverrideNames[NUM_INFIELD_OVERRIDES];
 extern const char* gOutfieldAlignmentNames[NUM_OUTFIELD_ALIGNMENTS];
