@@ -7,6 +7,8 @@
 // (0x802DE344), to 0x802F3ABC, the end of geomlib's own static initializer (0x802F3A90, its only
 // .ctors entry). .rodata from 0x805E51C8, the "X" every allocation passes, to 0x805E5940, where
 // the next file's strings start.
+#include "common/geomlib/conetocone.cpp"
+#include "common/geomlib/findintersection.cpp"
 #include "common/geomlib/geomcone.cpp"
 #include "common/geomlib/geomgroup.cpp"
 #include "common/geomlib/geomlib.cpp"
@@ -17,3 +19,7 @@
 #include "common/geomlib/geomsphere.cpp"
 #include "common/geomlib/geomspheregroup.cpp"
 #include "common/geomlib/geomspheremesh.cpp"
+#include "common/geomlib/raytocone.cpp"
+#include "common/geomlib/raytomesh.cpp"
+#include "common/geomlib/raytoobb.cpp"
+#include "common/geomlib/spheretocone.cpp"

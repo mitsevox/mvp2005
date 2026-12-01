@@ -14,12 +14,12 @@ class	cPitcherAIUnk734	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnkEntry	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnkList	src/common/ai/pitcher/pitcherai.h
 class	cPlayerNode618	src/common/animation/pitchchooser.h
-class	cPlayerPairs734	src/common/ai/player/player.h
 class	cPlayerPart580	src/common/ai/player/player.h
 class	cPlayerPart58C	src/common/ai/player/player.h
 class	cPlayerPartA0C	src/common/ai/player/player.h
 class	cPlayerRecord734	src/common/ai/player/player.h
 class	cPlayerRecordA0C	src/common/ai/player/player.h
+class	cPlayerValue734	src/common/ai/player/player.h
 class	cSceneUnk3A4	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSceneUnk700	src/common/ai/scenes/scene.h
@@ -154,6 +154,8 @@ symbol	ChooserSlot16__12cHandChooseri	0x80271AF4
 symbol	ChooserSlot14__12cHandChooserP7cChoiceP14cChooseContext	0x80271B30
 symbol	ChooserSlot13__14cCircleChooserP7cChoiceP14cChooseContext	0x802725C0
 symbol	ChooserSlot14__14cCircleChooserP7cChoiceP14cChooseContext	0x8027261C
+symbol	ChooserSlot13__14cLinearChooserP7cChoiceP14cChooseContext	0x80273330
+symbol	ChooserSlot14__14cLinearChooserP7cChoiceP14cChooseContext	0x8027338C
 symbol	SceneSlot4__10cAnimActor	0x802AB810
 symbol	SceneSlot5__10cAnimActor	0x802AB818
 symbol	ChooserSlot13__7cRandomP7cChoiceP14cChooseContext	0x802AC850

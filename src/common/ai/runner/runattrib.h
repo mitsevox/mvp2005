@@ -3,6 +3,7 @@
 #ifndef RUNATTRIB_H
 #define RUNATTRIB_H
 
+#include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 
 // The larger of a and b. Declared here until a general game-side header exists.
@@ -11,16 +12,6 @@
 // Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
 // Read across the game code; declared here until its owner is known.
 extern int gFrameStep;
-
-// A player on the field. In progress: the player code declares this class; until it does, only
-// the members the matched runner code reads are declared here.
-class cPlayer {
-public:
-    char mPad000[0x458];  // unknown: 0x000..0x457, not read by matched runner code
-    int mSlot;            // 0x458 field slot: 9 is the batter-runner, 10..12 the runners on base
-    char mPad45C[0x158];  // unknown: 0x45C..0x5B3, not read by matched runner code
-    int mUnk5B4;          // 0x5B4 an id runner and animation code set; 11..16 queue injury rolls
-};
 
 // Per-runner random values rolled at the start of a play: how long each runner waits, and four
 // values per runner. Runners are indexed 0..3 by RunnerIndex.
