@@ -127,6 +127,12 @@ jobs:
         with:
           target: ${{ matrix.target }}
           report: build/${{ matrix.target }}/report.json
+      - name: Check exact functions' constants
+        # dtk-template projects. The report pairs a relocation without comparing where it lands, so a
+        # function can load a wrong constant, or two values in swapped order, and still count as
+        # exact while its unit links the original object. Every relocation of every exact function
+        # must reach the original's address or hold the original's bytes (Tools chapter).
+        run: python3 tools/literal_check.py --target "$TARGET_ID"
       - name: List measuring tools
         id: tools
         # Every event: the tools the published provenance names, verified against what the image
