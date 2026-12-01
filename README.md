@@ -66,7 +66,7 @@ The project owner is **[mitsevox](https://github.com/mitsevox)**, the sole merge
 | Directory | Purpose |
 | --- | --- |
 | `src/`, `include/` | Game code under `src/common/` and `src/realcore/`; the imported SDK, C library, SN runtime and EA SND under `src/dolphin/`, `src/libc/`, `src/libm/`, `src/libgcc/`, `src/libsn/` and `src/snd/` |
-| `config/<id>/` | One target's toolkit inputs, `build.sha1`, `filemap.tsv` and `name_sources.tsv`, the evidence behind every game name |
+| `config/<id>/` | One target's toolkit inputs, `build.sha1`, `filemap.tsv` and `evidence.tsv`, the evidence behind every game name and source form |
 | `orig/<id>/` | Where the original goes locally; ignored by Git |
 | `build/` | Generated; ignored |
 | `tools/`, `tests/` | The kit tools, dtk-template's tools and the project's own: research (`tools/research/`), matching (`tools/match/`) and the cloud setup (`tools/cloud/`) |

@@ -41,9 +41,15 @@ The ranking, strongest first:
 A file name alone (an assert's `__FILE__`) places a function in a unit; it does not name a class
 or function. A class named only from its file name is **T3**, not T2.
 
-Every name **and every type** gets a row in `config/GV4E69-rev0/name_sources.tsv` with its tier and
-evidence (types and fields: the address column is the vtable, or `type` for a plain struct). A T4
-row's evidence starts with `guess:`; the comment still states only what the code shows.
+Every name **and every type** gets a row in `config/GV4E69-rev0/evidence.tsv` (the kit's format,
+`config/README.md`): kind `name` (functions, methods, globals, parameters, locals), `type` or
+`field`; `start` is the symbol's address, or `-` for a name with none of its own (a type, a member,
+an inline); origin `target` for T1, `related` for T2 read from a related build, `inferred` for T2
+fixed by the compiler, T3 and T4. The evidence column starts with the tier and its codes
+(`T3 (E6). ...`), then the reason; for a member or inline filed under its class, it names the
+class's vtable. A T4 row's reason starts with `guess:`; the comment still states only what the
+code shows. `name_sources.tsv` is the frozen log of the rows written before 2026-12-01 (it keeps
+their previous names, authors and dates); new rows go only in `evidence.tsv`.
 
 - Good: `keepPrevious` with a T4 row ("guess: GeomCone copies one 4-float block aside when set"),
   and a comment that says only that.
@@ -179,7 +185,7 @@ no hedging ("probably", "seems"): the evidence row carries how sure we are.
 Game units go through CONTRIBUTING.md's tiers and hostile-review checklist like any other source;
 this guide is what its Source fidelity, Types and layouts, Names and Comments rows are read
 against here. It covers every function whose C is in the PR, exact or not. Besides the unit's
-source, headers, asm and `name_sources.tsv` rows, give the reviewer the binary's strings for the
+source, headers, asm and `evidence.tsv` rows, give the reviewer the binary's strings for the
 unit (its `__FILE__` paths and messages), its `splits.txt` entry and `filemap.tsv` row, its
 `configure.py` flags, the reference-map names at its addresses (`config/GV4E69-rev0/refnames/`)
 and `tools/research/dwarf_lookup.py` output for every type its headers declare.
