@@ -13,6 +13,9 @@ inline float DegToRad(float deg) {
     return deg * (3.14159265358979323846f / 180.0f);
 }
 
+// The square root of x, as a float. The name is ours; the function is realmath's (0x804028E4).
+float Sqrt(float x);
+
 // A 3-component vector: typedef 0x219D2 of an unnamed 12-byte struct (0x17CE).
 typedef struct {
     float x, y, z;
