@@ -30,8 +30,9 @@ public:
     void Unk801D7AC4(cScene* scene);
 };
 
-// Two points cBatterAI holds three of at 0x29C, each built by fn_8035B3C4. In progress: the name
-// is ours; what they hold is not yet read.
+// Two points cBatterAI holds three of at 0x29C, each built by fn_8035B3C4; Unk801CEA44 and
+// Unk801CEA90 return one of an entry's points. In progress: the name is ours; what they hold is
+// not yet read.
 struct cBatterAIUnkPoints {
     COORD3 mA;  // 0x00
     COORD3 mB;  // 0x0C
@@ -159,6 +160,8 @@ public:
     void Unk801CB8B0(float value);
     void Unk801CE9CC();
     void Unk801CE9D8();
+    COORD3 Unk801CEA44(int i);
+    COORD3 Unk801CEA90(int i);
     void Unk801D0288();
 };
 

@@ -164,6 +164,21 @@ void cPitcherAIState::SetUnk8(int value)
     mUnk8 = value;
 }
 
+int cPitcherAI::GetUnk18()
+{
+    return mState->mUnk18;
+}
+
+void cPitcherAI::SetUnk18()
+{
+    mState->mUnk18 = 1;
+}
+
+void cPitcherAI::ClearUnk18()
+{
+    mState->mUnk18 = 0;
+}
+
 // The pitch's target again: the same read as GetTarget, which the pitch checks use.
 COORD2 cPitcherAI::GetPitchTarget()
 {
@@ -201,6 +216,21 @@ float cPitcherAI::GetEffectiveness()
 int cPitcherAI::GetUnkC()
 {
     return mState->mUnkC;
+}
+
+int cPitcherAI::GetUnk4C(int unused, int index)
+{
+    return mUnk4C[index];
+}
+
+// The index of value among the mUnk48 entries in use, or -1.
+int cPitcherAI::FindUnk4C(int unused, int value)
+{
+    for (int i = 0; i < mUnk48; i++) {
+        if (mUnk4C[i] == value)
+            return i;
+    }
+    return -1;
 }
 
 cScene* cPitcherAI::GetScene()

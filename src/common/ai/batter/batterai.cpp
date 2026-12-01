@@ -167,6 +167,18 @@ void cBatterAI::Unk801CE9D8() {
     mUnk8.Unk801D7AC4(mScene);
 }
 
+// Returns entry i's first point, i held to 0..2.
+COORD3 cBatterAI::Unk801CEA44(int i) {
+    i = i > 2 ? 2 : (i < 0 ? 0 : i);
+    return mUnk29C[i].mA;
+}
+
+// Returns entry i's second point, i held to 0..2.
+COORD3 cBatterAI::Unk801CEA90(int i) {
+    i = i > 2 ? 2 : (i < 0 ? 0 : i);
+    return mUnk29C[i].mB;
+}
+
 // Sets mUnk1F4; the player code (0x80245568) calls it on the AI manager's batter AI.
 void cBatterAI::Unk801D0288() {
     mUnk1F4 = 1;

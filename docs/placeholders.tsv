@@ -98,6 +98,8 @@ symbol	Unk801CB360__9cBatterAI	0x801CB360
 symbol	Unk801CB8B0__9cBatterAIf	0x801CB8B0
 symbol	Unk801CE9CC__9cBatterAI	0x801CE9CC
 symbol	Unk801CE9D8__9cBatterAI	0x801CE9D8
+symbol	Unk801CEA44__9cBatterAIi	0x801CEA44
+symbol	Unk801CEA90__9cBatterAIi	0x801CEA90
 symbol	Unk801CF1BC__9cBatterAI	0x801CF1BC
 symbol	Unk801D0288__9cBatterAI	0x801D0288
 symbol	Unk801D0294__16cBatterAIUnkPair	0x801D0294
@@ -107,6 +109,8 @@ symbol	Unk801D0368__16cBatterAIUnkPair	0x801D0368
 symbol	Unk801D03FC__12cBatterAICPUP9cBatterAIP6cScene	0x801D03FC
 symbol	Unk801D043C__12cBatterAICPU	0x801D043C
 symbol	Unk801D0C30__12cBatterAICPU	0x801D0C30
+symbol	Unk801D5914__12cBatterAICPUii	0x801D5914
+symbol	Unk801D5974__12cBatterAICPU	0x801D5974
 symbol	Unk801D5A50__12cBatterAICPUPfT1	0x801D5A50
 symbol	Unk801D5C1C__12cBatterAICPU	0x801D5C1C
 symbol	Unk801D5C5C__12cBatterAICPU	0x801D5C5C
@@ -115,6 +119,7 @@ symbol	Unk801D5CBC__12cBatterAICPU	0x801D5CBC
 symbol	Unk801D5CDC__12cBatterAICPUPiT1	0x801D5CDC
 symbol	Unk801D5CF0__12cBatterAICPU	0x801D5CF0
 symbol	Unk801D5D00__12cBatterAICPU	0x801D5D00
+symbol	Unk801D5F2C__12cBatterAICPU	0x801D5F2C
 symbol	Unk801D6108__12cBatterAICPU	0x801D6108
 symbol	Unk801D67CC__12cBatterAICPU	0x801D67CC
 symbol	Unk801D7030__17cBatterAICPUUnk6Cif	0x801D7030
@@ -135,9 +140,14 @@ symbol	Slot8__23cOutfieldStrategyCoords	0x801E68F0
 symbol	GetUnk430__10cPitcherAI	0x8022F168
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
+symbol	GetUnk18__10cPitcherAI	0x80235AB8
+symbol	SetUnk18__10cPitcherAI	0x80235AC4
+symbol	ClearUnk18__10cPitcherAI	0x80235AD4
 symbol	GetUnk20__10cPitcherAI	0x80235BFC
 symbol	GetUnk8__10cPitcherAI	0x80235C68
 symbol	GetUnkC__10cPitcherAI	0x80235E28
+symbol	GetUnk4C__10cPitcherAIii	0x80235E34
+symbol	FindUnk4C__10cPitcherAIii	0x80235E44
 symbol	Slot8__16cPitcherTunables	0x802366AC
 symbol	Unk80242E28__7cPlayerf	0x80242E28
 symbol	Unk802491D8__7cPlayer	0x802491D8
@@ -146,7 +156,14 @@ symbol	Unk8024C220__7cPlayer	0x8024C220
 symbol	Unk8024C4F0__7cPlayer	0x8024C4F0
 symbol	Unk8024CC08__7cPlayer	0x8024CC08
 symbol	Unk8024CE90__7cPlayer	0x8024CE90
+symbol	Unk8024D178__7cPlayerP7cPlayer	0x8024D178
+symbol	Unk8024D1A4__7cPlayerRC6COORD3	0x8024D1A4
 symbol	Unk8024D4C0__7cPlayer	0x8024D4C0
+symbol	Unk8024FBEC__12cRunnerWatchi	0x8024FBEC
+symbol	Unk8024FC74__12cRunnerWatchi	0x8024FC74
+symbol	Unk8024FC94__12cRunnerWatch	0x8024FC94
+symbol	Unk8024FD38__14cWatchedRunneri	0x8024FD38
+symbol	Unk8024FE4C__14cWatchedRunneri	0x8024FE4C
 symbol	Unk80250244__18cPlayerRunnerWatch	0x80250244
 symbol	Unk80253100__14cPlayerPitcheri	0x80253100
 symbol	ClientSlot5__10cAnimActor	0x8026CA58

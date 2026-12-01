@@ -250,6 +250,13 @@ struct cWatchedRunner {
     // The runner has reached base (0x8024FE3C).
     void Reached(int base);
 
+    // Unknown update of the watched runner: it may clear the record or mark the base reached.
+    // Returns mState (0x8024FD38).
+    int Unk8024FD38(int arg);
+
+    // Unknown (0x8024FE4C).
+    void Unk8024FE4C(int arg);
+
     cRunnerWatch* mWatch;   // 0x00 the watch it belongs to
     int mState;             // 0x04 0 none, 1 watched, 2 reached mBaseReached
     cPlayer* mRunner;       // 0x08
@@ -265,6 +272,17 @@ public:
 
     // Inactive, with every watched runner cleared (0x8024F7C8).
     void Reset();
+
+    // Calls Unk8024FD38(arg) on each record; when none returned nonzero, clears mActive
+    // (0x8024FBEC).
+    void Unk8024FBEC(int arg);
+
+    // Clears the watch; its argument is unused (0x8024FC74).
+    void Unk8024FC74(int unused);
+
+    // Calls Unk8024FE4C(mActive) on the first record in state 2 (reached), then clears the
+    // watch (0x8024FC94).
+    void Unk8024FC94();
 
     cPlayer* mPlayer;               // 0x00 the player watching
     int mActive;                    // 0x04 0 after Reset
@@ -649,6 +667,11 @@ public:
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
+    // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
+    // player itself.
+    void Unk8024D178(cPlayer* player);
+    // Copies point to +0x8F8 (0x8024D1A4).
+    void Unk8024D1A4(const COORD3& point);
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
@@ -709,7 +732,7 @@ public:
     float mFloat90C;            // 0x90C unknown use: 0 after Init
     int mInt910;                // 0x910 unknown use: 0 after Init
     int mInt914;                // 0x914 unknown use: 0 after Init
-    int mInt918;                // 0x918 unknown use: 0 after Init
+    cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; Unk8024D178 sets it
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
     int mInt928;                // 0x928 unknown use: 0 after Init
     int mInt92C;                // 0x92C unknown use: 15 after Init
