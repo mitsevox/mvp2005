@@ -1,8 +1,9 @@
 // gamelib.h: EA library code the game code calls, not decompiled here (the functions declared
-// below, 0x80377408..0x8037D764). The folder name is ours, after EA's one libraries/gamelib path in
-// the binary (animlib/animation/pathlist.cpp); that this code belongs to the same library is not
-// shown. EA's header names and the names below are not in the binary; every name in this file is
-// ours (evidence.tsv).
+// below, from 0x80377428 up to 0x8037D768). The folder name is ours, after EA's libraries/gamelib
+// paths in the binary (corelib/common/utils/tokenizer/tokenizedcommandfactory.cpp,
+// animlib/offline/offlinetablemanager.cpp, animlib/animation/pathlist.cpp); that this code belongs
+// to the same library is not shown. EA's header names and the names below are not in the binary;
+// every name in this file is ours (evidence.tsv).
 #ifndef GAMELIB_H
 #define GAMELIB_H
 
