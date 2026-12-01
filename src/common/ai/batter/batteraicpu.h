@@ -8,13 +8,57 @@
 #include "gamelib/tunables.h"
 #include "common/spline.h"
 
+// A member of cBatterAICPU at 0x44 (0x28 bytes, up to the member at 0x6C): ints and floats, all
+// cleared to 0 by its constructor and by Clear. In progress: the name is ours; what it holds is not
+// yet read.
+struct cBatterAICPUUnk44 {
+    int mUnk0;      // 0x00
+    float mUnk4;    // 0x04
+    int mUnk8;      // 0x08
+    float mUnkC;    // 0x0C
+    float mUnk10;   // 0x10
+    int mUnk14;     // 0x14
+    int mUnk18;     // 0x18
+    int mUnk1C;     // 0x1C
+    int mUnk20;     // 0x20
+    float mUnk24;   // 0x24
+
+    cBatterAICPUUnk44() {
+        Clear();
+    }
+    void Clear() {
+        mUnk0 = 0;
+        mUnk4 = 0.0f;
+        mUnk8 = 0;
+        mUnkC = 0.0f;
+        mUnk10 = 0.0f;
+        mUnk14 = 0;
+        mUnk18 = 0;
+        mUnk1C = 0;
+        mUnk20 = 0;
+        mUnk24 = 0.0f;
+    }
+};
+
 // The CPU batter's decisions for one cBatterAI, which holds it at 0x20C (0x7C bytes, up to
 // cBatterAI's own member at 0x288). Its functions are the ones that follow batterai.cpp in the
 // object.
 class cBatterAICPU {
 public:
-    char mPad0[0x7C];   // 0x00 layout unknown
+    char mPad0[0x38];   // 0x00 layout not yet read
+    int mUnk38;         // 0x38 Unk801D5C1C and Unk801D5C7C clear it
+    int mUnk3C;         // 0x3C Unk801D5CF0 clears it
+    int mUnk40;         // 0x40 Unk801D5CF0 clears it
+    cBatterAICPUUnk44 mUnk44; // 0x44
+    char mPad6C[0x10];  // 0x6C layout not yet read
 
+    void Unk801D043C();
+    void Unk801D5A50(float* a, float* b);
+    void Unk801D5C1C();
+    void Unk801D5C5C();
+    void Unk801D5C7C();
+    void Unk801D5CDC(int* a, int* b);
+    void Unk801D5CF0();
     void Update();
     // Unread; named for their caller: cBatterAI::OnEvent8017B4F8 calls Unk801D5CBC.
     void Unk801D5CBC();

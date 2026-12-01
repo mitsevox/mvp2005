@@ -52,3 +52,76 @@ cTunables* cBallTunables::Create()
 {
     return new (gMainHeap) cBallTunables;
 }
+
+cBallState::cBallState() : mEntries(0)
+{
+}
+
+cBallState::cBallState(cBallFlight* flight)
+{
+    Reset(flight);
+}
+
+void cBallState::Reset(cBallFlight* flight)
+{
+    mUnk24 = 0;
+    mPose.mUnk1C = 3;
+    mUnk28 = gZeroCoord3;
+    mUnk34 = gZeroCoord3;
+    mUnk40 = gZeroCoord3;
+    mUnk4C = gZeroCoord3;
+    mUnk58 = 0.0f;
+    mUnk5C = 1.0f;
+    mUnk64 = 0;
+    mUnk68 = 0;
+    mUnk6C = 0;
+    mUnk60 = 0.0f;
+    mUnk74 = 0;
+    mFlight = flight;
+    mEntries = flight->mEntries;
+    mUnk70 = 0;
+}
+
+cBallFlight::cBallFlight(cAnimActor* actor, int mode)
+    : mActor(actor),
+      mUnk28(mode ? 2.0f : 0.5f),
+      mUnk2C(mode ? 12.25f : 2.5f),
+      mUnk30(mode ? 13.0f : 3.5f),
+      mUnk34(mode ? 2.0f : 0.5f),
+      mUnk38(mode ? 6.0f : 2.75f),
+      mUnk3C(mode ? 4.0f : 2.75f),
+      mUnk58(this),
+      mUnkA34(this),
+      mUnkAB0(0),
+      mUnkAF0(1)
+{
+    Reset();
+}
+
+cBallFlight::~cBallFlight()
+{
+    delete[] mUnkAB0;
+    mUnkAB0 = 0;
+}
+
+void cBallFlight::Reset()
+{
+    cBallState& start = mUnkA34;
+    mUnk48 = 0.0f;
+    mUnk44 = 0.0f;
+    mUnk50 = 0;
+    mUnk54 = 0;
+    mUnk58 = start;
+    mUnk4C = 0;
+    mUnkAB4 = cBallFlightUnkAB4(start.mUnk24);
+}
+
+float LevelDistance(int level, float t)
+{
+    int i = level > 3 ? 3 : level < 0 ? 0 : level;
+    const float maxT = 10.0f;
+    float distance[4] = { 400.0f, 800.0f, 1200.0f, 1600.0f };
+    float scale = t / maxT;
+    scale = scale > 1.0f ? 1.0f : scale < 0.0f ? 0.0f : scale;
+    return scale * distance[i];
+}
