@@ -15,11 +15,14 @@ public:
     unsigned int Random(unsigned int range, const char* file, int line);
 };
 
-// The player base the shared choosing code works on (player+0x5F0; constructor 0x8035DF28, vtable
-// 0x80661058). In progress: nothing of it is read by matched code.
-class cAnimBody {
+class cPlayer;
+
+// What a choice is made for: the player's base at +0x5F0 (constructor 0x8035DF28, vtable
+// 0x80661058, whose slots are in the player code). Choose asks it for the player; the shared
+// Finish takes it back. In progress: only slot 1 is known.
+class cChooseContext {
 public:
-    virtual ~cAnimBody();
+    virtual cPlayer* GetPlayer();
 };
 
 // The player's first base (constructor 0x8024DD28). In progress: only the scene pointer its
@@ -33,16 +36,10 @@ public:
 
 // The player as the choosers read it. In progress: the player code's own header will declare
 // the class; this declares only what the choosers read.
-class cPlayer : public cPlayerBase, public cAnimBody {
+class cPlayer : public cPlayerBase, public cChooseContext {
 public:
     char mPad5F4[0x128];         // 0x5F4 unknown: not read by matched code
     int mAnimFlags;              // 0x71C bit 0x800: weight lists use their fixed index
-};
-
-// What a choice is made for: the chooser asks it for the player.
-class cChooseContext {
-public:
-    virtual cPlayer* GetPlayer();
 };
 
 class cAnimClip;
@@ -120,7 +117,7 @@ public:
 
 protected:
     // The shared end of every Choose (0x80382DB4).
-    void Finish(cChoice* choice, cAnimBody* body, int a, int b, int c, int d);
+    void Finish(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 };
 
 #endif
