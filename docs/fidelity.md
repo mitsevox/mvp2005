@@ -147,9 +147,10 @@ attempt unless it adds something new; add your attempts in the same PR.
 
 - Bad (#47): `GeomBox::Enclose` as six `if (!(mMin[0] <= box.mMin[0]))` with a paragraph on
   `cror`/`bso`, and no sign the natural form was tried.
-- Good (#49): the same six ifs on `COORD4` members with one reason (now a `source-form` row): "only `!(a <= b)` gives the
-  cror/bso branch around each store; `a < b` and `a > b` branch with ble/bge, and
-  `x = MIN(x, y)` stores unconditionally". The macro was tried first; the row says so.
+- Good (#49): the same six ifs on `COORD4` members with one reason, measured without
+  `-ffast-math`: "only `!(a <= b)` gives the cror/bso branch around each store; `a < b` and
+  `a > b` branch with ble/bge, and `x = MIN(x, y)` stores unconditionally". The macro was tried
+  first; the row said so. Superseded by the next bullet.
 - Better (2026-12-01): the branch turned out to come from a missing flag, `-ffast-math`; with it
   the plain `a > b` matches, so the negated form and its row went. A form needed at every site of
   one idiom is a sign to test the flags before writing a row.

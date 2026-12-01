@@ -103,7 +103,6 @@ that branch. Measured on `geomlib_all.cpp` (objdiff report): negated forms witho
 122 functions exact; negated forms with it, 25 (no other function changes); plain forms with it, 25;
 plain forms without it, 21. So the flag makes the branch, and geomlib's compares are written plain.
 
-
 **geomlib is one translation unit (2026-12-01, owner's call on #87):** EA compiled the whole
 library as one unit, and `src/common/geomlib/geomlib_all.cpp` builds it that way. The library
 has one static initializer, after its last file (0x802F3A90); GeomSphere's destructor and Clone
