@@ -276,4 +276,17 @@ COORD3 cOutfieldStrategyCoords::CalcCoords(cScene* scene, OutfieldSpot spot, int
     return coords;
 }
 
+cDefensiveAlignments::cDefensiveAlignments(cScene* scene) : mScene(scene)
+{
+    int i;
+    for (i = 0; i < NUM_INFIELD_ALIGNMENTS; i++)
+        mInfield[i] = cInfieldStrategyCoords::Find(gInfieldAlignmentNames[i]);
+    for (i = 0; i < NUM_INFIELD_OVERRIDES; i++)
+        mOverrides[i] = cInfieldOverrideCoords::Find(gInfieldOverrideNames[i]);
+    for (i = 0; i < NUM_OUTFIELD_ALIGNMENTS; i++)
+        mOutfield[i] = cOutfieldStrategyCoords::Find(gOutfieldAlignmentNames[i]);
+}
+
+cDefensiveAlignments::~cDefensiveAlignments() {}
+
 const char* cOutfieldStrategyCoords::sClassName = "cOutfieldStrategyCoords";
