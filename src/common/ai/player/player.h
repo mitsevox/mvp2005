@@ -618,10 +618,10 @@ public:
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
-    // Sets +0x918 to player and clears the point at +0x91C (gNoCoords) (0x8024D178). The list of
-    // a linear chooser passes the player itself when it places a player with fixed animations.
+    // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
+    // player itself.
     void Unk8024D178(cPlayer* player);
-    // Sets the point at +0x8F8 (0x8024D1A4). The same list passes a point ahead of the player.
+    // Copies point to +0x8F8 (0x8024D1A4).
     void Unk8024D1A4(const COORD3& point);
 
     virtual void Slot3();
