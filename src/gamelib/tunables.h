@@ -7,6 +7,8 @@
 
 #include "gamelib/gamelib.h"
 
+class cParsable;
+
 // A tuning record. Each class passes its type id (HashString of its class name) to the
 // constructor and returns it from GetTypeId; the constructor adds the record to the game's list.
 // In progress: five virtuals are named by their vtable slot (Slot6..Slot10).
@@ -43,6 +45,10 @@ protected:
     void AddFloat(const char* name, float* value, const char* range, const char* def);
     void AddInt(const char* name, int* value, const char* range, const char* def);
     void AddBool(const char* name, bool* value, const char* range, const char* def);
+    // Adds a member that reads itself from text (cParsable). kind is the kind of text it reads
+    // ("splinedata" for a curve, "a" for an animation list); format describes it, or is 0 (a
+    // curve's two axes with their ranges: "Bias,0,1,Rating,0,1").
+    void AddParsable(const char* kind, const char* name, cParsable* value, const char* format);
 };
 
 // The game's list of tuning records, found by type id and name.
