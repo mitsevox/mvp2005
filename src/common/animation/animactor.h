@@ -56,12 +56,13 @@ public:
     char mPad1C[0x8];  // 0x1C unknown: not read by matched code
 };
 
-// The lists of nodes a model is built from. In progress: its code is later in the animation object
-// (constructor 0x802A6334, destructor 0x802A638C), not yet written in C; Update walks the list at
-// 0xC, the destructor frees the one at 0x14.
-class cModelNodeList {
+// Two linked lists of nodes. cActorModel holds one, and so do two other animation classes
+// (destructors 0x802ACCAC, 0x802ACCFC). In progress: its code is later in the animation object
+// (constructor 0x802A6334, destructor 0x802A638C), not yet written in C. cActorModel::Update walks
+// the list at 0xC; the destructor frees the nodes of the one at 0x14.
+class cNodeList {
 public:
-    virtual ~cModelNodeList();
+    virtual ~cNodeList();
 
     char mPad00[0x18];  // 0x00 unknown: not read by matched code
 };
@@ -77,7 +78,7 @@ public:
     // Brings the model up to date with the actor's pose.
     void Update();
 
-    cModelNodeList mNodes;  // 0x00
+    cNodeList mNodes;       // 0x00
 };
 
 // One playback track: the pose streams it blends between, the weight, and the position the blend
