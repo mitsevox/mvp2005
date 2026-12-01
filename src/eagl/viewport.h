@@ -43,12 +43,16 @@ struct ViewPortExtension {
     static const int DEFAULT_BASE_VERBOSITY;
 };
 
-// The current view matrix. The pointer ViewPort::gpViewMatrix (0x8062C280) holds its address and
-// IsSphereInView reads it directly; its name is a guess.
+// The matrices ViewPort's gp* pointers point at; SymbolInit registers each under its pointer's
+// name, so loaded data can refer to it. The matrices' own names are ours, after their pointers.
+// The current view matrix; IsSphereInView reads it directly.
 extern MATRIX4 gViewMatrix;
-// The current model-view matrix: BeginView resets it to the view matrix. The word at 0x8062C288
-// holds its address; its name is a guess.
+extern MATRIX4 gProjectionMatrix;
+// BeginView sets it to the view matrix alone, as it sets gViewMatrix.
+extern MATRIX4 gViewProjectionMatrix;
+extern MATRIX4 gModelMatrix;
 extern MATRIX4 gModelViewMatrix;
+extern MATRIX4 gModelViewProjectionMatrix;
 // Points at the identity matrix a new view starts its three matrices from; its name is a guess.
 extern const MATRIX4* gpIdentityMatrix;
 

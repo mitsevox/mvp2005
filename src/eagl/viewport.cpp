@@ -154,7 +154,7 @@ void ViewPort::BeginView() {
     viewProjection.AppendMatrix(&mPrivate.mProjectionMatrix);
     mPrivate.mViewProjectionMatrix = viewProjection.m;
     gViewMatrix = mPrivate.mViewMatrix;
-    gModelViewMatrix = mPrivate.mViewMatrix;
+    gViewProjectionMatrix = mPrivate.mViewMatrix;
 
     float targetWidth, targetHeight;
     float physicalXOffset = 0.0f;

@@ -689,7 +689,7 @@ config.libs = [
             Object(NonMatching, "eagl/cmnstateprop.cpp"),
             Object(NonMatching, "eagl/dlopen.cpp"),
             Object(NonMatching, "eagl/sympool.cpp"),
-            Object(NonMatching, "eagl/bitfield.cpp"),
+            Object(Matching, "eagl/bitfield.cpp"),
             Object(NonMatching, "eagl/symbolinit.cpp"),
             Object(NonMatching, "eagl/gcbuffer.cpp"),
         ],
