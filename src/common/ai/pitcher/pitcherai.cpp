@@ -37,8 +37,8 @@ void cPitcherAI::SetUnk60(int value)
     mUnk60 = value;
 }
 
-// Zeroes the state's three vectors and five of its counters; Reset and other pitcherai.cpp code
-// call it.
+// Zeroes the state's three vectors and six of its other values; Reset and other pitcherai.cpp
+// code call it.
 void cPitcherAIState::Clear()
 {
     mUnk20 = gZeroCoord2;
