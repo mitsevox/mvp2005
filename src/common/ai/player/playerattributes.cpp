@@ -1,8 +1,9 @@
 // playerattributes.cpp: the player object's second file (player.h).
 // File: EA's path string "/mvp2004/source/common/ai/player/playerattributes.cpp" (asserts'
 // __FILE__), between player.cpp and playerinjuries.cpp in path order (docs/filemap.md). Built
-// inside player_all.cpp. Its __FILE__ references run from 0x8024DF00 to 0x8024E94C; the code up
-// to the injuries file's first reference (0x80250B84) is placed here too.
+// inside player_all.cpp. Its __FILE__ references run from 0x8024DF00 to 0x8024E94C. Its end is
+// open: the code after 0x8024E94C, up to the injuries file's first reference (0x80250B84), is
+// kept here, as player.cpp keeps cPlayerActor, until a reference places it.
 #include "common/ai/player/player.h"
 
 void cPlayerPartA0C::Reset()
