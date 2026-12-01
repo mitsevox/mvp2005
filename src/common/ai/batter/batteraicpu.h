@@ -40,6 +40,18 @@ struct cBatterAICPUUnk44 {
     }
 };
 
+// A member of cBatterAICPU at 0x6C (0x10 bytes, to the end at 0x7C): two pairs of floats, set
+// together by Unk801D7084 and read from the first pair by Unk801D7078; its constructor sets both
+// entries to 88. In progress: the name is ours; what the floats mean is not yet read.
+struct cBatterAICPUUnk6C {
+    float mUnk0[2];     // 0x00
+    float mUnk8[2];     // 0x08
+
+    cBatterAICPUUnk6C();
+    float Unk801D7078(int i);
+    void Unk801D7084(int i, float value);
+};
+
 // The CPU batter's decisions for one cBatterAI, which holds it at 0x20C (0x7C bytes, up to
 // cBatterAI's own member at 0x288). Its functions are the ones that follow batterai.cpp in the
 // object.
@@ -50,7 +62,7 @@ public:
     int mUnk3C;         // 0x3C Unk801D5CF0 clears it
     int mUnk40;         // 0x40 Unk801D5CF0 clears it
     cBatterAICPUUnk44 mUnk44; // 0x44
-    char mPad6C[0x10];  // 0x6C layout not yet read
+    cBatterAICPUUnk6C mUnk6C; // 0x6C
 
     void Unk801D043C();
     void Unk801D5A50(float* a, float* b);
