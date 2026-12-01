@@ -132,6 +132,22 @@ void cBallFlight::SetStart(const COORD3& position, const COORD3& unk34, const CO
     mUnkA34.mUnk5C = unk5C;
 }
 
+void cBallFlight::SelectUnkAF8(int index)
+{
+    for (int i = 0; i < 3; i++)
+        mUnkAF8[i] = 0;
+    index = index > 2 ? 2 : index < 0 ? 0 : index;
+    mUnkAF8[index] = 1;
+}
+
+int cBallFlight::IsWithinLimit(float t)
+{
+    float d = mUnk48 - t;
+    if (d <= mUnk2C && !mUnk58.mUnk70)
+        return 1;
+    return 0;
+}
+
 int cBallState::IsRunning()
 {
     if (mUnk70)

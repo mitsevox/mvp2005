@@ -165,6 +165,10 @@ public:
     // arguments (position also goes to mUnk28).
     void SetStart(const COORD3& position, const COORD3& unk34, const COORD3& unk40,
                   const COORD3& unk4C, const cQuat& orientation, int unk24, float unk5C);
+    // Clears the three flags at 0xAF8 and sets the one at index, held to 0..2.
+    void SelectUnkAF8(int index);
+    // 1 while mUnk48 - t is at most mUnk2C and the current state's mUnk70 is clear.
+    int IsWithinLimit(float t);
 
     cAnimActor* mActor;                 // 0x00
     char mPad04[0x24];                  // 0x04 unknown: not read by matched code
@@ -186,7 +190,8 @@ public:
     int* mUnkAB0;                       // 0xAB0 0 when built; freed by the destructor
     cBallFlightUnkAB4 mUnkAB4;          // 0xAB4
     int mUnkAF0;                        // 0xAF0 1 when built
-    char mPadAF4[0x10];                 // 0xAF4 unknown: not read by matched code
+    char mPadAF4[0x4];                  // 0xAF4 unknown: not read by matched code
+    int mUnkAF8[3];                     // 0xAF8 one of the three is 1 (SelectUnkAF8)
 };
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.

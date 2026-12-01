@@ -38,7 +38,10 @@ enum GeomType {
 };
 
 // The surface a shape is made of ("Default", "Glass", "Rubber" are set up at startup).
-class GeomMaterial;
+class GeomMaterial {
+public:
+    char mPad00[0x24];  // unknown: 0x00..0x23, member count and types not read yet
+};
 extern GeomMaterial gDefaultMaterial;
 // What a new shape's mUserValue starts as.
 extern int gGeomDefaultUserValue;
@@ -50,6 +53,7 @@ extern int gGeomDefaultUserValue;
 // Each operation returns its result as a small class built on the plain struct, filled in by a
 // constructor that takes the components.
 struct GeomVec4 : public COORD4 {
+    GeomVec4() {}
     GeomVec4(float ax, float ay, float az, float aw) {
         x = ax;
         y = ay;
@@ -228,7 +232,7 @@ class Geom {
 public:
     unsigned char mType;      // 0x00 GeomType
     unsigned char mUserTag;   // 0x01 zero when built, copied by CopyProperties; no reader found yet
-    unsigned char mActive;    // 0x02 one shape's Transform skips its work when 0
+    unsigned char mFirstTransform;  // 0x02 1 until the first Transform (GeomObb's sets no motion then)
     unsigned char mPrepared;  // 0x03 0 after Transform; set by Prepare
     Geom* mParent;            // 0x04 the shape holding this one (a group, skeleton or sphere mesh), or NULL
     int mUserValue;           // 0x08 gGeomDefaultUserValue when built, copied by CopyProperties
@@ -244,7 +248,7 @@ public:
         UserTag() = 0;
         mPrepared = 0;
         Material() = &gDefaultMaterial;
-        SetActive(true);
+        SetFirstTransform(true);
     }
 
     // Brings the shape up to date for the intersection tests (they call it while mPrepared is 0).
@@ -263,7 +267,7 @@ public:
     int& UserValue();
     unsigned char& UserTag();
     GeomMaterial*& Material();
-    void SetActive(bool active);
+    void SetFirstTransform(bool first);
     // Gives this shape src's properties that are not geometry (what a clone inherits).
     void CopyProperties(const Geom* src);
 
@@ -277,6 +281,117 @@ inline Geom*& Geom::Parent() { return mParent; }
 inline int& Geom::UserValue() { return mUserValue; }
 inline unsigned char& Geom::UserTag() { return mUserTag; }
 inline GeomMaterial*& Geom::Material() { return mMaterial; }
-inline void Geom::SetActive(bool active) { mActive = active; }
+inline void Geom::SetFirstTransform(bool first) { mFirstTransform = first; }
+
+// What an intersection test hands back. In progress: most members are not read yet.
+class GeomIntersection {
+public:
+    char mPad00[0x38];  // unknown: 0x00..0x37, member count and types not read yet
+    GeomVec4 mUnk38[2]; // 0x38 two vectors a test fills in
+    COORD4 mUnk58;      // 0x58 zero when built
+    int mUnk68;         // 0x68 1 when built
+    int mUnk6C;         // 0x6C 0 when built
+    char mPad70[4];     // unknown: 0x70..0x73
+    // 0x74 vtable
+
+    GeomIntersection() : mUnk68(1), mUnk6C(0) {
+        Clear();
+        mUnk58.x = mUnk58.y = mUnk58.z = mUnk58.w = 0.0f;
+    }
+    // Defined in the header, written out of line by the unit (0x8035F53C).
+    virtual ~GeomIntersection() {}
+    virtual bool Unk08() { return false; }
+    virtual void Unk10() = 0;
+    virtual void Unk18() = 0;
+
+    // Clears the words at 0x00, 0x04, 0x18 and 0x1C and the byte at 0x08. Defined out of line
+    // (0x8035F598).
+    void Clear();
+
+    static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
+    static void operator delete(void* block) { gGeomLibHost->Free(block); }
+    static void operator delete[](void* block) { gGeomLibHost->Free(block); }
+};
+
+// One result in GeomLib's pool (0x90 bytes). In progress.
+class GeomIntersectionRecord : public GeomIntersection {
+public:
+    GeomPlane mPlane;   // 0x78 zero when built
+    char mPad88[8];     // unknown: 0x88..0x8F
+
+    GeomIntersectionRecord() {
+        mPlane.a = 0.0f;
+        mPlane.b = 0.0f;
+        mPlane.c = 0.0f;
+        mPlane.d = 0.0f;
+    }
+    // Defined in the header, written out of line by the unit (0x8035F5B8).
+    virtual ~GeomIntersectionRecord() {}
+    virtual bool Unk08() { return true; }
+    virtual void Unk10() {}
+    virtual void Unk18() {}
+};
+
+// The header of a shape file GeomLib loads: "GLIB", version 0x00010100, then the offsets of the
+// file's two tables from the start of the file. Load turns the offsets into pointers.
+struct GeomFileHeader {
+    int mMagic;      // 0x00 'GLIB'
+    int mVersion;    // 0x04 0x00010100
+    char* mStrings;  // 0x08 the names the shapes use (an offset from the header until Load)
+    char* mShapes;   // 0x0C the first shape (an offset from the header until Load)
+};
+
+// The game's answer to a name a shape file uses. kind says what the name is (the loader asks
+// with 1 and 2); the game fills in what it knows into *a and *b.
+typedef bool (*GeomNameLookup)(int kind, const char* name, int* a, int* b);
+
+// The library itself: one is made by the game, which then calls Init and loads its shape files
+// through it. It keeps the pool of intersection results the tests hand out.
+class GeomLib {
+public:
+    GeomIntersectionRecord* mRecords;  // 0x00 the pool, mNumRecords long (allocated by Init)
+    int mNumRecords;               // 0x04
+    GeomIntersectionRecord* mNext;     // 0x08 the first record never handed out
+    int mNumUsed;                  // 0x0C records handed out and not yet returned
+    GeomIntersectionRecord* mFreeHead; // 0x10 returned records, handed out again first
+    GeomIntersectionRecord* mFreeTail; // 0x14
+    char mPad18[0xC];              // unknown: 0x18..0x23, not read by matched code yet
+    GeomNameLookup mNameLookup;    // 0x24 set by Load for the loader
+
+    GeomLib();
+    ~GeomLib();
+    // Sets up the library: the host, the intersection tests, a pool of numRecords results and
+    // the materials.
+    void Init(GeomLibHost* host, int numRecords);
+    // Frees the pool and the library.
+    void Shutdown();
+    // Makes the shape a shape file describes. canTransform goes to the sphere groups it makes
+    // (GeomSphereGroup::Set); lookup answers the names it uses.
+    Geom* Load(GeomFileHeader* file, bool canTransform, GeomNameLookup lookup);
+    // Makes the shape at shape in file, and the shapes inside it.
+    Geom* LoadShape(GeomFileHeader* file, char* shape, bool canTransform);
+    // Takes back every intersection result.
+    void Reset();
+    // Puts each pair of shape types' test in the table.
+    void RegisterTests();
+
+    // Takes every record back. They must all have been returned.
+    void ResetRecords() {
+#line 206 "/mvp2004/source/common/geomlib/geomlib.h"
+        GEOM_ASSERT(mNumUsed == 0);
+        mNext = mRecords;
+        mNumUsed = 0;
+        mFreeHead = 0;
+        mFreeTail = 0;
+    }
+};
+
+// Fills the table of intersection tests with the defaults (findintersection.cpp).
+void InitIntersectionTests();
+// Material index's settings, setting up the materials the first time.
+GeomMaterial GeomGetMaterial(int index);
+
+// The library the game made (the first GeomLib built).
+extern GeomLib* gGeomLib;
 
 #endif
