@@ -27,3 +27,12 @@ them, so some are mangled and some demangled.
 | nfsu.tsv | Need for Speed: Underground |
 | sims2.tsv | The Sims 2 |
 | uefa.tsv | UEFA Champions League 2004-2005 |
+
+Two more files place whole library objects rather than single functions
+([docs/filemap.md](../../../docs/filemap.md), "Library objects placed byte for byte"). They hold
+MVP addresses, the object file's name and counts, with a header row:
+
+| File | Source build | Made by |
+|---|---|---|
+| objalign-uefa.tsv | UEFA Champions League 2004-2005 | `tools/research/objalign.py` |
+| objalign-fifa05.tsv | FIFA Soccer 2005 | `tools/research/objalign.py` |

@@ -376,6 +376,9 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store"]
 # EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game. Its viewport matches
 # at -O2 -G0 without -ffloat-store (2026-09-30); whether all of EAGL uses these is still open.
 cflags_eagl = ["-O2", "-G0"]
+# EA's realcore libraries (librealfilez.a, librealmathz.a, librealsystemz.a...) were built apart
+# from the game, at -O2 with small data on and without -ffloat-store (docs/compiler.md "realcore").
+cflags_realcore = ["-O2"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
@@ -404,6 +407,16 @@ def EaglLib(objects: List[Object]) -> Dict[str, Any]:
         "lib": "eagl",
         "mw_version": PRODG_VERSION,
         "cflags": [*cflags_eagl, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
+        "progress_category": "ealib",
+        "objects": objects,
+    }
+
+
+def RealcoreLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+    return {
+        "lib": lib_name,
+        "mw_version": PRODG_VERSION,
+        "cflags": [*cflags_realcore, "-I include/prodg", "-I include/libc", "-I include", "-I src"],
         "progress_category": "ealib",
         "objects": objects,
     }
@@ -487,6 +500,41 @@ config.libs = [
     EaglLib(
         [
             GameObject(NonMatching, "eagl/viewport.cpp"),
+        ],
+    ),
+    RealcoreLib(
+        "realfile",
+        [
+            Object(NonMatching, "realcore/realfile/filesys.cpp"),
+            Object(NonMatching, "realcore/realfile/filesysopts.cpp"),
+            Object(NonMatching, "realcore/realfile/loadpack.cpp"),
+            Object(NonMatching, "realcore/realfile/filedev.cpp"),
+        ],
+    ),
+    RealcoreLib(
+        "realsystem",
+        [
+            Object(NonMatching, "realcore/realsystem/memcopy.cpp"),
+            Object(NonMatching, "realcore/realsystem/memfill.cpp"),
+            Object(NonMatching, "realcore/realsystem/threads.cpp"),
+            Object(NonMatching, "realcore/realsystem/timerthread.cpp"),
+            Object(NonMatching, "realcore/realsystem/abortmsg.cpp"),
+            Object(NonMatching, "realcore/realsystem/cpudetect.cpp"),
+            Object(NonMatching, "realcore/realsystem/crc.cpp"),
+            Object(NonMatching, "realcore/realsystem/debugger.cpp"),
+            Object(NonMatching, "realcore/realsystem/memclear.cpp"),
+            Object(NonMatching, "realcore/realsystem/memmove.cpp"),
+            Object(NonMatching, "realcore/realsystem/mutex2.cpp"),
+            Object(NonMatching, "realcore/realsystem/validadr.cpp"),
+            Object(NonMatching, "realcore/realsystem/signals.cpp"),
+        ],
+    ),
+    RealcoreLib(
+        "realmath",
+        [
+            Object(NonMatching, "realcore/realmath/fixdmult.cpp"),
+            Object(NonMatching, "realcore/realmath/mat4math.cpp"),
+            Object(NonMatching, "realcore/realmath/rmv3flot.cpp"),
         ],
     ),
     GameLib(
