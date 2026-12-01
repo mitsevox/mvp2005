@@ -1,7 +1,7 @@
 """Which names count as placeholders (tools/placeholders.py)."""
 import unittest
 
-from tools.placeholders import SLOT_NAME, is_placeholder, mangled_class, own_name
+from tools.placeholders import DECLARATION, SLOT_NAME, class_spans, is_placeholder, mangled_class, owner_at, own_name
 
 
 class OwnName(unittest.TestCase):
@@ -43,6 +43,31 @@ class IsPlaceholder(unittest.TestCase):
         self.assertEqual(mangled_class("SceneSlot4__10cAnimActor"), "cAnimActor")
         self.assertEqual(mangled_class("Slot8__14cBatterTunable"), "cBatterTunable")
         self.assertIsNone(mangled_class("gPlayerCount"))
+
+
+class Declarations(unittest.TestCase):
+    SOURCE = """class GeomIntersection {
+public:
+    GeomIntersection() : mUnk68(1) {}
+    virtual int Unk08(const COORD4* a) = 0;
+    virtual void Unk10();
+    void* Unk18(int i) const { return mUnk68 ? Unk08(0) : 0; }
+    int mUnk68;
+};
+void cPlayer::Init()
+{
+    return Unk801C0478();
+}
+"""
+
+    def test_declarations_only(self):
+        names = [m.group(1) for m in DECLARATION.finditer(self.SOURCE)]
+        self.assertEqual([n for n in names if "Unk" in n], ["Unk08", "Unk10", "Unk18"])
+
+    def test_owner(self):
+        spans = class_spans(self.SOURCE)
+        self.assertEqual(owner_at(spans, self.SOURCE.index("Unk10")), "GeomIntersection")
+        self.assertIsNone(owner_at(spans, self.SOURCE.index("Unk801C0478")))
 
 
 if __name__ == "__main__":

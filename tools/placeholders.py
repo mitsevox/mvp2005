@@ -18,8 +18,9 @@ What counts as a placeholder:
   vtable slot (`Unk801D7FCC`, `GetUnk28`, `OnSetUnk40`, `Slot8`, `ChooserSlot13`). Members of a
   placeholder class are covered by the class's row; dtk's default names (`fn_`, `lbl_`) are
   unnamed, not placeholders;
-- a virtual function declared in game source by its vtable slot (`Slot8`, `ClipSlot17`), listed as
-  `Class::Name` with its header when it has no symbol of its own (a pure or not yet split slot).
+- a function declared in game source with such a name (`Unk08`, `Slot8`, `ClipSlot17`) that has no
+  symbol of its own (a pure or not yet split virtual, an inline, a declared-only call), listed as
+  `Class::Name` with its file.
 `Unknown` is a word, not a placeholder."""
 import argparse
 import csv
@@ -35,7 +36,12 @@ HEADER = ["kind", "name", "where"]
 UNK = re.compile(r"Unk(?!now)")
 OFFSET_CLASS = re.compile(r"[A-Z][a-z]+(?=[0-9A-F]*[0-9])[0-9A-F]{2,}$")
 CLASS_DEF = re.compile(r"^\s*(?:class|struct)\s+(\w+)\s*(?::[^;{]*)?\{", re.M)
-SLOT = re.compile(r"\b[A-Za-z]*Slot\d+(?=\s*\()")
+# A function declaration or in-class definition: a return type, then the name and its parameters.
+# A constructor (no return type), a member initializer (`mUnk68(1)`) or a call does not match.
+DECLARATION = re.compile(
+    r"^[ \t]*(?:(?:virtual|static|inline|extern)\s+)*(?:const\s+)?"
+    r"(?!return\b|delete\b|else\b|new\b)[A-Za-z_][\w:<>]*[ \t*&]+(\w+)\s*\([^;{}]*\)\s*"
+    r"(?:const\s*)?(?:=\s*0\s*)?[;{]", re.M)
 SLOT_NAME = re.compile(r"^[A-Za-z]*Slot\d+$")
 SYMBOL = re.compile(r"^(\S+)\s*=\s*\.?\w+:0x([0-9A-Fa-f]+);")
 
@@ -73,23 +79,49 @@ def source_classes():
     return [("class", name, where) for name, where in rows.items()]
 
 
-def source_slots(with_symbols=()):
+def class_spans(text):
+    """(start, end, name) of every class or struct body in text, by brace matching."""
+    spans = []
+    for m in CLASS_DEF.finditer(text):
+        depth, i = 0, m.end() - 1
+        while i < len(text):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        spans.append((m.end(), i, m.group(1)))
+    return spans
+
+
+def owner_at(spans, pos):
+    inside = [(start, name) for start, end, name in spans if start <= pos <= end]
+    return max(inside)[1] if inside else None
+
+
+def source_declarations(with_symbols=()):
+    """Placeholder-named functions declared in game source that have no symbol of their own."""
     skip = imported_units()
     rows = {}
-    for path in sorted((ROOT / "src").rglob("*.h")):
+    for path in sorted((ROOT / "src").rglob("*")):
+        if path.suffix not in (".h", ".hpp", ".c", ".cpp"):
+            continue
         rel = path.relative_to(ROOT / "src").as_posix()
         if Path(rel).with_suffix("").as_posix() in skip:
             continue
         text = path.read_text(errors="replace")
-        classes = [(m.start(), m.group(1)) for m in CLASS_DEF.finditer(text)]
-        for m in SLOT.finditer(text):
-            owner = [name for start, name in classes if start < m.start()]
-            if not owner:
+        spans = class_spans(text)
+        for m in DECLARATION.finditer(text):
+            name = m.group(1)
+            if not (UNK.search(name) or SLOT_NAME.match(name)):
                 continue
-            key = (owner[-1], m.group(0))
-            if key not in with_symbols:
-                rows.setdefault(f"{owner[-1]}::{m.group(0)}", "src/" + rel)
-    return [("virtual", name, where) for name, where in rows.items()]
+            owner = owner_at(spans, m.start(1))
+            if name == owner or (owner, name) in with_symbols:  # a constructor, or has code
+                continue
+            rows.setdefault(f"{owner}::{name}" if owner else name, "src/" + rel)
+    return [("declared", name, where) for name, where in rows.items()]
 
 
 def own_name(symbol):
@@ -134,7 +166,7 @@ def symbol_names():
 def collect():
     symbols = symbol_names()
     with_code = {(mangled_class(r[1]), own_name(r[1])) for r in symbols}
-    return (sorted(source_classes()) + sorted(source_slots(with_code))
+    return (sorted(source_classes()) + sorted(source_declarations(with_code))
             + sorted(symbols, key=lambda r: r[2]))
 
 
@@ -145,9 +177,9 @@ def render(rows):
 
 
 def summary(rows):
-    count = {kind: sum(1 for r in rows if r[0] == kind) for kind in ("class", "virtual", "symbol")}
-    return (f"{len(rows)} placeholders: {count['class']} classes, {count['virtual']} virtual slots, "
-            f"{count['symbol']} functions and globals")
+    count = {kind: sum(1 for r in rows if r[0] == kind) for kind in ("class", "declared", "symbol")}
+    return (f"{len(rows)} placeholders: {count['class']} classes, {count['declared']} declared "
+            f"functions with no symbol, {count['symbol']} functions and globals")
 
 
 def main():
