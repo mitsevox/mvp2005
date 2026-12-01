@@ -573,6 +573,8 @@ public:
     void Set(int key, int v) { SetAll(key, v); }
     // Key's value in use (mInt190 picks one of the two).
     float Get(int key) { return mValues[key][mInt190].f; }
+    // The same, for a key that holds an int.
+    int GetInt(int key) { return mValues[key][mInt190].i; }
 
     cPlayerValue734 mValues[kNumPlayerValues734][2];    // 0x000 two per key; cleared when built
     int mInt190;            // 0x190 which value of each pair is in use: 1 when built
@@ -633,6 +635,9 @@ public:
 
     // Clears both of the part's records; Init calls it (0x8024EAE4).
     void Reset();
+    // Unknown (0x8024F048). The linear chooser calls it with 1 and with 0, then the scene, the
+    // player's +0x708 and 1, and compares the larger result with 0.8.
+    float Unk8024F048(int, cScene* scene, int, int);
     virtual ~cPlayerPartA0C() {}
 
     cPlayerRecordA0C mRecords[2];   // 0x00
@@ -698,6 +703,10 @@ public:
     void Unk8024D178(cPlayer* player);
     // Copies point to +0x8F8 (0x8024D1A4).
     void Unk8024D1A4(const COORD3& point);
+    // Unknown (0x80244858); the linear chooser passes an angle in radians.
+    void Unk80244858(float angle);
+    // 0 in slot 1, else mAnim360's +0x2C.
+    int GetAnimInt2C() { return mSlot == 1 ? 0 : mAnim360.mInt2C; }
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }

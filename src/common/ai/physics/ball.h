@@ -7,6 +7,7 @@
 
 #include "gamelib/tunables.h"
 #include "common/animation/sceneobject.h"
+#include "common/animation/animactor.h"
 
 // Ball flight and throw tuning, filed under "blt": the flight solver's limits, the throw speeds
 // fielders use, and an optional fixed orientation for the ball.
@@ -196,5 +197,31 @@ public:
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
 float LevelDistance(int level, float t);
+
+// The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
+// cAnimActor base first). The name is ours. In progress: only what the linear chooser reads is
+// declared.
+class cBallActor : public cAnimActor {
+public:
+    // kind goes to the cAnimActor base and is kept at +0x44C; a nonzero mode also allocates 120
+    // 0x20-byte objects at +0xBFC and is passed on as the flight model's mode.
+    cBallActor(int kind, int mode);
+
+    // True when +0x4E8 is above the scene's frame count scaled by a constant (0x80188EF4).
+    bool Unk80188EF4();
+    // Unknown (0x8018959C); returns a point from a float. The linear chooser reads its y.
+    COORD3 Unk8018959C(float);
+    // Unknown (0x80189618); returns a vector from a float. The linear chooser takes its length.
+    COORD3 Unk80189618(float);
+    // Unknown (0x8018A214).
+    float Unk8018A214();
+    // Unknown (0x8018AD2C); reads +0x38C, +0x390, +0x4C4 and the scene's mode.
+    bool Unk8018AD2C();
+    // Bit 22 of +0x4A4 (0x8018B648).
+    bool Unk8018B648();
+
+    char mPad360[0x2C];     // 0x360 unknown: not read by matched code
+    int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
+};
 
 #endif

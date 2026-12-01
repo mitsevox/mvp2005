@@ -25,6 +25,30 @@ class cDefStrategyMgr;
 class cPlayer;
 class cPitcherAI;
 class cBatterAI;
+class cBallActor;
+class cSceneObject;
+
+// What the scene's +0x54C points to. In progress: its type and every other member are unknown.
+struct cSceneUnk54C {
+    char mPad0[0xC];             // 0x000 layout unknown
+    cSceneObject* mUnkC;         // 0x00C unknown use: the linear chooser measures to its position
+};
+
+// What the scene's Unk801A2034 returns (one of the pointers at the scene's +0x58C): read as the
+// controller pad, since the stick chooser types read their 0..8 stick value from it. The name is
+// ours. In progress: its layout is unknown.
+class cScenePad {
+public:
+    // Unknown (0x802D7DB4); the linear chooser calls it with 0xBE.
+    int Unk802D7DB4(int);
+};
+
+// What the AI manager's +0x3B8 points to. In progress: its type and layout are unknown.
+class cSceneUnk3B8 {
+public:
+    // Unknown (0x801DC658); the linear chooser passes a point and 0.
+    bool Unk801DC658(COORD3* point, int);
+};
 
 // The 0xE64-byte records the scene's +0x6F8 object lists at its +0x14, one per team index (the
 // player's +0x708). In progress: every other member is unknown.
@@ -48,7 +72,9 @@ struct cSceneUnk700 {
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     char mPad3A8[0x8];           // 0x3A8 layout unknown
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
-    char mPad3B4[0x10];          // 0x3B4 layout unknown
+    char mPad3B4[0x4];           // 0x3B4 layout unknown
+    cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
+    char mPad3BC[0x8];           // 0x3BC layout unknown
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
 };
 
@@ -73,13 +99,17 @@ class cScene {
 public:
     char mPad0[0x4C];            // 0x000 layout unknown
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
-    char mPad50[0x504];          // 0x050 layout unknown
+    char mPad50[0x4FC];          // 0x050 layout unknown
+    cSceneUnk54C* mUnk54C;       // 0x54C unknown use: the linear chooser reads it
+    char mPad550[0x4];           // 0x550 layout unknown
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
     char mPad558[0x104];         // 0x558 layout unknown
     cPlayer* mPlayers[13];       // 0x65C the players by field slot; 9..12 are the runners
     char mPad690[0x2C];          // 0x690 layout unknown
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
-    char mPad6C0[0x34];          // 0x6C0 layout unknown
+    char mPad6C0[0xC];           // 0x6C0 layout unknown
+    cBallActor* mBall;           // 0x6CC the ball in play
+    char mPad6D0[0x24];          // 0x6D0 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
@@ -87,6 +117,11 @@ public:
     cSceneUnk700* mUnk700;       // 0x700 unknown use: the signature chooser reads it
     char mPad704[0x1C];          // 0x704 layout unknown
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
+
+    // One of the pointers at +0x58C (0x801A2034): index 0..2 picks directly; 3 and 4 pick slot 0
+    // or 1 by a flag at +0x1CD0 of the +0x6F8 object's +0x14 (4 the opposite). The linear chooser
+    // asks for 4.
+    cScenePad* Unk801A2034(int index);
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
