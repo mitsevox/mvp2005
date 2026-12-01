@@ -165,6 +165,24 @@ itself; realfile rules out `-G0` and `-O3`; realmem rules out `-Os` and `-G0`; r
 out `-Os`; realstd rules out `-Os` and `-O3`. The rest is carried over from realsystem, the same
 realcore build. Whether the small-data limit is the default 8 or smaller is not measured.
 
+**realgraph (2026-12-01, `librealshapez.a` and `librealfontz.a`, EA's shape-image and font
+libraries):** they come from their own tree beside realcore (the maps' `src/lib/gc/realgraph/lib/`)
+and measure the same, `-O2` with small data on and without `-ffloat-store` (`cflags_realgraph`).
+Measured the same way; the numbers are in the `compiler` rows:
+
+| Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -ffloat-store` | `-O2 -fno-strength-reduce` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fn_803EB730` (realshape creates.cpp, mipmap size) | 67/67 | 67/67 | 51/67 | 26/67 | 67/67 | 67/67 |
+| `fn_803EC054` (realshape shpdestroy.cpp) | 12/12 | 6/12 | 12/12 | 12/12 | 12/12 | 12/12 |
+| `fn_803EB2AC` (realfont fontchar.cpp, character search) | 16/16 | 16/16 | 12/16 | 16/16 | 16/16 | 16/16 |
+| `fn_803EB520` (realfont fontdriver.cpp) | 2/2 | 3 instructions | 2/2 | 2/2 | 2/2 | 2/2 |
+| `fn_803EB454` (realfont fontdrawf.cpp, formatted draw) | 51/51 | 51/51 | 51/51 | 51/51 | 5/51 | 51/51 |
+
+creates.cpp's `fn_803EB730` calls `fn_803EB6F8`, defined just before it in the same file, with `bl`;
+compiled from one scratch file, `-O3` inlines that call (26/67) and `-O2` keeps it (67/67, and
+`fn_803EB6F8` itself is 14/14). So realshape alone pins `-O2` with small data. realfont rules out
+`-Os`, `-G0` and `-ffloat-store` itself and carries `-O2` over `-O3` from realshape.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
