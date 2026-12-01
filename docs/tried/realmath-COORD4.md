@@ -110,7 +110,7 @@ The owner's rule (docs/fidelity.md): no fake matches; the test is whether an EA 
 written the form. Applied to this ledger's forms:
 
 - `GeomVec4` and `GeomVec3` (#22's vector classes) pass: a small class with a float constructor
-  is a form EA's devs wrote (GeomPlane, 0x8035F4A4). They stay, with a `// MATCH:` note.
+  is a form EA's devs wrote (GeomPlane, 0x8035F4A4). They stay; their codegen reason is a `source-form` row in `evidence.tsv` (MATCH notes left the source later the same day).
 - The `COORD4& dst` alias and the bare block in CopyFrom and SetScaled fail: they exist only to
   order loads and stores. Removed; both now use #11 (95.8 / 95.7, measured again on this date).
 

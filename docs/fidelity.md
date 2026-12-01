@@ -1,8 +1,10 @@
 # Fidelity: writing it the way EA wrote it
 
 Owner decision, 2026-09-30 (green-lit as proposed; calibration tweaks green-lit the same day).
-Applies to every game unit from now on. Library imports (SDK, SN runtime, nfsmw SND) are exempt:
-that code is upstream's, and keeps upstream's form with a provenance note.
+Applies to every game unit from now on. Library imports (the units in
+`config/GV4E69-rev0/imported_units.tsv`: SDK, SN runtime, nfsmw SND) are exempt (owner,
+2026-12-01): that code is upstream's and keeps upstream's form with a provenance note, including
+upstream's own fake-match spots and comments.
 
 **The one-line version:** write it the way an EA Canada dev in 2004 would have, and make every
 deviation from that visible. The byte match is the floor, not the goal. A unit is judged by a
@@ -10,7 +12,7 @@ hostile reader who assumes it is AI slop until the code proves otherwise (sectio
 
 **The fidelity order:** (1) EA's own form, 32-bit habits and all (a `// port:` note marks a hazard
 for a later PC port; the decomp never bends the C to suit one); (2) when several forms are
-plausible, the one that matches, with a `// MATCH:` note (rule 4); (3) never a fake match, and
+plausible, the one that matches, with its reason in `evidence.tsv` (rule 4); (3) never a fake match, and
 never change what the game does to satisfy the compiler. When no plausible form matches, the
 function stays unmatched and the original assembly stays linked.
 
@@ -76,7 +78,7 @@ shows (an unnamed struct behind a typedef has no constructors). Inline member fu
 bodies it does not record may be left out, said so in the header. A form it rules out is not used,
 even if it matches; the functions that need it stay unmatched. A type or helper of our own is
 judged by the plausibility test (rule 4): one an EA dev could have written (a small class with a
-float constructor, the habit GeomPlane shows) is allowed with a `// MATCH:` note; one no code needs
+float constructor, the habit GeomPlane shows) is allowed, with its reason in `evidence.tsv`; one no code needs
 except to force the bytes (a pass-through around a constructor that could be called directly) is a
 fake match and is left out. When no build with debug info gives a type's layout, the type still ships under EA's name, with
 the layout marked unknown: declare only the members matched code reads, say so in the header, and
@@ -97,23 +99,21 @@ inline; check what EA's code calls before relying on it.
 ## 4. Plausible, or it goes
 
 A source shape chosen because the codegen needs it is allowed only when an EA dev could plausibly
-have written it, and it carries a note giving the codegen reason:
-
-```
-// MATCH: <what the natural form emits instead, and what this form fixes>
-```
-
-`// MATCH:` marks a plausible EA form picked from several because only it matches. It may well be
-what EA wrote. The note names the natural form that was tried and what it emitted.
+have written it. It may well be what EA wrote. Its codegen reason is recorded, but not in the
+source (owner, 2026-12-01, following the wiki: source comments say what the code does in the game;
+matching reasons, scores and compiler experiments go in `evidence.tsv` or the PR). One
+`source-form` row per shape in `config/GV4E69-rev0/evidence.tsv`, origin `inferred`, its extent the
+function or functions that need it, its subject the shape and file, and its evidence the natural
+form that was tried, what it emitted and what this form fixes.
 
 A shape no dev would write except to force the bytes is a **fake match** and is not committed, not
 even labelled (owner, 2026-12-01; the test is in the fidelity order above). The function keeps its
 best plausible form and stays unmatched, and the attempt goes in the tried-ledger.
 
-Counting: an **unexplained** forced shape (no note, or a note that only says "needed to match")
-means REDO. Explained notes are a signal, not a cap: the reviewer reports the count per file
-(`grep -c '// MATCH:'`), and a high count only triggers a second look at whether a more natural
-form exists.
+Counting: an **unexplained** forced shape (no `source-form` row, or a row that only says "needed
+to match") means REDO, and so does a matching reason left in a source comment. Explained shapes are
+a signal, not a cap: the reviewer reports the unit's `source-form` row count, and a high count only
+triggers a second look at whether a more natural form exists.
 
 **Banned outright:** meaningless temporaries (`int tmp = x; use(tmp);` with no meaning), raw
 offsets (`*(float*)((char*)this + 0x30)`), casts to a type the value is not
@@ -140,17 +140,17 @@ attempt unless it adds something new; add your attempts in the same PR.
 
 - Bad (#47): `GeomBox::Enclose` as six `if (!(mMin[0] <= box.mMin[0]))` with a paragraph on
   `cror`/`bso`, and no sign the natural form was tried.
-- Good (#49): the same six ifs on `COORD4` members under one note: "only `!(a <= b)` gives the
+- Good (#49): the same six ifs on `COORD4` members with one reason (now a `source-form` row): "only `!(a <= b)` gives the
   cror/bso branch around each store; `a < b` and `a > b` branch with ble/bge, and
-  `x = MIN(x, y)` stores unconditionally". The macro was tried first; the note says so.
+  `x = MIN(x, y)` stores unconditionally". The macro was tried first; the row says so.
 
 ## 5. Consistency
 
 Once a pattern exists, it is used the same way everywhere, or the exception is explained.
 
 - Bad (#47): `Child(i)` in `CopyFrom` and `SetScaled`, `mChildren[i]` elsewhere, with no reason given.
-- Good (#49): one `// MATCH:` note on `Child(i)` in `geomgroup.h` says which functions need which
-  operand order, so the split is explained once where a reader meets it.
+- Good (#49): one `source-form` row for `Child(i)` in `geomgroup.h` says which functions need which
+  operand order, so the split is explained once.
 
 ## 6. Honest unknowns
 
@@ -185,8 +185,8 @@ unit (its `__FILE__` paths and messages), its `splits.txt` entry and `filemap.ts
 and `tools/research/dwarf_lookup.py` output for every type its headers declare.
 
 What fails here, beyond the general checklist:
-- a banned trick (rule 4), or a forced shape with no note or a note that only says "needed to
-  match": REDO;
+- a banned trick (rule 4), a forced shape with no `source-form` row or a row that only says
+  "needed to match", or a matching reason, score or compiler experiment in a source comment: REDO;
 - bare `float*`, `float[3]` or `int` standing in for an EA type, modern C++ GCC 2.95 would not
   take, or hand-rolled code where EA used a macro (rule 2);
 - a fake match, labelled or not: a shape no EA dev would write except to force the bytes, or
