@@ -3,8 +3,7 @@
 // The asserts' __LINE__ values are EA's, set with #line. Built inside geomlib_all.cpp (geomlib is
 // one unit). Its place there (the map's edges are open): from the constructor at 0x802E4B98,
 // after geomlib.cpp's loader, to Prepare at 0x802E60C4 (vtable slot 1), before GeomObb's
-// destructor. Not yet exact: CopyFrom, SetScaled and Set (docs/tried/). Transform (0x802E58CC) is
-// not written yet.
+// destructor. Not yet exact: CopyFrom, SetScaled, Set and Transform (docs/tried/).
 #include "common/geomlib/geommesh.h"
 
 // Builds a mesh with no data yet, at the identity matrix.
@@ -76,9 +75,10 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         data->mRefCount++;
         for (int i = mNumPoints - 1; i >= 0; i--)
             v4copy(&mPoints[i], v4mul(mData->mPoints[i], mScale));
-        v3copy((COORD3*)inverse.m33[0], GeomVec3(1.0f / mScale.x, 0.0f, 0.0f));
-        v3copy((COORD3*)inverse.m33[1], GeomVec3(0.0f, 1.0f / mScale.y, 0.0f));
-        v3copy((COORD3*)inverse.m33[2], GeomVec3(0.0f, 0.0f, 1.0f / mScale.z));
+        COORD3* rows = (COORD3*)inverse.m33;
+        v3copy(&rows[0], GeomVec3(1.0f / mScale.x, 0.0f, 0.0f));
+        v3copy(&rows[1], GeomVec3(0.0f, 1.0f / mScale.y, 0.0f));
+        v3copy(&rows[2], GeomVec3(0.0f, 0.0f, 1.0f / mScale.z));
         for (int i = mNumPlanes - 1; i >= 0; i--) {
             const GeomPlane& plane = mData->mPlanes[i];
             v4copy(&point, GeomVec4(plane.a * -plane.d * mScale.x, plane.b * -plane.d * mScale.y,
@@ -145,6 +145,31 @@ void GeomMesh::FreeArrays() {
         mData->mRefCount--;
         mData = 0;
     }
+}
+
+// Moves the mesh by matrix. A mesh with one scale for every axis reads the data's unscaled
+// points and planes, so its inverse takes the scale off and its bounds put it on; any other mesh
+// has its own scaled arrays. keepPrevious is not used.
+void GeomMesh::Transform(const MATRIX4* matrix, bool keepPrevious) {
+    if (mUniformScale) {
+        MATRIX4 scaled;
+        mMatrix = *matrix;
+        m4invertrigid(&mInverse, *matrix);
+        v4divby((COORD4*)mInverse.m44[0], mScale.x);
+        v4divby((COORD4*)mInverse.m44[1], mScale.y);
+        v4divby((COORD4*)mInverse.m44[2], mScale.z);
+        COORD4* rows = (COORD4*)scaled.m44;
+        v4copy(&rows[0], v4scale(*(const COORD4*)matrix->m44[0], mScale.x));
+        v4copy(&rows[1], v4scale(*(const COORD4*)matrix->m44[1], mScale.y));
+        v4copy(&rows[2], v4scale(*(const COORD4*)matrix->m44[2], mScale.z));
+        v4copy(&rows[3], *(const COORD4*)matrix->m44[3]);
+        TransformBox(&mBounds, mLocalBounds, scaled);
+    } else {
+        mMatrix = *matrix;
+        m4invertrigid(&mInverse, *matrix);
+        TransformBox(&mBounds, mLocalBounds, mMatrix);
+    }
+    mPrepared = mOwnsArrays == false;
 }
 
 // The mesh must have arrays of its own.

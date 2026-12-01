@@ -50,7 +50,7 @@ void cPlayerPart58C::Reset()
     mInt3C = -1;
     mInt38 = -1;
     mInt34 = -1;
-    mInt28 = 26;
+    mInt5B4 = 26;
     mInt30 = -1;
     mInt2C = -1;
     mInt40 = -1;
