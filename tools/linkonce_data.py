@@ -6,12 +6,12 @@ gathered those after every object's .data: all of MVP's vtables sit together at 
 (0x806492A8..0x80686800), after the libraries' data. Functions the compiler writes itself (an
 implicit constructor or destructor, an inline member it could not inline) go the same way: each
 in a weak `.gnu.linkonce.t.<symbol>` section, and ngcld kept one copy of each at the end of the
-game code's .text, after the last game static initializer ends (0x80341478) and before EA's
-libraries (docs/compiler.md "Compiler-made functions"). dtk splits each DOL section by address in
-one link order, so a game unit (early in .text) cannot own a vtable or a pooled function (both
-late, after other units) without a cycle. Until they get units of their own, they stay in dtk's
-asm, named in symbols.txt (`_vt.<class>`, or the function's mangled name), and the object links
-against them:
+game code's .text, after the last game static-init function (0x80341478..0x803414A4) and
+before EA's libraries (docs/compiler.md "Compiler-made functions"). dtk splits each DOL section by
+address in one link order, so a game unit (early in .text) cannot own a vtable or a pooled
+function (both late, after other units) without a cycle. Until they get units of their own,
+they stay in dtk's asm, named in symbols.txt (`_vt.<class>`, or the function's mangled name), and
+the object links against them:
 
   * every .gnu.linkonce.d.* and .gnu.linkonce.t.* section loses its ALLOC flag (and WRITE), so
     the linker places nothing;
@@ -24,8 +24,10 @@ sees the compiled one, and a wrong class layout in our headers would go unnotice
 compares it instead. Each dropped .gnu.linkonce.t function whose name symbols.txt gives is diffed
 against the bytes at that address in the original main.dol, instruction by instruction, with the
 fields its relocations fill masked out: the instructions must agree, but what a call or address
-refers to is not compared. A function symbols.txt does not name yet is listed as unchecked. With --strict (configure.py passes it for Matching
-units) a difference or an unchecked function fails the build; otherwise it is printed.
+refers to is not compared. Its size must also equal the size symbols.txt gives. A function
+symbols.txt does not name yet, or one with a relocation type the tool has no mask for, is listed
+as unchecked. With --strict (configure.py passes it for Matching units) a difference or an
+unchecked function fails the build; otherwise it is printed.
 
 usage: linkonce_data.py [--strict] <object>
 """
@@ -60,13 +62,13 @@ RELOC_MASKS = {
 
 
 def symbol_addresses():
-    """{name: address} of the .text symbols symbols.txt names."""
+    """{name: (address, size or None)} of the .text symbols symbols.txt names."""
     addrs = {}
     with open(os.path.join(ROOT, "config", VER, "symbols.txt")) as f:
         for line in f:
-            m = re.match(r"^(\S+) = \.text:0x([0-9A-Fa-f]+);", line)
+            m = re.match(r"^(\S+) = \.text:0x([0-9A-Fa-f]+);(?:.*\bsize:0x([0-9A-Fa-f]+))?", line)
             if m:
-                addrs[m.group(1)] = int(m.group(2), 16)
+                addrs[m.group(1)] = (int(m.group(2), 16), int(m.group(3), 16) if m.group(3) else None)
     return addrs
 
 
@@ -137,6 +139,7 @@ def main():
     # Compare each dropped function with the copy the original link kept, before dropping it.
     if text:
         masks = {i: {} for i in text}
+        unknown = {i: set() for i in text}
         for i in range(shnum):
             if struct.unpack_from(">I", elf, header(i) + 0x04)[0] != SHT_RELA:
                 continue
@@ -146,7 +149,10 @@ def main():
             rel = contents(i)
             for o in range(0, len(rel), 12):
                 r_off, r_info = struct.unpack_from(">II", rel, o)
-                masks[target][r_off & ~3] = masks[target].get(r_off & ~3, 0) | RELOC_MASKS.get(r_info & 0xFF, 0xFFFFFFFF)
+                if r_info & 0xFF not in RELOC_MASKS:
+                    unknown[target].add(r_info & 0xFF)
+                    continue
+                masks[target][r_off & ~3] = masks[target].get(r_off & ~3, 0) | RELOC_MASKS[r_info & 0xFF]
         addrs = symbol_addresses()
         read = dol_reader()
         problems = []
@@ -161,7 +167,15 @@ def main():
             if fname not in addrs:
                 problems.append(f"{fname}: not checked, symbols.txt does not name its pooled copy")
                 continue
-            theirs = read(addrs[fname], size)
+            if unknown[shndx]:
+                types = ", ".join(str(r) for r in sorted(unknown[shndx]))
+                problems.append(f"{fname}: not checked, relocation type {types} is not in RELOC_MASKS")
+                continue
+            addr, orig_size = addrs[fname]
+            if orig_size is not None and orig_size != size:
+                problems.append(f"{fname}: 0x{size:X} bytes, the pooled copy at 0x{addr:08X} is 0x{orig_size:X}")
+                continue
+            theirs = read(addr, size)
             diffs = []
             for k in range(0, size, 4):
                 mask = ~masks[shndx].get(value + k, 0) & 0xFFFFFFFF
@@ -170,7 +184,7 @@ def main():
                 if b is None or a & mask != b & mask:
                     diffs.append(k)
             if diffs:
-                problems.append(f"{fname}: differs from the pooled copy at 0x{addrs[fname]:08X} "
+                problems.append(f"{fname}: differs from the pooled copy at 0x{addr:08X} "
                                 f"({len(diffs)} of {size // 4} instructions, first at +0x{diffs[0]:X})")
         for p in problems:
             print(f"linkonce_data: {path}: {p}", file=sys.stderr)
