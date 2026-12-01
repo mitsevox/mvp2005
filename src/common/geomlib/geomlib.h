@@ -228,7 +228,7 @@ class Geom {
 public:
     unsigned char mType;      // 0x00 GeomType
     unsigned char mUserTag;   // 0x01 zero when built, copied by CopyProperties; no reader found yet
-    unsigned char mActive;    // 0x02 one shape's Transform skips its work when 0
+    unsigned char mFirstTransform;  // 0x02 1 until the first Transform (GeomObb's sets no motion then)
     unsigned char mPrepared;  // 0x03 0 after Transform; set by Prepare
     Geom* mParent;            // 0x04 the shape holding this one (a group, skeleton or sphere mesh), or NULL
     int mUserValue;           // 0x08 gGeomDefaultUserValue when built, copied by CopyProperties
@@ -244,7 +244,7 @@ public:
         UserTag() = 0;
         mPrepared = 0;
         Material() = &gDefaultMaterial;
-        SetActive(true);
+        SetFirstTransform(true);
     }
 
     // Brings the shape up to date for the intersection tests (they call it while mPrepared is 0).
@@ -263,7 +263,7 @@ public:
     int& UserValue();
     unsigned char& UserTag();
     GeomMaterial*& Material();
-    void SetActive(bool active);
+    void SetFirstTransform(bool first);
     // Gives this shape src's properties that are not geometry (what a clone inherits).
     void CopyProperties(const Geom* src);
 
@@ -277,6 +277,6 @@ inline Geom*& Geom::Parent() { return mParent; }
 inline int& Geom::UserValue() { return mUserValue; }
 inline unsigned char& Geom::UserTag() { return mUserTag; }
 inline GeomMaterial*& Geom::Material() { return mMaterial; }
-inline void Geom::SetActive(bool active) { mActive = active; }
+inline void Geom::SetFirstTransform(bool first) { mFirstTransform = first; }
 
 #endif
