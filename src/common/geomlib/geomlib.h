@@ -321,9 +321,9 @@ public:
 
     GeomIntersectionRecord() {
         mPlane.a = 0.0f;
-        mPlane.d = 0.0f;
-        mPlane.c = 0.0f;
         mPlane.b = 0.0f;
+        mPlane.c = 0.0f;
+        mPlane.d = 0.0f;
     }
     // Defined in the header, written out of line by the unit (0x8035F5B8).
     virtual ~GeomIntersectionRecord() {}
