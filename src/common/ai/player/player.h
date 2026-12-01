@@ -537,8 +537,8 @@ public:
 
 // Seven values at +0x0C of each +0xA0C record, cleared when built. In progress: their use is
 // unknown.
-struct cRecordA0CSub {
-    cRecordA0CSub() {
+struct cRecordA0CSub0C {
+    cRecordA0CSub0C() {
         mFloat00 = 0.0f;
         mFloat04 = 0.0f;
         mFloat08 = 0.0f;
@@ -576,7 +576,7 @@ struct cPlayerRecordA0C {
     float mFloat00;         // 0x00 unknown use: 0 after Reset
     float mFloat04;         // 0x04 unknown use: 0 after Reset
     float mFloat08;         // 0x08 unknown use: 0 after Reset
-    cRecordA0CSub mSub0C;   // 0x0C cleared when built
+    cRecordA0CSub0C mSub0C; // 0x0C cleared when built
     int mInt28[3];          // 0x28 unknown use: 0 after Reset
     int mInt34[3];          // 0x34 unknown use: 0 after Reset
     int mInt40[3];          // 0x40 unknown use: 0 after Reset
