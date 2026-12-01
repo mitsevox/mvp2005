@@ -376,9 +376,9 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store"]
 # EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game. Its viewport matches
 # at -O2 -G0 without -ffloat-store (2026-09-30); whether all of EAGL uses these is still open.
 cflags_eagl = ["-O2", "-G0"]
-# EA's realcore libraries librealmathz.a and librealsystemz.a were built apart from the game, at
-# -O2 with small data on and without -ffloat-store; librealfilez.a shows small data, and its -O2 is
-# carried over from those two (docs/compiler.md "realcore").
+# EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
+# small data on, librealmathz.a without -ffloat-store; librealmathz.a and librealfilez.a fit and
+# carry the rest over from their siblings (docs/compiler.md "realcore").
 cflags_realcore = ["-O2"]
 
 

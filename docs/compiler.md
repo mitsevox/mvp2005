@@ -141,14 +141,24 @@ scratch source and comparing it word for word with relocations masked; the `comp
 | Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -ffloat-store` | `-O2 -fno-strength-reduce` |
 | --- | --- | --- | --- | --- | --- | --- |
 | `v3add` (realmath) | 19/19 | 19/19 | 15/19 | 19/19 | 19/19 | 0/19 |
-| `v3unit` (realmath) | 24/24 | 24/24 | 16/24 | 10/24 | 10/24 | 24/24 |
+| `v3unit` (realmath, `v3length` external) | 24/24 | 24/24 | 16/24 | 24/24 | 10/24 | 24/24 |
 | `MEM_crc16` (realsystem) | 16/16 | 16/16 | 9/16 | 16/16 | - | 16/16 |
 | `DEBUG_break` (realsystem) | 16/16 | 9/16 | 16/16 | 16/16 | - | - |
 | `FILESYS_getopts` (realfile) | 25/25 | 17/25 | 25/25 | 25/25 | - | - |
 
-Only `-O2` with small data fits every row. Small data shows wherever these libraries touch a small
-global (`DEBUG_break`, `FILESYS_getopts`); whether the size limit is the default 8 or smaller is
-not measured. realcodec, realmem and realstd, the rest of realcore, are not measured yet.
+`-O3` matches every function above on its own; what rules it out is inlining. threads.cpp calls its
+priority mapping (`fn_803FFD9C`, 30/30 at `-O2` and `-O3` alone) with `bl` from inside the same file,
+and filesys.cpp calls its handle check (`fn_803F93F4`) the same way from five places. In a scratch
+file holding such a helper and a caller, `-O3` inlines the helper and `-O2` calls it. (An earlier
+version of this table showed `v3unit` at 10/24 under `-O3`; that was `v3length` inlined from the
+same scratch file. EA's `v3length` is in another file, rmv3flot.cpp, and with it external `-O3`
+matches.)
+
+So realsystem alone pins `-O2` with small data: `-Os` by `MEM_crc16`, `-O3` by the inlining,
+`-G0` by `DEBUG_break`. realmath rules out `-Os`, `-ffloat-store` and `-fno-strength-reduce`
+itself; realfile rules out `-G0` and `-O3`; the rest is carried over from realsystem, the same
+realcore build. Whether the small-data limit is the default 8 or smaller is not measured.
+realcodec, realmem and realstd, the rest of realcore, are not measured yet.
 
 ## What this means for the build
 
