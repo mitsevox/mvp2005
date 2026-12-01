@@ -75,6 +75,15 @@ eagl/viewport.cpp:
 	.text       start:0x803E0ACC end:0x803E1F98
 	.rodata     start:0x8060C808 end:0x8060C8E4
 
+realcore/realmem/memblock.cpp:
+	.text       start:0x803ED700 end:0x803ED720
+
+realcore/realmem/meminitadr.cpp:
+	.text       start:0x803EDC98 end:0x803EDCEC
+
+realcore/realmem/memunused.cpp:
+	.text       start:0x803EE348 end:0x803EE450
+
 realcore/realfile/filesys.cpp:
 	.text       start:0x803F93F4 end:0x803FACFC
 
@@ -126,6 +135,15 @@ realcore/realsystem/validadr.cpp:
 realcore/realsystem/signals.cpp:
 	.text       start:0x80400F80 end:0x80401010
 
+realcore/realcodec/refsize.cpp:
+	.text       start:0x80401644 end:0x80401710
+
+realcore/realcodec/unpack.cpp:
+	.text       start:0x80401710 end:0x80401924
+
+realcore/realcodec/refdecode.cpp:
+	.text       start:0x80401924 end:0x80401BBC
+
 realcore/realmath/fixdmult.cpp:
 	.text       start:0x80401BBC end:0x80401BFC
 
@@ -134,6 +152,9 @@ realcore/realmath/mat4math.cpp:
 
 realcore/realmath/rmv3flot.cpp:
 	.text       start:0x80402A90 end:0x80402ACC
+
+realcore/realstd/locale.cpp:
+	.text       start:0x80402BEC end:0x80402EF8
 
 libsn/FSasync.c:
 	.text       start:0x80406DCC end:0x80407604

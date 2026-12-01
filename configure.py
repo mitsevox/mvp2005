@@ -377,8 +377,8 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store"]
 # at -O2 -G0 without -ffloat-store (2026-09-30); whether all of EAGL uses these is still open.
 cflags_eagl = ["-O2", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
-# small data on, librealmathz.a without -ffloat-store; librealmathz.a and librealfilez.a fit and
-# carry the rest over from their siblings (docs/compiler.md "realcore").
+# small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
+# realcodec, realstd) fit and carry the rest over from their siblings (docs/compiler.md "realcore").
 cflags_realcore = ["-O2"]
 
 
@@ -504,6 +504,14 @@ config.libs = [
         ],
     ),
     RealcoreLib(
+        "realmem",
+        [
+            Object(NonMatching, "realcore/realmem/memblock.cpp"),
+            Object(NonMatching, "realcore/realmem/meminitadr.cpp"),
+            Object(NonMatching, "realcore/realmem/memunused.cpp"),
+        ],
+    ),
+    RealcoreLib(
         "realfile",
         [
             Object(NonMatching, "realcore/realfile/filesys.cpp"),
@@ -531,11 +539,25 @@ config.libs = [
         ],
     ),
     RealcoreLib(
+        "realcodec",
+        [
+            Object(NonMatching, "realcore/realcodec/refsize.cpp"),
+            Object(NonMatching, "realcore/realcodec/unpack.cpp"),
+            Object(NonMatching, "realcore/realcodec/refdecode.cpp"),
+        ],
+    ),
+    RealcoreLib(
         "realmath",
         [
             Object(NonMatching, "realcore/realmath/fixdmult.cpp"),
             Object(NonMatching, "realcore/realmath/mat4math.cpp"),
             Object(NonMatching, "realcore/realmath/rmv3flot.cpp"),
+        ],
+    ),
+    RealcoreLib(
+        "realstd",
+        [
+            Object(NonMatching, "realcore/realstd/locale.cpp"),
         ],
     ),
     GameLib(
