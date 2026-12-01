@@ -141,4 +141,31 @@ public:
     static const char* sClassName;
 };
 
+// The number of alignments each table below names. The names are ours.
+enum {
+    NUM_INFIELD_ALIGNMENTS = 17,
+    NUM_INFIELD_OVERRIDES = 6,
+    NUM_OUTFIELD_ALIGNMENTS = 14
+};
+
+// The records' names, one per alignment ("if_standard_rh", "ifo_guardlines_lh",
+// "of_pullhitter_lh", ...). The tables live with the code that picks the alignment; the names are
+// ours.
+extern const char* gInfieldAlignmentNames[NUM_INFIELD_ALIGNMENTS];
+extern const char* gInfieldOverrideNames[NUM_INFIELD_OVERRIDES];
+extern const char* gOutfieldAlignmentNames[NUM_OUTFIELD_ALIGNMENTS];
+
+// Every alignment's records, looked up once by name, for the fielders of one scene. The class
+// name is ours. In progress: only the constructor and destructor are written.
+class cDefensiveAlignments {
+public:
+    cScene* mScene;                                                // 0x0
+    cInfieldStrategyCoords* mInfield[NUM_INFIELD_ALIGNMENTS];     // 0x4
+    cInfieldOverrideCoords* mOverrides[NUM_INFIELD_OVERRIDES];    // 0x48
+    cOutfieldStrategyCoords* mOutfield[NUM_OUTFIELD_ALIGNMENTS];  // 0x60
+
+    cDefensiveAlignments(cScene* scene);
+    virtual ~cDefensiveAlignments();
+};
+
 #endif
