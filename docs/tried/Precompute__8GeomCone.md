@@ -9,7 +9,7 @@ Set is a common form and gives the same code the removed `MakePlane` gave.
 **Still open.** For the base plane the target reads the negated axis twice: through a register
 holding sp+32 for the dot product, then from sp+36/sp+40 for the plane's b and c; ours reads it
 once from the frame (CSE). So in EA's form the dot product sees the temporary through a pointer
-variable and the plane's arguments do not. Tried with the Set form, none better (trial.py 84.9 =
+variable and the plane's arguments do not. Tried with the Set form, none better (trial.py 85.7 =
 objdiff 97.6): the dot as an inline `v4dot3(n, p)` (by reference, by pointer, operands swapped), a
 second reference to n inside PlaneThrough, a `PlaneBehind(dir, p)` wrapper doing the negation, and
 `const COORD4& down = v4neg(mAxis)` in Precompute (86.8, the dot through a register as wanted, but b
