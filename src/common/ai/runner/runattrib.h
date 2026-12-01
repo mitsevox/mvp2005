@@ -3,8 +3,7 @@
 #ifndef RUNATTRIB_H
 #define RUNATTRIB_H
 
-// The larger of a and b.
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#include "gamelib/gamelib.h"
 
 // The team a runner plays for (it holds the players by field slot and the random generator).
 // Its layout is not read by any matched function yet.

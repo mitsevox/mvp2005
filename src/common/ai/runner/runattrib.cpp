@@ -8,9 +8,6 @@
 // C yet (their asm stays linked).
 #include "common/ai/runner/runattrib.h"
 
-// Frames since the last update (1 at 60 Hz).
-extern int gFrameStep;
-
 // Clears every runner's delay and values.
 void cRunAttrib::Reset() {
     for (int i = 0; i < 4; i++) {

@@ -20,6 +20,9 @@ void* operator new[](unsigned int size, cMemHeap* heap);
 // up to the terminating zero.
 unsigned int HashString(const char* str, int len);
 
+// Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
+extern int gFrameStep;
+
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
