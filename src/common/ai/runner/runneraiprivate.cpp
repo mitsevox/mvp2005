@@ -9,8 +9,8 @@
 // 0x8025CDD8 (true for 11..16), which is not a snapshot member.
 #include "common/ai/runner/runneraiprivate.h"
 
-cBaseSnapshot::cBaseSnapshot(cTeam* team, cRunnerAIPrivate* owner) {
-    mTeam = team;
+cBaseSnapshot::cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner) {
+    mScene = scene;
     mOwner = owner;
     Reset();
 }
@@ -20,9 +20,9 @@ void cBaseSnapshot::Reset() {
     Clear();
 }
 
-// Starts the three-second window: the time now, in seconds of the team's frame count.
+// Starts the three-second window: the time now, in seconds of the scene's frame count.
 void cBaseSnapshot::Start() {
-    mStartTime = mTeam->mFrameCount * (1.0f / 60.0f);
+    mStartTime = mScene->mFrameCount * (1.0f / 60.0f);
 }
 
 // No window started, no bases taken.
@@ -47,7 +47,7 @@ cInjuryChecks::cInjuryChecks() {
     Reset();
 }
 
-// Empties the lists for a new play.
+// Empties the lists; the constructor and the private object's reset call it.
 void cInjuryChecks::Reset() {
     Clear();
 }
@@ -71,10 +71,10 @@ void cInjuryChecks::AddPastNextBase(cPlayer* runner) {
     mPastNextBase[runner->mSlot - 9] = runner;
 }
 
-// high is 1 for a move id of 14..16, 0 for 11..13.
-void cInjuryChecks::AddMove(cPlayer* runner, int high) {
+// range is 1 for a move id of 14..16, 0 for 11..13.
+void cInjuryChecks::AddMove(cPlayer* runner, int range) {
     int i = runner->mSlot - 9;
-    if (high == 1)
+    if (range == 1)
         mMoveHigh[i] = runner;
     else
         mMoveLow[i] = runner;

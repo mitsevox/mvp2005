@@ -26,10 +26,11 @@ extern cQuat gZeroQuat;
 // The zero vector.
 extern const COORD3 gZeroCoord3;
 
+// The zero 2-component vector.
+extern const COORD2 gZeroCoord2;
+
 // An object placed in the world. Code saves and blends its placement through word streams, the
 // recorded poses an animated actor plays back (animactor.h).
-// The class is 8-byte aligned: its 0x9C bytes round up to 0xA0 wherever it is embedded. In progress:
-// the alignment stands for a member not yet known.
 class cSceneObject {
 public:
     cSceneObject() { Reset(); }
@@ -80,6 +81,6 @@ public:
     COORD3 mAngles;          // 0x70
     cQuat mQuat;             // 0x7C
     COORD3 mScale;           // 0x8C
-} __attribute__((aligned(8)));
+};
 
 #endif

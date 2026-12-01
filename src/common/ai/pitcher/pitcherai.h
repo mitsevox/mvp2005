@@ -6,6 +6,8 @@
 
 #include "gamelib/gamelib.h"
 #include "common/ai/batter/batterai.h"
+#include "common/animation/sceneobject.h"
+#include "common/ai/general/countdown.h"
 
 class cScene;
 class cAIManager;
@@ -35,7 +37,7 @@ public:
 };
 
 // A member of cPitcherAIState at 0x440 (0x2F4 bytes, vtable 0x80660E00); its constructor is
-// fn_802376A0.
+// 0x802376A0.
 class cPitcherAIUnk440 {
 public:
     int mUnk0;                  // 0x000
@@ -44,6 +46,25 @@ public:
 
     cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cScene* scene);
     virtual ~cPitcherAIUnk440() {}
+
+    void Reset();
+};
+
+// The state's member at +0x38 (0x3F4 bytes): a pointer back to the state, then two 0x1F8-byte
+// blocks. Its constructor is at 0x8022FF2C.
+class cPitcherAIUnk38 {
+public:
+    char mPad0[0x3F4];          // 0x000 layout not yet read
+
+    cPitcherAIUnk38(cPitcherAIState* state);
+};
+
+// The state's member at +0x734 (4 bytes): it keeps the scene. Its constructor is at 0x802361C0.
+class cPitcherAIUnk734 {
+public:
+    cScene* mScene;             // 0x0
+
+    cPitcherAIUnk734(cScene* scene);
 };
 
 // The pitcher's state, which cPitcherAI makes and owns (0x73C bytes).
@@ -51,13 +72,28 @@ class cPitcherAIState {
 public:
     cScene* mScene;             // 0x000
     cPitcherAI* mAI;            // 0x004
-    char mPad8[0x438];          // 0x008 members built by the constructor, not yet read
+    int mUnk8;                  // 0x008 0 on reset; other pitcherai.cpp code sets it
+    int mUnkC;                  // 0x00C
+    float mUnk10;               // 0x010
+    float mUnk14;               // 0x014
+    int mUnk18;                 // 0x018 0 on reset
+    int mUnk1C;                 // 0x01C
+    COORD2 mUnk20;              // 0x020
+    COORD2 mUnk28;              // 0x028
+    COORD2 mUnk30;              // 0x030
+    cPitcherAIUnk38 mUnk38;     // 0x038
+    char mPad42C[4];            // 0x42C not yet read
+    int mUnk430;                // 0x430
+    int mUnk434;                // 0x434
+    cCountdown mCountdown;      // 0x438
     cPitcherAIUnk440 mUnk440;   // 0x440
-    char mPad734[4];            // 0x734 a member built by fn_802361C0, not yet read
+    cPitcherAIUnk734 mUnk734;   // 0x734
     cPitcherTunables* mTunables; // 0x738 the record named "pitcher"
 
     cPitcherAIState(cPitcherAI* ai, cScene* scene);
+    void Clear();
     void Reset();
+    void SetUnk8(int value);
 };
 
 // The pitcher's AI, made by the AI manager (0x84 bytes, vtable 0x80660D80). It keeps the
@@ -66,13 +102,20 @@ class cPitcherAI : public cAIBase {
 public:
     cPitcherAIState* mState;    // 0x04
     cAIManager* mManager;       // 0x08
-    char mPadC[0x78];           // 0x0C layout not yet read
+    char mPadC[0x54];           // 0x0C layout not yet read
+    int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
+    char mPad64[0x20];          // 0x64 layout not yet read
 
     cPitcherAI(cAIManager* manager, cScene* scene);
     virtual void Update();
     virtual ~cPitcherAI();
 
     void Reset();
+    void Restart();
+    bool UseStretch();
+    COORD2 GetUnk28();
+    int GetUnk430();
+    void SetUnk60(int value);
 };
 
 #endif

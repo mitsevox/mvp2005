@@ -40,7 +40,9 @@ struct cSceneUnk700 {
 
 class cScene {
 public:
-    char mPad0[0x554];           // 0x000 layout unknown
+    char mPad0[0x4C];            // 0x000 layout unknown
+    unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
+    char mPad50[0x504];          // 0x050 layout unknown
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
     char mPad558[0x164];         // 0x558 layout unknown
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
