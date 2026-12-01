@@ -217,6 +217,20 @@ the same file, with `bl` (0x80396E44, 0x80396DC8); `-O3` inlines both. The libra
 allocator.cpp, is assumed to share the flags. EA SND, linked right after it, uses other flags
 (`cflags_snd` in configure.py, with `-fno-strength-reduce`).
 
+**rcmp (2026-12-01, EA's movie and audio player: `librcmpz.a`, `librcmpavz.a`, `librcmpvdz.a`,
+`librcmpdecoderz.a`, one tree, the maps' `src/lib/gc/rcmp/lib/`):** `-O2` with small data on,
+without `-ffloat-store` or `-fno-strength-reduce` (`cflags_rcmp`), measured on rcmpdecoder and
+rcmpav; rcmp and rcmpvd are assumed to share it (the `compiler` row for `rcmp` has the details):
+
+| Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -fno-strength-reduce` | `-O2 -ffloat-store` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fn_80390504` (maddec.cpp, bit skip) | 22/22 | 10/22 | 12/22 | 22/22 | 22/22 | 22/22 |
+| `fn_8039055C` (maddec.cpp, calls it) | 17/17 | 9/17 | 17/17 | 8/17 | 17/17 | 17/17 |
+| `fn_80390214` (rcmp_mad_codec_chunk_types.cpp) | 13/13 | 13/13 | 9/13 | 13/13 | 4/13 | 13/13 |
+| `fn_8038DDE8` (avplayer.cpp, set volume) | 33/33 | 33/33 | 33/33 | 33/33 | 33/33 | 10/33 |
+
+`-O3` inlines the bit skip into its same-file caller (`bl` at 0x80390584).
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
