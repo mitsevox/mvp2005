@@ -200,7 +200,8 @@ public:
 
     int mInt00;             // 0x00 unknown use
     cPlayer* mPlayer;       // 0x04 the player it belongs to
-    char mPad08[0x4C];      // 0x08 unknown: the pitching signature id at 0x08 (animation code)
+    int mPitchingSignature; // 0x08 the pitching signature id when the scene does not fix one
+    char mPad0C[0x48];      // 0x0C unknown: not read by matched code
 };
 
 class cRunnerWatch;
@@ -370,9 +371,13 @@ public:
     static cPlayerAction* sActionPool;  // the pool, 80 actions; freed with the last player
     static cPlayerAction* sFreeActions; // the pool's unused actions, linked by mNext
 
-    // Replaces the player's action list with actions (0 empties it) and returns the old ones to
-    // the pool (0x80244A64).
+    // Replaces the player's action list with actions (0 empties it); the list it drops goes to
+    // 0x8024497C.
     void SetActions(cPlayerAction* actions, int keep);
+
+    // The player's own signature id for celebrations, for the few players who have one
+    // (0x8024D9A0); false for the rest.
+    bool GetSpecialSignature(int* signature);
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
@@ -393,9 +398,12 @@ public:
     float mFloat6D4[6];         // 0x6D4 unknown use
     int mInt6EC[6];             // 0x6EC unknown use: cleared when built
     int mInt704;                // 0x704 unknown use: constructor argument
-    int mInt708;                // 0x708 unknown use: constructor argument
+    int mInt708;                // 0x708 unknown use: constructor argument; above 1, the
+                                //       signature chooser skips the ratings
     char mByte70C;              // 0x70C unknown use: constructor argument
-    char mPad70D[0x27];         // 0x70D unknown: not read by matched code
+    char mPad70D[0xF];          // 0x70D unknown: not read by matched code
+    int mAnimFlags;             // 0x71C bit 0x800: animation weight lists use their fixed index
+    char mPad720[0x14];         // 0x720 unknown: not read by matched code
     cPlayerRecord734 mRecord734;        // 0x734
     char mPad8D0[0x64];         // 0x8D0 unknown: not read by matched code
     cPlayerAction* mActions;    // 0x934 the player's action list, empty when built
@@ -403,7 +411,10 @@ public:
     cPlayerPartA0C mPartA0C;    // 0xA0C
     char mPadAB4[0x4];          // 0xAB4 unknown: not read by matched code
     cLibNode* mNodeAB8;         // 0xAB8 unknown use: deleted with the player
-    char mPadABC[0x9C];         // 0xABC unknown: not read by matched code
+    char mPadABC[0x90];         // 0xABC unknown: not read by matched code
+    int mFixedBattingSignature;  // 0xB4C the batting signature id when the scene's kind is 1
+    int mFixedPitchingSignature; // 0xB50 the pitching signature id when the scene's kind is 1
+    char mPadB54[0x4];          // 0xB54 unknown: not read by matched code
     int mIntB58;                // 0xB58 unknown use: cleared when built
     int mIntB5C;                // 0xB5C unknown use: cleared when built
     int mIntB60;                // 0xB60 unknown use: cleared when built

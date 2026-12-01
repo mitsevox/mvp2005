@@ -292,6 +292,8 @@ void cTeamAttributeModifier::Set(int slot, int value)
     mDeltas.mValue[slot] = value;
 }
 
+// Builds the player's parts, counts it, makes sure the shared action pool exists, clears the
+// per-slot tables and resets the player for play.
 cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
     : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
       cPlayerPart580(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
