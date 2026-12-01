@@ -1,0 +1,9 @@
+// ai_all.cpp: the game's AI, physics, umpire and team code as EA built it, one translation unit
+// that includes each of its source files in turn. The name is ours: EA's name for it is not in the
+// binary. EA's files are known from their __FILE__ paths and follow here in .rodata order: bullpenai,
+// benchai, aimanager, stadium, ball, bat, scene, defsubstitutionmgr, offstrategymgr,
+// substitutionmgr, umpireai (docs/filemap.md "The gameplay objects"). Files not yet written in C
+// are left out, so the unit stays unlinked until every file is here.
+// Extent: .text from 0x80176620 to 0x801C19B4, between two static-initializer ends.
+#include "common/geomlib/geomlib.h"
+#include "common/ai/physics/ball.cpp"
