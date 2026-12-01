@@ -26,7 +26,7 @@ public:
 
     virtual void Prepare();
     virtual ~GeomSphere() {}
-    // A sphere is not cloned on its own: there is no copy.
+    // Returns 0: a sphere has no Clone of its own.
     virtual Geom* Clone(const COORD4* scale) { return 0; }
     virtual void SetScaled(const Geom* src, const COORD4* scale);
     virtual void Transform(const MATRIX4* matrix, bool keepPrevious);
