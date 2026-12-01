@@ -3,9 +3,10 @@
 // .debug offsets are InstanceCrowd.o's, tools/research/dwarf_lookup.py). That DWARF does not say
 // whether a type was declared as a struct or a class, or which members were private, and it
 // leaves out member functions that are not inline, so the methods declared are the ones the
-// matched code needs, under the names the reference maps give. Left out on purpose: the inline
-// operator new, new[], delete and delete[] overloads the DWARF lists on most EAGL classes (EA's
-// allocator macro; their bodies are not recorded) and ViewPort's inline GetStack/SetStack.
+// matched code needs, under the names the reference maps give. Of the inline operator new, new[],
+// delete and delete[] overloads the DWARF lists on most EAGL classes (EA's allocator macro; their
+// bodies are not recorded), ViewPort declares the two its matched code uses; the rest are left
+// out, and so are ViewPort's inline GetStack/SetStack.
 #ifndef EAGL_VIEWPORT_H
 #define EAGL_VIEWPORT_H
 
@@ -48,6 +49,8 @@ extern MATRIX4 gViewMatrix;
 // The current model-view matrix: BeginView resets it to the view matrix. The word at 0x8062C288
 // holds its address; its name is a guess.
 extern MATRIX4 gModelViewMatrix;
+// Points at the identity matrix a new view starts its three matrices from; its name is a guess.
+extern const MATRIX4* gpIdentityMatrix;
 
 } // namespace EAGL
 
@@ -159,6 +162,17 @@ public:
     static VerbosityControl sVerbosityControl;
     static const int DEFAULT_BASE_VERBOSITY;
 
+    // The view's memory comes from EAGL's allocator; the DWARF's __nw(size) and __dl(ptr, size).
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
+    static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
+
+    ViewPort(RenderContextBase* renderContext);
+    ~ViewPort();
+    void SetAutomaticBoundingSphereCheck(int enable);
+    int GetAutomaticBoundingSphereCheck() const;
+    void GetPerspective(float& fov, float& aspect, float& nearPlane, float& farPlane) const;
+    void SetBackgroundColour(const Colour& colour);
+    const MATRIX4& GetViewProjectionMatrix() const;
     void SetPerspective(float fov, float aspect, float nearPlane, float farPlane);
     // Returns 0 or 1; bool (4 bytes on this target) over int is a guess from the Is name.
     bool IsSphereInView(const COORD3& centre, float radius);
