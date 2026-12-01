@@ -6,6 +6,7 @@
 
 #include "gamelib/gamelib.h"
 #include "common/ai/batter/batterai.h"
+#include "common/animation/sceneobject.h"
 
 class cScene;
 class cAIManager;
@@ -51,13 +52,27 @@ class cPitcherAIState {
 public:
     cScene* mScene;             // 0x000
     cPitcherAI* mAI;            // 0x004
-    char mPad8[0x438];          // 0x008 members built by the constructor, not yet read
+    int mUnk8;                  // 0x008 0 on reset; the AI's update sets it
+    int mUnkC;                  // 0x00C
+    float mUnk10;               // 0x010
+    float mUnk14;               // 0x014
+    int mUnk18;                 // 0x018 0 on reset
+    int mUnk1C;                 // 0x01C
+    COORD2 mUnk20;              // 0x020
+    COORD2 mUnk28;              // 0x028
+    COORD2 mUnk30;              // 0x030
+    char mPad38[0x3F8];         // 0x038 a member built by fn_8022FF2C, not yet read
+    int mUnk430;                // 0x430
+    int mUnk434;                // 0x434
+    char mPad438[8];            // 0x438 a countdown, not yet declared
     cPitcherAIUnk440 mUnk440;   // 0x440
     char mPad734[4];            // 0x734 a member built by fn_802361C0, not yet read
     cPitcherTunables* mTunables; // 0x738 the record named "pitcher"
 
     cPitcherAIState(cPitcherAI* ai, cScene* scene);
+    void Clear();
     void Reset();
+    void SetUnk8(int value);
 };
 
 // The pitcher's AI, made by the AI manager (0x84 bytes, vtable 0x80660D80). It keeps the
@@ -66,13 +81,20 @@ class cPitcherAI : public cAIBase {
 public:
     cPitcherAIState* mState;    // 0x04
     cAIManager* mManager;       // 0x08
-    char mPadC[0x78];           // 0x0C layout not yet read
+    char mPadC[0x54];           // 0x0C layout not yet read
+    int mUnk60;                 // 0x60 0 on reset; the update sets it to 0 or 1
+    char mPad64[0x20];          // 0x64 layout not yet read
 
     cPitcherAI(cAIManager* manager, cScene* scene);
     virtual void Update();
     virtual ~cPitcherAI();
 
     void Reset();
+    void Restart();
+    bool UseStretch();
+    COORD2 GetUnk28();
+    int GetUnk430();
+    void SetUnk60(int value);
 };
 
 #endif
