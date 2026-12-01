@@ -1,0 +1,7 @@
+// player_all.cpp: the player object as EA built it, one translation unit that includes each of
+// its source files in turn (player, playerattributes, playerinjuries, playerpitcher; their
+// __FILE__ paths, docs/filemap.md). The name is ours. Files not yet written in C are left out, so
+// the unit stays unlinked until every file is here.
+// Extent: .text 0x8023BD88, after the static-init function that ends the pitcher object
+// (0x8023BD5C), to 0x80256F9C, the end of this object's own static-init function (0x80256F70).
+#include "common/ai/player/player.cpp"
