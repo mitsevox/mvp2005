@@ -5,6 +5,8 @@
 // (docs/filemap.md). Built inside player_all.cpp. Its start is the object's first function
 // (0x8023BD88); its end is open.
 #include "common/ai/player/player.h"
+#include "common/ai/scenes/scene.h"
+#include "common/ai/fielder/fieldercoords.h"
 #include "gamelib/gamelib.h"
 
 // x limited to lo..hi; x is evaluated up to three times.
@@ -341,6 +343,187 @@ cPlayer::~cPlayer()
             mNodes618[i] = 0;
         }
     }
+}
+
+void cPlayer::Init()
+{
+    cPlayerActor::Init();
+    cPlayerPitcher::Reset();
+    cPlayerRunnerWatch::Reset();
+    cPlayerPart58C::Reset();
+    mPartA0C.Reset();
+    m5F4.Reset();
+    mFloat614 = 0.0f;
+    mFlag71C_1000 = 0;
+    SetActions(0, 0);
+    mFloat624 = 0.0f;
+    mInt6BC = 3;
+    mInt6C0 = 4;
+    for (int i = 0; i < 4; i++)
+        mInt6C4[i] = 0;
+    mPos710 = gZeroCoord3;
+    mBits71C = 0;
+    mFlag71C_8000 = 0;
+    mFlag71C_4000 = 0;
+    mFlag71C_2000 = 0;
+    mFlag71C_400 = 0;
+    mFlag71C_200 = 0;
+    mFloat720 = 65.26f;
+    mFloat724 = 157.7f;
+    mFloat728 = 220.7f;
+    mFloat72C = 263.2f;
+    mInt730 = -1;
+    cPlayerPairs734* pairs = &mRecord734.mPairs;
+    pairs->mPair000.Set(0.0f);
+    pairs->mPair008.Set(mFloat728);
+    pairs->mPair010.Set(0.0f);
+    pairs->mPair018.Set(2);
+    pairs->mPair020.Set(0.0f);
+    pairs->mPair028.Set(0.0f);
+    pairs->mPair030.Set(0.0f);
+    pairs->mPair038.Set(0.0f);
+    pairs->mPair040.Set(0.0f);
+    pairs->mPair048.Set(-1.0f);
+    pairs->mPair050.Set(-1.0f);
+    pairs->mPair058.Set(0);
+    pairs->mPair060.Set(0.0f);
+    pairs->mPair068.Set(1);
+    pairs->mPair078.Set(0);
+    pairs->mPair080.Set(0.0f);
+    pairs->mPair088.Set(0.0f);
+    pairs->mPair090.Set(0);
+    pairs->mPair098.Set(0.0f);
+    pairs->mPair0A0.Set(0);
+    pairs->mPair0A8.Set(0);
+    pairs->mPair0B0.Set(0.0f);
+    pairs->mPair0B8.Set(0.0f);
+    pairs->mPair0C0.Set(0.0f);
+    pairs->mPair0C8.Set(0);
+    pairs->mPair0D0.Set(0.0f);
+    pairs->mPair0D8.Set(1.0f);
+    pairs->mPair0E0.Set(0.0f);
+    pairs->mPair0E8.Set(0.0f);
+    pairs->mPair0F0.Set(0);
+    pairs->mPair100.Set(0.0f);
+    pairs->mPair108.Set(0.0f);
+    pairs->mPair110.Set(0.0f);
+    pairs->mPair118.Set(0);
+    pairs->mPair120.Set(0);
+    pairs->mPair128.Set(0);
+    pairs->mPair130.Set(0.0f);
+    pairs->mPair138.Set(5);
+    pairs->mPair140.Set(0.0f);
+    pairs->mPair148.Set(0);
+    pairs->mPair150.Set(0);
+    pairs->mPair158.Set(0);
+    pairs->mPair160.Set(0);
+    pairs->mPair168.Set(0);
+    pairs->mPair170.Set(-1000.0f);
+    pairs->mPair178.Set(-1000.0f);
+    pairs->mPair180.Set(0.0f);
+    pairs->mPair188.Set(0);
+    mFloat8D0 = 0.0f;
+    mInt8D4 = 0;
+    mInt8D8 = 0;
+    mFloat8E8 = 0.0f;
+    mFloat8EC = 1.0f;
+    mInt8F0 = 0;
+    mInt8F4 = 0;
+    mPos8F8 = gZeroCoord3;
+    mFloat904 = 0.0f;
+    mInt908 = 0;
+    mFloat90C = 0.0f;
+    mInt910 = 0;
+    mInt914 = 0;
+    mInt918 = 0;
+    mPos91C = gNoCoords;
+    mInt928 = 0;
+    mInt92C = 15;
+    mInt930 = 0;
+    mInt938 = 0;
+    mPos93C = gZeroCoord3;
+    mPos93C.y = -1000.0f;
+    mPos948 = gZeroCoord3;
+    mPos948.y = -1000.0f;
+    mFloat954 = 0.0f;
+    mInt958 = 0;
+    mInt95C = 0;
+    mPos960 = gZeroCoord3;
+    mFloat96C = 0.0f;
+    mFloat970 = 0.0f;
+    mInt974 = 0;
+    mInt978 = 0;
+    for (int i = 0; i < 8; i++) {
+        mInt97C[i] = 0;
+        mPos99C[i] = gZeroCoord3;
+    }
+    mInt9FC = 0;
+    mIntA00 = 0;
+    mIntA04 = 0;
+    mIntA08 = 0;
+    mFloatABC = 0.0f;
+    mFloatAC0 = 0.0f;
+    mIntAC4 = 0;
+    mFloatAC8 = -1.0f;
+    mFloatACC = -1.0f;
+    mFloatAD0 = -1.0f;
+    mPosAD4 = gZeroCoord3;
+    mIntAE0 = 0;
+    mFloatAE4 = -1.0f;
+    mIntAE8 = 0;
+    mPosAEC = gZeroCoord3;
+    mPosAEC.y = -1000.0f;
+    mPosAF8 = gZeroCoord3;
+    mIntB04 = 0;
+    mIntB08 = 0;
+    mIntB0C = 8;
+    mFlagB3C_0 = 0;
+    mFloatB10 = 0.0f;
+    mFloatB14 = 0.0f;
+    mFloatB18 = -1.0f;
+    mIntB1C = 0;
+    mPosB20 = gZeroCoord3;
+    mPosB2C = gZeroCoord3;
+    mFloatB38 = 0.0f;
+    mFlagB3C_1 = 0;
+    mFlagB3C_2 = 0;
+    mFlagB3C_3 = 0;
+    mFlagB3C_4 = 0;
+    mFlagB3C_5 = 0;
+    mFlagB3C_6 = 0;
+    mFlagB3C_7 = 0;
+    mFloatB40 = 0.0f;
+    mFloatB44 = 0.0f;
+    mIntB48 = 0;
+    mFixedBattingSignature = 0;
+    mFixedPitchingSignature = 0;
+    mIntB54 = 0;
+    mIntB64 = 0;
+    mIntB68 = 0;
+    mIntB6C = 0;
+    mIntB70 = 0;
+    mIntB74 = 0;
+    mFloatB78 = 1.0f;
+    for (int i = 0; i < 3; i++) {
+        if (mNodes618[i])
+            mNodes618[i]->Unk803814A4(0.0f, 0, 0);
+    }
+    Unk8024CE90();
+    cScene* scene = mScene;
+    if (scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
+        cSceneTeam* team = &scene->mUnk6F8->mTeams[mInt708];
+        int int1A0 = team->mInt1A0;
+        if (int1A0 != 0 && int1A0 == mInt704)
+            Unk8024C220();
+        else {
+            Unk8024C4F0();
+            Unk8024C0D0();
+            Unk8024CC08();
+        }
+    }
+    Unk802491D8();
+    mAnimFixed = 0;
+    gChooseCache.Forget(this);
 }
 
 void cPlayer::InitPool()

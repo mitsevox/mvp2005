@@ -31,6 +31,21 @@ struct cSceneUnk3A4 {
     int mInt128;                 // 0x128 unknown use: the signature chooser compares it with 5
 };
 
+// The 0xE64-byte records the scene's +0x6F8 object lists at its +0x14, one per team index (the
+// player's +0x708). In progress: every other member is unknown.
+struct cSceneTeam {
+    char mPad0[0x1A0];           // 0x000 layout unknown
+    int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
+                                 //       +0x704
+    char mPad1A4[0xCC0];         // 0x1A4 layout unknown
+};
+
+// What the scene's +0x6F8 points to. In progress: its type and every other member are unknown.
+struct cSceneUnk6F8 {
+    char mPad0[0x14];            // 0x000 layout unknown
+    cSceneTeam* mTeams;          // 0x014 indexed by the player's +0x708
+};
+
 // What the scene's +0x700 points to: the AI manager, 0x42C bytes, which the scene builds
 // (0x801A11B0, constructor 0x8017A430). In progress: every other member is unknown.
 struct cSceneUnk700 {
@@ -53,7 +68,8 @@ public:
     char mPad6C0[0x34];          // 0x6C0 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
-    char mPad6F8[0x8];           // 0x6F8 layout unknown
+    cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
+    char mPad6FC[0x4];           // 0x6FC layout unknown
     cSceneUnk700* mUnk700;       // 0x700 unknown use: the signature chooser reads it
 };
 

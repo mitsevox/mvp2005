@@ -198,10 +198,37 @@ public:
     cPlayerPitcher(cPlayer* player) : mPlayer(player) {}
     virtual ~cPlayerPitcher() {}
 
+    // Clears the pitching state; Init calls it (0x80252D38).
+    void Reset();
+
+    // Unknown; Reset stores its answers for 0xF and 0xFF (0x80253100).
+    int Unk80253100(int);
+
     int mInt00;             // 0x00 unknown use
     cPlayer* mPlayer;       // 0x04 the player it belongs to
-    int mPitchingSignature; // 0x08 the pitching signature id when the scene does not fix one
-    char mPad0C[0x48];      // 0x0C unknown: not read by matched code
+    int mPitchingSignature; // 0x08 the pitching signature id when the scene does not fix one;
+                            //      0 after Reset
+    float mFloat0C;          // 0x0C unknown use: 0 after Reset
+    float mFloat10;          // 0x10 unknown use: 0 after Reset
+    float mFloat14;          // 0x14 unknown use: 0 after Reset
+    float mFloat18;          // 0x18 unknown use: 0 after Reset
+    float mFloat1C;          // 0x1C unknown use: 0 after Reset
+    float mFloat20;          // 0x20 unknown use: 0 after Reset
+    float mFloat24;          // 0x24 unknown use: 0 after Reset
+    float mFloat28;          // 0x28 unknown use: 0 after Reset
+    float mFloat2C;          // 0x2C unknown use: 0 after Reset
+    int mInt30;             // 0x30 unknown use: 0 after Reset
+    int mInt34;             // 0x34 unknown use: 0 after Reset
+    int mInt38;             // 0x38 unknown use: 0 after Reset
+    int mInt3C;             // 0x3C unknown use: -1 after Reset
+    int mInt40;             // 0x40 unknown use: 0 after Reset
+    unsigned int mFlag44_0 : 1;     // 0x44 unknown use: 0 after Reset
+    unsigned int mFlag44_1 : 1;     //      unknown use: 0 after Reset
+    unsigned int mFlag44_2 : 1;     //      unknown use: 0 after Reset
+    unsigned int mBits44_3 : 29;    //      unknown: not read by matched code
+    int mInt48;             // 0x48 unknown use: Reset stores Unk80253100(0xF)
+    int mInt4C;             // 0x4C unknown use: Reset stores Unk80253100(0xFF)
+    int mInt50;             // 0x50 unknown use: 0 after Reset
 };
 
 class cRunnerWatch;
@@ -240,6 +267,9 @@ public:
     cPlayerRunnerWatch(cPlayer* player) : cRunnerWatch(player), mOwner(player) {}
     virtual ~cPlayerRunnerWatch() {}
 
+    // Clears the watch and its own state; Init calls it (0x8024FFC0).
+    void Reset();
+
     char mPad5C[0x48];      // 0x5C unknown: not read by matched code
     cPlayer* mOwner;        // 0xA4 the player it belongs to
 };
@@ -272,8 +302,34 @@ public:
     cPlayerPart58C(cPlayer* player) : mPlayer(player) {}
     virtual ~cPlayerPart58C() {}
 
+    // Clears the part; Init calls it (0x802546E4).
+    void Reset();
+
     cPlayer* mPlayer;       // 0x00 the player it belongs to
-    char mPad04[0x50];      // 0x04 unknown: not read by matched code
+    unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
+    unsigned int mFlag04_1 : 1;     //      unknown use: 0 after Reset
+    unsigned int mFlag04_2 : 1;     //      unknown use: 0 after Reset
+    unsigned int mFlag04_3 : 1;     //      unknown use: 0 after Reset
+    unsigned int mBits04_4 : 28;    //      unknown: not read by matched code
+    float mFloat08;         // 0x08 unknown use: 0 after Reset
+    float mFloat0C;         // 0x0C unknown use: 0 after Reset
+    int mInt10;             // 0x10 unknown use: -1 after Reset
+    float mFloat14;         // 0x14 unknown use: 0 after Reset
+    float mFloat18;         // 0x18 unknown use: 0 after Reset
+    int mInt1C;             // 0x1C unknown use: -1 after Reset
+    int mInt20;             // 0x20 unknown use: 0 after Reset
+    int mInt24;             // 0x24 unknown use: 0 after Reset
+    int mInt28;             // 0x28 unknown use: 26 after Reset
+    int mInt2C;             // 0x2C unknown use: -1 after Reset
+    int mInt30;             // 0x30 unknown use: -1 after Reset
+    int mInt34;             // 0x34 unknown use: -1 after Reset
+    int mInt38;             // 0x38 unknown use: -1 after Reset
+    int mInt3C;             // 0x3C unknown use: -1 after Reset
+    int mInt40;             // 0x40 unknown use: -1 after Reset
+    int mInt44;             // 0x44 unknown use: 0 after Reset
+    float mFloat48;         // 0x48 unknown use: 0 after Reset
+    float mFloat4C;         // 0x4C unknown use: 1 after Reset
+    void* mTunables50;      // 0x50 unknown use: Reset stores 0x801C0478's tunables record
 };
 
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
@@ -303,6 +359,9 @@ public:
     virtual ~cLibNode();
     virtual void Slot2();
 
+    // Unknown; cPlayer's Init calls it with (0.0f, 0, 0) on each node it holds (0x803814A4).
+    void Unk803814A4(float, int, int);
+
     int mInt00;             // 0x00 unknown use
     int mInt04;             // 0x04 unknown use
 };
@@ -324,16 +383,109 @@ public:
     virtual cPlayer* GetPlayer() = 0;
 };
 
-// A record at +0x734 of the player, cleared when built. In progress: its use is unknown.
+// The record at +0x5F4 of the player, cleared by Init. In progress: its use is unknown.
+struct cSub5F4 {
+    // Clears the record.
+    void Reset()
+    {
+        mFloat0 = 0.0f;
+        mInt4 = 0;
+        mInt8 = 0;
+        mIntC = 0;
+        mInt10 = 0;
+        mInt14 = 0;
+        mInt18 = 0;
+        mInt1C = 0;
+    }
+
+    float mFloat0;              // 0x00 unknown use
+    int mInt4;                  // 0x04 unknown use
+    int mInt8;                  // 0x08 unknown use
+    int mIntC;                  // 0x0C unknown use
+    int mInt10;                 // 0x10 unknown use
+    int mInt14;                 // 0x14 unknown use
+    int mInt18;                 // 0x18 unknown use
+    int mInt1C;                 // 0x1C unknown use
+};
+
+// Two values of one kind, set together.
+template <class T> struct cPair {
+    // Sets both values to v.
+    void SetAll(T v)
+    {
+        for (int i = 0; i < 2; i++)
+            m[i] = v;
+    }
+    // Sets both values to v.
+    void Set(T v) { SetAll(v); }
+
+    T m[2];
+};
+
+// The 50 pairs of values in the player's +0x734 record; Init sets 48 of them, one at a time. In
+// progress: what each pair holds is unknown, so they are named by offset.
+struct cPlayerPairs734 {
+    cPair<float> mPair000;
+    cPair<float> mPair008;
+    cPair<float> mPair010;
+    cPair<int> mPair018;
+    cPair<float> mPair020;
+    cPair<float> mPair028;
+    cPair<float> mPair030;
+    cPair<float> mPair038;
+    cPair<float> mPair040;
+    cPair<float> mPair048;
+    cPair<float> mPair050;
+    cPair<int> mPair058;
+    cPair<float> mPair060;
+    cPair<int> mPair068;
+    cPair<int> mPair070;    // not set by Init; its type is a guess
+    cPair<int> mPair078;
+    cPair<float> mPair080;
+    cPair<float> mPair088;
+    cPair<int> mPair090;
+    cPair<float> mPair098;
+    cPair<int> mPair0A0;
+    cPair<int> mPair0A8;
+    cPair<float> mPair0B0;
+    cPair<float> mPair0B8;
+    cPair<float> mPair0C0;
+    cPair<int> mPair0C8;
+    cPair<float> mPair0D0;
+    cPair<float> mPair0D8;
+    cPair<float> mPair0E0;
+    cPair<float> mPair0E8;
+    cPair<int> mPair0F0;
+    cPair<int> mPair0F8;    // not set by Init; its type is a guess
+    cPair<float> mPair100;
+    cPair<float> mPair108;
+    cPair<float> mPair110;
+    cPair<int> mPair118;
+    cPair<int> mPair120;
+    cPair<int> mPair128;
+    cPair<float> mPair130;
+    cPair<int> mPair138;
+    cPair<float> mPair140;
+    cPair<int> mPair148;
+    cPair<int> mPair150;
+    cPair<int> mPair158;
+    cPair<int> mPair160;
+    cPair<int> mPair168;
+    cPair<float> mPair170;
+    cPair<float> mPair178;
+    cPair<float> mPair180;
+    cPair<int> mPair188;
+};
+
 class cPlayerRecord734 {
 public:
     cPlayerRecord734() {
-        memset(mData, 0, sizeof(mData));
+        memset(&mPairs, 0, sizeof(mPairs));
         mInt190 = 1;
     }
     virtual ~cPlayerRecord734() {}
 
-    char mData[0x190];      // 0x000 unknown: cleared when built
+    cPlayerPairs734 mPairs; // 0x000 cleared when built
     int mInt190;            // 0x190 unknown use: 1 when built
     int mInt194;            // 0x194 unknown use
 };
@@ -342,6 +494,9 @@ public:
 class cPlayerPartA0C {
 public:
     cPlayerPartA0C(cPlayer* player);
+
+    // Clears both of the part's records; Init calls it (0x8024EAE4).
+    void Reset();
     virtual ~cPlayerPartA0C() {}
 
     char mPad00[0xA0];      // 0x00 unknown: two 0x4C-byte records
@@ -363,7 +518,7 @@ public:
     cPlayer(cScene* scene, int int704, int int708, char byte70C);
     virtual ~cPlayer();
 
-    // Resets the player for a new play; the constructor calls it.
+    // Sets the player's state to its starting values; the constructor calls it.
     void Init();
 
     // Builds the action pool the players share, once.
@@ -375,6 +530,17 @@ public:
     // Replaces the player's action list with actions (0 empties it); the list it drops goes to
     // 0x8024497C.
     void SetActions(cPlayerAction* actions, int keep);
+
+    // Unknown steps of Init, named by address until their code is read (0x8024CE90, 0x8024C220,
+    // 0x8024C4F0, 0x8024C0D0, 0x8024CC08).
+    void Unk8024CE90();
+    void Unk8024C220();
+    void Unk8024C4F0();
+    void Unk8024C0D0();
+    void Unk8024CC08();
+
+    // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
+    void Unk802491D8();
 
     // The player's own signature id for celebrations, for the few players who have one
     // (0x8024D9A0); false for the rest.
@@ -389,45 +555,151 @@ public:
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
 
-    char mPad5F4[0x24];         // 0x5F4 unknown: not read by matched code
-    cLibNode* mNodes618[3];     // 0x618 unknown use: deleted with the player
-    int mInt624;                // 0x624 unknown use
+    cSub5F4 m5F4;               // 0x5F4 unknown: cleared by Init
+    float mFloat614;            // 0x614 unknown use: 0 after Init
+    cLibNode* mNodes618[3];     // 0x618 unknown use: deleted with the player; Init calls
+                                //       Unk803814A4 on each
+    float mFloat624;            // 0x624 unknown use: 0 after Init
     int mInt628[6];             // 0x628 unknown use: cleared when built
     int mInt640[6];             // 0x640 unknown use: cleared when built
     int mInt658;                // 0x658 unknown use: cleared when built
     struct {
-        int mInt0;              // 4 when built
-        int mInt4;              // 4 when built
-        int mInt8;              // 0 when built
-    } mRec65C[6];               // 0x65C unknown use
+        int mInt0;
+        int mInt4;
+        int mInt8;
+    } mRec65C[6];               // 0x65C unknown use: (4, 4, 0) when built
     int mInt6A4[6];             // 0x6A4 unknown use: cleared when built
-    char mPad6BC[0x18];         // 0x6BC unknown: not read by matched code
-    float mFloat6D4[6];         // 0x6D4 unknown use
+    int mInt6BC;                // 0x6BC unknown use: 3 after Init
+    int mInt6C0;                // 0x6C0 unknown use: 4 after Init
+    int mInt6C4[4];             // 0x6C4 unknown use: cleared by Init
+    float mFloat6D4[6];         // 0x6D4 unknown use: 1e13 when built
     int mInt6EC[6];             // 0x6EC unknown use: cleared when built
-    int mInt704;                // 0x704 unknown use: constructor argument
-    int mInt708;                // 0x708 unknown use: constructor argument; above 1, the
-                                //       signature chooser skips the ratings
+    int mInt704;                // 0x704 unknown use: constructor argument; Init compares it
+                                //       with the team record's +0x1A0
+    int mInt708;                // 0x708 unknown use: constructor argument; Init picks the team
+                                //       record with it (2: none); above 1, the signature
+                                //       chooser skips the ratings
     char mByte70C;              // 0x70C unknown use: constructor argument
-    char mPad70D[0xF];          // 0x70D unknown: not read by matched code
-    int mAnimFlags;             // 0x71C bit 0x800: animation weight lists use their fixed index
-    char mPad720[0x14];         // 0x720 unknown: not read by matched code
-    cPlayerRecord734 mRecord734;        // 0x734
-    char mPad8D0[0x64];         // 0x8D0 unknown: not read by matched code
+    COORD3 mPos710;             // 0x710 unknown use: zero after Init
+    unsigned int mBits71C : 16;     // 0x71C unknown use: 0 after Init
+    unsigned int mFlag71C_8000 : 1; //       unknown use: 0 after Init
+    unsigned int mFlag71C_4000 : 1; //       unknown use: 0 after Init
+    unsigned int mFlag71C_2000 : 1; //       unknown use: 0 after Init
+    unsigned int mFlag71C_1000 : 1; //       unknown use: 0 after Init
+    unsigned int mAnimFixed : 1;    //       animation weight lists use their fixed index
+    unsigned int mFlag71C_400 : 1;  //       unknown use: 0 after Init
+    unsigned int mFlag71C_200 : 1;  //       unknown use: 0 after Init
+    unsigned int mBits71C_0 : 9;    //       unknown: not read by matched code
+    float mFloat720;            // 0x720 unknown use: 65.26 after Init; Unk802491D8 sets all four
+    float mFloat724;            // 0x724 unknown use: 157.7 after Init
+    float mFloat728;            // 0x728 unknown use: 220.7 after Init, which also copies it to
+                                //       the record's second pair
+    float mFloat72C;            // 0x72C unknown use: 263.2 after Init
+    int mInt730;                // 0x730 unknown use: -1 after Init
+    cPlayerRecord734 mRecord734; // 0x734
+    float mFloat8D0;            // 0x8D0 unknown use: 0 after Init
+    int mInt8D4;                // 0x8D4 unknown use: 0 after Init
+    int mInt8D8;                // 0x8D8 unknown use: 0 after Init
+    char mPad8DC[0xC];          // 0x8DC unknown: not written by Init
+    float mFloat8E8;            // 0x8E8 unknown use: 0 after Init
+    float mFloat8EC;            // 0x8EC unknown use: 1 after Init
+    int mInt8F0;                // 0x8F0 unknown use: 0 after Init
+    int mInt8F4;                // 0x8F4 unknown use: 0 after Init
+    COORD3 mPos8F8;             // 0x8F8 unknown use: zero after Init
+    float mFloat904;            // 0x904 unknown use: 0 after Init
+    int mInt908;                // 0x908 unknown use: 0 after Init
+    float mFloat90C;            // 0x90C unknown use: 0 after Init
+    int mInt910;                // 0x910 unknown use: 0 after Init
+    int mInt914;                // 0x914 unknown use: 0 after Init
+    int mInt918;                // 0x918 unknown use: 0 after Init
+    COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
+    int mInt928;                // 0x928 unknown use: 0 after Init
+    int mInt92C;                // 0x92C unknown use: 15 after Init
+    int mInt930;                // 0x930 unknown use: 0 after Init
     cPlayerAction* mActions;    // 0x934 the player's action list, empty when built
-    char mPad938[0xD4];         // 0x938 unknown: not read by matched code
+    int mInt938;                // 0x938 unknown use: 0 after Init
+    COORD3 mPos93C;             // 0x93C unknown use: (0, -1000, 0) after Init
+    COORD3 mPos948;             // 0x948 unknown use: (0, -1000, 0) after Init
+    float mFloat954;            // 0x954 unknown use: 0 after Init
+    int mInt958;                // 0x958 unknown use: 0 after Init
+    int mInt95C;                // 0x95C unknown use: 0 after Init
+    COORD3 mPos960;             // 0x960 unknown use: zero after Init
+    float mFloat96C;            // 0x96C unknown use: 0 after Init
+    float mFloat970;            // 0x970 unknown use: 0 after Init
+    int mInt974;                // 0x974 unknown use: 0 after Init
+    int mInt978;                // 0x978 unknown use: 0 after Init
+    int mInt97C[8];             // 0x97C unknown use: cleared by Init
+    COORD3 mPos99C[8];          // 0x99C unknown use: zero after Init
+    int mInt9FC;                // 0x9FC unknown use: 0 after Init
+    int mIntA00;                // 0xA00 unknown use: 0 after Init
+    int mIntA04;                // 0xA04 unknown use: 0 after Init
+    int mIntA08;                // 0xA08 unknown use: 0 after Init
     cPlayerPartA0C mPartA0C;    // 0xA0C
     char mPadAB4[0x4];          // 0xAB4 unknown: not read by matched code
     cLibNode* mNodeAB8;         // 0xAB8 unknown use: deleted with the player
-    char mPadABC[0x90];         // 0xABC unknown: not read by matched code
-    int mFixedBattingSignature;  // 0xB4C the batting signature id when the scene's kind is 1
-    int mFixedPitchingSignature; // 0xB50 the pitching signature id when the scene's kind is 1
-    char mPadB54[0x4];          // 0xB54 unknown: not read by matched code
+    float mFloatABC;            // 0xABC unknown use: 0 after Init
+    float mFloatAC0;            // 0xAC0 unknown use: 0 after Init
+    int mIntAC4;                // 0xAC4 unknown use: 0 after Init
+    float mFloatAC8;            // 0xAC8 unknown use: -1 after Init
+    float mFloatACC;            // 0xACC unknown use: -1 after Init
+    float mFloatAD0;            // 0xAD0 unknown use: -1 after Init
+    COORD3 mPosAD4;             // 0xAD4 unknown use: zero after Init
+    int mIntAE0;                // 0xAE0 unknown use: 0 after Init
+    float mFloatAE4;            // 0xAE4 unknown use: -1 after Init
+    int mIntAE8;                // 0xAE8 unknown use: 0 after Init
+    COORD3 mPosAEC;             // 0xAEC unknown use: (0, -1000, 0) after Init
+    COORD3 mPosAF8;             // 0xAF8 unknown use: zero after Init
+    int mIntB04;                // 0xB04 unknown use: 0 after Init
+    int mIntB08;                // 0xB08 unknown use: 0 after Init
+    int mIntB0C;                // 0xB0C unknown use: 8 after Init
+    float mFloatB10;            // 0xB10 unknown use: 0 after Init
+    float mFloatB14;            // 0xB14 unknown use: 0 after Init
+    float mFloatB18;            // 0xB18 unknown use: -1 after Init
+    int mIntB1C;                // 0xB1C unknown use: 0 after Init
+    COORD3 mPosB20;             // 0xB20 unknown use: zero after Init
+    COORD3 mPosB2C;             // 0xB2C unknown use: zero after Init
+    float mFloatB38;            // 0xB38 unknown use: 0 after Init
+    unsigned int mFlagB3C_0 : 1;    // 0xB3C unknown use: 0 after Init, as are the seven below
+    unsigned int mFlagB3C_1 : 1;
+    unsigned int mFlagB3C_2 : 1;
+    unsigned int mFlagB3C_3 : 1;
+    unsigned int mFlagB3C_4 : 1;
+    unsigned int mFlagB3C_5 : 1;
+    unsigned int mFlagB3C_6 : 1;
+    unsigned int mFlagB3C_7 : 1;
+    unsigned int mBitsB3C_0 : 24;   //       unknown: not read by matched code
+    float mFloatB40;            // 0xB40 unknown use: 0 after Init
+    float mFloatB44;            // 0xB44 unknown use: 0 after Init
+    int mIntB48;                // 0xB48 unknown use: 0 after Init
+    int mFixedBattingSignature; // 0xB4C the batting signature id when the scene's kind is 1
+    int mFixedPitchingSignature;// 0xB50 the pitching signature id when the scene's kind is 1
+    int mIntB54;                // 0xB54 unknown use: 0 after Init
     int mIntB58;                // 0xB58 unknown use: cleared when built
     int mIntB5C;                // 0xB5C unknown use: cleared when built
     int mIntB60;                // 0xB60 unknown use: cleared when built
+    int mIntB64;                // 0xB64 unknown use: 0 after Init
+    int mIntB68;                // 0xB68 unknown use: 0 after Init
+    int mIntB6C;                // 0xB6C unknown use: 0 after Init
+    int mIntB70;                // 0xB70 unknown use: 0 after Init
+    int mIntB74;                // 0xB74 unknown use: 0 after Init
+    float mFloatB78;            // 0xB78 unknown use: 1 after Init
 };
 
 // How many players exist.
 extern int gPlayerCount;
+
+// A one-record cache keyed by a choose context (its code is in the unsplit chooser code). In
+// progress: the record's other 8 bytes are unknown.
+struct cChooseCache {
+    // Clears the record if it belongs to context (0x803834AC).
+    void Forget(cChooseContext* context);
+
+    cChooseContext* mContext;   // 0x0
+    int mInt4;                  // 0x4 unknown use
+    int mInt8;                  // 0x8 unknown use
+};
+
+// The cache Init clears each player from.
+extern cChooseCache gChooseCache;
 
 #endif
