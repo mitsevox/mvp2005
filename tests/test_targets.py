@@ -306,6 +306,15 @@ class Targets(unittest.TestCase):
                             ('name\t-\t-\tx\tinferred\t-\t-','7 columns')):
             with self.subTest(row=row):self.assertTrue(any(message in p for p in check_text(header+row+'\n')),check_text(header+row+'\n'))
         self.assertTrue(any('header row' in p for p in check_text('kind\tstart\n')))
+        # A union merge of two branches that edited one row leaves both versions.
+        edited=good+'function\t0x80000000\t0x80000010\tfn_80000000\ttarget\texact\texact\tdtk extent, end read\n'
+        self.assertTrue(any('same record as line 2' in p for p in check_text(edited)),check_text(edited))
+        # Two branches renaming one symbol differently leave two name rows at one address.
+        renamed=header+'name\t0x80000000\t-\tfn_a\tinferred\t-\t-\tT4. guess: a\nname\t0x80000000\t-\tfn_b\tinferred\t-\t-\tT4. guess: b\n'
+        self.assertTrue(any('same record as line 2' in p for p in check_text(renamed)),check_text(renamed))
+        # Source-form and compiler rows may share an extent when their subjects differ.
+        shared=header+'compiler\t0x80000000\t0x80000010\ta.cpp\tinferred\t-\t-\te\ncompiler\t0x80000000\t0x80000010\tb.cpp\tinferred\t-\t-\te\n'
+        self.assertEqual(check_text(shared),[])
 
     def test_credits_line_and_overrides_are_checked(self):
         self.assertEqual(credits_line('## Scope\n\nCredits: @alice, bob\n'),['alice','bob'])

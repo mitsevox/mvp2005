@@ -23,7 +23,8 @@ public:
     virtual cTunables* Create() = 0;
 
     // Five more virtuals, empty in the base (the last returns 0). What they are for is unknown;
-    // no matched class overrides them.
+    // cOutfieldStrategyCoords overrides Slot8 to put its per-outfielder state back to the
+    // constructor's values.
     virtual void Slot6();
     virtual void Slot7();
     virtual void Slot8();
