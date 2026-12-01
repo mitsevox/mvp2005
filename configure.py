@@ -373,8 +373,9 @@ cflags_game = ["-O2", "-G0", "-ffloat-store", "-fno-strength-reduce"]
 # order differ, and its loops are strength-reduced (ctr loops, pointer steps), so no
 # -fno-strength-reduce. Which flags the rest of the game code uses is still open.
 cflags_game_os = ["-Os", "-G0", "-ffloat-store"]
-# EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game. Its viewport matches
-# at -O2 -G0 without -ffloat-store (2026-09-30); whether all of EAGL uses these is still open.
+# EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game, at -O2 -G0 without
+# -ffloat-store: viewport.o rules out -ffloat-store, profiler_cmn.o pins -O2 and -G0, irradiance.o
+# rules out -Os and -fno-strength-reduce (docs/compiler.md "EAGL").
 cflags_eagl = ["-O2", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
@@ -514,7 +515,29 @@ config.warn_missing_source = False
 config.libs = [
     EaglLib(
         [
+            Object(NonMatching, "eagl/device.cpp"),
+            Object(NonMatching, "eagl/device_cmn.cpp"),
+            Object(NonMatching, "eagl/rendercontext.cpp"),
+            Object(NonMatching, "eagl/rendercontext_cmn.cpp"),
+            Object(NonMatching, "eagl/rendermethod.cpp"),
+            Object(NonMatching, "eagl/state.cpp"),
+            Object(NonMatching, "eagl/tar.cpp"),
+            Object(NonMatching, "eagl/tevstage.cpp"),
+            Object(NonMatching, "eagl/transform.cpp"),
+            Object(NonMatching, "eagl/texturerc.cpp"),
+            Object(NonMatching, "eagl/texturerc_cmn.cpp"),
             GameObject(NonMatching, "eagl/viewport.cpp"),
+            Object(NonMatching, "eagl/viewport_cmn.cpp"),
+            Object(NonMatching, "eagl/profiler_cmn.cpp"),
+            Object(NonMatching, "eagl/fonteagl.cpp"),
+            Object(NonMatching, "eagl/irradiance.cpp"),
+            Object(NonMatching, "eagl/printmessage.cpp"),
+            Object(NonMatching, "eagl/cmnstateprop.cpp"),
+            Object(NonMatching, "eagl/dlopen.cpp"),
+            Object(NonMatching, "eagl/sympool.cpp"),
+            Object(NonMatching, "eagl/bitfield.cpp"),
+            Object(NonMatching, "eagl/symbolinit.cpp"),
+            Object(NonMatching, "eagl/gcbuffer.cpp"),
         ],
     ),
     RealgraphLib(
