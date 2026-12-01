@@ -6,8 +6,25 @@
 #define BATTERAI_H
 
 #include "common/ai/batter/batteraicpu.h"
+#include "realcore/realmath.h"
 
 class cScene;
+
+// A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), built by fn_801D7918. In progress: the
+// name is ours; what it holds is not yet read.
+class cBatterAIUnk8 {
+public:
+    char mPad0[0xD8];   // 0x00 layout unknown
+
+    void Unk801D7AC4(cScene* scene);
+};
+
+// Two points cBatterAI holds three of at 0x29C, each built by fn_8035B3C4. In progress: the name
+// is ours; what they hold is not yet read.
+struct cBatterAIUnkPoints {
+    COORD3 mA;  // 0x00
+    COORD3 mB;  // 0x0C
+};
 
 // Two ints cBatterAI holds at 0x28C. In progress: the name is ours; what they hold is not yet
 // read.
@@ -48,18 +65,22 @@ public:
 // batter through mCPU and reads the game's situation from mScene.
 class cBatterAI : public cAIBase {
 public:
-    char mPad4[0xDC];       // 0x004 the AI manager (0x004) and members built by the constructor
+    char mPad4[4];          // 0x004 the AI manager
+    cBatterAIUnk8 mUnk8;    // 0x008
     cBatterAIUnkE0 mUnkE0;  // 0x0E0
     char mPad120[4];        // 0x120 a member built by fn_8035B200, layout not yet read
     int mUnk124;            // 0x124 compared with 2
-    char mPad128[0xDC];     // 0x128 layout not yet read
+    char mPad128[0x1C];     // 0x128 layout not yet read
+    float mUnk144;          // 0x144 a value Unk801C3E28 sorts as at least 1, at most -1 or between
+    char mPad148[0xBC];     // 0x148 layout not yet read
     cScene* mScene;         // 0x204
     int mState;             // 0x208 Init sets 10
     cBatterAICPU mCPU;      // 0x20C
     int mUnk288;            // 0x288 a code the state machine (fn_801C4530) acts on in state 4
     cBatterAIUnkPair mUnk28C; // 0x28C
     float mWaitUntil;       // 0x294 the scene time, in seconds, state 7 waits for; 0 for none
-    char mPad298[0x4C];     // 0x298 layout not yet read
+    char mPad298[4];        // 0x298 layout not yet read
+    cBatterAIUnkPoints mUnk29C[3]; // 0x29C
 
     virtual void Update();
     virtual ~cBatterAI();
@@ -78,6 +99,17 @@ public:
     bool StartWait(float seconds);
     bool IsBatterKind();
     void Unk801CF1BC();
+    void Unk801C2284();
+    void Unk801C3330();
+    void Unk801C33B0(COORD3* a, COORD3* b);
+    COORD3 Unk801C342C();
+    COORD3 Unk801C34D0();
+    float Unk801C34F4();
+    float Unk801C36AC();
+    int Unk801C3E28();
+    void Unk801C4F98();
+    void Unk801C53D8();
+    void Unk801C53DC();
 };
 
 #endif
