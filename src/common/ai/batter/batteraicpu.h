@@ -65,12 +65,14 @@ public:
     cBatterAICPUUnk6C mUnk6C; // 0x6C
 
     void Unk801D043C();
+    int Unk801D0C30();
     void Unk801D5A50(float* a, float* b);
     void Unk801D5C1C();
     void Unk801D5C5C();
     void Unk801D5C7C();
     void Unk801D5CDC(int* a, int* b);
     void Unk801D5CF0();
+    void Unk801D67CC();
     void Update();
     // Unread; named for their caller: cBatterAI::OnEvent8017B4F8 calls Unk801D5CBC.
     void Unk801D5CBC();

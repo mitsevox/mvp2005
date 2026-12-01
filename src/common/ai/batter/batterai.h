@@ -92,7 +92,11 @@ public:
     int mUnk124;            // 0x124 compared with 2
     char mPad128[0x1C];     // 0x128 layout not yet read
     float mUnk144;          // 0x144 a value Unk801C3E28 sorts as at least 1, at most -1 or between
-    char mPad148[0xBC];     // 0x148 layout not yet read
+    char mPad148[0x84];     // 0x148 layout not yet read
+    int mUnk1CC;            // 0x1CC Unk801CE9CC sets 1
+    char mPad1D0[0x24];     // 0x1D0 layout not yet read
+    int mUnk1F4;            // 0x1F4 Unk801D0288 sets 1
+    char mPad1F8[0xC];      // 0x1F8 layout not yet read
     cScene* mScene;         // 0x204
     int mState;             // 0x208 Init sets 10
     cBatterAICPU mCPU;      // 0x20C
@@ -130,6 +134,8 @@ public:
     void Unk801C4F98();
     void UpdateState6();
     void UpdateState5();
+    void Unk801CE9CC();
+    void Unk801D0288();
 };
 
 #endif
