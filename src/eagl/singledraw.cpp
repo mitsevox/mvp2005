@@ -393,7 +393,7 @@ bool DrawTextured::Init()
 {
     mpCoordinates = (COORD3*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD3), "EAGL::SingleDraw Coord  Buf");
     mpColours = (Colour*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(Colour), "EAGL::SingleDraw Colour Buf");
-    mpTexCoords = (COORD2*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD2), "EAGL::SingleDraw UV      Buf");
+    mpTexCoords = (COORD2*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD2), "EAGL::SingleDraw UV     Buf");
     mState.SetPrimitiveType(mPrimitive);
     mDrawArray.SetGeoPrim(&mGeoPrim);
     mDrawArray.SetPrimitiveType(mPrimitive);

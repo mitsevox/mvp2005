@@ -54,8 +54,8 @@ void Irradiance::UpdateCoeffs(COORD4 colour, float weight, float x, float y, flo
         mChannels[4][i] += (c1 + c1) * harmonics[4];
         mChannels[5][i] += (c1 + c1) * harmonics[7];
         mChannels[6][i] += c1 * harmonics[5];
-        mChannels[7][i] += (c2 + c2) * harmonics[1];
-        mChannels[8][i] += (c2 + c2) * harmonics[3];
+        mChannels[7][i] += (c2 + c2) * harmonics[3];
+        mChannels[8][i] += (c2 + c2) * harmonics[1];
         mChannels[9][i] += (c2 + c2) * harmonics[2];
     }
 }
