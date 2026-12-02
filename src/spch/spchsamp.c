@@ -2,7 +2,7 @@
 #include "spchsamp.h"
 
 /* Looks up the parameter bytes for a sample. Code tables can omit that sample. */
-unsigned char *iSPCH_GetSampleParmAddr(SPCHSAMPHEADER *header, int sample) {
+unsigned char *iSPCH_GetSampleParmAddr(VOXBANKHDR *header, int sample) {
     unsigned char *parameters = 0;
     if (sample < header->sampleCount) {
         int stride = (header->parameterWidth & 0x7F) + 2;
@@ -12,14 +12,14 @@ unsigned char *iSPCH_GetSampleParmAddr(SPCHSAMPHEADER *header, int sample) {
 }
 
 /* Returns the sample's byte range, using the table end for the last sample. */
-int iSPCH_GetSampleSizeData(SPCHSAMPHEADER *header, int sample, int *offset, int *size) {
+int iSPCH_GetSampleSizeData(VOXBANKHDR *header, int sample, unsigned int *offset, unsigned int *size) {
     int found = 0;
     if (sample < header->sampleCount) {
         int stride = (header->parameterWidth & 0x7F) + 2;
         int last = sample + 1 >= header->sampleCount;
         unsigned char *record = header->records;
-        int scale = (header->offsetScale + 1) << 8;
-        int start, end;
+        unsigned int scale = (header->offsetScale + 1U) << 8;
+        unsigned int start, end;
 
         record += sample * stride;
         start = ((record[0] << 8) + record[1]) * scale;

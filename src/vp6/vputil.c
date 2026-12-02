@@ -148,8 +148,6 @@ void FilterBlock2dSecondPass(const int *source, short *dest, int pitch, int step
 
 // Shared storage for up to eleven rows of eight intermediate word samples.
 extern int lbl_8069C340[11 * 8];
-// The second row is also the start of the vertical four-tap pass.
-extern int lbl_8069C360[10 * 8];
 // Two weights for each fractional eighth of a pixel.
 extern int lbl_8062453C[8][2];
 
@@ -158,7 +156,7 @@ void FilterBlock2d(const unsigned char *source, short *dest, int pitch,
                    const int *horizontal, const int *vertical)
 {
     FilterBlock2dFirstPass(source - pitch, lbl_8069C340, pitch, 1, 11, 8, horizontal);
-    FilterBlock2dSecondPass(lbl_8069C360, dest, 8, 8, 8, 8, vertical);
+    FilterBlock2dSecondPass(lbl_8069C340 + 8, dest, 8, 8, 8, 8, vertical);
 }
 
 // Keep the first bilinear pass in word samples for the second pass.
