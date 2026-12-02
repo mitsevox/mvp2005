@@ -273,6 +273,8 @@ public:
     bool Unk802055F4();
     bool Unk80205644();
     bool Unk80205664();
+    bool IsBallHeldOrCatchImminent();
+    bool HasTimeBeforeBallEvent(float window);
 
     cScene* mScene;               // 0x000 scene used by the live-play checks
     cBallActor* mBall;            // 0x004 tracked live ball
@@ -303,7 +305,9 @@ public:
     char mPad1D4[0x6B8 - 0x1D4]; // 0x1D4 other live-play state is unmodeled
     FielderPositionRecord mPositions[9];  // 0x6B8 indexed by defensive slot
     FielderAssignmentState mAssignments[9]; // 0x9F4 indexed by defensive slot
-    char mPadA84[0xCA8 - 0xA84]; // 0xA84 other live-play state is unmodeled
+    char mPadA84[0xC78 - 0xA84]; // 0xA84 state before the predicted event time is unmodeled
+    float mPredictedBallEventTime; // 0xC78 scene time for a predicted ball event
+    char mPadC7C[0xCA8 - 0xC7C]; // 0xC7C state before the task records is unmodeled
     FielderTaskRecord mTasks[9];   // 0xCA8 indexed by defensive slot
     int mTaskFielderSlot;         // 0x3A5C the currently selected slot, -1 when reset
     FielderTaskRecord* mTaskFielder;  // 0x3A60 selected record, 0 when reset
