@@ -7,7 +7,8 @@ Each row has eight tab-separated columns; addresses are `0x` plus eight upper-ca
 `-`, with an exclusive end after the start; kinds and origins come from the lists below; edge
 claims (start_boundary, end_boundary) other than `-` appear only on function, data, unit, assembly and linker rows;
 no two rows describe the same record: name, function, data, unit, assembly and linker rows with an address
-are keyed on kind, start and end, other rows on kind, start, end and subject. The file merges with git's union
+are keyed on kind, start and end, other rows on kind, start, end and subject; two unit rows that meet
+(one ends where the other starts) give that shared edge the same grade. The file merges with git's union
 driver (.gitattributes); this check catches a row that two branches edited or renamed. It cannot see a row one
 branch deleted and the other edited (the union keeps it): the gate's comparison of a refreshed PR's added and
 removed lines against the reviewed head is the backstop for that."""
@@ -36,7 +37,7 @@ def check_text(text,name='evidence.tsv'):
     if lines and lines[-1]=='':lines.pop()
     else:problems.append('%s: no newline at end of file'%name)
     if not lines or lines[0].split('\t')!=COLUMNS:return problems+['%s: header row differs from %s'%(name,'\t'.join(COLUMNS))]
-    first={}
+    first={};units_ending={};units_starting={}
     for number,line in enumerate(lines[1:],2):
         cells=line.split('\t')
         # One row per address for these kinds; other kinds may share an extent and differ by subject.
@@ -57,6 +58,15 @@ def check_text(text,name='evidence.tsv'):
             elif value!='-' and kind not in EDGE_KINDS:problems.append(where+'%s on a %s row; edges belong to function, data, unit, assembly and linker rows'%(label,kind))
         if not subject.strip():problems.append(where+'empty subject')
         if not evidence.strip():problems.append(where+'empty evidence')
+        if kind=='unit' and ADDRESS.fullmatch(start) and ADDRESS.fullmatch(end):
+            units_ending.setdefault(end,[]).append((number,subject,end_edge))
+            units_starting.setdefault(start,[]).append((number,subject,start_edge))
+    # Two units that meet share one edge, so they grade it alike.
+    for address in sorted(set(units_ending)&set(units_starting)):
+        for left,left_subject,left_edge in units_ending[address]:
+            for right,right_subject,right_edge in units_starting[address]:
+                if left_edge!=right_edge:
+                    problems.append('%s:%d: %s ends %s at %s, but %s (line %d) starts %s there; one edge, one grade'%(name,left,left_subject,left_edge,address,right_subject,right,right_edge))
     return problems
 
 
