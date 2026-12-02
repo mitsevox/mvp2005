@@ -104,6 +104,19 @@ protected:
     int Finish(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
 };
 
+// The first of the three objects the player owns at 0x618. In progress: its construction and
+// original type name are unresolved.
+class cPlayerNode618 : public cLibNode {
+public:
+    // Current heading in radians for chooser comparisons.
+    float GetHeading();
+
+    char mPad0C[0x824];         // 0x00C through 0x82F unknown
+    int mAnimationCode;        // 0x830 code used when there is no chooser target
+    char mPad834[0x4C];        // 0x834 through 0x87F unknown
+    cScene* mScene;             // 0x880
+};
+
 // What a Choose's caller can pass as its c: something with a direction, which the choosers turn
 // to when its +0xBC bit 0 is set. In progress: its class is library code (heading 0x8037B1F0).
 class cChooseTarget {
@@ -113,10 +126,42 @@ public:
 
     char mPad00[0xBC];        // 0x00 starts with the direction; the rest is unknown
     int mFlags;               // 0xBC bit 0: the direction is set
+    char mPadC0[0xC];         // 0xC0 through 0xCB unknown
+    int mAnimationCode;       // 0xCC code used when this target is supplied
 };
 
 // The heading a choice turns to: the target's when it has one, else the player's own (0x8026D504).
 float GetTargetHeading(cPlayer* player, cChooseTarget* target);
+
+// The animation code of a supplied target, or the player's when there is no target.
+int GetAnimationCode(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode4(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode5(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode6(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode7(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode8(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode10(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode11(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode12(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode13(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode14(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode15(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode16(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode17(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode20(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode24(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode27(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode28(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode29(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode30(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode32(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode33(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode34(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode22Or25(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode23Or26(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode14Or19(cPlayer* player, cChooseTarget* target);
 
 // Unknown (0x8026D184, in this object, not written yet): a number from a pad and an int. The
 // linear chooser asks it of pad 4 with 0 and reads 0 to 8 back.

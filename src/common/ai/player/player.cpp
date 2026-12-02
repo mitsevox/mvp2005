@@ -549,6 +549,137 @@ void cPlayer::Unk80242E28(float value)
         Unk802491D8();
 }
 
+// Clears the state owned by the player's baserunning part.
+void cPlayer::ResetRunningState()
+{
+    cPlayerPart58C::Reset();
+}
+
+// Sets the flag for one slot in the six-entry state array.
+void cPlayer::MarkSlot6A4(int slot)
+{
+    mInt6A4[slot] = 1;
+}
+
+// Returns the stored +0x6C0 value for the player interface.
+int cPlayer::GetSlot6C0() const
+{
+    return mInt6C0;
+}
+
+// Finds the first queued action whose header is not marked to skip.
+cPlayerAction* cPlayer::GetFirstAction()
+{
+    cPlayerAction* action = mActions;
+    while (action != 0 && action->mSkip == 1)
+        action = action->mNext;
+    return action;
+}
+
+// Updates all the values in the record that Init clears at +0x5F4.
+void cPlayer::SetRecord5F4(float value, int value4, int value8, int valueC, int value10,
+                           int value14, int value18, int value1C)
+{
+    m5F4.mFloat0 = value;
+    m5F4.mInt4 = value4;
+    m5F4.mInt8 = value8;
+    m5F4.mIntC = valueC;
+    m5F4.mInt10 = value10;
+    m5F4.mInt14 = value14;
+    m5F4.mInt18 = value18;
+    m5F4.mInt1C = value1C;
+}
+
+// Updates the value at +0xB18 independently of the paired state at +0xB10 and +0xB14.
+void cPlayer::SetFloatB18(float value)
+{
+    mFloatB18 = value;
+}
+
+// Advances the +0x8D4 counter until it reaches its stored limit.
+void cPlayer::AdvanceCounter8D4()
+{
+    if (mInt8D4 < mInt8D8)
+        ++mInt8D4;
+}
+
+// Advances the +0x8E0 counter until it reaches its stored limit.
+void cPlayer::AdvanceCounter8E0()
+{
+    if (mInt8E0 < mInt8E4)
+        ++mInt8E0;
+}
+
+// Looks for a kind-6 payload farther down the action queue if needed.
+void* cPlayer::FindAction6Data()
+{
+    void* data = 0;
+    for (cPlayerAction* action = GetFirstAction(); action != 0; action = action->mNext) {
+        if (action->mKind == 6) {
+            data = action->mPayload;
+            break;
+        }
+    }
+    return data;
+}
+
+// Returns data only if the first active action is of kind 6.
+void* cPlayer::GetAction6Data()
+{
+    cPlayerAction* action = GetFirstAction();
+    if (action)
+        return action->mKind == 6 ? action->mPayload : 0;
+    return 0;
+}
+
+// Returns data only if the first active action is of kind 14.
+void* cPlayer::GetAction14Data()
+{
+    cPlayerAction* action = GetFirstAction();
+    if (action)
+        return action->mKind == 14 ? action->mPayload : 0;
+    return 0;
+}
+
+// Returns data only if the first active action is of kind 10.
+void* cPlayer::GetAction10Data()
+{
+    cPlayerAction* action = GetFirstAction();
+    if (action)
+        return action->mKind == 10 ? action->mPayload : 0;
+    return 0;
+}
+
+// Returns data only if the first active action is of kind 13.
+void* cPlayer::GetAction13Data()
+{
+    cPlayerAction* action = GetFirstAction();
+    if (action)
+        return action->mKind == 13 ? action->mPayload : 0;
+    return 0;
+}
+
+// Returns data only if the first active action is of kind 5.
+void* cPlayer::GetAction5Data()
+{
+    cPlayerAction* action = GetFirstAction();
+    if (action)
+        return action->mKind == 5 ? action->mPayload : 0;
+    return 0;
+}
+
+// Tests the six infield slots, including pitcher and catcher.
+bool cPlayer::IsInfieldSlot() const
+{
+    return mSlot >= 0 && mSlot < NUM_INFIELDERS;
+}
+
+// Tests left field through right field, excluding the runners.
+bool cPlayer::IsOutfieldSlot() const
+{
+    return mSlot >= NUM_INFIELDERS && mSlot < NUM_INFIELDERS + NUM_OUTFIELDERS;
+}
+
 // An actor of the given kind in scene, with nothing playing.
 cPlayerActor::cPlayerActor(int kind, cScene* scene) : cAnimActor(kind, scene), mScene(scene)
 {
