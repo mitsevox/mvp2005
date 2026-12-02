@@ -12,7 +12,7 @@ using namespace EAGL;
 // Applies a vertex layout to GX when it differs from the cached layout.
 void GeoPrimStateExtension::SetCurrentVertex(unsigned int format, unsigned int dataType) {
     if (format != gVertexFormat || dataType != gVertexDataType) {
-        if (dataType != static_cast<unsigned int>(Custom)) {
+        if (dataType != (unsigned int)Custom) {
             GXClearVtxDesc();
             if (format & MatrixIndices)
                 GXSetVtxDesc(GX_VA_PNMTXIDX, GX_DIRECT);
@@ -33,31 +33,31 @@ void GeoPrimStateExtension::SetCurrentVertex(unsigned int format, unsigned int d
             if (format & Tex7MatIdx)
                 GXSetVtxDesc(GX_VA_TEX7MTXIDX, GX_DIRECT);
             if (format & Coordinates)
-                GXSetVtxDesc(GX_VA_POS, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_POS, (GXAttrType)dataType);
             if (format & Normals)
-                GXSetVtxDesc(GX_VA_NRM, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_NRM, (GXAttrType)dataType);
             if (format & NormBinormTan)
-                GXSetVtxDesc(GX_VA_NBT, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_NBT, (GXAttrType)dataType);
             if (format & Colour0)
-                GXSetVtxDesc(GX_VA_CLR0, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_CLR0, (GXAttrType)dataType);
             if (format & Colour1)
-                GXSetVtxDesc(GX_VA_CLR1, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_CLR1, (GXAttrType)dataType);
             if (format & UV0)
-                GXSetVtxDesc(GX_VA_TEX0, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_TEX0, (GXAttrType)dataType);
             if (format & UV1)
-                GXSetVtxDesc(GX_VA_TEX1, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_TEX1, (GXAttrType)dataType);
             if (format & UV2)
-                GXSetVtxDesc(GX_VA_TEX2, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_TEX2, (GXAttrType)dataType);
             if (format & UV3)
-                GXSetVtxDesc(GX_VA_TEX3, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_TEX3, (GXAttrType)dataType);
             if (format & UV4)
-                GXSetVtxDesc(GX_VA_TEX4, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_TEX4, (GXAttrType)dataType);
             if (format & UV5)
-                GXSetVtxDesc(GX_VA_TEX5, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_TEX5, (GXAttrType)dataType);
             if (format & UV6)
-                GXSetVtxDesc(GX_VA_TEX6, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_TEX6, (GXAttrType)dataType);
             if (format & UV7)
-                GXSetVtxDesc(GX_VA_TEX7, static_cast<GXAttrType>(dataType));
+                GXSetVtxDesc(GX_VA_TEX7, (GXAttrType)dataType);
         }
         gVertexFormat = format;
         gVertexDataType = dataType;
@@ -91,7 +91,7 @@ void GeoPrimStateExtension::EnableCoPlanarZMode(const COORD3* triangle) {
 
 // Loader callback for releasing a heap-allocated primitive state.
 void EAGLInternal::RuntimeAllocGeoPrimStateDestructor(void* object, int) {
-    delete static_cast<GeoPrimState*>(object);
+    delete (GeoPrimState*)object;
 }
 
 // Starts a primitive with the platform's default draw settings.
@@ -114,7 +114,7 @@ bool GeoPrimState::SetPrimitiveType(PrimitiveType type) {
 
 // Reports the primitive mode currently stored for the draw.
 bool GeoPrimState::GetPrimitiveType(PrimitiveType& type) const {
-    type = static_cast<PrimitiveType>(EXTENSION_OBJ.mState.mPrimitiveType);
+    type = (PrimitiveType)EXTENSION_OBJ.mState.mPrimitiveType;
     return true;
 }
 
