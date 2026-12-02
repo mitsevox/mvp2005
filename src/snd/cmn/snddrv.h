@@ -2,6 +2,7 @@
 #define SNDDRV_H
 
 struct SNDFILTERDEF;
+struct ARQRequest;
 
 // In progress. The packet player owns six main-memory and six ARAM staging ranges.
 struct SNDDRVPKTCHAN {
@@ -13,10 +14,21 @@ struct SNDDRVPKTCHAN {
     unsigned char pad25B4[0x30]; // Remaining packet playback state is unresolved.
 };
 
-// In progress. Every queued ARAM transfer keeps its handle and submission tick.
+// ARQ owns the request links and parameters once posted. The callback reads the owner.
+struct SNDDRVREQUEST {
+    ARQRequest *next;
+    unsigned long owner;
+    unsigned char pad08[0x18];
+};
+
+// Every queued ARAM transfer keeps the parameters needed to retry it.
 struct SNDDRVTRANSFER {
     volatile int handle;
-    unsigned char pad04[0x30]; // Request and transfer parameters.
+    SNDDRVREQUEST request;
+    unsigned long priority;
+    void *source;
+    void *destination;
+    unsigned long size;
     unsigned int tick;
     unsigned char pad38[8]; // Remaining transfer storage.
 };
@@ -25,7 +37,10 @@ struct SNDDRVTRANSFER {
 struct SNDDRVSTATE {
     unsigned char pad00[0x1410]; // DSP voice and other driver state.
     SNDDRVPKTCHAN *packets[8];
-    unsigned char pad1430[0x8A00]; // Driver state before the list of ARAM transfers.
+    unsigned char pad1430[0x89B8]; // Driver state before the ARAM queue counters.
+    unsigned long lastDmaHandle;
+    int nextDmaHandle;
+    unsigned char pad9DF0[0x40];
     SNDDRVTRANSFER transfers[64];
 };
 
@@ -38,7 +53,7 @@ void MIX_settimemult(int voice, int multiplier);
 
 int SNDDRV_getmastervoice(int voice);
 int SNDDRV_getsamplechan(int voice);
-int SNDDRV_dmapost(unsigned long direction, void *source, void *destination, unsigned long size, int slot);
+int SNDDRV_dmapost(unsigned long priority, void *source, void *destination, unsigned long size, int slot);
 void SNDDRV_restoredma(int handle);
 
 void SNDI_mutexalloc();

@@ -14,6 +14,10 @@ void OSInitMutex(OSMutex *mutex);
 void OSLockMutex(OSMutex *mutex);
 void OSUnlockMutex(OSMutex *mutex);
 unsigned long ARGetBaseAddress(void);
+void ARQPostRequest(ARQRequest *request, unsigned long owner, unsigned long type,
+                    unsigned long priority, unsigned long source, unsigned long destination,
+                    unsigned long size, void (*callback)(unsigned long));
+void ARQRemoveRequest(ARQRequest *request);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int enabled);
 }
@@ -40,6 +44,57 @@ int SNDDRV_dmaslotenter(int handle) {
     lbl_8069E200.transfers[slot].handle = handle;
     OSRestoreInterrupts(interrupts);
     return slot;
+}
+
+// Releases the queue slot whose request finished.
+void SNDDRV_dmcallback(unsigned long requestAddress) {
+    SNDDRVREQUEST *request = (SNDDRVREQUEST *)requestAddress;
+    lbl_8069E200.lastDmaHandle = request->owner;
+    for (int slot = 0; slot < 64; ++slot) {
+        if (lbl_8069E200.transfers[slot].handle == (int)request->owner) {
+            lbl_8069E200.transfers[slot].handle = -1;
+            return;
+        }
+    }
+}
+
+// Records a new transfer for retry or submits the request again in its existing slot.
+int SNDDRV_dmapost(unsigned long priority, void *source, void *destination, unsigned long size, int slot) {
+    int interrupts = OSDisableInterrupts();
+    int transfer;
+    int handle;
+    if (slot == -1) {
+        transfer = SNDDRV_dmaslotenter(lbl_8069E200.nextDmaHandle);
+        handle = lbl_8069E200.nextDmaHandle;
+        lbl_8069E200.transfers[transfer].priority = priority;
+        lbl_8069E200.transfers[transfer].source = source;
+        lbl_8069E200.transfers[transfer].destination = destination;
+        lbl_8069E200.transfers[transfer].size = (size + 31) & ~31UL;
+        lbl_8069E200.transfers[transfer].tick = sndgs.audiotick;
+    } else {
+        transfer = slot;
+        handle = lbl_8069E200.transfers[transfer].handle;
+    }
+    ARQPostRequest((ARQRequest *)&lbl_8069E200.transfers[transfer].request, handle, 0,
+                   priority, (unsigned long)source, (unsigned long)destination,
+                   (size + 31) & ~31UL, SNDDRV_dmcallback);
+    OSRestoreInterrupts(interrupts);
+    return lbl_8069E200.nextDmaHandle++;
+}
+
+// Reposts stale transfers using their saved parameters and queue slots.
+void SNDDRV_restoredma(int handle) {
+    int interrupts = OSDisableInterrupts();
+    for (int slot = 0; slot < 64; ++slot) {
+        if (lbl_8069E200.transfers[slot].handle == handle) {
+            ARQRemoveRequest((ARQRequest *)&lbl_8069E200.transfers[slot].request);
+            SNDDRV_dmapost(lbl_8069E200.transfers[slot].priority,
+                           lbl_8069E200.transfers[slot].source,
+                           lbl_8069E200.transfers[slot].destination,
+                           lbl_8069E200.transfers[slot].size, slot);
+        }
+    }
+    OSRestoreInterrupts(interrupts);
 }
 
 // Publishes the software and DSP playback modes and the GameCube ARAM pool.
