@@ -8,8 +8,8 @@ struct MEMBLOCK {
     unsigned short tag;
     unsigned short classFlags;
     int size;
-    MEMBLOCK* previous;
     MEMBLOCK* next;
+    MEMBLOCK* previous;
 };
 
 // In progress. Unused-space queries only need the heap's optional mutex.
