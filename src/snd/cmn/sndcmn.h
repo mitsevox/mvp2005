@@ -546,6 +546,7 @@ static inline float SNDI_clipf(float val, float minval, float maxval) {
 
 // sst.c
 SNDSTREAMCHANNEL *SNDSTRMI_getstreamptr(int sndstreamhandle);
+Snd::SNDSTREAMREQUEST *SNDSTRMI_getrequestptr(int handle);
 
 // salloc.c
 int SNDVOICEI_isreserved(int voice, int voicesallocated);
