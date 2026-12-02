@@ -56,14 +56,13 @@ public:
 
     void Reset();
     void ResetForGame();
-    void Unk801BA4AC();
     void OnPitchBounce();
     void OnBatterStartsRunning();
     void OnCatcherMissedPitch();
     void SetPlayEndCode(int code);
     bool HasBallRuling();
     bool HasDeadBallRuling();
-    void Unk801BB520();
+    void OnBatterChargesMound();
     void OnBallPutInPlay();
     void ClearBlownCall();
     bool IsBallCallTimerExpired();

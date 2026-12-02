@@ -14,9 +14,6 @@ extern float gUmpireBallCallDelay;
 // Tests whether the ball lies on the foul side of either line from home plate.
 bool IsOutsideFoulLines(const COORD3& position);
 
-// The runner watch may notify the umpire without changing ruling state.
-void cUmpireAI::Unk801BA4AC() {}
-
 // The ball-call timer has elapsed once the countdown goes below zero.
 bool cUmpireDecision::IsBallCallTimerExpired() {
     return mBallCallTimer < 0.0f;
@@ -107,8 +104,8 @@ bool cUmpireAI::HasDeadBallRuling() {
     return mDecision->mBallRuling == 1;
 }
 
-// Forwards the batting input callback after the manager notifies the batter and pitcher.
-void cUmpireAI::Unk801BB520() {
+// Lets the decision helper handle the batter's charge after the manager notifies both players.
+void cUmpireAI::OnBatterChargesMound() {
     mDecision->Unk801B9EC0();
 }
 
