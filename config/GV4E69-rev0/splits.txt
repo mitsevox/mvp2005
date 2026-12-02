@@ -399,6 +399,7 @@ eagl/rendercontext.cpp:
 
 eagl/rendercontext_cmn.cpp:
 	.text       start:0x803D9FE8 end:0x803DA188
+	.bss        start:0x806AA920 end:0x806AA938
 
 eagl/rendermethod.cpp:
 	.text       start:0x803DA188 end:0x803DA4EC
@@ -421,6 +422,7 @@ eagl/texturerc.cpp:
 
 eagl/texturerc_cmn.cpp:
 	.text       start:0x803E097C end:0x803E0ACC
+	.bss        start:0x806AA984 end:0x806AA990
 
 eagl/viewport.cpp:
 	.text       start:0x803E0ACC end:0x803E1F98
@@ -428,6 +430,7 @@ eagl/viewport.cpp:
 
 eagl/viewport_cmn.cpp:
 	.text       start:0x803E1F98 end:0x803E2248
+	.bss        start:0x806AAB10 end:0x806AAB1C
 
 eagl/profiler_cmn.cpp:
 	.text       start:0x803E2248 end:0x803E3280

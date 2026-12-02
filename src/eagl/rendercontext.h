@@ -349,6 +349,8 @@ public:
     EAGLInternal::TextureRenderContextPrivate mPrivate; // 0x3C
     Device* mDevice;                                    // 0x74
 
+    static VerbosityControl sVerbosityControl;
+
     // EAGL's allocator macro, as on the classes the DWARF records.
     static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }

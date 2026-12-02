@@ -1,11 +1,12 @@
 // viewport_cmn.cpp: libeaglSNz.a(viewport_cmn.o) in the FIFA 2005 and UEFA CL 04-05 maps; the
-// file name is theirs. Building a view, and the small accessors every platform shares. In
-// progress: the static initializer (0x803E2140) and the global constructor that calls it
-// (0x803E221C) stay in asm; the object's .data and .bss are not split.
+// file name is theirs. Building a view, and the small accessors every platform shares.
 #include "eagl/viewport.h"
 
 using namespace EAGL;
 using namespace EAGLInternal;
+
+// Starts the common viewport's diagnostic level.
+VerbosityControl ViewPort::sVerbosityControl(4);
 
 // A view on the given render target. It starts outside any stack of views, with sphere culling
 // off and identity projection, view and view-projection matrices.
