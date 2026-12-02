@@ -123,9 +123,9 @@ int loadfileatatom(int priority, void* data) {
     }
     if (FILESYS_opensync(args->filename, 1, priority, &file)) {
         int ioPriority = priority - 1;
-        int bytesRead = FILESYS_readsync(file, 0, args->buffer, size, ioPriority);
+        size = FILESYS_readsync(file, 0, args->buffer, size, ioPriority);
         FILESYS_closesync(file, ioPriority);
-        return bytesRead;
+        return size;
     }
     return 0;
 }
