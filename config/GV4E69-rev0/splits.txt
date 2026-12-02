@@ -11,100 +11,160 @@ Sections:
 
 unk/unk_800034A0.cpp:
 	.text       start:0x800034A0 end:0x800042B0
+	.rodata     start:0x805A2DA0 end:0x805A3128
+	.bss        start:0x80686860 end:0x806868FC
 
 unk/unk_800042B0.cpp:
 	.text       start:0x800042B0 end:0x800057D8
+	.rodata     start:0x805A3128 end:0x805A344C
+	.bss        start:0x806868FC end:0x806869B0
 
 unk/unk_800057D8.cpp:
 	.text       start:0x800057D8 end:0x80008540
+	.rodata     start:0x805A344C end:0x805A3818
+	.bss        start:0x806869B0 end:0x80686A4C
 
 unk/unk_80008540.cpp:
 	.text       start:0x80008540 end:0x8000C2C4
+	.rodata     start:0x805A3818 end:0x805A3B38
+	.bss        start:0x80686A4C end:0x80686AF8
 
 unk/unk_8000C2C4.cpp:
 	.text       start:0x8000C2C4 end:0x8000D650
+	.rodata     start:0x805A3B38 end:0x805A3DD8
+	.bss        start:0x80686AF8 end:0x80686B94
 
 unk/unk_8000D650.cpp:
 	.text       start:0x8000D650 end:0x8000E618
+	.rodata     start:0x805A3DD8 end:0x805A40D0
+	.bss        start:0x80686B94 end:0x80686C30
 
 unk/unk_8000E618.cpp:
 	.text       start:0x8000E618 end:0x8000F598
+	.rodata     start:0x805A40D0 end:0x805A4360
+	.bss        start:0x80686C30 end:0x80686CCC
 
 unk/unk_8000F598.cpp:
 	.text       start:0x8000F598 end:0x8006902C
+	.rodata     start:0x805A4360 end:0x805B1DE8
+	.bss        start:0x80686CCC end:0x80687640
 
 unk/unk_8006902C.cpp:
 	.text       start:0x8006902C end:0x80069F0C
+	.rodata     start:0x805B1DE8 end:0x805B2B78
+	.bss        start:0x80687640 end:0x80687704
 
 common/database/database_all.cpp:
 	.text       start:0x80069F0C end:0x800A8910
+	.rodata     start:0x805B2B78 end:0x805B6E20
+	.bss        start:0x80687704 end:0x806878CC
 
 common/frontend/frontend_all.cpp:
 	.text       start:0x800A8910 end:0x80147EBC
+	.rodata     start:0x805B6E20 end:0x805C3D68
+	.bss        start:0x806878CC end:0x80687CE4
 
 gc/exception/exception_all.cpp:
 	.text       start:0x80147EBC end:0x80150E1C
+	.rodata     start:0x805C3D68 end:0x805C5FC0
+	.bss        start:0x80687CE4 end:0x8068B708
 
 common/script/script_all.cpp:
 	.text       start:0x80150E1C end:0x8016FF40
+	.rodata     start:0x805C5FC0 end:0x805CAE00
+	.bss        start:0x8068B708 end:0x8068BBE4
 
 unk/unk_8016FF40.cpp:
 	.text       start:0x8016FF40 end:0x80175810
+	.rodata     start:0x805CAE00 end:0x805CB458
+	.bss        start:0x8068BBE4 end:0x8068BC98
 
 unk/unk_80175810.cpp:
 	.text       start:0x80175810 end:0x80176620
+	.rodata     start:0x805CB458 end:0x805CB6D8
+	.bss        start:0x8068BC98 end:0x8068BD34
 
 common/ai/ai_all.cpp:
 	.text       start:0x80176620 end:0x801C19B4
+	.rodata     start:0x805CB6D8 end:0x805D0C10
+	.bss        start:0x8068BD34 end:0x8068C358
 
 common/ai/batter/batter_all.cpp:
 	.text       start:0x801C19B4 end:0x801D9774
+	.rodata     start:0x805D0C10 end:0x805D30F0
+	.bss        start:0x8068C358 end:0x8068C7E4
 
 common/ai/fielder/fielder_all.cpp:
 	.text       start:0x801D9774 end:0x8022E680
+	.rodata     start:0x805D30F0 end:0x805D6808
 	.data       start:0x8061CC00 end:0x8061D150
+	.bss        start:0x8068C7E4 end:0x8068C898
 
 common/ai/pitcher/pitcher_all.cpp:
 	.text       start:0x8022E680 end:0x8023BD88
+	.rodata     start:0x805D6808 end:0x805D7E18
 	.data       start:0x8061D150 end:0x8061D228
 	.bss        start:0x8068C898 end:0x8068CA90
 
 common/ai/player/player_all.cpp:
 	.text       start:0x8023BD88 end:0x80256F9C
+	.rodata     start:0x805D7E18 end:0x805D9EA8
+	.bss        start:0x8068CA90 end:0x8068CD54
 
 common/ai/runner/runner_all.cpp:
 	.text       start:0x80256F9C end:0x8026C65C
+	.rodata     start:0x805D9EA8 end:0x805DBAD8
+	.bss        start:0x8068CD54 end:0x8068CE60
 
 common/animation/animation_all.cpp:
 	.text       start:0x8026C65C end:0x802ACDB4
+	.rodata     start:0x805DBAD8 end:0x805DED88
+	.bss        start:0x8068CE60 end:0x8068D90C
 
 common/assetmanager/assetmanager_all.cpp:
 	.text       start:0x802ACDB4 end:0x802CB808
+	.rodata     start:0x805DED88 end:0x805E2430
+	.bss        start:0x8068D90C end:0x8068DAF4
 
 unk/unk_802CB808.cpp:
 	.text       start:0x802CB808 end:0x802D73E8
+	.rodata     start:0x805E2430 end:0x805E4360
+	.bss        start:0x8068DAF4 end:0x8068DE70
 
 unk/unk_802D73E8.cpp:
 	.text       start:0x802D73E8 end:0x802DE370
+	.rodata     start:0x805E4360 end:0x805E51C8
+	.bss        start:0x8068DE70 end:0x8068DF38
 
 common/geomlib/geomlib_all.cpp:
 	.text       start:0x802DE370 end:0x802F3ABC
 	.rodata     start:0x805E51C8 end:0x805E5940
+	.bss        start:0x8068DF38 end:0x8068DFB4
 
 unk/unk_802F3ABC.cpp:
 	.text       start:0x802F3ABC end:0x80303AC4
+	.rodata     start:0x805E5940 end:0x805E7850
+	.bss        start:0x8068DFB4 end:0x8068E1C0
 
 unk/unk_80303AC4.cpp:
 	.text       start:0x80303AC4 end:0x80323B3C
+	.rodata     start:0x805E7850 end:0x805EA980
+	.bss        start:0x8068E1C0 end:0x806914A0
 
 unk/unk_80323B3C.cpp:
 	.text       start:0x80323B3C end:0x803249D4
+	.rodata     start:0x805EA980 end:0x805EACB8
+	.bss        start:0x806914A0 end:0x80691550
 
 unk/unk_803249D4.cpp:
 	.text       start:0x803249D4 end:0x80328234
+	.rodata     start:0x805EACB8 end:0x805EBAC0
+	.bss        start:0x80691550 end:0x80691614
 
 unk/unk_80328234.cpp:
 	.text       start:0x80328234 end:0x803414A4
+	.rodata     start:0x805EBAC0 end:0x805F3568
+	.bss        start:0x80691614 end:0x80691DFC
 
 rcmp/hwvideodisplaylist.cpp:
 	.text       start:0x8038BC58 end:0x8038C788
