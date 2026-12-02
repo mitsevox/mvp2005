@@ -137,7 +137,7 @@ void SkipPastToken(const char** str, unsigned int len, const char* token, unsign
 {
     int found = 0;
     unsigned int i = 0;
-    while (!found && i + tokenLen < len) {
+    while (i + tokenLen < len) {
         if (strncmp(*str + i, token, tokenLen) == 0) {
             found = 1;
             break;
