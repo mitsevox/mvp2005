@@ -43,6 +43,8 @@ public:
     void ClearAssignmentsWithoutController();
     void ResetInactiveFieldingState();
     cPlayer* GetSelectedFielder();
+    cPlayer* GetFirstPrimaryFielder();
+    bool AllowsRunnerFieldingCheck();
     bool HasLivePlayState();
     bool PassesLivePlayModeCheck();
     bool HasBothLivePlayFlags();
