@@ -337,7 +337,7 @@ public:
     int mUnk390;            // 0x390 previous value of mUnk38C
     int mUnk394;            // 0x394 supplied by the pitcher AI
     char mPad398[0x20];     // 0x398 layout unknown
-    COORD2 mZonePoint;      // 0x3B8 last point tested against the zone
+    COORD2 mZonePoint;      // 0x3B8 default point for zone queries
     char mPad3C0[0x34];     // 0x3C0 layout unknown
     float mFlightTime;      // 0x3F4 time along the current prediction
     float mUnk3F8;          // 0x3F8 cleared with the flight time
