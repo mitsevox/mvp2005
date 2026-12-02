@@ -33,7 +33,7 @@ cPlayer* cFielderAI::GetFirstPrimaryFielder()
     return scene->GetLineupPlayer(4, slot);
 }
 
-// Suppresses the runner's fielding check while the ball is in state 1 and fielding is in state 3.
+// While the ball is in state 1, the runner's fielding check requires fielding state 3.
 bool cFielderAI::AllowsRunnerFieldingCheck()
 {
     bool allowed = false;
