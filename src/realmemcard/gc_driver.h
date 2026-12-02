@@ -26,11 +26,11 @@ public:
     unsigned short mType;
 };
 
-// In progress. Icon frame count and palette as read by the retail driver.
+// In progress. Icon frame count and encoding as read by the retail driver.
 struct IconInfo {
     int mFrameCount;
-    char mPad04[0x24]; // Unrecovered icon fields between the count and palette.
-    void* mPalette;
+    char mPad04[0x24]; // Unrecovered icon fields between the count and encoding.
+    unsigned int mPaletteEncoding;
 };
 
 // In progress. The banner size calculation reads the format at the start.

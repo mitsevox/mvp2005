@@ -190,7 +190,7 @@ unsigned int GCDriver::GetBannerSize(const FileInfo* file) {
 
 // Counts the bytes for all the frames in the icon encoding.
 unsigned int GCDriver::GetIconSize(const FileInfo* file) {
-    if (!file->mIcon->mPalette) {
+    if (!file->mIcon->mPaletteEncoding) {
         return file->mIcon->mFrameCount * 0x800;
     }
     return file->mIcon->mFrameCount * 0x600;
