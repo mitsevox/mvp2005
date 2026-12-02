@@ -86,7 +86,9 @@ symbol	Unk8014E310__Fi	0x8014E310
 symbol	Unk8014E388__Fi	0x8014E388
 symbol	Slot8__7cScript	0x801519A4
 symbol	Slot8__11cDebugPrint	0x801523A4
+symbol	Slot8__18cBlendDepthOfField	0x80152728
 symbol	Slot8__17cPlayerAttributes	0x80154510
+symbol	Slot8__13cScriptReplay	0x80154EB0
 symbol	Slot8__10cSetCamera	0x80155CD0
 symbol	Slot8__19cHomerunCelebration	0x80156E00
 symbol	Slot8__21cScriptParticleEffect	0x80156F14

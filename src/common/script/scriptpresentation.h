@@ -2,6 +2,7 @@
 #define SCRIPT_PRESENTATION_H
 
 #include "scriptcommand.h"
+#include "common/spline.h"
 
 // Retail table 0x8065E698 and its tuning calls establish this script record.
 class cScriptStopSavingReplay : public cScriptCommand {
@@ -116,6 +117,105 @@ private:
     bool mCameraTargetIsFocDist;
     float mFocusDistance;
     float mBlurStrength;
+};
+
+// Retail table 0x8065DDB0 and the tuning calls identify the picture-in-picture controls.
+class cScriptPIP : public cScriptCommand {
+public:
+    cScriptPIP();
+    // Runs the shared script-command teardown.
+    virtual ~cScriptPIP() {}
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+    virtual int Update(cScriptCommandContext*, int, float start, float duration, float time);
+
+private:
+    bool mVisible;
+    unsigned int mMainViewport;
+    unsigned int mPIPViewport;
+    unsigned int mPIPScriptName;
+};
+
+// Retail table 0x8065DD38 and its tuning calls establish the viewport selector.
+class cScriptViewport : public cScriptCommand {
+public:
+    cScriptViewport();
+    // Releases the script tuning record for this viewport command.
+    virtual ~cScriptViewport() {}
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+    virtual int Update(cScriptCommandContext*, int, float, float, float);
+
+private:
+    bool mVisible;
+    unsigned int mViewport;
+};
+
+// Retail table 0x8065DCC0 and its tuning calls establish the overlay selector.
+class cSetOverlay : public cScriptCommand {
+public:
+    cSetOverlay();
+    // Cleans up the tuning record that owns the overlay selection.
+    virtual ~cSetOverlay() {}
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+
+private:
+    int mOverlay;
+};
+
+// Retail table 0x8065E800 and its tuning calls establish the depth-of-field blend record.
+class cBlendDepthOfField : public cScriptCommand {
+public:
+    cBlendDepthOfField();
+    // Releases the blend curve before the command's tuning record.
+    virtual ~cBlendDepthOfField() {}
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Slot8();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+    virtual int Update(cScriptCommandContext*, int, float, float, float);
+
+private:
+    unsigned int mStart;
+    unsigned int mEnd;
+    bool mUseSplineBlend;
+    cSpline mBlendSpline;
+};
+
+// Retail table 0x8065E080 and the tuning calls identify the replay seek and speed controls.
+class cScriptReplay : public cScriptCommand {
+public:
+    cScriptReplay();
+    // Releases the replay speed curve and the command's tuning record.
+    virtual ~cScriptReplay() {}
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Slot8();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+    virtual int Update(cScriptCommandContext*, int, float, float, float);
+
+private:
+    bool mSeek;
+    bool mUseEvent;
+    int mEvent;
+    float mDeltaTime;
+    float mPlaybackSpeed;
+    bool mUseSplineSpeed;
+    cSpline mSpeedSpline;
 };
 
 #endif
