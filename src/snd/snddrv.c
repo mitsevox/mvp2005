@@ -8,9 +8,11 @@
 
 struct OSMutex;
 
-// The SDK AXVPB holds the current sample address as two halfwords.
+// The driver uses the SDK AXVPB's voice context and current sample address.
 struct SNDDRVAXCURSOR {
-    unsigned char pad00[0x1B2];
+    unsigned char pad00[0x14];
+    unsigned long userContext;
+    unsigned char pad18[0x19A];
     unsigned short currentAddressHi;
     unsigned short currentAddressLo;
 };
@@ -34,16 +36,21 @@ void ARQPostRequest(ARQRequest *request, unsigned long owner, unsigned long type
                     unsigned long size, void (*callback)(unsigned long));
 void ARQRemoveRequest(ARQRequest *request);
 void AXFreeVoice(_AXVPB *voice);
+void AXSetVoiceState(_AXVPB *voice, unsigned short state);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int enabled);
 int MIX_getframe(int voice);
 void SNDSYS_linkmaincpumixer();
+void fn_803AE0E0(_AXVPB *voice);
 }
 
 extern OSMutex lbl_806AA030;
 extern SNDDRVSTATE lbl_8069E200;
 extern void (*lbl_806AA4C8)(MIXCREATEOPTS *);
 extern void (*lbl_806AA4CC)();
+extern void (*lbl_806AA4DC)(int);
+
+void SNDDRV_freeaxvoice(int voice, int freeMode);
 
 enum {
     SND_PLAYLOC_DSP = 0x200,
@@ -70,6 +77,59 @@ void SNDDRV_freenextframe() {
 // Returns a finished mixer voice to its reserved range.
 void SNDDRV_mixvoicefree(int voice) {
     SNDVOICEI_free(voice + sndgs.sso.set.voicesdsp);
+}
+
+// Detaches all channels of the sample after the DSP takes back one hardware voice.
+void SNDDRV_callbackdropvoice(void *voice) {
+    const SNDDRVAXCURSOR *ax = (const SNDDRVAXCURSOR *)voice;
+    int voiceIndex = ax->userContext;
+    CHANPUB *channel = &sndgs.chan[voiceIndex];
+    int masterChannel = channel->masterchan;
+    unsigned int master = masterChannel != -1 ? masterChannel : voiceIndex;
+    channel = &sndgs.chan[master];
+    for (int i = 0; i < channel->numchan; ++i) {
+        int index = channel->voices[i];
+        if (lbl_8069E200.voices[index].axvoice) {
+            if (index == (int)ax->userContext) {
+                SNDDRV_freeaxvoice(index, 1);
+            } else {
+                SNDDRV_freeaxvoice(index, 2);
+            }
+            lbl_8069E200.voices[channel->voices[i]].active = 0;
+        }
+    }
+}
+
+// Releases SND's DSP voice ownership immediately, on reassignment, or on the next frame.
+void SNDDRV_freeaxvoice(int voice, int freeMode) {
+    SNDDRVAXVOICE *dsp = &lbl_8069E200.voices[voice];
+    _AXVPB *ax = dsp->axvoice;
+    CHANPUB *channel = &sndgs.chan[voice];
+    fn_803AE0E0(ax);
+    dsp->startAddress = ~0U;
+    if (channel->status) {
+        SNDVOICEI_free(voice);
+    }
+    if (freeMode == 0) {
+        if (ax) {
+            AXFreeVoice(ax);
+            dsp->axvoice = 0;
+        }
+    } else if (freeMode == 2) {
+        if (!dsp->released && ax) {
+            dsp->freeNextFrame = 1;
+            ++lbl_8069E200.pendingVoiceFrees;
+        }
+    } else if (freeMode == 1) {
+        if (dsp->freeNextFrame == 1) {
+            dsp->freeNextFrame = 0;
+            --lbl_8069E200.pendingVoiceFrees;
+        }
+        dsp->axvoice = 0;
+    }
+    if (!dsp->released) {
+        dsp->released = 1;
+    }
 }
 
 // Reserves an ARAM transfer slot. The queue must have a free entry before posting.
@@ -338,6 +398,35 @@ int SNDPLATFORM_getcurframe(int voice) {
         return address - dsp->startAddress;
     }
     return MIX_getframe(voice - sndgs.sso.set.voicesdsp);
+}
+
+// Stops every channel of a voice and clears any associated DSP packet instance.
+int SNDPLATFORM_stop(int voice) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    SNDDRVAXVOICE *dsp = &lbl_8069E200.voices[voice];
+    if (channel->rendermode & SND_PLAYLOC_DSP) {
+        if (dsp->packetSlot >= 0) {
+            lbl_8069E200.packets[dsp->packetSlot]->voice = -1;
+            dsp->packetSlot = -1;
+        }
+        for (int i = 0; i < channel->numchan; ++i) {
+            _AXVPB *ax = lbl_8069E200.voices[channel->voices[i]].axvoice;
+            if (!ax) {
+                return SNDERR_INV_PARAM;
+            }
+            AXSetVoiceState(ax, 0);
+            if (lbl_8069E200.voices[channel->voices[i]].active) {
+                SNDDRV_freeaxvoice(channel->voices[i], 0);
+                lbl_8069E200.voices[channel->voices[i]].active = 0;
+            }
+        }
+    } else {
+        for (int i = 0; i < channel->numchan; ++i) {
+            lbl_806AA4DC(channel->voices[i] - sndgs.sso.set.voicesdsp);
+            SNDVOICEI_free(channel->voices[i]);
+        }
+    }
+    return 0;
 }
 
 // Provides a matching filter chain for each channel when the CPU mixes the sample.

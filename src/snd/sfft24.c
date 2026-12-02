@@ -7,12 +7,13 @@ int SFILTER_ft24_32(void *, int count, void *input, void *output, int) {
     int *converted = (int *)output;
     for (int i = 0; i < count; ++i) {
         int sample = (int)samples[i];
-        int clipped = -0x7FFF;
-        if (sample >= clipped) {
+        int clipped;
+        if (sample < -0x7FFF) {
+            clipped = -0x7FFF;
+        } else if (sample > 0x7FFF) {
+            clipped = 0x7FFF;
+        } else {
             clipped = sample;
-            if (sample > 0x7FFF) {
-                clipped = 0x7FFF;
-            }
         }
         converted[i] = clipped;
     }

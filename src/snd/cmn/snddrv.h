@@ -9,9 +9,13 @@ struct _AXVPB;
 struct SNDDRVAXVOICE {
     unsigned char pad00[0x18];
     unsigned int startAddress;
-    unsigned char pad1C[3];
+    signed char packetSlot;
+    unsigned char pad1D[2];
     unsigned char freeNextFrame;
-    unsigned char pad20[0x1C];
+    unsigned char pad20[4];
+    unsigned char active;
+    unsigned char released;
+    unsigned char pad26[0x16];
     _AXVPB *axvoice;
 };
 
