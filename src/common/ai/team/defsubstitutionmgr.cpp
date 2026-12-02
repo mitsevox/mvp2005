@@ -2,6 +2,48 @@
 // routines is inferred from the constructor and substitution calls from the same ai_all region.
 #include "common/ai/team/defsubstitutionmgr.h"
 
+#include "common/ai/pitcher/pitcherai.h"
+#include "common/ai/scenes/scene.h"
+
+// Sets up the defensive substitution state and the two teams' saved pitcher pairs.
+cDefSubstitutionMgr::cDefSubstitutionMgr(cAIManager* manager, cScene* scene)
+    : cSubstitutionMgr(manager, scene) {
+    Init();
+}
+
+// The saved pairs refer to team players and do not own them.
+cDefSubstitutionMgr::~cDefSubstitutionMgr() {}
+
+// Starts the defensive substitution checks with no queued lineup changes or pitcher pairs.
+void cDefSubstitutionMgr::Init() {
+    cSubstitutionMgr::Init();
+    mPitchEventCount = 0;
+    mReferences[0].Clear();
+    mReferences[1].Clear();
+    mUnkC = 0;
+    mUnk10 = 0;
+}
+
+// Throws out the previous game's substitutions when the manager restarts the game.
+void cDefSubstitutionMgr::Restart() {
+    Init();
+}
+
+// Match updates do not trigger substitutions. The game events perform the checks.
+void cDefSubstitutionMgr::Update() {}
+
+// Checks both teams for pitching changes at the manager's pitch event.
+void cDefSubstitutionMgr::CheckPitcherSubstitutions() {
+    ++mPitchEventCount;
+    CheckPitcherChange();
+    CheckReplacementPitcher();
+}
+
+// Refreshes the roster pitcher state when the defensive substitutions are reconsidered.
+void cDefSubstitutionMgr::NotifyRosterPitchers() {
+    mScene->mUnk700->mPitcherAI->NotifyRosterPitchers(5, 1, 0);
+}
+
 // The substitution query limits how many pairs the team has recorded since reset.
 int cDefSubstitutionMgr::GetPitcherReferenceCount(int side) {
     return mReferences[side].GetCount();
