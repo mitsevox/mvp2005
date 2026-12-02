@@ -12,9 +12,9 @@ public:
     virtual ~cScriptCommand() {}
 
     // The script dispatcher calls this when it enters an instruction.
-    virtual void Begin(cScriptCommandContext* context, void*, float, float, float);
+    virtual void Begin(cScriptCommandContext* context, int track, float, float, float);
     // A nonzero return lets the dispatcher advance to the next instruction.
-    virtual int Update(cScriptCommandContext* context, void*, float, float, float);
+    virtual int Update(cScriptCommandContext* context, int track, float, float, float);
     // The default is one frame of time. Commands may use their own interval.
     virtual float GetRemainingTime(float elapsed);
 };
