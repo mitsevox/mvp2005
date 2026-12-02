@@ -9,8 +9,50 @@ Sections:
 	.sbss       type:bss align:4
 	.sdata2     type:rodata align:4
 
+unk/unk_800034A0.cpp:
+	.text       start:0x800034A0 end:0x800042B0
+
+unk/unk_800042B0.cpp:
+	.text       start:0x800042B0 end:0x800057D8
+
+unk/unk_800057D8.cpp:
+	.text       start:0x800057D8 end:0x80008540
+
+unk/unk_80008540.cpp:
+	.text       start:0x80008540 end:0x8000C2C4
+
+unk/unk_8000C2C4.cpp:
+	.text       start:0x8000C2C4 end:0x8000D650
+
+unk/unk_8000D650.cpp:
+	.text       start:0x8000D650 end:0x8000E618
+
+unk/unk_8000E618.cpp:
+	.text       start:0x8000E618 end:0x8000F598
+
+unk/unk_8000F598.cpp:
+	.text       start:0x8000F598 end:0x8006902C
+
+unk/unk_8006902C.cpp:
+	.text       start:0x8006902C end:0x80069F0C
+
+common/database/database_all.cpp:
+	.text       start:0x80069F0C end:0x800A8910
+
+common/frontend/frontend_all.cpp:
+	.text       start:0x800A8910 end:0x80147EBC
+
+gc/exception/exception_all.cpp:
+	.text       start:0x80147EBC end:0x80150E1C
+
 common/script/script_all.cpp:
 	.text       start:0x80150E1C end:0x8016FF40
+
+unk/unk_8016FF40.cpp:
+	.text       start:0x8016FF40 end:0x80175810
+
+unk/unk_80175810.cpp:
+	.text       start:0x80175810 end:0x80176620
 
 common/ai/ai_all.cpp:
 	.text       start:0x80176620 end:0x801C19B4
@@ -36,9 +78,33 @@ common/ai/runner/runner_all.cpp:
 common/animation/animation_all.cpp:
 	.text       start:0x8026C65C end:0x802ACDB4
 
+common/assetmanager/assetmanager_all.cpp:
+	.text       start:0x802ACDB4 end:0x802CB808
+
+unk/unk_802CB808.cpp:
+	.text       start:0x802CB808 end:0x802D73E8
+
+unk/unk_802D73E8.cpp:
+	.text       start:0x802D73E8 end:0x802DE370
+
 common/geomlib/geomlib_all.cpp:
 	.text       start:0x802DE370 end:0x802F3ABC
 	.rodata     start:0x805E51C8 end:0x805E5940
+
+unk/unk_802F3ABC.cpp:
+	.text       start:0x802F3ABC end:0x80303AC4
+
+unk/unk_80303AC4.cpp:
+	.text       start:0x80303AC4 end:0x80323B3C
+
+unk/unk_80323B3C.cpp:
+	.text       start:0x80323B3C end:0x803249D4
+
+unk/unk_803249D4.cpp:
+	.text       start:0x803249D4 end:0x80328234
+
+unk/unk_80328234.cpp:
+	.text       start:0x80328234 end:0x803414A4
 
 rcmp/hwvideodisplaylist.cpp:
 	.text       start:0x8038BC58 end:0x8038C788
@@ -1561,3 +1627,9 @@ libgcc/eabi.s:
 dolphin/vmbase/VMBase.c:
 	.text       start:0x8043F058 end:0x8043FDB8
 	.sbss       start:0x806EF970 end:0x806EF98C
+
+unk/unk_8043FDB8.cpp:
+	.text       start:0x8043FDB8 end:0x8052A208
+
+unk/unk_8052A208.cpp:
+	.text       start:0x8052A208 end:0x805A2BB0
