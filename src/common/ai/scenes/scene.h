@@ -189,6 +189,7 @@ public:
     cBallActor* GetBallAtSlot(int slot);
     cBallActor* GetSelectedBall();
     bool HasRunnersOnBase();
+    bool Unk801A2400();
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
