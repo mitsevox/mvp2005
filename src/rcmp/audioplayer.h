@@ -15,6 +15,7 @@ public:
 
     int SetSpeed(unsigned int speed);
     int StartSound();
+    int GetStreamHandle() const { return mStreamHandle; }
 
 private:
     // The role of the constructor's 1.0f value is in progress.

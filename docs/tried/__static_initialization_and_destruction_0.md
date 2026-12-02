@@ -19,3 +19,9 @@ The `History` constructor has no source argument. In the disc DWARF,
 the declaration record. The paired definition at 0x11C91 identifies it
 as the compiler's `__in_chrg` parameter after `this`. Both retail
 initialization loops use the constant bound 32.
+
+## VP6 allocator lifecycle at 0x8038F4D0
+
+Target `GV4E69-rev0`, `__static_initialization_and_destruction_0` at `0x8038F4D0`. The retained form scores 54.347828% in objdiff with the existing ProDG 3.9.3 object profile.
+
+- The static allocator with a default constructor and out-of-line destructor yields the retained lifecycle helper. The target inlines base-interface cleanup into the helper. The constructor and destructor wrappers and the standalone destructor are exact.

@@ -1,6 +1,9 @@
 #include "postproc.h"
 #include "duck_mem.h"
 #include <math.h>
+#include <string.h>
+
+void ChangePostProcConfiguration(POSTPROC_INSTANCE *postProc, const VP6_POSTPROC_CONFIG *config);
 
 // Release the postprocessor's frame and per-fragment working buffers.
 void DeletePostProcBuffers(POSTPROC_INSTANCE *postProc)
@@ -74,6 +77,19 @@ int AllocatePostProcBuffers(POSTPROC_INSTANCE *postProc)
     }
     DeletePostProcBuffers(postProc);
     return 0;
+}
+
+// Start with a cleared postprocessor and enable its default noise pass.
+POSTPROC_INSTANCE *CreatePostProcInstance(const VP6_POSTPROC_CONFIG *config)
+{
+    POSTPROC_INSTANCE *postProc = duck_malloc(sizeof(*postProc), 0);
+    if (postProc == 0) {
+        return 0;
+    }
+    memset(postProc, 0, sizeof(*postProc));
+    ChangePostProcConfiguration(postProc, config);
+    postProc->addNoise = 1;
+    return postProc;
 }
 
 // Close a postprocessor and clear the decoder's reference to it.

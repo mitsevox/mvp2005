@@ -2,34 +2,86 @@
 #define SNDUNPACK_H
 
 #include "snd/cmn/sndfilter.h"
+#include "snd/cmn/mtdecf.h"
 
 namespace Snd {
 
-// The SN maps identify these static methods. Decoder instance layouts remain unresolved.
-class CEAXABLKDecf {
-public:
-    static void operator delete(void *);
+// The XA decoder saves its predictor history for a loop restart.
+struct XAFSTATE {
+    float history[2];
 };
 
+// The MT decoder carries bit and decoded-frame state when feeding a new packet.
+struct MTFSTATE {
+    unsigned int bits;
+    int bufferedFrames;
+    int resetHeader;
+};
+
+// In progress. The unpackers allocate the decoder but leave its internals to eaxadecf.o.
+class CEAXABLKDecf {
+public:
+    CEAXABLKDecf();
+    static void *operator new(unsigned int);
+    static void operator delete(void *);
+    int Feed(void *data, int bytes, int frames);
+    int Decode(float **output, int frames);
+    XAFSTATE GetState();
+    void SetState(XAFSTATE *state);
+
+private:
+    char pad00[4]; // Word not used by the unpack-facing methods.
+    int bufferedFrames;
+    int frames;
+    int bytes;
+    char pad10[0x88]; // Decode scratch and progress fields not yet fully identified.
+    XAFSTATE state;
+    void *samples;
+    float *output;
+};
+
+// In progress. The unpackers allocate the decoder and pass it packet data and saved state.
 class CMTBLKDecf {
 public:
+    CMTBLKDecf();
+    static void *operator new(unsigned int);
     static void operator delete(void *);
+    int Feed(void *data, int bytes, int frames);
+    int Decode(float **output, int frames);
+    MTFSTATE GetState();
+    void SetState(MTFSTATE *state, int);
+    void SetCodecVersion(int version);
+
+private:
+    void initmut(unsigned char *data, UTALKSTATE_CODA *state, int reset);
+    UTALKSTATE_CODA stream;
+    int bufferedFrames;
+    unsigned char *packetData;
+    float *output;
+    short predictorSamples[2];
+    int frames;
+    int bytes;
+    int resetHeader;
+    int hasSeedSamples;
+    int codecVersion;
 };
 
 }
 
 typedef unsigned int (*UNPACKGETFRAME)(void *);
 
-// SN names the parameter record. Only the words read by the PCM initializers are typed.
+// The unpack initializers share the stream parameters and output a frame-query callback.
 struct UNPACKINITPARAMS {
-    const void *samples;
-    char pad04[8]; // Parameters unused by the PCM initializers.
+    void *samples;
+    void *loopSamples;
+    char pad08[4]; // Parameter unused by the unpack initializers.
     unsigned int frames;
     unsigned int loopStart;
     unsigned int loopEnd;
     int unpack;
     int voice;
-    char pad20[8]; // Parameters unused by the PCM initializers.
+    char pad20[4]; // Parameter unused by the unpack initializers.
+    int format;
     UNPACKGETFRAME getFrame;
 };
 
@@ -67,43 +119,66 @@ struct MTUNPACKFSTATE {
     SNDFILTERLINK link;
     unsigned int frames;
     unsigned int frame;
-    char pad24[4]; // Word unused by the frame getter and decoder cleanup.
+    int format;
     Snd::CMTBLKDecf *decoder;
 };
 
-// In progress. This prefix omits the unresolved tail of the 0x30-byte state.
 struct MTUNPACKLFSTATE {
     SNDFILTERLINK link;
     Snd::CMTBLKDecf *decoder;
     unsigned int frame;
+    unsigned int loopStart;
+    unsigned int loopEnd;
+    void *loopSamples;
 };
 
-// In progress. This prefix omits the unresolved tail of the 0x3C-byte state.
 struct MTUNPACKPFSTATE {
     SNDFILTERLINK link;
-    char pad1C[24]; // Packet state unused by decoder cleanup.
+    unsigned char *samples;
+    int frames;
+    int packet;
+    int framesUsed;
+    unsigned short packetFrame;
+    int format;
     Snd::CMTBLKDecf *decoder;
+    unsigned char channel;
 };
 
 struct XAUNPACKFSTATE {
     SNDFILTERLINK link;
     Snd::CEAXABLKDecf *decoder;
-    char pad20[4]; // Word unused by the frame getter and decoder cleanup.
+    void *samples;
     int frames;
     int frame;
 };
 
-// In progress. This prefix omits the unresolved tail of the 0x54-byte state.
 struct XAUNPACKLFSTATE {
     SNDFILTERLINK link;
     Snd::CEAXABLKDecf *decoder;
-    unsigned int frame;
+    int frame;
+    int loopStart;
+    int loopEnd;
+    unsigned char *loopSamples;
+    int format;
+    unsigned char *samples;
+    int frames;
+    int savedLoopState;
+    int started;
+    int sampleLoopStart;
+    int sampleLoopEnd;
+    Snd::XAFSTATE loopState;
 };
 
-// In progress. This prefix omits the unresolved tail of the 0x3C-byte state.
 struct XAUNPACKPFSTATE {
     SNDFILTERLINK link;
     Snd::CEAXABLKDecf *decoder;
+    unsigned char *samples;
+    int frames;
+    int frame;
+    int format;
+    int packet;
+    int framesUsed;
+    unsigned char channel;
 };
 
 typedef void (*UNPACKINIT)(void *, UNPACKINITPARAMS *);
@@ -132,5 +207,11 @@ void SFILTER_unpackxapfinit(void *state, UNPACKINITPARAMS *params);
 int SFILTER_unpackf(void *state, int count, void *input, void *output, int channels);
 int SFILTER_unpacklf(void *state, int count, void *input, void *output, int channels);
 int SFILTER_unpackpf(void *state, int count, void *input, void *output, int channels);
+int SFILTER_unpackmtf(void *state, int count, void *input, void *output, int channels);
+int SFILTER_unpackmtlf(void *state, int count, void *input, void *output, int channels);
+int SFILTER_unpackmtpf(void *state, int count, void *input, void *output, int channels);
+int SFILTER_unpackxaf(void *state, int count, void *input, void *output, int channels);
+int SFILTER_unpackxalf(void *state, int count, void *input, void *output, int channels);
+int SFILTER_unpackxapf(void *state, int count, void *input, void *output, int channels);
 
 #endif
