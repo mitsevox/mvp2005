@@ -717,6 +717,8 @@ int SNDfxlevel(int shandle, int bus, int level);
 // slowpass.c
 int SNDCTRL_lowpass(int shandle, int lowpasscutoff);
 
+extern "C" int SNDCTRL_timemult(int shandle, int timemult);
+
 // smemlmt.c
 int SNDmemlimits(int startaddr, int endaddr);
 

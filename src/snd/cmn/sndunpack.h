@@ -4,11 +4,22 @@
 #include "snd/cmn/sndfilter.h"
 #include "snd/cmn/mtdecf.h"
 
+extern void *(*lbl_806AA884)(unsigned int);
+extern void (*lbl_806AA888)(void *);
+
 namespace Snd {
 
 // The XA decoder saves its predictor history for a loop restart.
 struct XAFSTATE {
     float history[2];
+};
+
+// The XA block worker uses the count, history and two moving buffer pointers.
+struct MXAPACKETF {
+    int frames;
+    XAFSTATE state;
+    unsigned char *samples;
+    float *output;
 };
 
 // The MT decoder carries bit and decoded-frame state when feeding a new packet.
@@ -18,7 +29,7 @@ struct MTFSTATE {
     int resetHeader;
 };
 
-// In progress. The unpackers allocate the decoder but leave its internals to eaxadecf.o.
+// The unpackers allocate the decoder and pass it packets and saved predictor history.
 class CEAXABLKDecf {
 public:
     CEAXABLKDecf();
@@ -34,10 +45,10 @@ private:
     int bufferedFrames;
     int frames;
     int bytes;
-    char pad10[0x88]; // Decode scratch and progress fields not yet fully identified.
-    XAFSTATE state;
-    void *samples;
-    float *output;
+    float *bufferedSample;
+    char pad14[8]; // Not accessed by the reconstructed decode path.
+    float cache[30]; // Two predictor samples precede the 28 decoded samples.
+    MXAPACKETF packet;
 };
 
 // In progress. The unpackers allocate the decoder and pass it packet data and saved state.

@@ -22,6 +22,9 @@ typedef struct {
     short y;
 } MOTION_VECTOR;
 
+// Convert inverse-quantized coefficients into an eight-by-eight residual block.
+typedef void (*VP6_IDCT)(const short *coefficients, const short *quant, unsigned int *output);
+
 // In progress. Retail playback teardown and reconstruction establish this part of the decoder state.
 typedef struct PB_INSTANCE {
     void *fragmentScratchAllocation;
@@ -60,17 +63,35 @@ typedef struct PB_INSTANCE {
     BOOL_CODER br;
     unsigned char unknown_168[0x34]; // Playback state before the bitstream version.
     unsigned char version;
-    unsigned char unknown_19d[0x1b]; // Playback options before the frame strides.
-    int yFrameStride;
-    unsigned char unknown_1bc[4]; // Field between luma frame stride and the block dimensions.
-    unsigned int blockWidth;
-    unsigned int blockHeight;
-    unsigned char unknown_1c8[0x30]; // State between block dimensions and the fragment counts.
+    unsigned char unknown_19d[3]; // Bitstream options before the postprocessing level.
+    int postProcessLevel;
+    unsigned int processorFrequency;
+    int cpuFree;
+    unsigned char unknown_1ac[4]; // Frame coding state before the video configuration.
+    VP6_POSTPROC_CONFIG config;
+    unsigned char unknown_1e8[4]; // Frame state before the decoded plane sizes.
+    unsigned int yPlaneBytes;
+    unsigned int uvPlaneBytes;
+    unsigned int yBlocksDown;
     unsigned int yBlocksAcross;
     unsigned int blockCount;
-    unsigned char unknown_200[0x28]; // Derived frame geometry before the macroblock count.
+    unsigned int yBlockCount;
+    unsigned int uvBlockCount;
+    unsigned int yBorderedBytes;
+    unsigned int uvBorderedBytes;
+    unsigned int yPlaneOffset;
+    unsigned int uPlaneOffset;
+    unsigned int vPlaneOffset;
+    unsigned int yBorderedOffset;
+    unsigned int uBorderedOffset;
+    unsigned int vBorderedOffset;
     unsigned int macroblockCount;
-    unsigned char unknown_22c[0x18]; // State between macroblock count and the frame allocations.
+    unsigned int macroblockRows;
+    unsigned int macroblockColumns;
+    unsigned int scaledWidth;
+    unsigned int scaledHeight;
+    unsigned int outputWidth;
+    unsigned int outputHeight;
     unsigned char *currentFrame;
     void *currentFrameAllocation;
     unsigned char *goldenFrame;
@@ -79,7 +100,7 @@ typedef struct PB_INSTANCE {
     void *lastFrameAllocation;
     unsigned char unknown_25c[4]; // Field before the postprocess frame allocation.
     void *postprocessFrameAllocation;
-    void *unknownBuffer264;
+    unsigned char *unknownBuffer264;
     void *unknownBuffer264Allocation;
     unsigned char unknown_26c[4]; // Field between the first scratch allocation and the residual buffer.
     short *residual;
@@ -91,7 +112,7 @@ typedef struct PB_INSTANCE {
     void *predictionAllocation;
     void *predictionAreaAllocation;
     unsigned char *predictionArea;
-    unsigned char unknown_294[4]; // Field between the prediction area and postprocessor.
+    VP6_IDCT *inverseTransform;
     POSTPROC_INSTANCE *postProc;
     unsigned char unknown_29c[0x104]; // Decoder state before the DC token probabilities.
     unsigned char dcProbability[2][11];
@@ -101,7 +122,9 @@ typedef struct PB_INSTANCE {
     unsigned char unknown_57c[0x40]; // Decoder state before the coefficient scan.
     unsigned char coefficientScan[64];
     unsigned char coefficientScanLimit[64];
-    unsigned char unknown_63c[0xb0]; // Decoder state before the per-macroblock tables.
+    unsigned char unknown_63c[0x6c]; // Decoder state before the motion-vector neighbor offsets.
+    int motionNeighborOffsets[12];
+    unsigned char unknown_6d8[0x14]; // Decoder state between neighbor offsets and macroblock tables.
     unsigned char *macroblockStorage;
     unsigned char *macroblockByteTable;
     unsigned int *macroblockWordTable;
@@ -133,8 +156,16 @@ typedef struct PB_INSTANCE {
     unsigned short dcHuffLookup[2][64];
     unsigned short acHuffLookup[3][2][6][64];
     unsigned short zeroRunHuffLookup[2][64];
+    unsigned char unknown_44fc[0x440]; // Decoder state between the Huffman tables and display controls.
+    int blackClamp;
+    int whiteClamp;
+    int deInterlace;
+    int addNoise;
+    unsigned char unknown_494c[8]; // Decoder state after the display controls.
 } PB_INSTANCE;
 
+PB_INSTANCE *VP6_CreatePBInstance(void);
 void VP6_DeletePBInstance(PB_INSTANCE **pbi);
+extern unsigned int lbl_806EF39C;
 
 #endif

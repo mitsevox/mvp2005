@@ -2,8 +2,6 @@
 #include "snd/cmn/mtdecf.h"
 #include "snd/cmn/sndunpack.h"
 
-extern void *(*lbl_806AA884)(unsigned int);
-extern void (*lbl_806AA888)(void *);
 extern unsigned int lbl_80626940[9];
 
 namespace Snd {

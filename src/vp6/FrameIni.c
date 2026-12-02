@@ -1,5 +1,6 @@
 #include "frameini.h"
 #include "duck_mem.h"
+#include "vp6decoder.h"
 
 // Release all per-fragment work buffers before changing the frame dimensions.
 void VP6_DeleteFragmentInfo(PB_INSTANCE *pbi)
@@ -112,11 +113,11 @@ int VP6_AllocateFrameInfo(PB_INSTANCE *pbi, unsigned int frameBytes)
     unsigned int bufferBytes = frameBytes + 32;
     VP6_DeleteFrameInfo(pbi);
 
-    if ((pbi->currentFrameAllocation = duck_malloc(pbi->yFrameStride + bufferBytes, 0)) != 0) {
+    if ((pbi->currentFrameAllocation = duck_malloc(pbi->config.yPitch + bufferBytes, 0)) != 0) {
         pbi->currentFrame = (unsigned char *)ALIGN32(pbi->currentFrameAllocation);
-        if ((pbi->goldenFrameAllocation = duck_malloc(pbi->yFrameStride + bufferBytes, 0)) != 0) {
+        if ((pbi->goldenFrameAllocation = duck_malloc(pbi->config.yPitch + bufferBytes, 0)) != 0) {
             pbi->goldenFrame = (unsigned char *)ALIGN32(pbi->goldenFrameAllocation);
-            if ((pbi->lastFrameAllocation = duck_malloc(pbi->yFrameStride + bufferBytes, 0)) != 0) {
+            if ((pbi->lastFrameAllocation = duck_malloc(pbi->config.yPitch + bufferBytes, 0)) != 0) {
                 pbi->lastFrame = (unsigned char *)ALIGN32(pbi->lastFrameAllocation);
                 return 1;
             }
@@ -126,9 +127,69 @@ int VP6_AllocateFrameInfo(PB_INSTANCE *pbi, unsigned int frameBytes)
     return 0;
 }
 
+extern const int lbl_80608AC8[][2];
+
+// Rebuild the block geometry and prediction surfaces after changing the video dimensions.
+int VP6_InitFrameDetails(PB_INSTANCE *pbi)
+{
+    unsigned int width, height;
+    unsigned int yBytes, uvBytes, yBorderedBytes, uvBorderedBytes;
+    unsigned int frameBytes;
+    int i;
+
+    if (pbi->cpuFree != 0) {
+        VP6_SetPbParam(pbi, PBC_SET_CPU_FREE, pbi->cpuFree);
+    }
+    width = pbi->config.width;
+    height = pbi->config.height;
+    pbi->config.yPitch = width + 96;
+    pbi->config.uvPitch = (int)pbi->config.yPitch / 2;
+    pbi->yPlaneOffset = 0;
+    pbi->yBorderedOffset = 0;
+    pbi->yBlocksAcross = width / pbi->config.blockWidth;
+    pbi->yBlocksDown = height / pbi->config.blockHeight;
+    pbi->yBlockCount = pbi->yBlocksAcross * pbi->yBlocksDown;
+    yBorderedBytes = pbi->config.yPitch * (height + 96);
+    yBytes = width * height;
+    pbi->blockCount = pbi->yBlockCount * 3 / 2;
+    pbi->uvBlockCount = pbi->yBlockCount / 4;
+    uvBorderedBytes = yBorderedBytes / 4;
+    uvBytes = yBytes / 4;
+    pbi->vPlaneOffset = yBytes + uvBytes;
+    pbi->vBorderedOffset = yBorderedBytes + uvBorderedBytes;
+    pbi->yPlaneBytes = yBytes;
+    pbi->uvPlaneBytes = uvBytes;
+    pbi->yBorderedBytes = yBorderedBytes;
+    pbi->uvBorderedBytes = uvBorderedBytes;
+    pbi->uPlaneOffset = yBytes;
+    pbi->uBorderedOffset = yBorderedBytes;
+    frameBytes = yBorderedBytes + 2 * uvBorderedBytes;
+    pbi->macroblockRows = height / 16 + 6 + (height % 16 != 0);
+    pbi->macroblockColumns = width / 16 + 6 + (width % 16 != 0);
+    pbi->macroblockCount = pbi->macroblockRows * pbi->macroblockColumns;
+    for (i = 0; i < 12; ++i) {
+        pbi->motionNeighborOffsets[i] = lbl_80608AC8[i][0] * pbi->macroblockColumns + lbl_80608AC8[i][1];
+    }
+    ChangePostProcConfiguration(pbi->postProc, &pbi->config);
+    if (!VP6_AllocateFragmentInfo(pbi)) {
+        return 0;
+    }
+    if (!VP6_AllocateFrameInfo(pbi, frameBytes)) {
+        VP6_DeleteFragmentInfo(pbi);
+        return 0;
+    }
+    if (pbi->unknownBuffer264 == 0 && pbi->outputWidth != 0 &&
+        (pbi->config.width != pbi->outputWidth || pbi->config.height != pbi->outputHeight)) {
+        pbi->unknownBuffer264Allocation = duck_malloc(
+            ((pbi->outputHeight + 32) * 3) * (pbi->outputWidth + 32) / 2 + 32, 0);
+        pbi->unknownBuffer264 = (unsigned char *)ALIGN32(pbi->unknownBuffer264Allocation);
+    }
+    return 1;
+}
+
 // VP6 samples the luma plane in eight-by-eight blocks.
 void VP6_InitialiseConfiguration(PB_INSTANCE *pbi)
 {
-    pbi->blockWidth = 8;
-    pbi->blockHeight = 8;
+    pbi->config.blockWidth = 8;
+    pbi->config.blockHeight = 8;
 }
