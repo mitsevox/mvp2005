@@ -1,12 +1,13 @@
 // device_cmn.cpp: libeaglSNz.a(device_cmn.o) in the FIFA 2005 and UEFA CL 04-05 maps; the file
 // name is theirs. The device's list of render targets, shared by every platform: making and
-// deleting screens and texture targets, and which target is current. In progress: the static
-// initializer (0x803D7ED4) and the global constructor that calls it (0x803D8208) stay in asm; the
-// object's .bss is not split.
+// deleting screens and texture targets, and which target is current. The object's .bss is not split.
 #include "eagl/device.h"
 
 using namespace EAGL;
 using namespace EAGLInternal;
+
+// Sets the log verbosity for the shared graphics device.
+VerbosityControl Device::sVerbosityControl(3);
 
 // Makes a new screen render target, adds it to the device's list and makes it current.
 RenderContext* Device::NewRenderContext() {

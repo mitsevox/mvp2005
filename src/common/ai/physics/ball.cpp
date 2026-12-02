@@ -1,6 +1,158 @@
 // ball.cpp: the baseball: its flight, bounces and spin (EA's C:/mvp2004/source/common/ai/physics/ball.cpp).
-// Only its tuning records are written so far.
+// Tuning records, the flight model, and the ball actor's controls and queries.
+// The actor constructor at 0x80187190 builds the flight object through 0x80195404. The actor
+// update call at 0x801873BC and event search call at 0x8018CDA4 link these groups across the
+// path references at 0x8018B9D8 and 0x8018E0CC. Placement here is provisional, with both inner edges open.
 #include "common/ai/physics/ball.h"
+#include "common/ai/scenes/scene.h"
+
+// Advances motion one frame through the animation client's update slot.
+void cBallActor::ClientSlot5()
+{
+    Unk8018D894(1.0f / 60.0f, 0);
+}
+
+// Stores the float supplied by the pitcher AI.
+void cBallActor::SetUnk4B0(float value)
+{
+    mUnk4B0 = value;
+}
+
+// Returns the integer setting at +0x4B4.
+int cBallActor::GetUnk4B4()
+{
+    return mUnk4B4;
+}
+
+// Stores the integer setting at +0x4B4.
+void cBallActor::SetUnk4B4(int value)
+{
+    mUnk4B4 = value;
+}
+
+// Returns the stored vector at +0xC04.
+COORD3 cBallActor::GetUnkC04()
+{
+    return mUnkC04;
+}
+
+// Whether scene time has yet to reach the saved threshold.
+bool cBallActor::Unk80188EF4()
+{
+    return mUnk4E8 > mScene->mFrameCount * (1.0f / 60.0f);
+}
+
+// Sets the scene-time threshold relative to the current frame.
+void cBallActor::SetUnk4E8(float seconds)
+{
+    mUnk4E8 = mScene->mFrameCount * (1.0f / 60.0f) + seconds;
+}
+
+// Time left in the flight model, held at zero once it has elapsed.
+float cBallActor::Unk8018A214()
+{
+    float remaining = mFlight->mUnk48 - mFlightTime;
+    if (remaining < 0.0f)
+        remaining = 0.0f;
+    return remaining;
+}
+
+// Identifies the pitch group the pitch-target code handles together.
+bool Unk8018AA44(int pitch)
+{
+    return pitch == 1 || pitch == 2 || pitch == 4 || pitch == 3 || pitch == 5 ||
+           pitch == 10 || pitch == 12 || pitch == 13 || pitch == 14;
+}
+
+// Whether the pitch is outside that group.
+bool Unk8018AA98(int pitch)
+{
+    return !Unk8018AA44(pitch);
+}
+
+// Returns the saved state flag in bit 21.
+bool cBallActor::Unk8018AD20()
+{
+    return (mFlags >> 21) & 1;
+}
+
+// State 1 and exits from state 1 to state 4 are subject to an extra test in scene mode 0.
+bool cBallActor::Unk8018AD2C()
+{
+    if (!(mUnk38C == 1 || (mUnk38C == 4 && mUnk390 == 1)))
+        return true;
+    if (mScene->mMode != 0)
+        return true;
+    return mUnk4C4 == 1;
+}
+
+// Returns the saved state flag in bit 22.
+bool cBallActor::Unk8018B648()
+{
+    return (mFlags >> 22) & 1;
+}
+
+// Supplies the stored launch angles in radians and launch speed.
+void cBallActor::GetLaunchParameters(float& azimuth, float& elevation, float& speed)
+{
+    azimuth = mLaunchAzimuth;
+    elevation = mLaunchElevation;
+    speed = mLaunchSpeed;
+}
+
+// Returns the first scalar in the flight model's auxiliary record.
+float cBallActor::Unk8018CBA4()
+{
+    return mFlight->mUnkAB4.mRecord.mData.mUnk00;
+}
+
+// The per-step call before attachment handling has no work in this build.
+void cBallActor::Unk8018D254()
+{
+}
+
+// Updates placement and leaves the world matrix to be rebuilt on the next use.
+void cBallActor::SetPosition(const COORD3& position)
+{
+    cSceneObject::SetPosition(position);
+}
+
+// Updates placement from three axes and invalidates the cached world matrix.
+void cBallActor::SetPosition(float x, float y, float z)
+{
+    cSceneObject::SetPosition(x, y, z);
+}
+
+// Runs the ball update for scene mode 7 only.
+void cBallActor::Unk8018E8C4()
+{
+    if (mScene->mMode == 7)
+        Unk8018E4CC();
+}
+
+// Stores the integer supplied by the pitcher AI.
+void cBallActor::SetUnk394(int value)
+{
+    mUnk394 = value;
+}
+
+// Returns the stored scalar read by batter and animation code.
+float cBallActor::GetUnk41C()
+{
+    return mUnk41C;
+}
+
+// Queries the predicted path for a plane crossing and writes the point and time.
+int cBallActor::FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time)
+{
+    return mFlight->FindPlaneCrossing(plane, position, time);
+}
+
+// Clears the secondary state word on the ball reset path.
+void cBallActor::ClearUnkBF8()
+{
+    mUnkBF8 = 0;
+}
 
 cBall::cBall() : cTunables(0x0F245603) {}
 
@@ -53,6 +205,25 @@ cTunables* cBallTunables::Create()
     return new (gMainHeap) cBallTunables;
 }
 
+// The starting values depend on the kind carried by the flight state.
+cBallFlightUnkRecord::cBallFlightUnkRecord(int kind) : mKind(kind)
+{
+    switch (kind) {
+    case 1:
+    case 2:
+        mData.mUnk00 = -1.0f;
+        break;
+    case 3:
+        mData.mUnk00 = -1.0f;
+        mData.mUnk04 = gZeroCoord3;
+        mData.mUnk10 = -1.0f;
+        mData.mUnk14 = gZeroCoord3;
+        mData.mUnk24 = 0;
+        mData.mUnk20 = -1.0f;
+        break;
+    }
+}
+
 cBallState::cBallState() : mEntries(0)
 {
 }
@@ -76,10 +247,66 @@ void cBallState::Reset(cBallFlight* flight)
     mUnk68 = 0;
     mUnk6C = 0;
     mUnk60 = 0.0f;
-    mUnk74 = 0;
+    mEventCount = 0;
     mFlight = flight;
     mEntries = flight->mEntries;
     mUnk70 = 0;
+}
+
+// Finds the first entry at or after the requested time.
+const cBallFlightEntry* cBallState::FindNextEvent(float time)
+{
+    const cBallFlightEntry* entries = mEntries;
+    if (!entries)
+        return 0;
+    for (int i = 0; i < mEventCount; ++i) {
+        if (time <= entries[i].mTime)
+            return &entries[i];
+    }
+    return 0;
+}
+
+// The next timestamp matching the requested category, or -1 when none qualifies.
+float cBallState::FindNextEventTime(float time, int kind)
+{
+    const cBallFlightEntry* entries = mEntries;
+    if (!entries)
+        return -1.0f;
+    for (int i = 0; i < mEventCount; ++i) {
+        if (time > entries[i].mTime)
+            continue;
+        if (entries[i].mKind == kind)
+            return entries[i].mTime;
+    }
+    return -1.0f;
+}
+
+// Finds the latest chronological entry strictly before the requested time.
+const cBallFlightEntry* cBallState::FindPreviousEvent(float time)
+{
+    const cBallFlightEntry* entries = mEntries;
+    if (!entries)
+        return 0;
+    for (int i = mEventCount - 1; i >= 0; --i) {
+        if (time > entries[i].mTime)
+            return &entries[i];
+    }
+    return 0;
+}
+
+// The previous timestamp matching the requested category, or -1 when none qualifies.
+float cBallState::FindPreviousEventTime(float time, int kind)
+{
+    const cBallFlightEntry* entries = mEntries;
+    if (!entries)
+        return -1.0f;
+    for (int i = mEventCount - 1; i >= 0; --i) {
+        if (time <= entries[i].mTime)
+            continue;
+        if (entries[i].mKind == kind)
+            return entries[i].mTime;
+    }
+    return -1.0f;
 }
 
 cBallFlight::cBallFlight(cAnimActor* actor, int mode)
