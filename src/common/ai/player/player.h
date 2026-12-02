@@ -528,6 +528,11 @@ public:
     virtual ~cLibNode();
     virtual void Slot2();
 
+    void DetachLinks();
+    void ClearLinks();
+    void RemoveIncomingLink(int index);
+    void RemoveOutgoingLink(int index);
+
     // Unknown; cPlayer's Init calls it with (0.0f, 0, 0) on each node it holds (0x803814A4).
     void Unk803814A4(float, int, int);
 

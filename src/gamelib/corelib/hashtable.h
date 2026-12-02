@@ -12,7 +12,6 @@ public:
     void RemoveAt(int index);
     void Remove(const char* name);
     void Remove(unsigned int hash);
-    void SetEntry(int first, int second, unsigned int hash);
     void SetEntry(int first, int second, const char* name, int length);
     void GetValues(int& first, int& second, int index);
     void SetValues(int first, int second, int index);
@@ -25,7 +24,6 @@ public:
     int GetFirstValue(unsigned int hash);
     int GetFirstValue(const char* name, int length);
     int GetFirstValueAt(int index);
-    void AppendUnsorted(int first, int second, unsigned int hash);
     void SortEntries();
 
 private:
