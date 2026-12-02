@@ -8,6 +8,9 @@ class Locale {
 public:
     static void SetLocaleGetStrCallback(char* (*callback)(int));
     static int GetWstrLength(const unsigned short* text);
+
+private:
+    static char* (*gLocaleCallback)(int);
 };
 
 }

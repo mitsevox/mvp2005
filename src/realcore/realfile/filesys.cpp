@@ -6,7 +6,7 @@
 
 extern "C" void REAL_abortmessage(const char* message, ...);
 
-extern OSMutex lbl_806ADE74;
+extern OSMutex FileMutex;
 
 // Reports a missing allocation callback before the file system allocates a buffer.
 void* DefaultFILE_malloc(const char*, int, int) {
@@ -43,15 +43,15 @@ void iFILE_delbigclosecallback(int op, int, void* data) {
 }
 
 // Clears a command slot while holding the queue mutex so it can be reused.
-void ReleaseOperation(FILEOPERATION_def* operation) {
-    OSLockMutex(&lbl_806ADE74);
+static void freeop(FILEOPERATION_def* operation) {
+    OSLockMutex(&FileMutex);
     MEM_fill(operation, 0, sizeof(FILEOPERATION_def));
-    OSUnlockMutex(&lbl_806ADE74);
+    OSUnlockMutex(&FileMutex);
 }
 
 // Clears a file handle while holding the queue mutex so it can be reused.
-void ReleaseHandle(HANDLE_def* handle) {
-    OSLockMutex(&lbl_806ADE74);
+static void freehandle(HANDLE_def* handle) {
+    OSLockMutex(&FileMutex);
     MEM_fill(handle, 0, sizeof(HANDLE_def));
-    OSUnlockMutex(&lbl_806ADE74);
+    OSUnlockMutex(&FileMutex);
 }

@@ -25,14 +25,14 @@ extern "C" void LOCALE_setstate(void* locale, LOCALESTATE state, unsigned short 
 }
 
 // Orders a native string ID against an encoded locale index record.
-static int comparesid(const void* id, const void* element) {
+static int compare(const void* id, const void* element) {
     return *(const unsigned short*)id - ReadLocale16(((const LOCALE_INDEX_ENTRY*)element)->id);
 }
 
 // Resolves a stable string ID through the optional index. A missing ID returns -1.
 static int getstringidbyindex(unsigned short id, const LOCALE_INDEX* index) {
     const LOCALE_INDEX_ENTRY* entry = (const LOCALE_INDEX_ENTRY*)bsearch(
-        &id, index->entries, ReadLocale32(index->entryCount), sizeof(LOCALE_INDEX_ENTRY), comparesid);
+        &id, index->entries, ReadLocale32(index->entryCount), sizeof(LOCALE_INDEX_ENTRY), compare);
     if (entry) {
         return ReadLocale16(entry->stringIndex);
     }

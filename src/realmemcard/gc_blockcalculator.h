@@ -36,7 +36,7 @@ private:
     unsigned int mBlocks;
     unsigned int mFileCount;
     unsigned int mSectorSize;
-    unsigned int mUnk14; // Meaning of the word set on the first file is unresolved.
+    unsigned int mUnk14; // Meaning of the word set when a file is added is unresolved.
 };
 
 }

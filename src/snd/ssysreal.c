@@ -2,11 +2,12 @@
 #include "snd/cmn/sndcmn.h"
 
 extern "C" {
-int fn_80400C1C(int (*task)(int, int), int interval, int flags);
-void fn_803B3E88();
+void SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay);
 void REAL_addexit(void (*callback)());
 extern int lbl_80625460;
 }
+
+void SNDREAL_exithandler();
 
 // Services sound clients on each REAL system task invocation.
 int SNDREAL_systemtask(int, int) {
@@ -22,9 +23,9 @@ void SNDREAL_abortmsg(char *) {
 extern "C" int SNDSYS_vectortoreal() {
     sndgs.sso.vec.abortmsg = SNDREAL_abortmsg;
     if (!lbl_80625460) {
-        fn_80400C1C(SNDREAL_systemtask, 0, 1);
+        SYNCTASK_add(SNDREAL_systemtask, 0, 1);
         lbl_80625460 = 1;
     }
-    REAL_addexit(fn_803B3E88);
+    REAL_addexit(SNDREAL_exithandler);
     return 0;
 }

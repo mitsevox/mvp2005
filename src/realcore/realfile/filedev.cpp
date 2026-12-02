@@ -10,17 +10,17 @@ int PCwrite(int fd, const void* buffer, unsigned int size);
 void PCinit();
 }
 
-extern OSThread lbl_806B5F20;
-extern OSMessageQueue lbl_806B8238;
-extern void* lbl_806B8258[32];
+extern OSThread ReadFileThread;
+extern OSMessageQueue ReadFileThreadMsgQ;
+extern void* ReadFileThreadMsgData[32];
 extern void* ReadFileThreadFunc(void* arg);
 
 // Starts the asynchronous file reader and initializes access to host files.
 void initfiledev() {
-    OSCreateThread(&lbl_806B5F20, ReadFileThreadFunc, 0, lbl_806EEAAC + lbl_806EEAA8,
+    OSCreateThread(&ReadFileThread, ReadFileThreadFunc, 0, lbl_806EEAAC + lbl_806EEAA8,
                    lbl_806EEAA8, 2, OS_THREAD_ATTR_DETACH);
-    OSInitMessageQueue(&lbl_806B8238, lbl_806B8258, 32);
-    OSResumeThread(&lbl_806B5F20);
+    OSInitMessageQueue(&ReadFileThreadMsgQ, ReadFileThreadMsgData, 32);
+    OSResumeThread(&ReadFileThread);
     PCinit();
 }
 

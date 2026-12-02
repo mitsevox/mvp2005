@@ -8,7 +8,7 @@ int madbitcount;
 static int deltatable[64];
 
 // Decode a signed DC delta and consume the codeword that produced it.
-int getdelta()
+static int getdelta()
 {
     int code = deltatable[madshiftreg >> 26];
     discardbits(code & 0xff);

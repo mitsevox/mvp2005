@@ -1,7 +1,7 @@
 // Both SN maps place this status query in sststat.o. The following split remains provisional.
 #include "snd/cmn/sndcmn.h"
 
-extern "C" unsigned int fn_803FE914(STREAMHANDLE streamhandle);
+extern "C" unsigned int STREAM_gettable(STREAMHANDLE streamhandle);
 
 // Reports queued requests and buffered milliseconds for the current stream request.
 int SNDSTRM_status(int sndstreamhandle, SNDSTREAMSTATUS *psss) {
@@ -22,7 +22,7 @@ int SNDSTRM_status(int sndstreamhandle, SNDSTREAMSTATUS *psss) {
             if (!psss->timebuffered) {
                 request = SNDSTRMI_getrequestptr(psss->currentrequest);
                 if (request->avgdatarate) {
-                    unsigned int bytes = fn_803FE914(stream->streamhandle);
+                    unsigned int bytes = STREAM_gettable(stream->streamhandle);
                     if (bytes > 4000000) {
                         bytes = 4000000;
                     }

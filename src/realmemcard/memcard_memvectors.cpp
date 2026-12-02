@@ -2,16 +2,16 @@
 
 namespace Realmc {
 
-static EA::Allocator::IAllocator* sAllocator = 0;
+static EA::Allocator::IAllocator* gAllocator = 0;
 
 // Installs the game allocator used for memory-card work buffers.
 void SetMemAllocator(EA::Allocator::IAllocator* allocator) {
-    sAllocator = allocator;
+    gAllocator = allocator;
 }
 
 // Returns a memory-card work buffer to the installed allocator.
 void FreeMemSize(void* memory, int size) {
-    sAllocator->Free(memory, size);
+    gAllocator->Free(memory, size);
 }
 
 }

@@ -324,8 +324,9 @@ assumed to be the same (the `compiler` row for `rcmp` has the details):
 rcmpbase.cpp's static object, `fn_8038E7B8`, into the file's static init (`bl` at 0x8038EBA4).
 
 **EA SND (2026-12-01):** the flags come from the nfsmw import, whose 16 files compile byte-exact
-with `cflags_snd`. The 55 SND files split from the maps on 2026-12-01 are assumed to share them
-(the `compiler` row for `snd`); none of them has been compiled yet.
+with `cflags_snd`. The map-split stream, mixer, and system units reconstructed so far use the
+same flags (the `compiler` row for `snd`). The remaining map-split files use that profile
+as a working hypothesis.
 
 **realmemcard and spch (2026-12-01, EA's memory card library `librealmemcardz.a` and speech
 library `libspchz.a`, each its own package):** the functions small enough to try settle only small
