@@ -11893,3 +11893,106 @@ function	0x8016F71C	0x8016F728	GetTypeId__12cGosubRandom	target	exact	exact	Orig
 data	0x8065E530	0x8065E5A8	_vt.12cGosubRandom	target	exact	exact	Existing 0x78-byte virtual table and all address words retain their storage and extent.
 data	0x8065E5A8	0x8065E620	_vt.25cGeneralScriptConditional	target	exact	exact	Existing 0x78-byte virtual table and all address words retain their storage and extent.
 data	0x8065E968	0x8065E9E0	_vt.23cActorScriptConditional	target	exact	exact	Existing 0x78-byte virtual table and all address words retain their storage and extent.
+type	-	-	cScriptIdleGoal	target	-	-	T1 (E1). Table 0x8065E170 name slot returns the retail literal "cScriptIdleGoal" at 0x805C810C. The adjacent key getter returns 0x257FB23E. Factory 0x80154844 requests size 0x14 and calls 0x80154620.
+name	0x8065E170	-	_vt.15cScriptIdleGoal	inferred	-	-	T2 (E6). SN C++ vtable spelling for the target class name. Constructor 0x80154620 installs this table.
+data	0x8065E170	0x8065E1E8	_vt.15cScriptIdleGoal	target	exact	exact	The existing 0x78-byte table. Its overrides are 0x8016F924, 0x80154664, 0x8016F954, 0x8016F960, 0x80154844, 0x8015477C, 0x801547AC. The original data extent and bytes remain in place.
+field	-	-	cScriptIdleGoal::mUrgency	inferred	-	-	T3 (E6). +0x04. 0x80154790 supplies its address to the settings helper and 0x801547FC loads the resulting word into the idle goal.
+field	-	-	cScriptIdleGoal::mIntensity	inferred	-	-	T3 (E6). +0x08. 0x80154794 supplies its address to the settings helper and 0x8015480C loads the resulting word into the idle goal.
+field	-	-	cScriptIdleGoal::mAccuracy	inferred	-	-	T3 (E6). +0x0C. 0x8015478C supplies its address to the settings helper and 0x80154814 forwards the resulting word to the idle goal.
+field	-	-	cScriptIdleGoal::mStyle	inferred	-	-	T3 (E6). +0x10. 0x8015475C supplies its address for the Style choice and 0x8015481C reads it for the idle goal.
+name	0x80154620	-	__15cScriptIdleGoal	inferred	-	-	T2 (E6). Class constructor spelling. Factory 0x80154844 calls this routine, which passes the class key to cTunables and installs 0x8065E170.
+function	0x80154620	0x80154664	__15cScriptIdleGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016F924	-	_._15cScriptIdleGoal	inferred	-	-	T2 (E6). Slot +0x0C of 0x8065E170 installs the command base table and calls the cTunables destructor.
+function	0x8016F924	0x8016F954	_._15cScriptIdleGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80154664	-	Register__15cScriptIdleGoal	inferred	-	-	T3 (E6). Registration hook at 0x8065E170 +0x14. 0x801546A8, 0x801546E0 and 0x80154718 register the shared Urgency, Intensity and Accuracy words. 0x80154764 registers Style on the receiver.
+function	0x80154664	0x8015477C	Register__15cScriptIdleGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016F954	-	GetName__15cScriptIdleGoal	inferred	-	-	T3 (E6). The inherited name getter at 0x8065E170 +0x1C returns the retail class literal at 0x805C810C.
+function	0x8016F954	0x8016F960	GetName__15cScriptIdleGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016F960	-	GetTypeId__15cScriptIdleGoal	inferred	-	-	T3 (E6). The inherited type getter at 0x8065E170 +0x24 returns 0x257FB23E.
+function	0x8016F960	0x8016F96C	GetTypeId__15cScriptIdleGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80154844	-	Create__15cScriptIdleGoal	inferred	-	-	T3 (E6). Factory hook at 0x8065E170 +0x2C. Allocates 0x14 bytes on the main heap and transfers them to 0x80154620.
+function	0x80154844	0x80154874	Create__15cScriptIdleGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8015477C	-	Slot8__15cScriptIdleGoal	inferred	-	-	T3 (E6). Canonical tuning hook at 0x8065E170 +0x44. 0x8015478C..0x80154798 pass three field addresses to the idle goal settings converter. The body remains in original assembly. The original semantic name remains unresolved.
+function	0x8015477C	0x801547AC	Slot8__15cScriptIdleGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x801547AC	-	Begin__15cScriptIdleGoalP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Script entry hook at 0x8065E170 +0x5C. The dispatcher at 0x801514C4 passes the playback context, track, and three floats. Original body retained.
+function	0x801547AC	0x80154844	Begin__15cScriptIdleGoalP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+type	-	-	cScriptReachGoal	target	-	-	T1 (E1). Table 0x8065E0F8 name slot returns the retail literal "cScriptReachGoal" at 0x805C8320. The adjacent key getter returns 0x88EC4E63. Factory 0x80154C9C requests size 0x28 and calls 0x80154874.
+name	0x8065E0F8	-	_vt.16cScriptReachGoal	inferred	-	-	T2 (E6). SN C++ vtable spelling for the target class name. Constructor 0x80154874 installs this table.
+data	0x8065E0F8	0x8065E170	_vt.16cScriptReachGoal	target	exact	exact	The existing 0x78-byte table. Its overrides are 0x8016F96C, 0x801548DC, 0x8016F99C, 0x8016F9A8, 0x80154C9C, 0x80154AF8, 0x80154B24. The original data extent and bytes remain in place.
+field	-	-	cScriptReachGoal::mDestination	inferred	-	-	T3 (E6). +0x04. 0x80154918, 0x80154938 and 0x80154958 register consecutive X/Y/Z floats at +0x04, +0x08 and +0x0C. 0x80154B08 clears the middle component.
+field	-	-	cScriptReachGoal::mRotation	inferred	-	-	T3 (E6). +0x10. 0x80154A6C registers Rotation at +0x10 with the -360,360,.1 range.
+field	-	-	cScriptReachGoal::mStyle	inferred	-	-	T3 (E6). +0x14. 0x80154AC0 registers the Style enumeration at +0x14.
+field	-	-	cScriptReachGoal::mBaseDestination	inferred	-	-	T3 (E6). +0x18. 0x801549B8 registers BaseDest as a bool at +0x18.
+field	-	-	cScriptReachGoal::mBaseName	inferred	-	-	T3 (E6). +0x1C. 0x801549D8 registers Home,First,Second,Third at +0x1C and 0x80154AF8..0x80154B1C converts the stored choice.
+field	-	-	cScriptReachGoal::mSpecifySpeedIntensity	inferred	-	-	T3 (E6). +0x20. 0x80154A18 registers the speed override bool at +0x20.
+field	-	-	cScriptReachGoal::mSpeedIntensity	inferred	-	-	T3 (E6). +0x24. 0x80154A38 registers a speed-intensity float at +0x24.
+name	0x80154874	-	__16cScriptReachGoal	inferred	-	-	T2 (E6). Class constructor spelling. Factory 0x80154C9C calls this routine, which passes the class key to cTunables and installs 0x8065E0F8.
+function	0x80154874	0x801548DC	__16cScriptReachGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016F96C	-	_._16cScriptReachGoal	inferred	-	-	T2 (E6). Slot +0x0C of 0x8065E0F8 installs the command base table and calls the cTunables destructor.
+function	0x8016F96C	0x8016F99C	_._16cScriptReachGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x801548DC	-	Register__16cScriptReachGoal	inferred	-	-	T3 (E6). Registration hook at 0x8065E0F8 +0x14. 0x80154918 registers the first destination float, 0x801549D8 the base choices and 0x80154A38 the speed override value. Declaration only. The original registration body remains in assembly.
+function	0x801548DC	0x80154AF8	Register__16cScriptReachGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016F99C	-	GetName__16cScriptReachGoal	inferred	-	-	T3 (E6). The inherited name getter at 0x8065E0F8 +0x1C returns the retail class literal at 0x805C8320.
+function	0x8016F99C	0x8016F9A8	GetName__16cScriptReachGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016F9A8	-	GetTypeId__16cScriptReachGoal	inferred	-	-	T3 (E6). The inherited type getter at 0x8065E0F8 +0x24 returns 0x88EC4E63.
+function	0x8016F9A8	0x8016F9B4	GetTypeId__16cScriptReachGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80154C9C	-	Create__16cScriptReachGoal	inferred	-	-	T3 (E6). Factory hook at 0x8065E0F8 +0x2C. Allocates 0x28 bytes on the main heap and transfers them to 0x80154874.
+function	0x80154C9C	0x80154CCC	Create__16cScriptReachGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80154AF8	-	Slot8__16cScriptReachGoal	inferred	-	-	T3 (E6). Canonical tuning hook at 0x8065E0F8 +0x44. 0x80154B08 clears the vertical destination coordinate. 0x80154B04..0x80154B1C decrements the base index with wrap to three. The original semantic name remains unresolved.
+function	0x80154AF8	0x80154B24	Slot8__16cScriptReachGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80154B24	-	Begin__16cScriptReachGoalP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Script entry hook at 0x8065E0F8 +0x5C. The dispatcher at 0x801514C4 passes the playback context, track, and three floats. Original body retained.
+function	0x80154B24	0x80154C9C	Begin__16cScriptReachGoalP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+type	-	-	cScriptRunGoal	target	-	-	T1 (E1). Table 0x8065E008 name slot returns the retail literal "cScriptRunGoal" at 0x805C8520. The adjacent key getter returns 0x710FFB15. Factory 0x801557A0 requests size 0x20 and calls 0x80155378.
+name	0x8065E008	-	_vt.14cScriptRunGoal	inferred	-	-	T2 (E6). SN C++ vtable spelling for the target class name. Constructor 0x80155378 installs this table.
+data	0x8065E008	0x8065E080	_vt.14cScriptRunGoal	target	exact	exact	The existing 0x78-byte table. Its overrides are 0x8016FA28, 0x801553D8, 0x8016FA58, 0x8016FA64, 0x801557A0, 0x80155590, 0x801555BC. The original data extent and bytes remain in place.
+field	-	-	cScriptRunGoal::mRunToDugout	inferred	-	-	T3 (E6). +0x04. 0x8015545C registers the RunToDugout flag at +0x04.
+field	-	-	cScriptRunGoal::mDestination	inferred	-	-	T3 (E6). +0x08. 0x8015549C, 0x801554B8 and 0x801554D4 register consecutive X/Y/Z floats at +0x08, +0x0C and +0x10. 0x801555A0 clears the middle component.
+field	-	-	cScriptRunGoal::mBaseDestination	inferred	-	-	T3 (E6). +0x14. 0x80155530 registers the bool within BaseDest at +0x14.
+field	-	-	cScriptRunGoal::mBaseName	inferred	-	-	T3 (E6). +0x18. 0x8015554C registers Home,First,Second,Third at +0x18 and 0x80155590..0x801555B4 converts the stored choice.
+field	-	-	cScriptRunGoal::mSpeedPercentage	inferred	-	-	T3 (E6). +0x1C. 0x8015541C registers SpeedPercentage at +0x1C as a float. Its constructor stores 1.0 at 0x801553B4.
+name	0x80155378	-	__14cScriptRunGoal	inferred	-	-	T2 (E6). Class constructor spelling. Factory 0x801557A0 calls this routine, which passes the class key to cTunables and installs 0x8065E008.
+function	0x80155378	0x801553D8	__14cScriptRunGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016FA28	-	_._14cScriptRunGoal	inferred	-	-	T2 (E6). Slot +0x0C of 0x8065E008 installs the command base table and calls the cTunables destructor.
+function	0x8016FA28	0x8016FA58	_._14cScriptRunGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x801553D8	-	Register__14cScriptRunGoal	inferred	-	-	T3 (E6). Registration hook at 0x8065E008 +0x14. 0x8015541C registers the speed fraction, 0x8015545C the dugout flag, and 0x8015554C the base choices. Declaration only. The original registration body remains in assembly.
+function	0x801553D8	0x80155590	Register__14cScriptRunGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016FA58	-	GetName__14cScriptRunGoal	inferred	-	-	T3 (E6). The inherited name getter at 0x8065E008 +0x1C returns the retail class literal at 0x805C8520.
+function	0x8016FA58	0x8016FA64	GetName__14cScriptRunGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016FA64	-	GetTypeId__14cScriptRunGoal	inferred	-	-	T3 (E6). The inherited type getter at 0x8065E008 +0x24 returns 0x710FFB15.
+function	0x8016FA64	0x8016FA70	GetTypeId__14cScriptRunGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x801557A0	-	Create__14cScriptRunGoal	inferred	-	-	T3 (E6). Factory hook at 0x8065E008 +0x2C. Allocates 0x20 bytes on the main heap and transfers them to 0x80155378.
+function	0x801557A0	0x801557D0	Create__14cScriptRunGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80155590	-	Slot8__14cScriptRunGoal	inferred	-	-	T3 (E6). Canonical tuning hook at 0x8065E008 +0x44. 0x801555A0 clears the vertical destination coordinate. 0x8015559C..0x801555B4 decrements the base index with wrap to three. The original semantic name remains unresolved.
+function	0x80155590	0x801555BC	Slot8__14cScriptRunGoal	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x801555BC	-	Begin__14cScriptRunGoalP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Script entry hook at 0x8065E008 +0x5C. The dispatcher at 0x801514C4 passes the playback context, track, and three floats. Original body retained.
+function	0x801555BC	0x801556A4	Begin__14cScriptRunGoalP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+type	-	-	cTeleportActor	target	-	-	T1 (E1). Table 0x8065DC48 name slot returns the retail literal "cTeleportActor" at 0x805C8870. The adjacent key getter returns 0xEE89A570. Factory 0x80156534 requests size 0x30 and calls 0x801561FC.
+name	0x8065DC48	-	_vt.14cTeleportActor	inferred	-	-	T2 (E6). SN C++ vtable spelling for the target class name. Constructor 0x801561FC installs this table.
+data	0x8065DC48	0x8065DCC0	_vt.14cTeleportActor	target	exact	exact	The existing 0x78-byte table. Its overrides are 0x8016FC6C, 0x80156274, 0x8016FC9C, 0x8016FCA8, 0x80156534, 0x801563FC, 0x80156400. The original data extent and bytes remain in place.
+field	-	-	cTeleportActor::mPad04	inferred	-	-	T4 (E6). guess: +0x04. The constructor leaves +0x04..+0x0B untouched. The first witnessed registration accesses +0x0C at 0x801562D0. The prefix contents are unresolved.
+field	-	-	cTeleportActor::mUseMarker	inferred	-	-	T3 (E6). +0x0C. 0x801562D0 registers UseMarker at +0x0C and the entry path tests this word at 0x80156450.
+field	-	-	cTeleportActor::mForceFlushAnimGoals	inferred	-	-	T3 (E6). +0x10. 0x801563C4 registers ForceFlushAnimGoals at +0x10 and 0x80156434..0x8015644C reads it before clearing the actor actions.
+field	-	-	cTeleportActor::mMarker	inferred	-	-	T3 (E6). +0x14. 0x801562B0 registers the cLocationObject hash at +0x14.
+field	-	-	cTeleportActor::mDestination	inferred	-	-	T3 (E6). +0x18. 0x801562FC, 0x80156318 and 0x80156334 register consecutive X/Y/Z floats at +0x18, +0x1C and +0x20. 0x8015650C passes the vector directly to the actor placement call.
+field	-	-	cTeleportActor::mRotation	inferred	-	-	T3 (E6). +0x24. 0x80156244..0x80156258 copies gZeroCoord3 to +0x24..+0x2F. 0x80156378 registers Rotation at +0x28 and 0x80156500 reads that Y component for heading.
+name	0x801561FC	-	__14cTeleportActor	inferred	-	-	T2 (E6). Class constructor spelling. Factory 0x80156534 calls this routine, which passes the class key to cTunables and installs 0x8065DC48.
+function	0x801561FC	0x80156274	__14cTeleportActor	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016FC6C	-	_._14cTeleportActor	inferred	-	-	T2 (E6). Slot +0x0C of 0x8065DC48 installs the command base table and calls the cTunables destructor.
+function	0x8016FC6C	0x8016FC9C	_._14cTeleportActor	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80156274	-	Register__14cTeleportActor	inferred	-	-	T3 (E6). Registration hook at 0x8065DC48 +0x14. 0x801562B0 registers the marker hash and 0x801563C4 registers the option to clear animation goals. Declaration only. The original registration body remains in assembly.
+function	0x80156274	0x801563FC	Register__14cTeleportActor	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016FC9C	-	GetName__14cTeleportActor	inferred	-	-	T3 (E6). The inherited name getter at 0x8065DC48 +0x1C returns the retail class literal at 0x805C8870.
+function	0x8016FC9C	0x8016FCA8	GetName__14cTeleportActor	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x8016FCA8	-	GetTypeId__14cTeleportActor	inferred	-	-	T3 (E6). The inherited type getter at 0x8065DC48 +0x24 returns 0xEE89A570.
+function	0x8016FCA8	0x8016FCB4	GetTypeId__14cTeleportActor	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80156534	-	Create__14cTeleportActor	inferred	-	-	T3 (E6). Factory hook at 0x8065DC48 +0x2C. Allocates 0x30 bytes on the main heap and transfers them to 0x801561FC.
+function	0x80156534	0x80156564	Create__14cTeleportActor	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x801563FC	-	Slot8__14cTeleportActor	inferred	-	-	T3 (E6). Canonical tuning hook at 0x8065DC48 +0x44. The existing hook returns immediately at 0x801563FC. The command uses its position and heading settings directly at entry. The original semantic name remains unresolved.
+function	0x801563FC	0x80156400	Slot8__14cTeleportActor	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+name	0x80156400	-	Begin__14cTeleportActorP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Script entry hook at 0x8065DC48 +0x5C. The dispatcher at 0x801514C4 passes the playback context, track, and three floats. Original body retained.
+function	0x80156400	0x80156534	Begin__14cTeleportActorP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent from the script unity object. The entry and linked target bytes retain their positions.
+type	0x8068B870	-	lbl_8068B870 for script goal settings	inferred	-	-	T3 (E6). 0x801546A8 registers this signed word for the idle urgency enumeration. 0x801515AC loads it to select the urgency setting. Original symbol and storage are preserved.
+type	0x8068B874	-	lbl_8068B874 for script goal settings	inferred	-	-	T3 (E6). 0x801546E0 registers this signed word for the idle intensity enumeration. 0x801515F0 and 0x801515F4 load it for the settings conversion. Original symbol and storage are preserved.
+type	0x8068B878	-	lbl_8068B878 for script goal settings	inferred	-	-	T3 (E6). 0x80154718 registers this signed word for the idle accuracy enumeration. The final switch in 0x801515AC converts that choice. Original symbol and storage are preserved.
+source-form	0x80154874	0x801548DC	cScriptReachGoal initializes registered fields in declaration order	inferred	-	-	Grouping the speed and rotation assignments before the base settings reaches 22 of 26 target instructions. Declaration order gives the target store scheduling; an initializer list in the same order also reaches 26 of 26.
+source-form	0x80155378	0x801553D8	cScriptRunGoal defaults to full speed then clears alternative destinations	inferred	-	-	Starting with speed and the base selection reaches 23 of 24 target instructions, scheduling the base flag early. Starting with full speed followed by the two alternative destination flags and base selection gives the target store order.
