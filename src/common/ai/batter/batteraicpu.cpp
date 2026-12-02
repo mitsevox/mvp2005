@@ -2,7 +2,7 @@
 // Name: EA's path string "/mvp2004/source/common/ai/batter/batteraicpu.cpp" (the asserts'
 // __FILE__). Built inside batter_all.cpp. In progress: only parts of the CPU decisions and their
 // tuning and state are written. cBatterTunable follows the last function with this file's asserts (0x801D6D30) and the
-// CPU batter's helpers after it.
+// CPU batter's helpers after it. EA's random-call line numbers are set with #line.
 // Its two static members are defined with the object's data, which is not split yet: sClassName
 // (0x8061CBF8, "cBatterTunable") and sNameHash (0x8068C41C), which the object's static initializer
 // sets to HashString("batterai", 0).
@@ -12,6 +12,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -65,6 +66,16 @@ bool cBatterAICPU::IsPitchTargetNearCenter()
     if (x >= 1.0f || !(y < 1.0f))
         return false;
     return true;
+}
+
+// Draws the first CPU swing factor between 0.7 and 1.0 and clears the second.
+void cBatterAICPU::Unk801D34E4()
+{
+    cScene* scene = mScene;
+    mUnk44.mUnkC =
+#line 1362 "/mvp2004/source/common/ai/batter/batteraicpu.cpp"
+        BatterInterpolate(0.7f, SampleBatterRandom(scene->mRandom, 1.0f, __FILE__, __LINE__), 1.0f);
+    mUnk44.mUnk10 = 0.0f;
 }
 
 // Starts the CPU timing state once the pitch prediction reaches its flight window.
@@ -168,6 +179,45 @@ void cBatterAICPU::Unk801D63A8()
     mUnk44.mUnk10 = 1.0f;
     float value = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
     mUnk44.mUnk4 = value;
+}
+
+// Sets both swing factors to 1 and adds the scaled timing adjustment to the base.
+void cBatterAICPU::Unk801D6404(int positive)
+{
+    mUnk44.mUnkC = mUnk44.mUnk10 = 1.0f;
+    mUnk44.mUnk8 = mUnk44.mUnk0 = 1;
+    float adjustment = mBatterAI->Unk801CF740();
+    float base = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
+    float scale;
+    if (positive)
+        scale = 1.0f;
+    else
+        scale = -0.9f;
+    mUnk44.mUnk4 = base + adjustment * scale;
+}
+
+// Sets both swing factors to 1 and uses the alternate timing scale.
+void cBatterAICPU::Unk801D64A0(int positive)
+{
+    mUnk44.mUnk10 = mUnk44.mUnk0 = 1;
+    mUnk44.mUnkC = mUnk44.mUnk8 = 1;
+    float adjustment = mBatterAI->Unk801CF740();
+    float base = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
+    float scale = positive ? 0.5f : -0.8f;
+    mUnk44.mUnk4 = base + adjustment * scale;
+}
+
+// Draws the swing timing scale from -1.25 to 1.25 before applying the adjustment.
+void cBatterAICPU::Unk801D66C8()
+{
+    mUnk44.mUnkC = mUnk44.mUnk10 = 1.0f;
+    mUnk44.mUnk0 = 1;
+    mUnk44.mUnk8 = 0;
+    float adjustment = mBatterAI->Unk801CF740();
+    float base = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
+    mUnk44.mUnk4 = base + adjustment *
+#line 2609
+        BatterInterpolate(-1.25f, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), 1.25f);
 }
 
 // Clears mUnk44's first and third words.

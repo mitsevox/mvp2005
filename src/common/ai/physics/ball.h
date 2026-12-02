@@ -314,7 +314,9 @@ public:
     char mPad408[0x10];     // 0x408 layout unknown
     float mUnk418;          // 0x418 added to the final entry's scalar
     float mUnk41C;          // 0x41C read by ball, batter, and animation code
-    char mPad420[0x28];     // 0x420 layout unknown
+    char mPad420[0x18];     // 0x420 layout unknown
+    float mUnk438;          // 0x438 scale used for the horizontal batting adjustment
+    char mPad43C[0xC];      // 0x43C layout unknown
     cBallFlight* mFlight;   // 0x448 the actor's flight model
     cScene* mScene;         // 0x44C the containing scene
     char mPad450[0x54];     // 0x450 layout unknown

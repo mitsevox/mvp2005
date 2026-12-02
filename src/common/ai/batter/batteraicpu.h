@@ -89,6 +89,10 @@ public:
     void Unk801D5F2C();
     void Unk801D63A8();
     void Unk801D67CC();
+    void Unk801D6404(int positive);
+    void Unk801D64A0(int positive);
+    void Unk801D66C8();
+    void Unk801D34E4();
     void Update();
     void Unk801D5CBC();
     void Unk801D5D00();     // not yet read

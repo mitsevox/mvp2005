@@ -11,6 +11,7 @@
 
 class cScene;
 class cPlayer;
+class cAIManager;
 
 // A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), set up by Reset: nine entries,
 // each with two ints and a box given by two corners, looked up by a key from 2 to 10. In progress:
@@ -101,23 +102,29 @@ public:
 // batter through mCPU and reads the game's situation from mScene.
 class cBatterAI : public cAIBase {
 public:
-    char mPad4[4];          // 0x004 the AI manager
+    cAIManager* mAIManager; // 0x004 the AI manager
     cBatterAIUnk8 mUnk8;    // 0x008
     cBatterAIUnkE0 mUnkE0;  // 0x0E0
     char mPad120[4];        // 0x120 a member built by fn_8035B200, layout not yet read
     int mUnk124;            // 0x124 compared with 2
     int mUnk128;            // 0x128 compared with 5 (fn_801C8790, the signature chooser)
-    char mPad12C[0x10];     // 0x12C layout not yet read
+    char mPad12C[4];       // 0x12C layout not yet read
+    int mUnk130;            // 0x130 selects the batting draw
+    char mPad134[8];        // 0x134 layout not yet read
     float mUnk13C;          // 0x13C first component before choosing its sign
     float mUnk140;          // 0x140 second component
     float mUnk144;          // 0x144 a value Unk801C3E28 sorts as at least 1, at most -1 or between
     char mPad148[8];        // 0x148 layout not yet read
     COORD2 mUnk150;         // 0x150 Unk801CB344 clears it
-    char mPad158[0x50];     // 0x158 layout not yet read
+    char mPad158[0x28];     // 0x158 layout not yet read
+    float mUnk180;          // 0x180 scene time used for the velocity sample
+    char mPad184[0x24];     // 0x184 layout not yet read
     int mUnk1A8;            // 0x1A8 fn_801CD2CC acts on it: 0 to 3, or 4
     char mPad1AC[0x20];     // 0x1AC layout not yet read
     int mUnk1CC;            // 0x1CC Unk801CE9CC sets 1
-    char mPad1D0[0xC];      // 0x1D0 layout not yet read
+    float mUnk1D0;          // 0x1D0 compared with mUnk140
+    float mUnk1D4;          // 0x1D4 compared with mUnk140
+    char mPad1D8[4];        // 0x1D8 layout not yet read
     float mUnk1DC;          // 0x1DC Unk801C8154 tests whether it is above 0
     char mPad1E0[0x14];     // 0x1E0 layout not yet read
     int mUnk1F4;            // 0x1F4 Unk801D0288 sets 1
@@ -139,6 +146,7 @@ public:
     // The AI manager's events, named for the manager function that sends them until the moment
     // each marks is known.
     void OnEvent8017AFA0();
+    void Unk801C20CC();
     void OnEvent8017B4A0(int unused);
     void OnEvent8017B4F8();
     void OnEvent8017B5F4(int flag);
@@ -150,6 +158,7 @@ public:
     void Unk801CF1BC();
     void Unk801C2284();
     void Unk801C3330();
+    float Unk801C3370();
     void Unk801C33B0(COORD3* a, COORD3* b);
     COORD3 Unk801C342C();
     COORD3 Unk801C34D0();
@@ -176,6 +185,30 @@ public:
     float Unk801CF8CC(float value);
     // Unread; named for its caller Unk801C5D20.
     COORD3 Unk801C5C70(const COORD3* a, const COORD3* b);
+    COORD3 GetBallVelocityAtSwingTime();
+    bool IsBatterNearPoint();
+    float GetClampedPitchEffectiveness();
+    float GetPitchAccuracyAdjustment();
+    float Unk801CC578();
+    float Unk801CC648();
+    bool Unk801C8974();
+    float Unk801C8A04();
+    float Unk801C8AC0();
+    float Unk801C8B7C();
+    float Unk801C8C38();
+    float Unk801C8CF4();
+    float Unk801C8EFC();
+    float Unk801C8DB0();
+    float Unk801C8FB8();
+    void Unk801C3D44(float* x, float* y);
+    float Unk801CD7F4();
+    float Unk801CD8D4();
+    bool IsAdjustedPitchInRange();
+    COORD2 GetAdjustedPitchTarget();
+    float Unk801C6FD8();
+    float Unk801CF740();
+    bool Unk801CF96C(float value, float* result);
+    void Unk801CFB28(float first, float second, float third);
     float Unk801C5D20(const COORD3* a, const COORD3* b);
     float Unk801CDA6C();
     float Unk801CDA78();

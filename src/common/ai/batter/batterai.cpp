@@ -1,14 +1,41 @@
 // batterai.cpp: cBatterAI, the batter's AI. Name: EA's path string
 // "/mvp2004/source/common/ai/batter/batterai.cpp" (the asserts' __FILE__). Built inside
 // batter_all.cpp (the batter object is one unit). In progress: the functions not yet written in
-// C stay in the linked assembly.
+// C stay in the linked assembly. EA's random-call line numbers are set with #line.
 #include <math.h>
 #include "common/ai/batter/batterai.h"
 #include "common/ai/player/player.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 #include "eagl/transform.h"
+
+// Timing overrides and batter data kept in the original object.
+extern float lbl_8068C4C4[];
+extern int lbl_8062036C;
+extern float lbl_80620370;
+
+// Draws a scaled random float from the scene generator.
+static inline float SampleBatterRandom(cRandomGenerator* generator, float top, const char* file, int line) {
+    return generator->Random(1000000, file, line) * top * 0.000001f;
+}
+
+// Blends the two swing values at the given fraction.
+static inline float BatterInterpolate(float low, float fraction, float high) {
+    return low + fraction * (high - low);
+}
+
+// Measures the magnitude after taking a single-precision component.
+static inline float BatterMagnitude(float value) {
+    return fabsf(value);
+}
+
+// Measures the horizontal length of a point in the playing field.
+static inline float BatterHorizontalLength(COORD3 point) {
+    return Sqrt(point.x * point.x + point.z * point.z);
+}
 
 // Frees the batter AI.
 cBatterAI::~cBatterAI() {
@@ -27,6 +54,15 @@ void cBatterAI::Update() {
 // The manager's event 0x8017AFA0: clears a word of mUnkE0.
 void cBatterAI::OnEvent8017AFA0() {
     mUnkE0.Unk801D7FCC();
+}
+
+// Disables the current batter's model pose in scene mode 3.
+void cBatterAI::Unk801C20CC() {
+    if (mScene->mMode == 3) {
+        cPlayer* batter = mScene->GetCurrentBatter();
+        if (batter)
+            batter->SetModelNoPose(1);
+    }
 }
 
 // The manager's event 0x8017B4A0: waits 2 seconds in state 7.
@@ -86,6 +122,11 @@ void cBatterAI::Unk801C3330() {
     mCPU.Unk801D6108();
 }
 
+// Returns the first float in the shared batting values for the scene update.
+float cBatterAI::Unk801C3370() {
+    return lbl_8068C4C4[0];
+}
+
 // Returns Unk801C34D0's point in a and Unk801C342C's in b (the AI manager and the runner code
 // call it).
 void cBatterAI::Unk801C33B0(COORD3* a, COORD3* b) {
@@ -110,6 +151,20 @@ float cBatterAI::Unk801C36AC() {
     const float offset = 2.0f;
     float value = Unk801C34F4();
     return value + offset;
+}
+
+// Scales the current point and the batter's signed horizontal adjustment for the chooser.
+void cBatterAI::Unk801C3D44(float* x, float* y) {
+    COORD2 point = mUnk150;
+    float adjustment = Unk801C34F4();
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter && batter->SceneSlot4())
+        adjustment = -adjustment;
+    const float verticalScale = 0.28f;
+    const float verticalOffset = 0.4f;
+    adjustment /= mScene->mBall->mUnk438;
+    *x = (point.x + adjustment) * 0.3f + 0.5f;
+    *y = point.y * verticalScale + verticalOffset;
 }
 
 // Sorts mUnk144: 0 when it is at least 1, 2 when it is at most -1, otherwise 1.
@@ -164,6 +219,32 @@ void cBatterAI::UpdateState5() {
     Unk801C4F98();
 }
 
+// Tests the ground distance from the current batter to the middle stored point.
+bool cBatterAI::IsBatterNearPoint() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (!batter)
+        return false;
+    const float radius = 180.0f;
+    const COORD3& position = batter->mPosition;
+    COORD3 point = Unk801C34D0();
+    COORD3 offset;
+    offset.x = position.x - point.x;
+    offset.y = position.y - point.y;
+    offset.z = position.z - point.z;
+    if (BatterHorizontalLength(offset) < radius)
+        return true;
+    return false;
+}
+
+// Samples the ball's velocity at the stored time, measured from the current frame.
+COORD3 cBatterAI::GetBallVelocityAtSwingTime() {
+    cBallActor* ball = mScene->mBall;
+    float time = mUnk180 - mScene->mFrameCount * (1.0f / 60.0f);
+    if (!(time >= 0.0f))
+        time = 0.0f;
+    return ball->Unk80189618(time);
+}
+
 // Reflects the incoming vector across the plane whose normal is b.
 COORD3 cBatterAI::Unk801C5C70(const COORD3* a, const COORD3* b) {
     float twiceDot = 2.0f * (b->x * a->x + b->y * a->y + b->z * a->z);
@@ -179,7 +260,7 @@ COORD3 cBatterAI::Unk801C5C70(const COORD3* a, const COORD3* b) {
 }
 
 // The heading, in degrees, of Unk801C5C70's vector for a and b: its x against its z.
-// fn_801C9D28 calls it with Unk801C5BD4's point and mUnk158.
+// fn_801C9D28 calls it with GetBallVelocityAtSwingTime's vector and mUnk158.
 float cBatterAI::Unk801C5D20(const COORD3* a, const COORD3* b) {
     COORD3 v = Unk801C5C70(a, b);
     float angle = atan2f(v.x, v.z);
@@ -195,6 +276,16 @@ float cBatterAI::SelectUnk6D2C(float value) {
     return Unk801C6BB0(value);
 }
 
+// Scales the second component according to its sign outside the central range.
+float cBatterAI::Unk801C6FD8() {
+    float value = mUnk140;
+    if (!(fabsf(value) >= 0.28f))
+        return 11.0f;
+    if (!(value >= 0.0f))
+        return fabsf(value) * -3.0f;
+    return value * 31.0f;
+}
+
 // Whether mUnk1DC is above 0; fn_801C8790 tests it.
 bool cBatterAI::Unk801C8154() {
     return mUnk1DC > 0.0f;
@@ -205,6 +296,107 @@ void cBatterAI::RotatePoint(COORD3& point, const COORD3& axis, float degrees) {
     EAGL::Transform rotation;
     rotation.BuildRotate(degrees, axis.x, axis.y, axis.z);
     rotation.TransformPoint(point, point);
+}
+
+// Chooses the upper half of a unit random draw.
+bool cBatterAI::Unk801C8974() {
+#line 4148 "/mvp2004/source/common/ai/batter/batterai.cpp"
+    return SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) > 0.5f;
+}
+
+// Draws a value between 44 and 52 for selection 3.
+float cBatterAI::Unk801C8A04() {
+    const float high = 52.0f;
+    const float low = 44.0f;
+#line 4192
+    return BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+}
+
+// Draws a value between 50 and 65 for the alternate selection 3.
+float cBatterAI::Unk801C8AC0() {
+    const float high = 65.0f;
+    const float low = 50.0f;
+#line 4199
+    return BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+}
+
+// Draws a value between 45 and 85 for selection 0.
+float cBatterAI::Unk801C8B7C() {
+    const float high = 85.0f;
+    const float low = 45.0f;
+#line 4206
+    return BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+}
+
+// Draws a value between 65 and 77.5 for the alternate selection 0.
+float cBatterAI::Unk801C8C38() {
+    const float high = 77.5f;
+    const float low = 65.0f;
+#line 4213
+    return BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+}
+
+// Draws a negative value between -45 and -35 for selection 2.
+float cBatterAI::Unk801C8CF4() {
+    const float high = 45.0f;
+    const float low = 35.0f;
+#line 4220
+    return -BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+}
+
+// Draws a negative value between -75.5 and -45 for selection 1.
+float cBatterAI::Unk801C8EFC() {
+    const float high = 75.5f;
+    const float low = 45.0f;
+#line 4242
+    return -BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+}
+
+// Draws a value between 85 and 88 and independently chooses its sign for selection 4.
+float cBatterAI::Unk801C8DB0() {
+    const float high = 85.0f;
+    const float low = 88.0f;
+#line 4227
+    float value = BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+#line 4229
+    if (!(SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) >= 0.5f))
+        value = -value;
+    return value;
+}
+
+// Selects the draw for the current batting choice.
+float cBatterAI::Unk801C8FB8() {
+    float result = 0.0f;
+    switch (mUnk130) {
+    case 0:
+        if (mUnk124 == 2 || mUnk128 == 5)
+            result = Unk801C8C38();
+        else
+            result = Unk801C8B7C();
+        break;
+    case 1:
+        result = Unk801C8EFC();
+        break;
+    case 2:
+        result = Unk801C8CF4();
+        break;
+    case 3:
+        if (mUnk124 == 2 || mUnk128 == 5)
+            result = Unk801C8AC0();
+        else
+            result = Unk801C8A04();
+        break;
+    case 4:
+        result = Unk801C8DB0();
+        break;
+    case 5:
+        result = 100.0f;
+        break;
+    default:
+        result = 100.0f;
+        break;
+    }
+    return result;
 }
 
 // Takes Unk801C8170's value and hands it to Unk801C7F38 and Unk801CB8B0; fn_801C8790 calls it
@@ -255,6 +447,46 @@ float cBatterAI::ReadBatterUnk8024F048() {
     return adjustment;
 }
 
+// Reads absolute pitch accuracy and adjusts its range if the meter missed the good band.
+float cBatterAI::GetPitchAccuracyAdjustment() {
+    float adjustment = BatterMagnitude(mAIManager->mPitcherAI->GetAccuracy());
+    adjustment = adjustment > 1.0f ? 1.0f : (adjustment >= 0.0f ? adjustment : 0.0f);
+    if (mAIManager->mPitcherAI->IsNotGoodAccuracy())
+        adjustment = BatterInterpolate(0.8f, adjustment, 1.0f);
+    return adjustment;
+}
+
+// Reads the pitcher's effectiveness and holds it to the 0 to 1 range.
+float cBatterAI::GetClampedPitchEffectiveness() {
+    float effectiveness = mAIManager->mPitcherAI->GetEffectiveness();
+    effectiveness = effectiveness > 1.0f ? 1.0f : (effectiveness >= 0.0f ? effectiveness : 0.0f);
+    return effectiveness;
+}
+
+// Scores the distance between the two components after holding both to [-1, 1].
+float cBatterAI::Unk801CC578() {
+    float first = mUnk1D4;
+    first = first > 1.0f ? 1.0f : (first >= -1.0f ? first : -1.0f);
+    float second = mUnk140;
+    second = second > 1.0f ? 1.0f : (second >= -1.0f ? second : -1.0f);
+    float score = BatterMagnitude(second - first);
+    score = 2.0f - score;
+    score *= 0.5f;
+    return score;
+}
+
+// Scores the first stored component against mUnk140 the same way.
+float cBatterAI::Unk801CC648() {
+    float first = mUnk1D0;
+    first = first > 1.0f ? 1.0f : (first >= -1.0f ? first : -1.0f);
+    float second = mUnk140;
+    second = second > 1.0f ? 1.0f : (second >= -1.0f ? second : -1.0f);
+    float score = BatterMagnitude(second - first);
+    score = 2.0f - score;
+    score *= 0.5f;
+    return score;
+}
+
 // Limits the player-record adjustment to the batting range, or returns zero without a batter.
 float cBatterAI::GetClampedBatterAdjustment() {
     float result = 0.0f;
@@ -276,7 +508,37 @@ float cBatterAI::GetBatterMaxX() {
     return !mScene->GetCurrentBatter()->SceneSlot4() ? 1.5f : 1.25f;
 }
 
-// The limits of a point's y: fn_801CDA84 counts a point below -1.3 or above 1.3 as outside.
+// Maps the oriented first component from [-1, 1] into [6, 84].
+float cBatterAI::Unk801CD7F4() {
+    const float low = 6.0f;
+    const float high = 84.0f;
+    float value = mUnk13C;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter && batter->SceneSlot4())
+        value = -value;
+    value = (value + 1.0f) * 0.5f;
+    value = value > 1.0f ? 1.0f : (value >= 0.0f ? value : 0.0f);
+    return low + value * (high - low);
+}
+
+// Applies the player's orientation and the ball's scale to the horizontal adjustment.
+float cBatterAI::Unk801CD8D4() {
+    cBallActor* ball = mScene->mBall;
+    float adjustment = Unk801CEB34();
+    if (mScene->GetCurrentBatter()->SceneSlot4())
+        adjustment = -adjustment;
+    return adjustment / ball->mUnk438;
+}
+
+// Subtracts the batter's horizontal adjustment from the pitcher's target.
+COORD2 cBatterAI::GetAdjustedPitchTarget() {
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
+    float adjustment = Unk801CD8D4();
+    target.x -= adjustment;
+    return target;
+}
+
+// IsAdjustedPitchInRange checks the y limits at -1.3 and 1.3.
 // The pitcher code (0x80233C4C) reads them too.
 float cBatterAI::Unk801CDA6C() {
     return -1.3f;
@@ -284,6 +546,21 @@ float cBatterAI::Unk801CDA6C() {
 
 float cBatterAI::Unk801CDA78() {
     return 1.3f;
+}
+
+// Checks the adjusted target against both limits on each axis when the ball is in state 2.
+bool cBatterAI::IsAdjustedPitchInRange() {
+    if (mScene->mBall->mUnk38C != 2)
+        return false;
+    COORD2 target = GetAdjustedPitchTarget();
+    bool outside = target.x >= GetBatterMaxX();
+    if (!(target.x > GetBatterMinX()))
+        outside = true;
+    if (!(target.y >= Unk801CDA6C()))
+        outside = true;
+    if (!(target.y <= Unk801CDA78()))
+        outside = true;
+    return !outside;
 }
 
 // Sets mUnk1CC; the player code (0x80245618) calls it on the AI manager's batter AI.
@@ -324,6 +601,43 @@ int cBatterAI::Unk801CEADC() {
     if (value > 1.0f)
         return 2;
     return 1;
+}
+
+// Compares the horizontal lengths of the stored point and the player's actor vector.
+float cBatterAI::Unk801CEB34() {
+    float difference = 0.0f;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter) {
+        float batterDistance = BatterHorizontalLength(batter->mVec320);
+        float storedDistance = BatterHorizontalLength(Unk801C34D0());
+        difference = storedDistance - batterDistance;
+    }
+    return difference;
+}
+
+// Evaluates the signed swing timing offset using the base value or its override.
+float cBatterAI::Unk801CF8CC(float value) {
+    const float positiveSlope = 1.0f / 30.0f;
+    const float negativeSlope = 1.0f / 120.0f;
+    float offset = 0.19f;
+    if (lbl_8062036C)
+        offset = lbl_80620370;
+    else
+        lbl_80620370 = offset;
+    offset = !(value >= 0.0f) ? offset + value * negativeSlope : offset + value * positiveSlope;
+    return offset;
+}
+
+// Applies the three converted inputs to the ball when they all have valid crossings.
+void cBatterAI::Unk801CFB28(float first, float second, float third) {
+    float firstResult;
+    float secondResult;
+    float thirdResult;
+    bool firstFound = Unk801CF96C(first, &firstResult);
+    bool secondFound = Unk801CF96C(second, &secondResult);
+    bool thirdFound = Unk801CF96C(third, &thirdResult);
+    if (firstFound && secondFound && thirdFound)
+        mScene->mBall->SetUnk4B8(1, firstResult, secondResult, thirdResult);
 }
 
 // Sets mUnk1F4; the player code (0x80245568) calls it on the AI manager's batter AI.
