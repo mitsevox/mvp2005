@@ -10408,3 +10408,169 @@ source-form	0x80155C74	0x80155CD0	Register__10cSetCamera	inferred	-	-	Direct rep
 source-form	0x801571F0	0x8015724C	Register__16cSetDepthOfField	inferred	-	-	Direct repeated literals in the calls use the same labels for the tunable name or group. A local pointer holding the fully resolved address measured 75.0% from different high/low address setup and scheduling.
 source-form	0x80156EB4	0x80156F14	Register__21cScriptParticleEffect	inferred	-	-	Direct repeated literals in the calls use the same labels for the tunable name or group. A local pointer holding the fully resolved address measured 84.79% from different high/low address setup and scheduling.
 source-form	0x8015242C	0x80152454	Reset__23cDepthOfFieldParameters	inferred	-	-	Clearing settings in member order emits the target store schedule. Writing the same clears in target-instruction order measured 99.4% because GCC reordered those sources to a different schedule.
+type	-	-	cScript	target	-	-	T1 (E6). GetName at 0x8016F35C returns the retail cScript string at 0x805C626C. GetTypeId returns 0x916112DD. The 0x8065EAA0 table carries the cTunables virtual interface. The complete script record layout is outside this prefix.
+name	0x8016F35C	-	GetName__7cScript	inferred	-	-	T3 (E6). cScript table 0x8065EAA0 points here at +0x1C. Returns the cScript string at 0x805C626C.
+name	0x8016F368	-	GetTypeId__7cScript	inferred	-	-	T3 (E6). cScript table 0x8065EAA0 points here at +0x24. Returns 0x916112DD, the registered kind for the tuning list.
+name	0x801519A4	-	Slot8__7cScript	inferred	-	-	T3 (E6). cScript table 0x8065EAA0 points here at +0x44. The inherited tuning hook returns immediately.
+type	-	-	cGosub	target	-	-	T1 (E6). GetName at 0x8016F758 returns the retail cGosub string at 0x805C7F88. GetTypeId returns 0xF4115D88. The 0x8065E4B8 table carries the cScriptCommand virtual interface. The factory allocates 0x8 bytes at 0x801537E4.
+name	0x8065E4B8	-	_vt.6cGosub	inferred	-	-	T2 (E6). ProDG spelling for cGosub. Its constructor at 0x801536E4 writes the table at 0x8065E4B8.
+data	0x8065E4B8	0x8065E530	_vt.6cGosub	target	exact	exact	Existing 0x78-byte table at 0x8065E4B8 containing the class destructor and concrete command overrides. Original extent and split retained.
+name	0x801536E4	-	__6cGosub	inferred	-	-	T2 (E6). Compiler constructor spelling for cGosub. Its factory at 0x801537E4 calls it after allocating 0x8 bytes. It passes 0xF4115D88 to cTunables and installs 0x8065E4B8.
+name	0x8016F728	-	_._6cGosub	inferred	-	-	T2 (E6). cGosub table 0x8065E4B8 points here at +0xC. Installs the shared base table and calls the cTunables destructor.
+name	0x80153730	-	Register__6cGosub	inferred	-	-	T3 (E6). cGosub table 0x8065E4B8 points here at +0x14. Calls AddHash for Script at +0x4 and registers ScriptInfo.
+name	0x8016F758	-	GetName__6cGosub	inferred	-	-	T3 (E6). cGosub table 0x8065E4B8 points here at +0x1C. Returns the cGosub string at 0x805C7F88.
+name	0x8016F764	-	GetTypeId__6cGosub	inferred	-	-	T3 (E6). cGosub table 0x8065E4B8 points here at +0x24. Returns 0xF4115D88, the registered kind for the tuning list.
+name	0x801537E4	-	Create__6cGosub	inferred	-	-	T3 (E6). cGosub table 0x8065E4B8 points here at +0x2C. Allocates 0x8 bytes on gMainHeap and calls 0x801536E4.
+name	0x8015378C	-	Begin__6cGosubP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cGosub table 0x8065E4B8 points here at +0x5C. Copies the configured script hash to executor +0xA18.
+name	0x801537AC	-	Update__6cGosubP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cGosub table 0x8065E4B8 points here at +0x64. Forwards the track index to 0x8016D3DC and returns zero.
+type	-	-	cGoto	target	-	-	T1 (E6). GetName at 0x8016F7EC returns the retail cGoto string at 0x805C8034. GetTypeId returns 0x0F275081. The 0x8065E3C8 table carries the cScriptCommand virtual interface. The factory allocates 0x8 bytes at 0x80153F70.
+name	0x8065E3C8	-	_vt.5cGoto	inferred	-	-	T2 (E6). ProDG spelling for cGoto. Its constructor at 0x80153E8C writes the table at 0x8065E3C8.
+data	0x8065E3C8	0x8065E440	_vt.5cGoto	target	exact	exact	Existing 0x78-byte table at 0x8065E3C8 containing the class destructor and concrete command overrides. Original extent and split retained.
+name	0x80153E8C	-	__5cGoto	inferred	-	-	T2 (E6). Compiler constructor spelling for cGoto. Its factory at 0x80153F70 calls it after allocating 0x8 bytes. It passes 0x0F275081 to cTunables and installs 0x8065E3C8.
+name	0x8016F7BC	-	_._5cGoto	inferred	-	-	T2 (E6). cGoto table 0x8065E3C8 points here at +0xC. Installs the shared base table and calls the cTunables destructor.
+name	0x80153ED8	-	Register__5cGoto	inferred	-	-	T3 (E6). cGoto table 0x8065E3C8 points here at +0x14. Calls AddHash for Script at +0x4 and registers ScriptInfo.
+name	0x8016F7EC	-	GetName__5cGoto	inferred	-	-	T3 (E6). cGoto table 0x8065E3C8 points here at +0x1C. Returns the cGoto string at 0x805C8034.
+name	0x8016F7F8	-	GetTypeId__5cGoto	inferred	-	-	T3 (E6). cGoto table 0x8065E3C8 points here at +0x24. Returns 0x0F275081, the registered kind for the tuning list.
+name	0x80153F70	-	Create__5cGoto	inferred	-	-	T3 (E6). cGoto table 0x8065E3C8 points here at +0x2C. Allocates 0x8 bytes on gMainHeap and calls 0x80153E8C.
+name	0x80153F34	-	Begin__5cGotoP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cGoto table 0x8065E3C8 points here at +0x5C. Copies the configured script hash to executor +0xA14.
+name	0x80153F54	-	Update__5cGotoP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cGoto table 0x8065E3C8 points here at +0x64. Returns zero while the pending transfer is handled by the executor.
+type	-	-	cLoop	target	-	-	T1 (E6). GetName at 0x8016F834 returns the retail cLoop string at 0x805C803C. GetTypeId returns 0x0F2A0DC2. The 0x8065E350 table carries the cScriptCommand virtual interface. The factory allocates 0x4 bytes at 0x8015401C.
+name	0x8065E350	-	_vt.5cLoop	inferred	-	-	T2 (E6). ProDG spelling for cLoop. Its constructor at 0x80153FA0 writes the table at 0x8065E350.
+data	0x8065E350	0x8065E3C8	_vt.5cLoop	target	exact	exact	Existing 0x78-byte table at 0x8065E350 containing the class destructor and concrete command overrides. Original extent and split retained.
+name	0x80153FA0	-	__5cLoop	inferred	-	-	T2 (E6). Compiler constructor spelling for cLoop. Its factory at 0x8015401C calls it after allocating 0x4 bytes. It passes 0x0F2A0DC2 to cTunables and installs 0x8065E350.
+name	0x8016F804	-	_._5cLoop	inferred	-	-	T2 (E6). cLoop table 0x8065E350 points here at +0xC. Installs the shared base table and calls the cTunables destructor.
+name	0x80153FE4	-	Register__5cLoop	inferred	-	-	T3 (E6). cLoop table 0x8065E350 points here at +0x14. The hook returns immediately without registering fields.
+name	0x8016F834	-	GetName__5cLoop	inferred	-	-	T3 (E6). cLoop table 0x8065E350 points here at +0x1C. Returns the cLoop string at 0x805C803C.
+name	0x8016F840	-	GetTypeId__5cLoop	inferred	-	-	T3 (E6). cLoop table 0x8065E350 points here at +0x24. Returns 0x0F2A0DC2, the registered kind for the tuning list.
+name	0x8015401C	-	Create__5cLoop	inferred	-	-	T3 (E6). cLoop table 0x8065E350 points here at +0x2C. Allocates 0x4 bytes on gMainHeap and calls 0x80153FA0.
+name	0x80153FE8	-	Begin__5cLoopP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cLoop table 0x8065E350 points here at +0x5C. Forwards the context and track index to the step reset at 0x8016C660.
+type	-	-	cPause	target	-	-	T1 (E6). GetName at 0x8016F87C returns the retail cPause string at 0x805C8044. GetTypeId returns 0xF4AC9506. The 0x8065E2D8 table carries the cScriptCommand virtual interface. The factory allocates 0xc bytes at 0x80154288.
+name	0x8065E2D8	-	_vt.6cPause	inferred	-	-	T2 (E6). ProDG spelling for cPause. Its constructor at 0x8015404C writes the table at 0x8065E2D8.
+data	0x8065E2D8	0x8065E350	_vt.6cPause	target	exact	exact	Existing 0x78-byte table at 0x8065E2D8 containing the class destructor and concrete command overrides. Original extent and split retained.
+name	0x8015404C	-	__6cPause	inferred	-	-	T2 (E6). Compiler constructor spelling for cPause. Its factory at 0x80154288 calls it after allocating 0xc bytes. It passes 0xF4AC9506 to cTunables and installs 0x8065E2D8.
+name	0x8016F84C	-	_._6cPause	inferred	-	-	T2 (E6). cPause table 0x8065E2D8 points here at +0xC. Installs the shared base table and calls the cTunables destructor.
+name	0x801540A4	-	Register__6cPause	inferred	-	-	T3 (E6). cPause table 0x8065E2D8 points here at +0x14. Registers OnlyOneTick at +0x8 and MinSeconds at +0x4.
+name	0x8016F87C	-	GetName__6cPause	inferred	-	-	T3 (E6). cPause table 0x8065E2D8 points here at +0x1C. Returns the cPause string at 0x805C8044.
+name	0x8016F888	-	GetTypeId__6cPause	inferred	-	-	T3 (E6). cPause table 0x8065E2D8 points here at +0x24. Returns 0xF4AC9506, the registered kind for the tuning list.
+name	0x80154288	-	Create__6cPause	inferred	-	-	T3 (E6). cPause table 0x8065E2D8 points here at +0x2C. Allocates 0xc bytes on gMainHeap and calls 0x8015404C.
+name	0x8015412C	-	Begin__6cPauseP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cPause table 0x8065E2D8 points here at +0x5C. The entry hook has no state changes.
+name	0x8015419C	-	Update__6cPauseP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cPause table 0x8065E2D8 points here at +0x64. Tests OnlyOneTick, otherwise uses the pause interval and replay timing from the executor.
+name	0x80154144	-	GetRemainingTime__6cPausef	inferred	-	-	T3 (E6). cPause table 0x8065E2D8 points here at +0x6C. Returns one sixtieth for OnlyOneTick; otherwise subtracts elapsed time from +0x4 and clamps at zero.
+type	-	-	cScriptWaitGoal	target	-	-	T1 (E6). GetName at 0x8016FB34 returns the retail cScriptWaitGoal string at 0x805C85B8. GetTypeId returns 0x243A95F5. The 0x8065DEA0 table carries the cScriptCommand virtual interface. The factory allocates 0x10 bytes at 0x80155BF8.
+name	0x8065DEA0	-	_vt.15cScriptWaitGoal	inferred	-	-	T2 (E6). ProDG spelling for cScriptWaitGoal. Its constructor at 0x80155A10 writes the table at 0x8065DEA0.
+data	0x8065DEA0	0x8065DF18	_vt.15cScriptWaitGoal	target	exact	exact	Existing 0x78-byte table at 0x8065DEA0 containing the class destructor and concrete command overrides. Original extent and split retained.
+name	0x80155A10	-	__15cScriptWaitGoal	inferred	-	-	T2 (E6). Compiler constructor spelling for cScriptWaitGoal. Its factory at 0x80155BF8 calls it after allocating 0x10 bytes. It passes 0x243A95F5 to cTunables and installs 0x8065DEA0.
+name	0x8016FB04	-	_._15cScriptWaitGoal	inferred	-	-	T2 (E6). cScriptWaitGoal table 0x8065DEA0 points here at +0xC. Installs the shared base table and calls the cTunables destructor.
+name	0x80155A68	-	Register__15cScriptWaitGoal	inferred	-	-	T3 (E6). cScriptWaitGoal table 0x8065DEA0 points here at +0x14. Registers MinSeconds at +0x4 and MaxSeconds at +0x8.
+name	0x8016FB34	-	GetName__15cScriptWaitGoal	inferred	-	-	T3 (E6). cScriptWaitGoal table 0x8065DEA0 points here at +0x1C. Returns the cScriptWaitGoal string at 0x805C85B8.
+name	0x8016FB40	-	GetTypeId__15cScriptWaitGoal	inferred	-	-	T3 (E6). cScriptWaitGoal table 0x8065DEA0 points here at +0x24. Returns 0x243A95F5, the registered kind for the tuning list.
+name	0x80155BF8	-	Create__15cScriptWaitGoal	inferred	-	-	T3 (E6). cScriptWaitGoal table 0x8065DEA0 points here at +0x2C. Allocates 0x10 bytes on gMainHeap and calls 0x80155A10.
+name	0x80155AE8	-	Begin__15cScriptWaitGoalP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cScriptWaitGoal table 0x8065DEA0 points here at +0x5C. Chooses a duration from the configured bounds, stores it at +0xC, and passes it to the actor wait goal.
+type	-	-	cWait	target	-	-	T1 (E6). GetName at 0x8016FD4C returns the retail cWait string at 0x805C897C. GetTypeId returns 0x0F2FD99D. The 0x8065DB58 table carries the cScriptCommand virtual interface. The factory allocates 0x14 bytes at 0x80156C8C.
+name	0x8065DB58	-	_vt.5cWait	inferred	-	-	T2 (E6). ProDG spelling for cWait. Its constructor at 0x801566B8 writes the table at 0x8065DB58.
+data	0x8065DB58	0x8065DBD0	_vt.5cWait	target	exact	exact	Existing 0x78-byte table at 0x8065DB58 containing the class destructor and concrete command overrides. Original extent and split retained.
+name	0x801566B8	-	__5cWait	inferred	-	-	T2 (E6). Compiler constructor spelling for cWait. Its factory at 0x80156C8C calls it after allocating 0x14 bytes. It passes 0x0F2FD99D to cTunables and installs 0x8065DB58.
+name	0x8016FD1C	-	_._5cWait	inferred	-	-	T2 (E6). cWait table 0x8065DB58 points here at +0xC. Installs the shared base table and calls the cTunables destructor.
+name	0x80156714	-	Register__5cWait	inferred	-	-	T3 (E6). cWait table 0x8065DB58 points here at +0x14. Registers Event at +0x4, WaitForSuitableBreakInTheAction at +0xC, and TimeOffset at +0x8.
+name	0x8016FD4C	-	GetName__5cWait	inferred	-	-	T3 (E6). cWait table 0x8065DB58 points here at +0x1C. Returns the cWait string at 0x805C897C.
+name	0x8016FD58	-	GetTypeId__5cWait	inferred	-	-	T3 (E6). cWait table 0x8065DB58 points here at +0x24. Returns 0x0F2FD99D, the registered kind for the tuning list.
+name	0x80156C8C	-	Create__5cWait	inferred	-	-	T3 (E6). cWait table 0x8065DB58 points here at +0x2C. Allocates 0x14 bytes on gMainHeap and calls 0x801566B8.
+name	0x801567B4	-	Begin__5cWaitP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cWait table 0x8065DB58 points here at +0x5C. The entry hook has no state changes.
+name	0x8015697C	-	Update__5cWaitP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cWait table 0x8065DB58 points here at +0x64. Tests the configured event and compares its timing with the offset at +0x8.
+type	-	-	cWaitForAnimation	target	-	-	T1 (E6). GetName at 0x8016FD94 returns the retail cWaitForAnimation string at 0x805C8A0C. GetTypeId returns 0x3C5D0164. The 0x8065DAE0 table carries the cScriptCommand virtual interface. The factory allocates 0x4 bytes at 0x80156D88.
+name	0x8065DAE0	-	_vt.17cWaitForAnimation	inferred	-	-	T2 (E6). ProDG spelling for cWaitForAnimation. Its constructor at 0x80156CBC writes the table at 0x8065DAE0.
+data	0x8065DAE0	0x8065DB58	_vt.17cWaitForAnimation	target	exact	exact	Existing 0x78-byte table at 0x8065DAE0 containing the class destructor and concrete command overrides. Original extent and split retained.
+name	0x80156CBC	-	__17cWaitForAnimation	inferred	-	-	T2 (E6). Compiler constructor spelling for cWaitForAnimation. Its factory at 0x80156D88 calls it after allocating 0x4 bytes. It passes 0x3C5D0164 to cTunables and installs 0x8065DAE0.
+name	0x8016FD64	-	_._17cWaitForAnimation	inferred	-	-	T2 (E6). cWaitForAnimation table 0x8065DAE0 points here at +0xC. Installs the shared base table and calls the cTunables destructor.
+name	0x80156D00	-	Register__17cWaitForAnimation	inferred	-	-	T3 (E6). cWaitForAnimation table 0x8065DAE0 points here at +0x14. The hook returns immediately without registering fields.
+name	0x8016FD94	-	GetName__17cWaitForAnimation	inferred	-	-	T3 (E6). cWaitForAnimation table 0x8065DAE0 points here at +0x1C. Returns the cWaitForAnimation string at 0x805C8A0C.
+name	0x8016FDA0	-	GetTypeId__17cWaitForAnimation	inferred	-	-	T3 (E6). cWaitForAnimation table 0x8065DAE0 points here at +0x24. Returns 0x3C5D0164, the registered kind for the tuning list.
+name	0x80156D88	-	Create__17cWaitForAnimation	inferred	-	-	T3 (E6). cWaitForAnimation table 0x8065DAE0 points here at +0x2C. Allocates 0x4 bytes on gMainHeap and calls 0x80156CBC.
+name	0x80156D04	-	Update__17cWaitForAnimationP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cWaitForAnimation table 0x8065DAE0 points here at +0x64. Looks up the active actor for the selected track and checks its current animation.
+type	-	-	cScriptLoadAnimations	target	-	-	T1 (E6). GetName at 0x8016FEFC returns the retail cScriptLoadAnimations string at 0x805C9440. GetTypeId returns 0x339C4BD0. The 0x8065D888 table carries the cScriptCommand virtual interface. The factory allocates 0x24 bytes at 0x80169878.
+name	0x8065D888	-	_vt.21cScriptLoadAnimations	inferred	-	-	T2 (E6). ProDG spelling for cScriptLoadAnimations. Its constructor at 0x801696D8 writes the table at 0x8065D888.
+data	0x8065D888	0x8065D900	_vt.21cScriptLoadAnimations	target	exact	exact	Existing 0x78-byte table at 0x8065D888 containing the class destructor and concrete command overrides. Original extent and split retained.
+name	0x801696D8	-	__21cScriptLoadAnimations	inferred	-	-	T2 (E6). Compiler constructor spelling for cScriptLoadAnimations. Its factory at 0x80169878 calls it after allocating 0x24 bytes. It passes 0x339C4BD0 to cTunables and installs 0x8065D888.
+name	0x8016FECC	-	_._21cScriptLoadAnimations	inferred	-	-	T2 (E6). cScriptLoadAnimations table 0x8065D888 points here at +0xC. Installs the shared base table and calls the cTunables destructor.
+name	0x8016972C	-	Register__21cScriptLoadAnimations	inferred	-	-	T3 (E6). cScriptLoadAnimations table 0x8065D888 points here at +0x14. Registers three strings at +0x4, +0xE and +0x18 with nine-character bounds.
+name	0x8016FEFC	-	GetName__21cScriptLoadAnimations	inferred	-	-	T3 (E6). cScriptLoadAnimations table 0x8065D888 points here at +0x1C. Returns the cScriptLoadAnimations string at 0x805C9440.
+name	0x8016FF08	-	GetTypeId__21cScriptLoadAnimations	inferred	-	-	T3 (E6). cScriptLoadAnimations table 0x8065D888 points here at +0x24. Returns 0x339C4BD0, the registered kind for the tuning list.
+name	0x80169878	-	Create__21cScriptLoadAnimations	inferred	-	-	T3 (E6). cScriptLoadAnimations table 0x8065D888 points here at +0x2C. Allocates 0x24 bytes on gMainHeap and calls 0x801696D8.
+name	0x801697C4	-	Begin__21cScriptLoadAnimationsP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cScriptLoadAnimations table 0x8065D888 points here at +0x5C. Tests each bank string with strlen and sends the nonempty strings to 0x8016D2F4.
+name	0x8016985C	-	Update__21cScriptLoadAnimationsP21cScriptCommandContextifff	inferred	-	-	T3 (E6). cScriptLoadAnimations table 0x8065D888 points here at +0x64. The update hook returns one after the Begin hook issues its requests.
+field	-	-	cGosub::mScript	inferred	-	-	T3 (E6). AddHash receives the address at +0x4 in 0x80153730, and 0x80153790 loads its word for the pending subroutine transfer. Table 0x8065E4B8.
+field	-	-	cGoto::mScript	inferred	-	-	T3 (E6). AddHash receives the address at +0x4 in 0x80153ED8, and 0x80153F38 loads its word for the pending direct transfer. Table 0x8065E3C8.
+field	-	-	cPause::mMinSeconds	inferred	-	-	T3 (E6). The registration hook passes +0x4 as a float named MinSeconds and 0x80154164 reads it to calculate the remaining pause. Table 0x8065E2D8.
+field	-	-	cPause::mOnlyOneTick	inferred	-	-	T3 (E6). The registration hook passes +0x8 to AddBool under OnlyOneTick, and the original constructor and time query use a word at +0x8. ProDG emits a four-byte bool here. Table 0x8065E2D8.
+field	-	-	cScriptWaitGoal::mMinSeconds / mMaxSeconds	inferred	-	-	T3 (E6). AddFloat registers MinSeconds at +0x4 and MaxSeconds at +0x8 at 0x80155A94 and 0x80155AB0. Table 0x8065DEA0.
+field	-	-	cScriptWaitGoal::mSeconds	inferred	-	-	T3 (E6). 0x80155BA0 stores the chosen duration at +0xC, and 0x80155BCC loads it to set the actor wait goal. Table 0x8065DEA0.
+field	-	-	cWait::mEvent / mTimeOffset / mWaitForSuitableBreak	inferred	-	-	T3 (E6). The 0x80156714 registration hook labels the enum at +0x4, float at +0x8, and ProDG word-sized bool at +0xC. Table 0x8065DB58.
+field	-	-	cWait::mPad10	inferred	-	-	T4 (E6). guess: unresolved word at +0x10 within the 0x14-byte allocation at 0x80156C9C. The reconstructed constructor does not touch it. Table 0x8065DB58.
+field	-	-	cScriptLoadAnimations::mBankToLoad	inferred	-	-	T3 (E6). The registration calls at 0x80169754, 0x80169770 and 0x8016978C pass offsets +0x4, +0xE and +0x18 with length nine. 0x801697F0 and the two following checks use each field as a terminated string. Table 0x8065D888.
+type	-	-	lbl_8061BE0C	inferred	-	-	T3 (E6). Existing four-byte pointer to the choice string at 0x805C7308. cWait Register at 0x8015672C loads it as the choices argument to AddEnum for Event.
+source-form	0x80154144	0x8015419C	cPause::GetRemainingTime clamps the local duration with an ordered comparison	inferred	-	-	The conditional-expression form `remaining >= 0.0f ? remaining : 0.0f` measured 92.045456% in objdiff and changed the float stack home. A named remaining interval and one conditional assignment give all 22 target instructions. The test preserves the target's ordered greater-or-equal decision and maps unordered to zero.
+function	0x801519A4	0x801519A8	Slot8__7cScript	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x801536E4	0x80153730	__6cGosub	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153730	0x8015378C	Register__6cGosub	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8015378C	0x801537AC	Begin__6cGosubP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x801537AC	0x801537E4	Update__6cGosubP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x801537E4	0x80153814	Create__6cGosub	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153E8C	0x80153ED8	__5cGoto	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153ED8	0x80153F34	Register__5cGoto	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153F34	0x80153F54	Begin__5cGotoP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153F54	0x80153F70	Update__5cGotoP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153F70	0x80153FA0	Create__5cGoto	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153FA0	0x80153FE4	__5cLoop	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153FE4	0x80153FE8	Register__5cLoop	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80153FE8	0x8015401C	Begin__5cLoopP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8015401C	0x8015404C	Create__5cLoop	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8015404C	0x801540A4	__6cPause	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x801540A4	0x8015412C	Register__6cPause	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8015412C	0x80154144	Begin__6cPauseP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80154144	0x8015419C	GetRemainingTime__6cPausef	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8015419C	0x80154288	Update__6cPauseP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80154288	0x801542B8	Create__6cPause	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80155A10	0x80155A68	__15cScriptWaitGoal	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80155A68	0x80155AE8	Register__15cScriptWaitGoal	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80155AE8	0x80155BF8	Begin__15cScriptWaitGoalP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80155BF8	0x80155C28	Create__15cScriptWaitGoal	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x801566B8	0x80156714	__5cWait	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80156714	0x801567B4	Register__5cWait	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x801567B4	0x801567CC	Begin__5cWaitP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8015697C	0x80156C8C	Update__5cWaitP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80156C8C	0x80156CBC	Create__5cWait	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80156CBC	0x80156D00	__17cWaitForAnimation	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80156D00	0x80156D04	Register__17cWaitForAnimation	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80156D04	0x80156D88	Update__17cWaitForAnimationP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80156D88	0x80156DB8	Create__17cWaitForAnimation	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x801696D8	0x8016972C	__21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016972C	0x801697C4	Register__21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x801697C4	0x8016985C	Begin__21cScriptLoadAnimationsP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016985C	0x80169878	Update__21cScriptLoadAnimationsP21cScriptCommandContextifff	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x80169878	0x801698A8	Create__21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F35C	0x8016F368	GetName__7cScript	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F368	0x8016F374	GetTypeId__7cScript	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F728	0x8016F758	_._6cGosub	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F758	0x8016F764	GetName__6cGosub	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F764	0x8016F770	GetTypeId__6cGosub	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F7BC	0x8016F7EC	_._5cGoto	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F7EC	0x8016F7F8	GetName__5cGoto	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F7F8	0x8016F804	GetTypeId__5cGoto	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F804	0x8016F834	_._5cLoop	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F834	0x8016F840	GetName__5cLoop	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F840	0x8016F84C	GetTypeId__5cLoop	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F84C	0x8016F87C	_._6cPause	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F87C	0x8016F888	GetName__6cPause	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016F888	0x8016F894	GetTypeId__6cPause	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FB04	0x8016FB34	_._15cScriptWaitGoal	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FB34	0x8016FB40	GetName__15cScriptWaitGoal	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FB40	0x8016FB4C	GetTypeId__15cScriptWaitGoal	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FD1C	0x8016FD4C	_._5cWait	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FD4C	0x8016FD58	GetName__5cWait	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FD58	0x8016FD64	GetTypeId__5cWait	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FD64	0x8016FD94	_._17cWaitForAnimation	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FD94	0x8016FDA0	GetName__17cWaitForAnimation	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FDA0	0x8016FDAC	GetTypeId__17cWaitForAnimation	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FECC	0x8016FEFC	_._21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FEFC	0x8016FF08	GetName__21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+function	0x8016FF08	0x8016FF14	GetTypeId__21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
