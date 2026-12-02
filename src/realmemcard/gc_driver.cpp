@@ -1,7 +1,6 @@
 // The aligned FIFA and UEFA maps identify the GameCube card driver.
 #include "gc_driver.h"
 #include "gc_interface.h"
-#include "memcard_memvectors.h"
 
 #include "libc/string.h"
 
@@ -10,15 +9,6 @@ extern CARDStat lbl_806ADDE0;
 namespace Realmc {
 
 enum { SportsBioCard = 1 };
-
-// Returns either driver's object storage to Realmc's allocator after destruction.
-inline void DriverBase::operator delete(void* memory, unsigned int size) {
-    FreeMemSize(memory, size);
-}
-
-// The platform driver owns the buffers released during teardown.
-inline DriverBase::~DriverBase() {
-}
 
 // Returns the SDK mount area and buffered sector to the installed allocator.
 GCDriver::~GCDriver() {

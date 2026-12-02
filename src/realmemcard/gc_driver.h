@@ -2,12 +2,7 @@
 #define REALMEMCARD_GC_DRIVER_H
 
 #include "dolphin/card.h"
-
-namespace EA {
-namespace Allocator {
-class IAllocator;
-}
-}
+#include "memcard_memvectors.h"
 
 namespace Realmc {
 
@@ -108,8 +103,13 @@ public:
 // Base of the GameCube driver. The retail table exposes a virtual destructor.
 class DriverBase {
 public:
-    virtual ~DriverBase();
-    static void operator delete(void* memory, unsigned int size);
+    // Returns either driver's object storage to Realmc's allocator after destruction.
+    static void operator delete(void* memory, unsigned int size) {
+        FreeMemSize(memory, size);
+    }
+
+    // The platform driver owns the buffers released during teardown.
+    virtual ~DriverBase() {}
 };
 
 // In progress. The GameCube driver owns the open-file slots and card buffers.
