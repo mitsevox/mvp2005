@@ -51,8 +51,8 @@ int AllocatePostProcBuffers(POSTPROC_INSTANCE *postProc)
             postProc->boundingValues = (int *)(((unsigned long)postProc->boundingValuesAllocation + 31) & ~31UL);
             postProc->deblockValuesAllocation = duck_malloc(512 * sizeof(int) + 32, 0);
             if (postProc->deblockValuesAllocation != 0) {
-            postProc->deblockValues = (int *)
-                (((unsigned long)postProc->deblockValuesAllocation + 31) & ~31UL);
+                postProc->deblockValues = (int *)
+                    (((unsigned long)postProc->deblockValuesAllocation + 31) & ~31UL);
                 postProc->fragmentQIndexAllocation = duck_malloc(postProc->fragmentCount * sizeof(int) + 32, 0);
                 if (postProc->fragmentQIndexAllocation != 0) {
                     postProc->fragmentQIndex = (int *)
