@@ -646,7 +646,7 @@ csis/csis.cpp:
 csis/Unk803BA9DC.cpp:
 	.text       start:0x803BA9DC end:0x803BD944
 
-eagl/anim/Unk803BD944.cpp:
+eagl/Unk803BD944.cpp:
 	.text       start:0x803BD944 end:0x803D5130
 
 eagl/spheremapmanager.cpp:
@@ -1068,6 +1068,18 @@ realcore/realstd/ustrspf.cpp:
 
 realcore/realstd/Unk80403DE4.cpp:
 	.text       start:0x80403DE4 end:0x80403E78
+
+libsn/ppcdown.c:
+	.text       start:0x80403E80 end:0x80405F00
+
+libsn/fileserver.c:
+	.text       start:0x80405F00 end:0x80406250
+
+libsn/proview.c:
+	.text       start:0x80406250 end:0x80406C74
+
+libsn/tealeaf.c:
+	.text       start:0x80406C74 end:0x80406DCC
 
 libsn/FSasync.c:
 	.text       start:0x80406DCC end:0x80407604

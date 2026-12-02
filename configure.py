@@ -723,7 +723,7 @@ config.libs = [
             Object(NonMatching, "eagl/Unk803E73F4.cpp"),
             Object(NonMatching, "eagl/Unk803EA338.cpp"),
             Object(NonMatching, "eagl/Unk803EB000.cpp"),
-            Object(NonMatching, "eagl/anim/Unk803BD944.cpp"),
+            Object(NonMatching, "eagl/Unk803BD944.cpp"),
             Object(NonMatching, "rendermethods/MVPTextureAnimationAdd.cpp"),
             Object(NonMatching, "rendermethods/MVPFieldTextureAnimationAdd.cpp"),
             Object(NonMatching, "rendermethods/MVPTextureAnimation.cpp"),
@@ -1251,6 +1251,11 @@ config.libs = [
         "libsn",
         cflags_libsn,
         [
+            # SN's debug stub, hand-written assembly in SN's library (docs/sdk.md): asm only.
+            Object(NonMatching, "libsn/ppcdown.c"),
+            Object(NonMatching, "libsn/fileserver.c"),
+            Object(NonMatching, "libsn/proview.c"),
+            Object(NonMatching, "libsn/tealeaf.c"),
             Object(Matching, "libsn/FSasync.c"),
             Object(Matching, "libsn/sndvd.c"),
             Object(Matching, "libsn/dummy.c"),

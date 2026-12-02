@@ -505,7 +505,7 @@ unit	snd/Unk803B5854.c	0x803B5854
 unit	snd/Unk803B5A00.c	0x803B5A00
 unit	snd/Unk803B7FA8.c	0x803B7FA8
 unit	csis/Unk803BA9DC.cpp	0x803BA9DC
-unit	eagl/anim/Unk803BD944.cpp	0x803BD944
+unit	eagl/Unk803BD944.cpp	0x803BD944
 unit	eagl/Unk803D7868.cpp	0x803D7868
 unit	eagl/Unk803E3C08.cpp	0x803E3C08
 unit	eagl/Unk803E6FB8.cpp	0x803E6FB8

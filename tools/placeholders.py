@@ -21,8 +21,8 @@ What counts as a placeholder:
 - a function declared in game source with such a name (`Unk08`, `Slot8`, `ClipSlot17`) that has no
   symbol of its own (a pure or not yet split virtual, an inline, a declared-only call), listed as
   `Class::Name` with its file;
-- a unit in config/<target>/splits.txt whose file name holds `Unk` (`snd/Unk803A9450.c`): code split
-  where no map, path or string names the file, named by its start address.
+- a unit in config/<target>/splits.txt named by an address because no map, path or string names its
+  file: `snd/Unk803A9450.c`, `unk_800034a0.cpp`, or anything in a folder named `unk`.
 `Unknown` is a word, not a placeholder."""
 import argparse
 import csv
@@ -165,16 +165,28 @@ def symbol_names():
     return rows
 
 
-def split_units():
+UNIT_PLACEHOLDER = re.compile(r"^unk_?[0-9A-Fa-f]{6,8}$", re.I)
+
+
+def is_placeholder_unit(unit):
+    """A split unit named by an address because no evidence names its file: `snd/Unk803A9450.c`,
+    `unk/unk_800034a0.cpp`, or anything in a folder named `unk`."""
+    path = Path(unit)
+    return bool(UNK.search(path.name) or UNIT_PLACEHOLDER.match(path.stem)
+                or "unk" in (part.lower() for part in path.parts[:-1]))
+
+
+def split_units(text=None):
     rows = []
-    path = ROOT / "config" / TARGET / "splits.txt"
+    if text is None:
+        text = (ROOT / "config" / TARGET / "splits.txt").read_text()
     unit = None
-    for line in path.read_text().splitlines():
+    for line in text.splitlines():
         if line and not line[0].isspace() and line.endswith(":") and line != "Sections:":
             unit = line[:-1]
             continue
         m = re.match(r"\s+\.text\s+start:0x([0-9A-Fa-f]+)", line)
-        if m and unit and UNK.search(Path(unit).name):
+        if m and unit and is_placeholder_unit(unit):
             rows.append(("unit", unit, "0x" + m.group(1).upper()))
     return rows
 

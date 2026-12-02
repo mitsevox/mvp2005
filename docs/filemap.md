@@ -150,8 +150,8 @@ were left out above.
 
 ## The leftover library code (2026-12-02)
 
-What the EA-library pass left between the game code and the SDK, 0x803414A4..0x80403E78
-(2,869 functions), is split into units, `.text` only. Each has a `unit` row in `evidence.tsv`.
+What the EA-library pass left between the game code and libsn's FSasync.c, 0x803414A4..0x80406DCC
+(2,963 functions), is split into units, `.text` only. Each has a `unit` row in `evidence.tsv`.
 
 - **The linkonce pool**, 0x803414A4..0x80365C10 (1,649 functions): one unit, `linkonce/pool.s`
   (docs/compiler.md "Compiler-made functions"). It is not one EA object: ngcld kept one copy of each
@@ -170,8 +170,10 @@ What the EA-library pass left between the game code and the SDK, 0x803414A4..0x8
   than one file. An edge is exact only where both neighbouring functions are placed, or at a
   static-init end.
 
-Not done: SN's debug stub, 0x80403E80..0x80406DCC (94 functions); its object names come from
-emoose/re4, which needs the owner's OK to fetch again.
+- **SN's debug stub**, 0x80403E80..0x80406DCC: `libsn/ppcdown.c`, `fileserver.c`, `proview.c` and
+  `tealeaf.c`, the objects emoose/re4 links before FSasync.c (owner's OK to fetch it, 2026-12-02).
+  Their sizes equal re4's, and re4's function sizes land on the functions MVP already names. SN
+  wrote them in assembly, so they stay asm.
 
 ## The gameplay objects (2026-12-01)
 
