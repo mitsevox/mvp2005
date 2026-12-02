@@ -191,6 +191,9 @@ symbol	GetUnk20__16cCatchCandidates	0x80211E1C
 symbol	GetUnk430__10cPitcherAI	0x8022F168
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
+symbol	IsUnk1COne__15cPitcherAIState	0x802324EC
+symbol	ClearUnk8__10cPitcherAI	0x80235364
+symbol	ClearUnkCAndUnk18__10cPitcherAI	0x80235A28
 symbol	GetUnk18__10cPitcherAI	0x80235AB8
 symbol	SetUnk18__10cPitcherAI	0x80235AC4
 symbol	ClearUnk18__10cPitcherAI	0x80235AD4
@@ -200,6 +203,12 @@ symbol	GetUnkC__10cPitcherAI	0x80235E28
 symbol	GetUnk4C__10cPitcherAIii	0x80235E34
 symbol	FindUnk4C__10cPitcherAIii	0x80235E44
 symbol	Slot8__16cPitcherTunables	0x802366AC
+symbol	GetUnk268__17cPitcherAIUnkList	0x80236B90
+symbol	GetUnk29C__17cPitcherAIUnkList	0x80236B98
+symbol	GetUnkZero__16cPitcherAIUnk440	0x802398C8
+symbol	CheckUnkAlt__16cPitcherAIUnk440	0x8023A7BC
+symbol	CheckUnk7C__16cPitcherAIUnk440Pi	0x8023A7C4
+symbol	ClearUnk0__16cPitcherAIUnk440	0x8023A7E8
 symbol	Unk80242E28__7cPlayerf	0x80242E28
 symbol	Unk80244858__7cPlayerf	0x80244858
 symbol	Unk802491D8__7cPlayer	0x802491D8
