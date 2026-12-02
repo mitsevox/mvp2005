@@ -7,7 +7,9 @@
 #include "common/ai/general/countdown.h"
 #include "common/ai/runner/runattrib.h"
 
+class cRunnerAI;
 class cRunnerAIPrivate;
+class cFielderAI;
 
 // Phases used by the runner AI, numbered by the play-phase name table.
 enum eRunPhase {
@@ -16,6 +18,7 @@ enum eRunPhase {
     RUNPHASE_WINDUP = 4,
     RUNPHASE_PITCHINAIR = 5,
     RUNPHASE_BALLINPLAY = 6,
+    RUNPHASE_FOULBALL = 7,
     RUNPHASE_ENDPITCH = 8,
     RUNPHASE_ENDPLAY = 9
 };
@@ -73,7 +76,7 @@ public:
     int mUnk0;          // 0x00 unknown use: only cleared
     int mNotified;      // 0x04 nonzero once message 0x5E went to the scene for this runner
     cPlayer* mRunner;   // 0x08 the runner once they break; 0 before
-    int mUnkC;          // 0x0C unknown use: -1 when clear
+    int mUnkC;          // 0x0C destination base recorded for the move; -1 when clear
     cCountdown mDelay;  // 0x10 the jump: frames from the windup until the runner may break
 
     // An empty record.
@@ -108,6 +111,8 @@ public:
     cPlayer* GetRunnerStealingTo(int base);
     void EndPlay();
     void Unk80268228(cPlayer* runner, int base, bool);
+    void RefreshActiveSteals();
+    void Unk802685E4(cPlayer* runner, int base);
 };
 
 // One runner's assignment, in cRunAssignments. The class name is ours.
@@ -162,24 +167,94 @@ public:
     void RefreshValues();
 };
 
-// The runner AI's private object (0x548 bytes, built by fn_8025CDFC, its vtable 0x806617E8 holds
-// only the destructor fn_8025CF04). In progress: only the members matched code reads or builds
-// are declared.
+// The runner's view of the scene used for fielding and ball estimates, embedded at +0x48.
+// In progress: the cached pointers are declared. The calculations after them are unmodeled.
+class cRunnerFieldContext {
+public:
+    cScene* mScene;            // 0x00 scene supplied at construction
+    cRunnerAIPrivate* mOwner;  // 0x04 private runner AI that embeds the field context
+    cAIManager* mManager;      // 0x08 cached scene AI manager
+    cRunnerAI* mRunnerAI;      // 0x0C cached runner AI
+    cFielderAI* mFielder;      // 0x10 cached fielding AI
+    cBallActor* mBall;          // 0x14 cached scene ball
+    char mPad18[0x3C];         // 0x18..0x53 unmodeled estimates, flags and reference position
+
+    cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner);
+
+    void FinishRunnerAssignmentUpdate();
+    bool HasRunnerPastSlotBase();
+    float GetScaledRunnerSpeed(cPlayer* runner, float scale);
+    int Unk802665DC(int lead, int runners, int situation);
+    int GetRunnerMoveIdForFielder();
+    cPlayer* GetSelectedFielder(COORD3* point, float* time);
+    int FindFielderBaseInRange(float distance);
+    bool IsFielderNearBase(int base, cPlayer** fielder, float distanceSquared);
+    bool Unk8026774C(const COORD3& position, float distance);
+};
+
+// The per-runner table at +0x2E8 tracks six entries per runner for the current play.
+class cRunnerTable {
+public:
+    struct Entry {
+        int mUnk0;
+        float mUnk4;
+        int mUnk8;
+    };
+    Entry mEntries[4][6];       // 0x000
+    int mCount[4];              // 0x120 entries occupied in each group
+    cScene* mScene;             // 0x130 scene supplying runners by slot
+
+    void ClearRunnerRecords(float);
+};
+
+// The base and its companion value for each baserunner, indexed by slot less nine.
+class cRunnerBaseCache {
+public:
+    int mBase[4];      // 0x00 initialized to -1
+    int mUnk10[4];     // 0x10 cleared with the bases
+
+    cRunnerBaseCache();
+};
+
+// The 0x38-byte per-runner command. The setter also receives the original source location.
+// In progress: only the two leading words are declared.
+class cRunnerCommand {
+public:
+    int mUnk0;
+    int mState;
+    char mPad08[0x30];   // 0x08..0x37 unmodeled command fields, including a player at +0x10
+
+    void SetState(int state, const char*, int);
+};
+
+// The four commands tracked by slot.
+class cRunnerCommands {
+public:
+    int mUnk0;
+    cRunnerCommand mRecords[4];
+};
+
+// The runner AI's private object (0x548 bytes, its vtable 0x806617E8 holds only the destructor).
+// In progress: only the members reconstructed code reads or builds are declared.
 class cRunnerAIPrivate {
 public:
     char mPad000[0x4];             // 0x000 layout unknown
     cInjuryChecks mInjuries;       // 0x004
-    char mPad048[0x54];            // 0x048 a sub-object, not written yet
+    cRunnerFieldContext mFieldContext;  // 0x048 the scene view used by field estimates
     cBaseSnapshot mBases;          // 0x09C
     cRunnerLeadTuning mLeadTuning;  // 0x0BC lead values for the current runners
     cSteals mSteals;               // 0x124
     cRunAssignments mRunAssignments;  // 0x190
-    char mPad1CC[0x20];            // 0x1CC a sub-object, not written yet
+    cRunnerBaseCache mBaseCache;    // 0x1CC the runner's base and companion word for each slot
     cScene* mScene;                // 0x1EC the scene the runners play in
     char mPad1F0[0xC];             // 0x1F0 layout unknown
     int mPhase;                    // 0x1FC the current play phase
     int mPreviousPhase;            // 0x200 the prior play phase saved by SetPhase
-    char mPad204[0x230];           // 0x204 layout unknown
+    cRunnerCommands mCommands;     // 0x204 recorded commands for the four runner slots
+    cRunnerTable mRunnerTable;      // 0x2E8 per-runner table built and cleared on restart
+    char mPad41C[0x8];             // 0x41C..0x423 unmodeled, including the pickoff base at +0x420
+    cCountdown mPickoffDelay;      // 0x424 frame countdown started by the pickoff handler
+    cCountdown mEndPitchDelay;     // 0x42C started when the pitch ends in flight
     cPlayer* mSelectedRunner;     // 0x434 the runner selected by player input
     cPlayer* mRunners[4];         // 0x438 the runner list in play order
     int mRunnerCount;             // 0x448 how many of mRunners are in use
@@ -189,6 +264,7 @@ public:
     int mUnk4C4[4];               // 0x4C4 one value per runner, indexed by slot - 9
     char mPad4D4[0x70];            // 0x4D4 layout unknown
 
+    cRunnerAIPrivate(cRunnerAI* owner, cAIManager* manager, cScene* scene);
     virtual ~cRunnerAIPrivate();
 
     void SetPhase(int phase);
@@ -225,6 +301,11 @@ public:
     void ClearPlay();
     void FinishLead(cPlayer* runner);
     void PruneRunnerList();
+    bool HasRunnerPlayValue(cPlayer* runner);
+    void AfterRunnerEventUpdate(cPlayer*);
+    void SetFoulOrEndPlayPhase(int phase);
+    void ResetActiveRunnerCommands();
+    void CompleteLeadCommand(cPlayer* runner, int style);
 };
 
 #endif

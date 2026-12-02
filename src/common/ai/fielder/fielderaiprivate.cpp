@@ -1,14 +1,40 @@
 // fielderaiprivate.cpp: the fielders' AI (EA's /mvp2004/source/common/ai/fielder/fielderaiprivate.cpp).
 // The state methods here use the private receiver seen in this file's path references from
 // 0x801DCEC8 through 0x801E1518. The alignment records and selection helpers follow those
-// references and precede liveplayai.cpp's first path reference at 0x801F1260.
-// The file boundaries are provisional.
+// references. Other private-receiver methods are grouped here while their original file
+// boundaries inside fielder_all remain unresolved.
 #include "common/ai/fielder/fielderaiprivate.h"
 
 // Clears the state word this callback owns.
 void cFielderAIPrivate::ClearUnk120()
 {
     mUnk120 = 0;
+}
+
+// Refreshes a defensive assignment with the default option.
+void cFielderAIPrivate::RefreshDefaultDefensiveAssignments()
+{
+    Unk801DD98C(0);
+}
+
+// Reassigns fielders after removing a runner and selects mode 8 for scene codes above 2.
+void cFielderAIPrivate::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
+{
+    Unk801EA03C(runner, fielder, reason);
+    if (mLivePlay->Unk8020543C() > 2)
+        mMode = 8;
+}
+
+// Applies the live-play mode-7 test when the public AI requests it.
+bool cFielderAIPrivate::PassesMode7Check()
+{
+    return CheckMode7LivePlayState();
+}
+
+// Applies the private live-play flag query used by the runner.
+bool cFielderAIPrivate::PassesRunnerLivePlayCheck()
+{
+    return Unk801EA458();
 }
 
 // Selects the live-play dispatch for mode 7.
@@ -67,6 +93,124 @@ void cFielderAIPrivate::BeginMode4()
 void cFielderAIPrivate::RestoreRecentFielderFlag()
 {
     SetUnkBC();
+}
+
+// Updates the runner checks and enables the live-play flag for this transition.
+void cFielderAIPrivate::UpdateRunnerChecksForTransition()
+{
+    Unk801F5E18();
+    Unk801F5EF0();
+    mLivePlay->mUnk44 = 1;
+}
+
+// Updates the runner checks on the manager's player event.
+void cFielderAIPrivate::UpdateRunnerChecks()
+{
+    Unk801F5E18();
+    Unk801F5EF0();
+}
+
+// Live-play codes 5 to 7 and the transition flag pass immediately. Other plays require scene code above 2.
+bool cFielderAIPrivate::CheckMode7LivePlayState()
+{
+    cLivePlayAI* play = mLivePlay;
+    int code = play->mUnk30;
+    if ((code >= 5 && code <= 7) || play->mUnk44 == 1)
+        return true;
+    return play->Unk8020543C() > 2;
+}
+
+// Returns the extra value for the tracked slot, or -1 for any other slot.
+int cFielderAIPrivate::GetTrackedFielderValue(int slot)
+{
+    int value = -1;
+    if (slot == GetTrackedFielderSlot())
+        value = mLivePlay->mUnk1C4;
+    return value;
+}
+
+// Gives the slot selected by the live-play assignment.
+int cFielderAIPrivate::GetTrackedFielderSlot()
+{
+    return mLivePlay->mTrackedFielderSlot;
+}
+
+// Gives the alternate assignment slot.
+int cFielderAIPrivate::GetAlternateFielderSlot()
+{
+    return mLivePlay->mAlternateFielderSlot;
+}
+
+// Assigns the live-play tracking slot.
+void cFielderAIPrivate::SetTrackedFielderSlot(int slot)
+{
+    mLivePlay->mTrackedFielderSlot = slot;
+}
+
+// Records the alternate live-play assignment.
+void cFielderAIPrivate::SetAlternateFielderSlot(int slot)
+{
+    mLivePlay->mAlternateFielderSlot = slot;
+}
+
+// Releases the tracking slot when it still refers to this assignment.
+void cFielderAIPrivate::ClearTrackedFielderSlot(int slot)
+{
+    if (slot == GetTrackedFielderSlot())
+        SetTrackedFielderSlot(-1);
+}
+
+// Releases the alternate slot when it still refers to this assignment.
+void cFielderAIPrivate::ClearAlternateFielderSlot(int slot)
+{
+    if (slot == GetAlternateFielderSlot())
+        SetAlternateFielderSlot(-1);
+}
+
+// Reads the separate assignment slot checked by the defensive decision routines.
+int cFielderAIPrivate::GetAdditionalFielderSlot()
+{
+    return mLivePlay->mUnk1CC;
+}
+
+// Updates the separate assignment slot.
+void cFielderAIPrivate::SetAdditionalFielderSlot(int slot)
+{
+    mLivePlay->mUnk1CC = slot;
+}
+
+// Clears the separate assignment slot if it still matches the one supplied.
+void cFielderAIPrivate::ClearAdditionalFielderSlot(int slot)
+{
+    if (slot == GetAdditionalFielderSlot())
+        SetAdditionalFielderSlot(-1);
+}
+
+// Writes the value recorded alongside the slot at +0x1CC.
+void cFielderAIPrivate::SetAdditionalFielderValue(int value)
+{
+    mLivePlay->mUnk1D0 = value;
+}
+
+// Both live-play flags must have the value 1.
+bool cFielderAIPrivate::HasBothLivePlayFlags()
+{
+    bool ready = false;
+    if (mLivePlay->mUnk54 == 1)
+        ready = mLivePlay->mUnk5C == 1;
+    return ready;
+}
+
+// Records the value that the tracked-slot query returns.
+void cFielderAIPrivate::SetTrackedFielderValue(int value)
+{
+    mLivePlay->mUnk1C4 = value;
+}
+
+// Records the word supplied by the alternate assignment calculation.
+void cFielderAIPrivate::SetAlternateFielderValue(int value)
+{
+    mLivePlay->mUnk1C0 = value;
 }
 
 cInfieldStrategyCoords::cInfieldStrategyCoords() : cTunables(0xDA07F2A0)
