@@ -196,6 +196,8 @@ public:
     cPlayer* GetLineupPlayer(int side, int index);
     cPlayer* GetSinglePlayer();
     cPlayer* GetTeamManager(int group, int side);
+    // Add this player to the scene in the requested slot.
+    void AssignPlayerSlot(cPlayer* player, int slot);
     cPlayer* GetBullpenCatcher(int side, int slot);
 
     cUmpire* GetUmpire(int slot);
