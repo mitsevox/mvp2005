@@ -1,0 +1,171 @@
+// choicehelpers.cpp: queries for the animation code selected for a player.
+// The file name and its inner unit placement are provisional. The code follows the actor's
+// track methods and precedes the random chooser (anchor 0x8027011C). The helpers are called
+// by the animation unit and by gameplay code that selects or tests a player's animation.
+#include "common/animation/chooser.h"
+
+// A supplied target takes precedence over the player's current animation code.
+int GetAnimationCode(cPlayer* player, cChooseTarget* target) {
+    if (!target)
+        return ((cPlayerNode618*)player->mNodes618[0])->mAnimationCode;
+    return target->mAnimationCode;
+}
+
+// Tests for animation code 4 using the target when supplied.
+bool IsAnimationCode4(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 4;
+}
+
+// Tests for animation code 5 using the target when supplied.
+bool IsAnimationCode5(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 5;
+}
+
+// Tests for animation code 6 using the target when supplied.
+bool IsAnimationCode6(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 6;
+}
+
+// Tests for animation code 7 using the target when supplied.
+bool IsAnimationCode7(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 7;
+}
+
+// Tests for animation code 8 using the target when supplied.
+bool IsAnimationCode8(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 8;
+}
+
+// Tests for animation code 10 using the target when supplied.
+bool IsAnimationCode10(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 10;
+}
+
+// Tests for animation code 11 using the target when supplied.
+bool IsAnimationCode11(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 11;
+}
+
+// Tests for animation code 12 using the target when supplied.
+bool IsAnimationCode12(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 12;
+}
+
+// Tests for animation code 13 using the target when supplied.
+bool IsAnimationCode13(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 13;
+}
+
+// Tests for animation code 14 using the target when supplied.
+bool IsAnimationCode14(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 14;
+}
+
+// Tests for animation code 15 using the target when supplied.
+bool IsAnimationCode15(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 15;
+}
+
+// Tests for animation code 16 using the target when supplied.
+bool IsAnimationCode16(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 16;
+}
+
+// Tests for animation code 17 using the target when supplied.
+bool IsAnimationCode17(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 17;
+}
+
+// Tests for animation code 20 using the target when supplied.
+bool IsAnimationCode20(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 20;
+}
+
+// Tests for animation code 24 using the target when supplied.
+bool IsAnimationCode24(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 24;
+}
+
+// Tests for animation code 27 using the target when supplied.
+bool IsAnimationCode27(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 27;
+}
+
+// Tests for animation code 28 using the target when supplied.
+bool IsAnimationCode28(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 28;
+}
+
+// Tests for animation code 29 using the target when supplied.
+bool IsAnimationCode29(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 29;
+}
+
+// Tests for animation code 30 using the target when supplied.
+bool IsAnimationCode30(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 30;
+}
+
+// Tests for animation code 32 using the target when supplied.
+bool IsAnimationCode32(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 32;
+}
+
+// Tests for animation code 33 using the target when supplied.
+bool IsAnimationCode33(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 33;
+}
+
+// Tests for animation code 34 using the target when supplied.
+bool IsAnimationCode34(cPlayer* player, cChooseTarget* target) {
+    return GetAnimationCode(player, target) == 34;
+}
+
+// Tests whether the selected animation code is 22 or 25.
+bool IsAnimationCode22Or25(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    if (code == 22 || code == 25)
+        matches = true;
+    return matches;
+}
+
+// Tests whether the selected animation code is 23 or 26.
+bool IsAnimationCode23Or26(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    if (code == 23 || code == 26)
+        matches = true;
+    return matches;
+}
+
+// Tests the selected animation code against the group 3, 4, 7 and 16.
+bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target) {
+    switch (GetAnimationCode(player, target)) {
+    case 3:
+    case 4:
+    case 7:
+    case 16:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Tests whether the selected animation code is 9 or 11.
+bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    if (code == 9 || code == 11)
+        matches = true;
+    return matches;
+}
+
+// Tests whether the selected animation code is 14 or 19.
+bool IsAnimationCode14Or19(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    if (code == 14 || code == 19)
+        matches = true;
+    return matches;
+}
