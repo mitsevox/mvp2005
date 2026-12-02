@@ -62,7 +62,7 @@ void TextureRenderContext::EndFrame() {
     mPrivate.mpBaseObject->GetSize(width, height);
     float offset = screenWidth + width <= 640.0f ? screenWidth : 0.0f;
     GXSetTexCopySrc((unsigned short)(int)offset, 0, copyWidth, copyHeight);
-    GXSetTexCopyDst(copyWidth, copyHeight, mPrivate.mTexture->EXTENSION_OBJ.mFormat, GX_FALSE);
+    GXSetTexCopyDst(copyWidth, copyHeight, (GXTexFmt)mPrivate.mTexture->EXTENSION_OBJ.mTexFormat, GX_FALSE);
 
     void* frameBuffer;
     GXRenderModeObj* renderMode;

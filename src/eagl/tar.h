@@ -7,6 +7,13 @@
 
 struct SHAPE;
 
+namespace EAGLInternal {
+
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xD56F. No data members.
+class TARPrivate {};
+
+} // namespace EAGLInternal
+
 namespace EAGL {
 
 // The archive's shared horizontal and vertical wrapping mode.
@@ -32,41 +39,42 @@ enum MIPMAPMode {
 
 // Texture filtering modes accepted by the archive reader.
 enum FilterMode {
-    FM_UNSPECIFIED = -1,
     FM_POINT = 1,
     FM_BILINEAR = 2,
-    FM_ANISOTROPIC = 3
+    FM_ANISOTROPIC = 3,
+    FM_QUINCUNX = -1,
+    FM_GAUSSIANCUBIC = -1
 };
 
-// Cached GX settings for the eight texture coordinate generators. The arrays
-// are laid out by the cache writes in SetTexCoordGen.
-struct TexCoordGens {
-    GXTexGenType mType[GX_MAX_TEXCOORD];
-    GXTexGenSrc mSource[GX_MAX_TEXCOORD];
-    unsigned int mMatrix[GX_MAX_TEXCOORD];
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xD5E8.
+struct TexGens {
+    GXTexGenType mTexGenType[GX_MAX_TEXCOORD];
+    GXTexGenSrc mTexGenSrc[GX_MAX_TEXCOORD];
+    unsigned int mTexGenMtx[GX_MAX_TEXCOORD];
     unsigned char mNormalize[GX_MAX_TEXCOORD];
-    unsigned int mPostMatrix[GX_MAX_TEXCOORD];
+    unsigned int mTexGenPostMtx[GX_MAX_TEXCOORD];
 };
 
-extern TexCoordGens gTexCoordGens;
-extern unsigned int gNumTexGens;
-
-// Texture settings and GX objects. In progress. The layout is read from the
-// constructor and the GX and SHAPE operations in tar.cpp.
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xD592.
 class TARExtension {
 public:
-    const SHAPE* mShape;
-    int mNumMipLevels;
-    GXTexFmt mFormat;
-    FilterMode mFilterMode;
-    MIPMAPMode mMipMapMode;
-    float mMipMapLODBias;
-    GCClampMode mWrapU;
-    GCClampMode mWrapV;
+    const SHAPE* mpShape;
+    int mMipmapLevels;
+    int mTexFormat;
+    int mFilterMode;
+    int mMipmapMode;
+    float mLODBias;
+    GXTexWrapMode mXClampMode;
+    GXTexWrapMode mYClampMode;
     GXTexObj mTexObj;
     GXTlutObj mTlutObj;
-    unsigned char mBiasClamp;
-    int mIndexed;
+    unsigned char mLODBiasClamp;
+    int mHasTlut;
+
+    static VerbosityControl sVerbosityControl;
+    static TexGens gTexGens;
+    static int gNumTexGens;
+    static const int DEFAULT_BASE_VERBOSITY;
 
     TARExtension();
     ~TARExtension();
@@ -83,12 +91,14 @@ public:
     static void ResetTexCoordGens();
 };
 
-// A texture archive holding the settings for one source shape. In progress.
-// The TAR constructors place the extension at +4 and the destructor frees 0x58 bytes.
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xD19C.
 class TAR {
 public:
-    char mPad00[4]; // The word before the embedded extension is unresolved.
+    EAGLInternal::TARPrivate mPrivate;
     TARExtension EXTENSION_OBJ;
+
+    static VerbosityControl sVerbosityControl;
+    static const int DEFAULT_BASE_VERBOSITY;
 
     TAR();
     TAR(const SHAPE* shape);
