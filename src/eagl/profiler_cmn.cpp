@@ -9,18 +9,6 @@ extern bool gFirstProfileFrame;
 
 } // namespace EAGL
 
-// Reads the low hardware timebase word.
-inline unsigned int Profiler::GetTick() {
-    unsigned int ticks;
-    __asm__ volatile("mftb %0, 268" : "=r"(ticks));
-    return ticks;
-}
-
-// Converts timebase ticks to processor cycles on the GameCube.
-inline unsigned int Profiler::GetCycle() {
-    return GetTick() * 12;
-}
-
 // Replaces the oldest sample and keeps the two window totals current.
 inline void ProfilerRegion::History::Record(unsigned int index, float cycles, float value) {
     mTotalCycles -= mCycles[index];

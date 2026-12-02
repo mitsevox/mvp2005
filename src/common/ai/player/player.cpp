@@ -541,12 +541,35 @@ void cPlayer::InitPool()
     }
 }
 
+// Whether an animation ID precedes the reserved no-animation value.
+bool cPlayer::HasAnimationSelection()
+{
+    return mAnim360.mAnim < NO_ANIM;
+}
+
 void cPlayer::Unk80242E28(float value)
 {
     float old = mFloat8EC;
     mFloat8EC = value;
     if (old != mFloat8EC)
         Unk802491D8();
+}
+
+// The first optional player test used by the presentation code is off in retail.
+bool cPlayer::Unk80243944()
+{
+    return false;
+}
+
+// The second optional player test used by the presentation code is off in retail.
+bool cPlayer::Unk8024394C()
+{
+    return false;
+}
+
+// An action-list hook left empty at both points where a list returns to the pool.
+void cPlayer::Unk80244A60(cPlayerActionLink*)
+{
 }
 
 // Clears the state owned by the player's baserunning part.
@@ -666,6 +689,175 @@ void* cPlayer::GetAction5Data()
     if (action)
         return action->mKind == 5 ? action->mPayload : 0;
     return 0;
+}
+
+// Selects one of the four movement rates for the requested mode.
+float cPlayer::GetRunRate(int mode)
+{
+    float rate = 0.0f;
+    switch (mode) {
+    case 3:
+    case 4:
+        rate = mFloat72C;
+        break;
+    case 2:
+        rate = mFloat728;
+        break;
+    case 1:
+        rate = mFloat724;
+        break;
+    case 0:
+        rate = mFloat720;
+        break;
+    }
+    return rate;
+}
+
+// Upper reference speed for the runner's movement calculation.
+float cPlayer::GetFastRunSpeed()
+{
+    float speed = 332.64f;
+    return speed;
+}
+
+// Lower reference speed for the runner's movement calculation.
+float cPlayer::GetSlowRunSpeed()
+{
+    float speed = 217.184f;
+    return speed;
+}
+
+// Runs the player's pending update when the state at +0xAE8 is active.
+void cPlayer::Unk80249724()
+{
+    if (mIntAE8 != 0)
+        Unk80249750();
+}
+
+// Tests the player states that the runner permits at this transition.
+int cPlayer::IsModeB0CInRange()
+{
+    int active = 0;
+    if (mIntB0C > 6)
+        return active;
+    if (mIntB0C >= 1)
+        active = 1;
+    return active;
+}
+
+// Changes the flag before refreshing the player's state.
+void cPlayer::SetFlagB3C3(int enabled)
+{
+    mFlagB3C_3 = enabled;
+    Unk80249D64(enabled);
+}
+
+// Moves the player's current mode between enabled and disabled states.
+void cPlayer::Unk80249D64(int enabled)
+{
+    if (enabled) {
+        switch (mIntB0C) {
+        case 2:
+            mIntB0C = 1;
+            break;
+        case 0:
+            mIntB0C = 1;
+            mFloatB10 = 0.0f;
+            break;
+        }
+    } else {
+        switch (mIntB0C) {
+        case 1:
+        case 4:
+        case 5:
+            mIntB0C = 2;
+            break;
+        case 3:
+            mIntB0C = 2;
+            mFloatB10 = mFloatB14;
+            break;
+        case 6:
+            mIntB0C = 0;
+            break;
+        }
+    }
+}
+
+// Keeps the rate proportional when the reference scale changes.
+void cPlayer::ScaleRateB10(float scale)
+{
+    if (scale != mFloatB14) {
+        mFloatB10 *= scale / mFloatB14;
+        mFloatB14 = scale;
+    }
+}
+
+// The player-to-player hook during the movement check is empty in retail.
+void cPlayer::Unk8024A674(cPlayer*)
+{
+}
+
+// Groups animation selections by the ranges used in the player's animation record.
+int cPlayer::GetAnimationGroup(unsigned int animation)
+{
+    int group = 1;
+    if (animation > 25) {
+        if (animation <= 27)
+            group = 0;
+        else
+            group = animation <= 34 ? 1 : 2;
+    }
+    return group;
+}
+
+// Blends the supplied endpoints using the current game's tuning.
+float cPlayer::BlendTuningValues(float low, float high, int selector)
+{
+    return mScene->BlendTuningValues(low, high, selector);
+}
+
+// The current game's blend factor for the requested tuning value.
+float cPlayer::GetTuningBlend(int selector)
+{
+    return mScene->GetTuningBlend(selector);
+}
+
+// Whether this player's team has a controller assigned.
+int cPlayer::HasController()
+{
+    return !HasNoController();
+}
+
+// The scene uses -1 for a team without a controller.
+int cPlayer::HasNoController()
+{
+    return mScene->GetControllerSlot(mInt708) == -1;
+}
+
+// Starts with an unset position when recording the player selected by the chooser.
+void cPlayer::Unk8024D178(cPlayer* player)
+{
+    mPlayer918 = player;
+    mPos91C = gNoCoords;
+}
+
+// Keeps the position supplied by the animation chooser.
+void cPlayer::Unk8024D1A4(const COORD3& point)
+{
+    mPos8F8 = point;
+}
+
+// The trace hook for changes such as bullpen assignments is empty in retail.
+void cPlayer::TracePlayerEvent(const char*, int)
+{
+}
+
+// Whether the pitching signature uses the stretch animation.
+bool cPlayer::IsStretchSignature(int signature)
+{
+    if (signature == 17 || signature == 18 || signature == 30 || signature == 24)
+        return true;
+    return false;
 }
 
 // Tests the six infield slots, including pitcher and catcher.

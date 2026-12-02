@@ -15,6 +15,7 @@ using namespace EAGLInternal;
 
 // Selects the texture target and applies its draw state to GX.
 void TextureRenderContext::BeginFrame() {
+    TextureRenderContextPrivate& privateState = mPrivate;
     float screenWidth = 640.0f;
     float screenHeight = 480.0f;
     Device* device = Device::GetCurrentDevice();
@@ -23,7 +24,7 @@ void TextureRenderContext::BeginFrame() {
         screen->GetSize(screenWidth, screenHeight);
     }
     float width, height;
-    mPrivate.mpBaseObject->GetSize(width, height);
+    privateState.mpBaseObject->GetSize(width, height);
     Device::GetCurrentDevice()->mPrivate.SetCurrentTextureRenderContext(this);
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
@@ -45,6 +46,7 @@ void TextureRenderContext::BeginFrame() {
 
 // Copies the drawn rectangle into the texture and restores the screen draw state.
 void TextureRenderContext::EndFrame() {
+    TextureRenderContextPrivate& privateState = mPrivate;
     Device::GetCurrentDevice()->mPrivate.SetCurrentTextureRenderContext(0);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
     GXSetColorUpdate(GX_TRUE);
@@ -59,7 +61,7 @@ void TextureRenderContext::EndFrame() {
         screen->GetSize(screenWidth, screenHeight);
     }
     float width, height;
-    mPrivate.mpBaseObject->GetSize(width, height);
+    privateState.mpBaseObject->GetSize(width, height);
     float offset = screenWidth + width <= 640.0f ? screenWidth : 0.0f;
     GXSetTexCopySrc((unsigned short)(int)offset, 0, copyWidth, copyHeight);
     GXSetTexCopyDst(copyWidth, copyHeight, (GXTexFmt)mPrivate.mTexture->EXTENSION_OBJ.mTexFormat, GX_FALSE);

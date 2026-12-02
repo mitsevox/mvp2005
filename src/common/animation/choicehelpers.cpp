@@ -121,6 +121,65 @@ bool IsAnimationCode34(cPlayer* player, cChooseTarget* target) {
     return GetAnimationCode(player, target) == 34;
 }
 
+// Tests the selected animation code against the group from 20 through 27.
+bool IsAnimationCode20To27(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    switch (code) {
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+        matches = true;
+        break;
+    }
+    return matches;
+}
+
+// Tests the selected animation code against the group from 13 through 15.
+bool IsAnimationCode13To15(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    switch (code) {
+    case 13:
+    case 14:
+    case 15:
+        matches = true;
+        break;
+    }
+    return matches;
+}
+
+// Accepts either of the paired animation codes 28 and 29.
+bool IsAnimationCode28Or29(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    switch (code) {
+    case 28:
+    case 29:
+        matches = true;
+        break;
+    }
+    return matches;
+}
+
+// Accepts either of the paired animation codes 30 and 31.
+bool IsAnimationCode30Or31(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    switch (code) {
+    case 30:
+    case 31:
+        matches = true;
+        break;
+    }
+    return matches;
+}
+
 // Tests whether the selected animation code is 22 or 25.
 bool IsAnimationCode22Or25(cPlayer* player, cChooseTarget* target) {
     bool matches = false;
@@ -158,6 +217,21 @@ bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target) {
     int code = GetAnimationCode(player, target);
     if (code == 9 || code == 11)
         matches = true;
+    return matches;
+}
+
+// Tests the selected animation code against the group from 16 through 19.
+bool IsAnimationCode16To19(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    switch (code) {
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+        matches = true;
+        break;
+    }
     return matches;
 }
 

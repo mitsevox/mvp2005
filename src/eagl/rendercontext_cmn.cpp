@@ -1,12 +1,15 @@
 // rendercontext_cmn.cpp: libeaglSNz.a(rendercontext_cmn.o) in the FIFA 2005 and UEFA CL 04-05
 // maps; the file name is theirs. What every render target shares: making and deleting the views
-// drawn into it, and which view is current. In progress: the static initializer (0x803D9FE8) and
-// the global constructor that calls it (0x803DA15C) stay in asm; the object's .bss is not split.
+// drawn into it, and which view is current.
 #include "eagl/rendercontext.h"
 #include "eagl/viewport.h"
 
 using namespace EAGL;
 using namespace EAGLInternal;
+
+// Separate diagnostic levels for all targets and for the screen target.
+VerbosityControl RenderContextBase::sVerbosityControl(4);
+VerbosityControl RenderContext::sVerbosityControl(3);
 
 // Makes a new view on this render target and puts it at the head of the target's list of views.
 ViewPort* RenderContextBase::NewViewPort() {

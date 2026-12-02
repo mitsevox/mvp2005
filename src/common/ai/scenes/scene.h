@@ -27,6 +27,7 @@ class cPitcherAI;
 class cBatterAI;
 class cBallActor;
 class cSceneObject;
+class cRunnerAI;
 
 // What the scene's +0x54C points to. In progress: its type and every other member are unknown.
 struct cSceneUnk54C {
@@ -34,14 +35,8 @@ struct cSceneUnk54C {
     cSceneObject* mUnkC;         // 0x00C unknown use: the linear chooser measures to its position
 };
 
-// What the scene's Unk801A2034 returns (one of the pointers at the scene's +0x58C): read as the
-// controller pad, since the stick chooser types read their 0..8 stick value from it. The name is
-// ours. In progress: its layout is unknown.
-class cScenePad {
-public:
-    // Unknown (0x802D7DB4); the linear chooser calls it with 0xBE.
-    int Unk802D7DB4(int);
-};
+// Whether the assigned controller's enabled control is nonzero.
+int IsControllerControlActive(int slot, int control);
 
 // What the AI manager's +0x3B8 points to. In progress: its type and layout are unknown.
 class cSceneUnk3B8 {
@@ -72,7 +67,7 @@ struct cSceneUnk700 {
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     char mPad3A8[0x8];           // 0x3A8 layout unknown
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
-    char mPad3B4[0x4];           // 0x3B4 layout unknown
+    cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
     char mPad3BC[0x8];           // 0x3BC layout unknown
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
@@ -97,6 +92,9 @@ public:
 
 class cScene {
 public:
+    float BlendTuningValues(float low, float high, int selector);
+    float GetTuningBlend(int selector);
+
     char mPad0[0x4C];            // 0x000 layout unknown
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
     char mPad50[0x4FC];          // 0x050 layout unknown
@@ -118,10 +116,12 @@ public:
     char mPad704[0x1C];          // 0x704 layout unknown
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
 
-    // One of the pointers at +0x58C (0x801A2034): index 0..2 picks directly; 3 and 4 pick slot 0
-    // or 1 by a flag at +0x1CD0 of the +0x6F8 object's +0x14 (4 the opposite). The linear chooser
-    // asks for 4.
-    cScenePad* Unk801A2034(int index);
+    // The controller assignment for the requested side, or -1 when no controller is assigned.
+    // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
+    int GetControllerSlot(int index);
+
+    // The player for the batting team's current lineup slot.
+    cPlayer* GetCurrentBatter();
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
