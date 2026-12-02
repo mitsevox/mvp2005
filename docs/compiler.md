@@ -240,8 +240,10 @@ Two build rules came with it (`GameObject` in `configure.py`):
   base-class constructor is `fn_8035AB00` (it only stores the base vtable 0x80660620, and five
   gameplay objects call it), its pitcher state object's destructor is `fn_8035DC4C` (it destroys
   an array of members, then calls operator delete), and `fn_8035E47C` asserts with
-  `runassignment.h`'s path, an inline from a game header. Exactly where the pool ends is not
-  mapped: that stretch also holds other code. `tools/linkonce_data.py` treats these sections like
+  `runassignment.h`'s path, an inline from a game header. The pool ends at 0x80365C10, where
+  the EAGL render methods start (docs/filemap.md "The leftover library code"); it holds the
+  libraries' copies too (EAGL inlines, realfont's `FONT_getrectx` template instances), and is one
+  unit, `linkonce/pool.s`, until the objects that own its copies are split. `tools/linkonce_data.py` treats these sections like
   the vtables: the object keeps a reference, and the asm's copy, named by its mangled name in
   `symbols.txt`, is what links. **The build does not check the dropped copy:** the game links the
   asm's, so main.dol: OK and objdiff say nothing about it, and a wrong member layout in our

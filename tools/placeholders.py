@@ -20,7 +20,9 @@ What counts as a placeholder:
   unnamed, not placeholders;
 - a function declared in game source with such a name (`Unk08`, `Slot8`, `ClipSlot17`) that has no
   symbol of its own (a pure or not yet split virtual, an inline, a declared-only call), listed as
-  `Class::Name` with its file.
+  `Class::Name` with its file;
+- a unit in config/<target>/splits.txt named by an address because no map, path or string names its
+  file: `snd/Unk803A9450.c`, `unk_800034a0.cpp`, or anything in a folder named `unk`.
 `Unknown` is a word, not a placeholder."""
 import argparse
 import csv
@@ -163,11 +165,37 @@ def symbol_names():
     return rows
 
 
+UNIT_PLACEHOLDER = re.compile(r"^unk_?[0-9A-Fa-f]{6,8}$", re.I)
+
+
+def is_placeholder_unit(unit):
+    """A split unit named by an address because no evidence names its file: `snd/Unk803A9450.c`,
+    `unk/unk_800034a0.cpp`, or anything in a folder named `unk`."""
+    path = Path(unit)
+    return bool(UNK.search(path.name) or UNIT_PLACEHOLDER.match(path.stem)
+                or "unk" in (part.lower() for part in path.parts[:-1]))
+
+
+def split_units(text=None):
+    rows = []
+    if text is None:
+        text = (ROOT / "config" / TARGET / "splits.txt").read_text()
+    unit = None
+    for line in text.splitlines():
+        if line and not line[0].isspace() and line.endswith(":") and line != "Sections:":
+            unit = line[:-1]
+            continue
+        m = re.match(r"\s+\.text\s+start:0x([0-9A-Fa-f]+)", line)
+        if m and unit and is_placeholder_unit(unit):
+            rows.append(("unit", unit, "0x" + m.group(1).upper()))
+    return rows
+
+
 def collect():
     symbols = symbol_names()
     with_code = {(mangled_class(r[1]), own_name(r[1])) for r in symbols}
     return (sorted(source_classes()) + sorted(source_declarations(with_code))
-            + sorted(symbols, key=lambda r: r[2]))
+            + sorted(symbols, key=lambda r: r[2]) + sorted(split_units(), key=lambda r: r[2]))
 
 
 def render(rows):
@@ -177,9 +205,9 @@ def render(rows):
 
 
 def summary(rows):
-    count = {kind: sum(1 for r in rows if r[0] == kind) for kind in ("class", "declared", "symbol")}
+    count = {kind: sum(1 for r in rows if r[0] == kind) for kind in ("class", "declared", "symbol", "unit")}
     return (f"{len(rows)} placeholders: {count['class']} classes, {count['declared']} declared "
-            f"functions with no symbol, {count['symbol']} functions and globals")
+            f"functions with no symbol, {count['symbol']} functions and globals, {count['unit']} units")
 
 
 def main():

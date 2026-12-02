@@ -1,7 +1,8 @@
 """Which names count as placeholders (tools/placeholders.py)."""
 import unittest
 
-from tools.placeholders import CLASS_DEF, DECLARATION, SLOT_NAME, class_spans, is_placeholder, mangled_class, owner_at, own_name
+from tools.placeholders import (CLASS_DEF, DECLARATION, SLOT_NAME, class_spans, is_placeholder,
+                                is_placeholder_unit, mangled_class, owner_at, own_name, split_units)
 
 
 class OwnName(unittest.TestCase):
@@ -77,3 +78,23 @@ void cPlayer::Init()
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SplitUnits(unittest.TestCase):
+    def test_placeholder_units(self):
+        for unit in ("snd/Unk803A9450.c", "eagl/Unk803D7868.cpp", "unk/unk_800034a0.cpp",
+                     "common/unk_8016FF40.cpp", "unk/frontend_all.cpp"):
+            self.assertTrue(is_placeholder_unit(unit), unit)
+
+    def test_named_units(self):
+        for unit in ("snd/saemsstr.c", "rendermethods/Texture_Skin.cpp", "libsn/proview.c",
+                     "common/ai/ai_all.cpp", "realcore/realsystem/timer.cpp", "junk/funky.cpp"):
+            self.assertFalse(is_placeholder_unit(unit), unit)
+
+    def test_split_units_reads_text_ranges(self):
+        text = ("Sections:\n\t.text       type:code align:4\n\n"
+                "snd/Unk803A9450.c:\n\t.text       start:0x803a9450 end:0x803A97DC\n\n"
+                "unk/unk_800034a0.cpp:\n\t.text       start:0x800034A0 end:0x80004000\n\n"
+                "snd/saemsstr.c:\n\t.text       start:0x803A6D80 end:0x803A7B74\n")
+        self.assertEqual(split_units(text), [("unit", "snd/Unk803A9450.c", "0x803A9450"),
+                                             ("unit", "unk/unk_800034a0.cpp", "0x800034A0")])
