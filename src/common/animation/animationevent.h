@@ -5,7 +5,7 @@
 
 class cLibNode;
 class cWarpObject;
-class cAnimationTransition;
+class cAnimationTransformEvent;
 
 // An animation tuning record that can deliver a notification during playback.
 class cAnimationEvent : public cTunables {
@@ -24,8 +24,8 @@ public:
     virtual int GetEventType() = 0;
     // Delivers the event during playback.
     virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
-    // Looks up a transition for the supplied animation key. A missing transition is null.
-    virtual cAnimationTransition* FindTransition(unsigned int key);
+    // Returns the event that accepts position and rotation, when present.
+    virtual cAnimationTransformEvent* GetTransformEvent();
 };
 
 // A notification whose dispatch code is the authored marker kind.
