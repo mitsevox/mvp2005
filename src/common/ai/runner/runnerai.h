@@ -54,7 +54,7 @@ public:
     void Unk80258E64();
     void SetReferencePlayer(cPlayer* player);
     void ClearReferencePlayer();
-    void Unk802591CC(cPlayer*);
+    void Unk802591CC(const void*);
     void ClearPlay();
     void GetBasePair(cPlayer* runner, int* current, int* next);
     void RefreshLeadTuning();

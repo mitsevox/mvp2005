@@ -134,8 +134,8 @@ void cRunnerAI::ClearReferencePlayer() {
     mUnk18 = 0;
 }
 
-// The player notification for this runner movement has no runner-side work.
-void cRunnerAI::Unk802591CC(cPlayer*) {}
+// The movement notification has no runner-side work.
+void cRunnerAI::Unk802591CC(const void*) {}
 
 // Ends the play unless it is already at the end of a pitch.
 void cRunnerAI::EndPlay() {
