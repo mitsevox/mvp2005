@@ -91,6 +91,20 @@ public:
 
     RenderContextExtensionBase(RenderContextBase* baseObject);
     virtual ~RenderContextExtensionBase(); // vtable pointer at 0x1C
+
+    void SetFogEnable(bool enable);
+    void SetFogTableMode(FogTableMode mode);
+    void SetFogStartZ(float startZ);
+    void SetFogEndZ(float endZ);
+    void SetFogColour(const Colour& colour);
+    void SetFogRangeAdjust(bool enable);
+    void EnactFogSettings() const;
+
+    static bool GetOverrideMipmapLODBias(float& bias);
+    static bool GetOverrideFilterMode(FilterModeOverride& mode);
+    static bool GetOverrideAlphaWrites(AlphaWritesOverride& mode);
+    static bool GetOverrideMipMapMode(MipMapModeOverride& mode);
+    static void GetOverrideMaxAniso(AnisotropyOverride& maxAniso);
 };
 
 // The screen's extension: its gamma and the volatile command buffers (0x60D6).
@@ -109,6 +123,13 @@ public:
     static const int DEFAULT_BASE_VERBOSITY;
 
     RenderContextExtension(RenderContext* baseObject);
+
+    static void WaitForDrawsToComplete();
+    static GCBuffer* GetCurrentVolatileBuffer();
+    static void StartDataStuffing(void* buffer, unsigned int size);
+    static void EndDataStuffing();
+    void SetEFBCopy(int left, int top, int width, int height, int textureWidth,
+                    int textureHeight, GXTexFmt format, unsigned char mipmap);
 };
 
 // In progress: the DWARF does not define this class. Its constructor (0x803E081C) builds the base
@@ -142,6 +163,7 @@ public:
     EAGL::ViewPort* mpCurrentViewPort;     // 0x08
     EAGL::ViewPort* mFirstViewPort;        // 0x0C
 
+    RenderContextPrivateBase(EAGL::RenderContextBase* baseObject);
     virtual ~RenderContextPrivateBase(); // vtable pointer at 0x10
 
     void SetCurrentViewPort(EAGL::ViewPort* viewPort);
@@ -285,6 +307,8 @@ public:
     virtual void EndFrame();
     virtual void GetSize(float& width, float& height) const;
     virtual ~RenderContext();
+    void SetSize(float width, float height);
+    int GetColourDepth() const;
 };
 
 // In progress: the DWARF does not define this class. Its constructor (0x803E09B4) places the
@@ -307,7 +331,8 @@ public:
     virtual ~TextureRenderContext();
 };
 
-// True while the game wants the screen cleared at the start of each frame.
+void EnableScreenClear(bool enable);
+// Whether presenting the screen also clears the embedded frame buffer.
 bool IsScreenClearEnabled();
 
 } // namespace EAGL
