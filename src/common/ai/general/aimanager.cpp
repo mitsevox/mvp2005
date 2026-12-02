@@ -54,9 +54,118 @@ void cAIManagerUnk8::ClearEventCode()
     mUnkC = 0;
 }
 
+// Begin the game with empty injury records and counts.
+cAIInjuryState::cAIInjuryState()
+{
+    Reset();
+}
+
+// Clearing the play leaves injury counts in place.
+void cAIInjuryState::OnPlayCleared(cScene*)
+{
+}
+
+// In this build player and event selection do not disable the injury check here.
+int cAIInjuryState::IsEventEnabled(int, int)
+{
+    return 1;
+}
+
+// Count the event selected by the player injury handler.
+void cAIInjuryState::RecordInjury(int event)
+{
+    ++mInjuryCounts[event];
+}
+
+// Clear the per-pitch entries before the next pitch begins.
+void cAIInjuryState::ResetForPitch()
+{
+    for (int i = 0; i < 20; ++i) {
+        mUnk0[i] = -1;
+        mUnk50[i] = 0;
+    }
+    mUnkA0 = 0;
+}
+
+// Start a new game with no carried injury counts.
+void cAIInjuryState::Reset()
+{
+    for (int i = 0; i < 20; ++i) {
+        mUnk0[i] = -1;
+        mUnk50[i] = 0;
+    }
+    mUnkA0 = 0;
+    for (int i = 0; i < 27; ++i) {
+        mUnkA4[i] = 0;
+        mInjuryCounts[i] = 0;
+    }
+}
+
+// The manager reinitializes injury records along with the other role state.
+void cAIInjuryState::Init()
+{
+    Reset();
+}
+
+// All injury storage belongs to the enclosing manager.
+void cAIInjuryState::Shutdown(cScene*)
+{
+}
+
+// The mixer tag used to file its registered knobs.
+static const char* gEmotionMixerTag = "emo";
+
 // Enrolls the record under the emotion mixer's tuning type.
 cEmotionMixer::cEmotionMixer() : cTunables(0xEF8A9748)
 {
+}
+
+// Intensity and momentum weights, grouped by the situations that use them.
+void cEmotionMixer::Register()
+{
+    SetTag(gEmotionMixerTag);
+
+    BeginGroup("BaseIntensity");
+    AddFloat("PlayOffsBase", &PlayOffsBase, "-0.5, 0.9, 2", 0);
+    AddFloat("WorldSeriesBase", &WorldSeriesBase, "-0.5, 0.9, 2", 0);
+    AddFloat("AllStarGameBase", &AllStarGameBase, "-0.5, 0.9, 2", 0);
+    AddFloat("RegularGameBase", &RegularGameBase, "-0.5, 0.9, 2", 0);
+    AddFloat("StadiumIntensity", &StadiumIntensity, "-0.5, 0.9, 2", 0);
+    AddFloat("TeamMatchup", &TeamMatchup, "-0.5, 0.9, 2", 0);
+    EndGroup("BaseIntensity");
+
+    BeginGroup("IntensityAdditives");
+    AddFloat("StarBatter", &StarBatter, "-0.5, 0.5, 2", 0);
+    AddFloat("StarPitcher", &StarPitcher, "-0.5, 0.5, 2", 0);
+    AddFloat("OutsInInning", &OutsInInning, "-0.5, 0.5, 2", 0);
+    AddFloat("BallsInCount", &BallsInCount, "-0.5, 0.5, 2", 0);
+    AddFloat("StrikesInCount", &StrikesInCount, "-0.5, 0.5, 2", 0);
+    AddFloat("MenOnBase", &MenOnBase, "-0.5, 0.5, 2", 0);
+    AddFloat("TyingRunPresent", &TyingRunPresent, "-0.5, 0.5, 2", 0);
+    AddFloat("GoAheadRunPresent", &GoAheadRunPresent, "-0.5, 0.5, 2", 0);
+    AddFloat("HomeTeamMomentum", &HomeTeamMomentum, "-0.5, 0.5, 2", 0);
+    EndGroup("IntensityAdditives");
+
+    BeginGroup("IntensityMultipliers");
+    AddFloat("PlayOffs", &PlayOffs, "0.0, 5.0, 2", 0);
+    AddFloat("WorldSeries", &WorldSeries, "0.0, 5.0, 2", 0);
+    AddFloat("AllStarGame", &AllStarGame, "0.0, 5.0, 2", 0);
+    AddFloat("RegularGame", &RegularGame, "0.0, 5.0, 2", 0);
+    AddFloat("MaxInningInGame", &MaxInningInGame, "0.0, 5.0, 2", 0);
+    AddFloat("CloseScore", &CloseScore, "0.0, 5.0, 2", 0);
+    AddFloat("MediumScoreDiff", &MediumScoreDiff, "0.0, 5.0, 2", 0);
+    AddFloat("LargeScoreDiff", &LargeScoreDiff, "0.0, 5.0, 2", 0);
+    EndGroup("IntensityMultipliers");
+
+    BeginGroup("Responsiveness");
+    AddInt("#GameSamples", &GameSamples, 0, 0);
+    AddInt("#TransientSamples", &TransientSamples, 0, 0);
+    EndGroup("Responsiveness");
+
+    BeginGroup("TeamMomentumFactors");
+    AddFloat("Hits", &Hits, "-1.0, 1.0, 2", 0);
+    AddFloat("Scores", &Scores, "-1.0, 1.0, 2", 0);
+    EndGroup("TeamMomentumFactors");
 }
 
 // The base handles destruction through the tuning interface.
@@ -76,9 +185,84 @@ cTunables* cEmotionMixer::Create()
     return new (gMainHeap) cEmotionMixer;
 }
 
+// Preserve the highest short-window intensity reached since the windup.
+void cAIEmotionState::UpdatePeakTransientIntensity()
+{
+    if (mTransientIntensity > mPeakTransientIntensity)
+        mPeakTransientIntensity = mTransientIntensity;
+}
+
+// The umpire's live-ball ruling changes the situation used for intensity.
+void cAIEmotionState::OnLiveBallRuling()
+{
+    UpdateIntensity();
+}
+
+// Reassess intensity after the umpire's ruling on a runner.
+void cAIEmotionState::OnRunnerRuling()
+{
+    UpdateIntensity();
+}
+
+// Start the windup with a fresh transient-intensity baseline.
+void cAIEmotionState::OnPitcherWindup()
+{
+    mWindupIntensity = mTransientIntensity;
+    mPeakTransientIntensity = mWindupIntensity;
+}
+
 // Enrolls the record under the skill tuning type.
 cSkillTunables::cSkillTunables() : cTunables(0x6F618F85)
 {
+}
+
+// Difficulty modifiers and the switches that control each modifier.
+void cSkillTunables::Register()
+{
+    SetTag("skt");
+    AddFloat("PitchSpeedApplyMin", &PitchSpeedApplyMin, "0, 150, 1", "80");
+    AddBool("UsePitchSpeedApplyMin", &UsePitchSpeedApplyMin, "0,1", "0");
+    AddFloat("PitchSpeedFactorMin", &PitchSpeedFactorMin, "0, 2, 0.01", "0.6");
+    AddBool("UsePitchSpeedFactorMin", &UsePitchSpeedFactorMin, "0,1", "0");
+    AddFloat("PitchSpeedApplyMax", &PitchSpeedApplyMax, "0, 150, 1", "100");
+    AddBool("UsePitchSpeedApplyMax", &UsePitchSpeedApplyMax, "0,1", "0");
+    AddFloat("PitchSpeedFactorMax", &PitchSpeedFactorMax, "0, 2, 0.01", "0.75");
+    AddBool("UsePitchSpeedFactorMax", &UsePitchSpeedFactorMax, "0,1", "0");
+
+    BeginGroup("Fielders");
+    AddFloat("WildThrow", &WildThrow, "0, 5, 0.0001", "1");
+    AddBool("UseWildThrow", &UseWildThrow, "0,1", "0");
+    AddFloat("UserAssistTime", &UserAssistTime, "0, 2, 0.0001", "1");
+    AddBool("UseUserAssistTime", &UseUserAssistTime, "0,1", "0");
+    AddFloat("UserCatchAssist", &UserCatchAssist, "0, 2, 0.0001", "1");
+    AddBool("UseUserCatchAssist", &UseUserCatchAssist, "0,1", "0");
+    AddFloat("CPUFielderThrowAccuracy", &CPUFielderThrowAccuracy, "0, 5, 0.0001", "1");
+    AddBool("UseCPUFielderThrowAccuracy", &UseCPUFielderThrowAccuracy, "0,1", "0");
+    AddFloat("CPUFielderThrowPower", &CPUFielderThrowPower, "0, 5, 0.0001", "1");
+    AddBool("UseCPUFielderThrowPower", &UseCPUFielderThrowPower, "0,1", "0");
+    AddFloat("CPUFielderCatchAccuracy", &CPUFielderCatchAccuracy, "0, 5, 0.0001", "1");
+    AddBool("UseCPUFielderCatchAccuracy", &UseCPUFielderCatchAccuracy, "0,1", "0");
+    EndGroup("Fielders");
+
+    BeginGroup("Batter");
+    AddFloat("PowerRandomness", &PowerRandomness, "0, 2, 0.01", "0.3");
+    AddBool("UsePowerRandomness", &UsePowerRandomness, "0,1", "0");
+    AddFloat("VertContactZone", &VertContactZone, "1, 80, 0.1", "4");
+    AddBool("UseVertContactZone", &UseVertContactZone, "0,1", "0");
+    AddFloat("VertBuntContactZone", &VertBuntContactZone, "1, 80, 0.1", "6");
+    AddBool("UseVertBuntContactZone", &UseVertBuntContactZone, "0,1", "0");
+    AddFloat("HorzContactZone", &HorzContactZone, "1, 80, 0.1", "34");
+    AddBool("UseHorzContactZone", &UseHorzContactZone, "0,1", "0");
+    AddFloat("HorzBuntContactZone", &HorzBuntContactZone, "1, 80, 0.1", "30");
+    AddBool("UseHorzBuntContactZone", &UseHorzBuntContactZone, "0,1", "0");
+
+    BeginGroup("Timing");
+    AddFloat("BallTimeWindowMin", &BallTimeWindowMin, "0.01, 3.0, 0.001", "0.04");
+    AddBool("UseBallTimeWindowMin", &UseBallTimeWindowMin, "0,1", "0");
+    AddFloat("BallTimeWindowMax", &BallTimeWindowMax, "0.01, 3.0, 0.001", "0.12");
+    AddBool("UseBallTimeWindowMax", &UseBallTimeWindowMax, "0,1", "0");
+    EndGroup("Timing");
+    EndGroup("Batter");
 }
 
 // The base handles destruction through the tuning interface.
