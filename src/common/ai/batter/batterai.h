@@ -151,6 +151,8 @@ public:
     void OnEvent8017AFA0();
     void OnPitchCountdownStarted();
     void DisableBatterModelPoseInMode3();
+    // Returns whether it requested the current batter's transition before the next pitch.
+    bool Unk801C3E68();
     void OnEvent8017B4A0(int unused);
     void OnEvent8017B4F8();
     void OnEvent8017B5F4(int flag);
