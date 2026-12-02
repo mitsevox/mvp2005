@@ -2,6 +2,7 @@
 // manager's calls place this group. The original private/public file edge is open.
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/player/player.h"
 
 // Restores the initial private state when the fielding AI is created.
 void cFielderAI::Reset()
@@ -101,6 +102,12 @@ void cFielderAI::Unk801DBC6C()
     mPrivate->Unk801DDE10();
 }
 
+// Updates the fielding assignments after the manager removes a runner.
+void cFielderAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
+{
+    mPrivate->OnRunnerRemoved(runner, fielder, reason);
+}
+
 // Prepares defensive assignments in mode 8.
 void cFielderAI::Unk801DBD14()
 {
@@ -123,6 +130,58 @@ void cFielderAI::Unk801DBD5C()
 void cFielderAI::Unk801DBD80()
 {
     mPrivate->Unk801DE028();
+}
+
+// Refreshes the private assignment for the fielder supplied by the manager.
+void cFielderAI::RefreshFielder(cPlayer* player)
+{
+    mPrivate->Unk801DDADC(player, true, 0);
+}
+
+// Refreshes the private runner checks during the manager's paired player event.
+void cFielderAI::Unk801DBE78(cPlayer*, cPlayer*, int)
+{
+    mPrivate->Unk801E9E60();
+}
+
+// Resets the private assignment state after a defensive roster change.
+void cFielderAI::OnFielderRosterChange(cPlayer*, cPlayer*)
+{
+    mPrivate->Unk801E9A74();
+}
+
+// Reports whether the live-play code is active.
+bool cFielderAI::HasLivePlayState()
+{
+    if (mPrivate->mLivePlay->mUnk30 != 0)
+        return true;
+    return false;
+}
+
+// Accepts modes 3 and 8 and asks the private live-play predicate in mode 7.
+bool cFielderAI::Unk801DBEE0()
+{
+    cFielderAIPrivate* state = mPrivate;
+    int mode = state->mMode;
+    if (mode == 3 || mode == 8)
+        return true;
+    if (mode == 7)
+        return state->Unk801DE1D8();
+    return false;
+}
+
+// Gives other AI callers the private live-play flag check.
+bool cFielderAI::Unk801DBF68()
+{
+    return mPrivate->Unk801F3B54();
+}
+
+// The pitcher checks whether this fielding state is active.
+bool cFielderAI::HasUnk128()
+{
+    if (mPrivate->mUnk128 != -1)
+        return true;
+    return false;
 }
 
 // Gives scene and fielding callers the current fielding mode.
@@ -160,6 +219,62 @@ bool cFielderAI::Unk801DC13C()
 bool cFielderAI::Unk801DC160()
 {
     return mPrivate->Unk801DE2F4();
+}
+
+// Supplies the live-play value tested by an animation goal.
+float cFielderAI::GetUnkA8()
+{
+    return mPrivate->mLivePlay->mUnkA8;
+}
+
+// Gives player and animation code the slot currently tracked in live play.
+int cFielderAI::GetTrackedFielderSlot()
+{
+    return mPrivate->mLivePlay->mTrackedFielderSlot;
+}
+
+// Returns the live-play availability test used by the runner and ball logic.
+bool cFielderAI::Unk801DCB20()
+{
+    return mPrivate->mLivePlay->Unk802055F4();
+}
+
+// Tests for state 1 in the live-play scene.
+bool cFielderAI::Unk801DCB48()
+{
+    return mPrivate->mLivePlay->Unk80205644();
+}
+
+// Tests for state 2 in the live-play scene.
+bool cFielderAI::Unk801DCB70()
+{
+    return mPrivate->mLivePlay->Unk80205664();
+}
+
+// The ball actor records the new fielder, preserving the previous distinct slot.
+void cFielderAI::RecordRecentFielder(cPlayer* player)
+{
+    if (player != 0) {
+        cFielderAIPrivate* state = mPrivate;
+        int slot = player->mInt460;
+        int recent = state->mRecentFielderSlot;
+        if (slot != recent) {
+            state->mPreviousFielderSlot = recent;
+            state->mRecentFielderSlot = slot;
+        }
+    }
+}
+
+// Refreshes the private live-play entries for the player stepping through this state.
+void cFielderAI::Unk801DCBC4(cPlayer* player)
+{
+    mPrivate->Unk801F683C(player);
+}
+
+// Clears the four private live-play records after the player update.
+void cFielderAI::Unk801DCBE8()
+{
+    mPrivate->Unk801F67E0();
 }
 
 // Returns the scene used by the live-play AI.
