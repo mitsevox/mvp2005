@@ -11,6 +11,8 @@ class IAllocator;
 
 namespace Realmc {
 
+struct FindInfoStruct;
+
 // Realmc results shared by the SDK wrappers, with values recovered from ConvertCardResult.
 enum CardResult {
     CardReady, CardBusy, CardWrongDevice, CardNotPresent, CardNoFile,
@@ -141,13 +143,15 @@ public:
     CardResult FlushWriteBuffer(OpenFileDescriptor* file);
     CardResult CloseFile(OpenFileDescriptor* file);
     CardResult Seek(OpenFileDescriptor* file, int offset, SeekFrom from);
+    CardResult FindFirst(const CardID& card, FindInfoStruct* info);
+    CardResult FindNext();
     CardResult VerifyHeaderChecksum(GcFileDescriptor* file);
 
 private:
     GcFileDescriptor* GetFreeDescriptor();
     GcFileDescriptor* GetGcFileDescriptor(OpenFileDescriptor* file);
 
-    char mPad04[4]; // Word between the base interface and descriptor array is unrecovered.
+    FindInfoStruct* mFindInfo;
     GcFileDescriptor mOpenFiles[3];
     int mSectorSize;
     EA::Allocator::IAllocator* mAllocator;
