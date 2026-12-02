@@ -1,5 +1,5 @@
 // pitcheraicpu.cpp: the CPU's pitching (EA's /mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp).
-// Only the pitcher's tuning record is written so far.
+// The pitcher's tuning record and parts of its pitch list are written here.
 #include "common/ai/pitcher/pitcheraicpu.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/scenes/scene.h"

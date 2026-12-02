@@ -39,8 +39,8 @@ public:
     void FinishSetup();
 };
 
-// Part of cPitcherAIUnk440 (0x2D8 bytes, vtable 0x80660E30): 11 entries after 0x94 bytes not
-// yet read.
+// Part of cPitcherAIUnk440 (0x2D8 bytes, vtable 0x80660E30): index arrays and list state,
+// then 11 entries at +0x94.
 class cPitcherAIUnkList {
 public:
     int mUnk0[11];                      // 0x000 reset to -1
