@@ -1,9 +1,21 @@
 #ifndef EAGL_FONTEAGL_H
 #define EAGL_FONTEAGL_H
 
+#include <dolphin/gx/GXStruct.h>
 #include "realgraph/realfont/font.h"
 
+struct SHAPE;
+
 namespace EAGL {
+
+// The font driver's GX texture allocation. In progress; the layout is read from
+// the GX initialization and bind calls in fonteagl.cpp.
+struct FontTexture {
+    char mPad0[0x1C]; // The allocation's layout before the GX palette object is unknown.
+    GXTlutObj mTlutObj;
+    GXTexObj mTexObj;
+    const SHAPE* mClut;
+};
 
 // The RealGraph font callbacks which draw glyphs through GX.
 class EAGLFont {
@@ -18,10 +30,13 @@ public:
         Y_SCALE = 7,
         V_SCALE = 8,
         U_SCALE = 9,
+        LINEAR_FILTER = 10,
+        USE_DEPTH = 11,
         TEXTURE = 23,
     };
 
     static void drawarray(FONT* font, FONTCHARBUF* glyphs, int count);
+    static void startdraw(FONT* font);
     static void draw(FONT* font, const FONTCHAR* glyph, float x, float y);
     static void destroyfont(FONT* font);
     static void enddraw(FONT* font);
