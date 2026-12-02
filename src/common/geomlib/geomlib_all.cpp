@@ -8,7 +8,17 @@
 // .ctors entry). .rodata from 0x805E51C8, the "X" every allocation passes, to 0x805E5940, where
 // the next file's strings start.
 #include "common/geomlib/conetocone.cpp"
+#include "common/geomlib/constraintgroup.cpp"
 #include "common/geomlib/findintersection.cpp"
+
+// Gives a clone the source shape's user information and material. This body follows
+// findintersection.cpp's table setter at 0x802E21E0. Its original source file is unknown.
+void Geom::CopyProperties(const Geom* src) {
+    mUserValue = src->mUserValue;
+    mMaterial = src->mMaterial;
+    mUserTag = src->mUserTag;
+}
+
 #include "common/geomlib/geomcone.cpp"
 #include "common/geomlib/geomgroup.cpp"
 #include "common/geomlib/geomlib.cpp"

@@ -1,8 +1,7 @@
 // fielderaiprivate.cpp: the fielders' AI (EA's /mvp2004/source/common/ai/fielder/fielderaiprivate.cpp).
-// Only the alignment tuning records are written so far: where each fielder stands before the
-// pitch. That they belong to this file and not to liveplayai.cpp, the next file, is provisional:
-// they sit between the two files' last and first path references (0x801E1518, 0x801F1260).
-#include "common/ai/fielder/fieldercoords.h"
+// The alignment records and fielder selection code sit between the last reference to this file's
+// path (0x801E1518) and the first reference to liveplayai.cpp (0x801F1260). The boundary is provisional.
+#include "common/ai/fielder/fielderaiprivate.h"
 
 cInfieldStrategyCoords::cInfieldStrategyCoords() : cTunables(0xDA07F2A0)
 {
@@ -409,3 +408,35 @@ bool cDefensiveAlignments::UsesFixedSpot(int position, int job, int infield, int
 }
 
 const char* cOutfieldStrategyCoords::sClassName = "cOutfieldStrategyCoords";
+
+// The fielder slot at index on the list checked first when choosing a fielder.
+int cFielderAIPrivate::GetPrimaryFielderSlot(int index)
+{
+    return mPrimaryFielderSlots[index];
+}
+
+// The fielder slot at index on the second list.
+int cFielderAIPrivate::GetSecondaryFielderSlot(int index)
+{
+    return mSecondaryFielderSlots[index];
+}
+
+// Whether this fielder already has an entry on the primary list.
+bool cFielderAIPrivate::HasPrimaryFielderSlot(int slot)
+{
+    for (int i = 0; i < mPrimaryFielderCount; i++) {
+        if (slot == mPrimaryFielderSlots[i])
+            return true;
+    }
+    return false;
+}
+
+// Whether this fielder already has an entry on the second list.
+bool cFielderAIPrivate::HasSecondaryFielderSlot(int slot)
+{
+    for (int i = 0; i < mSecondaryFielderCount; i++) {
+        if (slot == mSecondaryFielderSlots[i])
+            return true;
+    }
+    return false;
+}

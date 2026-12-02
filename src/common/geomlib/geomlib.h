@@ -1,5 +1,6 @@
 // geomlib.h: GeomLib, EA's collision geometry library.
 // Name: EA's path string "C:/mvp2004/source/common/geomlib/geomlib.h" and "Initialising GeomLib".
+// The asserts' __LINE__ values are EA's, set with #line.
 // In progress: only what the matched units use is declared; the rest is filled in as units match.
 #ifndef GEOMLIB_H
 #define GEOMLIB_H
@@ -364,7 +365,9 @@ inline void Geom::SetFirstTransform(bool first) { mFirstTransform = first; }
 // What an intersection test hands back. In progress: most members are not read yet.
 class GeomIntersection {
 public:
-    char mPad00[0x38];  // unknown: 0x00..0x37, member count and types not read yet
+    GeomIntersection* mNext; // 0x00 next result in the list
+    GeomIntersection* mPrev; // 0x04 previous result in the list
+    char mPad08[0x30];       // unknown: 0x08..0x37, member count and types not read yet
     GeomVec4 mUnk38[2]; // 0x38 two vectors a test fills in
     COORD4 mUnk58;      // 0x58 zero when built
     int mUnk68;         // 0x68 1 when built
@@ -431,8 +434,8 @@ public:
     int mNumRecords;               // 0x04
     GeomIntersectionRecord* mNext;     // 0x08 the first record never handed out
     int mNumUsed;                  // 0x0C records handed out and not yet returned
-    GeomIntersectionRecord* mFreeHead; // 0x10 returned records, handed out again first
-    GeomIntersectionRecord* mFreeTail; // 0x14
+    GeomIntersection* mFreeHead;  // 0x10 returned records, handed out again first
+    GeomIntersection* mFreeTail;  // 0x14 end of the returned records
     char mPad18[0xC];              // unknown: 0x18..0x23, not read by matched code yet
     GeomNameLookup mNameLookup;    // 0x24 set by Load for the loader
 
@@ -462,14 +465,46 @@ public:
         mFreeHead = 0;
         mFreeTail = 0;
     }
+
+    // Returns a single record to the front of the free list for reuse.
+    void ReturnResult(GeomIntersection* result) {
+#line 268
+        GEOM_ASSERT(result != 0);
+        result->mPrev = 0;
+        result->mNext = mFreeHead;
+        if (mFreeHead != 0)
+            mFreeHead->mPrev = result;
+        else
+            mFreeTail = result;
+        mFreeHead = result;
+        --mNumUsed;
+    }
+
+    // Returns a whole list of records at the back of the free list.
+    void ReturnResults(GeomIntersection* head, GeomIntersection* tail, int count) {
+#line 300
+        GEOM_ASSERT(head != 0);
+        head->mPrev = mFreeTail;
+        if (mFreeTail != 0)
+            mFreeTail->mNext = head;
+        else
+            mFreeHead = head;
+        mFreeTail = tail;
+#line 319
+        GEOM_ASSERT(tail->mNext == 0);
+        mNumUsed -= count;
+    }
 };
 
-// The results of a round of intersection tests: the tests add what they find. In progress (the
-// word at 0x04 is not read yet).
+// The results of a round of intersection tests: the tests add what they find.
 struct GeomIntersectionList {
     GeomIntersection* mHead;  // 0x00 the first result
-    char mPad04[4];           // unknown: 0x04..0x07
+    GeomIntersection* mTail;  // 0x04 the last result
     int mCount;               // 0x08 how many results the list holds
+
+    bool Remove(GeomIntersection* result);
+    bool Discard(GeomIntersection* result);
+    void Release();
 };
 
 // The test for one pair of shape types: adds what a and b's intersection gives to results and

@@ -11,7 +11,7 @@ class cRunnerAIPrivate;
 
 // The runners queued during a play for an injury roll, in four lists by what queued them; lives at
 // +0x4 of the runner AI's private object. Each list is indexed by slot - 9 and holds the player or
-// 0. The roll over all four lists (0x8026647C) is not written in C++ yet.
+// 0.
 class cInjuryChecks {
 public:
     cPlayer* mPastNextBase[4];  // 0x00 runners heading past their next base; rolled only when
@@ -28,6 +28,7 @@ public:
     void AddPastNextBase(cPlayer* runner);
     void AddMove(cPlayer* runner, int range);
     void AddFielderPlay(cPlayer* runner);
+    void Roll();
     void AddByMove(cPlayer* runner);
 };
 
@@ -87,6 +88,8 @@ public:
     void ResetRunner(int i);
     void Reset();
     bool IsStealing(cPlayer* runner);
+    bool IsStealInProgress(cPlayer* runner);
+    cPlayer* GetRunnerStealingTo(int base);
 };
 
 // One runner's assignment, in cRunAssignments. The class name is ours.
@@ -113,6 +116,9 @@ public:
     void ClearRunner(int i);
     void StartPlay();
     void Log(int i, const char* text);
+    void CompleteLead(cPlayer* runner, int style);
+    // Returns whether the request posted a lead-off event.
+    bool SetState(cPlayer* runner, int state);
     int GetState(cPlayer* runner);
     int GetLeadSteps(cPlayer* runner);
 };
