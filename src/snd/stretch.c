@@ -38,7 +38,7 @@ int stretchframesneeded(void *filter, int count) {
             count -= produced;
         }
     }
-    if (action <= 0) {
+    if (action > 0) {
         needed += state->blockFrames;
     }
     if (count > 0) {

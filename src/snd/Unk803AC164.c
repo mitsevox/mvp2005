@@ -6,8 +6,6 @@
 extern int lbl_8062544C;
 extern int lbl_80625450;
 
-int SNDPLATFORM_outputcaps();
-
 // Copies the current options, initializing defaults and output capabilities the first time.
 int SNDSYS_getopts(SNDSYSOPTS *opts) {
     if (!lbl_8062544C) {
@@ -44,7 +42,7 @@ int SNDSYSI_chanpubinit() {
     for (int voice = 0; voice < sndgs.voicestotal; ++voice) {
         sndgs.chan[voice].pFxVolume = volume;
         for (int channel = 0; channel < lbl_80625448; ++channel) {
-            sndgs.chan[voice].pFxVolume[channel].fxLevel = 0.0f;
+            sndgs.chan[voice].pFxVolume[channel].fxLevel = 1.0f;
         }
         volume += lbl_80625448;
     }
