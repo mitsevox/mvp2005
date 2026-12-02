@@ -8,3 +8,4 @@
 // 0x8061CC00, after the word at 0x8061CBF8 that the batter object's code reads (a pointer to
 // "cBatterTunable"), to 0x8061D150, the first word the pitcher object's code reads.
 #include "common/ai/fielder/fielderaiprivate.cpp"
+#include "common/ai/fielder/liveplaytasks.cpp"

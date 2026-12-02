@@ -67,6 +67,34 @@ cPlayer* cRunnerAIPrivate::FindRunnerForBase(int slot, int base) {
     return FindRunnerForBase(slot, base, slot);
 }
 
+// Empties the list of runners being tracked for the play.
+void cRunnerAIPrivate::ClearRunnerList() {
+    mRunnerCount = 0;
+    for (int i = 0; i < 4; i++)
+        mRunners[i] = 0;
+}
+
+// Reinitializes the runners occupying bases in the scene.
+void cRunnerAIPrivate::ResetRunnersOnBase() {
+    Unk8025E804();
+}
+
+// Records a code for this runner during the play.
+void cRunnerAIPrivate::SetUnk4C4(cPlayer* runner, int value) {
+    mUnk4C4[runner->mSlot - 9] = value;
+}
+
+// Clears these per-runner values at the start of play.
+void cRunnerAIPrivate::ClearUnk4C4() {
+    for (int i = 0; i < 4; i++)
+        mUnk4C4[i] = 0;
+}
+
+// The current runner selection, or 0 if none is selected.
+cPlayer* cRunnerAIPrivate::GetSelectedRunner() {
+    return mSelectedRunner;
+}
+
 // cInjuryChecks sits further on (0x80266388..0x80266568), between functions that pass this file's
 // path (0x80265A80 and 0x8026A630).
 
@@ -298,4 +326,14 @@ cPlayer* cRunnerAIPrivate::GetRunnerBehind(int slot) {
     if (behind >= 9 && behind <= 12)
         runner = mScene->GetPlayer(behind);
     return runner;
+}
+
+// Takes one runner out of the active list.
+void cRunnerAIPrivate::RemoveRunner(cPlayer* runner) {
+    Unk8025E55C(runner);
+}
+
+// Returns the saved code for this runner, or 0 when none has been assigned.
+int cRunnerAIPrivate::GetUnk4C4(cPlayer* runner) {
+    return mUnk4C4[runner->mSlot - 9];
 }

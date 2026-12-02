@@ -25,6 +25,18 @@ void cPitcherAI::Restart()
     Reset();
 }
 
+// Refreshes the selected side outside the regular AI update.
+void cPitcherAI::RefreshPitcher(int side)
+{
+    mState->RefreshPitcher(side, false);
+}
+
+// For the pitching debug display, convert the remaining countdown frames to seconds.
+float cPitcherAI::GetCountdownSeconds()
+{
+    return mState->mCountdown.mCount * (1.0f / 60.0f);
+}
+
 // The pitch's target; the batter and other AIs read it.
 COORD2 cPitcherAI::GetTarget()
 {
@@ -191,6 +203,102 @@ void cPitcherAIState::SetUnk8(int value)
     mUnk8 = value;
 }
 
+// Resets the selected side's table and keeps the new state and its scene.
+void cPitcherAIUnk38::SetState(cPitcherAIState* state, int side)
+{
+    if (mState != 0)
+        mScene = state->mScene;
+    else
+        mScene = 0;
+    mTables[side].Reset(state);
+    mState = state;
+}
+
+// Gets the number of pitch records the table exposes for this side.
+int cPitcherAIUnk38::GetPitchCount(int side)
+{
+    return mTables[side].mPitchCount;
+}
+
+// An empty hook called after the table is rebuilt at 0x8022F328.
+void cPitcherAIUnk38::PitchTable::FinishUpdate()
+{
+}
+
+// An empty hook called after the regular refresh at 0x80231D0C.
+void cPitcherAIUnk38::PitchTable::FinishRefresh()
+{
+}
+
+// Calls the refresh hook on the selected side's table.
+void cPitcherAIUnk38::FinishRefresh(int side)
+{
+    mTables[side].FinishRefresh();
+}
+
+// Updates the selected side's table after refreshing the player's pitching profile.
+void cPitcherAIUnk38::Update(int side)
+{
+    mTables[side].Update();
+}
+
+// Rebuilds the selected side's pitch table, preserving the side argument to the rebuild.
+void cPitcherAIUnk38::Refresh(int side)
+{
+    mTables[side].Refresh(side);
+}
+
+// Returns the scene's ball.
+cBallActor* cPitcherAIState::GetBall()
+{
+    return mScene->mBall;
+}
+
+// Checks the state's +0x1C value before advancing state 2.
+bool cPitcherAIState::IsUnk1COne()
+{
+    return mUnk1C == 1;
+}
+
+// Returns the two pitch tables kept in the state.
+cPitcherAIUnk38* cPitcherAI::GetPitchTables()
+{
+    return &mState->mUnk38;
+}
+
+// The state dispatcher has no per-frame work for state 3.
+void cPitcherAI::UpdateState3()
+{
+}
+
+// Sets the +0x44 flag on the AI manager's event 0x3D.
+void cPitcherAI::HandleEvent(int event)
+{
+    if (event == 0x3D)
+        mUnk44 = 1;
+}
+
+// Clears the state's +0x8 value and refreshes both sides.
+void cPitcherAI::Update()
+{
+    mState->SetUnk8(0);
+    mState->RefreshPitcher(0, true);
+    mState->RefreshPitcher(1, true);
+}
+
+// Resets the pitcher's +0x8 state value through its setter.
+void cPitcherAI::ClearUnk8()
+{
+    mState->SetUnk8(0);
+}
+
+// Clears the state's two values at +0xC and +0x18.
+void cPitcherAI::ClearUnkCAndUnk18()
+{
+    mState->mUnkC = 0;
+    mState->mUnk18 = 0;
+}
+
 int cPitcherAI::GetUnk18()
 {
     return mState->mUnk18;
@@ -263,4 +371,15 @@ int cPitcherAI::FindUnk4C(int unused, int value)
 cScene* cPitcherAI::GetScene()
 {
     return mState->mScene;
+}
+
+// Keeps the scene for the queries at 0x802361F8 and 0x80236240.
+cPitcherAIUnk734::cPitcherAIUnk734(cScene* scene) : mScene(scene)
+{
+    Reset();
+}
+
+// The constructor's reset hook is empty.
+void cPitcherAIUnk734::Reset()
+{
 }

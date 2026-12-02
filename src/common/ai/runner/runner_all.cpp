@@ -6,5 +6,6 @@
 // in C++ are left out, so the unit stays unlinked until every file is here.
 // Extent: .text from 0x80256F9C, after player's static destructor (0x80256F70), to 0x8026C65C,
 // the end of this object's own static initializer.
+#include "common/ai/runner/runnerai.cpp"
 #include "common/ai/runner/runattrib.cpp"
 #include "common/ai/runner/runneraiprivate.cpp"
