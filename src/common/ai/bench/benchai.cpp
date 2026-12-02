@@ -1,0 +1,177 @@
+// Bench players and per-team assignments. Retail names benchai.cpp at 0x801799AC, and the
+// manager owns the 0x8065FBC8 role whose constructor builds these records. The edges of the
+// original include within ai_all remain provisional.
+#include "common/ai/bench/benchai.h"
+
+#include "common/ai/player/player.h"
+
+// Out-of-range team values select the first side.
+static void ValidateBenchSide(unsigned int& side) {
+    if (side > 1)
+        side = 0;
+}
+
+// Releases the bench role when the AI manager is destroyed.
+cBenchAI::~cBenchAI() {}
+
+// Bench assignments are refreshed by separate game events.
+void cBenchAI::Update() {}
+
+// Rebuilds the benches alongside the manager's pitch-list reset.
+void cBenchAI::RefreshBench() {
+    if (mEnabled) {
+        for (int i = 0; i < 2; ++i)
+            mTeams[i].RefreshBench();
+    }
+}
+
+// A change of batter has no immediate bench work at this notification.
+void cBenchAI::OnBatterChange() {}
+
+// Resets both sets of per-team bench state as the AI manager restarts.
+void cBenchAI::Restart() {
+    for (int i = 0; i < 2; ++i) {
+        mBenchPlayers[i].Reset();
+        mTeams[i].Reset();
+    }
+}
+
+// Repopulates the benches when the manager resets fielders and runners for play.
+void cBenchAI::ResetForPlay() {
+    if (mEnabled) {
+        for (int i = 0; i < 2; ++i)
+            mTeams[i].ResetForPlay();
+    }
+}
+
+// The frame update leaves bench work to the manager's separate notifications.
+void cBenchAI::UpdateFrame() {}
+
+// Checks the actor against the bench slots of its own team.
+bool cBenchAI::HasBenchPlayer(cPlayer* player) {
+    unsigned int side = player->mInt708;
+    ValidateBenchSide(side);
+    return mTeams[side].FindPlayer(player) != -1;
+}
+
+// Checks the actor's roster identifier against the candidates for its own team.
+bool cBenchAI::HasPlayerID(cPlayer* player) {
+    unsigned int side = player->mInt708;
+    ValidateBenchSide(side);
+    return mTeams[side].HasPlayerID(player);
+}
+
+// Sets the scene-request flag for the selected team's bench.
+void cBenchAI::Unk80179114(int side) {
+    unsigned int team = side;
+    ValidateBenchSide(team);
+    mTeams[team].mUnk8C = 1;
+}
+
+// Supplies the bench flag read when the player is assigned role 0x11.
+int cBenchAI::Unk8017915C(int side) {
+    unsigned int team = side;
+    ValidateBenchSide(team);
+    return mTeams[team].mUnk90;
+}
+
+// Starts an unbound team record with no bench slots or roster candidates.
+cBenchTeam::cBenchTeam() {
+    mSide = 0;
+    mScene = 0;
+    Clear();
+}
+
+// Registers the record with its scene and team before collecting bench candidates.
+void cBenchTeam::Init(int side, cScene* scene) {
+    mSide = side;
+    mScene = scene;
+    Reset();
+}
+
+// Clears bench actors, candidate roster identifiers and the two event flags.
+void cBenchTeam::Clear() {
+    for (int i = 0; i < 25; ++i)
+        mPlayerIDs[i] = 0;
+    for (int i = 0; i < 8; ++i)
+        mPlayers[i] = 0;
+    mUnk8C = 0;
+    mUnk90 = 0;
+}
+
+// Discards the previous bench lineup and rebuilds its roster candidates.
+void cBenchTeam::Reset() {
+    Clear();
+    BuildPlayerIDs();
+}
+
+// Whether the roster identifier appears in the first fourteen bench candidates.
+bool cBenchTeam::HasPlayerID(cPlayer* player) {
+    int playerID = player->mInt704;
+    for (int i = 0; i < 14; ++i) {
+        if (mPlayerIDs[i] == playerID)
+            return true;
+    }
+    return false;
+}
+
+// Keeps one copy of a nonzero roster identifier in the first available slot.
+void cBenchTeam::AddPlayerID(int playerID) {
+    if (playerID == 0)
+        return;
+    int i = 0;
+    for (;;) {
+        if (playerID == mPlayerIDs[i])
+            return;
+        if (mPlayerIDs[i] == 0)
+            break;
+        if (++i >= 25)
+            return;
+    }
+    mPlayerIDs[i] = playerID;
+}
+
+// The bench refresh fills at most six actor slots per club.
+int cBenchTeam::GetBenchLimit() {
+    return 6;
+}
+
+// Populates this side's bench alongside the pitch-list reset.
+void cBenchTeam::RefreshBench() {
+    RefreshPlayers();
+}
+
+// Populates this side's bench as the manager prepares for play.
+void cBenchTeam::ResetForPlay() {
+    RefreshPlayers();
+}
+
+// Finds a bench actor's zero-based slot, or -1 if the actor is absent.
+int cBenchTeam::FindPlayer(cPlayer* player) {
+    for (int i = 0; i < 8; ++i) {
+        if (mPlayers[i] == player)
+            return i;
+    }
+    return -1;
+}
+
+// Starts the per-team record without an assigned actor.
+cBenchPlayer::cBenchPlayer() {
+    mPlayer = 0;
+    OnReset();
+}
+
+// Keeps the scene and side used by later role changes.
+void cBenchPlayer::Init(int side, cScene* scene) {
+    mSide = side;
+    mScene = scene;
+    Reset();
+}
+
+// Carries the bench AI restart through to this per-side record.
+void cBenchPlayer::Reset() {
+    OnReset();
+}
+
+// The per-side reset hook leaves the assigned actor as it was.
+void cBenchPlayer::OnReset() {}

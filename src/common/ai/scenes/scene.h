@@ -63,6 +63,11 @@ struct cSceneUnk6F8 {
 
 // Event state constructed within the AI manager. In progress: the other fields are unmodeled.
 struct cAIManagerUnk8 {
+    void Reset();
+    void Init();
+    void OnPreparePitch();
+    void ClearEventCode();
+
     char mPad0[0xC];            // 0x00 unmodeled, including scene and manager pointers
     int mUnkC;                 // 0x0C set by the pitcher notifications
     int mUnk10;                // 0x10 cleared by the pitcher notifications
@@ -72,6 +77,11 @@ struct cAIManagerUnk8 {
 // The scene's AI manager, built at 0x8017A430. In progress: only the fields used here are modeled.
 class cAIManager : public cAIBase {
 public:
+    int GetEventCode();
+    int GetWindupEvent();
+    int GetBatterRunning();
+    void ClearPitcherFlag();
+
     char mPad4[4];              // 0x004 scene pointer omitted from this prefix
     cAIManagerUnk8 mUnk8;        // 0x008 event state
     char mPad24[0x380];          // 0x024 layout unknown
@@ -82,6 +92,9 @@ public:
     cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
     char mPad3BC[0x8];           // 0x3BC layout unknown
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
+    char mPad3C8[0x4C];         // 0x3C8 remaining layout through +0x413 unknown
+    int mBatterRunning;         // 0x414 set when the runner AI starts the batter running
+    int mUnk418;                // 0x418 set when the pitcher's +0x18 flag is cleared
 };
 
 class cScene;
