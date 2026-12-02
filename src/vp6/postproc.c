@@ -7,7 +7,6 @@
 extern const int *lbl_806EF448;
 extern const int *lbl_806EF44C;
 extern const int *lbl_806EF450;
-extern const int *lbl_806EF454;
 extern int lbl_8069C6A8[64];
 extern const int lbl_8062457C[64];
 extern const int lbl_8062467C[64];

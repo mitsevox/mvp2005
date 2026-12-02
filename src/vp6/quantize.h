@@ -25,6 +25,7 @@ typedef struct {
 void VP6_BuildQuantIndex_Generic(QUANTIZER *quantizer);
 void VP6_InitQTables(QUANTIZER *quantizer);
 void VP6_UpdateQ(QUANTIZER *quantizer, int version);
+QUANTIZER *VP6_CreateQuantizer(void);
 void VP6_DeleteQuantizer(QUANTIZER **quantizer);
 extern void (*VP6_BuildQuantIndex)(QUANTIZER *);
 

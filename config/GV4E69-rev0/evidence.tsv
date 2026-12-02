@@ -7603,12 +7603,12 @@ name	-	-	LastVerticalBand_3_5_Scale_C::i	inferred	-	-	T3 (E6). 0x803A04BC: Colum
 name	-	-	LastVerticalBand_3_5_Scale_C::a	inferred	-	-	T3 (E6). 0x803A04BC: Input pixel originally at row 0 of the band.
 name	-	-	LastVerticalBand_3_5_Scale_C::b	inferred	-	-	T3 (E6). 0x803A04BC: Input pixel originally at row 1 of the band.
 name	-	-	LastVerticalBand_3_5_Scale_C::c	inferred	-	-	T3 (E6). 0x803A04BC: Input pixel originally at row 2 of the band.
-type	-	-	PB_INSTANCE	inferred	-	-	T3 (E6). In-progress playback instance from the VP6_CreatePBInstance and VP6_DeletePBInstance pair. 0x80395C94 establishes the 0x4954-byte allocation. The partial declaration models observed fields through +0x44FB at the end of the zero-run Huffman lookup tables. The remaining tail is unresolved. The retained retail DWARF supplies no decoder layout.
+type	-	-	PB_INSTANCE	inferred	-	-	T3 (E6). In-progress playback instance from the VP6_CreatePBInstance and VP6_DeletePBInstance pair. 0x80395C94 establishes the 0x4954-byte allocation. The declaration covers the observed geometry and filter controls through +0x494B and reserves unidentified bytes to the 0x4954 allocation extent. The retained retail DWARF supplies no decoder layout.
 field	-	-	PB_INSTANCE leading state before quantizer	inferred	-	-	T3 (E6). 0x000..0x13B precedes the quantizer address used at 0x80395C30. Separate field records cover the observed fragment buffers, motion vectors and block contexts in this region. The unobserved spans remain opaque.
 field	-	-	PB_INSTANCE::quantizer	inferred	-	-	T3 (E6). +0x13C is passed as a QUANTIZER ** to VP6_DeleteQuantizer at 0x80395C30–0x80395C34.
 field	-	-	PB_INSTANCE::unknown_140	inferred	-	-	T3 (E6). +0x140..+0x147 lies between the quantizer pointer at +0x13C and the per-block word table at +0x148. This interval remains opaque.
-field	-	-	PB_INSTANCE::unknownBuffer264	inferred	-	-	T3 (E6). +0x264 is cleared at 0x80395AFC. Its precise buffer role is unresolved.
-field	-	-	PB_INSTANCE::unknownBuffer264Allocation	inferred	-	-	T3 (E6). +0x268 is a releasable pointer at 0x80395AE8–0x80395AF4 and is cleared at 0x80395B10. No allocation is assigned to it in the scoped routines.
+field	-	-	PB_INSTANCE::unknownBuffer264	inferred	-	-	T3 (E6). +0x264 is cleared at 0x80395AFC. 0x8039F5A0 stores the aligned output-picture buffer, which the display path uses at 0x80397550–0x803975B0.
+field	-	-	PB_INSTANCE::unknownBuffer264Allocation	inferred	-	-	T3 (E6). +0x268 is a releasable pointer at 0x80395AE8–0x80395AF4 and is cleared at 0x80395B10. 0x8039F598 stores the unaligned owner returned by duck_malloc for the scaled output picture.
 field	-	-	PB_INSTANCE::unknown_26c	inferred	-	-	T3 (E6). +0x26C falls between the first freed pointer and the residual view. These routines do not use it.
 field	-	-	PB_INSTANCE::residual	inferred	-	-	T3 (E6). +0x270 is the rounded address recorded at 0x80395B78. The inverse transform writes its halfword residuals via r5 at 0x803A2100–0x803A2108.
 field	-	-	PB_INSTANCE::residualAllocation	inferred	-	-	T3 (E6). +0x274 is set at 0x80395B5C to the original result of the first temporary allocation and passed to duck_free at 0x80395AA8–0x80395AB4.
@@ -8074,9 +8074,9 @@ field	-	-	PB_INSTANCE::aboveContextUAllocation	inferred	-	-	T3 (E6). +0x11C is t
 field	-	-	PB_INSTANCE::aboveContextVAllocation	inferred	-	-	T3 (E6). +0x120 is the owning pointer set at 0x8039F174 and freed at 0x8039F058.
 field	-	-	PB_INSTANCE::blockWordTable	inferred	-	-	T3 (E6). +0x148 is the aligned 4-byte-element per-block allocation view written at 0x8039F23C. The allocation size is blockCount * 4 plus alignment reserve. Element meaning is still open.
 field	-	-	PB_INSTANCE::blockWordTableAllocation	inferred	-	-	T3 (E6). +0x14C is the corresponding owner written at 0x8039F224 and freed at 0x8039F010.
-field	-	-	PB_INSTANCE::yFrameStride	inferred	-	-	T3 (E6). +0x1B8 is computed as decoded width plus 0x60 at 0x8039F3D0–0x8039F404 and used as the bordered luma stride at 0x803A2304–0x803A2314.
-field	-	-	PB_INSTANCE::blockWidth	inferred	-	-	T3 (E6). +0x1C0 receives eight at 0x8039F5C4 and supplies the horizontal divisor at 0x8039F3EC.
-field	-	-	PB_INSTANCE::blockHeight	inferred	-	-	T3 (E6). +0x1C4 receives eight at 0x8039F5C0 and supplies the vertical divisor at 0x8039F41C.
+field	-	-	PB_INSTANCE::config.yPitch	inferred	-	-	T3 (E6). +0x1B8 is computed as decoded width plus 0x60 at 0x8039F3D0–0x8039F404 and used as the bordered luma stride at 0x803A2304–0x803A2314.
+field	-	-	VP6_POSTPROC_CONFIG::blockWidth	inferred	-	-	T3 (E6). +0x1C0 receives eight at 0x8039F5C4 and supplies the horizontal divisor at 0x8039F3EC.
+field	-	-	VP6_POSTPROC_CONFIG::blockHeight	inferred	-	-	T3 (E6). +0x1C4 receives eight at 0x8039F5C0 and supplies the vertical divisor at 0x8039F41C.
 field	-	-	PB_INSTANCE::yBlocksAcross	inferred	-	-	T3 (E6). +0x1F8 receives the unsigned decoded width divided by blockWidth at 0x8039F3EC and 0x8039F420.
 field	-	-	PB_INSTANCE::blockCount	inferred	-	-	T3 (E6). +0x1FC receives the luma-and-chroma block count, derived as three halves the luma grid count at 0x8039F434–0x8039F460.
 field	-	-	PB_INSTANCE::macroblockCount	inferred	-	-	T3 (E6). +0x228 receives the product of the two padded macroblock extents at 0x8039F498–0x8039F4D4.
@@ -8795,7 +8795,7 @@ field	-	-	VP6_POSTPROC_CONFIG::width	inferred	-	-	T3 (E6). +0x00 unsigned word, 
 field	-	-	VP6_POSTPROC_CONFIG::height	inferred	-	-	T3 (E6). +0x04 unsigned word, copied to postprocessor +0x44 and downscaled at 0x80396188–0x80396190 for luma and chroma height.
 field	-	-	VP6_POSTPROC_CONFIG::yPitch	inferred	-	-	T3 (E6). +0x08 word, copied to postprocessor +0x48 and read at 0x80396170 for padded luma row width.
 field	-	-	VP6_POSTPROC_CONFIG::uvPitch	inferred	-	-	T3 (E6). +0x0C word, copied to postprocessor +0x4C and used at 0x803961BC–0x803961CC for chroma row width.
-field	-	-	VP6_POSTPROC_CONFIG::unknown_10	inferred	-	-	T3 (E6). +0x10..+0x27 lies between the chroma pitch and scaling mode. The copy at 0x80396114–0x80396168 preserves these bytes; their semantics remain unresolved.
+field	-	-	VP6_POSTPROC_CONFIG::unknown_18	inferred	-	-	T3 (E6). +0x18..+0x27 lies between the block sizes and scaling mode. The copy at 0x80396114–0x80396168 preserves these bytes; their semantics remain unresolved.
 field	-	-	VP6_POSTPROC_CONFIG::scaleMode	inferred	-	-	T3 (E6). +0x28 word, copied to postprocessor +0x68 and tested for display modes 0, 1 and 2 at 0x803A0CC8–0x803A0CD8.
 field	-	-	VP6_POSTPROC_CONFIG::interlaced	inferred	-	-	T3 (E6). +0x2C word, copied to postprocessor +0x6C and updated by SetPPInterlacedMode at 0x803962BC.
 field	-	-	VP6_POSTPROC_CONFIG::scaledWidth	inferred	-	-	T3 (E6). +0x30 unsigned word, copied to postprocessor +0x70 and subtracted from the destination width at 0x803A0D0C–0x803A0D18.
@@ -13038,3 +13038,120 @@ source-form	0x80392C28	0x80392C94	SPCH_GetSampleDataRate source expression	infer
 source-form	0x80394EE4	0x80394F24	iSPCH_AddRandToQueue source expression	inferred	-	-	T3 (E6). Writing group then value in the C candidate emits the opposite pair of halfword stores. Initializing the value and its group in field order lets the scheduler place the group store first.
 source-form	0x80394FD4	0x803950B4	iSPCH_Rand narrow draw and candidate	inferred	-	-	T3 (E6). Each draw takes the high halfword and the saved candidate enters a halfword history record. With unsigned int locals ProDG adds a redundant clear of the upper bits when queueing the candidate. Both halfword locals retain the draw range and emit the direct register move.
 source-form	0x80395714	0x80395774	iSPCH_CheckSentenceRules source expression	inferred	-	-	T3 (E6). The commuted source test rules & test emits the and operands in the opposite order. Applying the effective mask to both sides of the comparison in the observed operand order emits the target sequence.
+name	0x80395C68	-	VP6_CreatePBInstance	related	-	-	T2 (E2+E6). refnames/uefa.tsv, 0x80395C68+0x12C in libvp6decodez.a(pb_globals.c.obj); confirmed by the retail object. 0x80395C94 allocates the playback state and 0x80395D24 initializes the scratch buffers. The result takes the success path at 0x80395D6C or is released before returning zero.
+function	0x80395C68	0x80395D94	VP6_CreatePBInstance	related	provisional	provisional	T2 (E2+E6). refnames/uefa.tsv, 0x80395C68+0x12C in libvp6decodez.a(pb_globals.c.obj) agrees with the established split entry and retail extent. 0x80395C94 allocates the playback state and 0x80395D24 initializes the scratch buffers. The result takes the success path at 0x80395D6C or is released before returning zero.
+type	0x80395C68	-	VP6_CreatePBInstance	inferred	-	-	T3 (E6). PB_INSTANCE *(void). The caller at 0x8039728C supplies no prepared arguments and stores the allocation result in its playback slot.
+name	0x80396E5C	-	FilterHoriz_Simple_C	related	-	-	T2 (E2+E6). refnames/uefa.tsv, 0x80396E5C+0xF0 in libvp6decodez.a(simpledeblocker.c.obj); confirmed by the retail object. 0x80396E74–0x80396F3C reads four adjacent column samples and advances the starting address by one pitch for each of eight rows.
+function	0x80396E5C	0x80396F4C	FilterHoriz_Simple_C	related	provisional	provisional	T2 (E2+E6). refnames/uefa.tsv, 0x80396E5C+0xF0 in libvp6decodez.a(simpledeblocker.c.obj) agrees with the established split entry and retail extent. 0x80396E74–0x80396F3C reads four adjacent column samples and advances the starting address by one pitch for each of eight rows.
+type	0x80396E5C	-	FilterHoriz_Simple_C	inferred	-	-	T3 (E6). void(POSTPROC_INSTANCE *, unsigned char *, int, const int *). 0x8039716C–0x80397184 supplies the postprocessor, writable edge samples, pitch and signed correction array. The implementation uses r4–r6 and returns no value.
+name	0x80396F4C	-	FilterVert_Simple_C	related	-	-	T2 (E2+E6). refnames/uefa.tsv, 0x80396F4C+0x108 in libvp6decodez.a(simpledeblocker.c.obj); confirmed by the retail object. 0x80396F64–0x80397044 reads four samples separated by the pitch and advances to the next column for each of eight positions.
+function	0x80396F4C	0x80397054	FilterVert_Simple_C	related	provisional	provisional	T2 (E2+E6). refnames/uefa.tsv, 0x80396F4C+0x108 in libvp6decodez.a(simpledeblocker.c.obj) agrees with the established split entry and retail extent. 0x80396F64–0x80397044 reads four samples separated by the pitch and advances to the next column for each of eight positions.
+type	0x80396F4C	-	FilterVert_Simple_C	inferred	-	-	T3 (E6). void(POSTPROC_INSTANCE *, unsigned char *, int, const int *). 0x803971C4–0x803971DC supplies the postprocessor, writable edge samples, pitch and signed correction array. The implementation uses r4–r6 and returns no value.
+name	0x80397054	-	SimpleDeblockFrame	related	-	-	T2 (E2+E6). refnames/uefa.tsv, 0x80397054+0x21C in libvp6decodez.a(simpledeblocker.c.obj); confirmed by the retail object. 0x803970AC selects correction bounds and 0x80397148–0x80397258 copies and filters all three planes.
+function	0x80397054	0x80397270	SimpleDeblockFrame	related	provisional	provisional	T2 (E2+E6). refnames/uefa.tsv, 0x80397054+0x21C in libvp6decodez.a(simpledeblocker.c.obj) agrees with the established split entry and retail extent. 0x803970AC selects correction bounds and 0x80397148–0x80397258 copies and filters all three planes.
+type	0x80397054	-	SimpleDeblockFrame	inferred	-	-	T3 (E6). void(POSTPROC_INSTANCE *, const unsigned char *, unsigned char *). R3 supplies the geometry, r4 feeds the memcpy source at 0x8039713C and 0x803971A0, and r5 supplies the copy destination and writable edge callbacks.
+name	0x80397270	-	VP6_StartDecoder	related	-	-	T2 (E2+E6). refnames/uefa.tsv, 0x80397270+0xCC in libvp6decodez.a(vfwpbdll_if.c.obj); confirmed by the retail object. 0x8039728C–0x80397324 creates the playback instance, initializes picture geometry and releases the playback slot if setup fails.
+function	0x80397270	0x8039733C	VP6_StartDecoder	related	provisional	provisional	T2 (E2+E6). refnames/uefa.tsv, 0x80397270+0xCC in libvp6decodez.a(vfwpbdll_if.c.obj) agrees with the established split entry and retail extent. 0x8039728C–0x80397324 creates the playback instance, initializes picture geometry and releases the playback slot if setup fails.
+type	0x80397270	-	VP6_StartDecoder	inferred	-	-	T3 (E6). int(PB_INSTANCE **, unsigned int, unsigned int). RCMP 0x8038F140–0x8038F150 supplies its playback slot and word dimensions. R3 returns 1 on successful initialization and 0 on failure; the dimensions are unsigned in the plane-size comparisons at 0x80397524–0x80397538.
+name	0x8039733C	-	VP6_SetPbParam	related	-	-	T2 (E2+E6). refnames/uefa.tsv, 0x8039733C+0xFC in libvp6decodez.a(vfwpbdll_if.c.obj); confirmed by the retail object. 0x80397354–0x80397420 dispatches playback controls, and selector 7 replaces both stored reference frames.
+function	0x8039733C	0x80397438	VP6_SetPbParam	related	provisional	provisional	T2 (E2+E6). refnames/uefa.tsv, 0x8039733C+0xFC in libvp6decodez.a(vfwpbdll_if.c.obj) agrees with the established split entry and retail extent. 0x80397354–0x80397420 dispatches playback controls, and selector 7 replaces both stored reference frames.
+type	0x8039733C	-	VP6_SetPbParam	inferred	-	-	T3 (E6). void(PB_INSTANCE *, unsigned int, unsigned long). RCMP 0x8038F154–0x8038F160 passes the live playback object plus selector and value. The selector decision uses unsigned range tests at 0x80397358 and 0x80397378. R5 supplies a complete word for both integer settings and the reference picture pointer at 0x803973D4/0x803973E4. Unsigned long expresses that pointer-compatible 32-bit value; the target does not distinguish same-width C integer types.
+name	0x8039F3A8	-	VP6_InitFrameDetails	related	-	-	T2 (E2+E6). refnames/uefa.tsv, 0x8039F3A8+0x214 in libvp6decodez.a(FrameIni.c.obj); confirmed by the retail object. 0x8039F3D0–0x8039F4F0 calculates bordered plane and macroblock geometry. The remaining calls rebuild the postprocessor geometry and allocate the fragment and picture storage.
+function	0x8039F3A8	0x8039F5BC	VP6_InitFrameDetails	related	provisional	provisional	T2 (E2+E6). refnames/uefa.tsv, 0x8039F3A8+0x214 in libvp6decodez.a(FrameIni.c.obj) agrees with the established split entry and retail extent. 0x8039F3D0–0x8039F4F0 calculates bordered plane and macroblock geometry. The remaining calls rebuild the postprocessor geometry and allocate the fragment and picture storage.
+type	0x8039F3A8	-	VP6_InitFrameDetails	inferred	-	-	T3 (E6). int(PB_INSTANCE *). R3 supplies the configuration and buffer owners. VP6_StartDecoder tests the returned integer at 0x803972F4; the callee returns 1 at 0x8039F5A4 or 0 after failed storage setup.
+source-form	0x80397270	0x8039733C	Guard frame detail setup before initializing the quantizer (src/vp6/vfwpbdll_if.c)	inferred	-	-	A success branch followed by deletion still produced 51 instructions, but placed deletion before the initialization block. Guarding and returning on failed frame setup leaves the initialization and success result on the fall-through path. The 51 instructions and call relocations match the retail function.
+type	-	-	VP6_IDCT	inferred	-	-	T3 (E6). Callback type follows IDct1_GC, installed at 0x803984B0–0x803984D8. The implementation reads the coefficient and dequantizer short arrays and writes paired residuals to the word view of an eight-by-eight block at 0x803A3D0C–0x803A3D44.
+type	0x8069C4A0	-	lbl_8069C4A0	inferred	-	-	T3 (E6). Existing callback array anchor. UtilMachineSpecificConfig initializes 65 word entries at 0x803984A8–0x803984F8 using IDct1_GC and the other inverse transform implementations. 0x80395D30–0x80395D40 stores its address. This declaration does not claim a changed object extent.
+type	0x80608AC8	-	lbl_80608AC8	inferred	-	-	T3 (E6). Existing constant table prefix supplies twelve pairs of word coefficients at 0x8039F4D8–0x8039F4F0. Each pair contributes one row and one column displacement. The declaration leaves the full table length unresolved.
+type	0x80608390	-	lbl_80608390	inferred	-	-	T3 (E6). 0x803970A0–0x803970AC selects one signed correction limit from a word table indexed by the six-bit frame quantizer when the older postproc version is active.
+type	0x806EF3D4	-	lbl_806EF3D4	inferred	-	-	T3 (E6). Horizontal simple-filter callback slot. 0x80398428 installs the function at 0x80396E5C. 0x80397164–0x80397184 passes the postprocessor, the first of four columns, pitch and centered bounds.
+type	0x806EF3D8	-	lbl_806EF3D8	inferred	-	-	T3 (E6). Vertical simple-filter callback slot. 0x8039842C installs the function at 0x80396F4C. 0x803971C0–0x803971DC passes the postprocessor, first row below the seam, pitch and centered bounds.
+field	-	-	PB_INSTANCE::postProcessLevel	inferred	-	-	T3 (E6). +0x1A0 is set by selector 0 at 0x80397404 and received as the postprocess level at 0x803974D4.
+field	-	-	PB_INSTANCE::processorFrequency	inferred	-	-	T3 (E6). +0x1A4 receives the existing unsigned processor-frequency word at 0x803972DC–0x803972E8.
+field	-	-	PB_INSTANCE::cpuFree	inferred	-	-	T3 (E6). +0x1A8 defaults to 70 at 0x80395D3C, receives selector 1 at 0x803973A0, and is reapplied before rebuilding geometry at 0x8039F3BC–0x8039F3CC.
+field	-	-	PB_INSTANCE::config	inferred	-	-	T3 (E6). +0x1B0 receives a 0x38-byte aggregate at 0x80395CC4–0x80395CF4. 0x803972C0 and 0x8039F4A8–0x8039F4F8 pass this address to the typed postprocessor setup.
+field	-	-	PB_INSTANCE::yPlaneBytes	inferred	-	-	T3 (E6). +0x1EC stores width times height at 0x8039F430 and 0x8039F470.
+field	-	-	PB_INSTANCE::uvPlaneBytes	inferred	-	-	T3 (E6). +0x1F0 stores one quarter of the luma area at 0x8039F450 and 0x8039F474.
+field	-	-	PB_INSTANCE::yBlocksDown	inferred	-	-	T3 (E6). +0x1F4 stores height divided by block height at 0x8039F41C and 0x8039F428.
+field	-	-	PB_INSTANCE::yBlockCount	inferred	-	-	T3 (E6). +0x200 stores horizontal times vertical luma blocks at 0x8039F424 and 0x8039F43C.
+field	-	-	PB_INSTANCE::uvBlockCount	inferred	-	-	T3 (E6). +0x204 stores one quarter of the luma block count at 0x8039F44C and 0x8039F464.
+field	-	-	PB_INSTANCE::yBorderedBytes	inferred	-	-	T3 (E6). +0x208 stores the luma plane area including borders at 0x8039F42C and 0x8039F478.
+field	-	-	PB_INSTANCE::uvBorderedBytes	inferred	-	-	T3 (E6). +0x20C stores one quarter of the full bordered luma area at 0x8039F440 and 0x8039F47C.
+field	-	-	PB_INSTANCE::yPlaneOffset	inferred	-	-	T3 (E6). +0x210 receives zero at 0x8039F418, the first plane offset in the unbordered layout.
+field	-	-	PB_INSTANCE::uPlaneOffset	inferred	-	-	T3 (E6). +0x214 receives the unbordered luma area at 0x8039F480, placing the U plane after Y.
+field	-	-	PB_INSTANCE::vPlaneOffset	inferred	-	-	T3 (E6). +0x218 receives the unbordered luma plus one chroma area at 0x8039F458 and 0x8039F468.
+field	-	-	PB_INSTANCE::yBorderedOffset	inferred	-	-	T3 (E6). +0x21C receives zero at 0x8039F414 and supplies the first plane offset at 0x803A22FC.
+field	-	-	PB_INSTANCE::uBorderedOffset	inferred	-	-	T3 (E6). +0x220 receives the bordered luma area at 0x8039F484 and supplies the U-plane base at 0x803A2428.
+field	-	-	PB_INSTANCE::vBorderedOffset	inferred	-	-	T3 (E6). +0x224 receives the bordered luma plus one bordered chroma area at 0x8039F448 and 0x8039F46C.
+field	-	-	PB_INSTANCE::macroblockRows	inferred	-	-	T3 (E6). +0x22C stores the height rounded up to 16-pixel blocks with six border blocks at 0x8039F40C–0x8039F49C.
+field	-	-	PB_INSTANCE::macroblockColumns	inferred	-	-	T3 (E6). +0x230 stores the width rounded up to 16-pixel blocks with six border blocks at 0x8039F494–0x8039F4C4.
+field	-	-	PB_INSTANCE::scaledWidth	inferred	-	-	T3 (E6). +0x234 is seeded from the caller width at 0x80397294. The header parser stores the horizontally scaled size at 0x8039ECEC–0x8039ECF8.
+field	-	-	PB_INSTANCE::scaledHeight	inferred	-	-	T3 (E6). +0x238 is seeded from the caller height at 0x8039729C. The header parser stores the vertically scaled size at 0x8039ECF4–0x8039ECFC.
+field	-	-	PB_INSTANCE::outputWidth	inferred	-	-	T3 (E6). +0x23C receives the caller width at 0x803972A4. The picture path writes this width to the output at 0x80397628–0x8039762C.
+field	-	-	PB_INSTANCE::outputHeight	inferred	-	-	T3 (E6). +0x240 receives the caller height at 0x803972AC. The picture path writes this height to the output at 0x80397630–0x80397634.
+field	-	-	PB_INSTANCE::inverseTransform	inferred	-	-	T3 (E6). +0x294 receives the inverse-transform callback array anchor at 0x80395D30–0x80395D40.
+field	-	-	PB_INSTANCE::motionNeighborOffsets	inferred	-	-	T3 (E6). +0x6A8 holds twelve signed relative macroblock indices computed at 0x8039F4C8–0x8039F4F0. The motion search at 0x803A2CE0–0x803A2D0C walks those word offsets.
+field	-	-	PB_INSTANCE::blackClamp	inferred	-	-	T3 (E6). +0x493C receives selector 5 at 0x80397418 and is passed as the black limit to the clamping callback at 0x803974F4–0x80397518.
+field	-	-	PB_INSTANCE::whiteClamp	inferred	-	-	T3 (E6). +0x4940 receives selector 6 at 0x80397420 and is passed as the white limit at 0x80397510.
+field	-	-	PB_INSTANCE::deInterlace	inferred	-	-	T3 (E6). +0x4944 receives selector 8 at 0x80397410 and becomes the SetDeInterlaceMode input at 0x8039EAFC.
+field	-	-	PB_INSTANCE::addNoise	inferred	-	-	T3 (E6). +0x4948 receives selector 9 immediately before the same value is passed to SetAddNoiseMode at 0x803973B4–0x803973B8.
+name	-	-	VP6_CreatePBInstance::config	inferred	-	-	T3 (E6). The default 0x38-byte postprocessor configuration, cleared at 0x80395C8C and copied at 0x80395CC4.
+name	-	-	VP6_CreatePBInstance::pbi	inferred	-	-	T3 (E6). Playback allocation held in r31 after 0x80395CA8.
+name	-	-	VP6_StartDecoder::pbi	inferred	-	-	T3 (E6). Owner slot written at 0x80397290.
+name	-	-	VP6_StartDecoder::width	inferred	-	-	T3 (E6). Initial horizontal dimension from r4, stored at 0x80397294.
+name	-	-	VP6_StartDecoder::height	inferred	-	-	T3 (E6). Initial vertical dimension from r5, stored at 0x8039729C.
+name	-	-	VP6_SetPbParam::pbi	inferred	-	-	T3 (E6). Live playback instance from r3, used for the field updates from 0x803973A0.
+name	-	-	VP6_SetPbParam::command	inferred	-	-	T3 (E6). Selector dispatched from r4 at 0x80397354.
+name	-	-	VP6_SetPbParam::parameter	inferred	-	-	T3 (E6). R5 supplies a scalar setting or the reference picture pointer at 0x803973D4.
+name	-	-	VP6_InitFrameDetails::pbi	inferred	-	-	T3 (E6). Playback instance from r3 and owner of the rebuilt geometry and buffers.
+name	-	-	VP6_InitFrameDetails::width	inferred	-	-	T3 (E6). Visible luma width loaded at 0x8039F3D0.
+name	-	-	VP6_InitFrameDetails::height	inferred	-	-	T3 (E6). Visible luma height loaded at 0x8039F3DC.
+name	-	-	VP6_InitFrameDetails::yBytes	inferred	-	-	T3 (E6). Unbordered luma plane area at 0x8039F430.
+name	-	-	VP6_InitFrameDetails::uvBytes	inferred	-	-	T3 (E6). Unbordered single chroma plane area at 0x8039F450.
+name	-	-	VP6_InitFrameDetails::yBorderedBytes	inferred	-	-	T3 (E6). Full bordered luma plane area at 0x8039F42C.
+name	-	-	VP6_InitFrameDetails::uvBorderedBytes	inferred	-	-	T3 (E6). Full bordered single chroma plane area at 0x8039F440.
+name	-	-	VP6_InitFrameDetails::frameBytes	inferred	-	-	T3 (E6). All three bordered planes handed to the allocation at 0x8039F520.
+name	-	-	VP6_InitFrameDetails::i	inferred	-	-	T3 (E6). Twelve motion-neighbor coefficient pairs traversed at 0x8039F4C8–0x8039F4F0.
+name	-	-	FilterHoriz_Simple_C::postProc	inferred	-	-	T3 (E6). The dispatcher passes the postprocessor as the first argument at 0x80397174. This implementation reads the already prepared bounds.
+name	-	-	FilterHoriz_Simple_C::pixels	inferred	-	-	T3 (E6). Writable four-column edge window in r4.
+name	-	-	FilterHoriz_Simple_C::pitch	inferred	-	-	T3 (E6). Row step applied at 0x80396F38.
+name	-	-	FilterHoriz_Simple_C::bounds	inferred	-	-	T3 (E6). Signed delta table indexed at 0x80396EF4.
+name	-	-	FilterHoriz_Simple_C::clamp	inferred	-	-	T3 (E6). Centered byte clamp materialized at 0x80396E68–0x80396E70.
+name	-	-	FilterHoriz_Simple_C::row	inferred	-	-	T3 (E6). Eight rows counted by CTR at 0x80396E64 and 0x80396F3C.
+name	-	-	FilterHoriz_Simple_C::left	inferred	-	-	T3 (E6). Column before the seam, read at 0x80396E74.
+name	-	-	FilterHoriz_Simple_C::right	inferred	-	-	T3 (E6). Column after the seam, read at 0x80396E7C.
+name	-	-	FilterHoriz_Simple_C::outerLeft	inferred	-	-	T3 (E6). Second column before the seam, read at 0x80396E84.
+name	-	-	FilterHoriz_Simple_C::delta	inferred	-	-	T3 (E6). Signed, bounded correction added to the left and subtracted from the right.
+name	-	-	FilterHoriz_Simple_C::sharp	inferred	-	-	T3 (E6). External tap is added only when either side changes by more than one, detected at 0x80396EA8–0x80396ED0.
+name	-	-	FilterVert_Simple_C::postProc	inferred	-	-	T3 (E6). The dispatcher passes the postprocessor as the first argument at 0x803971C0. This implementation reads the already prepared bounds.
+name	-	-	FilterVert_Simple_C::pixels	inferred	-	-	T3 (E6). First row below the seam in r4.
+name	-	-	FilterVert_Simple_C::pitch	inferred	-	-	T3 (E6). Row step used to address neighboring samples at 0x80396F54–0x80396F60.
+name	-	-	FilterVert_Simple_C::bounds	inferred	-	-	T3 (E6). Signed delta table indexed at 0x80397028.
+name	-	-	FilterVert_Simple_C::clamp	inferred	-	-	T3 (E6). Centered byte clamp materialized at 0x80396F5C–0x80396F68.
+name	-	-	FilterVert_Simple_C::above	inferred	-	-	T3 (E6). One row before the seam, addressed at 0x80396F60.
+name	-	-	FilterVert_Simple_C::outerAbove	inferred	-	-	T3 (E6). Two rows before the seam, addressed at 0x80396F5C.
+name	-	-	FilterVert_Simple_C::column	inferred	-	-	T3 (E6). Eight columns counted by CTR at 0x80396F54 and 0x80397044.
+name	-	-	FilterVert_Simple_C::upper	inferred	-	-	T3 (E6). Sample immediately above the seam at 0x80396F74.
+name	-	-	FilterVert_Simple_C::lower	inferred	-	-	T3 (E6). Sample immediately below the seam at 0x80396F80.
+name	-	-	FilterVert_Simple_C::delta	inferred	-	-	T3 (E6). Signed correction added to the upper sample and subtracted from the lower one.
+name	-	-	FilterVert_Simple_C::sharp	inferred	-	-	T3 (E6). Outer tap is added only when either side differs by more than one, at 0x80396F90–0x80396FC4.
+name	-	-	SimpleDeblockFrame::postProc	inferred	-	-	T3 (E6). Postprocessor state in r3 supplies correction table and plane parameters.
+name	-	-	SimpleDeblockFrame::source	inferred	-	-	T3 (E6). R4 supplies the three-plane copy source.
+name	-	-	SimpleDeblockFrame::dest	inferred	-	-	T3 (E6). R5 supplies the copied and filtered planes.
+name	-	-	SimpleDeblockFrame::fragmentsAcross	inferred	-	-	T3 (E6). Horizontal block count for the current plane, first loaded at 0x80397080.
+name	-	-	SimpleDeblockFrame::fragmentsDown	inferred	-	-	T3 (E6). Vertical block count for the current plane, first loaded at 0x80397088.
+name	-	-	SimpleDeblockFrame::planeOffset	inferred	-	-	T3 (E6). Luma, U or V offset chosen at 0x803970E8–0x8039712C and updated for each strip.
+name	-	-	SimpleDeblockFrame::pitch	inferred	-	-	T3 (E6). Selected plane stride loaded at 0x803970EC, 0x80397108 or 0x80397118.
+name	-	-	SimpleDeblockFrame::level	inferred	-	-	T3 (E6). Quantizer index initially from +0x0C. The selected table converts it to the bounds limit.
+name	-	-	SimpleDeblockFrame::bounds	inferred	-	-	T3 (E6). Centered correction table returned by the callback at 0x803970B8–0x803970C0.
+name	-	-	SimpleDeblockFrame::plane	inferred	-	-	T3 (E6). The three-plane selector at 0x803970C4–0x80397258.
+name	-	-	SimpleDeblockFrame::row	inferred	-	-	T3 (E6). Vertical block index advanced at 0x803971B4 and 0x80397240.
+name	-	-	SimpleDeblockFrame::column	inferred	-	-	T3 (E6). Horizontal block index starting past the leftmost block in each strip at 0x80397154–0x80397188.
+name	-	-	SimpleDeblockFrame::rowBytes	inferred	-	-	T3 (E6). Eight scanlines of bytes copied at 0x8039712C–0x80397148.
+name	-	-	PBC_SET_POSTPROCESSING_LEVEL	inferred	-	-	T3 (E6). Descriptive selector name. Selector 0 enables a fixed postprocess level, or switches to CPU-budget control for value 9 at 0x803973E4–0x80397408.
+name	-	-	PBC_SET_CPU_FREE	inferred	-	-	T3 (E6). Descriptive selector name. Selector 1 writes the available CPU value and clears the fixed level at 0x8039739C–0x803973A4.
+name	-	-	PBC_SET_BLACK_CLAMP	inferred	-	-	T3 (E6). Descriptive selector name. Selector 5 sets the black limit at 0x80397418.
+name	-	-	PBC_SET_WHITE_CLAMP	inferred	-	-	T3 (E6). Descriptive selector name. Selector 6 sets the white limit at 0x80397420.
+name	-	-	PBC_SET_REFERENCE_FRAME	inferred	-	-	T3 (E6). Descriptive selector name. Selector 7 copies the supplied picture into both references at 0x803973C0–0x803973DC.
+name	-	-	PBC_SET_DEINTERLACE	inferred	-	-	T3 (E6). Descriptive selector name. Selector 8 stores the value consumed by SetDeInterlaceMode at 0x8039EAFC.
+name	-	-	PBC_SET_ADD_NOISE	inferred	-	-	T3 (E6). Descriptive selector name. Selector 9 stores and forwards the setting to SetAddNoiseMode at 0x803973AC–0x803973B8.

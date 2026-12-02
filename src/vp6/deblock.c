@@ -18,9 +18,6 @@ int *SetupDeblockValueArray_Generic(POSTPROC_INSTANCE *postProc, int limit)
     return bounds;
 }
 
-extern const int *lbl_806EF454;
-extern int *(*lbl_806EF3F4)(POSTPROC_INSTANCE *, int);
-
 // Select the correction table for the frame quantizer before filtering its edges.
 void SetupDeblocker(POSTPROC_INSTANCE *postProc)
 {

@@ -2,6 +2,9 @@
 #include "vp6decoder.h"
 #include "duck_mem.h"
 #include "vputil.h"
+#include <string.h>
+
+extern VP6_IDCT lbl_8069C4A0[];
 
 // Release the decoder's temporary pixel and transform buffers.
 void VP6_DeleteTmpBuffers(PB_INSTANCE *pbi)
@@ -72,7 +75,31 @@ void VP6_DeletePBInstance(PB_INSTANCE **pbi)
     *pbi = 0;
 }
 
-extern unsigned int lbl_806EF39C;
+// Create playback state with default block sizes and enough scratch space to decode a frame.
+PB_INSTANCE *VP6_CreatePBInstance(void)
+{
+    VP6_POSTPROC_CONFIG config;
+    PB_INSTANCE *pbi;
+
+    memset(&config, 0, sizeof(config));
+    config.blockHeight = 8;
+    config.blockWidth = 8;
+    pbi = duck_malloc(sizeof(*pbi), 0);
+    if (pbi != 0) {
+        memset(pbi, 0, sizeof(*pbi));
+        pbi->config = config;
+        if (VP6_AllocateTmpBuffers(pbi)) {
+            pbi->cpuFree = 70;
+            pbi->inverseTransform = lbl_8069C4A0;
+            memset(pbi->dcProbability, 0, sizeof(pbi->dcProbability));
+            memset(pbi->acProbability, 0, sizeof(pbi->acProbability));
+            return pbi;
+        }
+        duck_free(pbi);
+    }
+    return 0;
+}
+
 extern const unsigned short lbl_80607A68[64];
 extern int lbl_8069BF40[64];
 

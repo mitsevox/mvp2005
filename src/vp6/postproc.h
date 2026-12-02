@@ -7,7 +7,9 @@ typedef struct VP6_POSTPROC_CONFIG {
     unsigned int height;
     unsigned int yPitch;
     unsigned int uvPitch;
-    unsigned char unknown_10[0x18]; // Configuration fields before the scaling mode.
+    unsigned int blockWidth;
+    unsigned int blockHeight;
+    unsigned char unknown_18[0x10]; // Configuration between block dimensions and scaling mode.
     unsigned int scaleMode;
     int interlaced;
     unsigned int scaledWidth;
@@ -15,7 +17,7 @@ typedef struct VP6_POSTPROC_CONFIG {
 } VP6_POSTPROC_CONFIG;
 
 // In progress. Retail setup and processing establish the modes and buffer pairs.
-typedef struct {
+typedef struct VP6_POSTPROC_INSTANCE {
     int version;
     unsigned char unknown_04[4]; // Layout before the postprocessing level is unknown.
     int level;
@@ -54,10 +56,15 @@ typedef struct {
     int addNoise;
 } POSTPROC_INSTANCE;
 
+extern const int *lbl_806EF454;
+extern int *(*lbl_806EF3F4)(POSTPROC_INSTANCE *postProc, int limit);
+
 void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int *legacyScale,
                         unsigned int version);
 POSTPROC_INSTANCE *CreatePostProcInstance(const VP6_POSTPROC_CONFIG *config);
+void ChangePostProcConfiguration(POSTPROC_INSTANCE *postProc, const VP6_POSTPROC_CONFIG *config);
 void DeletePostProcInstance(POSTPROC_INSTANCE **postProc);
+void SetAddNoiseMode(POSTPROC_INSTANCE *postProc, int enabled);
 void UpdateUMVBorder(const POSTPROC_INSTANCE *postProc, unsigned char *frame);
 
 #endif
