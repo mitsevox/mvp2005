@@ -3,6 +3,9 @@
 
 #include "common/animation/animationevent.h"
 
+// Retail name getters identify these markers. Each factory allocates only the
+// four-byte tuning record inherited by the marker.
+
 // Marks the contact phase of a batting swing.
 class cSwingContactPhase : public cAnimationMarker {
 public:

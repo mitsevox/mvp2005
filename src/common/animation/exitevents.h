@@ -3,6 +3,9 @@
 
 #include "common/animation/animationevent.h"
 
+// Retail name getters identify these exits. Each factory allocates only the
+// four-byte tuning record inherited by the marker.
+
 // Sets up the event for leaving an animation in a standing pose.
 class cLeaveToStand : public cAnimationMarker {
 public:

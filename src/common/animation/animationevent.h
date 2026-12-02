@@ -5,6 +5,9 @@
 
 class cLibNode;
 class cWarpObject;
+
+// Retail vtables and callers establish the shared event interfaces below.
+// The event class and new method names are inferred.
 class cAnimationTransformEvent;
 
 // An animation tuning record that can deliver a notification during playback.
