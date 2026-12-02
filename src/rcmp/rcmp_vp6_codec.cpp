@@ -18,8 +18,8 @@ VP6_FRAME::VP6_FRAME(unsigned int width, unsigned int height)
 {
     mFormat = 3;
     mRefCount = 0;
-    mNext = reinterpret_cast<RCMP::FRAME_LINK*>(3);
-    mPrevious = reinterpret_cast<RCMP::FRAME_LINK*>(3);
+    mNext = (RCMP::FRAME_LINK*)3;
+    mPrevious = (RCMP::FRAME_LINK*)3;
     mShape = SHAPE_create(4, 1, 32, 0, 0, RCMP::rcmp_sys.mAllocContext, 0, 0);
     mShape->type = GSH_YUV411;
     mShape->width = width;
@@ -33,8 +33,8 @@ VP6_FRAME::~VP6_FRAME()
         SHAPE_destroy(mShape);
         mShape = 0;
     }
-    mNext = reinterpret_cast<RCMP::FRAME_LINK*>(7);
-    mPrevious = reinterpret_cast<RCMP::FRAME_LINK*>(7);
+    mNext = (RCMP::FRAME_LINK*)7;
+    mPrevious = (RCMP::FRAME_LINK*)7;
 }
 
 // The library keeps one allocator across movie decoder instances.
@@ -63,7 +63,7 @@ float VP6_CODEC_INTERNAL::GetFrameRate()
 // Recycle the display frame when its final outstanding presentation is released.
 void VP6_CODEC_INTERNAL::ReleaseFrame(RCMP::FRAME* frame)
 {
-    VP6_FRAME* videoFrame = static_cast<VP6_FRAME*>(frame);
+    VP6_FRAME* videoFrame = (VP6_FRAME*)frame;
     if (--videoFrame->mRefCount <= 0) {
         videoFrame->Remove();
         mFreeFrames.Append(videoFrame);
@@ -76,7 +76,7 @@ VP6_FRAME* VP6_CODEC_INTERNAL::GetFrameFromList()
     if (!mFreeFrames.IsEmpty()) {
         RCMP::FRAME_LINK* link = mFreeFrames.Front();
         link->Remove();
-        VP6_FRAME* frame = static_cast<VP6_FRAME*>(link);
+        VP6_FRAME* frame = (VP6_FRAME*)link;
         mUsedFrames.Append(frame);
         frame->mRefCount = 1;
         return frame;

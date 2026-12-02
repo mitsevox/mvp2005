@@ -18,8 +18,8 @@ static unsigned int GetChunkType(RCMP::CHUNK* chunk)
 MAD_FRAME::MAD_FRAME(unsigned int width, unsigned int height)
 {
     mFormat = 1;
-    mPrevious = reinterpret_cast<RCMP::FRAME_LINK*>(3);
-    mNext = reinterpret_cast<RCMP::FRAME_LINK*>(3);
+    mPrevious = (RCMP::FRAME_LINK*)3;
+    mNext = (RCMP::FRAME_LINK*)3;
     mRefCount = 0;
     unsigned int size = (height * 3 * width) / 2 + sizeof(SHAPE);
     mShape = (SHAPE*)RCMP::rcmp_sys.mAlloc("MAD_FRAME::m_Shape", size, 0, 16,
@@ -37,8 +37,8 @@ MAD_FRAME::~MAD_FRAME()
         RCMP::rcmp_sys.mFree(mShape);
         mShape = 0;
     }
-    mNext = reinterpret_cast<RCMP::FRAME_LINK*>(7);
-    mPrevious = reinterpret_cast<RCMP::FRAME_LINK*>(7);
+    mNext = (RCMP::FRAME_LINK*)7;
+    mPrevious = (RCMP::FRAME_LINK*)7;
 }
 
 // The first request must read the movie header before allocating picture buffers.
@@ -123,7 +123,7 @@ MAD_FRAME* MAD_CODEC_INTERNAL::CreateIorP()
     if (!mFreeFrames.IsEmpty()) {
         RCMP::FRAME_LINK* link = mFreeFrames.Front();
         link->Remove();
-        MAD_FRAME* frame = static_cast<MAD_FRAME*>(link);
+        MAD_FRAME* frame = (MAD_FRAME*)link;
         mUsedFrames.Append(frame);
         frame->mRefCount = 2;
         return frame;
@@ -139,7 +139,7 @@ MAD_FRAME* MAD_CODEC_INTERNAL::CreateB()
     if (!mFreeFrames.IsEmpty()) {
         RCMP::FRAME_LINK* link = mFreeFrames.Front();
         link->Remove();
-        MAD_FRAME* frame = static_cast<MAD_FRAME*>(link);
+        MAD_FRAME* frame = (MAD_FRAME*)link;
         mUsedFrames.Append(frame);
         frame->mRefCount = 1;
         return frame;
@@ -152,7 +152,7 @@ MAD_FRAME* MAD_CODEC_INTERNAL::CreateB()
 // Recycle a MAD frame when both the codec and game are finished with it.
 void MAD_CODEC_INTERNAL::ReleaseFrame(RCMP::FRAME* frame)
 {
-    MAD_FRAME* videoFrame = static_cast<MAD_FRAME*>(frame);
+    MAD_FRAME* videoFrame = (MAD_FRAME*)frame;
     if (--videoFrame->mRefCount <= 0) {
         videoFrame->Remove();
         mFreeFrames.Append(videoFrame);

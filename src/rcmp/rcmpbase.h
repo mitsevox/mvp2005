@@ -27,8 +27,8 @@ public:
         previous->mNext = next;
         next->mPrevious = previous;
         // The detached marker is outside the range of valid frame pointers.
-        mNext = reinterpret_cast<FRAME_LINK*>(11);
-        mPrevious = reinterpret_cast<FRAME_LINK*>(11);
+        mNext = (FRAME_LINK*)11;
+        mPrevious = (FRAME_LINK*)11;
     }
 
     FRAME_LINK* mNext;
