@@ -9,6 +9,7 @@
 // end of this object's own static initializer.
 #include "common/animation/animactor.cpp"
 #include "common/animation/choicehelpers.cpp"
+#include "common/animation/choicevalues.cpp"
 #include "common/animation/randomchooser.cpp"
 #include "common/animation/playeridchooser.cpp"
 #include "common/animation/eventchooser.cpp"
@@ -16,3 +17,4 @@
 #include "common/animation/pitchchooser.cpp"
 #include "common/animation/circlechooser.cpp"
 #include "common/animation/linearchooser.cpp"
+#include "common/animation/movegoal.cpp"

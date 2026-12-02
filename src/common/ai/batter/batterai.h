@@ -12,17 +12,18 @@
 class cScene;
 class cPlayer;
 
-// A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), set up by fn_801D7918: nine entries,
+// A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), set up by Reset: nine entries,
 // each with two ints and a box given by two corners, looked up by a key from 2 to 10. In progress:
 // the name is ours; what the entries stand for is not yet read.
 class cBatterAIUnk8 {
 public:
     // Nine entries each, looked up by a key from 2 to 10 (entry key - 2).
-    int mUnk0[9];       // 0x00 fn_801D7918 sets each to -1
-    int mUnk24[9];      // 0x24 fn_801D7918 sets the values 0 to 8 in a fixed order
+    int mUnk0[9];       // 0x00 Reset sets each to -1
+    int mUnk24[9];      // 0x24 Reset sets the values 0 to 8 in a fixed order
     COORD2 mUnk48[9];   // 0x48 one corner of each entry's box
     COORD2 mUnk90[9];   // 0x90 the opposite corner
 
+    void Reset();
     int Unk801D7998(COORD2 point);
     int Unk801D7A3C(int key);
     void Unk801D7A5C(int key, COORD2 a, COORD2 b);
@@ -87,12 +88,13 @@ public:
     void Unk801D7FD8();
     void Unk801D801C(int value);
 
-    // Copies the base number at +0x5C4 (the +0x58C part's +0x38) of the player that
-    // 0x801A4B34 returns for mScene into mUnk2C, when there is one (0x801D865C).
+    // Keeps the active batter's destination base for the runner watch.
     void Unk801D865C();
 
     // Unknown; the runner watch passes a runner and the base it reached (0x801D869C).
     void Unk801D869C(cPlayer* runner, int base);
+    bool IsRunnerAdvancingBase(cPlayer* runner);
+    int HasNoTargetBase();
 };
 
 // The batter's AI, made by the AI manager (0x2E4 bytes, vtable 0x806606E0). It runs the CPU
@@ -105,7 +107,9 @@ public:
     char mPad120[4];        // 0x120 a member built by fn_8035B200, layout not yet read
     int mUnk124;            // 0x124 compared with 2
     int mUnk128;            // 0x128 compared with 5 (fn_801C8790, the signature chooser)
-    char mPad12C[0x18];     // 0x12C layout not yet read
+    char mPad12C[0x10];     // 0x12C layout not yet read
+    float mUnk13C;          // 0x13C first component before choosing its sign
+    float mUnk140;          // 0x140 second component
     float mUnk144;          // 0x144 a value Unk801C3E28 sorts as at least 1, at most -1 or between
     char mPad148[8];        // 0x148 layout not yet read
     COORD2 mUnk150;         // 0x150 Unk801CB344 clears it
@@ -181,6 +185,21 @@ public:
     COORD3 Unk801CEA90(int i);
     int Unk801CEADC();
     void Unk801D0288();
+    int HasNoBatterPad();
+    int IsSwingInputActive();
+    void RotatePoint(COORD3& point, const COORD3& axis, float degrees);
+    void UpdateUnk150();
+    float ReadBatterUnk8024F20C();
+    float ReadBatterUnk8024F048();
+    float GetClampedBatterAdjustment();
+    float GetBatterMinX();
+    float GetBatterMaxX();
+    bool HasNoAction17();
+    bool IsOtherBatterKind();
+    float SelectUnk6D2C(float value);
+    float Unk801C66E8(float);
+    float Unk801C6A34(float);
+    float Unk801C6BB0(float);
 };
 
 #endif
