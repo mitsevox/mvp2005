@@ -40,7 +40,7 @@ void cRunnerAI::StartWindup() {
 }
 
 // The pitcher has released the ball.
-void cRunnerAI::StartPitchInAir() {
+void cRunnerAI::StartPitchInAir(const COORD3&) {
     mPrivate->SetPhase(RUNPHASE_PITCHINAIR);
 }
 
@@ -75,12 +75,12 @@ int cRunnerAI::GetAdvanceBase(cPlayer* runner) {
 }
 
 // Whether the pitch was interrupted by a pickoff.
-bool cRunnerAI::IsPickoff() {
+bool cRunnerAI::IsPickoff(cPlayer*) {
     return mPrivate->mPhase == RUNPHASE_PICKOFF;
 }
 
 // Takes the runner out of the private object's active runner list.
-void cRunnerAI::RemoveRunner(cPlayer* runner) {
+void cRunnerAI::RemoveRunner(cPlayer* runner, cPlayer*, int) {
     mPrivate->RemoveRunner(runner);
 }
 

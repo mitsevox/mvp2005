@@ -5,6 +5,7 @@
 #define RUNNERAI_H
 
 #include "common/ai/general/aibase.h"
+#include "realcore/realmath.h"
 
 class cPlayer;
 class cRunnerAIPrivate;
@@ -23,13 +24,13 @@ public:
     void ClearAssignments();
     cPlayer* GetSelectedRunner();
     void StartWindup();
-    void StartPitchInAir();
+    void StartPitchInAir(const COORD3&);
     void ResetRunnerOnBase(cPlayer* runner);
     void ClearWindupAssignment();
     void ResetRunnersOnBase();
     int GetAdvanceBase(cPlayer* runner);
-    bool IsPickoff();
-    void RemoveRunner(cPlayer* runner);
+    bool IsPickoff(cPlayer*);
+    void RemoveRunner(cPlayer* runner, cPlayer*, int);
     void StartBallInPlay();
     void EndPlay();
     int HasStealStarted();
