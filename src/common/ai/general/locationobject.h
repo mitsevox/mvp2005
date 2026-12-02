@@ -9,6 +9,11 @@
 class cLocationObject : public cTunables {
 public:
     cLocationObject();
+    virtual ~cLocationObject();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
 
     // Looks up a registered position by its tuning name hash.
     static cLocationObject* Find(unsigned int nameHash);
