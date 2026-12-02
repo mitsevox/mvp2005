@@ -46,6 +46,12 @@ typedef union MATRIX3 {
     float m33[3][3];
 } MATRIX3;
 
+extern "C" {
+int fixedmult(int a, int b);
+float v3length(const COORD3* vector);
+void MATRIX4_vect3mult3(const COORD3* point, const MATRIX4* matrix, COORD3* result);
+}
+
 // The sine and cosine of an angle given in turns (1.0 is a full circle): realmath's functions at
 // 0x80402908 and 0x8040293C (rmtrigfl.cpp in the FIFA 2005 map), which scale by 2 PI and call
 // sin and cos. The names are ours.
