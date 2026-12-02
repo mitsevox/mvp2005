@@ -1,6 +1,7 @@
 // fielderaiprivate.cpp: the fielders' AI (EA's /mvp2004/source/common/ai/fielder/fielderaiprivate.cpp).
 // The alignment records and fielder selection code sit between the last reference to this file's
 // path (0x801E1518) and the first reference to liveplayai.cpp (0x801F1260). The boundary is provisional.
+#include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/fielder/fieldercoords.h"
 
 cInfieldStrategyCoords::cInfieldStrategyCoords() : cTunables(0xDA07F2A0)
@@ -408,24 +409,6 @@ bool cDefensiveAlignments::UsesFixedSpot(int position, int job, int infield, int
 }
 
 const char* cOutfieldStrategyCoords::sClassName = "cOutfieldStrategyCoords";
-
-// The fielder AI's private state. In progress. Covers the alignment base and selection lists.
-class cFielderAIPrivate : public cDefensiveAlignments {
-public:
-    cFielderAIPrivate(cScene* scene);
-
-    int GetPrimaryFielderSlot(int index);
-    int GetSecondaryFielderSlot(int index);
-    bool HasPrimaryFielderSlot(int slot);
-    bool HasSecondaryFielderSlot(int slot);
-
-private:
-    char mPad9C[0x794 - 0x9C];     // 0x09C remaining state and bases have unknown layout
-    int mSecondaryFielderCount;    // 0x794
-    int mPrimaryFielderCount;      // 0x798
-    int mSecondaryFielderSlots[3]; // 0x79C
-    int mPrimaryFielderSlots[3];   // 0x7A8
-};
 
 // The fielder slot at index on the list checked first when choosing a fielder.
 int cFielderAIPrivate::GetPrimaryFielderSlot(int index)
