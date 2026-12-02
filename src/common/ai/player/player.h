@@ -211,6 +211,10 @@ public:
     // Unknown; Reset stores its answers for 0xF and 0xFF (0x80253100).
     int Unk80253100(int);
 
+    void SetReferencePlayer(const cPlayer* player);
+    bool HasPitchProfile() const;
+    void AdvanceCounter38();
+
     int mInt00;             // 0x00 unknown use
     cPlayer* mPlayer;       // 0x04 the player it belongs to
     int mPitchingSignature; // 0x08 the pitching signature id when the scene does not fix one;
@@ -382,6 +386,9 @@ public:
     // Unknown; returns what 0x80258740 returns for the AI manager's +0x3B4 (0x80255028).
     int Unk80255028();
 
+    int GetNextBase(bool fromSlot);
+    void SetMoveId(int move);
+
     // The base the player's slot stands for (Unk8014E310). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
@@ -414,7 +421,7 @@ public:
 };
 
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
-// The players share one pool of them. In progress: only the list links are known.
+// The players share one pool of them. In progress: the links and action header are known.
 class cPlayerActionLink {
 public:
     virtual ~cPlayerActionLink() {}
@@ -429,7 +436,9 @@ public:
     virtual ~cPlayerAction();
 
     int mInt0C;             // 0x0C unknown use: cleared when the pool is built
-    char mPad10[0x32C];     // 0x10 unknown: not read by matched code
+    int mKind;              // 0x10 discriminates the action payload
+    int mSkip;              // 0x14 actions with value 1 do not count as the first action
+    char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
 };
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4, outside the
@@ -677,6 +686,24 @@ public:
     // 0x8024497C.
     void SetActions(cPlayerAction* actions, int keep);
 
+    cPlayerAction* GetFirstAction();
+    void* FindAction6Data();
+    void* GetAction6Data();
+    void* GetAction14Data();
+    void* GetAction10Data();
+    void* GetAction13Data();
+    void* GetAction5Data();
+    bool IsInfieldSlot() const;
+    bool IsOutfieldSlot() const;
+
+    void ResetRunningState();
+    void MarkSlot6A4(int slot);
+    void SetRecord5F4(float value, int value4, int value8, int valueC, int value10,
+                      int value14, int value18, int value1C);
+    void SetFloatB18(float value);
+    void AdvanceCounter8D4();
+    void AdvanceCounter8E0();
+
     // Unknown steps of Init, named by address until their code is read (0x8024CE90, 0x8024C220,
     // 0x8024C4F0, 0x8024C0D0, 0x8024CC08).
     void Unk8024CE90();
@@ -719,6 +746,7 @@ public:
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
+    virtual int GetSlot6C0() const;
 
     cSub5F4 m5F4;               // 0x5F4 unknown: cleared by Init
     float mFloat614;            // 0x614 unknown use: 0 after Init
@@ -765,7 +793,9 @@ public:
     float mFloat8D0;            // 0x8D0 unknown use: 0 after Init
     int mInt8D4;                // 0x8D4 unknown use: 0 after Init
     int mInt8D8;                // 0x8D8 unknown use: 0 after Init
-    char mPad8DC[0xC];          // 0x8DC unknown: not written by Init
+    char mPad8DC[0x4];          // 0x8DC layout unknown
+    int mInt8E0;                // 0x8E0 counts up to mInt8E4
+    int mInt8E4;                // 0x8E4 upper bound for mInt8E0
     float mFloat8E8;            // 0x8E8 unknown use: 0 after Init
     float mFloat8EC;            // 0x8EC unknown use: 1 after Init
     int mInt8F0;                // 0x8F0 unknown use: 0 after Init
