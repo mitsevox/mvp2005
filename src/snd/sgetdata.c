@@ -3,7 +3,7 @@
 
 // Reads a signed big-endian value from up to four bytes of a tag payload.
 int SNDI_getb(void *data, int size) {
-    unsigned char *cursor = static_cast<unsigned char *>(data);
+    unsigned char *cursor = (unsigned char *)data;
     int value = 0;
     int left = size;
     while (left--) {

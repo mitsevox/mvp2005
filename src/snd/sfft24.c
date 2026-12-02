@@ -3,8 +3,8 @@
 
 // Clips the floating samples to the symmetric 16-bit amplitude range and writes integer samples.
 int SFILTER_ft24_32(void *, int count, void *input, void *output, int) {
-    float *samples = static_cast<float *>(input);
-    int *converted = static_cast<int *>(output);
+    float *samples = (float *)input;
+    int *converted = (int *)output;
     for (int i = 0; i < count; ++i) {
         int sample = (int)samples[i];
         int clipped = -0x7FFF;
