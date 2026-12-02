@@ -1,3 +1,5 @@
+// The FIFA and UEFA maps place the diagnostic in abortmsg.cpp.
+// The following retail function at 0x80400498 has unresolved ownership.
 #include "realcore/realsystem/realsystem.h"
 
 #include <stdarg.h>
