@@ -179,7 +179,7 @@ public:
     void ClearRunnerList();
     void ResetRunnersOnBase();
     void Unk8025E804();
-    void ResetRunnerOnBase(cPlayer* runner, bool changedSlot);
+    void ResetRunnerOnBase(cPlayer* runner, bool slot);
     void RollStealDelays();
     void SetUnk4C4(cPlayer* runner, int value);
     void ClearUnk4C4();
