@@ -8,7 +8,6 @@
 #include "gamelib/gamelib.h"
 
 extern "C" {
-int fn_80254A34(cPlayerPart58C* movement);
 int fn_8035E630(cRunnerBaseCache* cache, cPlayer* runner);
 int fn_8035E69C(cRunnerBaseCache* cache, int slot);
 }
@@ -90,7 +89,7 @@ bool cRunnerAI::HasLivePlayCacheFlag(cPlayer* runner) {
             live = true;
         if (live) {
             cPlayerPart58C& movement = *runner;
-            if (fn_80254A34(&movement)) {
+            if (movement.CanTrackBase()) {
                 if (fn_8035E69C(&mPrivate->mBaseCache, runner->mSlot) != 0)
                     return true;
             }
@@ -103,7 +102,7 @@ bool cRunnerAI::HasLivePlayCacheFlag(cPlayer* runner) {
 bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
     if (GetScene()->GetControllerSlot(3) != -1) {
         cPlayerPart58C& movement = *runner;
-        if (fn_80254A34(&movement)) {
+        if (movement.CanTrackBase()) {
             if (fn_8035E630(&mPrivate->mBaseCache, runner) != -1)
                 return true;
         }

@@ -106,12 +106,14 @@ symbol	Unk8018AD2C__10cBallActor	0x8018AD2C
 symbol	Unk8018B648__10cBallActor	0x8018B648
 symbol	Unk8018CB68__10cBallActor	0x8018CB68
 symbol	Unk8018CBA4__10cBallActor	0x8018CBA4
-symbol	Unk8018CE28__10cBallActoriPC6COORD2	0x8018CE28
 symbol	HasUnkZoneKind__10cBallActor	0x8018CF7C
 symbol	Unk8018D254__10cBallActor	0x8018D254
 symbol	Unk8018D894__10cBallActorfi	0x8018D894
 symbol	Unk8018E4CC__10cBallActor	0x8018E4CC
 symbol	Unk8018E8C4__10cBallActor	0x8018E8C4
+symbol	Unk8018EA18__10cBallActor	0x8018EA18
+symbol	Unk8018EB14__10cBallActor	0x8018EB14
+symbol	Unk8018ED00__10cBallActor	0x8018ED00
 symbol	SetUnk394__10cBallActori	0x80190F04
 symbol	GetUnk41C__10cBallActor	0x80190F0C
 symbol	ClearUnkBF8__10cBallActor	0x8019144C
@@ -348,6 +350,7 @@ symbol	Unk80255058__14cPlayerPart58C	0x80255058
 symbol	GetUnk0CWithWindow__14cPlayerPart58C	0x802555EC
 symbol	GetUnk14WithWindow__14cPlayerPart58C	0x80255754
 symbol	GetUnk18WithWindow__14cPlayerPart58C	0x802558E0
+symbol	Slot8__19cThrowMeterTunables	0x80256F40
 symbol	Unk802570E0__9cRunnerAI	0x802570E0
 symbol	Unk80257DFC__9cRunnerAIP7cPlayerb	0x80257DFC
 symbol	Unk80258E64__9cRunnerAI	0x80258E64

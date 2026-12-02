@@ -3,6 +3,7 @@
 #include "common/ai/pitcher/pitcheraicpu.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
 
 const char* cPitcherTunables::sClassName = "cPitcherTunables";
 
@@ -23,7 +24,7 @@ void cPitcherTunables::Register()
     AddFloat("CCSameBatter_WithRunners", &CCSameBatter_WithRunners, "0, 5, 0.01", 0);
     AddFloat("CCNewBatter_NoRunners", &CCNewBatter_NoRunners, "0, 5, 0.01", 0);
     AddFloat("CCNewBatter_WithRunners", &CCNewBatter_WithRunners, "0, 5, 0.01", 0);
-    AddFloat("CCRunnerIncreasesLead", &CCRunnerIncreasesLead, "0, 5, 0.01", 0);
+    AddFloat("CCRunnerIncreasesLead", &RunnerIncreasesLead[0], "0, 5, 0.01", 0);
     EndGroup("CPUCPU_Pitching_Batting");
 
     BeginGroup("CPUUser_Pitching_Batting");
@@ -31,7 +32,7 @@ void cPitcherTunables::Register()
     AddFloat("CUSameBatter_WithRunners", &CUSameBatter_WithRunners, "0, 5, 0.01", 0);
     AddFloat("CUNewBatter_NoRunners", &CUNewBatter_NoRunners, "0, 5, 0.01", 0);
     AddFloat("CUNewBatter_WithRunners", &CUNewBatter_WithRunners, "0, 5, 0.01", 0);
-    AddFloat("CURunnerIncreasesLead", &CURunnerIncreasesLead, "0, 5, 0.01", 0);
+    AddFloat("CURunnerIncreasesLead", &RunnerIncreasesLead[1], "0, 5, 0.01", 0);
     EndGroup("CPUUser_Pitching_Batting");
 
     BeginGroup("UserCPU_Pitching_Batting");
@@ -39,7 +40,7 @@ void cPitcherTunables::Register()
     AddFloat("UCSameBatter_WithRunners", &UCSameBatter_WithRunners, "0, 5, 0.01", 0);
     AddFloat("UCNewBatter_NoRunners", &UCNewBatter_NoRunners, "0, 5, 0.01", 0);
     AddFloat("UCNewBatter_WithRunners", &UCNewBatter_WithRunners, "0, 5, 0.01", 0);
-    AddFloat("UCRunnerIncreasesLead", &UCRunnerIncreasesLead, "0, 5, 0.01", 0);
+    AddFloat("UCRunnerIncreasesLead", &RunnerIncreasesLead[2], "0, 5, 0.01", 0);
     EndGroup("UserCPU_Pitching_Batting");
 
     BeginGroup("UserUser_Pitching_Batting");
@@ -47,7 +48,7 @@ void cPitcherTunables::Register()
     AddFloat("UUSameBatter_WithRunners", &UUSameBatter_WithRunners, "0, 5, 0.01", 0);
     AddFloat("UUNewBatter_NoRunners", &UUNewBatter_NoRunners, "0, 5, 0.01", 0);
     AddFloat("UUNewBatter_WithRunners", &UUNewBatter_WithRunners, "0, 5, 0.01", 0);
-    AddFloat("UURunnerIncreasesLead", &UURunnerIncreasesLead, "0, 5, 0.01", 0);
+    AddFloat("UURunnerIncreasesLead", &RunnerIncreasesLead[3], "0, 5, 0.01", 0);
     EndGroup("UserUser_Pitching_Batting");
 
     AddParsable("splinedata", "Pitch_Effectiveness_Spline", &Pitch_Effectiveness_Spline,
@@ -73,6 +74,21 @@ void cPitcherAIUnkEntry::FinishSetup()
 {
 }
 
+// Saves both opposite corners of the aim zone and the other two corners of its rectangle.
+void cPitcherAIUnkEntry::SetZoneBounds(COORD2 first, COORD2 opposite, int zone, int group, int flags)
+{
+    COORD2 second = PitchZoneCorner(first.x, opposite.y);
+    COORD2 fourth = PitchZoneCorner(opposite.x, first.y);
+    mCorners[0] = first;
+    mCorners[1] = second;
+    mCorners[2] = opposite;
+    mCorners[3] = fourth;
+    mGroup = group;
+    mZone = zone;
+    mUnk2C = flags;
+    FinishSetup();
+}
+
 // The last pair of entries is selected by the two fallback paths at 0x80236D58 and 0x80236D74.
 cPitcherAIUnkEntry* cPitcherAIUnkList::GetUnk268()
 {
@@ -82,6 +98,78 @@ cPitcherAIUnkEntry* cPitcherAIUnkList::GetUnk268()
 cPitcherAIUnkEntry* cPitcherAIUnkList::GetUnk29C()
 {
     return &mEntries[10];
+}
+
+// Chooses from the alternate aim zones assigned to the requested group.
+cPitcherAIUnkEntry* cPitcherAIUnkList::ChooseAlternateZone(int group)
+{
+    int zone;
+    if (group == 6) {
+        const int zones[] = {1, 5, 7};
+        zone = zones[mScene->mRandom->Random(3, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 202)];
+    } else if (group == 7) {
+        const int zones[] = {3, 4};
+        zone = zones[mScene->mRandom->Random(2, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 209)];
+    } else {
+        const int zones[] = {2, 6, 8};
+        zone = zones[mScene->mRandom->Random(3, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 215)];
+    }
+    return &mEntries[zone];
+}
+
+// Chooses an aim zone from the batter's grouped pitch preferences.
+cPitcherAIUnkEntry* cPitcherAIUnkList::ChooseZone(int group)
+{
+    int zone = 0;
+    if (group <= 1)
+        return &mEntries[1 + mScene->mRandom->Random(8, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 284)];
+
+    if (group == 5 && mUnk8C > 0) {
+        zone = mUnk58[mScene->mRandom->Random(mUnk8C, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 291)];
+    } else if (group >= 4 && group <= 5 && mUnk88 > 0) {
+        zone = mUnk2C[mScene->mRandom->Random(mUnk88, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 296)];
+    } else if (group >= 3 && group <= 5 && mUnk84 > 0) {
+        zone = mUnk0[mScene->mRandom->Random(mUnk84, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 301)];
+    } else if (group == 3 && mUnk84 == 0) {
+        if (mUnk88 > 0)
+            zone = mUnk2C[mScene->mRandom->Random(mUnk88, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 308)];
+        else
+            zone = mUnk58[mScene->mRandom->Random(mUnk8C, "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp", 313)];
+    }
+    return &mEntries[zone];
+}
+
+// Selects a point from the requested zone, with the center as the default.
+COORD2 cPitcherAIUnkList::ChooseTarget(int group)
+{
+    COORD2 target = gZeroCoord2;
+    switch (group) {
+    case 1:
+        ChooseZone(1)->ChooseTarget(mScene, &target, true);
+        break;
+    case 0:
+        mEntries[0].ChooseTarget(mScene, &target, false);
+        break;
+    case 2:
+        break;
+    case 3:
+    case 4:
+    case 5:
+        ChooseZone(group)->ChooseTarget(mScene, &target, true);
+        break;
+    case 6:
+    case 7:
+    case 8:
+        ChooseAlternateZone(group)->ChooseTarget(mScene, &target, true);
+        break;
+    case 9:
+        GetUnk268()->ChooseTarget(mScene, &target, true);
+        break;
+    case 10:
+        GetUnk29C()->ChooseTarget(mScene, &target, true);
+        break;
+    }
+    return target;
 }
 
 // Index of a pitch code in the CPU's entry list. An unrecognized code uses entry zero.
@@ -123,6 +211,57 @@ void cPitcherAIUnkList::Clear()
     mUnk84 = 0;
     mUnk88 = 0;
     mUnk8C = 0;
+}
+
+// Rebuilds the CPU's eligible aim zones from the current batter's preference table.
+void cPitcherAIUnkList::RebuildZoneLists()
+{
+    for (int i = 0; i < 11; ++i) {
+        mUnk0[i] = -1;
+        mUnk2C[i] = -1;
+        mUnk58[i] = -1;
+    }
+    mUnk84 = 0;
+    mUnk88 = 0;
+    mUnk8C = 0;
+    cBatterAIUnk8& preferences = mScene->mUnk700->mUnk3A4->mUnk8;
+    for (int key = 2; key <= 10; ++key) {
+        int tier = preferences.Unk801D7A3C(key);
+        int zone = preferences.mUnk24[key - 2];
+        mEntries[GetEntryIndex(key)].mPreferenceTier = tier;
+        if (tier == -1)
+            tier = 1;
+        if (tier == 0) {
+            if (zone != -1)
+                mUnk58[mUnk8C++] = zone;
+        } else if (tier == 1) {
+            if (zone != -1)
+                mUnk2C[mUnk88++] = zone;
+        } else if (tier == 2) {
+            if (zone != -1)
+                mUnk0[mUnk84++] = zone;
+        }
+    }
+}
+
+// Lays out the center and the eight surrounding aim zones, plus the two fallback entries.
+void cPitcherAIUnkList::SetBounds(COORD2 inner, COORD2 outer, cPitcherAIUnk440* owner)
+{
+    mOwner = owner;
+    mEntries[0].SetZoneBounds(PitchZoneCorner(inner.x, -inner.y), PitchZoneCorner(-inner.x, inner.y), 0, 3, 0);
+    mEntries[7].SetZoneBounds(PitchZoneCorner(-inner.x, -outer.y), PitchZoneCorner(-outer.x, -inner.y), 7, 3, 0);
+    mEntries[1].SetZoneBounds(PitchZoneCorner(-inner.x, -inner.y), PitchZoneCorner(-outer.x, inner.y), 1, 3, 0);
+    mEntries[5].SetZoneBounds(PitchZoneCorner(-inner.x, inner.y), PitchZoneCorner(-outer.x, outer.y), 5, 3, 0);
+    mEntries[3].SetZoneBounds(PitchZoneCorner(inner.x, inner.y), PitchZoneCorner(-inner.x, outer.y), 3, 3, 0);
+    mEntries[4].SetZoneBounds(PitchZoneCorner(inner.x, -outer.y), PitchZoneCorner(-inner.x, -inner.y), 4, 3, 0);
+    mEntries[2].SetZoneBounds(PitchZoneCorner(outer.x, -inner.y), PitchZoneCorner(inner.x, inner.y), 2, 3, 0);
+    mEntries[6].SetZoneBounds(PitchZoneCorner(outer.x, inner.y), PitchZoneCorner(inner.x, outer.y), 6, 3, 0);
+    mEntries[8].SetZoneBounds(PitchZoneCorner(outer.x, -outer.y), PitchZoneCorner(inner.x, -inner.y), 8, 3, 0);
+    COORD2 center = PitchZoneCorner(0.0f, 0.0f);
+    mEntries[9].SetZoneBounds(center, center, 9, 5, 0);
+    mEntries[9].mPreferenceTier = -1;
+    mEntries[10].SetZoneBounds(center, center, 10, 5, 0);
+    mEntries[10].mPreferenceTier = -1;
 }
 
 // Initializes the list and associates this part with its owning pitcher and scene.
@@ -184,4 +323,24 @@ int cPitcherAIUnk440::CheckUnk7C(int*)
 void cPitcherAIUnk440::ClearUnk0()
 {
     mUnk0 = 0;
+}
+
+// Scores a pitch by blending its two ratings as the team's pitch count rises above five.
+float cPitcherAIUnk38::PitchEntry::GetSelectionScore() const
+{
+    const float weights[] = {0.0f, 0.2f, 0.3f, 0.4f};
+    float pitchWeight = weights[mWeightIndex];
+    float remaining = 1.0f - pitchWeight;
+    float progress = 0.0f;
+    if (mSide <= 1) {
+        int pitches = gPitchSelectionPitchCounts[mSide];
+        int extraPitches = 0;
+        if (pitches > 5)
+            extraPitches = pitches - 5;
+        progress = extraPitches * (1.0f / 35.0f);
+    }
+    float baseWeight = remaining + (pitchWeight - pitchWeight * progress) < 0.01f
+        ? 0.01f : remaining + (pitchWeight - pitchWeight * progress);
+    float lateWeight = pitchWeight * progress;
+    return mBaseScore * baseWeight + mLateScore * lateWeight;
 }

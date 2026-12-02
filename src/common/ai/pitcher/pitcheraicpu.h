@@ -36,10 +36,7 @@ public:
     float UUSameBatter_WithRunners;     // 0x5C
     float UUNewBatter_NoRunners;        // 0x60
     float UUNewBatter_WithRunners;      // 0x64
-    float CCRunnerIncreasesLead;        // 0x68
-    float CURunnerIncreasesLead;        // 0x6C
-    float UCRunnerIncreasesLead;        // 0x70
-    float UURunnerIncreasesLead;        // 0x74
+    float RunnerIncreasesLead[4];       // 0x68 CPU-CPU, CPU-user, user-CPU, user-user
 
     cPitcherTunables();
     virtual void Register();
