@@ -277,6 +277,40 @@ one object. Each object gets its real name when its code is read. Every edge is
 exact (a static-init end) except the first mode-code start. The linkonce pool after
 0x803414A4 and the EA library leftovers are not game objects and are not in this table.
 
+## The game objects' data (2026-12-02)
+
+`tools/research/datacuts.py` cuts each game object's `.rodata` and `.bss` (scorecard:
+`config/GV4E69-rev0/refnames/datacuts.tsv`). The linker lays out every object's data in the same order
+as its `.text`, so each object's data sits between its neighbours'. Two kinds of evidence place an edge:
+
+- **Reads.** The data an object's own code addresses. Data that two objects read, or that code outside
+  the game objects reads, is a shared global and is left out.
+- **Header block (`.rodata` only).** EA's shared headers put the same strings near the start of every
+  game object's `.rodata`: "soa allocator NEW" (in most objects), "X", then the geomlib header paths
+  from `geomray.h` on. There are 33 copies, one per object, in `.text` order, and the first starts the
+  game `.rodata` section. In 30 of the 33 objects every read lies at or above the block; the other
+  three (`unk_800057D8`, `unk_8000C2C4`, `geomlib_all`) read 1 or 2 items just below it, and their cut
+  includes those items.
+
+An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
+the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
+the cut follows the rule (`.rodata` at the next object's header block, `.bss` at its first read item).
+Of the 31 objects split, `.rodata` has 1 exact start (the section start) and `.bss` 10. 41 of the 51
+provisional windows are 0x30 bytes or less; the scorecard lists each one with its first strings. Two cuts other lanes made before (geomlib
+`.rodata`, pitcher `.bss`) come out of the tool unchanged.
+
+Left in dtk's auto units:
+
+- **The two mode-code objects' data.** Their `.text` follows the SDK, but their `.rodata` and `.bss`
+  sit before the libraries' data. dtk derives one link order from all sections, so it rejects these
+  cuts as a cycle. The scorecard still lists them.
+- **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
+  their own, so read order alone can't cut it. It needs its own method.
+- **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
+  `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects uninitialised
+  non-static globals there from every object, so it belongs to no object.
+- `.sdata`, `.sbss` and `.sdata2`: the game code is built with `-G0` and has no small-data (`sda21`) reads.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:
