@@ -1,3 +1,5 @@
+// Both SN maps place the decoder and system setup in rcmpbase.o.
+// The ownership of the preceding functions remains provisional.
 #include "rcmpbase.h"
 
 namespace RCMP {

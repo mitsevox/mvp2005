@@ -1,8 +1,8 @@
+// Both SN maps place the locale routines in locale.cpp. The preceding
+// realmath tail and the following file boundary remain provisional.
 #include "locale.h"
 
-#include <stddef.h>
-
-extern "C" void* bsearch(const void*, const void*, size_t, size_t, int (*)(const void*, const void*));
+#include <stdlib.h>
 
 // Reads a 16-bit field from the little-endian locale stream.
 static inline unsigned int ReadLocale16(const unsigned char* bytes) {

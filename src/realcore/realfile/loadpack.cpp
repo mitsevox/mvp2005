@@ -1,3 +1,5 @@
+// Both SN maps place the packed-file loader in loadpack.cpp.
+// The ownership of the neighboring functions remains provisional.
 #include "filesys.h"
 
 #include "dolphin/os.h"

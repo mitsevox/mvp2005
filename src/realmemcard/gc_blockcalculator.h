@@ -21,7 +21,7 @@ public:
     virtual ~BlockCalculator() {}
 };
 
-// GameCube implementation. Its fields are recovered from the target's constructor and virtual methods.
+// In progress. The GameCube implementation counts files and their required blocks.
 class BlockCalculatorImp : public BlockCalculator {
 public:
     BlockCalculatorImp();
