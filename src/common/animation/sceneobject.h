@@ -13,6 +13,7 @@
 class cQuat {
 public:
     cQuat();
+    cQuat(float xValue, float yValue, float zValue, float wValue);
     cQuat(const cQuat& q);
 
     float x, y, z, w;
