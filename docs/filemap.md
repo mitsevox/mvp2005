@@ -148,6 +148,31 @@ spch (EA's speech library) 2, and EAGL's utility library 1 (spheremapmanager.cpp
 and 4 provisional edges. After these, the maps' remaining objects either lack a checked end or
 were left out above.
 
+## The leftover library code (2026-12-02)
+
+What the EA-library pass left between the game code and the SDK, 0x803414A4..0x80403E78
+(2,869 functions), is split into units, `.text` only. Each has a `unit` row in `evidence.tsv`.
+
+- **The linkonce pool**, 0x803414A4..0x80365C10 (1,649 functions): one unit, `linkonce/pool.s`
+  (docs/compiler.md "Compiler-made functions"). It is not one EA object: ngcld kept one copy of each
+  weak function, in the link order of the objects that emitted them. It splits by owning object once
+  those objects are split.
+- **25 EAGL render methods**, 0x80365C10..0x80377048, 4 functions each, ending in a static
+  initializer. Each static constructor registers the method with EAGL::RenderMethod under a name
+  string ("Texture_Skin", "MVPField"), and the unit takes that name (`rendermethods/`).
+- **gamelib**, two static-init runs: corelib 0x80377048..0x8037B3AC and animlib
+  0x8037B3AC..0x8038BC58, named by the `libraries/gamelib/source/` paths in their data. Each may
+  be one unit or several files; only their edges are claimed.
+- **Small gaps in SND, spch, Csis, EAGL, realgraph, realcore and realmemcard** (96 units). A run of
+  functions that the UEFA, FIFA 2005 or Sims 2 map puts in one object is that object (the code
+  between its first and last match included). What no map names is a placeholder unit named by its
+  start address (`snd/Unk803A9450.c`), listed in `docs/placeholders.tsv`; such a unit may hold more
+  than one file. An edge is exact only where both neighbouring functions are placed, or at a
+  static-init end.
+
+Not done: SN's debug stub, 0x80403E80..0x80406DCC (94 functions); its object names come from
+emoose/re4, which needs the owner's OK to fetch again.
+
 ## The gameplay objects (2026-12-01)
 
 EA built its game code one object per folder (or folder group), like geomlib ("Libraries EA
