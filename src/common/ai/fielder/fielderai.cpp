@@ -1,0 +1,169 @@
+// Public fielding AI routines. The constructor at 0x801DB974 and the
+// manager's calls place this group. The original private/public file edge is open.
+#include "common/ai/fielder/fielderai.h"
+#include "common/ai/fielder/fielderaiprivate.h"
+
+// Restores the initial private state when the fielding AI is created.
+void cFielderAI::Reset()
+{
+    mPrivate->Reset();
+}
+
+// Restores the initial state for the manager's restart.
+void cFielderAI::Restart()
+{
+    Reset();
+}
+
+// The fielding AI handles game events through the hooks below.
+void cFielderAI::Update()
+{
+}
+
+// Clears recent fielder assignments before preparing the new play.
+void cFielderAI::ResetForPlay()
+{
+    mPrivate->ResetForPlay();
+}
+
+// Clears the fielding state that the manager resets with the runner's windup assignment.
+void cFielderAI::ClearWindupState()
+{
+    mPrivate->ClearUnk120();
+}
+
+// Prepares the private fielding state for mode 2.
+void cFielderAI::PreparePitch()
+{
+    mPrivate->PreparePitch();
+}
+
+// Refreshes fielding assignments on this manager event.
+void cFielderAI::Unk801DBB08()
+{
+    mPrivate->Unk801DDC60();
+}
+
+// Starts the timed fielding mode triggered by the manager.
+void cFielderAI::BeginMode4()
+{
+    mPrivate->BeginMode4();
+}
+
+// Selects fielding mode 7 when the manager requests it.
+void cFielderAI::EnterMode7()
+{
+    mPrivate->EnterMode7();
+}
+
+// Selects fielding mode 5 at the start of the pitcher's windup.
+void cFielderAI::StartWindup()
+{
+    mPrivate->EnterMode5();
+}
+
+// Preserves mode 8 on this manager event and otherwise selects mode 7.
+void cFielderAI::EnterMode7Unless8(int)
+{
+    mPrivate->EnterMode7Unless8();
+}
+
+// Ignores this mode-8 request during modes 3, 5 and 6.
+void cFielderAI::EnterMode8UnlessRestricted(int event)
+{
+    if (!IsMode3_5Or6())
+        mPrivate->EnterMode8(event);
+}
+
+// Passes the manager's two mode-8 requests to the private state.
+void cFielderAI::EnterMode8IfRequested(int first, int second)
+{
+    mPrivate->EnterMode8IfRequested(first, second);
+}
+
+// Selects fielding mode 7 as the ball comes into play.
+void cFielderAI::StartBallInPlay(int)
+{
+    mPrivate->Unk801DDDF8();
+}
+
+// Selects fielding mode 7 on this follow-up event.
+void cFielderAI::Unk801DBC48()
+{
+    mPrivate->Unk801DDE04();
+}
+
+// Sets the transition code for the player in scene slot 1 to 10 when that player is present
+// and the code is 10 through 17.
+// The fielding AI switches to mode 7 in either case.
+void cFielderAI::Unk801DBC6C()
+{
+    mPrivate->Unk801DDE10();
+}
+
+// Prepares defensive assignments in mode 8.
+void cFielderAI::Unk801DBD14()
+{
+    mPrivate->Unk801DDE90();
+}
+
+// Restores the flag associated with recent fielder slots.
+void cFielderAI::RestoreRecentFielderFlag()
+{
+    mPrivate->RestoreRecentFielderFlag();
+}
+
+// Refreshes fielding state after the manager clears the pitcher's transient values.
+void cFielderAI::Unk801DBD5C()
+{
+    mPrivate->Unk801DDF04();
+}
+
+// Lets the private AI update its defensive assignments in the manager's final hook.
+void cFielderAI::Unk801DBD80()
+{
+    mPrivate->Unk801DE028();
+}
+
+// Gives scene and fielding callers the current fielding mode.
+int cFielderAI::GetMode()
+{
+    return mPrivate->mMode;
+}
+
+// Groups the three modes that defer a mode-8 request.
+bool cFielderAI::IsMode3_5Or6()
+{
+    int mode = mPrivate->mMode;
+    return mode == 3 || mode == 5 || mode == 6;
+}
+
+// Supplies the stored float used by the runner's distance test.
+float cFielderAI::GetCachedUnk7B8()
+{
+    return mPrivate->GetCachedUnk7B8();
+}
+
+// Supplies the fielder state code tested by the scene and AI manager.
+int cFielderAI::GetUnk78C()
+{
+    return mPrivate->mUnk78C;
+}
+
+// Uses the private test that gates the runner's fielding-distance estimate.
+bool cFielderAI::Unk801DC13C()
+{
+    return mPrivate->Unk801DE2AC();
+}
+
+// Supplies the private fielding test used during base-running decisions.
+bool cFielderAI::Unk801DC160()
+{
+    return mPrivate->Unk801DE2F4();
+}
+
+// Returns the scene used by the live-play AI.
+cScene* cFielderAI::GetScene()
+{
+    return mPrivate->mLivePlay->mScene;
+}

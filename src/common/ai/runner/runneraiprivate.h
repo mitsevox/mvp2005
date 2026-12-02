@@ -11,6 +11,7 @@ class cRunnerAIPrivate;
 
 // Phases used by the runner AI, numbered by the play-phase name table.
 enum eRunPhase {
+    RUNPHASE_STARTPLAY = 1,
     RUNPHASE_PICKOFF = 3,
     RUNPHASE_WINDUP = 4,
     RUNPHASE_PITCHINAIR = 5,
@@ -105,6 +106,8 @@ public:
     bool IsStealing(cPlayer* runner);
     bool IsStealInProgress(cPlayer* runner);
     cPlayer* GetRunnerStealingTo(int base);
+    void EndPlay();
+    void Unk80268228(cPlayer* runner, int base, bool);
 };
 
 // One runner's assignment, in cRunAssignments. The class name is ours.
@@ -138,6 +141,27 @@ public:
     int GetLeadSteps(cPlayer* runner);
 };
 
+// Lead tuning kept at private offset +0xBC and initialized by 0x80268E38. In progress: the
+// four values per runner and the seven fallback rates are visible to callers.
+class cRunnerLeadTuning {
+public:
+    float mValues[4][4];            // 0x00 values indexed by runner slot and kind
+    int mUnk40;                     // 0x40 cleared by the constructor
+    cRunnerAIPrivate* mOwner;        // 0x44 supplies the current runner list
+    int mUnk48;                     // 0x48 initialized to -1
+    float mDefaults[7];             // 0x4C fallback values indexed by situation
+
+    cRunnerLeadTuning(cRunnerAIPrivate* owner);
+    float GetDefault(int situation);
+    void SetDefaults();
+    // Both callers supply two trailing words whose original types are unresolved. This query
+    // ignores them.
+    float GetValue(int kind, int slot, unsigned int, int);
+    void ClearValues(int slot);
+    void UpdateValues(int slot, cPlayer* runner);
+    void RefreshValues();
+};
+
 // The runner AI's private object (0x548 bytes, built by fn_8025CDFC, its vtable 0x806617E8 holds
 // only the destructor fn_8025CF04). In progress: only the members matched code reads or builds
 // are declared.
@@ -147,7 +171,7 @@ public:
     cInjuryChecks mInjuries;       // 0x004
     char mPad048[0x54];            // 0x048 a sub-object, not written yet
     cBaseSnapshot mBases;          // 0x09C
-    char mPad0BC[0x68];            // 0x0BC a sub-object, not written yet
+    cRunnerLeadTuning mLeadTuning;  // 0x0BC lead values for the current runners
     cSteals mSteals;               // 0x124
     cRunAssignments mRunAssignments;  // 0x190
     char mPad1CC[0x20];            // 0x1CC a sub-object, not written yet
@@ -191,6 +215,16 @@ public:
     void RemoveRunner(cPlayer* runner);
     void Unk8025E55C(cPlayer* runner);
     int GetUnk4C4(cPlayer* runner);
+    void Reset();
+    void Restart();
+    void Unk80265858();
+    void Unk80265EA4();
+    void Unk80265878(const void*);
+    void Unk8026587C();
+    void AddCurrentBatter();
+    void ClearPlay();
+    void FinishLead(cPlayer* runner);
+    void PruneRunnerList();
 };
 
 #endif

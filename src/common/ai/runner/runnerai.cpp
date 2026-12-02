@@ -6,9 +6,26 @@
 
 #include "common/ai/runner/runneraiprivate.h"
 
+// Restores the public runner state before delegating to the private play reset.
+void cRunnerAI::Reset() {
+    mUnk1C = 0;
+    mUnkC = 0;
+    mUnk14 = 0;
+    mUnk18 = 0;
+    mUnk20 = -1;
+    mUnk8 = 1;
+    mPrivate->Reset();
+    mUnk1C = 0;
+}
+
 // The scene that owns this baserunning AI.
 cScene* cRunnerAI::GetScene() {
     return mPrivate->mScene;
+}
+
+// Carries the scene manager's update to its private runner hook.
+void cRunnerAI::Unk802570E0() {
+    mPrivate->Unk80265858();
 }
 
 // Updates the runner state and the current runners' movement.
@@ -49,9 +66,23 @@ void cRunnerAI::ResetRunnerOnBase(cPlayer* runner) {
     mPrivate->ResetRunnerOnBase(runner, true);
 }
 
+// Enters live play and includes the batter in the runners being tracked.
+void cRunnerAI::StartBatterRunning() {
+    mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
+    mPrivate->AddCurrentBatter();
+}
+
 // Clears the assignment word that also goes to zero when the windup starts.
 void cRunnerAI::ClearWindupAssignment() {
     mPrivate->mRunAssignments.mUnk4 = 0;
+}
+
+// Restarts the running AI and restores the default lead values for a new play.
+void cRunnerAI::Restart() {
+    Reset();
+    mPrivate->Restart();
+    mPrivate->SetPhase(RUNPHASE_STARTPLAY);
+    mPrivate->mLeadTuning.SetDefaults();
 }
 
 // Reinitializes the players who are occupying the bases.
@@ -84,15 +115,39 @@ void cRunnerAI::RemoveRunner(cPlayer* runner, cPlayer*, int) {
     mPrivate->RemoveRunner(runner);
 }
 
+// The scene's notification alongside the pitcher reset has no runner-side work.
+void cRunnerAI::Unk80258E64() {}
+
+// Keeps the player supplied by the fielder for this stage of play.
+void cRunnerAI::SetReferencePlayer(cPlayer* player) {
+    mUnk18 = player;
+}
+
 // Changes the runner phase when the ball goes into play.
 void cRunnerAI::StartBallInPlay() {
     mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
 }
 
+// Forgets the fielder's reference player and its companion word.
+void cRunnerAI::ClearReferencePlayer() {
+    mUnk14 = 0;
+    mUnk18 = 0;
+}
+
+// The movement notification has no runner-side work.
+void cRunnerAI::Unk802591CC(const void*) {}
+
 // Ends the play unless it is already at the end of a pitch.
 void cRunnerAI::EndPlay() {
     if (mPrivate->mPhase != RUNPHASE_ENDPITCH)
         mPrivate->SetPhase(RUNPHASE_ENDPLAY);
+}
+
+// Finishes steals and clears the runners and their rolled delays for the completed play.
+void cRunnerAI::ClearPlay() {
+    mPrivate->mSteals.EndPlay();
+    mPrivate->ClearPlay();
+    mPrivate->mRunAttrib.Reset();
 }
 
 // Whether any runner has broken to steal on this pitch.
@@ -108,6 +163,19 @@ int cRunnerAI::GetPhase() {
 // Queues the runner for an injury check requested by the fielding AI.
 void cRunnerAI::AddFielderPlayInjury(cPlayer* runner) {
     mPrivate->mInjuries.AddFielderPlay(runner);
+}
+
+// Finds the runner's base and its successor. An unset base pairs home with first.
+void cRunnerAI::GetBasePair(cPlayer* runner, int* current, int* next) {
+    *current = runner->mTargetBase;
+    if (*current == -1) {
+        *current = 3;
+        *next = 0;
+    } else {
+        *next = *current + 1;
+    }
+    if (*next > 2)
+        *next = 3;
 }
 
 // How many lead-off steps the runner has completed.
@@ -129,6 +197,11 @@ cPlayer* cRunnerAI::GetRunnerStealingTo(int base) {
 float cRunnerAI::GetRunDelay(cPlayer* runner) {
     float seconds = mPrivate->mRunAttrib.GetValue(0, runner, -1);
     return seconds;
+}
+
+// Refreshes lead values for the runners in play.
+void cRunnerAI::RefreshLeadTuning() {
+    mPrivate->mLeadTuning.RefreshValues();
 }
 
 // Restores a runner to the base identified by its current slot.
