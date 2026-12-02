@@ -2,13 +2,80 @@
 // The state methods here use the private receiver seen in this file's path references from
 // 0x801DCEC8 through 0x801E1518. The alignment records and selection helpers follow those
 // references. Other private-receiver methods are grouped here while their original file
-// boundaries inside fielder_all remain unresolved.
+// boundaries inside fielder_all remain unresolved. This also covers the cLivePlayAI owner and
+// selected-task setters, called from the private constructor and the live-play dispatch.
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
+
+// Restarts the catcher's active runner-watch transition before selecting live-play mode 7.
+void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
+{
+    cPlayer* catcher = mLivePlay->mScene->mPlayers[INFIELD_CATCHER];
+    if (catcher != 0) {
+        cPlayerRunnerWatch* watch = catcher;
+        if ((unsigned)(watch->mInt70 - 10) <= 7)
+            watch->mInt70 = 10;
+    }
+    mMode = 7;
+}
+
+// Clears prior assignments and recent fielder slots when the roster changes.
+void cFielderAIPrivate::ResetForRosterChange()
+{
+    cLivePlayAI* play = mLivePlay;
+    play->mUnk3A6C = 0;
+    play->mUnk3A68 = 0;
+    mUnkBC = 1;
+    ResetAssignments();
+    mRecentFielderSlot = -1;
+    mPreviousFielderSlot = -1;
+}
+
+// Uses the stored fielding distance until it is unset or needs recalculating.
+float cFielderAIPrivate::GetCachedFieldingDistance()
+{
+    if (!mFieldingDistanceCached || mFieldingDistance < 0.0f) {
+        float distance = 0.0f;
+        if (mLivePlay->mScene->mBall->mAttachedPlayer == 0)
+            distance = CalculateFieldingDistance();
+        mFieldingDistanceCached = 1;
+        mFieldingDistance = distance;
+    }
+    return mFieldingDistance;
+}
+
+// Checks whether the current ball state allows the runner to use the cached fielding estimate.
+bool cFielderAIPrivate::HasCachedFieldingDistance()
+{
+    bool valid = false;
+    if (mLivePlay->mScene->mBall->mUnk38C == 1) {
+        if (mFieldingDistanceCached != 0) {
+            if (!(mFieldingDistance < 0.0f))
+                valid = true;
+        }
+    }
+    return valid;
+}
+
+// Falls back to the live ball's holder when this state has no explicit selection.
+int cFielderAIPrivate::GetSelectedFielderSlot()
+{
+    if (mUnkC0 != 3)
+        return -1;
+    int slot = mLivePlay->mSelectedFielderSlot;
+    if (slot == -1) {
+        cPlayer* holder = mLivePlay->mBall->mAttachedPlayer;
+        if (holder != 0)
+            slot = holder->mInt460;
+    }
+    return slot;
+}
 
 // Clears the state word this callback owns.
 void cFielderAIPrivate::ClearUnk120()
 {
-    mUnk120 = 0;
+    mFieldingState.mUnk4 = 0;
 }
 
 // Refreshes a defensive assignment with the default option.
@@ -719,4 +786,70 @@ void cFielderAIPrivate::ClearRecentFielderSlots()
 void cFielderAIPrivate::SetUnkBC()
 {
     mUnkBC = 1;
+}
+
+// Tests the primary list when the live-play scene has an active fielding slot.
+bool cFielderAIPrivate::HasActivePrimaryFielderSlot(int slot)
+{
+    if (!mLivePlay->Unk802055F4())
+        return false;
+    return HasPrimaryFielderSlot(slot);
+}
+
+// Adds an unlisted defensive slot and marks its player for the primary assignment.
+void cFielderAIPrivate::AddPrimaryFielderSlot(int slot)
+{
+    if (mPrimaryFielderCount < 3 && !HasPrimaryFielderSlot(slot)) {
+        mPrimaryFielderSlots[mPrimaryFielderCount++] = slot;
+        mLivePlay->mScene->GetLineupPlayer(4, slot)->mFlag71C_4000 = 1;
+    }
+}
+
+// Adds an unlisted defensive slot and marks its player for the secondary assignment.
+void cFielderAIPrivate::AddSecondaryFielderSlot(int slot)
+{
+    if (mSecondaryFielderCount < 3 && !HasSecondaryFielderSlot(slot)) {
+        mSecondaryFielderSlots[mSecondaryFielderCount++] = slot;
+        mLivePlay->mScene->GetLineupPlayer(4, slot)->mFlag71C_2000 = 1;
+    }
+}
+
+// Tests the secondary list when the live-play scene has an active fielding slot.
+bool cFielderAIPrivate::HasActiveSecondaryFielderSlot(int slot)
+{
+    if (!mLivePlay->Unk802055F4())
+        return false;
+    return HasSecondaryFielderSlot(slot);
+}
+
+// Shares the fielding AI's defensive positioning and alignment tables with live play.
+void cLivePlayAI::SetFielderAI(cFielderAIPrivate* ai)
+{
+    mFielderAI = ai;
+}
+
+// Selects the defensive slot whose queued tasks the live-play AI is processing.
+void cLivePlayAI::SelectTaskFielder(int slot)
+{
+    mTaskFielderSlot = slot;
+    FielderTaskRecord* tasks = mTasks;
+    mTaskFielder = tasks + slot;
+}
+
+// Gives the three task handlers the same live-play state transition.
+void cFielderAIPrivate::EnterLivePlayState6(int, FielderTaskRecord*)
+{
+    mLivePlay->mUnk30 = 6;
+}
+
+// The fielding display uses the elapsed time once it reaches two seconds.
+bool cFielderAIPrivate::HasFieldingTimeForDisplay()
+{
+    return mElapsedFieldingTime >= 2.0f;
+}
+
+// Elapsed fielding time, in seconds.
+float cFielderAIPrivate::GetElapsedFieldingTime()
+{
+    return mElapsedFieldingTime;
 }

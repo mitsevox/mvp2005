@@ -3,6 +3,7 @@
 // path at 0x805D5CA0. The first function to refer to the path starts at 0x802126B8.
 // The file boundary is provisional.
 #include "common/ai/fielder/liveplaytasks.h"
+#include "common/ai/fielder/fielderaiprivate.h"
 
 // Clears the per-candidate result used when reconsidering a catch.
 void cCatchCandidates::ClearUnk20()
@@ -73,4 +74,48 @@ int cCatchCandidates::GetUnk1C()
 int cCatchCandidates::GetUnk20()
 {
     return mEntries[mCurrent].mUnk20;
+}
+
+// A fresh candidate has no fielder or catch point and starts with the default score.
+void CatchCandidate::Reset()
+{
+    mFielderSlot = -1;
+    mUnk4 = 0;
+    mUnk8 = 99.0f;
+    mUnkC = 0;
+    mUnk10 = 0;
+    mUnk14 = 0;
+    mUnk18 = 0;
+    mUnk1C = 0;
+    mFielder = 0;
+    mUnk28 = -1;
+    mCatchPoint = gNoCoords;
+}
+
+// Releases the fielder assigned to this base.
+void BaseFielderAssignments::Clear(int base)
+{
+    mSlots[base] = -1;
+}
+
+// Records a slot in one of the two task entries.
+void TaskSlotPair::SetSlot(int index, int slot)
+{
+    mSlots[index] = slot;
+}
+
+// Clears both task entries when rebuilding the live-play assignments.
+void TaskSlotPair::Reset()
+{
+    for (int i = 0; i < 2; ++i)
+        SetSlot(i, -1);
+    mUnk0 = 0;
+}
+
+// Stores the fielder, field position and time as one prediction.
+void LivePlayTaskState::SetFielderPrediction(int slot, const COORD3* position, float time)
+{
+    mFielderSlot = slot;
+    mFielderTime = time;
+    mFielderPosition = *position;
 }

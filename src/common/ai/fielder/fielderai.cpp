@@ -99,7 +99,7 @@ void cFielderAI::Unk801DBC48()
 // The fielding AI switches to mode 7 in either case.
 void cFielderAI::Unk801DBC6C()
 {
-    mPrivate->Unk801DDE10();
+    mPrivate->ResetCatcherWatchForLivePlay();
 }
 
 // Updates the fielding assignments after the manager removes a runner.
@@ -147,7 +147,7 @@ void cFielderAI::RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int)
 // Resets the private assignment state after a defensive roster change.
 void cFielderAI::OnFielderRosterChange(cPlayer*, cPlayer*)
 {
-    mPrivate->Unk801E9A74();
+    mPrivate->ResetForRosterChange();
 }
 
 // Reports whether the live-play code is active.
@@ -179,7 +179,7 @@ bool cFielderAI::HasBothLivePlayFlags()
 // The pitcher skips its pending update when this fielding state is active.
 bool cFielderAI::HasActiveFieldingState()
 {
-    if (mPrivate->mUnk128 != -1)
+    if (mPrivate->mFieldingState.mSlot != -1)
         return true;
     return false;
 }
@@ -200,7 +200,7 @@ bool cFielderAI::IsMode3_5Or6()
 // Supplies the stored float used by the runner's distance test.
 float cFielderAI::GetCachedUnk7B8()
 {
-    return mPrivate->GetCachedUnk7B8();
+    return mPrivate->GetCachedFieldingDistance();
 }
 
 // Supplies the fielder state code tested by the scene and AI manager.
@@ -212,7 +212,36 @@ int cFielderAI::GetUnk78C()
 // Uses the private test that gates the runner's fielding-distance estimate.
 bool cFielderAI::Unk801DC13C()
 {
-    return mPrivate->Unk801DE2AC();
+    return mPrivate->HasCachedFieldingDistance();
+}
+
+// A completed lead command clears the pending fielding values while the slot is inactive.
+void cFielderAI::ResetInactiveFieldingState()
+{
+    FieldingState* state = &mPrivate->mFieldingState;
+    if (state->mSlot == -1) {
+        state->mUnk8 = 0;
+        state->mUnk14 = 0.0f;
+        state->mUnk10 = 0.0f;
+    }
+}
+
+// With no controller assigned to the defense, clear both controlled-fielder lists.
+void cFielderAI::ClearAssignmentsWithoutController()
+{
+    if (GetScene()->GetControllerSlot(4) == -1) {
+        mPrivate->ClearSecondaryFielderSlots();
+        mPrivate->ClearPrimaryFielderSlots();
+    }
+}
+
+// Returns the selected defensive player, or zero until the selection is available.
+cPlayer* cFielderAI::GetSelectedFielder()
+{
+    int slot = mPrivate->GetSelectedFielderSlot();
+    if (slot != -1)
+        return GetScene()->GetLineupPlayer(4, slot);
+    return 0;
 }
 
 // Supplies the private fielding test used during base-running decisions.
@@ -249,6 +278,18 @@ bool cFielderAI::IsLivePlaySceneState1()
 bool cFielderAI::IsLivePlaySceneState2()
 {
     return mPrivate->mLivePlay->Unk80205664();
+}
+
+// The predicted spot used to measure how far the fielder still has to travel.
+COORD3 cFielderAI::GetPredictedFielderPosition(int slot)
+{
+    return mPrivate->mLivePlay->mPositions[slot].mPosition;
+}
+
+// The predicted arrival time compared with the player and ball clocks.
+float cFielderAI::GetPredictedFielderArrivalTime(int slot)
+{
+    return mPrivate->mLivePlay->mPositions[slot].mArrivalTime;
 }
 
 // The ball actor records the new fielder, preserving the previous distinct slot.
