@@ -11085,3 +11085,119 @@ function	0x8016FDA0	0x8016FDAC	GetTypeId__17cWaitForAnimation	target	exact	exact
 function	0x8016FECC	0x8016FEFC	_._21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
 function	0x8016FEFC	0x8016FF08	GetName__21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
 function	0x8016FF08	0x8016FF14	GetTypeId__21cScriptLoadAnimations	target	exact	exact	Existing retail function extent for the named class entry. Original start, end and bytes retained.
+type	-	-	cScriptPIP	target	-	-	T1 (E1). The name slot in table 0x8065DDB0 returns "cScriptPIP" at 0x805C8690. The adjacent type-id slot returns its hash 0x2C1A5FC6. The factory at 0x80155F04 allocates 0x14 bytes and calls 0x80155D58.
+name	0x8065DDB0	-	_vt.10cScriptPIP	inferred	-	-	T2 (E6). Compiler spelling for the table installed by 0x80155D58.
+data	0x8065DDB0	0x8065DE28	_vt.10cScriptPIP	target	exact	exact	Existing 0x78-byte script command table. The first methods point to 0x8016FB94, 0x80155DB0, 0x8016FBC4, 0x8016FBD0, and 0x80155F04. The data and extent remain in place.
+name	0x80155D58	-	__10cScriptPIP	inferred	-	-	T2 (E6). Compiler constructor spelling. Calls the tuning base with hash 0x2C1A5FC6 and installs table 0x8065DDB0.
+function	0x80155D58	0x80155DB0	__10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x80155D58. Symbol spelling follows the established constructor or table relation.
+name	0x8016FB94	-	_._10cScriptPIP	inferred	-	-	T2 (E6). Compiler destructor spelling. Table 0x8065DDB0 +0x0C points to cleanup of the command's fields and tuning base.
+function	0x8016FB94	0x8016FBC4	_._10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x8016FB94. Symbol spelling follows the established constructor or table relation.
+name	0x80155DB0	-	Register__10cScriptPIP	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065DDB0 +0x14. It registers the named command settings.
+function	0x80155DB0	0x80155E78	Register__10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x80155DB0. Symbol spelling follows the established constructor or table relation.
+name	0x8016FBC4	-	GetName__10cScriptPIP	inferred	-	-	T3 (E6). Table 0x8065DDB0 +0x1C returns the class string at 0x805C8690.
+function	0x8016FBC4	0x8016FBD0	GetName__10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x8016FBC4. Symbol spelling follows the established constructor or table relation.
+name	0x8016FBD0	-	GetTypeId__10cScriptPIP	inferred	-	-	T3 (E6). Table 0x8065DDB0 +0x24 returns class hash 0x2C1A5FC6.
+function	0x8016FBD0	0x8016FBDC	GetTypeId__10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x8016FBD0. Symbol spelling follows the established constructor or table relation.
+name	0x80155F04	-	Create__10cScriptPIP	inferred	-	-	T3 (E6). Factory slot in table 0x8065DDB0 +0x2C. It allocates 0x14 bytes and calls 0x80155D58.
+function	0x80155F04	0x80155F34	Create__10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x80155F04. Symbol spelling follows the established constructor or table relation.
+name	0x80155E78	-	Begin__10cScriptPIPP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Entry callback in table 0x8065DDB0 +0x5C, with the dispatcher ABI at 0x801514C4. The original body remains assembly.
+function	0x80155E78	0x80155ECC	Begin__10cScriptPIPP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x80155E78. Symbol spelling follows the established constructor or table relation.
+name	0x80155ECC	-	Update__10cScriptPIPP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Update slot at table 0x8065DDB0 +0x64. The returned word is one when the third float is ordered and at least the sum of the first two.
+function	0x80155ECC	0x80155F04	Update__10cScriptPIPP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x80155ECC. Symbol spelling follows the established constructor or table relation.
+type	-	-	cScriptViewport	target	-	-	T1 (E1). The name slot in table 0x8065DD38 returns "cScriptViewport" at 0x805C86E8. The adjacent type-id slot returns its hash 0x96C2CBDD. The factory at 0x8015607C allocates 0xC bytes and calls 0x80155F34.
+name	0x8065DD38	-	_vt.15cScriptViewport	inferred	-	-	T2 (E6). Compiler spelling for the table installed by 0x80155F34.
+data	0x8065DD38	0x8065DDB0	_vt.15cScriptViewport	target	exact	exact	Existing 0x78-byte script command table. The first methods point to 0x8016FBDC, 0x80155F84, 0x8016FC0C, 0x8016FC18, and 0x8015607C. The data and extent remain in place.
+name	0x80155F34	-	__15cScriptViewport	inferred	-	-	T2 (E6). Compiler constructor spelling. Calls the tuning base with hash 0x96C2CBDD and installs table 0x8065DD38.
+function	0x80155F34	0x80155F84	__15cScriptViewport	target	exact	exact	Existing target entry and extent at 0x80155F34. Symbol spelling follows the established constructor or table relation.
+name	0x8016FBDC	-	_._15cScriptViewport	inferred	-	-	T2 (E6). Compiler destructor spelling. Table 0x8065DD38 +0x0C points to cleanup of the command's fields and tuning base.
+function	0x8016FBDC	0x8016FC0C	_._15cScriptViewport	target	exact	exact	Existing target entry and extent at 0x8016FBDC. Symbol spelling follows the established constructor or table relation.
+name	0x80155F84	-	Register__15cScriptViewport	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065DD38 +0x14. It registers the named command settings.
+function	0x80155F84	0x80155FE0	Register__15cScriptViewport	target	exact	exact	Existing target entry and extent at 0x80155F84. Symbol spelling follows the established constructor or table relation.
+name	0x8016FC0C	-	GetName__15cScriptViewport	inferred	-	-	T3 (E6). Table 0x8065DD38 +0x1C returns the class string at 0x805C86E8.
+function	0x8016FC0C	0x8016FC18	GetName__15cScriptViewport	target	exact	exact	Existing target entry and extent at 0x8016FC0C. Symbol spelling follows the established constructor or table relation.
+name	0x8016FC18	-	GetTypeId__15cScriptViewport	inferred	-	-	T3 (E6). Table 0x8065DD38 +0x24 returns class hash 0x96C2CBDD.
+function	0x8016FC18	0x8016FC24	GetTypeId__15cScriptViewport	target	exact	exact	Existing target entry and extent at 0x8016FC18. Symbol spelling follows the established constructor or table relation.
+name	0x8015607C	-	Create__15cScriptViewport	inferred	-	-	T3 (E6). Factory slot in table 0x8065DD38 +0x2C. It allocates 0xC bytes and calls 0x80155F34.
+function	0x8015607C	0x801560AC	Create__15cScriptViewport	target	exact	exact	Existing target entry and extent at 0x8015607C. Symbol spelling follows the established constructor or table relation.
+name	0x80155FE0	-	Begin__15cScriptViewportP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Entry callback in table 0x8065DD38 +0x5C, with the dispatcher ABI at 0x801514C4. The original body remains assembly.
+function	0x80155FE0	0x80156060	Begin__15cScriptViewportP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x80155FE0. Symbol spelling follows the established constructor or table relation.
+name	0x80156060	-	Update__15cScriptViewportP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Update slot at table 0x8065DD38 +0x64. It returns one after spilling the three time arguments.
+function	0x80156060	0x8015607C	Update__15cScriptViewportP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x80156060. Symbol spelling follows the established constructor or table relation.
+type	-	-	cSetOverlay	target	-	-	T1 (E1). The name slot in table 0x8065DCC0 returns "cSetOverlay" at 0x805C8704. The adjacent type-id slot returns its hash 0xAC7B7956. The factory at 0x801561CC allocates 0x8 bytes and calls 0x801560AC.
+name	0x8065DCC0	-	_vt.11cSetOverlay	inferred	-	-	T2 (E6). Compiler spelling for the table installed by 0x801560AC.
+data	0x8065DCC0	0x8065DD38	_vt.11cSetOverlay	target	exact	exact	Existing 0x78-byte script command table. The first methods point to 0x8016FC24, 0x801560F8, 0x8016FC54, 0x8016FC60, and 0x801561CC. The data and extent remain in place.
+name	0x801560AC	-	__11cSetOverlay	inferred	-	-	T2 (E6). Compiler constructor spelling. Calls the tuning base with hash 0xAC7B7956 and installs table 0x8065DCC0.
+function	0x801560AC	0x801560F8	__11cSetOverlay	target	exact	exact	Existing target entry and extent at 0x801560AC. Symbol spelling follows the established constructor or table relation.
+name	0x8016FC24	-	_._11cSetOverlay	inferred	-	-	T2 (E6). Compiler destructor spelling. Table 0x8065DCC0 +0x0C points to cleanup of the command's fields and tuning base.
+function	0x8016FC24	0x8016FC54	_._11cSetOverlay	target	exact	exact	Existing target entry and extent at 0x8016FC24. Symbol spelling follows the established constructor or table relation.
+name	0x801560F8	-	Register__11cSetOverlay	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065DCC0 +0x14. It registers the named command settings.
+function	0x801560F8	0x80156158	Register__11cSetOverlay	target	exact	exact	Existing target entry and extent at 0x801560F8. Symbol spelling follows the established constructor or table relation.
+name	0x8016FC54	-	GetName__11cSetOverlay	inferred	-	-	T3 (E6). Table 0x8065DCC0 +0x1C returns the class string at 0x805C8704.
+function	0x8016FC54	0x8016FC60	GetName__11cSetOverlay	target	exact	exact	Existing target entry and extent at 0x8016FC54. Symbol spelling follows the established constructor or table relation.
+name	0x8016FC60	-	GetTypeId__11cSetOverlay	inferred	-	-	T3 (E6). Table 0x8065DCC0 +0x24 returns class hash 0xAC7B7956.
+function	0x8016FC60	0x8016FC6C	GetTypeId__11cSetOverlay	target	exact	exact	Existing target entry and extent at 0x8016FC60. Symbol spelling follows the established constructor or table relation.
+name	0x801561CC	-	Create__11cSetOverlay	inferred	-	-	T3 (E6). Factory slot in table 0x8065DCC0 +0x2C. It allocates 0x8 bytes and calls 0x801560AC.
+function	0x801561CC	0x801561FC	Create__11cSetOverlay	target	exact	exact	Existing target entry and extent at 0x801561CC. Symbol spelling follows the established constructor or table relation.
+name	0x80156158	-	Begin__11cSetOverlayP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Entry callback in table 0x8065DCC0 +0x5C, with the dispatcher ABI at 0x801514C4. The original body remains assembly.
+function	0x80156158	0x801561CC	Begin__11cSetOverlayP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x80156158. Symbol spelling follows the established constructor or table relation.
+type	-	-	cBlendDepthOfField	target	-	-	T1 (E1). The name slot in table 0x8065E800 returns "cBlendDepthOfField" at 0x805C7C9C. The adjacent type-id slot returns its hash 0x3003FE5B. The factory at 0x801528C4 allocates 0x1C bytes and calls 0x801525F0.
+name	0x8065E800	-	_vt.18cBlendDepthOfField	inferred	-	-	T2 (E6). Compiler spelling for the table installed by 0x801525F0.
+data	0x8065E800	0x8065E878	_vt.18cBlendDepthOfField	target	exact	exact	Existing 0x78-byte script command table. The first methods point to 0x8016F4BC, 0x8015264C, 0x8016F518, 0x8016F524, and 0x801528C4. The data and extent remain in place.
+name	0x801525F0	-	__18cBlendDepthOfField	inferred	-	-	T2 (E6). Compiler constructor spelling. Calls the tuning base with hash 0x3003FE5B and installs table 0x8065E800.
+function	0x801525F0	0x8015264C	__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x801525F0. Symbol spelling follows the established constructor or table relation.
+name	0x8016F4BC	-	_._18cBlendDepthOfField	inferred	-	-	T2 (E6). Compiler destructor spelling. Table 0x8065E800 +0x0C points to cleanup of the command's fields and tuning base.
+function	0x8016F4BC	0x8016F518	_._18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x8016F4BC. Symbol spelling follows the established constructor or table relation.
+name	0x8015264C	-	Register__18cBlendDepthOfField	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065E800 +0x14. It registers the named command settings.
+function	0x8015264C	0x80152728	Register__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x8015264C. Symbol spelling follows the established constructor or table relation.
+name	0x8016F518	-	GetName__18cBlendDepthOfField	inferred	-	-	T3 (E6). Table 0x8065E800 +0x1C returns the class string at 0x805C7C9C.
+function	0x8016F518	0x8016F524	GetName__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x8016F518. Symbol spelling follows the established constructor or table relation.
+name	0x8016F524	-	GetTypeId__18cBlendDepthOfField	inferred	-	-	T3 (E6). Table 0x8065E800 +0x24 returns class hash 0x3003FE5B.
+function	0x8016F524	0x8016F530	GetTypeId__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x8016F524. Symbol spelling follows the established constructor or table relation.
+name	0x801528C4	-	Create__18cBlendDepthOfField	inferred	-	-	T3 (E6). Factory slot in table 0x8065E800 +0x2C. It allocates 0x1C bytes and calls 0x801525F0.
+function	0x801528C4	0x801528F4	Create__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x801528C4. Symbol spelling follows the established constructor or table relation.
+name	0x8015272C	-	Begin__18cBlendDepthOfFieldP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Entry callback in table 0x8065E800 +0x5C, with the dispatcher ABI at 0x801514C4. The original body remains assembly.
+function	0x8015272C	0x801527C8	Begin__18cBlendDepthOfFieldP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x8015272C. Symbol spelling follows the established constructor or table relation.
+name	0x801527C8	-	Update__18cBlendDepthOfFieldP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Update slot at table 0x8065E800 +0x64. This original body updates the blend.
+function	0x801527C8	0x801528C4	Update__18cBlendDepthOfFieldP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x801527C8. Symbol spelling follows the established constructor or table relation.
+name	0x80152728	-	Slot8__18cBlendDepthOfField	inferred	-	-	T3 (E6). Inherited cTunables slot 8 at table 0x8065E800. The override returns immediately.
+function	0x80152728	0x8015272C	Slot8__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x80152728. Symbol spelling follows the established constructor or table relation.
+type	-	-	cScriptReplay	target	-	-	T1 (E1). The name slot in table 0x8065E080 returns "cScriptReplay" at 0x805C8424. The adjacent type-id slot returns its hash 0x2916F5EA. The factory at 0x80155348 allocates 0x28 bytes and calls 0x80154CCC.
+name	0x8065E080	-	_vt.13cScriptReplay	inferred	-	-	T2 (E6). Compiler spelling for the table installed by 0x80154CCC.
+data	0x8065E080	0x8065E0F8	_vt.13cScriptReplay	target	exact	exact	Existing 0x78-byte script command table. The first methods point to 0x8016F9B4, 0x80154D38, 0x8016FA10, 0x8016FA1C, and 0x80155348. The data and extent remain in place.
+name	0x80154CCC	-	__13cScriptReplay	inferred	-	-	T2 (E6). Compiler constructor spelling. Calls the tuning base with hash 0x2916F5EA and installs table 0x8065E080.
+function	0x80154CCC	0x80154D38	__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x80154CCC. Symbol spelling follows the established constructor or table relation.
+name	0x8016F9B4	-	_._13cScriptReplay	inferred	-	-	T2 (E6). Compiler destructor spelling. Table 0x8065E080 +0x0C points to cleanup of the command's fields and tuning base.
+function	0x8016F9B4	0x8016FA10	_._13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x8016F9B4. Symbol spelling follows the established constructor or table relation.
+name	0x80154D38	-	Register__13cScriptReplay	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065E080 +0x14. It registers the named command settings.
+function	0x80154D38	0x80154EB0	Register__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x80154D38. Symbol spelling follows the established constructor or table relation.
+name	0x8016FA10	-	GetName__13cScriptReplay	inferred	-	-	T3 (E6). Table 0x8065E080 +0x1C returns the class string at 0x805C8424.
+function	0x8016FA10	0x8016FA1C	GetName__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x8016FA10. Symbol spelling follows the established constructor or table relation.
+name	0x8016FA1C	-	GetTypeId__13cScriptReplay	inferred	-	-	T3 (E6). Table 0x8065E080 +0x24 returns class hash 0x2916F5EA.
+function	0x8016FA1C	0x8016FA28	GetTypeId__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x8016FA1C. Symbol spelling follows the established constructor or table relation.
+name	0x80155348	-	Create__13cScriptReplay	inferred	-	-	T3 (E6). Factory slot in table 0x8065E080 +0x2C. It allocates 0x28 bytes and calls 0x80154CCC.
+function	0x80155348	0x80155378	Create__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x80155348. Symbol spelling follows the established constructor or table relation.
+name	0x80154EF4	-	Begin__13cScriptReplayP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Entry callback in table 0x8065E080 +0x5C, with the dispatcher ABI at 0x801514C4. The original body remains assembly.
+function	0x80154EF4	0x80155288	Begin__13cScriptReplayP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x80154EF4. Symbol spelling follows the established constructor or table relation.
+name	0x80155288	-	Update__13cScriptReplayP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Update slot at table 0x8065E080 +0x64. This original body updates replay playback.
+function	0x80155288	0x80155348	Update__13cScriptReplayP21cScriptCommandContextifff	target	exact	exact	Existing target entry and extent at 0x80155288. Symbol spelling follows the established constructor or table relation.
+name	0x80154EB0	-	Slot8__13cScriptReplay	inferred	-	-	T3 (E6). Inherited cTunables slot 8 at table 0x8065E080. It scales the playback value at +0x14 by the float at 0x805C84F4, and clears the spline when +0x18 is zero.
+function	0x80154EB0	0x80154EF4	Slot8__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x80154EB0. Symbol spelling follows the established constructor or table relation.
+field	-	-	cScriptPIP::mVisible	inferred	-	-	T1 (E1). Table 0x8065DDB0. The tuning call at 0x80155DDC registers "Visible" as a bool at receiver +0x4.
+field	-	-	cScriptPIP::mMainViewport	inferred	-	-	T1 (E1). Table 0x8065DDB0. The tuning call at 0x80155E08 registers "MainViewport" as a unsigned int at receiver +0x8.
+field	-	-	cScriptPIP::mPIPViewport	inferred	-	-	T1 (E1). Table 0x8065DDB0. The tuning call at 0x80155E20 registers "PIPViewport" as a unsigned int at receiver +0xC.
+field	-	-	cScriptPIP::mPIPScriptName	inferred	-	-	T1 (E1). Table 0x8065DDB0. The tuning call at 0x80155E54 registers "PIPScriptName" as a unsigned int at receiver +0x10.
+field	-	-	cScriptViewport::mVisible	inferred	-	-	T1 (E1). Table 0x8065DD38. The tuning call at 0x80155FAC registers "Visible" as a bool at receiver +0x4.
+field	-	-	cScriptViewport::mViewport	inferred	-	-	T1 (E1). Table 0x8065DD38. The tuning call at 0x80155FC8 registers "Viewport" as a unsigned int at receiver +0x8.
+field	-	-	cSetOverlay::mOverlay	inferred	-	-	T1 (E1). Table 0x8065DCC0. The tuning call at 0x80156124 registers "Overlay" as a int at receiver +0x4.
+field	-	-	cBlendDepthOfField::mStart	inferred	-	-	T1 (E1). Table 0x8065E800. The tuning call at 0x80152678 registers "Start" as a unsigned int at receiver +0x4.
+field	-	-	cBlendDepthOfField::mEnd	inferred	-	-	T1 (E1). Table 0x8065E800. The tuning call at 0x80152690 registers "End" as a unsigned int at receiver +0x8.
+field	-	-	cBlendDepthOfField::mUseSplineBlend	inferred	-	-	T1 (E1). Table 0x8065E800. The tuning call at 0x801526C0 registers "UseSplineBlend" as a bool at receiver +0xC.
+field	-	-	cBlendDepthOfField::mBlendSpline	inferred	-	-	T1 (E1). Table 0x8065E800. The tuning call at 0x801526E4 registers "BlendSpline" as a cSpline at receiver +0x10.
+field	-	-	cScriptReplay::mSeek	inferred	-	-	T1 (E1). Table 0x8065E080. The tuning call at 0x80154D7C registers "Seek" as a bool at receiver +0x4.
+field	-	-	cScriptReplay::mUseEvent	inferred	-	-	T1 (E1). Table 0x8065E080. The tuning call at 0x80154DAC registers "UseEvent" as a bool at receiver +0x8.
+field	-	-	cScriptReplay::mEvent	inferred	-	-	T1 (E1). Table 0x8065E080. The tuning call at 0x80154DC8 registers "Event" as a int at receiver +0xC.
+field	-	-	cScriptReplay::mDeltaTime	inferred	-	-	T1 (E1). Table 0x8065E080. The tuning call at 0x80154DF4 registers "DeltaTime" as a float at receiver +0x10.
+field	-	-	cScriptReplay::mPlaybackSpeed	inferred	-	-	T1 (E1). Table 0x8065E080. The tuning call at 0x80154E20 registers "PlaybackSpeed" as a float at receiver +0x14.
+field	-	-	cScriptReplay::mUseSplineSpeed	inferred	-	-	T1 (E1). Table 0x8065E080. The tuning call at 0x80154E48 registers "UseSplineSpeed" as a bool at receiver +0x18.
+field	-	-	cScriptReplay::mSpeedSpline	inferred	-	-	T1 (E1). Table 0x8065E080. The tuning call at 0x80154E6C registers "SpeedSpline" as a cSpline at receiver +0x1C.
+type	-	-	lbl_8061BE28	target	-	-	T1 (E1). Existing four-byte data pointer to 0x805C8710, a comma-separated set of overlay choices. The registration at 0x80156110 loads it as the choice list. The label and storage stay in place.
