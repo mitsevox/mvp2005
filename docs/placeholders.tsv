@@ -85,11 +85,16 @@ declared	cStealTunables::Slot8	src/common/ai/team/offstrategymgr.h
 symbol	Unk8014E310__Fi	0x8014E310
 symbol	Unk8014E388__Fi	0x8014E388
 symbol	Slot8__7cScript	0x801519A4
+symbol	Slot8__13cBlendCameras	0x80151FA0
 symbol	Slot8__11cDebugPrint	0x801523A4
 symbol	Slot8__18cBlendDepthOfField	0x80152728
 symbol	Slot8__17cPlayerAttributes	0x80154510
+symbol	Slot8__15cScriptIdleGoal	0x8015477C
+symbol	Slot8__16cScriptReachGoal	0x80154AF8
 symbol	Slot8__13cScriptReplay	0x80154EB0
+symbol	Slot8__14cScriptRunGoal	0x80155590
 symbol	Slot8__10cSetCamera	0x80155CD0
+symbol	Slot8__14cTeleportActor	0x801563FC
 symbol	Slot8__19cHomerunCelebration	0x80156E00
 symbol	Slot8__21cScriptParticleEffect	0x80156F14
 symbol	Slot8__20cWaitForActiveActors	0x80157034

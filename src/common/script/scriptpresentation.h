@@ -2,7 +2,43 @@
 #define SCRIPT_PRESENTATION_H
 
 #include "scriptcommand.h"
+#include "common/camera/handheldcamera.h"
 #include "common/spline.h"
+
+// A transition between two cameras. Its retail table is at 0x8065E8F0.
+class cBlendCameras : public cScriptCommand {
+public:
+    cBlendCameras();
+    // Releases the blend curve before the script command's tuning record.
+    virtual ~cBlendCameras() {}
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Slot8();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+    virtual int Update(cScriptCommandContext*, int, float, float, float);
+    virtual float GetRemainingTime(float elapsed);
+
+private:
+    float mPosDamp;
+    float mPitchDamp;
+    float mHeadDamp;
+    float mRollDamp;
+    float mFOVDamp;
+    bool mSnapOnStart;
+    bool mSetDuration;
+    float mDuration;
+    cCameraHandheldSettings mHandheld;
+    unsigned int mCam1Name;
+    bool mUseGameplayCamera1;
+    int mStartState;
+    unsigned int mCam2Name;
+    bool mUseGameplayCamera2;
+    int mEndState;
+    bool mUseSplineBlend;
+    cSpline mBlendSpline;
+};
 
 // Retail table 0x8065E698 and its tuning calls establish this script record.
 class cScriptStopSavingReplay : public cScriptCommand {
