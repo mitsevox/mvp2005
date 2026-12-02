@@ -5,9 +5,6 @@
 
 class cScriptCommandContext;
 
-// Choice list used by the wait and replay registrations.
-extern const char* lbl_8061BE0C;
-
 // Tunable command executed by an entry in a script.
 class cScriptCommand : public cTunables {
 public:

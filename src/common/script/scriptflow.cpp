@@ -2,6 +2,8 @@
 #include "scriptcommandcontext.h"
 #include <string.h>
 
+extern const char* lbl_8061BE0C;
+
 // Tags the script record for tuning-list lookup.
 unsigned int cScript::GetTypeId()
 {
