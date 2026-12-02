@@ -27,7 +27,12 @@ public:
 // In progress. Owns the movie stream and tracks the frame presented to the game.
 class AV_PLAYER {
 public:
+    enum LOAD_ENUM { LOAD_STREAM, LOAD_FILE_TO_MEMORY, LOAD_FROM_MEMORY };
+    enum SOUND_ENUM { SOUND_ON, SOUND_OFF };
+
+    AV_PLAYER(const char* movie, int bufferSize, LOAD_ENUM loadMode, SOUND_ENUM soundMode);
     FRAME* GetFrame(float frameNumber);
+    int IsAudioFinished();
     int SyncedAudioTime();
     int SetSpeed(unsigned int speed);
     int Pause();
@@ -38,6 +43,10 @@ public:
     static void StaticReleaseRCMPChunk(DECODER* decoder, STREAMER* streamer, CHUNK* chunk);
 
 private:
+    void Init(const char* movie, int movieDataSize, int movieBufferSize, int movieFileOffset,
+              const char* audio, int audioDataSize, int audioBufferSize, int audioFileOffset,
+              LOAD_ENUM loadMode, SOUND_ENUM soundMode);
+
     // The leading player state is in progress.
     AUDIO_PLAYER* mAudioPlayer;
     char mPad04[0x2C];
@@ -53,12 +62,14 @@ private:
     int mSyncAudio;
     int mSyncError;
     AV_MS_TIMER* mTimer;
-    // Stream callback storage sits between the timer and video decoder.
-    char mPad64[4];
+    STREAMER mStreamer;
     DECODER* mVideoDecoder;
     // The fields between the video decoder and presented frame are in progress.
     char mPad6C[0xC];
     FRAME* mFrame;
+    CHUNK mChunks[2];
+    // The final word is cleared by stream initialization. Its role is in progress.
+    char mPad94[4];
 };
 
 }
