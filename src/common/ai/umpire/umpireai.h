@@ -33,11 +33,11 @@ public:
     int mUnk14;               // 0x14 additional pitch state, reset to zero
     int mPitchBounced;        // 0x18 tracks event 0xB, surface 3, during a pitch
     int mCatcherMissedPitch;  // 0x1C tracks the fielding callback before the take-pitch ruling
-    int mUnk20;               // 0x20 pitch-call flag reset at the start of play
+    int mUnk20;               // 0x20 decision flag cleared on reset
     float mBallCallTimer;     // 0x24 seconds until the ball call is due
     int mRulingState;         // 0x28 distinguishes phases that need different ball handling
     int mPlayEndCode;         // 0x2C why play has ended, or 6 while there is no end code
-    int mUnk30;               // 0x30 pitch warning state, reset to zero
+    int mUnk30;               // 0x30 flag set before decision event 0x3C
 };
 
 // The umpire cues use the scene's umpire actors for their base assignments.

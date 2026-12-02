@@ -416,6 +416,8 @@ public:
 class cBlownCallTunables : public cTunables {
 public:
     cBlownCallTunables();
+    virtual void Register();
+    float GetBaseProbability(int base);
 
     float mTimeWindowSecs;   // 0x04 "TimeWindowSecs", subtracted from a stored time
     float mTagProbability;   // 0x08
@@ -426,7 +428,7 @@ public:
 };
 
 // Finds the BaseUmpire tuning record by its type and name hashes.
-cBlownCallTunables* Unk801C0478();
+cBlownCallTunables* GetBaseUmpireTunables();
 
 // A part of the player at +0x58C. In progress: only the player it belongs to is known.
 class cPlayerPart58C {

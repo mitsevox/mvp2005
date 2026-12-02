@@ -131,7 +131,6 @@ symbol	ClientSlot5__16cBatPhysicsActor	0x8019B184
 symbol	Unk801A2400__6cScene	0x801A2400
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
 symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
-symbol	Unk801C0478__Fv	0x801C0478
 symbol	Slot8__24cManagerArgumentTunables	0x801C1630
 symbol	Unk801C2284__9cBatterAI	0x801C2284
 symbol	Unk801C3330__9cBatterAI	0x801C3330

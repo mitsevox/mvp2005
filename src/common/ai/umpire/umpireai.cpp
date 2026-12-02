@@ -11,6 +11,7 @@
 extern int gUmpireCall33Pending;
 extern int gUmpireCall34Pending;
 extern float gUmpireBallCallDelay;
+extern unsigned int lbl_8068BF04;
 
 // Tests whether the ball lies on the foul side of either line from home plate.
 bool IsOutsideFoulLines(const COORD3& position);
@@ -84,7 +85,7 @@ void cUmpireAI::Reset() {
     mStrikeZoneBottom = 0.0f;
     mStrikeZoneLeft = 0.0f;
     mStrikeZoneRight = 0.0f;
-    mBlownCallTunables = Unk801C0478();
+    mBlownCallTunables = GetBaseUmpireTunables();
     mDecision->Reset();
     gUmpireCall33Pending = 0;
     gUmpireCall34Pending = 0;
@@ -201,7 +202,7 @@ int cUmpireAI::GetPlayEndCode() {
     return mDecision->mPlayEndCode;
 }
 
-// Once the ball has been ruled on, views can stop waiting for it to pass the plate margin.
+// A recorded ruling bypasses the two-foot margin along both lines at home plate.
 bool cUmpireAI::HasCallOrBallBeyondPlate(cBallActor* ball) {
     const float minimumFeet = 2.0f;
     bool ready = true;
@@ -391,4 +392,38 @@ cUmpire* cUmpireSignals::FindNearestUmpire(COORD3 position) {
         }
     }
     return mScene->GetUmpire(nearest);
+}
+
+// Registers the timing window and the separate chances of missing each kind of call.
+void cBlownCallTunables::Register() {
+    SetTag("bct");
+    BeginGroup("BaseUmpire");
+    AddFloat("TimeWindowSecs", &mTimeWindowSecs, "0.0, 2.0, 0.01", 0);
+    AddFloat("TagProbability", &mTagProbability, "0.0, 1.0, 0.01", 0);
+    AddFloat("FirstBaseProbability", &mFirstBaseProbability, "0.0, 1.0, 0.01", 0);
+    AddFloat("SecondBaseProbability", &mSecondBaseProbability, "0.0, 1.0, 0.01", 0);
+    AddFloat("ThirdBaseProbability", &mThirdBaseProbability, "0.0, 1.0, 0.01", 0);
+    AddFloat("HomeProbability", &mHomeProbability, "0.0, 1.0, 0.01", 0);
+    EndGroup("BaseUmpire");
+}
+
+// Finds the BaseUmpire tuning record used by the umpire and runner timing checks.
+cBlownCallTunables* GetBaseUmpireTunables() {
+    return (cBlownCallTunables*)cTunablesList::Get()->Find(0xD1E132A4, lbl_8068BF04, 0);
+}
+
+// Other base indices have no probability of a missed call.
+float cBlownCallTunables::GetBaseProbability(int base) {
+    switch (base) {
+    case 0:
+        return mFirstBaseProbability;
+    case 1:
+        return mSecondBaseProbability;
+    case 2:
+        return mThirdBaseProbability;
+    case 3:
+        return mHomeProbability;
+    default:
+        return 0.0f;
+    }
 }
