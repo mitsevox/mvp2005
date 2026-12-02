@@ -3391,8 +3391,8 @@ type	0x806AA4E0	-	lbl_806AA4E0 mixer callback type	inferred	-	-	T4 (E6). guess: 
 name	0x8038DDE8	-	GetFrame__Q24RCMP9AV_PLAYERf	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x802488D8 and UEFA map at 0x8036A6D8 (refnames/ge.tsv and uefa.tsv). 0x8038DE40 calls the video decoder with the requested frame converted to unsigned int; 0x8038DE54 returns the FRAME pointer just saved at +0x78.
 type	0x8038DDE8	-	GetFrame__Q24RCMP9AV_PLAYERf signature	inferred	-	-	T3 (E6). 0x8038DE40 calls the video decoder with the requested frame converted to unsigned int; 0x8038DE54 returns the FRAME pointer just saved at +0x78. Related signatures establish mangled argument types; return types follow the target call and return behavior.
 function	0x8038DDE8	0x8038DE6C	GetFrame__Q24RCMP9AV_PLAYERf	related	provisional	provisional	The existing target entry and extent agree with the related function or checked aligned object position; compare the prologue or first leaf instruction to the terminating return and following entry. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x802488D8 and UEFA map at 0x8036A6D8 (refnames/ge.tsv and uefa.tsv).
-name	0x8038DF3C	-	SetSpeed__Q24RCMP9AV_PLAYERUi	related	-	-	T2 (E2+E6). UEFA GUCP69 SN map fifa_z.map 0x8036A7F8 and refnames/ge.tsv. Declaration only. Clip speed at 0x8038DF54, pass it through to AUDIO_PLAYER at 0x8038DF70 and return zero at 0x8038E018.
-type	0x8038DF3C	-	SetSpeed__Q24RCMP9AV_PLAYERUi signature	inferred	-	-	T3 (E6). Declaration only. Clip speed at 0x8038DF54, pass it through to AUDIO_PLAYER at 0x8038DF70 and return zero at 0x8038E018. Related signatures establish mangled argument types; return types follow the target call and return behavior.
+name	0x8038DF3C	-	SetSpeed__Q24RCMP9AV_PLAYERUi	related	-	-	T2 (E2+E6). UEFA GUCP69 SN map fifa_z.map 0x8036A7F8 and refnames/ge.tsv. Clip speed at 0x8038DF54, pass it through to AUDIO_PLAYER at 0x8038DF70 and return zero at 0x8038E018.
+type	0x8038DF3C	-	SetSpeed__Q24RCMP9AV_PLAYERUi signature	inferred	-	-	T3 (E6). Clip speed at 0x8038DF54, pass it through to AUDIO_PLAYER at 0x8038DF70 and return zero at 0x8038E018. Related signatures establish mangled argument types; return types follow the target call and return behavior.
 function	0x8038DF3C	0x8038E038	SetSpeed__Q24RCMP9AV_PLAYERUi	related	provisional	provisional	The existing target entry and extent agree with the related function or checked aligned object position; compare the prologue or first leaf instruction to the terminating return and following entry. UEFA GUCP69 SN map fifa_z.map 0x8036A7F8 and refnames/ge.tsv.
 name	0x8038E038	-	Pause__Q24RCMP9AV_PLAYER	related	-	-	T2 (E2+E6). UEFA GUCP69 SN map fifa_z.map 0x8036A8F4 and FIFA 2005 GF5E69 SN map at 0x803387B8. Passes zero into AV_PLAYER::SetSpeed and returns its integer result unchanged.
 type	0x8038E038	-	Pause__Q24RCMP9AV_PLAYER signature	inferred	-	-	T3 (E6). Passes zero into AV_PLAYER::SetSpeed and returns its integer result unchanged. Related signatures establish mangled argument types; return types follow the target call and return behavior.
@@ -3515,12 +3515,10 @@ field	-	-	RCMP::DECODER::mChunk	inferred	-	-	T3 (E6). CHUNK* at +0 is set by Cho
 field	-	-	RCMP::DECODER::mInput	inferred	-	-	T3 (E6). Inline CODEC_IDATA is constructed at DECODER+4 and filled from the incoming four words at 0x8038E820-0x8038E82C.
 field	-	-	RCMP::DECODER::mCodec	inferred	-	-	T3 (E6). CODEC* at +0x14 is stored by ChooseCodec and loaded for vtable dispatch at 0x8038E950 and 0x8038E998.
 field	-	-	RCMP::STREAMER::mPlayer	inferred	-	-	T3 (E6). At 0x8038D4FC the underlying word starts clear. 0x8038E3FC and 0x8038E44C load it to invoke AV_PLAYER methods. 0x8038DCB8 passes the address of this word to the codec input constructor.
-field	-	-	RCMP::AV_PLAYER::mPad00	inferred	-	-	T4 (E6). guess: 0x30 leading bytes are outside the fields used by these routines. No retail archive layout is available.
 field	-	-	RCMP::AV_PLAYER::mStreamHandle	inferred	-	-	T3 (E6). The word at +0x30 is passed to STREAM_release at 0x8038E424; the prototype takes a signed int stream handle.
 field	-	-	RCMP::AV_PLAYER::mPad34	inferred	-	-	T4 (E6). guess: +0x34 through +0x43 is outside the fields used by these routines. No retail archive layout is available.
 field	-	-	RCMP::AV_PLAYER::mFrameNumber	inferred	-	-	T3 (E6). The word at +0x44 is written with the video DECODER::GetCurrentFrameNumber result at 0x8038DE50.
 field	-	-	RCMP::AV_PLAYER::mRequestedFrame	inferred	-	-	T3 (E6). The single-precision input frame is saved to +0x48 at 0x8038DE10 before it is truncated for DECODER::GetFrame.
-field	-	-	RCMP::AV_PLAYER::mPad4C	inferred	-	-	T4 (E6). guess: +0x4C through +0x67 is outside the fields used by these routines. No retail archive layout is available.
 field	-	-	RCMP::AV_PLAYER::mVideoDecoder	inferred	-	-	T3 (E6). A DECODER* at +0x68 dispatches the requested frame and queries the current frame at 0x8038DE40 and 0x8038DE4C.
 field	-	-	RCMP::AV_PLAYER::mPad6C	inferred	-	-	T4 (E6). guess: +0x6C through +0x77 is outside the fields used by these routines. No retail archive layout is available.
 field	-	-	RCMP::AV_PLAYER::mFrame	inferred	-	-	T3 (E6). FRAME* at +0x78 receives the decoder frame and is returned at 0x8038DE54.
@@ -4283,7 +4281,6 @@ field	-	-	VP6_CODEC_INTERNAL::mPad04	inferred	-	-	T4 (E6). guess: +4..+0x17 cont
 field	-	-	VP6_CODEC_INTERNAL::mFrameRate	inferred	-	-	T3 (E6). Single-precision field at +0x18 is written by the header read at 0x8038F0B8 and returned by the rate slot.
 field	-	-	VP6_CODEC_INTERNAL::mPad1C	inferred	-	-	T4 (E6). guess: +0x1C is outside the operations reconstructed here. The branch at 0x8038EFF0 selects initial frame setup.
 field	-	-	VP6_CODEC_INTERNAL::mFrameNumber	inferred	-	-	T3 (E6). A word at +0x20 starts at zero and increments at 0x8038F438-0x8038F440, then returns through the CODEC frame-number slot.
-field	-	-	VP6_CODEC_INTERNAL::mPad24	inferred	-	-	T4 (E6). guess: +0x24..+0x33 holds the list sentinels initialized in the constructor and used when recycling frames at 0x8038F2BC. The container type remains unresolved.
 field	-	-	VP6_CODEC_INTERNAL::mDecoder	inferred	-	-	T3 (E6). DECODER* at +0x34 is assigned in Init at 0x8038EFA4 and used for both stream callbacks.
 field	-	-	MAD_CODEC_INTERNAL::mFrameRate	inferred	-	-	T3 (E6). Single-precision field at +4 is written by the header read at 0x8038FC28 and returned by the rate slot.
 field	-	-	MAD_CODEC_INTERNAL::mPad08	inferred	-	-	T4 (E6). guess: +8 stores a header timing word at 0x8038FC0C, outside the operations reconstructed here.
@@ -4291,7 +4288,6 @@ field	-	-	MAD_CODEC_INTERNAL::mNeedsHeader	inferred	-	-	T3 (E6). Word at +0xC st
 field	-	-	MAD_CODEC_INTERNAL::mPad10	inferred	-	-	T4 (E6). guess: +0x10..+0x17 holds the width and height words read from the header at 0x8038FC3C and 0x8038FC50. The fields are outside this recovery.
 field	-	-	MAD_CODEC_INTERNAL::mFrame	inferred	-	-	T3 (E6). Frame pointer at +0x18 initializes to null at 0x8038FA94. DecodeChunk reads it for motion compensation at 0x8038FB40. GetFrame releases and clears it at end of stream.
 field	-	-	MAD_CODEC_INTERNAL::mFrameNumber	inferred	-	-	T3 (E6). A word at +0x1C starts at zero and increments at 0x8038FADC-0x8038FAE4, then returns through the CODEC frame-number slot.
-field	-	-	MAD_CODEC_INTERNAL::mPad20	inferred	-	-	T4 (E6). guess: +0x20..+0x2F holds the list sentinels initialized in the constructor and used to recycle frames at 0x803901AC. The container type remains unresolved.
 field	-	-	MAD_CODEC_INTERNAL::mDecoder	inferred	-	-	T3 (E6). DECODER* at +0x30 is assigned in Init at 0x8038FA9C and used for both stream callbacks.
 source-form	0x8038EF9C	0x8038EFB4	clear VP6 frame position before assigning its decoder (src/rcmp/rcmp_vp6_codec.cpp)	inferred	-	-	Assigning the decoder first makes the compiler schedule the +0x20 store first. Clearing the frame position first schedules the +0x34 store before the status load and the counter store, yielding the six target instructions.
 source-form	0x8038FA8C	0x8038FAA8	reset MAD position and stream before clearing its held frame (src/rcmp/rcmp_mad_codec.cpp)	inferred	-	-	Assigning decoder, held frame and frame number in that order schedules the counter store before the held-frame store. Resetting the counter first and clearing the prior frame last gives the target scheduled +0x18, +0x30 and +0x1C order.
@@ -5189,3 +5185,309 @@ source-form	0x80398B40	0x80398BEC	Index the lower outer band by the negative sum
 source-form	0x8039F94C	0x8039F9F8	Index the lower outer band by the negative sum (src/vp6/loopfilter.c)	inferred	-	-	The same signed correction-table expression as deblock.c: bounds[-limit - i] = i - limit emitted a separately stepped value and an extra address operation (41.38% normalized similarity), while the paired -(limit+i) and -limit+i expressions produce the retail address and add.
 source-form	0x803A0E18	0x803A0FCC	Commit the coding state after advancing the byte position (src/vp6/criticalpath.c)	inferred	-	-	Post-increment as part of the indexed byte lookup scheduled the byte load before increment and chose different registers (41.46%, 29.03%, 56.76% normalized similarities). A separate byte-position increment and grouping the counter, code value and range commits use the retail allocation across the three decoders. On the early unshifted path committing the two updated values without the count preserves the retail fast return.
 source-form	0x803A3D0C	0x803A3D4C	Fill output words with a duplicate signed DC residual (src/vp6/criticalpath.c)	inferred	-	-	Forming the low half first from a signed intermediate emitted a separate mask and 17 instructions. Forming the complete duplicated pair from the unsigned word and keeping it through the eight-row fill emits the original 16 operations, including the rotate-mask insert.
+name	0x8038E080	-	SyncedAudioTime__Q24RCMP9AV_PLAYER	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80248B70 and UEFA GUCP69 SN map fifa_z.map 0x8036A93C. The movie timer update is followed by the SND request status and the latency adjustment.
+type	0x8038E080	-	SyncedAudioTime__Q24RCMP9AV_PLAYER signature	inferred	-	-	T3 (E6). Signed millisecond result in r3, with signed elapsed and request-time arithmetic at 0x8038E114-0x8038E188.
+function	0x8038E080	0x8038E1A8	SyncedAudioTime__Q24RCMP9AV_PLAYER	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80248B70 and UEFA GUCP69 SN map fifa_z.map 0x8036A93C. The final return is at 0x8038E1A4, immediately before the next entry.
+name	0x8038E468	-	Update__Q24RCMP11AV_MS_TIMER	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80248F58 and UEFA GUCP69 SN map fifa_z.map 0x8036AD24. The clock accumulates unsigned ticks using the old fixed-point rate at +0x10.
+type	0x8038E468	-	Update__Q24RCMP11AV_MS_TIMER signature	inferred	-	-	T3 (E6). No explicit argument or consumed result. OSGetTime returns the r3/r4 pair saved at +0 and +4.
+function	0x8038E468	0x8038E534	Update__Q24RCMP11AV_MS_TIMER	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80248F58 and UEFA GUCP69 SN map fifa_z.map 0x8036AD24. The final return is at 0x8038E530, immediately before the next entry.
+name	0x8038EC58	-	GetChunkType__FPQ24RCMP5CHUNK	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80408F54. The null branch in MVP returns the four-character VP6 keyframe tag, and its non-null branch reads CHUNK +4.
+type	0x8038EC58	-	GetChunkType__FPQ24RCMP5CHUNK signature	inferred	-	-	T3 (E6). Same file-local signature as the related export. Unsigned return assembled from the first four chunk bytes, or the null fallback.
+function	0x8038EC58	0x8038EC9C	GetChunkType__FPQ24RCMP5CHUNK	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80408F54. The final return is at 0x8038EC98, immediately before the next entry.
+name	0x8038EC9C	-	__9VP6_FRAMEUiUi	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80408F98 and UEFA GUCP69 SN map fifa_z.map 0x803E0A94. Allocates a display shape with the existing SHAPE_create entry at 0x8038ECF0.
+type	0x8038EC9C	-	__9VP6_FRAMEUiUi signature	inferred	-	-	T3 (E6). The mapped constructor takes unsigned width and height. MVP saves r4/r5 and stores the dimensions at SHAPE +4/+6.
+function	0x8038EC9C	0x8038ED2C	__9VP6_FRAMEUiUi	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80408F98 and UEFA GUCP69 SN map fifa_z.map 0x803E0A94. The final return is at 0x8038ED28, immediately before the next entry.
+name	0x8038ED2C	-	_._9VP6_FRAME	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409028 and UEFA GUCP69 SN map fifa_z.map 0x803E0B24. Destroys the SHAPE first and then clears its owner.
+type	0x8038ED2C	-	_._9VP6_FRAME signature	inferred	-	-	T3 (E6). VP6_FRAME destructor with the GCC deleting flag. Tests r4 bit 0 at 0x8038ED60 before the host free call.
+function	0x8038ED2C	0x8038ED98	_._9VP6_FRAME	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409028 and UEFA GUCP69 SN map fifa_z.map 0x803E0B24. The final return is at 0x8038ED94, immediately before the next entry.
+name	0x8038ED98	-	__18VP6_CODEC_INTERNAL	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409094 and UEFA GUCP69 SN map fifa_z.map 0x803E0B90. Declaration used by the new factory. The original constructor writes its vtable and the two self-linked sentinels.
+type	0x8038ED98	-	__18VP6_CODEC_INTERNAL signature	inferred	-	-	T3 (E6). Default constructor. The factory passes the allocated 0x38-byte receiver with no explicit arguments and the constructor returns it.
+function	0x8038ED98	0x8038EE54	__18VP6_CODEC_INTERNAL	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409094 and UEFA GUCP69 SN map fifa_z.map 0x803E0B90. The final return is at 0x8038EE50, immediately before the next entry.
+name	0x8038F278	-	ReleaseFrame__18VP6_CODEC_INTERNALPQ24RCMP5FRAME	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409574 and UEFA GUCP69 SN map fifa_z.map 0x803E1070. The target dispatch table selects this method; the no-reference path moves the frame to the free list at receiver +0x2C.
+type	0x8038F278	-	ReleaseFrame__18VP6_CODEC_INTERNALPQ24RCMP5FRAME signature	inferred	-	-	T3 (E6). The map names RCMP::FRAME* in r4. MVP decrements its signed reference word at +0x10 and has no consumed result.
+function	0x8038F278	0x8038F2D8	ReleaseFrame__18VP6_CODEC_INTERNALPQ24RCMP5FRAME	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409574 and UEFA GUCP69 SN map fifa_z.map 0x803E1070. The final return is at 0x8038F2D4, immediately before the next entry.
+name	0x8038F370	-	GetFrameFromList__18VP6_CODEC_INTERNAL	target	-	-	T1 (E1+E6). MVP diagnostic at 0x80606148 names VP6_CODEC_INTERNAL::GetFrameFromList(), corroborated by GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040966C. The method tests the free sentinel at +0x2C and sets the moved frame's reference count to one.
+type	0x8038F370	-	GetFrameFromList__18VP6_CODEC_INTERNAL signature	inferred	-	-	T3 (E6). Returns a VP6_FRAME pointer or null. The caller at 0x8038F2F4 saves the returned frame and reads its display header at +4.
+function	0x8038F370	0x8038F414	GetFrameFromList__18VP6_CODEC_INTERNAL	target	provisional	provisional	Keep the existing text span. MVP diagnostic at 0x80606148 names VP6_CODEC_INTERNAL::GetFrameFromList(), corroborated by GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040966C. The final return is at 0x8038F410, immediately before the next entry.
+name	0x8038F484	-	VP6_CODEC_create__4RCMPv	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409780 and UEFA GUCP69 SN map fifa_z.map 0x803E127C. The allocator receives a pointer to an empty label at 0x80606120 and the host context.
+type	0x8038F484	-	VP6_CODEC_create__4RCMPv signature	inferred	-	-	T3 (E6). No explicit argument. Target calls the 0x38-byte default constructor and 0x8038E390 passes the returned CODEC to ChooseCodec.
+function	0x8038F484	0x8038F4D0	VP6_CODEC_create__4RCMPv	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409780 and UEFA GUCP69 SN map fifa_z.map 0x803E127C. The final return is at 0x8038F4CC, immediately before the next entry.
+name	0x8038F4D0	-	__static_initialization_and_destruction_0	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804097CC. The helper sets the allocator vtable and initial counters for action 1, and the base allocator vtable for action 0.
+type	0x8038F4D0	-	__static_initialization_and_destruction_0 signature	inferred	-	-	T3 (E6). GCC static lifecycle helper takes action in r3 and priority 0xFFFF in r4. The two callers pass zero or one at 0x8038F6F4 and 0x8038F720.
+function	0x8038F4D0	0x8038F52C	__static_initialization_and_destruction_0	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804097CC. The final return is at 0x8038F528, immediately before the next entry.
+name	0x8038F6B0	-	_._11MyAllocator	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804099AC and UEFA GUCP69 SN map fifa_z.map 0x803E14A8. The teardown is a single allocator-interface base cleanup.
+type	0x8038F6B0	-	_._11MyAllocator signature	inferred	-	-	T3 (E6). Virtual destructor uses GCC's deleting flag, setting the base allocator vtable at +0 and conditionally calling __builtin_delete.
+function	0x8038F6B0	0x8038F6E4	_._11MyAllocator	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804099AC and UEFA GUCP69 SN map fifa_z.map 0x803E14A8. The final return is at 0x8038F6E0, immediately before the next entry.
+name	0x8038F6E4	-	_GLOBAL_.I.__9VP6_FRAMEUiUi	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804099E0. The target is a 0x2C-byte GCC wrapper, and the pinned compiler emits it from the static allocator definition.
+type	0x8038F6E4	-	_GLOBAL_.I.__9VP6_FRAMEUiUi signature	inferred	-	-	T3 (E6). Compiler-generated zero-argument static initialization entry. Passes action 1 and priority 0xFFFF to the local lifecycle helper.
+function	0x8038F6E4	0x8038F710	_GLOBAL_.I.__9VP6_FRAMEUiUi	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804099E0. The final return is at 0x8038F70C, immediately before the next entry.
+name	0x8038F710	-	_GLOBAL_.D.__9VP6_FRAMEUiUi	inferred	-	-	T2 (E6). The companion GCC destructor wrapper follows the initializer and shares the 0x8038F4D0 helper. The pinned compiler names the counterpart using the unit's first exported frame constructor.
+type	0x8038F710	-	_GLOBAL_.D.__9VP6_FRAMEUiUi signature	inferred	-	-	T3 (E6). Compiler-generated zero-argument static teardown entry. Passes action 0 and priority 0xFFFF to the same lifecycle helper.
+function	0x8038F710	0x8038F73C	_GLOBAL_.D.__9VP6_FRAMEUiUi	inferred	provisional	provisional	Keep the existing text span. The companion GCC destructor wrapper follows the initializer and shares the 0x8038F4D0 helper. The final return is at 0x8038F738, immediately before the next entry.
+name	0x8038F7C8	-	__9MAD_FRAMEUiUi	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409A98 and UEFA GUCP69 SN map fifa_z.map 0x803E15C0. Allocates the MAD header and 3/2 bytes per pixel at 0x8038F81C, and clears the 16-byte header.
+type	0x8038F7C8	-	__9MAD_FRAMEUiUi signature	inferred	-	-	T3 (E6). The mapped constructor takes unsigned width and height. MVP saves r4/r5 and stores the dimensions at SHAPE +4/+6.
+function	0x8038F7C8	0x8038F884	__9MAD_FRAMEUiUi	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409A98 and UEFA GUCP69 SN map fifa_z.map 0x803E15C0. The final return is at 0x8038F880, immediately before the next entry.
+name	0x8038F884	-	_._9MAD_FRAME	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409B54 and UEFA GUCP69 SN map fifa_z.map 0x803E167C. The shape backing storage uses the host free callback.
+type	0x8038F884	-	_._9MAD_FRAME signature	inferred	-	-	T3 (E6). MAD_FRAME destructor with GCC's deleting flag in r4. Free the frame allocation when bit 0 is set at 0x8038F8C4.
+function	0x8038F884	0x8038F8FC	_._9MAD_FRAME	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409B54 and UEFA GUCP69 SN map fifa_z.map 0x803E167C. The final return is at 0x8038F8F8, immediately before the next entry.
+name	0x8038F8FC	-	__18MAD_CODEC_INTERNAL	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409BCC and UEFA GUCP69 SN map fifa_z.map 0x803E16F4. At 0x8038F94C, the header-required word at object +0xC starts at one.
+type	0x8038F8FC	-	__18MAD_CODEC_INTERNAL signature	inferred	-	-	T3 (E6). Default constructor. The factory allocates a 0x34-byte receiver. MVP installs the vtable, two list sentinels, and initial header flag.
+function	0x8038F8FC	0x8038F954	__18MAD_CODEC_INTERNAL	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80409BCC and UEFA GUCP69 SN map fifa_z.map 0x803E16F4. The final return is at 0x8038F950, immediately before the next entry.
+name	0x80390020	-	CreateIorP__18MAD_CODEC_INTERNAL	target	-	-	T1 (E1+E6). MVP diagnostic at 0x806062D0 names MAD_CODEC_INTERNAL::CreateIorP(). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A2F0 calls the related counterpart CreateKorM. The 0x803900A8 error path references the MVP spelling.
+type	0x80390020	-	CreateIorP__18MAD_CODEC_INTERNAL signature	inferred	-	-	T3 (E6). Returns a MAD_FRAME pointer or null. On success the inline list moves the frame and writes two to its +0x10 reference word.
+function	0x80390020	0x803900C4	CreateIorP__18MAD_CODEC_INTERNAL	target	provisional	provisional	Keep the existing text span. MVP diagnostic at 0x806062D0 names MAD_CODEC_INTERNAL::CreateIorP(). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A2F0 calls the related counterpart CreateKorM. The final return is at 0x803900C0, immediately before the next entry.
+name	0x803900C4	-	CreateB__18MAD_CODEC_INTERNAL	target	-	-	T1 (E1+E6). MVP diagnostic at 0x80606334 names MAD_CODEC_INTERNAL::CreateB(). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A394 calls the related counterpart CreateE. The 0x80390148 error path references the MVP spelling.
+type	0x803900C4	-	CreateB__18MAD_CODEC_INTERNAL signature	inferred	-	-	T3 (E6). Returns a MAD_FRAME pointer or null. The success path writes one to the moved frame's +0x10 reference word.
+function	0x803900C4	0x80390168	CreateB__18MAD_CODEC_INTERNAL	target	provisional	provisional	Keep the existing text span. MVP diagnostic at 0x80606334 names MAD_CODEC_INTERNAL::CreateB(). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A394 calls the related counterpart CreateE. The final return is at 0x80390164, immediately before the next entry.
+name	0x80390168	-	ReleaseFrame__18MAD_CODEC_INTERNALPQ24RCMP5FRAME	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A438 and UEFA GUCP69 SN map fifa_z.map 0x803E1F60. The slot at target 0x806063C4 reaches the frame recycle method. Its destination list is the sentinel at receiver +0x28.
+type	0x80390168	-	ReleaseFrame__18MAD_CODEC_INTERNALPQ24RCMP5FRAME signature	inferred	-	-	T3 (E6). Mapped RCMP::FRAME* in r4. MVP decrements and compares its signed reference word at +0x10 and has no consumed result.
+function	0x80390168	0x803901C8	ReleaseFrame__18MAD_CODEC_INTERNALPQ24RCMP5FRAME	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A438 and UEFA GUCP69 SN map fifa_z.map 0x803E1F60. The final return is at 0x803901C4, immediately before the next entry.
+name	0x803901C8	-	MAD_CODEC_create__4RCMPv	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A498 and UEFA GUCP69 SN map fifa_z.map 0x803E1FC0. The allocator receives the empty label at 0x806062A8 and the host context.
+type	0x803901C8	-	MAD_CODEC_create__4RCMPv signature	inferred	-	-	T3 (E6). No explicit argument. Target calls the 0x34-byte default constructor before passing a CODEC* through 0x8038E364.
+function	0x803901C8	0x80390214	MAD_CODEC_create__4RCMPv	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A498 and UEFA GUCP69 SN map fifa_z.map 0x803E1FC0. The final return is at 0x80390210, immediately before the next entry.
+name	0x80390248	-	madinit__Fv	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A518. Fills the MAD clipping and VLC tables and stores one to initflag.
+type	0x80390248	-	madinit__Fv signature	inferred	-	-	T3 (E6). No explicit arguments and no consumed result. Called by MAD_initdecode upon seeing the clear one-time initialization flag.
+function	0x80390248	0x80390504	madinit__Fv	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A518. The final return is at 0x80390500, immediately before the next entry.
+name	0x803905A0	-	dcblock__FPii	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A870. Copies the integer DC coefficient to all 64 sample positions. The final instruction is at 0x803905F8.
+type	0x803905A0	-	dcblock__FPii signature	inferred	-	-	T3 (E6). Mapped int* and int row stride in r3 and r4. The eight repeated stores are four bytes each.
+function	0x803905A0	0x803905FC	dcblock__FPii	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A870. The final return is at 0x803905F8, immediately before the next entry.
+name	0x803905FC	-	getluma__FPCUciPii	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A8CC. Loads an 8x8 block into the luma buffer with a 16-word destination stride.
+type	0x803905FC	-	getluma__FPCUciPii signature	inferred	-	-	T3 (E6). Mapped byte source, byte stride, signed integer destination and signed bias from r3-r6.
+function	0x803905FC	0x80390694	getluma__FPCUciPii	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A8CC. The final return is at 0x80390690, immediately before the next entry.
+name	0x80390694	-	getchroma__FPCUciPii	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A964. Loads an 8x8 block into the chroma buffer with an 8-word destination stride.
+type	0x80390694	-	getchroma__FPCUciPii signature	inferred	-	-	T3 (E6). Mapped byte source, byte stride, signed integer destination and signed bias from r3-r6.
+function	0x80390694	0x8039072C	getchroma__FPCUciPii	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A964. The final return is at 0x80390728, immediately before the next entry.
+name	0x8039072C	-	setluma__FPCiPUci	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A9FC. Writes 16 luma rows with 16 samples on each row.
+type	0x8039072C	-	setluma__FPCiPUci signature	inferred	-	-	T3 (E6). Mapped signed integer source, byte destination and byte stride. Signed high half of each word is masked for the clipping lookup.
+function	0x8039072C	0x8039084C	setluma__FPCiPUci	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040A9FC. The final return is at 0x80390848, immediately before the next entry.
+name	0x8039084C	-	setchroma__FPCiPUci	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040AB1C. Writes eight chroma rows with eight samples on each row.
+type	0x8039084C	-	setchroma__FPCiPUci signature	inferred	-	-	T3 (E6). Mapped signed integer source, byte destination and byte stride. Samples select the bytes in the clipping table.
+function	0x8039084C	0x803908EC	setchroma__FPCiPUci	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040AB1C. The final return is at 0x803908E8, immediately before the next entry.
+name	0x803908EC	-	MAD_initdecode__FPCUsii	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040ABBC and UEFA GUCP69 SN map fifa_z.map 0x803E26E4. Starts the bit reader and initializes the scaled coefficient lookup for each new picture.
+type	0x803908EC	-	MAD_initdecode__FPCUsii signature	inferred	-	-	T3 (E6). The ELF retains the const unsigned short* and two int arguments. MVP reads the first four bytes, copies the frame flag, and multiplies signed quantization values.
+function	0x803908EC	0x803909C4	MAD_initdecode__FPCUsii	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040ABBC and UEFA GUCP69 SN map fifa_z.map 0x803E26E4. The final return is at 0x803909C0, immediately before the next entry.
+name	0x80390CFC	-	discardbits__Fi	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040AFCC. Each MAD translation unit owns its copy. The 0x80390D88 call to the local function uses 8 bits.
+type	0x80390CFC	-	discardbits__Fi signature	inferred	-	-	T3 (E6). File-local void function with one signed bit count. The byte refill matches the separate maddec.cpp copy.
+function	0x80390CFC	0x80390D54	discardbits__Fi	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040AFCC. The final return is at 0x80390D50, immediately before the next entry.
+name	0x80390D54	-	madvlcdecode	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040B024 and UEFA GUCP69 SN map fifa_z.map 0x803E2B4C. Decodes zigzag run/level values into the coefficient work buffer until the end-of-block prefix.
+type	0x80390D54	-	madvlcdecode signature	inferred	-	-	T3 (E6). C linkage. The function uses the global bit reader and returns a signed coefficient count. The caller at 0x80390A84 compares r3 with one.
+function	0x80390D54	0x80390EC0	madvlcdecode	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040B024 and UEFA GUCP69 SN map fifa_z.map 0x803E2B4C. The final return is at 0x80390EBC, immediately before the next entry.
+name	0x80390EC0	-	IdctColumn	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040B190. The column pass uses a DC-only path when the seven AC coefficients are zero.
+type	0x80390EC0	-	IdctColumn signature	inferred	-	-	T3 (E6). C linkage. First pointer reads eight consecutive int coefficients. Second pointer receives eight int outputs at 32-byte strides.
+function	0x80390EC0	0x80391060	IdctColumn	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040B190. The final return is at 0x8039105C, immediately before the next entry.
+name	0x80391060	-	IdctRow	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040B330. The row pass uses the fixedmultiplication routine for the same five rotation terms.
+type	0x80391060	-	IdctRow signature	inferred	-	-	T3 (E6). C linkage. First pointer reads eight consecutive int work values. Second pointer receives eight consecutive int samples.
+function	0x80391060	0x80391194	IdctRow	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040B330. The final return is at 0x80391190, immediately before the next entry.
+name	0x80391194	-	idctcompute	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040B464 and UEFA GUCP69 SN map fifa_z.map 0x803E2F8C. The repeated column and row calls transform one 8x8 block. The provisional unit end stays as recorded.
+type	0x80391194	-	idctcompute signature	inferred	-	-	T3 (E6). C linkage. First parameter points to writable int samples, second is the stride in int samples.
+function	0x80391194	0x803912F8	idctcompute	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x8040B464 and UEFA GUCP69 SN map fifa_z.map 0x803E2F8C. The final return is at 0x803912F4, immediately before the next entry.
+name	0x803AB644	-	SNDSTRM_requeststatus	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x802CA5E0 with the same 0x214 size in refnames/ge.tsv, hp.tsv, moh4.tsv, nfsu.tsv, nascar.tsv and nfsmw.tsv. Dependency-only name for the call at 0x8038E104. The audio body remains linked from the target.
+type	0x803AB644	-	SNDSTRM_requeststatus signature	inferred	-	-	T3 (E6). Already declared in include/snd/sndo.h as int with a signed request handle and SNDREQUESTSTATUS output pointer. The target stores the result fields through r4.
+function	0x803AB644	0x803AB858	SNDSTRM_requeststatus	related	provisional	provisional	Keep the existing text span. GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x802CA5E0 with the same 0x214 size in refnames/ge.tsv, hp.tsv, moh4.tsv, nfsu.tsv, nascar.tsv and nfsmw.tsv. The final return is at 0x803AB854, immediately before the next entry.
+type	0x80401924	-	REF_decode__FPvPCvPi signature	related	-	-	T2 (E2+E6). GOYE69 GE2RDVD.ELF at 0x802BA508 names the void output, const void input, and optional int byte-count pointer. MVP returns the header length in r3 and stores the source delta through r5.
+function	0x80401924	0x80401BBC	REF_decode__FPvPCvPi	related	provisional	provisional	GOYE69 GE2RDVD.ELF at 0x802BA508 and both aligned SN maps give the 0x298-byte extent. MVP returns at 0x80401BB8, immediately before fixedmult.
+type	-	-	RCMP::AV_MS_TIMER	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF 0x80248F58 and UEFA GUCP69 map 0x8036AD24 name the timer. MVP allocates 0x18 bytes at 0x8038DD28 and sets +0, +8 and +0x10 at 0x8038DD40-0x8038DD58.
+type	-	-	VP6_FRAME	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF 0x80408F98 and UEFA GUCP69 map 0x803E0A94 name the frame. The constructor writes the format, shape, link pair and reference word at +0, +4, +8/+0xC and +0x10.
+type	-	-	MAD_FRAME	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF 0x80409A98 and UEFA GUCP69 map 0x803E15C0 name the frame. The constructor uses the same 0x14-byte prefix and accounts for its backing shape separately.
+type	-	-	RCMP::FRAME_LINK	inferred	-	-	T3 (E6). The target removes nodes at 0x8038F298-0x8038F2B4 and 0x80390044-0x80390060 through two reciprocal pointers. The null-preserving conversions add or subtract eight bytes, supporting an embedded base link.
+type	-	-	RCMP::FRAME_LIST	inferred	-	-	T3 (E6). MAD constructor initializes adjacent pairs at +0x20/+0x28 with pointers to each pair, while VP6 uses +0x24/+0x2C. At 0x80390034-0x80390038 a node equals the sentinel only for an empty list.
+type	-	-	MAD_CODE	inferred	-	-	T3 (E6). Retail madinit advances both code tables by 16 bytes and loads words at +0, +4 and +0xC. GoldenEye related symbols confirm the table names and sizes.
+field	-	-	RCMP::AV_MS_TIMER::mLastTick	inferred	-	-	T3 (E6). OSGetTime's 64-bit return is written to +0/+4 at 0x8038E518-0x8038E51C and subtracted from the next reading.
+field	-	-	RCMP::AV_MS_TIMER::mElapsedTicks	inferred	-	-	T3 (E6). Unsigned accumulated ticks at +8/+0xC. 0x8038E0C8 divides them using __udivdi3.
+field	-	-	RCMP::AV_MS_TIMER::mSpeed	inferred	-	-	T3 (E6). Word at +0x10 uses unsigned multiplication and a 12-bit logical shift at 0x8038E4E0-0x8038E504.
+field	-	-	RCMP::AV_PLAYER::mAudioPlayer	inferred	-	-	T3 (E6). Pointer at +0 written by AUDIO_PLAYER construction at 0x8038DC48 and used as the receiver of AUDIO_PLAYER::SetSpeed at 0x8038DF60-0x8038DF70.
+field	-	-	RCMP::AV_PLAYER::mPad04	inferred	-	-	T4 (E6). guess: +0x04..+0x2F is outside the fields used by the recovered audio clock and chunk release operations.
+field	-	-	RCMP::AV_PLAYER::mAudioTimeOffset	inferred	-	-	T3 (E6). Millisecond word at +0x4C is subtracted from elapsed clock time at 0x8038E0D0-0x8038E0DC. The later correction updates it at 0x8038E188.
+field	-	-	RCMP::AV_PLAYER::mPad50	inferred	-	-	T4 (E6). guess: +0x50 is initialized to zero in 0x8038DDB0 with its purpose unresolved.
+field	-	-	RCMP::AV_PLAYER::mLastAudioTime	inferred	-	-	T3 (E6). Signed millisecond word at +0x54. The newer request time replaces it at 0x8038E12C.
+field	-	-	RCMP::AV_PLAYER::mSyncAudio	inferred	-	-	T3 (E6). Word at +0x58 is set from the audio tap status at 0x8038DC50-0x8038DC60 and gates the synchronization call at 0x8038E0E0.
+field	-	-	RCMP::AV_PLAYER::mSyncError	inferred	-	-	T3 (E6). Signed millisecond error accumulator at +0x5C, divided by eight with truncation toward zero in 0x8038E130-0x8038E14C.
+field	-	-	RCMP::AV_PLAYER::mTimer	inferred	-	-	T3 (E6). Timer pointer at +0x60 receives the allocation at 0x8038DD60 and dispatches Update at 0x8038E098.
+field	-	-	RCMP::AV_PLAYER::mPad64	inferred	-	-	T4 (E6). guess: +0x64 is cleared in 0x8038D4FC and passed as the stream callback word by code outside this reconstruction.
+field	-	-	RCMP::FRAME::mFormat	inferred	-	-	T3 (E6). The leading word is set to one by MAD and three by VP6. Consumers dispatch on this word when choosing how to present a picture.
+field	-	-	RCMP::FRAME::mShape	inferred	-	-	T3 (E6). Pointer at +4 receives the display header at 0x8038ED04 and the MAD backing allocation at 0x8038F828. Destructors free it and clear the pointer.
+field	-	-	RCMP::FRAME_LINK::mNext	inferred	-	-	T3 (E6). The +0 word of a link is read as the successor at 0x8038F294 and written into the preceding link.
+field	-	-	RCMP::FRAME_LINK::mPrevious	inferred	-	-	T3 (E6). The +4 word of a link is read as the previous link at 0x8038F298 and written into the successor.
+field	-	-	RCMP::FRAME_LIST::mHead	inferred	-	-	T3 (E6). Two-word sentinel; each member points to the sentinel on an empty list and links to the tail or head once the first frame is inserted.
+field	-	-	MAD_FRAME::mRefCount	inferred	-	-	T3 (E6). Signed word at +0x10 is initialized to zero and decremented in the MAD recycle method. CreateIorP sets two and CreateB sets one.
+field	-	-	VP6_FRAME::mRefCount	inferred	-	-	T3 (E6). Signed word at +0x10 is initialized to zero, set to one on acquisition, and decremented in ReleaseFrame.
+field	-	-	VP6_CODEC_INTERNAL::mUsedFrames	inferred	-	-	T3 (E6). Sentinel at +0x24 gains the frame in 0x8038F3C8-0x8038F3E4.
+field	-	-	VP6_CODEC_INTERNAL::mFreeFrames	inferred	-	-	T3 (E6). Sentinel at +0x2C receives released frames at 0x8038F2BC-0x8038F2D0.
+field	-	-	MAD_CODEC_INTERNAL::mUsedFrames	inferred	-	-	T3 (E6). Sentinel at +0x20 gains the frame in 0x80390078-0x80390094 and 0x8039011C-0x80390138.
+field	-	-	MAD_CODEC_INTERNAL::mFreeFrames	inferred	-	-	T3 (E6). Sentinel at +0x28 receives released frames in 0x803901AC-0x803901C0.
+field	-	-	MAD_CODE::mLength	inferred	-	-	T3 (E6). Word at +0 gives a code length subtracted from nine, fourteen or seventeen in 0x80390344, 0x80390394 and 0x80390414.
+field	-	-	MAD_CODE::mRunLevel	inferred	-	-	T3 (E6). Word at +4 holds the packed run and signed level. 0x8039033C-0x8039034C redistributes its bits into the VLC entry.
+field	-	-	MAD_CODE::mUnk08	inferred	-	-	T4 (E6). guess: the unused slot is a complete zero word at +8 in every record of both tables.
+field	-	-	MAD_CODE::mCode	inferred	-	-	T3 (E6). Word at +0xC is tested for the prefix and then shifted to index the destination lookup, including 0x80390330 and 0x80390358.
+type	-	-	RCMP::AUDIO_PLAYER::GetStreamHandle	inferred	-	-	T3 (E6). Inline accessor for AUDIO_PLAYER +0xC at 0x8038E0F4. The existing SNDSTRM_status declaration confirms a signed handle.
+type	-	-	RCMP::FRAME_LINK::Remove	inferred	-	-	T3 (E6). Inline behavior shared by the VP6 and MAD acquire and release paths. Join the adjacent links and write the target detached marker 11 to the removed node.
+type	-	-	RCMP::FRAME_LIST::FRAME_LIST	inferred	-	-	T3 (E6). Inlined construction of the self-linked sentinels in both codec constructors.
+type	-	-	RCMP::FRAME_LIST::Front	inferred	-	-	T3 (E6). Inline access to the first link at the sentinel base, read before the test and removal in the acquire paths.
+type	-	-	RCMP::FRAME_LIST::IsEmpty	inferred	-	-	T3 (E6). Inline comparison between the first link and the sentinel at 0x80390030-0x80390038.
+type	-	-	RCMP::FRAME_LIST::Append	inferred	-	-	T3 (E6). Inline tail insertion. The 0x8039007C-0x80390094 group connects the new tail to the prior tail and the sentinel.
+type	-	-	VP6_FRAME::operator delete	inferred	-	-	T3 (E6). Inline host free call in 0x8038ED78-0x8038ED80, after the deleting flag test. Takes the original frame pointer.
+type	-	-	MAD_FRAME::operator delete	inferred	-	-	T3 (E6). Inline host free call in 0x8038F8DC-0x8038F8E4, after the deleting flag test. Takes the original frame pointer.
+type	-	-	VP6_CODEC_INTERNAL::operator new	inferred	-	-	T3 (E6). Inline host allocation in 0x8038F490-0x8038F4B8. The unsigned size is 0x38 from sizeof, with an empty string label.
+type	-	-	MAD_CODEC_INTERNAL::operator new	inferred	-	-	T3 (E6). Inline host allocation in 0x803901D4-0x803901FC. The unsigned size is 0x34 from sizeof, with an empty string label.
+type	-	-	MyAllocator::MyAllocator	inferred	-	-	T3 (E6). The static initialization path writes the derived virtual table, a starting reference count of one and three zero counters at 0x8038F4F8-0x8038F514.
+name	0x80606428	-	encodetbl1	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804F3C68 names the corresponding entry. In MVP, 0x80390318-0x803903C4 walks 94 records after the first one. Existing section and symbol extent retained.
+type	0x80606428	-	encodetbl1 storage	inferred	-	-	T3 (E6). 95 const 16-byte code records. In MVP, 0x80390318-0x803903C4 walks 94 records after the first one.
+name	0x80606A18	-	encodetbl2	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804F4258 names the corresponding entry. In MVP, 0x803903CC-0x80390484 walks all 128 records. Existing section and symbol extent retained.
+type	0x80606A18	-	encodetbl2 storage	inferred	-	-	T3 (E6). 128 const 16-byte code records. In MVP, 0x803903CC-0x80390484 walks all 128 records.
+name	0x80607218	-	quanttbl	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804F4A58 names the corresponding entry. In MVP, 0x80390944 and 0x8039098C load the quantization factors. Existing section and symbol extent retained.
+type	0x80607218	-	quanttbl storage	inferred	-	-	T3 (E6). 64 const signed 32-bit words. In MVP, 0x80390944 and 0x8039098C load the quantization factors.
+name	0x80607318	-	zigzag	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x804F4B58 names the corresponding entry. In MVP, 0x80390E90 reads positions for the coefficient scatter. Existing section and symbol extent retained.
+type	0x80607318	-	zigzag storage	inferred	-	-	T3 (E6). 64 const signed 32-bit indices. In MVP, 0x80390E90 reads positions for the coefficient scatter.
+name	0x806242E0	-	idctprescale	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x80516DC0 names the corresponding entry. In MVP, 0x80390958 and 0x80390990 use the table as fixedmult's second argument. Existing section and symbol extent retained.
+type	0x806242E0	-	idctprescale storage	inferred	-	-	T3 (E6). 64 signed 32-bit scale words. In MVP, 0x80390958 and 0x80390990 use the table as fixedmult's second argument.
+name	0x80699BB8	-	madvlctbl1	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806A89F8 names the corresponding entry. In MVP, 0x80390DF8 selects the entry from the high nine reader bits. Existing section and symbol extent retained.
+type	0x80699BB8	-	madvlctbl1 storage	inferred	-	-	T3 (E6). 512 signed 32-bit lookup entries. In MVP, 0x80390DF8 selects the entry from the high nine reader bits.
+name	0x8069A3B8	-	madvlctbl2	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806A91F8 names the corresponding entry. In MVP, 0x80390E28-0x80390E2C selects an entry from the next byte. Existing section and symbol extent retained.
+type	0x8069A3B8	-	madvlctbl2 storage	inferred	-	-	T3 (E6). 256 signed 32-bit lookup entries. In MVP, 0x80390E28-0x80390E2C selects an entry from the next byte.
+name	0x8069A7B8	-	madvlctbl3	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806A95F8 names the corresponding entry. In MVP, 0x80390E44-0x80390E48 selects an entry from the next byte. Existing section and symbol extent retained.
+type	0x8069A7B8	-	madvlctbl3 storage	inferred	-	-	T3 (E6). 256 signed 32-bit lookup entries. In MVP, 0x80390E44-0x80390E48 selects an entry from the next byte.
+name	0x8069ACB8	-	madquant	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806A9AF8 names the corresponding entry. In MVP, 0x80390984-0x803909AC initializes the elements before decoding. Existing section and symbol extent retained.
+type	0x8069ACB8	-	madquant storage	inferred	-	-	T3 (E6). 64 signed 32-bit quantization factors. In MVP, 0x80390984-0x803909AC initializes the elements before decoding.
+name	0x8069B3B8	-	clipbiastbl	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806AA1F8 names the corresponding entry. In MVP, 0x80390284 scales and indexes the signed input modulo 512. Existing section and symbol extent retained.
+type	0x8069B3B8	-	clipbiastbl storage	inferred	-	-	T3 (E6). 512 unsigned clipping bytes. In MVP, 0x80390284 scales and indexes the signed input modulo 512.
+name	0x8069B5B8	-	idctinput	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806AA3F8 names the corresponding entry. In MVP, 0x80390DA0-0x80390DBC clears the 63 AC positions after writing the DC term and idctcompute consumes all eight rows. Existing section and symbol extent retained.
+type	0x8069B5B8	-	idctinput storage	inferred	-	-	T3 (E6). 64 signed 32-bit coefficients. In MVP, 0x80390DA0-0x80390DBC clears the 63 AC positions after writing the DC term and idctcompute consumes all eight rows.
+name	0x8069B6B8	-	work	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806AA4F8 names the corresponding entry. In MVP, 0x803911BC-0x803912E0 writes eight columns and then reads eight rows. Existing section and symbol extent retained.
+type	0x8069B6B8	-	work storage	inferred	-	-	T3 (E6). 64 signed 32-bit intermediate samples. In MVP, 0x803911BC-0x803912E0 writes eight columns and then reads eight rows.
+name	0x806EF394	-	initflag	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806B18D0 names the corresponding entry. In MVP, 0x803904EC sets one and the frame setup tests for zero at 0x8039090C. Existing section and symbol extent retained.
+type	0x806EF394	-	initflag storage	inferred	-	-	T3 (E6). Signed word boolean flag. In MVP, 0x803904EC sets one and the frame setup tests for zero at 0x8039090C.
+name	0x806EF398	-	motionframe	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF symbol table 0x806B18D4 names the corresponding entry. In MVP, 0x80390968 stores the second argument and 0x803909D8 reads it before selecting a motion case. Existing section and symbol extent retained.
+type	0x806EF398	-	motionframe storage	inferred	-	-	T3 (E6). Signed word frame flag. In MVP, 0x80390968 stores the second argument and 0x803909D8 reads it before selecting a motion case.
+name	0x80699BA4	-	myalloc	related	-	-	T2 (E2+E6). GoldenEye GOYE69 GE2RDVD.ELF lists myalloc at 0x806A89E4 with 20 bytes. MVP 0x8038F4F8-0x8038F514 addresses the corresponding object, vtable and four fields.
+type	0x80699BA4	-	myalloc storage	inferred	-	-	T3 (E6). Static MyAllocator instance. The constructor helper writes the derived vtable and one reference, plus the zeroed counters read by Alloc later in the same unit.
+name	-	-	Update__Q24RCMP11AV_MS_TIMER::now	inferred	-	-	T3 (E6). OSGetTime's 64-bit r3/r4 pair saved into r29/r30 before choosing the playback-rate path.
+name	-	-	SyncedAudioTime__Q24RCMP9AV_PLAYER::timer	inferred	-	-	T3 (E6). The timer pointer at +0x60 is retained in r30 across Update.
+name	-	-	SyncedAudioTime__Q24RCMP9AV_PLAYER::clock	inferred	-	-	T3 (E6). The low word of converted milliseconds is held in r29 at 0x8038E0D4.
+name	-	-	SyncedAudioTime__Q24RCMP9AV_PLAYER::elapsed	inferred	-	-	T3 (E6). The signed offset-adjusted clock is r30 before and after the audio correction.
+name	-	-	SyncedAudioTime__Q24RCMP9AV_PLAYER::stream	inferred	-	-	T3 (E6). SNDSTREAMSTATUS at stack +0x18, with its currentrequest read at 0x8038E0FC.
+name	-	-	SyncedAudioTime__Q24RCMP9AV_PLAYER::request	inferred	-	-	T3 (E6). SNDREQUESTSTATUS at stack +0x08, with its currenttime read at 0x8038E110.
+name	-	-	SyncedAudioTime__Q24RCMP9AV_PLAYER::audioTime	inferred	-	-	T3 (E6). Signed request currenttime minus the output-latency result at 0x8038E118.
+name	-	-	SyncedAudioTime__Q24RCMP9AV_PLAYER::magnitude	inferred	-	-	T3 (E6). Absolute synchronization error compared with 264 at 0x8038E164.
+name	-	-	__9VP6_FRAMEUiUi::width	inferred	-	-	T3 (E6). First unsigned constructor argument, stored to SHAPE +4.
+name	-	-	__9VP6_FRAMEUiUi::height	inferred	-	-	T3 (E6). Second unsigned constructor argument, stored to SHAPE +6.
+name	-	-	__9MAD_FRAMEUiUi::width	inferred	-	-	T3 (E6). First unsigned constructor argument, stored to SHAPE +4.
+name	-	-	__9MAD_FRAMEUiUi::height	inferred	-	-	T3 (E6). Second unsigned constructor argument, stored to SHAPE +6.
+name	-	-	__9MAD_FRAMEUiUi::size	inferred	-	-	T3 (E6). Allocation at 0x8038F81C uses the 16-byte header plus 3/2 bytes per input pixel.
+name	-	-	ReleaseFrame__18VP6_CODEC_INTERNALPQ24RCMP5FRAME::frame	inferred	-	-	T3 (E6). Mapped CODEC frame parameter in r4.
+name	-	-	ReleaseFrame__18VP6_CODEC_INTERNALPQ24RCMP5FRAME::videoFrame	inferred	-	-	T3 (E6). The typed frame reference is decremented before its link is removed.
+name	-	-	ReleaseFrame__18MAD_CODEC_INTERNALPQ24RCMP5FRAME::frame	inferred	-	-	T3 (E6). Mapped CODEC frame parameter in r4.
+name	-	-	ReleaseFrame__18MAD_CODEC_INTERNALPQ24RCMP5FRAME::videoFrame	inferred	-	-	T3 (E6). The typed frame reference is decremented before its link is removed.
+name	-	-	GetFrameFromList__18VP6_CODEC_INTERNAL::link	inferred	-	-	T3 (E6). First link from the free sentinel, detached before the frame is queued on the used list.
+name	-	-	GetFrameFromList__18VP6_CODEC_INTERNAL::frame	inferred	-	-	T3 (E6). The returned frame address precedes its non-null list link by eight bytes.
+name	-	-	CreateIorP__18MAD_CODEC_INTERNAL::link	inferred	-	-	T3 (E6). First link from the free sentinel, detached before the frame is queued on the used list.
+name	-	-	CreateIorP__18MAD_CODEC_INTERNAL::frame	inferred	-	-	T3 (E6). The returned frame address precedes its non-null list link by eight bytes.
+name	-	-	CreateB__18MAD_CODEC_INTERNAL::link	inferred	-	-	T3 (E6). First link from the free sentinel, detached before the frame is queued on the used list.
+name	-	-	CreateB__18MAD_CODEC_INTERNAL::frame	inferred	-	-	T3 (E6). The returned frame address precedes its non-null list link by eight bytes.
+name	-	-	GetChunkType__FPQ24RCMP5CHUNK at 0x8038EC58::chunk	inferred	-	-	T3 (E6). Mapped RCMP chunk argument in r3. Return the keyframe tag if it is null.
+name	-	-	GetChunkType__FPQ24RCMP5CHUNK at 0x8038EC58::data	inferred	-	-	T3 (E6). Payload address loaded from chunk +4 and read for the four tag bytes.
+name	-	-	dcblock__FPii::samples	inferred	-	-	T3 (E6). Signed 16.16 block scratch area, read or written in consecutive 32-bit words.
+name	-	-	dcblock__FPii::stride	inferred	-	-	T3 (E6). The per-row step of the caller-supplied plane or DC output block.
+name	-	-	dcblock__FPii::row	inferred	-	-	T3 (E6). The row-count loop uses CTR with its fixed eight or 16 iterations.
+name	-	-	getluma__FPCUciPii::samples	inferred	-	-	T3 (E6). Signed 16.16 block scratch area, read or written in consecutive 32-bit words.
+name	-	-	getluma__FPCUciPii::stride	inferred	-	-	T3 (E6). The per-row step of the caller-supplied plane or DC output block.
+name	-	-	getluma__FPCUciPii::row	inferred	-	-	T3 (E6). The row-count loop uses CTR with its fixed eight or 16 iterations.
+name	-	-	getluma__FPCUciPii::source	inferred	-	-	T3 (E6). The prediction plane supplies eight unsigned bytes per row.
+name	-	-	getluma__FPCUciPii::bias	inferred	-	-	T3 (E6). Signed bias added before scaling each prediction sample to fixed point.
+name	-	-	getchroma__FPCUciPii::samples	inferred	-	-	T3 (E6). Signed 16.16 block scratch area, read or written in consecutive 32-bit words.
+name	-	-	getchroma__FPCUciPii::stride	inferred	-	-	T3 (E6). The per-row step of the caller-supplied plane or DC output block.
+name	-	-	getchroma__FPCUciPii::row	inferred	-	-	T3 (E6). The row-count loop uses CTR with its fixed eight or 16 iterations.
+name	-	-	getchroma__FPCUciPii::source	inferred	-	-	T3 (E6). The prediction plane supplies eight unsigned bytes per row.
+name	-	-	getchroma__FPCUciPii::bias	inferred	-	-	T3 (E6). Signed bias added before scaling each prediction sample to fixed point.
+name	-	-	setluma__FPCiPUci::samples	inferred	-	-	T3 (E6). Signed 16.16 block scratch area, read or written in consecutive 32-bit words.
+name	-	-	setluma__FPCiPUci::stride	inferred	-	-	T3 (E6). The per-row step of the caller-supplied plane or DC output block.
+name	-	-	setluma__FPCiPUci::row	inferred	-	-	T3 (E6). The row-count loop uses CTR with its fixed eight or 16 iterations.
+name	-	-	setluma__FPCiPUci::destination	inferred	-	-	T3 (E6). Reconstructed output byte plane advanced by the supplied stride.
+name	-	-	setchroma__FPCiPUci::samples	inferred	-	-	T3 (E6). Signed 16.16 block scratch area, read or written in consecutive 32-bit words.
+name	-	-	setchroma__FPCiPUci::stride	inferred	-	-	T3 (E6). The per-row step of the caller-supplied plane or DC output block.
+name	-	-	setchroma__FPCiPUci::row	inferred	-	-	T3 (E6). The row-count loop uses CTR with its fixed eight or 16 iterations.
+name	-	-	setchroma__FPCiPUci::destination	inferred	-	-	T3 (E6). Reconstructed output byte plane advanced by the supplied stride.
+name	-	-	madinit__Fv::sample	inferred	-	-	T3 (E6). Signed clipping input begins at -256 and increments for 511 iterations.
+name	-	-	madinit__Fv::clipped	inferred	-	-	T3 (E6). The signed clipped value is clamped to -128..127 and biased before storing one byte.
+name	-	-	madinit__Fv::i	inferred	-	-	T3 (E6). The loop indices select VLC and DC table entries in 0x803902B8-0x803904DC.
+name	-	-	madinit__Fv::length	inferred	-	-	T3 (E6). The low number in the source record determines span and encoded code length.
+name	-	-	madinit__Fv::runLevel	inferred	-	-	T3 (E6). The packed run and signed level loaded at source record +4.
+name	-	-	madinit__Fv::code	inferred	-	-	T3 (E6). The prefix at source record +0x0C selects the short or extended table.
+name	-	-	madinit__Fv::value	inferred	-	-	T3 (E6). Signed coefficient payload packed into upper bits, combined with the code length.
+name	-	-	madinit__Fv::count	inferred	-	-	T3 (E6). Number of identical consecutive prefixes represented by an entry's length.
+name	-	-	madinit__Fv::n	inferred	-	-	T3 (E6). The inner-loop index expands the replicated address span for one prefix.
+name	-	-	MAD_initdecode__FPCUsii::data	inferred	-	-	T3 (E6). Mapped const unsigned short* from r3.
+name	-	-	MAD_initdecode__FPCUsii::frame	inferred	-	-	T3 (E6). Signed frame motion flag copied from r4 to motionframe.
+name	-	-	MAD_initdecode__FPCUsii::quant	inferred	-	-	T3 (E6). Quantizer argument from r5 scales all non-DC coefficients.
+name	-	-	MAD_initdecode__FPCUsii::bytes	inferred	-	-	T3 (E6). Same input pointer viewed as bytes, supplying little-endian 16-bit words.
+name	-	-	MAD_initdecode__FPCUsii::i	inferred	-	-	T3 (E6). The AC loop covers 63 quantization table words after the DC value.
+name	-	-	madvlcdecode::coefficient	inferred	-	-	T3 (E6). Index beginning at one in r31, advanced first by the run and then by one.
+name	-	-	madvlcdecode::code	inferred	-	-	T3 (E6). Selected VLC record in r30, with its signed level at the top of the word.
+name	-	-	madvlcdecode::bits	inferred	-	-	T3 (E6). Low byte of selected VLC record counting reader bits, with escape overrides.
+name	-	-	madvlcdecode::index	inferred	-	-	T3 (E6). Zigzag table output at 0x80390E90 that selects both the scale and destination.
+name	-	-	IdctColumn::input	inferred	-	-	T3 (E6). Eight coefficient words addressed by low consecutive offsets.
+name	-	-	IdctColumn::output	inferred	-	-	T3 (E6). Eight fixed-point outputs stored with the stride appropriate to this pass.
+name	-	-	IdctColumn::oddDifference0	inferred	-	-	T3 (E6). Difference of coefficient 1 and 7, multiplied by 0x14E7B before subtracting the shared rotation.
+name	-	-	IdctColumn::oddDifference1	inferred	-	-	T3 (E6). Difference of coefficient 5 and 3, multiplied by 0x8A8C before adding the shared rotation.
+name	-	-	IdctColumn::oddSum0	inferred	-	-	T3 (E6). Sum of coefficients 1 and 7, paired with the other odd sum.
+name	-	-	IdctColumn::oddSum1	inferred	-	-	T3 (E6). Sum of coefficients 5 and 3, paired with the other odd sum.
+name	-	-	IdctColumn::difference	inferred	-	-	T3 (E6). Difference of the two odd sums, multiplied by 0xB505 and accumulated in the reconstruction.
+name	-	-	IdctColumn::common	inferred	-	-	T3 (E6). The 0x61F8 rotation shared by the two odd differences.
+name	-	-	IdctColumn::sum	inferred	-	-	T3 (E6). The two odd sums plus the transformed first odd difference.
+name	-	-	IdctColumn::evenDifference	inferred	-	-	T3 (E6). The difference of coefficients 0 and 4.
+name	-	-	IdctColumn::evenSum	inferred	-	-	T3 (E6). The sum of coefficients 0 and 4.
+name	-	-	IdctColumn::rotation	inferred	-	-	T3 (E6). The difference of coefficients 2 and 6 multiplied by 0xB505.
+name	-	-	IdctColumn::evenPair	inferred	-	-	T3 (E6). Sum of coefficients 2 and 6 plus the even rotation.
+name	-	-	IdctColumn::even0	inferred	-	-	T3 (E6). Sum of the even coefficient pairs, combined with the outer odd result.
+name	-	-	IdctColumn::even1	inferred	-	-	T3 (E6). First even difference plus rotation, combined with the neighboring odd result.
+name	-	-	IdctColumn::even2	inferred	-	-	T3 (E6). First even difference minus rotation, combined with the inner odd result.
+name	-	-	IdctColumn::even3	inferred	-	-	T3 (E6). Difference of the even coefficient pairs, combined with the innermost odd result.
+name	-	-	IdctRow::input	inferred	-	-	T3 (E6). Eight coefficient words addressed by low consecutive offsets.
+name	-	-	IdctRow::output	inferred	-	-	T3 (E6). Eight fixed-point outputs stored with the stride appropriate to this pass.
+name	-	-	IdctRow::oddDifference0	inferred	-	-	T3 (E6). Difference of coefficient 1 and 7, multiplied by 0x14E7B before subtracting the shared rotation.
+name	-	-	IdctRow::oddDifference1	inferred	-	-	T3 (E6). Difference of coefficient 5 and 3, multiplied by 0x8A8C before adding the shared rotation.
+name	-	-	IdctRow::oddSum0	inferred	-	-	T3 (E6). Sum of coefficients 1 and 7, paired with the other odd sum.
+name	-	-	IdctRow::oddSum1	inferred	-	-	T3 (E6). Sum of coefficients 5 and 3, paired with the other odd sum.
+name	-	-	IdctRow::difference	inferred	-	-	T3 (E6). Difference of the two odd sums, multiplied by 0xB505 and accumulated in the reconstruction.
+name	-	-	IdctRow::common	inferred	-	-	T3 (E6). The 0x61F8 rotation shared by the two odd differences.
+name	-	-	IdctRow::sum	inferred	-	-	T3 (E6). The two odd sums plus the transformed first odd difference.
+name	-	-	IdctRow::evenDifference	inferred	-	-	T3 (E6). The difference of coefficients 0 and 4.
+name	-	-	IdctRow::evenSum	inferred	-	-	T3 (E6). The sum of coefficients 0 and 4.
+name	-	-	IdctRow::rotation	inferred	-	-	T3 (E6). The difference of coefficients 2 and 6 multiplied by 0xB505.
+name	-	-	IdctRow::evenPair	inferred	-	-	T3 (E6). Sum of coefficients 2 and 6 plus the even rotation.
+name	-	-	IdctRow::even0	inferred	-	-	T3 (E6). Sum of the even coefficient pairs, combined with the outer odd result.
+name	-	-	IdctRow::even1	inferred	-	-	T3 (E6). First even difference plus rotation, combined with the neighboring odd result.
+name	-	-	IdctRow::even2	inferred	-	-	T3 (E6). First even difference minus rotation, combined with the inner odd result.
+name	-	-	IdctRow::even3	inferred	-	-	T3 (E6). Difference of the even coefficient pairs, combined with the innermost odd result.
+name	-	-	idctcompute::samples	inferred	-	-	T3 (E6). Destination held in r29 across all transform calls, advanced separately for each row.
+name	-	-	idctcompute::stride	inferred	-	-	T3 (E6). The stride in samples is held in r30 and multiplied by 4 for byte addressing.
+name	-	-	REF_decode__FPvPCvPi::destination	inferred	-	-	T3 (E6). Mapped output pointer r3, advanced per emitted byte.
+name	-	-	REF_decode__FPvPCvPi::source	inferred	-	-	T3 (E6). Mapped const input r4, retained to calculate the consumed size.
+name	-	-	REF_decode__FPvPCvPi::packedSize	inferred	-	-	T3 (E6). Optional mapped r5 pointer, checked for null before the consumed size store.
+name	-	-	REF_decode__FPvPCvPi::start	inferred	-	-	T3 (E6). The original byte cursor value, used to measure bytes consumed.
+name	-	-	REF_decode__FPvPCvPi::input	inferred	-	-	T3 (E6). The working packed byte cursor, advanced for headers, opcodes and literal bytes.
+name	-	-	REF_decode__FPvPCvPi::output	inferred	-	-	T3 (E6). The working output pointer, also the base of overlapping back-references.
+name	-	-	REF_decode__FPvPCvPi::decodedSize	inferred	-	-	T3 (E6). Expanded size read in 24-bit or 32-bit form and returned in r3.
+name	-	-	REF_decode__FPvPCvPi::flags	inferred	-	-	T3 (E6). Big-endian two-byte header at 0x80401934-0x80401944.
+name	-	-	REF_decode__FPvPCvPi::control	inferred	-	-	T3 (E6). Opcode byte that chooses the literal and back-reference length fields.
+name	-	-	REF_decode__FPvPCvPi::offset	inferred	-	-	T3 (E6). Low byte of the short back-reference distance.
+name	-	-	REF_decode__FPvPCvPi::literals	inferred	-	-	T3 (E6). Number of literal input bytes copied by each opcode.
+name	-	-	REF_decode__FPvPCvPi::match	inferred	-	-	T3 (E6). The existing output position supplying the back-reference bytes.
+name	-	-	REF_decode__FPvPCvPi::length	inferred	-	-	T3 (E6). Number of back-reference bytes produced by the current opcode.
+name	-	-	REF_decode__FPvPCvPi::high	inferred	-	-	T3 (E6). The operand byte contributing high offset bits in the longer command forms.
+name	-	-	REF_decode__FPvPCvPi::low	inferred	-	-	T3 (E6). The operand byte contributing low offset bits in the longer command forms.
+name	-	-	REF_decode__FPvPCvPi::count	inferred	-	-	T3 (E6). The extra operand byte contributing the largest back-reference count.
+name	-	-	VP6_CODEC_INTERNAL::operator new::size	inferred	-	-	T3 (E6). The derived codec size forwarded to the movie host allocator.
+name	-	-	MAD_CODEC_INTERNAL::operator new::size	inferred	-	-	T3 (E6). The derived codec size forwarded to the movie host allocator.
+name	-	-	VP6_FRAME::operator delete::pointer	inferred	-	-	T3 (E6). Original frame address supplied to the host free callback.
+name	-	-	MAD_FRAME::operator delete::pointer	inferred	-	-	T3 (E6). Original frame address supplied to the host free callback.
+name	-	-	RCMP::FRAME_LINK::Remove::next	inferred	-	-	T3 (E6). Successor of the currently linked node.
+name	-	-	RCMP::FRAME_LINK::Remove::previous	inferred	-	-	T3 (E6). Predecessor of the currently linked node.
+name	-	-	RCMP::FRAME_LIST::Append::link	inferred	-	-	T3 (E6). New tail link received after conversion from the frame.
+name	-	-	RCMP::FRAME_LIST::Append::previous	inferred	-	-	T3 (E6). Former tail of the list, including the sentinel when empty.
+source-form	0x8038E468	0x8038E534	rate-first elapsed tick multiplication in src/rcmp/avplayer.cpp	inferred	-	-	The elapsed-first expression scored 95.29412% and emitted mulhwu/mullw with the speed and elapsed operands in a different order. The equivalent rate-first expression preserves the clock arithmetic and reproduces the target's register allocation and scheduling.
+source-form	0x8038F278	0x8038F414	successful acquisition branch and tail insertion in src/rcmp/rcmp_vp6_codec.cpp and src/rcmp/rcmpbase.h	inferred	-	-	The empty-first form put the diagnostic ahead of the success instructions and gave 75.6% of raw instructions in GetFrameFromList. Writing the successful branch first puts the diagnostic at the end. Setting the new tail's previous pointer before its next pointer makes GCC schedule the target pointer store order. Reversing just those two assignments swapped their scheduled stores and gave 99.5% objdiff in ReleaseFrame.
+source-form	0x80390020	0x803901C8	successful acquisition branch and tail insertion in src/rcmp/rcmp_mad_codec.cpp and src/rcmp/rcmpbase.h	inferred	-	-	The empty-first drafts put each diagnostic ahead of the acquire path. The successful branch first puts the existing diagnostic after the used-list insertion. Tail insertion uses the same pointer update order as VP6. The earlier next-pointer-before-previous source produced reversed stores and scored 99.5% objdiff in MAD ReleaseFrame.
+source-form	0x8038ED2C	0x8038ED98	detached-link initialization order in src/rcmp/rcmp_vp6_codec.cpp	inferred	-	-	The previous-first source compiled its two independent pointer stores in the opposite order and scored 99.92593%. Writing next then previous keeps the same detached state and schedules the two stores in the target order.
+source-form	0x8038F884	0x8038F8FC	detached-link initialization order in src/rcmp/rcmp_mad_codec.cpp	inferred	-	-	The previous-first source compiled its two independent pointer stores in the opposite order and scored 99.933334%. Writing next then previous keeps the same detached state and schedules the two stores in the target order.
+source-form	0x803905A0	0x803908EC	explicit inner rows in src/rcmp/maddec.cpp	inferred	-	-	The nested column-loop trial emitted 16 versus 23 raw instructions for dcblock, 20 versus 38 for each prediction loader, 22 versus 72 for setluma and 22 versus 40 for setchroma. Each target has one counted row loop and straight-line pixel operations across its fixed block width. Explicit rows give this layout and use identical source structure in both planes.
+source-form	0x80391194	0x803912F8	explicit column and row passes in src/rcmp/madidct.cpp	inferred	-	-	Two fixed-bound for loops compiled to 35 raw instructions against the target's 89. The target has eight direct calls per pass, with each input address and output stride visible. Listing those calls exposes the small fixed transform and yields the actual dispatch sequence.
