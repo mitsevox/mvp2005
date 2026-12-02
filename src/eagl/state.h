@@ -230,6 +230,9 @@ class GeoPrimState {
 public:
     GeoPrimStateExtension EXTENSION_OBJ;
 
+    static VerbosityControl sVerbosityControl;
+    static const int DEFAULT_BASE_VERBOSITY;
+
     GeoPrimState();
     ~GeoPrimState();
 

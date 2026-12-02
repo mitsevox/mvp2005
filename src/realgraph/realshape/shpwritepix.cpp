@@ -1,6 +1,6 @@
 #include "realgraph/realshape/shape.h"
 
-// Writes one pixel and preserves the other nibble in packed 4-bit textures.
+// The caller supplies a nibble-sized value for packed 4-bit textures.
 extern "C" void SHAPE_writepixel(SHAPE* shape, int x, int y, int mip, unsigned int pixel) {
     if (x >= 0 && x < shape->width && y >= 0 && y < shape->height &&
         mip >= 0 && mip <= (int)shape->mipmaps) {
