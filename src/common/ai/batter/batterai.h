@@ -94,7 +94,7 @@ public:
     // Unknown; the runner watch passes a runner and the base it reached (0x801D869C).
     void Unk801D869C(cPlayer* runner, int base);
     bool IsRunnerAdvancingBase(cPlayer* runner);
-    int HasTargetBase();
+    int HasNoTargetBase();
 };
 
 // The batter's AI, made by the AI manager (0x2E4 bytes, vtable 0x806606E0). It runs the CPU
@@ -185,7 +185,7 @@ public:
     COORD3 Unk801CEA90(int i);
     int Unk801CEADC();
     void Unk801D0288();
-    int HasBatterPad();
+    int HasNoBatterPad();
     int IsSwingInputActive();
     void RotatePoint(COORD3& point, const COORD3& axis, float degrees);
     void UpdateUnk150();

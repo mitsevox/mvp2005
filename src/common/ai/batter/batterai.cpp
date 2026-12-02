@@ -143,14 +143,14 @@ bool cBatterAI::IsOtherBatterKind() {
     return false;
 }
 
-// The batting side has a controller assignment.
-int cBatterAI::HasBatterPad() {
-    return mScene->Unk801A2034(3) != (cScenePad*)-1;
+// The batting side has no controller assignment.
+int cBatterAI::HasNoBatterPad() {
+    return mScene->Unk801A2034(3) == (cScenePad*)-1;
 }
 
-// In the controller path the CPU timing window governs the swing input.
+// Uses the CPU timing window when no controller is assigned to the batting side.
 int cBatterAI::IsSwingInputActive() {
-    if (!HasBatterPad())
+    if (!HasNoBatterPad())
         return mScene->Unk801A2034(3)->Unk802D7DB4(0xBA) ? 1 : 0;
     return mCPU.Unk801D5974();
 }

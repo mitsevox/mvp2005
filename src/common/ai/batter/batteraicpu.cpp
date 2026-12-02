@@ -488,14 +488,14 @@ void cBatterAIUnkE0::Unk801D865C()
         mUnk2C = batter->mTargetBase;
 }
 
-// Checks the batter's pending destination during the active running state.
-int cBatterAIUnkE0::HasTargetBase()
+// Checks for an unassigned destination during the active running state.
+int cBatterAIUnkE0::HasNoTargetBase()
 {
     int result = 0;
     if (mUnk18 == 1) {
         cPlayerPart58C& movement = *mScene->GetCurrentBatter();
         if (movement.mFlag04_2)
-            result = movement.mTargetBase != -1;
+            result = movement.mTargetBase == -1;
     }
     return result;
 }
