@@ -1,6 +1,7 @@
 // Stores movement choices for the animation goal built at action +0x18. The file name and
 // file edges are provisional. These routines sit together after the goal setup at 0x8028B13C.
 #include "common/animation/movegoal.h"
+#include "common/animation/movementgoal.h"
 
 // Copies a destination onto the field plane for later movement selection.
 cMoveGoal* cMoveGoal::SetDestination(COORD3 destination) {
@@ -106,5 +107,13 @@ void cMoveGoal::SetUnk70WithFlag19(float value) {
 // Carries the fielding task's word into movement mode 20.
 cMoveGoal* cMoveGoal::SetUnk78(int value) {
     mUnk78 = value;
+    return this;
+}
+
+// Supplies the same motion override to both this goal and the embedded movement request.
+cMoveGoal* cMoveGoal::SetUnk74(float value) {
+    mFlags |= 0x20000000;
+    mUnk74 = value;
+    mMovement->SetUnk80(value);
     return this;
 }
