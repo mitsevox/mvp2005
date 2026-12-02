@@ -2,7 +2,6 @@
 // The alignment records and fielder selection code sit between the last reference to this file's
 // path (0x801E1518) and the first reference to liveplayai.cpp (0x801F1260). The boundary is provisional.
 #include "common/ai/fielder/fielderaiprivate.h"
-#include "common/ai/fielder/fieldercoords.h"
 
 cInfieldStrategyCoords::cInfieldStrategyCoords() : cTunables(0xDA07F2A0)
 {
