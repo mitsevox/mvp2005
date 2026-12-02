@@ -447,6 +447,9 @@ eagl/fonteagl.cpp:
 eagl/irradiance.cpp:
 	.text       start:0x803E47E8 end:0x803E4844
 
+eagl/singledraw.cpp:
+	.text       start:0x803E4964 end:0x803E6FB8
+
 eagl/printmessage.cpp:
 	.text       start:0x803E7320 end:0x803E73F4
 

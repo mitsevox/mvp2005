@@ -200,6 +200,22 @@ back as inlining candidates: at the end of the file, in the order they are defin
 written functions are exact under `-O3 -G0`; under `-O2 -G0` ResetToDefault is 51.4% and the
 copies come out in source order instead.
 
+**EAGL singledraw.cpp (2026-12-02):** both queue constructors and destructors inline
+DrawArray's lifetime operations, both InternalFlush bodies inline DrawArray::Draw, and
+DrawTextured::SetTexture inlines InternalFlush and SetVar's name lookup. The original retains
+out-of-line entries for these routines. Explicitly marking Draw inline in the same translation
+unit dropped its out-of-line copy. ProDG 3.9.3, objdiff 3.6.1, same whole source for all profiles
+on GV4E69-rev0 (23 recovered bodies, 31 target functions):
+
+| Flags | Exact functions | Exact code bytes |
+| --- | ---: | ---: |
+| `-O3 -G0` (`cflags_eagl_inline`) | 21 | 3,580 |
+| `-O2 -G0 -finline-functions` | 21 | 3,580 |
+| `-O2 -G0` (`cflags_eagl`) | 14 | 1,768 |
+
+The two automatic inlining profiles produced byte-identical objects from the same source
+path. Both retain the calls to SetUpGeoPrim and the indexed SetVar overload, as in the target.
+
 GCC's pass dumps help find why a function differs: `tools/prodg_cc.py` passes `-dr -dc -dN -dS -dg
 -dR` through (initial RTL, combine, regmove, first scheduling, allocation, second scheduling) and
 the object comes out byte-identical. They showed why SetPerspective needed `DegToRad` inlined:
