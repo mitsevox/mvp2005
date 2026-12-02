@@ -1,8 +1,8 @@
 // base.h: small types every EAGL class uses. The file name is ours. Layouts are EA's, from the
 // DWARF in the disc's libmatd.a (InstanceCrowd.o .debug offsets; all 25 objects agree). Left out:
-// the inline members whose bodies that DWARF does not record (VerbosityControl's constructors and
-// Get/Set/ResetClassBaseVerbosity, Colour's other constructors, assignment and conversion, the
-// operator new and delete overloads).
+// the remaining inline members whose bodies that DWARF does not record (VerbosityControl's default
+// constructor and Get/Set/ResetClassBaseVerbosity, Colour's other constructors, assignment and
+// conversion, the operator new and delete overloads).
 #ifndef EAGL_BASE_H
 #define EAGL_BASE_H
 
@@ -16,6 +16,11 @@ public:
     int mInitialized;          // 0x8
 
     static const int sUninitializedVerbosity;
+
+    // Starts the class log at its default verbosity.
+    VerbosityControl(int defaultBaseVerbosity)
+        : mBaseVerbosity(defaultBaseVerbosity), mDefaultBaseVerbosity(defaultBaseVerbosity), mInitialized(1) {
+    }
 };
 
 // A packed colour (0x2C93).
