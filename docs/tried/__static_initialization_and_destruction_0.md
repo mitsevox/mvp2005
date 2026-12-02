@@ -1,0 +1,15 @@
+# Profiler initialization and destruction (0x803E2E18)
+
+GV4E69-rev0, `profiler_cmn.cpp`, ProDG 3.9.3, `-O2 -G0`. The helper is
+emitted by the compiler from the two static regions and the root timer.
+Creating the regions via their inlined constructors and using the
+separately defined timer constructor and destructor yields 64.9635% in
+objdiff. The registration wrappers at 0x803E3228 and 0x803E3254 both match.
+
+The target initializes the regions in the helper and embeds the root
+timer's constructor and destructor there as well. The current build calls
+those two timer functions out of line. Explicitly inlining the section
+start and close methods in the preceding timing experiment moved their
+standalone copies into linkonce sections. The scoped timer functions here
+remain ordinary compiled definitions. Establishing the original inlining
+arrangement and the layout of the startup stores is still open.
