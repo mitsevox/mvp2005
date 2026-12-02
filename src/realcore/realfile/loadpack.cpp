@@ -3,12 +3,11 @@
 #include "filesys.h"
 
 #include "dolphin/os.h"
+#include "realcore/realcodec/refpack.h"
 #include "realcore/realmem.h"
 
 extern "C" {
 void* FILE_loadsizez(const char* filename, int* size, int flags);
-int unpacksizez(const void* source);
-int unpackz(const void* source, void* destination);
 
 // Loads and unpacks a compressed file, flushing the unpacked bytes for device use.
 void* FILE_loadpackz(const char* filename, int flags) {
