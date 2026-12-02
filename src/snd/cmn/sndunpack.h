@@ -28,7 +28,8 @@ struct UNPACKINITPARAMS {
     unsigned int loopStart;
     unsigned int loopEnd;
     int unpack;
-    char pad1C[12]; // Parameters unused by the PCM initializers.
+    int voice;
+    char pad20[8]; // Parameters unused by the PCM initializers.
     UNPACKGETFRAME getFrame;
 };
 
@@ -48,6 +49,18 @@ struct PCMUNPACKLFSTATE {
     unsigned int loopStart;
     unsigned int loopEnd;
     int unpack;
+};
+
+// Packet PCM state, with the 0x34-byte size registered by MIXI_initunpack16.
+struct PCMUNPACKPFSTATE {
+    SNDFILTERLINK link;
+    const short *samples;
+    int frames;
+    int frame;
+    int packet;
+    int framesUsed;
+    unsigned char unpack;
+    unsigned char channel;
 };
 
 struct MTUNPACKFSTATE {
@@ -96,10 +109,12 @@ struct XAUNPACKPFSTATE {
 typedef void (*UNPACKINIT)(void *, UNPACKINITPARAMS *);
 
 // The three MIXI_initunpack routines populate callback and state-size arrays.
-// Only the part written by those registrars is modeled.
+// Only the registration arrays and the PCM conversion callback are modeled.
 struct MIXUNPACKREGISTRY {
     UNPACKINIT unpackInit[18];
     int unpackStateSize[18];
+    char pad90[0x154]; // Mixer fields unused by the PCM unpacker.
+    void (*decode16)(int, const short *, float *);
 };
 
 extern MIXUNPACKREGISTRY lbl_806AA2D4;
@@ -116,5 +131,6 @@ void SFILTER_unpackxapfinit(void *state, UNPACKINITPARAMS *params);
 
 int SFILTER_unpackf(void *state, int count, void *input, void *output, int channels);
 int SFILTER_unpacklf(void *state, int count, void *input, void *output, int channels);
+int SFILTER_unpackpf(void *state, int count, void *input, void *output, int channels);
 
 #endif

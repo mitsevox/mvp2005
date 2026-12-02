@@ -53,6 +53,8 @@ public:
 class CODEC {
 public:
     virtual ~CODEC();
+    // Codecs use the movie host's allocator for their own storage.
+    void operator delete(void* ptr) { rcmp_sys.mFree(ptr); }
     virtual int Init(DECODER* decoder, CHUNK* chunk) = 0;
     virtual FRAME* GetFrame(unsigned int frameNumber) = 0;
     virtual unsigned int GetCurrentFrameNumber() = 0;
