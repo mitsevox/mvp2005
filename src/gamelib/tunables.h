@@ -60,6 +60,11 @@ protected:
     // ("splinedata" for a curve, "a" for an animation list); format describes it, or is 0 (a
     // curve's two axes with their ranges: "Bias,0,1,Rating,0,1").
     void AddParsable(const char* kind, const char* name, cParsable* value, const char* format);
+
+private:
+    // Shared registration entry for the typed Add calls.
+    void AddMember(int type, const char* kind, const char* name, void* value,
+                   const char* options, const char* def, int length);
 };
 
 // The game's list of tuning records, found by type id and name.
