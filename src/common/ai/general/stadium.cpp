@@ -1,5 +1,5 @@
 // The ballpark actor, its lighting, and the names of the stadium assets.
-// EA's stadium.cpp path is anchored by the asserts at 0x80182590 and 0x801829FC.
+// Retail calls to Random at 0x80182600 and 0x80182A98 carry the stadium.cpp path.
 // The inner source placement of the lighting and asset helpers is provisional.
 #include "common/ai/general/stadium.h"
 #include <string.h>

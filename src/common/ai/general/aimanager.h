@@ -14,6 +14,7 @@ public:
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
+    // Inherited tuning hook. The original parameter list is unresolved.
     virtual void Slot8();
 
     static cEmotionMixer* Find(unsigned int nameHash);

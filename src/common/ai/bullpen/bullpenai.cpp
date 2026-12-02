@@ -1,6 +1,6 @@
-// Bullpen play and its pitcher/catcher pairs. Retail asserts at 0x80177C74 and 0x80177F2C
-// name the original bullpenai.cpp. Placement in ai_all follows those asserts and the 0x8065FCF0
-// role vtable. The edge with benchai.cpp remains provisional.
+// Bullpen play and its pitcher/catcher pairs. Retail calls to Random at 0x80177CEC and
+// 0x80177FA4 carry the bullpenai.cpp path. The 0x8065FCF0 role vtable also anchors this family
+// in ai_all. The edge with benchai.cpp remains provisional.
 #include "common/ai/bullpen/bullpenai.h"
 
 #include "common/animation/sceneobject.h"

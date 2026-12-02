@@ -1,5 +1,5 @@
 // The AI manager coordinates the role AIs and holds the shared state for play events.
-// EA's aimanager.cpp path is anchored by the asserts at 0x8017CD04 and 0x8017D378.
+// Retail calls to Random at 0x8017CDB4 and 0x8017D444 carry the aimanager.cpp path.
 // The event helpers' placement in the original source is provisional.
 #include "common/ai/scenes/scene.h"
 #include "common/ai/pitcher/pitcherai.h"
@@ -74,11 +74,6 @@ cEmotionMixer* cEmotionMixer::Find(unsigned int nameHash)
 cTunables* cEmotionMixer::Create()
 {
     return new (gMainHeap) cEmotionMixer;
-}
-
-// Leaves the mixer settings intact when the tuning system calls this hook.
-void cEmotionMixer::Slot8()
-{
 }
 
 // Enrolls the record under the skill tuning type.
