@@ -43,7 +43,8 @@ establish its boundaries. Types and fields likewise need their own evidence.
 
 Edge claims other than `-` belong to `function`, `data`, `unit`, `assembly` and `linker` rows. `exact` means evidence establishes that edge. `provisional` means a candidate edge still needs
 confirmation. `open` marks an anchor with the true start at or before it, or the true end at or after it.
-Use `-` where no edge is claimed. A `unit-anchor` identifies evidence of a source path, not a unit's extent
+Use `-` where no edge is claimed. Two `unit` rows that meet share one edge and grade it alike
+(`tools/evidence.py check`). A `unit-anchor` identifies evidence of a source path, not a unit's extent
 or ownership of neighboring functions.
 
 Evidence must be usable by another contributor: identify target addresses and observations, or a
