@@ -16,6 +16,7 @@ class	cPitcherAIUnk440	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnk734	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnkEntry	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnkList	src/common/ai/pitcher/pitcherai.h
+class	cPlayerChoice628	src/common/ai/player/player.h
 class	cPlayerNode618	src/common/animation/chooser.h
 class	cPlayerPart580	src/common/ai/player/player.h
 class	cPlayerPart58C	src/common/ai/player/player.h
@@ -88,6 +89,7 @@ symbol	Unk80178944__12cBullpenPair	0x80178944
 symbol	Unk80179114__8cBenchAIi	0x80179114
 symbol	Unk8017915C__8cBenchAIi	0x8017915C
 symbol	Slot8__13cEmotionMixer	0x8017F424
+symbol	ClientSlot5__8cStadium	0x8018255C
 symbol	ClientSlot5__10cBallActor	0x801873A4
 symbol	SetUnk4B8__10cBallActorifff	0x80187D20
 symbol	SetUnk4B0__10cBallActorf	0x80188698
@@ -113,7 +115,6 @@ symbol	Unk8018D254__10cBallActor	0x8018D254
 symbol	Unk8018D894__10cBallActorfi	0x8018D894
 symbol	Unk8018E4CC__10cBallActor	0x8018E4CC
 symbol	Unk8018E8C4__10cBallActor	0x8018E8C4
-symbol	Unk8018EA18__10cBallActor	0x8018EA18
 symbol	Unk8018EB14__10cBallActor	0x8018EB14
 symbol	Unk8018ED00__10cBallActor	0x8018ED00
 symbol	SetUnk394__10cBallActori	0x80190F04
@@ -129,6 +130,7 @@ symbol	Unk8019601C__11cBallFlightf	0x8019601C
 symbol	Unk801965CC__11cBallFlightRC6COORD3ifff	0x801965CC
 symbol	ClientSlot5__9cBatActor	0x80199158
 symbol	ClientSlot5__16cBatPhysicsActor	0x8019B184
+symbol	Unk801A2400__6cScene	0x801A2400
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
 symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
 symbol	Unk801C0478__Fv	0x801C0478
@@ -298,6 +300,8 @@ symbol	CheckUnk7C__16cPitcherAIUnk440Pi	0x8023A7C4
 symbol	ClearUnk0__16cPitcherAIUnk440	0x8023A7E8
 symbol	Unk8023A7F4__16cPitcherAIUnk440	0x8023A7F4
 symbol	Unk8023EB80__7cPlayeri	0x8023EB80
+symbol	Unk8023ECD4__7cPlayeriP6COORD3	0x8023ECD4
+symbol	Unk8023F298__7cPlayer	0x8023F298
 symbol	Unk80242E28__7cPlayerf	0x80242E28
 symbol	Unk80243944__7cPlayer	0x80243944
 symbol	Unk8024394C__7cPlayer	0x8024394C
@@ -349,6 +353,12 @@ symbol	Unk80255058__14cPlayerPart58C	0x80255058
 symbol	GetUnk0CWithWindow__14cPlayerPart58C	0x802555EC
 symbol	GetUnk14WithWindow__14cPlayerPart58C	0x80255754
 symbol	GetUnk18WithWindow__14cPlayerPart58C	0x802558E0
+symbol	SetUnk658__7cPlayerP13cPlayerUnk658	0x80256990
+symbol	GetUnkA08__7cPlayer	0x80256A88
+symbol	GetUnk6D4__7cPlayeri	0x80256B2C
+symbol	SetUnk6D4__7cPlayerif	0x80256B3C
+symbol	IsUnk71CPositive__7cPlayer	0x80256BE4
+symbol	Unk80256EBC__7cPlayer	0x80256EBC
 symbol	Slot8__19cThrowMeterTunables	0x80256F40
 symbol	Unk802570E0__9cRunnerAI	0x802570E0
 symbol	Unk80257DFC__9cRunnerAIP7cPlayerb	0x80257DFC

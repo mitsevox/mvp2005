@@ -1,9 +1,11 @@
 # cBallState::FindPreviousEvent (0x80193828)
 
-The direct reverse indexed scan measures **76.95% in the combined objdiff**. It starts
+The first direct reverse indexed scan measured **76.95% in the combined objdiff**. It starts
 with the last occupied slot and returns its address only on ordered greater-than of
 query time over the stored timestamp. Equal and unordered comparisons continue the scan.
 
-The compiler's pointer induction and branch layout differ from the target's separate
-loop bound and byte offset. The source keeps the signed reverse index so the empty
-table never forms a pointer before the first element.
+Using the state entry table directly and binding the current entry gives
+**99.55%** with the target's loop bound and byte offset. The only remaining
+difference is the operand order of the index and base addition. The signed
+reverse index expresses the empty-table case without a pointer before the first
+element.

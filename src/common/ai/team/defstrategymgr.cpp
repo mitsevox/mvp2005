@@ -2,6 +2,58 @@
 // the scene and defense substitution routines and supply the fielder's alignment choices.
 #include "common/ai/team/defstrategymgr.h"
 
+#include "common/ai/scenes/scene.h"
+
+// Initializes the defensive choices before the teams take the field.
+cDefStrategyMgr::cDefStrategyMgr(cAIManager* manager, cScene* scene)
+    : cTeamAI(manager, scene) {
+    Init();
+}
+
+// The strategy holds only settings for its teams.
+cDefStrategyMgr::~cDefStrategyMgr() {}
+
+// Establishes default defensive choices for both clubs at game setup.
+void cDefStrategyMgr::Init() {
+    Reset(1);
+}
+
+// Restores the four standard alignment choices for both sides.
+void cDefStrategyMgr::Update() {
+    ApplyStandardAlignments();
+}
+
+// Starts the strategy again with the same defaults as a new game.
+void cDefStrategyMgr::Restart() {
+    Init();
+}
+
+// Starts a play with defaults for the currently automated teams.
+void cDefStrategyMgr::ResetForPlay() {
+    Reset(0);
+}
+
+// Removes any coverage mode or base selection left by the previous play.
+void cDefStrategyMgr::ClearCoverageOverrideForPlay() {
+    ResetCoverageOverride();
+}
+
+// Clears the computed strategy and jobs for the next defensive play.
+void cDefStrategyMgr::ResetForDefensivePlay() {
+    Reset(0);
+}
+
+// Recomputes both teams' alignment choices when the live setup changes.
+void cDefStrategyMgr::RefreshDefaultAlignments() {
+    SetDefaultAlignments(1);
+}
+
+// Applies changes to coverage after the alignment change has been considered.
+void cDefStrategyMgr::UpdateForPlay() {
+    DetectAlignmentChanges();
+    UpdateCoverageOverride();
+}
+
 // Leaves the chosen alignment in place unless the team uses the automatic setting.
 int cDefStrategyMgr::ResolveInfieldAlignment(int alignment) {
     if (alignment == 1)
@@ -53,6 +105,67 @@ void cDefStrategyMgr::SetOutfieldDepth(int side, int depth) {
     mOutfieldDepths[side] = depth;
 }
 
+// Holds the fielder's requested base until the next coverage update.
+void cDefStrategyMgr::SetCoverageOverride(int enabled, int base) {
+    mCoverageOverride = enabled;
+    mOverrideBase = base;
+}
+
+// Timestamps a new request before the coverage update can apply it.
+void cDefStrategyMgr::SetCoverageMode(int mode) {
+    if (mRequestedCoverageMode != mode) {
+        mRequestedCoverageMode = mode;
+        mCoverageModeTime = mScene->mFrameCount * (1.0f / 60.0f);
+    }
+}
+
+// Supplies the field-position slot assigned to cover the requested base.
+int cDefStrategyMgr::GetCoverageFielder(int base) {
+    int position = 0;
+    switch (base) {
+    case 0: position = 2; break;
+    case 1: position = GetMiddleCoverageFielder(); break;
+    case 2: position = 4; break;
+    case 3: position = 1; break;
+    }
+    return position;
+}
+
+// Returns a coverage index only for positions assigned to a base.
+int cDefStrategyMgr::GetCoverageJobIndex(int position) {
+    int base = -1;
+    switch (position) {
+    case 1: base = 3; break;
+    case 2: base = 0; break;
+    case 3:
+    case 5:
+        if (GetMiddleCoverageFielder() == position)
+            base = 1;
+        break;
+    case 4: base = 2; break;
+    }
+    return base;
+}
+
+// Refreshes team alignment defaults and clears any active defensive assignments.
+void cDefStrategyMgr::Reset(int allTeams) {
+    SetDefaultAlignments(allTeams);
+    ClearAlignments();
+    ClearBaseCoverageJobs();
+    SetAllInfieldJobs(0);
+    ResetCoverageOverride();
+}
+
+// Starts both sides in the regular infield and outfield setup.
+void cDefStrategyMgr::ApplyStandardAlignments() {
+    for (int side = 0; side < 2; ++side) {
+        mInfieldAlignments[side] = 2;
+        mOutfieldAlignments[side] = 2;
+        mInfieldOverrides[side] = 2;
+        mOutfieldDepths[side] = 2;
+    }
+}
+
 // Starts the next strategy with neither computed choices nor previous choices.
 void cDefStrategyMgr::ClearAlignments() {
     mDefaultInfield = 0;
@@ -71,7 +184,37 @@ void cDefStrategyMgr::SetAllInfieldJobs(int job) {
         mInfieldJobs[position] = job;
 }
 
+// Clears the coverage job for each of the three bases.
+void cDefStrategyMgr::ClearBaseCoverageJobs() {
+    for (int base = 0; base < 3; ++base)
+        mBaseCoverageJobs[base] = 0;
+}
+
 // The defensive assignment code uses this setting when it chooses who covers a base.
 int cDefStrategyMgr::GetBaseCoverageJob(int base) {
     return mBaseCoverageJobs[base];
+}
+
+// Restores the coverage state before any override or mode request.
+void cDefStrategyMgr::ResetCoverageOverride() {
+    mRequestedCoverageMode = 0;
+    mCoverageBase = -1;
+    mCoverageModeTime = 0.0f;
+    mCoverageMode = 0;
+    mCoverageOverride = 0;
+    mOverrideBase = -1;
+}
+
+// A manual base selection takes effect immediately. Other changes wait a fifth of a second.
+void cDefStrategyMgr::UpdateCoverageOverride() {
+    const float delay = 0.2f;
+    float time = mScene->mFrameCount * (1.0f / 60.0f);
+    if (mCoverageOverride == 1) {
+        mCoverageMode = mCoverageOverride;
+        mCoverageBase = mOverrideBase;
+    } else {
+        if (mCoverageMode != mRequestedCoverageMode && time > mCoverageModeTime + delay)
+            mCoverageMode = mRequestedCoverageMode;
+        mCoverageBase = -1;
+    }
 }

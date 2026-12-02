@@ -23,9 +23,12 @@ protected:
     virtual void ResetLineupChanges();
     void ClearLineupChanges();
 
+    int mUnkC;   // 0x0C cleared with the lineup changes
+    int mUnk10;  // 0x10 cleared with the lineup changes
+
 private:
     friend class cSubstitutionCandidates;
-    char mPadC[0x50];  // 0x0C fields for lineup handling, remaining layout unknown
+    char mPad14[0x48];  // 0x14 lineup-change records, remaining layout unknown
 };
 
 // The offensive substitution role, allocated beside the defensive role by the AI manager.

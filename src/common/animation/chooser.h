@@ -110,6 +110,7 @@ class cPlayerNode618 : public cLibNode {
 public:
     // Current heading in radians for chooser comparisons.
     float GetHeading();
+    void SetHeading(float heading);
     // The previous animation slot's kind, or 0 for an empty slot.
     unsigned int GetPreviousAnimationKind();
 
