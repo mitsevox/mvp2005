@@ -4912,7 +4912,7 @@ name	-	-	gaussian::distance	inferred	-	-	T3 (E6). 0x80396328: Difference f3-f2 a
 name	-	-	gaussian::weight	inferred	-	-	T3 (E6). 0x80396328: Exponential returned from exp at 0x80396358.
 name	-	-	gaussian::normalization	inferred	-	-	T3 (E6). 0x80396328: Reciprocal of sigma times the square root at 0x80396378.
 type	-	-	POSTPROC_INSTANCE	inferred	-	-	T3 (E6). In-progress name for the state first argument to the mapped postproc API; 0x80396224 and 0x8039623C allocate and clear 0xC8 bytes. The named fields follow the generated accesses; the retail DWARF archive had no corresponding layout.
-field	-	-	POSTPROC_INSTANCE::unknown_00	inferred	-	-	T3 (E6). 0x00..0x0B precedes the +0x0C frame quantizer; the submitted functions do not access it.
+field	-	-	POSTPROC_INSTANCE::unknown_04	inferred	-	-	T3 (E6). +0x04 lies between the version and filter level stored at 0x80396644–0x80396648. The scoped routines leave this word opaque.
 field	-	-	POSTPROC_INSTANCE::frameQIndex	inferred	-	-	T3 (E6). +0x0C, stored from the frame caller at 0x8039664C and copied to coded fragments at 0x8039630C.
 field	-	-	POSTPROC_INSTANCE::unknown_10	inferred	-	-	T3 (E6). 0x10..0x17 precedes the descriptor pointer; the submitted functions do not access it.
 field	-	-	POSTPROC_INSTANCE::fragmentInfo	inferred	-	-	T3 (E6). +0x18, loaded at 0x803962F0 as the base of a byte fetch at 0x803962FC; 0x80396638 installs the caller's pointer.
@@ -4920,7 +4920,6 @@ field	-	-	POSTPROC_INSTANCE::fragmentInfoStride	inferred	-	-	T3 (E6). +0x1C, mul
 field	-	-	POSTPROC_INSTANCE::codedMask	inferred	-	-	T3 (E6). +0x20, the word ANDed with the fragment byte at 0x80396300.
 field	-	-	POSTPROC_INSTANCE::fragmentQIndex	inferred	-	-	T3 (E6). +0x24, pointer used by the per-fragment word store at 0x80396308–0x8039630C.
 field	-	-	POSTPROC_INSTANCE::config.interlaced	inferred	-	-	T3 (E6). +0x6C, set at 0x803962BC, gated before deinterlacing at 0x803966AC.
-field	-	-	POSTPROC_INSTANCE::unknown_70	inferred	-	-	T3 (E6). 0x70..0x8B precedes the fragment count at +0x8C; the submitted functions do not access it.
 field	-	-	POSTPROC_INSTANCE::fragmentCount	inferred	-	-	T3 (E6). +0x8C is the unsigned loop bound at 0x803962E0 and 0x8039631C. Produced from luma and chroma fragment counts at 0x803961D0–0x803961E0.
 field	-	-	POSTPROC_INSTANCE::deInterlace	inferred	-	-	T3 (E6). +0xC0, written by SetDeInterlaceMode and checked at 0x803966B8.
 field	-	-	POSTPROC_INSTANCE::addNoise	inferred	-	-	T3 (E6). +0xC4, written by SetAddNoiseMode and defaulted to 1 at 0x80396254–0x8039625C.
@@ -5659,7 +5658,7 @@ name	-	-	LastVerticalBand_3_5_Scale_C::c	inferred	-	-	T3 (E6). 0x803A04BC: Input
 type	-	-	PB_INSTANCE	inferred	-	-	T3 (E6). In-progress playback instance from the VP6_CreatePBInstance and VP6_DeletePBInstance pair. 0x80395C94 establishes the complete 0x4954-byte allocation, whereas this declaration covers only the fields accessed through +0x298. The retail DWARF covers render objects and supplies no decoder layout.
 field	-	-	PB_INSTANCE::unknown_000	inferred	-	-	T3 (E6). 0x000..0x13B precedes the quantizer address used at 0x80395C30. These routines use no fields here.
 field	-	-	PB_INSTANCE::quantizer	inferred	-	-	T3 (E6). +0x13C is passed as a QUANTIZER ** to VP6_DeleteQuantizer at 0x80395C30–0x80395C34.
-field	-	-	PB_INSTANCE::unknown_140	inferred	-	-	T3 (E6). 0x140..0x263 falls between the quantizer slot and the first view read or cleared by these routines.
+field	-	-	PB_INSTANCE::unknown_140	inferred	-	-	T3 (E6). +0x140..+0x147 lies between the quantizer pointer at +0x13C and the per-block word table at +0x148. This interval remains opaque.
 field	-	-	PB_INSTANCE::unknownBuffer264	inferred	-	-	T3 (E6). +0x264 is cleared at 0x80395AFC. Its precise buffer role is unresolved.
 field	-	-	PB_INSTANCE::unknownBuffer264Allocation	inferred	-	-	T3 (E6). +0x268 is a releasable pointer at 0x80395AE8–0x80395AF4 and is cleared at 0x80395B10. No allocation is assigned to it in the scoped routines.
 field	-	-	PB_INSTANCE::unknown_26c	inferred	-	-	T3 (E6). +0x26C falls between the first freed pointer and the residual view. These routines do not use it.
@@ -5678,14 +5677,9 @@ field	-	-	POSTPROC_INSTANCE::variances	inferred	-	-	T3 (E6). +0x28 is the aligne
 field	-	-	POSTPROC_INSTANCE::fragmentBytes	inferred	-	-	T3 (E6). +0x2C is the aligned view of one byte of storage per fragment, allocated from fragmentCount at 0x803960C0–0x803960EC. Its element semantics are unresolved.
 field	-	-	POSTPROC_INSTANCE::unknown_30	inferred	-	-	T3 (E6). +0x30 is between the per-fragment byte buffer and the bounding table view. These routines do not read it.
 field	-	-	POSTPROC_INSTANCE::boundingValues	inferred	-	-	T3 (E6). +0x34 is the aligned view set at 0x80396044. Filter setup at 0x8039F95C reads this pointer and clears 0x800 bytes before filling a centered word table.
-field	-	-	POSTPROC_INSTANCE::unknown_38	inferred	-	-	T3 (E6). +0x38 is between the bounding and deblocking views. These routines do not read it.
 field	-	-	POSTPROC_INSTANCE::deblockValues	inferred	-	-	T3 (E6). +0x3C is the aligned view set at 0x80396070. Deblock setup at 0x80398B50 reads this pointer for its word table.
-field	-	-	POSTPROC_INSTANCE::unknown_40	inferred	-	-	T3 (E6). +0x40 is the initial frame-configuration word, copied by 0x8039611C–0x80396120. These allocation routines do not read it.
 field	-	-	POSTPROC_INSTANCE::config.height	inferred	-	-	T3 (E6). +0x44 is the luma height, read at 0x80395FDC before adding top and bottom padding. At 0x80396178 and 0x80396188 the same word feeds the block grid height.
-field	-	-	POSTPROC_INSTANCE::unknown_48	inferred	-	-	T3 (E6). 0x48..0x6B lies between the height and interlaced mode. These allocation routines do not read this part of the frame configuration.
-field	-	-	POSTPROC_INSTANCE::unknown_90	inferred	-	-	T3 (E6). 0x90..0x97 lies between the fragment count and the luma pitch. These allocation routines do not read it.
 field	-	-	POSTPROC_INSTANCE::yPitch	inferred	-	-	T3 (E6). +0x98 is the byte width of a padded luma line, loaded at 0x80395FE4 before multiplying by the padded height.
-field	-	-	POSTPROC_INSTANCE::unknown_9c	inferred	-	-	T3 (E6). +0x9C falls between the luma pitch and the first retained allocation address. These allocation routines do not read it.
 field	-	-	POSTPROC_INSTANCE::boundingValuesAllocation	inferred	-	-	T3 (E6). +0xA0 holds the original 0x820-byte allocation stored at 0x80396028 and used by duck_free at 0x80395F24–0x80395F3C.
 field	-	-	POSTPROC_INSTANCE::deblockValuesAllocation	inferred	-	-	T3 (E6). +0xA4 holds the next 0x820-byte allocation at 0x80396050 and is released at 0x80395F40–0x80395F54.
 field	-	-	POSTPROC_INSTANCE::fragmentQIndexAllocation	inferred	-	-	T3 (E6). +0xA8 holds the original allocation behind +0x24, stored at 0x80396080 and released at 0x80395F58–0x80395F6C.
@@ -5790,7 +5784,7 @@ field	-	-	SNDARAMSTATE::capacity	inferred	-	-	T3 (E6). Unsigned halfword at +0x0
 field	-	-	SNDARAMSTATE::start	inferred	-	-	T3 (E6). Unsigned block index at +0x04. Pool setup rounds byte start up at 0x803B5AA8, then converts it to blocks at 0x803B5AB8..0x803B5AC0. Constrain uses it as a lower bound at 0x803B5B2C.
 field	-	-	SNDARAMSTATE::end	inferred	-	-	T3 (E6). Unsigned exclusive block index at +0x08. Retail 0x803B5A84 clears bit 2 of the intermediate byte endpoint, then 0x803B5ABC removes its low five bits to convert to blocks. Constrain uses it as the upper limit at 0x803B5B58.
 field	-	-	SNDARAMSTATE::allocations	inferred	-	-	T3 (E6). Pointer at +0x0C. Init allocates eight bytes per record at 0x803B5A48..0x803B5A50, alloc stores the block start/length at 0x803B5CFC..0x803B5D04, and free copies adjacent records as two words at 0x803B5D98..0x803B5DA4. The target record has the same structure as the existing SNDMEMREC, measured in blocks here.
-type	-	-	Snd::A1cClass	inferred	-	-	T4 (E6). guess: The compatibility class descriptor prefix uses existing 0x8-byte CSIS handles at +0x00, +0x08 and +0x10. Retail 0x803A8A74 indexes full descriptors by 0x54; the unmodeled remainder is outside the member-data callback.
+type	-	-	Snd::A1cClass	inferred	-	-	T4 (E6). guess: The class name describes its compatibility registration role. Retail 0x803A8A74 indexes 0x54-byte descriptors. The scoped routines identify the CSIS handles, constructor callback, enable bytes and interface IDs; byte +0x33 remains opaque.
 type	-	-	Snd::A1cInstance	inferred	-	-	T4 (E6). guess: The original record name is unknown. Retail 0x803A8958 allocates 0x24 bytes, 0x803A89B4 stores the class descriptor, and the constructor installs two 0x10-byte CSIS registration records at +4 and +0x14.
 field	-	-	Snd::A1cClass::classHandle	inferred	-	-	T3 (E6). CSIS class handle at +0x00, passed to ClassHandle::SetFast at 0x803A8A90 and SubscribeConstructorFast at 0x803A8B18.
 field	-	-	Snd::A1cClass::onConstruct	inferred	-	-	T3 (E6). CSIS function handle at +0x08, resolved at 0x803A8ABC and called without parameters at 0x803A8998 upon construction.
@@ -5907,7 +5901,7 @@ external	0x806AA888	-	lbl_806AA888 MT free callback	inferred	-	-	T3 (E6). The re
 external	0x80626940	-	lbl_80626940 MT bit masks	inferred	-	-	T3 (E6). Retail data words are the nine least-significant masks for widths zero through eight. 0x803B8534..0x803B853C indexes the existing .data symbol by bit count.
 type	-	-	Snd::XAFSTATE	inferred	-	-	T3 (E2+E6). Both SN maps name the XAFSTATE argument of SetState. Retail 0x803B848C..0x803B84AC returns two floats copied back by 0x803B84B8..0x803B84C4.
 type	-	-	Snd::MTFSTATE	inferred	-	-	T3 (E2+E6). Both SN maps name the MTFSTATE argument of SetState. Retail 0x803B9734..0x803B9764 returns the three words in the order restored by 0x803B9770..0x803B9784.
-type	-	-	Snd::UTALKSTATE_CODA	inferred	-	-	T3 (E2+E6). The aligned SN maps name the struct in CMTBLKDecf::initmut. Retail 0x803B94D4..0x803B94F0 passes the object base as the codec state. The known bit-reader prefix is followed by interior codec storage through the first separate decoder counter at +0xD44.
+type	-	-	Snd::UTALKSTATE_CODA	inferred	-	-	T3 (E2+E6). The aligned SN maps name the struct in CMTBLKDecf::initmut. Retail 0x803B94D4..0x803B94F0 passes the object base as the codec state. The header reader initializes the mode, window and history arrays after the bit-reader prefix. State from +0x684 through +0xD43 stays opaque, before the separate decoder counter at +0xD44.
 field	-	-	UNPACKINITPARAMS::loopSamples	inferred	-	-	T3 (E6). +0x04 supplies encoded data for loop restart. 0x803B7044 and 0x803B79F4 load it, and 0x803B6FB4 and 0x803B7954 pass the saved pointer to Feed.
 field	-	-	UNPACKINITPARAMS::format	inferred	-	-	T3 (E6). Signed format discriminator at +0x24, copied by 0x803B6E60, 0x803B73CC, 0x803B7A00 and 0x803B7CCC. 0x803B6ECC and 0x803B7A34 select decoder setup by signed comparison with 2.
 field	-	-	MTUNPACKFSTATE::format	inferred	-	-	T3 (E6). Signed format at +0x24. 0x803B6E64 stores the initializer value, and 0x803B6ECC branches on it before selecting the codec version.
@@ -5964,7 +5958,6 @@ field	-	-	Snd::CMTBLKDecf::resetHeader	inferred	-	-	T3 (E6). +0xD5C is the flag 
 field	-	-	Snd::CMTBLKDecf::hasSeedSamples	inferred	-	-	T3 (E6). +0xD60 stores the result of the 0xEE preamble test at 0x803B94BC..0x803B94D0 and gates predictor seed reads at 0x803B95FC..0x803B9604.
 field	-	-	Snd::CMTBLKDecf::codecVersion	inferred	-	-	T3 (E6). +0xD64 is written by SetCodecVersion and tested as a signed word at 0x803B94AC and 0x803B95E4.
 field	-	-	UNPACKINITPARAMS::pad08	inferred	-	-	T4 (E6). guess: The new loop buffer occupies +0x04, and +0x08 remains outside the source accesses.
-field	-	-	Snd::UTALKSTATE_CODA::pad0C	inferred	-	-	T4 (E6). guess: The interior state beyond the bit-reader prefix contains codec history and tables used by initmut and decodemut. Their complete layout remains unresolved.
 field	-	-	Snd::CEAXABLKDecf::pad00	inferred	-	-	T4 (E6). guess: The reconstructed unpack-facing APIs do not establish the first word.
 field	-	-	Snd::CEAXABLKDecf::pad10	inferred	-	-	T4 (E6). guess: Decode uses this region for partially understood scratch and progress data. Its separate history floats begin at +0x98.
 name	-	-	PCM unpack locals unpack/frame/frames/available/dest	inferred	-	-	T3 (E6). Retail 0x803B6B48..0x803B6BE8 and 0x803B6C78..0x803B6CE8 load frame limits, compute available frames and advance the destination used by the decode callback.
@@ -6839,6 +6832,7 @@ name	-	-	ChangePostProcConfiguration::ySize	inferred	-	-	T3 (E6). 0x80396114: By
 name	-	-	ChangePostProcConfiguration::uvSize	inferred	-	-	T3 (E6). 0x80396114: Byte length of one padded chroma plane.
 name	-	-	ChangePostProcConfiguration::uvBorder	inferred	-	-	T3 (E6). 0x80396114: Half the luma border dimension for chroma.
 field	-	-	PB_INSTANCE::br	inferred	-	-	T3 (E6). Embedded BOOL_CODER at +0x150. VP6_DecodeBlockMode passes the same address to both reads at 0x803A2534–0x803A2548; the reads use the layout established by VP6_DecodeBool128.
+field	-	-	PB_INSTANCE::unknown_168	inferred	-	-	T3 (E6). +0x168..+0x1B7 lies between the 0x18-byte BOOL_CODER at +0x150 and the luma stride at +0x1B8. This interval remains opaque.
 type	-	-	VP6_YUV_BUFFER	inferred	-	-	T3 (E6). Descriptive nine-word planar descriptor. CopyFrame reads signed row bounds, row lengths, strides and three pointers at 0x80398964–0x80398A48. CenterImage writes through the plane pointers at 0x803A0B68, 0x803A0BEC and 0x803A0C64.
 name	-	-	VP6_YUV_BUFFER	inferred	-	-	T3 (E6). Descriptive name for the three-plane descriptor used by CopyFrame at 0x8039894C and CenterImage at 0x803A0AF4.
 field	-	-	VP6_YUV_BUFFER::yWidth	inferred	-	-	T3 (E6). +0x00 word. 0x80398984 uses it as the luma row copy size. The declaration follows the signed luma height.
@@ -6854,6 +6848,7 @@ field	-	-	VP6_POSTPROC_CONFIG::width	inferred	-	-	T3 (E6). +0x00 unsigned word, 
 field	-	-	VP6_POSTPROC_CONFIG::height	inferred	-	-	T3 (E6). +0x04 unsigned word, copied to postprocessor +0x44 and downscaled at 0x80396188–0x80396190 for luma and chroma height.
 field	-	-	VP6_POSTPROC_CONFIG::yPitch	inferred	-	-	T3 (E6). +0x08 word, copied to postprocessor +0x48 and read at 0x80396170 for padded luma row width.
 field	-	-	VP6_POSTPROC_CONFIG::uvPitch	inferred	-	-	T3 (E6). +0x0C word, copied to postprocessor +0x4C and used at 0x803961BC–0x803961CC for chroma row width.
+field	-	-	VP6_POSTPROC_CONFIG::unknown_10	inferred	-	-	T3 (E6). +0x10..+0x27 lies between the chroma pitch and scaling mode. The copy at 0x80396114–0x80396168 preserves these bytes; their semantics remain unresolved.
 field	-	-	VP6_POSTPROC_CONFIG::scaleMode	inferred	-	-	T3 (E6). +0x28 word, copied to postprocessor +0x68 and tested for display modes 0, 1 and 2 at 0x803A0CC8–0x803A0CD8.
 field	-	-	VP6_POSTPROC_CONFIG::interlaced	inferred	-	-	T3 (E6). +0x2C word, copied to postprocessor +0x6C and updated by SetPPInterlacedMode at 0x803962BC.
 field	-	-	VP6_POSTPROC_CONFIG::scaledWidth	inferred	-	-	T3 (E6). +0x30 unsigned word, copied to postprocessor +0x70 and subtracted from the destination width at 0x803A0D0C–0x803A0D18.
