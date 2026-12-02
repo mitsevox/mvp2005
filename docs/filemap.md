@@ -267,7 +267,7 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
 the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
 the cut follows the rule (`.rodata` at the next object's header block, `.bss` at its first read item).
-Of the 31 objects split, `.rodata` has 1 exact start (the section start) and `.bss` 11. 42 of the 52
+Of the 31 objects split, `.rodata` has 1 exact start (the section start) and `.bss` 10. 41 of the 51
 provisional windows are 0x30 bytes or less; the scorecard lists each one with its first strings. Two cuts other lanes made before (geomlib
 `.rodata`, pitcher `.bss`) come out of the tool unchanged.
 
