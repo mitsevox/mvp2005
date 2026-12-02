@@ -4,6 +4,7 @@
 #include "scriptactorcommands.cpp"
 #include "scriptpresentation.cpp"
 #include "scriptconditions.cpp"
+#include "scriptgoals.cpp"
 #include "scriptwaitgoal.cpp"
 #include "scriptmanager.cpp"
 #include "scriptcontext.cpp"

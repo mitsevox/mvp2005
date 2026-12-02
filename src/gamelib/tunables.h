@@ -47,8 +47,6 @@ protected:
     void AddFloat(const char* name, float* value, const char* range, const char* def);
     void AddInt(const char* name, int* value, const char* range, const char* def);
     void AddBool(const char* name, bool* value, const char* range, const char* def);
-    // Lists an editor action and, when provided, the tuning fields it reads or updates.
-    void AddEditorAction(const char*, const char*);
     // Adds a member that holds one of choices ("First,Second,..."), stored as its position.
     void AddEnum(const char* name, int* value, const char* choices);
     void AddEnum(const char* name, int* value, const char* choices, const char*);
