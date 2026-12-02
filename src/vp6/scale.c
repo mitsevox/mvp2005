@@ -1,3 +1,5 @@
+#include "postproc.h"
+#include "vp6decoder.h"
 #include <string.h>
 
 // Preserve the source line when no horizontal resampling is needed.
@@ -116,5 +118,61 @@ void LastVerticalBand_1_2_Scale_C(unsigned char *band, unsigned int pitch, unsig
     for (i = 0; i < width; ++i) {
         band[pitch] = band[0];
         ++band;
+    }
+}
+
+int AnyRatioFrameScale(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+                       const VP6_YUV_BUFFER *picture, unsigned int yOffset, int uvOffset);
+
+// Copy the visible planes without resampling, centered on the output picture.
+void CenterImage(const POSTPROC_INSTANCE *postProc, const unsigned char *source,
+                 const VP6_YUV_BUFFER *picture)
+{
+    int top = (picture->yHeight - postProc->config.height) / 2;
+    int left = (picture->yWidth - postProc->config.width) / 2;
+    const unsigned char *row = source + postProc->yOffset;
+    unsigned char *dest = picture->yBuffer + top * picture->yWidth + left;
+    unsigned int i;
+
+    for (i = 0; i < postProc->config.height; ++i) {
+        memcpy(dest, row, postProc->config.width);
+        dest += picture->yWidth;
+        row += postProc->yPitch;
+    }
+    row = source + postProc->uOffset;
+    dest = picture->uBuffer + (top / 2) * picture->uvWidth + left / 2;
+    for (i = 0; i < postProc->config.height / 2; ++i) {
+        memcpy(dest, row, postProc->config.width / 2);
+        dest += picture->uvWidth;
+        row += postProc->uvPitch;
+    }
+    row = source + postProc->vOffset;
+    dest = picture->vBuffer + (top / 2) * picture->uvWidth + left / 2;
+    for (i = 0; i < postProc->config.height / 2; ++i) {
+        memcpy(dest, row, postProc->config.width / 2);
+        dest += picture->uvWidth;
+        row += postProc->uvPitch;
+    }
+}
+
+// Place the padded picture according to the decoder's scaling mode.
+void ScaleOrCenter(POSTPROC_INSTANCE *postProc, unsigned char *source,
+                   const VP6_YUV_BUFFER *picture)
+{
+    if (postProc->level != 0) {
+        UpdateUMVBorder(postProc, source);
+    }
+    switch (postProc->config.scaleMode) {
+    case 0:
+    case 1: {
+        unsigned int top = (picture->yHeight - postProc->config.scaledHeight) / 2;
+        unsigned int left = (picture->yWidth - postProc->config.scaledWidth) / 2;
+        AnyRatioFrameScale(postProc, source, picture, top * picture->yWidth + left,
+                           ((int)top >> 1) * picture->uvWidth + ((int)left >> 1));
+        break;
+    }
+    case 2:
+        CenterImage(postProc, source, picture);
+        break;
     }
 }

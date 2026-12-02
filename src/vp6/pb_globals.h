@@ -1,6 +1,7 @@
 #ifndef VP6_PB_GLOBALS_H
 #define VP6_PB_GLOBALS_H
 
+#include "boolhuff.h"
 #include "postproc.h"
 #include "quantize.h"
 
@@ -20,7 +21,8 @@ typedef struct PB_INSTANCE {
     unsigned char unknown_140[8]; // State between the quantizer and the per-block word table.
     unsigned int *blockWordTable;
     void *blockWordTableAllocation;
-    unsigned char unknown_150[0x68]; // Playback state before the frame strides.
+    BOOL_CODER br;
+    unsigned char unknown_168[0x50]; // Playback state before the frame strides.
     int yFrameStride;
     unsigned char unknown_1bc[4]; // Field between luma frame stride and the block dimensions.
     unsigned int blockWidth;

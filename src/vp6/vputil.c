@@ -83,6 +83,84 @@ void InitVPUtil(void)
     UtilMachineSpecificConfig();
 }
 
+// Predict a block at a fractional location along one axis.
+void FilterBlock1d(const unsigned char *source, short *dest, int pitch, int step,
+                   unsigned int height, unsigned int width, const int *filter)
+{
+    unsigned int x, y;
+    for (y = 0; y < height; ++y) {
+        for (x = 0; x < width; ++x) {
+            int sample = (source[-step] * filter[0] + source[0] * filter[1]
+                          + source[step] * filter[2] + source[2 * step] * filter[3] + 64) >> 7;
+            if (sample < 0)
+                sample = 0;
+            else if (sample > 255)
+                sample = 255;
+            dest[x] = sample;
+            ++source;
+        }
+        source += pitch - (int)width;
+        dest += width;
+    }
+}
+
+// Keep the first four-tap pass in word samples for the perpendicular pass.
+void FilterBlock2dFirstPass(const unsigned char *source, int *dest, int pitch, int step,
+                            unsigned int height, unsigned int width, const int *filter)
+{
+    unsigned int x, y;
+    for (y = 0; y < height; ++y) {
+        for (x = 0; x < width; ++x) {
+            int sample = (source[-step] * filter[0] + source[0] * filter[1]
+                          + source[step] * filter[2] + source[2 * step] * filter[3] + 64) >> 7;
+            if (sample < 0)
+                sample = 0;
+            else if (sample > 255)
+                sample = 255;
+            dest[x] = sample;
+            ++source;
+        }
+        source += pitch - (int)width;
+        dest += width;
+    }
+}
+
+// Finish the four-tap predictor with saturated halfword samples.
+void FilterBlock2dSecondPass(const int *source, short *dest, int pitch, int step,
+                             unsigned int height, unsigned int width, const int *filter)
+{
+    unsigned int x, y;
+    for (y = 0; y < height; ++y) {
+        for (x = 0; x < width; ++x) {
+            int sample = (source[-step] * filter[0] + source[0] * filter[1]
+                          + source[step] * filter[2] + source[2 * step] * filter[3] + 64) >> 7;
+            if (sample < 0)
+                sample = 0;
+            else if (sample > 255)
+                sample = 255;
+            dest[x] = sample;
+            ++source;
+        }
+        source += pitch - (int)width;
+        dest += width;
+    }
+}
+
+// Shared storage for up to eleven rows of eight intermediate word samples.
+extern int lbl_8069C340[11 * 8];
+// The second row is also the start of the vertical four-tap pass.
+extern int lbl_8069C360[10 * 8];
+// Two weights for each fractional eighth of a pixel.
+extern int lbl_8062453C[8][2];
+
+// The first four-tap pass includes the three extra scanlines needed by the next pass.
+void FilterBlock2d(const unsigned char *source, short *dest, int pitch,
+                   const int *horizontal, const int *vertical)
+{
+    FilterBlock2dFirstPass(source - pitch, lbl_8069C340, pitch, 1, 11, 8, horizontal);
+    FilterBlock2dSecondPass(lbl_8069C360, dest, 8, 8, 8, 8, vertical);
+}
+
 // Keep the first bilinear pass in word samples for the second pass.
 void FilterBlock2dBil_FirstPass(const unsigned char *source, int *dest, int pitch, int step,
                                 unsigned int height, unsigned int width, const int *filter)
@@ -126,4 +204,33 @@ void FilterBlock2dBil_SecondPass_8(const int *source, unsigned char *dest, int p
         source += pitch - (int)width;
         dest += width;
     }
+}
+
+// The first bilinear pass saves one extra scanline for the next pass.
+void FilterBlock2dBil_8(const unsigned char *source, unsigned char *dest, int pitch,
+                       const int *horizontal, const int *vertical)
+{
+    FilterBlock2dBil_FirstPass(source, lbl_8069C340, pitch, 1, 9, 8, horizontal);
+    FilterBlock2dBil_SecondPass_8(lbl_8069C340, dest, 8, 8, 8, 8, vertical);
+}
+
+// Choose the bilinear direction from the spacing of the two reference pointers.
+void FilterBlockBil_8_C(const unsigned char *first, const unsigned char *second,
+                        unsigned char *dest, int pitch, unsigned int x, unsigned int y)
+{
+    int offset = second - first;
+    if (offset < 0) {
+        const unsigned char *swap = first;
+        first = second;
+        second = swap;
+        offset = second - first;
+    }
+    if (offset == 1)
+        FilterBlock1dBil_8(first, dest, pitch, 1, 8, 8, lbl_8062453C[x]);
+    else if (offset == pitch)
+        FilterBlock1dBil_8(first, dest, pitch, pitch, 8, 8, lbl_8062453C[y]);
+    else if (offset == pitch - 1)
+        FilterBlock2dBil_8(first - 1, dest, pitch, lbl_8062453C[x], lbl_8062453C[y]);
+    else if (offset == pitch + 1)
+        FilterBlock2dBil_8(first, dest, pitch, lbl_8062453C[x], lbl_8062453C[y]);
 }
