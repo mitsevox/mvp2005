@@ -75,8 +75,14 @@ public:
     void StartProfileSection();
     void CloseProfileSection();
     static void ProcessProfile();
-    static unsigned int GetTick();
-    static unsigned int GetCycle();
+    // Reads the low hardware timebase word.
+    static unsigned int GetTick() {
+        unsigned int ticks;
+        __asm__ volatile("mftb %0, 268" : "=r"(ticks));
+        return ticks;
+    }
+    // Converts timebase ticks to processor cycles on the GameCube.
+    static unsigned int GetCycle() { return GetTick() * 12; }
     static void operator delete(void* pointer, unsigned int size) {
         EAGLInternal::EAGLFree(pointer, size);
     }

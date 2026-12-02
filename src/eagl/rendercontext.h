@@ -255,7 +255,10 @@ public:
 
     RenderContextPrivate(EAGL::RenderContext* baseObject);
     void SetRenderContextStates();
+    void DrawMotionBlurPoly();
 
+    static void BreakPtCallback(unsigned int);
+    static void VSyncCallback(unsigned long);
     static void ProcessGPBreakPoint();
     static void SetGPBreakPoint(unsigned int token, GPBreakCallback callback);
     static void ReleaseGPBreakPoint();

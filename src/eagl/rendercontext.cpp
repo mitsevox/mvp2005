@@ -2,19 +2,28 @@
 // The screen render target and its controls for copies, fog, and command buffers.
 #include "eagl/rendercontext.h"
 #include "eagl/device.h"
+#include "eagl/gcbuffer.h"
+#include "eagl/profiler.h"
 #include "eagl/state.h"
 #include "eagl/tar.h"
+#include "eagl/tevstage.h"
 #include "realgraph/realshape/shape.h"
 
 #include <dolphin/gx/GXFrameBuffer.h>
+#include <dolphin/gx/GXCull.h>
 #include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXLighting.h>
 #include <dolphin/gx/GXManage.h>
 #include <dolphin/gx/GXPerf.h>
 #include <dolphin/gx/GXPixel.h>
+#include <dolphin/gx/GXTev.h>
 #include <dolphin/gx/GXTexture.h>
+#include <dolphin/gx/GXTransform.h>
 #include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OSInterrupt.h>
+#include <dolphin/vi.h>
 
 #include "eagl/viewport.h"
 
@@ -31,6 +40,156 @@ RenderContextBase::RenderContextBase(DerivedContextType objectType,
 RenderContextBase::~RenderContextBase() {
     while (mPrivate.mFirstViewPort != 0)
         DeleteViewPort(mPrivate.mFirstViewPort);
+}
+
+// Blend the previous frame across the screen before copying the next blur texture.
+void RenderContextPrivate::DrawMotionBlurPoly() {
+    unsigned int alpha = (unsigned int)(mBlurAmount * 224.0f);
+    if (!alpha)
+        return;
+
+    unsigned int colour = 0xFFFFFF00 | alpha;
+    bool overBrightColour, overBrightAlpha;
+    TevStage::GetPS2StyleOverBright(overBrightColour, overBrightAlpha);
+    TevStage::SetPS2StyleOverBright(false, false);
+
+    mBlurTexture->Use();
+    TevStage stage;
+    stage.Use(0);
+    TevStage::SetNumActiveStages(1);
+    TevStage::SetHardware();
+    GXSetNumChans(1);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GeoPrimStateExtension::SetCurrentVertex(Coordinates | Colour0 | UV0, Direct);
+    GeoPrimStateExtension::SetAttributeFormat(GX_VTXFMT5, GCA_VA_POS, GCCC_POS_XYZ, GCCT_F32, 0);
+    GeoPrimStateExtension::SetAttributeFormat(GX_VTXFMT5, GCA_VA_CLR0, GCCC_CLR_RGBA, GCCT_RGBA8, 0);
+    GeoPrimStateExtension::SetAttributeFormat(GX_VTXFMT5, GCA_VA_TEX0, GCCC_TEX_ST, GCCT_F32, 0);
+    GXSetCullMode(GX_CULL_NONE);
+
+    Mtx44 projection;
+    C_MTXOrtho(projection, 0.0f, mScreenHeight, 0.0f, mScreenWidth, 0.0f, -1.0f);
+    GXSetProjection(projection, GX_ORTHOGRAPHIC);
+    GXSetCurrentMtx(GX_IDENTITY);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+
+    GXBegin(GX_QUADS, GX_VTXFMT5, 4);
+    GXPosition3f32(0.0f, 0.0f, 0.0f);
+    GXColor1u32(colour);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition3f32(mScreenWidth, 0.0f, 0.0f);
+    GXColor1u32(colour);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXPosition3f32(mScreenWidth, mScreenHeight, 0.0f);
+    GXColor1u32(colour);
+    GXTexCoord2f32(1.0f, 1.0f);
+    GXPosition3f32(0.0f, mScreenHeight, 0.0f);
+    GXColor1u32(colour);
+    GXTexCoord2f32(0.0f, 1.0f);
+    TevStage::SetPS2StyleOverBright(overBrightColour, overBrightAlpha);
+    GeoPrimStateExtension::InvalidateGlobalCachedState();
+}
+
+// Capture the frame for motion blur and queue its display copy after the GPU finishes drawing.
+void RenderContext::EndFrame() {
+    Profiler::ProcessProfile();
+    if (!mPrivate.mBlurTexture) {
+        mPrivate.mBlurOk = false;
+    } else if (mPrivate.mBlurAmount > 0.0f) {
+        if (mPrivate.mBlurOk)
+            mPrivate.DrawMotionBlurPoly();
+        RenderContextExtension& extension = EXTENSION_OBJ;
+        unsigned short textureWidth = mPrivate.mBlurTexture->GetShape()->width;
+        unsigned short textureHeight = mPrivate.mBlurTexture->GetShape()->height;
+        extension.SetEFBCopy(0, 0, (unsigned short)(int)mPrivate.mScreenWidth,
+                             (unsigned short)(int)mPrivate.mScreenHeight,
+                             textureWidth, textureHeight, GX_TF_RGB565,
+                             mPrivate.mBlurHalfSize ? GX_TRUE : GX_FALSE);
+        extension.GetEFBAsTAR(mPrivate.mBlurTexture, false, false, false);
+        if (!mPrivate.mFirstFrame)
+            mPrivate.mBlurOk = true;
+    } else {
+        mPrivate.mBlurOk = false;
+    }
+
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetColorUpdate(GX_TRUE);
+    RenderContextPrivate::gUseVSyncCallback = mPrivate.mSyncOnVBL;
+    void* message;
+    OSReceiveMessage(&RenderContextPrivate::gMessageQueue, &message, 1);
+    RenderContextPrivate::gEndFrameProcessed = false;
+    RenderContextPrivate::gWaitingForEndFrameToken = true;
+    GXSetDrawSync(0x8000);
+    RenderContextPrivate::SetGPBreakPoint(0, RenderContextPrivate::BreakPtCallback);
+    GXCopyDisp(mPrivate.mFrameBuffer, RenderContextExtension::gDoScreenClear);
+    GXFlush();
+    RenderContextExtension::gCurrentVolatileBuffer ^= 1;
+    GCBuffer* buffer = RenderContextExtension::GetCurrentVolatileBuffer();
+    int used = buffer->mcurpos - buffer->mbegin;
+    if (used > buffer->mhighwater)
+        buffer->mhighwater = used;
+    buffer->mcurpos = buffer->mbegin;
+    --RenderContextPrivate::gBeginEndNestLevel;
+    ++gCurrentFrameNumber;
+}
+
+// Finish the frame immediately when vertical-blank synchronization is off.
+void RenderContextPrivate::BreakPtCallback(unsigned int) {
+    if (!gUseVSyncCallback) {
+        gWaitingForEndFrameToken = false;
+        Device* device = Device::GetCurrentDevice();
+        RenderContextPrivate& privateState = device->GetCurrentRenderContext()->mPrivate;
+        if (!gEndFrameProcessed || !gUseVSyncCallback) {
+            gDrawsDone = false;
+            ReleaseGPBreakPoint();
+            if (privateState.mFirstFrame) {
+                --privateState.mFirstFrame;
+                if (!privateState.mFirstFrame) {
+                    VISetBlack(false);
+                    VIFlush();
+                }
+            }
+            unsigned int cycles = Profiler::GetCycle();
+            gFrameCycles = cycles - gLastCycleCount;
+            gLastCycleCount = cycles;
+            gEndFrameProcessed = true;
+            void* message;
+            OSSendMessage(&gMessageQueue, &message, 0);
+        }
+    } else {
+        gDrawsDone = true;
+    }
+}
+
+// Release a completed frame on retrace when presentation waits for vertical blank.
+void RenderContextPrivate::VSyncCallback(unsigned long) {
+    if (!gDrawsDone)
+        return;
+
+    Device* device = Device::GetCurrentDevice();
+    RenderContextPrivate& privateState = device->GetCurrentRenderContext()->mPrivate;
+    if (gEndFrameProcessed && gUseVSyncCallback)
+        return;
+
+    gDrawsDone = false;
+    ReleaseGPBreakPoint();
+    if (privateState.mFirstFrame) {
+        --privateState.mFirstFrame;
+        if (!privateState.mFirstFrame) {
+            VISetBlack(false);
+            VIFlush();
+        }
+    }
+    unsigned int cycles = Profiler::GetCycle();
+    gFrameCycles = cycles - gLastCycleCount;
+    gLastCycleCount = cycles;
+    gEndFrameProcessed = true;
+    void* message;
+    OSSendMessage(&gMessageQueue, &message, 0);
 }
 
 // Applies the screen's culling, depth-write, and dither settings.
