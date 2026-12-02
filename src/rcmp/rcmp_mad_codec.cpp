@@ -1,9 +1,8 @@
 // The UEFA map places the MAD adapter in librcmpdecoderz.a.
 #include "rcmp_mad_codec.h"
 #include "realcore/realmem.h"
+#include "realcore/realsystem/realsystem.h"
 #include "realgraph/realshape/shape.h"
-
-extern "C" void REAL_abortmessage(const char* format, ...);
 
 // Return the keyframe tag at end of stream so the forward search can stop.
 static unsigned int GetChunkType(RCMP::CHUNK* chunk)

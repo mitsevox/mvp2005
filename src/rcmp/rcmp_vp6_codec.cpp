@@ -1,11 +1,7 @@
 // The UEFA map places the VP6 adapter in librcmpdecoderz.a.
 #include "rcmp_vp6_codec.h"
+#include "realcore/realsystem/realsystem.h"
 #include "realgraph/realshape/shape.h"
-
-extern "C" SHAPE* SHAPE_create(int width, int height, int bpp, int clutbpp, int mipmaps,
-                               int memtype, int commentSize, int metalSize);
-extern "C" void SHAPE_destroy(SHAPE* shape);
-extern "C" void REAL_abortmessage(const char* format, ...);
 
 // Return a keyframe tag when the stream has no next chunk.
 static unsigned int GetChunkType(RCMP::CHUNK* chunk)

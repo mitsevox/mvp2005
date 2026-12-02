@@ -5,7 +5,6 @@
 #include "snd/sndo.h"
 
 extern "C" void STREAM_release(int stream, STREAMCHUNKHDR* chunk);
-extern "C" int SNDPROFILE_outputlatency();
 
 namespace RCMP {
 
