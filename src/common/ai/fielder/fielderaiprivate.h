@@ -206,23 +206,23 @@ public:
     bool Unk80205644();
     bool Unk80205664();
 
-    cScene* mScene;               // 0x000
-    char mPad4[0x30 - 0x4];
+    cScene* mScene;               // 0x000 scene used by the live-play checks
+    char mPad4[0x30 - 0x4];       // 0x004..0x02F layout before the state code is unknown
     int mUnk30;                   // 0x030 live-play state code
-    char mPad34[0x44 - 0x34];
+    char mPad34[0x44 - 0x34];     // 0x034..0x043 layout before the transition flag is unknown
     int mUnk44;                   // 0x044 flag checked alongside the live-play state
-    char mPad48[0x54 - 0x48];
+    char mPad48[0x54 - 0x48];     // 0x048..0x053 layout before the paired flags is unknown
     int mUnk54;                   // 0x054 first flag in the paired state check
-    char mPad58[0x5C - 0x58];
+    char mPad58[0x5C - 0x58];     // 0x058..0x05B role of the word between flags is unknown
     int mUnk5C;                   // 0x05C second flag in the paired state check
-    char mPad60[0xA8 - 0x60];
-    float mUnkA8;                 // 0x0A8 value read by an animation goal
-    char mPadAC[0x1B8 - 0xAC];
+    char mPad60[0xA8 - 0x60];     // 0x060..0x0A7 layout before the fielder time is unresolved
+    float mUnkA8;                 // 0x0A8 selected fielder time read by a catch goal
+    char mPadAC[0x1B8 - 0xAC];    // 0x0AC..0x1B7 layout before the fielder slots is unresolved
     int mTrackedFielderSlot;      // 0x1B8 -1 when unassigned
     int mAlternateFielderSlot;    // 0x1BC -1 when unassigned
     int mUnk1C0;                  // 0x1C0 word recorded with the alternate slot
     int mUnk1C4;                  // 0x1C4 value returned for the tracked slot
-    char mPad1C8[4];
+    char mPad1C8[4];              // 0x1C8..0x1CB role of the word before the third slot is unknown
     int mUnk1CC;                  // 0x1CC separate assignment slot, -1 when unassigned
     int mUnk1D0;                  // 0x1D0 word recorded with the third slot
 };
