@@ -6,6 +6,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/umpire/umpireactor.h"
 
 extern int gUmpireCall33Pending;
 extern int gUmpireCall34Pending;
@@ -13,6 +14,28 @@ extern float gUmpireBallCallDelay;
 
 // Tests whether the ball lies on the foul side of either line from home plate.
 bool IsOutsideFoulLines(const COORD3& position);
+
+// Associates the decision with the scene and starts without a call.
+cUmpireDecision::cUmpireDecision(cScene* scene, cUmpireAI* umpire) {
+    mScene = scene;
+    mUmpire = umpire;
+    Reset();
+}
+
+// Clears prior rulings when the decision state is initialized.
+void cUmpireDecision::Reset() {
+    mDecisionPhase = 2;
+    mBallCallTimer = 0.0f;
+    mBallRuling = -1;
+    mPlayEndCode = 6;
+    mUnk10 = 0;
+    mUnk14 = 0;
+    mRulingState = 0;
+    mUnk30 = 0;
+    mPitchBounced = 0;
+    mCatcherMissedPitch = 0;
+    mUnk20 = 0;
+}
 
 // The ball-call timer has elapsed once the countdown goes below zero.
 bool cUmpireDecision::IsBallCallTimerExpired() {
@@ -94,6 +117,15 @@ void cUmpireAI::SetPlayEndCode(int code) {
     decision->mPlayEndCode = code;
 }
 
+// The end of tracked play releases the plate umpire in the main game scene.
+void cUmpireAI::StopPlateUmpireTracking() {
+    if (mScene->mMode == 0) {
+        cUmpire* umpire = mScene->GetUmpire(0);
+        if (umpire)
+            umpire->StopTrackingPlay();
+    }
+}
+
 // The ball stays without an umpire ruling until its sentinel changes.
 bool cUmpireAI::HasBallRuling() {
     return mDecision->mBallRuling != -1;
@@ -169,15 +201,56 @@ int cUmpireAI::GetPlayEndCode() {
     return mDecision->mPlayEndCode;
 }
 
+// Once the ball has been ruled on, views can stop waiting for it to pass the plate margin.
+bool cUmpireAI::HasCallOrBallBeyondPlate(cBallActor* ball) {
+    const float minimumFeet = 2.0f;
+    bool ready = true;
+    if (mDecision->mBallRuling == -1) {
+        COORD3 position = ball->mPosition;
+        if (position.x * (1.0f / 12.0f) < minimumFeet ||
+            position.z * (1.0f / 12.0f) < minimumFeet)
+            ready = false;
+    }
+    return ready;
+}
+
 // Applies the base ruling after the fielder makes a play on a runner.
 void cUmpireAI::ResolveBaseOut(int base, cPlayer* fielder) {
     Unk801BCFA8(base, fielder);
+}
+
+// Records the player and time of a call at a valid base.
+void cUmpireAI::RecordBaseCall(cPlayer* player, int base) {
+    if (base != -1) {
+        float time = mScene->mFrameCount * (1.0f / 60.0f);
+        BaseCall& call = mBaseCalls[base];
+        call.mPlayer = player;
+        call.mCallCode = 0;
+        call.mTime = time;
+    }
+}
+
+// Saves the scene time and whether the runner's recorded base agrees with the call.
+void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
+    if (base != -1) {
+        int callCode = player->Unk80254EA4(0) == base ? 1 : 2;
+        float time = mScene->mFrameCount * (1.0f / 60.0f);
+        BaseCall& call = mBaseCalls[base];
+        call.mPlayer = player;
+        call.mCallCode = callCode;
+        call.mTime = time;
+    }
 }
 
 // Uses the ball's current ground-plane position when deciding whether it is still fair.
 bool cUmpireDecision::IsBallInFairTerritory(cBallActor* ball) {
     COORD3 position = ball->mPosition;
     return !IsOutsideFoulLines(position);
+}
+
+// A ball outside either line from home plate is in foul territory.
+bool IsOutsideFoulLines(const COORD3& position) {
+    return position.x < 0.0f || position.z < 0.0f;
 }
 
 // Detects positions beyond the lower or upper edges of the umpire's field rectangle.
@@ -194,3 +267,128 @@ cUmpireSignals::cUmpireSignals(cScene* scene, cUmpireAI* umpire) {
 
 // The signal helper borrows its scene and umpire; it owns no actors.
 cUmpireSignals::~cUmpireSignals() {}
+
+// Calls for the plate umpire to signal a batter hit by the pitch.
+void cUmpireSignals::SignalHitByPitch() {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalHitByPitch();
+}
+
+// Sends the strike cue and its alternate form to the plate umpire.
+void cUmpireSignals::SignalStrike(int alternateCue) {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalStrike(alternateCue);
+}
+
+// Lets the plate umpire signal a pitch called a ball.
+void cUmpireSignals::SignalBall() {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalBall();
+}
+
+// Lets the plate umpire signal that the third strike was dropped.
+void cUmpireSignals::SignalDroppedThirdStrike() {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalDroppedThirdStrike();
+}
+
+// Lets the plate umpire signal the strikeout and its alternate form.
+void cUmpireSignals::SignalStrikeout(int alternateCue) {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalStrikeout(alternateCue);
+}
+
+// Lets the plate umpire signal a walk.
+void cUmpireSignals::SignalWalk() {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalWalk();
+}
+
+// Lets the plate umpire give the foul-out cue.
+void cUmpireSignals::SignalFoulOut() {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalFoulOut();
+}
+
+// The umpire closest to the ball gives the out cue at its position.
+void cUmpireSignals::SignalOutAtBall(cBallActor* ball) {
+    cUmpire* umpire = FindNearestUmpire(ball->mPosition);
+    if (umpire)
+        umpire->SignalOutAtBall(ball->mPosition);
+}
+
+// The plate umpire and the nearest umpire both give this over-wall cue.
+void cUmpireSignals::SignalOverWallRulingZero(cBallActor* ball) {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalOverWallRulingZero();
+    umpire = FindNearestUmpire(ball->mPosition);
+    if (umpire)
+        umpire->SignalOverWallRulingZero();
+}
+
+// The plate umpire and the nearest umpire both give this over-wall cue.
+void cUmpireSignals::SignalOverWallRulingOne(cBallActor* ball) {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalOverWallRulingOne();
+    umpire = FindNearestUmpire(ball->mPosition);
+    if (umpire)
+        umpire->SignalOverWallRulingOne();
+}
+
+// The plate umpire and the nearest umpire both give this over-wall cue.
+void cUmpireSignals::SignalOverWallRulingTwo(cBallActor* ball) {
+    cUmpire* umpire = GetUmpireForBase(3);
+    if (umpire)
+        umpire->SignalOverWallRulingTwo();
+    umpire = FindNearestUmpire(ball->mPosition);
+    if (umpire)
+        umpire->SignalOverWallRulingTwo();
+}
+
+// The three field bases use slots one through three; home uses slot zero.
+cUmpire* cUmpireSignals::GetUmpireForBase(int base) {
+    int slot;
+    switch (base) {
+    case 0:
+        slot = 1;
+        break;
+    case 1:
+        slot = 2;
+        break;
+    case 2:
+        slot = 3;
+        break;
+    default:
+        slot = 0;
+        break;
+    }
+    return mScene->GetUmpire(slot);
+}
+
+// Chooses the umpire closest to the ball on the ground plane.
+cUmpire* cUmpireSignals::FindNearestUmpire(COORD3 position) {
+    float nearestDistance = 0.0f;
+    int nearest = -1;
+    for (int slot = 0; slot < 4; ++slot) {
+        const COORD3& umpirePosition = mScene->GetUmpire(slot)->mPosition;
+        COORD3 offset;
+        offset.x = position.x - umpirePosition.x;
+        offset.y = position.y - umpirePosition.y;
+        offset.z = position.z - umpirePosition.z;
+        float distance = offset.x * offset.x + offset.z * offset.z;
+        if (nearest == -1 || distance < nearestDistance) {
+            nearest = slot;
+            nearestDistance = distance;
+        }
+    }
+    return mScene->GetUmpire(nearest);
+}
