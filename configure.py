@@ -663,6 +663,8 @@ config.libs = [
     RealmemcardLib(
         [
             Object(NonMatching, "realmemcard/gc_interface.cpp"),
+            Object(NonMatching, "realmemcard/gc_public.cpp"),
+            Object(NonMatching, "realmemcard/interfaceimp.cpp"),
             Object(NonMatching, "realmemcard/locale.cpp"),
             Object(NonMatching, "realmemcard/memcard_memvectors.cpp"),
             Object(NonMatching, "realmemcard/gc_blockcalculator.cpp"),
@@ -752,14 +754,18 @@ config.libs = [
         [
             Object(NonMatching, "realcore/realfile/filesys.cpp"),
             Object(NonMatching, "realcore/realfile/filesysopts.cpp"),
+            Object(NonMatching, "realcore/realfile/hlafile.cpp"),
+            Object(NonMatching, "realcore/realfile/hlsfile.cpp"),
             Object(NonMatching, "realcore/realfile/loadpack.cpp"),
             Object(NonMatching, "realcore/realfile/stream.cpp"),
+            Object(NonMatching, "realcore/realfile/syncfile.cpp"),
             Object(NonMatching, "realcore/realfile/filedev.cpp"),
         ],
     ),
     RealcoreLib(
         "realsystem",
         [
+            Object(NonMatching, "realcore/realsystem/inittmr.cpp"),
             Object(NonMatching, "realcore/realsystem/memcopy.cpp"),
             Object(NonMatching, "realcore/realsystem/memfill.cpp"),
             Object(NonMatching, "realcore/realsystem/threads.cpp"),
