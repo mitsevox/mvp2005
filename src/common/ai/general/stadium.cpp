@@ -138,10 +138,8 @@ void cStadium::AddTransformMarker(void* resource, const COORD3& position, const 
 {
     if (mTransformMarkerCount < 16) {
         strncpy(mTransformMarkers[mTransformMarkerCount].mName, name, 32);
-        char* markerName = mTransformMarkers[mTransformMarkerCount].mName;
-        markerName[31] = '\0';
-        cStadiumTransformMarker* marker = &mTransformMarkers[mTransformMarkerCount];
-        marker->mResource = resource;
+        mTransformMarkers[mTransformMarkerCount].mName[31] = '\0';
+        mTransformMarkers[mTransformMarkerCount].mResource = resource;
         mTransformMarkers[mTransformMarkerCount].mPosition = position;
         ++mTransformMarkerCount;
     }
