@@ -520,19 +520,23 @@ public:
     char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
 };
 
-// EA library class the player's +0x5E4 part is built on (constructor 0x803785E4, outside the
-// gameplay objects). In progress: its members are unknown.
+// EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
 class cLibNode {
 public:
     cLibNode();
     virtual ~cLibNode();
     virtual void Slot2();
 
+    void DetachLinks();
+    void ClearLinks();
+    void RemoveIncomingLink(int index);
+    void RemoveOutgoingLink(int index);
+
     // Unknown; cPlayer's Init calls it with (0.0f, 0, 0) on each node it holds (0x803814A4).
     void Unk803814A4(float, int, int);
 
-    int mInt00;             // 0x00 unknown use
-    int mInt04;             // 0x04 unknown use
+    int mInt00;             // 0x00 outgoing link-list head
+    int mInt04;             // 0x04 incoming link-list head
 };
 
 // The class the player's +0x5E4 part is (its code is outside the gameplay objects, 0x8034439C).

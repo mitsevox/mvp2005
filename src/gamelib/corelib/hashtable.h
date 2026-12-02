@@ -1,0 +1,46 @@
+#ifndef CORELIB_HASHTABLE_H
+#define CORELIB_HASHTABLE_H
+
+// Sorted hash keys with two payload words per entry. In progress.
+class cHashTable {
+public:
+    virtual ~cHashTable();
+
+    int GetCount() const { return mCount; }
+    int Search(unsigned int hash, int& index);
+    int InsertHash(unsigned int hash);
+    void RemoveAt(int index);
+    void Remove(const char* name);
+    void Remove(unsigned int hash);
+    void SetEntry(int first, int second, const char* name, int length);
+    void GetValues(int& first, int& second, int index);
+    void SetValues(int first, int second, int index);
+    // The return is the size of the matching run. An absent key sets index to -1.
+    int Find(int& index, unsigned int hash);
+    int Find(int& index, const char* name, int length);
+    int FindValues(int& first, int& second, unsigned int hash);
+    int FindValues(int& first, int& second, const char* name, int length);
+    void ReplaceValues(int first, int second, unsigned int hash);
+    int GetFirstValue(unsigned int hash);
+    int GetFirstValue(const char* name, int length);
+    int GetFirstValueAt(int index);
+    void SortEntries();
+
+private:
+    struct Entry {
+        int mHash;
+        int mFirst;
+        int mSecond;
+    };
+
+    static int CompareHashes(const void* left, const void* right);
+    void RecordKey(int index, const char* name, int length);
+
+    Entry* mEntries;
+    int mCount;
+    int mUnsortedCount;
+    int mCapacity;
+    int mAllowDuplicates;
+};
+
+#endif
