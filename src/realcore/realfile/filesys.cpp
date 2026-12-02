@@ -171,11 +171,12 @@ FILEOP FILESYS_open(const char* filename, int flags, int priority, void* callbac
 // Queues a close and flags handles still reserved by a mounted archive.
 FILEOP FILESYS_close(HANDLE_def* handle, int priority, void* callbackData) {
     FILEOPERATION_def* operation = reserveop();
+    FileArchiveLink* archive = gFileDevice.archives;
     operation->token.fields.command = 3;
     operation->priority = priority;
     operation->callbackData = callbackData;
     operation->handle = handle;
-    for (FileArchiveLink* archive = gFileDevice.archives; archive; archive = archive->next) {
+    for (; archive; archive = archive->next) {
         if (archive->handle == handle) {
             operation->error = 3;
             iFILE_perror(operation);

@@ -28,3 +28,15 @@ int FILESYS_setopts(const FILESYSOPTS* opts) {
 }
 
 }
+
+// Builds the initial options record from the platform's thread stack settings.
+static inline FILESYSOPTS defaultOptions() {
+    FILESYSOPTS opts = {};
+    opts.FileSysThreadStack = lbl_806EEAAC;
+    opts.FileSysThreadStackSize = lbl_806EEAA8;
+    opts.size = sizeof(opts);
+    return opts;
+}
+
+// Supplies the versioned options before the game installs its file-system callbacks.
+FILESYSOPTS gFileSysOpts = defaultOptions();

@@ -44,6 +44,7 @@ BOOL SIGNAL_create(SIGNAL* signal);
 void SIGNAL_set(SIGNAL* signal);
 void SIGNAL_wait(SIGNAL* signal);
 BOOL MUTEX_create(MUTEX* mutex);
+void MUTEX_destroy(MUTEX* mutex);
 void MUTEX_lock(MUTEX* mutex);
 void MUTEX_unlock(MUTEX* mutex);
 void THREAD_init();

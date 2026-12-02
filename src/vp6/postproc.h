@@ -1,9 +1,24 @@
 #ifndef VP6_POSTPROC_H
 #define VP6_POSTPROC_H
 
+// In progress. The decoder and postprocessor both copy this 0x38-byte configuration.
+typedef struct VP6_POSTPROC_CONFIG {
+    unsigned int width;
+    unsigned int height;
+    unsigned int yPitch;
+    unsigned int uvPitch;
+    unsigned char unknown_10[0x18]; // Configuration fields before the scaling mode.
+    unsigned int scaleMode;
+    int interlaced;
+    unsigned int scaledWidth;
+    unsigned int scaledHeight;
+} VP6_POSTPROC_CONFIG;
+
 // In progress. Retail setup and processing establish the modes and buffer pairs.
 typedef struct {
-    unsigned char unknown_00[0xc]; // Layout before the frame quantizer index is unknown.
+    int version;
+    unsigned char unknown_04[4]; // Layout before the postprocessing level is unknown.
+    int level;
     int frameQIndex;
     unsigned char unknown_10[8]; // Layout before the fragment descriptors is unknown.
     const unsigned char *fragmentInfo;
@@ -14,17 +29,19 @@ typedef struct {
     unsigned char *fragmentBytes;
     unsigned char unknown_30[4]; // Field before the loop filter's bounding table.
     int *boundingValues;
-    unsigned char unknown_38[4]; // Field between the filtering tables.
+    int *deblockBounds;
     int *deblockValues;
-    unsigned char unknown_40[4]; // Frame configuration field before the luma height.
-    unsigned int height;
-    unsigned char unknown_48[0x24]; // Frame configuration fields before the scan mode.
-    int interlaced;
-    unsigned char unknown_70[0x1c]; // Layout before the fragment count is unknown.
+    VP6_POSTPROC_CONFIG config;
+    unsigned int yOffset;
+    unsigned int uOffset;
+    unsigned int vOffset;
+    unsigned int yFragmentCount;
+    unsigned int uvFragmentCount;
     unsigned int fragmentCount;
-    unsigned char unknown_90[8]; // Fields between the fragment count and the luma stride.
+    unsigned int horizontalFragments;
+    unsigned int verticalFragments;
     unsigned int yPitch;
-    unsigned char unknown_9c[4]; // Field before the original buffer allocations.
+    unsigned int uvPitch;
     void *boundingValuesAllocation;
     void *deblockValuesAllocation;
     void *fragmentQIndexAllocation;
@@ -37,9 +54,10 @@ typedef struct {
     int addNoise;
 } POSTPROC_INSTANCE;
 
-typedef struct VP6_POSTPROC_CONFIG VP6_POSTPROC_CONFIG;
-
+void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int *legacyScale,
+                        unsigned int version);
 POSTPROC_INSTANCE *CreatePostProcInstance(const VP6_POSTPROC_CONFIG *config);
 void DeletePostProcInstance(POSTPROC_INSTANCE **postProc);
+void UpdateUMVBorder(const POSTPROC_INSTANCE *postProc, unsigned char *frame);
 
 #endif
