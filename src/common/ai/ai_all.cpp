@@ -6,4 +6,10 @@
 // are left out, so the unit stays unlinked until every file is here.
 // Extent: .text from 0x80176620 to 0x801C19B4, between two static-initializer ends.
 #include "common/geomlib/geomlib.h"
+#include "common/ai/bullpen/bullpenai.cpp"
+#include "common/ai/bench/benchai.cpp"
+#include "common/ai/general/aimanager.cpp"
+#include "common/ai/general/stadium.cpp"
 #include "common/ai/physics/ball.cpp"
+#include "common/ai/team/defstrategymgr.cpp"
+#include "common/ai/team/defsubstitutionmgr.cpp"
