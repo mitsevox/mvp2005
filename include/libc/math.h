@@ -26,6 +26,7 @@ float atan2f(float y, float x);
 float acosf(float x);
 float atan2f(float y, float x);
 float powf(float base, float exponent);
+float logf(float x);
 
 double ldexp(double x, int exp);
 

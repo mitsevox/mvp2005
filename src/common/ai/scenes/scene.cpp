@@ -3,8 +3,53 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
+#include "common/animation/chooser.h"
+#include "common/animation/sceneobject.h"
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
+
+// Draw a Gaussian pair from the scene's existing random stream.
+inline void SampleSceneNormalPair(cRandomGenerator* random, float& x, float& y)
+{
+    float radius;
+    do {
+        x = random->Random(10000, "C:/mvp2004/source/common/main/tp.h", 463) * 0.0001f * 2.0f - 1.0f;
+        y = random->Random(10000, "C:/mvp2004/source/common/main/tp.h", 463) * 0.0001f * 2.0f - 1.0f;
+        radius = x * x + y * y;
+    } while (radius >= 1.0f);
+    radius = Sqrt(-2.0f * logf(radius) / radius);
+    x *= radius;
+    y *= radius;
+}
+
+// Apply a random spread toward either endpoint while staying within the tuning range.
+float cScene::RandomizeClampedValue(float value, float scale)
+{
+    float result;
+    if (mRandom->Random(1000000, "C:/mvp2004/source/common/ai/scenes/scene.cpp", 370) * 0.000001f < 0.5f) {
+        float range = value * 2.0f * scale;
+        float x, y;
+        SampleSceneNormalPair(mRandom, x, y);
+        result = value - range * fabsf(x);
+    } else {
+        float range = (1.0f - value) * 2.0f * scale;
+        float x, y;
+        SampleSceneNormalPair(mRandom, x, y);
+        result = value + range * fabsf(x);
+    }
+    return result > 1.0f ? 1.0f : (result < 0.0f ? 0.0f : result);
+}
+
+// The shared input latches hold one full word per action.
+extern int lbl_8068BF34[];
+
+// The shared latch has no per-controller selection at this read.
+int cScene::GetLatchedControl(int, int action)
+{
+    return lbl_8068BF34[action];
+}
 
 // Whether this controller slot belongs to the requested side.
 bool cScene::IsControllerAssigned(int side, int slot)
@@ -54,6 +99,28 @@ static int CompareSceneSortEntries(const void* left, const void* right)
 void SortSceneEntries(cSceneSortEntry* entries, unsigned int count)
 {
     qsort(entries, count, sizeof(*entries), CompareSceneSortEntries);
+}
+
+// Refresh the live role settings for each player in the two saved rosters.
+void cScene::RefreshRosterPlayers()
+{
+    for (int side = 0; side < 2; ++side) {
+        unsigned int count = GetRosterCount(side);
+        for (unsigned int slot = 0; slot < count; ++slot)
+            mRosterPlayers[side][slot]->Unk8024C0D0();
+    }
+}
+
+// Restore the neutral scale for every occupied roster slot.
+void cScene::ResetRosterPlayerScale()
+{
+    for (int side = 0; side < 2; ++side) {
+        for (int slot = 0; slot < 25; ++slot) {
+            cPlayer* player = mRosterPlayers[side][slot];
+            if (player)
+                player->Unk80242E28(1.0f);
+        }
+    }
 }
 
 // The roster count bounds the search for available players on this side.
@@ -131,6 +198,31 @@ cBallActor* cScene::GetBallAtSlot(int slot)
     return mBallSlots[slot].mBall;
 }
 
+// A new scene refreshes all pooled ball tuning before any ball becomes active.
+void cScene::LoadBallPoolTuning()
+{
+    for (int slot = 0; slot < mBallSlotCount; ++slot)
+        mBallSlots[slot].mBall->LoadSceneTuning();
+    mBall = 0;
+}
+
+// Scan backward through the pool and keep the last ball with the required state flag.
+cBallActor* cScene::FindFlaggedBallInPool()
+{
+    int slot = mBallPoolCursor;
+    cBallActor* found = 0;
+    int count = mBallSlotCount;
+    int start = slot;
+    do {
+        cBallActor* ball = mBallSlots[slot].mBall;
+        if (ball->mFlags & 0x04000000)
+            found = ball;
+        --slot;
+        slot = (slot + count) % count;
+    } while (slot != start);
+    return found;
+}
+
 // A ball-pool selection can be absent even when a ball is in play.
 cBallActor* cScene::GetSelectedBall()
 {
@@ -144,4 +236,92 @@ bool cScene::HasRunnersOnBase()
 {
     cPlayer** players = mPlayers;
     return players[10] || players[11] || players[12];
+}
+
+// The scene starts with no replay camera resource or pending camera request.
+cSceneReplay::cSceneReplay(cScene* scene)
+{
+    mScene = scene;
+    mCameraResource = 0;
+    Reset();
+}
+
+// Restore neutral replay and camera state for the next sequence.
+void cSceneReplay::Reset()
+{
+    mCameraRequest = 0;
+    mManual = 0;
+    mCamera = 0;
+    mPosition = gZeroCoord3;
+    mUnk34 = 0;
+    mUnk24 = 0.0f;
+    mUnk10 = 0;
+    mUnk14 = 0;
+    mActive = 0;
+    mUnk2C = 0;
+    mUnk30 = 0;
+}
+
+// Replay teardown leaves the shared camera resource in place.
+cSceneReplay::~cSceneReplay()
+{
+}
+
+// Leave replay mode and reset the camera before ordinary play resumes.
+void cSceneReplay::Stop()
+{
+    SetActive(0);
+    Reset();
+}
+
+// Quick replay needs an assigned controller and a latched request.
+void cSceneReplay::CheckQuickReplayRequest()
+{
+    if (mScene->mMode == 0) {
+        int controller = mScene->GetControllerSlot(3);
+        if (controller != -1 && mScene->GetLatchedControl(controller, 0x76))
+            StartQuickReplay(controller);
+    }
+}
+
+// Scene mode 12 checks up to four controllers for replay input.
+bool cSceneReplay::NextController(int& controller)
+{
+    if (mScene->mMode == 12) {
+        int next = controller + 1;
+        if (next < 4) {
+            controller = next;
+            return true;
+        }
+        return false;
+    }
+    return false;
+}
+
+// A consumed camera request should not carry to the next update.
+void cSceneReplay::ClearCameraRequest()
+{
+    mCameraRequest = 0;
+}
+
+// Each camera mode marks which replay control modes may select it.
+static const int sReplayCameraRules[14] = {
+    0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+};
+
+// Advance to the next camera that supports the current replay controls.
+void cSceneReplay::NextCamera()
+{
+    bool found = false;
+    do {
+        if (++mCamera >= 14)
+            mCamera = 0;
+
+        if (mManual) {
+            if (sReplayCameraRules[mCamera] == 0 || sReplayCameraRules[mCamera] == 1)
+                found = true;
+        } else if (sReplayCameraRules[mCamera] == 0 || sReplayCameraRules[mCamera] == 2) {
+            found = true;
+        }
+    } while (!found);
 }

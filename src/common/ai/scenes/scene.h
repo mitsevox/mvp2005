@@ -175,6 +175,8 @@ public:
     // The controller assignment for the requested side, or -1 when no controller is assigned.
     // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
     int GetControllerSlot(int index);
+    // Read the shared control latch; callers still supply the controller slot.
+    int GetLatchedControl(int controller, int action);
     bool IsControllerAssigned(int side, int slot);
     float BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
                                       float low, float high);
