@@ -10,7 +10,7 @@ class cLocationObject : public cTunables {
 public:
     cLocationObject();
 
-    // Looks up a stadium or debug position by its tuning name hash.
+    // Looks up a registered position by its tuning name hash.
     static cLocationObject* Find(unsigned int nameHash);
 
     // Copies the registered coordinate for callers placing stadium objects.
