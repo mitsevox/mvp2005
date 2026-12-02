@@ -114,6 +114,17 @@ void cBullpenAI::RefreshPitchersForSide(int side) {
     }
 }
 
+// Installs the warm-up actor and restarts an unchanged assignment if its pose needs setup.
+void cBullpenAI::AssignPitcher(cPlayer* pitcher, int pairIndex) {
+    mScene->AssignPlayerSlot(pitcher, 15);
+    cPlayer* current = mPairs[pairIndex].GetPitcher();
+    if (current != pitcher) {
+        mPairs[pairIndex].StartPitcher(pitcher, 1);
+    } else if (((cPlayerNode618*)current->mNodes618[0])->mKindId == 0 || current->mModelNoPose) {
+        mPairs[pairIndex].StartPitcher(current, 1);
+    }
+}
+
 // Refreshes both clubs' bullpen assignments when the manager resets the field for play.
 void cBullpenAI::ResetForPlay() {
     RefreshPitchers();
