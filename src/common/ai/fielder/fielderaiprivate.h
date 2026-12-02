@@ -238,7 +238,7 @@ public:
     char mPad60[0xA4 - 0x60];     // 0x060..0x0A3 layout before the selected fielder is unresolved
     int mSelectedFielderSlot;     // 0x0A4 -1 when none is selected
     float mUnkA8;                 // 0x0A8 selected fielder time read by a catch goal
-    char mPadAC[0x1B8 - 0xAC];    // 0x0AC..0x1B7 layout before the fielder slots is unresolved
+    char mPadAC[0x1B8 - 0xAC];    // 0x0AC prediction position and unresolved surrounding state
     int mTrackedFielderSlot;      // 0x1B8 -1 when unassigned
     int mAlternateFielderSlot;    // 0x1BC -1 when unassigned
     int mUnk1C0;                  // 0x1C0 word recorded with the alternate slot
@@ -287,7 +287,7 @@ public:
     void RestoreRecentFielderFlag();
     float GetCachedFieldingDistance();
     bool PassesMode7Check();
-    bool HasCachedFieldingDistance();
+    bool PassesFieldingDistanceCheck();
     float CalculateFieldingDistance();
     bool PassesRunnerLivePlayCheck();
     void ResetForRosterChange();
@@ -310,7 +310,7 @@ public:
     void ClearPrimaryFielderSlots();
     void ClearSecondaryFielderSlots();
     int GetSelectedFielderSlot();
-    bool HasFieldingTimeForDisplay();
+    bool HasFieldingDisplayTimeExpired();
     float GetElapsedFieldingTime();
 
     void ClearUnk120();

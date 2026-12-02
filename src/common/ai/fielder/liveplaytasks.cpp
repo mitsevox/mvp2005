@@ -111,11 +111,3 @@ void TaskSlotPair::Reset()
         SetSlot(i, -1);
     mUnk0 = 0;
 }
-
-// Stores the fielder, field position and time as one prediction.
-void LivePlayTaskState::SetFielderPrediction(int slot, const COORD3* position, float time)
-{
-    mFielderSlot = slot;
-    mFielderTime = time;
-    mFielderPosition = *position;
-}

@@ -63,14 +63,4 @@ struct TaskSlotPair {
     int mSlots[2];               // 0x04 -1 for an empty entry
 };
 
-// Live-play task state. In progress: only the active fielder's prediction is modeled.
-struct LivePlayTaskState {
-    void SetFielderPrediction(int slot, const COORD3* position, float time);
-
-    char mPad0[0x74];            // 0x00 earlier live-play task state is unmodeled
-    int mFielderSlot;            // 0x74 predicted fielder, -1 when unset
-    float mFielderTime;          // 0x78 predicted arrival time
-    COORD3 mFielderPosition;     // 0x7C position in field coordinates
-};
-
 #endif

@@ -45,16 +45,13 @@ float cFielderAIPrivate::GetCachedFieldingDistance()
     return mFieldingDistance;
 }
 
-// Checks whether the current ball state allows the runner to use the cached fielding estimate.
-bool cFielderAIPrivate::HasCachedFieldingDistance()
+// The runner only needs a valid cached estimate while the ball is in state 1.
+bool cFielderAIPrivate::PassesFieldingDistanceCheck()
 {
     bool valid = false;
-    if (mLivePlay->mScene->mBall->mUnk38C == 1) {
-        if (mFieldingDistanceCached != 0) {
-            if (!(mFieldingDistance < 0.0f))
-                valid = true;
-        }
-    }
+    if (mLivePlay->mScene->mBall->mUnk38C != 1
+        || (mFieldingDistanceCached != 0 && !(mFieldingDistance < 0.0f)))
+        valid = true;
     return valid;
 }
 
@@ -842,8 +839,8 @@ void cFielderAIPrivate::EnterLivePlayState6(int, FielderTaskRecord*)
     mLivePlay->mUnk30 = 6;
 }
 
-// The fielding display uses the elapsed time once it reaches two seconds.
-bool cFielderAIPrivate::HasFieldingTimeForDisplay()
+// The two-second fielding display window has ended.
+bool cFielderAIPrivate::HasFieldingDisplayTimeExpired()
 {
     return mElapsedFieldingTime >= 2.0f;
 }

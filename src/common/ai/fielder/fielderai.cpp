@@ -212,7 +212,7 @@ int cFielderAI::GetUnk78C()
 // Uses the private test that gates the runner's fielding-distance estimate.
 bool cFielderAI::Unk801DC13C()
 {
-    return mPrivate->HasCachedFieldingDistance();
+    return mPrivate->PassesFieldingDistanceCheck();
 }
 
 // A completed lead command clears the pending fielding values while the slot is inactive.
