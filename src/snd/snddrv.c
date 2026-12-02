@@ -1,4 +1,5 @@
 // Both SN maps place the GameCube sound driver in snddrv.o.
+// Its retail edges remain provisional beside 0x803AE124 and 0x803B1320.
 #include "snd/cmn/sndarammem.h"
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
