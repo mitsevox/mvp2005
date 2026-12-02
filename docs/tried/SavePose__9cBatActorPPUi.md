@@ -1,8 +1,9 @@
 # cBatActor::SavePose
 
-`GV4E69-rev0`, `ai_all.cpp`, 0x8019B04C–0x8019B0E4. The added pose words agree with the consumer
-at 0x8019AF28–0x8019AFE8, which restores the first two words to the actor and looks up the holder
-using the saved roster index and team. The absent-model path returns zero.
+`GV4E69-rev0`, `ai_all.cpp`, 0x8019B04C–0x8019B0E4. The first two added pose words come from
+actor offsets +0x380 and +0x37C. Playback writes them to +0x374 at 0x8019AF38 and +0x370 at
+0x8019AF58, then looks up the holder using the saved roster index and team. The absent-model
+path returns zero.
 
 | Source form | Instructions | Trial similarity |
 | --- | ---: | ---: |

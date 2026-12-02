@@ -58,6 +58,7 @@ public:
     char mPad388[0x68];         // 0x388 unmodeled contact, transform and scene fields
     COORD3 mSpin;              // 0x3F0 rotation axis with angular speed as its length
     cBatPoseHistory mHistory;  // 0x3FC sampled bat pose history
+    char mPad410[0x10];         // 0x410 unmodeled tail of the 0x420-byte actor
 };
 
 // The moving pose used by the separate bat physics actor. In progress.
