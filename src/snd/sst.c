@@ -1,0 +1,85 @@
+// Both SN maps identify the stream service and slot helpers in sst.o.
+#include "sndstream.h"
+
+// Returns the encoded byte rate used to estimate stream buffering.
+int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
+    int bytesPerSample256 = 0;
+    int sampleRate = format->samplerate * format->channels;
+    int sampleRep = format->samplerep;
+    if (sampleRep == 10) {
+        bytesPerSample256 = 0x88;
+    } else if (sampleRep == 4) {
+        bytesPerSample256 = 0x33;
+    } else if (sampleRep == 22) {
+        bytesPerSample256 = 0x66;
+    } else if (sampleRep == 7) {
+        bytesPerSample256 = 0x200;
+    } else if (sampleRep == 16 || sampleRep == 23) {
+        return format->channels * 8;
+    }
+    return (sampleRate * bytesPerSample256) >> 8;
+}
+
+// Destroys each configured stream slot during sound-system teardown.
+int SNDSTRMI_destroyall() {
+    for (int handle = 0; handle < sndgs.sso.set.maxstreams; ++handle) {
+        SNDSTRM_destroy(handle);
+    }
+    return 0;
+}
+
+// Returns the channel for an in-range stream handle, or zero for an invalid slot.
+SNDSTREAMCHANNEL *SNDSTRMI_getstreamptr(int handle) {
+    if (handle >= sndgs.sso.set.maxstreams || handle < 0) {
+        return 0;
+    }
+    return lbl_8069CADC.pssc[handle];
+}
+
+// Recycles a finished request and detaches it from the parser if it was active.
+void SNDSTRMI_removerequest(int handle) {
+    SNDSTREAMCHANNEL *stream = lbl_8069CADC.pssc[handle & 0xFF];
+    Snd::SNDSTREAMREQUEST *request = SNDSTRMI_getrequestptr(handle);
+    SNDLINKI_remove(&stream->allocatedrequests, &request->node);
+    SNDLINKI_push(&stream->freerequests, &request->node);
+    if (stream->parsingrequest == request) {
+        stream->parsingrequest = 0;
+    }
+}
+
+// Accounts for consumed frames and retires requests whose last frame has played.
+void SNDSTRMI_framescallback(int, int frames, void *client) {
+    SNDSTREAMCHANNEL *stream = (SNDSTREAMCHANNEL *)client;
+    int requests = 0;
+    int remaining = 0;
+    do {
+        ++requests;
+        Snd::SNDSTREAMREQUEST *request = (Snd::SNDSTREAMREQUEST *)stream->allocatedrequests.phead;
+        if (requests > 200) {
+            SNDSTRMI_removerequest(request->sndrequesthandle);
+            break;
+        }
+        if ((unsigned int)frames > request->outstandingframes) {
+            remaining = frames - request->outstandingframes;
+            frames -= remaining;
+        }
+        request->currentframe += frames;
+        request->outstandingframes -= frames;
+        if (request->currentframe >= (unsigned int)request->totalframes) {
+            SNDSTRMI_removerequest(request->sndrequesthandle);
+        }
+        frames = remaining;
+        remaining = 0;
+    } while (frames != 0);
+}
+
+// Counts allocated stream slots within the sound system's configured capacity.
+int SNDSTRMI_numcreated() {
+    int streams = 0;
+    for (int handle = 0; handle < sndgs.sso.set.maxstreams; ++handle) {
+        if (lbl_8069CADC.pssc[handle]) {
+            ++streams;
+        }
+    }
+    return streams;
+}
