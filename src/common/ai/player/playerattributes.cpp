@@ -5,6 +5,8 @@
 // open: the code after 0x8024E94C, up to the injuries file's first reference (0x80250B84), is
 // kept here, as player.cpp keeps cPlayerActor, until a reference places it.
 #include "common/ai/player/player.h"
+#include "common/ai/batter/batterai.h"
+#include "common/ai/scenes/scene.h"
 
 cPlayerPartA0C::cPlayerPartA0C(cPlayer* player) : mPlayer(player)
 {
@@ -31,6 +33,51 @@ void cRunnerWatch::Reset()
     mActive = 0;
     for (int i = 0; i < 4; i++)
         mRunners[i].Reset();
+}
+
+void cRunnerWatch::Unk8024F810(int active, int unused, int slot, int mode)
+{
+    if (mActive != 0)
+        return;
+    mPlayer->mScene->mUnk700->mUnk3A4->mUnkE0.Unk801D865C();
+    if (mPlayer->mScene->mUnk700->mUnk3A4->mUnkE0.mUnk18 != 0) {
+        Unk8024FAE0(active);
+        return;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (i + 9 == slot) {
+            cPlayer* runner = mPlayer->mScene->GetPlayer(slot);
+            if (mode == 1)
+                mRunners[i].Watch(runner, runner->Unk8035E318());
+            else
+                mRunners[i].Watch(runner, runner->mTargetBase);
+            mActive = active;
+        } else {
+            mRunners[i].Reset();
+        }
+    }
+}
+
+void cRunnerWatch::Unk8024FAE0(int active)
+{
+    if (mActive != 0)
+        return;
+    mPlayer->mScene->mUnk700->mUnk3A4->mUnkE0.Unk801D865C();
+    for (int i = 0; i < 4; i++) {
+        cPlayer* runner = mPlayer->mScene->GetPlayer(i + 9);
+        if (runner != 0 && runner->Unk80254984() == 1) {
+            cPlayerPart58C& part = *runner;
+            if (part.mFloat08 != 0.0f) {
+                mRunners[i].Watch(runner, part.mTargetBase);
+                mActive = active;
+            } else {
+                mRunners[i].Watch(runner, part.Unk80255028());
+                mActive = active;
+            }
+        } else {
+            mRunners[i].Reset();
+        }
+    }
 }
 
 void cRunnerWatch::Unk8024FBEC(int arg)

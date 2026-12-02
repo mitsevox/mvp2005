@@ -118,6 +118,14 @@ public:
 // The heading a choice turns to: the target's when it has one, else the player's own (0x8026D504).
 float GetTargetHeading(cPlayer* player, cChooseTarget* target);
 
+// Unknown (0x8026D184, in this object, not written yet): a number from a pad and an int. The
+// linear chooser asks it of pad 4 with 0 and reads 0 to 8 back.
+int Unk8026D184(cScenePad* pad, int);
+// Unknown game code outside the gameplay objects (0x8014E388, unsplit): a point for an index.
+COORD3 Unk8014E388(int index);
+// Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
+void Unk80303CA0(const char* text, float, float, float, ...);
+
 // The angle from b to a, in radians, brought into -pi to pi.
 static inline float AngleBetween(float a, float b) {
     float d = a - b;

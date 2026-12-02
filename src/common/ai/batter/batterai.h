@@ -10,6 +10,7 @@
 #include "realcore/realmath.h"
 
 class cScene;
+class cPlayer;
 
 // A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), set up by fn_801D7918: nine entries,
 // each with two ints and a box given by two corners, looked up by a key from 2 to 10. In progress:
@@ -85,6 +86,13 @@ public:
     void Unk801D7FCC();
     void Unk801D7FD8();
     void Unk801D801C(int value);
+
+    // Copies the base number at +0x5C4 (the +0x58C part's +0x38) of the player that
+    // 0x801A4B34 returns for mScene into mUnk2C, when there is one (0x801D865C).
+    void Unk801D865C();
+
+    // Unknown; the runner watch passes a runner and the base it reached (0x801D869C).
+    void Unk801D869C(cPlayer* runner, int base);
 };
 
 // The batter's AI, made by the AI manager (0x2E4 bytes, vtable 0x806606E0). It runs the CPU
@@ -96,7 +104,8 @@ public:
     cBatterAIUnkE0 mUnkE0;  // 0x0E0
     char mPad120[4];        // 0x120 a member built by fn_8035B200, layout not yet read
     int mUnk124;            // 0x124 compared with 2
-    char mPad128[0x1C];     // 0x128 layout not yet read
+    int mUnk128;            // 0x128 compared with 5 (fn_801C8790, the signature chooser)
+    char mPad12C[0x18];     // 0x12C layout not yet read
     float mUnk144;          // 0x144 a value Unk801C3E28 sorts as at least 1, at most -1 or between
     char mPad148[8];        // 0x148 layout not yet read
     COORD2 mUnk150;         // 0x150 Unk801CB344 clears it
@@ -151,17 +160,20 @@ public:
     void Unk801C97F4();
     void Unk801CB324();
     void Unk801CB344();
-    // Unread; named for their callers Unk801CB324, Unk801C97AC and Unk801C97F4.
+    // Unread; named for their callers Unk801CB324, Unk801C97AC, Unk801C97F4 and Unk801CEADC.
     void Unk801CB360();
     void Unk801C7F38(float value);
     void Unk801C8014(float value);
     float Unk801C8170();
     float Unk801C8240();
     void Unk801CB8B0(float value);
+    float Unk801CEB34();
+    float Unk801CF8CC(float value);
     void Unk801CE9CC();
     void Unk801CE9D8();
     COORD3 Unk801CEA44(int i);
     COORD3 Unk801CEA90(int i);
+    int Unk801CEADC();
     void Unk801D0288();
 };
 

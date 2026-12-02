@@ -3,6 +3,7 @@
 // its code runs from the first list's constructor (0x80270730) to the end of the second list's
 // Parse (0x80271748). The __LINE__ values are EA's, set with #line.
 #include "common/animation/playeridchooser.h"
+#include "common/ai/batter/batterai.h"
 #include <stdlib.h>
 
 #define SAFE_DELETE(p) if (p) { delete p; p = 0; }
@@ -239,7 +240,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
                     if (!player->GetSpecialSignature(&signature))
                         signature = id;
                 } else if (type == SIG_POWERSWING) {
-                    if (scene->mUnk700->mUnk3A4->mInt128 == 5) {
+                    if (scene->mUnk700->mUnk3A4->mUnk128 == 5) {
                         if (player->SceneSlot4())
                             signature = 3;
                         else
