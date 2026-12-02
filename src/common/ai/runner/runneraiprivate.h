@@ -9,6 +9,11 @@
 
 class cRunnerAIPrivate;
 
+// The following base, capped at home (3).
+int NextBase(int base);
+
+bool IsBaseMove(int move);
+
 // The runners queued during a play for an injury roll, in four lists by what queued them; lives at
 // +0x4 of the runner AI's private object. Each list is indexed by slot - 9 and holds the player or
 // 0.
@@ -137,11 +142,19 @@ public:
     cRunAssignments mRunAssignments;  // 0x190
     char mPad1CC[0x20];            // 0x1CC a sub-object, not written yet
     cScene* mScene;                // 0x1EC the scene the runners play in
-    char mPad1F0[0x278];           // 0x1F0 layout unknown
+    char mPad1F0[0xC];             // 0x1F0 layout unknown
+    int mPhase;                    // 0x1FC the current play phase
+    int mPreviousPhase;            // 0x200 the prior play phase saved by SetPhase
+    char mPad204[0x264];           // 0x204 layout unknown
     cRunAttrib mRunAttrib;         // 0x468
     char mPad4BC[0x88];            // 0x4BC layout unknown
 
     virtual ~cRunnerAIPrivate();
+
+    void SetPhase(int phase);
+    void GetNextTwoBases(int base, int* next, int* following);
+    cPlayer* FindRunnerForBase(int slot, int base);
+    cPlayer* FindRunnerForBase(int slot, int base, int afterSlot);
 
     cPlayer* GetPlayer(int slot);
     cPlayer* GetRunnerAhead(int slot);

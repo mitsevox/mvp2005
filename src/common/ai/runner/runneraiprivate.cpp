@@ -4,9 +4,8 @@
 // Its place there (the object's inner edges are open): cBaseSnapshot (0x8025C960..0x8025CDD8) sits
 // just before the private object's constructor (0x8025CDFC), which builds it at +0x9C, and its
 // constants follow the runner state names in .rodata (0x805DB110 on), before this file's path;
-// where the file starts is not settled. Not written in C++ yet (their asm stays linked): IsValid,
-// the functions that take the bases (0x8025CB28, 0x8025CC54, 0x8025CD18), and the range test at
-// 0x8025CDD8 (true for 11..16), which is not a snapshot member.
+// where the file starts is not settled. IsValid and the functions that take the bases
+// (0x8025CB28, 0x8025CC54, 0x8025CD18) are still unwritten.
 #include "common/ai/runner/runneraiprivate.h"
 
 cBaseSnapshot::cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner) {
@@ -38,6 +37,34 @@ int cBaseSnapshot::GetBase(cPlayer* runner) {
     if (!runner || !IsValid())
         return -1;
     return mBase[runner->mSlot - 9];
+}
+
+// Whether this move is among the base actions the runner AI preserves.
+bool IsBaseMove(int move) {
+    bool isBaseMove = false;
+    if (move <= 16) {
+        if (move >= 11)
+            isBaseMove = true;
+    }
+    return isBaseMove;
+}
+
+// Saves the current play phase before setting the requested phase.
+void cRunnerAIPrivate::SetPhase(int phase) {
+    if (mPreviousPhase != mPhase)
+        mPreviousPhase = mPhase;
+    mPhase = phase;
+}
+
+// Gives the next two bases in order, stopping at home.
+void cRunnerAIPrivate::GetNextTwoBases(int base, int* next, int* following) {
+    *next = NextBase(base);
+    *following = NextBase(*next);
+}
+
+// Finds a runner ahead of this slot for the requested base, or 0 if none qualifies.
+cPlayer* cRunnerAIPrivate::FindRunnerForBase(int slot, int base) {
+    return FindRunnerForBase(slot, base, slot);
 }
 
 // cInjuryChecks sits further on (0x80266388..0x80266568), between functions that pass this file's
