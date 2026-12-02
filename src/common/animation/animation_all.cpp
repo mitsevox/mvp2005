@@ -23,4 +23,5 @@
 #include "common/animation/catchgoal.cpp"
 #include "common/animation/actiongoal2.cpp"
 #include "common/animation/movegoal.cpp"
+#include "common/animation/actiongoal5.cpp"
 #include "common/animation/userpickupballgoal.cpp"
