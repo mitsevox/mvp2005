@@ -4,6 +4,7 @@
 // first of the player object's files in path order, which the object's code follows
 // (docs/filemap.md). Built inside player_all.cpp. Its start is the object's first function
 // (0x8023BD88); its end is open.
+#include <math.h>
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/fielder/fielderaiprivate.h"
@@ -308,7 +309,7 @@ cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
     for (int i = 0; i < 3; i++)
         mNodes618[i] = 0;
     for (int i = 0; i < 6; i++) {
-        mInt628[i] = 0;
+        mChoices628[i] = 0;
         mRec65C[i].mInt4 = 4;
         mRec65C[i].mInt0 = 4;
         mRec65C[i].mInt8 = 0;
@@ -317,7 +318,7 @@ cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
         mInt6EC[i] = 0;
         mInt640[i] = 0;
     }
-    mInt658 = 0;
+    mUnk658 = 0;
     mNodeAB8 = 0;
     mIntB58 = 0;
     mIntB5C = 0;
@@ -931,6 +932,151 @@ COORD3 cPlayer::GetHeadingAngles()
 float cPlayer::GetHeading()
 {
     return ((cPlayerNode618*)mNodes618[0])->GetHeading();
+}
+
+// Wraps the requested facing angle to within half a turn of zero.
+void cPlayer::Unk80244858(float angle)
+{
+    float center = 0.0f;
+    float offset = angle - center;
+    offset -= (float)floor(offset * (1.0f / (2.0f * M_PI)) + 0.5f) * (2.0f * M_PI);
+    ((cPlayerNode618*)mNodes618[0])->SetHeading(offset);
+}
+
+// The player turns about the vertical axis only.
+void cPlayer::SetHeading(float x, float heading, float z)
+{
+    Unk80244858(heading);
+}
+
+// Turns the player to the supplied angle in radians.
+void cPlayer::SetHeading(float heading)
+{
+    Unk80244858(heading);
+}
+
+// Only the vertical component of the facing angles affects the player.
+void cPlayer::SetHeading(const COORD3& angles)
+{
+    Unk80244858(angles.y);
+}
+
+// Sets the record used by the player's current animation selection.
+void cPlayer::SetUnk658(cPlayerUnk658* value)
+{
+    mUnk658 = value;
+}
+
+// Exposes the state word initialized to zero when a player is reset.
+int cPlayer::GetUnkA08()
+{
+    return mIntA08;
+}
+
+// Gets the indexed value, initially set to the large sentinel in the constructor.
+float cPlayer::GetUnk6D4(int slot)
+{
+    return mFloat6D4[slot];
+}
+
+// Replaces the indexed value without changing the other slots.
+void cPlayer::SetUnk6D4(int slot, float value)
+{
+    mFloat6D4[slot] = value;
+}
+
+// Supplies the first of the actor's auxiliary animation vectors.
+COORD3 cPlayer::GetAnimVector320()
+{
+    return mVec320;
+}
+
+// Supplies the second auxiliary animation vector.
+COORD3 cPlayer::GetAnimVector32C()
+{
+    return mVec32C;
+}
+
+// Supplies the third auxiliary animation vector.
+COORD3 cPlayer::GetAnimVector338()
+{
+    return mVec338;
+}
+
+// Tests the signed halfword of player state that the chooser reads.
+int cPlayer::IsUnk71CPositive()
+{
+    return (short)mBits71C > 0;
+}
+
+// Gives the chooser a point from the best occupied slot, or zero without a scene or choice.
+void cPlayer::Unk8023ECD4(int index, COORD3* point)
+{
+    point->x = point->y = point->z = 0.0f;
+    if (!mScene)
+        return;
+
+    cPlayerChoice628* best = 0;
+    int priority = 4;
+    for (int slot = 0; slot < 6; ++slot) {
+        cPlayerChoice628* choice = mChoices628[slot];
+        if (choice && choice->mPriority < priority) {
+            priority = choice->mPriority;
+            best = choice;
+        }
+    }
+    if (best)
+        *point = best->mPoints[index];
+}
+
+// Finds the best priority across the occupied slots, stopping at priority zero.
+int cPlayer::GetBestChoicePriority()
+{
+    int priority = 4;
+    for (int slot = 0; slot < 6; ++slot) {
+        cPlayerChoice628* choice = mChoices628[slot];
+        if (choice && choice->mPriority < priority) {
+            priority = choice->mPriority;
+            if (priority == 0)
+                break;
+        }
+    }
+    return priority;
+}
+
+// Gives the chooser the selected slot's first point.
+void cPlayer::GetChoicePoint0(COORD3* point)
+{
+    Unk8023ECD4(0, point);
+}
+
+// Gives the chooser the selected slot's second point.
+void cPlayer::GetChoicePoint1(COORD3* point)
+{
+    Unk8023ECD4(1, point);
+}
+
+// Gives the chooser the selected slot's third point.
+void cPlayer::GetChoicePoint2(COORD3* point)
+{
+    Unk8023ECD4(2, point);
+}
+
+// Gives the chooser the selected slot's fourth point.
+void cPlayer::GetChoicePoint3(COORD3* point)
+{
+    Unk8023ECD4(3, point);
+}
+
+// This actor hook leaves player state alone.
+void cPlayer::Unk8023F298()
+{
+}
+
+// The player supplies no value for this chooser query.
+int cPlayer::Unk80256EBC()
+{
+    return 0;
 }
 
 // Selects the animation node bound to this player at the requested index.

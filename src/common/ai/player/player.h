@@ -187,6 +187,7 @@ struct cPlayerAnim {
 class cScene;
 class cCatchGoal;
 class cPlayerInjuryTuning;
+class cPlayerUnk658;
 
 // The animated body every player is built on: the actor, two animation records and the scene the
 // player is in. The class name is ours; cPlayer is its only subclass.
@@ -536,6 +537,14 @@ public:
     virtual cPlayer* GetPlayer() = 0;
 };
 
+// A slot's animation selection. In progress: the player reads only its priority and points here.
+struct cPlayerChoice628 {
+    char mPad0[0x460];       // 0x000 layout unknown
+    int mPriority;          // 0x460 the lower value wins between occupied slots
+    char mPad464[0xC];      // 0x464 layout unknown
+    COORD3 mPoints[4];      // 0x470 the chooser can ask for any of the four points
+};
+
 // The record at +0x5F4 of the player, cleared by Init. In progress: its use is unknown.
 struct cSub5F4 {
     // Clears the record.
@@ -852,12 +861,32 @@ public:
     void Unk8024D178(cPlayer* player);
     // Copies point to +0x8F8 (0x8024D1A4).
     void Unk8024D1A4(const COORD3& point);
-    // Unknown (0x80244858); the linear chooser passes an angle in radians.
+    // Normalizes a heading in radians before storing it on the primary animation node.
     void Unk80244858(float angle);
+    void SetHeading(float x, float heading, float z);
+    void SetHeading(float heading);
+    void SetHeading(const COORD3& angles);
+    void SetUnk658(cPlayerUnk658* value);
+    int GetUnkA08();
+    float GetUnk6D4(int slot);
+    void SetUnk6D4(int slot, float value);
+    COORD3 GetAnimVector320();
+    COORD3 GetAnimVector32C();
+    COORD3 GetAnimVector338();
+    int IsUnk71CPositive();
+    void Unk8023ECD4(int index, COORD3* point);
+    int GetBestChoicePriority();
+    void GetChoicePoint0(COORD3* point);
+    void GetChoicePoint1(COORD3* point);
+    void GetChoicePoint2(COORD3* point);
+    void GetChoicePoint3(COORD3* point);
+    void Unk8023F298();
+    int Unk80256EBC();
     // 0 in slot 1, else mAnim360's +0x2C.
     int GetAnimInt2C() { return mSlot == 1 ? 0 : mAnim360.mInt2C; }
 
     virtual void Slot3();
+    // The chooser treats this body as the player implementing its context.
     virtual cPlayer* GetPlayer() { return this; }
     // Calls this body directly. The retail virtual slot is outside the declared vtable.
     int GetSlot6C0() const;
@@ -884,9 +913,9 @@ public:
     cLibNode* mNodes618[3];     // 0x618 unknown use: deleted with the player; Init calls
                                 //       Unk803814A4 on each
     float mFloat624;            // 0x624 unknown use: 0 after Init
-    int mInt628[6];             // 0x628 unknown use: cleared when built
+    cPlayerChoice628* mChoices628[6]; // 0x628 one selection record per slot, or 0
     int mInt640[6];             // 0x640 unknown use: cleared when built
-    int mInt658;                // 0x658 unknown use: cleared when built
+    cPlayerUnk658* mUnk658;     // 0x658 unknown use: cleared when built
     struct {
         int mInt0;
         int mInt4;
