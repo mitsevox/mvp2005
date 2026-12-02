@@ -127,7 +127,7 @@ static void freerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* request) {
     stream->freeRequests = request;
 }
 
-// The first matching filter owns the chunk; -2 tells the parser to discard it.
+// The first matching filter owns the chunk. A result of -2 tells the parser to discard it.
 static int filterchunk(STREAMHEADERtag* stream, STREAMCHUNKHDR* chunk) {
     unsigned int tag = (unsigned int)chunk->tag[3] << 24 | (unsigned int)chunk->tag[2] << 16 |
                        (unsigned int)chunk->tag[1] << 8 | chunk->tag[0];
@@ -237,7 +237,7 @@ void STREAM_setgreedystate(int handle, int greedy) {
     }
 }
 
-// Tap numbers are one-based; zero is the invalid handle.
+// Tap numbers start at one. Zero is the invalid handle.
 int STREAM_taphandle(int handle, int index) {
     STREAMHEADERtag* stream;
     TAPSTRUCTtag* entry;
@@ -247,7 +247,7 @@ int STREAM_taphandle(int handle, int index) {
     return (int)&stream->taps[index - 1];
 }
 
-// Queueing the first file starts the reader; later entries wait behind it.
+// Queueing the first file starts the reader. Later entries wait behind it.
 int STREAM_queuefile(int handle, const char* filename, int offset, int endTag) {
     STREAMHEADERtag* stream;
     TAPSTRUCTtag* entry;
