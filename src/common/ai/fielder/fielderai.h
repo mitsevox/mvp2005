@@ -4,6 +4,7 @@
 #define FIELDERAI_H
 
 #include "common/ai/general/aibase.h"
+#include "realcore/realmath.h"
 
 class cFielderAIPrivate;
 class cPlayer;
@@ -39,6 +40,9 @@ public:
     void RefreshFielder(cPlayer* player);
     void RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int);
     void OnFielderRosterChange(cPlayer*, cPlayer*);
+    void ClearAssignmentsWithoutController();
+    void ResetInactiveFieldingState();
+    cPlayer* GetSelectedFielder();
     bool HasLivePlayState();
     bool PassesLivePlayModeCheck();
     bool HasBothLivePlayFlags();
@@ -54,6 +58,8 @@ public:
     bool HasSceneFieldingSlot();
     bool IsLivePlaySceneState1();
     bool IsLivePlaySceneState2();
+    COORD3 GetPredictedFielderPosition(int slot);
+    float GetPredictedFielderArrivalTime(int slot);
     void RecordRecentFielder(cPlayer* player);
     void RefreshPlayerFieldingRecords(cPlayer* player);
     void ClearPlayerFieldingRecords();

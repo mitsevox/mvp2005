@@ -55,6 +55,7 @@ struct cBatterAIUnkPair {
     void SetB(int b) {
         mB = b;
     }
+    int GetA() const;
     int Unk801D0294();
     int Unk801D02E0();
     int Unk801D0314();
@@ -94,6 +95,8 @@ public:
 
     // Unknown; the runner watch passes a runner and the base it reached (0x801D869C).
     void Unk801D869C(cPlayer* runner, int base);
+    void RefreshRunnerMovement(cPlayer* runner, int force);
+    void UpdateBatterRunningFlag(cPlayer* runner);
     bool IsRunnerAdvancingBase(cPlayer* runner);
     int HasNoTargetBase();
 };
@@ -146,11 +149,13 @@ public:
     // The AI manager's events, named for the manager function that sends them until the moment
     // each marks is known.
     void OnEvent8017AFA0();
+    void OnPitchCountdownStarted();
     void DisableBatterModelPoseInMode3();
     void OnEvent8017B4A0(int unused);
     void OnEvent8017B4F8();
     void OnEvent8017B5F4(int flag);
     void OnEvent8017B658(int value);
+    void OnBatterRunDecision(int running, int value);
     void OnEvent8017B83C(int unused);
     void SetState(int state);
     bool StartWait(float seconds);
@@ -219,11 +224,15 @@ public:
     void Unk801D0288();
     int HasNoBatterPad();
     int IsSwingInputActive();
+    int ReadSwingModeInput(int* mode, int* latePitch);
     void RotatePoint(COORD3& point, const COORD3& axis, float degrees);
     void UpdateUnk150();
     float ReadBatterUnk8024F20C();
     float ReadBatterUnk8024F048();
     float GetClampedBatterAdjustment();
+    float DrawBatterAdjustment();
+    bool IsCurrentBatterInAnimationKind();
+    bool IsState6AnimationFinished();
     float GetBatterMinX();
     float GetBatterMaxX();
     bool HasNoAction17();
@@ -232,6 +241,10 @@ public:
     float Unk801C66E8(float);
     float Unk801C6A34(float);
     float Unk801C6BB0(float);
+
+private:
+    bool CanSetUpBatter(cPlayer* batter);
+    void SetUpBatter(cPlayer* batter);
 };
 
 #endif

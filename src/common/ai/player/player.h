@@ -444,6 +444,8 @@ public:
     void SetMoveId(int move);
     void RefreshRunScale();
     void SaveCurrentBase(bool enabled);
+    // Changes the running bit and refreshes the batting runner's recorded status.
+    void SetRunningFlag(int enabled);
     int Unk80254EA4(int);
     void SetTimedRunAction(float delay);
     float GetUnk0CWithWindow();
