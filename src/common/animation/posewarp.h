@@ -56,6 +56,9 @@ private:
     float mStartHeading;   // 0x14: player heading at playback start
 };
 
+// The name pointer occupies the first word of this retail data block.
+extern "C" const char* lbl_8061E89C;
+
 // Applies translation correction during playback. Retail names the class through the name
 // query and tuning registry. In progress: the per-pose adjustment is external.
 class cTranslationWarp : public cAnimationWarp {
@@ -64,7 +67,7 @@ public:
     virtual ~cTranslationWarp();
     virtual void Register();
     // Supplies the name used in the tuning registry.
-    virtual const char* GetName() { return sName; }
+    virtual const char* GetName() { return lbl_8061E89C; }
     // Selects the translation tuning record by its name hash.
     virtual unsigned int GetTypeId() { return TYPE_ID; }
     virtual cTunables* Create();
@@ -74,7 +77,6 @@ public:
 
 private:
     enum { TYPE_ID = 0xF394EA31 };
-    static const char* sName;
 
     bool mEnabled;         // 0x04: enabled by default
     COORD3 mStartPosition; // 0x08: player position at playback start
