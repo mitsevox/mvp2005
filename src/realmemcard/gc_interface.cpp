@@ -19,10 +19,7 @@ void FindInfoStruct::Clear() {
 
 // Gives each request a fresh card selection and completion state.
 void GcTask::Init(bool flag) {
-    mCard.mChannel = 0;
-    mUnk18 = -1;
-    mUnk1C = flag;
-    mUnk08 = 0;
+    ResetCardState(flag);
 }
 
 // Drops state carried over from the previous TRC request.

@@ -1,14 +1,13 @@
 // Both SN maps place the packed-file loader in loadpack.cpp.
 // The ownership of the neighboring functions remains provisional.
 #include "filesys.h"
+#include "hlsfile.h"
 
 #include "dolphin/os.h"
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realmem.h"
 
 extern "C" {
-void* FILE_loadsizez(const char* filename, int* size, int flags);
-
 // Loads and unpacks a compressed file, flushing the unpacked bytes for device use.
 void* FILE_loadpackz(const char* filename, int flags) {
     int packedSize;

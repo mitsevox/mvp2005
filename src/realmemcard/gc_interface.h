@@ -3,6 +3,7 @@
 
 #include "gc_blockcalculator.h"
 #include "gc_driver.h"
+#include "interfaceimp.h"
 
 namespace Realmc {
 
@@ -35,10 +36,20 @@ public:
 
 // In progress. Common card selection and completion state for GameCube tasks.
 class GcTask : public Task {
+    friend class GCInterface;
+
 public:
     virtual void Init(bool flag);
 
 protected:
+    // Gives each request a fresh card selection and completion state.
+    void ResetCardState(bool flag) {
+        mCard.mChannel = 0;
+        mUnk18 = -1;
+        mUnk1C = flag;
+        mUnk08 = 0;
+    }
+
     CardID mCard;
     int mUnk18; // Meaning of the word initialized to -1 is unresolved.
     bool mUnk1C; // The purpose of the flag supplied to Init is unresolved.
@@ -201,9 +212,53 @@ public:
     unsigned int mFormatArgs[7];
 };
 
+// In progress. Holds the extra state reset for slot-presence requests.
+struct TaskCardExists : public GcTask {
+    int mUnk20;
+};
+
+// Carries the file metadata and mode until the open request runs.
+struct TaskOpen : public GcTask {
+    const FileInfo* mFileInfo;
+    FileOpenMode mMode;
+};
+
+// Identifies the open descriptor used by a queued file request.
+struct TaskFileHandle : public GcTask {
+    OpenFileDescriptor* mFile;
+};
+
+// In progress. Holds the buffer and requested byte count for a queued transfer.
+struct TaskTransfer : public TaskFileHandle {
+    void* mBuffer;
+    int mByteCount;
+    int mUnk2C; // Role of the word cleared when queuing a transfer is unresolved.
+};
+
+// Holds a queued seek's offset and reference point.
+struct TaskSeek : public TaskFileHandle {
+    int mOffset;
+    SeekFrom mFrom;
+};
+
+// Keeps the name used by a queued directory or file request.
+struct TaskNamedFile : public GcTask {
+    char mFileName[36];
+};
+
+// Adds the attributes to apply to the named file.
+struct TaskSetAttribute : public TaskNamedFile {
+    FileAttribute mAttribute;
+};
+
+// Counts directory entries found during a queued search.
+struct TaskFind : public TaskNamedFile {
+    int mFoundCount;
+};
+
 // In progress. Declares direct entries for the platform's card status queries.
 // The instance layout and virtual dispatch are still incomplete.
-class GCInterface {
+class GCInterface : public InterfaceImp {
 public:
     static int ConvertUmsgToOption(UserMessage message, int options, TaskID taskID);
     CardResult CheckCard(const CardID& card);
@@ -211,6 +266,21 @@ public:
     void ClearTask();
     unsigned int GetBlockSize(const CardID& card);
     BlockCalculator* GetBlockCalculator();
+    unsigned short* GetCardName(const CardID& card);
+    static unsigned short* GetCardName(const CardID& card, unsigned short* buffer, int length);
+    void CardExists(const CardID& card);
+    void GetCardInfo(const CardID& card);
+    void Mount(const CardID& card);
+    void Unmount(const CardID& card);
+    void OpenFile(const CardID& card, const FileInfo& file, FileOpenMode mode);
+    void CloseFile(OpenFileDescriptor* file);
+    void Read(OpenFileDescriptor* file, void* buffer, int count);
+    void Write(OpenFileDescriptor* file, void* buffer, int count);
+    void Seek(OpenFileDescriptor* file, int offset, SeekFrom from);
+    void Flush(OpenFileDescriptor* file);
+    void DeleteFile(const CardID& card, const char*, const char* fileName);
+    void SetFileAttribute(const CardID& card, const char*, const char* fileName, FileAttribute attributes);
+    void FindFile(const CardID& card, const char*, const char* fileName);
 
     static TaskManager mTaskManager;
     static BlockCalculatorImp mBlockCalculator;

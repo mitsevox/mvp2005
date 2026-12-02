@@ -1,5 +1,6 @@
 // Provisional file scope runs from the validator to the last buffer-size getter.
 #include "stream.h"
+#include "syncfile.h"
 
 #include <string.h>
 
@@ -11,7 +12,6 @@ void restartstream(STREAMHEADERtag* stream, int priority);
 extern "C" {
 void STREAM_kill(int handle);
 int fn_80400CE4(void* data);
-int fn_803FEC9C(HANDLE_def* handle, int priority);
 }
 
 // Rejects a handle whose stream has already been destroyed.
@@ -196,7 +196,7 @@ void STREAM_destroy(int handle) {
         stream->tag = 0;
         MUTEX_destroy(&stream->mutex);
         if (stream->file) {
-            fn_803FEC9C(stream->file, 100);
+            FILESYS_closesync(stream->file, 100);
         }
     }
 }

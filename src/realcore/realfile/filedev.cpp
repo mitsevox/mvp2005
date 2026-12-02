@@ -1,6 +1,8 @@
 #include "filedev.h"
 #include "filesys.h"
 
+#include <ctype.h>
+
 #include "dolphin/os.h"
 #include "realcore/realsystem/realsystem.h"
 
@@ -67,6 +69,75 @@ void FixSlash(char* dest, const char* source) {
         }
     }
     dest[i] = source[i];
+}
+
+// Folds uppercase path bytes while comparing the host-device prefix.
+int MyStrCmpi(const char* path, const char* prefix) {
+    for (int i = 0; ; ++i) {
+        char expected = prefix[i];
+        if (expected == 0) {
+            return i;
+        }
+        int letter = path[i];
+        if (isupper(letter)) {
+            letter += 'a' - 'A';
+        }
+        if (letter != expected) {
+            break;
+        }
+    }
+    return 0;
+}
+
+// Routes explicit host paths and writable files to the host, and other reads to DVD.
+int openfile(char* filename, unsigned int flags, HANDLE_def* handle) {
+    char path[256];
+    const char* hostPrefixes[] = { "hd:\\", "hd:/", "hd:" };
+    bool useHost = (flags & 1) == 0;
+    int prefixLength = 0;
+
+    if (!useHost) {
+        for (int i = 0; i < 3; ++i) {
+            prefixLength = MyStrCmpi(filename, hostPrefixes[i]);
+            if (prefixLength) {
+                useHost = true;
+                break;
+            }
+        }
+    }
+
+    if (useHost) {
+        FixSlash(path, filename + prefixLength);
+        int result = openfile_plat(path, flags, &handle->pcFile);
+        if (!result) {
+            PCclose(handle->pcFile);
+        } else {
+            handle->device = 3;
+        }
+        return result;
+    }
+
+    int i;
+    for (i = 0; filename[i]; ++i) {
+        if (filename[i] == '\\') {
+            path[i] = '/';
+        } else {
+            path[i] = filename[i];
+        }
+    }
+    path[i] = filename[i];
+    int entry = DVDConvertPathToEntrynum(path);
+    int result = 0;
+    if (entry != -1) {
+        result = DVDFastOpen(entry, &handle->dvdFile);
+        if (!result) {
+            DVDClose(&handle->dvdFile);
+        }
+    }
+    if (result) {
+        handle->device = 2;
+    }
+    return result;
 }
 
 // Closes the underlying host or DVD file according to the handle's backend.
