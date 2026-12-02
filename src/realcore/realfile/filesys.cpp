@@ -125,6 +125,27 @@ void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback) {
     }
 }
 
+// Waits for the operation to finish or its slot to be reused.
+int FILESYS_waitop(FILEOP op) {
+    FileOpToken token;
+    token.value = op;
+    const volatile FILEOPERATION_def* operation = &gFileDevice.operations[token.fields.slot];
+    if (!OPVALID(token.value)) {
+        return -3;
+    }
+    do {
+        if (THREAD_iscurrent(0)) {
+            SYNCTASK_run(0);
+        } else {
+            THREAD_yield(10);
+        }
+        if (!OPVALID(token.value)) {
+            return -3;
+        }
+    } while (!operation->status);
+    return operation->status;
+}
+
 // Returns the command-specific result and releases its queue slot.
 int FILESYS_completeop(FILEOP op) {
     FileOpToken token;
