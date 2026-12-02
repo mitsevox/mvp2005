@@ -1,0 +1,47 @@
+// Blend and slide markers identified by their retail tuning names.
+// Their original source paths inside the animation unity object are unknown.
+#include "common/animation/blendevents.h"
+
+// Registers the first blend point under its class hash.
+cBlend1::cBlend1() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates a first blend marker on the game's main heap.
+cTunables* cBlend1::Create()
+{
+    return new (gMainHeap) cBlend1;
+}
+
+// Registers the second blend point under its class hash.
+cBlend2::cBlend2() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates a second blend marker on the game's main heap.
+cTunables* cBlend2::Create()
+{
+    return new (gMainHeap) cBlend2;
+}
+
+// Registers the third blend point under its class hash.
+cBlend3::cBlend3() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates a third blend marker on the game's main heap.
+cTunables* cBlend3::Create()
+{
+    return new (gMainHeap) cBlend3;
+}
+
+// Registers the slide marker under its class hash.
+cSlide::cSlide() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates a slide marker on the game's main heap.
+cTunables* cSlide::Create()
+{
+    return new (gMainHeap) cSlide;
+}
