@@ -142,6 +142,24 @@ void GCMessage::Clear() {
 }
 
 extern "C" GCMessage lbl_806AB4C8;
+extern "C" MessageWait lbl_806AAD9C;
+extern "C" int lbl_806EEA28;
+extern "C" UserMessage lbl_806EEA30;
+extern "C" MutexInterface* lbl_806EEA38;
+
+// Passes a card-menu response to the worker under the shared card lock.
+void GCInterface::SendMessage(UserMessage message, int argument) {
+    lbl_806EEA38->Lock();
+    lbl_806EEA30 = message;
+    if (message != kUserMessageCancelWait) {
+        if (message == kUserMessageSetFlag) {
+            lbl_806EEA28 = argument != 0;
+        }
+    } else {
+        lbl_806AAD9C.mWaiting = false;
+    }
+    lbl_806EEA38->Unlock();
+}
 
 // Uses the driver's current presence status for the card check.
 CardResult GCInterface::CheckCard(const CardID&) {

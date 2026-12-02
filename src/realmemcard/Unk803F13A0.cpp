@@ -5,17 +5,44 @@
 
 #include <string.h>
 
+extern Realmc::GcTask lbl_806AB17C;
 extern Realmc::GcTask lbl_806AB19C;
 extern Realmc::GcTask lbl_806AB1BC;
 extern Realmc::TaskFileHandle lbl_806AB204;
 extern Realmc::TaskSeek lbl_806AB288;
 extern Realmc::TaskFileHandle lbl_806AB2B4;
 extern Realmc::TaskSetAttribute lbl_806AB31C;
+extern Realmc::TaskFind lbl_806AB364;
 extern "C" Realmc::GCMessage lbl_806AB4C8;
 extern const unsigned short lbl_806EEA58[2];
 extern const unsigned short lbl_806EEA5C[2];
 
 namespace Realmc {
+
+// Supplies the available blocks and directory entries to the caller.
+void GCInterface::UpdateTaskGetCardInfo() {
+    int freeBlocks = 0;
+    int freeFiles = 0;
+    TaskResult result = kTaskFailure;
+    if (mpDriver->GetFreeCardSpace(lbl_806AB17C.mCard, &freeBlocks, &freeFiles) == CardReady) {
+        result = kTaskSuccess;
+    }
+    if (lbl_806AB17C.mUnk1C) {
+        lbl_806AB4C8.mTaskID = kReplyGetCardInfo;
+        lbl_806AB4C8.mFormatArgCount = 0;
+        lbl_806AB4C8.mFormatArgs[0] = 0;
+        lbl_806AB4C8.mFormatArgs[1] = 0;
+        lbl_806AB4C8.mFormatArgs[2] = 0;
+        lbl_806AB4C8.mFormatArgs[3] = 0;
+        lbl_806AB4C8.mFormatArgs[4] = 0;
+        lbl_806AB4C8.mFormatArgs[5] = 0;
+        lbl_806AB4C8.mFormatArgs[6] = 0;
+        lbl_806AB4C8.mTaskResult = result;
+        lbl_806AB4C8.mFreeBlocks = freeBlocks;
+        lbl_806AB4C8.mFreeFiles = freeFiles;
+    }
+    lbl_806AB17C.mTaskManager->EndTask(&lbl_806AB17C);
+}
 
 // Mounts the selected card and distinguishes incompatible or damaged media.
 void GCInterface::UpdateTaskMount() {
@@ -43,7 +70,7 @@ void GCInterface::UpdateTaskMount() {
     }
     lbl_806AB19C.mTaskManager->EndTask(&lbl_806AB19C);
     if (lbl_806AB19C.mUnk1C) {
-        lbl_806AB4C8.mTaskID = kTaskMount;
+        lbl_806AB4C8.mTaskID = kReplyMount;
         lbl_806AB4C8.mFormatArgCount = 0;
         lbl_806AB4C8.mFormatArgs[0] = 0;
         lbl_806AB4C8.mFormatArgs[1] = 0;
@@ -67,7 +94,7 @@ void GCInterface::UpdateTaskUnmount() {
     }
     lbl_806AB1BC.mTaskManager->EndTask(&lbl_806AB1BC);
     if (lbl_806AB1BC.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kTaskUnmount, result);
+        lbl_806AB4C8.SetTaskResult(kReplyUnmount, result);
     }
 }
 
@@ -76,7 +103,7 @@ void GCInterface::UpdateTaskClose() {
     CardResult result = mpDriver->CloseFile(lbl_806AB204.mFile);
     lbl_806AB204.mTaskManager->EndTask(&lbl_806AB204);
     if (lbl_806AB204.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kTaskClose, result == CardReady ? kTaskSuccess : kTaskFailure);
+        lbl_806AB4C8.SetTaskResult(kReplyClose, result == CardReady ? kTaskSuccess : kTaskFailure);
     }
 }
 
@@ -93,7 +120,7 @@ void GCInterface::UpdateTaskSeek() {
         break;
     }
     if (lbl_806AB288.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kTaskSeek, result);
+        lbl_806AB4C8.SetTaskResult(kReplySeek, result);
     }
     lbl_806AB288.mTaskManager->EndTask(&lbl_806AB288);
 }
@@ -106,7 +133,7 @@ void GCInterface::UpdateTaskFlush() {
     }
     lbl_806AB2B4.mTaskManager->EndTask(&lbl_806AB2B4);
     if (lbl_806AB2B4.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kTaskFlush, result);
+        lbl_806AB4C8.SetTaskResult(kReplyFlush, result);
     }
 }
 
@@ -131,9 +158,58 @@ void GCInterface::UpdateTaskSetAttribute() {
         break;
     }
     if (lbl_806AB31C.mUnk1C) {
-        lbl_806AB4C8.SetTaskResult(kTaskSetAttribute, result);
+        lbl_806AB4C8.SetTaskResult(kReplySetAttribute, result);
     }
     lbl_806AB31C.mTaskManager->EndTask(&lbl_806AB31C);
+}
+
+// Advances the directory search by one matching file per task update.
+void GCInterface::UpdateTaskFindFile() {
+    enum {
+        kFindFirst = 12,
+        kFindNext = 13,
+        kFindDone = 123
+    };
+    TaskFind& task = lbl_806AB364;
+    switch (task.mUnk08) {
+    case 0:
+        task.mUnk08 = kFindFirst;
+        task.mUnk0C = 0;
+        // Start the first search during the same update.
+    case kFindFirst: {
+        const GCMessage* reply = Find(lbl_806AB364.mCard, lbl_806AB364.mFileName, true);
+        if (reply->mTaskResult == kTaskNoFile) {
+            lbl_806AB364.mUnk08 = kFindDone;
+        } else {
+            ++lbl_806AB364.mFoundCount;
+            if (lbl_806AB364.mUnk1C) {
+                lbl_806AB4C8 = *reply;
+            }
+            lbl_806AB364.mUnk08 = kFindNext;
+        }
+        lbl_806AB364.mUnk0C = 0;
+        break;
+    }
+    case kFindNext: {
+        const GCMessage* reply = Find(task.mCard, task.mFileName, false);
+        if (reply->mTaskResult == kTaskNoFile) {
+            task.mUnk08 = kFindDone;
+            task.mUnk0C = 0;
+        } else {
+            ++task.mFoundCount;
+            if (task.mUnk1C) {
+                lbl_806AB4C8 = *reply;
+            }
+        }
+        break;
+    }
+    case kFindDone:
+        task.mTaskManager->EndTask(&task);
+        if (task.mUnk1C) {
+            lbl_806AB4C8.SetTaskResult(kReplyFindComplete, kTaskSuccess);
+        }
+        break;
+    }
 }
 
 // A card prompt uses the slot's single-letter label in its localized message.

@@ -11,6 +11,8 @@ class TaskManager;
 
 // In progress. User responses select one of up to four offered options.
 enum UserMessage {
+    kUserMessageCancelWait = 8,
+    kUserMessageSetFlag = 9,
     kUserMessageOption1 = 10,
     kUserMessageOption2,
     kUserMessageOption3,
@@ -20,15 +22,22 @@ enum UserMessage {
 // In progress. An ID selects the card request being serviced.
 enum TaskID {
     kTaskTrcStartGame = 1,
-    kTaskTrcListFiles = 7,
-    kTaskClose = 14,
-    kTaskSetAttribute = 16,
-    kTaskSeek = 17,
-    kTaskFlush = 20,
-    kTaskMount = 21,
-    kTaskUnmount = 22
+    kTaskTrcListFiles = 7
 };
 
+// In progress. Identifies the operation reported to the card menu.
+enum TaskReplyID {
+    kReplyGetCardInfo = 9,
+    kReplyFindComplete = 12,
+    kReplyClose = 14,
+    kReplySetAttribute = 16,
+    kReplySeek = 17,
+    kReplyFlush = 20,
+    kReplyMount = 21,
+    kReplyUnmount = 22
+};
+
+// In progress. The worker translates platform results into card menu results.
 enum TaskResult {
     kTaskSuccess = 0,
     kTaskFailure = 1,
@@ -39,6 +48,13 @@ enum TaskResult {
     kTaskPermissionDenied = 8,
     kTaskNoFile = 11,
     kTaskFileLimit = 23
+};
+
+// Controls how long the worker waits before replacing a card prompt.
+struct MessageWait {
+    bool mWaiting;
+    unsigned int mElapsed;
+    unsigned int mDuration;
 };
 
 // In progress. Shared state carried by every retail card task.
@@ -224,7 +240,7 @@ public:
     void Clear();
 
     // Opens a reply with no localization arguments.
-    void SetTaskResult(TaskID task, TaskResult result) {
+    void SetTaskResult(TaskReplyID task, TaskResult result) {
         mTaskID = task;
         mTaskResult = result;
         mFormatArgCount = 0;
@@ -246,7 +262,10 @@ public:
     int mOptionCount;
     int mOptionIDs[4];
     unsigned short* mOptionText[4];
-    char mPad34[0x38]; // Other reply payload remains unresolved.
+    char mPad34[4]; // Other card reply payload remains unresolved.
+    int mFreeBlocks;
+    int mFreeFiles;
+    char mPad40[0x2C]; // Other reply payload remains unresolved.
     int mFormatArgCount;
     unsigned int mFormatArgs[7];
 };
@@ -300,6 +319,7 @@ struct TaskFind : public TaskNamedFile {
 class GCInterface : public InterfaceImp {
 public:
     static int ConvertUmsgToOption(UserMessage message, int options, TaskID taskID);
+    void SendMessage(UserMessage message, int argument);
     CardResult CheckCard(const CardID& card);
     bool IsBusy();
     void ClearTask();
@@ -326,6 +346,9 @@ public:
     static GCDriver* mpDriver;
 
 private:
+    void UpdateTaskGetCardInfo();
+    void UpdateTaskFindFile();
+    static GCMessage* Find(const CardID& card, const char* filename, bool first);
     void UpdateTaskMount();
     void UpdateTaskUnmount();
     void UpdateTaskClose();
