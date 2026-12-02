@@ -218,6 +218,7 @@ public:
     static void EnableCoPlanarZMode(const COORD3* triangle);
     static void DisableCoPlanarZMode();
     void SetZWritesEnable(bool enable);
+    bool Use() const;
     void SetCullDirection(CullDirection direction);
     void SetBlendMode(GXBlendMode mode, GXBlendFactor source, GXBlendFactor destination,
                       GXLogicOp operation);
@@ -253,6 +254,9 @@ public:
 } // namespace EAGL
 
 namespace EAGLInternal {
+
+// Applies the current primitive draw settings to GX.
+extern "C" void fn_803DB4CC();
 
 void RuntimeAllocGeoPrimStateDestructor(void* object, int);
 

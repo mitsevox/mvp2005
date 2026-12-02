@@ -1,9 +1,17 @@
 // rendercontext.cpp: libeaglSNz.a(rendercontext.o) in the FIFA 2005 and UEFA CL 04-05 maps.
 // The screen render target and its controls for copies, fog, and command buffers.
 #include "eagl/rendercontext.h"
+#include "eagl/device.h"
+#include "eagl/state.h"
+#include "eagl/tar.h"
+#include "realgraph/realshape/shape.h"
 
 #include <dolphin/gx/GXFrameBuffer.h>
+#include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXManage.h>
+#include <dolphin/gx/GXPerf.h>
+#include <dolphin/gx/GXPixel.h>
+#include <dolphin/gx/GXTexture.h>
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/os/OSCache.h>
 #include <dolphin/os/OSInterrupt.h>
@@ -23,6 +31,49 @@ RenderContextBase::RenderContextBase(DerivedContextType objectType,
 RenderContextBase::~RenderContextBase() {
     while (mPrivate.mFirstViewPort != 0)
         DeleteViewPort(mPrivate.mFirstViewPort);
+}
+
+// Applies the screen's culling, depth-write, and dither settings.
+void RenderContextPrivate::SetRenderContextStates() {
+    GeoPrimStateExtension::gCullClockwise = mCullClockwise;
+    GeoPrimStateExtension::gZWritesEnable = mZWritesEnable;
+    fn_803DB4CC();
+    if (lbl_80627324) {
+        GXSetDither(mDitherEnable ? GX_TRUE : GX_FALSE);
+    }
+}
+
+// Makes the screen current before drawing the frame's views.
+void RenderContext::BeginFrame() {
+    ++RenderContextPrivate::gBeginEndNestLevel;
+    GXInvalidateVtxCache();
+    GXInvalidateTexAll();
+    Device::GetCurrentDevice()->mPrivate.SetCurrentRenderContext(this);
+    GeoPrimStateExtension::gZWritesEnable = mPrivate.mZWritesEnable;
+    GeoPrimStateExtension::gCullClockwise = mPrivate.mCullClockwise;
+    fn_803DB4CC();
+    if (lbl_80627324) {
+        GXSetDither(mPrivate.mDitherEnable ? GX_TRUE : GX_FALSE);
+    }
+    ViewPortExtension::gpFirstViewPort = 0;
+}
+
+// Records visibility results when the GPU reaches a measurement token.
+void RenderContextPrivate::ReceiveToken(unsigned short token) {
+    if (token == 0x8000) {
+        gWaitingForEndFrameToken = false;
+    } else {
+        gCurrentToken = token;
+        if ((token & 0xF000) == 0x4000) {
+            u32 topIn, topOut, bottomIn, bottomOut, cleared, copyClocks;
+            unsigned int index = token & 0xFFF;
+            GXReadPixMetric(&topIn, &topOut, &bottomIn, &bottomOut, &cleared, &copyClocks);
+            gPixPassedZTest[index] = bottomOut + topOut;
+            gPixSubmitted[index] = bottomIn + topIn;
+            gVisibilityValid[index] = 1;
+            ReleaseGPBreakPoint();
+        }
+    }
 }
 
 // Dispatches the callback for the oldest pending GPU breakpoint.
@@ -107,6 +158,14 @@ int RenderContext::GetColourDepth() const {
 void RenderContext::SetSyncOnVBL(bool enable) {
     mPrivate.mSyncOnVBL = enable;
     RenderContextPrivate::gUseVSyncCallback = enable;
+}
+
+// Applies depth writes to the screen context and the active draw state.
+bool RenderContext::SetZWritesEnable(bool enable) {
+    mPrivate.mZWritesEnable = enable;
+    GeoPrimStateExtension::gZWritesEnable = enable;
+    fn_803DB4CC();
+    return true;
 }
 
 // Returns the screen's depth-write setting.
@@ -282,4 +341,38 @@ void RenderContextExtension::SetEFBCopy(int left, int top, int width, int height
                                         int textureHeight, GXTexFmt format, unsigned char mipmap) {
     GXSetTexCopySrc(left, top, width, height);
     GXSetTexCopyDst(textureWidth, textureHeight, format, mipmap);
+}
+
+// Sets the preferred video mode and vertical overscan adjustment.
+void RenderContextExtension::SetRenderMode(GXRenderModeObj* mode, unsigned short overscanY) {
+    RenderContextPrivate::gRenderMode = mode;
+    RenderContextPrivate::gOverScanYAdjust = overscanY;
+}
+
+// Whether the renderer inserts GPU debug tokens.
+bool RenderContextExtension::IsDebugTokenEnabled() {
+    return gIsDebugTokenEnabled;
+}
+
+// Copies the embedded framebuffer into a texture and restores the video filter.
+void RenderContextExtension::GetEFBAsTAR(TAR* texture, bool clear, bool sync, bool sharpFilter) {
+    GXRenderModeObj* renderMode = mpBaseObject->mPrivate.mRenderMode;
+    if (sharpFilter) {
+        const unsigned char filter[7] = {9, 9, 9, 10, 9, 9, 9};
+        GXSetCopyFilter(renderMode->aa, renderMode->sample_pattern, GX_TRUE, filter);
+    } else {
+        GXSetCopyFilter(renderMode->aa, renderMode->sample_pattern, GX_FALSE, renderMode->vfilter);
+    }
+    const SHAPE* shape = texture->GetShape();
+    const unsigned char* payload;
+    if (shape->referenced) {
+        payload = (const unsigned char*)shape + *(const unsigned int*)(shape + 1);
+    } else {
+        payload = (const unsigned char*)(shape + 1);
+    }
+    GXCopyTex((void*)payload, clear);
+    GXSetCopyFilter(renderMode->aa, renderMode->sample_pattern, GX_TRUE, renderMode->vfilter);
+    if (sync) {
+        GXPixModeSync();
+    }
 }

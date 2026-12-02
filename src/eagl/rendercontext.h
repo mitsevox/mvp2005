@@ -131,19 +131,24 @@ public:
     static void EndDataStuffing();
     void GetFrameBuffer(void*& buffer, GXRenderModeObj*& renderMode) const;
     void SetFifoSize(unsigned int size);
+    void SetRenderMode(GXRenderModeObj* mode, unsigned short overscanY);
+    static bool IsDebugTokenEnabled();
     void SetEFBCopy(int left, int top, int width, int height, int textureWidth,
                     int textureHeight, GXTexFmt format, unsigned char mipmap);
+    void GetEFBAsTAR(TAR* texture, bool clear, bool sync, bool sharpFilter);
 };
 
 // In progress: the DWARF does not define this class. Its constructor (0x803E081C) builds the base
 // and then fills the bytes after it.
 class TextureRenderContextExtension : public RenderContextExtensionBase {
 public:
-    char mPad20[0xC]; // 0x20: the constructor stores the owning context at 0x20 and zero at 0x24;
-                      // names and types are not recorded and no matched code reads them.
+    TextureRenderContext* mpBaseObject; // 0x20
+    bool mOverridePixelFormat;         // 0x24
+    int mPixelFormat;                   // 0x28
 
     TextureRenderContextExtension(TextureRenderContext* baseObject);
     virtual ~TextureRenderContextExtension();
+    int GetPixelFormat() const;
 };
 
 } // namespace EAGL
@@ -248,20 +253,26 @@ public:
     static volatile int gGPBreakPointTail;
 
     RenderContextPrivate(EAGL::RenderContext* baseObject);
+    void SetRenderContextStates();
 
     static void ProcessGPBreakPoint();
     static void SetGPBreakPoint(unsigned int token, GPBreakCallback callback);
     static void ReleaseGPBreakPoint();
+    static void ReceiveToken(unsigned short token);
 };
 
-// In progress: the DWARF does not define this class. Its constructor (0x803E08B8) builds the
-// base and fills 0x14 to 0x34; no matched code reads those.
+// In progress: the DWARF does not define this class.
 class TextureRenderContextPrivate : public RenderContextPrivateBase {
 public:
-    char mPad14[0x24]; // 0x14: the constructor stores the owning context at 0x14, zero at 0x1C to
-                       // 0x2C and one at 0x30 and 0x34; names and types are not recorded and no
-                       // matched code reads them. TextureRenderContext places its device right
-                       // after, at 0x38 of this class.
+    EAGL::TextureRenderContext* mpBaseObject; // 0x14
+    EAGL::TAR* mTexture;                      // 0x18
+    unsigned int mUnknown1C;
+    unsigned int mUnknown20;
+    unsigned int mUnknown24;
+    unsigned int mUnknown28;
+    bool mCullClockwise;                      // 0x2C
+    bool mZWritesEnable;                      // 0x30
+    bool mDitherEnable;                       // 0x34
 
     TextureRenderContextPrivate(EAGL::TextureRenderContext* baseObject);
     virtual ~TextureRenderContextPrivate();
@@ -321,6 +332,7 @@ public:
     void SetSize(float width, float height);
     int GetColourDepth() const;
     void SetSyncOnVBL(bool enable);
+    bool SetZWritesEnable(bool enable);
     bool GetZWritesEnable(bool& enable) const;
 };
 
@@ -342,6 +354,8 @@ public:
     virtual void EndFrame();
     virtual void GetSize(float& width, float& height) const;
     virtual ~TextureRenderContext();
+    bool SetZWritesEnable(bool enable);
+    bool SetTexture(TAR* texture);
 };
 
 void EnableScreenClear(bool enable);
@@ -349,5 +363,12 @@ void EnableScreenClear(bool enable);
 bool IsScreenClearEnabled();
 
 } // namespace EAGL
+
+namespace EAGLInternal {
+
+// The pixel-format selection shared by screen and texture rendering.
+extern "C" int lbl_80627324;
+
+} // namespace EAGLInternal
 
 #endif
