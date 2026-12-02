@@ -11,6 +11,14 @@ namespace EAGLAnim {
 
 class AnimMemoryMap;
 class FnAnim;
+class AttributeBlock;
+class EventHandler;
+class MatchPhaseInput;
+class PhaseChannel;
+class PhaseValue;
+class PosePaletteBank;
+class State;
+class StateTest;
 
 // Recycled storage uses its first word for the next free block.
 struct FreeBlock {
@@ -73,16 +81,23 @@ private:
     const char** mAnimNames;
 };
 
+// The common prefix of a loaded channel. In progress: each channel stores its own payload.
+class AnimMemoryMap {
+public:
+    unsigned short mKind;
+    unsigned short mDimension;
+};
+
 // A channel with other animation maps stored after its header.
-// In progress: only the child count and the trailing child array are known.
-class CompoundChannel {
+class CompoundChannel : public AnimMemoryMap {
 public:
     void InitAnimMemoryMap(AnimMemoryMap* map);
 
 private:
-    char mPad00[8]; // Header before the child count.
+    friend class FnCompoundChannel;
+    const AttributeBlock* mAttributes;
     unsigned short mNumChildren;
-    char mPad0A[2]; // Header bytes before the child references.
+    unsigned short mNumFrames;
     AnimMemoryMap* mChildren[1];
 };
 
@@ -106,6 +121,180 @@ private:
 
     int mNumEntries;
     Entry mEntries[1];
+};
+
+// Polymorphic lifetime base for the channel players. In progress.
+class FnAnimUnkBase {
+public:
+    virtual ~FnAnimUnkBase();
+};
+
+// Playback interface used by the animation channel tables. In progress.
+// The method order follows the second table at 0x806857C0.
+class FnAnim : public FnAnimUnkBase {
+public:
+    virtual ~FnAnim();
+    virtual int GetDimension() const;
+    virtual void UseFPS(bool enabled);
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool GetLength(float& length) const;
+    virtual bool FindMatchTime(const MatchPhaseInput& input, float& time) const;
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    virtual bool EvalPhase(float time, PhaseValue& phase);
+    virtual bool EvalVel2D(float time, float* velocity);
+    virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data);
+    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalState(float time, State* state);
+    virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
+    virtual bool FindTime(const StateTest& test, float time, float& match);
+    virtual PhaseChannel* GetPhaseChan();
+    virtual const AttributeBlock* GetAttributeBlock();
+    virtual void GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
+    virtual void GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
+
+protected:
+    char mPad04[4]; // Playback state preceding the allocator's channel kind.
+    AnimTypeId::Type mKind;
+};
+
+// Playback with a bound map. In progress: the retail table adds the map accessors.
+class FnAnimWithMap : public FnAnim {
+public:
+    virtual ~FnAnimWithMap();
+    virtual int GetDimension() const;
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+    virtual AnimMemoryMap* GetAnimMemoryMap();
+    virtual const AnimMemoryMap* GetAnimMemoryMap() const;
+
+protected:
+    AnimMemoryMap* mMap;
+};
+
+// The state channel stores keys over a fixed frame count.
+class RawStateChannel : public AnimMemoryMap {
+public:
+    unsigned short mNumFrames;
+};
+
+// The raw state channel evaluates the state at the interval's end.
+class FnRawStateChan : public FnAnimWithMap {
+public:
+    virtual ~FnRawStateChan();
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool GetLength(float& length) const;
+    virtual bool EvalState(float time, State* state);
+};
+
+// The raw pose track stores the sample count alongside the sample data. In progress.
+class RawPoseChannel : public AnimMemoryMap {
+public:
+    void Eval(float time, float* pose, bool interpolate, const BoneMask* mask);
+
+    char mPad04[8]; // Track metadata before the sample count.
+    int mNumFrames;
+};
+
+// A raw pose can be evaluated over an interval or directly as a masked SQT pose.
+class FnRawPoseChannel : public FnAnimWithMap {
+public:
+    virtual ~FnRawPoseChannel();
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool GetLength(float& length) const;
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+
+private:
+    bool mInterpolate;
+};
+
+// Phase track metadata used when binding playback. In progress: the packed keys follow this prefix.
+class PhaseChannel : public AnimMemoryMap {
+public:
+    unsigned short mNumFrames;
+    unsigned short mNumKeys;
+    unsigned char mFlags;
+};
+
+// Phase playback caches the key count and the number of phase lanes.
+class FnPhaseChan : public FnAnimWithMap {
+public:
+    virtual ~FnPhaseChan();
+    virtual bool GetLength(float& length) const;
+    virtual PhaseChannel* GetPhaseChan();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+
+private:
+    unsigned short mUnk10; // Cleared when the player binds a map.
+    unsigned short mNumKeys;
+    bool mFlag14; // Inverse of the map's low flag bit.
+    unsigned char mNumLanes;
+};
+
+// In progress: only the binding and frame-length query are recovered.
+class FnPoseAnim : public FnAnimWithMap {
+public:
+    virtual ~FnPoseAnim();
+    virtual int GetDimension() const;
+    virtual bool GetLength(float& length) const;
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+
+private:
+    unsigned short mKeyIndex;
+};
+
+// Evaluation of the compound map's child tracks. In progress.
+class FnCompoundChannel : public FnAnimWithMap {
+public:
+    virtual ~FnCompoundChannel();
+    virtual int GetDimension() const;
+    virtual bool GetLength(float& length) const;
+    virtual const AttributeBlock* GetAttributeBlock();
+
+private:
+    FnAnim** mChildren;
+    bool mUseFPS;
+    unsigned char mFramesPerSecond;
+};
+
+// Stateless quaternion sample data. In progress: only frame timing and attributes are declared.
+class StatelessQ : public AnimMemoryMap {
+public:
+    const AttributeBlock* mAttributes;
+    const unsigned short* mFrameNumbers;
+    char mPad0C[8]; // Pose data references before the frame count.
+    unsigned short mNumFrames;
+};
+
+// Stateless three-component sample data. In progress: only frame timing and attributes are declared.
+class StatelessF3 : public AnimMemoryMap {
+public:
+    const AttributeBlock* mAttributes;
+    const unsigned short* mFrameNumbers;
+    char mPad0C[4]; // Pose data reference before the frame count.
+    unsigned short mNumFrames;
+};
+
+// In progress: frame timing and attributes from a stateless quaternion map.
+class FnStatelessQ : public FnAnimWithMap {
+public:
+    virtual ~FnStatelessQ();
+    virtual int GetDimension() const;
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool GetLength(float& length) const;
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    virtual const AttributeBlock* GetAttributeBlock();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+};
+
+// In progress: frame timing and attributes from a stateless three-component map.
+class FnStatelessF3 : public FnAnimWithMap {
+public:
+    virtual ~FnStatelessF3();
+    virtual int GetDimension() const;
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool GetLength(float& length) const;
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    virtual const AttributeBlock* GetAttributeBlock();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
 };
 
 } // namespace EAGLAnim

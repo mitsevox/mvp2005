@@ -183,4 +183,163 @@ bool AttributeBlock::GetAttribute(AttributeId id, void*& value) const {
     return false;
 }
 
+// Connects the player to the loaded animation data.
+void FnAnimWithMap::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+}
+
+// Returns the number of components in a sample.
+int FnAnimWithMap::GetDimension() const {
+    return mMap->mDimension;
+}
+
+// Reports the length in source frames.
+bool FnRawStateChan::GetLength(float& length) const {
+    length = ((const RawStateChannel*)mMap)->mNumFrames;
+    return true;
+}
+
+// The state array reflects the end of the evaluation interval.
+void FnRawStateChan::Eval(float, float time, float* values) {
+    EvalState(time, (State*)values);
+}
+
+// Reports the component count shared by the child tracks.
+int FnCompoundChannel::GetDimension() const {
+    return mMap->mDimension;
+}
+
+// Converts the compound track's frame count to seconds when FPS mode is enabled.
+bool FnCompoundChannel::GetLength(float& length) const {
+    length = ((const CompoundChannel*)mMap)->mNumFrames;
+    if (mUseFPS) {
+        length /= (unsigned int)mFramesPerSecond;
+    }
+    return true;
+}
+
+// The compound map owns the attribute block for its tracks.
+const AttributeBlock* FnCompoundChannel::GetAttributeBlock() {
+    return ((const CompoundChannel*)mMap)->mAttributes;
+}
+
+// Reports the raw pose track's length in frames.
+bool FnRawPoseChannel::GetLength(float& length) const {
+    length = ((const RawPoseChannel*)mMap)->mNumFrames;
+    return true;
+}
+
+// Samples the full pose at the interval's final time.
+void FnRawPoseChannel::Eval(float, float time, float* values) {
+    ((RawPoseChannel*)mMap)->Eval(time, values, mInterpolate, 0);
+}
+
+// Produces the SQT pose with the caller's bone selection.
+bool FnRawPoseChannel::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    ((RawPoseChannel*)mMap)->Eval(time, pose, mInterpolate, mask);
+    return true;
+}
+
+// Makes the loaded phase track available to callers that align playback.
+PhaseChannel* FnPhaseChan::GetPhaseChan() {
+    return (PhaseChannel*)mMap;
+}
+
+// Reports the phase track's length in frames independently of its lane count.
+bool FnPhaseChan::GetLength(float& length) const {
+    length = ((const PhaseChannel*)mMap)->mNumFrames;
+    return true;
+}
+
+// Restarts phase tracking and reads the lane count encoded in the map flags.
+void FnPhaseChan::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+    const PhaseChannel* channel = (const PhaseChannel*)map;
+    mUnk10 = 0;
+    mNumKeys = channel->mNumKeys;
+    mFlag14 = (channel->mFlags & 1) == 0;
+    unsigned char lanes;
+    if (channel->mFlags & 8) {
+        lanes = 1;
+    } else if (channel->mFlags & 16) {
+        lanes = 2;
+    } else if (channel->mFlags & 32) {
+        lanes = 4;
+    } else {
+        lanes = (channel->mFlags & 64) ? 8 : 1;
+    }
+    mNumLanes = lanes;
+}
+
+// Reports the quaternion track's sample width.
+int FnStatelessQ::GetDimension() const {
+    return mMap->mDimension;
+}
+
+// Attaches the loaded quaternion track.
+void FnStatelessQ::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+}
+
+// Uses the last sparse frame if present, otherwise each frame has one sample.
+bool FnStatelessQ::GetLength(float& length) const {
+    const StatelessQ* channel = (const StatelessQ*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = frames;
+    return true;
+}
+
+// Samples the final quaternion pose with all bones enabled.
+void FnStatelessQ::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
+// Supplies optional track metadata such as frame-rate information.
+const AttributeBlock* FnStatelessQ::GetAttributeBlock() {
+    return ((const StatelessQ*)mMap)->mAttributes;
+}
+
+// Reports the three-component track's sample width.
+int FnStatelessF3::GetDimension() const {
+    return mMap->mDimension;
+}
+
+// Attaches the loaded three-component track.
+void FnStatelessF3::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+}
+
+// The length includes the final frame in a sparse track.
+bool FnStatelessF3::GetLength(float& length) const {
+    const StatelessF3* channel = (const StatelessF3*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = (unsigned short)frames;
+    return true;
+}
+
+// Samples the final three-component pose with all bones enabled.
+void FnStatelessF3::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
+// Supplies optional track metadata such as frame-rate information.
+const AttributeBlock* FnStatelessF3::GetAttributeBlock() {
+    return ((const StatelessF3*)mMap)->mAttributes;
+}
+
+// Reports the palette animation's sample width.
+int FnPoseAnim::GetDimension() const {
+    return mMap->mDimension;
+}
+
+// Starts palette sampling from the first key in the new map.
+void FnPoseAnim::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+    mKeyIndex = 0;
+}
+
 } // namespace EAGLAnim
