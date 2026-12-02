@@ -14,6 +14,10 @@ using namespace EAGLInternal;
 
 extern "C" const SHAPEFILE gDefaultTextureShapeFile;
 
+TARExtension::TexGens TARExtension::gTexGens;
+// Establishes the default diagnostic level for the platform texture archive.
+VerbosityControl TARExtension::sVerbosityControl(4);
+
 // Initializes the GX texture and uses the default image when the archive is empty.
 int TARExtension::InitFromShape(const SHAPE* shape) {
     if (shape) {
@@ -95,10 +99,11 @@ void TARExtension::SetTextureLODStates() {
 
     MipMapModeOverride mipOverride;
     context->EXTENSION_OBJ.GetOverrideMipMapMode(mipOverride);
-    int mipMode = mipOverride;
-    if (mipOverride == MMMO_NOOVERRIDE) {
-        mipMode = mMipmapMode;
-    }
+    MIPMAPMode mipMode;
+    if (mipOverride != MMMO_NOOVERRIDE)
+        mipMode = (MIPMAPMode)mipOverride;
+    else
+        mipMode = (MIPMAPMode)mMipmapMode;
     switch (mipMode) {
     case MMM_OFF:
         maxLod = 0;
@@ -335,6 +340,7 @@ bool TARExtension::SetClut(const SHAPE* shape) {
         case GSH_CLUT_ARGB_8888:
             format = GX_TL_IA8;
             break;
+        case GSH_CLUT_AL_88:
         default:
             format = GX_TL_IA8;
             break;
@@ -369,13 +375,7 @@ void TARExtension::SetTexCoordGen(GXTexCoordID coord, GXTexGenType type, GXTexGe
 
 // Restores pass-through texture coordinates in the cache for the next pass.
 void TARExtension::ResetTexCoordGens() {
-    for (int i = 0; i < GX_MAX_TEXCOORD; ++i) {
-        gTexGens.mTexGenType[i] = GX_TG_MTX2x4;
-        gTexGens.mTexGenSrc[i] = (GXTexGenSrc)(GX_TG_TEX0 + i);
-        gTexGens.mTexGenMtx[i] = GX_IDENTITY;
-        gTexGens.mNormalize[i] = GX_FALSE;
-        gTexGens.mTexGenPostMtx[i] = GX_PTIDENTITY;
-    }
+    gTexGens.Reset();
 }
 
 // Defaults to repeat wrapping and leaves the shape and palette empty.

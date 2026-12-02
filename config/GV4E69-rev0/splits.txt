@@ -445,10 +445,13 @@ eagl/fonteagl.cpp:
 	.text       start:0x803E3280 end:0x803E3C08
 
 eagl/irradiance.cpp:
-	.text       start:0x803E47E8 end:0x803E4844
+	.text       start:0x803E4164 end:0x803E4964
 
 eagl/singledraw.cpp:
 	.text       start:0x803E4964 end:0x803E6FB8
+
+eagl/conspool.cpp:
+	.text       start:0x803E7008 end:0x803E7320
 
 eagl/printmessage.cpp:
 	.text       start:0x803E7320 end:0x803E73F4
@@ -639,11 +642,27 @@ realcore/realcodec/refdecode.cpp:
 realcore/realmath/fixdmult.cpp:
 	.text       start:0x80401BBC end:0x80401BFC
 
+realcore/realmath/mat4bld.cpp:
+	.text       start:0x80401BFC end:0x80401D14
+
 realcore/realmath/mat4math.cpp:
 	.text       start:0x80401D14 end:0x80402570
 
+realcore/realmath/random.cpp:
+	.text       start:0x804027DC end:0x804028E4
+	.data       start:0x8062EEC0 end:0x8062EED8
+
+realcore/realmath/rmtrigfl.cpp:
+	.text       start:0x804028E4 end:0x804029B8
+
+realcore/realmath/rmv3arit.cpp:
+	.text       start:0x804029B8 end:0x80402A90
+
 realcore/realmath/rmv3flot.cpp:
 	.text       start:0x80402A90 end:0x80402ACC
+
+realcore/realmath/rmv3math.cpp:
+	.text       start:0x80402ACC end:0x80402BEC
 
 realcore/realstd/locale.cpp:
 	.text       start:0x80402BEC end:0x80402EF8

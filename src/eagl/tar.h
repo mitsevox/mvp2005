@@ -56,6 +56,20 @@ public:
         unsigned int mTexGenMtx[GX_MAX_TEXCOORD];
         unsigned char mNormalize[GX_MAX_TEXCOORD];
         unsigned int mTexGenPostMtx[GX_MAX_TEXCOORD];
+
+        // Discards the previous pass's coordinate generation settings.
+        void Reset() {
+            for (int i = 0; i < GX_MAX_TEXCOORD; ++i) {
+                mTexGenType[i] = GX_TG_MTX2x4;
+                mTexGenSrc[i] = (GXTexGenSrc)(GX_TG_TEX0 + i);
+                mTexGenMtx[i] = GX_IDENTITY;
+                mNormalize[i] = GX_FALSE;
+                mTexGenPostMtx[i] = GX_PTIDENTITY;
+            }
+        }
+
+        // The texture coordinate cache starts with pass-through generators.
+        TexGens() { Reset(); }
     };
 
     const SHAPE* mpShape;

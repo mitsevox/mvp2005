@@ -89,6 +89,10 @@ public:
     ~DrawGouraud();
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 
+    bool Init();
+    void Begin(PrimitiveType type);
+    void End();
+    void AddVertex(const COORD3& coordinate, const Colour& colour);
     void InternalFlush();
     void SetState(GeoPrimState& state);
     GeoPrimState* GetState();
@@ -103,7 +107,7 @@ private:
     SingleDrawGeoPrim mGeoPrim;   // 0x4C
     SingleDrawVar mArgs[3];       // 0x64
     GeoPrimState mState;         // 0x7C
-    char mPadB8[0x10];           // 0xB8: unknown tail
+    char mParameters[0x10];      // 0xB8: initial Parameters binding, contents unknown
 };
 
 // Queues coloured vertices and texture coordinates for a textured draw.
@@ -113,6 +117,10 @@ public:
     ~DrawTextured();
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 
+    bool Init();
+    void Begin(PrimitiveType type);
+    void End();
+    void AddVertex(const COORD3& coordinate, const Colour& colour, const COORD2& uv);
     void InternalFlush();
     GeoPrimState* GetState();
     void SetTexture(TAR* texture);
@@ -127,7 +135,7 @@ private:
     SingleDrawGeoPrim mGeoPrim;   // 0x50
     SingleDrawVar mArgs[5];       // 0x68
     GeoPrimState mState;         // 0x90
-    char mPadCC[0x10];           // 0xCC: unknown tail
+    char mParameters[0x10];      // 0xCC: initial Parameters binding, contents unknown
 };
 
 } // namespace EAGL
