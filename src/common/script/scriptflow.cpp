@@ -15,6 +15,18 @@ void cScript::Slot8()
 {
 }
 
+// Creates an empty script record on the main heap.
+cTunables* cScript::Create()
+{
+    return new (gMainHeap) cScript;
+}
+
+// Finds a named script in the tuning registry.
+cScript* cScript::Find(unsigned int name)
+{
+    return (cScript*)cTunablesList::Get()->Find(0x916112DD, name, 0);
+}
+
 // Starts with no subroutine queued by this command.
 cGosub::cGosub() : cScriptCommand(0xF4115D88)
 {

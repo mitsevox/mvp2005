@@ -3,3 +3,5 @@
 #include "scriptactorcommands.cpp"
 #include "scriptpresentation.cpp"
 #include "scriptwaitgoal.cpp"
+#include "scriptmanager.cpp"
+#include "scriptcontext.cpp"

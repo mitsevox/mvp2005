@@ -246,3 +246,169 @@ cDepthOfFieldParameters* cDepthOfFieldParameters::Find(unsigned int name)
 {
     return (cDepthOfFieldParameters*)cTunablesList::Get()->Find(0x37EF0C2A, name, 0);
 }
+
+// Hides picture-in-picture until the script supplies viewport and script names.
+cScriptPIP::cScriptPIP() : cScriptCommand(0x2C1A5FC6)
+{
+    mVisible = false;
+    mMainViewport = 0;
+    mPIPViewport = 0;
+    mPIPScriptName = 0;
+}
+
+// Names the picture-in-picture script command.
+const char* cScriptPIP::GetName()
+{
+    return "cScriptPIP";
+}
+
+// Identifies picture-in-picture commands in the tuning list.
+unsigned int cScriptPIP::GetTypeId()
+{
+    return 0x2C1A5FC6;
+}
+
+// Allocates a picture-in-picture command from the game heap.
+cTunables* cScriptPIP::Create()
+{
+    return new (gMainHeap) cScriptPIP;
+}
+
+// The dispatcher waits until the end of this command's interval.
+int cScriptPIP::Update(cScriptCommandContext*, int, float start, float duration, float time)
+{
+    return time >= start + duration;
+}
+
+// The viewport is hidden until the script selects and shows it.
+cScriptViewport::cScriptViewport() : cScriptCommand(0x96C2CBDD), mVisible(false), mViewport(0)
+{
+}
+
+// Registers the viewport's visibility and name.
+void cScriptViewport::Register()
+{
+    AddBool("Visible", &mVisible, 0, 0);
+    AddHash("Viewport", &mViewport, "cViewport");
+}
+
+// Names the viewport script command.
+const char* cScriptViewport::GetName()
+{
+    return "cScriptViewport";
+}
+
+// Identifies the viewport command in the tuning list.
+unsigned int cScriptViewport::GetTypeId()
+{
+    return 0x96C2CBDD;
+}
+
+// Allocates a viewport command from the game heap.
+cTunables* cScriptViewport::Create()
+{
+    return new (gMainHeap) cScriptViewport;
+}
+
+// No further updates are needed after a viewport change begins.
+int cScriptViewport::Update(cScriptCommandContext*, int, float, float, float)
+{
+    return 1;
+}
+
+// The first overlay choice represents no overlay.
+cSetOverlay::cSetOverlay() : cScriptCommand(0xAC7B7956), mOverlay(0)
+{
+}
+
+extern const char* lbl_8061BE28;
+
+// Registers the overlay selector and the text used to label it.
+void cSetOverlay::Register()
+{
+    AddEnum("Overlay", &mOverlay, lbl_8061BE28, 0);
+    AddString("ScriptInfo", 0, 0, "Overlay");
+}
+
+// Names the overlay script command.
+const char* cSetOverlay::GetName()
+{
+    return "cSetOverlay";
+}
+
+// Identifies overlay commands in the tuning list.
+unsigned int cSetOverlay::GetTypeId()
+{
+    return 0xAC7B7956;
+}
+
+// Allocates an overlay command from the game heap.
+cTunables* cSetOverlay::Create()
+{
+    return new (gMainHeap) cSetOverlay;
+}
+
+// Clears the two depth-of-field selectors and disables the blend curve.
+cBlendDepthOfField::cBlendDepthOfField() : cScriptCommand(0x3003FE5B)
+{
+    mStart = 0;
+    mEnd = 0;
+    mUseSplineBlend = false;
+}
+
+// Names the depth-of-field blend command.
+const char* cBlendDepthOfField::GetName()
+{
+    return "cBlendDepthOfField";
+}
+
+// Identifies depth-of-field blend commands in the tuning list.
+unsigned int cBlendDepthOfField::GetTypeId()
+{
+    return 0x3003FE5B;
+}
+
+// Allocates a depth-of-field blend command from the game heap.
+cTunables* cBlendDepthOfField::Create()
+{
+    return new (gMainHeap) cBlendDepthOfField;
+}
+
+// Keeps the configured endpoints and blend curve between uses.
+void cBlendDepthOfField::Slot8()
+{
+}
+
+// Starts without a seek, an event offset, or a playback-speed curve.
+cScriptReplay::cScriptReplay() : cScriptCommand(0x2916F5EA)
+{
+    mSeek = mUseEvent = mUseSplineSpeed = false;
+    mEvent = 0;
+    mDeltaTime = 0.0f;
+}
+
+// Names the replay script command.
+const char* cScriptReplay::GetName()
+{
+    return "cScriptReplay";
+}
+
+// Identifies replay commands in the tuning list.
+unsigned int cScriptReplay::GetTypeId()
+{
+    return 0x2916F5EA;
+}
+
+// Allocates a replay command from the game heap.
+cTunables* cScriptReplay::Create()
+{
+    return new (gMainHeap) cScriptReplay;
+}
+
+// Converts the configured replay speed to a per-frame step and drops an unused curve.
+void cScriptReplay::Slot8()
+{
+    mPlaybackSpeed *= 1.0f / 60.0f;
+    if (!mUseSplineSpeed)
+        mSpeedSpline.Clear();
+}
