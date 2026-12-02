@@ -1,0 +1,44 @@
+#ifndef USERPICKUPBALLGOAL_H
+#define USERPICKUPBALLGOAL_H
+
+#include "realcore/realmath.h"
+
+class cPlayer;
+class cPlayerNode618;
+
+// The fielding action's pickup request. In progress: the retail pickup source
+// path and action kind 14 identify the family; fields come from the used offsets.
+class cUserPickupBallGoal {
+public:
+    cUserPickupBallGoal* SetHeading(const COORD3& direction);
+    cUserPickupBallGoal* SetRunSpeedScale(float scale);
+    void SetUnk60(int value);
+    cUserPickupBallGoal* SetFlag23(int enabled);
+    int GetPickupGroup(const cPlayerNode618* node);
+    bool IsUnkCCZero();
+    void UpdateTimers();
+    float GetRunSpeed(cPlayer* player);
+    bool CopyOverrides(const cUserPickupBallGoal* other);
+
+private:
+    char mPad00[0x60];          // 0x00: preceding action and pickup data
+    int mUnk60;                 // 0x60: mode that disables reuse when set to 1
+    char mPad64[4];             // 0x64: other selection state
+    float mRunSpeedScale;       // 0x68: scale supplied to the player run-speed query
+    float mHeading;             // 0x6C: heading override in radians
+    char mPad70[4];             // 0x70: other pickup state
+    float mTimer74;             // 0x74: time remaining in seconds
+    char mPad78[0x10];          // 0x78: other pickup timing data
+    float mTimer88;             // 0x88: interval remaining in seconds
+    char mPad8C[0x40];          // 0x8C: other pickup state
+    int mUnkCC;                 // 0xCC: index checked while choosing a pickup
+    // 0xD0: pickup switches. Unnamed bits are unused by these routines.
+    unsigned int mHasRunSpeedScale : 1;
+    unsigned int mHasHeading : 1;
+    unsigned int : 6;
+    unsigned int mFlag23 : 1;
+    unsigned int mFlag22 : 1;
+    unsigned int : 22;
+};
+
+#endif
