@@ -12,7 +12,7 @@
 #include "common/geomlib/findintersection.cpp"
 
 // Gives a clone the source shape's user information and material. This body follows
-// findintersection.cpp's table setter at 0x802E21FC; its original source file is unknown.
+// findintersection.cpp's table setter at 0x802E21E0. Its original source file is unknown.
 void Geom::CopyProperties(const Geom* src) {
     mUserValue = src->mUserValue;
     mMaterial = src->mMaterial;

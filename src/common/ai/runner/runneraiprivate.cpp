@@ -217,7 +217,7 @@ void cRunAssignments::StartPlay() {
 void cRunAssignments::Log(int i, const char* text) {
 }
 
-// Accounts for a completed lead step and gives the runner its next assignment.
+// Accounts for a completed lead step and requests the runner's next assignment.
 void cRunAssignments::CompleteLead(cPlayer* runner, int style) {
     int i = runner->mSlot - 9;
     if (style == 3) {
