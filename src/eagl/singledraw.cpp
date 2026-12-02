@@ -321,7 +321,7 @@ void DrawGouraud::Begin(PrimitiveType type)
     mDrawArray.Lock();
 }
 
-// Publishes the queued vertices and drains the strip path as well.
+// Closes the vertex stream and checks the strip queue once more.
 void DrawGouraud::End()
 {
     mDrawArray.Unlock();
@@ -430,7 +430,7 @@ void DrawTextured::Begin(PrimitiveType type)
     mDrawArray.Lock();
 }
 
-// Publishes the queued vertices and drains the strip path as well.
+// Closes the vertex stream and checks the strip queue once more.
 void DrawTextured::End()
 {
     mDrawArray.Unlock();
