@@ -113,7 +113,9 @@ public:
 
     char mPad0C[0x824];         // 0x00C through 0x82F unknown
     int mAnimationCode;        // 0x830 code used when there is no chooser target
-    char mPad834[0x4C];        // 0x834 through 0x87F unknown
+    char mPad834[4];            // 0x834 through 0x837 unknown
+    unsigned int mKindId;       // 0x838 compared with batter kind IDs
+    char mPad83C[0x44];         // 0x83C through 0x87F unknown
     cScene* mScene;             // 0x880
 };
 
@@ -157,10 +159,15 @@ bool IsAnimationCode30(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode32(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode33(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode34(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode20To27(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode13To15(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode28Or29(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode30Or31(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode22Or25(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode23Or26(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode16To19(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode14Or19(cPlayer* player, cChooseTarget* target);
 
 // Unknown (0x8026D184, in this object, not written yet): a number from a pad and an int. The
