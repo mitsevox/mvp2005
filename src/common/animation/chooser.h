@@ -199,7 +199,8 @@ class cHashTable;
 class cAnimPairList : public cParsable {
 public:
     cAnimPairList();
-    // A buffer containing a '#' separator is writable so Parse can temporarily split it.
+    // Text is NUL-terminated. Parse temporarily replaces the first '#' if present,
+    // so that character must be writable.
     virtual void Parse(const char* text, int size);
     virtual ~cAnimPairList();
 

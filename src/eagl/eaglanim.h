@@ -176,7 +176,8 @@ public:
     unsigned short mNumFrames;
 };
 
-// The raw state channel evaluates the state at the interval's end.
+// The raw state channel evaluates the state at the interval's end. In progress.
+// Only the shared player prefix is declared here.
 class FnRawStateChan : public FnAnimWithMap {
 public:
     virtual ~FnRawStateChan();
@@ -214,7 +215,7 @@ public:
     unsigned char mFlags;
 };
 
-// Phase playback caches the key count and the number of phase lanes.
+// Phase playback caches the key count and the number of phase lanes. In progress.
 class FnPhaseChan : public FnAnimWithMap {
 public:
     virtual ~FnPhaseChan();
@@ -229,7 +230,7 @@ private:
     unsigned char mNumLanes;
 };
 
-// In progress: only the binding and frame-length query are recovered.
+// Map binding and sample width are recovered. In progress.
 class FnPoseAnim : public FnAnimWithMap {
 public:
     virtual ~FnPoseAnim();
@@ -273,7 +274,8 @@ public:
     unsigned short mNumFrames;
 };
 
-// In progress: frame timing and attributes from a stateless quaternion map.
+// Frame timing and attributes from a stateless quaternion map. In progress.
+// Only the shared player prefix is declared here.
 class FnStatelessQ : public FnAnimWithMap {
 public:
     virtual ~FnStatelessQ();
@@ -285,7 +287,8 @@ public:
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
 };
 
-// In progress: frame timing and attributes from a stateless three-component map.
+// Frame timing and attributes from a stateless three-component map. In progress.
+// Only the shared player prefix is declared here.
 class FnStatelessF3 : public FnAnimWithMap {
 public:
     virtual ~FnStatelessF3();

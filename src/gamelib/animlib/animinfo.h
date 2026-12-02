@@ -18,7 +18,7 @@ private:
     cAnimationEventEntry* mEntries;
 };
 
-// The playback settings registered under the retail name "cAnimInfo".
+// The playback settings registered under the retail name "cAnimInfo". In progress.
 class cAnimInfo : public cTunables {
 public:
     cAnimInfo();
