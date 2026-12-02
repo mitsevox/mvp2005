@@ -35,8 +35,9 @@ void Irradiance::UpdateCoeffs(COORD4 colour, float weight, float x, float y, flo
     const float c5 = 0.247708f;
     const float zHarmonic = 3.0f * z * z - 1.0f;
     const float xyHarmonic = x * x - y * y;
+    const float channels[4] = {colour.x, colour.y, colour.z, colour.w};
     for (int i = 0; i < 4; ++i) {
-        float channel = (&colour.x)[i];
+        float channel = channels[i];
         float harmonics[9];
         harmonics[0] = channel * 0.282095f * weight;
         harmonics[1] = channel * (y * 0.488603f) * weight;
