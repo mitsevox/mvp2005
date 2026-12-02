@@ -27,3 +27,7 @@
 #include "common/animation/movementgoal.cpp"
 #include "common/animation/actiongoal5.cpp"
 #include "common/animation/userpickupballgoal.cpp"
+#include "common/animation/cyclewarp.cpp"
+#include "common/animation/rotationwarp.cpp"
+#include "common/animation/timewarp.cpp"
+#include "common/animation/posewarp.cpp"
