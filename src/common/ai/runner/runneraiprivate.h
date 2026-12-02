@@ -168,6 +168,7 @@ public:
 };
 
 // The runner's view of the scene used for fielding and ball estimates, embedded at +0x48.
+// In progress: the cached pointers are declared. The calculations after them are unmodeled.
 class cRunnerFieldContext {
 public:
     cScene* mScene;            // 0x00 scene supplied at construction
@@ -176,7 +177,7 @@ public:
     cRunnerAI* mRunnerAI;      // 0x0C cached runner AI
     cFielderAI* mFielder;      // 0x10 cached fielding AI
     cBallActor* mBall;          // 0x14 cached scene ball
-    char mPad18[0x3C];          // remaining field calculations
+    char mPad18[0x3C];         // 0x18..0x53 unmodeled estimates, flags and reference position
 
     cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner);
 
@@ -216,11 +217,12 @@ public:
 };
 
 // The 0x38-byte per-runner command. The setter also receives the original source location.
+// In progress: only the two leading words are declared.
 class cRunnerCommand {
 public:
     int mUnk0;
     int mState;
-    char mPad08[0x30];
+    char mPad08[0x30];   // 0x08..0x37 unmodeled command fields, including a player at +0x10
 
     void SetState(int state, const char*, int);
 };
@@ -250,7 +252,8 @@ public:
     int mPreviousPhase;            // 0x200 the prior play phase saved by SetPhase
     cRunnerCommands mCommands;     // 0x204 recorded commands for the four runner slots
     cRunnerTable mRunnerTable;      // 0x2E8 per-runner table built and cleared on restart
-    char mPad41C[0x10];            // 0x41C layout unknown
+    char mPad41C[0x8];             // 0x41C..0x423 unmodeled, including the pickoff base at +0x420
+    cCountdown mPickoffDelay;      // 0x424 frame countdown started by the pickoff handler
     cCountdown mEndPitchDelay;     // 0x42C started when the pitch ends in flight
     cPlayer* mSelectedRunner;     // 0x434 the runner selected by player input
     cPlayer* mRunners[4];         // 0x438 the runner list in play order

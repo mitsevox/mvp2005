@@ -80,7 +80,6 @@ cPlayer* cRunnerAI::GetLeadingRunnerBySlot() {
     return 0;
 }
 
-// The runner currently selected for baserunning control.
 // Whether the controlled runner has a pending cache entry during a live pitch or play.
 bool cRunnerAI::HasLivePlayCacheFlag(cPlayer* runner) {
     if (GetScene()->GetControllerSlot(3) != -1) {
@@ -112,6 +111,7 @@ bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
     return false;
 }
 
+// The runner currently selected for baserunning control.
 cPlayer* cRunnerAI::GetSelectedRunner() {
     return mPrivate->GetSelectedRunner();
 }
