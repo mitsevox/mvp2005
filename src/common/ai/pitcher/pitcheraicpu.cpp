@@ -1,6 +1,8 @@
 // pitcheraicpu.cpp: the CPU's pitching (EA's /mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp).
-// Only the pitcher's tuning record is written so far.
+// The pitcher's tuning record and parts of its pitch list are written here.
 #include "common/ai/pitcher/pitcheraicpu.h"
+#include "common/ai/pitcher/pitcherai.h"
+#include "common/ai/scenes/scene.h"
 
 const char* cPitcherTunables::sClassName = "cPitcherTunables";
 
@@ -64,4 +66,88 @@ void cPitcherTunables::Slot8() {}
 cPitcherTunables* cPitcherTunables::Get()
 {
     return (cPitcherTunables*)cTunablesList::Get()->Find(0x1011A855, gPitcherTunablesName, 0);
+}
+
+// The entry's setup calls this empty hook after writing the parameters.
+void cPitcherAIUnkEntry::FinishSetup()
+{
+}
+
+// The last pair of entries is selected by the two fallback paths at 0x80236D58 and 0x80236D74.
+cPitcherAIUnkEntry* cPitcherAIUnkList::GetUnk268()
+{
+    return &mEntries[9];
+}
+
+cPitcherAIUnkEntry* cPitcherAIUnkList::GetUnk29C()
+{
+    return &mEntries[10];
+}
+
+// Restores the three lists of indices to -1 and the words after them to 0.
+void cPitcherAIUnkList::Clear()
+{
+    for (int i = 0; i < 11; ++i) {
+        mUnk0[i] = -1;
+        mUnk2C[i] = -1;
+        mUnk58[i] = -1;
+    }
+    mUnk84 = 0;
+    mUnk88 = 0;
+    mUnk8C = 0;
+}
+
+// Initializes the list and associates this part with its owning pitcher and scene.
+cPitcherAIUnk440::cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cScene* scene)
+    : mList(scene)
+{
+    mState = state;
+    mAI = ai;
+    mScene = scene;
+    Reset();
+}
+
+// Clears the pitching state, restores the default bounds, and resets the last two values.
+void cPitcherAIUnk440::Reset()
+{
+    mUnk0 = 0;
+    mList.Clear();
+    COORD2 inner;
+    inner.x = 0.4f;
+    inner.y = 0.4f;
+    COORD2 outer;
+    outer.x = 1.0f;
+    outer.y = 1.0f;
+    mList.SetBounds(inner, outer, this);
+    mUnk2EC = 0;
+    mUnk2E8 = 1.0f;
+}
+
+// The query used after starting the AI countdown currently returns zero.
+float cPitcherAIUnk440::GetUnkZero()
+{
+    return 0.0f;
+}
+
+// This alternate check always returns zero.
+int cPitcherAIUnk440::CheckUnkAlt()
+{
+    return 0;
+}
+
+// Scene mode 3 uses the AI's +0x7C value in place of the default.
+int cPitcherAIUnk440::CheckUnk7C(int*)
+{
+    switch (mScene->mMode) {
+    case 3:
+        return mAI->mUnk7C;
+    default:
+        return 1;
+    }
+}
+
+// Clears the first word before the state picks its next action.
+void cPitcherAIUnk440::ClearUnk0()
+{
+    mUnk0 = 0;
 }

@@ -9,6 +9,16 @@
 
 class cRunnerAIPrivate;
 
+// Phases used by the runner AI, numbered by the play-phase name table.
+enum eRunPhase {
+    RUNPHASE_PICKOFF = 3,
+    RUNPHASE_WINDUP = 4,
+    RUNPHASE_PITCHINAIR = 5,
+    RUNPHASE_BALLINPLAY = 6,
+    RUNPHASE_ENDPITCH = 8,
+    RUNPHASE_ENDPLAY = 9
+};
+
 // The following base, capped at home (3).
 int NextBase(int base);
 
@@ -145,9 +155,15 @@ public:
     char mPad1F0[0xC];             // 0x1F0 layout unknown
     int mPhase;                    // 0x1FC the current play phase
     int mPreviousPhase;            // 0x200 the prior play phase saved by SetPhase
-    char mPad204[0x264];           // 0x204 layout unknown
+    char mPad204[0x230];           // 0x204 layout unknown
+    cPlayer* mSelectedRunner;     // 0x434 the runner selected by player input
+    cPlayer* mRunners[4];         // 0x438 the runner list in play order
+    int mRunnerCount;             // 0x448 how many of mRunners are in use
+    char mPad44C[0x1C];           // 0x44C layout unknown
     cRunAttrib mRunAttrib;         // 0x468
-    char mPad4BC[0x88];            // 0x4BC layout unknown
+    char mPad4BC[0x8];             // 0x4BC layout unknown
+    int mUnk4C4[4];               // 0x4C4 one value per runner, indexed by slot - 9
+    char mPad4D4[0x70];            // 0x4D4 layout unknown
 
     virtual ~cRunnerAIPrivate();
 
@@ -159,6 +175,22 @@ public:
     cPlayer* GetPlayer(int slot);
     cPlayer* GetRunnerAhead(int slot);
     cPlayer* GetRunnerBehind(int slot);
+
+    void ClearRunnerList();
+    void ResetRunnersOnBase();
+    void Unk8025E804();
+    void ResetRunnerOnBase(cPlayer* runner, bool slot);
+    void RollStealDelays();
+    void SetUnk4C4(cPlayer* runner, int value);
+    void ClearUnk4C4();
+    cPlayer* GetSelectedRunner();
+    void Unk802649B4();
+    void Unk80265A80();
+    void RestoreRunnerToBase(cPlayer* runner);
+    void Unk8026BA30();
+    void RemoveRunner(cPlayer* runner);
+    void Unk8025E55C(cPlayer* runner);
+    int GetUnk4C4(cPlayer* runner);
 };
 
 #endif
