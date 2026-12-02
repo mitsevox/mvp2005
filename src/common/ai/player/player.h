@@ -8,6 +8,9 @@
 #include <string.h>
 #include "common/animation/animactor.h"
 
+// The runner slot associated with a base (0 is first, 3 is home).
+int BaseToRunnerSlot(int base);
+
 // The base a runner's field slot stands for: -1 for the batter (9), 0 to 3 for slots 10 to 13,
 // else -1 (0x8014E310).
 int Unk8014E310(int slot);
@@ -688,6 +691,12 @@ public:
     // Unknown; stores value at +0x8EC and calls Unk802491D8 when it changed (0x80242E28). The
     // runner code calls it, and ai_all once, mostly with 1.
     void Unk80242E28(float value);
+
+    // Injury rolls for the runner AI's four queues.
+    void RollPastNextBaseInjury();
+    void RollLowMoveInjury();
+    void RollFielderPlayInjury();
+    void RollHighMoveInjury();
 
     // The player's own signature id for celebrations, for the few players who have one
     // (0x8024D9A0); false for the rest.

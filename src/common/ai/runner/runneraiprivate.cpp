@@ -84,6 +84,20 @@ void cInjuryChecks::AddFielderPlay(cPlayer* runner) {
     mFielderPlay[runner->mSlot - 9] = runner;
 }
 
+// Rolls injuries for each runner queued, with the extra-base check reserved for phase 6.
+void cInjuryChecks::Roll() {
+    for (int i = 0; i < 4; i++) {
+        if (mMoveLow[i])
+            mMoveLow[i]->RollLowMoveInjury();
+        if (mMoveHigh[i])
+            mMoveHigh[i]->RollHighMoveInjury();
+        if (mFielderPlay[i])
+            mFielderPlay[i]->RollFielderPlayInjury();
+        if (mPastNextBase[i] && mPhase == 6)
+            mPastNextBase[i]->RollPastNextBaseInjury();
+    }
+}
+
 // Queues the runner by its move id; other ids queue nothing.
 void cInjuryChecks::AddByMove(cPlayer* runner) {
     switch (runner->mInt5B4) {
@@ -149,6 +163,18 @@ bool cSteals::IsStealing(cPlayer* runner) {
     return mRecords[runner->mSlot - 9].mRunner != 0;
 }
 
+// Whether a baserunner whose model has a pose has broken to steal.
+bool cSteals::IsStealInProgress(cPlayer* runner) {
+    if (!runner || runner->mModelNoPose || runner->mSlot == 9)
+        return false;
+    return mAnyBroke ? IsStealing(runner) : false;
+}
+
+// The runner recorded as stealing to base, or 0 if there is none.
+cPlayer* cSteals::GetRunnerStealingTo(int base) {
+    return mRecords[BaseToRunnerSlot(base - 1) - 9].mRunner;
+}
+
 // cRunAssignments sits further on (0x80269DCC..0x8026A10C, partly written), between the same two
 // functions that pass this file's path.
 
@@ -189,6 +215,28 @@ void cRunAssignments::StartPlay() {
 
 // A debug log; empty in this build.
 void cRunAssignments::Log(int i, const char* text) {
+}
+
+// Accounts for a completed lead step and gives the runner its next assignment.
+void cRunAssignments::CompleteLead(cPlayer* runner, int style) {
+    int i = runner->mSlot - 9;
+    if (style == 3) {
+        mRunners[i].mLeadSteps++;
+        Log(i, "Completing LEADSTYLE_ADVANCE");
+    } else if (style == 5) {
+        mRunners[i].mLeadSteps--;
+        Log(i, "Completing LEADSTYLE_RETREAT");
+    }
+    if (style == 2 || style == 6) {
+        SetState(runner, 9);
+        Log(i, "Completing LEADSTYLE_RETREAT");
+    } else if (style == 4) {
+        SetState(runner, 4);
+        Log(i, "Completing LEADSTYLE_RETREAT");
+    } else {
+        SetState(runner, 2);
+        Log(i, "Completing LEADSTYLE_RETREAT");
+    }
 }
 
 int cRunAssignments::GetState(cPlayer* runner) {
