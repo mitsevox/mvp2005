@@ -2,7 +2,7 @@
 // "/mvp2004/source/common/ai/batter/batterai.cpp" (the asserts' __FILE__). Built inside
 // batter_all.cpp (the batter object is one unit). In progress: the functions not yet written in
 // C stay in the linked assembly. EA's random-call line numbers are set with #line.
-#include <math.h>
+#include <cmath>
 #include "common/ai/batter/batterai.h"
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
@@ -25,11 +25,6 @@ static inline float SampleBatterRandom(cRandomGenerator* generator, float top, c
 // Blends the two swing values at the given fraction.
 static inline float BatterInterpolate(float low, float fraction, float high) {
     return low + fraction * (high - low);
-}
-
-// Measures the magnitude after taking a single-precision component.
-static inline float BatterMagnitude(float value) {
-    return fabsf(value);
 }
 
 // Measures the horizontal length of a point in the playing field.
@@ -57,7 +52,7 @@ void cBatterAI::OnEvent8017AFA0() {
 }
 
 // Disables the current batter's model pose in scene mode 3.
-void cBatterAI::Unk801C20CC() {
+void cBatterAI::DisableBatterModelPoseInMode3() {
     if (mScene->mMode == 3) {
         cPlayer* batter = mScene->GetCurrentBatter();
         if (batter)
@@ -122,8 +117,8 @@ void cBatterAI::Unk801C3330() {
     mCPU.Unk801D6108();
 }
 
-// Returns the first float in the shared batting values for the scene update.
-float cBatterAI::Unk801C3370() {
+// Gives the scene the saved swing time so it can start the lead-in.
+float cBatterAI::GetStoredSwingTime() {
     return lbl_8068C4C4[0];
 }
 
@@ -153,8 +148,8 @@ float cBatterAI::Unk801C36AC() {
     return value + offset;
 }
 
-// Scales the current point and the batter's signed horizontal adjustment for the chooser.
-void cBatterAI::Unk801C3D44(float* x, float* y) {
+// Gives the swing chooser its two scaled inputs, with the horizontal adjustment oriented to the batter.
+void cBatterAI::GetSwingChooserCoordinates(float* x, float* y) {
     COORD2 point = mUnk150;
     float adjustment = Unk801C34F4();
     cPlayer* batter = mScene->GetCurrentBatter();
@@ -298,14 +293,14 @@ void cBatterAI::RotatePoint(COORD3& point, const COORD3& axis, float degrees) {
     rotation.TransformPoint(point, point);
 }
 
-// Chooses the upper half of a unit random draw.
-bool cBatterAI::Unk801C8974() {
+// Splits the swing-choice path using a unit draw above 0.5.
+bool cBatterAI::PickRandomSwingBranch() {
 #line 4148 "/mvp2004/source/common/ai/batter/batterai.cpp"
     return SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) > 0.5f;
 }
 
 // Draws a value between 44 and 52 for selection 3.
-float cBatterAI::Unk801C8A04() {
+float cBatterAI::DrawChoice3SwingAngle() {
     const float high = 52.0f;
     const float low = 44.0f;
 #line 4192
@@ -313,7 +308,7 @@ float cBatterAI::Unk801C8A04() {
 }
 
 // Draws a value between 50 and 65 for the alternate selection 3.
-float cBatterAI::Unk801C8AC0() {
+float cBatterAI::DrawAlternateChoice3SwingAngle() {
     const float high = 65.0f;
     const float low = 50.0f;
 #line 4199
@@ -321,7 +316,7 @@ float cBatterAI::Unk801C8AC0() {
 }
 
 // Draws a value between 45 and 85 for selection 0.
-float cBatterAI::Unk801C8B7C() {
+float cBatterAI::DrawChoice0SwingAngle() {
     const float high = 85.0f;
     const float low = 45.0f;
 #line 4206
@@ -329,7 +324,7 @@ float cBatterAI::Unk801C8B7C() {
 }
 
 // Draws a value between 65 and 77.5 for the alternate selection 0.
-float cBatterAI::Unk801C8C38() {
+float cBatterAI::DrawAlternateChoice0SwingAngle() {
     const float high = 77.5f;
     const float low = 65.0f;
 #line 4213
@@ -337,7 +332,7 @@ float cBatterAI::Unk801C8C38() {
 }
 
 // Draws a negative value between -45 and -35 for selection 2.
-float cBatterAI::Unk801C8CF4() {
+float cBatterAI::DrawChoice2SwingAngle() {
     const float high = 45.0f;
     const float low = 35.0f;
 #line 4220
@@ -345,7 +340,7 @@ float cBatterAI::Unk801C8CF4() {
 }
 
 // Draws a negative value between -75.5 and -45 for selection 1.
-float cBatterAI::Unk801C8EFC() {
+float cBatterAI::DrawChoice1SwingAngle() {
     const float high = 75.5f;
     const float low = 45.0f;
 #line 4242
@@ -364,27 +359,27 @@ float cBatterAI::Unk801C8DB0() {
     return value;
 }
 
-// Selects the draw for the current batting choice.
-float cBatterAI::Unk801C8FB8() {
+// Chooses the rotation angle for the current batting choice.
+float cBatterAI::DrawSwingAngle() {
     float result = 0.0f;
     switch (mUnk130) {
     case 0:
         if (mUnk124 == 2 || mUnk128 == 5)
-            result = Unk801C8C38();
+            result = DrawAlternateChoice0SwingAngle();
         else
-            result = Unk801C8B7C();
+            result = DrawChoice0SwingAngle();
         break;
     case 1:
-        result = Unk801C8EFC();
+        result = DrawChoice1SwingAngle();
         break;
     case 2:
-        result = Unk801C8CF4();
+        result = DrawChoice2SwingAngle();
         break;
     case 3:
         if (mUnk124 == 2 || mUnk128 == 5)
-            result = Unk801C8AC0();
+            result = DrawAlternateChoice3SwingAngle();
         else
-            result = Unk801C8A04();
+            result = DrawChoice3SwingAngle();
         break;
     case 4:
         result = Unk801C8DB0();
@@ -449,7 +444,7 @@ float cBatterAI::ReadBatterUnk8024F048() {
 
 // Reads absolute pitch accuracy and adjusts its range if the meter missed the good band.
 float cBatterAI::GetPitchAccuracyAdjustment() {
-    float adjustment = BatterMagnitude(mAIManager->mPitcherAI->GetAccuracy());
+    float adjustment = abs(mAIManager->mPitcherAI->GetAccuracy());
     adjustment = adjustment > 1.0f ? 1.0f : (adjustment >= 0.0f ? adjustment : 0.0f);
     if (mAIManager->mPitcherAI->IsNotGoodAccuracy())
         adjustment = BatterInterpolate(0.8f, adjustment, 1.0f);
@@ -463,25 +458,25 @@ float cBatterAI::GetClampedPitchEffectiveness() {
     return effectiveness;
 }
 
-// Scores the distance between the two components after holding both to [-1, 1].
-float cBatterAI::Unk801CC578() {
+// Scores the batter's up/down input against the location of the pitch.
+float cBatterAI::GetUpDownVsPitchLocationScore() {
     float first = mUnk1D4;
     first = first > 1.0f ? 1.0f : (first >= -1.0f ? first : -1.0f);
     float second = mUnk140;
     second = second > 1.0f ? 1.0f : (second >= -1.0f ? second : -1.0f);
-    float score = BatterMagnitude(second - first);
+    float score = abs(second - first);
     score = 2.0f - score;
     score *= 0.5f;
     return score;
 }
 
-// Scores the first stored component against mUnk140 the same way.
-float cBatterAI::Unk801CC648() {
+// Scores the batter's up/down input against the type of pitch.
+float cBatterAI::GetUpDownVsPitchTypeScore() {
     float first = mUnk1D0;
     first = first > 1.0f ? 1.0f : (first >= -1.0f ? first : -1.0f);
     float second = mUnk140;
     second = second > 1.0f ? 1.0f : (second >= -1.0f ? second : -1.0f);
-    float score = BatterMagnitude(second - first);
+    float score = abs(second - first);
     score = 2.0f - score;
     score *= 0.5f;
     return score;
@@ -508,8 +503,8 @@ float cBatterAI::GetBatterMaxX() {
     return !mScene->GetCurrentBatter()->SceneSlot4() ? 1.5f : 1.25f;
 }
 
-// Maps the oriented first component from [-1, 1] into [6, 84].
-float cBatterAI::Unk801CD7F4() {
+// Maps the batter's oriented input to a swing tilt from 6 to 84 degrees.
+float cBatterAI::GetOrientedSwingTilt() {
     const float low = 6.0f;
     const float high = 84.0f;
     float value = mUnk13C;
@@ -522,7 +517,7 @@ float cBatterAI::Unk801CD7F4() {
 }
 
 // Applies the player's orientation and the ball's scale to the horizontal adjustment.
-float cBatterAI::Unk801CD8D4() {
+float cBatterAI::GetHorizontalPitchTargetAdjustment() {
     cBallActor* ball = mScene->mBall;
     float adjustment = Unk801CEB34();
     if (mScene->GetCurrentBatter()->SceneSlot4())
@@ -533,7 +528,7 @@ float cBatterAI::Unk801CD8D4() {
 // Subtracts the batter's horizontal adjustment from the pitcher's target.
 COORD2 cBatterAI::GetAdjustedPitchTarget() {
     COORD2 target = mAIManager->mPitcherAI->GetTarget();
-    float adjustment = Unk801CD8D4();
+    float adjustment = GetHorizontalPitchTargetAdjustment();
     target.x -= adjustment;
     return target;
 }
@@ -615,8 +610,8 @@ float cBatterAI::Unk801CEB34() {
     return difference;
 }
 
-// Evaluates the signed swing timing offset using the base value or its override.
-float cBatterAI::Unk801CF8CC(float value) {
+// Calculates the swing timing offset for the signed input, using the cached base when enabled.
+float cBatterAI::GetSwingTimingOffset(float value) {
     const float positiveSlope = 1.0f / 30.0f;
     const float negativeSlope = 1.0f / 120.0f;
     float offset = 0.19f;
@@ -628,8 +623,8 @@ float cBatterAI::Unk801CF8CC(float value) {
     return offset;
 }
 
-// Applies the three converted inputs to the ball when they all have valid crossings.
-void cBatterAI::Unk801CFB28(float first, float second, float third) {
+// Applies the ball's crossing offsets once all three queries find a crossing.
+void cBatterAI::ApplyBallCrossingOffsets(float first, float second, float third) {
     float firstResult;
     float secondResult;
     float thirdResult;

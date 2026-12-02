@@ -170,24 +170,24 @@ void cBatterAICPU::Unk801D5F2C()
 }
 
 // Sets mUnk44's two flags and its two floats at 0xC and 0x10 to 1, then its float at 0x4 to the
-// batter AI's Unk801CF8CC of the first of those.
+// batter AI's GetSwingTimingOffset of the first of those.
 void cBatterAICPU::Unk801D63A8()
 {
     mUnk44.mUnk0 = 1;
     mUnk44.mUnk8 = 1;
     mUnk44.mUnkC = 1.0f;
     mUnk44.mUnk10 = 1.0f;
-    float value = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
+    float value = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
     mUnk44.mUnk4 = value;
 }
 
-// Sets both swing factors to 1 and adds the scaled timing adjustment to the base.
-void cBatterAICPU::Unk801D6404(int positive)
+// Sets both swing factors to 1 and applies the stronger timing adjustment.
+void cBatterAICPU::SetSwingTimingWithStrongAdjustment(int positive)
 {
     mUnk44.mUnkC = mUnk44.mUnk10 = 1.0f;
     mUnk44.mUnk8 = mUnk44.mUnk0 = 1;
     float adjustment = mBatterAI->Unk801CF740();
-    float base = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
+    float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
     float scale;
     if (positive)
         scale = 1.0f;
@@ -196,25 +196,25 @@ void cBatterAICPU::Unk801D6404(int positive)
     mUnk44.mUnk4 = base + adjustment * scale;
 }
 
-// Sets both swing factors to 1 and uses the alternate timing scale.
-void cBatterAICPU::Unk801D64A0(int positive)
+// Sets both swing factors to 1 and applies the reduced timing adjustment.
+void cBatterAICPU::SetSwingTimingWithReducedAdjustment(int positive)
 {
     mUnk44.mUnk10 = mUnk44.mUnk0 = 1;
     mUnk44.mUnkC = mUnk44.mUnk8 = 1;
     float adjustment = mBatterAI->Unk801CF740();
-    float base = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
+    float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
     float scale = positive ? 0.5f : -0.8f;
     mUnk44.mUnk4 = base + adjustment * scale;
 }
 
 // Draws the swing timing scale from -1.25 to 1.25 before applying the adjustment.
-void cBatterAICPU::Unk801D66C8()
+void cBatterAICPU::SetSwingTimingWithRandomAdjustment()
 {
     mUnk44.mUnkC = mUnk44.mUnk10 = 1.0f;
     mUnk44.mUnk0 = 1;
     mUnk44.mUnk8 = 0;
     float adjustment = mBatterAI->Unk801CF740();
-    float base = mBatterAI->Unk801CF8CC(mUnk44.mUnkC);
+    float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
     mUnk44.mUnk4 = base + adjustment *
 #line 2609
         BatterInterpolate(-1.25f, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), 1.25f);

@@ -89,9 +89,9 @@ public:
     void Unk801D5F2C();
     void Unk801D63A8();
     void Unk801D67CC();
-    void Unk801D6404(int positive);
-    void Unk801D64A0(int positive);
-    void Unk801D66C8();
+    void SetSwingTimingWithStrongAdjustment(int positive);
+    void SetSwingTimingWithReducedAdjustment(int positive);
+    void SetSwingTimingWithRandomAdjustment();
     void Unk801D34E4();
     void Update();
     void Unk801D5CBC();

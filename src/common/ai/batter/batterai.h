@@ -146,7 +146,7 @@ public:
     // The AI manager's events, named for the manager function that sends them until the moment
     // each marks is known.
     void OnEvent8017AFA0();
-    void Unk801C20CC();
+    void DisableBatterModelPoseInMode3();
     void OnEvent8017B4A0(int unused);
     void OnEvent8017B4F8();
     void OnEvent8017B5F4(int flag);
@@ -158,7 +158,7 @@ public:
     void Unk801CF1BC();
     void Unk801C2284();
     void Unk801C3330();
-    float Unk801C3370();
+    float GetStoredSwingTime();
     void Unk801C33B0(COORD3* a, COORD3* b);
     COORD3 Unk801C342C();
     COORD3 Unk801C34D0();
@@ -181,34 +181,33 @@ public:
     float Unk801C8240();
     void Unk801CB8B0(float value);
     float Unk801CEB34();
-    // Unread; named for its caller cBatterAICPU::Unk801D63A8.
-    float Unk801CF8CC(float value);
+    float GetSwingTimingOffset(float value);
     // Unread; named for its caller Unk801C5D20.
     COORD3 Unk801C5C70(const COORD3* a, const COORD3* b);
     COORD3 GetBallVelocityAtSwingTime();
     bool IsBatterNearPoint();
     float GetClampedPitchEffectiveness();
     float GetPitchAccuracyAdjustment();
-    float Unk801CC578();
-    float Unk801CC648();
-    bool Unk801C8974();
-    float Unk801C8A04();
-    float Unk801C8AC0();
-    float Unk801C8B7C();
-    float Unk801C8C38();
-    float Unk801C8CF4();
-    float Unk801C8EFC();
+    float GetUpDownVsPitchLocationScore();
+    float GetUpDownVsPitchTypeScore();
+    bool PickRandomSwingBranch();
+    float DrawChoice3SwingAngle();
+    float DrawAlternateChoice3SwingAngle();
+    float DrawChoice0SwingAngle();
+    float DrawAlternateChoice0SwingAngle();
+    float DrawChoice2SwingAngle();
+    float DrawChoice1SwingAngle();
     float Unk801C8DB0();
-    float Unk801C8FB8();
-    void Unk801C3D44(float* x, float* y);
-    float Unk801CD7F4();
-    float Unk801CD8D4();
+    float DrawSwingAngle();
+    void GetSwingChooserCoordinates(float* x, float* y);
+    float GetOrientedSwingTilt();
+    float GetHorizontalPitchTargetAdjustment();
     bool IsAdjustedPitchInRange();
     COORD2 GetAdjustedPitchTarget();
     float Unk801C6FD8();
     float Unk801CF740();
     bool Unk801CF96C(float value, float* result);
-    void Unk801CFB28(float first, float second, float third);
+    void ApplyBallCrossingOffsets(float first, float second, float third);
     float Unk801C5D20(const COORD3* a, const COORD3* b);
     float Unk801CDA6C();
     float Unk801CDA78();
