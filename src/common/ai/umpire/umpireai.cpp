@@ -85,7 +85,7 @@ void cUmpireAI::Reset() {
     mStrikeZoneBottom = 0.0f;
     mStrikeZoneLeft = 0.0f;
     mStrikeZoneRight = 0.0f;
-    mBlownCallTunables = GetBaseUmpireTunables();
+    mBlownCallTunables = GetBlownCallTunables();
     mDecision->Reset();
     gUmpireCall33Pending = 0;
     gUmpireCall34Pending = 0;
@@ -407,8 +407,8 @@ void cBlownCallTunables::Register() {
     EndGroup("BaseUmpire");
 }
 
-// Finds the BaseUmpire tuning record used by the umpire and runner timing checks.
-cBlownCallTunables* GetBaseUmpireTunables() {
+// Finds the blown-call settings used by the umpire and runner timing checks.
+cBlownCallTunables* GetBlownCallTunables() {
     return (cBlownCallTunables*)cTunablesList::Get()->Find(0xD1E132A4, lbl_8068BF04, 0);
 }
 

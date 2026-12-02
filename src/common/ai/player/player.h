@@ -427,8 +427,8 @@ public:
     float mHomeProbability;  // 0x18
 };
 
-// Finds the BaseUmpire tuning record by its type and name hashes.
-cBlownCallTunables* GetBaseUmpireTunables();
+// Finds the blown-call tuning record by its type and name hashes.
+cBlownCallTunables* GetBlownCallTunables();
 
 // A part of the player at +0x58C. In progress: only the player it belongs to is known.
 class cPlayerPart58C {
