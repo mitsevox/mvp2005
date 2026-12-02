@@ -91,9 +91,18 @@ protected:
 
 // In progress. Adds the state shared by the card menu's TRC requests.
 class TaskTrc : public GcTask {
+    friend class GCInterface;
+
 public:
     virtual void Init(bool flag);
     virtual void Clear();
+
+private:
+    // Clears the task-specific result before preparing another card request.
+    void InitCardTask(bool flag) {
+        Clear();
+        ResetCardState(flag);
+    }
 
 protected:
     int mUnk20; // Request-specific use of these three reset words remains unresolved.
@@ -110,7 +119,7 @@ struct StartGameInfo {
 
 // In progress. Card capacity returned by a TRC get-card-info request.
 struct CardInfo {
-    int mUnk00; // The meaning of the leading word is unresolved.
+    CardID mCard;
     int mFreeBlocks;
     int mFreeFiles;
 };
@@ -130,6 +139,8 @@ struct FindInfoStruct {
 
 // In progress. Holds the startup options supplied by TrcStartGame.
 class TaskTrcStartGame : public TaskTrc {
+    friend class GCInterface;
+
 public:
     virtual void Clear();
 
@@ -140,6 +151,8 @@ private:
 
 // In progress. Holds the card information returned to the caller.
 class TaskTrcGetCardInfo : public TaskTrc {
+    friend class GCInterface;
+
 public:
     virtual void Clear();
 
@@ -149,6 +162,8 @@ private:
 
 // In progress. Holds the file and options for a TRC save request.
 class TaskTrcSaveFile : public TaskTrc {
+    friend class GCInterface;
+
 public:
     virtual void Clear();
 
@@ -158,7 +173,7 @@ private:
     int mUnk60;
     int mUnk64;
     int mUnk68;
-    int mUnk6C;
+    const char* mSavedFileName;
     int mUnk70;
     int mUnk74;
     int mUnk78;
@@ -167,15 +182,21 @@ private:
 
 // In progress. Holds the file and options for a TRC list request.
 class TaskTrcListFiles : public TaskTrc {
+    friend class GCInterface;
+
 public:
     virtual void Clear();
 
 private:
     FileInfo mFileInfo;
+    char mPad5C[0x1C]; // Intermediate directory request state remains unrecovered.
+    int mUnk78; // Request option preset to four by the public wrapper.
 };
 
 // In progress. Holds the file and options for a TRC load request.
 class TaskTrcLoadFile : public TaskTrc {
+    friend class GCInterface;
+
 public:
     virtual void Clear();
 
@@ -187,6 +208,8 @@ private:
 
 // In progress. Holds the file and options for a TRC delete request.
 class TaskTrcDeleteFile : public TaskTrc {
+    friend class GCInterface;
+
 public:
     virtual void Clear();
 
@@ -327,6 +350,16 @@ public:
     BlockCalculator* GetBlockCalculator();
     unsigned short* GetCardName(const CardID& card);
     static unsigned short* GetCardName(const CardID& card, unsigned short* buffer, int length);
+
+    // Direct entries for retail virtual methods. The vtable layout is incomplete.
+    void TrcStartGame(const StartGameInfo& settings);
+    void TrcCardExists(const CardID& card);
+    void TrcGetCardInfo(const CardID& card);
+    void TrcLoadFile(const CardID& card, const FileInfo& file);
+    void TrcSaveFile(const CardID& card, const FileInfo& file);
+    void TrcListFiles(const CardID& card, const FileInfo& file);
+    void TrcDeleteFile(const CardID& card, const FileInfo& file);
+
     void CardExists(const CardID& card);
     void GetCardInfo(const CardID& card);
     void Mount(const CardID& card);

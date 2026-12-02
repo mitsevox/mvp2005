@@ -50,7 +50,7 @@ void TaskTrcSaveFile::Clear() {
     mUnk60 = 0;
     mUnk64 = 0;
     mUnk68 = 0;
-    mUnk6C = 0;
+    mSavedFileName = 0;
     mUnk70 = 15;
     mUnk74 = 0;
     mUnk78 = 0;
@@ -84,11 +84,7 @@ void TaskTrcDeleteFile::Clear() {
 
 // Clears the specific TRC request before its common card state is set up.
 void TaskTrc::Init(bool flag) {
-    Clear();
-    mCard.mChannel = 0;
-    mUnk18 = -1;
-    mUnk1C = flag;
-    mUnk08 = 0;
+    InitCardTask(flag);
 }
 
 // Suspends the current request when a nested task takes over the card.
