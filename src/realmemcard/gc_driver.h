@@ -29,7 +29,7 @@ public:
 // In progress. Icon fields read by the retail driver.
 struct IconInfo {
     int mFrameCount;
-    const signed char* mPixels;
+    signed char* mPayload;
     char mPad08[0x20]; // Unrecovered icon fields between the payload and encoding.
     unsigned int mPaletteEncoding;
 };
@@ -37,7 +37,7 @@ struct IconInfo {
 // In progress. Banner fields read by the retail driver.
 struct BannerInfo {
     int mFormat;
-    const signed char* mPixels;
+    signed char* mPayload;
 };
 
 // In progress. These 0x30 bytes are copied into each open descriptor.
