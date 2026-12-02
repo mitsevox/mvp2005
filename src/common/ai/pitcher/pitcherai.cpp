@@ -21,6 +21,27 @@ cPitcherAI::~cPitcherAI()
         delete mState;
 }
 
+// Clears the active delivery before the pitcher enters a new scene or restarts.
+void cPitcherAI::Reset()
+{
+    DeliveryInput& delivery = mDelivery;
+    mDeliveryCount = 0;
+    delivery.Reset();
+    delivery.mPitchCount = 0;
+    // Only the first slot is cleared here. The count hides the rest until the list is rebuilt.
+    for (int i = 0; i < 5; ++i)
+        delivery.mPitches[0] = 0;
+    mState->Reset();
+    mUnk80 = 0;
+    mUnk78 = 0;
+    mUnk6C = -1.0f;
+    mUnk7C = 0;
+    mUnk64 = 0;
+    mUnk70 = 0;
+    mUnk74 = 0;
+    mUnk60 = 0;
+}
+
 // The AI manager's reset of all its AIs calls this.
 void cPitcherAI::Restart()
 {
@@ -212,6 +233,60 @@ void cPitcherAIState::SetUnk8(int value)
     mUnk8 = value;
 }
 
+// Sorts the strongest pitch entries first when the CPU builds its pitch table.
+int ComparePitchSelectionScores(const void* lhs, const void* rhs)
+{
+    const cPitcherAIUnk38::PitchEntry* first = (const cPitcherAIUnk38::PitchEntry*)lhs;
+    const cPitcherAIUnk38::PitchEntry* second = (const cPitcherAIUnk38::PitchEntry*)rhs;
+    float difference = first->GetSelectionScore() - second->GetSelectionScore();
+    if (difference > 0.0f)
+        return -1;
+    return difference < 0.0f;
+}
+
+// Restores the defaults for one side's pitch choices and weighted selection lists.
+void cPitcherAIUnk38::PitchTable::Reset(cPitcherAIState* state)
+{
+    mState = state;
+    mPitchCount = 0;
+    mGroup2Count = 0;
+    mGroup1Count = 0;
+    for (int i = 0; i < 5; ++i) {
+        PitchEntry& entry = mEntries[i];
+        entry.mSide = 2;
+        entry.mPitch = 0;
+        entry.mWeightIndex = 1;
+        entry.mUnk1C = -1;
+        entry.mBaseScore = 0.0f;
+        entry.mUnk8 = 0.0f;
+        entry.mUnk10 = 0.0f;
+        entry.mUnkC = 0.0f;
+        entry.mUnk4 = 0.0f;
+        entry.mLateScore = 1.0f;
+
+        mCloseScores[i].mIndex = -1;
+        mGroup2[i].mIndex = -1;
+        mGroup1[i].mIndex = -1;
+        mAll[i].mIndex = -1;
+        mGroup2[i].mWeight = -1.0f;
+        mCloseScores[i].mWeight = -1.0f;
+        mGroup1[i].mWeight = -1.0f;
+        mAll[i].mWeight = -1.0f;
+        mGroup2[i].mUnk8 = 0.0f;
+        mCloseScores[i].mUnk8 = 0.0f;
+        mGroup1[i].mUnk8 = 0.0f;
+        mAll[i].mUnk8 = 0.0f;
+    }
+}
+
+// Starts with two empty pitch tables tagged with the current scene.
+cPitcherAIUnk38::cPitcherAIUnk38(cPitcherAIState* state)
+{
+    mState = state;
+    SetState(state, 0);
+    SetState(state, 1);
+}
+
 // Appends the complete pitch record to the side's current selection.
 void cPitcherAIUnk38::PitchTable::AppendPitch(const PitchEntry* entry)
 {
@@ -264,6 +339,79 @@ void cPitcherAIUnk38::Refresh(int side)
     mTables[side].Refresh(side);
 }
 
+// Collects non-code-3 choices whose scores are no more than 0.1 below the leading pitch.
+void cPitcherAIUnk38::PitchTable::FindCloseScores()
+{
+    mCloseScoreCount = 0;
+    float leadingScore = mEntries[0].GetSelectionScore();
+    mUnk1EC = 0.0f;
+    mCloseScoreCount = 0;
+    for (int i = 0; i < mPitchCount; ++i) {
+        if (mEntries[i].mPitch != 3) {
+            const float threshold = 0.1f;
+            if (leadingScore - mEntries[i].GetSelectionScore() <= threshold) {
+                mCloseScores[mCloseScoreCount].mIndex = i;
+                ++mCloseScoreCount;
+            }
+        }
+    }
+}
+
+// Collects pitches outside the shared pitch group and totals their selection scores.
+void cPitcherAIUnk38::PitchTable::BuildOtherPitchGroup()
+{
+    mGroup2Score = 0.0f;
+    mGroup2Count = 0;
+    int index = 0;
+    for (; index < mPitchCount; ++index) {
+        PitchEntry entry = mEntries[index];
+        if (!Unk8018AA44(entry.mPitch)) {
+            mGroup2Score += entry.GetSelectionScore();
+            mGroup2[mGroup2Count].mIndex = index;
+            mGroup2[mGroup2Count].mWeight = 0.0f;
+            ++mGroup2Count;
+        }
+    }
+    for (; index < 5; ++index) {
+        mGroup2[index].mIndex = index;
+        mGroup2[index].mWeight = 0.0f;
+    }
+}
+
+// Collects pitches in the shared pitch group and totals their selection scores.
+void cPitcherAIUnk38::PitchTable::BuildPitchGroup()
+{
+    mGroup1Score = 0.0f;
+    mGroup1Count = 0;
+    int index = 0;
+    for (; index < mPitchCount; ++index) {
+        PitchEntry entry = mEntries[index];
+        if (Unk8018AA44(entry.mPitch)) {
+            mGroup1Score += entry.GetSelectionScore();
+            mGroup1[mGroup1Count].mIndex = index;
+            mGroup1[mGroup1Count].mWeight = 0.0f;
+            ++mGroup1Count;
+        }
+    }
+    for (; index < 5; ++index) {
+        mGroup1[index].mIndex = -1;
+        mGroup1[index].mWeight = 0.0f;
+    }
+}
+
+// Maps an assigned pitch rating onto the two tuning endpoints.
+float GetPitchRatingScale(float rating)
+{
+    if ((int)rating == 0)
+        return 0.0f;
+
+    float ratio = PitchRangePosition(1.0f, rating, 7.0f);
+    ratio = ratio > 1.0f ? 1.0f : ratio < 0.0f ? 0.0f : ratio;
+
+    float scale = InterpolatePitchValue(gPitchRatingScaleAtOne, ratio, gPitchRatingScaleAtSeven);
+    return scale;
+}
+
 // Supplies the scene's saved direction for the pitching animation.
 COORD3 cPitcherAIState::GetPitchDirection()
 {
@@ -312,6 +460,12 @@ cPitcherAIUnk38* cPitcherAI::GetPitchTables()
     return &mState->mUnk38;
 }
 
+// Supplies the CPU's effectiveness for the mode-7 delivery path.
+void cPitcherAI::SetSelectionEffectiveness(float value)
+{
+    mState->SetSelectionEffectiveness(value);
+}
+
 // Reports zero in the manager diagnostic record.
 int cPitcherAI::Unk80234E44()
 {
@@ -324,7 +478,7 @@ void cPitcherAI::UpdateState2()
     if (mState->IsUnk1COne()) {
         mState->SetUnk8(3);
         mUnk80 = 0;
-        mUnk44 = 1;
+        mDelivery.mDeliveryReady = 1;
         mState->Unk802349E8();
     } else {
         mState->Unk8023246C();
@@ -340,7 +494,7 @@ void cPitcherAI::UpdateState3()
 void cPitcherAI::HandleEvent(int event)
 {
     if (event == 0x3D)
-        mUnk44 = 1;
+        mDelivery.mDeliveryReady = 1;
 }
 
 // Clears the state's +0x8 value and refreshes both sides.
@@ -382,7 +536,7 @@ void cPitcherAI::StartPitchCountdown()
     mState->SetUnk8(0);
     mUnk78 = 0;
     mUnk64 = 0;
-    mUnk44 = 0;
+    mDelivery.mDeliveryReady = 0;
     float seconds = Unk802354AC();
     mState->mCountdown.Start(seconds);
     mState->mUnk440.GetUnkZero();
@@ -481,6 +635,26 @@ void cPitcherAI::ClearUnk18()
     mState->mUnk18 = 0;
 }
 
+// Rearms the pitch clock once per lead-off event using the delay for this controller pairing.
+void cPitcherAI::OnRunnerIncreasesLead()
+{
+    if (mUnk64 == 0) {
+        if (mDelivery.mUnk0 == 0 && mDelivery.mUnk20 == 0 && mDelivery.mUnk2C == 0
+            && mDelivery.mUnk30 == 0) {
+            cPitcherTunables* tunables = mState->mTunables;
+            int pitcher = GetScene()->GetControllerSlot(4);
+            int batter = GetScene()->GetControllerSlot(3);
+            int pairing;
+            if (pitcher == -1)
+                pairing = batter != -1 ? 1 : 0;
+            else
+                pairing = batter == -1 ? 2 : 3;
+            mState->mCountdown.Start(tunables->RunnerIncreasesLead[pairing]);
+        }
+        mUnk64 = 1;
+    }
+}
+
 // The pitch's target again: the same read as GetTarget, which the pitch checks use.
 COORD2 cPitcherAI::GetPitchTarget()
 {
@@ -528,14 +702,14 @@ int cPitcherAI::GetUnkC()
 
 int cPitcherAI::GetUnk4C(int unused, int index)
 {
-    return mUnk4C[index];
+    return mDelivery.mPitches[index];
 }
 
-// The index of value among the mUnk48 entries in use, or -1.
+// The index of a pitch in the current selection, or -1 if it is unavailable.
 int cPitcherAI::FindUnk4C(int unused, int value)
 {
-    for (int i = 0; i < mUnk48; i++) {
-        if (mUnk4C[i] == value)
+    for (int i = 0; i < mDelivery.mPitchCount; i++) {
+        if (mDelivery.mPitches[i] == value)
             return i;
     }
     return -1;
@@ -556,6 +730,29 @@ void cPitcherAI::Unk80235F7C()
 cScene* cPitcherAI::GetScene()
 {
     return mState->mScene;
+}
+
+// Orders each available pitch once in the order used by the pitch selector, then fills with zero.
+void cPitcherAI::OrderPitchList(int* ordered, const int* pitches)
+{
+    const int pitchOrder[16] = {15, 8, 9, 2, 6, 1, 5, 7, 3, 4, 10, 11, 12, 13, 14, 0};
+    int available[16];
+    for (int i = 0; i < 16; ++i)
+        available[i] = 0;
+    for (int i = 0; i < 5; ++i)
+        available[*pitches++] = 1;
+
+    int i = 0;
+    int count = 0;
+    for (; i < 16 && count < 5; ++i) {
+        int pitch = pitchOrder[i];
+        if (available[pitch]) {
+            ordered[count] = pitch;
+            ++count;
+        }
+    }
+    for (; count < 5; ++count)
+        ordered[count] = 0;
 }
 
 // Keeps the scene for the queries at 0x802361F8 and 0x80236240.
