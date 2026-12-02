@@ -746,7 +746,8 @@ public:
 
     virtual void Slot3();
     virtual cPlayer* GetPlayer() { return this; }
-    virtual int GetSlot6C0() const;
+    // Calls this body directly. The retail virtual slot is outside the declared vtable.
+    int GetSlot6C0() const;
 
     cSub5F4 m5F4;               // 0x5F4 unknown: cleared by Init
     float mFloat614;            // 0x614 unknown use: 0 after Init

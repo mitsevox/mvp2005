@@ -1,5 +1,8 @@
 // ball.cpp: the baseball: its flight, bounces and spin (EA's C:/mvp2004/source/common/ai/physics/ball.cpp).
 // Tuning records, the flight model, and the ball actor's controls and queries.
+// The actor constructor at 0x80187190 builds the flight object through 0x80195404. The actor
+// update call at 0x801873BC and event search call at 0x8018CDA4 link these groups across the
+// path references at 0x8018B9D8 and 0x8018E0CC. Placement here is provisional, with both inner edges open.
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
 

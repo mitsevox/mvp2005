@@ -74,6 +74,7 @@ public:
 };
 
 // One event in the flight model's table of 100. The lookup functions read its kind and time.
+// In progress: the rest of the record is unknown.
 class cBallFlightEntry {
 public:
     cBallFlightEntry() : mKind(0), mTime(-1.0f) {}
@@ -247,7 +248,7 @@ public:
     void Unk8018E8C4();
     int FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time);
 
-    char mPad360[0x2C];     // 0x360 unknown: not read by matched code
+    char mPad360[0x2C];     // 0x360 secondary cLibNode subobject and adjacent unknown fields
     int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
     int mUnk390;            // 0x390 previous value of mUnk38C
     int mUnk394;            // 0x394 supplied by the pitcher AI
@@ -275,6 +276,7 @@ public:
     int mUnkBF8;            // 0xBF8 cleared by the reset path
     char mPadBFC[0x8];      // 0xBFC layout unknown
     COORD3 mUnkC04;         // 0xC04 stored vector
+    char mPadC10[0x10];     // 0xC10 unknown through the end of the retail allocation
 };
 
 #endif
