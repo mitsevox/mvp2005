@@ -5,19 +5,58 @@
 typedef int FILEOP;
 typedef void FILESYS_CALLBACK(int, int, void*);
 
+struct HANDLE_def;
+
+// The generation and slot let an operation token detect reuse of its queue entry.
+union FileOpToken {
+    FILEOP value;
+    struct {
+        unsigned short generation;
+        unsigned char command;
+        unsigned char slot;
+    } fields;
+};
+
 // In progress. Command queue fields follow the target's operation and callback accesses.
 struct FILEOPERATION_def {
-    unsigned short generation;
-    unsigned char mPad02[6]; // Layout between generation and completion status is unresolved.
+    FileOpToken token;
+    int canceled;
     int status;
-    unsigned char mPad0C[8]; // Layout between status and callback context is unresolved.
+    int error;
+    int priority;
     void* callbackData;
-    unsigned char mPad18[0x10]; // Command arguments are unresolved.
+    int offset;
+    int length;
+    void* buffer;
+    HANDLE_def* handle;
     FILESYS_CALLBACK* callback;
-    unsigned char mPad2C[4]; // Final command field is unresolved.
+    FILEOPERATION_def* next;
+};
+
+// In progress. A mounted archive can keep its backing file open.
+struct FileArchiveLink {
+    unsigned char mPad00[0xC]; // Fields before the backing file handle are unresolved.
+    HANDLE_def* handle;
+    unsigned char mPad10[4]; // The field before the next archive link is unresolved.
+    FileArchiveLink* next;
+};
+
+// In progress. Queue state follows the file system's initialization and slot reservation.
+struct FileDeviceState {
+    int operationCount;
+    int handleCount;
+    int priorityLimit;
+    int pendingCount;
+    int callbacksRunning;
+    FILEOPERATION_def* activeOperation;
+    FILEOPERATION_def* operations;
+    HANDLE_def* handles;
+    FILEOPERATION_def* pending;
+    FileArchiveLink* archives;
 };
 
 void iFILE_ExecCommand(FILEOPERATION_def* operation);
+void iFILE_CommandCompleteCallback(int success);
 
 // FILESYS options and callback signatures from the retail disc's libmatd.a DWARF.
 struct FILESYSOPTS {

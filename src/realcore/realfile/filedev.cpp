@@ -2,9 +2,11 @@
 #include "filesys.h"
 
 #include "dolphin/os.h"
+#include "realcore/realsystem/realsystem.h"
 
 extern "C" {
 int PCclose(int fd);
+int PCread(int fd, void* buffer, unsigned int size);
 int PClseek(int fd, int ofs, int whence);
 int PCwrite(int fd, const void* buffer, unsigned int size);
 void PCinit();
@@ -14,6 +16,8 @@ extern OSThread ReadFileThread;
 extern OSMessageQueue ReadFileThreadMsgQ;
 extern void* ReadFileThreadMsgData[32];
 extern void* ReadFileThreadFunc(void* arg);
+
+extern DVDReadState lbl_806ADEC0;
 
 // Starts the asynchronous file reader and initializes access to host files.
 void initfiledev() {
@@ -74,4 +78,50 @@ int getfilesize(HANDLE_def* handle) {
 // The GameCube file device reports deletion as unsupported.
 int deletefile(char*) {
     return -1;
+}
+
+// Passes the file range and output buffer to the device's asynchronous read thread.
+int readfile(HANDLE_def* handle, void* buffer, int offset, int length) {
+    lbl_806ADEC0.handle = handle;
+    lbl_806ADEC0.offset = offset;
+    lbl_806ADEC0.buffer = buffer;
+    lbl_806ADEC0.length = length;
+    OSSendMessage(&ReadFileThreadMsgQ, 0, 1);
+    return 1;
+}
+
+int AyncDVDRead(DVDFileInfo* fileInfo);
+int StartNonAlignedAyncRead(DVDFileInfo* fileInfo, void* buffer, long offset, long length);
+
+// Processes host and DVD reads, then lets the file system deliver each completion.
+void* ReadFileThreadFunc(void*) {
+    void* message;
+    while (1) {
+        OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
+        HANDLE_def* handle = lbl_806ADEC0.handle;
+        int offset = lbl_806ADEC0.offset;
+        void* buffer = lbl_806ADEC0.buffer;
+        int length = lbl_806ADEC0.length;
+        if (handle->device == 3) {
+            PClseek(handle->pcFile, offset, 0);
+            PCread(handle->pcFile, buffer, length);
+        } else {
+            DVDFileInfo* fileInfo = &handle->dvdFile;
+            StartNonAlignedAyncRead(fileInfo, buffer, offset, length);
+            OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
+            while (lbl_806ADEC0.phase != 5) {
+                AyncDVDRead(fileInfo);
+                OSReceiveMessage(&ReadFileThreadMsgQ, &message, 1);
+            }
+        }
+
+        while (1) {
+            int status = DVDGetDriveStatus();
+            if (status == 0 || status == 8 || status == 1) {
+                break;
+            }
+            THREAD_yield(100);
+        }
+        iFILE_CommandCompleteCallback(1);
+    }
 }

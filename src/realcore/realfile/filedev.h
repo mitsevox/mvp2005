@@ -15,4 +15,16 @@ struct HANDLE_def {
     };
 };
 
+// In progress. The request fields follow the handoff to the device's read thread.
+struct DVDReadState {
+    int phase;
+    unsigned char mPad04[0x38]; // The DVD transfer's internal fields are unresolved here.
+    HANDLE_def* handle;
+    void* buffer;
+    int offset;
+    int length;
+};
+
+void initfiledev();
+
 #endif
