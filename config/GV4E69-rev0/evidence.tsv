@@ -9495,8 +9495,8 @@ type	-	-	GCHW_VD	inferred	-	-	T3 (E6). refnames/{ge,uefa}.tsv name the class. Th
 field	-	-	RCMP::VD::mDecoder	inferred	-	-	T3 (E6). The constructor stores the DECODER argument at +0x00. Releasing a frame at 0x8038C704 loads that pointer.
 field	-	-	GCHW_VD::mSwizzler	inferred	-	-	T3 (E6). The YUV factory result is stored at +0x08 at 0x8038BF5C and the destructor passes it to the matching delete. Vtable 0x80605E88.
 field	-	-	GCHW_VD::mLumaTexture	inferred	-	-	T3 (E6). GX texture at +0x0C initialized with full dimensions at 0x8038BE60 and passed first to the YUV factory. Vtable 0x80605E88.
-field	-	-	GCHW_VD::mVTexture	inferred	-	-	T3 (E6). GX texture at +0x2C initialized with the half-size dimensions at 0x8038BF20 and passed third to the YUV factory. Vtable 0x80605E88.
-field	-	-	GCHW_VD::mUTexture	inferred	-	-	T3 (E6). GX texture at +0x4C initialized with half-size dimensions at 0x8038BED0 and passed second to the YUV factory. Vtable 0x80605E88.
+field	-	-	GCHW_VD::mUTexture	inferred	-	-	T3 (E6). GX texture at +0x2C initialized with half-size dimensions at 0x8038BF20 and passed third to the YUV factory. The matching chroma draw pairs that texture with the U lookup at 0x8038CAB8 and 0x8038CADC. Vtable 0x80605E88.
+field	-	-	GCHW_VD::mVTexture	inferred	-	-	T3 (E6). GX texture at +0x4C initialized with half-size dimensions at 0x8038BED0 and passed second to the YUV factory. The matching chroma draw pairs that texture with the V lookup at 0x8038CAC4 and 0x8038CAE8. Vtable 0x80605E88.
 field	-	-	GCHW_VD::mFrame	inferred	-	-	T3 (E6). A decoder frame pointer stored at +0x6C follows the previous frame release in Draw. Vtable 0x80605E88.
 field	-	-	GCHW_VD::mWidth	inferred	-	-	T3 (E6). Constructor converts the signed SHAPE width to float and writes +0x70 at 0x8038BD3C. SetPosition scales it by the X factor. Vtable 0x80605E88.
 field	-	-	GCHW_VD::mHeight	inferred	-	-	T3 (E6). Constructor converts the signed SHAPE height to float and writes +0x74 at 0x8038BD4C. SetPosition scales it by the Y factor. Vtable 0x80605E88.
@@ -9528,18 +9528,18 @@ field	-	-	tBigSwizzler::offsetHeight	inferred	-	-	T3 (E6). Height of the second 
 field	-	-	tBigSwizzler::offsetData	inferred	-	-	T3 (E6). Second backing allocation stored at +0x3C at 0x8038D2B0 and later freed.
 field	-	-	tBigSwizzler::offsetTexture	inferred	-	-	T3 (E6). The second GXTexObj starts at +0x40 and initializes at 0x8038D46C.
 field	-	-	tBigYUVSwizzler::yPalette	inferred	-	-	T3 (E6). 256 pairs of luma palette bytes at +0x000, initialized by the 0x8038C894 loop and last exposed through GXInitTlutObj at 0x8038C958.
-field	-	-	tBigYUVSwizzler::uPalette	inferred	-	-	T3 (E6). 256 pairs of U palette bytes at +0x200, initialized from the first two chroma conversion expressions and exposed at 0x8038C96C.
-field	-	-	tBigYUVSwizzler::vPalette	inferred	-	-	T3 (E6). 256 pairs of V palette bytes at +0x400, initialized from the last two chroma conversion expressions and exposed at 0x8038C980.
+field	-	-	tBigYUVSwizzler::vPalette	inferred	-	-	T3 (E6). 256 byte pairs at +0x200 use coefficients 0.701 and -0.35705, the half-scaled red and green terms for V (Cr). GXInitTlutObj consumes this palette at 0x8038C96C.
+field	-	-	tBigYUVSwizzler::uPalette	inferred	-	-	T3 (E6). 256 byte pairs at +0x400 use coefficients -0.17205 and 0.886, the half-scaled green and blue terms for U (Cb). GXInitTlutObj consumes this palette at 0x8038C980.
 field	-	-	tBigYUVSwizzler::ySwizzler	inferred	-	-	T3 (E6). The first constructor result is stored at +0x600. Its input is the full-size Y texture.
 field	-	-	tBigYUVSwizzler::chromaSwizzler	inferred	-	-	T3 (E6). Second constructor result at +0x604 serves both half-size chroma planes.
 field	-	-	tBigYUVSwizzler::yLookup	inferred	-	-	T3 (E6). GXTlutObj at +0x608 is initialized with the palette at +0 and 256 entries.
-field	-	-	tBigYUVSwizzler::uLookup	inferred	-	-	T3 (E6). GXTlutObj at +0x614 is initialized with the palette at +0x200.
-field	-	-	tBigYUVSwizzler::vLookup	inferred	-	-	T3 (E6). GXTlutObj at +0x620 is initialized with the palette at +0x400.
+field	-	-	tBigYUVSwizzler::vLookup	inferred	-	-	T3 (E6). GXTlutObj at +0x614 is initialized with the V palette at +0x200 and loaded into slot 1 at 0x8038CAC4.
+field	-	-	tBigYUVSwizzler::uLookup	inferred	-	-	T3 (E6). GXTlutObj at +0x620 is initialized with the U palette at +0x400 and loaded into slot 0 at 0x8038CAB8.
 field	-	-	RCMP::AV_PLAYER::mStreamer	inferred	-	-	T3 (E6). The four-byte callback owner is at +0x64. 0x8038DC9C stores the AV_PLAYER pointer and 0x8038DCB8 passes the member's address as CODEC_IDATA's STREAMER argument.
 field	-	-	RCMP::AV_PLAYER::mChunks	inferred	-	-	T3 (E6). The constructor visits two CHUNK objects of size 0xC beginning at +0x7C, at 0x8038D510..0x8038D52C.
 field	-	-	tBigYUVSwizzler::mPad62C	inferred	-	-	T4 (E6). guess: the storage after the final GXTlutObj through the 0x640-byte allocation has no recovered fields.
 field	-	-	RCMP::AV_PLAYER::mPad94	inferred	-	-	T4 (E6). guess: +0x94 through the end of the 0x98-byte allocation contains an unknown word zeroed by Init.
-name	-	-	RCMP::VD::VD	inferred	-	-	T3 (E6). Inlined base constructor initializes the decoder and establishes the abstract display table before the derived override.
+name	-	-	RCMP::VD::VD	inferred	-	-	T3 (E6). The decoder store to +0 at 0x8038BCF0 is reconstructed as an inline base initializer. The derived constructor installs its table at +4 at 0x8038BCF4. The deleting paths at 0x8038BFDC and 0x8038C750 establish the separate abstract table.
 name	-	-	GCHW_VD::operator new	inferred	-	-	T3 (E6). The factory uses the movie host allocator with size 0x98 at 0x8038BC90 and an empty allocation tag at 0x80605E28.
 name	-	-	GCHW_VD::operator delete	inferred	-	-	T3 (E6). The deleting destructor frees the receiver through RCMP::rcmp_sys+4 at 0x8038C02C..0x8038C040.
 name	-	-	RCMP::AV_PLAYER::LOAD_STREAM / LOAD_FILE_TO_MEMORY / LOAD_FROM_MEMORY	inferred	-	-	T3 (E6). Inferred labels for Init values 0, 1 and 2. 0 calls STREAM_queuefile at 0x8038D978, 1 passes the filename to ASYNCFILE_load at 0x8038D954, and 2 queues the supplied memory and length through STREAM_queuemem at 0x8038D998. refnames/{ge,hp}.tsv corroborate the called entry points.
@@ -9552,7 +9552,7 @@ name	-	-	GCHW_VD::Draw::frame	inferred	-	-	T3 (E6). The mapped frame argument is
 name	-	-	DELETE_tBigSwizzler::swizzler	inferred	-	-	T3 (E6). The mapped tBigSwizzler* supplies the two map buffers and the final free argument.
 name	-	-	DELETE_tBigYUVSwizzler::swizzler	inferred	-	-	T3 (E6). The mapped tBigYUVSwizzler* supplies the two swizzlers and the final free argument.
 name	-	-	NEW_tBigSwizzlerTexture::texture	inferred	-	-	T3 (E6). The mapped source GX object supplies its format and size.
-name	-	-	NEW_tBigYUVSwizzlerTexture::yTexture / uTexture / vTexture	inferred	-	-	T3 (E6). The mapped three GX arguments arrive in r3-r5. The first two make swizzlers. V shares the U swizzler.
+name	-	-	NEW_tBigYUVSwizzlerTexture::yTexture / vTexture / uTexture	inferred	-	-	T3 (E6). The three GX pointers arrive in r3 through r5. The first two initialize the luma and shared chroma swizzlers. The display constructor passes its V texture second and U texture third at 0x8038BF4C–0x8038BF58, consistent with the lookup and texture pairing in the chroma draw.
 name	-	-	NEW_tBigYUVSwizzlerTexture::swizzler / i / chroma	inferred	-	-	T3 (E6). The allocation lives in r31. The 256-step palette index is converted to float and centered on 128 before applying the four chroma coefficients.
 name	-	-	InitBigSwizzlerTileGrid::grid / tileWidth / tileHeight / width / height	inferred	-	-	T3 (E6). r3 is the output grid. r4-r7 carry GX block and image dimensions in X then Y order.
 name	-	-	InitBigSwizzlerTileGrid::lastX / lastY	inferred	-	-	T3 (E6). Width and height minus one at 0x8038D02C/0x8038D030 give inclusive endpoints for upward rounding.

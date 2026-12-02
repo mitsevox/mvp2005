@@ -55,8 +55,8 @@ private:
 
     tBigYUVSwizzler* mSwizzler;
     GXTexObj mLumaTexture;
-    GXTexObj mVTexture;
     GXTexObj mUTexture;
+    GXTexObj mVTexture;
     RCMP::FRAME* mFrame;
     float mWidth;
     float mHeight;

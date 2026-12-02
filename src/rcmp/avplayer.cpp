@@ -24,7 +24,7 @@ FRAME* AV_PLAYER::GetFrame(float frameNumber)
     return mFrame;
 }
 
-// Once the final picture has been shown, let the audio stream finish playing.
+// Report whether the optional movie audio stream has finished.
 int AV_PLAYER::IsAudioFinished()
 {
     if (mAudioPlayer)
