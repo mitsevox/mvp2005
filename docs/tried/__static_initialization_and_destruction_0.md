@@ -13,3 +13,9 @@ start and close methods in the preceding timing experiment moved their
 standalone copies into linkonce sections. The scoped timer functions here
 remain ordinary compiled definitions. Establishing the original inlining
 arrangement and the layout of the startup stores is still open.
+
+The `History` constructor has no source argument. In the disc DWARF,
+`libmatd.a(InstanceCrowd.o)` .debug 0x1195B has an anonymous integer in
+the declaration record. The paired definition at 0x11C91 identifies it
+as the compiler's `__in_chrg` parameter after `this`. Both retail
+initialization loops use the constant bound 32.

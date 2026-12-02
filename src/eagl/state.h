@@ -218,7 +218,7 @@ public:
     static void EnableCoPlanarZMode(const COORD3* triangle);
     static void DisableCoPlanarZMode();
     void SetZWritesEnable(bool enable);
-    void Use() const;
+    bool Use() const;
     void SetCullDirection(CullDirection direction);
     void SetBlendMode(GXBlendMode mode, GXBlendFactor source, GXBlendFactor destination,
                       GXLogicOp operation);

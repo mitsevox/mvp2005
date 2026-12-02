@@ -12,7 +12,7 @@ extern "C" int MEM_free(void* pointer);
 namespace EAGL {
 
 extern ViewPort* gFontView;
-extern bool gFontProjectionIsOrthographic;
+extern EAGLInternal::ProjectionType gFontProjectionType;
 
 // Keeps the primitive settings used while drawing glyphs.
 GeoPrimState gFontState;
@@ -89,7 +89,7 @@ void EAGLFont::destroyfont(FONT* font) {
 // Restores the projection and primitive state after the font pass.
 void EAGLFont::enddraw(FONT*) {
     if (!gFontView->mPrivate.mUseForFontDraws) {
-        if (!gFontProjectionIsOrthographic)
+        if (gFontProjectionType == EAGLInternal::PERSPECTIVE)
             GXSetProjection(gFontView->mPrivate.mProjection, GX_PERSPECTIVE);
         else
             GXSetProjection(gFontView->mPrivate.mProjection, GX_ORTHOGRAPHIC);
