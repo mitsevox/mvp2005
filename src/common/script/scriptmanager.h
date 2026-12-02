@@ -47,8 +47,8 @@ private:
     bool TrySceneScriptGroupC();
 
     cScene* mScene;                  // 0x00C: associated game scene
-    char mPad10[0x40];
-    int mSelectionSlots[7][25];     // 0x050: selected entries by group and index
+    char mPad10[0x40];              // 0x010..0x04F: unmodeled manager state
+    int mSelectionSlots[7][25];      // 0x050: selected entries by group and index
     int mSelectionCounts[7];         // 0x30C: selections made in each group
     int mSelectionWord328;          // 0x328: cleared with the selection counts
 };

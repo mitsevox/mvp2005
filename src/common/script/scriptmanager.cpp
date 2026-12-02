@@ -6,7 +6,7 @@
 // Skips script selection for the four scene modes that bypass this path.
 bool cScriptManager::AllowsScriptMode(int mode)
 {
-    if ((unsigned int)mode - 24 <= 1 || mode == 10 || mode == 39)
+    if (mode == 24 || mode == 25 || mode == 10 || mode == 39)
         return false;
     return true;
 }
