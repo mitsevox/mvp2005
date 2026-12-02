@@ -27,6 +27,7 @@ class cPitcherAI;
 class cBatterAI;
 class cBallActor;
 class cSceneObject;
+class cRunnerAI;
 
 // What the scene's +0x54C points to. In progress: its type and every other member are unknown.
 struct cSceneUnk54C {
@@ -72,7 +73,7 @@ struct cSceneUnk700 {
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     char mPad3A8[0x8];           // 0x3A8 layout unknown
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
-    char mPad3B4[0x4];           // 0x3B4 layout unknown
+    cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
     char mPad3BC[0x8];           // 0x3BC layout unknown
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
@@ -97,6 +98,9 @@ public:
 
 class cScene {
 public:
+    float BlendTuningValues(float low, float high, int selector);
+    float GetTuningBlend(int selector);
+
     char mPad0[0x4C];            // 0x000 layout unknown
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
     char mPad50[0x4FC];          // 0x050 layout unknown

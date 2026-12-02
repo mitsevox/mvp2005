@@ -3,10 +3,22 @@
 // the last of the player object's files in path order (docs/filemap.md). Built inside
 // player_all.cpp. Its start is open; its first __FILE__ reference is at 0x80252A94.
 #include "common/ai/player/player.h"
+#include "common/ai/runner/runnerai.h"
 #include "common/ai/runner/runneraiprivate.h"
+#include "common/ai/scenes/scene.h"
 
 // Unknown; ai_all code (0x801C0478): finds one tunables record by its name hash.
 void* Unk801C0478();
+
+// The hook after entering pitching state 2 is empty in retail.
+void cPlayerPitcher::Unk802526D4()
+{
+}
+
+// The hook before the pitching update reads the new flag is empty in retail.
+void cPlayerPitcher::Unk80252A90()
+{
+}
 
 void cPlayerPitcher::Reset()
 {
@@ -89,6 +101,30 @@ int cPlayerPart58C::GetNextBase(bool fromSlot)
 inline int cPlayerPart58C::Unk8035E318()
 {
     return Unk8014E310(mPlayer->mSlot);
+}
+
+// Checks the two runner states that inhibit the watch starting up.
+int cPlayerPart58C::IsStateOneOrTwo()
+{
+    int active = 0;
+    switch (mInt44) {
+    case 1:
+    case 2:
+        active = 1;
+        break;
+    }
+    return active;
+}
+
+// Asks the runner AI which base this player can advance to.
+int cPlayerPart58C::Unk80255028()
+{
+    return mPlayer->mScene->mUnk700->mRunnerAI->GetAdvanceBase(mPlayer);
+}
+
+// The runner side of the player-to-player movement hook is empty in retail.
+void cPlayerPart58C::Unk80255058()
+{
 }
 
 // Stores the move to use when the runner state is next examined.
