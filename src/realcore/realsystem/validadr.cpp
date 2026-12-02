@@ -3,7 +3,7 @@
 #include <dolphin/types.h>
 
 // Accept addresses inside the cached, uncached and special memory windows.
-extern "C" BOOL MEMSYS_validaddress(const void* address) {
+extern "C" BOOL MEMSYS_validaddress(const void* address, int, int) {
     u32 value = (u32)address;
     BOOL valid = FALSE;
     if ((value >= 0x80003100 && value <= 0x82FFFFFF) ||

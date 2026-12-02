@@ -1,18 +1,18 @@
 #include "realcore/realsystem/realsystem.h"
 
 void InitAlarm();
-extern OSThread* g_thMain;
+extern THREAD* g_thMain;
 
 // Translate RealSystem's signed priorities to the SDK's inverted scale.
 static OSPriority ThreadRealPriority2GCPriority(int priority) {
     switch (priority) {
-        case 3: return OS_PRIORITY_MIN;
-        case 2: return 5;
-        case 1: return 10;
-        case 0: return 16;
-        case -1: return 20;
-        case -2: return 25;
-        case -3: return OS_PRIORITY_MAX;
+        case CRIT_PRIORITY: return OS_PRIORITY_MIN;
+        case HIGH_PRIORITY: return 5;
+        case ABOVE_PRIORITY: return 10;
+        case NORM_PRIORITY: return 16;
+        case BELOW_PRIORITY: return 20;
+        case LOW_PRIORITY: return 25;
+        case IDLE_PRIORITY: return OS_PRIORITY_MAX;
         default: return 16;
     }
 }
@@ -20,33 +20,34 @@ static OSPriority ThreadRealPriority2GCPriority(int priority) {
 // Initialize alarm support and remember the thread that initialized RealSystem.
 void THREAD_init() {
     InitAlarm();
-    g_thMain = OSGetCurrentThread();
+    g_thMain = (THREAD*)OSGetCurrentThread();
 }
 
 // Start a detached thread and report whether the SDK created it.
-BOOL THREAD_createparam(OSThread* thread, void* (*entry)(void*), void* parameter,
+BOOL THREAD_createparam(THREAD* thread, void* (*entry)(void*), void* parameter,
                         void* stack, int stackSize, int priority) {
     void* stackTop = (u8*)stack + stackSize;
     OSPriority gcPriority = ThreadRealPriority2GCPriority(priority);
     BOOL created = TRUE;
-    if (!OSCreateThread(thread, entry, parameter, stackTop, stackSize, gcPriority, OS_THREAD_ATTR_DETACH)) {
+    if (!OSCreateThread((OSThread*)thread, entry, parameter, stackTop, stackSize, gcPriority,
+                        OS_THREAD_ATTR_DETACH)) {
         created = FALSE;
     }
-    OSResumeThread(thread);
+    OSResumeThread((OSThread*)thread);
     return created;
 }
 
 // Cancel a live thread. The special handle -1 denotes the caller.
-void THREAD_destroy(OSThread* thread) {
+void THREAD_destroy(THREAD* thread) {
     if (!THREAD_testexit(thread)) {
-        OSThread* target;
-        if (thread == (OSThread*)-1) {
-            target = OSGetCurrentThread();
+        THREAD* target;
+        if (thread == (THREAD*)-1) {
+            target = (THREAD*)OSGetCurrentThread();
         } else {
             target = thread;
         }
         if (target != 0) {
-            OSCancelThread(target);
+            OSCancelThread((OSThread*)target);
         }
     }
 }
@@ -76,13 +77,13 @@ void THREAD_yield(int milliseconds) {
 }
 
 // Check whether the requested handle resolves to the caller.
-BOOL THREAD_iscurrent(OSThread* thread) {
-    OSThread* current = OSGetCurrentThread();
-    OSThread* target;
+BOOL THREAD_iscurrent(THREAD* thread) {
+    THREAD* current = (THREAD*)OSGetCurrentThread();
+    THREAD* target;
     if (thread == 0) {
         target = g_thMain;
-    } else if (thread == (OSThread*)-1) {
-        target = OSGetCurrentThread();
+    } else if (thread == (THREAD*)-1) {
+        target = (THREAD*)OSGetCurrentThread();
     } else {
         target = thread;
     }
@@ -90,31 +91,31 @@ BOOL THREAD_iscurrent(OSThread* thread) {
 }
 
 // Set the chosen thread's SDK priority using the RealSystem priority scale.
-BOOL THREAD_setpriority(OSThread* thread, int priority) {
-    OSThread* target;
+BOOL THREAD_setpriority(THREAD* thread, int priority) {
+    THREAD* target;
     if (thread == 0) {
         target = g_thMain;
-    } else if (thread == (OSThread*)-1) {
-        target = OSGetCurrentThread();
+    } else if (thread == (THREAD*)-1) {
+        target = (THREAD*)OSGetCurrentThread();
     } else {
         target = thread;
     }
-    OSSetThreadPriority(target, ThreadRealPriority2GCPriority(priority));
+    OSSetThreadPriority((OSThread*)target, ThreadRealPriority2GCPriority(priority));
     return TRUE;
 }
 
 // Report whether the chosen thread has terminated.
-BOOL THREAD_testexit(OSThread* thread) {
+BOOL THREAD_testexit(THREAD* thread) {
     if (thread == 0) {
         thread = g_thMain;
-    } else if (thread == (OSThread*)-1) {
-        thread = OSGetCurrentThread();
+    } else if (thread == (THREAD*)-1) {
+        thread = (THREAD*)OSGetCurrentThread();
     }
-    return OSIsThreadTerminated(thread) ? TRUE : FALSE;
+    return OSIsThreadTerminated((OSThread*)thread) ? TRUE : FALSE;
 }
 
 // Poll for termination with a ten-millisecond delay between checks. The second argument is unused.
-BOOL THREAD_waitexit(OSThread* thread, int) {
+BOOL THREAD_waitexit(THREAD* thread, int) {
     while (!THREAD_testexit(thread)) {
         THREAD_yield(10);
     }

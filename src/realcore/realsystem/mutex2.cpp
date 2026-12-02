@@ -4,16 +4,16 @@
 
 // Initialize the SDK mutex used to protect a RealSystem critical section.
 BOOL MUTEX_create(MUTEX* mutex) {
-    OSInitMutex(&mutex->mutex);
+    OSInitMutex((OSMutex*)&mutex->reserved[1]);
     return TRUE;
 }
 
 // Enter the critical section, waiting if another thread owns the mutex.
 void MUTEX_lock(MUTEX* mutex) {
-    OSLockMutex(&mutex->mutex);
+    OSLockMutex((OSMutex*)&mutex->reserved[1]);
 }
 
 // Release the critical section so another waiting thread can enter it.
 void MUTEX_unlock(MUTEX* mutex) {
-    OSUnlockMutex(&mutex->mutex);
+    OSUnlockMutex((OSMutex*)&mutex->reserved[1]);
 }
