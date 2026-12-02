@@ -21,9 +21,6 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
-extern "C" void fn_803DB4CC();
-extern "C" int lbl_80627324;
-
 // Shares an extension and private state between screen and texture targets.
 RenderContextBase::RenderContextBase(DerivedContextType objectType,
                                      RenderContextExtensionBase& extension,

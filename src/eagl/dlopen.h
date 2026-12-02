@@ -74,7 +74,6 @@ public:
 
     void Initialize(SearchCallback search);
     void Resolve();
-    bool PostLoadCheck();
     void Release();
     void RunDestructors();
     int GetSymbolCount() const;
@@ -88,7 +87,8 @@ public:
 
 namespace Loader {
 
-// Partial open-object record. The loader indexes the symbol chains by an 8-bit hash.
+// The loader indexes the symbol chains by an 8-bit hash.
+// In progress: the layout follows the 0x430-byte target allocation and list accesses in Release.
 struct OpenObject {
     OpenObject* next;
     OpenObject* previous;

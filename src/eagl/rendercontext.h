@@ -364,4 +364,11 @@ bool IsScreenClearEnabled();
 
 } // namespace EAGL
 
+namespace EAGLInternal {
+
+// The pixel-format selection shared by screen and texture rendering.
+extern "C" int lbl_80627324;
+
+} // namespace EAGLInternal
+
 #endif

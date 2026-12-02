@@ -13,9 +13,6 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
-extern "C" void fn_803DB4CC();
-extern "C" int lbl_80627324;
-
 // Selects the texture target and applies its draw state to GX.
 void TextureRenderContext::BeginFrame() {
     float screenWidth = 640.0f;

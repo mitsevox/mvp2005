@@ -13,6 +13,7 @@ namespace EAGLUtil {
 struct SphereMapViewData;
 
 // Maintains a grid of viewport images inside a texture for sphere mapping.
+// In progress: the layout covers fields read or written by the recovered view and texture methods.
 class SphereMapManager {
 public:
     void SetViewCount(int count);
@@ -24,19 +25,19 @@ public:
     void SetViewData(int view, const SphereMapViewData* data);
 
 private:
-    char mPad00[8];
+    char mPad00[8]; // Unknown fields before the viewport list.
     EAGL::ViewPort** mViews;
     EAGL::TAR* mSphereMap;
-    char mPad10[0x28];
+    char mPad10[0x28]; // Unknown fields between the texture and the view count.
     int mViewCount;
     int mViewSize;
-    char mPad40[0xC];
+    char mPad40[0xC]; // Unknown fields between the view size and grid dimensions.
     int mColumns;
     int mRows;
     float mViewScale;
-    char mPad58[4];
+    char mPad58[4]; // Unknown word before the per-view data pointer.
     const SphereMapViewData** mViewData;
-    char mPad60[8];
+    char mPad60[8]; // Unknown trailing fields in the target allocation.
 };
 
 } // namespace EAGLUtil

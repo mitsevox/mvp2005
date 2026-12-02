@@ -6,6 +6,8 @@ using namespace EAGL;
 using namespace EAGLInternal;
 using namespace EAGL::Loader;
 
+extern "C" int fn_803E973C(DynamicLoader* loader);
+
 namespace EAGL {
 namespace Loader {
 extern OpenObject* gOpenObjects;
@@ -27,7 +29,7 @@ DynamicLoader::DynamicLoader(void* data, unsigned int length, SearchCallback sea
     mpPatchAddresses32 = 0;
     Initialize(search);
     Resolve();
-    PostLoadCheck();
+    fn_803E973C(this);
 }
 
 // Opens data with a caller-supplied relocation area and optional deferred resolution.
@@ -47,7 +49,7 @@ DynamicLoader::DynamicLoader(void* data, unsigned int length, void* reloc, bool 
     Initialize(search);
     if (!deferResolve)
         Resolve();
-    PostLoadCheck();
+    fn_803E973C(this);
 }
 
 // Releases the object, its destructor lists, and the address patch table.

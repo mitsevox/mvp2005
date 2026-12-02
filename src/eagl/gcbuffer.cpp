@@ -1,3 +1,5 @@
+// libeaglSNz.a(gcbuffer.o) in the FIFA 2005 and UEFA CL 04-05 maps.
+// The end edge is provisional while the following function remains unplaced.
 #include "eagl/gcbuffer.h"
 
 using namespace EAGL;

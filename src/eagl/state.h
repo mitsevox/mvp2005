@@ -255,6 +255,9 @@ public:
 
 namespace EAGLInternal {
 
+// Applies the current primitive draw settings to GX.
+extern "C" void fn_803DB4CC();
+
 void RuntimeAllocGeoPrimStateDestructor(void* object, int);
 
 } // namespace EAGLInternal
