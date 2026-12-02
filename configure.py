@@ -711,9 +711,13 @@ config.libs = [
         "realshape",
         [
             Object(NonMatching, "realgraph/realshape/creates.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpfind.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpclone.cpp"),
             Object(NonMatching, "realgraph/realshape/shpclut.cpp"),
             Object(NonMatching, "realgraph/realshape/shpcomment.cpp"),
+            Object(NonMatching, "realgraph/realshape/shpdepth.cpp"),
             Object(NonMatching, "realgraph/realshape/shpdestroy.cpp"),
+            Object(NonMatching, "realgraph/realshape/shppixeladr.cpp"),
             Object(NonMatching, "realgraph/realshape/shphot.cpp"),
             Object(NonMatching, "realgraph/realshape/shpisclut.cpp"),
             Object(NonMatching, "realgraph/realshape/shplongname.cpp"),

@@ -131,12 +131,75 @@ struct SHAPEFILE {
     SHAPETABLEENTRY tbl[1];
 };
 
+// SHP_COMMENT stores a byte count after the common type and next word.
+struct SHAPECOMMENT {
+    unsigned int typeAndNext;
+    int size;
+};
+
+// SHP_HOT_SPOTS stores a count of two-word entries.
+struct SHAPEHOTSPOTS {
+    unsigned int typeAndNext;
+    int count;
+};
+
+// SHP_NAME starts its zero-terminated text after the common header word.
+struct SHAPENAME {
+    unsigned int typeAndNext;
+    char name[1];
+};
+
+extern "C" int SHAPE_isclut(int type);
+extern "C" int SHAPE_type(int depth);
+extern "C" int SHAPE_cluttype(int depth);
+extern "C" char* SHAPE_longname(SHAPE* shape);
+extern "C" char* SHAPE_name(const SHAPEFILE* directory, int index, char* name);
+extern "C" int SHAPE_depth(const void* shape);
+extern "C" const SHAPE* SHAPE_clut(const SHAPE* shape);
+extern "C" SHAPE* SHAPE_clone(SHAPE* shape);
+extern "C" int SHAPE_getpixeloffset(const SHAPE* shape, int x, int y, int mipmap);
+extern "C" void* SHAPE_getpixeladr(SHAPE* shape, int x, int y, int mipmap);
+extern "C" void* (*SHAPE_memalloc)(const char* name, int size, int flags, int alignment, int memtype);
+
+int SHAPE_size(int type, int width, int height, unsigned int mipmaps, bool swizzled);
+extern "C" int SHAPE_size(SHAPE* shape);
+
+// Referenced shapes store a relative data offset after the header.
+inline void* INLINESHAPE_data(SHAPE* shp) {
+    if (shp->referenced) {
+        return (char*)shp + *(int*)(shp + 1);
+    }
+    return shp + 1;
+}
+
+inline const void* INLINESHAPE_data(const SHAPE* shp) {
+    if (shp->referenced) {
+        return (const char*)shp + *(const int*)(shp + 1);
+    }
+    return shp + 1;
+}
+
+// Directory entries locate shapes relative to the start of their file.
+inline SHAPE* INLINESHAPE_pointer(void* shpfile, int shpindex) {
+    SHAPEFILE* file = (SHAPEFILE*)shpfile;
+    return (SHAPE*)((char*)file + file->tbl[shpindex].offset);
+}
+
 // Follows a relative record link, returning null at the end of the chain.
 inline SHAPE* NextShape(SHAPE* shape) {
     const int offset = shape->next;
     SHAPE* next = 0;
     if (offset) {
         next = (SHAPE*)((char*)shape + offset);
+    }
+    return next;
+}
+
+inline const SHAPE* NextShape(const SHAPE* shape) {
+    const int offset = shape->next;
+    const SHAPE* next = 0;
+    if (offset) {
+        next = (const SHAPE*)((const char*)shape + offset);
     }
     return next;
 }

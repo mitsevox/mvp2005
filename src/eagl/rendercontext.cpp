@@ -45,15 +45,16 @@ void RenderContextPrivate::SetRenderContextStates() {
 
 // Makes the screen current before drawing the frame's views.
 void RenderContext::BeginFrame() {
+    RenderContextPrivate& privateState = mPrivate;
     ++RenderContextPrivate::gBeginEndNestLevel;
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
     Device::GetCurrentDevice()->mPrivate.SetCurrentRenderContext(this);
-    GeoPrimStateExtension::gZWritesEnable = mPrivate.mZWritesEnable;
-    GeoPrimStateExtension::gCullClockwise = mPrivate.mCullClockwise;
+    GeoPrimStateExtension::gCullClockwise = privateState.mCullClockwise;
+    GeoPrimStateExtension::gZWritesEnable = privateState.mZWritesEnable;
     fn_803DB4CC();
     if (lbl_80627324) {
-        GXSetDither(mPrivate.mDitherEnable ? GX_TRUE : GX_FALSE);
+        GXSetDither(privateState.mDitherEnable ? GX_TRUE : GX_FALSE);
     }
     ViewPortExtension::gpFirstViewPort = 0;
 }
