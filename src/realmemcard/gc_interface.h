@@ -1,0 +1,221 @@
+#ifndef REALMEMCARD_GC_INTERFACE_H
+#define REALMEMCARD_GC_INTERFACE_H
+
+#include "gc_blockcalculator.h"
+#include "gc_driver.h"
+
+namespace Realmc {
+
+class TaskManager;
+
+// In progress. User responses select one of up to four offered options.
+enum UserMessage {
+    kUserMessageOption1 = 10,
+    kUserMessageOption2,
+    kUserMessageOption3,
+    kUserMessageOption4
+};
+
+// In progress. An ID selects the card request being serviced.
+enum TaskID {
+    kTaskTrcStartGame = 1,
+    kTaskTrcListFiles = 7
+};
+
+// In progress. Shared state carried by every retail card task.
+class Task {
+public:
+    TaskManager* mTaskManager;
+    int mTaskID;
+    int mUnk08; // Meaning of the reset word is unresolved.
+    int mUnk0C; // Meaning of the word reset when starting a task is unresolved.
+
+    virtual void Init(bool flag) = 0;
+};
+
+// In progress. Common card selection and completion state for GameCube tasks.
+class GcTask : public Task {
+public:
+    virtual void Init(bool flag);
+
+protected:
+    CardID mCard;
+    int mUnk18; // Meaning of the word initialized to -1 is unresolved.
+    bool mUnk1C; // The purpose of the flag supplied to Init is unresolved.
+};
+
+// In progress. Adds the state shared by the card menu's TRC requests.
+class TaskTrc : public GcTask {
+public:
+    virtual void Init(bool flag);
+    virtual void Clear();
+
+protected:
+    int mUnk20; // Request-specific use of these three reset words remains unresolved.
+    int mUnk24;
+    int mUnk28;
+};
+
+// In progress. Startup settings supplied to the card interface.
+struct StartGameInfo {
+    char mPad00[0x34]; // Startup settings preceding the card selector remain unresolved.
+    CardID mCard;
+    char mPad38[0x14]; // Startup settings following the card selector remain unresolved.
+};
+
+// In progress. Card capacity returned by a TRC get-card-info request.
+struct CardInfo {
+    int mUnk00; // The meaning of the leading word is unresolved.
+    int mFreeBlocks;
+    int mFreeFiles;
+};
+
+// The current entry and file index of a GameCube card directory search.
+struct FindInfoStruct {
+    void Clear();
+
+    CardID mCard;
+    const char* mFileName;
+    unsigned int mLength;
+    unsigned int mTime;
+    int mFileNumber;
+    unsigned char mGameName[4];
+    unsigned char mCompany[2];
+};
+
+// In progress. Holds the startup options supplied by TrcStartGame.
+class TaskTrcStartGame : public TaskTrc {
+public:
+    virtual void Clear();
+
+private:
+    StartGameInfo mStartGameInfo;
+    int mUnk78; // Meaning of the final cleared word is unresolved.
+};
+
+// In progress. Holds the card information returned to the caller.
+class TaskTrcGetCardInfo : public TaskTrc {
+public:
+    virtual void Clear();
+
+private:
+    CardInfo mCardInfo;
+};
+
+// In progress. Holds the file and options for a TRC save request.
+class TaskTrcSaveFile : public TaskTrc {
+public:
+    virtual void Clear();
+
+private:
+    FileInfo mFileInfo;
+    int mUnk5C; // Roles of the cleared save request words are unresolved.
+    int mUnk60;
+    int mUnk64;
+    int mUnk68;
+    int mUnk6C;
+    int mUnk70;
+    int mUnk74;
+    int mUnk78;
+    int mUnk7C;
+};
+
+// In progress. Holds the file and options for a TRC list request.
+class TaskTrcListFiles : public TaskTrc {
+public:
+    virtual void Clear();
+
+private:
+    FileInfo mFileInfo;
+};
+
+// In progress. Holds the file and options for a TRC load request.
+class TaskTrcLoadFile : public TaskTrc {
+public:
+    virtual void Clear();
+
+private:
+    FileInfo mFileInfo;
+    int mUnk5C; // Roles of these cleared load request words are unresolved.
+    int mUnk60;
+};
+
+// In progress. Holds the file and options for a TRC delete request.
+class TaskTrcDeleteFile : public TaskTrc {
+public:
+    virtual void Clear();
+
+private:
+    FileInfo mFileInfo;
+    int mUnk5C; // Roles of the cleared delete request words are unresolved.
+    int mUnk60;
+    int mUnk64;
+};
+
+// In progress. Retains the interrupted card tasks while a nested request runs.
+class TaskManager {
+public:
+    virtual void StartTask(Task* task);
+    virtual void EndTask(Task* task);
+    virtual void UpdateCurrentTask();
+
+    bool IsPublicTrcTask(Task* task);
+    void TrcSingletonAssert(Task* task);
+
+    Task* mCurrentTask;
+
+private:
+    struct TaskStack {
+        Task* mTasks[16];
+        int mCount;
+
+        void Push(Task* task) {
+            if (mCount < 16) {
+                mTasks[mCount++] = task;
+            }
+        }
+
+        void Pop(Task*& task) {
+            if (mCount > 0) {
+                task = mTasks[--mCount];
+            } else {
+                task = 0;
+            }
+        }
+    };
+
+    TaskStack mTaskStack;
+    int mPublicTrcCount;
+};
+
+// In progress. Delivers a memory-card task result and its localized message.
+class GCMessage {
+public:
+    virtual ~GCMessage();
+    void Clear();
+
+    int mTaskID;
+    int mTaskResult;
+    char mPad08[0x64]; // The layout of the remaining message fields is unresolved.
+    int mFormatArgCount;
+    unsigned int mFormatArgs[7];
+};
+
+// In progress. Platform implementation portion that answers card status queries.
+class GCInterface {
+public:
+    static int ConvertUmsgToOption(UserMessage message, int options, TaskID taskID);
+    CardResult CheckCard(const CardID& card);
+    bool IsBusy();
+    void ClearTask();
+    unsigned int GetBlockSize(const CardID& card);
+    BlockCalculator* GetBlockCalculator();
+
+    static TaskManager mTaskManager;
+    static BlockCalculatorImp mBlockCalculator;
+    static GCDriver* mpDriver;
+};
+
+}
+
+#endif
