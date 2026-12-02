@@ -6,6 +6,7 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/runner/runneraiprivate.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
 
 // The hook after entering pitching state 2 is empty in retail.
 void cPlayerPitcher::Unk802526D4()
@@ -121,6 +122,18 @@ inline int cPlayerPart58C::Unk8035E318()
     return Unk8014E310(mPlayer->mSlot);
 }
 
+// Tests the home-base animation while both of the batter-runner's base indices are home.
+int cPlayerPart58C::IsBatterAnimationAtHome()
+{
+    int active = 0;
+    if (mPlayer && mPlayer->mSlot == 9) {
+        cPlayerPart58C& movement = *mPlayer;
+        if (movement.mTargetBase == 0 && movement.mInt30 == 0 && IsAnimationCode15(mPlayer, 0))
+            active = 1;
+    }
+    return active;
+}
+
 // Checks the two runner states that inhibit the watch starting up.
 int cPlayerPart58C::IsStateOneOrTwo()
 {
@@ -132,6 +145,20 @@ int cPlayerPart58C::IsStateOneOrTwo()
         break;
     }
     return active;
+}
+
+// An eligible runner can be tracked once it has a base or leaves the home-base animation.
+int cPlayerPart58C::CanTrackBase()
+{
+    int canTrack;
+    if (Unk80254984()) {
+        canTrack = 1;
+        if (mInt34 == -1)
+            canTrack = !IsBatterAnimationAtHome();
+    } else {
+        canTrack = 0;
+    }
+    return canTrack;
 }
 
 // Asks the runner AI which base this player can advance to.

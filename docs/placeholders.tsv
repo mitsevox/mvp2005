@@ -346,6 +346,7 @@ symbol	Unk80255058__14cPlayerPart58C	0x80255058
 symbol	GetUnk0CWithWindow__14cPlayerPart58C	0x802555EC
 symbol	GetUnk14WithWindow__14cPlayerPart58C	0x80255754
 symbol	GetUnk18WithWindow__14cPlayerPart58C	0x802558E0
+symbol	Slot8__19cThrowMeterTunables	0x80256F40
 symbol	Unk802570E0__9cRunnerAI	0x802570E0
 symbol	Unk80257DFC__9cRunnerAIP7cPlayerb	0x80257DFC
 symbol	Unk80258E64__9cRunnerAI	0x80258E64
