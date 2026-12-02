@@ -7,6 +7,7 @@
 
 #include <string.h>
 #include "common/animation/animactor.h"
+#include "gamelib/tunables.h"
 
 // The runner slot associated with a base (0 is first, 3 is home).
 int BaseToRunnerSlot(int base);
@@ -14,6 +15,18 @@ int BaseToRunnerSlot(int base);
 // The base a runner's field slot stands for: -1 for the batter (9), 0 to 3 for slots 10 to 13,
 // else -1 (0x8014E310).
 int Unk8014E310(int slot);
+
+// Returns the pitch group used by the batter and pitcher lookup tables.
+int GetPitchGroup(int pitch);
+
+// Maps the raw rating index onto the approach table's integer settings.
+int Unk8024F59C(int rating);
+int Unk8024F5CC(int rating);
+
+// Player tables and the alternate run-speed setting loaded from the game's data.
+extern const int lbl_8061D4DC[16];
+extern const int lbl_8061D51C[16];
+extern const float lbl_8061D4B4;
 
 // The 15 ratings a modifier can change, one per slot. Their order is EA's: the debug menu's
 // option ids list them as HOME_<name> and AWAY_<name> in this order.
@@ -216,6 +229,9 @@ public:
     void AdvanceCounter38();
     void Unk802526D4();
     void Unk80252A90();
+    void Unk80253244(int, int);
+    void Unk802526D8();
+    void SetMoundVisitBoost(float boost);
 
     int mInt00;             // 0x00 unknown use
     cPlayer* mPlayer;       // 0x04 the player it belongs to
@@ -330,6 +346,17 @@ public:
     // store (0x80250244).
     void Unk80250244();
 
+    void RefreshRunnerRatings();
+    void ResetSelection();
+    bool IsSelectionWindowOpen();
+    void SetTimedSlot(int slot);
+    void StartEmptySlotWindow();
+    int GetTimedSlot();
+    bool HasEmptySlotWindow();
+    float Unk802503B0(float distance, float value);
+    float Unk802503E8(float, float, float);
+    void SetUnk9C(int value);
+
     float mFloat5C;         // 0x5C unknown use: 0 after Reset
     float mFloat60;         // 0x60 unknown use: 0 after Reset
     float mFloat64;         // 0x64 unknown use: 0 after Reset
@@ -369,9 +396,28 @@ public:
     // The player's rating number attribute with the rating modifiers applied (0x20: the
     // signature animation set's id).
     int Get(int attribute);
+    float GetNormalized(int attribute);
 
     cPlayer* mPlayer;       // 0x00 the player they belong to
 };
+
+// The "BaseUmpire" settings for missed calls. Retail names this class in its name
+// query at 0x801C1934 and registers the six floats at 0x801C0378. In progress:
+// the field layout is used here through existing instances.
+class cBlownCallTunables : public cTunables {
+public:
+    cBlownCallTunables();
+
+    float mTimeWindowSecs;   // 0x04 "TimeWindowSecs", subtracted from a stored time
+    float mTagProbability;   // 0x08
+    float mFirstBaseProbability; // 0x0C
+    float mSecondBaseProbability; // 0x10
+    float mThirdBaseProbability;  // 0x14
+    float mHomeProbability;  // 0x18
+};
+
+// Finds the BaseUmpire tuning record by its type and name hashes.
+cBlownCallTunables* Unk801C0478();
 
 // A part of the player at +0x58C. In progress: only the player it belongs to is known.
 class cPlayerPart58C {
@@ -392,6 +438,13 @@ public:
     int IsStateOneOrTwo();
     void Unk80255058();
     void SetMoveId(int move);
+    void RefreshRunScale();
+    void SaveCurrentBase(bool enabled);
+    int Unk80254EA4(int);
+    void SetTimedRunAction(float delay);
+    float GetUnk0CWithWindow();
+    float GetUnk14WithWindow();
+    float GetUnk18WithWindow();
 
     // The base the player's slot stands for (Unk8014E310). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
@@ -421,7 +474,7 @@ public:
     int mInt44;             // 0x44 unknown use: 0 after Reset
     float mFloat48;         // 0x48 unknown use: 0 after Reset
     float mFloat4C;         // 0x4C unknown use: 1 after Reset
-    void* mTunables50;      // 0x50 unknown use: Reset stores 0x801C0478's tunables record
+    cBlownCallTunables* mTunables50; // 0x50 BaseUmpire settings looked up on Reset
 };
 
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
@@ -651,6 +704,8 @@ public:
 
     // Clears both of the part's records; Init calls it (0x8024EAE4).
     void Reset();
+    void RefreshRatings();
+    void Unk8024EBE0(int);
     // Unknown (0x8024F048). The linear chooser calls it with 1 and with 0, then the scene, the
     // player's +0x708 and 1, and compares the larger result with 0.8.
     float Unk8024F048(int, cScene* scene, int, int);
@@ -717,6 +772,11 @@ public:
     float GetRunRate(int mode);
     float GetFastRunSpeed();
     float GetSlowRunSpeed();
+    float GetAlternateRunSpeed();
+    float Unk80249070();
+    float GetScaledRunSpeed(float scale);
+    int Unk8023EB80(int index);
+    void Unk802456C8(float delay, int active, int selection);
     void Unk80249724();
     void Unk80249750();
     int IsModeB0CInRange();
@@ -762,6 +822,8 @@ public:
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
+    bool Unk8024E194(int);
+    bool Unk8024E1B8(int);
     // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
     // player itself.
     void Unk8024D178(cPlayer* player);

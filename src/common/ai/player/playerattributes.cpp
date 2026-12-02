@@ -7,6 +7,15 @@
 #include "common/ai/player/player.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
+
+extern const float lbl_8061DC50;
+
+// Inverts the player's decision for the indexed situation.
+bool cPlayer::Unk8024E194(int index)
+{
+    return !Unk8024E1B8(index);
+}
 
 cPlayerPartA0C::cPlayerPartA0C(cPlayer* player) : mPlayer(player)
 {
@@ -19,6 +28,69 @@ void cPlayerPartA0C::Reset()
     mFloat9C = 0.0f;
     mRecords[0].Reset();
     mRecords[1].Reset();
+}
+
+// Refreshes both records and the two additional cached rating values.
+void cPlayerPartA0C::RefreshRatings()
+{
+    Unk8024EBE0(0);
+    Unk8024EBE0(1);
+    mFloat98 = mPlayer->GetNormalized(12);
+    mFloat9C = mPlayer->GetNormalized(19);
+}
+
+// Groups pitches for the batter response and pitcher selection tables.
+int GetPitchGroup(int pitch)
+{
+    int group = 0;
+    switch (pitch) {
+    case 1:
+    case 2:
+    case 3:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+        group = 2;
+        break;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        group = 1;
+        break;
+    case 8:
+    case 9:
+    case 15:
+        group = 0;
+        break;
+    }
+    return group;
+}
+
+// Maps a raw rating to a value for the last three approach settings.
+int Unk8024F59C(int rating)
+{
+    if (rating <= 15) {
+        if (rating < 0)
+            rating = 0;
+    } else {
+        rating = 15;
+    }
+    return lbl_8061D51C[rating];
+}
+
+// Maps a raw rating to a value for the preceding six approach settings.
+int Unk8024F5CC(int rating)
+{
+    if (rating <= 15) {
+        if (rating < 0)
+            rating = 0;
+    } else {
+        rating = 15;
+    }
+    return lbl_8061D4DC[rating];
 }
 
 cRunnerWatch::cRunnerWatch(cPlayer* player) : mPlayer(player)
@@ -135,6 +207,15 @@ void cWatchedRunner::Reached(int base)
     mState = 2;
 }
 
+// Refreshes the four ratings used when watching runners.
+void cPlayerRunnerWatch::RefreshRunnerRatings()
+{
+    mFloat5C = mOwner->GetNormalized(15);
+    mFloat60 = mOwner->GetNormalized(14);
+    mFloat68 = mOwner->GetNormalized(16);
+    mFloat6C = mOwner->GetNormalized(17);
+}
+
 void cPlayerRunnerWatch::Reset()
 {
     cRunnerWatch::Reset();
@@ -160,4 +241,79 @@ void cPlayerRunnerWatch::Unk80250244()
     mInt84 = -1;
     mInt88 = 0;
     mFloat80 = 0.0f;
+}
+
+// Clears the selected slot and the owner's pending run selection.
+void cPlayerRunnerWatch::ResetSelection()
+{
+    Unk80250244();
+    mInt94 = -1;
+    cRunnerWatch::Reset();
+    float time = 0.0f;
+    mInt78 = 0;
+    mInt70 = 0;
+    mFloat74 = time;
+    mOwner->Unk802456C8(0.0f, 0, 0);
+    SetUnk9C(4);
+    mOwner->mInt730 = -1;
+}
+
+// Tests the elapsed time against the window allowed by the current animation.
+bool cPlayerRunnerWatch::IsSelectionWindowOpen()
+{
+    float ordinaryWindow = 0.2f;
+    float animationWindow = 0.4f;
+    float window = ordinaryWindow;
+    if (IsAnimationCode13(mOwner, 0))
+        window = animationWindow;
+    return mOwner->mScene->mFrameCount * (1.0f / 60.0f) - mFloat74 < window;
+}
+
+// Remembers the selected slot for the next fifth of a second.
+void cPlayerRunnerWatch::SetTimedSlot(int slot)
+{
+    float duration = 0.2f;
+    mInt88 = 0;
+    mInt84 = slot;
+    mFloat80 = duration + mOwner->mScene->mFrameCount * (1.0f / 60.0f);
+}
+
+// Opens the half-second window for a selection with no slot.
+void cPlayerRunnerWatch::StartEmptySlotWindow()
+{
+    float duration = 0.5f;
+    mInt84 = -1;
+    mInt88 = 1;
+    mFloat80 = duration + mOwner->mScene->mFrameCount * (1.0f / 60.0f);
+}
+
+// Returns the current timed slot, or -1 once its window expires.
+int cPlayerRunnerWatch::GetTimedSlot()
+{
+    if (mOwner->mScene->mFrameCount * (1.0f / 60.0f) < mFloat80 && mInt84 != -1)
+        return mInt84;
+    return -1;
+}
+
+// Tests whether the window opened with no slot is still active.
+bool cPlayerRunnerWatch::HasEmptySlotWindow()
+{
+    if (mOwner->mScene->mFrameCount * (1.0f / 60.0f) < mFloat80 && mInt88 == 1)
+        return true;
+    return false;
+}
+
+// Uses the zero-offset setting for the same calculation as the three-input form.
+float cPlayerRunnerWatch::Unk802503B0(float distance, float value)
+{
+    return Unk802503E8(lbl_8061DC50, distance, value);
+}
+
+// Records when the watch's +0x9C selection changes.
+void cPlayerRunnerWatch::SetUnk9C(int value)
+{
+    if (value != mInt9C) {
+        mInt9C = value;
+        mFloatA0 = mOwner->mScene->mFrameCount * (1.0f / 60.0f);
+    }
 }
