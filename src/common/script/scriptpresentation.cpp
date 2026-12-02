@@ -1,17 +1,4 @@
-#include "scriptcommand.h"
-
-class cScriptStopSavingReplay : public cScriptCommand {
-public:
-    cScriptStopSavingReplay();
-    // Cleans up the tuning record for the stop-saving command.
-    virtual ~cScriptStopSavingReplay() {}
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-    virtual void Slot8();
-    virtual void Begin(cScriptCommandContext*, int, float, float, float);
-};
+#include "scriptpresentation.h"
 
 // Registers the stop-saving command with the script tuning system.
 cScriptStopSavingReplay::cScriptStopSavingReplay() : cScriptCommand(0xF5F663D8)
@@ -46,19 +33,6 @@ void cScriptStopSavingReplay::Slot8()
 {
 }
 
-class cScriptCrowdCameraFlash : public cScriptCommand {
-public:
-    cScriptCrowdCameraFlash();
-    // Cleans up the crowd flash command's tuning record.
-    virtual ~cScriptCrowdCameraFlash() {}
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-    virtual void Slot8();
-    virtual void Begin(cScriptCommandContext*, int, float, float, float);
-};
-
 // Registers the crowd flash command with the script tuning system.
 cScriptCrowdCameraFlash::cScriptCrowdCameraFlash() : cScriptCommand(0x55486B13)
 {
@@ -92,19 +66,6 @@ void cScriptCrowdCameraFlash::Slot8()
 {
 }
 
-class cHomerunCelebration : public cScriptCommand {
-public:
-    cHomerunCelebration();
-    // Cleans up the celebration command's tuning record.
-    virtual ~cHomerunCelebration() {}
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-    virtual void Slot8();
-    virtual void Begin(cScriptCommandContext*, int, float, float, float);
-};
-
 // Registers the home run celebration command with the script tuning system.
 cHomerunCelebration::cHomerunCelebration() : cScriptCommand(0xECDFF60E)
 {
@@ -131,22 +92,6 @@ cTunables* cHomerunCelebration::Create()
 void cHomerunCelebration::Slot8()
 {
 }
-
-class cScriptParticleEffect : public cScriptCommand {
-public:
-    cScriptParticleEffect();
-    // Cleans up the tuning record that owns the selected particle effect.
-    virtual ~cScriptParticleEffect() {}
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-    virtual void Slot8();
-    virtual void Begin(cScriptCommandContext*, int, float, float, float);
-
-private:
-    int mEffectType;
-};
 
 // Starts with the first home run fireworks effect.
 cScriptParticleEffect::cScriptParticleEffect() : cScriptCommand(0x1A5105BE), mEffectType(1)
@@ -183,26 +128,10 @@ cTunables* cScriptParticleEffect::Create()
     return new (gMainHeap) cScriptParticleEffect;
 }
 
-// The selected effect is kept across resets.
+// Leaves the configured particle effect selected.
 void cScriptParticleEffect::Slot8()
 {
 }
-
-class cSetCamera : public cScriptCommand {
-public:
-    cSetCamera();
-    // Cleans up the tuning record that owns the camera selector.
-    virtual ~cSetCamera() {}
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-    virtual void Slot8();
-    virtual void Begin(cScriptCommandContext*, int, float, float, float);
-
-private:
-    unsigned int mCamName;
-};
 
 // The camera is selected by name when this command is configured.
 cSetCamera::cSetCamera() : cScriptCommand(0x44DB939D), mCamName(0)
@@ -238,22 +167,6 @@ cTunables* cSetCamera::Create()
 void cSetCamera::Slot8()
 {
 }
-
-class cSetDepthOfField : public cScriptCommand {
-public:
-    cSetDepthOfField();
-    // Cleans up the tuning record that owns the depth-of-field selector.
-    virtual ~cSetDepthOfField() {}
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-    virtual void Slot8();
-    virtual void Begin(cScriptCommandContext*, int, float, float, float);
-
-private:
-    unsigned int mDepthOfFieldParamName;
-};
 
 // The depth-of-field record is selected by name when this command is configured.
 cSetDepthOfField::cSetDepthOfField() : cScriptCommand(0x98373702), mDepthOfFieldParamName(0)
@@ -291,27 +204,6 @@ void cSetDepthOfField::Slot8()
 }
 
 // Named depth-of-field settings selected by scripted camera commands.
-class cDepthOfFieldParameters : public cTunables {
-public:
-    cDepthOfFieldParameters();
-    virtual ~cDepthOfFieldParameters();
-    virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
-    virtual cTunables* Create();
-    static cDepthOfFieldParameters* Find(unsigned int name);
-
-private:
-    void Reset();
-
-    bool mIsActive;
-    float mFocalLength;
-    float mAperture;
-    bool mCameraTargetIsFocDist;
-    float mFocusDistance;
-    float mBlurStrength;
-};
-
 extern const char* lbl_8061BE18;
 
 // Starts with inactive depth of field and zeroed lens settings.

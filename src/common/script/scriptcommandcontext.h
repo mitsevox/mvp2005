@@ -17,6 +17,7 @@ public:
     unsigned int mPendingGosub;    // A script hash to enter as a subroutine.
     char mPadA1C[0x30];            // Executor state before the attached scene.
     cScene* mScene;                // Scene used by actor-slot lookups.
+    char mPadA50[0xC];             // Unmodeled tail of the 0xA5C-byte context.
 };
 
 #endif
