@@ -93,7 +93,9 @@ void cFielderAI::Unk801DBC48()
     mPrivate->Unk801DDE04();
 }
 
-// Resets the relevant runner state and switches the fielding AI to mode 7.
+// Sets the transition code for the player in scene slot 1 to 10 when that player is present
+// and the code is 10 through 17.
+// The fielding AI switches to mode 7 in either case.
 void cFielderAI::Unk801DBC6C()
 {
     mPrivate->Unk801DDE10();

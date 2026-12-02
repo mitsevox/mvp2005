@@ -154,6 +154,8 @@ public:
     cRunnerLeadTuning(cRunnerAIPrivate* owner);
     float GetDefault(int situation);
     void SetDefaults();
+    // Both callers supply two trailing words whose original types are unresolved. This query
+    // ignores them.
     float GetValue(int kind, int slot, unsigned int, int);
     void ClearValues(int slot);
     void UpdateValues(int slot, cPlayer* runner);

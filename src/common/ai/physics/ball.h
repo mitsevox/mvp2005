@@ -225,7 +225,7 @@ bool Unk8018AA98(int pitch);
 // One stored step of the ball's prediction. In progress: only its first scalar is used here.
 struct cBallTrackEntry {
     float mUnk00;         // 0x00 used with the actor's +0x418 scalar
-    char mPad04[0x1C];   // 0x04 unknown fields of the 0x20-byte entry
+    char mPad04[0x1C];   // 0x04 unmodeled fields, including the quaternion at +0x10
 };
 
 // The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
