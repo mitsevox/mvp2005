@@ -7,6 +7,7 @@
 
 class cChooseContext;
 class cChooseTarget;
+class cWarpObject;
 struct cWarpPlayback;
 struct cWarpPlaybackState;
 
@@ -24,7 +25,7 @@ public:
                             cChooseContext* context);
     // Updates the player's pose using the active playback records.
     virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
-                       cChooseContext* context, int mode);
+                       cChooseContext* context, cWarpObject* object);
     // Supplies the target that the motion should reach.
     virtual void SetTarget(cChooseContext* context, cChooseTarget* target);
 };

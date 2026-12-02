@@ -19,7 +19,7 @@ public:
     virtual cTunables* Create();
 
     virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
-                       cChooseContext* context, int mode);
+                       cChooseContext* context, cWarpObject* object);
 
 private:
     static const char* sName;
@@ -41,7 +41,7 @@ public:
     virtual cTunables* Create();
 
     virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
-                       cChooseContext* context, int mode);
+                       cChooseContext* context, cWarpObject* object);
 
 private:
     static const char* sName;

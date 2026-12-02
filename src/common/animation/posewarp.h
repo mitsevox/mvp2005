@@ -18,7 +18,7 @@ public:
     virtual cTunables* Create();
     virtual void Begin(cWarpPlaybackState* state, cChooseContext* context);
     virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
-                       cChooseContext* context, int mode);
+                       cChooseContext* context, cWarpObject* object);
 
 private:
     enum { TYPE_ID = 0x1CE0FF4F };
@@ -45,7 +45,7 @@ public:
     virtual cTunables* Create();
     virtual void Begin(cWarpPlaybackState* state, cChooseContext* context);
     virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
-                       cChooseContext* context, int mode);
+                       cChooseContext* context, cWarpObject* object);
 
 private:
     enum { TYPE_ID = 0x688FB392 };
@@ -70,7 +70,7 @@ public:
     virtual cTunables* Create();
     virtual void Begin(cWarpPlaybackState* state, cChooseContext* context);
     virtual void Apply(cWarpPlayback* playback, cWarpPlaybackState* state,
-                       cChooseContext* context, int mode);
+                       cChooseContext* context, cWarpObject* object);
 
 private:
     enum { TYPE_ID = 0xF394EA31 };
