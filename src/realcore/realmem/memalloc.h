@@ -20,12 +20,16 @@ struct MEMFREE : MEMBLOCK {
 
 // In progress. MEMCLASS_create establishes the boundary links, free list and mutex.
 struct MEMCLASS {
+    // +0x00..+0x07 before first. The heap name starts here. Its declared capacity is unknown.
     unsigned char mPad00[8];
     MEMBLOCK* first;
     MEMBLOCK* last;
     MEMFREE freeList;
+    // +0x28..+0x2F between freeList and blockOverhead. The two alignment words have unknown declarations.
     unsigned char mPad28[8];
     int blockOverhead;
+    // +0x34..+0x37 between blockOverhead and useMutex. The class selector and flags are stored here.
+    // The original member declaration is unknown.
     unsigned char mPad34[4];
     int useMutex;
     MUTEX mutex;
