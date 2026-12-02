@@ -5,41 +5,130 @@
 #include "gamelib/tunables.h"
 
 // Tuning values mixed into the AI's response to the progress of a game.
-// In progress: only the inherited interface is used here.
 class cEmotionMixer : public cTunables {
 public:
     cEmotionMixer();
     virtual ~cEmotionMixer();
     virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
+    // The tuning list identifies this record by class name and type.
+    virtual const char* GetName() { return ClassName(); }
+    virtual unsigned int GetTypeId() { return 0xEF8A9748; }
     virtual cTunables* Create();
     // Inherited tuning hook. The original parameter list is unresolved.
     virtual void Slot8();
 
+    // The class name presented to the tuning system.
+    static const char* ClassName() { return "cEmotionMixer"; }
+
     static cEmotionMixer* Find(unsigned int nameHash);
 
 private:
-    char mPad4[0x6C]; // 0x04 tuning data not read by these methods
+    float StarBatter;                  // 0x04
+    float StarPitcher;                 // 0x08
+    float OutsInInning;                // 0x0C
+    float BallsInCount;                // 0x10
+    float StrikesInCount;              // 0x14
+    float MenOnBase;                   // 0x18
+    float TyingRunPresent;             // 0x1C
+    float GoAheadRunPresent;           // 0x20
+    float HomeTeamMomentum;            // 0x24
+    float PlayOffs;                    // 0x28
+    float WorldSeries;                 // 0x2C
+    float AllStarGame;                 // 0x30
+    float RegularGame;                 // 0x34
+    float MaxInningInGame;             // 0x38
+    float CloseScore;                  // 0x3C
+    float MediumScoreDiff;             // 0x40
+    float LargeScoreDiff;              // 0x44
+    float PlayOffsBase;                // 0x48
+    float WorldSeriesBase;             // 0x4C
+    float AllStarGameBase;             // 0x50
+    float RegularGameBase;             // 0x54
+    float StadiumIntensity;            // 0x58
+    float TeamMatchup;                 // 0x5C
+    float Hits;                        // 0x60
+    float Scores;                      // 0x64
+    int GameSamples;                   // 0x68
+    int TransientSamples;              // 0x6C
 };
 
 // A named set of skill settings for the play AI.
-// In progress: only the inherited interface is used here.
 class cSkillTunables : public cTunables {
 public:
     cSkillTunables();
     virtual ~cSkillTunables();
     virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
+    // The tuning list identifies this record by class name and type.
+    virtual const char* GetName() { return ClassName(); }
+    virtual unsigned int GetTypeId() { return 0x6F618F85; }
     virtual cTunables* Create();
+
+    // The class name presented to the tuning system.
+    static const char* ClassName() { return "cSkillTunables"; }
 
     static cSkillTunables* Find(const char* name);
     static void CacheProfiles();
     static cSkillTunables* GetProfile(int profile);
 
 private:
-    char mPad4[0x88]; // 0x04 tuning data not read by these methods
+    bool UsePitchSpeedApplyMin;        // 0x04
+    bool UsePitchSpeedFactorMin;       // 0x08
+    bool UsePitchSpeedApplyMax;        // 0x0C
+    bool UsePitchSpeedFactorMax;       // 0x10
+    bool UseWildThrow;                 // 0x14
+    bool UseUserAssistTime;            // 0x18
+    bool UseUserCatchAssist;           // 0x1C
+    bool UseCPUFielderThrowAccuracy;   // 0x20
+    bool UseCPUFielderThrowPower;      // 0x24
+    bool UseCPUFielderCatchAccuracy;   // 0x28
+    bool UsePowerRandomness;           // 0x2C
+    bool UseVertContactZone;           // 0x30
+    bool UseVertBuntContactZone;       // 0x34
+    bool UseHorzContactZone;           // 0x38
+    bool UseHorzBuntContactZone;       // 0x3C
+    bool UseBallTimeWindowMin;         // 0x40
+    bool UseBallTimeWindowMax;         // 0x44
+    float PitchSpeedApplyMin;          // 0x48
+    float PitchSpeedFactorMin;         // 0x4C
+    float PitchSpeedApplyMax;          // 0x50
+    float PitchSpeedFactorMax;         // 0x54
+    float WildThrow;                   // 0x58
+    float UserAssistTime;              // 0x5C
+    float UserCatchAssist;             // 0x60
+    float CPUFielderThrowAccuracy;     // 0x64
+    float CPUFielderThrowPower;        // 0x68
+    float CPUFielderCatchAccuracy;     // 0x6C
+    float PowerRandomness;             // 0x70
+    float VertContactZone;             // 0x74
+    float VertBuntContactZone;         // 0x78
+    float HorzContactZone;             // 0x7C
+    float HorzBuntContactZone;         // 0x80
+    float BallTimeWindowMin;           // 0x84
+    float BallTimeWindowMax;           // 0x88
+};
+
+class cScene;
+
+// The AI manager's injury state. Its caller supplies the receiver at manager offset 0x228.
+// In progress: the full purpose of the saved indices and the first count array is unresolved.
+class cAIInjuryState {
+public:
+    cAIInjuryState();
+    void Init();
+    void Shutdown(cScene* scene);
+    void OnPlayCleared(cScene* scene);
+    int IsEventEnabled(int playerId, int event);
+    void RecordInjury(int event);
+    void ResetForPitch();
+
+private:
+    void Reset();
+
+    int mUnk0[20];           // 0x000 indices, initialized to -1
+    int mUnk50[20];          // 0x050 words cleared with the indices
+    int mUnkA0;              // 0x0A0 word cleared at each pitch
+    int mUnkA4[27];          // 0x0A4 words cleared for a new game
+    int mInjuryCounts[27];   // 0x110 counts indexed by injury event
 };
 
 #endif
