@@ -11,5 +11,5 @@ and 1 respectively. The three values use the normal COORD3 fields.
   explicit, including for values outside the two observed caller cases.
 
 The target uses one bit-insert instruction and stores z, x, then y. The
-reconstruction retains the established flag word representation and uses
-separate Boolean-mask operations and a different store schedule.
+unsigned bitfield view of actor +0x4A4 retains the raw word for the existing
+readers and reproduces the single insertion and all 15 target instructions.

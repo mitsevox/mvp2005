@@ -1,11 +1,12 @@
 # cBallState::FindNextEvent (0x80193750)
 
-The direct indexed forward search measures **83.72% in the combined objdiff**. Target
+The first direct indexed forward search measured **83.72% in the combined objdiff**. Target
 0x80193790 ORs the comparison's equal and less-than bits, so the source selects an
 entry only when query time is ordered less-than or equal to its timestamp. An early
 trial with negated greater-than had the same objdiff score and treated unordered
 input differently.
 
-GCC advances a data pointer for the indexed loop. The target keeps a separate byte
-index and retains the original array base for the address it returns. The loop and
-result registers differ even though the array and timestamp tests agree.
+With a local array base GCC advanced a data pointer for the indexed loop. Using
+the state entry table directly and binding the current entry produces **99.60%**
+with the target's index and base registers. The only remaining difference is
+the operand order of the instruction that adds the index and base.

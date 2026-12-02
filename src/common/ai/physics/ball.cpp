@@ -10,6 +10,7 @@
 
 extern "C" unsigned int lbl_8068BEAC;
 extern "C" cBallTunables* lbl_8068BF0C;
+extern "C" int lbl_8061C954;
 
 // Reloads ball tuning and prepares the flight model for the scene.
 void cBallActor::LoadSceneTuning()
@@ -28,7 +29,7 @@ void cBallActor::ClientSlot5()
 // Keeps the three components supplied by the batter's swing code with state flag 23.
 void cBallActor::SetUnk4B8(int enabled, float x, float y, float z)
 {
-    mFlags = (mFlags & ~(1u << 23)) | (((unsigned int)enabled & 1u) << 23);
+    mFlagBits.mFlag4A4_800000 = enabled;
     mUnk4B8.x = x;
     mUnk4B8.y = y;
     mUnk4B8.z = z;
@@ -377,7 +378,7 @@ void cBallActor::UpdatePrimaryBallEvents()
     if (ball == this && (ball->mFlags & (1u << 24))) {
         ball->Unk8018ED00();
         ball->Unk8018EB14();
-        ball->Unk8018EA18();
+        ball->CheckFlightDeflection();
         if (ball->mScene->mMode)
             ball->Unk8018E8C4();
     }
@@ -388,6 +389,23 @@ void cBallActor::Unk8018E8C4()
 {
     if (mScene->mMode == 7)
         Unk8018E4CC();
+}
+
+// Checks the last frame for a deflection and splits the path at a recorded flight event.
+void cBallActor::CheckFlightDeflection()
+{
+    if (mUnk38C == 1 && mScene->mMode == 0) {
+        COORD3 position = mPosition;
+        COORD3 previous = Unk8018959C(-1.0f / 60.0f);
+        float previousTime = mFlightTime - 1.0f / 60.0f;
+        const cBallFlightEntry* event = mFlight->mUnk58.FindNextEvent(previousTime);
+        if (event && !(event->mTime >= mFlightTime)) {
+            if (!TryDeflection(previous, event->mPosition))
+                TryDeflection(event->mPosition, position);
+        } else {
+            TryDeflection(previous, position);
+        }
+    }
 }
 
 // Maps a collision surface kind to the ball's saved surface group.
@@ -424,6 +442,15 @@ int cBallActor::GetSurfaceGroup(int kind)
         break;
     }
     return group;
+}
+
+// Consults the scene before updating a secondary ball in normal play.
+bool cBallActor::ShouldUpdateBall()
+{
+    cScene* scene = mScene;
+    if (scene->mMode == 0 && scene->mBall != this && !scene->Unk801A2400())
+        return false;
+    return true;
 }
 
 // Saves the holder, pending player and threshold state after the base animation pose.
@@ -495,6 +522,49 @@ void cBallActor::RecordPlaybackSample(const COORD3* position, float time, const 
         mPlaybackSamples[index].mMode = mode;
         mUnkBF8 = index + 1;
     }
+}
+
+// Brackets playback time with samples whose mode is set and finds their blend weights.
+int cBallActor::FindPlaybackSamples(float time, int* fromMarked, int* from, int* to,
+                                   float* markedBlend, float* blend)
+{
+    if (lbl_8061C954) {
+        *fromMarked = -1;
+        *from = -1;
+        for (int i = 0; i < mUnkBF8; ++i) {
+            float sampleTime = mPlaybackSamples[i].mTime;
+            if (!(sampleTime >= time)) {
+                *from = i;
+                if (mPlaybackSamples[i].mMode != 0)
+                    *fromMarked = i;
+                if (sampleTime < time)
+                    continue;
+            }
+            if (*fromMarked < 0 || i <= 0 || mPlaybackSamples[i].mMode == 0)
+                continue;
+
+            *to = i;
+            float markedTime = mPlaybackSamples[*fromMarked].mTime;
+            *markedBlend = (time - markedTime) / (sampleTime - markedTime);
+            *markedBlend = *markedBlend > 1.0f ? 1.0f
+                         : *markedBlend >= 0.0f ? *markedBlend : 0.0f;
+
+            if (*from == *to - 1) {
+                float previousTime = mPlaybackSamples[*from].mTime;
+                *blend = (time - previousTime) / (sampleTime - previousTime);
+                *blend = *blend > 1.0f ? 1.0f : *blend >= 0.0f ? *blend : 0.0f;
+            } else {
+                *blend = 0.0f;
+            }
+            return 1;
+        }
+    }
+    *fromMarked = 0;
+    *from = 0;
+    *to = 0;
+    *markedBlend = 0.0f;
+    *blend = 0.0f;
+    return 0;
 }
 
 // Updates the current prediction and advances its time by one frame.
@@ -648,12 +718,12 @@ void cBallState::Reset(cBallFlight* flight)
 // Finds the first entry at or after the requested time.
 const cBallFlightEntry* cBallState::FindNextEvent(float time)
 {
-    const cBallFlightEntry* entries = mEntries;
-    if (!entries)
+    if (mEntries == 0)
         return 0;
     for (int i = 0; i < mEventCount; ++i) {
-        if (time <= entries[i].mTime)
-            return &entries[i];
+        const cBallFlightEntry& entry = mEntries[i];
+        if (time <= entry.mTime)
+            return &entry;
     }
     return 0;
 }
@@ -661,14 +731,12 @@ const cBallFlightEntry* cBallState::FindNextEvent(float time)
 // The next timestamp matching the requested category, or -1 when none qualifies.
 float cBallState::FindNextEventTime(float time, int kind)
 {
-    const cBallFlightEntry* entries = mEntries;
-    if (!entries)
+    if (mEntries == 0)
         return -1.0f;
     for (int i = 0; i < mEventCount; ++i) {
-        if (time > entries[i].mTime)
-            continue;
-        if (entries[i].mKind == kind)
-            return entries[i].mTime;
+        const cBallFlightEntry& entry = mEntries[i];
+        if (!(time > entry.mTime) && kind == entry.mKind)
+            return entry.mTime;
     }
     return -1.0f;
 }
@@ -676,12 +744,12 @@ float cBallState::FindNextEventTime(float time, int kind)
 // Finds the latest chronological entry strictly before the requested time.
 const cBallFlightEntry* cBallState::FindPreviousEvent(float time)
 {
-    const cBallFlightEntry* entries = mEntries;
-    if (!entries)
+    if (mEntries == 0)
         return 0;
     for (int i = mEventCount - 1; i >= 0; --i) {
-        if (time > entries[i].mTime)
-            return &entries[i];
+        const cBallFlightEntry& entry = mEntries[i];
+        if (time > entry.mTime)
+            return &entry;
     }
     return 0;
 }
@@ -689,14 +757,12 @@ const cBallFlightEntry* cBallState::FindPreviousEvent(float time)
 // The previous timestamp matching the requested category, or -1 when none qualifies.
 float cBallState::FindPreviousEventTime(float time, int kind)
 {
-    const cBallFlightEntry* entries = mEntries;
-    if (!entries)
+    if (mEntries == 0)
         return -1.0f;
     for (int i = mEventCount - 1; i >= 0; --i) {
-        if (time <= entries[i].mTime)
-            continue;
-        if (entries[i].mKind == kind)
-            return entries[i].mTime;
+        const cBallFlightEntry& entry = mEntries[i];
+        if (!(time <= entry.mTime) && kind == entry.mKind)
+            return entry.mTime;
     }
     return -1.0f;
 }

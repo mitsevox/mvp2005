@@ -7,6 +7,7 @@
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
+#include "common/animation/sceneobject.h"
 
 // Restarts the catcher's active runner-watch transition before selecting live-play mode 7.
 void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
@@ -823,6 +824,128 @@ bool cFielderAIPrivate::HasActiveSecondaryFielderSlot(int slot)
 void cLivePlayAI::SetFielderAI(cFielderAIPrivate* ai)
 {
     mFielderAI = ai;
+}
+
+// Whether control 190 is active on the defending side's controller.
+bool cFielderAIPrivate::IsFieldingControl190Active()
+{
+    return IsControllerControlActive(mLivePlay->mScene->GetControllerSlot(4), 190) == 1;
+}
+
+// These task categories use a separate fielding path when the ball is being chased.
+bool cFielderAIPrivate::IsTaskCategory17Through22(int category)
+{
+    if (category == 17 || category == 19 || category == 18
+        || category == 20 || category == 22 || category == 21)
+        return true;
+    return false;
+}
+
+// Releases the last base assigned to the fielder and reports whether an assignment existed.
+bool cFielderAIPrivate::ClearFielderBaseAssignment(int slot)
+{
+    bool cleared = false;
+    int base = mLivePlay->mBaseAssignmentsD4.FindLastAssignedBase(slot);
+    if (base != -1) {
+        cleared = true;
+        mLivePlay->mBaseAssignmentsD4.Clear(base);
+    }
+    return cleared;
+}
+
+// The first queued task can select the shared catch point for this fielder.
+bool cFielderAIPrivate::FirstTaskUsesSelectedCatchPoint(int slot)
+{
+    FielderTaskRecord* records = mLivePlay->mTasks;
+    FielderTaskRecord* record = records + slot;
+    if (record->mTaskCount != 0 && record->mTasks[0].mUseSelectedCatchPoint == 1)
+        return true;
+    return false;
+}
+
+// With no holder, a ball in state 3 can use the pending throw target.
+cPlayer* cFielderAIPrivate::GetBallHolderOrThrowTarget(cBallActor* ball)
+{
+    cPlayer* player = ball->mAttachedPlayer;
+    if (player == 0 && ball->mUnk38C == 3 && ball->mUnk380 == 0)
+        player = ball->mUnk378;
+    return player;
+}
+
+// The three outfield positions occupy slots 6 through 8.
+int FielderSlotRules::IsOutfieldSlot(int slot)
+{
+    return (unsigned int)slot - NUM_INFIELDERS < NUM_OUTFIELDERS;
+}
+
+// Includes every slot outside the three outfield positions.
+bool FielderSlotRules::IsOutsideOutfield(int slot)
+{
+    return !IsOutfieldSlot(slot);
+}
+
+// Matches a base to its infield coverage slots. The shortstop also covers second.
+bool FielderSlotRules::IsInfieldCoverageSlot(int base, int slot)
+{
+    bool covers = false;
+    switch (base) {
+    case 0:
+        if (slot == INFIELD_FIRSTBASE)
+            covers = true;
+        break;
+    case 1:
+        if (slot == INFIELD_SECONDBASE || slot == INFIELD_SHORTSTOP)
+            covers = true;
+        break;
+    case 2:
+        if (slot == INFIELD_THIRDBASE)
+            covers = true;
+        break;
+    case 3:
+        if (slot == INFIELD_CATCHER)
+            covers = true;
+        break;
+    }
+    return covers;
+}
+
+// Drops the cached ball and all nine player pointers while rebuilding the defense.
+void cLivePlayAI::ResetDefensiveRoster()
+{
+    mBall = 0;
+    for (int slot = 0; slot < 9; ++slot)
+        mDefenders[slot] = 0;
+}
+
+// Invalidates the time and slot values before starting a new fielding prediction.
+void FielderPositionRecord::Reset()
+{
+    mUnk0 = 0;
+    mUnk4 = 0;
+    mUnk8 = gZeroCoord3;
+    mUnk14 = -1.0f;
+    mUnk18 = -1.0f;
+    mUnk1C = -1;
+    mArrivalTime = -1.0f;
+    mPosition = gZeroCoord3;
+    mUnk30 = -1.0f;
+    mUnk34 = -1;
+    mUnk38 = gZeroCoord3;
+    mUnk44 = -1.0f;
+    mUnk48 = -1;
+    mUnk4C = 0;
+    mUnk50 = 0.0f;
+    mUnk54 = 0.0f;
+    mUnk58 = 3;
+}
+
+// Clears both assignment indices and resets the paired flags.
+void FielderAssignmentState::Reset()
+{
+    mUnk0 = -1;
+    mUnk4 = -1;
+    mFlag = 0;
+    mOtherFlag = 0;
 }
 
 // Selects the defensive slot whose queued tasks the live-play AI is processing.
