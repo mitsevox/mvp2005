@@ -44,6 +44,14 @@ void cBenchAI::ResetForPlay() {
     }
 }
 
+// Refreshes the two available benches while the field and runners prepare for the next pitch.
+void cBenchAI::RefreshForPitch() {
+    if (mEnabled) {
+        for (int i = 0; i < 2; ++i)
+            mTeams[i].RefreshForPitch();
+    }
+}
+
 // The frame update leaves bench work to the manager's separate notifications.
 void cBenchAI::UpdateFrame() {}
 
@@ -54,6 +62,13 @@ bool cBenchAI::HasBenchPlayer(cPlayer* player) {
     return mTeams[side].FindPlayer(player) != -1;
 }
 
+// Rejects an out-of-range side or slot before consulting the bench record.
+cPlayer* cBenchAI::GetPlayer(unsigned int side, unsigned int slot) {
+    if (side > 1 || slot > 8)
+        return 0;
+    return mTeams[side].GetPlayer(slot);
+}
+
 // Checks the actor's roster identifier against the candidates for its own team.
 bool cBenchAI::HasPlayerID(cPlayer* player) {
     unsigned int side = player->mInt708;
@@ -61,18 +76,25 @@ bool cBenchAI::HasPlayerID(cPlayer* player) {
     return mTeams[side].HasPlayerID(player);
 }
 
+// Gives the selected team responsibility for the actor's bench placement.
+void cBenchAI::PlacePlayer(cPlayer* player) {
+    unsigned int side = player->mInt708;
+    ValidateBenchSide(side);
+    mTeams[side].PlacePlayer(player);
+}
+
 // Sets the scene-request flag for the selected team's bench.
-void cBenchAI::Unk80179114(int side) {
+void cBenchAI::RequestPlacementUpdate(int side) {
     unsigned int team = side;
     ValidateBenchSide(team);
-    mTeams[team].mUnk8C = 1;
+    mTeams[team].RequestPlacementUpdate();
 }
 
 // Supplies the bench flag read when the player is assigned role 0x11.
-int cBenchAI::Unk8017915C(int side) {
+int cBenchAI::GetPlacementFlag(int side) {
     unsigned int team = side;
     ValidateBenchSide(team);
-    return mTeams[team].mUnk90;
+    return mTeams[team].GetPlacementFlag();
 }
 
 // Starts an unbound team record with no bench slots or roster candidates.

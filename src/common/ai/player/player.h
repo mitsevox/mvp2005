@@ -410,12 +410,19 @@ public:
     cPlayer* mPlayer;       // 0x00 the player they belong to
 };
 
-// The "BaseUmpire" settings for missed calls. Retail names this class in its name
-// query at 0x801C1934 and registers the six floats at 0x801C0378. In progress:
+// Blown-call settings. The six floats register under "BaseUmpire" at 0x801C0378.
+// The retail name query at 0x801C1934 identifies the class. In progress:
 // the field layout is used here through existing instances.
 class cBlownCallTunables : public cTunables {
 public:
     cBlownCallTunables();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    // Lookup hook slot. The full argument list is unresolved.
+    virtual void Slot8();
+    float GetBaseProbability(int base);
 
     float mTimeWindowSecs;   // 0x04 "TimeWindowSecs", subtracted from a stored time
     float mTagProbability;   // 0x08
@@ -425,8 +432,8 @@ public:
     float mHomeProbability;  // 0x18
 };
 
-// Finds the BaseUmpire tuning record by its type and name hashes.
-cBlownCallTunables* Unk801C0478();
+// Finds the blown-call tuning record by its type and name hashes.
+cBlownCallTunables* GetBlownCallTunables();
 
 // A part of the player at +0x58C. In progress: only the player it belongs to is known.
 class cPlayerPart58C {
@@ -487,7 +494,7 @@ public:
     int mInt44;             // 0x44 unknown use: 0 after Reset
     float mFloat48;         // 0x48 unknown use: 0 after Reset
     float mFloat4C;         // 0x4C unknown use: 1 after Reset
-    cBlownCallTunables* mTunables50; // 0x50 BaseUmpire settings looked up on Reset
+    cBlownCallTunables* mTunables50; // 0x50 blown-call settings looked up on Reset
 };
 
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).

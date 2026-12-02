@@ -21,7 +21,15 @@ public:
     void RefreshPlayers();
     void RefreshBench();
     void ResetForPlay();
+    void RefreshForPitch();
+    cPlayer* GetPlayer(unsigned int slot);
+    void PlacePlayer(cPlayer* player);
     int FindPlayer(cPlayer* player);
+
+    // Latches the scene's request until placement consumes it.
+    void RequestPlacementUpdate() { mUnk8C = 1; }
+    // Carries a team event through to the role's animation setup.
+    int GetPlacementFlag() { return mUnk90; }
 
     cPlayer* mPlayers[8];  // 0x00 bench actor slots; slot zero is assigned separately
     int mPlayerIDs[25];    // 0x20 roster identifiers considered for the bench
@@ -56,11 +64,14 @@ public:
     void OnBatterChange();
     void Restart();
     void ResetForPlay();
+    void RefreshForPitch();
     void UpdateFrame();
     bool HasBenchPlayer(cPlayer* player);
+    cPlayer* GetPlayer(unsigned int side, unsigned int slot);
     bool HasPlayerID(cPlayer* player);
-    void Unk80179114(int side);
-    int Unk8017915C(int side);
+    void PlacePlayer(cPlayer* player);
+    void RequestPlacementUpdate(int side);
+    int GetPlacementFlag(int side);
 
     char mPad4[0x8];                // 0x04 AI manager and scene, currently unused here
     cBenchTeam mTeams[2];           // 0x0C one bench group per side

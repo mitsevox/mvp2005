@@ -1,16 +1,9 @@
 #ifndef REALMEMCARD_GC_BLOCKCALCULATOR_H
 #define REALMEMCARD_GC_BLOCKCALCULATOR_H
 
+#include "gc_driver.h"
+
 namespace Realmc {
-
-class CardID;
-class FileInfo;
-
-// Memory-card driver interface. Only its block-query declaration is recovered here.
-class GCDriver {
-public:
-    unsigned int GetFileBlocks(const CardID& card, const FileInfo* file, unsigned int* bytes);
-};
 
 // Block requirements for a group of memory-card files, from the retail virtual tables.
 class BlockCalculator {

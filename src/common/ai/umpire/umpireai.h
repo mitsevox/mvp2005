@@ -2,12 +2,14 @@
 #define UMPIREAI_H
 
 #include "common/ai/general/aibase.h"
+#include "realcore/realmath.h"
 
 class cAIManager;
 class cBallActor;
 class cBlownCallTunables;
 class cPlayer;
 class cScene;
+class cUmpire;
 class cUmpireAI;
 
 // In progress: the pitching and ball-call state allocated by the umpire AI's constructor.
@@ -24,16 +26,18 @@ public:
     bool IsBallInFairTerritory(cBallActor* ball);
 
     int mBallRuling;           // 0x00 -1 until the umpire has ruled on the ball in play
-    char mPad4[0x8];           // 0x04 scene and owner pointers used by other decision routines
+    cScene* mScene;            // 0x04 the scene in which the decision is made
+    cUmpireAI* mUmpire;        // 0x08 the AI role that owns this state
     int mDecisionPhase;       // 0x0C phase accompanying the saved call
-    char mPad10[0x8];          // 0x10 additional pitch state, layout unresolved
+    int mUnk10;               // 0x10 additional pitch state, reset to zero
+    int mUnk14;               // 0x14 additional pitch state, reset to zero
     int mPitchBounced;        // 0x18 tracks event 0xB, surface 3, during a pitch
     int mCatcherMissedPitch;  // 0x1C tracks the fielding callback before the take-pitch ruling
-    char mPad20[0x4];          // 0x20 pitch-call flag used by other decision routines
+    int mUnk20;               // 0x20 decision flag cleared on reset
     float mBallCallTimer;     // 0x24 seconds until the ball call is due
     int mRulingState;         // 0x28 distinguishes phases that need different ball handling
     int mPlayEndCode;         // 0x2C why play has ended, or 6 while there is no end code
-    char mPad30[0x4];          // 0x30 pitch warning state, original declaration unresolved
+    int mUnk30;               // 0x30 flag set before decision event 0x3C
 };
 
 // The umpire cues use the scene's umpire actors for their base assignments.
@@ -41,8 +45,22 @@ class cUmpireSignals {
 public:
     cUmpireSignals(cScene* scene, cUmpireAI* umpire);
     ~cUmpireSignals();
+    void SignalHitByPitch();
+    void SignalStrike(int alternateCue);
+    void SignalBall();
+    void SignalDroppedThirdStrike();
+    void SignalStrikeout(int alternateCue);
+    void SignalWalk();
+    void SignalFoulOut();
+    void SignalOutAtBall(cBallActor* ball);
+    void SignalOverWallRulingZero(cBallActor* ball);
+    void SignalOverWallRulingOne(cBallActor* ball);
+    void SignalOverWallRulingTwo(cBallActor* ball);
 
 private:
+    cUmpire* GetUmpireForBase(int base);
+    cUmpire* FindNearestUmpire(COORD3 position);
+
     cScene* mScene;            // 0x00 supplies the umpire actors
     cUmpireAI* mUmpire;        // 0x04 back reference to the umpire AI
 };
@@ -75,10 +93,21 @@ public:
     int HasPitchBounced();
     int HasCatcherMissedPitch();
     int GetPlayEndCode();
+    bool HasCallOrBallBeyondPlate(cBallActor* ball);
     void ResolveBaseOut(int base, cPlayer* fielder);
     void Unk801BCFA8(int base, cPlayer* fielder);
 
+    void StopPlateUmpireTracking();
+    void RecordBaseCall(cPlayer* player, int base);
+    void RecordBaseArrival(cPlayer* player, int base);
+
 private:
+    struct BaseCall {
+        cPlayer* mPlayer;
+        int mCallCode;
+        float mTime;
+    };
+
     char mPad4[0x4];            // 0x04 pitch-taking state, original declaration unresolved
     cUmpireDecision* mDecision; // 0x08 owned pitching and ball-call state
     cUmpireSignals* mSignals;   // 0x0C owned umpire actor cues
@@ -92,8 +121,8 @@ private:
     float mStrikeZoneBottom;    // 0x2C pitch target height lower bound
     float mStrikeZoneLeft;      // 0x30 pitch target lateral lower bound
     float mStrikeZoneRight;     // 0x34 pitch target lateral upper bound
-    char mPad38[0x30];           // 0x38 four 0xC-byte base-call records, layout unresolved
-    cBlownCallTunables* mBlownCallTunables; // 0x68 the BaseUmpire tuning record
+    BaseCall mBaseCalls[4];    // 0x38 latest play and scene time for each base
+    cBlownCallTunables* mBlownCallTunables; // 0x68 blown-call settings for the umpire
 };
 
 #endif

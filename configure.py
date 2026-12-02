@@ -662,9 +662,11 @@ config.libs = [
     ),
     RealmemcardLib(
         [
+            Object(NonMatching, "realmemcard/gc_interface.cpp"),
             Object(NonMatching, "realmemcard/locale.cpp"),
             Object(NonMatching, "realmemcard/memcard_memvectors.cpp"),
             Object(NonMatching, "realmemcard/gc_blockcalculator.cpp"),
+            Object(NonMatching, "realmemcard/gc_driver.cpp"),
         ],
     ),
     EaglLib(
@@ -751,6 +753,7 @@ config.libs = [
             Object(NonMatching, "realcore/realfile/filesys.cpp"),
             Object(NonMatching, "realcore/realfile/filesysopts.cpp"),
             Object(NonMatching, "realcore/realfile/loadpack.cpp"),
+            Object(NonMatching, "realcore/realfile/stream.cpp"),
             Object(NonMatching, "realcore/realfile/filedev.cpp"),
         ],
     ),
