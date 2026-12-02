@@ -86,20 +86,20 @@ EAGL::Colour ConvertStadiumColour(EAGL::Colour colour)
                         ((colour.c & 0x0000FF00) >> 8));
 }
 
-// Chooses the ordinary day or night tint for the selected stadium asset.
+// Chooses the fixed base tint assigned to the selected stadium asset group.
 void cStadium::SetDefaultIrradianceColour(int stadium)
 {
-    EAGL::Colour day = ConvertStadiumColour(EAGL::Colour(0x281E1E00));
-    EAGL::Colour night = ConvertStadiumColour(EAGL::Colour(0x1E1E1E00));
+    EAGL::Colour warmTint = ConvertStadiumColour(EAGL::Colour(0x281E1E00));
+    EAGL::Colour neutralTint = ConvertStadiumColour(EAGL::Colour(0x1E1E1E00));
     switch (stadium) {
     case 0 ... 40:
     case 73:
     case 86:
-        mIrradianceColour = day;
+        mIrradianceColour = warmTint;
         break;
     case 41 ... 72:
     case 74 ... 85:
-        mIrradianceColour = night;
+        mIrradianceColour = neutralTint;
         break;
     }
 }
