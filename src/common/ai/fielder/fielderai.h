@@ -6,6 +6,7 @@
 #include "common/ai/general/aibase.h"
 
 class cFielderAIPrivate;
+class cPlayer;
 class cScene;
 
 // In progress: retail vtable 0x80660BF8. Only the owned private AI pointer is
@@ -30,16 +31,32 @@ public:
     void StartBallInPlay(int);
     void Unk801DBC48();
     void Unk801DBC6C();
+    void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void Unk801DBD14();
     void RestoreRecentFielderFlag();
     void Unk801DBD5C();
     void Unk801DBD80();
+    void RefreshFielder(cPlayer* player);
+    void RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int);
+    void OnFielderRosterChange(cPlayer*, cPlayer*);
+    bool HasLivePlayState();
+    bool PassesLivePlayModeCheck();
+    bool HasBothLivePlayFlags();
+    bool HasActiveFieldingState();
     int GetMode();
     bool IsMode3_5Or6();
     float GetCachedUnk7B8();
     int GetUnk78C();
     bool Unk801DC13C();
     bool Unk801DC160();
+    float GetSelectedFielderTime();
+    int GetTrackedFielderSlot();
+    bool HasSceneFieldingSlot();
+    bool IsLivePlaySceneState1();
+    bool IsLivePlaySceneState2();
+    void RecordRecentFielder(cPlayer* player);
+    void RefreshPlayerFieldingRecords(cPlayer* player);
+    void ClearPlayerFieldingRecords();
     cScene* GetScene();
 
 private:
