@@ -46,14 +46,20 @@ protected:
     // Adds one member. range is "min,max,step" as text, def the default as text; either may be 0.
     void AddFloat(const char* name, float* value, const char* range, const char* def);
     void AddInt(const char* name, int* value, const char* range, const char* def);
+    void AddByte(const char* name, char* value, const char* range, const char* def);
     void AddBool(const char* name, bool* value, const char* range, const char* def);
     // Adds a member that holds one of choices ("First,Second,..."), stored as its position.
     void AddEnum(const char* name, int* value, const char* choices);
     void AddEnum(const char* name, int* value, const char* choices, const char*);
     // Registers writable text with its length limit, or a companion string with no storage.
     void AddString(const char* name, char* value, int maxLength, const char*);
+    // Registers display text without writable storage.
+    void AddLabel(const char* name, const char* text);
     // Registers a reference hashed by name, with a comma-separated list of accepted tuning types.
     void AddHash(const char* name, unsigned int* value, const char* typeNames);
+    void AddHash(const char* name, unsigned int* value);
+    // Registers three consecutive integers read from one space-separated value.
+    void AddIntTriple(const char* name, int* values);
     // Adds a member that holds a choice's name hash, such as an animation event or bone name.
     void AddHashEnum(const char* name, unsigned int* value, const char* choices);
     // Adds a member that reads itself from text (cParsable). kind is the kind of text it reads
@@ -74,6 +80,7 @@ public:
     static cTunablesList* Get();
 
     cTunables* Find(unsigned int typeId, const char* name);
+    cTunables* Find(const char* typeName, unsigned int nameHash);
     // The same with the name already hashed (HashString).
     cTunables* Find(unsigned int typeId, unsigned int nameHash, int);
 };
