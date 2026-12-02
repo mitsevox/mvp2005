@@ -109,6 +109,7 @@ public:
 class DriverBase {
 public:
     virtual ~DriverBase();
+    static void operator delete(void* memory, unsigned int size);
 };
 
 // In progress. The GameCube driver owns the open-file slots and card buffers.
