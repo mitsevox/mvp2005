@@ -1,0 +1,270 @@
+// Substitution handling and candidate selection. EA's substitutionmgr.cpp path is passed to
+// Random at 0x801B58B0 and 0x801B5968. The neighboring manager routines are placed here by
+// their constructor and vtable relationships within ai_all. __LINE__ values are EA's, set
+// with #line where passed to Random.
+#include "common/ai/team/substitutionmgr.h"
+
+#include "common/animation/chooser.h"
+
+// Connects a team AI role to its managing AI and the scene it acts on.
+cTeamAI::cTeamAI(cAIManager* manager, cScene* scene) {
+    mManager = manager;
+    mScene = scene;
+}
+
+// Drops the borrowed links when the role leaves the scene.
+cTeamAI::~cTeamAI() {
+    mManager = 0;
+    mScene = 0;
+}
+
+// Starts a substitution role with empty lineup changes.
+cSubstitutionMgr::cSubstitutionMgr(cAIManager* manager, cScene* scene)
+    : cTeamAI(manager, scene) {
+    Init();
+}
+
+// A role borrows its manager and scene for the duration of the game.
+cSubstitutionMgr::~cSubstitutionMgr() {}
+
+// Restores the lineup bookkeeping for whichever substitution role is active.
+void cSubstitutionMgr::Init() {
+    ResetLineupChanges();
+}
+
+// Substitutions are made at the manager's game events; the regular update has no work.
+void cSubstitutionMgr::Update() {}
+
+// Neither substitution role has additional work after the manager advances the runners.
+void cSubstitutionMgr::UpdateForPlay() {}
+
+// Discards any queued lineup changes before play starts again.
+void cSubstitutionMgr::ResetLineupChanges() {
+    ClearLineupChanges();
+}
+
+// Starts watching for changes to either club's batting order.
+cOffSubstitutionMgr::cOffSubstitutionMgr(cAIManager* manager, cScene* scene)
+    : cSubstitutionMgr(manager, scene) {
+    Init();
+}
+
+// The offensive role has no owned player records to free.
+cOffSubstitutionMgr::~cOffSubstitutionMgr() {}
+
+// Starts with no lineup position observed for either club.
+void cOffSubstitutionMgr::Init() {
+    cSubstitutionMgr::Init();
+    ClearLineupPositions();
+}
+
+// Clears the observations when the AI manager restarts the game state.
+void cOffSubstitutionMgr::Restart() {
+    Init();
+}
+
+// 0xFF is outside the batting order and guarantees the next position is new.
+void cOffSubstitutionMgr::ClearLineupPositions() {
+    for (int side = 0; side < 2; ++side)
+        SetLineupPosition(side, 0xFF);
+}
+
+// The lineup position last checked for changes for this side.
+int cOffSubstitutionMgr::GetLineupPosition(int side) {
+    return mLineupPositions[side];
+}
+
+// Remembers the lineup position so later checks only respond to a change.
+void cOffSubstitutionMgr::SetLineupPosition(int side, int position) {
+    mLineupPositions[side] = position;
+}
+
+// Picks the first player unless that player is already the recommendation.
+cPlayer* cSubstitutionMgr::ChooseOtherPlayer(cPlayer* recommended, cPlayer* first,
+                                            cPlayer* second) {
+    if (recommended == first)
+        return second;
+    return first;
+}
+
+// A shortlist of players sharing the current highest priority, with a score for each. Its scene
+// comes through the substitution role; callers build it on their stacks.
+class cSubstitutionCandidates {
+public:
+    void Clear();
+    void Add(cPlayer* player, int priority, float score);
+    cPlayer* Choose(int mode);
+
+private:
+    cPlayer* ChooseHighestScore();
+    cPlayer* ChooseSecondScore();
+    cPlayer* ChooseRandom();
+    cPlayer* ChooseWeighted();
+
+    struct Entry {
+        cPlayer* mPlayer;
+        float mScore;
+    };
+
+    cSubstitutionMgr* mManager;
+    int mPriority;
+    int mCount;
+    Entry mEntries[25];
+};
+
+// Clears the active candidates but keeps the priority used to build the list.
+void cSubstitutionCandidates::Clear() {
+    mCount = 0;
+    for (int i = 0; i < 25; ++i) {
+        mEntries[i].mPlayer = 0;
+        mEntries[i].mScore = 0.0f;
+    }
+}
+
+// A higher-priority player replaces the previous shortlist; ties get their own score.
+void cSubstitutionCandidates::Add(cPlayer* player, int priority, float score) {
+    if (priority > mPriority) {
+        Clear();
+        mPriority = priority;
+    }
+    if (priority >= mPriority) {
+        Entry& entry = mEntries[mCount++];
+        entry.mPlayer = player;
+        entry.mScore = score;
+    }
+}
+
+// An empty shortlist cannot supply a substitute. The caller selects the scoring rule.
+cPlayer* cSubstitutionCandidates::Choose(int mode) {
+    cPlayer* player = 0;
+    if (mCount > 0) {
+        switch (mode) {
+        case 0:
+            player = ChooseHighestScore();
+            break;
+        case 1:
+            player = ChooseSecondScore();
+            break;
+        case 2:
+            player = ChooseRandom();
+            break;
+        case 3:
+            player = ChooseWeighted();
+            break;
+        default:
+            player = 0;
+            break;
+        }
+    }
+    return player;
+}
+
+// The best score wins when the substitution does not call for a random choice.
+cPlayer* cSubstitutionCandidates::ChooseHighestScore() {
+    Entry* best = 0;
+    for (int i = 0; i < mCount; ++i) {
+        if (best == 0 || mEntries[i].mScore > best->mScore)
+            best = &mEntries[i];
+    }
+    return best->mPlayer;
+}
+
+// Chooses the best entry that did not set a new high score, falling back to the best overall.
+cPlayer* cSubstitutionCandidates::ChooseSecondScore() {
+    Entry* second = 0;
+    Entry* best = 0;
+    for (int i = 0; i < mCount; ++i) {
+        if (best == 0 || mEntries[i].mScore > best->mScore)
+            best = &mEntries[i];
+        else if (second == 0 || mEntries[i].mScore > second->mScore)
+            second = &mEntries[i];
+    }
+    if (second == 0)
+        return best->mPlayer;
+    return second->mPlayer;
+}
+
+// Gives every player in the shortlist the same chance to enter the game.
+cPlayer* cSubstitutionCandidates::ChooseRandom() {
+#line 2373 "C:/mvp2004/source/common/ai/team/substitutionmgr.cpp"
+    return mEntries[mManager->mScene->mRandom->Random(mCount, __FILE__, __LINE__)].mPlayer;
+}
+
+// Draws from the squared scores so the strongest candidates are selected more often.
+cPlayer* cSubstitutionCandidates::ChooseWeighted() {
+    float weights[25];
+    float total = 0.0f;
+    for (int i = 0; i < mCount; ++i) {
+        weights[i] = mEntries[i].mScore * mEntries[i].mScore;
+        total += weights[i];
+    }
+#line 2400
+    float draw = mManager->mScene->mRandom->Random(1000000, __FILE__, __LINE__) * total * 0.000001f;
+    float running = 0.0f;
+    for (int i = 0; i < mCount; ++i) {
+        running += weights[i];
+        if (draw > running)
+            continue;
+        return mEntries[i].mPlayer;
+    }
+    return 0;
+}
+
+// The class-name pointer is the first word in the retained class-name data.
+extern const char* gManagerArgumentTunablesClassName;
+extern unsigned int gManagerArgumentTunablesNameHash;
+
+// The computer manager's chance to argue close or missed calls. Retail supplies the type name
+// and registers the three float fields from the CPUArguments group at 0x801B64F4.
+class cManagerArgumentTunables : public cTunables {
+public:
+    cManagerArgumentTunables();
+    virtual ~cManagerArgumentTunables();
+
+    void Register();
+    const char* GetName();
+    unsigned int GetTypeId();
+    cTunables* Create();
+    // The arguments record has its own empty hook.
+    void Slot8();
+    static cManagerArgumentTunables* Get();
+
+private:
+    float mMinimumCloseCallTimeDelta;
+    float mProbabilityOnCloseCalls;
+    float mProbabilityOnBlownCalls;
+};
+
+// Adds the computer manager's argument record to the tuning system.
+cManagerArgumentTunables::cManagerArgumentTunables() : cTunables(0x575DF764) {}
+
+// The three settings share the same decimal range and step.
+void cManagerArgumentTunables::Register() {
+    SetTag("bct");
+    BeginGroup("CPUArguments");
+    AddFloat("MinimumCloseCallTimeDelta", &mMinimumCloseCallTimeDelta, "0.0, 1.0, 0.01", 0);
+    AddFloat("ProbabilityOnCloseCalls", &mProbabilityOnCloseCalls, "0.0, 1.0, 0.01", 0);
+    AddFloat("ProbabilityOnBlownCalls", &mProbabilityOnBlownCalls, "0.0, 1.0, 0.01", 0);
+    EndGroup("CPUArguments");
+}
+
+// Locates the "arguments" record initialized by the game's tuning data.
+cManagerArgumentTunables* cManagerArgumentTunables::Get() {
+    return (cManagerArgumentTunables*)cTunablesList::Get()->Find(
+        0x575DF764, gManagerArgumentTunablesNameHash, 0);
+}
+
+// Allocates another record for loading the manager's argument settings.
+cTunables* cManagerArgumentTunables::Create() {
+    return new (gMainHeap) cManagerArgumentTunables;
+}
+
+// The tuning system identifies the record with this class name.
+const char* cManagerArgumentTunables::GetName() {
+    return gManagerArgumentTunablesClassName;
+}
+
+// The type hash distinguishes the record from the other tunables in the list.
+unsigned int cManagerArgumentTunables::GetTypeId() {
+    return 0x575DF764;
+}
