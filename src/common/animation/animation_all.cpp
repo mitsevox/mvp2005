@@ -8,6 +8,7 @@
 // Extent: .text from 0x8026C65C, after runner's static initializer (0x8026C630), to 0x802ACDB4, the
 // end of this object's own static initializer.
 #include "common/animation/animactor.cpp"
+#include "common/animation/choicehelpers.cpp"
 #include "common/animation/randomchooser.cpp"
 #include "common/animation/playeridchooser.cpp"
 #include "common/animation/eventchooser.cpp"

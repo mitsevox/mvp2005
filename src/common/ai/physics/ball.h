@@ -58,6 +58,8 @@ public:
 };
 
 class cBallFlight;
+class cScene;
+struct GeomPlane;
 
 // Where the ball is and how it is turned. In progress: what mUnk1C counts is not known.
 class cBallPose {
@@ -71,14 +73,14 @@ public:
     int mUnk1C;          // 0x1C 0 when built, 3 after Reset
 };
 
-// One entry of the flight model's table of 100. In progress: only the first two words are written
-// by matched code.
+// One event in the flight model's table of 100. The lookup functions read its kind and time.
+// In progress: the rest of the record is unknown.
 class cBallFlightEntry {
 public:
-    cBallFlightEntry() : mUnk00(0), mUnk04(-1.0f) {}
+    cBallFlightEntry() : mKind(0), mTime(-1.0f) {}
 
-    int mUnk00;          // 0x00
-    float mUnk04;        // 0x04
+    int mKind;           // 0x00
+    float mTime;         // 0x04
     char mPad08[0x10];   // 0x08 unknown: not read by matched code
 };
 
@@ -96,6 +98,10 @@ public:
     void OnSetUnk4C();
     // 0 once mUnk70 is set; otherwise sets it when the pose's mUnk1C is 6 or 2, and returns 1.
     int IsRunning();
+    const cBallFlightEntry* FindNextEvent(float time);
+    float FindNextEventTime(float time, int kind);
+    const cBallFlightEntry* FindPreviousEvent(float time);
+    float FindPreviousEventTime(float time, int kind);
 
     cBallFlight* mFlight;       // 0x00
     cBallPose mPose;            // 0x04
@@ -111,7 +117,7 @@ public:
     int mUnk68;                 // 0x68
     int mUnk6C;                 // 0x6C
     int mUnk70;                 // 0x70 set by IsRunning, 0 after Reset
-    int mUnk74;                 // 0x74
+    int mEventCount;            // 0x74 number of entries in use
     cBallFlightEntry* mEntries; // 0x78 the owner's table
 };
 
@@ -170,6 +176,7 @@ public:
     void SelectUnkAF8(int index);
     // 1 while mUnk48 - t is at most mUnk2C and the current state's mUnk70 is clear.
     int IsWithinLimit(float t);
+    int FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time);
 
     cAnimActor* mActor;                 // 0x00
     char mPad04[0x24];                  // 0x04 unknown: not read by matched code
@@ -197,15 +204,18 @@ public:
 
 // level's distance (400, 800, 1200 or 1600; level is held to 0..3) scaled by t / 10, held to 0..1.
 float LevelDistance(int level, float t);
+bool Unk8018AA44(int pitch);
+bool Unk8018AA98(int pitch);
 
 // The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
-// cAnimActor base first). The name is ours. In progress: only what the linear chooser reads is
-// declared.
+// cAnimActor base first). The name is ours. In progress: only the fields accessed by the current
+// declarations and implementations are identified.
 class cBallActor : public cAnimActor {
 public:
-    // kind goes to the cAnimActor base and is kept at +0x44C; a nonzero mode also allocates 120
-    // 0x20-byte objects at +0xBFC and is passed on as the flight model's mode.
-    cBallActor(int kind, int mode);
+    // The scene is retained at +0x44C. A nonzero mode also allocates 120 0x20-byte objects
+    // at +0xBFC and is passed on as the flight model's mode.
+    cBallActor(cScene* scene, int mode);
+    virtual void ClientSlot5();
 
     // True when +0x4E8 is above the scene's frame count scaled by a constant (0x80188EF4).
     bool Unk80188EF4();
@@ -213,15 +223,60 @@ public:
     COORD3 Unk8018959C(float);
     // Unknown (0x80189618); returns a vector from a float. The linear chooser takes its length.
     COORD3 Unk80189618(float);
-    // Unknown (0x8018A214).
+    // Remaining time in the flight model, held at zero.
     float Unk8018A214();
-    // Unknown (0x8018AD2C); reads +0x38C, +0x390, +0x4C4 and the scene's mode.
+    // Checks the ball state and the scene mode.
     bool Unk8018AD2C();
     // Bit 22 of +0x4A4 (0x8018B648).
     bool Unk8018B648();
+    void SetUnk4B0(float value);
+    int GetUnk4B4();
+    void SetUnk4B4(int value);
+    COORD3 GetUnkC04();
+    void SetUnk4E8(float seconds);
+    bool Unk8018AD20();
+    void GetLaunchParameters(float& azimuth, float& elevation, float& speed);
+    float Unk8018CBA4();
+    virtual void SetPosition(float x, float y, float z);
+    virtual void SetPosition(const COORD3& position);
+    void SetUnk394(int value);
+    float GetUnk41C();
+    void ClearUnkBF8();
+    void Unk8018D254();
+    void Unk8018D894(float seconds, int mode);
+    void Unk8018E4CC();
+    void Unk8018E8C4();
+    int FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time);
 
-    char mPad360[0x2C];     // 0x360 unknown: not read by matched code
+    char mPad360[0x2C];     // 0x360 secondary cLibNode subobject and adjacent unknown fields
     int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
+    int mUnk390;            // 0x390 previous value of mUnk38C
+    int mUnk394;            // 0x394 supplied by the pitcher AI
+    char mPad398[0x5C];     // 0x398 layout unknown
+    float mFlightTime;      // 0x3F4 time along the current prediction
+    char mPad3F8[0x4];      // 0x3F8 layout unknown
+    float mLaunchAzimuth;   // 0x3FC launch direction in the horizontal plane
+    float mLaunchElevation; // 0x400 launch angle above the horizontal plane
+    float mLaunchSpeed;     // 0x404 launch speed
+    char mPad408[0x14];     // 0x408 layout unknown
+    float mUnk41C;          // 0x41C read by ball, batter, and animation code
+    char mPad420[0x28];     // 0x420 layout unknown
+    cBallFlight* mFlight;   // 0x448 the actor's flight model
+    cScene* mScene;         // 0x44C the containing scene
+    char mPad450[0x54];     // 0x450 layout unknown
+    unsigned int mFlags;    // 0x4A4 packed state flags
+    char mPad4A8[0x8];     // 0x4A8 layout unknown
+    float mUnk4B0;          // 0x4B0 supplied by the pitcher AI
+    int mUnk4B4;            // 0x4B4 separately stored integer setting
+    char mPad4B8[0xC];     // 0x4B8 layout unknown
+    int mUnk4C4;            // 0x4C4 checked against 1 in scene mode 0
+    char mPad4C8[0x20];     // 0x4C8 layout unknown
+    float mUnk4E8;          // 0x4E8 threshold in scene seconds
+    char mPad4EC[0x70C];    // 0x4EC layout unknown
+    int mUnkBF8;            // 0xBF8 cleared by the reset path
+    char mPadBFC[0x8];      // 0xBFC layout unknown
+    COORD3 mUnkC04;         // 0xC04 stored vector
+    char mPadC10[0x10];     // 0xC10 unknown through the end of the retail allocation
 };
 
 #endif

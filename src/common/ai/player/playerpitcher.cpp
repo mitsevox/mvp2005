@@ -3,6 +3,7 @@
 // the last of the player object's files in path order (docs/filemap.md). Built inside
 // player_all.cpp. Its start is open; its first __FILE__ reference is at 0x80252A94.
 #include "common/ai/player/player.h"
+#include "common/ai/runner/runneraiprivate.h"
 
 // Unknown; ai_all code (0x801C0478): finds one tunables record by its name hash.
 void* Unk801C0478();
@@ -32,6 +33,26 @@ void cPlayerPitcher::Reset()
     mInt4C = Unk80253100(0xFF);
 }
 
+// Saves the reference player's identifier when another player is supplied.
+void cPlayerPitcher::SetReferencePlayer(const cPlayer* player)
+{
+    mInt50 = player ? player->mInt704 : 0;
+}
+
+// The optional pitch profile has the value 0xFF when unset.
+bool cPlayerPitcher::HasPitchProfile() const
+{
+    return mInt4C != 0xFF;
+}
+
+// Advances the counter and consumes the second flag if set.
+void cPlayerPitcher::AdvanceCounter38()
+{
+    ++mInt38;
+    if (mFlag44_1)
+        mFlag44_1 = 0;
+}
+
 void cPlayerPart58C::Reset()
 {
     mFloat14 = 0.0f;
@@ -59,7 +80,19 @@ void cPlayerPart58C::Reset()
     mTunables50 = Unk801C0478();
 }
 
+// The base after the runner's current slot or after its active target.
+int cPlayerPart58C::GetNextBase(bool fromSlot)
+{
+    return NextBase(fromSlot ? Unk8035E318() : mTargetBase);
+}
+
 inline int cPlayerPart58C::Unk8035E318()
 {
     return Unk8014E310(mPlayer->mSlot);
+}
+
+// Stores the move to use when the runner state is next examined.
+void cPlayerPart58C::SetMoveId(int move)
+{
+    mInt5B4 = move;
 }
