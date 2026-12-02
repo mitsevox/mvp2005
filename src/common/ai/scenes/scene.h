@@ -27,6 +27,7 @@ class cPlayer;
 class cPitcherAI;
 class cBatterAI;
 class cBallActor;
+class cUmpire;
 class cSceneObject;
 class cRunnerAI;
 
@@ -52,13 +53,21 @@ struct cSceneTeam {
     char mPad0[0x1A0];           // 0x000 layout unknown
     int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
                                  //       +0x704
-    char mPad1A4[0xCC0];         // 0x1A4 layout unknown
+    char mPad1A4[0x240];         // 0x1A4 layout unknown
+    unsigned char mRosterCount; // 0x3E4 number of saved players on the roster
+    char mPad3E5[0xA7F];         // 0x3E5 layout unknown
 };
 
 // What the scene's +0x6F8 points to. In progress: its type and every other member are unknown.
 struct cSceneUnk6F8 {
     char mPad0[0x14];            // 0x000 layout unknown
     cSceneTeam* mTeams;          // 0x014 indexed by the player's +0x708
+};
+
+// An entry in the scene's pool of balls, allocated together at scene setup.
+struct cSceneBallSlot {
+    int mState;
+    cBallActor* mBall;
 };
 
 // Event state constructed within the AI manager. In progress: the other fields are unmodeled.
@@ -125,13 +134,23 @@ public:
     cSceneUnk54C* mUnk54C;       // 0x54C unknown use: the linear chooser reads it
     char mPad550[0x4];           // 0x550 layout unknown
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
-    char mPad558[0x104];         // 0x558 layout unknown
+    char mPad558[0x34];          // 0x558 layout unknown
+    int mControllerSlots[2];    // 0x58C controller assignments by team
+    cPlayer* mRosterPlayers[2][25]; // 0x594 player objects by team and roster index
     cPlayer* mPlayers[13];       // 0x65C the players by field slot; 9..12 are the runners
-    char mPad690[0x2C];          // 0x690 layout unknown
+    cUmpire* mUmpires[4];       // 0x690 the four umpire actors
+    cPlayer* mBullpenCatchers[2][2]; // 0x6A0 catchers by team and bullpen slot
+    cPlayer* mTeamManagers[2];  // 0x6B0 the two team manager actors
+    char mPad6B8[4];            // 0x6B8 layout unknown
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     char mPad6C0[0xC];           // 0x6C0 layout unknown
     cBallActor* mBall;           // 0x6CC the ball in play
-    char mPad6D0[0x24];          // 0x6D0 layout unknown
+    char mPad6D0[0x4];          // 0x6D0 layout unknown
+    int mSelectedBallSlot;      // 0x6D4 selected pool index, or -1 when no ball is selected
+    int mBallSlotCount;         // 0x6D8 number of entries in the ball pool
+    char mPad6DC[0x4];          // 0x6DC layout unknown
+    cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
+    char mPad6E4[0x10];         // 0x6E4 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
@@ -143,6 +162,10 @@ public:
     // The controller assignment for the requested side, or -1 when no controller is assigned.
     // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
     int GetControllerSlot(int index);
+    bool IsControllerAssigned(int side, int slot);
+    float BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
+                                      float low, float high);
+    int GetSideForController(int slot);
 
     // The player for the batting team's current lineup slot.
     cPlayer* GetCurrentBatter();
@@ -153,6 +176,15 @@ public:
     cPlayer* GetRosterPlayer(int side, int index);
     // Resolves a lineup entry to its team roster player.
     cPlayer* GetLineupPlayer(int side, int index);
+    cPlayer* GetSinglePlayer();
+    cPlayer* GetTeamManager(int group, int side);
+    cPlayer* GetBullpenCatcher(int side, int slot);
+    cUmpire* GetUmpire(int slot);
+    cBallActor* ReserveBallFromPool();
+    int GetBallSlot(const cBallActor* ball);
+    cBallActor* GetBallAtSlot(int slot);
+    cBallActor* GetSelectedBall();
+    bool HasRunnersOnBase();
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
