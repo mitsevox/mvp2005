@@ -38,6 +38,7 @@ struct ThreadDelay {
 };
 
 extern "C" {
+void DEBUG_break();
 BOOL SIGNAL_create(SIGNAL* signal);
 void SIGNAL_set(SIGNAL* signal);
 void SIGNAL_wait(SIGNAL* signal);
