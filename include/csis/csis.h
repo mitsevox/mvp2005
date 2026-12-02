@@ -63,6 +63,8 @@ class FunctionHandle {
     void operator delete(void *ptr);
 
   private:
+    friend class Function;
+
     FunctionHandle(const InterfaceId *pInterfaceId) {}
     FunctionHandle &operator=(const FunctionHandle &);
 
@@ -84,6 +86,8 @@ class ClassHandle {
     void operator delete(void *ptr);
 
   private:
+    friend class Class;
+
     ClassHandle(const InterfaceId *pInterfaceId) {}
     ClassHandle &operator=(const ClassHandle &);
 
@@ -107,6 +111,8 @@ class GlobalVariableHandle {
     static void operator delete(void *ptr); // Decl: 485
 
   private:
+    friend class GlobalVariable;
+
     GlobalVariableHandle(const InterfaceId *pInterfaceId) {}
     GlobalVariableHandle &operator=(const GlobalVariableHandle &);
 
@@ -116,11 +122,12 @@ class GlobalVariableHandle {
 
 // total size: 0x10
 // Decl: 519
-typedef struct {
-    void *reserved[2];                        // offset 0x0, size 0x8
+struct FunctionClient {
+    FunctionClient *pNext;                   // offset 0x0, size 0x4
+    FunctionClient *pPrev;                   // offset 0x4, size 0x4
     void (*pClientFunc)(Parameter *, void *); // offset 0x8, size 0x4
     void *pClientData;                        // offset 0xC, size 0x4
-} FunctionClient;
+};
 
 typedef FunctionClient MemberDataClient;
 typedef FunctionClient GlobalVariableClient;
@@ -162,7 +169,8 @@ class Class;
 // total size: 0x10
 // Decl: 544
 struct ClassConstructorClient {
-    void *reserved[2];                                 // offset 0x0, size 0x8
+    ClassConstructorClient *pNext;                    // offset 0x0, size 0x4
+    ClassConstructorClient *pPrev;                    // offset 0x4, size 0x4
     void (*pClientFunc)(Class *, Parameter *, void *); // offset 0x8, size 0x4
     void *pClientData;                                 // offset 0xC, size 0x4
 };
@@ -170,7 +178,8 @@ struct ClassConstructorClient {
 // total size: 0x10
 // Decl: 569
 struct ClassDestructorClient {
-    void *reserved[2];                    // offset 0x0, size 0x8
+    ClassDestructorClient *pNext;        // offset 0x0, size 0x4
+    ClassDestructorClient *pPrev;        // offset 0x4, size 0x4
     void (*pClientFunc)(Class *, void *); // offset 0x8, size 0x4
     void *pClientData;                    // offset 0xC, size 0x4
 };
