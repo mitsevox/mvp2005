@@ -89,6 +89,7 @@ void SymbolPool::FreeMemory() {
     }
 }
 
+// Frees every symbol and the table.
 SymbolPool::~SymbolPool() {
     Empty();
     if (mpSymbolTable != 0) {

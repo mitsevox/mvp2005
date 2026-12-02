@@ -1,6 +1,6 @@
 # SymbolPool::Search (0x803E9F50)
 
-**Not committed; stays in asm. Best plausible form 70.9% (trial.py), 2026-12-01, EAGL lane.**
+**Not committed; stays in asm. Best plausible form 78.3% (trial.py; the match as the loop test, below), 2026-12-01, EAGL lane.**
 70 instructions. The target probes from the name's hash like RemoveSymbol, but it is laid out
 as a rotated loop whose test is the match itself: the entry jumps straight to the match test,
 the "give up" check and the step come before it, and the give-up path (found = false, return 0)
