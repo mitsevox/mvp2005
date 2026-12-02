@@ -17,6 +17,7 @@
 #include "common/animation/pitchchooser.cpp"
 #include "common/animation/circlechooser.cpp"
 #include "common/animation/linearchooser.cpp"
+#include "common/animation/fitnesschooser.cpp"
 #include "common/animation/randomloadedchooser.cpp"
 #include "common/animation/shortestpathchooser.cpp"
 #include "common/animation/catchgoal.cpp"
