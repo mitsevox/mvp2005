@@ -4,7 +4,9 @@
 #include "common/ai/pitcher/pitcheraicpu.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/physics/ball.h"
 #include "common/animation/chooser.h"
+#include <cmath>
 
 const char* cPitcherTunables::sClassName = "cPitcherTunables";
 
@@ -349,11 +351,66 @@ void cPitcherAIUnk440::SetCPUAccuracy()
     delivery.mEffectiveness = 1.0f;
 }
 
+// Samples each aim axis independently across the full normalized range.
+bool cPitcherAIUnk440::ChooseUniformAim(COORD2* target)
+{
+    const float minimum = -1.0f;
+    const float maximum = 1.0f;
+#line 1121 "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp"
+    float x = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * 0.000001f;
+    target->x = InterpolatePitchValue(minimum, x, maximum);
+#line 1122
+    float y = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * 0.000001f;
+    target->y = InterpolatePitchValue(minimum, y, maximum);
+    return true;
+}
+
+// Adds a random stamina adjustment when computing CPU pitch effectiveness.
+float cPitcherAIUnk440::SampleStaminaAdjustment(int pitch)
+{
+    COORD2 aim = mAI->GetUnk20();
+    float spread = 0.4f;
+    if ((abs(aim.x) > 1.0f || abs(aim.y) > 1.0f) && Unk8018AA98(pitch))
+        spread = 0.15f;
+
+#line 1931
+    float adjustment = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f - 0.05f;
+    if (mScene->mMode == 8)
+        adjustment = 1.0f;
+    return adjustment;
+}
+
+// Combines CPU delivery factors with the signed adjustment associated with the pitch's base score.
+float GetCPUPitchAdjustment(float stamina, float pitchValue, float adjustedStamina, float baseScore)
+{
+    if (adjustedStamina < stamina * 0.5f)
+        adjustedStamina = 0.0f;
+
+    float staminaFactor = InterpolatePitchValue(0.75f, stamina, 1.0f);
+    float pitchFactor = InterpolatePitchValue(0.9f, pitchValue, 1.0f);
+    float adjustmentFactor = InterpolatePitchValue(0.85f, 1.0f - adjustedStamina, 1.0f);
+    int index = (int)(float)ceil(baseScore * 5.0f);
+    if (index > 5)
+        index = 5;
+    else if (index <= 0)
+        index = 1;
+
+    float offset = 0.0f;
+    switch (index) {
+    case 1: offset = 0.1f; break;
+    case 2: offset = 0.05f; break;
+    case 3: offset = 0.0f; break;
+    case 4: offset = -0.05f; break;
+    case 5: offset = -0.1f; break;
+    }
+    return staminaFactor * pitchFactor * adjustmentFactor - offset;
+}
+
 // Uses a small random offset on each axis when the scene requests a randomized aim.
 bool cPitcherAIUnk440::ChooseRandomAimOffset(COORD2* target)
 {
     float spread = 0.5f;
-#line 2363 "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp"
+#line 2363
     target->x = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f - 0.25f;
     target->x = target->x > 1.0f ? 1.0f : (target->x < -1.0f ? -1.0f : target->x);
 #line 2366
