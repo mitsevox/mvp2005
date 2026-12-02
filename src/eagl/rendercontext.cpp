@@ -37,7 +37,7 @@ RenderContextBase::~RenderContextBase() {
 void RenderContextPrivate::SetRenderContextStates() {
     GeoPrimStateExtension::gCullClockwise = mCullClockwise;
     GeoPrimStateExtension::gZWritesEnable = mZWritesEnable;
-    fn_803DB4CC();
+    GeoPrimStateExtension::SetRenderContextStates();
     if (lbl_80627324) {
         GXSetDither(mDitherEnable ? GX_TRUE : GX_FALSE);
     }
@@ -52,7 +52,7 @@ void RenderContext::BeginFrame() {
     Device::GetCurrentDevice()->mPrivate.SetCurrentRenderContext(this);
     GeoPrimStateExtension::gCullClockwise = privateState.mCullClockwise;
     GeoPrimStateExtension::gZWritesEnable = privateState.mZWritesEnable;
-    fn_803DB4CC();
+    GeoPrimStateExtension::SetRenderContextStates();
     if (lbl_80627324) {
         GXSetDither(privateState.mDitherEnable ? GX_TRUE : GX_FALSE);
     }
@@ -165,7 +165,7 @@ void RenderContext::SetSyncOnVBL(bool enable) {
 bool RenderContext::SetZWritesEnable(bool enable) {
     mPrivate.mZWritesEnable = enable;
     GeoPrimStateExtension::gZWritesEnable = enable;
-    fn_803DB4CC();
+    GeoPrimStateExtension::SetRenderContextStates();
     return true;
 }
 
