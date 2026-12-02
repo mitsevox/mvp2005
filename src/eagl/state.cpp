@@ -4,6 +4,7 @@
 #include <dolphin/gx/GXCull.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXGet.h>
+#include <dolphin/gx/GXPixel.h>
 #include <dolphin/gx/GXVert.h>
 
 using namespace EAGL;
@@ -64,6 +65,25 @@ void GeoPrimStateExtension::SetCurrentVertex(unsigned int format, unsigned int d
         gVertexFormat = format;
         gVertexDataType = dataType;
     }
+}
+
+// Reapplies culling and the depth and colour write masks when the render target changes.
+void GeoPrimStateExtension::SetRenderContextStates() {
+    const State& state = gCurrentState;
+    bool cullClockwise = gCullClockwise;
+    bool zWritesEnable = gZWritesEnable;
+    if (state.mCullDirection != GCCullDirNA)
+        cullClockwise = state.mCullDirection == GCCullFront;
+    if (state.mZWritesEnable != GCZWritesNA)
+        zWritesEnable = state.mZWritesEnable == GCZWritesEnable;
+
+    if (state.mCullEnable)
+        GXSetCullMode(cullClockwise ? GX_CULL_FRONT : GX_CULL_BACK);
+    else
+        GXSetCullMode(GX_CULL_NONE);
+    GXSetZMode(GX_TRUE, (GXCompare)gCurrentState.mDepthTestMethod,
+               zWritesEnable ? GX_TRUE : GX_FALSE);
+    GXSetColorUpdate(gColourWritesEnable ? GX_TRUE : GX_FALSE);
 }
 
 // Gives GX a reference triangle for coplanar depth comparisons.
