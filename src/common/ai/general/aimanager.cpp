@@ -185,6 +185,32 @@ cTunables* cEmotionMixer::Create()
     return new (gMainHeap) cEmotionMixer;
 }
 
+// Preserve the highest short-window intensity reached since the windup.
+void cAIEmotionState::UpdatePeakTransientIntensity()
+{
+    if (mTransientIntensity > mPeakTransientIntensity)
+        mPeakTransientIntensity = mTransientIntensity;
+}
+
+// The umpire's live-ball ruling changes the situation used for intensity.
+void cAIEmotionState::OnLiveBallRuling()
+{
+    UpdateIntensity();
+}
+
+// Reassess intensity after the umpire's ruling on a runner.
+void cAIEmotionState::OnRunnerRuling()
+{
+    UpdateIntensity();
+}
+
+// Start the windup with a fresh transient-intensity baseline.
+void cAIEmotionState::OnPitcherWindup()
+{
+    mWindupIntensity = mTransientIntensity;
+    mPeakTransientIntensity = mWindupIntensity;
+}
+
 // Enrolls the record under the skill tuning type.
 cSkillTunables::cSkillTunables() : cTunables(0x6F618F85)
 {

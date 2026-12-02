@@ -1,4 +1,4 @@
-// Tuning records used by the play AI. Class names are from EA's type-name virtuals.
+// AI manager state and tuning records. The tuning class names are from their type-name virtuals.
 #ifndef AIMANAGER_H
 #define AIMANAGER_H
 
@@ -10,8 +10,9 @@ public:
     cEmotionMixer();
     virtual ~cEmotionMixer();
     virtual void Register();
-    // The tuning list identifies this record by class name and type.
+    // Identifies this class by name in the tuning interface.
     virtual const char* GetName() { return ClassName(); }
+    // The numeric key used by the tuning list.
     virtual unsigned int GetTypeId() { return 0xEF8A9748; }
     virtual cTunables* Create();
     // Inherited tuning hook. The original parameter list is unresolved.
@@ -58,8 +59,9 @@ public:
     cSkillTunables();
     virtual ~cSkillTunables();
     virtual void Register();
-    // The tuning list identifies this record by class name and type.
+    // Identifies this class by name in the tuning interface.
     virtual const char* GetName() { return ClassName(); }
+    // The numeric key used by the tuning list.
     virtual unsigned int GetTypeId() { return 0x6F618F85; }
     virtual cTunables* Create();
 
@@ -115,9 +117,9 @@ class cAIInjuryState {
 public:
     cAIInjuryState();
     void Init();
-    void Shutdown(cScene* scene);
-    void OnPlayCleared(cScene* scene);
-    int IsEventEnabled(int playerId, int event);
+    void Shutdown(cScene*);
+    void OnPlayCleared(cScene*);
+    int IsEventEnabled(int, int);
     void RecordInjury(int event);
     void ResetForPitch();
 
@@ -129,6 +131,24 @@ private:
     int mUnkA0;              // 0x0A0 word cleared at each pitch
     int mUnkA4[27];          // 0x0A4 words cleared for a new game
     int mInjuryCounts[27];   // 0x110 counts indexed by injury event
+};
+
+// The manager's emotion intensity state. The dispatcher receives it at manager offset 0x24.
+// In progress: only the fields used by the intensity callbacks are declared.
+class cAIEmotionState {
+public:
+    void UpdatePeakTransientIntensity();
+    void OnLiveBallRuling();
+    void OnRunnerRuling();
+    void OnPitcherWindup();
+
+private:
+    void UpdateIntensity();
+
+    char mPad0[0x28];              // 0x00 scene, tuning and earlier intensity state
+    float mWindupIntensity;        // 0x28 transient intensity at the start of the windup
+    float mPeakTransientIntensity; // 0x2C highest transient intensity since windup
+    float mTransientIntensity;     // 0x30 current short-window intensity
 };
 
 #endif
