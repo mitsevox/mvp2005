@@ -2,6 +2,8 @@
 #ifndef DEFSUBSTITUTIONMGR_H
 #define DEFSUBSTITUTIONMGR_H
 
+#include "common/ai/team/substitutionmgr.h"
+
 class cPlayer;
 
 // Keeps the pitcher together with the reference player recorded for him.
@@ -38,9 +40,19 @@ private:
     cPitcherReference mPairs[2];
 };
 
-// In progress: only the team's saved pitcher-reference pairs are declared here.
-class cDefSubstitutionMgr {
+// The defensive substitution role tracks the pitchers affected by changes to the lineup.
+// In progress: some lineup fields still belong to the shared base's unknown layout.
+class cDefSubstitutionMgr : public cSubstitutionMgr {
 public:
+    cDefSubstitutionMgr(cAIManager* manager, cScene* scene);
+    virtual ~cDefSubstitutionMgr();
+
+    void Init();
+    void Restart();
+    void Update();
+    void CheckPitcherSubstitutions();
+    void NotifyRosterPitchers();
+
     // The number of pitcher-reference pairs recorded for a side since reset.
     int GetPitcherReferenceCount(int side);
     // The reference player in the first saved pair.
@@ -51,7 +63,10 @@ public:
     void RemoveReferencePlayer(int side, cPlayer* reference);
 
 private:
-    char mPad0[0x60];              // 0x00 substitution base and remaining layout not declared
+    void CheckPitcherChange();
+    void CheckReplacementPitcher();
+
+    int mPitchEventCount;               // 0x5C manager pitch events since the last reset
     cPitcherReferences mReferences[2]; // 0x60 one record per team
 };
 

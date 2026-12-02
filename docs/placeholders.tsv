@@ -89,6 +89,7 @@ symbol	Unk80178944__12cBullpenPair	0x80178944
 symbol	Unk80179114__8cBenchAIi	0x80179114
 symbol	Unk8017915C__8cBenchAIi	0x8017915C
 symbol	Slot8__13cEmotionMixer	0x8017F424
+symbol	ClientSlot5__8cStadium	0x8018255C
 symbol	ClientSlot5__10cBallActor	0x801873A4
 symbol	SetUnk4B8__10cBallActorifff	0x80187D20
 symbol	SetUnk4B0__10cBallActorf	0x80188698
