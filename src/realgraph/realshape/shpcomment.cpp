@@ -3,10 +3,10 @@
 // Finds the comment text attached to this shape.
 extern "C" char* SHAPE_comment(SHAPE* shape) {
     while (shape) {
-        if (shape->type == 0x6F) {
+        if (shape->type == SHP_COMMENT) {
             return (char*)shape + 8;
         }
-        shape = shape->Next();
+        shape = NextShape(shape);
     }
     return 0;
 }

@@ -3,10 +3,10 @@
 // Finds the shape's extended name, if the file supplies one.
 extern "C" char* SHAPE_longname(SHAPE* shape) {
     while (shape) {
-        if (shape->type == 0x70) {
+        if (shape->type == SHP_NAME) {
             return (char*)shape + 4;
         }
-        shape = shape->Next();
+        shape = NextShape(shape);
     }
     return 0;
 }

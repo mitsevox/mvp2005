@@ -1,26 +1,67 @@
 #ifndef REALGRAPH_FONT_H
 #define REALGRAPH_FONT_H
 
-// FONT is named in the SN maps for FONT_drawtextx. These routines use it by reference.
-struct FONT;
-
-// In progress. The resource callbacks follow the driver's drawing callbacks.
-struct FontDriver {
-    // The three drawing callback declarations remain unmodeled.
-    char mPad00[0xC];
-    void (*create)(FONT*);
-    void (*destroy)(FONT*);
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xCC28.
+struct FONT {
+    unsigned int signature;
+    unsigned int size;
+    unsigned short version;
+    unsigned short num;
+    int flags;
+    signed char centerx;
+    signed char centery;
+    unsigned char ascent;
+    unsigned char descent;
+    int chartbl;
+    int kerntbl;
+    int shape;
+    int states[24];
 };
 
-// In progress. The size prefix controls how much of the extension table is copied.
-struct FontDriverExtensions {
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xC973.
+struct FONTCHAR {
+    unsigned short index;
+    unsigned char width;
+    unsigned char height;
+    unsigned short u;
+    unsigned short v;
+    signed char advancey;
+    signed char xoffset;
+    signed char yoffset;
+    unsigned char numkern;
+    unsigned short kernindex;
+    short advancex;
+};
+
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0x27CA2.
+struct FONTCHARBUF {
+    const FONTCHAR* ch;
+    float x;
+    float y;
+};
+
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0x2778E.
+struct FONTDRIVER {
+    void (*draw)(FONT*, const FONTCHAR*, float, float);
+    void (*startdraw)(FONT*);
+    void (*enddraw)(FONT*);
+    void (*createfont)(FONT*);
+    void (*destroyfont)(FONT*);
+};
+
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0x27941.
+struct FONTDRIVEREXT {
     int size;
-    // Extension callback signatures beyond the size word remain unmodeled.
-    char mPad04[0x18];
+    void (*drawmany)(FONT*, FONTCHARBUF*, int);
+    int (*drawlist_getsize)(int);
+    void (*drawlist_build)(FONT*, FONTCHARBUF*, int, void*, bool);
+    bool (*drawlist_setstate)(void*, int, unsigned int);
+    bool (*drawlist_setstatef)(void*, int, float);
+    void (*drawlist_draw)(void*, float, float);
 };
 
-extern FontDriver* FONTcurrentdriver;
-extern FontDriverExtensions FONTcurrentdriverext;
+extern FONTDRIVER* FONTcurrentdriver;
+extern FONTDRIVEREXT FONTcurrentdriverext;
 extern FONT* FONTstand;
 extern char FONTstandfile[];
 
