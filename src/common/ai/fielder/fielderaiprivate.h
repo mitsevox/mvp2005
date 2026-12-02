@@ -323,6 +323,22 @@ struct FieldingState {
     float mUnk14;                // 0x14 zeroed when the slot is inactive
 };
 
+// In progress: defending-side control history. The names are inferred from the input checks.
+struct cFielderAIUnkC4 {
+    cFielderAIUnkC4(cScene* scene);
+    void Reset(cScene* scene);
+
+    cScene* mScene;              // 0x00 the scene that owns the defensive controller
+    int mUnk4;                   // 0x04 word cleared on reset
+    float mUnk8;                 // 0x08 control calculation result
+    float mUnkC;                 // 0x0C decreased with elapsed frames for the controlled fielder
+    float mUnk10;                // 0x10 float cleared on reset
+    float mUnk14;                // 0x14 fallback used in the control calculation
+    float mUnk18;                // 0x18 accumulated input
+    int mLastBaseControl;        // 0x1C last base control index, -1 when released
+    cPlayer* mControlledFielder; // 0x20 compared against the defending lineup
+};
+
 // The fielder AI's private state. The name follows EA's source path and the offsets come from the
 // selection methods. In progress: the alignment base, parts of the live-play state and the
 // fielder selection lists are known.
@@ -350,6 +366,10 @@ public:
     void UpdateRunnerChecksForTransition();
     void UpdateRunnerChecks();
     bool CheckMode7LivePlayState();
+    bool IsLivePlayControl196Active();
+    bool IsFieldingControl197Active();
+    bool Unk801E914C();
+    bool IsFieldingControl199Active();
     bool IsFieldingControl190Active();
     bool IsTaskCategory17Through22(int category);
     bool ClearFielderBaseAssignment(int slot);
@@ -419,7 +439,8 @@ private:
     char mPadB4[0xBC - 0xB4];     // 0x0B4 unresolved live-play state
     int mUnkBC;                   // 0x0BC flag with an unknown purpose
     int mUnkC0;                   // 0x0C0 state code that gates the selected fielder
-    char mPadC4[0xF8 - 0xC4];    // 0x0C4 unresolved live-play state
+    cFielderAIUnkC4 mBaseControls; // 0x0C4 defending-side control history
+    char mPadE8[0xF8 - 0xE8];    // 0x0E8 unresolved live-play state
     float mElapsedFieldingTime;      // 0x0F8 time accumulated during fielding
     char mPadFC[0x11C - 0xFC];    // 0x0FC unresolved live-play state
     FieldingState mFieldingState; // 0x11C paired with the runner's lead command

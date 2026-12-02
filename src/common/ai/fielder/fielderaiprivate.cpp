@@ -832,6 +832,58 @@ bool cFielderAIPrivate::IsFieldingControl190Active()
     return IsControllerControlActive(mLivePlay->mScene->GetControllerSlot(4), 190) == 1;
 }
 
+// Accepts the defending side's control 196 only while live play permits it.
+bool cFielderAIPrivate::IsLivePlayControl196Active()
+{
+    if (mLivePlay->Unk802055F4()) {
+        int controller = mLivePlay->mScene->GetControllerSlot(4);
+        if (mLivePlay->mScene->GetLatchedControl(controller, 196) == 1)
+            return true;
+    }
+    return false;
+}
+
+// Reads the defensive input that can substitute for the tracked fielder's watch condition.
+bool cFielderAIPrivate::IsFieldingControl197Active()
+{
+    int controller = mLivePlay->mScene->GetControllerSlot(4);
+    return mLivePlay->mScene->GetLatchedControl(controller, 197) == 1;
+}
+
+// The selected-fielder task transition checks the defending side's latched control 197.
+bool cFielderAIPrivate::Unk801E914C()
+{
+    int controller = mLivePlay->mScene->GetControllerSlot(4);
+    return mLivePlay->mScene->GetLatchedControl(controller, 197) == 1;
+}
+
+// A latched control 199 enables a separate animation check in the active fielding task.
+bool cFielderAIPrivate::IsFieldingControl199Active()
+{
+    int controller = mLivePlay->mScene->GetControllerSlot(4);
+    return mLivePlay->mScene->GetLatchedControl(controller, 199) == 1;
+}
+
+// Starts defensive input tracking with no active fielder or base control.
+cFielderAIUnkC4::cFielderAIUnkC4(cScene* scene)
+{
+    Reset(scene);
+}
+
+// Clears the defending side's previous input before processing the next assignment.
+void cFielderAIUnkC4::Reset(cScene* scene)
+{
+    mScene = scene;
+    mLastBaseControl = -1;
+    mUnk18 = 0.0f;
+    mControlledFielder = 0;
+    mUnk4 = 0;
+    mUnk8 = 0.0f;
+    mUnkC = 0.0f;
+    mUnk10 = 0.0f;
+    mUnk14 = 0.0f;
+}
+
 // These task categories use a separate fielding path when the ball is being chased.
 bool cFielderAIPrivate::IsTaskCategory17Through22(int category)
 {
