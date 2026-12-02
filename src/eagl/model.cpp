@@ -124,6 +124,31 @@ void Model::SetTexture(const char* name, SHAPE* shape) {
     SetTexture(textures, shape);
 }
 
+// Allows each primitive to prepare its commands using its index within the group.
+void Model::Optimize() {
+    const int* command = mGeometry;
+    if (*command++ != 0)
+        return;
+
+    if (mGroupCount == 0) {
+        int count = *command++;
+        int index = 0;
+        while (count--) {
+            GeoPrim* primitive = (GeoPrim*)*command++;
+            primitive->Optimize(index++);
+        }
+    } else {
+        for (int group = 0; group < mGroupCount; group++) {
+            int index = 0;
+            int count = *command++;
+            while (count--) {
+                GeoPrim* primitive = (GeoPrim*)*command++;
+                primitive->Optimize(index++);
+            }
+        }
+    }
+}
+
 // Applies the variation's address and replacement-value pairs before the model is drawn.
 void Model::Patch(Variation* variation) {
     if (variation && variation->mCount > 0) {

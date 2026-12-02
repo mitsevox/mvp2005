@@ -92,7 +92,11 @@ private:
     VariableTable mVariableTable;
     char mPad08[4]; // The unknown word after the variable table.
     MATRIX4 mMatrix;
-    char mPad4C[0x90]; // Other state of the loaded model.
+    char mPad4C[0x50]; // State preceding the visibility group count.
+    int mGroupCount;
+    char mPadA0[0x2C]; // Other data preceding the geometry stream.
+    const int* mGeometry;
+    char mPadD0[0xC]; // State between geometry and the last draw frame.
     unsigned int mLastDrawFrame;
 };
 
