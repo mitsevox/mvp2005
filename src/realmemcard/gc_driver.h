@@ -2,14 +2,11 @@
 #define REALMEMCARD_GC_DRIVER_H
 
 #include "dolphin/card.h"
-
-namespace EA {
-namespace Allocator {
-class IAllocator;
-}
-}
+#include "memcard_memvectors.h"
 
 namespace Realmc {
+
+struct FindInfoStruct;
 
 // Realmc results shared by the SDK wrappers, with values recovered from ConvertCardResult.
 enum CardResult {
@@ -96,7 +93,7 @@ public:
     CARDStat mStatus;
     int mBufferOffset;
     int mCardOffset;
-    int mHeaderSize;
+    unsigned int mHeaderSize;
     int mWritePending;
     int mSportsBioError;
     int mReadPending;
@@ -106,7 +103,13 @@ public:
 // Base of the GameCube driver. The retail table exposes a virtual destructor.
 class DriverBase {
 public:
-    virtual ~DriverBase();
+    // Returns either driver's object storage to Realmc's allocator after destruction.
+    static void operator delete(void* memory, unsigned int size) {
+        FreeMemSize(memory, size);
+    }
+
+    // The platform driver owns the buffers released during teardown.
+    virtual ~DriverBase() {}
 };
 
 // In progress. The GameCube driver owns the open-file slots and card buffers.
@@ -119,6 +122,7 @@ public:
     unsigned int GetSectorSize(const CardID& card);
     CardResult Mount(const CardID& card);
     CardResult Unmount(const CardID& card);
+    CardResult OpenFile(const CardID& card, const FileInfo* file, FileOpenMode mode, OpenFileDescriptor** openedFile);
     unsigned int GetBannerSize(const FileInfo* file);
     unsigned int GetIconSize(const FileInfo* file);
     unsigned int GetFileSize(OpenFileDescriptor* file);
@@ -136,13 +140,21 @@ public:
     CardResult NGCSportsBioClose(GcFileDescriptor* file);
     int NGCSportsBioCreate(GcFileDescriptor* file);
     CardResult ReadFile(OpenFileDescriptor* file, void* buffer, int count, int* transferred);
+    CardResult WriteFile(OpenFileDescriptor* file, void* buffer, int count, int* transferred);
+    CardResult FlushWriteBuffer(OpenFileDescriptor* file);
+    CardResult CloseFile(OpenFileDescriptor* file);
+    CardResult Seek(OpenFileDescriptor* file, int offset, SeekFrom from);
+    CardResult FindFirst(const CardID& card, FindInfoStruct* info);
+    CardResult FindNext();
     CardResult VerifyHeaderChecksum(GcFileDescriptor* file);
 
 private:
     GcFileDescriptor* GetFreeDescriptor();
     GcFileDescriptor* GetGcFileDescriptor(OpenFileDescriptor* file);
+    CardResult WriteHeaderData(GcFileDescriptor* file);
+    int SetHeaderInfo(GcFileDescriptor* file);
 
-    char mPad04[4]; // Word between the base interface and descriptor array is unrecovered.
+    FindInfoStruct* mFindInfo;
     GcFileDescriptor mOpenFiles[3];
     int mSectorSize;
     EA::Allocator::IAllocator* mAllocator;

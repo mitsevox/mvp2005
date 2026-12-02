@@ -6,6 +6,13 @@
 
 extern unsigned short lbl_806AB558[];
 extern Realmc::GCInterface* lbl_806EEA60;
+extern Realmc::TaskTrcStartGame lbl_806AAEB0;
+extern Realmc::TaskTrc lbl_806AAF2C;
+extern Realmc::TaskTrcSaveFile lbl_806AAF90;
+extern Realmc::TaskTrcLoadFile lbl_806AB010;
+extern Realmc::TaskTrcDeleteFile lbl_806AB074;
+extern Realmc::TaskTrcGetCardInfo lbl_806AAF58;
+extern Realmc::TaskTrcListFiles lbl_806AB0DC;
 extern Realmc::GcTask lbl_806AB17C;
 extern Realmc::GcTask lbl_806AB19C;
 extern Realmc::GcTask lbl_806AB1BC;
@@ -21,6 +28,97 @@ extern Realmc::TaskSetAttribute lbl_806AB31C;
 extern Realmc::TaskFind lbl_806AB364;
 
 namespace Realmc {
+
+// Queues card startup with the configured request options.
+void GCInterface::TrcStartGame(const StartGameInfo& settings) {
+    CheckVersion();
+    mpMutex->Lock();
+    TaskTrcStartGame& task = lbl_806AAEB0;
+    task.Clear();
+    task.InitCardTask(true);
+    task.mCard = settings.mCard;
+    task.mStartGameInfo = settings;
+    task.mTaskManager->StartTask(&task);
+    mpMutex->Unlock();
+}
+
+// Queues the public card-presence request for the selected slot.
+void GCInterface::TrcCardExists(const CardID& card) {
+    mpMutex->Lock();
+    TaskTrc& task = lbl_806AAF2C;
+    task.Clear();
+    task.InitCardTask(true);
+    task.mCard = card;
+    task.mTaskManager->StartTask(&task);
+    mpMutex->Unlock();
+}
+
+// Queues a capacity query and attaches the selected slot to its result.
+void GCInterface::TrcGetCardInfo(const CardID& card) {
+    mpMutex->Lock();
+    TaskTrcGetCardInfo& task = lbl_806AAF58;
+    task.Clear();
+    task.InitCardTask(true);
+    task.mCard = card;
+    memset(&task.mCardInfo, 0, sizeof(task.mCardInfo));
+    task.mCardInfo.mCard = card;
+    task.mTaskManager->StartTask(&task);
+    mpMutex->Unlock();
+}
+
+// Queues reading the selected save file.
+void GCInterface::TrcLoadFile(const CardID& card, const FileInfo& file) {
+    mpMutex->Lock();
+    const CardID selectedCard = card;
+    TaskTrcLoadFile& task = lbl_806AB010;
+    task.Clear();
+    task.InitCardTask(true);
+    task.mCard = selectedCard;
+    task.mFileInfo = file;
+    task.mTaskManager->StartTask(&task);
+    mpMutex->Unlock();
+}
+
+// Queues a save-file write using the caller's options.
+void GCInterface::TrcSaveFile(const CardID& card, const FileInfo& file) {
+    mpMutex->Lock();
+    const CardID selectedCard = card;
+    TaskTrcSaveFile& task = lbl_806AAF90;
+    task.Clear();
+    task.InitCardTask(true);
+    task.mCard = selectedCard;
+    task.mFileInfo = file;
+    task.mSavedFileName = task.mFileInfo.mName;
+    task.mTaskManager->StartTask(&task);
+    mpMutex->Unlock();
+}
+
+// Queues a file listing for the selected slot and directory filter.
+void GCInterface::TrcListFiles(const CardID& card, const FileInfo& file) {
+    mpMutex->Lock();
+    const CardID selectedCard = card;
+    TaskTrcListFiles& task = lbl_806AB0DC;
+    task.Clear();
+    task.InitCardTask(true);
+    task.mCard = selectedCard;
+    task.mFileInfo = file;
+    task.mUnk78 = 4;
+    task.mTaskManager->StartTask(&task);
+    mpMutex->Unlock();
+}
+
+// Queues deletion of the selected save file.
+void GCInterface::TrcDeleteFile(const CardID& card, const FileInfo& file) {
+    mpMutex->Lock();
+    const CardID selectedCard = card;
+    TaskTrcDeleteFile& task = lbl_806AB074;
+    task.Clear();
+    task.InitCardTask(true);
+    task.mCard = selectedCard;
+    task.mFileInfo = file;
+    task.mTaskManager->StartTask(&task);
+    mpMutex->Unlock();
+}
 
 // Returns the name of the selected slot in the shared card-name buffer.
 unsigned short* GCInterface::GetCardName(const CardID& card) {
