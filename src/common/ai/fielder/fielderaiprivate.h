@@ -288,7 +288,9 @@ public:
     char mPad60[0xA4 - 0x60];     // 0x060..0x0A3 layout before the selected fielder is unresolved
     int mSelectedFielderSlot;     // 0x0A4 -1 when none is selected
     float mUnkA8;                 // 0x0A8 selected fielder time read by a catch goal
-    char mPadAC[0xD4 - 0xAC];     // 0x0AC prediction position and unresolved surrounding state
+    char mPadAC[0xC0 - 0xAC];     // 0x0AC prediction position and unresolved surrounding state
+    BaseFielderAssignments mBaseAssignmentsC0; // 0x0C0 fielder slots indexed by base
+    char mPadD0[0xD4 - 0xD0];    // 0x0D0 word between the two assignment lists is unmodeled
     BaseFielderAssignments mBaseAssignmentsD4; // 0x0D4 the assignment list cleared on reassignment
     char mPadE4[0x1B8 - 0xE4];    // 0x0E4 other live-play state is unmodeled
     int mTrackedFielderSlot;      // 0x1B8 -1 when unassigned
