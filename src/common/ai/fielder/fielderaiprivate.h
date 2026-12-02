@@ -197,11 +197,31 @@ public:
     bool UsesFixedSpot(int position, int job, int infield, int override);
 };
 
+// Scene association used by live-play decisions. The name follows EA's liveplayai.cpp path.
+// In progress: only the scene pointer read through the fielder AI is modeled.
+class cLivePlayAI {
+public:
+    cScene* mScene;  // 0x00
+};
+
 // The fielder AI's private state. The name follows EA's source path and the offsets come from the
 // selection methods. In progress: the alignment base, parts of the live-play state and the
 // fielder selection lists are known.
 class cFielderAIPrivate : public cDefensiveAlignments {
 public:
+    void Reset();
+    void ResetForPlay();
+    void PreparePitch();
+    void Unk801DDC60();
+    void Unk801DDE10();
+    void Unk801DDE90();
+    void Unk801DDF04();
+    void Unk801DE028();
+    void RestoreRecentFielderFlag();
+    float GetCachedUnk7B8();
+    bool Unk801DE2AC();
+    bool Unk801DE2F4();
+
     int GetPrimaryFielderSlot(int index);
     int GetSecondaryFielderSlot(int index);
     bool HasPrimaryFielderSlot(int slot);
@@ -222,10 +242,13 @@ public:
     void SetUnkBC();
 
 private:
+    friend class cFielderAI;
+
     // The scene constructor stays private while the remaining virtual bases are unresolved.
     cFielderAIPrivate(cScene* scene);
 
-    char mPad9C[0xAC - 0x9C];     // 0x09C unresolved live-play state
+    cLivePlayAI* mLivePlay;        // 0x09C live-play state with the scene at +0
+    char mPadA0[0xAC - 0xA0];     // 0x0A0 unresolved live-play state
     int mRecentFielderSlot;       // 0x0AC -1 until a player is recorded
     int mPreviousFielderSlot;     // 0x0B0 -1 until a second player is recorded
     char mPadB4[0xBC - 0xB4];     // 0x0B4 unresolved live-play state
@@ -238,7 +261,9 @@ private:
     int mMode;                    // 0x168 controls the mode dispatch
     char mPad16C[0x778 - 0x16C];  // 0x16C unresolved bases and state
     float mMode4Countdown;        // 0x778 time remaining in mode 4
-    char mPad77C[0x794 - 0x77C];  // 0x77C unresolved live-play state
+    char mPad77C[0x78C - 0x77C];  // 0x77C unresolved live-play state
+    int mUnk78C;                  // 0x78C fielder state code consulted by the AI manager
+    char mPad790[0x794 - 0x790];  // 0x790 unresolved live-play state
     int mSecondaryFielderCount;    // 0x794
     int mPrimaryFielderCount;      // 0x798
     int mSecondaryFielderSlots[3]; // 0x79C
