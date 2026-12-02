@@ -170,6 +170,13 @@ struct GeomBox {
     // Defined out of line (0x8035F4EC).
     GeomBox& operator=(const GeomBox& box);
 
+    // Whether the boxes overlap on all three axes. Touching faces do not count.
+    bool Overlaps(const GeomBox& box) const {
+        return mMin.x < box.mMax.x && mMax.x > box.mMin.x &&
+               mMin.y < box.mMax.y && mMax.y > box.mMin.y &&
+               mMin.z < box.mMax.z && mMax.z > box.mMin.z;
+    }
+
     // Grows the box to enclose box.
     void Enclose(const GeomBox& box) {
         if (mMin.x > box.mMin.x) mMin.x = box.mMin.x;
@@ -518,6 +525,17 @@ extern GeomTest gUnusedTests[12][12];
 // Set when InitIntersectionTests has run.
 extern int gIntersectionTestsReady;
 
+// Runs the ordered pair's contact test only when the world-space bounds overlap.
+inline void TestIntersection(Geom* a, Geom* b, GeomIntersectionList* results) {
+    if (a->mBounds.Overlaps(b->mBounds)) {
+        if (!a->mPrepared)
+            a->Prepare();
+        if (!b->mPrepared)
+            b->Prepare();
+        gIntersectionTests[a->mType][b->mType](a, b, results);
+    }
+}
+
 // Fills both tables with their defaults (findintersection.cpp).
 void InitIntersectionTests();
 // Makes test the test for a shape of typeA against a shape of typeB.
@@ -526,8 +544,8 @@ void RegisterTest(int typeA, int typeB, GeomTest test);
 GeomIntersection* NoTest(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* UnusedTest(Geom* a, Geom* b, GeomIntersectionList* results);
 
-// The tests RegisterTests puts in the table, one per pair of shape types. The XToY ones with a
-// file of that name are there (raytocone.cpp, for instance); YToX is XToY with a and b swapped.
+// The tests RegisterTests puts in the table, one per pair of shape types. For simple pairs
+// defined in an XToY file (raytocone.cpp, for instance), YToX calls XToY with a and b swapped.
 GeomIntersection* ShapeToGroup(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* GroupToShape(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ShapeToSkeleton(Geom* a, Geom* b, GeomIntersectionList* results);
