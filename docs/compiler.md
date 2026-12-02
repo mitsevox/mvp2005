@@ -486,6 +486,22 @@ instructions alike:
 39 without `-ffloat-store`. `-G0`: `fn_802A7A7C` reads the 4-byte heap word `lbl_806EF9B4` with
 `lis`, and through r13 at default small data. The `compiler` row has the details.
 
+**Game scripting (`common/script/script_all.cpp`, 2026-12-02).** The script object uses
+`-Os -G0 -ffloat-store -ffast-math`. The three probes below were compiled with the unit's
+pinned ProDG command and compared with its retail text.
+
+| Function | Gameplay profile | Alternate settings |
+| --- | --- | --- |
+| `0x80152064`, camera blend time remaining | 7/7 identical | 60.0% when omitting `-ffloat-store` |
+| `0x80154144`, pause time remaining | 22/22 identical | 81.8% with `-O1`, `-O2` or `-O3`. 43.2% when omitting `-ffloat-store` |
+| `0x8016F374`, depth-of-field settings name pointer | 3/3 identical | 40.0% at the default small-data setting |
+
+Both float probes also match with `-ffast-math` omitted. Across the entire script object,
+`tools/research/fcmpbranches.py` counted 119 floating-point comparisons, including 92 ordered
+branches, 15 equality branches and 12 comparisons used as values. It found zero of the branch
+forms associated with ordinary comparisons compiled without `-ffast-math`. The object has
+zero small-data references.
+
 ## What this means for the build
 
 - tw2004's CodeWarrior rulebook (`docs/decomp-notes.md` there) mostly does not apply.
