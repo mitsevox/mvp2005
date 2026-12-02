@@ -32,10 +32,10 @@ void cFielderAIPrivate::ResetForRosterChange()
     mPreviousFielderSlot = -1;
 }
 
-// Uses the stored fielding distance until it is unset or needs recalculating.
+// Reuses the cached fielding distance only if it is ordered and nonnegative.
 float cFielderAIPrivate::GetCachedFieldingDistance()
 {
-    if (!mFieldingDistanceCached || mFieldingDistance < 0.0f) {
+    if (!mFieldingDistanceCached || !(mFieldingDistance >= 0.0f)) {
         float distance = 0.0f;
         if (mLivePlay->mScene->mBall->mAttachedPlayer == 0)
             distance = CalculateFieldingDistance();
@@ -45,7 +45,7 @@ float cFielderAIPrivate::GetCachedFieldingDistance()
     return mFieldingDistance;
 }
 
-// The runner only needs a valid cached estimate while the ball is in state 1.
+// In ball state 1, the runner's timing check accepts an unordered cached distance.
 bool cFielderAIPrivate::PassesFieldingDistanceCheck()
 {
     bool valid = false;
