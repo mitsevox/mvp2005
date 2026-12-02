@@ -9,6 +9,8 @@ class GCBuffer {
 public:
     GCBuffer(const char* overflowMessage);
 
+    static void operator delete(void* ptr, unsigned int size);
+
     char* mbegin;
     union {
         char* mcurpos;

@@ -46,6 +46,31 @@ RenderContextBase::~RenderContextBase() {
         DeleteViewPort(mPrivate.mFirstViewPort);
 }
 
+// Releases the command FIFO and video buffers before the base removes the views.
+RenderContext::~RenderContext() {
+    if (GCBuffer* commands = RenderContextExtension::gVolatileBuffers[0]) {
+        EAGLFree(commands->mbegin, commands->msize);
+        commands->msize = 0;
+        delete commands;
+        RenderContextExtension::gVolatileBuffers[0] = 0;
+    }
+    if (GCBuffer* commands = RenderContextExtension::gVolatileBuffers[1]) {
+        EAGLFree(commands->mbegin, commands->msize);
+        commands->msize = 0;
+        delete commands;
+        RenderContextExtension::gVolatileBuffers[1] = 0;
+    }
+    if (mPrivate.mFrameBuffer) {
+        EAGLFree(mPrivate.mFrameBuffer, mPrivate.mFbSize);
+        mPrivate.mFrameBuffer = 0;
+    }
+    if (mPrivate.mFifoBuffer) {
+        EAGLFree(mPrivate.mFifoBuffer, mPrivate.mFifoSize);
+        mPrivate.mFifoBuffer = 0;
+    }
+    RenderContextPrivate::gFrameBuffersInitialized = false;
+}
+
 // Blend the previous frame across the screen before copying the next blur texture.
 void RenderContextPrivate::DrawMotionBlurPoly() {
     unsigned int alpha = (unsigned int)(mBlurAmount * 224.0f);

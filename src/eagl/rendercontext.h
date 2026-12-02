@@ -123,6 +123,7 @@ public:
     static const int DEFAULT_BASE_VERBOSITY;
 
     RenderContextExtension(RenderContext* baseObject);
+    virtual ~RenderContextExtension();
 
     static void WaitForDrawsToComplete();
     static GCBuffer* GetCurrentVolatileBuffer();
@@ -254,6 +255,7 @@ public:
     static volatile int gGPBreakPointTail;
 
     RenderContextPrivate(EAGL::RenderContext* baseObject);
+    virtual ~RenderContextPrivate();
     void SetRenderContextStates();
     void DrawMotionBlurPoly();
 
