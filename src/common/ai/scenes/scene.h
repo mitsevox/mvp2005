@@ -28,6 +28,7 @@ class cPitcherAI;
 class cBatterAI;
 class cBallActor;
 class cUmpire;
+class cUmpireAI;
 class cSceneObject;
 class cRunnerAI;
 
@@ -99,7 +100,8 @@ public:
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
     cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
-    char mPad3BC[0x8];           // 0x3BC layout unknown
+    cUmpireAI* mUmpireAI;       // 0x3BC the umpire AI built by the manager's constructor
+    char mPad3C0[0x4];          // 0x3C0 layout unknown
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
     char mPad3C8[0x4C];         // 0x3C8 remaining layout through +0x413 unknown
     int mBatterRunning;         // 0x414 set when the runner AI starts the batter running
@@ -127,6 +129,8 @@ class cScene {
 public:
     float BlendTuningValues(float low, float high, int selector);
     float GetTuningBlend(int selector);
+    // Samples a spread around value and clamps the result to [0, 1].
+    float RandomizeClampedValue(float value, float scale);
 
     char mPad0[0x4C];            // 0x000 layout unknown
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it

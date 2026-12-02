@@ -328,7 +328,7 @@ public:
     cPlayer* mAttachedPlayer; // 0x36C holder, or 0 during free motion
     int mUnk370;            // 0x370 reset when clearing a track
     int mUnk374;            // 0x374 cleared on prediction reset
-    int mUnk378;            // 0x378 cleared on prediction reset
+    cPlayer* mUnk378;       // 0x378 player supplied to the throw, cleared on prediction reset
     float mUnk37C;          // 0x37C cleared on prediction reset
     int mUnk380;            // 0x380 cleared on prediction reset
     float mUnk384;          // 0x384 cleared with the pending player

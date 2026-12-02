@@ -74,10 +74,12 @@ declared	cAnimClip::ClipSlot7	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot8	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot9	src/common/animation/chooser.h
 declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
+declared	cHitNRunTunables::Slot8	src/common/ai/team/offstrategymgr.h
 declared	cLibNode::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
 declared	cPlayer::Slot3	src/common/ai/player/player.h
+declared	cStealTunables::Slot8	src/common/ai/team/offstrategymgr.h
 symbol	Unk8014E310__Fi	0x8014E310
 symbol	Unk8014E388__Fi	0x8014E388
 symbol	Unk80177C74__12cBullpenPairi	0x80177C74
@@ -130,6 +132,7 @@ symbol	ClientSlot5__16cBatPhysicsActor	0x8019B184
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
 symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
 symbol	Unk801C0478__Fv	0x801C0478
+symbol	Slot8__24cManagerArgumentTunables	0x801C1630
 symbol	Unk801C2284__9cBatterAI	0x801C2284
 symbol	Unk801C3330__9cBatterAI	0x801C3330
 symbol	Unk801C33B0__9cBatterAIP6COORD3T1	0x801C33B0
@@ -232,14 +235,10 @@ symbol	Unk801DDADC__17cFielderAIPrivateP7cPlayerbi	0x801DDADC
 symbol	ClearUnk120__17cFielderAIPrivate	0x801DDD0C
 symbol	Unk801DDDF8__17cFielderAIPrivate	0x801DDDF8
 symbol	Unk801DDE04__17cFielderAIPrivate	0x801DDE04
-symbol	Unk801DDE10__17cFielderAIPrivate	0x801DDE10
 symbol	Unk801DDE90__17cFielderAIPrivate	0x801DDE90
 symbol	Unk801DDF04__17cFielderAIPrivate	0x801DDF04
 symbol	Unk801DE028__17cFielderAIPrivate	0x801DE028
-symbol	GetCachedUnk7B8__17cFielderAIPrivate	0x801DE21C
-symbol	Unk801DE2AC__17cFielderAIPrivate	0x801DE2AC
 symbol	Slot8__23cOutfieldStrategyCoords	0x801E68F0
-symbol	Unk801E9A74__17cFielderAIPrivate	0x801E9A74
 symbol	SetUnkBC__17cFielderAIPrivate	0x801E9BFC
 symbol	Unk801EA03C__17cFielderAIPrivateP7cPlayerT1i	0x801EA03C
 symbol	Unk801EA458__17cFielderAIPrivate	0x801EA458
@@ -368,8 +367,6 @@ symbol	Unk80265EA4__16cRunnerAIPrivate	0x80265EA4
 symbol	Unk802665DC__19cRunnerFieldContextiii	0x802665DC
 symbol	Unk8026774C__19cRunnerFieldContextRC6COORD3f	0x8026774C
 symbol	Unk80268228__7cStealsP7cPlayerib	0x80268228
-symbol	Unk802685E4__7cStealsP7cPlayeri	0x802685E4
-symbol	Unk8026BA30__16cRunnerAIPrivate	0x8026BA30
 symbol	GetUnk4C4__16cRunnerAIPrivateP7cPlayer	0x8026BE3C
 symbol	ClientSlot5__10cAnimActor	0x8026CA58
 symbol	Unk8026D184__Fii	0x8026D184
