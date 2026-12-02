@@ -1,3 +1,4 @@
+# .rodata order equals .text order for 33 of 33 stretches
 # 33 game-code stretches between static-init ends; 9 .rodata addresses read from two or more stretches left out; 33 geomray.h copies in .rodata
 start	end	fns	split	data-order	stray	blocks	sda21	cpp
 800034A0	800042B0	2	unk/unk_800034A0.cpp	first	0	1	0	

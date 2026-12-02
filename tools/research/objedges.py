@@ -45,7 +45,6 @@ SPLITS = ROOT / "config" / TARGET / "splits.txt"
 ASM = ROOT / "build" / TARGET / "asm"
 
 RODATA = (0x805A2DA0, 0x80609480)  # game .rodata band: .rodata start up to the first EA library unit (snd saems.c)
-WINDOW = 12                         # functions with object-local data read on each side of an edge
 KEY = rb"(?:C:)?/mvp2004/source/common/geomlib/geomray\.h\x00"
 CPP = re.compile(rb"(?:C:)?/mvp2004/source/([\x20-\x7e]+?\.cpp)\x00")
 # game code: before the linkonce pool and EA libraries, and the mode code after the SDK
@@ -93,7 +92,7 @@ def load_functions():
         if m:
             symaddr[m.group(1)] = int(m.group(2), 16)
     ref = re.compile(r"([A-Za-z_$@.][\w$@.<>,:]*?)(?:\+0x([0-9A-Fa-f]+))?@(l|sda21)\b")
-    fns = {}
+    fns, seen = {}, {}
     for path in ASM.rglob("*.s"):
         sec, cur = None, None
         for line in path.open(errors="replace"):
@@ -106,6 +105,11 @@ def load_functions():
                 cur = {"name": line[4:].split(",")[0].strip(), "start": None, "end": None, "refs": [], "sda": 0}
             elif line.startswith(".endfn"):
                 if cur and cur["start"] is not None:
+                    if cur["start"] in seen:
+                        # an old asm file left by an earlier split layout: the report would mix two layouts
+                        raise SystemExit(f"stale asm: {cur['start']:08X} is in {seen[cur['start']]} and {path.relative_to(ASM)}; "
+                                         f"delete {ASM} and rebuild")
+                    seen[cur["start"]] = path.relative_to(ASM)
                     fns[cur["start"]] = cur
                 cur = None
             elif cur is not None and line.startswith("/* "):
@@ -210,6 +214,10 @@ def main():
     med = [sorted(x for x, _ in r)[len(r) // 2] if r else None for r in reads]
     order = sorted((k for k in range(len(stretches)) if med[k] is not None), key=lambda k: med[k])
     pos = {k: n for n, k in enumerate(order)}
+    # The claim is that .rodata follows .text: the stretches' .rodata order must be their .text
+    # order (game code, then the mode code, whose .text sits after the SDK but whose .rodata does not).
+    text_order = [k for k in range(len(stretches)) if med[k] is not None]
+    misplaced = {k for n, k in enumerate(order) if text_order[n] != k}
     stray = {}
     for n, k in enumerate(order):
         lo = med[order[n - 1]] if n else RODATA[0]
@@ -219,6 +227,7 @@ def main():
     top = {k: max(kept[k]) for k in order}
     bottom = {k: min(kept[k]) for k in order}
 
+    print(f"# .rodata order equals .text order for {len(order) - len(misplaced)} of {len(order)} stretches")
     print(f"# {len(stretches)} game-code stretches between static-init ends; {len(shared)} .rodata addresses "
           f"read from two or more stretches left out; {len(blocks)} geomray.h copies in .rodata")
     print("start\tend\tfns\tsplit\tdata-order\tstray\tblocks\tsda21\tcpp")
@@ -236,6 +245,8 @@ def main():
         verdict = "ok" if below < bottom[k] else f"FAIL ({below:08X} >= {bottom[k]:08X})"
         if not n:
             verdict = "first"
+        if k in misplaced:
+            verdict = f"FAIL (.rodata position {n}, .text position {text_order.index(k)})"
         span = (below, top[k])
         nb = [x for x in blocks if span[0] < x <= span[1]]
         paths = sorted({p for x, p in cpps if span[0] < x <= span[1]})

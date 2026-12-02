@@ -203,13 +203,14 @@ two checks that don't rely on the static-init ends (report: `config/GV4E69-rev0/
   more than one stretch reads, and lists 18 reads that land in another object's data (an
   `extern const`) as strays.
 
-All 33 stretches pass both checks. The nine split earlier come out the same as their unit rows
+The tool also fails any stretch whose `.rodata` position differs from its `.text` position, and it
+stops if the build's asm holds files from an older split layout. All 33 stretches pass both checks. The nine split earlier come out the same as their unit rows
 say, with the same `.cpp` paths, and that is the check on the tool. The data-order check confirms
 an edge but can't find one: on its own, the constant pools found 72 of 206 library edges ("What
 did not work" above). The one blind spot: an object with neither a static initializer nor a
 header block inside a stretch would not show in either check.
 
-The mode code (franchise, season and front-end screens) sits after the SDK in `.text` but before
+The mode code (franchise and offseason screens, `docs/sdk.md`) sits after the SDK in `.text` but before
 the EA libraries in `.rodata`. Its objects start on 32-byte boundaries: zero padding at
 0x8043FDB8 and 0x8052A208. Its first object starts after the imported `VMBase.c`, so that start
 is checked from one side only (provisional).
@@ -242,7 +243,9 @@ is checked from one side only (provisional).
 | `unk/unk_8052A208.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
 
 `unk/` names are placeholders: no source path names the object's folder. The others take the folder
-their `.cpp` paths share. Each object gets its real name when its code is read. Every edge is
+their `.cpp` paths share. A folder can span objects: `common/database/` has files in `database_all`
+and in `unk_8052A208`, so a folder name says where an object's files live, not that the folder is
+one object. Each object gets its real name when its code is read. Every edge is
 exact (a static-init end) except the first mode-code start. The linkonce pool after
 0x803414A4 and the EA library leftovers are not game objects and are not in this table.
 
