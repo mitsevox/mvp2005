@@ -6,7 +6,10 @@ using namespace EAGL;
 using namespace EAGLInternal;
 using namespace EAGL::Loader;
 
-extern "C" int fn_803E973C(DynamicLoader* loader);
+// The loader starts with no exported addresses or registered object types.
+SymbolPool DynamicLoader::gSymbolPool;
+ConstructorPool DynamicLoader::gConsPool;
+RuntimeAllocConstructorPool DynamicLoader::gRuntimeAllocConsPool;
 
 namespace EAGL {
 namespace Loader {
@@ -29,7 +32,7 @@ DynamicLoader::DynamicLoader(void* data, unsigned int length, SearchCallback sea
     mpPatchAddresses32 = 0;
     Initialize(search);
     Resolve();
-    fn_803E973C(this);
+    DoVersionCheck();
 }
 
 // Opens data with a caller-supplied relocation area and optional deferred resolution.
@@ -49,7 +52,12 @@ DynamicLoader::DynamicLoader(void* data, unsigned int length, void* reloc, bool 
     Initialize(search);
     if (!deferResolve)
         Resolve();
-    fn_803E973C(this);
+    DoVersionCheck();
+}
+
+// The retail loader accepts the object version without a check.
+bool DynamicLoader::DoVersionCheck() {
+    return true;
 }
 
 // Releases the object, its destructor lists, and the address patch table.

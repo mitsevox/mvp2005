@@ -689,6 +689,7 @@ config.libs = [
             Object(NonMatching, "eagl/fonteagl.cpp"),
             Object(NonMatching, "eagl/irradiance.cpp"),
             EaglInlineObject(NonMatching, "eagl/singledraw.cpp"),
+            Object(NonMatching, "eagl/conspool.cpp"),
             Object(NonMatching, "eagl/printmessage.cpp"),
             Object(NonMatching, "eagl/cmnstateprop.cpp"),
             Object(NonMatching, "eagl/dlopen.cpp"),
@@ -783,8 +784,13 @@ config.libs = [
         "realmath",
         [
             Object(NonMatching, "realcore/realmath/fixdmult.cpp"),
+            Object(NonMatching, "realcore/realmath/mat4bld.cpp"),
             Object(NonMatching, "realcore/realmath/mat4math.cpp"),
+            Object(NonMatching, "realcore/realmath/random.cpp"),
+            Object(NonMatching, "realcore/realmath/rmtrigfl.cpp"),
+            Object(NonMatching, "realcore/realmath/rmv3arit.cpp"),
             Object(NonMatching, "realcore/realmath/rmv3flot.cpp"),
+            Object(NonMatching, "realcore/realmath/rmv3math.cpp"),
         ],
     ),
     RealcoreLib(
