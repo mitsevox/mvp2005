@@ -8,6 +8,13 @@ extern "C" void STREAM_release(int stream, STREAMCHUNKHDR* chunk);
 
 namespace RCMP {
 
+// Start a movie whose video and audio share one stream.
+AV_PLAYER::AV_PLAYER(const char* movie, int bufferSize, LOAD_ENUM loadMode, SOUND_ENUM soundMode)
+    : mStreamer()
+{
+    Init(movie, 0, bufferSize, 0, 0, 0, 0, 0, loadMode, soundMode);
+}
+
 // Ask the video codec for a frame and track the frame it actually returned.
 FRAME* AV_PLAYER::GetFrame(float frameNumber)
 {
@@ -15,6 +22,14 @@ FRAME* AV_PLAYER::GetFrame(float frameNumber)
     mFrame = mVideoDecoder->GetFrame((unsigned int)frameNumber);
     mFrameNumber = mVideoDecoder->GetCurrentFrameNumber();
     return mFrame;
+}
+
+// Once the final picture has been shown, let the audio stream finish playing.
+int AV_PLAYER::IsAudioFinished()
+{
+    if (mAudioPlayer)
+        return mAudioPlayer->IsAudioFinished();
+    return 1;
 }
 
 // Advance the movie clock in its own time base before changing its rate.
@@ -35,8 +50,14 @@ int AV_PLAYER::SetSpeed(unsigned int speed)
         speed = 0x4000;
     if (mAudioPlayer)
         mAudioPlayer->SetSpeed(speed);
-    mTimer->Update();
-    mTimer->mSpeed = speed;
+    AV_MS_TIMER* timer = mTimer;
+    unsigned long long now = OSGetTime();
+    if (timer->mSpeed == 0x1000)
+        timer->mElapsedTicks += now - timer->mLastTick;
+    else
+        timer->mElapsedTicks += (timer->mSpeed * (now - timer->mLastTick)) >> 12;
+    timer->mLastTick = now;
+    timer->mSpeed = speed;
     return 0;
 }
 

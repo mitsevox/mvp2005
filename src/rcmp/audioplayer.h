@@ -15,6 +15,7 @@ public:
 
     int SetSpeed(unsigned int speed);
     int StartSound();
+    int IsAudioFinished();
     int GetStreamHandle() const { return mStreamHandle; }
 
 private:

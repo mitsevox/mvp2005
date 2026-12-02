@@ -81,12 +81,12 @@ void DECODER::ReleaseFrame(FRAME* frame)
 CHUNK* DECODER::GetChunk()
 {
     CHUNK* chunk;
-    if (mChunk == 0) {
-        mInput.mGetChunk(this, mInput.mStreamer, &chunk);
-    } else {
+    if (mChunk != 0) {
         chunk = mChunk;
         mChunk = 0;
+        return chunk;
     }
+    mInput.mGetChunk(this, mInput.mStreamer, &chunk);
     return chunk;
 }
 
