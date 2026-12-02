@@ -22,6 +22,8 @@ public:
 };
 
 class cRandomGenerator;
+class cScene;
+class cBullpenAI;
 class cDefStrategyMgr;
 class cPlayer;
 class cPitcherAI;
@@ -92,11 +94,19 @@ public:
     int GetBatterRunning();
     void ClearPitcherFlag();
 
-    char mPad4[4];              // 0x004 scene pointer omitted from this prefix
+    // Get the two pitchers assigned to this side's bullpen, if present.
+    void GetBullpenPitchers(int side, cPlayer** first, cPlayer** second);
+    // Clear the field's pair when the regular scene resumes.
+    void ClearBullpenFieldPair();
+    // Give the bullpen AI the ball involved in the event.
+    void NotifyBullpenBallEvent(cBallActor* ball);
+
+    cScene* mScene;             // 0x004 the scene that owns this manager
     cAIManagerUnk8 mUnk8;        // 0x008 event state
     char mPad24[0x380];          // 0x024 layout unknown
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
-    char mPad3A8[0x8];           // 0x3A8 layout unknown
+    cBullpenAI* mBullpenAI;      // 0x3A8 the bullpen role
+    char mPad3AC[4];            // 0x3AC other AI role not modeled here
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
     cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
@@ -108,7 +118,6 @@ public:
     int mUnk418;                // 0x418 set when the pitcher's +0x18 flag is cleared
 };
 
-class cScene;
 
 // The pitching meter the scene keeps at +0x720 (0xF4 bytes; the scene builds it at 0x801A1404,
 // constructor 0x802F42A4). The class name is ours: its code is in the unsplit text, next to the
@@ -149,7 +158,7 @@ public:
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     char mPad6C0[0xC];           // 0x6C0 layout unknown
     cBallActor* mBall;           // 0x6CC the ball in play
-    char mPad6D0[0x4];          // 0x6D0 layout unknown
+    int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards
     int mSelectedBallSlot;      // 0x6D4 selected pool index, or -1 when no ball is selected
     int mBallSlotCount;         // 0x6D8 number of entries in the ball pool
     char mPad6DC[0x4];          // 0x6DC layout unknown
@@ -176,6 +185,11 @@ public:
 
     // The number of saved roster entries for the team.
     int GetRosterCount(int side);
+
+    // Refresh the live role settings for the available players on both sides.
+    void RefreshRosterPlayers();
+    // Restore the neutral player scale for each occupied roster slot.
+    void ResetRosterPlayerScale();
     // The player object at a team's roster index.
     cPlayer* GetRosterPlayer(int side, int index);
     // Resolves a lineup entry to its team roster player.
@@ -183,11 +197,19 @@ public:
     cPlayer* GetSinglePlayer();
     cPlayer* GetTeamManager(int group, int side);
     cPlayer* GetBullpenCatcher(int side, int slot);
+
     cUmpire* GetUmpire(int slot);
     cBallActor* ReserveBallFromPool();
     int GetBallSlot(const cBallActor* ball);
     cBallActor* GetBallAtSlot(int slot);
     cBallActor* GetSelectedBall();
+
+    // Reload the scene tuning for every pooled ball and clear the ball in play.
+    void LoadBallPoolTuning();
+    // Look backward through the pool for a ball with state flag 26.
+    cBallActor* FindFlaggedBallInPool();
+    // True only for options mode 11; bullpen reset callers skip their updates then.
+    bool Unk801A7020();
     bool HasRunnersOnBase();
     bool Unk801A2400();
 
