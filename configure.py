@@ -700,9 +700,11 @@ config.libs = [
         [
             Object(NonMatching, "realgraph/realfont/fontchar.cpp"),
             Object(NonMatching, "realgraph/realfont/fontcreate.cpp"),
+            Object(NonMatching, "realgraph/realfont/fontdraw.cpp"),
             Object(NonMatching, "realgraph/realfont/fontdrawf.cpp"),
             Object(NonMatching, "realgraph/realfont/fontdriver.cpp"),
             Object(NonMatching, "realgraph/realfont/fontinit.cpp"),
+            Object(NonMatching, "realgraph/realfont/fontkern.cpp"),
         ],
     ),
     RealgraphLib(

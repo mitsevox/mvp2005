@@ -33,6 +33,13 @@ struct FONTCHAR {
     short advancex;
 };
 
+// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0x27674.
+struct FONTKERN {
+    unsigned short previouscode;
+    signed char kernvalue;
+    unsigned char code;
+};
+
 // Retail libmatd.a DWARF, InstanceCrowd.o .debug 0x27CA2.
 struct FONTCHARBUF {
     const FONTCHAR* ch;
@@ -69,6 +76,7 @@ extern "C" {
     FONT* FONT_create(FONT* font);
     void FONT_destroy(FONT* font);
     void FONT_drawtexta(FONT* font, float x, float y, const char* text);
+    int FONT_getkern(const FONT* font, const FONTCHAR* ch, int previouscode);
 }
 
 #endif

@@ -465,6 +465,9 @@ realgraph/realfont/fontchar.cpp:
 realgraph/realfont/fontcreate.cpp:
 	.text       start:0x803EB2EC end:0x803EB364
 
+realgraph/realfont/fontdraw.cpp:
+	.text       start:0x803EB364 end:0x803EB454
+
 realgraph/realfont/fontdrawf.cpp:
 	.text       start:0x803EB454 end:0x803EB520
 
@@ -473,6 +476,9 @@ realgraph/realfont/fontdriver.cpp:
 
 realgraph/realfont/fontinit.cpp:
 	.text       start:0x803EB560 end:0x803EB5E4
+
+realgraph/realfont/fontkern.cpp:
+	.text       start:0x803EB5E4 end:0x803EB6F4
 
 realgraph/realshape/creates.cpp:
 	.text       start:0x803EB6F8 end:0x803EBC70
