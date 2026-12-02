@@ -14,6 +14,7 @@ typedef struct {
 } QUANTIZER;
 
 void VP6_BuildQuantIndex_Generic(QUANTIZER *quantizer);
+void VP6_DeleteQuantizer(QUANTIZER **quantizer);
 extern void (*VP6_BuildQuantIndex)(QUANTIZER *);
 
 #endif

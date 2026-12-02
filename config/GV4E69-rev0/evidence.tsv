@@ -3779,11 +3779,9 @@ field	-	-	POSTPROC_INSTANCE::fragmentInfo	inferred	-	-	T3 (E6). +0x18, loaded at
 field	-	-	POSTPROC_INSTANCE::fragmentInfoStride	inferred	-	-	T3 (E6). +0x1C, multiplied by the fragment index at 0x803962F4 before the byte fetch; stride in bytes.
 field	-	-	POSTPROC_INSTANCE::codedMask	inferred	-	-	T3 (E6). +0x20, the word ANDed with the fragment byte at 0x80396300.
 field	-	-	POSTPROC_INSTANCE::fragmentQIndex	inferred	-	-	T3 (E6). +0x24, pointer used by the per-fragment word store at 0x80396308–0x8039630C.
-field	-	-	POSTPROC_INSTANCE::unknown_28	inferred	-	-	T3 (E6). 0x28..0x6B precedes the mode at +0x6C; the submitted functions do not access it.
 field	-	-	POSTPROC_INSTANCE::interlaced	inferred	-	-	T3 (E6). +0x6C, set at 0x803962BC, gated before deinterlacing at 0x803966AC.
 field	-	-	POSTPROC_INSTANCE::unknown_70	inferred	-	-	T3 (E6). 0x70..0x8B precedes the fragment count at +0x8C; the submitted functions do not access it.
 field	-	-	POSTPROC_INSTANCE::fragmentCount	inferred	-	-	T3 (E6). +0x8C is the unsigned loop bound at 0x803962E0 and 0x8039631C. Produced from luma and chroma fragment counts at 0x803961D0–0x803961E0.
-field	-	-	POSTPROC_INSTANCE::unknown_90	inferred	-	-	T3 (E6). 0x90..0xBF precedes the filter controls; the submitted functions do not access it.
 field	-	-	POSTPROC_INSTANCE::deInterlace	inferred	-	-	T3 (E6). +0xC0, written by SetDeInterlaceMode and checked at 0x803966B8.
 field	-	-	POSTPROC_INSTANCE::addNoise	inferred	-	-	T3 (E6). +0xC4, written by SetAddNoiseMode and defaulted to 1 at 0x80396254–0x8039625C.
 name	0x80396B50	-	VP6_BuildQuantIndex_Generic	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E4268+0x3C; the aligned retail body confirms the role. Selects the linear scan-order table and inverts the 64-entry zigzag order into byte positions.
@@ -4347,3 +4345,231 @@ external	0x803AB13C	-	SNDSTRM_createtap declaration in include/snd/sndo.h	inferr
 external	0x803AB4E0	-	SNDSTRM_overheadtap declaration in include/snd/sndo.h	inferred	-	-	T3 (E6). 0x8038E580-0x8038E588 supplies the two signed request/chunk limits, scaled internally at 0x803AB4F4 and 0x803AB50C. The byte result is saved in r30 and passed to both allocator and tap creation.
 external	0x803AB5C8	-	SNDSTRM_queuerequestid declaration in include/snd/sndo.h	inferred	-	-	T3 (E6). The prototype agrees with the existing named definition in src/snd/sstqreqi.c. STREAMREQUESTID is int in src/snd/cmn/sndcmn.h. 0x8038E5E0-0x8038E5F0 forwards the tap handle, signed hold value and original file stream request ID.
 external	0x804005DC	-	DEBUG_break declaration in src/realcore/realsystem/realsystem.h	inferred	-	-	T3 (E6). Matches the existing extern C definition in src/realcore/realsystem/debugger.cpp. The audio constructor calls it without arguments before returning on the uninitialized sound path at 0x8038E55C.
+name	0x80395A94	-	VP6_DeleteTmpBuffers	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E31AC+0xA4. Frees temporary allocations at 0x80395AB4–0x80395AF4 and nulls their original and aligned slots at 0x80395AFC–0x80395B20.
+function	0x80395A94	0x80395B38	VP6_DeleteTmpBuffers	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E31AC+0xA4 agrees with the existing retail entry and 0xA4-byte extent in the aligned text object. Frees temporary allocations at 0x80395AB4–0x80395AF4 and nulls their original and aligned slots at 0x80395AFC–0x80395B20.
+type	0x80395A94	-	VP6_DeleteTmpBuffers signature	inferred	-	-	T3 (E6). r3 is the playback instance; the five pointers forwarded to duck_free and ten null stores consume its state, with no return value.
+name	-	-	VP6_DeleteTmpBuffers::pbi	inferred	-	-	T3 (E6). 0x80395A94: Decoder instance owning the temporary storage.
+name	0x80395B38	-	VP6_AllocateTmpBuffers	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E3250+0xD0. Starts by deleting old buffers, rounds four successful allocations to 32-byte alignment, and deletes the partial set on a failed allocation at 0x80395BE8.
+function	0x80395B38	0x80395C08	VP6_AllocateTmpBuffers	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E3250+0xD0 agrees with the existing retail entry and 0xD0-byte extent in the aligned text object. Starts by deleting old buffers, rounds four successful allocations to 32-byte alignment, and deletes the partial set on a failed allocation at 0x80395BE8.
+type	0x80395B38	-	VP6_AllocateTmpBuffers signature	inferred	-	-	T3 (E6). r3 is the same playback instance passed to deletion and accessed by the allocation stores; r3 returns zero on failure or one on success at 0x80395BF0 and 0x80395BDC.
+name	-	-	VP6_AllocateTmpBuffers::pbi	inferred	-	-	T3 (E6). 0x80395B38: Decoder instance receiving the temporary storage.
+name	0x80395C08	-	VP6_DeletePBInstance	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E3320+0x60. The playback stop path at 0x80397A94 calls it to release the decoder. It calls the scratch, quantizer and postprocessor releases before freeing the instance.
+function	0x80395C08	0x80395C68	VP6_DeletePBInstance	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E3320+0x60 agrees with the existing retail entry and 0x60-byte extent in the aligned text object. The playback stop path at 0x80397A94 calls it to release the decoder. It calls the scratch, quantizer and postprocessor releases before freeing the instance.
+type	0x80395C08	-	VP6_DeletePBInstance signature	inferred	-	-	T3 (E6). The load at 0x80395C1C and store at 0x80395C50 establish the owning pointer slot in r3. The instance's quantizer and postprocessor slots are passed by address. No return value is consumed by callers.
+name	-	-	VP6_DeletePBInstance::pbi	inferred	-	-	T3 (E6). 0x80395C08: Owning slot cleared once playback state has been released.
+name	0x80395E14	-	VP6_VPDeInitLibrary	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E352C+0x4. The final word of pb_globals.c at 0x80395E14 is the bare return called by the RCMP teardown at 0x8038EF48.
+function	0x80395E14	0x80395E18	VP6_VPDeInitLibrary	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E352C+0x4 agrees with the existing retail entry and 0x4-byte extent in the aligned text object. The final word of pb_globals.c at 0x80395E14 is the bare return called by the RCMP teardown at 0x8038EF48.
+type	0x80395E14	-	VP6_VPDeInitLibrary signature	inferred	-	-	T3 (E6). 0x8038EF48 calls the shutdown hook without setting arguments or using a result. The target body is a bare return.
+name	0x80395F00	-	DeletePostProcBuffers	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E3618+0xBC. Frees six saved allocations and clears their aligned views at 0x80395F10–0x80395FA4.
+function	0x80395F00	0x80395FBC	DeletePostProcBuffers	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E3618+0xBC agrees with the existing retail entry and 0xBC-byte extent in the aligned text object. Frees six saved allocations and clears their aligned views at 0x80395F10–0x80395FA4.
+type	0x80395F00	-	DeletePostProcBuffers signature	inferred	-	-	T3 (E6). r3 is the instance containing the frame, filter and fragment allocations. Its addresses are passed to duck_free and cleared without a scalar result.
+name	-	-	DeletePostProcBuffers::postProc	inferred	-	-	T3 (E6). 0x80395F00: Instance whose frame, filter tables and fragment arrays are released.
+name	0x80395FBC	-	AllocatePostProcBuffers	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E36D4+0x158. 0x80395FD0 clears prior storage. The six allocations up to 0x803960D0 retain both original and rounded-up addresses.
+function	0x80395FBC	0x80396114	AllocatePostProcBuffers	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E36D4+0x158 agrees with the existing retail entry and 0x158-byte extent in the aligned text object. 0x80395FD0 clears prior storage. The six allocations up to 0x803960D0 retain both original and rounded-up addresses.
+type	0x80395FBC	-	AllocatePostProcBuffers signature	inferred	-	-	T3 (E6). r3 supplies the instance, and r3 returns one at 0x803960E8 on success or zero at 0x803960FC after freeing any buffers allocated before a failure.
+name	-	-	AllocatePostProcBuffers::postProc	inferred	-	-	T3 (E6). 0x80395FBC: Instance receiving storage sized for the configured frame and fragment count.
+name	-	-	AllocatePostProcBuffers::ySize	inferred	-	-	T3 (E6). 0x80395FBC: Padded luma plane size in bytes before adding the chroma storage.
+name	0x80396274	-	DeletePostProcInstance	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E398C+0x48. The aligned 0x48-byte body calls DeletePostProcBuffers at 0x80396294, frees the postprocessor, and clears the caller's slot.
+function	0x80396274	0x803962BC	DeletePostProcInstance	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E398C+0x48 agrees with the existing retail entry and 0x48-byte extent in the aligned text object. The aligned 0x48-byte body calls DeletePostProcBuffers at 0x80396294, frees the postprocessor, and clears the caller's slot.
+type	0x80396274	-	DeletePostProcInstance signature	inferred	-	-	T3 (E6). r3 is the owning instance pointer slot, loaded at 0x80396288 and cleared at 0x803962A4. No scalar result is produced by the wrapper.
+name	-	-	DeletePostProcInstance::postProc	inferred	-	-	T3 (E6). 0x80396274: Address of the caller's postprocessor pointer.
+name	0x80397AB0	-	ClearSysState_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5170+0x4. The first word of the fully aligned vputil.c object is a return. 0x80398588–0x803985B8 installs this address as a state-reset callback.
+function	0x80397AB0	0x80397AB4	ClearSysState_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5170+0x4 agrees with the existing retail entry and 0x4-byte extent in the aligned text object. The first word of the fully aligned vputil.c object is a return. 0x80398588–0x803985B8 installs this address as a state-reset callback.
+type	0x80397AB0	-	ClearSysState_C signature	inferred	-	-	T3 (E6). The function reads no arguments and has no result. Initialization installs it in the ClearSysState slot at 0x803985B8.
+name	0x80397AB4	-	AverageBlock_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5174+0xBC. The eight-iteration loop at 0x80397ABC–0x80397B68 reads eight sample pairs per row and stores each truncated mean.
+function	0x80397AB4	0x80397B70	AverageBlock_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5174+0xBC agrees with the existing retail entry and 0xBC-byte extent in the aligned text object. The eight-iteration loop at 0x80397ABC–0x80397B68 reads eight sample pairs per row and stores each truncated mean.
+type	0x80397AB4	-	AverageBlock_C signature	inferred	-	-	T3 (E6). r3 and r4 are byte inputs with the shared signed byte pitch in r6, and r5 is a contiguous halfword output. Signed input promotion and arithmetic shift produce a nonnegative mean representable as a short.
+name	-	-	AverageBlock_C::first	inferred	-	-	T3 (E6). 0x80397AB4: First reference picture's byte block.
+name	-	-	AverageBlock_C::second	inferred	-	-	T3 (E6). 0x80397AB4: Second reference picture's byte block.
+name	-	-	AverageBlock_C::average	inferred	-	-	T3 (E6). 0x80397AB4: Contiguous halfword output predictor.
+name	-	-	AverageBlock_C::pitch	inferred	-	-	T3 (E6). 0x80397AB4: Shared byte stride of both reference blocks.
+name	-	-	AverageBlock_C::row	inferred	-	-	T3 (E6). 0x80397AB4: Row index in the eight-row predictor.
+name	0x80397B70	-	SubtractBlock_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5230+0x9C. 0x80397B7C–0x80397C04 performs eight byte-minus-halfword differences on each of eight rows in place.
+function	0x80397B70	0x80397C0C	SubtractBlock_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5230+0x9C agrees with the existing retail entry and 0x9C-byte extent in the aligned text object. 0x80397B7C–0x80397C04 performs eight byte-minus-halfword differences on each of eight rows in place.
+type	0x80397B70	-	SubtractBlock_C signature	inferred	-	-	T3 (E6). Byte source r3 advances by r5 and r4 is a packed halfword array used both as input and output. Subtracting its contents from the bytes yields signed residuals; stores keep the low halfword.
+name	-	-	SubtractBlock_C::source	inferred	-	-	T3 (E6). 0x80397B70: Byte samples from the input block.
+name	-	-	SubtractBlock_C::difference	inferred	-	-	T3 (E6). 0x80397B70: Packed predictor overwritten with the residuals.
+name	-	-	SubtractBlock_C::pitch	inferred	-	-	T3 (E6). 0x80397B70: Byte stride of the input picture.
+name	-	-	SubtractBlock_C::row	inferred	-	-	T3 (E6). 0x80397B70: Row index in the eight-row block.
+name	0x80397C0C	-	CopyBlock_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E52CC+0x28. Starts at the +0x15C slot of the fully aligned vputil.c object. Copies two words per row for eight rows at 0x80397C14–0x80397C2C and is installed at 0x803985D8.
+function	0x80397C0C	0x80397C34	CopyBlock_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E52CC+0x28 agrees with the existing retail entry and 0x28-byte extent in the aligned text object. Starts at the +0x15C slot of the fully aligned vputil.c object. Copies two words per row for eight rows at 0x80397C14–0x80397C2C and is installed at 0x803985D8.
+type	0x80397C0C	-	CopyBlock_C signature	inferred	-	-	T3 (E6). r3 and r4 are byte-addressed planes advanced by the shared r5 byte stride. Word loads and stores at offsets 0 and 4 in each row establish the aligned transfer contract and justify the word views.
+name	-	-	CopyBlock_C::source	inferred	-	-	T3 (E6). 0x80397C0C: Read-only block bytes with word-aligned rows.
+name	-	-	CopyBlock_C::dest	inferred	-	-	T3 (E6). 0x80397C0C: Destination block with word-aligned rows.
+name	-	-	CopyBlock_C::pitch	inferred	-	-	T3 (E6). 0x80397C0C: Shared row stride in bytes.
+name	-	-	CopyBlock_C::row	inferred	-	-	T3 (E6). 0x80397C0C: Row index in the eight-row transfer.
+name	0x80397C34	-	Copy12x12_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E52F4+0x78. The loop at 0x80397C3C–0x80397CA4 copies twelve bytes on each of twelve rows. 0x803985DC installs it in the Copy12x12 slot used by prediction setup at 0x803A4178.
+function	0x80397C34	0x80397CAC	Copy12x12_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E52F4+0x78 agrees with the existing retail entry and 0x78-byte extent in the aligned text object. The loop at 0x80397C3C–0x80397CA4 copies twelve bytes on each of twelve rows. 0x803985DC installs it in the Copy12x12 slot used by prediction setup at 0x803A4178.
+type	0x80397C34	-	Copy12x12_C signature	inferred	-	-	T3 (E6). r3 and r4 are read-only and writable byte buffers respectively, advanced by their distinct r5 and r6 strides.
+name	-	-	Copy12x12_C::source	inferred	-	-	T3 (E6). 0x80397C34: Reference picture bytes around the prediction block.
+name	-	-	Copy12x12_C::dest	inferred	-	-	T3 (E6). 0x80397C34: Writable work area for the sample copy.
+name	-	-	Copy12x12_C::srcPitch	inferred	-	-	T3 (E6). 0x80397C34: Reference stride in bytes.
+name	-	-	Copy12x12_C::dstPitch	inferred	-	-	T3 (E6). 0x80397C34: Work-area stride in bytes.
+name	-	-	Copy12x12_C::row	inferred	-	-	T3 (E6). 0x80397C34: Row index in the twelve-row transfer.
+name	0x80397CAC	-	InitVPUtil	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E536C+0x24. The +0x1FC slot of the fully aligned vputil.c object calls fillidctconstants at 0x80397CB8 and the platform callback initializer at 0x80397CBC.
+function	0x80397CAC	0x80397CD0	InitVPUtil	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E536C+0x24 agrees with the existing retail entry and 0x24-byte extent in the aligned text object. The +0x1FC slot of the fully aligned vputil.c object calls fillidctconstants at 0x80397CB8 and the platform callback initializer at 0x80397CBC.
+type	0x80397CAC	-	InitVPUtil signature	inferred	-	-	T3 (E6). The library init call at 0x80395E00 supplies no argument or uses a result. The body calls the two setup functions without using return values.
+name	0x8039800C	-	FilterBlock2dBil_FirstPass	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E56CC+0x9C. Aligned vputil.c routine called at 0x80398200. The inner loop at 0x8039804C–0x80398084 sums two weighted samples, rounds by 64 and shifts by seven before storing words.
+function	0x8039800C	0x803980A8	FilterBlock2dBil_FirstPass	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E56CC+0x9C agrees with the existing retail entry and 0x9C-byte extent in the aligned text object. Aligned vputil.c routine called at 0x80398200. The inner loop at 0x8039804C–0x80398084 sums two weighted samples, rounds by 64 and shifts by seven before storing words.
+type	0x8039800C	-	FilterBlock2dBil_FirstPass signature	inferred	-	-	T3 (E6). r3 reads bytes, r4 writes words, r5 and r6 supply row stride and second-tap displacement in source samples, r7 and r8 are unsigned height and width loop limits, and r9 supplies the two signed 32-bit coefficients. The body writes destination rows and returns no scalar.
+name	-	-	FilterBlock2dBil_FirstPass::source	inferred	-	-	T3 (E6). 0x8039800C: Input bytes for each filter pass, advanced one sample per output.
+name	-	-	FilterBlock2dBil_FirstPass::dest	inferred	-	-	T3 (E6). 0x8039800C: Packed output of words.
+name	-	-	FilterBlock2dBil_FirstPass::pitch	inferred	-	-	T3 (E6). 0x8039800C: Row stride in source samples.
+name	-	-	FilterBlock2dBil_FirstPass::step	inferred	-	-	T3 (E6). 0x8039800C: Displacement to the second tap in source samples.
+name	-	-	FilterBlock2dBil_FirstPass::height	inferred	-	-	T3 (E6). 0x8039800C: Output rows.
+name	-	-	FilterBlock2dBil_FirstPass::width	inferred	-	-	T3 (E6). 0x8039800C: Output columns.
+name	-	-	FilterBlock2dBil_FirstPass::filter	inferred	-	-	T3 (E6). 0x8039800C: Pair of fixed-point tap weights.
+name	-	-	FilterBlock2dBil_FirstPass::y	inferred	-	-	T3 (E6). 0x8039800C: Current output row.
+name	-	-	FilterBlock2dBil_FirstPass::x	inferred	-	-	T3 (E6). 0x8039800C: Current output column.
+name	0x803980A8	-	FilterBlock1dBil_8	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5768+0x90. Aligned vputil.c routine called at 0x803982AC. The inner loop at 0x803980E0–0x80398114 sums two weighted samples, rounds by 64 and shifts by seven before storing bytes.
+function	0x803980A8	0x80398138	FilterBlock1dBil_8	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5768+0x90 agrees with the existing retail entry and 0x90-byte extent in the aligned text object. Aligned vputil.c routine called at 0x803982AC. The inner loop at 0x803980E0–0x80398114 sums two weighted samples, rounds by 64 and shifts by seven before storing bytes.
+type	0x803980A8	-	FilterBlock1dBil_8 signature	inferred	-	-	T3 (E6). r3 reads bytes, r4 writes bytes, r5 and r6 supply row stride and second-tap displacement in source samples, r7 and r8 are unsigned height and width loop limits, and r9 supplies the two signed 32-bit coefficients. The body writes destination rows and returns no scalar.
+name	-	-	FilterBlock1dBil_8::source	inferred	-	-	T3 (E6). 0x803980A8: Input bytes for each filter pass, advanced one sample per output.
+name	-	-	FilterBlock1dBil_8::dest	inferred	-	-	T3 (E6). 0x803980A8: Packed output of bytes.
+name	-	-	FilterBlock1dBil_8::pitch	inferred	-	-	T3 (E6). 0x803980A8: Row stride in source samples.
+name	-	-	FilterBlock1dBil_8::step	inferred	-	-	T3 (E6). 0x803980A8: Displacement to the second tap in source samples.
+name	-	-	FilterBlock1dBil_8::height	inferred	-	-	T3 (E6). 0x803980A8: Output rows.
+name	-	-	FilterBlock1dBil_8::width	inferred	-	-	T3 (E6). 0x803980A8: Output columns.
+name	-	-	FilterBlock1dBil_8::filter	inferred	-	-	T3 (E6). 0x803980A8: Pair of fixed-point tap weights.
+name	-	-	FilterBlock1dBil_8::y	inferred	-	-	T3 (E6). 0x803980A8: Current output row.
+name	-	-	FilterBlock1dBil_8::x	inferred	-	-	T3 (E6). 0x803980A8: Current output column.
+name	0x80398138	-	FilterBlock2dBil_SecondPass_8	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E57F8+0x98. Aligned vputil.c routine called at 0x80398220. The inner loop at 0x80398178–0x803981AC sums two weighted samples, rounds by 64 and shifts by seven before storing bytes.
+function	0x80398138	0x803981D0	FilterBlock2dBil_SecondPass_8	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E57F8+0x98 agrees with the existing retail entry and 0x98-byte extent in the aligned text object. Aligned vputil.c routine called at 0x80398220. The inner loop at 0x80398178–0x803981AC sums two weighted samples, rounds by 64 and shifts by seven before storing bytes.
+type	0x80398138	-	FilterBlock2dBil_SecondPass_8 signature	inferred	-	-	T3 (E6). r3 reads words, r4 writes bytes, r5 and r6 supply row stride and second-tap displacement in source samples, r7 and r8 are unsigned height and width loop limits, and r9 supplies the two signed 32-bit coefficients. The body writes destination rows and returns no scalar.
+name	-	-	FilterBlock2dBil_SecondPass_8::source	inferred	-	-	T3 (E6). 0x80398138: Input words for each filter pass, advanced one sample per output.
+name	-	-	FilterBlock2dBil_SecondPass_8::dest	inferred	-	-	T3 (E6). 0x80398138: Packed output of bytes.
+name	-	-	FilterBlock2dBil_SecondPass_8::pitch	inferred	-	-	T3 (E6). 0x80398138: Row stride in source samples.
+name	-	-	FilterBlock2dBil_SecondPass_8::step	inferred	-	-	T3 (E6). 0x80398138: Displacement to the second tap in source samples.
+name	-	-	FilterBlock2dBil_SecondPass_8::height	inferred	-	-	T3 (E6). 0x80398138: Output rows.
+name	-	-	FilterBlock2dBil_SecondPass_8::width	inferred	-	-	T3 (E6). 0x80398138: Output columns.
+name	-	-	FilterBlock2dBil_SecondPass_8::filter	inferred	-	-	T3 (E6). 0x80398138: Pair of fixed-point tap weights.
+name	-	-	FilterBlock2dBil_SecondPass_8::y	inferred	-	-	T3 (E6). 0x80398138: Current output row.
+name	-	-	FilterBlock2dBil_SecondPass_8::x	inferred	-	-	T3 (E6). 0x80398138: Current output column.
+name	0x80398498	-	UtilMachineSpecificConfig	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5B58+0x15C. The map places this function immediately after fillidctconstants. Retail 0x80398558–0x803985E4 publishes the operation addresses.
+function	0x80398498	0x803985F4	UtilMachineSpecificConfig	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E5B58+0x15C agrees with the existing retail entry and 0x15C-byte extent in the aligned text object. The map places this function immediately after fillidctconstants. Retail 0x80398558–0x803985E4 publishes the operation addresses.
+external	0x80398498	-	UtilMachineSpecificConfig linkage	inferred	-	-	T3 (E6). The 0x80397CBC call after fillidctconstants passes no arguments. The target writes the decoder's inverse-transform and block-operation dispatch slots and does not return a result.
+name	0x8039D058	-	CFastDeInterlace	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E63B4+0xC8. The sole function of the aligned DeInterlace.c object preserves the first and last lines via calls at 0x8039D088 and 0x8039D108 and uses 1:2:1 blending for the inside lines.
+function	0x8039D058	0x8039D120	CFastDeInterlace	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803E63B4+0xC8 agrees with the existing retail entry and 0xC8-byte extent in the aligned text object. The sole function of the aligned DeInterlace.c object preserves the first and last lines via calls at 0x8039D088 and 0x8039D108 and uses 1:2:1 blending for the inside lines.
+type	0x8039D058	-	CFastDeInterlace signature	inferred	-	-	T3 (E6). r3 and r4 are source and writable frame bytes, r5 and r6 are signed width and height from the row loop comparisons, and r7 is the shared byte stride. Both memcpy calls take the width as their size.
+name	-	-	CFastDeInterlace::source	inferred	-	-	T3 (E6). 0x8039D058: Input picture or plane whose interior lines are filtered.
+name	-	-	CFastDeInterlace::dest	inferred	-	-	T3 (E6). 0x8039D058: Output picture or plane.
+name	-	-	CFastDeInterlace::width	inferred	-	-	T3 (E6). 0x8039D058: Valid bytes on each line.
+name	-	-	CFastDeInterlace::height	inferred	-	-	T3 (E6). 0x8039D058: Picture height in lines.
+name	-	-	CFastDeInterlace::pitch	inferred	-	-	T3 (E6). 0x8039D058: Shared byte stride of the input and output.
+name	-	-	CFastDeInterlace::x	inferred	-	-	T3 (E6). 0x8039D058: Current column.
+name	-	-	CFastDeInterlace::y	inferred	-	-	T3 (E6). 0x8039D058: Current interior line.
+name	-	-	CFastDeInterlace::above	inferred	-	-	T3 (E6). 0x8039D058: Input line immediately before the current one.
+name	-	-	CFastDeInterlace::below	inferred	-	-	T3 (E6). 0x8039D058: Following input line.
+name	0x8039FE10	-	SatUnsigned8	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED150+0x15C. The loop at 0x8039FE1C–0x8039FF64 saturates signed halfwords to bytes on eight rows.
+function	0x8039FE10	0x8039FF6C	SatUnsigned8	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED150+0x15C agrees with the existing retail entry and 0x15C-byte extent in the aligned text object. The loop at 0x8039FE1C–0x8039FF64 saturates signed halfwords to bytes on eight rows.
+type	0x8039FE10	-	SatUnsigned8 signature	inferred	-	-	T3 (E6). r3 is a byte output and r4 is a signed halfword input. r5 strides the output in bytes and r6 is doubled before stepping the input in halfwords.
+name	-	-	SatUnsigned8::dest	inferred	-	-	T3 (E6). 0x8039FE10: Destination byte block.
+name	-	-	SatUnsigned8::source	inferred	-	-	T3 (E6). 0x8039FE10: Signed reconstruction values.
+name	-	-	SatUnsigned8::destPitch	inferred	-	-	T3 (E6). 0x8039FE10: Destination row stride in bytes.
+name	-	-	SatUnsigned8::srcPitch	inferred	-	-	T3 (E6). 0x8039FE10: Source row stride in halfwords.
+name	-	-	SatUnsigned8::row	inferred	-	-	T3 (E6). 0x8039FE10: Row index in the eight-row block.
+name	0x8039FF6C	-	ScalarReconInterHalfPixel2	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED2AC+0x134. The loop at 0x8039FF8C–0x803A007C adds halfword residuals to the truncated mean of byte predictions. The final call at 0x803A008C saturates the packed scratch block into the frame.
+function	0x8039FF6C	0x803A00A0	ScalarReconInterHalfPixel2	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED2AC+0x134 agrees with the existing retail entry and 0x134-byte extent in the aligned text object. The loop at 0x8039FF8C–0x803A007C adds halfword residuals to the truncated mean of byte predictions. The final call at 0x803A008C saturates the packed scratch block into the frame.
+type	0x8039FF6C	-	ScalarReconInterHalfPixel2 signature	inferred	-	-	T3 (E6). r3 and r7 are halfword scratch output and residual input, r4 is the byte frame output, r5 and r6 are two byte predictors, and r8 is their shared picture stride.
+name	-	-	ScalarReconInterHalfPixel2::block	inferred	-	-	T3 (E6). 0x8039FF6C: Base of the caller's 8x8 reconstruction scratch area.
+name	-	-	ScalarReconInterHalfPixel2::dest	inferred	-	-	T3 (E6). 0x8039FF6C: Writable block in the output picture.
+name	-	-	ScalarReconInterHalfPixel2::first	inferred	-	-	T3 (E6). 0x8039FF6C: First byte reference block.
+name	-	-	ScalarReconInterHalfPixel2::second	inferred	-	-	T3 (E6). 0x8039FF6C: Second byte reference block.
+name	-	-	ScalarReconInterHalfPixel2::residue	inferred	-	-	T3 (E6). 0x8039FF6C: Contiguous signed residuals.
+name	-	-	ScalarReconInterHalfPixel2::pitch	inferred	-	-	T3 (E6). 0x8039FF6C: Shared byte stride of the reference and output picture.
+name	-	-	ScalarReconInterHalfPixel2::row	inferred	-	-	T3 (E6). 0x8039FF6C: Row index in the eight-row block.
+name	-	-	ScalarReconInterHalfPixel2::recon	inferred	-	-	T3 (E6). 0x8039FF6C: Cursor into the unsaturated reconstruction scratch block.
+name	0x803A01D4	-	VerticalBand_4_5_Scale_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED514+0xB4. Callback address materialized at 0x803983E0. Per column, the code applies the 4:5 interpolation weights through row 4. Its last interpolation uses row 5 from the following band.
+function	0x803A01D4	0x803A0288	VerticalBand_4_5_Scale_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED514+0xB4 agrees with the existing retail entry and 0xB4-byte extent in the aligned text object. Callback address materialized at 0x803983E0. Per column, the code applies the 4:5 interpolation weights through row 4. Its last interpolation uses row 5 from the following band.
+type	0x803A01D4	-	VerticalBand_4_5_Scale_C signature	inferred	-	-	T3 (E6). r3 is the read-write byte band, r4 is its row stride in bytes, and r5 supplies the unsigned column count used by the loop comparison.
+name	-	-	VerticalBand_4_5_Scale_C::band	inferred	-	-	T3 (E6). 0x803A01D4: In-place work band of picture lines.
+name	-	-	VerticalBand_4_5_Scale_C::pitch	inferred	-	-	T3 (E6). 0x803A01D4: Distance between rows in bytes.
+name	-	-	VerticalBand_4_5_Scale_C::width	inferred	-	-	T3 (E6). 0x803A01D4: Number of columns in this band.
+name	-	-	VerticalBand_4_5_Scale_C::i	inferred	-	-	T3 (E6). 0x803A01D4: Column counter.
+name	-	-	VerticalBand_4_5_Scale_C::a	inferred	-	-	T3 (E6). 0x803A01D4: Input pixel originally at row 0 of the band.
+name	-	-	VerticalBand_4_5_Scale_C::b	inferred	-	-	T3 (E6). 0x803A01D4: Input pixel originally at row 1 of the band.
+name	-	-	VerticalBand_4_5_Scale_C::c	inferred	-	-	T3 (E6). 0x803A01D4: Input pixel originally at row 2 of the band.
+name	-	-	VerticalBand_4_5_Scale_C::d	inferred	-	-	T3 (E6). 0x803A01D4: Input pixel originally at row 3 of the band.
+name	-	-	VerticalBand_4_5_Scale_C::e	inferred	-	-	T3 (E6). 0x803A01D4: Input pixel originally at row 5 of the band.
+name	0x803A0288	-	LastVerticalBand_4_5_Scale_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED5C8+0x88. Callback address materialized at 0x803983E4. Per column, the code applies the 4:5 interpolation weights through row 4. It repeats the bottom sample on row 4.
+function	0x803A0288	0x803A0310	LastVerticalBand_4_5_Scale_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED5C8+0x88 agrees with the existing retail entry and 0x88-byte extent in the aligned text object. Callback address materialized at 0x803983E4. Per column, the code applies the 4:5 interpolation weights through row 4. It repeats the bottom sample on row 4.
+type	0x803A0288	-	LastVerticalBand_4_5_Scale_C signature	inferred	-	-	T3 (E6). r3 is the read-write byte band, r4 is its row stride in bytes, and r5 supplies the unsigned column count used by the loop comparison.
+name	-	-	LastVerticalBand_4_5_Scale_C::band	inferred	-	-	T3 (E6). 0x803A0288: In-place work band of picture lines.
+name	-	-	LastVerticalBand_4_5_Scale_C::pitch	inferred	-	-	T3 (E6). 0x803A0288: Distance between rows in bytes.
+name	-	-	LastVerticalBand_4_5_Scale_C::width	inferred	-	-	T3 (E6). 0x803A0288: Number of columns in this band.
+name	-	-	LastVerticalBand_4_5_Scale_C::i	inferred	-	-	T3 (E6). 0x803A0288: Column counter.
+name	-	-	LastVerticalBand_4_5_Scale_C::a	inferred	-	-	T3 (E6). 0x803A0288: Input pixel originally at row 0 of the band.
+name	-	-	LastVerticalBand_4_5_Scale_C::b	inferred	-	-	T3 (E6). 0x803A0288: Input pixel originally at row 1 of the band.
+name	-	-	LastVerticalBand_4_5_Scale_C::c	inferred	-	-	T3 (E6). 0x803A0288: Input pixel originally at row 2 of the band.
+name	-	-	LastVerticalBand_4_5_Scale_C::d	inferred	-	-	T3 (E6). 0x803A0288: Input pixel originally at row 3 of the band.
+name	0x803A0408	-	VerticalBand_3_5_Scale_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED748+0xB4. Callback address materialized at 0x803983D4. Per column, the code applies the 3:5 interpolation weights through row 4. Its last interpolation uses row 5 from the following band.
+function	0x803A0408	0x803A04BC	VerticalBand_3_5_Scale_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED748+0xB4 agrees with the existing retail entry and 0xB4-byte extent in the aligned text object. Callback address materialized at 0x803983D4. Per column, the code applies the 3:5 interpolation weights through row 4. Its last interpolation uses row 5 from the following band.
+type	0x803A0408	-	VerticalBand_3_5_Scale_C signature	inferred	-	-	T3 (E6). r3 is the read-write byte band, r4 is its row stride in bytes, and r5 supplies the unsigned column count used by the loop comparison.
+name	-	-	VerticalBand_3_5_Scale_C::band	inferred	-	-	T3 (E6). 0x803A0408: In-place work band of picture lines.
+name	-	-	VerticalBand_3_5_Scale_C::pitch	inferred	-	-	T3 (E6). 0x803A0408: Distance between rows in bytes.
+name	-	-	VerticalBand_3_5_Scale_C::width	inferred	-	-	T3 (E6). 0x803A0408: Number of columns in this band.
+name	-	-	VerticalBand_3_5_Scale_C::i	inferred	-	-	T3 (E6). 0x803A0408: Column counter.
+name	-	-	VerticalBand_3_5_Scale_C::a	inferred	-	-	T3 (E6). 0x803A0408: Input pixel originally at row 0 of the band.
+name	-	-	VerticalBand_3_5_Scale_C::b	inferred	-	-	T3 (E6). 0x803A0408: Input pixel originally at row 1 of the band.
+name	-	-	VerticalBand_3_5_Scale_C::c	inferred	-	-	T3 (E6). 0x803A0408: Input pixel originally at row 2 of the band.
+name	-	-	VerticalBand_3_5_Scale_C::d	inferred	-	-	T3 (E6). 0x803A0408: Input pixel originally at row 5 of the band.
+name	0x803A04BC	-	LastVerticalBand_3_5_Scale_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED7FC+0x98. Callback address materialized at 0x803983D8. Per column, the code applies the 3:5 interpolation weights through row 4. It repeats the bottom sample on row 4.
+function	0x803A04BC	0x803A0554	LastVerticalBand_3_5_Scale_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324), 0x803ED7FC+0x98 agrees with the existing retail entry and 0x98-byte extent in the aligned text object. Callback address materialized at 0x803983D8. Per column, the code applies the 3:5 interpolation weights through row 4. It repeats the bottom sample on row 4.
+type	0x803A04BC	-	LastVerticalBand_3_5_Scale_C signature	inferred	-	-	T3 (E6). r3 is the read-write byte band, r4 is its row stride in bytes, and r5 supplies the unsigned column count used by the loop comparison.
+name	-	-	LastVerticalBand_3_5_Scale_C::band	inferred	-	-	T3 (E6). 0x803A04BC: In-place work band of picture lines.
+name	-	-	LastVerticalBand_3_5_Scale_C::pitch	inferred	-	-	T3 (E6). 0x803A04BC: Distance between rows in bytes.
+name	-	-	LastVerticalBand_3_5_Scale_C::width	inferred	-	-	T3 (E6). 0x803A04BC: Number of columns in this band.
+name	-	-	LastVerticalBand_3_5_Scale_C::i	inferred	-	-	T3 (E6). 0x803A04BC: Column counter.
+name	-	-	LastVerticalBand_3_5_Scale_C::a	inferred	-	-	T3 (E6). 0x803A04BC: Input pixel originally at row 0 of the band.
+name	-	-	LastVerticalBand_3_5_Scale_C::b	inferred	-	-	T3 (E6). 0x803A04BC: Input pixel originally at row 1 of the band.
+name	-	-	LastVerticalBand_3_5_Scale_C::c	inferred	-	-	T3 (E6). 0x803A04BC: Input pixel originally at row 2 of the band.
+type	-	-	PB_INSTANCE	inferred	-	-	T3 (E6). In-progress playback instance from the VP6_CreatePBInstance and VP6_DeletePBInstance pair. 0x80395C94 establishes the complete 0x4954-byte allocation, whereas this declaration covers only the fields accessed through +0x298. The retail DWARF covers render objects and supplies no decoder layout.
+field	-	-	PB_INSTANCE::unknown_000	inferred	-	-	T3 (E6). 0x000..0x13B precedes the quantizer address used at 0x80395C30. These routines use no fields here.
+field	-	-	PB_INSTANCE::quantizer	inferred	-	-	T3 (E6). +0x13C is passed as a QUANTIZER ** to VP6_DeleteQuantizer at 0x80395C30–0x80395C34.
+field	-	-	PB_INSTANCE::unknown_140	inferred	-	-	T3 (E6). 0x140..0x263 falls between the quantizer slot and the first view read or cleared by these routines.
+field	-	-	PB_INSTANCE::unknownBuffer264	inferred	-	-	T3 (E6). +0x264 is cleared at 0x80395AFC. Its precise buffer role is unresolved.
+field	-	-	PB_INSTANCE::unknownBuffer264Allocation	inferred	-	-	T3 (E6). +0x268 is a releasable pointer at 0x80395AE8–0x80395AF4 and is cleared at 0x80395B10. No allocation is assigned to it in the scoped routines.
+field	-	-	PB_INSTANCE::unknown_26c	inferred	-	-	T3 (E6). +0x26C falls between the first freed pointer and the residual view. These routines do not use it.
+field	-	-	PB_INSTANCE::residual	inferred	-	-	T3 (E6). +0x270 is the rounded address recorded at 0x80395B78. The inverse transform writes its halfword residuals via r5 at 0x803A2100–0x803A2108.
+field	-	-	PB_INSTANCE::residualAllocation	inferred	-	-	T3 (E6). +0x274 is set at 0x80395B5C to the original result of the first temporary allocation and passed to duck_free at 0x80395AA8–0x80395AB4.
+field	-	-	PB_INSTANCE::unknown_278	inferred	-	-	T3 (E6). +0x278 falls between the residual allocation and the next aligned view. These routines do not use it.
+field	-	-	PB_INSTANCE::scratchBlock	inferred	-	-	T3 (E6). +0x27C is a 32-byte aligned view set at 0x80395BE0. Its element type and precise use remain unknown.
+field	-	-	PB_INSTANCE::scratchBlockAllocation	inferred	-	-	T3 (E6). +0x280 is assigned the raw 0xA0-byte allocation at 0x80395BC8. The delete path forwards it to duck_free at 0x80395AD8–0x80395AE4.
+field	-	-	PB_INSTANCE::prediction	inferred	-	-	T3 (E6). +0x284 is set to the rounded second allocation at 0x80395B9C and used as the contiguous halfword reconstruction scratch area at 0x803A3174.
+field	-	-	PB_INSTANCE::predictionAllocation	inferred	-	-	T3 (E6). +0x288 is the original second allocation stored at 0x80395B80 and the duck_free argument at 0x80395AC8–0x80395AD4.
+field	-	-	PB_INSTANCE::predictionAreaAllocation	inferred	-	-	T3 (E6). +0x28C is the original allocation paired with the padded prediction area, stored at 0x80395BA4 and freed at 0x80395AB8–0x80395AC4.
+field	-	-	PB_INSTANCE::predictionArea	inferred	-	-	T3 (E6). +0x290 is the rounded 0x100-byte prediction work area set at 0x80395BC0. 0x803A411C and 0x803A4168 pass it as the byte-block destination of Copy12x12.
+field	-	-	PB_INSTANCE::unknown_294	inferred	-	-	T3 (E6). +0x294 falls between the prediction area and the postprocessor pointer. The scoped routines do not address it.
+field	-	-	PB_INSTANCE::postProc	inferred	-	-	T3 (E6). +0x298 is passed as a POSTPROC_INSTANCE ** to DeletePostProcInstance at 0x80395C3C–0x80395C40.
+field	-	-	POSTPROC_INSTANCE::variances	inferred	-	-	T3 (E6). +0x28 is the aligned per-fragment word array allocated at 0x803960A4–0x803960C8, filled by deblock processing and used by the variance thresholds at 0x8039DBD8 and 0x8039DC28.
+field	-	-	POSTPROC_INSTANCE::fragmentBytes	inferred	-	-	T3 (E6). +0x2C is the aligned view of one byte of storage per fragment, allocated from fragmentCount at 0x803960C0–0x803960EC. Its element semantics are unresolved.
+field	-	-	POSTPROC_INSTANCE::unknown_30	inferred	-	-	T3 (E6). +0x30 is between the per-fragment byte buffer and the bounding table view. These routines do not read it.
+field	-	-	POSTPROC_INSTANCE::boundingValues	inferred	-	-	T3 (E6). +0x34 is the aligned view set at 0x80396044. Filter setup at 0x8039F95C reads this pointer and clears 0x800 bytes before filling a centered word table.
+field	-	-	POSTPROC_INSTANCE::unknown_38	inferred	-	-	T3 (E6). +0x38 is between the bounding and deblocking views. These routines do not read it.
+field	-	-	POSTPROC_INSTANCE::deblockValues	inferred	-	-	T3 (E6). +0x3C is the aligned view set at 0x80396070. Deblock setup at 0x80398B50 reads this pointer for its word table.
+field	-	-	POSTPROC_INSTANCE::unknown_40	inferred	-	-	T3 (E6). +0x40 is the initial frame-configuration word, copied by 0x8039611C–0x80396120. These allocation routines do not read it.
+field	-	-	POSTPROC_INSTANCE::height	inferred	-	-	T3 (E6). +0x44 is the luma height, read at 0x80395FDC before adding top and bottom padding. At 0x80396178 and 0x80396188 the same word feeds the block grid height.
+field	-	-	POSTPROC_INSTANCE::unknown_48	inferred	-	-	T3 (E6). 0x48..0x6B lies between the height and interlaced mode. These allocation routines do not read this part of the frame configuration.
+field	-	-	POSTPROC_INSTANCE::unknown_90	inferred	-	-	T3 (E6). 0x90..0x97 lies between the fragment count and the luma pitch. These allocation routines do not read it.
+field	-	-	POSTPROC_INSTANCE::yPitch	inferred	-	-	T3 (E6). +0x98 is the byte width of a padded luma line, loaded at 0x80395FE4 before multiplying by the padded height.
+field	-	-	POSTPROC_INSTANCE::unknown_9c	inferred	-	-	T3 (E6). +0x9C falls between the luma pitch and the first retained allocation address. These allocation routines do not read it.
+field	-	-	POSTPROC_INSTANCE::boundingValuesAllocation	inferred	-	-	T3 (E6). +0xA0 holds the original 0x820-byte allocation stored at 0x80396028 and used by duck_free at 0x80395F24–0x80395F3C.
+field	-	-	POSTPROC_INSTANCE::deblockValuesAllocation	inferred	-	-	T3 (E6). +0xA4 holds the next 0x820-byte allocation at 0x80396050 and is released at 0x80395F40–0x80395F54.
+field	-	-	POSTPROC_INSTANCE::fragmentQIndexAllocation	inferred	-	-	T3 (E6). +0xA8 holds the original allocation behind +0x24, stored at 0x80396080 and released at 0x80395F58–0x80395F6C.
+field	-	-	POSTPROC_INSTANCE::variancesAllocation	inferred	-	-	T3 (E6). +0xAC holds the original allocation behind +0x28, stored at 0x803960AC and released at 0x80395F70–0x80395F84.
+field	-	-	POSTPROC_INSTANCE::fragmentBytesAllocation	inferred	-	-	T3 (E6). +0xB0 holds the original allocation behind +0x2C, stored at 0x803960D4 and released at 0x80395F88–0x80395F9C.
+field	-	-	POSTPROC_INSTANCE::verticalBorder	inferred	-	-	T3 (E6). +0xB4 is the vertical padding in rows on each edge. 0x80395FD4–0x80395FE8 adds it twice to the configured height.
+field	-	-	POSTPROC_INSTANCE::frameAllocation	inferred	-	-	T3 (E6). +0xB8 holds the original frame allocation stored at 0x80396004 and released at 0x80395F10–0x80395F20.
+field	-	-	POSTPROC_INSTANCE::frame	inferred	-	-	T3 (E6). +0xBC is the 32-byte-aligned view written at 0x80396020 and passed as the image output buffer at 0x803966CC.
+source-form	0x80395F00	0x80395FBC	Clear allocation before each aligned view (src/vp6/postproc.c)	inferred	-	-	Clearing the final aligned view before its allocation matched 46/47 normalized instructions, with the final stores swapped. Using the same allocation-then-view order for each pair yields 47/47.
+source-form	0x8039D058	0x8039D120	Double the center sample by shifting (src/vp6/DeInterlace.c)	inferred	-	-	Multiplying the center sample by two selected add and matched 49/50 normalized instructions. The shift expresses doubling as part of the fixed-point 1:2:1 blend and emits the target's slwi, 50/50.
+source-form	0x8039800C	0x803980A8	Index the output row in the same form for all bilinear passes (src/vp6/vputil.c)	inferred	-	-	A separate advancing destination pointer produced the row-base move before the width test at 38/39 normalized instructions. Using the existing column index for the destination yields 39/39.
+source-form	0x8039FF6C	0x803A00A0	Keep the scratch block base and a separate row cursor (src/vp6/reconstruct.c)	inferred	-	-	Advancing the scratch pointer parameter and saving a secondary base caused the row cursor and call destination to occupy different registers, 81.05% in the normalized trial. Keeping the passed block as the base and walking it through a local row pointer reproduces the target's 77 instructions and call relocation.
+source-form	0x803A0288	0x803A0554	Address scale rows by pitch multiples (src/vp6/scale.c)	inferred	-	-	Precomputing row offsets before the column loop scored 61.76% normalized instructions for the final 4:5 band and 68.42% for 3:5. Writing the row distances in the sample accesses lets the compiler place the shared arithmetic after the width guard and reproduce both instruction streams.
+name	-	-	SATURATE_PIXEL	inferred	-	-	T3 (E6). Local pixel-range expression used by SatUnsigned8, inferred from the repeated lower and upper comparisons and low-byte stores at 0x8039FE1C–0x8039FF58. Original macro spelling is unresolved.
+name	-	-	SATURATE_PIXEL::v	inferred	-	-	T3 (E6). Signed sample to clip to the byte interval.
+name	-	-	INTERPOLATE	inferred	-	-	T3 (E6). Local fixed-point weighted mean for the vertical scale kernels. Multiplication, the rounding bias of 128 and an eight-bit shift recur across 0x803A01FC–0x803A0544. Original macro spelling is unresolved.
+name	-	-	INTERPOLATE::a	inferred	-	-	T3 (E6). First byte sample.
+name	-	-	INTERPOLATE::b	inferred	-	-	T3 (E6). Second byte sample.
+name	-	-	INTERPOLATE::weightA	inferred	-	-	T3 (E6). First sample's integer coefficient.
+name	-	-	INTERPOLATE::weightB	inferred	-	-	T3 (E6). Second sample's integer coefficient.
