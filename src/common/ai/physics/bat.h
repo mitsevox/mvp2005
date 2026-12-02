@@ -88,7 +88,7 @@ public:
 class cBatPhysicsActor : public cAnimActor, public cLibNodeUser, public cBatMotion {
 public:
     virtual ~cBatPhysicsActor();
-    void SetUnk404(int value);
+    void SetResetWord(int value);
     virtual void SetModelNoPose(int noPose);
     virtual void ClientSlot5();
     void Reset();

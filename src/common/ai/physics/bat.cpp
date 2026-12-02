@@ -201,7 +201,7 @@ int cBatActor::SavePose(unsigned int** stream)
 }
 
 // Stores the word the scene clears at reset.
-void cBatPhysicsActor::SetUnk404(int value)
+void cBatPhysicsActor::SetResetWord(int value)
 {
     mUnk404 = value;
 }
@@ -221,7 +221,7 @@ void cBatPhysicsActor::ClientSlot5()
 // Clears the motion actor's reset word when the scene resets.
 void cBatPhysicsActor::Reset()
 {
-    SetUnk404(0);
+    SetResetWord(0);
 }
 
 // The physics actor's update slot has no additional animation work.
