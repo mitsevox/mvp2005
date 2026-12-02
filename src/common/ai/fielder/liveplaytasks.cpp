@@ -98,6 +98,139 @@ void BaseFielderAssignments::Clear(int base)
     mSlots[base] = -1;
 }
 
+// Unassigns every base before the live-play AI rebuilds its assignments.
+void BaseFielderAssignments::Reset()
+{
+    for (int base = 0; base < 4; ++base)
+        mSlots[base] = -1;
+}
+
+// Returns the last base assigned to this slot, or -1 when no assignment uses it.
+int BaseFielderAssignments::FindLastAssignedBase(int slot)
+{
+    int last = -1;
+    for (int base = 0; base < 4; ++base) {
+        if (mSlots[base] == slot)
+            last = base;
+    }
+    return last;
+}
+
+// Identifies the task codes for which the fielding AI checks a catch animation.
+bool FielderTask::UsesCatchAnimation()
+{
+    switch (mCode) {
+    case 9:
+    case 10:
+    case 11:
+    case 49:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Identifies tasks that supply a target for the live ball.
+bool FielderTask::HasBallTarget()
+{
+    switch (mCode) {
+    case 9:
+    case 10:
+    case 11:
+    case 28:
+    case 29:
+    case 42:
+    case 44:
+    case 45:
+    case 49:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Identifies the entries skipped before the AI examines the next ball task.
+bool FielderTask::IsSkippedInBallTaskSearch()
+{
+    switch (mCode) {
+    case 0:
+    case 1:
+    case 23:
+    case 37:
+    case 38:
+    case 41:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Sorts base choices by their evaluation rank.
+int CompareLivePlayBaseRanks(const void* left, const void* right)
+{
+    const LivePlayBaseRank* a = (const LivePlayBaseRank*)left;
+    const LivePlayBaseRank* b = (const LivePlayBaseRank*)right;
+    int difference = (int)((unsigned int)a->mRank - (unsigned int)b->mRank);
+    if (difference < 0)
+        return -1;
+    return difference > 0;
+}
+
+// Sorts candidate slots by the primary score alone.
+int CompareLivePlayScores(const void* left, const void* right)
+{
+    const LivePlayRank* a = (const LivePlayRank*)left;
+    const LivePlayRank* b = (const LivePlayRank*)right;
+    float difference = a->mScore - b->mScore;
+    if (difference < 0.0f)
+        return -1;
+    return difference > 0.0f;
+}
+
+// Sorts by score first and by distance only when the scores are equal.
+int CompareLivePlayScoresAndDistances(const void* left, const void* right)
+{
+    const LivePlayRank* a = (const LivePlayRank*)left;
+    const LivePlayRank* b = (const LivePlayRank*)right;
+    float difference = a->mScore - b->mScore;
+    if (difference < 0.0f)
+        return -1;
+    if (!(difference <= 0.0f))
+        return 1;
+    float distanceDifference = a->mDistance - b->mDistance;
+    if (distanceDifference < 0.0f)
+        return -1;
+    return distanceDifference > 0.0f;
+}
+
+// Applies the same score-and-distance comparison in the opposite sort order.
+int CompareLivePlayScoresAndDistancesDescending(const void* left, const void* right)
+{
+    return -CompareLivePlayScoresAndDistances(left, right);
+}
+
+// Sorts the four base trips by score and breaks ties with distance.
+int CompareLivePlayBaseScoresAndDistances(const void* left, const void* right)
+{
+    const LivePlayRank* a = (const LivePlayRank*)left;
+    const LivePlayRank* b = (const LivePlayRank*)right;
+    float difference = a->mScore - b->mScore;
+    if (difference < 0.0f)
+        return -1;
+    if (!(difference <= 0.0f))
+        return 1;
+    float distanceDifference = a->mDistance - b->mDistance;
+    if (distanceDifference < 0.0f)
+        return -1;
+    return distanceDifference > 0.0f;
+}
+
+// The angle-sort callback reports whether the first angle is greater.
+int CompareLivePlayAngles(const void* left, const void* right)
+{
+    return *(const float*)left > *(const float*)right;
+}
+
 // Records a slot in one of the two task entries.
 void TaskSlotPair::SetSlot(int index, int slot)
 {

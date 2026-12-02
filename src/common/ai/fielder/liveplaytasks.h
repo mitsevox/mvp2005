@@ -50,8 +50,23 @@ private:
 // Four slot-indexed player assignments. In progress: original type name is unknown.
 struct BaseFielderAssignments {
     void Clear(int base);
+    void Reset();
+    int FindLastAssignedBase(int slot);
 
     int mSlots[4];               // 0x00 -1 for an unassigned base
+};
+
+// One fielder or base in a live-play ranking. The primary score depends on the sort's caller.
+struct LivePlayRank {
+    int mSlot;                   // 0x00 player or base slot
+    float mScore;                // 0x04 primary sort value
+    float mDistance;             // 0x08 distance used to break ties
+};
+
+// One base ranked by the discrete result of evaluating a play.
+struct LivePlayBaseRank {
+    int mBase;                   // 0x00 base index
+    int mRank;                   // 0x04 ranking from the play evaluation
 };
 
 // Prefix of the two-slot task state. In progress: the dispatch pointer and tail are unmodeled.

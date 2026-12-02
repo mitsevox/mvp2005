@@ -6,6 +6,7 @@
 
 #include <math.h>
 
+#include "common/ai/fielder/liveplaytasks.h"
 #include "gamelib/tunables.h"
 #include "realcore/realmath.h"
 #include "common/ai/scenes/scene.h"
@@ -200,18 +201,65 @@ public:
 };
 
 // The position and arrival time stored for one of the nine defensive slots.
-// In progress: the fields on either side of those values are unmodeled.
+// In progress: the purposes of the other reset fields remain open.
 struct FielderPositionRecord {
-    char mPad0[0x30];             // 0x00 state before the predicted position
-    COORD3 mPosition;             // 0x30 in inches on the field
-    float mArrivalTime;           // 0x3C time read alongside the predicted position
-    char mPad40[0x1C];            // 0x40 remaining prediction fields are unmodeled
+    void Reset();
+
+    int mUnk0;                    // 0x00 cleared when starting a prediction
+    int mUnk4;                    // 0x04 cleared when starting a prediction
+    COORD3 mUnk8;                 // 0x08 starts at the field origin
+    float mUnk14;                 // 0x14 -1 when unset
+    float mUnk18;                 // 0x18 -1 when unset
+    int mUnk1C;                   // 0x1C -1 when unset
+    COORD3 mPosition;             // 0x20 in inches on the field
+    float mArrivalTime;           // 0x2C -1 until a prediction gives an arrival time
+    float mUnk30;                 // 0x30 -1 when unset
+    int mUnk34;                   // 0x34 -1 when unset
+    COORD3 mUnk38;                // 0x38 starts at the field origin
+    float mUnk44;                 // 0x44 -1 when unset
+    int mUnk48;                   // 0x48 -1 when unset
+    int mUnk4C;                   // 0x4C cleared when starting a prediction
+    float mUnk50;                 // 0x50 cleared when starting a prediction
+    float mUnk54;                 // 0x54 cleared when starting a prediction
+    int mUnk58;                   // 0x58 starts in state 3
 };
 
-// One fielder's current tasks. In progress: only its active-task count is modeled.
+// Two indices and two flags consulted when reevaluating the fielder's assignments.
+// In progress: the two assignments and flags have unresolved roles.
+struct FielderAssignmentState {
+    void Reset();
+
+    int mUnk0;                    // 0x00 -1 when unassigned
+    int mUnk4;                    // 0x04 -1 when unassigned
+    int mFlag;                    // 0x08 cleared on reset
+    int mOtherFlag;               // 0x0C cleared on reset
+};
+
+// One entry on a fielder's live-play task list. In progress: most of the payload is unmodeled.
+struct FielderTask {
+    bool UsesCatchAnimation();
+    bool HasBallTarget();
+    bool IsSkippedInBallTaskSearch();
+
+    int mCode;                    // 0x00 code used to dispatch the task
+    char mPad4[0xA4];             // 0x04 task payload before the target selector is unmodeled
+    int mUseSelectedCatchPoint;   // 0xA8 1 selects the shared catch point
+    char mPadAC[0x2C];           // 0xAC remaining task payload is unmodeled
+};
+
+// One fielder's current tasks. The live-play AI walks the active prefix.
 struct FielderTaskRecord {
     int mTaskCount;                // 0x00 number of active task records
-    char mPad4[0x510];            // 0x04 task records and other state are unmodeled
+    FielderTask mTasks[6];         // 0x04 active and unused task entries
+};
+
+// Position tests used by live play when choosing defenders and covering bases.
+// In progress: the data behind the receiver is unmodeled.
+class FielderSlotRules {
+public:
+    int IsOutfieldSlot(int slot);
+    bool IsOutsideOutfield(int slot);
+    bool IsInfieldCoverageSlot(int base, int slot);
 };
 
 // Live-play state accessed by the private fielder AI. The name follows EA's liveplayai.cpp path.
@@ -220,6 +268,7 @@ class cLivePlayAI {
 public:
     void SetFielderAI(cFielderAIPrivate* ai);
     void SelectTaskFielder(int slot);
+    void ResetDefensiveRoster();
     int Unk8020543C();
     bool Unk802055F4();
     bool Unk80205644();
@@ -227,7 +276,8 @@ public:
 
     cScene* mScene;               // 0x000 scene used by the live-play checks
     cBallActor* mBall;            // 0x004 tracked live ball
-    char mPad8[0x30 - 0x8];       // 0x008..0x02F layout before the state code is unknown
+    cPlayer* mDefenders[9];       // 0x008 defensive lineup players by slot
+    char mPad2C[0x30 - 0x2C];     // 0x02C layout before the state code is unknown
     int mUnk30;                   // 0x030 live-play state code
     char mPad34[0x44 - 0x34];     // 0x034..0x043 layout before the transition flag is unknown
     int mUnk44;                   // 0x044 flag checked alongside the live-play state
@@ -238,7 +288,9 @@ public:
     char mPad60[0xA4 - 0x60];     // 0x060..0x0A3 layout before the selected fielder is unresolved
     int mSelectedFielderSlot;     // 0x0A4 -1 when none is selected
     float mUnkA8;                 // 0x0A8 selected fielder time read by a catch goal
-    char mPadAC[0x1B8 - 0xAC];    // 0x0AC prediction position and unresolved surrounding state
+    char mPadAC[0xD4 - 0xAC];     // 0x0AC prediction position and unresolved surrounding state
+    BaseFielderAssignments mBaseAssignmentsD4; // 0x0D4 the assignment list cleared on reassignment
+    char mPadE4[0x1B8 - 0xE4];    // 0x0E4 other live-play state is unmodeled
     int mTrackedFielderSlot;      // 0x1B8 -1 when unassigned
     int mAlternateFielderSlot;    // 0x1BC -1 when unassigned
     int mUnk1C0;                  // 0x1C0 word recorded with the alternate slot
@@ -246,9 +298,10 @@ public:
     char mPad1C8[4];              // 0x1C8..0x1CB role of the word before the third slot is unknown
     int mUnk1CC;                  // 0x1CC separate assignment slot, -1 when unassigned
     int mUnk1D0;                  // 0x1D0 word recorded with the third slot
-    char mPad1D4[0x6A8 - 0x1D4]; // 0x1D4 other live-play state is unmodeled
-    FielderPositionRecord mPositions[9];  // 0x6A8 indexed by defensive slot
-    char mPad9E4[0xCA8 - 0x9E4]; // 0x9E4 other live-play state is unmodeled
+    char mPad1D4[0x6B8 - 0x1D4]; // 0x1D4 other live-play state is unmodeled
+    FielderPositionRecord mPositions[9];  // 0x6B8 indexed by defensive slot
+    FielderAssignmentState mAssignments[9]; // 0x9F4 indexed by defensive slot
+    char mPadA84[0xCA8 - 0xA84]; // 0xA84 other live-play state is unmodeled
     FielderTaskRecord mTasks[9];   // 0xCA8 indexed by defensive slot
     int mTaskFielderSlot;         // 0x3A5C the currently selected slot, -1 when reset
     FielderTaskRecord* mTaskFielder;  // 0x3A60 selected record, 0 when reset
@@ -295,6 +348,11 @@ public:
     void UpdateRunnerChecksForTransition();
     void UpdateRunnerChecks();
     bool CheckMode7LivePlayState();
+    bool IsFieldingControl190Active();
+    bool IsTaskCategory17Through22(int category);
+    bool ClearFielderBaseAssignment(int slot);
+    bool FirstTaskUsesSelectedCatchPoint(int slot);
+    cPlayer* GetBallHolderOrThrowTarget(cBallActor* ball);
     void Unk801EA03C(cPlayer* runner, cPlayer* fielder, int reason);
     bool Unk801EA458();
 

@@ -2,6 +2,7 @@
 // manager's calls place this group. The original private/public file edge is open.
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 
 // Restores the initial private state when the fielding AI is created.
@@ -19,6 +20,26 @@ void cFielderAI::Restart()
 // The fielding AI handles game events through the hooks below.
 void cFielderAI::Update()
 {
+}
+
+// Returns the defending player at the head of the primary list, or 0 for an empty list.
+cPlayer* cFielderAI::GetFirstPrimaryFielder()
+{
+    cFielderAIPrivate* state = mPrivate;
+    if (state->mPrimaryFielderCount == 0)
+        return 0;
+    int slot = state->GetPrimaryFielderSlot(0);
+    cScene* scene = GetScene();
+    return scene->GetLineupPlayer(4, slot);
+}
+
+// While the ball is in state 1, the runner's fielding check requires fielding state 3.
+bool cFielderAI::AllowsRunnerFieldingCheck()
+{
+    bool allowed = false;
+    if (GetScene()->mBall->mUnk38C != 1 || mPrivate->mUnkC0 == 3)
+        allowed = true;
+    return allowed;
 }
 
 // Clears recent fielder assignments before preparing the new play.

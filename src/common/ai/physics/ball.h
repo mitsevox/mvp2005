@@ -302,14 +302,18 @@ public:
     int IsLineupPlayerInRange(int index, const COORD3* position, float radius);
     float GetFirstSelectedEventTime(int* kind);
     int GetPoseStateAtOffset(float time);
+    bool ShouldUpdateBall();
     void UpdatePrimaryBallEvents();
     // Event handlers called by UpdatePrimaryBallEvents.
     void Unk8018ED00();
     void Unk8018EB14();
-    void Unk8018EA18();
+    void CheckFlightDeflection();
+    int TryDeflection(const COORD3& from, const COORD3& to);
     void LoadSceneTuning();
     void RecordPlaybackSample(const COORD3* position, float time, const COORD3* detail,
                               int mode, int flag);
+    int FindPlaybackSamples(float time, int* fromMarked, int* from, int* to,
+                            float* markedBlend, float* blend);
     void AttachToPlayer(cPlayer* player);
     float GetUnkTrackTotal();
     virtual void SetPosition(float x, float y, float z);
@@ -353,7 +357,14 @@ public:
     cBallFlight* mFlight;   // 0x448 the actor's flight model
     cScene* mScene;         // 0x44C the containing scene
     char mPad450[0x54];     // 0x450 layout unknown
-    unsigned int mFlags;    // 0x4A4 packed state flags
+    union {
+        unsigned int mFlags; // 0x4A4 packed state flags
+        struct {
+            unsigned int : 8;
+            unsigned int mFlag4A4_800000 : 1;
+            unsigned int : 23;
+        } mFlagBits;
+    };
     char mPad4A8[0x8];     // 0x4A8 layout unknown
     float mUnk4B0;          // 0x4B0 supplied by the pitcher AI
     int mUnk4B4;            // 0x4B4 separately stored integer setting
