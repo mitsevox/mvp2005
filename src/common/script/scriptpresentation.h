@@ -123,7 +123,7 @@ private:
 class cScriptPIP : public cScriptCommand {
 public:
     cScriptPIP();
-    // Cleans up the command's viewport and script selectors.
+    // Runs the shared script-command teardown.
     virtual ~cScriptPIP() {}
     virtual void Register();
     virtual const char* GetName();

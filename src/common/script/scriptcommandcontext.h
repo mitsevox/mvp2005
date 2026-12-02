@@ -1,16 +1,18 @@
 #ifndef SCRIPT_COMMAND_CONTEXT_H
 #define SCRIPT_COMMAND_CONTEXT_H
 
+#include "common/parsable.h"
+
 class cPlayer;
 class cScene;
 class cScriptSequenceEntry;
 
-// In progress. The playback sequence prefix read by the timing queries.
-class cScriptTrackSequence {
+// The retail constructor builds cParsable before installing the sequence table.
+// Only the timing interface is modeled here.
+class cScriptTrackSequence : public cParsable {
 public:
     float GetRemainingTime(int step, float elapsed);
 
-    char mPad0[4];                    // Unresolved first word of the sequence.
     int mCommandCount;                // Number of entries in the sequence.
     cScriptSequenceEntry* mCommands;  // Commands belonging to the sequence.
     float mEndTime;                   // Scheduled time at the end of the sequence.
