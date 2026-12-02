@@ -56,11 +56,11 @@ int VP6_AllocateFragmentInfo(PB_INSTANCE *pbi)
     if ((pbi->fragmentScratchAllocation = duck_malloc(0x300 + 32, 0)) != 0) {
         pbi->fragmentScratch = (unsigned char *)ALIGN32(pbi->fragmentScratchAllocation);
         if ((pbi->aboveContextYAllocation = duck_malloc(pbi->yBlocksAcross * 16 + 160, 0)) != 0) {
-            pbi->aboveContextY = (unsigned char *)ALIGN32(pbi->aboveContextYAllocation);
+            pbi->aboveContextY = (BLOCK_CONTEXT *)ALIGN32(pbi->aboveContextYAllocation);
             if ((pbi->aboveContextUAllocation = duck_malloc((pbi->yBlocksAcross / 2) * 16 + 160, 0)) != 0) {
-                pbi->aboveContextU = (unsigned char *)ALIGN32(pbi->aboveContextUAllocation);
+                pbi->aboveContextU = (BLOCK_CONTEXT *)ALIGN32(pbi->aboveContextUAllocation);
                 if ((pbi->aboveContextVAllocation = duck_malloc((pbi->yBlocksAcross / 2) * 16 + 160, 0)) != 0) {
-                    pbi->aboveContextV = (unsigned char *)ALIGN32(pbi->aboveContextVAllocation);
+                    pbi->aboveContextV = (BLOCK_CONTEXT *)ALIGN32(pbi->aboveContextVAllocation);
                     if ((pbi->macroblockStorageAllocation = duck_malloc(pbi->macroblockCount + 32, 0)) != 0) {
                         pbi->macroblockStorage = (unsigned char *)ALIGN32(pbi->macroblockStorageAllocation);
                         if ((pbi->macroblockByteTableAllocation = duck_malloc(pbi->macroblockCount + 32, 0)) != 0) {

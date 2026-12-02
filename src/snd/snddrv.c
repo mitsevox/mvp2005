@@ -8,26 +8,128 @@
 
 struct OSMutex;
 
+// In progress. View of the SDK AXVPB's voice context and current sample address.
+struct SNDDRVAXCURSOR {
+    unsigned char pad00[0x14]; // SDK-owned voice state before its callback context.
+    unsigned long userContext;
+    unsigned char pad18[0x19A]; // SDK-owned voice state before its current sample address.
+    unsigned short currentAddressHi;
+    unsigned short currentAddressLo;
+};
+
+struct MIXCREATEOPTS {
+    int rate;
+    void (*freeVoice)(int);
+    unsigned char voices;
+    unsigned char channels;
+    unsigned char reservedA;
+};
+
 extern "C" {
 void DCFlushRange(void *address, unsigned long size);
 void OSInitMutex(OSMutex *mutex);
 void OSLockMutex(OSMutex *mutex);
 void OSUnlockMutex(OSMutex *mutex);
 unsigned long ARGetBaseAddress(void);
+void ARQPostRequest(ARQRequest *request, unsigned long owner, unsigned long type,
+                    unsigned long priority, unsigned long source, unsigned long destination,
+                    unsigned long size, void (*callback)(unsigned long));
+void ARQRemoveRequest(ARQRequest *request);
+void AXFreeVoice(_AXVPB *voice);
+void AXSetVoiceState(_AXVPB *voice, unsigned short state);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int enabled);
+int MIX_getframe(int voice);
+void SNDSYS_linkmaincpumixer();
+void fn_803AE0E0(_AXVPB *voice);
 }
 
 extern OSMutex lbl_806AA030;
 extern SNDDRVSTATE lbl_8069E200;
+extern void (*lbl_806AA4C8)(MIXCREATEOPTS *);
+extern void (*lbl_806AA4CC)();
+extern void (*lbl_806AA4DC)(int);
+
+void SNDDRV_freeaxvoice(int voice, int freeMode);
 
 enum {
-    SND_PLAYLOC_DSP = 0x200
+    SND_PLAYLOC_DSP = 0x200,
+    SND_SAMPLEREP_DSP_ADPCM = 0x12
 };
+
+// Releases the hardware voices deferred from the prior audio frame.
+void SNDDRV_freenextframe() {
+    if (lbl_8069E200.pendingVoiceFrees) {
+        for (int i = 0; i < 48; ++i) {
+            if (lbl_8069E200.voices[i].freeNextFrame) {
+                AXFreeVoice(lbl_8069E200.voices[i].axvoice);
+                lbl_8069E200.voices[i].freeNextFrame = 0;
+                --lbl_8069E200.pendingVoiceFrees;
+                lbl_8069E200.voices[i].axvoice = 0;
+                if (!lbl_8069E200.pendingVoiceFrees) {
+                    break;
+                }
+            }
+        }
+    }
+}
 
 // Returns a finished mixer voice to its reserved range.
 void SNDDRV_mixvoicefree(int voice) {
     SNDVOICEI_free(voice + sndgs.sso.set.voicesdsp);
+}
+
+// Detaches all channels of the sample after the DSP takes back one hardware voice.
+void SNDDRV_callbackdropvoice(void *voice) {
+    const SNDDRVAXCURSOR *ax = (const SNDDRVAXCURSOR *)voice;
+    int voiceIndex = ax->userContext;
+    CHANPUB *channel = &sndgs.chan[voiceIndex];
+    int masterChannel = channel->masterchan;
+    unsigned int master = masterChannel != -1 ? masterChannel : voiceIndex;
+    channel = &sndgs.chan[master];
+    for (int i = 0; i < channel->numchan; ++i) {
+        int index = channel->voices[i];
+        if (lbl_8069E200.voices[index].axvoice) {
+            if (index == (int)ax->userContext) {
+                SNDDRV_freeaxvoice(index, 1);
+            } else {
+                SNDDRV_freeaxvoice(index, 2);
+            }
+            lbl_8069E200.voices[channel->voices[i]].active = 0;
+        }
+    }
+}
+
+// Releases SND's DSP voice ownership immediately, on reassignment, or on the next frame.
+void SNDDRV_freeaxvoice(int voice, int freeMode) {
+    SNDDRVAXVOICE *dsp = &lbl_8069E200.voices[voice];
+    _AXVPB *ax = dsp->axvoice;
+    CHANPUB *channel = &sndgs.chan[voice];
+    fn_803AE0E0(ax);
+    dsp->startAddress = ~0U;
+    if (channel->status) {
+        SNDVOICEI_free(voice);
+    }
+    if (freeMode == 0) {
+        if (ax) {
+            AXFreeVoice(ax);
+            dsp->axvoice = 0;
+        }
+    } else if (freeMode == 2) {
+        if (!dsp->released && ax) {
+            dsp->freeNextFrame = 1;
+            ++lbl_8069E200.pendingVoiceFrees;
+        }
+    } else if (freeMode == 1) {
+        if (dsp->freeNextFrame == 1) {
+            dsp->freeNextFrame = 0;
+            --lbl_8069E200.pendingVoiceFrees;
+        }
+        dsp->axvoice = 0;
+    }
+    if (!dsp->released) {
+        dsp->released = 1;
+    }
 }
 
 // Reserves an ARAM transfer slot. The queue must have a free entry before posting.
@@ -40,6 +142,93 @@ int SNDDRV_dmaslotenter(int handle) {
     lbl_8069E200.transfers[slot].handle = handle;
     OSRestoreInterrupts(interrupts);
     return slot;
+}
+
+// Releases the queue slot whose request finished.
+void SNDDRV_dmcallback(unsigned long requestAddress) {
+    SNDDRVREQUEST *request = (SNDDRVREQUEST *)requestAddress;
+    lbl_8069E200.lastDmaHandle = request->owner;
+    for (int slot = 0; slot < 64; ++slot) {
+        if (lbl_8069E200.transfers[slot].handle == (int)request->owner) {
+            lbl_8069E200.transfers[slot].handle = -1;
+            return;
+        }
+    }
+}
+
+// Records a new transfer for retry or submits the request again in its existing slot.
+int SNDDRV_dmapost(unsigned long priority, void *source, void *destination, unsigned long size, int slot) {
+    int interrupts = OSDisableInterrupts();
+    int transfer;
+    int handle;
+    if (slot == -1) {
+        transfer = SNDDRV_dmaslotenter(lbl_8069E200.nextDmaHandle);
+        handle = lbl_8069E200.nextDmaHandle;
+        lbl_8069E200.transfers[transfer].priority = priority;
+        lbl_8069E200.transfers[transfer].source = source;
+        lbl_8069E200.transfers[transfer].destination = destination;
+        lbl_8069E200.transfers[transfer].size = (size + 31) & ~31UL;
+        lbl_8069E200.transfers[transfer].tick = sndgs.audiotick;
+    } else {
+        transfer = slot;
+        handle = lbl_8069E200.transfers[transfer].handle;
+    }
+    ARQPostRequest((ARQRequest *)&lbl_8069E200.transfers[transfer].request, handle, 0,
+                   priority, (unsigned long)source, (unsigned long)destination,
+                   (size + 31) & ~31UL, SNDDRV_dmcallback);
+    OSRestoreInterrupts(interrupts);
+    return lbl_8069E200.nextDmaHandle++;
+}
+
+// Reposts stale transfers using their saved parameters and queue slots.
+void SNDDRV_restoredma(int handle) {
+    int interrupts = OSDisableInterrupts();
+    for (int slot = 0; slot < 64; ++slot) {
+        if (lbl_8069E200.transfers[slot].handle == handle) {
+            ARQRemoveRequest((ARQRequest *)&lbl_8069E200.transfers[slot].request);
+            SNDDRV_dmapost(lbl_8069E200.transfers[slot].priority,
+                           lbl_8069E200.transfers[slot].source,
+                           lbl_8069E200.transfers[slot].destination,
+                           lbl_8069E200.transfers[slot].size, slot);
+        }
+    }
+    OSRestoreInterrupts(interrupts);
+}
+
+// Starts the software mixer and allocates aligned output buffers for its channels.
+void SNDDRV_initmixer() {
+    SNDSYS_linkmaincpumixer();
+    MIXCREATEOPTS options;
+    options.voices = sndgs.sso.set.voicesmaincpu;
+    if (sndgs.sso.set.outputchannels != 1) {
+        options.channels = sndgs.sso.set.outputchannels;
+    } else {
+        options.channels = 2;
+    }
+    options.rate = sndgs.sso.set.outputrate;
+    options.freeVoice = SNDDRV_mixvoicefree;
+    options.reservedA = 0;
+    lbl_806AA4C8(&options);
+
+    SNDSYS_entercritical();
+    for (int i = 0; i < options.channels; ++i) {
+        lbl_8069E200.outputAllocations[i] = SNDMEMI_allocz(0x2A0);
+        lbl_8069E200.alignedOutputs[i] =
+            (void *)(((unsigned int)lbl_8069E200.outputAllocations[i] + 31) & ~31U);
+    }
+    SNDSYS_leavecritical();
+    lbl_8069E200.mixerActive = 1;
+}
+
+// Releases the output buffers before tearing down the software mixer.
+void SNDDRV_restoremixer() {
+    lbl_8069E200.mixerActive = 0;
+    SNDSYS_entercritical();
+    for (int i = 0; i < sndgs.sso.set.outputchannels; ++i) {
+        SNDMEMI_free(lbl_8069E200.outputAllocations[i]);
+    }
+    SNDSYS_leavecritical();
+    lbl_806AA4CC();
 }
 
 // Publishes the software and DSP playback modes and the GameCube ARAM pool.
@@ -191,6 +380,53 @@ void SNDPLATFORM_highpass(int voice, int cutoff) {
             MIX_sethighpass(channel->voices[i] - sndgs.sso.set.voicesdsp, cutoff);
         }
     }
+}
+
+// Returns the number of frames played by either the DSP or the software mixer.
+int SNDPLATFORM_getcurframe(int voice) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    SNDDRVAXVOICE *dsp = &lbl_8069E200.voices[voice];
+    if (channel->rendermode & SND_PLAYLOC_DSP) {
+        const SNDDRVAXCURSOR *cursor = (const SNDDRVAXCURSOR *)dsp->axvoice;
+        if (!cursor) {
+            return SNDERR_INV_PARAM;
+        }
+        unsigned int address = ((unsigned int)cursor->currentAddressHi << 16) + cursor->currentAddressLo;
+        if (channel->samplerep == SND_SAMPLEREP_DSP_ADPCM) {
+            return ((int)(address - dsp->startAddress) * 7) >> 3;
+        }
+        return address - dsp->startAddress;
+    }
+    return MIX_getframe(voice - sndgs.sso.set.voicesdsp);
+}
+
+// Stops every channel of a voice and clears any associated DSP packet instance.
+int SNDPLATFORM_stop(int voice) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    SNDDRVAXVOICE *dsp = &lbl_8069E200.voices[voice];
+    if (channel->rendermode & SND_PLAYLOC_DSP) {
+        if (dsp->packetSlot >= 0) {
+            lbl_8069E200.packets[dsp->packetSlot]->voice = -1;
+            dsp->packetSlot = -1;
+        }
+        for (int i = 0; i < channel->numchan; ++i) {
+            _AXVPB *ax = lbl_8069E200.voices[channel->voices[i]].axvoice;
+            if (!ax) {
+                return SNDERR_INV_PARAM;
+            }
+            AXSetVoiceState(ax, 0);
+            if (lbl_8069E200.voices[channel->voices[i]].active) {
+                SNDDRV_freeaxvoice(channel->voices[i], 0);
+                lbl_8069E200.voices[channel->voices[i]].active = 0;
+            }
+        }
+    } else {
+        for (int i = 0; i < channel->numchan; ++i) {
+            lbl_806AA4DC(channel->voices[i] - sndgs.sso.set.voicesdsp);
+            SNDVOICEI_free(channel->voices[i]);
+        }
+    }
+    return 0;
 }
 
 // Provides a matching filter chain for each channel when the CPU mixes the sample.

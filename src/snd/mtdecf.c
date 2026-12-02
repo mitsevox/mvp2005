@@ -112,9 +112,9 @@ CMTBLKDecf::CMTBLKDecf() {
     bufferedFrames = 0;
     frames = 0;
     bytes = 0;
-    resetHeader = 0;
     predictorSamples[0] = 0;
     predictorSamples[1] = 0;
+    resetHeader = 0;
     hasSeedSamples = 0;
 }
 

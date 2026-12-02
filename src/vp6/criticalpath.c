@@ -131,3 +131,95 @@ int VP6_DecodeBlockMode(PB_INSTANCE *pbi)
         return 0;
     }
 }
+
+// Keep the previous macroblock mode or decode a new one in the current context.
+int VP6_DecodeMode(PB_INSTANCE *pbi, int lastMode, int context)
+{
+    BOOL_CODER *br = &pbi->br;
+
+    if (VP6_DecodeBool(br, pbi->sameModeProbability[context][lastMode]) == 0) {
+        const unsigned char *tree = pbi->modeTreeProbability[context][lastMode];
+        if (VP6_DecodeBool(br, tree[0])) {
+            if (VP6_DecodeBool(br, tree[2])) {
+                if (VP6_DecodeBool(br, tree[6])) {
+                    lastMode = VP6_DecodeBool(br, tree[8]) + 8;
+                } else {
+                    lastMode = VP6_DecodeBool(br, tree[7]) + 5;
+                }
+            } else {
+                lastMode = VP6_DecodeBool(br, tree[5]) ? 7 : 1;
+            }
+        } else {
+            if (VP6_DecodeBool(br, tree[1])) {
+                lastMode = VP6_DecodeBool(br, tree[4]) + 3;
+            } else {
+                lastMode = VP6_DecodeBool(br, tree[3]) * 2;
+            }
+        }
+    }
+    return lastMode;
+}
+
+// Decode both vector deltas and add the nearby reference predictor when available.
+void VP6_decodeMotionVector(PB_INSTANCE *pbi, MOTION_VECTOR *motion, int mode)
+{
+    BOOL_CODER *br;
+    int baseX = 0;
+    int baseY = 0;
+    unsigned int component;
+
+    if (mode == 2) {
+        if (pbi->lastNearestIndex <= 1) {
+            baseX = pbi->lastNearestMotion.x;
+            baseY = pbi->lastNearestMotion.y;
+        }
+    } else {
+        if (pbi->goldenNearestIndex <= 1) {
+            baseX = pbi->goldenNearestMotion.x;
+            baseY = pbi->goldenNearestMotion.y;
+        }
+    }
+
+    component = 0;
+    br = &pbi->br;
+    for (; component < 2; ++component) {
+        int delta;
+        if (VP6_DecodeBool(br, pbi->mvShortProbability[component]) == 0) {
+            if (VP6_DecodeBool(br, pbi->mvShortTreeProbability[component][0])) {
+                if (VP6_DecodeBool(br, pbi->mvShortTreeProbability[component][4])) {
+                    delta = VP6_DecodeBool(br, pbi->mvShortTreeProbability[component][6]) + 6;
+                } else {
+                    delta = VP6_DecodeBool(br, pbi->mvShortTreeProbability[component][5]) + 4;
+                }
+            } else {
+                if (VP6_DecodeBool(br, pbi->mvShortTreeProbability[component][1])) {
+                    delta = VP6_DecodeBool(br, pbi->mvShortTreeProbability[component][3]) + 2;
+                } else {
+                    delta = VP6_DecodeBool(br, pbi->mvShortTreeProbability[component][2]);
+                }
+            }
+        } else {
+            delta = VP6_DecodeBool(br, pbi->mvLongBitProbability[component][0]);
+            delta += VP6_DecodeBool(br, pbi->mvLongBitProbability[component][1]) << 1;
+            delta += VP6_DecodeBool(br, pbi->mvLongBitProbability[component][2]) << 2;
+            delta += VP6_DecodeBool(br, pbi->mvLongBitProbability[component][7]) << 7;
+            delta += VP6_DecodeBool(br, pbi->mvLongBitProbability[component][6]) << 6;
+            delta += VP6_DecodeBool(br, pbi->mvLongBitProbability[component][5]) << 5;
+            delta += VP6_DecodeBool(br, pbi->mvLongBitProbability[component][4]) << 4;
+            if (delta & 0xf0) {
+                delta += VP6_DecodeBool(br, pbi->mvLongBitProbability[component][3]) << 3;
+            } else {
+                delta += 8;
+            }
+        }
+
+        if (delta != 0 && VP6_DecodeBool(br, pbi->mvSignProbability[component])) {
+            delta = -delta;
+        }
+        if (component != 0) {
+            motion->y = delta + baseY;
+        } else {
+            motion->x = delta + baseX;
+        }
+    }
+}
