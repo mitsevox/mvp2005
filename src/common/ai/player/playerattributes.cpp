@@ -249,10 +249,9 @@ void cPlayerRunnerWatch::ResetSelection()
     Unk80250244();
     mInt94 = -1;
     cRunnerWatch::Reset();
-    float time = 0.0f;
     mInt78 = 0;
     mInt70 = 0;
-    mFloat74 = time;
+    SetFloat74(0.0f);
     mOwner->Unk802456C8(0.0f, 0, 0);
     SetUnk9C(4);
     mOwner->mInt730 = -1;

@@ -63,10 +63,10 @@ struct cSceneUnk6F8 {
 
 // Event state constructed within the AI manager. In progress: the other fields are unmodeled.
 struct cAIManagerUnk8 {
-    char mPad0[0xC];            // 0x00 layout unknown
+    char mPad0[0xC];            // 0x00 unmodeled, including scene and manager pointers
     int mUnkC;                 // 0x0C set by the pitcher notifications
     int mUnk10;                // 0x10 cleared by the pitcher notifications
-    char mPad14[0x8];           // 0x14 layout unknown
+    char mPad14[0x8];           // 0x14 unmodeled, including the virtual table pointer at +0x18
 };
 
 // The scene's AI manager, built at 0x8017A430. In progress: only the fields used here are modeled.
