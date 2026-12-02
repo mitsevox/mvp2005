@@ -119,6 +119,7 @@ public:
     unsigned int GetSectorSize(const CardID& card);
     CardResult Mount(const CardID& card);
     CardResult Unmount(const CardID& card);
+    CardResult OpenFile(const CardID& card, const FileInfo* file, FileOpenMode mode, OpenFileDescriptor** openedFile);
     unsigned int GetBannerSize(const FileInfo* file);
     unsigned int GetIconSize(const FileInfo* file);
     unsigned int GetFileSize(OpenFileDescriptor* file);
@@ -136,6 +137,10 @@ public:
     CardResult NGCSportsBioClose(GcFileDescriptor* file);
     int NGCSportsBioCreate(GcFileDescriptor* file);
     CardResult ReadFile(OpenFileDescriptor* file, void* buffer, int count, int* transferred);
+    CardResult WriteFile(OpenFileDescriptor* file, void* buffer, int count, int* transferred);
+    CardResult FlushWriteBuffer(OpenFileDescriptor* file);
+    CardResult CloseFile(OpenFileDescriptor* file);
+    CardResult Seek(OpenFileDescriptor* file, int offset, SeekFrom from);
     CardResult VerifyHeaderChecksum(GcFileDescriptor* file);
 
 private:
