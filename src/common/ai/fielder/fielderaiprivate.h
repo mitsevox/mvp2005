@@ -13,7 +13,7 @@ public:
     bool HasSecondaryFielderSlot(int slot);
 
 private:
-    // Construction is private while the remaining virtual bases are unresolved.
+    // The scene constructor stays private while the remaining virtual bases are unresolved.
     cFielderAIPrivate(cScene* scene);
 
     char mPad9C[0x794 - 0x9C];     // 0x09C unresolved bases and state through 0x793
