@@ -6,6 +6,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include <cmath>
+#include <stdlib.h>
 
 // Made by the AI manager for the scene: builds the pitcher's state, then resets.
 cPitcherAI::cPitcherAI(cAIManager* manager, cScene* scene)
@@ -244,6 +245,12 @@ int ComparePitchSelectionScores(const void* lhs, const void* rhs)
     return difference < 0.0f;
 }
 
+// Ranks all five table slots before the CPU chooses from the weighted pitch groups.
+void cPitcherAIUnk38::PitchTable::SortBySelectionScore()
+{
+    qsort(mEntries, 5, sizeof(mEntries[0]), ComparePitchSelectionScores);
+}
+
 // Restores the defaults for one side's pitch choices and weighted selection lists.
 void cPitcherAIUnk38::PitchTable::Reset(cPitcherAIState* state)
 {
@@ -412,6 +419,20 @@ float GetPitchRatingScale(float rating)
     return scale;
 }
 
+// Allows the assigned controller to adjust the pitcher's current aim.
+int cPitcherAIState::UpdateMeterAim()
+{
+    int controller = mScene->GetControllerSlot(4);
+    if (controller != -1) {
+        cPitchMeter* meter = mScene->mPitchMeter;
+        if (meter) {
+            COORD2 previous = mUnk20;
+            meter->UpdateAim(controller, &mUnk20, &previous);
+        }
+    }
+    return 1;
+}
+
 // Supplies the scene's saved direction for the pitching animation.
 COORD3 cPitcherAIState::GetPitchDirection()
 {
@@ -466,6 +487,17 @@ void cPitcherAI::SetSelectionEffectiveness(float value)
     mState->SetSelectionEffectiveness(value);
 }
 
+// Gives the batter four seconds to accept the transition before pitching can proceed.
+bool cPitcherAI::IsBatterTransitionReady()
+{
+    const float wait = 4.0f;
+    bool ready = mManager->mUnk3A4->Unk801C3E68();
+    float now = GetScene()->mFrameCount * (1.0f / 60.0f);
+    if (!ready && now - mUnk6C > wait)
+        ready = true;
+    return ready;
+}
+
 // Reports zero in the manager diagnostic record.
 int cPitcherAI::Unk80234E44()
 {
@@ -510,6 +542,16 @@ void cPitcherAI::ResetPitchList()
 {
     mState->SetUnk8(0);
     Unk80235FB4();
+}
+
+// Pauses the on-field pitcher's poses in scene mode 2.
+void cPitcherAI::DisablePitcherModelPoseInMode2()
+{
+    if (GetScene()->mMode == 2) {
+        cPlayer* pitcher = GetScene()->GetPlayer(0);
+        if (pitcher)
+            pitcher->SetModelNoPose(1);
+    }
 }
 
 // Lets the CPU pitch selection reset its state for the next play.
@@ -695,6 +737,14 @@ float cPitcherAI::GetEffectiveness()
     return mState->GetEffectiveness();
 }
 
+// Supplies the batter with the unweighted score for the incoming pitch.
+float cPitcherAI::GetBasePitchScore(int side, int pitch)
+{
+    cPitcherAIUnk38::PitchEntry entry;
+    mState->mUnk38.FindPitchEntry(side, pitch, &entry);
+    return entry.mBaseScore;
+}
+
 int cPitcherAI::GetUnkC()
 {
     return mState->mUnkC;
@@ -715,10 +765,10 @@ int cPitcherAI::FindUnk4C(int unused, int value)
     return -1;
 }
 
-// Passes the ball event's time and value to the scene-based pitcher helper.
-void cPitcherAI::Unk80235EDC(float time, int value)
+// Forwards the ball's speed and pitch code to the pitch injury check.
+void cPitcherAI::Unk80235EDC(float speed, int pitch)
 {
-    mState->mUnk734.Unk802361F8(time, value);
+    mState->mUnk734.RollPitchInjury(speed, pitch);
 }
 
 // Advances the reserve pitchers' counters at this roster event.
@@ -764,4 +814,21 @@ cPitcherAIUnk734::cPitcherAIUnk734(cScene* scene) : mScene(scene)
 // The constructor's reset hook is empty.
 void cPitcherAIUnk734::Reset()
 {
+}
+
+// Applies the delivery's injury roll to the active pitcher.
+void cPitcherAIUnk734::RollPitchInjury(float speed, int pitch)
+{
+    cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
+    pitcher->RollPitchInjury(speed, pitch);
+}
+
+// The pitcher's stamina chooses which injury roll is used.
+void cPitcherAIUnk734::CheckPitcherStaminaInjury(float threshold)
+{
+    cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
+    if (pitcher->GetEffectiveStamina() < threshold)
+        pitcher->RollLowStaminaPitchInjury();
+    else
+        pitcher->RollHighStaminaPitchInjury();
 }

@@ -1,13 +1,20 @@
 // Stores movement choices for the animation goal built at action +0x18. The file name and
 // file edges are provisional. These routines sit together after the goal setup at 0x8028B13C.
 #include "common/animation/movegoal.h"
-#include "common/animation/movementgoal.h"
 
 // Copies a destination onto the field plane for later movement selection.
 cMoveGoal* cMoveGoal::SetDestination(COORD3 destination) {
     destination.y = 0.0f;
     mDestination = destination;
     mHasDestination = 1;
+    return this;
+}
+
+// Uses the selected base as the goal's destination.
+cMoveGoal* cMoveGoal::SetBase(int base) {
+    mBase = base;
+    COORD3 destination = fn_8027AF54(this, base);
+    SetDestination(destination);
     return this;
 }
 

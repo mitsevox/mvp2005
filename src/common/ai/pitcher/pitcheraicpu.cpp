@@ -1,5 +1,6 @@
 // pitcheraicpu.cpp: the CPU's pitching (EA's /mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp).
 // The pitcher's tuning record and parts of its pitch list are written here.
+// Random draws use EA's diagnostic __LINE__ values, set with #line.
 #include "common/ai/pitcher/pitcheraicpu.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/scenes/scene.h"
@@ -175,29 +176,40 @@ COORD2 cPitcherAIUnkList::ChooseTarget(int group)
 // Index of a pitch code in the CPU's entry list. An unrecognized code uses entry zero.
 int cPitcherAIUnkList::GetEntryIndex(int pitch)
 {
+    int index = 0;
     switch (pitch) {
     case 2:
-        return 5;
+        index = 5;
+        break;
     case 3:
-        return 1;
+        index = 1;
+        break;
     case 4:
-        return 7;
+        index = 7;
+        break;
     case 5:
-        return 3;
+        index = 3;
+        break;
     case 6:
+        index = 0;
         break;
     case 7:
-        return 4;
+        index = 4;
+        break;
     case 8:
-        return 6;
+        index = 6;
+        break;
     case 9:
-        return 2;
+        index = 2;
+        break;
     case 10:
-        return 8;
+        index = 8;
+        break;
     default:
-        return 0;
+        index = 0;
+        break;
     }
-    return 0;
+    return index;
 }
 
 // Restores the three lists of indices to -1 and the words after them to 0.
@@ -323,6 +335,32 @@ int cPitcherAIUnk440::CheckUnk7C(int*)
 void cPitcherAIUnk440::ClearUnk0()
 {
     mUnk0 = 0;
+}
+
+extern float lbl_8061D220;
+
+// CPU deliveries use full effectiveness and an accuracy sample centered on zero.
+void cPitcherAIUnk440::SetCPUAccuracy()
+{
+    cPitcherAI::DeliveryInput& delivery = mAI->mDelivery;
+    float accuracy = mScene->RandomizeClampedValue(0.5f, lbl_8061D220);
+    accuracy = InterpolatePitchValue(-1.0f, accuracy, 1.0f);
+    delivery.mAccuracy = accuracy;
+    delivery.mEffectiveness = 1.0f;
+}
+
+// Uses a small random offset on each axis when the scene requests a randomized aim.
+bool cPitcherAIUnk440::ChooseRandomAimOffset(COORD2* target)
+{
+    float spread = 0.5f;
+#line 2363 "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp"
+    target->x = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f - 0.25f;
+    target->x = target->x > 1.0f ? 1.0f : (target->x < -1.0f ? -1.0f : target->x);
+#line 2366
+    target->y = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f - 0.25f;
+    target->y = target->y > 1.0f ? 1.0f : (target->y < -1.0f ? -1.0f : target->y);
+    mUnk0 = 1;
+    return true;
 }
 
 // Scores a pitch by blending its two ratings as the team's pitch count rises above five.

@@ -235,6 +235,8 @@ public:
 
     void SetReferencePlayer(const cPlayer* player);
     bool HasPitchProfile() const;
+    // The stamina used by the pitcher's injury and pitch-selection checks.
+    float GetEffectiveStamina();
     void AdvanceCounter38();
     void Unk802526D4();
     void Unk80252A90();
@@ -857,6 +859,11 @@ public:
     void RollLowMoveInjury();
     void RollFielderPlayInjury();
     void RollHighMoveInjury();
+    // Pitch delivery chooses one of these two injury checks using the stamina threshold.
+    void RollLowStaminaPitchInjury();
+    void RollHighStaminaPitchInjury();
+    // Rolls the injury for a pitch after checking the ball's speed and pitch type.
+    void RollPitchInjury(float speed, int pitch);
 
     // The player's own signature id for celebrations, for the few players who have one
     // (0x8024D9A0); false for the rest.

@@ -115,6 +115,7 @@ public:
     void SetDestination(cPlayer* runner, int base);
     void RecordBreak(cPlayer* runner);
     void NotifyBreak(cPlayer* runner);
+    void UpdateTrailingSteal(cPlayer* runner);
 };
 
 // One runner's assignment, in cRunAssignments. The class name is ours.
@@ -170,19 +171,32 @@ public:
 };
 
 // The runner's view of the scene used for fielding and ball estimates, embedded at +0x48.
-// In progress: the cached pointers are declared. The calculations after them are unmodeled.
+// In progress: the cached pointers and per-base estimate records are declared.
 class cRunnerFieldContext {
 public:
+    struct BaseEstimate {
+        float mTime;            // 0x00 fielding estimate for this base
+        int mReady;             // 0x04 nonzero after the estimate has been cached
+    };
+
     cScene* mScene;            // 0x00 scene supplied at construction
     cRunnerAIPrivate* mOwner;  // 0x04 private runner AI that embeds the field context
     cAIManager* mManager;      // 0x08 cached scene AI manager
     cRunnerAI* mRunnerAI;      // 0x0C cached runner AI
     cFielderAI* mFielder;      // 0x10 cached fielding AI
     cBallActor* mBall;          // 0x14 cached scene ball
-    char mPad18[0x3C];         // 0x18..0x53 unmodeled estimates, flags and reference position
+    BaseEstimate mBaseEstimates[4]; // 0x18 cached fielding estimates by base
+    int mUnk38;                // 0x38 cleared with the fielding estimates
+    cPlayer* mUnk3C;           // 0x3C cached player consulted by the field estimate
+    COORD3 mUnk40;             // 0x40 reference coordinate cleared with the estimates
+    float mUnk4C;              // 0x4C cleared with the fielding estimates
+    int mUnk50;                // 0x50 cleared with the fielding estimates
 
     cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner);
     void RefreshScenePointers();
+    void ClearFieldingEstimates();
+    float GetFieldingEstimate(int base);
+    float ComputeFieldingEstimate(int base);
     bool IsCodeSixBallInPlay();
     bool HasBallHandlerInSlots6To8();
 
@@ -193,6 +207,8 @@ public:
     int GetRunnerMoveIdForFielder();
     cPlayer* GetSelectedFielder(COORD3* point, float* time);
     int FindFielderBaseInRange(float distance);
+    bool IsLongHit();
+    float EstimateBallTravelTime(cPlayer* runner);
     bool IsFielderNearBase(int base, cPlayer** fielder, float distanceSquared);
     bool Unk8026774C(const COORD3& position, float distance);
 };
