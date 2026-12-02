@@ -1,5 +1,44 @@
 // The UEFA map places the VP6 adapter in librcmpdecoderz.a.
 #include "rcmp_vp6_codec.h"
+#include "realcore/realsystem/realsystem.h"
+#include "realgraph/realshape/shape.h"
+
+// Return a keyframe tag when the stream has no next chunk.
+static unsigned int GetChunkType(RCMP::CHUNK* chunk)
+{
+    if (chunk) {
+        const unsigned char* data = chunk->mData;
+        return ((unsigned int)data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+    }
+    return 'MV0K';
+}
+
+// The header describes the movie dimensions while the decoder owns the pixels.
+VP6_FRAME::VP6_FRAME(unsigned int width, unsigned int height)
+{
+    mFormat = 3;
+    mRefCount = 0;
+    mNext = (RCMP::FRAME_LINK*)3;
+    mPrevious = (RCMP::FRAME_LINK*)3;
+    mShape = SHAPE_create(4, 1, 32, 0, 0, RCMP::rcmp_sys.mAllocContext, 0, 0);
+    mShape->type = GSH_YUV411;
+    mShape->width = width;
+    mShape->height = height;
+}
+
+// Release the VP6 display header and mark the frame detached.
+VP6_FRAME::~VP6_FRAME()
+{
+    if (mShape) {
+        SHAPE_destroy(mShape);
+        mShape = 0;
+    }
+    mNext = (RCMP::FRAME_LINK*)7;
+    mPrevious = (RCMP::FRAME_LINK*)7;
+}
+
+// The library keeps one allocator across movie decoder instances.
+static MyAllocator myalloc;
 
 // Start frame counting when the stream is handed to the VP6 adapter.
 int VP6_CODEC_INTERNAL::Init(RCMP::DECODER* decoder, RCMP::CHUNK*)
@@ -21,6 +60,32 @@ float VP6_CODEC_INTERNAL::GetFrameRate()
     return mFrameRate;
 }
 
+// Recycle the display frame when its final outstanding presentation is released.
+void VP6_CODEC_INTERNAL::ReleaseFrame(RCMP::FRAME* frame)
+{
+    VP6_FRAME* videoFrame = (VP6_FRAME*)frame;
+    if (--videoFrame->mRefCount <= 0) {
+        videoFrame->Remove();
+        mFreeFrames.Append(videoFrame);
+    }
+}
+
+// Move a frame from the free pool into the set of outstanding pictures.
+VP6_FRAME* VP6_CODEC_INTERNAL::GetFrameFromList()
+{
+    if (!mFreeFrames.IsEmpty()) {
+        RCMP::FRAME_LINK* link = mFreeFrames.Front();
+        link->Remove();
+        VP6_FRAME* frame = (VP6_FRAME*)link;
+        mUsedFrames.Append(frame);
+        frame->mRefCount = 1;
+        return frame;
+    }
+
+    REAL_abortmessage("VP6_CODEC_INTERNAL::GetFrameFromList() out of frames did you call CODEC::ReleaseFrame( FRAME *Frame )\n");
+    return 0;
+}
+
 // Advance the input position for each chunk request, including end of stream.
 void VP6_CODEC_INTERNAL::GetNextChunk(RCMP::CHUNK** chunk)
 {
@@ -33,6 +98,12 @@ void VP6_CODEC_INTERNAL::ReleaseChunk(RCMP::CHUNK* chunk)
 {
     if (chunk)
         mDecoder->ReleaseChunk(chunk);
+}
+
+// Create the video codec on the movie host's heap.
+RCMP::CODEC* RCMP::VP6_CODEC_create()
+{
+    return new VP6_CODEC_INTERNAL;
 }
 
 // The concrete codecs own their frame pools and decoder state.
@@ -74,4 +145,9 @@ int MyAllocator::Release()
     if (--mRefCount == 0)
         delete this;
     return mRefCount;
+}
+
+// The last decoder reference owns the allocator's lifetime.
+MyAllocator::~MyAllocator()
+{
 }

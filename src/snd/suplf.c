@@ -6,6 +6,31 @@ unsigned int SFILTER_unpacklfgetframe(void *state) {
     return ((PCMUNPACKLFSTATE *)state)->frame;
 }
 
+// Fills the mixer block across the inclusive loop end and resumes from the loop start.
+int SFILTER_unpacklf(void *state, int count, void *, void *output, int) {
+    PCMUNPACKLFSTATE *unpack = (PCMUNPACKLFSTATE *)state;
+    float *dest = (float *)output;
+    if (count > 0) {
+        do {
+            unsigned int frame = unpack->frame;
+            int available = unpack->loopEnd - frame + 1;
+            if (count < available) {
+                available = count;
+            }
+            if (unpack->unpack) {
+                lbl_806AA2D4.decode16(available, unpack->samples + frame, dest);
+            }
+            dest += available;
+            unpack->frame += available;
+            count -= available;
+            if (unpack->frame > unpack->loopEnd) {
+                unpack->frame = unpack->loopStart;
+            }
+        } while (count > 0);
+    }
+    return 1;
+}
+
 // Sets the loop limits and publishes the PCM frame query.
 void SFILTER_unpacklfinit(void *state, UNPACKINITPARAMS *params) {
     PCMUNPACKLFSTATE *unpack = (PCMUNPACKLFSTATE *)state;

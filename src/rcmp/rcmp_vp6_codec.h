@@ -4,9 +4,23 @@
 #include <Allocator/iallocator.h>
 #include "rcmpbase.h"
 
+// A VP6 frame holds a shape header for the decoder's pixel planes.
+class VP6_FRAME : public RCMP::FRAME, public RCMP::FRAME_LINK {
+public:
+    VP6_FRAME(unsigned int width, unsigned int height);
+    ~VP6_FRAME();
+    void operator delete(void* pointer) { RCMP::rcmp_sys.mFree(pointer); }
+
+    int mRefCount;
+};
+
 // In progress. The UEFA and GoldenEye maps name the VP6 adapter.
 class VP6_CODEC_INTERNAL : public RCMP::CODEC {
 public:
+    VP6_CODEC_INTERNAL();
+    void* operator new(size_t size) {
+        return RCMP::rcmp_sys.mAlloc("", size, 0, 0, RCMP::rcmp_sys.mAllocContext);
+    }
     virtual ~VP6_CODEC_INTERNAL();
     virtual int Init(RCMP::DECODER* decoder, RCMP::CHUNK*);
     virtual RCMP::FRAME* GetFrame(unsigned int frameNumber);
@@ -17,6 +31,7 @@ public:
 private:
     void GetNextChunk(RCMP::CHUNK** chunk);
     void ReleaseChunk(RCMP::CHUNK* chunk);
+    VP6_FRAME* GetFrameFromList();
 
     // VP6 decoder state before the frame rate is in progress.
     char mPad04[0x14];
@@ -24,14 +39,17 @@ private:
     // Player state between the frame rate and frame counter is in progress.
     char mPad1C[4];
     unsigned int mFrameNumber;
-    // The frame-pool lists are in progress.
-    char mPad24[0x10];
+    RCMP::FRAME_LIST mUsedFrames;
+    RCMP::FRAME_LIST mFreeFrames;
     RCMP::DECODER* mDecoder;
 };
 
 // This VP6 allocator's type comes from the UEFA and GoldenEye maps.
 class MyAllocator : public EA::Allocator::IAllocator {
 public:
+    // Begin with one owner and no charged decoder allocations.
+    MyAllocator() : mRefCount(1), mPeakBytes(0), mAllocatedBytes(0), mAllocationCount(0) {}
+    virtual ~MyAllocator();
     virtual void* Alloc(size_t size, const EA::TagValuePair& flags);
     virtual void Free(void* block, size_t size);
     virtual int AddRef();

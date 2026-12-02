@@ -157,6 +157,9 @@ extern "C" char* SHAPE_name(const SHAPEFILE* directory, int index, char* name);
 extern "C" int SHAPE_depth(const void* shape);
 extern "C" const SHAPE* SHAPE_clut(const SHAPE* shape);
 extern "C" SHAPE* SHAPE_clone(SHAPE* shape);
+extern "C" SHAPE* SHAPE_create(int width, int height, int bpp, int clutbpp, int mipmaps, int memtype,
+                               int commentSize, int metalSize);
+extern "C" void SHAPE_destroy(SHAPE* shape);
 extern "C" int SHAPE_getpixeloffset(const SHAPE* shape, int x, int y, int mipmap);
 extern "C" void* SHAPE_getpixeladr(SHAPE* shape, int x, int y, int mipmap);
 extern "C" void* (*SHAPE_memalloc)(const char* name, int size, int flags, int alignment, int memtype);

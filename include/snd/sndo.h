@@ -310,6 +310,7 @@ void SNDSYS_leavecritical();
 void SNDSYS_service();
 
 int SNDtimeremaining(int shandle);
+int SNDPROFILE_outputlatency();
 
 int SNDvol(int shandle, int vol);
 

@@ -37,6 +37,9 @@ typedef struct {
     int addNoise;
 } POSTPROC_INSTANCE;
 
+typedef struct VP6_POSTPROC_CONFIG VP6_POSTPROC_CONFIG;
+
+POSTPROC_INSTANCE *CreatePostProcInstance(const VP6_POSTPROC_CONFIG *config);
 void DeletePostProcInstance(POSTPROC_INSTANCE **postProc);
 
 #endif

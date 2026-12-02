@@ -1,0 +1,140 @@
+// Both SN maps place the MT block decoder in mtdecf.o.
+#include "snd/cmn/mtdecf.h"
+#include "snd/cmn/sndunpack.h"
+
+extern void *(*lbl_806AA884)(unsigned int);
+extern void (*lbl_806AA888)(void *);
+extern unsigned int lbl_80626940[9];
+
+namespace Snd {
+
+// Allocates MT decoder storage through the audio library's allocator.
+void *CMTBLKDecf::operator new(unsigned int size) {
+    return lbl_806AA884(size);
+}
+
+// Returns MT decoder storage through the audio library's allocator.
+void CMTBLKDecf::operator delete(void *decoder) {
+    lbl_806AA888(decoder);
+}
+
+// Reads the next low-order bits and refills the bit window from the compressed packet.
+unsigned int getbits(UTALKSTATE_CODA *state, int count) {
+    unsigned int bits = state->bits;
+    int remaining = state->bitCount - count;
+    unsigned int shifted = bits >> count;
+    unsigned int mask = lbl_80626940[count];
+    state->bits = shifted;
+    bits &= mask;
+    state->bitCount = remaining;
+    if (remaining < 8) {
+        unsigned int next = *state->nextByte++;
+        state->bitCount = remaining + 8;
+        state->bits = shifted | (next << remaining);
+    }
+    return bits;
+}
+
+// Advances the compressed stream without keeping the skipped bits.
+void discardbits(UTALKSTATE_CODA *state, int count) {
+    unsigned int bits = state->bits >> count;
+    int remaining = state->bitCount - count;
+    state->bits = bits;
+    state->bitCount = remaining;
+    if (remaining < 8) {
+        unsigned int next = *state->nextByte++;
+        state->bitCount = remaining + 8;
+        state->bits = bits | (next << remaining);
+    }
+}
+
+// Reconstructs the even samples from the three symmetric pairs of neighboring odd samples.
+void interpolate(float *samples) {
+    for (int i = 0; i < 108; i += 2) {
+        float *sample = samples + i;
+        *sample = (sample[-3] + sample[3]) * -0.11459156f
+                + (sample[-1] + sample[1]) * 0.59738594f
+                + (sample[-5] + sample[5]) * 0.01803268f;
+    }
+}
+
+// Converts reflection coefficients to the twelve coefficients used by the speech predictor.
+void reftolpc(float *reflection, float *lpc) {
+    float stage[12];
+    float impulse[12];
+    for (int i = 10; i >= 0; --i) {
+        stage[i + 1] = reflection[i];
+    }
+    stage[0] = 1.0f;
+
+    for (int i = 0; i < 12; ++i) {
+        float prediction = -reflection[11] * stage[11];
+        for (int j = 10; j >= 0; --j) {
+            prediction -= reflection[j] * stage[j];
+            stage[j + 1] = stage[j] + reflection[j] * prediction;
+        }
+        stage[0] = prediction;
+        impulse[i] = prediction;
+        for (int j = 0; j < i; ++j) {
+            prediction -= lpc[j] * impulse[i - j - 1];
+        }
+        lpc[i] = prediction;
+    }
+}
+
+// Starts with no pending packet and the standard MT packet format.
+CMTBLKDecf::CMTBLKDecf() {
+    codecVersion = 1;
+    bufferedFrames = 0;
+    frames = 0;
+    bytes = 0;
+    resetHeader = 0;
+    predictorSamples[0] = 0;
+    predictorSamples[1] = 0;
+    hasSeedSamples = 0;
+}
+
+// Queues compressed data only when the previous packet is exhausted.
+int CMTBLKDecf::Feed(void *data, int size, int count) {
+    if (!data || frames != 0) {
+        return -1;
+    }
+    frames = count;
+    bytes = size;
+    bufferedFrames = 0;
+    packetData = (unsigned char *)data;
+    if (codecVersion == 1) {
+        if (*(unsigned char *)data == 0xEE) {
+            hasSeedSamples = 1;
+        } else {
+            hasSeedSamples = 0;
+        }
+        initmut((unsigned char *)data + 1, &stream, resetHeader);
+    } else {
+        initmut((unsigned char *)data, &stream, resetHeader);
+    }
+    return 0;
+}
+
+// Captures the bit buffer and decoder position used when starting a new packet segment.
+MTFSTATE CMTBLKDecf::GetState() {
+    MTFSTATE state;
+    state.bits = stream.bits;
+    state.resetHeader = resetHeader;
+    state.bufferedFrames = bufferedFrames;
+    return state;
+}
+
+// Restores the saved MT state before feeding another segment.
+void CMTBLKDecf::SetState(MTFSTATE *state, int) {
+    stream.bits = state->bits;
+    resetHeader = state->resetHeader;
+    bufferedFrames = state->bufferedFrames;
+}
+
+// Selects how the next MT packet is interpreted by Feed.
+void CMTBLKDecf::SetCodecVersion(int version) {
+    codecVersion = version;
+}
+
+}
