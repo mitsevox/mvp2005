@@ -388,6 +388,12 @@ snd/scrsfl.c:
 eagl/spheremapmanager.cpp:
 	.text       start:0x803D5130 end:0x803D6144
 
+eagl/model.cpp:
+	.text       start:0x803D6144 end:0x803D7830
+
+eagl/platform_model.cpp:
+	.text       start:0x803D7830 end:0x803D7868
+
 eagl/device.cpp:
 	.text       start:0x803D7B40 end:0x803D7ED4
 

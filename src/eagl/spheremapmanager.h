@@ -1,43 +1,80 @@
 #ifndef EAGL_SPHEREMAPMANAGER_H
 #define EAGL_SPHEREMAPMANAGER_H
 
+#include "eagl/base.h"
+#include "eagl/geoprim.h"
+#include "eagl/irradiance.h"
 #include "realcore/realmath.h"
 
 namespace EAGL {
+class Device;
+class DynamicLoader;
+class DynamicModel;
+class GeoPrimState;
+class Model;
+class RenderContext;
 class TAR;
+class TextureRenderContext;
 class ViewPort;
 } // namespace EAGL
 
 namespace EAGLUtil {
 
-struct SphereMapViewData;
+// A sphere mesh uses separate position and normal arrays.
+// In progress: only the arrays owned by SphereMapManager are identified here.
+struct SphereMapGeoPrim : EAGL::GeoPrim {
+    char mPad08[0x1C]; // Primitive input data before the vertex arrays.
+    COORD3* mCoordinates;
+    char mPad28[4]; // Input descriptor between position and normal pointers.
+    COORD4* mNormals;
+    char mPad30[8]; // Remaining primitive inputs.
+};
 
 // Maintains a grid of viewport images inside a texture for sphere mapping.
 // In progress: the layout covers fields read or written by the recovered view and texture methods.
 class SphereMapManager {
 public:
-    void SetViewCount(int count);
-    void SetViewSize(int size);
+    SphereMapManager(EAGL::Device* device, EAGL::RenderContext* renderContext);
+    ~SphereMapManager();
+
+    static void operator delete(void* object, unsigned int size) {
+        EAGLInternal::EAGLFree(object, size);
+    }
+
+    bool CreateSphereMap();
+    void SetNumSphereMaps(int count);
+    void SetSphereMapSize(int size);
     void GetUVScale(float& u, float& v) const;
     void GetUVOffset(int view, float& u, float& v) const;
     void SetViewMatrix(MATRIX4& matrix);
     EAGL::TAR* GetSphereMap();
-    void SetViewData(int view, const SphereMapViewData* data);
+    void SetIrradBlock(int view, EAGL::Irradiance* data);
 
 private:
-    char mPad00[8]; // Unknown fields before the viewport list.
+    EAGL::Device* mDevice;
+    EAGL::TextureRenderContext* mTextureContext;
     EAGL::ViewPort** mViews;
     EAGL::TAR* mSphereMap;
-    char mPad10[0x28]; // Unknown fields between the texture and the view count.
+    SphereMapGeoPrim* mMesh;
+    int mMeshVertexCount;
+    char mPad18[0xC]; // Mesh setup state not read by the recovered methods.
+    EAGL::GeoPrimState* mMeshState;
+    EAGL::DynamicModel* mDynamicModel;
+    int mMeshSubdivision;
+    EAGL::DynamicLoader* mLoader;
+    EAGL::Model* mLoadedModel;
     int mViewCount;
     int mViewSize;
-    char mPad40[0xC]; // Unknown fields between the view size and grid dimensions.
+    const char* mModelFilename;
+    void* mModelData;
+    unsigned int mModelSize;
     int mColumns;
     int mRows;
     float mViewScale;
-    char mPad58[4]; // Unknown word before the per-view data pointer.
-    const SphereMapViewData** mViewData;
-    char mPad60[8]; // Unknown trailing fields in the target allocation.
+    EAGL::Irradiance* mIrradiance;
+    EAGL::Irradiance** mViewData;
+    int mMaxWidth;
+    int mMaxHeight;
 };
 
 } // namespace EAGLUtil

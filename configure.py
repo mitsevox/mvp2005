@@ -670,6 +670,8 @@ config.libs = [
     EaglLib(
         [
             Object(NonMatching, "eagl/spheremapmanager.cpp"),
+            Object(NonMatching, "eagl/model.cpp"),
+            Object(NonMatching, "eagl/platform_model.cpp"),
             Object(NonMatching, "eagl/device.cpp"),
             Object(NonMatching, "eagl/device_cmn.cpp"),
             Object(NonMatching, "eagl/rendercontext.cpp"),
