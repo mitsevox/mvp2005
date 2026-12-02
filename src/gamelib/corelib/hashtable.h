@@ -6,6 +6,7 @@ class cHashTable {
 public:
     virtual ~cHashTable();
 
+    int GetCount() const { return mCount; }
     int Search(unsigned int hash, int& index);
     int InsertHash(unsigned int hash);
     void RemoveAt(int index);
