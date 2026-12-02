@@ -14,6 +14,17 @@ standalone copies into linkonce sections. The scoped timer functions here
 remain ordinary compiled definitions. Establishing the original inlining
 arrangement and the layout of the startup stores is still open.
 
+## File system startup options at 0x803FADD0
+
+GV4E69-rev0, `filesysopts.cpp`, ProDG 3.9.3, existing `-O2` profile.
+An aggregate initialized to zero and then given the thread stack settings
+matches 68.52631% in objdiff with 35 compiled instructions against 38.
+The compiler emits `memset` and writes both the temporary and global records
+but schedules the global copy before the final temporary stores.
+Explicit `memset` also emits the stack record and global copy. Calling
+`MEM_clear` uses a shorter frame and changes the call. The compiler-generated
+registration wrapper at 0x803FAE68 matches.
+
 The `History` constructor has no source argument. In the disc DWARF,
 `libmatd.a(InstanceCrowd.o)` .debug 0x1195B has an anonymous integer in
 the declaration record. The paired definition at 0x11C91 identifies it
