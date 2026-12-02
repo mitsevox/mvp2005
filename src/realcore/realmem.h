@@ -8,10 +8,10 @@
 void MEM_copy(void* destination, const void* source, int size);
 
 // Fills a byte range with the supplied word pattern, using its low bits for narrower stores.
-void MEM_fill(void* destination, unsigned int value, int size);
+extern "C" void MEM_fill(void* destination, unsigned int value, int size);
 
 // Clears a byte range.
-void MEM_clear(void* destination, int size);
+extern "C" void MEM_clear(void* destination, int size);
 
 // Continues a CRC-16 over a byte range from the supplied initial state.
 extern "C" unsigned short MEM_crc16(const void* data, int size, unsigned int crc);
