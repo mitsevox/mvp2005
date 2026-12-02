@@ -1,5 +1,9 @@
 #include "gamelib/tunables.h"
+#include "gamelib/corelib/hashtable.h"
+#include "gamelib/animlib/animinfo.h"
 #include "common/animation/animationevent.h"
+#include "common/animation/chooser.h"
+#include "common/animation/sceneobject.h"
 
 extern "C" {
 void fn_8037B92C(cTunables* tunable, const char* name);
@@ -8,6 +12,10 @@ void fn_8037BC28(const char* record, int type, const char* kind, const char* nam
                  void* value, const char* options, const char* def, int length);
 void fn_8037BCC0(const char* record, const char* group);
 void fn_8037BD34(const char* record, const char* group);
+unsigned int fn_80384C88(const char* text, int size, cHashTable** map, int keyedPairs,
+                         const char* listType, const char* defaultToken);
+extern const char* lbl_806242C0;
+extern unsigned int lbl_8069593C;
 }
 
 // Registers the record under the hash of its class name.
@@ -39,10 +47,22 @@ void cTunables::AddInt(const char* name, int* value, const char* range, const ch
     AddMember(1, 0, name, value, range, def, 0);
 }
 
+// Keeps small integer settings in their existing byte fields.
+void cTunables::AddByte(const char* name, char* value, const char* range, const char* def)
+{
+    AddMember(2, 0, name, value, range, def, 0);
+}
+
 // Exposes a floating-point value with its range and default text.
 void cTunables::AddFloat(const char* name, float* value, const char* range, const char* def)
 {
     AddMember(5, 0, name, value, range, def, 0);
+}
+
+// Adds a line of explanatory text without binding a value.
+void cTunables::AddLabel(const char* name, const char* text)
+{
+    AddMember(0, 0, name, 0, 0, text, 0);
 }
 
 // Registers text and, when provided, the destination buffer's limit.
@@ -55,6 +75,12 @@ void cTunables::AddString(const char* name, char* value, int maxLength, const ch
 void cTunables::AddHash(const char* name, unsigned int* value, const char* typeNames)
 {
     AddMember(11, 0, name, value, typeNames, 0, 0);
+}
+
+// A name stored as a hash needs no list of type choices.
+void cTunables::AddHash(const char* name, unsigned int* value)
+{
+    AddMember(7, 0, name, value, 0, 0, 0);
 }
 
 // The stored value is the selected name's hash.
@@ -73,6 +99,12 @@ void cTunables::AddEnum(const char* name, int* value, const char* choices, const
 void cTunables::AddEnum(const char* name, int* value, const char* choices)
 {
     AddMember(10, 0, name, value, choices, 0, 0);
+}
+
+// Preserves a three-integer setting as one entry in the tuning text.
+void cTunables::AddIntTriple(const char* name, int* values)
+{
+    AddMember(14, 0, name, values, 0, 0, 0);
 }
 
 // Leaves text conversion to the registered value's parser.
@@ -146,4 +178,190 @@ void cAnimationEvent::Register()
 int cAnimationEvent::Slot10()
 {
     return 1;
+}
+
+// Records a complete translation in the pose stream.
+void cSceneObject::SavePosition(unsigned int** stream)
+{
+    COORD3* position = (COORD3*)*stream;
+    *position++ = mPosition;
+    *stream = (unsigned int*)position;
+}
+
+// Records the active rotation representation without converting it.
+void cSceneObject::SaveRotation(unsigned int** stream)
+{
+    if (mUseQuat) {
+        const cQuat& quat = mQuat;
+        *(float*)(*stream)++ = quat.x;
+        *(float*)(*stream)++ = quat.y;
+        *(float*)(*stream)++ = quat.z;
+        *(float*)(*stream)++ = quat.w;
+    } else {
+        COORD3* angles = (COORD3*)*stream;
+        *angles++ = mAngles;
+        *stream = (unsigned int*)angles;
+    }
+}
+
+// A named animation may be stored directly or in a subcontainer.
+cAnimAsset* cAnimAsset::Find(unsigned int nameHash)
+{
+    const char* typeName = "cAnimation";
+    cAnimAsset* asset = (cAnimAsset*)cTunablesList::Get()->Find(typeName, nameHash);
+    if (!asset) {
+        typeName = "cSubContainer";
+        asset = (cAnimAsset*)cTunablesList::Get()->Find(typeName, nameHash);
+    }
+    return asset;
+}
+
+// The short form selects with the two optional inputs cleared.
+int cChooser::Choose(cChoice* choice, cChooseContext* context, int b, int c)
+{
+    return Choose(choice, context, 0, b, c, 0);
+}
+
+// A base chooser does not make this alternate selection.
+int cChooser::ChooserSlot12(cChoice*, cChooseContext*, int)
+{
+    return 0;
+}
+
+// Uses the chooser's own selection test.
+int cChooser::ChooserSlot14(cChoice* choice, cChooseContext* context)
+{
+    return ChooserSlot13(choice, context);
+}
+
+// The base chooser has no enumerated animations.
+int cChooser::ChooserSlot15()
+{
+    return 0;
+}
+
+// The base chooser cannot supply an animation by index.
+cAnimAsset* cChooser::ChooserSlot16(int)
+{
+    return 0;
+}
+
+// Starts without a default name, resolved animation or keyed entries.
+cAnimPairList::cAnimPairList()
+{
+    mMap = 0;
+    mDefaultName = 0;
+    mDefault = 0;
+}
+
+// Reads the keyed paths and retains the default by name until resolution.
+void cAnimPairList::Parse(const char* text, int size)
+{
+    mDefaultName = fn_80384C88(text, size, &mMap, 1, "cPathList", lbl_806242C0);
+}
+
+// A key can name several animations. An absent entry uses the default.
+cAnimAsset* cAnimPairList::Get(unsigned int key, int offset)
+{
+    if (mMap) {
+        int index;
+        int count = mMap->Find(index, key);
+        if (count && count > offset) {
+            int nameHash;
+            int value;
+            index += offset;
+            mMap->GetValues(nameHash, value, index);
+            return (cAnimAsset*)value;
+        }
+    }
+    return mDefault;
+}
+
+// An unparsed list has no keyed entries.
+int cAnimPairList::Count()
+{
+    return mMap ? mMap->GetCount() : 0;
+}
+
+// Looks up an entry directly when the caller already has an index.
+cAnimAsset* cAnimPairList::GetAt(int index)
+{
+    cAnimAsset* asset;
+    if (!mMap) {
+        asset = mDefault;
+    } else {
+        int nameHash;
+        int value;
+        mMap->GetValues(nameHash, value, index);
+        asset = (cAnimAsset*)value;
+    }
+    return asset;
+}
+
+// Resolves names for one record class and preserves any entries it cannot supply.
+void cAnimPairList::Resolve(const char* typeName)
+{
+    cTunablesList* list = cTunablesList::Get();
+    if (mMap) {
+        int index = mMap->GetCount();
+        while (index) {
+            --index;
+            int nameHash;
+            int value;
+            mMap->GetValues(nameHash, value, index);
+            value = (int)list->Find(typeName, nameHash);
+            if (value)
+                mMap->SetValues(nameHash, value, index);
+        }
+    }
+    cAnimAsset* defaultAsset = (cAnimAsset*)list->Find(typeName, mDefaultName);
+    if (defaultAsset)
+        mDefault = defaultAsset;
+}
+
+// An empty event list owns no entry array.
+cAnimationEventList::cAnimationEventList()
+    : mCount(0), mEntries(0)
+{
+}
+
+// Registers the record and starts with no event markers.
+cAnimInfo::cAnimInfo()
+    : cTunables(lbl_8069593C)
+{
+}
+
+// The event list releases its markers before the tuning record goes away.
+cAnimInfo::~cAnimInfo()
+{
+}
+
+// Supplies the class name used by the shared tuning system.
+const char* cAnimInfo::GetName()
+{
+    return GetTypeName();
+}
+
+// Names the playback settings class for registration and lookup.
+const char* cAnimInfo::GetTypeName()
+{
+    return "cAnimInfo";
+}
+
+// The registry keys these records by the hash of their class name.
+unsigned int cAnimInfo::GetTypeId()
+{
+    return lbl_8069593C;
+}
+
+// The tuning system uses the main heap for a new playback settings record.
+cTunables* cAnimInfo::Create()
+{
+    return new (gMainHeap) cAnimInfo;
+}
+
+// Finds the playback settings for a named animation.
+cAnimInfo* cAnimInfo::Find(unsigned int nameHash)
+{
+    return (cAnimInfo*)cTunablesList::Get()->Find(lbl_8069593C, nameHash, 0);
 }

@@ -89,7 +89,7 @@ public:
     virtual int Choose(cChoice* choice, cChooseContext* context, int b, int c);
     // 0 in the base (0x8038B860); cEventChooser chooses again with 2 and d.
     virtual int ChooserSlot12(cChoice* choice, cChooseContext* context, int d);
-    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context);
+    virtual int ChooserSlot13(cChoice* choice, cChooseContext* context) = 0;
     // Slot 13's answer in the base (0x8038B868).
     virtual int ChooserSlot14(cChoice* choice, cChooseContext* context);
     // 0 in the base (0x8038B89C); cHandChooser's number of listed animations.
@@ -97,7 +97,7 @@ public:
     // 0 in the base (0x8038B8A4); cHandChooser's animation at index.
     virtual cAnimAsset* ChooserSlot16(int index);
     // Picks an animation for the context's player into *choice; returns Finish's answer.
-    virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d);
+    virtual int Choose(cChoice* choice, cChooseContext* context, int a, int b, int c, int d) = 0;
 
 protected:
     // The shared end of every Choose (0x80382DB4); returns what the chooser it hands on to returns.
@@ -193,9 +193,9 @@ static inline float AngleBetween(float a, float b) {
 }
 
 // Animations listed by key (an event id, the hash of a hand's name), read from text. Library
-// code outside the animation object (0x80384F28..0x803853F8, unsplit). In progress: the map at
-// 0xC, its entries and Parse are not known.
-class cAnimPairMap;
+// code in the animlib split (0x80384F28..0x803853F8). In progress: the parser and cleanup are
+// still in the original object.
+class cHashTable;
 class cAnimPairList : public cParsable {
 public:
     cAnimPairList();
@@ -214,7 +214,7 @@ public:
 
     unsigned int mDefaultName;   // 0x4 the default animation's name hash
     cAnimAsset* mDefault;        // 0x8 the animation Get answers when the key is not listed
-    cAnimPairMap* mMap;          // 0xC
+    cHashTable* mMap;            // 0xC
 };
 
 #endif
