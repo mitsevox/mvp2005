@@ -76,7 +76,7 @@ unsigned int GCDriver::GetFileBlocks(const CardID&, const FileInfo* file, unsign
     return (size + mSectorSize - 1) / mSectorSize;
 }
 
-// Checks another slot without leaving the previously mounted card unmounted.
+// Attempts to restore the previous mount after checking another slot.
 unsigned int GCDriver::GetSectorSize(const CardID& card) {
     CardID previousCard = mMountedCard;
     int switchedCard = 0;

@@ -26,16 +26,18 @@ public:
     unsigned short mType;
 };
 
-// In progress. Icon frame count and encoding as read by the retail driver.
+// In progress. Icon fields read by the retail driver.
 struct IconInfo {
     int mFrameCount;
-    char mPad04[0x24]; // Unrecovered icon fields between the count and encoding.
+    const signed char* mPixels;
+    char mPad08[0x20]; // Unrecovered icon fields between the payload and encoding.
     unsigned int mPaletteEncoding;
 };
 
-// In progress. The banner size calculation reads the format at the start.
+// In progress. Banner fields read by the retail driver.
 struct BannerInfo {
     int mFormat;
+    const signed char* mPixels;
 };
 
 // In progress. These 0x30 bytes are copied into each open descriptor.

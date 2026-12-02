@@ -201,7 +201,8 @@ public:
     unsigned int mFormatArgs[7];
 };
 
-// In progress. Platform implementation portion that answers card status queries.
+// In progress. Declares direct entries for the platform's card status queries.
+// The instance layout and virtual dispatch are still incomplete.
 class GCInterface {
 public:
     static int ConvertUmsgToOption(UserMessage message, int options, TaskID taskID);
