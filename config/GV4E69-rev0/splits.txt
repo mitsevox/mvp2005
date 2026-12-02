@@ -601,7 +601,7 @@ realcore/realfile/hlafile.cpp:
 	.text       start:0x803FAE94 end:0x803FB954
 
 realcore/realfile/hlsfile.cpp:
-	.text       start:0x803FB954 end:0x803FBF10
+	.text       start:0x803FB954 end:0x803FC064
 
 realcore/realfile/loadpack.cpp:
 	.text       start:0x803FC064 end:0x803FC190
