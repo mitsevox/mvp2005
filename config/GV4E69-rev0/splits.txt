@@ -185,10 +185,10 @@ spch/spchpick.c:
 	.text       start:0x803943A8 end:0x80394CD4
 
 spch/Unk80394CD4.c:
-	.text       start:0x80394CD4 end:0x80394FD4
+	.text       start:0x80394CD4 end:0x80394EE4
 
 spch/spchrand.c:
-	.text       start:0x80394FD4 end:0x803950B4
+	.text       start:0x80394EE4 end:0x803950B4
 
 spch/Unk803950B4.c:
 	.text       start:0x803950B4 end:0x80395250
@@ -197,10 +197,10 @@ spch/spchrslv.c:
 	.text       start:0x80395250 end:0x80395298
 
 spch/Unk80395298.c:
-	.text       start:0x80395298 end:0x80395714
+	.text       start:0x80395298 end:0x8039539C
 
 spch/spchrule.c:
-	.text       start:0x80395714 end:0x80395774
+	.text       start:0x8039539C end:0x80395774
 
 spch/spchsamp.c:
 	.text       start:0x80395774 end:0x8039582C
@@ -414,11 +414,8 @@ snd/Unk803AB430.c:
 snd/sstop.c:
 	.text       start:0x803AB480 end:0x803AB4E0
 
-snd/Unk803AB4E0.c:
-	.text       start:0x803AB4E0 end:0x803AB528
-
 snd/sstovrhd.c:
-	.text       start:0x803AB528 end:0x803AB56C
+	.text       start:0x803AB4E0 end:0x803AB56C
 
 snd/sstpmult.c:
 	.text       start:0x803AB56C end:0x803AB5C8
@@ -439,10 +436,10 @@ snd/sststat.c:
 	.text       start:0x803AB8A4 end:0x803AB984
 
 snd/Unk803AB984.c:
-	.text       start:0x803AB984 end:0x803AC134
+	.text       start:0x803AB984 end:0x803AC11C
 
 snd/ssys.c:
-	.text       start:0x803AC134 end:0x803AC164
+	.text       start:0x803AC11C end:0x803AC164
 
 snd/Unk803AC164.c:
 	.text       start:0x803AC164 end:0x803AC7C4
@@ -486,11 +483,8 @@ snd/Unk803B31B4.c:
 snd/sx87d16.c:
 	.text       start:0x803B343C end:0x803B3494
 
-snd/Unk803B3494.c:
-	.text       start:0x803B3494 end:0x803B39A4
-
 snd/satospkr.c:
-	.text       start:0x803B39A4 end:0x803B39E4
+	.text       start:0x803B3494 end:0x803B39E4
 
 snd/Unk803B39E4.c:
 	.text       start:0x803B39E4 end:0x803B3B98
@@ -628,11 +622,8 @@ snd/cmn/sattrdef.c:
 snd/sgparse.c:
 	.text       start:0x803B7DA0 end:0x803B7FA8
 
-snd/Unk803B7FA8.c:
-	.text       start:0x803B7FA8 end:0x803B80C4
-
 snd/eaxadecf.c:
-	.text       start:0x803B80C4 end:0x803B84CC
+	.text       start:0x803B7FA8 end:0x803B84CC
 
 snd/mtdecf.c:
 	.text       start:0x803B84CC end:0x803B9794
@@ -850,13 +841,10 @@ realgraph/realshape/getoffset.cpp:
 	.text       start:0x803ED010 end:0x803ED170
 
 realcore/realmem/Unk803ED170.cpp:
-	.text       start:0x803ED170 end:0x803ED664
+	.text       start:0x803ED170 end:0x803ED5E0
 
 realcore/realmem/memalloc.cpp:
-	.text       start:0x803ED664 end:0x803ED69C
-
-realcore/realmem/Unk803ED69C.cpp:
-	.text       start:0x803ED69C end:0x803ED700
+	.text       start:0x803ED5E0 end:0x803ED700
 
 realcore/realmem/memblock.cpp:
 	.text       start:0x803ED700 end:0x803ED720
@@ -871,10 +859,10 @@ realcore/realmem/meminitadr.cpp:
 	.text       start:0x803EDC98 end:0x803EDCEC
 
 realcore/realmem/memlist.cpp:
-	.text       start:0x803EDCEC end:0x803EDEE8
+	.text       start:0x803EDCEC end:0x803EDF10
 
-realcore/realmem/Unk803EDEE8.cpp:
-	.text       start:0x803EDEE8 end:0x803EE348
+realcore/realmem/Unk803EDF10.cpp:
+	.text       start:0x803EDF10 end:0x803EE348
 
 realcore/realmem/memunused.cpp:
 	.text       start:0x803EE348 end:0x803EE450
@@ -975,11 +963,8 @@ realcore/realsystem/Unk80400560.cpp:
 realcore/realsystem/debugger.cpp:
 	.text       start:0x804005DC end:0x8040061C
 
-realcore/realsystem/Unk8040061C.cpp:
-	.text       start:0x8040061C end:0x804006FC
-
 realcore/realsystem/exit.cpp:
-	.text       start:0x804006FC end:0x8040074C
+	.text       start:0x8040061C end:0x8040074C
 
 realcore/realsystem/memclear.cpp:
 	.text       start:0x8040074C end:0x80400774
@@ -991,10 +976,10 @@ realcore/realsystem/mutex2.cpp:
 	.text       start:0x804007D4 end:0x80400870
 
 realcore/realsystem/Unk80400870.cpp:
-	.text       start:0x80400870 end:0x80400B70
+	.text       start:0x80400870 end:0x80400948
 
 realcore/realsystem/printstr.cpp:
-	.text       start:0x80400B70 end:0x80400C1C
+	.text       start:0x80400948 end:0x80400C1C
 
 realcore/realsystem/Unk80400C1C.cpp:
 	.text       start:0x80400C1C end:0x80400DA4

@@ -163,9 +163,10 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
 - **gamelib**, two static-init runs: corelib 0x80377048..0x8037B3AC and animlib
   0x8037B3AC..0x8038BC58, named by the `libraries/gamelib/source/` paths in their data. Each may
   be one unit or several files; only their edges are claimed.
-- **Small gaps in SND, spch, Csis, EAGL, realgraph, realcore and realmemcard** (96 units). A run of
+- **Small gaps in SND, spch, Csis, EAGL, realgraph, realcore and realmemcard** (91 units). A run of
   functions that the UEFA, FIFA 2005 or Sims 2 map puts in one object is that object (the code
-  between its first and last match included). What no map names is a placeholder unit named by its
+  between its first and last match included); where objalign checks the object's tail, the
+  object takes as many functions back from that tail as the map lists. What no map names is a placeholder unit named by its
   start address (`snd/Unk803A9450.c`), listed in `docs/placeholders.tsv`; such a unit may hold more
   than one file. An edge is exact only where both neighbouring functions are placed, or at a
   static-init end.
