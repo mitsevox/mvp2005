@@ -190,7 +190,7 @@ int GetIdentifierLength(const char* str)
     return end - str;
 }
 
-// Starts at the first hex digit and reads within the supplied byte limit.
+// Skips leading non-hex bytes and accumulates hexadecimal digits up to the supplied limit.
 unsigned int ReadHexNumber(const char* str, int len)
 {
     int ch = *str;
