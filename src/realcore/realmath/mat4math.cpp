@@ -50,7 +50,7 @@ extern "C" void MATRIX4_mult(const MATRIX4* left, const MATRIX4* right, MATRIX4*
 
 // Applies the transform to a point with w = 1 and returns all four coordinates.
 extern "C" void MATRIX4_vect3mult(const COORD3* point, const MATRIX4* matrix, COORD4* result) {
-    if (static_cast<const void*>(point) == result) {
+    if ((const void*)point == result) {
         COORD4 transformed;
         transformed.x = point->x * matrix->m44[0][0] + point->y * matrix->m44[1][0] +
                          point->z * matrix->m44[2][0] + matrix->m44[3][0];
