@@ -5,6 +5,29 @@
 #include "common/ai/fielder/liveplaytasks.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 
+// Discards the previous selection and restores the defaults for a new play.
+void cCatchCandidates::Reset()
+{
+    ResetSelection();
+    float initialValue = -99.0f;
+    mUnkC0 = 0;
+    mUnk0 = initialValue;
+}
+
+// Leaves the candidate list empty and its saved slot unassigned.
+void cCatchCandidates::ResetSelection()
+{
+    mCount = 0;
+    mCurrent = 0;
+    CatchCandidate* entry = mEntries;
+    for (int i = 0; i < 3; ++i, ++entry)
+        entry->Reset();
+    mUnkB4 = 0;
+    mUnkB8 = 0;
+    mUnkBC = 0;
+    mUnkC4.SetSlot(-1);
+}
+
 // Clears the per-candidate result used when reconsidering a catch.
 void cCatchCandidates::ClearUnk20()
 {
@@ -114,6 +137,39 @@ int BaseFielderAssignments::FindLastAssignedBase(int slot)
             last = base;
     }
     return last;
+}
+
+// Restores the empty record before the AI evaluates a base task.
+void BaseTaskRecord2C::Reset()
+{
+    mUnk0 = -1;
+    mUnk4 = -1;
+    mUnk8 = -1;
+    mUnkC = -1;
+    mUnk10 = 0;
+    mUnk14 = 0;
+    mUnk18 = 99.0f;
+    mUnk1C = 99.0f;
+    mUnk20 = -1.0f;
+    mUnk24 = 0;
+}
+
+// Leaves this base task without a position until the next evaluation.
+void BaseTaskRecord1C::Reset()
+{
+    mUnk0 = -99.0f;
+    mUnk4 = -99.0f;
+    mPoint = gNoCoords;
+    mUnk14 = -1.0f;
+}
+
+// Restores the empty record used for the next base-task evaluation.
+void BaseTaskRecord14::Reset()
+{
+    mUnk0 = -99.0f;
+    mUnk4 = -1;
+    mUnk8 = 0;
+    mUnkC = 0;
 }
 
 // Identifies the task codes for which the fielding AI checks a catch animation.
