@@ -211,7 +211,7 @@ public:
     void EnterMode7();
     void EnterMode5();
     void EnterMode7Unless8();
-    void EnterMode8();
+    void EnterMode8(int);
     void EnterMode8IfRequested(int first, int second);
     void Unk801DDDF8();
     void Unk801DDE04();

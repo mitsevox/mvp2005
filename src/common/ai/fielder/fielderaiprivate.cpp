@@ -30,8 +30,8 @@ void cFielderAIPrivate::EnterMode7Unless8()
         mMode = 7;
 }
 
-// Selects the live-play dispatch for mode 8 unconditionally.
-void cFielderAIPrivate::EnterMode8()
+// Selects mode 8 when the handler forwards the manager's event.
+void cFielderAIPrivate::EnterMode8(int)
 {
     mMode = 8;
 }
