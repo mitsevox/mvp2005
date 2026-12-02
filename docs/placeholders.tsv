@@ -123,6 +123,9 @@ symbol	GetUnk80195EE0__11cBallFlight	0x80195EE0
 symbol	Unk80195F50__11cBallFlightf	0x80195F50
 symbol	Unk8019601C__11cBallFlightf	0x8019601C
 symbol	Unk801965CC__11cBallFlightRC6COORD3ifff	0x801965CC
+symbol	ClientSlot5__9cBatActor	0x80199158
+symbol	SetUnk404__16cBatPhysicsActori	0x8019B174
+symbol	ClientSlot5__16cBatPhysicsActor	0x8019B184
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
 symbol	Unk801BA4AC__9cUmpireAI	0x801BA4AC
 symbol	Unk801BB520__9cUmpireAI	0x801BB520
