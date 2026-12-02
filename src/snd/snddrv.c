@@ -15,6 +15,14 @@ struct SNDDRVAXCURSOR {
     unsigned short currentAddressLo;
 };
 
+struct MIXCREATEOPTS {
+    int rate;
+    void (*freeVoice)(int);
+    unsigned char voices;
+    unsigned char channels;
+    unsigned char reservedA;
+};
+
 extern "C" {
 void DCFlushRange(void *address, unsigned long size);
 void OSInitMutex(OSMutex *mutex);
@@ -25,18 +33,39 @@ void ARQPostRequest(ARQRequest *request, unsigned long owner, unsigned long type
                     unsigned long priority, unsigned long source, unsigned long destination,
                     unsigned long size, void (*callback)(unsigned long));
 void ARQRemoveRequest(ARQRequest *request);
+void AXFreeVoice(_AXVPB *voice);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int enabled);
 int MIX_getframe(int voice);
+void SNDSYS_linkmaincpumixer();
 }
 
 extern OSMutex lbl_806AA030;
 extern SNDDRVSTATE lbl_8069E200;
+extern void (*lbl_806AA4C8)(MIXCREATEOPTS *);
+extern void (*lbl_806AA4CC)();
 
 enum {
     SND_PLAYLOC_DSP = 0x200,
     SND_SAMPLEREP_DSP_ADPCM = 0x12
 };
+
+// Releases the hardware voices deferred from the prior audio frame.
+void SNDDRV_freenextframe() {
+    if (lbl_8069E200.pendingVoiceFrees) {
+        for (int i = 0; i < 48; ++i) {
+            if (lbl_8069E200.voices[i].freeNextFrame) {
+                AXFreeVoice(lbl_8069E200.voices[i].axvoice);
+                lbl_8069E200.voices[i].freeNextFrame = 0;
+                --lbl_8069E200.pendingVoiceFrees;
+                lbl_8069E200.voices[i].axvoice = 0;
+                if (!lbl_8069E200.pendingVoiceFrees) {
+                    break;
+                }
+            }
+        }
+    }
+}
 
 // Returns a finished mixer voice to its reserved range.
 void SNDDRV_mixvoicefree(int voice) {
@@ -104,6 +133,42 @@ void SNDDRV_restoredma(int handle) {
         }
     }
     OSRestoreInterrupts(interrupts);
+}
+
+// Starts the software mixer and allocates aligned output buffers for its channels.
+void SNDDRV_initmixer() {
+    SNDSYS_linkmaincpumixer();
+    MIXCREATEOPTS options;
+    options.voices = sndgs.sso.set.voicesmaincpu;
+    if (sndgs.sso.set.outputchannels != 1) {
+        options.channels = sndgs.sso.set.outputchannels;
+    } else {
+        options.channels = 2;
+    }
+    options.rate = sndgs.sso.set.outputrate;
+    options.freeVoice = SNDDRV_mixvoicefree;
+    options.reservedA = 0;
+    lbl_806AA4C8(&options);
+
+    SNDSYS_entercritical();
+    for (int i = 0; i < options.channels; ++i) {
+        lbl_8069E200.outputAllocations[i] = SNDMEMI_allocz(0x2A0);
+        lbl_8069E200.alignedOutputs[i] =
+            (void *)(((unsigned int)lbl_8069E200.outputAllocations[i] + 31) & ~31U);
+    }
+    SNDSYS_leavecritical();
+    lbl_8069E200.mixerActive = 1;
+}
+
+// Releases the output buffers before tearing down the software mixer.
+void SNDDRV_restoremixer() {
+    lbl_8069E200.mixerActive = 0;
+    SNDSYS_entercritical();
+    for (int i = 0; i < sndgs.sso.set.outputchannels; ++i) {
+        SNDMEMI_free(lbl_8069E200.outputAllocations[i]);
+    }
+    SNDSYS_leavecritical();
+    lbl_806AA4CC();
 }
 
 // Publishes the software and DSP playback modes and the GameCube ARAM pool.

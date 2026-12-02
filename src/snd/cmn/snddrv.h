@@ -9,7 +9,9 @@ struct _AXVPB;
 struct SNDDRVAXVOICE {
     unsigned char pad00[0x18];
     unsigned int startAddress;
-    unsigned char pad1C[0x20];
+    unsigned char pad1C[3];
+    unsigned char freeNextFrame;
+    unsigned char pad20[0x1C];
     _AXVPB *axvoice;
 };
 
@@ -52,6 +54,14 @@ struct SNDDRVSTATE {
     int nextDmaHandle;
     unsigned char pad9DF0[0x40];
     SNDDRVTRANSFER transfers[64];
+    unsigned char padAE30[0x1000];
+    unsigned char mutexStorage[0x18];
+    unsigned char padBE48[0x200];
+    unsigned char mixerActive;
+    unsigned char pendingVoiceFrees;
+    unsigned char padC04A[6];
+    void *outputAllocations[6];
+    void *alignedOutputs[4];
 };
 
 extern "C" {
