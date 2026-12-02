@@ -88,15 +88,15 @@ void VP6_CreateCodeArray(const HUFF_NODE *tree, int node, unsigned int *codes,
 {
     if (tree[node].zero.isLeaf) {
         codes[tree[node].zero.index] = code << 1;
-        lengths[tree[node].zero.index] = ++length;
+        lengths[tree[node].zero.index] = length + 1;
     } else {
-        VP6_CreateCodeArray(tree, tree[node].zero.index, codes, lengths, code << 1, ++length);
+        VP6_CreateCodeArray(tree, tree[node].zero.index, codes, lengths, code << 1, length + 1);
     }
     code <<= 1;
     if (tree[node].one.isLeaf) {
         codes[tree[node].one.index] = code + 1;
-        lengths[tree[node].one.index] = length;
+        lengths[tree[node].one.index] = length + 1;
     } else {
-        VP6_CreateCodeArray(tree, tree[node].one.index, codes, lengths, code | 1, length);
+        VP6_CreateCodeArray(tree, tree[node].one.index, codes, lengths, code | 1, length + 1);
     }
 }

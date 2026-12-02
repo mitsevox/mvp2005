@@ -1,4 +1,5 @@
 #include "criticalpath.h"
+#include "pb_globals.h"
 
 // Decode a bit and renormalize the coding interval after a split.
 int VP6_DecodeBool(BOOL_CODER *br, unsigned int probability)
@@ -109,5 +110,24 @@ void IDct1_GC(const short *coefficients, const short *quant, unsigned int *outpu
         output[2] = pair;
         output[3] = pair;
         output += 4;
+    }
+}
+
+// Read the four-way mode choice from the playback arithmetic decoder.
+int VP6_DecodeBlockMode(PB_INSTANCE *pbi)
+{
+    int mode = VP6_DecodeBool128(&pbi->br) * 2;
+    mode += VP6_DecodeBool128(&pbi->br);
+    switch (mode) {
+    case 0:
+        return 0;
+    case 1:
+        return 2;
+    case 2:
+        return 3;
+    case 3:
+        return 4;
+    default:
+        return 0;
     }
 }

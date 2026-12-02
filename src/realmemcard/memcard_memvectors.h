@@ -6,6 +6,7 @@
 namespace Realmc {
 
 void SetMemAllocator(EA::Allocator::IAllocator* allocator);
+void* AllocateMemSize(const char* name, int size, int alignment, int, int);
 void FreeMemSize(void* memory, int size);
 
 }

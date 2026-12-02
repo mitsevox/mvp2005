@@ -1,9 +1,58 @@
 #include "postproc.h"
+#include "loopfilter.h"
 #include "duck_mem.h"
 #include <math.h>
 #include <string.h>
 
-void ChangePostProcConfiguration(POSTPROC_INSTANCE *postProc, const VP6_POSTPROC_CONFIG *config);
+extern const int *lbl_806EF448;
+extern const int *lbl_806EF44C;
+extern const int *lbl_806EF450;
+extern const int *lbl_806EF454;
+extern int lbl_8069C6A8[64];
+extern const int lbl_8062457C[64];
+extern const int lbl_8062467C[64];
+extern const int lbl_8062477C[64];
+extern const int lbl_80624C7C[64];
+extern const int lbl_80624D7C[64];
+extern const int lbl_80624E7C[64];
+
+void PostProcMachineSpecificConfig(void);
+
+// Build the signed clipping lookup and select the revision-specific filter limits.
+void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int *legacyScale,
+                        unsigned int version)
+{
+    int i;
+    for (i = 0; i < 768; ++i) {
+        int value = i - 256;
+        if (value < 0) {
+            LimitVal_VP31[i] = 0;
+        } else {
+            if (value > 255) {
+                value = 255;
+            }
+            LimitVal_VP31[i] = value;
+        }
+    }
+
+    lbl_806EF448 = lumaScale;
+    lbl_806EF44C = chromaScale;
+    lbl_806EF450 = legacyScale;
+    for (i = 0; i < 64; ++i)
+        lbl_8069C6A8[i] = legacyScale[i];
+
+    if (version > 5) {
+        lbl_806EF454 = lbl_8062477C;
+        LoopFilterLimitValuesV2 = lbl_80624E7C;
+    } else if (version > 4) {
+        lbl_806EF454 = lbl_8062467C;
+        LoopFilterLimitValuesV2 = lbl_80624D7C;
+    } else {
+        lbl_806EF454 = lbl_8062457C;
+        LoopFilterLimitValuesV2 = lbl_80624C7C;
+    }
+    PostProcMachineSpecificConfig();
+}
 
 // Release the postprocessor's frame and per-fragment working buffers.
 void DeletePostProcBuffers(POSTPROC_INSTANCE *postProc)
@@ -45,7 +94,7 @@ int AllocatePostProcBuffers(POSTPROC_INSTANCE *postProc)
 {
     unsigned int ySize;
     DeletePostProcBuffers(postProc);
-    ySize = postProc->yPitch * (postProc->height + 2 * postProc->verticalBorder);
+    ySize = postProc->yPitch * (postProc->config.height + 2 * postProc->verticalBorder);
     postProc->frameAllocation = duck_malloc(ySize * 3 / 2 + 32, 0);
     if (postProc->frameAllocation != 0) {
         postProc->frame = (unsigned char *)(((unsigned long)postProc->frameAllocation + 31) & ~31UL);
@@ -79,6 +128,29 @@ int AllocatePostProcBuffers(POSTPROC_INSTANCE *postProc)
     return 0;
 }
 
+// Recalculate the fragment grid and the visible plane origins when picture geometry changes.
+void ChangePostProcConfiguration(POSTPROC_INSTANCE *postProc, const VP6_POSTPROC_CONFIG *config)
+{
+    unsigned int ySize, uvSize;
+    unsigned int uvBorder;
+    postProc->config = *config;
+    postProc->horizontalFragments = postProc->config.width / 8;
+    postProc->verticalFragments = postProc->config.height / 8;
+    postProc->yPitch = postProc->config.yPitch;
+    postProc->uvPitch = postProc->config.uvPitch;
+    postProc->verticalBorder = (postProc->yPitch - postProc->horizontalFragments * 8) / 2;
+    uvBorder = postProc->verticalBorder / 2;
+    postProc->yFragmentCount = postProc->horizontalFragments * postProc->verticalFragments;
+    postProc->uvFragmentCount = postProc->yFragmentCount / 4;
+    postProc->fragmentCount = postProc->yFragmentCount + 2 * postProc->uvFragmentCount;
+
+    ySize = postProc->yPitch * (postProc->config.height + 2 * postProc->verticalBorder);
+    uvSize = postProc->uvPitch * (postProc->config.height / 2 + postProc->verticalBorder);
+    postProc->yOffset = postProc->verticalBorder * postProc->yPitch + postProc->verticalBorder;
+    postProc->uOffset = ySize + uvBorder * postProc->uvPitch + uvBorder;
+    postProc->vOffset = ySize + uvSize + uvBorder * postProc->uvPitch + uvBorder;
+}
+
 // Start with a cleared postprocessor and enable its default noise pass.
 POSTPROC_INSTANCE *CreatePostProcInstance(const VP6_POSTPROC_CONFIG *config)
 {
@@ -105,7 +177,7 @@ void DeletePostProcInstance(POSTPROC_INSTANCE **postProc)
 // Record whether the incoming pictures contain interlaced fields.
 void SetPPInterlacedMode(POSTPROC_INSTANCE *postProc, int interlaced)
 {
-    postProc->interlaced = interlaced;
+    postProc->config.interlaced = interlaced;
 }
 
 // Select whether to filter interlaced fields into a progressive picture.

@@ -82,6 +82,30 @@ void reftolpc(float *reflection, float *lpc) {
     }
 }
 
+// Primes the bit reader, and rebuilds the predictor state when the packet has a fresh header.
+void CMTBLKDecf::initmut(unsigned char *data, UTALKSTATE_CODA *state, int reset) {
+    state->nextByte = ++data;
+    state->bitCount = 8;
+    state->bits = data[-1];
+    if (reset) {
+        int i;
+        state->mode = getbits(state, 1);
+        state->windowLength = 32 - getbits(state, 4);
+        state->step[0] = (getbits(state, 4) + 1) * 8.0f;
+        float stepRatio = getbits(state, 6) * 0.001f + 1.04f;
+        for (i = 1; i < 64; ++i) {
+            state->step[i] = state->step[i - 1] * stepRatio;
+        }
+        for (i = 0; i < 12; ++i) {
+            state->synthesisHistory[i] = 0.0f;
+            state->filterHistory[i] = 0.0f;
+        }
+        for (i = 0; i < 324; ++i) {
+            state->excitationHistory[i] = 0.0f;
+        }
+    }
+}
+
 // Starts with no pending packet and the standard MT packet format.
 CMTBLKDecf::CMTBLKDecf() {
     codecVersion = 1;
