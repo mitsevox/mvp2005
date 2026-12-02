@@ -1,12 +1,53 @@
 // tevstage.cpp: libeaglSNz.a(tevstage.o) in the FIFA 2005 and UEFA CL 04-05 maps; the file name is
-// theirs. EAGL's copy of the GPU's TEV stages (the colour combiner). In progress: SetHardware
-// (0x803DDCD4) stays in asm (docs/tried/SetHardware__Q24EAGL8TevStage.md), and so do the static
-// initializer that builds the 16 stages (0x803DE0F0) and the global constructor that calls it
-// (0x803DE3E8); the object's .data is not split.
+// theirs. EAGL's copy of the GPU's TEV stages (the colour combiner). In progress: the startup
+// initializer at 0x803DE0F0 and its constructor table entry remain in assembly.
 #include "eagl/tevstage.h"
 #include <dolphin/gx/GXTev.h>
 
 using namespace EAGL;
+
+// Sends the active colour combiner stages to GX when their settings have changed.
+void TevStage::SetHardware() {
+    if (!gTevStageDirtyFlag)
+        return;
+
+    gTevStageDirtyFlag = false;
+    const int numStages = gNumActiveStages;
+    GXSetNumTevStages(numStages);
+    for (int i = 0; i < numStages; ++i) {
+        const TevStage& stage = TevStages::gTevStages[i];
+        GXTevScale colourScale = stage.mCscale;
+        GXTevScale alphaScale = stage.mAscale;
+        if (i == numStages - 1) {
+            if (gPS2StyleOverBrightColours) {
+                if (colourScale == GX_CS_SCALE_1)
+                    colourScale = GX_CS_SCALE_2;
+                else if (colourScale == GX_CS_SCALE_2)
+                    colourScale = GX_CS_SCALE_4;
+                else if (colourScale == GX_CS_DIVIDE_2)
+                    colourScale = GX_CS_SCALE_1;
+            }
+            if (gPS2StyleOverBrightAlpha) {
+                if (stage.mAscale == GX_CS_SCALE_1)
+                    alphaScale = GX_CS_SCALE_2;
+                else if (stage.mAscale == GX_CS_SCALE_2)
+                    alphaScale = GX_CS_SCALE_4;
+                else if (stage.mAscale == GX_CS_DIVIDE_2)
+                    alphaScale = GX_CS_SCALE_1;
+            }
+        }
+        const GXTevStageID stageID = (GXTevStageID)i;
+        // GX range-checks the map after removing only GX_TEX_DISABLE.
+        GXSetTevOrder(stageID, stage.mCoord, (GXTexMapID)(stage.mMap & 0x7FFFFFFFu), stage.mColour);
+        GXSetTevAlphaIn(stageID, stage.mAa, stage.mAb, stage.mAc, stage.mAd);
+        GXSetTevAlphaOp(stageID, stage.mAop, stage.mAbias, alphaScale, stage.mAclamp, stage.mAout_reg);
+        GXSetTevColorIn(stageID, stage.mCa, stage.mCb, stage.mCc, stage.mCd);
+        GXSetTevColorOp(stageID, stage.mCop, stage.mCbias, colourScale, stage.mCclamp, stage.mCout_reg);
+        GXSetTevKColorSel(stageID, stage.mKColourSel);
+        GXSetTevKAlphaSel(stageID, stage.mKAlphaSel);
+        GXSetTevSwapMode(stageID, stage.mRasSel, stage.mTexSel);
+    }
+}
 
 // A stage that modulates the texture by the vertex colour, with no swaps.
 TevStage::TevStage() {

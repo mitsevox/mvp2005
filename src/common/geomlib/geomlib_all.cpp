@@ -33,3 +33,12 @@ void Geom::CopyProperties(const Geom* src) {
 #include "common/geomlib/raytomesh.cpp"
 #include "common/geomlib/raytoobb.cpp"
 #include "common/geomlib/spheretocone.cpp"
+
+// Copies a material name with a limit of 16 characters and a trailing zero. Its original
+// source file is unknown. It follows SphereToCone and is called by the material setup.
+void GeomCopyMaterialName(char* dest, const char* name) {
+    int i;
+    for (i = 0; i < 16 && i < name[i]; ++i)
+        dest[i] = name[i];
+    dest[i] = 0;
+}
