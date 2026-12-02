@@ -8,4 +8,4 @@ At `0x803E0458`, the texture context copies the GX framebuffer into its texture,
 | Explicit device lookups and separate branches for relative and adjacent payloads | 98.46094% |
 | Shared dimension helper emitted out of line | 93.53906% |
 
-The separate branches also match the exact screen copy helper. The target keeps a private subobject address in `r28` and uses a 72-byte frame, compared with 64 bytes in the compiled source. The placement of the temporary for converting the copy offset also differs. The unit remains `NonMatching`.
+The separate branches also match the exact screen copy helper. The target keeps a private subobject address in `r28` and uses a 64-byte frame. The compiled body uses 72 bytes and places the temporary for converting the copy offset differently. The unit remains `NonMatching`.

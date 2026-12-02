@@ -3,7 +3,8 @@
 
 namespace EAGL {
 
-// A command buffer in the retail EAGL runtime.
+// The linked runtime allocates 0x10 bytes for a command buffer. The disc's 0x14-byte
+// debug type has an additional overflow-message field beyond this runtime allocation.
 class GCBuffer {
 public:
     GCBuffer(const char* overflowMessage);
