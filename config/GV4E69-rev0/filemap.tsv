@@ -74,6 +74,7 @@ game	-	end	-	-	802CB7DC	open	exact	0
 game	-	end	-	-	802D73BC	open	exact	0
 game	-	end	-	-	802DE344	open	exact	0
 game	conetocone.cpp	path	/mvp2004/source/common/geomlib/conetocone.cpp	802DF20C	802DFD04	open	open	3
+game	constraintgroup.cpp	path	/mvp2004/source/common/geomlib/constraintgroup.cpp	802E0400	802E0400	open	open	1
 game	findintersection.cpp	path	/mvp2004/source/common/geomlib/findintersection.cpp	802E0658	802E0E50	open	open	5
 game	geomcone.cpp	path	/mvp2004/source/common/geomlib/geomcone.cpp	802E247C	802E2C50	open	open	3
 game	geomgroup.cpp	path	/mvp2004/source/common/geomlib/geomgroup.cpp	802E32F8	802E3530	open	open	3
