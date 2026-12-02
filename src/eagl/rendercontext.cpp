@@ -30,6 +30,10 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
+// Separate diagnostic levels for the target extension and its screen settings.
+VerbosityControl RenderContextExtensionBase::sVerbosityControl(4);
+VerbosityControl RenderContextExtension::sVerbosityControl(3);
+
 // Shares an extension and private state between screen and texture targets.
 RenderContextBase::RenderContextBase(DerivedContextType objectType,
                                      RenderContextExtensionBase& extension,
@@ -40,6 +44,31 @@ RenderContextBase::RenderContextBase(DerivedContextType objectType,
 RenderContextBase::~RenderContextBase() {
     while (mPrivate.mFirstViewPort != 0)
         DeleteViewPort(mPrivate.mFirstViewPort);
+}
+
+// Releases the command FIFO and video buffers before the base removes the views.
+RenderContext::~RenderContext() {
+    if (GCBuffer* commands = RenderContextExtension::gVolatileBuffers[0]) {
+        EAGLFree(commands->mbegin, commands->msize);
+        commands->msize = 0;
+        delete commands;
+        RenderContextExtension::gVolatileBuffers[0] = 0;
+    }
+    if (GCBuffer* commands = RenderContextExtension::gVolatileBuffers[1]) {
+        EAGLFree(commands->mbegin, commands->msize);
+        commands->msize = 0;
+        delete commands;
+        RenderContextExtension::gVolatileBuffers[1] = 0;
+    }
+    if (mPrivate.mFrameBuffer) {
+        EAGLFree(mPrivate.mFrameBuffer, mPrivate.mFbSize);
+        mPrivate.mFrameBuffer = 0;
+    }
+    if (mPrivate.mFifoBuffer) {
+        EAGLFree(mPrivate.mFifoBuffer, mPrivate.mFifoSize);
+        mPrivate.mFifoBuffer = 0;
+    }
+    RenderContextPrivate::gFrameBuffersInitialized = false;
 }
 
 // Blend the previous frame across the screen before copying the next blur texture.
