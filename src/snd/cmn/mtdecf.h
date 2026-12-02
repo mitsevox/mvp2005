@@ -1,7 +1,18 @@
 #ifndef MTDECF_H
 #define MTDECF_H
 
+extern void *(*lbl_80626518)(void *, const void *, unsigned int);
+
 namespace Snd {
+
+namespace Coda {
+
+// The related maps name the system entry for the decoder's memory-copy hook.
+struct System {
+    static int SetMemCpy(void *(*copy)(void *, const void *, unsigned int));
+};
+
+}
 
 // In progress. The bit reader starts the MT codec state.
 struct UTALKSTATE_CODA {
