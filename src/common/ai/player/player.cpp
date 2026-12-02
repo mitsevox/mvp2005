@@ -7,6 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/animation/chooser.h"
 #include "gamelib/gamelib.h"
 
 // x limited to lo..hi; x is evaluated up to three times.
@@ -858,6 +859,113 @@ int cPlayer::GetAnimationGroup(unsigned int animation)
 float cPlayer::BlendTuningValues(float low, float high, int selector)
 {
     return mScene->BlendTuningValues(low, high, selector);
+}
+
+// Uses the tuning curve for the side currently controlling this player.
+float cPlayer::BlendControlTuningValues(int cpuSelector, int userSelector, float low, float high)
+{
+    float result;
+    if (HasNoController())
+        result = BlendTuningValues(low, high, cpuSelector);
+    else
+        result = BlendTuningValues(low, high, userSelector);
+    return result;
+}
+
+extern cThrowMeterTunables lbl_8068CCE4;
+extern cPlayerInjuryTuning lbl_8068CCFC;
+
+extern "C" int fn_8014E498(COORD3 position, float* distanceSquared);
+
+// Finds the nearest base in the field plane, with optional squared distance.
+int cPlayer::GetNearestBase(float* distanceSquared)
+{
+    return fn_8014E498(mPosition, distanceSquared);
+}
+
+// Updates the field assignment and refreshes animation state when it changes.
+void cPlayer::SetFieldSlot(int slot)
+{
+    if (slot == 13 || slot == -1)
+        SetModelNoPose(1);
+    if (mSlot != slot) {
+        mSlot = slot;
+        ClientSlot13();
+    }
+}
+
+// Returns the player to its initial state and refreshes its animation client.
+void cPlayer::ResetPlayer()
+{
+    Init();
+    ClientSlot13();
+}
+
+// The model position in field coordinates.
+const COORD3& cPlayer::GetModelPosition() const
+{
+    return mPosition;
+}
+
+// The scale of the player's placed model.
+const COORD3& cPlayer::GetModelScale() const
+{
+    return mScale;
+}
+
+// The common factor used on each model axis.
+float cPlayer::GetModelScaleFactor() const
+{
+    return mModelScaleFactor;
+}
+
+// Returns the heading as the yaw of an otherwise unrotated orientation.
+COORD3 cPlayer::GetHeadingAngles()
+{
+    COORD3 angles = gZeroCoord3;
+    angles.y = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+    return angles;
+}
+
+// Returns the animation node's present heading in radians.
+float cPlayer::GetHeading()
+{
+    return ((cPlayerNode618*)mNodes618[0])->GetHeading();
+}
+
+// Selects the animation node bound to this player at the requested index.
+cLibNode* cPlayer::GetAnimationNode(int index)
+{
+    return mNodes618[index];
+}
+
+// Supplies the separately owned animation node when one is bound.
+cLibNode* cPlayer::GetAuxiliaryAnimationNode()
+{
+    return mNodeAB8;
+}
+
+// Applies the player's running multiplier and the skill adjustment for an occupied slot.
+float cPlayer::ApplyRunSkillScale(float speed)
+{
+    float scale = mFloat8EC;
+    if (mSlot != -1) {
+        float skillScale = GetRunSkillScale();
+        scale *= skillScale;
+    }
+    return scale * speed;
+}
+
+// Supplies the shared registration for player injury settings.
+cPlayerInjuryTuning* cPlayer::GetInjuryTuning()
+{
+    return &lbl_8068CCFC;
+}
+
+// Returns the shared throw-meter settings for this player.
+cThrowMeterTunables* cPlayer::GetThrowMeterTunables()
+{
+    return &lbl_8068CCE4;
 }
 
 // The current game's blend factor for the requested tuning value.

@@ -14,6 +14,8 @@ struct cSplinePoint;
 class cSpline : public cParsable {
 public:
     cSpline();
+    // Releases the current points and empties the curve.
+    void Clear();
     // Reads the point count and the points from text, replacing any points held.
     virtual void Parse(const char* text, int size);
     virtual ~cSpline();

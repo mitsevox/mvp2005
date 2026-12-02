@@ -186,6 +186,7 @@ struct cPlayerAnim {
 // in this tree yet).
 class cScene;
 class cCatchGoal;
+class cPlayerInjuryTuning;
 
 // The animated body every player is built on: the actor, two animation records and the scene the
 // player is in. The class name is ours; cPlayer is its only subclass.
@@ -437,6 +438,8 @@ public:
 
     int GetNextBase(bool fromSlot);
     int IsStateOneOrTwo();
+    int IsBatterAnimationAtHome();
+    int CanTrackBase();
     void Unk80255058();
     void SetMoveId(int move);
     void RefreshRunScale();
@@ -698,6 +701,18 @@ struct cPlayerRecordA0C {
     int mInt40[3];          // 0x40 unknown use: 0 after Reset
 };
 
+// The tuning record registered under "Throw_Meter". The error curve lives separately.
+class cThrowMeterTunables : public cTunables {
+public:
+    cThrowMeterTunables();
+    virtual ~cThrowMeterTunables();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Slot8();
+};
+
 // A part at +0xA0C of the player (constructor 0x8024EA50). In progress: its use is unknown.
 class cPlayerPartA0C {
 public:
@@ -788,6 +803,7 @@ public:
     static int GetAnimationGroup(unsigned int animation);
 
     float BlendTuningValues(float low, float high, int selector);
+    float BlendControlTuningValues(int cpuSelector, int userSelector, float low, float high);
     float GetTuningBlend(int selector);
     int HasController();
     int HasNoController();
@@ -809,6 +825,10 @@ public:
     void Unk80242E28(float value);
 
     // Injury rolls for the runner AI's four queues.
+    bool CanRollInjury();
+    int IsInjuryEventEnabled(int event);
+    void ApplyInjury(int event);
+    float GetInjuryOdds(int selector);
     void RollPastNextBaseInjury();
     void RollLowMoveInjury();
     void RollFielderPlayInjury();
@@ -839,6 +859,23 @@ public:
     virtual cPlayer* GetPlayer() { return this; }
     // Calls this body directly. The retail virtual slot is outside the declared vtable.
     int GetSlot6C0() const;
+    cThrowMeterTunables* GetThrowMeterTunables();
+    cPlayerInjuryTuning* GetInjuryTuning();
+
+    // Direct entries for player and chooser virtuals whose slots are not declared here.
+    const COORD3& GetModelPosition() const;
+    const COORD3& GetModelScale() const;
+    float GetModelScaleFactor() const;
+    COORD3 GetHeadingAngles();
+    float GetHeading();
+    cLibNode* GetAnimationNode(int index);
+    cLibNode* GetAuxiliaryAnimationNode();
+    void ResetPlayer();
+
+    int GetNearestBase(float* distanceSquared);
+    void SetFieldSlot(int slot);
+    float GetRunSkillScale();
+    float ApplyRunSkillScale(float speed);
 
     cSub5F4 m5F4;               // 0x5F4 unknown: cleared by Init
     float mFloat614;            // 0x614 unknown use: 0 after Init
@@ -922,7 +959,7 @@ public:
     int mIntA04;                // 0xA04 unknown use: 0 after Init
     int mIntA08;                // 0xA08 unknown use: 0 after Init
     cPlayerPartA0C mPartA0C;    // 0xA0C
-    char mPadAB4[0x4];          // 0xAB4 unknown: not read by matched code
+    float mModelScaleFactor;    // 0xAB4 factor used for all three model axes
     cLibNode* mNodeAB8;         // 0xAB8 unknown use: deleted with the player
     float mFloatABC;            // 0xABC unknown use: 0 after Init
     float mFloatAC0;            // 0xAC0 unknown use: 0 after Init
