@@ -5,6 +5,8 @@
 #include "realcore/realsystem/realsystem.h"
 
 extern "C" {
+int PCopen(const char* name, int flags, int mode);
+int PCcreat(const char* name, int mode);
 int PCclose(int fd);
 int PCread(int fd, void* buffer, unsigned int size);
 int PClseek(int fd, int ofs, int whence);
@@ -26,6 +28,32 @@ void initfiledev() {
     OSInitMessageQueue(&ReadFileThreadMsgQ, ReadFileThreadMsgData, 32);
     OSResumeThread(&ReadFileThread);
     PCinit();
+}
+
+// Translates RealFile's access mode to the development host's open or create call.
+bool openfile_plat(const char* filename, unsigned int flags, int* fd) {
+    switch (flags & 7) {
+    case 0:
+        *fd = PCopen(filename, 2, 0);
+        break;
+    case 1:
+        *fd = PCopen(filename, 0, 0);
+        break;
+    case 2:
+        *fd = PCopen(filename, 2, 0);
+        if (*fd != -1) {
+            break;
+        }
+        // A missing file in this mode is opened by creating it.
+    case 6:
+        *fd = PCcreat(filename, 0);
+        break;
+    default:
+        REAL_abortmessage("openfile - ILLEGAL OPEN MODE (%d).\n", flags);
+        *fd = -1;
+        return false;
+    }
+    return *fd != -1;
 }
 
 // Converts host path separators to the slash expected by the DVD backend.
@@ -90,8 +118,21 @@ int readfile(HANDLE_def* handle, void* buffer, int offset, int length) {
     return 1;
 }
 
+void AyncDVDCallback(long, DVDFileInfo*);
+
+// Ends the DVD transfer and wakes the file worker for completion dispatch.
+void QEndOp() {
+    lbl_806ADEC0.phase = 5;
+    AyncDVDCallback(0, 0);
+}
+
 int AyncDVDRead(DVDFileInfo* fileInfo);
 int StartNonAlignedAyncRead(DVDFileInfo* fileInfo, void* buffer, long offset, long length);
+
+// Wakes the file worker once an asynchronous DVD request finishes.
+void AyncDVDCallback(long, DVDFileInfo*) {
+    OSSendMessage(&ReadFileThreadMsgQ, (void*)1, 1);
+}
 
 // Processes host and DVD reads, then lets the file system deliver each completion.
 void* ReadFileThreadFunc(void*) {

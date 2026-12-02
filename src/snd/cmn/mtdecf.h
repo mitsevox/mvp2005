@@ -8,7 +8,13 @@ struct UTALKSTATE_CODA {
     unsigned char *nextByte;
     unsigned int bits;
     int bitCount;
-    char pad0C[0xD38]; // Codec history and filter tables not yet reconstructed.
+    unsigned int mode;
+    unsigned int windowLength;
+    float step[64];
+    float synthesisHistory[12];
+    float filterHistory[12];
+    float excitationHistory[324];
+    char pad684[0x6C0]; // Remaining codec state is not covered by the header reader.
 };
 
 }

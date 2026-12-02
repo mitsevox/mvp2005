@@ -1,6 +1,7 @@
 #include "pb_globals.h"
 #include "vp6decoder.h"
 #include "duck_mem.h"
+#include "vputil.h"
 
 // Release the decoder's temporary pixel and transform buffers.
 void VP6_DeleteTmpBuffers(PB_INSTANCE *pbi)
@@ -69,6 +70,25 @@ void VP6_DeletePBInstance(PB_INSTANCE **pbi)
     }
     duck_free(*pbi);
     *pbi = 0;
+}
+
+extern unsigned int lbl_806EF39C;
+extern const unsigned short lbl_80607A68[64];
+extern int lbl_8069BF40[64];
+
+void VP6_DMachineSpecificConfig(void);
+unsigned int VP6_GetProcessorFrequency(void);
+
+// Initialize the VP6 postprocessor and coefficient helpers for this backend.
+void VP6_VPInitLibrary(void)
+{
+    int i;
+    lbl_806EF39C = VP6_GetProcessorFrequency();
+    VP6_DMachineSpecificConfig();
+    for (i = 0; i < 64; ++i)
+        lbl_8069BF40[i] = ((short)lbl_80607A68[i]) / 2 + 2;
+    InitPostProcessing(lbl_8069BF40, lbl_8069BF40, lbl_8069BF40, 7);
+    InitVPUtil();
 }
 
 // Library shutdown leaves the platform callbacks installed.
