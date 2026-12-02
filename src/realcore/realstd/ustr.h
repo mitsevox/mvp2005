@@ -3,7 +3,7 @@
 
 extern "C" {
 void USTR_decodehex(unsigned short* destination, const unsigned char* source);
-void USTR_encodehex(char* destination, const unsigned short* source);
+void USTR_strcpyW(char* destination, const unsigned short* source);
 int USTR_strlen(const unsigned short* text);
 int USTR_findchar(const unsigned short* text, int character);
 int USTR_strcmp(const unsigned short* left, const unsigned short* right);

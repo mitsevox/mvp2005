@@ -34,8 +34,8 @@ extern "C" void USTR_decodehex(unsigned short* destination, const unsigned char*
     *destination = 0;
 }
 
-// Writes code units outside the byte range as hexadecimal escapes.
-extern "C" void USTR_encodehex(char* destination, const unsigned short* source) {
+// Escapes wide values and preserves a literal backslash-x prefix by encoding its backslash.
+extern "C" void USTR_strcpyW(char* destination, const unsigned short* source) {
     while (*source) {
         unsigned int character = *source;
         if (character > 0xff || (character == '\\' && source[1] == 'x')) {

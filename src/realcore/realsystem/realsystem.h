@@ -39,9 +39,10 @@ struct ThreadDelay {
 
 // CPU_detect writes two words followed by the processor's name.
 struct CPUInfo {
-    int processor;
+    unsigned int unknown00;
     unsigned int clock;
-    char name[16];
+    char name[14];
+    unsigned char reserved[2];
 };
 
 extern "C" {

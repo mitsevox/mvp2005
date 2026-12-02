@@ -19,7 +19,7 @@ extern "C" int TIMER_waitdeadline() {
     return 0;
 }
 
-// Tests whether the current tick has reached the deadline, including across wraparound.
+// Tests the signed tick delta, so deadlines are ordered within half the counter range.
 extern "C" int TIMER_deadlinepassed() {
     return (int)(TIMER_getticks() - lbl_806EEAF0) >= 0;
 }
