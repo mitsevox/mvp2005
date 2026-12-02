@@ -211,6 +211,7 @@ public:
 
     static void SetCurrentVertex(unsigned int format, unsigned int dataType);
     static void GetCurrentVertex(unsigned int& format, unsigned int& dataType);
+    static void SetRenderContextStates();
     // Marks the cache of GX state stale, so the next primitive sets everything again.
     static void InvalidateGlobalCachedState() { gStateInitialized = false; }
     static void SetAttributeFormat(int formatnumber, GCAttr attribute, GCCompCnt count,
@@ -228,6 +229,9 @@ public:
 class GeoPrimState {
 public:
     GeoPrimStateExtension EXTENSION_OBJ;
+
+    static VerbosityControl sVerbosityControl;
+    static const int DEFAULT_BASE_VERBOSITY;
 
     GeoPrimState();
     ~GeoPrimState();
@@ -254,9 +258,6 @@ public:
 } // namespace EAGL
 
 namespace EAGLInternal {
-
-// Applies the current primitive draw settings to GX.
-extern "C" void fn_803DB4CC();
 
 void RuntimeAllocGeoPrimStateDestructor(void* object, int);
 

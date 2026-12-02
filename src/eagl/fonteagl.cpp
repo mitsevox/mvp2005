@@ -1,11 +1,18 @@
 // libeaglSNz.a(fonteagl.o) in the FIFA 2005 and UEFA CL 04-05 maps.
 #include "eagl/fonteagl.h"
+#include "eagl/device.h"
+#include "eagl/rendercontext.h"
 #include "eagl/state.h"
 #include "eagl/viewport.h"
 
 #include <dolphin/gx/GXGeometry.h>
+#include <dolphin/gx/GXLighting.h>
+#include <dolphin/gx/GXPixel.h>
+#include <dolphin/gx/GXTev.h>
+#include <dolphin/gx/GXTexture.h>
 #include <dolphin/gx/GXTransform.h>
 #include <dolphin/gx/GXVert.h>
+#include <dolphin/mtx.h>
 
 extern "C" int MEM_free(void* pointer);
 
@@ -66,6 +73,60 @@ void EAGLFont::drawarray(FONT* font, FONTCHARBUF* glyphs, int count) {
         GXTexCoord2f32(u0, v1);
     }
     GXEnd();
+}
+
+// Saves the scene's render state and binds the font's screen-space glyph pipeline.
+void EAGLFont::startdraw(FONT* font) {
+    float unused, width, height;
+    int* states = font->states;
+    Device* device = Device::GetCurrentDevice();
+    RenderContextBase* context = device->GetCurrentContext();
+    gFontView = context->GetCurrentViewPort();
+    gFontState.EXTENSION_OBJ.mState = GeoPrimStateExtension::gCurrentState;
+
+    GeoPrimState drawState;
+    drawState.SetPrimitiveType(PT_QUADLIST);
+    drawState.SetCullEnable(false);
+    if (!font->states[USE_DEPTH]) {
+        drawState.EXTENSION_OBJ.SetZWritesEnable(false);
+        drawState.SetDepthTestMethod(DTM_ALWAYS);
+    }
+    drawState.EXTENSION_OBJ.Use();
+
+    gFontProjectionType = gFontView->GetProjectionType();
+    gFontView->GetShape(unused, unused, width, height, unused, unused);
+    if (!gFontView->mPrivate.mUseForFontDraws) {
+        Mtx44 projection;
+        C_MTXOrtho(projection, 0.0f, height, 0.0f, width, 0.0f, 1.0f);
+        GXSetProjection(projection, GX_ORTHOGRAPHIC);
+    }
+    GXSetCurrentMtx(GX_IDENTITY);
+
+    GeoPrimStateExtension::SetCurrentVertex(Coordinates | Colour0 | UV0, Direct);
+    GeoPrimStateExtension::SetAttributeFormat(7, GCA_VA_POS, GCCC_POS_XYZ, GCCT_F32, 0);
+    GeoPrimStateExtension::SetAttributeFormat(7, GCA_VA_CLR0, GCCC_CLR_RGBA, GCCT_RGBA8, 0);
+    GeoPrimStateExtension::SetAttributeFormat(7, GCA_VA_TEX0, GCCC_TEX_ST, GCCT_F32, 0);
+    GXSetNumTevStages(1);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+    GXSetNumTexGens(1);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+
+    if (!font->states[LINEAR_FILTER]) {
+        GXInitTexObjLOD(&((FontTexture*)states[TEXTURE])->mTexObj, GX_NEAR, GX_NEAR,
+                        0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    } else {
+        GXInitTexObjLOD(&((FontTexture*)states[TEXTURE])->mTexObj, GX_LINEAR, GX_LINEAR,
+                        0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    }
+    if (((FontTexture*)states[TEXTURE])->mClut) {
+        GXLoadTlut(&((FontTexture*)states[TEXTURE])->mTlutObj, GX_TLUT0);
+    }
+    GXLoadTexObj(&((FontTexture*)states[TEXTURE])->mTexObj, GX_TEXMAP0);
 }
 
 // Feeds a single positioned glyph through the batch drawing path.

@@ -29,7 +29,7 @@ void TextureRenderContext::BeginFrame() {
     GXInvalidateTexAll();
     GeoPrimStateExtension::gCullClockwise = mPrivate.mCullClockwise;
     GeoPrimStateExtension::gZWritesEnable = mPrivate.mZWritesEnable;
-    fn_803DB4CC();
+    GeoPrimStateExtension::SetRenderContextStates();
     int pixelFormat = EXTENSION_OBJ.GetPixelFormat();
     if (pixelFormat != lbl_80627324) {
         if (pixelFormat) {
@@ -62,7 +62,7 @@ void TextureRenderContext::EndFrame() {
     mPrivate.mpBaseObject->GetSize(width, height);
     float offset = screenWidth + width <= 640.0f ? screenWidth : 0.0f;
     GXSetTexCopySrc((unsigned short)(int)offset, 0, copyWidth, copyHeight);
-    GXSetTexCopyDst(copyWidth, copyHeight, mPrivate.mTexture->EXTENSION_OBJ.mFormat, GX_FALSE);
+    GXSetTexCopyDst(copyWidth, copyHeight, (GXTexFmt)mPrivate.mTexture->EXTENSION_OBJ.mTexFormat, GX_FALSE);
 
     void* frameBuffer;
     GXRenderModeObj* renderMode;
@@ -117,7 +117,7 @@ void TextureRenderContext::GetSize(float& width, float& height) const {
 bool TextureRenderContext::SetZWritesEnable(bool enable) {
     mPrivate.mZWritesEnable = enable;
     GeoPrimStateExtension::gZWritesEnable = enable;
-    fn_803DB4CC();
+    GeoPrimStateExtension::SetRenderContextStates();
     return true;
 }
 

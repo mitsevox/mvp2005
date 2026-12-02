@@ -77,9 +77,9 @@ public:
     void AddRenderContext(RenderContextBase* renderContext);
     void RemoveRenderContext(RenderContextBase* renderContext);
 
-    static RenderContext* GetCurrentRenderContext();
-    static TextureRenderContext* GetCurrentTextureRenderContext();
-    static RenderContextBase* GetCurrentContext();
+    RenderContext* GetCurrentRenderContext();
+    TextureRenderContext* GetCurrentTextureRenderContext();
+    RenderContextBase* GetCurrentContext();
     static void SetMallocFunction(void* (*mallocFunction)(unsigned int size, const char* msg));
     static void SetFreeFunction(void (*freeFunction)(void* ptr, unsigned int size));
     static Device* GetCurrentDevice();

@@ -1,6 +1,5 @@
 // state.cpp: libeaglSNz.a(state.o) in the FIFA 2005 and UEFA CL 04-05 maps. The extension is ours.
-// Primitive draw settings and the cached GX vertex descriptor. In progress: the original static
-// initialization and the rest of the GX state setup stay in assembly.
+// Primitive draw settings and the cached GX vertex descriptor.
 #include "eagl/state.h"
 #include <dolphin/gx/GXCull.h>
 #include <dolphin/gx/GXGeometry.h>
@@ -8,6 +7,9 @@
 #include <dolphin/gx/GXVert.h>
 
 using namespace EAGL;
+
+// Establishes the default diagnostic level for primitive state.
+VerbosityControl GeoPrimStateExtension::sVerbosityControl(4);
 
 // Applies a vertex layout to GX when it differs from the cached layout.
 void GeoPrimStateExtension::SetCurrentVertex(unsigned int format, unsigned int dataType) {

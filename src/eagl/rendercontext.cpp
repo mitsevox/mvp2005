@@ -37,7 +37,7 @@ RenderContextBase::~RenderContextBase() {
 void RenderContextPrivate::SetRenderContextStates() {
     GeoPrimStateExtension::gCullClockwise = mCullClockwise;
     GeoPrimStateExtension::gZWritesEnable = mZWritesEnable;
-    fn_803DB4CC();
+    GeoPrimStateExtension::SetRenderContextStates();
     if (lbl_80627324) {
         GXSetDither(mDitherEnable ? GX_TRUE : GX_FALSE);
     }
@@ -45,15 +45,16 @@ void RenderContextPrivate::SetRenderContextStates() {
 
 // Makes the screen current before drawing the frame's views.
 void RenderContext::BeginFrame() {
+    RenderContextPrivate& privateState = mPrivate;
     ++RenderContextPrivate::gBeginEndNestLevel;
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
     Device::GetCurrentDevice()->mPrivate.SetCurrentRenderContext(this);
-    GeoPrimStateExtension::gZWritesEnable = mPrivate.mZWritesEnable;
-    GeoPrimStateExtension::gCullClockwise = mPrivate.mCullClockwise;
-    fn_803DB4CC();
+    GeoPrimStateExtension::gCullClockwise = privateState.mCullClockwise;
+    GeoPrimStateExtension::gZWritesEnable = privateState.mZWritesEnable;
+    GeoPrimStateExtension::SetRenderContextStates();
     if (lbl_80627324) {
-        GXSetDither(mPrivate.mDitherEnable ? GX_TRUE : GX_FALSE);
+        GXSetDither(privateState.mDitherEnable ? GX_TRUE : GX_FALSE);
     }
     ViewPortExtension::gpFirstViewPort = 0;
 }
@@ -164,7 +165,7 @@ void RenderContext::SetSyncOnVBL(bool enable) {
 bool RenderContext::SetZWritesEnable(bool enable) {
     mPrivate.mZWritesEnable = enable;
     GeoPrimStateExtension::gZWritesEnable = enable;
-    fn_803DB4CC();
+    GeoPrimStateExtension::SetRenderContextStates();
     return true;
 }
 

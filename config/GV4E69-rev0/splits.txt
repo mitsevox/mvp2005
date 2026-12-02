@@ -465,6 +465,9 @@ realgraph/realfont/fontchar.cpp:
 realgraph/realfont/fontcreate.cpp:
 	.text       start:0x803EB2EC end:0x803EB364
 
+realgraph/realfont/fontdraw.cpp:
+	.text       start:0x803EB364 end:0x803EB454
+
 realgraph/realfont/fontdrawf.cpp:
 	.text       start:0x803EB454 end:0x803EB520
 
@@ -474,8 +477,19 @@ realgraph/realfont/fontdriver.cpp:
 realgraph/realfont/fontinit.cpp:
 	.text       start:0x803EB560 end:0x803EB5E4
 
+realgraph/realfont/fontkern.cpp:
+	.text       start:0x803EB5E4 end:0x803EB6F4
+
 realgraph/realshape/creates.cpp:
 	.text       start:0x803EB6F8 end:0x803EBC70
+	.rodata     start:0x8060DBF8 end:0x8060DC04
+
+realgraph/realshape/shpfind.cpp:
+	.text       start:0x803EBC70 end:0x803EBD34
+
+realgraph/realshape/shpclone.cpp:
+	.text       start:0x803EBD34 end:0x803EBF90
+	.rodata     start:0x8060DC04 end:0x8060DC0C
 
 realgraph/realshape/shpclut.cpp:
 	.text       start:0x803EBF90 end:0x803EBFF8
@@ -483,8 +497,15 @@ realgraph/realshape/shpclut.cpp:
 realgraph/realshape/shpcomment.cpp:
 	.text       start:0x803EBFF8 end:0x803EC03C
 
+realgraph/realshape/shpdepth.cpp:
+	.text       start:0x803EC03C end:0x803EC054
+	.data       start:0x8062E4A0 end:0x8062E520
+
 realgraph/realshape/shpdestroy.cpp:
 	.text       start:0x803EC054 end:0x803EC084
+
+realgraph/realshape/shppixeladr.cpp:
+	.text       start:0x803EC084 end:0x803EC324
 
 realgraph/realshape/shphot.cpp:
 	.text       start:0x803EC324 end:0x803EC368
@@ -512,6 +533,9 @@ realgraph/realshape/shptype.cpp:
 
 realgraph/realshape/shpwritepix.cpp:
 	.text       start:0x803ECA70 end:0x803ECBD0
+
+realgraph/realshape/swizzle.cpp:
+	.text       start:0x803ECBD0 end:0x803ECF4C
 
 realgraph/realshape/swizzlesize.cpp:
 	.text       start:0x803ECF4C end:0x803ECFBC
