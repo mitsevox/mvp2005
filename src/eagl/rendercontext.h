@@ -133,7 +133,7 @@ public:
     void SetFifoSize(unsigned int size);
     void SetRenderMode(GXRenderModeObj* mode, unsigned short overscanY);
     static bool IsDebugTokenEnabled();
-    void SendDebugToken();
+    static void SendDebugToken();
     void SetEFBCopy(int left, int top, int width, int height, int textureWidth,
                     int textureHeight, GXTexFmt format, unsigned char mipmap);
     void GetEFBAsTAR(TAR* texture, bool clear, bool sync, bool sharpFilter);
