@@ -4,6 +4,11 @@
 #include "common/ai/bullpen/bullpenai.h"
 
 #include "common/animation/sceneobject.h"
+#include "common/animation/chooser.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
+#include "common/ai/runner/runattrib.h"
+#include "common/ai/scenes/scene.h"
 
 // Releases the bullpen role when the AI manager is destroyed.
 cBullpenAI::~cBullpenAI() {}
@@ -30,10 +35,94 @@ void cBullpenAI::ClearFieldPair() {
     mPairs[4].ClearPlayers();
 }
 
+// Clears the field's pairing for live play when the scene allows it.
+void cBullpenAI::ClearFieldPairForPlay() {
+    if (!mScene->Unk801A7020())
+        mPairs[4].ClearPlayers();
+}
+
+// Keeps both clubs' pitching counters current, including the pitchers away from the field.
+void cBullpenAI::AdvancePitcherCounters() {
+    cPlayer* lineupPlayer = mScene->GetLineupPlayer(0, 0);
+    cPlayer* first = 0;
+    cPlayer* second = 0;
+    mManager->GetBullpenPitchers(0, &first, &second);
+    if (lineupPlayer)
+        lineupPlayer->AdvanceCounter38();
+    if (first)
+        first->AdvanceCounter38();
+    if (second)
+        second->AdvanceCounter38();
+
+    lineupPlayer = mScene->GetLineupPlayer(1, 0);
+    first = 0;
+    second = 0;
+    mManager->GetBullpenPitchers(1, &first, &second);
+    if (lineupPlayer)
+        lineupPlayer->AdvanceCounter38();
+    if (first)
+        first->AdvanceCounter38();
+    if (second)
+        second->AdvanceCounter38();
+}
+
 // Refreshes the bullpen assignments for both clubs.
 void cBullpenAI::RefreshPitchers() {
     RefreshPitchersForSide(0);
     RefreshPitchersForSide(1);
+}
+
+// Reuses unchanged assignments and starts the available warm-up pitchers for this side.
+void cBullpenAI::RefreshPitchersForSide(int side) {
+    cPlayer* first = 0;
+    cPlayer* second = 0;
+    mManager->GetBullpenPitchers(side, &first, &second);
+
+    int firstPair;
+    int secondPair;
+    if (side == 1) {
+        firstPair = 2;
+        secondPair = 3;
+    } else {
+        firstPair = 0;
+        secondPair = 1;
+    }
+
+    if (first) {
+        int animationFlag = 0;
+        if (first->mSlot != 1)
+            animationFlag = first->mAnim360.mInt2C;
+
+        int assignedPair;
+        if (!animationFlag) {
+            assignedPair = secondPair;
+            secondPair = firstPair;
+        } else {
+            assignedPair = firstPair;
+        }
+
+        if (mPairs[assignedPair].GetPitcher() != first)
+            mPairs[assignedPair].ClearPitcher();
+        if (mPairs[secondPair].GetPitcher() != second)
+            mPairs[secondPair].ClearPitcher();
+        AssignPitcher(first, assignedPair);
+        if (second)
+            AssignPitcher(second, secondPair);
+    } else {
+        mPairs[firstPair].ClearPitcher();
+        mPairs[secondPair].ClearPitcher();
+    }
+}
+
+// Installs the warm-up actor and restarts an unchanged assignment if its pose needs setup.
+void cBullpenAI::AssignPitcher(cPlayer* pitcher, int pairIndex) {
+    mScene->AssignPlayerSlot(pitcher, 15);
+    cPlayer* current = mPairs[pairIndex].GetPitcher();
+    if (current != pitcher) {
+        mPairs[pairIndex].StartPitcher(pitcher, 1);
+    } else if (((cPlayerNode618*)current->mNodes618[0])->mKindId == 0 || current->mModelNoPose) {
+        mPairs[pairIndex].StartPitcher(current, 1);
+    }
 }
 
 // Refreshes both clubs' bullpen assignments when the manager resets the field for play.
@@ -109,10 +198,81 @@ void cBullpenPair::OnBallEvent(cBallActor* ball) {
     }
 }
 
+// Tests the pitcher's readiness near the assigned warm-up spot.
+bool cBullpenPair::CanBeginPitch() {
+    cPlayer* pitcher = mPitcher;
+    if (pitcher->mInt450) {
+        float dx = pitcher->mPosition.x - mUnk10.x;
+        float dz = pitcher->mPosition.z - mUnk10.z;
+        if (dx * dx + dz * dz < 144.0f && IsAnimationCode7(pitcher, 0))
+            return true;
+    }
+    return false;
+}
+
+// Steps the drill from pitcher setup through delivery, catch and return.
+void cBullpenPair::AdvancePitch() {
+    if (mUnk4 > 0.0f)
+        mUnk4 -= gFrameStep * (1.0f / 60.0f);
+
+    switch (mState) {
+    case 0:
+        if (mCatcher)
+            mCatcher->SetModelNoPose(1);
+        break;
+    case 1:
+        if (CanBeginPitch())
+            Unk80177C74(2);
+        break;
+    case 2:
+        if (mUnk4 < 0.0f) {
+            QueuePitch();
+            Unk80177C74(3);
+        }
+        break;
+    case 3:
+        if (mCatcher->mInt450 || mUnk4 < 0.0f) {
+            mBall->AttachToPlayer(mCatcher);
+            Unk80177C74(4);
+        }
+        break;
+    case 4:
+        if (mUnk4 < 0.0f) {
+            QueueReturnThrow();
+            Unk80177C74(5);
+        }
+        break;
+    case 5:
+        if (mPitcher->mInt450 || mUnk4 < 0.0f) {
+            mBall->AttachToPlayer(mPitcher);
+            Unk80177C74(1);
+        }
+        break;
+    }
+}
+
+// Releases the pitcher and ball and suppresses the pairing's remaining poses.
+void cBullpenPair::ClearPitcher() {
+    SetPitcher(0);
+    Unk80177C74(0);
+    if (mBall) {
+        mBall->AttachToPlayer(0);
+        mBall->SetModelNoPose(1);
+    }
+    if (mCatcher)
+        mCatcher->SetModelNoPose(1);
+}
+
 // Removes the assigned catcher and puts the pairing back into state zero.
 void cBullpenPair::ClearCatcher() {
     SetCatcher(0);
     Unk80177C74(0);
+}
+
+// Reuses an existing catcher when one was not supplied for the next warm-up pairing.
+void cBullpenPair::AssignPlayers(cPlayer* pitcher, cPlayer* catcher, int placePitcher) {
+    SetCatcherIfPresent(catcher);
+    StartPitcher(pitcher, placePitcher);
 }
 
 // Clears both assignments and zeroes the four points used by the bullpen sequence.
@@ -129,6 +289,15 @@ void cBullpenPair::Reset() {
 void cBullpenPair::ClearPlayers() {
     ClearPitcher();
     ClearCatcher();
+}
+
+// Prepares both actors only when the pairing has a pitcher and catcher.
+void cBullpenPair::StartPitcher(cPlayer* pitcher, int placePitcher) {
+    if (pitcher && mCatcher) {
+        SetPitcher(pitcher);
+        PreparePitcher(placePitcher);
+        PrepareCatcher();
+    }
 }
 
 // Leaves the currently assigned catcher in place when no replacement was supplied.
