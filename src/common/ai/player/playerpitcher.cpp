@@ -7,9 +7,6 @@
 #include "common/ai/runner/runneraiprivate.h"
 #include "common/ai/scenes/scene.h"
 
-// Unknown; ai_all code (0x801C0478): finds one tunables record by its name hash.
-void* Unk801C0478();
-
 // The hook after entering pitching state 2 is empty in retail.
 void cPlayerPitcher::Unk802526D4()
 {
@@ -57,6 +54,14 @@ bool cPlayerPitcher::HasPitchProfile() const
     return mInt4C != 0xFF;
 }
 
+// Saves the mound visit boost and marks it active before logging the event.
+void cPlayerPitcher::SetMoundVisitBoost(float boost)
+{
+    mFloat2C = boost;
+    mFlag44_1 = 1;
+    mPlayer->TracePlayerEvent("Mound Visit Boost:", 32);
+}
+
 // Advances the counter and consumes the second flag if set.
 void cPlayerPitcher::AdvanceCounter38()
 {
@@ -92,6 +97,19 @@ void cPlayerPart58C::Reset()
     mTunables50 = Unk801C0478();
 }
 
+// Reloads the movement multiplier from this player's adjusted rating.
+void cPlayerPart58C::RefreshRunScale()
+{
+    mFloat4C = mPlayer->GetNormalized(13);
+}
+
+// Saves the base calculated for this runner and the requested state bit.
+void cPlayerPart58C::SaveCurrentBase(bool enabled)
+{
+    mInt2C = mPlayer->Unk80254EA4(0);
+    mFlag04_2 = enabled;
+}
+
 // The base after the runner's current slot or after its active target.
 int cPlayerPart58C::GetNextBase(bool fromSlot)
 {
@@ -125,6 +143,36 @@ int cPlayerPart58C::Unk80255028()
 // The runner side of the player-to-player movement hook is empty in retail.
 void cPlayerPart58C::Unk80255058()
 {
+}
+
+// Sets a time for the runner action relative to the current frame.
+void cPlayerPart58C::SetTimedRunAction(float delay)
+{
+    mFloat48 = mPlayer->mScene->mFrameCount * (1.0f / 60.0f) + delay;
+}
+
+// Returns the first stored run time with the umpire's window applied.
+float cPlayerPart58C::GetUnk0CWithWindow()
+{
+    if (mFloat0C != 0.0f)
+        return mFloat0C - mTunables50->mTimeWindowSecs;
+    return -1.0f;
+}
+
+// Returns the second stored run time with the umpire's window applied.
+float cPlayerPart58C::GetUnk14WithWindow()
+{
+    if (mFloat14 != 0.0f)
+        return mFloat14 - mTunables50->mTimeWindowSecs;
+    return -1.0f;
+}
+
+// Returns the third stored run time with the umpire's window applied.
+float cPlayerPart58C::GetUnk18WithWindow()
+{
+    if (mFloat18 != 0.0f)
+        return mFloat18 - mTunables50->mTimeWindowSecs;
+    return -1.0f;
 }
 
 // Stores the move to use when the runner state is next examined.

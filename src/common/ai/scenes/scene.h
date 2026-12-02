@@ -7,6 +7,7 @@
 #define SCENE_H
 
 #include "realcore/realmath.h"
+#include "common/ai/general/aibase.h"
 
 // The ballpark's collision geometry as the AI sees it. The class and member names are ours.
 // In progress: only the ray test fielder code calls is declared.
@@ -60,10 +61,20 @@ struct cSceneUnk6F8 {
     cSceneTeam* mTeams;          // 0x014 indexed by the player's +0x708
 };
 
-// What the scene's +0x700 points to: the AI manager, 0x42C bytes, which the scene builds
-// (0x801A11B0, constructor 0x8017A430). In progress: every other member is unknown.
-struct cSceneUnk700 {
-    char mPad0[0x3A4];           // 0x000 layout unknown
+// Event state constructed within the AI manager. In progress: the other fields are unmodeled.
+struct cAIManagerUnk8 {
+    char mPad0[0xC];            // 0x00 unmodeled, including scene and manager pointers
+    int mUnkC;                 // 0x0C set by the pitcher notifications
+    int mUnk10;                // 0x10 cleared by the pitcher notifications
+    char mPad14[0x8];           // 0x14 unmodeled, including the virtual table pointer at +0x18
+};
+
+// The scene's AI manager, built at 0x8017A430. In progress: only the fields used here are modeled.
+class cAIManager : public cAIBase {
+public:
+    char mPad4[4];              // 0x004 scene pointer omitted from this prefix
+    cAIManagerUnk8 mUnk8;        // 0x008 event state
+    char mPad24[0x380];          // 0x024 layout unknown
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     char mPad3A8[0x8];           // 0x3A8 layout unknown
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
@@ -112,7 +123,7 @@ public:
                                  //       signature chooser with 1
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
     char mPad6FC[0x4];           // 0x6FC layout unknown
-    cSceneUnk700* mUnk700;       // 0x700 unknown use: the signature chooser reads it
+    cAIManager* mUnk700;         // 0x700 the scene's AI manager
     char mPad704[0x1C];          // 0x704 layout unknown
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
 
@@ -122,6 +133,13 @@ public:
 
     // The player for the batting team's current lineup slot.
     cPlayer* GetCurrentBatter();
+
+    // The number of saved roster entries for the team.
+    int GetRosterCount(int side);
+    // The player object at a team's roster index.
+    cPlayer* GetRosterPlayer(int side, int index);
+    // Resolves a lineup entry to its team roster player.
+    cPlayer* GetLineupPlayer(int side, int index);
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {

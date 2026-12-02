@@ -1,0 +1,27 @@
+#ifndef ACTIONGOAL2_H
+#define ACTIONGOAL2_H
+
+#include "realcore/realmath.h"
+
+// The goal payload selected by action kind 2. In progress: the original type name
+// is unresolved, and only the fields used by the setup and comparison are modeled.
+class cActionGoalUnk2 {
+public:
+    void SetActionKey(unsigned int key);
+    bool HasSameActionKey(const cActionGoalUnk2& other);
+    void Reset();
+    void SetUnk50(int value);
+    void Unk80287E0C(int value, const COORD3& point);
+
+private:
+    int mUnk00;           // 0x00: state cleared when the action is prepared
+    char mPad04[0x44];    // 0x04: shared goal state not used by these routines
+    unsigned int mKey;   // 0x48: key used to identify equivalent action requests
+    int mUnk4C;           // 0x4C: -1 when the goal is prepared
+    int mUnk50;           // 0x50: value supplied by fielding setup, initially -1
+    COORD3 mPoint;        // 0x54: point supplied by fielding setup
+    int mHasPoint;        // 0x60: records whether a point has been supplied
+    int mUnk64;           // 0x64: state cleared when the action is prepared
+};
+
+#endif

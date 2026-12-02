@@ -433,7 +433,7 @@ void cPlayer::Init()
     mFloat904 = 0.0f;
     mInt908 = 0;
     mFloat90C = 0.0f;
-    mInt910 = 0;
+    mCatchGoal910 = 0;
     mInt914 = 0;
     mPlayer918 = 0;
     mPos91C = gNoCoords;
@@ -725,6 +725,50 @@ float cPlayer::GetSlowRunSpeed()
 {
     float speed = 217.184f;
     return speed;
+}
+
+// The reference speed used to adjust the initial batter-runner speed.
+float cPlayer::GetAlternateRunSpeed()
+{
+    return lbl_8061D4B4;
+}
+
+// Schedules a selection with an optional catch goal, or clears the active word.
+void cPlayer::Unk802456C8(float delay, int active, cCatchGoal* goal)
+{
+    if (active == 1) {
+        mFloat90C = delay + mScene->mFrameCount * (1.0f / 60.0f);
+        mCatchGoal910 = goal;
+        mInt914 = active;
+    } else {
+        mInt914 = 0;
+    }
+}
+
+extern const int lbl_8061D420[15];
+
+// Looks up the setting stored in the player's action record.
+int cPlayer::Unk8023EB80(int index)
+{
+    return lbl_8061D420[index];
+}
+
+// Scales the current reference run speed for animation playback.
+float cPlayer::GetScaledRunSpeed(float scale)
+{
+    float low = 0.0f;
+    float high = Unk80249070();
+    float speed = low + scale * (high - low);
+    return speed;
+}
+
+// Refreshes the settings cached by the player's running, pitching and rating parts.
+void cPlayer::Unk8024C0D0()
+{
+    RefreshRunScale();
+    Unk802526D8();
+    RefreshRunnerRatings();
+    mPartA0C.RefreshRatings();
 }
 
 // Runs the player's pending update when the state at +0xAE8 is active.
