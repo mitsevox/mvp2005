@@ -5,6 +5,7 @@
 #include "common/ai/runner/runnerai.h"
 
 #include "common/ai/runner/runneraiprivate.h"
+#include "common/animation/chooser.h"
 #include "gamelib/gamelib.h"
 
 extern "C" {
@@ -54,7 +55,7 @@ void cRunnerAI::UpdateRunners() {
 
 // Starts a fresh play phase for the baserunning AI.
 void cRunnerAI::Update() {
-    mPrivate->Unk8026BA30();
+    mPrivate->StartPlay();
 }
 
 // Removes every runner's current lead and assignment.
@@ -307,4 +308,57 @@ void cRunnerAI::RefreshLeadTuning() {
 // Restores a runner to the base identified by its current slot.
 void cRunnerAI::RestoreRunnerToBase(cPlayer* runner) {
     mPrivate->RestoreRunnerToBase(runner);
+}
+
+// Clears the batter-runner's move for the umpire, with a model-kind exception.
+void cRunnerAI::ClearBatterMove(cPlayer* runner, int) {
+    if (runner->mSlot == 9 && ((cPlayerNode618*)runner->mNodes618[0])->mKindId != 0x1463E9BA)
+        runner->SetMoveId(0);
+}
+
+// Ends the active play for each occupied baserunning slot, from third back to the batter.
+void cRunnerAI::RemoveRunnersFromPlay() {
+    for (int slot = 12; slot >= 9; --slot) {
+        cPlayer* runner = GetScene()->GetPlayer(slot);
+        if (runner)
+            RemoveRunnerFromPlay(runner, 0);
+    }
+}
+
+// Checks the outstanding base command of a runner whose two movement bases agree.
+bool cRunnerAI::HasBaseCommand(cPlayer* runner) {
+    bool queued = false;
+    if (runner) {
+        const cPlayerPart58C& movement = *runner;
+        if (movement.mTargetBase == movement.mInt30) {
+            cRunnerCommand* command = fn_8035E8CC(&mPrivate->mCommands, runner->mSlot);
+            if (command && command->mUnk0 != 3) {
+                if (command->mUnk20 == 2)
+                    queued = true;
+                else if (command->mUnk20 == 3)
+                    queued = true;
+            }
+        }
+    }
+    return queued;
+}
+
+// Starts each baserunning slot with an empty movement command.
+void cRunnerCommands::Reset(cRunnerAIPrivate* owner) {
+    mOwner = owner;
+    for (int slot = 9; slot <= 12; ++slot) {
+        cRunnerCommand* command = fn_8035E8CC(this, slot);
+        command->mUnk08 = 4;
+        command->mBase = -1;
+        command->mState = 0;
+        command->mAction = 0;
+        command->mUnk20 = 6;
+        command->mUnk1C = -1.0f;
+        command->mUnk18 = -1.0f;
+        command->mUnk24 = 0;
+        command->mTarget = gZeroCoord3;
+        command->mUnk34 = 0;
+        command->mRunner = 0;
+        command->mUnk0 = 0;
+    }
 }
