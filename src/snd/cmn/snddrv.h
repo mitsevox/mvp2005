@@ -3,6 +3,15 @@
 
 struct SNDFILTERDEF;
 struct ARQRequest;
+struct _AXVPB;
+
+// GameCube DSP voice state. The address base is in the format's DSP address units.
+struct SNDDRVAXVOICE {
+    unsigned char pad00[0x18];
+    unsigned int startAddress;
+    unsigned char pad1C[0x20];
+    _AXVPB *axvoice;
+};
 
 // In progress. The packet player owns six main-memory and six ARAM staging ranges.
 struct SNDDRVPKTCHAN {
@@ -35,7 +44,8 @@ struct SNDDRVTRANSFER {
 
 // In progress. The packet pointer table follows the driver's other state.
 struct SNDDRVSTATE {
-    unsigned char pad00[0x1410]; // DSP voice and other driver state.
+    SNDDRVAXVOICE voices[80];
+    unsigned char pad1400[0x10];
     SNDDRVPKTCHAN *packets[8];
     unsigned char pad1430[0x89B8]; // Driver state before the ARAM queue counters.
     unsigned long lastDmaHandle;

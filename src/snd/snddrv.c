@@ -8,6 +8,13 @@
 
 struct OSMutex;
 
+// The SDK AXVPB holds the current sample address as two halfwords.
+struct SNDDRVAXCURSOR {
+    unsigned char pad00[0x1B2];
+    unsigned short currentAddressHi;
+    unsigned short currentAddressLo;
+};
+
 extern "C" {
 void DCFlushRange(void *address, unsigned long size);
 void OSInitMutex(OSMutex *mutex);
@@ -20,13 +27,15 @@ void ARQPostRequest(ARQRequest *request, unsigned long owner, unsigned long type
 void ARQRemoveRequest(ARQRequest *request);
 int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int enabled);
+int MIX_getframe(int voice);
 }
 
 extern OSMutex lbl_806AA030;
 extern SNDDRVSTATE lbl_8069E200;
 
 enum {
-    SND_PLAYLOC_DSP = 0x200
+    SND_PLAYLOC_DSP = 0x200,
+    SND_SAMPLEREP_DSP_ADPCM = 0x12
 };
 
 // Returns a finished mixer voice to its reserved range.
@@ -246,6 +255,24 @@ void SNDPLATFORM_highpass(int voice, int cutoff) {
             MIX_sethighpass(channel->voices[i] - sndgs.sso.set.voicesdsp, cutoff);
         }
     }
+}
+
+// Returns the number of frames played by either the DSP or the software mixer.
+int SNDPLATFORM_getcurframe(int voice) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    SNDDRVAXVOICE *dsp = &lbl_8069E200.voices[voice];
+    if (channel->rendermode & SND_PLAYLOC_DSP) {
+        const SNDDRVAXCURSOR *cursor = (const SNDDRVAXCURSOR *)dsp->axvoice;
+        if (!cursor) {
+            return SNDERR_INV_PARAM;
+        }
+        unsigned int address = ((unsigned int)cursor->currentAddressHi << 16) + cursor->currentAddressLo;
+        if (channel->samplerep == SND_SAMPLEREP_DSP_ADPCM) {
+            return ((int)(address - dsp->startAddress) * 7) >> 3;
+        }
+        return address - dsp->startAddress;
+    }
+    return MIX_getframe(voice - sndgs.sso.set.voicesdsp);
 }
 
 // Provides a matching filter chain for each channel when the CPU mixes the sample.
