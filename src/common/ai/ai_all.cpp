@@ -15,4 +15,7 @@
 #include "common/ai/scenes/scene.cpp"
 #include "common/ai/team/defstrategymgr.cpp"
 #include "common/ai/team/defsubstitutionmgr.cpp"
+#include "common/ai/team/offstrategymgr.cpp"
+#include "common/ai/team/substitutionmgr.cpp"
+#include "common/ai/umpire/umpireactor.cpp"
 #include "common/ai/umpire/umpireai.cpp"
