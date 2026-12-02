@@ -4,7 +4,9 @@
 
 #include <dolphin/gx/GXFrameBuffer.h>
 #include <dolphin/gx/GXManage.h>
+#include <dolphin/gx/GXVert.h>
 #include <dolphin/os/OSCache.h>
+#include <dolphin/os/OSInterrupt.h>
 
 #include "eagl/viewport.h"
 
@@ -23,6 +25,67 @@ RenderContextBase::~RenderContextBase() {
         DeleteViewPort(mPrivate.mFirstViewPort);
 }
 
+// Dispatches the callback for the oldest pending GPU breakpoint.
+void RenderContextPrivate::ProcessGPBreakPoint() {
+    gGPBreaklist[gGPBreakPointTail].ProcessGPBreak();
+}
+
+// Appends a breakpoint at the GPU FIFO's current write position.
+void RenderContextPrivate::SetGPBreakPoint(unsigned int token, GPBreakCallback callback) {
+    gGPBreaklist[gGPBreakPointHead].SetGPBreak(token, callback);
+    ++gGPBreakPointHead;
+    if (gGPBreakPointHead >= 128)
+        gGPBreakPointHead = 0;
+}
+
+// Advances the tail only when the oldest slot is released.
+void RenderContextPrivate::ReleaseGPBreakPoint() {
+    int next = gGPBreakPointTail + 1;
+    if (next >= 128)
+        next = 0;
+    if (gGPBreaklist[gGPBreakPointTail].ReleaseGPBreak(gGPBreaklist[next]))
+        gGPBreakPointTail = next;
+}
+
+// Passes the caller's token through from the queue to the callback.
+void RenderContextPrivate::GPBreak::ProcessGPBreak() {
+    mCallback(mToken);
+}
+
+// Frees this slot and keeps the FIFO armed only if another breakpoint is pending.
+bool RenderContextPrivate::GPBreak::ReleaseGPBreak(GPBreak& next) {
+    if (!mBreakAddress)
+        return false;
+    if (next.mBreakAddress) {
+        GXEnableBreakPt((void*)next.mBreakAddress);
+        gBreakSet = true;
+    } else {
+        GXDisableBreakPt();
+        gBreakSet = false;
+    }
+    mBreakAddress = 0;
+    return true;
+}
+
+// Publishes a breakpoint only after its token and callback are ready.
+void RenderContextPrivate::GPBreak::SetGPBreak(unsigned int token, GPBreakCallback callback) {
+    GXFlush();
+    void* read;
+    void* write;
+    GXGetFifoPtrs(GXGetCPUFifo(), &read, &write);
+    while (mBreakAddress) {
+    }
+    mToken = token;
+    mCallback = callback;
+    BOOL interrupts = OSDisableInterrupts();
+    mBreakAddress = write;
+    if (!gBreakSet) {
+        gBreakSet = true;
+        GXEnableBreakPt(write);
+    }
+    OSRestoreInterrupts(interrupts);
+}
+
 // Changes the dimensions reported to the views on this screen.
 void RenderContext::SetSize(float width, float height) {
     mPrivate.mScreenWidth = width;
@@ -38,6 +101,18 @@ void RenderContext::GetSize(float& width, float& height) const {
 // The screen's colour depth in bits.
 int RenderContext::GetColourDepth() const {
     return mPrivate.mColourDepth;
+}
+
+// Chooses whether to synchronize this screen with vertical blanking.
+void RenderContext::SetSyncOnVBL(bool enable) {
+    mPrivate.mSyncOnVBL = enable;
+    RenderContextPrivate::gUseVSyncCallback = enable;
+}
+
+// Returns the screen's depth-write setting.
+bool RenderContext::GetZWritesEnable(bool& enable) const {
+    enable = mPrivate.mZWritesEnable;
+    return true;
 }
 
 // Waits for pending GX draws and advances the frame number used to retire data.
@@ -58,6 +133,33 @@ void RenderContextExtension::StartDataStuffing(void* buffer, unsigned int size) 
         EndDataStuffing();
     gDataStuffing = true;
     GXRedirectWriteGatherPipe(buffer);
+}
+
+// Copies command bytes into the GPU write-gather pipe.
+void RenderContextExtension::StuffData(const void* data, unsigned int size) {
+    const unsigned char* source = (const unsigned char*)data;
+    while (size >= 32) {
+        const double* words = (const double*)source;
+        double first = words[0];
+        double second = words[1];
+        double third = words[2];
+        double fourth = words[3];
+        GXWGFifo.f64 = first;
+        GXWGFifo.f64 = second;
+        GXWGFifo.f64 = third;
+        GXWGFifo.f64 = fourth;
+        source += 32;
+        size -= 32;
+    }
+    while (size >= 8) {
+        GXWGFifo.f64 = *(const double*)source;
+        source += 8;
+        size -= 8;
+    }
+    while (size) {
+        GXWGFifo.u8 = *source++;
+        --size;
+    }
 }
 
 // Restores GX writes to the FIFO.
@@ -153,6 +255,12 @@ void RenderContextExtensionBase::GetOverrideMaxAniso(AnisotropyOverride& maxAnis
     maxAniso = gOverrideMaxAniso;
 }
 
+// Gives a copy operation both the screen buffer and its video mode.
+void RenderContextExtension::GetFrameBuffer(void*& buffer, GXRenderModeObj*& renderMode) const {
+    buffer = mpBaseObject->mPrivate.mFrameBuffer;
+    renderMode = mpBaseObject->mPrivate.mRenderMode;
+}
+
 // Controls whether the display copy clears the embedded frame buffer.
 void EAGL::EnableScreenClear(bool enable) {
     RenderContextExtension::gDoScreenClear = enable ? GX_TRUE : GX_FALSE;
@@ -161,6 +269,12 @@ void EAGL::EnableScreenClear(bool enable) {
 // Whether presenting this screen also clears the embedded frame buffer.
 bool EAGL::IsScreenClearEnabled() {
     return RenderContextExtension::gDoScreenClear == GX_TRUE;
+}
+
+// Sets the command buffer capacity before the frame buffers are initialized.
+void RenderContextExtension::SetFifoSize(unsigned int size) {
+    if (!RenderContextPrivate::gFrameBuffersInitialized)
+        mpBaseObject->mPrivate.mFifoSize = size;
 }
 
 // Describes the embedded frame buffer rectangle and the destination texture for a GX copy.

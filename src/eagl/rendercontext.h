@@ -127,7 +127,10 @@ public:
     static void WaitForDrawsToComplete();
     static GCBuffer* GetCurrentVolatileBuffer();
     static void StartDataStuffing(void* buffer, unsigned int size);
+    static void StuffData(const void* data, unsigned int size);
     static void EndDataStuffing();
+    void GetFrameBuffer(void*& buffer, GXRenderModeObj*& renderMode) const;
+    void SetFifoSize(unsigned int size);
     void SetEFBCopy(int left, int top, int width, int height, int textureWidth,
                     int textureHeight, GXTexFmt format, unsigned char mipmap);
 };
@@ -182,6 +185,10 @@ public:
         GPBreakCallback mCallback;    // 0x8
 
         static volatile bool gBreakSet;
+
+        void ProcessGPBreak();
+        bool ReleaseGPBreak(GPBreak& next);
+        void SetGPBreak(unsigned int token, GPBreakCallback callback);
     };
 
     GXRenderModeObj* mRenderMode;    // 0x14
@@ -241,6 +248,10 @@ public:
     static volatile int gGPBreakPointTail;
 
     RenderContextPrivate(EAGL::RenderContext* baseObject);
+
+    static void ProcessGPBreakPoint();
+    static void SetGPBreakPoint(unsigned int token, GPBreakCallback callback);
+    static void ReleaseGPBreakPoint();
 };
 
 // In progress: the DWARF does not define this class. Its constructor (0x803E08B8) builds the
@@ -309,6 +320,8 @@ public:
     virtual ~RenderContext();
     void SetSize(float width, float height);
     int GetColourDepth() const;
+    void SetSyncOnVBL(bool enable);
+    bool GetZWritesEnable(bool& enable) const;
 };
 
 // In progress: the DWARF does not define this class. Its constructor (0x803E09B4) places the
