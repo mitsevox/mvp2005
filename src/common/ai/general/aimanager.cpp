@@ -4,6 +4,20 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/general/aimanager.h"
+#include "common/ai/bullpen/bullpenai.h"
+
+// Clears the pair on the field during a regular scene reset.
+void cAIManager::ClearBullpenFieldPair()
+{
+    if (mScene->mMode == 0)
+        mBullpenAI->ClearFieldPair();
+}
+
+// Lets the bullpen react when a ball it tracks changes state.
+void cAIManager::NotifyBullpenBallEvent(cBallActor* ball)
+{
+    mBullpenAI->OnBallEvent(ball);
+}
 
 // Records that the manager has called for the pitcher's flag to be cleared.
 void cAIManager::ClearPitcherFlag()

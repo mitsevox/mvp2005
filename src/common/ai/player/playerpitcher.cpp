@@ -95,7 +95,7 @@ void cPlayerPart58C::Reset()
     mInt40 = -1;
     mInt44 = 0;
     mFloat4C = 1.0f;
-    mTunables50 = Unk801C0478();
+    mTunables50 = GetBlownCallTunables();
 }
 
 // Reloads the movement multiplier from this player's adjusted rating.

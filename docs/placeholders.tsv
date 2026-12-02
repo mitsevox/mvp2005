@@ -86,8 +86,6 @@ symbol	Unk8014E388__Fi	0x8014E388
 symbol	Unk80177C74__12cBullpenPairi	0x80177C74
 symbol	Unk80178720__12cBullpenPair	0x80178720
 symbol	Unk80178944__12cBullpenPair	0x80178944
-symbol	Unk80179114__8cBenchAIi	0x80179114
-symbol	Unk8017915C__8cBenchAIi	0x8017915C
 symbol	Slot8__13cEmotionMixer	0x8017F424
 symbol	ClientSlot5__8cStadium	0x8018255C
 symbol	ClientSlot5__10cBallActor	0x801873A4
@@ -131,10 +129,11 @@ symbol	Unk801965CC__11cBallFlightRC6COORD3ifff	0x801965CC
 symbol	ClientSlot5__9cBatActor	0x80199158
 symbol	ClientSlot5__16cBatPhysicsActor	0x8019B184
 symbol	Unk801A2400__6cScene	0x801A2400
+symbol	Unk801A7020__6cScene	0x801A7020
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
 symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
-symbol	Unk801C0478__Fv	0x801C0478
 symbol	Slot8__24cManagerArgumentTunables	0x801C1630
+symbol	Slot8__18cBlownCallTunables	0x801C194C
 symbol	Unk801C2284__9cBatterAI	0x801C2284
 symbol	Unk801C3330__9cBatterAI	0x801C3330
 symbol	Unk801C33B0__9cBatterAIP6COORD3T1	0x801C33B0
