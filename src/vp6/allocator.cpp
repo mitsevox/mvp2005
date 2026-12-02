@@ -1,3 +1,5 @@
+// The UEFA build places these allocation routines in allocator.cpp.
+// The preceding retail function at 0x803958FC has unresolved ownership.
 #include <Allocator/iallocator.h>
 #include <stdlib.h>
 

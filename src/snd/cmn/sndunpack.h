@@ -58,12 +58,14 @@ struct MTUNPACKFSTATE {
     Snd::CMTBLKDecf *decoder;
 };
 
+// In progress. This prefix omits the unresolved tail of the 0x30-byte state.
 struct MTUNPACKLFSTATE {
     SNDFILTERLINK link;
     Snd::CMTBLKDecf *decoder;
     unsigned int frame;
 };
 
+// In progress. This prefix omits the unresolved tail of the 0x3C-byte state.
 struct MTUNPACKPFSTATE {
     SNDFILTERLINK link;
     char pad1C[24]; // Packet state unused by decoder cleanup.
@@ -78,12 +80,14 @@ struct XAUNPACKFSTATE {
     int frame;
 };
 
+// In progress. This prefix omits the unresolved tail of the 0x54-byte state.
 struct XAUNPACKLFSTATE {
     SNDFILTERLINK link;
     Snd::CEAXABLKDecf *decoder;
     unsigned int frame;
 };
 
+// In progress. This prefix omits the unresolved tail of the 0x3C-byte state.
 struct XAUNPACKPFSTATE {
     SNDFILTERLINK link;
     Snd::CEAXABLKDecf *decoder;
