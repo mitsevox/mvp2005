@@ -73,6 +73,7 @@ public:
     int InitFromShape(const SHAPE* shape);
     void SetClampModeU(GCClampMode mode);
     void SetClampModeV(GCClampMode mode);
+    void SetTextureLODStates();
     void Use(GXTexMapID map, unsigned int tlut);
     void SetLODBiasClamp(unsigned char enabled);
     bool SetClut(const SHAPE* shape);
@@ -108,7 +109,15 @@ public:
 
 namespace EAGLInternal {
 
+// The dynamic loader stores each archive at the start of a 0x60-byte slot.
+// The role of the last eight bytes remains unknown.
+struct RuntimeTARSlot {
+    EAGL::TAR mArchive;
+    unsigned char mUnknown58[8];
+};
+
 void TARDestructor(void* ptr);
+void RuntimeAllocTARDestructor(void* ptr, int count);
 
 } // namespace EAGLInternal
 

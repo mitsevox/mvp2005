@@ -727,6 +727,7 @@ config.libs = [
             Object(NonMatching, "realgraph/realshape/shpswizzle.cpp"),
             Object(NonMatching, "realgraph/realshape/shptype.cpp"),
             Object(NonMatching, "realgraph/realshape/shpwritepix.cpp"),
+            Object(NonMatching, "realgraph/realshape/swizzle.cpp"),
             Object(NonMatching, "realgraph/realshape/swizzlesize.cpp"),
             Object(NonMatching, "realgraph/realshape/cluttype.cpp"),
             Object(NonMatching, "realgraph/realshape/getoffset.cpp"),
