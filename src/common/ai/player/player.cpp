@@ -831,7 +831,7 @@ int cPlayer::HasController()
 // The scene uses -1 for a team without a controller.
 int cPlayer::HasNoController()
 {
-    return mScene->Unk801A2034(mInt708) == (cScenePad*)-1;
+    return mScene->GetControllerSlot(mInt708) == -1;
 }
 
 // Starts with an unset position when recording the player selected by the chooser.

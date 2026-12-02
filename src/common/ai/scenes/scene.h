@@ -35,14 +35,8 @@ struct cSceneUnk54C {
     cSceneObject* mUnkC;         // 0x00C unknown use: the linear chooser measures to its position
 };
 
-// What the scene's Unk801A2034 returns (one of the pointers at the scene's +0x58C): read as the
-// controller pad, since the stick chooser types read their 0..8 stick value from it. The name is
-// ours. In progress: its layout is unknown.
-class cScenePad {
-public:
-    // Unknown (0x802D7DB4); the linear chooser calls it with 0xBE.
-    int Unk802D7DB4(int);
-};
+// Whether the assigned controller's enabled control is nonzero.
+int IsControllerControlActive(int slot, int control);
 
 // What the AI manager's +0x3B8 points to. In progress: its type and layout are unknown.
 class cSceneUnk3B8 {
@@ -122,10 +116,9 @@ public:
     char mPad704[0x1C];          // 0x704 layout unknown
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
 
-    // One of the pointers at +0x58C (0x801A2034): index 0..2 picks directly; 3 and 4 pick slot 0
-    // or 1 by a flag at +0x1CD0 of the +0x6F8 object's +0x14 (4 the opposite). The linear chooser
-    // asks for 4.
-    cScenePad* Unk801A2034(int index);
+    // The controller assignment for the requested side, or -1 when no controller is assigned.
+    // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
+    int GetControllerSlot(int index);
 
     // The player for the batting team's current lineup slot.
     cPlayer* GetCurrentBatter();

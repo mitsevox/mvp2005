@@ -170,9 +170,8 @@ bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode16To19(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode14Or19(cPlayer* player, cChooseTarget* target);
 
-// Unknown (0x8026D184, in this object, not written yet): a number from a pad and an int. The
-// linear chooser asks it of pad 4 with 0 and reads 0 to 8 back.
-int Unk8026D184(cScenePad* pad, int);
+// A stick value from 0 to 8 for a controller slot. The linear chooser passes selector 0.
+int Unk8026D184(int slot, int selector);
 // Unknown game code outside the gameplay objects (0x8014E388, unsplit): a point for an index.
 COORD3 Unk8014E388(int index);
 // Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
