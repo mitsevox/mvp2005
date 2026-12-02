@@ -21,6 +21,14 @@ public:
     void SetCatcher(cPlayer* catcher);
     void SetPitcher(cPlayer* pitcher);
     void SetCatcherIfPresent(cPlayer* catcher);
+    void AssignPlayers(cPlayer* pitcher, cPlayer* catcher, int placePitcher);
+    void StartPitcher(cPlayer* pitcher, int placePitcher);
+    void PreparePitcher(int placePitcher);
+    void PrepareCatcher();
+    bool CanBeginPitch();
+    void AdvancePitch();
+    void QueuePitch();
+    void QueueReturnThrow();
     void OnBallEvent(cBallActor* ball);
     void ClearPitcher();
     void Unk80177C74(int state);

@@ -4,6 +4,10 @@
 #include "common/ai/bullpen/bullpenai.h"
 
 #include "common/animation/sceneobject.h"
+#include "common/animation/chooser.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
+#include "common/ai/runner/runattrib.h"
 
 // Releases the bullpen role when the AI manager is destroyed.
 cBullpenAI::~cBullpenAI() {}
@@ -109,10 +113,81 @@ void cBullpenPair::OnBallEvent(cBallActor* ball) {
     }
 }
 
+// Tests the pitcher's readiness near the assigned warm-up spot.
+bool cBullpenPair::CanBeginPitch() {
+    cPlayer* pitcher = mPitcher;
+    if (pitcher->mInt450) {
+        float dx = pitcher->mPosition.x - mUnk10.x;
+        float dz = pitcher->mPosition.z - mUnk10.z;
+        if (dx * dx + dz * dz < 144.0f && IsAnimationCode7(pitcher, 0))
+            return true;
+    }
+    return false;
+}
+
+// Steps the drill from pitcher setup through delivery, catch and return.
+void cBullpenPair::AdvancePitch() {
+    if (mUnk4 > 0.0f)
+        mUnk4 -= gFrameStep * (1.0f / 60.0f);
+
+    switch (mState) {
+    case 0:
+        if (mCatcher)
+            mCatcher->SetModelNoPose(1);
+        break;
+    case 1:
+        if (CanBeginPitch())
+            Unk80177C74(2);
+        break;
+    case 2:
+        if (mUnk4 < 0.0f) {
+            QueuePitch();
+            Unk80177C74(3);
+        }
+        break;
+    case 3:
+        if (mCatcher->mInt450 || mUnk4 < 0.0f) {
+            mBall->AttachToPlayer(mCatcher);
+            Unk80177C74(4);
+        }
+        break;
+    case 4:
+        if (mUnk4 < 0.0f) {
+            QueueReturnThrow();
+            Unk80177C74(5);
+        }
+        break;
+    case 5:
+        if (mPitcher->mInt450 || mUnk4 < 0.0f) {
+            mBall->AttachToPlayer(mPitcher);
+            Unk80177C74(1);
+        }
+        break;
+    }
+}
+
+// Releases the pitcher and ball and suppresses the pairing's remaining poses.
+void cBullpenPair::ClearPitcher() {
+    SetPitcher(0);
+    Unk80177C74(0);
+    if (mBall) {
+        mBall->AttachToPlayer(0);
+        mBall->SetModelNoPose(1);
+    }
+    if (mCatcher)
+        mCatcher->SetModelNoPose(1);
+}
+
 // Removes the assigned catcher and puts the pairing back into state zero.
 void cBullpenPair::ClearCatcher() {
     SetCatcher(0);
     Unk80177C74(0);
+}
+
+// Reuses an existing catcher when one was not supplied for the next warm-up pairing.
+void cBullpenPair::AssignPlayers(cPlayer* pitcher, cPlayer* catcher, int placePitcher) {
+    SetCatcherIfPresent(catcher);
+    StartPitcher(pitcher, placePitcher);
 }
 
 // Clears both assignments and zeroes the four points used by the bullpen sequence.
@@ -129,6 +204,15 @@ void cBullpenPair::Reset() {
 void cBullpenPair::ClearPlayers() {
     ClearPitcher();
     ClearCatcher();
+}
+
+// Prepares both actors only when the pairing has a pitcher and catcher.
+void cBullpenPair::StartPitcher(cPlayer* pitcher, int placePitcher) {
+    if (pitcher && mCatcher) {
+        SetPitcher(pitcher);
+        PreparePitcher(placePitcher);
+        PrepareCatcher();
+    }
 }
 
 // Leaves the currently assigned catcher in place when no replacement was supplied.
