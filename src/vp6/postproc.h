@@ -1,7 +1,7 @@
 #ifndef VP6_POSTPROC_H
 #define VP6_POSTPROC_H
 
-// In progress. Retail setup and processing establish these mode offsets.
+// In progress. Retail setup and processing establish the modes and buffer pairs.
 typedef struct {
     unsigned char unknown_00[0xc]; // Layout before the frame quantizer index is unknown.
     int frameQIndex;
@@ -10,13 +10,33 @@ typedef struct {
     unsigned int fragmentInfoStride;
     unsigned int codedMask;
     int *fragmentQIndex;
-    unsigned char unknown_28[0x44]; // Layout before the stream's scan mode is unknown.
+    int *variances;
+    unsigned char *fragmentBytes;
+    unsigned char unknown_30[4]; // Field before the loop filter's bounding table.
+    int *boundingValues;
+    unsigned char unknown_38[4]; // Field between the filtering tables.
+    int *deblockValues;
+    unsigned char unknown_40[4]; // Frame configuration field before the luma height.
+    unsigned int height;
+    unsigned char unknown_48[0x24]; // Frame configuration fields before the scan mode.
     int interlaced;
     unsigned char unknown_70[0x1c]; // Layout before the fragment count is unknown.
     unsigned int fragmentCount;
-    unsigned char unknown_90[0x30]; // Layout before the filter controls is unknown.
+    unsigned char unknown_90[8]; // Fields between the fragment count and the luma stride.
+    unsigned int yPitch;
+    unsigned char unknown_9c[4]; // Field before the original buffer allocations.
+    void *boundingValuesAllocation;
+    void *deblockValuesAllocation;
+    void *fragmentQIndexAllocation;
+    void *variancesAllocation;
+    void *fragmentBytesAllocation;
+    unsigned int verticalBorder;
+    void *frameAllocation;
+    unsigned char *frame;
     int deInterlace;
     int addNoise;
 } POSTPROC_INSTANCE;
+
+void DeletePostProcInstance(POSTPROC_INSTANCE **postProc);
 
 #endif

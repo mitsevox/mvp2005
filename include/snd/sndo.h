@@ -288,13 +288,16 @@ int SNDPKTPLAY_destroy(int packetinstancehandle);
 
 int SNDSTRM_autovol(int sndStrmHandle, int time, int targetVol);
 int SNDSTRM_create(SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pmem, int memsize);
+int SNDSTRM_createtap(int streamhandle, SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pmem, int memsize);
 int SNDSTRM_getprogvol(int sndstreamhandle);
 int SNDSTRM_lowpass(int sndstreamhandle, int lowpasscutoff);
 int SNDSTRM_modifyhold(int sndrequesthandle, int holdtime);
 int SNDSTRM_overhead(int maxrequests, int maxchunks);
+int SNDSTRM_overheadtap(int maxrequests, int maxchunks);
 int SNDSTRM_queuemem(int sndstreamhandle, int holdtime, void *paddr, int offset);
 int SNDSTRM_purge(int sndStrmHandle);
 int SNDSTRM_queuefile(int sndstreamhandle, int holdtime, char *filename, int offset);
+int SNDSTRM_queuerequestid(int sndstreamhandle, int holdtime, int requestid);
 int SNDSTRM_status(int sndstreamhandle, SNDSTREAMSTATUS *psss);
 int SNDSTRM_requeststatus(int sndrequesthandle, SNDREQUESTSTATUS *psrs);
 int SNDSTRM_setazimuth(int sndStrmHandle, Snd::Channel sourceChannel, float azimuth);

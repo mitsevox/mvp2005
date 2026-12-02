@@ -563,7 +563,7 @@ int SNDPLATFORM_stop(int channel);
 struct MIXCREATEOPTS;
 
 // sbadd.c
-void SNDBANKI_userdatacallback(SNDIPATCHHEADER *pph, int shandle, int type);
+void SNDBANKI_userdatacallback(SNDIPATCHHEADER *pph, int type);
 
 // sballoc.c
 TAGGEDPATCH *SNDBANKI_getppatch(BANKVER5 *pb, int patnum);
@@ -586,6 +586,9 @@ int SNDPKTPLAY_destroy(int packetinstancehandle);
 void *SNDPKTPLAYI_get(int packetinstancehandle, int chan, int *pframes, int *pcontinuation);
 void SNDPKTPLAYI_freeframes(int packetinstancehandle, int chan, int frames);
 void SNDPKTPLAYI_flushcallbackdata();
+
+// spktctoh.c
+int SNDPKTPLAYI_voicetopackethandle(int voice);
 
 // spat2hdr.c
 void SNDI_patchtohdr(void *pbank, TAGGEDPATCH *ptp, SNDSAMPLEFORMAT *pssf, SNDSAMPLEATTR *pssa, SNDSAMPLEDESC *pssd, unsigned char *isgeneric);
