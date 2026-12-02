@@ -193,12 +193,13 @@ static inline float AngleBetween(float a, float b) {
 }
 
 // Animations listed by key (an event id, the hash of a hand's name), read from text. Library
-// code in the animlib split (0x80384F28..0x803853F8). In progress: the parser and cleanup are
-// still in the original object.
+// code in the animlib split (0x80384F28..0x803853F8). The tokenizer and cleanup remain in the
+// original object.
 class cHashTable;
 class cAnimPairList : public cParsable {
 public:
     cAnimPairList();
+    // A buffer containing a '#' separator is writable so Parse can temporarily split it.
     virtual void Parse(const char* text, int size);
     virtual ~cAnimPairList();
 

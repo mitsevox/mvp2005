@@ -12,7 +12,7 @@ void fn_8037BC28(const char* record, int type, const char* kind, const char* nam
                  void* value, const char* options, const char* def, int length);
 void fn_8037BCC0(const char* record, const char* group);
 void fn_8037BD34(const char* record, const char* group);
-unsigned int fn_80384C88(const char* text, int size, cHashTable** map, int keyedPairs,
+unsigned int fn_80384C88(char* text, int size, cHashTable** map, int keyedPairs,
                          const char* listType, const char* defaultToken);
 extern const char* lbl_806242C0;
 extern unsigned int lbl_8069593C;
@@ -257,7 +257,7 @@ cAnimPairList::cAnimPairList()
 // Reads the keyed paths and retains the default by name until resolution.
 void cAnimPairList::Parse(const char* text, int size)
 {
-    mDefaultName = fn_80384C88(text, size, &mMap, 1, "cPathList", lbl_806242C0);
+    mDefaultName = fn_80384C88(const_cast<char*>(text), size, &mMap, 1, "cPathList", lbl_806242C0);
 }
 
 // A key can name several animations. An absent entry uses the default.

@@ -218,7 +218,7 @@ bool FnCompoundChannel::GetLength(float& length) const {
     return true;
 }
 
-// The compound map owns the attribute block for its tracks.
+// Returns the compound map's attribute block.
 const AttributeBlock* FnCompoundChannel::GetAttributeBlock() {
     return ((const CompoundChannel*)mMap)->mAttributes;
 }
