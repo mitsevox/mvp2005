@@ -14,7 +14,13 @@ class cScene;
 class cRunnerAI : public cAIBase {
 public:
     cRunnerAIPrivate* mPrivate;   // 0x04 the runner AI state this object owns
-    char mPad8[0x1C];             // 0x08 runner AI fields unused by these methods
+    int mUnk8;                   // 0x08 initialized to 1 when the runner AI resets
+    int mUnkC;                   // 0x0C cleared on reset
+    char mPad10[4];               // 0x10 layout unused by these methods
+    int mUnk14;                  // 0x14 cleared with the reference runner
+    cPlayer* mUnk18;             // 0x18 reference player supplied by the fielder
+    int mUnk1C;                  // 0x1C cleared before and after reset
+    int mUnk20;                  // 0x20 set to -1 on reset
 
     virtual void Update();
     virtual ~cRunnerAI();
@@ -41,6 +47,17 @@ public:
     cPlayer* GetRunnerStealingTo(int base);
     float GetRunDelay(cPlayer* runner);
     void RestoreRunnerToBase(cPlayer* runner);
+    void Reset();
+    void Unk802570E0();
+    void StartBatterRunning();
+    void Restart();
+    void Unk80258E64();
+    void SetReferencePlayer(cPlayer* player);
+    void ClearReferencePlayer();
+    void Unk802591CC(cPlayer*);
+    void ClearPlay();
+    void GetBasePair(cPlayer* runner, int* current, int* next);
+    void RefreshLeadTuning();
 };
 
 #endif
