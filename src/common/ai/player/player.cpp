@@ -6,7 +6,7 @@
 // (0x8023BD88); its end is open.
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
-#include "common/ai/fielder/fieldercoords.h"
+#include "common/ai/fielder/fielderaiprivate.h"
 #include "gamelib/gamelib.h"
 
 // x limited to lo..hi; x is evaluated up to three times.
