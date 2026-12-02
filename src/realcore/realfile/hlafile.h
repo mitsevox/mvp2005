@@ -41,6 +41,7 @@ struct REQUESTQUEUE {
 
 extern "C" {
 void ASYNCFILE_init(int requestCount, int allocationFlags);
+void ASYNCFILE_shutdown();
 int ASYNCFILE_load(const char* filename, int allocationFlags);
 int ASYNCFILE_loadat(const char* filename, void* buffer, int length);
 int ASYNCFILE_getstatus(int requestId);

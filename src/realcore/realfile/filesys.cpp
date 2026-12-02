@@ -15,6 +15,8 @@ extern unsigned short lbl_806EEA90;
 static FILEOPERATION_def* reserveop();
 static HANDLE_def* reservehandle();
 static void iFILE_perror(FILEOPERATION_def* operation);
+static void freeop(FILEOPERATION_def* operation);
+static void freehandle(HANDLE_def* handle);
 
 // A stale token cannot refer to a slot that has since been reused.
 static bool OPVALID(FILEOP op) {
@@ -51,7 +53,6 @@ int FILESYS_overhead(int handles, int, int operations) {
     return operations * sizeof(FILEOPERATION_def) + handles * sizeof(HANDLE_def);
 }
 
-int FILESYS_completeop(FILEOP op);
 int FILESYS_initadr(int handles, int queueSize, int operations, void* arena);
 
 // Uses the configured allocator to obtain the tables needed by the file system.
@@ -122,6 +123,77 @@ void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback) {
         callback(op, operation->status, operation->callbackData);
         --gFileDevice.callbacksRunning;
     }
+}
+
+// Waits for the operation to finish or its slot to be reused.
+int FILESYS_waitop(FILEOP op) {
+    FileOpToken token;
+    token.value = op;
+    const volatile FILEOPERATION_def* operation = &gFileDevice.operations[token.fields.slot];
+    if (!OPVALID(token.value)) {
+        return -3;
+    }
+    do {
+        if (THREAD_iscurrent(0)) {
+            SYNCTASK_run(0);
+        } else {
+            THREAD_yield(10);
+        }
+        if (!OPVALID(token.value)) {
+            return -3;
+        }
+    } while (!operation->status);
+    return operation->status;
+}
+
+// Returns the command-specific result and releases its queue slot.
+int FILESYS_completeop(FILEOP op) {
+    FileOpToken token;
+    token.value = op;
+    FILEOPERATION_def* operation = &gFileDevice.operations[token.fields.slot];
+    int result = 0;
+    switch (operation->status) {
+        case 1:
+            switch (operation->token.fields.command) {
+                case 2:
+                case 9:
+                    result = reinterpret_cast<int>(operation->handle);
+                    break;
+                case 3:
+                case 7:
+                case 10:
+                    result = operation->status;
+                    break;
+                case 6:
+                case 8:
+                    result = operation->offset;
+                    break;
+                case 4:
+                    result = operation->length;
+                    break;
+                case 5: {
+                    HANDLE_def* handle = operation->handle;
+                    result = operation->length;
+                    int end = result + operation->offset;
+                    if (end > handle->size) {
+                        handle->size = end;
+                    }
+                    break;
+                }
+                case 11:
+                    result = 1;
+                    break;
+            }
+            break;
+        case -1:
+        case -2:
+            if (operation->token.fields.command == 2 || operation->token.fields.command == 9) {
+                freehandle(operation->handle);
+            }
+            break;
+    }
+    freeop(operation);
+    return result;
 }
 
 // Runs an operation at the requested queue priority, then resumes normal dispatch.

@@ -11,7 +11,6 @@ void restartstream(STREAMHEADERtag* stream, int priority);
 
 extern "C" {
 void STREAM_kill(int handle);
-int fn_80400CE4(void* data);
 }
 
 // Rejects a handle whose stream has already been destroyed.
@@ -189,7 +188,7 @@ void STREAM_destroy(int handle) {
         STREAM_kill(handle);
         while (stream->state == 1) {
             if (THREAD_iscurrent(0)) {
-                fn_80400CE4(0);
+                SYNCTASK_run(0);
             }
             THREAD_yield(0);
         }
