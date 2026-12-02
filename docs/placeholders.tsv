@@ -1,5 +1,6 @@
 kind	name	where
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
+class	cActionGoal13	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h
 class	cBallFlightUnkAB4	src/common/ai/physics/ball.h
