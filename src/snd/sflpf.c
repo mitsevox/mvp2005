@@ -32,3 +32,15 @@ int SFILTER_createLPFRC(LPFRCSTATE *state) {
     state->link.unk1B = 0;
     return 0;
 }
+
+// Updates the RC filter from the cutoff, sample rate and fixed-point gain.
+void SFILTER_modifyLPFRC(LPFRCSTATE *state, int *params) {
+    float gain = 2.0f * params[0] / params[1];
+    float feedback = 1.0f - gain;
+    state->data.gain = gain;
+    state->data.feedback = feedback;
+    gain *= 1.0f / 256.0f;
+    feedback *= 1.0f / 256.0f;
+    state->data.gain = gain * params[2];
+    state->data.feedback = feedback * params[2];
+}
