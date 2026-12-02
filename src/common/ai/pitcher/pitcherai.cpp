@@ -3,6 +3,8 @@
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraicpu.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
 #include <cmath>
 
 // Made by the AI manager for the scene: builds the pitcher's state, then resets.
@@ -23,6 +25,13 @@ cPitcherAI::~cPitcherAI()
 void cPitcherAI::Restart()
 {
     Reset();
+}
+
+// Resets the incoming pitcher's state and notifies the roster after the change.
+void cPitcherAI::OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing)
+{
+    mState->Unk8023262C(side, incoming, outgoing);
+    NotifyRosterPitchers(3, 1, 1);
 }
 
 // Refreshes the selected side outside the regular AI update.
@@ -203,6 +212,13 @@ void cPitcherAIState::SetUnk8(int value)
     mUnk8 = value;
 }
 
+// Appends the complete pitch record to the side's current selection.
+void cPitcherAIUnk38::PitchTable::AppendPitch(const PitchEntry* entry)
+{
+    mEntries[mPitchCount] = *entry;
+    ++mPitchCount;
+}
+
 // Resets the selected side's table and keeps the new state and its scene.
 void cPitcherAIUnk38::SetState(cPitcherAIState* state, int side)
 {
@@ -248,6 +264,36 @@ void cPitcherAIUnk38::Refresh(int side)
     mTables[side].Refresh(side);
 }
 
+// Supplies the scene's saved direction for the pitching animation.
+COORD3 cPitcherAIState::GetPitchDirection()
+{
+    COORD3 direction = gPitchDirection;
+    return direction;
+}
+
+// The CPU picks an aim for an unassigned controller once the pitch is ready.
+void cPitcherAIState::PrepareCPUPitch()
+{
+    if (mScene->GetControllerSlot(4) != -1 || mUnk430 != 0 || mUnk434 != 0 || mUnk440.mUnk0 != 0)
+        return;
+
+    if (mScene->mMode == 8) {
+        mUnk440.Unk80238ECC(&mUnk20, &mUnkC);
+    } else {
+        mUnk440.Unk80239AE0(&mUnkC);
+        mUnk440.Unk80239040(&mUnk20);
+    }
+    mAim = mUnk20;
+    mUnk440.Unk8023A6C8(mUnkC);
+    mUnk440.mUnk0 = 1;
+}
+
+// Leaves the selected location eligible for this pitch.
+bool cPitcherAIState::AllowsPitchLocation(const COORD2*)
+{
+    return true;
+}
+
 // Returns the scene's ball.
 cBallActor* cPitcherAIState::GetBall()
 {
@@ -264,6 +310,25 @@ bool cPitcherAIState::IsUnk1COne()
 cPitcherAIUnk38* cPitcherAI::GetPitchTables()
 {
     return &mState->mUnk38;
+}
+
+// Reports zero in the manager diagnostic record.
+int cPitcherAI::Unk80234E44()
+{
+    return 0;
+}
+
+// Advances to state 3 after delivery is marked ready, otherwise continues state 2.
+void cPitcherAI::UpdateState2()
+{
+    if (mState->IsUnk1COne()) {
+        mState->SetUnk8(3);
+        mUnk80 = 0;
+        mUnk44 = 1;
+        mState->Unk802349E8();
+    } else {
+        mState->Unk8023246C();
+    }
 }
 
 // The state dispatcher has no per-frame work for state 3.
@@ -286,10 +351,100 @@ void cPitcherAI::Update()
     mState->RefreshPitcher(1, true);
 }
 
+// Rebuilds the selectable pitch codes for the next encounter.
+void cPitcherAI::ResetPitchList()
+{
+    mState->SetUnk8(0);
+    Unk80235FB4();
+}
+
+// Lets the CPU pitch selection reset its state for the next play.
+void cPitcherAI::Unk8023533C()
+{
+    mState->mUnk440.Unk8023A7F4();
+}
+
 // Resets the pitcher's +0x8 state value through its setter.
 void cPitcherAI::ClearUnk8()
 {
     mState->SetUnk8(0);
+}
+
+// Starts the delay before the next pitch and clears the previous delivery state.
+void cPitcherAI::StartPitchCountdown()
+{
+    if (mState->mUnk8 == 2)
+        ClearUnk18();
+
+    if (mUnk80 == 0)
+        mUnk6C = -1.0f;
+
+    mState->SetUnk8(0);
+    mUnk78 = 0;
+    mUnk64 = 0;
+    mUnk44 = 0;
+    float seconds = Unk802354AC();
+    mState->mCountdown.Start(seconds);
+    mState->mUnk440.GetUnkZero();
+}
+
+// Moves the pitcher into state 3 and marks the shared event pending.
+void cPitcherAI::OnEvent8017B4A0(int)
+{
+    mState->SetUnk8(3);
+    cAIManagerUnk8& event = mManager->mUnk8;
+    event.mUnk10 = 0;
+    event.mUnkC = 1;
+    SetUnk60(1);
+    mUnk80 = 1;
+}
+
+// Updates the released pitch and records one more delivery for the pitcher.
+void cPitcherAI::OnReleasePitch(const COORD3&)
+{
+    mState->Unk80233444();
+    ++mDeliveryCount;
+    NotifyRosterPitchers(1, 0, 0);
+}
+
+// Updates the pitching counters of both rosters in the live scene.
+void cPitcherAI::NotifyRosterPitchers(int amount, int value, int skipCurrent)
+{
+    cScene* scene = GetScene();
+    if (scene->mMode != 0)
+        return;
+
+    for (int side = 0; side < 2; ++side) {
+        cPlayer* current = 0;
+        if (skipCurrent)
+            current = GetScene()->GetLineupPlayer(side, 0);
+
+        int count = scene->GetRosterCount(side);
+        for (int index = 0; index < count; ++index) {
+            cPlayer* player = scene->GetRosterPlayer(side, index);
+            if (current != player)
+                player->Unk80253244(amount, value);
+        }
+    }
+}
+
+// Marks the shared event while setting the pitcher's event flag.
+void cPitcherAI::OnEvent8017B6C0(int, int)
+{
+    cAIManagerUnk8& event = mManager->mUnk8;
+    event.mUnkC = 1;
+    event.mUnk10 = 0;
+    SetUnk60(1);
+}
+
+// Marks the shared event and clears the ball actor's pitch scalar.
+void cPitcherAI::Unk8023590C()
+{
+    cAIManagerUnk8& event = mManager->mUnk8;
+    event.mUnkC = 1;
+    event.mUnk10 = 0;
+    SetUnk60(1);
+    GetScene()->mBall->SetUnk4B0(0.0f);
 }
 
 // Clears the state's two values at +0xC and +0x18.
@@ -297,6 +452,18 @@ void cPitcherAI::ClearUnkCAndUnk18()
 {
     mState->mUnkC = 0;
     mState->mUnk18 = 0;
+}
+
+// Rearms the delay while the pitcher is still in either of its preparation states.
+void cPitcherAI::RearmPitchCountdown()
+{
+    int state = GetUnk8();
+    if (state <= 1) {
+        if (state >= 0) {
+            cPitcherAIState* pitching = mState;
+            pitching->mCountdown.Start(Unk802354AC());
+        }
+    }
 }
 
 int cPitcherAI::GetUnk18()
@@ -329,6 +496,12 @@ COORD2 cPitcherAI::GetUnk20()
 COORD2 cPitcherAI::GetAim()
 {
     return mState->mAim;
+}
+
+// The pitch direction the fielding AI uses for its animation.
+COORD3 cPitcherAI::GetPitchDirection()
+{
+    return mState->GetPitchDirection();
 }
 
 int cPitcherAI::GetUnk8()
@@ -366,6 +539,18 @@ int cPitcherAI::FindUnk4C(int unused, int value)
             return i;
     }
     return -1;
+}
+
+// Passes the ball event's time and value to the scene-based pitcher helper.
+void cPitcherAI::Unk80235EDC(float time, int value)
+{
+    mState->mUnk734.Unk802361F8(time, value);
+}
+
+// Advances the reserve pitchers' counters at this roster event.
+void cPitcherAI::Unk80235F7C()
+{
+    NotifyRosterPitchers(5, 1, 1);
 }
 
 cScene* cPitcherAI::GetScene()

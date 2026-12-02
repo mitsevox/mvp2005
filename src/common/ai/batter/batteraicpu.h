@@ -10,7 +10,7 @@
 
 class cBatterAI;
 class cScene;
-struct cSceneUnk700;
+class cAIManager;
 
 // A member of cBatterAICPU at 0x44 (0x28 bytes, up to the member at 0x6C): ints and floats, all
 // cleared to 0 by its constructor and by Clear. In progress: the name is ours; what it holds is not
@@ -67,7 +67,7 @@ public:
     int mUnk28;         // 0x28 Unk801D03FC clears it
     cBatterAI* mBatterAI; // 0x2C the batter AI that holds this one
     cScene* mScene;     // 0x30
-    cSceneUnk700* mUnk34; // 0x34 the scene's mUnk700
+    cAIManager* mUnk34; // 0x34 the scene's mUnk700
     int mUnk38;         // 0x38 Unk801D5C1C and Unk801D5C7C clear it
     int mUnk3C;         // 0x3C Unk801D5CF0 clears it
     int mUnk40;         // 0x40 Unk801D5CF0 clears it

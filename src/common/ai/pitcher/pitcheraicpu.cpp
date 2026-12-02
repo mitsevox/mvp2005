@@ -84,6 +84,34 @@ cPitcherAIUnkEntry* cPitcherAIUnkList::GetUnk29C()
     return &mEntries[10];
 }
 
+// Index of a pitch code in the CPU's entry list. An unrecognized code uses entry zero.
+int cPitcherAIUnkList::GetEntryIndex(int pitch)
+{
+    switch (pitch) {
+    case 2:
+        return 5;
+    case 3:
+        return 1;
+    case 4:
+        return 7;
+    case 5:
+        return 3;
+    case 6:
+        break;
+    case 7:
+        return 4;
+    case 8:
+        return 6;
+    case 9:
+        return 2;
+    case 10:
+        return 8;
+    default:
+        return 0;
+    }
+    return 0;
+}
+
 // Restores the three lists of indices to -1 and the words after them to 0.
 void cPitcherAIUnkList::Clear()
 {
@@ -133,6 +161,12 @@ float cPitcherAIUnk440::GetUnkZero()
 int cPitcherAIUnk440::CheckUnkAlt()
 {
     return 0;
+}
+
+// Checks whether this CPU pitch should take the alternate selection path.
+bool cPitcherAIUnk440::UsesAlternateChoice()
+{
+    return Unk802398D4();
 }
 
 // Scene mode 3 uses the AI's +0x7C value in place of the default.
