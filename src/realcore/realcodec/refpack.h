@@ -4,6 +4,7 @@
 int REF_decode(void* destination, const void* source, int* packedSize);
 
 extern "C" {
+int sizerefpack(const void* packed, int* packedSize);
 int unpackz(const void* source, void* destination);
 int unpack(const void* source, void* destination);
 int unpacksizez(const void* source);

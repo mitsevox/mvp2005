@@ -1,8 +1,7 @@
 #include "shape.h"
 
+#include "realcore/realcodec/refpack.h"
 #include "libc/string.h"
-
-extern "C" int sizerefpack(const void* data, int* packedSize);
 
 int SHAPE_swizzlesize32(int width, int height);
 int SHAPE_swizzlesize16(int width, int height);

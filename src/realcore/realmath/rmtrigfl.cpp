@@ -3,6 +3,11 @@
 #include "realcore/realmath.h"
 #include <math.h>
 
+// Returns the single-precision square root used by RealMath callers.
+float Sqrt(float x) {
+    return sqrt(x);
+}
+
 // Returns the sine of an angle measured in turns.
 float rsin(float turns) {
     return sin(turns * (2.0 * M_PI));
