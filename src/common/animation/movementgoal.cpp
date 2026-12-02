@@ -4,6 +4,8 @@
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 
+extern "C" bool fn_80381E9C(cPlayerNode618*, unsigned int, bool, unsigned int);
+
 extern "C" void fn_8027A898(cMovementRequest* request, COORD3 direction);
 extern "C" cPlayer* fn_8027A90C(cMovementRequest* request);
 extern "C" void fn_8027AFA8(cMovementRequest* request, cScene* scene, cPlayer* player, int type);
@@ -380,6 +382,19 @@ int cGoalMovement::SelectMovementForCurrentAnimation(cPlayer* player) {
         SetFallbackMovementAnimation(player);
     }
     return 1;
+}
+
+// Chooses a fallback animation from the player's slot and recorded base.
+void cGoalMovement::SetFallbackMovementAnimation(cPlayer* player) {
+    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    if (player->mSlot == 9) {
+        if (player->cPlayerPart58C::mInt30 == -1)
+            fn_80381E9C(node, 0x94C34DBD, false, 0);
+        else
+            fn_80381E9C(node, 0x0E42832C, false, 0);
+    } else {
+        fn_80381E9C(node, 0xEA68D008, false, 0);
+    }
 }
 
 // Uses the requested run-speed scale when present, otherwise calculates the movement speed.
