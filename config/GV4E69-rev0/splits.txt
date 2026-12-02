@@ -388,6 +388,12 @@ snd/scrsfl.c:
 eagl/spheremapmanager.cpp:
 	.text       start:0x803D5130 end:0x803D6144
 
+eagl/model.cpp:
+	.text       start:0x803D6144 end:0x803D7830
+
+eagl/platform_model.cpp:
+	.text       start:0x803D7830 end:0x803D7868
+
 eagl/device.cpp:
 	.text       start:0x803D7B40 end:0x803D7ED4
 
@@ -399,6 +405,7 @@ eagl/rendercontext.cpp:
 
 eagl/rendercontext_cmn.cpp:
 	.text       start:0x803D9FE8 end:0x803DA188
+	.bss        start:0x806AA920 end:0x806AA938
 
 eagl/rendermethod.cpp:
 	.text       start:0x803DA188 end:0x803DA4EC
@@ -421,6 +428,7 @@ eagl/texturerc.cpp:
 
 eagl/texturerc_cmn.cpp:
 	.text       start:0x803E097C end:0x803E0ACC
+	.bss        start:0x806AA984 end:0x806AA990
 
 eagl/viewport.cpp:
 	.text       start:0x803E0ACC end:0x803E1F98
@@ -428,6 +436,7 @@ eagl/viewport.cpp:
 
 eagl/viewport_cmn.cpp:
 	.text       start:0x803E1F98 end:0x803E2248
+	.bss        start:0x806AAB10 end:0x806AAB1C
 
 eagl/profiler_cmn.cpp:
 	.text       start:0x803E2248 end:0x803E3280
@@ -437,6 +446,9 @@ eagl/fonteagl.cpp:
 
 eagl/irradiance.cpp:
 	.text       start:0x803E47E8 end:0x803E4844
+
+eagl/singledraw.cpp:
+	.text       start:0x803E4964 end:0x803E6FB8
 
 eagl/printmessage.cpp:
 	.text       start:0x803E7320 end:0x803E73F4
