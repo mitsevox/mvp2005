@@ -13,7 +13,8 @@ struct cChoiceValueEntry {
     char mPad10[8];    // 0x10..0x17: entry fields unused by the setters
 };
 
-// A tuning list with one value pair per entry. In progress: the other fields and Parse are open.
+// A tuning list with one value pair per entry. In progress: only the field prefix used by the
+// setters is declared, for calls on existing lists. Retail has concrete Parse and destructor slots.
 class cChoiceValueList : public cParsable {
 public:
     void SetValue8(int index, float value);
