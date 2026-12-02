@@ -317,15 +317,16 @@ assumed to be the same (the `compiler` row for `rcmp` has the details):
 | `fn_80390504` (maddec.cpp, bit skip) | 22/22 | 10/22 | 12/22 | 22/22 | 22/22 | 22/22 |
 | `fn_8039055C` (maddec.cpp, calls it) | 17/17 | 9/17 | 17/17 | 8/17 | 17/17 | 17/17 |
 | `fn_80390214` (rcmp_mad_codec_chunk_types.cpp) | 13/13 | 13/13 | 9/13 | 13/13 | 4/13 | 13/13 |
-| `fn_8038DDE8` (avplayer.cpp, set volume) | 33/33 | 33/33 | 33/33 | 33/33 | 33/33 | 10/33 |
+| `fn_8038DDE8` (avplayer.cpp, get frame) | 33/33 | 33/33 | 33/33 | 33/33 | 33/33 | 10/33 |
 | `fn_8038EB78` (rcmpbase.cpp, static init) | 21/21 | 21/21 | 21/21 | 10/21 | 21/21 | 21/21 |
 
 `-O3` inlines the bit skip into its same-file caller (`bl` at 0x80390584), and the constructor of
 rcmpbase.cpp's static object, `fn_8038E7B8`, into the file's static init (`bl` at 0x8038EBA4).
 
 **EA SND (2026-12-01):** the flags come from the nfsmw import, whose 16 files compile byte-exact
-with `cflags_snd`. The 55 SND files split from the maps on 2026-12-01 are assumed to share them
-(the `compiler` row for `snd`); none of them has been compiled yet.
+with `cflags_snd`. The map-split stream, mixer, and system units reconstructed so far use the
+same flags (the `compiler` row for `snd`). The remaining map-split files use that profile
+as a working hypothesis.
 
 **realmemcard and spch (2026-12-01, EA's memory card library `librealmemcardz.a` and speech
 library `libspchz.a`, each its own package):** the functions small enough to try settle only small

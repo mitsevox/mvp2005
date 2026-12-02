@@ -187,6 +187,8 @@ struct SNDPACKETSTATE {
     SNDPACKETCHAN *ppc[32];      // offset 0x304, size 0x80
 };
 
+extern SNDPACKETSTATE sndpps;
+
 // total size: 0x8
 typedef struct SNDMEMREC {
     unsigned int addr; // offset 0x0, size 0x4
@@ -547,12 +549,18 @@ static inline float SNDI_clipf(float val, float minval, float maxval) {
 // sst.c
 SNDSTREAMCHANNEL *SNDSTRMI_getstreamptr(int sndstreamhandle);
 Snd::SNDSTREAMREQUEST *SNDSTRMI_getrequestptr(int handle);
+int SNDSTRMI_create(SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pmem, int memsize, STREAMHANDLE streamhandle, int fromtap);
+int SNDSTRMI_queue(int sndstreamhandle, int holdtime, char *filename, int request, int source);
 
 // salloc.c
 int SNDVOICEI_isreserved(int voice, int voicesallocated);
 int SNDVOICEI_alloc(int voicesneeded, int priority, int *phandle, int minvoicerange, int maxvoicerange);
 void SNDVOICEI_free(int voice);
 int SNDVOICEI_get(int handle);
+int SNDPLATFORM_stop(int channel);
+
+// Mixer setup record passed by the driver. Retail field names and layout remain unresolved.
+struct MIXCREATEOPTS;
 
 // sbadd.c
 void SNDBANKI_userdatacallback(SNDIPATCHHEADER *pph, int shandle, int type);
