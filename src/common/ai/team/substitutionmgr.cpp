@@ -87,31 +87,6 @@ cPlayer* cSubstitutionMgr::ChooseOtherPlayer(cPlayer* recommended, cPlayer* firs
     return first;
 }
 
-// A shortlist of players sharing the current highest priority, with a score for each. Its scene
-// comes through the substitution role; callers build it on their stacks.
-class cSubstitutionCandidates {
-public:
-    void Clear();
-    void Add(cPlayer* player, int priority, float score);
-    cPlayer* Choose(int mode);
-
-private:
-    cPlayer* ChooseHighestScore();
-    cPlayer* ChooseSecondScore();
-    cPlayer* ChooseRandom();
-    cPlayer* ChooseWeighted();
-
-    struct Entry {
-        cPlayer* mPlayer;
-        float mScore;
-    };
-
-    cSubstitutionMgr* mManager;
-    int mPriority;
-    int mCount;
-    Entry mEntries[25];
-};
-
 // Clears the active candidates but keeps the priority used to build the list.
 void cSubstitutionCandidates::Clear() {
     mCount = 0;
@@ -213,27 +188,6 @@ cPlayer* cSubstitutionCandidates::ChooseWeighted() {
 // The class-name pointer is the first word in the retained class-name data.
 extern const char* gManagerArgumentTunablesClassName;
 extern unsigned int gManagerArgumentTunablesNameHash;
-
-// The computer manager's chance to argue close or missed calls. Retail supplies the type name
-// and registers the three float fields from the CPUArguments group at 0x801B64F4.
-class cManagerArgumentTunables : public cTunables {
-public:
-    cManagerArgumentTunables();
-    virtual ~cManagerArgumentTunables();
-
-    void Register();
-    const char* GetName();
-    unsigned int GetTypeId();
-    cTunables* Create();
-    // The arguments record has its own empty hook.
-    void Slot8();
-    static cManagerArgumentTunables* Get();
-
-private:
-    float mMinimumCloseCallTimeDelta;
-    float mProbabilityOnCloseCalls;
-    float mProbabilityOnBlownCalls;
-};
 
 // Adds the computer manager's argument record to the tuning system.
 cManagerArgumentTunables::cManagerArgumentTunables() : cTunables(0x575DF764) {}

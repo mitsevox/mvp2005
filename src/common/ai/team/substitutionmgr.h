@@ -2,6 +2,7 @@
 #define SUBSTITUTIONMGR_H
 
 #include "common/ai/team/teamai.h"
+#include "gamelib/tunables.h"
 
 class cPlayer;
 
@@ -44,6 +45,52 @@ private:
     void SetLineupPosition(int side, int position);
 
     int mLineupPositions[2];  // 0x5C last observed position for each side, or 0xFF
+};
+
+// A shortlist of players sharing the current highest priority, with a score for each. Its scene
+// comes through the substitution role; callers build it on their stacks.
+class cSubstitutionCandidates {
+public:
+    void Clear();
+    void Add(cPlayer* player, int priority, float score);
+    cPlayer* Choose(int mode);
+
+private:
+    cPlayer* ChooseHighestScore();
+    cPlayer* ChooseSecondScore();
+    cPlayer* ChooseRandom();
+    cPlayer* ChooseWeighted();
+
+    struct Entry {
+        cPlayer* mPlayer;
+        float mScore;
+    };
+
+    cSubstitutionMgr* mManager;
+    int mPriority;
+    int mCount;
+    Entry mEntries[25];
+};
+
+// The computer manager's chance to argue close or missed calls. Retail supplies the type name
+// and registers the three float fields from the CPUArguments group at 0x801B64F4.
+class cManagerArgumentTunables : public cTunables {
+public:
+    cManagerArgumentTunables();
+    virtual ~cManagerArgumentTunables();
+
+    void Register();
+    const char* GetName();
+    unsigned int GetTypeId();
+    cTunables* Create();
+    // The arguments record has its own empty hook.
+    void Slot8();
+    static cManagerArgumentTunables* Get();
+
+private:
+    float mMinimumCloseCallTimeDelta;
+    float mProbabilityOnCloseCalls;
+    float mProbabilityOnBlownCalls;
 };
 
 #endif
