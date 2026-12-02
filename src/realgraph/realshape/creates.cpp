@@ -1,3 +1,5 @@
+// The SN maps anchor the shape creation family. The provisional start follows the
+// isolated leaf after fontkern, and the end precedes the directory lookup pair.
 #include "shape.h"
 
 #include "realcore/realmem.h"

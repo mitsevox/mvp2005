@@ -1,3 +1,5 @@
+// The SN maps anchor the pixel writer. The following GX swizzle loop supplies
+// the provisional end where the related object's head estimate crosses this body.
 #include "realgraph/realshape/shape.h"
 
 // The caller supplies a nibble-sized value for packed 4-bit textures.

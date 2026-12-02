@@ -1,3 +1,5 @@
+// Provisional directory-lookup unit. Both entries search the same directory and
+// sit between the mapped creation routine and the independent clone sequence.
 #include "shape.h"
 
 #include "libc/string.h"

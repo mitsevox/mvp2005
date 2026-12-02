@@ -1,3 +1,5 @@
+// The SN maps anchor the end of shpclone.cpp. The provisional start is the size
+// routine reached by the clone wrapper, after the separate directory lookup pair.
 #include "shape.h"
 
 #include "libc/stdio.h"

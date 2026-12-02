@@ -1,3 +1,5 @@
+// Provisional pixel-addressing unit. Both entries compute the same bit offset
+// and fill the interval between the aligned destroy and hotspot units.
 #include "shape.h"
 
 int GetSwizzledPixelOffset(int x, int y, int width, int height, int depth);

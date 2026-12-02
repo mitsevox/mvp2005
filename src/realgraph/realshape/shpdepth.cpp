@@ -1,3 +1,5 @@
+// The SN maps anchor the depth lookup. The aligned destroy routine starts at the
+// next entry and supplies the provisional end of this unit.
 #include "shape.h"
 
 // Stored color bits per pixel for each on-disc shape format.
