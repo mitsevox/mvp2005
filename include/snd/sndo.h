@@ -289,6 +289,8 @@ int SNDPKTPLAY_destroy(int packetinstancehandle);
 int SNDSTRM_autovol(int sndStrmHandle, int time, int targetVol);
 int SNDSTRM_create(SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pmem, int memsize);
 int SNDSTRM_createtap(int streamhandle, SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pmem, int memsize);
+int SNDSTRM_drylevel(int sndstreamhandle, int drylevel);
+int SNDSTRM_fxlevel(int sndstreamhandle, int outputchannel, int fxlevel);
 int SNDSTRM_getprogvol(int sndstreamhandle);
 int SNDSTRM_lowpass(int sndstreamhandle, int lowpasscutoff);
 int SNDSTRM_modifyhold(int sndrequesthandle, int holdtime);
@@ -303,6 +305,7 @@ int SNDSTRM_requeststatus(int sndrequesthandle, SNDREQUESTSTATUS *psrs);
 int SNDSTRM_setazimuth(int sndStrmHandle, Snd::Channel sourceChannel, float azimuth);
 int SNDSTRM_setvol(int sndStrmHandle, Snd::Channel sourceChannel, float volume);
 int SNDSTRM_pitchmult(int sndstreamhandle, int pitchmult);
+int SNDSTRM_timemult(int sndstreamhandle, int timemult);
 int SNDSTRM_destroy(int sndstreamhandle);
 
 void SNDSYS_entercritical();
