@@ -1,15 +1,14 @@
 // state.h: EAGL's primitive state (libeaglSNz.a(state.o) in the FIFA 2005 and UEFA CL 04-05 maps).
-// The file name is ours. Layouts and enums are EA's, from the DWARF in the disc's libmatd.a
-// (InstanceCrowd.o .debug offsets; all 25 objects agree). That DWARF does not record which scope
-// the GC enums are declared in; EAGL, beside the class that takes them, is a guess. Left out: the
-// inline members whose bodies it does not record (SetBlendMode, InCoPlanarZMode, the CoPlanar
-// reference triangle pair, InvalidateVertexDescriptor, GetData, the operator new and delete
-// overloads). SetAttributeFormat is declared because state.o emits it out of line and viewport.o
-// calls that copy; InvalidateGlobalCachedState is declared with the one store ClearViewPort makes.
+// The file name is ours. The extension layout and GC enums are from the DWARF in the disc's
+// libmatd.a (InstanceCrowd.o .debug offsets, all 25 objects agree). The common property enum
+// values come from the target's property parser. Namespace scope for the GC enums is inferred.
+// The remaining inline members' bodies and the related allocator overloads are still open.
 #ifndef EAGL_STATE_H
 #define EAGL_STATE_H
 
 #include "eagl/base.h"
+#include "realcore/realmath.h"
+#include <dolphin/gx/GXEnum.h>
 
 namespace EAGL {
 
@@ -121,6 +120,56 @@ enum GCCompType {
     GCCT_RGBA8 = 5,
 };
 
+// Primitive identifiers in the state-property parser. Negative values describe modes GX lacks.
+enum PrimitiveType {
+    PT_POINTLIST = 0xB8,
+    PT_LINELIST = 0xA8,
+    PT_LINESTRIP = 0xB0,
+    PT_LINELOOP = -1,
+    PT_TRIANGLELIST = 0x90,
+    PT_TRIANGLESTRIP = 0x98,
+    PT_TRIANGLEFAN = 0xA0,
+    PT_QUADLIST = 0x80,
+    PT_QUADSTRIP = -2,
+    PT_POLYGON = -3,
+    PT_SPRITE = -4,
+};
+
+// The names and values are those accepted by the state-property parser.
+enum Shading { S_FLAT = 0, S_GOURAUD = 1, S_SPECULAR = 2 };
+enum TextureCoordType { TCT_STQ = 0, TCT_UV = 1 };
+enum CullDirection { CD_CLOCKWISE = 0, CD_COUNTERCLOCKWISE = 1 };
+enum DepthTestMethod {
+    DTM_NEVER = 0,
+    DTM_LESS = 1,
+    DTM_EQUAL = 2,
+    DTM_LEQUAL = 3,
+    DTM_GREATER = 4,
+    DTM_NOTEQUAL = 5,
+    DTM_GEQUAL = 6,
+    DTM_ALWAYS = 7,
+};
+enum AlphaTestMethod {
+    ATM_NEVER = 0,
+    ATM_LESS = 1,
+    ATM_EQUAL = 2,
+    ATM_LEQUAL = 3,
+    ATM_GREATER = 4,
+    ATM_NOTEQUAL = 5,
+    ATM_GEQUAL = 6,
+    ATM_ALWAYS = 7,
+};
+enum AlphaBlendMode {
+    ABM_OFF = 0,
+    ABM_BLEND = 1,
+    ABM_ADD = 2,
+    ABM_ATTENUATE = 3,
+    ABM_MODULATE = 4,
+    ABM_SUBTRACT = 5,
+    ABM_CUSTOM = 6,
+};
+enum TransparencyMethod { TM_OPAQUE = 0, TM_ALPHA = 1, TM_CHROMAKEY = 2 };
+
 // A primitive's render state, and the cache of what the GPU was last set to (0x96C4).
 class GeoPrimStateExtension {
 public:
@@ -157,14 +206,56 @@ public:
     static bool gShowReferenceTriangle;
     static const int DEFAULT_BASE_VERBOSITY;
 
+    GeoPrimStateExtension();
+    ~GeoPrimStateExtension();
+
     static void SetCurrentVertex(unsigned int format, unsigned int dataType);
     static void GetCurrentVertex(unsigned int& format, unsigned int& dataType);
     // Marks the cache of GX state stale, so the next primitive sets everything again.
     static void InvalidateGlobalCachedState() { gStateInitialized = false; }
     static void SetAttributeFormat(int formatnumber, GCAttr attribute, GCCompCnt count,
                                    GCCompType type, unsigned char frac);
+    static void EnableCoPlanarZMode(const COORD3* triangle);
+    static void DisableCoPlanarZMode();
+    void SetZWritesEnable(bool enable);
+    void SetCullDirection(CullDirection direction);
+    void SetBlendMode(GXBlendMode mode, GXBlendFactor source, GXBlendFactor destination,
+                      GXLogicOp operation);
+};
+
+// The common primitive interface for the renderer's state settings.
+class GeoPrimState {
+public:
+    GeoPrimStateExtension EXTENSION_OBJ;
+
+    GeoPrimState();
+    ~GeoPrimState();
+
+    static void operator delete(void* ptr, unsigned int size) {
+        EAGLInternal::EAGLFree(ptr, size);
+    }
+
+    bool SetPrimitiveType(PrimitiveType type);
+    bool GetPrimitiveType(PrimitiveType& type) const;
+    bool SetShading(Shading shading);
+    bool SetCullEnable(bool enable);
+    bool SetDepthTestMethod(DepthTestMethod method);
+    bool SetAlphaBlendMode(AlphaBlendMode mode);
+    bool SetAlphaTestEnable(bool enable);
+    bool SetAlphaCompareValue(int value);
+    bool SetAlphaTestMethod(AlphaTestMethod method);
+    bool SetTextureEnable(bool enable);
+    bool SetTextureCoordType(TextureCoordType type);
+    bool SetTransparencyMethod(TransparencyMethod method);
+    bool SetChromaColour(const Colour& colour);
 };
 
 } // namespace EAGL
+
+namespace EAGLInternal {
+
+void RuntimeAllocGeoPrimStateDestructor(void* object, int);
+
+} // namespace EAGLInternal
 
 #endif
