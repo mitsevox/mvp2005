@@ -38,6 +38,8 @@ public:
 
     // Whether this slot has a pitcher assigned to warm up.
     bool HasPitcher() const { return mPitcher != 0; }
+    // The actor using this pair's pitching position.
+    cPlayer* GetPitcher() const { return mPitcher; }
 
     int mState;                 // 0x00 pitching sequence state
     float mUnk4;                // 0x04 timer initialized to -1
@@ -61,8 +63,11 @@ public:
 
     void Reset();
     void ClearFieldPair();
+    void ClearFieldPairForPlay();
+    void AdvancePitcherCounters();
     void RefreshPitchers();
     void RefreshPitchersForSide(int side);
+    void AssignPitcher(cPlayer* pitcher, int pairIndex);
     void ResetForPlay();
     void ResetPairs();
     void OnBallEvent(cBallActor* ball);

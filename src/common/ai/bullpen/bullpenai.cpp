@@ -8,6 +8,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runattrib.h"
+#include "common/ai/scenes/scene.h"
 
 // Releases the bullpen role when the AI manager is destroyed.
 cBullpenAI::~cBullpenAI() {}
@@ -34,10 +35,83 @@ void cBullpenAI::ClearFieldPair() {
     mPairs[4].ClearPlayers();
 }
 
+// Clears the field's pairing for live play when the scene allows it.
+void cBullpenAI::ClearFieldPairForPlay() {
+    if (!mScene->Unk801A7020())
+        mPairs[4].ClearPlayers();
+}
+
+// Keeps both clubs' pitching counters current, including the pitchers away from the field.
+void cBullpenAI::AdvancePitcherCounters() {
+    cPlayer* lineupPlayer = mScene->GetLineupPlayer(0, 0);
+    cPlayer* first = 0;
+    cPlayer* second = 0;
+    mManager->GetBullpenPitchers(0, &first, &second);
+    if (lineupPlayer)
+        lineupPlayer->AdvanceCounter38();
+    if (first)
+        first->AdvanceCounter38();
+    if (second)
+        second->AdvanceCounter38();
+
+    lineupPlayer = mScene->GetLineupPlayer(1, 0);
+    first = 0;
+    second = 0;
+    mManager->GetBullpenPitchers(1, &first, &second);
+    if (lineupPlayer)
+        lineupPlayer->AdvanceCounter38();
+    if (first)
+        first->AdvanceCounter38();
+    if (second)
+        second->AdvanceCounter38();
+}
+
 // Refreshes the bullpen assignments for both clubs.
 void cBullpenAI::RefreshPitchers() {
     RefreshPitchersForSide(0);
     RefreshPitchersForSide(1);
+}
+
+// Reuses unchanged assignments and starts the available warm-up pitchers for this side.
+void cBullpenAI::RefreshPitchersForSide(int side) {
+    cPlayer* first = 0;
+    cPlayer* second = 0;
+    mManager->GetBullpenPitchers(side, &first, &second);
+
+    int firstPair;
+    int secondPair;
+    if (side == 1) {
+        firstPair = 2;
+        secondPair = 3;
+    } else {
+        firstPair = 0;
+        secondPair = 1;
+    }
+
+    if (first) {
+        int animationFlag = 0;
+        if (first->mSlot != 1)
+            animationFlag = first->mAnim360.mInt2C;
+
+        int assignedPair;
+        if (!animationFlag) {
+            assignedPair = secondPair;
+            secondPair = firstPair;
+        } else {
+            assignedPair = firstPair;
+        }
+
+        if (mPairs[assignedPair].GetPitcher() != first)
+            mPairs[assignedPair].ClearPitcher();
+        if (mPairs[secondPair].GetPitcher() != second)
+            mPairs[secondPair].ClearPitcher();
+        AssignPitcher(first, assignedPair);
+        if (second)
+            AssignPitcher(second, secondPair);
+    } else {
+        mPairs[firstPair].ClearPitcher();
+        mPairs[secondPair].ClearPitcher();
+    }
 }
 
 // Refreshes both clubs' bullpen assignments when the manager resets the field for play.
