@@ -257,10 +257,12 @@ as its `.text`, so each object's data sits between its neighbours'. Two kinds of
 
 - **Reads.** The data an object's own code addresses. Data that two objects read, or that code outside
   the game objects reads, is a shared global and is left out.
-- **Header block (`.rodata` only).** EA's shared headers put the same strings at the start of every
+- **Header block (`.rodata` only).** EA's shared headers put the same strings near the start of every
   game object's `.rodata`: "soa allocator NEW" (in most objects), "X", then the geomlib header paths
   from `geomray.h` on. There are 33 copies, one per object, in `.text` order, and the first starts the
-  game `.rodata` section.
+  game `.rodata` section. In 30 of the 33 objects every read lies at or above the block; the other
+  three (`unk_800057D8`, `unk_8000C2C4`, `geomlib_all`) read 1 or 2 items just below it, and their cut
+  includes those items.
 
 An edge is exact when the previous object's last read item (a string, or a load of known width) ends at
 the cut with only alignment padding between. Otherwise it is provisional: unread data lies between, and
@@ -276,7 +278,8 @@ Left in dtk's auto units:
   cuts as a cycle. The scorecard still lists them.
 - **`.data`.** Vtables and pooled data interleave there, and four game objects read no `.data` of
   their own, so read order alone can't cut it. It needs its own method.
-- **The COMMON block** (from 0x806E0210, after the SDK's `.bss`). The linker collects uninitialised
+- **The COMMON block** (from 0x806E0210, after the SDK's `.bss`; the 0x68 bytes from the end of
+  `vi.c`'s `.bss` at 0x806E01A8 up to it are not placed). The linker collects uninitialised
   non-static globals there from every object, so it belongs to no object.
 - `.sdata`, `.sbss` and `.sdata2`: the game code is built with `-G0` and has no small-data (`sda21`) reads.
 
