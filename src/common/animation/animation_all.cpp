@@ -17,4 +17,6 @@
 #include "common/animation/pitchchooser.cpp"
 #include "common/animation/circlechooser.cpp"
 #include "common/animation/linearchooser.cpp"
+#include "common/animation/catchgoal.cpp"
+#include "common/animation/actiongoal2.cpp"
 #include "common/animation/movegoal.cpp"
