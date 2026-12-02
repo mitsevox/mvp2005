@@ -1,5 +1,9 @@
 // These actor commands share the script object. Their original inner file edges are open.
 #include "common/script/scriptactorcommands.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
+#include "common/ai/scenes/scene.h"
+#include "common/script/scriptcommandcontext.h"
 
 extern const char* lbl_8061BD84;
 
@@ -59,6 +63,33 @@ cTunables* cPlayAnimation::Create()
 cPlayerAttributes::cPlayerAttributes()
     : cScriptCommand(TYPE_ID), mNoDirt(false), mAttachBall(false), mDetachBall(false)
 {
+}
+
+// Applies the selected dirt and ball handling changes to the player on this track.
+void cPlayerAttributes::Begin(cScriptCommandContext* context, int track, float, float, float)
+{
+    cPlayer* player = context->GetTrackPlayer(track);
+    if (mNoDirt) {
+        cPlayerAnim& anim = player->mAnim360;
+        anim.mInt40 = 0;
+        anim.mInt44 = 0;
+        anim.mInt48 = 0;
+        anim.mInt4C = 0;
+        anim.mInt50 = 0;
+        anim.mInt54 = 0;
+        anim.mInt58 = 0;
+        anim.mInt64 = 0;
+        anim.mInt68 = 0;
+        anim.mInt5C = 0;
+        anim.mInt60 = 0;
+    }
+    if (mAttachBall) {
+        cBallActor* ball = context->mScene->mBall;
+        ball->AttachToPlayer(player);
+        ball->SetModelNoPose(0);
+    }
+    if (mDetachBall)
+        context->mScene->mBall->AttachToPlayer(0);
 }
 
 // The three flags require no sanitizing after their settings are loaded.
