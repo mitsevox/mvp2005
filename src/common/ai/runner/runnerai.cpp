@@ -5,6 +5,7 @@
 #include "common/ai/runner/runnerai.h"
 
 #include "common/ai/fielder/fielderai.h"
+#include "common/ai/physics/ball.h"
 #include "common/ai/runner/runneraiprivate.h"
 #include "common/animation/chooser.h"
 #include "gamelib/gamelib.h"
@@ -115,6 +116,21 @@ bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
 // The runner currently selected for baserunning control.
 cPlayer* cRunnerAI::GetSelectedRunner() {
     return mPrivate->GetSelectedRunner();
+}
+
+// Releases eligible runners from manual control and moves selection to the leading runner.
+void cRunnerAI::ReleaseRunnerControl(cPlayer* runner) {
+    if (GetScene()->GetControllerSlot(3) != -1) {
+        cBallActor* ball = GetScene()->mBall;
+        cPlayerPart58C& movement = *runner;
+        if (movement.mFlag04_2 || movement.mInt44 == 2 ||
+            ((!ball || ball->mUnk38C != 1 || ball->mPoseState != 3) && movement.mInt44 == 1)) {
+            mPrivate->Unk8025E55C(runner);
+            cRunnerAIPrivate* state = mPrivate;
+            if (state->mSelectedRunner == runner)
+                state->mSelectedRunner = GetLeadingRunnerBySlot();
+        }
+    }
 }
 
 // Gets the next runner in play order, with a field-slot fallback when tracking gives no runner.

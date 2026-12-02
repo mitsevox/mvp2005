@@ -1,8 +1,18 @@
-// choicehelpers.cpp: queries for the animation code selected for a player.
+// choicehelpers.cpp: queries for a player's selected animation code and heading.
 // The file name and its inner unit placement are provisional. The code follows the actor's
 // track methods and precedes the random chooser (anchor 0x8027011C). The helpers are called
 // by the animation unit and by gameplay code that selects or tests a player's animation.
 #include "common/animation/chooser.h"
+
+// Uses the target heading when set, otherwise the player's current heading.
+float GetTargetHeading(cPlayer* player, cChooseTarget* target) {
+    float heading = 0.0f;
+    if (target && (target->mFlags & 1))
+        heading = target->GetHeading();
+    else
+        heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+    return heading;
+}
 
 // A supplied target takes precedence over the player's current animation code.
 int GetAnimationCode(cPlayer* player, cChooseTarget* target) {
@@ -240,6 +250,15 @@ bool IsAnimationCode14Or19(cPlayer* player, cChooseTarget* target) {
     bool matches = false;
     int code = GetAnimationCode(player, target);
     if (code == 14 || code == 19)
+        matches = true;
+    return matches;
+}
+
+// Tests for animation codes 22 or 25 for the player, fielding and animation callers at this entry.
+bool IsAnimationCode22Or25Alternate(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    if (code == 22 || code == 25)
         matches = true;
     return matches;
 }

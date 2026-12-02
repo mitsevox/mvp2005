@@ -67,6 +67,7 @@ public:
     void RefreshLeadTuning();
     cPlayer* GetLeadingRunnerBySlot();
     cPlayer* Unk80257DFC(cPlayer* runner, bool trackedOnly);
+    void ReleaseRunnerControl(cPlayer* runner);
     cPlayer* FindRunnerForMovementBase(int base);
     bool HasLivePlayCacheFlag(cPlayer* runner);
     bool HasRunnerBaseCacheEntry(cPlayer* runner);
