@@ -7,4 +7,4 @@ At `0x803E032C`, the texture context reads the current screen and texture dimens
 | Current-device lookup written as the receiver of the static context getter | 97.22667% |
 | Explicit device local and culling before depth writes | 98.58667% |
 
-The latter retains the retail device lookup and draw-state ordering. The target computes the private subobject address in `r31` from `r30`. The compiled source folds the member offset into the load. A shared dimension helper was emitted out of line and scored approximately 90.8%. The unit remains `NonMatching`.
+The explicit device local retained the retail device lookup and draw-state ordering. Referencing the private state specifically for the size query keeps the target's separate subobject address in `r31` and makes the body exact. A shared dimension helper was emitted out of line and scored approximately 90.8%. The unit remains `NonMatching`.

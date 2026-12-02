@@ -380,11 +380,11 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-ffast-math"]
 # assumed to share these flags, and so is spheremapmanager.o from EAGL's utility library
 # (libeaglutilSNz.a), which shows only small data off (docs/compiler.md "EAGL").
 cflags_eagl = ["-O2", "-G0"]
-# transform.o, viewport.o and tevstage.o are the exceptions: transform's Append* and PrependScale
-# functions have the Build* and PostMult bodies defined before them inlined, viewport's ReBegin
-# has EndView's, and tevstage's ResetToDefault has the constructor's and four setters', which only
-# automatic inlining does (-O3, the same object as -O2 -finline-functions); profiler_cmn.o rules
-# that out for its own file (docs/compiler.md).
+# transform.o, viewport.o, tevstage.o and singledraw.o use automatic inlining. Transform's Append*
+# and PrependScale functions inline earlier Build* and PostMult bodies, viewport's ReBegin
+# has EndView's, tevstage's ResetToDefault has the constructor's and four setters', and singledraw's
+# queue operations inline DrawArray members. -O3 emits the same object as -O2 -finline-functions;
+# profiler_cmn.o rules that out for its own file (docs/compiler.md).
 cflags_eagl_inline = ["-O3", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
@@ -670,6 +670,8 @@ config.libs = [
     EaglLib(
         [
             Object(NonMatching, "eagl/spheremapmanager.cpp"),
+            Object(NonMatching, "eagl/model.cpp"),
+            Object(NonMatching, "eagl/platform_model.cpp"),
             Object(NonMatching, "eagl/device.cpp"),
             Object(NonMatching, "eagl/device_cmn.cpp"),
             Object(NonMatching, "eagl/rendercontext.cpp"),
@@ -686,6 +688,7 @@ config.libs = [
             Object(NonMatching, "eagl/profiler_cmn.cpp"),
             Object(NonMatching, "eagl/fonteagl.cpp"),
             Object(NonMatching, "eagl/irradiance.cpp"),
+            EaglInlineObject(NonMatching, "eagl/singledraw.cpp"),
             Object(NonMatching, "eagl/printmessage.cpp"),
             Object(NonMatching, "eagl/cmnstateprop.cpp"),
             Object(NonMatching, "eagl/dlopen.cpp"),

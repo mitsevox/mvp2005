@@ -133,6 +133,7 @@ public:
     void SetFifoSize(unsigned int size);
     void SetRenderMode(GXRenderModeObj* mode, unsigned short overscanY);
     static bool IsDebugTokenEnabled();
+    static void SendDebugToken();
     void SetEFBCopy(int left, int top, int width, int height, int textureWidth,
                     int textureHeight, GXTexFmt format, unsigned char mipmap);
     void GetEFBAsTAR(TAR* texture, bool clear, bool sync, bool sharpFilter);
@@ -254,7 +255,10 @@ public:
 
     RenderContextPrivate(EAGL::RenderContext* baseObject);
     void SetRenderContextStates();
+    void DrawMotionBlurPoly();
 
+    static void BreakPtCallback(unsigned int);
+    static void VSyncCallback(unsigned long);
     static void ProcessGPBreakPoint();
     static void SetGPBreakPoint(unsigned int token, GPBreakCallback callback);
     static void ReleaseGPBreakPoint();
@@ -344,6 +348,8 @@ public:
     TextureRenderContextExtension EXTENSION_OBJ;        // 0x10
     EAGLInternal::TextureRenderContextPrivate mPrivate; // 0x3C
     Device* mDevice;                                    // 0x74
+
+    static VerbosityControl sVerbosityControl;
 
     // EAGL's allocator macro, as on the classes the DWARF records.
     static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
