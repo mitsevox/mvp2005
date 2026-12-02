@@ -380,10 +380,11 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-ffast-math"]
 # assumed to share these flags, and so is spheremapmanager.o from EAGL's utility library
 # (libeaglutilSNz.a), which shows only small data off (docs/compiler.md "EAGL").
 cflags_eagl = ["-O2", "-G0"]
-# transform.o and viewport.o are the exceptions: transform's Append* and PrependScale functions
-# have the Build* and PostMult bodies defined before them inlined, and viewport's ReBegin has
-# EndView's, which only automatic inlining does (-O3, the same object as -O2 -finline-functions);
-# profiler_cmn.o rules that out for its own file (docs/compiler.md).
+# transform.o, viewport.o and tevstage.o are the exceptions: transform's Append* and PrependScale
+# functions have the Build* and PostMult bodies defined before them inlined, viewport's ReBegin
+# has EndView's, and tevstage's ResetToDefault has the constructor's and four setters', which only
+# automatic inlining does (-O3, the same object as -O2 -finline-functions); profiler_cmn.o rules
+# that out for its own file (docs/compiler.md).
 cflags_eagl_inline = ["-O3", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
@@ -676,7 +677,7 @@ config.libs = [
             Object(NonMatching, "eagl/rendermethod.cpp"),
             Object(NonMatching, "eagl/state.cpp"),
             Object(NonMatching, "eagl/tar.cpp"),
-            Object(NonMatching, "eagl/tevstage.cpp"),
+            EaglInlineObject(NonMatching, "eagl/tevstage.cpp"),
             EaglInlineObject(NonMatching, "eagl/transform.cpp"),
             Object(NonMatching, "eagl/texturerc.cpp"),
             Object(NonMatching, "eagl/texturerc_cmn.cpp"),
@@ -689,7 +690,7 @@ config.libs = [
             Object(NonMatching, "eagl/cmnstateprop.cpp"),
             Object(NonMatching, "eagl/dlopen.cpp"),
             Object(NonMatching, "eagl/sympool.cpp"),
-            Object(NonMatching, "eagl/bitfield.cpp"),
+            Object(Matching, "eagl/bitfield.cpp"),
             Object(NonMatching, "eagl/symbolinit.cpp"),
             Object(NonMatching, "eagl/gcbuffer.cpp"),
         ],
