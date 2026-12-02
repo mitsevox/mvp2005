@@ -17,7 +17,6 @@
 extern "C" {
 void fn_8025713C(cRunnerAI* runnerAI, int enabled);
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
-void fn_80266CC0(cRunnerFieldContext* context);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_80267B74(cRunnerFieldContext* context);
@@ -142,8 +141,9 @@ bool cBaseSnapshot::IsValid() {
     const cPlayerPart58C& batter = *mOwner->mScene->GetCurrentBatter();
     if (batter.mFlag04_2)
         return false;
+    const float duration = 3.0f;
     float now = mScene->mFrameCount * (1.0f / 60.0f);
-    float expiry = mStartTime + 3.0f;
+    float expiry = mStartTime + duration;
     return expiry > now;
 }
 
@@ -443,6 +443,30 @@ bool cSteals::IsStealInProgress(cPlayer* runner) {
     return mAnyBroke ? IsStealing(runner) : false;
 }
 
+// Updates a breaking runner when no other active steal blocks the next base.
+void cSteals::UpdateTrailingSteal(cPlayer* runner) {
+    if (runner && IsStealInProgress(runner)) {
+        bool blocked = false;
+        int i = 1;
+        do {
+            cPlayer* other = mRecords[i].mRunner;
+            if (other && other != runner) {
+                cPlayerPart58C& movement = *other;
+                int slot = other->mSlot - 9;
+                if (movement.mFlag04_2 && mRecords[slot].mUnkC <= movement.Unk8035E318()) {
+                    blocked = true;
+                    break;
+                }
+            }
+        } while (++i <= 3);
+        if (!blocked) {
+            cPlayerPart58C& movement = *runner;
+            int base = movement.GetNextBase(true);
+            Unk80268228(runner, base, !movement.mFlag04_2);
+        }
+    }
+}
+
 // The runner recorded as stealing to base, or 0 if there is none.
 cPlayer* cSteals::GetRunnerStealingTo(int base) {
     return mRecords[BaseToRunnerSlot(base - 1) - 9].mRunner;
@@ -628,7 +652,39 @@ cRunnerFieldContext::cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner)
     mRunnerAI = 0;
     mFielder = 0;
     mBall = 0;
-    fn_80266CC0(this);
+    ClearFieldingEstimates();
+}
+
+// Invalidates each base's estimate and restores the default when fielding checks are disabled.
+void cRunnerFieldContext::ClearFieldingEstimates() {
+    mUnk50 = 0;
+    mUnk38 = 0;
+    mUnk3C = 0;
+    mUnk40 = gZeroCoord3;
+    mUnk4C = 0.0f;
+    mBaseEstimates[3].mReady = 0;
+    mBaseEstimates[0].mReady = 0;
+    mBaseEstimates[1].mReady = 0;
+    mBaseEstimates[2].mReady = 0;
+    if (mFielder && !mFielder->AllowsRunnerFieldingCheck()) {
+        mBaseEstimates[3].mTime = 100.0f;
+        mBaseEstimates[0].mTime = 100.0f;
+        mBaseEstimates[1].mTime = 100.0f;
+        mBaseEstimates[2].mTime = 100.0f;
+    }
+}
+
+// Reuses the fielding-time estimate for a base until the runner AI clears the cache.
+float cRunnerFieldContext::GetFieldingEstimate(int base) {
+    if (!mFielder || !mFielder->AllowsRunnerFieldingCheck())
+        return 100.0f;
+    if (!mBaseEstimates[base].mReady) {
+        float minimum = 0.0f;
+        float time = ComputeFieldingEstimate(base);
+        mBaseEstimates[base].mTime = time >= minimum ? time : minimum;
+        mBaseEstimates[base].mReady = 1;
+    }
+    return mBaseEstimates[base].mTime;
 }
 
 // Takes the current ball and AI pointers from the scene at the start of the play.
@@ -638,6 +694,42 @@ void cRunnerFieldContext::RefreshScenePointers() {
     mManager = scene->mUnk700;
     mRunnerAI = mManager->mRunnerAI;
     mFielder = (cFielderAI*)mManager->mUnk3B8;
+}
+
+// Recognizes a deep hit through the minimum speed, distance and travel ratio.
+bool cRunnerFieldContext::IsLongHit() {
+    cBallActor* ball = mScene->mBall;
+    float azimuth;
+    float elevation;
+    float speed;
+    ball->GetLaunchParameters(azimuth, elevation, speed);
+    if (speed < 60.0 * 17.6f)
+        return false;
+
+    COORD3 position = ball->Unk8018959C(ball->GetFirstSelectedEventTime(0) - ball->mFlightTime);
+    float scale = ball->Unk8018CBA4();
+    float distance = Sqrt(position.x * position.x + position.y * position.y + position.z * position.z);
+    if (distance < 60.0 * 12.0)
+        return false;
+    float travelRatio = distance / scale;
+    const float minimumTravelRatio = 11.0f;
+    return travelRatio > minimumTravelRatio;
+}
+
+// Estimates flight time from the ball's current speed and horizontal separation.
+float cRunnerFieldContext::EstimateBallTravelTime(cPlayer* runner) {
+    if (!runner)
+        return 0.0f;
+
+    cBallActor* ball = runner->mScene->mBall;
+    COORD3 position = ball->Unk80189618(0.0f);
+    float speed = Sqrt(position.x * position.x + position.y * position.y + position.z * position.z);
+    position = runner->mPosition;
+    float distance = Sqrt((position.x - ball->mPosition.x) * (position.x - ball->mPosition.x) +
+                          (position.z - ball->mPosition.z) * (position.z - ball->mPosition.z));
+    float time = speed > 0.0f ? distance / speed : 0.0f;
+    const float allowance = 1.0f;
+    return time + allowance;
 }
 
 // Recognizes an umpire code-six transition while the ball has the expected pose and state.

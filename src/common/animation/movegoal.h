@@ -3,15 +3,17 @@
 #ifndef MOVEGOAL_H
 #define MOVEGOAL_H
 
-#include "realcore/realmath.h"
+#include "common/animation/movementgoal.h"
 
 class cPlayer;
 class cScene;
 class cGoalMovement;
+class cChooseTarget;
 
-class cMoveGoal {
+class cMoveGoal : public cMovementRequest {
 public:
     cMoveGoal* SetDestination(COORD3 destination);
+    cMoveGoal* SetBase(int base);
     cMoveGoal* SetMode(int mode);
     cMoveGoal* SetRunningMode(int mode);
     cMoveGoal* SetMode17();
@@ -31,17 +33,18 @@ public:
     void RollReach(cPlayer* player, cScene* scene);
     unsigned int GetEventType(int mode);
     bool NeedsMovementAnimation(cPlayer* player);
+    int UpdateReachMovement(cPlayer* player, int preserveSelection);
 
 private:
-    char mPad00[4];          // 0x00: preceding movement state
-    cGoalMovement* mMovement; // 0x04: movement request embedded in the action
-    char mPad08[8];          // 0x08..0x0F: preceding movement state
-    COORD3 mDestination;     // 0x10: goal position projected onto the field plane
-    char mPad1C[0xC];        // 0x1C..0x27: other movement state
-    int mHasDestination;     // 0x28: the caller has supplied a destination
-    char mPad2C[0x20];       // 0x2C..0x4B: remaining movement state
+    void PrepareReachDestination(cPlayer* player);
+    void ApplyReachMode(cPlayer* player, cChooseTarget* target);
+    int ChooseReachModeFromFieldPosition(cPlayer* player);
+    void PrepareMovementSelection(cPlayer* player, cChooseTarget* target);
+    int AdjustReachMode(int mode, cPlayer* player, cChooseTarget* target);
+    int mSelectedMode;       // 0x48: resulting mode after reach selection
     int mMode;               // 0x4C: mode used to select a movement path
-    char mPad50[0x20];       // 0x50..0x6F: remaining movement state
+    int mBase;               // 0x50: base selected as the movement destination
+    char mPad54[0x1C];       // 0x54..0x6F: remaining movement state
     float mUnk70;            // 0x70: positive value supplied by fielding routines
     float mUnk74;            // 0x74: value propagated to the embedded movement request
     int mUnk78;              // 0x78: value supplied by a fielding task, full role unresolved

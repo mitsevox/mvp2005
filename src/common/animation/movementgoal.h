@@ -16,15 +16,18 @@ public:
     char mPad08[4];         // 0x08: remaining common request state
     int mUnk0C;             // 0x0C: result propagated from the embedded movement request
     COORD3 mDestination;    // 0x10: requested movement point on the field
-    char mPad1C[0xC];       // 0x1C: direction vector handled by the shared goal code
+    COORD3 mDirection;      // 0x1C: direction vector handled by the shared goal code
     int mHasDestination;   // 0x28: whether the movement point was supplied
-    char mPad2C[8];        // 0x2C: flags handled by the shared goal code
+    int mHasDirection;     // 0x2C: whether the direction was supplied
+    char mPad30[4];        // 0x30: other flags handled by the shared goal code
     int mUnk34;             // 0x34: shared setup value, default 2
     int mUnk38;             // 0x38: shared setup value compared between actions
     char mPad3C[4];         // 0x3C: setup value not read here
     int mUnk40;             // 0x40: value used to look up the player's movement allowance
     cPlayerAction* mAction; // 0x44: action that owns this goal
 };
+
+extern "C" COORD3 fn_8027AF54(cMovementRequest* request, int base);
 
 // The inner movement request prepared in every animation action. In progress.
 class cGoalMovement : public cMovementRequest {
@@ -38,7 +41,17 @@ public:
     cGoalMovement* SetUnk80(float value);
     cGoalMovement* SetUnk84(float value);
     bool HasUnkNodeKind();
-    void Update(cPlayer* player);
+    int Update(cPlayer* player);
+    int UpdateMode64(cPlayer* player);
+    int GetCandidateAnimationIds(int mode, unsigned int* animationIds);
+    void AddCandidateAnimationId(unsigned int* animationIds, unsigned int animationId, int* count);
+    COORD3 GetMovementDestination();
+    int HasMovementDirection();
+    COORD3 GetMovementDirection();
+    int GetMovementAllowance();
+    int GetMovementSetup();
+    int ClearAlternateMovement();
+    int ClearAlternateMovementForSelection();
 
     char mPad48[4];      // 0x48: goal link set by the action initializer
     int mUnk4C;          // 0x4C: movement selection result
@@ -68,14 +81,61 @@ public:
     float mUnk188;       // 0x188: initially 1
     // 0x18C: movement choices and overrides, observed in retail's bit loads and stores.
     signed int mUnkMode : 8;
-    unsigned int mUnkFlags8 : 2;
-    unsigned int mUnkFlags10 : 2;
+    unsigned int mAlternateMovement : 1;
+    unsigned int mSuppressAlternateMovement : 1;
+    unsigned int mHasAlternateDirection : 1;
+    unsigned int mUnkFlag11 : 1;
     unsigned int mUseUnk74 : 1;
     unsigned int mUseUnk80 : 1;
     unsigned int mUnkFlags14 : 4;
     unsigned int mFlag13 : 1;
     unsigned int mFlag12 : 1;
     unsigned int : 12;
+
+private:
+    int SelectMovementForPlayer(cPlayer* player);
+    int EvaluateMode64(cPlayer* player);
+    int SelectMovementForCurrentAnimation(cPlayer* player);
+    int SelectSpecialMovement(cPlayer* player);
+    void SetFallbackMovementAnimation(cPlayer* player);
+    float GetMovementSpeed(cPlayer* player, cChooseTarget* target);
+    float CalculateMovementSpeed(cPlayer* player, cChooseTarget* target, int setup, float* measurement);
+};
+
+// The payload initialized by animation action kind 0. In progress.
+class cActionGoal0 : public cMovementRequest {
+public:
+    void Reset();
+
+private:
+    int mUnk48;            // 0x48: choice inspected by the update
+    int mUnk4C;            // 0x4C: stage of the selected animation
+};
+
+// The payload initialized by animation action kind 13. In progress.
+class cActionGoal13 : public cMovementRequest {
+public:
+    void Reset();
+    cActionGoal13* SetDirection(COORD3 direction);
+    int UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
+
+private:
+    int EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
+
+    int mUnk48;            // 0x48: enables the alternate movement path
+    cPlayer* mOtherPlayer; // 0x4C: player supplying movement to compare
+    COORD3 mUnk50;        // 0x50: vector cleared at reset
+    char mPad5C[4];       // 0x5C: remaining payload state
+    int mUnk60;            // 0x60: state checked before alternate movement
+    int mUnk64;            // 0x64: updated by the alternate movement path
+    int mUnk68;            // 0x68: cleared at reset
+    int mUnk6C;            // 0x6C: cleared at reset
+};
+
+// The payload initialized by animation action kind 7. In progress.
+class cActionGoal7 : public cMovementRequest {
+public:
+    void Reset();
 };
 
 // The movement payload for animation action kind 4. In progress.

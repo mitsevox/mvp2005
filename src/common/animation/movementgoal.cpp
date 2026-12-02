@@ -1,15 +1,13 @@
-// The movement payload selected by action kind 4 and the inner movement request it updates.
-// The retail action initializer connects them at 0x8027A888. The source file name and edges are provisional.
+// Movement goals share the layout set by the retail action initializer at 0x8027A84C.
+// The grouping and original file edges in animation_all are provisional.
 #include "common/animation/movementgoal.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 
 extern "C" void fn_8027A898(cMovementRequest* request, COORD3 direction);
 extern "C" cPlayer* fn_8027A90C(cMovementRequest* request);
-extern "C" COORD3 fn_8027AF54(cMovementRequest* request, int base);
 extern "C" void fn_8027AFA8(cMovementRequest* request, cScene* scene, cPlayer* player, int type);
 extern "C" bool fn_8028F610(cGoalMovement* request, cPlayer* player);
-extern "C" void fn_80290D3C(cGoalMovement* request, cPlayer* player);
 extern "C" void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target,
                             int kind, COORD3* points, int* selection, int pointCount, float time);
 extern "C" bool fn_802987C8(cGoalMovement* request, cGoalMovement* other, cPlayer* player, cChooseTarget* target);
@@ -18,7 +16,7 @@ extern "C" bool fn_802987C8(cGoalMovement* request, cGoalMovement* other, cPlaye
 void cMovementGoal4::Reset() {
     mKind = 2;
     mBase = -1;
-    mHasUnk54 = mUseUnk4C = mFlag13 = 0;
+    mFlag13 = mHasUnk54 = mUseUnk4C = 0;
     mUnk5C = -1.0f;
 }
 
@@ -129,7 +127,7 @@ bool cMovementGoal4::HasSameMovement(const cMovementGoal4& other, cPlayer* playe
 void cGoalMovement::Reset() {
     mFlag13 = mUnkFlags14 = mUseUnk80 = mUseUnk74 = 0;
     mUnkMode = -1;
-    mUnkFlags8 = 0;
+    mAlternateMovement = mSuppressAlternateMovement = 0;
     mUnk7C = -1.0f;
     mUnk184 = 0.0f;
     mUnk188 = 1.0f;
@@ -150,7 +148,7 @@ void cGoalMovement::Reset() {
     mUnk170 = gZeroCoord3;
     mUnk17C = 5;
     mUnk180 = 2;
-    mUnkFlags10 = 0;
+    mHasAlternateDirection = mUnkFlag11 = 0;
     mUnk98 = 0;
     mFlag12 = 0;
 }
@@ -223,6 +221,173 @@ bool cGoalMovement::HasUnkNodeKind() {
 }
 
 // Evaluates the inner movement request against the current player.
-void cGoalMovement::Update(cPlayer* player) {
-    fn_80290D3C(this, player);
+int cGoalMovement::Update(cPlayer* player) {
+    return SelectMovementForPlayer(player);
+}
+
+// Runs the movement evaluation used when the selected request mode is 64.
+int cGoalMovement::UpdateMode64(cPlayer* player) {
+    return EvaluateMode64(player);
+}
+
+// Lists the animation ids for a movement mode in the order used by the chooser.
+int cGoalMovement::GetCandidateAnimationIds(int mode, unsigned int* animationIds) {
+    int count = 0;
+    switch (mode) {
+    case 1:
+        AddCandidateAnimationId(animationIds, 0xEA68D008, &count);
+        AddCandidateAnimationId(animationIds, 0x0E42832C, &count);
+        break;
+    case 2:
+        AddCandidateAnimationId(animationIds, 0x58A2B20F, &count);
+        break;
+    case 4:
+        AddCandidateAnimationId(animationIds, 0x12A7B064, &count);
+        break;
+    case 8:
+        AddCandidateAnimationId(animationIds, 0x67A49CBA, &count);
+        break;
+    case 16:
+    case 32:
+        AddCandidateAnimationId(animationIds, 0x2D9F492A, &count);
+        break;
+    }
+    return count;
+}
+
+// Keeps the candidate count in step with the animation ids written for the chooser.
+void cGoalMovement::AddCandidateAnimationId(unsigned int* animationIds, unsigned int animationId, int* count) {
+    animationIds[(*count)++] = animationId;
+}
+
+// Reads the selected destination, including the alternate target when active.
+COORD3 cGoalMovement::GetMovementDestination() {
+    if (mAlternateMovement) {
+        if (!mSuppressAlternateMovement)
+            return mUnk164;
+    }
+    return mDestination;
+}
+
+// Distinguishes a direction supplied with the request from the alternate direction choice.
+int cGoalMovement::HasMovementDirection() {
+    if (mUnk4C == 2 || mUnk4C == 4)
+        return mHasDirection;
+    if (mAlternateMovement) {
+        if (!mSuppressAlternateMovement)
+            return mHasAlternateDirection;
+    }
+    return mHasDirection;
+}
+
+// Uses the requested direction for modes 2 and 4, even when the alternate target is active.
+COORD3 cGoalMovement::GetMovementDirection() {
+    if (mUnk4C == 2 || mUnk4C == 4)
+        return mDirection;
+    if (mAlternateMovement) {
+        if (!mSuppressAlternateMovement)
+            return mUnk170;
+    }
+    return mDirection;
+}
+
+// Supplies the allowance used to choose movement for the active target.
+int cGoalMovement::GetMovementAllowance() {
+    if (mAlternateMovement) {
+        if (!mSuppressAlternateMovement)
+            return mUnk17C;
+    }
+    return mUnk40;
+}
+
+// Supplies the setup choice used for the active target.
+int cGoalMovement::GetMovementSetup() {
+    if (mAlternateMovement) {
+        if (!mSuppressAlternateMovement)
+            return mUnk180;
+    }
+    return mUnk38;
+}
+
+// Clears a pending alternate move so the request can be evaluated again.
+int cGoalMovement::ClearAlternateMovement() {
+    if (mAlternateMovement) {
+        mAlternateMovement = 0;
+        mUnk0C = 0;
+        mUnk4C = 0;
+        mUnk158 = 0.0f;
+        ++mUnk160;
+        return 1;
+    }
+    return 0;
+}
+
+// Uses selection status 2 when there is no pending alternate move to clear.
+int cGoalMovement::ClearAlternateMovementForSelection() {
+    if (mAlternateMovement) {
+        mAlternateMovement = 0;
+        mUnk0C = 0;
+        mUnk4C = 0;
+        mUnk158 = 0.0f;
+        ++mUnk160;
+        return 1;
+    }
+    return 2;
+}
+
+// Starts the kind-0 payload with no selection or animation stage carried over.
+void cActionGoal0::Reset() {
+    mKind = 9;
+    mUnk48 = 0;
+    mUnk4C = 0;
+}
+
+// Clears the state inherited from a previous movement comparison.
+void cActionGoal13::Reset() {
+    mUnk48 = 0;
+    mKind = 2;
+    mUnk60 = 0;
+    mUnk64 = 0;
+    mOtherPlayer = 0;
+    mUnk50 = gZeroCoord3;
+    mUnk68 = 0;
+    mUnk6C = 0;
+}
+
+// Uses the shared direction setter for this action payload.
+cActionGoal13* cActionGoal13::SetDirection(COORD3 direction) {
+    fn_8027A898(this, direction);
+    return this;
+}
+
+// Runs the alternate update using the movements of both players.
+int cActionGoal13::UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer) {
+    return EvaluateAlternateMovement(player, otherPlayer);
+}
+
+// Starts a kind-7 action without a movement choice.
+void cActionGoal7::Reset() {
+    mKind = 0;
+}
+
+// Keeps a fallback animation for active transition codes, or tries a new movement selection.
+int cGoalMovement::SelectMovementForCurrentAnimation(cPlayer* player) {
+    if (!IsAnimationCode28Or29(player, 0) && !IsAnimationCode30(player, 0) &&
+        !IsAnimationCode20To27(player, 0)) {
+        if (SelectSpecialMovement(player))
+            return 2;
+    } else {
+        SetFallbackMovementAnimation(player);
+    }
+    return 1;
+}
+
+// Uses the requested run-speed scale when present, otherwise calculates the movement speed.
+float cGoalMovement::GetMovementSpeed(cPlayer* player, cChooseTarget* target) {
+    float speed = -1.0f;
+    if (mUseUnk80)
+        speed = player->GetScaledRunSpeed(mUnk80);
+    else
+        speed = CalculateMovementSpeed(player, target, -1, 0);
+    return speed;
 }

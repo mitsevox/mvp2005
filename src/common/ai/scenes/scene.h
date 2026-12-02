@@ -132,6 +132,8 @@ public:
     // Whether the size of the pitcher AI's +0x24 is no more than the "GoodAccuracyXlat" curve's
     // value at 1.
     bool IsGoodAccuracy();
+    // Adjusts the aim coordinate from the assigned controller and previous position.
+    void UpdateAim(int controller, COORD2* aim, const COORD2* previous);
 };
 
 class cScene {

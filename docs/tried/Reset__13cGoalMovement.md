@@ -7,5 +7,7 @@ and preserves the byte value written as the mode sentinel. It uses 62 instructio
 Independent loads and stores are scheduled differently and the two-bit field clears use `rlwimi`
 instead of retail masks.
 
-The submitted source measures 81.77049% in GV4E69-rev0 objdiff and remains in the
-NonMatching `animation_all` object.
+Splitting the two grouped fields into individual bits as read by the movement accessors
+brings the GV4E69-rev0 objdiff score from 81.77049% to 83.86885%. Independent loads and
+stores still schedule differently. The function remains in the NonMatching
+`animation_all` object.

@@ -48,7 +48,50 @@ unsigned int cMoveGoal::GetEventType(int mode) {
     return type;
 }
 
+// Prepares the reach mode and repeats selection if the resulting mode changed.
+void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
+    if (mFlags & 0x8000)
+        mMode = ChooseReachModeFromFieldPosition(player);
+
+    int mode = mMode;
+    if ((unsigned int)mode <= 1) {
+        if (mMovement->mUnk0C > 1 && mMovement->mUnk4C == 8)
+            mode = 20;
+        if (mFlags & 0x100000)
+            mode = 20;
+    }
+
+    mSelectedMode = mode;
+    PrepareMovementSelection(player, target);
+    mSelectedMode = AdjustReachMode(mode, player, target);
+    if (mSelectedMode != mode)
+        PrepareMovementSelection(player, target);
+    player->SetMoveId(mSelectedMode);
+}
+
 // Checks whether the player's current animation needs the reach movement path.
 bool cMoveGoal::NeedsMovementAnimation(cPlayer* player) {
     return fn_8026DC5C(player, 0);
+}
+
+// Updates the embedded movement and maps its selection to the reach path's status.
+int cMoveGoal::UpdateReachMovement(cPlayer* player, int preserveSelection) {
+    if (!mMovement->mHasDestination)
+        PrepareReachDestination(player);
+
+    int selection = mMovement->Update(player);
+    int status = -1;
+    switch (selection) {
+    case 0:
+    case 2:
+        status = preserveSelection ? -1 : 2;
+        break;
+    case 3:
+        status = 3;
+        break;
+    case 1:
+        status = 1;
+        break;
+    }
+    return status;
 }

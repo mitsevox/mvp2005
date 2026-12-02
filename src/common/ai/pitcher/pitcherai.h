@@ -131,6 +131,8 @@ public:
     void Unk80239AE0(int* pitch);
     void Unk80239040(COORD2* target);
     void Unk8023A6C8(int pitch);
+    void SetCPUAccuracy();
+    bool ChooseRandomAimOffset(COORD2* target);
     int CheckUnk7C(int*);
     float GetUnkZero();
     int CheckUnkAlt();
@@ -198,6 +200,7 @@ public:
         void FindCloseScores();
         void BuildPitchGroup();
         void BuildOtherPitchGroup();
+        void SortBySelectionScore();
     };
 
     cPitcherAIState* mState;    // 0x000
@@ -207,6 +210,7 @@ public:
     cPitcherAIUnk38(cPitcherAIState* state);
     void SetState(cPitcherAIState* state, int side);
     int GetPitchCount(int side);
+    void FindPitchEntry(int side, int pitch, PitchEntry* entry);
     void FinishRefresh(int side);
     void Update(int side);
     void Refresh(int side);
@@ -219,7 +223,8 @@ public:
 
     cPitcherAIUnk734(cScene* scene);
     void Reset();
-    void Unk802361F8(float time, int value);
+    void RollPitchInjury(float speed, int pitch);
+    void CheckPitcherStaminaInjury(float threshold);
 };
 
 // The pitcher's state, which cPitcherAI makes and owns (0x73C bytes).
@@ -255,6 +260,7 @@ public:
     COORD3 GetPitchDirection();
     bool AllowsPitchLocation(const COORD2*);
     void PrepareCPUPitch();
+    int UpdateMeterAim();
     void Unk8023246C();
     void Unk802349E8();
     void Unk80233444();
@@ -353,9 +359,11 @@ public:
     void ClearUnkCAndUnk18();
     void OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing);
     void SetSelectionEffectiveness(float value);
+    bool IsBatterTransitionReady();
     int Unk80234E44();
     void UpdateState2();
     void ResetPitchList();
+    void DisablePitcherModelPoseInMode2();
     void Unk8023533C();
     void StartPitchCountdown();
     void OnEvent8017B4A0(int);
@@ -366,13 +374,14 @@ public:
     void RearmPitchCountdown();
     void OnRunnerIncreasesLead();
     COORD3 GetPitchDirection();
-    void Unk80235EDC(float time, int value);
+    void Unk80235EDC(float speed, int pitch);
     void Unk80235F7C();
     void Unk80235FB4();
     void OrderPitchList(int* ordered, const int* pitches);
     float Unk802354AC();
     float GetAccuracy();
     float GetEffectiveness();
+    float GetBasePitchScore(int side, int pitch);
     int GetUnkC();
     int GetUnk4C(int unused, int index);
     int FindUnk4C(int unused, int value);
