@@ -1,0 +1,36 @@
+# .rodata order equals .text order for 33 of 33 stretches
+# 33 game-code stretches between static-init ends; 9 .rodata addresses read from two or more stretches left out; 33 geomray.h copies in .rodata
+start	end	fns	split	data-order	stray	blocks	sda21	cpp
+800034A0	800042B0	2	unk/unk_800034A0.cpp	first	0	1	0	
+800042B0	800057D8	18	unk/unk_800042B0.cpp	ok	0	1	0	
+800057D8	80008540	37	unk/unk_800057D8.cpp	ok	0	1	0	
+80008540	8000C2C4	26	unk/unk_80008540.cpp	ok	0	1	0	
+8000C2C4	8000D650	17	unk/unk_8000C2C4.cpp	ok	0	1	0	
+8000D650	8000E618	7	unk/unk_8000D650.cpp	ok	0	1	0	
+8000E618	8000F598	8	unk/unk_8000E618.cpp	ok	0	1	0	
+8000F598	8006902C	2110	unk/unk_8000F598.cpp	ok	0	1	0	
+8006902C	80069F0C	2	unk/unk_8006902C.cpp	ok	0	1	0	
+80069F0C	800A8910	1391	common/database/database_all.cpp	ok	1 (800A39C4->805FF3E4)	1	0	common/database/ingamedata/backend.cpp common/database/tablemanager.cpp
+800A8910	80147EBC	2791	common/frontend/frontend_all.cpp	ok	0	1	0	common/frontend/ingame/feeventhandlerbmg2.cpp common/frontend/ingame/overlaymanagerpmg.cpp common/frontend/screens/ingame/feingameplayergroup.cpp
+80147EBC	80150E1C	160	gc/exception/exception_all.cpp	ok	0	1	0	gc/exception/ddtrap.cpp
+80150E1C	8016FF40	524	common/script/script_all.cpp	ok	7 (801653B0->805EBA00, 80165738->805EBA00, 80165790->805EBA00)	1	0	common/script/actorscriptconditional.cpp common/script/generalscriptconditional.cpp common/script/gosubrandom.cpp common/script/scriptmanager.cpp common/script/scriptwaitgoal.cpp
+8016FF40	80175810	144	unk/unk_8016FF40.cpp	ok	0	1	0	
+80175810	80176620	2	unk/unk_80175810.cpp	ok	0	1	0	
+80176620	801C19B4	1289	common/ai/ai_all.cpp	ok	2 (8017CC70->805EBA04, 8017CC70->805EBA08)	1	0	common/ai/bench/benchai.cpp common/ai/bullpen/bullpenai.cpp common/ai/general/aimanager.cpp common/ai/general/stadium.cpp common/ai/physics/ball.cpp common/ai/physics/bat.cpp common/ai/scenes/scene.cpp common/ai/team/defsubstitutionmgr.cpp common/ai/team/offstrategymgr.cpp common/ai/team/substitutionmgr.cpp common/ai/umpire/umpireai.cpp
+801C19B4	801D9774	290	common/ai/batter/batter_all.cpp	ok	0	1	0	common/ai/batter/batterai.cpp common/ai/batter/batteraicpu.cpp
+801D9774	8022E680	830	common/ai/fielder/fielder_all.cpp	ok	0	1	0	common/ai/fielder/fielderaiprivate.cpp common/ai/fielder/fieldergamecannon.cpp common/ai/fielder/liveplayai.cpp common/ai/fielder/liveplaycatchball.cpp common/ai/fielder/liveplayenum.cpp common/ai/fielder/liveplaytasks.cpp
+8022E680	8023BD88	196	common/ai/pitcher/pitcher_all.cpp	ok	0	1	0	common/ai/pitcher/pitcherai.cpp common/ai/pitcher/pitcheraicpu.cpp
+8023BD88	80256F9C	430	common/ai/player/player_all.cpp	ok	0	1	0	common/ai/player/player.cpp common/ai/player/playerattributes.cpp common/ai/player/playerinjuries.cpp common/ai/player/playerpitcher.cpp
+80256F9C	8026C65C	291	common/ai/runner/runner_all.cpp	ok	0	1	0	common/ai/runner/runassignment.cpp common/ai/runner/runattrib.cpp common/ai/runner/runnerai.cpp common/ai/runner/runneraiprivate.cpp common/ai/runner/runnerinput.cpp
+8026C65C	802ACDB4	1143	common/animation/animation_all.cpp	ok	0	1	0	common/animation/choosers/playeridchooser.cpp common/animation/choosers/randomchooser.cpp common/animation/choosers/randomloadedchooser.cpp common/animation/goals/catchgoal.cpp common/animation/goals/reachgoal.cpp common/animation/goals/userpickupballgoal.cpp
+802ACDB4	802CB808	389	common/assetmanager/assetmanager_all.cpp	ok	0	1	0	common/assetmanager/assetmanager.cpp
+802CB808	802D73E8	154	unk/unk_802CB808.cpp	ok	0	1	0	
+802D73E8	802DE370	116	unk/unk_802D73E8.cpp	ok	0	1	0	
+802DE370	802F3ABC	122	common/geomlib/geomlib_all.cpp	ok	0	1	0	common/geomlib/collisionmesh.cpp common/geomlib/collisionspheregroup.cpp common/geomlib/conetocone.cpp common/geomlib/constraint.cpp common/geomlib/constraintgroup.cpp common/geomlib/findintersection.cpp common/geomlib/geomcone.cpp common/geomlib/geomgroup.cpp common/geomlib/geomlib.cpp common/geomlib/geommesh.cpp common/geomlib/geomobb.cpp common/geomlib/geomray.cpp common/geomlib/geomskeleton.cpp common/geomlib/geomsphere.cpp common/geomlib/geomspheregroup.cpp common/geomlib/geomspheremesh.cpp common/geomlib/obbtoobb.cpp common/geomlib/raytocone.cpp common/geomlib/raytomesh.cpp common/geomlib/raytoobb.cpp common/geomlib/spheretocone.cpp
+802F3ABC	80303AC4	141	unk/unk_802F3ABC.cpp	ok	8 (802F6294->8060559C, 802F6294->80605594, 802F6294->8060559C)	1	0	
+80303AC4	80323B3C	527	unk/unk_80303AC4.cpp	ok	0	1	0	
+80323B3C	803249D4	2	unk/unk_80323B3C.cpp	ok	0	1	0	
+803249D4	80328234	68	unk/unk_803249D4.cpp	ok	0	1	0	
+80328234	803414A4	426	unk/unk_80328234.cpp	ok	0	1	0	
+8043FDB8	8052A208	3409	unk/unk_8043FDB8.cpp	ok	0	1	0	
+8052A208	805A2BB0	1780	unk/unk_8052A208.cpp	ok	0	1	0	common/database/components/datalookup.cpp common/tourneylogic/offseason/audionames.cpp
