@@ -80,6 +80,7 @@ public:
     int Unk801D0C30();
     int Unk801D5914(int a, int flag);
     int Unk801D5974();
+    bool CanUseSwingDecision();
     void Unk801D5A50(float* a, float* b);
     void Unk801D5C1C();
     void Unk801D5C5C();
@@ -92,11 +93,14 @@ public:
     void SetSwingTimingWithStrongAdjustment(int positive);
     void SetSwingTimingWithReducedAdjustment(int positive);
     void SetSwingTimingWithRandomAdjustment();
+    void SetSwingTimingWithSmallRandomAdjustment();
+    void DrawSignedSwingFactors();
     void Unk801D34E4();
     void Update();
     void Unk801D5CBC();
     void Unk801D5D00();     // not yet read
     void Unk801D6108();
+    void MaybeDelayNextSwing(int running, int value);
     int IsPitchAccuracyLow();
     bool IsPitchTargetNearCenter();
     void CheckPitchFlightTime();

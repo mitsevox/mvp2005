@@ -127,6 +127,8 @@ class cScene {
 public:
     float BlendTuningValues(float low, float high, int selector);
     float GetTuningBlend(int selector);
+    // Samples a spread around value and clamps the result to [0, 1].
+    float RandomizeClampedValue(float value, float scale);
 
     char mPad0[0x4C];            // 0x000 layout unknown
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it

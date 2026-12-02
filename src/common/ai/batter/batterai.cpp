@@ -17,6 +17,35 @@ extern float lbl_8068C4C4[];
 extern int lbl_8062036C;
 extern float lbl_80620370;
 
+// Hit diagnostics backed by retail storage. The override keeps its editable launch values.
+extern float lbl_806203AC;    // last left/right angle, degrees
+extern float lbl_806203B0;    // last up/down angle, degrees
+extern float lbl_806203B4;    // last speed, mph
+extern int lbl_80691CA8;      // hit override enabled
+extern float lbl_806203BC;    // editable left/right angle, degrees
+extern float lbl_806203C0;    // editable up/down angle, degrees
+extern float lbl_806203C4;    // editable speed, mph
+extern COORD3 lbl_80691AF4;   // spin
+extern COORD3 lbl_806203CC;   // contact point
+
+// Records the launch, spin and contact point for hit diagnostics and the debug controls.
+void RecordBattedBallDiagnostics(const COORD3& velocity, const COORD3& spin, const COORD3& contact)
+{
+    float azimuth = atan2f(velocity.x, velocity.z);
+    float elevation = atan2f(velocity.y, Sqrt(velocity.x * velocity.x + velocity.z * velocity.z));
+    lbl_806203AC = azimuth * 57.295773f;
+    lbl_806203B0 = elevation * 57.295773f;
+    lbl_806203B4 = Sqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) *
+                   0.05681818f;
+    if (!lbl_80691CA8) {
+        lbl_806203BC = lbl_806203AC;
+        lbl_806203C0 = lbl_806203B0;
+        lbl_806203C4 = lbl_806203B4;
+    }
+    lbl_80691AF4 = spin;
+    lbl_806203CC = contact;
+}
+
 // Frees the batter AI.
 cBatterAI::~cBatterAI() {
 }
@@ -34,6 +63,33 @@ void cBatterAI::Update() {
 // The manager's event 0x8017AFA0: clears a word of mUnkE0.
 void cBatterAI::OnEvent8017AFA0() {
     mUnkE0.Unk801D7FCC();
+}
+
+// Clears the old batting decision as the pitcher enters the countdown.
+void cBatterAI::OnPitchCountdownStarted() {
+    mCPU.Unk801D5C1C();
+    mUnk288 = 0;
+    cAIManagerUnk8& event = mAIManager->mUnk8;
+    event.mUnkC = 0;
+    if (mState == 9 || mState == 7)
+        SetState(0);
+    mUnkE0.Unk801D7FD8();
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (CanSetUpBatter(batter))
+        SetUpBatter(batter);
+}
+
+// Selects the post-play batter state and updates the current batter's running flags.
+void cBatterAI::OnBatterRunDecision(int running, int value) {
+    if (HasNoBatterPad())
+        mCPU.MaybeDelayNextSwing(running, value);
+    if (running)
+        SetState(8);
+    else
+        SetState(9);
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter)
+        mUnkE0.RefreshRunnerMovement(batter, 0);
 }
 
 // Disables the current batter's model pose in scene mode 3.
@@ -178,6 +234,21 @@ bool cBatterAI::IsOtherBatterKind() {
     return false;
 }
 
+// Lets the state 5 update check the current batter's animation kind.
+bool cBatterAI::IsCurrentBatterInAnimationKind() {
+    return IsBatterAnimationKind(mScene->GetCurrentBatter()) != 0;
+}
+
+// Holds state 6 while the current or previous animation slot carries its batter kind.
+bool cBatterAI::IsState6AnimationFinished() {
+    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
+    unsigned int current = node->mKindId;
+    unsigned int previous = node->GetPreviousAnimationKind();
+    if (current != 0x294A8535 && previous != 0x294A8535)
+        return true;
+    return false;
+}
+
 // The batting side has no controller assignment.
 int cBatterAI::HasNoBatterPad() {
     return mScene->GetControllerSlot(3) == -1;
@@ -188,6 +259,26 @@ int cBatterAI::IsSwingInputActive() {
     if (!HasNoBatterPad())
         return IsControllerControlActive(mScene->GetControllerSlot(3), 0xBA) ? 1 : 0;
     return mCPU.Unk801D5974();
+}
+
+// Gives the primary control priority and flags the alternate during a late pitch.
+int cBatterAI::ReadSwingModeInput(int* mode, int* latePitch) {
+    int pad = mScene->GetControllerSlot(3);
+    int found = 0;
+    if (IsControllerControlActive(pad, 0xB8)) {
+        *mode = 1;
+        found = 1;
+    } else if (IsControllerControlActive(pad, 0xB9)) {
+        cBallActor* ball = mScene->mBall;
+        if (ball->mUnk38C == 2 && !(ball->mFlightTime <= 0.08f)) {
+            *mode = 1;
+            *latePitch = 1;
+        } else {
+            *mode = 2;
+        }
+        found = 1;
+    }
+    return found;
 }
 
 // The state machine's step in state 6 (fn_801C4530): nothing.
@@ -476,6 +567,12 @@ float cBatterAI::GetClampedBatterAdjustment() {
         result = adjustment > 1.0f ? 1.0f : (adjustment >= 0.0f ? adjustment : 0.0f);
     }
     return result;
+}
+
+// Varies the player's adjustment for the swing calculation.
+float cBatterAI::DrawBatterAdjustment() {
+    cScene* scene = mScene;
+    return scene->RandomizeClampedValue(GetClampedBatterAdjustment(), 0.23f);
 }
 
 // The lower horizontal limit for the current batter's orientation.
