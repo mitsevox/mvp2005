@@ -50,6 +50,7 @@ extern "C" {
 int fixedmult(int a, int b);
 float v3length(const COORD3* vector);
 void MATRIX4_vect3mult3(const COORD3* point, const MATRIX4* matrix, COORD3* result);
+void MATRIX4_vect4mult(const COORD4* vector, const MATRIX4* matrix, COORD4* result);
 }
 
 // The sine and cosine of an angle in turns (1.0 is a full circle).

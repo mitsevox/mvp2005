@@ -11,5 +11,8 @@
 #include "common/ai/general/aimanager.cpp"
 #include "common/ai/general/stadium.cpp"
 #include "common/ai/physics/ball.cpp"
+#include "common/ai/physics/bat.cpp"
+#include "common/ai/scenes/scene.cpp"
 #include "common/ai/team/defstrategymgr.cpp"
 #include "common/ai/team/defsubstitutionmgr.cpp"
+#include "common/ai/umpire/umpireai.cpp"
