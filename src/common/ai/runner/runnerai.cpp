@@ -4,6 +4,7 @@
 // routines at 0x80259E3C. The internal file edges are still open.
 #include "common/ai/runner/runnerai.h"
 
+#include "common/ai/fielder/fielderai.h"
 #include "common/ai/runner/runneraiprivate.h"
 #include "common/animation/chooser.h"
 #include "gamelib/gamelib.h"
@@ -314,6 +315,13 @@ void cRunnerAI::RestoreRunnerToBase(cPlayer* runner) {
 void cRunnerAI::ClearBatterMove(cPlayer* runner, int) {
     if (runner->mSlot == 9 && ((cPlayerNode618*)runner->mNodes618[0])->mKindId != 0x1463E9BA)
         runner->SetMoveId(0);
+}
+
+// Completes the runner's lead and requests a fielding reset for nonzero styles.
+void cRunnerAI::CompleteLead(cPlayer* runner, int style) {
+    mPrivate->CompleteLeadCommand(runner, style);
+    if (style != 0)
+        ((cFielderAI*)mManager->mUnk3B8)->ResetInactiveFieldingState();
 }
 
 // Ends the active play for each occupied baserunning slot, from third back to the batter.
