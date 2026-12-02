@@ -47,6 +47,14 @@ int cBatterAICPU::Unk801D0C30()
     return 1;
 }
 
+// The decision can proceed before a swing is queued or once the ball clears the fallback check.
+bool cBatterAICPU::CanUseSwingDecision()
+{
+    if (!mBatterAI->mUnk28C.GetA() || (mUnk38 && !mUnk44.mUnk0))
+        return true;
+    return mScene->mBall->Unk8018AD20() != 0;
+}
+
 // Whether the pitcher missed the good portion of the meter.
 int cBatterAICPU::IsPitchAccuracyLow()
 {
@@ -76,6 +84,18 @@ void cBatterAICPU::Unk801D34E4()
 #line 1362 "/mvp2004/source/common/ai/batter/batteraicpu.cpp"
         BatterInterpolate(0.7f, SampleBatterRandom(scene->mRandom, 1.0f, __FILE__, __LINE__), 1.0f);
     mUnk44.mUnk10 = 0.0f;
+}
+
+// Draws the two swing factors and independently chooses the first one's sign.
+void cBatterAICPU::DrawSignedSwingFactors()
+{
+#line 1132
+    mUnk44.mUnk10 = 0.75f + SampleBatterRandom(mScene->mRandom, 0.25f, __FILE__, __LINE__);
+#line 1135
+    mUnk44.mUnkC = SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__);
+#line 1137
+    if (!(SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) >= 0.33f))
+        mUnk44.mUnkC = -mUnk44.mUnkC;
 }
 
 // Starts the CPU timing state once the pitch prediction reaches its flight window.
@@ -218,6 +238,17 @@ void cBatterAICPU::SetSwingTimingWithRandomAdjustment()
     mUnk44.mUnk4 = base + adjustment *
 #line 2609
         BatterInterpolate(-1.25f, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), 1.25f);
+}
+
+// Uses a half-scale timing draw for this CPU swing.
+void cBatterAICPU::SetSwingTimingWithSmallRandomAdjustment()
+{
+    mUnk44.mUnk8 = 1;
+    float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
+    float adjustment = mBatterAI->Unk801CF740();
+    mUnk44.mUnk4 = base + adjustment *
+#line 2084
+        BatterInterpolate(-0.5f, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), 0.5f);
 }
 
 // Clears mUnk44's first and third words.
@@ -528,6 +559,15 @@ bool cBatterAIUnkE0::IsRunnerAdvancingBase(cPlayer* runner)
     if (movement.mInt34 != -1)
         base = movement.mInt34;
     return base > Unk8014E310(runner->mSlot);
+}
+
+// Clears the batter's running flag when the two movement states allow it.
+void cBatterAIUnkE0::UpdateBatterRunningFlag(cPlayer* runner)
+{
+    mUnk18 = 1;
+    cPlayerPart58C& movement = *mScene->GetCurrentBatter();
+    if (!movement.mFlag04_2 && !runner->mFlag04_0)
+        movement.SetRunningFlag(0);
 }
 
 // Records the batter's selected base for the runner watch.

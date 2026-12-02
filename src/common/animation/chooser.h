@@ -110,6 +110,8 @@ class cPlayerNode618 : public cLibNode {
 public:
     // Current heading in radians for chooser comparisons.
     float GetHeading();
+    // The previous animation slot's kind, or 0 for an empty slot.
+    unsigned int GetPreviousAnimationKind();
 
     char mPad0C[0x824];         // 0x00C through 0x82F unknown
     int mAnimationCode;        // 0x830 code used when there is no chooser target
@@ -136,6 +138,9 @@ public:
 
 // The heading a choice turns to: the target's when it has one, else the player's own (0x8026D504).
 float GetTargetHeading(cPlayer* player, cChooseTarget* target);
+
+// Whether the player's current animation kind is 0x94C34DBD.
+int IsBatterAnimationKind(cPlayer* player);
 
 // The animation code of a supplied target, or the player's when there is no target.
 int GetAnimationCode(cPlayer* player, cChooseTarget* target);

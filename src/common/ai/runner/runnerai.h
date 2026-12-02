@@ -49,6 +49,11 @@ public:
     cPlayer* GetRunnerStealingTo(int base);
     float GetRunDelay(cPlayer* runner);
     void RestoreRunnerToBase(cPlayer* runner);
+    void ClearBatterMove(cPlayer* runner, int);
+    void CompleteLead(cPlayer* runner, int style);
+    void RemoveRunnersFromPlay();
+    void RemoveRunnerFromPlay(cPlayer* runner, int reason);
+    bool HasBaseCommand(cPlayer* runner);
     void Reset();
     void Unk802570E0();
     void StartBatterRunning();

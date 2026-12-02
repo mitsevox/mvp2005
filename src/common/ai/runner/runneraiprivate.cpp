@@ -8,24 +8,76 @@
 // (0x8025CB28, 0x8025CC54, 0x8025CD18) are still unwritten.
 // Diagnostic __LINE__ values passed to the command setter are EA's, set with #line.
 #include "common/ai/runner/runneraiprivate.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/scenes/sceneprivate.h"
+#include "common/ai/umpire/umpireai.h"
 
 #include <string.h>
 
 extern "C" {
+void fn_8025713C(cRunnerAI* runnerAI, int enabled);
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 void fn_80266CC0(cRunnerFieldContext* context);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
-int fn_80266784(cRunnerFieldContext* context);
 int fn_80267B74(cRunnerFieldContext* context);
 void fn_8035E604(cRunnerBaseCache* cache);
-cRunnerCommand* fn_8035E8CC(cRunnerCommands* commands, int slot);
 void fn_8035E704(cRunnerCommands* commands, int slot);
 extern const COORD3 lbl_805DBA34;
 }
 
 // Releases the private runner state, including the tracked attributes and steal records.
 cRunnerAIPrivate::~cRunnerAIPrivate() {}
+
+// Clears the runner history, active commands and pitch countdowns for a reset.
+void cRunnerAIPrivate::Reset() {
+    mInjuries.Reset();
+    mBases.Reset();
+    mCommands.Reset(this);
+    fn_8035E604(&mBaseCache);
+    mRunAssignments.Clear();
+    mLeadTuning.ClearValues(-1);
+
+    mPlayFlags &= 0x07FFFFFFu;
+    mPickoffBase = -1;
+    mUnk4C0 = 0.0f;
+    mRunnerCount = 0;
+    mPreviousPhase = 0;
+    mPhase = 0;
+    mUnk41C = 0;
+    mSelectedRunner = 0;
+    mUnk464 = 0;
+    mUnk4BC = 0;
+    for (int i = 0; i < 4; ++i) {
+        mRunners[i] = 0;
+        mUnk450[i] = 0;
+    }
+
+    ClearUnk4C4();
+    mEndPitchDelay.Clear();
+    mPickoffDelay.Clear();
+    mSteals.Reset();
+}
+
+// Inserts the current batter in front of the active runners when the ball permits it.
+void cRunnerAIPrivate::AddCurrentBatter() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    batter->Unk802491D8();
+    if ((mRunnerCount == 0 || mRunners[0] != batter) && !mScene->mBall->Unk8018AD20()) {
+        if (fn_8035E8CC(&mCommands, 9))
+            fn_8035E704(&mCommands, batter->mSlot);
+
+        batter->Unk80242E28(1.0f);
+        for (int i = mRunnerCount; i > 0; --i) {
+            cPlayer* runner = mRunners[i - 1];
+            mRunners[i] = runner;
+            if (runner)
+                runner->Unk80242E28(1.0f);
+        }
+        mRunners[0] = batter;
+        ++mRunnerCount;
+    }
+}
 
 // Starts all four cache entries at their unassigned base.
 cRunnerBaseCache::cRunnerBaseCache() {
@@ -85,7 +137,7 @@ void cBaseSnapshot::Start() {
 bool cBaseSnapshot::IsValid() {
     if (mStartTime < 0.0f || !mTaken)
         return false;
-    if (fn_80266784(&mOwner->mFieldContext) && fn_80267B74(&mOwner->mFieldContext))
+    if (mOwner->mFieldContext.IsCodeSixBallInPlay() && fn_80267B74(&mOwner->mFieldContext))
         return false;
     const cPlayerPart58C& batter = *mOwner->mScene->GetCurrentBatter();
     if (batter.mFlag04_2)
@@ -368,11 +420,20 @@ void cSteals::RefreshActiveSteals() {
 }
 
 // Records a new destination for a baserunner during a steal and restores their movement scale.
-void cSteals::Unk802685E4(cPlayer* runner, int base) {
+void cSteals::SetDestination(cPlayer* runner, int base) {
     if (mAnyBroke && runner->mSlot != 9) {
-        runner->Unk80242E28(1.0f);
+        const float scale = 1.0f;
+        runner->Unk80242E28(scale);
         mRecords[runner->mSlot - 9].mUnkC = base;
     }
+}
+
+// Marks a runner's break and notifies the scene before storing the runner in the record.
+void cSteals::RecordBreak(cPlayer* runner) {
+    mAnyBroke = 1;
+    fn_8025713C(mScene->mUnk700->mRunnerAI, 0);
+    NotifyBreak(runner);
+    mRecords[runner->mSlot - 9].mRunner = runner;
 }
 
 // Whether a baserunner whose model has a pose has broken to steal.
@@ -570,6 +631,38 @@ cRunnerFieldContext::cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner)
     fn_80266CC0(this);
 }
 
+// Takes the current ball and AI pointers from the scene at the start of the play.
+void cRunnerFieldContext::RefreshScenePointers() {
+    cScene* scene = mScene;
+    mBall = scene->mBall;
+    mManager = scene->mUnk700;
+    mRunnerAI = mManager->mRunnerAI;
+    mFielder = (cFielderAI*)mManager->mUnk3B8;
+}
+
+// Recognizes an umpire code-six transition while the ball has the expected pose and state.
+bool cRunnerFieldContext::IsCodeSixBallInPlay() {
+    bool otherCode = mScene->mUnk700->mUmpireAI->GetPlayEndCode() != 6;
+    if (otherCode)
+        return false;
+    cBallActor* ball = mBall;
+    return ball && ball->mPoseState == 3 && ball->mUnk38C == 1;
+}
+
+// Checks the attached player first, then the player recorded by the throw.
+bool cRunnerFieldContext::HasBallHandlerInSlots6To8() {
+    cBallActor* ball = mBall;
+    if (!ball)
+        return false;
+    cPlayer* handler = ball->mAttachedPlayer;
+    if (!handler) {
+        handler = ball->mUnk378;
+        if (!handler)
+            return false;
+    }
+    return (unsigned int)handler->mInt460 - 6u <= 2u;
+}
+
 // Chooses the fallback lead-tuning entry for the current lead and runner situation.
 int cRunnerFieldContext::Unk802665DC(int lead, int runners, int situation) {
     if (situation) {
@@ -702,6 +795,61 @@ void cRunnerTable::ClearRunnerRecords(float) {
 
 // The post-event hook receives the affected player and has an empty implementation.
 void cRunnerAIPrivate::AfterRunnerEventUpdate(cPlayer*) {}
+
+// Drops the active runner list and remembers if the umpire put the ball in play.
+void cRunnerAIPrivate::ClearPlay() {
+    ResetActiveRunnerCommands();
+    ClearRunnerList();
+    if (mScene->mUnk700->mUmpireAI->GetBallPutInPlay())
+        mPlayFlags |= 0x80000000;
+}
+
+// Restores the start-of-play state and refreshes the pointers used by the field estimates.
+void cRunnerAIPrivate::StartPlay() {
+    ResetActiveRunnerCommands();
+    ClearRunnerList();
+    if (mScene->mUnk700->mUmpireAI->GetBallPutInPlay())
+        mPlayFlags |= 0x80000000;
+    mPhase = RUNPHASE_STARTPLAY;
+    mSelectedRunner = 0;
+    mPlayFlags &= ~0x60000000u;
+    mFieldingAI = (cFielderAI*)mManager->mUnk3B8;
+    mFieldContext.RefreshScenePointers();
+}
+
+// Returns the estimate's slot for a base, or -1 when no option covers it.
+int cRunnerBaseOptions::FindOption(int base) {
+    int result = -1;
+    for (int i = 0; i < 3; ++i) {
+        if (mOptions[i].mBase == base) {
+            result = i;
+            break;
+        }
+    }
+    return result;
+}
+
+// Gives the second option priority when it is the non-batter's snapshotted destination.
+void cRunnerBaseOptions::ApplyBaseSnapshot() {
+    Option& next = mOptions[1];
+    if (next.mEnabled && mRunner && mRunner->mSlot != 9 &&
+        mOwner->mBases.GetBase(mRunner) == mOptions[1].mBase) {
+        mOptions[0].mEnabled = 0;
+        next.mEnabled = 1;
+        mOptions[0].mState = 2;
+        next.mState = 2;
+    }
+}
+
+// Returns the controller-dependent scale used to set a runner's speed when they break.
+float cRunnerAIPrivate::GetStealSpeedTuning(cPlayer* runner) {
+    const float low = 0.75f;
+    const float high = 1.25f;
+    if (!runner)
+        return InterpolateSceneValue(low, 0.5f, high);
+    float scale = runner->BlendControlTuningValues(0x25, 0x24, low, high);
+    return scale;
+}
 
 // Starts the one-second foul-ball phase after an in-flight pitch, or ends play otherwise.
 void cRunnerAIPrivate::SetFoulOrEndPlayPhase(int phase) {
