@@ -20,7 +20,25 @@ enum UserMessage {
 // In progress. An ID selects the card request being serviced.
 enum TaskID {
     kTaskTrcStartGame = 1,
-    kTaskTrcListFiles = 7
+    kTaskTrcListFiles = 7,
+    kTaskClose = 14,
+    kTaskSetAttribute = 16,
+    kTaskSeek = 17,
+    kTaskFlush = 20,
+    kTaskMount = 21,
+    kTaskUnmount = 22
+};
+
+enum TaskResult {
+    kTaskSuccess = 0,
+    kTaskFailure = 1,
+    kTaskMissingCard = 2,
+    kTaskCardEncoding = 4,
+    kTaskCardIOError = 5,
+    kTaskWrongDevice = 6,
+    kTaskPermissionDenied = 8,
+    kTaskNoFile = 11,
+    kTaskFileLimit = 23
 };
 
 // In progress. Shared state carried by every retail card task.
@@ -205,9 +223,30 @@ public:
     virtual ~GCMessage();
     void Clear();
 
+    // Opens a reply with no localization arguments.
+    void SetTaskResult(TaskID task, TaskResult result) {
+        mTaskID = task;
+        mTaskResult = result;
+        mFormatArgCount = 0;
+        mFormatArgs[0] = 0;
+        mFormatArgs[1] = 0;
+        mFormatArgs[2] = 0;
+        mFormatArgs[3] = 0;
+        mFormatArgs[4] = 0;
+        mFormatArgs[5] = 0;
+        mFormatArgs[6] = 0;
+    }
+
+    void LC_SetOptions(int options, int taskID, char* format);
+
     int mTaskID;
     int mTaskResult;
-    char mPad08[0x64]; // The layout of the remaining message fields is unresolved.
+    int mLocalizationID;
+    unsigned short* mLocalizedMessage;
+    int mOptionCount;
+    int mOptionIDs[4];
+    unsigned short* mOptionText[4];
+    char mPad34[0x38]; // Other reply payload remains unresolved.
     int mFormatArgCount;
     unsigned int mFormatArgs[7];
 };
@@ -285,6 +324,15 @@ public:
     static TaskManager mTaskManager;
     static BlockCalculatorImp mBlockCalculator;
     static GCDriver* mpDriver;
+
+private:
+    void UpdateTaskMount();
+    void UpdateTaskUnmount();
+    void UpdateTaskClose();
+    void UpdateTaskSeek();
+    void UpdateTaskFlush();
+    void UpdateTaskSetAttribute();
+    const unsigned short* GetSlotLetter(int channel);
 };
 
 }
