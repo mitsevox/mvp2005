@@ -286,6 +286,7 @@ ea-lib	-	end	-	-	803E3254	open	exact	0
 ea-lib	libeaglsnz.a(fonteagl.o)	map	SN map: uefa	803E3280	803E3B3C	exact	open	4
 ea-lib	-	end	-	-	803E3BDC	open	exact	0
 ea-lib	libeaglsnz.a(singledraw.o)	map	SN map: uefa	803E4964	803E6C28	open	open	14
+ea-lib	libeaglsnz.a(conspool.o)	map	SN maps: fifa05 and uefa, ordered sizes	803E7008	803E72EC	open	exact	0
 ea-lib	libeaglsnz.a(printmessage.o)	map	SN map: uefa	803E7320	803E7320	open	open	1
 ea-lib	libeaglsnz.a(cmnstateprop.o)	map	SN map: uefa	803E7400	803E7A60	open	open	2
 ea-lib	libeaglsnz.a(dlopen.o)	map	SN map: uefa	803E7E88	803E9A54	open	open	12

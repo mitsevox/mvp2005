@@ -1,12 +1,9 @@
 #ifndef EAGL_DLOPEN_H
 #define EAGL_DLOPEN_H
 
-#include "eagl/sympool.h"
+#include "eagl/conspool.h"
 
 namespace EAGL {
-
-class ConstructorPool;
-class RuntimeAllocConstructorPool;
 
 // Loader for rendering objects. Members follow InstanceCrowd.o's libmatd.a DWARF.
 class DynamicLoader {
@@ -73,6 +70,7 @@ public:
     }
 
     void Initialize(SearchCallback search);
+    bool DoVersionCheck();
     void Resolve();
     void Release();
     void RunDestructors();

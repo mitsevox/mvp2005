@@ -689,6 +689,7 @@ config.libs = [
             Object(NonMatching, "eagl/fonteagl.cpp"),
             Object(NonMatching, "eagl/irradiance.cpp"),
             EaglInlineObject(NonMatching, "eagl/singledraw.cpp"),
+            Object(NonMatching, "eagl/conspool.cpp"),
             Object(NonMatching, "eagl/printmessage.cpp"),
             Object(NonMatching, "eagl/cmnstateprop.cpp"),
             Object(NonMatching, "eagl/dlopen.cpp"),
