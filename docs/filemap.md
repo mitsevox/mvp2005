@@ -186,6 +186,69 @@ The files inside an object follow their `.cpp` path order, which `.text` and `.r
 on. Where one file ends and the next begins inside an object is open until matching places it.
 Their compiler flags are not measured yet; the first match in each object settles them.
 
+## The remaining game objects (2026-12-02)
+
+The 33 static-init ends in game code cut it into 33 stretches. Nine were split before this
+(script, the seven gameplay objects, geomlib). The other 24 are split now, `.text` only, so no
+game code is left in dtk's auto units. `tools/research/objedges.py` scores every stretch with
+two checks that don't rely on the static-init ends (report: `config/GV4E69-rev0/refnames/objedges.tsv`):
+
+- **One header block.** Each stretch's `.rodata` holds exactly one copy of the `geomray.h` header
+  path. Two objects that both include those headers would show two copies.
+- **Data in order.** GCC 2.95 writes an object's `.rodata` function by function in `.text` order:
+  float constants once per function, each string once per object, at its first use. The linker
+  lays out objects' `.rodata` in the same order as their `.text`, so everything an object reads
+  lies above everything the object before it reads. The check uses only reads that are local to
+  an object: `lfs`/`lfd` constants and strings built with `addi`. It leaves out 9 addresses that
+  more than one stretch reads, and lists 18 reads that land in another object's data (an
+  `extern const`) as strays.
+
+The tool also fails any stretch whose `.rodata` position differs from its `.text` position, and it
+stops if the build's asm holds files from an older split layout. All 33 stretches pass both checks. The nine split earlier come out the same as their unit rows
+say, with the same `.cpp` paths, and that is the check on the tool. The data-order check confirms
+an edge but can't find one: on its own, the constant pools found 72 of 206 library edges ("What
+did not work" above). The one blind spot: an object with neither a static initializer nor a
+header block inside a stretch would not show in either check.
+
+The mode code (franchise and offseason screens, `docs/sdk.md`) sits after the SDK in `.text` but before
+the EA libraries in `.rodata`. Its objects start on 32-byte boundaries: zero padding at
+0x8043FDB8 and 0x8052A208. Its first object starts after the imported `VMBase.c`, so that start
+is checked from one side only (provisional).
+
+| Object (our name) | .text | Functions | EA files in it |
+| --- | --- | --- | --- |
+| `unk/unk_800034A0.cpp` | 0x800034A0..0x800042B0 | 2 | - |
+| `unk/unk_800042B0.cpp` | 0x800042B0..0x800057D8 | 18 | - |
+| `unk/unk_800057D8.cpp` | 0x800057D8..0x80008540 | 37 | - |
+| `unk/unk_80008540.cpp` | 0x80008540..0x8000C2C4 | 26 | - |
+| `unk/unk_8000C2C4.cpp` | 0x8000C2C4..0x8000D650 | 17 | - |
+| `unk/unk_8000D650.cpp` | 0x8000D650..0x8000E618 | 7 | - |
+| `unk/unk_8000E618.cpp` | 0x8000E618..0x8000F598 | 8 | - |
+| `unk/unk_8000F598.cpp` | 0x8000F598..0x8006902C | 2,110 | - |
+| `unk/unk_8006902C.cpp` | 0x8006902C..0x80069F0C | 2 | - |
+| `common/database/database_all.cpp` | 0x80069F0C..0x800A8910 | 1,391 | ingamedata/backend, tablemanager |
+| `common/frontend/frontend_all.cpp` | 0x800A8910..0x80147EBC | 2,791 | ingame/overlaymanagerpmg, ingame/feeventhandlerbmg2, screens/ingame/feingameplayergroup |
+| `gc/exception/exception_all.cpp` | 0x80147EBC..0x80150E1C | 160 | ddtrap |
+| `unk/unk_8016FF40.cpp` | 0x8016FF40..0x80175810 | 144 | - |
+| `unk/unk_80175810.cpp` | 0x80175810..0x80176620 | 2 | - |
+| `common/assetmanager/assetmanager_all.cpp` | 0x802ACDB4..0x802CB808 | 389 | assetmanager |
+| `unk/unk_802CB808.cpp` | 0x802CB808..0x802D73E8 | 154 | - |
+| `unk/unk_802D73E8.cpp` | 0x802D73E8..0x802DE370 | 116 | - |
+| `unk/unk_802F3ABC.cpp` | 0x802F3ABC..0x80303AC4 | 141 | - |
+| `unk/unk_80303AC4.cpp` | 0x80303AC4..0x80323B3C | 527 | - |
+| `unk/unk_80323B3C.cpp` | 0x80323B3C..0x803249D4 | 2 | - |
+| `unk/unk_803249D4.cpp` | 0x803249D4..0x80328234 | 68 | - |
+| `unk/unk_80328234.cpp` | 0x80328234..0x803414A4 | 426 | - |
+| `unk/unk_8043FDB8.cpp` | 0x8043FDB8..0x8052A208 | 3,409 | - |
+| `unk/unk_8052A208.cpp` | 0x8052A208..0x805A2BB0 | 1,780 | database/components/datalookup, tourneylogic/offseason/audionames |
+
+`unk/` names are placeholders: no source path names the object's folder. The others take the folder
+their `.cpp` paths share. A folder can span objects: `common/database/` has files in `database_all`
+and in `unk_8052A208`, so a folder name says where an object's files live, not that the folder is
+one object. Each object gets its real name when its code is read. Every edge is
+exact (a static-init end) except the first mode-code start. The linkonce pool after
+0x803414A4 and the EA library leftovers are not game objects and are not in this table.
+
 ## What this means for matching
 
 - Bulk matching can't start from a full map, and doesn't need to. A file is placed when it matches:
