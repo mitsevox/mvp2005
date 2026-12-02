@@ -34,25 +34,25 @@ cRunnerBaseCache::cRunnerBaseCache() {
 }
 
 // Saves the new command state. The diagnostic source location has no retail side effects.
-void cRunnerCommand::Unk8026AA04(int state, const char*, int) {
+void cRunnerCommand::SetState(int state, const char*, int) {
     mState = state;
 }
 
 // Completes the lead action and updates the recorded command except for the hold style.
-void cRunnerAIPrivate::Unk8025D9E0(cPlayer* runner, int style) {
+void cRunnerAIPrivate::CompleteLeadCommand(cPlayer* runner, int style) {
     mRunAssignments.CompleteLead(runner, style);
     cRunnerCommand* command = fn_8035E8CC(&mCommands, runner->mSlot);
     if (style == 2) {
 #line 786 "/mvp2004/source/common/ai/runner/runneraiprivate.cpp"
-        command->Unk8026AA04(9, __FILE__, __LINE__);
+        command->SetState(9, __FILE__, __LINE__);
     } else if (style != 4) {
 #line 790
-        command->Unk8026AA04(mRunAssignments.GetState(runner), __FILE__, __LINE__);
+        command->SetState(mRunAssignments.GetState(runner), __FILE__, __LINE__);
     }
 }
 
 // Clears the active runners' commands, carrying state 6 into the assignment where present.
-void cRunnerAIPrivate::Unk8025E4B4() {
+void cRunnerAIPrivate::ResetActiveRunnerCommands() {
     for (int slot = 9; slot <= 12; ++slot) {
         cPlayer* runner = mScene->GetPlayer(slot);
         if (runner) {
@@ -354,7 +354,7 @@ void cSteals::EndPlay() {
 }
 
 // Drops steal records once the player's movement reports a destination base.
-void cSteals::Unk80268564() {
+void cSteals::RefreshActiveSteals() {
     int anyBroke = 0;
     for (int i = 1; i <= 3; ++i) {
         cPlayer* runner = mRecords[i].mRunner;
@@ -552,7 +552,7 @@ int cRunnerAIPrivate::GetUnk4C4(cPlayer* runner) {
 }
 
 // Computes the runner's per-play value on its first request and returns whether it was set.
-bool cRunnerAIPrivate::Unk8025F7F0(cPlayer* runner) {
+bool cRunnerAIPrivate::HasRunnerPlayValue(cPlayer* runner) {
     if (!runner)
         return false;
     if (!GetUnk4C4(runner))
@@ -613,21 +613,21 @@ int cRunnerFieldContext::Unk802665DC(int lead, int runners, int situation) {
 // The field-context hook at the end of a runner update has an empty implementation.
 void cRunnerFieldContext::Unk80266D6C() {}
 
-// Chooses the assignment code corresponding to the fielder picked by the distance estimate.
-int cRunnerFieldContext::Unk80267410() {
+// Chooses the runner move for the fielder picked by the distance estimate.
+int cRunnerFieldContext::GetRunnerMoveIdForFielder() {
     cPlayer* fielder = 0;
     float estimate;
     fn_80267458(this, &fielder, &estimate);
-    int state = 12;
+    int move = 12;
     if (fielder->mSlot == 5)
-        state = 13;
-    return state;
+        move = 13;
+    return move;
 }
 
 // Whether the selected fielder is close enough to the requested base.
-bool cRunnerFieldContext::Unk80267640(int base, cPlayer** fielder, float distanceSquared) {
+bool cRunnerFieldContext::IsFielderNearBase(int base, cPlayer** fielder, float distanceSquared) {
     bool inRange = false;
-    *fielder = Unk802679D4(0, 0);
+    *fielder = GetSelectedFielder(0, 0);
     if (*fielder) {
         float fielderDistance = 0.0f;
         if (fn_80247858(*fielder, &fielderDistance) == base)
@@ -636,22 +636,22 @@ bool cRunnerFieldContext::Unk80267640(int base, cPlayer** fielder, float distanc
     return inRange;
 }
 
-// Whether any current runner's movement base agrees with the base checked by the player helper.
-bool cRunnerFieldContext::Unk802676C0() {
-    bool sameBase = false;
+// Whether any active runner's movement base is past the base for their field slot.
+bool cRunnerFieldContext::HasRunnerPastSlotBase() {
+    bool advanced = false;
     int i = 0;
     do {
         cPlayer* runner = mScene->GetPlayer(i + 9);
         if (runner) {
             cPlayerPart58C& movement = *runner;
             int base = movement.mInt30;
-            int checkedBase = movement.Unk8035E318();
-            sameBase = base == checkedBase;
-            if (sameBase)
+            int slotBase = movement.Unk8035E318();
+            advanced = base > slotBase;
+            if (advanced)
                 break;
         }
     } while (++i < 4);
-    return sameBase;
+    return advanced;
 }
 
 // Tests horizontal distance against the range around the reference point.
@@ -661,8 +661,8 @@ bool cRunnerFieldContext::Unk8026774C(const COORD3& position, float distance) {
     return dx * dx + dz * dz < distance * (distance * 144.0f);
 }
 
-// Scales the runner's value for the field estimate; no runner uses the default value.
-float cRunnerFieldContext::Unk80267984(cPlayer* runner, float scale) {
+// Scales the runner's speed for the field estimate, using the default for a missing runner.
+float cRunnerFieldContext::GetScaledRunnerSpeed(cPlayer* runner, float scale) {
     float value = 12000.0f;
     if (runner) {
         float speed = runner->Unk80249070();
@@ -672,14 +672,14 @@ float cRunnerFieldContext::Unk80267984(cPlayer* runner, float scale) {
 }
 
 // Gets the fielder already chosen to play the ball, with optional intercept point and time.
-cPlayer* cRunnerFieldContext::Unk802679D4(COORD3* point, float* time) {
+cPlayer* cRunnerFieldContext::GetSelectedFielder(COORD3* point, float* time) {
     return fn_801DC1CC(mFielder, point, time);
 }
 
 // Reports the base closest to the chosen fielder when within the allowed range.
-int cRunnerFieldContext::Unk802679F8(float distance) {
+int cRunnerFieldContext::FindFielderBaseInRange(float distance) {
     int base = -1;
-    cPlayer* fielder = Unk802679D4(0, 0);
+    cPlayer* fielder = GetSelectedFielder(0, 0);
     if (fielder) {
         float distanceSquared;
         int closest = fn_80247858(fielder, &distanceSquared);
@@ -690,7 +690,7 @@ int cRunnerFieldContext::Unk802679F8(float distance) {
 }
 
 // Clears all four groups of the runner table. Both callers supply a time that this reset ignores.
-void cRunnerTable::Unk8026878C(float) {
+void cRunnerTable::ClearRunnerRecords(float) {
     for (int i = 0; i < 4; ++i) {
         mCount[i] = 0;
         for (int j = 0; j < 6; ++j) {
@@ -705,7 +705,7 @@ void cRunnerTable::Unk8026878C(float) {
 void cRunnerAIPrivate::Unk8026A1D4(cPlayer*) {}
 
 // Starts the one-second foul-ball phase after an in-flight pitch, or ends play otherwise.
-void cRunnerAIPrivate::Unk8026B94C(int phase) {
+void cRunnerAIPrivate::SetFoulOrEndPlayPhase(int phase) {
     if (phase == RUNPHASE_PITCHINAIR) {
         mEndPitchDelay.Start(1.0f);
         SetPhase(RUNPHASE_FOULBALL);

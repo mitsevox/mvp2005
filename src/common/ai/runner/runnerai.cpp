@@ -64,7 +64,7 @@ void cRunnerAI::ClearAssignments() {
 }
 
 // Selects the leading runner by field slot, with the live batter-runner as the last choice.
-cPlayer* cRunnerAI::Unk80257B40() {
+cPlayer* cRunnerAI::GetLeadingRunnerBySlot() {
     cPlayer* runner = GetScene()->GetPlayer(12);
     if (runner)
         return runner;
@@ -82,7 +82,7 @@ cPlayer* cRunnerAI::Unk80257B40() {
 
 // The runner currently selected for baserunning control.
 // Whether the controlled runner has a pending cache entry during a live pitch or play.
-bool cRunnerAI::Unk80257CC0(cPlayer* runner) {
+bool cRunnerAI::HasLivePlayCacheFlag(cPlayer* runner) {
     if (GetScene()->GetControllerSlot(3) != -1) {
         int phase = mPrivate->mPhase;
         bool live = false;
@@ -101,7 +101,7 @@ bool cRunnerAI::Unk80257CC0(cPlayer* runner) {
 }
 
 // Whether the controlled runner is eligible and has a recorded base.
-bool cRunnerAI::Unk80257D68(cPlayer* runner) {
+bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
     if (GetScene()->GetControllerSlot(3) != -1) {
         cPlayerPart58C& movement = *runner;
         if (fn_80254A34(&movement)) {
@@ -138,7 +138,7 @@ cPlayer* cRunnerAI::Unk80257DFC(cPlayer* runner, bool trackedOnly) {
 }
 
 // Finds the first current runner whose movement lookup selects the requested base.
-cPlayer* cRunnerAI::Unk80257EA8(int base) {
+cPlayer* cRunnerAI::FindRunnerForMovementBase(int base) {
     if (base < 0)
         return 0;
     int slot = 9;

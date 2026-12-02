@@ -60,11 +60,11 @@ public:
     void ClearPlay();
     void GetBasePair(cPlayer* runner, int* current, int* next);
     void RefreshLeadTuning();
-    cPlayer* Unk80257B40();
+    cPlayer* GetLeadingRunnerBySlot();
     cPlayer* Unk80257DFC(cPlayer* runner, bool trackedOnly);
-    cPlayer* Unk80257EA8(int base);
-    bool Unk80257CC0(cPlayer* runner);
-    bool Unk80257D68(cPlayer* runner);
+    cPlayer* FindRunnerForMovementBase(int base);
+    bool HasLivePlayCacheFlag(cPlayer* runner);
+    bool HasRunnerBaseCacheEntry(cPlayer* runner);
 };
 
 #endif

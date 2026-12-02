@@ -111,7 +111,7 @@ public:
     cPlayer* GetRunnerStealingTo(int base);
     void EndPlay();
     void Unk80268228(cPlayer* runner, int base, bool);
-    void Unk80268564();
+    void RefreshActiveSteals();
     void Unk802685E4(cPlayer* runner, int base);
 };
 
@@ -181,13 +181,13 @@ public:
     cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner);
 
     void Unk80266D6C();
-    bool Unk802676C0();
-    float Unk80267984(cPlayer* runner, float scale);
+    bool HasRunnerPastSlotBase();
+    float GetScaledRunnerSpeed(cPlayer* runner, float scale);
     int Unk802665DC(int lead, int runners, int situation);
-    int Unk80267410();
-    cPlayer* Unk802679D4(COORD3* point, float* time);
-    int Unk802679F8(float distance);
-    bool Unk80267640(int base, cPlayer** fielder, float distanceSquared);
+    int GetRunnerMoveIdForFielder();
+    cPlayer* GetSelectedFielder(COORD3* point, float* time);
+    int FindFielderBaseInRange(float distance);
+    bool IsFielderNearBase(int base, cPlayer** fielder, float distanceSquared);
     bool Unk8026774C(const COORD3& position, float distance);
 };
 
@@ -203,7 +203,7 @@ public:
     int mCount[4];              // 0x120 entries occupied in each group
     cScene* mScene;             // 0x130 scene supplying runners by slot
 
-    void Unk8026878C(float);
+    void ClearRunnerRecords(float);
 };
 
 // The base and its companion value for each baserunner, indexed by slot less nine.
@@ -222,7 +222,7 @@ public:
     int mState;
     char mPad08[0x30];
 
-    void Unk8026AA04(int state, const char*, int);
+    void SetState(int state, const char*, int);
 };
 
 // The four commands tracked by slot.
@@ -298,11 +298,11 @@ public:
     void ClearPlay();
     void FinishLead(cPlayer* runner);
     void PruneRunnerList();
-    bool Unk8025F7F0(cPlayer* runner);
+    bool HasRunnerPlayValue(cPlayer* runner);
     void Unk8026A1D4(cPlayer*);
-    void Unk8026B94C(int phase);
-    void Unk8025E4B4();
-    void Unk8025D9E0(cPlayer* runner, int style);
+    void SetFoulOrEndPlayPhase(int phase);
+    void ResetActiveRunnerCommands();
+    void CompleteLeadCommand(cPlayer* runner, int style);
 };
 
 #endif
