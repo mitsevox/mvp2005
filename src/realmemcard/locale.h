@@ -1,0 +1,15 @@
+#ifndef REALMEMCARD_LOCALE_H
+#define REALMEMCARD_LOCALE_H
+
+namespace Realmc {
+
+// Memory-card message formatting, named in the FIFA 2005 and UEFA maps.
+class Locale {
+public:
+    static void SetLocaleGetStrCallback(char* (*callback)(int));
+    static int GetWstrLength(const unsigned short* text);
+};
+
+}
+
+#endif
