@@ -4850,3 +4850,342 @@ source-form	0x803B79BC	0x803B7A94	src/snd/supxalf.c: initialize XA source metada
 source-form	0x803B7C78	0x803B7D08	src/snd/supxapf.c: reset the packet cursor before consumed frames	inferred	-	-	Clearing consumed frames before the cursor scheduled the stores to +0x28 and +0x34 in the opposite order. The new order matches the three writes around the +0x24 frame count store at 0x803B7CDC..0x803B7CE4.
 source-form	0x803B9730	0x803B9770	src/snd/mtdecf.c: take a snapshot of the live MT state	inferred	-	-	Brace initialization introduced a zero fill and 34 instructions. Assigning the three fields individually, with the header reset flag before the buffered count, matches the 16-instruction target including its two tail loads.
 source-form	0x803B9794	0x803B9858	src/snd/scrsfl.c: interpolate from the current index and its successor	inferred	-	-	Writing through a pre-offset sample pointer reversed the operands of the load-base add at 0x803B97F0. Direct indexed taps use that same source position and match all 49 instructions.
+name	0x80396114	-	ChangePostProcConfiguration	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) postproc.c.obj entry 0x803E382C+0xF8 gives ChangePostProcConfiguration. Retail confirmation: 0x80396114–0x80396160 copy frame configuration into the instance before the remainder computes its derived planar geometry. This symbol is an assembly dependency of CreatePostProcInstance.
+function	0x80396114	0x8039620C	ChangePostProcConfiguration	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E382C+0xF8 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x80396114–0x80396160 copy frame configuration into the instance before the remainder computes its derived planar geometry. This symbol is an assembly dependency of CreatePostProcInstance.
+type	0x80396114	-	ChangePostProcConfiguration	inferred	-	-	T3 (E6). void(POSTPROC_INSTANCE *, const VP6_POSTPROC_CONFIG *): r3 receives computed geometry fields, r4 supplies the 0x30-byte group copied at entry, and no result is constructed. The configuration layout is opaque here.
+name	0x8039620C	-	CreatePostProcInstance	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) postproc.c.obj entry 0x803E3924+0x68 gives CreatePostProcInstance. Retail confirmation: 0x80396228 allocates the postprocessor, 0x80396250 configures it, and 0x8039625C enables noise by default.
+function	0x8039620C	0x80396274	CreatePostProcInstance	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E3924+0x68 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x80396228 allocates the postprocessor, 0x80396250 configures it, and 0x8039625C enables noise by default.
+type	0x8039620C	-	CreatePostProcInstance	inferred	-	-	T3 (E6). POSTPROC_INSTANCE *(const VP6_POSTPROC_CONFIG *): the incoming r3 is passed as the second argument at 0x80396250, and r3 returns the allocated 0xC8-byte state or NULL.
+name	0x80396ADC	-	VP6_InitQTables	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) quantize.c.obj entry 0x803E41F4+0x74 gives VP6_InitQTables. Retail confirmation: 0x80396ADC–0x80396B4C copies the full table from 0x80607468 into the decoder quantizer.
+function	0x80396ADC	0x80396B50	VP6_InitQTables	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E41F4+0x74 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x80396ADC–0x80396B4C copies the full table from 0x80607468 into the decoder quantizer.
+type	0x80396ADC	-	VP6_InitQTables	inferred	-	-	T3 (E6). void(QUANTIZER *): r3 is the decoder quantizer loaded at 0x8039EA68, and the copy writes its 0x3C–0x13B table.
+name	0x80396B8C	-	VP6_init_dequantizer	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) quantize.c.obj entry 0x803E42A4+0xD0 gives VP6_init_dequantizer. Retail confirmation: 0x80396BA8–0x80396C54 fills two 64-coefficient tables, using separate indexed DC gains and the configured scan-index map for the non-DC gains.
+function	0x80396B8C	0x80396C5C	VP6_init_dequantizer	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E42A4+0xD0 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x80396BA8–0x80396C54 fills two 64-coefficient tables, using separate indexed DC gains and the configured scan-index map for the non-DC gains.
+type	0x80396B8C	-	VP6_init_dequantizer	inferred	-	-	T3 (E6). void(QUANTIZER *, int version): r3 is preserved as the quantizer base; 0x80396CA4–0x80396CAC sets both r3 and r4 but the callee does not read incoming r4. The caller at 0x8039EF28 reads the bitstream version as an unsigned byte and forwards it through the ABI word.
+name	0x80396C5C	-	VP6_UpdateQ	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) quantize.c.obj entry 0x803E4374+0x68 gives VP6_UpdateQ. Retail confirmation: 0x80396C74 compares the entry selected by frameQIndex with the cached scale and conditionally calls the registered scan setup and the dequantizer.
+function	0x80396C5C	0x80396CC4	VP6_UpdateQ	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E4374+0x68 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x80396C74 compares the entry selected by frameQIndex with the cached scale and conditionally calls the registered scan setup and the dequantizer.
+type	0x80396C5C	-	VP6_UpdateQ	inferred	-	-	T3 (E6). void(QUANTIZER *, int version): 0x8039EF24 passes the quantizer, the byte version in r4 at 0x8039EF28 is saved and forwarded to dequantization, and the caller ignores the return register.
+name	0x80397A4C	-	VP6_StopDecoder	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) vfwpbdll_if.c.obj entry 0x803E510C+0x64 gives VP6_StopDecoder. Retail confirmation: 0x80397A60–0x80397A94 release an existing decoder, its picture buffers, per-fragment tables, quantizer and postprocessor.
+function	0x80397A4C	0x80397AB0	VP6_StopDecoder	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E510C+0x64 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x80397A60–0x80397A94 release an existing decoder, its picture buffers, per-fragment tables, quantizer and postprocessor.
+type	0x80397A4C	-	VP6_StopDecoder	inferred	-	-	T3 (E6). int(PB_INSTANCE **): r3 references the owning slot, 0x80397A94 forwards that slot for clearing, and 0x80397A98 returns 1 on both paths.
+name	0x80398B40	-	SetupDeblockValueArray_Generic	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) deblock.c.obj entry 0x803E6F80+0xAC gives SetupDeblockValueArray_Generic. Retail confirmation: 0x80398B50 selects the deblock buffer and 0x80398B68–0x80398BE8 clears and fills the centered triangular correction table.
+function	0x80398B40	0x80398BEC	SetupDeblockValueArray_Generic	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E6F80+0xAC lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x80398B50 selects the deblock buffer and 0x80398B68–0x80398BE8 clears and fills the centered triangular correction table.
+type	0x80398B40	-	SetupDeblockValueArray_Generic	inferred	-	-	T3 (E6). int *(POSTPROC_INSTANCE *, int): r3 supplies a 512-word buffer at +0x3C; signed r4 bounds the loop, and r3 returns table + 256.
+name	0x8039E914	-	InitHeaderBuffer	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) DFrameR.c.obj entry 0x803E5CF4+0x44 gives InitHeaderBuffer. Retail confirmation: 0x8039E914–0x8039E950 installs the stream and initializes its first big-endian word with 32 bits left.
+function	0x8039E914	0x8039E958	InitHeaderBuffer	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E5CF4+0x44 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039E914–0x8039E950 installs the stream and initializes its first big-endian word with 32 bits left.
+type	0x8039E914	-	InitHeaderBuffer	inferred	-	-	T3 (E6). void(HEADER_BUFFER *, const unsigned char *): r3 is addressed through +0x0C, r4 supplies four byte loads, and 0x8039781C passes the embedded reader and compressed frame bytes.
+name	0x8039E958	-	ReadHeaderBits	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) DFrameR.c.obj entry 0x803E5D38+0x88 gives ReadHeaderBits. Retail confirmation: 0x8039E974–0x8039E9D4 extracts the pending bits and reloads a big-endian word on crossing a word boundary.
+function	0x8039E958	0x8039E9E0	ReadHeaderBits	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E5D38+0x88 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039E974–0x8039E9D4 extracts the pending bits and reloads a big-endian word on crossing a word boundary.
+type	0x8039E958	-	ReadHeaderBits	inferred	-	-	T3 (E6). unsigned int(HEADER_BUFFER *, unsigned int): r3 addresses the four reader fields, r4 is tested unsigned against +0x08, and r3 returns the requested literal bit pattern.
+name	0x8039E9E0	-	LoadFrameHeader	inferred	-	-	T3 (E6). Descriptive name. 0x8039EA00 reads the first frame header bit; 0x8039EA40 reads the stream version, checks it against 7, and later frame setup and quantizer calls prepare playback. Assembly dependency of VP6_LoadFrame.
+function	0x8039E9E0	0x8039EF48	LoadFrameHeader	inferred	provisional	provisional	The current retail entry and 0x568-byte extent in DFrameR.c follow the existing split and the next decoded function. 0x8039EA00 reads the first frame header bit; 0x8039EA40 reads the stream version, checks it against 7, and later frame setup and quantizer calls prepare playback. Assembly dependency of VP6_LoadFrame.
+type	0x8039E9E0	-	LoadFrameHeader	inferred	-	-	T3 (E6). int(PB_INSTANCE *): r3 supplies the playback base and embedded reader at +0x450C; 0x8039EF30 returns 1 and 0x8039EA60 returns 0 for invalid version. VP6_LoadFrame passes this result through a success test.
+name	0x8039EF48	-	VP6_LoadFrame	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) DFrameR.c.obj entry 0x803E6328+0x3C gives VP6_LoadFrame. Retail confirmation: 0x8039EF58 calls the header parser and 0x8039EF60–0x8039EF6C normalizes success.
+function	0x8039EF48	0x8039EF84	VP6_LoadFrame	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E6328+0x3C lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039EF58 calls the header parser and 0x8039EF60–0x8039EF6C normalizes success.
+type	0x8039EF48	-	VP6_LoadFrame	inferred	-	-	T3 (E6). int(PB_INSTANCE *): incoming r3 is forwarded to the header parser, and its return is normalized to 0 or 1 before returning. The caller at 0x80397828 tests r3.
+name	0x8039EF84	-	VP6_bitread	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) DFrameR.c.obj entry 0x803E6364+0x50 gives VP6_bitread. Retail confirmation: 0x8039EFA8–0x8039EFB8 collects equal-probability bits in order from the arithmetic coder.
+function	0x8039EF84	0x8039EFD4	VP6_bitread	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E6364+0x50 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039EFA8–0x8039EFB8 collects equal-probability bits in order from the arithmetic coder.
+type	0x8039EF84	-	VP6_bitread	inferred	-	-	T3 (E6). unsigned int(BOOL_CODER *, int): r3 is the boolean coder forwarded at 0x8039EFA8; signed r4 supplies the count for the high-to-low shift and the OR accumulator returns in r3.
+name	0x8039EFD4	-	VP6_DeleteFragmentInfo	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) FrameIni.c.obj entry 0x803E647C+0xEC gives VP6_DeleteFragmentInfo. Retail confirmation: 0x8039EFE8–0x8039F0A8 frees and clears eight fragment-table allocation/view pairs; 0x80397A84 calls it during playback teardown.
+function	0x8039EFD4	0x8039F0C0	VP6_DeleteFragmentInfo	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E647C+0xEC lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039EFE8–0x8039F0A8 frees and clears eight fragment-table allocation/view pairs; 0x80397A84 calls it during playback teardown.
+type	0x8039EFD4	-	VP6_DeleteFragmentInfo	inferred	-	-	T3 (E6). void(PB_INSTANCE *): r3 supplies the playback state; calls receive owned pointers and the body clears allocation and view slots without returning a value.
+name	0x8039F0C0	-	VP6_AllocateFragmentInfo	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) FrameIni.c.obj entry 0x803E6568+0x1A4 gives VP6_AllocateFragmentInfo. Retail confirmation: 0x8039F0D4–0x8039F23C replaces eight working buffers with 32-byte aligned views sized by the fragment or macroblock grid.
+function	0x8039F0C0	0x8039F264	VP6_AllocateFragmentInfo	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E6568+0x1A4 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039F0D4–0x8039F23C replaces eight working buffers with 32-byte aligned views sized by the fragment or macroblock grid.
+type	0x8039F0C0	-	VP6_AllocateFragmentInfo	inferred	-	-	T3 (E6). int(PB_INSTANCE *): r3 supplies the playback state; 0x8039F238 returns 1 on complete allocation, and 0x8039F24C returns 0 after teardown on failure.
+name	0x8039F264	-	VP6_DeleteFrameInfo	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) FrameIni.c.obj entry 0x803E670C+0x88 gives VP6_DeleteFrameInfo. Retail confirmation: 0x8039F278–0x8039F2D4 releases three picture owners plus the postprocessed frame allocation; 0x80397A8C calls it during playback teardown.
+function	0x8039F264	0x8039F2EC	VP6_DeleteFrameInfo	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E670C+0x88 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039F278–0x8039F2D4 releases three picture owners plus the postprocessed frame allocation; 0x80397A8C calls it during playback teardown.
+type	0x8039F264	-	VP6_DeleteFrameInfo	inferred	-	-	T3 (E6). void(PB_INSTANCE *): r3 supplies the playback state; it tests and releases four owners and clears decoder views before returning.
+name	0x8039F2EC	-	VP6_AllocateFrameInfo	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) FrameIni.c.obj entry 0x803E6794+0xBC gives VP6_AllocateFrameInfo. Retail confirmation: 0x8039F300–0x8039F380 allocates three bordered pictures after clearing the old group, adding the scanline and alignment reserve to each.
+function	0x8039F2EC	0x8039F3A8	VP6_AllocateFrameInfo	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E6794+0xBC lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039F300–0x8039F380 allocates three bordered pictures after clearing the old group, adding the scanline and alignment reserve to each.
+type	0x8039F2EC	-	VP6_AllocateFrameInfo	inferred	-	-	T3 (E6). int(PB_INSTANCE *, unsigned int): r4 carries the prepared three-plane byte count from 0x8039F45C–0x8039F520, and r3 returns 1 for all three buffers or 0 after cleanup.
+name	0x8039F5BC	-	VP6_InitialiseConfiguration	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) FrameIni.c.obj entry 0x803E6A64+0x10 gives VP6_InitialiseConfiguration. Retail confirmation: 0x8039F5BC–0x8039F5C4 sets the two eight-pixel block dimensions; 0x8039F3EC and 0x8039F41C use them as divisors for the block grid.
+function	0x8039F5BC	0x8039F5CC	VP6_InitialiseConfiguration	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803E6A64+0x10 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039F5BC–0x8039F5C4 sets the two eight-pixel block dimensions; 0x8039F3EC and 0x8039F41C use them as divisors for the block grid.
+type	0x8039F5BC	-	VP6_InitialiseConfiguration	inferred	-	-	T3 (E6). void(PB_INSTANCE *): r3 addresses the same decoder configuration passed at 0x8039730C. The two stores at +0x1C4 and +0x1C0 exhaust the body.
+name	0x8039F5CC	-	InsertHuffNode	inferred	-	-	T3 (E6). Descriptive name. 0x8039F5CC–0x8039F650 inserts the new entry before the first equal or heavier frequency and updates the head when appropriate. It is called only by the adjacent Huffman tree builder.
+function	0x8039F5CC	0x8039F654	InsertHuffNode	inferred	provisional	provisional	The current retail entry and 0x88-byte extent in Huffman.c follow the existing split and the next decoded function. 0x8039F5CC–0x8039F650 inserts the new entry before the first equal or heavier frequency and updates the head when appropriate. It is called only by the adjacent Huffman tree builder.
+type	0x8039F5CC	-	InsertHuffNode	inferred	-	-	T3 (E6). void(HUFF_LIST_NODE *, int, int *): r3 is the 12-byte node array, signed r4 indexes the new list entry, and r5 points to the integer head. Both exits write links.
+name	0x8039F654	-	VP6_BuildHuffTree	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) Huffman.c.obj entry 0x803F13B0+0x1A0 gives VP6_BuildHuffTree. Retail confirmation: 0x8039F6A0 builds the leaf worklist and 0x8039F74C joins the two lightest entries until the root remains.
+function	0x8039F654	0x8039F7F4	VP6_BuildHuffTree	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803F13B0+0x1A0 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039F6A0 builds the leaf worklist and 0x8039F74C joins the two lightest entries until the root remains.
+type	0x8039F654	-	VP6_BuildHuffTree	inferred	-	-	T3 (E6). void(HUFF_NODE *, int *, int): r3 receives the 12-byte tree entries, r4 references signed frequency words which are clamped up from zero, and signed r5 supplies the symbol count.
+name	0x8039F7F4	-	VP6_BuildHuffLookupTable	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) Huffman.c.obj entry 0x803F1550+0x7C gives VP6_BuildHuffLookupTable. Retail confirmation: 0x8039F7F8–0x8039F868 walks up to six edges for each prefix, stopping at leaves and caching the path length and packed branch.
+function	0x8039F7F4	0x8039F870	VP6_BuildHuffLookupTable	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803F1550+0x7C lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039F7F8–0x8039F868 walks up to six edges for each prefix, stopping at leaves and caching the path length and packed branch.
+type	0x8039F7F4	-	VP6_BuildHuffLookupTable	inferred	-	-	T3 (E6). void(const HUFF_NODE *, unsigned short *): r3 supplies 12-byte nodes and 0x8039F860 stores packed halfwords in r4.
+name	0x8039F870	-	VP6_CreateCodeArray	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) Huffman.c.obj entry 0x803F15CC+0xDC gives VP6_CreateCodeArray. Retail confirmation: The two branches at 0x8039F898 and 0x8039F8FC recurse for internal nodes or write the leaf code and length.
+function	0x8039F870	0x8039F94C	VP6_CreateCodeArray	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803F15CC+0xDC lines up with the current retail extent in refnames/objalign-uefa.tsv. The two branches at 0x8039F898 and 0x8039F8FC recurse for internal nodes or write the leaf code and length.
+type	0x8039F870	-	VP6_CreateCodeArray	inferred	-	-	T3 (E6). void(const HUFF_NODE *, int, unsigned int *, unsigned char *, unsigned int, unsigned int): r3/r4 select the node, r5 gets code words, r6 gets lengths, and r7/r8 carry the current path and its length.
+name	0x8039F94C	-	SetupBoundingValueArray_Generic	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) loopfilter.c.obj entry 0x803ECC8C+0xAC gives SetupBoundingValueArray_Generic. Retail confirmation: 0x8039F95C selects the bounding buffer and 0x8039F974–0x8039F9E0 clears and fills a signed table indexed around zero.
+function	0x8039F94C	0x8039F9F8	SetupBoundingValueArray_Generic	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803ECC8C+0xAC lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039F95C selects the bounding buffer and 0x8039F974–0x8039F9E0 clears and fills a signed table indexed around zero.
+type	0x8039F94C	-	SetupBoundingValueArray_Generic	inferred	-	-	T3 (E6). int *(POSTPROC_INSTANCE *, int): r3 supplies the buffer at postprocess offset +0x34, signed r4 bounds the samples, and the function returns the buffer center.
+name	0x8039F9F8	-	FilterHoriz_Generic	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) loopfilter.c.obj entry 0x803ECD38+0x70 gives FilterHoriz_Generic. Retail confirmation: 0x8039FA08 reads four adjacent taps and corrects the inner two to smooth a seam over eight rows.
+function	0x8039F9F8	0x8039FA68	FilterHoriz_Generic	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803ECD38+0x70 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039FA08 reads four adjacent taps and corrects the inner two to smooth a seam over eight rows.
+type	0x8039F9F8	-	FilterHoriz_Generic	inferred	-	-	T3 (E6). void(POSTPROC_INSTANCE *, unsigned char *, int, const int *): callback context r3 is unused, r4 supplies the taps, r5 advances to the next row, and r6 supplies signed correction words. The installed callback is also used by SimpleDeblockFrame.
+name	0x8039FA68	-	FilterVert_Generic	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) loopfilter.c.obj entry 0x803ECDA8+0x98 gives FilterVert_Generic. Retail confirmation: 0x8039FA70 derives two preceding rows from the pitch and 0x8039FA8C–0x8039FAF0 corrects two samples per column, advancing across eight columns.
+function	0x8039FA68	0x8039FB00	FilterVert_Generic	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803ECDA8+0x98 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x8039FA70 derives two preceding rows from the pitch and 0x8039FA8C–0x8039FAF0 corrects two samples per column, advancing across eight columns.
+type	0x8039FA68	-	FilterVert_Generic	inferred	-	-	T3 (E6). void(POSTPROC_INSTANCE *, unsigned char *, int, const int *): callback context r3 is unused, r4 supplies one side of the boundary, r5 is the row pitch in bytes, and r6 supplies signed correction words.
+name	0x8039FB00	-	FilteringHoriz_8_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) loopfilter.c.obj entry 0x803ECE40+0xB0 gives FilteringHoriz_8_C. Retail confirmation: The entry reads LoopFilterLimitValuesV2 by quantizer index and applies a bounded four-tap correction across 8 rows.
+function	0x8039FB00	0x8039FBB0	FilteringHoriz_8_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803ECE40+0xB0 lines up with the current retail extent in refnames/objalign-uefa.tsv. The entry reads LoopFilterLimitValuesV2 by quantizer index and applies a bounded four-tap correction across 8 rows.
+type	0x8039FB00	-	FilteringHoriz_8_C	inferred	-	-	T3 (E6). void(int, unsigned char *, int): r3 indexes signed limit words, r4 addresses the picture pixels, and r5 is added to row addresses to reach the next scanline.
+name	0x8039FBB0	-	FilteringVert_8_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) loopfilter.c.obj entry 0x803ECEF0+0xD8 gives FilteringVert_8_C. Retail confirmation: The entry reads LoopFilterLimitValuesV2 by quantizer index and applies a bounded four-tap correction across 8 columns.
+function	0x8039FBB0	0x8039FC88	FilteringVert_8_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803ECEF0+0xD8 lines up with the current retail extent in refnames/objalign-uefa.tsv. The entry reads LoopFilterLimitValuesV2 by quantizer index and applies a bounded four-tap correction across 8 columns.
+type	0x8039FBB0	-	FilteringVert_8_C	inferred	-	-	T3 (E6). void(int, unsigned char *, int): r3 indexes signed limit words, r4 addresses the picture pixels, and r5 is added to row addresses to reach the next scanline.
+name	0x8039FC88	-	FilteringHoriz_12_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) loopfilter.c.obj entry 0x803ECFC8+0xB0 gives FilteringHoriz_12_C. Retail confirmation: The entry reads LoopFilterLimitValuesV2 by quantizer index and applies a bounded four-tap correction across 12 rows.
+function	0x8039FC88	0x8039FD38	FilteringHoriz_12_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803ECFC8+0xB0 lines up with the current retail extent in refnames/objalign-uefa.tsv. The entry reads LoopFilterLimitValuesV2 by quantizer index and applies a bounded four-tap correction across 12 rows.
+type	0x8039FC88	-	FilteringHoriz_12_C	inferred	-	-	T3 (E6). void(int, unsigned char *, int): r3 indexes signed limit words, r4 addresses the picture pixels, and r5 is added to row addresses to reach the next scanline.
+name	0x8039FD38	-	FilteringVert_12_C	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) loopfilter.c.obj entry 0x803ED078+0xD8 gives FilteringVert_12_C. Retail confirmation: The entry reads LoopFilterLimitValuesV2 by quantizer index and applies a bounded four-tap correction across 12 columns.
+function	0x8039FD38	0x8039FE10	FilteringVert_12_C	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803ED078+0xD8 lines up with the current retail extent in refnames/objalign-uefa.tsv. The entry reads LoopFilterLimitValuesV2 by quantizer index and applies a bounded four-tap correction across 12 columns.
+type	0x8039FD38	-	FilteringVert_12_C	inferred	-	-	T3 (E6). void(int, unsigned char *, int): r3 indexes signed limit words, r4 addresses the picture pixels, and r5 is added to row addresses to reach the next scanline.
+name	0x803A0E18	-	VP6_DecodeBool	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) criticalpath.c.obj entry 0x803EE094+0xA4 gives VP6_DecodeBool. Retail confirmation: 0x803A0E28–0x803A0E9C split the current interval, then pull in a stream byte when renormalization exhausts the counter.
+function	0x803A0E18	0x803A0EBC	VP6_DecodeBool	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803EE094+0xA4 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x803A0E28–0x803A0E9C split the current interval, then pull in a stream byte when renormalization exhausts the counter.
+type	0x803A0E18	-	VP6_DecodeBool	inferred	-	-	T3 (E6). int(BOOL_CODER *, unsigned int): r3 supplies the arithmetic decoder fields, r4 participates in the unsigned scaled range calculation, and r3 returns the decoded bit.
+name	0x803A0EBC	-	VP6_DecodeBool128	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) criticalpath.c.obj entry 0x803EE138+0x7C gives VP6_DecodeBool128. Retail confirmation: 0x803A0EC8 rounds the split at half range and the function performs one renormalization step.
+function	0x803A0EBC	0x803A0F38	VP6_DecodeBool128	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803EE138+0x7C lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x803A0EC8 rounds the split at half range and the function performs one renormalization step.
+type	0x803A0EBC	-	VP6_DecodeBool128	inferred	-	-	T3 (E6). int(BOOL_CODER *): r3 addresses the range, value and count, and returns one bit; caller VP6_bitread shifts the result into its bit accumulator.
+name	0x803A0F38	-	nDecodeBool	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) criticalpath.c.obj entry 0x803EE1B4+0x94 gives nDecodeBool. Retail confirmation: 0x803A0F50–0x803A0FC4 performs the probability split and writes back the byte counter on both paths.
+function	0x803A0F38	0x803A0FCC	nDecodeBool	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803EE1B4+0x94 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x803A0F50–0x803A0FC4 performs the probability split and writes back the byte counter on both paths.
+type	0x803A0F38	-	nDecodeBool	inferred	-	-	T3 (E6). int(BOOL_CODER *, unsigned int): r3 supplies decoder state, r4 scales the interval, and r3 returns the decision while the context takes the updated range, value and count.
+name	0x803A3D0C	-	IDct1_GC	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) criticalpath.c.obj entry 0x803F0FA0+0x40 gives IDct1_GC. Retail confirmation: 0x803A3D0C–0x803A3D44 multiplies the DC coefficient and quantizer, rounds the result and repeats it as the entire residual block.
+function	0x803A3D0C	0x803A3D4C	IDct1_GC	related	provisional	provisional	UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) entry 0x803F0FA0+0x40 lines up with the current retail extent in refnames/objalign-uefa.tsv. 0x803A3D0C–0x803A3D44 multiplies the DC coefficient and quantizer, rounds the result and repeats it as the entire residual block.
+type	0x803A3D0C	-	IDct1_GC	inferred	-	-	T3 (E6). void(const short *, const short *, unsigned int *): signed halfwords load through r3 and r4, then 32 aligned word stores through r5 fill the eight-by-eight tile with duplicated residual halfwords.
+name	0x8069C040	-	LimitVal_VP31	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) postproc.c.obj names the 0x300-byte BSS table at 0x805DC974. Retail 0x80395E24–0x80395E68 initializes the contiguous 0x300 bytes with a clamp-to-byte ramp; loopfilter taps address the center at 0x8069C140 (base + 256).
+data	0x8069C040	0x8069C340	LimitVal_VP31	target	provisional	provisional	0x80395E24–0x80395E68 writes 768 consecutive bytes starting at 0x8069C040. The existing 0x100 symbol and its separate 0x200 interior label at 0x8069C140 remain in place; the C array expresses the continuous storage reached by the initializer and indexed by the filters.
+type	0x8069C040	-	LimitVal_VP31	inferred	-	-	T3 (E6). unsigned char[768]: the retail initializer runs 0x300 times with stbx; the four taps read bytes via lbzx and extend to the lower and upper clamp plateaus.
+name	0x806EF458	-	LoopFilterLimitValuesV2	related	-	-	T2 (E2+E6). UEFA GUCP69 SN fifa_z.map (SHA-1 d86c5de6d04c0103000b978ceea6f502feef7324) loopfilter.c.obj names the +0x4 pointer at 0x805E625C. Its retail counterpart is assigned at 0x80395EE4 and indexed as a word table in the four quantizer-limited filters.
+data	0x806EF458	0x806EF45C	LoopFilterLimitValuesV2	target	provisional	provisional	0x80395EE4 stores one word holding the selected filter limits. 0x8039FB00 and 0x8039FBB8 load that same word before indexing a table by quantizer.
+type	0x806EF458	-	LoopFilterLimitValuesV2	inferred	-	-	T3 (E6). const int *: the assigned addresses at 0x80395EA4–0x80395EDC are static read-only tables, and 0x8039FB10 loads a signed limit with a four-byte stride.
+type	0x80607468	-	lbl_80607468	inferred	-	-	T3 (E6). const VP6_QUANT_SCALE: 0x80396ADC–0x80396B4C copies exactly 64 words. 0x80396BB4–0x80396BC8 reads the low halfword of the selected scale for luma non-DC coefficients.
+type	0x80607568	-	lbl_80607568	inferred	-	-	T3 (E6). const unsigned int[]: 0x80396C14–0x80396C2C reads the low halfword of a word indexed by the six-bit quantizer to scale chroma non-DC coefficients. The declaration leaves surrounding read-only data unspecified.
+type	0x80607A68	-	lbl_80607A68	inferred	-	-	T3 (E6). const unsigned short[]: 0x80396BE4–0x80396C04 reads a halfword indexed by the six-bit quantizer for luma DC. The declaration expresses that observed access width.
+type	0x80607AE8	-	lbl_80607AE8	inferred	-	-	T3 (E6). const unsigned short[]: 0x80396C48–0x80396C54 reads a halfword indexed by the six-bit quantizer for chroma DC. The declaration leaves surrounding read-only data unspecified.
+name	-	-	HEADER_BUFFER	inferred	-	-	T3 (E6). Descriptive playback type name. The two frame word routines establish a 16-byte reader: 0x8039E914–0x8039E950 seeds four words and 0x8039E958–0x8039E9D4 reloads and updates them. 0x80397818 passes the embedded reader in the instance.
+type	-	-	HEADER_BUFFER	inferred	-	-	T3 (E6). The two frame word routines establish a 16-byte reader: 0x8039E914–0x8039E950 seeds four words and 0x8039E958–0x8039E9D4 reloads and updates them. 0x80397818 passes the embedded reader in the instance.
+name	-	-	HUFF_CHILD	inferred	-	-	T3 (E6). Descriptive playback type name. 0x8039F6A8–0x8039F6B4 and 0x8039F7A0–0x8039F7AC write the leaf flag and seven-bit index into one 32-bit branch word. The unused low 24 bits are unspecified and preserved by bitfield assignment.
+type	-	-	HUFF_CHILD	inferred	-	-	T3 (E6). 0x8039F6A8–0x8039F6B4 and 0x8039F7A0–0x8039F7AC write the leaf flag and seven-bit index into one 32-bit branch word. The unused low 24 bits are unspecified and preserved by bitfield assignment.
+name	-	-	HUFF_NODE	inferred	-	-	T3 (E6). Descriptive playback type name. 0x8039F780–0x8039F79C stores an encoded branch word at each of +0 and +4 and an arithmetic split probability byte at +8. 0x8039F820 and 0x8039F888 establish 12-byte stride.
+type	-	-	HUFF_NODE	inferred	-	-	T3 (E6). 0x8039F780–0x8039F79C stores an encoded branch word at each of +0 and +4 and an arithmetic split probability byte at +8. 0x8039F820 and 0x8039F888 establish 12-byte stride.
+name	-	-	HUFF_LIST_NODE	inferred	-	-	T3 (E6). Descriptive playback type name. 0x8039F6A0–0x8039F6DC constructs 12-byte list entries in 0x300 bytes of work space. The insertion routine follows signed links and compares signed frequencies.
+type	-	-	HUFF_LIST_NODE	inferred	-	-	T3 (E6). 0x8039F6A0–0x8039F6DC constructs 12-byte list entries in 0x300 bytes of work space. The insertion routine follows signed links and compares signed frequencies.
+name	-	-	VP6_POSTPROC_CONFIG	inferred	-	-	T3 (E6). Descriptive playback type name. 0x80396250 forwards a read-only parameter to frame configuration. 0x80396114–0x80396160 reads a 0x30-byte group; this declaration does not specify the group layout.
+type	-	-	VP6_POSTPROC_CONFIG	inferred	-	-	T3 (E6). 0x80396250 forwards a read-only parameter to frame configuration. 0x80396114–0x80396160 reads a 0x30-byte group; this declaration does not specify the group layout.
+name	-	-	VP6_QUANT_SCALE	inferred	-	-	T3 (E6). Descriptive playback type name. 0x80396AE8–0x80396B48 copies 64 four-byte entries by value. 0x80396C74–0x80396C84 addresses the same entries by a scaled index.
+type	-	-	VP6_QUANT_SCALE	inferred	-	-	T3 (E6). 0x80396AE8–0x80396B48 copies 64 four-byte entries by value. 0x80396C74–0x80396C84 addresses the same entries by a scaled index.
+field	-	-	HEADER_BUFFER::buffer	inferred	-	-	T3 (E6). +0x00 is a const byte pointer installed at 0x8039E914 and used by the refill loads at 0x8039E960–0x8039E998.
+field	-	-	HEADER_BUFFER::value	inferred	-	-	T3 (E6). +0x04 is a 32-bit unsigned bit window set at 0x8039E950 and shifted logically at 0x8039E9C4.
+field	-	-	HEADER_BUFFER::bitsRemaining	inferred	-	-	T3 (E6). +0x08 is an unsigned count initialized to 32 at 0x8039E94C and compared unsigned and decremented at 0x8039E974 and 0x8039E9C0.
+field	-	-	HEADER_BUFFER::offset	inferred	-	-	T3 (E6). +0x0C is a byte position initialized to 4 at 0x8039E944 and advanced by 4 at 0x8039E9B4.
+field	-	-	HUFF_CHILD::index	inferred	-	-	T3 (E6). bits 0–6 (PowerPC numbering) are inserted at 0x8039F6AC and read as a seven-bit branch index at 0x8039F814 and 0x8039F8D0.
+field	-	-	HUFF_CHILD::isLeaf	inferred	-	-	T3 (E6). bit 7 is set for a symbol at 0x8039F6A8, cleared for an internal branch at 0x8039F7A4, and tested at 0x8039F844 and 0x8039F898.
+field	-	-	HUFF_NODE::zero	inferred	-	-	T3 (E6). +0x00 is a packed branch word chosen for a zero input bit at 0x8039F840 and passed down the code array recursion at 0x8039F894.
+field	-	-	HUFF_NODE::one	inferred	-	-	T3 (E6). +0x04 is a packed branch word chosen for a one input bit at 0x8039F838 and for the second recursion at 0x8039F8F8.
+field	-	-	HUFF_NODE::probability	inferred	-	-	T3 (E6). +0x08 is an unsigned byte written at 0x8039F79C from the zero-branch count times 256 divided by both counts.
+field	-	-	HUFF_LIST_NODE::next	inferred	-	-	T3 (E6). +0x00 is a signed 32-bit next index, with sentinel -1 at 0x8039F604 and 0x8039F724.
+field	-	-	HUFF_LIST_NODE::frequency	inferred	-	-	T3 (E6). +0x04 is a signed 32-bit frequency tested with cmpw at 0x8039F5F4 and used in signed division at 0x8039F790.
+field	-	-	HUFF_LIST_NODE::child	inferred	-	-	T3 (E6). +0x08 holds the packed branch word written at 0x8039F6B4 and 0x8039F7AC before merging or copying to the output tree.
+field	-	-	VP6_QUANT_SCALE::values	inferred	-	-	T3 (E6). +0x00 begins the 64 unsigned word entries copied at 0x80396AEC–0x80396B48 and indexed at 0x80396C84.
+field	-	-	QUANTIZER::frameQIndex	inferred	-	-	T3 (E6). +0x00 receives the six-bit stream index at 0x8039EF10, then selects the default and dequantization scales at 0x80396BA8 and 0x80396C74.
+field	-	-	QUANTIZER::frameQScale	inferred	-	-	T3 (E6). +0x04 receives the scale selected from the frame lookup at 0x8039EF1C–0x8039EF20 before it is read at 0x80396C94.
+field	-	-	QUANTIZER::lastQScale	inferred	-	-	T3 (E6). +0x38 is the old scale compared in 0x80396C7C–0x80396C8C and replaced at 0x80396C9C.
+field	-	-	QUANTIZER::acScale	inferred	-	-	T3 (E6). +0x3C holds the 64-word scale table filled at 0x80396AE0–0x80396B48.
+field	-	-	PB_INSTANCE::fragmentScratchAllocation	inferred	-	-	T3 (E6). +0x00 holds the owner returned by the 0x320-byte allocation at 0x8039F0E0–0x8039F0E8 and passed to duck_free at 0x8039EFF4.
+field	-	-	PB_INSTANCE::fragmentScratch	inferred	-	-	T3 (E6). +0x04 is the aligned view of the fragment scratch allocation at 0x8039F0F8–0x8039F108; its internal use is outside this reconstruction.
+field	-	-	PB_INSTANCE::aboveContextY	inferred	-	-	T3 (E6). +0x10C is the aligned luma context view set at 0x8039F138; 0x803A2318 and 0x803A2394 select adjacent luma above contexts 16 bytes apart.
+field	-	-	PB_INSTANCE::aboveContextU	inferred	-	-	T3 (E6). +0x110 is the aligned first chroma context view set at 0x8039F168 and read at 0x803A245C for reconstruction after the luma blocks.
+field	-	-	PB_INSTANCE::aboveContextV	inferred	-	-	T3 (E6). +0x114 is the aligned second chroma context view set at 0x8039F190 and consumed in the block reconstruction following the first chroma plane, at 0x803A24D8.
+field	-	-	PB_INSTANCE::aboveContextYAllocation	inferred	-	-	T3 (E6). +0x118 is the owning pointer set at 0x8039F118 and freed at 0x8039F028.
+field	-	-	PB_INSTANCE::aboveContextUAllocation	inferred	-	-	T3 (E6). +0x11C is the owning pointer set at 0x8039F14C and freed at 0x8039F040.
+field	-	-	PB_INSTANCE::aboveContextVAllocation	inferred	-	-	T3 (E6). +0x120 is the owning pointer set at 0x8039F174 and freed at 0x8039F058.
+field	-	-	PB_INSTANCE::blockWordTable	inferred	-	-	T3 (E6). +0x148 is the aligned 4-byte-element per-block allocation view written at 0x8039F23C. The allocation size is blockCount * 4 plus alignment reserve. Element meaning is still open.
+field	-	-	PB_INSTANCE::blockWordTableAllocation	inferred	-	-	T3 (E6). +0x14C is the corresponding owner written at 0x8039F224 and freed at 0x8039F010.
+field	-	-	PB_INSTANCE::yFrameStride	inferred	-	-	T3 (E6). +0x1B8 is computed as decoded width plus 0x60 at 0x8039F3D0–0x8039F404 and used as the bordered luma stride at 0x803A2304–0x803A2314.
+field	-	-	PB_INSTANCE::blockWidth	inferred	-	-	T3 (E6). +0x1C0 receives eight at 0x8039F5C4 and supplies the horizontal divisor at 0x8039F3EC.
+field	-	-	PB_INSTANCE::blockHeight	inferred	-	-	T3 (E6). +0x1C4 receives eight at 0x8039F5C0 and supplies the vertical divisor at 0x8039F41C.
+field	-	-	PB_INSTANCE::yBlocksAcross	inferred	-	-	T3 (E6). +0x1F8 receives the unsigned decoded width divided by blockWidth at 0x8039F3EC and 0x8039F420.
+field	-	-	PB_INSTANCE::blockCount	inferred	-	-	T3 (E6). +0x1FC receives the luma-and-chroma block count, derived as three halves the luma grid count at 0x8039F434–0x8039F460.
+field	-	-	PB_INSTANCE::macroblockCount	inferred	-	-	T3 (E6). +0x228 receives the product of the two padded macroblock extents at 0x8039F498–0x8039F4D4.
+field	-	-	PB_INSTANCE::currentFrame	inferred	-	-	T3 (E6). +0x244 is the first aligned picture, initialized at 0x8039F334 and exchanged with the last reference at 0x80397890–0x803978A4 after decode.
+field	-	-	PB_INSTANCE::currentFrameAllocation	inferred	-	-	T3 (E6). +0x248 is the first frame owner at 0x8039F318 and freed at 0x8039F284.
+field	-	-	PB_INSTANCE::goldenFrame	inferred	-	-	T3 (E6). +0x24C is the second aligned picture at 0x8039F35C and the alternate reference refreshed from the last picture at 0x803978D0–0x803978D4.
+field	-	-	PB_INSTANCE::goldenFrameAllocation	inferred	-	-	T3 (E6). +0x250 is the owner at 0x8039F340 and freed at 0x8039F294.
+field	-	-	PB_INSTANCE::lastFrame	inferred	-	-	T3 (E6). +0x254 is the third aligned picture at 0x8039F380 and is exchanged with the current picture after decode at 0x80397890–0x803978A4.
+field	-	-	PB_INSTANCE::lastFrameAllocation	inferred	-	-	T3 (E6). +0x258 is the owner at 0x8039F368 and freed at 0x8039F2A4.
+field	-	-	PB_INSTANCE::postprocessFrameAllocation	inferred	-	-	T3 (E6). +0x260 is passed to duck_free at 0x8039F2B4 and cleared at 0x8039F2BC. It owns the postprocessing picture allocated alongside the separate decoded frame views.
+field	-	-	PB_INSTANCE::macroblockStorage	inferred	-	-	T3 (E6). +0x6EC is the byte table view aligned at 0x8039F1B8, with one byte of storage per padded macroblock and an as yet unconfirmed role.
+field	-	-	PB_INSTANCE::macroblockByteTable	inferred	-	-	T3 (E6). +0x6F0 is the second aligned byte table at 0x8039F1E8, accessed as bytes at 0x803A2718 and following.
+field	-	-	PB_INSTANCE::macroblockWordTable	inferred	-	-	T3 (E6). +0x6F4 is the aligned word table at 0x8039F214 and 0x8039F218, accessed with a scaled index in the motion decoder around 0x803A2888.
+field	-	-	PB_INSTANCE::macroblockStorageAllocation	inferred	-	-	T3 (E6). +0x6F8 is the first macroblock byte table owner written at 0x8039F19C and freed at 0x8039F070.
+field	-	-	PB_INSTANCE::macroblockByteTableAllocation	inferred	-	-	T3 (E6). +0x6FC is the second byte table owner written at 0x8039F1C8 and freed at 0x8039F0A0.
+field	-	-	PB_INSTANCE::macroblockWordTableAllocation	inferred	-	-	T3 (E6). +0x700 is the macroblock word table owner written at 0x8039F1F8 and freed at 0x8039F088.
+name	-	-	ChangePostProcConfiguration::postProc	inferred	-	-	T3 (E6). 0x80396114: Destination postprocessor whose scalar configuration and derived fields are set.
+name	-	-	ChangePostProcConfiguration::config	inferred	-	-	T3 (E6). 0x80396114: Source for the 0x30-byte copy.
+name	-	-	CreatePostProcInstance::postProc	inferred	-	-	T3 (E6). 0x8039620C: Allocated postprocessor, initialized before returning.
+name	-	-	CreatePostProcInstance::config	inferred	-	-	T3 (E6). 0x8039620C: Frame setup forwarded to the configuration routine.
+name	-	-	VP6_InitQTables::quantizer	inferred	-	-	T3 (E6). 0x80396ADC: State receiving the default AC scale lookup.
+name	-	-	VP6_init_dequantizer::quantizer	inferred	-	-	T3 (E6). 0x80396B8C: State holding the scan map and the two output tables.
+name	-	-	VP6_init_dequantizer::version	inferred	-	-	T3 (E6). 0x80396B8C: Stream revision passed alongside the state. This initializer leaves it unused.
+name	-	-	VP6_init_dequantizer::coefficient	inferred	-	-	T3 (E6). 0x80396B8C: Scan position, excluding the separately assigned DC entry.
+name	-	-	VP6_UpdateQ::quantizer	inferred	-	-	T3 (E6). 0x80396C5C: State tested for a changed quantizer scale.
+name	-	-	VP6_UpdateQ::version	inferred	-	-	T3 (E6). 0x80396C5C: Stream revision forwarded by 0x8039EF28 and then passed to dequantizer setup.
+name	-	-	VP6_StopDecoder::pbi	inferred	-	-	T3 (E6). 0x80397A4C: Owning pointer slot tested, released and cleared.
+name	-	-	LoadFrameHeader::pbi	inferred	-	-	T3 (E6). 0x8039E9E0: Playback instance. This function reads a frame header into the active decode state.
+name	-	-	VP6_LoadFrame::pbi	inferred	-	-	T3 (E6). 0x8039EF48: Playback instance. This function validates the active frame header.
+name	-	-	VP6_DeleteFragmentInfo::pbi	inferred	-	-	T3 (E6). 0x8039EFD4: Playback instance. This function releases the old fragment work buffers.
+name	-	-	VP6_AllocateFragmentInfo::pbi	inferred	-	-	T3 (E6). 0x8039F0C0: Playback instance. This function allocates fragment work buffers.
+name	-	-	VP6_DeleteFrameInfo::pbi	inferred	-	-	T3 (E6). 0x8039F264: Playback instance. This function releases the frame picture buffers.
+name	-	-	VP6_AllocateFrameInfo::pbi	inferred	-	-	T3 (E6). 0x8039F2EC: Playback instance. This function allocates three reference-capable pictures.
+name	-	-	VP6_InitialiseConfiguration::pbi	inferred	-	-	T3 (E6). 0x8039F5BC: Playback instance. This function sets the two block edge lengths.
+name	-	-	VP6_LoadFrame::result	inferred	-	-	T3 (E6). 0x8039EF48: Integer success flag normalized to 0 or 1 before returning.
+name	-	-	VP6_AllocateFrameInfo::frameBytes	inferred	-	-	T3 (E6). 0x8039F2EC: Combined bordered three-plane frame size passed by the dimension initializer.
+name	-	-	VP6_AllocateFrameInfo::bufferBytes	inferred	-	-	T3 (E6). 0x8039F2EC: Three-plane size plus 32 alignment bytes. The allocation also reserves one luma row.
+name	-	-	InitHeaderBuffer::header	inferred	-	-	T3 (E6). 0x8039E914: Header stream reader being reset.
+name	-	-	InitHeaderBuffer::buffer	inferred	-	-	T3 (E6). 0x8039E914: Compressed input with its bytes in stream order.
+name	-	-	ReadHeaderBits::header	inferred	-	-	T3 (E6). 0x8039E958: Header stream reader whose saved window advances.
+name	-	-	ReadHeaderBits::bits	inferred	-	-	T3 (E6). 0x8039E958: Number of bits still requested.
+name	-	-	ReadHeaderBits::result	inferred	-	-	T3 (E6). 0x8039E958: High bits carried from the prior word and combined with the current word.
+name	-	-	ReadHeaderBits::buffer	inferred	-	-	T3 (E6). 0x8039E958: Base of the compressed frame input.
+name	-	-	ReadHeaderBits::offset	inferred	-	-	T3 (E6). 0x8039E958: Byte offset of the upcoming four-byte refill.
+name	-	-	ReadHeaderBits::remaining	inferred	-	-	T3 (E6). 0x8039E958: Number of unread bits in the previous word.
+name	-	-	ReadHeaderBits::value	inferred	-	-	T3 (E6). 0x8039E958: Word currently serving the request.
+name	-	-	ReadHeaderBits::next	inferred	-	-	T3 (E6). 0x8039E958: Address of the next word, assembled byte by byte only when needed.
+name	-	-	VP6_bitread::br	inferred	-	-	T3 (E6). 0x8039EF84: Arithmetic decoder used for each equal-probability bit.
+name	-	-	VP6_bitread::bits	inferred	-	-	T3 (E6). 0x8039EF84: Requested field length.
+name	-	-	VP6_bitread::value	inferred	-	-	T3 (E6). 0x8039EF84: Accumulated field.
+name	-	-	VP6_bitread::bit	inferred	-	-	T3 (E6). 0x8039EF84: Descending output position for the next decoded bit.
+name	-	-	InsertHuffNode::nodes	inferred	-	-	T3 (E6). 0x8039F5CC: Temporary frequency-sorted list.
+name	-	-	InsertHuffNode::node	inferred	-	-	T3 (E6). 0x8039F5CC: Array index of the branch to insert.
+name	-	-	InsertHuffNode::head	inferred	-	-	T3 (E6). 0x8039F5CC: Pointer to the current list head.
+name	-	-	InsertHuffNode::current	inferred	-	-	T3 (E6). 0x8039F5CC: Link position being inspected.
+name	-	-	InsertHuffNode::previous	inferred	-	-	T3 (E6). 0x8039F5CC: Predecessor needed when insertion leaves the head unchanged.
+name	-	-	VP6_BuildHuffTree::tree	inferred	-	-	T3 (E6). 0x8039F654: Output binary tree with each split encoded as two branch words and one probability.
+name	-	-	VP6_BuildHuffTree::frequencies	inferred	-	-	T3 (E6). 0x8039F654: Signed input counts; zero values become one before working-list insertion.
+name	-	-	VP6_BuildHuffTree::symbolCount	inferred	-	-	T3 (E6). 0x8039F654: Number of leaf symbols.
+name	-	-	VP6_BuildHuffTree::nodes	inferred	-	-	T3 (E6). 0x8039F654: Queued branch records held in a 64-entry scratch table.
+name	-	-	VP6_BuildHuffTree::head	inferred	-	-	T3 (E6). 0x8039F654: Index of the lowest-frequency candidate.
+name	-	-	VP6_BuildHuffTree::freeNode	inferred	-	-	T3 (E6). 0x8039F654: Next working record for a combined branch.
+name	-	-	VP6_BuildHuffTree::node	inferred	-	-	T3 (E6). 0x8039F654: Descending index in the finished tree.
+name	-	-	VP6_BuildHuffTree::i	inferred	-	-	T3 (E6). 0x8039F654: Index of the leaf being seeded or inserted.
+name	-	-	VP6_BuildHuffTree::next	inferred	-	-	T3 (E6). 0x8039F654: Second-lowest branch at the next link.
+name	-	-	VP6_BuildHuffTree::frequency	inferred	-	-	T3 (E6). 0x8039F654: Combined count for the new internal branch.
+name	-	-	VP6_BuildHuffLookupTable::tree	inferred	-	-	T3 (E6). 0x8039F7F4: Packed decoder tree walked from its root.
+name	-	-	VP6_BuildHuffLookupTable::lookup	inferred	-	-	T3 (E6). 0x8039F7F4: Output halfwords indexed by the six-bit peek value.
+name	-	-	VP6_BuildHuffLookupTable::prefix	inferred	-	-	T3 (E6). 0x8039F7F4: Value represented by the next six input bits.
+name	-	-	VP6_BuildHuffLookupTable::child	inferred	-	-	T3 (E6). 0x8039F7F4: Current branch, including its index and leaf bit.
+name	-	-	VP6_BuildHuffLookupTable::length	inferred	-	-	T3 (E6). 0x8039F7F4: Number of bits walked to reach the current branch.
+name	-	-	VP6_BuildHuffLookupTable::bit	inferred	-	-	T3 (E6). 0x8039F7F4: Position of the next input decision.
+name	-	-	VP6_BuildHuffLookupTable::node	inferred	-	-	T3 (E6). 0x8039F7F4: Index of the internal node to follow.
+name	-	-	VP6_CreateCodeArray::tree	inferred	-	-	T3 (E6). 0x8039F870: Packed decoder tree walked recursively.
+name	-	-	VP6_CreateCodeArray::node	inferred	-	-	T3 (E6). 0x8039F870: Index of the node used for the zero and one branches.
+name	-	-	VP6_CreateCodeArray::codes	inferred	-	-	T3 (E6). 0x8039F870: Per-symbol output code words.
+name	-	-	VP6_CreateCodeArray::lengths	inferred	-	-	T3 (E6). 0x8039F870: Per-symbol output lengths in bits.
+name	-	-	VP6_CreateCodeArray::code	inferred	-	-	T3 (E6). 0x8039F870: Path to the current node, extended by each branch decision.
+name	-	-	VP6_CreateCodeArray::length	inferred	-	-	T3 (E6). 0x8039F870: Number of bits in that path.
+name	-	-	SetupDeblockValueArray_Generic::postProc	inferred	-	-	T3 (E6). 0x80398B40: Postprocessor that owns the table storage.
+name	-	-	SetupDeblockValueArray_Generic::limit	inferred	-	-	T3 (E6). 0x80398B40: Magnitude where the triangular correction reaches its peak.
+name	-	-	SetupDeblockValueArray_Generic::table	inferred	-	-	T3 (E6). 0x80398B40: Start of the 512-word storage cleared before populating the bands.
+name	-	-	SetupDeblockValueArray_Generic::bounds	inferred	-	-	T3 (E6). 0x80398B40: Centered table view so negative and positive differences can index directly.
+name	-	-	SetupDeblockValueArray_Generic::i	inferred	-	-	T3 (E6). 0x80398B40: Nonnegative step away from the center or peak of a band.
+name	-	-	SetupBoundingValueArray_Generic::postProc	inferred	-	-	T3 (E6). 0x8039F94C: Postprocessor that owns the table storage.
+name	-	-	SetupBoundingValueArray_Generic::limit	inferred	-	-	T3 (E6). 0x8039F94C: Magnitude where the triangular correction reaches its peak.
+name	-	-	SetupBoundingValueArray_Generic::table	inferred	-	-	T3 (E6). 0x8039F94C: Start of the 512-word storage cleared before populating the bands.
+name	-	-	SetupBoundingValueArray_Generic::bounds	inferred	-	-	T3 (E6). 0x8039F94C: Centered table view so negative and positive differences can index directly.
+name	-	-	SetupBoundingValueArray_Generic::i	inferred	-	-	T3 (E6). 0x8039F94C: Nonnegative step away from the center or peak of a band.
+name	-	-	FilterHoriz_Generic::pixels	inferred	-	-	T3 (E6). 0x8039F9F8: Byte samples at one side of a block edge.
+name	-	-	FilterHoriz_Generic::pitch	inferred	-	-	T3 (E6). 0x8039F9F8: Byte stride between rows.
+name	-	-	FilterHoriz_Generic::i	inferred	-	-	T3 (E6). 0x8039F9F8: Position along the block edge in rows.
+name	-	-	FilterHoriz_Generic::delta	inferred	-	-	T3 (E6). 0x8039F9F8: Signed correction added to the first inner sample and subtracted from the second.
+name	-	-	FilterHoriz_Generic::left	inferred	-	-	T3 (E6). 0x8039F9F8: First inner pixel.
+name	-	-	FilterHoriz_Generic::right	inferred	-	-	T3 (E6). 0x8039F9F8: Second inner pixel.
+name	-	-	FilterHoriz_Generic::postProc	inferred	-	-	T3 (E6). 0x8039F9F8: Context argument from the postprocessor callback interface. These kernel bodies leave it unused.
+name	-	-	FilterHoriz_Generic::bounds	inferred	-	-	T3 (E6). 0x8039F9F8: Centered lookup of the precomputed tap corrections.
+name	-	-	FilterVert_Generic::pixels	inferred	-	-	T3 (E6). 0x8039FA68: Byte samples at one side of a block edge.
+name	-	-	FilterVert_Generic::pitch	inferred	-	-	T3 (E6). 0x8039FA68: Byte stride between rows.
+name	-	-	FilterVert_Generic::i	inferred	-	-	T3 (E6). 0x8039FA68: Position along the block edge in columns.
+name	-	-	FilterVert_Generic::delta	inferred	-	-	T3 (E6). 0x8039FA68: Signed correction added to the first inner sample and subtracted from the second.
+name	-	-	FilterVert_Generic::top	inferred	-	-	T3 (E6). 0x8039FA68: Farthest tap on the preceding side of the boundary.
+name	-	-	FilterVert_Generic::above	inferred	-	-	T3 (E6). 0x8039FA68: Nearer tap on the preceding side of the boundary.
+name	-	-	FilterVert_Generic::upper	inferred	-	-	T3 (E6). 0x8039FA68: Sample at the nearer preceding-side tap.
+name	-	-	FilterVert_Generic::lower	inferred	-	-	T3 (E6). 0x8039FA68: Sample at the current edge tap.
+name	-	-	FilterVert_Generic::postProc	inferred	-	-	T3 (E6). 0x8039FA68: Context argument from the postprocessor callback interface. These kernel bodies leave it unused.
+name	-	-	FilterVert_Generic::bounds	inferred	-	-	T3 (E6). 0x8039FA68: Centered lookup of the precomputed tap corrections.
+name	-	-	FilteringHoriz_8_C::pixels	inferred	-	-	T3 (E6). 0x8039FB00: Byte samples at one side of a block edge.
+name	-	-	FilteringHoriz_8_C::pitch	inferred	-	-	T3 (E6). 0x8039FB00: Byte stride between rows.
+name	-	-	FilteringHoriz_8_C::i	inferred	-	-	T3 (E6). 0x8039FB00: Position along the block edge in rows.
+name	-	-	FilteringHoriz_8_C::delta	inferred	-	-	T3 (E6). 0x8039FB00: Signed correction added to the first inner sample and subtracted from the second.
+name	-	-	FilteringHoriz_8_C::left	inferred	-	-	T3 (E6). 0x8039FB00: First inner pixel.
+name	-	-	FilteringHoriz_8_C::right	inferred	-	-	T3 (E6). 0x8039FB00: Second inner pixel.
+name	-	-	FilteringHoriz_8_C::qIndex	inferred	-	-	T3 (E6). 0x8039FB00: Quantizer index selecting the filter strength.
+name	-	-	FilteringHoriz_8_C::limit	inferred	-	-	T3 (E6). 0x8039FB00: Magnitude where this quantizer’s correction reaches its peak.
+name	-	-	FilteringHoriz_8_C::difference	inferred	-	-	T3 (E6). 0x8039FB00: Signed four-tap difference before dividing by eight.
+name	-	-	FilteringHoriz_8_C::magnitude	inferred	-	-	T3 (E6). 0x8039FB00: Unsigned meaning of the absolute tap difference after the three-bit shift.
+name	-	-	FilteringVert_8_C::pixels	inferred	-	-	T3 (E6). 0x8039FBB0: Byte samples at one side of a block edge.
+name	-	-	FilteringVert_8_C::pitch	inferred	-	-	T3 (E6). 0x8039FBB0: Byte stride between rows.
+name	-	-	FilteringVert_8_C::i	inferred	-	-	T3 (E6). 0x8039FBB0: Position along the block edge in columns.
+name	-	-	FilteringVert_8_C::delta	inferred	-	-	T3 (E6). 0x8039FBB0: Signed correction added to the first inner sample and subtracted from the second.
+name	-	-	FilteringVert_8_C::top	inferred	-	-	T3 (E6). 0x8039FBB0: Farthest tap on the preceding side of the boundary.
+name	-	-	FilteringVert_8_C::above	inferred	-	-	T3 (E6). 0x8039FBB0: Nearer tap on the preceding side of the boundary.
+name	-	-	FilteringVert_8_C::upper	inferred	-	-	T3 (E6). 0x8039FBB0: Sample at the nearer preceding-side tap.
+name	-	-	FilteringVert_8_C::lower	inferred	-	-	T3 (E6). 0x8039FBB0: Sample at the current edge tap.
+name	-	-	FilteringVert_8_C::qIndex	inferred	-	-	T3 (E6). 0x8039FBB0: Quantizer index selecting the filter strength.
+name	-	-	FilteringVert_8_C::limit	inferred	-	-	T3 (E6). 0x8039FBB0: Magnitude where this quantizer’s correction reaches its peak.
+name	-	-	FilteringVert_8_C::difference	inferred	-	-	T3 (E6). 0x8039FBB0: Signed four-tap difference before dividing by eight.
+name	-	-	FilteringVert_8_C::magnitude	inferred	-	-	T3 (E6). 0x8039FBB0: Unsigned meaning of the absolute tap difference after the three-bit shift.
+name	-	-	FilteringHoriz_12_C::pixels	inferred	-	-	T3 (E6). 0x8039FC88: Byte samples at one side of a block edge.
+name	-	-	FilteringHoriz_12_C::pitch	inferred	-	-	T3 (E6). 0x8039FC88: Byte stride between rows.
+name	-	-	FilteringHoriz_12_C::i	inferred	-	-	T3 (E6). 0x8039FC88: Position along the block edge in rows.
+name	-	-	FilteringHoriz_12_C::delta	inferred	-	-	T3 (E6). 0x8039FC88: Signed correction added to the first inner sample and subtracted from the second.
+name	-	-	FilteringHoriz_12_C::left	inferred	-	-	T3 (E6). 0x8039FC88: First inner pixel.
+name	-	-	FilteringHoriz_12_C::right	inferred	-	-	T3 (E6). 0x8039FC88: Second inner pixel.
+name	-	-	FilteringHoriz_12_C::qIndex	inferred	-	-	T3 (E6). 0x8039FC88: Quantizer index selecting the filter strength.
+name	-	-	FilteringHoriz_12_C::limit	inferred	-	-	T3 (E6). 0x8039FC88: Magnitude where this quantizer’s correction reaches its peak.
+name	-	-	FilteringHoriz_12_C::difference	inferred	-	-	T3 (E6). 0x8039FC88: Signed four-tap difference before dividing by eight.
+name	-	-	FilteringHoriz_12_C::magnitude	inferred	-	-	T3 (E6). 0x8039FC88: Unsigned meaning of the absolute tap difference after the three-bit shift.
+name	-	-	FilteringVert_12_C::pixels	inferred	-	-	T3 (E6). 0x8039FD38: Byte samples at one side of a block edge.
+name	-	-	FilteringVert_12_C::pitch	inferred	-	-	T3 (E6). 0x8039FD38: Byte stride between rows.
+name	-	-	FilteringVert_12_C::i	inferred	-	-	T3 (E6). 0x8039FD38: Position along the block edge in columns.
+name	-	-	FilteringVert_12_C::delta	inferred	-	-	T3 (E6). 0x8039FD38: Signed correction added to the first inner sample and subtracted from the second.
+name	-	-	FilteringVert_12_C::top	inferred	-	-	T3 (E6). 0x8039FD38: Farthest tap on the preceding side of the boundary.
+name	-	-	FilteringVert_12_C::above	inferred	-	-	T3 (E6). 0x8039FD38: Nearer tap on the preceding side of the boundary.
+name	-	-	FilteringVert_12_C::upper	inferred	-	-	T3 (E6). 0x8039FD38: Sample at the nearer preceding-side tap.
+name	-	-	FilteringVert_12_C::lower	inferred	-	-	T3 (E6). 0x8039FD38: Sample at the current edge tap.
+name	-	-	FilteringVert_12_C::qIndex	inferred	-	-	T3 (E6). 0x8039FD38: Quantizer index selecting the filter strength.
+name	-	-	FilteringVert_12_C::limit	inferred	-	-	T3 (E6). 0x8039FD38: Magnitude where this quantizer’s correction reaches its peak.
+name	-	-	FilteringVert_12_C::difference	inferred	-	-	T3 (E6). 0x8039FD38: Signed four-tap difference before dividing by eight.
+name	-	-	FilteringVert_12_C::magnitude	inferred	-	-	T3 (E6). 0x8039FD38: Unsigned meaning of the absolute tap difference after the three-bit shift.
+name	-	-	VP6_DecodeBool::br	inferred	-	-	T3 (E6). 0x803A0E18: Arithmetic decoder carrying the compressed stream and current interval.
+name	-	-	VP6_DecodeBool::range	inferred	-	-	T3 (E6). 0x803A0E18: Width of the arithmetic interval.
+name	-	-	VP6_DecodeBool::value	inferred	-	-	T3 (E6). 0x803A0E18: Current code in the interval, with pending bytes at the low end.
+name	-	-	VP6_DecodeBool::count	inferred	-	-	T3 (E6). 0x803A0E18: Shifts left before refill consumes another input byte.
+name	-	-	VP6_DecodeBool::bit	inferred	-	-	T3 (E6). 0x803A0E18: Decoded decision.
+name	-	-	VP6_DecodeBool::split	inferred	-	-	T3 (E6). 0x803A0E18: Width assigned to the lower subinterval.
+name	-	-	VP6_DecodeBool::bigSplit	inferred	-	-	T3 (E6). 0x803A0E18: Scaled lower interval width in code-word units.
+name	-	-	VP6_DecodeBool::probability	inferred	-	-	T3 (E6). 0x803A0E18: Eight-bit probability used to apportion the lower subinterval.
+name	-	-	VP6_DecodeBool128::br	inferred	-	-	T3 (E6). 0x803A0EBC: Arithmetic decoder carrying the compressed stream and current interval.
+name	-	-	VP6_DecodeBool128::range	inferred	-	-	T3 (E6). 0x803A0EBC: Width of the arithmetic interval.
+name	-	-	VP6_DecodeBool128::value	inferred	-	-	T3 (E6). 0x803A0EBC: Current code in the interval, with pending bytes at the low end.
+name	-	-	VP6_DecodeBool128::count	inferred	-	-	T3 (E6). 0x803A0EBC: Shifts left before refill consumes another input byte.
+name	-	-	VP6_DecodeBool128::bit	inferred	-	-	T3 (E6). 0x803A0EBC: Decoded decision.
+name	-	-	VP6_DecodeBool128::split	inferred	-	-	T3 (E6). 0x803A0EBC: Width assigned to the lower subinterval.
+name	-	-	VP6_DecodeBool128::bigSplit	inferred	-	-	T3 (E6). 0x803A0EBC: Scaled lower interval width in code-word units.
+name	-	-	nDecodeBool::br	inferred	-	-	T3 (E6). 0x803A0F38: Arithmetic decoder carrying the compressed stream and current interval.
+name	-	-	nDecodeBool::range	inferred	-	-	T3 (E6). 0x803A0F38: Width of the arithmetic interval.
+name	-	-	nDecodeBool::value	inferred	-	-	T3 (E6). 0x803A0F38: Current code in the interval, with pending bytes at the low end.
+name	-	-	nDecodeBool::count	inferred	-	-	T3 (E6). 0x803A0F38: Shifts left before refill consumes another input byte.
+name	-	-	nDecodeBool::bit	inferred	-	-	T3 (E6). 0x803A0F38: Decoded decision.
+name	-	-	nDecodeBool::split	inferred	-	-	T3 (E6). 0x803A0F38: Width assigned to the lower subinterval.
+name	-	-	nDecodeBool::bigSplit	inferred	-	-	T3 (E6). 0x803A0F38: Scaled lower interval width in code-word units.
+name	-	-	nDecodeBool::probability	inferred	-	-	T3 (E6). 0x803A0F38: Eight-bit probability used to apportion the lower subinterval.
+name	-	-	IDct1_GC::coefficients	inferred	-	-	T3 (E6). 0x803A3D0C: Transform coefficient array with DC at index zero.
+name	-	-	IDct1_GC::quant	inferred	-	-	T3 (E6). 0x803A3D0C: Dequantizer table whose DC scale is used.
+name	-	-	IDct1_GC::output	inferred	-	-	T3 (E6). 0x803A3D0C: Aligned residual destination written as pairs of signed halfwords.
+name	-	-	IDct1_GC::row	inferred	-	-	T3 (E6). 0x803A3D0C: Tile row receiving four duplicated residual words.
+name	-	-	IDct1_GC::dc	inferred	-	-	T3 (E6). 0x803A3D0C: Rounded-and-scaled constant residual.
+name	-	-	IDct1_GC::pair	inferred	-	-	T3 (E6). 0x803A3D0C: The same signed residual serialized into both halves of the output word.
+name	-	-	HEADER_WORD	inferred	-	-	T3 (E6). Descriptive local macro. 0x8039E920–0x8039E940 and 0x8039E97C–0x8039E9AC preserve the same byte-to-word assembly when the stream address is unaligned.
+name	-	-	ALIGN32	inferred	-	-	T3 (E6). Descriptive local macro. 0x8039F0F8–0x8039F0FC and the other related pointer pairs round allocations up to a 32-byte boundary.
+name	-	-	BOUND_DELTA	inferred	-	-	T3 (E6). Descriptive local macro. At 0x8039FB64–0x8039FB8C and the related filters, two limits form the signed triangular correction from the magnitude, including restoration of the original edge sign.
+source-form	0x8039E958	0x8039E9E0	ReadHeaderBits cursor and comparison (src/vp6/DFrameR.c)	inferred	-	-	Recomputing the source pointer inside the refill branch added a saved register (13.89% normalized instruction similarity). Preparing the next byte pointer before testing the available bits keeps the input register allocation. Comparing remaining against requested emits the target cmplw/bge pair instead of cmplw/ble.
+source-form	0x8039EFD4	0x8039F0C0	Release the allocation and clear its owner first (src/vp6/FrameIni.c)	inferred	-	-	Clearing the final view first produced 58/59 normalized instructions. Clearing the owner before the final view follows the other pairs and emits the retail view/owner store schedule.
+source-form	0x8039F5BC	0x8039F5CC	Initialize both block dimensions separately (src/vp6/FrameIni.c)	inferred	-	-	Assigning height first, or chaining width = height = 8, emitted width first (3/4 normalized operations). Separate width-first assignments reproduce the retail compiler store schedule.
+source-form	0x8039F5CC	0x8039F654	Huffman link updates in the two insertion cases (src/vp6/Huffman.c)	inferred	-	-	Factoring out the new entry link emitted one common tail and a branch (81.82% normalized instruction similarity). Updating both affected links in the two list insertion cases instead yields the two retail return sites.
+source-form	0x80398B40	0x80398BEC	Index the lower outer band by the negative sum (src/vp6/deblock.c)	inferred	-	-	Writing bounds[-limit - i] = i - limit emitted a separately stepped value and an extra address operation (41.38% normalized similarity). Indexing by -(limit+i) with the complementary expression -limit+i lets the compiler keep the negative offset and add the current index to the negated limit, as retail does.
+source-form	0x8039F94C	0x8039F9F8	Index the lower outer band by the negative sum (src/vp6/loopfilter.c)	inferred	-	-	The same signed correction-table expression as deblock.c: bounds[-limit - i] = i - limit emitted a separately stepped value and an extra address operation (41.38% normalized similarity), while the paired -(limit+i) and -limit+i expressions produce the retail address and add.
+source-form	0x803A0E18	0x803A0FCC	Commit the coding state after advancing the byte position (src/vp6/criticalpath.c)	inferred	-	-	Post-increment as part of the indexed byte lookup scheduled the byte load before increment and chose different registers (41.46%, 29.03%, 56.76% normalized similarities). A separate byte-position increment and grouping the counter, code value and range commits use the retail allocation across the three decoders. On the early unshifted path committing the two updated values without the count preserves the retail fast return.
+source-form	0x803A3D0C	0x803A3D4C	Fill output words with a duplicate signed DC residual (src/vp6/criticalpath.c)	inferred	-	-	Forming the low half first from a signed intermediate emitted a separate mask and 17 instructions. Forming the complete duplicated pair from the unsigned word and keeping it through the eight-row fill emits the original 16 operations, including the rotate-mask insert.
