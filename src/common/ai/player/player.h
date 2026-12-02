@@ -410,8 +410,8 @@ public:
     cPlayer* mPlayer;       // 0x00 the player they belong to
 };
 
-// The "BaseUmpire" settings for missed calls. Retail names this class in its name
-// query at 0x801C1934 and registers the six floats at 0x801C0378. In progress:
+// Blown-call settings. The six floats register under "BaseUmpire" at 0x801C0378.
+// The retail name query at 0x801C1934 identifies the class. In progress:
 // the field layout is used here through existing instances.
 class cBlownCallTunables : public cTunables {
 public:
@@ -494,7 +494,7 @@ public:
     int mInt44;             // 0x44 unknown use: 0 after Reset
     float mFloat48;         // 0x48 unknown use: 0 after Reset
     float mFloat4C;         // 0x4C unknown use: 1 after Reset
-    cBlownCallTunables* mTunables50; // 0x50 BaseUmpire settings looked up on Reset
+    cBlownCallTunables* mTunables50; // 0x50 blown-call settings looked up on Reset
 };
 
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).

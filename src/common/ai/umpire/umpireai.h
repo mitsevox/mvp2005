@@ -122,7 +122,7 @@ private:
     float mStrikeZoneLeft;      // 0x30 pitch target lateral lower bound
     float mStrikeZoneRight;     // 0x34 pitch target lateral upper bound
     BaseCall mBaseCalls[4];    // 0x38 latest play and scene time for each base
-    cBlownCallTunables* mBlownCallTunables; // 0x68 the BaseUmpire tuning record
+    cBlownCallTunables* mBlownCallTunables; // 0x68 blown-call settings for the umpire
 };
 
 #endif
