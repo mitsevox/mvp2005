@@ -130,6 +130,8 @@ public:
     int mFlags;               // 0xBC bit 0: the direction is set
     char mPadC0[0xC];         // 0xC0 through 0xCB unknown
     int mAnimationCode;       // 0xCC code used when this target is supplied
+    char mPadD0[8];           // 0xD0..0xD7: target timing state unused here
+    int mUnkD8;               // 0xD8 set when the movement action skips selection
 };
 
 // The heading a choice turns to: the target's when it has one, else the player's own (0x8026D504).

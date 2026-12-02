@@ -1,0 +1,26 @@
+// cShortestPathChooser follows cRandomLoaded in animation_all. Its vtable at 0x80661EA0 identifies
+// the methods. The original inner file name and placement of its source boundary are provisional.
+#include "common/animation/shortestpathchooser.h"
+
+// Derive this tuning type ID from the registered name.
+cShortestPathChooser::cShortestPathChooser() : cChooser(sName) {
+    sTypeId = HashString(sName, 0);
+}
+
+// The chooser exposes no additional tuning fields.
+void cShortestPathChooser::Register() {
+}
+
+// Tunable instances use the main heap.
+cTunables* cShortestPathChooser::Create() {
+    return new (gMainHeap) cShortestPathChooser;
+}
+
+// The chooser supplies no asset. Full blend weight is the default for the common chain.
+int cShortestPathChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c,
+                                int d) {
+    choice->mKind = 0;
+    choice->mAsset = 0;
+    choice->mBlend = 1.0f;
+    return Finish(choice, context, a, b, c, d);
+}
