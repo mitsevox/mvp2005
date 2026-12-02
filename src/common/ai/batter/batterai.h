@@ -168,7 +168,12 @@ public:
     float Unk801C8240();
     void Unk801CB8B0(float value);
     float Unk801CEB34();
+    // Unread; named for its caller cBatterAICPU::Unk801D63A8.
     float Unk801CF8CC(float value);
+    COORD3 Unk801C5C70(const COORD3* a, const COORD3* b);
+    float Unk801C5D20(const COORD3* a, const COORD3* b);
+    float Unk801CDA6C();
+    float Unk801CDA78();
     void Unk801CE9CC();
     void Unk801CE9D8();
     COORD3 Unk801CEA44(int i);

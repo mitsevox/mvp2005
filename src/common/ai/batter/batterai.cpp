@@ -2,6 +2,7 @@
 // "/mvp2004/source/common/ai/batter/batterai.cpp" (the asserts' __FILE__). Built inside
 // batter_all.cpp (the batter object is one unit). In progress: the functions not yet written in
 // C stay in the linked assembly.
+#include <math.h>
 #include "common/ai/batter/batterai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/sceneobject.h"
@@ -126,6 +127,14 @@ void cBatterAI::UpdateState5() {
     Unk801C4F98();
 }
 
+// The heading, in degrees, of Unk801C5C70's vector for a and b: its x against its z.
+// fn_801C9D28 calls it with Unk801C5BD4's point and mUnk158.
+float cBatterAI::Unk801C5D20(const COORD3* a, const COORD3* b) {
+    COORD3 v = Unk801C5C70(a, b);
+    float angle = atan2f(v.x, v.z);
+    return angle * (180.0f / 3.141593f);
+}
+
 // Whether mUnk1DC is above 0; fn_801C8790 tests it.
 bool cBatterAI::Unk801C8154() {
     return mUnk1DC > 0.0f;
@@ -155,6 +164,16 @@ void cBatterAI::Unk801CB324() {
 // Clears mUnk150; fn_801CD2CC calls it when mUnk1A8 is 4.
 void cBatterAI::Unk801CB344() {
     mUnk150 = gZeroCoord2;
+}
+
+// The limits of a point's y: fn_801CDA84 counts a point below -1.3 or above 1.3 as outside.
+// The pitcher code (0x80233C4C) reads them too.
+float cBatterAI::Unk801CDA6C() {
+    return -1.3f;
+}
+
+float cBatterAI::Unk801CDA78() {
+    return 1.3f;
 }
 
 // Sets mUnk1CC; the player code (0x80245618) calls it on the AI manager's batter AI.
