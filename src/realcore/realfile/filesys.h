@@ -74,6 +74,10 @@ extern unsigned int lbl_806EEAA8;
 extern "C" {
 int FILESYS_getopts(FILESYSOPTS* opts);
 int FILESYS_setopts(const FILESYSOPTS* opts);
+int FILESYS_completeop(FILEOP op);
+FILEOP FILESYS_open(const char* filename, int flags, int priority, void* callbackData);
+void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback);
+void FILESYS_priorityop(FILEOP op, int priority);
 }
 
 #endif
