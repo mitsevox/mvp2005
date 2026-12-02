@@ -8,11 +8,11 @@
 // sets to HashString("batterai", 0).
 #include "common/ai/batter/batteraicpu.h"
 #include "common/ai/batter/batterai.h"
+#include "common/ai/batter/batterhelpers.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
-#include "common/animation/chooser.h"
 #include <stdio.h>
 #include <string.h>
 

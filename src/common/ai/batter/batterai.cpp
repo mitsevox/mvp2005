@@ -4,11 +4,11 @@
 // C stay in the linked assembly. EA's random-call line numbers are set with #line.
 #include <cmath>
 #include "common/ai/batter/batterai.h"
+#include "common/ai/batter/batterhelpers.h"
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/scenes/scene.h"
-#include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 #include "eagl/transform.h"
 
@@ -16,21 +16,6 @@
 extern float lbl_8068C4C4[];
 extern int lbl_8062036C;
 extern float lbl_80620370;
-
-// Draws a scaled random float from the scene generator.
-static inline float SampleBatterRandom(cRandomGenerator* generator, float top, const char* file, int line) {
-    return generator->Random(1000000, file, line) * top * 0.000001f;
-}
-
-// Blends the two swing values at the given fraction.
-static inline float BatterInterpolate(float low, float fraction, float high) {
-    return low + fraction * (high - low);
-}
-
-// Measures the horizontal length of a point in the playing field.
-static inline float BatterHorizontalLength(COORD3 point) {
-    return Sqrt(point.x * point.x + point.z * point.z);
-}
 
 // Frees the batter AI.
 cBatterAI::~cBatterAI() {
