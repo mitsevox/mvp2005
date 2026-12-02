@@ -37,7 +37,8 @@ void TevStage::SetHardware() {
             }
         }
         const GXTevStageID stageID = (GXTevStageID)i;
-        GXSetTevOrder(stageID, stage.mCoord, (GXTexMapID)stage.mMap, stage.mColour);
+        // GX range-checks the map after removing only GX_TEX_DISABLE.
+        GXSetTevOrder(stageID, stage.mCoord, (GXTexMapID)(stage.mMap & 0x7FFFFFFFu), stage.mColour);
         GXSetTevAlphaIn(stageID, stage.mAa, stage.mAb, stage.mAc, stage.mAd);
         GXSetTevAlphaOp(stageID, stage.mAop, stage.mAbias, alphaScale, stage.mAclamp, stage.mAout_reg);
         GXSetTevColorIn(stageID, stage.mCa, stage.mCb, stage.mCc, stage.mCd);
