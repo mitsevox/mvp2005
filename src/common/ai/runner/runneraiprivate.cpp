@@ -4,11 +4,67 @@
 // Its place there (the object's inner edges are open): cBaseSnapshot (0x8025C960..0x8025CDD8) sits
 // just before the private object's constructor (0x8025CDFC), which builds it at +0x9C, and its
 // constants follow the runner state names in .rodata (0x805DB110 on), before this file's path;
-// where the file starts is not settled. IsValid and the functions that take the bases
+// where the file starts is not settled. The functions that take the bases
 // (0x8025CB28, 0x8025CC54, 0x8025CD18) are still unwritten.
+// Diagnostic __LINE__ values passed to the command setter are EA's, set with #line.
 #include "common/ai/runner/runneraiprivate.h"
 
 #include <string.h>
+
+extern "C" {
+void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
+void fn_80266CC0(cRunnerFieldContext* context);
+void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
+cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
+int fn_80247858(cPlayer* fielder, float* distanceSquared);
+int fn_80266784(cRunnerFieldContext* context);
+int fn_80267B74(cRunnerFieldContext* context);
+void fn_8035E604(cRunnerBaseCache* cache);
+cRunnerCommand* fn_8035E8CC(cRunnerCommands* commands, int slot);
+void fn_8035E704(cRunnerCommands* commands, int slot);
+extern const COORD3 lbl_805DBA34;
+}
+
+// Releases the private runner state, including the tracked attributes and steal records.
+cRunnerAIPrivate::~cRunnerAIPrivate() {}
+
+// Starts all four cache entries at their unassigned base.
+cRunnerBaseCache::cRunnerBaseCache() {
+    fn_8035E604(this);
+}
+
+// Saves the new command state. The diagnostic source location has no retail side effects.
+void cRunnerCommand::SetState(int state, const char*, int) {
+    mState = state;
+}
+
+// Completes the lead action and updates the recorded command except for the hold style.
+void cRunnerAIPrivate::CompleteLeadCommand(cPlayer* runner, int style) {
+    mRunAssignments.CompleteLead(runner, style);
+    cRunnerCommand* command = fn_8035E8CC(&mCommands, runner->mSlot);
+    if (style == 2) {
+#line 786 "/mvp2004/source/common/ai/runner/runneraiprivate.cpp"
+        command->SetState(9, __FILE__, __LINE__);
+    } else if (style != 4) {
+#line 790
+        command->SetState(mRunAssignments.GetState(runner), __FILE__, __LINE__);
+    }
+}
+
+// Clears the active runners' commands, carrying state 6 into the assignment where present.
+void cRunnerAIPrivate::ResetActiveRunnerCommands() {
+    for (int slot = 9; slot <= 12; ++slot) {
+        cPlayer* runner = mScene->GetPlayer(slot);
+        if (runner) {
+            cRunnerCommand* command = fn_8035E8CC(&mCommands, slot);
+            if (command->mState != 6)
+                fn_8035E704(&mCommands, slot);
+            else
+                mRunAssignments.SetState(runner, 6);
+        }
+    }
+    fn_8035E604(&mBaseCache);
+}
 
 cBaseSnapshot::cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner) {
     mScene = scene;
@@ -24,6 +80,20 @@ void cBaseSnapshot::Reset() {
 // Starts the three-second window: the time now, in seconds of the scene's frame count.
 void cBaseSnapshot::Start() {
     mStartTime = mScene->mFrameCount * (1.0f / 60.0f);
+}
+
+// Keeps a taken snapshot during its three-second window unless the play has invalidated it.
+bool cBaseSnapshot::IsValid() {
+    if (mStartTime < 0.0f || !mTaken)
+        return false;
+    if (fn_80266784(&mOwner->mFieldContext) && fn_80267B74(&mOwner->mFieldContext))
+        return false;
+    const cPlayerPart58C& batter = *mOwner->mScene->GetCurrentBatter();
+    if (batter.mFlag04_2)
+        return false;
+    float now = mScene->mFrameCount * (1.0f / 60.0f);
+    float expiry = mStartTime + 3.0f;
+    return expiry > now;
 }
 
 // No window started, no bases taken.
@@ -283,6 +353,29 @@ void cSteals::EndPlay() {
     Reset();
 }
 
+// Drops steal records once the player's movement reports a destination base.
+void cSteals::RefreshActiveSteals() {
+    int anyBroke = 0;
+    for (int i = 1; i <= 3; ++i) {
+        cPlayer* runner = mRecords[i].mRunner;
+        if (runner) {
+            if (runner->Unk80254EA4(1) != -1)
+                ResetRunner(i);
+            else
+                anyBroke = 1;
+        }
+    }
+    mAnyBroke = anyBroke;
+}
+
+// Records a new destination for a baserunner during a steal and restores their movement scale.
+void cSteals::Unk802685E4(cPlayer* runner, int base) {
+    if (mAnyBroke && runner->mSlot != 9) {
+        runner->Unk80242E28(1.0f);
+        mRecords[runner->mSlot - 9].mUnkC = base;
+    }
+}
+
 // Whether a baserunner whose model has a pose has broken to steal.
 bool cSteals::IsStealInProgress(cPlayer* runner) {
     if (!runner || runner->mModelNoPose || runner->mSlot == 9)
@@ -456,4 +549,168 @@ void cRunnerAIPrivate::RemoveRunner(cPlayer* runner) {
 // Returns the saved code for this runner, or 0 when none has been assigned.
 int cRunnerAIPrivate::GetUnk4C4(cPlayer* runner) {
     return mUnk4C4[runner->mSlot - 9];
+}
+
+// Computes the runner's per-play value on its first request and returns whether it was set.
+bool cRunnerAIPrivate::HasRunnerPlayValue(cPlayer* runner) {
+    if (!runner)
+        return false;
+    if (!GetUnk4C4(runner))
+        fn_8025F89C(this, runner);
+    return GetUnk4C4(runner) != 0;
+}
+
+// Builds the private field estimates before there are any cached scene actors.
+cRunnerFieldContext::cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner) {
+    mScene = scene;
+    mOwner = owner;
+    mManager = 0;
+    mRunnerAI = 0;
+    mFielder = 0;
+    mBall = 0;
+    fn_80266CC0(this);
+}
+
+// Chooses the fallback lead-tuning entry for the current lead and runner situation.
+int cRunnerFieldContext::Unk802665DC(int lead, int runners, int situation) {
+    if (situation) {
+        if (lead == 1) {
+            switch (runners) {
+                case 0:
+                    return 4;
+                case 1:
+                    return 5;
+            }
+        } else {
+            switch (runners) {
+                case 0:
+                case 1:
+                    return 4;
+                case 2:
+                    return 5;
+            }
+        }
+    } else if (lead == 1) {
+        switch (runners) {
+            case 0:
+                return 2;
+            case 1:
+                return 3;
+        }
+    } else {
+        switch (runners) {
+            case 0:
+                return 1;
+            case 1:
+                return 2;
+            case 2:
+                return 3;
+        }
+    }
+    return 6;
+}
+
+// The field-context hook at the end of the runner assignment update is empty.
+void cRunnerFieldContext::FinishRunnerAssignmentUpdate() {}
+
+// Chooses the runner move for the fielder picked by the distance estimate.
+int cRunnerFieldContext::GetRunnerMoveIdForFielder() {
+    cPlayer* fielder = 0;
+    float estimate;
+    fn_80267458(this, &fielder, &estimate);
+    int move = 12;
+    if (fielder->mSlot == 5)
+        move = 13;
+    return move;
+}
+
+// Whether the selected fielder is close enough to the requested base.
+bool cRunnerFieldContext::IsFielderNearBase(int base, cPlayer** fielder, float distanceSquared) {
+    bool inRange = false;
+    *fielder = GetSelectedFielder(0, 0);
+    if (*fielder) {
+        float fielderDistance = 0.0f;
+        if (fn_80247858(*fielder, &fielderDistance) == base)
+            inRange = fielderDistance < distanceSquared;
+    }
+    return inRange;
+}
+
+// Whether any active runner's movement base is past the base for their field slot.
+bool cRunnerFieldContext::HasRunnerPastSlotBase() {
+    bool advanced = false;
+    int i = 0;
+    do {
+        cPlayer* runner = mScene->GetPlayer(i + 9);
+        if (runner) {
+            cPlayerPart58C& movement = *runner;
+            int base = movement.mInt30;
+            int slotBase = movement.Unk8035E318();
+            advanced = base > slotBase;
+            if (advanced)
+                break;
+        }
+    } while (++i < 4);
+    return advanced;
+}
+
+// Tests horizontal distance against the range around the reference point.
+bool cRunnerFieldContext::Unk8026774C(const COORD3& position, float distance) {
+    float dz = position.z - lbl_805DBA34.z;
+    float dx = position.x - lbl_805DBA34.x;
+    return dx * dx + dz * dz < distance * (distance * 144.0f);
+}
+
+// Scales the runner's speed for the field estimate, using the default for a missing runner.
+float cRunnerFieldContext::GetScaledRunnerSpeed(cPlayer* runner, float scale) {
+    float value = 12000.0f;
+    if (runner) {
+        float speed = runner->Unk80249070();
+        value = speed * scale;
+    }
+    return value;
+}
+
+// Gets the fielder already chosen to play the ball, with optional intercept point and time.
+cPlayer* cRunnerFieldContext::GetSelectedFielder(COORD3* point, float* time) {
+    return fn_801DC1CC(mFielder, point, time);
+}
+
+// Reports the base closest to the chosen fielder when within the allowed range.
+int cRunnerFieldContext::FindFielderBaseInRange(float distance) {
+    int base = -1;
+    cPlayer* fielder = GetSelectedFielder(0, 0);
+    if (fielder) {
+        float distanceSquared;
+        int closest = fn_80247858(fielder, &distanceSquared);
+        if (distanceSquared < (144.0f * distance) * distance)
+            base = closest;
+    }
+    return base;
+}
+
+// Clears all four groups of the runner table. Both callers supply a time that this reset ignores.
+void cRunnerTable::ClearRunnerRecords(float) {
+    for (int i = 0; i < 4; ++i) {
+        mCount[i] = 0;
+        for (int j = 0; j < 6; ++j) {
+            mEntries[i][j].mUnk0 = -1;
+            mEntries[i][j].mUnk8 = 0;
+            mEntries[i][j].mUnk4 = -1.0f;
+        }
+    }
+}
+
+// The post-event hook receives the affected player and has an empty implementation.
+void cRunnerAIPrivate::AfterRunnerEventUpdate(cPlayer*) {}
+
+// Starts the one-second foul-ball phase after an in-flight pitch, or ends play otherwise.
+void cRunnerAIPrivate::SetFoulOrEndPlayPhase(int phase) {
+    if (phase == RUNPHASE_PITCHINAIR) {
+        mEndPitchDelay.Start(1.0f);
+        SetPhase(RUNPHASE_FOULBALL);
+    } else {
+        SetPhase(RUNPHASE_ENDPLAY);
+    }
+    mInjuries.SetPhase(phase);
 }
