@@ -5,6 +5,25 @@
 #include "common/ai/runner/runnerai.h"
 
 #include "common/ai/runner/runneraiprivate.h"
+#include "gamelib/gamelib.h"
+
+extern "C" {
+int fn_80254A34(cPlayerPart58C* movement);
+int fn_8035E630(cRunnerBaseCache* cache, cPlayer* runner);
+int fn_8035E69C(cRunnerBaseCache* cache, int slot);
+}
+
+// Releases the private state allocated for this runner AI.
+cRunnerAI::~cRunnerAI() {
+    delete mPrivate;
+}
+
+// Builds the manager's runner AI with its own private state for this scene.
+cRunnerAI::cRunnerAI(cAIManager* manager, cScene* scene) {
+    mPrivate = new ((cMemHeap*)0) cRunnerAIPrivate(this, manager, scene);
+    mManager = manager;
+    Reset();
+}
 
 // Restores the public runner state before delegating to the private play reset.
 void cRunnerAI::Reset() {
@@ -44,9 +63,91 @@ void cRunnerAI::ClearAssignments() {
     mPrivate->mRunAssignments.Clear();
 }
 
+// Selects the leading runner by field slot, with the live batter-runner as the last choice.
+cPlayer* cRunnerAI::Unk80257B40() {
+    cPlayer* runner = GetScene()->GetPlayer(12);
+    if (runner)
+        return runner;
+    runner = GetScene()->GetPlayer(11);
+    if (runner)
+        return runner;
+    runner = GetScene()->GetPlayer(10);
+    if (runner)
+        return runner;
+    runner = GetScene()->GetCurrentBatter();
+    if (runner && runner->mSlot == 9)
+        return runner;
+    return 0;
+}
+
 // The runner currently selected for baserunning control.
+// Whether the controlled runner has a pending cache entry during a live pitch or play.
+bool cRunnerAI::Unk80257CC0(cPlayer* runner) {
+    if (GetScene()->GetControllerSlot(3) != -1) {
+        int phase = mPrivate->mPhase;
+        bool live = false;
+        if (phase == RUNPHASE_BALLINPLAY || phase == RUNPHASE_WINDUP ||
+            phase == RUNPHASE_PITCHINAIR || phase == RUNPHASE_PICKOFF)
+            live = true;
+        if (live) {
+            cPlayerPart58C& movement = *runner;
+            if (fn_80254A34(&movement)) {
+                if (fn_8035E69C(&mPrivate->mBaseCache, runner->mSlot) != 0)
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Whether the controlled runner is eligible and has a recorded base.
+bool cRunnerAI::Unk80257D68(cPlayer* runner) {
+    if (GetScene()->GetControllerSlot(3) != -1) {
+        cPlayerPart58C& movement = *runner;
+        if (fn_80254A34(&movement)) {
+            if (fn_8035E630(&mPrivate->mBaseCache, runner) != -1)
+                return true;
+        }
+    }
+    return false;
+}
+
 cPlayer* cRunnerAI::GetSelectedRunner() {
     return mPrivate->GetSelectedRunner();
+}
+
+// Gets the next runner in play order, with a field-slot fallback when tracking gives no runner.
+cPlayer* cRunnerAI::Unk80257DFC(cPlayer* runner, bool trackedOnly) {
+    int slot = runner->mSlot;
+    if ((unsigned int)(slot - 9) > 2)
+        return 0;
+
+    cPlayer* next;
+    if (trackedOnly) {
+        next = mPrivate->GetRunnerAhead(slot);
+    } else {
+        next = mPrivate->GetRunnerAhead(slot);
+        while (!next) {
+            ++slot;
+            if ((unsigned int)(slot - 9) > 3)
+                break;
+            next = GetScene()->GetPlayer(slot);
+        }
+    }
+    return next;
+}
+
+// Finds the first current runner whose movement lookup selects the requested base.
+cPlayer* cRunnerAI::Unk80257EA8(int base) {
+    if (base < 0)
+        return 0;
+    int slot = 9;
+    do {
+        cPlayer* runner = GetScene()->GetPlayer(slot);
+        if (runner && runner->Unk80254EA4(0) == base)
+            return runner;
+    } while (++slot <= 12);
+    return 0;
 }
 
 // Rolls the steal delays as the pitcher starts the windup.

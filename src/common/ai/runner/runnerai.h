@@ -1,12 +1,13 @@
 // The baserunning AI allocated by the scene's AI manager. The class name comes from the
 // runnerai.cpp path; the base and the two virtual entries come from its constructor and vtable.
-// In progress: some of the fields and the implementation of the destructor are still unknown.
+// In progress: some of the field roles are still unknown.
 #ifndef RUNNERAI_H
 #define RUNNERAI_H
 
 #include "common/ai/general/aibase.h"
 #include "realcore/realmath.h"
 
+class cAIManager;
 class cPlayer;
 class cRunnerAIPrivate;
 class cScene;
@@ -16,12 +17,13 @@ public:
     cRunnerAIPrivate* mPrivate;   // 0x04 the runner AI state this object owns
     int mUnk8;                   // 0x08 initialized to 1 when the runner AI resets
     int mUnkC;                   // 0x0C cleared on reset
-    char mPad10[4];               // 0x10 layout unused by these methods
+    cAIManager* mManager;        // 0x10 manager passed at construction
     int mUnk14;                  // 0x14 cleared with the reference runner
     cPlayer* mUnk18;             // 0x18 reference player supplied by the fielder
     int mUnk1C;                  // 0x1C cleared before and after reset
     int mUnk20;                  // 0x20 set to -1 on reset
 
+    cRunnerAI(cAIManager* manager, cScene* scene);
     virtual void Update();
     virtual ~cRunnerAI();
 
@@ -58,6 +60,11 @@ public:
     void ClearPlay();
     void GetBasePair(cPlayer* runner, int* current, int* next);
     void RefreshLeadTuning();
+    cPlayer* Unk80257B40();
+    cPlayer* Unk80257DFC(cPlayer* runner, bool trackedOnly);
+    cPlayer* Unk80257EA8(int base);
+    bool Unk80257CC0(cPlayer* runner);
+    bool Unk80257D68(cPlayer* runner);
 };
 
 #endif
