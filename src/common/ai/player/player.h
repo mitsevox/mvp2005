@@ -214,6 +214,8 @@ public:
     void SetReferencePlayer(const cPlayer* player);
     bool HasPitchProfile() const;
     void AdvanceCounter38();
+    void Unk802526D4();
+    void Unk80252A90();
 
     int mInt00;             // 0x00 unknown use
     cPlayer* mPlayer;       // 0x04 the player it belongs to
@@ -387,6 +389,8 @@ public:
     int Unk80255028();
 
     int GetNextBase(bool fromSlot);
+    int IsStateOneOrTwo();
+    void Unk80255058();
     void SetMoveId(int move);
 
     // The base the player's slot stands for (Unk8014E310). An inline, defined in
@@ -650,6 +654,9 @@ public:
     // Unknown (0x8024F048). The linear chooser calls it with 1 and with 0, then the scene, the
     // player's +0x708 and 1, and compares the larger result with 0.8.
     float Unk8024F048(int, cScene* scene, int, int);
+    // Inputs queried by the batter AI when choosing its response.
+    float Unk8024EF40(cScene*, int);
+    float Unk8024F20C(int, cScene*, int, int);
     virtual ~cPlayerPartA0C() {}
 
     cPlayerRecordA0C mRecords[2];   // 0x00
@@ -703,6 +710,27 @@ public:
     void SetFloatB18(float value);
     void AdvanceCounter8D4();
     void AdvanceCounter8E0();
+    bool HasAnimationSelection();
+    bool Unk80243944();
+    bool Unk8024394C();
+    void Unk80244A60(cPlayerActionLink*);
+    float GetRunRate(int mode);
+    float GetFastRunSpeed();
+    float GetSlowRunSpeed();
+    void Unk80249724();
+    void Unk80249750();
+    int IsModeB0CInRange();
+    void Unk80249D64(int enabled);
+    void SetFlagB3C3(int enabled);
+    void ScaleRateB10(float scale);
+    void Unk8024A674(cPlayer*);
+    static int GetAnimationGroup(unsigned int animation);
+
+    float BlendTuningValues(float low, float high, int selector);
+    float GetTuningBlend(int selector);
+    int HasController();
+    int HasNoController();
+    void TracePlayerEvent(const char*, int);
 
     // Unknown steps of Init, named by address until their code is read (0x8024CE90, 0x8024C220,
     // 0x8024C4F0, 0x8024C0D0, 0x8024CC08).

@@ -1,13 +1,16 @@
 // batteraicpu.cpp: cBatterAICPU, the CPU batter, and the batter's tuning record cBatterTunable.
 // Name: EA's path string "/mvp2004/source/common/ai/batter/batteraicpu.cpp" (the asserts'
-// __FILE__). Built inside batter_all.cpp. In progress: only cBatterTunable and cBatterAIUnkE0 are
-// written. cBatterTunable follows the last function with this file's asserts (0x801D6D30) and the
+// __FILE__). Built inside batter_all.cpp. In progress: only parts of the CPU decisions and their
+// tuning and state are written. cBatterTunable follows the last function with this file's asserts (0x801D6D30) and the
 // CPU batter's helpers after it.
 // Its two static members are defined with the object's data, which is not split yet: sClassName
 // (0x8061CBF8, "cBatterTunable") and sNameHash (0x8068C41C), which the object's static initializer
 // sets to HashString("batterai", 0).
 #include "common/ai/batter/batteraicpu.h"
 #include "common/ai/batter/batterai.h"
+#include "common/ai/pitcher/pitcherai.h"
+#include "common/ai/player/player.h"
+#include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
 #include <stdio.h>
 #include <string.h>
@@ -41,6 +44,38 @@ void cBatterAICPU::Unk801D043C()
 int cBatterAICPU::Unk801D0C30()
 {
     return 1;
+}
+
+// Whether the pitcher missed the good portion of the meter.
+int cBatterAICPU::IsPitchAccuracyLow()
+{
+    if (mUnk34->mPitcherAI->IsNotGoodAccuracy())
+        return 1;
+    return 0;
+}
+
+// Whether both components of the pitch target are within the central window.
+bool cBatterAICPU::IsPitchTargetNearCenter()
+{
+    COORD2 target = mUnk34->mPitcherAI->GetTarget();
+    float component = target.x;
+    float x = fabsf(component);
+    component = target.y;
+    float y = fabsf(component);
+    if (x >= 1.0f || !(y < 1.0f))
+        return false;
+    return true;
+}
+
+// Starts the CPU timing state once the pitch prediction reaches its flight window.
+void cBatterAICPU::CheckPitchFlightTime()
+{
+    if (!mUnk38 && mScene->mBall->mUnk38C == 2) {
+        if (mScene->mBall->mFlightTime <= 1.0f / 30.0f || mScene->mBall->mFlightTime >= 0.5f)
+            return;
+        Unk801D04C0();
+        mUnk38 = 1;
+    }
 }
 
 // With mUnk38 and mUnk44.mUnk14 set: flag when mUnk44.mUnk1C is set, otherwise whether
@@ -140,6 +175,27 @@ void cBatterAICPU::Unk801D67CC()
 {
     mUnk44.mUnk0 = 0;
     mUnk44.mUnk8 = 0;
+}
+
+// At or above the secondary threshold, clear the timing decision for this swing.
+void cBatterAICPU::CheckUnkTiming(float primary, float secondary)
+{
+    if (!(secondary >= lbl_8061CBE0))
+        Unk801D6D30(primary, secondary);
+    else
+        Unk801D67CC();
+}
+
+// Gets the two CPU timing inputs; a positive secondary input goes through the threshold check.
+void cBatterAICPU::SelectUnkTiming()
+{
+    float primary = 0.0f;
+    float secondary = 0.0f;
+    Unk801D6A1C(&primary, &secondary);
+    if (!(secondary <= 0.0f))
+        CheckUnkTiming(primary, secondary);
+    else
+        Unk801D6D30(primary, secondary);
 }
 
 // Sets both entries to 88.
@@ -312,6 +368,23 @@ float cBatterTunable::BallSpeedTotal()
     return total;
 }
 
+// Clears the box labels and restores their fixed secondary indices.
+void cBatterAIUnk8::Reset()
+{
+    for (int i = 0; i < 9; i++)
+        mUnk0[i] = -1;
+
+    mUnk24[0] = 5;
+    mUnk24[1] = 1;
+    mUnk24[2] = 7;
+    mUnk24[3] = 3;
+    mUnk24[4] = 0;
+    mUnk24[5] = 4;
+    mUnk24[6] = 6;
+    mUnk24[7] = 2;
+    mUnk24[8] = 8;
+}
+
 // Returns the key of the first entry whose box holds point (x from mUnk48's to mUnk90's, y from
 // mUnk90's to mUnk48's), or -1 when none does.
 int cBatterAIUnk8::Unk801D7998(COORD2 point)
@@ -395,4 +468,34 @@ void cBatterAIUnkE0::Unk801D7FD8()
 void cBatterAIUnkE0::Unk801D801C(int value)
 {
     mUnk4 = value;
+}
+
+// Checks whether the stored destination is ahead of the runner's current slot.
+bool cBatterAIUnkE0::IsRunnerAdvancingBase(cPlayer* runner)
+{
+    cPlayerPart58C& movement = *runner;
+    int base = movement.mTargetBase;
+    if (movement.mInt34 != -1)
+        base = movement.mInt34;
+    return base > Unk8014E310(runner->mSlot);
+}
+
+// Records the batter's selected base for the runner watch.
+void cBatterAIUnkE0::Unk801D865C()
+{
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter)
+        mUnk2C = batter->mTargetBase;
+}
+
+// Checks for an unassigned destination during the active running state.
+int cBatterAIUnkE0::HasNoTargetBase()
+{
+    int result = 0;
+    if (mUnk18 == 1) {
+        cPlayerPart58C& movement = *mScene->GetCurrentBatter();
+        if (movement.mFlag04_2)
+            result = movement.mTargetBase == -1;
+    }
+    return result;
 }
