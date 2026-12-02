@@ -2,7 +2,7 @@
 extern int fn_80395150(char *data, unsigned int channel);
 extern void fn_803958FC(void *data);
 
-/* Bind the packed event database and initialize its sample requests. */
+/* Binds the packed event database and registers its CSIS event callbacks. */
 int SPCH_AddEventDB(char *data, unsigned int channel) {
     int result = 0;
     if (channel < 8) {

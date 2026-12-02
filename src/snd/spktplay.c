@@ -77,7 +77,7 @@ int SNDPKTPLAY_purge(int, int, int) {
     return SNDERR_UNSUPPORTED;
 }
 
-// Stops playback and releases the per-source decoder storage for the slot.
+// Stops playback and releases the per-source packet state for the slot.
 int SNDPKTPLAY_stop(int packetinstancehandle) {
     SNDPACKETCHAN *channel = sndpps.ppc[packetinstancehandle];
     SNDstop(channel->shandle);
