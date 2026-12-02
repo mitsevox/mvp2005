@@ -16,6 +16,7 @@ class cPitcherAIState;
 class cPitcherAIUnk440;
 class cPitcherTunables;
 class cBallActor;
+class cPlayer;
 
 // The debug menu's "Override Pitch Accuracy" setting, and its "Pitch Accuracy", which replaces
 // the pitch's accuracy while the setting is on.
@@ -26,6 +27,7 @@ extern float gPitchAccuracy;
 // Effectiveness".
 extern int gOverridePitchEffectiveness;
 extern float gPitchEffectiveness;
+extern COORD3 gPitchDirection;
 
 // In progress: the classes below are named for where they sit until what they hold is read.
 
@@ -64,6 +66,7 @@ public:
     void SetBounds(COORD2 inner, COORD2 outer, cPitcherAIUnk440* owner);
     cPitcherAIUnkEntry* GetUnk268();
     cPitcherAIUnkEntry* GetUnk29C();
+    int GetEntryIndex(int pitch);
 };
 
 // A member of cPitcherAIState at 0x440 (0x2F4 bytes, vtable 0x80660E00); its constructor is
@@ -82,6 +85,13 @@ public:
     virtual ~cPitcherAIUnk440() {}
 
     void Reset();
+    void Unk8023A7F4();
+    bool Unk802398D4();
+    bool UsesAlternateChoice();
+    void Unk80238ECC(COORD2* target, int* pitch);
+    void Unk80239AE0(int* pitch);
+    void Unk80239040(COORD2* target);
+    void Unk8023A6C8(int pitch);
     int CheckUnk7C(int*);
     float GetUnkZero();
     int CheckUnkAlt();
@@ -92,9 +102,17 @@ public:
 // blocks, then the scene. Its constructor is at 0x8022FF2C.
 class cPitcherAIUnk38 {
 public:
+    // One 0x2C-byte pitch table entry. In progress: the other fields are unmodeled.
+    struct PitchEntry {
+        int mPitch;             // 0x00 pitch code
+        char mPad4[0x28];        // 0x04 remaining entry data
+    };
+
     // Five 0x2C-byte pitch entries start at +0x4 in each side's table.
     struct PitchTable {
-        char mPad0[0x1D0];     // 0x000 layout not yet read
+        char mPad0[4];         // 0x000 layout not yet read
+        PitchEntry mEntries[5]; // 0x004 pitch records
+        char mPadE0[0xF0];     // 0x0E0 layout not yet read
         int mPitchCount;       // 0x1D0
         char mPad1D4[0x24];    // 0x1D4 layout not yet read
 
@@ -103,6 +121,7 @@ public:
         void Reset(cPitcherAIState* state);
         void Update();
         void Refresh(int side);
+        void AppendPitch(const PitchEntry* entry);
     };
 
     cPitcherAIState* mState;    // 0x000
@@ -124,6 +143,7 @@ public:
 
     cPitcherAIUnk734(cScene* scene);
     void Reset();
+    void Unk802361F8(float time, int value);
 };
 
 // The pitcher's state, which cPitcherAI makes and owns (0x73C bytes).
@@ -155,6 +175,13 @@ public:
     cBallActor* GetBall();
     bool IsUnk1COne();
     void RefreshPitcher(int side, bool update);
+    void Unk8023262C(int side, cPlayer* incoming, cPlayer* outgoing);
+    COORD3 GetPitchDirection();
+    bool AllowsPitchLocation(const COORD2*);
+    void PrepareCPUPitch();
+    void Unk8023246C();
+    void Unk802349E8();
+    void Unk80233444();
 
     // The pitch's accuracy, or the debug menu's while its "Override Pitch Accuracy" is on.
     float GetAccuracy() {
@@ -184,9 +211,14 @@ public:
                                 //      through +0xC, so both may belong to a member there
     int mUnk4C[5];              // 0x4C
     int mUnk60;                 // 0x60 0 on reset; other pitcherai.cpp code sets it to 0 or 1
-    char mPad64[0x18];          // 0x64 layout not yet read
-    int mUnk7C;                 // 0x7C
-    char mPad80[4];             // 0x80 layout not yet read
+    int mUnk64;                    // 0x64 cleared when the countdown is started
+    unsigned short mDeliveryCount; // 0x68 advanced by the pitch delivery hook
+    char mPad6A[2];                // 0x6A layout not yet read
+    float mUnk6C;                  // 0x6C set to -1 on the countdown event
+    char mPad70[8];                // 0x70 layout not yet read
+    int mUnk78;                    // 0x78 cleared when the countdown is started
+    int mUnk7C;                    // 0x7C
+    int mUnk80;                    // 0x80 set for the manager event at 0x8017B4A0
 
     cPitcherAI(cAIManager* manager, cScene* scene);
     virtual void Update();
@@ -225,6 +257,23 @@ public:
     void HandleEvent(int event);
     void ClearUnk8();
     void ClearUnkCAndUnk18();
+    void OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing);
+    int Unk80234E44();
+    void UpdateState2();
+    void ResetPitchList();
+    void Unk8023533C();
+    void StartPitchCountdown();
+    void OnEvent8017B4A0(int);
+    void OnReleasePitch(const COORD3&);
+    void NotifyRosterPitchers(int amount, int value, int skipCurrent);
+    void OnEvent8017B6C0(int, int);
+    void Unk8023590C();
+    void RearmPitchCountdown();
+    COORD3 GetPitchDirection();
+    void Unk80235EDC(float time, int value);
+    void Unk80235F7C();
+    void Unk80235FB4();
+    float Unk802354AC();
     float GetAccuracy();
     float GetEffectiveness();
     int GetUnkC();
