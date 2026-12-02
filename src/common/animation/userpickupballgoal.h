@@ -5,6 +5,7 @@
 
 class cPlayer;
 class cPlayerNode618;
+class cBallActor;
 
 // The fielding action's pickup request. In progress: the retail pickup source
 // path and action kind 14 identify the family; fields come from the used offsets.
@@ -16,11 +17,17 @@ public:
     cUserPickupBallGoal* SetFlag23(int enabled);
     int GetPickupGroup(const cPlayerNode618* node);
     bool IsUnkCCZero();
+    int GetRunupSelection(cPlayer* player, cBallActor* ball, bool mode3Or4,
+                         bool option1, bool option2);
     void UpdateTimers();
     float GetRunSpeed(cPlayer* player);
     bool CopyOverrides(const cUserPickupBallGoal* other);
+    float GetPickupDelay(const cPlayer* player);
 
 private:
+    int SelectRunup(cPlayer* player, cBallActor* ball, bool mode3Or4,
+                    bool option1, bool option2);
+
     char mPad00[0x60];          // 0x00: preceding action and pickup data
     int mUnk60;                 // 0x60: mode that disables reuse when set to 1
     char mPad64[4];             // 0x64: other selection state

@@ -92,6 +92,13 @@ bool cUserPickupBallGoal::IsUnkCCZero()
     return mUnkCC == 0;
 }
 
+// Resolves the pickup approach for the player's movement and the live ball.
+int cUserPickupBallGoal::GetRunupSelection(cPlayer* player, cBallActor* ball, bool mode3Or4,
+                                         bool option1, bool option2)
+{
+    return SelectRunup(player, ball, mode3Or4, option1, option2);
+}
+
 // Runs down the pickup intervals once per frame and starts the second when requested.
 void cUserPickupBallGoal::UpdateTimers()
 {
@@ -130,4 +137,12 @@ bool cUserPickupBallGoal::CopyOverrides(const cUserPickupBallGoal* other)
         return true;
     }
     return false;
+}
+
+// Supplies a shorter pickup delay when the player's fielding switch is on.
+float cUserPickupBallGoal::GetPickupDelay(const cPlayer* player)
+{
+    float delay = 1.5f;
+    float specialDelay = 0.8f;
+    return !player->mFlag71C_2000 ? delay : specialDelay;
 }
