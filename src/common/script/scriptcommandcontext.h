@@ -8,9 +8,12 @@ class cScene;
 class cScriptSequenceEntry;
 
 // The retail constructor builds cParsable before installing the sequence table.
-// Only the timing interface is modeled here.
+// In progress. The sequence's playback interface is only partially modeled.
 class cScriptTrackSequence : public cParsable {
 public:
+    cScriptTrackSequence();
+    virtual ~cScriptTrackSequence();
+    virtual void Parse(const char* text, int size);
     float GetRemainingTime(int step, float elapsed);
 
     int mCommandCount;                // Number of entries in the sequence.

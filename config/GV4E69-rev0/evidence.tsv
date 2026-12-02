@@ -11801,3 +11801,95 @@ name	0x8037B548	-	AddEditorAction__9cTunablesPCcT1	inferred	-	-	T3 (E6). The two
 function	0x8037B548	0x8037B584	AddEditorAction__9cTunablesPCcT1	target	exact	exact	Direct calls from 0x80150F20 and 0x80150F34 enter this wrapper. The return at 0x8037B580 precedes the separate AddString entry.
 data	0x8065EB48	0x8065EBA8	_vt.15cLocationObject	target	exact	exact	Existing 0x60-byte table installed by 0x80150E4C, with destructor at +0x0C, name query at +0x1C and factory at +0x2C. Neighboring storage and original table bytes stay in place.
 type	0x8061BE10	-	LocationObject reflection name pointer	target	-	-	T1 (E6). The name query at 0x8016F344 reads this single existing word as a pointer to the cLocationObject string at 0x805C7518.
+type	-	-	cActorScriptConditional	target	-	-	T1 (E6). The getter at 0x8016F3E8 in table 0x8065E968 returns the retail cActorScriptConditional string at 0x805C7958. Constructor 0x80151A48 installs the table, and Create at 0x80151C10 allocates 0x1C.
+name	0x8065E968	-	_vt.23cActorScriptConditional	inferred	-	-	T3 (E6). The existing table installed by 0x80151A48 dispatches the five cTunables hooks and command hooks, including the matching class-string return.
+name	0x80151A48	-	__23cActorScriptConditional	inferred	-	-	T3 (E6). Calls the cTunables constructor and installs the table at 0x8065E968. The factory at 0x80151C10 calls this initializer after allocating 0x1C.
+name	0x8016F38C	-	_._23cActorScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0xC. Destroys the embedded sequence at +0x0C and runs the base destructor.
+name	0x80151AA8	-	Register__23cActorScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x14. Registers OnOdds and OddsValue, the actor command list, and ScriptInfo.
+name	0x8016F3E8	-	GetName__23cActorScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x1C. Returns the class string at 0x805C7958.
+name	0x8016F3F4	-	GetTypeId__23cActorScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x24. Returns the constructor’s 0x323DA6EA tuning identifier.
+name	0x80151C10	-	Create__23cActorScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x2C. Allocates 0x1C through new on gMainHeap and calls the command constructor.
+name	0x80151B48	-	Begin__23cActorScriptConditionalP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x5C. This entry takes context and track, samples the configured odds and may start the embedded sequence.
+type	-	-	cGeneralScriptConditional	target	-	-	T1 (E6). The getter at 0x8016F6C8 in table 0x8065E5A8 returns the retail cGeneralScriptConditional string at 0x805C7D50. Constructor 0x80152CBC installs the table, and Create at 0x801533D8 allocates 0x60.
+name	0x8065E5A8	-	_vt.25cGeneralScriptConditional	inferred	-	-	T3 (E6). The existing table installed by 0x80152CBC dispatches the five cTunables hooks and command hooks, including the matching class-string return.
+name	0x80152CBC	-	__25cGeneralScriptConditional	inferred	-	-	T3 (E6). Calls the cTunables constructor and installs the table at 0x8065E5A8. The factory at 0x801533D8 calls this initializer after allocating 0x60.
+name	0x8016F66C	-	_._25cGeneralScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E5A8 +0xC. Destroys the embedded sequence at +0x50 and runs the base destructor.
+name	0x80152D60	-	Register__25cGeneralScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E5A8 +0x14. Exposes condition groups, the control-track sequence and ScriptInfo.
+name	0x8016F6C8	-	GetName__25cGeneralScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E5A8 +0x1C. Returns the class string at 0x805C7D50.
+name	0x8016F6D4	-	GetTypeId__25cGeneralScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E5A8 +0x24. Returns the constructor’s 0x377EB5AF tuning identifier.
+name	0x801533D8	-	Create__25cGeneralScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E5A8 +0x2C. Allocates 0x60 through new on gMainHeap and calls the command constructor.
+name	0x801530A4	-	Begin__25cGeneralScriptConditionalP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Class table at 0x8065E5A8 +0x5C. This entry checks runtime game and player conditions and may start the embedded sequence on the supplied track.
+type	-	-	cGosubRandom	target	-	-	T1 (E6). The getter at 0x8016F710 in table 0x8065E530 returns the retail cGosubRandom string at 0x805C7F20. Constructor 0x80153408 installs the table, and Create at 0x801536B4 allocates 0x44.
+name	0x8065E530	-	_vt.12cGosubRandom	inferred	-	-	T3 (E6). The existing table installed by 0x80153408 dispatches the five cTunables hooks and command hooks, including the matching class-string return.
+name	0x80153408	-	__12cGosubRandom	inferred	-	-	T3 (E6). Calls the cTunables constructor and installs the table at 0x8065E530. The factory at 0x801536B4 calls this initializer after allocating 0x44.
+name	0x8016F6E0	-	_._12cGosubRandom	inferred	-	-	T3 (E6). Class table at 0x8065E530 +0xC. Restores the base command table and runs the base destructor.
+name	0x8015346C	-	Register__12cGosubRandom	inferred	-	-	T3 (E6). Class table at 0x8065E530 +0x14. Registers eight numbered groups with a flag and a cScript name in each.
+name	0x8016F710	-	GetName__12cGosubRandom	inferred	-	-	T3 (E6). Class table at 0x8065E530 +0x1C. Returns the class string at 0x805C7F20.
+name	0x8016F71C	-	GetTypeId__12cGosubRandom	inferred	-	-	T3 (E6). Class table at 0x8065E530 +0x24. Returns the shared type hash initialized from the class string.
+name	0x801536B4	-	Create__12cGosubRandom	inferred	-	-	T3 (E6). Class table at 0x8065E530 +0x2C. Allocates 0x44 through new on gMainHeap and calls the command constructor.
+name	0x8015355C	-	Begin__12cGosubRandomP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Class table at 0x8065E530 +0x5C. Counts enabled options, selects a script, and writes the pending subroutine hash.
+name	0x8015367C	-	Update__12cGosubRandomP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Class table at 0x8065E530 +0x64. Advances the caller’s track and returns zero while control transfers.
+name	0x80151000	-	__20cScriptTrackSequence	inferred	-	-	T3 (E6). Calls the cParsable constructor at 0x80151014, installs table 0x8065EB20 at 0x80151028 and clears the count and entries. The actor/general condition constructors call it for their embedded sequence.
+name	0x80151048	-	_._20cScriptTrackSequence	inferred	-	-	T3 (E6). Table 0x8065EB20 +0x14 and direct calls from the actor/general condition destructors. Restores the sequence table and releases the command array, then honors the GNU delete flag.
+name	0x80151180	-	Parse__20cScriptTrackSequencePCci	inferred	-	-	T3 (E6). The sequence table 0x8065EB20 +0x0C replaces the cParsable::Parse slot. The body consumes a text pointer and length through the sequence parser.
+type	-	-	lbl_8068B7D4	inferred	-	-	T3 (E6). 0x8016F090 calls HashString on the cGosubRandom string at 0x805C7F20 and 0x8016F09C stores the result. 0x80153420 and 0x8016F720 read it as the command type ID.
+field	-	-	cActorScriptConditional::mOnOdds	inferred	-	-	T3 (E6). +0x4. 0x80151AC8 passes its address to AddBool and 0x80151B60 tests the four-byte value.
+field	-	-	cActorScriptConditional::mOddsValue	inferred	-	-	T3 (E6). +0x8. 0x80151AE0 passes its address to AddFloat and 0x80151BD4 loads it as a float.
+field	-	-	cActorScriptConditional::mSequence	inferred	-	-	T3 (E6). +0xC. 0x80151A6C passes its address to the sequence constructor and 0x80151BF4 passes it to StartTrackSequence.
+field	-	-	cGeneralScriptConditional::mOnOdds	inferred	-	-	T3 (E6). 0x80152D98 computes +0x4 for AddBool OnOdds. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mOddsValue	inferred	-	-	T3 (E6). 0x80152DB8 computes +0x8 for AddFloat OddsValue. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mOnHandedness	inferred	-	-	T3 (E6). 0x80152E08 computes +0xC for AddBool OnHandedness. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mHand	inferred	-	-	T3 (E6). 0x80152E28 computes +0x10 for AddEnum Hand. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mHandActor	inferred	-	-	T3 (E6). 0x80152E38 computes +0x14 for AddEnum HandActor. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mOnPos	inferred	-	-	T3 (E6). 0x80152E6C computes +0x18 for AddBool OnPos. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mOnHitDest	inferred	-	-	T3 (E6). 0x80152E8C computes +0x1C for AddBool OnHitDest. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mPosActor	inferred	-	-	T3 (E6). 0x80152EA8 computes +0x20 for AddEnum PosActor. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mPos	inferred	-	-	T3 (E6). 0x80152EBC computes +0x24 for AddEnum Pos. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mOnStarLevel	inferred	-	-	T3 (E6). 0x80152EF8 computes +0x28 for AddBool OnStarLevel. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mStarLevelActor	inferred	-	-	T3 (E6). 0x80152F14 computes +0x2C for AddEnum StarLevelActor. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mIsStar	inferred	-	-	T3 (E6). 0x80152F20 computes +0x30 for AddBool IsStar. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mOnStarHead	inferred	-	-	T3 (E6). 0x80152F60 computes +0x34 for AddBool OnStarHead. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mStarHeadActor	inferred	-	-	T3 (E6). 0x80152F7C computes +0x38 for AddEnum StarHeadlActor. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mIsStarHead	inferred	-	-	T3 (E6). 0x80152F88 computes +0x3C for AddBool IsStarHead. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mOnDugout	inferred	-	-	T3 (E6). 0x80152FC4 computes +0x40 for AddBool OnDugout. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mIsHomeDugout	inferred	-	-	T3 (E6). 0x80152FD8 computes +0x44 for AddBool IsHomeDugout. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mOnOffensiveController	inferred	-	-	T3 (E6). 0x8015301C computes +0x48 for AddBool OnOffensiveController. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mIsHuman	inferred	-	-	T3 (E6). 0x80153028 computes +0x4C for AddBool IsHuman. The constructor at 0x80152CBC initializes the member.
+field	-	-	cGeneralScriptConditional::mSequence	inferred	-	-	T3 (E6). 0x80153068 computes +0x50 for AddParsable funclist. The constructor at 0x80152CBC initializes the member.
+type	-	-	cGosubRandom::ScriptOption	inferred	-	-	T3 (E6). Local descriptive name for the repeated eight-byte option record. 0x80153444–0x80153450 clear both words and advance by 8 for eight iterations. Register uses the same stride.
+field	-	-	cGosubRandom::mOptions	inferred	-	-	T3 (E6). The 0x8015343C constructor takes its base at +0x04 and 0x80153440–0x80153450 initialize eight consecutive 8-byte records.
+field	-	-	cGosubRandom::ScriptOption::mEnabled	inferred	-	-	T3 (E6). 0x801534E4 passes the first word to AddBool for UseScript%d, and 0x80153594 tests it as a 32-bit value.
+field	-	-	cGosubRandom::ScriptOption::mScript	inferred	-	-	T3 (E6). 0x80153514 passes +0x04 to AddHash for ScriptName%d. 0x8015365C–0x80153664 retrieve that hash for the executor.
+source-form	0x80152CBC	0x80152D60	cGeneralScriptConditional constructor body in src/common/script/scriptconditions.cpp	inferred	-	-	Body assignments model defaults applied after construction of the embedded sequence. A member-initializer list moved the sequence call after the defaults. Clearing the selection value before its actor selector follows the adjacent retail stores at 0x80152D20/0x80152D24. Declaration-order assignment reverses those stores.
+source-form	0x80151A48	0x80151AA8	cActorScriptConditional constructor body in src/common/script/scriptconditions.cpp	inferred	-	-	Body assignments apply the odds defaults after construction of the nested sequence. A member-initializer list scheduled those stores before the sequence constructor, unlike the call at 0x80151A78 followed by stores at 0x80151A8C/0x80151A90.
+source-form	0x80153408	0x8015346C	cGosubRandom default option construction in src/common/script/scriptconditions.h	inferred	-	-	A default constructor gives each option an initially disabled state and empty script hash. An index loop used indexed stores. A pointer loop added a range guard and stored the enable word first. The option constructor expressed as a member-initializer list uses the retail counted construction loop with the hash store before the enable store at 0x80153444/0x80153448.
+unit-anchor	-	-	/mvp2004/source/common/script/actorscriptconditional.cpp	target	-	-	T1 (E1). The retail Random call at 0x80151BA4 takes this exact path at 0x805C79A0. The maintained condition implementations compile within the existing script_all text extent.
+unit-anchor	-	-	/mvp2004/source/common/script/gosubrandom.cpp	target	-	-	T1 (E1). The retail Random call at 0x801535CC takes this exact path at 0x805C7F58. The maintained condition implementations compile within the existing script_all text extent.
+function	0x80151000	0x80151048	__20cScriptTrackSequence	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80151048	0x801510A8	_._20cScriptTrackSequence	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80151180	0x801513C4	Parse__20cScriptTrackSequencePCci	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80151A48	0x80151AA8	__23cActorScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80151AA8	0x80151B48	Register__23cActorScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80151B48	0x80151C10	Begin__23cActorScriptConditionalP21cScriptCommandContextifff	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80151C10	0x80151C40	Create__23cActorScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80152CBC	0x80152D60	__25cGeneralScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80152D60	0x801530A4	Register__25cGeneralScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x801530A4	0x801533D8	Begin__25cGeneralScriptConditionalP21cScriptCommandContextifff	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x801533D8	0x80153408	Create__25cGeneralScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x80153408	0x8015346C	__12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8015346C	0x8015355C	Register__12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8015355C	0x8015367C	Begin__12cGosubRandomP21cScriptCommandContextifff	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8015367C	0x801536B4	Update__12cGosubRandomP21cScriptCommandContextifff	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x801536B4	0x801536E4	Create__12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F38C	0x8016F3E8	_._23cActorScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F3E8	0x8016F3F4	GetName__23cActorScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F3F4	0x8016F400	GetTypeId__23cActorScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F66C	0x8016F6C8	_._25cGeneralScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F6C8	0x8016F6D4	GetName__25cGeneralScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F6D4	0x8016F6E0	GetTypeId__25cGeneralScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F6E0	0x8016F710	_._12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F710	0x8016F71C	GetName__12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+function	0x8016F71C	0x8016F728	GetTypeId__12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+data	0x8065E530	0x8065E5A8	_vt.12cGosubRandom	target	exact	exact	Existing 0x78-byte virtual table and all address words retain their storage and extent.
+data	0x8065E5A8	0x8065E620	_vt.25cGeneralScriptConditional	target	exact	exact	Existing 0x78-byte virtual table and all address words retain their storage and extent.
+data	0x8065E968	0x8065E9E0	_vt.23cActorScriptConditional	target	exact	exact	Existing 0x78-byte virtual table and all address words retain their storage and extent.
