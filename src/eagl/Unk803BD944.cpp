@@ -1,0 +1,186 @@
+// The EAGLAnim pool and animation-directory routines in the existing retail text range.
+#include "eagl/eaglanim.h"
+
+#include <string.h>
+
+extern "C" {
+extern EAGLAnim::MemoryPoolManager* lbl_80626DD0;
+extern unsigned short lbl_80626DD4[26];
+extern char* lbl_80626E08; // Pool base.
+extern char* lbl_80626E0C; // Next unallocated byte.
+extern unsigned int lbl_80626E10; // Reserved bytes.
+extern unsigned short lbl_80626E14; // Cleared when the pool is initialized.
+extern EAGLAnim::FreeBlock* lbl_80626E18[26]; // Type-specific free lists.
+extern EAGLAnim::FreeBlock* lbl_80626E80[256]; // Size-bucket free lists.
+}
+
+namespace EAGLAnim {
+
+// Releasing the manager itself leaves the shared pool to CleanupAux.
+MemoryPoolManager::~MemoryPoolManager() {
+}
+
+// Bytes already carved out of the pool, including blocks on the free lists.
+unsigned int MemoryPoolManager::GetUsedPoolSizeAux() {
+    return lbl_80626E0C - lbl_80626E08;
+}
+
+// Reports capacity that has not yet been carved out of the pool.
+unsigned int MemoryPoolManager::GetFreePoolSizeAux() {
+    return lbl_80626E10 - lbl_80626DD0->GetUsedPoolSizeAux();
+}
+
+// Allocates a channel from the free list for its kind or carves a new slot.
+void* MemoryPoolManager::NewBlockByIdxAux(unsigned short index) {
+    FreeBlock* block = lbl_80626E18[index];
+    if (block == 0) {
+        ((FreeBlock*)lbl_80626E0C)->next = 0;
+        lbl_80626E18[index] = (FreeBlock*)lbl_80626E0C;
+        lbl_80626E0C += lbl_80626DD4[index];
+        block = lbl_80626E18[index];
+    }
+    lbl_80626E18[index] = block->next;
+    return block;
+}
+
+// Reuses a size-bucket block or reserves a new block with its bucket in the preceding word.
+void* MemoryPoolManager::NewBlockAux(unsigned int size) {
+    unsigned char index = size >> 4;
+    FreeBlock* block = lbl_80626E80[index];
+    if (block != 0) {
+        lbl_80626E80[index] = block->next;
+    } else {
+        *(unsigned int*)lbl_80626E0C = index;
+        block = (FreeBlock*)(lbl_80626E0C + sizeof(unsigned int));
+        lbl_80626E0C += ((index + 1) << 4) + sizeof(unsigned int);
+    }
+    return block;
+}
+
+// Rewinds the allocation cursor and discards both sets of recycled blocks.
+void MemoryPoolManager::ResetPoolAux() {
+    lbl_80626E0C = lbl_80626E08;
+    for (int i = 255; i >= 0; i--) {
+        lbl_80626E80[i] = 0;
+    }
+    for (int i = 25; i >= 0; i--) {
+        lbl_80626E18[i] = 0;
+    }
+}
+
+// Reserves the shared animation pool and initializes its allocation state.
+void MemoryPoolManager::InitAux(unsigned int size) {
+    lbl_80626E10 = size;
+    lbl_80626E08 = (char*)EAGLInternal::EAGLMalloc(size, "EAGLAnim Memory Pool");
+    lbl_80626E14 = 0;
+    lbl_80626DD0->ResetPoolAux();
+}
+
+// Returns the pool's original allocation to EAGL.
+void MemoryPoolManager::CleanupAux() {
+    EAGLInternal::EAGLFree(lbl_80626E08, lbl_80626E10);
+}
+
+// Recycles a channel into the free list for its allocation kind.
+void MemoryPoolManager::FreeBlockByIdxAux(unsigned short index, void* block) {
+    FreeBlock* freeBlock = (FreeBlock*)block;
+    freeBlock->next = lbl_80626E18[index];
+    lbl_80626E18[index] = freeBlock;
+}
+
+// The size bucket is stored immediately before the data returned to the caller.
+void MemoryPoolManager::FreeBlockAux(void* block) {
+    unsigned int index = ((unsigned int*)block)[-1];
+    FreeBlock* freeBlock = (FreeBlock*)block;
+    freeBlock->next = lbl_80626E80[index];
+    lbl_80626E80[index] = freeBlock;
+}
+
+// An animation mask starts uniformly enabled or disabled.
+BoneMask::BoneMask(bool enabled) {
+    SetAll(enabled);
+}
+
+// Selects or excludes the entire skeleton.
+void BoneMask::SetAll(bool enabled) {
+    if (enabled) {
+        memset(mBits, 0xFF, sizeof(mBits));
+    } else {
+        memset(mBits, 0, sizeof(mBits));
+    }
+}
+
+// Changes the selection for one bone without disturbing its neighbors.
+void BoneMask::SetBone(int bone, bool enabled) {
+    if (enabled) {
+        mBits[bone >> 5] |= 1U << (bone & 31);
+    } else {
+        mBits[bone >> 5] &= ~(1U << (bone & 31));
+    }
+}
+
+// Gives each map its channel-specific initialization during bank load.
+void AnimBank::Constructor(void* data, EAGL::DynamicLoader*, const char*) {
+    AnimBank* bank = (AnimBank*)data;
+    for (int i = bank->mNumAnims - 1; i >= 0; --i) {
+        lbl_80626DD0->InitAnimMemoryMapAux(bank->mAnims[i]);
+    }
+}
+
+// Loaded banks need no separate destructor work.
+void AnimBank::Destructor(void*) {
+}
+
+// Looks up an animation by name and returns -1 when the bank has no entry.
+int AnimBank::GetAnimIndex(const char* name) {
+    int low = 0;
+    int high = mNumAnims - 1;
+    while (low <= high) {
+        int middle = (low + high) >> 1;
+        int comparison = strcmp(name, mAnimNames[middle]);
+        if (comparison > 0) {
+            low = middle + 1;
+        } else if (comparison < 0) {
+            high = middle - 1;
+        } else {
+            return middle;
+        }
+    }
+    return -1;
+}
+
+// Initializes the child maps before the compound channel can play.
+void CompoundChannel::InitAnimMemoryMap(AnimMemoryMap*) {
+    for (int i = mNumChildren - 1; i >= 0; --i) {
+        lbl_80626DD0->InitAnimMemoryMapAux(mChildren[i]);
+    }
+}
+
+// Finds the optional entry for this key in the sorted trailing table.
+inline const AttributeBlock::Entry* AttributeBlock::FindAttribute(AttributeId id) const {
+    int low = 0;
+    int high = mNumEntries - 1;
+    while (low <= high) {
+        int middle = (low + high) >> 1;
+        if (id.value > mEntries[middle].id.value) {
+            low = middle + 1;
+        } else if (id.value < mEntries[middle].id.value) {
+            high = middle - 1;
+        } else {
+            return &mEntries[middle];
+        }
+    }
+    return 0;
+}
+
+// Updates the caller's result only when the block contains the requested attribute.
+bool AttributeBlock::GetAttribute(AttributeId id, void*& value) const {
+    const Entry* entry = FindAttribute(id);
+    if (entry != 0) {
+        value = entry->value;
+        return true;
+    }
+    return false;
+}
+
+} // namespace EAGLAnim
