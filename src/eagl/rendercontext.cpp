@@ -30,6 +30,10 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
+// Separate diagnostic levels for the target extension and its screen settings.
+VerbosityControl RenderContextExtensionBase::sVerbosityControl(4);
+VerbosityControl RenderContextExtension::sVerbosityControl(3);
+
 // Shares an extension and private state between screen and texture targets.
 RenderContextBase::RenderContextBase(DerivedContextType objectType,
                                      RenderContextExtensionBase& extension,
