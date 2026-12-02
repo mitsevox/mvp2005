@@ -6,6 +6,18 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include <math.h>
+
+extern "C" unsigned int lbl_8068BEAC;
+extern "C" cBallTunables* lbl_8068BF0C;
+
+// Reloads ball tuning and prepares the flight model for the scene.
+void cBallActor::LoadSceneTuning()
+{
+    lbl_8068BF0C = cBallTunables::Find(lbl_8068BEAC);
+    mFlight->InitSceneFlight();
+    mUnk4B0 = 0.0f;
+}
 
 // Advances motion one frame through the animation client's update slot.
 void cBallActor::ClientSlot5()
@@ -91,6 +103,15 @@ COORD3 cBallActor::Unk80189618(float time)
     return mFlight->SampleVelocity(time);
 }
 
+// The held ball uses its saved pose state instead of looking forward along the flight model.
+int cBallActor::GetPoseStateAtOffset(float time)
+{
+    if (mAttachedPlayer)
+        return mPoseState;
+    time += mFlightTime;
+    return mFlight->GetPoseState(time);
+}
+
 // Returns the final stored entry's scalar with the actor's offset, or -1 without a track.
 float cBallActor::GetUnkTrackTotal()
 {
@@ -160,6 +181,19 @@ bool cBallActor::Unk8018AD2C()
     if (mScene->mMode != 0)
         return true;
     return mUnk4C4 == 1;
+}
+
+// Tests the distance on the ground from a fielding lineup player to the given point.
+int cBallActor::IsLineupPlayerInRange(int index, const COORD3* position, float radius)
+{
+    cPlayer* player = mScene->GetLineupPlayer(4, index);
+    if (player) {
+        float distanceSquared = (position->x - player->mPosition.x) * (position->x - player->mPosition.x)
+                              + (position->z - player->mPosition.z) * (position->z - player->mPosition.z);
+        if (distanceSquared <= (12.0f * radius) * (12.0f * radius))
+            return 1;
+    }
+    return 0;
 }
 
 // Returns the saved state flag in bit 22.
@@ -266,10 +300,35 @@ const cBallFlightEntry* cBallActor::FindPreviousEvent(float time)
     return mFlight->FindPreviousEvent(time);
 }
 
+// Selects one of nine zones, mirroring the horizontal coordinate when requested.
+int cBallActor::GetZoneIndex(int flip, const COORD2* point)
+{
+    int zone[] = {1, 0, 2, 4, 3, 5, 7, 6, 8};
+    COORD2 location = mZonePoint;
+    if (point)
+        location = *point;
+    float x = location.x;
+    int column = 1;
+    int row = 1;
+    if (flip)
+        x = -x;
+    float y = location.y;
+    const float high = 0.5f;
+    if (!(x >= -0.5f))
+        column = 0;
+    else if (!(x <= high))
+        column = 2;
+    if (!(y >= -0.5f))
+        row = 0;
+    else if (!(y <= high))
+        row = 2;
+    return zone[row * 3 + column];
+}
+
 // Whether the stored two-dimensional location falls in one of four selected zones.
 bool cBallActor::HasUnkZoneKind()
 {
-    int zone = Unk8018CE28(0, 0);
+    int zone = GetZoneIndex(0, 0);
     bool selected = false;
     if (zone == 1 || zone == 2 || zone == 7 || zone == 8)
         selected = true;
@@ -279,6 +338,24 @@ bool cBallActor::HasUnkZoneKind()
 // The per-step call before attachment handling has no work in this build.
 void cBallActor::Unk8018D254()
 {
+}
+
+// Selects the earliest positive time among the five event kinds of interest.
+float cBallActor::GetFirstSelectedEventTime(int* kind)
+{
+    float earliest = -1.0f;
+    if (kind)
+        *kind = 0;
+    int kinds[] = {11, 10, 3, 4, 12};
+    for (int i = 0; i < 5; ++i) {
+        float time = FindNextEventTime(0.0f, kinds[i]);
+        if (!(time <= 0.0f) && (earliest < 0.0f || !(time >= earliest))) {
+            if (kind)
+                *kind = kinds[i];
+            earliest = time;
+        }
+    }
+    return earliest;
 }
 
 // Updates placement and leaves the world matrix to be rebuilt on the next use.
@@ -291,6 +368,19 @@ void cBallActor::SetPosition(const COORD3& position)
 void cBallActor::SetPosition(float x, float y, float z)
 {
     cSceneObject::SetPosition(x, y, z);
+}
+
+// Dispatches play events for the scene's active ball while its event flag is set.
+void cBallActor::UpdatePrimaryBallEvents()
+{
+    cBallActor* ball = mScene->mBall;
+    if (ball == this && (ball->mFlags & (1u << 24))) {
+        ball->Unk8018ED00();
+        ball->Unk8018EB14();
+        ball->Unk8018EA18();
+        if (ball->mScene->mMode)
+            ball->Unk8018E8C4();
+    }
 }
 
 // Runs the ball update for scene mode 7 only.
@@ -383,6 +473,28 @@ int cBallActor::FindPlaneCrossing(const GeomPlane& plane, COORD3& position, floa
 void cBallActor::ClearUnkBF8()
 {
     mUnkBF8 = 0;
+}
+
+// Writing a sample discards any later samples for the same playback track.
+void cBallActor::RecordPlaybackSample(const COORD3* position, float time, const COORD3* detail,
+                                     int mode, int flag)
+{
+    int index = mUnkBF8;
+    for (int i = 0; i < mUnkBF8; ++i) {
+        float sampleTime = mPlaybackSamples[i].mTime;
+        if (!(time >= sampleTime)) {
+            index = i;
+            break;
+        }
+    }
+    if (index < 50) {
+        mPlaybackSamples[index].mTime = time;
+        mPlaybackSamples[index].mPosition = *position;
+        mPlaybackSamples[index].mUnk10 = *detail;
+        mPlaybackSamples[index].mFlag = flag;
+        mPlaybackSamples[index].mMode = mode;
+        mUnkBF8 = index + 1;
+    }
 }
 
 // Updates the current prediction and advances its time by one frame.
@@ -589,6 +701,41 @@ float cBallState::FindPreviousEventTime(float time, int kind)
     return -1.0f;
 }
 
+// Keeps the flight events in time order while room is available in the prediction table.
+void cBallState::InsertEvent(const cBallFlightEntry& event)
+{
+    if (mEntries == 0)
+        return;
+    float time = event.mTime;
+    if (mEventCount >= 100)
+        return;
+
+    int index = -1;
+    if (mEventCount == 0 || !(time < mEntries[mEventCount - 1].mTime)) {
+        index = mEventCount;
+    } else {
+        for (int i = 0; i < mEventCount; ++i) {
+            if (!(time >= mEntries[i].mTime)) {
+                index = i;
+                break;
+            }
+        }
+    }
+    if (index != -1) {
+        for (int i = mEventCount; i > index; --i)
+            mEntries[i] = mEntries[i - 1];
+        mEntries[index] = event;
+        ++mEventCount;
+    }
+}
+
+// Records the position and pose state at a flight event.
+void cBallState::RecordPoseEvent(const cBallPose& pose, int kind, float time)
+{
+    cBallFlightEntry event(pose, kind, time);
+    InsertEvent(event);
+}
+
 cBallFlight::cBallFlight(cAnimActor* actor, int mode)
     : mActor(actor),
       mUnk28(mode ? 2.0f : 0.5f),
@@ -653,6 +800,63 @@ int cBallFlight::IsWithinLimit(float t)
     if (d <= mUnk2C && !mUnk58.mUnk70)
         return 1;
     return 0;
+}
+
+// Gives the ring-buffer sample and optional fractional frame for a prediction time.
+int cBallFlight::FindSampleIndex(float time, float* blend)
+{
+    time -= mUnk44;
+    if (!(time >= 0.0f)) {
+        if (blend)
+            *blend = 0.0f;
+        return mUnk50;
+    }
+    if (!(time <= mUnk48 - mUnk44)) {
+        if (blend)
+            *blend = 0.0f;
+        int index = mUnk54 - 1;
+        if (index < 0)
+            index = mSampleCapacity - 1;
+        return index;
+    }
+    float wholeFrames = floor(time * 60.0f);
+    if (blend)
+        *blend = time * 60.0f - wholeFrames;
+    return ((int)wholeFrames + mUnk50) % mSampleCapacity;
+}
+
+// Gets two poses around the time. At the last sample both outputs use that pose.
+float cBallFlight::GetSamplePair(cBallPose& from, cBallPose& to, float time)
+{
+    float blend;
+    int index = FindSampleIndex(time, &blend);
+    int next = (index + 1) % mSampleCapacity;
+    if (next == mUnk54)
+        next = index;
+    from = mUnkAB0[index];
+    to = mUnkAB0[next];
+    return blend;
+}
+
+// Interpolates the predicted position between the adjacent sampled poses.
+COORD3 cBallFlight::SamplePosition(float time)
+{
+    cBallPose from;
+    cBallPose to;
+    float blend = GetSamplePair(from, to, time);
+    COORD3 displacement;
+    displacement.x = to.mPosition.x - from.mPosition.x;
+    displacement.y = to.mPosition.y - from.mPosition.y;
+    displacement.z = to.mPosition.z - from.mPosition.z;
+    COORD3 step;
+    step.x = displacement.x * blend;
+    step.y = displacement.y * blend;
+    step.z = displacement.z * blend;
+    COORD3 result;
+    result.x = from.mPosition.x + step.x;
+    result.y = from.mPosition.y + step.y;
+    result.z = from.mPosition.z + step.z;
+    return result;
 }
 
 int cBallState::IsRunning()

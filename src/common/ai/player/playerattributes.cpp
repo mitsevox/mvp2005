@@ -8,6 +8,10 @@
 #include "common/ai/batter/batterai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
+#include "common/spline.h"
+
+extern const char* lbl_8061D5FC;
+extern cSpline lbl_8068CD00;
 
 extern const float lbl_8061DC50;
 
@@ -91,6 +95,52 @@ int Unk8024F5CC(int rating)
         rating = 15;
     }
     return lbl_8061D4DC[rating];
+}
+
+// Installs the stock throw-meter tuning record.
+cThrowMeterTunables::cThrowMeterTunables() : cTunables(0x4DACE415)
+{
+}
+
+// The shared error curve outlives individual tuning records.
+cThrowMeterTunables::~cThrowMeterTunables()
+{
+}
+
+// Registers the error curve over the normalized throw-meter time and error ranges.
+void cThrowMeterTunables::Register()
+{
+    SetTag("ai");
+    AddParsable("splinedata", "Error_Spline", &lbl_8068CD00, "Time,0,1,Error,0,1");
+}
+
+// Uses the name the game looks up for the shared throw settings.
+const char* cThrowMeterTunables::GetName()
+{
+    return lbl_8061D5FC;
+}
+
+// Identifies records for the throw meter in the tuning list.
+unsigned int cThrowMeterTunables::GetTypeId()
+{
+    return 0x4DACE415;
+}
+
+// Allocates a throw-meter record from the game's main heap.
+cTunables* cThrowMeterTunables::Create()
+{
+    return new (gMainHeap) cThrowMeterTunables;
+}
+
+// The throw meter has no extra work for this tuning hook.
+void cThrowMeterTunables::Slot8()
+{
+}
+
+// Discards the throw-meter error curve when the game resets its tuning.
+void ResetThrowErrorSpline()
+{
+    lbl_8068CD00.Clear();
 }
 
 cRunnerWatch::cRunnerWatch(cPlayer* player) : mPlayer(player)

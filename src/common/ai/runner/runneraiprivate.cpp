@@ -16,7 +16,6 @@ void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 void fn_80266CC0(cRunnerFieldContext* context);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
-int fn_80247858(cPlayer* fielder, float* distanceSquared);
 int fn_80266784(cRunnerFieldContext* context);
 int fn_80267B74(cRunnerFieldContext* context);
 void fn_8035E604(cRunnerBaseCache* cache);
@@ -630,7 +629,7 @@ bool cRunnerFieldContext::IsFielderNearBase(int base, cPlayer** fielder, float d
     *fielder = GetSelectedFielder(0, 0);
     if (*fielder) {
         float fielderDistance = 0.0f;
-        if (fn_80247858(*fielder, &fielderDistance) == base)
+        if ((*fielder)->GetNearestBase(&fielderDistance) == base)
             inRange = fielderDistance < distanceSquared;
     }
     return inRange;
@@ -682,7 +681,7 @@ int cRunnerFieldContext::FindFielderBaseInRange(float distance) {
     cPlayer* fielder = GetSelectedFielder(0, 0);
     if (fielder) {
         float distanceSquared;
-        int closest = fn_80247858(fielder, &distanceSquared);
+        int closest = fielder->GetNearestBase(&distanceSquared);
         if (distanceSquared < (144.0f * distance) * distance)
             base = closest;
     }
