@@ -52,8 +52,8 @@ protected:
     void AddEnum(const char* name, int* value, const char* choices, const char*);
     // Registers writable text with its length limit, or a companion string with no storage.
     void AddString(const char* name, char* value, int maxLength, const char*);
-    // Registers a reference hashed by name in the named tuning type.
-    void AddHash(const char* name, unsigned int* value, const char* typeName);
+    // Registers a reference hashed by name, with a comma-separated list of accepted tuning types.
+    void AddHash(const char* name, unsigned int* value, const char* typeNames);
     // Adds a member that holds a choice's name hash, such as an animation event or bone name.
     void AddHashEnum(const char* name, unsigned int* value, const char* choices);
     // Adds a member that reads itself from text (cParsable). kind is the kind of text it reads
