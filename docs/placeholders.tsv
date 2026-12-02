@@ -431,6 +431,7 @@ symbol	Slot8__9cTunables	0x8037D758
 symbol	Slot9__9cTunables	0x8037D75C
 symbol	Slot10__9cTunables	0x8037D760
 symbol	Unk803814A4__8cLibNodefii	0x803814A4
+symbol	Slot10__15cAnimationEvent	0x8038B820
 symbol	ChooserSlot12__8cChooserP7cChoiceP14cChooseContexti	0x8038B860
 symbol	ChooserSlot14__8cChooserP7cChoiceP14cChooseContext	0x8038B868
 symbol	ChooserSlot15__8cChooser	0x8038B89C
