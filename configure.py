@@ -783,8 +783,13 @@ config.libs = [
         "realmath",
         [
             Object(NonMatching, "realcore/realmath/fixdmult.cpp"),
+            Object(NonMatching, "realcore/realmath/mat4bld.cpp"),
             Object(NonMatching, "realcore/realmath/mat4math.cpp"),
+            Object(NonMatching, "realcore/realmath/random.cpp"),
+            Object(NonMatching, "realcore/realmath/rmtrigfl.cpp"),
+            Object(NonMatching, "realcore/realmath/rmv3arit.cpp"),
             Object(NonMatching, "realcore/realmath/rmv3flot.cpp"),
+            Object(NonMatching, "realcore/realmath/rmv3math.cpp"),
         ],
     ),
     RealcoreLib(
