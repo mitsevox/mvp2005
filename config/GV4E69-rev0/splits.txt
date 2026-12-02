@@ -576,6 +576,12 @@ realcore/realmem/memunused.cpp:
 realmemcard/gc_interface.cpp:
 	.text       start:0x803EE8F8 end:0x803F00FC
 
+realmemcard/gc_public.cpp:
+	.text       start:0x803F00FC end:0x803F13A0
+
+realmemcard/interfaceimp.cpp:
+	.text       start:0x803F6754 end:0x803F6AD8
+
 realmemcard/locale.cpp:
 	.text       start:0x803F6AD8 end:0x803F6F48
 
@@ -594,14 +600,26 @@ realcore/realfile/filesys.cpp:
 realcore/realfile/filesysopts.cpp:
 	.text       start:0x803FACFC end:0x803FAE94
 
+realcore/realfile/hlafile.cpp:
+	.text       start:0x803FAE94 end:0x803FB954
+
+realcore/realfile/hlsfile.cpp:
+	.text       start:0x803FB954 end:0x803FC064
+
 realcore/realfile/loadpack.cpp:
 	.text       start:0x803FC064 end:0x803FC190
 
 realcore/realfile/stream.cpp:
 	.text       start:0x803FCCCC end:0x803FEA38
 
+realcore/realfile/syncfile.cpp:
+	.text       start:0x803FEA38 end:0x803FEE70
+
 realcore/realfile/filedev.cpp:
 	.text       start:0x803FEE70 end:0x803FF850
+
+realcore/realsystem/inittmr.cpp:
+	.text       start:0x803FF850 end:0x803FFA60
 
 realcore/realsystem/memcopy.cpp:
 	.text       start:0x803FFA60 end:0x803FFC58
