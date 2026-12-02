@@ -4,6 +4,7 @@
 #include "eagl/rendercontext.h"
 #include "eagl/state.h"
 #include "eagl/viewport.h"
+#include "realgraph/realshape/shape.h"
 
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/gx/GXLighting.h>
@@ -14,6 +15,7 @@
 #include <dolphin/gx/GXVert.h>
 #include <dolphin/mtx.h>
 
+extern "C" void* MEM_alloc(const char* name, int size, int memtype);
 extern "C" int MEM_free(void* pointer);
 
 namespace EAGL {
@@ -27,6 +29,28 @@ GeoPrimState gFontState;
 } // namespace EAGL
 
 using namespace EAGL;
+
+static FontFormat textureFormats[] = {
+    {GX_TF_I4, GSH_L_4},
+    {GX_TF_I8, GSH_L_8},
+    {GX_TF_IA4, GSH_AL_44},
+    {GX_TF_IA8, GSH_AL_88},
+    {GX_TF_RGB565, GSH_5A3},
+    {GX_TF_RGB5A3, GSH_RGB_565},
+    {GX_TF_RGBA8, GSH_ARGB_8888},
+    {GX_TF_CMPR, GSH_DXT1},
+};
+
+static FontFormat clutFormats[] = {
+    {GX_TL_IA8, GSH_CLUT_AL_88},
+    {GX_TL_RGB565, GSH_CLUT_RGB_565},
+    {GX_TL_RGB5A3, GSH_CLUT_5A3},
+};
+
+static FontFormat indexedTextureFormats[] = {
+    {GX_TF_C4, GSH_P_4},
+    {GX_TF_C8, GSH_P_8},
+};
 
 // Reads a GX float written into a font's state word.
 inline float EAGLFont::GetFloatState(const int* states, FontState state) {
@@ -73,6 +97,63 @@ void EAGLFont::drawarray(FONT* font, FONTCHARBUF* glyphs, int count) {
         GXTexCoord2f32(u0, v1);
     }
     GXEnd();
+}
+
+// Creates the GX texture and optional palette for the font's glyph atlas.
+void EAGLFont::createfont(FONT* font) {
+    const SHAPE* shape = (const SHAPE*)((const char*)font + font->shape);
+    int* states = font->states;
+    const SHAPE* clut = SHAPE_clut(shape);
+    float* values = (float*)states;
+    values[X_SCALE] = 1.0f;
+    values[Y_SCALE] = 1.0f;
+    values[DEPTH] = 0.0f;
+    values[U_SCALE] = 1.0f / shape->width;
+    values[V_SCALE] = 1.0f / shape->height;
+    values[V_OFFSET] = 0.0f;
+    values[U_OFFSET] = 0.0f;
+
+    // Font atlases use the texture and palette formats listed above.
+    if (!clut) {
+        unsigned int format;
+        for (format = 0; format < sizeof(textureFormats) / sizeof(textureFormats[0]); ++format) {
+            if (textureFormats[format].shapeType == shape->type) {
+                break;
+            }
+        }
+        if (!states[TEXTURE]) {
+            states[TEXTURE] = (int)MEM_alloc("FONT::GCHW_FONT_STATES", sizeof(FontTexture), 0);
+        }
+        FontTexture* texture = (FontTexture*)states[TEXTURE];
+        GXInitTexObj(&texture->mTexObj, (void*)INLINESHAPE_data(shape), shape->width, shape->height,
+                     (GXTexFmt)textureFormats[format].format, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    } else {
+        unsigned int format;
+        for (format = 0; format < sizeof(indexedTextureFormats) / sizeof(indexedTextureFormats[0]); ++format) {
+            if (indexedTextureFormats[format].shapeType == shape->type) {
+                break;
+            }
+        }
+        unsigned char clutType = clut->type;
+        unsigned int paletteFormat;
+        for (paletteFormat = 0; paletteFormat < sizeof(clutFormats) / sizeof(clutFormats[0]); ++paletteFormat) {
+            if (clutFormats[paletteFormat].shapeType == clutType) {
+                break;
+            }
+        }
+        if (!states[TEXTURE]) {
+            states[TEXTURE] = (int)MEM_alloc("FONT::GCHW_FONT_STATES", sizeof(FontTexture), 0);
+        }
+        FontTexture* texture = (FontTexture*)states[TEXTURE];
+        GXTlutObj* tlut = &texture->mTlutObj;
+        GXInitTexObjCI(&texture->mTexObj, (void*)INLINESHAPE_data(shape), shape->width, shape->height,
+                       (GXCITexFmt)indexedTextureFormats[format].format, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
+        GXInitTlutObj(tlut, (void*)INLINESHAPE_data(clut),
+                      (GXTlutFmt)clutFormats[paletteFormat].format, clut->width);
+    }
+
+    ((FontTexture*)states[TEXTURE])->mShape = shape;
+    ((FontTexture*)states[TEXTURE])->mClut = clut;
 }
 
 // Saves the scene's render state and binds the font's screen-space glyph pipeline.

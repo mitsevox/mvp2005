@@ -15,6 +15,13 @@ struct FontTexture {
     GXTlutObj mTlutObj;
     GXTexObj mTexObj;
     const SHAPE* mClut;
+    const SHAPE* mShape;
+};
+
+// Pairs a GX atlas or palette format with its RealGraph shape code.
+struct FontFormat {
+    int format;
+    unsigned char shapeType;
 };
 
 // The RealGraph font callbacks which draw glyphs through GX.
@@ -36,6 +43,7 @@ public:
     };
 
     static void drawarray(FONT* font, FONTCHARBUF* glyphs, int count);
+    static void createfont(FONT* font);
     static void startdraw(FONT* font);
     static void draw(FONT* font, const FONTCHAR* glyph, float x, float y);
     static void destroyfont(FONT* font);
