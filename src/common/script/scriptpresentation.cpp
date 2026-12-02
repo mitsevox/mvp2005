@@ -1,5 +1,56 @@
 #include "scriptpresentation.h"
 
+// Starts without selected cameras, damping, a duration override or a blend curve.
+cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
+{
+    mSnapOnStart = false;
+    mFOVDamp = 0.0f;
+    mCam1Name = 0;
+    mCam2Name = 0;
+    mUseGameplayCamera1 = false;
+    mUseGameplayCamera2 = false;
+    mUseSplineBlend = false;
+    mSetDuration = false;
+    mDuration = 0.0f;
+    mPosDamp = 0.0f;
+    mPitchDamp = 0.0f;
+    mHeadDamp = 0.0f;
+    mRollDamp = 0.0f;
+}
+
+// Converts the configured state choices and drops the curve when blending is disabled.
+void cBlendCameras::Slot8()
+{
+    ++mStartState;
+    ++mEndState;
+    if (!mUseSplineBlend)
+        mBlendSpline.Clear();
+}
+
+// Reports how much of the configured camera transition is left.
+float cBlendCameras::GetRemainingTime(float elapsed)
+{
+    return mDuration - elapsed;
+}
+
+// Allocates a camera transition command from the game heap.
+cTunables* cBlendCameras::Create()
+{
+    return new (gMainHeap) cBlendCameras;
+}
+
+// Names the camera transition for the tuning system.
+const char* cBlendCameras::GetName()
+{
+    return "cBlendCameras";
+}
+
+// Identifies camera transition commands in the tuning list.
+unsigned int cBlendCameras::GetTypeId()
+{
+    return 0xFFA19369;
+}
+
 // Registers the stop-saving command with the script tuning system.
 cScriptStopSavingReplay::cScriptStopSavingReplay() : cScriptCommand(0xF5F663D8)
 {
