@@ -74,10 +74,12 @@ declared	cAnimClip::ClipSlot7	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot8	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot9	src/common/animation/chooser.h
 declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
+declared	cHitNRunTunables::Slot8	src/common/ai/team/offstrategymgr.h
 declared	cLibNode::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
 declared	cPlayer::Slot3	src/common/ai/player/player.h
+declared	cStealTunables::Slot8	src/common/ai/team/offstrategymgr.h
 symbol	Unk8014E310__Fi	0x8014E310
 symbol	Unk8014E388__Fi	0x8014E388
 symbol	Unk80177C74__12cBullpenPairi	0x80177C74
@@ -130,6 +132,7 @@ symbol	ClientSlot5__16cBatPhysicsActor	0x8019B184
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
 symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
 symbol	Unk801C0478__Fv	0x801C0478
+symbol	Slot8__24cManagerArgumentTunables	0x801C1630
 symbol	Unk801C2284__9cBatterAI	0x801C2284
 symbol	Unk801C3330__9cBatterAI	0x801C3330
 symbol	Unk801C33B0__9cBatterAIP6COORD3T1	0x801C33B0
