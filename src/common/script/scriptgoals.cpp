@@ -6,6 +6,8 @@ extern int lbl_8068B870;
 extern int lbl_8068B874;
 extern int lbl_8068B878;
 
+void ResolveIdleGoalSettings(int& urgency, int& intensity, int& accuracy);
+
 // Creates an idle command whose settings come from registration and the tuning hooks.
 cScriptIdleGoal::cScriptIdleGoal() : cScriptCommand(TYPE_ID)
 {
@@ -29,7 +31,13 @@ void cScriptIdleGoal::Register()
             "-,in_f,out_f,in_f_R,out_f_R,casual,rel_ready,pre_ob,p,b,r,lead,c,c_ready,u_call,u_play,coach,", 0);
 }
 
-// Allocates a idle command from the game heap.
+// Translates the shared idle tuning choices into this command's movement settings.
+void cScriptIdleGoal::Slot8()
+{
+    ResolveIdleGoalSettings(mUrgency, mIntensity, mAccuracy);
+}
+
+// Allocates an idle command from the game heap.
 cTunables* cScriptIdleGoal::Create()
 {
     return new (gMainHeap) cScriptIdleGoal;
@@ -44,6 +52,11 @@ cScriptReachGoal::cScriptReachGoal() : cScriptCommand(TYPE_ID)
     mBaseName = 0;
     mSpecifySpeedIntensity = false;
     mSpeedIntensity = 0.0f;
+}
+
+// Releases the command's shared tuning record.
+cScriptReachGoal::~cScriptReachGoal()
+{
 }
 
 // Moves the reach destination onto the field plane and converts the base selection.
@@ -70,6 +83,11 @@ cScriptRunGoal::cScriptRunGoal() : cScriptCommand(TYPE_ID)
     mBaseName = 0;
 }
 
+// Releases the command's shared tuning record.
+cScriptRunGoal::~cScriptRunGoal()
+{
+}
+
 // Moves the run destination onto the field plane and converts the base selection.
 void cScriptRunGoal::Slot8()
 {
@@ -92,6 +110,11 @@ cTeleportActor::cTeleportActor() : cScriptCommand(TYPE_ID)
     mUseMarker = false;
     mRotation = gZeroCoord3;
     mForceFlushAnimGoals = false;
+}
+
+// Releases the command's shared tuning record.
+cTeleportActor::~cTeleportActor()
+{
 }
 
 // Teleport positions and heading need no preparation when their settings are applied.

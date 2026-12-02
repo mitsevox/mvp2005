@@ -31,8 +31,7 @@ private:
 class cScriptReachGoal : public cScriptCommand {
 public:
     cScriptReachGoal();
-    // Releases the command's shared tuning record.
-    virtual ~cScriptReachGoal() {}
+    virtual ~cScriptReachGoal();
     virtual void Register();
     // Identifies this command in the script registry.
     virtual const char* GetName() { return "cScriptReachGoal"; }
@@ -57,8 +56,7 @@ private:
 class cScriptRunGoal : public cScriptCommand {
 public:
     cScriptRunGoal();
-    // Releases the command's shared tuning record.
-    virtual ~cScriptRunGoal() {}
+    virtual ~cScriptRunGoal();
     virtual void Register();
     // Identifies this command in the script registry.
     virtual const char* GetName() { return "cScriptRunGoal"; }
@@ -81,8 +79,7 @@ private:
 class cTeleportActor : public cScriptCommand {
 public:
     cTeleportActor();
-    // Releases the command's shared tuning record.
-    virtual ~cTeleportActor() {}
+    virtual ~cTeleportActor();
     virtual void Register();
     // Identifies this command in the script registry.
     virtual const char* GetName() { return "cTeleportActor"; }
