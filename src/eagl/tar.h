@@ -46,18 +46,18 @@ enum FilterMode {
     FM_GAUSSIANCUBIC = -1
 };
 
-// Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xD5E8.
-struct TexGens {
-    GXTexGenType mTexGenType[GX_MAX_TEXCOORD];
-    GXTexGenSrc mTexGenSrc[GX_MAX_TEXCOORD];
-    unsigned int mTexGenMtx[GX_MAX_TEXCOORD];
-    unsigned char mNormalize[GX_MAX_TEXCOORD];
-    unsigned int mTexGenPostMtx[GX_MAX_TEXCOORD];
-};
-
 // Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xD592.
 class TARExtension {
 public:
+    // Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xD5E8.
+    struct TexGens {
+        GXTexGenType mTexGenType[GX_MAX_TEXCOORD];
+        GXTexGenSrc mTexGenSrc[GX_MAX_TEXCOORD];
+        unsigned int mTexGenMtx[GX_MAX_TEXCOORD];
+        unsigned char mNormalize[GX_MAX_TEXCOORD];
+        unsigned int mTexGenPostMtx[GX_MAX_TEXCOORD];
+    };
+
     const SHAPE* mpShape;
     int mMipmapLevels;
     int mTexFormat;
