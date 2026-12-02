@@ -417,6 +417,11 @@ class cBlownCallTunables : public cTunables {
 public:
     cBlownCallTunables();
     virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    // Lookup hook slot. The full argument list is unresolved.
+    virtual void Slot8();
     float GetBaseProbability(int base);
 
     float mTimeWindowSecs;   // 0x04 "TimeWindowSecs", subtracted from a stored time

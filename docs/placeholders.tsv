@@ -133,6 +133,7 @@ symbol	Unk801A7020__6cScene	0x801A7020
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
 symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
 symbol	Slot8__24cManagerArgumentTunables	0x801C1630
+symbol	Slot8__18cBlownCallTunables	0x801C194C
 symbol	Unk801C2284__9cBatterAI	0x801C2284
 symbol	Unk801C3330__9cBatterAI	0x801C3330
 symbol	Unk801C33B0__9cBatterAIP6COORD3T1	0x801C33B0
