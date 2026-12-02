@@ -8,6 +8,8 @@
 // (0x8025CB28, 0x8025CC54, 0x8025CD18) are still unwritten.
 #include "common/ai/runner/runneraiprivate.h"
 
+#include <string.h>
+
 cBaseSnapshot::cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner) {
     mScene = scene;
     mOwner = owner;
@@ -67,6 +69,43 @@ cPlayer* cRunnerAIPrivate::FindRunnerForBase(int slot, int base) {
     return FindRunnerForBase(slot, base, slot);
 }
 
+// Updates the assignment as the runner finishes the lead.
+void cRunnerAIPrivate::FinishLead(cPlayer* runner) {
+    mRunAssignments.SetState(runner, 3);
+    mRunAssignments.CompleteLead(runner, 1);
+}
+
+// Removes the given runner and closes the gap in the active list.
+void cRunnerAIPrivate::Unk8025E55C(cPlayer* runner) {
+    bool removed = false;
+    for (int i = 0; i < mRunnerCount; ++i) {
+        if (!removed) {
+            if (mRunners[i] == runner) {
+                mRunners[i] = 0;
+                removed = true;
+            }
+        } else {
+            mRunners[i - 1] = mRunners[i];
+            mRunners[i] = 0;
+        }
+    }
+    if (removed)
+        --mRunnerCount;
+}
+
+// Drops active-list entries whose players have moved out of the baserunning slots.
+void cRunnerAIPrivate::PruneRunnerList() {
+    for (int i = 0; i < mRunnerCount; ++i) {
+        cPlayer* runner = mRunners[i];
+        int slot = runner->mSlot;
+        if (slot > 8) {
+            if (slot <= 12)
+                continue;
+        }
+        Unk8025E55C(runner);
+    }
+}
+
 // Empties the list of runners being tracked for the play.
 void cRunnerAIPrivate::ClearRunnerList() {
     mRunnerCount = 0;
@@ -94,6 +133,20 @@ void cRunnerAIPrivate::ClearUnk4C4() {
 cPlayer* cRunnerAIPrivate::GetSelectedRunner() {
     return mSelectedRunner;
 }
+
+// Runs the private scene-update hook during the manager's update.
+void cRunnerAIPrivate::Unk80265858() {
+    Unk80265EA4();
+}
+
+// The post-movement hook accepts the play-update packet and has no work in retail.
+void cRunnerAIPrivate::Unk80265878(const void*) {}
+
+// The opening hook of the runner movement pass has no work in retail.
+void cRunnerAIPrivate::Unk8026587C() {}
+
+// The scene-update notification has no private runner-side work.
+void cRunnerAIPrivate::Unk80265EA4() {}
 
 // cInjuryChecks sits further on (0x80266388..0x80266568), between functions that pass this file's
 // path (0x80265A80 and 0x8026A630).
@@ -218,6 +271,18 @@ bool cSteals::IsStealing(cPlayer* runner) {
     return mRecords[runner->mSlot - 9].mRunner != 0;
 }
 
+// Closes out runners who broke for the next base and clears steal state for the play.
+void cSteals::EndPlay() {
+    if (mAnyBroke) {
+        for (int i = 1; i <= 3; ++i) {
+            cPlayer* runner = mScene->GetPlayer(i + 9);
+            if (runner && mRecords[i].mRunner == runner)
+                Unk80268228(runner, runner->GetNextBase(true), false);
+        }
+    }
+    Reset();
+}
+
 // Whether a baserunner whose model has a pose has broken to steal.
 bool cSteals::IsStealInProgress(cPlayer* runner) {
     if (!runner || runner->mModelNoPose || runner->mSlot == 9)
@@ -228,6 +293,61 @@ bool cSteals::IsStealInProgress(cPlayer* runner) {
 // The runner recorded as stealing to base, or 0 if there is none.
 cPlayer* cSteals::GetRunnerStealingTo(int base) {
     return mRecords[BaseToRunnerSlot(base - 1) - 9].mRunner;
+}
+
+// The base situation's fallback lead value.
+float cRunnerLeadTuning::GetDefault(int situation) {
+    return mDefaults[situation];
+}
+
+// Restores lead values for the seven fallback situations.
+void cRunnerLeadTuning::SetDefaults() {
+    mDefaults[0] = 0.0f;
+    mDefaults[1] = 0.94f;
+    mDefaults[2] = 1.11f;
+    mDefaults[3] = 1.21f;
+    mDefaults[4] = 0.71f;
+    mDefaults[5] = 0.81f;
+    mDefaults[6] = 1.08f;
+}
+
+// Reads a lead value for a runner slot and kind.
+float cRunnerLeadTuning::GetValue(int kind, int slot, unsigned int, int) {
+    return mValues[slot - 9][kind];
+}
+
+// Clears lead values for the next play, or refreshes a single runner's values.
+void cRunnerLeadTuning::ClearValues(int slot) {
+    if (slot == -1) {
+        for (int i = 0; i < 4; ++i) {
+            for (int kind = 0; kind < 4; ++kind)
+                mValues[i][kind] = 0.0f;
+        }
+    } else {
+        int i = slot - 9;
+        for (int kind = 0; kind < 4; ++kind)
+            mValues[i][kind] = 0.0f;
+        UpdateValues(slot, mOwner->mScene->GetPlayer(slot));
+    }
+}
+
+// Recalculates lead values for the currently active baserunners.
+void cRunnerLeadTuning::RefreshValues() {
+    ClearValues(-1);
+    for (int i = 0; i < mOwner->mRunnerCount; ++i) {
+        cPlayer* runner = mOwner->mRunners[i];
+        if (runner && (unsigned int)(runner->mSlot - 9) <= 3)
+            UpdateValues(runner->mSlot, runner);
+    }
+}
+
+// The lead table starts with the runner values and seven defaults cleared.
+cRunnerLeadTuning::cRunnerLeadTuning(cRunnerAIPrivate* owner) {
+    mOwner = owner;
+    mUnk40 = 0;
+    mUnk48 = -1;
+    ClearValues(-1);
+    memset(mDefaults, 0, sizeof(mDefaults));
 }
 
 // cRunAssignments sits further on (0x80269DCC..0x8026A10C, partly written), between the same two

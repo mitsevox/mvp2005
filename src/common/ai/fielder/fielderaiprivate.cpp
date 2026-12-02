@@ -63,6 +63,12 @@ void cFielderAIPrivate::BeginMode4()
     mMode4Countdown = initialTime;
 }
 
+// Restores the flag that also starts a new recent-fielder history.
+void cFielderAIPrivate::RestoreRecentFielderFlag()
+{
+    SetUnkBC();
+}
+
 cInfieldStrategyCoords::cInfieldStrategyCoords() : cTunables(0xDA07F2A0)
 {
     for (int i = 0; i < NUM_INFIELDERS; i++) {
