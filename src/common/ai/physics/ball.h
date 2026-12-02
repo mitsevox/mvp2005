@@ -74,15 +74,18 @@ public:
     int mUnk1C;          // 0x1C 0 when built, 3 after Reset
 };
 
-// One event in the flight model's table of 100. The lookup functions read its kind and time.
-// In progress: the rest of the record is unknown.
+// One event in the flight model's table of 100. The event retains its pose state and position.
 class cBallFlightEntry {
 public:
+    // Flight events preserve the pose position and state for later queries.
+    cBallFlightEntry(const cBallPose& pose, int kind, float time)
+        : mKind(kind), mTime(time), mPosition(pose.mPosition), mPoseKind(pose.mUnk1C) {}
     cBallFlightEntry() : mKind(0), mTime(-1.0f) {}
 
     int mKind;           // 0x00
     float mTime;         // 0x04
-    char mPad08[0x10];   // 0x08 unknown: not read by matched code
+    COORD3 mPosition;    // 0x08 position at the event
+    int mPoseKind;       // 0x14 pose state at the event
 };
 
 // A snapshot of the ball for the flight model: its pose, four vectors and the model's entry table.
@@ -105,6 +108,8 @@ public:
     float FindPreviousEventTime(float time, int kind);
     int Unk80193AB0();
     void Unk8019427C();
+    void InsertEvent(const cBallFlightEntry& event);
+    void RecordPoseEvent(const cBallPose& pose, int kind, float time);
     int AdvancePredictionStep();
 
     cBallFlight* mFlight;       // 0x00
@@ -172,6 +177,10 @@ public:
     // Copies the state at 0xA34 to 0x58, zeroes 0x44..0x54 and rebuilds 0xAB4 with that state's
     // mUnk24 as its kind.
     void Reset();
+    // Selects the state of the nearer sampled pose.
+    int GetPoseState(float time);
+    // Sets up flight state and sample storage for the scene.
+    void InitSceneFlight();
     // Fills the state at 0xA34: Reset, then the pose, the vectors, mUnk24 and mUnk5C from the
     // arguments (position also goes to mUnk28).
     void SetStart(const COORD3& position, const COORD3& unk34, const COORD3& unk40,
@@ -190,6 +199,8 @@ public:
     void Unk80195F50(float time);
     cBallFlightUnkAB4 Unk8019601C(float time);
     void Unk801965CC(const COORD3& point, int mode, float start, float end, float limit);
+    int FindSampleIndex(float time, float* blend);
+    float GetSamplePair(cBallPose& from, cBallPose& to, float time);
     COORD3 SamplePosition(float time);
     COORD3 SampleVelocity(float time);
 
@@ -201,7 +212,7 @@ public:
     float mUnk34;                       // 0x34 0.5, or 2
     float mUnk38;                       // 0x38 2.75, or 6
     float mUnk3C;                       // 0x3C 2.75, or 4
-    char mPad40[0x4];                   // 0x40 unknown: not read by matched code
+    int mSampleCapacity;                 // 0x40 number of positions in the sample buffer
     float mUnk44;                       // 0x44
     float mUnk48;                       // 0x48
     int mUnk4C;                         // 0x4C
@@ -210,7 +221,7 @@ public:
     cBallState mUnk58;                  // 0x58 Reset copies 0xA34 here
     cBallFlightEntry mEntries[100];     // 0xD4
     cBallState mUnkA34;                 // 0xA34
-    int* mUnkAB0;                       // 0xAB0 0 when built; freed by the destructor
+    cBallPose* mUnkAB0;                 // 0xAB0 sampled poses, freed by the destructor
     cBallFlightUnkAB4 mUnkAB4;          // 0xAB4
     int mUnkAF0;                        // 0xAF0 1 when built
     char mPadAF4[0x4];                  // 0xAF4 unknown: not read by matched code
@@ -221,6 +232,15 @@ public:
 float LevelDistance(int level, float t);
 bool Unk8018AA44(int pitch);
 bool Unk8018AA98(int pitch);
+
+// One sample in the ball's playback track. In progress: the second vector's role is unknown.
+struct cBallPlaybackSample {
+    float mTime;          // 0x00
+    COORD3 mPosition;     // 0x04
+    COORD3 mUnk10;        // 0x10
+    int mFlag;            // 0x1C
+    int mMode;            // 0x20
+};
 
 // One stored step of the ball's prediction. In progress: only its first scalar is used here.
 struct cBallTrackEntry {
@@ -277,8 +297,19 @@ public:
     const cBallFlightEntry* FindNextEvent(float time);
     float FindNextEventTime(float time, int kind);
     const cBallFlightEntry* FindPreviousEvent(float time);
-    int Unk8018CE28(int flip, const COORD2* point);
+    int GetZoneIndex(int flip, const COORD2* point);
     bool HasUnkZoneKind();
+    int IsLineupPlayerInRange(int index, const COORD3* position, float radius);
+    float GetFirstSelectedEventTime(int* kind);
+    int GetPoseStateAtOffset(float time);
+    void UpdatePrimaryBallEvents();
+    // Event handlers called by UpdatePrimaryBallEvents.
+    void Unk8018ED00();
+    void Unk8018EB14();
+    void Unk8018EA18();
+    void LoadSceneTuning();
+    void RecordPlaybackSample(const COORD3* position, float time, const COORD3* detail,
+                              int mode, int flag);
     void AttachToPlayer(cPlayer* player);
     float GetUnkTrackTotal();
     virtual void SetPosition(float x, float y, float z);
@@ -301,11 +332,13 @@ public:
     float mUnk37C;          // 0x37C cleared on prediction reset
     int mUnk380;            // 0x380 cleared on prediction reset
     float mUnk384;          // 0x384 cleared with the pending player
-    char mPad388[4];        // 0x388 layout unknown
+    int mPoseState;         // 0x388 saved pose state of the actor
     int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
     int mUnk390;            // 0x390 previous value of mUnk38C
     int mUnk394;            // 0x394 supplied by the pitcher AI
-    char mPad398[0x5C];     // 0x398 layout unknown
+    char mPad398[0x20];     // 0x398 layout unknown
+    COORD2 mZonePoint;      // 0x3B8 last point tested against the zone
+    char mPad3C0[0x34];     // 0x3C0 layout unknown
     float mFlightTime;      // 0x3F4 time along the current prediction
     float mUnk3F8;          // 0x3F8 cleared with the flight time
     float mLaunchAzimuth;   // 0x3FC launch direction in the horizontal plane
@@ -333,7 +366,8 @@ public:
     int mUnk4E0;            // 0x4E0 cleared on prediction reset
     char mPad4E4[4];        // 0x4E4 layout unknown
     float mUnk4E8;          // 0x4E8 threshold in scene seconds
-    char mPad4EC[0x70C];    // 0x4EC layout unknown
+    char mPad4EC[0x4];      // 0x4EC layout unknown
+    cBallPlaybackSample mPlaybackSamples[50]; // 0x4F0 samples indexed by mUnkBF8
     int mUnkBF8;            // 0xBF8 cleared by the reset path
     cBallTrackEntry* mBallTrack; // 0xBFC array of 120 prediction entries, or 0
     char mPadC00[4];        // 0xC00 layout unknown
