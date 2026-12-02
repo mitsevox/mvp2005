@@ -1,0 +1,60 @@
+#ifndef REALSYSTEM_H
+#define REALSYSTEM_H
+
+#include <dolphin/os/OSAlarm.h>
+#include <dolphin/os/OSMessage.h>
+#include <dolphin/os/OSMutex.h>
+
+// Retail libmatd.a DWARF, InstanceCrowd.o 0x22B6D and 0x22BB9.
+typedef struct THREAD {
+    int reserved[198];
+} THREAD;
+
+// Retail libmatd.a DWARF, InstanceCrowd.o 0x22BF4 and 0x22C40.
+typedef struct SIGNAL {
+    int reserved[10];
+} SIGNAL;
+
+// Retail libmatd.a DWARF, InstanceCrowd.o 0x22C7B and 0x22CC6.
+typedef struct MUTEX {
+    int reserved[7];
+} MUTEX;
+
+// Retail libmatd.a DWARF, InstanceCrowd.o 0x22A0C and 0x22AB5.
+typedef enum THREAD_PRIORITY {
+    IDLE_PRIORITY = -3,
+    LOW_PRIORITY = -2,
+    BELOW_PRIORITY = -1,
+    NORM_PRIORITY = 0,
+    ABOVE_PRIORITY = 1,
+    HIGH_PRIORITY = 2,
+    CRIT_PRIORITY = 3
+} THREAD_PRIORITY;
+
+// A pending thread delay carries a signal next to the alarm that wakes it.
+struct ThreadDelay {
+    OSAlarm alarm;
+    SIGNAL signal;
+};
+
+extern "C" {
+BOOL SIGNAL_create(SIGNAL* signal);
+void SIGNAL_set(SIGNAL* signal);
+void SIGNAL_wait(SIGNAL* signal);
+BOOL MUTEX_create(MUTEX* mutex);
+void MUTEX_lock(MUTEX* mutex);
+void MUTEX_unlock(MUTEX* mutex);
+void THREAD_init();
+BOOL THREAD_createparam(THREAD* thread, void* (*entry)(void*), void* parameter,
+                        void* stack, int stackSize, int priority);
+void THREAD_destroy(THREAD* thread);
+void THREAD_yield(int milliseconds);
+BOOL THREAD_iscurrent(THREAD* thread);
+BOOL THREAD_setpriority(THREAD* thread, int priority);
+BOOL THREAD_testexit(THREAD* thread);
+BOOL THREAD_waitexit(THREAD* thread, int);
+}
+
+void THREAD_yield64(OSTime ticks);
+
+#endif

@@ -19,8 +19,8 @@ TAR::TAR() {}
 
 // Uses repeating coordinates for power-of-two textures and clamping for the rest.
 TAR::TAR(const SHAPE* shape) {
-    if ((shape->mWidth & (shape->mWidth - 1)) ||
-        (shape->mHeight & (shape->mHeight - 1))) {
+    if ((shape->width & (shape->width - 1)) ||
+        (shape->height & (shape->height - 1))) {
         EXTENSION_OBJ.mWrapV = EXTENSION_OBJ.mWrapU = GCCM_CLAMP;
     } else {
         EXTENSION_OBJ.mWrapV = EXTENSION_OBJ.mWrapU = GCCM_WRAP;
@@ -49,8 +49,8 @@ const SHAPE* TAR::GetShape() {
 // Applies the same wrapping on both axes, clamping non-power-of-two textures.
 bool TAR::SetClampMode(ClampMode mode) {
     const SHAPE* shape = EXTENSION_OBJ.mShape;
-    if (((shape->mWidth & (shape->mWidth - 1)) != 0 ||
-         (shape->mHeight & (shape->mHeight - 1)) != 0) && mode != CM_CLAMP) {
+    if (((shape->width & (shape->width - 1)) != 0 ||
+         (shape->height & (shape->height - 1)) != 0) && mode != CM_CLAMP) {
         mode = CM_CLAMP;
     }
     EXTENSION_OBJ.mWrapU = EXTENSION_OBJ.mWrapV = (GCClampMode)mode;
@@ -61,7 +61,7 @@ bool TAR::SetClampMode(ClampMode mode) {
 
 // Changes horizontal wrapping, keeping non-power-of-two widths clamped.
 void TARExtension::SetClampModeU(GCClampMode mode) {
-    if ((mShape->mWidth & (mShape->mWidth - 1)) != 0 && mode != GCCM_CLAMP) {
+    if ((mShape->width & (mShape->width - 1)) != 0 && mode != GCCM_CLAMP) {
         mode = GCCM_CLAMP;
     }
     mWrapU = mode;
@@ -71,7 +71,7 @@ void TARExtension::SetClampModeU(GCClampMode mode) {
 
 // Changes vertical wrapping, keeping non-power-of-two heights clamped.
 void TARExtension::SetClampModeV(GCClampMode mode) {
-    if ((mShape->mHeight & (mShape->mHeight - 1)) != 0 && mode != GCCM_CLAMP) {
+    if ((mShape->height & (mShape->height - 1)) != 0 && mode != GCCM_CLAMP) {
         mode = GCCM_CLAMP;
     }
     mWrapV = mode;

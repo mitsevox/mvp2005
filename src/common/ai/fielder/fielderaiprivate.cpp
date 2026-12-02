@@ -357,6 +357,50 @@ FielderSpot cDefensiveAlignments::GetSpot(int position, int infield, int overrid
     return spot;
 }
 
+// The base at the corner of the diamond, in inches. Bases start with first at 0.
+COORD3 cDefensiveAlignments::GetBaseCoords(int base)
+{
+    static const COORD3 kBaseCoords[] = {
+        {    0.0f, 0.0f, 1080.0f },
+        { 1080.0f, 0.0f, 1080.0f },
+        { 1080.0f, 0.0f,    0.0f },
+        {    0.0f, 0.0f,    0.0f }
+    };
+    return kBaseCoords[base];
+}
+
+// Two feet toward the preceding or following base. First and home are the ends of the path.
+COORD3 cDefensiveAlignments::GetOffsetBaseCoords(int base, bool towardPrevious)
+{
+    static const COORD3 kTowardPrevious[] = {
+        {    0.0f, 0.0f, 1080.0f },
+        { 1056.0f, 0.0f, 1080.0f },
+        { 1080.0f, 0.0f,   24.0f },
+        {   24.0f, 0.0f,    0.0f }
+    };
+    static const COORD3 kTowardNext[] = {
+        {   24.0f, 0.0f, 1080.0f },
+        { 1080.0f, 0.0f, 1056.0f },
+        { 1056.0f, 0.0f,    0.0f },
+        {    0.0f, 0.0f,    0.0f }
+    };
+    if (towardPrevious == true)
+        return kTowardPrevious[base];
+    return kTowardNext[base];
+}
+
+// One foot inward along both axes for first through third. Home stays at the origin.
+COORD3 cDefensiveAlignments::GetInsideBaseCoords(int base)
+{
+    static const COORD3 kInsideBaseCoords[] = {
+        {   12.0f, 0.0f, 1068.0f },
+        { 1068.0f, 0.0f, 1068.0f },
+        { 1068.0f, 0.0f,   12.0f },
+        {    0.0f, 0.0f,    0.0f }
+    };
+    return kInsideBaseCoords[base];
+}
+
 COORD3 cDefensiveAlignments::GetFixedSpot(int position, int job, int infield, int override)
 {
     static const COORD3 kFixedSpots[] = {
