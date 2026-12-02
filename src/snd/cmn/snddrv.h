@@ -5,17 +5,17 @@ struct SNDFILTERDEF;
 struct ARQRequest;
 struct _AXVPB;
 
-// GameCube DSP voice state. The address base is in the format's DSP address units.
+// In progress. Driver-owned DSP voice state with an address in the format's DSP units.
 struct SNDDRVAXVOICE {
-    unsigned char pad00[0x18];
+    unsigned char pad00[0x18]; // Voice state before the sample start address.
     unsigned int startAddress;
     signed char packetSlot;
-    unsigned char pad1D[2];
+    unsigned char pad1D[2]; // State between the packet slot and deferred-release flag.
     unsigned char freeNextFrame;
-    unsigned char pad20[4];
+    unsigned char pad20[4]; // State before the active and released flags.
     unsigned char active;
     unsigned char released;
-    unsigned char pad26[0x16];
+    unsigned char pad26[0x16]; // State between the release flag and hardware voice pointer.
     _AXVPB *axvoice;
 };
 
@@ -29,11 +29,11 @@ struct SNDDRVPKTCHAN {
     unsigned char pad25B4[0x30]; // Remaining packet playback state is unresolved.
 };
 
-// ARQ owns the request links and parameters once posted. The callback reads the owner.
+// In progress. ARQ owns the request once posted, and the callback reads the owner.
 struct SNDDRVREQUEST {
     ARQRequest *next;
     unsigned long owner;
-    unsigned char pad08[0x18];
+    unsigned char pad08[0x18]; // Remaining SDK-owned request fields.
 };
 
 // Every queued ARAM transfer keeps the parameters needed to retry it.
@@ -48,22 +48,22 @@ struct SNDDRVTRANSFER {
     unsigned char pad38[8]; // Remaining transfer storage.
 };
 
-// In progress. The packet pointer table follows the driver's other state.
+// In progress. Driver fields for voices, packet playback, DMA and the software mixer.
 struct SNDDRVSTATE {
     SNDDRVAXVOICE voices[80];
-    unsigned char pad1400[0x10];
+    unsigned char pad1400[0x10]; // State between the voice records and packet pointers.
     SNDDRVPKTCHAN *packets[8];
     unsigned char pad1430[0x89B8]; // Driver state before the ARAM queue counters.
     unsigned long lastDmaHandle;
     int nextDmaHandle;
-    unsigned char pad9DF0[0x40];
+    unsigned char pad9DF0[0x40]; // State between the queue counters and transfer records.
     SNDDRVTRANSFER transfers[64];
-    unsigned char padAE30[0x1000];
-    unsigned char mutexStorage[0x18];
-    unsigned char padBE48[0x200];
+    unsigned char padAE30[0x1000]; // State between the transfer records and mutex.
+    unsigned char mutexStorage[0x18]; // SDK-owned mutex accessed through its existing symbol.
+    unsigned char padBE48[0x200]; // State between the mutex and mixer flags.
     unsigned char mixerActive;
     unsigned char pendingVoiceFrees;
-    unsigned char padC04A[6];
+    unsigned char padC04A[6]; // State between the activity flags and output pointers.
     void *outputAllocations[6];
     void *alignedOutputs[4];
 };

@@ -3,7 +3,7 @@
 
 #include "eagl/rendercontext.h"
 
-// Take the video dimensions from the render target that will show the movie.
+// Use the destination framebuffer mode when positioning the movie display.
 RCMP::VD* RCMP::EAGL_VD_create(DECODER* decoder, FRAME* frame, EAGL::Device*,
                              EAGL::RenderContext* context)
 {

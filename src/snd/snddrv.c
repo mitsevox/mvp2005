@@ -8,11 +8,11 @@
 
 struct OSMutex;
 
-// The driver uses the SDK AXVPB's voice context and current sample address.
+// In progress. View of the SDK AXVPB's voice context and current sample address.
 struct SNDDRVAXCURSOR {
-    unsigned char pad00[0x14];
+    unsigned char pad00[0x14]; // SDK-owned voice state before its callback context.
     unsigned long userContext;
-    unsigned char pad18[0x19A];
+    unsigned char pad18[0x19A]; // SDK-owned voice state before its current sample address.
     unsigned short currentAddressHi;
     unsigned short currentAddressLo;
 };
