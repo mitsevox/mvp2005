@@ -7,6 +7,7 @@
 #include "eagl/printmessage.h"
 #include "eagl/rendercontext.h"
 #include "eagl/rendermethod.h"
+#include "eagl/viewport.h"
 #include <dolphin/base/PPCArch.h>
 #include <dolphin/gx/GXGeometry.h>
 #include <dolphin/os/OSCache.h>
@@ -24,6 +25,16 @@ namespace EAGL {
 
 using EAGLInternal::EAGLFree;
 using EAGLInternal::EAGLMalloc;
+
+enum { SingleDrawCapacity = 192 };
+
+// The payload size is stored immediately before the stream for FreeDrawBuffer.
+static inline void* AllocateDrawBuffer(int size, const char* name)
+{
+    DrawBufferHeader* block = (DrawBufferHeader*)EAGLMalloc(size + sizeof(DrawBufferHeader), name);
+    block->mSize = size;
+    return block + 1;
+}
 
 // A null array has never been allocated.
 static inline void FreeDrawBuffer(void* ptr)
@@ -271,6 +282,24 @@ DrawGouraud::~DrawGouraud()
     FreeDrawBuffer(mpColours);
 }
 
+// Allocates the vertex streams and binds the inputs used by the colour render method.
+bool DrawGouraud::Init()
+{
+    mpCoordinates = (COORD3*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD3), "EAGL::SingleDraw Coord Buf");
+    mpColours = (Colour*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(Colour), "EAGL::SingleDraw Colour Buf");
+    mState.SetPrimitiveType(mPrimitive);
+    mDrawArray.SetGeoPrim(&mGeoPrim);
+    mDrawArray.SetPrimitiveType(mPrimitive);
+    mDrawArray.SetParamName("Parameters");
+    mDrawArray.SetVar("Coordinates", mpCoordinates, sizeof(COORD3), -1);
+    mDrawArray.SetVar("Colours", mpColours, sizeof(Colour), -1);
+    mDrawArray.SetVar("Parameters", mParameters, 0, -1);
+    mDrawArray.SetVar("State", &mState, 0, -1);
+    mDrawArray.SetVar("MVMatrix", (MATRIX4*)ViewPort::gpModelViewProjectionMatrix, 0, -1);
+    mVertexCount = 0;
+    return true;
+}
+
 // Ends the current coloured vertex batch.
 void DrawGouraud::InternalFlush()
 {
@@ -278,6 +307,51 @@ void DrawGouraud::InternalFlush()
         mDrawArray.Draw(mVertexCount);
         mVertexCount = 0;
     }
+}
+
+// A change in topology drains the previous batch before opening the streams for writes.
+void DrawGouraud::Begin(PrimitiveType type)
+{
+    if (type != mPrimitive) {
+        InternalFlush();
+        mPrimitive = type;
+        mDrawArray.SetPrimitiveType(mPrimitive);
+        mState.SetPrimitiveType(mPrimitive);
+    }
+    mDrawArray.Lock();
+}
+
+// Closes the vertex stream and checks the strip queue once more.
+void DrawGouraud::End()
+{
+    mDrawArray.Unlock();
+    InternalFlush();
+    if (mPrimitive == PT_TRIANGLESTRIP || mPrimitive == PT_LINESTRIP)
+        InternalFlush();
+}
+
+// When a strip fills the queue, carry its last vertices into the next batch.
+void DrawGouraud::AddVertex(const COORD3& coordinate, const Colour& colour)
+{
+    if (mVertexCount == SingleDrawCapacity) {
+        mDrawArray.Unlock();
+        InternalFlush();
+        mDrawArray.Lock();
+        switch (mPrimitive) {
+        case PT_TRIANGLESTRIP:
+            AddVertex(mpCoordinates[SingleDrawCapacity - 2], mpColours[SingleDrawCapacity - 2]);
+            AddVertex(mpCoordinates[SingleDrawCapacity - 1], mpColours[SingleDrawCapacity - 1]);
+            break;
+        case PT_LINESTRIP:
+            AddVertex(mpCoordinates[SingleDrawCapacity - 1], mpColours[SingleDrawCapacity - 1]);
+            break;
+        default:
+            break;
+        }
+    }
+    mpCoordinates[mVertexCount] = coordinate;
+    mpColours[mVertexCount] = colour;
+    ++mVertexCount;
 }
 
 // A state change must preserve the vertex topology chosen for the queue.
@@ -314,6 +388,27 @@ DrawTextured::~DrawTextured()
     FreeDrawBuffer(mpTexCoords);
 }
 
+// Allocates the vertex streams and binds the inputs used by the textured render method.
+bool DrawTextured::Init()
+{
+    mpCoordinates = (COORD3*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD3), "EAGL::SingleDraw Coord  Buf");
+    mpColours = (Colour*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(Colour), "EAGL::SingleDraw Colour Buf");
+    mpTexCoords = (COORD2*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD2), "EAGL::SingleDraw UV     Buf");
+    mState.SetPrimitiveType(mPrimitive);
+    mDrawArray.SetGeoPrim(&mGeoPrim);
+    mDrawArray.SetPrimitiveType(mPrimitive);
+    mDrawArray.SetParamName("Parameters");
+    mDrawArray.SetVar("Coordinates", mpCoordinates, sizeof(COORD3), -1);
+    mDrawArray.SetVar("Colours", mpColours, sizeof(Colour), -1);
+    mDrawArray.SetVar("UV", mpTexCoords, sizeof(COORD2), -1);
+    mDrawArray.SetVar("Texture", 0, 0, -1);
+    mDrawArray.SetVar("Parameters", mParameters, 0, -1);
+    mDrawArray.SetVar("State", &mState, 0, -1);
+    mDrawArray.SetVar("MVMatrix", (MATRIX4*)ViewPort::gpModelViewProjectionMatrix, 0, -1);
+    mVertexCount = 0;
+    return true;
+}
+
 // Ends the current textured vertex batch.
 void DrawTextured::InternalFlush()
 {
@@ -321,6 +416,55 @@ void DrawTextured::InternalFlush()
         mDrawArray.Draw(mVertexCount);
         mVertexCount = 0;
     }
+}
+
+// A change in topology drains the previous batch before opening the streams for writes.
+void DrawTextured::Begin(PrimitiveType type)
+{
+    if (type != mPrimitive) {
+        InternalFlush();
+        mPrimitive = type;
+        mDrawArray.SetPrimitiveType(mPrimitive);
+        mState.SetPrimitiveType(mPrimitive);
+    }
+    mDrawArray.Lock();
+}
+
+// Closes the vertex stream and checks the strip queue once more.
+void DrawTextured::End()
+{
+    mDrawArray.Unlock();
+    InternalFlush();
+    if (mPrimitive == PT_TRIANGLESTRIP || mPrimitive == PT_LINESTRIP)
+        InternalFlush();
+}
+
+// Carry the strip's last vertices and their texture coordinates into the next batch.
+void DrawTextured::AddVertex(const COORD3& coordinate, const Colour& colour, const COORD2& uv)
+{
+    if (mVertexCount == SingleDrawCapacity) {
+        mDrawArray.Unlock();
+        InternalFlush();
+        mDrawArray.Lock();
+        switch (mPrimitive) {
+        case PT_TRIANGLESTRIP:
+            AddVertex(mpCoordinates[SingleDrawCapacity - 2], mpColours[SingleDrawCapacity - 2],
+                      mpTexCoords[SingleDrawCapacity - 2]);
+            AddVertex(mpCoordinates[SingleDrawCapacity - 1], mpColours[SingleDrawCapacity - 1],
+                      mpTexCoords[SingleDrawCapacity - 1]);
+            break;
+        case PT_LINESTRIP:
+            AddVertex(mpCoordinates[SingleDrawCapacity - 1], mpColours[SingleDrawCapacity - 1],
+                      mpTexCoords[SingleDrawCapacity - 1]);
+            break;
+        default:
+            break;
+        }
+    }
+    mpCoordinates[mVertexCount] = coordinate;
+    mpColours[mVertexCount] = colour;
+    mpTexCoords[mVertexCount] = uv;
+    ++mVertexCount;
 }
 
 // Gives callers the state they can change for subsequent vertices.

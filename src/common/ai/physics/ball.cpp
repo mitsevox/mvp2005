@@ -4,12 +4,22 @@
 // update call at 0x801873BC and event search call at 0x8018CDA4 link these groups across the
 // path references at 0x8018B9D8 and 0x8018E0CC. Placement here is provisional, with both inner edges open.
 #include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 
 // Advances motion one frame through the animation client's update slot.
 void cBallActor::ClientSlot5()
 {
     Unk8018D894(1.0f / 60.0f, 0);
+}
+
+// Keeps the three components supplied by the batter's swing code with state flag 23.
+void cBallActor::SetUnk4B8(int enabled, float x, float y, float z)
+{
+    mFlags = (mFlags & ~(1u << 23)) | (((unsigned int)enabled & 1u) << 23);
+    mUnk4B8.x = x;
+    mUnk4B8.y = y;
+    mUnk4B8.z = z;
 }
 
 // Stores the float supplied by the pitcher AI.
@@ -30,6 +40,13 @@ void cBallActor::SetUnk4B4(int value)
     mUnk4B4 = value;
 }
 
+// Checks the four rating codes singled out by the ball's pitcher adjustment.
+bool cBallActor::HasPitcherRatingKind()
+{
+    int code = mScene->GetPlayer(0)->cPlayerRatings::Get(0);
+    return code == 2140 || code == 2122 || code == 2125 || code == 2133;
+}
+
 // Returns the stored vector at +0xC04.
 COORD3 cBallActor::GetUnkC04()
 {
@@ -48,6 +65,57 @@ void cBallActor::SetUnk4E8(float seconds)
     mUnk4E8 = mScene->mFrameCount * (1.0f / 60.0f) + seconds;
 }
 
+// Clears the holder when the animated model is set to have no pose.
+void cBallActor::SetModelNoPose(int noPose)
+{
+    mModelNoPose = noPose;
+    if (noPose != 0)
+        AttachToPlayer(0);
+}
+
+// Uses the held position or samples the predicted path after the given offset.
+COORD3 cBallActor::Unk8018959C(float time)
+{
+    if (mAttachedPlayer != 0)
+        return mPosition;
+    time += mFlightTime;
+    return mFlight->SamplePosition(time);
+}
+
+// While held, the ball has no free-flight velocity.
+COORD3 cBallActor::Unk80189618(float time)
+{
+    if (mAttachedPlayer != 0)
+        return gZeroCoord3;
+    time += mFlightTime;
+    return mFlight->SampleVelocity(time);
+}
+
+// Returns the final stored entry's scalar with the actor's offset, or -1 without a track.
+float cBallActor::GetUnkTrackTotal()
+{
+    if (mBallTrack == 0)
+        return -1.0f;
+    return mBallTrack[119].mUnk00 + mUnk418;
+}
+
+// Detaches the ball and clears the state used by its current prediction.
+void cBallActor::ResetPrediction()
+{
+    mFlightTime = 0.0f;
+    AttachToPlayer(0);
+    mFlags &= 0xC9FFFFFFu;
+    mUnk3F8 = 0.0f;
+    mUnk4E0 = 0;
+    mUnk4D4 = 0;
+    mUnk384 = 0.0f;
+    mUnk374 = 0;
+    mUnk378 = 0;
+    mUnk37C = 0.0f;
+    mUnk380 = 0;
+    mUnk4DC = 0;
+}
+
 // Time left in the flight model, held at zero once it has elapsed.
 float cBallActor::Unk8018A214()
 {
@@ -55,6 +123,14 @@ float cBallActor::Unk8018A214()
     if (remaining < 0.0f)
         remaining = 0.0f;
     return remaining;
+}
+
+// Adjusts a prediction interval relative to the ball's current time.
+void cBallActor::Unk8018A8C4(const COORD3& point, int mode, float start, float end, float limit)
+{
+    if (limit > 0.0f)
+        limit += mFlightTime;
+    mFlight->Unk801965CC(point, mode, mFlightTime + start, mFlightTime + end, limit);
 }
 
 // Identifies the pitch group the pitch-target code handles together.
@@ -100,10 +176,104 @@ void cBallActor::GetLaunchParameters(float& azimuth, float& elevation, float& sp
     speed = mLaunchSpeed;
 }
 
+// Finds the first kind-3 event on the current predicted path.
+float cBallActor::GetFirstEvent3Time()
+{
+    return mFlight->FindNextEventTime(0.0f, 3);
+}
+
+// Finds the first kind-6 event on the current predicted path.
+float cBallActor::GetFirstEvent6Time()
+{
+    return mFlight->FindNextEventTime(0.0f, 6);
+}
+
+// Finds the first kind-11 event on the current predicted path.
+float cBallActor::GetFirstEvent11Time()
+{
+    return mFlight->FindNextEventTime(0.0f, 11);
+}
+
+// Finds the first kind-10 event on the current predicted path.
+float cBallActor::GetFirstEvent10Time()
+{
+    return mFlight->FindNextEventTime(0.0f, 10);
+}
+
+// Queries kind 3 from the beginning of the prediction.
+float cBallActor::Unk8018CB68()
+{
+    return mFlight->FindNextEventTime(0.0f, 3);
+}
+
 // Returns the first scalar in the flight model's auxiliary record.
 float cBallActor::Unk8018CBA4()
 {
     return mFlight->mUnkAB4.mRecord.mData.mUnk00;
+}
+
+// Time from the ball to the first kind-6 event, preserving a nonpositive result.
+float cBallActor::GetRemainingEvent6Time()
+{
+    float eventTime = mFlight->FindNextEventTime(0.0f, 6);
+    if (eventTime > 0.0f)
+        eventTime -= mFlightTime;
+    return eventTime;
+}
+
+// Time from the ball to the first kind-7 event, preserving a nonpositive result.
+float cBallActor::GetRemainingEvent7Time()
+{
+    float eventTime = mFlight->FindNextEventTime(0.0f, 7);
+    if (eventTime > 0.0f)
+        eventTime -= mFlightTime;
+    return eventTime;
+}
+
+// Time from the ball to the first kind-8 event, preserving a nonpositive result.
+float cBallActor::GetRemainingEvent8Time()
+{
+    float eventTime = mFlight->FindNextEventTime(0.0f, 8);
+    if (eventTime > 0.0f)
+        eventTime -= mFlightTime;
+    return eventTime;
+}
+
+// Time from the ball to the first kind-9 event, preserving a nonpositive result.
+float cBallActor::GetRemainingEvent9Time()
+{
+    float eventTime = mFlight->FindNextEventTime(0.0f, 9);
+    if (eventTime > 0.0f)
+        eventTime -= mFlightTime;
+    return eventTime;
+}
+
+// Finds the first recorded event at or after a time on the predicted path.
+const cBallFlightEntry* cBallActor::FindNextEvent(float time)
+{
+    return mFlight->FindNextEvent(time);
+}
+
+// Finds the next time of the requested kind on the predicted path.
+float cBallActor::FindNextEventTime(float time, int kind)
+{
+    return mFlight->FindNextEventTime(time, kind);
+}
+
+// Finds the last event before a time on the predicted path.
+const cBallFlightEntry* cBallActor::FindPreviousEvent(float time)
+{
+    return mFlight->FindPreviousEvent(time);
+}
+
+// Whether the stored two-dimensional location falls in one of four selected zones.
+bool cBallActor::HasUnkZoneKind()
+{
+    int zone = Unk8018CE28(0, 0);
+    bool selected = false;
+    if (zone == 1 || zone == 2 || zone == 7 || zone == 8)
+        selected = true;
+    return selected;
 }
 
 // The per-step call before attachment handling has no work in this build.
@@ -130,6 +300,67 @@ void cBallActor::Unk8018E8C4()
         Unk8018E4CC();
 }
 
+// Maps a collision surface kind to the ball's saved surface group.
+int cBallActor::GetSurfaceGroup(int kind)
+{
+    int group = 2;
+    switch (kind) {
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        group = 0;
+        break;
+    case 9:
+    case 10:
+        group = 1;
+        break;
+    case 3:
+    case 4:
+    case 12:
+        group = 2;
+        break;
+    case 1:
+    case 2:
+    case 13:
+    case 14:
+        group = 3;
+        break;
+    case 0:
+    case 11:
+        group = 4;
+        break;
+    default:
+        break;
+    }
+    return group;
+}
+
+// Saves the holder, pending player and threshold state after the base animation pose.
+int cBallActor::SavePose(unsigned int** stream)
+{
+    if (mModelNoPose != 0)
+        return 0;
+
+    cAnimActor::SavePose(stream);
+    unsigned int* out = *stream;
+    bool withinThreshold = Unk80188EF4();
+    // port: These player references occupy 32-bit words in the retail pose stream.
+    out[0] = (unsigned int)mAttachedPlayer;
+    out[1] = (unsigned int)mUnk4D4;
+    out[2] = withinThreshold;
+    *stream = out + 3;
+    return 1;
+}
+
+// Clears the animation track and disables its pose before clearing the ball's track state.
+void cBallActor::ClearTrack(int track)
+{
+    ResetTrack(track);
+    SetNoPose(1);
+    mUnk370 = 0;
+}
+
 // Stores the integer supplied by the pitcher AI.
 void cBallActor::SetUnk394(int value)
 {
@@ -152,6 +383,55 @@ int cBallActor::FindPlaneCrossing(const GeomPlane& plane, COORD3& position, floa
 void cBallActor::ClearUnkBF8()
 {
     mUnkBF8 = 0;
+}
+
+// Updates the current prediction and advances its time by one frame.
+int cBallState::AdvancePredictionStep()
+{
+    int result = Unk80193AB0();
+    Unk8019427C();
+    mUnk58 += 1.0f / 60.0f;
+    return result;
+}
+
+// Checks the current state and the auxiliary record before selecting a flight time limit.
+bool cBallFlight::Unk80195E60(const cBallFlightUnkAB4& record)
+{
+    if (mUnk4C == 0)
+        return false;
+
+    const cBallState& state = mUnk58;
+    if (state.mUnk24 == 3 && state.mPose.mUnk1C == 3)
+        return false;
+    if (state.mUnk68 != 0 || state.mUnk6C != 0)
+        return true;
+    if (state.mUnk24 == 3 && record.mRecord.mData.mUnk24 == 0)
+        return true;
+    return state.mUnk24 == 2;
+}
+
+// Returns the shorter time limit for the active state, or the flight model's default.
+float cBallFlight::GetUnk80195EE0()
+{
+    if (Unk80195E60(mUnkAB4)) {
+        const cBallState& state = mUnk58;
+        if (state.mUnk68 != 0 || state.mUnk24 == 2)
+            return 0.1f;
+        return 0.25f;
+    }
+    return mUnk34;
+}
+
+// Refreshes the prediction within its time limit when the current state allows it.
+void cBallFlight::Unk80195F50(float time)
+{
+    float limit = GetUnk80195EE0();
+    if (IsWithinLimit(time) == 1) {
+        float lookahead = time + mUnk30 - mUnk48;
+        if (lookahead > limit)
+            lookahead = limit;
+        Unk8019601C(lookahead);
+    }
 }
 
 cBall::cBall() : cTunables(0x0F245603) {}
