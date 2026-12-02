@@ -287,7 +287,7 @@ public:
     cScene* mScene;                // 0x1EC the scene the runners play in
     char mPad1F0[4];               // 0x1F0 layout unmodeled
     cAIManager* mManager;          // 0x1F4 the manager passed to the constructor
-    cSceneUnk3B8* mFieldingAI;     // 0x1F8 copied from the manager at the start of a play
+    cFielderAI* mFieldingAI;       // 0x1F8 copied from the manager at the start of a play
     int mPhase;                    // 0x1FC the current play phase
     int mPreviousPhase;            // 0x200 the prior play phase saved by SetPhase
     cRunnerCommands mCommands;     // 0x204 recorded commands for the four runner slots

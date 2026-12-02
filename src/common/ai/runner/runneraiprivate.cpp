@@ -813,7 +813,7 @@ void cRunnerAIPrivate::StartPlay() {
     mPhase = RUNPHASE_STARTPLAY;
     mSelectedRunner = 0;
     mPlayFlags &= ~0x60000000u;
-    mFieldingAI = mManager->mUnk3B8;
+    mFieldingAI = (cFielderAI*)mManager->mUnk3B8;
     mFieldContext.RefreshScenePointers();
 }
 
