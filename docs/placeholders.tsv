@@ -152,6 +152,7 @@ symbol	Unk801C34D0__9cBatterAI	0x801C34D0
 symbol	Unk801C34F4__9cBatterAI	0x801C34F4
 symbol	Unk801C36AC__9cBatterAI	0x801C36AC
 symbol	Unk801C3E28__9cBatterAI	0x801C3E28
+symbol	Unk801C3E68__9cBatterAI	0x801C3E68
 symbol	Unk801C4F98__9cBatterAI	0x801C4F98
 symbol	Unk801C5C70__9cBatterAIPC6COORD3T1	0x801C5C70
 symbol	Unk801C5D20__9cBatterAIPC6COORD3T1	0x801C5D20
@@ -294,7 +295,6 @@ symbol	FindUnk4C__10cPitcherAIii	0x80235E44
 symbol	Unk80235EDC__10cPitcherAIfi	0x80235EDC
 symbol	Unk80235F7C__10cPitcherAI	0x80235F7C
 symbol	Unk80235FB4__10cPitcherAI	0x80235FB4
-symbol	Unk802361F8__16cPitcherAIUnk734fi	0x802361F8
 symbol	Slot8__16cPitcherTunables	0x802366AC
 symbol	GetUnk268__17cPitcherAIUnkList	0x80236B90
 symbol	GetUnk29C__17cPitcherAIUnkList	0x80236B98
