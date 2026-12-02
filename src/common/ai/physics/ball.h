@@ -58,6 +58,7 @@ public:
 };
 
 class cBallFlight;
+class cPlayer;
 class cScene;
 struct GeomPlane;
 
@@ -102,6 +103,9 @@ public:
     float FindNextEventTime(float time, int kind);
     const cBallFlightEntry* FindPreviousEvent(float time);
     float FindPreviousEventTime(float time, int kind);
+    int Unk80193AB0();
+    void Unk8019427C();
+    int AdvancePredictionStep();
 
     cBallFlight* mFlight;       // 0x00
     cBallPose mPose;            // 0x04
@@ -172,11 +176,22 @@ public:
     // arguments (position also goes to mUnk28).
     void SetStart(const COORD3& position, const COORD3& unk34, const COORD3& unk40,
                   const COORD3& unk4C, const cQuat& orientation, int unk24, float unk5C);
+    // Event lookups use the current prediction's state.
+    const cBallFlightEntry* FindNextEvent(float time) { return mUnk58.FindNextEvent(time); }
+    float FindNextEventTime(float time, int kind) { return mUnk58.FindNextEventTime(time, kind); }
+    const cBallFlightEntry* FindPreviousEvent(float time) { return mUnk58.FindPreviousEvent(time); }
     // Clears the three flags at 0xAF8 and sets the one at index, held to 0..2.
     void SelectUnkAF8(int index);
     // 1 while mUnk48 - t is at most mUnk2C and the current state's mUnk70 is clear.
     int IsWithinLimit(float t);
     int FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time);
+    bool Unk80195E60(const cBallFlightUnkAB4& record);
+    float GetUnk80195EE0();
+    void Unk80195F50(float time);
+    cBallFlightUnkAB4 Unk8019601C(float time);
+    void Unk801965CC(const COORD3& point, int mode, float start, float end, float limit);
+    COORD3 SamplePosition(float time);
+    COORD3 SampleVelocity(float time);
 
     cAnimActor* mActor;                 // 0x00
     char mPad04[0x24];                  // 0x04 unknown: not read by matched code
@@ -207,6 +222,12 @@ float LevelDistance(int level, float t);
 bool Unk8018AA44(int pitch);
 bool Unk8018AA98(int pitch);
 
+// One stored step of the ball's prediction. In progress: only its first scalar is used here.
+struct cBallTrackEntry {
+    float mUnk00;         // 0x00 used with the actor's +0x418 scalar
+    char mPad04[0x1C];   // 0x04 unknown fields of the 0x20-byte entry
+};
+
 // The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
 // cAnimActor base first). The name is ours. In progress: only the fields accessed by the current
 // declarations and implementations are identified.
@@ -216,15 +237,20 @@ public:
     // at +0xBFC and is passed on as the flight model's mode.
     cBallActor(cScene* scene, int mode);
     virtual void ClientSlot5();
+    virtual int SavePose(unsigned int** stream);
+    virtual void ClearTrack(int track);
+    virtual void SetModelNoPose(int noPose);
 
     // True when +0x4E8 is above the scene's frame count scaled by a constant (0x80188EF4).
     bool Unk80188EF4();
-    // Unknown (0x8018959C); returns a point from a float. The linear chooser reads its y.
+    // Position after a time offset, or the held ball's current position.
     COORD3 Unk8018959C(float);
-    // Unknown (0x80189618); returns a vector from a float. The linear chooser takes its length.
+    // Velocity after a time offset, or zero while the ball is held.
     COORD3 Unk80189618(float);
     // Remaining time in the flight model, held at zero.
     float Unk8018A214();
+    void ResetPrediction();
+    void Unk8018A8C4(const COORD3& point, int mode, float start, float end, float limit);
     // Checks the ball state and the scene mode.
     bool Unk8018AD2C();
     // Bit 22 of +0x4A4 (0x8018B648).
@@ -232,11 +258,29 @@ public:
     void SetUnk4B0(float value);
     int GetUnk4B4();
     void SetUnk4B4(int value);
+    void SetUnk4B8(int enabled, float x, float y, float z);
+    bool HasPitcherRatingKind();
     COORD3 GetUnkC04();
     void SetUnk4E8(float seconds);
     bool Unk8018AD20();
     void GetLaunchParameters(float& azimuth, float& elevation, float& speed);
+    float GetFirstEvent3Time();
+    float GetFirstEvent6Time();
+    float GetFirstEvent11Time();
+    float GetFirstEvent10Time();
+    float Unk8018CB68();
     float Unk8018CBA4();
+    float GetRemainingEvent6Time();
+    float GetRemainingEvent7Time();
+    float GetRemainingEvent8Time();
+    float GetRemainingEvent9Time();
+    const cBallFlightEntry* FindNextEvent(float time);
+    float FindNextEventTime(float time, int kind);
+    const cBallFlightEntry* FindPreviousEvent(float time);
+    int Unk8018CE28(int flip, const COORD2* point);
+    bool HasUnkZoneKind();
+    void AttachToPlayer(cPlayer* player);
+    float GetUnkTrackTotal();
     virtual void SetPosition(float x, float y, float z);
     virtual void SetPosition(const COORD3& position);
     void SetUnk394(int value);
@@ -246,19 +290,29 @@ public:
     void Unk8018D894(float seconds, int mode);
     void Unk8018E4CC();
     void Unk8018E8C4();
+    int GetSurfaceGroup(int kind);
     int FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time);
 
-    char mPad360[0x2C];     // 0x360 secondary cLibNode subobject and adjacent unknown fields
+    char mPad360[0xC];      // 0x360 secondary cLibNode subobject
+    cPlayer* mAttachedPlayer; // 0x36C holder, or 0 during free motion
+    int mUnk370;            // 0x370 reset when clearing a track
+    int mUnk374;            // 0x374 cleared on prediction reset
+    int mUnk378;            // 0x378 cleared on prediction reset
+    float mUnk37C;          // 0x37C cleared on prediction reset
+    int mUnk380;            // 0x380 cleared on prediction reset
+    float mUnk384;          // 0x384 cleared with the pending player
+    char mPad388[4];        // 0x388 layout unknown
     int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
     int mUnk390;            // 0x390 previous value of mUnk38C
     int mUnk394;            // 0x394 supplied by the pitcher AI
     char mPad398[0x5C];     // 0x398 layout unknown
     float mFlightTime;      // 0x3F4 time along the current prediction
-    char mPad3F8[0x4];      // 0x3F8 layout unknown
+    float mUnk3F8;          // 0x3F8 cleared with the flight time
     float mLaunchAzimuth;   // 0x3FC launch direction in the horizontal plane
     float mLaunchElevation; // 0x400 launch angle above the horizontal plane
     float mLaunchSpeed;     // 0x404 launch speed
-    char mPad408[0x14];     // 0x408 layout unknown
+    char mPad408[0x10];     // 0x408 layout unknown
+    float mUnk418;          // 0x418 added to the final entry's scalar
     float mUnk41C;          // 0x41C read by ball, batter, and animation code
     char mPad420[0x28];     // 0x420 layout unknown
     cBallFlight* mFlight;   // 0x448 the actor's flight model
@@ -268,13 +322,19 @@ public:
     char mPad4A8[0x8];     // 0x4A8 layout unknown
     float mUnk4B0;          // 0x4B0 supplied by the pitcher AI
     int mUnk4B4;            // 0x4B4 separately stored integer setting
-    char mPad4B8[0xC];     // 0x4B8 layout unknown
+    COORD3 mUnk4B8;        // 0x4B8 components supplied with state flag 23
     int mUnk4C4;            // 0x4C4 checked against 1 in scene mode 0
-    char mPad4C8[0x20];     // 0x4C8 layout unknown
+    char mPad4C8[0xC];      // 0x4C8 layout unknown
+    cPlayer* mUnk4D4;      // 0x4D4 player retained while a change is pending
+    char mPad4D8[4];        // 0x4D8 layout unknown
+    int mUnk4DC;            // 0x4DC cleared on prediction reset
+    int mUnk4E0;            // 0x4E0 cleared on prediction reset
+    char mPad4E4[4];        // 0x4E4 layout unknown
     float mUnk4E8;          // 0x4E8 threshold in scene seconds
     char mPad4EC[0x70C];    // 0x4EC layout unknown
     int mUnkBF8;            // 0xBF8 cleared by the reset path
-    char mPadBFC[0x8];      // 0xBFC layout unknown
+    cBallTrackEntry* mBallTrack; // 0xBFC array of 120 prediction entries, or 0
+    char mPadC00[4];        // 0xC00 layout unknown
     COORD3 mUnkC04;         // 0xC04 stored vector
     char mPadC10[0x10];     // 0xC10 unknown through the end of the retail allocation
 };
