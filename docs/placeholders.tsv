@@ -1,4 +1,5 @@
 kind	name	where
+class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cBallFlightUnkAB4	src/common/ai/physics/ball.h
 class	cBallFlightUnkData	src/common/ai/physics/ball.h
 class	cBallFlightUnkRecord	src/common/ai/physics/ball.h
@@ -311,6 +312,18 @@ symbol	ChooserSlot13__14cCircleChooserP7cChoiceP14cChooseContext	0x802725C0
 symbol	ChooserSlot14__14cCircleChooserP7cChoiceP14cChooseContext	0x8027261C
 symbol	ChooserSlot13__14cLinearChooserP7cChoiceP14cChooseContext	0x80273330
 symbol	ChooserSlot14__14cLinearChooserP7cChoiceP14cChooseContext	0x8027338C
+symbol	Unk8027DE3C__10cCatchGoalRC6COORD3T1	0x8027DE3C
+symbol	Unk8027DE88__10cCatchGoalRC6COORD3T1	0x8027DE88
+symbol	Unk8027DF1C__10cCatchGoali	0x8027DF1C
+symbol	SetUnk7CTo2__10cCatchGoal	0x8027DF7C
+symbol	Unk8027DF88__10cCatchGoali	0x8027DF88
+symbol	Unk8027DFA8__10cCatchGoali	0x8027DFA8
+symbol	Unk8027DFBC__10cCatchGoaliRC6COORD3	0x8027DFBC
+symbol	Unk8027E008__10cCatchGoali	0x8027E008
+symbol	Unk8027E01C__10cCatchGoaliRC6COORD3	0x8027E01C
+symbol	SetUnkA0__10cCatchGoali	0x8027E068
+symbol	SetUnk50__15cActionGoalUnk2i	0x80287E04
+symbol	Unk80287E0C__15cActionGoalUnk2iRC6COORD3	0x80287E0C
 symbol	SetUnk70__9cMoveGoalf	0x8028B48C
 symbol	SetUnk70WithFlag19__9cMoveGoalf	0x8028B4D0
 symbol	SetUnk78__9cMoveGoali	0x8028B514
