@@ -185,6 +185,7 @@ struct cPlayerAnim {
 // The scene: the game's state of play every player reads (batter's class; the scene header is not
 // in this tree yet).
 class cScene;
+class cCatchGoal;
 
 // The animated body every player is built on: the actor, two animation records and the scene the
 // player is in. The class name is ours; cPlayer is its only subclass.
@@ -776,7 +777,7 @@ public:
     float Unk80249070();
     float GetScaledRunSpeed(float scale);
     int Unk8023EB80(int index);
-    void Unk802456C8(float delay, int active, int selection);
+    void Unk802456C8(float delay, int active, cCatchGoal* goal);
     void Unk80249724();
     void Unk80249750();
     int IsModeB0CInRange();
@@ -895,7 +896,7 @@ public:
     float mFloat904;            // 0x904 unknown use: 0 after Init
     int mInt908;                // 0x908 unknown use: 0 after Init
     float mFloat90C;            // 0x90C unknown use: 0 after Init
-    int mInt910;                // 0x910 unknown use: 0 after Init
+    cCatchGoal* mCatchGoal910;  // 0x910 catch goal for the pending selection, or 0
     int mInt914;                // 0x914 unknown use: 0 after Init
     cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; Unk8024D178 sets it
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init

@@ -433,7 +433,7 @@ void cPlayer::Init()
     mFloat904 = 0.0f;
     mInt908 = 0;
     mFloat90C = 0.0f;
-    mInt910 = 0;
+    mCatchGoal910 = 0;
     mInt914 = 0;
     mPlayer918 = 0;
     mPos91C = gNoCoords;
@@ -733,12 +733,12 @@ float cPlayer::GetAlternateRunSpeed()
     return lbl_8061D4B4;
 }
 
-// Schedules a selection when enabled, and clears the active word otherwise.
-void cPlayer::Unk802456C8(float delay, int active, int selection)
+// Schedules a selection with an optional catch goal, or clears the active word.
+void cPlayer::Unk802456C8(float delay, int active, cCatchGoal* goal)
 {
     if (active == 1) {
         mFloat90C = delay + mScene->mFrameCount * (1.0f / 60.0f);
-        mInt910 = selection;
+        mCatchGoal910 = goal;
         mInt914 = active;
     } else {
         mInt914 = 0;
