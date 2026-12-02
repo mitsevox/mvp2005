@@ -59,7 +59,7 @@ cEmotionMixer::cEmotionMixer() : cTunables(0xEF8A9748)
 {
 }
 
-// The base unregisters this tuning record.
+// The base handles destruction through the tuning interface.
 cEmotionMixer::~cEmotionMixer()
 {
 }
@@ -76,7 +76,7 @@ cTunables* cEmotionMixer::Create()
     return new (gMainHeap) cEmotionMixer;
 }
 
-// This tuning reset hook leaves the mixer settings intact.
+// Leaves the mixer settings intact when the tuning system calls this hook.
 void cEmotionMixer::Slot8()
 {
 }
@@ -86,7 +86,7 @@ cSkillTunables::cSkillTunables() : cTunables(0x6F618F85)
 {
 }
 
-// The base unregisters this tuning record.
+// The base handles destruction through the tuning interface.
 cSkillTunables::~cSkillTunables()
 {
 }
