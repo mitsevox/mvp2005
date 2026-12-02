@@ -11807,7 +11807,7 @@ name	0x80151AA8	-	Register__23cActorScriptConditional	inferred	-	-	T3 (E6). Clas
 name	0x8016F3E8	-	GetName__23cActorScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x1C. Returns the class string at 0x805C7958.
 name	0x8016F3F4	-	GetTypeId__23cActorScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x24. Returns the constructor’s 0x323DA6EA tuning identifier.
 name	0x80151C10	-	Create__23cActorScriptConditional	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x2C. Allocates 0x1C through new on gMainHeap and calls the command constructor.
-name	0x80151B48	-	Begin__23cActorScriptConditionalP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x5C. This entry takes context and track, samples the configured odds and may start the embedded sequence.
+name	0x80151B48	-	Begin__23cActorScriptConditionalP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Class table at 0x8065E968 +0x5C. This entry takes context and track, samples the configured odds and starts the embedded sequence unless the draw compares greater than or equal to the odds. An unordered comparison reaches the same call as a lower draw.
 type	-	-	cGeneralScriptConditional	target	-	-	T1 (E6). The getter at 0x8016F6C8 in table 0x8065E5A8 returns the retail cGeneralScriptConditional string at 0x805C7D50. Constructor 0x80152CBC installs the table, and Create at 0x801533D8 allocates 0x60.
 name	0x8065E5A8	-	_vt.25cGeneralScriptConditional	inferred	-	-	T3 (E6). The existing table installed by 0x80152CBC dispatches the five cTunables hooks and command hooks, including the matching class-string return.
 name	0x80152CBC	-	__25cGeneralScriptConditional	inferred	-	-	T3 (E6). Calls the cTunables constructor and installs the table at 0x8065E5A8. The factory at 0x801533D8 calls this initializer after allocating 0x60.
@@ -12012,7 +12012,7 @@ name	0x802CF484	-	__23cCameraHandheldSettings	inferred	-	-	T3 (E6). Name follows
 function	0x802CF484	0x802CF4B4	__23cCameraHandheldSettings	target	exact	exact	The direct call at 0x80151C70 targets the first instruction. The return at 0x802CF4B0 precedes the registration prologue.
 name	0x80151C40	-	__13cBlendCameras	inferred	-	-	T2 (E6). Compiler constructor spelling from the target cBlendCameras name. The startup and factory call it. The constructor initializes the script, handheld settings and cSpline.
 name	0x80151CD4	-	Register__13cBlendCameras	inferred	-	-	T3 (E6). The registration slot at 0x8065E8F0 +0x14 describes damping, duration override, start and end camera selections and the blend curve. Declaration and linkage only.
-name	0x80151FA0	-	Slot8__13cBlendCameras	inferred	-	-	T3 (E6). The +0x54 virtual slot of table 0x8065E8F0 increments both registered gameplay-camera selectors and clears the curve when UseSplineBlend is off.
+name	0x80151FA0	-	Slot8__13cBlendCameras	inferred	-	-	T3 (E6). The +0x44 virtual slot of table 0x8065E8F0 increments the registered StartState and EndState choices and clears the curve when UseSplineBlend is off.
 name	0x80151FE8	-	Begin__13cBlendCamerasP21cScriptCommandContextifff	inferred	-	-	T3 (E6). The +0x5C virtual slot of table 0x8065E8F0 inherits the script-command entry ABI. It obtains the camera through the context at +0xA54 and starts its transition. Declaration and linkage only.
 name	0x80152064	-	GetRemainingTime__13cBlendCamerasf	inferred	-	-	T3 (E6). Table 0x8065E8F0 +0x6C uses the script command duration slot. It subtracts the time received in f1 from the registered Duration at +0x20.
 name	0x80152080	-	Update__13cBlendCamerasP21cScriptCommandContextifff	inferred	-	-	T3 (E6). Table 0x8065E8F0 +0x64 uses the script command update slot, including its context and time values. The routine resolves the camera selectors and has multiple explicit integer returns. Declaration and linkage only.
@@ -12022,7 +12022,7 @@ name	0x8016F45C	-	GetName__13cBlendCameras	inferred	-	-	T3 (E6). Table 0x8065E8F
 name	0x8016F468	-	GetTypeId__13cBlendCameras	inferred	-	-	T3 (E6). Table 0x8065E8F0 +0x24 returns 0xFFA19369, the constructor's type ID.
 function	0x80151C40	0x80151CD4	__13cBlendCameras	target	exact	exact	The factory call at 0x801522D0 targets the prologue. The existing return at 0x80151CD0 precedes the registration entry.
 function	0x80151CD4	0x80151FA0	Register__13cBlendCameras	target	exact	exact	Table 0x8065E8F0 +0x14 points at the prologue. Its existing return is at 0x80151F9C.
-function	0x80151FA0	0x80151FE8	Slot8__13cBlendCameras	target	exact	exact	Table 0x8065E8F0 +0x54 points at the prologue. Its existing return is at 0x80151FE4.
+function	0x80151FA0	0x80151FE8	Slot8__13cBlendCameras	target	exact	exact	Table 0x8065E8F0 +0x44 points at the prologue. Its existing return is at 0x80151FE4.
 function	0x80151FE8	0x80152064	Begin__13cBlendCamerasP21cScriptCommandContextifff	target	exact	exact	Table 0x8065E8F0 +0x5C points at the prologue. Its existing return is at 0x80152060.
 function	0x80152064	0x80152080	GetRemainingTime__13cBlendCamerasf	target	exact	exact	Table 0x8065E8F0 +0x6C points at the first instruction. Its existing return is at 0x8015207C.
 function	0x80152080	0x801522B4	Update__13cBlendCamerasP21cScriptCommandContextifff	target	exact	exact	Table 0x8065E8F0 +0x64 points at the prologue. The shared return precedes the distinct factory.

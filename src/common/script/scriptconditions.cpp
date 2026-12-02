@@ -51,8 +51,8 @@ void cActorScriptConditional::Begin(cScriptCommandContext* context, int track, f
 {
     if (mOnOdds) {
         float range = 1.0f;
-        if (context->mScene->mRandom->Random(1000000,
-                "/mvp2004/source/common/script/actorscriptconditional.cpp", 54) * range * 0.000001f < mOddsValue)
+        if (!(context->mScene->mRandom->Random(1000000,
+                "/mvp2004/source/common/script/actorscriptconditional.cpp", 54) * range * 0.000001f >= mOddsValue))
             context->StartTrackSequence(track, &mSequence);
     }
 }
