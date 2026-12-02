@@ -37,26 +37,26 @@ public:
     void Unk801DBD5C();
     void Unk801DBD80();
     void RefreshFielder(cPlayer* player);
-    void Unk801DBE78(cPlayer*, cPlayer*, int);
+    void RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int);
     void OnFielderRosterChange(cPlayer*, cPlayer*);
     bool HasLivePlayState();
-    bool Unk801DBEE0();
-    bool Unk801DBF68();
-    bool HasUnk128();
+    bool PassesLivePlayModeCheck();
+    bool HasBothLivePlayFlags();
+    bool HasActiveFieldingState();
     int GetMode();
     bool IsMode3_5Or6();
     float GetCachedUnk7B8();
     int GetUnk78C();
     bool Unk801DC13C();
     bool Unk801DC160();
-    float GetUnkA8();
+    float GetSelectedFielderTime();
     int GetTrackedFielderSlot();
-    bool Unk801DCB20();
-    bool Unk801DCB48();
-    bool Unk801DCB70();
+    bool HasSceneFieldingSlot();
+    bool IsLivePlaySceneState1();
+    bool IsLivePlaySceneState2();
     void RecordRecentFielder(cPlayer* player);
-    void Unk801DCBC4(cPlayer* player);
-    void Unk801DCBE8();
+    void RefreshPlayerFieldingRecords(cPlayer* player);
+    void ClearPlayerFieldingRecords();
     cScene* GetScene();
 
 private:

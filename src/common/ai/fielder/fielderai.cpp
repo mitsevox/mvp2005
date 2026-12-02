@@ -42,7 +42,7 @@ void cFielderAI::PreparePitch()
 // Refreshes fielding assignments on this manager event.
 void cFielderAI::Unk801DBB08()
 {
-    mPrivate->Unk801DDC60();
+    mPrivate->RefreshDefaultDefensiveAssignments();
 }
 
 // Starts the timed fielding mode triggered by the manager.
@@ -139,9 +139,9 @@ void cFielderAI::RefreshFielder(cPlayer* player)
 }
 
 // Refreshes the private runner checks during the manager's paired player event.
-void cFielderAI::Unk801DBE78(cPlayer*, cPlayer*, int)
+void cFielderAI::RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int)
 {
-    mPrivate->Unk801E9E60();
+    mPrivate->UpdateRunnerChecks();
 }
 
 // Resets the private assignment state after a defensive roster change.
@@ -159,25 +159,25 @@ bool cFielderAI::HasLivePlayState()
 }
 
 // Accepts modes 3 and 8 and asks the private live-play predicate in mode 7.
-bool cFielderAI::Unk801DBEE0()
+bool cFielderAI::PassesLivePlayModeCheck()
 {
     cFielderAIPrivate* state = mPrivate;
     int mode = state->mMode;
     if (mode == 3 || mode == 8)
         return true;
     if (mode == 7)
-        return state->Unk801DE1D8();
+        return state->PassesMode7Check();
     return false;
 }
 
 // Gives other AI callers the private live-play flag check.
-bool cFielderAI::Unk801DBF68()
+bool cFielderAI::HasBothLivePlayFlags()
 {
-    return mPrivate->Unk801F3B54();
+    return mPrivate->HasBothLivePlayFlags();
 }
 
-// The pitcher checks whether this fielding state is active.
-bool cFielderAI::HasUnk128()
+// The pitcher skips its pending update when this fielding state is active.
+bool cFielderAI::HasActiveFieldingState()
 {
     if (mPrivate->mUnk128 != -1)
         return true;
@@ -218,11 +218,11 @@ bool cFielderAI::Unk801DC13C()
 // Supplies the private fielding test used during base-running decisions.
 bool cFielderAI::Unk801DC160()
 {
-    return mPrivate->Unk801DE2F4();
+    return mPrivate->PassesRunnerLivePlayCheck();
 }
 
-// Supplies the live-play value tested by an animation goal.
-float cFielderAI::GetUnkA8()
+// Supplies the selected fielder's time for the catch goal's timing window.
+float cFielderAI::GetSelectedFielderTime()
 {
     return mPrivate->mLivePlay->mUnkA8;
 }
@@ -233,20 +233,20 @@ int cFielderAI::GetTrackedFielderSlot()
     return mPrivate->mLivePlay->mTrackedFielderSlot;
 }
 
-// Returns the live-play availability test used by the runner and ball logic.
-bool cFielderAI::Unk801DCB20()
+// Checks whether the scene has a fielding slot for its current team and state.
+bool cFielderAI::HasSceneFieldingSlot()
 {
     return mPrivate->mLivePlay->Unk802055F4();
 }
 
 // Tests for state 1 in the live-play scene.
-bool cFielderAI::Unk801DCB48()
+bool cFielderAI::IsLivePlaySceneState1()
 {
     return mPrivate->mLivePlay->Unk80205644();
 }
 
 // Tests for state 2 in the live-play scene.
-bool cFielderAI::Unk801DCB70()
+bool cFielderAI::IsLivePlaySceneState2()
 {
     return mPrivate->mLivePlay->Unk80205664();
 }
@@ -266,13 +266,13 @@ void cFielderAI::RecordRecentFielder(cPlayer* player)
 }
 
 // Refreshes the private live-play entries for the player stepping through this state.
-void cFielderAI::Unk801DCBC4(cPlayer* player)
+void cFielderAI::RefreshPlayerFieldingRecords(cPlayer* player)
 {
     mPrivate->Unk801F683C(player);
 }
 
 // Clears the four private live-play records after the player update.
-void cFielderAI::Unk801DCBE8()
+void cFielderAI::ClearPlayerFieldingRecords()
 {
     mPrivate->Unk801F67E0();
 }

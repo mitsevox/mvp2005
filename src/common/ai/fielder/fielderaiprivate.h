@@ -237,7 +237,7 @@ public:
     void PreparePitch();
     void Unk801DD98C(int);
     void Unk801DDADC(cPlayer* player, bool refresh, int option);
-    void Unk801DDC60();
+    void RefreshDefaultDefensiveAssignments();
     void Unk801DDE10();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void Unk801DDE90();
@@ -245,13 +245,13 @@ public:
     void Unk801DE028();
     void RestoreRecentFielderFlag();
     float GetCachedUnk7B8();
-    bool Unk801DE1D8();
+    bool PassesMode7Check();
     bool Unk801DE2AC();
-    bool Unk801DE2F4();
+    bool PassesRunnerLivePlayCheck();
     void Unk801E9A74();
-    void Unk801E9E20();
-    void Unk801E9E60();
-    bool Unk801E9E94();
+    void UpdateRunnerChecksForTransition();
+    void UpdateRunnerChecks();
+    bool CheckMode7LivePlayState();
     void Unk801EA03C(cPlayer* runner, cPlayer* fielder, int reason);
     bool Unk801EA458();
 
@@ -281,13 +281,13 @@ public:
     void SetAlternateFielderSlot(int slot);
     void ClearTrackedFielderSlot(int slot);
     void ClearAlternateFielderSlot(int slot);
-    int GetUnk1CC();
-    void SetUnk1CC(int slot);
-    void ClearUnk1CC(int slot);
-    void SetUnk1D0(int value);
-    bool Unk801F3B54();
-    void SetUnk1C4(int value);
-    void SetUnk1C0(int value);
+    int GetAdditionalFielderSlot();
+    void SetAdditionalFielderSlot(int slot);
+    void ClearAdditionalFielderSlot(int slot);
+    void SetAdditionalFielderValue(int value);
+    bool HasBothLivePlayFlags();
+    void SetTrackedFielderValue(int value);
+    void SetAlternateFielderValue(int value);
     void Unk801F5E18();
     void Unk801F5EF0();
     void Unk801F683C(cPlayer* player);

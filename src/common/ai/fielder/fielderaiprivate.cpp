@@ -12,7 +12,7 @@ void cFielderAIPrivate::ClearUnk120()
 }
 
 // Refreshes a defensive assignment with the default option.
-void cFielderAIPrivate::Unk801DDC60()
+void cFielderAIPrivate::RefreshDefaultDefensiveAssignments()
 {
     Unk801DD98C(0);
 }
@@ -26,13 +26,13 @@ void cFielderAIPrivate::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int r
 }
 
 // Applies the live-play mode-7 test when the public AI requests it.
-bool cFielderAIPrivate::Unk801DE1D8()
+bool cFielderAIPrivate::PassesMode7Check()
 {
-    return Unk801E9E94();
+    return CheckMode7LivePlayState();
 }
 
 // Applies the private live-play flag query used by the runner.
-bool cFielderAIPrivate::Unk801DE2F4()
+bool cFielderAIPrivate::PassesRunnerLivePlayCheck()
 {
     return Unk801EA458();
 }
@@ -96,7 +96,7 @@ void cFielderAIPrivate::RestoreRecentFielderFlag()
 }
 
 // Updates the runner checks and enables the live-play flag for this transition.
-void cFielderAIPrivate::Unk801E9E20()
+void cFielderAIPrivate::UpdateRunnerChecksForTransition()
 {
     Unk801F5E18();
     Unk801F5EF0();
@@ -104,20 +104,20 @@ void cFielderAIPrivate::Unk801E9E20()
 }
 
 // Updates the runner checks on the manager's player event.
-void cFielderAIPrivate::Unk801E9E60()
+void cFielderAIPrivate::UpdateRunnerChecks()
 {
     Unk801F5E18();
     Unk801F5EF0();
 }
 
-// State codes 5 to 7 and the transition flag pass immediately. Other plays use the scene code.
-bool cFielderAIPrivate::Unk801E9E94()
+// Live-play codes 5 to 7 and the transition flag pass immediately. Other plays require scene code above 2.
+bool cFielderAIPrivate::CheckMode7LivePlayState()
 {
     cLivePlayAI* play = mLivePlay;
     int code = play->mUnk30;
     if ((code >= 5 && code <= 7) || play->mUnk44 == 1)
         return true;
-    return play->Unk8020543C() == 2;
+    return play->Unk8020543C() > 2;
 }
 
 // Returns the extra value for the tracked slot, or -1 for any other slot.
@@ -168,32 +168,32 @@ void cFielderAIPrivate::ClearAlternateFielderSlot(int slot)
 }
 
 // Reads the separate assignment slot checked by the defensive decision routines.
-int cFielderAIPrivate::GetUnk1CC()
+int cFielderAIPrivate::GetAdditionalFielderSlot()
 {
     return mLivePlay->mUnk1CC;
 }
 
 // Updates the separate assignment slot.
-void cFielderAIPrivate::SetUnk1CC(int slot)
+void cFielderAIPrivate::SetAdditionalFielderSlot(int slot)
 {
     mLivePlay->mUnk1CC = slot;
 }
 
 // Clears the separate assignment slot if it still matches the one supplied.
-void cFielderAIPrivate::ClearUnk1CC(int slot)
+void cFielderAIPrivate::ClearAdditionalFielderSlot(int slot)
 {
-    if (slot == GetUnk1CC())
-        SetUnk1CC(-1);
+    if (slot == GetAdditionalFielderSlot())
+        SetAdditionalFielderSlot(-1);
 }
 
 // Writes the value recorded alongside the slot at +0x1CC.
-void cFielderAIPrivate::SetUnk1D0(int value)
+void cFielderAIPrivate::SetAdditionalFielderValue(int value)
 {
     mLivePlay->mUnk1D0 = value;
 }
 
 // Both live-play flags must have the value 1.
-bool cFielderAIPrivate::Unk801F3B54()
+bool cFielderAIPrivate::HasBothLivePlayFlags()
 {
     bool ready = false;
     if (mLivePlay->mUnk54 == 1)
@@ -202,13 +202,13 @@ bool cFielderAIPrivate::Unk801F3B54()
 }
 
 // Records the value that the tracked-slot query returns.
-void cFielderAIPrivate::SetUnk1C4(int value)
+void cFielderAIPrivate::SetTrackedFielderValue(int value)
 {
     mLivePlay->mUnk1C4 = value;
 }
 
 // Records the word supplied by the alternate assignment calculation.
-void cFielderAIPrivate::SetUnk1C0(int value)
+void cFielderAIPrivate::SetAlternateFielderValue(int value)
 {
     mLivePlay->mUnk1C0 = value;
 }
