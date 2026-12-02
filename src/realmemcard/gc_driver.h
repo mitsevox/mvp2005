@@ -98,7 +98,7 @@ public:
     CARDStat mStatus;
     int mBufferOffset;
     int mCardOffset;
-    int mHeaderSize;
+    unsigned int mHeaderSize;
     int mWritePending;
     int mSportsBioError;
     int mReadPending;
@@ -150,6 +150,8 @@ public:
 private:
     GcFileDescriptor* GetFreeDescriptor();
     GcFileDescriptor* GetGcFileDescriptor(OpenFileDescriptor* file);
+    CardResult WriteHeaderData(GcFileDescriptor* file);
+    int SetHeaderInfo(GcFileDescriptor* file);
 
     FindInfoStruct* mFindInfo;
     GcFileDescriptor mOpenFiles[3];

@@ -186,6 +186,85 @@ CardResult GCDriver::Unmount(const CardID& card) {
     return CardReady;
 }
 
+// Publishes a handle for an opened card file and validates its buffered-format header.
+CardResult GCDriver::OpenFile(const CardID& card, const FileInfo* file, FileOpenMode mode,
+                              OpenFileDescriptor** openedFile) {
+    GcFileDescriptor* descriptor = GetFreeDescriptor();
+    if (!descriptor) {
+        return CardFatalError;
+    }
+
+    *openedFile = 0;
+    CardResult result = CardFatalError;
+    int sdkResult = CARD_RESULT_READY;
+    unsigned int blocks = 0;
+    descriptor->Init(card, *file, mode);
+    if (card.mType != SportsBioCard) {
+        blocks = GetFileBlocks(card, &descriptor->mFile, &descriptor->mHeaderSize);
+    }
+
+    bool translate = true;
+    if (mode & FileOpenCreate) {
+        if (card.mType == SportsBioCard) {
+            sdkResult = NGCSportsBioCreate(descriptor);
+        } else {
+            result = DeleteFile(card, file);
+            if (result != CardIOError) {
+                blocks *= mSectorSize;
+                do {
+                    sdkResult = CARDCreate(card.mChannel, file->mName, blocks, &descriptor->mCardFile);
+                    lbl_806EEA34->Yield(1);
+                } while (sdkResult == CARD_RESULT_BUSY);
+            } else {
+                sdkResult = CARD_RESULT_IOERROR;
+            }
+        }
+    } else {
+        do {
+            if (card.mType == SportsBioCard) {
+                int fileNumber = -1;
+                result = FindFileNumber(file->mName, &fileNumber);
+                if (result == CardReady) {
+                    sdkResult = CARDFastOpen(card.mChannel, fileNumber, &descriptor->mCardFile);
+                } else {
+                    translate = false;
+                }
+            } else {
+                sdkResult = CARDOpen(card.mChannel, file->mName, &descriptor->mCardFile);
+            }
+            lbl_806EEA34->Yield(1);
+        } while (sdkResult == CARD_RESULT_BUSY);
+    }
+
+    if (translate) {
+        result = ConvertCardResult(sdkResult);
+    }
+    if (result == CardReady) {
+        descriptor->mOpen = 1;
+        descriptor->mFileNumber = descriptor->mCardFile.fileNo;
+        CARDGetStatus(descriptor->mCard.mChannel, descriptor->mFileNumber, &descriptor->mStatus);
+        *openedFile = descriptor;
+        if (card.mType == SportsBioCard) {
+            descriptor->mBuffered = 0;
+        } else {
+            descriptor->mBuffered = 1;
+            if (mode & FileOpenCreate) {
+                if (WriteHeaderData(descriptor) != CardReady || SetHeaderInfo(descriptor) == -1) {
+                    result = CardFatalError;
+                }
+            } else {
+                result = VerifyHeaderChecksum(descriptor);
+            }
+            if (result != CardReady) {
+                CARDClose(&descriptor->mCardFile);
+                descriptor->mOpen = 0;
+                *openedFile = 0;
+            }
+        }
+    }
+    return result;
+}
+
 // Counts banner pixels and their palette when present.
 unsigned int GCDriver::GetBannerSize(const FileInfo* file) {
     return file->mBanner->mFormat ? 0xe00 : 0x1800;
@@ -231,8 +310,8 @@ CardResult GCDriver::WriteFile(OpenFileDescriptor* file, void* buffer, int count
                 return result;
             }
             descriptor->mWritePending = 0;
-            descriptor->mBufferOffset = 0;
             descriptor->mCardOffset += mSectorSize;
+            descriptor->mBufferOffset = 0;
             if (GetFileBlocks(descriptor->mCard, &descriptor->mFile, 0) * mSectorSize < (unsigned int)descriptor->mCardOffset) {
                 do {
                     sdkResult = CARDRead(&descriptor->mCardFile, mSectorBuffer, mSectorSize, descriptor->mCardOffset);
