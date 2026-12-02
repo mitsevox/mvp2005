@@ -1,3 +1,5 @@
+// The FIFA 2005 and UEFA maps place v3length here, corroborated by the full-body alignment.
+// The start is provisional while the end of the preceding rmv3arit.cpp remains unchecked.
 #include "realcore/realmath.h"
 #include <math.h>
 

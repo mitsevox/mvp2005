@@ -1,3 +1,5 @@
+// The FIFA 2005 and UEFA maps and object alignments place all four functions here.
+// Both edges are provisional because the neighboring functions are still unplaced.
 #include "realcore/realmath.h"
 
 // Transforms a 3D point as a row vector with w = 1. The result may overwrite the point.
