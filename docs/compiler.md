@@ -317,7 +317,7 @@ assumed to be the same (the `compiler` row for `rcmp` has the details):
 | `fn_80390504` (maddec.cpp, bit skip) | 22/22 | 10/22 | 12/22 | 22/22 | 22/22 | 22/22 |
 | `fn_8039055C` (maddec.cpp, calls it) | 17/17 | 9/17 | 17/17 | 8/17 | 17/17 | 17/17 |
 | `fn_80390214` (rcmp_mad_codec_chunk_types.cpp) | 13/13 | 13/13 | 9/13 | 13/13 | 4/13 | 13/13 |
-| `fn_8038DDE8` (avplayer.cpp, set volume) | 33/33 | 33/33 | 33/33 | 33/33 | 33/33 | 10/33 |
+| `fn_8038DDE8` (avplayer.cpp, get frame) | 33/33 | 33/33 | 33/33 | 33/33 | 33/33 | 10/33 |
 | `fn_8038EB78` (rcmpbase.cpp, static init) | 21/21 | 21/21 | 21/21 | 10/21 | 21/21 | 21/21 |
 
 `-O3` inlines the bit skip into its same-file caller (`bl` at 0x80390584), and the constructor of
