@@ -85,7 +85,13 @@ symbol	Unk8014E310__Fi	0x8014E310
 symbol	Unk8014E388__Fi	0x8014E388
 symbol	Slot8__11cDebugPrint	0x801523A4
 symbol	Slot8__17cPlayerAttributes	0x80154510
+symbol	Slot8__10cSetCamera	0x80155CD0
+symbol	Slot8__19cHomerunCelebration	0x80156E00
+symbol	Slot8__21cScriptParticleEffect	0x80156F14
 symbol	Slot8__20cWaitForActiveActors	0x80157034
+symbol	Slot8__16cSetDepthOfField	0x8015724C
+symbol	Slot8__23cScriptStopSavingReplay	0x8016F618
+symbol	Slot8__23cScriptCrowdCameraFlash	0x8016F668
 symbol	Unk80177C74__12cBullpenPairi	0x80177C74
 symbol	Unk80178720__12cBullpenPair	0x80178720
 symbol	Unk80178944__12cBullpenPair	0x80178944
