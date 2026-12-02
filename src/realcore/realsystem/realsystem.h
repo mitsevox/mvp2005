@@ -37,10 +37,24 @@ struct ThreadDelay {
     SIGNAL signal;
 };
 
+// CPU_detect writes two words followed by the processor's name.
+struct CPUInfo {
+    int processor;
+    unsigned int clock;
+    char name[16];
+};
+
 extern "C" {
+void CPU_detect();
 void DEBUG_break();
+BOOL MEMSYS_validaddress(const void* address, int, int);
 void REAL_abortmessage(const char* format, ...);
 void REAL_addexit(void (*callback)());
+void REAL_removeexit(void (*callback)());
+unsigned int TIMER_getticks();
+unsigned int TIMER_elapsedticks();
+int SYNCTASK_run(void* context);
+int TIMER_deadlinepassed();
 BOOL SIGNAL_create(SIGNAL* signal);
 void SIGNAL_set(SIGNAL* signal);
 void SIGNAL_wait(SIGNAL* signal);
