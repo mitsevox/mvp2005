@@ -198,7 +198,8 @@ public:
 };
 
 // The fielder AI's private state. The name follows EA's source path and the offsets come from the
-// selection methods. In progress. The known layout covers the alignment base and two lists.
+// selection methods. In progress: the alignment base, parts of the live-play state and the
+// fielder selection lists are known.
 class cFielderAIPrivate : public cDefensiveAlignments {
 public:
     int GetPrimaryFielderSlot(int index);
@@ -206,11 +207,38 @@ public:
     bool HasPrimaryFielderSlot(int slot);
     bool HasSecondaryFielderSlot(int slot);
 
+    void ClearUnk120();
+    void EnterMode7();
+    void EnterMode5();
+    void EnterMode7Unless8();
+    void EnterMode8();
+    void EnterMode8IfRequested(int first, int second);
+    void Unk801DDDF8();
+    void Unk801DDE04();
+    void BeginMode4();
+    void SetControlInput(float value);
+    float GetControlInput();
+    void ClearRecentFielderSlots();
+    void SetUnkBC();
+
 private:
     // The scene constructor stays private while the remaining virtual bases are unresolved.
     cFielderAIPrivate(cScene* scene);
 
-    char mPad9C[0x794 - 0x9C];     // 0x09C unresolved bases and state through 0x793
+    char mPad9C[0xAC - 0x9C];     // 0x09C unresolved live-play state
+    int mRecentFielderSlot;       // 0x0AC -1 until a player is recorded
+    int mPreviousFielderSlot;     // 0x0B0 -1 until a second player is recorded
+    char mPadB4[0xBC - 0xB4];     // 0x0B4 unresolved live-play state
+    int mUnkBC;                   // 0x0BC flag with an unknown purpose
+    char mPadC0[0x120 - 0xC0];    // 0x0C0 unresolved live-play state
+    int mUnk120;                  // 0x120 unknown purpose
+    char mPad124[0x160 - 0x124];  // 0x124 unresolved live-play state
+    float mControlInput;          // 0x160 last reading from the fielding controller
+    char mPad164[4];             // 0x164 unresolved live-play state
+    int mMode;                    // 0x168 controls the mode dispatch
+    char mPad16C[0x778 - 0x16C];  // 0x16C unresolved bases and state
+    float mMode4Countdown;        // 0x778 time remaining in mode 4
+    char mPad77C[0x794 - 0x77C];  // 0x77C unresolved live-play state
     int mSecondaryFielderCount;    // 0x794
     int mPrimaryFielderCount;      // 0x798
     int mSecondaryFielderSlots[3]; // 0x79C

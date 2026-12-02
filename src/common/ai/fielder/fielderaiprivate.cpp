@@ -1,7 +1,67 @@
 // fielderaiprivate.cpp: the fielders' AI (EA's /mvp2004/source/common/ai/fielder/fielderaiprivate.cpp).
-// The alignment records and fielder selection code sit between the last reference to this file's
-// path (0x801E1518) and the first reference to liveplayai.cpp (0x801F1260). The boundary is provisional.
+// The state methods here use the private receiver seen in this file's path references from
+// 0x801DCEC8 through 0x801E1518. The alignment records and selection helpers follow those
+// references and precede liveplayai.cpp's first path reference at 0x801F1260.
+// The file boundaries are provisional.
 #include "common/ai/fielder/fielderaiprivate.h"
+
+// Clears the state word this callback owns.
+void cFielderAIPrivate::ClearUnk120()
+{
+    mUnk120 = 0;
+}
+
+// Selects the live-play dispatch for mode 7.
+void cFielderAIPrivate::EnterMode7()
+{
+    mMode = 7;
+}
+
+// Selects the live-play dispatch for mode 5.
+void cFielderAIPrivate::EnterMode5()
+{
+    mMode = 5;
+}
+
+// Keeps an active mode 8 in effect when asked to switch to mode 7.
+void cFielderAIPrivate::EnterMode7Unless8()
+{
+    if (mMode != 8)
+        mMode = 7;
+}
+
+// Selects the live-play dispatch for mode 8 unconditionally.
+void cFielderAIPrivate::EnterMode8()
+{
+    mMode = 8;
+}
+
+// Selects mode 8 when either request has value 1.
+void cFielderAIPrivate::EnterMode8IfRequested(int first, int second)
+{
+    if (first == 1 || second == 1)
+        mMode = 8;
+}
+
+// One of the event callbacks that selects mode 7.
+void cFielderAIPrivate::Unk801DDDF8()
+{
+    mMode = 7;
+}
+
+// A second event callback that selects mode 7.
+void cFielderAIPrivate::Unk801DDE04()
+{
+    mMode = 7;
+}
+
+// Starts mode 4 and resets its countdown.
+void cFielderAIPrivate::BeginMode4()
+{
+    const float initialTime = 15.0f;
+    mMode = 4;
+    mMode4Countdown = initialTime;
+}
 
 cInfieldStrategyCoords::cInfieldStrategyCoords() : cTunables(0xDA07F2A0)
 {
@@ -483,4 +543,30 @@ bool cFielderAIPrivate::HasSecondaryFielderSlot(int slot)
             return true;
     }
     return false;
+}
+
+// Saves the fielding controller reading for the live-play task.
+void cFielderAIPrivate::SetControlInput(float value)
+{
+    mControlInput = value;
+}
+
+// Supplies the saved controller reading to the task that checks its threshold.
+float cFielderAIPrivate::GetControlInput()
+{
+    return mControlInput;
+}
+
+// Starts the recent-fielder history with no slots selected.
+void cFielderAIPrivate::ClearRecentFielderSlots()
+{
+    mRecentFielderSlot = -1;
+    mUnkBC = 1;
+    mPreviousFielderSlot = -1;
+}
+
+// Sets the same state flag restored when the recent-fielder slots are cleared.
+void cFielderAIPrivate::SetUnkBC()
+{
+    mUnkBC = 1;
 }
