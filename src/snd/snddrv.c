@@ -4,6 +4,8 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 
+#include <string.h>
+
 struct OSMutex;
 
 extern "C" {
@@ -11,13 +13,59 @@ void DCFlushRange(void *address, unsigned long size);
 void OSInitMutex(OSMutex *mutex);
 void OSLockMutex(OSMutex *mutex);
 void OSUnlockMutex(OSMutex *mutex);
+unsigned long ARGetBaseAddress(void);
+int OSDisableInterrupts(void);
+int OSRestoreInterrupts(int enabled);
 }
 
 extern OSMutex lbl_806AA030;
+extern SNDDRVSTATE lbl_8069E200;
+
+enum {
+    SND_PLAYLOC_DSP = 0x200
+};
 
 // Returns a finished mixer voice to its reserved range.
 void SNDDRV_mixvoicefree(int voice) {
     SNDVOICEI_free(voice + sndgs.sso.set.voicesdsp);
+}
+
+// Reserves an ARAM transfer slot. The queue must have a free entry before posting.
+int SNDDRV_dmaslotenter(int handle) {
+    int slot = 0;
+    int interrupts = OSDisableInterrupts();
+    while (slot < 64 && lbl_8069E200.transfers[slot].handle != -1) {
+        ++slot;
+    }
+    lbl_8069E200.transfers[slot].handle = handle;
+    OSRestoreInterrupts(interrupts);
+    return slot;
+}
+
+// Publishes the software and DSP playback modes and the GameCube ARAM pool.
+int SNDPLATFORM_outputcaps() {
+    sndgs.sso.cap.voicesmaincpumax = 32;
+    sndgs.sso.cap.outputratemin = 32000;
+    sndgs.sso.set.rendermode[0] = 0x220;
+    sndgs.sso.cap.outputchannelsmax = 4;
+    sndgs.sso.set.rendermode[1] = 0x24;
+    sndgs.sso.set.voicesdsp = 48;
+    sndgs.sso.set.maxstreams = 8;
+    sndgs.sso.set.outputrate = 32000;
+    sndgs.sso.set.outputchannels = 2;
+    sndgs.sso.set.initaram = 1;
+    sndgs.sso.cap.voicesdspmax = 48;
+    sndgs.sso.cap.outputratemax = 32000;
+    sndgs.sso.cap.outputchannelsmin = 1;
+    sndgs.sso.set.outputspdifmode = 1;
+    sndgs.sso.cap.numrendermodes = 2;
+    sndgs.sso.cap.rendermode[0] = 0x220;
+    sndgs.sso.cap.rendermode[1] = 0x24;
+    sndgs.sso.set.numrendermodes = 2;
+    sndgs.sso.set.voicesmaincpu = 8;
+    sndgs.sso.set.arampooladdr = ARGetBaseAddress() + 256;
+    sndgs.sso.set.arampoolsize = 0x800000 - sndgs.sso.set.arampooladdr;
+    return 0;
 }
 
 // Supplies the voice range for the playback location requested by the allocator.
@@ -73,9 +121,88 @@ int SNDPLATFORM_packetoverhead() {
     return 0x25E4;
 }
 
+// Gives each DSP sample channel its own aligned staging buffer and ARAM range.
+int SNDPLATFORM_packetplaycreate(int slot, void *memory) {
+    SNDDRVPKTCHAN *packet = (SNDDRVPKTCHAN *)memory;
+    memset(packet, 0, sizeof(*packet));
+    packet->aramBuffers[0] = SNDPLATFORM_memalloc(0, 0x4800);
+    if (!packet->aramBuffers[0]) {
+        return -9;
+    }
+    for (int i = 0; i < 6; ++i) {
+        packet->aramBuffers[i] = packet->aramBuffers[0] + i * 0xC00;
+        packet->alignedBuffers[i] = (void *)(((unsigned int)packet->buffers[i] + 31) & ~31U);
+    }
+    packet->voice = -1;
+    lbl_8069E200.packets[slot] = packet;
+    return 0;
+}
+
+// Releases the packet's shared ARAM allocation and clears its channel addresses.
+int SNDPLATFORM_packetplaydestroy(int slot) {
+    SNDDRVPKTCHAN *packet = lbl_8069E200.packets[slot];
+    SNDPLATFORM_memfree(0, packet->aramBuffers[0]);
+    for (int i = 0; i < 6; ++i) {
+        packet->aramBuffers[i] = 0;
+    }
+    lbl_8069E200.packets[slot] = 0;
+    return 0;
+}
+
 // Returns the platform latency correction consumed by the public SND latency query.
 int SNDPLATFORM_outputlatency() {
     return -15;
+}
+
+// Refreshes the direct mix when an active voice's dry level changes.
+void Snd::Hal::SetDry(int voice) {
+    if (sndgs.chan[voice].rendermode & (SND_PLAYLOC_MAINCPU | SND_PLAYLOC_DSP)) {
+        SetVol(voice);
+    }
+}
+
+// Keeps all software-mixed channels of a voice on the same time scale.
+int SNDPLATFORM_timemult(int voice, int multiplier) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    if (channel->rendermode & SND_PLAYLOC_MAINCPU) {
+        for (int i = 0; i < channel->numchan; ++i) {
+            MIX_settimemult(channel->voices[i] - sndgs.sso.set.voicesdsp, multiplier);
+        }
+    }
+    return 0;
+}
+
+// Scales the low-pass cutoff against the configured output rate.
+void SNDPLATFORM_lowpass(int voice, int cutoff) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    if (channel->rendermode & SND_PLAYLOC_MAINCPU) {
+        float factor = (float)cutoff * (1.0f / ((unsigned int)sndgs.sso.set.outputrate * 0.5f));
+        for (int i = 0; i < channel->numchan; ++i) {
+            MIX_setlowpass(channel->voices[i] - sndgs.sso.set.voicesdsp, factor);
+        }
+    }
+}
+
+// Applies the high-pass cutoff to each software-mixed sample channel.
+void SNDPLATFORM_highpass(int voice, int cutoff) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    if (channel->rendermode & SND_PLAYLOC_MAINCPU) {
+        for (int i = 0; i < channel->numchan; ++i) {
+            MIX_sethighpass(channel->voices[i] - sndgs.sso.set.voicesdsp, cutoff);
+        }
+    }
+}
+
+// Provides a matching filter chain for each channel when the CPU mixes the sample.
+int SNDPLATFORM_filteradd(int voice, SNDFILTERDEF *filter) {
+    CHANPUB *channel = &sndgs.chan[voice];
+    if (channel->rendermode & SND_PLAYLOC_MAINCPU) {
+        for (int i = 0; i < channel->numchan; ++i) {
+            MIX_filteradd(channel->voices[i] - sndgs.sso.set.voicesdsp, i, filter);
+        }
+        return 0;
+    }
+    return -7;
 }
 
 // Delegates ARAM allocation to the installed callback or falls back to the built-in pool.
@@ -101,6 +228,24 @@ unsigned int SNDPLATFORM_memfree(int, unsigned int address) {
 int SNDPLATFORM_download(int, void *source, void *destination, int size) {
     DCFlushRange(source, size);
     return SNDDRV_dmapost(0, source, destination, size, -1);
+}
+
+// Polls a queued download and resubmits stale transfers after releasing the interrupt lock.
+int SNDPLATFORM_downloadcomplete(int handle) {
+    int interrupts = OSDisableInterrupts();
+    for (int i = 0; i < 64; ++i) {
+        if (lbl_8069E200.transfers[i].handle != -1 && lbl_8069E200.transfers[i].handle == handle) {
+            if (sndgs.audiotick - lbl_8069E200.transfers[i].tick > 200) {
+                OSRestoreInterrupts(interrupts);
+                SNDDRV_restoredma(handle);
+            } else {
+                OSRestoreInterrupts(interrupts);
+            }
+            return 0;
+        }
+    }
+    OSRestoreInterrupts(interrupts);
+    return 1;
 }
 
 // Creates the GameCube mutex that serializes changes to the sound state.
