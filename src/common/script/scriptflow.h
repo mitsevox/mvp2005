@@ -3,7 +3,7 @@
 
 #include "scriptcommand.h"
 
-// In progress. Only the virtual interface of the registered script record is modeled.
+// In progress. The constructor's payload within the observed 0x160-byte record is opaque.
 class cScript : public cTunables {
 public:
     cScript();
@@ -13,6 +13,11 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Slot8();
+
+    static cScript* Find(unsigned int name);
+
+private:
+    unsigned char mRecordData[0x15C]; // 0x04: authored command lists and track settings
 };
 
 // Queues a named script as a subroutine.
