@@ -334,10 +334,10 @@ float cBatterAI::DrawChoice1SwingAngle() {
 
 // Draws a value between 85 and 88 and independently chooses its sign for selection 4.
 float cBatterAI::Unk801C8DB0() {
-    const float high = 85.0f;
-    const float low = 88.0f;
+    const float end = 85.0f;
+    const float start = 88.0f;
 #line 4227
-    float value = BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+    float value = BatterInterpolate(start, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), end);
 #line 4229
     if (!(SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) >= 0.5f))
         value = -value;

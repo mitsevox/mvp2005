@@ -11,8 +11,8 @@ static inline float SampleBatterRandom(cRandomGenerator* generator, float top, c
 }
 
 // Blends the two swing values at the given fraction.
-static inline float BatterInterpolate(float low, float fraction, float high) {
-    return low + fraction * (high - low);
+static inline float BatterInterpolate(float start, float fraction, float end) {
+    return start + fraction * (end - start);
 }
 
 // Measures the horizontal length of a point in the playing field.
