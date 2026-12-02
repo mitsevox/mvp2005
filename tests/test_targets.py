@@ -315,6 +315,10 @@ class Targets(unittest.TestCase):
         # Source-form and compiler rows may share an extent when their subjects differ.
         shared=header+'compiler\t0x80000000\t0x80000010\ta.cpp\tinferred\t-\t-\te\ncompiler\t0x80000000\t0x80000010\tb.cpp\tinferred\t-\t-\te\n'
         self.assertEqual(check_text(shared),[])
+        # Two units that meet grade their shared edge alike.
+        meet=header+'unit\t0x80000000\t0x80000010\tsrc/a.cpp\trelated\texact\t%s\te\nunit\t0x80000010\t0x80000020\tsrc/b.cpp\trelated\t%s\tprovisional\te\n'
+        self.assertEqual(check_text(meet%('exact','exact')),[])
+        self.assertTrue(any('one edge, one grade' in p for p in check_text(meet%('exact','provisional'))),check_text(meet%('exact','provisional')))
 
     def test_credits_line_and_overrides_are_checked(self):
         self.assertEqual(credits_line('## Scope\n\nCredits: @alice, bob\n'),['alice','bob'])
