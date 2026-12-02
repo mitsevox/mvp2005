@@ -14,7 +14,7 @@ void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
     cPlayer* catcher = mLivePlay->mScene->mPlayers[INFIELD_CATCHER];
     if (catcher != 0) {
         cPlayerRunnerWatch* watch = catcher;
-        if ((unsigned)(watch->mInt70 - 10) <= 7)
+        if ((unsigned int)watch->mInt70 - 10u <= 7u)
             watch->mInt70 = 10;
     }
     mMode = 7;
