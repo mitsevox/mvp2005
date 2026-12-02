@@ -1,0 +1,78 @@
+#ifndef SWINGEVENTS_H
+#define SWINGEVENTS_H
+
+#include "common/animation/animationevent.h"
+
+// Marks the contact phase of a batting swing.
+class cSwingContactPhase : public cAnimationMarker {
+public:
+    cSwingContactPhase();
+    // Tears down the contact-phase tuning record.
+    virtual ~cSwingContactPhase() {}
+    // Supplies the authored tuning name for the contact phase.
+    virtual const char* GetName() { return "cSwingContactPhase"; }
+    // Identifies the contact-phase tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the contact-phase notification during playback.
+    virtual int GetMarkerKind() { return 2; }
+
+private:
+    enum { TYPE_ID = 0x9DB287CD };
+};
+
+// Marks the non-contact phase of a mistimed swing.
+class cSwingMisTimedNonContactPhase : public cAnimationMarker {
+public:
+    cSwingMisTimedNonContactPhase();
+    // Tears down the mistimed-swing tuning record.
+    virtual ~cSwingMisTimedNonContactPhase() {}
+    // Supplies the authored tuning name for this phase.
+    virtual const char* GetName() { return "cSwingMisTimedNonContactPhase"; }
+    // Identifies the mistimed-swing tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the mistimed non-contact notification during playback.
+    virtual int GetMarkerKind() { return 6; }
+
+private:
+    enum { TYPE_ID = 0xA47337B4 };
+};
+
+// Marks the sweet spot in a batting swing.
+class cSwingSweetSpot : public cAnimationMarker {
+public:
+    cSwingSweetSpot();
+    // Tears down the sweet-spot tuning record.
+    virtual ~cSwingSweetSpot() {}
+    // Supplies the authored tuning name for the sweet spot.
+    virtual const char* GetName() { return "cSwingSweetSpot"; }
+    // Identifies the sweet-spot tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the sweet-spot notification during playback.
+    virtual int GetMarkerKind() { return 3; }
+
+private:
+    enum { TYPE_ID = 0xC45471DE };
+};
+
+// Marks the bat crossing the strike plane.
+class cSwingBreaksStrikePlane : public cAnimationMarker {
+public:
+    cSwingBreaksStrikePlane();
+    // Tears down the strike-plane tuning record.
+    virtual ~cSwingBreaksStrikePlane() {}
+    // Supplies the authored tuning name for the strike-plane marker.
+    virtual const char* GetName() { return "cSwingBreaksStrikePlane"; }
+    // Identifies the strike-plane tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the strike-plane notification during playback.
+    virtual int GetMarkerKind() { return 1; }
+
+private:
+    enum { TYPE_ID = 0x4881D4AA };
+};
+
+#endif
