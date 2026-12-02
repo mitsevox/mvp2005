@@ -2,7 +2,7 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 
-extern volatile unsigned int lbl_8069CAD4;
+extern unsigned int lbl_8069CAD4;
 extern unsigned int lbl_80625208;
 
 // Runs variable-rate timer clients once per tick, allowing each to unlink itself.
