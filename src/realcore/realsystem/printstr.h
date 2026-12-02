@@ -19,13 +19,17 @@ struct PRINTDEVICE {
     unsigned int : 31;
 };
 
+extern PRINTDEVICE lbl_8062EE60[8];
+
 extern "C" {
+void PRINT_setdeviceflag(int device, int enabled);
 void PRINT_setchannels(int channel, int enabled);
 void PRINT_init();
 void PRINT_vprintf(int channel, const char* format, va_list args);
 void PRINT_printf(int channel, const char* format, ...);
 void PRINT_setdevicestate(int device, int enabled);
 void PRINT_setchannelstate(int channel, int enabled);
+void PRINT_osreport(int channel, const char* message);
 }
 
 #endif

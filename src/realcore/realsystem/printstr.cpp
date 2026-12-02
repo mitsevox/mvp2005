@@ -5,9 +5,7 @@
 #include <stdio.h>
 
 extern PRINTCHANNEL lbl_8062EC20[64];
-extern PRINTDEVICE lbl_8062EE60[8];
 extern int lbl_806EEAC8;
-extern "C" void fn_80400870(int device, int enabled);
 
 // Channel 0 selects every channel, and channel 1 selects the configured set.
 void PRINT_setchannels(int channel, int enabled) {
@@ -72,7 +70,7 @@ void PRINT_setdevicestate(int device, int enabled) {
     if (lbl_8062EE60[device].print) {
         if (!lbl_806EEAC8)
             PRINT_init();
-        fn_80400870(device, enabled);
+        PRINT_setdeviceflag(device, enabled);
     }
 }
 
