@@ -180,7 +180,7 @@ public:
 
     cRunnerFieldContext(cScene* scene, cRunnerAIPrivate* owner);
 
-    void Unk80266D6C();
+    void FinishRunnerAssignmentUpdate();
     bool HasRunnerPastSlotBase();
     float GetScaledRunnerSpeed(cPlayer* runner, float scale);
     int Unk802665DC(int lead, int runners, int situation);
@@ -299,7 +299,7 @@ public:
     void FinishLead(cPlayer* runner);
     void PruneRunnerList();
     bool HasRunnerPlayValue(cPlayer* runner);
-    void Unk8026A1D4(cPlayer*);
+    void AfterRunnerEventUpdate(cPlayer*);
     void SetFoulOrEndPlayPhase(int phase);
     void ResetActiveRunnerCommands();
     void CompleteLeadCommand(cPlayer* runner, int style);

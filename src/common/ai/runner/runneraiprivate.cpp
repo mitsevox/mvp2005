@@ -610,8 +610,8 @@ int cRunnerFieldContext::Unk802665DC(int lead, int runners, int situation) {
     return 6;
 }
 
-// The field-context hook at the end of a runner update has an empty implementation.
-void cRunnerFieldContext::Unk80266D6C() {}
+// The field-context hook at the end of the runner assignment update is empty.
+void cRunnerFieldContext::FinishRunnerAssignmentUpdate() {}
 
 // Chooses the runner move for the fielder picked by the distance estimate.
 int cRunnerFieldContext::GetRunnerMoveIdForFielder() {
@@ -701,8 +701,8 @@ void cRunnerTable::ClearRunnerRecords(float) {
     }
 }
 
-// Both pitch transitions call this hook with the affected player; it makes no runner-side changes.
-void cRunnerAIPrivate::Unk8026A1D4(cPlayer*) {}
+// The post-event hook receives the affected player and has an empty implementation.
+void cRunnerAIPrivate::AfterRunnerEventUpdate(cPlayer*) {}
 
 // Starts the one-second foul-ball phase after an in-flight pitch, or ends play otherwise.
 void cRunnerAIPrivate::SetFoulOrEndPlayPhase(int phase) {
