@@ -4,9 +4,28 @@
 #include "dolphin/os.h"
 #include "realcore/realmem.h"
 
+#include <string.h>
+
 extern "C" void REAL_abortmessage(const char* message, ...);
 
 extern OSMutex FileMutex;
+
+extern FileDeviceState gFileDevice;
+extern unsigned short lbl_806EEA90;
+
+static FILEOPERATION_def* reserveop();
+static HANDLE_def* reservehandle();
+static void iFILE_perror(FILEOPERATION_def* operation);
+
+// A stale token cannot refer to a slot that has since been reused.
+static bool OPVALID(FILEOP op) {
+    FileOpToken token;
+    token.value = op;
+    if (op) {
+        return token.fields.generation == gFileDevice.operations[token.fields.slot].token.fields.generation;
+    }
+    return false;
+}
 
 // Reports a missing allocation callback before the file system allocates a buffer.
 void* DefaultFILE_malloc(const char*, int, int) {
@@ -34,6 +53,193 @@ int FILESYS_overhead(int handles, int, int operations) {
 }
 
 int FILESYS_completeop(FILEOP op);
+int FILESYS_initadr(int handles, int queueSize, int operations, void* arena);
+
+// Uses the configured allocator to obtain the tables needed by the file system.
+int FILESYS_init(int handles, int queueSize, int operations) {
+    if (!gFileSysOpts.malloc) {
+        gFileSysOpts.malloc = DefaultFILE_malloc;
+        gFileSysOpts.free = DefaultFILE_mfree;
+    }
+
+    int result = 0;
+    if (!gFileDevice.operationCount) {
+        void* arena = gFileSysOpts.malloc("File Sys", FILESYS_overhead(handles, queueSize, operations), 0);
+        result = FILESYS_initadr(handles, queueSize, operations, arena);
+    }
+    return result;
+}
+
+// Uses caller-supplied storage for the queue and device handles.
+int FILESYS_initadr(int handles, int queueSize, int operations, void* arena) {
+    if (!handles) {
+        handles = 24;
+    }
+    if (!queueSize) {
+        queueSize = 2048;
+    }
+    if (!operations) {
+        operations = 10;
+    }
+
+    if (!gFileSysOpts.malloc) {
+        gFileSysOpts.malloc = DefaultFILE_malloc;
+        gFileSysOpts.free = DefaultFILE_mfree;
+    }
+
+    if (!gFileDevice.operationCount) {
+        gFileDevice.operations = (FILEOPERATION_def*)arena;
+        gFileDevice.priorityLimit = 255;
+        gFileDevice.operationCount = operations;
+        gFileDevice.handleCount = handles;
+        OSInitMutex(&FileMutex);
+        MEM_fill(gFileDevice.operations, 0, FILESYS_overhead(handles, queueSize, operations));
+        gFileDevice.handles = (HANDLE_def*)(gFileDevice.operations + gFileDevice.operationCount);
+        initfiledev();
+        return 1;
+    }
+    return 0;
+}
+
+// Polls the operation, returning -3 when its token is stale or invalid.
+int FILESYS_opstatus(FILEOP op) {
+    FileOpToken token;
+    token.value = op;
+    if (OPVALID(op)) {
+        return gFileDevice.operations[token.fields.slot].status;
+    }
+    return -3;
+}
+
+// Installs a completion callback and delivers it immediately if the request already finished.
+void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback) {
+    FileOpToken token;
+    token.value = op;
+    FILEOPERATION_def* operation = &gFileDevice.operations[token.fields.slot];
+    int status = operation->status;
+    operation->callback = callback;
+    if (status) {
+        ++gFileDevice.callbacksRunning;
+        callback(op, operation->status, operation->callbackData);
+        --gFileDevice.callbacksRunning;
+    }
+}
+
+// Runs an operation at the requested queue priority, then resumes normal dispatch.
+int FILESYS_atomic(int (*command)(int, void*), int, int priority, void* data) {
+    int previousLimit = gFileDevice.priorityLimit;
+    gFileDevice.priorityLimit = priority;
+    int result = command(priority, data);
+    gFileDevice.priorityLimit = previousLimit;
+    iFILE_ExecCommand(0);
+    return result;
+}
+
+// Queues an existence check without opening a lasting file handle.
+FILEOP FILESYS_exists(const char* filename, int priority, void* callbackData) {
+    FILEOPERATION_def* operation = reserveop();
+    operation->callbackData = callbackData;
+    operation->priority = priority;
+    operation->token.fields.command = 8;
+    operation->offset = 1;
+    operation->handle = reservehandle();
+    if (!operation->handle) {
+        operation->error = 2;
+        iFILE_perror(operation);
+    }
+    strncpy(operation->handle->filename, filename, sizeof(operation->handle->filename));
+    iFILE_ExecCommand(operation);
+    return operation->token.value;
+}
+
+// Queues an open of the named file and returns a token for its result.
+FILEOP FILESYS_open(const char* filename, int flags, int priority, void* callbackData) {
+    FILEOPERATION_def* operation = reserveop();
+    operation->callbackData = callbackData;
+    operation->offset = flags;
+    operation->priority = priority;
+    operation->token.fields.command = 2;
+    operation->handle = reservehandle();
+    if (!operation->handle) {
+        operation->error = 2;
+        iFILE_perror(operation);
+    }
+    strncpy(operation->handle->filename, filename, sizeof(operation->handle->filename));
+    iFILE_ExecCommand(operation);
+    return operation->token.value;
+}
+
+// Queues a close and flags handles still reserved by a mounted archive.
+FILEOP FILESYS_close(HANDLE_def* handle, int priority, void* callbackData) {
+    FILEOPERATION_def* operation = reserveop();
+    operation->token.fields.command = 3;
+    operation->priority = priority;
+    operation->callbackData = callbackData;
+    operation->handle = handle;
+    for (FileArchiveLink* archive = gFileDevice.archives; archive; archive = archive->next) {
+        if (archive->handle == handle) {
+            operation->error = 3;
+            iFILE_perror(operation);
+            break;
+        }
+    }
+    iFILE_ExecCommand(operation);
+    return operation->token.value;
+}
+
+// Queues a read and clips it to the bytes within the file.
+FILEOP FILESYS_read(HANDLE_def* handle, int offset, void* buffer, int length, int priority, void* callbackData) {
+    FILEOPERATION_def* operation = reserveop();
+    operation->token.fields.command = 4;
+    operation->callbackData = callbackData;
+    operation->priority = priority;
+    if (!handle) {
+        operation->error = 6;
+        iFILE_perror(operation);
+    }
+    operation->handle = handle;
+    if (offset + length > handle->size) {
+        length = handle->size - offset;
+    }
+    operation->length = length;
+    operation->buffer = buffer;
+    operation->offset = offset;
+    iFILE_ExecCommand(operation);
+    return operation->token.value;
+}
+
+// Queues data for writing through the handle's device backend.
+FILEOP FILESYS_write(HANDLE_def* handle, int offset, void* buffer, int length, int priority, void* callbackData) {
+    FILEOPERATION_def* operation = reserveop();
+    operation->token.fields.command = 5;
+    operation->callbackData = callbackData;
+    if (!handle) {
+        operation->error = 6;
+        iFILE_perror(operation);
+    }
+    operation->handle = handle;
+    operation->priority = priority;
+    operation->length = length;
+    operation->offset = offset;
+    operation->buffer = buffer;
+    iFILE_ExecCommand(operation);
+    return operation->token.value;
+}
+
+// Queues a request for the file length through its device handle.
+FILEOP FILESYS_size(HANDLE_def* handle, int priority, void* callbackData) {
+    FILEOPERATION_def* operation = reserveop();
+    operation->token.fields.command = 6;
+    operation->callbackData = callbackData;
+    operation->priority = priority;
+    if (!handle) {
+        operation->error = 6;
+        iFILE_perror(operation);
+    }
+    operation->handle = handle;
+    iFILE_ExecCommand(operation);
+    return operation->token.value;
+}
 }
 
 // Completes the close and resumes processing the pending archive commands.
@@ -54,4 +260,71 @@ static void freehandle(HANDLE_def* handle) {
     OSLockMutex(&FileMutex);
     MEM_fill(handle, 0, sizeof(HANDLE_def));
     OSUnlockMutex(&FileMutex);
+}
+
+// File-error reporting is disabled in this build.
+static void iFILE_perror(FILEOPERATION_def*) {
+}
+
+// Assigns a generation and reserves a free command slot under the queue lock.
+static FILEOPERATION_def* reserveop() {
+    OSLockMutex(&FileMutex);
+    int slot;
+    for (slot = 0; slot < gFileDevice.operationCount; ++slot) {
+        if (!gFileDevice.operations[slot].token.fields.command) {
+            gFileDevice.operations[slot].token.fields.command = 1;
+            gFileDevice.operations[slot].token.fields.slot = slot;
+            if (++lbl_806EEA90 == 0) {
+                lbl_806EEA90 = 1;
+            }
+            gFileDevice.operations[slot].token.fields.generation = lbl_806EEA90;
+            break;
+        }
+    }
+    OSUnlockMutex(&FileMutex);
+    if (slot == gFileDevice.operationCount) {
+        while (1) {
+        }
+    }
+    return &gFileDevice.operations[slot];
+}
+
+// Reserves a free device handle while excluding other reservation and release calls.
+static HANDLE_def* reservehandle() {
+    OSLockMutex(&FileMutex);
+    int slot;
+    for (slot = 0; slot < gFileDevice.handleCount; ++slot) {
+        HANDLE_def* handle = &gFileDevice.handles[slot];
+        if (!handle->inUse) {
+            handle->inUse = 1;
+            break;
+        }
+    }
+    OSUnlockMutex(&FileMutex);
+    if (slot == gFileDevice.handleCount) {
+        while (1) {
+        }
+    }
+    return &gFileDevice.handles[slot];
+}
+
+// Publishes the device result, runs the operation callback, and resumes the command queue.
+void iFILE_CommandCompleteCallback(int success) {
+    FILEOPERATION_def* operation = gFileDevice.activeOperation;
+    if (operation) {
+        if (operation->canceled) {
+            operation->status = -1;
+        } else {
+            operation->status = success ? 1 : -2;
+        }
+        gFileDevice.activeOperation = 0;
+        if (operation->callback) {
+            ++gFileDevice.callbacksRunning;
+            operation->callback(operation->token.value, operation->status, operation->callbackData);
+            --gFileDevice.callbacksRunning;
+        }
+        if (!gFileDevice.callbacksRunning) {
+            iFILE_ExecCommand(0);
+        }
+    }
 }
