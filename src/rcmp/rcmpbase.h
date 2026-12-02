@@ -2,13 +2,62 @@
 #define RCMP_RCMPBASE_H
 
 struct STREAMCHUNKHDR;
+struct SHAPE;
 
 namespace RCMP {
 
 class CODEC;
 class DECODER;
-class FRAME;
 class STREAMER;
+
+// A movie frame presents its pixel format and image to the display code.
+class FRAME {
+protected:
+    unsigned int mFormat;
+    SHAPE* mShape;
+};
+
+// Intrusive links move the same frame between the codec's used and free lists.
+class FRAME_LINK {
+public:
+    // Invalidate the frame's own links as soon as it leaves the list.
+    void Remove() {
+        FRAME_LINK* next = mNext;
+        FRAME_LINK* previous = mPrevious;
+        previous->mNext = next;
+        next->mPrevious = previous;
+        // The detached marker is outside the range of valid frame pointers.
+        mNext = (FRAME_LINK*)11;
+        mPrevious = (FRAME_LINK*)11;
+    }
+
+    FRAME_LINK* mNext;
+    FRAME_LINK* mPrevious;
+};
+
+// A sentinel lets the same links represent an empty list and its first or last entry.
+class FRAME_LIST {
+public:
+    FRAME_LIST() {
+        mHead.mNext = &mHead;
+        mHead.mPrevious = &mHead;
+    }
+
+    FRAME_LINK* Front() { return mHead.mNext; }
+    bool IsEmpty() { return mHead.mNext == &mHead; }
+
+    // Keep release order so the oldest free buffer is reused first.
+    void Append(FRAME_LINK* link) {
+        FRAME_LINK* previous = mHead.mPrevious;
+        previous->mNext = link;
+        mHead.mPrevious = link;
+        link->mPrevious = previous;
+        link->mNext = &mHead;
+    }
+
+private:
+    FRAME_LINK mHead;
+};
 
 // In progress. Holds the allocator hooks installed by the movie host.
 class RCMP_SYSTEM {
@@ -88,6 +137,8 @@ private:
 bool VP6_CODEC_is_head_chunk_for_codec(unsigned int chunkType);
 bool VP6_CODEC_is_chunk_for_codec(unsigned int chunkType);
 bool MAD_CODEC_is_chunk_for_codec(unsigned int chunkType);
+CODEC* VP6_CODEC_create();
+CODEC* MAD_CODEC_create();
 
 }
 

@@ -3,10 +3,9 @@
 
 #include "dolphin/os.h"
 #include "realcore/realmem.h"
+#include "realcore/realsystem/realsystem.h"
 
 #include <string.h>
-
-extern "C" void REAL_abortmessage(const char* message, ...);
 
 extern OSMutex FileMutex;
 

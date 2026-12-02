@@ -2,6 +2,11 @@
 #include "quantize.h"
 #include <string.h>
 
+extern const VP6_QUANT_SCALE lbl_80607468;
+extern const unsigned int lbl_80607568[];
+extern const unsigned short lbl_80607A68[];
+extern const unsigned short lbl_80607AE8[];
+
 static const unsigned int zigZagOrder[64] = {
      0,  1,  8, 16,  9,  2,  3, 10, 17, 24, 32, 25, 18, 11,  4,  5,
     12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13,  6,  7, 14, 21, 28,
@@ -16,6 +21,12 @@ static const unsigned int linearScanOrder[64] = {
     48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
 };
 
+// Restore the frame's index-to-scale lookup to the VP6 defaults.
+void VP6_InitQTables(QUANTIZER *quantizer)
+{
+    quantizer->acScale = lbl_80607468;
+}
+
 // Map coefficient positions to zigzag slots and select the generic scan order.
 void VP6_BuildQuantIndex_Generic(QUANTIZER *quantizer)
 {
@@ -23,6 +34,32 @@ void VP6_BuildQuantIndex_Generic(QUANTIZER *quantizer)
     quantizer->scanOrder = linearScanOrder;
     for (i = 0; i < 64; ++i) {
         quantizer->quantIndex[zigZagOrder[i]] = i;
+    }
+}
+
+// Set the DC gains independently from the gains for the other coefficients.
+void VP6_init_dequantizer(QUANTIZER *quantizer, int version)
+{
+    int coefficient;
+    for (coefficient = 1; coefficient < 64; ++coefficient) {
+        quantizer->dequantY[quantizer->quantIndex[coefficient]] =
+            (unsigned short)lbl_80607468.values[quantizer->frameQIndex] << 2;
+    }
+    quantizer->dequantY[0] = lbl_80607A68[quantizer->frameQIndex] << 2;
+    for (coefficient = 1; coefficient < 64; ++coefficient) {
+        quantizer->dequantUV[quantizer->quantIndex[coefficient]] =
+            (unsigned short)lbl_80607568[quantizer->frameQIndex] << 2;
+    }
+    quantizer->dequantUV[0] = lbl_80607AE8[quantizer->frameQIndex] << 2;
+}
+
+// Rebuild the scan and dequantization tables only when the scale changes.
+void VP6_UpdateQ(QUANTIZER *quantizer, int version)
+{
+    if (quantizer->acScale.values[quantizer->frameQIndex] != quantizer->lastQScale) {
+        quantizer->lastQScale = quantizer->frameQScale;
+        VP6_BuildQuantIndex(quantizer);
+        VP6_init_dequantizer(quantizer, version);
     }
 }
 
