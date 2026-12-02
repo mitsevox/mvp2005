@@ -55,10 +55,10 @@ public:
     void ClearFieldPair();
     void RefreshPitchers();
     void RefreshPitchersForSide(int side);
-    void Unk80176B70();
+    void ResetForPlay();
     void ResetPairs();
     void OnBallEvent(cBallActor* ball);
-    void Unk80176FD0();
+    void UpdateSecondary();
     bool HasPitcher(int side);
     int CountPitchers(int side);
     cPlayer* GetFirstPitcher(int side);

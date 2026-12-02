@@ -19,8 +19,8 @@ public:
     void AddPlayerID(int playerID);
     int GetBenchLimit();
     void RefreshPlayers();
-    void Unk80179784();
-    void Unk801797A4();
+    void RefreshBench();
+    void ResetForPlay();
     int FindPlayer(cPlayer* player);
 
     cPlayer* mPlayers[8];  // 0x00 bench actor slots; slot zero is assigned separately
@@ -38,7 +38,7 @@ public:
     cBenchPlayer();
     void Init(int side, cScene* scene);
     void Reset();
-    void Unk80179BDC();
+    void OnReset();
 
     cPlayer* mPlayer;  // 0x00 the actor updated by the role-change handlers
     int mSide;         // 0x04 scene team index
@@ -52,11 +52,11 @@ public:
     void Update();
     virtual ~cBenchAI();
 
-    void Unk80178BBC();
+    void RefreshBench();
     void OnBatterChange();
     void Restart();
-    void Unk80178C5C();
-    void Unk80178CF4();
+    void ResetForPlay();
+    void UpdateFrame();
     bool HasBenchPlayer(cPlayer* player);
     bool HasPlayerID(cPlayer* player);
     void Unk80179114(int side);

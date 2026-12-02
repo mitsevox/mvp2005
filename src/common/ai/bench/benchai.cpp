@@ -17,11 +17,11 @@ cBenchAI::~cBenchAI() {}
 // Bench assignments are refreshed by separate game events.
 void cBenchAI::Update() {}
 
-// Refreshes each club's bench for this manager event when bench AI is enabled.
-void cBenchAI::Unk80178BBC() {
+// Rebuilds the benches alongside the manager's pitch-list reset.
+void cBenchAI::RefreshBench() {
     if (mEnabled) {
         for (int i = 0; i < 2; ++i)
-            mTeams[i].Unk80179784();
+            mTeams[i].RefreshBench();
     }
 }
 
@@ -36,16 +36,16 @@ void cBenchAI::Restart() {
     }
 }
 
-// Refreshes each club's bench for this manager event when bench AI is enabled.
-void cBenchAI::Unk80178C5C() {
+// Repopulates the benches when the manager resets fielders and runners for play.
+void cBenchAI::ResetForPlay() {
     if (mEnabled) {
         for (int i = 0; i < 2; ++i)
-            mTeams[i].Unk801797A4();
+            mTeams[i].ResetForPlay();
     }
 }
 
-// This per-frame manager callback does not change bench state.
-void cBenchAI::Unk80178CF4() {}
+// The frame update leaves bench work to the manager's separate notifications.
+void cBenchAI::UpdateFrame() {}
 
 // Checks the actor against the bench slots of its own team.
 bool cBenchAI::HasBenchPlayer(cPlayer* player) {
@@ -136,13 +136,13 @@ int cBenchTeam::GetBenchLimit() {
     return 6;
 }
 
-// This manager event repopulates the team's bench actors.
-void cBenchTeam::Unk80179784() {
+// Populates this side's bench alongside the pitch-list reset.
+void cBenchTeam::RefreshBench() {
     RefreshPlayers();
 }
 
-// This manager event also repopulates the team's bench actors.
-void cBenchTeam::Unk801797A4() {
+// Populates this side's bench as the manager prepares for play.
+void cBenchTeam::ResetForPlay() {
     RefreshPlayers();
 }
 
@@ -158,7 +158,7 @@ int cBenchTeam::FindPlayer(cPlayer* player) {
 // Starts the per-team record without an assigned actor.
 cBenchPlayer::cBenchPlayer() {
     mPlayer = 0;
-    Unk80179BDC();
+    OnReset();
 }
 
 // Keeps the scene and side used by later role changes.
@@ -170,8 +170,8 @@ void cBenchPlayer::Init(int side, cScene* scene) {
 
 // Carries the bench AI restart through to this per-side record.
 void cBenchPlayer::Reset() {
-    Unk80179BDC();
+    OnReset();
 }
 
 // The per-side reset hook leaves the assigned actor as it was.
-void cBenchPlayer::Unk80179BDC() {}
+void cBenchPlayer::OnReset() {}

@@ -36,8 +36,8 @@ void cBullpenAI::RefreshPitchers() {
     RefreshPitchersForSide(1);
 }
 
-// The manager's play event refreshes both clubs' bullpen assignments.
-void cBullpenAI::Unk80176B70() {
+// Refreshes both clubs' bullpen assignments when the manager resets the field for play.
+void cBullpenAI::ResetForPlay() {
     RefreshPitchers();
 }
 
@@ -53,8 +53,8 @@ void cBullpenAI::OnBallEvent(cBallActor* ball) {
         mPairs[i].OnBallEvent(ball);
 }
 
-// The AI manager's secondary update has no bullpen work.
-void cBullpenAI::Unk80176FD0() {}
+// Bullpen motion advances during the main update, leaving the secondary update empty.
+void cBullpenAI::UpdateSecondary() {}
 
 // Whether either of the selected club's two pairings has a pitcher warming up.
 bool cBullpenAI::HasPitcher(int side) {
