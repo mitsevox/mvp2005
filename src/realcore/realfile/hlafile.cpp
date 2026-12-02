@@ -195,6 +195,36 @@ void ASYNCFILE_init(int requestCount, int allocationFlags) {
     }
 }
 
+// Cancels all requests and waits for the last operation before destroying the async pool.
+void ASYNCFILE_shutdown() {
+    int index;
+    if (lbl_806EEA98) {
+        for (index = 0; index < lbl_806EF468; ++index) {
+            ASYNCFILE_cancel(lbl_806EEA98[index].token.value);
+        }
+
+        int busy;
+        do {
+            busy = 0;
+            for (index = 0; index < lbl_806EF468; ++index) {
+                if (lbl_806EEA98[index].operation) {
+                    busy = 1;
+                }
+            }
+            if (busy) {
+                if (THREAD_iscurrent(0)) {
+                    SYNCTASK_run(0);
+                }
+                THREAD_yield(0);
+            }
+        } while (busy);
+
+        gFileSysOpts.free(lbl_806EEA98);
+        MUTEX_destroy(&lbl_806ADEA0);
+        lbl_806EEA98 = 0;
+    }
+}
+
 // Starts a whole-file request whose destination is allocated after the size is known.
 int ASYNCFILE_load(const char* filename, int allocationFlags) {
     REQUESTSTRUCTtag* request = queuefetch(&lbl_806EF46C);

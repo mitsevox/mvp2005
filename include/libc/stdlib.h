@@ -13,12 +13,15 @@
 void srand(unsigned int seed);
 int rand(void);
 void abort(void);
+#if !defined(__cplusplus) || defined(__MWERKS__)
 void exit(int status);
+#endif
 size_t wcstombs(char *dest, const wchar_t *src, size_t max);
 
 /* ProDG (GCC) C++ code (EA's game) calls these from SN's newlib libc, whose symbols are C. */
 #if defined(__cplusplus) && !defined(__MWERKS__)
 extern "C" {
+void exit(int status) __attribute__((noreturn));
 #endif
 
 int atoi(const char *s);
