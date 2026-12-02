@@ -4,7 +4,6 @@
 // first of the player object's files in path order, which the object's code follows
 // (docs/filemap.md). Built inside player_all.cpp. Its start is the object's first function
 // (0x8023BD88); its end is open.
-#include <math.h>
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/fielder/fielderaiprivate.h"
@@ -920,6 +919,24 @@ float cPlayer::GetModelScaleFactor() const
     return mModelScaleFactor;
 }
 
+extern cPlayerModelScaleTuning lbl_8068CCE0;
+
+// Scales the model uniformly from the player's size in inches.
+void cPlayer::SetModelScaleFromSize(float sizeInches)
+{
+    mAnim360.mInt30 = (int)sizeInches;
+    cPlayerModelScaleTuning* tuning = GetModelScaleTuning();
+    mMatrixValid = 0;
+    mModelScaleFactor = (unsigned int)mAnim360.mInt30 / (tuning->sReferenceSizeFeet * 12.0f);
+    mScale.x = mScale.y = mScale.z = mModelScaleFactor;
+}
+
+// Identifies the player's shared model-scale tuning record.
+cPlayerModelScaleTuning* cPlayer::GetModelScaleTuning()
+{
+    return &lbl_8068CCE0;
+}
+
 // Returns the heading as the yaw of an otherwise unrotated orientation.
 COORD3 cPlayer::GetHeadingAngles()
 {
@@ -937,10 +954,8 @@ float cPlayer::GetHeading()
 // Wraps the requested facing angle to within half a turn of zero.
 void cPlayer::Unk80244858(float angle)
 {
-    float center = 0.0f;
-    float offset = angle - center;
-    offset -= (float)floor(offset * (1.0f / (2.0f * M_PI)) + 0.5f) * (2.0f * M_PI);
-    ((cPlayerNode618*)mNodes618[0])->SetHeading(offset);
+    float heading = AngleBetween(angle, 0.0f);
+    ((cPlayerNode618*)mNodes618[0])->SetHeading(heading);
 }
 
 // The player turns about the vertical axis only.
@@ -1012,12 +1027,13 @@ int cPlayer::IsUnk71CPositive()
 // Gives the chooser a point from the best occupied slot, or zero without a scene or choice.
 void cPlayer::Unk8023ECD4(int index, COORD3* point)
 {
+    cScene* scene = mScene;
     point->x = point->y = point->z = 0.0f;
-    if (!mScene)
+    if (!scene)
         return;
 
-    cPlayerChoice628* best = 0;
     int priority = 4;
+    cPlayerChoice628* best = 0;
     for (int slot = 0; slot < 6; ++slot) {
         cPlayerChoice628* choice = mChoices628[slot];
         if (choice && choice->mPriority < priority) {

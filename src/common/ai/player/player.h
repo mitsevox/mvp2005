@@ -189,6 +189,12 @@ class cCatchGoal;
 class cPlayerInjuryTuning;
 class cPlayerUnk658;
 
+// The shared model-scale settings. In progress: instance fields are unknown.
+class cPlayerModelScaleTuning {
+public:
+    static float sReferenceSizeFeet;
+};
+
 // The animated body every player is built on: the actor, two animation records and the scene the
 // player is in. The class name is ours; cPlayer is its only subclass.
 class cPlayerActor : public cAnimActor {
@@ -897,6 +903,8 @@ public:
     const COORD3& GetModelPosition() const;
     const COORD3& GetModelScale() const;
     float GetModelScaleFactor() const;
+    cPlayerModelScaleTuning* GetModelScaleTuning();
+    void SetModelScaleFromSize(float sizeInches);
     COORD3 GetHeadingAngles();
     float GetHeading();
     cLibNode* GetAnimationNode(int index);
