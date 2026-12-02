@@ -127,6 +127,9 @@ public:
     // asks for 4.
     cScenePad* Unk801A2034(int index);
 
+    // The player for the batting team's current lineup slot.
+    cPlayer* GetCurrentBatter();
+
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
         if (slot >= 0 && slot <= 12)

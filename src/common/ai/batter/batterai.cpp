@@ -4,8 +4,11 @@
 // C stay in the linked assembly.
 #include <math.h>
 #include "common/ai/batter/batterai.h"
+#include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "eagl/transform.h"
 
 // Frees the batter AI.
 cBatterAI::~cBatterAI() {
@@ -118,6 +121,40 @@ int cBatterAI::Unk801C3E28() {
     return 1;
 }
 
+// Selects the two batter kinds that restart the swing state in the manager callbacks.
+bool cBatterAI::IsBatterKind() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter) {
+        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        if (kind == 0x294A8535 || kind == 0xCF78E0F8)
+            return true;
+    }
+    return false;
+}
+
+// Selects the three batter kinds checked by the ball-in-play code.
+bool cBatterAI::IsOtherBatterKind() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter) {
+        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        if (kind == 0x18A18DEB || kind == 0x0AB6992B || kind == 0x128EDBC5)
+            return true;
+    }
+    return false;
+}
+
+// The batting side has a controller assignment.
+int cBatterAI::HasBatterPad() {
+    return mScene->Unk801A2034(3) != (cScenePad*)-1;
+}
+
+// In the controller path the CPU timing window governs the swing input.
+int cBatterAI::IsSwingInputActive() {
+    if (!HasBatterPad())
+        return mScene->Unk801A2034(3)->Unk802D7DB4(0xBA) ? 1 : 0;
+    return mCPU.Unk801D5974();
+}
+
 // The state machine's step in state 6 (fn_801C4530): nothing.
 void cBatterAI::UpdateState6() {
 }
@@ -125,6 +162,20 @@ void cBatterAI::UpdateState6() {
 // The state machine's step in state 5 (fn_801C4530): Unk801C4F98.
 void cBatterAI::UpdateState5() {
     Unk801C4F98();
+}
+
+// Reflects the incoming vector across the plane whose normal is b.
+COORD3 cBatterAI::Unk801C5C70(const COORD3* a, const COORD3* b) {
+    float twiceDot = 2.0f * (b->x * a->x + b->y * a->y + b->z * a->z);
+    COORD3 projection;
+    projection.x = b->x * twiceDot;
+    projection.y = b->y * twiceDot;
+    projection.z = b->z * twiceDot;
+    COORD3 result;
+    result.x = a->x - projection.x;
+    result.y = a->y - projection.y;
+    result.z = a->z - projection.z;
+    return result;
 }
 
 // The heading, in degrees, of Unk801C5C70's vector for a and b: its x against its z.
@@ -135,9 +186,25 @@ float cBatterAI::Unk801C5D20(const COORD3* a, const COORD3* b) {
     return angle * (180.0f / 3.141593f);
 }
 
+// Selects one of the three batting curves according to the input band.
+float cBatterAI::SelectUnk6D2C(float value) {
+    if (!(value <= 0.67f))
+        return Unk801C66E8(value);
+    if (value > 0.33f)
+        return Unk801C6A34(value);
+    return Unk801C6BB0(value);
+}
+
 // Whether mUnk1DC is above 0; fn_801C8790 tests it.
 bool cBatterAI::Unk801C8154() {
     return mUnk1DC > 0.0f;
+}
+
+// Rotates a point in place about the supplied axis.
+void cBatterAI::RotatePoint(COORD3& point, const COORD3& axis, float degrees) {
+    EAGL::Transform rotation;
+    rotation.BuildRotate(degrees, axis.x, axis.y, axis.z);
+    rotation.TransformPoint(point, point);
 }
 
 // Takes Unk801C8170's value and hands it to Unk801C7F38 and Unk801CB8B0; fn_801C8790 calls it
@@ -166,6 +233,49 @@ void cBatterAI::Unk801CB344() {
     mUnk150 = gZeroCoord2;
 }
 
+// Copies the batter's point, with the first component's sign set by the player.
+void cBatterAI::UpdateUnk150() {
+    mUnk150.x = mUnk13C;
+    if (!mScene->GetCurrentBatter()->SceneSlot4())
+        mUnk150.x = -mUnk150.x;
+    mUnk150.y = mUnk140;
+}
+
+// Reads the first of the two player-record adjustments used for batting.
+float cBatterAI::ReadBatterUnk8024F20C() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    float adjustment = batter->mPartA0C.Unk8024F20C(batter->mIntA04, batter->mScene, batter->mInt708, 0);
+    return adjustment;
+}
+
+// Reads the second of the two player-record adjustments used for batting.
+float cBatterAI::ReadBatterUnk8024F048() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    float adjustment = batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 0);
+    return adjustment;
+}
+
+// Limits the player-record adjustment to the batting range, or returns zero without a batter.
+float cBatterAI::GetClampedBatterAdjustment() {
+    float result = 0.0f;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter) {
+        float adjustment = batter->mPartA0C.Unk8024EF40(batter->mScene, batter->mInt708);
+        result = adjustment > 1.0f ? 1.0f : (adjustment >= 0.0f ? adjustment : 0.0f);
+    }
+    return result;
+}
+
+// The lower horizontal limit for the current batter's orientation.
+float cBatterAI::GetBatterMinX() {
+    return !mScene->GetCurrentBatter()->SceneSlot4() ? -1.25f : -1.5f;
+}
+
+// The upper horizontal limit for the current batter's orientation.
+float cBatterAI::GetBatterMaxX() {
+    return !mScene->GetCurrentBatter()->SceneSlot4() ? 1.5f : 1.25f;
+}
+
 // The limits of a point's y: fn_801CDA84 counts a point below -1.3 or above 1.3 as outside.
 // The pitcher code (0x80233C4C) reads them too.
 float cBatterAI::Unk801CDA6C() {
@@ -184,6 +294,14 @@ void cBatterAI::Unk801CE9CC() {
 // Runs mUnk8's Unk801D7AC4 with the scene; the animation code (0x802A36D8) calls it.
 void cBatterAI::Unk801CE9D8() {
     mUnk8.Unk801D7AC4(mScene);
+}
+
+// Allows the state change when action 17 is not first in the batting player's list.
+bool cBatterAI::HasNoAction17() {
+    cPlayerAction* action = mScene->GetCurrentBatter()->mActions;
+    if (action && action->mKind == 17)
+        return false;
+    return true;
 }
 
 // Returns entry i's first point, i held to 0..2.

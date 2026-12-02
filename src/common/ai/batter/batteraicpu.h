@@ -93,7 +93,18 @@ public:
     void Unk801D5CBC();
     void Unk801D5D00();     // not yet read
     void Unk801D6108();
+    int IsPitchAccuracyLow();
+    bool IsPitchTargetNearCenter();
+    void CheckPitchFlightTime();
+    void Unk801D04C0();
+    void Unk801D6A1C(float*, float*);
+    void CheckUnkTiming(float primary, float secondary);
+    void Unk801D6D30(float, float);
+    void SelectUnkTiming();
 };
+
+// Changes the outcome of the two-input CPU timing check.
+extern float lbl_8061CBE0;
 
 // One named weight in cBatterTunable. A weight with no name is unused.
 struct cBatterWeight {
