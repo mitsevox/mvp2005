@@ -897,6 +897,18 @@ unsigned int HashQualifiedTableKey(const char* text, int length)
     return HashString(text, length);
 }
 
+extern const char lbl_805B3CE0[];
+
+// Uses the same namespace separator as the database's stored keys.
+extern "C" unsigned int HashScopedTableKey(const char* key, const char* scope)
+{
+    char qualified[128] = "";
+    strcpy(qualified, scope);
+    strcat(qualified, lbl_805B3CE0);
+    strcat(qualified, key);
+    return HashQualifiedTableKey(qualified, 0);
+}
+
 // Hashes the caller-provided table key.
 unsigned int HashTableKey(const char* text, int length)
 {
@@ -1202,7 +1214,6 @@ int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
 extern const char lbl_805B3B4C[];
 extern const char lbl_805B3C54[];
 extern const char lbl_805B40B8[];
-extern "C" unsigned int fn_8007366C(const char* key, const char* scope);
 
 // Allocates the row storage and sets the fallback key in the qualified namespace.
 DatabaseWideRowIndex::DatabaseWideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
@@ -1211,7 +1222,7 @@ DatabaseWideRowIndex::DatabaseWideRowIndex(const char* sourceName, cHashTable* l
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 48-byte backing rows before the base destructor runs.
@@ -1237,7 +1248,7 @@ DatabaseCompactRowIndex::DatabaseCompactRowIndex(const char* sourceName, cHashTa
 {
     mRows = new ((cMemHeap*)0) DatabaseCompactIndexRow[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 8-byte backing rows before the base destructor runs.
@@ -1318,7 +1329,7 @@ DatabaseAuxiliaryTailRowIndex::DatabaseAuxiliaryTailRowIndex(const char* sourceN
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 12-byte backing rows before the base destructor runs.
@@ -1344,7 +1355,7 @@ DatabaseAuxiliaryPairRowIndex::DatabaseAuxiliaryPairRowIndex(const char* sourceN
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 12-byte backing rows before the base destructor runs.
@@ -1370,7 +1381,7 @@ DatabaseAuxiliaryGroupRowIndex::DatabaseAuxiliaryGroupRowIndex(const char* sourc
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 12-byte backing rows before the base destructor runs.
@@ -1403,7 +1414,7 @@ DatabaseExtendedSideRowIndex::DatabaseExtendedSideRowIndex(const char* sourceNam
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 16-byte backing rows before the base destructor runs.
@@ -6817,7 +6828,7 @@ DatabaseExtendedByteRowIndex::DatabaseExtendedByteRowIndex(const char* sourceNam
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 4-byte backing rows before the base destructor runs.
@@ -6902,7 +6913,7 @@ DatabaseExtendedRow12Index::DatabaseExtendedRow12Index(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 12-byte backing rows before the base destructor runs.
@@ -7035,7 +7046,7 @@ DatabaseExtendedPackedRowIndex::DatabaseExtendedPackedRowIndex(const char* sourc
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B40B8);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B40B8);
 }
 
 // Releases the owned 4-byte backing rows before the base destructor runs.
@@ -7090,7 +7101,7 @@ DatabaseAuxiliaryTailRow16Index::DatabaseAuxiliaryTailRow16Index(const char* sou
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3C54);
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3C54);
 }
 
 // Releases the owned 16-byte backing rows before the base destructor runs.

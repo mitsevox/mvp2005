@@ -59,4 +59,6 @@ private:
     unsigned int mRowCapacity;
 };
 
+extern "C" unsigned int HashScopedTableKey(const char* key, const char* scope);
+
 #endif
