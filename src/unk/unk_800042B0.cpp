@@ -86,7 +86,7 @@ enum PlatformDriveState {
     RetryDriveState = 3
 };
 
-// Tracks the normalized status and interruption state for the disc drive.
+// In progress. Tracks the normalized status and interruption state for the disc drive.
 class cPlatformDriveState {
 public:
     cPlatformDriveState();
@@ -95,7 +95,7 @@ public:
 
     int mInterruptionActive;
     int mState;
-    char mUnk08[4];
+    char mUnk08[4]; // The word before the interface flag is unresolved.
     int mInterfaceActive;
 };
 
