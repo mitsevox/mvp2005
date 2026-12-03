@@ -8,7 +8,9 @@
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/syncfile.h"
+#include "realcore/realmem.h"
 #include "string.h"
 
 extern "C" {
@@ -313,6 +315,38 @@ void cTunablesList::Shutdown()
     ClearTuningRegistrations();
     delete lbl_80624260;
     lbl_80624260 = 0;
+}
+
+// Loads the text of a named tuning table and allocates its index on demand.
+int cTunablesList::LoadTable(const char* name, Table*& table, int capacity)
+{
+    char path[128] = "";
+    if (!mArchive) {
+        strcpy(path, "datafile/");
+    }
+    strcat(path, name);
+    int size;
+    char* source = lbl_8062426C->ReadFile(path, 0x100, &size);
+    if (source) {
+        char* text = source;
+        int length = size;
+        if (mArchive) {
+            length = unpacksize(source);
+            text = new ((cMemHeap*)0x100) char[length + 0x400];
+            text[unpack(source, text)] = '\0';
+        }
+        if (!table) {
+            ReplaceTable(table, capacity);
+        }
+        if (table) {
+            table->Parse(text, length);
+        }
+        if (mArchive) {
+            delete[] text;
+        }
+        MEM_free(source);
+    }
+    return 1;
 }
 
 // Loads the base file first and reads the companion table only after it succeeds.
