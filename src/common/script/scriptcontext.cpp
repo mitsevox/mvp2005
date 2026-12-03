@@ -21,6 +21,31 @@ cScriptTrackSequence::~cScriptTrackSequence()
     }
 }
 
+// Resolves the queued tuning records and dispatches the entry for this step.
+int cScriptTrackSequence::RunCommand(cScriptCommandContext* context, int track, int step,
+                                    bool entering, float elapsed)
+{
+    if (!mCommandCount)
+        return 3;
+    for (int index = 0; index < mCommandCount; ++index) {
+        if (!mCommands[index].mCommand) {
+            cTunablesList* registry = cTunablesList::Get();
+            mCommands[index].mCommand = (cScriptCommand*)registry->Find(
+                mCommands[index].mTypeHash, mCommands[index].mNameHash, 0);
+        }
+    }
+    if (step >= 0 && step < mCommandCount) {
+        float start = mCommands[step].mStart;
+        float duration = mCommands[step].mDuration;
+        if (entering)
+            mCommands[step].mCommand->Begin(context, track, start, duration, elapsed);
+        if (mCommands[step].mCommand->Update(context, track, start, duration, elapsed))
+            return 1;
+        return 0;
+    }
+    return 2;
+}
+
 // Adds command time from this step onward, accounting for the time it has already run.
 float cScriptTrackSequence::GetRemainingTime(int step, float elapsed)
 {
@@ -64,6 +89,15 @@ float cScriptPlaybackTrack::GetRemainingTime(int useScheduledEnd)
             total += remaining;
     }
     return total;
+}
+
+// Uses the longer remaining interval from the two control tracks.
+float cScriptCommandContext::GetControlTimeRemaining()
+{
+    float scheduled = mTracks[0].GetRemainingTime(1);
+    float execution = mTracks[1].GetRemainingTime(0);
+    float remaining = scheduled >= execution ? scheduled : execution;
+    return remaining;
 }
 
 // Returns the active frame's state, or zero if the track has no frame.

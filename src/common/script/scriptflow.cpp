@@ -399,11 +399,8 @@ float cPause::GetRemainingTime(float elapsed)
 }
 
 // Starts with no event, time offset, or break requirement.
-cWait::cWait() : cScriptCommand(0x0F2FD99D)
+cWait::cWait() : cScriptCommand(0x0F2FD99D), mEvent(0), mTimeOffset(0.0f), mWaitForSuitableBreak(false)
 {
-    mTimeOffset = 0.0f;
-    mWaitForSuitableBreak = false;
-    mEvent = 0;
 }
 
 // Cleans up the shared command state.

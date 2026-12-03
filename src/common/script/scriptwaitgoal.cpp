@@ -3,9 +3,9 @@
 // Starts with zero wait bounds and no selected delay.
 cScriptWaitGoal::cScriptWaitGoal() : cScriptCommand(0x243A95F5)
 {
-    mSeconds = 0.0f;
     mMinSeconds = 0.0f;
     mMaxSeconds = 0.0f;
+    mSeconds = 0.0f;
 }
 
 // Cleans up the shared command state.

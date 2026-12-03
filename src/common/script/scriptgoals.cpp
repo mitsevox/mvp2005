@@ -2,6 +2,7 @@
 
 #include "common/animation/sceneobject.h"
 
+extern const char* lbl_8061BE24;
 extern int lbl_8068B870;
 extern int lbl_8068B874;
 extern int lbl_8068B878;
@@ -59,6 +60,33 @@ cScriptReachGoal::~cScriptReachGoal()
 {
 }
 
+// Registers the reach destination, optional speed override, and facing.
+void cScriptReachGoal::Register()
+{
+    BeginGroup("Destination");
+    AddFloat("DEST_X", &mDestination.x, "-10000,10000,.1", 0);
+    AddFloat("DEST_Y", &mDestination.y, "-10000,10000,.1", 0);
+    AddFloat("DEST_Z", &mDestination.z, "-10000,10000,.1", 0);
+    AddLabel("GetXYZFromCamera", "DEST_X#DEST_Y#DEST_Z");
+    AddLabel("SetCameraXYZ", "DEST_X#DEST_Y#DEST_Z");
+    BeginGroup("Base");
+    AddBool("BaseDest", &mBaseDestination, "", "0");
+    AddEnum("BaseName", &mBaseName, "Home,First,Second,Third");
+    EndGroup("Base");
+    EndGroup("Destination");
+    BeginGroup("SpeedIntensity");
+    AddBool("SpecifySpeedIntensity", &mSpecifySpeedIntensity, "", "0");
+    AddFloat("SpeedIntensityValue", &mSpeedIntensity, "0,1,0.01", "0");
+    EndGroup("SpeedIntensity");
+    BeginGroup("Facing Rotation");
+    AddFloat("Rotation", &mRotation, "-360,360,.1", 0);
+    AddLabel("GetDebugPlayerRot", "Rotation");
+    AddLabel("SetDebugPlayerRot", "Rotation");
+    EndGroup("Facing Rotation");
+    AddEnum("Style", &mStyle, lbl_8061BE24, 0);
+    AddString("ScriptInfo", 0, 0, "DEST_X,DEST_Y,DEST_Z  Rotation");
+}
+
 // Moves the reach destination onto the field plane and converts the base selection.
 void cScriptReachGoal::Slot8()
 {
@@ -88,6 +116,29 @@ cScriptRunGoal::~cScriptRunGoal()
 {
 }
 
+// Registers the run destination, which can be a point, base or dugout.
+void cScriptRunGoal::Register()
+{
+    BeginGroup("SpeedIntensity");
+    AddFloat("SpeedPercentage", &mSpeedPercentage, "0.0, 1.0, 0.1", "1");
+    EndGroup("SpeedIntensity");
+    BeginGroup("DugoutDest");
+    AddBool("RunToDugout", &mRunToDugout, "", "0");
+    EndGroup("DugoutDest");
+    BeginGroup("Position");
+    AddFloat("X", &mDestination.x, "-10000,10000,.1", 0);
+    AddFloat("Y", &mDestination.y, "-10000,10000,.1", 0);
+    AddFloat("Z", &mDestination.z, "-10000,10000,.1", 0);
+    AddLabel("GetXYZFromCamera", "X#Y#Z");
+    AddLabel("SetCameraXYZ", "X#Y#Z");
+    EndGroup("Position");
+    BeginGroup("BaseDest");
+    AddBool("Base", &mBaseDestination, "", "0");
+    AddEnum("BaseName", &mBaseName, "Home,First,Second,Third");
+    EndGroup("BaseDest");
+    AddString("ScriptInfo", 0, 0, "X,Y,Z  ");
+}
+
 // Moves the run destination onto the field plane and converts the base selection.
 void cScriptRunGoal::Slot8()
 {
@@ -115,6 +166,25 @@ cTeleportActor::cTeleportActor() : cScriptCommand(TYPE_ID)
 // Releases the command's shared tuning record.
 cTeleportActor::~cTeleportActor()
 {
+}
+
+// Registers the destination details and the option to clear animation goals.
+void cTeleportActor::Register()
+{
+    BeginGroup("SetLocations");
+    AddHash("Marker", &mMarker, "cLocationObject");
+    AddBool("UseMarker", &mUseMarker, 0, 0);
+    EndGroup("SetLocations");
+    AddFloat("X", &mDestination.x, "-10000,10000,.1", 0);
+    AddFloat("Y", &mDestination.y, "-10000,10000,.1", 0);
+    AddFloat("Z", &mDestination.z, "-10000,10000,.1", 0);
+    AddLabel("GetXYZFromCamera", "X#Y#Z");
+    AddLabel("SetCameraXYZ", "X#Y#Z");
+    AddFloat("Rotation", &mRotation.y, "-360,360,.1", 0);
+    AddLabel("GetDebugPlayerRot", "Rotation");
+    AddLabel("SetDebugPlayerRot", "Rotation");
+    AddBool("ForceFlushAnimGoals", &mForceFlushAnimGoals, "", "0");
+    AddString("ScriptInfo", 0, 0, "UseMarker,Marker,SetHeading");
 }
 
 // Teleport positions and heading need no preparation when their settings are applied.

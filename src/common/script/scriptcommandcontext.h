@@ -10,10 +10,13 @@ class cScriptCommand;
 class cScriptCommandContext;
 class cScriptPlayback;
 
-// One command entry in the sequence. In progress. Only the resolved command is modeled here.
+// One scheduled command and its resolved tuning record.
 class cScriptSequenceEntry {
 public:
-    char mPad0[0x10];                 // Unmodeled entry fields before the command pointer.
+    unsigned int mTypeHash;            // Tuning class used when resolving the command.
+    unsigned int mNameHash;            // Name of the command's tuning record.
+    float mStart;                      // Scheduled start time.
+    float mDuration;                   // Scheduled duration.
     cScriptCommand* mCommand;          // Resolved command, or null until the entry is bound.
 };
 
@@ -83,6 +86,7 @@ public:
     void ClearAnimationBanks();
     cPlayer* GetTrackPlayer(int track);
     int GetTrackActorSelector(int track);
+    float GetControlTimeRemaining();
 
     cScriptPlaybackTrack mTracks[15]; // Two control tracks and thirteen actor tracks.
     unsigned int mPendingGoto;     // A script hash to enter without keeping the current script.
