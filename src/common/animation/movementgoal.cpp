@@ -529,3 +529,10 @@ extern "C" void ReturnOwnedActionChain(cPlayerAction* action)
 {
     action->mOwner->ReturnPooledActions(action);
 }
+
+// Tests for the batter animation kind recognized by the swing state.
+int IsBatterAnimationKind(cPlayer* player)
+{
+    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    return node->mKindId == 0x94C34DBD;
+}
