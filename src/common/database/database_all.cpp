@@ -240,7 +240,7 @@ extern "C" void fn_8059BCF0(DatabaseStoredRow* row, int field, unsigned int valu
 extern "C" void fn_8059BD58(DatabaseStoredRow* row, unsigned int amount);
 extern "C" int fn_8059D5C4(DatabaseStoredRow* row, int field);
 
-// Copies the stored 16-bit label to the caller's buffer.
+// The record copier may refresh a fallback label before filling the caller's buffer.
 void cDatabaseTableManager::CopyRowLabel(unsigned int row, unsigned short* text,
                                           unsigned int capacity) const
 {
