@@ -16,10 +16,16 @@ struct DatabaseStoredRows {
     int mSelectedRow;       // 0x04. Negative one denotes no selection.
     char mUnknown08[0x10]; // Unresolved fields before the row array.
 
+    // Addresses an existing row after the caller checks its index.
+    DatabaseStoredRow* GetRowUnchecked(unsigned int index)
+    {
+        return reinterpret_cast<DatabaseStoredRow*>(this + 1) + index;
+    }
+
     DatabaseStoredRow* GetRow(unsigned int index)
     {
         if (index < mCount)
-            return reinterpret_cast<DatabaseStoredRow*>(this + 1) + index;
+            return GetRowUnchecked(index);
         return 0;
     }
 };
@@ -105,7 +111,8 @@ private:
 struct DatabaseIndexedWordList {
     unsigned char* mIndexes;
     unsigned int mCount;
-    char mUnknown08[12]; // Remaining list metadata is unresolved.
+    unsigned int mCapacity;
+    char mUnknown0C[8]; // Remaining list metadata is unresolved.
 };
 
 // The ten byte positions and nine mapped positions share a fixed 48-byte record.
@@ -125,7 +132,9 @@ struct DatabaseIndexedWordPair {
 struct DatabaseIndexedRow {
     unsigned int* mWords;
     unsigned int mWordCount;
-    char mUnknown008[24]; // Storage between the backing word count and sequence cursor.
+    char mUnknown008[12]; // Storage between the backing word count and sequence indexes.
+    unsigned char* mSequenceIndexes;
+    char mUnknown018[8]; // Storage between the sequence indexes and cursor.
     unsigned int mSequencePosition;
     char mUnknown024[4]; // Word between the cursor and the first list.
     DatabaseIndexedWordList mLists[4];

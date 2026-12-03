@@ -5,6 +5,7 @@ class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class cHashTable;
 struct DatabaseStoredRow;
+struct DatabaseStoredRowPayload;
 struct DatabaseStoredRows;
 struct DatabaseLabelRows;
 struct DatabaseLinkRow;
@@ -381,6 +382,7 @@ public:
     void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
     void SetRowLabel(unsigned int row, const unsigned short* text);
     DatabaseStoredRow* GetRow(unsigned int row) const;
+    DatabaseStoredRowPayload* GetStoredRowPayload(int row) const;
     void SetRowWord(unsigned int row, int field, unsigned int value);
     unsigned int GetRowColumn(unsigned int row, int field) const;
     unsigned int GetRowWord(unsigned int row, int field) const;
@@ -422,6 +424,7 @@ public:
     int AppendLabelRow(const unsigned short* text);
     unsigned int CountLabelRows() const;
     void ClearLabelRows();
+    int HasLabelRowWord(unsigned int word) const;
     unsigned int CountLinkRows() const;
     void ClearLinkRows();
     void CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
@@ -447,6 +450,7 @@ public:
     void ClearCompactRows();
 
     unsigned char GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const;
+    void SetIndexedRowSectionWord(unsigned int key, unsigned int section, unsigned int position, unsigned int word);
     unsigned int GetIndexedRowSequencePosition(unsigned int key) const;
     unsigned char GetIndexedRowWordCount(unsigned int key) const;
     int CountIndexedRowFirstListWords(unsigned int key) const;
@@ -467,12 +471,14 @@ public:
     unsigned int GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const;
     unsigned char GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const;
     unsigned int GetIndexedRowCurrentWord(unsigned int key) const;
+    unsigned char GetIndexedRowCurrentSequenceIndex(unsigned int key) const;
     void AppendIndexedRowSequenceWord(unsigned int key, unsigned int word);
     void SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position);
     void AdvanceIndexedRowSequence(unsigned int key);
     void SelectIndexedRowSequenceWord(unsigned int key, unsigned int word);
     int FindIndexedRowSequenceWord(unsigned int key, unsigned int word, int* position) const;
     bool HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const;
+    void AppendIndexedRowFirstListWord(unsigned int key, unsigned int word);
     int FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const;
     int HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const;
     int FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const;
@@ -481,6 +487,7 @@ public:
     int HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const;
     int FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const;
     int HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const;
+    void RemoveIndexedRowThirdListWord(unsigned int key, unsigned int word);
     bool HasIndexedRowWord(unsigned int word, unsigned int key) const;
     void RemoveIndexedRowWord(unsigned int key, unsigned int word);
     void ResetIndexedRow(unsigned int key, int keepPairs);
