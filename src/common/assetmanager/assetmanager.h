@@ -268,9 +268,27 @@ private:
     int mResourceFlagB8;
 };
 
+class cPlayer;
+class cPlayerUnk658;
+
+// Per-entry texture resources and the lookup state used by the cache.
+struct AssetTextureCacheRecord {
+    AssetTextureShapeRecord mVariant;
+    int mLoaded;
+    SHAPE* mLayers[4];
+    cPlayer* mOwner;
+    int mLastUsed;
+    unsigned int mKey[3];
+};
+
 // In progress. The binding calls and flag readers establish the observed prefix.
 class cAssetTextureCache {
 public:
+    void ReleaseCacheRecords();
+    void ClearRecordKeys();
+    void BindOverrideSet(const TextureSetSource* source);
+    void BindModelTextures(EAGL::Model* model, cPlayerUnk658* bindings,
+                           int mode, const AssetTextureKey* key);
     void LoadVariantShape(AssetTextureShapeRecord* stored, const AssetTextureKey* key);
     void GetProfileColor(const TextureSetSource* source, AssetTextureColor* output);
     void BindFirstSet(const TextureSetSource* source);
@@ -285,11 +303,15 @@ public:
     int GetUnkB4(int slot, int useOverride);
 
 private:
+    void ClearRecordKey(AssetTextureCacheRecord* record);
+
     cAssetTextureSet mSets[3];
     cAssetTextureSet* mOverride;
     SHAPE* mFallbackShape;
     char mUnknown23C[0xC]; // Unmodeled fields before the texture archive.
     SHAPEFILE* mTextureArchive;
+    AssetTextureCacheRecord* mRecords;
+    int mRecordCount;
 };
 
 // In progress. The record walk and release establish its stride and two pointers.

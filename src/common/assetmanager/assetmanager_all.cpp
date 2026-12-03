@@ -1700,16 +1700,122 @@ bool cAssetTextureSet::LacksClassFlag08()
     return true;
 }
 
+// Releases the record store and the surfaces it owns. The two dependent entries
+// share the first entry's backing buffer and three of its surfaces.
+void cAssetTextureCache::ReleaseCacheRecords()
+{
+    int index = 0;
+    if (mRecords) {
+        for (; index < mRecordCount + 3; ++index) {
+            AssetTextureCacheRecord* record = &mRecords[index];
+            if (index == 0) {
+                mRecords[1].mVariant.mBuffer = 0;
+                mRecords[2].mVariant.mBuffer = 0;
+            }
+            record->mLoaded = 0;
+            if (record->mLayers[3]) {
+                SHAPE_destroy(record->mLayers[3]);
+            }
+            if (index == 0 || index > 2) {
+                if (record->mLayers[0]) {
+                    SHAPE_destroy(record->mLayers[0]);
+                }
+                if (record->mLayers[1]) {
+                    SHAPE_destroy(record->mLayers[1]);
+                }
+                if (record->mLayers[2]) {
+                    SHAPE_destroy(record->mLayers[2]);
+                }
+                if (record->mVariant.mBuffer) {
+                    MEM_free(record->mVariant.mBuffer);
+                    record->mVariant.mBuffer = 0;
+                }
+            }
+            record->mVariant.mShape = 0;
+            ClearRecordKey(record);
+        }
+        if (mRecords) {
+            delete[] mRecords;
+            mRecords = 0;
+        }
+    }
+    mSets[0].Reset();
+    mSets[1].Reset();
+    mSets[2].Reset();
+    if (mOverride) {
+        mOverride->Reset();
+        if (mOverride) {
+            delete mOverride;
+            mOverride = 0;
+        }
+    }
+    mRecordCount = 0;
+}
+
+// Invalidates lookups for the three fixed slots and the additional cache records.
+void cAssetTextureCache::ClearRecordKeys()
+{
+    if (mRecords) {
+        for (int index = 0; index < mRecordCount + 3; ++index) {
+            ClearRecordKey(&mRecords[index]);
+        }
+    }
+}
+
+// Clears the association and lookup key while retaining the entry's storage.
+void cAssetTextureCache::ClearRecordKey(AssetTextureCacheRecord* record)
+{
+    record->mKey[1] = 0;
+    record->mKey[2] = 0;
+    record->mLastUsed = 0;
+    record->mOwner = 0;
+    record->mKey[0] = 0;
+}
+
+// Allocates the override set on demand and replaces its previous archive.
+void cAssetTextureCache::BindOverrideSet(const TextureSetSource* source)
+{
+    if (!mOverride) {
+        mOverride = new ((cMemHeap*)0x100) cAssetTextureSet;
+    }
+    int hasArchive = mOverride->mArchive ? 1 : 0;
+    if (hasArchive) {
+        mOverride->Reset();
+    }
+    mOverride->Bind(source);
+}
+
+extern "C" void fn_802C4CB4(cAssetTextureCache* cache, EAGL::Model* model,
+                            cPlayerUnk658* bindings, const AssetTextureKey* key);
+extern "C" void fn_802C51C0(cAssetTextureCache* cache, EAGL::Model* model,
+                            cPlayerUnk658* bindings, const AssetTextureKey* key);
+
+// Routes a valid binding mode to its texture adapter.
+void cAssetTextureCache::BindModelTextures(EAGL::Model* model, cPlayerUnk658* bindings,
+                                           int mode, const AssetTextureKey* key)
+{
+    switch (mode) {
+    case 0:
+    case 1:
+    case 2:
+        fn_802C4CB4(this, model, bindings, key);
+        break;
+    case 3:
+        fn_802C51C0(this, model, bindings, key);
+        break;
+    }
+}
+
 // Bind the supplied texture source to the first fixed set.
 void cAssetTextureCache::BindFirstSet(const TextureSetSource* source)
 {
-    fn_802C2314(&mSets[0], source);
+    mSets[0].Bind(source);
 }
 
 // Bind the supplied texture source to the second fixed set.
 void cAssetTextureCache::BindSecondSet(const TextureSetSource* source)
 {
-    fn_802C2314(&mSets[1], source);
+    mSets[1].Bind(source);
 }
 
 // Select the bank for the dedicated fallback texture set.
