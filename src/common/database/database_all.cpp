@@ -8737,7 +8737,9 @@ public:
     void AddAttachment(int key, unsigned short attachmentKey, unsigned char byteKey,
                        DatabaseTreeAttachment* attachment, unsigned int kind);
     DatabaseTreeNode* GetRoot() { return mRoot; }
+    DatabaseTreeNode* FindNode(int key);
     void ReleaseNode(DatabaseTreeNode* node);
+    void WriteNodes(char*& cursor, DatabaseTreeNode* node, DatabaseBufferTransfer& transfer);
     void ResetStorage();
     void ReadNodes(char*& cursor, int count, DatabaseBufferTransfer& transfer);
     int CountSubtree(const DatabaseTreeNode* node) const;
@@ -8774,8 +8776,6 @@ extern "C" int fn_80083778(DatabaseNodeTree* tree, int key, int attachmentKey, i
                            DatabaseTreeAttachment* entry, int kind);
 extern "C" void fn_80079FC0(cDatabaseTableManager*, char*& cursor, void* bytes, unsigned int width);
 extern "C" DatabaseTreeAttachment* fn_80082248();
-extern "C" void fn_80083038(DatabaseNodeTree* tree, char*& cursor, DatabaseTreeNode* node,
-                           DatabaseBufferTransfer& transfer);
 
 // Finds the attachment that matches all three parts of the key.
 DatabaseTreeAttachment* DatabaseTreeNode::FindAttachment(int key, int byteKey, int kind) const
@@ -8810,6 +8810,26 @@ void DatabaseNodeTree::ReleaseNode(DatabaseTreeNode* node)
 {
     node->ClearAttachments();
     node->mFlags &= ~1U;
+}
+
+// Uses the last successful lookup before traversing the ordered keys.
+DatabaseTreeNode* DatabaseNodeTree::FindNode(int key)
+{
+    if (key == mLastFound->mKey)
+        return mLastFound;
+
+    DatabaseTreeNode* node = mRoot;
+    while (node != &lbl_8061932C) {
+        if (key == node->mKey) {
+            mLastFound = node;
+            break;
+        }
+        if (key < node->mKey)
+            node = node->mLeft;
+        else
+            node = node->mRight;
+    }
+    return node;
 }
 
 // Counts actual nodes below this root, skipping the shared sentinel.
@@ -8962,6 +8982,33 @@ void DatabaseNodeTree::ResetStorage()
     mLastFound = mRoot = &lbl_8061932C;
 }
 
+// Writes keys in tree order, each followed by its attachment count and records.
+void DatabaseNodeTree::WriteNodes(char*& cursor, DatabaseTreeNode* node, DatabaseBufferTransfer& transfer)
+{
+    if (node->mLeft != &lbl_8061932C)
+        WriteNodes(cursor, node->mLeft, transfer);
+
+    if (node != &lbl_8061932C) {
+        unsigned char count = 0;
+        DatabaseTreeAttachment* attachment = node->mAttachments;
+        while (attachment) {
+            ++count;
+            attachment = attachment->mNext;
+        }
+
+        attachment = node->mAttachments;
+        transfer.TransferBytes(cursor, &node->mKey, sizeof(node->mKey));
+        transfer.TransferBytes(cursor, &count, sizeof(count));
+        while (attachment) {
+            transfer.TransferBytes(cursor, attachment, sizeof(*attachment));
+            attachment = attachment->mNext;
+        }
+    }
+
+    if (node->mRight != &lbl_8061932C)
+        WriteNodes(cursor, node->mRight, transfer);
+}
+
 // Reads each stored node key and its attachment records.
 void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfer& transfer)
 {
@@ -8988,7 +9035,7 @@ void DatabaseNodeTreeOwner::Transfer(char*& cursor, DatabaseBufferTransfer& tran
     if (transfer.GetMode() == 1) {
         int count = mTree->CountSubtree(mTree->GetRoot());
         transfer.TransferBytes(cursor, &count, sizeof(count));
-        fn_80083038(mTree, cursor, mTree->GetRoot(), transfer);
+        mTree->WriteNodes(cursor, mTree->GetRoot(), transfer);
     } else {
         if (!transfer.GetSkipCopy())
             ResetTree();
@@ -8996,4 +9043,10 @@ void DatabaseNodeTreeOwner::Transfer(char*& cursor, DatabaseBufferTransfer& tran
         fn_80079FC0(lbl_8061930C, cursor, &count, sizeof(count));
         mTree->ReadNodes(cursor, count, transfer);
     }
+}
+
+// Erases the node for the supplied key and releases its attachments.
+void cDatabaseTableManager::EraseTreeNode(int key)
+{
+    mNodeTreeOwner->EraseNode(key);
 }
