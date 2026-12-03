@@ -5,10 +5,14 @@
 
 class cScriptCommandContext;
 
+// Shared event names used by script command registration.
+extern const char* lbl_8061BE0C;
+
 // Tunable command executed by an entry in a script.
 class cScriptCommand : public cTunables {
 public:
     cScriptCommand(unsigned int typeId) : cTunables(typeId) {}
+    cScriptCommand(const char* name) : cTunables(name) {}
     virtual ~cScriptCommand() {}
 
     // The script dispatcher calls this when it enters an instruction.

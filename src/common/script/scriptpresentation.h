@@ -5,12 +5,23 @@
 #include "common/camera/handheldcamera.h"
 #include "common/spline.h"
 
+class cPresentationCamera;
+
+// The prefix read by the script presentation commands. In progress.
+class cPresentationView {
+public:
+    char mPad00[4];                // Unknown word before visibility.
+    int mVisible;                 // 0x04 view visibility
+    char mPad08[0x34];             // Unknown fields between visibility and camera.
+    cPresentationCamera* mCamera; // 0x3C camera for this view
+};
+
 // A transition between two cameras. Its retail table is at 0x8065E8F0.
 class cBlendCameras : public cScriptCommand {
 public:
     cBlendCameras();
     // Releases the blend curve before the script command's tuning record.
-    virtual ~cBlendCameras() {}
+    virtual ~cBlendCameras();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
@@ -160,7 +171,7 @@ class cScriptPIP : public cScriptCommand {
 public:
     cScriptPIP();
     // Runs the shared script-command teardown.
-    virtual ~cScriptPIP() {}
+    virtual ~cScriptPIP();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
@@ -209,12 +220,28 @@ private:
     int mOverlay;
 };
 
+// Retail table 0x8065DBD0 and its tuning calls identify the wipe transition.
+class cTransitionWipe : public cScriptCommand {
+public:
+    cTransitionWipe();
+    virtual ~cTransitionWipe();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+
+private:
+    int mTransitionType;
+    float mDuration;
+};
+
 // Retail table 0x8065E800 and its tuning calls establish the depth-of-field blend record.
 class cBlendDepthOfField : public cScriptCommand {
 public:
     cBlendDepthOfField();
     // Releases the blend curve before the command's tuning record.
-    virtual ~cBlendDepthOfField() {}
+    virtual ~cBlendDepthOfField();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
@@ -235,7 +262,7 @@ class cScriptReplay : public cScriptCommand {
 public:
     cScriptReplay();
     // Releases the replay speed curve and the command's tuning record.
-    virtual ~cScriptReplay() {}
+    virtual ~cScriptReplay();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();

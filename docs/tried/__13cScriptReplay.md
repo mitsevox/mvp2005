@@ -9,5 +9,8 @@ Target `0x80154CCC` in the script unity object. The constructor initializes the 
 | Clear the seek, event-use, and spline-use flags together | 96.3% |
 | Clear the seek settings before the spline-use flag | 85.2% |
 | Clear the event and offset before the flags | 92.6% |
+| Chain the event and spline switches, then clear the seek switch and event settings | 96.3% |
+| Clear the seek group before the spline switch | 92.6% |
+| Clear the seek and spline switches before the event switch, event and offset | 100% |
 
-The implementation keeps the grouped flag assignments. The clear order still differs from retail.
+The last form matches all 27 target instructions and the whole-unit objdiff. Playback speed remains initialized by registration.
