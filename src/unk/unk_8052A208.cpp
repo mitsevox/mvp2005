@@ -14,13 +14,13 @@ extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
 extern const float lbl_80600CA0;
 
-// Paired-row element: a tag and the two scalars stored beside it.
+// Stores a tag followed by two packed words.
 struct DatabasePairedRowValue {
     void Clear();
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     unsigned int mTag;
-    float mScalars[2];
+    unsigned int mPackedWords[2];
 };
 
 // The row pairs two values with a packed four-byte header.
@@ -56,11 +56,11 @@ void DatabasePairedRowValue::Clear()
     MEM_fill(this, 0, sizeof(*this));
 }
 
-// Transfers the tag followed by the two values.
+// Transfers the tag followed by the two packed words.
 void DatabasePairedRowValue::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
     transfer.TransferBytes(cursor, &mTag, sizeof(mTag));
-    transfer.TransferBytes(cursor, mScalars, sizeof(mScalars));
+    transfer.TransferBytes(cursor, mPackedWords, sizeof(mPackedWords));
 }
 
 // Copies the packed header and both values together.
@@ -658,8 +658,8 @@ inline SampledRecordArray::Record::Record() : mTag(0)
 }
 
 // Allocates the float samples and their corresponding definitions.
-SampledRecordArray::SampledRecordArray(DatabaseSampleSource* source, int count, int tag)
-    : mSource(source), mCount(count), mSamples(0), mRecords(0)
+SampledRecordArray::SampledRecordArray(DatabaseSampleContext* context, int count, int tag)
+    : mContext(context), mCount(count), mSamples(0), mRecords(0)
 {
     mTag = tag;
     mSamples = new ((cMemHeap*)0) float[count];

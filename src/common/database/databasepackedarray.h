@@ -1,7 +1,7 @@
 #ifndef DATABASE_PACKED_ARRAY_H
 #define DATABASE_PACKED_ARRAY_H
 
-class DatabaseSampleSource;
+class DatabaseSampleContext;
 class DatabaseBufferTransfer;
 
 // Owns the sampled float buffer and the 20-byte definitions it is rebuilt from.
@@ -18,9 +18,9 @@ public:
         int mTag;
     };
 
-    SampledRecordArray(DatabaseSampleSource* source, int count, int tag);
+    SampledRecordArray(DatabaseSampleContext* context, int count, int tag);
     virtual ~SampledRecordArray();
-    virtual void UpdateFromSource() = 0;
+    virtual void ApplySamples() = 0;
     virtual void RefreshSamples();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual int GetTag();
@@ -31,7 +31,7 @@ public:
     void SetSample(int index, float value);
 
 private:
-    DatabaseSampleSource* mSource;
+    DatabaseSampleContext* mContext;
     int mTag;
     Record* mRecords;
     int mCount;
