@@ -101,6 +101,7 @@ public:
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
@@ -158,6 +159,8 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadScaledColumn1Rate(unsigned int row);
+
     struct Row {
         unsigned int mField0 : 11;
         unsigned int mField1 : 12;
@@ -238,6 +241,14 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float SumIntegerColumns4567(unsigned int row);
+    float SumWeightedIntegerColumns4567(unsigned int row);
+    float ReadColumnSumRate(unsigned int row);
+    float ReadCombinedColumnRate(unsigned int row);
+    float ReadWeightedColumnRate(unsigned int row);
+    float SumCombinedAndWeightedColumnRates(unsigned int row);
+    float ReadNonnegativeColumnDifference(unsigned int row);
+
     struct Row {
         unsigned char mField0;
         unsigned int mField1 : 6;
@@ -264,12 +275,80 @@ public:
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
     virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadField2WithOffset(unsigned int row);
+    float ReadField3WithOffset(unsigned int row);
+
     struct Row {
-        char mUnknown00[0x3C]; // Storage interpreted by the retained row readers.
+        unsigned short mField0;
+        unsigned short mField1;
+        unsigned int mField2 : 6;
+        unsigned int mField3 : 8;
+        unsigned int mField4 : 7;
+        unsigned int mField5 : 4;
+        unsigned int mField6 : 5;
+        unsigned int mField7 : 2;
+        unsigned int mField8 : 2;
+        unsigned int mField9 : 1;
+        unsigned int mField10 : 3;
+        unsigned int mField11 : 1;
+        unsigned int mField12 : 4;
+        unsigned int mField13 : 7;
+        unsigned int mField14 : 4;
+        unsigned int mField15 : 4;
+        unsigned int mField16 : 4;
+        unsigned int mUnknownBits08 : 2; // Bits outside the indexed fields.
+        unsigned int mField17 : 4;
+        unsigned int mField18 : 4;
+        unsigned int mField19 : 4;
+        unsigned int mField20 : 4;
+        unsigned int mField21 : 4;
+        unsigned int mField22 : 3;
+        unsigned int mField23 : 1;
+        unsigned char mField24;
+        unsigned int mField25 : 3;
+        unsigned int mField26 : 2;
+        unsigned int mField27 : 2;
+        unsigned int mField28 : 8;
+        unsigned int mField29 : 7;
+        unsigned int mField30 : 7;
+        unsigned int mUnknownBits10 : 3; // Bits outside the indexed fields.
+        unsigned char mField31;
+        unsigned int mField32 : 1;
+        unsigned int mField33 : 7;
+        unsigned int mField34 : 1;
+        unsigned int mField35 : 4;
+        unsigned int mField36 : 4;
+        unsigned int mField37 : 3;
+        unsigned int mField38 : 3;
+        unsigned int mUnknownBits14 : 1; // Bits outside the indexed fields.
+        unsigned int mField39 : 3;
+        unsigned int mField40 : 3;
+        unsigned int mField41 : 2;
+        unsigned int mField42 : 2;
+        unsigned int mField43 : 3;
+        unsigned int mField44 : 10;
+        unsigned int mField45 : 1;
+        unsigned int mField46 : 2;
+        unsigned int mField47 : 2;
+        unsigned int mField48 : 1;
+        unsigned int mUnknownBits18 : 3; // Bits outside the indexed fields.
+        unsigned int mField49 : 7;
+        unsigned int mField50 : 5;
+        unsigned int mField51 : 1;
+        unsigned int mField52 : 2;
+        unsigned int mField53 : 2;
+        unsigned int mField54 : 3;
+        unsigned int mUnknownBits1E : 4; // Bits between the numeric fields and the first string.
+        char mFirstText[12];
+        char mSecondText[15];
+        char mUnknown3A[2]; // Storage after the text fields.
     };
     Row* mRows;
 };
@@ -489,6 +568,8 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadIntegerColumn0Share(unsigned int row);
+
     // The two numeric columns occupy one halfword each.
     struct Row {
         unsigned short mField0;
@@ -514,6 +595,8 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadIntegerColumn1Share(unsigned int row);
+
     struct Row {
         unsigned char mField0;
         unsigned char mField1;
@@ -541,6 +624,15 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float SumIntegerColumns2340(unsigned int row);
+    float ReadRemainingIntegerColumn11(unsigned int row);
+    float ReadSummedColumnRate(unsigned int row);
+    float ReadCombinedColumnRate(unsigned int row);
+    float ReadWeightedIntegerColumnSum(unsigned int row);
+    float ReadWeightedColumnRate(unsigned int row);
+    float SumRoundedColumnRates(unsigned int row);
+    float SumIntegerColumns6And10(unsigned int row);
+
     // In progress. Three packed words hold the unsigned columns.
     struct Row {
         unsigned int mField0 : 7;
@@ -579,6 +671,9 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float SumIntegerColumns021(unsigned int row);
+    float ReadIntegerColumn02Share(unsigned int row);
+
     // The three columns share one packed word.
     struct Row {
         unsigned int mField0 : 11;
@@ -606,6 +701,8 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadIntegerColumn2PerColumn1(unsigned int row);
+
     // In progress. Four packed words hold the unsigned columns.
     struct Row {
         unsigned int mField0 : 12;
