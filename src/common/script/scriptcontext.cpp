@@ -72,10 +72,15 @@ int cScriptCommandContext::IsTrackActive(int track)
     return mTracks[track].GetActive();
 }
 
-// Tests the two script-level control sequences independently of the actor tracks.
+// Returns true when either script-level control track has an active frame.
 bool cScriptCommandContext::HasActiveControlTracks()
 {
-    return mTracks[0].GetActive() || mTracks[1].GetActive();
+    int active = mTracks[0].GetActive();
+    if (!active)
+        active = mTracks[1].GetActive();
+    if (active == 0)
+        return false;
+    return true;
 }
 
 // Stops the active frame while keeping the track and its saved frames.
@@ -144,10 +149,13 @@ void cScriptCommandContext::InitializeTracks()
 // Clears the active frames before releasing the rest of the playback state.
 void cScriptCommandContext::ResetTrackFrames()
 {
-    for (cScriptPlaybackTrack* track = mTracks; track <= &mTracks[14]; ++track) {
+    cScriptPlaybackTrack* track = mTracks;
+    cScriptPlaybackTrack* last = &mTracks[14];
+    do {
         track->SetTopFrameActive(0);
         track->mTopFrame = 0;
-    }
+        ++track;
+    } while (track <= last);
     CleanupPlayback();
 }
 
