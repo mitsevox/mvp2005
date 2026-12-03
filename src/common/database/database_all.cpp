@@ -5509,6 +5509,13 @@ void cDatabaseTableManager::ClearLinkRows()
     fn_8059A580(mLinkRows);
 }
 
+// Resets both allocated collections together.
+void cDatabaseTableManager::ClearLinkAndCompactRows()
+{
+    fn_8059A580(mLinkRows);
+    mCompactRows->Clear();
+}
+
 // Copies a valid row's header into the caller's two words and tag.
 void cDatabaseTableManager::CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
                                                unsigned int* secondWord, unsigned short* tag) const
@@ -7515,7 +7522,6 @@ void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
     transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
 }
 
-extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 
 // Initializes the owned pointers before storage is created.
 DatabasePayloadDescriptor::DatabasePayloadDescriptor()
@@ -7982,7 +7988,7 @@ int DatabaseLookupDescriptor::EraseRow(unsigned int key)
         mIndex->ClearRow(row);
         for (int i = 0; i < 2; ++i)
             mPairIndexes[i]->ClearRow(row);
-        fn_8053B548(mIndexedRows->mRows + row, 0);
+        ResetDatabaseIndexedRow(mIndexedRows->mRows + row, 0);
         mTailIndex->ClearRow(row);
         mState->RemoveAt(row);
         removed = 1;

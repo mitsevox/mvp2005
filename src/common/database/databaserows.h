@@ -261,7 +261,8 @@ struct DatabaseIndexedWordList {
     unsigned char* mIndexes;
     unsigned int mCount;
     unsigned int mCapacity;
-    char mUnknown0C[8]; // Remaining list metadata is unresolved.
+    unsigned int mUnknown0C; // Reset clears this word. Its role is unresolved.
+    char mUnknown10[4]; // Unresolved final list word.
 };
 
 // The ten byte positions and nine mapped positions share a fixed 48-byte record.
@@ -289,7 +290,9 @@ struct DatabaseIndexedSequence {
 struct DatabaseIndexedRow {
     unsigned int* mWords;
     unsigned int mWordCount;
-    char mUnknown008[12]; // Storage between the backing word count and sequence indexes.
+    unsigned int mWordCapacity;
+    unsigned int mUnknown00C; // Reset clears this word. Its role is unresolved.
+    char mUnknown010[4]; // Unresolved word before the sequence.
     DatabaseIndexedSequence mSequence;
     char mUnknown024[4]; // Word between the cursor and the first list.
     DatabaseIndexedWordList mLists[4];
@@ -405,6 +408,7 @@ void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row);
 unsigned int FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word);
 int FindDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int word);
 void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs);
+void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs);
 void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);
 int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row);
 void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,

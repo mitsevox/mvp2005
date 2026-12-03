@@ -3017,11 +3017,24 @@ int DatabaseIndexedRowStore::FindRowIndex(unsigned int key) const
     return first;
 }
 
-extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
+extern "C" void fn_8053A1D0(DatabaseIndexedRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
 
 // Backing storage belongs to the store; the row itself has no separate release.
 DatabaseIndexedRow::~DatabaseIndexedRow()
 {
+}
+
+// Transfers sections and backing storage before the tail words and pair groups.
+void DatabaseIndexedRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, mSections, sizeof(mSections));
+    fn_8053A1D0(this, cursor, transfer);
+    for (unsigned int word = 0; word < 3; ++word)
+        transfer.TransferBytes(cursor, &mTailWords[word], sizeof(mTailWords[word]));
+    for (unsigned int pair = 0; pair < 2; ++pair) {
+        transfer.TransferBytes(cursor, &mPairs[0][pair], sizeof(mPairs[0][pair]));
+        transfer.TransferBytes(cursor, &mPairs[1][pair], sizeof(mPairs[1][pair]));
+    }
 }
 
 // Releases the owned rows in array destruction order.
@@ -3047,7 +3060,7 @@ void DatabaseIndexedRowStore::ResetStorage()
     mLookup->ResetCount();
     mCount = 0;
     for (unsigned int row = 0; row < mCapacity; ++row)
-        fn_8053B548(mRows + row, 0);
+        ResetDatabaseIndexedRow(mRows + row, 0);
 }
 
 // Reuses a mapped row or records the key for a newly occupied slot.
@@ -3069,7 +3082,46 @@ DatabaseIndexedRow* DatabaseIndexedRowStore::GetOrInsertRow(unsigned int key)
 // Resets one existing row, optionally preserving its pair groups.
 extern "C" void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs)
 {
-    fn_8053B548(rows->mRows + index, keepPairs);
+    ResetDatabaseIndexedRow(rows->mRows + index, keepPairs);
+}
+
+// Retains a list's byte storage and capacity while removing its active indexes.
+static inline void ClearDatabaseIndexedWordList(DatabaseIndexedWordList& list)
+{
+    MEM_clear(list.mIndexes, list.mCapacity);
+    list.mUnknown0C = 0;
+    list.mCount = 0;
+}
+
+// Restores empty section and sequence slots, leaving pair groups when requested.
+extern "C" void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs)
+{
+    for (unsigned int section = 0; section < 4; ++section) {
+        for (unsigned int index = 0; index < 10; ++index)
+            row->mSections[section].mIndexes[index] = 0xFF;
+        for (unsigned int index = 0; index < 9; ++index)
+            row->mSections[section].mMappings[index] = 10;
+    }
+
+    DatabaseIndexedSequence& sequence = row->mSequence;
+    for (unsigned int index = 0; index < 5; ++index) {
+        if (index >= sequence.mCount)
+            sequence.mCount = index + 1;
+        sequence.mIndexes[index] = 0xFF;
+    }
+    sequence.mPosition = 0;
+
+    ClearDatabaseIndexedWordList(row->mLists[0]);
+    ClearDatabaseIndexedWordList(row->mLists[1]);
+    ClearDatabaseIndexedWordList(row->mLists[2]);
+    ClearDatabaseIndexedWordList(row->mLists[3]);
+
+    MEM_clear(row->mWords, row->mWordCapacity * sizeof(*row->mWords));
+    row->mUnknown00C = 0;
+    row->mWordCount = 0;
+    IndexedRowClearTailWords(row);
+    if (keepPairs == 0)
+        ClearDatabaseIndexedRowPairs(row);
 }
 
 // Clears both entries in one pair group.
