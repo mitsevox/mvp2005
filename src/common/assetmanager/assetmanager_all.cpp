@@ -1,4 +1,5 @@
 #include "common/assetmanager/assetmanager.h"
+#include "realcore/realfile/hlafile.h"
 
 extern "C" bool fn_802AED2C(cAssetManager* manager, const char* name, int mode);
 extern "C" bool fn_802AF624(cAssetManager* manager, const char* name, int mode);
@@ -146,6 +147,12 @@ void ReleaseTemporaryArchiveBuffer()
     lbl_8061EAE0 = 0;
 }
 
+// Submit a read into caller-provided storage and return the request token.
+int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
+{
+    return ASYNCFILE_loadat(path, buffer, length);
+}
+
 class cResourceMemoryPools {
 public:
     int GetCapacity(int pool);
@@ -175,8 +182,38 @@ int cResourceMemoryPools::GetUnusedBytes(int pool)
     return MEM_totalunused(mRegions[pool].mMemoryClass);
 }
 
-class cCollisionResource;
+class Geom;
+struct GeomFileHeader;
+
+class cCollisionResource {
+public:
+    cCollisionResource();
+    ~cCollisionResource();
+
+private:
+    Geom* mGeometry;
+    GeomFileHeader* mGeometryFile;
+};
+
 extern cCollisionResource* lbl_8061EAF0;
+
+// Register the collision resource before the geometry is loaded.
+cCollisionResource::cCollisionResource()
+    : mGeometry(0), mGeometryFile(0)
+{
+    lbl_8061EAF0 = this;
+}
+
+// Free the loaded geometry and discard the separate file reference.
+cCollisionResource::~cCollisionResource()
+{
+    if (mGeometry) {
+        MEM_free(mGeometry);
+        mGeometry = 0;
+    }
+    if (mGeometryFile)
+        mGeometryFile = 0;
+}
 
 // Return the collision resource whose geometry is shared by the runtime.
 cCollisionResource* GetCollisionResource()
