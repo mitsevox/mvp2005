@@ -38,7 +38,7 @@ private:
     char mPad118[0x10]; // Native bookkeeping and dispatch state outside these helpers.
 };
 
-// The recovered prefix of the object that owns the deferred callbacks.
+// In progress. Owns the deferred callbacks.
 class cDeferredCallbackOwner
 {
 public:
@@ -79,7 +79,7 @@ private:
     Callback mPendingCallback;
 };
 
-// A node in the shared list of text records.
+// In progress. A node in the shared list of text records.
 class cTextRecordNode
 {
 public:
@@ -96,7 +96,7 @@ private:
     unsigned char mUnk08[4]; // The incoming word's purpose is unresolved.
 };
 
-// Holds its own text and may refer to the shared record list.
+// In progress. Holds its own text and may refer to the shared record list.
 class cTextRecordSource
 {
 public:
