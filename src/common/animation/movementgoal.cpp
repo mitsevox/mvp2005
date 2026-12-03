@@ -524,7 +524,7 @@ extern "C" void InstallOwnedAction(cPlayerAction* action)
     action->mOwner->SetActions(action, 0);
 }
 
-// Returns the action chain to its player's pool.
+// Returns the action chain to the shared pool through its owner.
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action)
 {
     action->mOwner->ReturnPooledActions(action);
