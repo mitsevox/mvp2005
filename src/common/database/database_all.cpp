@@ -945,7 +945,7 @@ unsigned int cDatabaseTableManager::InsertTable0StorageRow(unsigned int firstKey
 unsigned int cDatabaseTableManager::InsertTable1StorageRow(unsigned int firstKey, const void* row)
 {
     unsigned int key = mTable1Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
-    mTable1Storage.InsertRow(key, *static_cast<const DatabaseTable1StorageRow*>(row));
+    mTable1Storage.InsertRow(key, *(const DatabaseTable1StorageRow*)row);
     return key;
 }
 
@@ -953,7 +953,7 @@ unsigned int cDatabaseTableManager::InsertTable1StorageRow(unsigned int firstKey
 unsigned int cDatabaseTableManager::InsertTable2StorageRow(unsigned int firstKey, const void* row)
 {
     unsigned int key = mTable2Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
-    mTable2Storage.InsertRow(key, *static_cast<const DatabaseTable2StorageRow*>(row));
+    mTable2Storage.InsertRow(key, *(const DatabaseTable2StorageRow*)row);
     return key;
 }
 
@@ -961,7 +961,7 @@ unsigned int cDatabaseTableManager::InsertTable2StorageRow(unsigned int firstKey
 unsigned int cDatabaseTableManager::InsertTable3StorageRow(unsigned int firstKey, const void* row)
 {
     unsigned int key = mTable3Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
-    mTable3Storage.InsertRow(key, *static_cast<const DatabaseTable3StorageRow*>(row));
+    mTable3Storage.InsertRow(key, *(const DatabaseTable3StorageRow*)row);
     return key;
 }
 
@@ -969,7 +969,7 @@ unsigned int cDatabaseTableManager::InsertTable3StorageRow(unsigned int firstKey
 unsigned int cDatabaseTableManager::InsertTable4StorageRow(unsigned int firstKey, const void* row)
 {
     unsigned int key = mTable4Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
-    mTable4Storage.InsertRow(key, *static_cast<const DatabaseTable4StorageRow*>(row));
+    mTable4Storage.InsertRow(key, *(const DatabaseTable4StorageRow*)row);
     return key;
 }
 
