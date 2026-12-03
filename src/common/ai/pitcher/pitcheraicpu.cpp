@@ -370,7 +370,7 @@ float cPitcherAIUnk440::SampleStaminaAdjustment(int pitch)
 {
     COORD2 aim = mAI->GetUnk20();
     float spread = 0.4f;
-    if ((abs(aim.x) > 1.0f || abs(aim.y) > 1.0f) && Unk8018AA98(pitch))
+    if ((abs(aim.x) > 1.0f || !(abs(aim.y) <= 1.0f)) && Unk8018AA98(pitch))
         spread = 0.15f;
 
 #line 1931
@@ -383,7 +383,7 @@ float cPitcherAIUnk440::SampleStaminaAdjustment(int pitch)
 // Combines CPU delivery factors with the signed adjustment associated with the pitch's base score.
 float GetCPUPitchAdjustment(float stamina, float pitchValue, float adjustedStamina, float baseScore)
 {
-    if (adjustedStamina < stamina * 0.5f)
+    if (!(adjustedStamina >= stamina * 0.5f))
         adjustedStamina = 0.0f;
 
     float staminaFactor = InterpolatePitchValue(0.75f, stamina, 1.0f);

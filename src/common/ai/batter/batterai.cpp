@@ -529,7 +529,7 @@ float cBatterAI::GetSwingSpeedForAngle(float angle) {
         {60.0f, 95.0f}, {65.0f, 90.0f}, {70.0f, 90.0f}, {75.0f, 85.0f}, {85.0f, 80.0f},
     };
     const int last = sizeof(curve) / sizeof(curve[0]) - 1;
-    if (angle >= curve[last].mAngle)
+    if (!(angle < curve[last].mAngle))
         return curve[last].mSpeed;
 
     int upper = 0;

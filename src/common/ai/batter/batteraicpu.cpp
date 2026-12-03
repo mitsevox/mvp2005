@@ -54,9 +54,9 @@ void cBatterAICPU::DrawSwingForWidePitch()
     if (!mScene->mUnk700->mOffStrategy->HasStrategyFlag(8)) {
         COORD2 target = mUnk34->mPitcherAI->GetTarget();
         int wide = 0;
-        if (target.x > 0.9f || target.x < -0.9f)
+        if (target.x > 0.9f || !(target.x >= -0.9f))
             wide = 1;
-        if (target.y > 0.9f || target.y < -0.9f)
+        if (target.y > 0.9f || !(target.y >= -0.9f))
             wide = 1;
         if (wide && !(
 #line 323 "/mvp2004/source/common/ai/batter/batteraicpu.cpp"
