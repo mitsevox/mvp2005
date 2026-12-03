@@ -37,6 +37,8 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const = 0;
 
+    // The native text loader reads and replaces the inline source name.
+    char* GetSourceName() { return mUnknown00; }
     void ClearRows();
     int FindIndex(unsigned int key) const;
     int FindIndexOrDefault(unsigned int key) const;
