@@ -32,7 +32,7 @@ struct DatabasePairedRow {
     void SetSortKey(int key);
 
     unsigned short mSortKey;
-    unsigned short mPackedFlags;
+    unsigned short mPackedHeaderTail;
     DatabasePairedRowValue mValues[2];
 };
 
