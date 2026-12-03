@@ -34,6 +34,7 @@ public:
     void Unk801DBC48();
     void Unk801DBC6C();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
+    void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
     void Unk801DBD14();
     void RestoreRecentFielderFlag();
     void Unk801DBD5C();
@@ -43,6 +44,7 @@ public:
     void OnFielderRosterChange(cPlayer*, cPlayer*);
     COORD3 GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team, int context);
     float EstimateBallControlTime(COORD3* position);
+    void EstimateFieldingTimesAtBase(int base, float* first, float* second, int slot);
     void GetPredictedBallControl(COORD3* position, float* time, int option);
     bool IsBallControlImminent();
     void ClearAssignmentsWithoutController();

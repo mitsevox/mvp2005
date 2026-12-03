@@ -13,9 +13,11 @@ public:
     int ChooseMode4Action();
     void EvaluateNoOutsPlay(int mode);
     bool HasRunnerForTest(int mode);
+    bool HasRunnerForBaseTest(int mode, int base, cPlayer** selected);
     int CountRunnersForTest(int mode);
     int MatchesRunnerTest(int mode, cPlayer* player);
     cPlayer* FindLeadingRunnerWithoutBaseCommand();
+    int FindLeadingRunnerDestination(cPlayer** selected);
 
 private:
     cLivePlayAI* mPlay; // 0x00 live play shared with the private fielder AI
