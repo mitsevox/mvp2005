@@ -4,13 +4,14 @@
 // Its place there (the object's inner edges are open): cBaseSnapshot (0x8025C960..0x8025CDD8) sits
 // just before the private object's constructor (0x8025CDFC), which builds it at +0x9C, and its
 // constants follow the runner state names in .rodata (0x805DB110 on), before this file's path;
-// where the file starts is not settled. The functions that take the bases
-// (0x8025CB28, 0x8025CC54, 0x8025CD18) are still unwritten.
+// where the file starts is not settled.
 // Diagnostic __LINE__ values passed to the command setter are EA's, set with #line.
 #include "common/ai/runner/runneraiprivate.h"
+#include "common/ai/batter/batterai.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/umpire/umpireai.h"
+#include "common/animation/catchgoal.h"
 
 #include <string.h>
 
@@ -19,6 +20,8 @@ void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_80267B74(cRunnerFieldContext* context);
+void fn_8025505C(cPlayerPart58C* movement, int base, int);
+void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* time);
 void fn_8035E604(cRunnerBaseCache* cache);
 void fn_8035E704(cRunnerCommands* commands, int slot);
 extern const COORD3 lbl_805DBA34;
@@ -154,11 +157,49 @@ void cBaseSnapshot::Clear() {
         mBase[i] = -1;
 }
 
+// Keeps the next base for each live runner who qualifies during this play.
+void cBaseSnapshot::CaptureBases() {
+    if (mTaken || !mOwner->mFieldingAI->AllowsRunnerFieldingCheck())
+        return;
+
+    cRunnerAI* runnerAI = mOwner->mRunnerAI;
+    cPlayer* runner = runnerAI->GetLeadingRunnerBySlot();
+    while (runner && runner->mSlot != 9) {
+        int index = runner->mSlot - 9;
+        int base = runner->GetNextBase(true);
+        if (ShouldKeepUnblockedAdvance(runner) || ShouldKeepAdvance(runner))
+            mBase[index] = base;
+        runner = runnerAI->GetRunnerBehind(runner, 0);
+    }
+    mTaken = 1;
+}
+
 // The runner's next base as taken, or -1 with no runner or outside the window (IsValid).
 int cBaseSnapshot::GetBase(cPlayer* runner) {
     if (!runner || !IsValid())
         return -1;
     return mBase[runner->mSlot - 9];
+}
+
+// Keeps an advance by the runner from first or second when no other runner covers their next base.
+bool cBaseSnapshot::ShouldKeepUnblockedAdvance(cPlayer* runner) {
+    cPlayerPart58C& movement = *runner;
+    int nextBase = movement.GetNextBase(true);
+    bool baseIsFree = mOwner->FindRunnerForBase(runner->mSlot, nextBase) == 0;
+    int batterMode = mOwner->mManager->mUnk3A4->mUnk28C.Unk801D0314();
+    bool keep = false;
+    if (batterMode == 2 && baseIsFree) {
+        int slot = runner->mSlot;
+        cBallActor* ball = mOwner->mScene->mBall;
+        switch (slot) {
+        case 11:
+        case 10:
+            if (ball->mUnk38C == 1 && movement.mTargetBase < nextBase)
+                keep = true;
+            break;
+        }
+    }
+    return keep;
 }
 
 // Whether this move is among the base actions the runner AI preserves.
@@ -264,6 +305,20 @@ void cRunnerAIPrivate::Unk80265878(const void*) {}
 
 // The opening hook of the runner movement pass has no work in retail.
 void cRunnerAIPrivate::Unk8026587C() {}
+
+// Clears the runner's command and places them at the base for their field slot.
+void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
+    fn_8035E704(&mCommands, runner->mSlot);
+    cPlayerPart58C& movement = *runner;
+    int base = Unk8014E310(runner->mSlot);
+    movement.mInt30 = base;
+    fn_8025480C(&movement, -1);
+    movement.mInt44 = 0;
+    fn_8025505C(&movement, base, 0);
+    runner->SetPosition(Unk8014E388(base));
+    runner->Unk80242E28(1.0f);
+    ClearRunnerList();
+}
 
 // The scene-update notification has no private runner-side work.
 void cRunnerAIPrivate::Unk80265EA4() {}
@@ -686,6 +741,27 @@ float cRunnerFieldContext::GetFieldingEstimate(int base) {
     return mBaseEstimates[base].mTime;
 }
 
+// Caches the alternate fielder estimate when the current catch request uses flag 12.
+void cRunnerFieldContext::UpdateFieldingEstimateContext() {
+    mUnk38 = 1;
+    if (mScene->mBall->mUnk38C == 3 || !mFielder)
+        return;
+
+    cPlayer* selected = mFielder->GetSelectedFielder();
+    if (!selected)
+        return;
+    cCatchGoal* catchGoal = (cCatchGoal*)selected->FindAction6Data();
+    if (!catchGoal || !catchGoal->HasFlag12())
+        return;
+
+    fn_801DC988(mFielder, &mUnk3C, &mUnk40, &mUnk4C);
+    if (mUnk3C) {
+        cCatchGoal* alternateCatch = (cCatchGoal*)mUnk3C->FindAction6Data();
+        if (!alternateCatch || !alternateCatch->HasFlag12())
+            mUnk50 = 1;
+    }
+}
+
 // Takes the current ball and AI pointers from the scene at the start of the play.
 void cRunnerFieldContext::RefreshScenePointers() {
     cScene* scene = mScene;
@@ -906,6 +982,82 @@ void cRunnerAIPrivate::StartPlay() {
     mPlayFlags &= ~0x60000000u;
     mFieldingAI = (cFielderAI*)mManager->mUnk3B8;
     mFieldContext.RefreshScenePointers();
+}
+
+// Sets up the current destination and up to two farther bases for the runner's next command.
+cRunnerBaseOptions::cRunnerBaseOptions(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command) {
+    mOwner = owner;
+    for (int i = 0; i < 3; ++i) {
+        Option& option = mOptions[i];
+        option.mEnabled = 1;
+        option.mState = 0;
+        option.mUnk08 = 0;
+        option.mEstimates[0] = -1.0f;
+        option.mEstimates[1] = -1.0f;
+    }
+
+    cPlayerPart58C& movement = *runner;
+    int base = movement.mTargetBase;
+    if (base < 0)
+        base = 0;
+    mOptions[2].mBase = base + 2;
+    mOptions[0].mBase = base;
+    mOptions[1].mBase = base + 1;
+    if (mOptions[1].mBase > 3)
+        mOptions[1].mBase = 3;
+    if (mOptions[2].mBase > 3)
+        mOptions[2].mBase = 3;
+
+    if (movement.Unk80254EA4(0) != -1 &&
+        (mOptions[0].mBase != 0 || !runner || runner->mSlot != 9)) {
+        mOptions[0].mEnabled = 0;
+        mOptions[0].mState = 7;
+    }
+
+    mRunner = runner;
+    mCommand = command;
+}
+
+// Disables destinations taken by another runner and preserves a controlled return to the current base.
+void cRunnerBaseOptions::ExcludeOccupiedBases() {
+    cPlayer* behind = mOwner->mRunnerAI->GetRunnerBehind(mRunner, 0);
+    bool currentBaseFree = true;
+    if (behind) {
+        cPlayerPart58C& movement = *behind;
+        int currentBase = mOptions[0].mBase;
+        float distance;
+        if (movement.mTargetBase == currentBase ||
+            (currentBase == behind->GetNearestBase(&distance) &&
+             !(distance >= 129600.0f) && movement.mInt34 == -1)) {
+            currentBaseFree = false;
+        }
+    }
+
+    if (!currentBaseFree && IsAnimationCode3_4_7Or16(mRunner, 0)) {
+        cPlayerPart58C& movement = *mRunner;
+        if (movement.mInt3C == mOptions[0].mBase && movement.Unk80254EA4(0) == -1 &&
+            mRunner->HasController()) {
+            currentBaseFree = true;
+        }
+    }
+
+    bool nextBaseFree = mOwner->FindRunnerForBase(mRunner->mSlot, mOptions[1].mBase) == 0;
+    bool farBaseFree = false;
+    if (nextBaseFree && mOptions[1].mBase != mOptions[2].mBase)
+        farBaseFree = mOwner->FindRunnerForBase(mRunner->mSlot, mOptions[2].mBase) == 0;
+
+    if (!currentBaseFree) {
+        mOptions[0].mEnabled = 0;
+        mOptions[0].mState = 1;
+    }
+    if (!nextBaseFree) {
+        mOptions[1].mEnabled = 0;
+        mOptions[1].mState = 1;
+    }
+    if (!farBaseFree || !nextBaseFree) {
+        mOptions[2].mEnabled = 0;
+        mOptions[2].mState = 1;
+    }
 }
 
 // Returns the estimate's slot for a base, or -1 when no option covers it.
