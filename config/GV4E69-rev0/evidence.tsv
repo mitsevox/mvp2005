@@ -12785,8 +12785,84 @@ function	0x801530A4	0x801533D8	Begin__25cGeneralScriptConditionalP21cScriptComma
 function	0x801533D8	0x80153408	Create__25cGeneralScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
 function	0x80153408	0x8015346C	__12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
 function	0x8015346C	0x8015355C	Register__12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+type	-	-	cSpawnProcess	target	-	-	T1 (E1+E6). The name slot in native table 0x8065DF90 returns cSpawnProcess at 0x805C8584. Its factory allocates 8 bytes at 0x801558C8 and calls the constructor. That constructor calls the tuning base at 0x801557EC and stores the class table at 0x80155800.
+name	0x8065DF90	-	_vt.13cSpawnProcess	inferred	-	-	T2 (E6). ProDG virtual table spelling for the class named by the original +0x1C slot. Its constructor stores the table at 0x80155800.
+data	0x8065DF90	0x8065E008	_vt.13cSpawnProcess	target	exact	exact	The 0x78-byte command table keeps its original address, slot order, bytes and extent.
+name	0x801557D0	-	__13cSpawnProcess	inferred	-	-	T2 (E6). The factory allocation call at 0x801558C8 precedes a call to this entry. It calls the tuning base and installs the original class table at 0x80155800.
+function	0x801557D0	0x8015581C	__13cSpawnProcess	target	exact	exact	The original entry at 0x801557D0 keeps its extent and assembly-backed placement.
+name	0x8015581C	-	Register__13cSpawnProcess	inferred	-	-	T3 (E6). The existing table +0x14 in 0x8065DF90 selects this entry in the established script-command virtual interface.
+function	0x8015581C	0x80155878	Register__13cSpawnProcess	target	exact	exact	The original entry at 0x8015581C keeps its extent and assembly-backed placement.
+name	0x80155878	-	Begin__13cSpawnProcessP21cScriptCommandContextifff	inferred	-	-	T3 (E6). The existing table +0x5C in 0x8065DF90 selects this entry in the established script-command virtual interface.
+function	0x80155878	0x801558B0	Begin__13cSpawnProcessP21cScriptCommandContextifff	target	exact	exact	The original entry at 0x80155878 keeps its extent and assembly-backed placement.
+name	0x801558B0	-	Create__13cSpawnProcess	inferred	-	-	T3 (E6). The existing table +0x2C in 0x8065DF90 selects this entry in the established script-command virtual interface.
+function	0x801558B0	0x801558E0	Create__13cSpawnProcess	target	exact	exact	The original entry at 0x801558B0 keeps its extent and assembly-backed placement.
+name	0x8016FA70	-	_._13cSpawnProcess	inferred	-	-	T2 (E6). The existing table +0x0C in 0x8065DF90 selects this entry in the established script-command virtual interface.
+function	0x8016FA70	0x8016FAA0	_._13cSpawnProcess	target	exact	exact	The original entry at 0x8016FA70 keeps its extent and assembly-backed placement.
+name	0x8016FAA0	-	GetName__13cSpawnProcess	inferred	-	-	T3 (E6). The existing table +0x1C in 0x8065DF90 selects this entry in the established script-command virtual interface.
+function	0x8016FAA0	0x8016FAAC	GetName__13cSpawnProcess	target	exact	exact	The original entry at 0x8016FAA0 keeps its extent and assembly-backed placement.
+name	0x8016FAAC	-	GetTypeId__13cSpawnProcess	inferred	-	-	T3 (E6). The existing table +0x24 in 0x8065DF90 selects this entry in the established script-command virtual interface.
+function	0x8016FAAC	0x8016FAB8	GetTypeId__13cSpawnProcess	target	exact	exact	The original entry at 0x8016FAAC keeps its extent and assembly-backed placement.
+name	0x8016FAB8	-	Slot8__13cSpawnProcess	inferred	-	-	T3 (E6). The existing table +0x44 in 0x8065DF90 selects this entry in the established script-command virtual interface.
+function	0x8016FAB8	0x8016FABC	Slot8__13cSpawnProcess	target	exact	exact	The original entry at 0x8016FAB8 keeps its extent and assembly-backed placement.
+type	-	-	cSimToEndOfPlay	target	-	-	T1 (E1+E6). The name slot in native table 0x8065E788 returns cSimToEndOfPlay at 0x805C7CE0. Its factory allocates 4 bytes at 0x801529A8 and calls the constructor. That constructor calls the tuning base at 0x80152910 and stores the class table at 0x80152920.
+name	0x8065E788	-	_vt.15cSimToEndOfPlay	inferred	-	-	T2 (E6). ProDG virtual table spelling for the class named by the original +0x1C slot. Its constructor stores the table at 0x80152920.
+data	0x8065E788	0x8065E800	_vt.15cSimToEndOfPlay	target	exact	exact	The 0x78-byte command table keeps its original address, slot order, bytes and extent.
+name	0x801528F4	-	__15cSimToEndOfPlay	inferred	-	-	T2 (E6). The factory allocation call at 0x801529A8 precedes a call to this entry. It calls the tuning base and installs the original class table at 0x80152920.
+function	0x801528F4	0x80152938	__15cSimToEndOfPlay	target	exact	exact	The original entry at 0x801528F4 keeps its extent and assembly-backed placement.
+name	0x80152938	-	Begin__15cSimToEndOfPlayP21cScriptCommandContextifff	inferred	-	-	T3 (E6). The existing table +0x5C in 0x8065E788 selects this entry in the established script-command virtual interface.
+function	0x80152938	0x80152968	Begin__15cSimToEndOfPlayP21cScriptCommandContextifff	target	exact	exact	The original entry at 0x80152938 keeps its extent and assembly-backed placement.
+name	0x80152968	-	Update__15cSimToEndOfPlayP21cScriptCommandContextifff	inferred	-	-	T3 (E6). The existing table +0x64 in 0x8065E788 selects this entry in the established script-command virtual interface.
+function	0x80152968	0x80152990	Update__15cSimToEndOfPlayP21cScriptCommandContextifff	target	exact	exact	The original entry at 0x80152968 keeps its extent and assembly-backed placement.
+name	0x80152990	-	Create__15cSimToEndOfPlay	inferred	-	-	T3 (E6). The existing table +0x2C in 0x8065E788 selects this entry in the established script-command virtual interface.
+function	0x80152990	0x801529C0	Create__15cSimToEndOfPlay	target	exact	exact	The original entry at 0x80152990 keeps its extent and assembly-backed placement.
+name	0x8016F530	-	_._15cSimToEndOfPlay	inferred	-	-	T2 (E6). The existing table +0x0C in 0x8065E788 selects this entry in the established script-command virtual interface.
+function	0x8016F530	0x8016F560	_._15cSimToEndOfPlay	target	exact	exact	The original entry at 0x8016F530 keeps its extent and assembly-backed placement.
+name	0x8016F560	-	Register__15cSimToEndOfPlay	inferred	-	-	T3 (E6). The existing table +0x14 in 0x8065E788 selects this entry in the established script-command virtual interface.
+function	0x8016F560	0x8016F564	Register__15cSimToEndOfPlay	target	exact	exact	The original entry at 0x8016F560 keeps its extent and assembly-backed placement.
+name	0x8016F564	-	GetName__15cSimToEndOfPlay	inferred	-	-	T3 (E6). The existing table +0x1C in 0x8065E788 selects this entry in the established script-command virtual interface.
+function	0x8016F564	0x8016F570	GetName__15cSimToEndOfPlay	target	exact	exact	The original entry at 0x8016F564 keeps its extent and assembly-backed placement.
+name	0x8016F570	-	GetTypeId__15cSimToEndOfPlay	inferred	-	-	T3 (E6). The existing table +0x24 in 0x8065E788 selects this entry in the established script-command virtual interface.
+function	0x8016F570	0x8016F57C	GetTypeId__15cSimToEndOfPlay	target	exact	exact	The original entry at 0x8016F570 keeps its extent and assembly-backed placement.
+name	0x8016F57C	-	Slot8__15cSimToEndOfPlay	inferred	-	-	T3 (E6). The existing table +0x44 in 0x8065E788 selects this entry in the established script-command virtual interface.
+function	0x8016F57C	0x8016F580	Slot8__15cSimToEndOfPlay	target	exact	exact	The original entry at 0x8016F57C keeps its extent and assembly-backed placement.
+type	-	-	cPlayManagerArgumentScript	target	-	-	T1 (E1+E6). The name slot in native table 0x8065E440 returns cPlayManagerArgumentScript at 0x805C7F98. Its factory allocates 4 bytes at 0x80153E74 and calls the constructor. That constructor calls the tuning base at 0x80153838 and stores the class table at 0x80153848.
+name	0x8065E440	-	_vt.26cPlayManagerArgumentScript	inferred	-	-	T2 (E6). ProDG virtual table spelling for the class named by the original +0x1C slot. Its constructor stores the table at 0x80153848.
+data	0x8065E440	0x8065E4B8	_vt.26cPlayManagerArgumentScript	target	exact	exact	The 0x78-byte command table keeps its original address, slot order, bytes and extent.
+name	0x80153814	-	__26cPlayManagerArgumentScript	inferred	-	-	T2 (E6). The factory allocation call at 0x80153E74 precedes a call to this entry. It calls the tuning base and installs the original class table at 0x80153848.
+function	0x80153814	0x8015387C	__26cPlayManagerArgumentScript	target	exact	exact	The original entry at 0x80153814 keeps its extent and assembly-backed placement.
+name	0x8015387C	-	Begin__26cPlayManagerArgumentScriptP21cScriptCommandContextifff	inferred	-	-	T3 (E6). The existing table +0x5C in 0x8065E440 selects this entry in the established script-command virtual interface.
+function	0x8015387C	0x80153E40	Begin__26cPlayManagerArgumentScriptP21cScriptCommandContextifff	target	exact	exact	The original entry at 0x8015387C keeps its extent and assembly-backed placement.
+name	0x80153E40	-	Update__26cPlayManagerArgumentScriptP21cScriptCommandContextifff	inferred	-	-	T3 (E6). The existing table +0x64 in 0x8065E440 selects this entry in the established script-command virtual interface.
+function	0x80153E40	0x80153E5C	Update__26cPlayManagerArgumentScriptP21cScriptCommandContextifff	target	exact	exact	The original entry at 0x80153E40 keeps its extent and assembly-backed placement.
+name	0x80153E5C	-	Create__26cPlayManagerArgumentScript	inferred	-	-	T3 (E6). The existing table +0x2C in 0x8065E440 selects this entry in the established script-command virtual interface.
+function	0x80153E5C	0x80153E8C	Create__26cPlayManagerArgumentScript	target	exact	exact	The original entry at 0x80153E5C keeps its extent and assembly-backed placement.
+name	0x8016F770	-	_._26cPlayManagerArgumentScript	inferred	-	-	T2 (E6). The existing table +0x0C in 0x8065E440 selects this entry in the established script-command virtual interface.
+function	0x8016F770	0x8016F7A0	_._26cPlayManagerArgumentScript	target	exact	exact	The original entry at 0x8016F770 keeps its extent and assembly-backed placement.
+name	0x8016F7A0	-	Register__26cPlayManagerArgumentScript	inferred	-	-	T3 (E6). The existing table +0x14 in 0x8065E440 selects this entry in the established script-command virtual interface.
+function	0x8016F7A0	0x8016F7A4	Register__26cPlayManagerArgumentScript	target	exact	exact	The original entry at 0x8016F7A0 keeps its extent and assembly-backed placement.
+name	0x8016F7A4	-	GetName__26cPlayManagerArgumentScript	inferred	-	-	T3 (E6). The existing table +0x1C in 0x8065E440 selects this entry in the established script-command virtual interface.
+function	0x8016F7A4	0x8016F7B0	GetName__26cPlayManagerArgumentScript	target	exact	exact	The original entry at 0x8016F7A4 keeps its extent and assembly-backed placement.
+name	0x8016F7B0	-	GetTypeId__26cPlayManagerArgumentScript	inferred	-	-	T3 (E6). The existing table +0x24 in 0x8065E440 selects this entry in the established script-command virtual interface.
+function	0x8016F7B0	0x8016F7BC	GetTypeId__26cPlayManagerArgumentScript	target	exact	exact	The original entry at 0x8016F7B0 keeps its extent and assembly-backed placement.
 function	0x8015355C	0x8015367C	Begin__12cGosubRandomP21cScriptCommandContextifff	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
 function	0x8015367C	0x801536B4	Update__12cGosubRandomP21cScriptCommandContextifff	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
+name	0x8015152C	-	SubmitScriptAction__FP7cPlayerP13cPlayerAction	inferred	-	-	T3 (E6). Script commands pass their selected actor and action at 0x801543D4, 0x80155BE0 and 0x801559C8. The helper clears a lone action only when its readiness check succeeds, then passes the scripted action to AppendActions with one at 0x80151594.
+function	0x8015152C	0x801515AC	SubmitScriptAction__FP7cPlayerP13cPlayerAction	target	exact	exact	The entry runs through the return at 0x801515A8. The original assembly-backed extent stays in place.
+name	-	-	SubmitScriptAction player / action / active	inferred	-	-	T3 (E6). The script caller supplies the actor and new action. 0x80151544 reads that actor's active action from +0x934, and 0x80151594 submits the supplied action after the lone-action check.
+external	0x8027D574	-	CountLinkedActions script usage	inferred	-	-	T3 (E6). At 0x80151554 and 0x80156D44 the only argument is the actor's action chain from +0x934. The callers compare the returned integer count to one. Existing linkage and body retained.
+external	0x8027D670	-	fn_8027D670 script action readiness declaration	inferred	-	-	T3 (E6). At 0x8015156C and 0x80156D5C the calls pass the lone action, its player and a zero word. The result is tested as an integer. The callee tests the action's skip word at 0x8027D67C and dispatches by action kind for further checks. Existing label and body retained.
+name	-	-	cWaitForAnimation::Update context / track / player / action	inferred	-	-	T3 (E6). The input context and track are passed at 0x80156D28. A missing player or action advances the script. Otherwise the call at 0x80156D5C can release the wait only when the action count is one.
+name	-	-	cGosubRandom register and begin label / i / number / context / count / choice / enabled	inferred	-	-	T3 (E6). Register prepares its three numbered keys through sprintf and passes the same one-based index to the open and close group calls. Begin counts enabled entries, chooses within that count, and writes the matching enabled entry's script hash to the context's pending Gosub word at 0x80153664.
+external	0x80621528	-	lbl_80621528 script choice override enable	inferred	-	-	T3 (E6). 0x801535D4 reads the existing word and bypasses the configured index if it is zero. Its label, storage and extent stay in place.
+external	0x8062152C	-	lbl_8062152C one-based script choice override	inferred	-	-	T3 (E6). 0x801535E8 loads the word, and 0x801535F0 subtracts one before the choice is clamped to enabled entries. Its label, storage and extent stay in place.
+field	-	-	cSpawnProcess::mScript	inferred	-	-	T3 (E6). The 8-byte object clears +0x04 at 0x801557FC. Register passes that same field as the cScript hash at 0x80155840, and Begin reads it at 0x80155884.
+type	-	-	cScriptCommand constructor taking a tuning name	inferred	-	-	T3 (E6). The 0x80153838 call to cTunables(const char*) takes the nominal command's retail name in r4. The command hooks of cPlayManagerArgumentScript match the inherited script-command layout. The new inline form adds no data or slots.
+external	0x8061BE20	-	lbl_8061BE20 argument script type hash	inferred	-	-	T3 (E6). The constructor reads this existing word at 0x8015383C and fills it with HashString of the command name only when zero. The class type getter returns it at 0x8016F7B4.
+external	0x8068B7D0	-	lbl_8068B7D0 simulation command type hash	inferred	-	-	T3 (E6). The original constructor passes this existing word at 0x8015290C and the type getter reads it at 0x8016F574.
+external	0x8068B7D8	-	lbl_8068B7D8 process command type hash	inferred	-	-	T3 (E6). The original constructor passes this existing word at 0x801557E8 and the type getter reads it at 0x8016FAB0.
+external	0x801A4F40	-	fn_801A4F40 script simulation request	inferred	-	-	T3 (E6). The command passes its context's scene at 0x80152954. The callee controls whether to start simulation and returns zero at 0x801A4F90 or one at 0x801A4FFC. Original C linkage and body retained.
+field	-	-	cScene::mSimulateToEndOfPlay	inferred	-	-	T3 (E6). The start routine stores one at scene +0x6FC at 0x801A4FAC. The named simulation command reads the same full word at 0x80152974 and advances when it is zero. The neighboring scene fields retain their offsets.
+name	-	-	cSimToEndOfPlay::Begin / Update context	inferred	-	-	T3 (E6). Both command callbacks read the scene pointer at context +0xA4C before requesting simulation or polling the simulation flag.
 function	0x801536B4	0x801536E4	Create__12cGosubRandom	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
 function	0x8016F38C	0x8016F3E8	_._23cActorScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.
 function	0x8016F3E8	0x8016F3F4	GetName__23cActorScriptConditional	target	exact	exact	Original function extent and assembly-backed placement are unchanged.

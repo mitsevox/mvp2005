@@ -9,6 +9,7 @@ class cScriptCommandContext;
 class cScriptCommand : public cTunables {
 public:
     cScriptCommand(unsigned int typeId) : cTunables(typeId) {}
+    cScriptCommand(const char* name) : cTunables(name) {}
     virtual ~cScriptCommand() {}
 
     // The script dispatcher calls this when it enters an instruction.

@@ -1,8 +1,158 @@
 #include "scriptflow.h"
 #include "scriptcommandcontext.h"
+#include "common/ai/player/player.h"
+#include "common/ai/scenes/scene.h"
+#include "common/animation/movementgoal.h"
+#include "gamelib/gamelib.h"
 #include <string.h>
 
 extern const char* lbl_8061BE0C;
+extern unsigned int lbl_8061BE20;
+extern unsigned int lbl_8068B7D0;
+extern unsigned int lbl_8068B7D8;
+extern "C" int fn_801A4F40(cScene* scene);
+
+// Retires a lone skippable action before appending the scripted action.
+void SubmitScriptAction(cPlayer* player, cPlayerAction* action)
+{
+    cPlayerAction* active = player->mActions;
+    if (active && CountLinkedActions(active) == 1 && fn_8027D670(active, player, 0))
+        player->SetActions(0, 0);
+
+    player->AppendActions(action, 1);
+}
+
+// Leaves the name of the script to start unset.
+cSpawnProcess::cSpawnProcess() : cScriptCommand(lbl_8068B7D8), mScript(0)
+{
+}
+
+// Releases the command's tuning record.
+cSpawnProcess::~cSpawnProcess()
+{
+}
+
+// Registers the script name and displays it in the command summary.
+void cSpawnProcess::Register()
+{
+    AddHash("Script", &mScript, "cScript");
+    AddString("ScriptInfo", 0, 0, "Script");
+}
+
+// Names the command that starts another script.
+const char* cSpawnProcess::GetName()
+{
+    return "cSpawnProcess";
+}
+
+// Uses the script registry's cached command id.
+unsigned int cSpawnProcess::GetTypeId()
+{
+    return lbl_8068B7D8;
+}
+
+// Allocates a script-start command on the main heap.
+cTunables* cSpawnProcess::Create()
+{
+    return new (gMainHeap) cSpawnProcess;
+}
+
+// The registered script name requires no adjustment after loading.
+void cSpawnProcess::Slot8()
+{
+}
+
+// Initializes the end-of-play command's tuning record.
+cSimToEndOfPlay::cSimToEndOfPlay() : cScriptCommand(lbl_8068B7D0)
+{
+}
+
+// Releases the command's tuning record.
+cSimToEndOfPlay::~cSimToEndOfPlay()
+{
+}
+
+// End-of-play simulation uses the current scene state and has no settings.
+void cSimToEndOfPlay::Register()
+{
+}
+
+// Names the end-of-play simulation command.
+const char* cSimToEndOfPlay::GetName()
+{
+    return "cSimToEndOfPlay";
+}
+
+// Uses the script registry's cached command id.
+unsigned int cSimToEndOfPlay::GetTypeId()
+{
+    return lbl_8068B7D0;
+}
+
+// Allocates an end-of-play command on the main heap.
+cTunables* cSimToEndOfPlay::Create()
+{
+    return new (gMainHeap) cSimToEndOfPlay;
+}
+
+// The command has no loaded values to adjust.
+void cSimToEndOfPlay::Slot8()
+{
+}
+
+// Requests end-of-play simulation through the scene's current state.
+void cSimToEndOfPlay::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    fn_801A4F40(context->mScene);
+}
+
+// Holds the script until the scene clears the simulation flag.
+int cSimToEndOfPlay::Update(cScriptCommandContext* context, int, float, float, float)
+{
+    return !context->mScene->mSimulateToEndOfPlay;
+}
+
+// Shares the argument script type hash across instances.
+cPlayManagerArgumentScript::cPlayManagerArgumentScript()
+    : cScriptCommand("cPlayManagerArgumentScript")
+{
+    if (!lbl_8061BE20)
+        lbl_8061BE20 = HashString("cPlayManagerArgumentScript", 0);
+}
+
+// Releases the command's tuning record.
+cPlayManagerArgumentScript::~cPlayManagerArgumentScript()
+{
+}
+
+// The play manager supplies the arguments at execution.
+void cPlayManagerArgumentScript::Register()
+{
+}
+
+// Names the play manager argument command.
+const char* cPlayManagerArgumentScript::GetName()
+{
+    return "cPlayManagerArgumentScript";
+}
+
+// Reports the cached argument command id.
+unsigned int cPlayManagerArgumentScript::GetTypeId()
+{
+    return lbl_8061BE20;
+}
+
+// Allocates an argument command on the main heap.
+cTunables* cPlayManagerArgumentScript::Create()
+{
+    return new (gMainHeap) cPlayManagerArgumentScript;
+}
+
+// Advances after the play manager handles the argument command.
+int cPlayManagerArgumentScript::Update(cScriptCommandContext*, int, float, float, float)
+{
+    return 1;
+}
 
 // Gives the script record its registered tuning name.
 const char* cScript::GetName()
@@ -320,6 +470,17 @@ cTunables* cWaitForAnimation::Create()
     return new (gMainHeap) cWaitForAnimation;
 }
 
+// Holds this track while its actor has an outstanding action that cannot be skipped.
+int cWaitForAnimation::Update(cScriptCommandContext* context, int track, float, float, float)
+{
+    cPlayer* player = context->GetTrackPlayer(track);
+    if (player) {
+        cPlayerAction* action = player->mActions;
+        if (action && (CountLinkedActions(action) != 1 || !fn_8027D670(action, player, 0)))
+            return 0;
+    }
+    return 1;
+}
 // Starts with three empty animation bank names.
 cScriptLoadAnimations::cScriptLoadAnimations() : cScriptCommand(0x339C4BD0)
 {
