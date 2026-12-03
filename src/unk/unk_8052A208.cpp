@@ -743,6 +743,28 @@ void DatabaseIdList::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mSelection, sizeof(mSelection));
 }
 
+// Selects the first slot through the list's normal selection validation.
+void DatabaseIdList::SelectFirst()
+{
+    SetSelection(0);
+}
+
+extern "C" void fn_8058F774(DatabaseLongIdList* list);
+
+// Restores the long list's label before selecting its first slot.
+void DatabaseLongIdList::SelectFirst()
+{
+    fn_8058F774(this);
+    DatabaseIdList::SelectFirst();
+}
+
+// Transfers the base selection followed by the long list's label and metadata.
+void DatabaseLongIdList::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseIdList::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mTransferState, sizeof(mTransferState));
+}
+
 // Appends the ID only if the 17-entry list has room.
 void DatabaseLongIdList::AppendId(int id)
 {

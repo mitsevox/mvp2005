@@ -68,7 +68,8 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
 private:
-    char mUnknown10[0x2C]; // Remaining long-list state.
+    char mTransferState[0x2A]; // Label and metadata block serialized verbatim.
+    char mUnknown3A[2]; // Unresolved bytes before the integer array.
     int mIds[17];
 };
 
