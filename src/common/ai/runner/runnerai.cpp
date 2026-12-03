@@ -139,6 +139,54 @@ bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
     return false;
 }
 
+// Whether any runner can track a base before the third out.
+bool cRunnerAI::HasRunnerTrackingBase() {
+    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+        return false;
+    bool found = false;
+    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
+         runner = GetRunnerBehind(runner, 0)) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.CanTrackBase()) {
+            found = true;
+            break;
+        }
+    }
+    return found;
+}
+
+// Whether a runner is available for a new base command in this half-inning.
+bool cRunnerAI::HasRunnerAvailableForBaseCommand() {
+    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+        return false;
+    bool found = false;
+    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
+         runner = GetRunnerBehind(runner, 0)) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.Unk80254B60()) {
+            found = true;
+            break;
+        }
+    }
+    return found;
+}
+
+// Whether any runner meets the movement eligibility check before the third out.
+bool cRunnerAI::HasRunnerEligibleForBasePlay() {
+    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+        return false;
+    bool found = false;
+    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
+         runner = GetRunnerBehind(runner, 0)) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.Unk80254984()) {
+            found = true;
+            break;
+        }
+    }
+    return found;
+}
+
 // The runner currently selected for baserunning control.
 cPlayer* cRunnerAI::GetSelectedRunner() {
     return mPrivate->GetSelectedRunner();
