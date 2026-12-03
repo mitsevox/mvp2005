@@ -56,7 +56,7 @@ typedef struct SPCHType_FollowData {
 /* Each channel remembers its previous event and how often it has repeated. */
 typedef struct SPCHChannelHistory {
     EventSpec event;
-    unsigned int repeats;
+    int repeats;
 } SPCHChannelHistory;
 
 /* One recent pick and the group that shares its history. */

@@ -156,7 +156,7 @@ int iSPCH_RepeatEvent(VoxEvent *event, unsigned int channel) {
     if (event->eventId == lbl_8069B94C[channel].event.event) {
         int repeatLimit = event->repeatControl & 15;
         if (repeatLimit > 0) {
-            repeat = (int)lbl_8069B94C[channel].repeats < repeatLimit;
+            repeat = lbl_8069B94C[channel].repeats < repeatLimit;
         }
     }
     return repeat;

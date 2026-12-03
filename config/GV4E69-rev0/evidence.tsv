@@ -15141,7 +15141,7 @@ field	-	-	VoxSentence.frequency	inferred	-	-	T3 (E6). 0x8039489C compares byte +
 field	-	-	SPCHType_FollowData.count	inferred	-	-	T3 (E6). 0x80392398 and 0x803923BC use the signed first word as an array bound.
 field	-	-	SPCHType_FollowData.events	inferred	-	-	T3 (E6). 0x803923AC reads the second word as a pointer to halfword event IDs.
 field	-	-	SPCHChannelHistory.event	inferred	-	-	T3 (E6). 0x803925E4 reads its leading event halfword and 0x803925F4 passes its address as EventSpec; 0x8039471C saves the complete word.
-field	-	-	SPCHChannelHistory.repeats	inferred	-	-	T3 (E6). 0x80394700..0x80394720 increments word +4 if the leading event agrees, or replaces it with 1 otherwise.
+field	-	-	SPCHChannelHistory.repeats	inferred	-	-	T3 (E6). 0x80394700..0x80394720 increments the +4 word when the event agrees, or writes 1 otherwise. The repeat-limit predicate compares the word as signed at 0x803937D0. The record keeps its existing 8-byte stride.
 field	-	-	SPCHRandomPick.value	inferred	-	-	T3 (E6). 0x80394F1C writes the draw as the first halfword, and 0x80394E94 compares it.
 field	-	-	SPCHRandomPick.group	inferred	-	-	T3 (E6). 0x80394F18 writes the group as the second halfword, and 0x80394E88 compares it.
 field	-	-	SPCHSentenceChoice.valid	inferred	-	-	T3 (E6). 0x80394648 reads byte +9, and 0x80394674 gates playback on it.
