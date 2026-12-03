@@ -15,7 +15,7 @@ public:
 private:
     cTextRecordNode* mNext;
     unsigned short* mText;
-    unsigned char mUnk08[4];
+    unsigned char mUnk08[4]; // The incoming word's purpose is unresolved.
 };
 
 // Holds its own text and may refer to the shared record list.
@@ -30,7 +30,7 @@ public:
     cTextRecordNode* GetRecord(unsigned int index);
 
 private:
-    unsigned char mUnk00[0xC];
+    unsigned char mUnk00[0xC]; // The three leading words are unresolved.
     unsigned short* mText;
     cTextRecordNode* mRecords;
 };
