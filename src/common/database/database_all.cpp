@@ -74,6 +74,107 @@ unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
     return FindDatabaseKeyByValue(&mKeyLookupTable, value, 1);
 }
 
+// Updates an integer in a selected auxiliary group.
+void cDatabaseTableManager::WriteAuxiliaryGroupIntByKey(int field, unsigned int key, int group, int value)
+{
+    if (group <= 1) {
+        cDatabaseIndex* index = mAuxiliaryGroups[group].mIndex;
+        index->WriteInt(field, index->FindIndexOrDefault(key), value);
+    }
+}
+
+// Updates an integer in one of the auxiliary group’s companion indexes.
+void cDatabaseTableManager::WriteAuxiliaryGroupSubindexIntByKey(int field, unsigned int key, int group, int subindex, int value)
+{
+    if (subindex <= 1 && group <= 1) {
+        cDatabaseIndex* index = mAuxiliaryGroups[group].mSubindexes[subindex];
+        index->WriteInt(field, index->FindIndexOrDefault(key), value);
+    }
+}
+
+// Reads an integer from one of the five auxiliary slots.
+int cDatabaseTableManager::ReadAuxiliarySlotIntByKey(int field, unsigned int key, int slot) const
+{
+    cDatabaseIndex* index = mAuxiliarySlots[slot];
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Updates an integer in a selected auxiliary slot.
+void cDatabaseTableManager::WriteAuxiliarySlotIntByKey(int field, unsigned int key, int slot, int value)
+{
+    if (slot <= 4) {
+        cDatabaseIndex* index = mAuxiliarySlots[slot];
+        index->WriteInt(field, index->FindIndexOrDefault(key), value);
+    }
+}
+
+// Updates an integer in a selected extended group.
+void cDatabaseTableManager::WriteExtendedGroupIntByKey(int field, unsigned int key, int group, int value)
+{
+    if (group <= 1) {
+        cDatabaseIndex* index = mExtendedGroups[group].mIndex;
+        index->WriteInt(field, index->FindIndexOrDefault(key), value);
+    }
+}
+
+// Updates an integer in one of the extended group’s companion indexes.
+void cDatabaseTableManager::WriteExtendedGroupSubindexIntByKey(int field, unsigned int key, int group, int subindex, int value)
+{
+    if (group <= 1 && subindex <= 1) {
+        cDatabaseIndex* index = mExtendedGroups[group].mSubindexes[subindex];
+        index->WriteInt(field, index->FindIndexOrDefault(key), value);
+    }
+}
+
+// Reads an integer from one of the paired lookup indexes.
+int cDatabaseTableManager::ReadLookupPairIntByKey(int field, unsigned int key, int second) const
+{
+    cDatabaseIndex* index = mLookupPairIndexes[second ? 1 : 0];
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Updates an integer in the selected lookup index.
+void cDatabaseTableManager::WriteLookupPairIntByKey(int field, unsigned int key, int second, int value)
+{
+    cDatabaseIndex* index = mLookupPairIndexes[second ? 1 : 0];
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads a float from one of the paired lookup indexes.
+float cDatabaseTableManager::ReadLookupPairFloatByKey(int field, unsigned int key, int second) const
+{
+    cDatabaseIndex* index = mLookupPairIndexes[second ? 1 : 0];
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Writes the supplied row of the selected auxiliary group.
+void cDatabaseTableManager::WriteAuxiliaryGroupIntByRow(int field, unsigned int row, int group, int value)
+{
+    if (group <= 1)
+        mAuxiliaryGroups[group].mIndex->WriteInt(field, row, value);
+}
+
+// Writes the supplied row in an auxiliary group’s companion index.
+void cDatabaseTableManager::WriteAuxiliaryGroupSubindexIntByRow(int field, unsigned int row, int group, int subindex, int value)
+{
+    if (subindex <= 1 && group <= 1)
+        mAuxiliaryGroups[group].mSubindexes[subindex]->WriteInt(field, row, value);
+}
+
+// Writes the supplied row of one of the five auxiliary slots.
+void cDatabaseTableManager::WriteAuxiliarySlotIntByRow(int field, unsigned int row, int slot, int value)
+{
+    if (slot <= 4)
+        mAuxiliarySlots[slot]->WriteInt(field, row, value);
+}
+
+// Writes the supplied row of the selected extended group.
+void cDatabaseTableManager::WriteExtendedGroupIntByRow(int field, unsigned int row, int group, int value)
+{
+    if (group <= 1)
+        mExtendedGroups[group].mIndex->WriteInt(field, row, value);
+}
+
 // Tests whether the descriptor's hash table contains the key.
 bool DatabaseTableDescriptor::HasKey(unsigned int key) const
 {
@@ -3345,4 +3446,91 @@ unsigned int DatabaseAuxiliaryPairRowIndex::CalculateChecksum() const
 unsigned int DatabaseAuxiliaryGroupRowIndex::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseLookupMainRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseLookupTailRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseExtendedByteRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Supplies the empty default in the caller's text output.
+char* DatabaseExtendedByteRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// This index has no writable text columns.
+void DatabaseExtendedByteRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Clears the four byte columns of an allocated extended row.
+void DatabaseExtendedByteRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseExtendedRow12Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Supplies the empty default in the caller's text output.
+char* DatabaseExtendedRow12Index::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// This index has no writable text columns.
+void DatabaseExtendedRow12Index::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseExtendedPackedRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Supplies the empty default in the caller's text output.
+char* DatabaseExtendedPackedRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// This index has no writable text columns.
+void DatabaseExtendedPackedRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseAuxiliaryTailRow16Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Supplies the empty default in the caller's text output.
+char* DatabaseAuxiliaryTailRow16Index::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// This index has no writable text columns.
+void DatabaseAuxiliaryTailRow16Index::WriteText(int, unsigned int, const char*, int)
+{
 }

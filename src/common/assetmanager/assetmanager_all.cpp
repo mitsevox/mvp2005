@@ -13,6 +13,7 @@
 #include "realcore/realmem.h"
 #include "realgraph/realfont/font.h"
 #include "realgraph/realshape/shape.h"
+#include "unk/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -473,8 +474,6 @@ int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
     return ASYNCFILE_loadat(path, buffer, length);
 }
 
-// The existing drive-status polling entry takes two observed, unused words.
-extern "C" int fn_8000446C(int, int);
 extern "C" void fn_802B0638(cAssetManager* manager, const char* path, int releaseBuffer);
 extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group);
 extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
@@ -853,7 +852,7 @@ ResourceArchiveCache::ResourceArchiveCache()
 // Enter the drive and reset polling routine after a resource read fails.
 extern "C" void PollMediaAfterResourceError(const char*)
 {
-    fn_8000446C(1, 0);
+    PollPlatformResetAndDrive(1, 0);
 }
 
 // Set the shared resource error while holding its lock.
@@ -984,7 +983,7 @@ extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int st
     cache->stamp = stamp;
 }
 
-extern "C" void fn_802BA310(ResourceArchiveCache* cache, const char* name);
+extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const char* name);
 
 // Prepares an entry only when it is absent from the resource name index.
 void cAssetManager::PrimeArchiveRecord(const char* name, int load)
@@ -993,7 +992,7 @@ void cAssetManager::PrimeArchiveRecord(const char* name, int load)
     int value;
     unsigned int key = HashString(name, 0);
     if (!mResourceIndex.FindValues(index, value, key) && load)
-        fn_802BA310(&mArchiveCache, name);
+        PrimeResourceArchiveRecord(&mArchiveCache, name);
 }
 
 // Allocates the backing buffers for the archive's reusable load groups.
@@ -1015,17 +1014,13 @@ void cAssetManager::StampArchiveGroup(int entry, int stamp)
     FindResourceLoadGroup(&mArchiveCache, entry)->stamp = stamp;
 }
 
-struct ArchiveMemoryClass;
-extern "C" ArchiveMemoryClass* fn_8000E65C();
-extern "C" int fn_8000E6F0(ArchiveMemoryClass* holder);
-
 // Copies both buffers, allocating the backing storage for an empty record.
 void CopyArchiveRecordStorage(ResourceArchiveCache* cache, ResourceArchiveRecord* record,
                               const void* data, int dataSize, const void* buffer, int bufferSize)
 {
     if (IsResourceArchiveRecordEmpty(cache, record)) {
-        record->data = new ((cMemHeap*)fn_8000E6F0(fn_8000E65C())) char[dataSize];
-        record->buffer = new ((cMemHeap*)fn_8000E6F0(fn_8000E65C())) char[bufferSize];
+        record->data = new ((cMemHeap*)GetArchiveMemoryClassId(GetArchiveMemoryClass())) char[dataSize];
+        record->buffer = new ((cMemHeap*)GetArchiveMemoryClassId(GetArchiveMemoryClass())) char[bufferSize];
     }
     memcpy(record->data, data, dataSize);
     memcpy(record->buffer, buffer, bufferSize);
@@ -1137,6 +1132,33 @@ extern "C" void CopyArchiveEntryNames(ResourceArchiveRecord* record, SHAPEFILE* 
             } while (--remaining != 0);
         }
         record->count = count;
+    }
+}
+
+// Keeps both companion buffers in a vacant archive cache record.
+extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const char* name)
+{
+    ResourceArchiveRecord* record = FindFreeArchiveRecord(cache);
+    if (record) {
+        int dataSize = 0;
+        char* data = (char*)fn_802B9300(name, 0x500, 14, &dataSize);
+        dataSize = (dataSize + 31) & ~31;
+        char* directory = new (reinterpret_cast<cMemHeap*>(0x500)) char[unpacksize(data)];
+        unpack(data, directory);
+        CopyArchiveEntryNames(record, reinterpret_cast<SHAPEFILE*>(directory));
+        delete[] directory;
+
+        char path[1024] = "";
+        strncpy(path, name, sizeof(path));
+        path[0] = 'a';
+        path[sizeof(path) - 1] = '\0';
+        int bufferSize = 0;
+        void* buffer = fn_802B9300(path, 0x100, 13, &bufferSize);
+        bufferSize = (bufferSize + 31) & ~31;
+        CopyArchiveRecordStorage(cache, record, data, dataSize, buffer, bufferSize);
+        ReleaseResourceArchiveBuffer(buffer, 13);
+        strcpy(record->path, name);
+        delete[] data;
     }
 }
 
@@ -1938,7 +1960,7 @@ extern int mb_default;
 // Allocates packed resource storage, falling back to the default memory class.
 extern "C" void* AllocatePackedResourceStorage(const char* name, int size)
 {
-    int heap = fn_8000E6F0(fn_8000E65C()) | 0x400;
+    int heap = GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x400;
     void* storage = MEM_allocz(name, size, heap);
     if (!storage)
         storage = MEM_alloc(name, size, heap);

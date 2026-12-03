@@ -15,15 +15,15 @@ public:
     virtual void FinishDeviceSamples();
     virtual void Slot8(int firstSlot, int secondSlot);
     virtual int Slot9(int firstSlot, int secondSlot);
-    virtual void AdvanceDeviceSamples();
-    virtual void ClearDeviceSamples(int firstSlot, int secondSlot);
+    virtual void AdvanceSamplesWithoutInput();
+    virtual void ClearSamples(int firstSlot, int secondSlot);
     virtual int ReadDeviceSamples(int advance);
+    virtual void SaveDeviceSamples();
+    virtual int RestoreDeviceSamples();
 
     void ReleaseDevice(int slot);
     int CountDevices();
     cPadInput* GetDevice(int slot);
-    void AdvanceSamplesWithoutInput();
-    void ClearSamples(int firstSlot, int secondSlot);
 
     char mPad00[8]; // Two words cleared during initialization, with unresolved roles.
     cPadInput* mDevices[4];

@@ -26,12 +26,10 @@ struct MEMCLASS {
     MEMBLOCK* first;
     MEMBLOCK* last;
     MEMFREE freeList;
-    // +0x28..+0x2F between freeList and blockOverhead. The two alignment words have unknown declarations.
-    unsigned char mPad28[8];
+    int alignment;
+    int specialAlignment;
     int blockOverhead;
-    // +0x34..+0x37 between blockOverhead and useMutex. The class selector and flags are stored here.
-    // The original member declaration is unknown.
-    unsigned char mPad34[4];
+    int classFlags;
     int useMutex;
     MUTEX mutex;
     void* arena;
@@ -44,6 +42,9 @@ extern "C" int MEM_free(void* pointer);
 
 void* MEM_allocaligna(const char* name, int size, int alignment, int offset, int memoryClass,
                      bool mode);
+int MEM_initblock(MEMBLOCK* block, const char* name, int size, int blockOverhead,
+                  unsigned short tag, int classFlags, MEMBLOCK* previous, MEMBLOCK* next);
+void FREE_add(MEMCLASS* heap, MEMBLOCK* block);
 MEMBLOCK* FREE_findlargest(MEMCLASS* heap, int, int);
 int FREE_gettotalfree(MEMCLASS* heap, int);
 int checksentinel(MEMBLOCK* block);
