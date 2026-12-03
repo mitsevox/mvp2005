@@ -751,7 +751,7 @@ void DatabaseIdList::SelectFirst()
 
 extern "C" void fn_8058F774(DatabaseLongIdList* list);
 
-// Restores the long list's label before selecting its first slot.
+// Restores the label, then requests selection of the first slot.
 void DatabaseLongIdList::SelectFirst()
 {
     fn_8058F774(this);
