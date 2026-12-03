@@ -46,6 +46,123 @@ private:
     DatabaseCompactIndexRow* mRows;
 };
 
+// In progress. The backing array holds 20-byte records.
+class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseAuxiliaryMainRowIndex();
+    virtual void ClearRow(unsigned int row);
+
+private:
+    struct Row {
+        char mUnknown00[0x14]; // Storage interpreted by the retained row readers.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 12-byte records.
+class DatabaseAuxiliaryTailRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseAuxiliaryTailRowIndex();
+    virtual void ClearRow(unsigned int row);
+
+private:
+    struct Row {
+        char mUnknown00[0xC]; // Storage interpreted by the retained row readers.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 12-byte records.
+class DatabaseAuxiliaryPairRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseAuxiliaryPairRowIndex();
+    virtual void ClearRow(unsigned int row);
+
+private:
+    struct Row {
+        char mUnknown00[0xC]; // Storage interpreted by the retained row readers.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 12-byte records.
+class DatabaseAuxiliaryGroupRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseAuxiliaryGroupRowIndex();
+    virtual void ClearRow(unsigned int row);
+
+private:
+    struct Row {
+        char mUnknown00[0xC]; // Storage interpreted by the retained row readers.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 60-byte records.
+class DatabaseExtendedMainRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseExtendedMainRowIndex();
+    virtual void ClearRow(unsigned int row);
+
+private:
+    struct Row {
+        char mUnknown00[0x3C]; // Storage interpreted by the retained row readers.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 16-byte records.
+class DatabaseExtendedSideRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseExtendedSideRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* source, int length);
+
+private:
+    struct Row {
+        char mUnknown00[0x10]; // Storage interpreted by the retained row readers.
+    };
+    Row* mRows;
+};
+
+// In progress. The backing array holds 28-byte records.
+class DatabaseRow28Index : public cDatabaseIndex {
+public:
+    virtual ~DatabaseRow28Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* source, int length);
+
+private:
+    struct Row {
+        unsigned short mWord;
+        unsigned int mFlag : 1;
+        unsigned int mUnknownFlagBits : 7;
+        char mFirstText[11];
+        char mSecondText[14];
+    };
+    Row* mRows;
+};
+
+// In progress. This record owns the inline bytes used by the database buffer helpers.
+struct DatabaseRecordBuffer {
+    void ClearBytes();
+    DatabaseRecordBuffer& CopyFrom(const DatabaseRecordBuffer& other);
+
+    unsigned int mKey;
+    int mCachedValue;
+    unsigned int mUnknown08;
+    unsigned int mUnknown0C;
+    unsigned int mUnknown10;
+    unsigned int mUnknown14;
+    char mUnknown18[4];
+    char mBytes[128];
+};
+
 // Clears all allocated rows before resetting the hash table's active range.
 inline void ClearDatabaseDescriptorRows(DatabaseTableDescriptor* table)
 {

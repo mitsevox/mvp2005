@@ -8,6 +8,8 @@
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 
+#include <string.h>
+
 // An explicit lookup omits the fallback record.
 int cDatabaseIndex::FindIndex(unsigned int key) const
 {
@@ -35,39 +37,41 @@ int cDatabaseIndex::FindIndexOrDefault(unsigned int key) const
 }
 
 extern "C" {
-unsigned int fn_80090A90(const DatabaseTableDescriptor* table, int value, int payload);
-unsigned int fn_800956B8(const DatabaseTableDescriptor* table, int value, int payload);
+unsigned int FindDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload);
+unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload);
 float fn_8007189C(cDatabaseIndex* index, int field, unsigned int row);
 }
+
+extern const char* lbl_80619308;
 
 // Finds the auxiliary key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyBySecondValue(int value) const
 {
-    return fn_800956B8(&mAuxiliaryTable, value, 1);
+    return FindAuxiliaryDatabaseKeyByValue(&mAuxiliaryTable, value, 1);
 }
 
 // Finds the auxiliary key with the given first payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyByFirstValue(int value) const
 {
-    return fn_800956B8(&mAuxiliaryTable, value, 0);
+    return FindAuxiliaryDatabaseKeyByValue(&mAuxiliaryTable, value, 0);
 }
 
 // Finds the extended key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindExtendedKeyBySecondValue(int value) const
 {
-    return fn_80090A90(&mExtendedTable, value, 1);
+    return FindDatabaseKeyByValue(&mExtendedTable, value, 1);
 }
 
 // Finds the lookup key with the given first payload value, or zero.
 unsigned int cDatabaseTableManager::FindLookupKeyByFirstValue(int value) const
 {
-    return fn_80090A90(&mKeyLookupTable, value, 0);
+    return FindDatabaseKeyByValue(&mKeyLookupTable, value, 0);
 }
 
 // Finds the lookup key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
 {
-    return fn_80090A90(&mKeyLookupTable, value, 1);
+    return FindDatabaseKeyByValue(&mKeyLookupTable, value, 1);
 }
 
 // Tests whether the descriptor's hash table contains the key.
@@ -959,6 +963,184 @@ const DatabaseCompactIndexRow* DatabaseCompactRowIndex::GetRow(unsigned int row)
 DatabaseCompactIndexRow& DatabaseCompactIndexRow::CopyFrom(const DatabaseCompactIndexRow& other)
 {
     MEM_copy(this, &other, sizeof(*this));
+    return *this;
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseAuxiliaryMainRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseAuxiliaryTailRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseAuxiliaryPairRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseAuxiliaryGroupRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseExtendedMainRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseExtendedSideRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseRow28Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Supplies the native zero default for the maximum field bound.
+int DatabaseRow28Index::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Supplies the native zero default for the minimum field bound.
+int DatabaseRow28Index::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Reads the stored word or flag and returns zero for an unsupported field or row.
+int DatabaseRow28Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            value = mRows[row].mWord;
+            break;
+        case 1:
+            value = mRows[row].mFlag;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies one of the two supported text fields from an allocated row.
+char* DatabaseRow28Index::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// Stores a bounded string in one of the two supported text fields.
+void DatabaseRow28Index::WriteText(int field, unsigned int row, const char* source, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+    if (length == 0)
+        length = strlen(source);
+    switch (field) {
+    case 0: {
+        int count = length;
+        if (count > 10)
+            count = 10;
+        strncpy(mRows[row].mFirstText, source, count);
+        mRows[row].mFirstText[count] = 0;
+        break;
+    }
+    case 1: {
+        int count = length;
+        if (count > 13)
+            count = 13;
+        strncpy(mRows[row].mSecondText, source, count);
+        mRows[row].mSecondText[count] = 0;
+        break;
+    }
+    }
+}
+
+// Returns the empty default text in the caller’s output buffer.
+char* DatabaseExtendedSideRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// The extended side index supplies a no-op text write hook.
+void DatabaseExtendedSideRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Finds the first key whose selected payload equals the requested value.
+extern "C" unsigned int FindDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload)
+{
+    int second;
+    int first;
+    const int* selected = &second;
+    unsigned int count = table->mState->GetCount();
+    unsigned int key = 0;
+    if (payload == 0)
+        selected = &first;
+    for (unsigned int i = 0; i < count; ++i) {
+        table->mState->GetValues(first, second, i);
+        if (*selected == value) {
+            key = table->mState->GetKeyAt(i);
+            break;
+        }
+    }
+    return key;
+}
+
+// Searches the auxiliary index with the shared reverse lookup.
+extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload)
+{
+    return FindDatabaseKeyByValue(table, value, payload);
+}
+
+// Clears the inline byte array without touching the leading words.
+void DatabaseRecordBuffer::ClearBytes()
+{
+    for (int i = 0; i < sizeof(mBytes); ++i)
+        mBytes[i] = 0;
+}
+
+// Copies the six record words and the byte array, leaving the word at +0x18 alone.
+DatabaseRecordBuffer& DatabaseRecordBuffer::CopyFrom(const DatabaseRecordBuffer& other)
+{
+    mKey = other.mKey;
+    mCachedValue = other.mCachedValue;
+    mUnknown08 = other.mUnknown08;
+    mUnknown0C = other.mUnknown0C;
+    mUnknown10 = other.mUnknown10;
+    mUnknown14 = other.mUnknown14;
+    MEM_copy(mBytes, other.mBytes, sizeof(mBytes));
     return *this;
 }
 
