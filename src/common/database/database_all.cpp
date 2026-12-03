@@ -5243,11 +5243,6 @@ extern "C" void fn_805A0530(const DatabaseLabelRow* store, unsigned short* text,
 extern "C" int fn_805A06F0(DatabaseLabelRows* store, const unsigned short* text);
 extern "C" void fn_805A06A4(DatabaseLabelRows* store);
 extern "C" void fn_8059A580(DatabaseLinkStore* store);
-extern "C" void fn_8059A16C(const DatabaseLinkStore* store, unsigned int row,
-                           unsigned int* firstWord, unsigned int* secondWord, unsigned short* tag);
-extern "C" unsigned int fn_8059A0C8(const DatabaseLinkStore* store, unsigned int row, unsigned int section);
-extern "C" unsigned int fn_8059A108(const DatabaseLinkStore* store, unsigned int row, unsigned int section, unsigned int index);
-extern "C" unsigned int fn_8059A14C(const DatabaseLinkStore* store, unsigned int row);
 extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
 extern "C" unsigned int fn_8059A360(const DatabaseLinkStore* store, unsigned int row);
 extern "C" unsigned int fn_8059A384(const DatabaseLinkStore* store, unsigned int row);
@@ -5338,25 +5333,25 @@ void cDatabaseTableManager::ClearLinkRows()
 void cDatabaseTableManager::CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
                                                unsigned int* secondWord, unsigned short* tag) const
 {
-    fn_8059A16C(mLinkRows, row, firstWord, secondWord, tag);
+    ReadDatabaseLinkRowKeysAndTag(mLinkRows, row, firstWord, secondWord, tag);
 }
 
 // Returns the value count for the selected section of a link row.
 unsigned int cDatabaseTableManager::CountLinkRowSectionValues(unsigned int row, unsigned int section) const
 {
-    return fn_8059A0C8(mLinkRows, row, section);
+    return CountDatabaseLinkRowSectionWords(mLinkRows, row, section);
 }
 
 // Reads a section value, returning zero for an absent row or value.
 unsigned int cDatabaseTableManager::GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned int index) const
 {
-    return fn_8059A108(mLinkRows, row, section, index);
+    return GetDatabaseLinkRowSectionWord(mLinkRows, row, section, index);
 }
 
 // Returns the row's zero-extended tag.
 unsigned int cDatabaseTableManager::GetLinkRowTag(unsigned int row) const
 {
-    return fn_8059A14C(mLinkRows, row);
+    return GetDatabaseLinkRowTag(mLinkRows, row);
 }
 
 // Appends a link row, copying the supplied record when present.

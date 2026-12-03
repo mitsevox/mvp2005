@@ -1,3 +1,4 @@
+#include "common/database/databaseindex.h"
 #include "common/database/databaserows.h"
 #include "realcore/realmem.h"
 
@@ -167,4 +168,94 @@ extern "C" void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsig
                                                   unsigned int position, unsigned char index)
 {
     row->mSections[section].mIndexes[position] = index;
+}
+
+// Clears the tag and both sections.
+extern "C" void ClearDatabaseLinkRow(DatabaseLinkRow* row)
+{
+    row->mTag = 0;
+    MEM_clear(row->mSections, sizeof(row->mSections));
+}
+
+// Appends a section word when a slot is available.
+extern "C" void AppendDatabaseLinkSectionWord(DatabaseLinkRow* row, unsigned int section,
+                                              unsigned int word)
+{
+    if (row->mSections[section].mCount < 3) {
+        row->mSections[section].mWords[row->mSections[section].mCount] = word;
+        ++row->mSections[section].mCount;
+    }
+}
+
+// Counts the words in the selected section.
+extern "C" unsigned int CountDatabaseLinkSectionWords(const DatabaseLinkRow* row, unsigned int section)
+{
+    return row->mSections[section].mCount;
+}
+
+// An absent word returns zero.
+extern "C" unsigned int GetDatabaseLinkSectionWord(const DatabaseLinkRow* row, unsigned int section,
+                                                    unsigned int index)
+{
+    unsigned int word = 0;
+    if (index < row->mSections[section].mCount)
+        word = row->mSections[section].mWords[index];
+    return word;
+}
+
+// Returns the key associated with the selected section.
+extern "C" unsigned int GetDatabaseLinkSectionKey(const DatabaseLinkRow* row, int section)
+{
+    unsigned int key = 0;
+    if (section < 2)
+        key = row->mSections[section].mKey;
+    return key;
+}
+
+// Transfers the section data before the tag.
+extern "C" void TransferDatabaseLinkRow(DatabaseLinkRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    for (unsigned int section = 0; section < 2; ++section)
+        transfer.TransferBytes(cursor, &row->mSections[section], sizeof(row->mSections[section]));
+    transfer.TransferBytes(cursor, &row->mTag, sizeof(row->mTag));
+}
+
+// An absent row has no section words.
+extern "C" unsigned int CountDatabaseLinkRowSectionWords(const DatabaseLinkStore* store, unsigned int row,
+                                                         unsigned int section)
+{
+    unsigned int count = 0;
+    if (row < store->mLinkCount)
+        count = CountDatabaseLinkSectionWords(&store->mRows[row], section);
+    return count;
+}
+
+// An absent row or section word returns zero.
+extern "C" unsigned int GetDatabaseLinkRowSectionWord(const DatabaseLinkStore* store, unsigned int row,
+                                                       unsigned int section, unsigned int index)
+{
+    unsigned int word = 0;
+    if (row < store->mLinkCount)
+        word = GetDatabaseLinkSectionWord(&store->mRows[row], section, index);
+    return word;
+}
+
+// An absent row returns a zero tag.
+extern "C" unsigned int GetDatabaseLinkRowTag(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int tag = 0;
+    if (row < store->mLinkCount)
+        tag = store->mRows[row].mTag;
+    return tag;
+}
+
+// Leaves all three caller outputs intact when the row is absent.
+extern "C" void ReadDatabaseLinkRowKeysAndTag(const DatabaseLinkStore* store, unsigned int row,
+                                              unsigned int* firstWord, unsigned int* secondWord, unsigned short* tag)
+{
+    if (row < store->mLinkCount) {
+        *firstWord = GetDatabaseLinkSectionKey(&store->mRows[row], 0);
+        *secondWord = GetDatabaseLinkSectionKey(&store->mRows[row], 1);
+        *tag = store->mRows[row].mTag;
+    }
 }
