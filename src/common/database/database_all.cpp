@@ -5085,6 +5085,7 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
 }
 
 extern "C" int fn_805A00BC(DatabaseStoredRows* store, const unsigned short* text, unsigned int word);
+extern "C" DatabaseStoredRowPayload* fn_8059FFF8(DatabaseStoredRow* row);
 extern "C" void fn_805A0530(const DatabaseLabelRow* store, unsigned short* text, unsigned int capacity);
 extern "C" int fn_805A06F0(DatabaseLabelRows* store, const unsigned short* text);
 extern "C" void fn_805A06A4(DatabaseLabelRows* store);
@@ -5111,6 +5112,15 @@ extern "C" void fn_8052DE9C(DatabaseCompactRows* store);
 int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
 {
     return fn_805A00BC(mRows, text, word);
+}
+
+// Returns an active row's mutable payload, with null for an invalid index.
+DatabaseStoredRowPayload* cDatabaseTableManager::GetStoredRowPayload(int row) const
+{
+    DatabaseStoredRows* rows = mRows;
+    if (row >= 0 && row < (int)rows->mCount)
+        return fn_8059FFF8(rows->GetRowUnchecked(row));
+    return 0;
 }
 
 // Copies a stored row label into the caller's 16-bit buffer.
@@ -5147,6 +5157,16 @@ unsigned int cDatabaseTableManager::CountLabelRows() const
 void cDatabaseTableManager::ClearLabelRows()
 {
     fn_805A06A4(mLabelRows);
+}
+
+// Checks the stored label words for a matching value.
+int cDatabaseTableManager::HasLabelRowWord(unsigned int word) const
+{
+    for (unsigned int row = 0; row < CountLabelRows(); ++row) {
+        if (GetLabelRowWord(row) == word)
+            return 1;
+    }
+    return 0;
 }
 
 // Returns the active count in the link store.
@@ -5284,6 +5304,8 @@ void cDatabaseTableManager::ClearCompactRows()
 
 extern "C" {
 int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
+int fn_8053B6CC(const DatabaseIndexedRow* row, unsigned int word);
+void fn_805A1958(DatabaseIndexedRow* row, unsigned int section, unsigned int position, unsigned char index);
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 void fn_8053CC1C(DatabaseIndexedRow* row);
@@ -5311,6 +5333,8 @@ int fn_8053B900(const DatabaseIndexedRow* row, unsigned int word);
 int fn_8053B934(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord);
 void fn_8053B980(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
 unsigned int fn_8053BA1C(const DatabaseIndexedRow* row, unsigned int group);
+unsigned int fn_805A1918(const DatabaseIndexedRow* row, unsigned char position);
+int fn_805A1930(const DatabaseIndexedRow* row);
 void fn_8059AB5C(DatabaseScalarStore* store, int field, unsigned int word);
 unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
 }
@@ -5395,6 +5419,14 @@ unsigned int cDatabaseTableManager::GetIndexedRowCurrentWord(unsigned int key) c
     return fn_8053CAE0(mIndexedRows->GetRow(key));
 }
 
+// Reads the backing index at the current cursor, including the unused-slot marker.
+unsigned char cDatabaseTableManager::GetIndexedRowCurrentSequenceIndex(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mSequenceIndexes[rows->mRows[index].mSequencePosition];
+}
+
 // Appends a word's index to the first unused sequence slot.
 void cDatabaseTableManager::AppendIndexedRowSequenceWord(unsigned int key, unsigned int word)
 {
@@ -5433,6 +5465,18 @@ int cDatabaseTableManager::FindIndexedRowSequenceWord(unsigned int key, unsigned
 bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const
 {
     return fn_8053CC28(mIndexedRows->GetRow(key), word) != -1;
+}
+
+// Adds the backing-word index to the first list if there is room.
+void cDatabaseTableManager::AppendIndexedRowFirstListWord(unsigned int key, unsigned int word)
+{
+    DatabaseIndexedRow& row = *mIndexedRows->GetRow(key);
+    unsigned char wordIndex = static_cast<unsigned char>(fn_8053B6CC(&row, word));
+    DatabaseIndexedWordList& list = row.mLists[0];
+    if (list.mCount < list.mCapacity) {
+        list.mIndexes[list.mCount] = wordIndex;
+        ++list.mCount;
+    }
 }
 
 // Finds a word and its position in the first indexed list.
@@ -5501,6 +5545,23 @@ int cDatabaseTableManager::HasIndexedRowFourthListWord(unsigned int key, unsigne
 {
     int position;
     return FindIndexedRowFourthListWord(key, word, &position);
+}
+
+// Removes the first matching word while keeping the remaining entries in order.
+void cDatabaseTableManager::RemoveIndexedRowThirdListWord(unsigned int key, unsigned int word)
+{
+    DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
+    for (int position = 0; position < fn_805A1930(row); ++position) {
+        if (fn_805A1918(row, static_cast<unsigned char>(position)) == word) {
+            DatabaseIndexedWordList& list = row->mLists[2];
+            if (static_cast<unsigned int>(position) < list.mCount) {
+                for (unsigned int next = position; next < list.mCount; ++next)
+                    list.mIndexes[next] = list.mIndexes[next + 1];
+                --list.mCount;
+            }
+            return;
+        }
+    }
 }
 
 // Tests whether the row's backing array contains the requested word.
@@ -8000,6 +8061,18 @@ unsigned char cDatabaseTableManager::GetIndexedRowSectionIndex(unsigned int key,
     const DatabaseIndexedRowStore* rows = mIndexedRows;
     int index = fn_805A19C8(rows, key);
     return rows->mRows[index].mSections[section].mIndexes[position];
+}
+
+// Selects a backing word for a section position. A zero word clears the position.
+void cDatabaseTableManager::SetIndexedRowSectionWord(unsigned int key, unsigned int section, unsigned int position, unsigned int word)
+{
+    DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
+    if (word != 0) {
+        unsigned char index = static_cast<unsigned char>(fn_8053B6CC(row, word));
+        fn_805A1958(row, section, position, index);
+    } else {
+        fn_805A1958(row, section, position, 0xFF);
+    }
 }
 
 // Reads the position of the sequence cursor.
