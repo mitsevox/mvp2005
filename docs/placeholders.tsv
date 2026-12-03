@@ -154,7 +154,6 @@ symbol	Unk801965CC__11cBallFlightRC6COORD3ifff	0x801965CC
 symbol	ClientSlot5__9cBatActor	0x80199158
 symbol	ClientSlot5__16cBatPhysicsActor	0x8019B184
 symbol	Unk801A2400__6cScene	0x801A2400
-symbol	Unk801A7020__6cScene	0x801A7020
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
 symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
 symbol	Slot8__24cManagerArgumentTunables	0x801C1630

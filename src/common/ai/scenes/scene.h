@@ -62,11 +62,13 @@ struct cSceneTeam {
     char mPad3E5[0xA7F];         // 0x3E5 layout unknown
 };
 
-// The scene's options. In progress: only the mode the live-play AI checks is modeled.
+// The scene's options. In progress: only the mode and game type read by AI are modeled.
 // The name describes the object allocated by the scene's setup data.
 struct SceneGameOptions {
     char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
     int mMode;                   // 0x0C mode compared by the live-play AI
+    char mPad10[0x21C];          // 0x10 other game settings are unmodeled
+    int mGameType;               // 0x22C game type selected at setup
 };
 
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
@@ -224,8 +226,7 @@ public:
     void LoadBallPoolTuning();
     // Look backward through the pool for a ball with state flag 26.
     cBallActor* FindFlaggedBallInPool();
-    // True only for options mode 11; bullpen reset callers skip their updates then.
-    bool Unk801A7020();
+    bool IsScenarioMode();
     bool HasRunnersOnBase();
     bool Unk801A2400();
 

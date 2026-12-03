@@ -231,6 +231,13 @@ cBallActor* cScene::GetSelectedBall()
     return mBallSlots[mSelectedBallSlot].mBall;
 }
 
+// Scenarios keep their bullpen pairing when play would otherwise reset it.
+bool cScene::IsScenarioMode()
+{
+    const SceneGameOptions* options = mUnk6F8->mGameOptions;
+    return options && options->mGameType == 11;
+}
+
 // Slots 10 through 12 hold the runners on first, second and third.
 bool cScene::HasRunnersOnBase()
 {
