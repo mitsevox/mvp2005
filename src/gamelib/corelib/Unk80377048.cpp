@@ -5,6 +5,7 @@
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/heapregistry.h"
 #include "gamelib/corelib/libnodelinks.h"
+#include "gamelib/corelib/ownedarraystorage.h"
 #include "gamelib/gamelib.h"
 #include "math.h"
 #include "stdio.h"
@@ -316,13 +317,6 @@ int cHashTable::FindValues(int& first, int& second, const char* name, int length
 {
     return FindValues(first, second, HashString(name, length));
 }
-
-// Transforms one stored hash at a time. The concrete mapper supplies the mapping.
-class cHashTableHashMapper {
-public:
-    virtual unsigned int Remap(unsigned int hash) = 0;
-    virtual ~cHashTableHashMapper();
-};
 
 // Rewrites each active hash in place and keeps the payload words.
 void cHashTable::RemapHashes(cHashTableHashMapper& mapper)
@@ -833,15 +827,6 @@ float QuaternionRoll(const cQuat& rotation)
     float angle = atan2f(xx + yy - zz - ww, 2.0f * (rotation.y * rotation.z + rotation.x * rotation.w));
     return angle;
 }
-
-// Owns the array released when the surrounding collection discards an entry.
-class cOwnedArrayStorage {
-public:
-    ~cOwnedArrayStorage();
-
-private:
-    char* mArray;
-};
 
 // Releases the owned array.
 cOwnedArrayStorage::~cOwnedArrayStorage()

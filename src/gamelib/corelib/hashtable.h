@@ -1,7 +1,11 @@
 #ifndef CORELIB_HASHTABLE_H
 #define CORELIB_HASHTABLE_H
 
-class cHashTableHashMapper;
+// Supplies the key mapping used when a table's entries are rewritten in place.
+class cHashTableHashMapper {
+public:
+    virtual unsigned int Remap(unsigned int hash) = 0;
+};
 
 // Sorted hash keys with two payload words per entry. In progress.
 class cHashTable {
