@@ -179,3 +179,111 @@ void cHandAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
     fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
 }
+
+// Registers the marker with its runtime tuning type.
+cHandAnimIdle::cHandAnimIdle() : cAnimationMarker(lbl_8068D5D0)
+{
+}
+
+// Allocates the marker on the main heap.
+cTunables* cHandAnimIdle::Create()
+{
+    return new (gMainHeap) cHandAnimIdle;
+}
+
+// Sends the marker without an extra numeric value.
+void cHandAnimIdle::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+}
+
+// Supplies the class name from the tuning data.
+const char* cHandAnimIdle::ClassName()
+{
+    return "cHandAnimIdle";
+}
+
+// Registers the marker with its runtime tuning type.
+cHandAnimClosed::cHandAnimClosed() : cAnimationMarker(lbl_8068D5D4)
+{
+}
+
+// Allocates the marker on the main heap.
+cTunables* cHandAnimClosed::Create()
+{
+    return new (gMainHeap) cHandAnimClosed;
+}
+
+// Sends the marker without an extra numeric value.
+void cHandAnimClosed::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+}
+
+// Supplies the class name from the tuning data.
+const char* cHandAnimClosed::ClassName()
+{
+    return "cHandAnimClosed";
+}
+
+// Registers the marker with its runtime tuning type.
+cHandAnimHoldBall::cHandAnimHoldBall() : cAnimationMarker(lbl_8068D5D8)
+{
+}
+
+// Allocates the marker on the main heap.
+cTunables* cHandAnimHoldBall::Create()
+{
+    return new (gMainHeap) cHandAnimHoldBall;
+}
+
+// Sends the marker without an extra numeric value.
+void cHandAnimHoldBall::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+}
+
+// Supplies the class name from the tuning data.
+const char* cHandAnimHoldBall::ClassName()
+{
+    return "cHandAnimHoldBall";
+}
+
+// Registers the marker with its runtime tuning type.
+cHeadTracking::cHeadTracking() : cAnimationMarker(lbl_8068D5DC),
+      mHeadTracking(true), mDurationSeconds(1.0f), mSecondsToTurn(1.0f)
+{
+}
+
+// Allocates the marker on the main heap.
+cTunables* cHeadTracking::Create()
+{
+    return new (gMainHeap) cHeadTracking;
+}
+
+// Sends the marker without an extra numeric value.
+void cHeadTracking::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+}
+
+// Supplies the class name from the tuning data.
+const char* cHeadTracking::ClassName()
+{
+    return "cHeadTracking";
+}
+
+extern const char lbl_805DE7F4[];
+extern const char lbl_805DCD6C[];
+extern const char lbl_805DE808[];
+extern const char lbl_805DE818[];
+extern const char lbl_805DE824[];
+extern const char lbl_805DE834[];
+
+// Exposes the enable switch, duration and time to turn.
+void cHeadTracking::Register()
+{
+    AddBool(lbl_805DE7F4, &mHeadTracking, lbl_805DBC10, lbl_805DCD6C);
+    AddFloat(lbl_805DE808, &mDurationSeconds, lbl_805DE818, lbl_805DCD6C);
+    AddFloat(lbl_805DE824, &mSecondsToTurn, lbl_805DE834, lbl_805DCD6C);
+}
