@@ -2,6 +2,7 @@
 #define EAGL_EAGLANIM_H
 
 #include "eagl/base.h"
+#include "realcore/realmath.h"
 
 namespace EAGL {
 class DynamicLoader;
@@ -11,6 +12,7 @@ namespace EAGLAnim {
 
 class AnimMemoryMap;
 class FnAnim;
+class FnStatelessF3;
 class AttributeBlock;
 class EventHandler;
 class MatchPhaseInput;
@@ -61,6 +63,11 @@ public:
     explicit BoneMask(bool enabled);
     void SetAll(bool enabled);
     void SetBone(int bone, bool enabled);
+
+    // Tests whether the bone is already in the mask.
+    bool IsBoneSet(int bone) const {
+        return (mBits[bone >> 5] & (1u << (bone & 31))) != 0;
+    }
 
 private:
     unsigned int mBits[8];
@@ -149,8 +156,8 @@ public:
     virtual bool FindTime(const StateTest& test, float time, float& match);
     virtual PhaseChannel* GetPhaseChan();
     virtual const AttributeBlock* GetAttributeBlock();
-    virtual void GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
-    virtual void GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
+    virtual bool GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
 
 protected:
     char mPad04[4]; // Playback state preceding the allocator's channel kind.
@@ -199,6 +206,7 @@ public:
 class FnRawPoseChannel : public FnAnimWithMap {
 public:
     virtual ~FnRawPoseChannel();
+    static void operator delete(void* pointer, unsigned int size);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
@@ -261,8 +269,10 @@ class StatelessQ : public AnimMemoryMap {
 public:
     const AttributeBlock* mAttributes;
     const unsigned short* mFrameNumbers;
-    char mPad0C[8]; // Pose data references before the frame count.
+    const unsigned char* mBoneIndices;
+    FnStatelessF3* mPositionTrack;
     unsigned short mNumFrames;
+    unsigned char mNumBones;
 };
 
 // Stateless three-component sample data. In progress: only frame timing and attributes are declared.
@@ -270,8 +280,9 @@ class StatelessF3 : public AnimMemoryMap {
 public:
     const AttributeBlock* mAttributes;
     const unsigned short* mFrameNumbers;
-    char mPad0C[4]; // Pose data reference before the frame count.
+    const unsigned short* mComponentOffsets;
     unsigned short mNumFrames;
+    unsigned char mNumComponents;
 };
 
 // Frame timing and attributes from a stateless quaternion map. In progress.
@@ -279,6 +290,8 @@ public:
 class FnStatelessQ : public FnAnimWithMap {
 public:
     virtual ~FnStatelessQ();
+    virtual bool GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual int GetDimension() const;
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
@@ -292,6 +305,8 @@ public:
 class FnStatelessF3 : public FnAnimWithMap {
 public:
     virtual ~FnStatelessF3();
+    virtual bool GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual int GetDimension() const;
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
@@ -375,6 +390,16 @@ class FnRunBlender : public FnAnim {
 public:
     virtual ~FnRunBlender();
     virtual void Eval(float previousTime, float time, float* values);
+    virtual bool EvalPhase(float time, PhaseValue& phase);
+    float GetCycleDuration() const;
+    void ComputeStartRootQ(COORD4& root) const;
+
+private:
+    int CountCycles(float time, float start, float end) const;
+    void ComputeRootQ(float start, float end, COORD4& root) const;
+
+    char mPad0C[0x3C]; // Other run blend tracks and playback state.
+    float mCycleDuration;
 };
 
 // In progress. Shared prefix of the turn-cycle blender.
@@ -382,6 +407,16 @@ class FnTurnBlender : public FnAnim {
 public:
     virtual ~FnTurnBlender();
     virtual void Eval(float previousTime, float time, float* values);
+    virtual bool EvalPhase(float time, PhaseValue& phase);
+
+private:
+    int CountCycles(float time, float start, float end) const;
+};
+
+// Blends the source tracks' events. In progress.
+class FnEventBlender : public FnAnim {
+public:
+    static void operator delete(void* pointer, unsigned int size);
 };
 
 } // namespace EAGLAnim

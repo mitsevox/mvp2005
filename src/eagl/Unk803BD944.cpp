@@ -483,4 +483,134 @@ void FnTurnBlender::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
 }
 
+// Releases event blender memory through the current EAGL allocator.
+void FnEventBlender::operator delete(void* pointer, unsigned int size) {
+    EAGLInternal::EAGLFree(pointer, size);
+}
+
+// Releases raw pose player memory through the current EAGL allocator.
+void FnRawPoseChannel::operator delete(void* pointer, unsigned int size) {
+    EAGLInternal::EAGLFree(pointer, size);
+}
+
+// Counts root-motion cycles outside the active range of the run blend.
+int FnRunBlender::CountCycles(float time, float start, float end) const {
+    float duration = end - start;
+    if (time < start) {
+        time = start - time;
+        return (int)(time / duration);
+    }
+    if (time >= end) {
+        time -= end;
+        return (int)(time / duration) + 1;
+    }
+    return 0;
+}
+
+// Run blends leave the caller's phase value unchanged.
+bool FnRunBlender::EvalPhase(float, PhaseValue&) {
+    return false;
+}
+
+// Exposes the blended cycle duration for normalizing turn inputs.
+float FnRunBlender::GetCycleDuration() const {
+    return mCycleDuration;
+}
+
+// Samples the root rotation at the start of the run blend.
+void FnRunBlender::ComputeStartRootQ(COORD4& root) const {
+    ComputeRootQ(0.0f, 0.0f, root);
+}
+
+// Turn blends leave the caller's phase value unchanged.
+bool FnTurnBlender::EvalPhase(float, PhaseValue&) {
+    return false;
+}
+
+// Counts root-motion cycles outside the active range of the turn blend.
+int FnTurnBlender::CountCycles(float time, float start, float end) const {
+    float duration = end - start;
+    if (time < start) {
+        time = start - time;
+        return (int)(time / duration);
+    }
+    if (time >= end) {
+        time -= end;
+        return (int)(time / duration) + 1;
+    }
+    return 0;
+}
+
+// Starts a quaternion track's bone scan with an empty selection.
+bool FnStatelessQ::GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last) {
+    mask->SetAll(false);
+    count = 0;
+    return GetAnimatedBonesAux(mask, count, first, last);
+}
+
+// Adds quaternion tracks' bones to the selection, then includes its position track.
+bool FnStatelessQ::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const StatelessQ* channel = (const StatelessQ*)mMap;
+    for (int i = channel->mNumBones - 1; i >= 0; --i) {
+        int bone = channel->mBoneIndices[i];
+        if (!mask->IsBoneSet(bone)) {
+            if (count == 0) {
+                first = bone;
+                last = bone;
+            } else {
+                if (bone < first) {
+                    first = bone;
+                }
+                if (bone > last) {
+                    last = bone;
+                }
+            }
+            ++count;
+            mask->SetBone(bone, true);
+        }
+    }
+    if (channel->mPositionTrack != 0) {
+        return channel->mPositionTrack->GetAnimatedBonesAux(mask, count, first, last);
+    }
+    return true;
+}
+
+// Starts a three-component track's bone scan with an empty selection.
+bool FnStatelessF3::GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last) {
+    mask->SetAll(false);
+    count = 0;
+    return GetAnimatedBonesAux(mask, count, first, last);
+}
+
+// Counts and marks the bones selected by the position track's component offsets.
+bool FnStatelessF3::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const StatelessF3* channel = (const StatelessF3*)mMap;
+    for (int i = channel->mNumComponents - 1; i >= 0; --i) {
+        int bone = channel->mComponentOffsets[i] / sizeof(COORD3);
+        if (!mask->IsBoneSet(bone)) {
+            if (count == 0) {
+                first = bone;
+                last = bone;
+            } else {
+                if (bone < first) {
+                    first = bone;
+                }
+                if (bone > last) {
+                    last = bone;
+                }
+            }
+            ++count;
+            mask->SetBone(bone, true);
+        }
+    }
+    return true;
+}
+
+// A palette pose has zero elapsed frames.
+bool FnPoseAnim::GetLength(float& length) const {
+    int frames = 0;
+    length = frames;
+    return true;
+}
+
 } // namespace EAGLAnim
