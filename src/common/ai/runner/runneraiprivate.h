@@ -355,6 +355,8 @@ public:
     void Unk802649B4();
     void Unk80265A80();
     void RestoreRunnerToBase(cPlayer* runner);
+    void NotifyPossiblePlayEnd();
+    void NotifyPossiblePlayRestart();
     void StartPlay();
     void RemoveRunner(cPlayer* runner);
     void Unk8025E55C(cPlayer* runner);
