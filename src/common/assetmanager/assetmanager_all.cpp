@@ -28,7 +28,6 @@ extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
 extern "C" void* LoadPackedResourceFile(const char* path, int allocationFlags);
 extern "C" int MEM_free(void* allocation);
-extern "C" int MEM_totalunused(int memoryClass);
 extern "C" int MEMCLASS_purge(int memoryClass);
 extern "C" void DCStoreRange(void* address, unsigned int size);
 

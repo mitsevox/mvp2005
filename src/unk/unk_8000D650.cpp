@@ -7,7 +7,6 @@
 extern "C" void InitializeVirtualMemory();
 extern "C" int fn_8033E958(const char* format, ...);
 extern int MEM_initarena();
-extern "C" int MEM_totalunused(int memoryClass);
 extern "C" int MEM_free(void* pointer);
 extern "C" void* AllocatePlatformMemory(int length);
 extern "C" int FreePlatformMemory(void* allocation);

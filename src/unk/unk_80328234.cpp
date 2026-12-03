@@ -1,5 +1,9 @@
 #include "common/spline.h"
+#include "gamelib/gamelib.h"
 #include "realcore/realmath.h"
+#include "realcore/realmem.h"
+
+extern int lbl_8061B88C;
 
 // Byte counts maintained by the platform heap sampler.
 extern unsigned int lbl_80621588;
@@ -14,6 +18,42 @@ extern unsigned int lbl_806215A8;
 extern unsigned int lbl_806215AC;
 extern unsigned int lbl_806215B0;
 extern unsigned int lbl_806215B4;
+
+// Samples both free-space measures and records a new low for either one.
+extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, unsigned int* largestBlock,
+                                    unsigned int* minimumFree, unsigned int* minimumLargest)
+{
+    *freeBytes = MEM_totalunused(memoryClass);
+    if (*freeBytes < *minimumFree) {
+        *minimumFree = *freeBytes;
+    }
+    *largestBlock = MEM_largestunused(memoryClass);
+    if (*largestBlock < *minimumLargest) {
+        *minimumLargest = *largestBlock;
+    }
+}
+
+// Samples the default, main and front-end heaps, avoiding a repeated main-heap sample.
+extern "C" void UpdateHeapFreeSpaceSamples()
+{
+    if (lbl_8061B88C) {
+        SampleHeapFreeSpace(0, &lbl_80621588, &lbl_8062158C, &lbl_80621590, &lbl_80621594);
+        if (gMainHeap != lbl_8061A5A8) {
+            SampleHeapFreeSpace(reinterpret_cast<int>(gMainHeap), &lbl_80621598, &lbl_8062159C,
+                                &lbl_806215A0, &lbl_806215A4);
+        }
+        if (lbl_8061A5A8) {
+            SampleHeapFreeSpace(reinterpret_cast<int>(lbl_8061A5A8), &lbl_806215A8, &lbl_806215AC,
+                                &lbl_806215B0, &lbl_806215B4);
+        }
+    }
+}
+
+// Refreshes the heap diagnostics after a resource operation.
+extern "C" void RefreshHeapFreeSpaceSamples()
+{
+    UpdateHeapFreeSpaceSamples();
+}
 
 // The default heap's last sampled total free space, in KiB.
 extern "C" unsigned int GetDefaultHeapFreeKiB()
