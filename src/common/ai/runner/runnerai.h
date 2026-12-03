@@ -57,6 +57,8 @@ public:
     void RemoveRunnerFromPlay(cPlayer* runner, int reason);
     bool HasBaseCommand(cPlayer* runner);
     bool IsFirstRunnerNearSecondForOut(cPlayer* runner, int reason);
+    void OnBatterRunDecision(int finishPlay, int);
+    void CheckFirstRunnerForOut();
     void SetRunOutState(int state);
     void Reset();
     void Unk802570E0();

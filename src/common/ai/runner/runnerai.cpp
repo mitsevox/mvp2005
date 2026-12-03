@@ -7,11 +7,14 @@
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/runner/runneraiprivate.h"
+#include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/chooser.h"
+#include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
 
 extern "C" {
+int fn_802574DC(cRunnerAI* owner, cPlayer* runner, int reason);
 int fn_8035E630(cRunnerBaseCache* cache, cPlayer* runner);
 int fn_8035E69C(cRunnerBaseCache* cache, int slot);
 void fn_8025480C(cPlayerPart58C* movement, int base);
@@ -306,6 +309,22 @@ void cRunnerAI::ResetRunnerOnBase(cPlayer* runner) {
     mPrivate->ResetRunnerOnBase(runner, true);
 }
 
+// Adds the batter when scene rules allow it and keeps play live for a steal already underway.
+void cRunnerAI::OnBatterRunDecision(int finishPlay, int) {
+    if (fn_801A6DB8(GetScene())->mEnableBatterProgression) {
+        mPrivate->AddCurrentBatter();
+        mPrivate->mSteals.RefreshActiveSteals();
+        if (!finishPlay && HasStealStarted()) {
+            mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
+        } else {
+            mPrivate->SetPhase(RUNPHASE_ENDPLAY);
+            mPrivate->ResetActiveRunnerCommands();
+            if (GetScene()->mMode == 3)
+                RemoveRunnerFromPlay(GetScene()->mPlayers[9], 0);
+        }
+    }
+}
+
 // Enters live play and includes the batter in the runners being tracked.
 void cRunnerAI::StartBatterRunning() {
     mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
@@ -372,6 +391,23 @@ void cRunnerAI::StartBallInPlay() {
 void cRunnerAI::ClearReferencePlayer() {
     mUnk14 = 0;
     mUnk18 = 0;
+}
+
+// Checks the first-base runner against the fielding estimate before requesting the runner's out movement.
+void cRunnerAI::CheckFirstRunnerForOut() {
+    cPlayer* runner = GetScene()->mPlayers[10];
+    if (runner && runner->Unk80254984()) {
+        int reason = 1;
+        if (runner->Unk80254EA4(0) == 1)
+            reason = 4;
+        if (IsFirstRunnerNearSecondForOut(runner, reason)) {
+            float time = 0.0f;
+            fn_8027D390(runner->GetFirstAction(), &time, 0, 0, 0);
+            float estimate = mPrivate->mFieldContext.GetFieldingEstimate(1);
+            if (time + 0.2f > estimate)
+                fn_802574DC(this, runner, reason);
+        }
+    }
 }
 
 // The movement notification has no runner-side work.

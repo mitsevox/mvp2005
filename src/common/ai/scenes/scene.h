@@ -39,6 +39,14 @@ class cSceneObject;
 class cRunnerAI;
 class cFielderAI;
 
+// In progress: the prefix of a mode-specific scene rules record.
+struct cSceneRules {
+    char mPad0[0x18];         // 0x00 unresolved rule fields through +0x17
+    int mEnableBatterProgression; // 0x18
+};
+
+extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
+
 // The scene-owned event source begins with the retail cLibNodeUser prefix.
 // In progress: the scene writes its own event source vtable.
 class cSceneEventNode : public cLibNodeUser {};
