@@ -1,4 +1,5 @@
 #include "spchsamp.h"
+#include <stddef.h>
 
 /* Begin speech initialization with an empty bank table and handle sequence. */
 void iSPCH_InitBankTable(void) {
@@ -76,4 +77,21 @@ int iSPCH_TestSubBankBounds(int bank, unsigned int sample) {
         }
     }
     return inBounds;
+}
+
+/* Clear sample eligibility while preserving the cycle-group count. */
+void iSPCH_ClearCycleBits(VOXBANKHDR *header) {
+    int fieldCount = header->parameterWidth & 0x7F;
+    int sampleCount = header->sampleCount;
+    int recordBytes = sampleCount * (fieldCount + 2);
+    unsigned char *cycles = (unsigned char *)header
+        + ((offsetof(VOXBANKHDR, records) + recordBytes + 3) & ~3)
+        + 4 * fieldCount;
+    if (cycles[0]) {
+        int byteCount = (sampleCount + 7) / 8;
+        int index;
+        for (index = 1; index <= byteCount; index++) {
+            cycles[index] = 0;
+        }
+    }
 }
