@@ -469,7 +469,7 @@ void cPlayerNode618::SetHeading(float heading)
     mHeading = heading;
 }
 
-// A zero event code leaves the current selection code in place.
+// A zero input leaves the current animation selection code in place.
 void cPlayerNode618::SetAnimationCode(int code)
 {
     if (code) {

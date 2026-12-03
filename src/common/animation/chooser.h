@@ -111,7 +111,7 @@ public:
     // Current heading in radians for chooser comparisons.
     float GetHeading();
     void SetHeading(float heading);
-    // Records an animation event code when one was supplied.
+    // Records an animation selection code when one was supplied.
     void SetAnimationCode(int code);
     // The previous animation slot's kind, or 0 for an empty slot.
     unsigned int GetPreviousAnimationKind();
