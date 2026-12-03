@@ -184,6 +184,9 @@ struct AssetTextureColor {
     unsigned char mBlue;
 };
 
+extern "C" unsigned int fn_8014DD68(unsigned int red, unsigned int green, unsigned int blue,
+                                    unsigned int alpha);
+
 // In progress. The filename helpers use the category, series and variant settings.
 struct AssetTextureKey {
     char mUnknown00[0x28]; // Unmodeled fields before the filename category.
@@ -200,6 +203,8 @@ struct AssetTextureKey {
     int mPackedGroup;
     char mUnknown78[8]; // Unmodeled fields before the override condition.
     int mForceOverride;
+    char mUnknown84[4]; // Unmodeled word before the layer switches.
+    unsigned int mLayerOverride[13];
 };
 
 // A DXT1 block keeps two endpoints and four rows of two-bit selectors.
@@ -289,6 +294,7 @@ struct AssetTextureCacheRecord {
 class cAssetTextureCache {
 public:
     void ReleaseCacheRecords();
+    void AllocateCacheRecords(int count);
     void ClearRecordKeys();
     void BindOverrideSet(const TextureSetSource* source);
     cAssetTextureSet* SelectSet(const AssetTextureKey* key, int skipFallback);
@@ -309,6 +315,7 @@ public:
 
 private:
     void ClearRecordKey(AssetTextureCacheRecord* record);
+    void BindCachedModelLayers(EAGL::Model* model, const AssetTextureKey* key);
 
     cAssetTextureSet mSets[3];
     cAssetTextureSet* mOverride;
@@ -317,6 +324,7 @@ private:
     SHAPEFILE* mTextureArchive;
     AssetTextureCacheRecord* mRecords;
     int mRecordCount;
+    char mUnknown254[0x38]; // Remaining native cache storage through +0x28C.
 };
 
 // In progress. The record walk and release establish its stride and two pointers.

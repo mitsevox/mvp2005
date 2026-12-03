@@ -13,6 +13,7 @@
 #include "realcore/realmem.h"
 #include "realgraph/realfont/font.h"
 #include "realgraph/realshape/shape.h"
+#include "realgraph/realshape/swizzle.h"
 #include "unk/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
@@ -1941,6 +1942,21 @@ SHAPE* cAssetTextureCache::FindCachedTexture(const unsigned int* layerOverride, 
     return shape;
 }
 
+extern const char* const lbl_8061EBF4[13];
+extern const char* const lbl_8061EBC0[13];
+
+// Apply the named cached textures to the model's twelve auxiliary slots.
+void cAssetTextureCache::BindCachedModelLayers(EAGL::Model* model, const AssetTextureKey* key)
+{
+    for (int layer = 1; layer <= 12; ++layer) {
+        SHAPE* shape = FindCachedTexture(&key->mLayerOverride[layer], lbl_8061EBF4[layer]);
+        if (!shape) {
+            shape = mFallbackShape;
+        }
+        model->SetTexture(lbl_8061EBC0[layer], shape);
+    }
+}
+
 // Bind a named model slot to the requested texture in the supplied archive.
 void cAssetTextureCache::SetModelTextureFromArchive(EAGL::Model* model, void* archive,
                                                     const char* textureName, const char* archiveName)
@@ -1969,6 +1985,70 @@ unsigned int PackOpaqueARGB(unsigned int red, unsigned int green, unsigned int b
     unsigned int color = 0xFF000000;
     color |= green << 8;
     return (red << 16) | color | blue;
+}
+
+// Fills the requested mip-zero rectangle with a packed color.
+void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue, SHAPE* shape,
+                        int left, int top, int width, int height)
+{
+    int depth = SHAPE_depth(shape);
+    if (SHAPE_type(depth) == GSH_5A3) {
+        depth = 3555;
+    }
+    unsigned int rgb565 = PackRGB565(red, green, blue);
+    unsigned int argb = PackOpaqueARGB(red, green, blue);
+    unsigned int rgb5a3 = fn_8014DD68(red, green, blue, 255);
+    switch (depth) {
+    case 15:
+    case 16:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb565;
+            }
+        }
+        break;
+    case 32:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = argb;
+            }
+        }
+        break;
+    case 3555:
+        // This format uses the original word store before writing the cache range back.
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb5a3;
+            }
+        }
+        DCStoreRange(shape, SHAPE_size(shape));
+        break;
+    }
+}
+
+extern "C" void fn_802C6BA4(SHAPE* shape, int depth);
+
+// Creates a tiled shape with cleared pixels, adding a palette for indexed shapes.
+SHAPE* CreateClearedShape(int width, int height, int depth)
+{
+    int pixelDepth = 8;
+    if (depth > 0) {
+        pixelDepth = depth;
+    }
+
+    SHAPE* shape;
+    if (pixelDepth == 8) {
+        shape = SHAPE_create(width, height, 8, 15, 0, 0x500, 0, 0);
+        SHAPE* palette = (SHAPE*)SHAPE_clut(shape);
+        *(unsigned int*)INLINESHAPE_data(palette) = 0;
+    } else {
+        shape = SHAPE_create(width, height, pixelDepth, 0, 0, 0x500, 0, 0);
+    }
+    SHAPE* swizzled = SHAPE_swizzle(shape);
+    SHAPE_destroy(shape);
+    shape = swizzled;
+    fn_802C6BA4(shape, pixelDepth);
+    return shape;
 }
 
 extern int mb_default;
