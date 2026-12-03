@@ -1965,3 +1965,65 @@ unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
 {
     return fn_8059AB6C(mScalarStore, field);
 }
+
+// Clears the four byte columns of an allocated lookup row.
+void DatabaseLookupByteRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseLookupByteRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseLookupByteRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseAuxiliaryMainRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseAuxiliaryMainRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseAuxiliaryTailRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseAuxiliaryTailRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseAuxiliaryPairRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseAuxiliaryPairRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseAuxiliaryGroupRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseAuxiliaryGroupRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}

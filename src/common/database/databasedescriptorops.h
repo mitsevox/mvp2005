@@ -51,6 +51,8 @@ class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryMainRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
 private:
     struct Row {
@@ -64,6 +66,8 @@ class DatabaseAuxiliaryTailRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryTailRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
 private:
     struct Row {
@@ -77,6 +81,8 @@ class DatabaseAuxiliaryPairRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryPairRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
 private:
     struct Row {
@@ -90,6 +96,8 @@ class DatabaseAuxiliaryGroupRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryGroupRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
 private:
     struct Row {
@@ -144,6 +152,25 @@ private:
         unsigned int mUnknownFlagBits : 7;
         char mFirstText[11];
         char mSecondText[14];
+    };
+    Row* mRows;
+};
+
+// In progress. The lookup index owns four consecutive byte columns per row.
+class DatabaseLookupByteRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseLookupByteRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+
+private:
+    struct Row {
+        unsigned char mBytes[4];
     };
     Row* mRows;
 };
