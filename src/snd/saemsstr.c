@@ -39,3 +39,17 @@ void SNDAEMSI_streamdrylevel(int handle, int value) {
 
 // Unused stream inputs share an adapter that leaves playback unchanged.
 void SNDAEMSI_streaminputstub(int, int) {}
+
+// Pause the stream only while the complete handle still identifies its channel.
+void SNDAEMSI_playerpausestream(AemsDef::PLAYERHANDLE player) {
+    int handle = player.u.streamhandle;
+    AemsDef::SNDAEMSSTREAMCHANNEL *stream = 0;
+    AemsDef::SNDAEMSSTREAMCHANNEL *entry = &sndaems.pstreamchannel[handle & 0x7F];
+    if (handle == entry->handle) {
+        stream = entry;
+    }
+    if (stream != 0) {
+        SNDSTRM_setvol(stream->sndstrmhandle, Snd::CHANNEL_ALL, 0.0f);
+        SNDSTRM_pitchmult(stream->sndstrmhandle, 0);
+    }
+}

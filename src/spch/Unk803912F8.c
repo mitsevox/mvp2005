@@ -56,7 +56,8 @@ short iSPCH_FindSubBank(unsigned short bank, unsigned short subBank, int *handle
                 *handle = lbl_806243F8[middle].handle;
                 return middle;
             }
-            if (bank > header->bank || (bank == header->bank && subBank > header->subBank)) {
+            if (bank > lbl_806243F8[middle].header->bank ||
+                (bank == lbl_806243F8[middle].header->bank && subBank > lbl_806243F8[middle].header->subBank)) {
                 first = middle + 1;
             } else {
                 last = middle - 1;
