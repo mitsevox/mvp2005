@@ -781,6 +781,7 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
     DatabaseTable1StorageRow* GetRow(unsigned int row);
+    const DatabaseTable1StorageRow* GetRow(unsigned int row) const;
 
 private:
     DatabaseTable1StorageRow* mRows;
@@ -832,6 +833,7 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
     DatabaseTable2StorageRow* GetRow(unsigned int row);
+    const DatabaseTable2StorageRow* GetRow(unsigned int row) const;
 
 private:
     DatabaseTable2StorageRow* mRows;
@@ -883,6 +885,7 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
     DatabaseTable3StorageRow* GetRow(unsigned int row);
+    const DatabaseTable3StorageRow* GetRow(unsigned int row) const;
 
 private:
     DatabaseTable3StorageRow* mRows;
@@ -934,6 +937,7 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
     DatabaseTable4StorageRow* GetRow(unsigned int row);
+    const DatabaseTable4StorageRow* GetRow(unsigned int row) const;
 
 private:
     DatabaseTable4StorageRow* mRows;

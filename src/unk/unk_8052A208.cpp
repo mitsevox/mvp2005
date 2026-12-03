@@ -1,4 +1,5 @@
 #include "common/database/databaserows.h"
+#include "common/database/databasedescriptorops.h"
 #include "realcore/realmem.h"
 
 // Clears the three tail words without touching the following field.
@@ -167,4 +168,160 @@ extern "C" void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsig
                                                   unsigned int position, unsigned char index)
 {
     row->mSections[section].mIndexes[position] = index;
+}
+
+// Clears an allocated compact row without changing its key.
+void DatabaseTable1StorageIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Transfers the base index followed by its compact rows.
+void DatabaseTable1StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Returns the selected compact row for writing.
+DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns the selected compact row for reading.
+const DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Copies the complete compact row into this record.
+DatabaseTable1StorageRow& DatabaseTable1StorageRow::CopyFrom(const DatabaseTable1StorageRow& source)
+{
+    MEM_copy(this, &source, sizeof(*this));
+    return *this;
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseTable1StorageIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears an allocated compact row without changing its key.
+void DatabaseTable2StorageIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Transfers the base index followed by its compact rows.
+void DatabaseTable2StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Returns the selected compact row for writing.
+DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns the selected compact row for reading.
+const DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Copies the complete compact row into this record.
+DatabaseTable2StorageRow& DatabaseTable2StorageRow::CopyFrom(const DatabaseTable2StorageRow& source)
+{
+    MEM_copy(this, &source, sizeof(*this));
+    return *this;
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseTable2StorageIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears an allocated compact row without changing its key.
+void DatabaseTable3StorageIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Transfers the base index followed by its compact rows.
+void DatabaseTable3StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Returns the selected compact row for writing.
+DatabaseTable3StorageRow* DatabaseTable3StorageIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns the selected compact row for reading.
+const DatabaseTable3StorageRow* DatabaseTable3StorageIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Copies the complete compact row into this record.
+DatabaseTable3StorageRow& DatabaseTable3StorageRow::CopyFrom(const DatabaseTable3StorageRow& source)
+{
+    MEM_copy(this, &source, sizeof(*this));
+    return *this;
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseTable3StorageIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears an allocated compact row without changing its key.
+void DatabaseTable4StorageIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Transfers the base index followed by its compact rows.
+void DatabaseTable4StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Returns the selected compact row for writing.
+DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns the selected compact row for reading.
+const DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Copies the complete compact row into this record.
+DatabaseTable4StorageRow& DatabaseTable4StorageRow::CopyFrom(const DatabaseTable4StorageRow& source)
+{
+    MEM_copy(this, &source, sizeof(*this));
+    return *this;
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseTable4StorageIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
 }
