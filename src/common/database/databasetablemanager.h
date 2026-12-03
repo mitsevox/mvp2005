@@ -4,6 +4,7 @@
 class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
+struct DatabaseTreeAttachmentPayload;
 class cHashTable;
 struct DatabaseStoredRow;
 struct DatabaseStoredRowPayload;
@@ -333,6 +334,11 @@ public:
     bool HasAuxiliaryKey(unsigned int key) const;
     bool HasExtendedKey(unsigned int key) const;
     int FindExtendedRowOrDefault(unsigned int key) const;
+    float GetAuxiliarySecondaryNormalizedFieldByRow(int field, unsigned int row, int secondary) const;
+    int ReadAuxiliarySecondaryIntByRow(int field, unsigned int row, int secondary) const;
+    int HasIndexedRowPairFirstWord(unsigned int key, unsigned int pairList, unsigned int word) const;
+    void MergeTreeAttachmentKind1(int key, int attachmentKey, int relatedKey, const DatabaseTreeAttachmentPayload& payload);
+    void MergeTreeAttachmentKind2(int key, int attachmentKey, int relatedKey, const DatabaseTreeAttachmentPayload& payload);
 
     unsigned int FindAuxiliaryKeyBySecondValue(int value) const;
     unsigned int FindAuxiliaryKeyByFirstValue(int value) const;

@@ -1143,6 +1143,49 @@ bool cDatabaseTableManager::HasExtendedKey(unsigned int key) const
     return false;
 }
 
+extern "C" void fn_80083448(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int relatedKey,
+                            const DatabaseTreeAttachmentPayload& payload);
+extern "C" void fn_800835E8(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int relatedKey,
+                            const DatabaseTreeAttachmentPayload& payload);
+
+// Normalizes the selected field in an auxiliary secondary row.
+float cDatabaseTableManager::GetAuxiliarySecondaryNormalizedFieldByRow(int field, unsigned int row, int secondary) const
+{
+    return ReadNormalizedDatabaseField(mAuxiliarySecondaryIndexes[secondary], field, row);
+}
+
+// Reads an integer field in the selected auxiliary secondary table.
+int cDatabaseTableManager::ReadAuxiliarySecondaryIntByRow(int field, unsigned int row, int secondary) const
+{
+    return mAuxiliarySecondaryIndexes[secondary]->ReadInt(field, row);
+}
+
+// Tests whether a pair list contains the given first word.
+int cDatabaseTableManager::HasIndexedRowPairFirstWord(unsigned int key, unsigned int pairList, unsigned int word) const
+{
+    unsigned int index = 0;
+    unsigned int count = CountIndexedRowPairs(key, pairList);
+    for (; index < count; ++index) {
+        if (GetIndexedRowPairFirstWord(key, pairList, index) == word)
+            return 1;
+    }
+    return 0;
+}
+
+// Routes the packed attachment to its tree store with a 16-bit attachment key.
+void cDatabaseTableManager::MergeTreeAttachmentKind1(int key, int attachmentKey, int relatedKey,
+                                                         const DatabaseTreeAttachmentPayload& payload)
+{
+    fn_80083448(mNodeTreeOwner, key, (unsigned short)attachmentKey, relatedKey, payload);
+}
+
+// Routes the packed attachment to its tree store with a 16-bit attachment key.
+void cDatabaseTableManager::MergeTreeAttachmentKind2(int key, int attachmentKey, int relatedKey,
+                                                         const DatabaseTreeAttachmentPayload& payload)
+{
+    fn_800835E8(mNodeTreeOwner, key, (unsigned short)attachmentKey, relatedKey, payload);
+}
+
 // The extended table uses its configured fallback when the key is missing.
 int cDatabaseTableManager::FindExtendedRowOrDefault(unsigned int key) const
 {
