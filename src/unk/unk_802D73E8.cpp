@@ -1,7 +1,7 @@
 // Controller routing and pad sample recording share this retail input object.
 // Its original source path remains unknown.
 #include "padinputmanager.h"
-#include "padrecord.h"
+#include "nativepad.h"
 #include "math.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realfile/syncfile.h"
@@ -24,7 +24,6 @@ extern int lbl_8061F24C[];
 extern int lbl_8061F678;
 extern cPadInput* lbl_8068DF34;
 
-extern "C" void fn_800085AC();
 extern "C" int fn_802D78D8(int checkMode);
 
 int GetControllerDeviceCount();
@@ -222,7 +221,7 @@ void cPadInputManager::ShutdownDevices() {
     for (int slot = 0; slot < 4; ++slot) {
         ReleaseDevice(slot);
     }
-    fn_800085AC();
+    ShutdownNativePadBackend();
 }
 
 // Clears the slot before destroying its pad and sample storage.
