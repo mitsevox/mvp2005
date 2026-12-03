@@ -6,7 +6,7 @@
 #include "common/ai/physics/ball.h"
 
 extern "C" bool fn_8026DC5C(cPlayer* player, cChooseTarget* target);
-extern "C" cScene* fn_8027A918(cMoveGoal* goal);
+extern "C" cScene* GetMovementRequestScene(cMovementRequest* request);
 extern "C" unsigned int lbl_806242B4;
 
 // Evaluates the holder-dependent reach option once for this goal.
@@ -15,7 +15,7 @@ void cMoveGoal::RollReach(cPlayer*, cScene* scene) {
         cChooseContext* holder = scene->mBall->mAttachedPlayer;
         if (holder) {
             float threshold = 0.8f + holder->GetPlayer()->mFloat68 * 0.18f;
-            cRandomGenerator* random = fn_8027A918(this)->mRandom;
+            cRandomGenerator* random = GetMovementRequestScene(this)->mRandom;
             float range = 1.0f;
 #line 1361 "C:/mvp2004/source/common/animation/goals/reachgoal.cpp"
             unsigned int draw = random->Random(1000000, __FILE__, __LINE__);
@@ -94,4 +94,10 @@ int cMoveGoal::UpdateReachMovement(cPlayer* player, int preserveSelection) {
         break;
     }
     return status;
+}
+
+// Gets the scene of the player that owns this movement request.
+extern "C" cScene* GetMovementRequestScene(cMovementRequest* request)
+{
+    return request->mAction->mOwner->mScene;
 }
