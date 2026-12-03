@@ -73,6 +73,7 @@ public:
     bool DoVersionCheck();
     void Resolve();
     void Release();
+    void RunConstructors();
     void RunDestructors();
     int GetSymbolCount() const;
     Symbol GetSymbol(int index) const;

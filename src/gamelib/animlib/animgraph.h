@@ -3,6 +3,7 @@
 
 #include "common/animation/chooser.h"
 
+class cAnimInfo;
 class cTransition;
 
 // An edge in the animation graph supplies a destination and the transition records leading to it.
@@ -95,6 +96,70 @@ private:
     float mToOffset;
     int mBlendStart;
     int mBlendFunction;
+};
+
+// A named animation with keyed graph connections. In progress: only the registered fields
+// and the tuning metadata interface are reconstructed.
+class cAnimation : public cAnimAsset {
+public:
+    cAnimation();
+    virtual ~cAnimation();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Slot8();
+
+    static const char* GetTypeName();
+    cConnection* FindConnection(unsigned int key);
+
+private:
+    void ResolveConnections();
+
+    cAnimPairList mConnections;
+    unsigned int mAnimName;
+    // Resolving the name replaces its hash with the animation info pointer.
+    union {
+        unsigned int mAnimFullName;
+        cAnimInfo* mAnimInfo;
+    };
+    unsigned int mConnectionFlags;
+};
+
+// The tuning record for one animation-graph state. In progress.
+class cState : public cTunables, public cParsable {
+public:
+    cState();
+    virtual ~cState();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Parse(const char* text, int size);
+
+    static const char* GetTypeName();
+    static cState* Find(unsigned int nameHash);
+
+private:
+    char mPad08[0x10]; // Other registration fields.
+    cAnimPairList mPairs;
+    char mPad28[0x18]; // Remaining state through the factory's allocation extent.
+};
+
+// A named animation subcontainer backed by a chooser list. In progress.
+class cSubContainer : public cAnimAsset {
+public:
+    cSubContainer();
+    virtual ~cSubContainer();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    static const char* GetTypeName();
+
+private:
+    cChooser* mChooserList;
+    unsigned int mChooserListName;
 };
 
 #endif

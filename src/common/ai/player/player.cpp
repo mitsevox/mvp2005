@@ -11,6 +11,7 @@
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/animation/chooser.h"
 #include "common/animation/movementgoal.h"
+#include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include <math.h>
 
@@ -842,13 +843,11 @@ void cPlayer::AppendActions(cPlayerAction* actions, int keep)
     }
 }
 
-extern "C" void fn_80378A34(cLibNode*, cLibNode*);
-
 // Stores an animation node in the requested slot and links it to this player.
 void cPlayer::SetAnimationNode(cLibNode* node, int index)
 {
     mNodes618[index] = node;
-    fn_80378A34(this, node);
+    ConnectLibNodes(this, node);
 }
 
 // Gets the movement radius, optionally in the units used for squared-distance tests.

@@ -39,6 +39,37 @@ DynamicLoader::DynamicLoader(void* data, unsigned int length, void* reloc, bool 
     DoVersionCheck();
 }
 
+// Constructs registered internal symbols and remembers their destruction order.
+void DynamicLoader::RunConstructors() {
+    int constructorCount = 0;
+    const int count = GetSymbolCount();
+    for (int i = 0; i < count; ++i) {
+        Symbol symbol = GetSymbol(i);
+        if (symbol.isInternalRef && gConsPool.FindConstructor(symbol.type) != 0) {
+            ++constructorCount;
+        }
+    }
+
+    if (constructorCount > 0) {
+        destructors = (DestructorEntry*)EAGLMalloc(constructorCount * sizeof(*destructors), "EAGL::dynamic destructor list");
+        constructorCount = 0;
+        for (int i = 0; i < count; ++i) {
+            Symbol symbol = GetSymbol(i);
+            if (symbol.isInternalRef) {
+                ConstructorPool::Constructor constructor = gConsPool.FindConstructor(symbol.type);
+                if (constructor != 0) {
+                    ConstructorPool::Destructor destructor = gConsPool.FindDestructor(symbol.type);
+                    constructor(symbol.data, this, symbol.name);
+                    destructors[constructorCount].destructor = destructor;
+                    destructors[constructorCount].data = symbol.data;
+                    ++constructorCount;
+                }
+            }
+        }
+    }
+    nDestructors = constructorCount;
+}
+
 // The retail loader accepts the object version without a check.
 bool DynamicLoader::DoVersionCheck() {
     return true;
