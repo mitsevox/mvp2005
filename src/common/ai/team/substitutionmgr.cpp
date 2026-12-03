@@ -514,3 +514,68 @@ unsigned int cManagerArgumentTunables::GetTypeId() {
 
 // The argument tuning record needs no work in the inherited lookup callback.
 void cManagerArgumentTunables::Slot8() {}
+
+// Checks whether a signed value is above its limit.
+int cSubstitutionMgr::IsAboveLimit(int value, int limit) {
+    return value > limit;
+}
+
+// Includes the limit when checking a signed lower threshold.
+int cSubstitutionMgr::IsAtOrAboveLimit(int value, int limit) {
+    return value >= limit;
+}
+
+// Checks whether a signed value is below its limit.
+int cSubstitutionMgr::IsBelowLimit(int value, int limit) {
+    return value < limit;
+}
+
+// Includes the limit when checking a signed upper threshold.
+int cSubstitutionMgr::IsAtOrBelowLimit(int value, int limit) {
+    return value <= limit;
+}
+
+// Tests two signed counters for equality.
+int cSubstitutionMgr::IsEqual(int value, int other) {
+    return value == other;
+}
+
+// Checks a signed value against both ends of an inclusive interval.
+int cSubstitutionMgr::IsWithinLimits(int lower, int upper, int value) {
+    return value >= lower && value <= upper;
+}
+
+// Checks whether the given maximum admits the supplied value.
+int cSubstitutionMgr::IsWithinMaximum(int maximum, int value) {
+    return value <= maximum;
+}
+
+// Checks whether the supplied value meets the given minimum.
+int cSubstitutionMgr::IsWithinMinimum(int minimum, int value) {
+    return value >= minimum;
+}
+
+// Includes zero in the signed lower check.
+int cSubstitutionMgr::IsNonNegative(int value) {
+    return value >= 0;
+}
+
+// Includes zero in the signed upper check.
+int cSubstitutionMgr::IsNonPositive(int value) {
+    return value <= 0;
+}
+
+// Tests a signed counter for zero.
+int cSubstitutionMgr::IsZero(int value) {
+    return value == 0;
+}
+
+// Tests a signed counter for a value strictly above zero.
+int cSubstitutionMgr::IsPositive(int value) {
+    return value > 0;
+}
+
+// Tests the sign of a signed counter.
+int cSubstitutionMgr::IsNegative(int value) {
+    return value < 0;
+}

@@ -17,7 +17,6 @@ void fn_801ACF2C(cDefSubstitutionMgr* manager);
 void fn_801AD118(cDefSubstitutionMgr* manager);
 bool fn_801AD470(cDefSubstitutionMgr* manager, cPlayer* pitcher, int inningLimit);
 bool fn_801AD900(cDefSubstitutionMgr* manager, cPlayer* pitcher, int inningLimit);
-int fn_801C1880(cSubstitutionMgr* manager, int innings, int limit);
 cPlayer* fn_801B2944(cSubstitutionMgr* manager, cPlayer* player, int position,
                       int replacementReason, int selection, int checkAvailability,
                       int scoringMode, cPlayer* opposingBatter);
@@ -144,7 +143,7 @@ bool cDefSubstitutionMgr::CanTryPitcherReplacement(cPlayer* player, int inningLi
                                                    bool excludeRosterList50) {
     int innings = GetAdjustedInningsRemaining(player->mInt708, 0);
     bool result = false;
-    if (fn_801C1880(this, innings, inningLimit) &&
+    if (IsAtOrBelowLimit(innings, inningLimit) &&
         (!excludeRosterList50 || !IsInTeamRosterList50(player)))
         result = true;
     return result;
