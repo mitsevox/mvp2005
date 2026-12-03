@@ -13,6 +13,7 @@ struct GeomFileHeader;
 struct TextureSetSource;
 
 // In progress. The slot searches establish the three array bases and strides.
+// The original virtual table is retained separately.
 class cAssetManager {
 public:
     void LoadStadiumLightingIndex();
@@ -37,6 +38,22 @@ public:
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
 
+    float QueryAnimationDuration(unsigned int hash);
+    int GetHatNodeIndex();
+    int GetHeadNodeIndex();
+    int GetNeckNodeIndex();
+    int GetLeftEyeNodeIndex();
+    int GetRightEyeNodeIndex();
+    int GetHipsNodeIndex();
+    int GetTrajectoryNodeIndex();
+    int GetChooserRecordIndex();
+    int Unk802CB768();
+    int Unk802CB778();
+    int GetRightThumbNodeIndex();
+    int Unk802CB790();
+    int GetLeftThumbNodeIndex();
+    int Unk802CB7A8();
+
 private:
     // In progress. Queries read the handle at +0 and the duration at +0xC.
     struct AnimationIndexEntry {
@@ -55,7 +72,7 @@ private:
         char mUnknown04[0x18]; // Unknown fields of the 0x1C-byte slot.
     };
 
-    char mUnknown0000[0x3B08]; // Unknown object fields before the bank status.
+    char mUnknown0000[0x3B08]; // Original vptr and unmodeled fields before the bank status.
     int mBankListLoaded;
     char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
     cHashTable mAnimationIndex;
@@ -113,8 +130,34 @@ struct TextureSetClass {
 struct TextureSetProfile {
     unsigned char mSourceKey;
     unsigned char mVariantKey;
-    unsigned char mUnknown2; // Unmodeled profile byte.
+    unsigned char mColorIndex;
     unsigned char mClassIndex;
+};
+
+// The two keys select a texture-set profile.
+struct TextureSetSource {
+    int mSourceKey;
+    int mVariantKey;
+};
+
+// Each palette entry provides three eight-bit components.
+struct AssetTextureColor {
+    unsigned char mRed;
+    unsigned char mGreen;
+    unsigned char mBlue;
+};
+
+// In progress. The filename helpers use the category, series and variant settings.
+struct AssetTextureKey {
+    char mUnknown00[0x28]; // Unmodeled fields before the filename category.
+    int mCategory;
+    int mSeries;
+    char mUnknown30[4]; // Unmodeled word before the variant settings.
+    int mFirstVariant;
+    int mThirdVariant;
+    int mSecondVariant;
+    char mUnknown40[0x34]; // Unmodeled fields before the packed group.
+    int mPackedGroup;
 };
 
 // In progress. The indexed lookup and flag readers establish the typed fields.
@@ -147,6 +190,7 @@ private:
 // In progress. The binding calls and flag readers establish the observed prefix.
 class cAssetTextureCache {
 public:
+    void GetProfileColor(const TextureSetSource* source, AssetTextureColor* output);
     void BindFirstSet(const TextureSetSource* source);
     void BindSecondSet(const TextureSetSource* source);
     void BindFallbackSet(int useAlternateBank);

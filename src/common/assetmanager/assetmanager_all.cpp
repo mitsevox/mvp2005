@@ -7,6 +7,7 @@
 #include "realcore/realfile/hlsfile.h"
 #include "realcore/realfile/syncfile.h"
 #include "realgraph/realshape/shape.h"
+#include <stdio.h>
 #include <string.h>
 
 extern "C" void fn_802ACE20(cAssetManager* manager, void* entries, int length);
@@ -1021,4 +1022,158 @@ void cPackedAssetBuffer::Release()
     mFirstPackedBlock = 0;
     MEM_free(mSecondPackedBlock);
     mSecondPackedBlock = 0;
+}
+
+extern const char lbl_805DFC34[];
+extern const char lbl_805E15E8[];
+extern const char lbl_805E1918[];
+extern const AssetTextureColor lbl_805E2256[158];
+
+// Forms the archive name from the four texture selectors.
+char* FormatTextureVariantFileName(char* name, int series, int firstVariant, int secondVariant,
+                                   int thirdVariant)
+{
+    sprintf(name, lbl_805E15E8, 'a' + series, 'a' + firstVariant, 'a' + secondVariant,
+            'a' + thirdVariant, lbl_805DFC34);
+    return name;
+}
+
+// Converts the series in the key into its archive selector.
+char* FormatTextureVariantFileName(char* name, const AssetTextureKey* key)
+{
+    return FormatTextureVariantFileName(name, key->mSeries - 901, key->mFirstVariant,
+                                        key->mSecondVariant, key->mThirdVariant);
+}
+
+// Supplies the profile palette color when the two keys are recognized.
+void cAssetTextureCache::GetProfileColor(const TextureSetSource* source, AssetTextureColor* output)
+{
+    const TextureSetProfile* profile = FindTextureSetProfile(source->mSourceKey, source->mVariantKey);
+    if (profile)
+        *output = lbl_805E2256[profile->mColorIndex];
+}
+
+// Keeps the archive buffer live for the shape that points into it.
+void LoadArchiveShape(const char* path, const char* name, void** archive, SHAPE** shape)
+{
+    *archive = fn_802B9300(path, 0x400, 1, 0);
+    *shape = SHAPE_find(*archive, name);
+}
+
+// Selects the series block for the packed texture group.
+int GetPackedTextureGroupOffset(int group)
+{
+    int adjustment = 0;
+    if (group != 0) {
+        if (group == 1)
+            adjustment = 15;
+        else if (group == 2)
+            adjustment = 30;
+    }
+    return adjustment;
+}
+
+// Names a packed texture using the series block for its category.
+void FormatPackedTextureName(char* name, const AssetTextureKey* key)
+{
+    int series = key->mSeries;
+    if (!key->mCategory) {
+        int adjustment = GetPackedTextureGroupOffset(key->mPackedGroup);
+        series = adjustment + (series - 900);
+    }
+    sprintf(name, lbl_805E1918, key->mCategory ? 'c' : 'g', series);
+}
+
+extern signed char lbl_806EF9C7, lbl_806EF9C8, lbl_806EF9CD, lbl_806EF9DD;
+extern signed char lbl_806EF9E7, lbl_806EF9E8, lbl_806EF9E9, lbl_806EF9F5, lbl_806EF9F6;
+extern signed char lbl_8061EC9C[];
+
+// Supplies the animation length through the asset manager interface.
+float cAssetManager::QueryAnimationDuration(unsigned int hash)
+{
+    return GetAnimationDuration(hash);
+}
+
+// Returns the cached index of the Hat node.
+int cAssetManager::GetHatNodeIndex()
+{
+    return lbl_806EF9E9;
+}
+
+// Returns the cached index of the Head node.
+int cAssetManager::GetHeadNodeIndex()
+{
+    return lbl_806EF9DD;
+}
+
+// Returns the cached index of the Neck node.
+int cAssetManager::GetNeckNodeIndex()
+{
+    return lbl_806EF9CD;
+}
+
+// Returns the cached index of the left eye node.
+int cAssetManager::GetLeftEyeNodeIndex()
+{
+    return lbl_806EF9E7;
+}
+
+// Returns the cached index of the right eye node.
+int cAssetManager::GetRightEyeNodeIndex()
+{
+    return lbl_806EF9E8;
+}
+
+// Returns the cached index of the Hips node.
+int cAssetManager::GetHipsNodeIndex()
+{
+    return lbl_806EF9C7;
+}
+
+// Returns the cached index of the Trajectory node.
+int cAssetManager::GetTrajectoryNodeIndex()
+{
+    return lbl_806EF9C8;
+}
+
+// Reads the signed index at the start of the chooser record.
+int cAssetManager::GetChooserRecordIndex()
+{
+    return lbl_8061EC9C[0];
+}
+
+// A second interface slot queries the same Hat node index.
+int cAssetManager::Unk802CB768()
+{
+    return lbl_806EF9E9;
+}
+
+// Supplies the fixed value for this interface slot.
+int cAssetManager::Unk802CB778()
+{
+    return 15;
+}
+
+// Returns the cached index of the right thumb node.
+int cAssetManager::GetRightThumbNodeIndex()
+{
+    return lbl_806EF9F5;
+}
+
+// Supplies the fixed value for this interface slot.
+int cAssetManager::Unk802CB790()
+{
+    return 8;
+}
+
+// Returns the cached index of the left thumb node.
+int cAssetManager::GetLeftThumbNodeIndex()
+{
+    return lbl_806EF9F6;
+}
+
+// Supplies the fixed value for this interface slot.
+int cAssetManager::Unk802CB7A8()
+{
+    return 8;
 }
