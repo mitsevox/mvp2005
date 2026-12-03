@@ -110,19 +110,19 @@ public:
     void WriteSecondaryPayloadIntByKey(int field, unsigned int key, int value);
     int ReadPayloadIntByRow(int field, unsigned int row) const;
     void WritePayloadIntByRow(int field, unsigned int row, int value);
-    unsigned int ReadPayloadRowWord(int forwarded, unsigned int row, unsigned int field) const;
-    void WritePayloadRowWord(int forwarded, unsigned int row, unsigned int field, unsigned int value);
+    unsigned int ReadPayloadRowWord(int forwarded, unsigned int row, unsigned char field) const;
+    void WritePayloadRowWord(int forwarded, unsigned int row, unsigned char field, unsigned int value);
     unsigned int GetPayloadHighFlag(int forwarded) const;
     void SetPayloadHighFlag(int forwarded, int enabled);
     unsigned int CountPayloadEntries(int forwarded) const;
     unsigned int GetPayloadEntryFirstWord(int forwarded, unsigned int entry) const;
     unsigned int GetPayloadEntrySecondWord(int forwarded, unsigned int entry) const;
-    unsigned int GetPayloadEntryThirdWord(int forwarded, unsigned int entry) const;
-    unsigned int GetPayloadEntryFourthWord(int forwarded, unsigned int entry) const;
+    int GetPayloadEntryThirdWord(int forwarded, unsigned int entry) const;
+    int GetPayloadEntryFourthWord(int forwarded, unsigned int entry) const;
     unsigned int GetPayloadEntryFifthWord(int forwarded, unsigned int entry) const;
     void ResetPayloadEntries(int forwarded);
-    void AppendPayloadEntry(int forwarded, unsigned int first, unsigned int second, unsigned int third,
-                            unsigned int fifth, unsigned int fourth);
+    void AppendPayloadEntry(int forwarded, unsigned int first, unsigned int second, int third,
+                            unsigned int fifth, int fourth);
     int ReadLookupTailIntByKey(int field, unsigned int key) const;
     void WriteLookupTailIntByKey(int field, unsigned int key, int value);
     char* ReadLookupTextByKey(int field, unsigned int key, char* output) const;
