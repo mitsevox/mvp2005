@@ -5,6 +5,8 @@
 #include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
+#include "realcore/realmem.h"
+#include "realcore/realstd/ustr.h"
 
 // An explicit lookup omits the fallback record.
 int cDatabaseIndex::FindIndex(unsigned int key) const
@@ -298,6 +300,184 @@ void cDatabaseTableManager::WriteTable4IntByRow(int field, unsigned int row, int
     mTable4.mIndex->WriteInt(field, row, value);
 }
 
+// Returns the secondary auxiliary field's maximum.
+int cDatabaseTableManager::GetAuxiliarySecondaryFieldMaximum(int field) const
+{
+    return mAuxiliarySecondaryIndex->GetFieldMaximum(field);
+}
+
+// Returns the secondary auxiliary field's minimum.
+int cDatabaseTableManager::GetAuxiliarySecondaryFieldMinimum(int field) const
+{
+    return mAuxiliarySecondaryIndex->GetFieldMinimum(field);
+}
+
+// Decodes the auxiliary table's encoded text into the supplied wide-character buffer.
+unsigned short* cDatabaseTableManager::ReadAuxiliaryWideTextByKey(int field, unsigned int key, unsigned short* output) const
+{
+    char text[1024];
+    ReadAuxiliaryTextByKey(field, key, text);
+    USTR_decodehex(output, reinterpret_cast<const unsigned char*>(text));
+    return output;
+}
+
+// Writes the auxiliary text field for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteAuxiliaryTextByKey(int field, unsigned int key, const char* text)
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    index->WriteText(field, index->FindIndexOrDefault(key), text, 0);
+}
+
+// Reads the auxiliary integer field at the supplied row index.
+int cDatabaseTableManager::ReadAuxiliaryIntByRow(int field, unsigned int row) const
+{
+    return mAuxiliaryTable.mIndex->ReadInt(field, row);
+}
+
+// Reads the auxiliary text field at the supplied row index.
+char* cDatabaseTableManager::ReadAuxiliaryTextByRow(int field, unsigned int row, char* output) const
+{
+    return mAuxiliaryTable.mIndex->ReadText(field, row, output);
+}
+
+// Writes the auxiliary integer field at the supplied row index.
+void cDatabaseTableManager::WriteAuxiliaryIntByRow(int field, unsigned int row, int value)
+{
+    mAuxiliaryTable.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the extended integer field for the key, using the fallback row on a miss.
+int cDatabaseTableManager::ReadExtendedIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the extended floating-point field for the key, using the fallback row on a miss.
+float cDatabaseTableManager::ReadExtendedFloatByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTable.mIndex;
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Writes the extended integer field for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteExtendedIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mExtendedTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads the extended integer field at the supplied row index.
+int cDatabaseTableManager::ReadExtendedIntByRow(int field, unsigned int row) const
+{
+    return mExtendedTable.mIndex->ReadInt(field, row);
+}
+
+// Writes the extended integer field at the supplied row index.
+void cDatabaseTableManager::WriteExtendedIntByRow(int field, unsigned int row, int value)
+{
+    mExtendedTable.mIndex->WriteInt(field, row, value);
+}
+
+// Reads an integer field in the last auxiliary index for the key, using the fallback row on a miss.
+int cDatabaseTableManager::ReadAuxiliaryTailIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads a floating-point field in the last auxiliary index for the key, using the fallback row on a miss.
+float cDatabaseTableManager::ReadAuxiliaryTailFloatByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field in the last auxiliary index for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteAuxiliaryTailIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads an integer field in the last auxiliary index at the supplied row index.
+int cDatabaseTableManager::ReadAuxiliaryTailIntByRow(int field, unsigned int row) const
+{
+    return mAuxiliaryTailIndex->ReadInt(field, row);
+}
+
+// Writes an integer field in the last auxiliary index at the supplied row index.
+void cDatabaseTableManager::WriteAuxiliaryTailIntByRow(int field, unsigned int row, int value)
+{
+    mAuxiliaryTailIndex->WriteInt(field, row, value);
+}
+
+// Reads an integer field in the last extended index for the key, using the fallback row on a miss.
+int cDatabaseTableManager::ReadExtendedTailIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTailIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads a floating-point field in the last extended index for the key, using the fallback row on a miss.
+float cDatabaseTableManager::ReadExtendedTailFloatByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTailIndex;
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field in the last extended index for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteExtendedTailIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mExtendedTailIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads an integer field in the last extended index at the supplied row index.
+int cDatabaseTableManager::ReadExtendedTailIntByRow(int field, unsigned int row) const
+{
+    return mExtendedTailIndex->ReadInt(field, row);
+}
+
+// Writes an integer field in the last extended index at the supplied row index.
+void cDatabaseTableManager::WriteExtendedTailIntByRow(int field, unsigned int row, int value)
+{
+    mExtendedTailIndex->WriteInt(field, row, value);
+}
+
+// Reads the lookup integer field for the key, using the fallback row on a miss.
+int cDatabaseTableManager::ReadLookupIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mKeyLookupTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the lookup text field for the key, using the fallback row on a miss.
+char* cDatabaseTableManager::ReadLookupTextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mKeyLookupTable.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the lookup integer field for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteLookupIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mKeyLookupTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads the lookup text field at the supplied row index.
+char* cDatabaseTableManager::ReadLookupTextByRow(int field, unsigned int row, char* output) const
+{
+    return mKeyLookupTable.mIndex->ReadText(field, row, output);
+}
+
+// Reads the manager integer field at the supplied row index.
+int cDatabaseTableManager::ReadManagerIntByRow(int field, unsigned int row) const
+{
+    return mManagerTable.mIndex->ReadInt(field, row);
+}
+
 // Hashes the string assembled by the qualified table-key caller.
 unsigned int HashQualifiedTableKey(const char* text, int length)
 {
@@ -559,6 +739,128 @@ void cDatabaseTableManager::AccumulateRowCounters(unsigned int row, unsigned int
 int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
 {
     return fn_8059D5C4(mRows->GetRow(row), field);
+}
+
+// Clears one full-width record if its slot is allocated.
+void DatabaseWideRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears one compact record if its slot is allocated.
+void DatabaseCompactRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// The maximum hook supplies the default zero bound.
+int DatabaseCompactRowIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// The minimum hook supplies the default zero bound.
+int DatabaseCompactRowIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// The compact integer read hook supplies zero.
+int DatabaseCompactRowIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Preserves the caller’s text buffer for an unsupported typed read.
+char* DatabaseCompactRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// The compact integer write hook leaves the record intact.
+void DatabaseCompactRowIndex::WriteInt(int, unsigned int, int)
+{
+}
+
+// Returns a writable record for an already selected array index.
+DatabaseCompactIndexRow* DatabaseCompactRowIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns a read-only record for an already selected array index.
+const DatabaseCompactIndexRow* DatabaseCompactRowIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Replaces the stored row with the supplied eight-byte record.
+DatabaseCompactIndexRow& DatabaseCompactIndexRow::CopyFrom(const DatabaseCompactIndexRow& other)
+{
+    MEM_copy(this, &other, sizeof(*this));
+    return *this;
+}
+
+// Erases a key and its stored row in table 0.
+extern "C" int EraseDatabaseTable0Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 0.
+extern "C" int EraseDatabaseTable0StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in table 1.
+extern "C" int EraseDatabaseTable1Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 1.
+extern "C" int EraseDatabaseTable1StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in table 2.
+extern "C" int EraseDatabaseTable2Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 2.
+extern "C" int EraseDatabaseTable2StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in table 3.
+extern "C" int EraseDatabaseTable3Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 3.
+extern "C" int EraseDatabaseTable3StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in table 4.
+extern "C" int EraseDatabaseTable4Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 4.
+extern "C" int EraseDatabaseTable4StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
 }
 
 // Clears allocated rows and resets the active count for table 0.
@@ -924,4 +1226,202 @@ void cDatabaseTableManager::MarkStoredRowDirty(unsigned int row)
 unsigned int cDatabaseTableManager::GetStoredRowCount() const
 {
     return mRows->mCount;
+}
+
+extern "C" int fn_805A00BC(DatabaseStoredRows* store, const unsigned short* text, unsigned int word);
+extern "C" void fn_805A0530(const DatabaseLabelRow* store, unsigned short* text, unsigned int capacity);
+extern "C" int fn_805A06F0(DatabaseLabelRows* store, const unsigned short* text);
+extern "C" void fn_805A06A4(DatabaseLabelRows* store);
+extern "C" void fn_8059A580(DatabaseLinkStore* store);
+extern "C" void fn_8059A16C(const DatabaseLinkStore* store, unsigned int row,
+                           unsigned int* firstWord, unsigned int* secondWord, unsigned short* tag);
+extern "C" unsigned int fn_8059A0C8(const DatabaseLinkStore* store, unsigned int row, unsigned int section);
+extern "C" unsigned int fn_8059A108(const DatabaseLinkStore* store, unsigned int row, unsigned int section, unsigned int index);
+extern "C" unsigned int fn_8059A14C(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
+extern "C" unsigned int fn_8059A360(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A384(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A3A8(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A40C(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+extern "C" unsigned int fn_8059A490(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A4B4(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A4D8(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A4FC(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+extern "C" int fn_8052DEE8(DatabaseCompactRows* store, const DatabaseCompactRow* row);
+extern "C" void fn_8052DFDC(DatabaseCompactRows* store, unsigned int row);
+extern "C" void fn_8052DE9C(DatabaseCompactRows* store);
+
+// Writes the label and its accompanying word, returning the written index or -1.
+int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
+{
+    return fn_805A00BC(mRows, text, word);
+}
+
+// Copies a stored row label into the caller's 16-bit buffer.
+void cDatabaseTableManager::CopyLabelRowText(unsigned int row, unsigned short* text, unsigned int capacity) const
+{
+    fn_805A0530(mLabelRows->GetRow(row), text, capacity);
+}
+
+// Reads the stored word for a valid label row.
+unsigned int cDatabaseTableManager::GetLabelRowWord(unsigned int row) const
+{
+    return mLabelRows->GetRow(row)->mWord;
+}
+
+// Replaces the stored word for a valid label row.
+void cDatabaseTableManager::SetLabelRowWord(unsigned int row, unsigned int word)
+{
+    mLabelRows->GetRow(row)->mWord = word;
+}
+
+// Adds a label to the fixed-capacity store and returns its row index.
+int cDatabaseTableManager::AppendLabelRow(const unsigned short* text)
+{
+    return fn_805A06F0(mLabelRows, text);
+}
+
+// Returns the number of active label rows.
+unsigned int cDatabaseTableManager::CountLabelRows() const
+{
+    return mLabelRows->mCount;
+}
+
+// Clears the label store and its active count.
+void cDatabaseTableManager::ClearLabelRows()
+{
+    fn_805A06A4(mLabelRows);
+}
+
+// Returns the active count in the link store.
+unsigned int cDatabaseTableManager::CountLinkRows() const
+{
+    return mLinkRows->mLinkCount;
+}
+
+// Clears the link store and both of its companion lists.
+void cDatabaseTableManager::ClearLinkRows()
+{
+    fn_8059A580(mLinkRows);
+}
+
+// Copies a valid row's header into the caller's two words and tag.
+void cDatabaseTableManager::CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
+                                               unsigned int* secondWord, unsigned short* tag) const
+{
+    fn_8059A16C(mLinkRows, row, firstWord, secondWord, tag);
+}
+
+// Returns the value count for the selected section of a link row.
+unsigned int cDatabaseTableManager::CountLinkRowSectionValues(unsigned int row, unsigned int section) const
+{
+    return fn_8059A0C8(mLinkRows, row, section);
+}
+
+// Reads a section value, returning zero for an absent row or value.
+unsigned int cDatabaseTableManager::GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned int index) const
+{
+    return fn_8059A108(mLinkRows, row, section, index);
+}
+
+// Returns the row's zero-extended tag.
+unsigned int cDatabaseTableManager::GetLinkRowTag(unsigned int row) const
+{
+    return fn_8059A14C(mLinkRows, row);
+}
+
+// Appends a link row, copying the supplied record when present.
+unsigned int cDatabaseTableManager::AppendLinkRow(const DatabaseLinkRow* row)
+{
+    return fn_8059A1DC(mLinkRows, row);
+}
+
+// Returns the active count in the first companion link list.
+unsigned int cDatabaseTableManager::CountFirstLinkListRows() const
+{
+    return mLinkRows->mFirstListCount;
+}
+
+// Reads the first word in the selected first-list entry.
+unsigned int cDatabaseTableManager::GetFirstLinkListRowFirstWord(unsigned int row) const
+{
+    return fn_8059A360(mLinkRows, row);
+}
+
+// Reads the second word in the selected first-list entry.
+unsigned int cDatabaseTableManager::GetFirstLinkListRowSecondWord(unsigned int row) const
+{
+    return fn_8059A384(mLinkRows, row);
+}
+
+// Reads the zero-extended tag in the selected first-list entry.
+unsigned int cDatabaseTableManager::GetFirstLinkListRowTag(unsigned int row) const
+{
+    return fn_8059A3A8(mLinkRows, row);
+}
+
+// Appends two words and a tag to the bounded first list.
+unsigned int cDatabaseTableManager::AppendFirstLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
+{
+    return fn_8059A40C(mLinkRows, firstWord, secondWord, tag);
+}
+
+// Returns the active count in the second companion link list.
+unsigned int cDatabaseTableManager::CountSecondLinkListRows() const
+{
+    return mLinkRows->mSecondListCount;
+}
+
+// Reads the first word in the selected second-list entry.
+unsigned int cDatabaseTableManager::GetSecondLinkListRowFirstWord(unsigned int row) const
+{
+    return fn_8059A490(mLinkRows, row);
+}
+
+// Reads the second word in the selected second-list entry.
+unsigned int cDatabaseTableManager::GetSecondLinkListRowSecondWord(unsigned int row) const
+{
+    return fn_8059A4B4(mLinkRows, row);
+}
+
+// Reads the zero-extended tag in the selected second-list entry.
+unsigned int cDatabaseTableManager::GetSecondLinkListRowTag(unsigned int row) const
+{
+    return fn_8059A4D8(mLinkRows, row);
+}
+
+// Appends two words and a tag to the bounded second list.
+unsigned int cDatabaseTableManager::AppendSecondLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
+{
+    return fn_8059A4FC(mLinkRows, firstWord, secondWord, tag);
+}
+
+// Copies a record into the compact-row store and returns the selected index.
+int cDatabaseTableManager::AppendCompactRow(const DatabaseCompactRow* row)
+{
+    return fn_8052DEE8(mCompactRows, row);
+}
+
+// Removes a valid compact-row index and closes the gap.
+void cDatabaseTableManager::RemoveCompactRow(unsigned int row)
+{
+    fn_8052DFDC(mCompactRows, row);
+}
+
+// Returns the active count in the compact-row store.
+unsigned int cDatabaseTableManager::CountCompactRows() const
+{
+    return mCompactRows->mCount;
+}
+
+// Returns a compact row by index, with null for an absent row.
+DatabaseCompactRow* cDatabaseTableManager::GetCompactRow(unsigned int row) const
+{
+    return mCompactRows->GetRow(row);
+}
+
+// Clears the compact rows and resets their count.
+void cDatabaseTableManager::ClearCompactRows()
+{
+    fn_8052DE9C(mCompactRows);
 }

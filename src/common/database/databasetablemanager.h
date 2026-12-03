@@ -5,6 +5,11 @@ class cDatabaseIndex;
 class cHashTable;
 struct DatabaseStoredRow;
 struct DatabaseStoredRows;
+struct DatabaseLabelRows;
+struct DatabaseLinkRow;
+struct DatabaseLinkStore;
+struct DatabaseCompactRow;
+struct DatabaseCompactRows;
 
 // In progress. Only the descriptor prefix is used by these queries.
 struct DatabaseTableDescriptor {
@@ -72,6 +77,34 @@ public:
     void WriteTable4IntByKey(int field, unsigned int key, int value);
     void WriteTable4IntByRow(int field, unsigned int row, int value);
 
+    int ReadAuxiliaryIntByRow(int field, unsigned int row) const;
+    char* ReadAuxiliaryTextByRow(int field, unsigned int row, char* output) const;
+    void WriteAuxiliaryIntByRow(int field, unsigned int row, int value);
+    int ReadExtendedIntByKey(int field, unsigned int key) const;
+    float ReadExtendedFloatByKey(int field, unsigned int key) const;
+    void WriteExtendedIntByKey(int field, unsigned int key, int value);
+    int ReadExtendedIntByRow(int field, unsigned int row) const;
+    void WriteExtendedIntByRow(int field, unsigned int row, int value);
+    int GetAuxiliarySecondaryFieldMaximum(int field) const;
+    int GetAuxiliarySecondaryFieldMinimum(int field) const;
+    int ReadAuxiliaryTailIntByKey(int field, unsigned int key) const;
+    float ReadAuxiliaryTailFloatByKey(int field, unsigned int key) const;
+    void WriteAuxiliaryTailIntByKey(int field, unsigned int key, int value);
+    int ReadAuxiliaryTailIntByRow(int field, unsigned int row) const;
+    void WriteAuxiliaryTailIntByRow(int field, unsigned int row, int value);
+    int ReadExtendedTailIntByKey(int field, unsigned int key) const;
+    float ReadExtendedTailFloatByKey(int field, unsigned int key) const;
+    void WriteExtendedTailIntByKey(int field, unsigned int key, int value);
+    int ReadExtendedTailIntByRow(int field, unsigned int row) const;
+    void WriteExtendedTailIntByRow(int field, unsigned int row, int value);
+    int ReadLookupIntByKey(int field, unsigned int key) const;
+    void WriteLookupIntByKey(int field, unsigned int key, int value);
+    char* ReadLookupTextByRow(int field, unsigned int row, char* output) const;
+    int ReadManagerIntByRow(int field, unsigned int row) const;
+    char* ReadLookupTextByKey(int field, unsigned int key, char* output) const;
+    void WriteAuxiliaryTextByKey(int field, unsigned int key, const char* text);
+    unsigned short* ReadAuxiliaryWideTextByKey(int field, unsigned int key, unsigned short* output) const;
+
     void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
     void SetRowLabel(unsigned int row, const unsigned short* text);
     DatabaseStoredRow* GetRow(unsigned int row) const;
@@ -109,6 +142,37 @@ public:
     void MarkStoredRowDirty(unsigned int row);
     unsigned int GetStoredRowCount() const;
 
+    int StoreRowLabelAndWord(const unsigned short* text, unsigned int word);
+    void CopyLabelRowText(unsigned int row, unsigned short* text, unsigned int capacity) const;
+    unsigned int GetLabelRowWord(unsigned int row) const;
+    void SetLabelRowWord(unsigned int row, unsigned int word);
+    int AppendLabelRow(const unsigned short* text);
+    unsigned int CountLabelRows() const;
+    void ClearLabelRows();
+    unsigned int CountLinkRows() const;
+    void ClearLinkRows();
+    void CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
+                           unsigned int* secondWord, unsigned short* tag) const;
+    unsigned int CountLinkRowSectionValues(unsigned int row, unsigned int section) const;
+    unsigned int GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned int index) const;
+    unsigned int GetLinkRowTag(unsigned int row) const;
+    unsigned int AppendLinkRow(const DatabaseLinkRow* row);
+    unsigned int CountFirstLinkListRows() const;
+    unsigned int GetFirstLinkListRowFirstWord(unsigned int row) const;
+    unsigned int GetFirstLinkListRowSecondWord(unsigned int row) const;
+    unsigned int GetFirstLinkListRowTag(unsigned int row) const;
+    unsigned int AppendFirstLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+    unsigned int CountSecondLinkListRows() const;
+    unsigned int GetSecondLinkListRowFirstWord(unsigned int row) const;
+    unsigned int GetSecondLinkListRowSecondWord(unsigned int row) const;
+    unsigned int GetSecondLinkListRowTag(unsigned int row) const;
+    unsigned int AppendSecondLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+    int AppendCompactRow(const DatabaseCompactRow* row);
+    void RemoveCompactRow(unsigned int row);
+    unsigned int CountCompactRows() const;
+    DatabaseCompactRow* GetCompactRow(unsigned int row) const;
+    void ClearCompactRows();
+
 private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -123,9 +187,13 @@ private:
     unsigned int GetTable3RowKey(int row) const;
     unsigned int GetTable4RowKey(int row) const;
 
-    char mUnknown000[8]; // Unresolved leading fields before the row storage pointer.
+    char mUnknown000[4];                  // Unresolved word before the label store.
+    DatabaseLabelRows* mLabelRows;        // 0x04
     DatabaseStoredRows* mRows;
-    char mUnknown00C[0x40]; // Unresolved fields before the lookup descriptor.
+    char mUnknown00C[0x10];               // Unresolved fields before the link store.
+    DatabaseLinkStore* mLinkRows;         // 0x1C
+    DatabaseCompactRows* mCompactRows; // 0x20
+    char mUnknown024[0x28];               // Unresolved fields before the lookup descriptor.
     DatabaseTableDescriptor mKeyLookupTable;
     char mUnknown058[0x14]; // Unresolved fields before the first counted table.
     DatabaseTableDescriptor mTable0;
@@ -151,8 +219,13 @@ private:
     DatabaseTableDescriptor mTable4Storage;
     char mUnknown178[0x4]; // Unresolved descriptor state.
     DatabaseTableDescriptor mAuxiliaryTable;
-    char mUnknown188[0x38]; // Unresolved descriptor state.
+    char mUnknown188[4]; // Unresolved word before the secondary auxiliary index.
+    cDatabaseIndex* mAuxiliarySecondaryIndex;
+    char mUnknown190[0x2C]; // Unmodeled auxiliary descriptor members before the last index.
+    cDatabaseIndex* mAuxiliaryTailIndex;
     DatabaseTableDescriptor mExtendedTable;
+    char mUnknown1CC[0x18]; // Unmodeled extended descriptor members before its last index.
+    cDatabaseIndex* mExtendedTailIndex;
 };
 
 #endif

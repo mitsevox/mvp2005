@@ -22,4 +22,54 @@ struct DatabaseStoredRows {
     }
 };
 
+// In progress. Only the word alongside the stored 16-bit label is exposed here.
+struct DatabaseLabelRow {
+    char mUnknown00[0x18]; // The linked label operations own the leading storage.
+    unsigned int mWord;   // 0x18
+    char mUnknown1C[4];   // The native vtable pointer stays opaque in this row view.
+};
+
+// The sixteen fixed-size label rows begin after the active count.
+struct DatabaseLabelRows {
+    unsigned int mCount;
+    DatabaseLabelRow mRows[16];
+
+    DatabaseLabelRow* GetRow(unsigned int index)
+    {
+        if (index < mCount)
+            return mRows + index;
+        return 0;
+    }
+};
+
+struct DatabaseLinkRow;
+
+// In progress. The count view ends before the native vtable pointer at +0x804.
+struct DatabaseLinkStore {
+    char mUnknown000[0x528];        // Linked code owns the 30 primary rows.
+    unsigned int mLinkCount;       // 0x528
+    char mUnknown52C[0x168];        // Linked code owns the first companion list.
+    unsigned int mFirstListCount;  // 0x694
+    char mUnknown698[0x168];        // Linked code owns the second companion list.
+    unsigned int mSecondListCount; // 0x800
+};
+
+// In progress. The linked operations manage five payload words and the native vtable pointer.
+struct DatabaseCompactRow {
+    unsigned int mWords[6]; // +0x14 is the native vtable pointer. Payload fields stay opaque.
+};
+
+// The thirty-two compact rows begin after the active count.
+struct DatabaseCompactRows {
+    unsigned int mCount;
+    DatabaseCompactRow mRows[32];
+
+    DatabaseCompactRow* GetRow(unsigned int index)
+    {
+        if (index < mCount)
+            return mRows + index;
+        return 0;
+    }
+};
+
 #endif
