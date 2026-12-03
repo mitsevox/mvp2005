@@ -33,6 +33,8 @@ struct ArchiveMemoryClass {
 extern "C" ArchiveMemoryClass* GetArchiveMemoryClass();
 extern "C" int GetArchiveMemoryClassId(const ArchiveMemoryClass* holder);
 
+extern "C" int GetPlatformPollingGate();
+
 // The existing polling ABI takes two unused argument words.
 extern "C" int PollPlatformResetAndDrive(int, int);
 
