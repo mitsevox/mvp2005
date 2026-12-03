@@ -417,7 +417,36 @@ void cRunnerAIPrivate::ClearRunnerList() {
 
 // Reinitializes the runners occupying bases in the scene.
 void cRunnerAIPrivate::ResetRunnersOnBase() {
-    Unk8025E804();
+    RestoreRunnersFromRoster();
+}
+
+// Restores each occupied base from the batting club's recorded runners.
+void cRunnerAIPrivate::RestoreRunnersFromRoster() {
+    for (int base = 0; base < 3; ++base) {
+        int rosterIndex = fn_80081CF8(mScene->mUnk6F8->mRoster, base)->mRosterIndex;
+        if (rosterIndex == 0xFF)
+            continue;
+        int side = 0;
+        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+            side = 1;
+        cPlayer* runner = mScene->GetRosterPlayer(side, rosterIndex);
+        if (!runner)
+            continue;
+
+        int slot = base + 10;
+        bool changedSlot = runner->mSlot != slot;
+        mScene->AssignPlayerSlot(runner, slot);
+        int currentBase = Unk8014E310(runner->mSlot);
+        currentBase = currentBase > 2 ? 2 : currentBase < 0 ? 0 : currentBase;
+
+        cPlayerPart58C& movement = *runner;
+        movement.SaveCurrentBase(false);
+        fn_802553BC(&movement, false);
+        movement.mInt30 = currentBase;
+        movement.mFlag04_3 = 0;
+        SetRunnerTargetBaseAndNotify(&movement, currentBase, 0);
+        ResetRunnerOnBase(runner, changedSlot);
+    }
 }
 
 // Records a code for this runner during the play.

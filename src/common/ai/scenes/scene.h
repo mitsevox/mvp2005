@@ -100,6 +100,13 @@ struct cSceneRoster {
     char mPad1D04[0xA0];        // 0x1D04 remaining roster data is unmodeled
 };
 
+// One base's saved runner record. In progress: only the roster-index prefix is declared.
+struct cSceneBaseRunnerRecord {
+    unsigned char mRosterIndex; // 0x00 index on the batting side, or 0xFF for a vacant base
+};
+
+extern "C" cSceneBaseRunnerRecord* fn_80081CF8(cSceneRoster* roster, int base);
+
 // The scene's options. In progress: only the settings read by AI are modeled.
 // The name describes the object allocated by the scene's setup data.
 struct SceneGameOptions {
