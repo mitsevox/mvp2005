@@ -276,6 +276,8 @@ public:
     virtual int GetFieldMaximum(int field);
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -939,27 +941,6 @@ struct DatabaseRecordBuffer {
     unsigned int mUnknown14;
     char mUnknown18[4];
     char mBytes[128];
-};
-
-// In progress. Storage view of the payload descriptor's row consumers.
-struct DatabasePayloadDescriptorView : DatabaseIndexedDescriptorView {
-    cDatabaseIndex* mSecondaryIndex;
-    DatabasePayloadStore* mPayloadStore;
-};
-
-// In progress. Storage view of the lookup descriptor's parallel row stores.
-struct DatabaseLookupDescriptorView : DatabaseIndexedDescriptorView {
-    DatabaseIndexedRowStore* mIndexedRows;
-    cDatabaseIndex* mPairIndexes[2];
-    cDatabaseIndex* mTailIndex;
-};
-
-// In progress. Storage view of the auxiliary descriptor's index groups.
-struct DatabaseAuxiliaryDescriptorView : DatabaseIndexedDescriptorView {
-    cDatabaseIndex* mSecondaryIndexes[2];
-    cDatabaseTableManager::IndexGroup mGroups[2];
-    cDatabaseIndex* mSlots[5];
-    cDatabaseIndex* mTailIndex;
 };
 
 
