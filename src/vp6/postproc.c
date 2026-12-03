@@ -4,8 +4,6 @@
 #include <math.h>
 #include <string.h>
 
-extern const int *lbl_806EF448;
-extern const int *lbl_806EF44C;
 extern const int *lbl_806EF450;
 extern int lbl_8069C6A8[64];
 extern const int lbl_8062457C[64];

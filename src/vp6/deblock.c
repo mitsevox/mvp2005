@@ -26,3 +26,54 @@ void SetupDeblocker(POSTPROC_INSTANCE *postProc)
     else
         postProc->deblockBounds = lbl_806EF3F4(postProc, lbl_806EF454[postProc->frameQIndex]);
 }
+
+// Reset per-frame variances and select the filter used by the stream version.
+void DeblockFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsigned char *dest)
+{
+    memset(postProc->variances, 0, postProc->fragmentCount * sizeof(*postProc->variances));
+    if (postProc->version > 1)
+        SetupDeblocker(postProc);
+
+    if (postProc->version > 4) {
+        DeblockPlaneNew(postProc, postProc->yPitch, 0, postProc->horizontalFragments,
+            postProc->verticalFragments, source + postProc->yOffset, dest + postProc->yOffset,
+            lbl_806EF448);
+        DeblockPlaneNew(postProc, postProc->uvPitch, 0, postProc->horizontalFragments / 2,
+            postProc->verticalFragments / 2, source + postProc->uOffset, dest + postProc->uOffset,
+            lbl_806EF44C);
+        DeblockPlaneNew(postProc, postProc->uvPitch, 0, postProc->horizontalFragments / 2,
+            postProc->verticalFragments / 2, source + postProc->vOffset, dest + postProc->vOffset,
+            lbl_806EF44C);
+    } else {
+        DeblockPlane(postProc, source, dest, 0);
+        DeblockPlane(postProc, source, dest, 1);
+        DeblockPlane(postProc, source, dest, 2);
+    }
+}
+
+// Filter alternate luma rows as separate fields while retaining separate chroma planes.
+void DeblockFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+                            unsigned char *dest)
+{
+    int *variances;
+
+    SetupDeblocker(postProc);
+    variances = postProc->variances;
+    memset(variances, 0, postProc->fragmentCount * sizeof(*variances));
+
+    DeblockPlaneNew(postProc, postProc->yPitch * 2, 0, postProc->horizontalFragments,
+        postProc->verticalFragments / 2, source + postProc->yOffset, dest + postProc->yOffset,
+        lbl_806EF448);
+    postProc->variances += postProc->horizontalFragments * postProc->verticalFragments / 2;
+    DeblockPlaneNew(postProc, postProc->yPitch * 2, 0, postProc->horizontalFragments,
+        postProc->verticalFragments / 2, source + (postProc->yOffset + postProc->yPitch),
+        dest + (postProc->yOffset + postProc->yPitch), lbl_806EF448);
+
+    postProc->variances = variances;
+    DeblockPlaneNew(postProc, postProc->uvPitch, postProc->yFragmentCount,
+        postProc->horizontalFragments / 2, postProc->verticalFragments / 2,
+        source + postProc->uOffset, dest + postProc->uOffset, lbl_806EF44C);
+    DeblockPlaneNew(postProc, postProc->uvPitch, postProc->yFragmentCount + postProc->uvFragmentCount,
+        postProc->horizontalFragments / 2, postProc->verticalFragments / 2,
+        source + postProc->vOffset, dest + postProc->vOffset, lbl_806EF44C);
+}
