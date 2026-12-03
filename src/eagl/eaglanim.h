@@ -254,6 +254,14 @@ private:
 class FnCompoundChannel : public FnAnimWithMap {
 public:
     virtual ~FnCompoundChannel();
+    virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data);
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
+    virtual bool EvalVel2D(float time, float* velocity);
+    virtual bool EvalState(float time, State* state);
+    virtual bool EvalPhase(float time, PhaseValue& phase);
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool FindTime(const StateTest& test, float time, float& match);
     virtual int GetDimension() const;
     virtual bool GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);

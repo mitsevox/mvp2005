@@ -414,6 +414,150 @@ bool FnKeyLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, 
     return true;
 }
 
+// Dispatches events from every child track over the playback interval.
+bool FnCompoundChannel::EvalEvent(float previousTime, float time, EventHandler** handlers, void* data) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        previousTime *= (int)mFramesPerSecond;
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalEvent(previousTime, time, handlers, data);
+    }
+    return found;
+}
+
+// Collects scale, rotation and translation samples from all compound channels.
+bool FnCompoundChannel::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalSQT(time, pose, mask);
+    }
+    return found;
+}
+
+// Collects palette-pose samples from all compound channels.
+bool FnCompoundChannel::EvalPose(float time, const PosePaletteBank* palette, float* pose) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalPose(time, palette, pose);
+    }
+    return found;
+}
+
+// Collects planar motion samples from the compound tracks.
+bool FnCompoundChannel::EvalVel2D(float time, float* velocity) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalVel2D(time, velocity);
+    }
+    return found;
+}
+
+// Collects keyed state samples with the compound track’s playback timing.
+bool FnCompoundChannel::EvalState(float time, State* state) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalState(time, state);
+    }
+    return found;
+}
+
+// Samples every child track over the compound playback interval.
+void FnCompoundChannel::Eval(float previousTime, float time, float* values) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        previousTime *= (int)mFramesPerSecond;
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        mChildren[i]->Eval(previousTime, time, values);
+    }
+}
+
+// Returns the first matching child time in the caller’s playback units.
+bool FnCompoundChannel::FindTime(const StateTest& test, float time, float& match) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        if (mChildren[i]->FindTime(test, time, match)) {
+            if (mUseFPS) {
+                match /= (int)mFramesPerSecond;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// Combines phase samples from the compound children.
+bool FnCompoundChannel::EvalPhase(float time, PhaseValue& phase) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalPhase(time, phase);
+    }
+    return found;
+}
+
 // A base channel has no sample components.
 int FnAnim::GetDimension() const {
     return 0;
