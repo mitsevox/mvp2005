@@ -16,99 +16,6 @@ class Geom;
 struct GeomFileHeader;
 struct TextureSetSource;
 
-// In progress. The slot searches establish the three array bases and strides.
-// The original virtual table is retained separately.
-class cAssetManager {
-public:
-    void LoadStadiumLightingIndex();
-
-    bool LoadAnimationBank(char* name);
-    bool ReleaseAnimationBank(char* name);
-    bool HasLoadedAnimation(unsigned int hash);
-    float GetAnimationDuration(unsigned int hash);
-    bool LoadAnimationBankList();
-
-    int FindFreeShapeSlot();
-    int FindFreeResourceSlot();
-    int FindFreeShapeWorkspaceSlot();
-    void SetShapeCoordinates(const char* name, const COORD4* coordinates);
-
-    void PrimeArchiveRecord(const char* name, int load);
-    void AllocateArchiveBuffers();
-    void ClearArchiveCache();
-    void StampArchiveGroup(int entry, int stamp);
-    void MountModelArchives();
-    void MountMiscModelArchive();
-    void MountFontArchive();
-    void UnmountModelArchives();
-    void UnmountMiscModelArchive();
-    void UnmountFontArchive();
-    bool FindTrackedAnimationBank(const char* name, int& index);
-    void RetainTrackedAnimationBank(char* name);
-    void ReleaseTrackedAnimationBank(char* name);
-    void ReleaseAllTrackedAnimationBanks();
-    void ClearReservedFontSlot();
-    void ReleaseOwnedFonts();
-
-    float QueryAnimationDuration(unsigned int hash);
-    void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
-    bool AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
-                                  EAGLAnim::FnAnim** auxiliary);
-    int GetHatNodeIndex();
-    int GetHeadNodeIndex();
-    int GetNeckNodeIndex();
-    int GetLeftEyeNodeIndex();
-    int GetRightEyeNodeIndex();
-    int GetHipsNodeIndex();
-    int GetTrajectoryNodeIndex();
-    int GetChooserRecordIndex();
-    int Unk802CB768();
-    int Unk802CB778();
-    int GetRightThumbNodeIndex();
-    int Unk802CB790();
-    int GetLeftThumbNodeIndex();
-    int Unk802CB7A8();
-
-private:
-    bool AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
-                                   EAGLAnim::FnAnim** auxiliary);
-    void ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
-
-    struct TrackedAnimationBank {
-        int mReferences;
-        char mName[32];
-    };
-
-    struct ShapeEntry {
-        SHAPE* mShape;
-        char mUnknown04[0x8]; // Unmodeled fields before the coordinates.
-        COORD4 mCoordinates;
-    };
-
-    char mUnknown0000[0x3B08]; // Original vptr and unmodeled fields before the bank status.
-    int mBankListLoaded;
-    char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
-    cHashTable mAnimationIndex;
-    char mUnknown3B90[0x1C]; // Unknown fields before the retained banks.
-    TrackedAnimationBank mTrackedBanks[32];
-    ShapeEntry mShapes[1475];
-    void* mResources[150];
-    void* mShapeWorkspace[1450];
-    cHashTable mShapeIndex;
-    cHashTable mResourceIndex;
-    ResourceArchiveCache mArchiveCache; // 0xFAB0
-    char mUnknown11E08[8]; // Unmodeled fields before the font buffers.
-    void* mFontBuffers[30];
-    FONT* mFonts[30];
-    char mUnknown11F00[0x6804]; // Unmodeled fields before the mounted archive handles.
-    HANDLE_def* mModelArchive;
-    HANDLE_def* mHeadArchive;
-    HANDLE_def* mFontArchive;
-    HANDLE_def* mMiscModelArchive;
-};
-
-extern cAssetManager* lbl_8061E978;
-
 // In progress. The indexed pool queries identify two 0x1C-byte regions.
 class cResourceMemoryPools {
 public:
@@ -381,5 +288,107 @@ private:
     Entry mEntries[38];
     void* mSkeleton;
 };
+
+// In progress. The slot searches establish the three array bases and strides.
+// The original virtual table is retained separately.
+class cAssetManager {
+public:
+    void LoadStadiumLightingIndex();
+
+    void BindOverrideTextureSet(const TextureSetSource* source);
+    void BindFallbackTextureSet(int useAlternateBank);
+    void AllocateTextureCaches(int useSmallCache);
+    void ReleaseTextureCaches();
+    void ClearTextureCaches();
+
+    bool LoadAnimationBank(char* name);
+    bool ReleaseAnimationBank(char* name);
+    bool HasLoadedAnimation(unsigned int hash);
+    float GetAnimationDuration(unsigned int hash);
+    bool LoadAnimationBankList();
+
+    int FindFreeShapeSlot();
+    int FindFreeResourceSlot();
+    int FindFreeShapeWorkspaceSlot();
+    void SetShapeCoordinates(const char* name, const COORD4* coordinates);
+
+    void PrimeArchiveRecord(const char* name, int load);
+    void AllocateArchiveBuffers();
+    void ClearArchiveCache();
+    void StampArchiveGroup(int entry, int stamp);
+    void MountModelArchives();
+    void MountMiscModelArchive();
+    void MountFontArchive();
+    void UnmountModelArchives();
+    void UnmountMiscModelArchive();
+    void UnmountFontArchive();
+    bool FindTrackedAnimationBank(const char* name, int& index);
+    void RetainTrackedAnimationBank(char* name);
+    void ReleaseTrackedAnimationBank(char* name);
+    void ReleaseAllTrackedAnimationBanks();
+    void ClearReservedFontSlot();
+    void ReleaseOwnedFonts();
+
+    float QueryAnimationDuration(unsigned int hash);
+    void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
+    bool AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                  EAGLAnim::FnAnim** auxiliary);
+    int GetHatNodeIndex();
+    int GetHeadNodeIndex();
+    int GetNeckNodeIndex();
+    int GetLeftEyeNodeIndex();
+    int GetRightEyeNodeIndex();
+    int GetHipsNodeIndex();
+    int GetTrajectoryNodeIndex();
+    int GetChooserRecordIndex();
+    int Unk802CB768();
+    int Unk802CB778();
+    int GetRightThumbNodeIndex();
+    int Unk802CB790();
+    int GetLeftThumbNodeIndex();
+    int Unk802CB7A8();
+
+private:
+    bool AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                   EAGLAnim::FnAnim** auxiliary);
+    void ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
+
+    struct TrackedAnimationBank {
+        int mReferences;
+        char mName[32];
+    };
+
+    struct ShapeEntry {
+        SHAPE* mShape;
+        char mUnknown04[0x8]; // Unmodeled fields before the coordinates.
+        COORD4 mCoordinates;
+    };
+
+    char mUnknown0000[0x3B08]; // Original vptr and unmodeled fields before the bank status.
+    int mBankListLoaded;
+    char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
+    cHashTable mAnimationIndex;
+    char mUnknown3B90[0x1C]; // Unknown fields before the retained banks.
+    TrackedAnimationBank mTrackedBanks[32];
+    ShapeEntry mShapes[1475];
+    void* mResources[150];
+    void* mShapeWorkspace[1450];
+    cHashTable mShapeIndex;
+    cHashTable mResourceIndex;
+    ResourceArchiveCache mArchiveCache; // 0xFAB0
+    char mUnknown11E08[8]; // Unmodeled fields before the font buffers.
+    void* mFontBuffers[30];
+    FONT* mFonts[30];
+    char mUnknown11F00[0x78]; // Unmodeled fields before the texture cache.
+    cAssetTextureCache mTextureCache;
+    cPackedAssetCache mPackedAssetCache;
+    char mUnknown125E0[0x6124]; // Unmodeled fields before the mounted archive handles.
+    HANDLE_def* mModelArchive;
+    HANDLE_def* mHeadArchive;
+    HANDLE_def* mFontArchive;
+    HANDLE_def* mMiscModelArchive;
+};
+
+extern cAssetManager* lbl_8061E978;
 
 #endif

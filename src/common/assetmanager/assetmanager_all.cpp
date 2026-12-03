@@ -69,6 +69,39 @@ void cAssetManager::LoadStadiumLightingIndex()
     fn_802ACE20(this, entries, length);
 }
 
+// Applies a source override to the resident texture cache.
+void cAssetManager::BindOverrideTextureSet(const TextureSetSource* source)
+{
+    mTextureCache.BindOverrideSet(source);
+}
+
+// Selects the resident cache's fallback texture bank.
+void cAssetManager::BindFallbackTextureSet(int useAlternateBank)
+{
+    mTextureCache.BindFallbackSet(useAlternateBank);
+}
+
+// Reserves texture records and the packed working buffers for the selected capacity.
+void cAssetManager::AllocateTextureCaches(int useSmallCache)
+{
+    mTextureCache.AllocateCacheRecords(35);
+    mPackedAssetCache.AllocateBuffers(useSmallCache);
+}
+
+// Releases the packed working buffers before dropping the texture records.
+void cAssetManager::ReleaseTextureCaches()
+{
+    mPackedAssetCache.ReleaseBuffers();
+    mTextureCache.ReleaseCacheRecords();
+}
+
+// Invalidates packed assets and the texture lookup keys.
+void cAssetManager::ClearTextureCaches()
+{
+    mPackedAssetCache.ResetCachedResources();
+    mTextureCache.ClearRecordKeys();
+}
+
 // Registered animations may still await a loaded handle.
 bool cAssetManager::HasLoadedAnimation(unsigned int hash)
 {
