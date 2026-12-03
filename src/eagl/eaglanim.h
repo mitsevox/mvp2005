@@ -161,7 +161,7 @@ public:
     virtual bool EvalPhase(float time, PhaseValue& phase);
     virtual bool EvalVel2D(float time, float* velocity);
     virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data);
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
     virtual bool EvalState(float time, State* state);
     virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
     virtual bool FindTime(const StateTest& test, float time, float& match);
@@ -269,7 +269,7 @@ class FnCompoundChannel : public FnAnimWithMap {
 public:
     virtual ~FnCompoundChannel();
     virtual void UseFPS(bool enabled);
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
     virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data);
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
@@ -405,6 +405,15 @@ public:
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
     unsigned short mNumBoneOffsets;
+    struct ChannelParameters {
+        float mBase[3];
+        float mRange[3];
+        unsigned short mBias[3];
+        unsigned short mDelta[3];
+    };
+
+    char mPad10[4]; // Unmodeled map metadata before the packed channel records.
+    ChannelParameters mChannelParameters[1];
 };
 
 // Sparse frame index data for playback timing. In progress.
@@ -414,6 +423,15 @@ public:
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
     unsigned short mNumBoneOffsets;
+    struct ChannelParameters {
+        float mBase;
+        float mRange;
+        unsigned short mBias;
+        unsigned short mDelta;
+    };
+
+    char mPad10[4]; // Unmodeled map metadata before the packed channel records.
+    ChannelParameters mChannelParameters[1];
 };
 
 // Encoded channel metadata. In progress: sampling uses the leading channel count.
@@ -474,7 +492,7 @@ public:
     FnDeltaF3();
     virtual ~FnDeltaF3();
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
 
     static void operator delete(void* pointer, unsigned int size) {
         EAGLInternal::EAGLFree(pointer, size);
@@ -486,6 +504,14 @@ public:
     virtual bool EvalVel2D(float time, float* velocity);
 
 private:
+    struct DecodeParameters {
+        float mBase[3];
+        float mAbsoluteStep[3];
+        float mBias[3];
+        float mDeltaStep[3];
+    };
+
+    void InitBuffersAsRequired();
     int mCachedFrame;
     void* mSampleBuffer;
     void* mCurrentSamples;
@@ -493,7 +519,7 @@ private:
     void* mNextSampleBuffer;
     void* mNextSamples;
     char mPad28[4]; // Playback state outside construction and destruction.
-    void* mDecodeTable;
+    DecodeParameters* mDecodeTable;
 };
 
 // In progress. Shared prefix of the quaternion delta player.
@@ -529,7 +555,7 @@ public:
     FnDeltaF1();
     virtual ~FnDeltaF1();
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
 
     static void operator delete(void* pointer, unsigned int size) {
         EAGLInternal::EAGLFree(pointer, size);
@@ -541,6 +567,14 @@ public:
     virtual bool EvalVel2D(float time, float* velocity);
 
 private:
+    struct DecodeParameters {
+        float mBase;
+        float mAbsoluteStep;
+        float mBias;
+        float mDeltaStep;
+    };
+
+    void InitBuffersAsRequired();
     int mCachedFrame;
     void* mSampleBuffer;
     void* mCurrentSamples;
@@ -548,7 +582,7 @@ private:
     void* mNextSampleBuffer;
     void* mNextSamples;
     char mPad28[4]; // Playback state outside construction and destruction.
-    void* mDecodeTable;
+    DecodeParameters* mDecodeTable;
 };
 
 // In progress. Shared prefix of the single-quaternion delta player.
@@ -609,6 +643,7 @@ public:
 class FnKeyQuatChan : public FnKeyDeltaChan {
 public:
     virtual ~FnKeyQuatChan();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
 };
 
@@ -635,8 +670,16 @@ private:
 class FnDeltaLerpChan : public FnDeltaChan {
 public:
     virtual ~FnDeltaLerpChan();
+    virtual bool EvalAtTime(float time, float* values);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual bool EvalVel2D(float time, float* velocity);
+};
+
+// In progress. Quaternion playback shares the mapped delta player prefix.
+class FnDeltaQuatChan : public FnDeltaChan {
+public:
+    virtual ~FnDeltaQuatChan();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
 };
 
 // In progress. Shared prefix of the run-cycle blender.
@@ -647,12 +690,17 @@ public:
     virtual bool EvalPhase(float time, PhaseValue& phase);
     float GetCycleDuration() const;
     void ComputeStartRootQ(COORD4& root) const;
+    void ComputeEndRootQ(COORD4& root) const;
 
 private:
     int CountCycles(float time, float start, float end) const;
     void ComputeRootQ(float start, float end, COORD4& root) const;
 
-    char mPad0C[0x3C]; // Other run blend tracks and playback state.
+    char mPad0C[4]; // Other run blend tracks.
+    const PhaseChannel** mPhaseTracks;
+    char mPad14[0x1C]; // Other playback state.
+    int mTrackIndex;
+    char mPad34[0x14]; // State before the blended cycle duration.
     float mCycleDuration;
 };
 
@@ -675,7 +723,14 @@ public:
     static void operator delete(void* pointer, unsigned int size);
 
 private:
-    char mPad0C[0x20]; // Event playback state outside the destructor.
+    FnAnim* mFirst;
+    FnAnim* mSecond;
+    float mFirstStart;
+    float mSecondStart;
+    float mTransitionBegin;
+    float mTransitionEnd;
+    char mPad24[4]; // State outside event dispatch.
+    int mMode;
 };
 
 } // namespace EAGLAnim

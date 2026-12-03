@@ -147,6 +147,7 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Parse(const char* text, int size);
+    virtual void CopyOwnedDataTo(cTunables* destination);
 
     static const char* GetTypeName();
     static cState* Find(unsigned int nameHash);

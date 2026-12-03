@@ -415,10 +415,58 @@ bool FnDeltaLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first
     return true;
 }
 
+// Collects the bones animated by the four-component delta channels.
+bool FnDeltaQuatChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaPlaybackMap* channel = (const DeltaPlaybackMap*)mMap;
+    for (int i = channel->mData->mNumChannels / 4 - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
 // Collects the bones animated by the interpolated key channels.
 bool FnKeyLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
     const KeyDeltaMap* channel = (const KeyDeltaMap*)mMap;
     for (int i = channel->mData->mNumChannels - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the four-component keyed channels.
+bool FnKeyQuatChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const KeyDeltaMap* channel = (const KeyDeltaMap*)mMap;
+    for (int i = channel->mData->mNumChannels / 4 - 1; i >= 0; --i) {
         unsigned short bone = channel->mBoneOffsets[i] / 12;
         if (mask->IsBoneSet(bone)) {
             continue;
@@ -493,6 +541,25 @@ bool FnCompoundChannel::EvalPose(float time, const PosePaletteBank* palette, flo
     }
     for (int i = channel->mNumChildren - 1; i >= 0; --i) {
         found |= mChildren[i]->EvalPose(time, palette, pose);
+    }
+    return found;
+}
+
+// Accumulates the single-time sample results from every child.
+bool FnCompoundChannel::EvalAtTime(float time, float* values) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalAtTime(time, values);
     }
     return found;
 }
@@ -623,6 +690,11 @@ bool FnAnim::EvalVel2D(float, float*) {
 
 // The base channel dispatches no animation events over the interval.
 bool FnAnim::EvalEvent(float, float, EventHandler**, void*) {
+    return false;
+}
+
+// The base channel leaves the single-time sample output untouched.
+bool FnAnim::EvalAtTime(float, float*) {
     return false;
 }
 
@@ -843,6 +915,12 @@ void FnDeltaF3::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
 }
 
+// Passes the same time to both ends of the three-component sample interval.
+bool FnDeltaF3::EvalAtTime(float time, float* values) {
+    Eval(time, time, values);
+    return true;
+}
+
 // Supplies planar velocity by sampling the delta track at one time.
 bool FnDeltaF3::EvalVel2D(float time, float* velocity) {
     Eval(time, time, velocity);
@@ -863,6 +941,12 @@ void FnDeltaF1::SetAnimMemoryMap(AnimMemoryMap* map) {
 // Samples the single-component delta track at the interval endpoint.
 void FnDeltaF1::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
+}
+
+// Passes the same time to both ends of the single-component sample interval.
+bool FnDeltaF1::EvalAtTime(float time, float* values) {
+    Eval(time, time, values);
+    return true;
 }
 
 // The single-component velocity track is sampled at one time.
@@ -886,6 +970,12 @@ void FnKeyQuatChan::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
 }
 
+// Samples the interpolated delta track over a zero-length interval.
+bool FnDeltaLerpChan::EvalAtTime(float time, float* values) {
+    Eval(time, time, values);
+    return true;
+}
+
 // Supplies planar velocity from a single point on the interpolated track.
 bool FnDeltaLerpChan::EvalVel2D(float time, float* velocity) {
     Eval(time, time, velocity);
@@ -900,6 +990,28 @@ void FnRunBlender::Eval(float, float time, float* values) {
 // Samples the complete blended turn pose at the interval endpoint.
 void FnTurnBlender::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
+}
+
+// Dispatches the interval to the active event tracks in their local time.
+void FnEventBlender::Eval(float previousTime, float time, float* values) {
+    if (time <= mTransitionBegin) {
+        mFirst->Eval(previousTime - mFirstStart, time - mFirstStart, values);
+    } else if (time >= mTransitionEnd) {
+        mSecond->Eval(previousTime - mSecondStart, time - mSecondStart, values);
+    } else {
+        switch (mMode) {
+        case 0:
+            mFirst->Eval(previousTime - mFirstStart, time - mFirstStart, values);
+            break;
+        case 1:
+            mSecond->Eval(previousTime - mSecondStart, time - mSecondStart, values);
+            break;
+        default:
+            mFirst->Eval(previousTime - mFirstStart, time - mFirstStart, values);
+            mSecond->Eval(previousTime - mSecondStart, time - mSecondStart, values);
+            break;
+        }
+    }
 }
 
 // Releases event blender memory through the current EAGL allocator.
@@ -939,6 +1051,13 @@ float FnRunBlender::GetCycleDuration() const {
 // Samples the root rotation at the start of the run blend.
 void FnRunBlender::ComputeStartRootQ(COORD4& root) const {
     ComputeRootQ(0.0f, 0.0f, root);
+}
+
+// Samples the root rotation at the final frame of each selected track.
+void FnRunBlender::ComputeEndRootQ(COORD4& root) const {
+    const PhaseChannel* first = mPhaseTracks[mTrackIndex];
+    const PhaseChannel* second = mPhaseTracks[mTrackIndex + 1];
+    ComputeRootQ(first->mNumFrames - 1, second->mNumFrames - 1, root);
 }
 
 // Turn blends leave the caller's phase value unchanged.
@@ -1139,6 +1258,30 @@ FnAnimWithMap::~FnAnimWithMap() {
 FnEventBlender::~FnEventBlender() {
 }
 
+// Reserve both sample buffers and expand the packed channel parameters.
+void FnDeltaF3::InitBuffersAsRequired() {
+    const DeltaF3* channel = (const DeltaF3*)mMap;
+    if (channel->mNumBoneOffsets == 0) {
+        return;
+    }
+    mSampleBuffer = mCurrentSamples = lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float[4]));
+    mNextSampleBuffer = mNextSamples = lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float[4]));
+    mDecodeTable = (DecodeParameters*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(DecodeParameters));
+    const DeltaF3::ChannelParameters* input = channel->mChannelParameters;
+    for (int i = 0; i < channel->mNumBoneOffsets; ++input, ++i) {
+        for (int component = 0; component < 3; ++component) {
+            mDecodeTable[i].mBase[component] = input->mBase[component];
+            mDecodeTable[i].mAbsoluteStep[component] = input->mRange[component];
+            mDecodeTable[i].mAbsoluteStep[component] *= 1.0f / 65535.0f;
+            float bias = (int)input->mBias[component] * (1.0f / 65535.0f);
+            mDecodeTable[i].mBias[component] = (bias + bias) * input->mRange[component] - input->mRange[component];
+            float delta = (int)input->mDelta[component] * (1.0f / 65535.0f);
+            mDecodeTable[i].mDeltaStep[component] = (delta + delta) * input->mRange[component];
+            mDecodeTable[i].mDeltaStep[component] *= 1.0f / 255.0f;
+        }
+    }
+}
+
 // Starts an unbound delta player with no cached samples.
 FnDeltaF3::FnDeltaF3()
     : mCachedFrame(-1), mSampleBuffer(0), mCurrentSamples(0), mNextCachedFrame(-1),
@@ -1152,6 +1295,28 @@ FnDeltaF3::~FnDeltaF3() {
         lbl_80626DD0->FreeBlockAux(mSampleBuffer);
         lbl_80626DD0->FreeBlockAux(mNextSampleBuffer);
         lbl_80626DD0->FreeBlockAux(mDecodeTable);
+    }
+}
+
+// Reserve both sample buffers and expand the packed channel parameters.
+void FnDeltaF1::InitBuffersAsRequired() {
+    const DeltaF1* channel = (const DeltaF1*)mMap;
+    if (channel->mNumBoneOffsets == 0) {
+        return;
+    }
+    mSampleBuffer = mCurrentSamples = lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
+    mNextSampleBuffer = mNextSamples = lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(float));
+    mDecodeTable = (DecodeParameters*)lbl_80626DD0->NewBlockAux(channel->mNumBoneOffsets * sizeof(DecodeParameters));
+    const DeltaF1::ChannelParameters* input = channel->mChannelParameters;
+    for (int i = 0; i < channel->mNumBoneOffsets; ++i, ++input) {
+        mDecodeTable[i].mBase = input->mBase;
+        mDecodeTable[i].mAbsoluteStep = input->mRange;
+        mDecodeTable[i].mAbsoluteStep *= 1.0f / 65535.0f;
+        float bias = (int)input->mBias * (1.0f / 65535.0f);
+        mDecodeTable[i].mBias = (bias + bias) * input->mRange - input->mRange;
+        float delta = (int)input->mDelta * (1.0f / 65535.0f);
+        mDecodeTable[i].mDeltaStep = (delta + delta) * input->mRange;
+        mDecodeTable[i].mDeltaStep *= 1.0f / 255.0f;
     }
 }
 

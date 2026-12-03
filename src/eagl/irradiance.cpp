@@ -92,14 +92,15 @@ void Irradiance::Clear() {
 // Adds a directional light and subtracts a weaker contribution from the opposite direction.
 void Irradiance::UpdateByDirectionalLight(COORD4 direction, COORD4 colour)
 {
-    const float weight = 1.0f;
+    float weight = 1.0f;
     float x = direction.x;
     float y = direction.y;
     float z = direction.z;
     UpdateCoeffs(colour, weight, x, y, z);
-    colour.x = -colour.x / 20.0f;
-    colour.y = -colour.y / 20.0f;
-    colour.z = -colour.z / 20.0f;
-    colour.w = -colour.w / 20.0f;
+    const float attenuation = 20.0f;
+    colour.x = -colour.x / attenuation;
+    colour.y = -colour.y / attenuation;
+    colour.z = -colour.z / attenuation;
+    colour.w = -colour.w / attenuation;
     UpdateCoeffs(colour, weight, -x, -y, -z);
 }
