@@ -83,10 +83,11 @@ struct cSceneTeam {
 
 // In-progress game state introduced by the roster constructor and read by the live-play AI.
 struct cSceneRosterState {
-    char mPad0[1];               // 0x00 state before the out count is unmodeled
+    unsigned char mInning;       // 0x00 current inning, starting at zero
     unsigned char mOuts;         // 0x01 outs in the current half-inning
     unsigned char mStrikes;      // 0x02 strikes in the current plate appearance
-    char mPad3[5];               // 0x03 remaining count and state bytes are unmodeled
+    unsigned char mBalls;        // 0x03 balls in the current plate appearance
+    char mPad4[4];               // 0x04 remaining state bytes are unmodeled
     int mBattingSide;            // 0x08 selects side zero or one for the half-inning
     char mPadC[0x30];            // 0x0C remaining state records are unmodeled
 };
@@ -99,12 +100,14 @@ struct cSceneRoster {
     char mPad1D04[0xA0];        // 0x1D04 remaining roster data is unmodeled
 };
 
-// The scene's options. In progress: only the mode and game type read by AI are modeled.
+// The scene's options. In progress: only the settings read by AI are modeled.
 // The name describes the object allocated by the scene's setup data.
 struct SceneGameOptions {
     char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
     int mMode;                   // 0x0C mode compared by the live-play AI
-    char mPad10[0x21C];          // 0x10 other game settings are unmodeled
+    char mPad10[0xC];           // 0x10 settings before the inning limit are unmodeled
+    int mInningLimit;           // 0x1C number of scheduled innings
+    char mPad20[0x20C];         // 0x20 other game settings are unmodeled
     int mGameType;               // 0x22C game type selected at setup
 };
 
@@ -148,7 +151,9 @@ public:
     void EndPlay(int code);
     int GetWindupEvent();
     int GetBatterRunning();
+    int GetPitchCountIndex();
     void ClearPitcherFlag();
+    void ResetPlayEvents();
 
     // Get the two pitchers assigned to this side's bullpen, if present.
     void GetBullpenPitchers(int side, cPlayer** first, cPlayer** second);

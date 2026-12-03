@@ -7,6 +7,16 @@
 #include "common/ai/bullpen/bullpenai.h"
 
 extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
+extern "C" void fn_8017C6BC(cAIManager* manager);
+
+// Resets the pending play state and clears the field's bullpen pair during regular play.
+void cAIManager::ResetPlayEvents()
+{
+    fn_8017C6BC(this);
+    mUnk8.Reset();
+    if (mScene->mMode == 0)
+        mBullpenAI->ClearFieldPairForPlay();
+}
 
 // Returns how many pitchers are assigned to warm up for the selected side.
 int cAIManager::GetBullpenPitcherCount(int side)
@@ -74,6 +84,13 @@ int cAIManager::GetWindupEvent()
 int cAIManager::GetBatterRunning()
 {
     return mBatterRunning;
+}
+
+// Converts the plate-appearance count to a pitch-selection table index.
+int cAIManager::GetPitchCountIndex()
+{
+    const cSceneRoster& roster = *mScene->mUnk6F8->mRoster;
+    return roster.mState.mBalls + roster.mState.mStrikes * 4;
 }
 
 // Starts with neither event word set.

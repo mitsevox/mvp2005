@@ -83,6 +83,41 @@ void cBenchAI::PlacePlayer(cPlayer* player) {
     mTeams[side].PlacePlayer(player);
 }
 
+extern "C" void fn_80179BE0(cBenchPlayer* slot, cPlayer* player);
+extern "C" void fn_80179CD0(cBenchPlayer* slot);
+extern "C" int fn_801799AC(cBenchTeam* team, cManagerArgumentContext* context,
+                           float argumentValue);
+
+// Assigns the on-deck actor only for the team currently batting.
+void cBenchAI::AssignOnDeckBatter(cPlayer* player) {
+    unsigned int side = player->mInt708;
+    ValidateBenchSide(side);
+    bool batting = false;
+    if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+        batting = true;
+    if (side == batting) {
+        ValidateBenchSide(side);
+        fn_80179BE0(&mBenchPlayers[side], player);
+    }
+}
+
+// Releases the batting team's on-deck actor and its bat.
+void cBenchAI::ReleaseOnDeckBatter() {
+    bool batting = false;
+    if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+        batting = true;
+    unsigned int side = batting;
+    ValidateBenchSide(side);
+    fn_80179CD0(&mBenchPlayers[side]);
+}
+
+// Applies the argument's roster rating adjustment to the selected team.
+int cBenchAI::ApplyArgumentRatingAdjustment(unsigned int side, float argumentValue,
+                                            cManagerArgumentContext* context) {
+    ValidateBenchSide(side);
+    return fn_801799AC(&mTeams[side], context, argumentValue);
+}
+
 // Sets the scene-request flag for the selected team's bench.
 void cBenchAI::RequestPlacementUpdate(int side) {
     unsigned int team = side;
