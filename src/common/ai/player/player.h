@@ -525,6 +525,13 @@ public:
     cBlownCallTunables* mTunables50; // 0x50 blown-call settings looked up on Reset
 };
 
+extern "C" {
+void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration,
+                 int flag1, int flag2);
+void fn_80255314(cPlayerPart58C* movement, int base, int update);
+void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
+}
+
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
 // The players share one pool of them. In progress: the links and action header are known.
 class cPlayerActionLink {

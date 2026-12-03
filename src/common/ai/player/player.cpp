@@ -636,8 +636,6 @@ bool cPlayer::GetBatterAnimationPosition(COORD3* position)
     return false;
 }
 
-extern "C" void fn_80249B40(cPlayer*, cSceneObject*, float, int, int);
-
 // Sets up the transition using the ball currently owned by the scene.
 void cPlayer::SetSceneBallTransition(float duration, int options)
 {

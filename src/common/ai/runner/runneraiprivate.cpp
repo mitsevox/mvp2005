@@ -20,7 +20,6 @@ void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_80267B74(cRunnerFieldContext* context);
-void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
 void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* time);
 void fn_8035E604(cRunnerBaseCache* cache);
 void fn_8035E704(cRunnerCommands* commands, int slot);

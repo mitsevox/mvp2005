@@ -16,7 +16,6 @@
 extern float lbl_8068C4C4[];
 extern int lbl_8062036C;
 extern float lbl_80620370;
-extern "C" void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration, int flag1, int flag2);
 extern COORD3 lbl_8068C7C8;
 
 // Hit diagnostics backed by retail storage. The override keeps its editable launch values.

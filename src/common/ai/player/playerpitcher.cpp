@@ -316,10 +316,7 @@ void cPlayerPart58C::Unk80255058()
 {
 }
 
-extern "C" {
-void fn_80255314(cPlayerPart58C* movement, int base, int update);
-void fn_8017BA50(cAIManager* manager, cPlayer* player, int base, int event);
-}
+extern "C" void fn_8017BA50(cAIManager* manager, cPlayer* player, int base, int event);
 
 // Records the runner's target base and tells the AI manager about the change.
 extern "C" void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update)
