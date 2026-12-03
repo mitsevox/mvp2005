@@ -114,6 +114,7 @@ public:
     int GetCapacity(int pool);
     int GetUnusedBytes(int pool);
     int GetMappedMemoryClass(int index) const;
+    void SetPoolMode(int mode);
 
 private:
     struct Region {
@@ -121,11 +122,15 @@ private:
         int mBackingSize;
         int mMemoryClass;
         int mUsableCapacity;
-        char mUnknown10[0x0C]; // Unknown trailing fields of the region.
+        int mActive;
+        unsigned int mChecksum;
+        const char* mArchivePath;
     };
 
     void RegisterRegion(Region& region);
     void RemoveRegion(Region& region);
+    void OpenRegion(Region& region);
+    void RestoreRegion(Region& region);
     Region mRegions[2];
 };
 

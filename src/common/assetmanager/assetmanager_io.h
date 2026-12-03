@@ -5,6 +5,10 @@
 
 class cScene;
 
+namespace EAGL {
+class DynamicLoader;
+}
+
 // Each access to the resource read error is protected by the adjoining lock.
 struct ResourceReadStatus {
     int error;
@@ -58,6 +62,53 @@ struct ResourcePoller {
     float elapsedTime;
     cScene* scene;
     char mUnknown0C[0x28]; // Unmodeled resource update state after the scene.
+};
+
+// The loader and the mounted archive buffer are released separately.
+struct ResourceLoaderHandle {
+    void* mImage;
+    EAGL::DynamicLoader* mLoader;
+    int mArchive;
+};
+
+// A registered name can have references before its backing resource is loaded.
+class ResourceRegistryEntry {
+public:
+    ResourceRegistryEntry();
+    ~ResourceRegistryEntry();
+
+private:
+    char mUnknown00[0x10]; // Stored resource state belongs to the registry callers.
+    int mReferenceCount;
+    int mState;
+};
+
+// A loaded record keeps the three pointers used to bind or release its name.
+class ResourceLoaderRecord {
+public:
+    ResourceLoaderRecord();
+    virtual ~ResourceLoaderRecord();
+    void Bind(const char* name, void* data, void* relocations, EAGL::DynamicLoader* loader);
+    void ReleaseReference();
+
+private:
+    EAGL::DynamicLoader* mLoader;
+    void* mData;
+    void* mRelocations;
+    int mUnknown0C; // The constructor clears this word.
+    int mReferenceCount;
+    int mReleasePending;
+    char mName[12];
+};
+
+// Owns the allocated byte buffer transferred by the resource reader.
+class ResourceByteStorage {
+public:
+    ResourceByteStorage(char* bytes);
+    ~ResourceByteStorage();
+
+private:
+    char* mBytes;
 };
 
 // In progress. Stores the registered model tag values.
