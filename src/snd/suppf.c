@@ -36,7 +36,8 @@ int SFILTER_unpackpf(void *state, int count, void *, void *output, int) {
             frames = count;
         }
         if (unpack->unpack) {
-            lbl_806AA2D4.decode16(frames, unpack->samples + unpack->frame, dest);
+            const unsigned char *samples = (const unsigned char *)unpack->samples;
+            lbl_806AA2D4.decode16(frames, (const short *)(samples + ((unsigned int)unpack->frame << 1)), dest);
         }
         dest += frames;
         unpack->frame += frames;

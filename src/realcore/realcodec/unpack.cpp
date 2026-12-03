@@ -33,7 +33,6 @@ int unpacksizez(const void* packed) {
     const unsigned char* source = (const unsigned char*)packed;
     unsigned int size = 0;
     if (source[1] == 0xFB) {
-        const unsigned char* bytes;
         switch (source[0] & 0xFE) {
         case 0x10:
         case 0x18:
@@ -42,10 +41,11 @@ int unpacksizez(const void* packed) {
         case 0x30:
         case 0x32:
         case 0x34:
-        case 0x46:
-            bytes = source + 2;
+        case 0x46: {
+            const unsigned char* bytes = source + 2;
             size = (bytes[0] << 16) | (bytes[1] << 8) | bytes[2];
             break;
+        }
         case 0x90:
         case 0x98:
         case 0x9A:
@@ -53,11 +53,12 @@ int unpacksizez(const void* packed) {
         case 0xB0:
         case 0xB2:
         case 0xB4:
-        case 0xC6:
-            bytes = source + 2;
+        case 0xC6: {
+            const unsigned char* bytes = source + 2;
             size = ((unsigned int)bytes[0] << 24) | (bytes[1] << 16) |
                    (bytes[2] << 8) | bytes[3];
             break;
+        }
         case 0xC0:
             break;
         }
