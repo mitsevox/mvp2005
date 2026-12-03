@@ -4764,7 +4764,7 @@ void DatabaseFloatGrid10By4::SetValue(unsigned int row, unsigned int column, flo
     mValues[row][column] = value;
 }
 
-// Leaves the cursor at the first character after the space separator.
+// Skips the field and its following spaces when the separator is found.
 void SkipDatabaseTextField(const char** text)
 {
     FindTokenSeparator(text, 64, ' ');
