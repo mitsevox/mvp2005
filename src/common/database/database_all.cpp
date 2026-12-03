@@ -120,6 +120,7 @@ unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
     }
 }
 
+// Each descriptor looks up row keys in its own index, independent of the other tables.
 unsigned int cDatabaseTableManager::GetTable0RowKey(int row) const
 {
     return fn_80071784(mTable0.mIndex, row);
