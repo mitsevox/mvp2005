@@ -18,6 +18,7 @@ class	cBatterAIUnk8	src/common/ai/batter/batterai.h
 class	cBatterAIUnkE0	src/common/ai/batter/batterai.h
 class	cBatterAIUnkPair	src/common/ai/batter/batterai.h
 class	cBatterAIUnkPoints	src/common/ai/batter/batterai.h
+class	cFielderAIUnkC4	src/common/ai/fielder/fielderaiprivate.h
 class	cPitcherAIUnk38	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnk440	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnk734	src/common/ai/pitcher/pitcherai.h
@@ -265,6 +266,7 @@ symbol	Unk801DDE90__17cFielderAIPrivate	0x801DDE90
 symbol	Unk801DDF04__17cFielderAIPrivate	0x801DDF04
 symbol	Unk801DE028__17cFielderAIPrivate	0x801DE028
 symbol	Slot8__23cOutfieldStrategyCoords	0x801E68F0
+symbol	Unk801E914C__17cFielderAIPrivate	0x801E914C
 symbol	SetUnkBC__17cFielderAIPrivate	0x801E9BFC
 symbol	Unk801EA03C__17cFielderAIPrivateP7cPlayerT1i	0x801EA03C
 symbol	Unk801EA458__17cFielderAIPrivate	0x801EA458
