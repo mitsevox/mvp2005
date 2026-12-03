@@ -69,8 +69,32 @@ struct cSceneBattingOrder {
     unsigned int mPosition;        // 0xC current batter's position in that order
 };
 
+struct cRosterPitcherEntry;
+struct cRosterBatterEntry;
+
+// The team roster's two database collections. In progress: the database owns their entries.
+struct cRosterPitcherRecords {
+    char mPad0[0x1C];              // 0x00 unmodeled collection state
+    unsigned int mCount;          // 0x1C number of entries
+    const void* mDispatchTable;   // 0x20 database dispatch table
+    cRosterPitcherEntry* mEntries; // 0x24 stored pitcher entries
+};
+
+struct cRosterBatterRecords {
+    char mPad0[0x1C];              // 0x00 unmodeled collection state
+    unsigned int mCount;          // 0x1C number of entries
+    const void* mDispatchTable;   // 0x20 database dispatch table
+    cRosterBatterEntry* mEntries;  // 0x24 stored batter entries
+};
+
+extern "C" {
+char* fn_8008D738(cRosterBatterRecords* records, int part, unsigned int index, char* output);
+float fn_8008D7B8(cRosterBatterRecords* records, int category, unsigned int index);
+float fn_80089E48(cRosterPitcherRecords* records, int category, unsigned int index);
+}
+
 // The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
-// In progress: only the members used by the scene, pitcher and umpire are modeled.
+// In progress: only the members read by reconstructed code are modeled.
 struct cSceneTeam {
     char mPad0[0x78];            // 0x000 layout before the bullpen count is unknown
     int mBullpenCount;           // 0x078 available warm-up pitchers
@@ -86,7 +110,10 @@ struct cSceneTeam {
                                  //       +0x704
     char mPad1A4[0x240];         // 0x1A4 layout unknown
     unsigned char mRosterCount; // 0x3E4 number of saved players on the roster
-    char mPad3E5[0xA7F];         // 0x3E5 layout unknown
+    char mPad3E5[0x88F];         // 0x3E5 layout before the database collections is unmodeled
+    cRosterPitcherRecords mPitcherRecords; // 0xC74
+    cRosterBatterRecords mBatterRecords;   // 0xC9C
+    char mPadCC4[0x1A0];         // 0xCC4 remaining team layout is unmodeled
 };
 
 // In-progress game state introduced by the roster constructor and read by the live-play AI.

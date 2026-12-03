@@ -15,9 +15,22 @@ extern cSpline lbl_8068CD00;
 
 extern const float lbl_8061DC50;
 
+extern float lbl_8061D674[4];
+extern float lbl_8061D684[4];
 extern float lbl_8061D7D8[4];
 extern float lbl_8061D7E8[4];
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
+
+// Reads one of the two rating tables for the caller's selected band.
+float cPlayer::GetRatingBandValue(int band, int selector)
+{
+    if (selector == 1) {
+        GetRatingThresholdTuning();
+        return lbl_8061D674[band];
+    }
+    GetRatingThresholdTuning();
+    return lbl_8061D684[band];
+}
 
 // Inverts the player's decision for the indexed situation.
 bool cPlayer::Unk8024E194(int index)
