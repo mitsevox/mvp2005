@@ -721,9 +721,8 @@ const cBallFlightEntry* cBallState::FindNextEvent(float time)
     if (mEntries == 0)
         return 0;
     for (int i = 0; i < mEventCount; ++i) {
-        const cBallFlightEntry& entry = mEntries[i];
-        if (time <= entry.mTime)
-            return &entry;
+        if (time <= mEntries[i].mTime)
+            return &mEntries[i];
     }
     return 0;
 }
@@ -747,9 +746,8 @@ const cBallFlightEntry* cBallState::FindPreviousEvent(float time)
     if (mEntries == 0)
         return 0;
     for (int i = mEventCount - 1; i >= 0; --i) {
-        const cBallFlightEntry& entry = mEntries[i];
-        if (time > entry.mTime)
-            return &entry;
+        if (time > mEntries[i].mTime)
+            return &mEntries[i];
     }
     return 0;
 }

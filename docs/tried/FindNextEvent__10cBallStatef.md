@@ -10,3 +10,6 @@ With a local array base GCC advanced a data pointer for the indexed loop. Using
 the state entry table directly and binding the current entry produces **99.60%**
 with the target's index and base registers. The only remaining difference is
 the operand order of the instruction that adds the index and base.
+
+Indexing the table directly for both the comparison and pointer return gives
+the target's operand order and matches all 25 instructions.
