@@ -376,9 +376,10 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    // In progress. The copy covers the whole row; its fields are unresolved.
+    // The two numeric columns occupy one halfword each.
     struct Row {
-        char mUnknown00[4]; // Bytes transferred as a single record.
+        unsigned short mField0;
+        unsigned short mField1;
     };
     Row* mRows;
 };
@@ -401,7 +402,11 @@ public:
 
 private:
     struct Row {
-        unsigned char mBytes[4];
+        unsigned char mField0;
+        unsigned char mField1;
+        unsigned int mField2 : 7;
+        unsigned int mField3 : 8;
+        unsigned int mUnknownBit00 : 1; // Unmodeled low bit.
     };
     Row* mRows;
 };
@@ -447,9 +452,12 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    // In progress. The copy covers the whole row; its fields are unresolved.
+    // The three columns share one packed word.
     struct Row {
-        char mUnknown00[4]; // Bytes transferred as a single record.
+        unsigned int mField0 : 11;
+        unsigned int mField1 : 6;
+        unsigned int mField2 : 10;
+        unsigned int mUnknownBits00 : 5; // Unmodeled low bits.
     };
     Row* mRows;
 };
