@@ -50,6 +50,7 @@ public:
     void Init();
     void Restart();
     void Update();
+    void PreparePitchSubstitutions();
     void CheckPitcherSubstitutions();
     void NotifyRosterPitchers();
 
@@ -65,6 +66,11 @@ public:
 private:
     int ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming, int eventDetail);
     int ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* incoming);
+    void CheckBullpenPitchers(int side);
+    bool CanCheckDefensiveSubstitutions(int side);
+    cPlayer* ChooseBenchReplacement(cPlayer* player, int position, cPlayer* opposingBatter);
+    bool CheckFirstPitcherReplacement(cPlayer* pitcher);
+    bool CheckSecondPitcherReplacement(cPlayer* pitcher);
     void CheckPitcherChange();
     void CheckReplacementPitcher();
 

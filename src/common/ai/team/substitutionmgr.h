@@ -25,6 +25,7 @@ public:
 protected:
     virtual void ResetLineupChanges();
     void ClearLineupChanges();
+    int FindPendingLineupSlot(cPlayer* player);
     int ApplySubstitution(cPlayer* outgoing, cPlayer* incoming);
 
     int mUnkC;   // 0x0C cleared with the lineup changes
@@ -32,7 +33,7 @@ protected:
 
 private:
     friend class cSubstitutionCandidates;
-    char mPad14[0x48];  // 0x14 lineup-change records, remaining layout unknown
+    cPlayer* mLineupChanges[2][9];  // 0x14 pending players by side and batting-order slot
 };
 
 // The offensive substitution role, allocated beside the defensive role by the AI manager.

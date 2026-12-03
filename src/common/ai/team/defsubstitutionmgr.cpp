@@ -6,6 +6,18 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 
+extern "C" {
+int fn_801A7130(cScene* scene, int side);
+void fn_801AB748(cDefSubstitutionMgr* manager, cPlayer* pitcher);
+void fn_801ACF2C(cDefSubstitutionMgr* manager);
+void fn_801AD118(cDefSubstitutionMgr* manager);
+bool fn_801AD470(cDefSubstitutionMgr* manager, cPlayer* pitcher, int mode);
+bool fn_801AD900(cDefSubstitutionMgr* manager, cPlayer* pitcher, int mode);
+cPlayer* fn_801B2944(cSubstitutionMgr* manager, cPlayer* player, int ratingGroup,
+                      int position, int selection, int checkAvailability,
+                      int scoringMode, cPlayer* opposingBatter);
+}
+
 // Sets up the defensive substitution state and the two teams' saved pitcher pairs.
 cDefSubstitutionMgr::cDefSubstitutionMgr(cAIManager* manager, cScene* scene)
     : cSubstitutionMgr(manager, scene) {
@@ -42,6 +54,45 @@ int cDefSubstitutionMgr::ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* 
 // Put the suggested bench player into the active lineup with the ordinary event detail.
 int cDefSubstitutionMgr::ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* incoming) {
     return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, 0);
+}
+
+// Checks defensive replacements before the pitch and clears the pitch-event count.
+void cDefSubstitutionMgr::PreparePitchSubstitutions() {
+    if (CanCheckDefensiveSubstitutions(mScene->mUnk6F8->mRoster->mState.mBattingSide == 0) == 1) {
+        fn_801ACF2C(this);
+        fn_801AD118(this);
+    }
+    mPitchEventCount = 0;
+}
+
+// Rechecks both bullpen pitchers for this team's substitution.
+void cDefSubstitutionMgr::CheckBullpenPitchers(int side) {
+    cPlayer* first;
+    cPlayer* second;
+    mManager->GetBullpenPitchers(side, &first, &second);
+    fn_801AB748(this, first);
+    fn_801AB748(this, second);
+}
+
+// Applies the scene's defensive substitution gate for this team.
+bool cDefSubstitutionMgr::CanCheckDefensiveSubstitutions(int side) {
+    return fn_801A7130(mScene, side) != 0;
+}
+
+// Looks for an eligible replacement from the player's own bench.
+cPlayer* cDefSubstitutionMgr::ChooseBenchReplacement(cPlayer* player, int position,
+                                                      cPlayer* opposingBatter) {
+    return fn_801B2944(this, player, 0, position, 0, 1, 0, opposingBatter);
+}
+
+// Checks the pitcher before the first replacement attempt.
+bool cDefSubstitutionMgr::CheckFirstPitcherReplacement(cPlayer* pitcher) {
+    return fn_801AD470(this, pitcher, 0);
+}
+
+// Checks the pitcher again when the first attempt did not yield a replacement.
+bool cDefSubstitutionMgr::CheckSecondPitcherReplacement(cPlayer* pitcher) {
+    return fn_801AD900(this, pitcher, 1);
 }
 
 // Checks both teams for pitching changes at the manager's pitch event.

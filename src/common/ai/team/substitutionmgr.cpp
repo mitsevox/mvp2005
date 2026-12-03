@@ -8,6 +8,8 @@
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 
+extern "C" cPlayer* fn_801B4368(cSubstitutionMgr* manager, int side, int slot);
+
 // Connects a team AI role to its managing AI and the scene it acts on.
 cTeamAI::cTeamAI(cAIManager* manager, cScene* scene) {
     mManager = manager;
@@ -43,6 +45,28 @@ void cSubstitutionMgr::UpdateForPlay() {}
 // Discards any queued lineup changes before play starts again.
 void cSubstitutionMgr::ResetLineupChanges() {
     ClearLineupChanges();
+}
+
+// Clears each team's pending changes over its active batting order.
+void cSubstitutionMgr::ClearLineupChanges() {
+    for (int side = 0; side < 2; ++side) {
+        cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+        for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot)
+            mLineupChanges[side][slot] = 0;
+    }
+}
+
+// Returns the pending batting-order slot for this player, or 0xFF if absent.
+int cSubstitutionMgr::FindPendingLineupSlot(cPlayer* player) {
+    if (player) {
+        int side = player->mInt708;
+        cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+        for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot) {
+            if (fn_801B4368(this, side, slot) == player)
+                return slot;
+        }
+    }
+    return 0xFF;
 }
 
 // Apply the lineup change on the incoming player's team.
