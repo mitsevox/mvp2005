@@ -105,6 +105,7 @@ private:
         char mUnknown10[0x0C]; // Unknown trailing fields of the region.
     };
 
+    void RegisterRegion(Region& region);
     void RemoveRegion(Region& region);
     Region mRegions[2];
 };

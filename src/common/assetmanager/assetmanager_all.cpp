@@ -6,6 +6,7 @@
 #include "realcore/realfile/hlafile.h"
 #include "realcore/realfile/hlsfile.h"
 #include "realcore/realfile/syncfile.h"
+#include "realcore/realmem.h"
 #include "realgraph/realshape/shape.h"
 #include <stdio.h>
 #include <string.h>
@@ -47,6 +48,7 @@ extern void* lbl_8061EAC0;
 extern void* lbl_8061EAC4;
 extern void* lbl_8061EAC8;
 extern void* lbl_8061EACC;
+extern void* lbl_8061EAD0;
 extern char* lbl_8061EAD4;
 extern void* lbl_8061EAD8;
 extern void* lbl_8061EADC;
@@ -413,13 +415,38 @@ int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
 
 // The existing drive-status polling entry takes two observed, unused words.
 extern "C" int fn_8000446C(int, int);
-extern "C" void fn_802BA67C(ResourceArchiveCache* cache, ResourceLoadGroup* group);
+extern "C" void fn_802B0638(cAssetManager* manager, const char* path, int releaseBuffer);
+extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group);
+extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
 extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
 extern "C" void PollMediaAfterResourceError(const char* path);
 
 extern ResourceReadStatus lbl_8068B4F8;
 struct ResourcePoller;
 extern ResourcePoller* lbl_8061EAE4;
+extern const char lbl_805E10B8[];
+
+// An archive entry can borrow its storage from a mounted image.
+extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive)
+{
+    void* image = 0;
+    int mode = 0;
+    ResolveResourceArchive(archive, &image, &mode);
+    switch (mode) {
+    case 0:
+        break;
+    case 1:
+        if (image)
+            break;
+        // A file read without an image releases its own buffer.
+    case 2:
+        MEM_free(buffer);
+        break;
+    case 3:
+        MEM_free(buffer);
+        break;
+    }
+}
 
 // Check whether a resource file exists and discard the result after a media error.
 extern "C" int ResourceFileExists(const char* path, int)
@@ -615,6 +642,92 @@ extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, in
     return result;
 }
 
+// Select the existing archive image and how the caller should read it.
+extern "C" void ResolveResourceArchive(int archive, void** image, int* mode)
+{
+    switch (archive) {
+    case 0:
+        return;
+    case 1:
+        *image = lbl_8061EAB4;
+        *mode = 1;
+        return;
+    case 2:
+        *image = lbl_8061EAB8;
+        *mode = 1;
+        return;
+    case 3:
+        *mode = 2;
+        return;
+    case 4:
+        *image = lbl_8061EABC;
+        *mode = 2;
+        return;
+    case 5:
+        *image = lbl_8061EAC0;
+        *mode = 2;
+        return;
+    case 6:
+        *image = lbl_8061EAC8;
+        *mode = 2;
+        return;
+    case 7:
+        *image = lbl_8061EAC4;
+        *mode = 2;
+        return;
+    case 8:
+        *image = lbl_8061EACC;
+        *mode = 2;
+        return;
+    case 9:
+        *image = lbl_8061EAD0;
+        *mode = 2;
+        return;
+    case 10:
+        *image = lbl_8061EAD4;
+        *mode = 1;
+        return;
+    case 11:
+        *image = lbl_8061EAD8;
+        *mode = 1;
+        return;
+    case 12:
+        *image = lbl_8061EADC;
+        *mode = 1;
+        return;
+    case 13:
+        *image = lbl_8061EAE0;
+        *mode = 1;
+        return;
+    case 14:
+        *image = 0;
+        *mode = 3;
+        return;
+    }
+}
+
+// Enter an empty cache before acquiring its backing buffers.
+ResourceArchiveCache::ResourceArchiveCache()
+{
+    stamp = 0;
+    bufferPoolReady = 0;
+    for (int i = 0; i < 132; ++i) {
+        ResourceArchiveRecord& record = records[i];
+        record.data = 0;
+        record.buffer = 0;
+        record.path[0] = 0;
+        record.count = 0;
+    }
+    for (int i = 0; i < 20; ++i) {
+        ResourceLoadGroup& group = groups[i];
+        group.id = -1;
+        group.stamp = 0;
+        group.count = 0;
+        group.buffer = 0;
+        group.path[0] = 0;
+    }
+}
+
 // Enter the drive and reset polling routine after a resource read fails.
 extern "C" void PollMediaAfterResourceError(const char*)
 {
@@ -671,11 +784,42 @@ extern "C" void AddResourceLoadGroupEntry(ResourceLoadGroup* group, int entry)
     group->entries[group->count++] = entry;
 }
 
+// Reuse a free group first, or recycle the group with the oldest stamp.
+extern "C" ResourceLoadGroup* AcquireResourceLoadGroup(ResourceArchiveCache* cache)
+{
+    ResourceLoadGroup* oldest = 0;
+    for (int i = 0; i < 20; ++i) {
+        ResourceLoadGroup* group = &cache->groups[i];
+        if (group->id != -1) {
+            if (!oldest || group->stamp < oldest->stamp)
+                oldest = group;
+        } else {
+            ResetResourceLoadGroup(cache, group);
+            return group;
+        }
+    }
+    ResetResourceLoadGroup(cache, oldest);
+    return oldest;
+}
+
+// Release the active resource association and reset the group's assigned entries.
+extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group)
+{
+    if (group->id != -1)
+        fn_802B0638(lbl_8061E978, group->path, 0);
+    group->id = -1;
+    group->count = 0;
+    group->path[0] = 0;
+    for (int i = 0; i < 7; ++i)
+        group->entries[i] = 0;
+    group->stamp = cache->stamp + 1;
+}
+
 // Reset all twenty load groups through the same single-group operation.
 extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache)
 {
     for (int i = 0; i < 20; ++i)
-        fn_802BA67C(cache, &cache->groups[i]);
+        ResetResourceLoadGroup(cache, &cache->groups[i]);
 }
 
 // Set the value used to stamp a reset load group.
@@ -697,6 +841,16 @@ extern "C" void ReleaseResourcePoller()
 int cResourceMemoryPools::GetCapacity(int pool)
 {
     return mRegions[pool].mUsableCapacity;
+}
+
+// Leave space at the ends of the backing region before registering its memory class.
+void cResourceMemoryPools::RegisterRegion(Region& region)
+{
+    region.mMemoryClass = MEMCLASS_findunused();
+    int capacity = region.mBackingSize - 32;
+    char* regionBase = (char*)region.mBase + 16;
+    region.mUsableCapacity = MEMCLASS_create(region.mMemoryClass, lbl_805E10B8,
+        regionBase, capacity, 32, 32, 0, 0, 0, 1);
 }
 
 // The free space counter is maintained by the memory class for this arena.
