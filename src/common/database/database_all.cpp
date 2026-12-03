@@ -738,7 +738,7 @@ void cDatabaseTableManager::WritePayloadValueByKey(int field, unsigned int key, 
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
-// The main payload index provides typed row entry points after the common slots.
+// In progress. Models the payload row dispatch slots used by these accessors.
 class DatabasePayloadRowIndex : public cDatabaseIndex {
 public:
     DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
