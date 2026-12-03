@@ -105,7 +105,7 @@ extern "C" void fn_800047A8(cPlatformDriveState* state);
 void DestroyPlatformDriveState();
 
 // Maps the reported disc failures to the states used by platform polling.
-int NormalizeDriveStatus(int driveStatus)
+int DVDValidErrorState(int driveStatus)
 {
     switch (driveStatus) {
         case DiscCoverOpen:
@@ -126,7 +126,7 @@ int NormalizeDriveStatus(int driveStatus)
 // Saves the normalized status if a holder exists and reports a disc interruption.
 int UpdatePlatformDriveState(int driveStatus)
 {
-    int state = NormalizeDriveStatus(driveStatus);
+    int state = DVDValidErrorState(driveStatus);
     if (lbl_8060F6F8)
         lbl_8060F6F8->mState = state;
     if (state != NormalDriveState)
