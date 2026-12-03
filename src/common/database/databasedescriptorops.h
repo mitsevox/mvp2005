@@ -91,6 +91,18 @@ private:
     DatabaseCompactIndexRow* mRows;
 };
 
+// In progress. Declares the payload row dispatch supplied by the native constructor's table.
+class DatabasePayloadRowIndex : public cDatabaseIndex {
+public:
+    virtual int ReadReference(int field, unsigned int row);
+    virtual int ReadValue(int field, unsigned int row);
+    virtual void WriteValue(int field, unsigned int row, int value);
+
+private:
+    // The native allocator owns construction.
+    DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+};
+
 // In progress. The backing array holds 20-byte records.
 class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
 public:
@@ -101,6 +113,7 @@ public:
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
