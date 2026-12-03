@@ -32,6 +32,272 @@ int cDatabaseIndex::FindIndexOrDefault(unsigned int key) const
     return index;
 }
 
+extern "C" {
+unsigned int fn_80090A90(const DatabaseTableDescriptor* table, int value, int payload);
+unsigned int fn_800956B8(const DatabaseTableDescriptor* table, int value, int payload);
+float fn_8007189C(cDatabaseIndex* index, int field, unsigned int row);
+}
+
+// Finds the auxiliary key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindAuxiliaryKeyBySecondValue(int value) const
+{
+    return fn_800956B8(&mAuxiliaryTable, value, 1);
+}
+
+// Finds the auxiliary key with the given first payload value, or zero.
+unsigned int cDatabaseTableManager::FindAuxiliaryKeyByFirstValue(int value) const
+{
+    return fn_800956B8(&mAuxiliaryTable, value, 0);
+}
+
+// Finds the extended key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindExtendedKeyBySecondValue(int value) const
+{
+    return fn_80090A90(&mExtendedTable, value, 1);
+}
+
+// Finds the lookup key with the given first payload value, or zero.
+unsigned int cDatabaseTableManager::FindLookupKeyByFirstValue(int value) const
+{
+    return fn_80090A90(&mKeyLookupTable, value, 0);
+}
+
+// Finds the lookup key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
+{
+    return fn_80090A90(&mKeyLookupTable, value, 1);
+}
+
+// Tests whether the descriptor's hash table contains the key.
+bool DatabaseTableDescriptor::HasKey(unsigned int key) const
+{
+    int index;
+    if (fn_800A883C(this)->Find(index, key))
+        return true;
+    return false;
+}
+
+// Returns the first value for the key, or -1 when the key is missing.
+int DatabaseTableDescriptor::FindFirstValue(unsigned int key) const
+{
+    int first, second;
+    fn_800A883C(this)->FindValues(first, second, key);
+    return first;
+}
+
+// Reads the normalized auxiliary field for a key, using the fallback row on a miss.
+float cDatabaseTableManager::GetAuxiliaryNormalizedFieldByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+}
+
+// Reads the normalized auxiliary field at an existing row index.
+float cDatabaseTableManager::GetAuxiliaryNormalizedFieldByRow(int field, unsigned int row) const
+{
+    return fn_8007189C(mAuxiliaryTable.mIndex, field, row);
+}
+
+// Returns the auxiliary field's maximum.
+int cDatabaseTableManager::GetAuxiliaryFieldMaximum(int field) const
+{
+    return mAuxiliaryTable.mIndex->GetFieldMaximum(field);
+}
+
+// Returns the auxiliary field's minimum.
+int cDatabaseTableManager::GetAuxiliaryFieldMinimum(int field) const
+{
+    return mAuxiliaryTable.mIndex->GetFieldMinimum(field);
+}
+
+// Reads the normalized extended field for a key, using the fallback row on a miss.
+float cDatabaseTableManager::GetExtendedNormalizedFieldByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTable.mIndex;
+    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+}
+
+// Reads the normalized extended field at an existing row index.
+float cDatabaseTableManager::GetExtendedNormalizedFieldByRow(int field, unsigned int row) const
+{
+    return fn_8007189C(mExtendedTable.mIndex, field, row);
+}
+
+// Returns the extended field's maximum.
+int cDatabaseTableManager::GetExtendedFieldMaximum(int field) const
+{
+    return mExtendedTable.mIndex->GetFieldMaximum(field);
+}
+
+// Returns the extended field's minimum.
+int cDatabaseTableManager::GetExtendedFieldMinimum(int field) const
+{
+    return mExtendedTable.mIndex->GetFieldMinimum(field);
+}
+
+// Reads the auxiliary int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadAuxiliaryIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the auxiliary text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadAuxiliaryTextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the auxiliary int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteAuxiliaryIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads the auxiliary float field for the key, using its fallback on a miss.
+float cDatabaseTableManager::ReadAuxiliaryFloatByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 0 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable0IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable0.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 0 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable0TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable0.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 0 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable0IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable0.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 0 int field for the supplied row.
+void cDatabaseTableManager::WriteTable0IntByRow(int field, unsigned int row, int value)
+{
+    mTable0.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the table 1 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable1IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable1.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 1 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable1TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable1.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 1 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable1IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable1.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 1 int field for the supplied row.
+void cDatabaseTableManager::WriteTable1IntByRow(int field, unsigned int row, int value)
+{
+    mTable1.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the table 2 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable2IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable2.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 2 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable2TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable2.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 2 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable2IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable2.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 2 int field for the supplied row.
+void cDatabaseTableManager::WriteTable2IntByRow(int field, unsigned int row, int value)
+{
+    mTable2.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the table 3 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable3IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable3.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 3 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable3TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable3.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 3 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable3IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable3.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 3 int field for the supplied row.
+void cDatabaseTableManager::WriteTable3IntByRow(int field, unsigned int row, int value)
+{
+    mTable3.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the table 4 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable4IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable4.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 4 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable4TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable4.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 4 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable4IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable4.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 4 int field for the supplied row.
+void cDatabaseTableManager::WriteTable4IntByRow(int field, unsigned int row, int value)
+{
+    mTable4.mIndex->WriteInt(field, row, value);
+}
+
 // Hashes the string assembled by the qualified table-key caller.
 unsigned int HashQualifiedTableKey(const char* text, int length)
 {
