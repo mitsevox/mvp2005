@@ -10,6 +10,7 @@ struct DatabaseLinkRow;
 struct DatabaseLinkStore;
 struct DatabaseCompactRow;
 struct DatabaseCompactRows;
+struct DatabasePayloadStore;
 
 // In progress. Only the descriptor prefix is used by these queries.
 struct DatabaseTableDescriptor {
@@ -101,6 +102,29 @@ public:
     void WriteLookupIntByKey(int field, unsigned int key, int value);
     char* ReadLookupTextByRow(int field, unsigned int row, char* output) const;
     int ReadManagerIntByRow(int field, unsigned int row) const;
+    unsigned int CountPayloadRows() const;
+    unsigned int GetPayloadRowKey(int row) const;
+    int ReadPayloadIntByKey(int field, unsigned int key) const;
+    void WritePayloadIntByKey(int field, unsigned int key, int value);
+    int ReadSecondaryPayloadIntByKey(int field, unsigned int key) const;
+    void WriteSecondaryPayloadIntByKey(int field, unsigned int key, int value);
+    int ReadPayloadIntByRow(int field, unsigned int row) const;
+    void WritePayloadIntByRow(int field, unsigned int row, int value);
+    unsigned int ReadPayloadRowWord(int forwarded, unsigned int row, unsigned int field) const;
+    void WritePayloadRowWord(int forwarded, unsigned int row, unsigned int field, unsigned int value);
+    unsigned int GetPayloadHighFlag(int forwarded) const;
+    void SetPayloadHighFlag(int forwarded, int enabled);
+    unsigned int CountPayloadEntries(int forwarded) const;
+    unsigned int GetPayloadEntryFirstWord(int forwarded, unsigned int entry) const;
+    unsigned int GetPayloadEntrySecondWord(int forwarded, unsigned int entry) const;
+    unsigned int GetPayloadEntryThirdWord(int forwarded, unsigned int entry) const;
+    unsigned int GetPayloadEntryFourthWord(int forwarded, unsigned int entry) const;
+    unsigned int GetPayloadEntryFifthWord(int forwarded, unsigned int entry) const;
+    void ResetPayloadEntries(int forwarded);
+    void AppendPayloadEntry(int forwarded, unsigned int first, unsigned int second, unsigned int third,
+                            unsigned int fifth, unsigned int fourth);
+    int ReadLookupTailIntByKey(int field, unsigned int key) const;
+    void WriteLookupTailIntByKey(int field, unsigned int key, int value);
     char* ReadLookupTextByKey(int field, unsigned int key, char* output) const;
     void WriteAuxiliaryTextByKey(int field, unsigned int key, const char* text);
     unsigned short* ReadAuxiliaryWideTextByKey(int field, unsigned int key, unsigned short* output) const;
@@ -193,9 +217,14 @@ private:
     char mUnknown00C[0x10];               // Unresolved fields before the link store.
     DatabaseLinkStore* mLinkRows;         // 0x1C
     DatabaseCompactRows* mCompactRows; // 0x20
-    char mUnknown024[0x28];               // Unresolved fields before the lookup descriptor.
+    char mUnknown024[0x14];              // Unresolved fields before the payload descriptor.
+    DatabaseTableDescriptor mPayloadTable; // 0x38
+    cDatabaseIndex* mSecondaryPayloadIndex; // 0x44
+    DatabasePayloadStore* mPayloadStore;   // 0x48
     DatabaseTableDescriptor mKeyLookupTable;
-    char mUnknown058[0x14]; // Unresolved fields before the first counted table.
+    char mUnknown058[0xC]; // Unresolved fields before the final lookup index.
+    cDatabaseIndex* mLookupTailIndex; // 0x64
+    char mUnknown068[4]; // Unresolved word before the first counted table.
     DatabaseTableDescriptor mTable0;
     char mUnknown078[0x14]; // Unresolved descriptor state.
     DatabaseTableDescriptor mManagerTable;

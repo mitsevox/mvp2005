@@ -478,6 +478,167 @@ int cDatabaseTableManager::ReadManagerIntByRow(int field, unsigned int row) cons
     return mManagerTable.mIndex->ReadInt(field, row);
 }
 
+extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
+
+extern "C" unsigned int fn_8052FC1C(const DatabasePayloadStore*, int forwarded, unsigned int row,
+                                    unsigned int field);
+extern "C" void fn_8052FC34(DatabasePayloadStore*, int forwarded, unsigned int row, unsigned int field,
+                            unsigned int value);
+extern "C" unsigned int fn_8052FDC8(const DatabasePayloadStore*, int forwarded);
+extern "C" void fn_8052FDD8(DatabasePayloadStore*, int forwarded, int enabled);
+extern "C" unsigned int fn_8052FDFC(const DatabasePayloadStore*, int forwarded);
+extern "C" unsigned int fn_8052FE0C(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" unsigned int fn_8052FE20(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" unsigned int fn_8052FE34(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" unsigned int fn_8052FE48(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" unsigned int fn_8052FE5C(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" void fn_8052FE70(DatabasePayloadStore*, int forwarded);
+extern "C" void fn_8052FE94(DatabasePayloadStore*, int forwarded, unsigned int first, unsigned int second,
+                            unsigned int third, unsigned int fifth, unsigned int fourth);
+
+// Returns zero until the payload table has a hash state.
+unsigned int cDatabaseTableManager::CountPayloadRows() const
+{
+    if (!fn_800A883C(&mPayloadTable))
+        return 0;
+    return fn_800A883C(&mPayloadTable)->GetCount();
+}
+
+// Reads the key at the supplied row of the payload table.
+unsigned int cDatabaseTableManager::GetPayloadRowKey(int row) const
+{
+    return fn_80071784(mPayloadTable.mIndex, row);
+}
+
+// Reads an integer field of the payload index using the fallback row on a miss.
+int cDatabaseTableManager::ReadPayloadIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field of the payload index using the fallback row on a miss.
+void cDatabaseTableManager::WritePayloadIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads an integer field of the secondary payload index using the fallback row on a miss.
+int cDatabaseTableManager::ReadSecondaryPayloadIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mSecondaryPayloadIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field of the secondary payload index using the fallback row on a miss.
+void cDatabaseTableManager::WriteSecondaryPayloadIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mSecondaryPayloadIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads an integer field of the payload index at the supplied row.
+int cDatabaseTableManager::ReadPayloadIntByRow(int field, unsigned int row) const
+{
+    return mPayloadTable.mIndex->ReadInt(field, row);
+}
+
+// Writes an integer field of the payload index at the supplied row.
+void cDatabaseTableManager::WritePayloadIntByRow(int field, unsigned int row, int value)
+{
+    mPayloadTable.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the word selected by row and field.
+unsigned int cDatabaseTableManager::ReadPayloadRowWord(int forwarded, unsigned int row,
+                                                       unsigned int field) const
+{
+    return fn_8052FC1C(mPayloadStore, forwarded, row, field);
+}
+
+// Writes the word selected by row and field.
+void cDatabaseTableManager::WritePayloadRowWord(int forwarded, unsigned int row, unsigned int field,
+                                                unsigned int value)
+{
+    fn_8052FC34(mPayloadStore, forwarded, row, field, value);
+}
+
+// Returns the high flag from the packed payload status word.
+unsigned int cDatabaseTableManager::GetPayloadHighFlag(int forwarded) const
+{
+    return fn_8052FDC8(mPayloadStore, forwarded);
+}
+
+// Sets the high flag from the supplied nonzero test.
+void cDatabaseTableManager::SetPayloadHighFlag(int forwarded, int enabled)
+{
+    fn_8052FDD8(mPayloadStore, forwarded, enabled);
+}
+
+// Reads the active entry count from the packed payload status word.
+unsigned int cDatabaseTableManager::CountPayloadEntries(int forwarded) const
+{
+    return fn_8052FDFC(mPayloadStore, forwarded);
+}
+
+// Reads the first stored word at the supplied entry index.
+unsigned int cDatabaseTableManager::GetPayloadEntryFirstWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE0C(mPayloadStore, forwarded, entry);
+}
+
+// Reads the second stored word at the supplied entry index.
+unsigned int cDatabaseTableManager::GetPayloadEntrySecondWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE20(mPayloadStore, forwarded, entry);
+}
+
+// Reads the third stored word at the supplied entry index.
+unsigned int cDatabaseTableManager::GetPayloadEntryThirdWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE34(mPayloadStore, forwarded, entry);
+}
+
+// Reads the fourth stored word at the supplied entry index.
+unsigned int cDatabaseTableManager::GetPayloadEntryFourthWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE48(mPayloadStore, forwarded, entry);
+}
+
+// Reads the fifth stored word at the supplied entry index.
+unsigned int cDatabaseTableManager::GetPayloadEntryFifthWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE5C(mPayloadStore, forwarded, entry);
+}
+
+// Resets the entry count and reinitializes the entry fields.
+void cDatabaseTableManager::ResetPayloadEntries(int forwarded)
+{
+    fn_8052FE70(mPayloadStore, forwarded);
+}
+
+// Appends an entry while the payload has spare capacity.
+void cDatabaseTableManager::AppendPayloadEntry(int forwarded, unsigned int first, unsigned int second,
+                                               unsigned int third, unsigned int fifth, unsigned int fourth)
+{
+    fn_8052FE94(mPayloadStore, forwarded, first, second, third, fifth, fourth);
+}
+
+// Reads an integer field of the lookup tail index using the fallback row on a miss.
+int cDatabaseTableManager::ReadLookupTailIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mLookupTailIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field of the lookup tail index using the fallback row on a miss.
+void cDatabaseTableManager::WriteLookupTailIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mLookupTailIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
 // Hashes the string assembled by the qualified table-key caller.
 unsigned int HashQualifiedTableKey(const char* text, int length)
 {
@@ -550,8 +711,6 @@ unsigned int cDatabaseTableManager::CountTable4Rows() const
         return 0;
     return fn_800A883C(&mTable4)->GetCount();
 }
-
-extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
 
 // Use the same table selector as CountRows.
 unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
