@@ -6,6 +6,8 @@
 
 extern "C" bool fn_80381E9C(cPlayerNode618*, unsigned int, bool, unsigned int);
 
+extern "C" void fn_8027AC90(cMovementRequest*, cChooseTarget*, int, int*, COORD3*);
+
 extern "C" void fn_8027A898(cMovementRequest* request, COORD3 direction);
 extern "C" cPlayer* fn_8027A90C(cMovementRequest* request);
 extern "C" void fn_8027AFA8(cMovementRequest* request, cScene* scene, cPlayer* player, int type);
@@ -354,6 +356,13 @@ void cActionGoal13::Reset() {
     mUnk50 = gZeroCoord3;
     mUnk68 = 0;
     mUnk6C = 0;
+}
+
+// Supplies the default movement points and clears the skipped-selection flag.
+void cActionGoal13::SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
+                                   int* selection, int pointCount, float) {
+    fn_8027AC90(this, target, pointCount, selection, points);
+    target->mUnkD8 = 0;
 }
 
 // Uses the shared direction setter for this action payload.

@@ -118,6 +118,8 @@ public:
     void Reset();
     cActionGoal13* SetDirection(COORD3 direction);
     int UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
+    void SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
+                        int* selection, int pointCount, float);
 
 private:
     int EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
