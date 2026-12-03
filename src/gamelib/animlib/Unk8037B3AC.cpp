@@ -506,24 +506,15 @@ int cTunablesList::FindValue(unsigned int nameHash)
     if (mPrimary)
         value = mPrimary->FindValue(nameHash);
 
-    if (value == -1) {
-        if (mSecondary)
-            value = mSecondary->FindValue(nameHash);
-    } else if (value == 0 && mSecondary) {
+    if ((value == -1 || value == 0) && mSecondary) {
         value = mSecondary->FindValue(nameHash);
     }
 
-    if (value == -1) {
-        if (mFallback)
-            value = mFallback->FindValue(nameHash);
-    } else if (value == 0 && mFallback) {
+    if ((value == -1 || value == 0) && mFallback) {
         value = mFallback->FindValue(nameHash);
     }
 
-    if (value == -1) {
-        if (mDefault)
-            value = mDefault->FindValue(nameHash);
-    } else if (value == 0 && mDefault) {
+    if ((value == -1 || value == 0) && mDefault) {
         value = mDefault->FindValue(nameHash);
     }
     return value;
