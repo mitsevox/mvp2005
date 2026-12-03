@@ -403,6 +403,13 @@ public:
     void GetFielderPrediction(int slot, COORD3* position, float* time);
     bool FirstTaskUsesSelectedCatchPoint(int slot);
     cPlayer* GetBallHolderOrThrowTarget(cBallActor* ball);
+    float EstimateFielderTravelTime(cPlayer* fielder);
+    bool GetLiveBallCatchPoint(COORD3* position);
+    bool HasTimelyFielderPrediction(int slot);
+    void UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball);
     void Unk801EA03C(cPlayer* runner, cPlayer* fielder, int reason);
     bool Unk801EA458();
 

@@ -344,3 +344,49 @@ cScene* cFielderAI::GetScene()
 {
     return mPrivate->mLivePlay->mScene;
 }
+
+// Estimates how long the defender needs to reach the predicted spot.
+float cFielderAI::EstimateFielderTravelTime(cPlayer* fielder)
+{
+    return mPrivate->EstimateFielderTravelTime(fielder);
+}
+
+// Supplies the live ball's catch point and whether the defense can use it.
+bool cFielderAI::GetLiveBallCatchPoint(COORD3* position)
+{
+    return mPrivate->GetLiveBallCatchPoint(position);
+}
+
+// Tests whether the slot's fielding prediction fits the live ball's event window.
+bool cFielderAI::HasTimelyFielderPrediction(int slot)
+{
+    return mPrivate->HasTimelyFielderPrediction(slot);
+}
+
+// Lets the ball state update the defender's runner watch during mode 7.
+void cFielderAI::UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball)
+{
+    if (GetMode() == 7)
+        mPrivate->UpdateRunnerWatchForBallState(fielder, ball);
+}
+
+// Checks the fielder's nearby base for the runner watch during mode 7.
+void cFielderAI::UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor* ball)
+{
+    if (GetMode() == 7)
+        mPrivate->UpdateRunnerWatchNearBase(fielder, ball);
+}
+
+// Lets the defender's action update the runner watch during mode 7.
+void cFielderAI::UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball)
+{
+    if (GetMode() == 7)
+        mPrivate->UpdateRunnerWatchForAction(fielder, ball);
+}
+
+// Lets upcoming ball-flight events update the runner watch during mode 7.
+void cFielderAI::UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball)
+{
+    if (GetMode() == 7)
+        mPrivate->UpdateRunnerWatchForFlight(fielder, ball);
+}
