@@ -226,9 +226,7 @@ symbol	Unk801D5F2C__12cBatterAICPU	0x801D5F2C
 symbol	Unk801D6108__12cBatterAICPU	0x801D6108
 symbol	Unk801D63A8__12cBatterAICPU	0x801D63A8
 symbol	Unk801D67CC__12cBatterAICPU	0x801D67CC
-symbol	Unk801D6A1C__12cBatterAICPUPfT1	0x801D6A1C
 symbol	CheckUnkTiming__12cBatterAICPUff	0x801D6CE4
-symbol	Unk801D6D30__12cBatterAICPUff	0x801D6D30
 symbol	SelectUnkTiming__12cBatterAICPU	0x801D6F6C
 symbol	Unk801D7030__17cBatterAICPUUnk6Cif	0x801D7030
 symbol	Unk801D7078__17cBatterAICPUUnk6Ci	0x801D7078
@@ -245,7 +243,6 @@ symbol	Unk801D7FCC__14cBatterAIUnkE0	0x801D7FCC
 symbol	Unk801D7FD8__14cBatterAIUnkE0	0x801D7FD8
 symbol	Unk801D801C__14cBatterAIUnkE0i	0x801D801C
 symbol	Unk801D865C__14cBatterAIUnkE0	0x801D865C
-symbol	Unk801D869C__14cBatterAIUnkE0P7cPlayeri	0x801D869C
 symbol	Unk801DBB08__10cFielderAI	0x801DBB08
 symbol	Unk801DBC48__10cFielderAI	0x801DBC48
 symbol	Unk801DBC6C__10cFielderAI	0x801DBC6C
@@ -287,7 +284,6 @@ symbol	GetUnk20__16cCatchCandidates	0x80211E1C
 symbol	GetUnk430__10cPitcherAI	0x8022F168
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
-symbol	Unk8023246C__15cPitcherAIState	0x8023246C
 symbol	IsUnk1COne__15cPitcherAIState	0x802324EC
 symbol	Unk8023262C__15cPitcherAIStateiP7cPlayerT2	0x8023262C
 symbol	Unk80233444__15cPitcherAIState	0x80233444
