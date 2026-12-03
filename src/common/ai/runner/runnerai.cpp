@@ -133,6 +133,29 @@ void cRunnerAI::ReleaseRunnerControl(cPlayer* runner) {
     }
 }
 
+// Finds the runner behind this one, falling back to lower occupied slots when allowed.
+cPlayer* cRunnerAI::GetRunnerBehind(cPlayer* runner, int trackedOnly) {
+    if (!runner || (unsigned int)runner->mSlot < 9)
+        return 0;
+
+    int slot = runner->mSlot;
+    cPlayer* behind;
+    if (trackedOnly) {
+        behind = mPrivate->GetRunnerBehind(slot);
+    } else {
+        behind = mPrivate->GetRunnerBehind(slot);
+        while (!behind || !behind->cPlayerPart58C::Unk80254984()) {
+            --slot;
+            if ((unsigned int)(slot - 9) > 3)
+                break;
+            behind = GetScene()->GetPlayer(slot);
+        }
+    }
+    if (behind && behind->mSlot == 9 && !behind->cPlayerPart58C::Unk80254984())
+        behind = 0;
+    return behind;
+}
+
 // Gets the next runner in play order, with a field-slot fallback when tracking gives no runner.
 cPlayer* cRunnerAI::Unk80257DFC(cPlayer* runner, bool trackedOnly) {
     int slot = runner->mSlot;

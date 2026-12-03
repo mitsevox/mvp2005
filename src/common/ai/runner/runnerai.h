@@ -66,6 +66,7 @@ public:
     void GetBasePair(cPlayer* runner, int* current, int* next);
     void RefreshLeadTuning();
     cPlayer* GetLeadingRunnerBySlot();
+    cPlayer* GetRunnerBehind(cPlayer* runner, int trackedOnly);
     cPlayer* Unk80257DFC(cPlayer* runner, bool trackedOnly);
     void ReleaseRunnerControl(cPlayer* runner);
     cPlayer* FindRunnerForMovementBase(int base);
