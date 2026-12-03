@@ -8,6 +8,37 @@ bool TimelineEvent::SameKey(const TimelineEvent& other) const
         mArgument1 == other.mArgument1 && mArgument2 == other.mArgument2;
 }
 
+// The copied span includes the final chunk header.
+int TimelineChunk::GetChainSize(const TimelineChunk* first)
+{
+    const TimelineChunk* chunk = first;
+    const TimelineChunk* last = first;
+    if (chunk) {
+        do {
+            chunk = chunk->Next();
+            if (!chunk)
+                break;
+            last = chunk;
+        } while (true);
+    }
+    return reinterpret_cast<unsigned int>(last) - reinterpret_cast<unsigned int>(first) + sizeof(TimelineChunk);
+}
+
+// The bytes after this header are available to the caller's sample codec.
+unsigned char* TimelineChunk::GetData()
+{
+    return reinterpret_cast<unsigned char*>(this + 1);
+}
+
+// Set the next relative link and mark its header as empty.
+void TimelineChunk::SetSizeAndTerminate(int size)
+{
+    mNextOffset = size + sizeof(TimelineChunk);
+    TimelineChunk* next = reinterpret_cast<TimelineChunk*>(reinterpret_cast<unsigned char*>(this) + mNextOffset);
+    next->mNextOffset = 0;
+    next->mTag = 0;
+}
+
 // Allocate the index, events and byte storage at the requested capacities.
 cTimelineSampleBuffer::cTimelineSampleBuffer(int indexCapacity, int eventCapacity, int byteCapacity)
     : mIndexCapacity(indexCapacity), mEventCapacity(eventCapacity)
@@ -154,4 +185,63 @@ int cTimelineSamples::GetLastFrame(int includeSecondary) const
     }
 
     return frame;
+}
+
+extern const TimelineEvent lbl_805EBA10;
+extern "C" TimelineEvent fn_80325158(const cTimelineSampleBuffer* buffer, int kind, float time, int exactTime);
+extern "C" TimelineEvent fn_80325410(const cTimelineSampleBuffer* buffer, int kind, float time, int exactTime);
+extern "C" TimelineEvent fn_80325848(const cTimelineSampleBuffer* buffer, int kind, float time, int exactTime);
+extern "C" int fn_803256C8(const cTimelineSampleBuffer* buffer, int kind, float time, int exactTime);
+extern "C" void fn_8032713C(cTimelineSamples* samples, int sourceIndex, int destinationIndex);
+
+// Look for the next matching start time in the primary buffer.
+TimelineEvent cTimelineSamples::FindNextEvent(int kind, float time, int exactTime) const
+{
+    if (mPrimaryBuffer)
+        return fn_80325158(mPrimaryBuffer, kind, time, exactTime);
+    return lbl_805EBA10;
+}
+
+// Look for the previous matching start time in the primary buffer.
+TimelineEvent cTimelineSamples::FindPreviousEvent(int kind, float time, int exactTime) const
+{
+    if (mPrimaryBuffer)
+        return fn_80325410(mPrimaryBuffer, kind, time, exactTime);
+    return lbl_805EBA10;
+}
+
+// Among matching events after the requested start bound, favor the earliest end time.
+TimelineEvent cTimelineSamples::FindEarliestEndingEvent(int kind, float time, int exactTime) const
+{
+    if (mPrimaryBuffer)
+        return fn_80325848(mPrimaryBuffer, kind, time, exactTime);
+    return lbl_805EBA10;
+}
+
+// An absent primary buffer supplies no events to count.
+int cTimelineSamples::CountNextEvents(int kind, float time, int exactTime) const
+{
+    if (mPrimaryBuffer)
+        return fn_803256C8(mPrimaryBuffer, kind, time, exactTime);
+    return 0;
+}
+
+// Shorten the matching primary event when a buffer is available.
+void cTimelineSamples::LowerEventEnd(int kind, float start, int argument1, int argument2, float end)
+{
+    if (mPrimaryBuffer)
+        mPrimaryBuffer->LowerEventEnd(kind, start, argument1, argument2, end);
+}
+
+// Switch the active sample store and keep the recent samples needed by the secondary buffer.
+void cTimelineSamples::ActivateSecondaryBuffer()
+{
+    int previous = mActiveBufferIndex;
+    if (previous != 1) {
+        cTimelineSampleBuffer* next = mSecondaryBuffer;
+        mActiveBufferIndex = 1;
+        if (next)
+            next->Reset();
+        fn_8032713C(this, previous, mActiveBufferIndex);
+    }
 }

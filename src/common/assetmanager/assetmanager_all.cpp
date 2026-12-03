@@ -28,7 +28,6 @@ extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
 extern "C" void* LoadPackedResourceFile(const char* path, int allocationFlags);
 extern "C" int MEM_free(void* allocation);
-extern "C" int MEM_totalunused(int memoryClass);
 extern "C" int MEMCLASS_purge(int memoryClass);
 extern "C" void DCStoreRange(void* address, unsigned int size);
 
@@ -2029,7 +2028,7 @@ void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue,
     }
     unsigned int rgb565 = PackRGB565(red, green, blue);
     unsigned int argb = PackOpaqueARGB(red, green, blue);
-    unsigned int rgb5a3 = fn_8014DD68(red, green, blue, 255);
+    unsigned int rgb5a3 = PackRgb5a3Color(red, green, blue, 255);
     switch (depth) {
     case 15:
     case 16:
