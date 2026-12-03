@@ -1,0 +1,68 @@
+#ifndef NATIVE_RENDER_RESOURCES_H
+#define NATIVE_RENDER_RESOURCES_H
+
+#include "eagl/model.h"
+
+struct RenderModelSlot;
+extern "C" int ReleaseRenderModelSlot(RenderModelSlot* slot);
+
+// A four-component instance attribute in an array allocated by EAGL.
+struct RenderInstanceVector {
+    COORD4 mValue;
+
+    static void operator delete[](void* memory, unsigned int size)
+    {
+        EAGLInternal::EAGLFree(memory, size);
+    }
+};
+
+// In progress: the state array pairs a state word with per-instance metadata.
+struct RenderInstanceState {
+    unsigned int mStateWord;
+    unsigned short mUnk4;
+    unsigned char mPad6[2]; // The trailing halfword's use is unresolved.
+};
+
+// In progress: one slot owns its instance and the arrays bound to its model inputs.
+struct RenderModelSlot {
+    RenderModelSlot()
+        : mMatrices(0), mStates(0), mColours(0), mUVOffsets(0), mCount(0), mCapacity(0), mInstance(0) {}
+
+    ~RenderModelSlot() { ReleaseRenderModelSlot(this); }
+
+    MATRIX4* mMatrices;
+    RenderInstanceState* mStates;
+    RenderInstanceVector* mColours;
+    RenderInstanceVector* mUVOffsets;
+    int mCount;
+    int mCapacity;
+    EAGL::ModelInstance* mInstance;
+    unsigned int mUnk1C; // Cleared after slot allocation; use unresolved.
+    unsigned int mUnk20; // Cleared after slot allocation; use unresolved.
+    unsigned char mPad24[0x2C]; // Other slot state left intact by these operations.
+};
+
+// Storage for the indices belonging to one list, in insertion order.
+struct RenderIndexList {
+    int* mIndices;
+    int mCount;
+    int mCapacity;
+};
+
+// In progress: owns model slots, their index lists and a model texture archive.
+struct RenderModelCollection {
+    RenderIndexList mIndexLists[16];
+    unsigned char mPadC0[0x40]; // Other collection state outside these operations.
+    RenderModelSlot* mSlots;
+    int mSlotCount;
+    EAGL::Model* mModel;
+    EAGL::TAR* mTexture;
+};
+
+// In progress: the prefix used to replace the binding's owned texture archive.
+struct RenderModelBinding {
+    unsigned char mPad00[4]; // An additional word reset by the native release routine.
+    EAGL::TAR* mTexture;
+};
+
+#endif

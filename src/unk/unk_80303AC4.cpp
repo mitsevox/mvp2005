@@ -1,3 +1,7 @@
+#include "eagl/Unk803D7868.h"
+#include "gamelib/gamelib.h"
+#include "native_render_model.h"
+#include "native_render_resources.h"
 #include "realcore/realmem.h"
 
 // Allocates and marks the requested range before returning it to the render device.
@@ -15,8 +19,127 @@ extern "C" void FreeRenderMemory(void* memory, unsigned int)
     MEM_free(memory);
 }
 
-#include "gamelib/gamelib.h"
-#include "native_render_model.h"
+extern int lbl_8061F96C;
+extern EAGL::TAR* lbl_8061F970;
+extern void* lbl_8061F974;
+extern "C" int fn_80306438();
+
+// Starts a copy session, resetting the backing pointer only when inactive.
+extern "C" void BeginBackBufferCopy()
+{
+    if (!lbl_8061F96C)
+        lbl_8061F974 = 0;
+    lbl_8061F96C = 1;
+}
+
+// Clears the session marker after the copy's storage has been released.
+extern "C" void EndBackBufferCopy()
+{
+    lbl_8061F96C = 0;
+}
+
+// Releases a prior copy before starting a new session and returning the archive slot.
+extern "C" EAGL::TAR* PrepareBackBufferCopy(int, int, int)
+{
+    if (lbl_8061F970)
+        fn_80306438();
+    BeginBackBufferCopy();
+    return lbl_8061F970;
+}
+
+extern "C" void fn_80308414(RenderModelSlot* slot, const MATRIX4& matrix, const COORD4& colour,
+                             int uvIndex, float offset);
+extern "C" int fn_80308678(RenderModelSlot* slot, int count, EAGL::Model* model,
+                            EAGL::TAR* texture, const COORD3& first, const COORD3& second);
+extern "C" void fn_80308B5C(RenderModelCollection* collection);
+extern "C" void fn_80308E5C(RenderModelBinding* binding);
+
+// Releases the model instance and its bound arrays so the slot can be reused.
+extern "C" int ReleaseRenderModelSlot(RenderModelSlot* slot)
+{
+    if (slot->mInstance) {
+        delete slot->mInstance;
+        slot->mInstance = 0;
+    }
+    if (slot->mStates) {
+        delete[] slot->mStates;
+        slot->mStates = 0;
+    }
+    if (slot->mMatrices) {
+        delete[] slot->mMatrices;
+        slot->mMatrices = 0;
+    }
+    if (slot->mUVOffsets) {
+        delete[] slot->mUVOffsets;
+        slot->mUVOffsets = 0;
+    }
+    if (slot->mColours) {
+        delete[] slot->mColours;
+        slot->mColours = 0;
+    }
+    slot->mCapacity = 0;
+    slot->mCount = 0;
+    return 1;
+}
+
+// Prepares a slot with the collection's existing model and texture archive.
+extern "C" int PrepareRenderModelSlot(RenderModelCollection* collection, int slotIndex, int count,
+                                      const COORD3& first, const COORD3& second)
+{
+    fn_80308678(&collection->mSlots[slotIndex], count, collection->mModel, collection->mTexture,
+                first, second);
+    return 1;
+}
+
+// Allocates the slot array once. A collection with slots keeps its current allocation.
+extern "C" int AllocateRenderModelSlots(RenderModelCollection* collection, int count)
+{
+    if (collection->mSlots)
+        return 0;
+    collection->mSlotCount = count;
+    collection->mSlots = new (static_cast<cMemHeap*>(0)) RenderModelSlot[count];
+    for (int i = 0; i < count; ++i) {
+        collection->mSlots[i].mUnk1C = 0;
+        collection->mSlots[i].mUnk20 = 0;
+    }
+    return 1;
+}
+
+// Reserves a list for the parsed indices before any entries are appended.
+extern "C" int AllocateRenderIndexList(RenderModelCollection* collection, int listIndex, int capacity)
+{
+    collection->mIndexLists[listIndex].mCapacity = capacity;
+    collection->mIndexLists[listIndex].mCount = 0;
+    collection->mIndexLists[listIndex].mIndices = new (static_cast<cMemHeap*>(0)) int[capacity];
+    return 1;
+}
+
+// Sends one parsed instance record to its collection's selected slot.
+extern "C" void AppendRenderModelInstance(RenderModelCollection* collection, const MATRIX4& matrix,
+                                           const COORD4& colour, int uvIndex, int slotIndex, float offset)
+{
+    fn_80308414(&collection->mSlots[slotIndex], matrix, colour, uvIndex, offset);
+}
+
+// Appends a parsed index to its reserved list in input order.
+extern "C" void AppendRenderIndex(RenderModelCollection* collection, int entry, int listIndex)
+{
+    collection->mIndexLists[listIndex].mIndices[collection->mIndexLists[listIndex].mCount++] = entry;
+}
+
+// Takes ownership of an archive after releasing the collection's existing resources.
+extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection, EAGL::TAR* texture)
+{
+    fn_80308B5C(collection);
+    collection->mTexture = texture;
+}
+
+// Takes ownership of an archive after releasing the binding's existing resources.
+extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::TAR* texture)
+{
+    fn_80308E5C(binding);
+    binding->mTexture = texture;
+}
 
 extern cRenderClientPool* lbl_8061FF44;
 extern cSharedRenderClient* lbl_8061FF74;
