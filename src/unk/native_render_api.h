@@ -15,11 +15,13 @@ extern "C" void SetRenderCollectionComponentFlag(cStadiumComponentFlags* destina
 class RenderTargetBuffers
 {
 public:
+    ~RenderTargetBuffers();
     void CaptureFramebuffer();
 
 private:
     char mPad00[0x10]; // The viewport, context, and two shape pointers precede the capture texture.
     EAGL::TAR* mpCaptureTexture;
+    char mPad14[0x14]; // Remaining native target state initialized and released by the retained helpers.
 };
 
 // In progress. The device holds a default view and the embedded texture target.
@@ -30,16 +32,28 @@ struct RenderDeviceTargets
     RenderTargetBuffers mTextureTarget;
 };
 
-// In progress. Only the pointer that reaches the render resources is declared here.
+// In progress. Stores render dimensions, target resources and aspect controls.
 class cRenderManager
 {
 public:
     void ReleaseTextureTarget();
     cRenderView* GetDefaultView();
+    float MeasureTextHeightFraction(const unsigned char* text) const;
+    float MeasureTextWidthFraction(const unsigned char* text) const;
+    int GetWideAspectMode() const { return mWideAspectMode; }
+    int GetWideAspectOverride() const { return mWideAspectOverride; }
 
 private:
-    char mPad00[0x38]; // The virtual dispatch prefix and render state before the device targets.
+    char mPad00[0x14]; // Virtual dispatch prefix and unresolved state.
+    int mRenderWidth;
+    int mRenderHeight;
+    char mPad1C[0x1C]; // Unmodeled state before the device targets.
     RenderDeviceTargets* mpTargets;
+    char mPad3C[0x1C8]; // Unmodeled state between the targets and the aspect controls.
+    int mWideAspectMode;
+    int mWideAspectOverride;
 };
+
+extern cRenderManager* lbl_8061FEDC;
 
 #endif

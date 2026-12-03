@@ -3,6 +3,7 @@
 #include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/handheldcamera.h"
+#include "unk/native_render_api.h"
 #include <stdio.h>
 
 extern unsigned int lbl_8061EDB8;
@@ -251,4 +252,11 @@ unsigned int cRunnerCam::GetTypeId() {
 const char* cRunnerCam::GetClassName() {
     static const char name[] = "cRunnerCam";
     return name;
+}
+// Multiplies a standard-width projection by the relative width of the selected aspect.
+extern "C" float GetRenderAspectScale()
+{
+    if (lbl_8061FEDC->GetWideAspectMode() || lbl_8061FEDC->GetWideAspectOverride())
+        return 4.0f / 3.0f;
+    return 1.0f;
 }

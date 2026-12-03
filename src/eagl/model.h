@@ -84,6 +84,8 @@ public:
     void Patch(Variation* variation);
     void CheckIfSafeToDelete();
 
+    int GetGroupCount() const { return mGroupCount; }
+
 private:
     friend void EAGLInternal::ModelConstructor(void*, EAGL::DynamicLoader*, const char*);
 

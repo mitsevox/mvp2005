@@ -16,9 +16,19 @@ private:
 class cRenderClientPool : public cAnimClient {
 public:
     cRenderClientPool(int, int, int, int);
+    void ResetQueues();
+    void ClearQueues();
+    void ClearPrimaryQueues();
+    void ClearAlternateQueue();
 
 private:
-    char mPad24[0x144]; // Unrecovered pool storage.
+    int mKeepPrimary; // A reset preserves the primary queues while this is set.
+    char mPad28[0xF0]; // Other pool state before the queue counts.
+    int mPrimaryCount;
+    int mAlternateCount;
+    int mTextCount;
+    int mTextLengths[6];
+    char mPad13C[0x2C]; // Queue buffers and other pool storage.
 };
 
 // Holds the shared render client while this owner uses it. In progress: only the slot is known.

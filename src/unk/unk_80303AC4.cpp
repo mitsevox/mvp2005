@@ -1,8 +1,11 @@
+#include "common/assetmanager/assetmanager.h"
 #include "eagl/Unk803D7868.h"
+#include "eagl/renderclear.h"
 #include "gamelib/gamelib.h"
 #include "native_render_model.h"
 #include "native_render_resources.h"
 #include "realcore/realmem.h"
+#include "realgraph/realfont/font.h"
 #include "unk/native_render_api.h"
 
 // Allocates and marks the requested range before returning it to the render device.
@@ -18,6 +21,12 @@ extern "C" void FreeRenderMemory(void* memory, unsigned int)
 {
     MEM_fill(memory, 0xDD55DD55u, MEM_getblocksize(memory));
     MEM_free(memory);
+}
+
+// Restores clearing the embedded framebuffer on subsequent presentation.
+extern "C" void RestoreScreenClear()
+{
+    EAGL::EnableScreenClear(true);
 }
 
 extern int lbl_8061F96C;
@@ -260,6 +269,12 @@ int fn_8031228C(RenderTargetBuffers* buffer);
 void fn_803123E0(RenderTargetBuffers* buffer, EAGL::TAR* texture);
 }
 
+// Releases the resources attached to this target when its owning array is destroyed.
+RenderTargetBuffers::~RenderTargetBuffers()
+{
+    fn_8031228C(this);
+}
+
 // Reuses the target's capture texture for each framebuffer copy.
 void RenderTargetBuffers::CaptureFramebuffer()
 {
@@ -276,6 +291,28 @@ void cRenderManager::ReleaseTextureTarget()
 cRenderView* cRenderManager::GetDefaultView()
 {
     return mpTargets->mpDefaultView;
+}
+
+// Expresses the glyph rectangle's height as a fraction of the current render height.
+float cRenderManager::MeasureTextHeightFraction(const unsigned char* text) const
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+    FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
+    return height / mRenderHeight;
+}
+
+// Expresses the glyph rectangle's width as a fraction of the current render width.
+float cRenderManager::MeasureTextWidthFraction(const unsigned char* text) const
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
+    FONT_getrect8(lbl_8061E978->GetReservedFont(), text, &x, &y, &width, &height);
+    return width / mRenderWidth;
 }
 
 // Supplies a new emitter record to the tuning registry.
@@ -336,4 +373,96 @@ cViewport* cViewport::Find(unsigned int nameHash)
 cTunables* cViewport::Create()
 {
     return new (gMainHeap) cViewport;
+}
+
+extern int lbl_806E0FA4[80];
+extern int lbl_8061FF50;
+
+// Starts with an empty table and no shared-name chains.
+RenderModelGroupSlots::RenderModelGroupSlots()
+{
+    mCount = 0;
+    mUsesChains = 0;
+    Reset();
+}
+
+// Enables every group assigned to a slot.
+void RenderModelGroupSlots::EnableAll()
+{
+    for (int i = 0; i < mCount; ++i) {
+        if (mSlots[i])
+            mSlots[i]->mEnabled = 1;
+    }
+}
+
+// Clears the group pointers and terminates the chains when linking is enabled.
+void RenderModelGroupSlots::Reset()
+{
+    for (int i = 0; i < 80; ++i) {
+        mSlots[i] = 0;
+        if (mUsesChains)
+            lbl_806E0FA4[i] = 81;
+    }
+    mCount = 0;
+}
+
+// Activates the selected slot and any slots sharing its name.
+void RenderModelGroupSlots::Enable(int index)
+{
+    if (mUsesChains) {
+        while (index != 81) {
+            if (mSlots[index])
+                mSlots[index]->mEnabled = 1;
+            index = lbl_806E0FA4[index];
+        }
+    } else if (mSlots[index]) {
+        mSlots[index]->mEnabled = 1;
+    }
+}
+
+// Deactivates the selected slot and any slots sharing its name.
+void RenderModelGroupSlots::Disable(int index)
+{
+    if (mUsesChains) {
+        while (index != 81) {
+            if (mSlots[index])
+                mSlots[index]->mEnabled = 0;
+            index = lbl_806E0FA4[index];
+        }
+    } else if (mSlots[index]) {
+        mSlots[index]->mEnabled = 0;
+    }
+}
+
+// Restarts the submission sequence and clears the appropriate queues for this reset.
+void cRenderClientPool::ResetQueues()
+{
+    if (mKeepPrimary)
+        ClearAlternateQueue();
+    else
+        ClearPrimaryQueues();
+    lbl_8061FF50 = 0;
+    mKeepPrimary = 0;
+}
+
+// Discards all pending render submissions.
+void cRenderClientPool::ClearQueues()
+{
+    ClearPrimaryQueues();
+    ClearAlternateQueue();
+}
+
+// Clears the primary draw and text queues and rewinds each text buffer.
+void cRenderClientPool::ClearPrimaryQueues()
+{
+    for (int i = 0; i < 6; ++i)
+        mTextLengths[i] = 0;
+    mPrimaryCount = 0;
+    mTextCount = 0;
+}
+
+// Discards submissions from the alternate draw queue.
+void cRenderClientPool::ClearAlternateQueue()
+{
+    mAlternateCount = 0;
 }

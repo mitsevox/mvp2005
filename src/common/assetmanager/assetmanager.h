@@ -4,6 +4,7 @@
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
 #include "common/assetmanager/assetmanager_io.h"
+#include "common/assetmanager/resource_model_banks.h"
 
 namespace EAGL { class Model; }
 namespace EAGLAnim { class FnAnim; }
@@ -172,6 +173,7 @@ private:
 
     void ReleaseDerivedTextures();
     void UpdateProfile();
+    SHAPE* CloneMirroredShape(SHAPE* previous, SHAPE* source);
 
     int mArchiveId;
     SHAPEFILE* mArchive;
@@ -288,6 +290,7 @@ public:
     virtual ~cAssetSkeletonCache();
     Entry* GetEntry(int index);
     int FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader);
+    void FindSkeleton(const EAGL::DynamicLoader& loader);
 
 private:
     Entry mEntries[38];
@@ -315,7 +318,11 @@ public:
     int FindFreeShapeSlot();
     int FindFreeResourceSlot();
     int FindFreeShapeWorkspaceSlot();
+    void RegisterResourceImage(const char* name, SHAPEFILE* archive);
+    bool LoadCachedShape(const char* name);
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
+    RenderModelSnapshot CopyFirstResourceModel(int index) const;
+    RenderModelSnapshot CopySecondResourceModel(int index) const;
 
     void PrimeArchiveRecord(const char* name, int load);
     void AllocateArchiveBuffers();
@@ -331,6 +338,7 @@ public:
     void RetainTrackedAnimationBank(char* name);
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
+    FONT* GetReservedFont() const { return mFonts[22]; }
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
 
@@ -387,7 +395,9 @@ private:
     char mUnknown11F00[0x78]; // Unmodeled fields before the texture cache.
     cAssetTextureCache mTextureCache;
     cPackedAssetCache mPackedAssetCache;
-    char mUnknown125E0[0x6124]; // Unmodeled fields before the mounted archive handles.
+    char mUnknown125E0[0x4910]; // Existing skeleton cache storage before the model banks.
+    ResourceModelBanks mModelBanks;
+    char mUnknown18700[4]; // Unmodeled word before the mounted archive handles.
     HANDLE_def* mModelArchive;
     HANDLE_def* mHeadArchive;
     HANDLE_def* mFontArchive;

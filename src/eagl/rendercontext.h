@@ -11,6 +11,7 @@
 #define EAGL_RENDERCONTEXT_H
 
 #include "eagl/base.h"
+#include "eagl/renderclear.h"
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXStruct.h>
@@ -366,7 +367,6 @@ public:
     bool SetTexture(TAR* texture);
 };
 
-void EnableScreenClear(bool enable);
 // Whether presenting the screen also clears the embedded frame buffer.
 bool IsScreenClearEnabled();
 

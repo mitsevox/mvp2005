@@ -52,7 +52,6 @@ declared	GeomIntersectionRecord::Unk08	src/common/geomlib/geomlib.h
 declared	GeomIntersectionRecord::Unk10	src/common/geomlib/geomlib.h
 declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geomlib.h
 declared	cAnimAsset::AssetSlot11	src/common/animation/chooser.h
-declared	cAnimAsset::AssetSlot12	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot13	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot14	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot15	src/common/animation/chooser.h

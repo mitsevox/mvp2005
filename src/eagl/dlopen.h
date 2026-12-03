@@ -89,13 +89,37 @@ public:
 namespace Loader {
 
 // The loader indexes the symbol chains by an 8-bit hash.
-// In progress: the layout follows the 0x430-byte target allocation and list accesses in Release.
+// In progress: the layout follows the 0x430-byte allocation, loader setup and symbol lookup.
 struct OpenObject {
+    // The name and address fields read by symbol lookup.
+    struct SymbolEntry {
+        unsigned int nameOffset;
+        unsigned int address;
+        char mPad08[6]; // Symbol metadata outside this lookup.
+        unsigned short sectionIndex;
+    };
+
+    // The loader stores the resolved data pointer in the section record.
+    struct Section {
+        char mPad00[0x10]; // Section fields outside address resolution.
+        char* data;
+        char mPad14[0x14]; // Remaining fields in the section record.
+    };
+
+    // In progress: symbol lookup only reads the section count from this header.
+    struct Header {
+        char mPad00[0x30]; // Earlier fields used when opening the object.
+        unsigned short sectionCount;
+    };
+
     OpenObject* next;
     OpenObject* previous;
-    char mPad08[0x08]; // Link metadata not yet read by the recovered lifetime routines.
+    const char* strings;
+    char mPad0C[4]; // Link metadata outside symbol lookup and release.
     int symbolCount;
-    char mPad14[0x0C]; // Pointers used by the as-yet-unrecovered symbol reads.
+    const SymbolEntry* symbols;
+    const Section* sections;
+    const Header* header;
     int hashBuckets[256];
     int* hashLinks;
     void** externalAddresses;

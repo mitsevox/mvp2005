@@ -7,6 +7,7 @@
 
 #include <string.h>
 #include "common/animation/animactor.h"
+#include "common/assetmanager/resource_model_banks.h"
 #include "gamelib/tunables.h"
 
 // The runner slot associated with a base (0 is first, 3 is home).
@@ -633,11 +634,7 @@ struct cPlayerChoice628 {
     void SetFaceTexture(SHAPE* face);
     void SelectModelVariant(int alternate);
 
-    // In progress. The selected variant supplies the model for face texture binding.
-    struct ModelVariant {
-        EAGL::Model* mModel;
-        char mPad04[0x164]; // Unmodeled model state after the model pointer.
-    };
+    typedef RenderModelSnapshot ModelVariant;
 
     ModelVariant mVariants[3];
     ModelVariant* mSelected;
