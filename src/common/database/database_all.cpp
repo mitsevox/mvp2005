@@ -1,4 +1,5 @@
 // Comparison source for the database object. Member file boundaries are unresolved.
+#include "common/assetmanager/assetmanager.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databaserows.h"
@@ -9,6 +10,7 @@
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/synctask.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 // Derived indexes own the backing rows. The base leaves the borrowed lookup intact.
@@ -8697,7 +8699,8 @@ struct DatabaseTreeAttachment
     unsigned int mKey : 16;
     unsigned int mByteKey : 8;
     unsigned int mKind : 2;
-    unsigned int : 5; // Intermediate bits have no established role.
+    unsigned int mUnknownState : 2; // Two bits reset when claiming a pool slot.
+    unsigned int : 3; // These bits have no established role.
     unsigned int mInUse : 1;
     DatabaseTreeAttachmentPayload mPayload;
 };
@@ -8724,7 +8727,7 @@ class DatabaseNodeTree
 public:
     DatabaseNodeTree();
     virtual ~DatabaseNodeTree();
-    void AddAttachment(int key, unsigned short attachmentKey, unsigned char byteKey,
+    void AddAttachment(int key, int attachmentKey, int byteKey,
                        DatabaseTreeAttachment* attachment, unsigned int kind);
     DatabaseTreeNode* GetRoot() { return mRoot; }
     DatabaseTreeNode* FindNode(int key);
@@ -8749,6 +8752,16 @@ public:
     virtual ~DatabaseNodeTreeOwner();
     int ReadAttachmentKind1(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
     int ReadAttachmentKind2(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
+    void WriteAttachmentKind1(int key, int attachmentKey, int relatedKey,
+                              const DatabaseTreeAttachmentPayload& input);
+    void WriteAttachmentKind2(int key, int attachmentKey, int relatedKey,
+                              const DatabaseTreeAttachmentPayload& input);
+    int SumAttachmentKind1(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
+    int SumAttachmentKind2(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
+    int CollectSortedAttachmentKeys(int key, unsigned short* output);
+    int CollectRelatedKeys(int nodeKey, int attachmentKey, unsigned int* output);
+    int CollectFilteredRelatedKeys(int nodeKey, int attachmentKey, int filter, unsigned int* output);
+    void LoadTreeArchive();
     void EraseNode(int key);
     void ResetTree();
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -8764,7 +8777,7 @@ extern "C" void fn_80082DA8(DatabaseNodeTree* tree, int key);
 extern "C" void fn_80082944(DatabaseNodeTree* tree, int key, DatabaseTreeAttachment* attachment);
 extern "C" int fn_80083778(DatabaseNodeTree* tree, int key, int attachmentKey, int relatedKey,
                            DatabaseTreeAttachment* entry, int kind);
-extern "C" DatabaseTreeAttachment* fn_80082248();
+extern "C" DatabaseTreeAttachment* ClaimDatabaseTreeAttachment();
 
 // Finds the attachment that matches all three parts of the key.
 DatabaseTreeAttachment* DatabaseTreeNode::FindAttachment(int key, int byteKey, int kind) const
@@ -8872,7 +8885,7 @@ DatabaseNodeTree::~DatabaseNodeTree()
 }
 
 // Sets the lookup fields on an attachment before inserting it under the tree key.
-void DatabaseNodeTree::AddAttachment(int key, unsigned short attachmentKey, unsigned char byteKey,
+void DatabaseNodeTree::AddAttachment(int key, int attachmentKey, int byteKey,
                                     DatabaseTreeAttachment* attachment, unsigned int kind)
 {
     attachment->mKey = attachmentKey;
@@ -9015,7 +9028,7 @@ void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfe
         unsigned char attachmentCount;
         ReadDatabaseCursorBytes(lbl_8061930C, cursor, &attachmentCount, sizeof(attachmentCount));
         for (int j = 0; j < attachmentCount; ++j) {
-            DatabaseTreeAttachment* entry = fn_80082248();
+            DatabaseTreeAttachment* entry = ClaimDatabaseTreeAttachment();
             transfer.TransferBytes(cursor, entry, sizeof(*entry));
             if (!transfer.GetSkipCopy()) {
                 entry->mNext = 0;
@@ -9039,6 +9052,172 @@ void DatabaseNodeTreeOwner::Transfer(char*& cursor, DatabaseBufferTransfer& tran
         ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
         mTree->ReadNodes(cursor, count, transfer);
     }
+}
+
+extern "C" int fn_8007A0D0(const cDatabaseTableManager* manager, unsigned int key);
+extern "C" int fn_8035300C(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int filter,
+                           DatabaseTreeAttachmentPayload& output);
+extern "C" int fn_80353110(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int filter,
+                           DatabaseTreeAttachmentPayload& output);
+extern const char lbl_805B4254[];
+
+// Claims the next available fixed attachment slot and resets its lookup state.
+extern "C" DatabaseTreeAttachment* ClaimDatabaseTreeAttachment()
+{
+    unsigned int start = lbl_80619328;
+    while (lbl_80619324[lbl_80619328].mInUse) {
+        if (++lbl_80619328 == 0x5000)
+            lbl_80619328 = 0;
+        if (lbl_80619328 == start)
+            break;
+    }
+    lbl_80619324[lbl_80619328].mInUse = 1;
+    lbl_80619324[lbl_80619328].mNext = 0;
+    DatabaseTreeAttachment* attachment = &lbl_80619324[lbl_80619328];
+    attachment->mByteKey = 0xff;
+    attachment->mKey = 0;
+    lbl_80619324[lbl_80619328].mKind = 0;
+    lbl_80619324[lbl_80619328].mUnknownState = 0;
+    return &lbl_80619324[lbl_80619328];
+}
+
+// Replaces the first attachment kind, allocating a link when needed.
+void DatabaseNodeTreeOwner::WriteAttachmentKind1(int key, int attachmentKey, int relatedKey,
+                                                 const DatabaseTreeAttachmentPayload& input)
+{
+    if (input.mWords[0] || input.mWords[1]) {
+        int byteKey = fn_8007A0D0(lbl_8061930C, relatedKey);
+        DatabaseTreeNode* node = mTree->FindNode(key);
+        DatabaseTreeAttachment* attachment = node ? node->FindAttachment(attachmentKey, byteKey, 1) : 0;
+        if (!attachment) {
+            attachment = ClaimDatabaseTreeAttachment();
+            mTree->AddAttachment(key, attachmentKey, byteKey, attachment, 1);
+        }
+        attachment->mPayload = input;
+    }
+}
+
+// Replaces the second attachment kind, allocating a link when needed.
+void DatabaseNodeTreeOwner::WriteAttachmentKind2(int key, int attachmentKey, int relatedKey,
+                                                 const DatabaseTreeAttachmentPayload& input)
+{
+    if (input.mWords[0] || input.mWords[1]) {
+        int byteKey = fn_8007A0D0(lbl_8061930C, relatedKey);
+        DatabaseTreeNode* node = mTree->FindNode(key);
+        DatabaseTreeAttachment* attachment = node ? node->FindAttachment(attachmentKey, byteKey, 2) : 0;
+        if (!attachment) {
+            attachment = ClaimDatabaseTreeAttachment();
+            mTree->AddAttachment(key, attachmentKey, byteKey, attachment, 2);
+        }
+        attachment->mPayload = input;
+    }
+}
+
+// Returns the combined first-kind payload for the selected related keys.
+int DatabaseNodeTreeOwner::SumAttachmentKind1(int key, int attachmentKey, int filter,
+                                              DatabaseTreeAttachmentPayload& output)
+{
+    return fn_8035300C(this, key, attachmentKey, filter, output);
+}
+
+// Returns the combined second-kind payload for the selected related keys.
+int DatabaseNodeTreeOwner::SumAttachmentKind2(int key, int attachmentKey, int filter,
+                                              DatabaseTreeAttachmentPayload& output)
+{
+    return fn_80353110(this, key, attachmentKey, filter, output);
+}
+
+// Collects each attachment key once, then sorts the result.
+int DatabaseNodeTreeOwner::CollectSortedAttachmentKeys(int key, unsigned short* output)
+{
+    DatabaseTreeNode* node = mTree->FindNode(key);
+    if (node == &lbl_8061932C)
+        return 0;
+    bool ownsOutput = output == 0;
+    if (ownsOutput)
+        output = new ((cMemHeap*)0) unsigned short[30];
+    DatabaseTreeAttachment* attachment = node->mAttachments;
+    int count = 0;
+    if (attachment) {
+        unsigned short* next = output;
+        do {
+            bool found = false;
+            for (int i = count - 1; i >= 0; --i) {
+                if (output[i] == attachment->mKey) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                *next++ = attachment->mKey;
+                ++count;
+            }
+            attachment = attachment->mNext;
+        } while (attachment);
+    }
+    qsort(output, count, sizeof(*output), CompareDatabaseTreeAttachmentKeys);
+    if (ownsOutput && output)
+        ::operator delete(output);
+    return count;
+}
+
+// Collects distinct related keys from attachments with the requested key.
+int DatabaseNodeTreeOwner::CollectRelatedKeys(int nodeKey, int attachmentKey, unsigned int* output)
+{
+    DatabaseTreeNode* node = mTree->FindNode(nodeKey);
+    if (node == &lbl_8061932C)
+        return 0;
+
+    bool ownsOutput = output == 0;
+    if (ownsOutput)
+        output = new ((cMemHeap*)0) unsigned int[128];
+    DatabaseTreeAttachment* attachment = node->mAttachments;
+    int count = 0;
+    if (attachment) {
+        unsigned int* next = output;
+        do {
+            if (attachment->mKey == attachmentKey) {
+                unsigned int key = lbl_8061930C->FindLookupKeyBySecondValue(attachment->mByteKey);
+                bool found = false;
+                for (int i = count - 1; i >= 0; --i) {
+                    if (output[i] == key) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    *next++ = key;
+                    ++count;
+                }
+            }
+            attachment = attachment->mNext;
+        } while (attachment);
+    }
+    if (ownsOutput && output)
+        ::operator delete(output);
+    return count;
+}
+
+// Clears entries whose related lookup field differs from the filter.
+int DatabaseNodeTreeOwner::CollectFilteredRelatedKeys(int nodeKey, int attachmentKey, int filter,
+                                                      unsigned int* output)
+{
+    int count = CollectRelatedKeys(nodeKey, attachmentKey, output);
+    for (int i = 0; i < count; ++i) {
+        if (output[i] && filter != fn_80078A38(lbl_8061930C, output[i]))
+            output[i] = 0;
+    }
+    return count;
+}
+
+// Rebuilds the tree from its archived records and releases the input buffer.
+void DatabaseNodeTreeOwner::LoadTreeArchive()
+{
+    char* buffer = static_cast<char*>(fn_802B9300(lbl_805B4254, 0x100, 4, 0));
+    char* cursor = buffer;
+    DatabaseBufferReader reader;
+    Transfer(cursor, reader);
+    ReleaseResourceArchiveBuffer(buffer, 4);
 }
 
 // Erases the node for the supplied key and releases its attachments.

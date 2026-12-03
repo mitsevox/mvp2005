@@ -18,6 +18,7 @@ struct TextureSetSource;
 
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
+extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive);
 
 // In progress. The indexed pool queries identify two 0x1C-byte regions.
 class cResourceMemoryPools {
