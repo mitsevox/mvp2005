@@ -2,6 +2,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/databaseindex.h"
+#include "common/database/databasepairedrows.h"
 #include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
@@ -5524,6 +5525,102 @@ int cDatabaseTableManager::HasLabelRowWord(unsigned int word) const
             return 1;
     }
     return 0;
+}
+
+// Clears the selected paired-row store and its active count.
+void cDatabaseTableManager::ClearPairedRows(int array)
+{
+    mPairedRows[array]->Clear();
+}
+
+// Appends a record to the selected store and returns its insertion index.
+unsigned int cDatabaseTableManager::AppendPairedRow(int array, unsigned int firstTag, unsigned int secondTag,
+                                                    int sortKey, int value, int flag)
+{
+    return mPairedRows[array]->Append(firstTag, secondTag, sortKey, value, flag);
+}
+
+// Marks an existing row in the selected paired-row store.
+void cDatabaseTableManager::MarkPairedRow(int array, unsigned int row)
+{
+    mPairedRows[array]->MarkRow(row);
+}
+
+// Reports whether the selected store falls back at its code boundary.
+int cDatabaseTableManager::UsesPairedRowFallback(int array) const
+{
+    return mPairedRows[array]->GetCodeBoundary().mUsedFallback;
+}
+
+// Reads the key chosen across all paired-row stores.
+int cDatabaseTableManager::GetPairedRowBoundaryKey() const
+{
+    int sortKey = 0;
+    GetPairedRowBoundary(&sortKey, 0);
+    return sortKey;
+}
+
+// Reads the value chosen across all paired-row stores.
+int cDatabaseTableManager::GetPairedRowBoundaryValue() const
+{
+    int value = 0;
+    GetPairedRowBoundary(0, &value);
+    return value;
+}
+
+// Finds the end of the selected store's initial run of coded rows.
+unsigned int cDatabaseTableManager::FindPairedRowCodeBoundary(int array) const
+{
+    return mPairedRows[array]->FindCodeBoundary();
+}
+
+// Counts the active rows in the selected paired-row store.
+unsigned int cDatabaseTableManager::CountPairedRows(int array) const
+{
+    return mPairedRows[array]->GetCount();
+}
+
+// Supplies the active row's final index, or -1 for an empty store.
+int cDatabaseTableManager::GetLastPairedRowIndex(int array) const
+{
+    return mPairedRows[array]->GetLastIndex();
+}
+
+// Reads a packed element's lookup tag.
+unsigned int cDatabaseTableManager::GetPairedRowTag(unsigned int row, int element, int array) const
+{
+    return mPairedRows[array]->GetRow(row).mValues[element].mTag;
+}
+
+// Reads a row's unsigned sort key.
+unsigned short cDatabaseTableManager::GetPairedRowSortKey(unsigned int row, int array) const
+{
+    return mPairedRows[array]->GetRow(row).mHeaderFields.mSortKey;
+}
+
+// Decodes the row's biased ten-bit header value.
+unsigned int cDatabaseTableManager::GetPairedRowHeaderValue(unsigned int row, int array) const
+{
+    unsigned int header = mPairedRows[array]->GetRow(row).mPackedHeader;
+    return ((header >> 6) & 0x3FF) + 0x21C;
+}
+
+// Reads the single-bit header flag separately from the row code.
+unsigned int cDatabaseTableManager::GetPairedRowHeaderFlag(unsigned int row, int array) const
+{
+    return (mPairedRows[array]->GetRow(row).mPackedHeader >> 5) & 1;
+}
+
+// Reads the row's five-bit header code.
+unsigned int cDatabaseTableManager::GetPairedRowHeaderCode(unsigned int row, int array) const
+{
+    return mPairedRows[array]->GetRow(row).mPackedHeader & 0x1F;
+}
+
+// Checks whether the row's five-bit header code is present.
+int cDatabaseTableManager::HasPairedRowHeaderCode(unsigned int row, int array) const
+{
+    return (mPairedRows[array]->GetRow(row).mPackedHeader & 0x1F) != 0;
 }
 
 // Returns the active count in the link store.
