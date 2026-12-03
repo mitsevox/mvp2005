@@ -193,4 +193,7 @@ private:
     int mFlag13;          // 0x60: 1 when inner movement flag 13 is set
 };
 
+int CountLinkedActions(cPlayerAction* action);
+extern "C" int fn_8027D670(cPlayerAction* action, cPlayer* player, int option);
+
 #endif

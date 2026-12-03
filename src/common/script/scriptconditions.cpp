@@ -1,7 +1,10 @@
 #include "scriptconditions.h"
 #include "common/animation/chooser.h"
+#include <stdio.h>
 
 extern unsigned int lbl_8068B7D4;
+extern int lbl_80621528;
+extern int lbl_8062152C;
 
 // Starts with the odds check disabled and a zero chance.
 cActorScriptConditional::cActorScriptConditional()
@@ -115,6 +118,23 @@ cGosubRandom::~cGosubRandom()
 {
 }
 
+// Gives each possible subroutine its own enable flag and script name.
+void cGosubRandom::Register()
+{
+    char label[64];
+    for (int i = 0; i < 8; ++i) {
+        int number = i + 1;
+        sprintf(label, "Script%d", number);
+        BeginGroup(label);
+        sprintf(label, "UseScript%d", number);
+        AddBool(label, &mOptions[i].mEnabled, 0, "0");
+        sprintf(label, "ScriptName%d", number);
+        AddHash(label, &mOptions[i].mScript, "cScript");
+        sprintf(label, "Script%d", number);
+        EndGroup(label);
+    }
+}
+
 // Supplies the random subroutine command's tuning name.
 const char* cGosubRandom::GetName()
 {
@@ -131,6 +151,39 @@ unsigned int cGosubRandom::GetTypeId()
 cTunables* cGosubRandom::Create()
 {
     return new (gMainHeap) cGosubRandom;
+}
+
+// Queues one enabled subroutine, applying the configured choice override when present.
+void cGosubRandom::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    int count = 0;
+    for (int i = 0; i < 8; ++i) {
+        if (mOptions[i].mEnabled)
+            ++count;
+    }
+
+    if (count > 0) {
+        int choice = context->mScene->mRandom->Random(count,
+            "/mvp2004/source/common/script/gosubrandom.cpp", 92);
+        if (lbl_80621528) {
+            choice = lbl_8062152C - 1;
+            if (choice > count - 1)
+                choice = count - 1;
+            else if (choice < 0)
+                choice = 0;
+        }
+
+        int enabled = 0;
+        for (int i = 0; i < 8; ++i) {
+            if (mOptions[i].mEnabled) {
+                if (enabled == choice) {
+                    context->mPendingGosub = mOptions[i].mScript;
+                    break;
+                }
+                ++enabled;
+            }
+        }
+    }
 }
 
 // Saves the next track step before entering the selected subroutine.

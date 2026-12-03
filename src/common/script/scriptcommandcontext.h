@@ -4,8 +4,18 @@
 #include "common/parsable.h"
 
 class cPlayer;
+class cPresentationView;
 class cScene;
-class cScriptSequenceEntry;
+class cScriptCommand;
+class cScriptCommandContext;
+class cScriptPlayback;
+
+// One command entry in the sequence. In progress. Only the resolved command is modeled here.
+class cScriptSequenceEntry {
+public:
+    char mPad0[0x10];                 // Unmodeled entry fields before the command pointer.
+    cScriptCommand* mCommand;          // Resolved command, or null until the entry is bound.
+};
 
 // The retail constructor builds cParsable before installing the sequence table.
 // In progress. The sequence's playback interface is only partially modeled.
@@ -14,6 +24,8 @@ public:
     cScriptTrackSequence();
     virtual ~cScriptTrackSequence();
     virtual void Parse(const char* text, int size);
+    virtual int RunCommand(cScriptCommandContext* context, int track, int step,
+                           bool entering, float elapsed);
     float GetRemainingTime(int step, float elapsed);
 
     int mCommandCount;                // Number of entries in the sequence.
@@ -60,6 +72,7 @@ public:
     void InitializeTracks();
     void ResetTrackFrames();
     void CleanupPlayback();
+    void PrepareActor(cPlayer* actor);
     void PushScript(unsigned int scriptHash);
     void PopScript();
     void EnterScript(unsigned int scriptHash, bool replace);
@@ -74,10 +87,34 @@ public:
     cScriptPlaybackTrack mTracks[15]; // Two control tracks and thirteen actor tracks.
     unsigned int mPendingGoto;     // A script hash to enter without keeping the current script.
     unsigned int mPendingGosub;    // A script hash to enter as a subroutine.
-    char mPadA1C[8];               // Executor words before the bank names.
+    char mPadA1C[4];               // Unmodeled executor word before the current script.
+    unsigned int mScriptHash;      // Current script in this context, or zero.
     char mAnimationBanks[4][10];   // Banks requested by the script.
     cScene* mScene;                // Scene used by actor-slot lookups.
-    char mPadA50[0xC];             // Unmodeled tail of the 0xA5C-byte context.
+    cScriptPlayback* mPlayback;    // Executor containing this context.
+    cPresentationView* mPresentationView; // View used by presentation commands.
+    char mPadA58[4];               // Trailing context-table pointer, original name unresolved.
+};
+
+// Owns the three playback contexts. In progress. The contexts and cached activity are modeled.
+class cScriptPlayback {
+public:
+    bool HasActiveControlTracks();
+    cPlayer* GetTrackPlayer(int track);
+    int GetPlaybackActive() const { return mPlaybackActive; }
+    int Unk8016AD44();
+    int Unk8016ADC4();
+    int Unk8016AE34();
+    int Unk8016AEEC();
+    int Unk8016AF4C();
+    void UpdatePlayback();
+    void DrawTrackStates();
+
+private:
+    char mPad0[0x1E28];                        // Runtime data before the context array.
+    cScriptCommandContext mContexts[3];        // Primary context and two concurrent contexts.
+    char mPad3D3C[0x54];                       // Unmodeled runtime state before activity.
+    int mPlaybackActive;                       // Cached activity of the playback executor.
 };
 
 #endif

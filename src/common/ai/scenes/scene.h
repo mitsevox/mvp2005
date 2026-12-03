@@ -190,7 +190,7 @@ public:
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
-    char mPad6FC[0x4];           // 0x6FC layout unknown
+    int mSimulateToEndOfPlay;    // 0x6FC the current play is being simulated to its end
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
     char mPad704[0x1C];          // 0x704 layout unknown
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it

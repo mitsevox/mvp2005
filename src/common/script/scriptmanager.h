@@ -35,6 +35,8 @@ public:
     void StartQueuedScript(int id, void* context, int arg3, int option, int arg5,
                            const ScriptDispatchArguments* args);
     void CollectCurrentSceneScripts();
+    bool AreScenePlaybackLayersIdle();
+    bool AreScenePlaybackLayersIdleForCue8();
     bool TrySceneScriptGroups();
 
 private:
