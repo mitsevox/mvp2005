@@ -1,5 +1,6 @@
 // Both SN maps identify the stream service and slot helpers in sst.o.
 #include "sndstream.h"
+#include "realcore/realfile/stream_chunk.h"
 
 // Returns the encoded byte rate used to estimate stream buffering.
 int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
@@ -45,6 +46,12 @@ void SNDSTRMI_removerequest(int handle) {
     if (stream->parsingrequest == request) {
         stream->parsingrequest = 0;
     }
+}
+
+// Return an externally backed packet's chunk to its owning stream.
+void SNDSTRMI_releasecallback(void *packet, void *) {
+    STREAMCHUNKHDR *header = ((STREAMCHUNKHDR **)packet)[-1];
+    STREAM_release(lbl_8069CADC.pssc[header->tag[3]]->streamhandle, header);
 }
 
 // Accounts for consumed frames and retires requests whose last frame has played.

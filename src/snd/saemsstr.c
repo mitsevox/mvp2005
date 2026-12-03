@@ -27,6 +27,11 @@ void SNDAEMSI_streamfxwet0(int handle, int value) {
     SNDSTRM_fxlevel(handle, 0, SNDI_clipint32(value, 0, 0x7FFF) >> 8);
 }
 
+// Keeps the low-pass cutoff in the unsigned 16-bit range accepted by the stream.
+void SNDAEMSI_streamlowpass(int handle, int value) {
+    SNDSTRM_lowpass(handle, SNDI_clipint32(value, 0, 0xFFFF));
+}
+
 // Converts the AEMS dry signal level to the stream player's 7-bit range.
 void SNDAEMSI_streamdrylevel(int handle, int value) {
     SNDSTRM_drylevel(handle, SNDI_clipint32(value, 0, 0x7FFF) >> 8);
@@ -34,3 +39,17 @@ void SNDAEMSI_streamdrylevel(int handle, int value) {
 
 // Unused stream inputs share an adapter that leaves playback unchanged.
 void SNDAEMSI_streaminputstub(int, int) {}
+
+// Pause the stream only while the complete handle still identifies its channel.
+void SNDAEMSI_playerpausestream(AemsDef::PLAYERHANDLE player) {
+    int handle = player.u.streamhandle;
+    AemsDef::SNDAEMSSTREAMCHANNEL *stream = 0;
+    AemsDef::SNDAEMSSTREAMCHANNEL *entry = &sndaems.pstreamchannel[handle & 0x7F];
+    if (handle == entry->handle) {
+        stream = entry;
+    }
+    if (stream != 0) {
+        SNDSTRM_setvol(stream->sndstrmhandle, Snd::CHANNEL_ALL, 0.0f);
+        SNDSTRM_pitchmult(stream->sndstrmhandle, 0);
+    }
+}

@@ -54,6 +54,32 @@ int SNDPKTPLAY_create(void (*release)(void *, void *), void (*frames)(int, int, 
     return handle;
 }
 
+// Queues the submitted samples across all source channels and returns their packet handle.
+int SNDPKTPLAY_submit(int packetinstancehandle, SNDPACKET *packet) {
+    SNDPACKETCHAN *channel = sndpps.ppc[packetinstancehandle];
+    int i;
+    for (i = 0; i < channel->sampleformat.channels; ++i) {
+        if (channel->outstandingpackets[i] >= channel->maxpackets - 1) {
+            return SNDERR_TOO_MANY;
+        }
+    }
+    SNDPACKETENTRY *entry = &channel->pe[channel->submitpacket];
+    entry->numframes = packet->numframes;
+    entry->continuation = packet->continuation;
+    entry->handle = channel->lastpackethandle;
+    for (i = 0; i < channel->sampleformat.channels; ++i) {
+        entry->psamples[i] = packet->psamples[i];
+        ++channel->outstandingpackets[i];
+    }
+    channel->outstandingframes += packet->numframes;
+    int handle = channel->lastpackethandle;
+    ++channel->lastpackethandle;
+    if (++channel->submitpacket >= channel->maxpackets) {
+        channel->submitpacket = 0;
+    }
+    return handle;
+}
+
 // The most occupied source channel limits the number of packets that can be submitted.
 int SNDPKTPLAY_submitspace(int packetinstancehandle) {
     SNDPACKETCHAN *channel = sndpps.ppc[packetinstancehandle];
@@ -109,8 +135,8 @@ void SNDPKTPLAYI_freeframes(int packetinstancehandle, int chan, int frames) {
         if (channel->pframesfunc) {
             SNDIPACKETCALLBACK *callback = &sndpps.spcb[sndpps.callbackindex];
             callback->type = 0;
-            callback->u.frames = frames;
             callback->chan = packetinstancehandle;
+            callback->u.frames = frames;
             ++sndpps.callbackindex;
         }
     }

@@ -57,6 +57,8 @@ typedef struct VP6_POSTPROC_INSTANCE {
 } POSTPROC_INSTANCE;
 
 extern const int *lbl_806EF454;
+extern const int *lbl_806EF448;
+extern const int *lbl_806EF44C;
 extern int *(*lbl_806EF3F4)(POSTPROC_INSTANCE *postProc, int limit);
 
 void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int *legacyScale,

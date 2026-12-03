@@ -4,7 +4,7 @@
 struct PB_INSTANCE;
 struct VP6_POSTPROC_INSTANCE;
 
-// Retail frame copies provide the signed dimensions and separate plane strides.
+// Decode output includes signed dimensions, plane strides and the picture backing address.
 typedef struct VP6_YUV_BUFFER {
     int yWidth;
     int yHeight;
@@ -15,6 +15,7 @@ typedef struct VP6_YUV_BUFFER {
     unsigned char *yBuffer;
     unsigned char *uBuffer;
     unsigned char *vBuffer;
+    unsigned char *pictureBuffer;
 } VP6_YUV_BUFFER;
 
 // Selector values for the playback controls and external reference picture.
@@ -37,6 +38,9 @@ void VP6_VPDeInitLibrary(void);
 int VP6_StartDecoder(struct PB_INSTANCE **pbi, unsigned int width, unsigned int height);
 void VP6_SetPbParam(struct PB_INSTANCE *pbi, unsigned int command, unsigned long parameter);
 int VP6_StopDecoder(struct PB_INSTANCE **pbi);
+int VP6_DecodeFrameToYUV(struct PB_INSTANCE *pbi, const unsigned char *data, unsigned int bytes,
+                        unsigned int width, unsigned int height);
+void VP6_GetYUVConfig(struct PB_INSTANCE *pbi, VP6_YUV_BUFFER *picture);
 void CopyFrame(const struct VP6_POSTPROC_INSTANCE *postProc, const VP6_YUV_BUFFER *picture,
                unsigned char *frame);
 

@@ -1,7 +1,6 @@
 /* FIFA and UEFA place the speech random selector in spchrand.o. */
 #include "spch.h"
 
-extern void fn_80394DE8(unsigned int seed);
 extern int fn_80394E3C(unsigned short value, int historyLength, unsigned short group);
 extern unsigned int fn_80394CE0(void);
 
@@ -24,7 +23,7 @@ void iSPCH_InitRandom(unsigned int seed) {
     }
     lbl_80624450 = 0;
     seed += seed << 16;
-    fn_80394DE8(seed);
+    iSPCH_EACseedrandom(seed);
     discard = 32 - (int)seed % 32;
     for (i = 0; i < discard; i++) {
         iSPCH_Rand(10, -1);

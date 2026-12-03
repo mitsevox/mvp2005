@@ -2,9 +2,8 @@
 #include "audioplayer.h"
 
 #include <dolphin/os.h>
+#include "realcore/realfile/stream_chunk.h"
 #include "snd/sndo.h"
-
-extern "C" void STREAM_release(int stream, STREAMCHUNKHDR* chunk);
 
 namespace RCMP {
 

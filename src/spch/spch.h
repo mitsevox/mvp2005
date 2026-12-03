@@ -101,6 +101,22 @@ int iSPCH_PlayChosen(unsigned int channel);
 void iSPCH_ClearSentenceChoiceChannel(unsigned int channel);
 int iSPCH_ChooseSingleSentence(int slot);
 
+/* The library's optional allocation and release hooks use the host heap. */
+typedef void *(*SPCHAllocateCallback)(unsigned int size);
+typedef void (*SPCHReleaseCallback)(void *memory);
+
+extern SPCHAllocateCallback lbl_806243E0;
+extern SPCHReleaseCallback lbl_806243E4;
+extern int lbl_806243F4;
+extern int lbl_80624418[8];
+extern unsigned int lbl_80624438[6];
+extern int lbl_8069B990;
+extern unsigned int lbl_8069B9B4;
+
+void *iSPCH_MemAlloc(unsigned int size);
+void iSPCH_MemFree(void *memory);
+void iSPCH_EACseedrandom(unsigned int seed);
+
 /* The packed encoding selector occupies one signed argument word. */
 typedef int CompressionType;
 

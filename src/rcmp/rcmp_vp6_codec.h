@@ -11,6 +11,8 @@ public:
     ~VP6_FRAME();
     void operator delete(void* pointer) { RCMP::rcmp_sys.mFree(pointer); }
 
+    friend class VP6_CODEC_INTERNAL;
+
     int mRefCount;
 };
 
@@ -32,9 +34,13 @@ private:
     void GetNextChunk(RCMP::CHUNK** chunk);
     void ReleaseChunk(RCMP::CHUNK* chunk);
     VP6_FRAME* GetFrameFromList();
+    VP6_FRAME* DecodeChunk(RCMP::CHUNK* chunk);
 
-    // VP6 decoder state before the frame rate is in progress.
-    char mPad04[0x14];
+    struct PB_INSTANCE* mPlayback;
+    unsigned int mWidth;
+    unsigned int mHeight;
+    // State between the frame dimensions and frame rate is in progress.
+    char mPad10[8];
     float mFrameRate;
     // Player state between the frame rate and frame counter is in progress.
     char mPad1C[4];
