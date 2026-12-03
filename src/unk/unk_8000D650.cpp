@@ -1,5 +1,6 @@
 #include "unk/platformruntime.h"
 #include "realcore/realmem.h"
+#include <dolphin/pad.h>
 #include <stdlib.h>
 
 extern "C" void InitializeVirtualMemory();
@@ -30,11 +31,6 @@ extern "C" void InitializePlatformMemory()
     fn_8033E958(lbl_805A405C, bytes, bytes / 1024);
 }
 
-enum {
-    ControllerCount = 4,
-    ProgressiveScanButton = 1 << 9
-};
-
 // Enables the progressive-mode request on compatible video hardware with a saved setting or held B.
 extern "C" void CheckBootProgressiveMode()
 {
@@ -46,10 +42,10 @@ extern "C" void CheckBootProgressiveMode()
             if (OSGetProgressiveMode()) {
                 lbl_806164B8[0] = capable;
             } else {
-                PlatformPadStatus pads[ControllerCount];
+                PADStatus pads[PAD_MAX_CONTROLLERS];
                 PADRead(pads);
-                for (int channel = 0; channel < ControllerCount; ++channel) {
-                    if (!pads[channel].error && (pads[channel].buttons & ProgressiveScanButton))
+                for (int channel = 0; channel < PAD_MAX_CONTROLLERS; ++channel) {
+                    if (!pads[channel].err && (pads[channel].button & PAD_BUTTON_B))
                         lbl_806164B8[0] = 1;
                 }
             }

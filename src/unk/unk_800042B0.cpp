@@ -1,9 +1,6 @@
 #include "unk/platformruntime.h"
 
-class cMemHeap;
-typedef void* (*PlatformAllocator)(unsigned int size, cMemHeap* heap);
-
-extern "C" PlatformAllocator fn_801747A0();
+extern "C" int fn_801747A0();
 extern "C" int fn_800042B0(int driveState);
 extern int lbl_8060F704;
 extern int lbl_8060F708[6];
@@ -20,7 +17,7 @@ enum ResetRequest {
     BootMenuRequested = 3
 };
 
-// Waits for the platform allocator, then hides video before dispatching a pending reset.
+// Hides video and dispatches a pending reset when platform polling is enabled.
 extern "C" void DispatchPlatformReset()
 {
     if (lbl_8060F704 != 0 && fn_801747A0()) {

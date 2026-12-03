@@ -1,14 +1,6 @@
 #ifndef UNK_PLATFORM_RUNTIME_H
 #define UNK_PLATFORM_RUNTIME_H
 
-// Native controller samples have a 12-byte stride. Only the button and error fields are needed here.
-struct PlatformPadStatus {
-    unsigned short buttons;
-    unsigned char mUnknown02[8];
-    signed char error;
-    unsigned char mUnknown0B;
-};
-
 typedef void (*PlatformPageStatsCallback)(unsigned long virtualAddress, unsigned long physicalAddress,
     unsigned long pageNumber, unsigned long missLatency, int swappedOut);
 
@@ -28,7 +20,6 @@ unsigned long OSGetProgressiveMode();
 void OSSetProgressiveMode(unsigned long on);
 long DVDGetDriveStatus();
 void PADControlMotor(long channel, unsigned long command);
-unsigned long PADRead(PlatformPadStatus* samples);
 void SISetSamplingRate(unsigned long milliseconds);
 void VMInit(unsigned long mramSize, unsigned long aramStart, unsigned long aramSize);
 void VMSetLogStatsCallback(PlatformPageStatsCallback callback);
