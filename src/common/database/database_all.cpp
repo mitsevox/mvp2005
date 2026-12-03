@@ -86,6 +86,26 @@ unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
     return FindDatabaseKeyByValue(&mKeyLookupTable, value, 1);
 }
 
+// Reads a keyed float from an auxiliary group, with zero above the last group.
+float cDatabaseTableManager::ReadAuxiliaryGroupFloatByKey(int field, unsigned int key, int group) const
+{
+    if (group <= 1) {
+        cDatabaseIndex* index = mAuxiliaryGroups[group].mIndex;
+        return index->ReadFloat(field, index->FindIndexOrDefault(key));
+    }
+    return 0.0f;
+}
+
+// Reads a keyed float from an auxiliary slot, with zero above the last slot.
+float cDatabaseTableManager::ReadAuxiliarySlotFloatByKey(int field, unsigned int key, int slot) const
+{
+    if (slot <= 4) {
+        cDatabaseIndex* index = mAuxiliarySlots[slot];
+        return index->ReadFloat(field, index->FindIndexOrDefault(key));
+    }
+    return 0.0f;
+}
+
 // Updates an integer in a selected auxiliary group.
 void cDatabaseTableManager::WriteAuxiliaryGroupIntByKey(int field, unsigned int key, int group, int value)
 {
@@ -417,16 +437,37 @@ void cDatabaseTableManager::WriteTable4IntByRow(int field, unsigned int row, int
     mTable4.mIndex->WriteInt(field, row, value);
 }
 
+// Reads a normalized field from the selected auxiliary index.
+float cDatabaseTableManager::GetAuxiliarySecondaryNormalizedFieldByKey(int field, unsigned int key, int secondary) const
+{
+    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+}
+
+// Reads the selected auxiliary index with its fallback row on a missing key.
+int cDatabaseTableManager::ReadAuxiliarySecondaryIntByKey(int field, unsigned int key, int secondary) const
+{
+    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Updates the selected auxiliary index with its fallback row on a missing key.
+void cDatabaseTableManager::WriteAuxiliarySecondaryIntByKey(int field, unsigned int key, int secondary, int value)
+{
+    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
 // Returns the secondary auxiliary field's maximum.
 int cDatabaseTableManager::GetAuxiliarySecondaryFieldMaximum(int field) const
 {
-    return mAuxiliarySecondaryIndex->GetFieldMaximum(field);
+    return mAuxiliarySecondaryIndexes[1]->GetFieldMaximum(field);
 }
 
 // Returns the secondary auxiliary field's minimum.
 int cDatabaseTableManager::GetAuxiliarySecondaryFieldMinimum(int field) const
 {
-    return mAuxiliarySecondaryIndex->GetFieldMinimum(field);
+    return mAuxiliarySecondaryIndexes[1]->GetFieldMinimum(field);
 }
 
 // Decodes the auxiliary table's encoded text into the supplied wide-character buffer.
@@ -840,6 +881,53 @@ unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
     case 4: return GetTable4RowKey(row);
     default: return 0;
     }
+}
+
+extern "C" unsigned int fn_800909A4(DatabaseTableDescriptor* table, unsigned int firstKey, cHashTable* excluded);
+extern "C" DatabaseCompactIndexRow* fn_8009230C(DatabaseTableDescriptor* table, unsigned int key, const DatabaseCompactIndexRow* row);
+extern "C" void* fn_80092C30(DatabaseTableDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_80093554(DatabaseTableDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_80093E78(DatabaseTableDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_8009479C(DatabaseTableDescriptor* table, unsigned int key, const void* row);
+
+// Selects an available key and copies the record into table 0's storage.
+unsigned int cDatabaseTableManager::InsertTable0StorageRow(unsigned int firstKey, const DatabaseCompactIndexRow* row)
+{
+    unsigned int key = fn_800909A4(&mTable0Storage, firstKey, mManagerTable.mState);
+    fn_8009230C(&mTable0Storage, key, row);
+    return key;
+}
+
+// Selects an available key and copies the record into table 1's storage.
+unsigned int cDatabaseTableManager::InsertTable1StorageRow(unsigned int firstKey, const void* row)
+{
+    unsigned int key = fn_800909A4(&mTable1Storage, firstKey, 0);
+    fn_80092C30(&mTable1Storage, key, row);
+    return key;
+}
+
+// Selects an available key and copies the record into table 2's storage.
+unsigned int cDatabaseTableManager::InsertTable2StorageRow(unsigned int firstKey, const void* row)
+{
+    unsigned int key = fn_800909A4(&mTable2Storage, firstKey, 0);
+    fn_80093554(&mTable2Storage, key, row);
+    return key;
+}
+
+// Selects an available key and copies the record into table 3's storage.
+unsigned int cDatabaseTableManager::InsertTable3StorageRow(unsigned int firstKey, const void* row)
+{
+    unsigned int key = fn_800909A4(&mTable3Storage, firstKey, 0);
+    fn_80093E78(&mTable3Storage, key, row);
+    return key;
+}
+
+// Selects an available key and copies the record into table 4's storage.
+unsigned int cDatabaseTableManager::InsertTable4StorageRow(unsigned int firstKey, const void* row)
+{
+    unsigned int key = fn_800909A4(&mTable4Storage, firstKey, 0);
+    fn_8009479C(&mTable4Storage, key, row);
+    return key;
 }
 
 // Each descriptor looks up row keys in its own index, independent of the other tables.
@@ -4006,6 +4094,44 @@ void DatabaseExtendedPackedRowIndex::WriteInt(int field, unsigned int row, int v
     }
 }
 
+// Uses the last stored index for the -1 sentinel or a request above it.
+int DatabaseCountedRecords::ResolveIndex(int index) const
+{
+    if (index == -1 || index > mLastIndex)
+        index = mLastIndex;
+    return index;
+}
+
+// Reads the second identifier from the selected record.
+int DatabaseCountedRecords::GetSecondId(int index) const
+{
+    return mRecords[ResolveIndex(index)].mSecondId;
+}
+
+// Reads the first identifier from the selected record.
+int DatabaseCountedRecords::GetFirstId(int index) const
+{
+    return mRecords[ResolveIndex(index)].mFirstId;
+}
+
+// Reads the selected record’s three-bit code.
+unsigned int DatabaseCountedRecords::GetThreeBitCode(int index) const
+{
+    return mRecords[ResolveIndex(index)].mThreeBitCode;
+}
+
+// Reads the selected record’s four-bit code.
+unsigned int DatabaseCountedRecords::GetFourBitCode(int index) const
+{
+    return mRecords[ResolveIndex(index)].mFourBitCode;
+}
+
+// Copies the selected record’s coordinate into the caller’s result.
+COORD2 DatabaseCountedRecords::GetCoordinates(int index) const
+{
+    return mRecords[ResolveIndex(index)].mCoordinates;
+}
+
 // Copies the six record words and the byte array, leaving the word at +0x18 alone.
 DatabaseRecordBuffer& DatabaseRecordBuffer::CopyFrom(const DatabaseRecordBuffer& other)
 {
@@ -4110,6 +4236,78 @@ extern "C" void CreateNamedDatabaseIndexStorage(DatabaseNamedDescriptorView* tab
         table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 637);
     if (!table->mIndex)
         table->mIndex = new ((cMemHeap*)0) DatabaseWideRowIndex(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 1's primary descriptor.
+extern "C" void CreateDatabaseTable1(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1084);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable1Index(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 1's secondary descriptor.
+extern "C" void CreateDatabaseTable1Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1253);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable1StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 2's primary descriptor.
+extern "C" void CreateDatabaseTable2(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1439);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable2Index(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 2's secondary descriptor.
+extern "C" void CreateDatabaseTable2Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1608);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable2StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 3's primary descriptor.
+extern "C" void CreateDatabaseTable3(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1794);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable3Index(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 3's secondary descriptor.
+extern "C" void CreateDatabaseTable3Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1963);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable3StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 4's primary descriptor.
+extern "C" void CreateDatabaseTable4(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 2149);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable4Index(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 4's secondary descriptor.
+extern "C" void CreateDatabaseTable4Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 2318);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable4StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
 }
 
 // Releases the hash table and row index for table 0.
@@ -4698,13 +4896,9 @@ int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 void fn_8053CC1C(DatabaseIndexedRow* row);
 unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-int fn_8007E7A8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-int fn_8007EAA8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-int fn_8007EDA8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-int fn_8007F0A8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8053CA58(const DatabaseIndexedRow* row);
 unsigned int fn_8053CA8C(const DatabaseIndexedRow* row, unsigned int position);
 unsigned int fn_8053CAD4(const DatabaseIndexedRow* row, unsigned int position);
@@ -4852,7 +5046,7 @@ bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned
 // Finds a word and its position in the first indexed list.
 int cDatabaseTableManager::FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const
 {
-    for (*position = 0; *position < fn_8007E7A8(this, key); ++*position) {
+    for (*position = 0; *position < CountIndexedRowFirstListWords(key); ++*position) {
         if (fn_8007E74C(this, key, *position) == word)
             return 1;
     }
@@ -4869,7 +5063,7 @@ int cDatabaseTableManager::HasIndexedRowFirstListWord(unsigned int key, unsigned
 // Finds a word and its position in the second indexed list.
 int cDatabaseTableManager::FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const
 {
-    for (*position = 0; *position < fn_8007EAA8(this, key); ++*position) {
+    for (*position = 0; *position < CountIndexedRowSecondListWords(key); ++*position) {
         if (fn_8007EA4C(this, key, *position) == word)
             return 1;
     }
@@ -4886,7 +5080,7 @@ int cDatabaseTableManager::HasIndexedRowSecondListWord(unsigned int key, unsigne
 // Finds a word and its position in the third indexed list.
 int cDatabaseTableManager::FindIndexedRowThirdListWord(unsigned int key, unsigned int word, int* position) const
 {
-    for (*position = 0; *position < fn_8007EDA8(this, key); ++*position) {
+    for (*position = 0; *position < CountIndexedRowThirdListWords(key); ++*position) {
         if (fn_8007ED4C(this, key, *position) == word)
             return 1;
     }
@@ -4903,7 +5097,7 @@ int cDatabaseTableManager::HasIndexedRowThirdListWord(unsigned int key, unsigned
 // Finds a word and its position in the fourth indexed list.
 int cDatabaseTableManager::FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const
 {
-    for (*position = 0; *position < fn_8007F0A8(this, key); ++*position) {
+    for (*position = 0; *position < CountIndexedRowFourthListWords(key); ++*position) {
         if (fn_8007F04C(this, key, *position) == word)
             return 1;
     }
@@ -7143,4 +7337,92 @@ float DatabaseLookupTailRowIndex::ReadIntegerColumn0Share(unsigned int row)
 float DatabaseRow28Index::ReadFloat(int, unsigned int)
 {
     return 0.0f;
+}
+
+// Reads the stored word index at a section position.
+unsigned char cDatabaseTableManager::GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mSections[section].mIndexes[position];
+}
+
+// Reads the position of the sequence cursor.
+unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mSequencePosition;
+}
+
+// Returns the low byte of the backing word count.
+unsigned char cDatabaseTableManager::GetIndexedRowWordCount(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return static_cast<unsigned char>(rows->mRows[index].mWordCount);
+}
+
+// Returns the number of occupied entries in the first word list.
+int cDatabaseTableManager::CountIndexedRowFirstListWords(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mLists[0].mCount;
+}
+
+// Returns the number of occupied entries in the second word list.
+int cDatabaseTableManager::CountIndexedRowSecondListWords(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mLists[1].mCount;
+}
+
+// Returns the number of occupied entries in the third word list.
+int cDatabaseTableManager::CountIndexedRowThirdListWords(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mLists[2].mCount;
+}
+
+// Returns the number of occupied entries in the fourth word list.
+int cDatabaseTableManager::CountIndexedRowFourthListWords(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mLists[3].mCount;
+}
+
+// Writes the mapping used at the requested section position.
+void cDatabaseTableManager::SetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position, unsigned int mapping)
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    rows->mRows[index].mSections[section].mMappings[position] = mapping;
+}
+
+// Reads the mapping used at the requested section position.
+unsigned int cDatabaseTableManager::GetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mSections[section].mMappings[position];
+}
+
+// Reads a word from the row's three-entry tail array.
+unsigned int cDatabaseTableManager::GetIndexedRowTailWord(unsigned int key, unsigned int position) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mTailWords[position];
+}
+
+// Reads the first word of a pair in a tail group.
+unsigned int cDatabaseTableManager::GetIndexedRowPairFirstWord(unsigned int key, unsigned int group, unsigned int position) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mPairs[group][position].mFirst;
 }
