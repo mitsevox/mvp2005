@@ -4325,13 +4325,9 @@ int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 void fn_8053CC1C(DatabaseIndexedRow* row);
 unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-int fn_8007E7A8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-int fn_8007EAA8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-int fn_8007EDA8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-int fn_8007F0A8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8053CA58(const DatabaseIndexedRow* row);
 unsigned int fn_8053CA8C(const DatabaseIndexedRow* row, unsigned int position);
 unsigned int fn_8053CAD4(const DatabaseIndexedRow* row, unsigned int position);
@@ -4479,7 +4475,7 @@ bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned
 // Finds a word and its position in the first indexed list.
 int cDatabaseTableManager::FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const
 {
-    for (*position = 0; *position < fn_8007E7A8(this, key); ++*position) {
+    for (*position = 0; *position < CountIndexedRowFirstListWords(key); ++*position) {
         if (fn_8007E74C(this, key, *position) == word)
             return 1;
     }
@@ -4496,7 +4492,7 @@ int cDatabaseTableManager::HasIndexedRowFirstListWord(unsigned int key, unsigned
 // Finds a word and its position in the second indexed list.
 int cDatabaseTableManager::FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const
 {
-    for (*position = 0; *position < fn_8007EAA8(this, key); ++*position) {
+    for (*position = 0; *position < CountIndexedRowSecondListWords(key); ++*position) {
         if (fn_8007EA4C(this, key, *position) == word)
             return 1;
     }
@@ -4513,7 +4509,7 @@ int cDatabaseTableManager::HasIndexedRowSecondListWord(unsigned int key, unsigne
 // Finds a word and its position in the third indexed list.
 int cDatabaseTableManager::FindIndexedRowThirdListWord(unsigned int key, unsigned int word, int* position) const
 {
-    for (*position = 0; *position < fn_8007EDA8(this, key); ++*position) {
+    for (*position = 0; *position < CountIndexedRowThirdListWords(key); ++*position) {
         if (fn_8007ED4C(this, key, *position) == word)
             return 1;
     }
@@ -4530,7 +4526,7 @@ int cDatabaseTableManager::HasIndexedRowThirdListWord(unsigned int key, unsigned
 // Finds a word and its position in the fourth indexed list.
 int cDatabaseTableManager::FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const
 {
-    for (*position = 0; *position < fn_8007F0A8(this, key); ++*position) {
+    for (*position = 0; *position < CountIndexedRowFourthListWords(key); ++*position) {
         if (fn_8007F04C(this, key, *position) == word)
             return 1;
     }
@@ -6518,4 +6514,60 @@ float DatabaseLookupTailRowIndex::ReadFloat(int field, unsigned int row)
 float DatabaseRow28Index::ReadFloat(int, unsigned int)
 {
     return 0.0f;
+}
+
+// Reads the stored word index at a section position.
+unsigned char cDatabaseTableManager::GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mSections[section].mIndexes[position];
+}
+
+// Reads the position of the sequence cursor.
+unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mSequencePosition;
+}
+
+// Returns the byte-sized count of words in the backing array.
+unsigned char cDatabaseTableManager::GetIndexedRowWordCount(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return static_cast<unsigned char>(rows->mRows[index].mWordCount);
+}
+
+// Returns the number of occupied entries in the first word list.
+int cDatabaseTableManager::CountIndexedRowFirstListWords(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mLists[0].mCount;
+}
+
+// Returns the number of occupied entries in the second word list.
+int cDatabaseTableManager::CountIndexedRowSecondListWords(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mLists[1].mCount;
+}
+
+// Returns the number of occupied entries in the third word list.
+int cDatabaseTableManager::CountIndexedRowThirdListWords(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mLists[2].mCount;
+}
+
+// Returns the number of occupied entries in the fourth word list.
+int cDatabaseTableManager::CountIndexedRowFourthListWords(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mLists[3].mCount;
 }

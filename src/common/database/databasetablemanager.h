@@ -209,6 +209,13 @@ public:
     DatabaseCompactRow* GetCompactRow(unsigned int row) const;
     void ClearCompactRows();
 
+    unsigned char GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const;
+    unsigned int GetIndexedRowSequencePosition(unsigned int key) const;
+    unsigned char GetIndexedRowWordCount(unsigned int key) const;
+    int CountIndexedRowFirstListWords(unsigned int key) const;
+    int CountIndexedRowSecondListWords(unsigned int key) const;
+    int CountIndexedRowThirdListWords(unsigned int key) const;
+    int CountIndexedRowFourthListWords(unsigned int key) const;
     int GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int section) const;
     int GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int section) const;
     int HasIndexedRowSectionWord(unsigned int key, unsigned int word, unsigned int section) const;

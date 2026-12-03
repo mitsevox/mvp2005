@@ -101,10 +101,31 @@ private:
     DatabaseCountedRecord* mRecords;
 };
 
-// In progress. Keyed access advances by 0x1E0 bytes per indexed row.
+// The list stores byte indexes into the row's shared word array.
+struct DatabaseIndexedWordList {
+    unsigned char* mIndexes;
+    int mCount;
+    char mUnknown08[12]; // Remaining list metadata is unresolved.
+};
+
+// The ten byte positions and nine mapped positions share a fixed 48-byte record.
+struct DatabaseIndexedRowSection {
+    unsigned char mIndexes[10];
+    char mUnknown0A[2]; // Bytes between the indexes and mapped values.
+    unsigned int mMappings[9];
+};
+
+// In progress. Keyed access selects one 480-byte row.
 struct DatabaseIndexedRow {
     unsigned int* mWords;
-    char mUnknown004[0x1DC]; // Counts and lists used by the retained row operations.
+    unsigned int mWordCount;
+    char mUnknown008[24]; // Storage between the backing word count and sequence cursor.
+    unsigned int mSequencePosition;
+    char mUnknown024[4]; // Word between the cursor and the first list.
+    DatabaseIndexedWordList mLists[4];
+    char mUnknown078[120]; // Storage between the lists and sections.
+    DatabaseIndexedRowSection mSections[4];
+    char mUnknown1B0[48]; // Fields following the four indexed sections.
 };
 
 // In progress. The retained lookup uses the hash pointer at +0x04.
