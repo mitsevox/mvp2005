@@ -18,6 +18,52 @@ extern "C" void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarg
                             int kind, COORD3* points, int* selection, int pointCount, float time);
 extern "C" bool fn_802987C8(cGoalMovement* request, cGoalMovement* other, cPlayer* player, cChooseTarget* target);
 
+// Returns the action after the owning action, when there is one.
+cPlayerAction* cMovementRequest::GetNextAction()
+{
+    if (mAction != 0)
+        return mAction->mNext;
+    return 0;
+}
+
+// Supplies the field position for a base.
+extern "C" COORD3 GetMovementBasePoint(cMovementRequest*, int base)
+{
+    COORD3 point = Unk8014E388(base);
+    return point;
+}
+
+// Tests whether the player's slot can identify a batter-runner or runner.
+bool cMovementRequest::IsRunner(const cPlayer* player)
+{
+    return IsRunnerSlot(player->mSlot);
+}
+
+// Includes the batter-runner and all three runner slots.
+bool cMovementRequest::IsRunnerSlot(int slot)
+{
+    return (unsigned int)(slot - 9) <= 3;
+}
+
+// Follows the previous links to the start of the action list.
+cPlayerAction* FindActionListHead(cPlayerAction* action, int)
+{
+    while (action->mPrev != 0)
+        action = action->mPrev;
+    return action;
+}
+
+// Counts the supplied action and every action reached by its next link.
+int CountLinkedActions(cPlayerAction* action)
+{
+    int count = 0;
+    while (action != 0) {
+        action = action->mNext;
+        ++count;
+    }
+    return count;
+}
+
 // Clears the base target and options when an action starts using movement kind 4.
 void cMovementGoal4::Reset() {
     mKind = 2;
@@ -38,7 +84,7 @@ cMovementGoal4* cMovementGoal4::SetDestination(COORD3 destination) {
 // Targets a named base and updates the inner movement request.
 cMovementGoal4* cMovementGoal4::SetBase(int base) {
     mBase = base;
-    COORD3 destination = fn_8027AF54(this, base);
+    COORD3 destination = GetMovementBasePoint(this, base);
     SetDestination(destination);
     mMovement->SetBase(base);
     return this;
@@ -179,7 +225,7 @@ cGoalMovement* cGoalMovement::SetDestination(COORD3 destination) {
 // Sets the inner goal's destination to the supplied base.
 cGoalMovement* cGoalMovement::SetBase(int base) {
     mBase = base;
-    COORD3 destination = fn_8027AF54(this, base);
+    COORD3 destination = GetMovementBasePoint(this, base);
     SetDestination(destination);
     return this;
 }
@@ -346,6 +392,19 @@ void cActionGoal0::Reset() {
     mKind = 9;
     mUnk48 = 0;
     mUnk4C = 0;
+}
+
+// Clears the common kind and this payload's update state.
+void cActionGoal3::Reset()
+{
+    mKind = 0;
+    mUnk48 = 0;
+}
+
+// Allows the next update to apply its animation selection.
+void cActionGoal11::Reset()
+{
+    mStarted = 0;
 }
 
 // Clears the state inherited from a previous movement comparison.

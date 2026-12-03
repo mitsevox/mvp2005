@@ -122,6 +122,12 @@ cHomerunCelebration::cHomerunCelebration() : cScriptCommand(0xECDFF60E)
 {
 }
 
+// Gives the celebration command its registered name.
+const char* cHomerunCelebration::GetName()
+{
+    return "cHomerunCelebration";
+}
+
 // The celebration command has no tunable fields.
 void cHomerunCelebration::Register()
 {

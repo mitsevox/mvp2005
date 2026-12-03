@@ -1,4 +1,4 @@
-// Blend and slide markers identified by their retail tuning names.
+// Blend, slide and base-contact markers identified by their retail tuning names.
 // Their original source paths inside the animation unity object are unknown.
 #include "common/animation/blendevents.h"
 
@@ -44,4 +44,15 @@ cSlide::cSlide() : cAnimationMarker(TYPE_ID)
 cTunables* cSlide::Create()
 {
     return new (gMainHeap) cSlide;
+}
+
+// Registers the named marker with the animation tuning system.
+cFirstTouchBase::cFirstTouchBase() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cFirstTouchBase::Create()
+{
+    return new (gMainHeap) cFirstTouchBase;
 }

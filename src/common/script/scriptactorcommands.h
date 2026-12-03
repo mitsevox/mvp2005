@@ -44,13 +44,10 @@ private:
 class cPlayAnimation : public cScriptCommand {
 public:
     cPlayAnimation();
-    // Releases the shared script command.
-    virtual ~cPlayAnimation() {}
+    virtual ~cPlayAnimation();
     virtual void Register();
-    // Identifies the animation command in the command registry.
-    virtual const char* GetName() { return "cPlayAnimation"; }
-    // Selects the animation command by its registered type key.
-    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
 
@@ -62,13 +59,10 @@ private:
 class cPlayerAttributes : public cScriptCommand {
 public:
     cPlayerAttributes();
-    // Releases the shared script command.
-    virtual ~cPlayerAttributes() {}
+    virtual ~cPlayerAttributes();
     virtual void Register();
-    // Identifies the player-attribute command in the command registry.
-    virtual const char* GetName() { return "cPlayerAttributes"; }
-    // Selects the player-attribute command by its registered type key.
-    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Slot8();
     virtual void Begin(cScriptCommandContext*, int, float, float, float);
@@ -101,13 +95,10 @@ private:
 class cWaitForActiveActors : public cScriptCommand {
 public:
     cWaitForActiveActors();
-    // Releases the shared script command.
-    virtual ~cWaitForActiveActors() {}
+    virtual ~cWaitForActiveActors();
     virtual void Register();
-    // Identifies the actor wait command in the command registry.
-    virtual const char* GetName() { return "cWaitForActiveActors"; }
-    // Selects the actor wait command by its registered type key.
-    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Slot8();
     virtual int Update(cScriptCommandContext*, int, float, float, float);

@@ -6,6 +6,7 @@ class	FnAnimUnkBase	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
+class	cActionGoal11	src/common/animation/movementgoal.h
 class	cActionGoal13	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h

@@ -78,4 +78,22 @@ private:
     enum { TYPE_ID = 0x4881D4AA };
 };
 
+// Marks the start of a batting swing.
+class cStartSwing : public cAnimationMarker {
+public:
+    cStartSwing();
+    // Uses the shared animation-event cleanup.
+    virtual ~cStartSwing() {}
+    // Identifies the swing-start marker in animation data.
+    virtual const char* GetName() { return "cStartSwing"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the swing-start notification during playback.
+    virtual int GetMarkerKind() { return 16; }
+
+private:
+    enum { TYPE_ID = 0x772C427E };
+};
+
 #endif

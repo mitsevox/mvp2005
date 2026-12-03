@@ -20,12 +20,13 @@ public:
     void SetUnk7CTo2();
     cCatchGoal* Unk8027DF88(int index);
     cCatchGoal* Unk8027DFA8(int index);
-    void Unk8027DFBC(int index, const COORD3& direction);
+    void Unk8027DFBC(int index, const COORD3& point);
     cCatchGoal* Unk8027E008(int index);
-    void Unk8027E01C(int index, const COORD3& direction);
+    void Unk8027E01C(int index, const COORD3& point);
     void SetUnkA0(int index);
     cCatchGoal* SetFlag23(int enabled);
     bool HasFlag12();
+    COORD3 GetCatchTargetPoint();
     float GetCombinedTime();
 
 private:
@@ -41,14 +42,14 @@ private:
     char mPad88[0x14];    // 0x88: unused by these routines
     int mUnk9C;          // 0x9C: secondary request mode
     int mUnkA0;          // 0xA0: table index selected by fielding
-    COORD3 mDirection;   // 0xA4: explicit direction for the animation
+    COORD3 mTargetPoint; // 0xA4: explicit point to aim toward
     COORD3 mUnkB0;       // 0xB0: first of two supplied vectors
     COORD3 mUnkBC;       // 0xBC: second of two supplied vectors
     char mPadC8[0xC];     // 0xC8: unused by these routines
     float mUnkD4;        // 0xD4: offset added to the timing value
     char mPadD8[0x10];    // 0xD8: unused by these routines
     // 0xE8: request flags. Unnamed bits are unused by these routines.
-    unsigned int mUseDirection : 1;
+    unsigned int mUseTargetPoint : 1;
     unsigned int : 5;
     unsigned int mUseAnimation : 1;
     unsigned int : 1;

@@ -37,3 +37,14 @@ cSwingBreaksStrikePlane::cSwingBreaksStrikePlane() : cAnimationMarker(TYPE_ID) {
 cTunables* cSwingBreaksStrikePlane::Create() {
     return new (gMainHeap) cSwingBreaksStrikePlane;
 }
+
+// Registers the named marker with the animation tuning system.
+cStartSwing::cStartSwing() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cStartSwing::Create()
+{
+    return new (gMainHeap) cStartSwing;
+}
