@@ -1039,6 +1039,42 @@ const char* cAnimation::GetTypeName()
     return lbl_80605A3C;
 }
 
+extern const char lbl_806059E8[], lbl_806059EC[];
+extern const char lbl_80605CAC[], lbl_80605CB8[], lbl_80605CBC[];
+extern const char lbl_80605CC8[], lbl_80605CD4[], lbl_80605CE0[];
+extern const char* lbl_80624284;
+
+// Links state properties and owned record lists to the tuning parser.
+void cState::Register()
+{
+    AddBool(lbl_80605CAC, &mIsGameState, 0, 0);
+    AddParsable(lbl_80605BE8, lbl_80605BE8, &mPairs, 0);
+    AddHash(lbl_80605BF0, &mChooserListName);
+    AddParsable(lbl_80605CB8, lbl_80605CBC, this, 0);
+    AddBool(lbl_80605CC8, &mAbsTrans, lbl_806059E8, lbl_806059EC);
+    AddBool(lbl_80605CD4, &mSnapDefault, lbl_806059E8, lbl_806059EC);
+    AddEnum(lbl_80605CE0, &mActionState, lbl_80624284, 0);
+}
+
+// The registry creates graph states on the main heap.
+cTunables* cState::Create()
+{
+    return new (gMainHeap) cState;
+}
+
+// Appends comma-separated warp names while this state has room to store them.
+void cState::Parse(const char* text, int size)
+{
+    const char* name;
+    int length;
+    while (SplitToken(&text, &size, ',', &name, &length), length) {
+        if (mWarpCount < 3) {
+            unsigned int hash = HashString(name, length);
+            mWarpNames[mWarpCount++] = hash;
+        }
+    }
+}
+
 // Exposes the state class name to the tuning registry.
 const char* cState::GetName()
 {
@@ -1061,6 +1097,11 @@ const char* cState::GetTypeName()
 cState* cState::Find(unsigned int nameHash)
 {
     return (cState*)cTunablesList::Get()->Find(lbl_80699B0C, nameHash, 0);
+}
+
+// A subcontainer resolves its chooser list on first use.
+cSubContainer::cSubContainer() : cAnimAsset(lbl_80699B10), mChooserList(0)
+{
 }
 
 // Exposes the chooser-list name used when the subcontainer is first opened.
@@ -1097,6 +1138,22 @@ cTunables* cAnimation::Create()
 void cAnimation::Slot8()
 {
     mConnectionFlags &= ~0x20000U;
+}
+
+// Resolves the connection keys and binds the animation metadata on demand.
+void cAnimation::ResolveConnections()
+{
+    if (!(mConnectionFlags & 0x20000U)) {
+        cAnimPairList& connections = mConnections;
+        connections.Resolve(lbl_80605A18);
+        mConnectionFlags |= 0x20000U;
+        mAnimInfo = cAnimInfo::Find(mAnimFullName);
+        cHashTable* map = connections.mMap;
+        if (map) {
+            cAnimationRegistryMapper mapper;
+            map->RemapHashes(mapper);
+        }
+    }
 }
 
 // Resolves connection names before looking for a keyed edge.

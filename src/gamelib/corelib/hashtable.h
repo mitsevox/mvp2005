@@ -4,6 +4,7 @@
 // Supplies the key mapping used when a table's entries are rewritten in place.
 class cHashTableHashMapper {
 public:
+    cHashTableHashMapper();
     virtual unsigned int Remap(unsigned int hash) = 0;
 };
 

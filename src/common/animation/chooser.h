@@ -24,7 +24,7 @@ class cAnimClip;
 // In progress: virtual slots 11..17 are unknown.
 class cAnimAsset : public cTunables {
 public:
-    cAnimAsset(unsigned int typeId);
+    cAnimAsset(unsigned int typeId) : cTunables(typeId) {}
 
     virtual void AssetSlot11();
     virtual void AssetSlot12();
