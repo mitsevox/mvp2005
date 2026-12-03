@@ -137,6 +137,11 @@ public:
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPutInPlay();
 
+    // A pending strategy and a cleared strategy have no active flags.
+    bool HasStrategyFlag(int flag) const {
+        return mStrategy != -1 && mStrategy != 0 && (mStrategy & flag) != 0;
+    }
+
 private:
     void Reset();
     void ResetPitchStrategy();

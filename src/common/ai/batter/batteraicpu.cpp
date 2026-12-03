@@ -13,6 +13,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/team/offstrategymgr.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -45,6 +46,81 @@ void cBatterAICPU::Unk801D043C()
 int cBatterAICPU::Unk801D0C30()
 {
     return 1;
+}
+
+// Occasionally queues a swing decision for a wide target when strategy bit 8 is clear.
+void cBatterAICPU::DrawSwingForWidePitch()
+{
+    if (!mScene->mUnk700->mOffStrategy->HasStrategyFlag(8)) {
+        COORD2 target = mUnk34->mPitcherAI->GetTarget();
+        int wide = 0;
+        if (target.x > 0.9f || target.x < -0.9f)
+            wide = 1;
+        if (target.y > 0.9f || target.y < -0.9f)
+            wide = 1;
+        if (wide && !(
+#line 323 "/mvp2004/source/common/ai/batter/batteraicpu.cpp"
+            SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) >= 0.15f)) {
+            mUnk44.mUnk14 = 1;
+            if (!(
+#line 327
+                SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) >= 0.75f)) {
+                mUnk44.mUnk1C = 1;
+                mUnk44.mUnk18 = 0;
+            } else {
+#line 341
+                mUnk44.mUnk18 = mScene->mRandom->Random(3, __FILE__, __LINE__) + 2;
+            }
+        }
+    }
+}
+
+// Strategy bit 8 takes its empty-bases path only when none of the runner slots is occupied.
+bool cBatterAICPU::HasEmptyBasesStrategyFlag()
+{
+    cScene* scene = mScene;
+    if (!scene->mUnk700->mOffStrategy->HasStrategyFlag(8))
+        return false;
+
+    bool first = scene->GetPlayer(10) != 0;
+    bool second = scene->GetPlayer(11) != 0;
+    bool third = scene->GetPlayer(12) != 0;
+    return !(first || second || third);
+}
+
+// Triggers the selected CPU swing when its strategy or ordinary timing gate opens.
+int cBatterAICPU::SelectSwingAction(int* action, int* strategySwing, int* timingFlag)
+{
+    cScene* scene = mScene;
+    bool strategy = scene->mUnk700->mOffStrategy->HasStrategyFlag(8);
+    cBallActor* ball = scene->mBall;
+    *strategySwing = 0;
+    *timingFlag = 0;
+
+    if (strategy) {
+        if (!HasEmptyBasesStrategyFlag()) {
+            if (mBatterAI->mUnk28C.GetA() && (!mUnk38 || mUnk44.mUnk0)) {
+                *action = 2;
+                return 1;
+            }
+        } else if (mUnk38 && mUnk44.mUnk0 && ball->mUnk38C == 2) {
+            float remaining = ball->GetUnk41C() - ball->mFlightTime;
+            if (!(remaining > mUnk44.mUnk4 + 1.5 * (1.0f / 60.0f))) {
+                *action = 1;
+                *strategySwing = 1;
+                *timingFlag = mUnk44.mUnk8;
+                return 1;
+            }
+        }
+    } else if (mUnk38 && mUnk44.mUnk0 && ball->mUnk38C == 2) {
+        float remaining = ball->GetUnk41C() - ball->mFlightTime;
+        if (!(remaining > mUnk44.mUnk4 + 1.5 * (1.0f / 60.0f))) {
+            *action = 1;
+            *timingFlag = mUnk44.mUnk8;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // The decision can proceed before a swing is queued or once the ball clears the fallback check.
@@ -251,6 +327,21 @@ void cBatterAICPU::SetSwingTimingWithSmallRandomAdjustment()
         BatterInterpolate(-0.5f, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), 0.5f);
 }
 
+// Draws the second swing factor around the configured value and applies a half-scale timing draw.
+void cBatterAICPU::SetSwingTimingWithRandomFactors()
+{
+    mUnk44.mUnk0 = mUnk44.mUnk8 = 1;
+    mUnk44.mUnk10 = BatterInterpolate(lbl_8061CBDC - 0.1f,
+#line 2591
+        SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), lbl_8061CBDC + 0.1f);
+    mUnk44.mUnkC = 1.0f;
+    float adjustment = mBatterAI->Unk801CF740();
+    float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
+    mUnk44.mUnk4 = base + adjustment *
+#line 2596
+        BatterInterpolate(-0.5f, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), 0.5f);
+}
+
 // Clears mUnk44's first and third words.
 void cBatterAICPU::Unk801D67CC()
 {
@@ -258,13 +349,111 @@ void cBatterAICPU::Unk801D67CC()
     mUnk44.mUnk8 = 0;
 }
 
+// Scores the current pitch against the five most recent pitches before recording it.
+float cBatterAICPU::RecordPitchAndGetMixAdjustment(int pitchType, float targetDisplacement)
+{
+    int samePitch = 0;
+    int sameLocation = 0;
+    for (int i = 0; i < mUnk28; ++i) {
+        const cBatterPitchSample& sample = mPitchHistory[i];
+        if (pitchType == sample.mPitchType)
+            ++samePitch;
+        if (i >= mUnk28 - 3) {
+            if ((!(targetDisplacement <= 0.0f) && sample.mTargetDisplacement > 0.0f) ||
+                (targetDisplacement == 0.0f && sample.mTargetDisplacement == 0.0f))
+                ++sameLocation;
+        }
+    }
+
+    int sampleCount = mUnk28 < 1 ? 1 : mUnk28;
+    float adjustment = 0.0f;
+    if (sampleCount > 1) {
+        float pitchFraction = (float)samePitch / sampleCount;
+        float locationFraction = (float)sameLocation / (sampleCount > 3 ? 3 : sampleCount);
+        adjustment = pitchFraction * 0.6f + locationFraction * 0.4f;
+        adjustment = adjustment > 1.0f ? 1.0f : adjustment >= 0.0f ? adjustment : 0.0f;
+        adjustment = BatterInterpolate(-1.0f, adjustment, 1.0f);
+    }
+
+    if (++mUnk28 > 5) {
+        for (int i = 1; i < 5; ++i)
+            mPitchHistory[i - 1] = mPitchHistory[i];
+        mUnk28 = 5;
+    }
+    (mPitchHistory + mUnk28)[-1].mPitchType = pitchType;
+    (mPitchHistory + mUnk28)[-1].mTargetDisplacement = targetDisplacement;
+    return adjustment;
+}
+
 // At or above the secondary threshold, clear the timing decision for this swing.
 void cBatterAICPU::CheckUnkTiming(float primary, float secondary)
 {
     if (!(secondary >= lbl_8061CBE0))
-        Unk801D6D30(primary, secondary);
+        ChooseSwingTimingAdjustment(primary, secondary);
     else
         Unk801D67CC();
+}
+
+// Chooses the CPU swing timing adjustment from the primary and secondary pitch scores.
+void cBatterAICPU::ChooseSwingTimingAdjustment(float primary, float secondary)
+{
+    if (!(primary >= lbl_8061CBE4 * lbl_8061CBF4)) {
+        Unk801D63A8();
+    } else if (primary < lbl_8061CBE8 * lbl_8061CBF4) {
+        SetSwingTimingWithRandomFactors();
+    } else if (!(primary >= lbl_8061CBEC * lbl_8061CBF4)) {
+        SetSwingTimingWithReducedAdjustment(0);
+    } else if (!(primary >= lbl_8061CBF0 * lbl_8061CBF4)) {
+        float draw =
+#line 2774
+            SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__);
+        if (!(draw >= 0.1f))
+            SetSwingTimingWithRandomAdjustment();
+        else if (!(draw >= 0.2f))
+            SetSwingTimingWithRandomFactors();
+        else
+            SetSwingTimingWithStrongAdjustment(0);
+    } else {
+        float chance = secondary + 0.3f;
+        chance = chance > 0.9f ? 0.9f : chance >= 0.0f ? chance : 0.0f;
+        if (!(
+#line 2794
+            SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) >= chance))
+            Unk801D67CC();
+        else
+            SetSwingTimingWithRandomAdjustment();
+    }
+}
+
+// Scores pitch location separately from the accuracy, effectiveness and recent pitch mix.
+void cBatterAICPU::ScorePitchForTiming(float* primary, float* secondary)
+{
+    cPlayer* batter = mScene->GetCurrentBatter();
+    cPlayer* pitcher = mScene->GetPlayer(0);
+    cPitcherAI* pitcherAI = mUnk34->mPitcherAI;
+    COORD2 target = pitcherAI->GetTarget();
+    float component = target.x;
+    target.x = fabsf(component);
+    component = target.y;
+    target.y = fabsf(component);
+    float displacement = target.y >= target.x ? target.y : target.x;
+    displacement -= 1.0f;
+    *secondary = displacement > 1.0f ? 1.0f : displacement >= 0.0f ? displacement : 0.0f;
+
+    float accuracy = 1.0f - fabsf(pitcherAI->GetAccuracy());
+    float effectiveness = fabsf(pitcherAI->GetEffectiveness());
+    int pitchType = pitcherAI->GetUnkC();
+    float pitchScore = fabsf(pitcherAI->GetBasePitchScore(pitcher->mInt708, pitchType));
+    float batterScore = batter->mPartA0C.Unk8024F20C(batter->mIntA04, batter->mScene, batter->mInt708, 1);
+    batterScore = batterScore > 1.0f ? 1.0f : batterScore >= 0.0f ? batterScore : 0.0f;
+    batterScore *= batterScore;
+    float mix = RecordPitchAndGetMixAdjustment(pitchType, *secondary);
+    mix = mix > 1.0f ? 1.0f : mix >= -1.0f ? mix : -1.0f;
+
+    *primary = accuracy * 0.525f + effectiveness * 0.425f + pitchScore * 0.05f;
+    *primary -= BatterInterpolate(-0.03f, batterScore, 0.04f);
+    *primary -= mix * 0.07f;
+    *primary = *primary > 1.0f ? 1.0f : *primary >= 0.0f ? *primary : 0.0f;
 }
 
 // Gets the two CPU timing inputs; a positive secondary input goes through the threshold check.
@@ -272,11 +461,11 @@ void cBatterAICPU::SelectUnkTiming()
 {
     float primary = 0.0f;
     float secondary = 0.0f;
-    Unk801D6A1C(&primary, &secondary);
+    ScorePitchForTiming(&primary, &secondary);
     if (!(secondary <= 0.0f))
         CheckUnkTiming(primary, secondary);
     else
-        Unk801D6D30(primary, secondary);
+        ChooseSwingTimingAdjustment(primary, secondary);
 }
 
 // Sets both entries to 88.
@@ -576,6 +765,32 @@ void cBatterAIUnkE0::Unk801D865C()
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter)
         mUnk2C = batter->mTargetBase;
+}
+
+// Records the runner destination once, then refreshes movement for the occupied bases.
+void cBatterAIUnkE0::RecordRunnerDestination(cPlayer* runner, int base)
+{
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter && mUnk20 == -1) {
+        int destination;
+        if (runner == batter)
+            destination = base;
+        else
+            destination = batter->mTargetBase + 1;
+        mUnk20 = destination;
+        if (destination == 0)
+            mUnk38 = 1;
+        if (mUnk20 >= 0) {
+            runner->SetRunningFlag(0);
+            ++mUnk34;
+            for (int slot = 10; slot <= 12; ++slot) {
+                cPlayer* player = mScene->GetPlayer(slot);
+                if (player)
+                    RefreshRunnerMovement(player, 1);
+            }
+        }
+    }
+    mUnk1C = 1;
 }
 
 // Checks for an unassigned destination during the active running state.

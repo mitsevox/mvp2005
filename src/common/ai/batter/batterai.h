@@ -94,7 +94,7 @@ public:
     void Unk801D865C();
 
     // Unknown; the runner watch passes a runner and the base it reached (0x801D869C).
-    void Unk801D869C(cPlayer* runner, int base);
+    void RecordRunnerDestination(cPlayer* runner, int base);
     void RefreshRunnerMovement(cPlayer* runner, int force);
     void UpdateBatterRunningFlag(cPlayer* runner);
     bool IsRunnerAdvancingBase(cPlayer* runner);
