@@ -1,5 +1,14 @@
 #include "unk/unk_8000F598.h"
 
+// The ring owns its backing array independently of the receiver's lifetime.
+EntryRing::~EntryRing()
+{
+    if (mpEntries) {
+        delete[] mpEntries;
+        mpEntries = 0;
+    }
+}
+
 // Inserting into a full history discards its oldest entry.
 void EntryRing::Append(float timestamp, int key)
 {
