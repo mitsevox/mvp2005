@@ -613,4 +613,60 @@ bool FnPoseAnim::GetLength(float& length) const {
     return true;
 }
 
+// The last indexed frame determines the duration of a sparse channel.
+bool FnDeltaQ::GetLength(float& length) const {
+    const DeltaQ* channel = (const DeltaQ*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = frames;
+    return true;
+}
+
+// The last indexed frame determines the duration of a sparse channel.
+bool FnDeltaSingleQ::GetLength(float& length) const {
+    const DeltaSingleQ* channel = (const DeltaSingleQ*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = frames;
+    return true;
+}
+
+// The last indexed frame determines the duration of a sparse channel.
+bool FnDeltaF3::GetLength(float& length) const {
+    const DeltaF3* channel = (const DeltaF3*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = (unsigned short)frames;
+    return true;
+}
+
+// The last indexed frame determines the duration of a sparse channel.
+bool FnDeltaF1::GetLength(float& length) const {
+    const DeltaF1* channel = (const DeltaF1*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = (unsigned short)frames;
+    return true;
+}
+
+// Reports the loaded delta track duration in frames.
+bool FnDeltaChan::GetLength(float& length) const {
+    length = ((const DeltaPlaybackMap*)mMap)->mNumFrames;
+    return true;
+}
+
+// Samples the full delta pose at the end of the interval.
+void FnDeltaQ::Eval(float, float time, float* values) {
+    EvalSQTMasked(time, 0, values);
+}
+
+// Samples the full delta pose at the end of the interval.
+void FnDeltaSingleQ::Eval(float, float time, float* values) {
+    EvalSQTMasked(time, 0, values);
+}
+
 } // namespace EAGLAnim

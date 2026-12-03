@@ -315,6 +315,45 @@ public:
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
 };
 
+// Sparse frame index data for playback timing. In progress.
+class DeltaQ : public AnimMemoryMap {
+public:
+    unsigned short mNumFrames;
+    char mPad06[2]; // Unresolved metadata between frame count and frame indices.
+    const unsigned short* mFrameNumbers;
+};
+
+// Sparse frame index data for playback timing. In progress.
+class DeltaSingleQ : public AnimMemoryMap {
+public:
+    unsigned short mNumFrames;
+    char mPad06[2]; // Unresolved metadata between frame count and frame indices.
+    const unsigned short* mFrameNumbers;
+};
+
+// Sparse frame index data for playback timing. In progress.
+class DeltaF3 : public AnimMemoryMap {
+public:
+    char mPad04[4]; // Unresolved metadata before the frame indices.
+    const unsigned short* mFrameNumbers;
+    unsigned short mNumFrames;
+};
+
+// Sparse frame index data for playback timing. In progress.
+class DeltaF1 : public AnimMemoryMap {
+public:
+    char mPad04[4]; // Unresolved metadata before the frame indices.
+    const unsigned short* mFrameNumbers;
+    unsigned short mNumFrames;
+};
+
+// Frame count header consumed by delta channel playback. In progress.
+class DeltaPlaybackMap : public AnimMemoryMap {
+public:
+    char mPad04[4]; // Unresolved metadata before the frame count.
+    unsigned short mNumFrames;
+};
+
 // In progress. Shared prefix of the fast quaternion delta player.
 class FnDeltaQFast : public FnAnimWithMap {
 public:
@@ -326,6 +365,7 @@ public:
 class FnDeltaF3 : public FnAnimWithMap {
 public:
     virtual ~FnDeltaF3();
+    virtual bool GetLength(float& length) const;
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool EvalVel2D(float time, float* velocity);
 };
@@ -334,13 +374,19 @@ public:
 class FnDeltaQ : public FnAnimWithMap {
 public:
     virtual ~FnDeltaQ();
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool GetLength(float& length) const;
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+
+private:
+    virtual bool EvalSQTMasked(float time, const BoneMask* mask, float* pose);
 };
 
 // In progress. Shared prefix of the single-component delta player.
 class FnDeltaF1 : public FnAnimWithMap {
 public:
     virtual ~FnDeltaF1();
+    virtual bool GetLength(float& length) const;
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool EvalVel2D(float time, float* velocity);
 };
@@ -349,7 +395,12 @@ public:
 class FnDeltaSingleQ : public FnAnimWithMap {
 public:
     virtual ~FnDeltaSingleQ();
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool GetLength(float& length) const;
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+
+private:
+    virtual bool EvalSQTMasked(float time, const BoneMask* mask, float* pose);
 };
 
 // In progress. Shared prefix of the two keyed delta players.
@@ -376,6 +427,7 @@ public:
 class FnDeltaChan : public FnAnimWithMap {
 public:
     virtual ~FnDeltaChan();
+    virtual bool GetLength(float& length) const;
 };
 
 // In progress. Shared prefix of the linearly interpolated delta player.
