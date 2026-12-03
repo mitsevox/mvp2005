@@ -15,6 +15,7 @@ class cHashTable {
 public:
     // Allocates an independent copy of another table's backing entries.
     cHashTable(const cHashTable& input, cMemHeap* heap, const char* file, int line);
+    cHashTable(int capacity, cMemHeap* heap, int allowDuplicates, const char* file, int line);
     virtual ~cHashTable();
 
     int GetCount() const { return mCount; }

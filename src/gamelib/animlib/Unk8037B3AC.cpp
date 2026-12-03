@@ -415,6 +415,14 @@ void cTunablesList::ClearOverrides()
     ClearSecondary();
 }
 
+extern const char lbl_80605830[];
+
+// Creates a unique-key index for the table's tuning records.
+void cTunablesList::Table::AllocateIndex(int capacity)
+{
+    mEntries = new ((cMemHeap*)0) cHashTable(capacity, 0, 0, lbl_80605830, 96);
+}
+
 // Prepares the hash index and allocates the per-table member-name workspace.
 cTunablesList::Table::Table(int capacity, int recordCapacity)
 {
