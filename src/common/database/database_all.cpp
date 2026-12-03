@@ -4301,6 +4301,24 @@ void DatabaseTable0PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable0Se
     }
 }
 
+// Selects an available section and disables copying when a nonzero copy mask omits it.
+bool cDatabaseTableManager::SelectTransferSection(unsigned int sections, unsigned int section,
+                                                  unsigned int copySections, DatabaseBufferTransfer& transfer)
+{
+    if (sections & section) {
+        transfer.SetSkipCopy(copySections != 0 && (section & copySections) == 0);
+        return true;
+    }
+    return false;
+}
+
+// Transfers the four-byte marker at the end of a database section.
+void cDatabaseTableManager::TransferSectionMarker(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    unsigned int marker = 0xBEEFF00D;
+    transfer.TransferBytes(cursor, &marker, sizeof(marker));
+}
+
 // Allocates storage for the five primary tables before marking it active.
 void cDatabaseTableManager::CreatePrimaryTableStorage()
 {
@@ -8774,7 +8792,6 @@ extern "C" void fn_80082DA8(DatabaseNodeTree* tree, int key);
 extern "C" void fn_80082944(DatabaseNodeTree* tree, int key, DatabaseTreeAttachment* attachment);
 extern "C" int fn_80083778(DatabaseNodeTree* tree, int key, int attachmentKey, int relatedKey,
                            DatabaseTreeAttachment* entry, int kind);
-extern "C" void fn_80079FC0(cDatabaseTableManager*, char*& cursor, void* bytes, unsigned int width);
 extern "C" DatabaseTreeAttachment* fn_80082248();
 
 // Finds the attachment that matches all three parts of the key.
@@ -9009,6 +9026,13 @@ void DatabaseNodeTree::WriteNodes(char*& cursor, DatabaseTreeNode* node, Databas
         WriteNodes(cursor, node->mRight, transfer);
 }
 
+// Reads a raw span and advances the database cursor past it.
+extern "C" void ReadDatabaseCursorBytes(cDatabaseTableManager*, char*& cursor, void* bytes, unsigned int width)
+{
+    memcpy(bytes, cursor, width);
+    cursor += width;
+}
+
 // Reads each stored node key and its attachment records.
 void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfer& transfer)
 {
@@ -9017,7 +9041,7 @@ void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfe
         int key;
         transfer.TransferBytes(cursor, &key, sizeof(key));
         unsigned char attachmentCount;
-        fn_80079FC0(lbl_8061930C, cursor, &attachmentCount, sizeof(attachmentCount));
+        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &attachmentCount, sizeof(attachmentCount));
         for (int j = 0; j < attachmentCount; ++j) {
             DatabaseTreeAttachment* entry = fn_80082248();
             transfer.TransferBytes(cursor, entry, sizeof(*entry));
@@ -9040,7 +9064,7 @@ void DatabaseNodeTreeOwner::Transfer(char*& cursor, DatabaseBufferTransfer& tran
         if (!transfer.GetSkipCopy())
             ResetTree();
         int count = 0;
-        fn_80079FC0(lbl_8061930C, cursor, &count, sizeof(count));
+        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
         mTree->ReadNodes(cursor, count, transfer);
     }
 }

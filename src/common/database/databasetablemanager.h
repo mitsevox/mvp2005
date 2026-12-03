@@ -403,6 +403,9 @@ public:
     void ReleasePrimaryTableStorage();
     void ClearSecondaryTableRows();
     void EraseTreeNode(int key);
+    bool SelectTransferSection(unsigned int sections, unsigned int section,
+                               unsigned int copySections, DatabaseBufferTransfer& transfer);
+    void TransferSectionMarker(char*& cursor, DatabaseBufferTransfer& transfer);
     unsigned int CountPayloadRows() const;
     unsigned int GetPayloadRowKey(int row) const;
     unsigned int GetAuxiliaryGroupRowKey(int row, int group) const;
