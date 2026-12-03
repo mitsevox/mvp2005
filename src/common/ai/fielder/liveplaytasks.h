@@ -115,6 +115,14 @@ struct BaseFielderAssignments {
     void Reset();
     int FindLastAssignedBase(int slot);
 
+    // Returns -1 for a play with no base, just as for an unassigned base.
+    int GetSlot(int base) const
+    {
+        if (base == -1)
+            return -1;
+        return mSlots[base];
+    }
+
     int mSlots[4];               // 0x00 -1 for an unassigned base
 };
 

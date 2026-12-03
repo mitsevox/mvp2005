@@ -255,9 +255,15 @@ struct FielderTask {
     bool IsSkippedInBallTaskSearch();
 
     int mCode;                    // 0x00 code used to dispatch the task
-    char mPad4[0xA4];             // 0x04 task payload before the target selector is unmodeled
+    char mPad4[0x80 - 0x04];      // 0x04..0x7F unmodeled task payload
+    float mUnk80;                 // 0x80 cleared when resetting the first task's options
+    char mPad84[0x9C - 0x84];    // 0x84..0x9B unmodeled task payload
+    int mUnk9C;                   // 0x9C cleared when resetting the first task's options
+    char mPadA0[0xA4 - 0xA0];    // 0xA0..0xA3 unmodeled task payload
+    int mUnkA4;                   // 0xA4 set to 1 when resetting the first task's options
     int mUseSelectedCatchPoint;   // 0xA8 1 selects the shared catch point
-    char mPadAC[0x2C];           // 0xAC remaining task payload is unmodeled
+    int mUnkAC;                   // 0xAC cleared when resetting the first task's options
+    char mPadB0[0xD8 - 0xB0];    // 0xB0..0xD7 unmodeled task payload
 };
 
 // One fielder's current tasks. The live-play AI walks the active prefix.
@@ -462,9 +468,16 @@ public:
     void Unk801F67E0();
 
 private:
+    void ResetFirstTaskOptions();
     void AssignSelectedFielderToBase(int base);
     void AssignSelectedFielderToCoverBase(int base);
     void QueueBaseCoverTask(int base, int recordAssignment);
+    void AssignSelectedFielderWithCoverageFallback(int base);
+    void AssignSelectedFielderWithSecondaryCoverageFallback(int base);
+    void QueueAlternateBaseTask(int base, int taskMode, int taskOption);
+    void AssignSelectedFielderToSecondaryBase(int base);
+    void AssignSelectedFielderToHome(int value);
+    void EvaluateAdditionalFielderTask(int value);
 
     friend class cFielderAI;
     friend struct FieldingState;
