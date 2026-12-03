@@ -1,5 +1,6 @@
 // Both SN maps place the interpolation kernels in smixer.o. The split end remains provisional.
 #include "snd/cmn/sndcmn.h"
+#include "snd/sndmixer.h"
 
 // Fades the previous sample out across the first sixteen samples of the next mix block.
 void MIXI_interpolateto0(float *previous, float *output) {
@@ -55,4 +56,10 @@ void *SNDI_New(unsigned int bytes) {
 // Releases work memory allocated through the mixer callback.
 void SNDI_Delete(void *memory) {
     SNDMEMI_free(memory);
+}
+
+// Stops the software voice before notifying the driver that the voice can be reused.
+void MIXI_stop(int voice) {
+    MIX_stop(voice);
+    lbl_806AA2D8(voice);
 }
