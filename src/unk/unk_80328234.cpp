@@ -769,8 +769,8 @@ extern "C" void fn_8035F95C(const int* order, const char** names, int count);
 // Sorts indices by their associated strings without moving the strings during comparison.
 int CompareStringIndices(const void* left, const void* right)
 {
-    const int first = *static_cast<const int*>(left);
-    const int second = *static_cast<const int*>(right);
+    const int first = *(const int*)left;
+    const int second = *(const int*)right;
     return strcmp(lbl_80691DC4[first], lbl_80691DC4[second]);
 }
 
