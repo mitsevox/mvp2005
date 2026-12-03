@@ -782,6 +782,23 @@ cAnimPairList::cAnimPairList()
     mDefault = 0;
 }
 
+extern const char lbl_80605CEC[];
+
+// Replaces the map when the copied list has one and copies its default record.
+void cAnimPairList::CopyFrom(const cAnimPairList& input)
+{
+    if (input.mMap) {
+        if (mMap) {
+            delete mMap;
+            mMap = 0;
+        }
+        mMap = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100))
+            cHashTable(*input.mMap, (cMemHeap*)0x100, lbl_80605CEC, 170);
+    }
+    mDefaultName = input.mDefaultName;
+    mDefault = input.mDefault;
+}
+
 // Reads the keyed paths and retains the default by name until resolution.
 void cAnimPairList::Parse(const char* text, int size)
 {

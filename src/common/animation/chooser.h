@@ -220,6 +220,8 @@ public:
     cAnimAsset* Get(unsigned int key, int offset);
     // Copies the records under this key, limited by a nonzero capacity.
     int Collect(unsigned int key, cTunables** records, int capacity);
+    // Copies a separate list's mapping and default.
+    void CopyFrom(const cAnimPairList& input);
     // The offset-th unresolved name under key, else the default name hash.
     unsigned int GetNameHash(unsigned int key, int offset);
     // The number of entries; 0 with no map.
