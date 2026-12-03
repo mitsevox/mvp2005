@@ -13,6 +13,7 @@
 #include "gamelib/gamelib.h"
 #include "unk/calendar.h"
 
+#include <math.h>
 #include <string.h>
 
 extern const char lbl_805FE454[];
@@ -4820,4 +4821,100 @@ extern "C" unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndex
     const unsigned char* index = position + row->mLists[3].mIndexes;
     const unsigned int* value = *index + row->mWords;
     return *value;
+}
+
+// Releases the owned record and saved-count arrays.
+DatabaseWeightSet::~DatabaseWeightSet()
+{
+    mContext = 0;
+    if (mRecords) {
+        delete[] mRecords;
+        mRecords = 0;
+    }
+    if (mSavedValues) {
+        delete[] mSavedValues;
+        mSavedValues = 0;
+    }
+}
+
+// Resets the row history and the saved weight counts together.
+void DatabaseWeightedRowStore::ResetIndex()
+{
+    ResetRows();
+    ClearSavedValues();
+}
+
+// Restores the empty rows and marks the row history empty.
+void DatabaseWeightedRowStore::ResetRows()
+{
+    for (int row = 0; row < 82; ++row) {
+        mRows[row].mSortKey = -1;
+        mRows[row].mDerivedIndex = 1;
+        mRows[row].mAppliedCount = 0;
+        mRows[row].mWeightIndex = 16;
+    }
+    mLastIndex = -1;
+}
+
+// Transfers the weighted set, its stored rows, and the last occupied index.
+void DatabaseWeightedRowStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseWeightSet::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, sizeof(mRows));
+    transfer.TransferBytes(cursor, &mLastIndex, sizeof(mLastIndex));
+}
+
+// Clears the initialized flag and the cached row key.
+void DatabaseWeightCollection::ResetState()
+{
+    mStoredKey = 0;
+    mInitialized = 0;
+}
+
+// Latches exhaustion once none of the six selections has another index.
+void DatabaseWeightCollection::CheckSelectionsExhausted()
+{
+    if (!mSelectionsExhausted) {
+        for (int index = 0; index < 6; ++index) {
+            if (GetWeightSelection(index)->GetNextIndex() != -1)
+                return;
+        }
+        mSelectionsExhausted = 1;
+    }
+}
+
+// Saves the row key associated with the current weighted collection.
+void DatabaseWeightCollection::SetStoredKey(int key)
+{
+    mStoredKey = key;
+}
+
+// Rounds a value relative to its origin to the nearest tenth-step index.
+int DatabaseQuantizedValues::Quantize(float value, float origin)
+{
+    float offset = (value - origin) * 10.0f;
+    return static_cast<int>(static_cast<float>(floor(offset + 0.5f)));
+}
+
+// Restores the distance in tenths from the supplied origin.
+float DatabaseQuantizedValues::Expand(int index, float origin)
+{
+    return origin + index * 0.1f;
+}
+
+// Transfers the packed words in their original order.
+void DatabaseQuantizedValues::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, mPackedRows, sizeof(mPackedRows));
+}
+
+// Transfers each packed value in bank order through the same cursor.
+void DatabaseQuantizedValueBank::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseQuantizedValues* value = mValues;
+    DatabaseQuantizedValues* last = &mValues[24];
+    do {
+        value->Transfer(cursor, transfer);
+        ++value;
+    } while (value <= last);
 }

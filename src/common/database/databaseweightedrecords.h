@@ -44,6 +44,27 @@ private:
     int* mSavedValues;
 };
 
+// In progress. Serializes the indexed rows associated with one weighted set.
+class DatabaseWeightedRowStore : public DatabaseWeightSet {
+public:
+    virtual ~DatabaseWeightedRowStore();
+    virtual void AddWeight(int index, float first, float second, int count);
+    virtual void RemoveWeight(int index, int count);
+    virtual void ResetIndex();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void ResetRows();
+
+private:
+    struct Row {
+        int mSortKey;
+        int mDerivedIndex;
+        int mAppliedCount;
+        int mWeightIndex;
+    };
+    Row mRows[82];
+    int mLastIndex;
+};
+
 // In progress. Adds one integer ID per occupied slot in the weighted set.
 class DatabaseWeightSlots : public DatabaseWeightSet {
 public:
@@ -102,13 +123,18 @@ public:
 
     DatabaseIdList* GetIdList(int index);
     DatabaseWeightSelection* GetWeightSelection(int index);
+    void ResetState();
+    void CheckSelectionsExhausted();
+    void SetStoredKey(int key);
 
 private:
     DatabaseLongIdList mPrimaryIds;
     DatabaseShortIdList mSecondaryIds[12];
     DatabaseWeightSelection mWeightSelections[5];
     DatabaseWeightBundle mWeightBundle;
-    char mUnknown42C[0xC]; // Three retained words follow the embedded bundle.
+    int mInitialized;
+    int mSelectionsExhausted;
+    int mStoredKey;
 };
 
 #endif
