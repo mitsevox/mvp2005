@@ -198,6 +198,33 @@ struct AssetTextureKey {
     int mPackedGroup;
 };
 
+// A DXT1 block keeps two endpoints and four rows of two-bit selectors.
+struct Dxt1Block {
+    unsigned short mColor0;
+    unsigned short mColor1;
+    unsigned int mRow0Selector0 : 2;
+    unsigned int mRow0Selector1 : 2;
+    unsigned int mRow0Selector2 : 2;
+    unsigned int mRow0Selector3 : 2;
+    unsigned int mRow1Selector0 : 2;
+    unsigned int mRow1Selector1 : 2;
+    unsigned int mRow1Selector2 : 2;
+    unsigned int mRow1Selector3 : 2;
+    unsigned int mRow2Selector0 : 2;
+    unsigned int mRow2Selector1 : 2;
+    unsigned int mRow2Selector2 : 2;
+    unsigned int mRow2Selector3 : 2;
+    unsigned int mRow3Selector0 : 2;
+    unsigned int mRow3Selector1 : 2;
+    unsigned int mRow3Selector2 : 2;
+    unsigned int mRow3Selector3 : 2;
+};
+
+// Four DXT1 blocks form a tile in row order.
+struct Dxt1Tile {
+    Dxt1Block mBlocks[4];
+};
+
 // In progress. The archive buffer backs the named shape in this record.
 struct AssetTextureShapeRecord {
     SHAPE* mShape;
