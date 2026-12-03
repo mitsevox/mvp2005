@@ -75,6 +75,8 @@ public:
 
     void Reset();
     void ResetForGame();
+    void UseLiveBallStateFour();
+    void StartWindup();
     void OnPitchBounce();
     void OnBatterStartsRunning();
     void OnCatcherMissedPitch();
@@ -106,6 +108,8 @@ public:
     void RecordBaseArrival(cPlayer* player, int base);
 
 private:
+    void ClearTeamPitchFlags();
+
     struct BaseCall {
         cPlayer* mPlayer;
         int mCallCode;

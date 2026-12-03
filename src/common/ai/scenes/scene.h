@@ -54,7 +54,9 @@ public:
 // The 0xE64-byte records the scene's +0x6F8 object lists at its +0x14, one per team index (the
 // player's +0x708). In progress: every other member is unknown.
 struct cSceneTeam {
-    char mPad0[0x1A0];           // 0x000 layout unknown
+    char mPad0[0x10C];           // 0x000 layout unknown
+    int mUnk10C;                 // 0x10C cleared by the umpire at the start of the pitch sequence
+    char mPad110[0x90];          // 0x110 layout unknown
     int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
                                  //       +0x704
     char mPad1A4[0x240];         // 0x1A4 layout unknown

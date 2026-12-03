@@ -65,10 +65,12 @@ public:
 // The moving pose used by the separate bat physics actor. In progress.
 struct cBatMotionPose {
     COORD3 mPosition;          // 0x00 location of the bat pose
-    char mPad0C[0x30];          // 0x0C unmodeled pose fields before the rotation axis
+    COORD3 mVelocity;          // 0x0C translation per unit of integration time
+    char mPad18[0x24];         // 0x18 unmodeled pose fields before the rotation axis
     COORD3 mAxis;              // 0x3C rotation axis
     float mAngle;              // 0x48 rotation in radians
-    char mPad4C[0x10];          // 0x4C unmodeled tail of the moving pose
+    float mAngularVelocity;    // 0x4C rotation in radians per unit of integration time
+    char mPad50[0xC];          // 0x50 unmodeled tail of the moving pose
 };
 
 // Point transform and integration state for the separate bat physics actor. In progress.
@@ -76,6 +78,7 @@ class cBatMotion {
 public:
     virtual ~cBatMotion();
     void Update();
+    void AdvancePose(cBatMotionPose* pose, float time);
     void TransformPosePoints(const cBatMotionPose* pose, COORD3* results);
 
     cBatMotionPose mPose;      // 0x00 pose from which each update starts

@@ -1,6 +1,7 @@
 // The animated bat and its contact poses. Retail Random calls at 0x8019A77C and 0x8019A91C
 // carry C:/mvp2004/source/common/ai/physics/bat.cpp. Inner function placement is provisional.
 #include "common/ai/physics/bat.h"
+#include "common/animation/chooser.h"
 #include "eagl/transform.h"
 
 static const float sBatRadiansToDegrees = 57.295776f;
@@ -31,6 +32,21 @@ cBatMotion::~cBatMotion()
         delete[] mContacts;
         mContacts = 0;
     }
+}
+
+// Advances the swept-contact pose and keeps its angle in the signed half-turn range.
+void cBatMotion::AdvancePose(cBatMotionPose* pose, float time)
+{
+    pose->mAngle += pose->mAngularVelocity * time;
+
+    COORD3 displacement;
+    displacement.x = pose->mVelocity.x * time;
+    displacement.y = pose->mVelocity.y * time;
+    displacement.z = pose->mVelocity.z * time;
+    pose->mPosition.x += displacement.x;
+    pose->mPosition.y += displacement.y;
+    pose->mPosition.z += displacement.z;
+    pose->mAngle = AngleBetween(pose->mAngle, 0.0f);
 }
 
 // Moves each local sample point into the bat's current position and orientation.

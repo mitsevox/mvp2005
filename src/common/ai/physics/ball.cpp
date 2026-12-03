@@ -904,6 +904,18 @@ float cBallFlight::GetSamplePair(cBallPose& from, cBallPose& to, float time)
     return blend;
 }
 
+// Chooses the state from the nearer predicted pose, with ties going to the later pose.
+int cBallFlight::GetPoseState(float time)
+{
+    cBallPose from;
+    cBallPose to;
+    float blend = GetSamplePair(from, to, time);
+    const float halfway = 0.5f;
+    if (blend >= halfway)
+        return to.mUnk1C;
+    return from.mUnk1C;
+}
+
 // Interpolates the predicted position between the adjacent sampled poses.
 COORD3 cBallFlight::SamplePosition(float time)
 {

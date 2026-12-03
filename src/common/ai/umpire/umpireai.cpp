@@ -97,6 +97,30 @@ void cUmpireAI::ResetForGame() {
     Reset();
 }
 
+// Clears the per-team marker before the umpire advances the pitch sequence.
+void cUmpireAI::ClearTeamPitchFlags() {
+    mScene->mUnk6F8->mTeams[0].mUnk10C = 0;
+    mScene->mUnk6F8->mTeams[1].mUnk10C = 0;
+}
+
+// Makes the current ball live and selects the umpire's state-four handling.
+void cUmpireAI::UseLiveBallStateFour() {
+    ClearTeamPitchFlags();
+    mDecision->UseLiveBallRuling(mScene->mBall);
+    mDecision->mRulingState = 4;
+}
+
+// Starts the pitch sequence without an end code and cues the plate umpire.
+void cUmpireAI::StartWindup() {
+    ClearTeamPitchFlags();
+    cUmpireDecision* decision = mDecision;
+    decision->mDecisionPhase = 1;
+    decision->mPlayEndCode = 6;
+    cUmpire* umpire = mScene->GetUmpire(0);
+    if (umpire)
+        umpire->StartPitchSignal();
+}
+
 // Keeps track of a pitch that hit the ground along its flight path.
 void cUmpireAI::OnPitchBounce() {
     mDecision->mPitchBounced = 1;
