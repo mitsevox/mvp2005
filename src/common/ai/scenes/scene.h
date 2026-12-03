@@ -10,6 +10,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/general/aibase.h"
 #include "common/ai/general/aimanager.h"
+#include "common/database/databasedescriptorops.h"
 
 // The ballpark's collision geometry as the AI sees it. The class and member names are ours.
 // In progress: only the ray test fielder code calls is declared.
@@ -69,31 +70,6 @@ struct cSceneBattingOrder {
     unsigned int mPosition;        // 0xC current batter's position in that order
 };
 
-struct cRosterPitcherEntry;
-struct cRosterBatterEntry;
-
-// Storage prefixes for the two team roster collections owned by the database.
-// In progress: the native polymorphic base and entry definitions remain unmodeled.
-struct cRosterPitcherRecords {
-    char mPad0[0x1C];              // 0x00 unmodeled collection state
-    unsigned int mCount;          // 0x1C number of entries
-    char mPad20[4];              // 0x20 native database vtable slot
-    cRosterPitcherEntry* mEntries; // 0x24 stored pitcher entries
-};
-
-struct cRosterBatterRecords {
-    char mPad0[0x1C];              // 0x00 unmodeled collection state
-    unsigned int mCount;          // 0x1C number of entries
-    char mPad20[4];              // 0x20 native database vtable slot
-    cRosterBatterEntry* mEntries;  // 0x24 stored batter entries
-};
-
-extern "C" {
-char* fn_8008D738(cRosterBatterRecords* records, int part, unsigned int index, char* output);
-float fn_8008D7B8(cRosterBatterRecords* records, int category, unsigned int index);
-float fn_80089E48(cRosterPitcherRecords* records, int category, unsigned int index);
-}
-
 // The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
 // In progress: only the members read by reconstructed code are modeled.
 struct cSceneTeam {
@@ -112,8 +88,8 @@ struct cSceneTeam {
     char mPad1A4[0x240];         // 0x1A4 layout unknown
     unsigned char mRosterCount; // 0x3E4 number of saved players on the roster
     char mPad3E5[0x88F];         // 0x3E5 layout before the database collections is unmodeled
-    cRosterPitcherRecords mPitcherRecords; // 0xC74
-    cRosterBatterRecords mBatterRecords;   // 0xC9C
+    DatabaseAuxiliaryMainRowIndex mPitcherRecords; // 0xC74
+    DatabaseExtendedMainRowIndex mBatterRecords;   // 0xC9C
     char mPadCC4[0x1A0];         // 0xCC4 remaining team layout is unmodeled
 };
 

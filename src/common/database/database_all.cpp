@@ -1355,6 +1355,28 @@ DatabaseCompactIndexRow& DatabaseCompactIndexRow::CopyFrom(const DatabaseCompact
     return *this;
 }
 
+extern const char lbl_805B4BAC[];
+
+// Allocates and clears the backing rows and initializes the scoped fallback key.
+DatabaseAuxiliaryMainRowIndex::DatabaseAuxiliaryMainRowIndex(const char* sourceName, cHashTable* lookup,
+                                                           unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B4BAC);
+}
+
+// Releases the backing rows before destroying the common index.
+DatabaseAuxiliaryMainRowIndex::~DatabaseAuxiliaryMainRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears an allocated row without changing the index.
 void DatabaseAuxiliaryMainRowIndex::ClearRow(unsigned int row)
 {
@@ -1438,6 +1460,26 @@ void DatabaseAuxiliaryGroupRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Allocates and clears the backing rows and initializes the scoped fallback key.
+DatabaseExtendedMainRowIndex::DatabaseExtendedMainRowIndex(const char* sourceName, cHashTable* lookup,
+                                                         unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805B3B4C, lbl_805B3B4C);
+}
+
+// Releases the backing rows before destroying the common index.
+DatabaseExtendedMainRowIndex::~DatabaseExtendedMainRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Clears an allocated row without changing the index.
@@ -3624,6 +3666,22 @@ void DatabaseExtendedMainRowIndex::WriteInt(int field, unsigned int row, int val
         mRows[row].mField54 = value > 7 ? 7 : value < 0 ? 0 : value;
         break;
     }
+}
+
+// Copies either stored text field if the row and field are present.
+char* DatabaseExtendedMainRowIndex::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
 }
 
 // Field must be 0 or 1. Leave room for the selected field's terminator.
@@ -7622,6 +7680,13 @@ void DatabaseExtendedMainRowIndex::Transfer(char*& cursor, DatabaseBufferTransfe
     transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
 }
 
+// Transfers the fixed block of 30 backing rows after the common index fields.
+void DatabaseRow28Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, 30 * sizeof(*mRows));
+}
+
 // Transfers the backing rows after the common index fields.
 void DatabaseExtendedSideRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -8566,6 +8631,23 @@ float DatabaseLookupTailRowIndex::ReadIntegerColumn0Share(unsigned int row)
     float total = first + second;
     float share = total > 0.0f ? first / total : 0.0f;
     return share;
+}
+
+extern float (DatabaseAuxiliaryMainRowIndex::*const lbl_805B6BA8[])(unsigned int);
+extern float (DatabaseExtendedMainRowIndex::*const lbl_805B6C50[])(unsigned int);
+
+// Uses the registered auxiliary-row reader for the selected floating column.
+float DatabaseAuxiliaryMainRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6BA8[field])(row);
+    return value;
+}
+
+// Uses the registered extended-row reader for the selected floating column.
+float DatabaseExtendedMainRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6C50[field])(row);
+    return value;
 }
 
 // This index has no floating columns.
