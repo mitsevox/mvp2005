@@ -4548,6 +4548,62 @@ void DatabaseTable0SecondaryDescriptor::ReleaseStorage()
     }
 }
 
+// Owns the loaded locale buffers for database text.
+class DatabaseLocaleResources {
+public:
+    DatabaseLocaleResources();
+    ~DatabaseLocaleResources();
+    void ReleaseSources(int releasePrimary, int releaseSecondary);
+
+private:
+    int mLocaleIndex;
+    void* mPrimarySource;
+    void* mSecondarySource;
+};
+
+extern DatabaseLocaleResources* lbl_8061977C;
+
+// Allocates the shared locale owner when it is first needed.
+void InitializeDatabaseLocaleResources()
+{
+    if (!lbl_8061977C)
+        lbl_8061977C = new ((cMemHeap*)0) DatabaseLocaleResources;
+}
+
+// Releases the shared locale owner.
+void ShutdownDatabaseLocaleResources()
+{
+    if (lbl_8061977C) {
+        delete lbl_8061977C;
+        lbl_8061977C = 0;
+    }
+}
+
+// Starts with the default locale index and empty buffers.
+DatabaseLocaleResources::DatabaseLocaleResources()
+    : mLocaleIndex(0), mPrimarySource(0), mSecondarySource(0)
+{
+}
+
+// Releases both locale buffers.
+DatabaseLocaleResources::~DatabaseLocaleResources()
+{
+    ReleaseSources(1, 1);
+}
+
+// Releases the selected buffers independently.
+void DatabaseLocaleResources::ReleaseSources(int releasePrimary, int releaseSecondary)
+{
+    if (mPrimarySource && releasePrimary) {
+        MEM_free(mPrimarySource);
+        mPrimarySource = 0;
+    }
+    if (mSecondarySource && releaseSecondary) {
+        MEM_free(mSecondarySource);
+        mSecondarySource = 0;
+    }
+}
+
 // Starts each owned index empty.
 cDatabaseTableManager::ExtendedDescriptor::ExtendedDescriptor() : mIndex(0), mTailIndex(0)
 {
