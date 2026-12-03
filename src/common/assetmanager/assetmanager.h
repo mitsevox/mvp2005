@@ -7,6 +7,7 @@ namespace EAGL { class Model; }
 struct SHAPE;
 struct SHAPEFILE;
 struct HANDLE_def;
+struct FONT;
 class cMemHeap;
 class Geom;
 struct GeomFileHeader;
@@ -37,6 +38,8 @@ public:
     bool FindTrackedAnimationBank(const char* name, int& index);
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
+    void ClearReservedFontSlot();
+    void ReleaseOwnedFonts();
 
     float QueryAnimationDuration(unsigned int hash);
     int GetHatNodeIndex();
@@ -81,7 +84,10 @@ private:
     ShapeEntry mShapes[1475];
     void* mResources[150];
     void* mShapeWorkspace[1450];
-    char mUnknownFA80[0x8C84]; // Unknown fields before the mounted archive handles.
+    char mUnknownFA80[0x2390]; // Unmodeled fields before the font buffers.
+    void* mFontBuffers[30];
+    FONT* mFonts[30];
+    char mUnknown11F00[0x6804]; // Unmodeled fields before the mounted archive handles.
     HANDLE_def* mModelArchive;
     HANDLE_def* mHeadArchive;
     HANDLE_def* mFontArchive;
@@ -93,8 +99,10 @@ extern cAssetManager* lbl_8061E978;
 // In progress. The indexed pool queries identify two 0x1C-byte regions.
 class cResourceMemoryPools {
 public:
+    cResourceMemoryPools();
     int GetCapacity(int pool);
     int GetUnusedBytes(int pool);
+    int GetMappedMemoryClass(int index) const;
 
 private:
     struct Region {
@@ -161,6 +169,12 @@ struct AssetTextureKey {
     int mPackedGroup;
 };
 
+// In progress. The archive buffer backs the named shape in this record.
+struct AssetTextureShapeRecord {
+    SHAPE* mShape;
+    void* mBuffer;
+};
+
 // In progress. The indexed lookup and flag readers establish the typed fields.
 class cAssetTextureSet {
 public:
@@ -191,6 +205,7 @@ private:
 // In progress. The binding calls and flag readers establish the observed prefix.
 class cAssetTextureCache {
 public:
+    void LoadVariantShape(AssetTextureShapeRecord* stored, const AssetTextureKey* key);
     void GetProfileColor(const TextureSetSource* source, AssetTextureColor* output);
     void BindFirstSet(const TextureSetSource* source);
     void BindSecondSet(const TextureSetSource* source);

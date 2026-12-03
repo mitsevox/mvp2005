@@ -6,8 +6,10 @@
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/hlafile.h"
 #include "realcore/realfile/hlsfile.h"
+#include "realcore/realfile/locatbig.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
+#include "realgraph/realfont/font.h"
 #include "realgraph/realshape/shape.h"
 #include <stdio.h>
 #include <string.h>
@@ -423,9 +425,51 @@ extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
 extern "C" void PollMediaAfterResourceError(const char* path);
 
 extern ResourceReadStatus lbl_8068B4F8;
-struct ResourcePoller;
 extern ResourcePoller* lbl_8061EAE4;
+extern ResourceTagStore* lbl_8061EA68;
+extern "C" float fn_801A0744(cScene* scene);
+extern "C" void fn_802B1D44(ResourceTagStore* store);
+extern "C" int fn_802B9250(const char* path, void* buffer, int length);
+extern const char lbl_805E02C0[];
+extern const int lbl_805E101C[2];
+extern cResourceMemoryPools* lbl_8061EAEC;
 extern const char lbl_805E10B8[];
+
+// Reads an archive entry into caller storage, falling back to a file read without an image.
+int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
+{
+    void* image = 0;
+    int mode = 0;
+    int offset;
+    int size = 0;
+    ResolveResourceArchive(archive, &image, &mode);
+    switch (mode) {
+    case 1:
+        if (image) {
+            BIG_find(image, path, 0, &offset, &size);
+            if (size > limit)
+                size = limit;
+            MEM_copy(out, (char*)image + offset, size);
+        } else {
+            size = fn_802B9250(path, out, limit);
+        }
+        break;
+    case 2:
+        if (image) {
+            BIG_find(image, path, 0, &offset, &size);
+            if (unpacksize((char*)image + offset))
+                unpack((char*)image + offset, out);
+            else
+                MEM_copy(out, (char*)image + offset, size);
+            break;
+        }
+        // Without an image, read directly into caller storage.
+    case 3:
+        size = fn_802B9250(path, out, limit);
+        break;
+    }
+    return size;
+}
 
 // An archive entry can borrow its storage from a mounted image.
 extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive)
@@ -829,6 +873,14 @@ extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int st
     cache->stamp = stamp;
 }
 
+// Creates the poller on the first request and retains it for subsequent requests.
+ResourcePoller* GetResourcePoller(cScene* scene)
+{
+    if (!lbl_8061EAE4)
+        lbl_8061EAE4 = new ((cMemHeap*)0x400) ResourcePoller(scene);
+    return lbl_8061EAE4;
+}
+
 // Release the cached resource poller and clear its pointer.
 extern "C" void ReleaseResourcePoller()
 {
@@ -838,10 +890,100 @@ extern "C" void ReleaseResourcePoller()
     }
 }
 
+// Records the elapsed interval, treating the first scene sample as a zero interval.
+void UpdateResourcePollerTime(ResourcePoller* poller)
+{
+    float time = fn_801A0744(poller->scene);
+    poller->elapsedTime = poller->previousTime < 0.0f ? 0.0f : time - poller->previousTime;
+    poller->previousTime = time;
+}
+
+// Clears the font slot skipped by ordinary font cleanup.
+void cAssetManager::ClearReservedFontSlot()
+{
+    mFontBuffers[22] = 0;
+    mFonts[22] = 0;
+}
+
+// Releases the manager's fonts and the backing buffers that belong to them.
+void cAssetManager::ReleaseOwnedFonts()
+{
+    for (int i = 0; i < 30; ++i) {
+        if (i == 22)
+            continue;
+        if (mFonts[i])
+            FONT_destroy(mFonts[i]);
+        if (mFontBuffers[i]) {
+            ::operator delete(mFontBuffers[i]);
+            mFontBuffers[i] = 0;
+        }
+        mFonts[i] = 0;
+    }
+}
+
+// Allocates the tag store on demand before installing its default tags.
+void AllocateResourceTagStore()
+{
+    if (!lbl_8061EA68) {
+        lbl_8061EA68 = (ResourceTagStore*)::operator new(sizeof(ResourceTagStore), (cMemHeap*)0);
+        if (lbl_8061EA68)
+            fn_802B1D44(lbl_8061EA68);
+    }
+}
+
+// Releases the tag store and clears the shared slot.
+void ReleaseResourceTagStore()
+{
+    if (lbl_8061EA68) {
+        ::operator delete(lbl_8061EA68);
+        lbl_8061EA68 = 0;
+    }
+}
+
+// Updates a registered tag or adds its first value.
+void RegisterResourceTag(ResourceTagStore* store, const char* name, int value)
+{
+    for (int index = 0; index < store->count; ++index) {
+        if (!strcmp(name, store->tags[index].name)) {
+            store->tags[index].value = value;
+            return;
+        }
+    }
+    strcpy(store->tags[store->count].name, name);
+    store->tags[store->count].value = value;
+    ++store->count;
+}
+
+// Looks up a registered tag and supplies the original defaults for missing tags.
+int GetResourceTagValue(ResourceTagStore* store, const char* name)
+{
+    for (int index = 0; index < store->count; ++index) {
+        if (!strcmp(name, store->tags[index].name))
+            return store->tags[index].value;
+        if (!strcmp(name, lbl_805E02C0))
+            return 0;
+    }
+    return 5;
+}
+
 // Return the usable capacity established when the pool was created.
 int cResourceMemoryPools::GetCapacity(int pool)
 {
     return mRegions[pool].mUsableCapacity;
+}
+
+// Retains one set of memory regions for callers to share.
+cResourceMemoryPools* GetResourceMemoryPools()
+{
+    if (!lbl_8061EAEC)
+        lbl_8061EAEC = new cResourceMemoryPools;
+    return lbl_8061EAEC;
+}
+
+// Converts an external pool selector to the registered memory class.
+int cResourceMemoryPools::GetMappedMemoryClass(int index) const
+{
+    return mRegions[lbl_805E101C[index]].mMemoryClass;
 }
 
 // Leave space at the ends of the backing region before registering its memory class.
@@ -1199,6 +1341,19 @@ char* FormatTextureVariantFileName(char* name, const AssetTextureKey* key)
 {
     return FormatTextureVariantFileName(name, key->mSeries - 901, key->mFirstVariant,
                                         key->mSecondVariant, key->mThirdVariant);
+}
+
+// Copies the variant into the existing archive buffer and binds its named shape.
+void cAssetTextureCache::LoadVariantShape(AssetTextureShapeRecord* stored,
+                                          const AssetTextureKey* key)
+{
+    char path[64];
+    FormatTextureVariantFileName(path, key);
+    void* source = LoadPackedResourceFile(path, 0x500);
+    MEM_copy(stored->mBuffer, source, MEM_getblocksize(source));
+    DCStoreRange(stored->mBuffer, 0x4070);
+    MEM_free(source);
+    stored->mShape = SHAPE_find(stored->mBuffer, lbl_805E15E0);
 }
 
 // Supplies the profile palette color when the two keys are recognized.
