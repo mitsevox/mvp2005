@@ -27,6 +27,11 @@ void SNDAEMSI_streamfxwet0(int handle, int value) {
     SNDSTRM_fxlevel(handle, 0, SNDI_clipint32(value, 0, 0x7FFF) >> 8);
 }
 
+// Keeps the low-pass cutoff in the unsigned 16-bit range accepted by the stream.
+void SNDAEMSI_streamlowpass(int handle, int value) {
+    SNDSTRM_lowpass(handle, SNDI_clipint32(value, 0, 0xFFFF));
+}
+
 // Converts the AEMS dry signal level to the stream player's 7-bit range.
 void SNDAEMSI_streamdrylevel(int handle, int value) {
     SNDSTRM_drylevel(handle, SNDI_clipint32(value, 0, 0x7FFF) >> 8);
