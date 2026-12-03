@@ -4,6 +4,53 @@
 #include "scriptcommand.h"
 #include "scriptcommandcontext.h"
 
+class cPlayerAction;
+
+void SubmitScriptAction(cPlayer* player, cPlayerAction* action);
+
+// Starts another named script in a spare playback context.
+class cSpawnProcess : public cScriptCommand {
+public:
+    cSpawnProcess();
+    virtual ~cSpawnProcess();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Slot8();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+
+private:
+    unsigned int mScript; // Named script to start.
+};
+
+// Requests simulation through the end of the current play.
+class cSimToEndOfPlay : public cScriptCommand {
+public:
+    cSimToEndOfPlay();
+    virtual ~cSimToEndOfPlay();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Slot8();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+    virtual int Update(cScriptCommandContext*, int, float, float, float);
+};
+
+// Receives the existing argument-script action from the play manager.
+class cPlayManagerArgumentScript : public cScriptCommand {
+public:
+    cPlayManagerArgumentScript();
+    virtual ~cPlayManagerArgumentScript();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+    virtual int Update(cScriptCommandContext*, int, float, float, float);
+};
+
 // In progress. The control tracks and parsable field preceding the actor tracks are unmodeled.
 class cScript : public cTunables {
 public:

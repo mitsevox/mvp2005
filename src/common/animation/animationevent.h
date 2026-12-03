@@ -45,4 +45,8 @@ public:
     virtual int GetMarkerKind() = 0;
 };
 
+// Delivers an event to the source chain and an optional listener.
+extern "C" void fn_8037893C(void* source, int event, void* payload,
+                            int eventValue, cLibNode* listener);
+
 #endif

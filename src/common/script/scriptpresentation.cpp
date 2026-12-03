@@ -1,4 +1,21 @@
 #include "scriptpresentation.h"
+#include "scriptcommandcontext.h"
+
+class cPresentationTransition;
+
+extern const char* lbl_8061BE14;
+extern "C" void fn_802CF4B4(cCameraHandheldSettings*, cTunables*);
+extern "C" cPresentationView* fn_801A04A8(cScene*, int);
+extern "C" cPresentationCamera* fn_801A4CE8(cScene*, int);
+extern "C" void fn_802D5618(cPresentationCamera*);
+extern "C" void fn_802D57E4(cPresentationCamera*, int, unsigned int, unsigned int, unsigned int);
+extern "C" void fn_802D59C0(cPresentationCamera*, int, unsigned int);
+extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned int,
+                           const cCameraHandheldSettings*, int, float, float, float,
+                           float, float, float);
+extern "C" cPresentationTransition* fn_8031C6A8();
+extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
+extern "C" void fn_8031E1A0(cPresentationView*, unsigned int);
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -25,6 +42,55 @@ void cBlendCameras::Slot8()
     ++mEndState;
     if (!mUseSplineBlend)
         mBlendSpline.Clear();
+}
+
+// Releases the camera blend's embedded spline.
+cBlendCameras::~cBlendCameras()
+{
+}
+
+// Registers damping, duration, handheld settings and the two camera choices.
+void cBlendCameras::Register()
+{
+    AddBool("SnapOnStart", &mSnapOnStart, "", "1");
+    BeginGroup("Dampening");
+    AddFloat("PosDamp", &mPosDamp, "0,1,0.001", "0");
+    AddFloat("PitchDamp", &mPitchDamp, "0,1,0.001", "0");
+    AddFloat("HeadDamp", &mHeadDamp, "0,1,0.001", "0");
+    AddFloat("RollDamp", &mRollDamp, "0,1,0.001", "0");
+    AddFloat("FOVDamp", &mFOVDamp, "0,1,0.001", "0");
+    EndGroup("Dampening");
+    BeginGroup("DurationOverride");
+    AddBool("SetDuration", &mSetDuration, "", "0");
+    AddFloat("Duration", &mDuration, "0,20,.001", "1");
+    EndGroup("DurationOverride");
+    fn_802CF4B4(&mHandheld, this);
+    BeginGroup("StartCamera");
+    AddHash("Cam1Name", &mCam1Name, "cCameraBasic,cCameraPole");
+    BeginGroup("GameplayCamera");
+    AddBool("UseGameplayCamera1", &mUseGameplayCamera1, "", "0");
+    AddEnum("StartState", &mStartState, lbl_8061BE14, 0);
+    EndGroup("GameplayCamera");
+    EndGroup("StartCamera");
+    BeginGroup("EndCamera");
+    AddHash("Cam2Name", &mCam2Name, "cCameraBasic,cCameraPole");
+    BeginGroup("GameplayCamera");
+    AddBool("UseGameplayCamera2", &mUseGameplayCamera2, "", "0");
+    AddEnum("EndState", &mEndState, lbl_8061BE14, 0);
+    EndGroup("GameplayCamera");
+    EndGroup("EndCamera");
+    BeginGroup("SplineBlend");
+    AddBool("UseSplineBlend", &mUseSplineBlend, "", "0");
+    AddParsable("splinedata", "BlendSpline", &mBlendSpline, "Time,0,1,Percent,0,1");
+    EndGroup("SplineBlend");
+}
+
+// Captures the current camera state and applies the blend's handheld settings.
+void cBlendCameras::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationCamera* camera = context->mPresentationView->mCamera;
+    fn_802D5618(camera);
+    fn_802D5A64(camera, 0, 0, 0, &mHandheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 // Reports how much of the configured camera transition is left.
@@ -225,6 +291,14 @@ void cSetCamera::Slot8()
 {
 }
 
+// Captures the current camera state before selecting the named camera.
+void cSetCamera::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationCamera* camera = context->mPresentationView->mCamera;
+    fn_802D5618(camera);
+    fn_802D59C0(camera, 1, mCamName);
+}
+
 // The depth-of-field record is selected by name when this command is configured.
 cSetDepthOfField::cSetDepthOfField() : cScriptCommand(0x98373702), mDepthOfFieldParamName(0)
 {
@@ -304,13 +378,47 @@ cDepthOfFieldParameters* cDepthOfFieldParameters::Find(unsigned int name)
     return (cDepthOfFieldParameters*)cTunablesList::Get()->Find(0x37EF0C2A, name, 0);
 }
 
+// Registers the lens parameters and depth-of-field display labels.
+void cDepthOfFieldParameters::Register()
+{
+    BeginGroup("DOF");
+    AddBool("IsActive", &mIsActive, 0, 0);
+    AddFloat("FocalLength", &mFocalLength, "0,10000,0.5", 0);
+    AddFloat("Aperture", &mAperture, "0,10000,0.5", 0);
+    AddBool("CameraTargetIsFocDist", &mCameraTargetIsFocDist, 0, "0");
+    AddFloat("FocusDistance", &mFocusDistance, "0,10000,0.5", 0);
+    AddFloat("BlurStrength", &mBlurStrength, "0,10000,0.5", 0);
+    EndGroup("DOF");
+    AddLabel("UseDepthOfField", 0);
+    AddLabel("UseDefaultDepthOfField", 0);
+    AddLabel("VisualizeDepthOfField", 0);
+}
+
 // Hides picture-in-picture until the script supplies viewport and script names.
 cScriptPIP::cScriptPIP() : cScriptCommand(0x2C1A5FC6)
 {
     mVisible = false;
     mMainViewport = 0;
-    mPIPViewport = 0;
     mPIPScriptName = 0;
+    mPIPViewport = 0;
+}
+
+// Releases the shared script tuning record.
+cScriptPIP::~cScriptPIP()
+{
+}
+
+// Registers visibility, the two viewports and the nested script.
+void cScriptPIP::Register()
+{
+    AddBool("Visible", &mVisible, 0, 0);
+    BeginGroup("Viewports");
+    AddHash("MainViewport", &mMainViewport, "cViewport");
+    AddHash("PIPViewport", &mPIPViewport, "cViewport");
+    EndGroup("Viewports");
+    BeginGroup("Script");
+    AddHash("PIPScriptName", &mPIPScriptName, "cScript");
+    EndGroup("Script");
 }
 
 // Names the picture-in-picture script command.
@@ -329,6 +437,13 @@ unsigned int cScriptPIP::GetTypeId()
 cTunables* cScriptPIP::Create()
 {
     return new (gMainHeap) cScriptPIP;
+}
+
+// Applies the picture-in-picture settings to the scene's primary camera.
+void cScriptPIP::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationCamera* camera = fn_801A4CE8(context->mScene, 1);
+    fn_802D57E4(camera, mVisible, mMainViewport, mPIPViewport, mPIPScriptName);
 }
 
 // The dispatcher waits until the end of this command's interval.
@@ -365,6 +480,19 @@ unsigned int cScriptViewport::GetTypeId()
 cTunables* cScriptViewport::Create()
 {
     return new (gMainHeap) cScriptViewport;
+}
+
+// Shows the selected viewport or hides the view without changing its configuration.
+void cScriptViewport::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    int visible = mVisible;
+    cScene* scene = context->mScene;
+    if (visible) {
+        fn_801A04A8(scene, 1)->mVisible = 1;
+        fn_8031E1A0(fn_801A04A8(scene, 1), mViewport);
+    } else {
+        fn_801A04A8(scene, 1)->mVisible = visible;
+    }
 }
 
 // No further updates are needed after a viewport change begins.
@@ -405,12 +533,73 @@ cTunables* cSetOverlay::Create()
     return new (gMainHeap) cSetOverlay;
 }
 
+extern const char* lbl_8061BE2C;
+
+// Starts at the first wipe type. Registration supplies the duration default.
+cTransitionWipe::cTransitionWipe() : cScriptCommand(HashString("cTransitionWipe", 0)), mTransitionType(0)
+{
+}
+
+// Releases the shared command tuning record.
+cTransitionWipe::~cTransitionWipe()
+{
+}
+
+// Registers the wipe style and duration in seconds.
+void cTransitionWipe::Register()
+{
+    AddEnum("TransitionType", &mTransitionType, lbl_8061BE2C, 0);
+    AddFloat("Duration", &mDuration, 0, "0.5");
+}
+
+// Supplies the name used by the tuning system.
+const char* cTransitionWipe::GetName()
+{
+    return "cTransitionWipe";
+}
+
+// Hashes the wipe command's tuning name.
+unsigned int cTransitionWipe::GetTypeId()
+{
+    return HashString("cTransitionWipe", 0);
+}
+
+// Creates a wipe command on the game heap.
+cTunables* cTransitionWipe::Create()
+{
+    return new (gMainHeap) cTransitionWipe;
+}
+
+// Starts the requested wipe with its duration in frames.
+void cTransitionWipe::Begin(cScriptCommandContext*, int, float, float, float)
+{
+    cPresentationTransition* transition = fn_8031C6A8();
+    fn_8031C6C0(transition, mTransitionType + 1, (int)(mDuration * 60.0f), 0);
+}
+
 // Clears the two depth-of-field selectors and disables the blend curve.
 cBlendDepthOfField::cBlendDepthOfField() : cScriptCommand(0x3003FE5B)
 {
     mStart = 0;
     mEnd = 0;
     mUseSplineBlend = false;
+}
+
+// Releases the curve used to interpolate the lens settings.
+cBlendDepthOfField::~cBlendDepthOfField()
+{
+}
+
+// Registers the blend endpoints and the optional interpolation curve.
+void cBlendDepthOfField::Register()
+{
+    AddHash("Start", &mStart, "cDepthOfFieldParameters");
+    AddHash("End", &mEnd, "cDepthOfFieldParameters");
+    BeginGroup("SplineBlend");
+    AddBool("UseSplineBlend", &mUseSplineBlend, "", "0");
+    AddParsable("splinedata", "BlendSpline", &mBlendSpline, "Time,0,1,Percent,0,1");
+    EndGroup("SplineBlend");
+    AddString("ScriptInfo", 0, 0, "DepthOfFieldParamName");
 }
 
 // Names the depth-of-field blend command.
@@ -439,9 +628,36 @@ void cBlendDepthOfField::Slot8()
 // Starts without a seek, an event offset, or a playback-speed curve.
 cScriptReplay::cScriptReplay() : cScriptCommand(0x2916F5EA)
 {
-    mSeek = mUseEvent = mUseSplineSpeed = false;
+    mSeek = false;
+    mUseSplineSpeed = false;
+    mUseEvent = false;
     mEvent = 0;
     mDeltaTime = 0.0f;
+}
+
+// Releases the replay speed curve and command tuning record.
+cScriptReplay::~cScriptReplay()
+{
+}
+
+
+// Registers the seek target, replay speed and optional speed curve.
+void cScriptReplay::Register()
+{
+    BeginGroup("SeekToTime");
+    AddBool("Seek", &mSeek, "", "1");
+    BeginGroup("EventRelative");
+    AddBool("UseEvent", &mUseEvent, "", "0");
+    AddEnum("Event", &mEvent, lbl_8061BE0C);
+    EndGroup("EventRelative");
+    AddFloat("DeltaTime", &mDeltaTime, "-5,5,.001", "0");
+    EndGroup("SeekToTime");
+    AddFloat("PlaybackSpeed", &mPlaybackSpeed, "-2,2,.001", "1");
+    BeginGroup("SplineSpeed");
+    AddBool("UseSplineSpeed", &mUseSplineSpeed, "", "0");
+    AddParsable("splinedata", "SpeedSpline", &mSpeedSpline, "Time,0,1,Speed,0,1");
+    EndGroup("SplineSpeed");
+    AddString("ScriptInfo", 0, 0, "Seek,UseEvent,Event");
 }
 
 // Names the replay script command.
