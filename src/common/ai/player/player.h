@@ -226,6 +226,12 @@ public:
 };
 
 class cPlayer;
+// Shared settings types identified by the player object's static initialization.
+class cPlayerFieldingTuning;
+class cPlayerRatingThresholdTuning;
+class cPlayerAttributeBlendTuning;
+class cPlayerThrowRatingTuning;
+class cPlayerTuningUnkCCF8;
 
 // The player's pitching part (its code is in EA's playerpitcher.cpp). In progress: only the
 // player it belongs to is known.
@@ -972,7 +978,12 @@ public:
     virtual cPlayer* GetPlayer() { return this; }
     // Calls this body directly. The retail virtual slot is outside the declared vtable.
     int GetSlot6C0() const;
+    cPlayerFieldingTuning* GetFieldingTuning();
     cThrowMeterTunables* GetThrowMeterTunables();
+    cPlayerRatingThresholdTuning* GetRatingThresholdTuning();
+    cPlayerAttributeBlendTuning* GetAttributeBlendTuning();
+    cPlayerThrowRatingTuning* GetThrowRatingTuning();
+    cPlayerTuningUnkCCF8* GetPitchingAdjustmentTuning();
     cPlayerInjuryTuning* GetInjuryTuning();
 
     // Direct entries for player and chooser virtuals whose slots are not declared here.

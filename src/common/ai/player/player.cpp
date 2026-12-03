@@ -1168,7 +1168,12 @@ float cPlayer::BlendControlTuningValues(int cpuSelector, int userSelector, float
     return result;
 }
 
+extern cPlayerFieldingTuning lbl_8068CCDC;
 extern cThrowMeterTunables lbl_8068CCE4;
+extern cPlayerRatingThresholdTuning lbl_8068CCE8;
+extern cPlayerAttributeBlendTuning lbl_8068CCEC;
+extern cPlayerThrowRatingTuning lbl_8068CCF4;
+extern cPlayerTuningUnkCCF8 lbl_8068CCF8;
 extern cPlayerInjuryTuning lbl_8068CCFC;
 
 extern "C" int fn_8014E498(COORD3 position, float* distanceSquared);
@@ -1473,6 +1478,36 @@ float cPlayer::ApplyRunSkillScale(float speed)
         scale *= skillScale;
     }
     return scale * speed;
+}
+
+// Supplies the settings shared by the fielder's position and pursuit checks.
+cPlayerFieldingTuning* cPlayer::GetFieldingTuning()
+{
+    return &lbl_8068CCDC;
+}
+
+// Supplies the settings used by the player's rating threshold checks.
+cPlayerRatingThresholdTuning* cPlayer::GetRatingThresholdTuning()
+{
+    return &lbl_8068CCE8;
+}
+
+// Supplies the settings associated with the player's attribute blend.
+cPlayerAttributeBlendTuning* cPlayer::GetAttributeBlendTuning()
+{
+    return &lbl_8068CCEC;
+}
+
+// Supplies the shared throw-rating settings.
+cPlayerThrowRatingTuning* cPlayer::GetThrowRatingTuning()
+{
+    return &lbl_8068CCF4;
+}
+
+// Supplies the shared settings consulted by the pitching adjustment.
+cPlayerTuningUnkCCF8* cPlayer::GetPitchingAdjustmentTuning()
+{
+    return &lbl_8068CCF8;
 }
 
 // Supplies the shared registration for player injury settings.

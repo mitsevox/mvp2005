@@ -15,8 +15,6 @@ extern cSpline lbl_8068CD00;
 
 extern const float lbl_8061DC50;
 
-class cPlayerThrowRatingTuning;
-extern "C" cPlayerThrowRatingTuning* fn_8023CB2C(cPlayer* player);
 extern float lbl_8061D7D8[4];
 extern float lbl_8061D7E8[4];
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
@@ -32,7 +30,7 @@ float cPlayer::GetThrowRatingScale()
 {
     float rating = cPlayerRunnerWatch::mFloat60;
     int band = GetThrowRatingBand(rating);
-    fn_8023CB2C(this);
+    GetThrowRatingTuning();
     float scale = lbl_8061D7E8[band];
     return scale;
 }
@@ -42,7 +40,7 @@ int cPlayer::GetThrowRatingBand(float rating)
 {
     float percent = rating * 100.0f;
     for (int band = 0; band <= 2; ++band) {
-        fn_8023CB2C(this);
+        GetThrowRatingTuning();
         float threshold = lbl_8061D7D8[band];
         if (!(percent >= threshold))
             return band;
