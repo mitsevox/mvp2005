@@ -14,7 +14,7 @@ extern "C" void fn_801DE7FC(cFielderAIPrivate* fielder);
 extern "C" void fn_801EA390(cFielderAIPrivate* fielder, cPlayer* runner, int mode);
 extern "C" void fn_801F0194(cFielderAIPrivate* fielder, int slot, int option);
 extern "C" void fn_801F7F64(FieldingAssignmentOptions* options);
-extern "C" void fn_801F803C(FieldingAssignmentOptions* options, int mode);
+extern "C" void fn_801F803C(FieldingAssignmentOptions* options, int slot);
 extern "C" void fn_801F8D34(FieldingAssignmentOptions* options);
 extern "C" void fn_801F83F0(FieldingAssignmentOptions* options, int index);
 extern "C" void fn_801F8530(FieldingAssignmentOptions* options, int index);
@@ -24,7 +24,7 @@ extern "C" void fn_801F86B0(FieldingAssignmentOptions* options, int slot);
 extern "C" void fn_8021A4A0(cFielderAIPrivate* ai, int base);
 extern "C" void fn_802195D4(cFielderAIPrivate* ai, int base);
 extern "C" void fn_802197A0(cFielderAIPrivate* ai, int base);
-extern "C" void fn_80214CE8(cFielderAIPrivate* ai, int mode, int option, int first, int second,
+extern "C" void fn_80214CE8(cFielderAIPrivate* ai, int mode, const COORD3* point, int first, int second,
                              float duration);
 extern "C" void fn_8021354C(cFielderAIPrivate* ai, int mode, int option);
 
@@ -1162,7 +1162,7 @@ void FieldingAssignmentOptions::Disable()
     mLivePlay->mAssignmentOptionsActive = 0;
 }
 
-// Resets and prepares the assignment options for mode five.
+// Prepares the fielding drill with the assignment options for fielder slot five.
 void cFielderAIPrivate::ResetAssignmentOptions()
 {
     fn_801F7F64(&mAssignmentOptions);

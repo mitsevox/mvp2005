@@ -72,7 +72,7 @@ private:
                                cPlayer* alternatePitcher);
     void CheckBullpenPitchers(int side);
     bool CanCheckDefensiveSubstitutions(int side);
-    cPlayer* ChooseBenchReplacement(cPlayer* player, int position, cPlayer* opposingBatter);
+    cPlayer* ChooseBenchReplacement(cPlayer* player, int replacementReason, cPlayer* opposingBatter);
     bool CheckFirstPitcherReplacement(cPlayer* pitcher);
     bool CheckSecondPitcherReplacement(cPlayer* pitcher);
     void RemoveTeamBullpenPitchers(cPlayer* player);

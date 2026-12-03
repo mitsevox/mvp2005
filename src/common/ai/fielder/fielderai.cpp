@@ -14,7 +14,7 @@ extern "C" void fn_801EA20C(cFielderAIPrivate* fielder, int event, cPlayer* play
 extern "C" void fn_801F1ED8(cFielderAIPrivate* fielder, int base, float* first, float* second, int slot);
 extern "C" bool fn_801EA4D0(cFielderAIPrivate* ai, cPlayer* fielder);
 extern "C" bool fn_801F30B8(cFielderAIPrivate* ai, COORD3* point, float* secondsRemaining);
-extern "C" COORD3 fn_801F2A44(cFielderAIPrivate* ai, cBallActor* ball, int throwState, int base,
+extern "C" COORD3 fn_801F2A44(cFielderAIPrivate* ai, cBallActor* ball, cPlayer* player, int base,
                               float* time);
 extern "C" float fn_8020E82C(cFielderAIPrivate* ai, cBallActor* ball, cPlayer* fielder, int mode,
                              const COORD3& point, int approach, int runnerSlot,
@@ -206,11 +206,11 @@ bool cFielderAI::GetTimedFieldingPoint(COORD3* point, float* secondsRemaining)
 }
 
 // Uses the computed fielding point during live play and the ball position otherwise.
-COORD3 cFielderAI::GetLivePlayCoveragePoint(cBallActor* ball, int throwState, int base)
+COORD3 cFielderAI::GetLivePlayCoveragePoint(cBallActor* ball, cPlayer* player, int base)
 {
     bool inPlay = mPrivate->mLivePlay->mUnk30 != 0;
     if (inPlay == 1)
-        return fn_801F2A44(mPrivate, ball, throwState, base, 0);
+        return fn_801F2A44(mPrivate, ball, player, base, 0);
     return ball->mPosition;
 }
 

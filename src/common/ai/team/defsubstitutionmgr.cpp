@@ -13,11 +13,11 @@ void fn_8017DF2C(cAIManager* manager, cPlayer* pitcher);
 void fn_801AB748(cDefSubstitutionMgr* manager, cPlayer* pitcher);
 void fn_801ACF2C(cDefSubstitutionMgr* manager);
 void fn_801AD118(cDefSubstitutionMgr* manager);
-bool fn_801AD470(cDefSubstitutionMgr* manager, cPlayer* pitcher, int mode);
+bool fn_801AD470(cDefSubstitutionMgr* manager, cPlayer* pitcher, int inningsLimit);
 bool fn_801AD900(cDefSubstitutionMgr* manager, cPlayer* pitcher, int mode);
 int fn_801C1880(cSubstitutionMgr* manager, int innings, int limit);
-cPlayer* fn_801B2944(cSubstitutionMgr* manager, cPlayer* player, int ratingGroup,
-                      int position, int selection, int checkAvailability,
+cPlayer* fn_801B2944(cSubstitutionMgr* manager, cPlayer* player, int position,
+                      int replacementReason, int selection, int checkAvailability,
                       int scoringMode, cPlayer* opposingBatter);
 }
 
@@ -93,9 +93,9 @@ bool cDefSubstitutionMgr::CanCheckDefensiveSubstitutions(int side) {
 }
 
 // Looks for an eligible replacement from the player's own bench.
-cPlayer* cDefSubstitutionMgr::ChooseBenchReplacement(cPlayer* player, int position,
+cPlayer* cDefSubstitutionMgr::ChooseBenchReplacement(cPlayer* player, int replacementReason,
                                                       cPlayer* opposingBatter) {
-    return fn_801B2944(this, player, 0, position, 0, 1, 0, opposingBatter);
+    return fn_801B2944(this, player, 0, replacementReason, 0, 1, 0, opposingBatter);
 }
 
 // Checks the pitcher before the first replacement attempt.
