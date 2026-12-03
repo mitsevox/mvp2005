@@ -2,6 +2,7 @@
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/ai/player/player.h"
 #include "eagl/dlopen.h"
+#include "eagl/eaglanim.h"
 #include "eagl/model.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
@@ -19,6 +20,7 @@
 extern "C" void fn_802ACE20(cAssetManager* manager, void* entries, int length);
 extern "C" int fn_802AEC14(cAssetManager* manager, const char* name, int mode, int load);
 extern "C" bool fn_802AED2C(cAssetManager* manager, char* name, int mode);
+extern "C" bool fn_802AF1C4(cAssetManager* manager, const char* name, int mode);
 extern "C" bool fn_802AF624(cAssetManager* manager, char* name, int mode);
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
@@ -70,14 +72,50 @@ void cAssetManager::LoadStadiumLightingIndex()
 bool cAssetManager::HasLoadedAnimation(unsigned int hash)
 {
     int value = mAnimationIndex.GetFirstValue(hash);
-    return value != -1 && reinterpret_cast<AnimationIndexEntry*>(value)->mAnimationHandle != 0;
+    return value != -1 && reinterpret_cast<ResourceRegistryEntry*>(value)->mAnimationHandle != 0;
+}
+
+// Loads the bank on demand and allocates its playback instances.
+bool cAssetManager::AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                              EAGLAnim::FnAnim** auxiliary)
+{
+    int index = mAnimationIndex.GetFirstValue(hash);
+    if (index != -1) {
+        ResourceRegistryEntry* entry = reinterpret_cast<ResourceRegistryEntry*>(index);
+        if (!entry->mAnimationHandle)
+            fn_802AF1C4(this, entry->mLoaderRecord->GetName(), 0);
+
+        entry->mLoaderRecord->AddReference();
+        *animation = lbl_80626DD0->NewFnAnimAux(entry->mAnimationHandle);
+        *duration = entry->mDuration;
+        *auxiliary = lbl_80626DD0->NewFnAnimAux(entry->mAuxiliaryHandle);
+        return true;
+    }
+    return false;
+}
+
+// Returns the playback instances to the pool before releasing the backing record.
+void cAssetManager::ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation,
+                                              EAGLAnim::FnAnim* auxiliary)
+{
+    int index = mAnimationIndex.GetFirstValue(hash);
+    ResourceLoaderRecord* record = 0;
+    if (index != -1)
+        record = reinterpret_cast<ResourceRegistryEntry*>(index)->mLoaderRecord;
+
+    if (animation)
+        lbl_80626DD0->DeleteFnAnimAux(animation);
+    if (auxiliary)
+        lbl_80626DD0->DeleteFnAnimAux(auxiliary);
+    if (record)
+        record->ReleaseReference();
 }
 
 // The animation has already been found by the caller.
 float cAssetManager::GetAnimationDuration(unsigned int hash)
 {
     int value = mAnimationIndex.GetFirstValue(hash);
-    float duration = reinterpret_cast<AnimationIndexEntry*>(value)->mDuration;
+    float duration = reinterpret_cast<ResourceRegistryEntry*>(value)->mDuration;
     return duration;
 }
 
@@ -184,6 +222,25 @@ bool cAssetManager::FindTrackedAnimationBank(const char* name, int& index)
     }
     index = 0;
     return false;
+}
+
+// Loads a bank when it first enters the tracked registry.
+void cAssetManager::RetainTrackedAnimationBank(char* name)
+{
+    int index;
+    if (FindTrackedAnimationBank(name, index)) {
+        ++mTrackedBanks[index].mReferences;
+        return;
+    }
+
+    for (index = 0; index < 32; ++index) {
+        if (!mTrackedBanks[index].mReferences) {
+            mTrackedBanks[index].mReferences = 1;
+            strcpy(mTrackedBanks[index].mName, name);
+            lbl_8061E978->LoadAnimationBank(name);
+            return;
+        }
+    }
 }
 
 // The underlying bank is unloaded when its final retained reference is released.
@@ -1431,17 +1488,52 @@ cCollisionResource* GetCollisionResource()
     return lbl_8061EAF0;
 }
 
-extern "C" void fn_802C2314(cAssetTextureSet* set, const TextureSetSource* source);
-extern "C" void fn_802C2254(cAssetTextureSet* set);
+extern "C" void fn_802C2408(cAssetTextureSet* set, const TextureSetSource* source);
 extern "C" void fn_802C2A20(cAssetTextureSet* set, const TextureSetSource* source, int useAlternateBank);
+extern "C" void fn_802C2BB8(cAssetTextureSet* set, const TextureSetSource* source);
+extern "C" bool fn_802C2CCC(cAssetTextureSet* set, const TextureSetSource* source);
 
 extern const TextureSetClass lbl_805E1B82[12];
 extern const TextureSetProfile lbl_805E1B9A[431];
 
+// Start with no owned buffers and install the texture set's default profile.
+cAssetTextureSet::cAssetTextureSet()
+    : mArchive(0), mPrimaryBuffer(0), mAlternateBuffer(0), mUnk98(0), mVariantKey(16),
+      mUnkB0(2004), mResourceFlagB4(0), mResourceFlagB8(0)
+{
+    for (int index = 0; index < 34; ++index) {
+        mTextures[index] = 0;
+    }
+    Reset();
+}
+
 // Release the archive and the set's derived slots when the set goes away.
 cAssetTextureSet::~cAssetTextureSet()
 {
-    fn_802C2254(this);
+    Reset();
+}
+
+// Release the owned textures and buffers, then install the default profile.
+void cAssetTextureSet::Reset()
+{
+    ReleaseDerivedTextures();
+    for (int index = 0; index < 34; ++index) {
+        mTextures[index] = 0;
+    }
+    if (mArchive) {
+        ReleaseResourceArchiveBuffer(mArchive, mArchiveId);
+        mArchive = 0;
+    }
+    if (mAlternateBuffer) {
+        ::operator delete(mAlternateBuffer);
+        mAlternateBuffer = 0;
+    }
+    if (mPrimaryBuffer) {
+        ::operator delete(mPrimaryBuffer);
+        mPrimaryBuffer = 0;
+    }
+    mVariantKey = 16;
+    mProfile.Set(124, mVariantKey, 0, 2);
 }
 
 // A texture slot is filled from a SHAPEFILE and used by SetTexture.
@@ -1450,12 +1542,108 @@ SHAPE* cAssetTextureSet::GetTexture(int index)
     return mTextures[index];
 }
 
+// Replace the owned buffers and cache the keys and profile for the new source.
+void cAssetTextureSet::Bind(const TextureSetSource* source)
+{
+    if (mPrimaryBuffer != 0 || mAlternateBuffer != 0 || mArchive != 0) {
+        Reset();
+    }
+    fn_802C2408(this, source);
+    fn_802C2A20(this, source, 0);
+    fn_802C2BB8(this, source);
+    mSourceKey = source->mSourceKey;
+    mVariantKey = source->mVariantKey;
+    mSource = *source;
+    UpdateProfile();
+}
+
 // Clear an existing archive before loading the dedicated fallback bank.
 void cAssetTextureSet::LoadFallback(int useAlternateBank)
 {
     if (mArchive)
-        fn_802C2254(this);
+        Reset();
     fn_802C2A20(this, 0, useAlternateBank);
+}
+
+// Select the alternate source buffer using the active keys.
+bool cAssetTextureSet::UsesAlternateSourceBuffer()
+{
+    TextureSetSource source;
+    source.mSourceKey = mSourceKey;
+    source.mVariantKey = mVariantKey;
+    return fn_802C2CCC(this, &source);
+}
+
+// Select the DXT1 block path for compressed shapes.
+int GetDxt1StorageMode(const SHAPE* shape)
+{
+    if (shape->type != GSH_DXT1) {
+        return 2;
+    }
+    return 0;
+}
+
+// Reverse each selector row, leaving the endpoints in place.
+void FlipDxt1Block(Dxt1Block* block)
+{
+    unsigned int selector;
+    selector = block->mRow0Selector0;
+    block->mRow0Selector0 = block->mRow0Selector3;
+    block->mRow0Selector3 = selector;
+    selector = block->mRow0Selector1;
+    block->mRow0Selector1 = block->mRow0Selector2;
+    block->mRow0Selector2 = selector;
+
+    selector = block->mRow1Selector0;
+    block->mRow1Selector0 = block->mRow1Selector3;
+    block->mRow1Selector3 = selector;
+    selector = block->mRow1Selector1;
+    block->mRow1Selector1 = block->mRow1Selector2;
+    block->mRow1Selector2 = selector;
+
+    selector = block->mRow2Selector0;
+    block->mRow2Selector0 = block->mRow2Selector3;
+    block->mRow2Selector3 = selector;
+    selector = block->mRow2Selector1;
+    block->mRow2Selector1 = block->mRow2Selector2;
+    block->mRow2Selector2 = selector;
+
+    selector = block->mRow3Selector0;
+    block->mRow3Selector0 = block->mRow3Selector3;
+    block->mRow3Selector3 = selector;
+    selector = block->mRow3Selector1;
+    block->mRow3Selector1 = block->mRow3Selector2;
+    block->mRow3Selector2 = selector;
+}
+
+// Flip the blocks, then exchange the left and right block of each tile row.
+void FlipDxt1Tile(Dxt1Tile* tile)
+{
+    Dxt1Block& topLeft = tile->mBlocks[0];
+    Dxt1Block& topRight = tile->mBlocks[1];
+    Dxt1Block& bottomLeft = tile->mBlocks[2];
+    Dxt1Block& bottomRight = tile->mBlocks[3];
+    FlipDxt1Block(&topLeft);
+    FlipDxt1Block(&topRight);
+    FlipDxt1Block(&bottomLeft);
+    FlipDxt1Block(&bottomRight);
+    const Dxt1Block savedTopLeft = topLeft;
+    const Dxt1Block savedTopRight = topRight;
+    const Dxt1Block savedBottomLeft = bottomLeft;
+    const Dxt1Block savedBottomRight = bottomRight;
+    topLeft = savedTopRight;
+    topRight = savedTopLeft;
+    bottomLeft = savedBottomRight;
+    bottomRight = savedBottomLeft;
+}
+
+// Swap two complete compressed tiles with a scratch tile.
+void SwapDxt1Tiles(Dxt1Tile* first, Dxt1Tile* second)
+{
+    Dxt1Tile saved;
+    MEM_copy(&saved, first, sizeof(saved));
+    MEM_copy(first, second, sizeof(saved));
+    MEM_copy(second, &saved, sizeof(saved));
 }
 
 // Test mask 0x20 in the texture layer flags for this set's class.
@@ -1524,6 +1712,30 @@ const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey)
     return 0;
 }
 
+// Resolve the active keys, with a default class and color when no profile exists.
+void cAssetTextureSet::UpdateProfile()
+{
+    const TextureSetProfile* profile = FindTextureSetProfile(mSourceKey, mVariantKey);
+    if (profile != 0) {
+        mProfile = *profile;
+    } else {
+        mProfile.Set(mSourceKey, mVariantKey, 0, 2);
+    }
+}
+
+// A known profile uses this path when its class has mask 0x08 clear.
+bool ProfileLacksClassFlag08(int sourceKey, int variantKey)
+{
+    const TextureSetProfile* profile = FindTextureSetProfile(sourceKey, variantKey);
+    if (profile == 0) {
+        return false;
+    }
+    if (lbl_805E1B82[profile->mClassIndex].mFlags & 0x08) {
+        return false;
+    }
+    return true;
+}
+
 // Return the indexed profile if it is within the table's upper bound.
 const TextureSetProfile* GetTextureSetProfile(int index)
 {
@@ -1548,16 +1760,138 @@ bool cAssetTextureSet::LacksClassFlag08()
     return true;
 }
 
+// Releases the record store and the surfaces it owns. The two dependent entries
+// share the first entry's backing buffer and three of its surfaces.
+void cAssetTextureCache::ReleaseCacheRecords()
+{
+    int index = 0;
+    if (mRecords) {
+        for (; index < mRecordCount + 3; ++index) {
+            AssetTextureCacheRecord* record = &mRecords[index];
+            if (index == 0) {
+                mRecords[1].mVariant.mBuffer = 0;
+                mRecords[2].mVariant.mBuffer = 0;
+            }
+            record->mLoaded = 0;
+            if (record->mLayers[3]) {
+                SHAPE_destroy(record->mLayers[3]);
+            }
+            if (index == 0 || index > 2) {
+                if (record->mLayers[0]) {
+                    SHAPE_destroy(record->mLayers[0]);
+                }
+                if (record->mLayers[1]) {
+                    SHAPE_destroy(record->mLayers[1]);
+                }
+                if (record->mLayers[2]) {
+                    SHAPE_destroy(record->mLayers[2]);
+                }
+                if (record->mVariant.mBuffer) {
+                    MEM_free(record->mVariant.mBuffer);
+                    record->mVariant.mBuffer = 0;
+                }
+            }
+            record->mVariant.mShape = 0;
+            ClearRecordKey(record);
+        }
+        if (mRecords) {
+            delete[] mRecords;
+            mRecords = 0;
+        }
+    }
+    mSets[0].Reset();
+    mSets[1].Reset();
+    mSets[2].Reset();
+    if (mOverride) {
+        mOverride->Reset();
+        if (mOverride) {
+            delete mOverride;
+            mOverride = 0;
+        }
+    }
+    mRecordCount = 0;
+}
+
+// Invalidates lookups for the three fixed slots and the additional cache records.
+void cAssetTextureCache::ClearRecordKeys()
+{
+    if (mRecords) {
+        for (int index = 0; index < mRecordCount + 3; ++index) {
+            ClearRecordKey(&mRecords[index]);
+        }
+    }
+}
+
+// Clears the association and lookup key while retaining the entry's storage.
+void cAssetTextureCache::ClearRecordKey(AssetTextureCacheRecord* record)
+{
+    record->mKey[0] = 0;
+    record->mKey[1] = 0;
+    record->mKey[2] = 0;
+    record->mLastUsed = 0;
+    record->mOwner = 0;
+}
+
+// Allocates the override set on demand and replaces its previous archive.
+void cAssetTextureCache::BindOverrideSet(const TextureSetSource* source)
+{
+    if (!mOverride) {
+        mOverride = new ((cMemHeap*)0x100) cAssetTextureSet;
+    }
+    int hasArchive = mOverride->mArchive ? 1 : 0;
+    if (hasArchive) {
+        mOverride->Reset();
+    }
+    mOverride->Bind(source);
+}
+
+extern int lbl_8061D464;
+extern int lbl_80620830;
+
+// Selects the fixed, fallback, or override texture set for an existing key.
+cAssetTextureSet* cAssetTextureCache::SelectSet(const AssetTextureKey* key, int skipFallback)
+{
+    if (skipFallback == 0 && key->mBankCode == 14) {
+        return &mSets[2];
+    }
+    if (key->mForceOverride || (lbl_8061D464 && lbl_80620830 && mOverride &&
+                                key->mTextureSetSlot == 0 && key->mBankCode == 8)) {
+        return mOverride ? mOverride : &mSets[0];
+    }
+    return key->mTextureSetSlot == 1 ? &mSets[1] : &mSets[0];
+}
+
+extern "C" void fn_802C4CB4(cAssetTextureCache* cache, EAGL::Model* model,
+                            cPlayerUnk658* bindings, const AssetTextureKey* key);
+extern "C" void fn_802C51C0(cAssetTextureCache* cache, EAGL::Model* model,
+                            cPlayerUnk658* bindings, const AssetTextureKey* key);
+
+// Routes a valid binding mode to its texture adapter.
+void cAssetTextureCache::BindModelTextures(EAGL::Model* model, cPlayerUnk658* bindings,
+                                           int mode, const AssetTextureKey* key)
+{
+    switch (mode) {
+    case 0:
+    case 1:
+    case 2:
+        fn_802C4CB4(this, model, bindings, key);
+        break;
+    case 3:
+        fn_802C51C0(this, model, bindings, key);
+        break;
+    }
+}
+
 // Bind the supplied texture source to the first fixed set.
 void cAssetTextureCache::BindFirstSet(const TextureSetSource* source)
 {
-    fn_802C2314(&mSets[0], source);
+    mSets[0].Bind(source);
 }
 
 // Bind the supplied texture source to the second fixed set.
 void cAssetTextureCache::BindSecondSet(const TextureSetSource* source)
 {
-    fn_802C2314(&mSets[1], source);
+    mSets[1].Bind(source);
 }
 
 // Select the bank for the dedicated fallback texture set.
@@ -1840,6 +2174,20 @@ cAssetSkeletonCache::~cAssetSkeletonCache()
     mSkeleton = 0;
 }
 
+// Reads the index saved for the named exporter dummy bone.
+int cAssetSkeletonCache::FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader)
+{
+    char qualifiedName[128];
+    strcpy(qualifiedName, "FBXdummyNode.");
+    strcat(qualifiedName, name);
+    void* bone;
+    loader.GetAddr("Bone", qualifiedName, bone);
+    int result = -1;
+    if (bone)
+        result = *static_cast<int*>(bone);
+    return result;
+}
+
 // Supplies the cache record selected by the caller.
 cAssetSkeletonCache::Entry* cAssetSkeletonCache::GetEntry(int index)
 {
@@ -1854,6 +2202,20 @@ extern signed char lbl_8061EC9C[];
 float cAssetManager::QueryAnimationDuration(unsigned int hash)
 {
     return GetAnimationDuration(hash);
+}
+
+// Releases both playback instances and the reference to their animation bank.
+void cAssetManager::ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
+                                             EAGLAnim::FnAnim* auxiliary)
+{
+    ReleaseAnimationInstances(hash, animation, auxiliary);
+}
+
+// Supplies the playback instances and their duration.
+bool cAssetManager::AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                             EAGLAnim::FnAnim** auxiliary)
+{
+    return AcquireAnimationInstances(hash, duration, animation, auxiliary);
 }
 
 // Returns the cached index of the Hat node.

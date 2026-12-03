@@ -3,10 +3,16 @@
 
 #include "realcore/realsystem/mutex.h"
 
+class cAssetManager;
 class cScene;
+class ResourceLoaderRecord;
 
 namespace EAGL {
 class DynamicLoader;
+}
+
+namespace EAGLAnim {
+class AnimMemoryMap;
 }
 
 // Each access to the resource read error is protected by the adjoining lock.
@@ -85,7 +91,12 @@ public:
     ~ResourceRegistryEntry();
 
 private:
-    char mUnknown00[0x10]; // Stored resource state belongs to the registry callers.
+    friend class cAssetManager;
+
+    EAGLAnim::AnimMemoryMap* mAnimationHandle;
+    EAGLAnim::AnimMemoryMap* mAuxiliaryHandle;
+    ResourceLoaderRecord* mLoaderRecord;
+    float mDuration;
     int mReferenceCount;
     int mState;
 };
@@ -97,6 +108,12 @@ public:
     virtual ~ResourceLoaderRecord();
     void Bind(const char* name, void* data, void* relocations, EAGL::DynamicLoader* loader);
     void ReleaseReference();
+
+    // Keeps the backing data loaded for another user.
+    void AddReference() { ++mReferenceCount; }
+
+    // Supplies the registry key used to load the backing data.
+    const char* GetName() const { return mName; }
 
 private:
     EAGL::DynamicLoader* mLoader;

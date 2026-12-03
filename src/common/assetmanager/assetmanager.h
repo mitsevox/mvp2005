@@ -6,6 +6,7 @@
 #include "common/assetmanager/assetmanager_io.h"
 
 namespace EAGL { class Model; }
+namespace EAGLAnim { class FnAnim; }
 struct SHAPE;
 struct SHAPEFILE;
 struct HANDLE_def;
@@ -43,12 +44,16 @@ public:
     void UnmountMiscModelArchive();
     void UnmountFontArchive();
     bool FindTrackedAnimationBank(const char* name, int& index);
+    void RetainTrackedAnimationBank(char* name);
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
 
     float QueryAnimationDuration(unsigned int hash);
+    void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
+    bool AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                  EAGLAnim::FnAnim** auxiliary);
     int GetHatNodeIndex();
     int GetHeadNodeIndex();
     int GetNeckNodeIndex();
@@ -65,12 +70,9 @@ public:
     int Unk802CB7A8();
 
 private:
-    // In progress. Queries read the handle at +0 and the duration at +0xC.
-    struct AnimationIndexEntry {
-        int mAnimationHandle;
-        char mUnknown04[8]; // Unresolved fields before the duration word.
-        float mDuration;
-    };
+    bool AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                   EAGLAnim::FnAnim** auxiliary);
+    void ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
 
     struct TrackedAnimationBank {
         int mReferences;
@@ -153,6 +155,14 @@ struct TextureSetClass {
 
 // In progress. Each four-byte profile is looked up by its first two keys.
 struct TextureSetProfile {
+    void Set(int sourceKey, int variantKey, int colorIndex, int classIndex)
+    {
+        mSourceKey = sourceKey;
+        mVariantKey = variantKey;
+        mColorIndex = colorIndex;
+        mClassIndex = classIndex;
+    }
+
     unsigned char mSourceKey;
     unsigned char mVariantKey;
     unsigned char mColorIndex;
@@ -161,6 +171,8 @@ struct TextureSetProfile {
 
 // The two keys select a texture-set profile.
 struct TextureSetSource {
+    TextureSetSource() : mSourceKey(0), mVariantKey(0) {}
+
     int mSourceKey;
     int mVariantKey;
 };
@@ -181,8 +193,40 @@ struct AssetTextureKey {
     int mFirstVariant;
     int mThirdVariant;
     int mSecondVariant;
-    char mUnknown40[0x34]; // Unmodeled fields before the packed group.
+    char mUnknown40[0x24]; // Unmodeled fields before texture-set selection.
+    int mTextureSetSlot;
+    int mBankCode;
+    char mUnknown6C[8]; // Unmodeled fields before the packed group.
     int mPackedGroup;
+    char mUnknown78[8]; // Unmodeled fields before the override condition.
+    int mForceOverride;
+};
+
+// A DXT1 block keeps two endpoints and four rows of two-bit selectors.
+struct Dxt1Block {
+    unsigned short mColor0;
+    unsigned short mColor1;
+    unsigned int mRow0Selector0 : 2;
+    unsigned int mRow0Selector1 : 2;
+    unsigned int mRow0Selector2 : 2;
+    unsigned int mRow0Selector3 : 2;
+    unsigned int mRow1Selector0 : 2;
+    unsigned int mRow1Selector1 : 2;
+    unsigned int mRow1Selector2 : 2;
+    unsigned int mRow1Selector3 : 2;
+    unsigned int mRow2Selector0 : 2;
+    unsigned int mRow2Selector1 : 2;
+    unsigned int mRow2Selector2 : 2;
+    unsigned int mRow2Selector3 : 2;
+    unsigned int mRow3Selector0 : 2;
+    unsigned int mRow3Selector1 : 2;
+    unsigned int mRow3Selector2 : 2;
+    unsigned int mRow3Selector3 : 2;
+};
+
+// Four DXT1 blocks form a tile in row order.
+struct Dxt1Tile {
+    Dxt1Block mBlocks[4];
 };
 
 // In progress. The archive buffer backs the named shape in this record.
@@ -194,9 +238,13 @@ struct AssetTextureShapeRecord {
 // In progress. The indexed lookup and flag readers establish the typed fields.
 class cAssetTextureSet {
 public:
+    cAssetTextureSet();
     ~cAssetTextureSet();
+    void Reset();
     SHAPE* GetTexture(int index);
+    void Bind(const TextureSetSource* source);
     void LoadFallback(int useAlternateBank);
+    bool UsesAlternateSourceBuffer();
     int HasClassFlag20();
     int HasClassFlag40();
     int HasClassFlag10();
@@ -207,20 +255,45 @@ private:
     friend class cAssetTextureCache;
 
     void ReleaseDerivedTextures();
+    void UpdateProfile();
 
-    char mUnknown00[4]; // Unmodeled texture-set prefix.
+    int mArchiveId;
     SHAPEFILE* mArchive;
     SHAPE* mTextures[34];
-    char mUnknown90[0x1C]; // Unmodeled state before the profile.
+    void* mPrimaryBuffer;
+    void* mAlternateBuffer;
+    unsigned int mUnk98; // Initialized word whose role is unknown.
+    int mVariantKey;
+    int mSourceKey;
+    TextureSetSource mSource;
     TextureSetProfile mProfile;
-    char mUnknownB0[4]; // Unmodeled word before the resource flags.
+    int mUnkB0; // Archive setting whose role is unknown.
     int mResourceFlagB4;
     int mResourceFlagB8;
+};
+
+class cPlayer;
+class cPlayerUnk658;
+
+// Per-entry texture resources and the lookup state used by the cache.
+struct AssetTextureCacheRecord {
+    AssetTextureShapeRecord mVariant;
+    int mLoaded;
+    SHAPE* mLayers[4];
+    cPlayer* mOwner;
+    int mLastUsed;
+    unsigned int mKey[3];
 };
 
 // In progress. The binding calls and flag readers establish the observed prefix.
 class cAssetTextureCache {
 public:
+    void ReleaseCacheRecords();
+    void ClearRecordKeys();
+    void BindOverrideSet(const TextureSetSource* source);
+    cAssetTextureSet* SelectSet(const AssetTextureKey* key, int skipFallback);
+    void BindModelTextures(EAGL::Model* model, cPlayerUnk658* bindings,
+                           int mode, const AssetTextureKey* key);
     void LoadVariantShape(AssetTextureShapeRecord* stored, const AssetTextureKey* key);
     void GetProfileColor(const TextureSetSource* source, AssetTextureColor* output);
     void BindFirstSet(const TextureSetSource* source);
@@ -235,11 +308,15 @@ public:
     int GetUnkB4(int slot, int useOverride);
 
 private:
+    void ClearRecordKey(AssetTextureCacheRecord* record);
+
     cAssetTextureSet mSets[3];
     cAssetTextureSet* mOverride;
     SHAPE* mFallbackShape;
     char mUnknown23C[0xC]; // Unmodeled fields before the texture archive.
     SHAPEFILE* mTextureArchive;
+    AssetTextureCacheRecord* mRecords;
+    int mRecordCount;
 };
 
 // In progress. The record walk and release establish its stride and two pointers.
@@ -273,6 +350,7 @@ public:
     cAssetSkeletonCache();
     virtual ~cAssetSkeletonCache();
     Entry* GetEntry(int index);
+    int FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader);
 
 private:
     Entry mEntries[38];
