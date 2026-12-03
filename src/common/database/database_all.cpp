@@ -4741,6 +4741,36 @@ void cDatabaseTableManager::ExtendedDescriptor::Transfer(char*& cursor, Database
     mTailIndex->Transfer(cursor, transfer);
 }
 
+extern const char lbl_805B5828[];
+extern const char lbl_805B5834[];
+extern const char lbl_805B5840[];
+extern const char lbl_805B5850[];
+extern const char lbl_805B5860[];
+
+// Allocates each missing extended store at the shared row capacity.
+void cDatabaseTableManager::ExtendedDescriptor::CreateStorage()
+{
+    const unsigned int rowCapacity = 1800;
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(rowCapacity, 0, 0, lbl_805B5748, 2920);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseAuxiliaryMainRowIndex(lbl_805B5828, mState, rowCapacity);
+    if (!mGroups[0].mIndex)
+        mGroups[0].mIndex = new ((cMemHeap*)0) DatabaseAuxiliaryPairRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[1].mIndex)
+        mGroups[1].mIndex = new ((cMemHeap*)0) DatabaseAuxiliaryPairRowIndex(lbl_805B5834, mState, rowCapacity);
+    if (!mGroups[0].mSubindexes[1])
+        mGroups[0].mSubindexes[1] = new ((cMemHeap*)0) DatabaseAuxiliaryGroupRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[0].mSubindexes[0])
+        mGroups[0].mSubindexes[0] = new ((cMemHeap*)0) DatabaseAuxiliaryGroupRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[1].mSubindexes[1])
+        mGroups[1].mSubindexes[1] = new ((cMemHeap*)0) DatabaseAuxiliaryGroupRowIndex(lbl_805B5840, mState, rowCapacity);
+    if (!mGroups[1].mSubindexes[0])
+        mGroups[1].mSubindexes[0] = new ((cMemHeap*)0) DatabaseAuxiliaryGroupRowIndex(lbl_805B5850, mState, rowCapacity);
+    if (!mTailIndex)
+        mTailIndex = new ((cMemHeap*)0) DatabaseAuxiliaryTailRowIndex(lbl_805B5860, mState, rowCapacity);
+}
+
 // Releases the extended descriptor’s hash table and all of its owned indexes.
 void cDatabaseTableManager::ExtendedDescriptor::ReleaseStorage()
 {
