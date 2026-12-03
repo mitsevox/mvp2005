@@ -339,6 +339,7 @@ public:
     void GetNextTwoBases(int base, int* next, int* following);
     cPlayer* FindRunnerForBase(int slot, int base);
     cPlayer* FindRunnerForBase(int slot, int base, int afterSlot);
+    bool IsRunnerExcludedFromBaseSearch(cPlayer* runner);
 
     cPlayer* GetPlayer(int slot);
     cPlayer* GetRunnerAhead(int slot);

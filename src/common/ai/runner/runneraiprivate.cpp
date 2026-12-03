@@ -350,6 +350,27 @@ cPlayer* cRunnerAIPrivate::FindRunnerForBase(int slot, int base) {
     return FindRunnerForBase(slot, base, slot);
 }
 
+// Keeps a runner out of the base-occupancy search while the play or movement state precludes it.
+bool cRunnerAIPrivate::IsRunnerExcludedFromBaseSearch(cPlayer* runner) {
+    cPlayerPart58C& movement = *runner;
+    if (movement.mFlag04_2)
+        return true;
+    int state = movement.mInt44;
+    if (state == 2)
+        return true;
+    cScene* scene = mScene;
+    int outs = scene->mUnk6F8->mRoster->mState.mOuts;
+    if (outs > 2)
+        return true;
+    if (state == 1) {
+        cBallActor* ball = scene->mBall;
+        if (ball->mPoseState == 3 && ball->mUnk38C == 1 && outs <= 1)
+            return false;
+        return true;
+    }
+    return false;
+}
+
 // Updates the assignment as the runner finishes the lead.
 void cRunnerAIPrivate::FinishLead(cPlayer* runner) {
     mRunAssignments.SetState(runner, 3);
