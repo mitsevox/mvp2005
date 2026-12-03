@@ -38,6 +38,13 @@ public:
     void ReleaseAllTrackedAnimationBanks();
 
 private:
+    // In progress. Queries read the handle at +0 and the duration at +0xC.
+    struct AnimationIndexEntry {
+        int mAnimationHandle;
+        char mUnknown04[8]; // Unresolved fields before the duration word.
+        float mDuration;
+    };
+
     struct TrackedAnimationBank {
         int mReferences;
         char mName[32];
@@ -130,8 +137,8 @@ private:
     char mUnknown00[4]; // Unmodeled texture-set prefix.
     SHAPEFILE* mArchive;
     SHAPE* mTextures[34];
-    char mUnknown90[0x1F]; // Unmodeled state before the profile's class byte.
-    unsigned char mProfileClass;
+    char mUnknown90[0x1C]; // Unmodeled state before the profile.
+    TextureSetProfile mProfile;
     char mUnknownB0[4]; // Unmodeled word before the resource flags.
     int mResourceFlagB4;
     int mResourceFlagB8;

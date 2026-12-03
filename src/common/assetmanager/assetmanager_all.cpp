@@ -49,12 +49,6 @@ extern void* lbl_8061EAD8;
 extern void* lbl_8061EADC;
 extern void* lbl_8061EAE0;
 
-struct AnimationIndexEntry {
-    int mAnimationHandle;
-    char mUnknown04[8]; // Unresolved fields before the duration word.
-    float mDuration;
-};
-
 // Pass the lighting index bytes and their length to the existing parser.
 void cAssetManager::LoadStadiumLightingIndex()
 {
@@ -320,7 +314,7 @@ void ReleaseRookieBuffer()
     }
 }
 
-// Cache the archive passed to the loader at 0x802B6538.
+// Cache the archive at the caller's path.
 void LoadUnk802B8F6C(const char* path)
 {
     if (fn_802B96C4(path, 0))
@@ -356,7 +350,7 @@ void ReleaseFrontendMiscBuffer()
     }
 }
 
-// Cache the archive passed to the loader at 0x80038F4C.
+// Cache the archive at the caller's path.
 void LoadUnk802B9098(const char* path)
 {
     if (fn_802B96C4(path, 0))
@@ -374,7 +368,7 @@ void ReleaseUnk802B90EC()
     }
 }
 
-// Cache the archive passed to the loader at 0x800577A8.
+// Cache the archive at the caller's path.
 void LoadUnk802B912C(const char* path)
 {
     if (fn_802B96C4(path, 0))
@@ -491,7 +485,7 @@ void cAssetTextureSet::LoadFallback(int useAlternateBank)
 // Test mask 0x20 in the texture layer flags for this set's class.
 int cAssetTextureSet::HasClassFlag20()
 {
-    if (lbl_805E1B82[mProfileClass].mFlags & 0x20)
+    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x20)
         return 1;
     return 0;
 }
@@ -499,7 +493,7 @@ int cAssetTextureSet::HasClassFlag20()
 // Test mask 0x40 in the texture layer flags for this set's class.
 int cAssetTextureSet::HasClassFlag40()
 {
-    if (lbl_805E1B82[mProfileClass].mFlags & 0x40)
+    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x40)
         return 1;
     return 0;
 }
@@ -507,7 +501,7 @@ int cAssetTextureSet::HasClassFlag40()
 // Test mask 0x10 in the texture layer flags for this set's class.
 int cAssetTextureSet::HasClassFlag10()
 {
-    if (lbl_805E1B82[mProfileClass].mFlags & 0x10)
+    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x10)
         return 1;
     return 0;
 }
@@ -565,7 +559,7 @@ const TextureSetProfile* GetTextureSetProfile(int index)
 // This layer uses the clear state of class mask 0x04.
 bool cAssetTextureSet::LacksClassFlag04()
 {
-    if (lbl_805E1B82[mProfileClass].mFlags & 0x04)
+    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x04)
         return false;
     return true;
 }
@@ -573,7 +567,7 @@ bool cAssetTextureSet::LacksClassFlag04()
 // This layer uses the clear state of class mask 0x08.
 bool cAssetTextureSet::LacksClassFlag08()
 {
-    if (lbl_805E1B82[mProfileClass].mFlags & 0x08)
+    if (lbl_805E1B82[mProfile.mClassIndex].mFlags & 0x08)
         return false;
     return true;
 }
