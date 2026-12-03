@@ -30,18 +30,18 @@ cTimelineSampleBuffer::~cTimelineSampleBuffer()
     mData = 0;
 }
 
-// Reset the index and event counts and rewind the sample data cursor.
+// Clear the index and event ranges and rewind the sample data cursor.
 void cTimelineSampleBuffer::Reset()
 {
     for (int i = 0; i < mIndexCapacity; ++i)
     {
-        mIndex[i].mWord00 = 0;
-        mIndex[i].mWord0C = 0;
+        mIndex[i].mBytes = 0;
+        mIndex[i].mLength = 0;
     }
     mDataCursor = mData;
-    mReadIndex = 0;
-    mWriteIndex = 0;
-    mIndexCount = 0;
+    mLastIndex = 0;
+    mFirstIndex = 0;
+    mNextIndex = 0;
     ClearEvents();
 }
 
@@ -99,7 +99,7 @@ void cTimelineSampleBuffer::LowerEventEnd(int kind, float start, int argument1, 
 // Return the current array and its count when a primary buffer exists.
 void cTimelineSamples::GetEvents(TimelineEvent** events, int* eventCount) const
 {
-    cTimelineSampleBuffer* buffer = mBuffer;
+    cTimelineSampleBuffer* buffer = mPrimaryBuffer;
     if (buffer)
     {
         *events = buffer->mEvents;
@@ -110,6 +110,48 @@ void cTimelineSamples::GetEvents(TimelineEvent** events, int* eventCount) const
 // Forward an event to the primary buffer when it exists.
 void cTimelineSamples::Append(int kind, float start, int argument1, int argument2, float end, int payload)
 {
-    if (mBuffer)
-        mBuffer->Append(kind, start, argument1, argument2, end, payload);
+    if (mPrimaryBuffer)
+        mPrimaryBuffer->Append(kind, start, argument1, argument2, end, payload);
+}
+
+// Read the earliest retained frame and use the secondary buffer when needed.
+int cTimelineSamples::GetFirstFrame(int includeSecondary) const
+{
+    const cTimelineSampleBuffer* buffer = mPrimaryBuffer;
+    int frame = -1;
+    if (buffer->mFirstIndex != buffer->mNextIndex)
+        frame = buffer->mIndex[buffer->mFirstIndex].mFrame;
+    else
+        includeSecondary = 1;
+
+    if (includeSecondary)
+    {
+        buffer = mSecondaryBuffer;
+        int secondaryFrame = buffer->mIndex[buffer->mFirstIndex].mFrame;
+        if (secondaryFrame < frame || frame < 0)
+            frame = secondaryFrame;
+    }
+
+    return frame < 0 ? 0 : frame;
+}
+
+// Read the latest retained frame and use the secondary buffer when needed.
+int cTimelineSamples::GetLastFrame(int includeSecondary) const
+{
+    const cTimelineSampleBuffer* buffer = mPrimaryBuffer;
+    int frame = -1;
+    if (buffer->mFirstIndex != buffer->mNextIndex)
+        frame = buffer->mIndex[buffer->mLastIndex].mFrame;
+    else
+        includeSecondary = 1;
+
+    if (includeSecondary)
+    {
+        buffer = mSecondaryBuffer;
+        int secondaryFrame = buffer->mIndex[buffer->mLastIndex].mFrame;
+        if (secondaryFrame > frame || frame < 0)
+            frame = secondaryFrame;
+    }
+
+    return frame;
 }

@@ -23,13 +23,13 @@ struct TimelineEvent
     bool SameKey(const TimelineEvent& other) const;
 };
 
-// In progress. The index entry layout is anchored by the 16-byte allocation and frame reads.
+// An index entry stores a sample's data, frame, timestamp and byte length.
 struct TimelineIndex
 {
-    int mWord00; // The role of this reset word is unresolved.
+    unsigned char* mBytes;
     int mFrame;
-    unsigned char mUnknown08[4]; // This field is unresolved.
-    int mWord0C; // The role of this reset word is unresolved.
+    float mTime;
+    int mLength;
 };
 
 // In progress. The allocator and reset establish the arrays and counters; the native vtable has one destructor.
@@ -51,21 +51,24 @@ public:
     unsigned char* mData;
     int mDataCapacity;
     unsigned char* mDataCursor;
-    int mReadIndex;
-    int mWriteIndex;
-    int mIndexCount;
+    int mLastIndex;
+    int mFirstIndex;
+    int mNextIndex;
     int mIndexCapacity;
     int mEventCapacity;
 };
 
-// In progress. Only the primary buffer at the start of the timeline owner is modeled here.
+// In progress. Only the two buffer pointers at the start of the timeline owner are modeled here.
 class cTimelineSamples
 {
 public:
+    int GetFirstFrame(int includeSecondary) const;
+    int GetLastFrame(int includeSecondary) const;
     void GetEvents(TimelineEvent** events, int* eventCount) const;
     void Append(int kind, float start, int argument1, int argument2, float end, int payload);
 private:
-    cTimelineSampleBuffer* mBuffer;
+    cTimelineSampleBuffer* mPrimaryBuffer;
+    cTimelineSampleBuffer* mSecondaryBuffer;
 };
 
 #endif
