@@ -7,6 +7,8 @@ public:
     virtual ~cHashTable();
 
     int GetCount() const { return mCount; }
+    // Starts the active range over while retaining its backing storage.
+    void ResetCount() { mCount = 0; }
     int Search(unsigned int hash, int& index);
     int InsertHash(unsigned int hash);
     void RemoveAt(int index);

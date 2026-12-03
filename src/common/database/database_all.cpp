@@ -1,4 +1,5 @@
 // Comparison source for the database object. Member file boundaries are unresolved.
+#include "common/database/databasedescriptorops.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
@@ -292,4 +293,184 @@ void cDatabaseRowTable::AccumulateRowCounters(unsigned int row, unsigned int amo
 int cDatabaseRowTable::SetRowStatusFlag(unsigned int row, int field)
 {
     return fn_8059D5C4(mRows->GetRow(row), field);
+}
+
+// Clears allocated rows and resets the active count for table 0.
+extern "C" void ResetDatabaseTable0Rows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 0, using its fallback when needed.
+extern "C" void ResetDatabaseTable0Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 0.
+extern "C" void ReleaseDatabaseTable0(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 0's secondary descriptor.
+extern "C" void ResetDatabaseTable0StorageRows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 0's secondary descriptor, using its fallback when needed.
+extern "C" void ResetDatabaseTable0StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 0's secondary descriptor.
+extern "C" void ReleaseDatabaseTable0Storage(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 1.
+extern "C" void ResetDatabaseTable1Rows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 1, using its fallback when needed.
+extern "C" void ResetDatabaseTable1Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 1.
+extern "C" void ReleaseDatabaseTable1(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 1's secondary descriptor.
+extern "C" void ResetDatabaseTable1StorageRows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 1's secondary descriptor, using its fallback when needed.
+extern "C" void ResetDatabaseTable1StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 1's secondary descriptor.
+extern "C" void ReleaseDatabaseTable1Storage(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 2.
+extern "C" void ResetDatabaseTable2Rows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 2, using its fallback when needed.
+extern "C" void ResetDatabaseTable2Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 2.
+extern "C" void ReleaseDatabaseTable2(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 2's secondary descriptor.
+extern "C" void ResetDatabaseTable2StorageRows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 2's secondary descriptor, using its fallback when needed.
+extern "C" void ResetDatabaseTable2StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 2's secondary descriptor.
+extern "C" void ReleaseDatabaseTable2Storage(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 3.
+extern "C" void ResetDatabaseTable3Rows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 3, using its fallback when needed.
+extern "C" void ResetDatabaseTable3Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 3.
+extern "C" void ReleaseDatabaseTable3(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 3's secondary descriptor.
+extern "C" void ResetDatabaseTable3StorageRows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 3's secondary descriptor, using its fallback when needed.
+extern "C" void ResetDatabaseTable3StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 3's secondary descriptor.
+extern "C" void ReleaseDatabaseTable3Storage(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 4.
+extern "C" void ResetDatabaseTable4Rows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 4, using its fallback when needed.
+extern "C" void ResetDatabaseTable4Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 4.
+extern "C" void ReleaseDatabaseTable4(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Clears allocated rows and resets the active count for table 4's secondary descriptor.
+extern "C" void ResetDatabaseTable4StorageRows(DatabaseTableDescriptor* table)
+{
+    ClearDatabaseDescriptorRows(table);
+}
+
+// Clears one row in table 4's secondary descriptor, using its fallback when needed.
+extern "C" void ResetDatabaseTable4StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table, key);
+}
+
+// Releases the hash table and row index for table 4's secondary descriptor.
+extern "C" void ReleaseDatabaseTable4Storage(DatabaseTableDescriptor* table)
+{
+    ReleaseDatabaseDescriptorStorage(table);
 }
