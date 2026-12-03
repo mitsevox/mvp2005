@@ -49,8 +49,8 @@ int cDatabaseIndex::FindIndexOrDefault(unsigned int key) const
 }
 
 extern "C" {
-unsigned int FindDatabaseKeyByValue(const DatabaseIndexedDescriptorView* table, int value, int payload);
-unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseIndexedDescriptorView* table, int value, int payload);
+unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
+unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
 float fn_8007189C(cDatabaseIndex* index, int field, unsigned int row);
 }
 
@@ -59,31 +59,31 @@ extern const char* lbl_80619308;
 // Finds the auxiliary key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyBySecondValue(int value) const
 {
-    return FindAuxiliaryDatabaseKeyByValue(&mAuxiliaryTable, value, 1);
+    return FindAuxiliaryDatabaseKeyByValue(mAuxiliaryTable.mState, value, 1);
 }
 
 // Finds the auxiliary key with the given first payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyByFirstValue(int value) const
 {
-    return FindAuxiliaryDatabaseKeyByValue(&mAuxiliaryTable, value, 0);
+    return FindAuxiliaryDatabaseKeyByValue(mAuxiliaryTable.mState, value, 0);
 }
 
 // Finds the extended key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindExtendedKeyBySecondValue(int value) const
 {
-    return FindDatabaseKeyByValue(&mExtendedTable, value, 1);
+    return FindDatabaseKeyByValue(mExtendedTable.mState, value, 1);
 }
 
 // Finds the lookup key with the given first payload value, or zero.
 unsigned int cDatabaseTableManager::FindLookupKeyByFirstValue(int value) const
 {
-    return FindDatabaseKeyByValue(&mKeyLookupTable, value, 0);
+    return FindDatabaseKeyByValue(mKeyLookupTable.mState, value, 0);
 }
 
 // Finds the lookup key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
 {
-    return FindDatabaseKeyByValue(&mKeyLookupTable, value, 1);
+    return FindDatabaseKeyByValue(mKeyLookupTable.mState, value, 1);
 }
 
 // Reads a keyed float from an auxiliary group, with zero above the last group.
@@ -3943,19 +3943,19 @@ void DatabaseRow28Index::WriteInt(int field, unsigned int row, int value)
 }
 
 // Finds the first key whose selected payload equals the requested value.
-extern "C" unsigned int FindDatabaseKeyByValue(const DatabaseIndexedDescriptorView* table, int value, int payload)
+extern "C" unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payload)
 {
     int second;
     int first;
     const int* selected = &second;
-    unsigned int count = table->mState->GetCount();
+    unsigned int count = hash->GetCount();
     unsigned int key = 0;
     if (payload == 0)
         selected = &first;
     for (unsigned int i = 0; i < count; ++i) {
-        table->mState->GetValues(first, second, i);
+        hash->GetValues(first, second, i);
         if (*selected == value) {
-            key = table->mState->GetKeyAt(i);
+            key = hash->GetKeyAt(i);
             break;
         }
     }
@@ -3963,9 +3963,9 @@ extern "C" unsigned int FindDatabaseKeyByValue(const DatabaseIndexedDescriptorVi
 }
 
 // Searches the auxiliary index with the shared reverse lookup.
-extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseIndexedDescriptorView* table, int value, int payload)
+extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash, int value, int payload)
 {
-    return FindDatabaseKeyByValue(table, value, payload);
+    return FindDatabaseKeyByValue(hash, value, payload);
 }
 
 extern cDatabaseTableManager* lbl_8061930C;
