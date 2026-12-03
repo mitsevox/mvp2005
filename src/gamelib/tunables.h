@@ -81,8 +81,15 @@ public:
 
     cTunables* Find(unsigned int typeId, const char* name);
     cTunables* Find(const char* typeName, unsigned int nameHash);
-    // The same with the name already hashed (HashString).
-    cTunables* Find(unsigned int typeId, unsigned int nameHash, int);
+    // The same with the name already hashed (HashString). A nonzero flag skips the default table.
+    cTunables* Find(unsigned int typeId, unsigned int nameHash, int omitDefault);
+
+private:
+    class Table;
+    Table* mDefault;
+    Table* mFallback;
+    Table* mPrimary;
+    Table* mSecondary;
 };
 
 #endif

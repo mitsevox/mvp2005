@@ -13,10 +13,111 @@ void fn_8037BC28(const char* record, int type, const char* kind, const char* nam
                  void* value, const char* options, const char* def, int length);
 void fn_8037BCC0(const char* record, const char* group);
 void fn_8037BD34(const char* record, const char* group);
+int fn_8037C5D8(unsigned int typeId);
 unsigned int fn_80384C88(char* text, int size, cHashTable** map, int keyedPairs,
                          const char* listType, const char* defaultToken);
 extern const char* lbl_806242C0;
 extern unsigned int lbl_8069593C;
+}
+
+// One source of named tuning records.
+class cTunablesList::Table {
+public:
+    cTunables* Find(unsigned int typeId, unsigned int nameHash);
+    cTunables* Find(const char* typeName, unsigned int nameHash);
+    int FindValue(unsigned int nameHash);
+
+private:
+    cHashTable* mEntries;
+};
+
+// Searches tables in priority order using the class name and a prehashed record name.
+cTunables* cTunablesList::Find(const char* typeName, unsigned int nameHash)
+{
+    cTunables* result = 0;
+    if (mPrimary)
+        result = mPrimary->Find(typeName, nameHash);
+    if (!result && mSecondary)
+        result = mSecondary->Find(typeName, nameHash);
+    if (!result && mFallback)
+        result = mFallback->Find(typeName, nameHash);
+    if (!result && mDefault)
+        result = mDefault->Find(typeName, nameHash);
+    return result;
+}
+
+// Looks up a record by both hashes, optionally omitting the default table.
+cTunables* cTunablesList::Find(unsigned int typeId, unsigned int nameHash, int omitDefault)
+{
+    cTunables* result = 0;
+    if (mPrimary)
+        result = mPrimary->Find(typeId, nameHash);
+    if (!result && mSecondary)
+        result = mSecondary->Find(typeId, nameHash);
+    if (!result && mFallback)
+        result = mFallback->Find(typeId, nameHash);
+    if (!omitDefault && !result && mDefault)
+        result = mDefault->Find(typeId, nameHash);
+    return result;
+}
+
+// Hashes the caller's record name before searching each available table.
+cTunables* cTunablesList::Find(unsigned int typeId, const char* name)
+{
+    unsigned int nameHash = HashString(name, 0);
+    cTunables* result = 0;
+    if (mPrimary)
+        result = mPrimary->Find(typeId, nameHash);
+    if (!result && mSecondary)
+        result = mSecondary->Find(typeId, nameHash);
+    if (!result && mFallback)
+        result = mFallback->Find(typeId, nameHash);
+    if (!result && mDefault)
+        result = mDefault->Find(typeId, nameHash);
+    return result;
+}
+
+// Looks up a named record after verifying that the requested class is registered.
+cTunables* cTunablesList::Table::Find(unsigned int typeId, unsigned int nameHash)
+{
+    const unsigned int typeCapacity = 165;
+    if ((unsigned int)fn_8037C5D8(typeId) < typeCapacity) {
+        int first, second;
+        if (mEntries->FindValues(first, second, nameHash))
+            return (cTunables*)first;
+    }
+    return 0;
+}
+
+// Uses the registered class hash for a lookup requested by class name.
+cTunables* cTunablesList::Table::Find(const char* typeName, unsigned int nameHash)
+{
+    return Find(HashString(typeName, 0), nameHash);
+}
+
+// Returns the first stored word for a name hash.
+int cTunablesList::Table::FindValue(unsigned int nameHash)
+{
+    return mEntries->GetFirstValue(nameHash);
+}
+
+// Transforms all four components through the staged point operation.
+void cSceneObject::TransformLocalPoint(const COORD4* input, COORD4* output)
+{
+    if (!mMatrixValid)
+        fn_8037D768(this);
+    COORD4 point = *input;
+    COORD4 result = *output;
+    mTransform.TransformPoint(point, result);
+    *output = result;
+}
+
+// Applies the placement matrix's three-component point operation.
+void cSceneObject::TransformLocalPoint(const COORD3* input, COORD3* output)
+{
+    if (!mMatrixValid)
+        fn_8037D768(this);
+    mTransform.TransformPoint(*input, *output);
 }
 
 // Registers the record under the hash of its class name.

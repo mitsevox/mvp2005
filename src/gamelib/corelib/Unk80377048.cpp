@@ -2,6 +2,7 @@
 #include "common/ai/player/player.h"
 #include "common/animation/sceneobject.h"
 #include "gamelib/corelib/hashtable.h"
+#include "gamelib/corelib/heapregistry.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "stdio.h"
@@ -47,7 +48,6 @@ void* operator new[](unsigned int size, cMemHeap* heap)
     return MemoryXAlloc(0, 0, size, heap);
 }
 
-class cHeapRegistry;
 extern cHeapRegistry* lbl_8062421C;
 extern int (*lbl_80624220)(const char*);
 extern char lbl_80693E8C[1024];
@@ -56,6 +56,75 @@ extern char lbl_80693E8C[1024];
 cHeapRegistry* GetHeapRegistry()
 {
     return lbl_8062421C;
+}
+
+struct cHeapRegistryEntry {
+    cMemHeap* mHeap;
+    char mPad04[4];
+    cAllocationPool* mPool;
+};
+
+// The pool registry uses these three operations of its backing table.
+class cHeapRegistryTable {
+public:
+    virtual cHeapRegistryEntry* Get(int key);
+    virtual void Slot2();
+    virtual unsigned int GetCount();
+    virtual unsigned int GetHeapCount();
+};
+
+// Resolves a registry slot to its small-allocation pool when pooling is active.
+cAllocationPool* cHeapRegistry::GetPool(int index)
+{
+    if (!mPoolState || index == -1) {
+        return 0;
+    }
+    int key = GetKey(index);
+    return mTable->Get(key)->mPool;
+}
+
+// Gets the table key associated with a registry slot.
+int cHeapRegistry::GetKey(int index)
+{
+    return mKeys[index];
+}
+
+// Finds the first slot that holds the requested table key.
+int cHeapRegistry::FindSlot(int key)
+{
+    unsigned int count = mTable->GetCount();
+    for (unsigned int index = 0; index < count; ++index) {
+        if (mKeys[index] == key) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+// Resolves a registry slot to its backing heap.
+cMemHeap* cHeapRegistry::GetHeap(int index)
+{
+    int key = GetKey(index);
+    return mTable->Get(key)->mHeap;
+}
+
+// Finds a registered slot for the supplied backing heap.
+int cHeapRegistry::FindHeapSlot(cMemHeap* heap)
+{
+    unsigned int count = mTable->GetHeapCount();
+    for (unsigned int key = 0; key < count; ++key) {
+        int slot = FindSlot(key);
+        if (slot != -1 && GetHeap(slot) == heap) {
+            return slot;
+        }
+    }
+    return -1;
+}
+
+// This pool configuration uses the same maximum block size for every slot.
+unsigned int cHeapRegistry::GetPoolLimit(int)
+{
+    return 0x2300;
 }
 
 // The default diagnostic destination is standard output.
