@@ -78,4 +78,58 @@ private:
     enum { TYPE_ID = 0x98909794 };
 };
 
+// Marks an animation point where a warp can end.
+class cEndWarp : public cAnimationMarker {
+public:
+    cEndWarp();
+    // Uses the shared animation-event cleanup.
+    virtual ~cEndWarp() {}
+    // Identifies the warp end marker used by animation tuning.
+    virtual const char* GetName() { return "cEndWarp"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the warp-end notification during playback.
+    virtual int GetMarkerKind() { return 31; }
+
+private:
+    enum { TYPE_ID = 0xA0756559 };
+};
+
+// Marks the point where the animation drops the ball.
+class cDropBall : public cAnimationMarker {
+public:
+    cDropBall();
+    // Uses the shared animation-event cleanup.
+    virtual ~cDropBall() {}
+    // Identifies the ball-drop marker in animation data.
+    virtual const char* GetName() { return "cDropBall"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the ball-drop notification during playback.
+    virtual int GetMarkerKind() { return 36; }
+
+private:
+    enum { TYPE_ID = 0x122509F8 };
+};
+
+// Marks a late entry into an animation.
+class cEnterLate : public cAnimationMarker {
+public:
+    cEnterLate();
+    // Uses the shared animation-event cleanup.
+    virtual ~cEnterLate() {}
+    // Identifies the late-entry marker in animation data.
+    virtual const char* GetName() { return "cEnterLate"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the marker kind for late entry.
+    virtual int GetMarkerKind() { return 11; }
+
+private:
+    enum { TYPE_ID = 0x84CEBE2C };
+};
+
 #endif
