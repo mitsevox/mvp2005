@@ -52,11 +52,14 @@ public:
 struct PadSampleState {
     int mPressed;
     int mReleased;
-    unsigned char mPad08[4]; // Held-state storage is unresolved in this reconstruction.
+    int mHeld;
     int mRepeat;
-    unsigned char mPad10[4]; // Repeat timing storage is unresolved in this reconstruction.
+    int mRepeatTimer;
     int mAcceleratedRepeat;
-    unsigned char mPad18[0xC]; // The rest of the per-control sample is unresolved.
+    int mRepeatCount;
+    int mAcceleratedTimer;
+    unsigned char mStateAge;
+    unsigned char mPad21[3];
 };
 
 // In progress. Common pad sampling and capture state, before any hardware-private members.
@@ -78,6 +81,7 @@ public:
     bool IsPlayingBack() const;
     void SaveRecording(const char* path);
     void LoadRecording(const char* path);
+    void UpdateSamples();
     void AdvanceWithoutInput();
     void ResetSamples();
 
@@ -85,7 +89,11 @@ public:
     int mConnectionCheckDisabled;
     int mUnk10B8;
     PadSampleState mSampleState[32];
-    unsigned char mPad153C[0x14]; // Other sampling settings before the frame counter remain unresolved.
+    int mEdgeHoldFrames;
+    int mFirstRepeatDelay;
+    int mRepeatInterval;
+    int mAccelerateAfterCount;
+    int mFastRepeatInterval;
     int mSampleFrame;
     int mUnk1554;
     cPadRecord mRecord;
