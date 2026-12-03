@@ -68,6 +68,8 @@ public:
 private:
     int ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming, int eventDetail);
     int ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* incoming);
+    bool TryPairedSubstitution(cPlayer* outgoing, cPlayer* incoming, cPlayer* currentPitcher,
+                               cPlayer* alternatePitcher);
     void CheckBullpenPitchers(int side);
     bool CanCheckDefensiveSubstitutions(int side);
     cPlayer* ChooseBenchReplacement(cPlayer* player, int position, cPlayer* opposingBatter);

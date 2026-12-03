@@ -31,6 +31,8 @@ protected:
     bool CanPlayPosition(cPlayer* player, int position);
     bool CanPlayPrimaryPosition(cPlayer* player, int position);
     int GetAdjustedInningsRemaining(int side, int endOfHalf);
+    cPlayer* GetPendingLineupPlayer(int side, int slot);
+    void SetPendingLineupPlayer(int side, int slot, cPlayer* player, bool requestPitcherChange);
     int FindPendingLineupSlot(cPlayer* player);
     int ApplySubstitution(cPlayer* outgoing, cPlayer* incoming);
 

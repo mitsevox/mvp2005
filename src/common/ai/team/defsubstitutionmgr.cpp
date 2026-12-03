@@ -7,6 +7,8 @@
 #include "common/ai/scenes/scene.h"
 
 extern "C" {
+int fn_8017D6B8(cAIManager* manager, int side, cPlayer* incoming, cPlayer* outgoing,
+                cPlayer* alternatePitcher, cPlayer* currentPitcher);
 void fn_8017DF2C(cAIManager* manager, cPlayer* pitcher);
 void fn_801AB748(cDefSubstitutionMgr* manager, cPlayer* pitcher);
 void fn_801ACF2C(cDefSubstitutionMgr* manager);
@@ -50,6 +52,16 @@ void cDefSubstitutionMgr::Update() {}
 int cDefSubstitutionMgr::ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming,
                                                    int eventDetail) {
     return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, eventDetail);
+}
+
+// Tries the paired change with the selected alternate pitcher.
+bool cDefSubstitutionMgr::TryPairedSubstitution(cPlayer* outgoing, cPlayer* incoming,
+                                                cPlayer* currentPitcher, cPlayer* alternatePitcher) {
+    int status = fn_8017D6B8(mManager, incoming->mInt708, incoming, outgoing, alternatePitcher,
+                            currentPitcher);
+    if (status != 2)
+        return true;
+    return false;
 }
 
 // Put the suggested bench player into the active lineup with the ordinary event detail.

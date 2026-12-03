@@ -15,7 +15,7 @@ int fn_80097450(cSceneTeam* team, int rosterId);
 int fn_800974B8(cSceneTeam* team, int rosterId);
 void fn_801B185C(cOffSubstitutionMgr* manager);
 void fn_801B1FE8(cOffSubstitutionMgr* manager);
-cPlayer* fn_801B4368(cSubstitutionMgr* manager, int side, int slot);
+void fn_801AE180(cDefSubstitutionMgr* manager, cPlayer* pitcher, int position);
 void fn_801B445C(cSubstitutionMgr* manager, int side);
 }
 
@@ -65,13 +65,46 @@ void cSubstitutionMgr::ClearLineupChanges() {
     }
 }
 
+// Looks up the pending player by fixed club or the current batting or fielding club.
+cPlayer* cSubstitutionMgr::GetPendingLineupPlayer(int side, int slot) {
+    cScene* scene = mScene;
+    int resolvedSide = side;
+    if (side > 2) {
+        int battingSide = 0;
+        if (scene->mUnk6F8->mRoster->mState.mBattingSide != 0)
+            battingSide = 1;
+        resolvedSide = battingSide;
+        if (side != 3)
+            resolvedSide ^= 1;
+    }
+    return mLineupChanges[resolvedSide][slot];
+}
+
+// Saves a pending lineup player and starts the requested pitcher change first.
+void cSubstitutionMgr::SetPendingLineupPlayer(int side, int slot, cPlayer* player,
+                                               bool requestPitcherChange) {
+    cScene* scene = mScene;
+    if (side > 2) {
+        int battingSide = 0;
+        if (scene->mUnk6F8->mRoster->mState.mBattingSide)
+            battingSide = 1;
+        int resolvedSide = battingSide;
+        if (side != 3)
+            resolvedSide ^= 1;
+        side = resolvedSide;
+    }
+    if (requestPitcherChange)
+        fn_801AE180(scene->mUnk700->mDefSubstitution, player, 3);
+    mLineupChanges[side][slot] = player;
+}
+
 // Returns the pending batting-order slot for this player, or 0xFF if absent.
 int cSubstitutionMgr::FindPendingLineupSlot(cPlayer* player) {
     if (player) {
         int side = player->mInt708;
         cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
         for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot) {
-            if (fn_801B4368(this, side, slot) == player)
+            if (GetPendingLineupPlayer(side, slot) == player)
                 return slot;
         }
     }
