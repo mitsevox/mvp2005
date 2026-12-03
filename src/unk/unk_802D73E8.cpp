@@ -59,13 +59,13 @@ int ConfirmDisconnectedController(int checkMode) {
     return slot;
 }
 
-// Enables the dead-zone adjustment applied during analog sampling.
-void EnableControllerDeadZones() {
+// Selects separate dead-zone thresholds for the stick axes.
+void UsePerAxisControllerDeadZone() {
     lbl_8061F678 = 0;
 }
 
-// Lets analog samples bypass the dead-zone adjustment.
-void DisableControllerDeadZones() {
+// Selects a stick dead zone based on the combined axis magnitude.
+void UseRadialControllerDeadZone() {
     lbl_8061F678 = 1;
 }
 
@@ -129,8 +129,8 @@ float ReadControllerAngle(int slot, int control) {
     return 2.0f * M_PI;
 }
 
-// Returns the cached angle used while forming a hardware sample.
-float GetFallbackControllerAngle() {
+// Returns the cached view heading for the next hardware sample.
+float GetControllerViewHeading() {
     return lbl_8061EE04;
 }
 

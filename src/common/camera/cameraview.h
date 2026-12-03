@@ -25,6 +25,7 @@ private:
     COORD3 mViewAxisZ;
     COORD3 mViewAxisY;
     COORD3 mViewAxisNegativeX;
+    char mPad184[0x5C];  // Remaining camera state through the 0x1E0 object extent.
 };
 
 #endif

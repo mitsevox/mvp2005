@@ -14,7 +14,7 @@ public:
     virtual void BeginDeviceSamples();
     virtual void FinishDeviceSamples();
     virtual void Slot8(int firstSlot, int secondSlot);
-    virtual void Slot9(int firstSlot, int secondSlot);
+    virtual int Slot9(int firstSlot, int secondSlot);
     virtual void AdvanceDeviceSamples();
     virtual void ClearDeviceSamples(int firstSlot, int secondSlot);
 

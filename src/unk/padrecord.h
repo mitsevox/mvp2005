@@ -45,7 +45,7 @@ public:
     int mCapacity;
     int mChangeCount;
     int mPlaybackIndex;
-    float mStartTime;
+    float mSampleTime;
 };
 
 // In progress. A sampled control's edge and repeat state.
