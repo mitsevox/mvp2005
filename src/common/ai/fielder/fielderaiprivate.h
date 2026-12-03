@@ -307,7 +307,10 @@ public:
     FielderAssignmentState mAssignments[9]; // 0x9F4 indexed by defensive slot
     char mPadA84[0xC78 - 0xA84]; // 0xA84 state before the predicted event time is unmodeled
     float mPredictedBallEventTime; // 0xC78 scene time for a predicted ball event
-    char mPadC7C[0xCA8 - 0xC7C]; // 0xC7C state before the task records is unmodeled
+    char mPadC7C[0xC88 - 0xC7C]; // 0xC7C state before the action base is unmodeled
+    int mActionBase;              // 0xC88 -1 when no base has been selected
+    int mActionTable;             // 0xC8C chooses the action table for mode 3
+    char mPadC90[0xCA8 - 0xC90];  // 0xC90 state before the task records is unmodeled
     FielderTaskRecord mTasks[9];   // 0xCA8 indexed by defensive slot
     int mTaskFielderSlot;         // 0x3A5C the currently selected slot, -1 when reset
     FielderTaskRecord* mTaskFielder;  // 0x3A60 selected record, 0 when reset
