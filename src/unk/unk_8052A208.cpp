@@ -1198,7 +1198,7 @@ extern "C" int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsi
     return index;
 }
 
-// Transfers the header and its four fixed records, then clears the replacement selector on a load.
+// Transfers the header and its four fixed records, then clears the replacement selector when loading with copying enabled.
 extern "C" void TransferDatabaseStoredRows(DatabaseStoredRows* rows, char*& cursor, DatabaseBufferTransfer& transfer)
 {
     transfer.TransferBytes(cursor, &rows->mCount, sizeof(rows->mCount));
@@ -1222,7 +1222,7 @@ extern "C" void WriteDatabaseLabelRowText(DatabaseLabelRow* row, const unsigned 
     row->mText[count - 1] = 0;
 }
 
-// Copies the stored label, truncating only when the caller specifies a smaller buffer.
+// Copies the whole label if capacity is zero or also fits the terminator. Otherwise truncates to fit.
 extern "C" void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned short* text, unsigned int capacity)
 {
     unsigned int count = USTR_strlen(row->mText);
