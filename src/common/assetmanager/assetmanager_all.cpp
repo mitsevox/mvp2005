@@ -1,0 +1,168 @@
+#include "common/assetmanager/assetmanager.h"
+
+extern "C" bool fn_802AED2C(cAssetManager* manager, const char* name, int mode);
+extern "C" bool fn_802AF624(cAssetManager* manager, const char* name, int mode);
+extern "C" int MEM_free(void* allocation);
+extern "C" int MEM_totalunused(int memoryClass);
+
+extern void* lbl_8061EAB4;
+extern void* lbl_8061EAB8;
+extern void* lbl_8061EABC;
+extern void* lbl_8061EAC0;
+extern void* lbl_8061EAC4;
+extern void* lbl_8061EAC8;
+extern void* lbl_8061EACC;
+extern void* lbl_8061EAD8;
+extern void* lbl_8061EADC;
+
+// Script playback uses the default bank load mode.
+bool cAssetManager::LoadAnimationBank(const char* name)
+{
+    return fn_802AED2C(this, name, 0);
+}
+
+// Script teardown uses the default bank release mode.
+bool cAssetManager::ReleaseAnimationBank(const char* name)
+{
+    return fn_802AF624(this, name, 0);
+}
+
+// A full table falls back to slot zero.
+int cAssetManager::FindFreeShapeSlot()
+{
+    for (int index = 0; index < 1475; ++index) {
+        if (!mShapes[index].mShape)
+            return index;
+    }
+    return 0;
+}
+
+// The first empty resource pointer marks the slot available to the loader.
+int cAssetManager::FindFreeResourceSlot()
+{
+    for (int index = 0; index < 150; ++index) {
+        if (!mResources[index])
+            return index;
+    }
+    return 0;
+}
+
+// Shape loading allocates its workspace separately from the registered shape.
+int cAssetManager::FindFreeShapeWorkspaceSlot()
+{
+    for (int index = 0; index < 1450; ++index) {
+        if (!mShapeWorkspace[index])
+            return index;
+    }
+    return 0;
+}
+
+// Release the buffer selected by the startup archive loader.
+void ReleaseStartupArchiveBuffer()
+{
+    if (lbl_8061EAB4) {
+        MEM_free(lbl_8061EAB4);
+        lbl_8061EAB4 = 0;
+    }
+}
+
+// Release the buffer selected by the purge archive loader.
+void ReleasePurgeArchiveBuffer()
+{
+    if (lbl_8061EAB8) {
+        MEM_free(lbl_8061EAB8);
+        lbl_8061EAB8 = 0;
+    }
+}
+
+// Discard the buffered database archive.
+void ReleaseDatabaseBuffer()
+{
+    if (lbl_8061EABC) {
+        MEM_free(lbl_8061EABC);
+        lbl_8061EABC = 0;
+    }
+}
+
+// Discard the buffered schedule archive.
+void ReleaseScheduleBuffer()
+{
+    if (lbl_8061EAC0) {
+        MEM_free(lbl_8061EAC0);
+        lbl_8061EAC0 = 0;
+    }
+}
+
+// Discard the buffered progress archive.
+void ReleaseProgressBuffer()
+{
+    if (lbl_8061EAC4) {
+        MEM_free(lbl_8061EAC4);
+        lbl_8061EAC4 = 0;
+    }
+}
+
+// Discard the buffered rookie archive.
+void ReleaseRookieBuffer()
+{
+    if (lbl_8061EAC8) {
+        MEM_free(lbl_8061EAC8);
+        lbl_8061EAC8 = 0;
+    }
+}
+
+// Release the buffer cached by the path-based loader at 0x802B8F6C.
+void ReleaseArchiveBuffer802B8FC0()
+{
+    if (lbl_8061EACC) {
+        MEM_free(lbl_8061EACC);
+        lbl_8061EACC = 0;
+    }
+}
+
+// Release the buffer cached by the path-based loader at 0x802B9098.
+void ReleaseArchiveBuffer802B90EC()
+{
+    if (lbl_8061EAD8) {
+        MEM_free(lbl_8061EAD8);
+        lbl_8061EAD8 = 0;
+    }
+}
+
+// Release the buffer cached by the path-based loader at 0x802B912C.
+void ReleaseArchiveBuffer802B9180()
+{
+    if (lbl_8061EADC) {
+        MEM_free(lbl_8061EADC);
+        lbl_8061EADC = 0;
+    }
+}
+
+class cResourceMemoryPools {
+public:
+    int GetCapacity(int pool);
+    int GetUnusedBytes(int pool);
+
+private:
+    struct Region {
+        void* mBase;
+        int mBackingSize;
+        int mMemoryClass;
+        int mUsableCapacity;
+        char mUnknown10[0x0C];
+    };
+
+    Region mRegions[2];
+};
+
+// Return the usable capacity established when the pool was created.
+int cResourceMemoryPools::GetCapacity(int pool)
+{
+    return mRegions[pool].mUsableCapacity;
+}
+
+// The free space counter is maintained by the memory class for this arena.
+int cResourceMemoryPools::GetUnusedBytes(int pool)
+{
+    return MEM_totalunused(mRegions[pool].mMemoryClass);
+}
