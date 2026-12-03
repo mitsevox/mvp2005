@@ -5,7 +5,6 @@
 class cPresentationTransition;
 
 extern const char* lbl_8061BE14;
-extern "C" void fn_802CF4B4(cCameraHandheldSettings*, cTunables*);
 extern "C" cPresentationView* fn_801A04A8(cScene*, int);
 extern "C" cPresentationCamera* fn_801A4CE8(cScene*, int);
 extern "C" void fn_802D5618(cPresentationCamera*);
@@ -66,7 +65,7 @@ void cBlendCameras::Register()
     AddBool("SetDuration", &mSetDuration, "", "0");
     AddFloat("Duration", &mDuration, "0,20,.001", "1");
     EndGroup("DurationOverride");
-    fn_802CF4B4(&mHandheld, this);
+    mHandheld.Register(this);
     BeginGroup("StartCamera");
     AddHash("Cam1Name", &mCam1Name, "cCameraBasic,cCameraPole");
     BeginGroup("GameplayCamera");

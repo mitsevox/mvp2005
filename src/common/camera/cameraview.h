@@ -3,25 +3,39 @@
 
 #include "common/animation/sceneobject.h"
 
+class cAnimActor;
+class cCameraTunables;
+
 // A placed camera with a projection scale and cached view axes. In progress: the
 // camera constructor identifies the cSceneObject base and its derived table at 0x80664788.
 class cCameraView : public cSceneObject {
 public:
     virtual ~cCameraView();
     float GetProjectionScale() const;
+    cAnimActor* GetTrackedActor() const;
+    void SetTunables(cCameraTunables* tunables, bool snap, int updateMode);
     void CopyViewAxes(COORD3* axisZ, COORD3* axisY, COORD3* axisNegativeX) const;
     void RefreshViewAxes();
+    void BuildHeadingPlane(COORD3* axisY, COORD3* normal, const COORD3* point) const;
     virtual void CopyViewTransform(EAGL::Transform* transform);
 
 private:
     void BuildViewAxes(COORD3* axisZ, COORD3* axisY, COORD3* axisNegativeX);
     void RefreshViewTransform();
+    void CacheTransposedViewTransform();
 
-    char mPad9C[0x08];  // Fields between the scene object and the projection parameters.
+    char mPad9C[0x04];  // Camera state between the scene object and the tuning record.
+    cCameraTunables* mTunables;
     float mProjectionScale;
     float mProjectionOffset;
     float mProjectionRatio;
-    char mPadB0[0xB0];  // The rest of the camera state before the view axes.
+    char mPadB0[0x24];  // Camera state between projection parameters and the actor.
+    cAnimActor* mTrackedActor;
+    char mPadD8[0x04];  // Camera state between the actor and the update flags.
+    bool mSnapOnUpdate;
+    bool mForceUpdate;
+    char mPadE4[0x3C];  // Camera state preceding the transposed matrix cache.
+    EAGL::Transform mTransposedViewTransform;
     COORD3 mViewAxisZ;
     COORD3 mViewAxisY;
     COORD3 mViewAxisNegativeX;

@@ -3,6 +3,7 @@
 #include "common/camera/camerasettings.h"
 #include "common/camera/cameraview.h"
 #include "common/camera/handheldcamera.h"
+#include <stdio.h>
 
 extern unsigned int lbl_8061EDB8;
 
@@ -11,6 +12,60 @@ static const unsigned int kCameraBasicTypeId = 0xB38E54D3;
 // Combines the camera's projection multiplier and adjustment into the effective scale.
 float cCameraView::GetProjectionScale() const {
     return (mProjectionScale / (1.0f - mProjectionOffset)) * mProjectionRatio;
+}
+
+// Supplies the actor currently tracked by this view.
+cAnimActor* cCameraView::GetTrackedActor() const {
+    return mTrackedActor;
+}
+
+// Stores the chosen tune and sets its snap and refresh flags.
+void cCameraView::SetTunables(cCameraTunables* tunables, bool snap, int updateMode) {
+    mTunables = tunables;
+    switch (updateMode) {
+    case 1:
+        mSnapOnUpdate = true;
+        mForceUpdate = true;
+        break;
+    case 2:
+        mSnapOnUpdate = false;
+        mForceUpdate = false;
+        break;
+    case 0:
+    default:
+        mSnapOnUpdate = snap;
+        mForceUpdate = true;
+        break;
+    }
+}
+
+// Builds the camera frame by applying pitch, yaw and roll to the cardinal axes.
+void cCameraView::BuildViewAxes(COORD3* axisZ, COORD3* axisY, COORD3* axisNegativeX) {
+    const COORD3 angles = mAngles;
+    const COORD3 forward = {0.0f, 0.0f, 1.0f};
+    const COORD3 up = {0.0f, 1.0f, 0.0f};
+    const COORD3 left = {-1.0f, 0.0f, 0.0f};
+    *axisZ = forward;
+    *axisY = up;
+    *axisNegativeX = left;
+
+    static const float degreesPerRadian = 57.295773f;
+    EAGL::Transform yaw;
+    EAGL::Transform pitch;
+    EAGL::Transform roll;
+
+    pitch.BuildRotate(angles.x * degreesPerRadian, left.x, left.y, left.z);
+    pitch.TransformVector(*axisZ, *axisZ);
+    pitch.TransformVector(*axisY, *axisY);
+
+    yaw.BuildRotate(angles.y * degreesPerRadian, up.x, up.y, up.z);
+    yaw.TransformVector(*axisZ, *axisZ);
+    yaw.TransformVector(*axisY, *axisY);
+    yaw.TransformVector(*axisNegativeX, *axisNegativeX);
+
+    roll.BuildRotate(angles.z * degreesPerRadian, axisZ->x, axisZ->y, axisZ->z);
+    roll.TransformVector(*axisY, *axisY);
+    roll.TransformVector(*axisNegativeX, *axisNegativeX);
 }
 
 // Supplies the three cached camera-space axes in world space.
@@ -25,12 +80,29 @@ void cCameraView::RefreshViewAxes() {
     BuildViewAxes(&mViewAxisZ, &mViewAxisY, &mViewAxisNegativeX);
 }
 
+// Gets the up axis and a unit normal perpendicular to the camera-to-point direction and up.
+void cCameraView::BuildHeadingPlane(COORD3* axisY, COORD3* normal, const COORD3* point) const {
+    COORD3 direction;
+    COORD3 axisZ;
+    COORD3 axisNegativeX;
+    COORD3 origin = mPosition;
+    CopyViewAxes(&axisZ, axisY, &axisNegativeX);
+    v3sub(1, point, &origin, &direction);
+    v3unitcrossprod(&direction, axisY, normal);
+}
+
 // Supplies the view's transform, rebuilding the cached matrix after movement.
 void cCameraView::CopyViewTransform(EAGL::Transform* transform) {
     if (!mMatrixValid)
         RefreshViewTransform();
     mMatrixValid = 1;
     *transform = mTransform;
+}
+
+// Saves a transposed copy alongside the row-vector view matrix.
+void cCameraView::CacheTransposedViewTransform() {
+    mTransposedViewTransform = mTransform;
+    mTransposedViewTransform.Transpose();
 }
 
 // Finds a basic camera record by its text name.
@@ -53,6 +125,28 @@ cCameraHandheldSettings::cCameraHandheldSettings()
       mJitterHeadingAmplitude(0.0f),
       mJitterHeadingFrequency(0.0f) {}
 
+// Adds the handheld settings to the owning tuning record's registration group.
+void cCameraHandheldSettings::Register(cTunables* tunables) {
+    tunables->BeginGroup("Handheld");
+    tunables->AddBool("HandheldJitter", &mHandheldJitter, "0", "0");
+    tunables->AddFloat("JitterPitchRand", &mJitterPitchRand, "0,5,0.00001", 0);
+    tunables->AddFloat("JitterPitchAmplitude", &mJitterPitchAmplitude, "0,5,0.00001", 0);
+    tunables->AddFloat("JitterPitchFrequency", &mJitterPitchFrequency, "0,15,0.00001", 0);
+    tunables->AddFloat("JitterHeadingRand", &mJitterHeadingRand, "0,5,0.00001", 0);
+    tunables->AddFloat("JitterHeadingAmplitude", &mJitterHeadingAmplitude, "0,5,0.00001", 0);
+    tunables->AddFloat("JitterHeadingFrequency", &mJitterHeadingFrequency, "0,15,0.00001", 0);
+    tunables->EndGroup("Handheld");
+}
+
+// Starts with a zero offset, no relative rotation, and the maximum damping setting.
+cCameraLocationSettings::cCameraLocationSettings() {
+    mOffset = gZeroCoord3;
+    mDampingXYZ = 1.0f;
+    mLocationObject = 0;
+    mLocMarkerName = 0;
+    mRelativeRotation = false;
+}
+
 // Allocates a new basic camera tuning record from the game heap.
 cTunables* cCameraBasic::Create() {
     return new (gMainHeap) cCameraBasic;
@@ -66,6 +160,28 @@ cTunables* cDebugCameraManual::Create() {
 // Allocates a new pole camera tuning record from the game heap.
 cTunables* cCameraPole::Create() {
     return new (gMainHeap) cCameraPole;
+}
+
+// Registers this record's position, damping, rotation, and field of view.
+void cRunnerCam::Register() {
+    SetTag("crp");
+    cCameraTunables::Register();
+
+    BeginGroup("Location");
+    AddFloat("OffsetPosX", &mOffsetPos.x, "-100,100,.01", 0);
+    AddFloat("OffsetPosY", &mOffsetPos.y, "-100,100,.01", 0);
+    AddFloat("OffsetPosZ", &mOffsetPos.z, "-100,100,.01", 0);
+    AddFloat("PosDamp", &mPosDamp, "0,1,0.001", "0");
+    EndGroup("Location");
+
+    BeginGroup("Target");
+    AddFloat("RotX", &mRotation.x, "-100,100,.01", 0);
+    AddFloat("RotY", &mRotation.y, "-100,100,.01", 0);
+    AddFloat("RotZ", &mRotation.z, "-100,100,.01", 0);
+    char fovRange[64];
+    sprintf(fovRange, "%f, %f, 2", 0.1f, 72.0f);
+    AddFloat("FOV", &mFOV, fovRange, "30.0");
+    EndGroup("Target");
 }
 
 // Allocates a new runner camera tuning record from the game heap.
@@ -97,6 +213,9 @@ const char* cDebugCameraManual::GetName() {
 unsigned int cDebugCameraManual::GetTypeId() {
     return lbl_8061EDB8;
 }
+
+// This manual record has no fields to expose through the tuning list.
+void cDebugCameraManual::Register() {}
 
 // The name used when registering the manual camera's debug settings.
 const char* cDebugCameraManual::GetClassName() {
@@ -130,5 +249,6 @@ unsigned int cRunnerCam::GetTypeId() {
 
 // The name used when registering runner camera settings.
 const char* cRunnerCam::GetClassName() {
-    return "cRunnerCam";
+    static const char name[] = "cRunnerCam";
+    return name;
 }
