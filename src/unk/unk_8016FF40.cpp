@@ -1,0 +1,266 @@
+#include "unk/unk_8016FF40.h"
+
+#include "gamelib/gamelib.h"
+#include "realcore/realmem.h"
+#include "realcore/realstd/locale.h"
+#include "realcore/realstd/ustr.h"
+#include "unk/platformruntime.h"
+
+#include <string.h>
+
+// Returns the descriptor for a registered segment index.
+cEncodedRecord::Segment* cEncodedRecord::GetSegment(int index) const
+{
+    return mSegments[index];
+}
+
+// A zero lookup key selects the record through its second gate word.
+bool cEncodedRecord::MatchesKey(unsigned int key) const
+{
+    bool matches;
+    if (mUnk00 == 0) {
+        matches = false;
+    } else if (key != 0) {
+        matches = key == mMetadata.mKey;
+    } else {
+        matches = mUnk04 != 0;
+    }
+    return matches;
+}
+
+// Compares the byte tags used to identify equivalent records.
+bool cEncodedRecord::HasSameTag(const cEncodedRecord& other) const
+{
+    return strcmp(mMetadata.mTag, other.mMetadata.mTag) == 0;
+}
+
+// Reports an invalid segment or a gated record with a missing key.
+bool cEncodedRecord::NeedsValidation() const
+{
+    for (int i = 0; i < 4; ++i) {
+        if (mSegmentStatus[i] == -1) {
+            return true;
+        }
+    }
+    if (mUnk00 != 0 && mUnk04 != 0) {
+        if (mMetadata.mKey == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Stores the range CRC, or zero when the byte range is absent.
+void cEncodedRecord::WriteChecksum(const void* bytes, int length, unsigned int& checksum) const
+{
+    checksum = bytes != 0 ? MEM_crc32(bytes, length) : 0;
+}
+
+// Checks each segment, excluding the checksum table from the metadata segment's final check.
+void cEncodedRecord::VerifyChecksums()
+{
+    const char* payload = static_cast<const char*>(mSegments[0]->mBytes) + sizeof(mMetadata.mSegmentChecksums);
+    int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
+    unsigned int checksum;
+    for (int i = 0; i < 4; ++i) {
+        WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, checksum);
+        mSegmentStatus[i] = memcmp(&checksum, &mMetadata.mSegmentChecksums[i], sizeof(checksum)) == 0 ? 1 : -1;
+    }
+    WriteChecksum(payload, payloadLength, checksum);
+    mSegmentStatus[0] = memcmp(&checksum, &mMetadata.mSegmentChecksums[0], sizeof(checksum)) == 0 ? 1 : -1;
+}
+
+// Updates checksums and byte counts before storage, then clears the old validation status.
+void cEncodedRecord::GenerateChecksums()
+{
+    const char* payload = static_cast<const char*>(mSegments[0]->mBytes) + sizeof(mMetadata.mSegmentChecksums);
+    int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
+    for (int i = 0; i < 4; ++i) {
+        WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, mMetadata.mSegmentChecksums[i]);
+        mMetadata.mSegmentLengths[i] = mSegments[i]->mLength;
+        mSegmentStatus[i] = 0;
+    }
+    WriteChecksum(payload, payloadLength, mMetadata.mSegmentChecksums[0]);
+}
+
+// Store a callback in the first vacant entry and report when the queue is full.
+int cDeferredCallbackOwner::QueueCallback(Callback callback)
+{
+    for (int i = 0; i < kCapacity; ++i)
+    {
+        if (!mEntries[i])
+        {
+            mEntries[i] = callback;
+            return 1;
+        }
+    }
+
+    mStatus = kQueueFull;
+    return 0;
+}
+
+// Take the first callback and close the gap before clearing the last entry.
+cDeferredCallbackOwner::Callback cDeferredCallbackOwner::PopCallback()
+{
+    const Callback value = mEntries[0];
+    for (int i = 0; i < kCapacity - 1; ++i)
+        mEntries[i] = mEntries[i + 1];
+    const Callback empty = 0;
+    mEntries[kCapacity - 1] = empty;
+    return value;
+}
+
+// Drop queued callbacks without changing their owner's status.
+void cDeferredCallbackOwner::ClearCallbacks()
+{
+    for (int i = 0; i < kCapacity; ++i)
+        mEntries[i] = 0;
+}
+
+// Refresh checksum status and report whether the record needs validation.
+bool cDeferredCallbackOwner::RecheckRecord()
+{
+    mRecord->VerifyChecksums();
+    return mRecord->NeedsValidation();
+}
+
+extern const cRecordCallbackDriver::Callback lbl_805CB1CC;
+
+// Queue the requested callback behind the callback that makes it active.
+void cRecordCallbackDriver::SetPendingCallback(int request, Callback callback)
+{
+    mPendingRequest = request;
+    mPendingCallback = callback;
+    mReadyCallback = lbl_805CB1CC;
+}
+
+// Empty each checksum region without altering its position in the driver.
+void cRecordCallbackDriver::ClearRegions()
+{
+    for (int i = 0; i < kRegionCount; ++i)
+    {
+        mRegions[i].mBytes = 0;
+        mRegions[i].mLength = 0;
+    }
+}
+
+extern int lbl_8061C668;
+extern void* lbl_8061C674;
+
+// Read the existing gate used by the platform reset and drive polling loops.
+extern "C" int GetPlatformPollingGate()
+{
+    return lbl_8061C668;
+}
+
+// Resolve a record system string from its current locale by key.
+char* GetRecordLocaleString(int stringId)
+{
+    const unsigned short* text = LOCALE_getstr(lbl_8061C674, stringId);
+    return const_cast<char*>(reinterpret_cast<const char*>(text));
+}
+
+extern cTextRecordNode* lbl_8061C66C;
+
+// Replace the node's owned string with a copy of the supplied text.
+void cTextRecordNode::SetText(const unsigned short* text)
+{
+    int length = USTR_strlen(text);
+    if (mText) {
+        ::operator delete(mText);
+        mText = 0;
+    }
+    mText = new ((cMemHeap*)0x100) unsigned short[length + 1];
+    USTR_strcpy(mText, text);
+}
+
+// Each node's destructor advances the head before freeing the node.
+void cTextRecordNode::DeleteAll()
+{
+    while (lbl_8061C66C)
+        delete lbl_8061C66C;
+}
+
+// Walk to the zero-based position only when it is within the list.
+cTextRecordNode* cTextRecordNode::GetAt(unsigned int index)
+{
+    if (index < Count()) {
+        cTextRecordNode* record = lbl_8061C66C;
+        for (unsigned int position = 0; position < index; ++position)
+            record = record->mNext;
+        return record;
+    }
+    return 0;
+}
+
+// Count records by walking links from the shared head.
+unsigned int cTextRecordNode::Count()
+{
+    unsigned int count = 0;
+    for (cTextRecordNode* record = lbl_8061C66C; record; record = record->mNext)
+        ++count;
+    return count;
+}
+
+// Append the new node to the tail, or make it the head of an empty list.
+void cTextRecordNode::AppendToList()
+{
+    cTextRecordNode* head = lbl_8061C66C;
+    if (!head) {
+        lbl_8061C66C = this;
+        return;
+    }
+
+    cTextRecordNode* last = head;
+    while (last->mNext)
+        last = last->mNext;
+    last->mNext = this;
+}
+
+// Release the source's owned text and clear its pointer.
+void cTextRecordSource::ReleaseText()
+{
+    if (mText) {
+        ::operator delete(mText);
+        mText = 0;
+    }
+}
+
+// Copy new text, or release the current text on a null argument.
+void cTextRecordSource::SetText(const unsigned short* text)
+{
+    if (!text) {
+        ReleaseText();
+        return;
+    }
+
+    int length = USTR_strlen(text);
+    if (mText) {
+        ::operator delete(mText);
+        mText = 0;
+    }
+    mText = new ((cMemHeap*)0x100) unsigned short[length + 1];
+    USTR_strcpy(mText, text);
+}
+
+// Clear the shared list if this source already refers to it.
+void cTextRecordSource::SetRecords(cTextRecordNode* records)
+{
+    if (mRecords)
+        cTextRecordNode::DeleteAll();
+    mRecords = records;
+}
+
+// A source without a record list has no records to count.
+unsigned int cTextRecordSource::CountRecords()
+{
+    if (mRecords)
+        return cTextRecordNode::Count();
+    return 0;
+}
+
+// Use the shared list's checked index lookup.
+cTextRecordNode* cTextRecordSource::GetRecord(unsigned int index)
+{
+    return cTextRecordNode::GetAt(index);
+}
