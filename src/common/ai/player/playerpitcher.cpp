@@ -8,6 +8,24 @@
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 
+// The roster routines read a stat for one player in the selected team record.
+extern "C" {
+int fn_80097620(cSceneTeam*, int, unsigned char, int);
+int fn_8009764C(cSceneTeam*, int, unsigned char, int);
+float fn_80097678(cSceneTeam*, int, unsigned char, int);
+int fn_80097A9C(cSceneTeam*, int, unsigned char, int, int);
+float fn_80097B60(cSceneTeam*, int, unsigned char, int, int);
+int fn_80097EA4(cSceneTeam*, int, unsigned char, int, int);
+float fn_80097F68(cSceneTeam*, int, unsigned char, int, int);
+int fn_800983C8(cSceneTeam*, int, unsigned char);
+int fn_8009841C(cSceneTeam*, int, unsigned char);
+float fn_80098470(cSceneTeam*, int, unsigned char);
+int fn_8009896C(cSceneTeam*, int, unsigned char, int);
+float fn_800989C8(cSceneTeam*, int, unsigned char, int);
+int fn_80098C68(cSceneTeam*, int, unsigned char, int);
+float fn_80098CC4(cSceneTeam*, int, unsigned char, int);
+}
+
 // The hook after entering pitching state 2 is empty in retail.
 void cPlayerPitcher::Unk802526D4()
 {
@@ -69,6 +87,118 @@ void cPlayerPitcher::AdvanceCounter38()
     ++mInt38;
     if (mFlag44_1)
         mFlag44_1 = 0;
+}
+
+// Reads an integer stat from the selected roster split.
+int cPlayerRatings::Unk80253DB0(int category, int split)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80097620(team, category, (unsigned char)player->mByte70C, split);
+}
+
+// Reads a second family of integer stats from the selected roster split.
+int cPlayerRatings::Unk80253DF4(int category, int split)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_8009764C(team, category, (unsigned char)player->mByte70C, split);
+}
+
+// Reads a floating-point stat from the selected roster split.
+float cPlayerRatings::Unk80253E38(int category, int split)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80097678(team, category, (unsigned char)player->mByte70C, split);
+}
+
+// Reads an integer stat from the selected record group and split.
+int cPlayerRatings::Unk80253E7C(int category, int group, int split)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80097A9C(team, category, (unsigned char)player->mByte70C, group, split);
+}
+
+// Reads a floating-point stat from the selected record group and split.
+float cPlayerRatings::Unk80253EC4(int category, int group, int split)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80097B60(team, category, (unsigned char)player->mByte70C, group, split);
+}
+
+// Reads a second family of integer stats from the selected record group and split.
+int cPlayerRatings::Unk80253F0C(int category, int group, int split)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80097EA4(team, category, (unsigned char)player->mByte70C, group, split);
+}
+
+// Reads a second family of floating-point stats from the selected record group and split.
+float cPlayerRatings::Unk80253F54(int category, int group, int split)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80097F68(team, category, (unsigned char)player->mByte70C, group, split);
+}
+
+// Adds the integer stat across both roster splits.
+int cPlayerRatings::Unk80253F9C(int category)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_800983C8(team, category, (unsigned char)player->mByte70C);
+}
+
+// Adds the second family's integer stat across both roster splits.
+int cPlayerRatings::Unk80253FDC(int category)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_8009841C(team, category, (unsigned char)player->mByte70C);
+}
+
+// Reads a floating-point stat using both roster splits.
+float cPlayerRatings::Unk8025401C(int category)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80098470(team, category, (unsigned char)player->mByte70C);
+}
+
+// Adds the selected record group's integer stat across both roster splits.
+int cPlayerRatings::Unk8025405C(int category, int group)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_8009896C(team, category, (unsigned char)player->mByte70C, group);
+}
+
+// Reads the selected record group's floating-point stat using both roster splits.
+float cPlayerRatings::Unk802540A0(int category, int group)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_800989C8(team, category, (unsigned char)player->mByte70C, group);
+}
+
+// Adds the second group's integer stat across both roster splits.
+int cPlayerRatings::Unk802540E4(int category, int group)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80098C68(team, category, (unsigned char)player->mByte70C, group);
+}
+
+// Reads the second group's floating-point stat using both roster splits.
+float cPlayerRatings::Unk80254128(int category, int group)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    return fn_80098CC4(team, category, (unsigned char)player->mByte70C, group);
 }
 
 void cPlayerPart58C::Reset()
@@ -161,6 +291,20 @@ int cPlayerPart58C::CanTrackBase()
     return canTrack;
 }
 
+// Tests tracking eligibility before asking whether the AI has a base command.
+bool cPlayerPart58C::Unk80254B60()
+{
+    if (CanTrackBase()) {
+        if (mFloat08 == 0.0f || mInt30 != mInt3C) {
+            if (mInt40 == -1) {
+                cPlayer& runner = (cPlayer&)*this;
+                return !mPlayer->mScene->mUnk700->mRunnerAI->HasBaseCommand(&runner);
+            }
+        }
+    }
+    return false;
+}
+
 // Asks the runner AI which base this player can advance to.
 int cPlayerPart58C::Unk80255028()
 {
@@ -170,6 +314,36 @@ int cPlayerPart58C::Unk80255028()
 // The runner side of the player-to-player movement hook is empty in retail.
 void cPlayerPart58C::Unk80255058()
 {
+}
+
+extern "C" {
+void fn_80255314(cPlayerPart58C* movement, int base, int update);
+void fn_8017BA50(cAIManager* manager, cPlayer* player, int base, int event);
+}
+
+// Records the runner's target base and tells the AI manager about the change.
+extern "C" void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update)
+{
+    movement->mTargetBase = base;
+    fn_80255314(movement, base, update);
+    cPlayer* player = movement->mPlayer;
+    fn_8017BA50(player->mScene->mUnk700, player, base, 7);
+}
+
+// Looks ahead for a tracked runner assigned the requested base.
+int cPlayerPart58C::HasRunnerAheadForBase(int base)
+{
+    cPlayer* runner = mPlayer->mScene->mUnk700->mRunnerAI->Unk80257DFC(mPlayer, false);
+    int found = 0;
+    while (runner != 0) {
+        cPlayerPart58C& other = *runner;
+        if (other.Unk80254984() && other.mInt3C == base) {
+            found = 1;
+            break;
+        }
+        runner = mPlayer->mScene->mUnk700->mRunnerAI->Unk80257DFC(runner, false);
+    }
+    return found;
 }
 
 // Sets a time for the runner action relative to the current frame.
@@ -200,6 +374,21 @@ float cPlayerPart58C::GetUnk18WithWindow()
     if (mFloat18 != 0.0f)
         return mFloat18 - mTunables50->mTimeWindowSecs;
     return -1.0f;
+}
+
+extern "C" {
+void fn_80255784(cPlayerPart58C* movement, int enabled, int base, int state);
+void fn_802554BC(cPlayerPart58C* movement, int enabled, int base);
+void fn_8025561C(cPlayerPart58C* movement, int enabled);
+}
+
+// Clears the timing state and all three runner timers.
+void cPlayerPart58C::ClearRunTimers()
+{
+    mInt24 = 0;
+    fn_80255784(this, 0, -1, 0);
+    fn_802554BC(this, 0, -1);
+    fn_8025561C(this, 0);
 }
 
 // Stores the move to use when the runner state is next examined.

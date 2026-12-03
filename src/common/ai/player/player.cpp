@@ -1298,6 +1298,35 @@ void cPlayer::SetUnk6D4(int slot, float value)
     mFloat6D4[slot] = value;
 }
 
+extern signed char lbl_806EF9C7;
+extern signed char lbl_806EF9C8;
+extern signed char lbl_806EF9C4;
+extern signed char lbl_8061EC9C[];
+
+// Returns the index assigned to the Hips animation node.
+int cPlayer::GetHipsNodeIndex()
+{
+    return lbl_806EF9C7;
+}
+
+// Returns the index assigned to the Trajectory animation node.
+int cPlayer::GetTrajectoryNodeIndex()
+{
+    return lbl_806EF9C8;
+}
+
+// Returns the index assigned to the LConstraint animation node.
+int cPlayer::GetLeftConstraintNodeIndex()
+{
+    return lbl_806EF9C4;
+}
+
+// Returns the signed index at the start of the chooser record.
+int cPlayer::Unk80256BA0()
+{
+    return lbl_8061EC9C[0];
+}
+
 // Supplies the first of the actor's auxiliary animation vectors.
 COORD3 cPlayer::GetAnimVector320()
 {

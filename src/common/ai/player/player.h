@@ -417,6 +417,21 @@ public:
     int Get(int attribute);
     float GetNormalized(int attribute);
 
+    int Unk80253DB0(int category, int split);
+    int Unk80253DF4(int category, int split);
+    float Unk80253E38(int category, int split);
+    int Unk80253E7C(int category, int group, int split);
+    float Unk80253EC4(int category, int group, int split);
+    int Unk80253F0C(int category, int group, int split);
+    float Unk80253F54(int category, int group, int split);
+    int Unk80253F9C(int category);
+    int Unk80253FDC(int category);
+    float Unk8025401C(int category);
+    int Unk8025405C(int category, int group);
+    float Unk802540A0(int category, int group);
+    int Unk802540E4(int category, int group);
+    float Unk80254128(int category, int group);
+
     cPlayer* mPlayer;       // 0x00 the player they belong to
 };
 
@@ -464,7 +479,10 @@ public:
     int IsStateOneOrTwo();
     int IsBatterAnimationAtHome();
     int CanTrackBase();
+    bool Unk80254B60();
+    int HasRunnerAheadForBase(int base);
     void Unk80255058();
+    void ClearRunTimers();
     void SetMoveId(int move);
     void RefreshRunScale();
     void SaveCurrentBase(bool enabled);
@@ -944,6 +962,10 @@ public:
     cPlayerInjuryTuning* GetInjuryTuning();
 
     // Direct entries for player and chooser virtuals whose slots are not declared here.
+    int GetHipsNodeIndex();
+    int GetTrajectoryNodeIndex();
+    int GetLeftConstraintNodeIndex();
+    int Unk80256BA0();
     const COORD3& GetModelPosition() const;
     const COORD3& GetModelScale() const;
     float GetModelScaleFactor() const;
