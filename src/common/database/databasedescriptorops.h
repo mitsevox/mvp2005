@@ -94,16 +94,108 @@ private:
     DatabaseCompactIndexRow* mRows;
 };
 
-// In progress. Declares the payload row dispatch supplied by the native constructor's table.
+// In progress. Owns the packed 84-byte records selected by the payload index.
 class DatabasePayloadRowIndex : public cDatabaseIndex {
 public:
+    virtual ~DatabasePayloadRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
     virtual int ReadReference(int field, unsigned int row);
     virtual int ReadValue(int field, unsigned int row);
     virtual void WriteValue(int field, unsigned int row, int value);
 
 private:
-    // The native allocator owns construction.
     DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+
+    struct Row {
+        int mColumn0;
+        int mColumn1;
+        int mColumn2;
+        int mColumn3;
+        int mColumn4;
+        int mColumn5;
+        int mColumn6;
+        int mColumn7;
+        int mColumn8;
+        int mColumn9;
+        int mColumn10;
+        int mColumn11;
+        int mColumn12;
+        int mColumn13;
+        unsigned int mColumn14 : 1;
+        unsigned int mColumn15 : 5;
+        unsigned int mColumn16 : 3;
+        unsigned int mColumn17 : 1;
+        unsigned int mColumn18 : 2;
+        unsigned int mColumn19 : 3;
+        unsigned int mColumn20 : 1;
+        unsigned short mColumn21;
+        unsigned short mColumn22;
+        unsigned short mColumn23;
+        unsigned short mColumn24;
+        unsigned short mColumn25;
+        unsigned short mColumn26;
+        unsigned short mColumn27;
+        unsigned short mColumn28;
+        unsigned short mColumn29;
+        unsigned short mColumn30;
+        unsigned short mColumn31;
+        unsigned int mColumn32 : 15;
+        unsigned int mColumn33 : 15;
+        unsigned int mColumn34 : 2;
+    };
+
+    Row* mRows;
+};
+
+// In progress. The secondary payload index stores 16-byte packed records.
+class DatabaseSecondaryPayloadRowIndex : public cDatabaseIndex {
+public:
+    DatabaseSecondaryPayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseSecondaryPayloadRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+    virtual int ReadReference(int field, unsigned int row);
+    virtual int ReadValue(int field, unsigned int row);
+    virtual void WriteValue(int field, unsigned int row, int value);
+
+private:
+    // The selectors address successive fields in four 32-bit storage words.
+    struct Row {
+        unsigned int mField0 : 7;
+        unsigned int mField1 : 7;
+        unsigned int mField2 : 7;
+        unsigned int mField3 : 7;
+        unsigned int mUnknownBits00 : 4; // Unmodeled trailing bits in this word.
+        unsigned int mField4 : 7;
+        unsigned int mField5 : 7;
+        unsigned int mField6 : 7;
+        unsigned int mField7 : 7;
+        unsigned int mUnknownBits04 : 4; // Unmodeled trailing bits in this word.
+        unsigned int mField8 : 7;
+        unsigned int mField9 : 7;
+        unsigned int mField10 : 7;
+        unsigned int mField11 : 11;
+        unsigned int mField12 : 11;
+        unsigned int mUnknownBits0C : 21; // Unmodeled trailing bits in this word.
+    };
+    Row* mRows;
 };
 
 // In progress. The backing array holds 20-byte records.

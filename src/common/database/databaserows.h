@@ -184,15 +184,28 @@ unsigned int GetDatabaseSecondLinkListSecondWord(const DatabaseLinkStore* store,
 unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsigned int row);
 }
 
-// In progress. The linked operations manage five payload words and the native vtable pointer.
+// In progress. The linked operations manage five payload words and the native vtable at +0x14.
 struct DatabaseCompactRow {
-    unsigned int mWords[6]; // +0x14 is the native vtable pointer. Payload fields stay opaque.
+    virtual ~DatabaseCompactRow();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    void Clear();
+    void SetExpiry(unsigned short expiry);
+
+    unsigned int mWords[3]; // Opaque payload words.
+    unsigned int mFlags;
+    struct Timing {
+        unsigned short mUnknown00; // Unmodeled halfword before the expiry threshold.
+        unsigned short mExpiry;
+    } mTiming;
 };
 
 // The thirty-two compact rows begin after the active count.
 struct DatabaseCompactRows {
     unsigned int mCount;
     DatabaseCompactRow mRows[32];
+
+    void Clear();
+    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     DatabaseCompactRow* GetRow(unsigned int index)
     {
