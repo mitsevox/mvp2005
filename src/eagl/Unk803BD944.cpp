@@ -98,17 +98,18 @@ void MemoryPoolManager::FreeBlockAux(void* block) {
 
 // The loaded map owns embedded players. Recycle separately allocated players by kind.
 void MemoryPoolManager::DeleteFnAnimAux(FnAnim* animation) {
-    if (animation->mKind == AnimTypeId::StatelessQuaternion) {
+    AnimTypeId::Type kind = animation->mKind;
+    if (kind == AnimTypeId::StatelessQuaternion) {
         return;
     }
-    if (animation->mKind == AnimTypeId::StatelessThreeComponent) {
+    if (kind == AnimTypeId::StatelessThreeComponent) {
         return;
     }
-    if (animation->mKind == AnimTypeId::PalettePose) {
+    if (kind == AnimTypeId::PalettePose) {
         return;
     }
     animation->~FnAnim();
-    lbl_80626DD0->FreeBlockByIdxAux(animation->mKind, animation);
+    lbl_80626DD0->FreeBlockByIdxAux(kind, animation);
 }
 
 // An animation mask starts uniformly enabled or disabled.
