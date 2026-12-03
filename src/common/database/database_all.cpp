@@ -738,6 +738,33 @@ void cDatabaseTableManager::WritePayloadValueByKey(int field, unsigned int key, 
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
+// The main payload index provides typed row entry points after the common slots.
+class DatabasePayloadRowIndex : public cDatabaseIndex {
+public:
+    DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual int ReadReference(int field, unsigned int row);
+    virtual int ReadValue(int field, unsigned int row);
+    virtual void WriteValue(int field, unsigned int row, int value);
+};
+
+// Reads a reference directly from a payload row.
+int cDatabaseTableManager::ReadPayloadReferenceByRow(int field, unsigned int row) const
+{
+    return ((DatabasePayloadRowIndex*)mPayloadTable.mIndex)->ReadReference(field, row);
+}
+
+// Reads the value directly from a payload row.
+int cDatabaseTableManager::ReadPayloadValueByRow(int field, unsigned int row) const
+{
+    return ((DatabasePayloadRowIndex*)mPayloadTable.mIndex)->ReadValue(field, row);
+}
+
+// Writes the value directly into a payload row.
+void cDatabaseTableManager::WritePayloadValueByRow(int field, unsigned int row, int value)
+{
+    ((DatabasePayloadRowIndex*)mPayloadTable.mIndex)->WriteValue(field, row, value);
+}
+
 // Reads the key at the supplied row of the payload table.
 unsigned int cDatabaseTableManager::GetPayloadRowKey(int row) const
 {

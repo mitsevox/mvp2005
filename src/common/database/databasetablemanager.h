@@ -399,6 +399,9 @@ public:
     int ReadPayloadReferenceByKey(int field, unsigned int key) const;
     int ReadPayloadValueByKey(int field, unsigned int key) const;
     void WritePayloadValueByKey(int field, unsigned int key, int value);
+    int ReadPayloadReferenceByRow(int field, unsigned int row) const;
+    int ReadPayloadValueByRow(int field, unsigned int row) const;
+    void WritePayloadValueByRow(int field, unsigned int row, int value);
     int ReadPayloadIntByKey(int field, unsigned int key) const;
     void WritePayloadIntByKey(int field, unsigned int key, int value);
     int ReadSecondaryPayloadIntByKey(int field, unsigned int key) const;
