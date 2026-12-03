@@ -858,6 +858,12 @@ unsigned int HashTableKey(const char* text, int length)
     return HashString(text, length);
 }
 
+// Hashes a complete, NUL-terminated table key.
+unsigned int HashTableKey(const char* text)
+{
+    return HashTableKey(text, 0);
+}
+
 // An unrecognized table selector has no rows.
 unsigned int cDatabaseTableManager::CountRows(int table) const
 {
@@ -1152,7 +1158,6 @@ extern const char lbl_805B3B4C[];
 extern const char lbl_805B3C54[];
 extern const char lbl_805B40B8[];
 extern "C" unsigned int fn_8007366C(const char* key, const char* scope);
-extern "C" unsigned int fn_800736EC(const char* key);
 
 // Allocates the row storage and sets the fallback key in the qualified namespace.
 DatabaseWideRowIndex::DatabaseWideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
@@ -5651,7 +5656,7 @@ DatabaseLookupByteRowIndex::DatabaseLookupByteRowIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+    mFallbackKey = HashTableKey(lbl_805B3B4C);
 }
 
 // Releases the owned 4-byte backing rows before the base destructor runs.
@@ -5914,7 +5919,7 @@ DatabaseLookupMainRowIndex::DatabaseLookupMainRowIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+    mFallbackKey = HashTableKey(lbl_805B3B4C);
 }
 
 // Releases the owned 60-byte backing rows before the base destructor runs.
@@ -6687,7 +6692,7 @@ DatabaseLookupTailRowIndex::DatabaseLookupTailRowIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+    mFallbackKey = HashTableKey(lbl_805B3B4C);
 }
 
 // Releases the owned 4-byte backing rows before the base destructor runs.
