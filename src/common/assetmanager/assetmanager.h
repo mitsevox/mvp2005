@@ -3,6 +3,7 @@
 
 #include "gamelib/corelib/hashtable.h"
 #include "realcore/realmath.h"
+#include "common/assetmanager/assetmanager_io.h"
 
 namespace EAGL { class Model; }
 struct SHAPE;
@@ -31,6 +32,10 @@ public:
     int FindFreeShapeWorkspaceSlot();
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
 
+    void PrimeArchiveRecord(const char* name, int load);
+    void AllocateArchiveBuffers();
+    void ClearArchiveCache();
+    void StampArchiveGroup(int entry, int stamp);
     void MountModelArchives();
     void MountMiscModelArchive();
     void MountFontArchive();
@@ -88,7 +93,9 @@ private:
     void* mResources[150];
     void* mShapeWorkspace[1450];
     cHashTable mShapeIndex;
-    char mUnknownFA98[0x2378]; // Unmodeled fields before the font buffers.
+    cHashTable mResourceIndex;
+    ResourceArchiveCache mArchiveCache; // 0xFAB0
+    char mUnknown11E08[8]; // Unmodeled fields before the font buffers.
     void* mFontBuffers[30];
     FONT* mFonts[30];
     char mUnknown11F00[0x6804]; // Unmodeled fields before the mounted archive handles.
