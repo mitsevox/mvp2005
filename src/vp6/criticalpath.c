@@ -1,5 +1,6 @@
 #include "criticalpath.h"
 #include "pb_globals.h"
+#include "vputil.h"
 
 // Decode a bit and renormalize the coding interval after a split.
 int VP6_DecodeBool(BOOL_CODER *br, unsigned int probability)
@@ -221,5 +222,41 @@ void VP6_decodeMotionVector(PB_INSTANCE *pbi, MOTION_VECTOR *motion, int mode)
         } else {
             motion->x = delta + baseX;
         }
+    }
+}
+
+// One row of weights for each fractional eighth of a pixel.
+extern const int lbl_80624F9C[8][4];
+extern const int lbl_8062501C[8][2];
+
+// Choose the interpolation direction and kernel for an 8-by-8 reference predictor.
+void FilterBlock_GC(const unsigned char *first, const unsigned char *second, short *dest,
+                    int pitch, unsigned int x, unsigned int y, int bicubic)
+{
+    int offset = second - first;
+    if (offset < 0) {
+        const unsigned char *swap = first;
+        first = second;
+        second = swap;
+        offset = second - first;
+    }
+    if (!bicubic) {
+        if (offset == 1) {
+            FilterBlock1dBil_GC(first, dest, pitch, 1, lbl_8062501C[x]);
+        } else if (offset == pitch) {
+            FilterBlock1dBil_GC(first, dest, pitch, pitch, lbl_8062501C[y]);
+        } else if (offset == pitch - 1) {
+            FilterBlock2dBil_GC(first - 1, dest, pitch, lbl_8062501C[x], lbl_8062501C[y]);
+        } else {
+            FilterBlock2dBil_GC(first, dest, pitch, lbl_8062501C[x], lbl_8062501C[y]);
+        }
+    } else if (offset == 1) {
+        FilterBlock1d(first, dest, pitch, 1, 8, 8, lbl_80624F9C[x]);
+    } else if (offset == pitch) {
+        FilterBlock1d(first, dest, pitch, pitch, 8, 8, lbl_80624F9C[y]);
+    } else if (offset == pitch - 1) {
+        FilterBlock2d(first - 1, dest, pitch, lbl_80624F9C[x], lbl_80624F9C[y]);
+    } else {
+        FilterBlock2d(first, dest, pitch, lbl_80624F9C[x], lbl_80624F9C[y]);
     }
 }
