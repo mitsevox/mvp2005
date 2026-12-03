@@ -80,7 +80,8 @@ struct DatabaseIndexedRow {
 
 // In progress. The retained lookup uses the hash pointer at +0x04.
 struct DatabaseIndexedRowStore {
-    char mUnknown000[0x10]; // Store metadata before the row array.
+    char mUnknown000[0xC]; // Store metadata before the row count.
+    unsigned int mCount;
     DatabaseIndexedRow* mRows;
 
     DatabaseIndexedRow* GetRow(unsigned int key) const;
