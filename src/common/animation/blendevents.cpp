@@ -1,4 +1,4 @@
-// Blend, slide and base-contact markers identified by their retail tuning names.
+// Blend, slide, base-contact and direction markers identified by their retail tuning names.
 // Their original source paths inside the animation unity object are unknown.
 #include "common/animation/blendevents.h"
 
@@ -55,4 +55,40 @@ cFirstTouchBase::cFirstTouchBase() : cAnimationMarker(TYPE_ID)
 cTunables* cFirstTouchBase::Create()
 {
     return new (gMainHeap) cFirstTouchBase;
+}
+
+// Starts the left marker with neutral speed and lean.
+cLeft::cLeft() : cAnimationMarker(TYPE_ID), mPlayerSpeed(0.0f), mPlayerLeaning(0.0f)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cLeft::Create()
+{
+    return new (gMainHeap) cLeft;
+}
+
+// Exposes the speed and lean used by this direction marker.
+void cLeft::Register()
+{
+    AddFloat("PlayerSpeed", &mPlayerSpeed, "0,4,.1", lbl_805DBD58);
+    AddFloat("PlayerLeaning", &mPlayerLeaning, "-5,5,.1", lbl_805DBD58);
+}
+
+// Starts the right marker with neutral speed and lean.
+cRight::cRight() : cAnimationMarker(TYPE_ID), mPlayerSpeed(0.0f), mPlayerLeaning(0.0f)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cRight::Create()
+{
+    return new (gMainHeap) cRight;
+}
+
+// Exposes the speed and lean used by this direction marker.
+void cRight::Register()
+{
+    AddFloat("PlayerSpeed", &mPlayerSpeed, "0,4,.1", lbl_805DBD58);
+    AddFloat("PlayerLeaning", &mPlayerLeaning, "-5,5,.1", lbl_805DBD58);
 }
