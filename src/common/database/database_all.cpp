@@ -4333,22 +4333,6 @@ void cDatabaseTableManager::ClearSecondaryTableRows()
     mTable4Storage.DatabaseTable4SecondaryDescriptor::ClearRows();
 }
 
-// Prepares the auxiliary, extended and lookup indexes for secondary rows.
-void cDatabaseTableManager::PrepareDescriptorSecondaryRows()
-{
-    ((DatabaseAuxiliaryDescriptor*)&mAuxiliaryTable)->DatabaseAuxiliaryDescriptor::PrepareSecondaryRows();
-    mExtendedTable.ExtendedDescriptor::PrepareSecondaryRows();
-    ((DatabaseLookupDescriptor*)&mKeyLookupTable)->DatabaseLookupDescriptor::PrepareSecondaryRows();
-}
-
-// Clears secondary rows in the auxiliary, extended and lookup indexes.
-void cDatabaseTableManager::ClearDescriptorSecondaryRows()
-{
-    ((DatabaseAuxiliaryDescriptor*)&mAuxiliaryTable)->DatabaseAuxiliaryDescriptor::ClearSecondaryRows();
-    mExtendedTable.ExtendedDescriptor::ClearSecondaryRows();
-    ((DatabaseLookupDescriptor*)&mKeyLookupTable)->DatabaseLookupDescriptor::ClearSecondaryRows();
-}
-
 // Starts with no allocated rows and remembers the requested source and row capacity.
 DatabaseTable1PrimaryDescriptor::DatabaseTable1PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity)
 {
@@ -8828,7 +8812,7 @@ DatabaseNodeTree::DatabaseNodeTree()
     ResetStorage();
 }
 
-// Prunes the oldest live links before appending to a full chain.
+// Counts the head and consecutive live links, then prunes the oldest to make room.
 void DatabaseTreeNode::AppendAttachment(DatabaseTreeAttachment* attachment)
 {
     if (mAttachments) {

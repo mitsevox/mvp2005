@@ -398,8 +398,6 @@ public:
     void CreatePrimaryTableStorage();
     void ReleasePrimaryTableStorage();
     void ClearSecondaryTableRows();
-    void PrepareDescriptorSecondaryRows();
-    void ClearDescriptorSecondaryRows();
     unsigned int CountPayloadRows() const;
     unsigned int GetPayloadRowKey(int row) const;
     unsigned int GetAuxiliaryGroupRowKey(int row, int group) const;
