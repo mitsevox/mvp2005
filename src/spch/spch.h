@@ -29,10 +29,12 @@ typedef struct EventDatInfo {
 
 /* In progress. Counts in the packed header locate the variable rule tables. */
 typedef struct VoxEvent {
-    unsigned char unk00[6]; /* The fields before the sentence count are unresolved here. */
+    unsigned short eventId;
+    unsigned char unk02[4]; /* The fields between the event ID and sentence count are unresolved. */
     unsigned char sentenceCount;
     unsigned char ruleCount;
-    unsigned char unk08[2]; /* Other counts precede the flags. */
+    unsigned char repeatControl;
+    unsigned char unk09; /* The byte before the flags is unresolved here. */
     unsigned char flags;
     unsigned char unk0B; /* The field before the variable tables is unresolved here. */
     unsigned char tables[1];
@@ -42,6 +44,7 @@ typedef struct VoxEvent {
 typedef struct VoxSentence {
     unsigned char unk00; /* The first byte's role is unresolved here. */
     unsigned char frequency;
+    unsigned char phraseCountAndRule;
 } VoxSentence;
 
 /* The event IDs that may follow the last choice on a channel. */
@@ -53,7 +56,7 @@ typedef struct SPCHType_FollowData {
 /* Each channel remembers its previous event and how often it has repeated. */
 typedef struct SPCHChannelHistory {
     EventSpec event;
-    unsigned int repeats;
+    int repeats;
 } SPCHChannelHistory;
 
 /* One recent pick and the group that shares its history. */

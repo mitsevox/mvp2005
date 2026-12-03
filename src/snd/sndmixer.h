@@ -6,7 +6,14 @@
 
 // In progress. The maps name the voice record and retail accesses fix its filter and callback offsets.
 struct SNDMIXVOICE {
-    char pad00[0x40]; // Voice startup and gain fields are not represented here.
+    unsigned char state;
+    unsigned char gainChanged;
+    char pad02[2]; // Voice state before the previous direct output gains.
+    float previousDryGain[6];
+    float dryGain[6];
+    float *previousWetGain;
+    float *wetGain;
+    float lastSample;
     SNDFILTERLINK *filter;
     UNPACKGETFRAME getFrame;
     void *unpack;
