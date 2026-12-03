@@ -26,6 +26,8 @@ bool FILE_save(const char* filename, void* buffer, int size);
 int FILE_sizepackz(const char* filename);
 void* FILE_loadpackz(const char* filename, int flags);
 int FILE_loadpacksizeat(const char* filename, void* buffer, int size);
+void* FILE_loadpacked(const char* filename, int flags);
+int FILE_loadpackedat(const char* filename, void* buffer, int size);
 }
 
 #endif

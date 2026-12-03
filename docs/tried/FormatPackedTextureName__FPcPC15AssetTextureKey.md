@@ -1,0 +1,3 @@
+# Packed texture name formatting
+
+The retained source reads the category, series and group from the existing key. In the zero-category branch it obtains the group offset before applying the series bias. The pinned trial measured 28 of 30 instructions in order, and objdiff scored the retained source 99.5%. The compiler moves the bias to the group-offset register instead of applying it to the series register. A single nested addition produced the same mismatch. Splitting the two arithmetic operations into separate statements still scored 28 of 30, with the series bias scheduled before the call. The original body remains linked.

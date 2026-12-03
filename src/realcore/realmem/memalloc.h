@@ -1,6 +1,7 @@
 #ifndef REALCORE_REALMEM_MEMALLOC_H
 #define REALCORE_REALMEM_MEMALLOC_H
 
+#include "realcore/realmem.h"
 #include "realcore/realsystem/realsystem.h"
 
 // Allocator block header. No complete layout is present in the retail libmatd.a DWARF.
@@ -39,7 +40,6 @@ struct MEMCLASS {
 extern MEMCLASS* memclass[64];
 extern int mb_default;
 
-extern "C" int MEMCLASS_create(int, const char*, void*, int, int, int, int, int, int, int);
 extern "C" int MEM_free(void* pointer);
 
 void* MEM_allocaligna(const char* name, int size, int alignment, int offset, int memoryClass,
