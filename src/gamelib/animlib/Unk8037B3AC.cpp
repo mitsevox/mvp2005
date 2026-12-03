@@ -2,9 +2,11 @@
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/animlib/animinfo.h"
 #include "gamelib/animlib/animgraph.h"
+#include "gamelib/animlib/tuningtable.h"
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "realcore/realfile/syncfile.h"
 
 extern "C" {
 void fn_8037B92C(cTunables* tunable, const char* name);
@@ -13,6 +15,7 @@ void fn_8037BC28(const char* record, int type, const char* kind, const char* nam
                  void* value, const char* options, const char* def, int length);
 void fn_8037BCC0(const char* record, const char* group);
 void fn_8037BD34(const char* record, const char* group);
+void fn_8037BF88();
 int fn_8037C5D8(unsigned int typeId);
 unsigned int fn_80384C88(char* text, int size, cHashTable** map, int keyedPairs,
                          const char* listType, const char* defaultToken);
@@ -20,16 +23,96 @@ extern const char* lbl_806242C0;
 extern unsigned int lbl_8069593C;
 }
 
-// One source of named tuning records.
-class cTunablesList::Table {
-public:
-    cTunables* Find(unsigned int typeId, unsigned int nameHash);
-    cTunables* Find(const char* typeName, unsigned int nameHash);
-    int FindValue(unsigned int nameHash);
+extern int lbl_80624288;
 
-private:
-    cHashTable* mEntries;
-};
+// Starts with no archive or record tables open.
+cTunablesList::cTunablesList()
+    : mDefault(0), mFallback(0), mPrimary(0), mSecondary(0), mArchive(0)
+{
+}
+
+// Table and archive cleanup is handled before destroying the list.
+cTunablesList::~cTunablesList()
+{
+}
+
+// Closes the backing archive when the list holds a handle.
+void cTunablesList::CloseArchive()
+{
+    if (mArchive)
+        FILESYS_delbigsync(mArchive, 100);
+}
+
+// Replaces a table with an empty index and fresh space for its name records.
+void cTunablesList::ReplaceTable(Table*& table, int capacity)
+{
+    if (table) {
+        delete table;
+        table = 0;
+    }
+    table = new ((cMemHeap*)0) Table(capacity, lbl_80624288);
+}
+
+// Removes the fallback table if one was opened.
+void cTunablesList::ClearFallback()
+{
+    if (mFallback) {
+        delete mFallback;
+        mFallback = 0;
+    }
+}
+
+// Releases the first table in the lookup order.
+void cTunablesList::ClearPrimary()
+{
+    delete mPrimary;
+    mPrimary = 0;
+}
+
+// Releases the second table in the lookup order.
+void cTunablesList::ClearSecondary()
+{
+    delete mSecondary;
+    mSecondary = 0;
+}
+
+// Clears the three tables that can override the default records.
+void cTunablesList::ClearOverrides()
+{
+    ClearFallback();
+    ClearPrimary();
+    ClearSecondary();
+}
+
+// Prepares the hash index and allocates the per-table member-name workspace.
+cTunablesList::Table::Table(int capacity, int recordCapacity)
+{
+    AllocateIndex(capacity);
+    mNames = new ((cMemHeap*)0) NameRecord[recordCapacity];
+    mNameIndices = new ((cMemHeap*)0) int[recordCapacity];
+}
+
+// Destroys the indexed records and releases the table and its name workspace.
+cTunablesList::Table::~Table()
+{
+    int count = mEntries->GetCount();
+    for (int index = 0; index < count; ++index)
+        delete (cTunables*)mEntries->GetFirstValueAt(index);
+    delete mEntries;
+    mEntries = 0;
+    if (mNames)
+        delete[] mNames;
+    if (mNameIndices)
+        delete[] mNameIndices;
+    mNames = 0;
+    mNameIndices = 0;
+}
+
+// Clears the current tuning records from the registration index.
+void ClearTuningRegistrations()
+{
+    fn_8037BF88();
+}
 
 // Searches tables in priority order using the class name and a prehashed record name.
 cTunables* cTunablesList::Find(const char* typeName, unsigned int nameHash)

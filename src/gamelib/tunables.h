@@ -8,6 +8,7 @@
 #include "gamelib/gamelib.h"
 
 class cParsable;
+struct HANDLE_def;
 
 // A tuning record. Each class passes its type id (HashString of its class name) to the
 // constructor and returns it from GetTypeId; the constructor adds the record to the game's list.
@@ -76,6 +77,9 @@ private:
 // The game's list of tuning records, found by type id and name.
 class cTunablesList {
 public:
+    cTunablesList();
+    virtual ~cTunablesList();
+
     // The one list, created on first use.
     static cTunablesList* Get();
 
@@ -86,10 +90,19 @@ public:
 
 private:
     class Table;
+    void CloseArchive();
+    void ReplaceTable(Table*& table, int capacity);
+    void ClearFallback();
+    void ClearPrimary();
+    void ClearSecondary();
+    void ClearOverrides();
+
     Table* mDefault;
     Table* mFallback;
     Table* mPrimary;
     Table* mSecondary;
+    char mPad10[8];
+    HANDLE_def* mArchive;
 };
 
 #endif

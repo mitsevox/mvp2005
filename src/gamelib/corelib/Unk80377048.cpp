@@ -58,21 +58,6 @@ cHeapRegistry* GetHeapRegistry()
     return lbl_8062421C;
 }
 
-struct cHeapRegistryEntry {
-    cMemHeap* mHeap;
-    char mPad04[4];
-    cAllocationPool* mPool;
-};
-
-// The pool registry uses these three operations of its backing table.
-class cHeapRegistryTable {
-public:
-    virtual cHeapRegistryEntry* Get(int key);
-    virtual void Slot2();
-    virtual unsigned int GetCount();
-    virtual unsigned int GetHeapCount();
-};
-
 // Resolves a registry slot to its small-allocation pool when pooling is active.
 cAllocationPool* cHeapRegistry::GetPool(int index)
 {

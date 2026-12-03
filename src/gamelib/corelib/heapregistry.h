@@ -2,8 +2,22 @@
 #define CORELIB_HEAPREGISTRY_H
 
 class cAllocationPool;
-class cHeapRegistryTable;
 class cMemHeap;
+
+struct cHeapRegistryEntry {
+    cMemHeap* mHeap;
+    char mPad04[4];
+    cAllocationPool* mPool;
+};
+
+// The pool registry uses these three operations of its backing table.
+class cHeapRegistryTable {
+public:
+    virtual cHeapRegistryEntry* Get(int key);
+    virtual void Slot2();
+    virtual unsigned int GetCount();
+    virtual unsigned int GetHeapCount();
+};
 
 // Registry prefix used to route small allocations to their heap pools.
 class cHeapRegistry {
