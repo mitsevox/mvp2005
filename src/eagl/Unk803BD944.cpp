@@ -96,6 +96,21 @@ void MemoryPoolManager::FreeBlockAux(void* block) {
     lbl_80626E80[index] = freeBlock;
 }
 
+// The loaded map owns embedded players. Recycle separately allocated players by kind.
+void MemoryPoolManager::DeleteFnAnimAux(FnAnim* animation) {
+    if (animation->mKind == AnimTypeId::StatelessQuaternion) {
+        return;
+    }
+    if (animation->mKind == AnimTypeId::StatelessThreeComponent) {
+        return;
+    }
+    if (animation->mKind == AnimTypeId::PalettePose) {
+        return;
+    }
+    animation->~FnAnim();
+    lbl_80626DD0->FreeBlockByIdxAux(animation->mKind, animation);
+}
+
 // An animation mask starts uniformly enabled or disabled.
 BoneMask::BoneMask(bool enabled) {
     SetAll(enabled);
@@ -225,6 +240,16 @@ bool FnCompoundChannel::GetAnimatedBonesAux(BoneMask* mask, int& count, int& fir
         found |= mChildren[i]->GetAnimatedBonesAux(mask, count, first, last);
     }
     return found;
+}
+
+// Releases cached child players and their array when compound playback ends.
+FnCompoundChannel::~FnCompoundChannel() {
+    if (mChildren != 0) {
+        for (int i = ((const CompoundChannel*)mMap)->mNumChildren - 1; i >= 0; --i) {
+            lbl_80626DD0->DeleteFnAnimAux(mChildren[i]);
+        }
+        lbl_80626DD0->FreeBlockAux(mChildren);
+    }
 }
 
 // Rebinds the compound map and releases cached child players before their next use.
@@ -1040,6 +1065,23 @@ bool FnDeltaF1::GetLength(float& length) const {
     return true;
 }
 
+// Binds a delta track and prepares storage for its decoded channels.
+void FnDeltaChan::SetAnimMemoryMap(AnimMemoryMap* map) {
+    const DeltaPlaybackMap* delta = (const DeltaPlaybackMap*)map;
+    if (mSampleBuffer != 0) {
+        int requested = delta->mData->mNumChannels;
+        int previous = ((const DeltaPlaybackMap*)mMap)->mData->mNumChannels;
+        if (requested >= previous) {
+            lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+            mSampleBuffer = lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+        }
+    } else {
+        mSampleBuffer = lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+    }
+    mMap = map;
+    mCachedFrame = -1;
+}
+
 // Reports the loaded delta track duration in frames.
 bool FnDeltaChan::GetLength(float& length) const {
     length = ((const DeltaPlaybackMap*)mMap)->mNumFrames;
@@ -1171,6 +1213,21 @@ FnDeltaChan::~FnDeltaChan() {
     }
     if (mIndexedBones != 0) {
         lbl_80626DD0->FreeBlockAux(mIndexedBones);
+    }
+}
+
+// Starts fast quaternion playback with no bound map or decoded samples.
+FnDeltaQFast::FnDeltaQFast()
+    : mSampleBuffer(0), mDeltaData(0), mDeltaStride(-1), mUnk1C(-1),
+      mCurrentSamples(0), mCurrentSampleBuffer(0), mPreviousFrame(-1),
+      mNextSamples(0), mNextSampleBuffer(0), mUnk34(0), mUnk38(0), mCurrentFrame(0) {
+    mKind = AnimTypeId::DeltaFastQuaternion;
+}
+
+// Returns the allocation that backs the fast player's sample buffers.
+FnDeltaQFast::~FnDeltaQFast() {
+    if (mSampleBuffer != 0) {
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
     }
 }
 

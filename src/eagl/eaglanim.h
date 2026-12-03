@@ -32,6 +32,7 @@ class AnimTypeId {
 public:
     enum Type {
         DeltaQuaternion = 17,
+        DeltaFastQuaternion = 18,
         DeltaSingleQuaternion = 19,
         DeltaThreeComponent = 20,
         DeltaSingleComponent = 21,
@@ -147,6 +148,8 @@ public:
 // Playback interface used by the animation channel tables. In progress.
 // The method order follows the second table at 0x806857C0.
 class FnAnim : public FnAnimUnkBase {
+    friend class MemoryPoolManager;
+
 public:
     virtual ~FnAnim();
     virtual int GetDimension() const;
@@ -265,6 +268,8 @@ private:
 class FnCompoundChannel : public FnAnimWithMap {
 public:
     virtual ~FnCompoundChannel();
+    virtual void UseFPS(bool enabled);
+    virtual bool Unk5C(float time, float* values);
     virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data);
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
@@ -280,6 +285,10 @@ public:
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
     virtual bool GetLength(float& length) const;
     virtual const AttributeBlock* GetAttributeBlock();
+
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
 
 private:
     FnAnim** mChildren;
@@ -429,12 +438,34 @@ public:
     unsigned short mBoneOffsets[1];
 };
 
-// In progress. Shared prefix of the fast quaternion delta player.
+// Fast quaternion delta player. In progress: maps and evaluation remain linked.
 class FnDeltaQFast : public FnAnimWithMap {
 public:
+    FnDeltaQFast();
     virtual ~FnDeltaQFast();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+    virtual bool GetLength(float& length) const;
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
+
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    void* mSampleBuffer;
+    const void* mDeltaData;
+    int mDeltaStride;
+    int mUnk1C;
+    void* mCurrentSamples;
+    void* mCurrentSampleBuffer;
+    int mPreviousFrame;
+    void* mNextSamples;
+    void* mNextSampleBuffer;
+    const void* mUnk34;
+    const void* mUnk38;
+    int mCurrentFrame;
 };
 
 // In progress. Shared prefix of the three-component delta player.
