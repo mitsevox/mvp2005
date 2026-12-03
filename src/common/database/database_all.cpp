@@ -2046,6 +2046,57 @@ void DatabaseAuxiliaryTailRowIndex::WriteInt(int field, unsigned int row, int va
     }
 }
 
+// Returns the defined upper bound for an auxiliary pair column, or zero by default.
+int DatabaseAuxiliaryPairRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 2;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
 // Returns the zero lower bound for the auxiliary pair fields.
 int DatabaseAuxiliaryPairRowIndex::GetFieldMinimum(int field)
 {
@@ -2148,6 +2199,78 @@ int DatabaseAuxiliaryPairRowIndex::ReadInt(int field, unsigned int row)
         }
     }
     return value;
+}
+
+extern float (DatabaseAuxiliaryPairRowIndex::*const lbl_805B6BD8[])(unsigned int);
+
+// Evaluates a floating-point column for the selected row.
+float DatabaseAuxiliaryPairRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6BD8[field])(row);
+    return value;
+}
+
+// Adds one third of integer column 2 to column 1.
+float DatabaseAuxiliaryPairRowIndex::AccumulateWeightedIntegerColumns12(unsigned int row)
+{
+    float result = ReadInt(1, row);
+    result += ReadInt(2, row) * (1.0f / 3.0f);
+    return result;
+}
+
+// Returns nine times integer column 6 divided by the weighted total, with zero for a nonpositive total.
+float DatabaseAuxiliaryPairRowIndex::ReadScaledColumn6Rate(unsigned int row)
+{
+    float value = ReadInt(6, row);
+    float weight = AccumulateWeightedIntegerColumns12(row);
+    float rate = 0.0f;
+    if (weight > 0.0f)
+        rate = (value * 9.0f) / weight;
+    return rate;
+}
+
+// Returns integer column 3 as a fraction of its sum with column 4, with zero for a nonpositive total.
+float DatabaseAuxiliaryPairRowIndex::ReadIntegerColumn3Share(unsigned int row)
+{
+    float first = ReadInt(3, row);
+    float total = first + (float)ReadInt(4, row);
+    float ratio = 0.0f;
+    if (total > 0.0f)
+        ratio = first / total;
+    return ratio;
+}
+
+// Returns the zero default for floating-point column 3.
+float DatabaseAuxiliaryPairRowIndex::ReadFloatColumn3(unsigned int)
+{
+    return 0.0f;
+}
+
+// Adds integer columns 7 and 8 as floating-point values.
+float DatabaseAuxiliaryPairRowIndex::SumIntegerColumns78(unsigned int row)
+{
+    int first = ReadInt(7, row);
+    int second = ReadInt(8, row);
+    float total = (float)first + (float)second;
+    return total;
+}
+
+// Returns the zero default for floating-point column 5.
+float DatabaseAuxiliaryPairRowIndex::ReadFloatColumn5(unsigned int)
+{
+    return 0.0f;
+}
+
+// Returns the zero default for floating-point column 6.
+float DatabaseAuxiliaryPairRowIndex::ReadFloatColumn6(unsigned int)
+{
+    return 0.0f;
+}
+
+// Returns the zero default for floating-point column 7.
+float DatabaseAuxiliaryPairRowIndex::ReadFloatColumn7(unsigned int)
+{
+    return 0.0f;
 }
 
 // Limits the value to the field width before writing an allocated pair row.
@@ -3934,6 +4057,84 @@ int DatabaseLookupByteRowIndex::ReadInt(int field, unsigned int row)
         }
     }
     return value;
+}
+
+extern float (DatabaseLookupByteRowIndex::*const lbl_805B6DD8[])(unsigned int);
+
+// Evaluates a floating-point column for the selected row.
+float DatabaseLookupByteRowIndex::ReadFloat(int field, unsigned int row)
+{
+    return (this->*lbl_805B6DD8[field])(row);
+}
+
+// Adds integer columns 0 and 2 as floating-point values.
+float DatabaseLookupByteRowIndex::SumIntegerColumns02(unsigned int row)
+{
+    float first = ReadInt(0, row);
+    float second = ReadInt(2, row);
+    return first + second;
+}
+
+// Adds integer columns 1 and 3 as floating-point values.
+float DatabaseLookupByteRowIndex::SumIntegerColumns13(unsigned int row)
+{
+    float first = ReadInt(1, row);
+    float second = ReadInt(3, row);
+    return first + second;
+}
+
+// Adds the floating-point values for columns 3 and 4.
+float DatabaseLookupByteRowIndex::SumFloatColumns34(unsigned int row)
+{
+    float first = ReadFloat(3, row);
+    float second = ReadFloat(4, row);
+    return first + second;
+}
+
+// Adds integer columns 0 and 1 as floating-point values.
+float DatabaseLookupByteRowIndex::SumIntegerColumns01(unsigned int row)
+{
+    float first = ReadInt(0, row);
+    float second = ReadInt(1, row);
+    return first + second;
+}
+
+// Adds integer columns 2 and 3 as floating-point values.
+float DatabaseLookupByteRowIndex::SumIntegerColumns23(unsigned int row)
+{
+    float first = ReadInt(2, row);
+    float second = ReadInt(3, row);
+    return first + second;
+}
+
+// Returns floating-point column 0 as a fraction of its sum with column 1, with zero for a nonpositive total.
+float DatabaseLookupByteRowIndex::ReadFloatColumn0Share(unsigned int row)
+{
+    float first = ReadFloat(0, row);
+    float second = ReadFloat(1, row);
+    float total = first + second;
+    float fraction = total > 0.0f ? first / total : 0.0f;
+    return fraction;
+}
+
+// Returns integer column 0 as a fraction of its sum with column 1, with zero for a nonpositive total.
+float DatabaseLookupByteRowIndex::ReadIntegerColumn0Share(unsigned int row)
+{
+    float first = ReadInt(0, row);
+    float second = ReadInt(1, row);
+    float total = first + second;
+    float fraction = total > 0.0f ? first / total : 0.0f;
+    return fraction;
+}
+
+// Returns integer column 2 as a fraction of its sum with column 3, with zero for a nonpositive total.
+float DatabaseLookupByteRowIndex::ReadIntegerColumn2Share(unsigned int row)
+{
+    float first = ReadInt(2, row);
+    float second = ReadInt(3, row);
+    float total = first + second;
+    float fraction = total > 0.0f ? first / total : 0.0f;
+    return fraction;
 }
 
 // Stores a byte column, saturating values to its unsigned range.
