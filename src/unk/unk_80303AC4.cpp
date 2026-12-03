@@ -3,6 +3,7 @@
 #include "native_render_model.h"
 #include "native_render_resources.h"
 #include "realcore/realmem.h"
+#include "unk/native_render_api.h"
 
 // Allocates and marks the requested range before returning it to the render device.
 extern "C" void* AllocateRenderMemory(unsigned int size, const char* name)
@@ -233,4 +234,27 @@ void cActorModel::Release()
         mNodes.Recycle(node);
         delete part;
     }
+}
+
+extern "C" {
+int fn_8031228C(RenderTargetBuffers* buffer);
+void fn_803123E0(RenderTargetBuffers* buffer, EAGL::TAR* texture);
+}
+
+// Reuses the target's capture texture for each framebuffer copy.
+void RenderTargetBuffers::CaptureFramebuffer()
+{
+    fn_803123E0(this, mpCaptureTexture);
+}
+
+// Releases the embedded texture target during graphics teardown.
+void cRenderManager::ReleaseTextureTarget()
+{
+    fn_8031228C(&mpTargets->mTextureTarget);
+}
+
+// The default view owns the viewport used when no separate view is selected.
+cRenderView* cRenderManager::GetDefaultView()
+{
+    return mpTargets->mpDefaultView;
 }
