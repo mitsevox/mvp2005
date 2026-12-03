@@ -7,6 +7,7 @@
 #include "realcore/realmem.h"
 #include "unk/animclientregistry.h"
 #include "unk/calendar.h"
+#include "unk/stateregistry.h"
 
 #include <stdlib.h>
 
@@ -25,6 +26,85 @@ extern unsigned int lbl_806215A8;
 extern unsigned int lbl_806215AC;
 extern unsigned int lbl_806215B0;
 extern unsigned int lbl_806215B4;
+
+// Records the registry that will handle a transition requested by this state.
+void cRegistryState::SetRegistry(cStateRegistry* owner)
+{
+    mRegistry = owner;
+}
+
+// Requests a transition in the registry that owns this state.
+void cRegistryState::Select(int id)
+{
+    mRegistry->Select(id);
+}
+
+// Adds a state at the end of the registration list and binds it to this owner.
+void cStateRegistry::Append(cRegistryState* state)
+{
+    cRegistryState* last = 0;
+    for (cRegistryState* entry = mHead; entry; entry = entry->mNext)
+        last = entry;
+    if (!last)
+        mHead = state;
+    else
+        last->mNext = state;
+    state->SetRegistry(this);
+}
+
+// Returns the first state registered for this key, or null if it is absent.
+cRegistryState* cStateRegistry::Find(int id)
+{
+    for (cRegistryState* entry = mHead; entry; entry = entry->mNext) {
+        if (id == entry->mId)
+            return entry;
+    }
+    return 0;
+}
+
+// Gives the active state its update, if one has been selected.
+void cStateRegistry::Update()
+{
+    if (mCurrent)
+        mCurrent->Update();
+}
+
+// Ends the old state's activation before entering the replacement state, if any.
+void cStateRegistry::SetCurrent(cRegistryState* state)
+{
+    if (mCurrent)
+        mCurrent->Leave();
+    mCurrent = state;
+    if (mCurrent)
+        mCurrent->Enter();
+}
+
+// Activates a state already resolved by the registry.
+void cStateRegistry::Activate(cRegistryState* state)
+{
+    SetCurrent(state);
+}
+
+// Activates the registered state for this key. Missing keys leave the current state active.
+void cStateRegistry::Select(int id)
+{
+    cRegistryState* next = Find(id);
+    if (next)
+        Activate(next);
+}
+
+// Releases the owned state list, detaching each state's list link before destruction.
+void cStateRegistry::Clear()
+{
+    cRegistryState* entry = mHead;
+    mHead = 0;
+    while (entry) {
+        cRegistryState* next = entry->mNext;
+        entry->mNext = 0;
+        delete entry;
+        entry = next;
+    }
+}
 
 // Samples both free-space measures and records a new low for either one.
 extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, unsigned int* largestBlock,
@@ -134,6 +214,17 @@ extern "C" unsigned int GetFrontendHeapLargestFreeBlockKiB()
     return lbl_806215AC / 1024;
 }
 
+// Starts with no control points until a curve is loaded.
+cSpline::cSpline() : mPoints(0), mCount(0)
+{
+}
+
+// Releases the curve's control points before the owner is destroyed.
+cSpline::~cSpline()
+{
+    Clear();
+}
+
 // Releases and clears the point array when the count is nonzero and the array is present.
 void cSpline::Clear()
 {
@@ -141,6 +232,40 @@ void cSpline::Clear()
         delete[] mPoints;
         mCount = 0;
         mPoints = 0;
+    }
+}
+
+// Reads a count followed by argument, value and tangent triples. A zero count preserves the curve.
+void cSpline::Parse(const char* text, int size)
+{
+    char token[25];
+    int length = 0;
+    CopyToken(text, size, token, sizeof(token), '#', &length);
+    int count = atoi(token);
+    text += length + 1;
+    if (count) {
+        mCount = count;
+        if (mPoints) {
+            delete[] mPoints;
+            mPoints = 0;
+        }
+        if (mCount) {
+            mPoints = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) cSplinePoint[mCount];
+            for (int i = 0; i < mCount; ++i) {
+                CopyToken(text, size, token, sizeof(token), ',', &length);
+                float argument = atof(token);
+                text += length + 1;
+                CopyToken(text, size, token, sizeof(token), ',', &length);
+                float value = atof(token);
+                text += length + 1;
+                CopyToken(text, size, token, sizeof(token), '#', &length);
+                float tangent = atof(token);
+                text += length + 1;
+                mPoints[i].mArgument = argument;
+                mPoints[i].mValue = value;
+                mPoints[i].mTangent = tangent;
+            }
+        }
     }
 }
 

@@ -519,6 +519,7 @@ public:
     int HasPairedRowHeaderCode(unsigned int row, int array) const;
     unsigned int CountLinkRows() const;
     void ClearLinkRows();
+    void ClearLinkAndCompactRows();
     void CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
                            unsigned int* secondWord, unsigned short* tag) const;
     unsigned int CountLinkRowSectionValues(unsigned int row, unsigned int section) const;

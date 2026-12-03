@@ -463,7 +463,8 @@ public:
 class KeyDeltaMap : public AnimMemoryMap {
 public:
     const DeltaCompressedData* mData;
-    char mPad08[6]; // Frame metadata outside the channel list.
+    const unsigned short* mFrameNumbers;
+    unsigned short mNumFrames;
     unsigned short mBoneOffsets[1];
 };
 
