@@ -132,4 +132,62 @@ private:
     enum { TYPE_ID = 0x84CEBE2C };
 };
 
+// Marks switching the hand that holds the ball.
+class cSwitchBallHand : public cAnimationMarker {
+public:
+    cSwitchBallHand();
+    // Uses the shared animation-event cleanup.
+    virtual ~cSwitchBallHand() {}
+    // Identifies this marker in the authored animation data.
+    virtual const char* GetName() { return "cSwitchBallHand"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    // Selects this marker's notification during playback.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0x54BEBC90, MARKER_KIND = 33 };
+    float mDurationSeconds;
+};
+
+// Marks the period when player collisions are disabled.
+class cNoPlayerCollisions : public cAnimationMarker {
+public:
+    cNoPlayerCollisions();
+    // Uses the shared animation-event cleanup.
+    virtual ~cNoPlayerCollisions() {}
+    // Identifies this marker in the authored animation data.
+    virtual const char* GetName() { return "cNoPlayerCollisions"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Selects this marker's notification during playback.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0xDFE56471, MARKER_KIND = 37 };
+};
+
+// Marks the animation interval for a loose ball.
+class cLooseBall : public cAnimationMarker {
+public:
+    cLooseBall();
+    // Uses the shared animation-event cleanup.
+    virtual ~cLooseBall() {}
+    // Identifies this marker in the authored animation data.
+    virtual const char* GetName() { return "cLooseBall"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Selects this marker's notification during playback.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0x3F4BF7C5, MARKER_KIND = 38 };
+};
+
 #endif

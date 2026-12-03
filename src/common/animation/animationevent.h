@@ -45,4 +45,8 @@ public:
     virtual int GetMarkerKind() = 0;
 };
 
+// Delivers a marker event to the target chain and the optional listener.
+extern "C" void fn_8037893C(cWarpObject* target, int event, cAnimationEvent* marker,
+                            int eventValue, cLibNode* listener);
+
 #endif

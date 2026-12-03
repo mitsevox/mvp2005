@@ -73,3 +73,54 @@ cTunables* cEnterLate::Create()
 {
     return new (gMainHeap) cEnterLate;
 }
+
+// Registers the named marker with the animation tuning system.
+cSwitchBallHand::cSwitchBallHand() : cAnimationMarker(TYPE_ID), mDurationSeconds(1.0f)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cSwitchBallHand::Create()
+{
+    return new (gMainHeap) cSwitchBallHand;
+}
+
+// Exposes the hand switch duration in seconds to the animation tuning data.
+void cSwitchBallHand::Register()
+{
+    AddFloat("DurationSeconds", &mDurationSeconds, "0,10,.01", "1");
+}
+
+// Registers the named marker with the animation tuning system.
+cNoPlayerCollisions::cNoPlayerCollisions() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cNoPlayerCollisions::Create()
+{
+    return new (gMainHeap) cNoPlayerCollisions;
+}
+
+// Sends twice the whole-unit duration to the event listeners.
+void cNoPlayerCollisions::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
+{
+    fn_8037893C(target, MARKER_KIND, this, (int)duration * 2, listener);
+}
+
+// Registers the named marker with the animation tuning system.
+cLooseBall::cLooseBall() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cLooseBall::Create()
+{
+    return new (gMainHeap) cLooseBall;
+}
+
+// Sends twice the whole-unit duration to the event listeners.
+void cLooseBall::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
+{
+    fn_8037893C(target, MARKER_KIND, this, (int)duration * 2, listener);
+}

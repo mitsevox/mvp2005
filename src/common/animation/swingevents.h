@@ -96,4 +96,44 @@ private:
     enum { TYPE_ID = 0x772C427E };
 };
 
+// Marks the end of a checked swing.
+class cEndCheckSwing : public cAnimationMarker {
+public:
+    cEndCheckSwing();
+    // Uses the shared animation-event cleanup.
+    virtual ~cEndCheckSwing() {}
+    // Identifies this marker in the authored animation data.
+    virtual const char* GetName() { return "cEndCheckSwing"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Selects this marker's notification during playback.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0xD76C1AC5, MARKER_KIND = 5 };
+};
+
+// Marks the action when a pitch hits the batter.
+class cHitByPitch : public cAnimationMarker {
+public:
+    cHitByPitch();
+    // Uses the shared animation-event cleanup.
+    virtual ~cHitByPitch() {}
+    // Identifies this marker in the authored animation data.
+    virtual const char* GetName() { return "cHitByPitch"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    // Selects this marker's notification during playback.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0x6EC29540, MARKER_KIND = 15 };
+    int mHitWhere;
+};
+
 #endif
