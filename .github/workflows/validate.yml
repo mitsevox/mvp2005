@@ -118,8 +118,13 @@ jobs:
         # PARAMETER 3: the build command. It must fail unless the complete executable matches the
         # original, and it must write objdiff's report for this target to build/<target id>/report.json.
         # all_source also compiles every unit's source; build.ninja is at the root (one target).
+        # site-report.json is the copy the site checks and publishes: the same report with each
+        # function named by objdiff's demangled name without its parameters (cBatter::Update, not
+        # Update__7cBatterFf), keeping them only for overloads (tools/site_names.py). Its measures
+        # are unchanged, and the constants check reads report.json.
         run: |
           ninja all_source progress "build/$TARGET_ID/report.json"
+          python3 tools/site_names.py "build/$TARGET_ID/report.json" "build/$TARGET_ID/site-report.json"
           echo "measured-at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - name: Check the report
         # Every event: the report converts into the site's contract and passes its checks with the
@@ -127,7 +132,7 @@ jobs:
         uses: mitsevox/mitsevox.github.io/.github/actions/check-report@main
         with:
           target: ${{ matrix.target }}
-          report: build/${{ matrix.target }}/report.json
+          report: build/${{ matrix.target }}/site-report.json
       - name: Check exact functions' constants
         # dtk-template projects. The report pairs a relocation without comparing where it lands, so a
         # function can load a wrong constant, or two values in swapped order, and still count as
@@ -150,7 +155,7 @@ jobs:
         uses: mitsevox/mitsevox.github.io/.github/actions/publish@main
         with:
           target: ${{ matrix.target }}
-          report: build/${{ matrix.target }}/report.json
+          report: build/${{ matrix.target }}/site-report.json
           tools: ${{ steps.tools.outputs.lines }}
           measured-at: ${{ steps.measure.outputs.measured-at }}
           # PARAMETER 4: the repository variable and the `publish` environment's secret that hold
