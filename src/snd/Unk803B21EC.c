@@ -2,6 +2,29 @@
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
+#include "snd/sndstream.h"
+
+// Carries the last audible sample into the output tails before releasing a voice.
+extern "C" void MIX_stop(int index) {
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+    int i;
+    for (i = 0; i < lbl_80625448; ++i) {
+        lbl_806AA2D4.wetHistory[i] += voice->previousWetGain[i] * voice->lastSample;
+    }
+    for (i = 0; i < lbl_806AA2D4.channels; ++i) {
+        lbl_806AA2D4.dryHistory[i] += voice->previousDryGain[i] * voice->lastSample;
+    }
+    do {
+        SNDFILTERLINK *link = voice->filter;
+        if (link->restore) {
+            link->restore(link);
+        }
+        SNDFILTERLINK *next = voice->filter->next;
+        SNDMEMI_free(voice->filter);
+        voice->filter = next;
+    } while (voice->filter);
+    voice->state = 0;
+}
 
 // Queues a new gain for one direct output channel.
 extern "C" void SNDMIX_setdrygain(int voice, int channel, float gain) {
@@ -34,6 +57,28 @@ extern "C" int MIX_getframe(int index) {
         return voice->getFrame(voice->unpack);
     }
     return -1;
+}
+
+// Updates the fixed-point source step, adding a resampler when needed.
+extern "C" void MIX_setpitch(int index, int pitch) {
+    SNDMIXVOICE *voice = &lbl_806AA2D4.voices[index];
+    int quality = 0;
+    if (pitch > 0x40000) {
+        pitch = 0x40000;
+    }
+    RSFSTATE *resample = voice->resample;
+    if (!resample) {
+        voice->resample = (RSFSTATE *)SNDMEMI_allocz(sizeof(RSFSTATE));
+        if (lbl_806AA2D4.resampleQuality > 49) {
+            quality = 1;
+        }
+        voice->resample->link.restore = 0;
+        voice->resample->link.priority = 160;
+        voice->resample->link.channels = 0;
+        SFILTER_rsfinit(voice->resample, sndgs.cputypes, quality);
+        SFILTER_add(&voice->filter, &voice->resample->link);
+    }
+    SFILTER_rsfsetpitch(voice->resample, pitch);
 }
 
 // Changes the playback time ratio when the voice has a stretch filter.

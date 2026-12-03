@@ -3,10 +3,10 @@
 
 // Registers MT unpackers for the two stream-format groups using the decoder.
 extern "C" void MIXI_initunpackmt() {
-    lbl_806AA2D4.unpackInit[15] = lbl_806AA2D4.unpackInit[12] = SFILTER_unpackmtfinit;
-    lbl_806AA2D4.unpackStateSize[15] = lbl_806AA2D4.unpackStateSize[12] = 0x2C;
-    lbl_806AA2D4.unpackInit[17] = lbl_806AA2D4.unpackInit[14] = SFILTER_unpackmtpfinit;
-    lbl_806AA2D4.unpackStateSize[17] = lbl_806AA2D4.unpackStateSize[14] = 0x3C;
-    lbl_806AA2D4.unpackInit[16] = lbl_806AA2D4.unpackInit[13] = SFILTER_unpackmtlfinit;
-    lbl_806AA2D4.unpackStateSize[16] = lbl_806AA2D4.unpackStateSize[13] = 0x30;
+    lbl_806AA2D4.unpackInit[9] = lbl_806AA2D4.unpackInit[6] = SFILTER_unpackmtfinit;
+    lbl_806AA2D4.unpackStateSize[9] = lbl_806AA2D4.unpackStateSize[6] = 0x2C;
+    lbl_806AA2D4.unpackInit[11] = lbl_806AA2D4.unpackInit[8] = SFILTER_unpackmtpfinit;
+    lbl_806AA2D4.unpackStateSize[11] = lbl_806AA2D4.unpackStateSize[8] = 0x3C;
+    lbl_806AA2D4.unpackInit[10] = lbl_806AA2D4.unpackInit[7] = SFILTER_unpackmtlfinit;
+    lbl_806AA2D4.unpackStateSize[10] = lbl_806AA2D4.unpackStateSize[7] = 0x30;
 }
