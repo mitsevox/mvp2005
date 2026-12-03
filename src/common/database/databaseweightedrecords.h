@@ -1,6 +1,8 @@
 #ifndef DATABASE_WEIGHTED_RECORDS_H
 #define DATABASE_WEIGHTED_RECORDS_H
 
+#include "common/database/databasepackedarray.h"
+
 class DatabaseBufferTransfer;
 class DatabaseSampleContext;
 
@@ -81,6 +83,8 @@ private:
 class DatabaseWeightBundle : public DatabaseWeightSelection {
 public:
     virtual ~DatabaseWeightBundle();
+    virtual void ResetIndex();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     int GetCompanionValue(int index);
     int SumStoredValues(int lastRow);
@@ -88,6 +92,23 @@ public:
 private:
     DatabaseWeightSet* mCompanion;
     int mStoredValues[6][5];
+};
+
+// In progress. Holds the indexed ID lists and their weighted selections.
+class DatabaseWeightCollection {
+public:
+    virtual ~DatabaseWeightCollection();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+    DatabaseIdList* GetIdList(int index);
+    DatabaseWeightSelection* GetWeightSelection(int index);
+
+private:
+    DatabaseLongIdList mPrimaryIds;
+    DatabaseShortIdList mSecondaryIds[12];
+    DatabaseWeightSelection mWeightSelections[5];
+    DatabaseWeightBundle mWeightBundle;
+    char mUnknown42C[0xC]; // Three retained words follow the embedded bundle.
 };
 
 #endif

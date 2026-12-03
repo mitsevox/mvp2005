@@ -853,6 +853,76 @@ int DatabaseWeightSet::GetId()
     return mId;
 }
 
+// Uses the primary ID list when the index is outside the secondary lists.
+DatabaseIdList* DatabaseWeightCollection::GetIdList(int index)
+{
+    switch (index) {
+    case 0:
+        return &mPrimaryIds;
+    case 1:
+        return &mSecondaryIds[0];
+    case 2:
+        return &mSecondaryIds[1];
+    case 3:
+        return &mSecondaryIds[2];
+    case 4:
+        return &mSecondaryIds[3];
+    case 5:
+        return &mSecondaryIds[4];
+    case 6:
+        return &mSecondaryIds[5];
+    case 7:
+        return &mSecondaryIds[6];
+    case 8:
+        return &mSecondaryIds[7];
+    case 9:
+        return &mSecondaryIds[8];
+    case 10:
+        return &mSecondaryIds[9];
+    case 11:
+        return &mSecondaryIds[10];
+    case 12:
+        return &mSecondaryIds[11];
+    default:
+        return &mPrimaryIds;
+    }
+}
+
+// Uses the first weighted selection when the index has no assigned selection.
+DatabaseWeightSelection* DatabaseWeightCollection::GetWeightSelection(int index)
+{
+    switch (index) {
+    case 0:
+        return &mWeightSelections[0];
+    case 1:
+        return &mWeightBundle;
+    case 2:
+        return &mWeightSelections[1];
+    case 3:
+        return &mWeightSelections[2];
+    case 4:
+        return &mWeightSelections[3];
+    case 5:
+        return &mWeightSelections[4];
+    default:
+        return &mWeightSelections[0];
+    }
+}
+
+// Resets the primary selection before resetting its companion.
+void DatabaseWeightBundle::ResetIndex()
+{
+    DatabaseWeightSelection::ResetIndex();
+    mCompanion->ResetIndex();
+}
+
+// Transfers the primary selection and then the companion through the same cursor.
+void DatabaseWeightBundle::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseWeightSelection::Transfer(cursor, transfer);
+    mCompanion->Transfer(cursor, transfer);
+}
+
 // Starts an unused sample definition with zero values and a zero tag.
 inline SampledRecordArray::Record::Record() : mTag(0)
 {
