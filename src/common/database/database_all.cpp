@@ -8,6 +8,8 @@
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 
+#include <string.h>
+
 // An explicit lookup omits the fallback record.
 int cDatabaseIndex::FindIndex(unsigned int key) const
 {
@@ -35,39 +37,41 @@ int cDatabaseIndex::FindIndexOrDefault(unsigned int key) const
 }
 
 extern "C" {
-unsigned int fn_80090A90(const DatabaseTableDescriptor* table, int value, int payload);
-unsigned int fn_800956B8(const DatabaseTableDescriptor* table, int value, int payload);
+unsigned int FindDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload);
+unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload);
 float fn_8007189C(cDatabaseIndex* index, int field, unsigned int row);
 }
+
+extern const char* lbl_80619308;
 
 // Finds the auxiliary key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyBySecondValue(int value) const
 {
-    return fn_800956B8(&mAuxiliaryTable, value, 1);
+    return FindAuxiliaryDatabaseKeyByValue(&mAuxiliaryTable, value, 1);
 }
 
 // Finds the auxiliary key with the given first payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyByFirstValue(int value) const
 {
-    return fn_800956B8(&mAuxiliaryTable, value, 0);
+    return FindAuxiliaryDatabaseKeyByValue(&mAuxiliaryTable, value, 0);
 }
 
 // Finds the extended key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindExtendedKeyBySecondValue(int value) const
 {
-    return fn_80090A90(&mExtendedTable, value, 1);
+    return FindDatabaseKeyByValue(&mExtendedTable, value, 1);
 }
 
 // Finds the lookup key with the given first payload value, or zero.
 unsigned int cDatabaseTableManager::FindLookupKeyByFirstValue(int value) const
 {
-    return fn_80090A90(&mKeyLookupTable, value, 0);
+    return FindDatabaseKeyByValue(&mKeyLookupTable, value, 0);
 }
 
 // Finds the lookup key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
 {
-    return fn_80090A90(&mKeyLookupTable, value, 1);
+    return FindDatabaseKeyByValue(&mKeyLookupTable, value, 1);
 }
 
 // Tests whether the descriptor's hash table contains the key.
@@ -478,6 +482,167 @@ int cDatabaseTableManager::ReadManagerIntByRow(int field, unsigned int row) cons
     return mManagerTable.mIndex->ReadInt(field, row);
 }
 
+extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
+
+extern "C" unsigned int fn_8052FC1C(const DatabasePayloadStore*, int forwarded, unsigned int row,
+                                    unsigned char field);
+extern "C" void fn_8052FC34(DatabasePayloadStore*, int forwarded, unsigned int row, unsigned char field,
+                            unsigned int value);
+extern "C" unsigned int fn_8052FDC8(const DatabasePayloadStore*, int forwarded);
+extern "C" void fn_8052FDD8(DatabasePayloadStore*, int forwarded, int enabled);
+extern "C" unsigned int fn_8052FDFC(const DatabasePayloadStore*, int forwarded);
+extern "C" unsigned int fn_8052FE0C(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" unsigned int fn_8052FE20(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" int fn_8052FE34(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" int fn_8052FE48(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" unsigned int fn_8052FE5C(const DatabasePayloadStore*, int forwarded, unsigned int entry);
+extern "C" void fn_8052FE70(DatabasePayloadStore*, int forwarded);
+extern "C" void fn_8052FE94(DatabasePayloadStore*, int forwarded, unsigned int first, unsigned int second,
+                            int third, unsigned int fifth, int fourth);
+
+// Returns zero until the payload table has a hash state.
+unsigned int cDatabaseTableManager::CountPayloadRows() const
+{
+    if (!fn_800A883C(&mPayloadTable))
+        return 0;
+    return fn_800A883C(&mPayloadTable)->GetCount();
+}
+
+// Reads the key at the supplied row of the payload table.
+unsigned int cDatabaseTableManager::GetPayloadRowKey(int row) const
+{
+    return fn_80071784(mPayloadTable.mIndex, row);
+}
+
+// Reads an integer field of the payload index using the fallback row on a miss.
+int cDatabaseTableManager::ReadPayloadIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field of the payload index using the fallback row on a miss.
+void cDatabaseTableManager::WritePayloadIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads an integer field of the secondary payload index using the fallback row on a miss.
+int cDatabaseTableManager::ReadSecondaryPayloadIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mSecondaryPayloadIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field of the secondary payload index using the fallback row on a miss.
+void cDatabaseTableManager::WriteSecondaryPayloadIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mSecondaryPayloadIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads an integer field of the payload index at the supplied row.
+int cDatabaseTableManager::ReadPayloadIntByRow(int field, unsigned int row) const
+{
+    return mPayloadTable.mIndex->ReadInt(field, row);
+}
+
+// Writes an integer field of the payload index at the supplied row.
+void cDatabaseTableManager::WritePayloadIntByRow(int field, unsigned int row, int value)
+{
+    mPayloadTable.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the word selected by row and field.
+unsigned int cDatabaseTableManager::ReadPayloadRowWord(int forwarded, unsigned int row,
+                                                       unsigned char field) const
+{
+    return fn_8052FC1C(mPayloadStore, forwarded, row, field);
+}
+
+// Writes the word selected by row and field.
+void cDatabaseTableManager::WritePayloadRowWord(int forwarded, unsigned int row, unsigned char field,
+                                                unsigned int value)
+{
+    fn_8052FC34(mPayloadStore, forwarded, row, field, value);
+}
+
+// Returns the high flag from the packed payload status word.
+unsigned int cDatabaseTableManager::GetPayloadHighFlag(int forwarded) const
+{
+    return fn_8052FDC8(mPayloadStore, forwarded);
+}
+
+// Sets the high flag from the supplied nonzero test.
+void cDatabaseTableManager::SetPayloadHighFlag(int forwarded, int enabled)
+{
+    fn_8052FDD8(mPayloadStore, forwarded, enabled);
+}
+
+// Reads the active entry count from the packed payload status word.
+unsigned int cDatabaseTableManager::CountPayloadEntries(int forwarded) const
+{
+    return fn_8052FDFC(mPayloadStore, forwarded);
+}
+
+// Reads the first stored word at the supplied entry index.
+unsigned int cDatabaseTableManager::GetPayloadEntryFirstWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE0C(mPayloadStore, forwarded, entry);
+}
+
+// Reads the second stored word at the supplied entry index.
+unsigned int cDatabaseTableManager::GetPayloadEntrySecondWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE20(mPayloadStore, forwarded, entry);
+}
+
+// Reads the third stored word as a signed value.
+int cDatabaseTableManager::GetPayloadEntryThirdWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE34(mPayloadStore, forwarded, entry);
+}
+
+// Reads the fourth stored word as a signed value.
+int cDatabaseTableManager::GetPayloadEntryFourthWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE48(mPayloadStore, forwarded, entry);
+}
+
+// Reads the fifth stored word at the supplied entry index.
+unsigned int cDatabaseTableManager::GetPayloadEntryFifthWord(int forwarded, unsigned int entry) const
+{
+    return fn_8052FE5C(mPayloadStore, forwarded, entry);
+}
+
+// Resets the entry count and reinitializes the entry fields.
+void cDatabaseTableManager::ResetPayloadEntries(int forwarded)
+{
+    fn_8052FE70(mPayloadStore, forwarded);
+}
+
+// Appends an entry while the payload has spare capacity.
+void cDatabaseTableManager::AppendPayloadEntry(int forwarded, unsigned int first, unsigned int second,
+                                               int third, unsigned int fifth, int fourth)
+{
+    fn_8052FE94(mPayloadStore, forwarded, first, second, third, fifth, fourth);
+}
+
+// Reads an integer field of the lookup tail index using the fallback row on a miss.
+int cDatabaseTableManager::ReadLookupTailIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mLookupTailIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field of the lookup tail index using the fallback row on a miss.
+void cDatabaseTableManager::WriteLookupTailIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mLookupTailIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
 // Hashes the string assembled by the qualified table-key caller.
 unsigned int HashQualifiedTableKey(const char* text, int length)
 {
@@ -550,8 +715,6 @@ unsigned int cDatabaseTableManager::CountTable4Rows() const
         return 0;
     return fn_800A883C(&mTable4)->GetCount();
 }
-
-extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
 
 // Use the same table selector as CountRows.
 unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
@@ -800,6 +963,184 @@ const DatabaseCompactIndexRow* DatabaseCompactRowIndex::GetRow(unsigned int row)
 DatabaseCompactIndexRow& DatabaseCompactIndexRow::CopyFrom(const DatabaseCompactIndexRow& other)
 {
     MEM_copy(this, &other, sizeof(*this));
+    return *this;
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseAuxiliaryMainRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseAuxiliaryTailRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseAuxiliaryPairRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseAuxiliaryGroupRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseExtendedMainRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseExtendedSideRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears an allocated row without changing the index.
+void DatabaseRow28Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Supplies the native zero default for the maximum field bound.
+int DatabaseRow28Index::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Supplies the native zero default for the minimum field bound.
+int DatabaseRow28Index::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Reads the stored word or flag and returns zero for an unsupported field or row.
+int DatabaseRow28Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            value = mRows[row].mWord;
+            break;
+        case 1:
+            value = mRows[row].mFlag;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies one of the two supported text fields from an allocated row.
+char* DatabaseRow28Index::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// Stores a bounded string, measuring its length only when the caller passes zero.
+void DatabaseRow28Index::WriteText(int field, unsigned int row, const char* source, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+    if (length == 0)
+        length = strlen(source);
+    switch (field) {
+    case 0: {
+        int count = length;
+        if (count > 10)
+            count = 10;
+        strncpy(mRows[row].mFirstText, source, count);
+        mRows[row].mFirstText[count] = 0;
+        break;
+    }
+    case 1: {
+        int count = length;
+        if (count > 13)
+            count = 13;
+        strncpy(mRows[row].mSecondText, source, count);
+        mRows[row].mSecondText[count] = 0;
+        break;
+    }
+    }
+}
+
+// Returns the empty default text in the caller’s output buffer.
+char* DatabaseExtendedSideRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// The extended side index supplies a no-op text write hook.
+void DatabaseExtendedSideRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Finds the first key whose selected payload equals the requested value.
+extern "C" unsigned int FindDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload)
+{
+    int second;
+    int first;
+    const int* selected = &second;
+    unsigned int count = table->mState->GetCount();
+    unsigned int key = 0;
+    if (payload == 0)
+        selected = &first;
+    for (unsigned int i = 0; i < count; ++i) {
+        table->mState->GetValues(first, second, i);
+        if (*selected == value) {
+            key = table->mState->GetKeyAt(i);
+            break;
+        }
+    }
+    return key;
+}
+
+// Searches the auxiliary index with the shared reverse lookup.
+extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload)
+{
+    return FindDatabaseKeyByValue(table, value, payload);
+}
+
+// Clears the inline byte array without touching the leading words.
+void DatabaseRecordBuffer::ClearBytes()
+{
+    for (int i = 0; i < sizeof(mBytes); ++i)
+        mBytes[i] = 0;
+}
+
+// Copies the six record words and the byte array, leaving the word at +0x18 alone.
+DatabaseRecordBuffer& DatabaseRecordBuffer::CopyFrom(const DatabaseRecordBuffer& other)
+{
+    mKey = other.mKey;
+    mCachedValue = other.mCachedValue;
+    mUnknown08 = other.mUnknown08;
+    mUnknown0C = other.mUnknown0C;
+    mUnknown10 = other.mUnknown10;
+    mUnknown14 = other.mUnknown14;
+    MEM_copy(mBytes, other.mBytes, sizeof(mBytes));
     return *this;
 }
 
@@ -1424,4 +1765,203 @@ DatabaseCompactRow* cDatabaseTableManager::GetCompactRow(unsigned int row) const
 void cDatabaseTableManager::ClearCompactRows()
 {
     fn_8052DE9C(mCompactRows);
+}
+
+extern "C" {
+int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
+unsigned int fn_8053CA58(const DatabaseIndexedRow* row);
+unsigned int fn_8053CA8C(const DatabaseIndexedRow* row, unsigned int position);
+unsigned int fn_8053CAD4(const DatabaseIndexedRow* row, unsigned int position);
+unsigned int fn_8053CAE0(const DatabaseIndexedRow* row);
+void fn_8053CB1C(DatabaseIndexedRow* row, unsigned int word);
+void fn_8053CB94(DatabaseIndexedRow* row, unsigned int word, unsigned int position);
+void fn_8053CBF8(DatabaseIndexedRow* row);
+void fn_8053ACB8(DatabaseIndexedRow* row, unsigned int word);
+int fn_8053CC28(const DatabaseIndexedRow* row, unsigned int word);
+int fn_8007E814(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
+int fn_8007EB14(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
+int fn_8007EE14(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
+int fn_8007F114(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
+unsigned int fn_8053B210(const DatabaseIndexedRow* row, unsigned int word);
+void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
+void fn_805A196C(DatabaseIndexedRowStore* rows, int index, int keepPairs);
+int fn_8053B824(DatabaseIndexedRow* row, unsigned int word);
+void fn_8053B85C(DatabaseIndexedRow* row, unsigned int word);
+unsigned int fn_8053B8C0(const DatabaseIndexedRow* row);
+void fn_8053B6A4(DatabaseIndexedRow* row);
+int fn_8053B900(const DatabaseIndexedRow* row, unsigned int word);
+int fn_8053B934(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord);
+void fn_8053B980(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
+unsigned int fn_8053BA1C(const DatabaseIndexedRow* row, unsigned int group);
+void fn_8059AB5C(DatabaseScalarStore* store, int field, unsigned int word);
+unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
+}
+
+// The callers supply a key that resolves to an existing row.
+inline DatabaseIndexedRow* DatabaseIndexedRowStore::GetRow(unsigned int key) const
+{
+    int index = fn_805A19C8(this, key);
+    return mRows + index;
+}
+
+// Counts the occupied entries in the five-slot sequence.
+unsigned int cDatabaseTableManager::CountIndexedRowSequence(unsigned int key) const
+{
+    return fn_8053CA58(mIndexedRows->GetRow(key));
+}
+
+// Reads the word selected by a sequence position, or zero for an unused slot.
+unsigned int cDatabaseTableManager::GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const
+{
+    return fn_8053CA8C(mIndexedRows->GetRow(key), position);
+}
+
+// Reads a sequence entry's stored byte index.
+unsigned char cDatabaseTableManager::GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const
+{
+    return static_cast<unsigned char>(fn_8053CAD4(mIndexedRows->GetRow(key), position));
+}
+
+// Reads the word at the current sequence position, or zero when it is absent.
+unsigned int cDatabaseTableManager::GetIndexedRowCurrentWord(unsigned int key) const
+{
+    return fn_8053CAE0(mIndexedRows->GetRow(key));
+}
+
+// Appends a word's index to the first unused sequence slot.
+void cDatabaseTableManager::AppendIndexedRowSequenceWord(unsigned int key, unsigned int word)
+{
+    fn_8053CB1C(mIndexedRows->GetRow(key), word);
+}
+
+// Stores a word's index at the given position, using the empty marker for a zero word.
+void cDatabaseTableManager::SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position)
+{
+    fn_8053CB94(mIndexedRows->GetRow(key), word, position);
+}
+
+// Advances the sequence cursor and wraps at the stored count.
+void cDatabaseTableManager::AdvanceIndexedRowSequence(unsigned int key)
+{
+    fn_8053CBF8(mIndexedRows->GetRow(key));
+}
+
+// Moves the sequence cursor to the first occurrence of the requested word.
+void cDatabaseTableManager::SelectIndexedRowSequenceWord(unsigned int key, unsigned int word)
+{
+    fn_8053ACB8(mIndexedRows->GetRow(key), word);
+}
+
+// Tests whether the sequence contains the requested word.
+bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const
+{
+    return fn_8053CC28(mIndexedRows->GetRow(key), word) != -1;
+}
+
+// Tests whether the first list contains the requested word.
+int cDatabaseTableManager::HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const
+{
+    int position;
+    return fn_8007E814(this, key, word, &position);
+}
+
+// Tests whether the second list contains the requested word.
+int cDatabaseTableManager::HasIndexedRowSecondListWord(unsigned int key, unsigned int word) const
+{
+    int position;
+    return fn_8007EB14(this, key, word, &position);
+}
+
+// Tests whether the third list contains the requested word.
+int cDatabaseTableManager::HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const
+{
+    int position;
+    return fn_8007EE14(this, key, word, &position);
+}
+
+// Tests whether the fourth list contains the requested word.
+int cDatabaseTableManager::HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const
+{
+    int position;
+    return fn_8007F114(this, key, word, &position);
+}
+
+// Tests whether the row's backing array contains the requested word.
+bool cDatabaseTableManager::HasIndexedRowWord(unsigned int word, unsigned int key) const
+{
+    return static_cast<unsigned char>(fn_8053B210(mIndexedRows->GetRow(key), word)) != 0xFF;
+}
+
+// Removes a word from the backing array and its associated lists.
+void cDatabaseTableManager::RemoveIndexedRowWord(unsigned int key, unsigned int word)
+{
+    fn_8053B450(mIndexedRows->GetRow(key), word);
+}
+
+// Resets the indexed row and optionally preserves its two pair groups.
+void cDatabaseTableManager::ResetIndexedRow(unsigned int key, int keepPairs)
+{
+    DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    fn_805A196C(rows, index, keepPairs);
+}
+
+// Appends a word to the first empty tail slot and reports whether it fit.
+int cDatabaseTableManager::AppendIndexedRowTailWord(unsigned int key, unsigned int word)
+{
+    return fn_8053B824(mIndexedRows->GetRow(key), word);
+}
+
+// Removes a matching tail word and closes the gap.
+void cDatabaseTableManager::RemoveIndexedRowTailWord(unsigned int key, unsigned int word)
+{
+    fn_8053B85C(mIndexedRows->GetRow(key), word);
+}
+
+// Counts the occupied words at the front of the tail list.
+unsigned int cDatabaseTableManager::CountIndexedRowTailWords(unsigned int key) const
+{
+    return fn_8053B8C0(mIndexedRows->GetRow(key));
+}
+
+// Clears the three tail words.
+void cDatabaseTableManager::ClearIndexedRowTailWords(unsigned int key)
+{
+    fn_8053B6A4(mIndexedRows->GetRow(key));
+}
+
+// Tests whether the fixed tail contains the requested word.
+int cDatabaseTableManager::HasIndexedRowTailWord(unsigned int key, unsigned int word) const
+{
+    return fn_8053B900(mIndexedRows->GetRow(key), word);
+}
+
+// Appends two words to one group of pairs and reports whether they fit.
+int cDatabaseTableManager::AppendIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord, unsigned int secondWord)
+{
+    return fn_8053B934(mIndexedRows->GetRow(key), group, firstWord, secondWord);
+}
+
+// Removes a pair by its first word and compacts the selected group.
+void cDatabaseTableManager::RemoveIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord)
+{
+    fn_8053B980(mIndexedRows->GetRow(key), group, firstWord);
+}
+
+// Counts leading occupied pairs, up to two per group.
+unsigned int cDatabaseTableManager::CountIndexedRowPairs(unsigned int key, unsigned int group) const
+{
+    return fn_8053BA1C(mIndexedRows->GetRow(key), group);
+}
+
+// Writes the stored scalar for its supported field selector.
+void cDatabaseTableManager::SetStoredScalar(int field, unsigned int word)
+{
+    fn_8059AB5C(mScalarStore, field, word);
+}
+
+// Reads the stored scalar, or zero for an unsupported field selector.
+unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
+{
+    return fn_8059AB6C(mScalarStore, field);
 }

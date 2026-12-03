@@ -2,6 +2,7 @@
 #define REALCORE_REALFILE_STREAM_H
 
 #include "stream_chunk.h"
+#include "stream_overhead.h"
 
 #include "filesys.h"
 #include "realcore/realsystem/realsystem.h"
@@ -78,7 +79,6 @@ struct STREAMHEADERtag {
 };
 
 extern "C" {
-int STREAM_overhead(int requests, int filters, int taps);
 void STREAM_setfilter(int handle, int index, int mask, int tag, int tap);
 void STREAM_destroy(int handle);
 void STREAM_setpriority(int handle, int priority, int greedyPriority);

@@ -304,6 +304,7 @@ int SNDSTRM_status(int sndstreamhandle, SNDSTREAMSTATUS *psss);
 int SNDSTRM_requeststatus(int sndrequesthandle, SNDREQUESTSTATUS *psrs);
 int SNDSTRM_setazimuth(int sndStrmHandle, Snd::Channel sourceChannel, float azimuth);
 int SNDSTRM_setvol(int sndStrmHandle, Snd::Channel sourceChannel, float volume);
+int SNDSTRM_highpass(int sndstreamhandle, int cutoff);
 int SNDSTRM_pitchmult(int sndstreamhandle, int pitchmult);
 int SNDSTRM_timemult(int sndstreamhandle, int timemult);
 int SNDSTRM_destroy(int sndstreamhandle);
