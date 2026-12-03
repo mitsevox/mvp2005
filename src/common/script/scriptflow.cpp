@@ -27,6 +27,24 @@ cScript* cScript::Find(unsigned int name)
     return (cScript*)cTunablesList::Get()->Find(0x916112DD, name, 0);
 }
 
+// Provides the commands assigned to an actor track.
+cScriptTrackSequence* cScript::GetActorTrackSequence(int track)
+{
+    return &mActorTracks[track].mSequence;
+}
+
+// Provides the activation setting for an actor track.
+int cScript::GetActorTrackEnabled(int track)
+{
+    return mActorTracks[track].mEnabled;
+}
+
+// Provides the configured actor selection for the track.
+int cScript::GetActorTrackSelector(int track)
+{
+    return mActorTracks[track].mActorSelector;
+}
+
 // Starts with no subroutine queued by this command.
 cGosub::cGosub() : cScriptCommand(0xF4115D88)
 {

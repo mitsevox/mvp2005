@@ -2,8 +2,9 @@
 #define SCRIPT_FLOW_H
 
 #include "scriptcommand.h"
+#include "scriptcommandcontext.h"
 
-// In progress. The constructor's payload within the observed 0x160-byte record is opaque.
+// In progress. The payload preceding the actor tracks is opaque.
 class cScript : public cTunables {
 public:
     cScript();
@@ -15,9 +16,19 @@ public:
     virtual void Slot8();
 
     static cScript* Find(unsigned int name);
+    cScriptTrackSequence* GetActorTrackSequence(int track);
+    int GetActorTrackEnabled(int track);
+    int GetActorTrackSelector(int track);
 
 private:
-    unsigned char mRecordData[0x15C]; // 0x04: authored command lists and track settings
+    struct ActorTrack {
+        int mEnabled;
+        int mActorSelector;
+        cScriptTrackSequence mSequence;
+    };
+
+    unsigned char mRecordData[0x24]; // 0x04: data preceding the actor tracks
+    ActorTrack mActorTracks[13];    // 0x28: one record per actor track
 };
 
 // Queues a named script as a subroutine.
