@@ -261,7 +261,7 @@ public:
     cBallActor* GetBall();
     bool IsUnk1COne();
     void RefreshPitcher(int side, bool update);
-    void Unk8023262C(int side, cPlayer* incoming, cPlayer* outgoing);
+    void OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer* outgoing);
     COORD3 GetPitchDirection();
     bool AllowsPitchLocation(const COORD2*);
     void PrepareCPUPitch();

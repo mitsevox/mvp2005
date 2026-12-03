@@ -284,7 +284,6 @@ symbol	GetUnk430__10cPitcherAI	0x8022F168
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
 symbol	IsUnk1COne__15cPitcherAIState	0x802324EC
-symbol	Unk8023262C__15cPitcherAIStateiP7cPlayerT2	0x8023262C
 symbol	Unk80233444__15cPitcherAIState	0x80233444
 symbol	Unk802349E8__15cPitcherAIState	0x802349E8
 symbol	Unk80234E44__10cPitcherAI	0x80234E44

@@ -278,6 +278,9 @@ public:
     int mInt50;             // 0x50 unknown use: 0 after Reset
 };
 
+// Restores pitching counters from the roster's current game state.
+extern "C" void fn_802531FC(cPlayerPitcher* pitcher);
+
 class cRunnerWatch;
 
 // One runner a player watches: the batter-runner or a runner on base, and the base it is

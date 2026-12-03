@@ -116,6 +116,9 @@ struct cSceneUnk6F8 {
     cSceneRoster* mRoster;      // 0x014 both teams and shared game state
 };
 
+// Reads the saved roster entry's status. An unavailable player returns 2.
+extern "C" int fn_80097148(cSceneTeam* team, unsigned int index);
+
 // An entry in the scene's pool of balls, allocated together at scene setup.
 struct cSceneBallSlot {
     int mState;
