@@ -5,6 +5,48 @@ struct SNDFILTERDEF;
 struct ARQRequest;
 struct _AXVPB;
 
+// In progress. SDK AXVPB view used for the voice context, slot index and current address.
+struct SNDDRVAXCURSOR {
+    unsigned char pad00[0x14]; // SDK-owned voice state before its callback context.
+    unsigned long userContext;
+    unsigned long index;
+    unsigned char pad1C[0x196]; // SDK-owned voice state before its current sample address.
+    unsigned short currentAddressHi;
+    unsigned short currentAddressLo;
+};
+
+// In progress. The DSP mixer retains the voice's pending gain and state updates.
+struct SNDDRVMIXCHANNEL {
+    _AXVPB *voice;
+    unsigned int pending;
+    int volume;
+    unsigned int unk0C;
+    unsigned int unk10;
+    unsigned char pad14[0x1C]; // Mixer state before the current volume.
+    unsigned short currentVolume;
+    unsigned short pendingVolume;
+    unsigned short left;
+    unsigned short newLeft;
+    unsigned short right;
+    unsigned short newRight;
+    unsigned short surround;
+    unsigned short newSurround;
+    unsigned short auxALeft;
+    unsigned short newAuxALeft;
+    unsigned short auxARight;
+    unsigned short newAuxARight;
+    unsigned short auxASurround;
+    unsigned short newAuxASurround;
+    unsigned short auxBLeft;
+    unsigned short newAuxBLeft;
+    unsigned short auxBRight;
+    unsigned short newAuxBRight;
+    unsigned short auxBSurround;
+    unsigned short newAuxBSurround;
+};
+
+void SNDDRV_DSPMixerReleaseChannel(_AXVPB *voice);
+
 // In progress. Driver-owned DSP voice state with an address in the format's DSP units.
 struct SNDDRVAXVOICE {
     unsigned char pad00[0x18]; // Voice state before the sample start address.

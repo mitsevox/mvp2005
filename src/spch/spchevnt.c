@@ -2,7 +2,6 @@
 #include "spch.h"
 
 extern VoxEvent *fn_80391C20(VoxData *data, int event);
-extern void fn_80392BC0(void *memory);
 int iSPCH_ChooseEvent(unsigned int channel);
 int SPCH_Choose(unsigned int channel);
 
@@ -120,7 +119,7 @@ void iSPCH_ClearEvent(int slot) {
         SPCHQueuedEvent *event = &lbl_8069B80C.events[slot];
         unsigned int channel;
         if (event->parameters) {
-            fn_80392BC0(event->parameters);
+            iSPCH_MemFree(event->parameters);
             event->parameters = 0;
         }
         event->active = 0;

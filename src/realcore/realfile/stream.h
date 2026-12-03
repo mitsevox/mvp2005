@@ -1,6 +1,8 @@
 #ifndef REALCORE_REALFILE_STREAM_H
 #define REALCORE_REALFILE_STREAM_H
 
+#include "stream_chunk.h"
+
 #include "filesys.h"
 #include "realcore/realsystem/realsystem.h"
 
@@ -73,12 +75,6 @@ struct STREAMHEADERtag {
     FILEOP operation;
     int requestedBytes;
     int maxReadBytes;
-};
-
-// In progress. On-disc chunk fields are stored in little-endian byte order.
-struct STREAMCHUNKHDR {
-    unsigned char tag[4];
-    unsigned char size[4];
 };
 
 extern "C" {

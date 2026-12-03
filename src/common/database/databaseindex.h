@@ -3,12 +3,18 @@
 
 class cHashTable;
 
-// In progress. The two lookup routines establish the hash table and fallback key.
+// In progress. The index uses the descriptor's lookup table and dispatches typed row access.
 class cDatabaseIndex {
 public:
     virtual ~cDatabaseIndex();
     // Resets an allocated row without removing its lookup key.
     virtual void ClearRow(unsigned int row) = 0;
+    virtual int GetFieldMaximum(int field) = 0;
+    virtual int GetFieldMinimum(int field) = 0;
+    virtual int ReadInt(int field, unsigned int row) = 0;
+    virtual char* ReadText(int field, unsigned int row, char* output) = 0;
+    virtual float ReadFloat(int field, unsigned int row) = 0;
+    virtual void WriteInt(int field, unsigned int row, int value) = 0;
 
     int FindIndex(unsigned int key) const;
     int FindIndexOrDefault(unsigned int key) const;

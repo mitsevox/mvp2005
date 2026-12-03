@@ -11,6 +11,9 @@ struct DatabaseTableDescriptor {
     cHashTable* mState;
     const void* mDispatchTable;
     cDatabaseIndex* mIndex;
+
+    bool HasKey(unsigned int key) const;
+    int FindFirstValue(unsigned int key) const;
 };
 
 extern "C" cHashTable* fn_800A883C(const DatabaseTableDescriptor* descriptor);
@@ -30,6 +33,45 @@ public:
     bool HasAuxiliaryKey(unsigned int key) const;
     bool HasExtendedKey(unsigned int key) const;
     int FindExtendedRowOrDefault(unsigned int key) const;
+
+    unsigned int FindAuxiliaryKeyBySecondValue(int value) const;
+    unsigned int FindAuxiliaryKeyByFirstValue(int value) const;
+    unsigned int FindExtendedKeyBySecondValue(int value) const;
+    unsigned int FindLookupKeyByFirstValue(int value) const;
+    unsigned int FindLookupKeyBySecondValue(int value) const;
+    float GetAuxiliaryNormalizedFieldByKey(int field, unsigned int key) const;
+    float GetAuxiliaryNormalizedFieldByRow(int field, unsigned int row) const;
+    int GetAuxiliaryFieldMaximum(int field) const;
+    int GetAuxiliaryFieldMinimum(int field) const;
+    float GetExtendedNormalizedFieldByKey(int field, unsigned int key) const;
+    float GetExtendedNormalizedFieldByRow(int field, unsigned int row) const;
+    int GetExtendedFieldMaximum(int field) const;
+    int GetExtendedFieldMinimum(int field) const;
+    int ReadAuxiliaryIntByKey(int field, unsigned int key) const;
+    char* ReadAuxiliaryTextByKey(int field, unsigned int key, char* output) const;
+    void WriteAuxiliaryIntByKey(int field, unsigned int key, int value);
+    float ReadAuxiliaryFloatByKey(int field, unsigned int key) const;
+    int ReadTable0IntByKey(int field, unsigned int key) const;
+    char* ReadTable0TextByKey(int field, unsigned int key, char* output) const;
+    void WriteTable0IntByKey(int field, unsigned int key, int value);
+    void WriteTable0IntByRow(int field, unsigned int row, int value);
+    int ReadTable1IntByKey(int field, unsigned int key) const;
+    char* ReadTable1TextByKey(int field, unsigned int key, char* output) const;
+    void WriteTable1IntByKey(int field, unsigned int key, int value);
+    void WriteTable1IntByRow(int field, unsigned int row, int value);
+    int ReadTable2IntByKey(int field, unsigned int key) const;
+    char* ReadTable2TextByKey(int field, unsigned int key, char* output) const;
+    void WriteTable2IntByKey(int field, unsigned int key, int value);
+    void WriteTable2IntByRow(int field, unsigned int row, int value);
+    int ReadTable3IntByKey(int field, unsigned int key) const;
+    char* ReadTable3TextByKey(int field, unsigned int key, char* output) const;
+    void WriteTable3IntByKey(int field, unsigned int key, int value);
+    void WriteTable3IntByRow(int field, unsigned int row, int value);
+    int ReadTable4IntByKey(int field, unsigned int key) const;
+    char* ReadTable4TextByKey(int field, unsigned int key, char* output) const;
+    void WriteTable4IntByKey(int field, unsigned int key, int value);
+    void WriteTable4IntByRow(int field, unsigned int row, int value);
+
     void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
     void SetRowLabel(unsigned int row, const unsigned short* text);
     DatabaseStoredRow* GetRow(unsigned int row) const;
@@ -39,6 +81,33 @@ public:
     void UpdateRowColumn(unsigned int row, int field, unsigned int value);
     void AccumulateRowCounters(unsigned int row, unsigned int amount);
     int SetRowStatusFlag(unsigned int row, int field);
+    int TrySetRowPrimaryFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowSecondaryFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowExtendedFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowTailFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowAuxiliaryFlag(unsigned int row, int field, int omitThreshold);
+    int GetRowPrimaryFlag(unsigned int row, int field) const;
+    int GetRowFlag60Bit8(unsigned int row, int field) const;
+    int GetRowSecondaryFlag(unsigned int row, int field) const;
+    int GetRowExtendedFlag(unsigned int row, int field) const;
+    int GetRowTailFlag(unsigned int row, int field) const;
+    unsigned int GetRowPrimaryFlagThreshold(unsigned int row, int field) const;
+    unsigned int GetRowSecondaryFlagThreshold(unsigned int row, int field) const;
+    unsigned int GetRowExtendedFlagThreshold(unsigned int row, int field) const;
+    unsigned int CountRowPrimaryFlags(unsigned int row) const;
+    unsigned int CountRowSecondaryFlags(unsigned int row) const;
+    unsigned int CountRowExtendedFlags(unsigned int row) const;
+    unsigned int CountRowTailFlags(unsigned int row) const;
+    unsigned int GetRowSectionCount(unsigned int row, int section) const;
+    unsigned int GetRowSectionEntryHalfword(unsigned int row, int section, int index) const;
+    unsigned int GetRowSectionEntryWord(unsigned int row, int section, int index) const;
+    void SetRowBit(unsigned int row, unsigned int bit);
+    int TestRowBit(unsigned int row, unsigned int bit) const;
+    int GetSelectedStoredRow() const;
+    unsigned int IsStoredRowDirty(unsigned int row) const;
+    void ClearStoredRowDirty(unsigned int row);
+    void MarkStoredRowDirty(unsigned int row);
+    unsigned int GetStoredRowCount() const;
 
 private:
     unsigned int CountTable0Rows() const;
@@ -56,7 +125,9 @@ private:
 
     char mUnknown000[8]; // Unresolved leading fields before the row storage pointer.
     DatabaseStoredRows* mRows;
-    char mUnknown00C[0x60]; // Unresolved fields before the first counted table.
+    char mUnknown00C[0x40]; // Unresolved fields before the lookup descriptor.
+    DatabaseTableDescriptor mKeyLookupTable;
+    char mUnknown058[0x14]; // Unresolved fields before the first counted table.
     DatabaseTableDescriptor mTable0;
     char mUnknown078[0x14]; // Unresolved descriptor state.
     DatabaseTableDescriptor mManagerTable;

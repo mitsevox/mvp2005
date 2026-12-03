@@ -429,7 +429,7 @@ extern ResourcePoller* lbl_8061EAE4;
 extern ResourceTagStore* lbl_8061EA68;
 extern "C" float fn_801A0744(cScene* scene);
 extern "C" void fn_802B1D44(ResourceTagStore* store);
-extern "C" int fn_802B9250(const char* path, void* buffer, int length);
+extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length);
 extern const char lbl_805E02C0[];
 extern const int lbl_805E101C[2];
 extern cResourceMemoryPools* lbl_8061EAEC;
@@ -451,7 +451,7 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
                 size = limit;
             MEM_copy(out, (char*)image + offset, size);
         } else {
-            size = fn_802B9250(path, out, limit);
+            size = ReadResourceFileIntoBuffer(path, out, limit);
         }
         break;
     case 2:
@@ -465,7 +465,7 @@ int LoadResourceIntoBuffer(const char* path, void* out, int limit, int archive)
         }
         // Without an image, read directly into caller storage.
     case 3:
-        size = fn_802B9250(path, out, limit);
+        size = ReadResourceFileIntoBuffer(path, out, limit);
         break;
     }
     return size;
@@ -491,6 +491,26 @@ extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive)
         MEM_free(buffer);
         break;
     }
+}
+
+// Reads into the caller's fixed buffer and discards the result after a media error.
+extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length)
+{
+    int result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = FILE_loadat(path, buffer, length);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
 }
 
 // Check whether a resource file exists and discard the result after a media error.
@@ -907,6 +927,86 @@ extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int st
     cache->stamp = stamp;
 }
 
+extern "C" void fn_802BA310(ResourceArchiveCache* cache, const char* name);
+
+// Prepares an entry only when it is absent from the resource name index.
+void cAssetManager::PrimeArchiveRecord(const char* name, int load)
+{
+    int index;
+    int value;
+    unsigned int key = HashString(name, 0);
+    if (!mResourceIndex.FindValues(index, value, key) && load)
+        fn_802BA310(&mArchiveCache, name);
+}
+
+// Allocates the backing buffers for the archive's reusable load groups.
+void cAssetManager::AllocateArchiveBuffers()
+{
+    AllocateResourceLoadGroupBuffers(&mArchiveCache);
+}
+
+// Releases the cached records and their backing buffers.
+void cAssetManager::ClearArchiveCache()
+{
+    ReleaseResourceArchiveCache(&mArchiveCache);
+}
+
+// Applies the current stamp to the archive and the group containing this entry.
+void cAssetManager::StampArchiveGroup(int entry, int stamp)
+{
+    SetResourceArchiveCacheStamp(&mArchiveCache, stamp);
+    FindResourceLoadGroup(&mArchiveCache, entry)->stamp = stamp;
+}
+
+struct ArchiveMemoryClass;
+extern "C" ArchiveMemoryClass* fn_8000E65C();
+extern "C" int fn_8000E6F0(ArchiveMemoryClass* holder);
+
+// Copies both buffers, allocating the backing storage for an empty record.
+void CopyArchiveRecordStorage(ResourceArchiveCache* cache, ResourceArchiveRecord* record,
+                              const void* data, int dataSize, const void* buffer, int bufferSize)
+{
+    if (IsResourceArchiveRecordEmpty(cache, record)) {
+        record->data = new ((cMemHeap*)fn_8000E6F0(fn_8000E65C())) char[dataSize];
+        record->buffer = new ((cMemHeap*)fn_8000E6F0(fn_8000E65C())) char[bufferSize];
+    }
+    memcpy(record->data, data, dataSize);
+    memcpy(record->buffer, buffer, bufferSize);
+}
+
+// Returns the first record whose two storage slots are available.
+ResourceArchiveRecord* FindFreeArchiveRecord(ResourceArchiveCache* cache)
+{
+    for (int index = 0; index < 132; ++index) {
+        ResourceArchiveRecord* record = &cache->records[index];
+        if (IsResourceArchiveRecordEmpty(cache, record))
+            return record;
+    }
+    return 0;
+}
+
+// Searches populated records for the archived entry name.
+ResourceArchiveRecord* FindArchiveRecordByEntryName(ResourceArchiveCache* cache, const char* name)
+{
+    for (int index = 0; index < 132; ++index) {
+        ResourceArchiveRecord* record = &cache->records[index];
+        if (!IsResourceArchiveRecordEmpty(cache, record)) {
+            int count = record->count;
+            int entry = 0;
+            if (entry < count) {
+                const char (*entryName)[5] = record->entryNames;
+                do {
+                    if (strcmp(*entryName, name) == 0)
+                        return record;
+                    ++entry;
+                    ++entryName;
+                } while (entry < count);
+            }
+        }
+    }
+    return 0;
+}
+
 // Creates the poller on the first request and retains it for subsequent requests.
 ResourcePoller* GetResourcePoller(cScene* scene)
 {
@@ -1286,7 +1386,21 @@ unsigned int PackOpaqueARGB(unsigned int red, unsigned int green, unsigned int b
     return (red << 16) | color | blue;
 }
 
-extern "C" void* fn_802C8484(const char* name, int size);
+extern int mb_default;
+
+// Allocates packed resource storage, falling back to the default memory class.
+extern "C" void* AllocatePackedResourceStorage(const char* name, int size)
+{
+    int heap = fn_8000E6F0(fn_8000E65C()) | 0x400;
+    void* storage = MEM_allocz(name, size, heap);
+    if (!storage)
+        storage = MEM_alloc(name, size, heap);
+    if (!storage)
+        storage = MEM_alloc(name, size, heap);
+    if (!storage)
+        storage = MEM_alloc(name, size, mb_default | 0x400);
+    return storage;
+}
 extern const char lbl_805E1884[];
 extern const char lbl_805E1898[];
 
@@ -1316,7 +1430,7 @@ void cPackedAssetBuffer::UnpackFirst(void* destination, int* size)
 // Reserve the larger packed block and reset its record state.
 void cPackedAssetBuffer::AllocateFirstBlock()
 {
-    mFirstPackedBlock = fn_802C8484(lbl_805E1884, 31000);
+    mFirstPackedBlock = AllocatePackedResourceStorage(lbl_805E1884, 31000);
     mUnknown08 = 0;
     mUnknown0C = 0;
 }
@@ -1324,7 +1438,7 @@ void cPackedAssetBuffer::AllocateFirstBlock()
 // Reserve the companion packed block and reset its record state.
 void cPackedAssetBuffer::AllocateSecondBlock()
 {
-    mSecondPackedBlock = fn_802C8484(lbl_805E1898, 4000);
+    mSecondPackedBlock = AllocatePackedResourceStorage(lbl_805E1898, 4000);
     mUnknown08 = 0;
     mUnknown0C = 0;
 }
