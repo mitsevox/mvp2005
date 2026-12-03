@@ -5357,9 +5357,6 @@ extern "C" unsigned int fn_8059B47C(const DatabaseStoredRow* record, int section
 extern "C" void fn_8059AE4C(DatabaseStoredRow* row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair);
 extern "C" unsigned int fn_8059FC90(const DatabaseStoredRow* row, int field);
 extern "C" void fn_8059AF50(DatabaseStoredRow* row, int section, int first, int second, int third);
-extern "C" int fn_8059B1EC(const DatabaseStoredRow* row, int section);
-extern "C" int fn_8059B158(const DatabaseStoredRow* row, int section);
-extern "C" void fn_8059B280(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue);
 extern "C" unsigned int fn_8059B308(const DatabaseStoredRow* row, int section, int index, int field);
 
 // Sets a flag in the first packed group when its threshold condition permits it.
@@ -5503,19 +5500,19 @@ void cDatabaseTableManager::AppendRowSectionEntry(unsigned int row, int section,
 // Returns the entry type selected by this section index.
 int cDatabaseTableManager::GetRowSectionType(unsigned int row, int section) const
 {
-    return fn_8059B1EC(mRows->GetRow(row), section);
+    return GetDatabaseStoredSectionType(mRows->GetRow(row), section);
 }
 
 // Returns the maximum number of entries for this section index.
 int cDatabaseTableManager::GetRowSectionCapacity(unsigned int row, int section) const
 {
-    return fn_8059B158(mRows->GetRow(row), section);
+    return GetDatabaseStoredSectionCapacity(mRows->GetRow(row), section);
 }
 
 // Copies the selected section entry text into the caller’s wide buffer.
 void cDatabaseTableManager::ReadRowSectionEntryText(unsigned int row, int section, int index, unsigned short* output, int forwardedValue) const
 {
-    fn_8059B280(mRows->GetRow(row), section, index, output, forwardedValue);
+    CopyDatabaseStoredRowSectionText(mRows->GetRow(row), section, index, output, forwardedValue);
 }
 
 // Reads a packed field from a stored row section entry.

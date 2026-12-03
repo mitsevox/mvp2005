@@ -114,6 +114,9 @@ extern "C" {
 void WriteDatabaseScalar(DatabaseScalarStore* store, int field, unsigned int word);
 unsigned int ReadDatabaseScalar(const DatabaseScalarStore* store, int field);
 void WriteDatabaseStoredRowLabel(DatabaseStoredRow* row, const unsigned short* text, unsigned int length);
+int GetDatabaseStoredSectionCapacity(const DatabaseStoredRow* row, int section);
+int GetDatabaseStoredSectionType(const DatabaseStoredRow* row, int section);
+void CopyDatabaseStoredRowSectionText(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue);
 unsigned int CountDatabaseStoredSectionEntries(const DatabaseStoredRow* row, int section);
 unsigned int ReadDatabaseStoredLabelWord(const DatabaseStoredRow* row, int field);
 void WriteDatabaseStoredLabelWord(DatabaseStoredRow* row, int field, unsigned int value);

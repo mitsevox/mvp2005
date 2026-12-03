@@ -2523,6 +2523,64 @@ extern "C" void ReplaceDatabaseStoredRowLabelAndWord(DatabaseStoredRow* row, con
     WriteDatabaseStoredLabelWord(row, 0, word);
 }
 
+// Returns the native entry limit for the selected section.
+extern "C" int GetDatabaseStoredSectionCapacity(const DatabaseStoredRow*, int section)
+{
+    switch (section) {
+    case 0: return 3;
+    case 1: return 3;
+    case 2: return 1;
+    case 3: return 1;
+    case 4: return 1;
+    case 5: return 1;
+    case 6: return 0;
+    case 7: return 0;
+    case 8: return 0;
+    case 9: return 0;
+    case 10: return 0;
+    }
+    return 0;
+}
+
+// Supplies a section type to the stored-entry reader.
+extern "C" int GetDatabaseStoredSectionType(const DatabaseStoredRow*, int section)
+{
+    switch (section) {
+    case 0: return 2;
+    case 1: return 1;
+    case 2: return 2;
+    case 3: return 1;
+    case 4: return 1;
+    case 5: return 1;
+    case 6: return 0;
+    case 7: return 0;
+    case 8: return 0;
+    case 9: return 0;
+    case 10: return 0;
+    }
+    return 0;
+}
+
+// Copies the selected section entry through the wide-text reader.
+extern "C" void CopyDatabaseStoredRowSectionText(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue)
+{
+    int start = 0;
+    switch (section) {
+    case 0: start = 0; break;
+    case 1: start = 0; break;
+    case 2: start = 3; break;
+    case 3: start = 3; break;
+    case 4: start = 4; break;
+    case 5: start = 5; break;
+    case 6: start = 0; break;
+    case 7: start = 0; break;
+    case 8: start = 0; break;
+    case 9: start = 0; break;
+    case 10: start = 0; break;
+    }
+    CopyDatabaseStoredSectionText(&row->mTextEntries[start + index], output, forwardedValue);
+}
+
 // Returns the count stored for the selected section.
 extern "C" unsigned int CountDatabaseStoredSectionEntries(const DatabaseStoredRow* row, int section)
 {
