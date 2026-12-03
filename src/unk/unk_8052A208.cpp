@@ -1153,6 +1153,11 @@ unsigned int DatabaseSecondaryPayloadRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// A compact row has no separate resources to release.
+DatabaseCompactRow::~DatabaseCompactRow()
+{
+}
+
 // Clears the row payload while keeping its dispatch table.
 void DatabaseCompactRow::Clear()
 {
@@ -1194,6 +1199,21 @@ void DatabaseCompactRows::Transfer(char*& cursor, DatabaseBufferTransfer& transf
     transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
     for (unsigned int row = 0; row < 32; ++row)
         mRows[row].Transfer(cursor, transfer);
+}
+
+extern "C" void fn_8052E10C(DatabaseCompactRow* row, int firstCode, unsigned int firstWord,
+                            unsigned int secondWord, unsigned int thirdWord, signed char secondCode,
+                            signed char thirdCode, signed char fourthCode, signed char fifthCode,
+                            int timing);
+
+// Splits the packed six-bit inputs before writing the compact row.
+extern "C" void WriteDatabaseCompactRowPackedCodes(DatabaseCompactRow* row, int firstCode, unsigned int firstWord,
+                                                   unsigned int secondWord, unsigned int thirdWord,
+                                                   unsigned int packedCodes, unsigned int fourthCode,
+                                                   unsigned int fifthCode, int timing)
+{
+    fn_8052E10C(row, firstCode, firstWord, secondWord, thirdWord, packedCodes & 63,
+                (packedCodes >> 6) & 63, fourthCode & 63, fifthCode & 63, timing);
 }
 
 // Returns the default upper bound for unexposed fields.
@@ -2635,14 +2655,36 @@ extern "C" unsigned int GetDatabasePayloadEntryFifthWord(const DatabasePayloadSt
     return store->GetRowArray()->mEntries[entry].mFifthWord;
 }
 
-extern "C" void fn_8052E5FC(DatabasePayloadRow* row);
-extern "C" void fn_8052E560(DatabasePayloadRow* row, unsigned int firstWord, unsigned int secondWord,
-                           int thirdWord, unsigned int fifthWord, int fourthWord);
+// Adds an entry only while the packed count leaves a free slot.
+extern "C" void AppendDatabasePayloadRowEntry(DatabasePayloadRow* row, unsigned int firstWord, unsigned int secondWord,
+                                             int thirdWord, unsigned int fifthWord, int fourthWord)
+{
+    if (row->mEntryCount < 25) {
+        row->mEntries[row->mEntryCount].mFirstWord = firstWord;
+        row->mEntries[row->mEntryCount].mSecondWord = secondWord;
+        row->mEntries[row->mEntryCount].mThirdWord = thirdWord;
+        row->mEntries[row->mEntryCount].mFourthWord = fourthWord;
+        row->mEntries[row->mEntryCount].mFifthWord = fifthWord;
+        ++row->mEntryCount;
+    }
+}
+
+// Clears the active count and initializes the entry list's default words.
+extern "C" void ResetDatabasePayloadRowEntries(DatabasePayloadRow* row)
+{
+    row->mEntryCount = 0;
+    for (unsigned int entry = 0; entry < 25; ++entry) {
+        row->mEntries[entry].mFirstWord = 0;
+        row->mEntries[entry].mSecondWord = 13;
+        row->mEntries[entry].mThirdWord = 0;
+        row->mEntries[row->mEntryCount].mFourthWord = 0;
+    }
+}
 
 // Resets the entry list at the backing row.
 extern "C" void ResetDatabasePayloadEntries(DatabasePayloadStore* store, int)
 {
-    fn_8052E5FC(store->GetRowArray());
+    ResetDatabasePayloadRowEntries(store->GetRowArray());
 }
 
 // Appends the supplied five words through the bounded row operation.
@@ -2650,7 +2692,7 @@ extern "C" void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int, uns
                                             unsigned int secondWord, int thirdWord, unsigned int fifthWord,
                                             int fourthWord)
 {
-    fn_8052E560(store->GetRowArray(), firstWord, secondWord, thirdWord, fifthWord, fourthWord);
+    AppendDatabasePayloadRowEntry(store->GetRowArray(), firstWord, secondWord, thirdWord, fifthWord, fourthWord);
 }
 
 
@@ -2661,7 +2703,7 @@ DatabasePayloadRow::DatabasePayloadRow()
     : mHighFlag(0), mEntryCount(0)
 {
     fn_8052E504(this);
-    fn_8052E5FC(this);
+    ResetDatabasePayloadRowEntries(this);
 }
 
 // Allocates the requested capacity and clears its contents through the row API.
@@ -2693,7 +2735,7 @@ void DatabasePayloadStore::ClearRow(unsigned int row)
 {
     if (row < mCapacity) {
         fn_8052E504(&mRows[row]);
-        fn_8052E5FC(&mRows[row]);
+        ResetDatabasePayloadRowEntries(&mRows[row]);
     }
 }
 
