@@ -1,10 +1,12 @@
 #include "unk/unk_8016FF40.h"
+
 #include "gamelib/gamelib.h"
-#include "realcore/realstd/ustr.h"
 #include "realcore/realmem.h"
-#include <string.h>
 #include "realcore/realstd/locale.h"
+#include "realcore/realstd/ustr.h"
 #include "unk/platformruntime.h"
+
+#include <string.h>
 
 // Returns the descriptor for a registered segment index.
 cEncodedRecord::Segment* cEncodedRecord::GetSegment(int index) const
