@@ -1,12 +1,17 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databasepackedarray.h"
+#include "common/database/databasepacking.h"
 #include "common/database/databasepairedrows.h"
+#include "common/database/databasetuningstorage.h"
 #include "common/database/databaserows.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/databaseweightedrecords.h"
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasedescriptorops.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
+#include "unk/calendar.h"
 
 #include <string.h>
 
@@ -14,6 +19,209 @@ extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
 extern const float lbl_80600CA0;
+
+// Clears the fourteen row values and their five associated floats.
+void DatabaseFloatGrid14By5::Clear()
+{
+    for (unsigned int row = 0; row < 14; ++row) {
+        mRowValues[row] = 0.0f;
+        for (unsigned int column = 0; column < 5; ++column)
+            mValues[row][column] = 0.0f;
+    }
+}
+
+// Clears the five groups of twenty-float rows.
+void DatabaseFloatGrid5By8By20::Clear()
+{
+    for (unsigned int group = 0; group < 5; ++group)
+        for (unsigned int row = 0; row < 8; ++row)
+            for (unsigned int column = 0; column < 20; ++column)
+                mValues[group][row][column] = 0.0f;
+}
+
+// Clears the twenty rows of three floats.
+void DatabaseFloatGrid20By3::Clear()
+{
+    for (unsigned int row = 0; row < 20; ++row)
+        for (unsigned int column = 0; column < 3; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears the twenty rows of five floats.
+void DatabaseFloatGrid20By5::Clear()
+{
+    for (unsigned int row = 0; row < 20; ++row)
+        for (unsigned int column = 0; column < 5; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears the twenty stored floats.
+void DatabaseFloatSeries20::Clear()
+{
+    for (unsigned int index = 0; index < 20; ++index)
+        mValues[index] = 0.0f;
+}
+
+// Clears the twenty pairs of floats.
+void DatabaseFloatGrid20By2::Clear()
+{
+    for (unsigned int row = 0; row < 20; ++row)
+        for (unsigned int column = 0; column < 2; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears each group of three two-by-two float planes.
+void DatabaseFloatGrid7By3By2By2::Clear()
+{
+    for (unsigned int group = 0; group < 7; ++group)
+        for (unsigned int plane = 0; plane < 3; ++plane)
+            for (unsigned int row = 0; row < 2; ++row)
+                for (unsigned int column = 0; column < 2; ++column)
+                    mValues[group][plane][row][column] = 0.0f;
+}
+
+// Clears each float and its three companion words.
+void DatabaseMixedRows15::Clear()
+{
+    for (unsigned int index = 0; index < 15; ++index) {
+        mRows[index].mWord0 = 0;
+        mRows[index].mValue = 0.0f;
+        mRows[index].mWord8 = 0;
+        mRows[index].mWordC = 0;
+    }
+}
+
+// Clears the ten rows of four floats.
+void DatabaseFloatGrid10By4::Clear()
+{
+    for (unsigned int row = 0; row < 10; ++row)
+        for (unsigned int column = 0; column < 4; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears each stored float and both companion words.
+void DatabaseMixedRows19::Clear()
+{
+    for (unsigned int index = 0; index < 19; ++index) {
+        mRows[index].mWord8 = 0;
+        mRows[index].mWord4 = 0;
+        mRows[index].mValue = 0.0f;
+    }
+}
+
+// Clears the three groups of stored weights and companion words.
+void DatabaseMixedGrid3By14::Clear()
+{
+    for (unsigned int row = 0; row < 3; ++row) {
+        for (unsigned int column = 0; column < 14; ++column) {
+            mValues[row][column].mWeight = 0.0f;
+            mValues[row][column].mWord4 = 0;
+        }
+    }
+}
+
+// Clears the nineteen rows of fourteen words.
+void DatabaseWordGrid19By14::Clear()
+{
+    for (unsigned int row = 0; row < 19; ++row) {
+        for (unsigned int index = 0; index < 14; ++index)
+            mValues[row][index] = 0;
+    }
+}
+
+// Clears the fourteen rows of fourteen floats.
+void DatabaseFloatGrid14By14::Clear()
+{
+    for (unsigned int row = 0; row < 14; ++row)
+        for (unsigned int column = 0; column < 14; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears the five rows of sixteen floats.
+void DatabaseFloatGrid5By16::Clear()
+{
+    for (unsigned int row = 0; row < 5; ++row)
+        for (unsigned int column = 0; column < 16; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears the thirteen stored floats.
+void DatabaseFloatSeries13::Clear()
+{
+    for (unsigned int index = 0; index < 13; ++index)
+        mValues[index] = 0.0f;
+}
+
+// Reads the value stored alongside a row of weights.
+float DatabaseFloatGrid14By5::GetRowValue(unsigned int row) const
+{
+    return mRowValues[row];
+}
+
+// Reads a selected weight from the five-column grid.
+float DatabaseFloatGrid14By5::GetValue(unsigned int row, unsigned int column) const
+{
+    return mValues[row][column];
+}
+
+// Stores parsed values within the grid's upper bounds.
+void DatabaseFloatGrid20By3::SetValue(int row, int column, float value)
+{
+    if (row < 20 && column < 3)
+        mValues[row][column] = value;
+}
+
+// Stores parsed values within the grid's upper bounds.
+void DatabaseFloatGrid20By5::SetValue(int row, int column, float value)
+{
+    if (row < 20 && column < 5)
+        mValues[row][column] = value;
+}
+
+// The parser supplies the column and writes rows through index nineteen.
+void DatabaseFloatGrid20By2::SetValue(int row, int column, float value)
+{
+    if (row < 20)
+        mValues[row][column] = value;
+}
+
+// Reads the float that accompanies a stored record.
+float DatabaseMixedRows15::GetValue(unsigned int index) const
+{
+    return mRows[index].mValue;
+}
+
+// Reads a selected weight from the four-column grid.
+float DatabaseFloatGrid10By4::GetValue(unsigned int row, unsigned int column) const
+{
+    return mValues[row][column];
+}
+
+// Returns the companion word, with zero for a missing row.
+unsigned int DatabaseMixedRows19::GetRowWord(unsigned int index) const
+{
+    unsigned int value = 0;
+    if (index < 19)
+        value = mRows[index].mWord4;
+    return value;
+}
+
+// Transfers the slot state and the compact record it accompanies.
+void DatabaseCompactTransferSlot::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mPending, sizeof(mPending));
+    transfer.TransferBytes(cursor, &mSecondaryState, sizeof(mSecondaryState));
+    transfer.TransferBytes(cursor, &mRow, sizeof(mRow));
+}
+
+extern "C" void fn_80582AA0(DatabaseCompactSlotStore* store);
+
+// Clears the control word before resetting the existing slots.
+void DatabaseCompactSlotStore::Reset()
+{
+    mControlWord = 0;
+    fn_80582AA0(this);
+}
 
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
@@ -667,6 +875,259 @@ unsigned int DatabasePayloadRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// Reads one unit of the slot's stored weight.
+float DatabaseWeightSlots::ReadWeight(int index)
+{
+    return DatabaseWeightSet::GetScaledWeight(index, 1);
+}
+
+// Admits only the signed positions already populated with IDs.
+int DatabaseWeightSlots::IsIndexValid(int index)
+{
+    if (index >= 0 && index < mUsedCount)
+        return 1;
+    return 0;
+}
+
+// Uses the first ID slot when the requested position is outside the occupied range.
+int* DatabaseWeightSlots::GetIdSlot(int index)
+{
+    if (IsIndexValid(index))
+        return &mIds[index];
+    return mIds;
+}
+
+// Returns the final selected position.
+int DatabaseWeightSelection::GetIndex()
+{
+    return mIndex;
+}
+
+// Reports -1 when there is no next occupied position.
+int DatabaseWeightSelection::GetNextIndex()
+{
+    if (mIndex + 1 >= mUsedCount)
+        return -1;
+    return mIndex + 1;
+}
+
+// Sums the second weight from the first record through the selected position.
+float DatabaseWeightSelection::SumWeights(int index)
+{
+    if (IsIndexValid(index)) {
+        float total = 0.0f;
+        for (int i = 0; i <= index; ++i) {
+            total += GetRecord(i)->mOtherWeight;
+        }
+        return total;
+    }
+    return 0.0f;
+}
+
+// Extends the selection in order and keeps the first position from being applied twice.
+void DatabaseWeightSelection::AppendSelection(int index, float first, float second)
+{
+    if (IsIndexValid(index)) {
+        int canAppend = 0;
+        if (index == 0)
+            canAppend = !GetSavedValue(0);
+        else if (index == mIndex + 1)
+            canAppend = 1;
+
+        if (canAppend) {
+            mIndex = index;
+            DatabaseWeightSet::AddWeight(index, first, second, 1);
+        }
+    }
+}
+
+// Removes the final nonzero selection and moves back one position.
+void DatabaseWeightSelection::RemoveSelection(int index)
+{
+    if (IsIndexValid(index) && index != 0 && index == mIndex) {
+        DatabaseWeightSet::RemoveWeight(index, 1);
+        --mIndex;
+    }
+}
+
+// Transfers the saved counts before the current selection index.
+void DatabaseWeightSelection::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseWeightSet::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, &mIndex, sizeof(mIndex));
+}
+
+// Clears the saved counts and returns the selection to its empty state.
+void DatabaseWeightSelection::ResetIndex()
+{
+    ClearSavedValues();
+    mIndex = -1;
+}
+
+// Reads the saved count from the companion for the same position.
+int DatabaseWeightBundle::GetCompanionValue(int index)
+{
+    return mCompanion->GetSavedValue(index);
+}
+
+// Sums the five values per row through the requested last row.
+int DatabaseWeightBundle::SumStoredValues(int lastRow)
+{
+    int total = 0;
+    for (int i = 0; i <= lastRow; ++i) {
+        for (int j = 0; j < 5; ++j) {
+            total += mStoredValues[i][j];
+        }
+    }
+    return total;
+}
+
+// Returns the first stored weight after applying the set's scale.
+float DatabaseWeightSet::GetWeight(int index)
+{
+    return mRecords[index].mWeight * mScale;
+}
+
+// Returns the selected record's integer multiplier.
+int DatabaseWeightSet::GetRecordMultiplier(int index)
+{
+    return mRecords[index].mMultiplier;
+}
+
+// Returns the saved count for the indexed record.
+int DatabaseWeightSet::GetSavedValue(int index)
+{
+    return mSavedValues[index];
+}
+
+// Subtracts the saved count from the count in the backing record.
+int DatabaseWeightSet::GetValueDelta(int index)
+{
+    return mRecords[index].mValue - mSavedValues[index];
+}
+
+// Scales the first record weight by the supplied signed count.
+float DatabaseWeightSet::GetScaledWeight(int index, int count)
+{
+    return mRecords[index].mWeight * mScale * count;
+}
+
+// Transfers the saved-count array using the count from the active cursor mode.
+void DatabaseWeightSet::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    int mode = transfer.GetMode();
+    if (mode == 0) {
+        int count = 0;
+        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
+        if (!transfer.GetSkipCopy())
+            mCount = count;
+        transfer.TransferBytes(cursor, mSavedValues, count * sizeof(*mSavedValues));
+    } else {
+        transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
+        transfer.TransferBytes(cursor, mSavedValues, mCount * sizeof(*mSavedValues));
+    }
+}
+
+// Returns the backing record for the requested position.
+DatabaseWeightSet::Record* DatabaseWeightSet::GetRecord(int index)
+{
+    return &mRecords[index];
+}
+
+// Stores the full weight pair and its three integer fields.
+void DatabaseWeightSet::SetRecord(int index, float weight, float otherWeight, int tag, int value, int multiplier)
+{
+    mRecords[index].mMultiplier = multiplier;
+    mRecords[index].mWeight = weight;
+    mRecords[index].mOtherWeight = otherWeight;
+    mRecords[index].mValue = value;
+    mRecords[index].mTag = tag;
+}
+
+// Clears the saved counts for every allocated record.
+void DatabaseWeightSet::ClearSavedValues()
+{
+    for (int i = 0; i < mCount; ++i) {
+        mSavedValues[i] = 0;
+    }
+}
+
+// Returns the ID supplied when the weighted set was constructed.
+int DatabaseWeightSet::GetId()
+{
+    return mId;
+}
+
+// Uses the primary ID list when the index is outside the secondary lists.
+DatabaseIdList* DatabaseWeightCollection::GetIdList(int index)
+{
+    switch (index) {
+    case 0:
+        return &mPrimaryIds;
+    case 1:
+        return &mSecondaryIds[0];
+    case 2:
+        return &mSecondaryIds[1];
+    case 3:
+        return &mSecondaryIds[2];
+    case 4:
+        return &mSecondaryIds[3];
+    case 5:
+        return &mSecondaryIds[4];
+    case 6:
+        return &mSecondaryIds[5];
+    case 7:
+        return &mSecondaryIds[6];
+    case 8:
+        return &mSecondaryIds[7];
+    case 9:
+        return &mSecondaryIds[8];
+    case 10:
+        return &mSecondaryIds[9];
+    case 11:
+        return &mSecondaryIds[10];
+    case 12:
+        return &mSecondaryIds[11];
+    default:
+        return &mPrimaryIds;
+    }
+}
+
+// Uses the first weighted selection when the index has no assigned selection.
+DatabaseWeightSelection* DatabaseWeightCollection::GetWeightSelection(int index)
+{
+    switch (index) {
+    case 0:
+        return &mWeightSelections[0];
+    case 1:
+        return &mWeightBundle;
+    case 2:
+        return &mWeightSelections[1];
+    case 3:
+        return &mWeightSelections[2];
+    case 4:
+        return &mWeightSelections[3];
+    case 5:
+        return &mWeightSelections[4];
+    default:
+        return &mWeightSelections[0];
+    }
+}
+
+// Resets the primary selection before resetting its companion.
+void DatabaseWeightBundle::ResetIndex()
+{
+    DatabaseWeightSelection::ResetIndex();
+    mCompanion->ResetIndex();
+}
+
+// Transfers the primary selection and then the companion through the same cursor.
+void DatabaseWeightBundle::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseWeightSelection::Transfer(cursor, transfer);
+    mCompanion->Transfer(cursor, transfer);
+}
+
 // Starts an unused sample definition with zero values and a zero tag.
 inline SampledRecordArray::Record::Record() : mTag(0)
 {
@@ -860,6 +1321,17 @@ const DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int 
     return &mRows[row];
 }
 
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1StorageRow* destination, const DatabaseTable1Index::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mColumn0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mColumn11;
+    destination->mFields.mSecondCode = source->mColumn12;
+    return destination;
+}
+
 // Copies the complete compact row into this record.
 DatabaseTable1StorageRow& DatabaseTable1StorageRow::CopyFrom(const DatabaseTable1StorageRow& source)
 {
@@ -897,6 +1369,17 @@ DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int row)
 const DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int row) const
 {
     return &mRows[row];
+}
+
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseTable2StorageRow* PackDatabaseTable2Row(DatabaseTable2StorageRow* destination, const DatabaseTable2Index::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mColumn0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mColumn11;
+    destination->mFields.mSecondCode = source->mColumn12;
+    return destination;
 }
 
 // Copies the complete compact row into this record.
@@ -938,6 +1421,17 @@ const DatabaseTable3StorageRow* DatabaseTable3StorageIndex::GetRow(unsigned int 
     return &mRows[row];
 }
 
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseTable3StorageRow* PackDatabaseTable3Row(DatabaseTable3StorageRow* destination, const DatabaseTable3Index::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mField0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mField9;
+    destination->mFields.mSecondCode = source->mField5;
+    return destination;
+}
+
 // Copies the complete compact row into this record.
 DatabaseTable3StorageRow& DatabaseTable3StorageRow::CopyFrom(const DatabaseTable3StorageRow& source)
 {
@@ -975,6 +1469,17 @@ DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int row)
 const DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int row) const
 {
     return &mRows[row];
+}
+
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4StorageRow* destination, const DatabaseTable4Index::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mField0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mField8;
+    destination->mFields.mSecondCode = source->mField9;
+    return destination;
 }
 
 // Copies the complete compact row into this record.
@@ -1320,6 +1825,57 @@ extern "C" void WriteDatabaseCompactRowPackedCodes(DatabaseCompactRow* row, int 
 {
     fn_8052E10C(row, firstCode, firstWord, secondWord, thirdWord, packedCodes & 63,
                 (packedCodes >> 6) & 63, fourthCode & 63, fifthCode & 63, timing);
+}
+
+// Copies the compact payload through the base row copy.
+DatabasePackedCodesRow::DatabasePackedCodesRow(const DatabasePackedCodesRow& row)
+    : DatabaseCompactRow(row)
+{
+}
+
+// Starts with one code and zero-valued payload words and timing.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int code)
+{
+    fn_8052E10C(this, code, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+// Stores five separately supplied codes.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord,
+                                               unsigned int secondWord, unsigned int thirdWord,
+                                               signed char second, signed char third, signed char fourth,
+                                               signed char fifth, int timing)
+{
+    fn_8052E10C(this, first, firstWord, secondWord, thirdWord, second, third, fourth, fifth, timing);
+}
+
+// Expands the packed codes before storing them in the row.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord,
+                                               unsigned int secondWord, unsigned int thirdWord,
+                                               unsigned int codes, unsigned int fourth,
+                                               unsigned int fifth, int timing)
+{
+    WriteDatabaseCompactRowPackedCodes(this, first, firstWord, secondWord,
+                                       thirdWord, codes, fourth, fifth, timing);
+}
+
+// Combines the two halves of the second payload word before unpacking the codes.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                                               unsigned int secondWordHigh, unsigned int thirdWord,
+                                               unsigned int codes, unsigned int fourth, signed char fifth,
+                                               int timing)
+{
+    WriteDatabaseCompactRowPackedCodes(this, first, firstWord, (secondWordHigh << 16) | secondWord,
+                                       thirdWord, codes, fourth, fifth, timing);
+}
+
+// Combines the two halves of the second payload word while retaining separate codes.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                                               unsigned int secondWordHigh, unsigned int thirdWord,
+                                               signed char second, signed char third, signed char fourth,
+                                               signed char fifth, int timing)
+{
+    fn_8052E10C(this, first, firstWord, (secondWordHigh << 16) | secondWord,
+                thirdWord, second, third, fourth, fifth, timing);
 }
 
 // Returns the default upper bound for unexposed fields.
@@ -2065,7 +2621,6 @@ unsigned int DatabaseTable4Index::CalculateChecksum() const
 extern const unsigned char lbl_806012B0[];
 extern "C" void fn_8059AD30(DatabaseStoredRow* row);
 extern "C" void fn_8059BABC(DatabaseStoredRow* row, int field, unsigned int value);
-extern "C" void fn_8059FE70(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
 
 // Transfers the two values in a short section entry separately.
 extern "C" void TransferDatabaseStoredSectionWords(DatabaseStoredSectionWords* row, char*& cursor, DatabaseBufferTransfer& transfer)
@@ -2170,6 +2725,64 @@ extern "C" void ReplaceDatabaseStoredRowLabelAndWord(DatabaseStoredRow* row, con
     fn_8059AD30(row);
     WriteDatabaseStoredRowLabel(row, text, 0);
     WriteDatabaseStoredLabelWord(row, 0, word);
+}
+
+// Returns the native entry limit for the selected section.
+extern "C" int GetDatabaseStoredSectionCapacity(const DatabaseStoredRow*, int section)
+{
+    switch (section) {
+    case 0: return 3;
+    case 1: return 3;
+    case 2: return 1;
+    case 3: return 1;
+    case 4: return 1;
+    case 5: return 1;
+    case 6: return 0;
+    case 7: return 0;
+    case 8: return 0;
+    case 9: return 0;
+    case 10: return 0;
+    }
+    return 0;
+}
+
+// Supplies a section type to the stored-entry reader.
+extern "C" int GetDatabaseStoredSectionType(const DatabaseStoredRow*, int section)
+{
+    switch (section) {
+    case 0: return 2;
+    case 1: return 1;
+    case 2: return 2;
+    case 3: return 1;
+    case 4: return 1;
+    case 5: return 1;
+    case 6: return 0;
+    case 7: return 0;
+    case 8: return 0;
+    case 9: return 0;
+    case 10: return 0;
+    }
+    return 0;
+}
+
+// Copies the selected section entry through the wide-text reader.
+extern "C" void CopyDatabaseStoredRowSectionText(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue)
+{
+    int start = 0;
+    switch (section) {
+    case 0: start = 0; break;
+    case 1: start = 0; break;
+    case 2: start = 3; break;
+    case 3: start = 3; break;
+    case 4: start = 4; break;
+    case 5: start = 5; break;
+    case 6: start = 0; break;
+    case 7: start = 0; break;
+    case 8: start = 0; break;
+    case 9: start = 0; break;
+    case 10: start = 0; break;
+    }
+    CopyDatabaseStoredSectionText(&row->mTextEntries[start + index], output, forwardedValue);
 }
 
 // Returns the count stored for the selected section.
@@ -2355,6 +2968,28 @@ extern "C" int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsi
     return index;
 }
 
+extern "C" void fn_800A724C(DatabaseStoredRowPayload* payload, char*& cursor, DatabaseBufferTransfer& transfer);
+
+// Transfers the fixed row blocks before the entry arrays and trailing payload.
+extern "C" void TransferDatabaseStoredRow(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, row->mColumnStorage,
+                           sizeof(row->mColumnStorage) + sizeof(row->mLabelWord) + sizeof(row->mFlags));
+    transfer.TransferBytes(cursor, &row->mPrimaryWord54, 7 * sizeof(row->mPrimaryWord54));
+    transfer.TransferBytes(cursor, row->mSectionCounts, sizeof(row->mSectionCounts) + sizeof(row->mUnknown52));
+    transfer.TransferBytes(cursor, row->mBitWords, sizeof(row->mBitWords));
+    unsigned int index;
+    for (index = 0; index < 6; ++index)
+        TransferDatabaseStoredSectionText(&row->mTextEntries[index], cursor, transfer);
+    for (index = 0; index < 4; ++index)
+        TransferDatabaseStoredSectionWords(&row->mWordEntries[index], cursor, transfer);
+    for (index = 0; index < 8; ++index)
+        transfer.TransferBytes(cursor, &row->mLabel[index], sizeof(row->mLabel[index]));
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        row->mLabel[8] = 0;
+    fn_800A724C(&row->mPayload, cursor, transfer);
+}
+
 // Transfers the header and its four fixed records, then clears the replacement selector when loading with copying enabled.
 extern "C" void TransferDatabaseStoredRows(DatabaseStoredRows* rows, char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -2362,7 +2997,7 @@ extern "C" void TransferDatabaseStoredRows(DatabaseStoredRows* rows, char*& curs
     transfer.TransferBytes(cursor, &rows->mSelectedRow, sizeof(rows->mSelectedRow));
     transfer.TransferBytes(cursor, rows->mUnknown08, sizeof(rows->mUnknown08));
     for (int i = 0; i < 4; ++i)
-        fn_8059FE70(&rows->mRows[i], cursor, transfer);
+        TransferDatabaseStoredRow(&rows->mRows[i], cursor, transfer);
     if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
         rows->mReplacementRow = -1;
 }
@@ -3135,11 +3770,12 @@ void DatabaseIndexedRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfe
 {
     transfer.TransferBytes(cursor, mSections, sizeof(mSections));
     fn_8053A1D0(this, cursor, transfer);
-    for (unsigned int word = 0; word < 3; ++word)
-        transfer.TransferBytes(cursor, &mTailWords[word], sizeof(mTailWords[word]));
-    for (unsigned int pair = 0; pair < 2; ++pair) {
-        transfer.TransferBytes(cursor, &mPairs[0][pair], sizeof(mPairs[0][pair]));
-        transfer.TransferBytes(cursor, &mPairs[1][pair], sizeof(mPairs[1][pair]));
+    unsigned int index;
+    for (index = 0; index < 3; ++index)
+        transfer.TransferBytes(cursor, &mTailWords[index], sizeof(mTailWords[index]));
+    for (index = 0; index < 2; ++index) {
+        transfer.TransferBytes(cursor, &mPairs[0][index], sizeof(mPairs[0][index]));
+        transfer.TransferBytes(cursor, &mPairs[1][index], sizeof(mPairs[1][index]));
     }
 }
 

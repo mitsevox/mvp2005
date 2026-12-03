@@ -236,6 +236,12 @@ void cScriptCommandContext::ClearAnimationBanks()
     }
 }
 
+// Releases animation bank references retained by this playback context.
+cScriptCommandContext::~cScriptCommandContext()
+{
+    ClearAnimationBanks();
+}
+
 // Releases the actors and bank names and initializes the context for the next script.
 void cScriptCommandContext::CleanupPlayback()
 {
@@ -343,6 +349,35 @@ int cScriptPlayback::Unk8016AF4C()
         }
     }
     return active;
+}
+
+// Starts the requested concurrent context when the main track is active and a slot is free.
+void cScriptPlayback::StartConcurrentScript(unsigned int scriptHash)
+{
+    if (mContexts[0].HasActiveControlTracks()) {
+        int available = -1;
+        int slot = 1;
+        cScriptCommandContext* context = &mContexts[1];
+        for (; slot < 3; ++context, ++slot) {
+            if (!context->HasActiveControlTracks()) {
+                available = slot;
+                break;
+            }
+        }
+        if (available != -1) {
+            mContexts[available].EnterScript(scriptHash, true);
+        }
+    }
+}
+
+// Loads the named script's resource table through the existing secondary-table loader.
+void cScriptPlayback::LoadScriptResourceTable(const char* name)
+{
+    char path[80];
+    strcpy(path, "script_");
+    strcat(path, name);
+    strcat(path, ".txt");
+    cTunablesList::Get()->LoadSecondary(path);
 }
 
 extern "C" void fn_8016B2F0(cScriptPlayback* playback);

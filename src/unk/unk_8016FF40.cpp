@@ -421,3 +421,139 @@ void cRecordCallbackDriver::SetRegion(const void* bytes, int length, unsigned in
     mRegions[region].mBytes = bytes;
     mRegions[region].mLength = length;
 }
+
+
+// The workspace keeps its text buffers inside this allocation.
+cTextRecordWorkspace::~cTextRecordWorkspace()
+{
+}
+
+// A null value clears substitution slot 5.
+void cTextRecordWorkspace::SetSubstitution5(const unsigned short* text)
+{
+    if (text)
+        USTR_strcpy(mSubstitution5, text);
+    else
+        mSubstitution5[0] = 0;
+}
+
+// A null value clears substitution slot 9.
+void cTextRecordWorkspace::SetSubstitution9(const unsigned short* text)
+{
+    if (text)
+        USTR_strcpy(mSubstitution9, text);
+    else
+        mSubstitution9[0] = 0;
+}
+
+// Discards the active source and any records still in the shared list.
+void cTextRecordCollection::ClearSource()
+{
+    if (mSource) {
+        mSource->SetRecords(0);
+        if (mSource) {
+            delete mSource;
+            mSource = 0;
+        }
+    }
+    cTextRecordNode::DeleteAll();
+}
+
+// Keeps the request kind even when it has no associated text.
+void cRecordCallbackDriver::SetRequestText(int kind, const unsigned short* text)
+{
+    mRequestTextKind = kind;
+    if (text)
+        USTR_strcpy(mRequestText, text);
+    else
+        mRequestText[0] = 0;
+}
+
+// Marks whether usable input text is available, retaining the old buffer when it is absent.
+void cRecordCallbackDriver::SetInputText(const unsigned short* text)
+{
+    int hasText = 0;
+    if (text && USTR_strlen(text) > 0)
+        hasText = 1;
+    mHasInputText = hasText;
+    if (hasText)
+        USTR_strcpy(mInputText, text);
+}
+
+// Accepts a replacement only while the driver is waiting for it.
+bool cRecordCallbackDriver::SubmitInputText(const unsigned short* text)
+{
+    if (mInputState == 2) {
+        if (text) {
+            USTR_strcpy(mInputText, text);
+            mInputState = 0;
+            return true;
+        }
+        mInputText[0] = 0xFFFF;
+    }
+    return false;
+}
+
+
+extern const cRecordCallbackDriver::Callback lbl_805CB114;
+extern const cRecordCallbackDriver::Callback lbl_805CB11C;
+extern "C" void fn_801726E8(cRecordCallbackDriver* driver);
+
+// Stages the text and tag before scheduling the callback for a new request.
+void cRecordCallbackDriver::QueueTextRequest(int mode, int kind, const unsigned short* text, const char* tag)
+{
+    mRequestMode = mode;
+    mSessionIndex = mInputState = 0;
+    strcpy(mRequestTag, tag);
+    SetRequestText(kind, text);
+    SetPendingCallback(0, lbl_805CB114);
+}
+
+// Schedules an empty source for active request codes up to ten.
+int cRecordCallbackDriver::QueueEmptySourceIfDue()
+{
+    if (mActiveRequestCode <= 10)
+        SetPendingCallback(1, lbl_805CB11C);
+    return 0;
+}
+
+// Refreshes the collection and returns the current source.
+cTextRecordSource* cRecordCallbackDriver::RebuildTextSource()
+{
+    mTextCollection->ClearSource();
+    fn_801726E8(this);
+    return mTextCollection->GetSource();
+}
+
+extern "C" const unsigned short* fn_80171458(cTextRecordWorkspace* workspace, int selector);
+extern "C" const unsigned short* fn_801713D4(cTextRecordWorkspace* workspace, int selector);
+extern "C" const unsigned short* fn_801710D4(cTextRecordWorkspace* workspace, int selector);
+extern "C" const unsigned short* fn_801711E8(cTextRecordWorkspace* workspace, int selector);
+
+// Builds the wide label used by a record entry.
+const unsigned short* cTextRecordWorkspace::FormatRecordLabel(int selector)
+{
+    ExpandTemplate(fn_80171458(this, selector));
+    return mExpandedText;
+}
+
+// Builds the wide label used by one entry in the option list.
+const unsigned short* cTextRecordWorkspace::FormatOptionLabel(int selector)
+{
+    ExpandTemplate(fn_801713D4(this, selector));
+    return mExpandedText;
+}
+
+// Builds the caption that accompanies the assembled list.
+const unsigned short* cTextRecordWorkspace::FormatListLabel(int selector)
+{
+    ExpandTemplate(fn_801710D4(this, selector));
+    return mExpandedText;
+}
+
+// Expands the prompt before the collection stores its own text copy.
+const unsigned short* cTextRecordWorkspace::FormatPrompt(int selector)
+{
+    ExpandTemplate(fn_801711E8(this, selector));
+    return mExpandedText;
+}

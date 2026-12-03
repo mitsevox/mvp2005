@@ -68,6 +68,7 @@ struct cScriptPlaybackTrack {
 // In progress. Holds the playback tracks and state for one script executor.
 class cScriptCommandContext {
 public:
+    virtual ~cScriptCommandContext();
     int IsTrackActive(int track);
     bool HasActiveControlTracks();
     void StopTrack(int track);
@@ -97,7 +98,6 @@ public:
     cScene* mScene;                // Scene used by actor-slot lookups.
     cScriptPlayback* mPlayback;    // Executor containing this context.
     cPresentationView* mPresentationView; // View used by presentation commands.
-    char mPadA58[4];               // Trailing context-table pointer, original name unresolved.
 };
 
 // Owns the three playback contexts. In progress. The contexts and cached activity are modeled.
@@ -111,6 +111,8 @@ public:
     int Unk8016AE34();
     int Unk8016AEEC();
     int Unk8016AF4C();
+    void StartConcurrentScript(unsigned int scriptHash);
+    void LoadScriptResourceTable(const char* name);
     void UpdatePlayback();
     void DrawTrackStates();
 

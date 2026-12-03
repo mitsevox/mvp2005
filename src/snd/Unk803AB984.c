@@ -1,4 +1,5 @@
 #include "snd/cmn/sndcmn.h"
+#include "snd/ssys.h"
 
 // Constrains the stream's playback time multiplier to one-half through twice normal speed.
 int SNDSTRM_timemult(int sndstreamhandle, int timemult) {
@@ -14,4 +15,20 @@ int SNDSTRM_timemult(int sndstreamhandle, int timemult) {
     stream->po.timemult = timemult;
     SNDCTRL_timemult(stream->shandle, timemult);
     return 0;
+}
+
+// Saves the selected mode immediately or queues it for the active sound system.
+Snd::Result Snd::System::SetOutputMode(OutputMode mode) {
+    bool supported;
+    CapOutputMode(mode, &supported);
+    if (!supported) {
+        return RESULT_ERR_INVOPT;
+    }
+    if (!sndgs.installed) {
+        lbl_80625440 = mode;
+    } else {
+        lbl_8069CB9C.mode = mode;
+        lbl_8069CB9C.pending = 1;
+    }
+    return RESULT_OK;
 }

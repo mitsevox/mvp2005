@@ -3,6 +3,15 @@ class	BaseTaskRecord14	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord1C	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord2C	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord34	src/common/ai/fielder/liveplaytasks.h
+class	DatabaseFloatGrid14By14	src/common/database/databasetuningstorage.h
+class	DatabaseFloatGrid5By16	src/common/database/databasetuningstorage.h
+class	DatabaseFloatGrid5By8By20	src/common/database/databasetuningstorage.h
+class	DatabaseFloatSeries13	src/common/database/databasetuningstorage.h
+class	DatabaseFloatSeries20	src/common/database/databasetuningstorage.h
+class	DatabaseMixedGrid3By14	src/common/database/databasetuningstorage.h
+class	DatabaseMixedRows15	src/common/database/databasetuningstorage.h
+class	DatabaseMixedRows19	src/common/database/databasetuningstorage.h
+class	DatabaseWordGrid19By14	src/common/database/databasetuningstorage.h
 class	DeltaF1	src/eagl/eaglanim.h
 class	DeltaF3	src/eagl/eaglanim.h
 class	FnAnimUnkBase	src/eagl/eaglanim.h

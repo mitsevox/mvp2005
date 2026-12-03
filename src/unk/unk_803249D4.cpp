@@ -1,4 +1,6 @@
+#include "common/animation/animclientpool.h"
 #include "gamelib/gamelib.h"
+#include "realcore/realmem.h"
 #include "unk/unk_803249D4.h"
 
 // Compare the event kind, start time, and arguments used when finding an existing event.
@@ -130,7 +132,7 @@ void cTimelineSampleBuffer::LowerEventEnd(int kind, float start, int argument1, 
 // Return the current array and its count when a primary buffer exists.
 void cTimelineSamples::GetEvents(TimelineEvent** events, int* eventCount) const
 {
-    cTimelineSampleBuffer* buffer = mPrimaryBuffer;
+    cTimelineSampleBuffer* buffer = mBuffers[0];
     if (buffer)
     {
         *events = buffer->mEvents;
@@ -141,14 +143,14 @@ void cTimelineSamples::GetEvents(TimelineEvent** events, int* eventCount) const
 // Forward an event to the primary buffer when it exists.
 void cTimelineSamples::Append(int kind, float start, int argument1, int argument2, float end, int payload)
 {
-    if (mPrimaryBuffer)
-        mPrimaryBuffer->Append(kind, start, argument1, argument2, end, payload);
+    if (mBuffers[0])
+        mBuffers[0]->Append(kind, start, argument1, argument2, end, payload);
 }
 
 // Read the earliest retained frame and use the secondary buffer when needed.
 int cTimelineSamples::GetFirstFrame(int includeSecondary) const
 {
-    const cTimelineSampleBuffer* buffer = mPrimaryBuffer;
+    const cTimelineSampleBuffer* buffer = mBuffers[0];
     int frame = -1;
     if (buffer->mFirstIndex != buffer->mNextIndex)
         frame = buffer->mIndex[buffer->mFirstIndex].mFrame;
@@ -157,7 +159,7 @@ int cTimelineSamples::GetFirstFrame(int includeSecondary) const
 
     if (includeSecondary)
     {
-        buffer = mSecondaryBuffer;
+        buffer = mBuffers[1];
         int secondaryFrame = buffer->mIndex[buffer->mFirstIndex].mFrame;
         if (secondaryFrame < frame || frame < 0)
             frame = secondaryFrame;
@@ -169,7 +171,7 @@ int cTimelineSamples::GetFirstFrame(int includeSecondary) const
 // Read the latest retained frame and use the secondary buffer when needed.
 int cTimelineSamples::GetLastFrame(int includeSecondary) const
 {
-    const cTimelineSampleBuffer* buffer = mPrimaryBuffer;
+    const cTimelineSampleBuffer* buffer = mBuffers[0];
     int frame = -1;
     if (buffer->mFirstIndex != buffer->mNextIndex)
         frame = buffer->mIndex[buffer->mLastIndex].mFrame;
@@ -178,7 +180,7 @@ int cTimelineSamples::GetLastFrame(int includeSecondary) const
 
     if (includeSecondary)
     {
-        buffer = mSecondaryBuffer;
+        buffer = mBuffers[1];
         int secondaryFrame = buffer->mIndex[buffer->mLastIndex].mFrame;
         if (secondaryFrame > frame || frame < 0)
             frame = secondaryFrame;
@@ -197,40 +199,40 @@ extern "C" void fn_8032713C(cTimelineSamples* samples, int sourceIndex, int dest
 // Look for the next matching start time in the primary buffer.
 TimelineEvent cTimelineSamples::FindNextEvent(int kind, float time, int exactTime) const
 {
-    if (mPrimaryBuffer)
-        return fn_80325158(mPrimaryBuffer, kind, time, exactTime);
+    if (mBuffers[0])
+        return fn_80325158(mBuffers[0], kind, time, exactTime);
     return lbl_805EBA10;
 }
 
 // Look for the previous matching start time in the primary buffer.
 TimelineEvent cTimelineSamples::FindPreviousEvent(int kind, float time, int exactTime) const
 {
-    if (mPrimaryBuffer)
-        return fn_80325410(mPrimaryBuffer, kind, time, exactTime);
+    if (mBuffers[0])
+        return fn_80325410(mBuffers[0], kind, time, exactTime);
     return lbl_805EBA10;
 }
 
 // Among matching events after the requested start bound, favor the earliest end time.
 TimelineEvent cTimelineSamples::FindEarliestEndingEvent(int kind, float time, int exactTime) const
 {
-    if (mPrimaryBuffer)
-        return fn_80325848(mPrimaryBuffer, kind, time, exactTime);
+    if (mBuffers[0])
+        return fn_80325848(mBuffers[0], kind, time, exactTime);
     return lbl_805EBA10;
 }
 
 // An absent primary buffer supplies no events to count.
 int cTimelineSamples::CountNextEvents(int kind, float time, int exactTime) const
 {
-    if (mPrimaryBuffer)
-        return fn_803256C8(mPrimaryBuffer, kind, time, exactTime);
+    if (mBuffers[0])
+        return fn_803256C8(mBuffers[0], kind, time, exactTime);
     return 0;
 }
 
 // Shorten the matching primary event when a buffer is available.
 void cTimelineSamples::LowerEventEnd(int kind, float start, int argument1, int argument2, float end)
 {
-    if (mPrimaryBuffer)
-        mPrimaryBuffer->LowerEventEnd(kind, start, argument1, argument2, end);
+    if (mBuffers[0])
+        mBuffers[0]->LowerEventEnd(kind, start, argument1, argument2, end);
 }
 
 // Switch the active sample store and keep the recent samples needed by the secondary buffer.
@@ -238,10 +240,123 @@ void cTimelineSamples::ActivateSecondaryBuffer()
 {
     int previous = mActiveBufferIndex;
     if (previous != 1) {
-        cTimelineSampleBuffer* next = mSecondaryBuffer;
+        cTimelineSampleBuffer* next = mBuffers[1];
         mActiveBufferIndex = 1;
         if (next)
             next->Reset();
         fn_8032713C(this, previous, mActiveBufferIndex);
     }
+}
+
+extern int lbl_80620298;
+
+// A new owner binds the scene before it acquires sample storage.
+cTimelineSamples::cTimelineSamples(cScene* scene)
+    : mScene(scene)
+{
+    mBuffers[0] = 0;
+    mBuffers[1] = 0;
+    Reset();
+}
+
+// Releases both independently allocated sample stores.
+cTimelineSamples::~cTimelineSamples()
+{
+    delete mBuffers[0];
+    mBuffers[0] = 0;
+    delete mBuffers[1];
+    mBuffers[1] = 0;
+}
+
+// The secondary store retains only the short sample window needed during handoff.
+void cTimelineSamples::AllocateBuffers(int byteCapacity)
+{
+    if (!mBuffers[0]) {
+        mBuffers[0] = new ((cMemHeap*)0) cTimelineSampleBuffer(1200, 50, byteCapacity);
+        mBuffers[1] = new ((cMemHeap*)0) cTimelineSampleBuffer(40, 0, 20000);
+        Reset();
+    }
+}
+
+// Starts a new scene with empty sample stores.
+void cTimelineSamples::ResetForNewScene()
+{
+    Reset();
+}
+
+// Drops samples from before the buffer switch.
+void cTimelineSamples::ResetAfterBufferSwitch()
+{
+    Reset();
+}
+
+// Clears both stores and drops the cached scene player pointers.
+void cTimelineSamples::Reset()
+{
+    if (mBuffers[0]) {
+        mBuffers[0]->Reset();
+        mBuffers[1]->Reset();
+    }
+    mActiveBufferIndex = 1;
+    ActivateSecondaryBuffer();
+    lbl_80620298 = 0;
+    for (unsigned int i = 0; i < 13; ++i) {
+        mPlayerBySlot[i] = 0;
+    }
+}
+
+// Stores the packed sample in the active byte ring and evicts covered index entries.
+void cTimelineSamples::CaptureSample(const TimelineChunk* sample, int frame, float time)
+{
+    int size = TimelineChunk::GetChainSize(sample);
+    cTimelineSampleBuffer* buffer = mBuffers[mActiveBufferIndex];
+    unsigned char* begin = buffer->mDataCursor;
+    unsigned int used = (begin - buffer->mData) + 1;
+    if ((unsigned int)buffer->mDataCapacity - used < 5000) {
+        begin = buffer->mData;
+    }
+    unsigned char* end = begin + size;
+    unsigned char* last = end - 1;
+    bool evicted;
+    do {
+        evicted = false;
+        unsigned char* first = buffer->mIndex[buffer->mFirstIndex].mBytes;
+        if (first && first >= begin && first <= last) {
+            buffer->mIndex[buffer->mFirstIndex].mBytes = 0;
+            buffer->mIndex[buffer->mFirstIndex].mLength = 0;
+            evicted = true;
+            buffer->mFirstIndex = (buffer->mFirstIndex + 1) % buffer->mIndexCapacity;
+        }
+    } while (evicted);
+    MEM_copy(begin, sample, size);
+    buffer->mIndex[buffer->mNextIndex].mBytes = begin;
+    buffer->mIndex[buffer->mNextIndex].mLength = size;
+    buffer->mIndex[buffer->mNextIndex].mFrame = frame;
+    buffer->mIndex[buffer->mNextIndex].mTime = time;
+    buffer->mDataCursor = end;
+    buffer->mLastIndex = buffer->mNextIndex;
+    buffer->mNextIndex = (buffer->mNextIndex + 1) % buffer->mIndexCapacity;
+    if (buffer->mNextIndex == buffer->mFirstIndex) {
+        buffer->mIndex[buffer->mFirstIndex].mBytes = 0;
+        buffer->mIndex[buffer->mFirstIndex].mLength = 0;
+        buffer->mFirstIndex = (buffer->mFirstIndex + 1) % buffer->mIndexCapacity;
+    }
+}
+
+// Looks up a player in the slot snapshot for the sampled scene.
+cPlayer* cTimelineSamples::GetCachedPlayer(unsigned int slot) const
+{
+    if (slot <= 12) {
+        return mPlayerBySlot[slot];
+    }
+    return 0;
+}
+
+// Starts a scratch sample with an empty header and no continuation chunks.
+TimelineChunk* BeginTimelineSample()
+{
+    TimelineChunk* chunk = lbl_8061B8C0->GetSampleScratch();
+    chunk->mNextOffset = 0;
+    chunk->mTag = 0;
+    return chunk;
 }
