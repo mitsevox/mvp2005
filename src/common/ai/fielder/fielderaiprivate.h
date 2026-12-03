@@ -284,8 +284,8 @@ public:
     void ResetDefensiveRoster();
     int Unk8020543C();
     bool Unk802055F4();
-    bool Unk80205644();
-    bool Unk80205664();
+    bool IsSceneOptionMode1();
+    bool IsSceneOptionMode2();
     bool IsBallHeldOrCatchImminent();
     bool HasTimeBeforeBallEvent(float window);
 

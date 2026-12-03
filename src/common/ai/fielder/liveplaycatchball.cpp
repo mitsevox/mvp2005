@@ -1,5 +1,5 @@
-// The catch timing checks used by the live-play AI. The file path follows the fielding unity
-// object's catch-ball diagnostics. The precise inner text boundaries remain open.
+// Catch timing and scene option checks used by the live-play AI. The file path follows the
+// fielding unity object's catch-ball diagnostics. The precise inner text boundaries remain open.
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/physics/ball.h"
 
@@ -25,4 +25,16 @@ bool cLivePlayAI::HasTimeBeforeBallEvent(float window)
             return true;
     }
     return false;
+}
+
+// Whether the scene's options select mode 1 for the live-play checks.
+bool cLivePlayAI::IsSceneOptionMode1()
+{
+    return mScene->mUnk6F8->mGameOptions->mMode == 1;
+}
+
+// Whether the scene's options select mode 2 for the live-play checks.
+bool cLivePlayAI::IsSceneOptionMode2()
+{
+    return mScene->mUnk6F8->mGameOptions->mMode == 2;
 }

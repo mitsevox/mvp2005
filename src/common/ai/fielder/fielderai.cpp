@@ -289,16 +289,16 @@ bool cFielderAI::HasSceneFieldingSlot()
     return mPrivate->mLivePlay->Unk802055F4();
 }
 
-// Tests for state 1 in the live-play scene.
+// Tests the scene option used for live-play mode 1.
 bool cFielderAI::IsLivePlaySceneState1()
 {
-    return mPrivate->mLivePlay->Unk80205644();
+    return mPrivate->mLivePlay->IsSceneOptionMode1();
 }
 
-// Tests for state 2 in the live-play scene.
+// Tests the scene option used for live-play mode 2.
 bool cFielderAI::IsLivePlaySceneState2()
 {
-    return mPrivate->mLivePlay->Unk80205664();
+    return mPrivate->mLivePlay->IsSceneOptionMode2();
 }
 
 // The predicted spot used to measure how far the fielder still has to travel.
