@@ -4,7 +4,13 @@
 #include "common/parsable.h"
 #include "gamelib/tunables.h"
 
-struct cAnimationEventEntry;
+// A marker's two name hashes and the playback window associated with it.
+struct cAnimationEventEntry {
+    unsigned int mEventType;
+    unsigned int mName;
+    float mTime;
+    float mDuration;
+};
 
 // Event markers authored with an animation. In progress: the entry layout is held separately.
 class cAnimationEventList : public cParsable {
