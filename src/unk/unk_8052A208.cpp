@@ -151,6 +151,77 @@ void DatabaseFloatSeries13::Clear()
         mValues[index] = 0.0f;
 }
 
+// Reads the value stored alongside a row of weights.
+float DatabaseFloatGrid14By5::GetRowValue(unsigned int row) const
+{
+    return mRowValues[row];
+}
+
+// Reads a selected weight from the five-column grid.
+float DatabaseFloatGrid14By5::GetValue(unsigned int row, unsigned int column) const
+{
+    return mValues[row][column];
+}
+
+// Stores parsed values within the grid's upper bounds.
+void DatabaseFloatGrid20By3::SetValue(int row, int column, float value)
+{
+    if (row < 20 && column < 3)
+        mValues[row][column] = value;
+}
+
+// Stores parsed values within the grid's upper bounds.
+void DatabaseFloatGrid20By5::SetValue(int row, int column, float value)
+{
+    if (row < 20 && column < 5)
+        mValues[row][column] = value;
+}
+
+// The parser supplies the column and writes rows through index nineteen.
+void DatabaseFloatGrid20By2::SetValue(int row, int column, float value)
+{
+    if (row < 20)
+        mValues[row][column] = value;
+}
+
+// Reads the float that accompanies a stored record.
+float DatabaseMixedRows15::GetValue(unsigned int index) const
+{
+    return mRows[index].mValue;
+}
+
+// Reads a selected weight from the four-column grid.
+float DatabaseFloatGrid10By4::GetValue(unsigned int row, unsigned int column) const
+{
+    return mValues[row][column];
+}
+
+// Returns the companion word, with zero for a missing row.
+unsigned int DatabaseMixedRows19::GetRowWord(unsigned int index) const
+{
+    unsigned int value = 0;
+    if (index < 19)
+        value = mRows[index].mWord4;
+    return value;
+}
+
+// Transfers the slot state and the compact record it accompanies.
+void DatabaseCompactTransferSlot::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mPending, sizeof(mPending));
+    transfer.TransferBytes(cursor, &mSecondaryState, sizeof(mSecondaryState));
+    transfer.TransferBytes(cursor, &mRow, sizeof(mRow));
+}
+
+extern "C" void fn_80582AA0(DatabaseCompactSlotStore* store);
+
+// Clears the control word before resetting the existing slots.
+void DatabaseCompactSlotStore::Reset()
+{
+    mControlWord = 0;
+    fn_80582AA0(this);
+}
+
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
 {
