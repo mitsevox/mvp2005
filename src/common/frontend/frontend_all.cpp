@@ -12,7 +12,7 @@ extern const char* lbl_8061A324;
 extern const char lbl_805B6F58[];
 extern const float lbl_805BBE14;
 
-// Copies the next non-comment line and reports whether any text was read.
+// Copies the next non-comment line and reports whether it found one.
 extern "C" int ReadArchiveRecordLine(const char*& cursor, char* output, unsigned int)
 {
     int copied = 0;
