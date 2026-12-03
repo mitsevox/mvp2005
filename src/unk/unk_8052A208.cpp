@@ -1,174 +1,8 @@
 #include "common/database/databaserows.h"
-#include "common/database/databasedescriptorops.h"
 #include "realcore/realmem.h"
+#include "common/database/databasedescriptorops.h"
 
-// Clears the three tail words without touching the following field.
-extern "C" void IndexedRowClearTailWords(DatabaseIndexedRow* row)
-{
-    MEM_clear(row->mTailWords, sizeof(row->mTailWords));
-}
-
-// Returns the first matching backing word's index, or minus one on a miss.
-extern "C" int IndexedRowFindBackingWord(const DatabaseIndexedRow* row, unsigned int word)
-{
-    int result = -1;
-    for (unsigned int index = 0; index < row->mWordCount; ++index) {
-        const unsigned int* wordAtIndex = &row->mWords[index];
-        if (word == *wordAtIndex) {
-            result = index;
-            break;
-        }
-    }
-    return result;
-}
-
-// Stores a word in the first vacant tail position.
-extern "C" int IndexedRowAppendTailWord(DatabaseIndexedRow* row, unsigned int word)
-{
-    for (unsigned int index = 0; index < 3; ++index) {
-        if (row->mTailWords[index] == 0) {
-            row->mTailWords[index] = word;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// Removes the first matching tail word and closes the gap.
-extern "C" void IndexedRowRemoveTailWord(DatabaseIndexedRow* row, unsigned int word)
-{
-    int found = 0;
-    for (unsigned int index = 0; index < 3; ++index) {
-        if (row->mTailWords[index] == word)
-            found = 1;
-        if (found) {
-            if (index == 2)
-                row->mTailWords[index] = 0;
-            else
-                row->mTailWords[index] = row->mTailWords[index + 1];
-        }
-    }
-}
-
-// Counts occupied tail positions from the front.
-extern "C" unsigned int IndexedRowCountTailWords(const DatabaseIndexedRow* row)
-{
-    unsigned int count = 0;
-    for (unsigned int index = 0; index < 3; ++index) {
-        if (row->mTailWords[index] == 0)
-            break;
-        ++count;
-    }
-    return count;
-}
-
-// Checks all three tail positions for the requested word.
-extern "C" int IndexedRowHasTailWord(const DatabaseIndexedRow* row, unsigned int word)
-{
-    for (unsigned int index = 0; index < 3; ++index) {
-        if (row->mTailWords[index] == word)
-            return 1;
-    }
-    return 0;
-}
-
-// Stores both words in the first vacant pair of the selected group.
-extern "C" int IndexedRowAppendPair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord)
-{
-    for (unsigned int index = 0; index < 2; ++index) {
-        if (row->mPairs[group][index].mFirst == 0) {
-            row->mPairs[group][index].mFirst = firstWord;
-            row->mPairs[group][index].mSecond = secondWord;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-// Removes the first pair whose first word matches and closes the gap.
-extern "C" void IndexedRowRemovePair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord)
-{
-    int found = 0;
-    for (unsigned int index = 0; index < 2; ++index) {
-        if (row->mPairs[group][index].mFirst == firstWord)
-            found = 1;
-        if (found) {
-            if (index == 1) {
-                row->mPairs[group][index].mFirst = 0;
-                row->mPairs[group][index].mSecond = 0;
-            } else {
-                row->mPairs[group][index].mFirst = row->mPairs[group][index + 1].mFirst;
-                row->mPairs[group][index].mSecond = row->mPairs[group][index + 1].mSecond;
-            }
-        }
-    }
-}
-
-// Counts occupied pairs from the front of the selected group.
-extern "C" unsigned int IndexedRowCountPairs(const DatabaseIndexedRow* row, unsigned int group)
-{
-    unsigned int count = 0;
-    for (unsigned int index = 0; index < 2; ++index) {
-        if (row->mPairs[group][index].mFirst == 0)
-            break;
-        ++count;
-    }
-    return count;
-}
-
-// Counts slots that hold a backing word index in the five-byte sequence.
-extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndexedRow* row)
-{
-    unsigned int count = 0;
-    for (unsigned int position = 0; position < 5; ++position) {
-        if (row->mSequenceIndexes[position] != 0xFF)
-            ++count;
-    }
-    return count;
-}
-
-// Reads a sequence slot, including the unused-slot marker.
-extern "C" unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position)
-{
-    return row->mSequenceIndexes[position];
-}
-
-// Returns the sequence cursor to the first slot.
-extern "C" void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row)
-{
-    row->mSequencePosition = 0;
-}
-
-// Returns the signed scan bound for the first packed list.
-extern "C" int CountDatabaseIndexedRowFirstListWords(const DatabaseIndexedRow* row)
-{
-    return row->mLists[0].mCount;
-}
-
-// Returns the signed scan bound for the second packed list.
-extern "C" int CountDatabaseIndexedRowSecondListWords(const DatabaseIndexedRow* row)
-{
-    return row->mLists[1].mCount;
-}
-
-// Returns the signed scan bound for the third packed list.
-extern "C" int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row)
-{
-    return row->mLists[2].mCount;
-}
-
-// Returns the signed scan bound for the fourth packed list.
-extern "C" int CountDatabaseIndexedRowFourthListWords(const DatabaseIndexedRow* row)
-{
-    return row->mLists[3].mCount;
-}
-
-// Stores a backing-word index in the selected section position.
-extern "C" void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
-                                                  unsigned int position, unsigned char index)
-{
-    row->mSections[section].mIndexes[position] = index;
-}
+#include <string.h>
 
 // Clears an allocated compact row without changing its key.
 void DatabaseTable1StorageIndex::ClearRow(unsigned int row)
@@ -448,4 +282,436 @@ float DatabaseTable4StorageIndex::ReadFloat(int, unsigned int)
 {
     const float value = 0.0f;
     return value;
+}
+
+typedef float (DatabaseTable1Index::*Table1FloatReader)(unsigned int row);
+typedef float (DatabaseTable2Index::*Table2FloatReader)(unsigned int row);
+extern const Table1FloatReader lbl_8060130C[6];
+extern const Table2FloatReader lbl_80601344[6];
+extern const int lbl_8060133C[2];
+extern const int lbl_80601374[2];
+
+// Clears the entire packed record if the row is allocated.
+void DatabaseTable1Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Reads an unsigned packed column, with zero for an unavailable row or column.
+int DatabaseTable1Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mColumn0;
+            break;
+        case 1:
+            value = mRows[row].mColumn1;
+            break;
+        case 2:
+            value = mRows[row].mColumn2;
+            break;
+        case 3:
+            value = mRows[row].mColumn3;
+            break;
+        case 4:
+            value = mRows[row].mColumn4;
+            break;
+        case 5:
+            value = mRows[row].mColumn5;
+            break;
+        case 6:
+            value = mRows[row].mColumn6;
+            break;
+        case 7:
+            value = mRows[row].mColumn7;
+            break;
+        case 8:
+            value = mRows[row].mColumn8;
+            break;
+        case 9:
+            value = mRows[row].mColumn9;
+            break;
+        case 10:
+            value = mRows[row].mColumn10;
+            break;
+        case 11:
+            value = mRows[row].mColumn11;
+            break;
+        case 12:
+            value = mRows[row].mColumn12;
+            break;
+        case 13:
+            value = mRows[row].mColumn13;
+            break;
+        case 14:
+            value = mRows[row].mColumn14;
+            break;
+        case 15:
+            value = mRows[row].mColumn15;
+            break;
+        case 16:
+            value = mRows[row].mColumn16;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies either text column when the row exists and returns the original output.
+char* DatabaseTable1Index::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// Invokes the registered conversion for the selected floating-point column.
+float DatabaseTable1Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_8060130C[field])(row);
+    return value;
+}
+
+// Clips the text length to the selected column's storage and terminates the copy.
+void DatabaseTable1Index::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+    if (length <= 0)
+        length = strlen(text);
+    int maxLength = lbl_8060133C[field] - 1;
+    if (length > maxLength)
+        length = maxLength;
+    switch (field) {
+    case 0:
+        strncpy(mRows[row].mFirstText, text, length);
+        mRows[row].mFirstText[length] = '\0';
+        break;
+    case 1:
+        strncpy(mRows[row].mSecondText, text, length);
+        mRows[row].mSecondText[length] = '\0';
+        break;
+    }
+}
+
+// Transfers the base index before its contiguous backing records.
+void DatabaseTable1Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Checksums the complete native index object without following its pointers.
+unsigned int DatabaseTable1Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears the entire packed record if the row is allocated.
+void DatabaseTable2Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Reads an unsigned packed column, with zero for an unavailable row or column.
+int DatabaseTable2Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mColumn0;
+            break;
+        case 1:
+            value = mRows[row].mColumn1;
+            break;
+        case 2:
+            value = mRows[row].mColumn2;
+            break;
+        case 3:
+            value = mRows[row].mColumn3;
+            break;
+        case 4:
+            value = mRows[row].mColumn4;
+            break;
+        case 5:
+            value = mRows[row].mColumn5;
+            break;
+        case 6:
+            value = mRows[row].mColumn6;
+            break;
+        case 7:
+            value = mRows[row].mColumn7;
+            break;
+        case 8:
+            value = mRows[row].mColumn8;
+            break;
+        case 9:
+            value = mRows[row].mColumn9;
+            break;
+        case 10:
+            value = mRows[row].mColumn10;
+            break;
+        case 11:
+            value = mRows[row].mColumn11;
+            break;
+        case 12:
+            value = mRows[row].mColumn12;
+            break;
+        case 13:
+            value = mRows[row].mColumn13;
+            break;
+        case 14:
+            value = mRows[row].mColumn14;
+            break;
+        case 15:
+            value = mRows[row].mColumn15;
+            break;
+        case 16:
+            value = mRows[row].mColumn16;
+            break;
+        case 17:
+            value = mRows[row].mColumn17;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies either text column when the row exists and returns the original output.
+char* DatabaseTable2Index::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// Invokes the registered conversion for the selected floating-point column.
+float DatabaseTable2Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_80601344[field])(row);
+    return value;
+}
+
+// Clips the text length to the selected column's storage and terminates the copy.
+void DatabaseTable2Index::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+    if (length <= 0)
+        length = strlen(text);
+    int maxLength = lbl_80601374[field] - 1;
+    if (length > maxLength)
+        length = maxLength;
+    switch (field) {
+    case 0:
+        strncpy(mRows[row].mFirstText, text, length);
+        mRows[row].mFirstText[length] = '\0';
+        break;
+    case 1:
+        strncpy(mRows[row].mSecondText, text, length);
+        mRows[row].mSecondText[length] = '\0';
+        break;
+    }
+}
+
+// Transfers the base index before its contiguous backing records.
+void DatabaseTable2Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Checksums the complete native index object without following its pointers.
+unsigned int DatabaseTable2Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears the three tail words without touching the following field.
+extern "C" void IndexedRowClearTailWords(DatabaseIndexedRow* row)
+{
+    MEM_clear(row->mTailWords, sizeof(row->mTailWords));
+}
+
+// Returns the first matching backing word's index, or minus one on a miss.
+extern "C" int IndexedRowFindBackingWord(const DatabaseIndexedRow* row, unsigned int word)
+{
+    int result = -1;
+    for (unsigned int index = 0; index < row->mWordCount; ++index) {
+        const unsigned int* wordAtIndex = &row->mWords[index];
+        if (word == *wordAtIndex) {
+            result = index;
+            break;
+        }
+    }
+    return result;
+}
+
+// Stores a word in the first vacant tail position.
+extern "C" int IndexedRowAppendTailWord(DatabaseIndexedRow* row, unsigned int word)
+{
+    for (unsigned int index = 0; index < 3; ++index) {
+        if (row->mTailWords[index] == 0) {
+            row->mTailWords[index] = word;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Removes the first matching tail word and closes the gap.
+extern "C" void IndexedRowRemoveTailWord(DatabaseIndexedRow* row, unsigned int word)
+{
+    int found = 0;
+    for (unsigned int index = 0; index < 3; ++index) {
+        if (row->mTailWords[index] == word)
+            found = 1;
+        if (found) {
+            if (index == 2)
+                row->mTailWords[index] = 0;
+            else
+                row->mTailWords[index] = row->mTailWords[index + 1];
+        }
+    }
+}
+
+// Counts occupied tail positions from the front.
+extern "C" unsigned int IndexedRowCountTailWords(const DatabaseIndexedRow* row)
+{
+    unsigned int count = 0;
+    for (unsigned int index = 0; index < 3; ++index) {
+        if (row->mTailWords[index] == 0)
+            break;
+        ++count;
+    }
+    return count;
+}
+
+// Checks all three tail positions for the requested word.
+extern "C" int IndexedRowHasTailWord(const DatabaseIndexedRow* row, unsigned int word)
+{
+    for (unsigned int index = 0; index < 3; ++index) {
+        if (row->mTailWords[index] == word)
+            return 1;
+    }
+    return 0;
+}
+
+// Stores both words in the first vacant pair of the selected group.
+extern "C" int IndexedRowAppendPair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord)
+{
+    for (unsigned int index = 0; index < 2; ++index) {
+        if (row->mPairs[group][index].mFirst == 0) {
+            row->mPairs[group][index].mFirst = firstWord;
+            row->mPairs[group][index].mSecond = secondWord;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Removes the first pair whose first word matches and closes the gap.
+extern "C" void IndexedRowRemovePair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord)
+{
+    int found = 0;
+    for (unsigned int index = 0; index < 2; ++index) {
+        if (row->mPairs[group][index].mFirst == firstWord)
+            found = 1;
+        if (found) {
+            if (index == 1) {
+                row->mPairs[group][index].mFirst = 0;
+                row->mPairs[group][index].mSecond = 0;
+            } else {
+                row->mPairs[group][index].mFirst = row->mPairs[group][index + 1].mFirst;
+                row->mPairs[group][index].mSecond = row->mPairs[group][index + 1].mSecond;
+            }
+        }
+    }
+}
+
+// Counts occupied pairs from the front of the selected group.
+extern "C" unsigned int IndexedRowCountPairs(const DatabaseIndexedRow* row, unsigned int group)
+{
+    unsigned int count = 0;
+    for (unsigned int index = 0; index < 2; ++index) {
+        if (row->mPairs[group][index].mFirst == 0)
+            break;
+        ++count;
+    }
+    return count;
+}
+
+// Counts slots that hold a backing word index in the five-byte sequence.
+extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndexedRow* row)
+{
+    unsigned int count = 0;
+    for (unsigned int position = 0; position < 5; ++position) {
+        if (row->mSequenceIndexes[position] != 0xFF)
+            ++count;
+    }
+    return count;
+}
+
+// Reads a sequence slot, including the unused-slot marker.
+extern "C" unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position)
+{
+    return row->mSequenceIndexes[position];
+}
+
+// Returns the sequence cursor to the first slot.
+extern "C" void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row)
+{
+    row->mSequencePosition = 0;
+}
+
+// Returns the signed scan bound for the first packed list.
+extern "C" int CountDatabaseIndexedRowFirstListWords(const DatabaseIndexedRow* row)
+{
+    return row->mLists[0].mCount;
+}
+
+// Returns the signed scan bound for the second packed list.
+extern "C" int CountDatabaseIndexedRowSecondListWords(const DatabaseIndexedRow* row)
+{
+    return row->mLists[1].mCount;
+}
+
+// Returns the signed scan bound for the third packed list.
+extern "C" int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row)
+{
+    return row->mLists[2].mCount;
+}
+
+// Returns the signed scan bound for the fourth packed list.
+extern "C" int CountDatabaseIndexedRowFourthListWords(const DatabaseIndexedRow* row)
+{
+    return row->mLists[3].mCount;
+}
+
+// Stores a backing-word index in the selected section position.
+extern "C" void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
+                                                  unsigned int position, unsigned char index)
+{
+    row->mSections[section].mIndexes[position] = index;
 }

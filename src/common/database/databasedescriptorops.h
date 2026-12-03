@@ -752,7 +752,32 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    // Only the observed packed columns and text fields are modeled.
+    struct Row {
+        unsigned int : 8;
+        unsigned int mColumn0 : 16;
+        unsigned int mColumn1 : 6;
+        unsigned int : 2;
+        unsigned char mColumn2;
+        unsigned int mColumn3 : 7;
+        unsigned int mColumn4 : 10;
+        unsigned int mColumn5 : 4;
+        unsigned int mColumn6 : 3;
+        unsigned int mColumn7 : 4;
+        unsigned int mColumn8 : 1;
+        unsigned int mColumn9 : 1;
+        unsigned int mColumn10 : 1;
+        unsigned int mColumn11 : 8;
+        unsigned int mColumn12 : 3;
+        unsigned int mColumn13 : 7;
+        unsigned int mColumn14 : 7;
+        unsigned int mColumn15 : 7;
+        unsigned int mColumn16 : 7;
+        unsigned int : 2;
+        char mFirstText[12];
+        char mSecondText[15];
+        char mUnknown29[3];
+    };
     Row* mRows;
 };
 
@@ -804,7 +829,34 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    // Only the observed packed columns and text fields are modeled.
+    struct Row {
+        unsigned int : 8;
+        unsigned int mColumn0 : 16;
+        unsigned int mColumn1 : 1;
+        unsigned int mColumn2 : 6;
+        unsigned int : 1;
+        unsigned char mColumn3;
+        unsigned int mColumn4 : 7;
+        unsigned int mColumn5 : 10;
+        unsigned int mColumn6 : 4;
+        unsigned int mColumn7 : 3;
+        unsigned int mColumn8 : 4;
+        unsigned int mColumn9 : 1;
+        unsigned int mColumn10 : 1;
+        unsigned int mColumn11 : 8;
+        unsigned int mColumn12 : 3;
+        unsigned int mColumn13 : 7;
+        unsigned int mColumn14 : 7;
+        unsigned int : 1;
+        unsigned int mColumn15 : 7;
+        unsigned int mColumn16 : 7;
+        unsigned int mColumn17 : 7;
+        unsigned int : 3;
+        char mFirstText[12];
+        char mSecondText[15];
+        char mUnknown2A[2];
+    };
     Row* mRows;
 };
 
