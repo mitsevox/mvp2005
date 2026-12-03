@@ -3,6 +3,9 @@
 
 #include "realcore/realmath.h"
 
+class DatabaseBufferTransfer;
+struct DatabasePayloadRow;
+
 // In progress. The table accessors establish the record stride.
 struct DatabaseStoredRow {
     char mUnknown00[0x38];  // Fields before the stored flags remain unresolved.
@@ -136,13 +139,32 @@ struct DatabaseIndexedRow {
     char mUnknown1DC[4]; // Final word outside the tail word array.
 };
 
+// Owns the backing payload rows released by the descriptor.
+struct DatabasePayloadStore {
+    virtual ~DatabasePayloadStore();
+    virtual void ClearRow(unsigned int row);
+    virtual void LoadFromText();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+private:
+    unsigned int mCapacity;
+    DatabasePayloadRow* mRows;
+};
+
 // In progress. The retained lookup uses the hash pointer at +0x04.
 struct DatabaseIndexedRowStore {
+    virtual ~DatabaseIndexedRowStore();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
     char mUnknown000[0xC]; // Store metadata before the row count.
     unsigned int mCount;
     DatabaseIndexedRow* mRows;
 
     DatabaseIndexedRow* GetRow(unsigned int key) const;
+
+private:
+    char mUnknown14[0x40]; // Unmodeled fields before the native dispatch pointer at +0x54.
 };
 
 #endif
