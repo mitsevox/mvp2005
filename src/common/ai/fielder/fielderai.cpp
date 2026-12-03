@@ -5,6 +5,12 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 
+extern "C" COORD3 fn_801F2FE0(cFielderAIPrivate* fielder, cBallActor* ball, cPlayer* player,
+                              int job, int team, int context);
+extern "C" float fn_801F263C(cFielderAIPrivate* fielder, COORD3* position);
+extern "C" void fn_80222084(cFielderAIPrivate* fielder, COORD3* position, float* time, int option);
+extern "C" bool fn_801F316C(cFielderAIPrivate* fielder);
+
 // Restores the initial private state when the fielding AI is created.
 void cFielderAI::Reset()
 {
@@ -234,6 +240,31 @@ int cFielderAI::GetUnk78C()
 bool cFielderAI::Unk801DC13C()
 {
     return mPrivate->PassesFieldingDistanceCheck();
+}
+
+// Computes the defensive alignment spot for a coverage job.
+COORD3 cFielderAI::GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team,
+                                     int context)
+{
+    return fn_801F2FE0(mPrivate, ball, player, job, team, context);
+}
+
+// Gives the runner AI the expected time and position for control of the ball.
+float cFielderAI::EstimateBallControlTime(COORD3* position)
+{
+    return fn_801F263C(mPrivate, position);
+}
+
+// Sends the predicted play position and time to the runner's race calculation.
+void cFielderAI::GetPredictedBallControl(COORD3* position, float* time, int option)
+{
+    fn_80222084(mPrivate, position, time, option);
+}
+
+// Checks whether the predicted play is valid and close enough in time.
+bool cFielderAI::IsBallControlImminent()
+{
+    return fn_801F316C(mPrivate);
 }
 
 // A completed lead command clears the pending fielding values while the slot is inactive.
