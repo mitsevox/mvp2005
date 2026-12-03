@@ -39,6 +39,33 @@ public:
     void UpdateRowColumn(unsigned int row, int field, unsigned int value);
     void AccumulateRowCounters(unsigned int row, unsigned int amount);
     int SetRowStatusFlag(unsigned int row, int field);
+    int TrySetRowPrimaryFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowSecondaryFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowExtendedFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowTailFlag(unsigned int row, int field, int omitThreshold);
+    int TrySetRowAuxiliaryFlag(unsigned int row, int field, int omitThreshold);
+    int GetRowPrimaryFlag(unsigned int row, int field) const;
+    int GetRowFlag60Bit8(unsigned int row, int field) const;
+    int GetRowSecondaryFlag(unsigned int row, int field) const;
+    int GetRowExtendedFlag(unsigned int row, int field) const;
+    int GetRowTailFlag(unsigned int row, int field) const;
+    unsigned int GetRowPrimaryFlagThreshold(unsigned int row, int field) const;
+    unsigned int GetRowSecondaryFlagThreshold(unsigned int row, int field) const;
+    unsigned int GetRowExtendedFlagThreshold(unsigned int row, int field) const;
+    unsigned int CountRowPrimaryFlags(unsigned int row) const;
+    unsigned int CountRowSecondaryFlags(unsigned int row) const;
+    unsigned int CountRowExtendedFlags(unsigned int row) const;
+    unsigned int CountRowTailFlags(unsigned int row) const;
+    unsigned int GetRowSectionCount(unsigned int row, int section) const;
+    unsigned int GetRowSectionEntryHalfword(unsigned int row, int section, int index) const;
+    unsigned int GetRowSectionEntryWord(unsigned int row, int section, int index) const;
+    void SetRowBit(unsigned int row, unsigned int bit);
+    int TestRowBit(unsigned int row, unsigned int bit) const;
+    int GetSelectedStoredRow() const;
+    unsigned int IsStoredRowDirty(unsigned int row) const;
+    void ClearStoredRowDirty(unsigned int row);
+    void MarkStoredRowDirty(unsigned int row);
+    unsigned int GetStoredRowCount() const;
 
 private:
     unsigned int CountTable0Rows() const;

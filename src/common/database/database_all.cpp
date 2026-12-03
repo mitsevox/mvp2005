@@ -474,3 +474,188 @@ extern "C" void ReleaseDatabaseTable4Storage(DatabaseTableDescriptor* table)
 {
     ReleaseDatabaseDescriptorStorage(table);
 }
+
+extern "C" int fn_8059BE14(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059D5E8(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059D910(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059E5D0(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059E684(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059E708(const DatabaseStoredRow* record, int field);
+extern "C" int fn_8059F040(const DatabaseStoredRow* record, int field);
+extern "C" int fn_8059F05C(const DatabaseStoredRow* record, int field);
+extern "C" int fn_8059F18C(const DatabaseStoredRow* record, int field);
+extern "C" int fn_8059F64C(const DatabaseStoredRow* record, int field);
+extern "C" unsigned int fn_8059F680(const DatabaseStoredRow* record, int field);
+extern "C" unsigned int fn_8059FA44(const DatabaseStoredRow* record, int field);
+extern "C" unsigned int fn_8059FADC(const DatabaseStoredRow* record, int field);
+extern "C" unsigned int fn_8059FCC4(const DatabaseStoredRow* record);
+extern "C" unsigned int fn_8059FD1C(const DatabaseStoredRow* record);
+extern "C" unsigned int fn_8059FD74(const DatabaseStoredRow* record);
+extern "C" unsigned int fn_8059FDCC(const DatabaseStoredRow* record);
+extern "C" unsigned int fn_8059B6AC(const DatabaseStoredRow* record, int section);
+extern "C" unsigned int fn_8059B3D4(const DatabaseStoredRow* record, int section, int index);
+extern "C" unsigned int fn_8059B47C(const DatabaseStoredRow* record, int section, int index);
+extern "C" void fn_8059FE24(DatabaseStoredRow* record, unsigned int bit);
+extern "C" int fn_8059FE48(const DatabaseStoredRow* record, unsigned int bit);
+
+// Sets a flag in the first packed group when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowPrimaryFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059BE14(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Sets a flag in the second packed group when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowSecondaryFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059D5E8(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Sets a flag in the extended group when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowExtendedFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059D910(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Sets a flag in the tail group when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowTailFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059E5D0(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Sets the auxiliary flag when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowAuxiliaryFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059E684(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Reads the selected flag from the first packed group.
+int cDatabaseTableManager::GetRowPrimaryFlag(unsigned int row, int field) const
+{
+    return fn_8059E708(mRows->GetRow(row), field);
+}
+
+// Reads the single status flag selected by field zero.
+int cDatabaseTableManager::GetRowFlag60Bit8(unsigned int row, int field) const
+{
+    return fn_8059F040(mRows->GetRow(row), field);
+}
+
+// Reads the selected flag from the second packed group.
+int cDatabaseTableManager::GetRowSecondaryFlag(unsigned int row, int field) const
+{
+    return fn_8059F05C(mRows->GetRow(row), field);
+}
+
+// Reads the selected extended flag.
+int cDatabaseTableManager::GetRowExtendedFlag(unsigned int row, int field) const
+{
+    return fn_8059F18C(mRows->GetRow(row), field);
+}
+
+// Reads the selected tail flag.
+int cDatabaseTableManager::GetRowTailFlag(unsigned int row, int field) const
+{
+    return fn_8059F64C(mRows->GetRow(row), field);
+}
+
+// Returns the threshold associated with a flag in the first group.
+unsigned int cDatabaseTableManager::GetRowPrimaryFlagThreshold(unsigned int row, int field) const
+{
+    return fn_8059F680(mRows->GetRow(row), field);
+}
+
+// Returns the threshold associated with a flag in the second group.
+unsigned int cDatabaseTableManager::GetRowSecondaryFlagThreshold(unsigned int row, int field) const
+{
+    return fn_8059FA44(mRows->GetRow(row), field);
+}
+
+// Returns the threshold associated with an extended flag.
+unsigned int cDatabaseTableManager::GetRowExtendedFlagThreshold(unsigned int row, int field) const
+{
+    return fn_8059FADC(mRows->GetRow(row), field);
+}
+
+// Counts active flags in the first packed group.
+unsigned int cDatabaseTableManager::CountRowPrimaryFlags(unsigned int row) const
+{
+    return fn_8059FCC4(mRows->GetRow(row));
+}
+
+// Counts active flags in the second packed group.
+unsigned int cDatabaseTableManager::CountRowSecondaryFlags(unsigned int row) const
+{
+    return fn_8059FD1C(mRows->GetRow(row));
+}
+
+// Counts active flags in the extended group.
+unsigned int cDatabaseTableManager::CountRowExtendedFlags(unsigned int row) const
+{
+    return fn_8059FD74(mRows->GetRow(row));
+}
+
+// Counts active flags in the tail group.
+unsigned int cDatabaseTableManager::CountRowTailFlags(unsigned int row) const
+{
+    return fn_8059FDCC(mRows->GetRow(row));
+}
+
+// Returns the stored entry count for the selected section.
+unsigned int cDatabaseTableManager::GetRowSectionCount(unsigned int row, int section) const
+{
+    return fn_8059B6AC(mRows->GetRow(row), section);
+}
+
+// Reads the unsigned halfword at the start of the selected section entry.
+unsigned int cDatabaseTableManager::GetRowSectionEntryHalfword(unsigned int row, int section, int index) const
+{
+    return fn_8059B3D4(mRows->GetRow(row), section, index);
+}
+
+// Reads the separate 32-bit word in the selected section entry.
+unsigned int cDatabaseTableManager::GetRowSectionEntryWord(unsigned int row, int section, int index) const
+{
+    return fn_8059B47C(mRows->GetRow(row), section, index);
+}
+
+// Sets the selected bit in the record's separate bit array.
+void cDatabaseTableManager::SetRowBit(unsigned int row, unsigned int bit)
+{
+    fn_8059FE24(mRows->GetRow(row), bit);
+}
+
+// Reads one bit from the record's separate bit array.
+int cDatabaseTableManager::TestRowBit(unsigned int row, unsigned int bit) const
+{
+    return fn_8059FE48(mRows->GetRow(row), bit);
+}
+
+// Returns the selected row index, or -1 when no row is selected.
+int cDatabaseTableManager::GetSelectedStoredRow() const
+{
+    return mRows->mSelectedRow;
+}
+
+// Checks whether a valid row is marked dirty.
+unsigned int cDatabaseTableManager::IsStoredRowDirty(unsigned int row) const
+{
+    return mRows->GetRow(row)->mFlags >> 31;
+}
+
+// Clears the dirty bit on the selected row.
+void cDatabaseTableManager::ClearStoredRowDirty(unsigned int row)
+{
+    mRows->GetRow(row)->mFlags &= 0x7FFFFFFFU;
+}
+
+// Marks a valid row as changed.
+void cDatabaseTableManager::MarkStoredRowDirty(unsigned int row)
+{
+    mRows->GetRow(row)->mFlags |= 0x80000000U;
+}
+
+// Returns the number of rows in the contiguous store.
+unsigned int cDatabaseTableManager::GetStoredRowCount() const
+{
+    return mRows->mCount;
+}
