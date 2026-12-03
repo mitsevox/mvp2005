@@ -269,6 +269,7 @@ public:
     bool HasPitchProfile() const;
     // The stamina used by the pitcher's injury and pitch-selection checks.
     float GetEffectiveStamina();
+    void RefreshStaminaFraction();
     void AdvanceCounter38();
     void Unk802526D4();
     void Unk80252A90();
