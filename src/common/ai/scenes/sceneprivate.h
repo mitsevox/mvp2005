@@ -28,6 +28,8 @@ public:
 private:
     void SetActive(int active);
     void StartQuickReplay(int controller);
+    void UpdateCameraControls(int controller);
+    void UpdateManualCameraPosition(int controller);
 
     cScene* mScene;        // 0x00 owns this replay state
     COORD3 mPosition;      // 0x04 replay position
