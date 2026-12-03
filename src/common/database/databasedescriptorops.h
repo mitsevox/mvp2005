@@ -406,6 +406,8 @@ private:
 
 // In progress. This record owns the inline bytes used by the database buffer helpers.
 struct DatabaseRecordBuffer {
+    void Reset();
+    void SetKey(unsigned int key);
     void ClearBytes();
     DatabaseRecordBuffer& CopyFrom(const DatabaseRecordBuffer& other);
 

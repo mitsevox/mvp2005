@@ -2446,6 +2446,28 @@ extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseTableDescr
     return FindDatabaseKeyByValue(table, value, payload);
 }
 
+extern cDatabaseTableManager* lbl_8061930C;
+extern "C" int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
+
+// Restores the record defaults and clears its inline byte array.
+void DatabaseRecordBuffer::Reset()
+{
+    mKey = 0;
+    mCachedValue = 4;
+    mUnknown08 = 0;
+    mUnknown0C = 0;
+    mUnknown10 = 0;
+    mUnknown14 = 0;
+    ClearBytes();
+}
+
+// Updates the lookup key and caches the value returned by the database lookup.
+void DatabaseRecordBuffer::SetKey(unsigned int key)
+{
+    mKey = key;
+    mCachedValue = fn_80078A38(lbl_8061930C, key);
+}
+
 // Clears the inline byte array without touching the leading words.
 void DatabaseRecordBuffer::ClearBytes()
 {
