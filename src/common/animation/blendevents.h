@@ -76,4 +76,24 @@ private:
     enum { TYPE_ID = 0xF4E8B1B9 };
 };
 
+// Marks the animation's first contact with a base.
+class cFirstTouchBase : public cAnimationMarker {
+public:
+    cFirstTouchBase();
+    // Uses the shared animation-event cleanup.
+    virtual ~cFirstTouchBase() {}
+    // Identifies the base-contact marker in animation data.
+    virtual const char* GetName() { return "cFirstTouchBase"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // The first-touch marker has no optional settings.
+    virtual void Register();
+    // Selects the notification for the initial base contact.
+    virtual int GetMarkerKind() { return 39; }
+
+private:
+    enum { TYPE_ID = 0xCF4ABDEE };
+};
+
 #endif
