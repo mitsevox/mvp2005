@@ -1,5 +1,6 @@
 #include "filesys.h"
 #include "filedev.h"
+#include "locatbig.h"
 
 #include "dolphin/os.h"
 #include "realcore/realmem.h"
@@ -356,7 +357,38 @@ FILEOP FILESYS_size(HANDLE_def* handle, int priority, void* callbackData) {
 }
 }
 
-void iFILE_addbigreadcallback(int, int, void*);
+// Queues the unread directory tail or publishes the mounted archive.
+void iFILE_addbigreadcallback(int op, int, void* data) {
+    FileArchiveLink* archive = static_cast<FileArchiveLink*>(data);
+    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
+    FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+    int priority = operation->priority;
+    archive->request->handle = archive->handle = operation->handle;
+    FILESYS_completeop(op);
+
+    if (!BIG_typeofheader(archive->buffer)) {
+        gFileSysOpts.free(archive->buffer);
+    }
+    int headerBytes = BIG_sizeofheader(archive->buffer);
+    if (headerBytes > archive->headerBytes) {
+        void* temporary = gFileSysOpts.malloc("tmp bigfile buf", headerBytes, archive->memoryFlags ^ 0x100);
+        MEM_copy(temporary, archive->buffer, archive->headerBytes);
+        gFileSysOpts.free(archive->buffer);
+        void* buffer = gFileSysOpts.malloc("bigfile buf", headerBytes, archive->memoryFlags);
+        MEM_copy(buffer, temporary, archive->headerBytes);
+        gFileSysOpts.free(temporary);
+        archive->buffer = buffer;
+
+        op = FILESYS_read(archive->handle, archive->headerBytes, static_cast<char*>(buffer) + archive->headerBytes,
+                         headerBytes - archive->headerBytes, priority, archive);
+        FILESYS_callbackop(op, iFILE_addbigreadcallback);
+        archive->headerBytes = headerBytes;
+    } else {
+        archive->next = gFileDevice.archives;
+        gFileDevice.archives = archive;
+        iFILE_ExecCommand(archive->request);
+    }
+}
 
 // Starts the archive header read or dispatches the waiting request with its open error.
 void iFILE_addbigopencallback(int op, int status, void* data) {
@@ -371,6 +403,32 @@ void iFILE_addbigopencallback(int op, int status, void* data) {
         op = FILESYS_read(handle, 0, archive->buffer, 0x800, priority, archive);
         FILESYS_callbackop(op, iFILE_addbigreadcallback);
     }
+}
+
+// Reuses a mounted archive or opens its backing file and queues a header read.
+extern "C" FILEOP FILESYS_addbig(const char* filename, int memoryFlags, int priority, void* callbackData) {
+    FileArchiveLink* archive = gFileDevice.archives;
+    FILEOPERATION_def* operation = reserveop();
+    operation->token.fields.command = 9;
+    operation->callbackData = callbackData;
+    operation->priority = priority;
+
+    for (; archive; archive = archive->next) {
+        if (strncmp(filename, archive->handle->filename, sizeof(archive->handle->filename)) == 0) {
+            operation->handle = archive->handle;
+            iFILE_ExecCommand(operation);
+            return reinterpret_cast<FILEOP>(operation);
+        }
+    }
+
+    archive = static_cast<FileArchiveLink*>(gFileSysOpts.malloc(filename, sizeof(FileArchiveLink), memoryFlags));
+    archive->headerBytes = 0x800;
+    archive->request = operation;
+    archive->buffer = gFileSysOpts.malloc("bigfile buf", 0x800, memoryFlags);
+    archive->memoryFlags = memoryFlags;
+    FILEOP op = FILESYS_open(filename, 1, priority, archive);
+    FILESYS_callbackop(op, iFILE_addbigopencallback);
+    return operation->token.value;
 }
 
 // Completes the close and resumes processing the pending archive commands.
@@ -391,6 +449,60 @@ static void freehandle(HANDLE_def* handle) {
     OSLockMutex(&FileMutex);
     MEM_fill(handle, 0, sizeof(HANDLE_def));
     OSUnlockMutex(&FileMutex);
+}
+
+// Looks up a loose or archived file's length without taking a queue slot.
+extern "C" int FILESYS_bypassqueuefileinfo(char* filename, unsigned int flags, int* size) {
+    enum {
+        SearchLooseFile = 1,
+        SearchAllArchives = 2,
+        SearchNamedArchive = 4
+    };
+    int found = 0;
+    *size = 0;
+    char archiveName[0x100];
+    char archiveFilename[0x100];
+    int scope;
+
+    archiveFilename[0] = '\0';
+    if (strchr(filename, '|')) {
+        if (filename[0] == '|') {
+            scope = SearchAllArchives;
+        } else {
+            int length = strchr(filename, '|') - filename;
+            strncpy(archiveName, filename, length);
+            archiveName[length] = '\0';
+            scope = SearchNamedArchive;
+        }
+        strcpy(archiveFilename, strchr(filename, '|') + 1);
+    } else {
+        scope = SearchLooseFile;
+        if ((flags & 0x81) == 1) {
+            scope = SearchLooseFile | SearchAllArchives;
+            strcpy(archiveFilename, filename);
+        }
+    }
+
+    HANDLE_def handle;
+    if ((scope & SearchLooseFile) && openfile(filename, flags, &handle)) {
+        found = 1;
+        *size = getfilesize(&handle);
+        closefile(&handle);
+    }
+    if (!found && (scope & (SearchAllArchives | SearchNamedArchive))) {
+        FileArchiveLink* archive = gFileDevice.archives;
+        for (; archive && !found; archive = archive->next) {
+            if (!(scope & SearchNamedArchive) || strcmp(archive->handle->filename, archiveName) == 0) {
+                int offset;
+                int length;
+                if (BIG_findforfilesys(archive->buffer, archiveFilename, 0, &offset, &length)) {
+                    found = 1;
+                    *size = length;
+                }
+            }
+        }
+    }
+    return found;
 }
 
 // File-error reporting is disabled in this build.

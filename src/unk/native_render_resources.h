@@ -52,11 +52,18 @@ struct RenderIndexList {
 // In progress: owns model slots, their index lists and a model texture archive.
 struct RenderModelCollection {
     RenderIndexList mIndexLists[16];
-    unsigned char mPadC0[0x40]; // Other collection state outside these operations.
+    int mComponentFlags[16];
     RenderModelSlot* mSlots;
     int mSlotCount;
     EAGL::Model* mModel;
     EAGL::TAR* mTexture;
+};
+
+// In progress: only the embedded collection pointer is known for this owner.
+class cStadiumComponentFlags {
+public:
+    unsigned char mPad00[0x20C]; // Other state before the collection pointer.
+    RenderModelCollection* mCollection;
 };
 
 // In progress: the prefix used to replace the binding's owned texture archive.
