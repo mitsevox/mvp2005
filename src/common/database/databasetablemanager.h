@@ -394,6 +394,11 @@ public:
     void WriteLookupIntByKey(int field, unsigned int key, int value);
     char* ReadLookupTextByRow(int field, unsigned int row, char* output) const;
     int ReadManagerIntByRow(int field, unsigned int row) const;
+    void CreatePrimaryTableStorage();
+    void ReleasePrimaryTableStorage();
+    void ClearSecondaryTableRows();
+    void PrepareDescriptorSecondaryRows();
+    void ClearDescriptorSecondaryRows();
     unsigned int CountPayloadRows() const;
     unsigned int GetPayloadRowKey(int row) const;
     unsigned int GetAuxiliaryGroupRowKey(int row, int group) const;
@@ -458,6 +463,13 @@ public:
     unsigned int GetRowSectionCount(unsigned int row, int section) const;
     unsigned int GetRowSectionEntryHalfword(unsigned int row, int section, int index) const;
     unsigned int GetRowSectionEntryWord(unsigned int row, int section, int index) const;
+    void IncrementRowCounterPairs(unsigned int row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair);
+    unsigned int GetRowTailFlagThreshold(unsigned int row, int field) const;
+    void AppendRowSectionEntry(unsigned int row, int section, int first, int second, int third);
+    int GetRowSectionType(unsigned int row, int section) const;
+    int GetRowSectionFormat(unsigned int row, int section) const;
+    void ReadRowSectionEntryText(unsigned int row, int section, int index, unsigned short* output, int length) const;
+    unsigned int GetRowSectionEntryField(unsigned int row, int section, int index, int field) const;
     void SetRowBit(unsigned int row, unsigned int bit);
     int TestRowBit(unsigned int row, unsigned int bit) const;
     int GetSelectedStoredRow() const;
@@ -640,6 +652,8 @@ private:
     cDatabaseIndex* mAuxiliarySlots[5];
     cDatabaseIndex* mAuxiliaryTailIndex;
     ExtendedDescriptor mExtendedTable; // 0x1C0
+    char mUnknown1E8[4]; // Adjacent pointer ownership remains unmodeled.
+    int mPrimaryStorageActive; // 0x1EC
 };
 
 // In progress. Owns the auxiliary indexes and their key table.

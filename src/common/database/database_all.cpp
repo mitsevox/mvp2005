@@ -4300,6 +4300,54 @@ void DatabaseTable0PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable0Se
     }
 }
 
+// Allocates storage for the five primary tables before marking it active.
+void cDatabaseTableManager::CreatePrimaryTableStorage()
+{
+    mTable0.DatabaseTable0PrimaryDescriptor::CreateStorage();
+    mTable1.DatabaseTable1PrimaryDescriptor::CreateStorage();
+    mTable2.DatabaseTable2PrimaryDescriptor::CreateStorage();
+    mTable3.DatabaseTable3PrimaryDescriptor::CreateStorage();
+    mTable4.DatabaseTable4PrimaryDescriptor::CreateStorage();
+    mPrimaryStorageActive = 1;
+}
+
+// Clears the active marker before releasing the five primary tables.
+void cDatabaseTableManager::ReleasePrimaryTableStorage()
+{
+    mPrimaryStorageActive = 0;
+    mTable0.DatabaseTable0PrimaryDescriptor::ReleaseStorage();
+    mTable1.DatabaseTable1PrimaryDescriptor::ReleaseStorage();
+    mTable2.DatabaseTable2PrimaryDescriptor::ReleaseStorage();
+    mTable3.DatabaseTable3PrimaryDescriptor::ReleaseStorage();
+    mTable4.DatabaseTable4PrimaryDescriptor::ReleaseStorage();
+}
+
+// Clears the rows in the five numbered secondary tables.
+void cDatabaseTableManager::ClearSecondaryTableRows()
+{
+    mTable0Storage.DatabaseTable0SecondaryDescriptor::ClearRows();
+    mTable1Storage.DatabaseTable1SecondaryDescriptor::ClearRows();
+    mTable2Storage.DatabaseTable2SecondaryDescriptor::ClearRows();
+    mTable3Storage.DatabaseTable3SecondaryDescriptor::ClearRows();
+    mTable4Storage.DatabaseTable4SecondaryDescriptor::ClearRows();
+}
+
+// Prepares the auxiliary, extended and lookup indexes for secondary rows.
+void cDatabaseTableManager::PrepareDescriptorSecondaryRows()
+{
+    ((DatabaseAuxiliaryDescriptor*)&mAuxiliaryTable)->DatabaseAuxiliaryDescriptor::PrepareSecondaryRows();
+    mExtendedTable.ExtendedDescriptor::PrepareSecondaryRows();
+    ((DatabaseLookupDescriptor*)&mKeyLookupTable)->DatabaseLookupDescriptor::PrepareSecondaryRows();
+}
+
+// Clears secondary rows in the auxiliary, extended and lookup indexes.
+void cDatabaseTableManager::ClearDescriptorSecondaryRows()
+{
+    ((DatabaseAuxiliaryDescriptor*)&mAuxiliaryTable)->DatabaseAuxiliaryDescriptor::ClearSecondaryRows();
+    mExtendedTable.ExtendedDescriptor::ClearSecondaryRows();
+    ((DatabaseLookupDescriptor*)&mKeyLookupTable)->DatabaseLookupDescriptor::ClearSecondaryRows();
+}
+
 // Starts with no allocated rows and remembers the requested source and row capacity.
 DatabaseTable1PrimaryDescriptor::DatabaseTable1PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity)
 {
@@ -5058,6 +5106,13 @@ extern "C" unsigned int fn_8059FDCC(const DatabaseStoredRow* record);
 extern "C" unsigned int fn_8059B6AC(const DatabaseStoredRow* record, int section);
 extern "C" unsigned int fn_8059B3D4(const DatabaseStoredRow* record, int section, int index);
 extern "C" unsigned int fn_8059B47C(const DatabaseStoredRow* record, int section, int index);
+extern "C" void fn_8059AE4C(DatabaseStoredRow* row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair);
+extern "C" unsigned int fn_8059FC90(const DatabaseStoredRow* row, int field);
+extern "C" void fn_8059AF50(DatabaseStoredRow* row, int section, int first, int second, int third);
+extern "C" int fn_8059B1EC(const DatabaseStoredRow* row, int section);
+extern "C" int fn_8059B158(const DatabaseStoredRow* row, int section);
+extern "C" void fn_8059B280(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int length);
+extern "C" unsigned int fn_8059B308(const DatabaseStoredRow* row, int section, int index, int field);
 extern "C" void fn_8059FE24(DatabaseStoredRow* record, unsigned int bit);
 extern "C" int fn_8059FE48(const DatabaseStoredRow* record, unsigned int bit);
 
@@ -5179,6 +5234,48 @@ unsigned int cDatabaseTableManager::GetRowSectionEntryHalfword(unsigned int row,
 unsigned int cDatabaseTableManager::GetRowSectionEntryWord(unsigned int row, int section, int index) const
 {
     return fn_8059B47C(mRows->GetRow(row), section, index);
+}
+
+// Increments the base counter and selected counter pairs in an existing row.
+void cDatabaseTableManager::IncrementRowCounterPairs(unsigned int row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair)
+{
+    fn_8059AE4C(mRows->GetRow(row), incrementFirstPartner, incrementSecondPair, incrementThirdPair);
+}
+
+// Reads the threshold for a flag in the tail group.
+unsigned int cDatabaseTableManager::GetRowTailFlagThreshold(unsigned int row, int field) const
+{
+    return fn_8059FC90(mRows->GetRow(row), field);
+}
+
+// Appends one entry to a stored row section.
+void cDatabaseTableManager::AppendRowSectionEntry(unsigned int row, int section, int first, int second, int third)
+{
+    fn_8059AF50(mRows->GetRow(row), section, first, second, third);
+}
+
+// Reads the stored section type for a row.
+int cDatabaseTableManager::GetRowSectionType(unsigned int row, int section) const
+{
+    return fn_8059B1EC(mRows->GetRow(row), section);
+}
+
+// Reads the entry format selected by the stored row section.
+int cDatabaseTableManager::GetRowSectionFormat(unsigned int row, int section) const
+{
+    return fn_8059B158(mRows->GetRow(row), section);
+}
+
+// Copies the selected section entry text into the caller’s wide buffer.
+void cDatabaseTableManager::ReadRowSectionEntryText(unsigned int row, int section, int index, unsigned short* output, int length) const
+{
+    fn_8059B280(mRows->GetRow(row), section, index, output, length);
+}
+
+// Reads a packed field from a stored row section entry.
+unsigned int cDatabaseTableManager::GetRowSectionEntryField(unsigned int row, int section, int index, int field) const
+{
+    return fn_8059B308(mRows->GetRow(row), section, index, field);
 }
 
 // Sets the selected bit in the record's separate bit array.
