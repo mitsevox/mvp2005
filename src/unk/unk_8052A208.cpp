@@ -1,6 +1,7 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databaserows.h"
 #include "realcore/realmem.h"
+#include "realcore/realstd/ustr.h"
 #include "common/database/databasedescriptorops.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
@@ -901,6 +902,373 @@ void DatabaseTable4Index::Transfer(char*& cursor, DatabaseBufferTransfer& transf
 unsigned int DatabaseTable4Index::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
+}
+
+extern const unsigned char lbl_806012B0[];
+extern "C" void fn_8059AD30(DatabaseStoredRow* row);
+extern "C" void fn_8059BABC(DatabaseStoredRow* row, int field, unsigned int value);
+extern "C" void fn_8059FE70(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
+extern "C" void fn_805A05A4(DatabaseLabelRow* row);
+
+// Transfers the two values in a short section entry separately.
+extern "C" void TransferDatabaseStoredSectionWords(DatabaseStoredSectionWords* row, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &row->mFirstWord, sizeof(row->mFirstWord));
+    transfer.TransferBytes(cursor, &row->mSecondWord, sizeof(row->mSecondWord));
+}
+
+// Clears the entry label and attributes while preserving its dispatch pointer.
+extern "C" void ClearDatabaseStoredSectionText(DatabaseStoredSectionText* row)
+{
+    row->mPrefix = 0;
+    MEM_clear(row->mText, sizeof(row->mText));
+    MEM_clear(&row->mAttributes.mWord, sizeof(row->mAttributes.mWord));
+}
+
+// Copies the entry text with a prefix when one is present.
+extern "C" void CopyDatabaseStoredSectionText(const DatabaseStoredSectionText* row, unsigned short* output, int)
+{
+    unsigned short prefix[2];
+    prefix[0] = row->mPrefix;
+    prefix[1] = 0;
+    if (USTR_strlen(prefix)) {
+        unsigned short format[32];
+        USTR_decodehex(format, lbl_806012B0);
+        USTR_substitute2(output, format, prefix, row->mText);
+    } else {
+        USTR_strcpy(output, row->mText);
+    }
+}
+
+// Returns the selected packed attribute from a text entry.
+extern "C" unsigned int ReadDatabaseStoredSectionTextField(const DatabaseStoredSectionText* row, int field)
+{
+    unsigned int value = 0;
+    switch (field) {
+    case 0: value = row->mAttributes.mFields.mYearOffset; break;
+    case 1: value = row->mAttributes.mFields.mField1; break;
+    case 2: value = row->mAttributes.mFields.mField2; break;
+    case 3: value = row->mAttributes.mFields.mField3; break;
+    }
+    if (field == 0)
+        value += 2004;
+    return value;
+}
+
+// Transfers the prefix, stored characters and attribute word in their serialized order.
+extern "C" void TransferDatabaseStoredSectionText(DatabaseStoredSectionText* row, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &row->mPrefix, sizeof(row->mPrefix));
+    for (unsigned int i = 0; i < 14; ++i)
+        transfer.TransferBytes(cursor, &row->mText[i], sizeof(row->mText[i]));
+    transfer.TransferBytes(cursor, &row->mAttributes.mWord, sizeof(row->mAttributes.mWord));
+}
+
+// Clears the selector word and its five companion words.
+extern "C" void ClearDatabaseScalarStore(DatabaseScalarStore* store)
+{
+    store->mValue = 0;
+    MEM_clear(store->mOtherWords, sizeof(store->mOtherWords));
+}
+
+// Only selector ten updates the stored scalar.
+extern "C" void WriteDatabaseScalar(DatabaseScalarStore* store, int field, unsigned int word)
+{
+    if (field == 10)
+        store->mValue = word;
+}
+
+// Returns the stored scalar for selector ten.
+extern "C" unsigned int ReadDatabaseScalar(const DatabaseScalarStore* store, int field)
+{
+    if (field == 10)
+        return store->mValue;
+    return 0;
+}
+
+// Transfers the selected scalar before the five additional words.
+extern "C" void TransferDatabaseScalarStore(DatabaseScalarStore* store, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &store->mValue, sizeof(store->mValue));
+    for (unsigned int i = 0; i < 5; ++i)
+        transfer.TransferBytes(cursor, &store->mOtherWords[i], sizeof(store->mOtherWords[i]));
+}
+
+// Caps the wide label and marks the changed row.
+extern "C" void WriteDatabaseStoredRowLabel(DatabaseStoredRow* row, const unsigned short* text, unsigned int length)
+{
+    if (length == 0)
+        length = USTR_strlen(text);
+    unsigned int count = length;
+    if (count > 8)
+        count = 8;
+    USTR_strncpy(row->mLabel, text, count);
+    row->mLabel[count] = 0;
+    row->mFlags |= 0x80000000U;
+}
+
+// Resets the existing row before storing its new label and word.
+extern "C" void ReplaceDatabaseStoredRowLabelAndWord(DatabaseStoredRow* row, const unsigned short* text, unsigned int word)
+{
+    fn_8059AD30(row);
+    WriteDatabaseStoredRowLabel(row, text, 0);
+    WriteDatabaseStoredLabelWord(row, 0, word);
+}
+
+// Returns the count stored for the selected section.
+extern "C" unsigned int CountDatabaseStoredSectionEntries(const DatabaseStoredRow* row, int section)
+{
+    switch (section) {
+    case 0: return row->mSectionCounts[0];
+    case 1: return row->mSectionCounts[1];
+    case 2: return row->mSectionCounts[2];
+    case 3: return row->mSectionCounts[3];
+    case 4: return row->mSectionCounts[4];
+    case 5: return row->mSectionCounts[5];
+    case 6: return row->mSectionCounts[6];
+    case 7: return row->mSectionCounts[7];
+    case 8: return row->mSectionCounts[8];
+    case 9: return row->mSectionCounts[9];
+    case 10: return row->mSectionCounts[10];
+    default: return 0;
+    }
+}
+
+// Selector zero reads the stored label word.
+extern "C" unsigned int ReadDatabaseStoredLabelWord(const DatabaseStoredRow* row, int field)
+{
+    unsigned int word = 0;
+    if (field == 0)
+        word = row->mLabelWord;
+    return word;
+}
+
+// Selector zero updates the label word and marks the row dirty.
+extern "C" void WriteDatabaseStoredLabelWord(DatabaseStoredRow* row, int field, unsigned int value)
+{
+    if (field == 0) {
+        row->mLabelWord = value;
+        row->mFlags |= 0x80000000U;
+    }
+}
+
+// Column two keeps its largest value while other columns accumulate.
+extern "C" void AccumulateDatabaseStoredColumn(DatabaseStoredRow* row, int field, unsigned int value)
+{
+    unsigned int oldValue = fn_8059B988(row, field);
+    if (field == 2) {
+        if (value > oldValue)
+            fn_8059BABC(row, 2, value);
+    } else {
+        fn_8059BABC(row, field, oldValue + value);
+    }
+}
+
+// Sets the field-zero status bit and returns the original success result.
+extern "C" int SetDatabaseStoredRowStatusFlag(DatabaseStoredRow* row, int field)
+{
+    if (field == 0 && !(row->mStatusFlags & 0x100))
+        row->mStatusFlags |= 0x100;
+    return 1;
+}
+
+// Reads the status bit selected by field zero.
+extern "C" int ReadDatabaseStoredRowStatusFlag(const DatabaseStoredRow* row, int field)
+{
+    if (field == 0)
+        return (row->mStatusFlags >> 8) & 1;
+    return 0;
+}
+
+// Returns the selected bit in the secondary flag group.
+extern "C" int ReadDatabaseStoredRowSecondaryFlag(const DatabaseStoredRow* row, int field)
+{
+    switch (field) {
+    case 0: return (row->mStatusFlags >> 7) & 1;
+    case 1: return (row->mStatusFlags >> 6) & 1;
+    case 2: return (row->mStatusFlags >> 5) & 1;
+    case 3: return (row->mStatusFlags >> 4) & 1;
+    case 4: return (row->mStatusFlags >> 3) & 1;
+    case 5: return (row->mStatusFlags >> 2) & 1;
+    case 6: return (row->mStatusFlags >> 1) & 1;
+    case 7: return row->mStatusFlags & 1;
+    case 8: return (row->mSecondaryFlags >> 31) & 1;
+    case 9: return (row->mSecondaryFlags >> 30) & 1;
+    case 10: return (row->mSecondaryFlags >> 29) & 1;
+    case 11: return (row->mSecondaryFlags >> 28) & 1;
+    case 12: return (row->mSecondaryFlags >> 27) & 1;
+    case 13: return (row->mSecondaryFlags >> 26) & 1;
+    case 14: return (row->mSecondaryFlags >> 25) & 1;
+    default: return 0;
+    }
+}
+
+// Returns one of the two tail flags.
+extern "C" int ReadDatabaseStoredRowTailFlag(const DatabaseStoredRow* row, int field)
+{
+    switch (field) {
+    case 0: return (row->mTailFlags >> 25) & 1;
+    case 1: return (row->mTailFlags >> 24) & 1;
+    default: return 0;
+    }
+}
+
+// Counts the set bits reported by the primary flag reader.
+extern "C" unsigned int CountDatabaseStoredRowPrimaryFlags(const DatabaseStoredRow* row)
+{
+    unsigned int count = 0;
+    for (unsigned int field = 0; field < 119; ++field) {
+        if (fn_8059E708(row, field))
+            ++count;
+    }
+    return count;
+}
+
+// Counts the set bits reported by the secondary flag reader.
+extern "C" unsigned int CountDatabaseStoredRowSecondaryFlags(const DatabaseStoredRow* row)
+{
+    unsigned int count = 0;
+    for (unsigned int field = 0; field < 15; ++field) {
+        if (ReadDatabaseStoredRowSecondaryFlag(row, field))
+            ++count;
+    }
+    return count;
+}
+
+// Counts the set bits reported by the extended flag reader.
+extern "C" unsigned int CountDatabaseStoredRowExtendedFlags(const DatabaseStoredRow* row)
+{
+    unsigned int count = 0;
+    for (unsigned int field = 0; field < 63; ++field) {
+        if (fn_8059F18C(row, field))
+            ++count;
+    }
+    return count;
+}
+
+// Counts the two tail flags.
+extern "C" unsigned int CountDatabaseStoredRowTailFlags(const DatabaseStoredRow* row)
+{
+    unsigned int count = 0;
+    for (unsigned int field = 0; field < 2; ++field) {
+        if (ReadDatabaseStoredRowTailFlag(row, field))
+            ++count;
+    }
+    return count;
+}
+
+// Sets the numbered bit in the row’s separate bit array.
+extern "C" void SetDatabaseStoredRowBit(DatabaseStoredRow* row, unsigned int bit)
+{
+    row->mBitWords[bit / 32] |= 1U << (bit % 32);
+}
+
+// Returns the numbered bit from the separate bit array.
+extern "C" int TestDatabaseStoredRowBit(const DatabaseStoredRow* row, unsigned int bit)
+{
+    int result = 0;
+    if ((row->mBitWords[bit / 32] >> (bit % 32)) & 1)
+        result = 1;
+    return result;
+}
+
+// Returns the inline payload of the selected record.
+extern "C" DatabaseStoredRowPayload* GetDatabaseStoredRowPayload(DatabaseStoredRow* row)
+{
+    return &row->mPayload;
+}
+
+// Appends a labeled row or replaces the currently selected slot.
+extern "C" int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsigned short* text, unsigned int word)
+{
+    int index = -1;
+    if (rows->mReplacementRow == -1) {
+        if (rows->mCount < 4) {
+            index = rows->mCount;
+            WriteDatabaseStoredRowLabel(&rows->mRows[index], text, 0);
+            WriteDatabaseStoredLabelWord(&rows->mRows[rows->mCount], 0, word);
+            ++rows->mCount;
+        }
+    } else {
+        DatabaseStoredRow* row = (unsigned int)rows->mReplacementRow < rows->mCount ? &rows->mRows[rows->mReplacementRow] : 0;
+        ReplaceDatabaseStoredRowLabelAndWord(row, text, word);
+        index = rows->mReplacementRow;
+    }
+    rows->mReplacementRow = -1;
+    return index;
+}
+
+// Transfers the header and its four fixed records, then clears the replacement selector on a load.
+extern "C" void TransferDatabaseStoredRows(DatabaseStoredRows* rows, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &rows->mCount, sizeof(rows->mCount));
+    transfer.TransferBytes(cursor, &rows->mSelectedRow, sizeof(rows->mSelectedRow));
+    transfer.TransferBytes(cursor, rows->mUnknown08, sizeof(rows->mUnknown08));
+    for (int i = 0; i < 4; ++i)
+        fn_8059FE70(&rows->mRows[i], cursor, transfer);
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        rows->mReplacementRow = -1;
+}
+
+// Copies a bounded label and leaves its terminator in place.
+extern "C" void WriteDatabaseLabelRowText(DatabaseLabelRow* row, const unsigned short* text, unsigned int length)
+{
+    if (length == 0)
+        length = USTR_strlen(text);
+    unsigned int count = length + 1;
+    if (count > 9)
+        count = 9;
+    USTR_strncpy(row->mText, text, count);
+    row->mText[count - 1] = 0;
+}
+
+// Copies the stored label, truncating only when the caller specifies a smaller buffer.
+extern "C" void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned short* text, unsigned int capacity)
+{
+    unsigned int count = USTR_strlen(row->mText);
+    if (capacity > count || capacity == 0) {
+        USTR_strcpy(text, row->mText);
+    } else {
+        USTR_strncpy(text, row->mText, capacity);
+        text[capacity - 1] = 0;
+    }
+}
+
+// Transfers the companion word, metadata bytes and label in serialized order.
+extern "C" void TransferDatabaseLabelRow(DatabaseLabelRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &row->mWord, sizeof(row->mWord));
+    transfer.TransferBytes(cursor, &row->mByte14, sizeof(row->mByte14));
+    transfer.TransferBytes(cursor, &row->mByte15, sizeof(row->mByte15));
+    transfer.TransferBytes(cursor, row->mText, sizeof(row->mText));
+}
+
+// Clears the active count and resets all sixteen label slots.
+extern "C" void ClearDatabaseLabelRows(DatabaseLabelRows* rows)
+{
+    rows->mCount = 0;
+    for (unsigned int i = 0; i < 16; ++i)
+        fn_805A05A4(&rows->mRows[i]);
+}
+
+// Appends the label while free slots remain.
+extern "C" int AppendDatabaseLabelRow(DatabaseLabelRows* rows, const unsigned short* text)
+{
+    int index = -1;
+    if (rows->mCount < 16) {
+        index = rows->mCount;
+        WriteDatabaseLabelRowText(&rows->mRows[index], text, 0);
+        ++rows->mCount;
+    }
+    return index;
+}
+
+// Transfers the count and every fixed label slot.
+extern "C" void TransferDatabaseLabelRows(DatabaseLabelRows* rows, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &rows->mCount, sizeof(rows->mCount));
+    for (unsigned int i = 0; i < 16; ++i)
+        TransferDatabaseLabelRow(&rows->mRows[i], cursor, transfer);
 }
 
 // Clears the three tail words without touching the following field.

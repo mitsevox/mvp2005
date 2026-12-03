@@ -6,23 +6,66 @@
 class cHashTable;
 class DatabaseBufferTransfer;
 
-// In progress. The table accessors establish the record stride.
-struct DatabaseStoredRow {
-    char mUnknown00[0x38];  // Fields before the stored flags remain unresolved.
-    unsigned int mFlags;    // 0x38. The high bit marks a changed row.
-    char mUnknown3C[0x6B0]; // The retained readers own the rest of the 0x6EC-byte row.
+// In progress. Each entry transfers its prefix, text and packed attributes separately.
+struct DatabaseStoredSectionText {
+    unsigned short mPrefix;
+    unsigned short mText[15];
+    union {
+        unsigned int mWord;
+        struct {
+            unsigned int mYearOffset : 8;
+            unsigned int mField1 : 5;
+            unsigned int mField2 : 3;
+            unsigned int mField3 : 5;
+            unsigned int : 11; // Remaining attribute bits are unresolved.
+        } mFields;
+    } mAttributes;
+    const void* mDispatchTable;
 };
 
-// In progress. A contiguous row array follows this header.
+// In progress. The shorter entry transfers a halfword and a word.
+struct DatabaseStoredSectionWords {
+    unsigned short mFirstWord;
+    char mUnknown02[2]; // Bytes between the two transferred fields are unresolved.
+    unsigned int mSecondWord;
+    const void* mDispatchTable;
+};
+
+// In progress. The linked payload operations own these bytes.
+struct DatabaseStoredRowPayload {
+    unsigned int mUnknown[0x54C / sizeof(unsigned int)]; // Payload fields are unresolved here.
+};
+
+// In progress. Stored fields and section records use a fixed 0x6EC-byte stride.
+struct DatabaseStoredRow {
+    unsigned short mLabel[9];
+    char mUnknown12[0x22]; // Bytes before the keyed label word remain unresolved.
+    unsigned int mLabelWord;
+    unsigned int mFlags; // 0x38. The high bit marks a changed row.
+    unsigned short mSectionCounts[11];
+    char mUnknown52[0x0E]; // Bytes between the count and status groups are unresolved.
+    unsigned int mStatusFlags;
+    unsigned int mSecondaryFlags;
+    char mUnknown68[4]; // This adjacent packed word is unresolved.
+    unsigned int mTailFlags;
+    int mBitWords[4];
+    DatabaseStoredSectionText mTextEntries[6];
+    DatabaseStoredSectionWords mWordEntries[4];
+    DatabaseStoredRowPayload mPayload;
+};
+
+// In progress. Four fixed rows follow the header and precede the replacement selector.
 struct DatabaseStoredRows {
     unsigned int mCount;
     int mSelectedRow;       // 0x04. Negative one denotes no selection.
-    char mUnknown08[0x10]; // Unresolved fields before the row array.
+    char mUnknown08[0x10]; // Transferred fields before the row array are unresolved.
+    DatabaseStoredRow mRows[4];
+    int mReplacementRow; // Negative one permits appending a row.
 
     // Addresses an existing row after the caller checks its index.
     DatabaseStoredRow* GetRowUnchecked(unsigned int index)
     {
-        return reinterpret_cast<DatabaseStoredRow*>(this + 1) + index;
+        return mRows + index;
     }
 
     DatabaseStoredRow* GetRow(unsigned int index)
@@ -33,11 +76,22 @@ struct DatabaseStoredRows {
     }
 };
 
-// In progress. Only the word alongside the stored 16-bit label is exposed here.
+// In progress. The native scalar store transfers the selector's word and five others.
+struct DatabaseScalarStore {
+    unsigned int mValue;
+    unsigned int mOtherWords[5]; // The individual meanings of these words are unresolved.
+    const void* mDispatchTable;
+};
+
+// In progress. The 16-bit label is transferred separately from the two metadata bytes.
 struct DatabaseLabelRow {
-    char mUnknown00[0x18]; // The linked label operations own the leading storage.
-    unsigned int mWord;   // 0x18
-    char mUnknown1C[4];   // The native vtable pointer stays opaque in this row view.
+    unsigned short mText[9];
+    char mUnknown12[2]; // These bytes are cleared with the label but excluded from its transfer.
+    unsigned char mByte14;
+    unsigned char mByte15;
+    char mUnknown16[2]; // Bytes between the metadata and stored word are unresolved.
+    unsigned int mWord; // 0x18
+    const void* mDispatchTable;
 };
 
 // The sixteen fixed-size label rows begin after the active count.
@@ -52,6 +106,34 @@ struct DatabaseLabelRows {
         return 0;
     }
 };
+
+extern "C" {
+void WriteDatabaseScalar(DatabaseScalarStore* store, int field, unsigned int word);
+unsigned int ReadDatabaseScalar(const DatabaseScalarStore* store, int field);
+void WriteDatabaseStoredRowLabel(DatabaseStoredRow* row, const unsigned short* text, unsigned int length);
+unsigned int CountDatabaseStoredSectionEntries(const DatabaseStoredRow* row, int section);
+unsigned int ReadDatabaseStoredLabelWord(const DatabaseStoredRow* row, int field);
+void WriteDatabaseStoredLabelWord(DatabaseStoredRow* row, int field, unsigned int value);
+void AccumulateDatabaseStoredColumn(DatabaseStoredRow* row, int field, unsigned int value);
+int SetDatabaseStoredRowStatusFlag(DatabaseStoredRow* row, int field);
+int ReadDatabaseStoredRowStatusFlag(const DatabaseStoredRow* row, int field);
+int ReadDatabaseStoredRowSecondaryFlag(const DatabaseStoredRow* row, int field);
+int ReadDatabaseStoredRowTailFlag(const DatabaseStoredRow* row, int field);
+unsigned int CountDatabaseStoredRowPrimaryFlags(const DatabaseStoredRow* row);
+unsigned int CountDatabaseStoredRowSecondaryFlags(const DatabaseStoredRow* row);
+unsigned int CountDatabaseStoredRowExtendedFlags(const DatabaseStoredRow* row);
+unsigned int CountDatabaseStoredRowTailFlags(const DatabaseStoredRow* row);
+void SetDatabaseStoredRowBit(DatabaseStoredRow* row, unsigned int bit);
+int TestDatabaseStoredRowBit(const DatabaseStoredRow* row, unsigned int bit);
+DatabaseStoredRowPayload* GetDatabaseStoredRowPayload(DatabaseStoredRow* row);
+int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsigned short* text, unsigned int word);
+void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned short* text, unsigned int capacity);
+void ClearDatabaseLabelRows(DatabaseLabelRows* rows);
+int AppendDatabaseLabelRow(DatabaseLabelRows* rows, const unsigned short* text);
+unsigned int fn_8059B988(const DatabaseStoredRow* row, int field);
+int fn_8059F18C(const DatabaseStoredRow* record, int field);
+int fn_8059E708(const DatabaseStoredRow* record, int field);
+}
 
 // In progress. Each section holds three indexed words and an independent key.
 struct DatabaseLinkSection {

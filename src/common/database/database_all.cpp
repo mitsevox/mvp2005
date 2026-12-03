@@ -1150,13 +1150,7 @@ int cDatabaseTableManager::FindExtendedRowOrDefault(unsigned int key) const
 }
 
 extern "C" void fn_8059AC80(DatabaseStoredRow* row, unsigned short* text, unsigned int capacity);
-extern "C" void fn_8059AC0C(DatabaseStoredRow* row, const unsigned short* text, unsigned int length);
-extern "C" void fn_8059BCD4(DatabaseStoredRow* row, int field, unsigned int value);
-extern "C" unsigned int fn_8059B988(const DatabaseStoredRow* row, int field);
-extern "C" unsigned int fn_8059BAA4(const DatabaseStoredRow* row, int field);
-extern "C" void fn_8059BCF0(DatabaseStoredRow* row, int field, unsigned int value);
 extern "C" void fn_8059BD58(DatabaseStoredRow* row, unsigned int amount);
-extern "C" int fn_8059D5C4(DatabaseStoredRow* row, int field);
 
 // The record copier may refresh a fallback label before filling the caller's buffer.
 void cDatabaseTableManager::CopyRowLabel(unsigned int row, unsigned short* text,
@@ -1168,7 +1162,7 @@ void cDatabaseTableManager::CopyRowLabel(unsigned int row, unsigned short* text,
 // Lets the record writer determine the label length from its terminator.
 void cDatabaseTableManager::SetRowLabel(unsigned int row, const unsigned short* text)
 {
-    fn_8059AC0C(mRows->GetRow(row), text, 0);
+    WriteDatabaseStoredRowLabel(mRows->GetRow(row), text, 0);
 }
 
 // Missing row indices have no record.
@@ -1180,7 +1174,7 @@ DatabaseStoredRow* cDatabaseTableManager::GetRow(unsigned int row) const
 // Forwards the scalar field and its replacement value to the record writer.
 void cDatabaseTableManager::SetRowWord(unsigned int row, int field, unsigned int value)
 {
-    fn_8059BCD4(mRows->GetRow(row), field, value);
+    WriteDatabaseStoredLabelWord(mRows->GetRow(row), field, value);
 }
 
 // Returns the numeric column selected by the record reader.
@@ -1192,13 +1186,13 @@ unsigned int cDatabaseTableManager::GetRowColumn(unsigned int row, int field) co
 // Reads the separate word field through its selector.
 unsigned int cDatabaseTableManager::GetRowWord(unsigned int row, int field) const
 {
-    return fn_8059BAA4(mRows->GetRow(row), field);
+    return ReadDatabaseStoredLabelWord(mRows->GetRow(row), field);
 }
 
 // Forwards the column and supplied value to the existing update operation.
 void cDatabaseTableManager::UpdateRowColumn(unsigned int row, int field, unsigned int value)
 {
-    fn_8059BCF0(mRows->GetRow(row), field, value);
+    AccumulateDatabaseStoredColumn(mRows->GetRow(row), field, value);
 }
 
 // Passes the same increment to the record's paired counter update.
@@ -1210,7 +1204,7 @@ void cDatabaseTableManager::AccumulateRowCounters(unsigned int row, unsigned int
 // Returns the existing status operation's result for the selected row.
 int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
 {
-    return fn_8059D5C4(mRows->GetRow(row), field);
+    return SetDatabaseStoredRowStatusFlag(mRows->GetRow(row), field);
 }
 
 extern const char lbl_805B3B4C[];
@@ -5202,19 +5196,9 @@ extern "C" int fn_8059D5E8(DatabaseStoredRow* record, int field, int omitThresho
 extern "C" int fn_8059D910(DatabaseStoredRow* record, int field, int omitThreshold);
 extern "C" int fn_8059E5D0(DatabaseStoredRow* record, int field, int omitThreshold);
 extern "C" int fn_8059E684(DatabaseStoredRow* record, int field, int omitThreshold);
-extern "C" int fn_8059E708(const DatabaseStoredRow* record, int field);
-extern "C" int fn_8059F040(const DatabaseStoredRow* record, int field);
-extern "C" int fn_8059F05C(const DatabaseStoredRow* record, int field);
-extern "C" int fn_8059F18C(const DatabaseStoredRow* record, int field);
-extern "C" int fn_8059F64C(const DatabaseStoredRow* record, int field);
 extern "C" unsigned int fn_8059F680(const DatabaseStoredRow* record, int field);
 extern "C" unsigned int fn_8059FA44(const DatabaseStoredRow* record, int field);
 extern "C" unsigned int fn_8059FADC(const DatabaseStoredRow* record, int field);
-extern "C" unsigned int fn_8059FCC4(const DatabaseStoredRow* record);
-extern "C" unsigned int fn_8059FD1C(const DatabaseStoredRow* record);
-extern "C" unsigned int fn_8059FD74(const DatabaseStoredRow* record);
-extern "C" unsigned int fn_8059FDCC(const DatabaseStoredRow* record);
-extern "C" unsigned int fn_8059B6AC(const DatabaseStoredRow* record, int section);
 extern "C" unsigned int fn_8059B3D4(const DatabaseStoredRow* record, int section, int index);
 extern "C" unsigned int fn_8059B47C(const DatabaseStoredRow* record, int section, int index);
 extern "C" void fn_8059AE4C(DatabaseStoredRow* row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair);
@@ -5224,8 +5208,6 @@ extern "C" int fn_8059B1EC(const DatabaseStoredRow* row, int section);
 extern "C" int fn_8059B158(const DatabaseStoredRow* row, int section);
 extern "C" void fn_8059B280(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue);
 extern "C" unsigned int fn_8059B308(const DatabaseStoredRow* row, int section, int index, int field);
-extern "C" void fn_8059FE24(DatabaseStoredRow* record, unsigned int bit);
-extern "C" int fn_8059FE48(const DatabaseStoredRow* record, unsigned int bit);
 
 // Sets a flag in the first packed group when its threshold condition permits it.
 int cDatabaseTableManager::TrySetRowPrimaryFlag(unsigned int row, int field, int omitThreshold)
@@ -5266,13 +5248,13 @@ int cDatabaseTableManager::GetRowPrimaryFlag(unsigned int row, int field) const
 // Reads the single status flag selected by field zero.
 int cDatabaseTableManager::GetRowFlag60Bit8(unsigned int row, int field) const
 {
-    return fn_8059F040(mRows->GetRow(row), field);
+    return ReadDatabaseStoredRowStatusFlag(mRows->GetRow(row), field);
 }
 
 // Reads the selected flag from the second packed group.
 int cDatabaseTableManager::GetRowSecondaryFlag(unsigned int row, int field) const
 {
-    return fn_8059F05C(mRows->GetRow(row), field);
+    return ReadDatabaseStoredRowSecondaryFlag(mRows->GetRow(row), field);
 }
 
 // Reads the selected extended flag.
@@ -5284,7 +5266,7 @@ int cDatabaseTableManager::GetRowExtendedFlag(unsigned int row, int field) const
 // Reads the selected tail flag.
 int cDatabaseTableManager::GetRowTailFlag(unsigned int row, int field) const
 {
-    return fn_8059F64C(mRows->GetRow(row), field);
+    return ReadDatabaseStoredRowTailFlag(mRows->GetRow(row), field);
 }
 
 // Returns the threshold associated with a flag in the first group.
@@ -5308,31 +5290,31 @@ unsigned int cDatabaseTableManager::GetRowExtendedFlagThreshold(unsigned int row
 // Counts active flags in the first packed group.
 unsigned int cDatabaseTableManager::CountRowPrimaryFlags(unsigned int row) const
 {
-    return fn_8059FCC4(mRows->GetRow(row));
+    return CountDatabaseStoredRowPrimaryFlags(mRows->GetRow(row));
 }
 
 // Counts active flags in the second packed group.
 unsigned int cDatabaseTableManager::CountRowSecondaryFlags(unsigned int row) const
 {
-    return fn_8059FD1C(mRows->GetRow(row));
+    return CountDatabaseStoredRowSecondaryFlags(mRows->GetRow(row));
 }
 
 // Counts active flags in the extended group.
 unsigned int cDatabaseTableManager::CountRowExtendedFlags(unsigned int row) const
 {
-    return fn_8059FD74(mRows->GetRow(row));
+    return CountDatabaseStoredRowExtendedFlags(mRows->GetRow(row));
 }
 
 // Counts active flags in the tail group.
 unsigned int cDatabaseTableManager::CountRowTailFlags(unsigned int row) const
 {
-    return fn_8059FDCC(mRows->GetRow(row));
+    return CountDatabaseStoredRowTailFlags(mRows->GetRow(row));
 }
 
 // Returns the stored entry count for the selected section.
 unsigned int cDatabaseTableManager::GetRowSectionCount(unsigned int row, int section) const
 {
-    return fn_8059B6AC(mRows->GetRow(row), section);
+    return CountDatabaseStoredSectionEntries(mRows->GetRow(row), section);
 }
 
 // Reads the unsigned halfword at the start of the selected section entry.
@@ -5392,13 +5374,13 @@ unsigned int cDatabaseTableManager::GetRowSectionEntryField(unsigned int row, in
 // Sets the selected bit in the record's separate bit array.
 void cDatabaseTableManager::SetRowBit(unsigned int row, unsigned int bit)
 {
-    fn_8059FE24(mRows->GetRow(row), bit);
+    SetDatabaseStoredRowBit(mRows->GetRow(row), bit);
 }
 
 // Reads one bit from the record's separate bit array.
 int cDatabaseTableManager::TestRowBit(unsigned int row, unsigned int bit) const
 {
-    return fn_8059FE48(mRows->GetRow(row), bit);
+    return TestDatabaseStoredRowBit(mRows->GetRow(row), bit);
 }
 
 // Returns the selected row index, or -1 when no row is selected.
@@ -5431,11 +5413,6 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
     return mRows->mCount;
 }
 
-extern "C" int fn_805A00BC(DatabaseStoredRows* store, const unsigned short* text, unsigned int word);
-extern "C" DatabaseStoredRowPayload* fn_8059FFF8(DatabaseStoredRow* row);
-extern "C" void fn_805A0530(const DatabaseLabelRow* store, unsigned short* text, unsigned int capacity);
-extern "C" int fn_805A06F0(DatabaseLabelRows* store, const unsigned short* text);
-extern "C" void fn_805A06A4(DatabaseLabelRows* store);
 extern "C" void fn_8059A580(DatabaseLinkStore* store);
 extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
 extern "C" unsigned int fn_8059A360(const DatabaseLinkStore* store, unsigned int row);
@@ -5449,7 +5426,7 @@ extern "C" void fn_8052DE9C(DatabaseCompactRows* store);
 // Writes the label and its accompanying word, returning the written index or -1.
 int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
 {
-    return fn_805A00BC(mRows, text, word);
+    return StoreDatabaseRowLabelAndWord(mRows, text, word);
 }
 
 // Returns an active row's mutable payload, with null for an invalid index.
@@ -5457,14 +5434,14 @@ DatabaseStoredRowPayload* cDatabaseTableManager::GetStoredRowPayload(int row) co
 {
     DatabaseStoredRows* rows = mRows;
     if (row >= 0 && row < (int)rows->mCount)
-        return fn_8059FFF8(rows->GetRowUnchecked(row));
+        return GetDatabaseStoredRowPayload(rows->GetRowUnchecked(row));
     return 0;
 }
 
 // Copies a stored row label into the caller's 16-bit buffer.
 void cDatabaseTableManager::CopyLabelRowText(unsigned int row, unsigned short* text, unsigned int capacity) const
 {
-    fn_805A0530(mLabelRows->GetRow(row), text, capacity);
+    CopyDatabaseLabelRowText(mLabelRows->GetRow(row), text, capacity);
 }
 
 // Reads the stored word for a valid label row.
@@ -5482,7 +5459,7 @@ void cDatabaseTableManager::SetLabelRowWord(unsigned int row, unsigned int word)
 // Adds a label to the fixed-capacity store and returns its row index.
 int cDatabaseTableManager::AppendLabelRow(const unsigned short* text)
 {
-    return fn_805A06F0(mLabelRows, text);
+    return AppendDatabaseLabelRow(mLabelRows, text);
 }
 
 // Returns the number of active label rows.
@@ -5494,7 +5471,7 @@ unsigned int cDatabaseTableManager::CountLabelRows() const
 // Clears the label store and its active count.
 void cDatabaseTableManager::ClearLabelRows()
 {
-    fn_805A06A4(mLabelRows);
+    ClearDatabaseLabelRows(mLabelRows);
 }
 
 // Checks the stored label words for a matching value.
@@ -5658,8 +5635,6 @@ unsigned int fn_8053B210(const DatabaseIndexedRow* row, unsigned int word);
 void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
 void fn_805A196C(DatabaseIndexedRowStore* rows, int index, int keepPairs);
 unsigned int fn_805A1918(const DatabaseIndexedRow* row, unsigned char position);
-void fn_8059AB5C(DatabaseScalarStore* store, int field, unsigned int word);
-unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
 }
 
 // The callers supply a key that resolves to an existing row.
@@ -5958,13 +5933,13 @@ unsigned int cDatabaseTableManager::CountIndexedRowPairs(unsigned int key, unsig
 // Writes the stored scalar for its supported field selector.
 void cDatabaseTableManager::SetStoredScalar(int field, unsigned int word)
 {
-    fn_8059AB5C(mScalarStore, field, word);
+    WriteDatabaseScalar(mScalarStore, field, word);
 }
 
 // Reads the stored scalar, or zero for an unsupported field selector.
 unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
 {
-    return fn_8059AB6C(mScalarStore, field);
+    return ReadDatabaseScalar(mScalarStore, field);
 }
 
 // Allocates the row storage and sets the fallback key in the unqualified namespace.
