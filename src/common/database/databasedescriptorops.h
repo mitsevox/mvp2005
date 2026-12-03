@@ -106,6 +106,48 @@ private:
     DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
 };
 
+// In progress. The secondary payload index stores 16-byte packed records.
+class DatabaseSecondaryPayloadRowIndex : public cDatabaseIndex {
+public:
+    DatabaseSecondaryPayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseSecondaryPayloadRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+    virtual int ReadReference(int field, unsigned int row);
+    virtual int ReadValue(int field, unsigned int row);
+    virtual void WriteValue(int field, unsigned int row, int value);
+
+private:
+    // The selectors address successive fields in four 32-bit storage words.
+    struct Row {
+        unsigned int mField0 : 7;
+        unsigned int mField1 : 7;
+        unsigned int mField2 : 7;
+        unsigned int mField3 : 7;
+        unsigned int mUnknownBits00 : 4; // Unmodeled trailing bits in this word.
+        unsigned int mField4 : 7;
+        unsigned int mField5 : 7;
+        unsigned int mField6 : 7;
+        unsigned int mField7 : 7;
+        unsigned int mUnknownBits04 : 4; // Unmodeled trailing bits in this word.
+        unsigned int mField8 : 7;
+        unsigned int mField9 : 7;
+        unsigned int mField10 : 7;
+        unsigned int mField11 : 11;
+        unsigned int mField12 : 11;
+        unsigned int mUnknownBits0C : 21; // Unmodeled trailing bits in this word.
+    };
+    Row* mRows;
+};
+
 // In progress. The backing array holds 20-byte records.
 class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
 public:

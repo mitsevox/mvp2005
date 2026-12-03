@@ -168,6 +168,275 @@ unsigned int DatabaseTable4StorageIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// Allocates the packed row array and sets the lookup fallback.
+DatabaseSecondaryPayloadRowIndex::DatabaseSecondaryPayloadRowIndex(const char* sourceName, cHashTable* lookup,
+                                                                   unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    mFallbackKey = HashTableKey(lbl_805FE454);
+}
+
+// Releases the packed row array.
+DatabaseSecondaryPayloadRowIndex::~DatabaseSecondaryPayloadRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Resets a live row without removing its key.
+void DatabaseSecondaryPayloadRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Supplies a zero upper bound for each packed field.
+int DatabaseSecondaryPayloadRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Supplies a zero lower bound for each packed field.
+int DatabaseSecondaryPayloadRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Reads a packed field, with zero for a missing row or field.
+int DatabaseSecondaryPayloadRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        }
+    }
+    return value;
+}
+
+// This index has no floating-point fields.
+float DatabaseSecondaryPayloadRowIndex::ReadFloat(int, unsigned int)
+{
+    return lbl_805FE45C;
+}
+
+// Stores a packed field after limiting the unsigned value to the column width.
+void DatabaseSecondaryPayloadRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = (unsigned int)value > 2047 ? 2047 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = (unsigned int)value > 2047 ? 2047 : value;
+        break;
+    }
+}
+
+// Transfers the base index followed by its packed row bytes.
+void DatabaseSecondaryPayloadRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Reads a reference through the integer field interface.
+int DatabaseSecondaryPayloadRowIndex::ReadReference(int field, unsigned int row)
+{
+    return ReadInt(field, row);
+}
+
+// Reads a generic value through the integer field interface.
+int DatabaseSecondaryPayloadRowIndex::ReadValue(int field, unsigned int row)
+{
+    return ReadInt(field, row);
+}
+
+// Supplies an empty result in the caller's text buffer.
+char* DatabaseSecondaryPayloadRowIndex::ReadText(int, unsigned int, char* output)
+{
+    strcpy(output, lbl_80619308);
+    return output;
+}
+
+// Writes a generic value through the integer field interface.
+void DatabaseSecondaryPayloadRowIndex::WriteValue(int field, unsigned int row, int value)
+{
+    WriteInt(field, row, value);
+}
+
+// Packed rows have no text storage.
+void DatabaseSecondaryPayloadRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseSecondaryPayloadRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
 // Returns the default upper bound for unexposed fields.
 int DatabaseTable1StorageIndex::GetFieldMaximum(int)
 {
