@@ -3394,7 +3394,7 @@ void DatabaseExtendedMainRowIndex::WriteInt(int field, unsigned int row, int val
     }
 }
 
-// Leaves room for the terminator in either of the two text fields.
+// Field must be 0 or 1. Leave room for the selected field's terminator.
 void DatabaseExtendedMainRowIndex::WriteText(int field, unsigned int row, const char* text, int length)
 {
     if (row >= GetRowCapacity())
