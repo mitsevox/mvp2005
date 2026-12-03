@@ -10,7 +10,7 @@ class cBlendCameras : public cScriptCommand {
 public:
     cBlendCameras();
     // Releases the blend curve before the script command's tuning record.
-    virtual ~cBlendCameras() {}
+    virtual ~cBlendCameras();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
@@ -160,7 +160,7 @@ class cScriptPIP : public cScriptCommand {
 public:
     cScriptPIP();
     // Runs the shared script-command teardown.
-    virtual ~cScriptPIP() {}
+    virtual ~cScriptPIP();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
@@ -214,7 +214,7 @@ class cBlendDepthOfField : public cScriptCommand {
 public:
     cBlendDepthOfField();
     // Releases the blend curve before the command's tuning record.
-    virtual ~cBlendDepthOfField() {}
+    virtual ~cBlendDepthOfField();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
@@ -235,7 +235,7 @@ class cScriptReplay : public cScriptCommand {
 public:
     cScriptReplay();
     // Releases the replay speed curve and the command's tuning record.
-    virtual ~cScriptReplay() {}
+    virtual ~cScriptReplay();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();

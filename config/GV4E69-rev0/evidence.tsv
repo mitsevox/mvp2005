@@ -11866,7 +11866,7 @@ name	0x801523E0	-	__23cDepthOfFieldParameters	inferred	-	-	T2 (E6). Compiler con
 function	0x801523E0	0x8015242C	__23cDepthOfFieldParameters	target	exact	exact	The pre-existing target entry and extent are preserved.
 name	0x8015242C	-	Reset__23cDepthOfFieldParameters	inferred	-	-	T3 (E6). The constructor calls this routine to clear all six depth-of-field settings.
 function	0x8015242C	0x80152454	Reset__23cDepthOfFieldParameters	target	exact	exact	The pre-existing target entry and extent are preserved.
-name	0x80152454	-	Register__23cDepthOfFieldParameters	inferred	-	-	T3 (E6). Table 0x8065EA40 +0x14. Registers the DOF settings and three script directives. Linked original body.
+name	0x80152454	-	Register__23cDepthOfFieldParameters	inferred	-	-	T3 (E6). Table 0x8065EA40 +0x14. 0x80152470 opens the DOF group. 0x80152490..0x80152520 registers the six lens settings, and 0x80152540/54/68 adds the three display labels.
 function	0x80152454	0x80152580	Register__23cDepthOfFieldParameters	target	exact	exact	The pre-existing target entry and extent are preserved.
 name	0x80152580	-	Create__23cDepthOfFieldParameters	inferred	-	-	T3 (E6). Table 0x8065EA40 +0x2C. Allocates the 0x1C-byte record from gMainHeap and calls its constructor.
 function	0x80152580	0x801525B0	Create__23cDepthOfFieldParameters	target	exact	exact	The pre-existing target entry and extent are preserved.
@@ -12441,7 +12441,7 @@ name	0x80155D58	-	__10cScriptPIP	inferred	-	-	T2 (E6). Compiler constructor spel
 function	0x80155D58	0x80155DB0	__10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x80155D58. Symbol spelling follows the established constructor or table relation.
 name	0x8016FB94	-	_._10cScriptPIP	inferred	-	-	T2 (E6). Compiler destructor spelling. Table 0x8065DDB0 +0x0C points to cleanup of the command's fields and tuning base.
 function	0x8016FB94	0x8016FBC4	_._10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x8016FB94. Symbol spelling follows the established constructor or table relation.
-name	0x80155DB0	-	Register__10cScriptPIP	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065DDB0 +0x14. It registers the named command settings.
+name	0x80155DB0	-	Register__10cScriptPIP	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065DDB0 +0x14. 0x80155DDC registers visibility, 0x80155E08/20 registers the two viewport hashes within Viewports and 0x80155E54 selects the child script within Script.
 function	0x80155DB0	0x80155E78	Register__10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x80155DB0. Symbol spelling follows the established constructor or table relation.
 name	0x8016FBC4	-	GetName__10cScriptPIP	inferred	-	-	T3 (E6). Table 0x8065DDB0 +0x1C returns the class string at 0x805C8690.
 function	0x8016FBC4	0x8016FBD0	GetName__10cScriptPIP	target	exact	exact	Existing target entry and extent at 0x8016FBC4. Symbol spelling follows the established constructor or table relation.
@@ -12496,7 +12496,7 @@ name	0x801525F0	-	__18cBlendDepthOfField	inferred	-	-	T2 (E6). Compiler construc
 function	0x801525F0	0x8015264C	__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x801525F0. Symbol spelling follows the established constructor or table relation.
 name	0x8016F4BC	-	_._18cBlendDepthOfField	inferred	-	-	T2 (E6). Compiler destructor spelling. Table 0x8065E800 +0x0C points to cleanup of the command's fields and tuning base.
 function	0x8016F4BC	0x8016F518	_._18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x8016F4BC. Symbol spelling follows the established constructor or table relation.
-name	0x8015264C	-	Register__18cBlendDepthOfField	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065E800 +0x14. It registers the named command settings.
+name	0x8015264C	-	Register__18cBlendDepthOfField	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065E800 +0x14. The calls at 0x80152678/90 register the endpoint hashes. 0x801526C0/E4 registers the spline switch and curve within SplineBlend. 0x80152710 sets the ScriptInfo field.
 function	0x8015264C	0x80152728	Register__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x8015264C. Symbol spelling follows the established constructor or table relation.
 name	0x8016F518	-	GetName__18cBlendDepthOfField	inferred	-	-	T3 (E6). Table 0x8065E800 +0x1C returns the class string at 0x805C7C9C.
 function	0x8016F518	0x8016F524	GetName__18cBlendDepthOfField	target	exact	exact	Existing target entry and extent at 0x8016F518. Symbol spelling follows the established constructor or table relation.
@@ -12517,7 +12517,7 @@ name	0x80154CCC	-	__13cScriptReplay	inferred	-	-	T2 (E6). Compiler constructor s
 function	0x80154CCC	0x80154D38	__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x80154CCC. Symbol spelling follows the established constructor or table relation.
 name	0x8016F9B4	-	_._13cScriptReplay	inferred	-	-	T2 (E6). Compiler destructor spelling. Table 0x8065E080 +0x0C points to cleanup of the command's fields and tuning base.
 function	0x8016F9B4	0x8016FA10	_._13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x8016F9B4. Symbol spelling follows the established constructor or table relation.
-name	0x80154D38	-	Register__13cScriptReplay	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065E080 +0x14. It registers the named command settings.
+name	0x80154D38	-	Register__13cScriptReplay	inferred	-	-	T3 (E6). Tuning-registration slot at table 0x8065E080 +0x14. 0x80154D7C..0x80154DF4 registers the enable, event choice and delta time inside the seek group. 0x80154E20..0x80154E6C registers the fixed speed and optional spline. 0x80154E98 sets the displayed seek summary.
 function	0x80154D38	0x80154EB0	Register__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x80154D38. Symbol spelling follows the established constructor or table relation.
 name	0x8016FA10	-	GetName__13cScriptReplay	inferred	-	-	T3 (E6). Table 0x8065E080 +0x1C returns the class string at 0x805C8424.
 function	0x8016FA10	0x8016FA1C	GetName__13cScriptReplay	target	exact	exact	Existing target entry and extent at 0x8016FA10. Symbol spelling follows the established constructor or table relation.
@@ -14637,3 +14637,5 @@ name	-	-	cPlayer::ClearAnimationChoicesForOwner owner / slot / choice	inferred	-
 function	0x8024140C	0x8024148C	ClearAnimationChoicesForOwner__7cPlayerP13cPlayerUnk658	target	exact	exact	The primary cPlayer table entry 0x806612F4 reaches the existing body through the return at 0x80241488. Text boundaries remain unchanged.
 field	-	-	cPlayerChoice628::mRefCount (player.h)	inferred	-	-	T3 (E6). The slot assignment at 0x802417F8..0x80241844 increments the new record and decrements the previous record at +0x46C. Both clear callbacks subtract one per occupied slot at 0x802413E0..0x802413E8 and 0x80241460..0x80241468. The existing four-byte field and subsequent point offsets are preserved.
 external	0x802C959C	-	fn_802C959C player choice texture declaration	inferred	-	-	T3 (E6). 0x802413F8 and 0x80241454 pass a choice record and zero. The existing callee compares and stores the new pointer at +0x4B0, passing it in r5 to EAGL::Model::SetTexture(const char*, SHAPE*) at 0x802C95DC. The callers use no returned value. Existing linkage and body stay in place.
+data	0x805C7C7C	0x805C7C94	lbl_805C7C7C	target	exact	exact	0x80152560 passes the standalone VisualizeDepthOfField C string to AddLabel. Its terminator is at 0x805C7C91, with two zero alignment bytes before the separate aligned word at 0x805C7C94.
+data	0x805C7C94	0x805C7C9C	lbl_805C7C94	target	exact	exact	The two aligned words 0x3F800000 and 0x00000000 follow the padded label and precede the cBlendDepthOfField class string. This records them separately from the C string and preserves all eight bytes at their original addresses.

@@ -27,6 +27,11 @@ void cBlendCameras::Slot8()
         mBlendSpline.Clear();
 }
 
+// Releases the camera blend's embedded spline.
+cBlendCameras::~cBlendCameras()
+{
+}
+
 // Reports how much of the configured camera transition is left.
 float cBlendCameras::GetRemainingTime(float elapsed)
 {
@@ -304,6 +309,22 @@ cDepthOfFieldParameters* cDepthOfFieldParameters::Find(unsigned int name)
     return (cDepthOfFieldParameters*)cTunablesList::Get()->Find(0x37EF0C2A, name, 0);
 }
 
+// Registers the lens parameters and depth-of-field display labels.
+void cDepthOfFieldParameters::Register()
+{
+    BeginGroup("DOF");
+    AddBool("IsActive", &mIsActive, 0, 0);
+    AddFloat("FocalLength", &mFocalLength, "0,10000,0.5", 0);
+    AddFloat("Aperture", &mAperture, "0,10000,0.5", 0);
+    AddBool("CameraTargetIsFocDist", &mCameraTargetIsFocDist, 0, "0");
+    AddFloat("FocusDistance", &mFocusDistance, "0,10000,0.5", 0);
+    AddFloat("BlurStrength", &mBlurStrength, "0,10000,0.5", 0);
+    EndGroup("DOF");
+    AddLabel("UseDepthOfField", 0);
+    AddLabel("UseDefaultDepthOfField", 0);
+    AddLabel("VisualizeDepthOfField", 0);
+}
+
 // Hides picture-in-picture until the script supplies viewport and script names.
 cScriptPIP::cScriptPIP() : cScriptCommand(0x2C1A5FC6)
 {
@@ -311,6 +332,24 @@ cScriptPIP::cScriptPIP() : cScriptCommand(0x2C1A5FC6)
     mMainViewport = 0;
     mPIPViewport = 0;
     mPIPScriptName = 0;
+}
+
+// Releases the shared script tuning record.
+cScriptPIP::~cScriptPIP()
+{
+}
+
+// Registers visibility, the two viewports and the nested script.
+void cScriptPIP::Register()
+{
+    AddBool("Visible", &mVisible, 0, 0);
+    BeginGroup("Viewports");
+    AddHash("MainViewport", &mMainViewport, "cViewport");
+    AddHash("PIPViewport", &mPIPViewport, "cViewport");
+    EndGroup("Viewports");
+    BeginGroup("Script");
+    AddHash("PIPScriptName", &mPIPScriptName, "cScript");
+    EndGroup("Script");
 }
 
 // Names the picture-in-picture script command.
@@ -413,6 +452,23 @@ cBlendDepthOfField::cBlendDepthOfField() : cScriptCommand(0x3003FE5B)
     mUseSplineBlend = false;
 }
 
+// Releases the curve used to interpolate the lens settings.
+cBlendDepthOfField::~cBlendDepthOfField()
+{
+}
+
+// Registers the blend endpoints and the optional interpolation curve.
+void cBlendDepthOfField::Register()
+{
+    AddHash("Start", &mStart, "cDepthOfFieldParameters");
+    AddHash("End", &mEnd, "cDepthOfFieldParameters");
+    BeginGroup("SplineBlend");
+    AddBool("UseSplineBlend", &mUseSplineBlend, "", "0");
+    AddParsable("splinedata", "BlendSpline", &mBlendSpline, "Time,0,1,Percent,0,1");
+    EndGroup("SplineBlend");
+    AddString("ScriptInfo", 0, 0, "DepthOfFieldParamName");
+}
+
 // Names the depth-of-field blend command.
 const char* cBlendDepthOfField::GetName()
 {
@@ -442,6 +498,32 @@ cScriptReplay::cScriptReplay() : cScriptCommand(0x2916F5EA)
     mSeek = mUseEvent = mUseSplineSpeed = false;
     mEvent = 0;
     mDeltaTime = 0.0f;
+}
+
+// Releases the replay speed curve and command tuning record.
+cScriptReplay::~cScriptReplay()
+{
+}
+
+extern const char* lbl_8061BE0C;
+
+// Registers the seek target, replay speed and optional speed curve.
+void cScriptReplay::Register()
+{
+    BeginGroup("SeekToTime");
+    AddBool("Seek", &mSeek, "", "1");
+    BeginGroup("EventRelative");
+    AddBool("UseEvent", &mUseEvent, "", "0");
+    AddEnum("Event", &mEvent, lbl_8061BE0C);
+    EndGroup("EventRelative");
+    AddFloat("DeltaTime", &mDeltaTime, "-5,5,.001", "0");
+    EndGroup("SeekToTime");
+    AddFloat("PlaybackSpeed", &mPlaybackSpeed, "-2,2,.001", "1");
+    BeginGroup("SplineSpeed");
+    AddBool("UseSplineSpeed", &mUseSplineSpeed, "", "0");
+    AddParsable("splinedata", "SpeedSpline", &mSpeedSpline, "Time,0,1,Speed,0,1");
+    EndGroup("SplineSpeed");
+    AddString("ScriptInfo", 0, 0, "Seek,UseEvent,Event");
 }
 
 // Names the replay script command.
