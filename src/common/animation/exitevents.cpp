@@ -173,3 +173,70 @@ void cAudioTrigger::Dispatch(cWarpObject* target, cLibNode* listener, float, flo
 {
     fn_8037893C(target, MARKER_KIND, this, 0, listener);
 }
+
+extern const char lbl_805DE904[];
+extern const char lbl_805DC180[];
+extern const char lbl_805DC07C[];
+
+// Registers this marker's type with the animation tuning system.
+cChangeActionState::cChangeActionState() : cAnimationMarker(lbl_8068D5E0), mActionState(1)
+{
+}
+
+// Creates this marker on the main heap.
+cTunables* cChangeActionState::Create()
+{
+    return new (gMainHeap) cChangeActionState;
+}
+
+// Exposes the action state to assign when this marker is dispatched.
+void cChangeActionState::Register()
+{
+    AddEnum(lbl_805DE904, &mActionState, lbl_805DC180, 0);
+}
+
+// Sends the selected action state as the notification's value.
+void cChangeActionState::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, mActionState, listener);
+}
+
+// Supplies the name used to identify the tuning record.
+const char* cChangeActionState::ClassName()
+{
+    return "cChangeActionState";
+}
+
+// Registers this marker's type with the animation tuning system.
+cCollisionSyncPoint::cCollisionSyncPoint() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates this marker on the main heap.
+cTunables* cCollisionSyncPoint::Create()
+{
+    return new (gMainHeap) cCollisionSyncPoint;
+}
+
+// Supplies the name used to identify the tuning record.
+const char* cCollisionSyncPoint::ClassName()
+{
+    return lbl_805DC07C;
+}
+
+// Registers this marker's type with the animation tuning system.
+cBeginWarp::cBeginWarp() : cAnimationMarker(lbl_8068D5C4)
+{
+}
+
+// Creates this marker on the main heap.
+cTunables* cBeginWarp::Create()
+{
+    return new (gMainHeap) cBeginWarp;
+}
+
+// Supplies the name used to identify the tuning record.
+const char* cBeginWarp::ClassName()
+{
+    return "cBeginWarp";
+}

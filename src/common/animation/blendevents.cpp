@@ -287,3 +287,20 @@ void cHeadTracking::Register()
     AddFloat(lbl_805DE808, &mDurationSeconds, lbl_805DE818, lbl_805DCD6C);
     AddFloat(lbl_805DE824, &mSecondsToTurn, lbl_805DE834, lbl_805DCD6C);
 }
+
+// Registers this marker's type with the animation tuning system.
+cEndSlide::cEndSlide() : cAnimationMarker(lbl_8068D5C0)
+{
+}
+
+// Creates this marker on the main heap.
+cTunables* cEndSlide::Create()
+{
+    return new (gMainHeap) cEndSlide;
+}
+
+// Supplies the name used to identify the tuning record.
+const char* cEndSlide::ClassName()
+{
+    return "cEndSlide";
+}

@@ -292,4 +292,25 @@ private:
     float mSecondsToTurn;
 };
 
+extern unsigned int lbl_8068D5C0;
+
+// Marks the end of the slide in the animation.
+class cEndSlide : public cAnimationMarker {
+public:
+    cEndSlide();
+    // Uses the shared animation-event cleanup.
+    virtual ~cEndSlide() {}
+    // Identifies the marker by name in the tuning registry.
+    virtual const char* GetName() { return ClassName(); }
+    // Supplies the marker's tuning ID.
+    virtual unsigned int GetTypeId() { return lbl_8068D5C0; }
+    virtual cTunables* Create();
+    // Selects the notification specific to this marker.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { MARKER_KIND = 17 };
+    static const char* ClassName();
+};
+
 #endif

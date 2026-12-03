@@ -82,3 +82,14 @@ void cHitByPitch::Register()
 {
     AddInt("hitwhere", &mHitWhere, "0,1", 0);
 }
+
+// Registers this marker's type with the animation tuning system.
+cSwingComplete::cSwingComplete() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates this marker on the main heap.
+cTunables* cSwingComplete::Create()
+{
+    return new (gMainHeap) cSwingComplete;
+}
