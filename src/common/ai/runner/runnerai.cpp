@@ -466,7 +466,7 @@ bool cRunnerAI::IsFirstRunnerNearSecondForOut(cPlayer* runner, int reason) {
     if (runner->mSlot == 10) {
         cPlayerPart58C& movement = *runner;
         if (movement.mTargetBase == 0 && movement.mInt30 == 1 &&
-            fn_8014E40C(runner, 1) < 291600.0f && mPrivate->mUnk464 != 2) {
+            !(fn_8014E40C(runner, 1) >= 291600.0f) && mPrivate->mUnk464 != 2) {
             eligible = reason == 4;
         }
     }
