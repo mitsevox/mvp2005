@@ -39,7 +39,8 @@ struct DatabaseStoredRowPayload {
 // In progress. Stored fields and section records use a fixed 0x6EC-byte stride.
 struct DatabaseStoredRow {
     unsigned short mLabel[9];
-    char mUnknown12[0x22]; // Bytes before the keyed label word remain unresolved.
+    char mUnknown12[2]; // Unresolved bytes before the packed columns.
+    unsigned char mColumnStorage[0x20]; // Packed columns transferred as one span.
     unsigned int mLabelWord;
     unsigned int mFlags; // 0x38. The high bit marks a changed row.
     unsigned short mSectionCounts[11];

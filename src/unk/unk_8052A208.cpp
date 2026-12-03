@@ -2416,7 +2416,6 @@ unsigned int DatabaseTable4Index::CalculateChecksum() const
 extern const unsigned char lbl_806012B0[];
 extern "C" void fn_8059AD30(DatabaseStoredRow* row);
 extern "C" void fn_8059BABC(DatabaseStoredRow* row, int field, unsigned int value);
-extern "C" void fn_8059FE70(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
 
 // Transfers the two values in a short section entry separately.
 extern "C" void TransferDatabaseStoredSectionWords(DatabaseStoredSectionWords* row, char*& cursor, DatabaseBufferTransfer& transfer)
@@ -2764,6 +2763,28 @@ extern "C" int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsi
     return index;
 }
 
+extern "C" void fn_800A724C(DatabaseStoredRowPayload* payload, char*& cursor, DatabaseBufferTransfer& transfer);
+
+// Transfers the fixed row blocks before the entry arrays and trailing payload.
+extern "C" void TransferDatabaseStoredRow(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, row->mColumnStorage,
+                           sizeof(row->mColumnStorage) + sizeof(row->mLabelWord) + sizeof(row->mFlags));
+    transfer.TransferBytes(cursor, &row->mPrimaryWord54, 7 * sizeof(row->mPrimaryWord54));
+    transfer.TransferBytes(cursor, row->mSectionCounts, sizeof(row->mSectionCounts) + sizeof(row->mUnknown52));
+    transfer.TransferBytes(cursor, row->mBitWords, sizeof(row->mBitWords));
+    unsigned int index;
+    for (index = 0; index < 6; ++index)
+        TransferDatabaseStoredSectionText(&row->mTextEntries[index], cursor, transfer);
+    for (index = 0; index < 4; ++index)
+        TransferDatabaseStoredSectionWords(&row->mWordEntries[index], cursor, transfer);
+    for (index = 0; index < 8; ++index)
+        transfer.TransferBytes(cursor, &row->mLabel[index], sizeof(row->mLabel[index]));
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        row->mLabel[8] = 0;
+    fn_800A724C(&row->mPayload, cursor, transfer);
+}
+
 // Transfers the header and its four fixed records, then clears the replacement selector when loading with copying enabled.
 extern "C" void TransferDatabaseStoredRows(DatabaseStoredRows* rows, char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -2771,7 +2792,7 @@ extern "C" void TransferDatabaseStoredRows(DatabaseStoredRows* rows, char*& curs
     transfer.TransferBytes(cursor, &rows->mSelectedRow, sizeof(rows->mSelectedRow));
     transfer.TransferBytes(cursor, rows->mUnknown08, sizeof(rows->mUnknown08));
     for (int i = 0; i < 4; ++i)
-        fn_8059FE70(&rows->mRows[i], cursor, transfer);
+        TransferDatabaseStoredRow(&rows->mRows[i], cursor, transfer);
     if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
         rows->mReplacementRow = -1;
 }
@@ -3544,11 +3565,12 @@ void DatabaseIndexedRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfe
 {
     transfer.TransferBytes(cursor, mSections, sizeof(mSections));
     fn_8053A1D0(this, cursor, transfer);
-    for (unsigned int word = 0; word < 3; ++word)
-        transfer.TransferBytes(cursor, &mTailWords[word], sizeof(mTailWords[word]));
-    for (unsigned int pair = 0; pair < 2; ++pair) {
-        transfer.TransferBytes(cursor, &mPairs[0][pair], sizeof(mPairs[0][pair]));
-        transfer.TransferBytes(cursor, &mPairs[1][pair], sizeof(mPairs[1][pair]));
+    unsigned int index;
+    for (index = 0; index < 3; ++index)
+        transfer.TransferBytes(cursor, &mTailWords[index], sizeof(mTailWords[index]));
+    for (index = 0; index < 2; ++index) {
+        transfer.TransferBytes(cursor, &mPairs[0][index], sizeof(mPairs[0][index]));
+        transfer.TransferBytes(cursor, &mPairs[1][index], sizeof(mPairs[1][index]));
     }
 }
 
