@@ -25,18 +25,23 @@ typedef struct {
 // Convert inverse-quantized coefficients into an eight-by-eight residual block.
 typedef void (*VP6_IDCT)(const short *coefficients, const short *quant, unsigned int *output);
 
+extern VP6_IDCT lbl_8069C4A0[65];
+extern VP6_IDCT lbl_8069C5A4[65];
+
 // In progress. Retail playback teardown and reconstruction establish this part of the decoder state.
 typedef struct PB_INSTANCE {
     void *fragmentScratchAllocation;
     unsigned char *fragmentScratch;
-    unsigned char unknown_008[0x34]; // Playback state before the neighboring motion vectors.
+    int blockMode;
+    unsigned char unknown_00c[0x30]; // Playback state before the neighboring motion vectors.
     MOTION_VECTOR lastNearestMotion;
     unsigned char unknown_040[4]; // State between the last-frame vector and its nearest index.
     int lastNearestIndex;
     MOTION_VECTOR goldenNearestMotion;
     unsigned char unknown_04c[4]; // State between the golden-frame vector and its nearest index.
     int goldenNearestIndex;
-    unsigned char unknown_054[0x20]; // Playback state before the active block's pitches.
+    unsigned char unknown_054[0x1c]; // Playback state before the active block's frame location.
+    int reconstructionOffset;
     int blockPitch;
     unsigned char unknown_078[4]; // State between the block pitch and vector precision.
     int motionShift;
