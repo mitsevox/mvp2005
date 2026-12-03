@@ -1,6 +1,6 @@
 # Runner behind lookup at 0x80257BD0
 
-The public lookup uses the private tracked order first. When fallback is allowed, the lookup descends through scene slots and checks whether their players qualify. It also checks whether a slot-9 result is eligible in either mode.
+The public lookup starts at the preceding scene slot. When fallback is allowed, the lookup descends through scene slots and checks whether their players qualify. It also checks whether a slot-9 result is eligible in either mode.
 
 | C++ form | GV4E69-rev0 result |
 | --- | --- |

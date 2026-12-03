@@ -161,13 +161,13 @@ void cRunnerAI::ReleaseRunnerControl(cPlayer* runner) {
 }
 
 // Finds the runner behind this one, falling back to lower occupied slots when allowed.
-cPlayer* cRunnerAI::GetRunnerBehind(cPlayer* runner, int trackedOnly) {
+cPlayer* cRunnerAI::GetRunnerBehind(cPlayer* runner, int adjacentOnly) {
     if (!runner || (unsigned int)runner->mSlot < 9)
         return 0;
 
     int slot = runner->mSlot;
     cPlayer* behind;
-    if (trackedOnly) {
+    if (adjacentOnly) {
         behind = mPrivate->GetRunnerBehind(slot);
     } else {
         behind = mPrivate->GetRunnerBehind(slot);
@@ -366,7 +366,7 @@ void cRunnerAI::GetBasePair(cPlayer* runner, int* current, int* next) {
         *next = 3;
 }
 
-// Reports the runner's distance from the current base in base-path lengths.
+// Reports distance from the current base anchor in nominal base-path lengths.
 bool cRunnerAI::GetBaseProgress(int slot, float* progress, int* current, int* next) {
     cPlayer* runner = mPrivate->GetPlayer(slot);
     if (!runner || runner->mFlag04_2) {
