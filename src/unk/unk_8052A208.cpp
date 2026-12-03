@@ -728,6 +728,93 @@ void SampledRecordArray::SetRecord(int index, float value, float second, float t
     mRecords[index].mTag = tag;
 }
 
+// Returns zero when the selected position is outside the stored IDs.
+int DatabaseIdList::GetStoredId(const int* ids, int index)
+{
+    if (index >= 0 && index < Count()) {
+        return ids[index];
+    }
+    return 0;
+}
+
+// Persists the selected list position through the shared cursor.
+void DatabaseIdList::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mSelection, sizeof(mSelection));
+}
+
+// Selects the first slot through the list's normal selection validation.
+void DatabaseIdList::SelectFirst()
+{
+    SetSelection(0);
+}
+
+extern "C" void fn_8058F774(DatabaseLongIdList* list);
+
+// Restores the label, then requests selection of the first slot.
+void DatabaseLongIdList::SelectFirst()
+{
+    fn_8058F774(this);
+    DatabaseIdList::SelectFirst();
+}
+
+// Transfers the base selection followed by the long list's label and metadata.
+void DatabaseLongIdList::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseIdList::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mTransferState, sizeof(mTransferState));
+}
+
+// Appends the ID only if the 17-entry list has room.
+void DatabaseLongIdList::AppendId(int id)
+{
+    if (Count() < 17) {
+        mIds[Count()] = id;
+        ++mCount;
+    }
+}
+
+// Uses the long list's slots for the bounded ID lookup.
+int DatabaseLongIdList::GetId(int index)
+{
+    return GetStoredId(mIds, index);
+}
+
+// Appends the ID only if the four-entry list has room.
+void DatabaseShortIdList::AppendId(int id)
+{
+    if (Count() < 4) {
+        mIds[Count()] = id;
+        ++mCount;
+    }
+}
+
+// Uses the short list's slots for the bounded ID lookup.
+int DatabaseShortIdList::GetId(int index)
+{
+    return GetStoredId(mIds, index);
+}
+
+// Count is the number of occupied ID slots.
+int DatabaseIdList::Count()
+{
+    return mCount;
+}
+
+// Returns the stored position within the list.
+int DatabaseIdList::GetSelection()
+{
+    return mSelection;
+}
+
+// Leaves the current selection in place if the requested position is invalid.
+void DatabaseIdList::SetSelection(int index)
+{
+    if (index >= 0 && index < Count()) {
+        mSelection = index;
+    }
+}
+
 // Clears an allocated compact row without changing its key.
 void DatabaseTable1StorageIndex::ClearRow(unsigned int row)
 {
@@ -1153,6 +1240,11 @@ unsigned int DatabaseSecondaryPayloadRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// A compact row has no separate resources to release.
+DatabaseCompactRow::~DatabaseCompactRow()
+{
+}
+
 // Clears the row payload while keeping its dispatch table.
 void DatabaseCompactRow::Clear()
 {
@@ -1194,6 +1286,21 @@ void DatabaseCompactRows::Transfer(char*& cursor, DatabaseBufferTransfer& transf
     transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
     for (unsigned int row = 0; row < 32; ++row)
         mRows[row].Transfer(cursor, transfer);
+}
+
+extern "C" void fn_8052E10C(DatabaseCompactRow* row, int firstCode, unsigned int firstWord,
+                            unsigned int secondWord, unsigned int thirdWord, signed char secondCode,
+                            signed char thirdCode, signed char fourthCode, signed char fifthCode,
+                            int timing);
+
+// Splits the packed six-bit inputs before writing the compact row.
+extern "C" void WriteDatabaseCompactRowPackedCodes(DatabaseCompactRow* row, int firstCode, unsigned int firstWord,
+                                                   unsigned int secondWord, unsigned int thirdWord,
+                                                   unsigned int packedCodes, unsigned int fourthCode,
+                                                   unsigned int fifthCode, int timing)
+{
+    fn_8052E10C(row, firstCode, firstWord, secondWord, thirdWord, packedCodes & 63,
+                (packedCodes >> 6) & 63, fourthCode & 63, fifthCode & 63, timing);
 }
 
 // Returns the default upper bound for unexposed fields.
@@ -1940,7 +2047,6 @@ extern const unsigned char lbl_806012B0[];
 extern "C" void fn_8059AD30(DatabaseStoredRow* row);
 extern "C" void fn_8059BABC(DatabaseStoredRow* row, int field, unsigned int value);
 extern "C" void fn_8059FE70(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
-extern "C" void fn_805A05A4(DatabaseLabelRow* row);
 
 // Transfers the two values in a short section entry separately.
 extern "C" void TransferDatabaseStoredSectionWords(DatabaseStoredSectionWords* row, char*& cursor, DatabaseBufferTransfer& transfer)
@@ -2150,7 +2256,7 @@ extern "C" unsigned int CountDatabaseStoredRowPrimaryFlags(const DatabaseStoredR
 {
     unsigned int count = 0;
     for (unsigned int field = 0; field < 119; ++field) {
-        if (fn_8059E708(row, field))
+        if (ReadDatabaseStoredRowPrimaryFlag(row, field))
             ++count;
     }
     return count;
@@ -2172,7 +2278,7 @@ extern "C" unsigned int CountDatabaseStoredRowExtendedFlags(const DatabaseStored
 {
     unsigned int count = 0;
     for (unsigned int field = 0; field < 63; ++field) {
-        if (fn_8059F18C(row, field))
+        if (ReadDatabaseStoredRowExtendedFlag(row, field))
             ++count;
     }
     return count;
@@ -2266,6 +2372,15 @@ extern "C" void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned s
     }
 }
 
+// Clears the label and payload bytes while keeping the dispatch pointer.
+extern "C" void ClearDatabaseLabelRow(DatabaseLabelRow* row)
+{
+    MEM_clear(row, sizeof(row->mText) + sizeof(row->mUnknown12));
+    row->mWord = 0;
+    row->mByte15 = 0;
+    row->mByte14 = 0;
+}
+
 // Transfers the companion word, metadata bytes and label in serialized order.
 extern "C" void TransferDatabaseLabelRow(DatabaseLabelRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -2280,7 +2395,7 @@ extern "C" void ClearDatabaseLabelRows(DatabaseLabelRows* rows)
 {
     rows->mCount = 0;
     for (unsigned int i = 0; i < 16; ++i)
-        fn_805A05A4(&rows->mRows[i]);
+        ClearDatabaseLabelRow(&rows->mRows[i]);
 }
 
 // Appends the label while free slots remain.
@@ -2301,6 +2416,263 @@ extern "C" void TransferDatabaseLabelRows(DatabaseLabelRows* rows, char*& cursor
     transfer.TransferBytes(cursor, &rows->mCount, sizeof(rows->mCount));
     for (unsigned int i = 0; i < 16; ++i)
         TransferDatabaseLabelRow(&rows->mRows[i], cursor, transfer);
+}
+
+extern "C" void TransferDatabaseLinkRow(DatabaseLinkRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
+
+// Transfers the two companion words before the tag.
+extern "C" void TransferDatabaseLinkCompanionRow(DatabaseLinkCompanionRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &row->mFirstWord, sizeof(row->mFirstWord));
+    transfer.TransferBytes(cursor, &row->mSecondWord, sizeof(row->mSecondWord));
+    transfer.TransferBytes(cursor, &row->mTag, sizeof(row->mTag));
+}
+
+// Keeps the remaining section words in order after removal.
+extern "C" void RemoveDatabaseLinkSectionWord(DatabaseLinkRow* row, unsigned int section, unsigned int index)
+{
+    if (index >= row->mSections[section].mCount)
+        return;
+
+    for (unsigned int position = index; position < row->mSections[section].mCount; ++position) {
+        if (position + 1 == row->mSections[section].mCount)
+            row->mSections[section].mWords[position] = 0;
+        else
+            row->mSections[section].mWords[position] = row->mSections[section].mWords[position + 1];
+    }
+    --row->mSections[section].mCount;
+}
+
+// Initializes the link rows and both companion lists before resetting their contents.
+DatabaseLinkStore::DatabaseLinkStore()
+{
+    fn_8059A580(this);
+}
+
+// Transfers the three counts before all fixed link and companion records.
+void DatabaseLinkStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    const DatabaseLinkRow* last = &mRows[29];
+    DatabaseLinkRow* row = mRows;
+    transfer.TransferBytes(cursor, &mLinkCount, sizeof(mLinkCount));
+    transfer.TransferBytes(cursor, &mFirstListCount, sizeof(mFirstListCount));
+    transfer.TransferBytes(cursor, &mSecondListCount, sizeof(mSecondListCount));
+    do {
+        TransferDatabaseLinkRow(row, cursor, transfer);
+    } while (++row <= last);
+    for (unsigned int i = 0; i < 30; ++i)
+        TransferDatabaseLinkCompanionRow(&mFirstList[i], cursor, transfer);
+    for (unsigned int i = 0; i < 30; ++i)
+        TransferDatabaseLinkCompanionRow(&mSecondList[i], cursor, transfer);
+}
+
+// Clamps the selected entry attribute to the width of its stored field.
+extern "C" void WriteDatabaseStoredSectionTextField(DatabaseStoredSectionText* row, int field, unsigned int value)
+{
+    switch (field) {
+    case 0: row->mAttributes.mFields.mYearOffset = value > 255 ? 255 : value; break;
+    case 1: row->mAttributes.mFields.mField1 = value > 31 ? 31 : value; break;
+    case 2: row->mAttributes.mFields.mField2 = value > 7 ? 7 : value; break;
+    case 3: row->mAttributes.mFields.mField3 = value > 31 ? 31 : value; break;
+    }
+}
+
+// Reads the selected primary flag from its stored word.
+extern "C" int ReadDatabaseStoredRowPrimaryFlag(const DatabaseStoredRow* row, int field)
+{
+    switch (field) {
+    case 0: return (row->mPrimaryWord54 >> 31) & 1;
+    case 1: return (row->mPrimaryWord54 >> 30) & 1;
+    case 2: return (row->mPrimaryWord54 >> 29) & 1;
+    case 3: return (row->mPrimaryWord54 >> 28) & 1;
+    case 4: return (row->mPrimaryWord54 >> 27) & 1;
+    case 5: return (row->mPrimaryWord54 >> 26) & 1;
+    case 6: return (row->mPrimaryWord54 >> 25) & 1;
+    case 7: return (row->mPrimaryWord54 >> 24) & 1;
+    case 8: return (row->mPrimaryWord54 >> 23) & 1;
+    case 9: return (row->mPrimaryWord54 >> 22) & 1;
+    case 10: return (row->mPrimaryWord54 >> 21) & 1;
+    case 11: return (row->mPrimaryWord54 >> 20) & 1;
+    case 12: return (row->mPrimaryWord54 >> 19) & 1;
+    case 13: return (row->mPrimaryWord54 >> 18) & 1;
+    case 14: return (row->mPrimaryWord54 >> 17) & 1;
+    case 15: return (row->mPrimaryWord54 >> 16) & 1;
+    case 16: return (row->mPrimaryWord54 >> 15) & 1;
+    case 17: return (row->mPrimaryWord54 >> 14) & 1;
+    case 18: return (row->mPrimaryWord54 >> 13) & 1;
+    case 19: return (row->mPrimaryWord54 >> 12) & 1;
+    case 20: return (row->mPrimaryWord54 >> 11) & 1;
+    case 21: return (row->mPrimaryWord54 >> 10) & 1;
+    case 22: return (row->mPrimaryWord54 >> 9) & 1;
+    case 23: return (row->mPrimaryWord54 >> 8) & 1;
+    case 24: return (row->mPrimaryWord54 >> 7) & 1;
+    case 25: return (row->mPrimaryWord54 >> 6) & 1;
+    case 26: return (row->mPrimaryWord54 >> 5) & 1;
+    case 27: return (row->mPrimaryWord54 >> 4) & 1;
+    case 28: return (row->mPrimaryWord54 >> 3) & 1;
+    case 29: return (row->mPrimaryWord54 >> 2) & 1;
+    case 30: return (row->mPrimaryWord54 >> 1) & 1;
+    case 31: return row->mPrimaryWord54 & 1;
+    case 32: return (row->mPrimaryWord58 >> 31) & 1;
+    case 33: return (row->mPrimaryWord58 >> 30) & 1;
+    case 34: return (row->mPrimaryWord58 >> 29) & 1;
+    case 35: return (row->mPrimaryWord58 >> 28) & 1;
+    case 36: return (row->mPrimaryWord58 >> 27) & 1;
+    case 37: return (row->mPrimaryWord58 >> 26) & 1;
+    case 38: return (row->mPrimaryWord58 >> 25) & 1;
+    case 39: return (row->mPrimaryWord58 >> 24) & 1;
+    case 40: return (row->mPrimaryWord58 >> 23) & 1;
+    case 41: return (row->mPrimaryWord58 >> 22) & 1;
+    case 42: return (row->mPrimaryWord58 >> 21) & 1;
+    case 43: return (row->mPrimaryWord58 >> 20) & 1;
+    case 44: return (row->mPrimaryWord58 >> 19) & 1;
+    case 45: return (row->mPrimaryWord58 >> 18) & 1;
+    case 46: return (row->mPrimaryWord58 >> 17) & 1;
+    case 47: return (row->mPrimaryWord58 >> 16) & 1;
+    case 48: return (row->mPrimaryWord58 >> 15) & 1;
+    case 49: return (row->mPrimaryWord58 >> 14) & 1;
+    case 50: return (row->mPrimaryWord58 >> 13) & 1;
+    case 51: return (row->mPrimaryWord58 >> 12) & 1;
+    case 52: return (row->mPrimaryWord58 >> 11) & 1;
+    case 53: return (row->mPrimaryWord58 >> 10) & 1;
+    case 54: return (row->mPrimaryWord58 >> 9) & 1;
+    case 55: return (row->mPrimaryWord58 >> 8) & 1;
+    case 56: return (row->mPrimaryWord58 >> 7) & 1;
+    case 57: return (row->mPrimaryWord58 >> 6) & 1;
+    case 58: return (row->mPrimaryWord58 >> 5) & 1;
+    case 59: return (row->mPrimaryWord58 >> 4) & 1;
+    case 60: return (row->mPrimaryWord58 >> 3) & 1;
+    case 61: return (row->mPrimaryWord58 >> 2) & 1;
+    case 62: return (row->mPrimaryWord58 >> 1) & 1;
+    case 63: return row->mPrimaryWord58 & 1;
+    case 64: return (row->mPrimaryWord5C >> 31) & 1;
+    case 65: return (row->mPrimaryWord5C >> 30) & 1;
+    case 66: return (row->mPrimaryWord5C >> 29) & 1;
+    case 67: return (row->mPrimaryWord5C >> 28) & 1;
+    case 68: return (row->mPrimaryWord5C >> 27) & 1;
+    case 69: return (row->mPrimaryWord5C >> 26) & 1;
+    case 70: return (row->mPrimaryWord5C >> 25) & 1;
+    case 71: return (row->mPrimaryWord5C >> 24) & 1;
+    case 72: return (row->mPrimaryWord5C >> 23) & 1;
+    case 73: return (row->mPrimaryWord5C >> 22) & 1;
+    case 74: return (row->mPrimaryWord5C >> 21) & 1;
+    case 75: return (row->mPrimaryWord5C >> 20) & 1;
+    case 76: return (row->mPrimaryWord5C >> 19) & 1;
+    case 77: return (row->mPrimaryWord5C >> 18) & 1;
+    case 78: return (row->mPrimaryWord5C >> 17) & 1;
+    case 79: return (row->mPrimaryWord5C >> 16) & 1;
+    case 80: return (row->mPrimaryWord5C >> 15) & 1;
+    case 81: return (row->mPrimaryWord5C >> 14) & 1;
+    case 82: return (row->mPrimaryWord5C >> 13) & 1;
+    case 83: return (row->mPrimaryWord5C >> 12) & 1;
+    case 84: return (row->mPrimaryWord5C >> 11) & 1;
+    case 85: return (row->mPrimaryWord5C >> 10) & 1;
+    case 86: return (row->mPrimaryWord5C >> 9) & 1;
+    case 87: return (row->mPrimaryWord5C >> 8) & 1;
+    case 88: return (row->mPrimaryWord5C >> 7) & 1;
+    case 89: return (row->mPrimaryWord5C >> 6) & 1;
+    case 90: return (row->mPrimaryWord5C >> 5) & 1;
+    case 91: return (row->mPrimaryWord5C >> 4) & 1;
+    case 92: return (row->mPrimaryWord5C >> 3) & 1;
+    case 93: return (row->mPrimaryWord5C >> 2) & 1;
+    case 94: return (row->mPrimaryWord5C >> 1) & 1;
+    case 95: return row->mPrimaryWord5C & 1;
+    case 96: return (row->mStatusFlags >> 31) & 1;
+    case 97: return (row->mStatusFlags >> 30) & 1;
+    case 98: return (row->mStatusFlags >> 29) & 1;
+    case 99: return (row->mStatusFlags >> 28) & 1;
+    case 100: return (row->mStatusFlags >> 27) & 1;
+    case 101: return (row->mStatusFlags >> 26) & 1;
+    case 102: return (row->mStatusFlags >> 25) & 1;
+    case 103: return (row->mStatusFlags >> 24) & 1;
+    case 104: return (row->mStatusFlags >> 23) & 1;
+    case 105: return (row->mStatusFlags >> 22) & 1;
+    case 106: return (row->mStatusFlags >> 21) & 1;
+    case 107: return (row->mStatusFlags >> 20) & 1;
+    case 108: return (row->mStatusFlags >> 19) & 1;
+    case 109: return (row->mStatusFlags >> 18) & 1;
+    case 110: return (row->mStatusFlags >> 17) & 1;
+    case 111: return (row->mStatusFlags >> 16) & 1;
+    case 112: return (row->mStatusFlags >> 15) & 1;
+    case 113: return (row->mStatusFlags >> 14) & 1;
+    case 114: return (row->mStatusFlags >> 13) & 1;
+    case 115: return (row->mStatusFlags >> 12) & 1;
+    case 116: return (row->mStatusFlags >> 11) & 1;
+    case 117: return (row->mStatusFlags >> 10) & 1;
+    case 118: return (row->mStatusFlags >> 9) & 1;
+    default: return 0;
+    }
+}
+
+// Reads the selected extended flag from its stored word.
+extern "C" int ReadDatabaseStoredRowExtendedFlag(const DatabaseStoredRow* row, int field)
+{
+    switch (field) {
+    case 0: return (row->mSecondaryFlags >> 24) & 1;
+    case 1: return (row->mSecondaryFlags >> 23) & 1;
+    case 2: return (row->mSecondaryFlags >> 22) & 1;
+    case 3: return (row->mSecondaryFlags >> 21) & 1;
+    case 4: return (row->mSecondaryFlags >> 20) & 1;
+    case 5: return (row->mSecondaryFlags >> 19) & 1;
+    case 6: return (row->mSecondaryFlags >> 18) & 1;
+    case 7: return (row->mSecondaryFlags >> 17) & 1;
+    case 8: return (row->mSecondaryFlags >> 16) & 1;
+    case 9: return (row->mSecondaryFlags >> 15) & 1;
+    case 10: return (row->mSecondaryFlags >> 14) & 1;
+    case 11: return (row->mSecondaryFlags >> 13) & 1;
+    case 12: return (row->mSecondaryFlags >> 12) & 1;
+    case 13: return (row->mSecondaryFlags >> 11) & 1;
+    case 14: return (row->mSecondaryFlags >> 10) & 1;
+    case 15: return (row->mSecondaryFlags >> 9) & 1;
+    case 16: return (row->mSecondaryFlags >> 8) & 1;
+    case 17: return (row->mSecondaryFlags >> 7) & 1;
+    case 18: return (row->mSecondaryFlags >> 6) & 1;
+    case 19: return (row->mSecondaryFlags >> 5) & 1;
+    case 20: return (row->mSecondaryFlags >> 4) & 1;
+    case 21: return (row->mSecondaryFlags >> 3) & 1;
+    case 22: return (row->mSecondaryFlags >> 2) & 1;
+    case 23: return (row->mSecondaryFlags >> 1) & 1;
+    case 24: return row->mSecondaryFlags & 1;
+    case 25: return (row->mExtendedFlags >> 31) & 1;
+    case 26: return (row->mExtendedFlags >> 30) & 1;
+    case 27: return (row->mExtendedFlags >> 29) & 1;
+    case 28: return (row->mExtendedFlags >> 28) & 1;
+    case 29: return (row->mExtendedFlags >> 27) & 1;
+    case 30: return (row->mExtendedFlags >> 26) & 1;
+    case 31: return (row->mExtendedFlags >> 25) & 1;
+    case 32: return (row->mExtendedFlags >> 24) & 1;
+    case 33: return (row->mExtendedFlags >> 23) & 1;
+    case 34: return (row->mExtendedFlags >> 22) & 1;
+    case 35: return (row->mExtendedFlags >> 21) & 1;
+    case 36: return (row->mExtendedFlags >> 20) & 1;
+    case 37: return (row->mExtendedFlags >> 19) & 1;
+    case 38: return (row->mExtendedFlags >> 18) & 1;
+    case 39: return (row->mExtendedFlags >> 17) & 1;
+    case 40: return (row->mExtendedFlags >> 16) & 1;
+    case 41: return (row->mExtendedFlags >> 15) & 1;
+    case 42: return (row->mExtendedFlags >> 14) & 1;
+    case 43: return (row->mExtendedFlags >> 13) & 1;
+    case 44: return (row->mExtendedFlags >> 12) & 1;
+    case 45: return (row->mExtendedFlags >> 11) & 1;
+    case 46: return (row->mExtendedFlags >> 10) & 1;
+    case 47: return (row->mExtendedFlags >> 9) & 1;
+    case 48: return (row->mExtendedFlags >> 8) & 1;
+    case 49: return (row->mExtendedFlags >> 7) & 1;
+    case 50: return (row->mExtendedFlags >> 6) & 1;
+    case 51: return (row->mExtendedFlags >> 5) & 1;
+    case 52: return (row->mExtendedFlags >> 4) & 1;
+    case 53: return (row->mExtendedFlags >> 3) & 1;
+    case 54: return (row->mExtendedFlags >> 2) & 1;
+    case 55: return (row->mExtendedFlags >> 1) & 1;
+    case 56: return row->mExtendedFlags & 1;
+    case 57: return (row->mTailFlags >> 31) & 1;
+    case 58: return (row->mTailFlags >> 30) & 1;
+    case 59: return (row->mTailFlags >> 29) & 1;
+    case 60: return (row->mTailFlags >> 28) & 1;
+    case 61: return (row->mTailFlags >> 27) & 1;
+    case 62: return (row->mTailFlags >> 26) & 1;
+    default: return 0;
+    }
 }
 
 // Clears the three tail words without touching the following field.
@@ -2422,7 +2794,7 @@ extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndex
 {
     unsigned int count = 0;
     for (unsigned int position = 0; position < 5; ++position) {
-        if (row->mSequenceIndexes[position] != 0xFF)
+        if (row->mSequence.mIndexes[position] != 0xFF)
             ++count;
     }
     return count;
@@ -2431,13 +2803,13 @@ extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndex
 // Reads a sequence slot, including the unused-slot marker.
 extern "C" unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position)
 {
-    return row->mSequenceIndexes[position];
+    return row->mSequence.mIndexes[position];
 }
 
 // Returns the sequence cursor to the first slot.
 extern "C" void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row)
 {
-    row->mSequencePosition = 0;
+    row->mSequence.mPosition = 0;
 }
 
 // Returns the signed scan bound for the first packed list.
@@ -2581,6 +2953,16 @@ extern "C" unsigned int GetDatabasePayloadHighFlag(const DatabasePayloadStore* s
     return store->GetRowArray()->mHighFlag;
 }
 
+// Sets the first payload row's high flag while preserving its entry count.
+extern "C" void SetDatabasePayloadHighFlag(DatabasePayloadStore* store, int, int enabled)
+{
+    DatabasePayloadRow* row = store->GetRowArray();
+    unsigned int highFlag = 0;
+    if (enabled != 0)
+        highFlag = 1;
+    row->mHighFlag = highFlag;
+}
+
 // Counts active entries using the packed status word.
 extern "C" unsigned int CountDatabasePayloadEntries(const DatabasePayloadStore* store, int)
 {
@@ -2617,14 +2999,36 @@ extern "C" unsigned int GetDatabasePayloadEntryFifthWord(const DatabasePayloadSt
     return store->GetRowArray()->mEntries[entry].mFifthWord;
 }
 
-extern "C" void fn_8052E5FC(DatabasePayloadRow* row);
-extern "C" void fn_8052E560(DatabasePayloadRow* row, unsigned int firstWord, unsigned int secondWord,
-                           int thirdWord, unsigned int fifthWord, int fourthWord);
+// Adds an entry only while the packed count leaves a free slot.
+extern "C" void AppendDatabasePayloadRowEntry(DatabasePayloadRow* row, unsigned int firstWord, unsigned int secondWord,
+                                             int thirdWord, unsigned int fifthWord, int fourthWord)
+{
+    if (row->mEntryCount < 25) {
+        row->mEntries[row->mEntryCount].mFirstWord = firstWord;
+        row->mEntries[row->mEntryCount].mSecondWord = secondWord;
+        row->mEntries[row->mEntryCount].mThirdWord = thirdWord;
+        row->mEntries[row->mEntryCount].mFourthWord = fourthWord;
+        row->mEntries[row->mEntryCount].mFifthWord = fifthWord;
+        ++row->mEntryCount;
+    }
+}
+
+// Clears the active count and initializes the entry list's default words.
+extern "C" void ResetDatabasePayloadRowEntries(DatabasePayloadRow* row)
+{
+    row->mEntryCount = 0;
+    for (unsigned int entry = 0; entry < 25; ++entry) {
+        row->mEntries[entry].mFirstWord = 0;
+        row->mEntries[entry].mSecondWord = 13;
+        row->mEntries[entry].mThirdWord = 0;
+        row->mEntries[row->mEntryCount].mFourthWord = 0;
+    }
+}
 
 // Resets the entry list at the backing row.
 extern "C" void ResetDatabasePayloadEntries(DatabasePayloadStore* store, int)
 {
-    fn_8052E5FC(store->GetRowArray());
+    ResetDatabasePayloadRowEntries(store->GetRowArray());
 }
 
 // Appends the supplied five words through the bounded row operation.
@@ -2632,7 +3036,7 @@ extern "C" void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int, uns
                                             unsigned int secondWord, int thirdWord, unsigned int fifthWord,
                                             int fourthWord)
 {
-    fn_8052E560(store->GetRowArray(), firstWord, secondWord, thirdWord, fifthWord, fourthWord);
+    AppendDatabasePayloadRowEntry(store->GetRowArray(), firstWord, secondWord, thirdWord, fifthWord, fourthWord);
 }
 
 
@@ -2643,7 +3047,7 @@ DatabasePayloadRow::DatabasePayloadRow()
     : mHighFlag(0), mEntryCount(0)
 {
     fn_8052E504(this);
-    fn_8052E5FC(this);
+    ResetDatabasePayloadRowEntries(this);
 }
 
 // Allocates the requested capacity and clears its contents through the row API.
@@ -2675,7 +3079,7 @@ void DatabasePayloadStore::ClearRow(unsigned int row)
 {
     if (row < mCapacity) {
         fn_8052E504(&mRows[row]);
-        fn_8052E5FC(&mRows[row]);
+        ResetDatabasePayloadRowEntries(&mRows[row]);
     }
 }
 
@@ -2700,11 +3104,24 @@ int DatabaseIndexedRowStore::FindRowIndex(unsigned int key) const
     return first;
 }
 
-extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
+extern "C" void fn_8053A1D0(DatabaseIndexedRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
 
 // Backing storage belongs to the store; the row itself has no separate release.
 DatabaseIndexedRow::~DatabaseIndexedRow()
 {
+}
+
+// Transfers sections and backing storage before the tail words and pair groups.
+void DatabaseIndexedRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, mSections, sizeof(mSections));
+    fn_8053A1D0(this, cursor, transfer);
+    for (unsigned int word = 0; word < 3; ++word)
+        transfer.TransferBytes(cursor, &mTailWords[word], sizeof(mTailWords[word]));
+    for (unsigned int pair = 0; pair < 2; ++pair) {
+        transfer.TransferBytes(cursor, &mPairs[0][pair], sizeof(mPairs[0][pair]));
+        transfer.TransferBytes(cursor, &mPairs[1][pair], sizeof(mPairs[1][pair]));
+    }
 }
 
 // Releases the owned rows in array destruction order.
@@ -2730,13 +3147,228 @@ void DatabaseIndexedRowStore::ResetStorage()
     mLookup->ResetCount();
     mCount = 0;
     for (unsigned int row = 0; row < mCapacity; ++row)
-        fn_8053B548(mRows + row, 0);
+        ResetDatabaseIndexedRow(mRows + row, 0);
+}
+
+// Reuses a mapped row or records the key for a newly occupied slot.
+DatabaseIndexedRow* DatabaseIndexedRowStore::GetOrInsertRow(unsigned int key)
+{
+    int first = -1;
+    int second = -1;
+    DatabaseIndexedRow* row;
+    if (mLookup->FindValues(first, second, key) == 1) {
+        row = mRows + first;
+    } else {
+        mLookup->SetEntry(mCount, mCount, key);
+        row = mRows + mCount;
+        ++mCount;
+    }
+    return row;
+}
+
+// Resets one existing row, optionally preserving its pair groups.
+extern "C" void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs)
+{
+    ResetDatabaseIndexedRow(rows->mRows + index, keepPairs);
+}
+
+// Retains a list's byte storage and capacity while removing its active indexes.
+static inline void ClearDatabaseIndexedWordList(DatabaseIndexedWordList& list)
+{
+    MEM_clear(list.mIndexes, list.mCapacity);
+    list.mUnknown0C = 0;
+    list.mCount = 0;
+}
+
+// Restores empty section and sequence slots, leaving pair groups when requested.
+extern "C" void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs)
+{
+    for (unsigned int section = 0; section < 4; ++section) {
+        for (unsigned int index = 0; index < 10; ++index)
+            row->mSections[section].mIndexes[index] = 0xFF;
+        for (unsigned int index = 0; index < 9; ++index)
+            row->mSections[section].mMappings[index] = 10;
+    }
+
+    DatabaseIndexedSequence& sequence = row->mSequence;
+    for (unsigned int index = 0; index < 5; ++index) {
+        if (index >= sequence.mCount)
+            sequence.mCount = index + 1;
+        sequence.mIndexes[index] = 0xFF;
+    }
+    sequence.mPosition = 0;
+
+    ClearDatabaseIndexedWordList(row->mLists[0]);
+    ClearDatabaseIndexedWordList(row->mLists[1]);
+    ClearDatabaseIndexedWordList(row->mLists[2]);
+    ClearDatabaseIndexedWordList(row->mLists[3]);
+
+    MEM_clear(row->mWords, row->mWordCapacity * sizeof(*row->mWords));
+    row->mUnknown00C = 0;
+    row->mWordCount = 0;
+    IndexedRowClearTailWords(row);
+    if (keepPairs == 0)
+        ClearDatabaseIndexedRowPairs(row);
+}
+
+// Clears both entries in one pair group.
+extern "C" void ClearDatabaseIndexedRowPairGroup(DatabaseIndexedRow* row, unsigned int group)
+{
+    MEM_clear(row->mPairs[group], sizeof(row->mPairs[group]));
+}
+
+// Discards both pair groups without resetting the rest of the row.
+extern "C" void ClearDatabaseIndexedRowPairs(DatabaseIndexedRow* row)
+{
+    ClearDatabaseIndexedRowPairGroup(row, 0);
+    ClearDatabaseIndexedRowPairGroup(row, 1);
+}
+
+// An empty sequence slot has no backing word.
+extern "C" unsigned int ReadDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int position)
+{
+    unsigned int index = DatabaseIndexedRowGetSequenceIndex(row, position);
+    if (index == 0xFF)
+        return 0;
+    const unsigned int* word = row->mWords + index;
+    return *word;
+}
+
+// When the cursor lies in the active range, resolves it to a backing word.
+extern "C" unsigned int ReadDatabaseIndexedRowCurrentWord(const DatabaseIndexedRow* row)
+{
+    const DatabaseIndexedSequence& sequence = row->mSequence;
+    unsigned int position = sequence.mPosition;
+    if (sequence.mCount > position) {
+        unsigned int index = sequence.mIndexes[position];
+        if (index != 0xFF) {
+            const unsigned int* word = row->mWords + index;
+            return *word;
+        }
+    }
+    return 0;
+}
+
+// Moves the cursor to the first matching word, leaving it alone on a miss.
+extern "C" void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
+{
+    for (int position = 0; position < static_cast<int>(DatabaseIndexedRowCountSequenceWords(row)); ++position) {
+        if (ReadDatabaseIndexedRowSequenceWord(row, position) == word) {
+            row->mSequence.mPosition = position;
+            return;
+        }
+    }
+}
+
+// Reuses the first empty slot, extending the active range when necessary.
+extern "C" void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
+{
+    unsigned char index = IndexedRowFindBackingWord(row, word);
+    DatabaseIndexedSequence& sequence = row->mSequence;
+    for (unsigned int position = 0; position < 5; ++position) {
+        if (row->mSequence.mIndexes[position] == 0xFF) {
+            if (position >= sequence.mCount)
+                sequence.mCount = position + 1;
+            row->mSequence.mIndexes[position] = index;
+            return;
+        }
+    }
+}
+
+// Zero clears the selected slot, which still determines the active range.
+extern "C" void SetDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word, unsigned int position)
+{
+    unsigned char index = word ? IndexedRowFindBackingWord(row, word) : 0xFF;
+    DatabaseIndexedSequence& sequence = row->mSequence;
+    if (position >= sequence.mCount)
+        sequence.mCount = position + 1;
+    sequence.mIndexes[position] = index;
+}
+
+// Wraps the cursor within the active sequence.
+extern "C" void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row)
+{
+    DatabaseIndexedSequence& sequence = row->mSequence;
+    sequence.mPosition = (sequence.mPosition + 1) % sequence.mCount;
+}
+
+// Returns the byte-sized backing index or the empty-slot marker.
+extern "C" unsigned int FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word)
+{
+    unsigned char count = row->mWordCount;
+    for (unsigned char index = 0; index < count; ++index) {
+        if (row->mWords[index] == word)
+            return index;
+    }
+    return 0xFF;
+}
+
+// Finds the first position whose index selects the requested backing word.
+extern "C" int FindDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int word)
+{
+    unsigned int index = FindDatabaseIndexedRowByteIndex(row, word);
+    if (index == 0xFF)
+        return -1;
+
+    const DatabaseIndexedSequence& sequence = row->mSequence;
+    for (unsigned int position = 0; position < sequence.mCount; ++position) {
+        if (sequence.mIndexes[position] == index)
+            return position;
+    }
+    return -1;
 }
 
 // Starts with an empty tag and two cleared sections.
 DatabaseLinkRow::DatabaseLinkRow()
 {
     ClearDatabaseLinkRow(this);
+}
+
+// Replaces both section keys along with the row tag.
+extern "C" void WriteDatabaseLinkRowKeysAndTag(DatabaseLinkRow* row, unsigned int firstWord, unsigned int secondWord,
+                                               unsigned short tag)
+{
+    row->mSections[0].mKey = firstWord;
+    row->mSections[1].mKey = secondWord;
+    row->mTag = tag;
+}
+
+// Returns zero when the first-list row is outside its active range.
+extern "C" unsigned int GetDatabaseFirstLinkListFirstWord(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int word = 0;
+    if (row < store->mFirstListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mFirstList + row;
+        word = entry->mFirstWord;
+    }
+    return word;
+}
+
+// Searches only the occupied first-list entries.
+extern "C" int HasDatabaseFirstLinkListFirstWord(const DatabaseLinkStore* store, unsigned int word)
+{
+    unsigned int row = 0;
+    if (row < store->mFirstListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mFirstList;
+        do {
+            if (entry->mFirstWord == word)
+                return 1;
+            ++row;
+            ++entry;
+        } while (row < store->mFirstListCount);
+    }
+    return 0;
+}
+
+// Returns zero when the second-list row is outside its active range.
+extern "C" unsigned int GetDatabaseSecondLinkListFirstWord(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int word = 0;
+    if (row < store->mSecondListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mSecondList + row;
+        word = entry->mFirstWord;
+    }
+    return word;
 }
 
 // Reads the second word of a valid first-list row.
