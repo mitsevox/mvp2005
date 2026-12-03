@@ -867,6 +867,40 @@ extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache)
         ResetResourceLoadGroup(cache, &cache->groups[i]);
 }
 
+// A record is vacant once both of its storage pointers have been cleared.
+int IsResourceArchiveRecordEmpty(ResourceArchiveCache*, const ResourceArchiveRecord* record)
+{
+    int empty = 0;
+    if (!record->data)
+        empty = record->buffer == 0;
+    return empty;
+}
+
+// Releases the cache storage and marks the backing-buffer pool unavailable.
+void ReleaseResourceArchiveCache(ResourceArchiveCache* cache)
+{
+    cache->bufferPoolReady = 0;
+    for (int i = 0; i < 132; ++i) {
+        if (!IsResourceArchiveRecordEmpty(cache, &cache->records[i])) {
+            if (cache->records[i].data) {
+                delete[] cache->records[i].data;
+                cache->records[i].data = 0;
+            }
+            if (cache->records[i].buffer) {
+                delete[] cache->records[i].buffer;
+                cache->records[i].buffer = 0;
+            }
+        }
+    }
+    for (int i = 0; i < 20; ++i) {
+        ResetResourceLoadGroup(cache, &cache->groups[i]);
+        if (cache->groups[i].buffer) {
+            delete[] cache->groups[i].buffer;
+            cache->groups[i].buffer = 0;
+        }
+    }
+}
+
 // Set the value used to stamp a reset load group.
 extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int stamp)
 {
@@ -919,6 +953,15 @@ void cAssetManager::ReleaseOwnedFonts()
         }
         mFonts[i] = 0;
     }
+}
+
+// Replaces the four coordinates only when the shape name has a registered slot.
+void cAssetManager::SetShapeCoordinates(const char* name, const COORD4* coordinates)
+{
+    int index = -1;
+    int auxiliary = -1;
+    if (mShapeIndex.FindValues(index, auxiliary, name, 0))
+        mShapes[index].mCoordinates = *coordinates;
 }
 
 // Allocates the tag store on demand before installing its default tags.

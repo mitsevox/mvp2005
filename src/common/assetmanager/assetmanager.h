@@ -2,6 +2,7 @@
 #define ASSET_MANAGER_H
 
 #include "gamelib/corelib/hashtable.h"
+#include "realcore/realmath.h"
 
 namespace EAGL { class Model; }
 struct SHAPE;
@@ -28,6 +29,7 @@ public:
     int FindFreeShapeSlot();
     int FindFreeResourceSlot();
     int FindFreeShapeWorkspaceSlot();
+    void SetShapeCoordinates(const char* name, const COORD4* coordinates);
 
     void MountModelArchives();
     void MountMiscModelArchive();
@@ -72,7 +74,8 @@ private:
 
     struct ShapeEntry {
         SHAPE* mShape;
-        char mUnknown04[0x18]; // Unknown fields of the 0x1C-byte slot.
+        char mUnknown04[0x8]; // Unmodeled fields before the coordinates.
+        COORD4 mCoordinates;
     };
 
     char mUnknown0000[0x3B08]; // Original vptr and unmodeled fields before the bank status.
@@ -84,7 +87,8 @@ private:
     ShapeEntry mShapes[1475];
     void* mResources[150];
     void* mShapeWorkspace[1450];
-    char mUnknownFA80[0x2390]; // Unmodeled fields before the font buffers.
+    cHashTable mShapeIndex;
+    char mUnknownFA98[0x2378]; // Unmodeled fields before the font buffers.
     void* mFontBuffers[30];
     FONT* mFonts[30];
     char mUnknown11F00[0x6804]; // Unmodeled fields before the mounted archive handles.
