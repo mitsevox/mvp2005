@@ -2,11 +2,11 @@
 
 extern const COORD3 lbl_805DED28[];
 
-// Uses an explicit catch direction when supplied or selects one from the fielding table.
-COORD3 cCatchGoal::GetDirection()
+// Uses the explicit target point if supplied, otherwise a point from the fielding table.
+COORD3 cCatchGoal::GetCatchTargetPoint()
 {
-    if (mUseDirection)
-        return mDirection;
+    if (mUseTargetPoint)
+        return mTargetPoint;
     return lbl_805DED28[mUnkA0];
 }
 
@@ -98,7 +98,7 @@ void cCatchGoal::SetUnk7CTo2()
     mUnk7C = 2;
 }
 
-// Requests a table direction and restores the secondary request mode to its default.
+// Selects a table point and restores the secondary request mode to its default.
 cCatchGoal* cCatchGoal::Unk8027DF88(int index)
 {
     mUnkA0 = index;
@@ -107,7 +107,7 @@ cCatchGoal* cCatchGoal::Unk8027DF88(int index)
     return this;
 }
 
-// Sets the direction index for the secondary mode 0 request.
+// Sets the target point index for the secondary mode 0 request.
 cCatchGoal* cCatchGoal::Unk8027DFA8(int index)
 {
     mUnkA0 = index;
@@ -115,15 +115,15 @@ cCatchGoal* cCatchGoal::Unk8027DFA8(int index)
     return this;
 }
 
-// Supplies an explicit direction for the secondary mode 0 request.
-void cCatchGoal::Unk8027DFBC(int index, const COORD3& direction)
+// Supplies an explicit target point for the secondary mode 0 request.
+void cCatchGoal::Unk8027DFBC(int index, const COORD3& point)
 {
-    mDirection = direction;
-    mUseDirection = 1;
+    mTargetPoint = point;
+    mUseTargetPoint = 1;
     Unk8027DFA8(index);
 }
 
-// Sets the direction index for the secondary mode 1 request.
+// Sets the target point index for the secondary mode 1 request.
 cCatchGoal* cCatchGoal::Unk8027E008(int index)
 {
     mUnkA0 = index;
@@ -131,15 +131,15 @@ cCatchGoal* cCatchGoal::Unk8027E008(int index)
     return this;
 }
 
-// Supplies an explicit direction for the secondary mode 1 request.
-void cCatchGoal::Unk8027E01C(int index, const COORD3& direction)
+// Supplies an explicit target point for the secondary mode 1 request.
+void cCatchGoal::Unk8027E01C(int index, const COORD3& point)
 {
-    mDirection = direction;
-    mUseDirection = 1;
+    mTargetPoint = point;
+    mUseTargetPoint = 1;
     Unk8027E008(index);
 }
 
-// Selects the direction table entry without changing the secondary mode.
+// Selects the table point and retains the secondary mode.
 void cCatchGoal::SetUnkA0(int index)
 {
     mUnkA0 = index;
