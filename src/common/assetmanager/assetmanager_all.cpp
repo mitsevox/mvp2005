@@ -14,6 +14,7 @@ extern void* lbl_8061EAC8;
 extern void* lbl_8061EACC;
 extern void* lbl_8061EAD8;
 extern void* lbl_8061EADC;
+extern void* lbl_8061EAE0;
 
 // Script playback uses the default bank load mode.
 bool cAssetManager::LoadAnimationBank(const char* name)
@@ -138,6 +139,13 @@ void ReleaseArchiveBuffer802B9180()
     }
 }
 
+// Clear the temporary archive allocation after the reader closes it.
+void ReleaseTemporaryArchiveBuffer()
+{
+    MEM_free(lbl_8061EAE0);
+    lbl_8061EAE0 = 0;
+}
+
 class cResourceMemoryPools {
 public:
     int GetCapacity(int pool);
@@ -165,4 +173,120 @@ int cResourceMemoryPools::GetCapacity(int pool)
 int cResourceMemoryPools::GetUnusedBytes(int pool)
 {
     return MEM_totalunused(mRegions[pool].mMemoryClass);
+}
+
+class cCollisionResource;
+extern cCollisionResource* lbl_8061EAF0;
+
+// Return the collision resource whose geometry is shared by the runtime.
+cCollisionResource* GetCollisionResource()
+{
+    return lbl_8061EAF0;
+}
+
+struct TextureSetSource;
+
+class cAssetTextureSet {
+public:
+    SHAPE* GetTexture(int index);
+
+private:
+    friend class cAssetTextureCache;
+
+    char mUnknown00[8];
+    SHAPE* mTextures[34];
+    char mUnknown90[0x24];
+    int mResourceFlagB4;
+    int mResourceFlagB8;
+};
+
+extern "C" void fn_802C2314(cAssetTextureSet* set, const TextureSetSource* source);
+extern "C" void fn_802C23BC(cAssetTextureSet* set, int useAlternateBank);
+
+// A texture slot is filled from a SHAPEFILE and used by SetTexture.
+SHAPE* cAssetTextureSet::GetTexture(int index)
+{
+    return mTextures[index];
+}
+
+// Partial cache layout through the optional texture-set pointer.
+class cAssetTextureCache {
+public:
+    void BindFirstSet(const TextureSetSource* source);
+    void BindSecondSet(const TextureSetSource* source);
+    void BindFallbackSet(int useAlternateBank);
+    int GetResourceFlagB8(int slot, int useOverride);
+    int GetResourceFlagB4(int slot, int useOverride);
+
+private:
+    cAssetTextureSet mSets[3];
+    cAssetTextureSet* mOverride;
+};
+
+// Bind the supplied texture source to the first fixed set.
+void cAssetTextureCache::BindFirstSet(const TextureSetSource* source)
+{
+    fn_802C2314(&mSets[0], source);
+}
+
+// Bind the supplied texture source to the second fixed set.
+void cAssetTextureCache::BindSecondSet(const TextureSetSource* source)
+{
+    fn_802C2314(&mSets[1], source);
+}
+
+// Select the bank for the dedicated fallback texture set.
+void cAssetTextureCache::BindFallbackSet(int useAlternateBank)
+{
+    fn_802C23BC(&mSets[2], useAlternateBank);
+}
+
+// An unavailable override yields zero for this texture resource flag.
+int cAssetTextureCache::GetResourceFlagB8(int slot, int useOverride)
+{
+    int result = 0;
+    if (useOverride) {
+        if (mOverride)
+            result = mOverride->mResourceFlagB8;
+    } else if (!slot) {
+        result = mSets[0].mResourceFlagB8;
+    } else {
+        result = mSets[1].mResourceFlagB8;
+    }
+    return result;
+}
+
+// The companion texture resource flag follows the same selection rule.
+int cAssetTextureCache::GetResourceFlagB4(int slot, int useOverride)
+{
+    int result = 0;
+    if (useOverride) {
+        if (mOverride)
+            result = mOverride->mResourceFlagB4;
+    } else if (!slot) {
+        result = mSets[0].mResourceFlagB4;
+    } else {
+        result = mSets[1].mResourceFlagB4;
+    }
+    return result;
+}
+
+class cPackedAssetBuffer {
+public:
+    void Release();
+
+private:
+    void* mHeader;
+    void* mPackedData;
+    int mUnknown08;
+    int mUnknown0C;
+};
+
+// Release both owned allocations before this packed record can be reused.
+void cPackedAssetBuffer::Release()
+{
+    MEM_free(mHeader);
+    mHeader = 0;
+    MEM_free(mPackedData);
+    mPackedData = 0;
 }
