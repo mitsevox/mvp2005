@@ -11,6 +11,8 @@ struct DatabaseLinkStore;
 struct DatabaseCompactRow;
 struct DatabaseCompactRows;
 struct DatabasePayloadStore;
+struct DatabaseIndexedRowStore;
+struct DatabaseScalarStore;
 
 // In progress. Only the descriptor prefix is used by these queries.
 struct DatabaseTableDescriptor {
@@ -197,6 +199,33 @@ public:
     DatabaseCompactRow* GetCompactRow(unsigned int row) const;
     void ClearCompactRows();
 
+    unsigned int CountIndexedRowSequence(unsigned int key) const;
+    unsigned int GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const;
+    unsigned char GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const;
+    unsigned int GetIndexedRowCurrentWord(unsigned int key) const;
+    void AppendIndexedRowSequenceWord(unsigned int key, unsigned int word);
+    void SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position);
+    void AdvanceIndexedRowSequence(unsigned int key);
+    void SelectIndexedRowSequenceWord(unsigned int key, unsigned int word);
+    bool HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const;
+    int HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const;
+    int HasIndexedRowSecondListWord(unsigned int key, unsigned int word) const;
+    int HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const;
+    int HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const;
+    bool HasIndexedRowWord(unsigned int word, unsigned int key) const;
+    void RemoveIndexedRowWord(unsigned int key, unsigned int word);
+    void ResetIndexedRow(unsigned int key, int keepPairs);
+    int AppendIndexedRowTailWord(unsigned int key, unsigned int word);
+    void RemoveIndexedRowTailWord(unsigned int key, unsigned int word);
+    unsigned int CountIndexedRowTailWords(unsigned int key) const;
+    void ClearIndexedRowTailWords(unsigned int key);
+    int HasIndexedRowTailWord(unsigned int key, unsigned int word) const;
+    int AppendIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord, unsigned int secondWord);
+    void RemoveIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord);
+    unsigned int CountIndexedRowPairs(unsigned int key, unsigned int group) const;
+    void SetStoredScalar(int field, unsigned int word);
+    unsigned int GetStoredScalar(int field) const;
+
 private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -217,12 +246,15 @@ private:
     char mUnknown00C[0x10];               // Unresolved fields before the link store.
     DatabaseLinkStore* mLinkRows;         // 0x1C
     DatabaseCompactRows* mCompactRows; // 0x20
-    char mUnknown024[0x14];              // Unresolved fields before the payload descriptor.
+    char mUnknown024[4]; // Unresolved word before the scalar store.
+    DatabaseScalarStore* mScalarStore; // 0x28
+    char mUnknown02C[0xC]; // Unresolved fields before the payload descriptor.
     DatabaseTableDescriptor mPayloadTable; // 0x38
     cDatabaseIndex* mSecondaryPayloadIndex; // 0x44
     DatabasePayloadStore* mPayloadStore;   // 0x48
     DatabaseTableDescriptor mKeyLookupTable;
-    char mUnknown058[0xC]; // Unresolved fields before the final lookup index.
+    DatabaseIndexedRowStore* mIndexedRows; // 0x58
+    char mUnknown05C[8]; // Unresolved fields before the final lookup index.
     cDatabaseIndex* mLookupTailIndex; // 0x64
     char mUnknown068[4]; // Unresolved word before the first counted table.
     DatabaseTableDescriptor mTable0;

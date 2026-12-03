@@ -1584,3 +1584,202 @@ void cDatabaseTableManager::ClearCompactRows()
 {
     fn_8052DE9C(mCompactRows);
 }
+
+extern "C" {
+int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
+unsigned int fn_8053CA58(const DatabaseIndexedRow* row);
+unsigned int fn_8053CA8C(const DatabaseIndexedRow* row, unsigned int position);
+unsigned int fn_8053CAD4(const DatabaseIndexedRow* row, unsigned int position);
+unsigned int fn_8053CAE0(const DatabaseIndexedRow* row);
+void fn_8053CB1C(DatabaseIndexedRow* row, unsigned int word);
+void fn_8053CB94(DatabaseIndexedRow* row, unsigned int word, unsigned int position);
+void fn_8053CBF8(DatabaseIndexedRow* row);
+void fn_8053ACB8(DatabaseIndexedRow* row, unsigned int word);
+int fn_8053CC28(const DatabaseIndexedRow* row, unsigned int word);
+int fn_8007E814(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
+int fn_8007EB14(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
+int fn_8007EE14(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
+int fn_8007F114(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
+unsigned int fn_8053B210(const DatabaseIndexedRow* row, unsigned int word);
+void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
+void fn_805A196C(DatabaseIndexedRowStore* rows, int index, int keepPairs);
+int fn_8053B824(DatabaseIndexedRow* row, unsigned int word);
+void fn_8053B85C(DatabaseIndexedRow* row, unsigned int word);
+unsigned int fn_8053B8C0(const DatabaseIndexedRow* row);
+void fn_8053B6A4(DatabaseIndexedRow* row);
+int fn_8053B900(const DatabaseIndexedRow* row, unsigned int word);
+int fn_8053B934(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord);
+void fn_8053B980(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
+unsigned int fn_8053BA1C(const DatabaseIndexedRow* row, unsigned int group);
+void fn_8059AB5C(DatabaseScalarStore* store, int field, unsigned int word);
+unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
+}
+
+// The callers supply a key that resolves to an existing row.
+inline DatabaseIndexedRow* DatabaseIndexedRowStore::GetRow(unsigned int key) const
+{
+    int index = fn_805A19C8(this, key);
+    return mRows + index;
+}
+
+// Counts the occupied entries in the five-slot sequence.
+unsigned int cDatabaseTableManager::CountIndexedRowSequence(unsigned int key) const
+{
+    return fn_8053CA58(mIndexedRows->GetRow(key));
+}
+
+// Reads the word selected by a sequence position, or zero for an unused slot.
+unsigned int cDatabaseTableManager::GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const
+{
+    return fn_8053CA8C(mIndexedRows->GetRow(key), position);
+}
+
+// Reads a sequence entry's stored byte index.
+unsigned char cDatabaseTableManager::GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const
+{
+    return static_cast<unsigned char>(fn_8053CAD4(mIndexedRows->GetRow(key), position));
+}
+
+// Reads the word at the current sequence position, or zero when it is absent.
+unsigned int cDatabaseTableManager::GetIndexedRowCurrentWord(unsigned int key) const
+{
+    return fn_8053CAE0(mIndexedRows->GetRow(key));
+}
+
+// Appends a word's index to the first unused sequence slot.
+void cDatabaseTableManager::AppendIndexedRowSequenceWord(unsigned int key, unsigned int word)
+{
+    fn_8053CB1C(mIndexedRows->GetRow(key), word);
+}
+
+// Stores a word's index at the given position, using the empty marker for a zero word.
+void cDatabaseTableManager::SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position)
+{
+    fn_8053CB94(mIndexedRows->GetRow(key), word, position);
+}
+
+// Advances the sequence cursor and wraps at the stored count.
+void cDatabaseTableManager::AdvanceIndexedRowSequence(unsigned int key)
+{
+    fn_8053CBF8(mIndexedRows->GetRow(key));
+}
+
+// Moves the sequence cursor to the first occurrence of the requested word.
+void cDatabaseTableManager::SelectIndexedRowSequenceWord(unsigned int key, unsigned int word)
+{
+    fn_8053ACB8(mIndexedRows->GetRow(key), word);
+}
+
+// Tests whether the sequence contains the requested word.
+bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const
+{
+    return fn_8053CC28(mIndexedRows->GetRow(key), word) != -1;
+}
+
+// Tests whether the first list contains the requested word.
+int cDatabaseTableManager::HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const
+{
+    int position;
+    return fn_8007E814(this, key, word, &position);
+}
+
+// Tests whether the second list contains the requested word.
+int cDatabaseTableManager::HasIndexedRowSecondListWord(unsigned int key, unsigned int word) const
+{
+    int position;
+    return fn_8007EB14(this, key, word, &position);
+}
+
+// Tests whether the third list contains the requested word.
+int cDatabaseTableManager::HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const
+{
+    int position;
+    return fn_8007EE14(this, key, word, &position);
+}
+
+// Tests whether the fourth list contains the requested word.
+int cDatabaseTableManager::HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const
+{
+    int position;
+    return fn_8007F114(this, key, word, &position);
+}
+
+// Tests whether the row's backing array contains the requested word.
+bool cDatabaseTableManager::HasIndexedRowWord(unsigned int word, unsigned int key) const
+{
+    return static_cast<unsigned char>(fn_8053B210(mIndexedRows->GetRow(key), word)) != 0xFF;
+}
+
+// Removes a word from the backing array and its associated lists.
+void cDatabaseTableManager::RemoveIndexedRowWord(unsigned int key, unsigned int word)
+{
+    fn_8053B450(mIndexedRows->GetRow(key), word);
+}
+
+// Resets the indexed row and optionally preserves its two pair groups.
+void cDatabaseTableManager::ResetIndexedRow(unsigned int key, int keepPairs)
+{
+    DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    fn_805A196C(rows, index, keepPairs);
+}
+
+// Appends a word to the first empty tail slot and reports whether it fit.
+int cDatabaseTableManager::AppendIndexedRowTailWord(unsigned int key, unsigned int word)
+{
+    return fn_8053B824(mIndexedRows->GetRow(key), word);
+}
+
+// Removes a matching tail word and closes the gap.
+void cDatabaseTableManager::RemoveIndexedRowTailWord(unsigned int key, unsigned int word)
+{
+    fn_8053B85C(mIndexedRows->GetRow(key), word);
+}
+
+// Counts the occupied words at the front of the tail list.
+unsigned int cDatabaseTableManager::CountIndexedRowTailWords(unsigned int key) const
+{
+    return fn_8053B8C0(mIndexedRows->GetRow(key));
+}
+
+// Clears the three tail words.
+void cDatabaseTableManager::ClearIndexedRowTailWords(unsigned int key)
+{
+    fn_8053B6A4(mIndexedRows->GetRow(key));
+}
+
+// Tests whether the fixed tail contains the requested word.
+int cDatabaseTableManager::HasIndexedRowTailWord(unsigned int key, unsigned int word) const
+{
+    return fn_8053B900(mIndexedRows->GetRow(key), word);
+}
+
+// Appends two words to one group of pairs and reports whether they fit.
+int cDatabaseTableManager::AppendIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord, unsigned int secondWord)
+{
+    return fn_8053B934(mIndexedRows->GetRow(key), group, firstWord, secondWord);
+}
+
+// Removes a pair by its first word and compacts the selected group.
+void cDatabaseTableManager::RemoveIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord)
+{
+    fn_8053B980(mIndexedRows->GetRow(key), group, firstWord);
+}
+
+// Counts occupied pairs in the selected group.
+unsigned int cDatabaseTableManager::CountIndexedRowPairs(unsigned int key, unsigned int group) const
+{
+    return fn_8053BA1C(mIndexedRows->GetRow(key), group);
+}
+
+// Writes the stored scalar for its supported field selector.
+void cDatabaseTableManager::SetStoredScalar(int field, unsigned int word)
+{
+    fn_8059AB5C(mScalarStore, field, word);
+}
+
+// Reads the stored scalar, or zero for an unsupported field selector.
+unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
+{
+    return fn_8059AB6C(mScalarStore, field);
+}
