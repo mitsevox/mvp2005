@@ -36,7 +36,8 @@ struct FILEOPERATION_def {
 // In progress. A mounted archive can keep its backing file open.
 struct FileArchiveLink {
     void* buffer;
-    unsigned char mPad04[8]; // Fields between the header buffer and the backing file handle are unresolved.
+    int headerBytes;
+    int memoryFlags;
     HANDLE_def* handle;
     FILEOPERATION_def* request;
     FileArchiveLink* next;

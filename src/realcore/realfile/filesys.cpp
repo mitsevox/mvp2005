@@ -373,6 +373,32 @@ void iFILE_addbigopencallback(int op, int status, void* data) {
     }
 }
 
+// Reuses a mounted archive or opens its backing file and queues a header read.
+extern "C" FILEOP FILESYS_addbig(const char* filename, int memoryFlags, int priority, void* callbackData) {
+    FileArchiveLink* archive = gFileDevice.archives;
+    FILEOPERATION_def* operation = reserveop();
+    operation->token.fields.command = 9;
+    operation->callbackData = callbackData;
+    operation->priority = priority;
+
+    for (; archive; archive = archive->next) {
+        if (strncmp(filename, archive->handle->filename, sizeof(archive->handle->filename)) == 0) {
+            operation->handle = archive->handle;
+            iFILE_ExecCommand(operation);
+            return reinterpret_cast<FILEOP>(operation);
+        }
+    }
+
+    archive = static_cast<FileArchiveLink*>(gFileSysOpts.malloc(filename, sizeof(FileArchiveLink), memoryFlags));
+    archive->headerBytes = 0x800;
+    archive->request = operation;
+    archive->buffer = gFileSysOpts.malloc("bigfile buf", 0x800, memoryFlags);
+    archive->memoryFlags = memoryFlags;
+    FILEOP op = FILESYS_open(filename, 1, priority, archive);
+    FILESYS_callbackop(op, iFILE_addbigopencallback);
+    return operation->token.value;
+}
+
 // Completes the close and resumes processing the pending archive commands.
 void iFILE_delbigclosecallback(int op, int, void* data) {
     FILESYS_completeop(op);
