@@ -90,7 +90,6 @@ declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
-declared	cPadInputManager::Slot4	src/unk/padinputmanager.h
 declared	cPadInputManager::Slot8	src/unk/padinputmanager.h
 declared	cPadInputManager::Slot9	src/unk/padinputmanager.h
 declared	cPlayer::Slot3	src/common/ai/player/player.h
@@ -491,6 +490,7 @@ symbol	Unk802CB768__13cAssetManager	0x802CB768
 symbol	Unk802CB778__13cAssetManager	0x802CB778
 symbol	Unk802CB790__13cAssetManager	0x802CB790
 symbol	Unk802CB7A8__13cAssetManager	0x802CB7A8
+symbol	Slot4__16cPadInputManager	0x802DE340
 symbol	Unk80303CA0__FPCcfffe	0x80303CA0
 symbol	OnSetUnk40__10cBallState	0x8035AD80
 symbol	OnSetUnk4C__10cBallState	0x8035AD84

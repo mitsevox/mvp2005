@@ -6,6 +6,8 @@
 #include "gamelib/gamelib.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
+#include "realcore/realsystem/inittmr.h"
+#include "realcore/realsystem/synctask.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -21,7 +23,7 @@ extern int lbl_8061F24C[];
 extern int lbl_8061F678;
 extern cPadInput* lbl_8068DF34;
 
-extern "C" void fn_802D77F0();
+extern "C" void fn_800085AC();
 extern "C" int fn_802D78D8(int checkMode);
 
 int GetControllerDeviceCount();
@@ -47,13 +49,28 @@ void BeginControllerSample() {
     }
 }
 
+// Services the task queue and sampling while controller connections settle.
+void WaitForControllerSample() {
+    unsigned int start = TIMER_getticks();
+    unsigned int lastTick = start;
+    do {
+        unsigned int tick = TIMER_getticks();
+        if (tick != lastTick) {
+            SYNCTASK_run(0);
+            lbl_8061EDF8->Slot8(-1, -1);
+            lbl_8061EDF8->ReadDeviceSamples(1);
+        }
+        lastTick = tick;
+    } while (lastTick - start <= 4);
+}
+
 // Checks again after allowing the hardware state to settle, returning -1 when no slot qualifies.
 int ConfirmDisconnectedController(int checkMode) {
     int slot;
     if (fn_802D78D8(checkMode) == -1) {
         slot = -1;
     } else {
-        fn_802D77F0();
+        WaitForControllerSample();
         slot = fn_802D78D8(checkMode);
     }
     return slot;
@@ -176,6 +193,24 @@ void QueueControllerControlMask(int mask) {
     }
 }
 
+// Releases every hardware slot before platform teardown.
+void cPadInputManager::ShutdownDevices() {
+    for (int slot = 0; slot < 4; ++slot) {
+        ReleaseDevice(slot);
+    }
+    fn_800085AC();
+}
+
+// Clears the slot before destroying its pad and sample storage.
+void cPadInputManager::ReleaseDevice(int slot) {
+    cPadInput* device = mDevices[slot];
+    mDevices[slot] = 0;
+    char* samples = mCaptureBuffers[slot];
+    mCaptureBuffers[slot] = 0;
+    delete device;
+    delete[] samples;
+}
+
 // Counts devices registered in the four hardware slots.
 int cPadInputManager::CountDevices() {
     int count = 0;
@@ -240,6 +275,10 @@ void cPadInputManager::ClearSamples(int firstSlot, int secondSlot) {
 // The default status hook reports success without changing the caller's status word.
 int cPadInputManager::QueryStatus(int*) {
     return 1;
+}
+
+// The default manager hook is a no-op.
+void cPadInputManager::Slot4() {
 }
 
 extern "C" int fn_802DCB5C(cPadRecord* record);

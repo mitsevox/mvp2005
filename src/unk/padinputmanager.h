@@ -17,7 +17,9 @@ public:
     virtual int Slot9(int firstSlot, int secondSlot);
     virtual void AdvanceDeviceSamples();
     virtual void ClearDeviceSamples(int firstSlot, int secondSlot);
+    virtual int ReadDeviceSamples(int advance);
 
+    void ReleaseDevice(int slot);
     int CountDevices();
     cPadInput* GetDevice(int slot);
     void AdvanceSamplesWithoutInput();
@@ -25,7 +27,7 @@ public:
 
     char mPad00[8]; // Two words cleared during initialization, with unresolved roles.
     cPadInput* mDevices[4];
-    char mPad18[0x10]; // Per-device allocations whose element layout is unresolved.
+    char* mCaptureBuffers[4];
 };
 
 #endif

@@ -3,6 +3,7 @@
 
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/mutex.h"
+#include "realcore/realsystem/synctask.h"
 #include <dolphin/os/OSAlarm.h>
 #include <dolphin/os/OSMessage.h>
 #include <dolphin/os/OSMutex.h>
@@ -50,7 +51,6 @@ void REAL_abortmessage(const char* format, ...);
 void REAL_addexit(void (*callback)());
 void REAL_removeexit(void (*callback)());
 unsigned int TIMER_elapsedticks();
-int SYNCTASK_run(void* context);
 int TIMER_deadlinepassed();
 BOOL SIGNAL_create(SIGNAL* signal);
 void SIGNAL_set(SIGNAL* signal);
