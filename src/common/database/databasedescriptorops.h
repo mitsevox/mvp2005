@@ -24,8 +24,38 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadField3WithOffset(unsigned int row);
+    float ReadField4WithOffset(unsigned int row);
+
     struct Row {
-        char mUnknown00[0x13]; // Fields preceding the text are unmodeled.
+        unsigned int mUnknownBits00 : 8; // Unmodeled bits.
+        unsigned int mField0 : 16;
+        unsigned int mUnknownBits03 : 8; // Unmodeled bits.
+        unsigned int mField1 : 15;
+        unsigned int mField2 : 1;
+        unsigned int mField3 : 6;
+        unsigned int mField4 : 8;
+        unsigned int mUnknownBits07 : 2; // Unmodeled bits.
+        unsigned int mField5 : 7;
+        unsigned int mField6 : 10;
+        unsigned int mField7 : 1;
+        unsigned int mField8 : 7;
+        unsigned int mField9 : 4;
+        unsigned int mField10 : 2;
+        unsigned int mUnknownBits0B : 1; // Unmodeled bits.
+        unsigned int mField11 : 4;
+        unsigned int mField12 : 3;
+        unsigned int mField13 : 4;
+        unsigned int mField14 : 1;
+        unsigned int mField15 : 7;
+        unsigned int mField16 : 3;
+        unsigned int mField17 : 1;
+        unsigned int mField18 : 7;
+        unsigned int mUnknownBits0F : 2; // Unmodeled bits.
+        unsigned int mField19 : 7;
+        unsigned int mField20 : 7;
+        unsigned int mField21 : 7;
+        unsigned int mUnknownBits12 : 3; // Unmodeled bits before the text.
         char mFirstText[12];
         char mSecondText[15];
         char mUnknown2E[2]; // Final record bytes are unmodeled.

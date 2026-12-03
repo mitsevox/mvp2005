@@ -1337,6 +1337,81 @@ void DatabaseExtendedSideRowIndex::WriteText(int, unsigned int, const char*, int
 {
 }
 
+// Returns 100 for the bounded fields, with zero as the default upper bound.
+int DatabaseWideRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 100;
+        break;
+    case 19:
+        value = 100;
+        break;
+    case 20:
+        value = 100;
+        break;
+    case 21:
+        value = 100;
+        break;
+    }
+    return value;
+}
+
 // Returns the zero lower bound used by the wide index.
 int DatabaseWideRowIndex::GetFieldMinimum(int field)
 {
@@ -1412,6 +1487,83 @@ int DatabaseWideRowIndex::GetFieldMinimum(int field)
     return value;
 }
 
+// Reads an unsigned packed field, returning zero for a missing row or selector.
+int DatabaseWideRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        case 14:
+            value = mRows[row].mField14;
+            break;
+        case 15:
+            value = mRows[row].mField15;
+            break;
+        case 16:
+            value = mRows[row].mField16;
+            break;
+        case 17:
+            value = mRows[row].mField17;
+            break;
+        case 18:
+            value = mRows[row].mField18;
+            break;
+        case 19:
+            value = mRows[row].mField19;
+            break;
+        case 20:
+            value = mRows[row].mField20;
+            break;
+        case 21:
+            value = mRows[row].mField21;
+            break;
+        }
+    }
+    return value;
+}
+
 // Copies either stored string for a valid row.
 char* DatabaseWideRowIndex::ReadText(int field, unsigned int row, char* output)
 {
@@ -1426,6 +1578,132 @@ char* DatabaseWideRowIndex::ReadText(int field, unsigned int row, char* output)
         }
     }
     return output;
+}
+
+typedef float (DatabaseWideRowIndex::*WideRowFloatReader)(unsigned int row);
+extern const WideRowFloatReader lbl_805B6B60[6];
+
+// Selects the native conversion for a numeric field.
+float DatabaseWideRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6B60[field])(row);
+    return value;
+}
+
+// Clamps a numeric field before writing its packed bits.
+void DatabaseWideRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 32767 ? 32767 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 14:
+        mRows[row].mField14 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 15:
+        mRows[row].mField15 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 16:
+        mRows[row].mField16 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 17:
+        mRows[row].mField17 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 18:
+        mRows[row].mField18 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 19:
+        mRows[row].mField19 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 20:
+        mRows[row].mField20 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 21:
+        mRows[row].mField21 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+extern const int lbl_805B6B90[2];
+
+// Limits the stored string to its field capacity and writes the terminator.
+void DatabaseWideRowIndex::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    if (length <= 0)
+        length = strlen(text);
+    int limit = lbl_805B6B90[field] - 1;
+    if (length > limit)
+        length = limit;
+
+    switch (field) {
+    case 0:
+        strncpy(mRows[row].mFirstText, text, length);
+        mRows[row].mFirstText[length] = 0;
+        break;
+    case 1:
+        strncpy(mRows[row].mSecondText, text, length);
+        mRows[row].mSecondText[length] = 0;
+        break;
+    }
+}
+
+// Restores the stored field's numeric offset before converting it to float.
+float DatabaseWideRowIndex::ReadField3WithOffset(unsigned int row)
+{
+    float value = ReadInt(3, row) + 48;
+    return value;
+}
+
+// Restores the stored field's numeric offset before converting it to float.
+float DatabaseWideRowIndex::ReadField4WithOffset(unsigned int row)
+{
+    float value = ReadInt(4, row) + 100;
+    return value;
 }
 
 // The compact index has no writable text field.
