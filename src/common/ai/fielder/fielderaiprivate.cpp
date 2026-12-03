@@ -832,6 +832,103 @@ bool cFielderAIPrivate::IsFieldingControl190Active()
     return IsControllerControlActive(mLivePlay->mScene->GetControllerSlot(4), 190) == 1;
 }
 
+// Accepts the defending side's control 196 only while live play permits it.
+bool cFielderAIPrivate::IsLivePlayControl196Active()
+{
+    if (mLivePlay->Unk802055F4()) {
+        int controller = mLivePlay->mScene->GetControllerSlot(4);
+        if (mLivePlay->mScene->GetLatchedControl(controller, 196) == 1)
+            return true;
+    }
+    return false;
+}
+
+// Reads the defensive input that can substitute for the tracked fielder's watch condition.
+bool cFielderAIPrivate::IsFieldingControl197Active()
+{
+    int controller = mLivePlay->mScene->GetControllerSlot(4);
+    return mLivePlay->mScene->GetLatchedControl(controller, 197) == 1;
+}
+
+// The selected-fielder task transition checks the defending side's latched control 197.
+bool cFielderAIPrivate::Unk801E914C()
+{
+    int controller = mLivePlay->mScene->GetControllerSlot(4);
+    return mLivePlay->mScene->GetLatchedControl(controller, 197) == 1;
+}
+
+// A latched control 199 enables a separate animation check in the active fielding task.
+bool cFielderAIPrivate::IsFieldingControl199Active()
+{
+    int controller = mLivePlay->mScene->GetControllerSlot(4);
+    return mLivePlay->mScene->GetLatchedControl(controller, 199) == 1;
+}
+
+// Starts defensive input tracking with no active fielder or base control.
+cFielderAIUnkC4::cFielderAIUnkC4(cScene* scene)
+{
+    Reset(scene);
+}
+
+// Clears the defending side's previous input before processing the next assignment.
+void cFielderAIUnkC4::Reset(cScene* scene)
+{
+    mScene = scene;
+    mLastBaseControl = -1;
+    mUnk18 = 0.0f;
+    mControlledFielder = 0;
+    mUnk4 = 0;
+    mUnk8 = 0.0f;
+    mUnkC = 0.0f;
+    mUnk10 = 0.0f;
+    mUnk14 = 0.0f;
+}
+
+// Releases the previous base selection once all four defending controls are inactive.
+void cFielderAIUnkC4::ClearReleasedBaseControl()
+{
+    bool held = false;
+    int controller = mScene->GetControllerSlot(4);
+    if (IsControllerControlActive(controller, 192) ||
+        IsControllerControlActive(controller, 193) ||
+        IsControllerControlActive(controller, 194) ||
+        IsControllerControlActive(controller, 195))
+        held = true;
+    if (!held)
+        mLastBaseControl = -1;
+}
+
+// The coverage override requires the scene clock to pass a positive deadline.
+bool FieldingState::HasCoverageOverrideTimeElapsed()
+{
+    bool active = false;
+    if (mSlot != -1 && mUnk10 > 0.0f)
+        active = mOwner->mLivePlay->mScene->mFrameCount * (1.0f / 60.0f) > mUnk10;
+    return active;
+}
+
+// Zero is a valid limit for the separate base-coverage assignment.
+bool FieldingState::HasBaseCoverageTimeElapsed()
+{
+    bool active = false;
+    if (mSlot != -1 && mUnk14 >= 0.0f)
+        active = mOwner->mLivePlay->mScene->mFrameCount * (1.0f / 60.0f) > mUnk14;
+    return active;
+}
+
+// Uses the first prediction while its index and time are valid, else uses the fallback.
+void cFielderAIPrivate::GetFielderPrediction(int slot, COORD3* position, float* time)
+{
+    if (mLivePlay->mPositions[slot].mUnk1C >= 0 &&
+        !(mLivePlay->mPositions[slot].mUnk18 < 0.0f)) {
+        *position = mLivePlay->mPositions[slot].mUnk8;
+        *time = mLivePlay->mPositions[slot].mUnk18;
+        return;
+    }
+    *position = mLivePlay->mPositions[slot].mUnk38;
+    *time = mLivePlay->mPositions[slot].mUnk44;
+}
+
 // These task categories use a separate fielding path when the ball is being chased.
 bool cFielderAIPrivate::IsTaskCategory17Through22(int category)
 {
@@ -846,6 +943,23 @@ bool cFielderAIPrivate::ClearFielderBaseAssignment(int slot)
 {
     bool cleared = false;
     int base = mLivePlay->mBaseAssignmentsD4.FindLastAssignedBase(slot);
+    if (base != -1) {
+        cleared = true;
+        mLivePlay->mBaseAssignmentsD4.Clear(base);
+    }
+    return cleared;
+}
+
+// Releases the fielder's last assignment from either live-play base list.
+bool cFielderAIPrivate::ClearBothBaseAssignments(int slot)
+{
+    bool cleared = false;
+    int base = mLivePlay->mBaseAssignmentsC0.FindLastAssignedBase(slot);
+    if (base != -1) {
+        cleared = true;
+        mLivePlay->mBaseAssignmentsC0.Clear(base);
+    }
+    base = mLivePlay->mBaseAssignmentsD4.FindLastAssignedBase(slot);
     if (base != -1) {
         cleared = true;
         mLivePlay->mBaseAssignmentsD4.Clear(base);

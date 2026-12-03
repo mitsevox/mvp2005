@@ -5,6 +5,29 @@
 #include "common/ai/fielder/liveplaytasks.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 
+// Discards the previous selection and restores the defaults for a new play.
+void cCatchCandidates::Reset()
+{
+    ResetSelection();
+    float initialValue = -99.0f;
+    mUnkC0 = 0;
+    mUnk0 = initialValue;
+}
+
+// Leaves the candidate list empty and its saved slot unassigned.
+void cCatchCandidates::ResetSelection()
+{
+    mCount = 0;
+    mCurrent = 0;
+    CatchCandidate* entry = mEntries;
+    for (int i = 0; i < 3; ++i, ++entry)
+        entry->Reset();
+    mUnkB4 = 0;
+    mUnkB8 = 0;
+    mUnkBC = 0;
+    mUnkC4.SetSlot(-1);
+}
+
 // Clears the per-candidate result used when reconsidering a catch.
 void cCatchCandidates::ClearUnk20()
 {
@@ -114,6 +137,39 @@ int BaseFielderAssignments::FindLastAssignedBase(int slot)
             last = base;
     }
     return last;
+}
+
+// Restores the empty record before the AI evaluates a base task.
+void BaseTaskRecord2C::Reset()
+{
+    mUnk0 = -1;
+    mUnk4 = -1;
+    mUnk8 = -1;
+    mUnkC = -1;
+    mUnk10 = 0;
+    mUnk14 = 0;
+    mUnk18 = 99.0f;
+    mUnk1C = 99.0f;
+    mUnk20 = -1.0f;
+    mPlayer = 0;
+}
+
+// Leaves this base task without a position until the next evaluation.
+void BaseTaskRecord1C::Reset()
+{
+    mUnk0 = -99.0f;
+    mUnk4 = -99.0f;
+    mPoint = gNoCoords;
+    mUnk14 = -1.0f;
+}
+
+// Restores the empty record used for the next base-task evaluation.
+void BaseTaskRecord14::Reset()
+{
+    mUnk0 = -99.0f;
+    mUnk4 = -1;
+    mUnk8 = 0;
+    mUnkC = 0;
 }
 
 // Identifies the task codes for which the fielding AI checks a catch animation.
@@ -243,4 +299,67 @@ void TaskSlotPair::Reset()
     for (int i = 0; i < 2; ++i)
         SetSlot(i, -1);
     mUnk0 = 0;
+}
+
+// Resets the options for the selected fielder's first active task.
+void cFielderAIPrivate::ResetFirstTaskOptions()
+{
+    FielderTaskRecord* record = mLivePlay->mTaskFielder;
+    if (record->mTaskCount > 0) {
+        FielderTask& task = record->mTasks[0];
+        task.mUnkA4 = 1;
+        task.mUnkAC = 0;
+        task.mUnk80 = 0.0f;
+        task.mUnk9C = 0;
+    }
+}
+
+// Marks the selected fielder and queues the task for the given base.
+void cFielderAIPrivate::AssignSelectedFielderToBase(int base)
+{
+    mLivePlay->mAssignments[mLivePlay->mTaskFielderSlot].mFlag = 1;
+    QueueBaseCoverTask(base, 1);
+}
+
+// Records the selected fielder in the coverage table before queuing the task.
+void cFielderAIPrivate::AssignSelectedFielderToCoverBase(int base)
+{
+    mLivePlay->mAssignments[mLivePlay->mTaskFielderSlot].mFlag = 1;
+    mLivePlay->mBaseAssignmentsC0.mSlots[base] = mLivePlay->mTaskFielderSlot;
+    QueueBaseCoverTask(base, 1);
+}
+
+// Routes the selected fielder to the base task if it owns coverage there.
+void cFielderAIPrivate::AssignSelectedFielderWithCoverageFallback(int base)
+{
+    cLivePlayAI* livePlay = mLivePlay;
+    int coverSlot = livePlay->mBaseAssignmentsC0.GetSlot(base);
+    if (coverSlot == -1)
+        coverSlot = livePlay->mScene->mUnk700->mDefStrategy->GetCoverageFielder(base);
+
+    if (mLivePlay->mTaskFielderSlot == coverSlot)
+        AssignSelectedFielderToBase(base);
+    else
+        QueueAlternateBaseTask(base, 2, 3);
+}
+
+// Records coverage if the selected fielder owns the base and assigns backup otherwise.
+void cFielderAIPrivate::AssignSelectedFielderWithSecondaryCoverageFallback(int base)
+{
+    cLivePlayAI* livePlay = mLivePlay;
+    int coverSlot = livePlay->mBaseAssignmentsC0.GetSlot(base);
+    if (coverSlot == -1)
+        coverSlot = livePlay->mScene->mUnk700->mDefStrategy->GetCoverageFielder(base);
+
+    if (mLivePlay->mTaskFielderSlot == coverSlot)
+        AssignSelectedFielderToCoverBase(base);
+    else
+        AssignSelectedFielderToSecondaryBase(base);
+}
+
+// Assigns the selected fielder to first base before considering additional coverage.
+void cFielderAIPrivate::AssignSelectedFielderToFirstBase(int value)
+{
+    mLivePlay->mBaseAssignmentsC0.mSlots[0] = mLivePlay->mTaskFielderSlot;
+    EvaluateAdditionalFielderTask(value);
 }
