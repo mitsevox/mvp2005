@@ -1,5 +1,6 @@
 #include "scriptpresentation.h"
 #include "scriptcommandcontext.h"
+#include "common/ai/scenes/scene.h"
 
 class cPresentationTransition;
 
@@ -16,6 +17,7 @@ extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned in
 extern "C" cPresentationTransition* fn_8031C6A8();
 extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
 extern "C" void fn_8031E1A0(cPresentationView*, unsigned int);
+extern "C" void fn_80185D80(cStadiumScoreboard*);
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -214,6 +216,12 @@ cTunables* cHomerunCelebration::Create()
 // There is no command state to reset.
 void cHomerunCelebration::Slot8()
 {
+}
+
+// Cues the stadium scoreboard to start its celebration display.
+void cHomerunCelebration::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    fn_80185D80(context->mScene->mScoreboard);
 }
 
 // Starts with the first home run fireworks effect.

@@ -233,4 +233,68 @@ private:
     char mPad08[4]; // Unknown trailing word included in the original allocation.
 };
 
+extern unsigned int lbl_8068D5E0;
+
+// Supplies the requested action state to playback.
+class cChangeActionState : public cAnimationMarker {
+public:
+    cChangeActionState();
+    // Uses the shared animation-event cleanup.
+    virtual ~cChangeActionState() {}
+    // Identifies the marker by name in the tuning registry.
+    virtual const char* GetName() { return ClassName(); }
+    // Supplies the marker's tuning ID.
+    virtual unsigned int GetTypeId() { return lbl_8068D5E0; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Selects the notification specific to this marker.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { MARKER_KIND = 40 };
+    static const char* ClassName();
+    int mActionState;
+};
+
+// Marks the point used to synchronize a collision.
+class cCollisionSyncPoint : public cAnimationMarker {
+public:
+    cCollisionSyncPoint();
+    // Uses the shared animation-event cleanup.
+    virtual ~cCollisionSyncPoint() {}
+    // Identifies the marker by name in the tuning registry.
+    virtual const char* GetName() { return ClassName(); }
+    // Supplies the marker's tuning ID.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the notification specific to this marker.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0xA5422C1B, MARKER_KIND = 11 };
+    static const char* ClassName();
+};
+
+extern unsigned int lbl_8068D5C4;
+
+// Marks the start of a warp in the animation.
+class cBeginWarp : public cAnimationMarker {
+public:
+    cBeginWarp();
+    // Uses the shared animation-event cleanup.
+    virtual ~cBeginWarp() {}
+    // Identifies the marker by name in the tuning registry.
+    virtual const char* GetName() { return ClassName(); }
+    // Supplies the marker's tuning ID.
+    virtual unsigned int GetTypeId() { return lbl_8068D5C4; }
+    virtual cTunables* Create();
+    // Selects the notification specific to this marker.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { MARKER_KIND = 30 };
+    static const char* ClassName();
+};
+
 #endif
