@@ -66,6 +66,10 @@ public:
         return &mTransform;
     }
 
+    // Transforms a local point using the object's placement matrix.
+    void TransformLocalPoint(const COORD3* input, COORD3* output);
+    void TransformLocalPoint(const COORD4* input, COORD4* output);
+
     // Back to the origin, unrotated, at scale 1.
     void Reset() {
         mMatrixValid = 0;

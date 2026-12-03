@@ -126,15 +126,19 @@ public:
     float mHeading;             // 0x888 heading in radians
 };
 
-// What a Choose's caller can pass as its c: something with a direction, which the choosers turn
-// to when its +0xBC bit 0 is set. In progress: its class is library code (heading 0x8037B1F0).
+// Optional placement for a choice. In progress: the placement helpers use the first axis and position.
 class cChooseTarget {
 public:
     // Its direction as a heading: -atan2(z, x) (0x8037B1F0).
     float GetHeading();
+    COORD3 GetPosition();
+    void SetPosition(const COORD3& position);
 
-    char mPad00[0xBC];        // 0x00 starts with the direction; the rest is unknown
-    int mFlags;               // 0xBC bit 0: the direction is set
+    COORD3 mXAxis;            // 0x00
+    char mPad0C[0x24];        // 0x0C..0x2F includes the remaining basis rows
+    COORD3 mPosition;         // 0x30
+    char mPad3C[0x80];        // 0x3C..0xBB before the flags, layout unresolved
+    int mFlags;               // 0xBC bit 0: use supplied placement
     char mPadC0[0xC];         // 0xC0 through 0xCB unknown
     int mAnimationCode;       // 0xCC code used when this target is supplied
     char mPadD0[8];           // 0xD0..0xD7: target timing state unused here

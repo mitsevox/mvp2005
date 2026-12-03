@@ -2,25 +2,43 @@
 #define DATABASE_TABLE_MANAGER_H
 
 class cDatabaseIndex;
-
-// In progress. The count queries use the state pointer and its row count.
-struct DatabaseTableState {
-    char mUnknown00[4]; // Unresolved leading word.
-    unsigned int mRowCount;
-};
+class cHashTable;
+struct DatabaseStoredRow;
+struct DatabaseStoredRows;
 
 // In progress. Only the descriptor prefix is used by these queries.
 struct DatabaseTableDescriptor {
-    DatabaseTableState* mState;
+    cHashTable* mState;
     const void* mDispatchTable;
     cDatabaseIndex* mIndex;
 };
+
+extern "C" cHashTable* fn_800A883C(const DatabaseTableDescriptor* descriptor);
 
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
 public:
     unsigned int CountRows(int table) const;
     unsigned int GetRowKey(int table, int row) const;
+    unsigned int CountTable0SecondaryRows() const;
+    unsigned int CountTable1SecondaryRows() const;
+    unsigned int CountTable2SecondaryRows() const;
+    unsigned int CountTable3SecondaryRows() const;
+    unsigned int CountTable4SecondaryRows() const;
+    unsigned int CountAuxiliaryTableRows() const;
+    unsigned int CountExtendedTableRows() const;
+    bool HasAuxiliaryKey(unsigned int key) const;
+    bool HasExtendedKey(unsigned int key) const;
+    int FindExtendedRowOrDefault(unsigned int key) const;
+    void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
+    void SetRowLabel(unsigned int row, const unsigned short* text);
+    DatabaseStoredRow* GetRow(unsigned int row) const;
+    void SetRowWord(unsigned int row, int field, unsigned int value);
+    unsigned int GetRowColumn(unsigned int row, int field) const;
+    unsigned int GetRowWord(unsigned int row, int field) const;
+    void UpdateRowColumn(unsigned int row, int field, unsigned int value);
+    void AccumulateRowCounters(unsigned int row, unsigned int amount);
+    int SetRowStatusFlag(unsigned int row, int field);
 
 private:
     unsigned int CountTable0Rows() const;
@@ -36,18 +54,34 @@ private:
     unsigned int GetTable3RowKey(int row) const;
     unsigned int GetTable4RowKey(int row) const;
 
-    char mUnknown000[0x6C]; // Unresolved fields before the first counted table.
+    char mUnknown000[8]; // Unresolved leading fields before the row storage pointer.
+    DatabaseStoredRows* mRows;
+    char mUnknown00C[0x60]; // Unresolved fields before the first counted table.
     DatabaseTableDescriptor mTable0;
-    char mUnknown078[0x14]; // Rest of table 0's descriptor.
+    char mUnknown078[0x14]; // Unresolved descriptor state.
     DatabaseTableDescriptor mManagerTable;
-    char mUnknown098[0x24]; // State before table 1's descriptor.
+    char mUnknown098[0x14]; // Unresolved descriptor state.
+    DatabaseTableDescriptor mTable0Storage;
+    char mUnknown0B8[0x4]; // Unresolved descriptor state.
     DatabaseTableDescriptor mTable1;
-    char mUnknown0C8[0x24]; // State before table 2's descriptor.
+    char mUnknown0C8[0x14]; // Unresolved descriptor state.
+    DatabaseTableDescriptor mTable1Storage;
+    char mUnknown0E8[0x4]; // Unresolved descriptor state.
     DatabaseTableDescriptor mTable2;
-    char mUnknown0F8[0x24]; // State before table 3's descriptor.
+    char mUnknown0F8[0x14]; // Unresolved descriptor state.
+    DatabaseTableDescriptor mTable2Storage;
+    char mUnknown118[0x4]; // Unresolved descriptor state.
     DatabaseTableDescriptor mTable3;
-    char mUnknown128[0x24]; // State before table 4's descriptor.
+    char mUnknown128[0x14]; // Unresolved descriptor state.
+    DatabaseTableDescriptor mTable3Storage;
+    char mUnknown148[0x4]; // Unresolved descriptor state.
     DatabaseTableDescriptor mTable4;
+    char mUnknown158[0x14]; // Unresolved descriptor state.
+    DatabaseTableDescriptor mTable4Storage;
+    char mUnknown178[0x4]; // Unresolved descriptor state.
+    DatabaseTableDescriptor mAuxiliaryTable;
+    char mUnknown188[0x38]; // Unresolved descriptor state.
+    DatabaseTableDescriptor mExtendedTable;
 };
 
 #endif

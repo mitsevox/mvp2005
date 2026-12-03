@@ -2,9 +2,11 @@
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/animlib/animinfo.h"
 #include "gamelib/animlib/animgraph.h"
+#include "gamelib/animlib/tuningtable.h"
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "realcore/realfile/syncfile.h"
 
 extern "C" {
 void fn_8037B92C(cTunables* tunable, const char* name);
@@ -13,10 +15,192 @@ void fn_8037BC28(const char* record, int type, const char* kind, const char* nam
                  void* value, const char* options, const char* def, int length);
 void fn_8037BCC0(const char* record, const char* group);
 void fn_8037BD34(const char* record, const char* group);
+void fn_8037BF88();
+int fn_8037C5D8(unsigned int typeId);
 unsigned int fn_80384C88(char* text, int size, cHashTable** map, int keyedPairs,
                          const char* listType, const char* defaultToken);
 extern const char* lbl_806242C0;
 extern unsigned int lbl_8069593C;
+}
+
+extern int lbl_80624288;
+
+// Starts with no archive or record tables open.
+cTunablesList::cTunablesList()
+    : mDefault(0), mFallback(0), mPrimary(0), mSecondary(0), mArchive(0)
+{
+}
+
+// Table and archive cleanup is handled before destroying the list.
+cTunablesList::~cTunablesList()
+{
+}
+
+// Closes the backing archive when the list holds a handle.
+void cTunablesList::CloseArchive()
+{
+    if (mArchive)
+        FILESYS_delbigsync(mArchive, 100);
+}
+
+// Replaces a table with an empty index and fresh space for its name records.
+void cTunablesList::ReplaceTable(Table*& table, int capacity)
+{
+    if (table) {
+        delete table;
+        table = 0;
+    }
+    table = new ((cMemHeap*)0) Table(capacity, lbl_80624288);
+}
+
+// Removes the fallback table if one was opened.
+void cTunablesList::ClearFallback()
+{
+    if (mFallback) {
+        delete mFallback;
+        mFallback = 0;
+    }
+}
+
+// Releases the first table in the lookup order.
+void cTunablesList::ClearPrimary()
+{
+    delete mPrimary;
+    mPrimary = 0;
+}
+
+// Releases the second table in the lookup order.
+void cTunablesList::ClearSecondary()
+{
+    delete mSecondary;
+    mSecondary = 0;
+}
+
+// Clears the three tables that can override the default records.
+void cTunablesList::ClearOverrides()
+{
+    ClearFallback();
+    ClearPrimary();
+    ClearSecondary();
+}
+
+// Prepares the hash index and allocates the per-table member-name workspace.
+cTunablesList::Table::Table(int capacity, int recordCapacity)
+{
+    AllocateIndex(capacity);
+    mNames = new ((cMemHeap*)0) NameRecord[recordCapacity];
+    mNameIndices = new ((cMemHeap*)0) int[recordCapacity];
+}
+
+// Destroys the indexed records and releases the table and its name workspace.
+cTunablesList::Table::~Table()
+{
+    int count = mEntries->GetCount();
+    for (int index = 0; index < count; ++index)
+        delete (cTunables*)mEntries->GetFirstValueAt(index);
+    delete mEntries;
+    mEntries = 0;
+    if (mNames)
+        delete[] mNames;
+    if (mNameIndices)
+        delete[] mNameIndices;
+    mNames = 0;
+    mNameIndices = 0;
+}
+
+// Clears the current tuning records from the registration index.
+void ClearTuningRegistrations()
+{
+    fn_8037BF88();
+}
+
+// Searches tables in priority order using the class name and a prehashed record name.
+cTunables* cTunablesList::Find(const char* typeName, unsigned int nameHash)
+{
+    cTunables* result = 0;
+    if (mPrimary)
+        result = mPrimary->Find(typeName, nameHash);
+    if (!result && mSecondary)
+        result = mSecondary->Find(typeName, nameHash);
+    if (!result && mFallback)
+        result = mFallback->Find(typeName, nameHash);
+    if (!result && mDefault)
+        result = mDefault->Find(typeName, nameHash);
+    return result;
+}
+
+// Looks up a record by both hashes, optionally omitting the default table.
+cTunables* cTunablesList::Find(unsigned int typeId, unsigned int nameHash, int omitDefault)
+{
+    cTunables* result = 0;
+    if (mPrimary)
+        result = mPrimary->Find(typeId, nameHash);
+    if (!result && mSecondary)
+        result = mSecondary->Find(typeId, nameHash);
+    if (!result && mFallback)
+        result = mFallback->Find(typeId, nameHash);
+    if (!omitDefault && !result && mDefault)
+        result = mDefault->Find(typeId, nameHash);
+    return result;
+}
+
+// Hashes the caller's record name before searching each available table.
+cTunables* cTunablesList::Find(unsigned int typeId, const char* name)
+{
+    unsigned int nameHash = HashString(name, 0);
+    cTunables* result = 0;
+    if (mPrimary)
+        result = mPrimary->Find(typeId, nameHash);
+    if (!result && mSecondary)
+        result = mSecondary->Find(typeId, nameHash);
+    if (!result && mFallback)
+        result = mFallback->Find(typeId, nameHash);
+    if (!result && mDefault)
+        result = mDefault->Find(typeId, nameHash);
+    return result;
+}
+
+// Looks up a named record after verifying that the requested class is registered.
+cTunables* cTunablesList::Table::Find(unsigned int typeId, unsigned int nameHash)
+{
+    const unsigned int typeCapacity = 165;
+    if ((unsigned int)fn_8037C5D8(typeId) < typeCapacity) {
+        int first, second;
+        if (mEntries->FindValues(first, second, nameHash))
+            return (cTunables*)first;
+    }
+    return 0;
+}
+
+// Uses the registered class hash for a lookup requested by class name.
+cTunables* cTunablesList::Table::Find(const char* typeName, unsigned int nameHash)
+{
+    return Find(HashString(typeName, 0), nameHash);
+}
+
+// Returns the first stored word for a name hash.
+int cTunablesList::Table::FindValue(unsigned int nameHash)
+{
+    return mEntries->GetFirstValue(nameHash);
+}
+
+// Transforms all four components through the staged point operation.
+void cSceneObject::TransformLocalPoint(const COORD4* input, COORD4* output)
+{
+    if (!mMatrixValid)
+        fn_8037D768(this);
+    COORD4 point = *input;
+    COORD4 result = *output;
+    mTransform.TransformPoint(point, result);
+    *output = result;
+}
+
+// Applies the placement matrix's three-component point operation.
+void cSceneObject::TransformLocalPoint(const COORD3* input, COORD3* output)
+{
+    if (!mMatrixValid)
+        fn_8037D768(this);
+    mTransform.TransformPoint(*input, *output);
 }
 
 // Registers the record under the hash of its class name.

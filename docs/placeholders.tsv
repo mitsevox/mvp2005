@@ -87,6 +87,7 @@ declared	cAnimClip::ClipSlot7	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot8	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot9	src/common/animation/chooser.h
 declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
+declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
 declared	cPadInputManager::Slot4	src/unk/padinputmanager.h

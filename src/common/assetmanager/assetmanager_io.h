@@ -3,6 +3,8 @@
 
 #include "realcore/realsystem/mutex.h"
 
+class cScene;
+
 // Each access to the resource read error is protected by the adjoining lock.
 struct ResourceReadStatus {
     int error;
@@ -45,6 +47,28 @@ struct ResourceArchiveCache {
     ResourceLoadGroup groups[20];
     int stamp;
     int bufferPoolReady;
+};
+
+// In progress. A scene supplies successive times for resource updates.
+struct ResourcePoller {
+    ResourcePoller(cScene* scene);
+
+    float previousTime;
+    float elapsedTime;
+    cScene* scene;
+    char mUnknown0C[0x28]; // Unmodeled resource update state after the scene.
+};
+
+// In progress. Stores the registered model tag values.
+struct ResourceTagStore {
+    struct Tag {
+        char name[20];
+        int value;
+    };
+
+    Tag tags[32];
+    int count;
+    char mUnknown304[0xF4]; // Unmodeled state following the tag count.
 };
 
 #endif

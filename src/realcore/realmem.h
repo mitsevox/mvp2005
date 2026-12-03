@@ -7,6 +7,9 @@
 // Copies size bytes from source to destination.
 void MEM_copy(void* destination, const void* source, int size);
 
+// Returns the allocation size recorded for this payload.
+int MEM_getblocksize(const void* pointer);
+
 // Fills a byte range with the supplied word pattern, using its low bits for narrower stores.
 extern "C" void MEM_fill(void* destination, unsigned int value, int size);
 
