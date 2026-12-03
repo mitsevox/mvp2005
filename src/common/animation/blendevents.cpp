@@ -394,3 +394,166 @@ void cDirtEvent::Register()
 void cFirstTouchBase::Register()
 {
 }
+
+extern signed char lbl_806EF9C4, lbl_806EF9C5, lbl_806EF9C6, lbl_806EF9C7;
+extern signed char lbl_806EF9C9, lbl_806EF9CA, lbl_806EF9CB;
+extern const char lbl_805DE570[], lbl_805DE580[], lbl_805DE5A4[], lbl_805DE5B4[], lbl_805DE5BC[];
+extern const char lbl_805DE5C0[], lbl_805DE5D4[], lbl_805DC6DC[], lbl_805DE620[], lbl_805DE62C[];
+extern const char lbl_805DE158[], lbl_805DE634[], lbl_805DBD58[], lbl_805DE640[], lbl_805DE64C[];
+extern const char lbl_805DE654[], lbl_805DE658[], lbl_805DCD3C[], lbl_805DE660[], lbl_805DE66C[];
+extern const char lbl_805DE678[], lbl_805DE688[], lbl_805DE694[], lbl_805DE69C[], lbl_805DE6AC[];
+extern const char lbl_805DE6DC[], lbl_805DE6EC[], lbl_805DE7C8[];
+
+// Registers this marker under its class ID and constructs the inherited transform.
+cReleaseBall::cReleaseBall() : cAnimationTransformMarker(TYPE_ID)
+{
+}
+
+// Creates a marker on the main heap.
+cTunables* cReleaseBall::Create()
+{
+    return new (gMainHeap) cReleaseBall;
+}
+
+// Exposes the throw speed and difficulty to the tuning registry.
+void cReleaseBall::Register()
+{
+    AddEnum(lbl_805DE570, &mThrowDifficulty, lbl_805DE580, 0);
+    AddFloat(lbl_805DE5A4, &mThrowSpeedMPH, lbl_805DE5B4, lbl_805DE5BC);
+}
+
+// Selects the limb for the playback transform.
+int cReleaseBall::GetTransformLimb()
+{
+    return lbl_806EF9C5;
+}
+
+// Registers this marker under its class ID and constructs the inherited transform.
+cCatchBall::cCatchBall() : cAnimationTransformMarker(TYPE_ID), mUseDuration(false)
+{
+}
+
+// Creates a marker on the main heap.
+cTunables* cCatchBall::Create()
+{
+    return new (gMainHeap) cCatchBall;
+}
+
+// Exposes the catch style, hand, positioning, and timing inputs.
+void cCatchBall::Register()
+{
+    AddEnum(lbl_805DE5C0, &mCatchType, lbl_805DE5D4, lbl_805DC6DC);
+    AddEnum(lbl_805DE620, &mDifficulty, lbl_805DE580, lbl_805DE62C);
+    AddFloat(lbl_805DE158, &mDirection, lbl_805DE634, lbl_805DBD58);
+    AddFloat(lbl_805DE640, &mCatchSpread, lbl_805DE64C, lbl_805DE654);
+    AddBool(lbl_805DE658, &mJuggle, lbl_805DCD3C, lbl_805DBD58);
+    AddBool(lbl_805DE660, &mBackHand, lbl_805DCD3C, lbl_805DBD58);
+    AddBool(lbl_805DE66C, &mBareHand, lbl_805DCD3C, lbl_805DBD58);
+    AddBool(lbl_805DE678, &mOverShoulder, lbl_805DCD3C, lbl_805DBD58);
+    AddBool(lbl_805DE688, &mUseDuration, 0, lbl_805DBD58);
+    AddBool(lbl_805DE694, &mDrop, lbl_805DCD3C, lbl_805DBD58);
+}
+
+// Records the duration when requested and delivers the event.
+void cCatchBall::Dispatch(cWarpObject* source, cLibNode* listener, float time, float duration)
+{
+    if (mUseDuration) {
+        mDuration = duration;
+    }
+    cAnimationEvent::Dispatch(source, listener, time, duration);
+}
+
+// Selects the limb for the playback transform.
+int cCatchBall::GetTransformLimb()
+{
+    return lbl_806EF9C4;
+}
+
+// Registers this marker under its class ID and constructs the inherited transform.
+cTouchBase::cTouchBase() : cAnimationTransformMarker(TYPE_ID)
+{
+}
+
+// Creates a marker on the main heap.
+cTunables* cTouchBase::Create()
+{
+    return new (gMainHeap) cTouchBase;
+}
+
+// Exposes the contact limb as an enumerated setting.
+void cTouchBase::Register()
+{
+    AddEnum(lbl_805DE69C, &mLimb, lbl_805DE6AC, 0);
+}
+
+// Selects the limb for the playback transform.
+int cTouchBase::GetTransformLimb()
+{
+    signed char limb;
+    switch (mLimb) {
+    default:
+    case 0:
+        limb = lbl_806EF9CB;
+        break;
+    case 1:
+        limb = lbl_806EF9CA;
+        break;
+    case 2:
+        limb = lbl_806EF9C9;
+        break;
+    case 3:
+        limb = lbl_806EF9C6;
+        break;
+    case 4:
+        limb = lbl_806EF9C7;
+        break;
+    }
+    return limb;
+}
+
+// Registers this marker under its class ID and constructs the inherited transform.
+cTagRunner::cTagRunner() : cAnimationTransformMarker(TYPE_ID)
+{
+}
+
+// Creates a marker on the main heap.
+cTunables* cTagRunner::Create()
+{
+    return new (gMainHeap) cTagRunner;
+}
+
+// Exposes the direction and spread allowed for the tag.
+void cTagRunner::Register()
+{
+    AddInt(lbl_805DE6DC, &mTagDirection, lbl_805DE634, lbl_805DBD58);
+    AddInt(lbl_805DE6EC, &mTagSpread, lbl_805DE64C, lbl_805DE654);
+}
+
+// Selects the limb for the playback transform.
+int cTagRunner::GetTransformLimb()
+{
+    return lbl_806EF9C9;
+}
+
+// Registers this marker under its class ID and constructs the inherited transform.
+cAccessorize::cAccessorize() : cAnimationTransformMarker(TYPE_ID), mBatInHand(false)
+{
+}
+
+// Creates a marker on the main heap.
+cTunables* cAccessorize::Create()
+{
+    return new (gMainHeap) cAccessorize;
+}
+
+// Lets the marker specify whether a bat is held.
+void cAccessorize::Register()
+{
+    AddBool(lbl_805DE7C8, &mBatInHand, 0, 0);
+}
+
+// Selects the limb for the playback transform.
+int cAccessorize::GetTransformLimb()
+{
+    return lbl_806EF9C4;
+}

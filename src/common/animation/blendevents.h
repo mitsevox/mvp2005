@@ -381,4 +381,124 @@ private:
     bool mBackRightRip;
 };
 
+// Marks a throw release and carries its speed and difficulty.
+class cReleaseBall : public cAnimationTransformMarker {
+public:
+    cReleaseBall();
+    // Uses the shared transform-event cleanup.
+    virtual ~cReleaseBall() {}
+    // Identifies the marker in the tuning registry.
+    virtual const char* GetName() { return "cReleaseBall"; }
+    // Supplies the class hash to the tuning registry.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual int GetTransformLimb();
+    // Selects this marker’s notification code.
+    virtual int GetMarkerKind() { return 9; }
+
+private:
+    enum { TYPE_ID = 0x2F71A764 };
+    float mThrowSpeedMPH;
+    int mThrowDifficulty;
+};
+
+// Describes a catch event and the settings it supplies to the listener.
+class cCatchBall : public cAnimationTransformMarker {
+public:
+    cCatchBall();
+    // Uses the shared transform-event cleanup.
+    virtual ~cCatchBall() {}
+    // Identifies the marker in the tuning registry.
+    virtual const char* GetName() { return "cCatchBall"; }
+    // Supplies the class hash to the tuning registry.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual int GetTransformLimb();
+    // Selects this marker’s notification code.
+    virtual int GetMarkerKind() { return 10; }
+    virtual void Dispatch(cWarpObject* source, cLibNode* listener, float time, float duration);
+
+private:
+    enum { TYPE_ID = 0x971949A6 };
+    int mCatchType;
+    int mDifficulty;
+    float mDirection;
+    float mCatchSpread;
+    bool mJuggle;
+    bool mBackHand;
+    bool mBareHand;
+    bool mOverShoulder;
+    bool mUseDuration;
+    bool mDrop;
+    float mDuration;
+};
+
+// Marks a base contact using the selected limb.
+class cTouchBase : public cAnimationTransformMarker {
+public:
+    cTouchBase();
+    // Uses the shared transform-event cleanup.
+    virtual ~cTouchBase() {}
+    // Identifies the marker in the tuning registry.
+    virtual const char* GetName() { return "cTouchBase"; }
+    // Supplies the class hash to the tuning registry.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual int GetTransformLimb();
+    // Selects this marker’s notification code.
+    virtual int GetMarkerKind() { return 27; }
+
+private:
+    enum { TYPE_ID = 0x8BF0ACA6 };
+    int mLimb;
+};
+
+// Describes the direction and spread of a runner tag.
+class cTagRunner : public cAnimationTransformMarker {
+public:
+    cTagRunner();
+    // Uses the shared transform-event cleanup.
+    virtual ~cTagRunner() {}
+    // Identifies the marker in the tuning registry.
+    virtual const char* GetName() { return "cTagRunner"; }
+    // Supplies the class hash to the tuning registry.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual int GetTransformLimb();
+    // Selects this marker’s notification code.
+    virtual int GetMarkerKind() { return 28; }
+
+private:
+    enum { TYPE_ID = 0x440397DE };
+    int mTagDirection;
+    int mTagSpread;
+};
+
+// Marks an accessory state change during playback.
+class cAccessorize : public cAnimationTransformMarker {
+public:
+    cAccessorize();
+    // Uses the shared transform-event cleanup.
+    virtual ~cAccessorize() {}
+    // Identifies the marker in the tuning registry.
+    virtual const char* GetName() { return "cAccessorize"; }
+    // Supplies the class hash to the tuning registry.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual int GetTransformLimb();
+    // Uses the current transform of the selected limb.
+    virtual bool UseLimbTransform() { return true; }
+    // Selects this marker’s notification code.
+    virtual int GetMarkerKind() { return 26; }
+
+private:
+    enum { TYPE_ID = 0x9E3C3363 };
+    bool mBatInHand;
+};
+
 #endif

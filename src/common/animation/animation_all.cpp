@@ -31,6 +31,7 @@
 #include "common/animation/rotationwarp.cpp"
 #include "common/animation/timewarp.cpp"
 #include "common/animation/posewarp.cpp"
+#include "common/animation/nodelist.cpp"
 #include "common/animation/swingevents.cpp"
 #include "common/animation/blendevents.cpp"
 #include "common/animation/exitevents.cpp"
