@@ -834,17 +834,17 @@ float QuaternionRoll(const cQuat& rotation)
     return angle;
 }
 
-// Buffer owner reached when its surrounding collection releases an entry.
-class cOwnedByteBuffer {
+// Owns the array released when the surrounding collection discards an entry.
+class cOwnedArrayStorage {
 public:
-    ~cOwnedByteBuffer();
+    ~cOwnedArrayStorage();
 
 private:
-    char* mBytes;
+    char* mArray;
 };
 
-// Returns the backing byte array to the heap.
-cOwnedByteBuffer::~cOwnedByteBuffer()
+// Releases the owned array.
+cOwnedArrayStorage::~cOwnedArrayStorage()
 {
-    delete[] mBytes;
+    delete[] mArray;
 }
