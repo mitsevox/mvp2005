@@ -59,7 +59,7 @@ struct PadSampleState {
     int mRepeatCount;
     int mAcceleratedTimer;
     unsigned char mStateAge;
-    unsigned char mPad21[3];
+    unsigned char mPad21[3]; // Remaining per-control bytes are unresolved.
 };
 
 // In progress. Common pad sampling and capture state, before any hardware-private members.
