@@ -13,13 +13,10 @@ void VIFlush();
 void VIWaitForRetrace();
 void VISetNextFrameBuffer(void* buffer);
 unsigned long VIGetDTVStatus();
-void OSResetSystem(int reset, unsigned long resetCode, int forceMenu);
 int OSGetResetSwitchState();
-unsigned long OSGetResetCode();
 unsigned long OSGetProgressiveMode();
 void OSSetProgressiveMode(unsigned long on);
 long DVDGetDriveStatus();
-void PADControlMotor(long channel, unsigned long command);
 void SISetSamplingRate(unsigned long milliseconds);
 void VMInit(unsigned long mramSize, unsigned long aramStart, unsigned long aramSize);
 void VMSetLogStatsCallback(PlatformPageStatsCallback callback);
@@ -35,6 +32,8 @@ struct ArchiveMemoryClass {
 
 extern "C" ArchiveMemoryClass* GetArchiveMemoryClass();
 extern "C" int GetArchiveMemoryClassId(const ArchiveMemoryClass* holder);
+
+// The existing polling ABI takes two unused argument words.
 extern "C" int PollPlatformResetAndDrive(int, int);
 
 #endif

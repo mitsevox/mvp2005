@@ -417,7 +417,6 @@ int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
     return ASYNCFILE_loadat(path, buffer, length);
 }
 
-// The existing drive-status polling entry takes two observed, unused words.
 extern "C" void fn_802B0638(cAssetManager* manager, const char* path, int releaseBuffer);
 extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group);
 extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);

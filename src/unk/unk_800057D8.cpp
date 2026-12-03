@@ -1,8 +1,7 @@
-#include "unk/platformruntime.h"
+#include <dolphin/os/OSReset.h>
 
 // Passes the hot-reset mode and the explicit boot-menu request to the OS.
 extern "C" void HotResetToBootMenu()
 {
-    const int hotReset = 1;
-    OSResetSystem(hotReset, 1, 1);
+    OSResetSystem(OS_RESET_HOTRESET, 1, TRUE);
 }

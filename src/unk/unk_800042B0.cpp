@@ -1,15 +1,11 @@
 #include "unk/platformruntime.h"
+#include <dolphin/os/OSReset.h>
+#include <dolphin/pad.h>
 
 extern "C" int fn_801747A0();
 extern "C" int fn_800042B0(int driveState);
 extern int lbl_8060F704;
 extern int lbl_8060F708[6];
-
-enum ResetMode {
-    Restart = 0,
-    HotReset = 1,
-    Shutdown = 2
-};
 
 enum ResetRequest {
     RestartRequested = 1,
@@ -28,16 +24,16 @@ extern "C" void DispatchPlatformReset()
         VIWaitForRetrace();
         switch (lbl_8060F704) {
             case RestartRequested:
-                OSResetSystem(Restart, 1, 0);
+                OSResetSystem(OS_RESET_RESTART, 1, FALSE);
                 break;
             case HotResetRequested:
-                OSResetSystem(HotReset, 1, 0);
+                OSResetSystem(OS_RESET_HOTRESET, 1, FALSE);
                 break;
             case BootMenuRequested:
-                OSResetSystem(HotReset, 1, 1);
+                OSResetSystem(OS_RESET_HOTRESET, 1, TRUE);
                 break;
             default:
-                OSResetSystem(Shutdown, 1, 1);
+                OSResetSystem(OS_RESET_SHUTDOWN, 1, TRUE);
                 break;
         }
     }
@@ -46,8 +42,7 @@ extern "C" void DispatchPlatformReset()
 enum {
     FatalDriveStatus = -1,
     FatalDriveState = 4,
-    NormalDriveState = 5,
-    StopMotor = 0
+    NormalDriveState = 5
 };
 
 // Latches a reset on button release and stops pad motors while polling an interrupted disc drive.
@@ -68,11 +63,11 @@ extern "C" int PollPlatformResetAndDrive(int, int)
         driveStatus = DVDGetDriveStatus();
         state = fn_800042B0(driveStatus);
         if (!motorsStopped && state != NormalDriveState) {
-            PADControlMotor(0, StopMotor);
+            PADControlMotor(0, PAD_MOTOR_STOP);
             motorsStopped = 1;
-            PADControlMotor(1, StopMotor);
-            PADControlMotor(2, StopMotor);
-            PADControlMotor(3, StopMotor);
+            PADControlMotor(1, PAD_MOTOR_STOP);
+            PADControlMotor(2, PAD_MOTOR_STOP);
+            PADControlMotor(3, PAD_MOTOR_STOP);
         }
     } while (state != NormalDriveState || driveStatus == FatalDriveStatus);
     return 0;
