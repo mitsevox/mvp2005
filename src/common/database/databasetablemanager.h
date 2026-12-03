@@ -450,6 +450,7 @@ public:
     void ClearCompactRows();
 
     unsigned char GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const;
+    void SetIndexedRowSectionWord(unsigned int key, unsigned int section, unsigned int position, unsigned int word);
     unsigned int GetIndexedRowSequencePosition(unsigned int key) const;
     unsigned char GetIndexedRowWordCount(unsigned int key) const;
     int CountIndexedRowFirstListWords(unsigned int key) const;

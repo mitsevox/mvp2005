@@ -5171,6 +5171,7 @@ void cDatabaseTableManager::ClearCompactRows()
 extern "C" {
 int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
 int fn_8053B6CC(const DatabaseIndexedRow* row, unsigned int word);
+void fn_805A1958(DatabaseIndexedRow* row, unsigned int section, unsigned int position, unsigned char index);
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 void fn_8053CC1C(DatabaseIndexedRow* row);
@@ -7663,6 +7664,18 @@ unsigned char cDatabaseTableManager::GetIndexedRowSectionIndex(unsigned int key,
     const DatabaseIndexedRowStore* rows = mIndexedRows;
     int index = fn_805A19C8(rows, key);
     return rows->mRows[index].mSections[section].mIndexes[position];
+}
+
+// Selects a backing word for a section position. A zero word clears the position.
+void cDatabaseTableManager::SetIndexedRowSectionWord(unsigned int key, unsigned int section, unsigned int position, unsigned int word)
+{
+    DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
+    if (word != 0) {
+        unsigned char index = static_cast<unsigned char>(fn_8053B6CC(row, word));
+        fn_805A1958(row, section, position, index);
+    } else {
+        fn_805A1958(row, section, position, 0xFF);
+    }
 }
 
 // Reads the position of the sequence cursor.
