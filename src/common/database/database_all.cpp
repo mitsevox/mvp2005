@@ -4981,3 +4981,204 @@ extern "C" int EraseLookupRow(DatabaseLookupDescriptorView* descriptor, unsigned
     }
     return removed;
 }
+
+// Reads either byte column or one of the packed columns.
+int DatabaseExtendedByteRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        }
+    }
+    return value;
+}
+
+// Reads one of the twelve packed columns. An unavailable value returns zero.
+int DatabaseExtendedRow12Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        }
+    }
+    return value;
+}
+
+// Reads the seven packed columns, with zero for an unavailable row or column.
+int DatabaseAuxiliaryTailRow16Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        }
+    }
+    return value;
+}
+
+// Reads one of the three fields in the packed record.
+int DatabaseExtendedPackedRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        }
+    }
+    return value;
+}
+
+// Reads either unsigned halfword, with zero for an unavailable row or column.
+int DatabaseLookupTailRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        }
+    }
+    return value;
+}
+
+extern float (DatabaseExtendedByteRowIndex::* const lbl_805B63D8[1])(unsigned int);
+extern float (DatabaseExtendedRow12Index::* const lbl_805B63E0[8])(unsigned int);
+extern float (DatabaseAuxiliaryTailRow16Index::* const lbl_805B6420[1])(unsigned int);
+extern float (DatabaseExtendedPackedRowIndex::* const lbl_805B6B50[2])(unsigned int);
+extern float (DatabaseAuxiliaryTailRowIndex::* const lbl_805B6BD0[1])(unsigned int);
+extern float (DatabaseAuxiliaryGroupRowIndex::* const lbl_805B6C18[7])(unsigned int);
+extern float (DatabaseLookupTailRowIndex::* const lbl_805B6E18[1])(unsigned int);
+
+// Reads a floating column using its registered row accessor.
+float DatabaseExtendedByteRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B63D8[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseExtendedRow12Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B63E0[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseAuxiliaryTailRow16Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6420[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseExtendedPackedRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6B50[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseAuxiliaryTailRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6BD0[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseAuxiliaryGroupRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6C18[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseLookupTailRowIndex::ReadFloat(int field, unsigned int row)
+{
+    return (this->*lbl_805B6E18[field])(row);
+}
+
+// This index has no floating columns.
+float DatabaseRow28Index::ReadFloat(int, unsigned int)
+{
+    return 0.0f;
+}
