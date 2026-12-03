@@ -4,6 +4,8 @@
 // Each entry belongs to a fixed storage slot even when its contents are replaced.
 struct RingEntry
 {
+    explicit RingEntry(unsigned int index = (unsigned int)-1);
+
     void Set(float timestamp, int key)
     {
         mTimestamp = timestamp;
@@ -19,6 +21,7 @@ struct RingEntry
 class EntryRing
 {
 public:
+    explicit EntryRing(unsigned int capacity);
     virtual ~EntryRing();
 
     void Append(float timestamp, int key);
@@ -27,8 +30,10 @@ public:
     RingEntry* At(unsigned int index);
     RingEntry* Previous(const RingEntry* entry);
     RingEntry* FindLatest(int key, const unsigned int* firstIndex);
+    RingEntry* FindInLatestRange(int key);
 
 private:
+    void Reset();
     bool HasEntries() const { return mWrite != mRead; }
 
     unsigned int mWrite;

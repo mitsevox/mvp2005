@@ -1,5 +1,19 @@
 #include "unk/unk_8000F598.h"
 
+#include "gamelib/gamelib.h"
+#include "realcore/realmem.h"
+
+// Allocates the backing entries before initializing their slot indexes.
+EntryRing::EntryRing(unsigned int capacity)
+{
+    mCapacity = capacity;
+    mWrite = 0;
+    mRead = 0;
+    mpEntries = new ((cMemHeap*)0) RingEntry[capacity];
+    MEM_validateclasses();
+    Reset();
+}
+
 // The ring owns its backing array independently of the receiver's lifetime.
 EntryRing::~EntryRing()
 {
@@ -84,6 +98,21 @@ RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
     return entry;
 }
 
+extern "C" void fn_80056D78(EntryRing* ring, RingEntry** stop, RingEntry** current);
+
+// Searches backward from the current position through the boundary entry, inclusive.
+RingEntry* EntryRing::FindInLatestRange(int key)
+{
+    RingEntry* stop;
+    RingEntry* current;
+    fn_80056D78(this, &stop, &current);
+    while (current && current->mKey != key && current != stop)
+        current = Previous(current);
+    if (current && current->mKey != key)
+        current = 0;
+    return current;
+}
+
 // A category's range encodes the first slot and one past the last slot.
 cSpeechTracker* cSpeechDB::FindTracker(int category, int selector)
 {
@@ -105,4 +134,17 @@ bool cSpeechDB::HasTrackerStorage() const
         return true;
     }
     return false;
+}
+
+extern EntryRing* lbl_80687600;
+extern EntryRing* lbl_80687604;
+
+// Both histories must be clear of the requested key.
+bool IsKeyAbsentFromHistories(int key)
+{
+    bool found = false;
+    if (lbl_80687600->FindLatest(key, 0) || lbl_80687604->FindLatest(key, 0)) {
+        found = true;
+    }
+    return !found;
 }

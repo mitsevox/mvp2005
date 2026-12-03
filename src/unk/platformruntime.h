@@ -38,4 +38,6 @@ extern "C" int GetPlatformPollingGate();
 // The existing polling ABI takes two unused argument words.
 extern "C" int PollPlatformResetAndDrive(int, int);
 
+extern "C" void fn_8000C674(int x, int y, const char* format, ...);
+
 #endif

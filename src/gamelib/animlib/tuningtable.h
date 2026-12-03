@@ -30,6 +30,8 @@ public:
     cTunables* Find(unsigned int typeId, unsigned int nameHash);
     cTunables* Find(const char* typeName, unsigned int nameHash);
     int FindValue(unsigned int nameHash);
+    // Reads bounded text into the named record index.
+    void Parse(const char* text, int length);
 
 private:
     void AllocateIndex(int capacity);

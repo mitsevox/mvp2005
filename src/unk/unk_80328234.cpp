@@ -7,6 +7,7 @@
 #include "realcore/realmem.h"
 #include "unk/animclientregistry.h"
 #include "unk/calendar.h"
+#include "unk/stringprefixlist.h"
 #include "unk/stateregistry.h"
 
 #include <stdlib.h>
@@ -710,4 +711,30 @@ extern "C" int FindNextGregorianWeekday(int ordinalDay, int weekday)
             return day;
     }
     return ordinalDay;
+}
+
+// Finds the first index in the current run of equivalent prefixes.
+int cStringPrefixList::FirstInPrefix(int index) const
+{
+    while (index > 0) {
+        int previous = index - 1;
+        if (!HaveSamePrefix(previous, index)) {
+            break;
+        }
+        index = previous;
+    }
+    return index;
+}
+
+// Finds the last index in the current run of equivalent prefixes.
+int cStringPrefixList::LastInPrefix(int index) const
+{
+    while (index < mStringCount - 1) {
+        int next = index + 1;
+        if (!HaveSamePrefix(index, next)) {
+            break;
+        }
+        index = next;
+    }
+    return index;
 }

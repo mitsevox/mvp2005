@@ -112,3 +112,45 @@ int SNDSTRMI_numcreated() {
     }
     return streams;
 }
+
+// Advances each allocated channel within its packet capacity while the sound state is locked.
+void SNDSTRMI_service() {
+    SNDSYS_entercritical();
+    for (int handle = 0; handle < sndgs.sso.set.maxstreams; ++handle) {
+        SNDSTREAMCHANNEL *stream = lbl_8069CADC.pssc[handle];
+        if (!stream || !stream->allocatedrequests.items) {
+            continue;
+        }
+        if (stream->state == 2) {
+            if (SNDPKTPLAY_framesoutstanding(stream->packetinstancehandle) > 0) {
+                continue;
+            }
+            stream->cursf = stream->newsf;
+            stream->cursa = stream->newsa;
+            stream->newsa.ptsdata[0] = 0;
+            SNDPKTPLAY_stop(stream->packetinstancehandle);
+            SNDSTRMI_startstream(stream);
+        }
+        if (SNDSTRMI_isheld(stream)) {
+            continue;
+        }
+        int packets;
+        if (stream->state == 1) {
+            packets = SNDPKTPLAY_submitspace(stream->packetinstancehandle);
+            if (packets <= 0) {
+                continue;
+            }
+        } else {
+            packets = 8;
+        }
+        int advance = 0;
+        do {
+            --packets;
+            STREAMCHUNKHDR *chunk = STREAM_get(stream->streamhandle);
+            if (chunk) {
+                advance = SNDSTRMI_parsechunk(handle, chunk);
+            }
+        } while (advance && packets > 0);
+    }
+    SNDSYS_leavecritical();
+}
