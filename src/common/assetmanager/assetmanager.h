@@ -15,7 +15,6 @@ struct TextureSetSource;
 // In progress. The slot searches establish the three array bases and strides.
 class cAssetManager {
 public:
-    int FindStadiumAssetIndex(const char* name);
     void LoadStadiumLightingIndex();
 
     bool LoadAnimationBank(char* name);
@@ -169,7 +168,7 @@ public:
     void AllocateSecondBlock();
     void LoadFirstBlock(const char* fileName);
     void LoadSecondBlock(const char* fileName);
-    void* UnpackSecond(cMemHeap* heap, int* size);
+    void* UnpackSecond(cMemHeap* heapSelector, int* size);
     void UnpackFirst(void* destination, int* size);
 
 private:

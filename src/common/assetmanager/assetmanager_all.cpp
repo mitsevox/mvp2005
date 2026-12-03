@@ -3,9 +3,8 @@
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/hlafile.h"
-#include "realgraph/realshape/shape.h"
-#include <string.h>
 #include "realcore/realfile/syncfile.h"
+#include "realgraph/realshape/shape.h"
 #include <string.h>
 
 extern "C" void fn_802ACE20(cAssetManager* manager, void* entries, int length);
@@ -21,7 +20,6 @@ extern "C" int MEMCLASS_purge(int memoryClass);
 extern "C" int MEMCLASS_remove(int memoryClass);
 extern "C" void DCStoreRange(void* address, unsigned int size);
 
-extern const char* gStadiumAssetNames[87];
 extern const char lbl_805DFC08[];
 extern const char lbl_805E0004[];
 extern const char lbl_805E0138[];
@@ -56,16 +54,6 @@ struct AnimationIndexEntry {
     char mUnknown04[8]; // Unresolved fields before the duration word.
     float mDuration;
 };
-
-// An unknown key selects the first stadium entry.
-int cAssetManager::FindStadiumAssetIndex(const char* name)
-{
-    for (int index = 0; index < 87; ++index) {
-        if (!strcmp(gStadiumAssetNames[index], name))
-            return index;
-    }
-    return 0;
-}
 
 // Pass the lighting index bytes and their length to the existing parser.
 void cAssetManager::LoadStadiumLightingIndex()
@@ -363,7 +351,7 @@ void LoadFrontendMiscBuffer()
 void ReleaseFrontendMiscBuffer()
 {
     if (lbl_8061EAD4) {
-        delete lbl_8061EAD4;
+        ::operator delete(lbl_8061EAD4);
         lbl_8061EAD4 = 0;
     }
 }
@@ -528,27 +516,27 @@ int cAssetTextureSet::HasClassFlag10()
 void cAssetTextureSet::ReleaseDerivedTextures()
 {
     if (mTextures[28]) {
-        delete mTextures[28];
+        ::operator delete(mTextures[28]);
         mTextures[28] = 0;
     }
     if (mTextures[29]) {
-        delete mTextures[29];
+        ::operator delete(mTextures[29]);
         mTextures[29] = 0;
     }
     if (mTextures[30]) {
-        delete mTextures[30];
+        ::operator delete(mTextures[30]);
         mTextures[30] = 0;
     }
     if (mTextures[32]) {
-        delete mTextures[32];
+        ::operator delete(mTextures[32]);
         mTextures[32] = 0;
     }
     if (mTextures[31]) {
-        delete mTextures[31];
+        ::operator delete(mTextures[31]);
         mTextures[31] = 0;
     }
     if (mTextures[33]) {
-        delete mTextures[33];
+        ::operator delete(mTextures[33]);
         mTextures[33] = 0;
     }
 }
@@ -683,12 +671,12 @@ extern "C" void* fn_802C8484(const char* name, int size);
 extern const char lbl_805E1884[];
 extern const char lbl_805E1898[];
 
-// Expand the second block into heap storage and optionally return its byte count.
-void* cPackedAssetBuffer::UnpackSecond(cMemHeap* heap, int* size)
+// Expand the second block into newly allocated storage and optionally return its byte count.
+void* cPackedAssetBuffer::UnpackSecond(cMemHeap* heapSelector, int* size)
 {
     const void* source = mSecondPackedBlock;
     int unpackedSize = unpacksize(source);
-    char* destination = new (heap) char[unpackedSize];
+    char* destination = new (heapSelector) char[unpackedSize];
     unpack(source, destination);
     if (size)
         *size = unpackedSize;
@@ -728,7 +716,7 @@ void cPackedAssetBuffer::LoadFirstBlock(const char* fileName)
     int size = 0;
     char* data = (char*)fn_802B9300(fileName, 0, 14, &size);
     memcpy(mFirstPackedBlock, data, size);
-    delete data;
+    ::operator delete(data);
 }
 
 // Fill the second packed block and release the temporary file buffer.
@@ -737,7 +725,7 @@ void cPackedAssetBuffer::LoadSecondBlock(const char* fileName)
     int size = 0;
     char* data = (char*)fn_802B9300(fileName, 0, 14, &size);
     memcpy(mSecondPackedBlock, data, size);
-    delete data;
+    ::operator delete(data);
 }
 // A new packed record starts without any allocated blocks.
 cPackedAssetBuffer::cPackedAssetBuffer()
