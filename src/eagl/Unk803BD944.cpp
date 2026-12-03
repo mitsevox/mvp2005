@@ -606,13 +606,6 @@ bool FnStatelessF3::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, 
     return true;
 }
 
-// A palette pose has zero elapsed frames.
-bool FnPoseAnim::GetLength(float& length) const {
-    int frames = 0;
-    length = frames;
-    return true;
-}
-
 // The last indexed frame determines the duration of a sparse channel.
 bool FnDeltaQ::GetLength(float& length) const {
     const DeltaQ* channel = (const DeltaQ*)mMap;
