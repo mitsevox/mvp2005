@@ -13,8 +13,8 @@ void fn_8017DF2C(cAIManager* manager, cPlayer* pitcher);
 void fn_801AB748(cDefSubstitutionMgr* manager, cPlayer* pitcher);
 void fn_801ACF2C(cDefSubstitutionMgr* manager);
 void fn_801AD118(cDefSubstitutionMgr* manager);
-bool fn_801AD470(cDefSubstitutionMgr* manager, cPlayer* pitcher, int inningsLimit);
-bool fn_801AD900(cDefSubstitutionMgr* manager, cPlayer* pitcher, int mode);
+bool fn_801AD470(cDefSubstitutionMgr* manager, cPlayer* pitcher, int inningLimit);
+bool fn_801AD900(cDefSubstitutionMgr* manager, cPlayer* pitcher, int inningLimit);
 int fn_801C1880(cSubstitutionMgr* manager, int innings, int limit);
 cPlayer* fn_801B2944(cSubstitutionMgr* manager, cPlayer* player, int position,
                       int replacementReason, int selection, int checkAvailability,
