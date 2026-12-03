@@ -12,6 +12,13 @@ extern "C" void fn_80222084(cFielderAIPrivate* fielder, COORD3* position, float*
 extern "C" bool fn_801F316C(cFielderAIPrivate* fielder);
 extern "C" void fn_801EA20C(cFielderAIPrivate* fielder, int event, cPlayer* player, cPlayer* runner);
 extern "C" void fn_801F1ED8(cFielderAIPrivate* fielder, int base, float* first, float* second, int slot);
+extern "C" bool fn_801EA4D0(cFielderAIPrivate* ai, cPlayer* fielder);
+extern "C" bool fn_801F30B8(cFielderAIPrivate* ai, COORD3* point, float* secondsRemaining);
+extern "C" COORD3 fn_801F2A44(cFielderAIPrivate* ai, cBallActor* ball, int throwState, int base,
+                              float* time);
+extern "C" float fn_8020E82C(cFielderAIPrivate* ai, cBallActor* ball, cPlayer* fielder, int mode,
+                             const COORD3& point, int approach, int runnerSlot,
+                             const COORD3* throwOffset);
 
 // Restores the initial private state when the fielding AI is created.
 void cFielderAI::Reset()
@@ -184,6 +191,35 @@ void cFielderAI::RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int)
 void cFielderAI::OnFielderRosterChange(cPlayer*, cPlayer*)
 {
     mPrivate->ResetForRosterChange();
+}
+
+// Checks the selected fielder's timing against the live play.
+bool cFielderAI::CanReachFieldingPlay(cPlayer* fielder)
+{
+    return fn_801EA4D0(mPrivate, fielder);
+}
+
+// Supplies the cached point while its remaining time is positive.
+bool cFielderAI::GetTimedFieldingPoint(COORD3* point, float* secondsRemaining)
+{
+    return fn_801F30B8(mPrivate, point, secondsRemaining);
+}
+
+// Uses the computed fielding point during live play and the ball position otherwise.
+COORD3 cFielderAI::GetLivePlayCoveragePoint(cBallActor* ball, int throwState, int base)
+{
+    bool inPlay = mPrivate->mLivePlay->mUnk30 != 0;
+    if (inPlay == 1)
+        return fn_801F2A44(mPrivate, ball, throwState, base, 0);
+    return ball->mPosition;
+}
+
+// Estimates the fielding action and subsequent ball travel as one duration.
+float cFielderAI::EstimateBallTransferTime(cBallActor* ball, cPlayer* fielder, int mode,
+                                          const COORD3& point, const COORD3* throwOffset,
+                                          int approach, int runnerSlot)
+{
+    return fn_8020E82C(mPrivate, ball, fielder, mode, point, approach, runnerSlot, throwOffset);
 }
 
 // Reports whether the live-play code is active.

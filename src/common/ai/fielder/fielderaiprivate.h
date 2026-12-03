@@ -308,14 +308,19 @@ public:
     cPlayer* mDefenders[9];       // 0x008 defensive lineup players by slot
     char mPad2C[0x30 - 0x2C];     // 0x02C layout before the state code is unknown
     int mUnk30;                   // 0x030 live-play state code
-    char mPad34[0x40 - 0x34];     // 0x034..0x03F layout before the two transition words is unknown
+    char mPad34[4];              // 0x034 unresolved live-play state
+    int mAssignmentOptionsActive; // 0x038 set while assignment options are active
+    char mPad3C[4];              // 0x03C unresolved live-play state
     int mUnk40;                   // 0x040 cleared when the ball holder takes the primary assignment
     int mUnk44;                   // 0x044 flag checked alongside the live-play state
-    char mPad48[0x54 - 0x48];     // 0x048..0x053 layout before the paired flags is unknown
+    int mUnk48;                   // 0x048 set by assignment option bit 0
+    int mUnk4C;                   // 0x04C set by assignment option bit 2
+    int mUnk50;                   // 0x050 set by assignment option bit 3
     int mUnk54;                   // 0x054 first flag in the paired state check
-    char mPad58[0x5C - 0x58];     // 0x058..0x05B role of the word between flags is unknown
+    int mUnk58;                   // 0x058 set by assignment option bit 5
     int mUnk5C;                   // 0x05C second flag in the paired state check
-    char mPad60[0x80 - 0x60];     // 0x060..0x07F layout before the transition word is unknown
+    int mUnk60;                   // 0x060 also set by assignment option bit 2
+    char mPad64[0x80 - 0x64];     // 0x064 unresolved live-play state
     int mUnk80;                   // 0x080 cleared when the ball holder takes the primary assignment
     char mPad84[0xA4 - 0x84];     // 0x084..0x0A3 layout before the selected fielder is unresolved
     int mSelectedFielderSlot;     // 0x0A4 -1 when none is selected
@@ -382,6 +387,15 @@ struct cFielderAIUnkC4 {
     cPlayer* mControlledFielder; // 0x20 compared against the defending lineup
 };
 
+// The assignment options prefix used by the private fielder AI.
+struct FieldingAssignmentOptions {
+    void EnableOptions(int mask);
+    void Disable();
+
+    cLivePlayAI* mLivePlay;  // 0x00 shared live-play state
+    float mScheduledTime;  // 0x04 time updated when the option list is built
+};
+
 // The fielder AI's private state. The name follows EA's source path and the offsets come from the
 // selection methods. In progress: the alignment base, parts of the live-play state and the
 // fielder selection lists are known.
@@ -409,6 +423,7 @@ public:
     void UpdateRunnerChecksForTransition();
     void UpdateRunnerChecks();
     void SetRunnerEvent(cPlayer* runner, int mode);
+    void ResetAssignmentOptions();
     void RefreshFielderAssignments(int slot, int option);
     bool CheckMode7LivePlayState();
     bool IsLivePlayControl196Active();
@@ -515,7 +530,8 @@ private:
     cFielderAIPrivate(cScene* scene);
 
     cLivePlayAI* mLivePlay;        // 0x09C live-play state with the scene at +0
-    char mPadA0[0xAC - 0xA0];     // 0x0A0 unresolved live-play state
+    FieldingAssignmentOptions mAssignmentOptions; // 0x0A0 live-play assignment options
+    char mPadA8[4];               // 0x0A8 unresolved live-play state
     int mRecentFielderSlot;       // 0x0AC -1 until a player is recorded
     int mPreviousFielderSlot;     // 0x0B0 -1 until a second player is recorded
     char mPadB4[4];               // 0x0B4 unresolved live-play state

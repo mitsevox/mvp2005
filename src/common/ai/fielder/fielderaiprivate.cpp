@@ -13,6 +13,9 @@ extern "C" int fn_8006BDCC(cSceneUnk6F8* setup);
 extern "C" void fn_801DE7FC(cFielderAIPrivate* fielder);
 extern "C" void fn_801EA390(cFielderAIPrivate* fielder, cPlayer* runner, int mode);
 extern "C" void fn_801F0194(cFielderAIPrivate* fielder, int slot, int option);
+extern "C" void fn_801F7F64(FieldingAssignmentOptions* options);
+extern "C" void fn_801F803C(FieldingAssignmentOptions* options, int mode);
+extern "C" void fn_801F8D34(FieldingAssignmentOptions* options);
 
 // Restarts the catcher's active runner-watch transition before selecting live-play mode 7.
 void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
@@ -1121,4 +1124,37 @@ bool cFielderAIPrivate::HasFieldingDisplayTimeExpired()
 float cFielderAIPrivate::GetElapsedFieldingTime()
 {
     return mElapsedFieldingTime;
+}
+
+// Enables the selected live-play assignment options.
+void FieldingAssignmentOptions::EnableOptions(int mask)
+{
+    if (mask & 1)
+        mLivePlay->mUnk48 = 1;
+    if (mask & 4) {
+        mLivePlay->mUnk4C = 1;
+        mLivePlay->mUnk60 = 1;
+    }
+    if (mask & 8)
+        mLivePlay->mUnk50 = 1;
+    if (mask & 0x10) {
+        mLivePlay->mUnk54 = 1;
+        mLivePlay->mUnk5C = 1;
+    }
+    if (mask & 0x20)
+        mLivePlay->mUnk58 = 1;
+}
+
+// Clears the active flag after working through the options.
+void FieldingAssignmentOptions::Disable()
+{
+    mLivePlay->mAssignmentOptionsActive = 0;
+}
+
+// Resets and prepares the assignment options for mode five.
+void cFielderAIPrivate::ResetAssignmentOptions()
+{
+    fn_801F7F64(&mAssignmentOptions);
+    fn_801F803C(&mAssignmentOptions, 5);
+    fn_801F8D34(&mAssignmentOptions);
 }
