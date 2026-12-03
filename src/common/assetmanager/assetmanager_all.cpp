@@ -4,6 +4,7 @@
 #include "eagl/dlopen.h"
 #include "eagl/eaglanim.h"
 #include "eagl/model.h"
+#include "gc/exception/exceptionreport.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/hlafile.h"
@@ -1349,9 +1350,6 @@ void cResourceMemoryPools::RemoveRegion(Region& region)
     region.mUsableCapacity = 0;
 }
 
-struct ResourceDiagnostic;
-extern "C" ResourceDiagnostic* fn_8014EB44();
-extern "C" void fn_8014EB90(ResourceDiagnostic* report, bool ok, const char* message);
 extern "C" void fn_802BB4B8(cResourceMemoryPools* pools, void* region);
 extern "C" void fn_802BB4BC(cResourceMemoryPools* pools);
 extern const char lbl_805E105C[];
@@ -1361,7 +1359,7 @@ extern const char lbl_805E1B78[];
 // Checks the original contents before clearing the backing region for use as a pool.
 void cResourceMemoryPools::OpenRegion(Region& region)
 {
-    ResourceDiagnostic* report = fn_8014EB44();
+    cExceptionHandler* report = fn_8014EB44();
     unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
     fn_8014EB90(report, checksum == region.mChecksum, lbl_805E105C);
     region.mActive = 1;
@@ -1384,7 +1382,7 @@ void cResourceMemoryPools::RestoreRegion(Region& region)
     LoadPackedResourceIntoBuffer(region.mArchivePath, region.mBase, length);
     FILESYS_delbigsync(archive, 0);
     archive = 0;
-    ResourceDiagnostic* report = fn_8014EB44();
+    cExceptionHandler* report = fn_8014EB44();
     unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
     fn_8014EB90(report, checksum == region.mChecksum, lbl_805E108C);
 }
