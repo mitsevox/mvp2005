@@ -252,6 +252,11 @@ public:
     void WriteAuxiliarySlotIntByRow(int field, unsigned int row, int slot, int value);
     void WriteExtendedGroupIntByRow(int field, unsigned int row, int group, int value);
 
+    struct IndexGroup {
+        cDatabaseIndex* mIndex;
+        cDatabaseIndex* mSubindexes[2];
+    };
+
 private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -265,11 +270,6 @@ private:
     unsigned int GetTable2RowKey(int row) const;
     unsigned int GetTable3RowKey(int row) const;
     unsigned int GetTable4RowKey(int row) const;
-
-    struct IndexGroup {
-        cDatabaseIndex* mIndex;
-        cDatabaseIndex* mSubindexes[2];
-    };
 
     char mUnknown000[4];                  // Unresolved word before the label store.
     DatabaseLabelRows* mLabelRows;        // 0x04

@@ -4042,6 +4042,7 @@ void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
 
 extern "C" void fn_8052FB70(DatabasePayloadStore* store);
 extern "C" void fn_8053BE58(DatabaseIndexedRowStore* store);
+extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 
 // Clears backing rows before resetting the descriptor's active key range.
 extern "C" void ClearPayloadRows(DatabasePayloadDescriptorView* descriptor)
@@ -4089,4 +4090,91 @@ extern "C" void ClearLookupRows(DatabaseLookupDescriptorView* descriptor)
 extern "C" void ClearSecondaryLookupRows(DatabaseLookupDescriptorView* descriptor)
 {
     fn_800716BC(descriptor->mPairIndexes[1]);
+}
+
+// Clears the grouped auxiliary rows and resets the active key range.
+extern "C" void ClearAuxiliaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
+{
+    for (int i = 0; i < 2; ++i) {
+        fn_800716BC(descriptor->mGroups[i].mIndex);
+        for (int j = 0; j < 2; ++j)
+            fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+    }
+    for (int i = 0; i < 5; ++i)
+        fn_800716BC(descriptor->mSlots[i]);
+    fn_800716BC(descriptor->mTailIndex);
+    descriptor->mState->ResetCount();
+}
+
+// Clears the secondary groups and slots while preserving the primary rows and keys.
+extern "C" void ClearAuxiliarySecondaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
+{
+    for (int i = 1; i < 2; ++i) {
+        fn_800716BC(descriptor->mGroups[i].mIndex);
+        for (int j = 0; j < 2; ++j)
+            fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+    }
+    for (int i = 1; i < 5; ++i)
+        fn_800716BC(descriptor->mSlots[i]);
+}
+
+// Clears the extended rows while keeping the allocated indexes.
+extern "C" void ClearExtendedRows(DatabaseExtendedDescriptorView* descriptor)
+{
+    if (descriptor->mIndex)
+        fn_800716BC(descriptor->mIndex);
+    for (int i = 0; i < 2; ++i) {
+        if (descriptor->mGroups[i].mIndex)
+            fn_800716BC(descriptor->mGroups[i].mIndex);
+        for (int j = 0; j < 2; ++j) {
+            if (descriptor->mGroups[i].mSubindexes[j])
+                fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+        }
+    }
+    fn_800716BC(descriptor->mTailIndex);
+    descriptor->mState->ResetCount();
+}
+
+// Clears a found row in every backing index before removing its key.
+extern "C" int EraseAuxiliaryRow(DatabaseAuxiliaryDescriptorView* descriptor, unsigned int key)
+{
+    int row = descriptor->mIndex->FindIndex(key);
+    int removed;
+    if (row != -1) {
+        descriptor->mIndex->ClearRow(row);
+        for (int i = 0; i < 2; ++i)
+            descriptor->mSecondaryIndexes[i]->ClearRow(row);
+        for (int i = 0; i < 2; ++i) {
+            descriptor->mGroups[i].mIndex->ClearRow(row);
+            for (int j = 0; j < 2; ++j)
+                descriptor->mGroups[i].mSubindexes[j]->ClearRow(row);
+        }
+        for (int i = 0; i < 5; ++i)
+            descriptor->mSlots[i]->ClearRow(row);
+        descriptor->mTailIndex->ClearRow(row);
+        descriptor->mState->RemoveAt(row);
+        removed = 1;
+    } else {
+        removed = 0;
+    }
+    return removed;
+}
+
+// Clears a matched lookup row and its indexed record, then removes its key.
+extern "C" int EraseLookupRow(DatabaseLookupDescriptorView* descriptor, unsigned int key)
+{
+    int row = descriptor->mIndex->FindIndex(key);
+    int removed;
+    if (row != -1) {
+        descriptor->mIndex->ClearRow(row);
+        for (int i = 0; i < 2; ++i)
+            descriptor->mPairIndexes[i]->ClearRow(row);
+        fn_8053B548(descriptor->mIndexedRows->mRows + row, 0);
+        descriptor->mTailIndex->ClearRow(row);
+        descriptor->mState->RemoveAt(row);
+        removed = 1;
+    } else {
+        removed = 0;
+    }
+    return removed;
 }
