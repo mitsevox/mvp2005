@@ -395,6 +395,10 @@ public:
     int ReadManagerIntByRow(int field, unsigned int row) const;
     unsigned int CountPayloadRows() const;
     unsigned int GetPayloadRowKey(int row) const;
+    unsigned int GetAuxiliaryGroupRowKey(int row, int group) const;
+    int ReadPayloadReferenceByKey(int field, unsigned int key) const;
+    int ReadPayloadValueByKey(int field, unsigned int key) const;
+    void WritePayloadValueByKey(int field, unsigned int key, int value);
     int ReadPayloadIntByKey(int field, unsigned int key) const;
     void WritePayloadIntByKey(int field, unsigned int key, int value);
     int ReadSecondaryPayloadIntByKey(int field, unsigned int key) const;

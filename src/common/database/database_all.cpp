@@ -711,6 +711,33 @@ unsigned int cDatabaseTableManager::CountPayloadRows() const
     return fn_800A883C(&mPayloadTable)->GetCount();
 }
 
+// Reads a key from the selected auxiliary index by row.
+unsigned int cDatabaseTableManager::GetAuxiliaryGroupRowKey(int row, int group) const
+{
+    return fn_80071784(mAuxiliaryGroups[group].mIndex, row);
+}
+
+// Reads a reference field for the resolved payload row.
+int cDatabaseTableManager::ReadPayloadReferenceByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the payload value for the resolved row.
+int cDatabaseTableManager::ReadPayloadValueByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Writes the payload value for the resolved row.
+void cDatabaseTableManager::WritePayloadValueByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
 // Reads the key at the supplied row of the payload table.
 unsigned int cDatabaseTableManager::GetPayloadRowKey(int row) const
 {
