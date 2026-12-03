@@ -5,6 +5,7 @@ class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class cHashTable;
 struct DatabaseStoredRow;
+struct DatabaseStoredRowPayload;
 struct DatabaseStoredRows;
 struct DatabaseLabelRows;
 struct DatabaseLinkRow;
@@ -381,6 +382,7 @@ public:
     void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
     void SetRowLabel(unsigned int row, const unsigned short* text);
     DatabaseStoredRow* GetRow(unsigned int row) const;
+    DatabaseStoredRowPayload* GetStoredRowPayload(int row) const;
     void SetRowWord(unsigned int row, int field, unsigned int value);
     unsigned int GetRowColumn(unsigned int row, int field) const;
     unsigned int GetRowWord(unsigned int row, int field) const;

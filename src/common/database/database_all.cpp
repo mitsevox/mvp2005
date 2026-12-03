@@ -4951,6 +4951,7 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
 }
 
 extern "C" int fn_805A00BC(DatabaseStoredRows* store, const unsigned short* text, unsigned int word);
+extern "C" DatabaseStoredRowPayload* fn_8059FFF8(DatabaseStoredRow* row);
 extern "C" void fn_805A0530(const DatabaseLabelRow* store, unsigned short* text, unsigned int capacity);
 extern "C" int fn_805A06F0(DatabaseLabelRows* store, const unsigned short* text);
 extern "C" void fn_805A06A4(DatabaseLabelRows* store);
@@ -4977,6 +4978,15 @@ extern "C" void fn_8052DE9C(DatabaseCompactRows* store);
 int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
 {
     return fn_805A00BC(mRows, text, word);
+}
+
+// Returns an active row's mutable payload, with null for an invalid index.
+DatabaseStoredRowPayload* cDatabaseTableManager::GetStoredRowPayload(int row) const
+{
+    DatabaseStoredRows* rows = mRows;
+    if (row >= 0 && row < (int)rows->mCount)
+        return fn_8059FFF8(rows->GetRowUnchecked(row));
+    return 0;
 }
 
 // Copies a stored row label into the caller's 16-bit buffer.

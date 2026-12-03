@@ -16,10 +16,16 @@ struct DatabaseStoredRows {
     int mSelectedRow;       // 0x04. Negative one denotes no selection.
     char mUnknown08[0x10]; // Unresolved fields before the row array.
 
+    // Addresses an existing row after the caller checks its index.
+    DatabaseStoredRow* GetRowUnchecked(unsigned int index)
+    {
+        return reinterpret_cast<DatabaseStoredRow*>(this + 1) + index;
+    }
+
     DatabaseStoredRow* GetRow(unsigned int index)
     {
         if (index < mCount)
-            return reinterpret_cast<DatabaseStoredRow*>(this + 1) + index;
+            return GetRowUnchecked(index);
         return 0;
     }
 };
