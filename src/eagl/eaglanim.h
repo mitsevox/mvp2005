@@ -457,10 +457,10 @@ private:
     void* mSampleBuffer;
     const void* mDeltaData;
     int mDeltaStride;
-    int mUnk1C;
+    int mCachedCurrentFrame;
     void* mCurrentSamples;
     void* mCurrentSampleBuffer;
-    int mPreviousFrame;
+    int mCachedNextFrame;
     void* mNextSamples;
     void* mNextSampleBuffer;
     const void* mUnk34;
