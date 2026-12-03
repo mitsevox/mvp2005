@@ -126,6 +126,7 @@ public:
     virtual void WriteValue(int field, unsigned int row, int value);
 
 private:
+    friend class DatabasePayloadDescriptor;
     DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
 
     struct Row {

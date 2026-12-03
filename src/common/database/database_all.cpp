@@ -7776,6 +7776,21 @@ DatabasePayloadDescriptor::~DatabasePayloadDescriptor()
     ReleaseStorage();
 }
 
+extern const char lbl_805B577C[];
+
+// Creates the keyed payload stores on first use.
+void DatabasePayloadDescriptor::CreateStorage()
+{
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(34, 0, 0, lbl_805B5748, 256);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabasePayloadRowIndex(lbl_805B577C, mState, 34);
+    if (!mSecondaryIndex)
+        mSecondaryIndex = new ((cMemHeap*)0) DatabaseSecondaryPayloadRowIndex(lbl_805B2CB0, mState, 34);
+    if (!mPayloadStore)
+        mPayloadStore = new ((cMemHeap*)0) DatabasePayloadStore(1);
+}
+
 // Releases each allocated payload store and clears its pointer.
 void DatabasePayloadDescriptor::ReleaseStorage()
 {
