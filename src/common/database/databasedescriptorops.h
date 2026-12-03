@@ -400,9 +400,74 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    // In progress. The copy covers the whole row; its fields are unresolved.
+    // In progress. Four string fields share the row's trailing storage.
     struct Row {
-        char mUnknown00[60]; // Bytes transferred as a single record.
+        enum TextOffset {
+            FirstText = 0,
+            SecondText = 4,
+            ThirdText = 24,
+            FourthText = 28
+        };
+
+        unsigned int mField0 : 4;
+        unsigned int mField1 : 5;
+        unsigned int mField2 : 7;
+        unsigned int mField3 : 2;
+        unsigned int mField4 : 1;
+        unsigned int mField5 : 4;
+        unsigned int mField6 : 2;
+        unsigned int mField7 : 4;
+        unsigned int mField8 : 2;
+        unsigned int mUnknownBits00 : 1; // Bits outside the modeled integer fields.
+        unsigned int mField9 : 2;
+        unsigned int mField10 : 2;
+        unsigned int mField11 : 2;
+        unsigned int mField12 : 2;
+        unsigned int mField13 : 2;
+        unsigned int mField14 : 2;
+        unsigned int mField15 : 2;
+        unsigned int mField16 : 2;
+        unsigned int mField17 : 2;
+        unsigned int mField18 : 2;
+        unsigned int mField19 : 2;
+        unsigned int mField20 : 2;
+        unsigned int mField21 : 2;
+        unsigned int mField22 : 2;
+        unsigned int mField23 : 2;
+        unsigned int mField24 : 2;
+        unsigned int mField25 : 2;
+        unsigned int mField26 : 2;
+        unsigned int mField27 : 2;
+        unsigned int mField28 : 2;
+        unsigned int mField29 : 2;
+        unsigned int mField30 : 2;
+        unsigned int mField31 : 2;
+        unsigned int mField32 : 2;
+        unsigned int mField33 : 2;
+        unsigned int mField34 : 2;
+        unsigned int mField35 : 2;
+        unsigned int mField36 : 2;
+        unsigned int mField37 : 2;
+        unsigned int mField38 : 2;
+        unsigned int mField39 : 2;
+        unsigned int mField40 : 2;
+        unsigned int mField41 : 2;
+        unsigned int mField42 : 2;
+        unsigned int mField43 : 2;
+        unsigned int mField44 : 2;
+        unsigned int mField45 : 2;
+        unsigned int mField46 : 2;
+        unsigned int mField47 : 2;
+        unsigned int mField48 : 2;
+        unsigned int mField49 : 2;
+        unsigned int mField50 : 2;
+        unsigned int mField51 : 2;
+        unsigned int mField52 : 2;
+        unsigned int mField53 : 2;
+        unsigned int mField54 : 3;
+        unsigned int mField55 : 3;
+        char mText[43];
+        char mUnknown3B; // The last byte is outside the observed string storage.
     };
     Row* mRows;
 };
