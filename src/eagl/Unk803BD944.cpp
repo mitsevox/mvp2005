@@ -183,6 +183,381 @@ bool AttributeBlock::GetAttribute(AttributeId id, void*& value) const {
     return false;
 }
 
+// The base player has no animated bone selection to report.
+bool FnAnim::GetAnimatedBones(BoneMask*, int&, int&, int&) {
+    return false;
+}
+
+// The base player contributes no bones to a shared selection.
+bool FnAnim::GetAnimatedBonesAux(BoneMask*, int&, int&, int&) {
+    return false;
+}
+
+// Returns the first available phase track when scanning the child channels in reverse.
+PhaseChannel* FnCompoundChannel::GetPhaseChan() {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        PhaseChannel* phase = mChildren[i]->GetPhaseChan();
+        if (phase != 0) {
+            return phase;
+        }
+    }
+    return 0;
+}
+
+// Combines animated bone marks and bounds from the child channels.
+bool FnCompoundChannel::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->GetAnimatedBonesAux(mask, count, first, last);
+    }
+    return found;
+}
+
+// Rebinds the compound map and releases cached child players before their next use.
+void FnCompoundChannel::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+    if (mChildren != 0) {
+        for (int i = ((const CompoundChannel*)map)->mNumChildren - 1; i >= 0; --i) {
+            lbl_80626DD0->DeleteFnAnimAux(mChildren[i]);
+        }
+        lbl_80626DD0->FreeBlockAux(mChildren);
+    }
+    mChildren = 0;
+}
+
+// Starts a fresh bone selection before collecting the child tracks.
+bool FnCompoundChannel::GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last) {
+    mask->SetAll(false);
+    count = 0;
+    return GetAnimatedBonesAux(mask, count, first, last);
+}
+
+// Adds the fast quaternion track’s animated bones to the shared selection.
+bool FnDeltaQFast::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaQFast* channel = (const DeltaQFast*)mMap;
+    for (int i = channel->mNumBones - 1; i >= 0; --i) {
+        unsigned char bone = channel->mBones[i];
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the three-component delta channels.
+bool FnDeltaF3::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaF3* channel = (const DeltaF3*)mMap;
+    for (int i = channel->mNumBoneOffsets - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Adds the quaternion delta track’s animated bones to the shared selection.
+bool FnDeltaQ::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaQ* channel = (const DeltaQ*)mMap;
+    for (int i = channel->mNumBones - 1; i >= 0; --i) {
+        unsigned char bone = channel->mBones[i];
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the single-component delta channels.
+bool FnDeltaF1::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaF1* channel = (const DeltaF1*)mMap;
+    for (int i = channel->mNumBoneOffsets - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Adds the single-quaternion track’s animated bones to the shared selection.
+bool FnDeltaSingleQ::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaSingleQ* channel = (const DeltaSingleQ*)mMap;
+    for (int i = channel->mNumBones - 1; i >= 0; --i) {
+        unsigned char bone = channel->mBones[i];
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the interpolated delta channels.
+bool FnDeltaLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaPlaybackMap* channel = (const DeltaPlaybackMap*)mMap;
+    for (int i = channel->mData->mNumChannels - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the interpolated key channels.
+bool FnKeyLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const KeyDeltaMap* channel = (const KeyDeltaMap*)mMap;
+    for (int i = channel->mData->mNumChannels - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Dispatches events from every child track over the playback interval.
+bool FnCompoundChannel::EvalEvent(float previousTime, float time, EventHandler** handlers, void* data) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        previousTime *= (int)mFramesPerSecond;
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalEvent(previousTime, time, handlers, data);
+    }
+    return found;
+}
+
+// Collects scale, rotation and translation samples from all compound channels.
+bool FnCompoundChannel::EvalSQT(float time, float* pose, const BoneMask* mask) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalSQT(time, pose, mask);
+    }
+    return found;
+}
+
+// Collects palette-pose samples from all compound channels.
+bool FnCompoundChannel::EvalPose(float time, const PosePaletteBank* palette, float* pose) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalPose(time, palette, pose);
+    }
+    return found;
+}
+
+// Collects planar motion samples from the compound tracks.
+bool FnCompoundChannel::EvalVel2D(float time, float* velocity) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalVel2D(time, velocity);
+    }
+    return found;
+}
+
+// Collects keyed state samples with the compound track’s playback timing.
+bool FnCompoundChannel::EvalState(float time, State* state) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalState(time, state);
+    }
+    return found;
+}
+
+// Samples every child track over the compound playback interval.
+void FnCompoundChannel::Eval(float previousTime, float time, float* values) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    if (mUseFPS) {
+        previousTime *= (int)mFramesPerSecond;
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        mChildren[i]->Eval(previousTime, time, values);
+    }
+}
+
+// Returns the first matching child time in the caller’s playback units.
+bool FnCompoundChannel::FindTime(const StateTest& test, float time, float& match) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        if (mChildren[i]->FindTime(test, time, match)) {
+            if (mUseFPS) {
+                match /= (int)mFramesPerSecond;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// Combines phase samples from the compound children.
+bool FnCompoundChannel::EvalPhase(float time, PhaseValue& phase) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mUseFPS) {
+        time *= (int)mFramesPerSecond;
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->EvalPhase(time, phase);
+    }
+    return found;
+}
+
 // A base channel has no sample components.
 int FnAnim::GetDimension() const {
     return 0;
@@ -481,6 +856,214 @@ void FnRunBlender::Eval(float, float time, float* values) {
 // Samples the complete blended turn pose at the interval endpoint.
 void FnTurnBlender::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
+}
+
+// Releases event blender memory through the current EAGL allocator.
+void FnEventBlender::operator delete(void* pointer, unsigned int size) {
+    EAGLInternal::EAGLFree(pointer, size);
+}
+
+// Releases raw pose player memory through the current EAGL allocator.
+void FnRawPoseChannel::operator delete(void* pointer, unsigned int size) {
+    EAGLInternal::EAGLFree(pointer, size);
+}
+
+// Counts root-motion cycles outside the active range of the run blend.
+int FnRunBlender::CountCycles(float time, float start, float end) const {
+    float duration = end - start;
+    if (time < start) {
+        time = start - time;
+        return (int)(time / duration);
+    }
+    if (time >= end) {
+        time -= end;
+        return (int)(time / duration) + 1;
+    }
+    return 0;
+}
+
+// Run blends leave the caller's phase value unchanged.
+bool FnRunBlender::EvalPhase(float, PhaseValue&) {
+    return false;
+}
+
+// Exposes the blended cycle duration for normalizing turn inputs.
+float FnRunBlender::GetCycleDuration() const {
+    return mCycleDuration;
+}
+
+// Samples the root rotation at the start of the run blend.
+void FnRunBlender::ComputeStartRootQ(COORD4& root) const {
+    ComputeRootQ(0.0f, 0.0f, root);
+}
+
+// Turn blends leave the caller's phase value unchanged.
+bool FnTurnBlender::EvalPhase(float, PhaseValue&) {
+    return false;
+}
+
+// Counts root-motion cycles outside the active range of the turn blend.
+int FnTurnBlender::CountCycles(float time, float start, float end) const {
+    float duration = end - start;
+    if (time < start) {
+        time = start - time;
+        return (int)(time / duration);
+    }
+    if (time >= end) {
+        time -= end;
+        return (int)(time / duration) + 1;
+    }
+    return 0;
+}
+
+// Starts a quaternion track's bone scan with an empty selection.
+bool FnStatelessQ::GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last) {
+    mask->SetAll(false);
+    count = 0;
+    return GetAnimatedBonesAux(mask, count, first, last);
+}
+
+// Adds quaternion tracks' bones to the selection, then includes its position track.
+bool FnStatelessQ::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const StatelessQ* channel = (const StatelessQ*)mMap;
+    for (int i = channel->mNumBones - 1; i >= 0; --i) {
+        int bone = channel->mBoneIndices[i];
+        if (!mask->IsBoneSet(bone)) {
+            if (count == 0) {
+                first = bone;
+                last = bone;
+            } else {
+                if (bone < first) {
+                    first = bone;
+                }
+                if (bone > last) {
+                    last = bone;
+                }
+            }
+            ++count;
+            mask->SetBone(bone, true);
+        }
+    }
+    if (channel->mPositionTrack != 0) {
+        return channel->mPositionTrack->GetAnimatedBonesAux(mask, count, first, last);
+    }
+    return true;
+}
+
+// Starts a three-component track's bone scan with an empty selection.
+bool FnStatelessF3::GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last) {
+    mask->SetAll(false);
+    count = 0;
+    return GetAnimatedBonesAux(mask, count, first, last);
+}
+
+// Counts and marks the bones selected by the position track's component offsets.
+bool FnStatelessF3::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const StatelessF3* channel = (const StatelessF3*)mMap;
+    for (int i = channel->mNumComponents - 1; i >= 0; --i) {
+        int bone = channel->mComponentOffsets[i] / sizeof(COORD3);
+        if (!mask->IsBoneSet(bone)) {
+            if (count == 0) {
+                first = bone;
+                last = bone;
+            } else {
+                if (bone < first) {
+                    first = bone;
+                }
+                if (bone > last) {
+                    last = bone;
+                }
+            }
+            ++count;
+            mask->SetBone(bone, true);
+        }
+    }
+    return true;
+}
+
+// The last indexed frame determines the duration of a sparse channel.
+bool FnDeltaQ::GetLength(float& length) const {
+    const DeltaQ* channel = (const DeltaQ*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = frames;
+    return true;
+}
+
+// The last indexed frame determines the duration of a sparse channel.
+bool FnDeltaSingleQ::GetLength(float& length) const {
+    const DeltaSingleQ* channel = (const DeltaSingleQ*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = frames;
+    return true;
+}
+
+// The last indexed frame determines the duration of a sparse channel.
+bool FnDeltaF3::GetLength(float& length) const {
+    const DeltaF3* channel = (const DeltaF3*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = (unsigned short)frames;
+    return true;
+}
+
+// The last indexed frame determines the duration of a sparse channel.
+bool FnDeltaF1::GetLength(float& length) const {
+    const DeltaF1* channel = (const DeltaF1*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = (unsigned short)frames;
+    return true;
+}
+
+// Reports the loaded delta track duration in frames.
+bool FnDeltaChan::GetLength(float& length) const {
+    length = ((const DeltaPlaybackMap*)mMap)->mNumFrames;
+    return true;
+}
+
+// Samples the full delta pose at the end of the interval.
+void FnDeltaQ::Eval(float, float time, float* values) {
+    EvalSQTMasked(time, 0, values);
+}
+
+// Samples the full delta pose at the end of the interval.
+void FnDeltaSingleQ::Eval(float, float time, float* values) {
+    EvalSQTMasked(time, 0, values);
+}
+
+// Ends raw pose playback; deleting the player releases its own storage.
+FnRawPoseChannel::~FnRawPoseChannel() {
+}
+
+// Starts quaternion sampling at the first key of an unbound track.
+FnStatelessQ::FnStatelessQ() {
+    mKind = AnimTypeId::StatelessQuaternion;
+    mKeyIndex = 0;
+}
+
+// Ends quaternion playback; deleting the player releases its own storage.
+FnStatelessQ::~FnStatelessQ() {
+}
+
+// Identifies an unbound three-component player for the animation pool.
+FnStatelessF3::FnStatelessF3() {
+    mKind = AnimTypeId::StatelessThreeComponent;
+}
+
+// Ends position playback; deleting the player releases its own storage.
+FnStatelessF3::~FnStatelessF3() {
+}
+
+// Starts palette pose sampling with the first key selected.
+FnPoseAnim::FnPoseAnim() {
+    mKind = AnimTypeId::PalettePose;
+    mKeyIndex = 0;
 }
 
 } // namespace EAGLAnim
