@@ -44,5 +44,6 @@ struct ArchiveMemoryClass {
 
 extern "C" ArchiveMemoryClass* GetArchiveMemoryClass();
 extern "C" int GetArchiveMemoryClassId(const ArchiveMemoryClass* holder);
+extern "C" int PollPlatformResetAndDrive(int, int);
 
 #endif
