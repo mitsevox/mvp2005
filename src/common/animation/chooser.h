@@ -181,6 +181,7 @@ bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode16To19(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode14Or19(cPlayer* player, cChooseTarget* target);
+extern "C" bool fn_8026DC5C(cPlayer* player, cChooseTarget* target);
 
 // A stick value from 0 to 8 for a controller slot. The linear chooser passes selector 0.
 int Unk8026D184(int slot, int selector);

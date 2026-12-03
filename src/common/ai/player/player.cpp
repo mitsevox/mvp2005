@@ -1341,6 +1341,24 @@ int cPlayer::Unk80256BA0()
     return lbl_8061EC9C[0];
 }
 
+// Applies the position supplied by the chooser through the scene object.
+void cPlayer::SetChooserPosition(const COORD3& position)
+{
+    SetPosition(position);
+}
+
+// Supplies the chooser with the transform of the player in the scene.
+const EAGL::Transform* cPlayer::GetChooserTransform()
+{
+    return GetCachedTransform();
+}
+
+// Supplies the chooser with the separate pose transform.
+const EAGL::Transform* cPlayer::GetPoseTransform()
+{
+    return GetPose()->GetCachedTransform();
+}
+
 // Supplies the first of the actor's auxiliary animation vectors.
 COORD3 cPlayer::GetAnimVector320()
 {

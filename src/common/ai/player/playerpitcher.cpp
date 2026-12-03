@@ -210,6 +210,30 @@ float cPlayerRatings::Unk80254128(int category, int group)
     return fn_80098CC4(team, category, (unsigned char)player->mByte70C, group);
 }
 
+// Copies the requested part of the player's name from the roster entry.
+char* cPlayerRatings::CopyRosterName(int part, char* output)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return fn_8008D738(&team->mBatterRecords, part, (unsigned char)player->mByte70C, output);
+}
+
+// Reads the selected floating-point value from the batter roster collection.
+float cPlayerRatings::GetBatterRecordFloat(int category)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return fn_8008D7B8(&team->mBatterRecords, category, (unsigned char)player->mByte70C);
+}
+
+// Reads the selected floating-point value from the pitcher roster collection.
+float cPlayerRatings::GetPitcherRecordFloat(int category)
+{
+    cPlayer* player = mPlayer;
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return fn_80089E48(&team->mPitcherRecords, category, (unsigned char)player->mByte70C);
+}
+
 void cPlayerPart58C::Reset()
 {
     mFloat14 = 0.0f;

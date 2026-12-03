@@ -6,6 +6,7 @@
 #include "common/ai/player/player.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
 #include <math.h>
 #include <stdlib.h>
@@ -44,7 +45,17 @@ float cScene::RandomizeClampedValue(float value, float scale)
 }
 
 // The shared input latches hold one full word per action.
-extern int lbl_8068BF34[];
+extern int lbl_8068BF34[265];
+
+// Clears the scene's shared control latches before the next input sample.
+void cScene::ClearLatchedControls()
+{
+    MEM_fill(lbl_8068BF34, 0, sizeof(lbl_8068BF34));
+    lbl_8068BF34[0xC4] = 0;
+    lbl_8068BF34[0xC7] = 0;
+    lbl_8068BF34[0xC5] = 0;
+    lbl_8068BF34[0xC6] = 0;
+}
 
 // The shared latch has no per-controller selection at this read.
 int cScene::GetLatchedControl(int, int action)

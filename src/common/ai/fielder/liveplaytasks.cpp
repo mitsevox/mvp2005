@@ -11,7 +11,6 @@
 extern "C" void fn_802123D4(cFielderAIPrivate* fielder, int clearCoverage, int option);
 extern "C" void fn_80212550(cFielderAIPrivate* fielder, const COORD3* point,
                              int taskMode, int taskOption, float first, float second);
-extern "C" bool fn_80215E6C(cFielderAIPrivate* fielder, cPlayer* player);
 extern "C" bool fn_80215E94(cFielderAIPrivate* fielder, const cPlayer* player, const COORD3* point, int wide);
 extern "C" void fn_8021C24C(cFielderAIPrivate* fielder, cPlayer* player);
 extern "C" void fn_8021D5D4(cFielderAIPrivate* fielder, int slot, FielderTaskRecord* record);
@@ -433,10 +432,16 @@ void cFielderAIPrivate::QueueRightFieldBackup(int taskMode, int taskOption)
     fn_80214F1C(this, 1, 2, -1.0f);
 }
 
+// Queries the current animation for the range used by the close-fielding check.
+bool cFielderAIPrivate::UsesWideFieldingRange(cPlayer* player)
+{
+    return fn_8026DC5C(player, 0);
+}
+
 // Replaces the planned task with a close-range choice if the target is within reach.
 void cFielderAIPrivate::ChooseCloseFieldingTask(cPlayer* player, const COORD3* target, int* taskCode)
 {
-    int wide = fn_80215E6C(this, player);
+    int wide = UsesWideFieldingRange(player);
     COORD3 point = *target;
     if (fn_80215E94(this, player, &point, wide) == 1)
         *taskCode = wide == 1 ? 11 : 10;

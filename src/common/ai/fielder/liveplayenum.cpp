@@ -10,6 +10,19 @@ extern "C" void fn_80205A5C(FielderPlaySelection* selection, int mode);
 extern "C" int fn_80254BEC(cPlayerPart58C& runner);
 extern "C" int fn_802110F8(FielderPlaySelection* selection, int mode, cPlayer* runner, int base);
 
+// Returns the saved slot in the first qualifying entry, starting at the highest index.
+int FielderPlaySelection::FindQualifyingSavedRunner()
+{
+    for (int slot = 12; slot >= 9; --slot) {
+        SavedRunnerRecord* runner = mPlay->mRunnerSelection.GetSavedRunner(slot);
+        if (runner->mKind == 2 && runner->mUnk14 == 1 && runner->mUnkC == 1 &&
+            runner->mUnk8 < 14400.0f) {
+            return runner->mSlot;
+        }
+    }
+    return -1;
+}
+
 // The highest-numbered runner slot with an eligible player, or -1 when there is none.
 int FielderPlaySelection::FindLastEligibleRunnerSlot()
 {

@@ -8,6 +8,7 @@ class cPlayer;
 // has been identified. The type name follows the observed selection calls.
 class FielderPlaySelection {
 public:
+    int FindQualifyingSavedRunner();
     int FindLastEligibleRunnerSlot();
     int ChooseMode3Action();
     int ChooseMode4Action();

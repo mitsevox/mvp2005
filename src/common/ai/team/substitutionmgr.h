@@ -19,6 +19,7 @@ public:
     void UpdateForPlay();
     cPlayer* ChooseOtherPlayer(cPlayer* recommended, cPlayer* first, cPlayer* second);
     int GetScheduledInningsRemaining();
+    int IsAtOrBelowLimit(int value, int limit);
     int GetFieldingSide();
     unsigned char GetOuts();
 
@@ -31,6 +32,18 @@ protected:
     bool CanPlayPosition(cPlayer* player, int position);
     bool CanPlayPrimaryPosition(cPlayer* player, int position);
     int GetAdjustedInningsRemaining(int side, int endOfHalf);
+    int IsAboveLimit(int value, int limit);
+    int IsAtOrAboveLimit(int value, int limit);
+    int IsBelowLimit(int value, int limit);
+    int IsEqual(int value, int other);
+    int IsWithinLimits(int lower, int upper, int value);
+    int IsWithinMaximum(int maximum, int value);
+    int IsWithinMinimum(int minimum, int value);
+    int IsNonNegative(int value);
+    int IsNonPositive(int value);
+    int IsZero(int value);
+    int IsPositive(int value);
+    int IsNegative(int value);
     cPlayer* GetPendingLineupPlayer(int side, int slot);
     void SetPendingLineupPlayer(int side, int slot, cPlayer* player, bool requestPitcherChange);
     int FindPendingLineupSlot(cPlayer* player);

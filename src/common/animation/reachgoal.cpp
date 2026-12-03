@@ -5,7 +5,6 @@
 #include "common/animation/chooser.h"
 #include "common/ai/physics/ball.h"
 
-extern "C" bool fn_8026DC5C(cPlayer* player, cChooseTarget* target);
 extern "C" cScene* GetMovementRequestScene(cMovementRequest* request);
 extern "C" unsigned int lbl_806242B4;
 

@@ -445,6 +445,9 @@ public:
     // signature animation set's id).
     int Get(int attribute);
     float GetNormalized(int attribute);
+    char* CopyRosterName(int part, char* output);
+    float GetBatterRecordFloat(int category);
+    float GetPitcherRecordFloat(int category);
 
     int Unk80253DB0(int category, int split);
     int Unk80253DF4(int category, int split);
@@ -979,6 +982,7 @@ public:
     bool Unk8024D4C0();
     float GetThrowRatingScale();
     int GetThrowRatingBand(float rating);
+    float GetRatingBandValue(int band, int selector);
     bool Unk8024E194(int);
     bool Unk8024E1B8(int);
     // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
@@ -1033,6 +1037,9 @@ public:
     int GetTrajectoryNodeIndex();
     int GetLeftConstraintNodeIndex();
     int Unk80256BA0();
+    void SetChooserPosition(const COORD3& position);
+    const EAGL::Transform* GetChooserTransform();
+    const EAGL::Transform* GetPoseTransform();
     const COORD3& GetModelPosition() const;
     const COORD3& GetModelScale() const;
     float GetModelScaleFactor() const;
@@ -1210,5 +1217,8 @@ private:
 
 // The cache Init clears each player from.
 extern cChooseCache gChooseCache;
+
+extern "C" float fn_80248488(cPlayer* player, const COORD3* point, const COORD3* facingPoint,
+                            int mode, int movementAllowance, int option, const float* facingAngle);
 
 #endif
