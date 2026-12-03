@@ -1,11 +1,11 @@
 #ifndef ACTIONGOAL2_H
 #define ACTIONGOAL2_H
 
-#include "realcore/realmath.h"
+#include "common/animation/movementgoal.h"
 
 // The goal payload selected by action kind 2. In progress: the original type name
 // is unresolved, and only the fields used by the setup and comparison are modeled.
-class cActionGoalUnk2 {
+class cActionGoalUnk2 : public cMovementRequest {
 public:
     void SetActionKey(unsigned int key);
     bool HasSameActionKey(const cActionGoalUnk2& other);
@@ -14,8 +14,6 @@ public:
     void Unk80287E0C(int value, const COORD3& point);
 
 private:
-    int mUnk00;           // 0x00: state cleared when the action is prepared
-    char mPad04[0x44];    // 0x04: shared goal state not used by these routines
     unsigned int mKey;   // 0x48: key used to identify equivalent action requests
     int mUnk4C;           // 0x4C: -1 when the goal is prepared
     int mUnk50;           // 0x50: value supplied by fielding setup, initially -1
@@ -23,5 +21,8 @@ private:
     int mHasPoint;        // 0x60: records whether a point has been supplied
     int mUnk64;           // 0x64: state cleared when the action is prepared
 };
+
+// Sets the kind-2 goal's animation key and returns the updated goal.
+extern "C" cActionGoalUnk2* fn_80287DB8(cActionGoalUnk2* goal, unsigned int key);
 
 #endif

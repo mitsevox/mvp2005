@@ -553,6 +553,9 @@ public:
     char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
 };
 
+// Initializes the pooled action's common movement and selected goal.
+extern "C" void fn_8027C728(cPlayerAction* action);
+
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
 class cLibNode {
 public:

@@ -11,6 +11,7 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/umpire/umpireai.h"
+#include "common/animation/actiongoal2.h"
 #include "common/animation/catchgoal.h"
 
 #include <string.h>
@@ -24,6 +25,76 @@ void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* 
 void fn_8035E604(cRunnerBaseCache* cache);
 void fn_8035E704(cRunnerCommands* commands, int slot);
 extern const COORD3 lbl_805DBA34;
+extern COORD3 lbl_8068CDC0;
+extern COORD3 lbl_8068CDD8;
+extern COORD3 lbl_8068CDF0;
+extern COORD3 lbl_8068CE14;
+}
+
+// Chooses the movement direction for the runner's current destination base.
+extern "C" void ConfigureRunnerBaseDirection(cActionGoalUnk2* goal, cPlayer* runner)
+{
+    COORD3 direction = gZeroCoord3;
+    switch (runner->mTargetBase) {
+    case 0:
+        direction = lbl_8068CE14;
+        break;
+    case 1:
+        direction = lbl_8068CDD8;
+        break;
+    case 2:
+        direction = lbl_8068CDC0;
+        break;
+    default:
+        direction = lbl_8068CDF0;
+        break;
+    }
+    fn_80287DB8(goal, 11)->mUnk38 = 3;
+    fn_8027A898(goal, direction);
+}
+
+// An idle command leaves the runner's current action alone.
+extern "C" cPlayerAction* NoRunnerCommandAction(cScene*, cPlayer*, cRunnerCommand*)
+{
+    return 0;
+}
+
+// Takes a single runner action for the command that selects animation key 10.
+extern "C" cPlayerAction* CreateRunnerActionWithKey10(cScene*, cPlayer* runner, cRunnerCommand* command)
+{
+    cPlayerAction* action = runner->TakePooledActions(1);
+    action->mKind = 2;
+    fn_8027C728(action);
+    fn_80287DB8((cActionGoalUnk2*)action->mPayload, 10);
+    command->mUnk34 = 0;
+    return action;
+}
+
+// Takes a single action to follow the runner's destination base.
+extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cScene*, cPlayer* runner,
+                                                          cRunnerCommand* command)
+{
+    cPlayerAction* action = runner->TakePooledActions(1);
+    action->mKind = 2;
+    fn_8027C728(action);
+    ConfigureRunnerBaseDirection((cActionGoalUnk2*)action->mPayload, runner);
+    command->mUnk34 = 2;
+    return action;
+}
+
+// Keeps the current approach unless there is already an eligible action to follow.
+extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* runner,
+                                                              cRunnerCommand* command)
+{
+    cPlayerAction* action = 0;
+    if (runner->mActions && !IsAnimationCode3_4_7Or16(runner, 0)) {
+        action = runner->TakePooledActions(1);
+        action->mKind = 2;
+        fn_8027C728(action);
+        ConfigureRunnerBaseDirection((cActionGoalUnk2*)action->mPayload, runner);
+        command->mUnk34 = 2;
+    }
+    return action;
 }
 
 // Releases the private runner state, including the tracked attributes and steal records.
