@@ -112,6 +112,22 @@ int CountConnectedControllers() {
     return count;
 }
 
+// Returns the slot's connection status and can request a fresh hardware check.
+int CheckControllerAvailable(int slot, int checkMode) {
+    int available = 0;
+    if (slot != -1) {
+        cPadInput* pad = GetControllerDevice(MapControllerSlot(slot));
+        if (pad->mConnectionCheckDisabled == 0) {
+            if (checkMode) {
+                available = pad->CheckConnection();
+            } else {
+                available = pad->IsConnected();
+            }
+        }
+    }
+    return available;
+}
+
 // Tests a nonzero enabled control value. A slot of -1 has no input.
 int IsControllerControlActive(int slot, int control) {
     if (slot != -1) {
