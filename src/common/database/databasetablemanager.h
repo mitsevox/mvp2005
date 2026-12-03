@@ -3,6 +3,8 @@
 
 class cDatabaseIndex;
 class cHashTable;
+struct DatabaseStoredRow;
+struct DatabaseStoredRows;
 
 // In progress. Only the descriptor prefix is used by these queries.
 struct DatabaseTableDescriptor {
@@ -28,6 +30,15 @@ public:
     bool HasAuxiliaryKey(unsigned int key) const;
     bool HasExtendedKey(unsigned int key) const;
     int FindExtendedRowOrDefault(unsigned int key) const;
+    void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
+    void SetRowLabel(unsigned int row, const unsigned short* text);
+    DatabaseStoredRow* GetRow(unsigned int row) const;
+    void SetRowWord(unsigned int row, int field, unsigned int value);
+    unsigned int GetRowColumn(unsigned int row, int field) const;
+    unsigned int GetRowWord(unsigned int row, int field) const;
+    void UpdateRowColumn(unsigned int row, int field, unsigned int value);
+    void AccumulateRowCounters(unsigned int row, unsigned int amount);
+    int SetRowStatusFlag(unsigned int row, int field);
 
 private:
     unsigned int CountTable0Rows() const;
@@ -43,7 +54,9 @@ private:
     unsigned int GetTable3RowKey(int row) const;
     unsigned int GetTable4RowKey(int row) const;
 
-    char mUnknown000[0x6C]; // Unresolved leading fields.
+    char mUnknown000[8]; // Unresolved leading fields before the row storage pointer.
+    DatabaseStoredRows* mRows;
+    char mUnknown00C[0x60]; // Unresolved fields before the first counted table.
     DatabaseTableDescriptor mTable0;
     char mUnknown078[0x14]; // Unresolved descriptor state.
     DatabaseTableDescriptor mManagerTable;

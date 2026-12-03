@@ -924,7 +924,7 @@ extern "C" void ReleaseResourcePoller()
     }
 }
 
-// Records the elapsed interval, treating the first scene sample as a zero interval.
+// Records zero while the previous scene time is negative, otherwise the elapsed time.
 void UpdateResourcePollerTime(ResourcePoller* poller)
 {
     float time = fn_801A0744(poller->scene);

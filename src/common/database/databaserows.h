@@ -19,22 +19,4 @@ struct DatabaseStoredRows {
     }
 };
 
-// In progress. The table's storage pointer is at +0x08.
-class cDatabaseRowTable {
-public:
-    void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
-    void SetRowLabel(unsigned int row, const unsigned short* text);
-    DatabaseStoredRow* GetRow(unsigned int row) const;
-    void SetRowWord(unsigned int row, int field, unsigned int value);
-    unsigned int GetRowColumn(unsigned int row, int field) const;
-    unsigned int GetRowWord(unsigned int row, int field) const;
-    void UpdateRowColumn(unsigned int row, int field, unsigned int value);
-    void AccumulateRowCounters(unsigned int row, unsigned int amount);
-    int SetRowStatusFlag(unsigned int row, int field);
-
-private:
-    char mUnknown00[8]; // Unresolved leading fields.
-    DatabaseStoredRows* mRows;
-};
-
 #endif
