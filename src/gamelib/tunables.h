@@ -101,6 +101,7 @@ public:
 
 private:
     class Table;
+    friend cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash, Table* table);
     // Reads and parses one table, using the archive when one is open.
     int LoadTable(const char* name, Table*& table, int capacity);
     void CloseArchive();

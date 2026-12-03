@@ -154,6 +154,58 @@ int PrepareTuningMembers(unsigned int typeId)
     return 1;
 }
 
+// Writes a comma-separated list of the registered types that expose a selection name.
+void ListSelectableTuningTypes(char* destination, int* remaining)
+{
+    int first = 1;
+    for (int index = 0; index < lbl_80624250; ++index) {
+        if (lbl_806E9684[index]->Slot10()) {
+            if (!first) {
+                *destination++ = ',';
+                --*remaining;
+            } else {
+                first = 0;
+            }
+            int length = strlen(lbl_806E9684[index]->GetName());
+            strncpy(destination, lbl_806E9684[index]->GetName(), length);
+            destination += length;
+            *remaining -= length;
+        }
+    }
+    *destination = '\0';
+}
+
+// Reuses a named record when present, or creates one from its registered type.
+cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash,
+                                   cTunablesList::Table* table)
+{
+    cTunables* result = 0;
+    if (PrepareTuningMembers(typeId)) {
+        int index = 0;
+        int found = 0;
+        int registered = LookupTuningType(typeId);
+        if (registered != -1) {
+            if (lbl_806E9684[registered]) {
+                lbl_806E9684[registered]->Slot6();
+            }
+            cTunables* current = table->Find(typeId, nameHash);
+            if (current) {
+                result = current;
+                found = 1;
+            }
+        }
+        while (!found && index != lbl_80624250) {
+            cTunables* record = lbl_806E9684[index];
+            if (record && typeId == record->GetTypeId()) {
+                found = 1;
+                result = lbl_806E9684[index]->Create();
+            }
+            ++index;
+        }
+    }
+    return result;
+}
+
 // Resolves a registered member name within the requested type's workspace.
 int FindTuningMemberIndex(unsigned int typeId, const char* name)
 {
@@ -864,9 +916,6 @@ extern const char lbl_806059D0[], lbl_806059D8[], lbl_806059E0[], lbl_806059E8[]
 extern const char lbl_806059EC[], lbl_806059F0[], lbl_806059FC[];
 extern const char lbl_80605A04[], lbl_80605A0C[];
 
-// Writes the names of registered animation-event types to the caller's text buffer.
-extern "C" void fn_8037BB0C(char* text, int* remaining);
-
 // Returns the tuning record for the event stored at this index.
 cAnimationEvent* cAnimationEventList::GetEvent(int index)
 {
@@ -909,7 +958,7 @@ void cAnimInfo::Register()
     AddFloat(lbl_806059F0, &mPlayback.mDataRate, lbl_806059FC, 0);
     char tags[2000];
     int remaining = sizeof(tags);
-    fn_8037BB0C(tags, &remaining);
+    ListSelectableTuningTypes(tags, &remaining);
     AddParsable(lbl_80605A04, lbl_80605A0C, &mEvents, tags);
 }
 
