@@ -1101,11 +1101,11 @@ bool cRunnerFieldContext::HasRunnerPastSlotBase() {
     return advanced;
 }
 
-// Tests horizontal distance against the range around the reference point.
+// Tests whether the ball's horizontal position is in range of the fielding reference point.
 bool cRunnerFieldContext::Unk8026774C(const COORD3& position, float distance) {
-    float dz = position.z - lbl_805DBA34.z;
-    float dx = position.x - lbl_805DBA34.x;
-    return dx * dx + dz * dz < distance * (distance * 144.0f);
+    return (position.x - lbl_805DBA34.x) * (position.x - lbl_805DBA34.x) +
+           (position.z - lbl_805DBA34.z) * (position.z - lbl_805DBA34.z) <
+           (distance * 144.0f) * distance;
 }
 
 // Scales the runner's speed for the field estimate, using the default for a missing runner.
