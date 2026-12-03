@@ -1,4 +1,7 @@
 #include "common/assetmanager/assetmanager.h"
+#include "eagl/model.h"
+#include "gamelib/gamelib.h"
+#include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/hlafile.h"
 #include "realcore/realfile/syncfile.h"
 
@@ -10,6 +13,9 @@ extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive,
 extern "C" void* fn_802B98AC(const char* path, int allocationFlags);
 extern "C" int MEM_free(void* allocation);
 extern "C" int MEM_totalunused(int memoryClass);
+extern "C" int MEMCLASS_purge(int memoryClass);
+extern "C" int MEMCLASS_remove(int memoryClass);
+extern "C" void DCStoreRange(void* address, unsigned int size);
 
 extern const char lbl_805E0004[];
 extern const char lbl_805E0E5C[];
@@ -298,6 +304,15 @@ int cResourceMemoryPools::GetUnusedBytes(int pool)
     return MEM_totalunused(mRegions[pool].mMemoryClass);
 }
 
+// Drop the arena's memory class and reset its usable capacity.
+void cResourceMemoryPools::RemoveRegion(Region& region)
+{
+    MEMCLASS_purge(region.mMemoryClass);
+    MEMCLASS_remove(region.mMemoryClass);
+    region.mMemoryClass = 0;
+    region.mUsableCapacity = 0;
+}
+
 extern cCollisionResource* lbl_8061EAF0;
 
 // Register the collision resource before the geometry is loaded.
@@ -325,12 +340,47 @@ cCollisionResource* GetCollisionResource()
 }
 
 extern "C" void fn_802C2314(cAssetTextureSet* set, const TextureSetSource* source);
-extern "C" void fn_802C23BC(cAssetTextureSet* set, int useAlternateBank);
+extern "C" void fn_802C2254(cAssetTextureSet* set);
+extern "C" void fn_802C2A20(cAssetTextureSet* set, const TextureSetSource* source, int useAlternateBank);
+
+extern const TextureSetClass lbl_805E1B82[12];
 
 // A texture slot is filled from a SHAPEFILE and used by SetTexture.
 SHAPE* cAssetTextureSet::GetTexture(int index)
 {
     return mTextures[index];
+}
+
+// Clear an existing archive before loading the dedicated fallback bank.
+void cAssetTextureSet::LoadFallback(int useAlternateBank)
+{
+    if (mArchive)
+        fn_802C2254(this);
+    fn_802C2A20(this, 0, useAlternateBank);
+}
+
+// Test mask 0x20 in the texture layer flags for this set's class.
+int cAssetTextureSet::HasClassFlag20()
+{
+    if (lbl_805E1B82[mProfileClass].mFlags & 0x20)
+        return 1;
+    return 0;
+}
+
+// Test mask 0x40 in the texture layer flags for this set's class.
+int cAssetTextureSet::HasClassFlag40()
+{
+    if (lbl_805E1B82[mProfileClass].mFlags & 0x40)
+        return 1;
+    return 0;
+}
+
+// Test mask 0x10 in the texture layer flags for this set's class.
+int cAssetTextureSet::HasClassFlag10()
+{
+    if (lbl_805E1B82[mProfileClass].mFlags & 0x10)
+        return 1;
+    return 0;
 }
 
 // Bind the supplied texture source to the first fixed set.
@@ -348,7 +398,7 @@ void cAssetTextureCache::BindSecondSet(const TextureSetSource* source)
 // Select the bank for the dedicated fallback texture set.
 void cAssetTextureCache::BindFallbackSet(int useAlternateBank)
 {
-    fn_802C23BC(&mSets[2], useAlternateBank);
+    mSets[2].LoadFallback(useAlternateBank);
 }
 
 // An unavailable override yields zero for this texture resource flag.
@@ -379,6 +429,52 @@ int cAssetTextureCache::GetUnkB4(int slot, int useOverride)
         result = mSets[1].mResourceFlagB4;
     }
     return result;
+}
+
+// Fill a named model slot from the indexed texture in the selected set.
+void cAssetTextureCache::SetModelTextureFromSet(EAGL::Model* model, cAssetTextureSet* set,
+                                               const char* textureName, int index)
+{
+    SHAPE* shape = set->GetTexture(index);
+    model->SetTexture(textureName, shape);
+}
+
+// Pack eight-bit color components into a sixteen-bit 5:6:5 value.
+unsigned int PackRGB565(unsigned int red, unsigned int green, unsigned int blue)
+{
+    return ((red & 0xF8) << 8) | ((green & 0xFC) << 3) | ((blue & 0xF8) >> 3);
+}
+
+// Expand the second block into heap storage and optionally return its byte count.
+void* cPackedAssetBuffer::UnpackSecond(cMemHeap* heap, int* size)
+{
+    const void* source = mSecondPackedBlock;
+    int unpackedSize = unpacksize(source);
+    char* destination = new (heap) char[unpackedSize];
+    unpack(source, destination);
+    if (size)
+        *size = unpackedSize;
+    return destination;
+}
+
+// Expand into caller storage and write it back for readers outside the CPU cache.
+void cPackedAssetBuffer::UnpackFirst(void* destination, int* size)
+{
+    const void* source = mFirstPackedBlock;
+    int unpackedSize = unpacksize(source);
+    unpack(source, destination);
+    DCStoreRange(destination, unpackedSize);
+    if (size)
+        *size = unpackedSize;
+}
+
+// A new packed record starts without any allocated blocks.
+cPackedAssetBuffer::cPackedAssetBuffer()
+{
+    mFirstPackedBlock = 0;
+    mSecondPackedBlock = 0;
+    mUnknown08 = 0;
+    mUnknown0C = 0;
 }
 
 // Release both owned allocations before this packed record can be reused.

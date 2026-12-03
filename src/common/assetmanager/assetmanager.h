@@ -3,8 +3,11 @@
 
 #include "gamelib/corelib/hashtable.h"
 
+namespace EAGL { class Model; }
 struct SHAPE;
+struct SHAPEFILE;
 struct HANDLE_def;
+class cMemHeap;
 class Geom;
 struct GeomFileHeader;
 struct TextureSetSource;
@@ -65,6 +68,7 @@ private:
         char mUnknown10[0x0C]; // Unknown trailing fields of the region.
     };
 
+    void RemoveRegion(Region& region);
     Region mRegions[2];
 };
 
@@ -79,17 +83,30 @@ private:
     GeomFileHeader* mGeometryFile;
 };
 
+// In progress. Each two-byte class record provides a texture layer flag byte.
+struct TextureSetClass {
+    unsigned char mFlags;
+    unsigned char mUnknown1; // Unmodeled companion byte.
+};
+
 // In progress. The indexed lookup and flag readers establish the typed fields.
 class cAssetTextureSet {
 public:
     SHAPE* GetTexture(int index);
+    void LoadFallback(int useAlternateBank);
+    int HasClassFlag20();
+    int HasClassFlag40();
+    int HasClassFlag10();
 
 private:
     friend class cAssetTextureCache;
 
-    char mUnknown00[8]; // Unknown texture-set prefix.
+    char mUnknown00[4]; // Unmodeled texture-set prefix.
+    SHAPEFILE* mArchive;
     SHAPE* mTextures[34];
-    char mUnknown90[0x24]; // Unknown state between the texture slots and flags.
+    char mUnknown90[0x1F]; // Unmodeled state before the profile's class byte.
+    unsigned char mProfileClass;
+    char mUnknownB0[4]; // Unmodeled word before the resource flags.
     int mResourceFlagB4;
     int mResourceFlagB8;
 };
@@ -100,6 +117,8 @@ public:
     void BindFirstSet(const TextureSetSource* source);
     void BindSecondSet(const TextureSetSource* source);
     void BindFallbackSet(int useAlternateBank);
+    void SetModelTextureFromSet(EAGL::Model* model, cAssetTextureSet* set,
+                                const char* textureName, int index);
     int GetUnkB8(int slot, int useOverride);
     int GetUnkB4(int slot, int useOverride);
 
@@ -111,7 +130,10 @@ private:
 // In progress. The record walk and release establish its stride and two pointers.
 class cPackedAssetBuffer {
 public:
+    cPackedAssetBuffer();
     void Release();
+    void* UnpackSecond(cMemHeap* heap, int* size);
+    void UnpackFirst(void* destination, int* size);
 
 private:
     void* mFirstPackedBlock;
