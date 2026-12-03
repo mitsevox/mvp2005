@@ -5,6 +5,17 @@
 #include "common/camera/handheldcamera.h"
 #include "common/spline.h"
 
+class cPresentationCamera;
+
+// The prefix read by the script presentation commands.
+class cPresentationView {
+public:
+    char mPad00[4];
+    int mVisible;                // 0x04 view visibility
+    char mPad08[0x34];
+    cPresentationCamera* mCamera; // 0x3C camera for this view
+};
+
 // A transition between two cameras. Its retail table is at 0x8065E8F0.
 class cBlendCameras : public cScriptCommand {
 public:

@@ -1,17 +1,7 @@
 #include "scriptpresentation.h"
 #include "scriptcommandcontext.h"
 
-class cPresentationCamera;
 class cPresentationTransition;
-
-// The prefix read by the script presentation commands.
-class cPresentationView {
-public:
-    char mPad00[4];
-    int mVisible;               // 0x04 view visibility
-    char mPad08[0x34];
-    cPresentationCamera* mCamera; // 0x3C camera for this view
-};
 
 extern const char* lbl_8061BE14;
 extern "C" void fn_802CF4B4(cCameraHandheldSettings*, cTunables*);
