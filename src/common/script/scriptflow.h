@@ -17,12 +17,12 @@ public:
 
     static cScript* Find(unsigned int name);
     cScriptTrackSequence* GetActorTrackSequence(int track);
-    int GetActorTrackEnabled(int track);
+    bool GetActorTrackEnabled(int track);
     int GetActorTrackSelector(int track);
 
 private:
     struct ActorTrack {
-        int mEnabled;
+        bool mEnabled;
         int mActorSelector;
         cScriptTrackSequence mSequence;
     };

@@ -40,7 +40,7 @@ cScriptTrackSequence* cScript::GetActorTrackSequence(int track)
 }
 
 // Provides the activation setting for an actor track.
-int cScript::GetActorTrackEnabled(int track)
+bool cScript::GetActorTrackEnabled(int track)
 {
     return mActorTracks[track].mEnabled;
 }
