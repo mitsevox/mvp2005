@@ -3447,3 +3447,90 @@ unsigned int DatabaseAuxiliaryGroupRowIndex::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
 }
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseLookupMainRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseLookupTailRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseExtendedByteRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Supplies the empty default in the caller's text output.
+char* DatabaseExtendedByteRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// This index has no writable text columns.
+void DatabaseExtendedByteRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Clears the four byte columns of an allocated extended row.
+void DatabaseExtendedByteRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseExtendedRow12Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Supplies the empty default in the caller's text output.
+char* DatabaseExtendedRow12Index::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// This index has no writable text columns.
+void DatabaseExtendedRow12Index::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseExtendedPackedRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Supplies the empty default in the caller's text output.
+char* DatabaseExtendedPackedRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// This index has no writable text columns.
+void DatabaseExtendedPackedRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseAuxiliaryTailRow16Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Supplies the empty default in the caller's text output.
+char* DatabaseAuxiliaryTailRow16Index::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// This index has no writable text columns.
+void DatabaseAuxiliaryTailRow16Index::WriteText(int, unsigned int, const char*, int)
+{
+}
