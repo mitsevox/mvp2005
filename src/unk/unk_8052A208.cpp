@@ -1153,6 +1153,49 @@ unsigned int DatabaseSecondaryPayloadRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// Clears the row payload while keeping its dispatch table.
+void DatabaseCompactRow::Clear()
+{
+    mWords[0] = 0;
+    mWords[1] = 0;
+    mWords[2] = 0;
+    MEM_clear(&mFlags, sizeof(mFlags));
+    MEM_clear(&mTiming, sizeof(mTiming));
+}
+
+// Transfers each payload word through the native cursor.
+void DatabaseCompactRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mWords[0], sizeof(mWords[0]));
+    transfer.TransferBytes(cursor, &mWords[1], sizeof(mWords[1]));
+    transfer.TransferBytes(cursor, &mWords[2], sizeof(mWords[2]));
+    transfer.TransferBytes(cursor, &mFlags, sizeof(mFlags));
+    transfer.TransferBytes(cursor, &mTiming, sizeof(mTiming));
+}
+
+// Stores a row's expiry threshold and sets its high flag.
+void DatabaseCompactRow::SetExpiry(unsigned short expiry)
+{
+    mTiming.mExpiry = expiry;
+    mFlags |= 0x80000000;
+}
+
+// Resets the store and the payload of every slot.
+void DatabaseCompactRows::Clear()
+{
+    mCount = 0;
+    for (unsigned int row = 0; row < 32; ++row)
+        mRows[row].Clear();
+}
+
+// Transfers the active count and all thirty-two fixed storage slots.
+void DatabaseCompactRows::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
+    for (unsigned int row = 0; row < 32; ++row)
+        mRows[row].Transfer(cursor, transfer);
+}
+
 // Returns the default upper bound for unexposed fields.
 int DatabaseTable1StorageIndex::GetFieldMaximum(int)
 {

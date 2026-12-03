@@ -5419,7 +5419,6 @@ extern "C" unsigned int fn_8059A490(const DatabaseLinkStore* store, unsigned int
 extern "C" unsigned int fn_8059A4FC(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
 extern "C" int fn_8052DEE8(DatabaseCompactRows* store, const DatabaseCompactRow* row);
 extern "C" void fn_8052DFDC(DatabaseCompactRows* store, unsigned int row);
-extern "C" void fn_8052DE9C(DatabaseCompactRows* store);
 
 // Writes the label and its accompanying word, returning the written index or -1.
 int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
@@ -5612,7 +5611,7 @@ DatabaseCompactRow* cDatabaseTableManager::GetCompactRow(unsigned int row) const
 // Clears the compact rows and resets their count.
 void cDatabaseTableManager::ClearCompactRows()
 {
-    fn_8052DE9C(mCompactRows);
+    mCompactRows->Clear();
 }
 
 extern "C" {
