@@ -197,6 +197,21 @@ int cDefStrategyMgr::CalculateOutfieldDepth() {
     return depth;
 }
 
+// Automatic strategy leaves the extreme shift disabled.
+int cDefStrategyMgr::ShouldUseExtremeShift() {
+    return 0;
+}
+
+// Automatic strategy leaves the explicit spray alignment disabled.
+int cDefStrategyMgr::ShouldUseSprayAlignment() {
+    return 0;
+}
+
+// Automatic strategy leaves the pull-hitter alignment disabled.
+int cDefStrategyMgr::ShouldUsePullHitterAlignment() {
+    return 0;
+}
+
 // Compare the live batter's adjustment with the high threshold for outfield depth.
 int cDefStrategyMgr::IsBatterAdjustmentHigh() {
     cPlayer* batter = GetOpposingBatter(2);

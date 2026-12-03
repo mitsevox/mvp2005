@@ -229,3 +229,6 @@ const char* cManagerArgumentTunables::GetName() {
 unsigned int cManagerArgumentTunables::GetTypeId() {
     return 0x575DF764;
 }
+
+// The argument tuning record needs no work in the inherited lookup callback.
+void cManagerArgumentTunables::Slot8() {}

@@ -138,15 +138,15 @@ private:
 class cAIEmotionState {
 public:
     void UpdatePeakTransientIntensity();
-    void OnEvent48();
+    void OnCalledBall();
     void OnLiveBallRuling();
     void OnRunnerRuling();
-    void OnEvent3A();
-    void OnEvent39();
-    void OnEvent42();
-    void OnEvent61();
-    void OnEvent34();
-    void OnEvent35();
+    void OnWalk();
+    void OnRunnerOut();
+    void OnBallHit();
+    void OnRunnerScores();
+    void OnEndOfHalfInning();
+    void OnEndOfInning();
     void OnPitcherWindup();
 
 private:

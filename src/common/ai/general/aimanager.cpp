@@ -217,8 +217,8 @@ void cAIEmotionState::UpdatePeakTransientIntensity()
         mPeakTransientIntensity = mTransientIntensity;
 }
 
-// Event 0x48 contributes a fresh intensity sample.
-void cAIEmotionState::OnEvent48()
+// A pitch called a ball contributes a fresh intensity sample.
+void cAIEmotionState::OnCalledBall()
 {
     UpdateIntensity();
 }
@@ -235,41 +235,41 @@ void cAIEmotionState::OnRunnerRuling()
     UpdateIntensity();
 }
 
-// Event 0x3A contributes a fresh intensity sample.
-void cAIEmotionState::OnEvent3A()
+// Resample intensity after the umpire awards a walk.
+void cAIEmotionState::OnWalk()
 {
     UpdateIntensity();
 }
 
-// Clear the latched event word when the game sends event 0x39.
-void cAIEmotionState::OnEvent39()
-{
-    mUnk48 = 0;
-    UpdateIntensity();
-}
-
-// Clear the same latch on event 0x42 before sampling intensity.
-void cAIEmotionState::OnEvent42()
+// A runner out clears the latched event before the next intensity sample.
+void cAIEmotionState::OnRunnerOut()
 {
     mUnk48 = 0;
     UpdateIntensity();
 }
 
-// Event 0x61 contributes a fresh intensity sample.
-void cAIEmotionState::OnEvent61()
+// Putting the ball in play clears the same latch before sampling intensity.
+void cAIEmotionState::OnBallHit()
+{
+    mUnk48 = 0;
+    UpdateIntensity();
+}
+
+// A run scored changes the situation used for the next intensity sample.
+void cAIEmotionState::OnRunnerScores()
 {
     UpdateIntensity();
 }
 
-// Latch event 0x34 before sampling the new situation.
-void cAIEmotionState::OnEvent34()
+// Latch the end of the half-inning before sampling the new situation.
+void cAIEmotionState::OnEndOfHalfInning()
 {
     mUnk48 = 1;
     UpdateIntensity();
 }
 
-// Sample intensity during the side change signaled by event 0x35.
-void cAIEmotionState::OnEvent35()
+// Sample intensity as the inning ends and the sides change.
+void cAIEmotionState::OnEndOfInning()
 {
     UpdateIntensity();
 }

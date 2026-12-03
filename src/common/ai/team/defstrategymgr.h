@@ -67,6 +67,9 @@ private:
     int CalculateOutfieldDepth();
     int IsBatterAdjustmentHigh();
     int IsBatterAdjustmentLow();
+    int ShouldUseExtremeShift();
+    int ShouldUseSprayAlignment();
+    int ShouldUsePullHitterAlignment();
     void DetectAlignmentChanges();
     void ClearBaseCoverageJobs();
     void ResetCoverageOverride();
