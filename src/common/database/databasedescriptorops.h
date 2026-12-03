@@ -101,6 +101,7 @@ public:
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;

@@ -2004,6 +2004,100 @@ int DatabaseAuxiliaryMainRowIndex::ReadInt(int field, unsigned int row)
     return value;
 }
 
+// Clamps the value to the selected packed field before writing an allocated row.
+void DatabaseAuxiliaryMainRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 14:
+        mRows[row].mField14 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 15:
+        mRows[row].mField15 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 16:
+        mRows[row].mField16 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 17:
+        mRows[row].mField17 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 18:
+        mRows[row].mField18 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 19:
+        mRows[row].mField19 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 20:
+        mRows[row].mField20 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 21:
+        mRows[row].mField21 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 22:
+        mRows[row].mField22 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 23:
+        mRows[row].mField23 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 24:
+        mRows[row].mField24 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 25:
+        mRows[row].mField25 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 26:
+        mRows[row].mField26 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 27:
+        mRows[row].mField27 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
 // Only field eight has a nonzero upper bound.
 int DatabaseAuxiliaryTailRowIndex::GetFieldMaximum(int field)
 {
