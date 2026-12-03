@@ -4,10 +4,18 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/general/aimanager.h"
+#include "common/ai/batter/batterai.h"
 #include "common/ai/bullpen/bullpenai.h"
+#include "common/ai/fielder/fielderai.h"
+#include "common/ai/runner/runnerai.h"
+#include "common/ai/team/defstrategymgr.h"
+#include "common/ai/umpire/umpireai.h"
+#include "common/animation/animationevent.h"
 
 extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
 extern "C" int fn_8017C6BC(cAIManager* manager);
+extern "C" void fn_801A1EDC(cScene* scene);
+extern "C" void fn_80258250(cRunnerAI* runner, int code);
 
 // Resets the pending play state and clears the field's bullpen pair during regular play.
 void cAIManager::ResetPlayEvents()
@@ -16,6 +24,51 @@ void cAIManager::ResetPlayEvents()
     mUnk8.Reset();
     if (mScene->mMode == 0)
         mBullpenAI->ClearFieldPairForPlay();
+}
+
+// Switches the fielders to their mode-seven assignments.
+void cAIManager::SetFieldingMode7()
+{
+    mFielderAI->EnterMode7();
+}
+
+// Clears coverage overrides before notifying each role that the pitcher has started the windup.
+void cAIManager::StartWindup()
+{
+    mUnk8.mUnk10 = 1;
+    mDefStrategy->ClearCoverageOverrideForPlay();
+    mUmpireAI->StartWindup();
+    mFielderAI->StartWindup();
+    mRunnerAI->StartWindup();
+    mUnk3A4->OnEvent8017B4F8();
+    fn_801A1EDC(mScene);
+}
+
+// Tells the role AIs why the play ended and latches the code-zero ending.
+void cAIManager::EndPlay(int code)
+{
+    mUmpireAI->SetPlayEndCode(code);
+    mFielderAI->EnterMode8UnlessRestricted(code);
+    fn_80258250(mRunnerAI, code);
+    mUnk3A4->OnEvent8017B658(code);
+    if (code == 0)
+        mUnk410 = 1;
+}
+
+// Starts the batter down the line and signals the scene after the role AIs are notified.
+void cAIManager::StartBatterRunning()
+{
+    mBatterRunning = 1;
+    mUmpireAI->OnBatterStartsRunning();
+    mFielderAI->Unk801DBC48();
+    mRunnerAI->StartBatterRunning();
+    fn_8037893C(&mScene->mSceneEventNode, 0x74, 0, 0, 0);
+}
+
+// Gives the fielders the runner-play event and both participants.
+void cAIManager::OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner)
+{
+    mFielderAI->OnRunnerPlayEvent(event, player, runner);
 }
 
 // Returns how many pitchers are assigned to warm up for the selected side.
@@ -59,6 +112,13 @@ void cAIManager::SetUpBullpenFieldPair()
 void cAIManager::NotifyBullpenBallEvent(cBallActor* ball)
 {
     mBullpenAI->OnBallEvent(ball);
+}
+
+// Clears assignments without a controller and rearms the pitch countdown.
+void cAIManager::ResetFieldingAndPitchCountdown()
+{
+    mFielderAI->ClearAssignmentsWithoutController();
+    mPitcherAI->RearmPitchCountdown();
 }
 
 // Records that the manager has called for the pitcher's flag to be cleared.

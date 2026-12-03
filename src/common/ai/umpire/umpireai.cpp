@@ -7,6 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
+#include "common/animation/animationevent.h"
 
 extern int gUmpireCall33Pending;
 extern int gUmpireCall34Pending;
@@ -301,6 +302,15 @@ void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
         call.mCallCode = callCode;
         call.mTime = time;
     }
+}
+
+// Records the live-ball ruling and signals the scene when the ball state is one.
+void cUmpireDecision::UseLiveBallRuling(cBallActor* ball) {
+    mBallRuling = 0;
+    mDecisionPhase = 1;
+    mPlayEndCode = 6;
+    if (ball->mUnk38C == 1)
+        fn_8037893C(&mScene->mSceneEventNode, 0x47, 0, 0, 0);
 }
 
 // Ends the play immediately when the umpire rules the ball dead.

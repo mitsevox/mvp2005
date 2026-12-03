@@ -147,7 +147,12 @@ struct cAIManagerUnk8 {
 class cAIManager : public cAIBase {
 public:
     int GetEventCode();
+    void SetFieldingMode7();
+    void StartWindup();
     void EndPlay(int code);
+    void StartBatterRunning();
+    void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
+    void ResetFieldingAndPitchCountdown();
     int GetWindupEvent();
     int GetBatterRunning();
     int GetPitchCountIndex();
@@ -179,7 +184,8 @@ public:
     cUmpireAI* mUmpireAI;       // 0x3BC the umpire AI built by the manager's constructor
     cOffStrategyMgr* mOffStrategy; // 0x3C0 the batting team's strategy
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
-    char mPad3C8[0x4C];         // 0x3C8 remaining layout through +0x413 unknown
+    char mPad3C8[0x48];         // 0x3C8 remaining layout through +0x40F unknown
+    int mUnk410;                // 0x410 set when play ends with code zero
     int mBatterRunning;         // 0x414 set when the runner AI starts the batter running
     int mUnk418;                // 0x418 set when the pitcher's +0x18 flag is cleared
 };
