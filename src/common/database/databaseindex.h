@@ -12,6 +12,7 @@ public:
     virtual int GetMode() const = 0;
     // Cursor movement stays active when copying is disabled.
     int GetSkipCopy() const { return mSkipCopy; }
+    void SetSkipCopy(int skipCopy) { mSkipCopy = skipCopy; }
 
 private:
     int mSkipCopy;
