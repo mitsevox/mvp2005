@@ -420,4 +420,67 @@ void FnPoseAnim::SetAnimMemoryMap(AnimMemoryMap* map) {
     mKeyIndex = 0;
 }
 
+// Samples the entire quaternion delta pose at the end of the interval.
+void FnDeltaQFast::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
+// Samples the three-component delta pose at the interval endpoint.
+void FnDeltaF3::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
+// Supplies planar velocity by sampling the delta track at one time.
+bool FnDeltaF3::EvalVel2D(float time, float* velocity) {
+    Eval(time, time, velocity);
+    return true;
+}
+
+// Attaches the map used by the quaternion delta sampler.
+void FnDeltaQ::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+}
+
+// Samples the single-component delta track at the interval endpoint.
+void FnDeltaF1::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
+// The single-component velocity track is sampled at one time.
+bool FnDeltaF1::EvalVel2D(float time, float* velocity) {
+    Eval(time, time, velocity);
+    return true;
+}
+
+// Attaches the map used by the single-quaternion delta sampler.
+void FnDeltaSingleQ::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+}
+
+// Samples the interpolated keyed pose at the interval endpoint.
+void FnKeyLerpChan::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
+// Samples the keyed quaternion pose at the interval endpoint.
+void FnKeyQuatChan::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
+// Supplies planar velocity from a single point on the interpolated track.
+bool FnDeltaLerpChan::EvalVel2D(float time, float* velocity) {
+    Eval(time, time, velocity);
+    return true;
+}
+
+// Samples the complete blended run pose at the interval endpoint.
+void FnRunBlender::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
+// Samples the complete blended turn pose at the interval endpoint.
+void FnTurnBlender::Eval(float, float time, float* values) {
+    EvalSQT(time, values, 0);
+}
+
 } // namespace EAGLAnim

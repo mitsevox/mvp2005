@@ -4,6 +4,8 @@ class	BaseTaskRecord1C	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord2C	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord34	src/common/ai/fielder/liveplaytasks.h
 class	FnAnimUnkBase	src/eagl/eaglanim.h
+class	FnDeltaF1	src/eagl/eaglanim.h
+class	FnDeltaF3	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
