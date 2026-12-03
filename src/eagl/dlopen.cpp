@@ -1,4 +1,5 @@
 #include "eagl/dlopen.h"
+#include "eagl/printmessage.h"
 
 #include <string.h>
 
@@ -170,4 +171,40 @@ void DynamicLoader::RemoveSymbol(const char* name) {
 // Resolves a shared name and tells the caller whether the pool contained it.
 void* DynamicLoader::SearchSymbol(const char* name, bool& found) {
     return gSymbolPool.Search(name, found);
+}
+
+// Looks up an exported symbol in one loaded object and resolves its address within its section.
+void* dlsym(void* handle, const char* name) {
+    const OpenObject* object = (const OpenObject*)handle;
+    const OpenObject::SymbolEntry* symbols = object->symbols;
+    const char* p = name;
+    unsigned int hash = 0;
+    while (*p != 0) {
+        hash = (hash << 4) + *p++;
+        unsigned int high = hash & 0xF0000000;
+        if (high != 0) {
+            hash ^= high >> 24;
+        }
+        hash &= ~high;
+    }
+
+    int index = object->hashBuckets[(unsigned char)hash];
+    while (index != -1) {
+        if ((unsigned int)index > (unsigned int)object->symbolCount) {
+            EAGL::PrintMessage(0, "dlsym: Internal error. Bad j value %d (chain size %d)!\n",
+                               index, object->symbolCount);
+        }
+        if (object->externalAddresses[index] != 0) {
+            const char* entryName = object->strings + symbols[index].nameOffset;
+            if (strcmp(name, entryName) == 0) {
+                const OpenObject::SymbolEntry* entry = &symbols[index];
+                int section = entry->sectionIndex;
+                if (section > 0 && section < object->header->sectionCount) {
+                    return object->sections[section].data + entry->address;
+                }
+            }
+        }
+        index = object->hashLinks[index];
+    }
+    return 0;
 }

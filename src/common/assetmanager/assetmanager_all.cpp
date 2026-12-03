@@ -1027,6 +1027,23 @@ void cAssetManager::PrimeArchiveRecord(const char* name, int load)
         PrimeResourceArchiveRecord(&mArchiveCache, name);
 }
 
+extern "C" void fn_802AFC7C(cAssetManager* manager, SHAPE* shape, int slot, int previous,
+                              ResourceLoadGroup* group);
+
+// Indexes the supplied directory and registers its shapes when the name is new.
+void cAssetManager::RegisterResourceImage(const char* name, SHAPEFILE* archive)
+{
+    unsigned int hash = HashString(name, 0);
+    int previous;
+    int flags;
+    if (!mResourceIndex.FindValues(previous, flags, hash)) {
+        int slot = FindFreeResourceSlot();
+        mResources[slot] = archive;
+        mResourceIndex.SetEntry(slot, 0, hash);
+        fn_802AFC7C(this, INLINESHAPE_pointer(mResources[slot], 0), slot, previous, 0);
+    }
+}
+
 // Allocates the backing buffers for the archive's reusable load groups.
 void cAssetManager::AllocateArchiveBuffers()
 {
@@ -1146,6 +1163,29 @@ extern "C" void UnpackArchiveRecordBuffers(void* destination, const ResourceArch
     DCStoreRange(destination, 0x19260);
 }
 
+// Registers shapes from a cached archive, using the selected group's unpack buffer.
+bool cAssetManager::LoadCachedShape(const char* name)
+{
+    ResourceArchiveRecord* record = FindArchiveRecordByEntryName(&mArchiveCache, name);
+    if (record) {
+        ResourceLoadGroup* group = AcquireResourceLoadGroup(&mArchiveCache);
+        int slot = FindFreeResourceSlot();
+        group->id = slot;
+        strcpy(group->path, record->path);
+        unsigned int hash = HashString(record->path, 0);
+        int previous;
+        int flags;
+        if (!mResourceIndex.FindValues(previous, flags, hash)) {
+            UnpackArchiveRecordBuffers(group->buffer, record);
+            mResources[slot] = group->buffer;
+            mResourceIndex.SetEntry(slot, 0, hash);
+            fn_802AFC7C(this, INLINESHAPE_pointer(mResources[slot], 0), slot, previous, group);
+            return true;
+        }
+    }
+    return false;
+}
+
 // Copies the directory entries when its first shape has no comment block.
 extern "C" void CopyArchiveEntryNames(ResourceArchiveRecord* record, SHAPEFILE* directory)
 {
@@ -1224,6 +1264,42 @@ void cAssetManager::SetShapeCoordinates(const char* name, const COORD4* coordina
     int auxiliary = -1;
     if (mShapeIndex.FindValues(index, auxiliary, name, 0))
         mShapes[index].mCoordinates = *coordinates;
+}
+
+// Supplies a copy from the first loaded model set for a separate instance.
+RenderModelSnapshot cAssetManager::CopyFirstResourceModel(int index) const
+{
+    return mModelBanks.CopyFirst(index);
+}
+
+// Supplies a copy from the second loaded model set for a separate instance.
+RenderModelSnapshot cAssetManager::CopySecondResourceModel(int index) const
+{
+    return mModelBanks.CopySecond(index);
+}
+
+// Copies one model's bindings out of the first archive list.
+RenderModelSnapshot ResourceModelBanks::CopyFirst(int index) const
+{
+    return mFirst[index];
+}
+
+// Copies one model's bindings out of the second archive list.
+RenderModelSnapshot ResourceModelBanks::CopySecond(int index) const
+{
+    return mSecond[index];
+}
+
+// Reserves one visibility flag per model group, initially visible.
+void ResourceTagStore::AllocateModelVisibility(const EAGL::Model* model, ResourceModelVisibility* visibility)
+{
+    int count = model->GetGroupCount();
+    if (count)
+        visibility->mGroupFlags = new ((cMemHeap*)0) int[count];
+    else
+        visibility->mGroupFlags = 0;
+    for (int i = 0; i < count; ++i)
+        visibility->mGroupFlags[i] = 1;
 }
 
 // Allocates the tag store on demand before installing its default tags.
@@ -1601,6 +1677,20 @@ bool cAssetTextureSet::UsesAlternateSourceBuffer()
     source.mSourceKey = mSourceKey;
     source.mVariantKey = mVariantKey;
     return fn_802C2CCC(this, &source);
+}
+
+extern "C" void fn_802C2FF4(SHAPE* shape, int width, int height, int depth,
+                              int centerColumn, int firstRow);
+
+// Produces a mirrored copy without modifying the backing shape.
+SHAPE* cAssetTextureSet::CloneMirroredShape(SHAPE*, SHAPE* source)
+{
+    SHAPE* copy = SHAPE_clone(source);
+    int width = copy->width;
+    int height = copy->height;
+    int depth = SHAPE_depth(copy);
+    fn_802C2FF4(copy, width, height, depth, width / 2, 0);
+    return copy;
 }
 
 // Select the DXT1 block path for compressed shapes.
@@ -2393,6 +2483,17 @@ int cAssetSkeletonCache::FindDummyBoneIndex(const char* name, const EAGL::Dynami
 cAssetSkeletonCache::Entry* cAssetSkeletonCache::GetEntry(int index)
 {
     return &mEntries[index];
+}
+
+extern const char lbl_8060D1CC[];
+
+// Binds the Skeleton exported by the resource used to populate the cache.
+void cAssetSkeletonCache::FindSkeleton(const EAGL::DynamicLoader& loader)
+{
+    int index = 0;
+    void* skeleton;
+    loader.GetNextAddr(lbl_8060D1CC, index, skeleton);
+    mSkeleton = skeleton;
 }
 
 extern signed char lbl_806EF9C7, lbl_806EF9C8, lbl_806EF9CD, lbl_806EF9DD;

@@ -6,9 +6,11 @@
 class cAssetManager;
 class cScene;
 class ResourceLoaderRecord;
+struct ResourceModelVisibility;
 
 namespace EAGL {
 class DynamicLoader;
+class Model;
 }
 
 namespace EAGLAnim {
@@ -137,6 +139,8 @@ private:
 
 // In progress. Stores the registered model tag values.
 struct ResourceTagStore {
+    void AllocateModelVisibility(const EAGL::Model* model, ResourceModelVisibility* visibility);
+
     struct Tag {
         char name[20];
         int value;

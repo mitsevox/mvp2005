@@ -29,13 +29,14 @@ private:
 class cAnimClip;
 
 // An animation a weight list names: a cAnimation or cSubContainer record, found by name.
-// In progress: virtual slots 11..17 are unknown.
+// In progress: virtual slots 11 and 13..17 are unknown.
 class cAnimAsset : public cTunables {
 public:
     cAnimAsset(unsigned int typeId) : cTunables(typeId) {}
 
     virtual void AssetSlot11();
-    virtual void AssetSlot12();
+    // Returns the asset interface stored by the choice value list.
+    virtual cAnimAsset* GetAsset();
     virtual void AssetSlot13();
     virtual void AssetSlot14();
     virtual void AssetSlot15();

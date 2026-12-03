@@ -66,6 +66,15 @@ private:
 
 // Active nodes carry an object and its insertion priority. Blocks and free nodes use the links.
 struct cNodeListEntry {
+    // Detaching an entry makes its payload and neighbors available for reuse.
+    void Reset()
+    {
+        mPrevious = 0;
+        mNext = 0;
+        mClient = 0;
+        mPriority = 0;
+    }
+
     void* mClient;
     int mPriority;
     cNodeListEntry* mNext;
@@ -86,6 +95,12 @@ public:
     void Recycle(cNodeListEntry* node);
 
 private:
+    // Takes a free entry, allocating another block when the pool is exhausted.
+    cNodeListEntry* Acquire();
+
+    // Removes a node and updates the supplied head before clearing the entry.
+    void Detach(cNodeListEntry* node, cNodeListEntry** head);
+
     // Links a node between its neighbors, updating the supplied list head when necessary.
     void Link(cNodeListEntry* previous, cNodeListEntry* next, cNodeListEntry** head, cNodeListEntry* node);
 

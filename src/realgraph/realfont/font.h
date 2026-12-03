@@ -76,6 +76,8 @@ extern "C" {
     FONT* FONT_create(FONT* font);
     void FONT_destroy(FONT* font);
     void FONT_drawtexta(FONT* font, float x, float y, const char* text);
+    void FONT_getrect8(FONT* font, const unsigned char* text, float* x, float* y, float* width,
+                       float* height);
     int FONT_getkern(const FONT* font, const FONTCHAR* ch, int previouscode);
     int FONT_getlineadvance(const FONT* font);
 }

@@ -3,6 +3,10 @@
 
 #include "eagl/model.h"
 
+namespace EAGL {
+class ModelInstance;
+}
+
 struct RenderModelSlot;
 extern "C" int ReleaseRenderModelSlot(RenderModelSlot* slot);
 
@@ -70,6 +74,25 @@ public:
 struct RenderModelBinding {
     unsigned char mPad00[4]; // An additional word reset by the native release routine.
     EAGL::TAR* mTexture;
+};
+
+// In progress: the visibility word follows an unrecovered halfword.
+struct RenderModelGroupFlag {
+    unsigned short mUnk00;
+    unsigned short mEnabled;
+};
+
+// Tracks visibility for named model groups, with optional chains for shared names.
+struct RenderModelGroupSlots {
+    RenderModelGroupSlots();
+    void EnableAll();
+    void Reset();
+    void Enable(int index);
+    void Disable(int index);
+
+    int mCount;
+    int mUsesChains;
+    RenderModelGroupFlag* mSlots[80];
 };
 
 #endif
