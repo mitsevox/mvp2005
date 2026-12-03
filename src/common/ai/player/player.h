@@ -975,6 +975,11 @@ public:
     void SetHeading(const COORD3& angles);
     void SetUnk658(cPlayerUnk658* value);
     int GetUnkA08();
+    int Unk80256AC4();
+    int Unk80256AF8();
+    int Unk80256BFC();
+    void SetPosePlaybackHidden(bool hidden);
+    void RefreshAnimationUpdateState();
     float GetUnk6D4(int slot);
     void SetUnk6D4(int slot, float value);
     COORD3 GetAnimVector320();

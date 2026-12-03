@@ -1202,6 +1202,18 @@ void cPlayer::ResetPlayer()
     ClientSlot13();
 }
 
+extern "C" void fn_8023EC24(cPlayer* player);
+extern "C" int fn_8023DDD0(cPlayer* player);
+extern "C" void fn_8023E448(cPlayer* player);
+
+// Refreshes the animation state, the current role check, and the placement height.
+void cPlayer::RefreshAnimationUpdateState()
+{
+    fn_8023EC24(this);
+    mIntB54 = fn_8023DDD0(this);
+    fn_8023E448(this);
+}
+
 // The model position in field coordinates.
 const COORD3& cPlayer::GetModelPosition() const
 {
@@ -1455,6 +1467,33 @@ void cPlayer::Unk8023F298()
 int cPlayer::Unk80256EBC()
 {
     return 0;
+}
+
+// Reports the current player state through the scene virtual.
+int cPlayer::Unk80256AC4()
+{
+    return SceneSlot4();
+}
+
+// Reports the current player state through the scene virtual.
+int cPlayer::Unk80256AF8()
+{
+    return SceneSlot4();
+}
+
+// Gives the animation chooser the state returned by the scene virtual.
+int cPlayer::Unk80256BFC()
+{
+    return SceneSlot4();
+}
+
+extern "C" void fn_8037EB3C(cPlayerNode618* node, int enabled);
+
+// Keeps the primary animation node in step with the player's pose visibility.
+void cPlayer::SetPosePlaybackHidden(bool hidden)
+{
+    mNoPose = hidden;
+    fn_8037EB3C((cPlayerNode618*)mNodes618[0], !hidden);
 }
 
 // Selects the animation node bound to this player at the requested index.
