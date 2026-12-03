@@ -338,6 +338,23 @@ private:
     int mUnknown0C; // Unknown word at +0x0C.
 };
 
+// In progress. Holds the packed block array and the staging images for the cache.
+class cPackedAssetCache {
+public:
+    void ResetCachedResources();
+    void AllocateBuffers(int useSmallCache);
+    void ReleaseBuffers();
+    virtual ~cPackedAssetCache();
+
+private:
+    char mUnknown000[0xA8]; // Loader groups outside the packed buffer operations.
+    ResourceLoaderHandle mStagingHandles[6];
+    char mUnknown0F0[0x2D0]; // Unmodeled resource records.
+    cPackedAssetBuffer* mBuffers;
+    char mUnknown3C4[0x10]; // Unmodeled resource array pointers.
+    unsigned char mBufferCount;
+};
+
 // In progress. Retains the loaded Skeleton object and per-entry cache values.
 class cAssetSkeletonCache {
 public:
