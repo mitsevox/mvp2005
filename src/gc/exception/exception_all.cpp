@@ -4,10 +4,17 @@
 #include "common/assetmanager/assetmanager.h"
 #include "gc/exception/exceptionreport.h"
 #include "gc/exception/floatcolor.h"
+#include "gc/exception/mapfile.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
+#include "unk/platformruntime.h"
+#include <dolphin/os/OSThread.h>
 #include <string.h>
 
+extern const char lbl_805C5A64[];
+extern const char lbl_805C5A90[];
+extern const char lbl_805C5A98[];
+extern const char lbl_805C5ABC[];
 extern const char lbl_805C5E58[];
 extern HANDLE_def* lbl_8068B6FC;
 extern int lbl_8068B700;
@@ -290,4 +297,115 @@ cFloatColor::cFloatColor()
     mGreen = lbl_805C58AC;
     mBlue = lbl_805C58AC;
     mAlpha = lbl_805C58B0;
+}
+
+// An empty reader has no DVD handle to close.
+cGCFileReader::cGCFileReader() : mIsOpen(false) {}
+
+// Starts reading from the beginning of a new file, releasing the previous handle.
+void cGCFileReader::Open(const char* path) {
+    if (mIsOpen) {
+        DVDClose(&mFile);
+        mIsOpen = false;
+    }
+    mNeedsRead = true;
+    mNextOffset = 0;
+    mAtEnd = false;
+    bool open = DVDOpen(path, &mFile) != 0;
+    mIsOpen = open;
+    mFileLength = open ? mFile.length : 0;
+}
+
+// Refills the DVD block on demand and returns its next signed byte.
+int cGCFileReader::ReadCharacter() {
+    if (!mIsOpen) {
+        return 0;
+    }
+    if (mNeedsRead || mCursor >= (int)sizeof(mBuffer)) {
+        mCursor = 0;
+        DVDReadAsyncPrio(&mFile, mBuffer, sizeof(mBuffer), mNextOffset, 0, 2);
+        while (DVDGetCommandBlockStatus(&mFile.cb)) {
+            OSYieldThread();
+        }
+        mNextOffset += sizeof(mBuffer);
+        mNeedsRead = false;
+        if (mNextOffset >= mFileLength) {
+            mAtEnd = true;
+        }
+    }
+    int cursor = mCursor;
+    ++mCursor;
+    return mBuffer[cursor];
+}
+
+// Reads one line without its terminator and consumes any part that did not fit.
+bool cGCFileReader::ReadLine(char* line, int capacity) {
+    if (mAtEnd || !mIsOpen) {
+        line[0] = 0;
+        return false;
+    }
+    int length = 0;
+    int character = ReadCharacter();
+    while (character != '\n' && character != 0 && length < capacity) {
+        line[length++] = character;
+        character = ReadCharacter();
+    }
+    if (length < capacity) {
+        if (length > 0 && character == '\n' && line[length - 1] == '\r') {
+            --length;
+        }
+        line[length] = 0;
+    } else {
+        line[capacity - 1] = 0;
+        while (character != '\n' && character != 0) {
+            character = ReadCharacter();
+        }
+    }
+    return !mAtEnd;
+}
+
+// Advances the reader to the named line marking the start of a map section.
+void cGCFileReader::SkipTo(const char* marker) {
+    char line[0x2000] = "";
+    do {
+        if (ReadLine(line, sizeof(line)) != true || strlen(line) > sizeof(line) - 1) {
+            fn_8000C674(0, 26, lbl_805C5A64);
+        }
+    } while (strcmp(line, marker) != 0);
+}
+
+// Positions a new map reader at the initial linker table marker.
+cMapFile::cMapFile() {
+    Open(lbl_805C5A90);
+    SkipTo(lbl_805C5A98);
+}
+
+// Restarts the map scan at the beginning of the disc file.
+void cMapFile::Reopen() {
+    Open(lbl_805C5A90);
+}
+
+// Extracts the two fixed-width map fields and the following symbol text.
+bool cMapFile::GetLine(char* address, char* section, char* name) {
+    address[0] = 0;
+    section[0] = 0;
+    name[0] = 0;
+    bool atEnd = !ReadLine(mLine, sizeof(mLine));
+    int length = strlen(mLine);
+    if (length >= (int)sizeof(mLine)) {
+        fn_8000C674(0, 26, lbl_805C5ABC);
+    }
+    if (length > 0) {
+        strncpy(address, mLine, 9);
+        address[8] = 0;
+    }
+    if (length > 9) {
+        strncpy(section, mLine + 9, 9);
+        section[8] = 0;
+    }
+    if (length > 23) {
+        strncpy(name, mLine + 23, 0x401);
+        name[0x400] = 0;
+    }
+    return !atEnd;
 }
