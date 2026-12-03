@@ -6,6 +6,7 @@
 #define TUNABLES_H
 
 #include "gamelib/gamelib.h"
+#include "realcore/realmath.h"
 
 class cParsable;
 struct HANDLE_def;
@@ -61,6 +62,8 @@ protected:
     // Registers a reference hashed by name, with a comma-separated list of accepted tuning types.
     void AddHash(const char* name, unsigned int* value, const char* typeNames);
     void AddHash(const char* name, unsigned int* value);
+    // Registers a normalized RGB triplet.
+    void AddColor(const char* name, COORD3* color);
     // Registers three consecutive integers read from one space-separated value.
     void AddIntTriple(const char* name, int* values);
     // Adds a member that holds a choice's name hash, such as an animation event or bone name.
@@ -84,6 +87,11 @@ public:
 
     // The one list, created on first use.
     static cTunablesList* Get();
+    // Reads one named set of tuning records into the corresponding override table.
+    int LoadPrimary(const char* name);
+    int LoadSecondary(const char* name);
+    // Recreates the second override table with its configured capacity.
+    void ResetSecondary();
 
     cTunables* Find(unsigned int typeId, const char* name);
     cTunables* Find(const char* typeName, unsigned int nameHash);
@@ -92,6 +100,8 @@ public:
 
 private:
     class Table;
+    // Reads and parses one table, using the archive when one is open.
+    int LoadTable(const char* name, Table*& table, int capacity);
     void CloseArchive();
     void ReplaceTable(Table*& table, int capacity);
     void ClearFallback();

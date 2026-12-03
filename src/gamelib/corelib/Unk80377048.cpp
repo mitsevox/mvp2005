@@ -5,6 +5,7 @@
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/heapregistry.h"
 #include "gamelib/corelib/libnodelinks.h"
+#include "gamelib/corelib/ownedarraystorage.h"
 #include "gamelib/gamelib.h"
 #include "math.h"
 #include "stdio.h"
@@ -250,6 +251,16 @@ void cHashTable::RecordKey(int, const char*, int)
 {
 }
 
+extern const char lbl_80605504[];
+
+// Inserts a precomputed hash and records its payload words.
+void cHashTable::SetEntry(int first, int second, unsigned int hash)
+{
+    int index = InsertHash(hash);
+    SetValues(first, second, index);
+    RecordKey(index, lbl_80605504, 0);
+}
+
 // Inserts the hash for the name and records the entry's two payload words.
 void cHashTable::SetEntry(int first, int second, const char* name, int length)
 {
@@ -307,6 +318,14 @@ int cHashTable::FindValues(int& first, int& second, const char* name, int length
     return FindValues(first, second, HashString(name, length));
 }
 
+// Rewrites each active hash in place and keeps the payload words.
+void cHashTable::RemapHashes(cHashTableHashMapper& mapper)
+{
+    for (int i = 0; i < mCount; ++i) {
+        mEntries[i].mHash = mapper.Remap(mEntries[i].mHash);
+    }
+}
+
 // Replaces the first matching entry's payload if the key already exists.
 void cHashTable::ReplaceValues(int first, int second, unsigned int hash)
 {
@@ -336,6 +355,21 @@ int cHashTable::GetFirstValueAt(int index)
     int first, second;
     GetValues(first, second, index);
     return first;
+}
+
+// Stages one entry after the sorted prefix until SortEntries publishes the new count.
+void cHashTable::AppendUnsorted(int first, int second, unsigned int hash)
+{
+    if (mUnsortedCount < mCount) {
+        mUnsortedCount = mCount;
+    }
+    mEntries[mUnsortedCount].mHash = hash;
+    int count = mCount;
+    mCount = mUnsortedCount + 1;
+    SetValues(first, second, mUnsortedCount);
+    RecordKey(mUnsortedCount, lbl_80605504, 0);
+    mCount = count;
+    ++mUnsortedCount;
 }
 
 // Orders entries by their signed hash key for binary search.
@@ -448,6 +482,50 @@ void ReleaseLibNodeLink(int index)
         }
         ClearLibNodeLink(index);
     }
+}
+
+// Inserts a connection after the current head, or establishes the head of an empty list.
+static int InsertLibNodeLink(int* head, cLibNode* node)
+{
+    int index = FindFreeLibNodeLink();
+    int next = -1;
+    int previous = -1;
+    if (*head != -1) {
+        next = lbl_806E4684[*head].mNext;
+        if (next != -1) {
+            lbl_806E4684[next].mPrevious = index;
+        }
+        lbl_806E4684[*head].mNext = index;
+        previous = *head;
+    } else {
+        *head = index;
+    }
+    lbl_806E4684[index].mNode = node;
+    lbl_806E4684[index].mFree = 0;
+    lbl_806E4684[index].mNext = next;
+    lbl_806E4684[index].mPrevious = previous;
+    return index;
+}
+
+// Adds the incoming half of a connection and remembers the opposite slot.
+int AddIncomingLibNodeLink(cLibNode* node, cLibNode* source, int outgoingLink)
+{
+    int index = InsertLibNodeLink(&node->mInt04, source);
+    lbl_806E4684[index].mReciprocal = outgoingLink;
+    return index;
+}
+
+// Attaches source and destination in both directions unless they are already connected.
+void ConnectLibNodes(cLibNode* source, cLibNode* destination)
+{
+    for (int link = source->mInt00; link != -1; link = lbl_806E4684[link].mNext) {
+        if (lbl_806E4684[link].mNode == destination) {
+            return;
+        }
+    }
+    int outgoing = InsertLibNodeLink(&source->mInt00, destination);
+    int incoming = AddIncomingLibNodeLink(destination, source, outgoing);
+    lbl_806E4684[outgoing].mReciprocal = incoming;
 }
 
 // Advances the incoming head if the released slot was first in that list.
@@ -722,4 +800,36 @@ int Factorial(int n)
         result = n * Factorial(n - 1);
     }
     return result;
+}
+
+// Evaluates the plane's normal dot product minus its stored offset.
+float SignedPlaneOffset(const COORD3& point, const COORD4& plane)
+{
+    float offset = point.x * plane.x + point.y * plane.y + point.z * plane.z - plane.w;
+    return offset;
+}
+
+// Applies the quaternion's rotation to the vector in place.
+void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector)
+{
+    EAGL::Transform transform;
+    transform.BuildQT(rotation.x, rotation.y, rotation.z, rotation.w, 0.0f, 0.0f, 0.0f);
+    transform.TransformPoint(vector, vector);
+}
+
+// Extracts the X-axis angle using the animation library's axis convention.
+float QuaternionRoll(const cQuat& rotation)
+{
+    float ww = rotation.w * rotation.w;
+    float xx = rotation.x * rotation.x;
+    float yy = rotation.y * rotation.y;
+    float zz = rotation.z * rotation.z;
+    float angle = atan2f(xx + yy - zz - ww, 2.0f * (rotation.y * rotation.z + rotation.x * rotation.w));
+    return angle;
+}
+
+// Releases the owned array.
+cOwnedArrayStorage::~cOwnedArrayStorage()
+{
+    delete[] mArray;
 }

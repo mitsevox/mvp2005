@@ -5,6 +5,15 @@
 
 class cHashTable;
 
+// Metadata for one named member while its tuning record is being registered.
+struct cTuningMemberRegistration {
+    int mType;
+    char mName[50];
+    void* mValue;
+    const char* mOptions;
+    int mLength;
+};
+
 // One source of named tuning records, with a hash index and its name workspace.
 class cTunablesList::Table {
 public:
