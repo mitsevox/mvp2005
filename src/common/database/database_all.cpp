@@ -2,6 +2,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/databaseindex.h"
+#include "common/database/databasepacking.h"
 #include "common/database/databasepairedrows.h"
 #include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
@@ -8961,8 +8962,6 @@ void DatabaseTable0SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable0
     }
 }
 
-extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1StorageRow* destination, const DatabaseTable1Index::Row* source);
-
 // Packs each eligible primary row into the secondary row selected by its key.
 void DatabaseTable1SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable1PrimaryDescriptor* source)
 {
@@ -8989,8 +8988,6 @@ void DatabaseTable1SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable1
         PackDatabaseTable1Row(destination, sourceRow);
     }
 }
-
-extern "C" DatabaseTable2StorageRow* PackDatabaseTable2Row(DatabaseTable2StorageRow* destination, const DatabaseTable2Index::Row* source);
 
 // Packs each eligible primary row into the secondary row selected by its key.
 void DatabaseTable2SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable2PrimaryDescriptor* source)
@@ -9019,8 +9016,6 @@ void DatabaseTable2SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable2
     }
 }
 
-extern "C" DatabaseTable3StorageRow* PackDatabaseTable3Row(DatabaseTable3StorageRow* destination, const DatabaseTable3Index::Row* source);
-
 // Packs each eligible primary row into the secondary row selected by its key.
 void DatabaseTable3SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable3PrimaryDescriptor* source)
 {
@@ -9047,8 +9042,6 @@ void DatabaseTable3SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable3
         PackDatabaseTable3Row(destination, sourceRow);
     }
 }
-
-extern "C" DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4StorageRow* destination, const DatabaseTable4Index::Row* source);
 
 // Packs each eligible primary row into the secondary row selected by its key.
 void DatabaseTable4SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable4PrimaryDescriptor* source)

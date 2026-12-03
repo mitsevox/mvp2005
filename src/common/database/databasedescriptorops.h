@@ -68,7 +68,7 @@ private:
     Row* mRows;
 };
 
-// The original row packers store the year offset and two codes in the first word.
+// In progress. The original row packers store the year offset and two codes in the first word.
 struct DatabaseCompactRowFields {
     unsigned char mYearOffset;
     unsigned int mFirstCode : 6;

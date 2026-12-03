@@ -1,5 +1,6 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databasepackedarray.h"
+#include "common/database/databasepacking.h"
 #include "common/database/databasepairedrows.h"
 #include "common/database/databasetuningstorage.h"
 #include "common/database/databaserows.h"
