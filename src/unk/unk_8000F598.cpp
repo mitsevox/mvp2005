@@ -150,10 +150,8 @@ bool IsKeyAbsentFromHistories(int key)
     return !found;
 }
 
-class ArchiveBankLoader;
-
-// The bank can register its archive after reading only the header.
-void* LoadBankArchiveHeader(ArchiveBankLoader*, const char* path)
+// Reads the archive header for the bank registration paths.
+void* ArchiveBankLoader::LoadArchiveHeader(const char* path)
 {
     return LoadResourceArchiveHeader(path, 0);
 }
