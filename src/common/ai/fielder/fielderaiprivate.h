@@ -290,7 +290,7 @@ public:
     void SetFielderAI(cFielderAIPrivate* ai);
     void SelectTaskFielder(int slot);
     void ResetDefensiveRoster();
-    int Unk8020543C();
+    int GetOutCount();
     bool Unk802055F4();
     bool IsSceneOptionMode1();
     bool IsSceneOptionMode2();

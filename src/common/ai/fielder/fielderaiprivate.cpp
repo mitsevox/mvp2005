@@ -87,11 +87,11 @@ void cFielderAIPrivate::RefreshDefaultDefensiveAssignments()
     Unk801DD98C(0);
 }
 
-// Reassigns fielders after removing a runner and selects mode 8 for scene codes above 2.
+// Reassigns fielders after removing a runner and selects mode 8 when three outs end the half-inning.
 void cFielderAIPrivate::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 {
     Unk801EA03C(runner, fielder, reason);
-    if (mLivePlay->Unk8020543C() > 2)
+    if (mLivePlay->GetOutCount() > 2)
         mMode = 8;
 }
 
@@ -201,14 +201,14 @@ void cFielderAIPrivate::UpdateRunnerChecks()
     Unk801F5EF0();
 }
 
-// Live-play codes 5 to 7 and the transition flag pass immediately. Other plays require scene code above 2.
+// The check also passes for three outs when no live-play transition is active.
 bool cFielderAIPrivate::CheckMode7LivePlayState()
 {
     cLivePlayAI* play = mLivePlay;
     int code = play->mUnk30;
     if ((code >= 5 && code <= 7) || play->mUnk44 == 1)
         return true;
-    return play->Unk8020543C() > 2;
+    return play->GetOutCount() > 2;
 }
 
 // Returns the extra value for the tracked slot, or -1 for any other slot.

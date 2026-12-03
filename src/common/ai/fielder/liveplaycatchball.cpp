@@ -48,6 +48,12 @@ bool cLivePlayAI::IsBallHeldOrCatchImminent()
     return false;
 }
 
+// Supplies the outs in the current half-inning to the live-play decisions.
+int cLivePlayAI::GetOutCount()
+{
+    return mScene->mUnk6F8->mRoster->mState.mOuts;
+}
+
 // Whether the whole window fits before the ball event or the earlier recorded prediction.
 bool cLivePlayAI::HasTimeBeforeBallEvent(float window)
 {
