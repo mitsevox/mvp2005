@@ -618,6 +618,7 @@ int SNDPLATFORM_timemult(int voice, int timemult);
 int SNDPLATFORM_setfxlevel(int voice, int bus);
 void SNDPLATFORM_lowpass(int voice, int cutofffreq);
 void SNDPLATFORM_highpass(int voice, int cutofffreq);
+int SNDPLATFORM_filteradd(int voice, SNDFILTERDEF *filter);
 int SNDPLATFORM_getcurframe(int voice);
 unsigned int SNDPLATFORM_memalloc(int playloc, int size);
 unsigned int SNDPLATFORM_memfree(int playloc, unsigned int addr);
@@ -655,6 +656,7 @@ int SNDBANKI_playpatch(void *psampledata, TAGGEDPATCH *ptp, int bhandle, int pat
 
 // sclcptch.c
 void iSNDcalcpitch(int chan);
+int iSNDdetunetolinear(int detune);
 
 // srender.c
 int SNDI_validrendermode(int *prenderindex, SNDIPATCHHEADER *pph);

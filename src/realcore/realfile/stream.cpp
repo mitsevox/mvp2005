@@ -22,10 +22,6 @@ static inline void PutChunkWord(unsigned char* word, unsigned int value) {
 void startnextrequest(STREAMHEADERtag* stream, int priority);
 void restartstream(STREAMHEADERtag* stream, int priority);
 
-extern "C" {
-void STREAM_kill(int handle);
-}
-
 // Rejects a handle whose stream has already been destroyed.
 static int validatehandle(int handle, STREAMHEADERtag** stream, TAPSTRUCTtag** tap) {
     if (!handle) {
