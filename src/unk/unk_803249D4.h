@@ -77,11 +77,20 @@ public:
     int mEventCapacity;
 };
 
-// In progress. Models the buffer pointers and the active index in the embedded timeline owner.
-// The native trailing extent and virtual interface are unresolved.
+class cScene;
+class cPlayer;
+
+// Owns the primary and short-window sample stores. In progress.
 class cTimelineSamples
 {
 public:
+    cTimelineSamples(cScene* scene);
+    virtual ~cTimelineSamples();
+    void AllocateBuffers(int byteCapacity);
+    void Reset();
+    void ResetForNewScene();
+    void ResetAfterBufferSwitch();
+    void CaptureSample(const TimelineChunk* sample, int frame, float time);
     int GetFirstFrame(int includeSecondary) const;
     int GetLastFrame(int includeSecondary) const;
     void GetEvents(TimelineEvent** events, int* eventCount) const;
@@ -93,10 +102,11 @@ public:
     void LowerEventEnd(int kind, float start, int argument1, int argument2, float end);
     void ActivateSecondaryBuffer();
 private:
-    cTimelineSampleBuffer* mPrimaryBuffer;
-    cTimelineSampleBuffer* mSecondaryBuffer;
+    cTimelineSampleBuffer* mBuffers[2];
     unsigned char mPad08[0x4B0]; // Unrecovered state before the active buffer index.
     int mActiveBufferIndex;
+    cScene* mScene;
+    cPlayer* mPlayerBySlot[13];
 };
 
 #endif
