@@ -29,6 +29,7 @@ public:
 
     cScene* GetScene();
     void UpdateRunners();
+    void SetRunFlag(int flag);
     void ClearAssignments();
     cPlayer* GetSelectedRunner();
     void StartWindup();
@@ -41,6 +42,7 @@ public:
     void RemoveRunner(cPlayer* runner, cPlayer*, int);
     void StartBallInPlay();
     void EndPlay();
+    void FinishPlay();
     int HasStealStarted();
     int GetPhase();
     void AddFielderPlayInjury(cPlayer* runner);
@@ -54,6 +56,8 @@ public:
     void RemoveRunnersFromPlay();
     void RemoveRunnerFromPlay(cPlayer* runner, int reason);
     bool HasBaseCommand(cPlayer* runner);
+    bool IsFirstRunnerNearSecondForOut(cPlayer* runner, int reason);
+    void SetRunOutState(int state);
     void Reset();
     void Unk802570E0();
     void StartBatterRunning();
@@ -64,8 +68,10 @@ public:
     void Unk802591CC(const void*);
     void ClearPlay();
     void GetBasePair(cPlayer* runner, int* current, int* next);
+    bool GetBaseProgress(int slot, float* progress, int* current, int* next);
     void RefreshLeadTuning();
     cPlayer* GetLeadingRunnerBySlot();
+    cPlayer* GetRunnerBehind(cPlayer* runner, int adjacentOnly);
     cPlayer* Unk80257DFC(cPlayer* runner, bool trackedOnly);
     void ReleaseRunnerControl(cPlayer* runner);
     cPlayer* FindRunnerForMovementBase(int base);

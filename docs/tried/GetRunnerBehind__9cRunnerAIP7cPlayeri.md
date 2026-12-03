@@ -1,0 +1,11 @@
+# Runner behind lookup at 0x80257BD0
+
+The public lookup starts at the preceding scene slot. When fallback is allowed, the lookup descends through scene slots and checks whether their players qualify. It also checks whether a slot-9 result is eligible in either mode.
+
+| C++ form | GV4E69-rev0 result |
+| --- | --- |
+| Guarded slot read and bounded search | 40 of 60 normalized instructions agree. The compiler places the load after the guard and rotates the fallback differently. |
+| Explicit loop exit on a qualifying player | The same 40 of 60 instructions agree. |
+| Load the slot before the null guard | 44 of 60 instructions agree. This would dereference a missing player before the guard and is not used. |
+
+The guarded search stays in the NonMatching runner unit.

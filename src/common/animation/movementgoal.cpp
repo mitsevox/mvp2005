@@ -4,6 +4,12 @@
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 
+extern "C" bool fn_80381E9C(cPlayerNode618*, unsigned int, bool, unsigned int);
+
+extern "C" void fn_8027AC90(cMovementRequest*, cChooseTarget*, int, int*, COORD3*);
+
+extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
+
 extern "C" void fn_8027A898(cMovementRequest* request, COORD3 direction);
 extern "C" cPlayer* fn_8027A90C(cMovementRequest* request);
 extern "C" void fn_8027AFA8(cMovementRequest* request, cScene* scene, cPlayer* player, int type);
@@ -354,6 +360,23 @@ void cActionGoal13::Reset() {
     mUnk6C = 0;
 }
 
+// Supplies the default movement points and clears the skipped-selection flag.
+void cActionGoal13::SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
+                                   int* selection, int pointCount, float) {
+    fn_8027AC90(this, target, pointCount, selection, points);
+    target->mUnkD8 = 0;
+}
+
+// Keeps an alternate player and saves its movement destination when available.
+cActionGoal13* cActionGoal13::SetAlternatePlayer(cPlayer* player, int enabled) {
+    mUnk48 = enabled;
+    mOtherPlayer = player;
+    cPlayerAction* action = player->mActions;
+    if (action && fn_8027C67C(action)->mHasDestination)
+        mUnk50 = fn_8027C67C(action)->mDestination;
+    return this;
+}
+
 // Uses the shared direction setter for this action payload.
 cActionGoal13* cActionGoal13::SetDirection(COORD3 direction) {
     fn_8027A898(this, direction);
@@ -363,6 +386,16 @@ cActionGoal13* cActionGoal13::SetDirection(COORD3 direction) {
 // Runs the alternate update using the movements of both players.
 int cActionGoal13::UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer) {
     return EvaluateAlternateMovement(player, otherPlayer);
+}
+
+// Compares alternate movement for the same player within the ground-plane tolerance.
+bool cActionGoal13::HasSameAlternateMovement(const cActionGoal13* other) const {
+    if (other && (other->mUnk48 == mUnk48 || mUnk64) &&
+        other->mOtherPlayer && other->mOtherPlayer == mOtherPlayer) {
+        COORD3 destination = other->mUnk50;
+        return FlatLengthSquared(Subtract(mUnk50, destination)) <= 14400.0f;
+    }
+    return false;
 }
 
 // Starts a kind-7 action without a movement choice.
@@ -380,6 +413,19 @@ int cGoalMovement::SelectMovementForCurrentAnimation(cPlayer* player) {
         SetFallbackMovementAnimation(player);
     }
     return 1;
+}
+
+// Chooses a fallback animation from the player's slot and recorded base.
+void cGoalMovement::SetFallbackMovementAnimation(cPlayer* player) {
+    cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
+    if (player->mSlot == 9) {
+        if (player->cPlayerPart58C::mInt30 == -1)
+            fn_80381E9C(node, 0x94C34DBD, false, 0);
+        else
+            fn_80381E9C(node, 0x0E42832C, false, 0);
+    } else {
+        fn_80381E9C(node, 0xEA68D008, false, 0);
+    }
 }
 
 // Uses the requested run-speed scale when present, otherwise calculates the movement speed.

@@ -10,6 +10,7 @@
 class cRunnerAI;
 class cRunnerAIPrivate;
 class cFielderAI;
+class cRunnerCommand;
 
 // Phases used by the runner AI, numbered by the play-phase name table.
 enum eRunPhase {
@@ -65,7 +66,10 @@ public:
     cBaseSnapshot(cScene* scene, cRunnerAIPrivate* owner);
     void Reset();
     void Start();
+    void CaptureBases();
     bool IsValid();
+    bool ShouldKeepAdvance(cPlayer* runner);
+    bool ShouldKeepUnblockedAdvance(cPlayer* runner);
     void Clear();
     int GetBase(cPlayer* runner);
 };
@@ -197,6 +201,7 @@ public:
     void ClearFieldingEstimates();
     float GetFieldingEstimate(int base);
     float ComputeFieldingEstimate(int base);
+    void UpdateFieldingEstimateContext();
     bool IsCodeSixBallInPlay();
     bool HasBallHandlerInSlots6To8();
 
@@ -213,23 +218,25 @@ public:
     bool Unk8026774C(const COORD3& position, float distance);
 };
 
-// Three candidate bases and their estimates for one runner. In progress: the word at +8
-// and the exact units of the three estimates are unmodeled.
+// Three candidate bases and their estimates for one runner. In progress: the meaning of
+// the word at +8 and the exact units of the three estimates are unresolved.
 class cRunnerBaseOptions {
 public:
     struct Option {
         int mEnabled;      // +0x00 consulted before evaluating an option
         int mState;        // +0x04 state assigned by the filters
-        char mPad08[4];    // +0x08 role unknown
+        int mUnk08;       // +0x08 cleared when building options
         int mBase;         // +0x0C base represented by this option
         float mEstimates[3]; // +0x10 three measurements for this base
     };
     cRunnerAIPrivate* mOwner; // +0x00 owns the runner's base snapshot
     Option mOptions[3];      // +0x04
     cPlayer* mRunner;         // +0x58 runner whose options are being evaluated
-    char mPad5C[4];           // +0x5C another constructor argument, role unknown
+    cRunnerCommand* mCommand; // +0x5C active command refined by the option evaluator
 
+    cRunnerBaseOptions(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command);
     int FindOption(int base);
+    void ExcludeOccupiedBases();
     void ApplyBaseSnapshot();
 };
 
@@ -301,7 +308,7 @@ public:
     cRunAssignments mRunAssignments;  // 0x190
     cRunnerBaseCache mBaseCache;    // 0x1CC the runner's base and companion word for each slot
     cScene* mScene;                // 0x1EC the scene the runners play in
-    char mPad1F0[4];               // 0x1F0 layout unmodeled
+    cRunnerAI* mRunnerAI;          // 0x1F0 public runner AI owning this state
     cAIManager* mManager;          // 0x1F4 the manager passed to the constructor
     cFielderAI* mFieldingAI;       // 0x1F8 copied from the manager at the start of a play
     int mPhase;                    // 0x1FC the current play phase

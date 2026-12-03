@@ -116,15 +116,19 @@ private:
 class cActionGoal13 : public cMovementRequest {
 public:
     void Reset();
+    cActionGoal13* SetAlternatePlayer(cPlayer* player, int enabled);
     cActionGoal13* SetDirection(COORD3 direction);
     int UpdateWithAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
+    bool HasSameAlternateMovement(const cActionGoal13* other) const;
+    void SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
+                        int* selection, int pointCount, float);
 
 private:
     int EvaluateAlternateMovement(cPlayer* player, cPlayer* otherPlayer);
 
     int mUnk48;            // 0x48: enables the alternate movement path
     cPlayer* mOtherPlayer; // 0x4C: player supplying movement to compare
-    COORD3 mUnk50;        // 0x50: vector cleared at reset
+    COORD3 mUnk50;        // 0x50: saved alternate player destination
     char mPad5C[4];       // 0x5C: remaining payload state
     int mUnk60;            // 0x60: state checked before alternate movement
     int mUnk64;            // 0x64: updated by the alternate movement path
