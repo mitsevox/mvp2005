@@ -12,6 +12,25 @@
 
 #include <string.h>
 
+extern cHashTable* lbl_80619300;
+extern unsigned int lbl_80619304;
+extern "C" cHashTable* fn_8052AE7C(cHashTable* hash);
+
+// Borrows the row lookup and initializes the shared column dictionary on first use.
+cDatabaseIndex::cDatabaseIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : mLookup(lookup),
+      mFallbackKey(0),
+      mChecksum(0),
+      mRowCapacity(rowCount)
+{
+    strcpy(mUnknown00, sourceName);
+    if (!lbl_80619300) {
+        cHashTable* storage = (cHashTable*)operator new(sizeof(cHashTable), (cMemHeap*)0);
+        lbl_80619300 = fn_8052AE7C(storage);
+    }
+    ++lbl_80619304;
+}
+
 // Derived indexes own the backing rows. The base leaves the borrowed lookup intact.
 cDatabaseIndex::~cDatabaseIndex()
 {
