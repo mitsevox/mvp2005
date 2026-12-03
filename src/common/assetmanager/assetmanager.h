@@ -6,7 +6,7 @@
 #include "common/assetmanager/assetmanager_io.h"
 
 namespace EAGL { class Model; }
-namespace EAGLAnim { class AnimMemoryMap; class FnAnim; }
+namespace EAGLAnim { class FnAnim; }
 struct SHAPE;
 struct SHAPEFILE;
 struct HANDLE_def;
@@ -73,14 +73,6 @@ private:
     bool AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
                                    EAGLAnim::FnAnim** auxiliary);
     void ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
-
-    // The playback maps share a loader record and duration.
-    struct AnimationIndexEntry {
-        EAGLAnim::AnimMemoryMap* mAnimationHandle;
-        EAGLAnim::AnimMemoryMap* mAuxiliaryHandle;
-        ResourceLoaderRecord* mLoaderRecord;
-        float mDuration;
-    };
 
     struct TrackedAnimationBank {
         int mReferences;
@@ -358,7 +350,6 @@ public:
     cAssetSkeletonCache();
     virtual ~cAssetSkeletonCache();
     Entry* GetEntry(int index);
-    void BindSkeleton(const EAGL::DynamicLoader& loader);
     int FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader);
 
 private:

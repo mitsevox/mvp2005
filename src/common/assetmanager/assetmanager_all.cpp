@@ -72,7 +72,7 @@ void cAssetManager::LoadStadiumLightingIndex()
 bool cAssetManager::HasLoadedAnimation(unsigned int hash)
 {
     int value = mAnimationIndex.GetFirstValue(hash);
-    return value != -1 && reinterpret_cast<AnimationIndexEntry*>(value)->mAnimationHandle != 0;
+    return value != -1 && reinterpret_cast<ResourceRegistryEntry*>(value)->mAnimationHandle != 0;
 }
 
 // Loads the bank on demand and allocates its playback instances.
@@ -81,7 +81,7 @@ bool cAssetManager::AcquireAnimationInstances(unsigned int hash, float* duration
 {
     int index = mAnimationIndex.GetFirstValue(hash);
     if (index != -1) {
-        AnimationIndexEntry* entry = reinterpret_cast<AnimationIndexEntry*>(index);
+        ResourceRegistryEntry* entry = reinterpret_cast<ResourceRegistryEntry*>(index);
         if (!entry->mAnimationHandle)
             fn_802AF1C4(this, entry->mLoaderRecord->GetName(), 0);
 
@@ -101,7 +101,7 @@ void cAssetManager::ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAni
     int index = mAnimationIndex.GetFirstValue(hash);
     ResourceLoaderRecord* record = 0;
     if (index != -1)
-        record = reinterpret_cast<AnimationIndexEntry*>(index)->mLoaderRecord;
+        record = reinterpret_cast<ResourceRegistryEntry*>(index)->mLoaderRecord;
 
     if (animation)
         lbl_80626DD0->DeleteFnAnimAux(animation);
@@ -115,7 +115,7 @@ void cAssetManager::ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAni
 float cAssetManager::GetAnimationDuration(unsigned int hash)
 {
     int value = mAnimationIndex.GetFirstValue(hash);
-    float duration = reinterpret_cast<AnimationIndexEntry*>(value)->mDuration;
+    float duration = reinterpret_cast<ResourceRegistryEntry*>(value)->mDuration;
     return duration;
 }
 
@@ -2172,17 +2172,6 @@ cAssetSkeletonCache::cAssetSkeletonCache() : mSkeleton(0)
 cAssetSkeletonCache::~cAssetSkeletonCache()
 {
     mSkeleton = 0;
-}
-
-extern const char lbl_8060D1CC[];
-
-// Retains the Skeleton record supplied by the loaded package.
-void cAssetSkeletonCache::BindSkeleton(const EAGL::DynamicLoader& loader)
-{
-    int index = 0;
-    void* skeleton;
-    loader.GetNextAddr(lbl_8060D1CC, index, skeleton);
-    mSkeleton = skeleton;
 }
 
 // Reads the index saved for the named exporter dummy bone.
