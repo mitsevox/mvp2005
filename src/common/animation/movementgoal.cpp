@@ -502,6 +502,22 @@ extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request)
     return request->mAction->mOwner;
 }
 
+// Finds the start of an existing action chain.
+extern "C" cPlayerActionLink* FindActionChainFirst(cPlayerActionLink* link, int)
+{
+    while (link->mPrev)
+        link = link->mPrev;
+    return link;
+}
+
+// Finds the last action in a chain before it is returned to the pool.
+extern "C" cPlayerActionLink* FindActionChainLast(cPlayerActionLink* link)
+{
+    while (link->mNext)
+        link = link->mNext;
+    return link;
+}
+
 // Installs the action on the player that owns it.
 extern "C" void InstallOwnedAction(cPlayerAction* action)
 {
