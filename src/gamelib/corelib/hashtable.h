@@ -2,6 +2,7 @@
 #define CORELIB_HASHTABLE_H
 
 class cMemHeap;
+class DatabaseBufferTransfer;
 
 // Supplies the key mapping used when a table's entries are rewritten in place.
 class cHashTableHashMapper {
@@ -17,6 +18,12 @@ public:
     cHashTable(const cHashTable& input, cMemHeap* heap, const char* file, int line);
     cHashTable(int capacity, cMemHeap* heap, int allowDuplicates, const char* file, int line);
     virtual ~cHashTable();
+    // Writes the hash table through the advancing byte cursor.
+    virtual void WriteToBuffer(char*& cursor);
+    // Reads the hash table through the advancing byte cursor.
+    virtual void ReadFromBuffer(char*& cursor);
+    // Shares the binary transfer path between the reader and writer.
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     int GetCount() const { return mCount; }
     unsigned int GetKeyAt(int index) const { return mEntries[index].mHash; }

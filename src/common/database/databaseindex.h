@@ -10,6 +10,8 @@ public:
     virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size) = 0;
     // The native reader reports zero and the native writer reports one.
     virtual int GetMode() const = 0;
+    // Cursor movement stays active when copying is disabled.
+    int GetSkipCopy() const { return mSkipCopy; }
 
 private:
     int mSkipCopy;
