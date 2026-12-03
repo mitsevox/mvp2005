@@ -16,6 +16,7 @@ private:
 class cRenderClientPool : public cAnimClient {
 public:
     cRenderClientPool(int, int, int, int);
+    void SetKeepPrimary(int keep);
     void ResetQueues();
     void ClearQueues();
     void ClearPrimaryQueues();

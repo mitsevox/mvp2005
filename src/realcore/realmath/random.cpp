@@ -1,5 +1,7 @@
 // Both related SN maps place the generator and its six-word initialized state in random.cpp.
 // The tail is provisional because the related games also link seedrandom.
+#include "realcore/realmath/random.h"
+
 static unsigned int seed[6] = {
     0xF22D0E56, 0x883126E9, 0xC624DD2F, 0x0702C49C, 0x9E353F7D, 0x6FDF3B64
 };

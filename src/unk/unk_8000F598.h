@@ -67,4 +67,11 @@ private:
     cSpeechTracker** mpTrackers;
 };
 
+// In progress. The bank registration owner loads headers before reading entries.
+class ArchiveBankLoader
+{
+public:
+    void* LoadArchiveHeader(const char* path);
+};
+
 #endif
