@@ -104,7 +104,7 @@ private:
 // The list stores byte indexes into the row's shared word array.
 struct DatabaseIndexedWordList {
     unsigned char* mIndexes;
-    int mCount;
+    unsigned int mCount;
     char mUnknown08[12]; // Remaining list metadata is unresolved.
 };
 

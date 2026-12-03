@@ -6620,7 +6620,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int k
     return rows->mRows[index].mSequencePosition;
 }
 
-// Returns the byte-sized count of words in the backing array.
+// Returns the low byte of the backing word count.
 unsigned char cDatabaseTableManager::GetIndexedRowWordCount(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
