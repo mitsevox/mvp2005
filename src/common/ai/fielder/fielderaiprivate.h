@@ -501,9 +501,11 @@ private:
     void RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* record);
     void UpdateTask7(int slot, FielderTaskRecord* record);
     void UpdateTimedFielderTask(int slot, FielderTaskRecord* record);
+    void ResetTaskOptionsForOtherHolder(int slot, FielderTaskRecord* record);
     bool QueuePitcherAlternateHomeTask();
     void UpdateWhenBallHolderNotPrimary();
     bool AssignBallHolderAsPrimary();
+    void ResetTaskOptionsAndRefreshAssignments(int slot, FielderTaskRecord* record);
     void UpdateTask45(int slot, FielderTaskRecord* record);
 
     friend class cFielderAI;

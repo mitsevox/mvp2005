@@ -480,6 +480,26 @@ void cFielderAIPrivate::UpdateTimedFielderTask(int slot, FielderTaskRecord* reco
     }
 }
 
+// Restores the options used when the AI starts considering this task again.
+static inline void ResetTaskOptions(FielderTask& task)
+{
+    task.mUnkA4 = 1;
+    task.mUnkAC = 0;
+    task.mUnk80 = 0.0f;
+    task.mUnk9C = 0;
+}
+
+// Keeps the current options only while the assigned fielder still holds the ball for this slot.
+void cFielderAIPrivate::ResetTaskOptionsForOtherHolder(int slot, FielderTaskRecord* record)
+{
+    cLivePlayAI* play = mLivePlay;
+    cPlayer* defender = play->mDefenders[slot];
+    cPlayer* holder = play->mBall->mAttachedPlayer;
+    if (holder == defender && holder->mInt460 == slot)
+        return;
+    ResetTaskOptions(record->mTasks[0]);
+}
+
 // Queues alternate home-plate coverage when the pitcher is in the accepted animation states.
 bool cFielderAIPrivate::QueuePitcherAlternateHomeTask()
 {
@@ -523,6 +543,13 @@ bool cFielderAIPrivate::AssignBallHolderAsPrimary()
     mLivePlay->mFielderAI->ClearPrimaryFielderSlots();
     mLivePlay->mFielderAI->AddPrimaryFielderSlot(slot);
     return true;
+}
+
+// Starts a fresh evaluation of the task before refreshing assignments for its fielder.
+void cFielderAIPrivate::ResetTaskOptionsAndRefreshAssignments(int slot, FielderTaskRecord* record)
+{
+    ResetTaskOptions(record->mTasks[0]);
+    RefreshFielderAssignments(slot, 0);
 }
 
 // Task 45 leaves the fielder's current assignments in place.
