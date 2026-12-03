@@ -4,7 +4,7 @@
 extern SNDDRVMIXCHANNEL lbl_8069CBC4[64];
 extern int lbl_8069E1C4;
 
-// Resets pending mixer parameters for a new voice.
+// Zeros the current mixer gains and flags the channel for its initial updates.
 void SNDDRV_DSPMixerResetChannel(SNDDRVMIXCHANNEL *channel) {
     channel->pending = 0x50000000;
     channel->volume = 0;
@@ -35,7 +35,7 @@ void SNDDRV_DSPMixerSetAuxBus(_AXVPB *voice, unsigned short gain, int bus) {
     channel->pending |= 0x40000000;
 }
 
-// Clears every DSP mixer slot before selecting the output speaker mode.
+// Resets mixer levels across all slots before selecting the output speaker mode.
 void SNDDRV_DSPMixerInit(int mode) {
     for (int i = 0; i < 64; ++i) {
         SNDDRV_DSPMixerResetChannel(&lbl_8069CBC4[i]);
