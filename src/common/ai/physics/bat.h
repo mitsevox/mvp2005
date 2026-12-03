@@ -61,7 +61,8 @@ public:
     char mPad410[0x10];         // 0x410 unmodeled tail of the 0x420-byte actor
 };
 
-// A sampled point of contact pairs its time fraction with its world position.
+// A sampled bat contact. The swept-contact writer at 0x80197D24 and the sort at
+// 0x80197DEC establish the fraction, position and 0x10-byte record size.
 struct BatContact {
     float mTime;
     COORD3 mPosition;
