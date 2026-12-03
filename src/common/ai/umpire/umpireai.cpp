@@ -7,12 +7,20 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
+#include "common/animation/animationevent.h"
 
 extern int gUmpireCall33Pending;
 extern int gUmpireCall34Pending;
 extern float gUmpireBallCallDelay;
 extern const char* gBlownCallTunablesClassName;
 extern unsigned int lbl_8068BF04;
+extern "C" void fn_801B9880(cUmpireDecision* decision, cBallActor* ball);
+extern "C" bool fn_801B9940(cUmpireDecision* decision, cPlayer* pitcher);
+extern "C" void fn_801B9A18(cUmpireDecision* decision, cPlayer* pitcher, cPlayer* batter);
+extern "C" void fn_801B9CE0(cUmpireDecision* decision, cPlayer* pitcher, cPlayer* batter);
+extern "C" int fn_801BCA0C(cUmpireAI* umpire, cPlayer* fielder);
+extern "C" void fn_801BDB84(cUmpireDecision* decision, cBallActor* ball, int ruling, int mode,
+                            COORD3 position);
 
 // Tests whether the ball lies on the foul side of either line from home plate.
 bool IsOutsideFoulLines(const COORD3& position);
@@ -301,6 +309,70 @@ void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
         call.mCallCode = callCode;
         call.mTime = time;
     }
+}
+
+// Selects the next decision cue after the pitcher hits the batter.
+void cUmpireDecision::CheckPitcherAfterHitByPitch(cPlayer* batter) {
+    cPlayer* pitcher = mScene->GetPlayer(0);
+    if (pitcher && fn_801B9940(this, pitcher)) {
+        if (mUnk30 == 0)
+            fn_801B9A18(this, pitcher, batter);
+        else
+            fn_801B9CE0(this, pitcher, batter);
+    }
+}
+
+// Latches and dispatches the warning about hitting batters.
+void cUmpireDecision::SignalDecisionCue() {
+    mUnk30 = 1;
+    fn_8037893C(&mScene->mSceneEventNode, 0x3C, 0, 0, 0);
+}
+
+// Opens a fresh ruling and gives the plate umpire the live-ball cue.
+void cUmpireAI::BeginLiveBall(cBallActor* ball) {
+    cUmpireDecision* decision = mDecision;
+    decision->mPlayEndCode = 6;
+    decision->mDecisionPhase = 1;
+    mDecision->mBallRuling = -1;
+    mManager->OnBallPutInPlay();
+    fn_801B9880(mDecision, ball);
+    mDecision->mRulingState = 1;
+    cUmpire* plate = mScene->GetUmpire(0);
+    if (plate)
+        plate->StartLiveBallSignal();
+}
+
+// Alerts the scene and the umpire actor that the batter may run on the third strike.
+void cUmpireAI::SignalDroppedThirdStrike(cBallActor*) {
+    fn_8037893C(&mScene->mSceneEventNode, 0x55, 0, 0, 0);
+    mSignals->SignalDroppedThirdStrike();
+}
+
+// Requests a ruling from the ball's position while the live-ball ruling is pending.
+void cUmpireDecision::CheckUnruledLiveBall(cBallActor* ball) {
+    if (ball->mUnk38C == 1 && mBallRuling == -1)
+        fn_801BDB84(this, ball, 0, 0, gZeroCoord3);
+}
+
+// Checks whether the ball holder has made a playable out at a base.
+void cUmpireDecision::ResolveAttachedFielderPlay() {
+    cPlayer* fielder = mScene->mBall->mAttachedPlayer;
+    if (fielder) {
+        int base = fn_801BCA0C(mUmpire, fielder);
+        if (base != -1) {
+            fielder->mInt730 = base;
+            mUmpire->ResolveBaseOut(base, fielder);
+        }
+    }
+}
+
+// Records the live-ball ruling and signals the scene when the ball state is one.
+void cUmpireDecision::UseLiveBallRuling(cBallActor* ball) {
+    mBallRuling = 0;
+    mDecisionPhase = 1;
+    mPlayEndCode = 6;
+    if (ball->mUnk38C == 1)
+        fn_8037893C(&mScene->mSceneEventNode, 0x47, 0, 0, 0);
 }
 
 // Ends the play immediately when the umpire rules the ball dead.

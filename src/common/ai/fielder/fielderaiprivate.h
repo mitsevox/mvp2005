@@ -257,9 +257,15 @@ struct FielderTask {
     bool IsSkippedInBallTaskSearch();
 
     int mCode;                    // 0x00 code used to dispatch the task
-    char mPad4[0x80 - 0x04];      // 0x04..0x7F unmodeled task payload
+    char mPad4[0x1C - 0x04];      // 0x04..0x1B unmodeled task payload
+    int mTargetBase;              // 0x1C base used when rebuilding the assignment
+    char mPad20[0x28 - 0x20];     // 0x20..0x27 unmodeled task payload
+    cPlayer* mTargetPlayer;       // 0x28 player whose defensive slot supplies the target
+    char mPad2C[0x80 - 0x2C];     // 0x2C..0x7F unmodeled task payload
     float mUnk80;                 // 0x80 cleared when resetting the first task's options
-    char mPad84[0x9C - 0x84];    // 0x84..0x9B unmodeled task payload
+    char mPad84[0x90 - 0x84];    // 0x84..0x8F unmodeled task payload
+    float mRemainingTime;        // 0x90 seconds before the assignment is rebuilt
+    char mPad94[0x9C - 0x94];    // 0x94..0x9B unmodeled task payload
     int mUnk9C;                   // 0x9C cleared when resetting the first task's options
     char mPadA0[0xA4 - 0xA0];    // 0xA0..0xA3 unmodeled task payload
     int mUnkA4;                   // 0xA4 set to 1 when resetting the first task's options
@@ -302,13 +308,16 @@ public:
     cPlayer* mDefenders[9];       // 0x008 defensive lineup players by slot
     char mPad2C[0x30 - 0x2C];     // 0x02C layout before the state code is unknown
     int mUnk30;                   // 0x030 live-play state code
-    char mPad34[0x44 - 0x34];     // 0x034..0x043 layout before the transition flag is unknown
+    char mPad34[0x40 - 0x34];     // 0x034..0x03F layout before the two transition words is unknown
+    int mUnk40;                   // 0x040 cleared when the ball holder takes the primary assignment
     int mUnk44;                   // 0x044 flag checked alongside the live-play state
     char mPad48[0x54 - 0x48];     // 0x048..0x053 layout before the paired flags is unknown
     int mUnk54;                   // 0x054 first flag in the paired state check
     char mPad58[0x5C - 0x58];     // 0x058..0x05B role of the word between flags is unknown
     int mUnk5C;                   // 0x05C second flag in the paired state check
-    char mPad60[0xA4 - 0x60];     // 0x060..0x0A3 layout before the selected fielder is unresolved
+    char mPad60[0x80 - 0x60];     // 0x060..0x07F layout before the transition word is unknown
+    int mUnk80;                   // 0x080 cleared when the ball holder takes the primary assignment
+    char mPad84[0xA4 - 0x84];     // 0x084..0x0A3 layout before the selected fielder is unresolved
     int mSelectedFielderSlot;     // 0x0A4 -1 when none is selected
     float mUnkA8;                 // 0x0A8 selected fielder time read by a catch goal
     char mPadAC[0xC0 - 0xAC];     // 0x0AC prediction position and unresolved surrounding state
@@ -485,6 +494,19 @@ private:
     void AssignSelectedFielderToSecondaryBase(int base);
     void AssignSelectedFielderToFirstBase(int value);
     void EvaluateAdditionalFielderTask(int value);
+    void QueueOutfieldBackup(int taskMode, int taskOption);
+    void QueueLeftFieldBackup(int taskMode, int taskOption);
+    void QueueRightFieldBackup(int taskMode, int taskOption);
+    void ChooseCloseFieldingTask(cPlayer* player, const COORD3* target, int* taskCode);
+    void RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* record);
+    void UpdateTask7(int slot, FielderTaskRecord* record);
+    void UpdateTimedFielderTask(int slot, FielderTaskRecord* record);
+    void ResetTaskOptionsForOtherHolder(int slot, FielderTaskRecord* record);
+    bool QueuePitcherAlternateHomeTask();
+    void UpdateWhenBallHolderNotPrimary();
+    bool AssignBallHolderAsPrimary();
+    void ResetTaskOptionsAndRefreshAssignments(int slot, FielderTaskRecord* record);
+    void UpdateTask45(int slot, FielderTaskRecord* record);
 
     friend class cFielderAI;
     friend struct FieldingState;
@@ -496,11 +518,13 @@ private:
     char mPadA0[0xAC - 0xA0];     // 0x0A0 unresolved live-play state
     int mRecentFielderSlot;       // 0x0AC -1 until a player is recorded
     int mPreviousFielderSlot;     // 0x0B0 -1 until a second player is recorded
-    char mPadB4[0xBC - 0xB4];     // 0x0B4 unresolved live-play state
+    char mPadB4[4];               // 0x0B4 unresolved live-play state
+    int mUnkB8;                   // 0x0B8 cleared when processing the ball holder
     int mUnkBC;                   // 0x0BC flag with an unknown purpose
     int mUnkC0;                   // 0x0C0 state code that gates the selected fielder
     cFielderAIUnkC4 mBaseControls; // 0x0C4 defending-side control history
-    char mPadE8[0xF8 - 0xE8];    // 0x0E8 unresolved live-play state
+    float mUnkE8;                 // 0x0E8 reset to -1.0 during reassignment
+    char mPadEC[0xF8 - 0xEC];     // 0x0EC unresolved live-play state
     float mElapsedFieldingTime;      // 0x0F8 time accumulated during fielding
     char mPadFC[0x11C - 0xFC];    // 0x0FC unresolved live-play state
     FieldingState mFieldingState; // 0x11C paired with the runner's lead command

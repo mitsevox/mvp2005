@@ -7,6 +7,7 @@
 #define SCENE_H
 
 #include "realcore/realmath.h"
+#include "common/ai/player/player.h"
 #include "common/ai/general/aibase.h"
 #include "common/ai/general/aimanager.h"
 
@@ -26,6 +27,7 @@ class cRandomGenerator;
 class cScene;
 class cBullpenAI;
 class cDefStrategyMgr;
+class cDefSubstitutionMgr;
 class cOffStrategyMgr;
 class cPlayer;
 class cPitcherAI;
@@ -35,6 +37,11 @@ class cUmpire;
 class cUmpireAI;
 class cSceneObject;
 class cRunnerAI;
+class cFielderAI;
+
+// The scene-owned event source begins with the retail cLibNodeUser prefix.
+// In progress: the scene writes its own event source vtable.
+class cSceneEventNode : public cLibNodeUser {};
 
 // What the scene's +0x54C points to. In progress: its type and every other member are unknown.
 struct cSceneUnk54C {
@@ -45,13 +52,6 @@ struct cSceneUnk54C {
 // Whether the assigned controller's enabled control is nonzero.
 int IsControllerControlActive(int slot, int control);
 extern "C" float fn_802D7E2C(int controller, int control);
-
-// What the AI manager's +0x3B8 points to. In progress: its type and layout are unknown.
-class cSceneUnk3B8 {
-public:
-    // Unknown (0x801DC658); the linear chooser passes a point and 0.
-    bool Unk801DC658(COORD3* point, int);
-};
 
 // The team-owned batting order initialized at 0x8009643C.
 struct cSceneBattingOrder {
@@ -99,6 +99,13 @@ struct cSceneRoster {
     cSceneRosterState mState;   // 0x1CC8 state shared by both clubs
     char mPad1D04[0xA0];        // 0x1D04 remaining roster data is unmodeled
 };
+
+// One base's saved runner record. In progress: only the roster-index prefix is declared.
+struct cSceneBaseRunnerRecord {
+    unsigned char mRosterIndex; // 0x00 index on the batting side, or 0xFF for a vacant base
+};
+
+extern "C" cSceneBaseRunnerRecord* fn_80081CF8(cSceneRoster* roster, int base);
 
 // The scene's options. In progress: only the settings read by AI are modeled.
 // The name describes the object allocated by the scene's setup data.
@@ -148,7 +155,19 @@ struct cAIManagerUnk8 {
 class cAIManager : public cAIBase {
 public:
     int GetEventCode();
+    void PrepareFieldingForPlay();
+    void SetFieldingMode7();
+    void StartWindup();
+    void OnPitchReleased(const COORD3& position);
+    void OnPitchBounce();
     void EndPlay(int code);
+    void StartBatterRunning();
+    void OnBallPutInPlay();
+    void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
+    void OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail);
+    void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
+    void RefreshRosterAssignments();
+    void ResetFieldingAndPitchCountdown();
     int GetWindupEvent();
     int GetBatterRunning();
     int GetPitchCountIndex();
@@ -176,11 +195,13 @@ public:
     char mPad3AC[4];            // 0x3AC other AI role not modeled here
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
     cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
-    cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
+    cFielderAI* mFielderAI;      // 0x3B8 the fielding AI built by the manager
     cUmpireAI* mUmpireAI;       // 0x3BC the umpire AI built by the manager's constructor
     cOffStrategyMgr* mOffStrategy; // 0x3C0 the batting team's strategy
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
-    char mPad3C8[0x4C];         // 0x3C8 remaining layout through +0x413 unknown
+    cDefSubstitutionMgr* mDefSubstitution; // 0x3C8 the defensive roster manager
+    char mPad3CC[0x44];         // 0x3CC remaining layout through +0x40F unknown
+    int mUnk410;                // 0x410 set when play ends with code zero
     int mBatterRunning;         // 0x414 set when the runner AI starts the batter running
     int mUnk418;                // 0x418 set when the pitcher's +0x18 flag is cleared
 };
@@ -238,7 +259,8 @@ public:
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
     int mSimulateToEndOfPlay;    // 0x6FC the current play is being simulated to its end
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
-    char mPad704[0x1C];          // 0x704 layout unknown
+    cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events
+    char mPad710[0x10];          // 0x710 remaining layout unknown
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
 
     // The controller assignment for the requested side, or -1 when no controller is assigned.

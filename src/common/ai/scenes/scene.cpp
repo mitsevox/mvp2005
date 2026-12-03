@@ -350,13 +350,13 @@ void cSceneReplay::Reset()
     mManual = 0;
     mCamera = 0;
     mPosition = gZeroCoord3;
-    mCameraTransitionPending = 0;
     mUnk24 = 0.0f;
     mUnk10 = 0;
     mUnk14 = 0;
     mActive = 0;
     mUnk2C = 0;
     mCameraTransitionDeadline = 0;
+    mCameraTransitionPending = 0;
 }
 
 // Replay teardown leaves the shared camera resource in place.

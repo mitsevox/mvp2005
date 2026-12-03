@@ -339,6 +339,7 @@ public:
     void GetNextTwoBases(int base, int* next, int* following);
     cPlayer* FindRunnerForBase(int slot, int base);
     cPlayer* FindRunnerForBase(int slot, int base, int afterSlot);
+    bool IsRunnerExcludedFromBaseSearch(cPlayer* runner);
 
     cPlayer* GetPlayer(int slot);
     cPlayer* GetRunnerAhead(int slot);
@@ -346,7 +347,7 @@ public:
 
     void ClearRunnerList();
     void ResetRunnersOnBase();
-    void Unk8025E804();
+    void RestoreRunnersFromRoster();
     void ResetRunnerOnBase(cPlayer* runner, bool slot);
     void RollStealDelays();
     void SetUnk4C4(cPlayer* runner, int value);
@@ -355,6 +356,8 @@ public:
     void Unk802649B4();
     void Unk80265A80();
     void RestoreRunnerToBase(cPlayer* runner);
+    void NotifyPossiblePlayEnd();
+    void NotifyPossiblePlayRestart();
     void StartPlay();
     void RemoveRunner(cPlayer* runner);
     void Unk8025E55C(cPlayer* runner);

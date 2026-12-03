@@ -12,14 +12,13 @@
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/actiongoal2.h"
+#include "common/animation/animationevent.h"
 #include "common/animation/catchgoal.h"
 
 #include <string.h>
 
 extern "C" {
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
-void fn_80265DDC(cRunnerAIPrivate* owner);
-void fn_80265E40(cRunnerAIPrivate* owner);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_80267B74(cRunnerFieldContext* context);
@@ -34,6 +33,11 @@ extern COORD3 lbl_8068CDD8;
 extern COORD3 lbl_8068CDF0;
 extern COORD3 lbl_8068CE14;
 }
+
+enum {
+    BASEBALLEVENT_POSSIBLE_PLAY_END = 0x37,
+    BASEBALLEVENT_POSSIBLE_PLAY_RESTART = 0x38
+};
 
 // Uses the runner's target base when the action has no explicit base.
 extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer* runner, int base)
@@ -133,13 +137,13 @@ extern "C" void UpdateRunnerPlayFlag(cRunnerAIPrivate* owner, int state)
     if (outs > 2) {
         owner->SetPhase(RUNPHASE_ENDPLAY);
         owner->mRunnerAI->SetRunFlag(1);
-        fn_80265DDC(owner);
+        owner->NotifyPossiblePlayEnd();
     } else {
         owner->mRunnerAI->SetRunFlag(state);
         if (state)
-            fn_80265DDC(owner);
+            owner->NotifyPossiblePlayEnd();
         else
-            fn_80265E40(owner);
+            owner->NotifyPossiblePlayRestart();
     }
 }
 
@@ -346,6 +350,27 @@ cPlayer* cRunnerAIPrivate::FindRunnerForBase(int slot, int base) {
     return FindRunnerForBase(slot, base, slot);
 }
 
+// Keeps a runner out of the base-occupancy search while the play or movement state precludes it.
+bool cRunnerAIPrivate::IsRunnerExcludedFromBaseSearch(cPlayer* runner) {
+    cPlayerPart58C& movement = *runner;
+    if (movement.mFlag04_2)
+        return true;
+    int state = movement.mInt44;
+    if (state == 2)
+        return true;
+    cScene* scene = mScene;
+    int outs = scene->mUnk6F8->mRoster->mState.mOuts;
+    if (outs > 2)
+        return true;
+    if (state == 1) {
+        cBallActor* ball = scene->mBall;
+        if (ball->mPoseState == 3 && ball->mUnk38C == 1 && outs <= 1)
+            return false;
+        return true;
+    }
+    return false;
+}
+
 // Updates the assignment as the runner finishes the lead.
 void cRunnerAIPrivate::FinishLead(cPlayer* runner) {
     mRunAssignments.SetState(runner, 3);
@@ -392,7 +417,36 @@ void cRunnerAIPrivate::ClearRunnerList() {
 
 // Reinitializes the runners occupying bases in the scene.
 void cRunnerAIPrivate::ResetRunnersOnBase() {
-    Unk8025E804();
+    RestoreRunnersFromRoster();
+}
+
+// Restores each occupied base from the batting club's recorded runners.
+void cRunnerAIPrivate::RestoreRunnersFromRoster() {
+    for (int base = 0; base < 3; ++base) {
+        int rosterIndex = fn_80081CF8(mScene->mUnk6F8->mRoster, base)->mRosterIndex;
+        if (rosterIndex == 0xFF)
+            continue;
+        int side = 0;
+        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+            side = 1;
+        cPlayer* runner = mScene->GetRosterPlayer(side, rosterIndex);
+        if (!runner)
+            continue;
+
+        int slot = base + 10;
+        bool changedSlot = runner->mSlot != slot;
+        mScene->AssignPlayerSlot(runner, slot);
+        int currentBase = Unk8014E310(runner->mSlot);
+        currentBase = currentBase > 2 ? 2 : currentBase < 0 ? 0 : currentBase;
+
+        cPlayerPart58C& movement = *runner;
+        movement.SaveCurrentBase(false);
+        fn_802553BC(&movement, false);
+        movement.mInt30 = currentBase;
+        movement.mFlag04_3 = 0;
+        SetRunnerTargetBaseAndNotify(&movement, currentBase, 0);
+        ResetRunnerOnBase(runner, changedSlot);
+    }
 }
 
 // Records a code for this runner during the play.
@@ -434,6 +488,24 @@ void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
     runner->SetPosition(Unk8014E388(base));
     runner->Unk80242E28(1.0f);
     ClearRunnerList();
+}
+
+// Posts the possible play end only when first entering that state.
+void cRunnerAIPrivate::NotifyPossiblePlayEnd() {
+    if (!(mPlayFlags & 0x40000000u)) {
+        mPlayFlags |= 0x40000000u;
+        fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_END, 0, 0, 0);
+    }
+    mPlayFlags &= ~0x20000000u;
+}
+
+// Posts the possible restart when leaving the possible play end state.
+void cRunnerAIPrivate::NotifyPossiblePlayRestart() {
+    if (mPlayFlags & 0x40000000u) {
+        mPlayFlags &= ~0x40000000u;
+        fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_RESTART, 0, 0, 0);
+    }
+    mPlayFlags |= 0x20000000u;
 }
 
 // The scene-update notification has no private runner-side work.
@@ -884,7 +956,7 @@ void cRunnerFieldContext::RefreshScenePointers() {
     mBall = scene->mBall;
     mManager = scene->mUnk700;
     mRunnerAI = mManager->mRunnerAI;
-    mFielder = (cFielderAI*)mManager->mUnk3B8;
+    mFielder = mManager->mFielderAI;
 }
 
 // Recognizes a deep hit through the minimum speed, distance and travel ratio.
@@ -1029,11 +1101,11 @@ bool cRunnerFieldContext::HasRunnerPastSlotBase() {
     return advanced;
 }
 
-// Tests horizontal distance against the range around the reference point.
+// Tests whether the ball's horizontal position is in range of the fielding reference point.
 bool cRunnerFieldContext::Unk8026774C(const COORD3& position, float distance) {
-    float dz = position.z - lbl_805DBA34.z;
-    float dx = position.x - lbl_805DBA34.x;
-    return dx * dx + dz * dz < distance * (distance * 144.0f);
+    return (position.x - lbl_805DBA34.x) * (position.x - lbl_805DBA34.x) +
+           (position.z - lbl_805DBA34.z) * (position.z - lbl_805DBA34.z) <
+           (distance * 144.0f) * distance;
 }
 
 // Scales the runner's speed for the field estimate, using the default for a missing runner.
@@ -1096,7 +1168,7 @@ void cRunnerAIPrivate::StartPlay() {
     mPhase = RUNPHASE_STARTPLAY;
     mSelectedRunner = 0;
     mPlayFlags &= ~0x60000000u;
-    mFieldingAI = (cFielderAI*)mManager->mUnk3B8;
+    mFieldingAI = mManager->mFielderAI;
     mFieldContext.RefreshScenePointers();
 }
 

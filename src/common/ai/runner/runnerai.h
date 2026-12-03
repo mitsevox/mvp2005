@@ -77,6 +77,10 @@ public:
     cPlayer* FindRunnerForMovementBase(int base);
     bool HasLivePlayCacheFlag(cPlayer* runner);
     bool HasRunnerBaseCacheEntry(cPlayer* runner);
+    bool HasRunnerTrackingBase();
+    bool HasRunnerAvailableForBaseCommand();
+    bool HasRunnerEligibleForBasePlay();
+    bool ShouldBoostBatterRunner();
 };
 
 #endif

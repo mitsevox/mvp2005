@@ -2,6 +2,7 @@ kind	name	where
 class	BaseTaskRecord14	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord1C	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord2C	src/common/ai/fielder/liveplaytasks.h
+class	BaseTaskRecord34	src/common/ai/fielder/liveplaytasks.h
 class	FnAnimUnkBase	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
@@ -36,7 +37,6 @@ class	cPlayerTuningUnkCCF0	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
 class	cRecordA0CSub0C	src/common/ai/player/player.h
-class	cSceneUnk3B8	src/common/ai/scenes/scene.h
 class	cSceneUnk54C	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
@@ -262,7 +262,6 @@ symbol	GetCachedUnk7B8__10cFielderAI	0x801DC0E8
 symbol	GetUnk78C__10cFielderAI	0x801DC10C
 symbol	Unk801DC13C__10cFielderAI	0x801DC13C
 symbol	Unk801DC160__10cFielderAI	0x801DC160
-symbol	Unk801DC658__12cSceneUnk3B8P6COORD3i	0x801DC658
 symbol	Unk801DD98C__17cFielderAIPrivatei	0x801DD98C
 symbol	Unk801DDADC__17cFielderAIPrivateP7cPlayerbi	0x801DDADC
 symbol	ClearUnk120__17cFielderAIPrivate	0x801DDD0C
@@ -409,7 +408,6 @@ symbol	Unk80257DFC__9cRunnerAIP7cPlayerb	0x80257DFC
 symbol	Unk80258E64__9cRunnerAI	0x80258E64
 symbol	Unk802591CC__9cRunnerAIPCv	0x802591CC
 symbol	Unk8025E55C__16cRunnerAIPrivateP7cPlayer	0x8025E55C
-symbol	Unk8025E804__16cRunnerAIPrivate	0x8025E804
 symbol	SetUnk4C4__16cRunnerAIPrivateP7cPlayeri	0x8025F860
 symbol	ClearUnk4C4__16cRunnerAIPrivate	0x8025F878
 symbol	Unk802649B4__16cRunnerAIPrivate	0x802649B4
