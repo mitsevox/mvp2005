@@ -18,18 +18,10 @@ extern OpenObject* gOpenObjects;
 } // namespace EAGL
 
 // Opens loaded data and resolves its addresses.
-DynamicLoader::DynamicLoader(void* data, unsigned int length, SearchCallback search) {
-    mpData = (char*)data;
-    mDataLen = length;
-    mIsResolved = false;
-    handle = 0;
-    nDestructors = 0;
-    destructors = 0;
-    RuntimeAllocDestructors = 0;
-    mpReloc = 0;
-    mSearchCallback = search;
-    mNumPatchAddresses = mMaxPatchAddresses = 0;
-    mpPatchAddresses32 = 0;
+DynamicLoader::DynamicLoader(void* data, unsigned int length, SearchCallback search)
+    : handle(0), nDestructors(0), destructors(0), RuntimeAllocDestructors(0),
+      mpData((char*)data), mDataLen(length), mpReloc(0), mSearchCallback(search),
+      mNumPatchAddresses(0), mMaxPatchAddresses(0), mpPatchAddresses32(0), mIsResolved(false) {
     Initialize(search);
     Resolve();
     DoVersionCheck();
@@ -37,18 +29,10 @@ DynamicLoader::DynamicLoader(void* data, unsigned int length, SearchCallback sea
 
 // Opens data with a caller-supplied relocation area and optional deferred resolution.
 DynamicLoader::DynamicLoader(void* data, unsigned int length, void* reloc, bool deferResolve,
-                             SearchCallback search) {
-    mpData = (char*)data;
-    mDataLen = length;
-    mpReloc = (char*)reloc;
-    mIsResolved = false;
-    handle = 0;
-    nDestructors = 0;
-    destructors = 0;
-    RuntimeAllocDestructors = 0;
-    mSearchCallback = search;
-    mNumPatchAddresses = mMaxPatchAddresses = 0;
-    mpPatchAddresses32 = 0;
+                             SearchCallback search)
+    : handle(0), nDestructors(0), destructors(0), RuntimeAllocDestructors(0),
+      mpData((char*)data), mDataLen(length), mpReloc((char*)reloc), mSearchCallback(search),
+      mNumPatchAddresses(0), mMaxPatchAddresses(0), mpPatchAddresses32(0), mIsResolved(false) {
     Initialize(search);
     if (!deferResolve)
         Resolve();
