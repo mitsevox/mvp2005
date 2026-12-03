@@ -48,3 +48,37 @@ cTunables* cStartSwing::Create()
 {
     return new (gMainHeap) cStartSwing;
 }
+
+// Registers the named marker with the animation tuning system.
+cEndCheckSwing::cEndCheckSwing() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cEndCheckSwing::Create()
+{
+    return new (gMainHeap) cEndCheckSwing;
+}
+
+// Sends the end-of-check-swing marker without an extra event value.
+void cEndCheckSwing::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+}
+
+// Registers the named marker with the animation tuning system.
+cHitByPitch::cHitByPitch() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cHitByPitch::Create()
+{
+    return new (gMainHeap) cHitByPitch;
+}
+
+// Exposes where the pitch hit the batter as a tunable choice.
+void cHitByPitch::Register()
+{
+    AddInt("hitwhere", &mHitWhere, "0,1", 0);
+}
