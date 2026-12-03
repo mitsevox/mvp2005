@@ -19,5 +19,6 @@ void SNDSTRMI_service();
 
 void SNDLINKI_remove(SNDLINKLIST *list, SNDLINKNODE *node);
 void SNDLINKI_push(SNDLINKLIST *list, SNDLINKNODE *node);
+SNDLINKNODE *SNDLINKI_pop(SNDLINKLIST *list);
 
 #endif
