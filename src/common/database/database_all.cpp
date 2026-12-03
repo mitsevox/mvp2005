@@ -6966,6 +6966,13 @@ int DatabaseAuxiliaryTailRow16Index::GetFieldMinimum(int field)
     return value;
 }
 
+// Transfers the fixed backing rows after the common index state.
+void DatabaseAuxiliaryTailRow16Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, 3250 * sizeof(Row));
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseAuxiliaryTailRow16Index::CalculateChecksum() const
 {
