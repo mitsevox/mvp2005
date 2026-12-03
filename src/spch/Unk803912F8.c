@@ -1,5 +1,7 @@
 #include "spchsamp.h"
+#include "spch.h"
 #include <stddef.h>
+#include <string.h>
 
 /* Begin speech initialization with an empty bank table and handle sequence. */
 void iSPCH_InitBankTable(void) {
@@ -122,4 +124,15 @@ void iSPCH_ClearCycleBits(VOXBANKHDR *header) {
             cycles[index] = 0;
         }
     }
+}
+
+/* Pack the event and its database keys for the word-sized dispatch interface. */
+unsigned int iSPCH_PackEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event) {
+    EventSpec spec;
+    unsigned int packed;
+    spec.dataId = dataId;
+    spec.event = event;
+    spec.bankKey = bankKey;
+    memcpy(&packed, &spec, sizeof packed);
+    return packed;
 }
