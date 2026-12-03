@@ -8,6 +8,7 @@ class cCameraTunables : public cTunables {
 public:
     explicit cCameraTunables(const char* name);
     virtual ~cCameraTunables();
+    virtual void Register();
 
 private:
     char mPad04[0x1C];  // Common tuning members initialized before the derived state.
