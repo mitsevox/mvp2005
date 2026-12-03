@@ -31,6 +31,8 @@ struct FreeBlock {
 class AnimTypeId {
 public:
     enum Type {
+        DeltaQuaternion = 17,
+        DeltaSingleQuaternion = 19,
         DeltaThreeComponent = 20,
         DeltaSingleComponent = 21,
         StatelessQuaternion = 22,
@@ -466,7 +468,12 @@ private:
 // In progress. Shared prefix of the quaternion delta player.
 class FnDeltaQ : public FnAnimWithMap {
 public:
+    FnDeltaQ();
     virtual ~FnDeltaQ();
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
@@ -474,6 +481,15 @@ public:
 
 private:
     virtual bool EvalSQTMasked(float time, const BoneMask* mask, float* pose);
+
+    const void* mKeyData;
+    const void* mDeltaData;
+    int mDeltaStride;
+    int mCachedFrame;
+    void* mSampleBuffer;
+    void* mSamples;
+    void* mAuxiliaryData;
+    void* mDecodeData;
 };
 
 // In progress. Shared prefix of the single-component delta player.
@@ -507,7 +523,12 @@ private:
 // In progress. Shared prefix of the single-quaternion delta player.
 class FnDeltaSingleQ : public FnAnimWithMap {
 public:
+    FnDeltaSingleQ();
     virtual ~FnDeltaSingleQ();
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
@@ -515,6 +536,15 @@ public:
 
 private:
     virtual bool EvalSQTMasked(float time, const BoneMask* mask, float* pose);
+
+    const void* mKeyData;
+    const void* mDeltaData;
+    int mDeltaStride;
+    int mCachedFrame;
+    void* mSampleBuffer;
+    void* mSamples;
+    void* mAuxiliaryData;
+    void* mDecodeData;
 };
 
 // In progress. Shared prefix of the two keyed delta players.
@@ -541,8 +571,20 @@ public:
 // In progress. Shared prefix of the mapped delta channel players.
 class FnDeltaChan : public FnAnimWithMap {
 public:
+    FnDeltaChan();
     virtual ~FnDeltaChan();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
     virtual bool GetLength(float& length) const;
+
+private:
+    int mCachedFrame;
+    void* mSampleBuffer;
+    int mIndexedBoneCount;
+    unsigned short* mIndexedBones;
+    const BoneMask* mCachedMask;
 };
 
 // In progress. Shared prefix of the linearly interpolated delta player.

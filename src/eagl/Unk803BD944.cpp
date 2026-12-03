@@ -1129,4 +1129,49 @@ FnDeltaF1::~FnDeltaF1() {
     }
 }
 
+// Starts the delta player with an empty sample cache.
+FnDeltaQ::FnDeltaQ()
+    : mKeyData(0), mDeltaData(0), mDeltaStride(-1), mCachedFrame(-1),
+      mSampleBuffer(0), mSamples(0), mAuxiliaryData(0), mDecodeData(0) {
+    mKind = AnimTypeId::DeltaQuaternion;
+}
+
+// Gives the player's owned decode storage back to the pool.
+FnDeltaQ::~FnDeltaQ() {
+    if (mSampleBuffer != 0) {
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+    }
+}
+
+// Starts the delta player with an empty sample cache.
+FnDeltaSingleQ::FnDeltaSingleQ()
+    : mKeyData(0), mDeltaData(0), mDeltaStride(-1), mCachedFrame(-1),
+      mSampleBuffer(0), mSamples(0), mAuxiliaryData(0), mDecodeData(0) {
+    mKind = AnimTypeId::DeltaSingleQuaternion;
+}
+
+// Gives the player's owned decode storage back to the pool.
+FnDeltaSingleQ::~FnDeltaSingleQ() {
+    if (mSampleBuffer != 0) {
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mAuxiliaryData);
+        lbl_80626DD0->FreeBlockAux(mDecodeData);
+    }
+}
+
+// Starts the delta player with an empty sample cache.
+FnDeltaChan::FnDeltaChan()
+    : mCachedFrame(-1), mSampleBuffer(0), mIndexedBoneCount(0), mIndexedBones(0), mCachedMask(0) {
+}
+
+// Gives the player's owned decode storage back to the pool.
+FnDeltaChan::~FnDeltaChan() {
+    if (mSampleBuffer != 0) {
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+    }
+    if (mIndexedBones != 0) {
+        lbl_80626DD0->FreeBlockAux(mIndexedBones);
+    }
+}
+
 } // namespace EAGLAnim
