@@ -268,6 +268,11 @@ void cPadInput::StartPlayback() {
     fn_802DCB5C(&mRecord);
 }
 
+// Playback takes its next sample from the recording instead of the hardware.
+bool cPadInput::IsPlayingBack() const {
+    return mRecord.mMode == cPadRecord::Playback;
+}
+
 // Persist the recorded changes before the next playback session.
 void cPadInput::SaveRecording(const char* path) {
     mRecord.WriteFile(path);
@@ -409,6 +414,14 @@ void cPadRecord::Update(int frame) {
     default:
         break;
     }
+}
+
+// The base sampler has no hardware preparation work.
+void cPadInput::BeginHardwareSample() {
+}
+
+// The base sampler has no hardware finalization work.
+void cPadInput::FinishHardwareSample() {
 }
 
 // The default connection check reports the hardware pad's current state.
