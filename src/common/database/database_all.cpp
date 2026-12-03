@@ -7170,6 +7170,27 @@ DatabasePayloadDescriptor::~DatabasePayloadDescriptor()
     ReleaseStorage();
 }
 
+// Releases each allocated payload store and clears its pointer.
+void DatabasePayloadDescriptor::ReleaseStorage()
+{
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
+    if (mSecondaryIndex) {
+        delete mSecondaryIndex;
+        mSecondaryIndex = 0;
+    }
+    if (mPayloadStore) {
+        delete mPayloadStore;
+        mPayloadStore = 0;
+    }
+}
+
 // This descriptor leaves individual rows in place when cleared through this slot.
 void DatabasePayloadDescriptor::ClearRow(unsigned int)
 {
@@ -7203,6 +7224,17 @@ int DatabasePayloadDescriptor::EraseRow(unsigned int key)
     return removed;
 }
 
+// Transfers the hash, both indexes and payload rows.
+void DatabasePayloadDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+    mSecondaryIndex->Transfer(cursor, transfer);
+    mPayloadStore->Transfer(cursor, transfer);
+}
+
 // Initializes the owned pointers before storage is created.
 DatabaseLookupDescriptor::DatabaseLookupDescriptor()
 {
@@ -7224,6 +7256,33 @@ void DatabaseLookupDescriptor::ClearRow(unsigned int)
 {
 }
 
+// Releases the indexed store and all of its backing indexes.
+void DatabaseLookupDescriptor::ReleaseStorage()
+{
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
+    if (mIndexedRows) {
+        delete mIndexedRows;
+        mIndexedRows = 0;
+    }
+    for (int i = 0; i < 2; ++i) {
+        if (mPairIndexes[i]) {
+            delete mPairIndexes[i];
+            mPairIndexes[i] = 0;
+        }
+    }
+    if (mTailIndex) {
+        delete mTailIndex;
+        mTailIndex = 0;
+    }
+}
+
 // Clears the parallel lookup rows before resetting the active key range.
 void DatabaseLookupDescriptor::ClearRows()
 {
@@ -7236,6 +7295,19 @@ void DatabaseLookupDescriptor::ClearRows()
     if (mTailIndex)
         mTailIndex->ClearRows();
     mState->ResetCount();
+}
+
+// Transfers the lookup stores, passing the second paired index before the first.
+void DatabaseLookupDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+    mIndexedRows->Transfer(cursor, transfer);
+    mPairIndexes[1]->Transfer(cursor, transfer);
+    mPairIndexes[0]->Transfer(cursor, transfer);
+    mTailIndex->Transfer(cursor, transfer);
 }
 
 // Clears the second paired index without changing the other lookup stores.
