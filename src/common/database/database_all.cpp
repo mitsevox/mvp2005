@@ -932,17 +932,12 @@ unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
     }
 }
 
-extern "C" DatabaseCompactIndexRow* fn_8009230C(DatabaseTable0SecondaryDescriptor* table, unsigned int key, const DatabaseCompactIndexRow* row);
-extern "C" void* fn_80092C30(DatabaseTable1SecondaryDescriptor* table, unsigned int key, const void* row);
-extern "C" void* fn_80093554(DatabaseTable2SecondaryDescriptor* table, unsigned int key, const void* row);
-extern "C" void* fn_80093E78(DatabaseTable3SecondaryDescriptor* table, unsigned int key, const void* row);
-extern "C" void* fn_8009479C(DatabaseTable4SecondaryDescriptor* table, unsigned int key, const void* row);
 
 // Selects an available key and copies the record into table 0's storage.
 unsigned int cDatabaseTableManager::InsertTable0StorageRow(unsigned int firstKey, const DatabaseCompactIndexRow* row)
 {
     unsigned int key = mTable0Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, mManagerTable.mState);
-    fn_8009230C(&mTable0Storage, key, row);
+    mTable0Storage.InsertRow(key, *row);
     return key;
 }
 
@@ -950,7 +945,7 @@ unsigned int cDatabaseTableManager::InsertTable0StorageRow(unsigned int firstKey
 unsigned int cDatabaseTableManager::InsertTable1StorageRow(unsigned int firstKey, const void* row)
 {
     unsigned int key = mTable1Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
-    fn_80092C30(&mTable1Storage, key, row);
+    mTable1Storage.InsertRow(key, *static_cast<const DatabaseTable1StorageRow*>(row));
     return key;
 }
 
@@ -958,7 +953,7 @@ unsigned int cDatabaseTableManager::InsertTable1StorageRow(unsigned int firstKey
 unsigned int cDatabaseTableManager::InsertTable2StorageRow(unsigned int firstKey, const void* row)
 {
     unsigned int key = mTable2Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
-    fn_80093554(&mTable2Storage, key, row);
+    mTable2Storage.InsertRow(key, *static_cast<const DatabaseTable2StorageRow*>(row));
     return key;
 }
 
@@ -966,7 +961,7 @@ unsigned int cDatabaseTableManager::InsertTable2StorageRow(unsigned int firstKey
 unsigned int cDatabaseTableManager::InsertTable3StorageRow(unsigned int firstKey, const void* row)
 {
     unsigned int key = mTable3Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
-    fn_80093E78(&mTable3Storage, key, row);
+    mTable3Storage.InsertRow(key, *static_cast<const DatabaseTable3StorageRow*>(row));
     return key;
 }
 
@@ -974,7 +969,7 @@ unsigned int cDatabaseTableManager::InsertTable3StorageRow(unsigned int firstKey
 unsigned int cDatabaseTableManager::InsertTable4StorageRow(unsigned int firstKey, const void* row)
 {
     unsigned int key = mTable4Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
-    fn_8009479C(&mTable4Storage, key, row);
+    mTable4Storage.InsertRow(key, *static_cast<const DatabaseTable4StorageRow*>(row));
     return key;
 }
 
@@ -7798,4 +7793,44 @@ void DatabaseTable4SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTr
         ClearRows();
     mState->Transfer(cursor, transfer);
     mIndex->Transfer(cursor, transfer);
+}
+
+// Inserts the key and copies the supplied compact record into its row.
+DatabaseCompactIndexRow* DatabaseTable0SecondaryDescriptor::InsertRow(unsigned int key, const DatabaseCompactIndexRow& source)
+{
+    InsertKey(key);
+    int row = FindFirstValue(key);
+    return &mIndex->GetRow(row)->CopyFrom(source);
+}
+
+// Inserts the key and copies the supplied compact record into its row.
+DatabaseTable1StorageRow* DatabaseTable1SecondaryDescriptor::InsertRow(unsigned int key, const DatabaseTable1StorageRow& source)
+{
+    InsertKey(key);
+    int row = FindFirstValue(key);
+    return &mIndex->GetRow(row)->CopyFrom(source);
+}
+
+// Inserts the key and copies the supplied compact record into its row.
+DatabaseTable2StorageRow* DatabaseTable2SecondaryDescriptor::InsertRow(unsigned int key, const DatabaseTable2StorageRow& source)
+{
+    InsertKey(key);
+    int row = FindFirstValue(key);
+    return &mIndex->GetRow(row)->CopyFrom(source);
+}
+
+// Inserts the key and copies the supplied compact record into its row.
+DatabaseTable3StorageRow* DatabaseTable3SecondaryDescriptor::InsertRow(unsigned int key, const DatabaseTable3StorageRow& source)
+{
+    InsertKey(key);
+    int row = FindFirstValue(key);
+    return &mIndex->GetRow(row)->CopyFrom(source);
+}
+
+// Inserts the key and copies the supplied compact record into its row.
+DatabaseTable4StorageRow* DatabaseTable4SecondaryDescriptor::InsertRow(unsigned int key, const DatabaseTable4StorageRow& source)
+{
+    InsertKey(key);
+    int row = FindFirstValue(key);
+    return &mIndex->GetRow(row)->CopyFrom(source);
 }

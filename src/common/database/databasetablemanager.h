@@ -47,9 +47,13 @@ struct DatabaseIndexedDescriptorView {
 
 class DatabaseCompactRowIndex;
 class DatabaseTable1StorageIndex;
+struct DatabaseTable1StorageRow;
 class DatabaseTable2StorageIndex;
+struct DatabaseTable2StorageRow;
 class DatabaseTable3StorageIndex;
+struct DatabaseTable3StorageRow;
 class DatabaseTable4StorageIndex;
+struct DatabaseTable4StorageRow;
 
 class DatabaseTable0PrimaryDescriptor;
 
@@ -65,6 +69,7 @@ public:
     virtual void ReleaseStorage();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual void PopulateFromPrimary(const DatabaseTable0PrimaryDescriptor* source);
+    DatabaseCompactIndexRow* InsertRow(unsigned int key, const DatabaseCompactIndexRow& source);
 
 private:
     DatabaseCompactRowIndex* mIndex;
@@ -85,6 +90,7 @@ public:
     virtual void ReleaseStorage();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual void PopulateFromPrimary(const DatabaseTable1PrimaryDescriptor* source);
+    DatabaseTable1StorageRow* InsertRow(unsigned int key, const DatabaseTable1StorageRow& source);
 
 private:
     DatabaseTable1StorageIndex* mIndex;
@@ -105,6 +111,7 @@ public:
     virtual void ReleaseStorage();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual void PopulateFromPrimary(const DatabaseTable2PrimaryDescriptor* source);
+    DatabaseTable2StorageRow* InsertRow(unsigned int key, const DatabaseTable2StorageRow& source);
 
 private:
     DatabaseTable2StorageIndex* mIndex;
@@ -125,6 +132,7 @@ public:
     virtual void ReleaseStorage();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual void PopulateFromPrimary(const DatabaseTable3PrimaryDescriptor* source);
+    DatabaseTable3StorageRow* InsertRow(unsigned int key, const DatabaseTable3StorageRow& source);
 
 private:
     DatabaseTable3StorageIndex* mIndex;
@@ -145,6 +153,7 @@ public:
     virtual void ReleaseStorage();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual void PopulateFromPrimary(const DatabaseTable4PrimaryDescriptor* source);
+    DatabaseTable4StorageRow* InsertRow(unsigned int key, const DatabaseTable4StorageRow& source);
 
 private:
     DatabaseTable4StorageIndex* mIndex;

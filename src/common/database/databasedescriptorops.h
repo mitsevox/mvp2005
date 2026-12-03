@@ -741,6 +741,14 @@ private:
     Row* mRows;
 };
 
+// In progress. The secondary table stores a compact eight-byte record.
+struct DatabaseTable1StorageRow {
+    DatabaseTable1StorageRow& CopyFrom(const DatabaseTable1StorageRow& source);
+
+private:
+    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+};
+
 // Retained secondary index for database table 1. Native row layout is incomplete.
 class DatabaseTable1StorageIndex : public cDatabaseIndex {
 public:
@@ -757,9 +765,10 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
+    DatabaseTable1StorageRow* GetRow(unsigned int row);
+
 private:
-    struct Row;
-    Row* mRows;
+    DatabaseTable1StorageRow* mRows;
 };
 
 // Retained primary index for database table 2. Native row layout is incomplete.
@@ -783,6 +792,14 @@ private:
     Row* mRows;
 };
 
+// In progress. The secondary table stores a compact eight-byte record.
+struct DatabaseTable2StorageRow {
+    DatabaseTable2StorageRow& CopyFrom(const DatabaseTable2StorageRow& source);
+
+private:
+    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+};
+
 // Retained secondary index for database table 2. Native row layout is incomplete.
 class DatabaseTable2StorageIndex : public cDatabaseIndex {
 public:
@@ -799,9 +816,10 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
+    DatabaseTable2StorageRow* GetRow(unsigned int row);
+
 private:
-    struct Row;
-    Row* mRows;
+    DatabaseTable2StorageRow* mRows;
 };
 
 // Retained primary index for database table 3. Native row layout is incomplete.
@@ -825,6 +843,14 @@ private:
     Row* mRows;
 };
 
+// In progress. The secondary table stores a compact eight-byte record.
+struct DatabaseTable3StorageRow {
+    DatabaseTable3StorageRow& CopyFrom(const DatabaseTable3StorageRow& source);
+
+private:
+    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+};
+
 // Retained secondary index for database table 3. Native row layout is incomplete.
 class DatabaseTable3StorageIndex : public cDatabaseIndex {
 public:
@@ -841,9 +867,10 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
+    DatabaseTable3StorageRow* GetRow(unsigned int row);
+
 private:
-    struct Row;
-    Row* mRows;
+    DatabaseTable3StorageRow* mRows;
 };
 
 // Retained primary index for database table 4. Native row layout is incomplete.
@@ -867,6 +894,14 @@ private:
     Row* mRows;
 };
 
+// In progress. The secondary table stores a compact eight-byte record.
+struct DatabaseTable4StorageRow {
+    DatabaseTable4StorageRow& CopyFrom(const DatabaseTable4StorageRow& source);
+
+private:
+    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+};
+
 // Retained secondary index for database table 4. Native row layout is incomplete.
 class DatabaseTable4StorageIndex : public cDatabaseIndex {
 public:
@@ -883,9 +918,10 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
+    DatabaseTable4StorageRow* GetRow(unsigned int row);
+
 private:
-    struct Row;
-    Row* mRows;
+    DatabaseTable4StorageRow* mRows;
 };
 
 // In progress. This record owns the inline bytes used by the database buffer helpers.
