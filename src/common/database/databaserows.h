@@ -145,10 +145,6 @@ struct DatabaseIndexedRow {
     char mUnknown1DC[4]; // Final word outside the tail word array.
 };
 
-extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndexedRow* row);
-extern "C" unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position);
-extern "C" void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);
-
 // In progress. The retained lookup uses the hash pointer at +0x04.
 struct DatabaseIndexedRowStore {
     char mUnknown000[0xC]; // Store metadata before the row count.
@@ -168,6 +164,9 @@ int IndexedRowHasTailWord(const DatabaseIndexedRow* row, unsigned int word);
 int IndexedRowAppendPair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord);
 void IndexedRowRemovePair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
 unsigned int IndexedRowCountPairs(const DatabaseIndexedRow* row, unsigned int group);
+unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndexedRow* row);
+unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position);
+void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);
 int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row);
 void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
                                        unsigned int position, unsigned char index);
