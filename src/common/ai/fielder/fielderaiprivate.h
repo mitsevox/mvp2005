@@ -257,9 +257,15 @@ struct FielderTask {
     bool IsSkippedInBallTaskSearch();
 
     int mCode;                    // 0x00 code used to dispatch the task
-    char mPad4[0x80 - 0x04];      // 0x04..0x7F unmodeled task payload
+    char mPad4[0x1C - 0x04];      // 0x04..0x1B unmodeled task payload
+    int mTargetBase;              // 0x1C base used when rebuilding the assignment
+    char mPad20[0x28 - 0x20];     // 0x20..0x27 unmodeled task payload
+    cPlayer* mTargetPlayer;       // 0x28 player whose defensive slot supplies the target
+    char mPad2C[0x80 - 0x2C];     // 0x2C..0x7F unmodeled task payload
     float mUnk80;                 // 0x80 cleared when resetting the first task's options
-    char mPad84[0x9C - 0x84];    // 0x84..0x9B unmodeled task payload
+    char mPad84[0x90 - 0x84];    // 0x84..0x8F unmodeled task payload
+    float mRemainingTime;        // 0x90 seconds before the assignment is rebuilt
+    char mPad94[0x9C - 0x94];    // 0x94..0x9B unmodeled task payload
     int mUnk9C;                   // 0x9C cleared when resetting the first task's options
     char mPadA0[0xA4 - 0xA0];    // 0xA0..0xA3 unmodeled task payload
     int mUnkA4;                   // 0xA4 set to 1 when resetting the first task's options
@@ -485,6 +491,15 @@ private:
     void AssignSelectedFielderToSecondaryBase(int base);
     void AssignSelectedFielderToFirstBase(int value);
     void EvaluateAdditionalFielderTask(int value);
+    void QueueOutfieldBackup(int taskMode, int taskOption);
+    void QueueLeftFieldBackup(int taskMode, int taskOption);
+    void QueueRightFieldBackup(int taskMode, int taskOption);
+    void RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* record);
+    void UpdateTask7(int slot, FielderTaskRecord* record);
+    void UpdateTimedFielderTask(int slot, FielderTaskRecord* record);
+    bool QueuePitcherAlternateHomeTask();
+    void UpdateWhenBallHolderNotPrimary();
+    void UpdateTask45(int slot, FielderTaskRecord* record);
 
     friend class cFielderAI;
     friend struct FieldingState;
@@ -496,7 +511,8 @@ private:
     char mPadA0[0xAC - 0xA0];     // 0x0A0 unresolved live-play state
     int mRecentFielderSlot;       // 0x0AC -1 until a player is recorded
     int mPreviousFielderSlot;     // 0x0B0 -1 until a second player is recorded
-    char mPadB4[0xBC - 0xB4];     // 0x0B4 unresolved live-play state
+    char mPadB4[4];               // 0x0B4 unresolved live-play state
+    int mUnkB8;                   // 0x0B8 cleared when processing the ball holder
     int mUnkBC;                   // 0x0BC flag with an unknown purpose
     int mUnkC0;                   // 0x0C0 state code that gates the selected fielder
     cFielderAIUnkC4 mBaseControls; // 0x0C4 defending-side control history

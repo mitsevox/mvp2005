@@ -4,8 +4,20 @@
 // The file boundary is provisional.
 #include "common/ai/fielder/liveplaytasks.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
+#include "common/animation/chooser.h"
 
+extern "C" void fn_802123D4(cFielderAIPrivate* fielder, int clearCoverage, int option);
+extern "C" void fn_80212550(cFielderAIPrivate* fielder, const COORD3* point,
+                             int taskMode, int taskOption, float first, float second);
+extern "C" void fn_80214F1C(cFielderAIPrivate* fielder, int taskMode, int taskOption, float time);
+extern "C" void fn_8021C24C(cFielderAIPrivate* fielder, cPlayer* player);
+extern "C" void fn_8021D4A4(cFielderAIPrivate* fielder);
+extern "C" void fn_8021D5D4(cFielderAIPrivate* fielder, int slot, FielderTaskRecord* record);
 extern "C" bool fn_80226BC0(cFielderAIPrivate* fielder);
+extern "C" void fn_802278F4(cFielderAIPrivate* fielder);
+extern "C" void fn_80229EF8(cFielderAIPrivate* fielder, int slot, int base, int otherSlot, int option);
 
 // Applies the extra fielding check only when a controlled defender has an assignment.
 bool cFielderAIPrivate::PassesControlledFielderCheck()
@@ -375,4 +387,101 @@ void cFielderAIPrivate::AssignSelectedFielderToFirstBase(int value)
 {
     mLivePlay->mBaseAssignmentsC0.mSlots[0] = mLivePlay->mTaskFielderSlot;
     EvaluateAdditionalFielderTask(value);
+}
+
+// Sends the selected outfielder to the backup point for its lineup position.
+void cFielderAIPrivate::QueueOutfieldBackup(int taskMode, int taskOption)
+{
+    COORD3 points[NUM_OUTFIELDERS] = {
+        { 1860.0f, 0.0f, 120.0f },
+        { 1860.0f, 0.0f, 1860.0f },
+        { 120.0f, 0.0f, 1860.0f }
+    };
+    fn_80212550(this, &points[mLivePlay->mTaskFielderSlot - NUM_INFIELDERS],
+                taskMode, taskOption, -1.0f, -1.0f);
+    fn_80214F1C(this, 1, 2, -1.0f);
+}
+
+// Gives the left fielder a deep backup point near the foul line.
+void cFielderAIPrivate::QueueLeftFieldBackup(int taskMode, int taskOption)
+{
+    COORD3 point = { 2496.0f, 0.0f, 108.0f };
+    fn_80212550(this, &point, taskMode, taskOption, -1.0f, -1.0f);
+    fn_80214F1C(this, 1, 2, -1.0f);
+}
+
+// Gives the right fielder a deep backup point near the foul line.
+void cFielderAIPrivate::QueueRightFieldBackup(int taskMode, int taskOption)
+{
+    COORD3 point = { 84.0f, 0.0f, 2388.0f };
+    fn_80212550(this, &point, taskMode, taskOption, -1.0f, -1.0f);
+    fn_80214F1C(this, 1, 2, -1.0f);
+}
+
+// Replaces the selected fielder's tasks using the first task's base and target player.
+void cFielderAIPrivate::RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mTasks[0];
+    mLivePlay->SelectTaskFielder(slot);
+    fn_802123D4(this, 0, 1);
+    fn_80229EF8(this, slot, task.mTargetBase, task.mTargetPlayer->mInt460, 0);
+    fn_8021D4A4(this);
+}
+
+// Task 7 uses the same update as task 2.
+void cFielderAIPrivate::UpdateTask7(int slot, FielderTaskRecord* record)
+{
+    fn_8021D5D4(this, slot, record);
+}
+
+// Waits for the task timer before rebuilding the selected fielder's assignments.
+void cFielderAIPrivate::UpdateTimedFielderTask(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mTasks[0];
+    if (!(task.mRemainingTime < 0.0f)) {
+        task.mRemainingTime -= 1.0f / 60.0f;
+    } else {
+        task.mUnkA4 = 1;
+        task.mUnk80 = 0.0f;
+        task.mUnk9C = 0;
+        task.mUnkAC = 0;
+        mLivePlay->SelectTaskFielder(slot);
+        fn_802123D4(this, 0, 1);
+        if (task.mTargetPlayer)
+            fn_8021C24C(this, task.mTargetPlayer);
+        else
+            RefreshFielderAssignments(slot, 0);
+    }
+}
+
+// Queues alternate home-plate coverage when the pitcher is in the accepted animation states.
+bool cFielderAIPrivate::QueuePitcherAlternateHomeTask()
+{
+    if (IsAnimationCode3_4_7Or16(mLivePlay->mDefenders[INFIELD_PITCHER], 0)) {
+        mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+        fn_802123D4(this, 0, 0);
+        QueueAlternateBaseTask(3, 2, 3);
+        return true;
+    }
+    return false;
+}
+
+// Updates assignments when the ball holder lacks an active primary fielding slot.
+void cFielderAIPrivate::UpdateWhenBallHolderNotPrimary()
+{
+    cFielderAIPrivate* ai = mLivePlay->mFielderAI;
+    cBallActor* ball = mLivePlay->mScene->mBall;
+    bool refresh = false;
+    if (ball->mAttachedPlayer) {
+        mUnkB8 = 0;
+        int active = ai->HasActivePrimaryFielderSlot(ball->mAttachedPlayer->mInt460);
+        refresh = active == 0;
+    }
+    if (refresh)
+        fn_802278F4(this);
+}
+
+// Task 45 leaves the fielder's current assignments in place.
+void cFielderAIPrivate::UpdateTask45(int, FielderTaskRecord*)
+{
 }
