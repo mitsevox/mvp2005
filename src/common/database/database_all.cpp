@@ -124,7 +124,7 @@ void cDatabaseTableManager::WriteAuxiliarySlotIntByKey(int field, unsigned int k
 void cDatabaseTableManager::WriteExtendedGroupIntByKey(int field, unsigned int key, int group, int value)
 {
     if (group <= 1) {
-        cDatabaseIndex* index = mExtendedGroups[group].mIndex;
+        cDatabaseIndex* index = mExtendedTable.mGroups[group].mIndex;
         index->WriteInt(field, index->FindIndexOrDefault(key), value);
     }
 }
@@ -133,7 +133,7 @@ void cDatabaseTableManager::WriteExtendedGroupIntByKey(int field, unsigned int k
 void cDatabaseTableManager::WriteExtendedGroupSubindexIntByKey(int field, unsigned int key, int group, int subindex, int value)
 {
     if (group <= 1 && subindex <= 1) {
-        cDatabaseIndex* index = mExtendedGroups[group].mSubindexes[subindex];
+        cDatabaseIndex* index = mExtendedTable.mGroups[group].mSubindexes[subindex];
         index->WriteInt(field, index->FindIndexOrDefault(key), value);
     }
 }
@@ -184,7 +184,7 @@ void cDatabaseTableManager::WriteAuxiliarySlotIntByRow(int field, unsigned int r
 void cDatabaseTableManager::WriteExtendedGroupIntByRow(int field, unsigned int row, int group, int value)
 {
     if (group <= 1)
-        mExtendedGroups[group].mIndex->WriteInt(field, row, value);
+        mExtendedTable.mGroups[group].mIndex->WriteInt(field, row, value);
 }
 
 // Tests whether the descriptor's hash table contains the key.
@@ -532,34 +532,34 @@ void cDatabaseTableManager::WriteAuxiliaryTailIntByRow(int field, unsigned int r
 // Reads an integer field in the last extended index for the key, using the fallback row on a miss.
 int cDatabaseTableManager::ReadExtendedTailIntByKey(int field, unsigned int key) const
 {
-    cDatabaseIndex* index = mExtendedTailIndex;
+    cDatabaseIndex* index = mExtendedTable.mTailIndex;
     return index->ReadInt(field, index->FindIndexOrDefault(key));
 }
 
 // Reads a floating-point field in the last extended index for the key, using the fallback row on a miss.
 float cDatabaseTableManager::ReadExtendedTailFloatByKey(int field, unsigned int key) const
 {
-    cDatabaseIndex* index = mExtendedTailIndex;
+    cDatabaseIndex* index = mExtendedTable.mTailIndex;
     return index->ReadFloat(field, index->FindIndexOrDefault(key));
 }
 
 // Writes an integer field in the last extended index for the key, using the fallback row on a miss.
 void cDatabaseTableManager::WriteExtendedTailIntByKey(int field, unsigned int key, int value)
 {
-    cDatabaseIndex* index = mExtendedTailIndex;
+    cDatabaseIndex* index = mExtendedTable.mTailIndex;
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
 // Reads an integer field in the last extended index at the supplied row index.
 int cDatabaseTableManager::ReadExtendedTailIntByRow(int field, unsigned int row) const
 {
-    return mExtendedTailIndex->ReadInt(field, row);
+    return mExtendedTable.mTailIndex->ReadInt(field, row);
 }
 
 // Writes an integer field in the last extended index at the supplied row index.
 void cDatabaseTableManager::WriteExtendedTailIntByRow(int field, unsigned int row, int value)
 {
-    mExtendedTailIndex->WriteInt(field, row, value);
+    mExtendedTable.mTailIndex->WriteInt(field, row, value);
 }
 
 // Reads the lookup integer field for the key, using the fallback row on a miss.
@@ -3219,8 +3219,8 @@ extern "C" void CreateDatabaseTable0Storage(DatabaseSizedDescriptorView* table)
         table->mIndex = new ((cMemHeap*)0) DatabaseCompactRowIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
 }
 
-// Allocates missing lookup and named row storage for table 0.
-extern "C" void CreateDatabaseTable0(DatabaseNamedDescriptorView* table)
+// Allocates missing lookup and named row storage for the primary descriptor.
+extern "C" void CreateNamedDatabaseIndexStorage(DatabaseNamedDescriptorView* table)
 {
     if (!table->mState)
         table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 637);
@@ -3253,7 +3253,7 @@ extern "C" void ReleaseDatabaseTable0Storage(DatabaseTableDescriptor* table)
 }
 
 // Releases the extended descriptor’s hash table and all of its owned indexes.
-extern "C" void ReleaseExtendedIndexes(DatabaseExtendedDescriptorView* descriptor)
+extern "C" void ReleaseExtendedIndexes(cDatabaseTableManager::ExtendedDescriptor* descriptor)
 {
     if (descriptor->mState) {
         delete descriptor->mState;
@@ -4922,7 +4922,7 @@ extern "C" void ClearAuxiliarySecondaryRows(DatabaseAuxiliaryDescriptorView* des
 }
 
 // Clears the extended rows while keeping the allocated indexes.
-extern "C" void ClearExtendedRows(DatabaseExtendedDescriptorView* descriptor)
+extern "C" void ClearExtendedRows(cDatabaseTableManager::ExtendedDescriptor* descriptor)
 {
     if (descriptor->mIndex)
         descriptor->mIndex->ClearRows();
