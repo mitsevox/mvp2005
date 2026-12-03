@@ -110,3 +110,29 @@ int SNDSTRM_purge(int sndstreamhandle) {
     SNDSYS_leavecritical();
     return SND_OK;
 }
+
+// Fades source channels to the requested level, or applies it immediately for a nonpositive duration.
+int SNDSTRM_autovol(int sndStrmHandle, int time, int targetVol) {
+    SNDSTREAMCHANNEL *stream = SNDSTRMI_getstreamptr(sndStrmHandle);
+    if (!stream) {
+        return SNDERR_INV_PARAM;
+    }
+    float volume = targetVol * (1.0f / 127.0f);
+    if (time <= 0) {
+        return SNDSTRM_setvol(sndStrmHandle, Snd::CHANNEL_ALL, volume);
+    }
+    for (int channel = 0; channel < Snd::CHANNEL_MAX; ++channel) {
+        Snd::StreamSourceChannelState *source = &stream->sourceChannelState[channel];
+        if (source->fader.incrementPerUpdate != 0.0f) {
+            Snd::Util::RemoveVariableTimerClient(&source->fader.variableTimerClient);
+        }
+        source->fader.targetVol = volume;
+        source->fader.incrementPerUpdate = (volume - source->vol) * Snd::gVariableTimerPeriod / time;
+        if (source->fader.incrementPerUpdate != 0.0f) {
+            source->fader.variableTimerClient.pClientFunc = Snd::StreamFader;
+            source->fader.variableTimerClient.pClientData = source;
+            Snd::Util::AddVariableTimerClient(&source->fader.variableTimerClient);
+        }
+    }
+    return SND_OK;
+}

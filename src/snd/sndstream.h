@@ -12,6 +12,7 @@ extern int (*lbl_8069CA44)();
 
 namespace Snd {
 void StreamRemoveFaders(SNDSTREAMCHANNEL *stream);
+void StreamFader(void *pClientData);
 }
 
 int SNDSTRMI_numcreated();
