@@ -46,6 +46,47 @@ struct DatabaseIndexedDescriptorView {
     cDatabaseIndex* mIndex;
 };
 
+// Owns the primary and secondary indexes and their payload rows.
+class DatabasePayloadDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabasePayloadDescriptor();
+    virtual ~DatabasePayloadDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void LoadFromText();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+private:
+    cDatabaseIndex* mIndex;
+    cDatabaseIndex* mSecondaryIndex;
+    DatabasePayloadStore* mPayloadStore;
+};
+
+// Owns the primary lookup, paired indexes and indexed backing rows.
+class DatabaseLookupDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseLookupDescriptor();
+    virtual ~DatabaseLookupDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void LoadFromText();
+    virtual void PrepareSecondaryRows();
+    virtual void ClearSecondaryRows();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+private:
+    cDatabaseIndex* mIndex;
+    DatabaseIndexedRowStore* mIndexedRows;
+    cDatabaseIndex* mPairIndexes[2];
+    cDatabaseIndex* mTailIndex;
+};
+
 class DatabaseCompactRowIndex;
 class DatabaseTable1StorageIndex;
 struct DatabaseTable1StorageRow;
@@ -524,8 +565,21 @@ public:
         cDatabaseIndex* mSubindexes[2];
     };
 
-    // The extended descriptor keeps its companion indexes with the primary index.
-    struct ExtendedDescriptor : DatabaseIndexedDescriptorView {
+    // The extended descriptor owns its primary, group and tail indexes.
+    struct ExtendedDescriptor : public DatabaseTableDescriptor {
+        ExtendedDescriptor();
+        virtual ~ExtendedDescriptor();
+        virtual void ClearRows();
+        virtual void ClearRow(unsigned int key);
+        virtual int EraseRow(unsigned int key);
+        virtual void CreateStorage();
+        virtual void ReleaseStorage();
+        virtual void LoadFromText();
+        virtual void PrepareSecondaryRows();
+        virtual void ClearSecondaryRows();
+        virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+        cDatabaseIndex* mIndex;
         IndexGroup mGroups[2];
         cDatabaseIndex* mTailIndex;
     };
@@ -578,6 +632,29 @@ private:
     cDatabaseIndex* mAuxiliarySlots[5];
     cDatabaseIndex* mAuxiliaryTailIndex;
     ExtendedDescriptor mExtendedTable; // 0x1C0
+};
+
+// In progress. Owns the auxiliary indexes and their key table.
+class DatabaseAuxiliaryDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseAuxiliaryDescriptor();
+    virtual ~DatabaseAuxiliaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void LoadFromText();
+    virtual void PrepareSecondaryRows();
+    virtual void ClearSecondaryRows();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+private:
+    cDatabaseIndex* mIndex;
+    cDatabaseIndex* mSecondaryIndexes[2];
+    cDatabaseTableManager::IndexGroup mGroups[2];
+    cDatabaseIndex* mSlots[5];
+    cDatabaseIndex* mTailIndex;
 };
 
 #endif
