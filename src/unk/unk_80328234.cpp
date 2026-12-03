@@ -134,6 +134,17 @@ extern "C" unsigned int GetFrontendHeapLargestFreeBlockKiB()
     return lbl_806215AC / 1024;
 }
 
+// Starts with no control points until a curve is loaded.
+cSpline::cSpline() : mPoints(0), mCount(0)
+{
+}
+
+// Releases the curve's control points before the owner is destroyed.
+cSpline::~cSpline()
+{
+    Clear();
+}
+
 // Releases and clears the point array when the count is nonzero and the array is present.
 void cSpline::Clear()
 {
@@ -141,6 +152,40 @@ void cSpline::Clear()
         delete[] mPoints;
         mCount = 0;
         mPoints = 0;
+    }
+}
+
+// Reads a count followed by argument, value and tangent triples. A zero count preserves the curve.
+void cSpline::Parse(const char* text, int size)
+{
+    char token[25];
+    int length = 0;
+    CopyToken(text, size, token, sizeof(token), '#', &length);
+    int count = atoi(token);
+    text += length + 1;
+    if (count) {
+        mCount = count;
+        if (mPoints) {
+            delete[] mPoints;
+            mPoints = 0;
+        }
+        if (mCount) {
+            mPoints = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) cSplinePoint[mCount];
+            for (int i = 0; i < mCount; ++i) {
+                CopyToken(text, size, token, sizeof(token), ',', &length);
+                float argument = atof(token);
+                text += length + 1;
+                CopyToken(text, size, token, sizeof(token), ',', &length);
+                float value = atof(token);
+                text += length + 1;
+                CopyToken(text, size, token, sizeof(token), '#', &length);
+                float tangent = atof(token);
+                text += length + 1;
+                mPoints[i].mArgument = argument;
+                mPoints[i].mValue = value;
+                mPoints[i].mTangent = tangent;
+            }
+        }
     }
 }
 
