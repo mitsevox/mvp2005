@@ -578,10 +578,23 @@ private:
     void* mDecodeData;
 };
 
-// In progress. Shared prefix of the two keyed delta players.
+// Shared map and decode cache for the two keyed delta players.
 class FnKeyDeltaChan : public FnAnimWithMap {
 public:
     virtual ~FnKeyDeltaChan();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+    virtual bool GetLength(float& length) const;
+
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    int mCachedFrame;
+    void* mSampleBuffer;
+    int mIndexedBoneCount;
+    unsigned short* mIndexedBones;
+    const BoneMask* mCachedMask;
 };
 
 // In progress. Shared prefix of the linearly interpolated key player.

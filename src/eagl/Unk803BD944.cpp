@@ -1231,4 +1231,31 @@ FnDeltaQFast::~FnDeltaQFast() {
     }
 }
 
+// Releases the separately allocated keyed samples and selected bone indices.
+FnKeyDeltaChan::~FnKeyDeltaChan() {
+    if (mSampleBuffer != 0) {
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+    }
+    if (mIndexedBones != 0) {
+        lbl_80626DD0->FreeBlockAux(mIndexedBones);
+    }
+}
+
+// Binds a keyed map and retains the decode buffer when it has spare capacity.
+void FnKeyDeltaChan::SetAnimMemoryMap(AnimMemoryMap* map) {
+    const KeyDeltaMap* delta = (const KeyDeltaMap*)map;
+    if (mSampleBuffer != 0) {
+        int requested = delta->mData->mNumChannels;
+        int previous = ((const KeyDeltaMap*)mMap)->mData->mNumChannels;
+        if (requested >= previous) {
+            lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+            mSampleBuffer = lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+        }
+    } else {
+        mSampleBuffer = lbl_80626DD0->NewBlockAux(delta->mData->mNumChannels * sizeof(float));
+    }
+    mMap = map;
+    mCachedFrame = -1;
+}
+
 } // namespace EAGLAnim
