@@ -25,7 +25,8 @@ struct ResourceArchiveRecord {
     char* data;
     char* buffer;
     char path[10];
-    char mUnknown12[0x26]; // Shape-name storage and remaining record state.
+    char entryNames[7][5];
+    char mUnknown35[3]; // State between entry names and the count.
     int count;
 };
 
