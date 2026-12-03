@@ -1,4 +1,3 @@
-/* These bank-table routines keep their existing provisional object edges. */
 #include "spchsamp.h"
 
 /* Begin speech initialization with an empty bank table and handle sequence. */
@@ -17,7 +16,7 @@ void iSPCH_ResetBankTable(void) {
     lbl_806243FC = 0;
 }
 
-/* Reserve space for one handle and bank header pointer per loaded bank. */
+/* Returns the workspace size for one handle and bank header pointer per bank. */
 unsigned int SPCH_GetBankMemorySize(unsigned int count) {
     return count * sizeof(SPCHBankEntry);
 }

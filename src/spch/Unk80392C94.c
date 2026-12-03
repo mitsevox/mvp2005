@@ -1,4 +1,3 @@
-/* These selection helpers keep their existing provisional object edges. */
 #include "spch.h"
 
 /* In progress. The sample range and random group drive one phrase draw. */

@@ -1,4 +1,3 @@
-// DSP mixer portions of the existing split.
 #include "snd/cmn/snddrv.h"
 
 extern SNDDRVMIXCHANNEL lbl_8069CBC4[64];

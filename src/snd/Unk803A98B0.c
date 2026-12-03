@@ -1,4 +1,3 @@
-// Stream timer code in the existing split.
 #include "snd/cmn/sndcmn.h"
 
 namespace Snd {

@@ -1,4 +1,3 @@
-// Sound-bank and voice control portions of the existing split.
 #include "snd/cmn/sndcmn.h"
 
 extern unsigned char lbl_80625454;

@@ -1,4 +1,3 @@
-/* The queue time adjustment and speech RNG keep their existing object edges. */
 #include "spch.h"
 
 /* Set the tick offset used when the event queue checks pending entries. */
