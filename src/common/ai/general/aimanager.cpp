@@ -13,6 +13,12 @@ void cAIManager::ClearBullpenFieldPair()
         mBullpenAI->ClearFieldPair();
 }
 
+// Assign the live pitcher and catcher to the bullpen's field pair when eligible.
+void cAIManager::SetUpBullpenFieldPair()
+{
+    mBullpenAI->SetUpFieldPair();
+}
+
 // Lets the bullpen react when a ball it tracks changes state.
 void cAIManager::NotifyBullpenBallEvent(cBallActor* ball)
 {

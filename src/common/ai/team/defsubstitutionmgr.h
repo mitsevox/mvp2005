@@ -63,6 +63,8 @@ public:
     void RemoveReferencePlayer(int side, cPlayer* reference);
 
 private:
+    int ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming, int eventDetail);
+    int ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* incoming);
     void CheckPitcherChange();
     void CheckReplacementPitcher();
 

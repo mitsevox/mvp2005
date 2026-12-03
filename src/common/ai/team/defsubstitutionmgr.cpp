@@ -3,6 +3,7 @@
 #include "common/ai/team/defsubstitutionmgr.h"
 
 #include "common/ai/pitcher/pitcherai.h"
+#include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 
 // Sets up the defensive substitution state and the two teams' saved pitcher pairs.
@@ -31,6 +32,17 @@ void cDefSubstitutionMgr::Restart() {
 
 // Match updates do not trigger substitutions. The game events perform the checks.
 void cDefSubstitutionMgr::Update() {}
+
+// Apply the defensive change and pass its context on to the manager.
+int cDefSubstitutionMgr::ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming,
+                                                   int eventDetail) {
+    return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, eventDetail);
+}
+
+// Put the suggested bench player into the active lineup with the ordinary event detail.
+int cDefSubstitutionMgr::ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* incoming) {
+    return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, 0);
+}
 
 // Checks both teams for pitching changes at the manager's pitch event.
 void cDefSubstitutionMgr::CheckPitcherSubstitutions() {

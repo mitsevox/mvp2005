@@ -113,6 +113,10 @@ public:
     void ClearBullpenFieldPair();
     // Give the bullpen AI the ball involved in the event.
     void NotifyBullpenBallEvent(cBallActor* ball);
+    // Set up the bullpen's pair for the pitcher and catcher on the field.
+    void SetUpBullpenFieldPair();
+    // Replace the on-field player and send the resulting roster-change notifications.
+    int SubstitutePlayer(int side, cPlayer* incoming, cPlayer* outgoing, int eventDetail);
 
     cScene* mScene;             // 0x004 the scene that owns this manager
     cAIManagerUnk8 mUnk8;        // 0x008 event state
