@@ -160,4 +160,34 @@ private:
     int mUnk48;                   // 0x48 game events set or clear this word
 };
 
+// Saved lineup and game information used when the manager restores a scene.
+// In progress: only the fields read or reset by the recovered methods are declared.
+class cLineupSnapshot {
+public:
+    cLineupSnapshot(cScene* scene);
+    ~cLineupSnapshot();
+
+    void Init(cScene* scene);
+    void Clear();
+    int CountRuns(int side);
+
+private:
+    struct Pitcher {
+        int mRosterID;
+        int mSavedTime;
+    };
+
+    Pitcher mPitchers[2];               // 0x00 one saved pitcher per side
+    int mRunnerIDs[4];                  // 0x10 saved players for slots 9 through 12
+    int mBatterRosterID;                // 0x20 zero uses the current batting-order position
+    unsigned char mRunsByInning[2][10];  // 0x24 runs per side and inning
+    unsigned char mOuts;                // 0x38
+    unsigned char mBalls;               // 0x39
+    unsigned char mStrikes;             // 0x3A
+    unsigned char mInning;              // 0x3B
+    unsigned char mHalfInning;          // 0x3C chooses the batting side
+    char mPad3D[0x1B];                  // 0x3D other saved state
+    cScene* mScene;                     // 0x58 scene to restore
+};
+
 #endif

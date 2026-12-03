@@ -27,6 +27,67 @@ extern "C" void fn_80258250(cRunnerAI* runner, int code);
 extern "C" void fn_80258390(cRunnerAI* runner);
 extern "C" void fn_80258444(cRunnerAI* runner);
 extern "C" void fn_803295F0();
+extern "C" cPlayer* fn_80180A34(cScene* scene, int playerID);
+extern "C" cPlayer* fn_801806C8(cScene* scene, int base, int slot, int playerID);
+
+// Starts a saved lineup for the scene.
+cLineupSnapshot::cLineupSnapshot(cScene* scene)
+{
+    Init(scene);
+}
+
+// Discards the inline snapshot without additional cleanup.
+cLineupSnapshot::~cLineupSnapshot()
+{
+}
+
+// Sets the scene for restoration and clears the saved inning scores and batter selection.
+void cLineupSnapshot::Init(cScene* scene)
+{
+    mScene = scene;
+    for (int side = 0; side < 2; ++side) {
+        for (int inning = 0; inning < 10; ++inning)
+            mRunsByInning[side][inning] = 0;
+    }
+    mBatterRosterID = 0;
+}
+
+// Clears the saved players and count and resets the first inning's score.
+void cLineupSnapshot::Clear()
+{
+    mStrikes = 0;
+    mRunnerIDs[0] = 0;
+    mRunnerIDs[1] = 0;
+    mRunnerIDs[2] = 0;
+    mRunnerIDs[3] = 0;
+    mPitchers[0].mRosterID = 0;
+    mPitchers[0].mSavedTime = 0;
+    mPitchers[1].mRosterID = 0;
+    mPitchers[1].mSavedTime = 0;
+    mRunsByInning[0][0] = 0;
+    mRunsByInning[1][0] = 0;
+    mInning = 0;
+    mHalfInning = 0;
+    mOuts = 0;
+    mBalls = 0;
+}
+
+// Totals the saved runs for one side.
+int cLineupSnapshot::CountRuns(int side)
+{
+    int runs = 0;
+    for (int inning = 0; inning < 10; ++inning)
+        runs += mRunsByInning[side][inning];
+    return runs;
+}
+
+// Restores the batter or the runner assigned to the supplied slot.
+cPlayer* RestoreLineupPlayer(cScene* scene, int base, int slot, int playerID)
+{
+    if (slot != 9)
+        return fn_801806C8(scene, base, slot, playerID);
+    return fn_80180A34(scene, playerID);
+}
 
 // Resets the pending play state and clears the field's bullpen pair during regular play.
 void cAIManager::ResetPlayEvents()
