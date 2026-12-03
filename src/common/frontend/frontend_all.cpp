@@ -12,7 +12,7 @@ extern const char* lbl_8061A324;
 extern const char lbl_805B6F58[];
 extern const float lbl_805BBE14;
 
-// Advances past comments and returns the next record line.
+// Copies the next non-comment line and reports whether any text was read.
 extern "C" int ReadArchiveRecordLine(const char*& cursor, char* output, unsigned int)
 {
     int copied = 0;
@@ -25,7 +25,7 @@ extern "C" int ReadArchiveRecordLine(const char*& cursor, char* output, unsigned
     return 1;
 }
 
-// Copies a bounded field and advances the cursor past its separator.
+// Copies a bounded field and skips one byte after the copied text.
 extern "C" int ReadArchiveRecordField(const char*& cursor, char* output, unsigned int capacity)
 {
     int copied = 0;
