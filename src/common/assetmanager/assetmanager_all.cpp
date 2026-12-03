@@ -4,7 +4,9 @@
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/hlafile.h"
 #include "realcore/realfile/syncfile.h"
+#include <string.h>
 
+extern "C" void fn_802ACE20(cAssetManager* manager, void* entries, int length);
 extern "C" int fn_802AEC14(cAssetManager* manager, const char* name, int mode, int load);
 extern "C" bool fn_802AED2C(cAssetManager* manager, char* name, int mode);
 extern "C" bool fn_802AF624(cAssetManager* manager, char* name, int mode);
@@ -17,7 +19,12 @@ extern "C" int MEMCLASS_purge(int memoryClass);
 extern "C" int MEMCLASS_remove(int memoryClass);
 extern "C" void DCStoreRange(void* address, unsigned int size);
 
+extern const char* gStadiumAssetNames[87];
+extern const char lbl_805DFC08[];
 extern const char lbl_805E0004[];
+extern const char lbl_805E0138[];
+extern const char lbl_805E0E44[];
+extern const char lbl_805E0E50[];
 extern const char lbl_805E0E5C[];
 extern const char lbl_805E0E78[];
 extern const char lbl_805E0EAC[];
@@ -28,6 +35,7 @@ extern const char lbl_805E0EEC[];
 extern const char lbl_805E0F04[];
 extern const char lbl_805E0F1C[];
 extern const char lbl_805E0F34[];
+extern const char lbl_805E0F48[];
 
 extern void* lbl_8061EAB4;
 extern void* lbl_8061EAB8;
@@ -36,19 +44,48 @@ extern void* lbl_8061EAC0;
 extern void* lbl_8061EAC4;
 extern void* lbl_8061EAC8;
 extern void* lbl_8061EACC;
+extern char* lbl_8061EAD4;
 extern void* lbl_8061EAD8;
 extern void* lbl_8061EADC;
 extern void* lbl_8061EAE0;
 
 struct AnimationIndexEntry {
     int mAnimationHandle;
+    char mUnknown04[8]; // Unresolved fields before the duration word.
+    float mDuration;
 };
+
+// An unknown key selects the first stadium entry.
+int cAssetManager::FindStadiumAssetIndex(const char* name)
+{
+    for (int index = 0; index < 87; ++index) {
+        if (!strcmp(gStadiumAssetNames[index], name))
+            return index;
+    }
+    return 0;
+}
+
+// Pass the lighting index bytes and their length to the existing parser.
+void cAssetManager::LoadStadiumLightingIndex()
+{
+    int length = 0;
+    void* entries = fn_802B9300(lbl_805DFC08, 0, 14, &length);
+    fn_802ACE20(this, entries, length);
+}
 
 // Registered animations may still await a loaded handle.
 bool cAssetManager::HasLoadedAnimation(unsigned int hash)
 {
     int value = mAnimationIndex.GetFirstValue(hash);
     return value != -1 && reinterpret_cast<AnimationIndexEntry*>(value)->mAnimationHandle != 0;
+}
+
+// The animation has already been found by the caller.
+float cAssetManager::GetAnimationDuration(unsigned int hash)
+{
+    int value = mAnimationIndex.GetFirstValue(hash);
+    float duration = reinterpret_cast<AnimationIndexEntry*>(value)->mDuration;
+    return duration;
 }
 
 // Retry the bank list when an earlier load failed.
@@ -101,6 +138,13 @@ int cAssetManager::FindFreeShapeWorkspaceSlot()
     return 0;
 }
 
+// Model and head assets can be resolved while these archives are mounted.
+void cAssetManager::MountModelArchives()
+{
+    FILESYS_addbigsync(lbl_805E0E44, 0, 0, &mModelArchive);
+    FILESYS_addbigsync(lbl_805E0E50, 0, 0, &mHeadArchive);
+}
+
 // Keep the miscellaneous model archive mounted while assets reference it.
 void cAssetManager::MountMiscModelArchive()
 {
@@ -134,6 +178,40 @@ void cAssetManager::UnmountFontArchive()
 {
     FILESYS_delbigsync(mFontArchive, 0);
     mFontArchive = 0;
+}
+
+// Only retained entries participate in the bank lookup.
+bool cAssetManager::FindTrackedAnimationBank(const char* name, int& index)
+{
+    for (int i = 0; i < 32; ++i) {
+        if (mTrackedBanks[i].mReferences && !strcmp(mTrackedBanks[i].mName, name)) {
+            index = i;
+            return true;
+        }
+    }
+    index = 0;
+    return false;
+}
+
+// The underlying bank is unloaded when its final retained reference is released.
+void cAssetManager::ReleaseTrackedAnimationBank(char* name)
+{
+    int index;
+    if (FindTrackedAnimationBank(name, index)) {
+        if (!--mTrackedBanks[index].mReferences)
+            lbl_8061E978->ReleaseAnimationBank(name);
+    }
+}
+
+// Resource teardown releases each active bank once, regardless of its count.
+void cAssetManager::ReleaseAllTrackedAnimationBanks()
+{
+    for (int index = 0; index < 32; ++index) {
+        if (mTrackedBanks[index].mReferences > 0) {
+            mTrackedBanks[index].mReferences = 0;
+            lbl_8061E978->ReleaseAnimationBank(mTrackedBanks[index].mName);
+        }
+    }
 }
 
 // The startup archive is needed only while the nested archive is read.
@@ -252,6 +330,15 @@ void ReleaseRookieBuffer()
     }
 }
 
+// Cache the archive passed to the loader at 0x802B6538.
+void LoadUnk802B8F6C(const char* path)
+{
+    if (fn_802B96C4(path, 0))
+        lbl_8061EACC = fn_802B9300(path, 0x500, 14, 0);
+    else
+        lbl_8061EACC = 0;
+}
+
 // Release the buffer cached by the path-based loader at 0x802B8F6C.
 void ReleaseUnk802B8FC0()
 {
@@ -259,6 +346,33 @@ void ReleaseUnk802B8FC0()
         MEM_free(lbl_8061EACC);
         lbl_8061EACC = 0;
     }
+}
+
+// Cache the front-end archive buffer while its resources are active.
+void LoadFrontendMiscBuffer()
+{
+    if (fn_802B96C4(lbl_805E0F48, 0))
+        lbl_8061EAD4 = (char*)fn_802B9300(lbl_805E0F48, 0x500, 14, 0);
+    else
+        lbl_8061EAD4 = 0;
+}
+
+// This buffer is owned by the front-end resource loader.
+void ReleaseFrontendMiscBuffer()
+{
+    if (lbl_8061EAD4) {
+        delete lbl_8061EAD4;
+        lbl_8061EAD4 = 0;
+    }
+}
+
+// Cache the archive passed to the loader at 0x80038F4C.
+void LoadUnk802B9098(const char* path)
+{
+    if (fn_802B96C4(path, 0))
+        lbl_8061EAD8 = fn_802B9300(path, 0x500, 14, 0);
+    else
+        lbl_8061EAD8 = 0;
 }
 
 // Release the buffer cached by the path-based loader at 0x802B9098.
@@ -270,6 +384,15 @@ void ReleaseUnk802B90EC()
     }
 }
 
+// Cache the archive passed to the loader at 0x800577A8.
+void LoadUnk802B912C(const char* path)
+{
+    if (fn_802B96C4(path, 0))
+        lbl_8061EADC = fn_802B9300(path, 0x500, 14, 0);
+    else
+        lbl_8061EADC = 0;
+}
+
 // Release the buffer cached by the path-based loader at 0x802B912C.
 void ReleaseUnk802B9180()
 {
@@ -277,6 +400,15 @@ void ReleaseUnk802B9180()
         MEM_free(lbl_8061EADC);
         lbl_8061EADC = 0;
     }
+}
+
+// Cache the temporary logo archive used by the resource reader.
+void LoadTemporaryArchiveBuffer()
+{
+    if (fn_802B96C4(lbl_805E0138, 0))
+        lbl_8061EAE0 = fn_802B9300(lbl_805E0138, 0x100, 14, 0);
+    else
+        lbl_8061EAE0 = 0;
 }
 
 // Clear the temporary archive allocation after the reader closes it.

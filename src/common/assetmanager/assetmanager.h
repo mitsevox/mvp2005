@@ -15,22 +15,35 @@ struct TextureSetSource;
 // In progress. The slot searches establish the three array bases and strides.
 class cAssetManager {
 public:
+    int FindStadiumAssetIndex(const char* name);
+    void LoadStadiumLightingIndex();
+
     bool LoadAnimationBank(char* name);
     bool ReleaseAnimationBank(char* name);
     bool HasLoadedAnimation(unsigned int hash);
+    float GetAnimationDuration(unsigned int hash);
     bool LoadAnimationBankList();
 
     int FindFreeShapeSlot();
     int FindFreeResourceSlot();
     int FindFreeShapeWorkspaceSlot();
 
+    void MountModelArchives();
     void MountMiscModelArchive();
     void MountFontArchive();
     void UnmountModelArchives();
     void UnmountMiscModelArchive();
     void UnmountFontArchive();
+    bool FindTrackedAnimationBank(const char* name, int& index);
+    void ReleaseTrackedAnimationBank(char* name);
+    void ReleaseAllTrackedAnimationBanks();
 
 private:
+    struct TrackedAnimationBank {
+        int mReferences;
+        char mName[32];
+    };
+
     struct ShapeEntry {
         SHAPE* mShape;
         char mUnknown04[0x18]; // Unknown fields of the 0x1C-byte slot.
@@ -40,7 +53,8 @@ private:
     int mBankListLoaded;
     char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
     cHashTable mAnimationIndex;
-    char mUnknown3B90[0x49C]; // Unknown fields before the slot arrays.
+    char mUnknown3B90[0x1C]; // Unknown fields before the retained banks.
+    TrackedAnimationBank mTrackedBanks[32];
     ShapeEntry mShapes[1475];
     void* mResources[150];
     void* mShapeWorkspace[1450];
