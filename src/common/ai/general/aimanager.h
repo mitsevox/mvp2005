@@ -138,8 +138,15 @@ private:
 class cAIEmotionState {
 public:
     void UpdatePeakTransientIntensity();
+    void OnEvent48();
     void OnLiveBallRuling();
     void OnRunnerRuling();
+    void OnEvent3A();
+    void OnEvent39();
+    void OnEvent42();
+    void OnEvent61();
+    void OnEvent34();
+    void OnEvent35();
     void OnPitcherWindup();
 
 private:
@@ -149,6 +156,8 @@ private:
     float mWindupIntensity;        // 0x28 transient intensity at the start of the windup
     float mPeakTransientIntensity; // 0x2C highest transient intensity since windup
     float mTransientIntensity;     // 0x30 current short-window intensity
+    char mPad34[0x14];             // 0x34 other intensity state, layout unresolved
+    int mUnk48;                   // 0x48 game events set or clear this word
 };
 
 #endif

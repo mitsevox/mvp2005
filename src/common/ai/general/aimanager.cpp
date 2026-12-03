@@ -199,11 +199,22 @@ cTunables* cEmotionMixer::Create()
     return new (gMainHeap) cEmotionMixer;
 }
 
+// This tuning record needs no work in the inherited callback.
+void cEmotionMixer::Slot8()
+{
+}
+
 // Preserve the highest short-window intensity reached since the windup.
 void cAIEmotionState::UpdatePeakTransientIntensity()
 {
     if (mTransientIntensity > mPeakTransientIntensity)
         mPeakTransientIntensity = mTransientIntensity;
+}
+
+// Event 0x48 contributes a fresh intensity sample.
+void cAIEmotionState::OnEvent48()
+{
+    UpdateIntensity();
 }
 
 // The umpire's live-ball ruling changes the situation used for intensity.
@@ -214,6 +225,45 @@ void cAIEmotionState::OnLiveBallRuling()
 
 // Reassess intensity after the umpire's ruling on a runner.
 void cAIEmotionState::OnRunnerRuling()
+{
+    UpdateIntensity();
+}
+
+// Event 0x3A contributes a fresh intensity sample.
+void cAIEmotionState::OnEvent3A()
+{
+    UpdateIntensity();
+}
+
+// Clear the latched event word when the game sends event 0x39.
+void cAIEmotionState::OnEvent39()
+{
+    mUnk48 = 0;
+    UpdateIntensity();
+}
+
+// Clear the same latch on event 0x42 before sampling intensity.
+void cAIEmotionState::OnEvent42()
+{
+    mUnk48 = 0;
+    UpdateIntensity();
+}
+
+// Event 0x61 contributes a fresh intensity sample.
+void cAIEmotionState::OnEvent61()
+{
+    UpdateIntensity();
+}
+
+// Latch event 0x34 before sampling the new situation.
+void cAIEmotionState::OnEvent34()
+{
+    mUnk48 = 1;
+    UpdateIntensity();
+}
+
+// Sample intensity during the side change signaled by event 0x35.
+void cAIEmotionState::OnEvent35()
 {
     UpdateIntensity();
 }
