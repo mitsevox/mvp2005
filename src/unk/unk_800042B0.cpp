@@ -2,7 +2,6 @@
 #include <dolphin/os/OSReset.h>
 #include <dolphin/pad.h>
 
-extern "C" int fn_801747A0();
 extern "C" int fn_800042B0(int driveState);
 extern int lbl_8060F704;
 extern int lbl_8060F708[6];
@@ -16,7 +15,7 @@ enum ResetRequest {
 // Hides video and dispatches a pending reset when platform polling is enabled.
 extern "C" void DispatchPlatformReset()
 {
-    if (lbl_8060F704 != 0 && fn_801747A0()) {
+    if (lbl_8060F704 != 0 && GetPlatformPollingGate()) {
         GXAbortFrame();
         GXDrawDone();
         VISetBlack(1);
@@ -58,7 +57,7 @@ extern "C" int PollPlatformResetAndDrive(int, int)
         } else if (lbl_8060F708[0] && !lbl_8060F704 && state != FatalDriveState) {
             lbl_8060F704 = state != NormalDriveState ? HotResetRequested : RestartRequested;
         }
-        if (!fn_801747A0())
+        if (!GetPlatformPollingGate())
             break;
         driveStatus = DVDGetDriveStatus();
         state = fn_800042B0(driveStatus);

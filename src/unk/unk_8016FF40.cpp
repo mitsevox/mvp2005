@@ -3,6 +3,8 @@
 #include "realcore/realstd/ustr.h"
 #include "realcore/realmem.h"
 #include <string.h>
+#include "realcore/realstd/locale.h"
+#include "unk/platformruntime.h"
 
 // Returns the descriptor for a registered segment index.
 cEncodedRecord::Segment* cEncodedRecord::GetSegment(int index) const
@@ -168,6 +170,21 @@ void cRecordCallbackDriver::ClearRegions()
         mRegions[i].mBytes = 0;
         mRegions[i].mLength = 0;
     }
+}
+
+extern int lbl_8061C668;
+extern void* lbl_8061C674;
+
+// Read the existing gate used by the platform reset and drive polling loops.
+extern "C" int GetPlatformPollingGate()
+{
+    return lbl_8061C668;
+}
+
+// Resolve a record system string from its current locale by key.
+const unsigned short* GetRecordLocaleString(int stringId)
+{
+    return LOCALE_getstr(lbl_8061C674, stringId);
 }
 
 extern cTextRecordNode* lbl_8061C66C;
