@@ -7,6 +7,7 @@
 #include "realcore/realmath.h"
 
 class cFielderAIPrivate;
+class cBallActor;
 class cPlayer;
 class cScene;
 
@@ -66,6 +67,13 @@ public:
     void RefreshPlayerFieldingRecords(cPlayer* player);
     void ClearPlayerFieldingRecords();
     cScene* GetScene();
+    float EstimateFielderTravelTime(cPlayer* fielder);
+    bool GetLiveBallCatchPoint(COORD3* position);
+    bool HasTimelyFielderPrediction(int slot);
+    void UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball);
+    void UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball);
 
 private:
     cFielderAIPrivate* mPrivate;  // 0x04 owned fielding state

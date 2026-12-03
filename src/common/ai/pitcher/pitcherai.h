@@ -11,6 +11,7 @@
 #include "common/ai/general/countdown.h"
 
 class cScene;
+class cPitchMeter;
 class cAIManager;
 class cPitcherAI;
 class cPitcherAIState;
@@ -132,6 +133,8 @@ public:
     void Unk80239040(COORD2* target);
     void Unk8023A6C8(int pitch);
     void SetCPUAccuracy();
+    bool ChooseUniformAim(COORD2* target);
+    float SampleStaminaAdjustment(int pitch);
     bool ChooseRandomAimOffset(COORD2* target);
     int CheckUnk7C(int*);
     float GetUnkZero();
@@ -151,7 +154,7 @@ public:
         float mUnkC;            // 0x0C cleared by the constructor
         float mUnk10;           // 0x10 cleared by the constructor
         int mSide;              // 0x14 team index, or 2 before assignment
-        char mPad18[4];         // 0x18 layout not yet read
+        int mEventWord;         // 0x18 carried in the pitch-release event
         int mUnk1C;             // 0x1C initialized to -1
         float mBaseScore;       // 0x20 selection score before the side has thrown five pitches
         float mLateScore;       // 0x24 term that gains weight as more pitches are thrown
@@ -182,11 +185,12 @@ public:
         int mGroup1Count;      // 0x1D4
         int mGroup2Count;      // 0x1D8
         int mCloseScoreCount;  // 0x1DC
-        char mPad1E0[4];       // 0x1E0 layout not yet read
+        float mSelectionScoreSum; // 0x1E0 running sum as pitches are appended
         float mGroup1Score;    // 0x1E4 sum of scores in the first filtered group
         float mGroup2Score;    // 0x1E8 sum of scores in the second filtered group
         float mUnk1EC;         // 0x1EC cleared on each close-score selection
-        char mPad1F0[8];       // 0x1F0 layout not yet read
+        float mAverageUnkC;    // 0x1F0 mean of the entries' +0xC values, with a minimum of 50
+        float mAverageSelectionScore; // 0x1F4 mean of the entries' selection scores, with a minimum of 0
 
         // Starts with default pitch records until the owner supplies its state.
         PitchTable() { Reset(0); }
@@ -211,6 +215,7 @@ public:
     void SetState(cPitcherAIState* state, int side);
     int GetPitchCount(int side);
     void FindPitchEntry(int side, int pitch, PitchEntry* entry);
+    void AppendPitchAndRefreshScores(int side, PitchEntry entry);
     void FinishRefresh(int side);
     void Update(int side);
     void Refresh(int side);
@@ -261,9 +266,10 @@ public:
     bool AllowsPitchLocation(const COORD2*);
     void PrepareCPUPitch();
     int UpdateMeterAim();
-    void Unk8023246C();
+    void UpdateDeliveryMeter();
     void Unk802349E8();
     void Unk80233444();
+    void BuildDefaultPitchRepertoire(cPlayer* pitcher);
     // Keeps the delivery override with the CPU's other selection state.
     void SetSelectionEffectiveness(float value) { mUnk440.SetSelectionEffectiveness(value); }
 
@@ -382,10 +388,14 @@ public:
     float GetAccuracy();
     float GetEffectiveness();
     float GetBasePitchScore(int side, int pitch);
+    int GetPitchEventWord(int side, int pitch);
     int GetUnkC();
     int GetUnk4C(int unused, int index);
     int FindUnk4C(int unused, int value);
     cScene* GetScene();
 };
+
+// Uses the assigned controller to update the pitch delivery input.
+extern "C" void fn_802FAD5C(cPitchMeter* meter, int controller, cPitcherAI::DeliveryInput* input);
 
 #endif

@@ -24,10 +24,25 @@ struct CatchCandidate {
     COORD3 mCatchPoint;      // 0x2C in inches, gNoCoords when unset
 };
 
+// A slot held by the live-play task state. The name is ours.
+// In progress: only the stored value and destructor slot are known.
+class FieldingTaskSlot {
+public:
+    void SetSlot(int slot);
+    virtual ~FieldingTaskSlot();
+
+private:
+    int mSlot;                   // 0x00 -1 when unassigned
+};
+
 // Up to three catch candidates and the index of the one the live-play AI is considering.
-// The name is ours. In progress: the rest of the collection's state is unmodeled.
+// The name is ours. In progress: the roles of the surrounding state words are unresolved.
 class cCatchCandidates {
 public:
+    void Reset();
+    void ResetSelection();
+    virtual ~cCatchCandidates();
+
     void ClearUnk20();
     cPlayer* GetFielder();
     COORD3 GetCatchPoint();
@@ -41,17 +56,73 @@ public:
     int GetUnk20();
 
 private:
-    char mPad0[4];               // 0x00 unmodeled collection state
+    float mUnk0;                 // 0x00 -99.0 on full reset
     int mCount;                  // 0x04 number of current candidates
     int mCurrent;                // 0x08 index of the chosen candidate
     CatchCandidate mEntries[3];  // 0x0C
+    int mUnkB4;                  // 0xB4 cleared on selection reset
+    int mUnkB8;                  // 0xB8 cleared on selection reset
+    int mUnkBC;                  // 0xBC cleared on selection reset
+    int mUnkC0;                  // 0xC0 cleared on full reset
+    FieldingTaskSlot mUnkC4;      // 0xC4 unassigned after selection reset
 };
 
-// Four slot-indexed player assignments. In progress: original type name is unknown.
+// One entry in the four-record live-play task array. The name records its stride.
+// In progress: the precise role of the task fields is unresolved.
+struct BaseTaskRecord2C {
+    void Reset();
+    virtual ~BaseTaskRecord2C();
+
+    int mUnk0;                  // 0x00 -1 on reset
+    int mUnk4;                  // 0x04 -1 on reset
+    int mUnk8;                  // 0x08 -1 on reset
+    int mUnkC;                  // 0x0C -1 on reset
+    int mUnk10;                 // 0x10 cleared on reset
+    int mUnk14;                 // 0x14 cleared on reset
+    float mUnk18;               // 0x18 99.0 on reset
+    float mUnk1C;               // 0x1C 99.0 on reset
+    float mUnk20;               // 0x20 -1.0 on reset
+    cPlayer* mPlayer;           // 0x24 0 until a player is assigned
+};
+
+// A live-play task record with a field position. The name records its stride.
+// In progress: the values accompanying the position are unresolved.
+struct BaseTaskRecord1C {
+    void Reset();
+    virtual ~BaseTaskRecord1C();
+
+    float mUnk0;                // 0x00 -99.0 on reset
+    float mUnk4;                // 0x04 -99.0 on reset
+    COORD3 mPoint;              // 0x08 gNoCoords until set
+    float mUnk14;               // 0x14 -1.0 on reset
+};
+
+// The smaller live-play task record. The name records its stride.
+// In progress: the precise role of the task fields is unresolved.
+struct BaseTaskRecord14 {
+    void Reset();
+    virtual ~BaseTaskRecord14();
+
+    float mUnk0;                // 0x00 -99.0 on reset
+    int mUnk4;                  // 0x04 -1 on reset
+    int mUnk8;                  // 0x08 cleared on reset
+    int mUnkC;                  // 0x0C cleared on reset
+};
+
+// The four slot-indexed words at the start of a retail base assignment record.
+// In progress: the type name is unknown. The retail vtable at +0x10 is reserved by the owner.
 struct BaseFielderAssignments {
     void Clear(int base);
     void Reset();
     int FindLastAssignedBase(int slot);
+
+    // Returns -1 for a play with no base, just as for an unassigned base.
+    int GetSlot(int base) const
+    {
+        if (base == -1)
+            return -1;
+        return mSlots[base];
+    }
 
     int mSlots[4];               // 0x00 -1 for an unassigned base
 };

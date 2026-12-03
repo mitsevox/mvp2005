@@ -25,6 +25,7 @@ class cRandomGenerator;
 class cScene;
 class cBullpenAI;
 class cDefStrategyMgr;
+class cOffStrategyMgr;
 class cPlayer;
 class cPitcherAI;
 class cBatterAI;
@@ -61,9 +62,18 @@ struct cSceneTeam {
     char mPad3E5[0xA7F];         // 0x3E5 layout unknown
 };
 
-// What the scene's +0x6F8 points to. In progress: its type and every other member are unknown.
+// The scene's options. In progress: only the mode the live-play AI checks is modeled.
+// The name describes the object allocated by the scene's setup data.
+struct SceneGameOptions {
+    char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
+    int mMode;                   // 0x0C mode compared by the live-play AI
+};
+
+// What the scene's +0x6F8 points to. In progress: its original type name and other fields
+// remain unknown.
 struct cSceneUnk6F8 {
-    char mPad0[0x14];            // 0x000 layout unknown
+    char mPad0[0x10];            // 0x000 layout before the options pointer is unmodeled
+    SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
     cSceneTeam* mTeams;          // 0x014 indexed by the player's +0x708
 };
 
@@ -111,7 +121,7 @@ public:
     cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
     cUmpireAI* mUmpireAI;       // 0x3BC the umpire AI built by the manager's constructor
-    char mPad3C0[0x4];          // 0x3C0 layout unknown
+    cOffStrategyMgr* mOffStrategy; // 0x3C0 the batting team's strategy
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
     char mPad3C8[0x4C];         // 0x3C8 remaining layout through +0x413 unknown
     int mBatterRunning;         // 0x414 set when the runner AI starts the batter running

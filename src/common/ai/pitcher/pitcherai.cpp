@@ -406,6 +406,27 @@ void cPitcherAIUnk38::PitchTable::BuildPitchGroup()
     }
 }
 
+// Updates the side's selection totals after adding a pitch to its repertoire.
+void cPitcherAIUnk38::AppendPitchAndRefreshScores(int side, PitchEntry entry)
+{
+    PitchEntry added = entry;
+    mTables[side].AppendPitch(&added);
+    mTables[side].mSelectionScoreSum += entry.GetSelectionScore();
+
+    mTables[side].mAverageUnkC = 0.0f;
+    mTables[side].mAverageSelectionScore = 0.0f;
+    for (int index = 0; index < mTables[side].mPitchCount; ++index) {
+        mTables[side].mAverageUnkC += mTables[side].mEntries[index].mUnkC;
+        mTables[side].mAverageSelectionScore += mTables[side].mEntries[index].GetSelectionScore();
+    }
+    mTables[side].mAverageUnkC /= mTables[side].mPitchCount;
+    mTables[side].mAverageSelectionScore /= mTables[side].mPitchCount;
+    if (mTables[side].mAverageUnkC < 50.0f)
+        mTables[side].mAverageUnkC = 50.0f;
+    if (mTables[side].mAverageSelectionScore < 0.0f)
+        mTables[side].mAverageSelectionScore = 0.0f;
+}
+
 // Maps an assigned pitch rating onto the two tuning endpoints.
 float GetPitchRatingScale(float rating)
 {
@@ -417,6 +438,28 @@ float GetPitchRatingScale(float rating)
 
     float scale = InterpolatePitchValue(gPitchRatingScaleAtOne, ratio, gPitchRatingScaleAtSeven);
     return scale;
+}
+
+// Seeds the two standard pitches when the player has no individual pitch profile.
+void cPitcherAIState::BuildDefaultPitchRepertoire(cPlayer* pitcher)
+{
+    int side = pitcher->mInt708;
+    cPitcherAIUnk38::PitchEntry entry;
+    entry.mUnkC = 82.0f;
+    entry.mEventWord = 0;
+    entry.mPitch = 15;
+    entry.mUnk4 = 0.01f;
+    entry.mUnk8 = 0.01f;
+    entry.mSide = pitcher->mInt708;
+    entry.mBaseScore = 0.01f;
+    entry.mLateScore = 0.0f;
+    entry.mUnk10 = GetPitchRatingScale(0.0f);
+    mUnk38.AppendPitchAndRefreshScores(side, entry);
+
+    entry.mPitch = 1;
+    entry.mUnkC = 75.0f;
+    entry.mEventWord = 1;
+    mUnk38.AppendPitchAndRefreshScores(side, entry);
 }
 
 // Allows the assigned controller to adjust the pitcher's current aim.
@@ -461,6 +504,20 @@ void cPitcherAIState::PrepareCPUPitch()
 bool cPitcherAIState::AllowsPitchLocation(const COORD2*)
 {
     return true;
+}
+
+// The active delivery takes its accuracy and effectiveness from the meter input.
+void cPitcherAIState::UpdateDeliveryMeter()
+{
+    int controller = mScene->GetControllerSlot(4);
+    cPitchMeter* meter = mScene->mPitchMeter;
+    if (mUnk18) {
+        cPitcherAI::DeliveryInput& input = mAI->mDelivery;
+        if (controller != -1)
+            fn_802FAD5C(meter, controller, &input);
+        mAccuracy = input.mAccuracy;
+        mEffectiveness = input.mEffectiveness;
+    }
 }
 
 // Returns the scene's ball.
@@ -513,7 +570,7 @@ void cPitcherAI::UpdateState2()
         mDelivery.mDeliveryReady = 1;
         mState->Unk802349E8();
     } else {
-        mState->Unk8023246C();
+        mState->UpdateDeliveryMeter();
     }
 }
 
@@ -763,6 +820,14 @@ int cPitcherAI::FindUnk4C(int unused, int value)
             return i;
     }
     return -1;
+}
+
+// Supplies the release event with the value stored for this team's pitch.
+int cPitcherAI::GetPitchEventWord(int side, int pitch)
+{
+    cPitcherAIUnk38::PitchEntry entry;
+    mState->mUnk38.FindPitchEntry(side, pitch, &entry);
+    return entry.mEventWord;
 }
 
 // Forwards the ball's speed and pitch code to the pitch injury check.

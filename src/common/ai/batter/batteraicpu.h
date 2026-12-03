@@ -58,13 +58,19 @@ struct cBatterAICPUUnk6C {
     void Unk801D7084(int i, float value);
 };
 
+// The pitch type and target displacement remembered for one previous pitch.
+struct cBatterPitchSample {
+    int mPitchType;
+    float mTargetDisplacement;
+};
+
 // The CPU batter's decisions for one cBatterAI, which holds it at 0x20C (0x7C bytes, up to
 // cBatterAI's own member at 0x288). Its functions are the ones that follow batterai.cpp in the
 // object.
 class cBatterAICPU {
 public:
-    char mPad0[0x28];   // 0x00 layout not yet read
-    int mUnk28;         // 0x28 Unk801D03FC clears it
+    cBatterPitchSample mPitchHistory[5]; // 0x00 oldest pitch first
+    int mUnk28;         // 0x28 count of retained pitches
     cBatterAI* mBatterAI; // 0x2C the batter AI that holds this one
     cScene* mScene;     // 0x30
     cAIManager* mUnk34; // 0x34 the scene's mUnk700
@@ -78,6 +84,9 @@ public:
     void Unk801D03FC(cBatterAI* batterAI, cScene* scene);
     void Unk801D043C();
     int Unk801D0C30();
+    void DrawSwingForWidePitch();
+    bool HasEmptyBasesStrategyFlag();
+    int SelectSwingAction(int* action, int* strategySwing, int* timingFlag);
     int Unk801D5914(int a, int flag);
     int Unk801D5974();
     bool CanUseSwingDecision();
@@ -94,6 +103,8 @@ public:
     void SetSwingTimingWithReducedAdjustment(int positive);
     void SetSwingTimingWithRandomAdjustment();
     void SetSwingTimingWithSmallRandomAdjustment();
+    void SetSwingTimingWithRandomFactors();
+    float RecordPitchAndGetMixAdjustment(int pitchType, float targetDisplacement);
     void DrawSignedSwingFactors();
     void Unk801D34E4();
     void Update();
@@ -105,14 +116,20 @@ public:
     bool IsPitchTargetNearCenter();
     void CheckPitchFlightTime();
     void Unk801D04C0();
-    void Unk801D6A1C(float*, float*);
+    void ScorePitchForTiming(float* primary, float* secondary);
     void CheckUnkTiming(float primary, float secondary);
-    void Unk801D6D30(float, float);
+    void ChooseSwingTimingAdjustment(float primary, float secondary);
     void SelectUnkTiming();
 };
 
 // Changes the outcome of the two-input CPU timing check.
 extern float lbl_8061CBE0;
+extern float lbl_8061CBDC;
+extern float lbl_8061CBE4;
+extern float lbl_8061CBE8;
+extern float lbl_8061CBEC;
+extern float lbl_8061CBF0;
+extern float lbl_8061CBF4;
 
 // One named weight in cBatterTunable. A weight with no name is unused.
 struct cBatterWeight {
