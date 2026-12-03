@@ -741,6 +741,14 @@ private:
     Row* mRows;
 };
 
+// In progress. The secondary table stores a compact eight-byte record.
+struct DatabaseTable1StorageRow {
+    DatabaseTable1StorageRow& CopyFrom(const DatabaseTable1StorageRow& source);
+
+private:
+    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+};
+
 // Retained secondary index for database table 1. Native row layout is incomplete.
 class DatabaseTable1StorageIndex : public cDatabaseIndex {
 public:
@@ -757,9 +765,10 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
+    DatabaseTable1StorageRow* GetRow(unsigned int row);
+
 private:
-    struct Row;
-    Row* mRows;
+    DatabaseTable1StorageRow* mRows;
 };
 
 // Retained primary index for database table 2. Native row layout is incomplete.
@@ -783,6 +792,14 @@ private:
     Row* mRows;
 };
 
+// In progress. The secondary table stores a compact eight-byte record.
+struct DatabaseTable2StorageRow {
+    DatabaseTable2StorageRow& CopyFrom(const DatabaseTable2StorageRow& source);
+
+private:
+    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+};
+
 // Retained secondary index for database table 2. Native row layout is incomplete.
 class DatabaseTable2StorageIndex : public cDatabaseIndex {
 public:
@@ -799,9 +816,10 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
+    DatabaseTable2StorageRow* GetRow(unsigned int row);
+
 private:
-    struct Row;
-    Row* mRows;
+    DatabaseTable2StorageRow* mRows;
 };
 
 // Retained primary index for database table 3. Native row layout is incomplete.
@@ -825,6 +843,14 @@ private:
     Row* mRows;
 };
 
+// In progress. The secondary table stores a compact eight-byte record.
+struct DatabaseTable3StorageRow {
+    DatabaseTable3StorageRow& CopyFrom(const DatabaseTable3StorageRow& source);
+
+private:
+    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+};
+
 // Retained secondary index for database table 3. Native row layout is incomplete.
 class DatabaseTable3StorageIndex : public cDatabaseIndex {
 public:
@@ -841,9 +867,10 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
+    DatabaseTable3StorageRow* GetRow(unsigned int row);
+
 private:
-    struct Row;
-    Row* mRows;
+    DatabaseTable3StorageRow* mRows;
 };
 
 // Retained primary index for database table 4. Native row layout is incomplete.
@@ -867,6 +894,14 @@ private:
     Row* mRows;
 };
 
+// In progress. The secondary table stores a compact eight-byte record.
+struct DatabaseTable4StorageRow {
+    DatabaseTable4StorageRow& CopyFrom(const DatabaseTable4StorageRow& source);
+
+private:
+    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+};
+
 // Retained secondary index for database table 4. Native row layout is incomplete.
 class DatabaseTable4StorageIndex : public cDatabaseIndex {
 public:
@@ -883,9 +918,10 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
+    DatabaseTable4StorageRow* GetRow(unsigned int row);
+
 private:
-    struct Row;
-    Row* mRows;
+    DatabaseTable4StorageRow* mRows;
 };
 
 // In progress. This record owns the inline bytes used by the database buffer helpers.
@@ -906,68 +942,89 @@ struct DatabaseRecordBuffer {
 };
 
 // In progress. Storage view of the payload descriptor's row consumers.
-struct DatabasePayloadDescriptorView : DatabaseTableDescriptor {
+struct DatabasePayloadDescriptorView : DatabaseIndexedDescriptorView {
     cDatabaseIndex* mSecondaryIndex;
     DatabasePayloadStore* mPayloadStore;
 };
 
 // In progress. Storage view of the lookup descriptor's parallel row stores.
-struct DatabaseLookupDescriptorView : DatabaseTableDescriptor {
+struct DatabaseLookupDescriptorView : DatabaseIndexedDescriptorView {
     DatabaseIndexedRowStore* mIndexedRows;
     cDatabaseIndex* mPairIndexes[2];
     cDatabaseIndex* mTailIndex;
 };
 
 // In progress. Storage view of the auxiliary descriptor's index groups.
-struct DatabaseAuxiliaryDescriptorView : DatabaseTableDescriptor {
+struct DatabaseAuxiliaryDescriptorView : DatabaseIndexedDescriptorView {
     cDatabaseIndex* mSecondaryIndexes[2];
     cDatabaseTableManager::IndexGroup mGroups[2];
     cDatabaseIndex* mSlots[5];
     cDatabaseIndex* mTailIndex;
 };
 
+
 // Clears all allocated rows before resetting the hash table's active range.
-inline void ClearDatabaseDescriptorRows(DatabaseTableDescriptor* table)
+inline void ClearDatabaseDescriptorRows(cHashTable*& state, cDatabaseIndex*& index)
 {
-    if (table->mIndex)
-        table->mIndex->ClearRows();
-    if (table->mState)
-        table->mState->ResetCount();
+    if (index)
+        index->ClearRows();
+    if (state)
+        state->ResetCount();
+}
+
+inline void ClearDatabaseDescriptorRows(DatabaseIndexedDescriptorView* table)
+{
+    ClearDatabaseDescriptorRows(table->mState, table->mIndex);
 }
 
 // Uses the fallback row when the requested key is missing.
-inline void ClearDatabaseDescriptorRow(DatabaseTableDescriptor* table, unsigned int key)
+inline void ClearDatabaseDescriptorRow(cDatabaseIndex*& index, unsigned int key)
 {
-    if (table->mIndex)
-        table->mIndex->ClearRow(table->mIndex->FindIndexOrDefault(key));
+    if (index)
+        index->ClearRow(index->FindIndexOrDefault(key));
+}
+
+inline void ClearDatabaseDescriptorRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+{
+    ClearDatabaseDescriptorRow(table->mIndex, key);
 }
 
 // Removes a found key after clearing its row. Missing keys leave both stores alone.
-inline int EraseDatabaseDescriptorRow(DatabaseTableDescriptor* table, unsigned int key)
+inline int EraseDatabaseDescriptorRow(cHashTable*& state, cDatabaseIndex*& index, unsigned int key)
 {
-    int row = table->mIndex->FindIndex(key);
+    int row = index->FindIndex(key);
     int removed;
     if (row == -1) {
         removed = 0;
     } else {
-        table->mIndex->ClearRow(row);
-        table->mState->RemoveAt(row);
+        index->ClearRow(row);
+        state->RemoveAt(row);
         removed = 1;
     }
     return removed;
 }
 
-// Releases the two owned stores independently and clears each pointer.
-inline void ReleaseDatabaseDescriptorStorage(DatabaseTableDescriptor* table)
+inline int EraseDatabaseDescriptorRow(DatabaseIndexedDescriptorView* table, unsigned int key)
 {
-    if (table->mState) {
-        delete table->mState;
-        table->mState = 0;
+    return EraseDatabaseDescriptorRow(table->mState, table->mIndex, key);
+}
+
+// Releases the two owned stores independently and clears each pointer.
+inline void ReleaseDatabaseDescriptorStorage(cHashTable*& state, cDatabaseIndex*& index)
+{
+    if (state) {
+        delete state;
+        state = 0;
     }
-    if (table->mIndex) {
-        delete table->mIndex;
-        table->mIndex = 0;
+    if (index) {
+        delete index;
+        index = 0;
     }
+}
+
+inline void ReleaseDatabaseDescriptorStorage(DatabaseIndexedDescriptorView* table)
+{
+    ReleaseDatabaseDescriptorStorage(table->mState, table->mIndex);
 }
 
 #endif

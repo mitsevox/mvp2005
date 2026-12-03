@@ -2,6 +2,7 @@
 #define DATABASE_TABLE_MANAGER_H
 
 class cDatabaseIndex;
+class DatabaseBufferTransfer;
 class cHashTable;
 struct DatabaseStoredRow;
 struct DatabaseStoredRows;
@@ -15,27 +16,254 @@ struct DatabasePayloadStore;
 struct DatabaseIndexedRowStore;
 struct DatabaseScalarStore;
 
-// In progress. Only the descriptor prefix is used by these queries.
-struct DatabaseTableDescriptor {
+// Common descriptor owner for the lookup table. Derived descriptors own their row indexes.
+class DatabaseTableDescriptor {
+public:
+    DatabaseTableDescriptor();
+    virtual ~DatabaseTableDescriptor();
+    virtual void ClearRows() = 0;
+    virtual void ClearRow(unsigned int key) = 0;
+    virtual int EraseRow(unsigned int key) = 0;
+    virtual void CreateStorage() = 0;
+    virtual void ReleaseStorage() = 0;
+    virtual void LoadFromText();
+    virtual void PrepareSecondaryRows();
+    virtual void ClearSecondaryRows();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer) = 0;
+    virtual unsigned int FindFreeKey(unsigned int firstKey, cHashTable* excluded);
+    virtual bool HasKey(unsigned int key) const;
+    virtual int FindFirstValue(unsigned int key) const;
+    void InsertKey(unsigned int key);
+
+    cHashTable* mState;
+};
+
+// Comparison view of the native base followed by one concrete row-index pointer.
+struct DatabaseIndexedDescriptorView {
     cHashTable* mState;
     const void* mDispatchTable;
     cDatabaseIndex* mIndex;
-
-    bool HasKey(unsigned int key) const;
-    int FindFirstValue(unsigned int key) const;
 };
 
-// Common capacity of the primary and secondary counted descriptors.
-struct DatabaseSizedDescriptorView : DatabaseTableDescriptor {
+class DatabaseCompactRowIndex;
+class DatabaseTable1StorageIndex;
+struct DatabaseTable1StorageRow;
+class DatabaseTable2StorageIndex;
+struct DatabaseTable2StorageRow;
+class DatabaseTable3StorageIndex;
+struct DatabaseTable3StorageRow;
+class DatabaseTable4StorageIndex;
+struct DatabaseTable4StorageRow;
+
+class DatabaseTable0PrimaryDescriptor;
+
+// Owns the hash and compact index for table 0's secondary storage.
+class DatabaseTable0SecondaryDescriptor : public DatabaseTableDescriptor {
+public:
+    explicit DatabaseTable0SecondaryDescriptor(unsigned int capacity);
+    virtual ~DatabaseTable0SecondaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void PopulateFromPrimary(const DatabaseTable0PrimaryDescriptor* source);
+    DatabaseCompactIndexRow* InsertRow(unsigned int key, const DatabaseCompactIndexRow& source);
+
+private:
+    DatabaseCompactRowIndex* mIndex;
     unsigned int mRowCapacity;
 };
 
-// The primary descriptor carries its source name after the capacity.
-struct DatabaseNamedDescriptorView : DatabaseSizedDescriptorView {
-    char mSourceName[16]; // View through the descriptor end. The native string capacity is unresolved.
+class DatabaseTable1PrimaryDescriptor;
+
+// Owns the hash and compact index for table 1's secondary storage.
+class DatabaseTable1SecondaryDescriptor : public DatabaseTableDescriptor {
+public:
+    explicit DatabaseTable1SecondaryDescriptor(unsigned int capacity);
+    virtual ~DatabaseTable1SecondaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void PopulateFromPrimary(const DatabaseTable1PrimaryDescriptor* source);
+    DatabaseTable1StorageRow* InsertRow(unsigned int key, const DatabaseTable1StorageRow& source);
+
+private:
+    DatabaseTable1StorageIndex* mIndex;
+    unsigned int mRowCapacity;
 };
 
-extern "C" cHashTable* fn_800A883C(const DatabaseTableDescriptor* descriptor);
+class DatabaseTable2PrimaryDescriptor;
+
+// Owns the hash and compact index for table 2's secondary storage.
+class DatabaseTable2SecondaryDescriptor : public DatabaseTableDescriptor {
+public:
+    explicit DatabaseTable2SecondaryDescriptor(unsigned int capacity);
+    virtual ~DatabaseTable2SecondaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void PopulateFromPrimary(const DatabaseTable2PrimaryDescriptor* source);
+    DatabaseTable2StorageRow* InsertRow(unsigned int key, const DatabaseTable2StorageRow& source);
+
+private:
+    DatabaseTable2StorageIndex* mIndex;
+    unsigned int mRowCapacity;
+};
+
+class DatabaseTable3PrimaryDescriptor;
+
+// Owns the hash and compact index for table 3's secondary storage.
+class DatabaseTable3SecondaryDescriptor : public DatabaseTableDescriptor {
+public:
+    explicit DatabaseTable3SecondaryDescriptor(unsigned int capacity);
+    virtual ~DatabaseTable3SecondaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void PopulateFromPrimary(const DatabaseTable3PrimaryDescriptor* source);
+    DatabaseTable3StorageRow* InsertRow(unsigned int key, const DatabaseTable3StorageRow& source);
+
+private:
+    DatabaseTable3StorageIndex* mIndex;
+    unsigned int mRowCapacity;
+};
+
+class DatabaseTable4PrimaryDescriptor;
+
+// Owns the hash and compact index for table 4's secondary storage.
+class DatabaseTable4SecondaryDescriptor : public DatabaseTableDescriptor {
+public:
+    explicit DatabaseTable4SecondaryDescriptor(unsigned int capacity);
+    virtual ~DatabaseTable4SecondaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void PopulateFromPrimary(const DatabaseTable4PrimaryDescriptor* source);
+    DatabaseTable4StorageRow* InsertRow(unsigned int key, const DatabaseTable4StorageRow& source);
+
+private:
+    DatabaseTable4StorageIndex* mIndex;
+    unsigned int mRowCapacity;
+};
+
+extern "C" cHashTable* fn_800A883C(const void* descriptor);
+
+// Primary named row storage for database table 0.
+class DatabaseTable0PrimaryDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseTable0PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity);
+    virtual ~DatabaseTable0PrimaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void ImportPrimaryRows(const DatabaseTable0PrimaryDescriptor* source);
+    virtual void LoadFromText();
+    virtual void ImportSecondaryRows(const DatabaseTable0SecondaryDescriptor* source);
+    virtual void ImportSelectedRows(const DatabaseTable0PrimaryDescriptor* source);
+
+    cDatabaseIndex* mIndex;
+
+private:
+    unsigned int mRowCapacity;
+    char mSourceName[16]; // The view reaches the descriptor end. The native string capacity is unresolved.
+};
+
+// Primary named row storage for database table 1.
+class DatabaseTable1PrimaryDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseTable1PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity);
+    virtual ~DatabaseTable1PrimaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void ImportSecondaryRows(const DatabaseTable1SecondaryDescriptor* source);
+
+    cDatabaseIndex* mIndex;
+
+private:
+    unsigned int mRowCapacity;
+    char mSourceName[16]; // The view reaches the descriptor end. The native string capacity is unresolved.
+};
+
+// Primary named row storage for database table 2.
+class DatabaseTable2PrimaryDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseTable2PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity);
+    virtual ~DatabaseTable2PrimaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void ImportSecondaryRows(const DatabaseTable2SecondaryDescriptor* source);
+
+    cDatabaseIndex* mIndex;
+
+private:
+    unsigned int mRowCapacity;
+    char mSourceName[16]; // The view reaches the descriptor end. The native string capacity is unresolved.
+};
+
+// Primary named row storage for database table 3.
+class DatabaseTable3PrimaryDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseTable3PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity);
+    virtual ~DatabaseTable3PrimaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void ImportSecondaryRows(const DatabaseTable3SecondaryDescriptor* source);
+
+    cDatabaseIndex* mIndex;
+
+private:
+    unsigned int mRowCapacity;
+    char mSourceName[16]; // The view reaches the descriptor end. The native string capacity is unresolved.
+};
+
+// Primary named row storage for database table 4.
+class DatabaseTable4PrimaryDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseTable4PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity);
+    virtual ~DatabaseTable4PrimaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual void ImportSecondaryRows(const DatabaseTable4SecondaryDescriptor* source);
+
+    cDatabaseIndex* mIndex;
+
+private:
+    unsigned int mRowCapacity;
+    char mSourceName[16]; // The view reaches the descriptor end. The native string capacity is unresolved.
+};
 
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
@@ -290,7 +518,7 @@ public:
     };
 
     // The extended descriptor keeps its companion indexes with the primary index.
-    struct ExtendedDescriptor : DatabaseTableDescriptor {
+    struct ExtendedDescriptor : DatabaseIndexedDescriptorView {
         IndexGroup mGroups[2];
         cDatabaseIndex* mTailIndex;
     };
@@ -318,34 +546,26 @@ private:
     char mUnknown024[4]; // Unresolved word before the scalar store.
     DatabaseScalarStore* mScalarStore; // 0x28
     char mUnknown02C[0xC]; // Unresolved fields before the payload descriptor.
-    DatabaseTableDescriptor mPayloadTable; // 0x38
+    DatabaseIndexedDescriptorView mPayloadTable; // 0x38
     cDatabaseIndex* mSecondaryPayloadIndex; // 0x44
     DatabasePayloadStore* mPayloadStore;   // 0x48
-    DatabaseTableDescriptor mKeyLookupTable;
+    DatabaseIndexedDescriptorView mKeyLookupTable;
     DatabaseIndexedRowStore* mIndexedRows; // 0x58
     cDatabaseIndex* mLookupPairIndexes[2];
     cDatabaseIndex* mLookupTailIndex; // 0x64
     char mUnknown068[4]; // Unresolved word before the first counted table.
-    DatabaseNamedDescriptorView mTable0; // 0x6C
-    DatabaseNamedDescriptorView mManagerTable; // 0x8C
-    DatabaseSizedDescriptorView mTable0Storage; // 0xAC
-    DatabaseTableDescriptor mTable1;
-    char mUnknown0C8[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable1Storage;
-    char mUnknown0E8[0x4]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable2;
-    char mUnknown0F8[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable2Storage;
-    char mUnknown118[0x4]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable3;
-    char mUnknown128[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable3Storage;
-    char mUnknown148[0x4]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable4;
-    char mUnknown158[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable4Storage;
-    char mUnknown178[0x4]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mAuxiliaryTable;
+    DatabaseTable0PrimaryDescriptor mTable0; // 0x6C
+    DatabaseTable0PrimaryDescriptor mManagerTable; // 0x8C
+    DatabaseTable0SecondaryDescriptor mTable0Storage; // 0xAC
+    DatabaseTable1PrimaryDescriptor mTable1; // 0xBC
+    DatabaseTable1SecondaryDescriptor mTable1Storage; // 0xDC
+    DatabaseTable2PrimaryDescriptor mTable2; // 0xEC
+    DatabaseTable2SecondaryDescriptor mTable2Storage; // 0x10C
+    DatabaseTable3PrimaryDescriptor mTable3; // 0x11C
+    DatabaseTable3SecondaryDescriptor mTable3Storage; // 0x13C
+    DatabaseTable4PrimaryDescriptor mTable4; // 0x14C
+    DatabaseTable4SecondaryDescriptor mTable4Storage; // 0x16C
+    DatabaseIndexedDescriptorView mAuxiliaryTable;
     cDatabaseIndex* mAuxiliarySecondaryIndexes[2]; // 0x188
     IndexGroup mAuxiliaryGroups[2];
     cDatabaseIndex* mAuxiliarySlots[5];
