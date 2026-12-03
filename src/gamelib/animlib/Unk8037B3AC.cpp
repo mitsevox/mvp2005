@@ -169,6 +169,12 @@ cAnimationTransformEvent* cAnimationEvent::GetTransformEvent()
     return 0;
 }
 
+// Sends the event's code and record to the playback target and optional listener.
+void cAnimationEvent::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, GetEventType(), this, 1, listener);
+}
+
 // Concrete events can expose their settings for tuning.
 void cAnimationEvent::Register()
 {

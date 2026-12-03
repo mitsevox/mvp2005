@@ -2,6 +2,7 @@
 #define ANIMATIONEVENT_H
 
 #include "gamelib/tunables.h"
+#include "common/animation/sceneobject.h"
 
 class cLibNode;
 class cWarpObject;
@@ -48,5 +49,32 @@ public:
 // Delivers an event to the source chain and an optional listener.
 extern "C" void fn_8037893C(void* source, int event, void* payload,
                             int eventValue, cLibNode* listener);
+
+// An event that carries a position and orientation for playback.
+class cAnimationTransformEvent : public cAnimationEvent {
+public:
+    cAnimationTransformEvent(unsigned int typeId) : cAnimationEvent(typeId) {}
+    virtual ~cAnimationTransformEvent() {}
+    // Returns this event as the receiver for the authored transform.
+    virtual cAnimationTransformEvent* GetTransformEvent();
+    // Selects the limb whose position and orientation are used.
+    virtual int GetTransformLimb() = 0;
+    // Requests the current limb orientation in addition to its position.
+    virtual bool UseLimbTransform();
+
+private:
+    COORD3 mPosition;
+    cQuat mOrientation;
+};
+
+// A posed event whose listener code comes from its marker kind.
+class cAnimationTransformMarker : public cAnimationTransformEvent {
+public:
+    cAnimationTransformMarker(unsigned int typeId) : cAnimationTransformEvent(typeId) {}
+    virtual ~cAnimationTransformMarker() {}
+    // Supplies the concrete marker kind to the listener.
+    virtual int GetEventType();
+    virtual int GetMarkerKind() = 0;
+};
 
 #endif

@@ -57,15 +57,33 @@ public:
     char mPad20[4];   // 0x20 remaining client state
 };
 
-// Two linked lists of nodes. cActorModel holds one, and so do two other animation classes
-// (destructors 0x802ACCAC, 0x802ACCFC). In progress: its code is later in the animation object
-// (constructor 0x802A6334, destructor 0x802A638C), not yet written in C. cActorModel::Update walks
-// the list at 0xC; the destructor frees the nodes of the one at 0x14.
+// Active nodes carry a client and its insertion priority. Blocks and free nodes use the links.
+struct cNodeListEntry {
+    cAnimClient* mClient;
+    int mPriority;
+    cNodeListEntry* mNext;
+    cNodeListEntry* mPrevious;
+};
+
+// A list of active animation clients backed by a pool of reusable nodes. cActorModel and two
+// other animation classes hold a list. In progress: construction and growth are still in assembly.
 class cNodeList {
 public:
     virtual ~cNodeList();
 
-    char mPad00[0x18];  // 0x00 unknown: not read by matched code
+    // Returns an active node to the pool.
+    void Recycle(cNodeListEntry* node);
+
+private:
+    // Links a node between its neighbors, updating the supplied list head when necessary.
+    void Link(cNodeListEntry* previous, cNodeListEntry* next, cNodeListEntry** head, cNodeListEntry* node);
+
+    int mCapacity;             // 0x00
+    int mFreeCount;            // 0x04
+    int mGrowth;               // 0x08
+    cNodeListEntry* mActive;    // 0x0C
+    cNodeListEntry* mFree;      // 0x10
+    cNodeListEntry* mBlocks;    // 0x14
 };
 
 // The actor's model. In progress: built by 0x80319218 (render code).
