@@ -877,7 +877,7 @@ void cLivePlayAI::SetFielderAI(cFielderAIPrivate* ai)
 bool cFielderAIPrivate::IsFieldingControl189Active()
 {
     int controller = mLivePlay->mScene->GetControllerSlot(4);
-    float input = fn_802D7E2C(controller, 189);
+    float input = ReadControllerValue(controller, 189);
     SetControlInput(input);
     return input > 0.2f;
 }

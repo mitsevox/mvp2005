@@ -90,6 +90,9 @@ declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
+declared	cPadInputManager::Slot4	src/unk/padinputmanager.h
+declared	cPadInputManager::Slot8	src/unk/padinputmanager.h
+declared	cPadInputManager::Slot9	src/unk/padinputmanager.h
 declared	cPlayer::Slot3	src/common/ai/player/player.h
 symbol	Unk8014E310__Fi	0x8014E310
 symbol	Unk8014E388__Fi	0x8014E388
