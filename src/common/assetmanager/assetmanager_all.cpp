@@ -1825,11 +1825,11 @@ void cAssetTextureCache::ClearRecordKeys()
 // Clears the association and lookup key while retaining the entry's storage.
 void cAssetTextureCache::ClearRecordKey(AssetTextureCacheRecord* record)
 {
+    record->mKey[0] = 0;
     record->mKey[1] = 0;
     record->mKey[2] = 0;
     record->mLastUsed = 0;
     record->mOwner = 0;
-    record->mKey[0] = 0;
 }
 
 // Allocates the override set on demand and replaces its previous archive.
