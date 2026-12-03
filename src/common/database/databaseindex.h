@@ -59,4 +59,8 @@ private:
     unsigned int mRowCapacity;
 };
 
+extern "C" unsigned int HashScopedTableKey(const char* key, const char* scope);
+extern "C" float ReadNormalizedDatabaseField(cDatabaseIndex* index, int field, unsigned int row);
+extern "C" float NormalizeDatabaseFieldValue(cDatabaseIndex* index, int field, int value);
+
 #endif

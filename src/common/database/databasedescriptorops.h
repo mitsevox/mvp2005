@@ -25,6 +25,7 @@ private:
     float ReadField3WithOffset(unsigned int row);
     float ReadField4WithOffset(unsigned int row);
 
+public:
     struct Row {
         unsigned int mUnknownBits00 : 8; // Unmodeled bits.
         unsigned int mField0 : 16;
@@ -58,6 +59,8 @@ private:
         char mSecondText[15];
         char mUnknown2E[2]; // Final record bytes are unmodeled.
     };
+private:
+    friend class DatabaseTable0PrimaryDescriptor;
     Row* mRows;
 };
 

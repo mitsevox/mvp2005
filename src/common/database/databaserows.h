@@ -5,7 +5,6 @@
 
 class cHashTable;
 class DatabaseBufferTransfer;
-struct DatabasePayloadRow;
 
 // In progress. The table accessors establish the record stride.
 struct DatabaseStoredRow {
@@ -54,17 +53,54 @@ struct DatabaseLabelRows {
     }
 };
 
-struct DatabaseLinkRow;
+// In progress. Each section holds three indexed words and an independent key.
+struct DatabaseLinkSection {
+    unsigned int mWords[3];
+    unsigned char mCount;
+    char mUnknown0D[3]; // Bytes between the count and key remain unresolved.
+    unsigned int mKey;
+};
 
-// In progress. The count view ends before the native vtable pointer at +0x804.
+// In progress. The transfer copies the two sections and tag separately.
+struct DatabaseLinkRow {
+    DatabaseLinkRow();
+
+    unsigned short mTag;
+    char mUnknown02[2]; // Bytes between the tag and first section are unresolved.
+    DatabaseLinkSection mSections[2];
+};
+
+// In progress. The two companion lists share this record layout.
+struct DatabaseLinkCompanionRow {
+    unsigned int mFirstWord;
+    unsigned int mSecondWord;
+    unsigned short mTag;
+    char mUnknown0A[2]; // Bytes after the tag remain unresolved.
+};
+
+// In progress. The native vtable pointer follows the two companion lists.
 struct DatabaseLinkStore {
-    char mUnknown000[0x528];        // Linked code owns the 30 primary rows.
+    DatabaseLinkRow mRows[30];
     unsigned int mLinkCount;       // 0x528
-    char mUnknown52C[0x168];        // Linked code owns the first companion list.
+    DatabaseLinkCompanionRow mFirstList[30];
     unsigned int mFirstListCount;  // 0x694
-    char mUnknown698[0x168];        // Linked code owns the second companion list.
+    DatabaseLinkCompanionRow mSecondList[30];
     unsigned int mSecondListCount; // 0x800
 };
+
+extern "C" {
+void ReadDatabaseLinkRowKeysAndTag(const DatabaseLinkStore* store, unsigned int row,
+                                   unsigned int* firstWord, unsigned int* secondWord, unsigned short* tag);
+unsigned int CountDatabaseLinkRowSectionWords(const DatabaseLinkStore* store, unsigned int row,
+                                               unsigned int section);
+unsigned int GetDatabaseLinkRowSectionWord(const DatabaseLinkStore* store, unsigned int row,
+                                           unsigned int section, unsigned int index);
+unsigned int GetDatabaseLinkRowTag(const DatabaseLinkStore* store, unsigned int row);
+unsigned int GetDatabaseFirstLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row);
+unsigned int GetDatabaseFirstLinkListTag(const DatabaseLinkStore* store, unsigned int row);
+unsigned int GetDatabaseSecondLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row);
+unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsigned int row);
+}
 
 // In progress. The linked operations manage five payload words and the native vtable pointer.
 struct DatabaseCompactRow {
@@ -149,6 +185,24 @@ struct DatabaseIndexedRow {
     char mUnknown1DC[4]; // Final word outside the tail word array.
 };
 
+// An entry stores five words. The third and fourth are signed.
+struct DatabasePayloadEntry {
+    unsigned int mFirstWord;
+    unsigned int mSecondWord;
+    int mThirdWord;
+    int mFourthWord;
+    unsigned int mFifthWord;
+};
+
+// In progress. The entry count and high flag follow the two arrays.
+struct DatabasePayloadRow {
+    unsigned int mWords[10][10];
+    DatabasePayloadEntry mEntries[25];
+    unsigned int mHighFlag : 1;
+    unsigned int mEntryCount : 5;
+    unsigned int mUnknownFlags : 26; // Remaining packed flags are unresolved.
+};
+
 // Owns the backing payload rows released by the descriptor.
 struct DatabasePayloadStore {
     virtual ~DatabasePayloadStore();
@@ -156,10 +210,29 @@ struct DatabasePayloadStore {
     virtual void LoadFromText();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
+    DatabasePayloadRow* GetRowArray() const { return mRows; }
+
 private:
     unsigned int mCapacity;
     DatabasePayloadRow* mRows;
 };
+
+extern "C" {
+unsigned int ReadDatabasePayloadRowWord(const DatabasePayloadStore* store, int forwarded,
+                                       unsigned int row, unsigned char field);
+void WriteDatabasePayloadRowWord(DatabasePayloadStore* store, int forwarded, unsigned int row,
+                                 unsigned char field, unsigned int word);
+unsigned int GetDatabasePayloadHighFlag(const DatabasePayloadStore* store, int forwarded);
+unsigned int CountDatabasePayloadEntries(const DatabasePayloadStore* store, int forwarded);
+unsigned int GetDatabasePayloadEntryFirstWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+unsigned int GetDatabasePayloadEntrySecondWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+int GetDatabasePayloadEntryThirdWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+int GetDatabasePayloadEntryFourthWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+unsigned int GetDatabasePayloadEntryFifthWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+void ResetDatabasePayloadEntries(DatabasePayloadStore* store, int forwarded);
+void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int forwarded, unsigned int firstWord,
+                                unsigned int secondWord, int thirdWord, unsigned int fifthWord, int fourthWord);
+}
 
 // In progress. The retained lookup uses the hash pointer at +0x04.
 struct DatabaseIndexedRowStore {
