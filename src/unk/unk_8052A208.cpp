@@ -2169,7 +2169,7 @@ extern "C" unsigned int CountDatabaseStoredRowPrimaryFlags(const DatabaseStoredR
 {
     unsigned int count = 0;
     for (unsigned int field = 0; field < 119; ++field) {
-        if (fn_8059E708(row, field))
+        if (ReadDatabaseStoredRowPrimaryFlag(row, field))
             ++count;
     }
     return count;
@@ -2191,7 +2191,7 @@ extern "C" unsigned int CountDatabaseStoredRowExtendedFlags(const DatabaseStored
 {
     unsigned int count = 0;
     for (unsigned int field = 0; field < 63; ++field) {
-        if (fn_8059F18C(row, field))
+        if (ReadDatabaseStoredRowExtendedFlag(row, field))
             ++count;
     }
     return count;
@@ -2329,6 +2329,263 @@ extern "C" void TransferDatabaseLabelRows(DatabaseLabelRows* rows, char*& cursor
     transfer.TransferBytes(cursor, &rows->mCount, sizeof(rows->mCount));
     for (unsigned int i = 0; i < 16; ++i)
         TransferDatabaseLabelRow(&rows->mRows[i], cursor, transfer);
+}
+
+extern "C" void TransferDatabaseLinkRow(DatabaseLinkRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
+
+// Transfers the two companion words before the tag.
+extern "C" void TransferDatabaseLinkCompanionRow(DatabaseLinkCompanionRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &row->mFirstWord, sizeof(row->mFirstWord));
+    transfer.TransferBytes(cursor, &row->mSecondWord, sizeof(row->mSecondWord));
+    transfer.TransferBytes(cursor, &row->mTag, sizeof(row->mTag));
+}
+
+// Keeps the remaining section words in order after removal.
+extern "C" void RemoveDatabaseLinkSectionWord(DatabaseLinkRow* row, unsigned int section, unsigned int index)
+{
+    if (index >= row->mSections[section].mCount)
+        return;
+
+    for (unsigned int position = index; position < row->mSections[section].mCount; ++position) {
+        if (position + 1 == row->mSections[section].mCount)
+            row->mSections[section].mWords[position] = 0;
+        else
+            row->mSections[section].mWords[position] = row->mSections[section].mWords[position + 1];
+    }
+    --row->mSections[section].mCount;
+}
+
+// Initializes the link rows and both companion lists before resetting their contents.
+DatabaseLinkStore::DatabaseLinkStore()
+{
+    fn_8059A580(this);
+}
+
+// Transfers the three counts before all fixed link and companion records.
+void DatabaseLinkStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    const DatabaseLinkRow* last = &mRows[29];
+    DatabaseLinkRow* row = mRows;
+    transfer.TransferBytes(cursor, &mLinkCount, sizeof(mLinkCount));
+    transfer.TransferBytes(cursor, &mFirstListCount, sizeof(mFirstListCount));
+    transfer.TransferBytes(cursor, &mSecondListCount, sizeof(mSecondListCount));
+    do {
+        TransferDatabaseLinkRow(row, cursor, transfer);
+    } while (++row <= last);
+    for (unsigned int i = 0; i < 30; ++i)
+        TransferDatabaseLinkCompanionRow(&mFirstList[i], cursor, transfer);
+    for (unsigned int i = 0; i < 30; ++i)
+        TransferDatabaseLinkCompanionRow(&mSecondList[i], cursor, transfer);
+}
+
+// Clamps the selected entry attribute to the width of its stored field.
+extern "C" void WriteDatabaseStoredSectionTextField(DatabaseStoredSectionText* row, int field, unsigned int value)
+{
+    switch (field) {
+    case 0: row->mAttributes.mFields.mYearOffset = value > 255 ? 255 : value; break;
+    case 1: row->mAttributes.mFields.mField1 = value > 31 ? 31 : value; break;
+    case 2: row->mAttributes.mFields.mField2 = value > 7 ? 7 : value; break;
+    case 3: row->mAttributes.mFields.mField3 = value > 31 ? 31 : value; break;
+    }
+}
+
+// Reads the selected primary flag from its stored word.
+extern "C" int ReadDatabaseStoredRowPrimaryFlag(const DatabaseStoredRow* row, int field)
+{
+    switch (field) {
+    case 0: return (row->mPrimaryWord54 >> 31) & 1;
+    case 1: return (row->mPrimaryWord54 >> 30) & 1;
+    case 2: return (row->mPrimaryWord54 >> 29) & 1;
+    case 3: return (row->mPrimaryWord54 >> 28) & 1;
+    case 4: return (row->mPrimaryWord54 >> 27) & 1;
+    case 5: return (row->mPrimaryWord54 >> 26) & 1;
+    case 6: return (row->mPrimaryWord54 >> 25) & 1;
+    case 7: return (row->mPrimaryWord54 >> 24) & 1;
+    case 8: return (row->mPrimaryWord54 >> 23) & 1;
+    case 9: return (row->mPrimaryWord54 >> 22) & 1;
+    case 10: return (row->mPrimaryWord54 >> 21) & 1;
+    case 11: return (row->mPrimaryWord54 >> 20) & 1;
+    case 12: return (row->mPrimaryWord54 >> 19) & 1;
+    case 13: return (row->mPrimaryWord54 >> 18) & 1;
+    case 14: return (row->mPrimaryWord54 >> 17) & 1;
+    case 15: return (row->mPrimaryWord54 >> 16) & 1;
+    case 16: return (row->mPrimaryWord54 >> 15) & 1;
+    case 17: return (row->mPrimaryWord54 >> 14) & 1;
+    case 18: return (row->mPrimaryWord54 >> 13) & 1;
+    case 19: return (row->mPrimaryWord54 >> 12) & 1;
+    case 20: return (row->mPrimaryWord54 >> 11) & 1;
+    case 21: return (row->mPrimaryWord54 >> 10) & 1;
+    case 22: return (row->mPrimaryWord54 >> 9) & 1;
+    case 23: return (row->mPrimaryWord54 >> 8) & 1;
+    case 24: return (row->mPrimaryWord54 >> 7) & 1;
+    case 25: return (row->mPrimaryWord54 >> 6) & 1;
+    case 26: return (row->mPrimaryWord54 >> 5) & 1;
+    case 27: return (row->mPrimaryWord54 >> 4) & 1;
+    case 28: return (row->mPrimaryWord54 >> 3) & 1;
+    case 29: return (row->mPrimaryWord54 >> 2) & 1;
+    case 30: return (row->mPrimaryWord54 >> 1) & 1;
+    case 31: return row->mPrimaryWord54 & 1;
+    case 32: return (row->mPrimaryWord58 >> 31) & 1;
+    case 33: return (row->mPrimaryWord58 >> 30) & 1;
+    case 34: return (row->mPrimaryWord58 >> 29) & 1;
+    case 35: return (row->mPrimaryWord58 >> 28) & 1;
+    case 36: return (row->mPrimaryWord58 >> 27) & 1;
+    case 37: return (row->mPrimaryWord58 >> 26) & 1;
+    case 38: return (row->mPrimaryWord58 >> 25) & 1;
+    case 39: return (row->mPrimaryWord58 >> 24) & 1;
+    case 40: return (row->mPrimaryWord58 >> 23) & 1;
+    case 41: return (row->mPrimaryWord58 >> 22) & 1;
+    case 42: return (row->mPrimaryWord58 >> 21) & 1;
+    case 43: return (row->mPrimaryWord58 >> 20) & 1;
+    case 44: return (row->mPrimaryWord58 >> 19) & 1;
+    case 45: return (row->mPrimaryWord58 >> 18) & 1;
+    case 46: return (row->mPrimaryWord58 >> 17) & 1;
+    case 47: return (row->mPrimaryWord58 >> 16) & 1;
+    case 48: return (row->mPrimaryWord58 >> 15) & 1;
+    case 49: return (row->mPrimaryWord58 >> 14) & 1;
+    case 50: return (row->mPrimaryWord58 >> 13) & 1;
+    case 51: return (row->mPrimaryWord58 >> 12) & 1;
+    case 52: return (row->mPrimaryWord58 >> 11) & 1;
+    case 53: return (row->mPrimaryWord58 >> 10) & 1;
+    case 54: return (row->mPrimaryWord58 >> 9) & 1;
+    case 55: return (row->mPrimaryWord58 >> 8) & 1;
+    case 56: return (row->mPrimaryWord58 >> 7) & 1;
+    case 57: return (row->mPrimaryWord58 >> 6) & 1;
+    case 58: return (row->mPrimaryWord58 >> 5) & 1;
+    case 59: return (row->mPrimaryWord58 >> 4) & 1;
+    case 60: return (row->mPrimaryWord58 >> 3) & 1;
+    case 61: return (row->mPrimaryWord58 >> 2) & 1;
+    case 62: return (row->mPrimaryWord58 >> 1) & 1;
+    case 63: return row->mPrimaryWord58 & 1;
+    case 64: return (row->mPrimaryWord5C >> 31) & 1;
+    case 65: return (row->mPrimaryWord5C >> 30) & 1;
+    case 66: return (row->mPrimaryWord5C >> 29) & 1;
+    case 67: return (row->mPrimaryWord5C >> 28) & 1;
+    case 68: return (row->mPrimaryWord5C >> 27) & 1;
+    case 69: return (row->mPrimaryWord5C >> 26) & 1;
+    case 70: return (row->mPrimaryWord5C >> 25) & 1;
+    case 71: return (row->mPrimaryWord5C >> 24) & 1;
+    case 72: return (row->mPrimaryWord5C >> 23) & 1;
+    case 73: return (row->mPrimaryWord5C >> 22) & 1;
+    case 74: return (row->mPrimaryWord5C >> 21) & 1;
+    case 75: return (row->mPrimaryWord5C >> 20) & 1;
+    case 76: return (row->mPrimaryWord5C >> 19) & 1;
+    case 77: return (row->mPrimaryWord5C >> 18) & 1;
+    case 78: return (row->mPrimaryWord5C >> 17) & 1;
+    case 79: return (row->mPrimaryWord5C >> 16) & 1;
+    case 80: return (row->mPrimaryWord5C >> 15) & 1;
+    case 81: return (row->mPrimaryWord5C >> 14) & 1;
+    case 82: return (row->mPrimaryWord5C >> 13) & 1;
+    case 83: return (row->mPrimaryWord5C >> 12) & 1;
+    case 84: return (row->mPrimaryWord5C >> 11) & 1;
+    case 85: return (row->mPrimaryWord5C >> 10) & 1;
+    case 86: return (row->mPrimaryWord5C >> 9) & 1;
+    case 87: return (row->mPrimaryWord5C >> 8) & 1;
+    case 88: return (row->mPrimaryWord5C >> 7) & 1;
+    case 89: return (row->mPrimaryWord5C >> 6) & 1;
+    case 90: return (row->mPrimaryWord5C >> 5) & 1;
+    case 91: return (row->mPrimaryWord5C >> 4) & 1;
+    case 92: return (row->mPrimaryWord5C >> 3) & 1;
+    case 93: return (row->mPrimaryWord5C >> 2) & 1;
+    case 94: return (row->mPrimaryWord5C >> 1) & 1;
+    case 95: return row->mPrimaryWord5C & 1;
+    case 96: return (row->mStatusFlags >> 31) & 1;
+    case 97: return (row->mStatusFlags >> 30) & 1;
+    case 98: return (row->mStatusFlags >> 29) & 1;
+    case 99: return (row->mStatusFlags >> 28) & 1;
+    case 100: return (row->mStatusFlags >> 27) & 1;
+    case 101: return (row->mStatusFlags >> 26) & 1;
+    case 102: return (row->mStatusFlags >> 25) & 1;
+    case 103: return (row->mStatusFlags >> 24) & 1;
+    case 104: return (row->mStatusFlags >> 23) & 1;
+    case 105: return (row->mStatusFlags >> 22) & 1;
+    case 106: return (row->mStatusFlags >> 21) & 1;
+    case 107: return (row->mStatusFlags >> 20) & 1;
+    case 108: return (row->mStatusFlags >> 19) & 1;
+    case 109: return (row->mStatusFlags >> 18) & 1;
+    case 110: return (row->mStatusFlags >> 17) & 1;
+    case 111: return (row->mStatusFlags >> 16) & 1;
+    case 112: return (row->mStatusFlags >> 15) & 1;
+    case 113: return (row->mStatusFlags >> 14) & 1;
+    case 114: return (row->mStatusFlags >> 13) & 1;
+    case 115: return (row->mStatusFlags >> 12) & 1;
+    case 116: return (row->mStatusFlags >> 11) & 1;
+    case 117: return (row->mStatusFlags >> 10) & 1;
+    case 118: return (row->mStatusFlags >> 9) & 1;
+    default: return 0;
+    }
+}
+
+// Reads the selected extended flag from its stored word.
+extern "C" int ReadDatabaseStoredRowExtendedFlag(const DatabaseStoredRow* row, int field)
+{
+    switch (field) {
+    case 0: return (row->mSecondaryFlags >> 24) & 1;
+    case 1: return (row->mSecondaryFlags >> 23) & 1;
+    case 2: return (row->mSecondaryFlags >> 22) & 1;
+    case 3: return (row->mSecondaryFlags >> 21) & 1;
+    case 4: return (row->mSecondaryFlags >> 20) & 1;
+    case 5: return (row->mSecondaryFlags >> 19) & 1;
+    case 6: return (row->mSecondaryFlags >> 18) & 1;
+    case 7: return (row->mSecondaryFlags >> 17) & 1;
+    case 8: return (row->mSecondaryFlags >> 16) & 1;
+    case 9: return (row->mSecondaryFlags >> 15) & 1;
+    case 10: return (row->mSecondaryFlags >> 14) & 1;
+    case 11: return (row->mSecondaryFlags >> 13) & 1;
+    case 12: return (row->mSecondaryFlags >> 12) & 1;
+    case 13: return (row->mSecondaryFlags >> 11) & 1;
+    case 14: return (row->mSecondaryFlags >> 10) & 1;
+    case 15: return (row->mSecondaryFlags >> 9) & 1;
+    case 16: return (row->mSecondaryFlags >> 8) & 1;
+    case 17: return (row->mSecondaryFlags >> 7) & 1;
+    case 18: return (row->mSecondaryFlags >> 6) & 1;
+    case 19: return (row->mSecondaryFlags >> 5) & 1;
+    case 20: return (row->mSecondaryFlags >> 4) & 1;
+    case 21: return (row->mSecondaryFlags >> 3) & 1;
+    case 22: return (row->mSecondaryFlags >> 2) & 1;
+    case 23: return (row->mSecondaryFlags >> 1) & 1;
+    case 24: return row->mSecondaryFlags & 1;
+    case 25: return (row->mExtendedFlags >> 31) & 1;
+    case 26: return (row->mExtendedFlags >> 30) & 1;
+    case 27: return (row->mExtendedFlags >> 29) & 1;
+    case 28: return (row->mExtendedFlags >> 28) & 1;
+    case 29: return (row->mExtendedFlags >> 27) & 1;
+    case 30: return (row->mExtendedFlags >> 26) & 1;
+    case 31: return (row->mExtendedFlags >> 25) & 1;
+    case 32: return (row->mExtendedFlags >> 24) & 1;
+    case 33: return (row->mExtendedFlags >> 23) & 1;
+    case 34: return (row->mExtendedFlags >> 22) & 1;
+    case 35: return (row->mExtendedFlags >> 21) & 1;
+    case 36: return (row->mExtendedFlags >> 20) & 1;
+    case 37: return (row->mExtendedFlags >> 19) & 1;
+    case 38: return (row->mExtendedFlags >> 18) & 1;
+    case 39: return (row->mExtendedFlags >> 17) & 1;
+    case 40: return (row->mExtendedFlags >> 16) & 1;
+    case 41: return (row->mExtendedFlags >> 15) & 1;
+    case 42: return (row->mExtendedFlags >> 14) & 1;
+    case 43: return (row->mExtendedFlags >> 13) & 1;
+    case 44: return (row->mExtendedFlags >> 12) & 1;
+    case 45: return (row->mExtendedFlags >> 11) & 1;
+    case 46: return (row->mExtendedFlags >> 10) & 1;
+    case 47: return (row->mExtendedFlags >> 9) & 1;
+    case 48: return (row->mExtendedFlags >> 8) & 1;
+    case 49: return (row->mExtendedFlags >> 7) & 1;
+    case 50: return (row->mExtendedFlags >> 6) & 1;
+    case 51: return (row->mExtendedFlags >> 5) & 1;
+    case 52: return (row->mExtendedFlags >> 4) & 1;
+    case 53: return (row->mExtendedFlags >> 3) & 1;
+    case 54: return (row->mExtendedFlags >> 2) & 1;
+    case 55: return (row->mExtendedFlags >> 1) & 1;
+    case 56: return row->mExtendedFlags & 1;
+    case 57: return (row->mTailFlags >> 31) & 1;
+    case 58: return (row->mTailFlags >> 30) & 1;
+    case 59: return (row->mTailFlags >> 29) & 1;
+    case 60: return (row->mTailFlags >> 28) & 1;
+    case 61: return (row->mTailFlags >> 27) & 1;
+    case 62: return (row->mTailFlags >> 26) & 1;
+    default: return 0;
+    }
 }
 
 // Clears the three tail words without touching the following field.

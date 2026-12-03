@@ -43,10 +43,13 @@ struct DatabaseStoredRow {
     unsigned int mLabelWord;
     unsigned int mFlags; // 0x38. The high bit marks a changed row.
     unsigned short mSectionCounts[11];
-    char mUnknown52[0x0E]; // Bytes between the count and status groups are unresolved.
+    char mUnknown52[2]; // Bytes between the count and status groups are unresolved.
+    unsigned int mPrimaryWord54;
+    unsigned int mPrimaryWord58;
+    unsigned int mPrimaryWord5C;
     unsigned int mStatusFlags;
     unsigned int mSecondaryFlags;
-    char mUnknown68[4]; // This adjacent packed word is unresolved.
+    unsigned int mExtendedFlags;
     unsigned int mTailFlags;
     int mBitWords[4];
     DatabaseStoredSectionText mTextEntries[6];
@@ -132,8 +135,8 @@ void ClearDatabaseLabelRow(DatabaseLabelRow* row);
 void ClearDatabaseLabelRows(DatabaseLabelRows* rows);
 int AppendDatabaseLabelRow(DatabaseLabelRows* rows, const unsigned short* text);
 unsigned int fn_8059B988(const DatabaseStoredRow* row, int field);
-int fn_8059F18C(const DatabaseStoredRow* record, int field);
-int fn_8059E708(const DatabaseStoredRow* record, int field);
+int ReadDatabaseStoredRowExtendedFlag(const DatabaseStoredRow* row, int field);
+int ReadDatabaseStoredRowPrimaryFlag(const DatabaseStoredRow* row, int field);
 }
 
 // In progress. Each section holds three indexed words and an independent key.
@@ -155,14 +158,19 @@ struct DatabaseLinkRow {
 
 // In progress. The two companion lists share this record layout.
 struct DatabaseLinkCompanionRow {
+    DatabaseLinkCompanionRow();
+
     unsigned int mFirstWord;
     unsigned int mSecondWord;
     unsigned short mTag;
     char mUnknown0A[2]; // Bytes after the tag remain unresolved.
 };
 
-// In progress. The native vtable pointer follows the two companion lists.
+// In progress. The primary links and both companion lists serialize through one virtual slot.
 struct DatabaseLinkStore {
+    DatabaseLinkStore();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
     DatabaseLinkRow mRows[30];
     unsigned int mLinkCount;       // 0x528
     DatabaseLinkCompanionRow mFirstList[30];
@@ -172,6 +180,7 @@ struct DatabaseLinkStore {
 };
 
 extern "C" {
+void fn_8059A580(DatabaseLinkStore* store);
 void ReadDatabaseLinkRowKeysAndTag(const DatabaseLinkStore* store, unsigned int row,
                                    unsigned int* firstWord, unsigned int* secondWord, unsigned short* tag);
 unsigned int CountDatabaseLinkRowSectionWords(const DatabaseLinkStore* store, unsigned int row,

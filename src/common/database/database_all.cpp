@@ -5259,7 +5259,7 @@ int cDatabaseTableManager::TrySetRowAuxiliaryFlag(unsigned int row, int field, i
 // Reads the selected flag from the first packed group.
 int cDatabaseTableManager::GetRowPrimaryFlag(unsigned int row, int field) const
 {
-    return fn_8059E708(mRows->GetRow(row), field);
+    return ReadDatabaseStoredRowPrimaryFlag(mRows->GetRow(row), field);
 }
 
 // Reads the single status flag selected by field zero.
@@ -5277,7 +5277,7 @@ int cDatabaseTableManager::GetRowSecondaryFlag(unsigned int row, int field) cons
 // Reads the selected extended flag.
 int cDatabaseTableManager::GetRowExtendedFlag(unsigned int row, int field) const
 {
-    return fn_8059F18C(mRows->GetRow(row), field);
+    return ReadDatabaseStoredRowExtendedFlag(mRows->GetRow(row), field);
 }
 
 // Reads the selected tail flag.
@@ -5430,7 +5430,6 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
     return mRows->mCount;
 }
 
-extern "C" void fn_8059A580(DatabaseLinkStore* store);
 extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
 extern "C" unsigned int fn_8059A40C(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
 extern "C" unsigned int fn_8059A4FC(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
