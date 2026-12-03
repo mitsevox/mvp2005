@@ -495,8 +495,19 @@ bool cRecordCallbackDriver::SubmitInputText(const unsigned short* text)
 }
 
 
+extern const cRecordCallbackDriver::Callback lbl_805CB114;
 extern const cRecordCallbackDriver::Callback lbl_805CB11C;
 extern "C" void fn_801726E8(cRecordCallbackDriver* driver);
+
+// Stages the text and tag before scheduling the callback for a new request.
+void cRecordCallbackDriver::QueueTextRequest(int mode, int kind, const unsigned short* text, const char* tag)
+{
+    mRequestMode = mode;
+    mSessionIndex = mInputState = 0;
+    strcpy(mRequestTag, tag);
+    SetRequestText(kind, text);
+    SetPendingCallback(0, lbl_805CB114);
+}
 
 // Schedules an empty source once the request counter reaches its window.
 int cRecordCallbackDriver::QueueEmptySourceIfDue()
@@ -512,4 +523,37 @@ cTextRecordSource* cRecordCallbackDriver::RebuildTextSource()
     mTextCollection->ClearSource();
     fn_801726E8(this);
     return mTextCollection->GetSource();
+}
+
+extern "C" const unsigned short* fn_80171458(cTextRecordWorkspace* workspace, int selector);
+extern "C" const unsigned short* fn_801713D4(cTextRecordWorkspace* workspace, int selector);
+extern "C" const unsigned short* fn_801710D4(cTextRecordWorkspace* workspace, int selector);
+extern "C" const unsigned short* fn_801711E8(cTextRecordWorkspace* workspace, int selector);
+
+// Builds the wide label used by a record entry.
+const unsigned short* cTextRecordWorkspace::FormatRecordLabel(int selector)
+{
+    ExpandTemplate(fn_80171458(this, selector));
+    return mExpandedText;
+}
+
+// Builds the wide label used by one entry in the option list.
+const unsigned short* cTextRecordWorkspace::FormatOptionLabel(int selector)
+{
+    ExpandTemplate(fn_801713D4(this, selector));
+    return mExpandedText;
+}
+
+// Builds the caption that accompanies the assembled list.
+const unsigned short* cTextRecordWorkspace::FormatListLabel(int selector)
+{
+    ExpandTemplate(fn_801710D4(this, selector));
+    return mExpandedText;
+}
+
+// Expands the prompt before the collection stores its own text copy.
+const unsigned short* cTextRecordWorkspace::FormatPrompt(int selector)
+{
+    ExpandTemplate(fn_801711E8(this, selector));
+    return mExpandedText;
 }

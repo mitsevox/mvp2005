@@ -30,6 +30,7 @@ public:
     RingEntry* At(unsigned int index);
     RingEntry* Previous(const RingEntry* entry);
     RingEntry* FindLatest(int key, const unsigned int* firstIndex);
+    RingEntry* FindInLatestRange(int key);
 
 private:
     void Reset();

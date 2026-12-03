@@ -90,13 +90,16 @@ public:
     void SetRequestText(int kind, const unsigned short* text);
     void SetInputText(const unsigned short* text);
     bool SubmitInputText(const unsigned short* text);
+    void QueueTextRequest(int mode, int kind, const unsigned short* text, const char* tag);
     int QueueEmptySourceIfDue();
     cTextRecordSource* RebuildTextSource();
 
 private:
     enum { kRegionCount = 4 };
 
-    unsigned char mUnknown00[0x1C]; // Fields before the checksum regions are unresolved.
+    unsigned char mUnknown00[4]; // Card session pointer before the selected index.
+    int mSessionIndex;
+    unsigned char mUnknown08[0x14]; // Record pointers and selection before the checksum regions.
     cEncodedRecord::Segment mRegions[kRegionCount];
     cTextRecordCollection* mTextCollection;
     unsigned char mUnknown40[0x14]; // Driver fields before the input text presence flag.
@@ -104,12 +107,13 @@ private:
     unsigned char mUnknown58[8]; // Unresolved words before the input state.
     int mInputState;
     int mRequestTextKind;
-    unsigned char mUnknown68[8]; // Request options and state before the counter.
+    int mRequestMode;
+    unsigned char mUnknown6C[4]; // Provider pointer before the request counter.
     int mRequestCounter;
     Callback mReadyCallback;
     int mPendingRequest;
     Callback mPendingCallback;
-    char mUnknown88[0x1C]; // Byte tag preceding the two wide-text fields.
+    char mRequestTag[28];
     unsigned short mInputText[27];
     unsigned short mRequestText[27];
 };
@@ -165,9 +169,16 @@ public:
     virtual ~cTextRecordWorkspace();
     void SetSubstitution5(const unsigned short* text);
     void SetSubstitution9(const unsigned short* text);
+    const unsigned short* FormatRecordLabel(int selector);
+    const unsigned short* FormatOptionLabel(int selector);
+    const unsigned short* FormatListLabel(int selector);
+    const unsigned short* FormatPrompt(int selector);
 
 private:
-    unsigned char mUnknown00[0x3C2]; // The output and earlier substitution slots.
+    void ExpandTemplate(const unsigned short* text);
+
+    unsigned short mExpandedText[256];
+    unsigned char mUnknown200[0x1C2]; // Earlier substitution slots.
     unsigned short mSubstitution5[45];
     unsigned char mUnknown41C[0x10E]; // Intermediate substitution slots.
     unsigned short mSubstitution9[45];

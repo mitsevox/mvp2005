@@ -98,6 +98,21 @@ RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
     return entry;
 }
 
+extern "C" void fn_80056D78(EntryRing* ring, RingEntry** stop, RingEntry** current);
+
+// Searches backward from the current position through the boundary entry, inclusive.
+RingEntry* EntryRing::FindInLatestRange(int key)
+{
+    RingEntry* stop;
+    RingEntry* current;
+    fn_80056D78(this, &stop, &current);
+    while (current && current->mKey != key && current != stop)
+        current = Previous(current);
+    if (current && current->mKey != key)
+        current = 0;
+    return current;
+}
+
 // A category's range encodes the first slot and one past the last slot.
 cSpeechTracker* cSpeechDB::FindTracker(int category, int selector)
 {
