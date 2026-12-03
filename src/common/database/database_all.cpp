@@ -1005,6 +1005,22 @@ int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
     return fn_8059D5C4(mRows->GetRow(row), field);
 }
 
+extern const char lbl_805B3B4C[];
+extern const char lbl_805B3C54[];
+extern const char lbl_805B40B8[];
+extern "C" unsigned int fn_8007366C(const char* key, const char* scope);
+extern "C" unsigned int fn_800736EC(const char* key);
+
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseWideRowIndex::DatabaseWideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+}
+
 // Releases the owned 48-byte backing rows before the base destructor runs.
 DatabaseWideRowIndex::~DatabaseWideRowIndex()
 {
@@ -1019,6 +1035,16 @@ void DatabaseWideRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseCompactRowIndex::DatabaseCompactRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) DatabaseCompactIndexRow[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 8-byte backing rows before the base destructor runs.
@@ -1092,6 +1118,16 @@ void DatabaseAuxiliaryMainRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseAuxiliaryTailRowIndex::DatabaseAuxiliaryTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+}
+
 // Releases the owned 12-byte backing rows before the base destructor runs.
 DatabaseAuxiliaryTailRowIndex::~DatabaseAuxiliaryTailRowIndex()
 {
@@ -1108,6 +1144,16 @@ void DatabaseAuxiliaryTailRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseAuxiliaryPairRowIndex::DatabaseAuxiliaryPairRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+}
+
 // Releases the owned 12-byte backing rows before the base destructor runs.
 DatabaseAuxiliaryPairRowIndex::~DatabaseAuxiliaryPairRowIndex()
 {
@@ -1122,6 +1168,16 @@ void DatabaseAuxiliaryPairRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseAuxiliaryGroupRowIndex::DatabaseAuxiliaryGroupRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
 }
 
 // Releases the owned 12-byte backing rows before the base destructor runs.
@@ -1147,6 +1203,16 @@ void DatabaseExtendedMainRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseExtendedSideRowIndex::DatabaseExtendedSideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+}
+
 // Releases the owned 16-byte backing rows before the base destructor runs.
 DatabaseExtendedSideRowIndex::~DatabaseExtendedSideRowIndex()
 {
@@ -1161,6 +1227,15 @@ void DatabaseExtendedSideRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Allocates zeroed rows and keeps the base fallback key.
+DatabaseRow28Index::DatabaseRow28Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
 }
 
 // Releases the owned 28-byte backing rows before the base destructor runs.
@@ -3479,6 +3554,16 @@ unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
     return fn_8059AB6C(mScalarStore, field);
 }
 
+// Allocates the row storage and sets the fallback key in the unqualified namespace.
+DatabaseLookupByteRowIndex::DatabaseLookupByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+}
+
 // Releases the owned 4-byte backing rows before the base destructor runs.
 DatabaseLookupByteRowIndex::~DatabaseLookupByteRowIndex()
 {
@@ -3648,6 +3733,16 @@ unsigned int DatabaseAuxiliaryGroupRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// Allocates the row storage and sets the fallback key in the unqualified namespace.
+DatabaseLookupMainRowIndex::DatabaseLookupMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+}
+
 // Releases the owned 60-byte backing rows before the base destructor runs.
 DatabaseLookupMainRowIndex::~DatabaseLookupMainRowIndex()
 {
@@ -3663,10 +3758,48 @@ unsigned int DatabaseLookupMainRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// Allocates the row storage and sets the fallback key in the unqualified namespace.
+DatabaseLookupTailRowIndex::DatabaseLookupTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+}
+
+// Releases the owned 4-byte backing rows before the base destructor runs.
+DatabaseLookupTailRowIndex::~DatabaseLookupTailRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseLookupTailRowIndex::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
+}
+
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseExtendedByteRowIndex::DatabaseExtendedByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+}
+
+// Releases the owned 4-byte backing rows before the base destructor runs.
+DatabaseExtendedByteRowIndex::~DatabaseExtendedByteRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Checksums the native index object without following the row pointer.
@@ -3693,6 +3826,25 @@ void DatabaseExtendedByteRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseExtendedRow12Index::DatabaseExtendedRow12Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+}
+
+// Releases the owned 12-byte backing rows before the base destructor runs.
+DatabaseExtendedRow12Index::~DatabaseExtendedRow12Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseExtendedRow12Index::CalculateChecksum() const
 {
@@ -3710,6 +3862,25 @@ void DatabaseExtendedRow12Index::WriteText(int, unsigned int, const char*, int)
 {
 }
 
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseExtendedPackedRowIndex::DatabaseExtendedPackedRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B40B8);
+}
+
+// Releases the owned 4-byte backing rows before the base destructor runs.
+DatabaseExtendedPackedRowIndex::~DatabaseExtendedPackedRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseExtendedPackedRowIndex::CalculateChecksum() const
 {
@@ -3725,6 +3896,25 @@ char* DatabaseExtendedPackedRowIndex::ReadText(int, unsigned int, char* output)
 // This index has no writable text columns.
 void DatabaseExtendedPackedRowIndex::WriteText(int, unsigned int, const char*, int)
 {
+}
+
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseAuxiliaryTailRow16Index::DatabaseAuxiliaryTailRow16Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3C54);
+}
+
+// Releases the owned 16-byte backing rows before the base destructor runs.
+DatabaseAuxiliaryTailRow16Index::~DatabaseAuxiliaryTailRow16Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Checksums the native index object without following the row pointer.
@@ -3848,4 +4038,143 @@ void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
 {
     cDatabaseIndex::Transfer(cursor, transfer);
     transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+extern "C" void fn_8052FB70(DatabasePayloadStore* store);
+extern "C" void fn_8053BE58(DatabaseIndexedRowStore* store);
+extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
+
+// Clears backing rows before resetting the descriptor's active key range.
+extern "C" void ClearPayloadRows(DatabasePayloadDescriptorView* descriptor)
+{
+    if (descriptor->mIndex)
+        fn_800716BC(descriptor->mIndex);
+    if (descriptor->mSecondaryIndex)
+        fn_800716BC(descriptor->mSecondaryIndex);
+    if (descriptor->mPayloadStore)
+        fn_8052FB70(descriptor->mPayloadStore);
+    descriptor->mState->ResetCount();
+}
+
+// Erases a found row from both indexes and removes its key.
+extern "C" int ErasePayloadRow(DatabasePayloadDescriptorView* descriptor, unsigned int key)
+{
+    int row = descriptor->mIndex->FindIndex(key);
+    int removed;
+    if (row == -1) {
+        removed = 0;
+    } else {
+        descriptor->mIndex->ClearRow(row);
+        descriptor->mSecondaryIndex->ClearRow(row);
+        descriptor->mState->RemoveAt(row);
+        removed = 1;
+    }
+    return removed;
+}
+
+// Clears the parallel lookup rows before resetting the active key range.
+extern "C" void ClearLookupRows(DatabaseLookupDescriptorView* descriptor)
+{
+    if (descriptor->mIndex)
+        fn_800716BC(descriptor->mIndex);
+    if (descriptor->mIndexedRows)
+        fn_8053BE58(descriptor->mIndexedRows);
+    for (int i = 0; i < 2; ++i)
+        fn_800716BC(descriptor->mPairIndexes[i]);
+    if (descriptor->mTailIndex)
+        fn_800716BC(descriptor->mTailIndex);
+    descriptor->mState->ResetCount();
+}
+
+// Clears the second paired index without changing the other lookup stores.
+extern "C" void ClearSecondaryLookupRows(DatabaseLookupDescriptorView* descriptor)
+{
+    fn_800716BC(descriptor->mPairIndexes[1]);
+}
+
+// Clears the grouped auxiliary rows and resets the active key range.
+extern "C" void ClearAuxiliaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
+{
+    for (int i = 0; i < 2; ++i) {
+        fn_800716BC(descriptor->mGroups[i].mIndex);
+        for (int j = 0; j < 2; ++j)
+            fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+    }
+    for (int i = 0; i < 5; ++i)
+        fn_800716BC(descriptor->mSlots[i]);
+    fn_800716BC(descriptor->mTailIndex);
+    descriptor->mState->ResetCount();
+}
+
+// Clears the secondary groups and slots while preserving the primary rows and keys.
+extern "C" void ClearAuxiliarySecondaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
+{
+    for (int i = 1; i < 2; ++i) {
+        fn_800716BC(descriptor->mGroups[i].mIndex);
+        for (int j = 0; j < 2; ++j)
+            fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+    }
+    for (int i = 1; i < 5; ++i)
+        fn_800716BC(descriptor->mSlots[i]);
+}
+
+// Clears the extended rows while keeping the allocated indexes.
+extern "C" void ClearExtendedRows(DatabaseExtendedDescriptorView* descriptor)
+{
+    if (descriptor->mIndex)
+        fn_800716BC(descriptor->mIndex);
+    for (int i = 0; i < 2; ++i) {
+        if (descriptor->mGroups[i].mIndex)
+            fn_800716BC(descriptor->mGroups[i].mIndex);
+        for (int j = 0; j < 2; ++j) {
+            if (descriptor->mGroups[i].mSubindexes[j])
+                fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+        }
+    }
+    fn_800716BC(descriptor->mTailIndex);
+    descriptor->mState->ResetCount();
+}
+
+// Clears a found row in every backing index before removing its key.
+extern "C" int EraseAuxiliaryRow(DatabaseAuxiliaryDescriptorView* descriptor, unsigned int key)
+{
+    int row = descriptor->mIndex->FindIndex(key);
+    int removed;
+    if (row != -1) {
+        descriptor->mIndex->ClearRow(row);
+        for (int i = 0; i < 2; ++i)
+            descriptor->mSecondaryIndexes[i]->ClearRow(row);
+        for (int i = 0; i < 2; ++i) {
+            descriptor->mGroups[i].mIndex->ClearRow(row);
+            for (int j = 0; j < 2; ++j)
+                descriptor->mGroups[i].mSubindexes[j]->ClearRow(row);
+        }
+        for (int i = 0; i < 5; ++i)
+            descriptor->mSlots[i]->ClearRow(row);
+        descriptor->mTailIndex->ClearRow(row);
+        descriptor->mState->RemoveAt(row);
+        removed = 1;
+    } else {
+        removed = 0;
+    }
+    return removed;
+}
+
+// Clears a matched lookup row and its indexed record, then removes its key.
+extern "C" int EraseLookupRow(DatabaseLookupDescriptorView* descriptor, unsigned int key)
+{
+    int row = descriptor->mIndex->FindIndex(key);
+    int removed;
+    if (row != -1) {
+        descriptor->mIndex->ClearRow(row);
+        for (int i = 0; i < 2; ++i)
+            descriptor->mPairIndexes[i]->ClearRow(row);
+        fn_8053B548(descriptor->mIndexedRows->mRows + row, 0);
+        descriptor->mTailIndex->ClearRow(row);
+        descriptor->mState->RemoveAt(row);
+        removed = 1;
+    } else {
+        removed = 0;
+    }
+    return removed;
 }

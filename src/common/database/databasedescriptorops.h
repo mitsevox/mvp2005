@@ -10,6 +10,7 @@ extern "C" void fn_800716BC(cDatabaseIndex* index);
 // In progress. The backing array holds 48-byte records with two text fields.
 class DatabaseWideRowIndex : public cDatabaseIndex {
 public:
+    DatabaseWideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseWideRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -42,6 +43,7 @@ struct DatabaseCompactIndexRow {
 // In progress. This index uses eight-byte backing records and supplies default typed accessors.
 class DatabaseCompactRowIndex : public cDatabaseIndex {
 public:
+    DatabaseCompactRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseCompactRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -64,6 +66,7 @@ private:
 // In progress. The backing array holds 20-byte records.
 class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
 public:
+    DatabaseAuxiliaryMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseAuxiliaryMainRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMinimum(int field);
@@ -112,6 +115,7 @@ private:
 // In progress. The backing array holds 12-byte records.
 class DatabaseAuxiliaryTailRowIndex : public cDatabaseIndex {
 public:
+    DatabaseAuxiliaryTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseAuxiliaryTailRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -143,6 +147,7 @@ private:
 // In progress. The backing array holds 12-byte records.
 class DatabaseAuxiliaryPairRowIndex : public cDatabaseIndex {
 public:
+    DatabaseAuxiliaryPairRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseAuxiliaryPairRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -181,6 +186,7 @@ private:
 // In progress. The backing array holds 12-byte records.
 class DatabaseAuxiliaryGroupRowIndex : public cDatabaseIndex {
 public:
+    DatabaseAuxiliaryGroupRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseAuxiliaryGroupRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -215,6 +221,7 @@ private:
 // In progress. The backing array holds 60-byte records.
 class DatabaseExtendedMainRowIndex : public cDatabaseIndex {
 public:
+    DatabaseExtendedMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedMainRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMinimum(int field);
@@ -231,6 +238,7 @@ private:
 // In progress. The backing array holds 16-byte records.
 class DatabaseExtendedSideRowIndex : public cDatabaseIndex {
 public:
+    DatabaseExtendedSideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedSideRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -280,6 +288,7 @@ private:
 // In progress. The backing array holds 28-byte records.
 class DatabaseRow28Index : public cDatabaseIndex {
 public:
+    DatabaseRow28Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseRow28Index();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -306,6 +315,7 @@ private:
 // In progress. The lookup index owns four consecutive byte columns per row.
 class DatabaseLookupByteRowIndex : public cDatabaseIndex {
 public:
+    DatabaseLookupByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseLookupByteRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -328,6 +338,7 @@ private:
 // In progress. This index owns rows of 60 bytes.
 class DatabaseLookupMainRowIndex : public cDatabaseIndex {
 public:
+    DatabaseLookupMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseLookupMainRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMaximum(int field);
@@ -351,7 +362,16 @@ private:
 // In progress. This index owns rows of 4 bytes.
 class DatabaseLookupTailRowIndex : public cDatabaseIndex {
 public:
+    DatabaseLookupTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseLookupTailRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
@@ -366,9 +386,15 @@ private:
 // In progress. This index owns rows of 4 bytes.
 class DatabaseExtendedByteRowIndex : public cDatabaseIndex {
 public:
+    DatabaseExtendedByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedByteRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
@@ -383,8 +409,15 @@ private:
 // In progress. This index owns rows of 12 bytes.
 class DatabaseExtendedRow12Index : public cDatabaseIndex {
 public:
+    DatabaseExtendedRow12Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedRow12Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
@@ -400,8 +433,15 @@ private:
 // In progress. This index owns rows of 4 bytes.
 class DatabaseExtendedPackedRowIndex : public cDatabaseIndex {
 public:
+    DatabaseExtendedPackedRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedPackedRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
@@ -417,13 +457,23 @@ private:
 // In progress. This index owns rows of 16 bytes.
 class DatabaseAuxiliaryTailRow16Index : public cDatabaseIndex {
 public:
+    DatabaseAuxiliaryTailRow16Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseAuxiliaryTailRow16Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    struct Row {
+        char mUnknown00[16]; // The backing row's internal fields are unresolved.
+    };
     Row* mRows;
 };
 
@@ -442,6 +492,33 @@ struct DatabaseRecordBuffer {
     unsigned int mUnknown14;
     char mUnknown18[4];
     char mBytes[128];
+};
+
+// In progress. Storage view of the payload descriptor's row consumers.
+struct DatabasePayloadDescriptorView : DatabaseTableDescriptor {
+    cDatabaseIndex* mSecondaryIndex;
+    DatabasePayloadStore* mPayloadStore;
+};
+
+// In progress. Storage view of the lookup descriptor's parallel row stores.
+struct DatabaseLookupDescriptorView : DatabaseTableDescriptor {
+    DatabaseIndexedRowStore* mIndexedRows;
+    cDatabaseIndex* mPairIndexes[2];
+    cDatabaseIndex* mTailIndex;
+};
+
+// In progress. Storage view of the auxiliary descriptor's index groups.
+struct DatabaseAuxiliaryDescriptorView : DatabaseTableDescriptor {
+    cDatabaseIndex* mSecondaryIndexes[2];
+    cDatabaseTableManager::IndexGroup mGroups[2];
+    cDatabaseIndex* mSlots[5];
+    cDatabaseIndex* mTailIndex;
+};
+
+// In progress. Storage view of the extended descriptor's index groups.
+struct DatabaseExtendedDescriptorView : DatabaseTableDescriptor {
+    cDatabaseTableManager::IndexGroup mGroups[2];
+    cDatabaseIndex* mTailIndex;
 };
 
 // Clears all allocated rows before resetting the hash table's active range.

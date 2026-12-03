@@ -38,8 +38,6 @@ struct MEMCLASS {
 extern MEMCLASS* memclass[64];
 extern int mb_default;
 
-extern "C" int MEM_free(void* pointer);
-
 void* MEM_allocaligna(const char* name, int size, int alignment, int offset, int memoryClass,
                      bool mode);
 int MEM_initblock(MEMBLOCK* block, const char* name, int size, int blockOverhead,
