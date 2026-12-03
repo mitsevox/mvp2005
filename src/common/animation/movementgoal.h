@@ -9,6 +9,9 @@ class cPlayerActionLink;
 class cGoalMovement;
 class cChooseTarget;
 
+extern "C" int fn_8027D390(cPlayerAction* firstAction, float* time, COORD3* position,
+                            COORD3* secondPosition, float* heading);
+
 // The common movement request fields set by the action initializer. In progress.
 class cMovementRequest {
 public:

@@ -2279,7 +2279,7 @@ void cFielderAIPrivate::CoverLeftFieldSingleSecondAndThird()
     options->Disable();
 }
 
-// Sets the shortstop's second-base assignment and right-field backup for a double down the left-field line with runners on.
+// Gives the shortstop third base and uses the right fielder as backup on a double down the left-field line with runners on.
 void cFielderAIPrivate::CoverLeftFieldLineDoubleWithRunners()
 {
     FieldingAssignmentOptions* options = &mAssignmentOptions;
@@ -2363,7 +2363,7 @@ void cFielderAIPrivate::CoverLeftFieldFoulDouble()
     options->Disable();
 }
 
-// Gives the second baseman the second-base task on a double to right with nobody on.
+// Gives the second baseman third base on a double to right with nobody on.
 void cFielderAIPrivate::CoverRightFieldDoubleBasesEmpty()
 {
     FieldingAssignmentOptions* options = &mAssignmentOptions;
@@ -2404,7 +2404,7 @@ void cFielderAIPrivate::CoverRightFieldDoubleBasesEmpty()
     options->Disable();
 }
 
-// Gives the second baseman the third-base task on a double to right with runners on.
+// Sends the second baseman home on a double to right with runners on.
 void cFielderAIPrivate::CoverRightFieldDoubleWithRunners()
 {
     FieldingAssignmentOptions* options = &mAssignmentOptions;
@@ -2488,7 +2488,7 @@ void cFielderAIPrivate::CoverRightFieldLineDoubleBasesEmpty()
     options->Disable();
 }
 
-// Sets the first baseman's coverage and the second baseman's third-base task on a double down the right-field line with runners on.
+// Sets the first baseman's coverage and sends the second baseman home on a double down the right-field line with runners on.
 void cFielderAIPrivate::CoverRightFieldLineDoubleWithRunners()
 {
     FieldingAssignmentOptions* options = &mAssignmentOptions;
@@ -2664,7 +2664,7 @@ void cFielderAIPrivate::CoverCenterFieldSingleFirstAndThird()
     options->Disable();
 }
 
-// Sets the shortstop's third-base option on a single to center with a runner on second or the bases loaded.
+// Sends the shortstop home with second base as fallback on a single to center with a runner on second or the bases loaded.
 void cFielderAIPrivate::CoverCenterFieldSingleSecondOrLoaded()
 {
     FieldingAssignmentOptions* options = &mAssignmentOptions;
@@ -2879,7 +2879,7 @@ void cFielderAIPrivate::CoverRightFieldSingleThird()
     options->Disable();
 }
 
-// Covers all bases and gives the second baseman a third-base option on a single to right with the bases loaded.
+// Sends the second baseman home with second base as fallback on a single to right with the bases loaded.
 void cFielderAIPrivate::CoverRightFieldSingleBasesLoaded()
 {
     FieldingAssignmentOptions* options = &mAssignmentOptions;
@@ -3815,7 +3815,7 @@ void cFielderAIPrivate::CoverLeftFieldPopFlyThird()
     options->Disable();
 }
 
-// Uses the distance check to decide if the shortstop should take the pop fly to center.
+// Applies a distance limit to the shortstop's assignment on a pop fly to center.
 void cFielderAIPrivate::CoverCenterFieldPopFly()
 {
     FieldingAssignmentOptions* options = &mAssignmentOptions;

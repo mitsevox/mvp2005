@@ -7,22 +7,13 @@
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/runner/runneraiprivate.h"
+#include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/chooser.h"
+#include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
 
-namespace {
-
-struct cRunnerSceneRules {
-    char mPad0[0x18];
-    int mHandleBatterRunDecision; // 0x18
-};
-
-}
-
 extern "C" {
-const cRunnerSceneRules* fn_801A6DB8(cScene* scene);
-int fn_8027D390(cPlayerAction* firstAction, float* time, COORD3* position, COORD3* secondPosition, float* heading);
 int fn_802574DC(cRunnerAI* owner, cPlayer* runner, int reason);
 int fn_8035E630(cRunnerBaseCache* cache, cPlayer* runner);
 int fn_8035E69C(cRunnerBaseCache* cache, int slot);
