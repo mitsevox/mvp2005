@@ -1,6 +1,905 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databaserows.h"
 #include "realcore/realmem.h"
+#include "common/database/databasedescriptorops.h"
+
+#include <string.h>
+
+// Clears an allocated compact row without changing its key.
+void DatabaseTable1StorageIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Transfers the base index followed by its compact rows.
+void DatabaseTable1StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Returns the selected compact row for writing.
+DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns the selected compact row for reading.
+const DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Copies the complete compact row into this record.
+DatabaseTable1StorageRow& DatabaseTable1StorageRow::CopyFrom(const DatabaseTable1StorageRow& source)
+{
+    MEM_copy(this, &source, sizeof(*this));
+    return *this;
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseTable1StorageIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears an allocated compact row without changing its key.
+void DatabaseTable2StorageIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Transfers the base index followed by its compact rows.
+void DatabaseTable2StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Returns the selected compact row for writing.
+DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns the selected compact row for reading.
+const DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Copies the complete compact row into this record.
+DatabaseTable2StorageRow& DatabaseTable2StorageRow::CopyFrom(const DatabaseTable2StorageRow& source)
+{
+    MEM_copy(this, &source, sizeof(*this));
+    return *this;
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseTable2StorageIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears an allocated compact row without changing its key.
+void DatabaseTable3StorageIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Transfers the base index followed by its compact rows.
+void DatabaseTable3StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Returns the selected compact row for writing.
+DatabaseTable3StorageRow* DatabaseTable3StorageIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns the selected compact row for reading.
+const DatabaseTable3StorageRow* DatabaseTable3StorageIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Copies the complete compact row into this record.
+DatabaseTable3StorageRow& DatabaseTable3StorageRow::CopyFrom(const DatabaseTable3StorageRow& source)
+{
+    MEM_copy(this, &source, sizeof(*this));
+    return *this;
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseTable3StorageIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears an allocated compact row without changing its key.
+void DatabaseTable4StorageIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(mRows[row]));
+}
+
+// Transfers the base index followed by its compact rows.
+void DatabaseTable4StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Returns the selected compact row for writing.
+DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns the selected compact row for reading.
+const DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Copies the complete compact row into this record.
+DatabaseTable4StorageRow& DatabaseTable4StorageRow::CopyFrom(const DatabaseTable4StorageRow& source)
+{
+    MEM_copy(this, &source, sizeof(*this));
+    return *this;
+}
+
+// Checksums the index object itself.
+unsigned int DatabaseTable4StorageIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Returns the default upper bound for unexposed fields.
+int DatabaseTable1StorageIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default lower bound for unexposed fields.
+int DatabaseTable1StorageIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Returns the default value for scalar integer reads.
+int DatabaseTable1StorageIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Returns the caller's text buffer unchanged.
+char* DatabaseTable1StorageIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// Returns the default value for scalar floating-point reads.
+float DatabaseTable1StorageIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
+// Returns the default upper bound for unexposed fields.
+int DatabaseTable2StorageIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default lower bound for unexposed fields.
+int DatabaseTable2StorageIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Returns the default value for scalar integer reads.
+int DatabaseTable2StorageIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Returns the caller's text buffer unchanged.
+char* DatabaseTable2StorageIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// Returns the default value for scalar floating-point reads.
+float DatabaseTable2StorageIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
+// Returns the default upper bound for unexposed fields.
+int DatabaseTable3StorageIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default lower bound for unexposed fields.
+int DatabaseTable3StorageIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Returns the default value for scalar integer reads.
+int DatabaseTable3StorageIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Returns the caller's text buffer unchanged.
+char* DatabaseTable3StorageIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// Returns the default value for scalar floating-point reads.
+float DatabaseTable3StorageIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
+// Returns the default upper bound for unexposed fields.
+int DatabaseTable4StorageIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default lower bound for unexposed fields.
+int DatabaseTable4StorageIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Returns the default value for scalar integer reads.
+int DatabaseTable4StorageIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Returns the caller's text buffer unchanged.
+char* DatabaseTable4StorageIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// Returns the default value for scalar floating-point reads.
+float DatabaseTable4StorageIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
+typedef float (DatabaseTable1Index::*Table1FloatReader)(unsigned int row);
+typedef float (DatabaseTable2Index::*Table2FloatReader)(unsigned int row);
+extern const Table1FloatReader lbl_8060130C[6];
+extern const Table2FloatReader lbl_80601344[6];
+extern const int lbl_8060133C[2];
+extern const int lbl_80601374[2];
+
+// Clears the entire packed record if the row is allocated.
+void DatabaseTable1Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Reads an unsigned packed column, with zero for an unavailable row or column.
+int DatabaseTable1Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mColumn0;
+            break;
+        case 1:
+            value = mRows[row].mColumn1;
+            break;
+        case 2:
+            value = mRows[row].mColumn2;
+            break;
+        case 3:
+            value = mRows[row].mColumn3;
+            break;
+        case 4:
+            value = mRows[row].mColumn4;
+            break;
+        case 5:
+            value = mRows[row].mColumn5;
+            break;
+        case 6:
+            value = mRows[row].mColumn6;
+            break;
+        case 7:
+            value = mRows[row].mColumn7;
+            break;
+        case 8:
+            value = mRows[row].mColumn8;
+            break;
+        case 9:
+            value = mRows[row].mColumn9;
+            break;
+        case 10:
+            value = mRows[row].mColumn10;
+            break;
+        case 11:
+            value = mRows[row].mColumn11;
+            break;
+        case 12:
+            value = mRows[row].mColumn12;
+            break;
+        case 13:
+            value = mRows[row].mColumn13;
+            break;
+        case 14:
+            value = mRows[row].mColumn14;
+            break;
+        case 15:
+            value = mRows[row].mColumn15;
+            break;
+        case 16:
+            value = mRows[row].mColumn16;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies either text column when the row exists and returns the original output.
+char* DatabaseTable1Index::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// Invokes the registered conversion for the selected floating-point column.
+float DatabaseTable1Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_8060130C[field])(row);
+    return value;
+}
+
+// Clips the text length to the selected column's storage and terminates the copy.
+void DatabaseTable1Index::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+    if (length <= 0)
+        length = strlen(text);
+    int maxLength = lbl_8060133C[field] - 1;
+    if (length > maxLength)
+        length = maxLength;
+    switch (field) {
+    case 0:
+        strncpy(mRows[row].mFirstText, text, length);
+        mRows[row].mFirstText[length] = '\0';
+        break;
+    case 1:
+        strncpy(mRows[row].mSecondText, text, length);
+        mRows[row].mSecondText[length] = '\0';
+        break;
+    }
+}
+
+// Transfers the base index before its contiguous backing records.
+void DatabaseTable1Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Checksums the complete native index object without following its pointers.
+unsigned int DatabaseTable1Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Clears the entire packed record if the row is allocated.
+void DatabaseTable2Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Reads an unsigned packed column, with zero for an unavailable row or column.
+int DatabaseTable2Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mColumn0;
+            break;
+        case 1:
+            value = mRows[row].mColumn1;
+            break;
+        case 2:
+            value = mRows[row].mColumn2;
+            break;
+        case 3:
+            value = mRows[row].mColumn3;
+            break;
+        case 4:
+            value = mRows[row].mColumn4;
+            break;
+        case 5:
+            value = mRows[row].mColumn5;
+            break;
+        case 6:
+            value = mRows[row].mColumn6;
+            break;
+        case 7:
+            value = mRows[row].mColumn7;
+            break;
+        case 8:
+            value = mRows[row].mColumn8;
+            break;
+        case 9:
+            value = mRows[row].mColumn9;
+            break;
+        case 10:
+            value = mRows[row].mColumn10;
+            break;
+        case 11:
+            value = mRows[row].mColumn11;
+            break;
+        case 12:
+            value = mRows[row].mColumn12;
+            break;
+        case 13:
+            value = mRows[row].mColumn13;
+            break;
+        case 14:
+            value = mRows[row].mColumn14;
+            break;
+        case 15:
+            value = mRows[row].mColumn15;
+            break;
+        case 16:
+            value = mRows[row].mColumn16;
+            break;
+        case 17:
+            value = mRows[row].mColumn17;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies either text column when the row exists and returns the original output.
+char* DatabaseTable2Index::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// Invokes the registered conversion for the selected floating-point column.
+float DatabaseTable2Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_80601344[field])(row);
+    return value;
+}
+
+// Clips the text length to the selected column's storage and terminates the copy.
+void DatabaseTable2Index::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+    if (length <= 0)
+        length = strlen(text);
+    int maxLength = lbl_80601374[field] - 1;
+    if (length > maxLength)
+        length = maxLength;
+    switch (field) {
+    case 0:
+        strncpy(mRows[row].mFirstText, text, length);
+        mRows[row].mFirstText[length] = '\0';
+        break;
+    case 1:
+        strncpy(mRows[row].mSecondText, text, length);
+        mRows[row].mSecondText[length] = '\0';
+        break;
+    }
+}
+
+// Transfers the base index before its contiguous backing records.
+void DatabaseTable2Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Checksums the complete native index object without following its pointers.
+unsigned int DatabaseTable2Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+typedef float (DatabaseTable3Index::*Table3FloatReader)(unsigned int row);
+extern const Table3FloatReader lbl_806015A8[6];
+extern const int lbl_806015D8[2];
+
+// Clears one existing row when its ordinal is in range.
+void DatabaseTable3Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Reads the selected unsigned packed field when the row exists.
+int DatabaseTable3Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        case 14:
+            value = mRows[row].mField14;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies the requested text field to the caller's buffer.
+char* DatabaseTable3Index::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// Reads a floating field through its native accessor.
+float DatabaseTable3Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_806015A8[field])(row);
+    return value;
+}
+
+// Stores a packed integer field within its recorded range.
+void DatabaseTable3Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 14:
+        mRows[row].mField14 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Copies the requested text field up to its capacity and terminates it.
+void DatabaseTable3Index::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row < GetRowCapacity()) {
+        if (length <= 0)
+            length = strlen(text);
+        int limit = lbl_806015D8[field] - 1;
+        if (length > limit)
+            length = limit;
+        switch (field) {
+        case 0:
+            strncpy(mRows[row].mFirstText, text, length);
+            mRows[row].mFirstText[length] = 0;
+            break;
+        case 1:
+            strncpy(mRows[row].mSecondText, text, length);
+            mRows[row].mSecondText[length] = 0;
+            break;
+        }
+    }
+}
+
+// Transfers the primary table's rows after the common index fields.
+void DatabaseTable3Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseTable3Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+typedef float (DatabaseTable4Index::*Table4FloatReader)(unsigned int row);
+extern const Table4FloatReader lbl_80602274[6];
+extern const int lbl_806022A4[2];
+
+// Clears one existing row when its ordinal is in range.
+void DatabaseTable4Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Reads the selected unsigned packed field when the row exists.
+int DatabaseTable4Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies the requested text field to the caller's buffer.
+char* DatabaseTable4Index::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// Reads a floating field through its native accessor.
+float DatabaseTable4Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_80602274[field])(row);
+    return value;
+}
+
+// Stores a packed integer field within its recorded range.
+void DatabaseTable4Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Copies the requested text field up to its capacity and terminates it.
+void DatabaseTable4Index::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row < GetRowCapacity()) {
+        if (length <= 0)
+            length = strlen(text);
+        int limit = lbl_806022A4[field] - 1;
+        if (length > limit)
+            length = limit;
+        switch (field) {
+        case 0:
+            strncpy(mRows[row].mFirstText, text, length);
+            mRows[row].mFirstText[length] = 0;
+            break;
+        case 1:
+            strncpy(mRows[row].mSecondText, text, length);
+            mRows[row].mSecondText[length] = 0;
+            break;
+        }
+    }
+}
+
+// Transfers the primary table's rows after the common index fields.
+void DatabaseTable4Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Checksums the native index object without following the row pointer.
+unsigned int DatabaseTable4Index::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
 
 // Clears the three tail words without touching the following field.
 extern "C" void IndexedRowClearTailWords(DatabaseIndexedRow* row)
