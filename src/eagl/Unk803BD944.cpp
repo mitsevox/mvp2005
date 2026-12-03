@@ -183,9 +183,87 @@ bool AttributeBlock::GetAttribute(AttributeId id, void*& value) const {
     return false;
 }
 
+// A base channel has no sample components.
+int FnAnim::GetDimension() const {
+    return 0;
+}
+
+// Frame-rate changes are handled by channel types with their own timing.
+void FnAnim::UseFPS(bool) {
+}
+
+// The base channel leaves the destination samples untouched.
+void FnAnim::Eval(float, float, float*) {
+}
+
+// The base channel has no duration to report to the caller.
+bool FnAnim::GetLength(float&) const {
+    return false;
+}
+
+// Phase matching requires a channel that supplies phase data.
+bool FnAnim::FindMatchTime(const MatchPhaseInput&, float&) const {
+    return false;
+}
+
+// The base channel provides no scale, rotation or translation sample.
+bool FnAnim::EvalSQT(float, float*, const BoneMask*) {
+    return false;
+}
+
+// The base channel leaves the caller's phase value unchanged.
+bool FnAnim::EvalPhase(float, PhaseValue&) {
+    return false;
+}
+
+// Planar velocity is available only on channels that supply motion data.
+bool FnAnim::EvalVel2D(float, float*) {
+    return false;
+}
+
+// The base channel dispatches no animation events over the interval.
+bool FnAnim::EvalEvent(float, float, EventHandler**, void*) {
+    return false;
+}
+
+// The base channel supplies no keyed state sample.
+bool FnAnim::EvalState(float, State*) {
+    return false;
+}
+
+// The base channel leaves the palette pose output unchanged.
+bool FnAnim::EvalPose(float, const PosePaletteBank*, float*) {
+    return false;
+}
+
+// The base channel cannot supply a time for the requested state.
+bool FnAnim::FindTime(const StateTest&, float, float&) {
+    return false;
+}
+
+// A channel with no phase track has no phase map to expose.
+PhaseChannel* FnAnim::GetPhaseChan() {
+    return 0;
+}
+
+// The base channel provides no optional playback attributes.
+const AttributeBlock* FnAnim::GetAttributeBlock() {
+    return 0;
+}
+
 // Connects the player to the loaded animation data.
 void FnAnimWithMap::SetAnimMemoryMap(AnimMemoryMap* map) {
     mMap = map;
+}
+
+// Lets channel tools access the animation data attached to the player.
+AnimMemoryMap* FnAnimWithMap::GetAnimMemoryMap() {
+    return mMap;
+}
+
+// A read-only player exposes the same attached animation data.
+const AnimMemoryMap* FnAnimWithMap::GetAnimMemoryMap() const {
+    return mMap;
 }
 
 // Returns the number of components in a sample.
