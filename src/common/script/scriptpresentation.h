@@ -209,6 +209,22 @@ private:
     int mOverlay;
 };
 
+// Retail table 0x8065DBD0 and its tuning calls identify the wipe transition.
+class cTransitionWipe : public cScriptCommand {
+public:
+    cTransitionWipe();
+    virtual ~cTransitionWipe();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Begin(cScriptCommandContext*, int, float, float, float);
+
+private:
+    int mTransitionType;
+    float mDuration;
+};
+
 // Retail table 0x8065E800 and its tuning calls establish the depth-of-field blend record.
 class cBlendDepthOfField : public cScriptCommand {
 public:

@@ -1,5 +1,8 @@
 #include "scriptpresentation.h"
 
+extern const char* lbl_8061BE14;
+extern "C" void fn_802CF4B4(cCameraHandheldSettings*, cTunables*);
+
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
 {
@@ -30,6 +33,42 @@ void cBlendCameras::Slot8()
 // Releases the camera blend's embedded spline.
 cBlendCameras::~cBlendCameras()
 {
+}
+
+// Registers damping, duration, handheld settings and the two camera choices.
+void cBlendCameras::Register()
+{
+    AddBool("SnapOnStart", &mSnapOnStart, "", "1");
+    BeginGroup("Dampening");
+    AddFloat("PosDamp", &mPosDamp, "0,1,0.001", "0");
+    AddFloat("PitchDamp", &mPitchDamp, "0,1,0.001", "0");
+    AddFloat("HeadDamp", &mHeadDamp, "0,1,0.001", "0");
+    AddFloat("RollDamp", &mRollDamp, "0,1,0.001", "0");
+    AddFloat("FOVDamp", &mFOVDamp, "0,1,0.001", "0");
+    EndGroup("Dampening");
+    BeginGroup("DurationOverride");
+    AddBool("SetDuration", &mSetDuration, "", "0");
+    AddFloat("Duration", &mDuration, "0,20,.001", "1");
+    EndGroup("DurationOverride");
+    fn_802CF4B4(&mHandheld, this);
+    BeginGroup("StartCamera");
+    AddHash("Cam1Name", &mCam1Name, "cCameraBasic,cCameraPole");
+    BeginGroup("GameplayCamera");
+    AddBool("UseGameplayCamera1", &mUseGameplayCamera1, "", "0");
+    AddEnum("StartState", &mStartState, lbl_8061BE14, 0);
+    EndGroup("GameplayCamera");
+    EndGroup("StartCamera");
+    BeginGroup("EndCamera");
+    AddHash("Cam2Name", &mCam2Name, "cCameraBasic,cCameraPole");
+    BeginGroup("GameplayCamera");
+    AddBool("UseGameplayCamera2", &mUseGameplayCamera2, "", "0");
+    AddEnum("EndState", &mEndState, lbl_8061BE14, 0);
+    EndGroup("GameplayCamera");
+    EndGroup("EndCamera");
+    BeginGroup("SplineBlend");
+    AddBool("UseSplineBlend", &mUseSplineBlend, "", "0");
+    AddParsable("splinedata", "BlendSpline", &mBlendSpline, "Time,0,1,Percent,0,1");
+    EndGroup("SplineBlend");
 }
 
 // Reports how much of the configured camera transition is left.
@@ -442,6 +481,43 @@ unsigned int cSetOverlay::GetTypeId()
 cTunables* cSetOverlay::Create()
 {
     return new (gMainHeap) cSetOverlay;
+}
+
+extern const char* lbl_8061BE2C;
+
+// Starts at the first wipe type. Registration supplies the duration default.
+cTransitionWipe::cTransitionWipe() : cScriptCommand(HashString("cTransitionWipe", 0)), mTransitionType(0)
+{
+}
+
+// Releases the shared command tuning record.
+cTransitionWipe::~cTransitionWipe()
+{
+}
+
+// Registers the wipe style and duration in seconds.
+void cTransitionWipe::Register()
+{
+    AddEnum("TransitionType", &mTransitionType, lbl_8061BE2C, 0);
+    AddFloat("Duration", &mDuration, 0, "0.5");
+}
+
+// Supplies the name used by the tuning system.
+const char* cTransitionWipe::GetName()
+{
+    return "cTransitionWipe";
+}
+
+// Hashes the wipe command's tuning name.
+unsigned int cTransitionWipe::GetTypeId()
+{
+    return HashString("cTransitionWipe", 0);
+}
+
+// Creates a wipe command on the game heap.
+cTunables* cTransitionWipe::Create()
+{
+    return new (gMainHeap) cTransitionWipe;
 }
 
 // Clears the two depth-of-field selectors and disables the blend curve.
