@@ -587,6 +587,13 @@ bool IsPadAngleWithinEighthTurn(float from, float to)
     return fabsf(difference) < M_PI / 4.0f;
 }
 
+// Compares the shortest angular separation with the caller's tolerance in radians.
+bool IsPadAngleWithinTolerance(float from, float to, float tolerance)
+{
+    float difference = WrapPadAngleDifference(to, from);
+    return fabsf(difference) < tolerance;
+}
+
 // The owning controller system shuts its devices down before destroying the manager.
 cPadInputManager::~cPadInputManager()
 {

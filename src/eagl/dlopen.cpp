@@ -147,6 +147,16 @@ bool DynamicLoader::GetNextSymbol(const char* type, int& index, Symbol& result) 
     return false;
 }
 
+// Returns the next address of the requested type, leaving the output untouched on a miss.
+bool DynamicLoader::GetNextAddr(const char* type, int& index, void*& result) const {
+    Symbol found;
+    if (GetNextSymbol(type, index, found)) {
+        result = found.data;
+        return true;
+    }
+    return false;
+}
+
 // Gives loaded rendering data a name for a game or library address.
 char* DynamicLoader::AddSymbol(const char* name, void* address) {
     return gSymbolPool.AddSymbol(name, address);
