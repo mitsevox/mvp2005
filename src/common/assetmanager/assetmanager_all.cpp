@@ -24,8 +24,6 @@ extern "C" int fn_802AEC14(cAssetManager* manager, const char* name, int mode, i
 extern "C" bool fn_802AED2C(cAssetManager* manager, char* name, int mode);
 extern "C" bool fn_802AF1C4(cAssetManager* manager, const char* name, int mode);
 extern "C" bool fn_802AF624(cAssetManager* manager, char* name, int mode);
-extern "C" int ResourceFileExists(const char* path, int mode);
-extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
 extern "C" void* LoadPackedResourceFile(const char* path, int allocationFlags);
 extern "C" int MEM_free(void* allocation);
 extern "C" int MEMCLASS_purge(int memoryClass);

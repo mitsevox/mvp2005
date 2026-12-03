@@ -46,6 +46,10 @@ public:
 // The declarations follow the virtual dispatch order at 0x80685688 in the retail DOL.
 class MemoryPoolManager {
 public:
+    static void* operator new(unsigned int size) {
+        return EAGLInternal::EAGLMalloc(size, 0);
+    }
+
     virtual ~MemoryPoolManager();
     virtual void InitAux(unsigned int size);
     virtual void CleanupAux();
@@ -64,6 +68,13 @@ public:
     static void operator delete(void* pointer, unsigned int size) {
         EAGLInternal::EAGLFree(pointer, size);
     }
+};
+
+// Installs and releases the shared animation services.
+class Initializer {
+public:
+    static void InitInternal(unsigned int poolSize, bool);
+    static void CleanupInternal();
 };
 
 // Up to 256 bones, packed in eight 32-bit words.
@@ -203,6 +214,14 @@ public:
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
     virtual bool EvalState(float time, State* state);
+    virtual bool FindTime(const StateTest& test, float time, float& match);
+
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    int mCurrentKey;
 };
 
 // The raw pose track stores the sample count alongside the sample data. In progress.

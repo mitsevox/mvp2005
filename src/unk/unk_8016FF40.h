@@ -4,6 +4,9 @@
 // In progress. Keeps the fixed-size metadata and descriptors for encoded records.
 class cEncodedRecord {
 public:
+    cEncodedRecord();
+    virtual ~cEncodedRecord();
+
     struct Segment {
         const void* mBytes;
         int mLength;
@@ -16,6 +19,10 @@ public:
     void VerifyChecksums();
     void GenerateChecksums();
     void WriteChecksum(const void* bytes, int length, unsigned int& checksum) const;
+    void SetTag(const char* tag);
+    void SetTextCopies(const unsigned short* text);
+    void SetShortText(const unsigned short* text);
+    void SetKeyAndText(const unsigned short* text, unsigned int key);
 
 private:
     struct Metadata {
@@ -23,7 +30,9 @@ private:
         int mSegmentLengths[4];
         char mPad20[4]; // Unmodeled metadata before the lookup key.
         unsigned int mKey;
-        char mPad28[0x6C]; // Unmodeled text storage before the byte tag.
+        unsigned short mShortText[11];
+        unsigned short mKeyText[16];
+        unsigned short mStoredText[27];
         char mTag[27];
         char mPadAF[1]; // Unmodeled byte at the end of the stored metadata.
     };
@@ -31,11 +40,14 @@ private:
     unsigned int mUnk00; // Gating word for record-key queries.
     unsigned int mUnk04; // Additional gate for the zero-key query.
     int mSegmentStatus[4];
-    char mPad18[0x38]; // Unmodeled working storage before the serialized metadata.
+    unsigned short mWorkingText[27];
+    char mPad4E[2]; // Unmodeled working storage before the serialized metadata.
     Metadata mMetadata;
     Segment mLocalSegment;
     Segment* mSegments[4];
-    char mPad118[0x10]; // Native bookkeeping and dispatch state outside these helpers.
+    unsigned int mUnk118; // Constructor-cleared bookkeeping, role unresolved.
+    unsigned int mUnk11C; // Constructor-cleared bookkeeping, role unresolved.
+    char mPad120[4]; // Native bookkeeping outside these helpers.
 };
 
 // In progress. Owns the deferred callbacks.
@@ -87,6 +99,7 @@ private:
 class cTextRecordNode
 {
 public:
+    cTextRecordNode();
     virtual ~cTextRecordNode();
     void SetText(const unsigned short* text);
     static void DeleteAll();
@@ -95,6 +108,7 @@ public:
     void AppendToList();
 
 private:
+    void RemoveFromList();
     cTextRecordNode* mNext;
     unsigned short* mText;
     unsigned char mUnk08[4]; // The incoming word's purpose is unresolved.
@@ -104,6 +118,7 @@ private:
 class cTextRecordSource
 {
 public:
+    cTextRecordSource();
     virtual ~cTextRecordSource();
     virtual void ReleaseText();
     void SetText(const unsigned short* text);
@@ -112,7 +127,9 @@ public:
     cTextRecordNode* GetRecord(unsigned int index);
 
 private:
-    unsigned char mUnk00[0xC]; // The three leading words are unresolved.
+    int mUnk00; // The leading field initialized to nine is unresolved.
+    int mUnk04; // The field's runtime purpose is unresolved.
+    int mUnk08; // The field's runtime purpose is unresolved.
     unsigned short* mText;
     cTextRecordNode* mRecords;
 };
