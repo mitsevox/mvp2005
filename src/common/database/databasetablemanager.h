@@ -3,6 +3,7 @@
 
 class cDatabaseIndex;
 class DatabaseBufferTransfer;
+class DatabaseNodeTreeOwner;
 class cHashTable;
 struct DatabaseStoredRow;
 struct DatabaseStoredRowPayload;
@@ -652,7 +653,7 @@ private:
     cDatabaseIndex* mAuxiliarySlots[5];
     cDatabaseIndex* mAuxiliaryTailIndex;
     ExtendedDescriptor mExtendedTable; // 0x1C0
-    char mUnknown1E8[4]; // Adjacent pointer ownership remains unmodeled.
+    DatabaseNodeTreeOwner* mNodeTreeOwner; // 0x1E8
     int mPrimaryStorageActive; // 0x1EC
 };
 
