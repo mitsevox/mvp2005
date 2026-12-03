@@ -9,6 +9,7 @@ struct DatabaseLabelRows;
 struct DatabaseLinkRow;
 struct DatabaseLinkStore;
 struct DatabaseCompactRow;
+struct DatabaseCompactIndexRow;
 struct DatabaseCompactRows;
 struct DatabasePayloadStore;
 struct DatabaseIndexedRowStore;
@@ -39,6 +40,11 @@ extern "C" cHashTable* fn_800A883C(const DatabaseTableDescriptor* descriptor);
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
 public:
+    unsigned int InsertTable0StorageRow(unsigned int firstKey, const DatabaseCompactIndexRow* row);
+    unsigned int InsertTable1StorageRow(unsigned int firstKey, const void* row);
+    unsigned int InsertTable2StorageRow(unsigned int firstKey, const void* row);
+    unsigned int InsertTable3StorageRow(unsigned int firstKey, const void* row);
+    unsigned int InsertTable4StorageRow(unsigned int firstKey, const void* row);
     unsigned int CountRows(int table) const;
     unsigned int GetRowKey(int table, int row) const;
     unsigned int CountTable0SecondaryRows() const;

@@ -883,6 +883,53 @@ unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
     }
 }
 
+extern "C" unsigned int fn_800909A4(DatabaseTableDescriptor* table, unsigned int firstKey, cHashTable* excluded);
+extern "C" DatabaseCompactIndexRow* fn_8009230C(DatabaseTableDescriptor* table, unsigned int key, const DatabaseCompactIndexRow* row);
+extern "C" void* fn_80092C30(DatabaseTableDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_80093554(DatabaseTableDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_80093E78(DatabaseTableDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_8009479C(DatabaseTableDescriptor* table, unsigned int key, const void* row);
+
+// Selects an available key and copies the record into table 0's storage.
+unsigned int cDatabaseTableManager::InsertTable0StorageRow(unsigned int firstKey, const DatabaseCompactIndexRow* row)
+{
+    unsigned int key = fn_800909A4(&mTable0Storage, firstKey, mManagerTable.mState);
+    fn_8009230C(&mTable0Storage, key, row);
+    return key;
+}
+
+// Selects an available key and copies the record into table 1's storage.
+unsigned int cDatabaseTableManager::InsertTable1StorageRow(unsigned int firstKey, const void* row)
+{
+    unsigned int key = fn_800909A4(&mTable1Storage, firstKey, 0);
+    fn_80092C30(&mTable1Storage, key, row);
+    return key;
+}
+
+// Selects an available key and copies the record into table 2's storage.
+unsigned int cDatabaseTableManager::InsertTable2StorageRow(unsigned int firstKey, const void* row)
+{
+    unsigned int key = fn_800909A4(&mTable2Storage, firstKey, 0);
+    fn_80093554(&mTable2Storage, key, row);
+    return key;
+}
+
+// Selects an available key and copies the record into table 3's storage.
+unsigned int cDatabaseTableManager::InsertTable3StorageRow(unsigned int firstKey, const void* row)
+{
+    unsigned int key = fn_800909A4(&mTable3Storage, firstKey, 0);
+    fn_80093E78(&mTable3Storage, key, row);
+    return key;
+}
+
+// Selects an available key and copies the record into table 4's storage.
+unsigned int cDatabaseTableManager::InsertTable4StorageRow(unsigned int firstKey, const void* row)
+{
+    unsigned int key = fn_800909A4(&mTable4Storage, firstKey, 0);
+    fn_8009479C(&mTable4Storage, key, row);
+    return key;
+}
+
 // Each descriptor looks up row keys in its own index, independent of the other tables.
 unsigned int cDatabaseTableManager::GetTable0RowKey(int row) const
 {
