@@ -785,19 +785,19 @@ void DatabaseCompactRowIndex::WriteInt(int, unsigned int, int)
 }
 
 // Returns a writable record for an already selected array index.
-DatabaseCompactRow* DatabaseCompactRowIndex::GetRow(unsigned int row)
+DatabaseCompactIndexRow* DatabaseCompactRowIndex::GetRow(unsigned int row)
 {
     return &mRows[row];
 }
 
 // Returns a read-only record for an already selected array index.
-const DatabaseCompactRow* DatabaseCompactRowIndex::GetRow(unsigned int row) const
+const DatabaseCompactIndexRow* DatabaseCompactRowIndex::GetRow(unsigned int row) const
 {
     return &mRows[row];
 }
 
 // Replaces the stored row with the supplied eight-byte record.
-DatabaseCompactRow& DatabaseCompactRow::CopyFrom(const DatabaseCompactRow& other)
+DatabaseCompactIndexRow& DatabaseCompactIndexRow::CopyFrom(const DatabaseCompactIndexRow& other)
 {
     MEM_copy(this, &other, sizeof(*this));
     return *this;

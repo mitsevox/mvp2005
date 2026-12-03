@@ -21,8 +21,8 @@ private:
 };
 
 // In progress. Existing database readers own these eight bytes.
-struct DatabaseCompactRow {
-    DatabaseCompactRow& CopyFrom(const DatabaseCompactRow& other);
+struct DatabaseCompactIndexRow {
+    DatabaseCompactIndexRow& CopyFrom(const DatabaseCompactIndexRow& other);
 
     char mUnknown00[8]; // Layout within the record is unmodeled.
 };
@@ -39,11 +39,11 @@ public:
     virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
 
-    DatabaseCompactRow* GetRow(unsigned int row);
-    const DatabaseCompactRow* GetRow(unsigned int row) const;
+    DatabaseCompactIndexRow* GetRow(unsigned int row);
+    const DatabaseCompactIndexRow* GetRow(unsigned int row) const;
 
 private:
-    DatabaseCompactRow* mRows;
+    DatabaseCompactIndexRow* mRows;
 };
 
 // Clears all allocated rows before resetting the hash table's active range.
