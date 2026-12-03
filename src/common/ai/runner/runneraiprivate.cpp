@@ -18,6 +18,8 @@
 
 extern "C" {
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
+void fn_80265DDC(cRunnerAIPrivate* owner);
+void fn_80265E40(cRunnerAIPrivate* owner);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_80267B74(cRunnerFieldContext* context);
@@ -95,6 +97,23 @@ extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* 
         command->mUnk34 = 2;
     }
     return action;
+}
+
+// Applies the runner state after an update and ends the play when the half-inning is over.
+extern "C" void UpdateRunnerPlayFlag(cRunnerAIPrivate* owner, int state)
+{
+    int outs = owner->mScene->mUnk6F8->mRoster->mState.mOuts;
+    if (outs > 2) {
+        owner->SetPhase(RUNPHASE_ENDPLAY);
+        owner->mRunnerAI->SetRunFlag(1);
+        fn_80265DDC(owner);
+    } else {
+        owner->mRunnerAI->SetRunFlag(state);
+        if (state)
+            fn_80265DDC(owner);
+        else
+            fn_80265E40(owner);
+    }
 }
 
 // Releases the private runner state, including the tracked attributes and steal records.
