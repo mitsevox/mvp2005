@@ -4287,6 +4287,33 @@ void DatabaseTable0PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
+extern "C" DatabaseWideRowIndex::Row* fn_80085C10(DatabaseWideRowIndex::Row* destination,
+    const DatabaseCompactIndexRow* source);
+
+// Imports each secondary row into the primary record for its key.
+void DatabaseTable0PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable0SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseCompactRowIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseCompactIndexRow* data = sourceIndex->GetRow(row);
+        fn_80085C10(&((DatabaseWideRowIndex*)mIndex)->mRows[destination], data);
+    }
+}
+
 // Starts with no allocated rows and remembers the requested source and row capacity.
 DatabaseTable1PrimaryDescriptor::DatabaseTable1PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity)
 {
@@ -7364,6 +7391,15 @@ void DatabasePayloadDescriptor::ReleaseStorage()
     }
 }
 
+// Clears current rows before loading the two indexes and their payload storage.
+void DatabasePayloadDescriptor::LoadFromText()
+{
+    ClearRows();
+    mIndex->LoadFromText();
+    mSecondaryIndex->LoadFromText();
+    mPayloadStore->LoadFromText();
+}
+
 // This descriptor leaves individual rows in place when cleared through this slot.
 void DatabasePayloadDescriptor::ClearRow(unsigned int)
 {
@@ -7476,6 +7512,19 @@ void DatabaseLookupDescriptor::ReleaseStorage()
         delete mTailIndex;
         mTailIndex = 0;
     }
+}
+
+extern "C" void fn_8053BEC8(DatabaseIndexedRowStore* store);
+
+// Clears the lookup descriptor before reloading each of its backing stores.
+void DatabaseLookupDescriptor::LoadFromText()
+{
+    ClearRows();
+    mIndex->LoadFromText();
+    fn_8053BEC8(mIndexedRows);
+    mPairIndexes[0]->LoadFromText();
+    mPairIndexes[1]->LoadFromText();
+    mTailIndex->LoadFromText();
 }
 
 // Clears the parallel lookup rows before resetting the active key range.

@@ -114,6 +114,7 @@ public:
     DatabaseCompactIndexRow* InsertRow(unsigned int key, const DatabaseCompactIndexRow& source);
 
 private:
+    friend class DatabaseTable0PrimaryDescriptor;
     DatabaseCompactRowIndex* mIndex;
     unsigned int mRowCapacity;
 };
