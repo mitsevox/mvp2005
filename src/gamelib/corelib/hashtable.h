@@ -1,15 +1,20 @@
 #ifndef CORELIB_HASHTABLE_H
 #define CORELIB_HASHTABLE_H
 
+class cMemHeap;
+
 // Supplies the key mapping used when a table's entries are rewritten in place.
 class cHashTableHashMapper {
 public:
+    cHashTableHashMapper();
     virtual unsigned int Remap(unsigned int hash) = 0;
 };
 
 // Sorted hash keys with two payload words per entry. In progress.
 class cHashTable {
 public:
+    // Allocates an independent copy of another table's backing entries.
+    cHashTable(const cHashTable& input, cMemHeap* heap, const char* file, int line);
     virtual ~cHashTable();
 
     int GetCount() const { return mCount; }

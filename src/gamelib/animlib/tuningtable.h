@@ -5,6 +5,13 @@
 
 class cHashTable;
 
+// File operations used by tuning, from the provider table installed at startup.
+class cTuningArchiveAccess {
+public:
+    virtual char* ReadFile(const char* filename, int memoryFlags, int* size) = 0;
+    virtual int FileExists(const char* filename) = 0;
+};
+
 // Metadata for one named member while its tuning record is being registered.
 struct cTuningMemberRegistration {
     int mType;

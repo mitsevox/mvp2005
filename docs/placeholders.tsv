@@ -46,6 +46,7 @@ class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
 declared	FnAnim::Unk5C	src/eagl/eaglanim.h
+declared	FnCompoundChannel::Unk5C	src/eagl/eaglanim.h
 declared	FnDeltaF1::Unk5C	src/eagl/eaglanim.h
 declared	FnDeltaF3::Unk5C	src/eagl/eaglanim.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geomlib.h

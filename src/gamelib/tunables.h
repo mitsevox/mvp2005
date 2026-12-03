@@ -90,6 +90,7 @@ public:
     // Reads one named set of tuning records into the corresponding override table.
     int LoadPrimary(const char* name);
     int LoadSecondary(const char* name);
+    void Shutdown();
     // Recreates the second override table with its configured capacity.
     void ResetSecondary();
 
@@ -100,9 +101,13 @@ public:
 
 private:
     class Table;
+    friend cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash, Table* table);
     // Reads and parses one table, using the archive when one is open.
     int LoadTable(const char* name, Table*& table, int capacity);
     void CloseArchive();
+    void OpenArchive(const char* name);
+    int LoadDefaultTables();
+    int LoadFallback();
     void ReplaceTable(Table*& table, int capacity);
     void ClearFallback();
     void ClearPrimary();
