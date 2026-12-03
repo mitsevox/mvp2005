@@ -57,9 +57,9 @@ public:
     char mPad20[4];   // 0x20 remaining client state
 };
 
-// Active nodes carry a client and its insertion priority. Blocks and free nodes use the links.
+// Active nodes carry an object and its insertion priority. Blocks and free nodes use the links.
 struct cNodeListEntry {
-    cAnimClient* mClient;
+    void* mClient;
     int mPriority;
     cNodeListEntry* mNext;
     cNodeListEntry* mPrevious;
@@ -69,7 +69,11 @@ struct cNodeListEntry {
 // other animation classes hold a list. In progress: construction and growth are still in assembly.
 class cNodeList {
 public:
+    cNodeList(int capacity, int growth);
     virtual ~cNodeList();
+
+    // The active entries in priority order.
+    cNodeListEntry* GetHead() const { return mActive; }
 
     // Returns an active node to the pool.
     void Recycle(cNodeListEntry* node);
@@ -86,11 +90,29 @@ private:
     cNodeListEntry* mBlocks;    // 0x14
 };
 
+// Inserts an object into the active list at the given priority.
+extern "C" cNodeListEntry* fn_802A6458(cNodeList* list, void* client, int priority);
+
+// A part registered with a model by id. In progress: only the common id and destructor are known.
+class cActorModelPart {
+public:
+    virtual ~cActorModelPart();
+    int GetId() const { return mId; }
+
+private:
+    char mPad00[4]; // Unrecovered part state.
+    int mId;
+};
+
 // The actor's model. In progress: built by 0x80319218 (render code).
 class cActorModel {
 public:
     cActorModel();
     virtual ~cActorModel() {}
+
+    // Registers and finds model parts through the active-node list.
+    void AddPart(cActorModelPart* part, int priority);
+    cActorModelPart* FindPart(int id);
 
     // Frees what the model holds; the actor's destructor calls it.
     void Release();
