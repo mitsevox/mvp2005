@@ -31,6 +31,8 @@ struct FreeBlock {
 class AnimTypeId {
 public:
     enum Type {
+        DeltaThreeComponent = 20,
+        DeltaSingleComponent = 21,
         StatelessQuaternion = 22,
         StatelessThreeComponent = 23,
         PalettePose = 25
@@ -137,7 +139,7 @@ private:
 // Polymorphic lifetime base for the channel players. In progress.
 class FnAnimUnkBase {
 public:
-    virtual ~FnAnimUnkBase();
+    virtual ~FnAnimUnkBase() {}
 };
 
 // Playback interface used by the animation channel tables. In progress.
@@ -164,7 +166,7 @@ public:
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
 
 protected:
-    char mPad04[4]; // Playback state preceding the allocator's channel kind.
+    unsigned int mUnk04; // Cleared by the mapped player constructor.
     AnimTypeId::Type mKind;
 };
 
@@ -436,11 +438,29 @@ public:
 // In progress. Shared prefix of the three-component delta player.
 class FnDeltaF3 : public FnAnimWithMap {
 public:
+    FnDeltaF3();
     virtual ~FnDeltaF3();
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    virtual bool Unk5C(float time, float* values);
+
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
     virtual bool GetLength(float& length) const;
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool EvalVel2D(float time, float* velocity);
+
+private:
+    int mCachedFrame;
+    void* mSampleBuffer;
+    void* mCurrentSamples;
+    int mNextCachedFrame;
+    void* mNextSampleBuffer;
+    void* mNextSamples;
+    char mPad28[4]; // Playback state outside construction and destruction.
+    void* mDecodeTable;
 };
 
 // In progress. Shared prefix of the quaternion delta player.
@@ -459,11 +479,29 @@ private:
 // In progress. Shared prefix of the single-component delta player.
 class FnDeltaF1 : public FnAnimWithMap {
 public:
+    FnDeltaF1();
     virtual ~FnDeltaF1();
+    virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
+    virtual bool Unk5C(float time, float* values);
+
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
     virtual bool GetLength(float& length) const;
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool EvalVel2D(float time, float* velocity);
+
+private:
+    int mCachedFrame;
+    void* mSampleBuffer;
+    void* mCurrentSamples;
+    int mNextCachedFrame;
+    void* mNextSampleBuffer;
+    void* mNextSamples;
+    char mPad28[4]; // Playback state outside construction and destruction.
+    void* mDecodeTable;
 };
 
 // In progress. Shared prefix of the single-quaternion delta player.
@@ -546,7 +584,12 @@ private:
 // Blends the source tracks' events. In progress.
 class FnEventBlender : public FnAnim {
 public:
+    virtual ~FnEventBlender();
+    virtual void Eval(float previousTime, float time, float* values);
     static void operator delete(void* pointer, unsigned int size);
+
+private:
+    char mPad0C[0x20]; // Event playback state outside the destructor.
 };
 
 } // namespace EAGLAnim

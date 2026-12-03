@@ -626,6 +626,12 @@ const AttributeBlock* FnAnim::GetAttributeBlock() {
     return 0;
 }
 
+// A mapped player starts unbound with its playback word cleared.
+FnAnimWithMap::FnAnimWithMap() {
+    mUnk04 = 0;
+    mMap = 0;
+}
+
 // Connects the player to the loaded animation data.
 void FnAnimWithMap::SetAnimMemoryMap(AnimMemoryMap* map) {
     mMap = map;
@@ -710,7 +716,8 @@ void FnPhaseChan::SetAnimMemoryMap(AnimMemoryMap* map) {
     const PhaseChannel* channel = (const PhaseChannel*)map;
     mUnk10 = 0;
     mNumKeys = channel->mNumKeys;
-    mFlag14 = (channel->mFlags & 1) == 0;
+    bool lowFlag = channel->mFlags & 1;
+    mFlag14 = !lowFlag;
     unsigned char lanes;
     if (channel->mFlags & 8) {
         lanes = 1;
@@ -800,6 +807,12 @@ void FnDeltaQFast::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
 }
 
+// Binds the new map and invalidates both cached samples.
+void FnDeltaF3::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+    mNextCachedFrame = mCachedFrame = -1;
+}
+
 // Samples the three-component delta pose at the interval endpoint.
 void FnDeltaF3::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
@@ -814,6 +827,12 @@ bool FnDeltaF3::EvalVel2D(float time, float* velocity) {
 // Attaches the map used by the quaternion delta sampler.
 void FnDeltaQ::SetAnimMemoryMap(AnimMemoryMap* map) {
     mMap = map;
+}
+
+// Binds the new map and invalidates both cached samples.
+void FnDeltaF1::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+    mNextCachedFrame = mCachedFrame = -1;
 }
 
 // Samples the single-component delta track at the interval endpoint.
@@ -1064,6 +1083,50 @@ FnStatelessF3::~FnStatelessF3() {
 FnPoseAnim::FnPoseAnim() {
     mKind = AnimTypeId::PalettePose;
     mKeyIndex = 0;
+}
+
+// Ends playback through the inherited lifetime base.
+inline FnAnim::~FnAnim() {
+}
+
+// The mapped player borrows its animation map.
+FnAnimWithMap::~FnAnimWithMap() {
+}
+
+// Destroys the blender and lets its sized delete return its storage.
+FnEventBlender::~FnEventBlender() {
+}
+
+// Starts an unbound delta player with no cached samples.
+FnDeltaF3::FnDeltaF3()
+    : mCachedFrame(-1), mSampleBuffer(0), mCurrentSamples(0), mNextCachedFrame(-1),
+      mNextSampleBuffer(0), mNextSamples(0) {
+    mKind = AnimTypeId::DeltaThreeComponent;
+}
+
+// Releases the three allocations made for delta sample decoding.
+FnDeltaF3::~FnDeltaF3() {
+    if (mCurrentSamples != 0) {
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mNextSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mDecodeTable);
+    }
+}
+
+// Starts an unbound delta player with no cached samples.
+FnDeltaF1::FnDeltaF1()
+    : mCachedFrame(-1), mSampleBuffer(0), mCurrentSamples(0), mNextCachedFrame(-1),
+      mNextSampleBuffer(0), mNextSamples(0) {
+    mKind = AnimTypeId::DeltaSingleComponent;
+}
+
+// Releases the three allocations made for delta sample decoding.
+FnDeltaF1::~FnDeltaF1() {
+    if (mCurrentSamples != 0) {
+        lbl_80626DD0->FreeBlockAux(mSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mNextSampleBuffer);
+        lbl_80626DD0->FreeBlockAux(mDecodeTable);
+    }
 }
 
 } // namespace EAGLAnim
