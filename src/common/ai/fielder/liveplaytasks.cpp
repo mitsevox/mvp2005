@@ -14,7 +14,6 @@ extern "C" void fn_80212550(cFielderAIPrivate* fielder, const COORD3* point,
 extern "C" bool fn_80215E6C(cFielderAIPrivate* fielder, cPlayer* player);
 extern "C" bool fn_80215E94(cFielderAIPrivate* fielder, const cPlayer* player, const COORD3* point, int wide);
 extern "C" void fn_8021C24C(cFielderAIPrivate* fielder, cPlayer* player);
-extern "C" void fn_8021D4A4(cFielderAIPrivate* fielder);
 extern "C" void fn_8021D5D4(cFielderAIPrivate* fielder, int slot, FielderTaskRecord* record);
 extern "C" bool fn_80226BC0(cFielderAIPrivate* fielder);
 extern "C" void fn_80229EF8(cFielderAIPrivate* fielder, int slot, int base, int otherSlot, int option);

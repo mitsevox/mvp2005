@@ -424,6 +424,18 @@ public:
     void UpdateRunnerChecks();
     void SetRunnerEvent(cPlayer* runner, int mode);
     void ResetAssignmentOptions();
+    void DefaultPlayCoverage();
+    void StandardPitchCoverage();
+    void CoverLeftFieldSingleBasesEmpty();
+    void CoverLeftFieldSingleFirst();
+    void CoverLeftFieldSingleSecondOrLoaded();
+    void CoverLeftFieldSingleSecondAndThird();
+    void CoverLeftFieldLineDoubleWithRunners();
+    void CoverLeftFieldFoulDouble();
+    void CoverRightFieldDoubleBasesEmpty();
+    void CoverRightFieldDoubleWithRunners();
+    void CoverRightFieldLineDoubleBasesEmpty();
+    void CoverRightFieldLineDoubleWithRunners();
     void WildPitchCoverage();
     void DroppedStrikeAtCatcherCoverage();
     void LooseDroppedStrikeCoverage();
