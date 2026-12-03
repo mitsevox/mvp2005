@@ -3043,6 +3043,395 @@ int DatabaseExtendedMainRowIndex::GetFieldMinimum(int field)
     return value;
 }
 
+// Reads an allocated row's selected unsigned integer field.
+int DatabaseExtendedMainRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        case 14:
+            value = mRows[row].mField14;
+            break;
+        case 15:
+            value = mRows[row].mField15;
+            break;
+        case 16:
+            value = mRows[row].mField16;
+            break;
+        case 17:
+            value = mRows[row].mField17;
+            break;
+        case 18:
+            value = mRows[row].mField18;
+            break;
+        case 19:
+            value = mRows[row].mField19;
+            break;
+        case 20:
+            value = mRows[row].mField20;
+            break;
+        case 21:
+            value = mRows[row].mField21;
+            break;
+        case 22:
+            value = mRows[row].mField22;
+            break;
+        case 23:
+            value = mRows[row].mField23;
+            break;
+        case 24:
+            value = mRows[row].mField24;
+            break;
+        case 25:
+            value = mRows[row].mField25;
+            break;
+        case 26:
+            value = mRows[row].mField26;
+            break;
+        case 27:
+            value = mRows[row].mField27;
+            break;
+        case 28:
+            value = mRows[row].mField28;
+            break;
+        case 29:
+            value = mRows[row].mField29;
+            break;
+        case 30:
+            value = mRows[row].mField30;
+            break;
+        case 31:
+            value = mRows[row].mField31;
+            break;
+        case 32:
+            value = mRows[row].mField32;
+            break;
+        case 33:
+            value = mRows[row].mField33;
+            break;
+        case 34:
+            value = mRows[row].mField34;
+            break;
+        case 35:
+            value = mRows[row].mField35;
+            break;
+        case 36:
+            value = mRows[row].mField36;
+            break;
+        case 37:
+            value = mRows[row].mField37;
+            break;
+        case 38:
+            value = mRows[row].mField38;
+            break;
+        case 39:
+            value = mRows[row].mField39;
+            break;
+        case 40:
+            value = mRows[row].mField40;
+            break;
+        case 41:
+            value = mRows[row].mField41;
+            break;
+        case 42:
+            value = mRows[row].mField42;
+            break;
+        case 43:
+            value = mRows[row].mField43;
+            break;
+        case 44:
+            value = mRows[row].mField44;
+            break;
+        case 45:
+            value = mRows[row].mField45;
+            break;
+        case 46:
+            value = mRows[row].mField46;
+            break;
+        case 47:
+            value = mRows[row].mField47;
+            break;
+        case 48:
+            value = mRows[row].mField48;
+            break;
+        case 49:
+            value = mRows[row].mField49;
+            break;
+        case 50:
+            value = mRows[row].mField50;
+            break;
+        case 51:
+            value = mRows[row].mField51;
+            break;
+        case 52:
+            value = mRows[row].mField52;
+            break;
+        case 53:
+            value = mRows[row].mField53;
+            break;
+        case 54:
+            value = mRows[row].mField54;
+            break;
+        }
+    }
+    return value;
+}
+
+// Keeps the signed input within the field's supported interval before storing it.
+void DatabaseExtendedMainRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 31 ? 31 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 14:
+        mRows[row].mField14 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 15:
+        mRows[row].mField15 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 16:
+        mRows[row].mField16 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 17:
+        mRows[row].mField17 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 18:
+        mRows[row].mField18 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 19:
+        mRows[row].mField19 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 20:
+        mRows[row].mField20 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 21:
+        mRows[row].mField21 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 22:
+        mRows[row].mField22 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 23:
+        mRows[row].mField23 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 24:
+        mRows[row].mField24 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 25:
+        mRows[row].mField25 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 26:
+        mRows[row].mField26 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 27:
+        mRows[row].mField27 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 28:
+        mRows[row].mField28 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 29:
+        mRows[row].mField29 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 30:
+        mRows[row].mField30 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 31:
+        mRows[row].mField31 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 32:
+        mRows[row].mField32 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 33:
+        mRows[row].mField33 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 34:
+        mRows[row].mField34 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 35:
+        mRows[row].mField35 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 36:
+        mRows[row].mField36 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 37:
+        mRows[row].mField37 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 38:
+        mRows[row].mField38 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 39:
+        mRows[row].mField39 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 40:
+        mRows[row].mField40 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 41:
+        mRows[row].mField41 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 42:
+        mRows[row].mField42 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 43:
+        mRows[row].mField43 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 44:
+        mRows[row].mField44 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case 45:
+        mRows[row].mField45 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 46:
+        mRows[row].mField46 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 47:
+        mRows[row].mField47 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 48:
+        mRows[row].mField48 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 49:
+        mRows[row].mField49 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 50:
+        mRows[row].mField50 = value > 31 ? 31 : value < 0 ? 0 : value;
+        break;
+    case 51:
+        mRows[row].mField51 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 52:
+        mRows[row].mField52 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 53:
+        mRows[row].mField53 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 54:
+        mRows[row].mField54 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Leaves room for the terminator in either of the two text fields.
+void DatabaseExtendedMainRowIndex::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    if (length <= 0)
+        length = strlen(text);
+    int limit = lbl_805B6B90[field] - 1;
+    if (length > limit)
+        length = limit;
+
+    switch (field) {
+    case 0:
+        strncpy(mRows[row].mFirstText, text, length);
+        mRows[row].mFirstText[length] = 0;
+        break;
+    case 1:
+        strncpy(mRows[row].mSecondText, text, length);
+        mRows[row].mSecondText[length] = 0;
+        break;
+    }
+}
+
+// Restores the numeric offset after converting the stored field to float.
+float DatabaseExtendedMainRowIndex::ReadField2WithOffset(unsigned int row)
+{
+    float value = (float)ReadInt(2, row) + 48.0f;
+    return value;
+}
+
+// Restores the numeric offset after converting the stored field to float.
+float DatabaseExtendedMainRowIndex::ReadField3WithOffset(unsigned int row)
+{
+    float value = (float)ReadInt(3, row) + 100.0f;
+    return value;
+}
+
 // Gives the upper bound for each integer field, with zero for unrecognized selectors.
 int DatabaseExtendedSideRowIndex::GetFieldMaximum(int field)
 {
@@ -4831,6 +5220,12 @@ unsigned int DatabaseCompactRowIndex::CalculateChecksum() const
 
 // Checksums the native index record without following its row pointer.
 unsigned int DatabaseExtendedMainRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the index object without following its backing-row pointer.
+unsigned int DatabaseRow28Index::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
 }
