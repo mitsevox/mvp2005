@@ -226,6 +226,21 @@ public:
     void SetStoredScalar(int field, unsigned int word);
     unsigned int GetStoredScalar(int field) const;
 
+    void WriteAuxiliaryGroupIntByKey(int field, unsigned int key, int group, int value);
+    void WriteAuxiliaryGroupSubindexIntByKey(int field, unsigned int key, int group, int subindex, int value);
+    int ReadAuxiliarySlotIntByKey(int field, unsigned int key, int slot) const;
+    void WriteAuxiliarySlotIntByKey(int field, unsigned int key, int slot, int value);
+    void WriteExtendedGroupIntByKey(int field, unsigned int key, int group, int value);
+    void WriteExtendedGroupSubindexIntByKey(int field, unsigned int key, int group, int subindex, int value);
+    int ReadLookupPairIntByKey(int field, unsigned int key, int second) const;
+    void WriteLookupPairIntByKey(int field, unsigned int key, int second, int value);
+    float ReadLookupPairFloatByKey(int field, unsigned int key, int second) const;
+
+    void WriteAuxiliaryGroupIntByRow(int field, unsigned int row, int group, int value);
+    void WriteAuxiliaryGroupSubindexIntByRow(int field, unsigned int row, int group, int subindex, int value);
+    void WriteAuxiliarySlotIntByRow(int field, unsigned int row, int slot, int value);
+    void WriteExtendedGroupIntByRow(int field, unsigned int row, int group, int value);
+
 private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -239,6 +254,11 @@ private:
     unsigned int GetTable2RowKey(int row) const;
     unsigned int GetTable3RowKey(int row) const;
     unsigned int GetTable4RowKey(int row) const;
+
+    struct IndexGroup {
+        cDatabaseIndex* mIndex;
+        cDatabaseIndex* mSubindexes[2];
+    };
 
     char mUnknown000[4];                  // Unresolved word before the label store.
     DatabaseLabelRows* mLabelRows;        // 0x04
@@ -254,7 +274,7 @@ private:
     DatabasePayloadStore* mPayloadStore;   // 0x48
     DatabaseTableDescriptor mKeyLookupTable;
     DatabaseIndexedRowStore* mIndexedRows; // 0x58
-    char mUnknown05C[8]; // Unresolved fields before the final lookup index.
+    cDatabaseIndex* mLookupPairIndexes[2];
     cDatabaseIndex* mLookupTailIndex; // 0x64
     char mUnknown068[4]; // Unresolved word before the first counted table.
     DatabaseTableDescriptor mTable0;
@@ -282,10 +302,11 @@ private:
     DatabaseTableDescriptor mAuxiliaryTable;
     char mUnknown188[4]; // Unresolved word before the secondary auxiliary index.
     cDatabaseIndex* mAuxiliarySecondaryIndex;
-    char mUnknown190[0x2C]; // Unmodeled auxiliary descriptor members before the last index.
+    IndexGroup mAuxiliaryGroups[2];
+    cDatabaseIndex* mAuxiliarySlots[5];
     cDatabaseIndex* mAuxiliaryTailIndex;
     DatabaseTableDescriptor mExtendedTable;
-    char mUnknown1CC[0x18]; // Unmodeled extended descriptor members before its last index.
+    IndexGroup mExtendedGroups[2];
     cDatabaseIndex* mExtendedTailIndex;
 };
 

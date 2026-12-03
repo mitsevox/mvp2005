@@ -301,6 +301,83 @@ private:
     Row* mRows;
 };
 
+// In progress. This index owns rows of 60 bytes.
+class DatabaseLookupMainRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseLookupMainRowIndex();
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 4 bytes.
+class DatabaseLookupTailRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseLookupTailRowIndex();
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 4 bytes.
+class DatabaseExtendedByteRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseExtendedByteRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row {
+        unsigned char mBytes[4];
+    };
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 12 bytes.
+class DatabaseExtendedRow12Index : public cDatabaseIndex {
+public:
+    virtual ~DatabaseExtendedRow12Index();
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 4 bytes.
+class DatabaseExtendedPackedRowIndex : public cDatabaseIndex {
+public:
+    virtual ~DatabaseExtendedPackedRowIndex();
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// In progress. This index owns rows of 16 bytes.
+class DatabaseAuxiliaryTailRow16Index : public cDatabaseIndex {
+public:
+    virtual ~DatabaseAuxiliaryTailRow16Index();
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
 // In progress. This record owns the inline bytes used by the database buffer helpers.
 struct DatabaseRecordBuffer {
     void ClearBytes();
