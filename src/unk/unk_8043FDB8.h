@@ -42,14 +42,14 @@ private:
     unsigned short* mBuffer;
 };
 
-// In progress. This owner holds the allocated index array and its element count.
-class NativeIndexBufferOwner {
+// In progress. The record retains a copied word array and its element count.
+class NativeWordBufferOwner {
 public:
-    void ReleaseIndices();
+    void ReleaseWords();
 
 private:
     char mPad00[0x998]; // Other state before the array and its count.
-    int* mIndices;
+    unsigned int* mWords;
     unsigned int mCount;
 };
 

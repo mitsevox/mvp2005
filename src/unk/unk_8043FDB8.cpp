@@ -68,12 +68,12 @@ void NativeWideBufferOwner::ReleaseBuffer()
     }
 }
 
-// The count belongs to the allocated index array and is cleared when it is released.
-void NativeIndexBufferOwner::ReleaseIndices()
+// The count belongs to the allocation and is cleared when the buffer is released.
+void NativeWordBufferOwner::ReleaseWords()
 {
-    if (mIndices) {
-        delete[] mIndices;
-        mIndices = 0;
+    if (mWords) {
+        delete[] mWords;
+        mWords = 0;
         mCount = 0;
     }
 }
