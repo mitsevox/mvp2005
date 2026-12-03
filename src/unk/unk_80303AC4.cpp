@@ -258,3 +258,63 @@ cRenderView* cRenderManager::GetDefaultView()
 {
     return mpTargets->mpDefaultView;
 }
+
+// Supplies a new emitter record to the tuning registry.
+cTunables* cParticleEmitter::Create()
+{
+    return new (gMainHeap) cParticleEmitter;
+}
+
+// Resolves an emitter record by the hash of its name.
+cParticleEmitter* cParticleEmitter::Find(unsigned int nameHash)
+{
+    return (cParticleEmitter*)cTunablesList::Get()->Find(0xD99143B6, nameHash, 0);
+}
+
+// Supplies a new system record to the tuning registry.
+cTunables* cFxSystem::Create()
+{
+    return new (gMainHeap) cFxSystem;
+}
+
+// Resolves a system record by the hash of its name.
+cFxSystem* cFxSystem::Find(unsigned int nameHash)
+{
+    return (cFxSystem*)cTunablesList::Get()->Find(0x77F3B9AB, nameHash, 0);
+}
+
+// Supplies a new light record to the tuning registry.
+cTunables* cBeastLight::Create()
+{
+    return new (gMainHeap) cBeastLight;
+}
+
+// Supplies a new scalability record to the tuning registry.
+cTunables* cBeastScalability::Create()
+{
+    return new (gMainHeap) cBeastScalability;
+}
+
+// Looks up the scalability record under the supplied name.
+cBeastScalability* cBeastScalability::Find(const char* name)
+{
+    return (cBeastScalability*)cTunablesList::Get()->Find(0xCED26CE8, name);
+}
+
+// Looks up the viewport record under the supplied name.
+cViewport* cViewport::Find(const char* name)
+{
+    return (cViewport*)cTunablesList::Get()->Find(0xE33E6A08, name);
+}
+
+// Uses a name hash when the caller already has one.
+cViewport* cViewport::Find(unsigned int nameHash)
+{
+    return (cViewport*)cTunablesList::Get()->Find(0xE33E6A08, nameHash, 0);
+}
+
+// Supplies a new viewport record to the tuning registry.
+cTunables* cViewport::Create()
+{
+    return new (gMainHeap) cViewport;
+}
