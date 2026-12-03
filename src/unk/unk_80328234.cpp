@@ -1,6 +1,92 @@
 #include "common/spline.h"
 #include "realcore/realmath.h"
 
+// Byte counts maintained by the platform heap sampler.
+extern unsigned int lbl_80621588;
+extern unsigned int lbl_8062158C;
+extern unsigned int lbl_80621590;
+extern unsigned int lbl_80621594;
+extern unsigned int lbl_80621598;
+extern unsigned int lbl_8062159C;
+extern unsigned int lbl_806215A0;
+extern unsigned int lbl_806215A4;
+extern unsigned int lbl_806215A8;
+extern unsigned int lbl_806215AC;
+extern unsigned int lbl_806215B0;
+extern unsigned int lbl_806215B4;
+
+// The default heap's last sampled total free space, in KiB.
+extern "C" unsigned int GetDefaultHeapFreeKiB()
+{
+    return lbl_80621588 / 1024;
+}
+
+// The default heap's last sampled largest free block, in KiB.
+extern "C" unsigned int GetDefaultHeapLargestFreeBlockKiB()
+{
+    return lbl_8062158C / 1024;
+}
+
+// The default heap's lowest tracked total free space, in KiB.
+extern "C" unsigned int GetDefaultHeapMinimumFreeKiB()
+{
+    return lbl_80621590 / 1024;
+}
+
+// The default heap's lowest tracked largest free block, in KiB.
+extern "C" unsigned int GetDefaultHeapMinimumLargestFreeBlockKiB()
+{
+    return lbl_80621594 / 1024;
+}
+
+// The main heap's lowest tracked total free space, in KiB.
+extern "C" unsigned int GetMainHeapMinimumFreeKiB()
+{
+    return lbl_806215A0 / 1024;
+}
+
+// The main heap's lowest tracked largest free block, in KiB.
+extern "C" unsigned int GetMainHeapMinimumLargestFreeBlockKiB()
+{
+    return lbl_806215A4 / 1024;
+}
+
+// The main heap's last sampled total free space, in KiB.
+extern "C" unsigned int GetMainHeapFreeKiB()
+{
+    return lbl_80621598 / 1024;
+}
+
+// The main heap's last sampled largest free block, in KiB.
+extern "C" unsigned int GetMainHeapLargestFreeBlockKiB()
+{
+    return lbl_8062159C / 1024;
+}
+
+// The front-end heap's lowest tracked total free space, in KiB.
+extern "C" unsigned int GetFrontendHeapMinimumFreeKiB()
+{
+    return lbl_806215B0 / 1024;
+}
+
+// The front-end heap's lowest tracked largest free block, in KiB.
+extern "C" unsigned int GetFrontendHeapMinimumLargestFreeBlockKiB()
+{
+    return lbl_806215B4 / 1024;
+}
+
+// The front-end heap's last sampled total free space, in KiB.
+extern "C" unsigned int GetFrontendHeapFreeKiB()
+{
+    return lbl_806215A8 / 1024;
+}
+
+// The front-end heap's last sampled largest free block, in KiB.
+extern "C" unsigned int GetFrontendHeapLargestFreeBlockKiB()
+{
+    return lbl_806215AC / 1024;
+}
+
 // Releases and clears the point array when the count is nonzero and the array is present.
 void cSpline::Clear()
 {
