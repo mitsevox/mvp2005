@@ -18664,3 +18664,32 @@ name	-	-	Unk803AA4B0.c SNDSTRMI_queue::stream	inferred	-	-	T3 (E6). 0x803AA838 t
 name	-	-	Unk803AA4B0.c SNDSTRMI_queue::END_TAG	inferred	-	-	T3 (E6). The immediate 0x6C454353 in both RealFile request calls at 0x803AA87C and 0x803AA8A0 is the little-endian audio end-chunk tag used by their existing endTag parameter.
 name	-	-	Unk803AA4B0.c SNDSTRMI_queue::slot	inferred	-	-	T3 (E6). 0x803AA8C0 removes the node from the free list. Its containing request is zeroed, appended to the active list and given the new handle.
 name	-	-	Unk803AA4B0.c SNDSTRMI_queue::handle	inferred	-	-	T3 (E6). 0x803AA914 saves the generated sound request handle across the critical-section exit and 0x803AA91C returns it.
+name	0x80399BF0	-	DeblockVerticalEdgesInNonFilteredBandNewFilter	related	-	-	T2 (E2+E6). The UEFA, GoldenEye, Harry Potter, Need for Speed Most Wanted and Medal of Honor maps identify the same 0x2B8-byte deblock.c entry. DeblockPlaneNew calls it once after the lower edge copy.
+function	0x80399BF0	0x80399EA8	DeblockVerticalEdgesInNonFilteredBandNewFilter	related	exact	exact	The five maps agree with the existing 0x2B8-byte extent. The original provider remains linked and its unit and extent stay fixed.
+name	-	-	DEBLOCK_BAND	inferred	-	-	T3 (E6). The same argument list is set for the configured band call at 0x8039B0E0..0x8039B108 and the lower-edge call at 0x8039B14C..0x8039B16C.
+type	-	-	DEBLOCK_BAND	inferred	-	-	T3 (E6). void callback with postprocessor, source and destination byte pointers, unsigned pitch, fragments across, first-fragment index and const int scale table. Both retail calls pass these seven arguments and discard the result.
+name	-	-	DEBLOCK_BAND::postProc	inferred	-	-	T3 (E6). The first argument supplies the frame's quantizer at r3+0xC in the final band filter.
+type	-	-	DEBLOCK_BAND::postProc	inferred	-	-	T3 (E6). POSTPROC_INSTANCE*. The argument is the same postprocessor received by DeblockPlaneNew and the provider uses its existing quantizer and variance fields.
+name	-	-	DEBLOCK_BAND::source	inferred	-	-	T3 (E6). The second argument begins the source band and the provider reads across its tile boundary.
+type	-	-	DEBLOCK_BAND::source	inferred	-	-	T3 (E6). const unsigned char*. The provider reads r4 through pixel byte loads, including 0x80399C68, and does not store through it.
+name	-	-	DEBLOCK_BAND::dest	inferred	-	-	T3 (E6). The third argument begins the filtered output band.
+type	-	-	DEBLOCK_BAND::dest	inferred	-	-	T3 (E6). unsigned char*. The provider advances r5 to a fragment edge and writes byte samples to the destination.
+name	-	-	DEBLOCK_BAND::pitch	inferred	-	-	T3 (E6). The fourth argument advances one row in the input and output planes.
+type	-	-	DEBLOCK_BAND::pitch	inferred	-	-	T3 (E6). unsigned int. The caller uses the same byte count for memcpy and eight-pitch row advances before passing it to the provider.
+name	-	-	DEBLOCK_BAND::fragmentsAcross	inferred	-	-	T3 (E6). The fifth argument gives the width of the band in fragments and combines with r8 to set the loop limit.
+type	-	-	DEBLOCK_BAND::fragmentsAcross	inferred	-	-	T3 (E6). unsigned int. The provider adds r7 into the unsigned fragment limit at 0x80399C08..0x80399C24.
+name	-	-	DEBLOCK_BAND::firstFragment	inferred	-	-	T3 (E6). The sixth argument selects the starting fragment, and the caller advances it by fragmentsAcross after each interior call.
+type	-	-	DEBLOCK_BAND::firstFragment	inferred	-	-	T3 (E6). unsigned int. The provider initializes the unsigned loop index from r8.
+name	-	-	DEBLOCK_BAND::scale	inferred	-	-	T3 (E6). The seventh argument selects a filter scale based on the current quantizer.
+type	-	-	DEBLOCK_BAND::scale	inferred	-	-	T3 (E6). const int*. The provider uses a word load indexed by four times the frame quantizer at 0x80399C04..0x80399C18.
+type	0x80399BF0	-	DeblockVerticalEdgesInNonFilteredBandNewFilter	inferred	-	-	T3 (E6). The terminal callback receives the DEBLOCK_BAND signature. Its opening reads the frame quantizer from r3+0xC, uses r9 as the word table, forms the fragment limit from r7 and r8, and advances both pixel pointers by the row pitch in r6.
+type	0x806EF3EC	-	lbl_806EF3EC	inferred	-	-	T3 (E6). DEBLOCK_BAND pointer in the existing four-byte slot. PostProcMachineSpecificConfig stores the address of 0x8039A778 at 0x80398424; DeblockPlaneNew loads it at 0x8039B074 and sets LR from the loaded pointer at 0x8039B0FC.
+name	-	-	DeblockPlaneNew::filterBottom	inferred	-	-	T3 (E6). Loaded from the lower-edge function address at 0x8039B070..0x8039B078 and called after the final four-row copy.
+type	-	-	DeblockPlaneNew::filterBottom	inferred	-	-	T3 (E6). DEBLOCK_BAND. The final call loads this known code address into LR and passes the seven witnessed band arguments.
+name	-	-	DeblockPlaneNew::filterBand	inferred	-	-	T3 (E6). The configured callback is loaded once at 0x8039B074 and invoked once per interior fragment row.
+type	-	-	DeblockPlaneNew::filterBand	inferred	-	-	T3 (E6). DEBLOCK_BAND. The iterator reloads LR from the saved pointer before each seven-argument call.
+name	-	-	DeblockPlaneNew::row	inferred	-	-	T3 (E6). The two memcpy loops count four copied rows, before and after interior filtering.
+type	-	-	DeblockPlaneNew::row	inferred	-	-	T3 (E6). unsigned int. The row counter uses cmplwi against three in both copy loops.
+name	-	-	DeblockPlaneNew::fragmentRow	inferred	-	-	T3 (E6). The interior count starts at one and bounds calls after an eight-row advance.
+type	-	-	DeblockPlaneNew::fragmentRow	inferred	-	-	T3 (E6). unsigned int. The initialized counter is compared to the number of fragment rows using cmplw at 0x8039B0CC and 0x8039B10C.
+source-form	0x8039B058	0x8039B184	Use separate picture-row and fragment-row indices in src/vp6/deblock.c	inferred	-	-	The first and last loops copy individual rows and the middle loop advances by eight rows at a time. Reusing one count across the three loops emits the interior counter in r28 and byte step in r31. Independent counters preserve the distinct units and reproduce the retail register allocation. Expressing the bottom copy as rows four through seven emitted the wrong starting and limit values for its loop counter; the compiled form copies four rows starting at an offset of four pitches.

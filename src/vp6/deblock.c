@@ -77,3 +77,30 @@ void DeblockFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *so
         postProc->horizontalFragments / 2, postProc->verticalFragments / 2,
         source + postProc->vOffset, dest + postProc->vOffset, lbl_806EF44C);
 }
+
+// Preserve the outer rows and apply the final band's vertical-edge filter.
+void DeblockPlaneNew(POSTPROC_INSTANCE *postProc, unsigned int pitch,
+                     unsigned int firstFragment, unsigned int fragmentsAcross,
+                     unsigned int fragmentsDown, const unsigned char *source,
+                     unsigned char *dest, const int *scale)
+{
+    DEBLOCK_BAND filterBottom = DeblockVerticalEdgesInNonFilteredBandNewFilter;
+    DEBLOCK_BAND filterBand = lbl_806EF3EC;
+    unsigned int row;
+    unsigned int fragmentRow;
+
+    for (row = 0; row < 4; ++row)
+        memcpy(dest + row * pitch, source + row * pitch, pitch);
+
+    for (fragmentRow = 1; fragmentRow < fragmentsDown; ++fragmentRow) {
+        source += pitch * 8;
+        dest += pitch * 8;
+        filterBand(postProc, source, dest, pitch, fragmentsAcross, firstFragment, scale);
+        firstFragment += fragmentsAcross;
+    }
+
+    for (row = 0; row < 4; ++row)
+        memcpy(dest + (row + 4) * pitch, source + (row + 4) * pitch, pitch);
+
+    filterBottom(postProc, source, dest, pitch, fragmentsAcross, firstFragment, scale);
+}

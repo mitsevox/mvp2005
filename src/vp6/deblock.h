@@ -3,6 +3,17 @@
 
 #include "postproc.h"
 
+// Filter one band beginning at the indicated fragment in the current picture.
+typedef void (*DEBLOCK_BAND)(POSTPROC_INSTANCE *postProc, const unsigned char *source,
+                             unsigned char *dest, unsigned int pitch, unsigned int fragmentsAcross,
+                             unsigned int firstFragment, const int *scale);
+
+extern DEBLOCK_BAND lbl_806EF3EC;
+void DeblockVerticalEdgesInNonFilteredBandNewFilter(
+    POSTPROC_INSTANCE *postProc, const unsigned char *source, unsigned char *dest,
+    unsigned int pitch, unsigned int fragmentsAcross, unsigned int firstFragment,
+    const int *scale);
+
 int *SetupDeblockValueArray_Generic(POSTPROC_INSTANCE *postProc, int limit);
 void DeblockPlane(POSTPROC_INSTANCE *postProc, const unsigned char *source,
                   unsigned char *dest, int plane);
