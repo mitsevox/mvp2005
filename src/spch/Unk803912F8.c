@@ -126,6 +126,18 @@ void iSPCH_ClearCycleBits(VOXBANKHDR *header) {
     }
 }
 
+/* Divide the samples into groups, giving the first groups any extra samples. */
+unsigned int iSPCH_CycleBoundary(unsigned int group, int sampleCount, int groupCount) {
+    int groupSize = sampleCount / groupCount;
+    unsigned int remainder = sampleCount % groupCount;
+    unsigned int boundary;
+    if (group > remainder)
+        boundary = groupSize * group + remainder;
+    else
+        boundary = groupSize * group + group;
+    return boundary;
+}
+
 /* Pack the event and its database keys for the word-sized dispatch interface. */
 unsigned int iSPCH_PackEventSpec(unsigned char bankKey, unsigned char dataId, unsigned short event) {
     EventSpec spec;
