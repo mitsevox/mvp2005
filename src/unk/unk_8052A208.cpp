@@ -1017,7 +1017,7 @@ void DatabaseWeightSet::Transfer(char*& cursor, DatabaseBufferTransfer& transfer
 {
     int mode = transfer.GetMode();
     if (mode == 0) {
-        int count = mode;
+        int count = 0;
         ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
         if (!transfer.GetSkipCopy())
             mCount = count;
