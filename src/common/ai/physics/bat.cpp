@@ -6,6 +6,12 @@
 static const float sBatRadiansToDegrees = 57.295776f;
 static const float sBatSpinDegreesPerFrame = 0.95492959f;
 
+// A sampled point of contact pairs its time fraction with its world position.
+struct BatContact {
+    float mTime;
+    COORD3 mPosition;
+};
+
 // Moves each local sample point into the bat's current position and orientation.
 void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results)
 {
@@ -14,6 +20,16 @@ void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results
                           pose->mAxis.x, pose->mAxis.y, pose->mAxis.z);
     transform.AppendTranslate(pose->mPosition.x, pose->mPosition.y, pose->mPosition.z);
     transform.TransformPoints(mPointCount, mPoints, sizeof(COORD3), results, sizeof(COORD3));
+}
+
+// Orders sampled contacts so the earliest contact time is first.
+int CompareBatContactTimes(const void* left, const void* right)
+{
+    const BatContact* first = static_cast<const BatContact*>(left);
+    const BatContact* second = static_cast<const BatContact*>(right);
+    if (first->mTime < second->mTime)
+        return -1;
+    return first->mTime > second->mTime;
 }
 
 // Finds the next recorded pose, or the first slot if the next one is unavailable.

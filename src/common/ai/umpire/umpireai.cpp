@@ -11,6 +11,7 @@
 extern int gUmpireCall33Pending;
 extern int gUmpireCall34Pending;
 extern float gUmpireBallCallDelay;
+extern const char* gBlownCallTunablesClassName;
 extern unsigned int lbl_8068BF04;
 
 // Tests whether the ball lies on the foul side of either line from home plate.
@@ -394,6 +395,9 @@ cUmpire* cUmpireSignals::FindNearestUmpire(COORD3 position) {
     return mScene->GetUmpire(nearest);
 }
 
+// Selects the tuning type used for the probabilities of missed base calls.
+cBlownCallTunables::cBlownCallTunables() : cTunables(0xD1E132A4) {}
+
 // Registers the timing window and the separate chances of missing each kind of call.
 void cBlownCallTunables::Register() {
     SetTag("bct");
@@ -412,6 +416,11 @@ cBlownCallTunables* GetBlownCallTunables() {
     return (cBlownCallTunables*)cTunablesList::Get()->Find(0xD1E132A4, lbl_8068BF04, 0);
 }
 
+// Supplies another blown-call tuning record from the main game heap.
+cTunables* cBlownCallTunables::Create() {
+    return new (gMainHeap) cBlownCallTunables;
+}
+
 // Other base indices have no probability of a missed call.
 float cBlownCallTunables::GetBaseProbability(int base) {
     switch (base) {
@@ -427,3 +436,16 @@ float cBlownCallTunables::GetBaseProbability(int base) {
         return 0.0f;
     }
 }
+
+// Returns the registered text name for this tuning type.
+const char* cBlownCallTunables::GetName() {
+    return gBlownCallTunablesClassName;
+}
+
+// Returns the type identifier used to look up the blown-call settings.
+unsigned int cBlownCallTunables::GetTypeId() {
+    return 0xD1E132A4;
+}
+
+// The optional tuning hook leaves the saved probabilities alone.
+void cBlownCallTunables::Slot8() {}
