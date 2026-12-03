@@ -11,7 +11,6 @@ extern int lbl_806EEADC;
 extern volatile unsigned int lbl_806EEAE0;
 extern volatile unsigned int lbl_806EEAE4;
 extern OSAlarm lbl_806B82E0;
-extern void (*lbl_8062EE40[8])();
 
 static void TimerAlarmCallback(OSAlarm*, OSContext*);
 
