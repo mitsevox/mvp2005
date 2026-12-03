@@ -7482,16 +7482,14 @@ void DatabaseLookupDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& t
 // Swaps the paired lookup indexes and clears the rows in the new secondary slot.
 void DatabaseLookupDescriptor::PrepareSecondaryRows()
 {
-    char localName[16];
-    char* savedName = localName;
+    char savedName[16];
     cDatabaseIndex* secondary = mPairIndexes[1];
     cDatabaseIndex* primary = mPairIndexes[0];
     mPairIndexes[0] = secondary;
     mPairIndexes[1] = primary;
     strcpy(savedName, secondary->GetSourceName());
     strcpy(mPairIndexes[1]->GetSourceName(), savedName);
-    const char* emptySourceName = lbl_805B2CB0;
-    strcpy(mPairIndexes[0]->GetSourceName(), emptySourceName);
+    strcpy(mPairIndexes[0]->GetSourceName(), lbl_805B2CB0);
     ClearSecondaryRows();
 }
 
