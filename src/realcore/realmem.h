@@ -14,6 +14,9 @@ extern "C" void* MEM_allocz(const char* name, int size, int memoryClass);
 // Releases an allocation and returns its status.
 extern "C" int MEM_free(void* pointer);
 
+extern "C" int MEM_totalunused(int memoryClass);
+extern "C" int MEM_largestunused(int memoryClass);
+
 // Returns the allocation size recorded for this payload.
 int MEM_getblocksize(const void* pointer);
 
