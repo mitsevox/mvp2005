@@ -9,7 +9,7 @@ public:
     virtual unsigned int CalculateBlocks(const cEncodedRecord& record) = 0;
 
 private:
-    unsigned char mPad3C[0x98]; // Session state before the native virtual dispatch word.
+    unsigned char mPad3C[0x98]; // Unresolved session state before the native dispatch word.
 };
 
 // In progress. Holds the queued operations and active callback for a card session.
@@ -32,9 +32,9 @@ private:
         kCallbackComplete = 8
     };
 
-    unsigned char mPadD8[0x6C]; // Card state before the current callback.
+    unsigned char mPadD8[0x6C]; // Unresolved card state before the current callback.
     Callback mPollingCallback;
-    unsigned char mPad14C[0x108]; // Card payload and working storage after the callback.
+    unsigned char mPad14C[0x108]; // Unresolved card state after the current callback.
 };
 
 extern "C" cCardRecordSession* CreateCardRecordSession(int slot);
