@@ -169,6 +169,52 @@ void FILESYS_priorityop(FILEOP op, int priority) {
     }
 }
 
+// Cancels pending work without dropping close requests from the device queue.
+void FILESYS_cancelop(FILEOP op) {
+    enum { NotCanceled, Active, Queued };
+    int canceled = NotCanceled;
+    OSLockMutex(&FileMutex);
+    if (OPVALID(op)) {
+        const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
+        const unsigned char command = tokenBytes[sizeof(op) - 2];
+        if (command != 3 && command != 10) {
+            FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+            if (gFileDevice.activeOperation == operation) {
+                operation->canceled = 1;
+                canceled = Active;
+            } else {
+                if (operation->status != 1) {
+                    FILEOPERATION_def* current = gFileDevice.pending;
+                    FILEOPERATION_def* previous = 0;
+                    while (current && current != operation) {
+                        previous = current;
+                        current = previous->next;
+                    }
+                    if (!current) {
+                        OSUnlockMutex(&FileMutex);
+                        return;
+                    }
+                    if (previous) {
+                        previous->next = operation->next;
+                    } else {
+                        gFileDevice.pending = operation->next;
+                    }
+                    canceled = Queued;
+                    --gFileDevice.pendingCount;
+                }
+                operation->status = -1;
+            }
+            // The device worker delivers completion for an in-flight read.
+            if (!(canceled == Active && operation->token.fields.command == 4)) {
+                if (canceled == Queued && operation->callback) {
+                    operation->callback(operation->token.value, -1, operation->callbackData);
+                }
+            }
+        }
+    }
+    OSUnlockMutex(&FileMutex);
+}
+
 // Waits for the operation to finish or its slot to be reused.
 int FILESYS_waitop(FILEOP op) {
     const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);

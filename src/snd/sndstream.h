@@ -17,6 +17,8 @@ void StreamFader(void *pClientData);
 
 int SNDSTRMI_numcreated();
 void SNDSTRMI_service();
+void SNDSTRMI_startstream(SNDSTREAMCHANNEL* stream);
+bool SNDSTRMI_isheld(SNDSTREAMCHANNEL* stream);
 
 void SNDLINKI_remove(SNDLINKLIST *list, SNDLINKNODE *node);
 void SNDLINKI_push(SNDLINKLIST *list, SNDLINKNODE *node);
