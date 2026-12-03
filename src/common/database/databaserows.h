@@ -5,7 +5,6 @@
 
 class cHashTable;
 class DatabaseBufferTransfer;
-struct DatabasePayloadRow;
 
 // In progress. The table accessors establish the record stride.
 struct DatabaseStoredRow {
@@ -172,6 +171,24 @@ struct DatabaseIndexedRow {
     char mUnknown1DC[4]; // Final word outside the tail word array.
 };
 
+// An entry stores five words. The third and fourth are signed.
+struct DatabasePayloadEntry {
+    unsigned int mFirstWord;
+    unsigned int mSecondWord;
+    int mThirdWord;
+    int mFourthWord;
+    unsigned int mFifthWord;
+};
+
+// In progress. The entry count and high flag follow the two arrays.
+struct DatabasePayloadRow {
+    unsigned int mWords[10][10];
+    DatabasePayloadEntry mEntries[25];
+    unsigned int mHighFlag : 1;
+    unsigned int mEntryCount : 5;
+    unsigned int mUnknownFlags : 26; // Remaining packed flags are unresolved.
+};
+
 // Owns the backing payload rows released by the descriptor.
 struct DatabasePayloadStore {
     virtual ~DatabasePayloadStore();
@@ -179,10 +196,29 @@ struct DatabasePayloadStore {
     virtual void LoadFromText();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
+    DatabasePayloadRow* GetRowArray() const { return mRows; }
+
 private:
     unsigned int mCapacity;
     DatabasePayloadRow* mRows;
 };
+
+extern "C" {
+unsigned int ReadDatabasePayloadRowWord(const DatabasePayloadStore* store, int forwarded,
+                                       unsigned int row, unsigned char field);
+void WriteDatabasePayloadRowWord(DatabasePayloadStore* store, int forwarded, unsigned int row,
+                                 unsigned char field, unsigned int word);
+unsigned int GetDatabasePayloadHighFlag(const DatabasePayloadStore* store, int forwarded);
+unsigned int CountDatabasePayloadEntries(const DatabasePayloadStore* store, int forwarded);
+unsigned int GetDatabasePayloadEntryFirstWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+unsigned int GetDatabasePayloadEntrySecondWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+int GetDatabasePayloadEntryThirdWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+int GetDatabasePayloadEntryFourthWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+unsigned int GetDatabasePayloadEntryFifthWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
+void ResetDatabasePayloadEntries(DatabasePayloadStore* store, int forwarded);
+void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int forwarded, unsigned int firstWord,
+                                unsigned int secondWord, int thirdWord, unsigned int fifthWord, int fourthWord);
+}
 
 // In progress. The retained lookup uses the hash pointer at +0x04.
 struct DatabaseIndexedRowStore {

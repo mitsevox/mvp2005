@@ -259,3 +259,77 @@ extern "C" void ReadDatabaseLinkRowKeysAndTag(const DatabaseLinkStore* store, un
         *tag = store->mRows[row].mTag;
     }
 }
+
+// Reads a word from the fixed row grid.
+extern "C" unsigned int ReadDatabasePayloadRowWord(const DatabasePayloadStore* store, int,
+                                                    unsigned int row, unsigned char field)
+{
+    return store->GetRowArray()->mWords[row][field];
+}
+
+// Writes a word in the fixed row grid.
+extern "C" void WriteDatabasePayloadRowWord(DatabasePayloadStore* store, int, unsigned int row,
+                                            unsigned char field, unsigned int word)
+{
+    store->GetRowArray()->mWords[row][field] = word;
+}
+
+// Extracts the high flag from the packed status word.
+extern "C" unsigned int GetDatabasePayloadHighFlag(const DatabasePayloadStore* store, int)
+{
+    return store->GetRowArray()->mHighFlag;
+}
+
+// Counts active entries using the packed status word.
+extern "C" unsigned int CountDatabasePayloadEntries(const DatabasePayloadStore* store, int)
+{
+    return store->GetRowArray()->mEntryCount;
+}
+
+// Reads the first entry word at the supplied index.
+extern "C" unsigned int GetDatabasePayloadEntryFirstWord(const DatabasePayloadStore* store, int, unsigned int entry)
+{
+    return store->GetRowArray()->mEntries[entry].mFirstWord;
+}
+
+// Reads the second entry word at the supplied index.
+extern "C" unsigned int GetDatabasePayloadEntrySecondWord(const DatabasePayloadStore* store, int, unsigned int entry)
+{
+    return store->GetRowArray()->mEntries[entry].mSecondWord;
+}
+
+// Reads the signed third entry word.
+extern "C" int GetDatabasePayloadEntryThirdWord(const DatabasePayloadStore* store, int, unsigned int entry)
+{
+    return store->GetRowArray()->mEntries[entry].mThirdWord;
+}
+
+// Reads the signed fourth entry word.
+extern "C" int GetDatabasePayloadEntryFourthWord(const DatabasePayloadStore* store, int, unsigned int entry)
+{
+    return store->GetRowArray()->mEntries[entry].mFourthWord;
+}
+
+// Reads the fifth entry word at the supplied index.
+extern "C" unsigned int GetDatabasePayloadEntryFifthWord(const DatabasePayloadStore* store, int, unsigned int entry)
+{
+    return store->GetRowArray()->mEntries[entry].mFifthWord;
+}
+
+extern "C" void fn_8052E5FC(DatabasePayloadRow* row);
+extern "C" void fn_8052E560(DatabasePayloadRow* row, unsigned int firstWord, unsigned int secondWord,
+                           int thirdWord, unsigned int fifthWord, int fourthWord);
+
+// Resets the entry list at the backing row.
+extern "C" void ResetDatabasePayloadEntries(DatabasePayloadStore* store, int)
+{
+    fn_8052E5FC(store->GetRowArray());
+}
+
+// Appends the supplied five words through the bounded row operation.
+extern "C" void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int, unsigned int firstWord,
+                                            unsigned int secondWord, int thirdWord, unsigned int fifthWord,
+                                            int fourthWord)
+{
+    fn_8052E560(store->GetRowArray(), firstWord, secondWord, thirdWord, fifthWord, fourthWord);
+}

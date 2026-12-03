@@ -702,21 +702,7 @@ int cDatabaseTableManager::ReadManagerIntByRow(int field, unsigned int row) cons
 
 extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
 
-extern "C" unsigned int fn_8052FC1C(const DatabasePayloadStore*, int forwarded, unsigned int row,
-                                    unsigned char field);
-extern "C" void fn_8052FC34(DatabasePayloadStore*, int forwarded, unsigned int row, unsigned char field,
-                            unsigned int value);
-extern "C" unsigned int fn_8052FDC8(const DatabasePayloadStore*, int forwarded);
 extern "C" void fn_8052FDD8(DatabasePayloadStore*, int forwarded, int enabled);
-extern "C" unsigned int fn_8052FDFC(const DatabasePayloadStore*, int forwarded);
-extern "C" unsigned int fn_8052FE0C(const DatabasePayloadStore*, int forwarded, unsigned int entry);
-extern "C" unsigned int fn_8052FE20(const DatabasePayloadStore*, int forwarded, unsigned int entry);
-extern "C" int fn_8052FE34(const DatabasePayloadStore*, int forwarded, unsigned int entry);
-extern "C" int fn_8052FE48(const DatabasePayloadStore*, int forwarded, unsigned int entry);
-extern "C" unsigned int fn_8052FE5C(const DatabasePayloadStore*, int forwarded, unsigned int entry);
-extern "C" void fn_8052FE70(DatabasePayloadStore*, int forwarded);
-extern "C" void fn_8052FE94(DatabasePayloadStore*, int forwarded, unsigned int first, unsigned int second,
-                            int third, unsigned int fifth, int fourth);
 
 // Returns zero until the payload table has a hash state.
 unsigned int cDatabaseTableManager::CountPayloadRows() const
@@ -821,20 +807,20 @@ void cDatabaseTableManager::WritePayloadIntByRow(int field, unsigned int row, in
 unsigned int cDatabaseTableManager::ReadPayloadRowWord(int forwarded, unsigned int row,
                                                        unsigned char field) const
 {
-    return fn_8052FC1C(mPayloadStore, forwarded, row, field);
+    return ReadDatabasePayloadRowWord(mPayloadStore, forwarded, row, field);
 }
 
 // Writes the word selected by row and field.
 void cDatabaseTableManager::WritePayloadRowWord(int forwarded, unsigned int row, unsigned char field,
                                                 unsigned int value)
 {
-    fn_8052FC34(mPayloadStore, forwarded, row, field, value);
+    WriteDatabasePayloadRowWord(mPayloadStore, forwarded, row, field, value);
 }
 
 // Returns the high flag from the packed payload status word.
 unsigned int cDatabaseTableManager::GetPayloadHighFlag(int forwarded) const
 {
-    return fn_8052FDC8(mPayloadStore, forwarded);
+    return GetDatabasePayloadHighFlag(mPayloadStore, forwarded);
 }
 
 // Sets the high flag from the supplied nonzero test.
@@ -846,50 +832,50 @@ void cDatabaseTableManager::SetPayloadHighFlag(int forwarded, int enabled)
 // Reads the active entry count from the packed payload status word.
 unsigned int cDatabaseTableManager::CountPayloadEntries(int forwarded) const
 {
-    return fn_8052FDFC(mPayloadStore, forwarded);
+    return CountDatabasePayloadEntries(mPayloadStore, forwarded);
 }
 
 // Reads the first stored word at the supplied entry index.
 unsigned int cDatabaseTableManager::GetPayloadEntryFirstWord(int forwarded, unsigned int entry) const
 {
-    return fn_8052FE0C(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntryFirstWord(mPayloadStore, forwarded, entry);
 }
 
 // Reads the second stored word at the supplied entry index.
 unsigned int cDatabaseTableManager::GetPayloadEntrySecondWord(int forwarded, unsigned int entry) const
 {
-    return fn_8052FE20(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntrySecondWord(mPayloadStore, forwarded, entry);
 }
 
 // Reads the third stored word as a signed value.
 int cDatabaseTableManager::GetPayloadEntryThirdWord(int forwarded, unsigned int entry) const
 {
-    return fn_8052FE34(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntryThirdWord(mPayloadStore, forwarded, entry);
 }
 
 // Reads the fourth stored word as a signed value.
 int cDatabaseTableManager::GetPayloadEntryFourthWord(int forwarded, unsigned int entry) const
 {
-    return fn_8052FE48(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntryFourthWord(mPayloadStore, forwarded, entry);
 }
 
 // Reads the fifth stored word at the supplied entry index.
 unsigned int cDatabaseTableManager::GetPayloadEntryFifthWord(int forwarded, unsigned int entry) const
 {
-    return fn_8052FE5C(mPayloadStore, forwarded, entry);
+    return GetDatabasePayloadEntryFifthWord(mPayloadStore, forwarded, entry);
 }
 
 // Resets the entry count and reinitializes the entry fields.
 void cDatabaseTableManager::ResetPayloadEntries(int forwarded)
 {
-    fn_8052FE70(mPayloadStore, forwarded);
+    ResetDatabasePayloadEntries(mPayloadStore, forwarded);
 }
 
 // Appends an entry while the payload has spare capacity.
 void cDatabaseTableManager::AppendPayloadEntry(int forwarded, unsigned int first, unsigned int second,
                                                int third, unsigned int fifth, int fourth)
 {
-    fn_8052FE94(mPayloadStore, forwarded, first, second, third, fifth, fourth);
+    AppendDatabasePayloadEntry(mPayloadStore, forwarded, first, second, third, fifth, fourth);
 }
 
 // Reads an integer field of the lookup tail index using the fallback row on a miss.
