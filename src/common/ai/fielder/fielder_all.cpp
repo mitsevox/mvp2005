@@ -10,4 +10,5 @@
 #include "common/ai/fielder/fielderai.cpp"
 #include "common/ai/fielder/fielderaiprivate.cpp"
 #include "common/ai/fielder/liveplaycatchball.cpp"
+#include "common/ai/fielder/liveplayenum.cpp"
 #include "common/ai/fielder/liveplaytasks.cpp"
