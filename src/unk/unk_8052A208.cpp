@@ -987,10 +987,10 @@ float DatabaseWeightSet::GetWeight(int index)
     return mRecords[index].mWeight * mScale;
 }
 
-// Returns the integer index kept in the backing record.
-int DatabaseWeightSet::GetRecordIndex(int index)
+// Returns the selected record's integer multiplier.
+int DatabaseWeightSet::GetRecordMultiplier(int index)
 {
-    return mRecords[index].mIndex;
+    return mRecords[index].mMultiplier;
 }
 
 // Returns the saved count for the indexed record.
@@ -1034,9 +1034,9 @@ DatabaseWeightSet::Record* DatabaseWeightSet::GetRecord(int index)
 }
 
 // Stores the full weight pair and its three integer fields.
-void DatabaseWeightSet::SetRecord(int index, float weight, float otherWeight, int tag, int value, int recordIndex)
+void DatabaseWeightSet::SetRecord(int index, float weight, float otherWeight, int tag, int value, int multiplier)
 {
-    mRecords[index].mIndex = recordIndex;
+    mRecords[index].mMultiplier = multiplier;
     mRecords[index].mWeight = weight;
     mRecords[index].mOtherWeight = otherWeight;
     mRecords[index].mValue = value;
@@ -1320,7 +1320,6 @@ const DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int 
     return &mRows[row];
 }
 
-// Copies the complete compact row into this record.
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1StorageRow* destination, const DatabaseTable1Index::Row* source)
 {
@@ -1332,6 +1331,7 @@ extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1Storage
     return destination;
 }
 
+// Copies the complete compact row into this record.
 DatabaseTable1StorageRow& DatabaseTable1StorageRow::CopyFrom(const DatabaseTable1StorageRow& source)
 {
     MEM_copy(this, &source, sizeof(*this));
@@ -1370,7 +1370,6 @@ const DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int 
     return &mRows[row];
 }
 
-// Copies the complete compact row into this record.
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable2StorageRow* PackDatabaseTable2Row(DatabaseTable2StorageRow* destination, const DatabaseTable2Index::Row* source)
 {
@@ -1382,6 +1381,7 @@ extern "C" DatabaseTable2StorageRow* PackDatabaseTable2Row(DatabaseTable2Storage
     return destination;
 }
 
+// Copies the complete compact row into this record.
 DatabaseTable2StorageRow& DatabaseTable2StorageRow::CopyFrom(const DatabaseTable2StorageRow& source)
 {
     MEM_copy(this, &source, sizeof(*this));
@@ -1420,7 +1420,6 @@ const DatabaseTable3StorageRow* DatabaseTable3StorageIndex::GetRow(unsigned int 
     return &mRows[row];
 }
 
-// Copies the complete compact row into this record.
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable3StorageRow* PackDatabaseTable3Row(DatabaseTable3StorageRow* destination, const DatabaseTable3Index::Row* source)
 {
@@ -1432,6 +1431,7 @@ extern "C" DatabaseTable3StorageRow* PackDatabaseTable3Row(DatabaseTable3Storage
     return destination;
 }
 
+// Copies the complete compact row into this record.
 DatabaseTable3StorageRow& DatabaseTable3StorageRow::CopyFrom(const DatabaseTable3StorageRow& source)
 {
     MEM_copy(this, &source, sizeof(*this));
@@ -1470,7 +1470,6 @@ const DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int 
     return &mRows[row];
 }
 
-// Copies the complete compact row into this record.
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4StorageRow* destination, const DatabaseTable4Index::Row* source)
 {
@@ -1482,6 +1481,7 @@ extern "C" DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4Storage
     return destination;
 }
 
+// Copies the complete compact row into this record.
 DatabaseTable4StorageRow& DatabaseTable4StorageRow::CopyFrom(const DatabaseTable4StorageRow& source)
 {
     MEM_copy(this, &source, sizeof(*this));

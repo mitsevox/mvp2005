@@ -9,12 +9,12 @@ class DatabaseSampleContext;
 // In progress. Keeps weighted records and their saved counts in parallel arrays.
 class DatabaseWeightSet {
 public:
-    // A stored weight pair, count, and two record identifiers.
+    // A stored weight pair, count, multiplier, and tag.
     struct Record {
         float mWeight;
         float mOtherWeight;
         int mValue;
-        int mIndex;
+        int mMultiplier;
         int mTag;
     };
 
@@ -25,10 +25,10 @@ public:
     virtual void ResetIndex() = 0;
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual int GetId();
-    virtual void SetRecord(int index, float weight, float otherWeight, int tag, int value, int recordIndex);
+    virtual void SetRecord(int index, float weight, float otherWeight, int tag, int value, int multiplier);
 
     float GetWeight(int index);
-    int GetRecordIndex(int index);
+    int GetRecordMultiplier(int index);
     int GetSavedValue(int index);
     int GetValueDelta(int index);
     Record* GetRecord(int index);

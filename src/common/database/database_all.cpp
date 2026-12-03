@@ -8923,7 +8923,6 @@ void DatabaseTable4SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTr
     mIndex->Transfer(cursor, transfer);
 }
 
-// Inserts the key and copies the supplied compact record into its row.
 // Encodes the primary row's calendar year and codes in the compact record.
 extern "C" DatabaseCompactIndexRow* PackDatabaseTable0Row(DatabaseCompactIndexRow* destination, const DatabaseWideRowIndex::Row* source)
 {
@@ -9078,6 +9077,7 @@ void DatabaseTable4SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable4
     }
 }
 
+// Inserts the key and copies the supplied compact record into its row.
 DatabaseCompactIndexRow* DatabaseTable0SecondaryDescriptor::InsertRow(unsigned int key, const DatabaseCompactIndexRow& source)
 {
     InsertKey(key);
