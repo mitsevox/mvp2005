@@ -1,9 +1,22 @@
 #include "memalloc.h"
 
+#include <stdio.h>
+
+#include "realcore/realsystem/printstr.h"
+
 typedef void (*MEMPRINT)(const char*, ...);
 
-void MEM_printblockline(const char* format, ...);
 void MEM_dumpclass(int memoryClass, const char* format, MEMPRINT print);
+
+// Sends one formatted heap diagnostic to the memory print channel.
+void MEM_printblockline(const char* format, ...) {
+    va_list args;
+    char line[512];
+    va_start(args, format);
+    vsprintf(line, format, args);
+    va_end(args);
+    PRINT_printf(2, line);
+}
 
 // Prints a heap's block information using the regular diagnostic columns.
 void MEM_printclass(int memoryClass) {
