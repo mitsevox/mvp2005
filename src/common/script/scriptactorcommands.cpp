@@ -5,6 +5,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/script/scriptcommandcontext.h"
 
+extern const char* lbl_8061BD80;
 extern const char* lbl_8061BD84;
 
 // Registers the on-deck assignment with the tuning system.
@@ -53,6 +54,30 @@ cPlayAnimation::cPlayAnimation() : cScriptCommand(TYPE_ID), mAnimationState(0)
 {
 }
 
+// Releases the inherited script command.
+cPlayAnimation::~cPlayAnimation()
+{
+}
+
+// Registers the named animation state to play.
+void cPlayAnimation::Register()
+{
+    AddHash("AnimationState", &mAnimationState, "cState");
+    AddString("ScriptInfo", 0, 0, "AnimationState");
+}
+
+// Gives the animation command its registered name.
+const char* cPlayAnimation::GetName()
+{
+    return "cPlayAnimation";
+}
+
+// Identifies the animation command in the tuning registry.
+unsigned int cPlayAnimation::GetTypeId()
+{
+    return TYPE_ID;
+}
+
 // Creates an animation command on the main heap.
 cTunables* cPlayAnimation::Create()
 {
@@ -63,6 +88,32 @@ cTunables* cPlayAnimation::Create()
 cPlayerAttributes::cPlayerAttributes()
     : cScriptCommand(TYPE_ID), mNoDirt(false), mAttachBall(false), mDetachBall(false)
 {
+}
+
+// Releases the inherited script command.
+cPlayerAttributes::~cPlayerAttributes()
+{
+}
+
+// Registers the script's dirt and ball handling options.
+void cPlayerAttributes::Register()
+{
+    AddBool("NoDirt", &mNoDirt, "", "0");
+    AddBool("AttachBall", &mAttachBall, "", "0");
+    AddBool("DetatchBall", &mDetachBall, "", "0");
+    AddString("ScriptInfo", 0, 0, "NoDirt, AttachBall, DetachBall");
+}
+
+// Gives the player-attribute command its registered name.
+const char* cPlayerAttributes::GetName()
+{
+    return "cPlayerAttributes";
+}
+
+// Identifies the player-attribute command in the tuning registry.
+unsigned int cPlayerAttributes::GetTypeId()
+{
+    return TYPE_ID;
 }
 
 // Applies the selected dirt and ball handling changes to the player on this track.
@@ -124,6 +175,30 @@ cTunables* cScriptUmpireSignal::Create()
 cWaitForActiveActors::cWaitForActiveActors()
     : cScriptCommand(TYPE_ID), mWaitForSpecificActor(false), mWaitActor(0)
 {
+}
+
+// Releases the inherited script command.
+cWaitForActiveActors::~cWaitForActiveActors()
+{
+}
+
+// Registers the optional actor that must finish before the script continues.
+void cWaitForActiveActors::Register()
+{
+    AddBool("WaitForSpecificActor", &mWaitForSpecificActor, "", "0");
+    AddEnum("WaitActor", &mWaitActor, lbl_8061BD80);
+}
+
+// Gives the actor-wait command its registered name.
+const char* cWaitForActiveActors::GetName()
+{
+    return "cWaitForActiveActors";
+}
+
+// Identifies the actor-wait command in the tuning registry.
+unsigned int cWaitForActiveActors::GetTypeId()
+{
+    return TYPE_ID;
 }
 
 // The actor selection requires no sanitizing after its settings are loaded.

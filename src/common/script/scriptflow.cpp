@@ -4,6 +4,12 @@
 
 extern const char* lbl_8061BE0C;
 
+// Gives the script record its registered tuning name.
+const char* cScript::GetName()
+{
+    return "cScript";
+}
+
 // Tags the script record for tuning-list lookup.
 unsigned int cScript::GetTypeId()
 {
@@ -56,6 +62,13 @@ cGosub::~cGosub()
 {
 }
 
+// Registers the subroutine to call and shows its name in the script summary.
+void cGosub::Register()
+{
+    AddHash("Script", &mScript, "cScript");
+    AddString("ScriptInfo", 0, 0, "Script");
+}
+
 // Gives the subroutine command its registered name.
 const char* cGosub::GetName()
 {
@@ -96,6 +109,13 @@ cGoto::cGoto() : cScriptCommand(0x0F275081)
 // Cleans up the shared command state.
 cGoto::~cGoto()
 {
+}
+
+// Registers the destination script and shows its name in the script summary.
+void cGoto::Register()
+{
+    AddHash("Script", &mScript, "cScript");
+    AddString("ScriptInfo", 0, 0, "Script");
 }
 
 // Gives the transfer command its registered name.
@@ -177,6 +197,14 @@ cPause::cPause() : cScriptCommand(0xF4AC9506)
 // Cleans up the shared command state.
 cPause::~cPause()
 {
+}
+
+// Registers the pause mode and minimum duration.
+void cPause::Register()
+{
+    AddBool("OnlyOneTick", &mOnlyOneTick, "", "0");
+    AddFloat("MinSeconds", &mMinSeconds, "0,600,.01", 0);
+    AddString("ScriptInfo", 0, 0, "OnlyOneTick,MinSeconds");
 }
 
 // Gives the pause command its registered name.
