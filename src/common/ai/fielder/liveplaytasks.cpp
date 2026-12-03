@@ -300,3 +300,18 @@ void TaskSlotPair::Reset()
         SetSlot(i, -1);
     mUnk0 = 0;
 }
+
+// Marks the selected fielder and queues the task for the given base.
+void cFielderAIPrivate::AssignSelectedFielderToBase(int base)
+{
+    mLivePlay->mAssignments[mLivePlay->mTaskFielderSlot].mFlag = 1;
+    QueueBaseCoverTask(base, 1);
+}
+
+// Records the selected fielder in the coverage table before queuing the task.
+void cFielderAIPrivate::AssignSelectedFielderToCoverBase(int base)
+{
+    mLivePlay->mAssignments[mLivePlay->mTaskFielderSlot].mFlag = 1;
+    mLivePlay->mBaseAssignmentsC0.mSlots[base] = mLivePlay->mTaskFielderSlot;
+    QueueBaseCoverTask(base, 1);
+}

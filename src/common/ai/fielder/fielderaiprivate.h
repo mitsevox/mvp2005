@@ -440,6 +440,10 @@ public:
     void Unk801F67E0();
 
 private:
+    void AssignSelectedFielderToBase(int base);
+    void AssignSelectedFielderToCoverBase(int base);
+    void QueueBaseCoverTask(int base, int recordAssignment);
+
     friend class cFielderAI;
     friend struct FieldingState;
 
