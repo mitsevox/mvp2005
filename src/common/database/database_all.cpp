@@ -15,6 +15,13 @@ cDatabaseIndex::~cDatabaseIndex()
 {
 }
 
+// Clears every allocated row slot through the index's row implementation.
+void cDatabaseIndex::ClearRows()
+{
+    for (unsigned int row = 0; row < GetRowCapacity(); ++row)
+        ClearRow(row);
+}
+
 // An explicit lookup omits the fallback record.
 int cDatabaseIndex::FindIndex(unsigned int key) const
 {
@@ -4654,9 +4661,9 @@ extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 extern "C" void ClearPayloadRows(DatabasePayloadDescriptorView* descriptor)
 {
     if (descriptor->mIndex)
-        fn_800716BC(descriptor->mIndex);
+        descriptor->mIndex->ClearRows();
     if (descriptor->mSecondaryIndex)
-        fn_800716BC(descriptor->mSecondaryIndex);
+        descriptor->mSecondaryIndex->ClearRows();
     if (descriptor->mPayloadStore)
         fn_8052FB70(descriptor->mPayloadStore);
     descriptor->mState->ResetCount();
@@ -4682,33 +4689,33 @@ extern "C" int ErasePayloadRow(DatabasePayloadDescriptorView* descriptor, unsign
 extern "C" void ClearLookupRows(DatabaseLookupDescriptorView* descriptor)
 {
     if (descriptor->mIndex)
-        fn_800716BC(descriptor->mIndex);
+        descriptor->mIndex->ClearRows();
     if (descriptor->mIndexedRows)
         fn_8053BE58(descriptor->mIndexedRows);
     for (int i = 0; i < 2; ++i)
-        fn_800716BC(descriptor->mPairIndexes[i]);
+        descriptor->mPairIndexes[i]->ClearRows();
     if (descriptor->mTailIndex)
-        fn_800716BC(descriptor->mTailIndex);
+        descriptor->mTailIndex->ClearRows();
     descriptor->mState->ResetCount();
 }
 
 // Clears the second paired index without changing the other lookup stores.
 extern "C" void ClearSecondaryLookupRows(DatabaseLookupDescriptorView* descriptor)
 {
-    fn_800716BC(descriptor->mPairIndexes[1]);
+    descriptor->mPairIndexes[1]->ClearRows();
 }
 
 // Clears the grouped auxiliary rows and resets the active key range.
 extern "C" void ClearAuxiliaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
 {
     for (int i = 0; i < 2; ++i) {
-        fn_800716BC(descriptor->mGroups[i].mIndex);
+        descriptor->mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j)
-            fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+            descriptor->mGroups[i].mSubindexes[j]->ClearRows();
     }
     for (int i = 0; i < 5; ++i)
-        fn_800716BC(descriptor->mSlots[i]);
-    fn_800716BC(descriptor->mTailIndex);
+        descriptor->mSlots[i]->ClearRows();
+    descriptor->mTailIndex->ClearRows();
     descriptor->mState->ResetCount();
 }
 
@@ -4716,28 +4723,28 @@ extern "C" void ClearAuxiliaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
 extern "C" void ClearAuxiliarySecondaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
 {
     for (int i = 1; i < 2; ++i) {
-        fn_800716BC(descriptor->mGroups[i].mIndex);
+        descriptor->mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j)
-            fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+            descriptor->mGroups[i].mSubindexes[j]->ClearRows();
     }
     for (int i = 1; i < 5; ++i)
-        fn_800716BC(descriptor->mSlots[i]);
+        descriptor->mSlots[i]->ClearRows();
 }
 
 // Clears the extended rows while keeping the allocated indexes.
 extern "C" void ClearExtendedRows(DatabaseExtendedDescriptorView* descriptor)
 {
     if (descriptor->mIndex)
-        fn_800716BC(descriptor->mIndex);
+        descriptor->mIndex->ClearRows();
     for (int i = 0; i < 2; ++i) {
         if (descriptor->mGroups[i].mIndex)
-            fn_800716BC(descriptor->mGroups[i].mIndex);
+            descriptor->mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j) {
             if (descriptor->mGroups[i].mSubindexes[j])
-                fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+                descriptor->mGroups[i].mSubindexes[j]->ClearRows();
         }
     }
-    fn_800716BC(descriptor->mTailIndex);
+    descriptor->mTailIndex->ClearRows();
     descriptor->mState->ResetCount();
 }
 

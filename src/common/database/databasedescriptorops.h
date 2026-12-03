@@ -5,8 +5,6 @@
 #include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
 
-extern "C" void fn_800716BC(cDatabaseIndex* index);
-
 // In progress. The backing array holds 48-byte records with two text fields.
 class DatabaseWideRowIndex : public cDatabaseIndex {
 public:
@@ -560,7 +558,7 @@ struct DatabaseExtendedDescriptorView : DatabaseTableDescriptor {
 inline void ClearDatabaseDescriptorRows(DatabaseTableDescriptor* table)
 {
     if (table->mIndex)
-        fn_800716BC(table->mIndex);
+        table->mIndex->ClearRows();
     if (table->mState)
         table->mState->ResetCount();
 }
