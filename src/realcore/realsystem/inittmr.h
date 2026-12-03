@@ -7,6 +7,8 @@ void ttDoTimerMsg();
 extern "C" {
 int TIMER_init(int frequency);
 void TIMER_restore();
+unsigned int TIMER_getticks();
+int TIMER_getfrequency();
 }
 
 #endif

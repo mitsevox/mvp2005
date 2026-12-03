@@ -6,6 +6,7 @@
 #include "common/ai/player/player.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "realcore/realsystem/inittmr.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -260,13 +261,13 @@ void cSceneReplay::Reset()
     mManual = 0;
     mCamera = 0;
     mPosition = gZeroCoord3;
-    mUnk34 = 0;
+    mCameraTransitionPending = 0;
     mUnk24 = 0.0f;
     mUnk10 = 0;
     mUnk14 = 0;
     mActive = 0;
     mUnk2C = 0;
-    mUnk30 = 0;
+    mCameraTransitionDeadline = 0;
 }
 
 // Replay teardown leaves the shared camera resource in place.
@@ -345,4 +346,18 @@ void cSceneReplay::UpdateCameraControls(int controller)
     }
     if (mCamera == 0)
         UpdateManualCameraPosition(controller);
+}
+
+extern "C" void fn_80107F74(void* resource, int index, int state);
+
+// Give the replay camera display a tenth of a second to switch between its two states.
+void cSceneReplay::StartCameraTransition()
+{
+    mCameraTransitionPending = 1;
+    int delay = TIMER_getfrequency() / 10;
+    mCameraTransitionDeadline = TIMER_getticks() + delay;
+    if (mCameraResource) {
+        fn_80107F74(mCameraResource, 1, mUnk2C);
+        fn_80107F74(mCameraResource, 0, mUnk2C ^ 1);
+    }
 }

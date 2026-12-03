@@ -1,6 +1,7 @@
 #ifndef REALSYSTEM_H
 #define REALSYSTEM_H
 
+#include "realcore/realsystem/inittmr.h"
 #include <dolphin/os/OSAlarm.h>
 #include <dolphin/os/OSMessage.h>
 #include <dolphin/os/OSMutex.h>
@@ -52,7 +53,6 @@ BOOL MEMSYS_validaddress(const void* address, int, int);
 void REAL_abortmessage(const char* format, ...);
 void REAL_addexit(void (*callback)());
 void REAL_removeexit(void (*callback)());
-unsigned int TIMER_getticks();
 unsigned int TIMER_elapsedticks();
 int SYNCTASK_run(void* context);
 int TIMER_deadlinepassed();
