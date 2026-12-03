@@ -94,6 +94,16 @@ cPlayer* cSubstitutionMgr::ChooseOtherPlayer(cPlayer* recommended, cPlayer* firs
     return first;
 }
 
+// Selects the team that is on defense for the substitution decision.
+int cSubstitutionMgr::GetFieldingSide() {
+    return mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+}
+
+// Supplies the current outs when comparing substitution candidates.
+unsigned char cSubstitutionMgr::GetOuts() {
+    return mScene->mUnk6F8->mRoster->mState.mOuts;
+}
+
 // Clears the active candidates but keeps the priority used to build the list.
 void cSubstitutionCandidates::Clear() {
     mCount = 0;

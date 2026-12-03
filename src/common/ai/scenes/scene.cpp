@@ -189,6 +189,37 @@ cPlayer* cScene::GetLineupPlayer(int side, int index)
         return 0;
 }
 
+extern "C" int fn_800968C0(cSceneTeam* team, int playerID, int fallbackToFirst);
+extern "C" int fn_800A8898(cSceneUnk6F8* setup);
+extern "C" void fn_80081D70(cSceneRoster* roster);
+
+// Finds the live player for a saved roster ID, with the team lookup's first-slot fallback.
+cPlayer* cScene::GetPlayerByID(int side, int playerID)
+{
+    if (side > 2) {
+        bool batting = false;
+        if (mUnk6F8->mRoster->mState.mBattingSide)
+            batting = true;
+        side = side == 3 ? batting : !batting;
+    }
+
+    int index = fn_800968C0(&mUnk6F8->mRoster->mTeams[side], playerID, 1);
+    cPlayer* player = 0;
+    if (index != 0xFF)
+        player = mRosterPlayers[side][index];
+    return player;
+}
+
+// Wraps the batting order after a plate appearance and clears the pitch count.
+void cScene::AdvanceBattingOrder()
+{
+    cSceneUnk6F8* setup = mUnk6F8;
+    int side = fn_800A8898(setup);
+    cSceneBattingOrder& order = setup->mRoster->mTeams[side].mBattingOrder;
+    order.mPosition = (order.mPosition + 1) % order.mCount;
+    fn_80081D70(setup->mRoster);
+}
+
 // Scene mode 1 uses the first roster player directly instead of a lineup selection.
 cPlayer* cScene::GetSinglePlayer()
 {

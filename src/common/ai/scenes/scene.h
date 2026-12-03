@@ -53,13 +53,25 @@ public:
     bool Unk801DC658(COORD3* point, int);
 };
 
+// The team-owned batting order initialized at 0x8009643C.
+struct cSceneBattingOrder {
+    unsigned char* mRosterIndices; // 0x0 lineup entries in plate-appearance order
+    unsigned int mCount;           // 0x4 active entries
+    unsigned int mCapacity;        // 0x8 storage limit
+    unsigned int mPosition;        // 0xC current batter's position in that order
+};
+
 // The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
 // In progress: only the members used by the scene, pitcher and umpire are modeled.
 struct cSceneTeam {
-    char mPad0[0x108];           // 0x000 layout unknown
+    char mPad0[0x78];            // 0x000 layout before the bullpen count is unknown
+    int mBullpenCount;           // 0x078 available warm-up pitchers
+    char mPad7C[0x8C];           // 0x07C layout through the bench placement request is unknown
     int mUnk108;                 // 0x108 requests the bench placement flag
     int mUnk10C;                 // 0x10C cleared by the umpire at the start of the pitch sequence
-    char mPad110[0x6C];          // 0x110 layout before the lineup is unknown
+    char mPad110[0x58];          // 0x110 layout before the batting order is unknown
+    cSceneBattingOrder mBattingOrder; // 0x168 plate-appearance order
+    char mPad178[4];             // 0x178 layout before the lineup is unknown
     unsigned char mLineup[10];  // 0x17C roster index by lineup slot, or 0xFF
     char mPad186[0x1A];          // 0x186 layout after the lineup is unknown
     int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
@@ -73,7 +85,8 @@ struct cSceneTeam {
 struct cSceneRosterState {
     char mPad0[1];               // 0x00 state before the out count is unmodeled
     unsigned char mOuts;         // 0x01 outs in the current half-inning
-    char mPad2[6];               // 0x02 remaining count and state bytes are unmodeled
+    unsigned char mStrikes;      // 0x02 strikes in the current plate appearance
+    char mPad3[5];               // 0x03 remaining count and state bytes are unmodeled
     int mBattingSide;            // 0x08 selects side zero or one for the half-inning
     char mPadC[0x30];            // 0x0C remaining state records are unmodeled
 };
@@ -114,9 +127,12 @@ struct cAIManagerUnk8 {
     void Reset();
     void Init();
     void OnPreparePitch();
+    void SnapshotStrikeCount();
     void ClearEventCode();
 
-    char mPad0[0xC];            // 0x00 unmodeled, including scene and manager pointers
+    cScene* mScene;             // 0x00 scene supplying the current count
+    char mPad4[4];              // 0x04 remaining event-state link is unmodeled
+    int mStrikesBeforePitch;   // 0x08 strike count captured as the pitch countdown starts
     int mUnkC;                 // 0x0C set by the pitcher notifications
     int mUnk10;                // 0x10 cleared by the pitcher notifications
     char mPad14[0x8];           // 0x14 unmodeled, including the virtual table pointer at +0x18
@@ -133,6 +149,7 @@ public:
 
     // Get the two pitchers assigned to this side's bullpen, if present.
     void GetBullpenPitchers(int side, cPlayer** first, cPlayer** second);
+    int GetBullpenPitcherCount(int side);
     // Clear the field's pair when the regular scene resumes.
     void ClearBullpenFieldPair();
     // Give the bullpen AI the ball involved in the event.
@@ -240,6 +257,10 @@ public:
     cPlayer* GetRosterPlayer(int side, int index);
     // Resolves a lineup entry to its team roster player.
     cPlayer* GetLineupPlayer(int side, int index);
+    // Resolves a saved player identifier on the requested side to its live player.
+    cPlayer* GetPlayerByID(int side, int playerID);
+    // Moves the batting team to its next lineup position and clears the pitch count.
+    void AdvanceBattingOrder();
     cPlayer* GetSinglePlayer();
     cPlayer* GetTeamManager(int group, int side);
     // Add this player to the scene in the requested slot.
