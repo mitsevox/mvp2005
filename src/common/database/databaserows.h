@@ -145,6 +145,10 @@ struct DatabaseIndexedRow {
     char mUnknown1DC[4]; // Final word outside the tail word array.
 };
 
+extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndexedRow* row);
+extern "C" unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position);
+extern "C" void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);
+
 // In progress. The retained lookup uses the hash pointer at +0x04.
 struct DatabaseIndexedRowStore {
     char mUnknown000[0xC]; // Store metadata before the row count.

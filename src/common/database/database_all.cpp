@@ -5173,14 +5173,11 @@ int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
 int fn_8053B6CC(const DatabaseIndexedRow* row, unsigned int word);
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
-void fn_8053CC1C(DatabaseIndexedRow* row);
 unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
 unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
 unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
 unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-unsigned int fn_8053CA58(const DatabaseIndexedRow* row);
 unsigned int fn_8053CA8C(const DatabaseIndexedRow* row, unsigned int position);
-unsigned int fn_8053CAD4(const DatabaseIndexedRow* row, unsigned int position);
 unsigned int fn_8053CAE0(const DatabaseIndexedRow* row);
 void fn_8053CB1C(DatabaseIndexedRow* row, unsigned int word);
 void fn_8053CB94(DatabaseIndexedRow* row, unsigned int word, unsigned int position);
@@ -5256,13 +5253,13 @@ void cDatabaseTableManager::ResetIndexedRowSequenceCursors()
 {
     DatabaseIndexedRowStore* rows = mIndexedRows;
     for (unsigned int index = 0; index < rows->mCount; ++index)
-        fn_8053CC1C(&rows->mRows[index]);
+        DatabaseIndexedRowResetSequenceCursor(&rows->mRows[index]);
 }
 
 // Counts the occupied entries in the five-slot sequence.
 unsigned int cDatabaseTableManager::CountIndexedRowSequence(unsigned int key) const
 {
-    return fn_8053CA58(mIndexedRows->GetRow(key));
+    return DatabaseIndexedRowCountSequenceWords(mIndexedRows->GetRow(key));
 }
 
 // Reads the word selected by a sequence position, or zero for an unused slot.
@@ -5274,7 +5271,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowSequenceWord(unsigned int key, 
 // Reads a sequence entry's stored byte index.
 unsigned char cDatabaseTableManager::GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const
 {
-    return static_cast<unsigned char>(fn_8053CAD4(mIndexedRows->GetRow(key), position));
+    return static_cast<unsigned char>(DatabaseIndexedRowGetSequenceIndex(mIndexedRows->GetRow(key), position));
 }
 
 // Reads the word at the current sequence position, or zero when it is absent.
