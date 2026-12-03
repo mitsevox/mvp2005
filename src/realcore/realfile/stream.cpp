@@ -6,6 +6,19 @@
 
 extern unsigned int lbl_806EF478;
 
+static inline unsigned int ChunkWord(const unsigned char* word) {
+    return (unsigned int)word[3] << 24 | (unsigned int)word[2] << 16 |
+           (unsigned int)word[1] << 8 | word[0];
+}
+
+static inline void PutChunkWord(unsigned char* word, unsigned int value) {
+    word[0] = value;
+    word[1] = value >> 8;
+    word[2] = value >> 16;
+    word[3] = value >> 24;
+}
+
+int parsechunks(STREAMHEADERtag* stream);
 void startnextrequest(STREAMHEADERtag* stream, int priority);
 void restartstream(STREAMHEADERtag* stream, int priority);
 
@@ -128,8 +141,7 @@ static void freerequest(STREAMHEADERtag* stream, REQUESTSTRUCTtag* request) {
 
 // The first matching filter owns the chunk. A result of -2 tells the parser to discard it.
 static int filterchunk(STREAMHEADERtag* stream, STREAMCHUNKHDR* chunk) {
-    unsigned int tag = (unsigned int)chunk->tag[3] << 24 | (unsigned int)chunk->tag[2] << 16 |
-                       (unsigned int)chunk->tag[1] << 8 | chunk->tag[0];
+    unsigned int tag = ChunkWord(chunk->tag);
     for (int index = 0; index < stream->filterCount; ++index) {
         StreamFilter* filter = &stream->filters[index];
         if ((tag & filter->mask) == filter->tag) {
@@ -156,6 +168,87 @@ static void closecallback(int, int, void* data) {
     if (stream->operation) {
         FILESYS_callbackop(stream->operation, opencallback);
     }
+}
+
+// Completes the current transfer, then advances the queue or refills the ring.
+void readcallback(int, int, void* data) {
+    STREAMHEADERtag* stream = static_cast<STREAMHEADERtag*>(data);
+    REQUESTSTRUCTtag* request = stream->activeRequest;
+    int received;
+    bool finished;
+    if (request->memoryBacked == 1) {
+        received = stream->requestedBytes;
+        finished = stream->readOffset + received >= request->lengthOrOffset;
+    } else {
+        received = FILESYS_completeop(stream->operation);
+        finished = received < stream->requestedBytes;
+    }
+    stream->readOffset += received;
+    stream->writePosition += received;
+    int reachedEnd = parsechunks(stream);
+    if (request->state == 4) {
+        startnextrequest(stream, stream->greedyPriority);
+    } else if (finished || reachedEnd) {
+        MUTEX_lock(&stream->mutex);
+        if (request->state != 4) {
+            request->state = 3;
+        }
+        MUTEX_unlock(&stream->mutex);
+        startnextrequest(stream, stream->greedyPriority);
+    } else {
+        restartstream(stream, stream->greedyPriority - 1);
+    }
+}
+
+// Starts the next request, reusing the backing file only when the filename matches.
+void startnextrequest(STREAMHEADERtag* stream, int priority) {
+    REQUESTSTRUCTtag* request = 0;
+    MUTEX_lock(&stream->mutex);
+    bool drained;
+    if (!stream->activeRequest) {
+        drained = true;
+    } else if (stream->activeRequest->state == 1) {
+        drained = false;
+    } else if (!stream->activeRequest->next) {
+        drained = true;
+    } else {
+        stream->activeRequest = stream->activeRequest->next;
+        drained = false;
+    }
+    if (drained) {
+        stream->state = 0;
+    } else {
+        request = stream->activeRequest;
+        unsigned char* bufferStart = stream->parsedPosition;
+        request->state = 2;
+        request->bufferStart = bufferStart;
+    }
+    MUTEX_unlock(&stream->mutex);
+    if (drained) {
+        return;
+    }
+    stream->writePosition = stream->parsedPosition;
+    if (request->memoryBacked == 1) {
+        stream->readOffset = 0;
+    } else {
+        stream->readOffset = request->lengthOrOffset;
+        if (strcmp(request->filename, stream->filename)) {
+            strcpy(stream->filename, request->filename);
+            if (!stream->file) {
+                stream->operation = FILESYS_open(stream->filename, 1, priority, stream);
+                if (stream->operation) {
+                    FILESYS_callbackop(stream->operation, opencallback);
+                }
+            } else {
+                stream->operation = FILESYS_close(stream->file, priority, stream);
+                if (stream->operation) {
+                    FILESYS_callbackop(stream->operation, closecallback);
+                }
+            }
+            return;
+        }
+    }
+    restartstream(stream, priority);
 }
 
 extern "C" {
@@ -278,6 +371,76 @@ int STREAM_queuefile(int handle, const char* filename, int offset, int endTag) {
         }
     }
     return request->token.value;
+}
+
+// Queues an in-memory stream and derives its extent from the final chunk when needed.
+int STREAM_queuemem(int handle, void* memory, int length, int endTag) {
+    STREAMHEADERtag* stream;
+    TAPSTRUCTtag* tap;
+    if (validatehandle(handle, &stream, &tap)) {
+        return 0;
+    }
+    REQUESTSTRUCTtag* request = getfreerequest(stream);
+    if (!request) {
+        return 0;
+    }
+    if (!length) {
+        STREAMCHUNKHDR* chunk = static_cast<STREAMCHUNKHDR*>(memory);
+        unsigned int tag = ChunkWord(chunk->tag);
+        while (tag != (unsigned int)endTag) {
+            int chunkSize = ChunkWord(chunk->size);
+            chunk = reinterpret_cast<STREAMCHUNKHDR*>(reinterpret_cast<unsigned char*>(chunk) + chunkSize);
+            length += chunkSize;
+            tag = ChunkWord(chunk->tag);
+        }
+        length += ChunkWord(chunk->size);
+    }
+    request->memory = memory;
+    request->lengthOrOffset = length;
+    request->endTag = endTag;
+    request->memoryBacked = 1;
+    queuerequest(stream, request);
+    MUTEX_lock(&stream->mutex);
+    int state = stream->state;
+    if (state == 0) {
+        stream->state = 1;
+    }
+    MUTEX_unlock(&stream->mutex);
+    if (state == 0) {
+        startnextrequest(stream, 0);
+    }
+    return request->token.value;
+}
+
+// Returns a ring-buffer chunk and resumes a reader paused for space.
+void STREAM_release(int handle, STREAMCHUNKHDR* chunk) {
+    STREAMHEADERtag* stream;
+    TAPSTRUCTtag* tap;
+    if (validatehandle(handle, &stream, &tap)) {
+        return;
+    }
+    unsigned char* position = reinterpret_cast<unsigned char*>(chunk);
+    if (position < stream->wrapPosition || position > stream->bufferEnd - sizeof(*chunk)) {
+        return;
+    }
+    if (ChunkWord(chunk->tag) == 0xFFFFFFFEu) {
+        return;
+    }
+    PutChunkWord(chunk->tag, 0xFFFFFFFEu);
+    decbufferusage(stream, ChunkWord(chunk->size));
+    MUTEX_lock(&stream->mutex);
+    int state = stream->state;
+    if (state == 2) {
+        stream->state = 1;
+    }
+    MUTEX_unlock(&stream->mutex);
+    if (state == 2) {
+        if (stream->greedy) {
+            restartstream(stream, stream->greedyPriority);
+        } else {
+            restartstream(stream, stream->priority);
+        }
+    }
 }
 
 // Returns the bytes currently ready for the addressed consumer.
