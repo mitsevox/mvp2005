@@ -7,6 +7,7 @@
 #include "realcore/realmem.h"
 #include "unk/animclientregistry.h"
 #include "unk/calendar.h"
+#include "unk/stateregistry.h"
 
 #include <stdlib.h>
 
@@ -25,6 +26,85 @@ extern unsigned int lbl_806215A8;
 extern unsigned int lbl_806215AC;
 extern unsigned int lbl_806215B0;
 extern unsigned int lbl_806215B4;
+
+// Records the registry that will handle a transition requested by this state.
+void cRegistryState::SetRegistry(cStateRegistry* owner)
+{
+    mRegistry = owner;
+}
+
+// Requests a transition in the registry that owns this state.
+void cRegistryState::Select(int id)
+{
+    mRegistry->Select(id);
+}
+
+// Adds a state at the end of the registration list and binds it to this owner.
+void cStateRegistry::Append(cRegistryState* state)
+{
+    cRegistryState* last = 0;
+    for (cRegistryState* entry = mHead; entry; entry = entry->mNext)
+        last = entry;
+    if (!last)
+        mHead = state;
+    else
+        last->mNext = state;
+    state->SetRegistry(this);
+}
+
+// Returns the first state registered for this key, or null if it is absent.
+cRegistryState* cStateRegistry::Find(int id)
+{
+    for (cRegistryState* entry = mHead; entry; entry = entry->mNext) {
+        if (id == entry->mId)
+            return entry;
+    }
+    return 0;
+}
+
+// Gives the active state its update, if one has been selected.
+void cStateRegistry::Update()
+{
+    if (mCurrent)
+        mCurrent->Update();
+}
+
+// Ends the old state's activation before entering the replacement state, if any.
+void cStateRegistry::SetCurrent(cRegistryState* state)
+{
+    if (mCurrent)
+        mCurrent->Leave();
+    mCurrent = state;
+    if (mCurrent)
+        mCurrent->Enter();
+}
+
+// Activates a state already resolved by the registry.
+void cStateRegistry::Activate(cRegistryState* state)
+{
+    SetCurrent(state);
+}
+
+// Activates the registered state for this key. Missing keys leave the current state active.
+void cStateRegistry::Select(int id)
+{
+    cRegistryState* next = Find(id);
+    if (next)
+        Activate(next);
+}
+
+// Releases the owned state list, detaching each state's list link before destruction.
+void cStateRegistry::Clear()
+{
+    cRegistryState* entry = mHead;
+    mHead = 0;
+    while (entry) {
+        cRegistryState* next = entry->mNext;
+        entry->mNext = 0;
+        delete entry;
+        entry = next;
+    }
+}
 
 // Samples both free-space measures and records a new low for either one.
 extern "C" void SampleHeapFreeSpace(int memoryClass, unsigned int* freeBytes, unsigned int* largestBlock,

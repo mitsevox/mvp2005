@@ -1,0 +1,45 @@
+#ifndef UNK_STATE_REGISTRY_H
+#define UNK_STATE_REGISTRY_H
+
+#include "common/ai/player/player.h"
+
+class cStateRegistry;
+
+// In progress. A state has a registry link and an integer key alongside its cLibNodeUser links.
+class cRegistryState : public cLibNodeUser {
+public:
+    virtual void Enter();
+    virtual void Update();
+    virtual void Leave();
+
+    void SetRegistry(cStateRegistry* owner);
+    void Select(int id);
+
+private:
+    friend class cStateRegistry;
+
+    cStateRegistry* mRegistry;
+    cRegistryState* mNext;
+    int mId;
+};
+
+// In progress. Owns the registered state list and tracks the state receiving updates.
+class cStateRegistry {
+public:
+    virtual ~cStateRegistry();
+
+    void Append(cRegistryState* state);
+    cRegistryState* Find(int id);
+    void Update();
+    void SetCurrent(cRegistryState* state);
+    void Activate(cRegistryState* state);
+    void Select(int id);
+    void Clear();
+
+private:
+    cRegistryState* mHead;
+    cRegistryState* mCurrent;
+    char mPad08[4]; // Unknown word before the registry's virtual table pointer.
+};
+
+#endif
