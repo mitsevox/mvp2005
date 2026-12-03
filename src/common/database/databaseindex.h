@@ -8,7 +8,7 @@ class DatabaseBufferTransfer {
 public:
     // Transfers a byte span and advances the caller's cursor by its length.
     virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size) = 0;
-    // Mode zero refreshes the index checksum after its key is transferred.
+    // The native reader reports zero and the native writer reports one.
     virtual int GetMode() const = 0;
 
 private:

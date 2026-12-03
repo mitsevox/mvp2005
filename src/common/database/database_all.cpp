@@ -2524,7 +2524,7 @@ void DatabaseRecordBuffer::Reset()
     ClearBytes();
 }
 
-// Updates the lookup key and caches the value returned by the database lookup.
+// Updates the lookup key and caches its classified category.
 void DatabaseRecordBuffer::SetKey(unsigned int key)
 {
     mKey = key;
@@ -3744,7 +3744,7 @@ void DatabaseAuxiliaryTailRow16Index::WriteText(int, unsigned int, const char*, 
 {
 }
 
-// Transfers the fallback key and refreshes the checksum in mode zero.
+// Transfers the fallback key and refreshes the checksum while reading the index.
 void cDatabaseIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
     transfer.TransferBytes(cursor, &mFallbackKey, sizeof(mFallbackKey));
