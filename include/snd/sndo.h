@@ -265,6 +265,8 @@ int SNDCTRL_getprogvol(int shandle);
 
 int SNDCTRL_lowpass(int shandle, int lowpasscutoff);
 
+int SNDCTRL_highpass(int shandle, int highpasscutoff);
+
 int SNDmemlimits(int startaddr, int endaddr);
 
 int SNDmemlargestunused(int *paddr);
