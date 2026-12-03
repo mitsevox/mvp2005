@@ -55,6 +55,18 @@ extern "C" int fn_80308678(RenderModelSlot* slot, int count, EAGL::Model* model,
 extern "C" void fn_80308B5C(RenderModelCollection* collection);
 extern "C" void fn_80308E5C(RenderModelBinding* binding);
 
+// Tests the supplied point against the lower X and Z limits through the origin.
+extern "C" bool IsAtOrAboveRenderOriginXZ(RenderModelSlot*, const COORD3& point)
+{
+    return !(point.x < 0.0f) && point.z >= 0.0f;
+}
+
+// Tests the supplied point against the upper X and Z limits through the origin.
+extern "C" bool IsAtOrBelowRenderOriginXZ(RenderModelSlot*, const COORD3& point)
+{
+    return !(point.x > 0.0f) && point.z <= 0.0f;
+}
+
 // Releases the model instance and its bound arrays so the slot can be reused.
 extern "C" int ReleaseRenderModelSlot(RenderModelSlot* slot)
 {
@@ -133,6 +145,13 @@ extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection
 {
     fn_80308B5C(collection);
     collection->mTexture = texture;
+}
+
+// Stores a component flag in the collection slot selected by the caller.
+extern "C" void SetRenderCollectionComponentFlag(cStadiumComponentFlags* destination, int slot,
+                                                  int flag)
+{
+    destination->mCollection->mComponentFlags[slot] = flag;
 }
 
 // Takes ownership of an archive after releasing the binding's existing resources.

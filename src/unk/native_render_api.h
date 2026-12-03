@@ -6,6 +6,10 @@ class TAR;
 }
 
 class cRenderView;
+class cStadiumComponentFlags;
+
+extern "C" void SetRenderCollectionComponentFlag(cStadiumComponentFlags* destination, int slot,
+                                                  int flag);
 
 // In progress. This target owns the texture passed to the framebuffer copy helper.
 class RenderTargetBuffers
