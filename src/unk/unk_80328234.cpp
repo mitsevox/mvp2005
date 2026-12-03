@@ -113,6 +113,8 @@ public:
     void Set(float left, float right, float leftTangent, float rightTangent);
     void Get(float& left, float& right, float& leftTangent, float& rightTangent) const;
     float Evaluate(float t) const;
+    float EvaluateDerivative(float t) const;
+    float EvaluateSecondDerivative(float t) const;
 
 private:
     float mLeft;
@@ -151,11 +153,35 @@ float CubicHermiteSegment::Evaluate(float t) const
     return result;
 }
 
+// Returns the slope in local segment parameter units.
+float CubicHermiteSegment::EvaluateDerivative(float t) const
+{
+    float result;
+    float t2 = t * t;
+    result = mLeftTangent
+           - (t + t) * (3.0f * (mLeft - mRight) + (mLeftTangent + mLeftTangent) + mRightTangent)
+           + t2 * (3.0f * ((mLeft - mRight) + (mLeft - mRight) + mLeftTangent + mRightTangent));
+    return result;
+}
+
+// Returns the change in slope in local segment parameter units.
+float CubicHermiteSegment::EvaluateSecondDerivative(float t) const
+{
+    float result;
+    result = -2.0f * (3.0f * (mLeft - mRight) + (mLeftTangent + mLeftTangent) + mRightTangent)
+           + t * (6.0f * ((mLeft - mRight) + (mLeft - mRight) + mLeftTangent + mRightTangent));
+    return result;
+}
+
 class VectorHermiteCurve {
 public:
     void Reset(float relativeTolerance);
     COORD3 EvaluatePosition(float t) const;
+    COORD3 EvaluateDerivative(float t) const;
+    COORD3 EvaluateSecondDerivative(float t) const;
     void AppendPoint(const COORD3& point, const COORD3& tangent);
+    void AppendCurve(const VectorHermiteCurve& curve);
+    int SelectSegment(float* parameter) const;
 
 private:
     int mPointCount;
@@ -169,9 +195,6 @@ private:
     float mMaxDistanceRatioSquared;
     float mMinDistanceRatioSquared;
 };
-
-// Selects a segment and rewrites the parameter in its local interval.
-extern "C" int fn_8033D79C(const VectorHermiteCurve* curve, float* parameter);
 
 // Empties the curve and initializes the relative bounds for its distance search.
 void VectorHermiteCurve::Reset(float relativeTolerance)
@@ -187,12 +210,36 @@ void VectorHermiteCurve::Reset(float relativeTolerance)
 COORD3 VectorHermiteCurve::EvaluatePosition(float t) const
 {
     float parameter = t;
-    int segment = fn_8033D79C(this, &parameter);
+    int segment = SelectSegment(&parameter);
     COORD3 point;
     point.x = mX[segment].Evaluate(parameter);
     point.y = mY[segment].Evaluate(parameter);
     point.z = mZ[segment].Evaluate(parameter);
     return point;
+}
+
+// Evaluates the tangent vector at the requested curve parameter.
+COORD3 VectorHermiteCurve::EvaluateDerivative(float t) const
+{
+    float parameter = t;
+    int segment = SelectSegment(&parameter);
+    COORD3 derivative;
+    derivative.x = mX[segment].EvaluateDerivative(parameter);
+    derivative.y = mY[segment].EvaluateDerivative(parameter);
+    derivative.z = mZ[segment].EvaluateDerivative(parameter);
+    return derivative;
+}
+
+// Evaluates how the tangent vector changes with the curve parameter.
+COORD3 VectorHermiteCurve::EvaluateSecondDerivative(float t) const
+{
+    float parameter = t;
+    int segment = SelectSegment(&parameter);
+    COORD3 derivative;
+    derivative.x = mX[segment].EvaluateSecondDerivative(parameter);
+    derivative.y = mY[segment].EvaluateSecondDerivative(parameter);
+    derivative.z = mZ[segment].EvaluateSecondDerivative(parameter);
+    return derivative;
 }
 
 // Appends an endpoint and tangent. The caller supplies at most four points, spanning three segments.
@@ -206,4 +253,35 @@ void VectorHermiteCurve::AppendPoint(const COORD3& point, const COORD3& tangent)
     mLastPoint = point;
     mLastTangent = tangent;
     ++mPointCount;
+}
+
+// Appends the other curve's first endpoint and each segment's right endpoint with their tangents.
+void VectorHermiteCurve::AppendCurve(const VectorHermiteCurve& curve)
+{
+    int segmentCount = curve.mPointCount - 1;
+    for (int i = 0; i < segmentCount; ++i) {
+        COORD3 left;
+        COORD3 right;
+        COORD3 leftTangent;
+        COORD3 rightTangent;
+        curve.mX[i].Get(left.x, right.x, leftTangent.x, rightTangent.x);
+        curve.mY[i].Get(left.y, right.y, leftTangent.y, rightTangent.y);
+        curve.mZ[i].Get(left.z, right.z, leftTangent.z, rightTangent.z);
+        if (i == 0) {
+            AppendPoint(left, leftTangent);
+        }
+        AppendPoint(right, rightTangent);
+    }
+}
+
+// Subtracts the selected segment index and bounds the remainder by the curve's point range.
+int VectorHermiteCurve::SelectSegment(float* parameter) const
+{
+    int segment = (int)*parameter;
+    int lastSegment = mPointCount - 2;
+    segment = segment > lastSegment ? lastSegment : (segment < 0 ? 0 : segment);
+    *parameter -= (float)segment;
+    *parameter = *parameter > (float)(mPointCount - 1) ? (float)(mPointCount - 1)
+               : (*parameter < 0.0f ? 0.0f : *parameter);
+    return segment;
 }
