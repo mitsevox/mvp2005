@@ -10,8 +10,6 @@
 #include "string.h"
 
 extern "C" {
-void fn_8037B92C(cTunables* tunable, const char* name);
-void fn_8037B9D4(cTunables* tunable, unsigned int typeId);
 unsigned int fn_80384C88(char* text, int size, cHashTable** map, int keyedPairs,
                          const char* listType, const char* defaultToken);
 extern const char* lbl_806242C0;
@@ -36,6 +34,7 @@ extern cMemHeap* lbl_8061A5A8;
 extern int lbl_8062428C;
 extern int lbl_80624298;
 extern int lbl_8062429C;
+extern const char lbl_806057E0[];
 extern const char lbl_806057F8[];
 extern const char lbl_80605808[];
 extern const char lbl_80605814[];
@@ -70,6 +69,36 @@ void ClearTuningRegistrationSlots()
 {
     for (int index = 0; index < lbl_80624250; ++index)
         lbl_806E9684[index] = 0;
+}
+
+// Registers a type name once, leaving existing registration slots in place.
+void RegisterTuningType(cTunables* record, const char* name)
+{
+    if (!lbl_80624250) {
+        for (int i = 0; i < 165; ++i) {
+            lbl_806E9684[i] = 0;
+            lbl_806EFC10 = 0;
+        }
+    }
+    if (lbl_80624250 < 165 && LookupTuningType(HashString(name, 0)) == -1) {
+        lbl_806E9684[lbl_80624250] = record;
+        ++lbl_80624250;
+    }
+}
+
+// Registers a type when the caller already has its class hash.
+void RegisterTuningType(cTunables* record, unsigned int typeId)
+{
+    if (!lbl_80624250) {
+        for (int i = 0; i < 165; ++i) {
+            lbl_806E9684[i] = 0;
+            lbl_806EFC10 = 0;
+        }
+    }
+    if (lbl_80624250 < 165 && LookupTuningType(typeId) == -1) {
+        lbl_806E9684[lbl_80624250] = record;
+        ++lbl_80624250;
+    }
 }
 
 // Stores one registered value and terminates its bounded name.
@@ -205,6 +234,20 @@ cTunablesList::cTunablesList()
 // Table and archive cleanup is handled before destroying the list.
 cTunablesList::~cTunablesList()
 {
+}
+
+// Initializes the tuning list and its member workspace on first access.
+cTunablesList* cTunablesList::Get()
+{
+    if (!lbl_80624260) {
+        lbl_80624260 = new ((cMemHeap*)0) cTunablesList;
+        lbl_80624260->OpenArchive(lbl_806057E0);
+        int membersAllocated = lbl_80624254 ? 1 : 0;
+        if (!membersAllocated) {
+            AllocateTuningMembers(lbl_80624288);
+        }
+    }
+    return lbl_80624260;
 }
 
 // Releases record tables and clears the registration list before deleting the singleton.
@@ -442,13 +485,13 @@ void cSceneObject::TransformLocalPoint(const COORD3* input, COORD3* output)
 // Registers the record under the hash of its class name.
 cTunables::cTunables(const char* name)
 {
-    fn_8037B92C(this, name);
+    RegisterTuningType(this, name);
 }
 
 // Registers the record with a precomputed class ID.
 cTunables::cTunables(unsigned int typeId)
 {
-    fn_8037B9D4(this, typeId);
+    RegisterTuningType(this, typeId);
 }
 
 // The base has no value storage to release.
