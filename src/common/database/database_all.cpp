@@ -7377,6 +7377,54 @@ void DatabaseAuxiliaryDescriptor::ClearSecondaryRows()
         mSlots[i]->ClearRows();
 }
 
+extern const char lbl_805B57A8[];
+extern const char lbl_805B57B4[];
+extern const char lbl_805B57C4[];
+extern const char lbl_805B57D4[];
+extern const char lbl_805B57E0[];
+extern const char lbl_805B57F0[];
+extern const char lbl_805B5800[];
+extern const char lbl_805B580C[];
+extern const char lbl_805B581C[];
+
+// Allocates each missing auxiliary store at the shared row capacity.
+void DatabaseAuxiliaryDescriptor::CreateStorage()
+{
+    const unsigned int rowCapacity = 0xCB2;
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(rowCapacity, 0, 0, lbl_805B5748, 2573);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseExtendedMainRowIndex(lbl_805B57A8, mState, rowCapacity);
+    if (!mSecondaryIndexes[0])
+        mSecondaryIndexes[0] = new ((cMemHeap*)0) DatabaseExtendedSideRowIndex(lbl_805B57B4, mState, rowCapacity);
+    if (!mSecondaryIndexes[1])
+        mSecondaryIndexes[1] = new ((cMemHeap*)0) DatabaseExtendedSideRowIndex(lbl_805B57C4, mState, rowCapacity);
+    if (!mGroups[0].mIndex)
+        mGroups[0].mIndex = new ((cMemHeap*)0) DatabaseExtendedByteRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[1].mIndex)
+        mGroups[1].mIndex = new ((cMemHeap*)0) DatabaseExtendedByteRowIndex(lbl_805B57D4, mState, rowCapacity);
+    if (!mGroups[0].mSubindexes[0])
+        mGroups[0].mSubindexes[0] = new ((cMemHeap*)0) DatabaseExtendedRow12Index(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[0].mSubindexes[1])
+        mGroups[0].mSubindexes[1] = new ((cMemHeap*)0) DatabaseExtendedRow12Index(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[1].mSubindexes[0])
+        mGroups[1].mSubindexes[0] = new ((cMemHeap*)0) DatabaseExtendedRow12Index(lbl_805B57E0, mState, rowCapacity);
+    if (!mGroups[1].mSubindexes[1])
+        mGroups[1].mSubindexes[1] = new ((cMemHeap*)0) DatabaseExtendedRow12Index(lbl_805B57F0, mState, rowCapacity);
+    if (!mSlots[0])
+        mSlots[0] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mSlots[1])
+        mSlots[1] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B5800, mState, rowCapacity);
+    if (!mSlots[2])
+        mSlots[2] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B580C, mState, rowCapacity);
+    if (!mSlots[3])
+        mSlots[3] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B580C, mState, rowCapacity);
+    if (!mSlots[4])
+        mSlots[4] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B580C, mState, rowCapacity);
+    if (!mTailIndex)
+        mTailIndex = new ((cMemHeap*)0) DatabaseAuxiliaryTailRow16Index(lbl_805B581C, mState, rowCapacity);
+}
+
 // Transfers the associated stores in their original buffer order.
 void DatabaseAuxiliaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
