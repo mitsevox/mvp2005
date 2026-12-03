@@ -34,6 +34,11 @@ protected:
     cPlayer* GetPendingLineupPlayer(int side, int slot);
     void SetPendingLineupPlayer(int side, int slot, cPlayer* player, bool requestPitcherChange);
     int FindPendingLineupSlot(cPlayer* player);
+    int EvaluateAvailablePitcher(cPlayer* player);
+    cPlayer* FindOtherBullpenPitcher(cPlayer* pitcher);
+    int GetReliefPitcherBand(cPlayer* player);
+    int LimitByCurrentInningScore(cPlayer* player, bool oppositeSide);
+    int GetOffensiveOpportunityCount(cPlayer* player);
     int ApplySubstitution(cPlayer* outgoing, cPlayer* incoming);
 
     int mUnkC;   // 0x0C cleared with the lineup changes
@@ -64,6 +69,10 @@ public:
     void ApplyBattingSideLineupChanges();
 
 private:
+    bool HasOffensiveStrategyCodeEight(cPlayer* player);
+    void CheckPitcherReplacementAtBat(cPlayer* player);
+    int TryOffensiveReplacement(cPlayer* player, int reason, int selectionMode);
+    int GetOffensiveReplacementReason(cPlayer* player);
     bool CanCheckOffensiveSubstitutions();
     void ClearLineupPositions();
     int GetLineupPosition(int side);

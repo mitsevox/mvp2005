@@ -7,6 +7,8 @@
 #include "common/ai/scenes/scene.h"
 
 extern "C" {
+int fn_801ADC44(cDefSubstitutionMgr* manager, cPlayer* pitcher, cPlayer* batter);
+bool fn_8017DCCC(cAIManager* manager, cPlayer* pitcher);
 int fn_8017D6B8(cAIManager* manager, int side, cPlayer* incoming, cPlayer* outgoing,
                 cPlayer* alternatePitcher, cPlayer* currentPitcher);
 void fn_8017DF2C(cAIManager* manager, cPlayer* pitcher);
@@ -146,6 +148,25 @@ bool cDefSubstitutionMgr::CanTryPitcherReplacement(cPlayer* player, int inningLi
         (!excludeRosterList50 || !IsInTeamRosterList50(player)))
         result = true;
     return result;
+}
+
+// Checks the pitcher's bullpen for a reference to the current batter.
+bool cDefSubstitutionMgr::HasBullpenReferenceForBatter(cPlayer* pitcher) {
+    return fn_801ADC44(this, pitcher, mScene->GetCurrentBatter()) != 0;
+}
+
+// Removes the saved pair for a pitcher with a recorded bullpen reference.
+void cDefSubstitutionMgr::RemoveBullpenReference(cPlayer* pitcher, int) {
+    if (GetBullpenReference(pitcher))
+        mReferences[pitcher->mInt708].Remove(pitcher);
+}
+
+// Returns the reference player ID for a listed bullpen pitcher.
+int cDefSubstitutionMgr::GetBullpenReference(cPlayer* pitcher) {
+    int reference = 0;
+    if (pitcher && fn_8017DCCC(mManager, pitcher))
+        reference = pitcher->cPlayerPitcher::mInt50;
+    return reference;
 }
 
 // Checks both teams for pitching changes at the manager's pitch event.

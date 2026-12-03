@@ -78,6 +78,9 @@ private:
     void RemoveTeamBullpenPitchers(cPlayer* player);
     bool ExceedsReplacementThreshold(cPlayer* player, int value);
     bool CanTryPitcherReplacement(cPlayer* player, int inningLimit, bool excludeRosterList50);
+    bool HasBullpenReferenceForBatter(cPlayer* pitcher);
+    void RemoveBullpenReference(cPlayer* pitcher, int);
+    int GetBullpenReference(cPlayer* pitcher);
     void CheckPitcherChange();
     void CheckReplacementPitcher();
 

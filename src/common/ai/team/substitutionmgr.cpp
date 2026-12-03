@@ -9,6 +9,19 @@
 #include "common/animation/chooser.h"
 
 extern "C" {
+int fn_801B5298(cSubstitutionMgr* manager, cPlayer* player);
+int fn_801B37C0(cSubstitutionMgr* manager, cPlayer* player);
+int fn_801B38A8(cSubstitutionMgr* manager, int side, bool oppositeSide);
+int fn_801B608C(cSubstitutionMgr* manager, cPlayer* player);
+int fn_801B62E4(cSubstitutionMgr* manager, int side);
+int fn_801AED58(cOffStrategyMgr* strategy, cPlayer* player);
+int fn_801AEBB0(cOffStrategyMgr* strategy, cPlayer* player);
+bool fn_801B19E8(cOffSubstitutionMgr* manager, cPlayer* player);
+cPlayer* fn_801B1DD8(cOffSubstitutionMgr* manager, cPlayer* player, int reason, int selectionMode,
+                     bool alternateScore);
+bool fn_801B350C(cSubstitutionMgr* manager, cPlayer* candidate, cPlayer* player, bool alternateScore);
+int fn_801B13D0(cOffSubstitutionMgr* manager, cPlayer* player, cPlayer* replacement, int reason);
+int fn_801B5FC4(cSubstitutionMgr* manager, int side);
 int fn_8006BE18(cSceneUnk6F8* setup);
 int fn_80076644(int position, int primaryPosition, int secondaryPosition);
 int fn_80097450(cSceneTeam* team, int rosterId);
@@ -160,6 +173,43 @@ int cSubstitutionMgr::GetAdjustedInningsRemaining(int side, int endOfHalf) {
     return innings;
 }
 
+// Returns the evaluation only if the player can pitch.
+int cSubstitutionMgr::EvaluateAvailablePitcher(cPlayer* player) {
+    return CanPlayPosition(player, 0) == 1 ? fn_801B5298(this, player) : 0;
+}
+
+// Checks both listed bullpen pitchers for the other choice.
+cPlayer* cSubstitutionMgr::FindOtherBullpenPitcher(cPlayer* pitcher) {
+    cPlayer* first;
+    cPlayer* second;
+    mManager->GetBullpenPitchers(pitcher->mInt708, &first, &second);
+    if (!first && !second)
+        return 0;
+    if (pitcher == first)
+        return second;
+    return first;
+}
+
+// Forwards the player to the rating-based relief band.
+int cSubstitutionMgr::GetReliefPitcherBand(cPlayer* player) {
+    return fn_801B37C0(this, player);
+}
+
+// Limits the player's result by the selected club's current-inning score.
+int cSubstitutionMgr::LimitByCurrentInningScore(cPlayer* player, bool oppositeSide) {
+    int inningScore = fn_801B38A8(this, player->mInt708, oppositeSide);
+    int playerLimit = fn_801B608C(this, player);
+    return inningScore > playerLimit ? playerLimit : inningScore;
+}
+
+// Combines the out count, occupied bases and the other club's inning score.
+int cSubstitutionMgr::GetOffensiveOpportunityCount(cPlayer* player) {
+    int side = player->mInt708;
+    int opportunities = 2 - GetOuts();
+    opportunities += fn_801B62E4(this, side);
+    return opportunities + fn_801B38A8(this, side, true);
+}
+
 // Apply the lineup change on the incoming player's team.
 int cSubstitutionMgr::ApplySubstitution(cPlayer* outgoing, cPlayer* incoming) {
     return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, 0);
@@ -234,6 +284,46 @@ void cOffSubstitutionMgr::ApplyBattingSideLineupChanges() {
             side = 1;
         fn_801B445C(this, side);
     }
+}
+
+// Checks whether either offensive strategy query reports code eight for the player.
+bool cOffSubstitutionMgr::HasOffensiveStrategyCodeEight(cPlayer* player) {
+    if (fn_801AED58(mScene->mUnk700->mOffStrategy, player) == 8
+        || fn_801AEBB0(mScene->mUnk700->mOffStrategy, player) == 8)
+        return true;
+    return false;
+}
+
+// Checks whether to replace the pitcher when his lineup spot comes up.
+void cOffSubstitutionMgr::CheckPitcherReplacementAtBat(cPlayer* player) {
+    if (fn_801B19E8(this, player)) {
+        bool extendedSearch = GetAdjustedInningsRemaining(player->mInt708, 0) > 3;
+        TryOffensiveReplacement(player, 2, extendedSearch);
+    }
+}
+
+// Looks for an eligible offensive replacement and tries the change.
+int cOffSubstitutionMgr::TryOffensiveReplacement(cPlayer* player, int reason, int selectionMode) {
+    cPlayer* replacement = fn_801B1DD8(this, player, reason, selectionMode, false);
+    if (replacement && fn_801B350C(this, replacement, player, false) == 1)
+        return fn_801B13D0(this, player, replacement, reason);
+    return 0;
+}
+
+// Chooses the replacement reason using the player's role and late-game situation.
+int cOffSubstitutionMgr::GetOffensiveReplacementReason(cPlayer* player) {
+    int need = 4;
+    if (player->mInt460 == 0) {
+        need = 3;
+        int margin = fn_801B5FC4(this, player->mInt708);
+        if (margin >= 1 && margin <= 2) {
+            if (GetScheduledInningsRemaining() <= 0)
+                need = 0;
+            else if (GetScheduledInningsRemaining() <= 1)
+                need = 1;
+        }
+    }
+    return need;
 }
 
 // Applies the scene's offensive substitution gate for the batting team.
