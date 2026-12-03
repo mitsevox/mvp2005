@@ -1,7 +1,15 @@
 #include "scriptpresentation.h"
+#include "scriptcommandcontext.h"
+
+class cPresentationCamera;
+class cPresentationTransition;
 
 extern const char* lbl_8061BE14;
 extern "C" void fn_802CF4B4(cCameraHandheldSettings*, cTunables*);
+extern "C" cPresentationCamera* fn_801A4CE8(cScene*, int);
+extern "C" void fn_802D57E4(cPresentationCamera*, int, unsigned int, unsigned int, unsigned int);
+extern "C" cPresentationTransition* fn_8031C6A8();
+extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -369,8 +377,8 @@ cScriptPIP::cScriptPIP() : cScriptCommand(0x2C1A5FC6)
 {
     mVisible = false;
     mMainViewport = 0;
-    mPIPViewport = 0;
     mPIPScriptName = 0;
+    mPIPViewport = 0;
 }
 
 // Releases the shared script tuning record.
@@ -407,6 +415,13 @@ unsigned int cScriptPIP::GetTypeId()
 cTunables* cScriptPIP::Create()
 {
     return new (gMainHeap) cScriptPIP;
+}
+
+// Applies the picture-in-picture settings to the scene's primary camera.
+void cScriptPIP::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationCamera* camera = fn_801A4CE8(context->mScene, 1);
+    fn_802D57E4(camera, mVisible, mMainViewport, mPIPViewport, mPIPScriptName);
 }
 
 // The dispatcher waits until the end of this command's interval.
@@ -520,6 +535,13 @@ cTunables* cTransitionWipe::Create()
     return new (gMainHeap) cTransitionWipe;
 }
 
+// Starts the requested wipe with its duration in frames.
+void cTransitionWipe::Begin(cScriptCommandContext*, int, float, float, float)
+{
+    cPresentationTransition* transition = fn_8031C6A8();
+    fn_8031C6C0(transition, mTransitionType + 1, (int)(mDuration * 60.0f), 0);
+}
+
 // Clears the two depth-of-field selectors and disables the blend curve.
 cBlendDepthOfField::cBlendDepthOfField() : cScriptCommand(0x3003FE5B)
 {
@@ -571,7 +593,9 @@ void cBlendDepthOfField::Slot8()
 // Starts without a seek, an event offset, or a playback-speed curve.
 cScriptReplay::cScriptReplay() : cScriptCommand(0x2916F5EA)
 {
-    mSeek = mUseEvent = mUseSplineSpeed = false;
+    mSeek = false;
+    mUseSplineSpeed = false;
+    mUseEvent = false;
     mEvent = 0;
     mDeltaTime = 0.0f;
 }
