@@ -3,10 +3,10 @@
 
 // Installs the one-shot, looping and packetized EA XA unpackers.
 extern "C" void MIXI_initunpackxa() {
-    lbl_806AA2D4.unpackInit[9] = SFILTER_unpackxafinit;
-    lbl_806AA2D4.unpackStateSize[9] = 0x2C;
-    lbl_806AA2D4.unpackStateSize[10] = 0x54;
-    lbl_806AA2D4.unpackInit[10] = SFILTER_unpackxalfinit;
-    lbl_806AA2D4.unpackInit[11] = SFILTER_unpackxapfinit;
-    lbl_806AA2D4.unpackStateSize[11] = 0x3C;
+    lbl_806AA2D4.unpackInit[3] = SFILTER_unpackxafinit;
+    lbl_806AA2D4.unpackStateSize[3] = 0x2C;
+    lbl_806AA2D4.unpackStateSize[4] = 0x54;
+    lbl_806AA2D4.unpackInit[4] = SFILTER_unpackxalfinit;
+    lbl_806AA2D4.unpackInit[5] = SFILTER_unpackxapfinit;
+    lbl_806AA2D4.unpackStateSize[5] = 0x3C;
 }

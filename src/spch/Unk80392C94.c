@@ -150,6 +150,31 @@ int iSPCH_ExpandPickWeight(unsigned int weight) {
     return (weight & 31) * lbl_80624418[(weight >> 5) & 7];
 }
 
+/* A zero repeat limit lets the same event continue without a cap. */
+int iSPCH_RepeatEvent(VoxEvent *event, unsigned int channel) {
+    int repeat = 1;
+    if (event->eventId == lbl_8069B94C[channel].event.event) {
+        int repeatLimit = event->repeatControl & 15;
+        if (repeatLimit > 0) {
+            repeat = lbl_8069B94C[channel].repeats < repeatLimit;
+        }
+    }
+    return repeat;
+}
+
+/* Apply the packed short rule before drawing from the sentence's phrases. */
+int iSPCH_ShortRuleStatus(VoxSentence *sentence, int status) {
+    int rule = sentence->phraseCountAndRule & 3;
+    int allowed = 0;
+    if (rule == 1 && status == 2)
+        allowed = 1;
+    else if (rule == 2 && status != 2)
+        allowed = 1;
+    else if (rule == 0)
+        allowed = 1;
+    return allowed;
+}
+
 /* Choose a sample within the phrase's range using its random history group. */
 int iSPCH_PickPhraseSample(PhrasePickInfo *pick) {
     pick->selectedSample = pick->firstSample + iSPCH_Rand(pick->sampleCount, pick->randomGroup);

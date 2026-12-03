@@ -22,8 +22,8 @@ unsigned int Var16Point(const unsigned char *pixels, int pitch)
     return (16 * sumOfSquares - sum * sum) >> 8;
 }
 #include "pb_globals.h"
+#include "vputil.h"
 
-extern void (*lbl_806EF43C)(const unsigned char *, unsigned char *, int, int);
 extern void (*lbl_806EF3A4)(int, unsigned char *, int);
 extern void (*lbl_806EF3A0)(int, unsigned char *, int);
 

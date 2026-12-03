@@ -4,8 +4,6 @@
 #include "vputil.h"
 #include <string.h>
 
-extern VP6_IDCT lbl_8069C4A0[];
-
 // Release the decoder's temporary pixel and transform buffers.
 void VP6_DeleteTmpBuffers(PB_INSTANCE *pbi)
 {

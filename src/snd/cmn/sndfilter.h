@@ -79,5 +79,7 @@ int SFILTER_lpfRC(void *state, int count, void *input, void *output, int channel
 int SFILTER_createLPFRC(LPFRCSTATE *state);
 void SFILTER_modifyLPFRC(LPFRCSTATE *state, int *params);
 int SFILTER_rsf(void *state, int count, void *input, void *output, int channels);
+void SFILTER_rsfsetpitch(RSFSTATE *state, int pitch);
+void SFILTER_rsfinit(RSFSTATE *state, int, int quality);
 
 #endif
