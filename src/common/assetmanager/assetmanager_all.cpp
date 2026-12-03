@@ -1845,6 +1845,22 @@ void cAssetTextureCache::BindOverrideSet(const TextureSetSource* source)
     mOverride->Bind(source);
 }
 
+extern int lbl_8061D464;
+extern int lbl_80620830;
+
+// Selects the fixed, fallback, or override texture set for an existing key.
+cAssetTextureSet* cAssetTextureCache::SelectSet(const AssetTextureKey* key, int skipFallback)
+{
+    if (skipFallback == 0 && key->mBankCode == 14) {
+        return &mSets[2];
+    }
+    if (key->mForceOverride || (lbl_8061D464 && lbl_80620830 && mOverride &&
+                                key->mTextureSetSlot == 0 && key->mBankCode == 8)) {
+        return mOverride ? mOverride : &mSets[0];
+    }
+    return key->mTextureSetSlot == 1 ? &mSets[1] : &mSets[0];
+}
+
 extern "C" void fn_802C4CB4(cAssetTextureCache* cache, EAGL::Model* model,
                             cPlayerUnk658* bindings, const AssetTextureKey* key);
 extern "C" void fn_802C51C0(cAssetTextureCache* cache, EAGL::Model* model,

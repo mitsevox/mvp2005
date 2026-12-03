@@ -201,8 +201,13 @@ struct AssetTextureKey {
     int mFirstVariant;
     int mThirdVariant;
     int mSecondVariant;
-    char mUnknown40[0x34]; // Unmodeled fields before the packed group.
+    char mUnknown40[0x24]; // Unmodeled fields before texture-set selection.
+    int mTextureSetSlot;
+    int mBankCode;
+    char mUnknown6C[8]; // Unmodeled fields before the packed group.
     int mPackedGroup;
+    char mUnknown78[8]; // Unmodeled fields before the override condition.
+    int mForceOverride;
 };
 
 // A DXT1 block keeps two endpoints and four rows of two-bit selectors.
@@ -294,6 +299,7 @@ public:
     void ReleaseCacheRecords();
     void ClearRecordKeys();
     void BindOverrideSet(const TextureSetSource* source);
+    cAssetTextureSet* SelectSet(const AssetTextureKey* key, int skipFallback);
     void BindModelTextures(EAGL::Model* model, cPlayerUnk658* bindings,
                            int mode, const AssetTextureKey* key);
     void LoadVariantShape(AssetTextureShapeRecord* stored, const AssetTextureKey* key);

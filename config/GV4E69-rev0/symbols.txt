@@ -12030,7 +12030,7 @@ LoadVariantShape__18cAssetTextureCacheP23AssetTextureShapeRecordPC15AssetTexture
 fn_802C5A8C = .text:0x802C5A8C; // type:function size:0x3C0
 fn_802C5E4C = .text:0x802C5E4C; // type:function size:0x258
 GetProfileColor__18cAssetTextureCachePC16TextureSetSourceP17AssetTextureColor = .text:0x802C60A4; // type:function size:0x68
-fn_802C610C = .text:0x802C610C; // type:function size:0x9C
+SelectSet__18cAssetTextureCachePC15AssetTextureKeyi = .text:0x802C610C; // type:function size:0x9C
 fn_802C61A8 = .text:0x802C61A8; // type:function size:0x20C
 LoadArchiveShape__FPCcT0PPvPP5SHAPE = .text:0x802C63B4; // type:function size:0x50
 fn_802C6404 = .text:0x802C6404; // type:function size:0x130
