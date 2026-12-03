@@ -80,6 +80,7 @@ public:
     bool HasRunnerTrackingBase();
     bool HasRunnerAvailableForBaseCommand();
     bool HasRunnerEligibleForBasePlay();
+    bool ShouldBoostBatterRunner();
 };
 
 #endif

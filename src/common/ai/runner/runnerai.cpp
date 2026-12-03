@@ -16,6 +16,8 @@ int fn_8035E630(cRunnerBaseCache* cache, cPlayer* runner);
 int fn_8035E69C(cRunnerBaseCache* cache, int slot);
 void fn_8025480C(cPlayerPart58C* movement, int base);
 float fn_8014E40C(cPlayer* runner, int base);
+float fn_80259A74(cRunnerAI* owner, int runnerSlot, int base);
+extern float lbl_8061E4D4;
 }
 
 // Releases the private state allocated for this runner AI.
@@ -185,6 +187,29 @@ bool cRunnerAI::HasRunnerEligibleForBasePlay() {
         }
     }
     return found;
+}
+
+// Allows the boosted run speed when the fielding estimate threatens the batter at first base.
+bool cRunnerAI::ShouldBoostBatterRunner() {
+    bool boosted = false;
+    if (mManager->mFielderAI->AllowsRunnerFieldingCheck()) {
+        cPlayer* batter = GetScene()->GetCurrentBatter();
+        if (batter && batter->mTargetBase == -1) {
+            cBallActor* ball = GetScene()->mBall;
+            if (ball && ball->mUnk38C == 1 && !ball->Unk8018B648()) {
+                cPlayer* fielder = mPrivate->mFieldContext.GetSelectedFielder(0, 0);
+                if (fielder && fielder->IsOutfieldSlot()) {
+                    float runnerTime = fn_80259A74(this, 9, 0);
+                    float fieldingTime = mPrivate->mFieldContext.GetFieldingEstimate(0);
+                    if (runnerTime + lbl_8061E4D4 > fieldingTime) {
+                        boosted = true;
+                        Unk80303CA0("Runner Boosted!", 8.0f, 0.4f, 0.05f);
+                    }
+                }
+            }
+        }
+    }
+    return boosted;
 }
 
 // The runner currently selected for baserunning control.
