@@ -255,6 +255,10 @@ class FnCompoundChannel : public FnAnimWithMap {
 public:
     virtual ~FnCompoundChannel();
     virtual int GetDimension() const;
+    virtual bool GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
+    virtual PhaseChannel* GetPhaseChan();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
     virtual bool GetLength(float& length) const;
     virtual const AttributeBlock* GetAttributeBlock();
 
@@ -315,49 +319,81 @@ public:
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
 };
 
+// Fast quaternion map prefix. In progress: playback uses its packed bone list.
+class DeltaQFast : public AnimMemoryMap {
+public:
+    char mPad04[2]; // Frame metadata before the animated-bone count.
+    unsigned char mNumBones;
+    char mPad07[1]; // Unresolved metadata before the frame indices.
+    char mPad08[4]; // Frame index metadata outside the bone list.
+    const unsigned char* mBones;
+};
+
 // Sparse frame index data for playback timing. In progress.
 class DeltaQ : public AnimMemoryMap {
 public:
     unsigned short mNumFrames;
-    char mPad06[2]; // Unresolved metadata between frame count and frame indices.
+    unsigned char mNumBones;
+    char mPad07[1]; // Unresolved metadata before the frame indices.
     const unsigned short* mFrameNumbers;
+    const unsigned char* mBones;
 };
 
 // Sparse frame index data for playback timing. In progress.
 class DeltaSingleQ : public AnimMemoryMap {
 public:
     unsigned short mNumFrames;
-    char mPad06[2]; // Unresolved metadata between frame count and frame indices.
+    unsigned char mNumBones;
+    char mPad07[1]; // Unresolved metadata before the frame indices.
     const unsigned short* mFrameNumbers;
+    const unsigned char* mBones;
 };
 
 // Sparse frame index data for playback timing. In progress.
 class DeltaF3 : public AnimMemoryMap {
 public:
-    char mPad04[4]; // Unresolved metadata before the frame indices.
+    const unsigned short* mBoneOffsets;
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
+    unsigned short mNumBoneOffsets;
 };
 
 // Sparse frame index data for playback timing. In progress.
 class DeltaF1 : public AnimMemoryMap {
 public:
-    char mPad04[4]; // Unresolved metadata before the frame indices.
+    const unsigned short* mBoneOffsets;
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
+    unsigned short mNumBoneOffsets;
+};
+
+// Encoded channel metadata. In progress: sampling uses the leading channel count.
+class DeltaCompressedData {
+public:
+    unsigned short mNumChannels;
+};
+
+// Keyed map header and trailing channel offsets. In progress.
+class KeyDeltaMap : public AnimMemoryMap {
+public:
+    const DeltaCompressedData* mData;
+    char mPad08[6]; // Frame metadata outside the channel list.
+    unsigned short mBoneOffsets[1];
 };
 
 // Frame count header consumed by delta channel playback. In progress.
 class DeltaPlaybackMap : public AnimMemoryMap {
 public:
-    char mPad04[4]; // Unresolved metadata before the frame count.
+    const DeltaCompressedData* mData;
     unsigned short mNumFrames;
+    unsigned short mBoneOffsets[1];
 };
 
 // In progress. Shared prefix of the fast quaternion delta player.
 class FnDeltaQFast : public FnAnimWithMap {
 public:
     virtual ~FnDeltaQFast();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
 };
 
@@ -366,6 +402,7 @@ class FnDeltaF3 : public FnAnimWithMap {
 public:
     virtual ~FnDeltaF3();
     virtual bool GetLength(float& length) const;
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool EvalVel2D(float time, float* velocity);
 };
@@ -374,6 +411,7 @@ public:
 class FnDeltaQ : public FnAnimWithMap {
 public:
     virtual ~FnDeltaQ();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
@@ -387,6 +425,7 @@ class FnDeltaF1 : public FnAnimWithMap {
 public:
     virtual ~FnDeltaF1();
     virtual bool GetLength(float& length) const;
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool EvalVel2D(float time, float* velocity);
 };
@@ -395,6 +434,7 @@ public:
 class FnDeltaSingleQ : public FnAnimWithMap {
 public:
     virtual ~FnDeltaSingleQ();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
     virtual bool GetLength(float& length) const;
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
@@ -413,6 +453,7 @@ public:
 class FnKeyLerpChan : public FnKeyDeltaChan {
 public:
     virtual ~FnKeyLerpChan();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
 };
 
@@ -434,6 +475,7 @@ public:
 class FnDeltaLerpChan : public FnDeltaChan {
 public:
     virtual ~FnDeltaLerpChan();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual bool EvalVel2D(float time, float* velocity);
 };
 

@@ -183,6 +183,237 @@ bool AttributeBlock::GetAttribute(AttributeId id, void*& value) const {
     return false;
 }
 
+// The base player has no animated bone selection to report.
+bool FnAnim::GetAnimatedBones(BoneMask*, int&, int&, int&) {
+    return false;
+}
+
+// The base player contributes no bones to a shared selection.
+bool FnAnim::GetAnimatedBonesAux(BoneMask*, int&, int&, int&) {
+    return false;
+}
+
+// Returns the first available phase track when scanning the child channels in reverse.
+PhaseChannel* FnCompoundChannel::GetPhaseChan() {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        PhaseChannel* phase = mChildren[i]->GetPhaseChan();
+        if (phase != 0) {
+            return phase;
+        }
+    }
+    return 0;
+}
+
+// Combines animated bone marks and bounds from the child channels.
+bool FnCompoundChannel::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const CompoundChannel* channel = (const CompoundChannel*)mMap;
+    bool found = false;
+    if (mChildren == 0) {
+        mChildren = (FnAnim**)lbl_80626DD0->NewBlockAux(channel->mNumChildren * sizeof(*mChildren));
+        for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+            mChildren[i] = lbl_80626DD0->NewFnAnimAux(channel->mChildren[i]);
+        }
+    }
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        found |= mChildren[i]->GetAnimatedBonesAux(mask, count, first, last);
+    }
+    return found;
+}
+
+// Rebinds the compound map and releases cached child players before their next use.
+void FnCompoundChannel::SetAnimMemoryMap(AnimMemoryMap* map) {
+    mMap = map;
+    if (mChildren != 0) {
+        for (int i = ((const CompoundChannel*)map)->mNumChildren - 1; i >= 0; --i) {
+            lbl_80626DD0->DeleteFnAnimAux(mChildren[i]);
+        }
+        lbl_80626DD0->FreeBlockAux(mChildren);
+    }
+    mChildren = 0;
+}
+
+// Starts a fresh bone selection before collecting the child tracks.
+bool FnCompoundChannel::GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last) {
+    mask->SetAll(false);
+    count = 0;
+    return GetAnimatedBonesAux(mask, count, first, last);
+}
+
+// Adds the fast quaternion track’s animated bones to the shared selection.
+bool FnDeltaQFast::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaQFast* channel = (const DeltaQFast*)mMap;
+    for (int i = channel->mNumBones - 1; i >= 0; --i) {
+        unsigned char bone = channel->mBones[i];
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the three-component delta channels.
+bool FnDeltaF3::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaF3* channel = (const DeltaF3*)mMap;
+    for (int i = channel->mNumBoneOffsets - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Adds the quaternion delta track’s animated bones to the shared selection.
+bool FnDeltaQ::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaQ* channel = (const DeltaQ*)mMap;
+    for (int i = channel->mNumBones - 1; i >= 0; --i) {
+        unsigned char bone = channel->mBones[i];
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the single-component delta channels.
+bool FnDeltaF1::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaF3* channel = (const DeltaF3*)mMap;
+    for (int i = channel->mNumBoneOffsets - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Adds the single-quaternion track’s animated bones to the shared selection.
+bool FnDeltaSingleQ::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaSingleQ* channel = (const DeltaSingleQ*)mMap;
+    for (int i = channel->mNumBones - 1; i >= 0; --i) {
+        unsigned char bone = channel->mBones[i];
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the interpolated delta channels.
+bool FnDeltaLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const DeltaPlaybackMap* channel = (const DeltaPlaybackMap*)mMap;
+    for (int i = channel->mData->mNumChannels - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
+// Collects the bones animated by the interpolated key channels.
+bool FnKeyLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
+    const KeyDeltaMap* channel = (const KeyDeltaMap*)mMap;
+    for (int i = channel->mData->mNumChannels - 1; i >= 0; --i) {
+        unsigned short bone = channel->mBoneOffsets[i] / 12;
+        if (mask->IsBoneSet(bone)) {
+            continue;
+        }
+        if (count == 0) {
+            last = first = bone;
+        } else {
+            if (bone < first) {
+                first = bone;
+            }
+            if (bone > last) {
+                last = bone;
+            }
+        }
+        ++count;
+        mask->SetBone(bone, true);
+    }
+    return true;
+}
+
 // A base channel has no sample components.
 int FnAnim::GetDimension() const {
     return 0;
