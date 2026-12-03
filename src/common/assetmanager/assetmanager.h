@@ -1,7 +1,10 @@
 #ifndef ASSET_MANAGER_H
 #define ASSET_MANAGER_H
 
+#include "gamelib/corelib/hashtable.h"
+
 struct SHAPE;
+struct HANDLE_def;
 class Geom;
 struct GeomFileHeader;
 struct TextureSetSource;
@@ -11,10 +14,18 @@ class cAssetManager {
 public:
     bool LoadAnimationBank(char* name);
     bool ReleaseAnimationBank(char* name);
+    bool HasLoadedAnimation(unsigned int hash);
+    bool LoadAnimationBankList();
 
     int FindFreeShapeSlot();
     int FindFreeResourceSlot();
     int FindFreeShapeWorkspaceSlot();
+
+    void MountMiscModelArchive();
+    void MountFontArchive();
+    void UnmountModelArchives();
+    void UnmountMiscModelArchive();
+    void UnmountFontArchive();
 
 private:
     struct ShapeEntry {
@@ -22,10 +33,19 @@ private:
         char mUnknown04[0x18]; // Unknown fields of the 0x1C-byte slot.
     };
 
-    char mUnknown0000[0x402C]; // Unknown object fields before the slot arrays.
+    char mUnknown0000[0x3B08]; // Unknown object fields before the bank status.
+    int mBankListLoaded;
+    char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
+    cHashTable mAnimationIndex;
+    char mUnknown3B90[0x49C]; // Unknown fields before the slot arrays.
     ShapeEntry mShapes[1475];
     void* mResources[150];
     void* mShapeWorkspace[1450];
+    char mUnknownFA80[0x8C84]; // Unknown fields before the mounted archive handles.
+    HANDLE_def* mModelArchive;
+    HANDLE_def* mHeadArchive;
+    HANDLE_def* mFontArchive;
+    HANDLE_def* mMiscModelArchive;
 };
 
 extern cAssetManager* lbl_8061E978;

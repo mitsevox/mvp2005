@@ -1,10 +1,27 @@
 #include "common/assetmanager/assetmanager.h"
 #include "realcore/realfile/hlafile.h"
+#include "realcore/realfile/syncfile.h"
 
+extern "C" int fn_802AEC14(cAssetManager* manager, const char* name, int mode, int load);
 extern "C" bool fn_802AED2C(cAssetManager* manager, char* name, int mode);
 extern "C" bool fn_802AF624(cAssetManager* manager, char* name, int mode);
+extern "C" int fn_802B96C4(const char* path, int mode);
+extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
+extern "C" void* fn_802B98AC(const char* path, int allocationFlags);
 extern "C" int MEM_free(void* allocation);
 extern "C" int MEM_totalunused(int memoryClass);
+
+extern const char lbl_805E0004[];
+extern const char lbl_805E0E5C[];
+extern const char lbl_805E0E78[];
+extern const char lbl_805E0EAC[];
+extern const char lbl_805E0EBC[];
+extern const char lbl_805E0ECC[];
+extern const char lbl_805E0EDC[];
+extern const char lbl_805E0EEC[];
+extern const char lbl_805E0F04[];
+extern const char lbl_805E0F1C[];
+extern const char lbl_805E0F34[];
 
 extern void* lbl_8061EAB4;
 extern void* lbl_8061EAB8;
@@ -16,6 +33,25 @@ extern void* lbl_8061EACC;
 extern void* lbl_8061EAD8;
 extern void* lbl_8061EADC;
 extern void* lbl_8061EAE0;
+
+struct AnimationIndexEntry {
+    int mAnimationHandle;
+};
+
+// Registered animations may still await a loaded handle.
+bool cAssetManager::HasLoadedAnimation(unsigned int hash)
+{
+    int value = mAnimationIndex.GetFirstValue(hash);
+    return value != -1 && reinterpret_cast<AnimationIndexEntry*>(value)->mAnimationHandle != 0;
+}
+
+// Retry the bank list when an earlier load failed.
+bool cAssetManager::LoadAnimationBankList()
+{
+    if (!mBankListLoaded)
+        mBankListLoaded = fn_802AEC14(this, lbl_805E0004, 1, 1);
+    return true;
+}
 
 // Script playback uses the default bank load mode.
 bool cAssetManager::LoadAnimationBank(char* name)
@@ -59,12 +95,73 @@ int cAssetManager::FindFreeShapeWorkspaceSlot()
     return 0;
 }
 
+// Keep the miscellaneous model archive mounted while assets reference it.
+void cAssetManager::MountMiscModelArchive()
+{
+    FILESYS_addbigsync(lbl_805E0E5C, 0, 0, &mMiscModelArchive);
+}
+
+// Mount the font archive during resource startup.
+void cAssetManager::MountFontArchive()
+{
+    FILESYS_addbigsync(lbl_805E0E78, 0, 0, &mFontArchive);
+}
+
+// The main model and head archives are closed in mounting order.
+void cAssetManager::UnmountModelArchives()
+{
+    FILESYS_delbigsync(mModelArchive, 0);
+    mModelArchive = 0;
+    FILESYS_delbigsync(mHeadArchive, 0);
+    mHeadArchive = 0;
+}
+
+// Discard the miscellaneous archive handle after closing it.
+void cAssetManager::UnmountMiscModelArchive()
+{
+    FILESYS_delbigsync(mMiscModelArchive, 0);
+    mMiscModelArchive = 0;
+}
+
+// Close the font archive at resource shutdown.
+void cAssetManager::UnmountFontArchive()
+{
+    FILESYS_delbigsync(mFontArchive, 0);
+    mFontArchive = 0;
+}
+
+// The startup archive is needed only while the nested archive is read.
+void LoadStartupArchiveBuffer()
+{
+    if (fn_802B96C4(lbl_805E0EAC, 0)) {
+        HANDLE_def* archive = 0;
+        FILESYS_addbigsync(lbl_805E0EAC, 0x100, 0, &archive);
+        lbl_8061EAB4 = fn_802B98AC(lbl_805E0EBC, 0x400);
+        FILESYS_delbigsync(archive, 0);
+    } else {
+        lbl_8061EAB4 = 0;
+    }
+}
+
 // Release the buffer selected by the startup archive loader.
 void ReleaseStartupArchiveBuffer()
 {
     if (lbl_8061EAB4) {
         MEM_free(lbl_8061EAB4);
         lbl_8061EAB4 = 0;
+    }
+}
+
+// The purge buffer is kept after its temporary containing archive is closed.
+void LoadPurgeArchiveBuffer()
+{
+    if (fn_802B96C4(lbl_805E0ECC, 0)) {
+        HANDLE_def* archive = 0;
+        FILESYS_addbigsync(lbl_805E0ECC, 0x100, 0, &archive);
+        lbl_8061EAB8 = fn_802B98AC(lbl_805E0EDC, 0x500);
+        FILESYS_delbigsync(archive, 0);
+    } else {
+        lbl_8061EAB8 = 0;
     }
 }
 
@@ -77,6 +174,15 @@ void ReleasePurgeArchiveBuffer()
     }
 }
 
+// Cache the database archive once its path can be resolved.
+void LoadDatabaseBuffer()
+{
+    if (fn_802B96C4(lbl_805E0EEC, 0) == 1)
+        lbl_8061EABC = fn_802B9300(lbl_805E0EEC, 0x500, 14, 0);
+    else
+        lbl_8061EABC = 0;
+}
+
 // Discard the buffered database archive.
 void ReleaseDatabaseBuffer()
 {
@@ -84,6 +190,15 @@ void ReleaseDatabaseBuffer()
         MEM_free(lbl_8061EABC);
         lbl_8061EABC = 0;
     }
+}
+
+// Cache the schedule archive once its path can be resolved.
+void LoadScheduleBuffer()
+{
+    if (fn_802B96C4(lbl_805E0F04, 0) == 1)
+        lbl_8061EAC0 = fn_802B9300(lbl_805E0F04, 0x500, 14, 0);
+    else
+        lbl_8061EAC0 = 0;
 }
 
 // Discard the buffered schedule archive.
@@ -95,6 +210,15 @@ void ReleaseScheduleBuffer()
     }
 }
 
+// Cache the progress archive once its path can be resolved.
+void LoadProgressBuffer()
+{
+    if (fn_802B96C4(lbl_805E0F1C, 0) == 1)
+        lbl_8061EAC4 = fn_802B9300(lbl_805E0F1C, 0x500, 14, 0);
+    else
+        lbl_8061EAC4 = 0;
+}
+
 // Discard the buffered progress archive.
 void ReleaseProgressBuffer()
 {
@@ -102,6 +226,15 @@ void ReleaseProgressBuffer()
         MEM_free(lbl_8061EAC4);
         lbl_8061EAC4 = 0;
     }
+}
+
+// The rookie archive uses the same allocation class as the startup buffer.
+void LoadRookieBuffer()
+{
+    if (fn_802B96C4(lbl_805E0F34, 0) == 1)
+        lbl_8061EAC8 = fn_802B9300(lbl_805E0F34, 0x400, 14, 0);
+    else
+        lbl_8061EAC8 = 0;
 }
 
 // Discard the buffered rookie archive.
