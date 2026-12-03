@@ -91,6 +91,15 @@ private:
     DatabaseCompactIndexRow* mRows;
 };
 
+// In progress. Declares the payload row dispatch supplied by the native constructor's table.
+class DatabasePayloadRowIndex : public cDatabaseIndex {
+public:
+    DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual int ReadReference(int field, unsigned int row);
+    virtual int ReadValue(int field, unsigned int row);
+    virtual void WriteValue(int field, unsigned int row, int value);
+};
+
 // In progress. The backing array holds 20-byte records.
 class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
 public:

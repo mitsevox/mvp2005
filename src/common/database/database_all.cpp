@@ -738,15 +738,6 @@ void cDatabaseTableManager::WritePayloadValueByKey(int field, unsigned int key, 
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
-// In progress. Models the payload row dispatch slots used by these accessors.
-class DatabasePayloadRowIndex : public cDatabaseIndex {
-public:
-    DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
-    virtual int ReadReference(int field, unsigned int row);
-    virtual int ReadValue(int field, unsigned int row);
-    virtual void WriteValue(int field, unsigned int row, int value);
-};
-
 // Reads a reference directly from a payload row.
 int cDatabaseTableManager::ReadPayloadReferenceByRow(int field, unsigned int row) const
 {
