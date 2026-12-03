@@ -293,10 +293,6 @@ int cPadInputManager::QueryStatus(int*) {
     return 1;
 }
 
-// The default manager hook is a no-op.
-void cPadInputManager::Slot4() {
-}
-
 extern "C" int fn_802DCB5C(cPadRecord* record);
 extern "C" int fn_802DCCCC(HANDLE_def* handle, int* offset, int* value);
 extern "C" void fn_802DCEC4(cPadRecord* record, int frame);
