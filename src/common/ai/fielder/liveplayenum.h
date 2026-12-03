@@ -7,6 +7,7 @@ class cLivePlayAI;
 // has been identified. The type name follows the observed selection calls.
 class FielderPlaySelection {
 public:
+    int FindLastEligibleRunnerSlot();
     int ChooseMode3Action();
     int ChooseMode4Action();
 

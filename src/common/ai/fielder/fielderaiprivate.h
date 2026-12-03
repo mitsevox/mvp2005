@@ -235,6 +235,19 @@ struct FielderAssignmentState {
     int mOtherFlag;               // 0x0C cleared on reset
 };
 
+// Part of the live-play runner selection state. In progress: only the records that hold the
+// eligible players are modeled. The original type name and full extent are unknown.
+struct FielderRunnerSelection {
+    BaseTaskRecord2C* GetRunner(int slot) {
+        if (slot < 9 || slot > 12)
+            return 0;
+        return &mRunners[slot - 9];
+    }
+
+    char mPad0[0x2B4];           // 0x000 other selection state is unmodeled
+    BaseTaskRecord2C mRunners[4]; // 0x2B4 records for field slots 9 through 12
+};
+
 // One entry on a fielder's live-play task list. In progress: most of the payload is unmodeled.
 struct FielderTask {
     bool UsesCatchAnimation();
@@ -302,7 +315,9 @@ public:
     char mPad1C8[4];              // 0x1C8..0x1CB role of the word before the third slot is unknown
     int mUnk1CC;                  // 0x1CC separate assignment slot, -1 when unassigned
     int mUnk1D0;                  // 0x1D0 word recorded with the third slot
-    char mPad1D4[0x6B8 - 0x1D4]; // 0x1D4 other live-play state is unmodeled
+    char mPad1D4[0x2B4 - 0x1D4]; // 0x1D4 other state before runner selection is unmodeled
+    FielderRunnerSelection mRunnerSelection; // 0x2B4 runner selection through the four records
+    char mPad618[0x6B8 - 0x618];  // 0x618 state before the position records is unmodeled
     FielderPositionRecord mPositions[9];  // 0x6B8 indexed by defensive slot
     FielderAssignmentState mAssignments[9]; // 0x9F4 indexed by defensive slot
     char mPadA84[0xC78 - 0xA84]; // 0xA84 state before the predicted event time is unmodeled

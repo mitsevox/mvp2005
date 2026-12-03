@@ -4,6 +4,16 @@
 
 #include "common/ai/fielder/fielderaiprivate.h"
 
+// The highest-numbered runner slot with an eligible player, or -1 when there is none.
+int FielderPlaySelection::FindLastEligibleRunnerSlot()
+{
+    for (int slot = 12; slot >= 9; --slot) {
+        if (mPlay->mRunnerSelection.GetRunner(slot)->mPlayer)
+            return slot;
+    }
+    return -1;
+}
+
 // Mode 4 always queues the same action code.
 int FielderPlaySelection::ChooseMode4Action()
 {
