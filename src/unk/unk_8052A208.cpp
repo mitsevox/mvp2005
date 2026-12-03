@@ -1382,3 +1382,157 @@ extern "C" unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* st
     }
     return tag;
 }
+
+extern const char lbl_805FE19C[];
+
+// Allocates and clears the index's backing rows, then sets the fallback key.
+DatabaseTable1Index::DatabaseTable1Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+}
+
+// Releases the owned rows before the base index is destroyed.
+DatabaseTable1Index::~DatabaseTable1Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Allocates and clears the index's backing rows, then sets the fallback key.
+DatabaseTable1StorageIndex::DatabaseTable1StorageIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) DatabaseTable1StorageRow[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+}
+
+// Releases the owned rows before the base index is destroyed.
+DatabaseTable1StorageIndex::~DatabaseTable1StorageIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Allocates and clears the index's backing rows, then sets the fallback key.
+DatabaseTable2Index::DatabaseTable2Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+}
+
+// Releases the owned rows before the base index is destroyed.
+DatabaseTable2Index::~DatabaseTable2Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Allocates and clears the index's backing rows, then sets the fallback key.
+DatabaseTable2StorageIndex::DatabaseTable2StorageIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) DatabaseTable2StorageRow[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+}
+
+// Releases the owned rows before the base index is destroyed.
+DatabaseTable2StorageIndex::~DatabaseTable2StorageIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Allocates and clears the index's backing rows, then sets the fallback key.
+DatabaseTable3Index::DatabaseTable3Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+}
+
+// Releases the owned rows before the base index is destroyed.
+DatabaseTable3Index::~DatabaseTable3Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Allocates and clears the index's backing rows, then sets the fallback key.
+DatabaseTable3StorageIndex::DatabaseTable3StorageIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) DatabaseTable3StorageRow[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+}
+
+// Releases the owned rows before the base index is destroyed.
+DatabaseTable3StorageIndex::~DatabaseTable3StorageIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Allocates and clears the index's backing rows, then sets the fallback key.
+DatabaseTable4Index::DatabaseTable4Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+}
+
+// Releases the owned rows before the base index is destroyed.
+DatabaseTable4Index::~DatabaseTable4Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Allocates and clears the index's backing rows, then sets the fallback key.
+DatabaseTable4StorageIndex::DatabaseTable4StorageIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) DatabaseTable4StorageRow[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = HashScopedTableKey(lbl_805FE19C, lbl_805FE19C);
+}
+
+// Releases the owned rows before the base index is destroyed.
+DatabaseTable4StorageIndex::~DatabaseTable4StorageIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
