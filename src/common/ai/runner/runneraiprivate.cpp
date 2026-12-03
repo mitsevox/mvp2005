@@ -63,7 +63,7 @@ void cRunnerAIPrivate::Reset() {
 // Inserts the current batter in front of the active runners when the ball permits it.
 void cRunnerAIPrivate::AddCurrentBatter() {
     cPlayer* batter = mScene->GetCurrentBatter();
-    batter->Unk802491D8();
+    batter->RefreshRunRates();
     if ((mRunnerCount == 0 || mRunners[0] != batter) && !mScene->mBall->Unk8018AD20()) {
         if (fn_8035E8CC(&mCommands, 9))
             fn_8035E704(&mCommands, batter->mSlot);

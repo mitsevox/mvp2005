@@ -7,9 +7,11 @@
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/runner/runnerai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/animation/chooser.h"
 #include "gamelib/gamelib.h"
+#include <math.h>
 
 // x limited to lo..hi; x is evaluated up to three times.
 #define CLAMP(x, lo, hi) ((x) > (hi) ? (hi) : (x) < (lo) ? (lo) : (x))
@@ -320,9 +322,9 @@ cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
     }
     mUnk658 = 0;
     mNodeAB8 = 0;
-    mIntB58 = 0;
-    mIntB5C = 0;
-    mIntB60 = 0;
+    mModelPart24 = 0;
+    mModelPart25 = 0;
+    mModelPart26 = 0;
     Init();
 }
 
@@ -523,7 +525,7 @@ void cPlayer::Init()
             Unk8024CC08();
         }
     }
-    Unk802491D8();
+    RefreshRunRates();
     mAnimFixed = 0;
     gChooseCache.Forget(this);
 }
@@ -554,7 +556,7 @@ void cPlayer::Unk80242E28(float value)
     float old = mFloat8EC;
     mFloat8EC = value;
     if (old != mFloat8EC)
-        Unk802491D8();
+        RefreshRunRates();
 }
 
 // The first optional player test used by the presentation code is off in retail.
@@ -666,6 +668,225 @@ float cPlayer::BlendCounter8E0(float value)
         return target;
     }
     return value;
+}
+
+// Records the start time before running the player's pending update.
+void cPlayer::BeginPendingUpdate(int mode)
+{
+    mIntAE0 = mode;
+    unsigned int frame = mScene->mFrameCount;
+    mIntAE8 = 1;
+    mFloatAE4 = frame * (1.0f / 60.0f);
+    Unk80249750();
+}
+
+// Asks the scene's runner AI to complete this player's lead with the given style.
+void cPlayer::CompleteRunnerLead(int style)
+{
+    mScene->mUnk700->mRunnerAI->CompleteLead(this, style);
+}
+
+// Returns the horizontal unit vector for the primary animation node's heading.
+COORD3 cPlayer::GetHeadingVector()
+{
+    float heading = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+    COORD3 forward;
+    forward.x = sinf(heading);
+    forward.y = 0.0f;
+    forward.z = cosf(heading);
+    return forward;
+}
+
+extern "C" cActorModelPart* fn_80319330(cActorModel*, int);
+
+// Looks up and caches model part 24 when the player first needs it.
+cActorModelPart* cPlayer::GetModelPart24()
+{
+    if (!mModelPart24)
+        mModelPart24 = fn_80319330(&mModel, 24);
+    return mModelPart24;
+}
+
+// Looks up and caches model part 25 when the player first needs it.
+cActorModelPart* cPlayer::GetModelPart25()
+{
+    if (!mModelPart25)
+        mModelPart25 = fn_80319330(&mModel, 25);
+    return mModelPart25;
+}
+
+// Looks up and caches model part 26 when the player first needs it.
+cActorModelPart* cPlayer::GetModelPart26()
+{
+    if (!mModelPart26)
+        mModelPart26 = fn_80319330(&mModel, 26);
+    return mModelPart26;
+}
+
+// Refreshes the player's current reference speed and its three scaled rates.
+void cPlayer::RefreshRunRates()
+{
+    cScene* scene = mScene;
+    if (scene && scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
+        cSceneTeam* team = &scene->mUnk6F8->mTeams[mInt708];
+        if (mInt704 != team->mInt1A0)
+            RefreshRunScale();
+    }
+    float speed = Unk80249070();
+    mFloat72C = speed;
+    mFloat728 = speed * 0.838f;
+    mFloat724 = speed * 0.599f;
+    mFloat720 = speed * 0.248f;
+}
+
+extern "C" cPlayerActionLink* fn_8027D2FC(cPlayerActionLink*, int);
+extern "C" cPlayerActionLink* fn_8027D31C(cPlayerActionLink*);
+extern "C" bool fn_8027CFA8(cPlayerAction*, cPlayerAction*, cPlayer*, cChooseTarget*);
+
+// Puts the whole action chain back at the front of the shared free list.
+void cPlayer::ReturnPooledActions(cPlayerAction* actions)
+{
+    if (actions) {
+        cPlayerActionLink* first = fn_8027D2FC(actions, 80);
+        if (first) {
+            cPlayerActionLink* last = fn_8027D31C(first);
+            Unk80244A60(last);
+            last->mNext = sFreeActions;
+            sFreeActions->mPrev = (cPlayerAction*)last;
+            sFreeActions = (cPlayerAction*)first;
+            Unk80244A60(first);
+        }
+    }
+}
+
+// Installs a new action chain, retaining an already queued prefix when the actions agree.
+void cPlayer::SetActions(cPlayerAction* actions, int keep)
+{
+    if (actions && !keep && mFlag71C_1000) {
+        ReturnPooledActions(actions);
+        return;
+    }
+
+    cPlayerAction* old = mActions;
+    cPlayerAction* matchedNew = 0;
+    cPlayerAction* matchedOld = 0;
+    bool keepOldList = false;
+    cPlayerAction* oldAction = old;
+    bool matchedAny = false;
+    cPlayerAction* newList = actions;
+    if (newList) {
+        newList = (cPlayerAction*)fn_8027D2FC(newList, -1);
+        cPlayerAction* newAction = newList;
+        if (old) {
+            while (oldAction && newAction) {
+                if (fn_8027CFA8(oldAction, newAction, this, 0)) {
+                    keepOldList = true;
+                    matchedAny = true;
+                    matchedOld = oldAction;
+                    matchedNew = newAction;
+                } else {
+                    keepOldList = false;
+                    break;
+                }
+                oldAction = oldAction->mNext;
+                newAction = newAction->mNext;
+            }
+        }
+    }
+
+    if (keepOldList) {
+        ReturnPooledActions(newList);
+        mActions = old;
+    } else {
+        if (matchedAny) {
+            cPlayerAction* newTail = matchedNew->mNext;
+            cPlayerAction* oldTail = matchedOld->mNext;
+            matchedOld->mNext = newTail;
+            if (newTail)
+                newTail->mPrev = matchedOld;
+            matchedNew->mNext = oldTail;
+            if (oldTail)
+                oldTail->mPrev = matchedNew;
+            cPlayerAction* discarded = old;
+            old = newList;
+            newList = discarded;
+        }
+        mActions = newList;
+        ReturnPooledActions(old);
+    }
+}
+
+// Appends the new chain, replacing any trailing action of kind two.
+void cPlayer::AppendActions(cPlayerAction* actions, int keep)
+{
+    if (actions) {
+        if (!keep && mFlag71C_1000) {
+            ReturnPooledActions(actions);
+        } else if (mActions) {
+            char* firstData = mActions->mKind == 2 ? mActions->mPayload : 0;
+            if (firstData) {
+                SetActions(actions, keep);
+            } else {
+                cPlayerAction* last = (cPlayerAction*)fn_8027D31C(mActions);
+                char* lastData = last->mKind == 2 ? last->mPayload : 0;
+                if (lastData) {
+                    cPlayerAction* discarded = last;
+                    last = discarded->mPrev;
+                    last->mNext = 0;
+                    discarded->mPrev = 0;
+                    ReturnPooledActions(discarded);
+                }
+                last->mNext = actions;
+                actions->mPrev = last;
+            }
+        } else {
+            SetActions(actions, keep);
+        }
+    }
+}
+
+extern "C" void fn_80378A34(cLibNode*, cLibNode*);
+
+// Stores an animation node in the requested slot and links it to this player.
+void cPlayer::SetAnimationNode(cLibNode* node, int index)
+{
+    mNodes618[index] = node;
+    fn_80378A34(this, node);
+}
+
+// Gets the movement radius, optionally in the units used for squared-distance tests.
+float cPlayer::GetMovementRange(int allowance, int squareDistance)
+{
+    float range = 0.0f;
+    switch (allowance) {
+    case 0:
+        range = 120.0f;
+        break;
+    case 1:
+    case 2:
+    case 3:
+        range = 72.0f;
+        break;
+    case 4:
+    case 7:
+        range = 24.0f;
+        break;
+    case 5:
+    case 8:
+        range = 18.0f;
+        break;
+    case 6:
+    case 9:
+    case 10:
+        range = 12.0f;
+        break;
+    case 11:
+        range = 6.0f;
+        break;
+    }
+    if (squareDistance)
+        return range * range;
+    return range;
 }
 
 // Finds the first queued action whose header is not marked to skip.

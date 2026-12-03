@@ -186,6 +186,7 @@ struct cPlayerAnim {
 // in this tree yet).
 class cScene;
 class cCatchGoal;
+class cActorModelPart;
 class cPlayerUnk658;
 
 // Shared injury settings. The retail record contains just the virtual table pointer.
@@ -800,12 +801,22 @@ public:
     // Replaces the player's action list with actions (0 empties it); the list it drops goes to
     // 0x8024497C.
     void SetActions(cPlayerAction* actions, int keep);
+    void ReturnPooledActions(cPlayerAction* actions);
+    void AppendActions(cPlayerAction* actions, int keep);
     cPlayerAction* TakePooledActions(int count);
     void ClearPooledPlayerActions();
     bool GetBatterAnimationPosition(COORD3* position);
     void SetSceneBallTransition(float duration, int options);
     float BlendCounter8D4(float value);
     float BlendCounter8E0(float value);
+    void BeginPendingUpdate(int mode);
+    void CompleteRunnerLead(int style);
+    COORD3 GetHeadingVector();
+    float GetMovementRange(int allowance, int squareDistance);
+    void SetAnimationNode(cLibNode* node, int index);
+    cActorModelPart* GetModelPart24();
+    cActorModelPart* GetModelPart25();
+    cActorModelPart* GetModelPart26();
 
     cPlayerAction* GetFirstAction();
     void* FindAction6Data();
@@ -861,9 +872,9 @@ public:
     void Unk8024CC08();
 
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
-    void Unk802491D8();
+    void RefreshRunRates();
 
-    // Unknown; stores value at +0x8EC and calls Unk802491D8 when it changed (0x80242E28). The
+    // Unknown; stores value at +0x8EC and calls RefreshRunRates when it changed (0x80242E28). The
     // runner code calls it, and ai_all once, mostly with 1.
     void Unk80242E28(float value);
 
@@ -984,7 +995,7 @@ public:
     unsigned int mFlag71C_400 : 1;  //       unknown use: 0 after Init
     unsigned int mFlag71C_200 : 1;  //       unknown use: 0 after Init
     unsigned int mBits71C_0 : 9;    //       unknown: not read by matched code
-    float mFloat720;            // 0x720 unknown use: 65.26 after Init; Unk802491D8 sets all four
+    float mFloat720;            // 0x720 unknown use: 65.26 after Init; RefreshRunRates sets all four
     float mFloat724;            // 0x724 unknown use: 157.7 after Init
     float mFloat728;            // 0x728 unknown use: 220.7 after Init, which also copies it to
                                 //       the record's second pair
@@ -1070,9 +1081,9 @@ public:
     int mFixedBattingSignature; // 0xB4C the batting signature id when the scene's kind is 1
     int mFixedPitchingSignature;// 0xB50 the pitching signature id when the scene's kind is 1
     int mIntB54;                // 0xB54 unknown use: 0 after Init
-    int mIntB58;                // 0xB58 unknown use: cleared when built
-    int mIntB5C;                // 0xB5C unknown use: cleared when built
-    int mIntB60;                // 0xB60 unknown use: cleared when built
+    cActorModelPart* mModelPart24; // 0xB58 cached part with model id 24
+    cActorModelPart* mModelPart25; // 0xB5C cached part with model id 25
+    cActorModelPart* mModelPart26; // 0xB60 cached part with model id 26
     int mIntB64;                // 0xB64 unknown use: 0 after Init
     int mIntB68;                // 0xB68 unknown use: 0 after Init
     int mIntB6C;                // 0xB6C unknown use: 0 after Init
