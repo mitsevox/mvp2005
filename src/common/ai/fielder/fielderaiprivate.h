@@ -235,17 +235,25 @@ struct FielderAssignmentState {
     int mOtherFlag;               // 0x0C cleared on reset
 };
 
-// Part of the live-play runner selection state. In progress: only the records that hold the
-// eligible players are modeled. The retail vtable at +0x364 is reserved by cLivePlayAI.
+// Part of the live-play runner selection state. In progress: the saved slots and current runner
+// records are modeled. The retail vtable at +0x364 is reserved by cLivePlayAI.
 // The original type name and full extent are unknown.
 struct FielderRunnerSelection {
+    SavedRunnerRecord* GetSavedRunner(int slot) {
+        if (slot < 9 || slot > 12)
+            return 0;
+        return &mSavedRunners[slot - 9];
+    }
+
     BaseTaskRecord2C* GetRunner(int slot) {
         if (slot < 9 || slot > 12)
             return 0;
         return &mRunners[slot - 9];
     }
 
-    char mPad0[0x2B4];           // 0x000 other selection state is unmodeled
+    char mPad0[0x1AC];           // 0x000 other selection state is unmodeled
+    SavedRunnerRecord mSavedRunners[4]; // 0x1AC saved entries for field slots 9 through 12
+    char mPad2AC[0x2B4 - 0x2AC]; // 0x2AC intervening slot record is unmodeled here
     BaseTaskRecord2C mRunners[4]; // 0x2B4 records for field slots 9 through 12
 };
 
@@ -581,6 +589,7 @@ private:
     void QueueOutfieldBackup(int taskMode, int taskOption);
     void QueueLeftFieldBackup(int taskMode, int taskOption);
     void QueueRightFieldBackup(int taskMode, int taskOption);
+    bool UsesWideFieldingRange(cPlayer* player);
     void ChooseCloseFieldingTask(cPlayer* player, const COORD3* target, int* taskCode);
     void RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* record);
     void UpdateTask7(int slot, FielderTaskRecord* record);

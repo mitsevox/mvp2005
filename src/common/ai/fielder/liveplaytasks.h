@@ -105,6 +105,20 @@ struct BaseTaskRecord34 {
     float mUnk2C;                // 0x2C -99.0 on reset
 };
 
+// One saved runner entry. Its four-entry table precedes the BaseTaskRecord2C table.
+// In progress: the meaning of the selected values and the remaining fields is unresolved.
+struct SavedRunnerRecord {
+    virtual ~SavedRunnerRecord();
+
+    int mSlot;                   // 0x00 returned when this entry qualifies
+    int mKind;                   // 0x04 compared with 2 by the saved-runner lookup
+    float mUnk8;                 // 0x08 value compared against the cutoff
+    int mUnkC;                   // 0x0C must equal 1 for the saved-runner lookup
+    char mPad10[4];              // 0x10 unmodeled entry field
+    int mUnk14;                  // 0x14 must equal 1 for the saved-runner lookup
+    char mPad18[0x3C - 0x18];   // 0x18..0x3B unmodeled fields before the vtable
+};
+
 // A live-play task record with a field position. The name records its stride.
 // In progress: the values accompanying the position are unresolved.
 struct BaseTaskRecord1C {
