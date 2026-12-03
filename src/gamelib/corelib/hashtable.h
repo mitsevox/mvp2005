@@ -1,6 +1,12 @@
 #ifndef CORELIB_HASHTABLE_H
 #define CORELIB_HASHTABLE_H
 
+// Supplies the key mapping used when a table's entries are rewritten in place.
+class cHashTableHashMapper {
+public:
+    virtual unsigned int Remap(unsigned int hash) = 0;
+};
+
 // Sorted hash keys with two payload words per entry. In progress.
 class cHashTable {
 public:
@@ -16,6 +22,7 @@ public:
     void Remove(const char* name);
     void Remove(unsigned int hash);
     void SetEntry(int first, int second, const char* name, int length);
+    void SetEntry(int first, int second, unsigned int hash);
     void GetValues(int& first, int& second, int index);
     void SetValues(int first, int second, int index);
     // The return is the size of the matching run. An absent key sets index to -1.
@@ -28,6 +35,8 @@ public:
     int GetFirstValue(const char* name, int length);
     int GetFirstValueAt(int index);
     void SortEntries();
+    void AppendUnsorted(int first, int second, unsigned int hash);
+    void RemapHashes(cHashTableHashMapper& mapper);
 
 private:
     struct Entry {

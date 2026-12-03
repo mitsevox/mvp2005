@@ -46,6 +46,8 @@ class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
 declared	FnAnim::Unk5C	src/eagl/eaglanim.h
+declared	FnDeltaF1::Unk5C	src/eagl/eaglanim.h
+declared	FnDeltaF3::Unk5C	src/eagl/eaglanim.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geomlib.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geomlib.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geomlib.h
@@ -509,6 +511,7 @@ symbol	Slot6__9cAnimInfo	0x8037E904
 symbol	Unk803814A4__8cLibNodefii	0x803814A4
 symbol	Slot8__11cConnection	0x803837EC
 symbol	Slot8__8cConduit	0x80383A38
+symbol	Slot8__10cAnimation	0x80383DC0
 symbol	Slot10__15cAnimationEvent	0x8038B820
 symbol	ChooserSlot12__8cChooserP7cChoiceP14cChooseContexti	0x8038B860
 symbol	ChooserSlot14__8cChooserP7cChoiceP14cChooseContext	0x8038B868

@@ -15,7 +15,6 @@ void fn_8037BC28(const char* record, int type, const char* kind, const char* nam
                  void* value, const char* options, const char* def, int length);
 void fn_8037BCC0(const char* record, const char* group);
 void fn_8037BD34(const char* record, const char* group);
-void fn_8037BF88();
 int fn_8037C5D8(unsigned int typeId);
 unsigned int fn_80384C88(char* text, int size, cHashTable** map, int keyedPairs,
                          const char* listType, const char* defaultToken);
@@ -24,6 +23,40 @@ extern unsigned int lbl_8069593C;
 }
 
 extern int lbl_80624288;
+extern int lbl_80624250;
+extern int lbl_80624290;
+extern int lbl_80624294;
+extern cTunables* lbl_806E9684[165];
+extern cTuningMemberRegistration* lbl_80624254;
+
+// Reserves descriptors for the largest tuning record loaded this session.
+void AllocateTuningMembers(int capacity)
+{
+    lbl_80624254 = new ((cMemHeap*)0) cTuningMemberRegistration[capacity];
+}
+
+// Releases the reusable member descriptors at tuning shutdown.
+void FreeTuningMembers()
+{
+    if (lbl_80624254) {
+        delete[] lbl_80624254;
+        lbl_80624254 = 0;
+    }
+}
+
+// Sets the per-record workspace capacity before loading any tables.
+void ConfigureTuningMemberCapacity(int capacity)
+{
+    lbl_80624288 = capacity;
+    AllocateTuningMembers(capacity);
+}
+
+// Clears registered pointers while preserving the number of assigned slots.
+void ClearTuningRegistrationSlots()
+{
+    for (int index = 0; index < lbl_80624250; ++index)
+        lbl_806E9684[index] = 0;
+}
 
 // Starts with no archive or record tables open.
 cTunablesList::cTunablesList()
@@ -34,6 +67,27 @@ cTunablesList::cTunablesList()
 // Table and archive cleanup is handled before destroying the list.
 cTunablesList::~cTunablesList()
 {
+}
+
+// Loads records into the first override table, using its own capacity.
+int cTunablesList::LoadPrimary(const char* name)
+{
+    return LoadTable(name, mPrimary, lbl_80624290);
+}
+
+// Loads records into the second override table, using its own capacity.
+int cTunablesList::LoadSecondary(const char* name)
+{
+    return LoadTable(name, mSecondary, lbl_80624294);
+}
+
+// Discards the second override and prepares a fresh table at the same capacity.
+void cTunablesList::ResetSecondary()
+{
+    if (mSecondary)
+        delete mSecondary;
+    mSecondary = 0;
+    ReplaceTable(mSecondary, lbl_80624294);
 }
 
 // Closes the backing archive when the list holds a handle.
@@ -111,7 +165,7 @@ cTunablesList::Table::~Table()
 // Clears the current tuning records from the registration index.
 void ClearTuningRegistrations()
 {
-    fn_8037BF88();
+    ClearTuningRegistrationSlots();
 }
 
 // Searches tables in priority order using the class name and a prehashed record name.
@@ -284,6 +338,12 @@ void cTunables::AddEnum(const char* name, int* value, const char* choices, const
 void cTunables::AddEnum(const char* name, int* value, const char* choices)
 {
     AddMember(10, 0, name, value, choices, 0, 0);
+}
+
+// Exposes an RGB triplet stored as normalized floats.
+void cTunables::AddColor(const char* name, COORD3* color)
+{
+    AddMember(0x12, 0, name, color, 0, 0, 0);
 }
 
 // Preserves a three-integer setting as one entry in the tuning text.
@@ -823,6 +883,13 @@ const char* cConnection::GetTypeName()
     return lbl_80605A18;
 }
 
+// Starts with empty transition and chooser caches.
+cConduit::cConduit() : cAnimationConnection(lbl_80695960)
+{
+    mHasBlendTransitions = mTransitionsResolved = 0;
+    mChooser = 0;
+}
+
 // Exposes the fields the tuning registry can load.
 void cConduit::Register()
 {
@@ -887,6 +954,17 @@ const char* cConduit::GetTypeName()
     return lbl_80605A24;
 }
 
+// Starts with no transition markers and zero blend timing.
+cTransition::cTransition() : cTunables(lbl_80695964)
+{
+    mBlendDuration = lbl_80605BFC;
+    mFromEvent = 0;
+    mToOffset = lbl_80605BFC;
+    mBlendFunction = 0;
+    mBlendStart = 0;
+    mToEvent = 0;
+}
+
 // Exposes the fields the tuning registry can load.
 void cTransition::Register()
 {
@@ -929,4 +1007,107 @@ unsigned int cTransition::GetTypeId()
 const char* cTransition::GetTypeName()
 {
     return lbl_80605A30;
+}
+
+extern unsigned int lbl_80695968, lbl_80699B0C, lbl_80699B10;
+extern const char lbl_80605A3C[], lbl_80605A48[], lbl_80605A50[];
+extern const char lbl_80605C50[], lbl_80605C5C[], lbl_80605C6C[], lbl_80605C7C[];
+
+// Registers the two animation identifiers and its keyed connection list.
+void cAnimation::Register()
+{
+    AddHash(lbl_80605C50, &mAnimName);
+    AddHash(lbl_80605C5C, &mAnimFullName);
+    AddParsable(lbl_80605C6C, lbl_80605C7C, &mConnections, 0);
+}
+
+// Exposes the animation class name to the tuning registry.
+const char* cAnimation::GetName()
+{
+    return GetTypeName();
+}
+
+// Uses the class hash installed by animation library initialization.
+unsigned int cAnimation::GetTypeId()
+{
+    return lbl_80695968;
+}
+
+// Text key for individual animation records.
+const char* cAnimation::GetTypeName()
+{
+    return lbl_80605A3C;
+}
+
+// Exposes the state class name to the tuning registry.
+const char* cState::GetName()
+{
+    return GetTypeName();
+}
+
+// Uses the class hash installed by animation library initialization.
+unsigned int cState::GetTypeId()
+{
+    return lbl_80699B0C;
+}
+
+// Text key for animation states.
+const char* cState::GetTypeName()
+{
+    return lbl_80605A48;
+}
+
+// Looks up an animation state by its record-name hash.
+cState* cState::Find(unsigned int nameHash)
+{
+    return (cState*)cTunablesList::Get()->Find(lbl_80699B0C, nameHash, 0);
+}
+
+// Exposes the chooser-list name used when the subcontainer is first opened.
+void cSubContainer::Register()
+{
+    AddHash(lbl_80605BF0, &mChooserListName);
+}
+
+// Exposes the subcontainer class name to the tuning registry.
+const char* cSubContainer::GetName()
+{
+    return GetTypeName();
+}
+
+// Uses the class hash installed by animation library initialization.
+unsigned int cSubContainer::GetTypeId()
+{
+    return lbl_80699B10;
+}
+
+// Text key for animation subcontainers.
+const char* cSubContainer::GetTypeName()
+{
+    return lbl_80605A50;
+}
+
+// The registry creates animation records on the main heap.
+cTunables* cAnimation::Create()
+{
+    return new (gMainHeap) cAnimation;
+}
+
+// Invalidates cached connection resolution.
+void cAnimation::Slot8()
+{
+    mConnectionFlags &= ~0x20000U;
+}
+
+// Resolves connection names before looking for a keyed edge.
+cConnection* cAnimation::FindConnection(unsigned int key)
+{
+    ResolveConnections();
+    return (cConnection*)mConnections.Get(key, 0);
+}
+
+// The registry creates subcontainer records on the main heap.
+cTunables* cSubContainer::Create()
+{
+    return new (gMainHeap) cSubContainer;
 }
