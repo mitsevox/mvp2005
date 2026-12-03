@@ -1187,4 +1187,7 @@ struct cChooseCache {
 // The cache Init clears each player from.
 extern cChooseCache gChooseCache;
 
+extern "C" float fn_80248488(cPlayer* player, const COORD3* point, const COORD3* facingPoint,
+                            int mode, int animationCode, int option, const float* speedOverride);
+
 #endif

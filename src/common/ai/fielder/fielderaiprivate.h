@@ -516,6 +516,7 @@ public:
     bool FirstTaskUsesSelectedCatchPoint(int slot);
     cPlayer* GetBallHolderOrThrowTarget(cBallActor* ball);
     float EstimateBallControlTime(COORD3* position);
+    float EstimateFielderArrivalTime(cPlayer* player, const COORD3* point, int mode);
     float EstimateFielderTravelTime(cPlayer* fielder);
     bool GetLiveBallCatchPoint(COORD3* position);
     bool HasTimelyFielderPrediction(int slot);

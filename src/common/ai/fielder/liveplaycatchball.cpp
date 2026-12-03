@@ -2,6 +2,7 @@
 // fielding unity object's catch-ball diagnostics. The precise inner text boundaries remain open.
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/player/player.h"
 
 extern "C" float fn_801F2668(cFielderAIPrivate* fielder, cPlayer** player, COORD3* position, int option);
 
@@ -10,6 +11,12 @@ float cFielderAIPrivate::EstimateBallControlTime(COORD3* position)
 {
     cPlayer* player;
     return fn_801F2668(this, &player, position, -1);
+}
+
+// Estimates the fielder's arrival time when moving toward and facing the same point.
+float cFielderAIPrivate::EstimateFielderArrivalTime(cPlayer* player, const COORD3* point, int mode)
+{
+    return fn_80248488(player, point, point, mode, 9, 0, 0);
 }
 
 // Whether the active task takes precedence when the AI considers another assignment.
