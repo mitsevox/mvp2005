@@ -1536,3 +1536,459 @@ DatabaseTable4StorageIndex::~DatabaseTable4StorageIndex()
         mRows = 0;
     }
 }
+
+// Reports the upper bound for this index's numbered integer fields.
+int DatabaseTable1Index::GetFieldMaximum(int field)
+{
+    int bound = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        bound = 0;
+        break;
+    case 1:
+        bound = 0;
+        break;
+    case 2:
+        bound = 0;
+        break;
+    case 3:
+        bound = 0;
+        break;
+    case 4:
+        bound = 0;
+        break;
+    case 5:
+        bound = 0;
+        break;
+    case 6:
+        bound = 0;
+        break;
+    case 7:
+        bound = 0;
+        break;
+    case 8:
+        bound = 0;
+        break;
+    case 9:
+        bound = 0;
+        break;
+    case 10:
+        bound = 0;
+        break;
+    case 11:
+        bound = 0;
+        break;
+    case 12:
+        bound = 0;
+        break;
+    case 13:
+        bound = 100;
+        break;
+    case 14:
+        bound = 100;
+        break;
+    case 15:
+        bound = 100;
+        break;
+    case 16:
+        bound = 100;
+        break;
+    }
+    return bound;
+}
+
+// Reports the lower bound for this index's numbered integer fields.
+int DatabaseTable1Index::GetFieldMinimum(int field)
+{
+    int bound = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        bound = 0;
+        break;
+    case 1:
+        bound = 0;
+        break;
+    case 2:
+        bound = 0;
+        break;
+    case 3:
+        bound = 0;
+        break;
+    case 4:
+        bound = 0;
+        break;
+    case 5:
+        bound = 0;
+        break;
+    case 6:
+        bound = 0;
+        break;
+    case 7:
+        bound = 0;
+        break;
+    case 8:
+        bound = 0;
+        break;
+    case 9:
+        bound = 0;
+        break;
+    case 10:
+        bound = 0;
+        break;
+    case 11:
+        bound = 0;
+        break;
+    case 12:
+        bound = 0;
+        break;
+    case 13:
+        bound = 0;
+        break;
+    case 14:
+        bound = 0;
+        break;
+    case 15:
+        bound = 0;
+        break;
+    case 16:
+        bound = 0;
+        break;
+    }
+    return bound;
+}
+
+// Reports the upper bound for this index's numbered integer fields.
+int DatabaseTable2Index::GetFieldMaximum(int field)
+{
+    int bound = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        bound = 0;
+        break;
+    case 1:
+        bound = 0;
+        break;
+    case 2:
+        bound = 0;
+        break;
+    case 3:
+        bound = 0;
+        break;
+    case 4:
+        bound = 0;
+        break;
+    case 5:
+        bound = 0;
+        break;
+    case 6:
+        bound = 0;
+        break;
+    case 7:
+        bound = 0;
+        break;
+    case 8:
+        bound = 0;
+        break;
+    case 9:
+        bound = 0;
+        break;
+    case 10:
+        bound = 0;
+        break;
+    case 11:
+        bound = 0;
+        break;
+    case 12:
+        bound = 0;
+        break;
+    case 13:
+        bound = 100;
+        break;
+    case 14:
+        bound = 100;
+        break;
+    case 15:
+        bound = 100;
+        break;
+    case 16:
+        bound = 100;
+        break;
+    case 17:
+        bound = 100;
+        break;
+    }
+    return bound;
+}
+
+// Reports the lower bound for this index's numbered integer fields.
+int DatabaseTable2Index::GetFieldMinimum(int field)
+{
+    int bound = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        bound = 0;
+        break;
+    case 1:
+        bound = 0;
+        break;
+    case 2:
+        bound = 0;
+        break;
+    case 3:
+        bound = 0;
+        break;
+    case 4:
+        bound = 0;
+        break;
+    case 5:
+        bound = 0;
+        break;
+    case 6:
+        bound = 0;
+        break;
+    case 7:
+        bound = 0;
+        break;
+    case 8:
+        bound = 0;
+        break;
+    case 9:
+        bound = 0;
+        break;
+    case 10:
+        bound = 0;
+        break;
+    case 11:
+        bound = 0;
+        break;
+    case 12:
+        bound = 0;
+        break;
+    case 13:
+        bound = 0;
+        break;
+    case 14:
+        bound = 0;
+        break;
+    case 15:
+        bound = 0;
+        break;
+    case 16:
+        bound = 0;
+        break;
+    case 17:
+        bound = 0;
+        break;
+    }
+    return bound;
+}
+
+// Reports the upper bound for this index's numbered integer fields.
+int DatabaseTable3Index::GetFieldMaximum(int field)
+{
+    int bound = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        bound = 0;
+        break;
+    case 1:
+        bound = 0;
+        break;
+    case 2:
+        bound = 0;
+        break;
+    case 3:
+        bound = 0;
+        break;
+    case 4:
+        bound = 0;
+        break;
+    case 5:
+        bound = 0;
+        break;
+    case 6:
+        bound = 0;
+        break;
+    case 7:
+        bound = 0;
+        break;
+    case 8:
+        bound = 0;
+        break;
+    case 9:
+        bound = 0;
+        break;
+    case 10:
+        bound = 100;
+        break;
+    case 11:
+        bound = 100;
+        break;
+    case 12:
+        bound = 100;
+        break;
+    case 13:
+        bound = 100;
+        break;
+    case 14:
+        bound = 100;
+        break;
+    }
+    return bound;
+}
+
+// Reports the lower bound for this index's numbered integer fields.
+int DatabaseTable3Index::GetFieldMinimum(int field)
+{
+    int bound = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        bound = 0;
+        break;
+    case 1:
+        bound = 0;
+        break;
+    case 2:
+        bound = 0;
+        break;
+    case 3:
+        bound = 0;
+        break;
+    case 4:
+        bound = 0;
+        break;
+    case 5:
+        bound = 0;
+        break;
+    case 6:
+        bound = 0;
+        break;
+    case 7:
+        bound = 0;
+        break;
+    case 8:
+        bound = 0;
+        break;
+    case 9:
+        bound = 0;
+        break;
+    case 10:
+        bound = 0;
+        break;
+    case 11:
+        bound = 0;
+        break;
+    case 12:
+        bound = 0;
+        break;
+    case 13:
+        bound = 0;
+        break;
+    case 14:
+        bound = 0;
+        break;
+    }
+    return bound;
+}
+
+// Reports the upper bound for this index's numbered integer fields.
+int DatabaseTable4Index::GetFieldMaximum(int field)
+{
+    int bound = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        bound = 0;
+        break;
+    case 1:
+        bound = 0;
+        break;
+    case 2:
+        bound = 0;
+        break;
+    case 3:
+        bound = 0;
+        break;
+    case 4:
+        bound = 0;
+        break;
+    case 5:
+        bound = 0;
+        break;
+    case 6:
+        bound = 0;
+        break;
+    case 7:
+        bound = 0;
+        break;
+    case 8:
+        bound = 0;
+        break;
+    case 9:
+        bound = 0;
+        break;
+    case 10:
+        bound = 100;
+        break;
+    case 11:
+        bound = 100;
+        break;
+    case 12:
+        bound = 100;
+        break;
+    case 13:
+        bound = 100;
+        break;
+    }
+    return bound;
+}
+
+// Reports the lower bound for this index's numbered integer fields.
+int DatabaseTable4Index::GetFieldMinimum(int field)
+{
+    int bound = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        bound = 0;
+        break;
+    case 1:
+        bound = 0;
+        break;
+    case 2:
+        bound = 0;
+        break;
+    case 3:
+        bound = 0;
+        break;
+    case 4:
+        bound = 0;
+        break;
+    case 5:
+        bound = 0;
+        break;
+    case 6:
+        bound = 0;
+        break;
+    case 7:
+        bound = 0;
+        break;
+    case 8:
+        bound = 0;
+        break;
+    case 9:
+        bound = 0;
+        break;
+    case 10:
+        bound = 0;
+        break;
+    case 11:
+        bound = 0;
+        break;
+    case 12:
+        bound = 0;
+        break;
+    case 13:
+        bound = 0;
+        break;
+    }
+    return bound;
+}
