@@ -2982,6 +2982,146 @@ void DatabaseRecordBuffer::ClearBytes()
         mBytes[i] = 0;
 }
 
+// Supplies the default empty text for an index with numeric columns only.
+char* DatabaseLookupTailRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Updates one of the two halfword columns within its unsigned range.
+void DatabaseLookupTailRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// This index has no writable text columns.
+void DatabaseLookupTailRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Updates the selected byte or packed column without changing its neighboring fields.
+void DatabaseExtendedByteRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Saturates the input to the selected column width before updating the extended row.
+void DatabaseExtendedRow12Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Saturates the input to the selected column width before updating the auxiliary tail row.
+void DatabaseAuxiliaryTailRow16Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 4095 ? 4095 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 16383 ? 16383 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 8191 ? 8191 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 4095 ? 4095 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 4095 ? 4095 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 2047 ? 2047 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Saturates the input to the selected column width before updating the packed row.
+void DatabaseExtendedPackedRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 2047 ? 2047 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
 // Copies the six record words and the byte array, leaving the word at +0x18 alone.
 DatabaseRecordBuffer& DatabaseRecordBuffer::CopyFrom(const DatabaseRecordBuffer& other)
 {
@@ -3067,6 +3207,27 @@ extern "C" void ResetDatabaseTable0Row(DatabaseTableDescriptor* table, unsigned 
     ClearDatabaseDescriptorRow(table, key);
 }
 
+extern const char lbl_805B5748[];
+extern const char lbl_805B2CB0[];
+
+// Allocates missing lookup and row storage for table 0’s secondary descriptor.
+extern "C" void CreateDatabaseTable0Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 902);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseCompactRowIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and named row storage for table 0.
+extern "C" void CreateDatabaseTable0(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 637);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseWideRowIndex(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
 // Releases the hash table and row index for table 0.
 extern "C" void ReleaseDatabaseTable0(DatabaseTableDescriptor* table)
 {
@@ -3089,6 +3250,35 @@ extern "C" void ResetDatabaseTable0StorageRow(DatabaseTableDescriptor* table, un
 extern "C" void ReleaseDatabaseTable0Storage(DatabaseTableDescriptor* table)
 {
     ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Releases the extended descriptor’s hash table and all of its owned indexes.
+extern "C" void ReleaseExtendedIndexes(DatabaseExtendedDescriptorView* descriptor)
+{
+    if (descriptor->mState) {
+        delete descriptor->mState;
+        descriptor->mState = 0;
+    }
+    if (descriptor->mIndex) {
+        delete descriptor->mIndex;
+        descriptor->mIndex = 0;
+    }
+    for (int i = 0; i < 2; ++i) {
+        if (descriptor->mGroups[i].mIndex) {
+            delete descriptor->mGroups[i].mIndex;
+            descriptor->mGroups[i].mIndex = 0;
+        }
+        for (int j = 0; j < 2; ++j) {
+            if (descriptor->mGroups[i].mSubindexes[j]) {
+                delete descriptor->mGroups[i].mSubindexes[j];
+                descriptor->mGroups[i].mSubindexes[j] = 0;
+            }
+        }
+    }
+    if (descriptor->mTailIndex) {
+        delete descriptor->mTailIndex;
+        descriptor->mTailIndex = 0;
+    }
 }
 
 // Clears allocated rows and resets the active count for table 1.
@@ -4249,7 +4439,7 @@ void DatabaseExtendedByteRowIndex::WriteText(int, unsigned int, const char*, int
 {
 }
 
-// Clears the four byte columns of an allocated extended row.
+// Clears the four-byte record of an allocated extended row.
 void DatabaseExtendedByteRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())

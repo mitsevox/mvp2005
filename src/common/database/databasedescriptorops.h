@@ -527,6 +527,16 @@ struct DatabaseRecordBuffer {
     char mBytes[128];
 };
 
+// Common capacity of the primary and secondary counted descriptors.
+struct DatabaseSizedDescriptorView : DatabaseTableDescriptor {
+    unsigned int mRowCapacity;
+};
+
+// The primary descriptor carries its source name after the capacity.
+struct DatabaseNamedDescriptorView : DatabaseSizedDescriptorView {
+    char mSourceName[16];
+};
+
 // In progress. Storage view of the payload descriptor's row consumers.
 struct DatabasePayloadDescriptorView : DatabaseTableDescriptor {
     cDatabaseIndex* mSecondaryIndex;
