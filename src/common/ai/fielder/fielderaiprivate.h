@@ -424,6 +424,14 @@ public:
     void UpdateRunnerChecks();
     void SetRunnerEvent(cPlayer* runner, int mode);
     void ResetAssignmentOptions();
+    void WildPitchCoverage();
+    void DroppedStrikeAtCatcherCoverage();
+    void LooseDroppedStrikeCoverage();
+    void SacrificeBuntFirstCoverage();
+    void SacrificeBuntSecondPlayFirstCoverage();
+    void SacrificeBuntSecondPlayThirdCoverage();
+    void SacrificeBuntThirdCoverage();
+    void CoverHomeStealFromCatcher();
     void RefreshFielderAssignments(int slot, int option);
     bool CheckMode7LivePlayState();
     bool IsLivePlayControl196Active();
