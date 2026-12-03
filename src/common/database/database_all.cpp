@@ -1006,6 +1006,8 @@ int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
 }
 
 extern const char lbl_805B3B4C[];
+extern const char lbl_805B3C54[];
+extern const char lbl_805B40B8[];
 extern "C" unsigned int fn_8007366C(const char* key, const char* scope);
 extern "C" unsigned int fn_800736EC(const char* key);
 
@@ -3756,10 +3758,48 @@ unsigned int DatabaseLookupMainRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// Allocates the row storage and sets the fallback key in the unqualified namespace.
+DatabaseLookupTailRowIndex::DatabaseLookupTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+}
+
+// Releases the owned 4-byte backing rows before the base destructor runs.
+DatabaseLookupTailRowIndex::~DatabaseLookupTailRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseLookupTailRowIndex::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
+}
+
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseExtendedByteRowIndex::DatabaseExtendedByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+}
+
+// Releases the owned 4-byte backing rows before the base destructor runs.
+DatabaseExtendedByteRowIndex::~DatabaseExtendedByteRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Checksums the native index object without following the row pointer.
@@ -3786,6 +3826,25 @@ void DatabaseExtendedByteRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseExtendedRow12Index::DatabaseExtendedRow12Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3B4C);
+}
+
+// Releases the owned 12-byte backing rows before the base destructor runs.
+DatabaseExtendedRow12Index::~DatabaseExtendedRow12Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseExtendedRow12Index::CalculateChecksum() const
 {
@@ -3803,6 +3862,25 @@ void DatabaseExtendedRow12Index::WriteText(int, unsigned int, const char*, int)
 {
 }
 
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseExtendedPackedRowIndex::DatabaseExtendedPackedRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B40B8);
+}
+
+// Releases the owned 4-byte backing rows before the base destructor runs.
+DatabaseExtendedPackedRowIndex::~DatabaseExtendedPackedRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseExtendedPackedRowIndex::CalculateChecksum() const
 {
@@ -3818,6 +3896,25 @@ char* DatabaseExtendedPackedRowIndex::ReadText(int, unsigned int, char* output)
 // This index has no writable text columns.
 void DatabaseExtendedPackedRowIndex::WriteText(int, unsigned int, const char*, int)
 {
+}
+
+// Allocates the row storage and sets the fallback key in the qualified namespace.
+DatabaseAuxiliaryTailRow16Index::DatabaseAuxiliaryTailRow16Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount),
+      mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
+    mFallbackKey = fn_8007366C(lbl_805B3B4C, lbl_805B3C54);
+}
+
+// Releases the owned 16-byte backing rows before the base destructor runs.
+DatabaseAuxiliaryTailRow16Index::~DatabaseAuxiliaryTailRow16Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Checksums the native index object without following the row pointer.

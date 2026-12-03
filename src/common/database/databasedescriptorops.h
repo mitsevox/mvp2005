@@ -364,6 +364,14 @@ class DatabaseLookupTailRowIndex : public cDatabaseIndex {
 public:
     DatabaseLookupTailRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseLookupTailRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
@@ -381,7 +389,12 @@ public:
     DatabaseExtendedByteRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedByteRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
@@ -398,7 +411,13 @@ class DatabaseExtendedRow12Index : public cDatabaseIndex {
 public:
     DatabaseExtendedRow12Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedRow12Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
@@ -416,7 +435,13 @@ class DatabaseExtendedPackedRowIndex : public cDatabaseIndex {
 public:
     DatabaseExtendedPackedRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedPackedRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
@@ -434,12 +459,21 @@ class DatabaseAuxiliaryTailRow16Index : public cDatabaseIndex {
 public:
     DatabaseAuxiliaryTailRow16Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseAuxiliaryTailRow16Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    struct Row {
+        char mUnknown00[16]; // The backing row's internal fields are unresolved.
+    };
     Row* mRows;
 };
 
