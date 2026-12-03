@@ -4548,32 +4548,110 @@ void DatabaseTable0SecondaryDescriptor::ReleaseStorage()
     }
 }
 
-// Releases the extended descriptor’s hash table and all of its owned indexes.
-extern "C" void ReleaseExtendedIndexes(cDatabaseTableManager::ExtendedDescriptor* descriptor)
+// Starts each owned index empty.
+cDatabaseTableManager::ExtendedDescriptor::ExtendedDescriptor() : mIndex(0), mTailIndex(0)
 {
-    if (descriptor->mState) {
-        delete descriptor->mState;
-        descriptor->mState = 0;
+    for (int i = 0; i < 2; ++i) {
+        mGroups[i].mIndex = 0;
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j] = 0;
     }
-    if (descriptor->mIndex) {
-        delete descriptor->mIndex;
-        descriptor->mIndex = 0;
+}
+
+// Releases the descriptor's stored indexes.
+cDatabaseTableManager::ExtendedDescriptor::~ExtendedDescriptor()
+{
+    ReleaseStorage();
+}
+
+// Clears each index's row for the key, using that index's fallback for a miss.
+void cDatabaseTableManager::ExtendedDescriptor::ClearRow(unsigned int key)
+{
+    if (mIndex)
+        mIndex->ClearRow(mIndex->FindIndexOrDefault(key));
+    for (int i = 0; i < 2; ++i) {
+        if (mGroups[i].mIndex)
+            mGroups[i].mIndex->ClearRow(mGroups[i].mIndex->FindIndexOrDefault(key));
+        for (int j = 0; j < 2; ++j) {
+            if (mGroups[i].mSubindexes[j])
+                mGroups[i].mSubindexes[j]->ClearRow(mGroups[i].mSubindexes[j]->FindIndexOrDefault(key));
+        }
+    }
+    mTailIndex->ClearRow(mTailIndex->FindIndexOrDefault(key));
+}
+
+// Clears the shared row from all indexes before removing its key.
+int cDatabaseTableManager::ExtendedDescriptor::EraseRow(unsigned int key)
+{
+    int row = mIndex->FindIndex(key);
+    int removed;
+    if (row != -1) {
+        mIndex->ClearRow(row);
+        for (int i = 0; i < 2; ++i) {
+            mGroups[i].mIndex->ClearRow(row);
+            for (int j = 0; j < 2; ++j)
+                mGroups[i].mSubindexes[j]->ClearRow(row);
+        }
+        mTailIndex->ClearRow(row);
+        mState->RemoveAt(row);
+        removed = 1;
+    } else {
+        removed = 0;
+    }
+    return removed;
+}
+
+// Clears the secondary group while keeping the primary group intact.
+void cDatabaseTableManager::ExtendedDescriptor::ClearSecondaryRows()
+{
+    for (int i = 1; i < 2; ++i) {
+        mGroups[i].mIndex->ClearRows();
+        mGroups[i].mSubindexes[1]->ClearRows();
+        mGroups[i].mSubindexes[0]->ClearRows();
+    }
+}
+
+// Transfers the hash and each index in descriptor order through the shared cursor.
+void cDatabaseTableManager::ExtendedDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+    for (int i = 0; i < 2; ++i) {
+        mGroups[i].mIndex->Transfer(cursor, transfer);
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j]->Transfer(cursor, transfer);
+    }
+    mTailIndex->Transfer(cursor, transfer);
+}
+
+// Releases the extended descriptor’s hash table and all of its owned indexes.
+void cDatabaseTableManager::ExtendedDescriptor::ReleaseStorage()
+{
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
     }
     for (int i = 0; i < 2; ++i) {
-        if (descriptor->mGroups[i].mIndex) {
-            delete descriptor->mGroups[i].mIndex;
-            descriptor->mGroups[i].mIndex = 0;
+        if (mGroups[i].mIndex) {
+            delete mGroups[i].mIndex;
+            mGroups[i].mIndex = 0;
         }
         for (int j = 0; j < 2; ++j) {
-            if (descriptor->mGroups[i].mSubindexes[j]) {
-                delete descriptor->mGroups[i].mSubindexes[j];
-                descriptor->mGroups[i].mSubindexes[j] = 0;
+            if (mGroups[i].mSubindexes[j]) {
+                delete mGroups[i].mSubindexes[j];
+                mGroups[i].mSubindexes[j] = 0;
             }
         }
     }
-    if (descriptor->mTailIndex) {
-        delete descriptor->mTailIndex;
-        descriptor->mTailIndex = 0;
+    if (mTailIndex) {
+        delete mTailIndex;
+        mTailIndex = 0;
     }
 }
 
@@ -7144,20 +7222,20 @@ void DatabaseAuxiliaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer
 }
 
 // Clears the extended rows while keeping the allocated indexes.
-extern "C" void ClearExtendedRows(cDatabaseTableManager::ExtendedDescriptor* descriptor)
+void cDatabaseTableManager::ExtendedDescriptor::ClearRows()
 {
-    if (descriptor->mIndex)
-        descriptor->mIndex->ClearRows();
+    if (mIndex)
+        mIndex->ClearRows();
     for (int i = 0; i < 2; ++i) {
-        if (descriptor->mGroups[i].mIndex)
-            descriptor->mGroups[i].mIndex->ClearRows();
+        if (mGroups[i].mIndex)
+            mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j) {
-            if (descriptor->mGroups[i].mSubindexes[j])
-                descriptor->mGroups[i].mSubindexes[j]->ClearRows();
+            if (mGroups[i].mSubindexes[j])
+                mGroups[i].mSubindexes[j]->ClearRows();
         }
     }
-    descriptor->mTailIndex->ClearRows();
-    descriptor->mState->ResetCount();
+    mTailIndex->ClearRows();
+    mState->ResetCount();
 }
 
 // Clears a found row in every backing index before removing its key.

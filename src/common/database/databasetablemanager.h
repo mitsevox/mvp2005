@@ -517,8 +517,21 @@ public:
         cDatabaseIndex* mSubindexes[2];
     };
 
-    // The extended descriptor keeps its companion indexes with the primary index.
-    struct ExtendedDescriptor : DatabaseIndexedDescriptorView {
+    // The extended descriptor owns its primary, group and tail indexes.
+    struct ExtendedDescriptor : public DatabaseTableDescriptor {
+        ExtendedDescriptor();
+        virtual ~ExtendedDescriptor();
+        virtual void ClearRows();
+        virtual void ClearRow(unsigned int key);
+        virtual int EraseRow(unsigned int key);
+        virtual void CreateStorage();
+        virtual void ReleaseStorage();
+        virtual void LoadFromText();
+        virtual void PrepareSecondaryRows();
+        virtual void ClearSecondaryRows();
+        virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+        cDatabaseIndex* mIndex;
         IndexGroup mGroups[2];
         cDatabaseIndex* mTailIndex;
     };
