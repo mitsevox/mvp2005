@@ -1,5 +1,19 @@
 #include "unk/unk_8000F598.h"
 
+#include "gamelib/gamelib.h"
+#include "realcore/realmem.h"
+
+// Allocates the backing entries before initializing their slot indexes.
+EntryRing::EntryRing(unsigned int capacity)
+{
+    mCapacity = capacity;
+    mWrite = 0;
+    mRead = 0;
+    mpEntries = new ((cMemHeap*)0) RingEntry[capacity];
+    MEM_validateclasses();
+    Reset();
+}
+
 // The ring owns its backing array independently of the receiver's lifetime.
 EntryRing::~EntryRing()
 {
@@ -105,4 +119,17 @@ bool cSpeechDB::HasTrackerStorage() const
         return true;
     }
     return false;
+}
+
+extern EntryRing* lbl_80687600;
+extern EntryRing* lbl_80687604;
+
+// Both histories must be clear of the requested key.
+bool IsKeyAbsentFromHistories(int key)
+{
+    bool found = false;
+    if (lbl_80687600->FindLatest(key, 0) || lbl_80687604->FindLatest(key, 0)) {
+        found = true;
+    }
+    return !found;
 }

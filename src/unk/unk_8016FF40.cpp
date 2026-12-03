@@ -421,3 +421,95 @@ void cRecordCallbackDriver::SetRegion(const void* bytes, int length, unsigned in
     mRegions[region].mBytes = bytes;
     mRegions[region].mLength = length;
 }
+
+
+// The workspace keeps its text buffers inside this allocation.
+cTextRecordWorkspace::~cTextRecordWorkspace()
+{
+}
+
+// A null value clears substitution slot 5.
+void cTextRecordWorkspace::SetSubstitution5(const unsigned short* text)
+{
+    if (text)
+        USTR_strcpy(mSubstitution5, text);
+    else
+        mSubstitution5[0] = 0;
+}
+
+// A null value clears substitution slot 9.
+void cTextRecordWorkspace::SetSubstitution9(const unsigned short* text)
+{
+    if (text)
+        USTR_strcpy(mSubstitution9, text);
+    else
+        mSubstitution9[0] = 0;
+}
+
+// Discards the active source and any records still in the shared list.
+void cTextRecordCollection::ClearSource()
+{
+    if (mSource) {
+        mSource->SetRecords(0);
+        if (mSource) {
+            delete mSource;
+            mSource = 0;
+        }
+    }
+    cTextRecordNode::DeleteAll();
+}
+
+// Keeps the request kind even when it has no associated text.
+void cRecordCallbackDriver::SetRequestText(int kind, const unsigned short* text)
+{
+    mRequestTextKind = kind;
+    if (text)
+        USTR_strcpy(mRequestText, text);
+    else
+        mRequestText[0] = 0;
+}
+
+// Marks whether usable input text is available, retaining the old buffer when it is absent.
+void cRecordCallbackDriver::SetInputText(const unsigned short* text)
+{
+    int hasText = 0;
+    if (text && USTR_strlen(text) > 0)
+        hasText = 1;
+    mHasInputText = hasText;
+    if (hasText)
+        USTR_strcpy(mInputText, text);
+}
+
+// Accepts a replacement only while the driver is waiting for it.
+bool cRecordCallbackDriver::SubmitInputText(const unsigned short* text)
+{
+    if (mInputState == 2) {
+        if (text) {
+            USTR_strcpy(mInputText, text);
+            mInputState = 0;
+            return true;
+        }
+        mInputText[0] = 0xFFFF;
+    }
+    return false;
+}
+
+
+extern const cRecordCallbackDriver::Callback lbl_805CB11C;
+extern "C" void fn_801726E8(cRecordCallbackDriver* driver);
+
+// Schedules an empty source once the request counter reaches its window.
+int cRecordCallbackDriver::QueueEmptySourceIfDue()
+{
+    if (mRequestCounter <= 10)
+        SetPendingCallback(1, lbl_805CB11C);
+    return 0;
+}
+
+// Refreshes the collection and returns the current source.
+cTextRecordSource* cRecordCallbackDriver::RebuildTextSource()
+{
+    mTextCollection->ClearSource();
+    fn_801726E8(this);
+    return mTextCollection->GetSource();
+}

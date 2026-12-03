@@ -75,6 +75,9 @@ private:
     cEncodedRecord* mRecord;
 };
 
+class cTextRecordCollection;
+class cTextRecordSource;
+
 // In progress. Owns checksum regions and pending callbacks.
 class cRecordCallbackDriver
 {
@@ -84,16 +87,31 @@ public:
     void SetPendingCallback(int request, Callback callback);
     void ClearRegions();
     void SetRegion(const void* bytes, int length, unsigned int region);
+    void SetRequestText(int kind, const unsigned short* text);
+    void SetInputText(const unsigned short* text);
+    bool SubmitInputText(const unsigned short* text);
+    int QueueEmptySourceIfDue();
+    cTextRecordSource* RebuildTextSource();
 
 private:
     enum { kRegionCount = 4 };
 
     unsigned char mUnknown00[0x1C]; // Fields before the checksum regions are unresolved.
     cEncodedRecord::Segment mRegions[kRegionCount];
-    unsigned char mUnknown3C[0x38]; // Layout between the regions and callbacks is unresolved.
+    cTextRecordCollection* mTextCollection;
+    unsigned char mUnknown40[0x14]; // Driver fields before the input text presence flag.
+    int mHasInputText;
+    unsigned char mUnknown58[8]; // Unresolved words before the input state.
+    int mInputState;
+    int mRequestTextKind;
+    unsigned char mUnknown68[8]; // Request options and state before the counter.
+    int mRequestCounter;
     Callback mReadyCallback;
     int mPendingRequest;
     Callback mPendingCallback;
+    char mUnknown88[0x1C]; // Byte tag preceding the two wide-text fields.
+    unsigned short mInputText[27];
+    unsigned short mRequestText[27];
 };
 
 // In progress. A node in the shared list of text records.
@@ -145,9 +163,15 @@ class cTextRecordWorkspace
 public:
     cTextRecordWorkspace();
     virtual ~cTextRecordWorkspace();
+    void SetSubstitution5(const unsigned short* text);
+    void SetSubstitution9(const unsigned short* text);
 
 private:
-    unsigned char mUnknown00[0x5E0]; // Native workspace data used by the retained constructor and providers.
+    unsigned char mUnknown00[0x3C2]; // The output and earlier substitution slots.
+    unsigned short mSubstitution5[45];
+    unsigned char mUnknown41C[0x10E]; // Intermediate substitution slots.
+    unsigned short mSubstitution9[45];
+    unsigned char mUnknown584[0x5C]; // Final substitution slot and alignment before the dispatch word.
 };
 
 // Owns the text workspace and its current record source.
@@ -158,6 +182,7 @@ public:
     virtual ~cTextRecordCollection();
     cTextRecordSource* CreateEmptySource(int mode);
     void ClearSource();
+    cTextRecordSource* GetSource() const { return mSource; }
 
 private:
     cTextRecordNode* CreateRecord(const unsigned short* text, unsigned int tag);
