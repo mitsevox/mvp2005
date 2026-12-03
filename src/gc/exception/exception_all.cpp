@@ -5,6 +5,64 @@ extern HANDLE_def* lbl_8068B6FC;
 extern int lbl_8068B700;
 extern int lbl_8068B704;
 
+struct DiagnosticRecord {
+    char mAddress[9];
+    char mText[64];
+    char mPad49[3];
+    int mHasText;
+};
+
+struct ResourceDiagnostic {
+    DiagnosticRecord mRecords[8];
+    char mPad280[44];
+    char mResourceName[16];
+    char mFirstTextureName[16];
+    char mSecondTextureName[16];
+
+    void SetResourceName(const char* name);
+    void SetFirstTextureName(const char* name);
+    void SetSecondTextureName(const char* name);
+    bool IsAligned(const void* address, unsigned int alignment);
+    void ClearRecords();
+    int DecodeHexDigit(char digit);
+    char AddHexDigit(char lhs, char rhs, int* carry);
+    void AddHexAddresses(const char* lhs, const char* rhs, char* sum);
+    bool HasLongIndent(const char* line);
+};
+
+// Clears the recorded resource name or copies a supplied name into the fixed field.
+void ResourceDiagnostic::SetResourceName(const char* name)
+{
+    mResourceName[0] = 0;
+    if (name != 0) {
+        strncpy(mResourceName, name, sizeof(mResourceName));
+    }
+}
+
+// Updates the diagnostic name for the first texture binding.
+void ResourceDiagnostic::SetFirstTextureName(const char* name)
+{
+    mFirstTextureName[0] = 0;
+    if (name != 0) {
+        strncpy(mFirstTextureName, name, sizeof(mFirstTextureName));
+    }
+}
+
+// Updates the diagnostic name for the second texture binding.
+void ResourceDiagnostic::SetSecondTextureName(const char* name)
+{
+    mSecondTextureName[0] = 0;
+    if (name != 0) {
+        strncpy(mSecondTextureName, name, sizeof(mSecondTextureName));
+    }
+}
+
+// Tests an address against the low-bit mask for a power-of-two alignment.
+bool ResourceDiagnostic::IsAligned(const void* address, unsigned int alignment)
+{
+    return (reinterpret_cast<unsigned long>(address) & (alignment - 1)) == 0;
+}
+
 // Starts a synchronous diagnostic log at the beginning of the named file.
 void OpenDiagnosticLog(const char* filename)
 {
@@ -38,4 +96,63 @@ void CloseDiagnosticLog()
             lbl_8068B700 = 0;
         }
     }
+}
+
+// Marks the address and text fields empty in each diagnostic record.
+void ResourceDiagnostic::ClearRecords()
+{
+    for (int index = 0; index < 8; ++index) {
+        mRecords[index].mText[0] = 0;
+        mRecords[index].mAddress[0] = 0;
+        mRecords[index].mHasText = 0;
+    }
+}
+
+// Converts a digit from a lowercase hexadecimal address.
+int ResourceDiagnostic::DecodeHexDigit(char digit)
+{
+    int value = digit - '0';
+    int result = digit - 'a' + 10;
+    if ((unsigned char)value <= 9) {
+        result = value;
+    }
+    return result;
+}
+
+// Adds a pair of hexadecimal digits and updates the carry for the next column.
+char ResourceDiagnostic::AddHexDigit(char lhs, char rhs, int* carry)
+{
+    int sum = DecodeHexDigit(lhs) + DecodeHexDigit(rhs) + *carry;
+    *carry = sum / 16;
+    sum -= *carry * 16;
+    char encoded;
+    if (sum <= 9) {
+        encoded = sum + '0';
+    } else {
+        encoded = sum + 'a' - 10;
+    }
+    return encoded;
+}
+
+// Adds two eight-digit addresses and terminates the eight-digit result.
+void ResourceDiagnostic::AddHexAddresses(const char* lhs, const char* rhs, char* sum)
+{
+    int carry = 0;
+    for (int index = 7; index >= 0; --index) {
+        sum[index] = AddHexDigit(lhs[index], rhs[index], &carry);
+    }
+    sum[8] = 0;
+}
+
+// Checks for more than 24 leading spaces within the first 256 bytes of a diagnostic line.
+bool ResourceDiagnostic::HasLongIndent(const char* line)
+{
+    int count = 0;
+    for (int index = 0; index < 256; ++index) {
+        if (line[index] != ' ') {
+            break;
+        }
+        ++count;
+    }
+    return count > 24;
 }
