@@ -1,34 +1,11 @@
+#include "gc/exception/exceptionreport.h"
 #include "realcore/realfile/syncfile.h"
 #include <string.h>
 
+extern const char lbl_805C5E58[];
 extern HANDLE_def* lbl_8068B6FC;
 extern int lbl_8068B700;
 extern int lbl_8068B704;
-
-struct DiagnosticRecord {
-    char mAddress[9];
-    char mText[64];
-    char mPad49[3];
-    int mHasText;
-};
-
-struct ResourceDiagnostic {
-    DiagnosticRecord mRecords[8];
-    char mPad280[44];
-    char mResourceName[16];
-    char mFirstTextureName[16];
-    char mSecondTextureName[16];
-
-    void SetResourceName(const char* name);
-    void SetFirstTextureName(const char* name);
-    void SetSecondTextureName(const char* name);
-    bool IsAligned(const void* address, unsigned int alignment);
-    void ClearRecords();
-    int DecodeHexDigit(char digit);
-    char AddHexDigit(char lhs, char rhs, int* carry);
-    void AddHexAddresses(const char* lhs, const char* rhs, char* sum);
-    bool HasLongIndent(const char* line);
-};
 
 // Clears the recorded resource name or copies a supplied name into the fixed field.
 void ResourceDiagnostic::SetResourceName(const char* name)
@@ -108,6 +85,21 @@ void ResourceDiagnostic::ClearRecords()
     }
 }
 
+// Saves a return address in the first empty record, skipping the sentinel.
+void ResourceDiagnostic::RememberAddress(const char* address)
+{
+    if (strcmp(address, lbl_805C5E58) == 0) {
+        return;
+    }
+    for (int index = 0; index < 8; ++index) {
+        if (mRecords[index].mAddress[0] == 0) {
+            strncpy(mRecords[index].mAddress, address, sizeof(mRecords[index].mAddress));
+            mRecords[index].mAddress[8] = 0;
+            break;
+        }
+    }
+}
+
 // Converts a digit from a lowercase hexadecimal address.
 int ResourceDiagnostic::DecodeHexDigit(char digit)
 {
@@ -155,4 +147,20 @@ bool ResourceDiagnostic::HasLongIndent(const char* line)
         ++count;
     }
     return count > 24;
+}
+
+// Returns the first unresolved address strictly between the endpoints.
+int ResourceDiagnostic::FindAddressInRange(const char* first, const char* last)
+{
+    bool found = false;
+    for (int index = 0; index < 8; ++index) {
+        if (mRecords[index].mHasText == 0 && mRecords[index].mAddress[0] != 0) {
+            int lower = strcmp(first, mRecords[index].mAddress);
+            found = true;
+            if (lower < 0 && strcmp(last, mRecords[index].mAddress) > 0) {
+                return index;
+            }
+        }
+    }
+    return found ? -1 : -2;
 }
