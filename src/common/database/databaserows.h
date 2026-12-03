@@ -115,6 +115,12 @@ struct DatabaseIndexedRowSection {
     unsigned int mMappings[9];
 };
 
+// Both values belong to a single pair in a tail group.
+struct DatabaseIndexedWordPair {
+    unsigned int mFirst;
+    unsigned int mSecond;
+};
+
 // In progress. Keyed access selects one 480-byte row.
 struct DatabaseIndexedRow {
     unsigned int* mWords;
@@ -125,7 +131,9 @@ struct DatabaseIndexedRow {
     DatabaseIndexedWordList mLists[4];
     char mUnknown078[120]; // Storage between the lists and sections.
     DatabaseIndexedRowSection mSections[4];
-    char mUnknown1B0[48]; // Fields following the four indexed sections.
+    DatabaseIndexedWordPair mPairs[2][2];
+    unsigned int mTailWords[3];
+    char mUnknown1DC[4]; // Final word outside the tail word array.
 };
 
 // In progress. The retained lookup uses the hash pointer at +0x04.

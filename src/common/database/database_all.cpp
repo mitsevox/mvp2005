@@ -6612,3 +6612,35 @@ int cDatabaseTableManager::CountIndexedRowFourthListWords(unsigned int key) cons
     int index = fn_805A19C8(rows, key);
     return rows->mRows[index].mLists[3].mCount;
 }
+
+// Writes the mapping used at the requested section position.
+void cDatabaseTableManager::SetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position, unsigned int mapping)
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    rows->mRows[index].mSections[section].mMappings[position] = mapping;
+}
+
+// Reads the mapping used at the requested section position.
+unsigned int cDatabaseTableManager::GetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mSections[section].mMappings[position];
+}
+
+// Reads a word from the row's three-entry tail array.
+unsigned int cDatabaseTableManager::GetIndexedRowTailWord(unsigned int key, unsigned int position) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mTailWords[position];
+}
+
+// Reads the first word of a pair in a tail group.
+unsigned int cDatabaseTableManager::GetIndexedRowPairFirstWord(unsigned int key, unsigned int group, unsigned int position) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mPairs[group][position].mFirst;
+}

@@ -219,6 +219,10 @@ public:
     int CountIndexedRowSecondListWords(unsigned int key) const;
     int CountIndexedRowThirdListWords(unsigned int key) const;
     int CountIndexedRowFourthListWords(unsigned int key) const;
+    void SetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position, unsigned int mapping);
+    unsigned int GetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position) const;
+    unsigned int GetIndexedRowTailWord(unsigned int key, unsigned int position) const;
+    unsigned int GetIndexedRowPairFirstWord(unsigned int key, unsigned int group, unsigned int position) const;
     int GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int section) const;
     int GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int section) const;
     int HasIndexedRowSectionWord(unsigned int key, unsigned int word, unsigned int section) const;
