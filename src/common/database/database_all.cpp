@@ -8478,3 +8478,130 @@ DatabaseTable4StorageRow* DatabaseTable4SecondaryDescriptor::InsertRow(unsigned 
     int row = FindFirstValue(key);
     return &mIndex->GetRow(row)->CopyFrom(source);
 }
+
+struct DatabaseTreeAttachment
+{
+    void Release();
+
+    DatabaseTreeAttachment* mNext;
+    unsigned int mKey : 16;
+    unsigned int mByteKey : 8;
+    unsigned int mKind : 2;
+    unsigned int : 5;
+    unsigned int mInUse : 1;
+    char mUnknown08[0xC]; // Payload fields are unresolved here.
+};
+
+struct DatabaseTreeNode
+{
+    DatabaseTreeAttachment* FindAttachment(int key, int byteKey, int kind) const;
+    void ClearAttachments();
+
+    DatabaseTreeNode* mParent;
+    DatabaseTreeNode* mLeft;
+    DatabaseTreeNode* mRight;
+    unsigned int mFlags;
+    int mKey;
+    DatabaseTreeAttachment* mAttachments;
+};
+
+class DatabaseNodeTree
+{
+public:
+    virtual ~DatabaseNodeTree();
+    void ReleaseNode(DatabaseTreeNode* node);
+    int CountSubtree(const DatabaseTreeNode* node) const;
+
+private:
+    DatabaseTreeNode* mRoot;
+    DatabaseTreeNode* mLastFound;
+    DatabaseTreeNode mNodes[3750];
+    unsigned int mNextNode;
+};
+
+class DatabaseNodeTreeOwner
+{
+public:
+    virtual ~DatabaseNodeTreeOwner();
+    void EraseNode(int key);
+    void ResetTree();
+
+private:
+    DatabaseNodeTree* mTree;
+};
+
+extern DatabaseTreeNode lbl_8061932C;
+extern "C" void fn_80082DA8(DatabaseNodeTree* tree, int key);
+extern "C" void fn_80082510(DatabaseNodeTree* tree);
+
+// Finds the attachment that matches all three parts of the key.
+DatabaseTreeAttachment* DatabaseTreeNode::FindAttachment(int key, int byteKey, int kind) const
+{
+    DatabaseTreeAttachment* attachment = mAttachments;
+    while (attachment) {
+        if (attachment->mKey == key && attachment->mByteKey == byteKey && attachment->mKind == kind)
+            return attachment;
+        attachment = attachment->mNext;
+    }
+    return 0;
+}
+
+// Returns the entire attachment chain to the shared pool.
+void DatabaseTreeNode::ClearAttachments()
+{
+    while (mAttachments) {
+        DatabaseTreeAttachment* head = mAttachments;
+        mAttachments = head->mNext;
+        head->Release();
+    }
+}
+
+// Makes this attachment slot available for reuse.
+void DatabaseTreeAttachment::Release()
+{
+    mInUse = 0;
+}
+
+// Releases a node's attachments before marking the node slot free.
+void DatabaseNodeTree::ReleaseNode(DatabaseTreeNode* node)
+{
+    node->ClearAttachments();
+    node->mFlags &= ~1U;
+}
+
+// Counts actual nodes below this root, skipping the shared sentinel.
+int DatabaseNodeTree::CountSubtree(const DatabaseTreeNode* node) const
+{
+    int count = 0;
+    if (node->mLeft != &lbl_8061932C)
+        count = CountSubtree(node->mLeft);
+    if (node != &lbl_8061932C)
+        ++count;
+    if (node->mRight != &lbl_8061932C)
+        count += CountSubtree(node->mRight);
+    return count;
+}
+
+// Orders attachment keys for the signed short sort.
+extern "C" int CompareDatabaseTreeAttachmentKeys(const void* first, const void* second)
+{
+    short firstKey = *static_cast<const short*>(first);
+    short secondKey = *static_cast<const short*>(second);
+    if (firstKey > secondKey)
+        return 1;
+    if (firstKey < secondKey)
+        return -1;
+    return 0;
+}
+
+// Erases the indexed node for this key from the owned tree.
+void DatabaseNodeTreeOwner::EraseNode(int key)
+{
+    fn_80082DA8(mTree, key);
+}
+
+// Resets the owned tree and its shared attachment pool.
+void DatabaseNodeTreeOwner::ResetTree()
+{
+    fn_80082510(mTree);
+}
