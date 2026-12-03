@@ -1,13 +1,5 @@
+// Provisional home for the animation node-list operations in the existing unity object.
 #include "common/animation/animactor.h"
-
-// Active nodes carry a client and its insertion priority. Block headers and free nodes only use
-// the links.
-struct cNodeListEntry {
-    cAnimClient* mClient;
-    int mPriority;
-    cNodeListEntry* mNext;
-    cNodeListEntry* mPrevious;
-};
 
 // Detaches the node from a list and clears its payload and links.
 extern "C" void fn_802A66A0(cNodeList* list, cNodeListEntry* node, cNodeListEntry** head);

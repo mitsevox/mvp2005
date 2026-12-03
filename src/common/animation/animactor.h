@@ -57,7 +57,13 @@ public:
     char mPad20[4];   // 0x20 remaining client state
 };
 
-struct cNodeListEntry;
+// Active nodes carry a client and its insertion priority. Blocks and free nodes use the links.
+struct cNodeListEntry {
+    cAnimClient* mClient;
+    int mPriority;
+    cNodeListEntry* mNext;
+    cNodeListEntry* mPrevious;
+};
 
 // A list of active animation clients backed by a pool of reusable nodes. cActorModel and two
 // other animation classes hold a list. In progress: construction and growth are still in assembly.

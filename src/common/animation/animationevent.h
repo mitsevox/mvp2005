@@ -59,7 +59,7 @@ public:
     virtual cAnimationTransformEvent* GetTransformEvent();
     // Selects the limb whose position and orientation are used.
     virtual int GetTransformLimb() = 0;
-    // Requests the current limb transform instead of the event transform.
+    // Requests the current limb orientation in addition to its position.
     virtual bool UseLimbTransform();
 
 private:
