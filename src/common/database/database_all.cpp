@@ -5328,12 +5328,8 @@ extern "C" void fn_805A06A4(DatabaseLabelRows* store);
 extern "C" void fn_8059A580(DatabaseLinkStore* store);
 extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
 extern "C" unsigned int fn_8059A360(const DatabaseLinkStore* store, unsigned int row);
-extern "C" unsigned int fn_8059A384(const DatabaseLinkStore* store, unsigned int row);
-extern "C" unsigned int fn_8059A3A8(const DatabaseLinkStore* store, unsigned int row);
 extern "C" unsigned int fn_8059A40C(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
 extern "C" unsigned int fn_8059A490(const DatabaseLinkStore* store, unsigned int row);
-extern "C" unsigned int fn_8059A4B4(const DatabaseLinkStore* store, unsigned int row);
-extern "C" unsigned int fn_8059A4D8(const DatabaseLinkStore* store, unsigned int row);
 extern "C" unsigned int fn_8059A4FC(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
 extern "C" int fn_8052DEE8(DatabaseCompactRows* store, const DatabaseCompactRow* row);
 extern "C" void fn_8052DFDC(DatabaseCompactRows* store, unsigned int row);
@@ -5458,13 +5454,13 @@ unsigned int cDatabaseTableManager::GetFirstLinkListRowFirstWord(unsigned int ro
 // Reads the second word in the selected first-list entry.
 unsigned int cDatabaseTableManager::GetFirstLinkListRowSecondWord(unsigned int row) const
 {
-    return fn_8059A384(mLinkRows, row);
+    return GetDatabaseFirstLinkListSecondWord(mLinkRows, row);
 }
 
 // Reads the zero-extended tag in the selected first-list entry.
 unsigned int cDatabaseTableManager::GetFirstLinkListRowTag(unsigned int row) const
 {
-    return fn_8059A3A8(mLinkRows, row);
+    return GetDatabaseFirstLinkListTag(mLinkRows, row);
 }
 
 // Appends two words and a tag to the bounded first list.
@@ -5488,13 +5484,13 @@ unsigned int cDatabaseTableManager::GetSecondLinkListRowFirstWord(unsigned int r
 // Reads the second word in the selected second-list entry.
 unsigned int cDatabaseTableManager::GetSecondLinkListRowSecondWord(unsigned int row) const
 {
-    return fn_8059A4B4(mLinkRows, row);
+    return GetDatabaseSecondLinkListSecondWord(mLinkRows, row);
 }
 
 // Reads the zero-extended tag in the selected second-list entry.
 unsigned int cDatabaseTableManager::GetSecondLinkListRowTag(unsigned int row) const
 {
-    return fn_8059A4D8(mLinkRows, row);
+    return GetDatabaseSecondLinkListTag(mLinkRows, row);
 }
 
 // Appends two words and a tag to the bounded second list.

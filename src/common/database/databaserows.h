@@ -63,18 +63,28 @@ struct DatabaseLinkSection {
 
 // In progress. The transfer copies the two sections and tag separately.
 struct DatabaseLinkRow {
+    DatabaseLinkRow();
+
     unsigned short mTag;
     char mUnknown02[2]; // Bytes between the tag and first section are unresolved.
     DatabaseLinkSection mSections[2];
+};
+
+// In progress. The two companion lists share this record layout.
+struct DatabaseLinkCompanionRow {
+    unsigned int mFirstWord;
+    unsigned int mSecondWord;
+    unsigned short mTag;
+    char mUnknown0A[2]; // Bytes after the tag remain unresolved.
 };
 
 // In progress. The native vtable pointer follows the two companion lists.
 struct DatabaseLinkStore {
     DatabaseLinkRow mRows[30];
     unsigned int mLinkCount;       // 0x528
-    char mUnknown52C[0x168];        // Linked code owns the first companion list.
+    DatabaseLinkCompanionRow mFirstList[30];
     unsigned int mFirstListCount;  // 0x694
-    char mUnknown698[0x168];        // Linked code owns the second companion list.
+    DatabaseLinkCompanionRow mSecondList[30];
     unsigned int mSecondListCount; // 0x800
 };
 
@@ -86,6 +96,10 @@ unsigned int CountDatabaseLinkRowSectionWords(const DatabaseLinkStore* store, un
 unsigned int GetDatabaseLinkRowSectionWord(const DatabaseLinkStore* store, unsigned int row,
                                            unsigned int section, unsigned int index);
 unsigned int GetDatabaseLinkRowTag(const DatabaseLinkStore* store, unsigned int row);
+unsigned int GetDatabaseFirstLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row);
+unsigned int GetDatabaseFirstLinkListTag(const DatabaseLinkStore* store, unsigned int row);
+unsigned int GetDatabaseSecondLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row);
+unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsigned int row);
 }
 
 // In progress. The linked operations manage five payload words and the native vtable pointer.
