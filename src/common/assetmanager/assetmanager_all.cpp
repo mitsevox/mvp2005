@@ -2021,6 +2021,7 @@ unsigned int PackOpaqueARGB(unsigned int red, unsigned int green, unsigned int b
 }
 
 // Fills the requested mip-zero rectangle with a packed color.
+// The cache callers use their dedicated 16-by-16 RGB565 layer.
 void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue, SHAPE* shape,
                         int left, int top, int width, int height)
 {
@@ -2048,7 +2049,6 @@ void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue,
         }
         break;
     case 3555:
-        // This format uses the original word store before writing the cache range back.
         for (int y = 0; y < height; ++y) {
             for (int x = 0; x < width; ++x) {
                 *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb5a3;
@@ -2059,7 +2059,56 @@ void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue,
     }
 }
 
-extern "C" void fn_802C6BA4(SHAPE* shape, int depth);
+// Clears mip zero, using the first transparent palette entry for indexed shapes.
+void ClearShapePixels(SHAPE* shape, int depth)
+{
+    int width = shape->width;
+    int height = shape->height;
+    switch (depth) {
+    case 3555:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    case 8: {
+        int y = 0;
+        const SHAPE* palette = SHAPE_clut(shape);
+        int transparent = -1;
+        for (; y < palette->width; ++y) {
+            const unsigned short* color = (const unsigned short*)INLINESHAPE_data(palette) + y;
+            if ((*color & 0xF000) == 0) {
+                transparent = y;
+                break;
+            }
+        }
+        unsigned char paletteIndex = transparent;
+        for (y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned char*)SHAPE_getpixeladr(shape, x, y, 0) = paletteIndex;
+            }
+        }
+        DCStoreRange(shape, SHAPE_size(shape));
+        break;
+    }
+    case 15:
+    case 16:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    case 32:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    }
+}
 
 // Creates a tiled shape with cleared pixels, adding a palette for indexed shapes.
 SHAPE* CreateClearedShape(int width, int height, int depth)
@@ -2080,7 +2129,7 @@ SHAPE* CreateClearedShape(int width, int height, int depth)
     SHAPE* swizzled = SHAPE_swizzle(shape);
     SHAPE_destroy(shape);
     shape = swizzled;
-    fn_802C6BA4(shape, pixelDepth);
+    ClearShapePixels(shape, pixelDepth);
     return shape;
 }
 
