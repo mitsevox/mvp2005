@@ -284,6 +284,23 @@ cAnimAsset* cAnimPairList::Get(unsigned int key, int offset)
     return mDefault;
 }
 
+// Uses the stored name hash before it is resolved to an animation record.
+unsigned int cAnimPairList::GetNameHash(unsigned int key, int offset)
+{
+    if (mMap) {
+        int index;
+        int count = mMap->Find(index, key);
+        if (count && count > offset) {
+            int nameHash;
+            int value;
+            index += offset;
+            mMap->GetValues(nameHash, value, index);
+            return nameHash;
+        }
+    }
+    return mDefaultName;
+}
+
 // An unparsed list has no keyed entries.
 int cAnimPairList::Count()
 {
@@ -460,6 +477,71 @@ void cPlayerNode618::SetAnimationCode(int code)
     }
 }
 
+// Looks up the partner stored at this owner's requested index.
+cChooseContext* cChooseCache::Get(cChooseContext* context, int index)
+{
+    for (int slot = 0; slot < ENTRY_COUNT; ++slot) {
+        if (mEntries[slot].mContext == context) {
+            return mEntries[slot].mPartners[index];
+        }
+    }
+    return 0;
+}
+
+// Reuses an owner's entry, takes an empty one, or replaces the first entry.
+int cChooseCache::Remember(cChooseContext* context, int count, cChooseContext* const* partners)
+{
+    int selected = -1;
+    int slot = 0;
+    for (; slot < ENTRY_COUNT && selected < 0; ++slot) {
+        if (mEntries[slot].mContext == context) {
+            selected = slot;
+        }
+    }
+    slot = 0;
+    if (selected < 0) {
+        for (; slot < ENTRY_COUNT && selected < 0; ++slot) {
+            if (!mEntries[slot].mContext) {
+                selected = slot;
+            }
+        }
+        if (selected < 0) {
+            selected = 0;
+        }
+    }
+    for (int index = 0; index < count; ++index) {
+        mEntries[selected].mPartners[index] = partners[index];
+    }
+    mEntries[selected].mCount = count;
+    mEntries[selected].mContext = context;
+    return 1;
+}
+
+// Releases the owner's entry for the next selection.
+void cChooseCache::Forget(cChooseContext* context)
+{
+    for (int slot = 0; slot < ENTRY_COUNT; ++slot) {
+        if (mEntries[slot].mContext == context) {
+            mEntries[slot].mContext = 0;
+        }
+    }
+}
+
+// Checks each live entry for the partner and returns its owner.
+cChooseContext* cChooseCache::FindOwner(cChooseContext* partner)
+{
+    for (int slot = 0; slot < ENTRY_COUNT; ++slot) {
+        if (mEntries[slot].mContext) {
+            for (int index = 0; index < mEntries[slot].mCount; ++index) {
+                if (mEntries[slot].mPartners[index] == partner) {
+                    return mEntries[slot].mContext;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 extern unsigned int lbl_8069595C, lbl_80695960, lbl_80695964;
 extern unsigned int lbl_806242B0, lbl_806242B4, lbl_806242B8;
 extern const char lbl_80605A18[], lbl_80605A24[], lbl_80605A30[];
@@ -468,9 +550,6 @@ extern const char lbl_80605BD0[], lbl_80605BDC[], lbl_80605BE8[], lbl_80605BF0[]
 extern const char lbl_80605C00[], lbl_80605C0C[], lbl_80605C14[], lbl_80605C24[];
 extern const char lbl_80605C30[], lbl_80605C44[];
 extern const float lbl_80605BFC;
-// Reads the first matching name hash before animation records are resolved.
-extern "C" unsigned int fn_80385120(cAnimPairList*, unsigned int, int);
-
 static inline int HasAnimationNames(const cAnimPairList& transitions)
 {
     return transitions.mMap || transitions.mDefaultName;
@@ -513,7 +592,7 @@ cConnection* cConnection::Find(unsigned int name)
 // Finds the first transition name registered for this key.
 unsigned int cConnection::GetTransitionName(unsigned int key)
 {
-    return fn_80385120(&mTransitions, key, 0);
+    return mTransitions.GetNameHash(key, 0);
 }
 
 // Resolves transition names and returns the first transition for this key.
@@ -583,7 +662,7 @@ void cConduit::Slot8()
 // Finds the first transition name registered for this key.
 unsigned int cConduit::GetTransitionName(unsigned int key)
 {
-    return fn_80385120(&mTransitions, key, 0);
+    return mTransitions.GetNameHash(key, 0);
 }
 
 // Resolves transition names and returns the first transition for this key.

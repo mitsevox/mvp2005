@@ -1170,15 +1170,26 @@ public:
 // How many players exist.
 extern int gPlayerCount;
 
-// A one-record cache keyed by a choose context (its code is in the unsplit chooser code). In
-// progress: the record's other 8 bytes are unknown.
+// Maps a chooser context to the partner context involved in its last selection.
 struct cChooseCache {
-    // Clears the record if it belongs to context (0x803834AC).
+    // Reads one recorded partner or returns zero when the owner is absent.
+    cChooseContext* Get(cChooseContext* context, int index);
+    // Records the partner list for this owner. This build has room for one partner.
+    int Remember(cChooseContext* context, int count, cChooseContext* const* partners);
+    // Clears the record if it belongs to context.
     void Forget(cChooseContext* context);
+    // Finds the owner that references a partner, if any.
+    cChooseContext* FindOwner(cChooseContext* partner);
 
-    cChooseContext* mContext;   // 0x0
-    int mInt4;                  // 0x4 unknown use
-    int mInt8;                  // 0x8 unknown use
+private:
+    enum { ENTRY_COUNT = 1, PARTNER_COUNT = 1 };
+
+    struct Entry {
+        cChooseContext* mContext;
+        cChooseContext* mPartners[PARTNER_COUNT];
+        int mCount;
+    };
+    Entry mEntries[ENTRY_COUNT];
 };
 
 // The cache Init clears each player from.

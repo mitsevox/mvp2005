@@ -213,6 +213,8 @@ public:
     void Resolve(const char* typeName);
     // The offset-th animation listed under key, else the default.
     cAnimAsset* Get(unsigned int key, int offset);
+    // The offset-th unresolved name under key, else the default name hash.
+    unsigned int GetNameHash(unsigned int key, int offset);
     // The number of entries; 0 with no map.
     int Count();
     // Entry index's animation, else the default with no map.
