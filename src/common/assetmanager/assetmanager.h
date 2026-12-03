@@ -103,17 +103,30 @@ struct TextureSetClass {
     unsigned char mUnknown1; // Unmodeled companion byte.
 };
 
+// In progress. Each four-byte profile is looked up by its first two keys.
+struct TextureSetProfile {
+    unsigned char mSourceKey;
+    unsigned char mVariantKey;
+    unsigned char mUnknown2; // Unmodeled profile byte.
+    unsigned char mClassIndex;
+};
+
 // In progress. The indexed lookup and flag readers establish the typed fields.
 class cAssetTextureSet {
 public:
+    ~cAssetTextureSet();
     SHAPE* GetTexture(int index);
     void LoadFallback(int useAlternateBank);
     int HasClassFlag20();
     int HasClassFlag40();
     int HasClassFlag10();
+    bool LacksClassFlag04();
+    bool LacksClassFlag08();
 
 private:
     friend class cAssetTextureCache;
+
+    void ReleaseDerivedTextures();
 
     char mUnknown00[4]; // Unmodeled texture-set prefix.
     SHAPEFILE* mArchive;
@@ -131,6 +144,9 @@ public:
     void BindFirstSet(const TextureSetSource* source);
     void BindSecondSet(const TextureSetSource* source);
     void BindFallbackSet(int useAlternateBank);
+    SHAPE* FindCachedTexture(const unsigned int* layerOverride, const char* textureName);
+    void SetModelTextureFromArchive(EAGL::Model* model, void* archive,
+                                     const char* textureName, const char* archiveName);
     void SetModelTextureFromSet(EAGL::Model* model, cAssetTextureSet* set,
                                 const char* textureName, int index);
     int GetUnkB8(int slot, int useOverride);
@@ -139,6 +155,9 @@ public:
 private:
     cAssetTextureSet mSets[3];
     cAssetTextureSet* mOverride;
+    SHAPE* mFallbackShape;
+    char mUnknown23C[0xC]; // Unmodeled fields before the texture archive.
+    SHAPEFILE* mTextureArchive;
 };
 
 // In progress. The record walk and release establish its stride and two pointers.
@@ -146,6 +165,10 @@ class cPackedAssetBuffer {
 public:
     cPackedAssetBuffer();
     void Release();
+    void AllocateFirstBlock();
+    void AllocateSecondBlock();
+    void LoadFirstBlock(const char* fileName);
+    void LoadSecondBlock(const char* fileName);
     void* UnpackSecond(cMemHeap* heap, int* size);
     void UnpackFirst(void* destination, int* size);
 

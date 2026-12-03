@@ -3,6 +3,8 @@
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/hlafile.h"
+#include "realgraph/realshape/shape.h"
+#include <string.h>
 #include "realcore/realfile/syncfile.h"
 #include <string.h>
 
@@ -476,6 +478,13 @@ extern "C" void fn_802C2254(cAssetTextureSet* set);
 extern "C" void fn_802C2A20(cAssetTextureSet* set, const TextureSetSource* source, int useAlternateBank);
 
 extern const TextureSetClass lbl_805E1B82[12];
+extern const TextureSetProfile lbl_805E1B9A[431];
+
+// Release the archive and the set's derived slots when the set goes away.
+cAssetTextureSet::~cAssetTextureSet()
+{
+    fn_802C2254(this);
+}
 
 // A texture slot is filled from a SHAPEFILE and used by SetTexture.
 SHAPE* cAssetTextureSet::GetTexture(int index)
@@ -513,6 +522,72 @@ int cAssetTextureSet::HasClassFlag10()
     if (lbl_805E1B82[mProfileClass].mFlags & 0x10)
         return 1;
     return 0;
+}
+
+// Only the derived textures are owned here. The archive owns the base textures.
+void cAssetTextureSet::ReleaseDerivedTextures()
+{
+    if (mTextures[28]) {
+        delete mTextures[28];
+        mTextures[28] = 0;
+    }
+    if (mTextures[29]) {
+        delete mTextures[29];
+        mTextures[29] = 0;
+    }
+    if (mTextures[30]) {
+        delete mTextures[30];
+        mTextures[30] = 0;
+    }
+    if (mTextures[32]) {
+        delete mTextures[32];
+        mTextures[32] = 0;
+    }
+    if (mTextures[31]) {
+        delete mTextures[31];
+        mTextures[31] = 0;
+    }
+    if (mTextures[33]) {
+        delete mTextures[33];
+        mTextures[33] = 0;
+    }
+}
+
+// Find the first profile for this pair of byte-sized keys.
+const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey)
+{
+    unsigned char source = sourceKey;
+    unsigned char variant = variantKey;
+    for (int index = 0; index < 431; ++index) {
+        if (lbl_805E1B9A[index].mSourceKey == source &&
+            lbl_805E1B9A[index].mVariantKey == variant)
+            return &lbl_805E1B9A[index];
+    }
+    return 0;
+}
+
+// Return the indexed profile if it is within the table's upper bound.
+const TextureSetProfile* GetTextureSetProfile(int index)
+{
+    if (index <= 430)
+        return &lbl_805E1B9A[index];
+    return 0;
+}
+
+// This layer uses the clear state of class mask 0x04.
+bool cAssetTextureSet::LacksClassFlag04()
+{
+    if (lbl_805E1B82[mProfileClass].mFlags & 0x04)
+        return false;
+    return true;
+}
+
+// This layer uses the clear state of class mask 0x08.
+bool cAssetTextureSet::LacksClassFlag08()
+{
+    if (lbl_805E1B82[mProfileClass].mFlags & 0x08)
+        return false;
+    return true;
 }
 
 // Bind the supplied texture source to the first fixed set.
@@ -563,6 +638,25 @@ int cAssetTextureCache::GetUnkB4(int slot, int useOverride)
     return result;
 }
 
+// Use the fallback shape for an overridden or unavailable texture layer.
+SHAPE* cAssetTextureCache::FindCachedTexture(const unsigned int* layerOverride, const char* textureName)
+{
+    SHAPE* shape = 0;
+    if (!*layerOverride)
+        shape = SHAPE_find(mTextureArchive, textureName);
+    if (!shape)
+        shape = mFallbackShape;
+    return shape;
+}
+
+// Bind a named model slot to the requested texture in the supplied archive.
+void cAssetTextureCache::SetModelTextureFromArchive(EAGL::Model* model, void* archive,
+                                                    const char* textureName, const char* archiveName)
+{
+    SHAPE* shape = SHAPE_find(archive, archiveName);
+    model->SetTexture(textureName, shape);
+}
+
 // Fill a named model slot from the indexed texture in the selected set.
 void cAssetTextureCache::SetModelTextureFromSet(EAGL::Model* model, cAssetTextureSet* set,
                                                const char* textureName, int index)
@@ -576,6 +670,18 @@ unsigned int PackRGB565(unsigned int red, unsigned int green, unsigned int blue)
 {
     return ((red & 0xF8) << 8) | ((green & 0xFC) << 3) | ((blue & 0xF8) >> 3);
 }
+
+// Pack the three color components with the alpha channel fully opaque.
+unsigned int PackOpaqueARGB(unsigned int red, unsigned int green, unsigned int blue)
+{
+    unsigned int color = 0xFF000000;
+    color |= green << 8;
+    return (red << 16) | color | blue;
+}
+
+extern "C" void* fn_802C8484(const char* name, int size);
+extern const char lbl_805E1884[];
+extern const char lbl_805E1898[];
 
 // Expand the second block into heap storage and optionally return its byte count.
 void* cPackedAssetBuffer::UnpackSecond(cMemHeap* heap, int* size)
@@ -600,6 +706,39 @@ void cPackedAssetBuffer::UnpackFirst(void* destination, int* size)
         *size = unpackedSize;
 }
 
+// Reserve the larger packed block and reset its record state.
+void cPackedAssetBuffer::AllocateFirstBlock()
+{
+    mFirstPackedBlock = fn_802C8484(lbl_805E1884, 31000);
+    mUnknown08 = 0;
+    mUnknown0C = 0;
+}
+
+// Reserve the companion packed block and reset its record state.
+void cPackedAssetBuffer::AllocateSecondBlock()
+{
+    mSecondPackedBlock = fn_802C8484(lbl_805E1898, 4000);
+    mUnknown08 = 0;
+    mUnknown0C = 0;
+}
+
+// Fill the first packed block and release the temporary file buffer.
+void cPackedAssetBuffer::LoadFirstBlock(const char* fileName)
+{
+    int size = 0;
+    char* data = (char*)fn_802B9300(fileName, 0, 14, &size);
+    memcpy(mFirstPackedBlock, data, size);
+    delete data;
+}
+
+// Fill the second packed block and release the temporary file buffer.
+void cPackedAssetBuffer::LoadSecondBlock(const char* fileName)
+{
+    int size = 0;
+    char* data = (char*)fn_802B9300(fileName, 0, 14, &size);
+    memcpy(mSecondPackedBlock, data, size);
+    delete data;
+}
 // A new packed record starts without any allocated blocks.
 cPackedAssetBuffer::cPackedAssetBuffer()
 {
