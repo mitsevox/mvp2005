@@ -101,6 +101,7 @@ public:
     int CountNextEvents(int kind, float time, int exactTime) const;
     void LowerEventEnd(int kind, float start, int argument1, int argument2, float end);
     void ActivateSecondaryBuffer();
+    cPlayer* GetCachedPlayer(unsigned int slot) const;
 private:
     cTimelineSampleBuffer* mBuffers[2];
     unsigned char mPad08[0x4B0]; // Unrecovered state before the active buffer index.

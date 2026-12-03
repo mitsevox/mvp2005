@@ -341,3 +341,12 @@ void cTimelineSamples::CaptureSample(const TimelineChunk* sample, int frame, flo
         buffer->mFirstIndex = (buffer->mFirstIndex + 1) % buffer->mIndexCapacity;
     }
 }
+
+// Looks up a player in the slot snapshot for the sampled scene.
+cPlayer* cTimelineSamples::GetCachedPlayer(unsigned int slot) const
+{
+    if (slot <= 12) {
+        return mPlayerBySlot[slot];
+    }
+    return 0;
+}
