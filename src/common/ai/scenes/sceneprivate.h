@@ -53,4 +53,10 @@ inline float InterpolateSceneValue(float low, float weight, float high)
     return low + weight * (high - low);
 }
 
+// Keep a scene value between the supplied endpoints.
+inline float ClampSceneValue(float low, float value, float high)
+{
+    return value > high ? high : value < low ? low : value;
+}
+
 #endif

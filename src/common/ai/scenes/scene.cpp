@@ -78,6 +78,28 @@ float cScene::BlendTuningValues(float low, float high, int selector)
     return value;
 }
 
+extern "C" float fn_80087ABC(SceneGameOptions* options, int selector, int profile);
+
+// The option controls the blend between tuning endpoints. Without options use the midpoint.
+float cScene::GetTuningBlend(int selector)
+{
+    SceneGameOptions* options = mUnk6F8->mGameOptions;
+    if (!options)
+        return 0.5f;
+
+    float blend = fn_80087ABC(options, selector, 0);
+    switch (selector) {
+    case 24:
+        blend += 0.1f;
+        break;
+    case 37:
+        blend -= 0.05f;
+        break;
+    }
+    blend = ClampSceneValue(0.0f, blend, 1.0f);
+    return blend;
+}
+
 // Side 2 denotes a controller assigned to neither team.
 int cScene::GetSideForController(int slot)
 {
