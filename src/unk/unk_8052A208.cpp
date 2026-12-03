@@ -325,3 +325,127 @@ unsigned int DatabaseTable4StorageIndex::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
 }
+
+// Returns the default upper bound for unexposed fields.
+int DatabaseTable1StorageIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default lower bound for unexposed fields.
+int DatabaseTable1StorageIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Returns the default value for scalar integer reads.
+int DatabaseTable1StorageIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Returns the caller's text buffer unchanged.
+char* DatabaseTable1StorageIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// Returns the default value for scalar floating-point reads.
+float DatabaseTable1StorageIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
+// Returns the default upper bound for unexposed fields.
+int DatabaseTable2StorageIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default lower bound for unexposed fields.
+int DatabaseTable2StorageIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Returns the default value for scalar integer reads.
+int DatabaseTable2StorageIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Returns the caller's text buffer unchanged.
+char* DatabaseTable2StorageIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// Returns the default value for scalar floating-point reads.
+float DatabaseTable2StorageIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
+// Returns the default upper bound for unexposed fields.
+int DatabaseTable3StorageIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default lower bound for unexposed fields.
+int DatabaseTable3StorageIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Returns the default value for scalar integer reads.
+int DatabaseTable3StorageIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Returns the caller's text buffer unchanged.
+char* DatabaseTable3StorageIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// Returns the default value for scalar floating-point reads.
+float DatabaseTable3StorageIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
+// Returns the default upper bound for unexposed fields.
+int DatabaseTable4StorageIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default lower bound for unexposed fields.
+int DatabaseTable4StorageIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// Returns the default value for scalar integer reads.
+int DatabaseTable4StorageIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Returns the caller's text buffer unchanged.
+char* DatabaseTable4StorageIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// Returns the default value for scalar floating-point reads.
+float DatabaseTable4StorageIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
