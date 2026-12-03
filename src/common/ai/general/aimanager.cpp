@@ -7,7 +7,7 @@
 #include "common/ai/bullpen/bullpenai.h"
 
 extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
-extern "C" void fn_8017C6BC(cAIManager* manager);
+extern "C" int fn_8017C6BC(cAIManager* manager);
 
 // Resets the pending play state and clears the field's bullpen pair during regular play.
 void cAIManager::ResetPlayEvents()
