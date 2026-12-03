@@ -430,9 +430,23 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    // In progress. The copy covers the whole row; its fields are unresolved.
+    // In progress. Three packed words hold the unsigned columns.
     struct Row {
-        char mUnknown00[12]; // Bytes transferred as a single record.
+        unsigned int mField0 : 7;
+        unsigned int mField1 : 8;
+        unsigned int mField2 : 8;
+        unsigned int mField3 : 7;
+        unsigned int mUnknownBits00 : 2; // Low bits outside the observed integer fields.
+        unsigned int mField4 : 7;
+        unsigned int mField5 : 8;
+        unsigned int mField6 : 8;
+        unsigned int mField7 : 7;
+        unsigned int mUnknownBits04 : 2; // Low bits outside the observed integer fields.
+        unsigned int mField8 : 7;
+        unsigned int mField9 : 7;
+        unsigned int mField10 : 7;
+        unsigned int mField11 : 10;
+        unsigned int mUnknownBit08 : 1; // Low bit outside the observed integer fields.
     };
     Row* mRows;
 };
@@ -481,8 +495,19 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    // In progress. Four packed words hold the unsigned columns.
     struct Row {
-        char mUnknown00[16]; // The backing row's internal fields are unresolved.
+        unsigned int mField0 : 12;
+        unsigned int mField1 : 14;
+        unsigned int mUnknownBits00 : 6; // Low bits outside the observed integer fields.
+        unsigned int mField2 : 13;
+        unsigned int mField3 : 10;
+        unsigned int mUnknownBits04 : 9; // Low bits outside the observed integer fields.
+        unsigned int mField4 : 12;
+        unsigned int mField5 : 12;
+        unsigned int mUnknownBits08 : 8; // Low bits outside the observed integer fields.
+        unsigned int mField6 : 11;
+        unsigned int mUnknownBits0C : 21; // Low bits outside the observed integer fields.
     };
     Row* mRows;
 };
