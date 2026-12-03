@@ -37,4 +37,29 @@ private:
     RingEntry* mpEntries;
 };
 
+class cSpeechTracker;
+
+// In progress. The tracker index locates the records stored in the parallel tracker array.
+class cSpeechDB
+{
+public:
+    cSpeechTracker* FindTracker(int category, int selector);
+    bool HasTrackerStorage() const;
+
+private:
+    struct TrackerIndex
+    {
+        char mPad00[8]; // Two input pointers given to the index constructor.
+        unsigned int* mpRanges;
+        char mPad0C[4]; // The word after the packed range table.
+        int* mpSelectors;
+        char mPad14[4]; // The word before the next embedded index.
+    };
+
+    char mPad00[0xAC]; // The database inputs and the indexes before the tracker index.
+    TrackerIndex mTrackerIndex;
+    char mPadC4[0x30]; // Two embedded indexes before the allocated tracker array.
+    cSpeechTracker** mpTrackers;
+};
+
 #endif

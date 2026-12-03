@@ -83,3 +83,26 @@ RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
     }
     return entry;
 }
+
+// A category's range encodes the first slot and one past the last slot.
+cSpeechTracker* cSpeechDB::FindTracker(int category, int selector)
+{
+    unsigned int range = mTrackerIndex.mpRanges[category];
+    int first = range >> 16;
+    int end = range & 0xFFFF;
+    for (int index = first; index < end; ++index) {
+        if (mTrackerIndex.mpSelectors[index] == selector) {
+            return mpTrackers[index];
+        }
+    }
+    return 0;
+}
+
+// Tracker traversal is available once the tracker array has been allocated.
+bool cSpeechDB::HasTrackerStorage() const
+{
+    if (mpTrackers) {
+        return true;
+    }
+    return false;
+}
