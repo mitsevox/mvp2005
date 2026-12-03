@@ -29,7 +29,7 @@ class cMapFile : public cGCFileReader {
 public:
     cMapFile();
     void Reopen();
-    bool GetLine(char* address, char* section, char* name);
+    bool GetLine(char* address, char* hexSize, char* name);
 
 private:
     char mLine[0x2000];

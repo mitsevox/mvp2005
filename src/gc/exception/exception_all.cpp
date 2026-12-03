@@ -385,10 +385,10 @@ void cMapFile::Reopen() {
     Open(lbl_805C5A90);
 }
 
-// Extracts the two fixed-width map fields and the following symbol text.
-bool cMapFile::GetLine(char* address, char* section, char* name) {
+// Extracts the hexadecimal start and size fields and the following symbol text.
+bool cMapFile::GetLine(char* address, char* hexSize, char* name) {
     address[0] = 0;
-    section[0] = 0;
+    hexSize[0] = 0;
     name[0] = 0;
     bool atEnd = !ReadLine(mLine, sizeof(mLine));
     int length = strlen(mLine);
@@ -400,8 +400,8 @@ bool cMapFile::GetLine(char* address, char* section, char* name) {
         address[8] = 0;
     }
     if (length > 9) {
-        strncpy(section, mLine + 9, 9);
-        section[8] = 0;
+        strncpy(hexSize, mLine + 9, 9);
+        hexSize[8] = 0;
     }
     if (length > 23) {
         strncpy(name, mLine + 23, 0x401);
