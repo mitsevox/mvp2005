@@ -124,6 +124,21 @@ int Unk8024F5CC(int rating)
     return lbl_8061D4DC[rating];
 }
 
+// Initializes the shared settings record used by the player setup.
+cPlayerTuningUnkCCF0::cPlayerTuningUnkCCF0()
+{
+}
+
+// Initializes the shared settings consulted by throw-rating queries.
+cPlayerThrowRatingTuning::cPlayerThrowRatingTuning()
+{
+}
+
+// Initializes the shared settings consulted by the pitching adjustment.
+cPlayerTuningUnkCCF8::cPlayerTuningUnkCCF8()
+{
+}
+
 // Installs the stock throw-meter tuning record.
 cThrowMeterTunables::cThrowMeterTunables() : cTunables(0x4DACE415)
 {
