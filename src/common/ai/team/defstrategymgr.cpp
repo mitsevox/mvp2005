@@ -5,6 +5,12 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 
+extern "C" int lbl_80620388;          // debug defensive-strategy switch
+extern "C" unsigned int lbl_8062038C; // forced infield alignment
+extern "C" unsigned int lbl_80620390; // forced infield override
+extern "C" unsigned int lbl_806203A4; // forced outfield alignment
+extern "C" unsigned int lbl_806203A8; // forced outfield depth
+
 // Convert the four infield positions to job indices, defaulting to index zero.
 unsigned int GetInfieldJobIndex(unsigned int position) {
     unsigned int index = position - 2;
@@ -61,6 +67,39 @@ void cDefStrategyMgr::RefreshDefaultAlignments() {
 void cDefStrategyMgr::UpdateForPlay() {
     DetectAlignmentChanges();
     UpdateCoverageOverride();
+}
+
+// Selects the fielding team's infield alignment, unless debug settings force a choice.
+int cDefStrategyMgr::GetInfieldAlignment() {
+    if (lbl_80620388 == 1 && lbl_8062038C > 1)
+        return lbl_8062038C;
+    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    return ResolveInfieldAlignment(mInfieldAlignments[side]);
+}
+
+// Selects the fielding team's infield override for the current play.
+int cDefStrategyMgr::GetInfieldOverride() {
+    if (lbl_80620388 == 1 && lbl_80620390 > 1)
+        return lbl_80620390;
+    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    return ResolveInfieldOverride(mInfieldOverrides[side]);
+}
+
+// Selects the fielding team's outfield alignment, including an explicit debug choice.
+int cDefStrategyMgr::GetOutfieldAlignment() {
+    if (lbl_80620388 == 1 && lbl_806203A4 > 1)
+        return lbl_806203A4;
+    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    return ResolveOutfieldAlignment(mOutfieldAlignments[side]);
+}
+
+// Resolves the fielding team's outfield depth using its effective alignment.
+int cDefStrategyMgr::GetOutfieldDepth() {
+    if (lbl_80620388 == 1 && lbl_806203A8 > 1)
+        return lbl_806203A8;
+    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    int alignment = GetOutfieldAlignment();
+    return ResolveOutfieldDepth(alignment, mOutfieldDepths[side]);
 }
 
 // Leaves the chosen alignment in place unless the team uses the automatic setting.

@@ -16,7 +16,7 @@ bool cActionGoalUnk2::HasSameActionKey(const cActionGoalUnk2& other)
 // Starts a kind-2 action without a key or an explicit point.
 void cActionGoalUnk2::Reset()
 {
-    mUnk00 = 0;
+    mKind = 0;
     mKey = 0;
     mUnk4C = -1;
     mUnk50 = -1;

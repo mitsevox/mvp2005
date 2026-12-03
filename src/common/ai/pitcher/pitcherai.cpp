@@ -52,7 +52,7 @@ void cPitcherAI::Restart()
 // Resets the incoming pitcher's state and notifies the roster after the change.
 void cPitcherAI::OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing)
 {
-    mState->Unk8023262C(side, incoming, outgoing);
+    mState->OnPitcherSubstitution(side, incoming, outgoing);
     NotifyRosterPitchers(3, 1, 1);
 }
 
@@ -530,6 +530,21 @@ cBallActor* cPitcherAIState::GetBall()
 bool cPitcherAIState::IsUnk1COne()
 {
     return mUnk1C == 1;
+}
+
+// Restarts the pitching state and restores the substitute's counters for two saved roster states.
+void cPitcherAIState::OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer* outgoing)
+{
+    mUnk18 = 0;
+    SetUnk8(0);
+    RefreshPitcher(side, false);
+    int rosterStatus = fn_80097148(&mScene->mUnk6F8->mRoster->mTeams[side],
+                                  (unsigned char)outgoing->mByte70C);
+    if (rosterStatus == 1 || rosterStatus == 3) {
+        cPlayerPitcher& pitching = *incoming;
+        fn_802531FC(&pitching);
+        pitching.mFlag44_2 = 1;
+    }
 }
 
 // Returns the two pitch tables kept in the state.

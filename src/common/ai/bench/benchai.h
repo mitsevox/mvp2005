@@ -5,6 +5,8 @@
 
 class cPlayer;
 class cScene;
+// Argument state passed by the AI manager from its +0x3E8 record.
+struct cManagerArgumentContext;
 
 // In progress: one of the two team records constructed at +0xC of the bench AI. The name
 // is inferred from the use of this 0x94-byte record with one scene team per side.
@@ -70,10 +72,15 @@ public:
     cPlayer* GetPlayer(unsigned int side, unsigned int slot);
     bool HasPlayerID(cPlayer* player);
     void PlacePlayer(cPlayer* player);
+    void AssignOnDeckBatter(cPlayer* player);
+    void ReleaseOnDeckBatter();
+    int ApplyArgumentRatingAdjustment(unsigned int side, float argumentValue,
+                                      cManagerArgumentContext* context);
     void RequestPlacementUpdate(int side);
     int GetPlacementFlag(int side);
 
-    char mPad4[0x8];                // 0x04 AI manager and scene, currently unused here
+    char mPad4[4];                 // 0x04 AI manager link is unmodeled here
+    cScene* mScene;                // 0x08 scene supplying the batting side
     cBenchTeam mTeams[2];           // 0x0C one bench group per side
     cBenchPlayer mBenchPlayers[2];  // 0x134 one other role record per side
     int mEnabled;                  // 0x14C enables the roster/actor refresh callbacks

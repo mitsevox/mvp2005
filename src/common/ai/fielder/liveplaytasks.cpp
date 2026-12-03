@@ -5,6 +5,19 @@
 #include "common/ai/fielder/liveplaytasks.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 
+extern "C" bool fn_80226BC0(cFielderAIPrivate* fielder);
+
+// Applies the extra fielding check only when a controlled defender has an assignment.
+bool cFielderAIPrivate::PassesControlledFielderCheck()
+{
+    if (mLivePlay->Unk802055F4() == 1 && !mLivePlay->IsSceneOptionMode2()) {
+        cFielderAIPrivate* fielderAI = mLivePlay->mFielderAI;
+        if (fielderAI->mPrimaryFielderCount != 0 || fielderAI->mSecondaryFielderCount != 0)
+            return fn_80226BC0(this);
+    }
+    return true;
+}
+
 // Discards the previous selection and restores the defaults for a new play.
 void cCatchCandidates::Reset()
 {

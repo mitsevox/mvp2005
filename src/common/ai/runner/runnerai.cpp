@@ -479,13 +479,14 @@ void cRunnerAI::SetRunOutState(int state) {
         int base = Unk8014E310(slot);
         if (runner) {
             cPlayerPart58C& movement = *runner;
-            if (!movement.mFlag04_2) {
+            int running = movement.mFlag04_2;
+            if (!running) {
                 if (movement.mInt3C == base) {
                     fn_8025480C(&movement, -1);
                 } else {
                     fn_8025480C(&movement, base);
                     if (movement.mInt44 == 1)
-                        movement.mInt44 = 0;
+                        movement.mInt44 = running;
                 }
             }
         }

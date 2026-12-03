@@ -6,6 +6,42 @@
 #include "common/ai/general/aimanager.h"
 #include "common/ai/bullpen/bullpenai.h"
 
+extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
+extern "C" int fn_8017C6BC(cAIManager* manager);
+
+// Resets the pending play state and clears the field's bullpen pair during regular play.
+void cAIManager::ResetPlayEvents()
+{
+    fn_8017C6BC(this);
+    mUnk8.Reset();
+    if (mScene->mMode == 0)
+        mBullpenAI->ClearFieldPairForPlay();
+}
+
+// Returns how many pitchers are assigned to warm up for the selected side.
+int cAIManager::GetBullpenPitcherCount(int side)
+{
+    const cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+    return team.mBullpenCount;
+}
+
+// Supplies the live actors for the first two assigned bullpen pitchers, when present.
+void cAIManager::GetBullpenPitchers(int side, cPlayer** first, cPlayer** second)
+{
+    *first = 0;
+    *second = 0;
+    cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+    int count = team.mBullpenCount;
+    if (count > 0) {
+        int playerID = fn_80099B50(&team, 0);
+        *first = mScene->GetPlayerByID(side, playerID);
+    }
+    if (count > 1) {
+        int playerID = fn_80099B50(&team, 1);
+        *second = mScene->GetPlayerByID(side, playerID);
+    }
+}
+
 // Clears the pair on the field during a regular scene reset.
 void cAIManager::ClearBullpenFieldPair()
 {
@@ -50,6 +86,13 @@ int cAIManager::GetBatterRunning()
     return mBatterRunning;
 }
 
+// Converts the plate-appearance count to a pitch-selection table index.
+int cAIManager::GetPitchCountIndex()
+{
+    const cSceneRoster& roster = *mScene->mUnk6F8->mRoster;
+    return roster.mState.mBalls + roster.mState.mStrikes * 4;
+}
+
 // Starts with neither event word set.
 void cAIManagerUnk8::Reset()
 {
@@ -66,6 +109,12 @@ void cAIManagerUnk8::Init()
 // This event hook leaves the shared words intact as the next pitch is prepared.
 void cAIManagerUnk8::OnPreparePitch()
 {
+}
+
+// Keeps the strike count that was in effect before the next pitch.
+void cAIManagerUnk8::SnapshotStrikeCount()
+{
+    mStrikesBeforePitch = mScene->mUnk6F8->mRoster->mState.mStrikes;
 }
 
 // Acknowledges the event while keeping the separate windup word.

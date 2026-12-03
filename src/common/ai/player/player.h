@@ -278,6 +278,9 @@ public:
     int mInt50;             // 0x50 unknown use: 0 after Reset
 };
 
+// Restores pitching counters from the roster's current game state.
+extern "C" void fn_802531FC(cPlayerPitcher* pitcher);
+
 class cRunnerWatch;
 
 // One runner a player watches: the batter-runner or a runner on base, and the base it is
@@ -552,6 +555,9 @@ public:
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
     char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
 };
+
+// Initializes the pooled action's common movement and selected goal.
+extern "C" void fn_8027C728(cPlayerAction* action);
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
 class cLibNode {

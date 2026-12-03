@@ -18,6 +18,9 @@ public:
     void Update();
     void UpdateForPlay();
     cPlayer* ChooseOtherPlayer(cPlayer* recommended, cPlayer* first, cPlayer* second);
+    int GetScheduledInningsRemaining();
+    int GetFieldingSide();
+    unsigned char GetOuts();
 
 protected:
     virtual void ResetLineupChanges();

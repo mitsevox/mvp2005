@@ -4,12 +4,14 @@
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
+#include "common/ai/umpire/umpireai.h"
 
 extern "C" COORD3 fn_801F2FE0(cFielderAIPrivate* fielder, cBallActor* ball, cPlayer* player,
                               int job, int team, int context);
-extern "C" float fn_801F263C(cFielderAIPrivate* fielder, COORD3* position);
 extern "C" void fn_80222084(cFielderAIPrivate* fielder, COORD3* position, float* time, int option);
 extern "C" bool fn_801F316C(cFielderAIPrivate* fielder);
+extern "C" void fn_801EA20C(cFielderAIPrivate* fielder, int event, cPlayer* player, cPlayer* runner);
+extern "C" void fn_801F1ED8(cFielderAIPrivate* fielder, int base, float* first, float* second, int slot);
 
 // Restores the initial private state when the fielding AI is created.
 void cFielderAI::Reset()
@@ -135,10 +137,17 @@ void cFielderAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
     mPrivate->OnRunnerRemoved(runner, fielder, reason);
 }
 
+// Ignores runner events when the umpire has recorded play-end code 4.
+void cFielderAI::OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner)
+{
+    if (GetScene()->mUnk700->mUmpireAI->GetPlayEndCode() != 4)
+        fn_801EA20C(mPrivate, event, player, runner);
+}
+
 // Prepares defensive assignments in mode 8.
 void cFielderAI::Unk801DBD14()
 {
-    mPrivate->Unk801DDE90();
+    mPrivate->ClearPlay();
 }
 
 // Restores the flag associated with recent fielder slots.
@@ -252,7 +261,13 @@ COORD3 cFielderAI::GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job
 // Gives the runner AI the expected time and position for control of the ball.
 float cFielderAI::EstimateBallControlTime(COORD3* position)
 {
-    return fn_801F263C(mPrivate, position);
+    return mPrivate->EstimateBallControlTime(position);
+}
+
+// Supplies both fielding estimates used to decide whether a runner can advance to a base.
+void cFielderAI::EstimateFieldingTimesAtBase(int base, float* first, float* second, int slot)
+{
+    fn_801F1ED8(mPrivate, base, first, second, slot);
 }
 
 // Sends the predicted play position and time to the runner's race calculation.

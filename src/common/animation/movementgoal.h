@@ -32,6 +32,7 @@ public:
 };
 
 extern "C" COORD3 GetMovementBasePoint(cMovementRequest* request, int base);
+extern "C" void fn_8027A898(cMovementRequest* request, COORD3 direction);
 
 // The inner movement request prepared in every animation action. In progress.
 class cGoalMovement : public cMovementRequest {

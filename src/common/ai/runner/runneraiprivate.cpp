@@ -11,12 +11,15 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/umpire/umpireai.h"
+#include "common/animation/actiongoal2.h"
 #include "common/animation/catchgoal.h"
 
 #include <string.h>
 
 extern "C" {
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
+void fn_80265DDC(cRunnerAIPrivate* owner);
+void fn_80265E40(cRunnerAIPrivate* owner);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_80267B74(cRunnerFieldContext* context);
@@ -24,6 +27,120 @@ void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* 
 void fn_8035E604(cRunnerBaseCache* cache);
 void fn_8035E704(cRunnerCommands* commands, int slot);
 extern const COORD3 lbl_805DBA34;
+extern COORD3 lbl_8068CDB4;
+extern COORD3 lbl_8068CDC0;
+extern COORD3 lbl_8068CDCC;
+extern COORD3 lbl_8068CDD8;
+extern COORD3 lbl_8068CDF0;
+extern COORD3 lbl_8068CE14;
+}
+
+// Uses the runner's target base when the action has no explicit base.
+extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer* runner, int base)
+{
+    if (base == -1)
+        base = runner->mTargetBase;
+
+    COORD3 direction;
+    switch (base) {
+    case 0:
+        direction = lbl_8068CDCC;
+        break;
+    case 1:
+        direction = lbl_8068CDB4;
+        break;
+    case 2:
+        direction = lbl_8068CDF0;
+        break;
+    default:
+        direction = lbl_8068CDF0;
+        break;
+    }
+    fn_8027A898(goal, direction);
+    fn_80287DB8(goal, 10);
+}
+
+// Chooses the movement direction for the runner's current destination base.
+extern "C" void ConfigureRunnerBaseDirection(cActionGoalUnk2* goal, cPlayer* runner)
+{
+    COORD3 direction = gZeroCoord3;
+    switch (runner->mTargetBase) {
+    case 0:
+        direction = lbl_8068CE14;
+        break;
+    case 1:
+        direction = lbl_8068CDD8;
+        break;
+    case 2:
+        direction = lbl_8068CDC0;
+        break;
+    default:
+        direction = lbl_8068CDF0;
+        break;
+    }
+    fn_80287DB8(goal, 11)->mUnk38 = 3;
+    fn_8027A898(goal, direction);
+}
+
+// An idle command leaves the runner's current action alone.
+extern "C" cPlayerAction* NoRunnerCommandAction(cScene*, cPlayer*, cRunnerCommand*)
+{
+    return 0;
+}
+
+// Takes a single runner action for the command that selects animation key 10.
+extern "C" cPlayerAction* CreateRunnerActionWithKey10(cScene*, cPlayer* runner, cRunnerCommand* command)
+{
+    cPlayerAction* action = runner->TakePooledActions(1);
+    action->mKind = 2;
+    fn_8027C728(action);
+    fn_80287DB8((cActionGoalUnk2*)action->mPayload, 10);
+    command->mUnk34 = 0;
+    return action;
+}
+
+// Takes a single action to follow the runner's destination base.
+extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cScene*, cPlayer* runner,
+                                                          cRunnerCommand* command)
+{
+    cPlayerAction* action = runner->TakePooledActions(1);
+    action->mKind = 2;
+    fn_8027C728(action);
+    ConfigureRunnerBaseDirection((cActionGoalUnk2*)action->mPayload, runner);
+    command->mUnk34 = 2;
+    return action;
+}
+
+// Keeps the current approach unless there is already an eligible action to follow.
+extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* runner,
+                                                              cRunnerCommand* command)
+{
+    cPlayerAction* action = 0;
+    if (runner->mActions && !IsAnimationCode3_4_7Or16(runner, 0)) {
+        action = runner->TakePooledActions(1);
+        action->mKind = 2;
+        fn_8027C728(action);
+        ConfigureRunnerBaseDirection((cActionGoalUnk2*)action->mPayload, runner);
+        command->mUnk34 = 2;
+    }
+    return action;
+}
+
+// Applies the runner state after an update and ends the play when the half-inning is over.
+extern "C" void UpdateRunnerPlayFlag(cRunnerAIPrivate* owner, int state)
+{
+    int outs = owner->mScene->mUnk6F8->mRoster->mState.mOuts;
+    if (outs > 2) {
+        owner->SetPhase(RUNPHASE_ENDPLAY);
+        owner->mRunnerAI->SetRunFlag(1);
+        fn_80265DDC(owner);
+    } else {
+        owner->mRunnerAI->SetRunFlag(state);
+        if (state)
+            fn_80265DDC(owner);
+        else
+            fn_80265E40(owner);
+    }
 }
 
 // Releases the private runner state, including the tracked attributes and steal records.

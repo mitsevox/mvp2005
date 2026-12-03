@@ -9,6 +9,11 @@
 #include "common/ai/player/player.h"
 #include "common/animation/sceneobject.h"
 
+extern "C" int fn_8006BDCC(cSceneUnk6F8* setup);
+extern "C" void fn_801DE7FC(cFielderAIPrivate* fielder);
+extern "C" void fn_801EA390(cFielderAIPrivate* fielder, cPlayer* runner, int mode);
+extern "C" void fn_801F0194(cFielderAIPrivate* fielder, int slot, int option);
+
 // Restarts the catcher's active runner-watch transition before selecting live-play mode 7.
 void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
 {
@@ -82,11 +87,11 @@ void cFielderAIPrivate::RefreshDefaultDefensiveAssignments()
     Unk801DD98C(0);
 }
 
-// Reassigns fielders after removing a runner and selects mode 8 for scene codes above 2.
+// Reassigns fielders after removing a runner and selects mode 8 when three outs end the half-inning.
 void cFielderAIPrivate::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 {
     Unk801EA03C(runner, fielder, reason);
-    if (mLivePlay->Unk8020543C() > 2)
+    if (mLivePlay->GetOutCount() > 2)
         mMode = 8;
 }
 
@@ -168,6 +173,27 @@ void cFielderAIPrivate::UpdateRunnerChecksForTransition()
     mLivePlay->mUnk44 = 1;
 }
 
+// Moves fielding into the cleared-play state and updates the runner checks for the transition.
+void cFielderAIPrivate::ClearPlay()
+{
+    mMode = 8;
+    UpdateRunnerChecksForTransition();
+    if (fn_8006BDCC(mLivePlay->mScene->mUnk6F8) == 1)
+        fn_801DE7FC(this);
+}
+
+// Passes the runner and event mode to the live-play runner state.
+void cFielderAIPrivate::SetRunnerEvent(cPlayer* runner, int mode)
+{
+    fn_801EA390(this, runner, mode);
+}
+
+// Rechecks a fielder's assignments after a live-play change.
+void cFielderAIPrivate::RefreshFielderAssignments(int slot, int option)
+{
+    fn_801F0194(this, slot, option);
+}
+
 // Updates the runner checks on the manager's player event.
 void cFielderAIPrivate::UpdateRunnerChecks()
 {
@@ -175,14 +201,14 @@ void cFielderAIPrivate::UpdateRunnerChecks()
     Unk801F5EF0();
 }
 
-// Live-play codes 5 to 7 and the transition flag pass immediately. Other plays require scene code above 2.
+// The check also passes for three outs when no live-play transition is active.
 bool cFielderAIPrivate::CheckMode7LivePlayState()
 {
     cLivePlayAI* play = mLivePlay;
     int code = play->mUnk30;
     if ((code >= 5 && code <= 7) || play->mUnk44 == 1)
         return true;
-    return play->Unk8020543C() > 2;
+    return play->GetOutCount() > 2;
 }
 
 // Returns the extra value for the tracked slot, or -1 for any other slot.
@@ -824,6 +850,15 @@ bool cFielderAIPrivate::HasActiveSecondaryFielderSlot(int slot)
 void cLivePlayAI::SetFielderAI(cFielderAIPrivate* ai)
 {
     mFielderAI = ai;
+}
+
+// Stores the defensive input and checks whether it crosses the fielding threshold.
+bool cFielderAIPrivate::IsFieldingControl189Active()
+{
+    int controller = mLivePlay->mScene->GetControllerSlot(4);
+    float input = fn_802D7E2C(controller, 189);
+    SetControlInput(input);
+    return input > 0.2f;
 }
 
 // Whether control 190 is active on the defending side's controller.

@@ -10,7 +10,6 @@ extern "C" void fn_8027AC90(cMovementRequest*, cChooseTarget*, int, int*, COORD3
 
 extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
 
-extern "C" void fn_8027A898(cMovementRequest* request, COORD3 direction);
 extern "C" cPlayer* fn_8027A90C(cMovementRequest* request);
 extern "C" void fn_8027AFA8(cMovementRequest* request, cScene* scene, cPlayer* player, int type);
 extern "C" bool fn_8028F610(cGoalMovement* request, cPlayer* player);

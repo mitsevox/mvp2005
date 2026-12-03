@@ -251,6 +251,7 @@ struct FielderRunnerSelection {
 
 // One entry on a fielder's live-play task list. In progress: most of the payload is unmodeled.
 struct FielderTask {
+    bool HasPriorityAssignment();
     bool UsesCatchAnimation();
     bool HasBallTarget();
     bool IsSkippedInBallTaskSearch();
@@ -289,7 +290,7 @@ public:
     void SetFielderAI(cFielderAIPrivate* ai);
     void SelectTaskFielder(int slot);
     void ResetDefensiveRoster();
-    int Unk8020543C();
+    int GetOutCount();
     bool Unk802055F4();
     bool IsSceneOptionMode1();
     bool IsSceneOptionMode2();
@@ -385,7 +386,7 @@ public:
     void RefreshDefaultDefensiveAssignments();
     void ResetCatcherWatchForLivePlay();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
-    void Unk801DDE90();
+    void ClearPlay();
     void Unk801DDF04();
     void Unk801DE028();
     void RestoreRecentFielderFlag();
@@ -398,11 +399,14 @@ public:
     void ResetAssignments();
     void UpdateRunnerChecksForTransition();
     void UpdateRunnerChecks();
+    void SetRunnerEvent(cPlayer* runner, int mode);
+    void RefreshFielderAssignments(int slot, int option);
     bool CheckMode7LivePlayState();
     bool IsLivePlayControl196Active();
     bool IsFieldingControl197Active();
     bool Unk801E914C();
     bool IsFieldingControl199Active();
+    bool IsFieldingControl189Active();
     bool IsFieldingControl190Active();
     bool IsTaskCategory17Through22(int category);
     bool ClearFielderBaseAssignment(int slot);
@@ -410,9 +414,11 @@ public:
     void GetFielderPrediction(int slot, COORD3* position, float* time);
     bool FirstTaskUsesSelectedCatchPoint(int slot);
     cPlayer* GetBallHolderOrThrowTarget(cBallActor* ball);
+    float EstimateBallControlTime(COORD3* position);
     float EstimateFielderTravelTime(cPlayer* fielder);
     bool GetLiveBallCatchPoint(COORD3* position);
     bool HasTimelyFielderPrediction(int slot);
+    bool PassesControlledFielderCheck();
     void UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball);
     void UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor* ball);
     void UpdateRunnerWatchForAction(cPlayer* fielder, cBallActor* ball);

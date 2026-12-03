@@ -93,7 +93,7 @@ void cPlayerPitcher::AdvanceCounter38()
 int cPlayerRatings::Unk80253DB0(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80097620(team, category, (unsigned char)player->mByte70C, split);
 }
 
@@ -101,7 +101,7 @@ int cPlayerRatings::Unk80253DB0(int category, int split)
 int cPlayerRatings::Unk80253DF4(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_8009764C(team, category, (unsigned char)player->mByte70C, split);
 }
 
@@ -109,7 +109,7 @@ int cPlayerRatings::Unk80253DF4(int category, int split)
 float cPlayerRatings::Unk80253E38(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80097678(team, category, (unsigned char)player->mByte70C, split);
 }
 
@@ -117,7 +117,7 @@ float cPlayerRatings::Unk80253E38(int category, int split)
 int cPlayerRatings::Unk80253E7C(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80097A9C(team, category, (unsigned char)player->mByte70C, group, split);
 }
 
@@ -125,7 +125,7 @@ int cPlayerRatings::Unk80253E7C(int category, int group, int split)
 float cPlayerRatings::Unk80253EC4(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80097B60(team, category, (unsigned char)player->mByte70C, group, split);
 }
 
@@ -133,7 +133,7 @@ float cPlayerRatings::Unk80253EC4(int category, int group, int split)
 int cPlayerRatings::Unk80253F0C(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80097EA4(team, category, (unsigned char)player->mByte70C, group, split);
 }
 
@@ -141,7 +141,7 @@ int cPlayerRatings::Unk80253F0C(int category, int group, int split)
 float cPlayerRatings::Unk80253F54(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80097F68(team, category, (unsigned char)player->mByte70C, group, split);
 }
 
@@ -149,7 +149,7 @@ float cPlayerRatings::Unk80253F54(int category, int group, int split)
 int cPlayerRatings::Unk80253F9C(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_800983C8(team, category, (unsigned char)player->mByte70C);
 }
 
@@ -157,7 +157,7 @@ int cPlayerRatings::Unk80253F9C(int category)
 int cPlayerRatings::Unk80253FDC(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_8009841C(team, category, (unsigned char)player->mByte70C);
 }
 
@@ -165,7 +165,7 @@ int cPlayerRatings::Unk80253FDC(int category)
 float cPlayerRatings::Unk8025401C(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80098470(team, category, (unsigned char)player->mByte70C);
 }
 
@@ -173,7 +173,7 @@ float cPlayerRatings::Unk8025401C(int category)
 int cPlayerRatings::Unk8025405C(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_8009896C(team, category, (unsigned char)player->mByte70C, group);
 }
 
@@ -181,7 +181,7 @@ int cPlayerRatings::Unk8025405C(int category, int group)
 float cPlayerRatings::Unk802540A0(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_800989C8(team, category, (unsigned char)player->mByte70C, group);
 }
 
@@ -189,7 +189,7 @@ float cPlayerRatings::Unk802540A0(int category, int group)
 int cPlayerRatings::Unk802540E4(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80098C68(team, category, (unsigned char)player->mByte70C, group);
 }
 
@@ -197,7 +197,7 @@ int cPlayerRatings::Unk802540E4(int category, int group)
 float cPlayerRatings::Unk80254128(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mTeams[player->mInt708];
+    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
     return fn_80098CC4(team, category, (unsigned char)player->mByte70C, group);
 }
 
