@@ -151,7 +151,7 @@ void BaseTaskRecord2C::Reset()
     mUnk18 = 99.0f;
     mUnk1C = 99.0f;
     mUnk20 = -1.0f;
-    mUnk24 = 0;
+    mPlayer = 0;
 }
 
 // Leaves this base task without a position until the next evaluation.

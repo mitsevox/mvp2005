@@ -82,7 +82,7 @@ struct BaseTaskRecord2C {
     float mUnk18;               // 0x18 99.0 on reset
     float mUnk1C;               // 0x1C 99.0 on reset
     float mUnk20;               // 0x20 -1.0 on reset
-    int mUnk24;                 // 0x24 cleared on reset
+    cPlayer* mPlayer;           // 0x24 0 until a player is assigned
 };
 
 // A live-play task record with a field position. The name records its stride.
