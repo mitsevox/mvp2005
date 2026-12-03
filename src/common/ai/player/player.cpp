@@ -5,6 +5,7 @@
 // (docs/filemap.md). Built inside player_all.cpp. Its start is the object's first function
 // (0x8023BD88); its end is open.
 #include "common/ai/player/player.h"
+#include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/animation/chooser.h"
@@ -535,7 +536,7 @@ void cPlayer::InitPool()
         for (int i = 0; i < 79; i++) {
             sActionPool[i].mNext = sActionPool + i + 1;
             sActionPool[i].mNext->mPrev = sActionPool + i;
-            sActionPool[i].mInt0C = 0;
+            sActionPool[i].mOwner = 0;
         }
         sActionPool[79].mNext = 0;
         sFreeActions = sActionPool;
@@ -589,6 +590,82 @@ void cPlayer::MarkSlot6A4(int slot)
 int cPlayer::GetSlot6C0() const
 {
     return mInt6C0;
+}
+
+// Takes a chain of actions from the free list and assigns each to this player.
+cPlayerAction* cPlayer::TakePooledActions(int count)
+{
+    cPlayerAction* first = sFreeActions;
+    cPlayerAction* last = first;
+    while (count--) {
+        last = sFreeActions;
+        last->mOwner = 0;
+        last->mSkip = 0;
+        sFreeActions = last->mNext;
+    }
+    if (sFreeActions)
+        sFreeActions->mPrev = 0;
+    first->mPrev = 0;
+    last->mNext = 0;
+    for (cPlayerAction* action = first; action; action = action->mNext)
+        action->mOwner = this;
+    return first;
+}
+
+// Clears actions for the players referenced by this portion of the shared pool.
+void cPlayer::ClearPooledPlayerActions()
+{
+    for (int i = 0; i < 79; ++i) {
+        cPlayer* owner = sActionPool[i].mOwner;
+        if (owner) {
+            if (mModelNoPose)
+                owner->SetActions(0, 0);
+        }
+    }
+}
+
+// Copies the player's position when its current animation is of batter kind.
+bool cPlayer::GetBatterAnimationPosition(COORD3* position)
+{
+    if (((cPlayerNode618*)mNodes618[0])->mKindId == 0x94C34DBD) {
+        *position = mPosition;
+        return true;
+    }
+    return false;
+}
+
+extern "C" void fn_80249B40(cPlayer*, cSceneObject*, float, int, int);
+
+// Sets up the transition using the ball currently owned by the scene.
+void cPlayer::SetSceneBallTransition(float duration, int options)
+{
+    fn_80249B40(this, mScene->mBall, duration, options, 1);
+}
+
+// Blends from the saved first value while its frame counter is active.
+float cPlayer::BlendCounter8D4(float value)
+{
+    if (mInt8D4 < mInt8D8 && mInt8D8 > 0) {
+        float elapsed = (float)mInt8D4 / (float)mInt8D8;
+        float remaining = 1.0f - elapsed;
+        float target = value * elapsed;
+        target += mFloat8D0 * remaining;
+        return target;
+    }
+    return value;
+}
+
+// Blends from the saved second value while its frame counter is active.
+float cPlayer::BlendCounter8E0(float value)
+{
+    if (mInt8E0 < mInt8E4 && mInt8E4 > 0) {
+        float elapsed = (float)mInt8E0 / (float)mInt8E4;
+        float remaining = 1.0f - elapsed;
+        float target = value * elapsed;
+        target += mFloat8DC * remaining;
+        return target;
+    }
+    return value;
 }
 
 // Finds the first queued action whose header is not marked to skip.

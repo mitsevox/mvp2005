@@ -521,7 +521,7 @@ public:
     cPlayerAction();
     virtual ~cPlayerAction();
 
-    int mInt0C;             // 0x0C unknown use: cleared when the pool is built
+    cPlayer* mOwner;        // 0x0C the player that took this action from the pool
     int mKind;              // 0x10 discriminates the action payload
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
     char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
@@ -800,6 +800,12 @@ public:
     // Replaces the player's action list with actions (0 empties it); the list it drops goes to
     // 0x8024497C.
     void SetActions(cPlayerAction* actions, int keep);
+    cPlayerAction* TakePooledActions(int count);
+    void ClearPooledPlayerActions();
+    bool GetBatterAnimationPosition(COORD3* position);
+    void SetSceneBallTransition(float duration, int options);
+    float BlendCounter8D4(float value);
+    float BlendCounter8E0(float value);
 
     cPlayerAction* GetFirstAction();
     void* FindAction6Data();
@@ -988,7 +994,7 @@ public:
     float mFloat8D0;            // 0x8D0 unknown use: 0 after Init
     int mInt8D4;                // 0x8D4 unknown use: 0 after Init
     int mInt8D8;                // 0x8D8 unknown use: 0 after Init
-    char mPad8DC[0x4];          // 0x8DC layout unknown
+    float mFloat8DC;           // 0x8DC starting value for the second timed blend
     int mInt8E0;                // 0x8E0 counts up to mInt8E4
     int mInt8E4;                // 0x8E4 upper bound for mInt8E0
     float mFloat8E8;            // 0x8E8 unknown use: 0 after Init
