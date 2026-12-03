@@ -504,7 +504,6 @@ symbol	OnSetUnk4C__10cBallState	0x8035AD84
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
 symbol	Slot2__8cLibNode	0x8037B374
 symbol	Slot6__9cTunables	0x8037D750
-symbol	Slot7__9cTunables	0x8037D754
 symbol	Slot8__9cTunables	0x8037D758
 symbol	Slot9__9cTunables	0x8037D75C
 symbol	Slot10__9cTunables	0x8037D760

@@ -673,7 +673,7 @@ void cTunables::Slot6()
 }
 
 // The base record supplies no action for this hook.
-void cTunables::Slot7()
+void cTunables::CopyOwnedDataTo(cTunables*)
 {
 }
 
@@ -1462,6 +1462,12 @@ cState* cState::Find(unsigned int nameHash)
 // A subcontainer resolves its chooser list on first use.
 cSubContainer::cSubContainer() : cAnimAsset(lbl_80699B10), mChooserList(0)
 {
+}
+
+// Copies the connection list so both states own their maps.
+void cState::CopyOwnedDataTo(cTunables* destination)
+{
+    static_cast<cState*>(destination)->mPairs.CopyFrom(mPairs);
 }
 
 // Returns the resolved connections for a state key.

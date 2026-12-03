@@ -34,7 +34,7 @@ public:
     // cOutfieldStrategyCoords overrides Slot8 to put its per-outfielder state back to the
     // constructor's values; cPitcherTunables overrides it with another empty function.
     virtual void Slot6();
-    virtual void Slot7();
+    virtual void CopyOwnedDataTo(cTunables* destination);
     virtual void Slot8();
     virtual void Slot9();
     virtual int Slot10();
