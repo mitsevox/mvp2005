@@ -225,6 +225,28 @@ void VP6_decodeMotionVector(PB_INSTANCE *pbi, MOTION_VECTOR *motion, int mode)
     }
 }
 
+extern const int lbl_80624494[10];
+
+// Combine the residual with the selected reference predictor or reconstruct an intra block.
+void VP6_ReconstructBlock(PB_INSTANCE *pbi, unsigned int block)
+{
+    int mode = pbi->blockMode;
+    if (mode == 0) {
+        lbl_806EF418(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
+                     pbi->lastFrame + pbi->reconstructionOffset, pbi->residual, pbi->blockPitch);
+    } else if (lbl_80624494[mode] != 0) {
+        fn_803A2DEC(pbi, pbi->prediction, block);
+        lbl_806EF428(pbi->prediction, pbi->residual,
+                     pbi->currentFrame + pbi->reconstructionOffset, pbi->blockPitch);
+    } else if (mode == 5) {
+        lbl_806EF418(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
+                     pbi->goldenFrame + pbi->reconstructionOffset, pbi->residual, pbi->blockPitch);
+    } else {
+        lbl_806EF414(pbi->prediction, pbi->currentFrame + pbi->reconstructionOffset,
+                     pbi->residual, pbi->blockPitch);
+    }
+}
+
 // One row of weights for each fractional eighth of a pixel.
 extern const int lbl_80624F9C[8][4];
 extern const int lbl_8062501C[8][2];
