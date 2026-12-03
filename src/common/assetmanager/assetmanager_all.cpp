@@ -1,8 +1,10 @@
 #include "common/assetmanager/assetmanager.h"
+#include "common/assetmanager/assetmanager_io.h"
 #include "eagl/model.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
 #include "realcore/realfile/hlafile.h"
+#include "realcore/realfile/hlsfile.h"
 #include "realcore/realfile/syncfile.h"
 #include "realgraph/realshape/shape.h"
 #include <string.h>
@@ -11,9 +13,9 @@ extern "C" void fn_802ACE20(cAssetManager* manager, void* entries, int length);
 extern "C" int fn_802AEC14(cAssetManager* manager, const char* name, int mode, int load);
 extern "C" bool fn_802AED2C(cAssetManager* manager, char* name, int mode);
 extern "C" bool fn_802AF624(cAssetManager* manager, char* name, int mode);
-extern "C" int fn_802B96C4(const char* path, int mode);
+extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
-extern "C" void* fn_802B98AC(const char* path, int allocationFlags);
+extern "C" void* LoadPackedResourceFile(const char* path, int allocationFlags);
 extern "C" int MEM_free(void* allocation);
 extern "C" int MEM_totalunused(int memoryClass);
 extern "C" int MEMCLASS_purge(int memoryClass);
@@ -201,10 +203,10 @@ void cAssetManager::ReleaseAllTrackedAnimationBanks()
 // The startup archive is needed only while the nested archive is read.
 void LoadStartupArchiveBuffer()
 {
-    if (fn_802B96C4(lbl_805E0EAC, 0)) {
+    if (ResourceFileExists(lbl_805E0EAC, 0)) {
         HANDLE_def* archive = 0;
         FILESYS_addbigsync(lbl_805E0EAC, 0x100, 0, &archive);
-        lbl_8061EAB4 = fn_802B98AC(lbl_805E0EBC, 0x400);
+        lbl_8061EAB4 = LoadPackedResourceFile(lbl_805E0EBC, 0x400);
         FILESYS_delbigsync(archive, 0);
     } else {
         lbl_8061EAB4 = 0;
@@ -223,10 +225,10 @@ void ReleaseStartupArchiveBuffer()
 // The purge buffer is kept after its temporary containing archive is closed.
 void LoadPurgeArchiveBuffer()
 {
-    if (fn_802B96C4(lbl_805E0ECC, 0)) {
+    if (ResourceFileExists(lbl_805E0ECC, 0)) {
         HANDLE_def* archive = 0;
         FILESYS_addbigsync(lbl_805E0ECC, 0x100, 0, &archive);
-        lbl_8061EAB8 = fn_802B98AC(lbl_805E0EDC, 0x500);
+        lbl_8061EAB8 = LoadPackedResourceFile(lbl_805E0EDC, 0x500);
         FILESYS_delbigsync(archive, 0);
     } else {
         lbl_8061EAB8 = 0;
@@ -245,7 +247,7 @@ void ReleasePurgeArchiveBuffer()
 // Cache the database archive once its path can be resolved.
 void LoadDatabaseBuffer()
 {
-    if (fn_802B96C4(lbl_805E0EEC, 0) == 1)
+    if (ResourceFileExists(lbl_805E0EEC, 0) == 1)
         lbl_8061EABC = fn_802B9300(lbl_805E0EEC, 0x500, 14, 0);
     else
         lbl_8061EABC = 0;
@@ -263,7 +265,7 @@ void ReleaseDatabaseBuffer()
 // Cache the schedule archive once its path can be resolved.
 void LoadScheduleBuffer()
 {
-    if (fn_802B96C4(lbl_805E0F04, 0) == 1)
+    if (ResourceFileExists(lbl_805E0F04, 0) == 1)
         lbl_8061EAC0 = fn_802B9300(lbl_805E0F04, 0x500, 14, 0);
     else
         lbl_8061EAC0 = 0;
@@ -281,7 +283,7 @@ void ReleaseScheduleBuffer()
 // Cache the progress archive once its path can be resolved.
 void LoadProgressBuffer()
 {
-    if (fn_802B96C4(lbl_805E0F1C, 0) == 1)
+    if (ResourceFileExists(lbl_805E0F1C, 0) == 1)
         lbl_8061EAC4 = fn_802B9300(lbl_805E0F1C, 0x500, 14, 0);
     else
         lbl_8061EAC4 = 0;
@@ -299,7 +301,7 @@ void ReleaseProgressBuffer()
 // The rookie archive uses the same allocation class as the startup buffer.
 void LoadRookieBuffer()
 {
-    if (fn_802B96C4(lbl_805E0F34, 0) == 1)
+    if (ResourceFileExists(lbl_805E0F34, 0) == 1)
         lbl_8061EAC8 = fn_802B9300(lbl_805E0F34, 0x400, 14, 0);
     else
         lbl_8061EAC8 = 0;
@@ -317,7 +319,7 @@ void ReleaseRookieBuffer()
 // Cache the archive at the caller's path.
 void LoadUnk802B8F6C(const char* path)
 {
-    if (fn_802B96C4(path, 0))
+    if (ResourceFileExists(path, 0))
         lbl_8061EACC = fn_802B9300(path, 0x500, 14, 0);
     else
         lbl_8061EACC = 0;
@@ -335,7 +337,7 @@ void ReleaseUnk802B8FC0()
 // Cache the front-end archive buffer while its resources are active.
 void LoadFrontendMiscBuffer()
 {
-    if (fn_802B96C4(lbl_805E0F48, 0))
+    if (ResourceFileExists(lbl_805E0F48, 0))
         lbl_8061EAD4 = (char*)fn_802B9300(lbl_805E0F48, 0x500, 14, 0);
     else
         lbl_8061EAD4 = 0;
@@ -353,7 +355,7 @@ void ReleaseFrontendMiscBuffer()
 // Cache the archive at the caller's path.
 void LoadUnk802B9098(const char* path)
 {
-    if (fn_802B96C4(path, 0))
+    if (ResourceFileExists(path, 0))
         lbl_8061EAD8 = fn_802B9300(path, 0x500, 14, 0);
     else
         lbl_8061EAD8 = 0;
@@ -371,7 +373,7 @@ void ReleaseUnk802B90EC()
 // Cache the archive at the caller's path.
 void LoadUnk802B912C(const char* path)
 {
-    if (fn_802B96C4(path, 0))
+    if (ResourceFileExists(path, 0))
         lbl_8061EADC = fn_802B9300(path, 0x500, 14, 0);
     else
         lbl_8061EADC = 0;
@@ -389,7 +391,7 @@ void ReleaseUnk802B9180()
 // Cache the temporary logo archive used by the resource reader.
 void LoadTemporaryArchiveBuffer()
 {
-    if (fn_802B96C4(lbl_805E0138, 0))
+    if (ResourceFileExists(lbl_805E0138, 0))
         lbl_8061EAE0 = fn_802B9300(lbl_805E0138, 0x100, 14, 0);
     else
         lbl_8061EAE0 = 0;
@@ -406,6 +408,288 @@ void ReleaseTemporaryArchiveBuffer()
 int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
 {
     return ASYNCFILE_loadat(path, buffer, length);
+}
+
+// The existing drive-status polling entry takes two observed, unused words.
+extern "C" int fn_8000446C(int, int);
+extern "C" void fn_802BA67C(ResourceArchiveCache* cache, ResourceLoadGroup* group);
+extern "C" void SetResourceReadError(ResourceReadStatus* status, int error);
+extern "C" void PollMediaAfterResourceError(const char* path);
+
+extern ResourceReadStatus lbl_8068B4F8;
+struct ResourcePoller;
+extern ResourcePoller* lbl_8061EAE4;
+
+// Check whether a resource file exists and discard the result after a media error.
+extern "C" int ResourceFileExists(const char* path, int)
+{
+    int result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = FILE_exists(path);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
+
+// Measure the file and discard the result after a media error.
+extern "C" int GetResourceFileSize(const char* path)
+{
+    int result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = FILE_size(path);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
+
+// Load just the archive header while checking the shared media status.
+extern "C" void* LoadResourceArchiveHeader(const char* path, int flags)
+{
+    void* result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = FILE_loadbigheader(path, flags);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
+
+// Read a packed file under the shared resource error check.
+extern "C" void* LoadPackedResourceFile(const char* path, int flags)
+{
+    void* result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = FILE_loadpacked(path, flags);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
+
+// Read a packed resource into the caller's existing destination.
+extern "C" int LoadPackedResourceIntoBuffer(const char* path, void* buffer, int length)
+{
+    int result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = FILE_loadpackedat(path, buffer, length);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
+
+// Measure the decoded resource length before reserving storage.
+extern "C" int GetPackedResourceSize(const char* path)
+{
+    int result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = FILE_sizepackz(path);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
+
+// Read the whole file into allocated storage with the extra allocation flag set.
+extern "C" void* ReadResourceFileWithExtraFlag(const char* path, int* length, int flags)
+{
+    FILEOP op = FILESYS_open(path, 33, 0, 0);
+    FILESYS_waitop(op);
+    HANDLE_def* handle = reinterpret_cast<HANDLE_def*>(FILESYS_completeop(op));
+    op = FILESYS_size(handle, 0, 0);
+    FILESYS_waitop(op);
+    *length = FILESYS_completeop(op);
+    char* buffer = new ((cMemHeap*)(flags | 0x400)) char[*length];
+    op = FILESYS_read(handle, 0, buffer, *length, 0, 0);
+    FILESYS_waitop(op);
+    FILESYS_completeop(op);
+    FILESYS_closesync(handle, 0);
+    return buffer;
+}
+
+// Read the whole file into storage allocated with the supplied flags.
+extern "C" void* ReadResourceFile(const char* path, int* length, int flags)
+{
+    FILEOP op = FILESYS_open(path, 33, 0, 0);
+    FILESYS_waitop(op);
+    HANDLE_def* handle = reinterpret_cast<HANDLE_def*>(FILESYS_completeop(op));
+    op = FILESYS_size(handle, 0, 0);
+    FILESYS_waitop(op);
+    *length = FILESYS_completeop(op);
+    char* buffer = new ((cMemHeap*)flags) char[*length];
+    op = FILESYS_read(handle, 0, buffer, *length, 0, 0);
+    FILESYS_waitop(op);
+    FILESYS_completeop(op);
+    FILESYS_closesync(handle, 0);
+    return buffer;
+}
+
+// Read a whole resource file and check the shared media status.
+extern "C" void* LoadResourceFile(const char* path, int* length, int flags)
+{
+    void* result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = ReadResourceFile(path, length, flags);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
+
+// Read a whole resource file with the extra allocation flag and check the media status.
+extern "C" void* LoadResourceFileWithExtraFlag(const char* path, int* length, int flags)
+{
+    void* result;
+    int tries = 1;
+    int error;
+    do {
+        SetResourceReadError(&lbl_8068B4F8, 0);
+        result = ReadResourceFileWithExtraFlag(path, length, flags);
+        error = lbl_8068B4F8.GetError();
+    } while (error && --tries > 0);
+
+    error = lbl_8068B4F8.GetError();
+    if (error) {
+        PollMediaAfterResourceError(path);
+        return 0;
+    }
+    return result;
+}
+
+// Enter the drive and reset polling routine after a resource read fails.
+extern "C" void PollMediaAfterResourceError(const char*)
+{
+    fn_8000446C(1, 0);
+}
+
+// Set the shared resource error while holding its lock.
+extern "C" void SetResourceReadError(ResourceReadStatus* status, int error)
+{
+    MUTEX_lock(&status->mutex);
+    status->error = error;
+    MUTEX_unlock(&status->mutex);
+}
+
+// Expand the opaque RGB555 or translucent ARGB3444 form into ARGB channels.
+extern "C" unsigned int ExpandRGB5A3(unsigned short color)
+{
+    if (color & 0x8000) {
+        unsigned int red = (color & 0x7c00) << 9;
+        unsigned int green = (color & 0x03e0) << 6;
+        unsigned int blue = (color & 0x001f) << 3;
+        return 0xff000000 | red | green | blue;
+    }
+    return ((color & 0x7000) << 17) | ((color & 0x0f00) << 12) |
+        ((color & 0x00f0) << 8) | ((color & 0x000f) << 4);
+}
+
+// Allocate one backing buffer per load group before marking the pool ready.
+extern "C" void AllocateResourceLoadGroupBuffers(ResourceArchiveCache* cache)
+{
+    for (int i = 0; i < 20; ++i)
+        cache->groups[i].buffer = new ((cMemHeap*)0x400) char[0x19260];
+    cache->bufferPoolReady = 1;
+}
+
+// Find the first active group containing the requested item.
+extern "C" ResourceLoadGroup* FindResourceLoadGroup(ResourceArchiveCache* cache, int entry)
+{
+    for (int i = 0; i < 20; ++i) {
+        ResourceLoadGroup& group = cache->groups[i];
+        if (group.id == -1)
+            continue;
+        for (int j = 0; j < group.count; ++j) {
+            if (group.entries[j] == entry)
+                return &group;
+        }
+    }
+    return 0;
+}
+
+// Append an entry to the group's assigned list.
+extern "C" void AddResourceLoadGroupEntry(ResourceLoadGroup* group, int entry)
+{
+    group->entries[group->count++] = entry;
+}
+
+// Reset all twenty load groups through the same single-group operation.
+extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache)
+{
+    for (int i = 0; i < 20; ++i)
+        fn_802BA67C(cache, &cache->groups[i]);
+}
+
+// Set the value used to stamp a reset load group.
+extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int stamp)
+{
+    cache->stamp = stamp;
+}
+
+// Release the cached resource poller and clear its pointer.
+extern "C" void ReleaseResourcePoller()
+{
+    if (lbl_8061EAE4) {
+        ::operator delete(lbl_8061EAE4);
+        lbl_8061EAE4 = 0;
+    }
 }
 
 // Return the usable capacity established when the pool was created.
