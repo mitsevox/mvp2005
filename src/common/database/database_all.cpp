@@ -104,3 +104,48 @@ unsigned int cDatabaseTableManager::CountTable4Rows() const
         return 0;
     return fn_800A883C(&mTable4)->mRowCount;
 }
+
+extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
+
+// Use the same table selector as CountRows.
+unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
+{
+    switch (table) {
+    case 0: return GetTable0RowKey(row);
+    case 1: return GetTable1RowKey(row);
+    case 2: return GetTable2RowKey(row);
+    case 3: return GetTable3RowKey(row);
+    case 4: return GetTable4RowKey(row);
+    default: return 0;
+    }
+}
+
+unsigned int cDatabaseTableManager::GetTable0RowKey(int row) const
+{
+    return fn_80071784(mTable0.mIndex, row);
+}
+
+unsigned int cDatabaseTableManager::GetManagerRowKey(int row) const
+{
+    return fn_80071784(mManagerTable.mIndex, row);
+}
+
+unsigned int cDatabaseTableManager::GetTable1RowKey(int row) const
+{
+    return fn_80071784(mTable1.mIndex, row);
+}
+
+unsigned int cDatabaseTableManager::GetTable2RowKey(int row) const
+{
+    return fn_80071784(mTable2.mIndex, row);
+}
+
+unsigned int cDatabaseTableManager::GetTable3RowKey(int row) const
+{
+    return fn_80071784(mTable3.mIndex, row);
+}
+
+unsigned int cDatabaseTableManager::GetTable4RowKey(int row) const
+{
+    return fn_80071784(mTable4.mIndex, row);
+}
