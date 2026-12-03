@@ -908,7 +908,32 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    // The native integer selectors address packed fields in this row.
+    struct Row {
+        unsigned int : 8;
+        unsigned int mField0 : 16;
+        unsigned int mField1 : 6;
+        unsigned int : 2;
+        unsigned int mField2 : 8;
+        unsigned int mField3 : 1;
+        unsigned int mField4 : 1;
+        unsigned int mField5 : 3;
+        unsigned int mField6 : 1;
+        unsigned int mField7 : 7;
+        unsigned int mField8 : 6;
+        unsigned int : 5;
+        unsigned int mField9 : 8;
+        unsigned int mField10 : 7;
+        unsigned int mField11 : 7;
+        unsigned int mField12 : 7;
+        unsigned int : 3;
+        unsigned int mField13 : 7;
+        unsigned int mField14 : 7;
+        unsigned int : 2;
+        char mFirstText[12];
+        char mSecondText[15];
+        char mUnknown29[3];
+    };
     Row* mRows;
 };
 
@@ -960,7 +985,29 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    // The native integer selectors address packed fields in this row.
+    struct Row {
+        unsigned int : 8;
+        unsigned int mField0 : 16;
+        unsigned int mField1 : 6;
+        unsigned int : 2;
+        unsigned int mField2 : 8;
+        unsigned int mField3 : 7;
+        unsigned int mField4 : 6;
+        unsigned int mField5 : 1;
+        unsigned int mField6 : 1;
+        unsigned int mField7 : 1;
+        unsigned int mField8 : 8;
+        unsigned int mField9 : 3;
+        unsigned int mField10 : 7;
+        unsigned int mField11 : 7;
+        unsigned int mField12 : 7;
+        unsigned int mField13 : 7;
+        unsigned int : 1;
+        char mFirstText[12];
+        char mSecondText[15];
+        char mUnknown27[1];
+    };
     Row* mRows;
 };
 
