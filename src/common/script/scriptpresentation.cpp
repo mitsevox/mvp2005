@@ -4,12 +4,28 @@
 class cPresentationCamera;
 class cPresentationTransition;
 
+// The prefix read by the script presentation commands.
+class cPresentationView {
+public:
+    char mPad00[4];
+    int mVisible;               // 0x04 view visibility
+    char mPad08[0x34];
+    cPresentationCamera* mCamera; // 0x3C camera for this view
+};
+
 extern const char* lbl_8061BE14;
 extern "C" void fn_802CF4B4(cCameraHandheldSettings*, cTunables*);
+extern "C" cPresentationView* fn_801A04A8(cScene*, int);
 extern "C" cPresentationCamera* fn_801A4CE8(cScene*, int);
+extern "C" void fn_802D5618(cPresentationCamera*);
 extern "C" void fn_802D57E4(cPresentationCamera*, int, unsigned int, unsigned int, unsigned int);
+extern "C" void fn_802D59C0(cPresentationCamera*, int, unsigned int);
+extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned int,
+                           const cCameraHandheldSettings*, int, float, float, float,
+                           float, float, float);
 extern "C" cPresentationTransition* fn_8031C6A8();
 extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
+extern "C" void fn_8031E1A0(cPresentationView*, unsigned int);
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -77,6 +93,14 @@ void cBlendCameras::Register()
     AddBool("UseSplineBlend", &mUseSplineBlend, "", "0");
     AddParsable("splinedata", "BlendSpline", &mBlendSpline, "Time,0,1,Percent,0,1");
     EndGroup("SplineBlend");
+}
+
+// Captures the current camera state and applies the blend's handheld settings.
+void cBlendCameras::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationCamera* camera = context->mPresentationView->mCamera;
+    fn_802D5618(camera);
+    fn_802D5A64(camera, 0, 0, 0, &mHandheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 // Reports how much of the configured camera transition is left.
@@ -277,6 +301,14 @@ void cSetCamera::Slot8()
 {
 }
 
+// Captures the current camera state before selecting the named camera.
+void cSetCamera::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    cPresentationCamera* camera = context->mPresentationView->mCamera;
+    fn_802D5618(camera);
+    fn_802D59C0(camera, 1, mCamName);
+}
+
 // The depth-of-field record is selected by name when this command is configured.
 cSetDepthOfField::cSetDepthOfField() : cScriptCommand(0x98373702), mDepthOfFieldParamName(0)
 {
@@ -458,6 +490,19 @@ unsigned int cScriptViewport::GetTypeId()
 cTunables* cScriptViewport::Create()
 {
     return new (gMainHeap) cScriptViewport;
+}
+
+// Shows the selected viewport or hides the view without changing its configuration.
+void cScriptViewport::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    int visible = mVisible;
+    cScene* scene = context->mScene;
+    if (visible) {
+        fn_801A04A8(scene, 1)->mVisible = 1;
+        fn_8031E1A0(fn_801A04A8(scene, 1), mViewport);
+    } else {
+        fn_801A04A8(scene, 1)->mVisible = visible;
+    }
 }
 
 // No further updates are needed after a viewport change begins.
