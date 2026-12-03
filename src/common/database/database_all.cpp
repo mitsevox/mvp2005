@@ -5,6 +5,7 @@
 #include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
+#include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 
 // An explicit lookup omits the fallback record.
@@ -738,6 +739,128 @@ void cDatabaseTableManager::AccumulateRowCounters(unsigned int row, unsigned int
 int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
 {
     return fn_8059D5C4(mRows->GetRow(row), field);
+}
+
+// Clears one full-width record if its slot is allocated.
+void DatabaseWideRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Clears one compact record if its slot is allocated.
+void DatabaseCompactRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// The maximum hook supplies the default zero bound.
+int DatabaseCompactRowIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// The minimum hook supplies the default zero bound.
+int DatabaseCompactRowIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
+// The compact integer read hook supplies zero.
+int DatabaseCompactRowIndex::ReadInt(int, unsigned int)
+{
+    return 0;
+}
+
+// Preserves the caller’s text buffer for an unsupported typed read.
+char* DatabaseCompactRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return output;
+}
+
+// The compact integer write hook leaves the record intact.
+void DatabaseCompactRowIndex::WriteInt(int, unsigned int, int)
+{
+}
+
+// Returns a writable record for an already selected array index.
+DatabaseCompactRow* DatabaseCompactRowIndex::GetRow(unsigned int row)
+{
+    return &mRows[row];
+}
+
+// Returns a read-only record for an already selected array index.
+const DatabaseCompactRow* DatabaseCompactRowIndex::GetRow(unsigned int row) const
+{
+    return &mRows[row];
+}
+
+// Replaces the stored row with the supplied eight-byte record.
+DatabaseCompactRow& DatabaseCompactRow::CopyFrom(const DatabaseCompactRow& other)
+{
+    MEM_copy(this, &other, sizeof(*this));
+    return *this;
+}
+
+// Erases a key and its stored row in table 0.
+extern "C" int EraseDatabaseTable0Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 0.
+extern "C" int EraseDatabaseTable0StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in table 1.
+extern "C" int EraseDatabaseTable1Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 1.
+extern "C" int EraseDatabaseTable1StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in table 2.
+extern "C" int EraseDatabaseTable2Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 2.
+extern "C" int EraseDatabaseTable2StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in table 3.
+extern "C" int EraseDatabaseTable3Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 3.
+extern "C" int EraseDatabaseTable3StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in table 4.
+extern "C" int EraseDatabaseTable4Row(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
+}
+
+// Erases a key and its stored row in secondary table 4.
+extern "C" int EraseDatabaseTable4StorageRow(DatabaseTableDescriptor* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table, key);
 }
 
 // Clears allocated rows and resets the active count for table 0.
