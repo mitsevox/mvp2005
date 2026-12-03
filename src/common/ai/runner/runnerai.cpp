@@ -16,7 +16,6 @@ int fn_8035E630(cRunnerBaseCache* cache, cPlayer* runner);
 int fn_8035E69C(cRunnerBaseCache* cache, int slot);
 void fn_8025480C(cPlayerPart58C* movement, int base);
 float fn_8014E40C(cPlayer* runner, int base);
-void fn_80255314(cPlayerPart58C* movement, int base, int update);
 }
 
 // Releases the private state allocated for this runner AI.

@@ -20,7 +20,6 @@ void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_80267B74(cRunnerFieldContext* context);
-void fn_8025505C(cPlayerPart58C* movement, int base, int);
 void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* time);
 void fn_8035E604(cRunnerBaseCache* cache);
 void fn_8035E704(cRunnerCommands* commands, int slot);
@@ -63,7 +62,7 @@ void cRunnerAIPrivate::Reset() {
 // Inserts the current batter in front of the active runners when the ball permits it.
 void cRunnerAIPrivate::AddCurrentBatter() {
     cPlayer* batter = mScene->GetCurrentBatter();
-    batter->Unk802491D8();
+    batter->RefreshRunRates();
     if ((mRunnerCount == 0 || mRunners[0] != batter) && !mScene->mBall->Unk8018AD20()) {
         if (fn_8035E8CC(&mCommands, 9))
             fn_8035E704(&mCommands, batter->mSlot);
@@ -314,7 +313,7 @@ void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
     movement.mInt30 = base;
     fn_8025480C(&movement, -1);
     movement.mInt44 = 0;
-    fn_8025505C(&movement, base, 0);
+    SetRunnerTargetBaseAndNotify(&movement, base, 0);
     runner->SetPosition(Unk8014E388(base));
     runner->Unk80242E28(1.0f);
     ClearRunnerList();
