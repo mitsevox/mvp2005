@@ -7093,52 +7093,92 @@ extern "C" void fn_8052FB70(DatabasePayloadStore* store);
 extern "C" void fn_8053BE58(DatabaseIndexedRowStore* store);
 extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 
-// Clears backing rows before resetting the descriptor's active key range.
-extern "C" void ClearPayloadRows(DatabasePayloadDescriptorView* descriptor)
+// Initializes the owned pointers before storage is created.
+DatabasePayloadDescriptor::DatabasePayloadDescriptor()
 {
-    if (descriptor->mIndex)
-        descriptor->mIndex->ClearRows();
-    if (descriptor->mSecondaryIndex)
-        descriptor->mSecondaryIndex->ClearRows();
-    if (descriptor->mPayloadStore)
-        fn_8052FB70(descriptor->mPayloadStore);
-    descriptor->mState->ResetCount();
+    mIndex = 0;
+    mSecondaryIndex = 0;
+    mPayloadStore = 0;
+}
+
+// Releases the row stores and indexes before destroying the descriptor.
+DatabasePayloadDescriptor::~DatabasePayloadDescriptor()
+{
+    ReleaseStorage();
+}
+
+// This descriptor leaves individual rows in place when cleared through this slot.
+void DatabasePayloadDescriptor::ClearRow(unsigned int)
+{
+}
+
+// Clears backing rows before resetting the descriptor's active key range.
+void DatabasePayloadDescriptor::ClearRows()
+{
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mSecondaryIndex)
+        mSecondaryIndex->ClearRows();
+    if (mPayloadStore)
+        fn_8052FB70(mPayloadStore);
+    mState->ResetCount();
 }
 
 // Erases a found row from both indexes and removes its key.
-extern "C" int ErasePayloadRow(DatabasePayloadDescriptorView* descriptor, unsigned int key)
+int DatabasePayloadDescriptor::EraseRow(unsigned int key)
 {
-    int row = descriptor->mIndex->FindIndex(key);
+    int row = mIndex->FindIndex(key);
     int removed;
     if (row == -1) {
         removed = 0;
     } else {
-        descriptor->mIndex->ClearRow(row);
-        descriptor->mSecondaryIndex->ClearRow(row);
-        descriptor->mState->RemoveAt(row);
+        mIndex->ClearRow(row);
+        mSecondaryIndex->ClearRow(row);
+        mState->RemoveAt(row);
         removed = 1;
     }
     return removed;
 }
 
-// Clears the parallel lookup rows before resetting the active key range.
-extern "C" void ClearLookupRows(DatabaseLookupDescriptorView* descriptor)
+// Initializes the owned pointers before storage is created.
+DatabaseLookupDescriptor::DatabaseLookupDescriptor()
 {
-    if (descriptor->mIndex)
-        descriptor->mIndex->ClearRows();
-    if (descriptor->mIndexedRows)
-        fn_8053BE58(descriptor->mIndexedRows);
+    mIndex = 0;
+    mIndexedRows = 0;
+    mTailIndex = 0;
     for (int i = 0; i < 2; ++i)
-        descriptor->mPairIndexes[i]->ClearRows();
-    if (descriptor->mTailIndex)
-        descriptor->mTailIndex->ClearRows();
-    descriptor->mState->ResetCount();
+        mPairIndexes[i] = 0;
+}
+
+// Releases the row stores and indexes before destroying the descriptor.
+DatabaseLookupDescriptor::~DatabaseLookupDescriptor()
+{
+    ReleaseStorage();
+}
+
+// This descriptor leaves individual rows in place when cleared through this slot.
+void DatabaseLookupDescriptor::ClearRow(unsigned int)
+{
+}
+
+// Clears the parallel lookup rows before resetting the active key range.
+void DatabaseLookupDescriptor::ClearRows()
+{
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mIndexedRows)
+        fn_8053BE58(mIndexedRows);
+    for (int i = 0; i < 2; ++i)
+        mPairIndexes[i]->ClearRows();
+    if (mTailIndex)
+        mTailIndex->ClearRows();
+    mState->ResetCount();
 }
 
 // Clears the second paired index without changing the other lookup stores.
-extern "C" void ClearSecondaryLookupRows(DatabaseLookupDescriptorView* descriptor)
+void DatabaseLookupDescriptor::ClearSecondaryRows()
 {
-    descriptor->mPairIndexes[1]->ClearRows();
+    mPairIndexes[1]->ClearRows();
 }
 
 // Starts with every auxiliary index pointer empty.
@@ -7264,17 +7304,17 @@ int DatabaseAuxiliaryDescriptor::EraseRow(unsigned int key)
 }
 
 // Clears a matched lookup row and its indexed record, then removes its key.
-extern "C" int EraseLookupRow(DatabaseLookupDescriptorView* descriptor, unsigned int key)
+int DatabaseLookupDescriptor::EraseRow(unsigned int key)
 {
-    int row = descriptor->mIndex->FindIndex(key);
+    int row = mIndex->FindIndex(key);
     int removed;
     if (row != -1) {
-        descriptor->mIndex->ClearRow(row);
+        mIndex->ClearRow(row);
         for (int i = 0; i < 2; ++i)
-            descriptor->mPairIndexes[i]->ClearRow(row);
-        fn_8053B548(descriptor->mIndexedRows->mRows + row, 0);
-        descriptor->mTailIndex->ClearRow(row);
-        descriptor->mState->RemoveAt(row);
+            mPairIndexes[i]->ClearRow(row);
+        fn_8053B548(mIndexedRows->mRows + row, 0);
+        mTailIndex->ClearRow(row);
+        mState->RemoveAt(row);
         removed = 1;
     } else {
         removed = 0;

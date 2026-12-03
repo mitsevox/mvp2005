@@ -941,19 +941,6 @@ struct DatabaseRecordBuffer {
     char mBytes[128];
 };
 
-// In progress. Storage view of the payload descriptor's row consumers.
-struct DatabasePayloadDescriptorView : DatabaseIndexedDescriptorView {
-    cDatabaseIndex* mSecondaryIndex;
-    DatabasePayloadStore* mPayloadStore;
-};
-
-// In progress. Storage view of the lookup descriptor's parallel row stores.
-struct DatabaseLookupDescriptorView : DatabaseIndexedDescriptorView {
-    DatabaseIndexedRowStore* mIndexedRows;
-    cDatabaseIndex* mPairIndexes[2];
-    cDatabaseIndex* mTailIndex;
-};
-
 
 // Clears all allocated rows before resetting the hash table's active range.
 inline void ClearDatabaseDescriptorRows(cHashTable*& state, cDatabaseIndex*& index)
