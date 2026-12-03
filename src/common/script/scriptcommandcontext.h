@@ -112,12 +112,16 @@ public:
     int Unk8016AEEC();
     int Unk8016AF4C();
     void StartConcurrentScript(unsigned int scriptHash);
+    void ClearQueuedHandles();
     void LoadScriptResourceTable(const char* name);
     void UpdatePlayback();
     void DrawTrackStates();
 
 private:
-    char mPad0[0x1E28];                        // Runtime data before the context array.
+    char mPad00[0x1E04];                       // Runtime data before the queue.
+    unsigned int mQueuedHandles[6];
+    int mQueuedCount;
+    char mPad1E20[8];                          // Runtime data between the queue and contexts.
     cScriptCommandContext mContexts[3];        // Primary context and two concurrent contexts.
     char mPad3D3C[0x54];                       // Unmodeled runtime state before activity.
     int mPlaybackActive;                       // Cached activity of the playback executor.

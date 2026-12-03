@@ -11,6 +11,7 @@
 #include "unk/stateregistry.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 extern int lbl_8061B88C;
 
@@ -737,4 +738,54 @@ int cStringPrefixList::LastInPrefix(int index) const
         index = next;
     }
     return index;
+}
+
+// The target selection helper applies callbacks after choosing the indexed string.
+extern "C" void fn_8032F574(cStringPrefixList* list, int index);
+
+// Publishes the current index only when the caller supplied a destination.
+void cStringPrefixList::PublishSelection()
+{
+    if (mSelectionOutput) {
+        *mSelectionOutput = mSelection;
+    }
+}
+
+// Chooses the first string with the supplied key, leaving the selection alone on a miss.
+void cStringPrefixList::SelectKey(int key)
+{
+    for (int index = 0; index < mStringCount; ++index) {
+        if (mKeys[index] == key) {
+            fn_8032F574(this, index);
+            break;
+        }
+    }
+}
+
+extern const char* const* lbl_80691DC4;
+extern "C" void fn_8035F8CC(const int* order, int* keys, int count);
+extern "C" void fn_8035F95C(const int* order, const char** names, int count);
+
+// Sorts indices by their associated strings without moving the strings during comparison.
+int CompareStringIndices(const void* left, const void* right)
+{
+    const int first = *(const int*)left;
+    const int second = *(const int*)right;
+    return strcmp(lbl_80691DC4[first], lbl_80691DC4[second]);
+}
+
+// Applies the string order to both parallel arrays so keys remain paired with their names.
+void SortNamedKeys(int* keys, const char** names, int count)
+{
+    int* order = new ((cMemHeap*)0x100) int[count];
+    for (int index = 0; index < count; ++index) {
+        order[index] = index;
+    }
+    lbl_80691DC4 = names;
+    qsort(order, count, sizeof(int), CompareStringIndices);
+    fn_8035F8CC(order, keys, count);
+    fn_8035F95C(order, names, count);
+    if (order) {
+        delete[] order;
+    }
 }
