@@ -7,6 +7,7 @@
 class cCardRecordSessionBase : public cDeferredCallbackOwner {
 public:
     virtual unsigned int CalculateBlocks(const cEncodedRecord& record) = 0;
+    virtual int GetRequestedBlocks(int blocks);
 
 private:
     unsigned char mPad3C[0x98]; // Unresolved session state before the native dispatch word.
@@ -17,9 +18,9 @@ class cCardRecordSession : public cCardRecordSessionBase {
 public:
     explicit cCardRecordSession(int slot);
     virtual unsigned int CalculateBlocks(const cEncodedRecord& record);
+    virtual int GetRequestedBlocks(int blocks);
 
-    // Direct entries. Only the first slot of the native virtual interface is declared above.
-    int GetRequestedBlocks(int blocks);
+    // Direct entries. Only the first two slots of the native virtual interface are declared above.
     bool SupportsCardSlot(int slot);
     void PollCallback();
 
