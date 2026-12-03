@@ -185,6 +185,25 @@ bool cAssetManager::FindTrackedAnimationBank(const char* name, int& index)
     return false;
 }
 
+// Loads a bank when it first enters the tracked registry.
+void cAssetManager::RetainTrackedAnimationBank(char* name)
+{
+    int index;
+    if (FindTrackedAnimationBank(name, index)) {
+        ++mTrackedBanks[index].mReferences;
+        return;
+    }
+
+    for (index = 0; index < 32; ++index) {
+        if (!mTrackedBanks[index].mReferences) {
+            mTrackedBanks[index].mReferences = 1;
+            strcpy(mTrackedBanks[index].mName, name);
+            lbl_8061E978->LoadAnimationBank(name);
+            return;
+        }
+    }
+}
+
 // The underlying bank is unloaded when its final retained reference is released.
 void cAssetManager::ReleaseTrackedAnimationBank(char* name)
 {
@@ -1818,6 +1837,31 @@ cAssetSkeletonCache::~cAssetSkeletonCache()
     mSkeleton = 0;
 }
 
+extern const char lbl_8060D1CC[];
+
+// Retains the Skeleton record supplied by the loaded package.
+void cAssetSkeletonCache::BindSkeleton(const EAGL::DynamicLoader& loader)
+{
+    int index = 0;
+    void* skeleton;
+    loader.GetNextAddr(lbl_8060D1CC, index, skeleton);
+    mSkeleton = skeleton;
+}
+
+// Reads the index saved for the named exporter dummy bone.
+int cAssetSkeletonCache::FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader)
+{
+    char qualifiedName[128];
+    strcpy(qualifiedName, "FBXdummyNode.");
+    strcat(qualifiedName, name);
+    void* bone;
+    loader.GetAddr("Bone", qualifiedName, bone);
+    int result = -1;
+    if (bone)
+        result = *static_cast<int*>(bone);
+    return result;
+}
+
 // Supplies the cache record selected by the caller.
 cAssetSkeletonCache::Entry* cAssetSkeletonCache::GetEntry(int index)
 {
@@ -1832,6 +1876,22 @@ extern signed char lbl_8061EC9C[];
 float cAssetManager::QueryAnimationDuration(unsigned int hash)
 {
     return GetAnimationDuration(hash);
+}
+
+extern "C" void fn_802AEAA0(cAssetManager* manager, unsigned int hash, void* animation, void* auxiliary);
+extern "C" bool fn_802AE9C8(cAssetManager* manager, unsigned int hash, float* duration, void** animation,
+                            void** auxiliary);
+
+// Releases both resource handles and the reference to their animation bank.
+void cAssetManager::ReleaseAnimationResource(unsigned int hash, void* animation, void* auxiliary)
+{
+    fn_802AEAA0(this, hash, animation, auxiliary);
+}
+
+// Retains the animation resources and supplies their playback duration.
+bool cAssetManager::AcquireAnimationResource(unsigned int hash, float* duration, void** animation, void** auxiliary)
+{
+    return fn_802AE9C8(this, hash, duration, animation, auxiliary);
 }
 
 // Returns the cached index of the Hat node.

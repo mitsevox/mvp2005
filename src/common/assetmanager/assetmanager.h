@@ -43,12 +43,15 @@ public:
     void UnmountMiscModelArchive();
     void UnmountFontArchive();
     bool FindTrackedAnimationBank(const char* name, int& index);
+    void RetainTrackedAnimationBank(char* name);
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
 
     float QueryAnimationDuration(unsigned int hash);
+    void ReleaseAnimationResource(unsigned int hash, void* animation, void* auxiliary);
+    bool AcquireAnimationResource(unsigned int hash, float* duration, void** animation, void** auxiliary);
     int GetHatNodeIndex();
     int GetHeadNodeIndex();
     int GetNeckNodeIndex();
@@ -273,6 +276,8 @@ public:
     cAssetSkeletonCache();
     virtual ~cAssetSkeletonCache();
     Entry* GetEntry(int index);
+    void BindSkeleton(const EAGL::DynamicLoader& loader);
+    int FindDummyBoneIndex(const char* name, const EAGL::DynamicLoader& loader);
 
 private:
     Entry mEntries[38];
