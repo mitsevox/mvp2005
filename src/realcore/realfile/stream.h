@@ -80,7 +80,6 @@ struct STREAMHEADERtag {
 
 extern "C" {
 void STREAM_setfilter(int handle, int index, int mask, int tag, int tap);
-void STREAM_destroy(int handle);
 void STREAM_setpriority(int handle, int priority, int greedyPriority);
 void STREAM_setgreedylevel(int handle, int level);
 void STREAM_setgreedystate(int handle, int greedy);

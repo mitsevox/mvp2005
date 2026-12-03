@@ -7,6 +7,16 @@
 extern SNDSTREAMSTATE lbl_8069CADC;
 extern int lbl_80625448;
 
+// Registered teardown hook for the live stream slots.
+extern int (*lbl_8069CA44)();
+
+namespace Snd {
+void StreamRemoveFaders(SNDSTREAMCHANNEL *stream);
+}
+
+int SNDSTRMI_numcreated();
+void SNDSTRMI_service();
+
 void SNDLINKI_remove(SNDLINKLIST *list, SNDLINKNODE *node);
 void SNDLINKI_push(SNDLINKLIST *list, SNDLINKNODE *node);
 

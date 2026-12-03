@@ -8,5 +8,6 @@ struct STREAMCHUNKHDR {
 };
 
 extern "C" void STREAM_release(int handle, STREAMCHUNKHDR* chunk);
+extern "C" void STREAM_destroy(int handle);
 
 #endif
