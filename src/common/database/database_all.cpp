@@ -9210,7 +9210,7 @@ extern "C" int fn_80353110(DatabaseNodeTreeOwner* owner, int key, int attachment
                            DatabaseTreeAttachmentPayload& output);
 extern const char lbl_805B4254[];
 
-// Claims the next available fixed attachment slot and resets its lookup state.
+// Scans the attachment pool once for a free slot, then resets the selected slot.
 extern "C" DatabaseTreeAttachment* ClaimDatabaseTreeAttachment()
 {
     unsigned int start = lbl_80619328;
