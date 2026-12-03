@@ -7,12 +7,6 @@
 static const float sBatRadiansToDegrees = 57.295776f;
 static const float sBatSpinDegreesPerFrame = 0.95492959f;
 
-// A sampled point of contact pairs its time fraction with its world position.
-struct BatContact {
-    float mTime;
-    COORD3 mPosition;
-};
-
 // Releases the local sample points, the two transformed sets and the contact buffer.
 cBatMotion::~cBatMotion()
 {

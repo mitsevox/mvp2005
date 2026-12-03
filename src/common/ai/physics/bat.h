@@ -5,7 +5,6 @@
 #include "common/ai/player/player.h"
 
 class cScene;
-struct BatContact;
 
 // One sampled pose of the bat. In progress: only the validity word is modeled.
 struct cBatPoseSample {
@@ -60,6 +59,12 @@ public:
     COORD3 mSpin;              // 0x3F0 rotation axis with angular speed as its length
     cBatPoseHistory mHistory;  // 0x3FC sampled bat pose history
     char mPad410[0x10];         // 0x410 unmodeled tail of the 0x420-byte actor
+};
+
+// A sampled point of contact pairs its time fraction with its world position.
+struct BatContact {
+    float mTime;
+    COORD3 mPosition;
 };
 
 // The moving pose used by the separate bat physics actor. In progress.
