@@ -3,6 +3,10 @@
 
 #ifdef __cplusplus
 extern "C" {
+#else
+/* The C allocation entry points call these SN C++ exports. */
+void *Alloc__3Vp6i(int size);
+void Free__3Vp6Pv(void *buffer);
 #endif
 
 void *duck_malloc(int size, int);

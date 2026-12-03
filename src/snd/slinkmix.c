@@ -1,5 +1,6 @@
 // Both SN maps place this mixer registration in slinkmix.o. The preceding split remains provisional.
 #include "snd/cmn/sndcmn.h"
+#include "snd/sndmixer.h"
 
 extern "C" {
 void MIX_create(MIXCREATEOPTS *options);
@@ -7,7 +8,6 @@ void MIX_destroy();
 void MIX_audioslice(void **outputs, int frames);
 void MIX_playinit(int, int, int, int, int, void *, int, int, int, int, int, int, int, int);
 void MIX_play(int voice);
-void MIX_stop(int voice);
 void MIX_setpitch(int voice, int pitch);
 }
 

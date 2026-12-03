@@ -7,7 +7,7 @@ typedef struct VOXBANKHDR {
     unsigned short subBank;
     unsigned char parameterWidth;
     unsigned char sampleCount;
-    unsigned char unk06; /* This byte's role is unresolved. */
+    unsigned char queueLength;
     unsigned char offsetScale;
     unsigned short endOffset;
     unsigned short sampleBound;

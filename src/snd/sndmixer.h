@@ -17,6 +17,9 @@ struct SNDMIXVOICE {
 };
 
 extern SNDMIXVOICE *lbl_806AA4B0;
+extern void (*lbl_806AA2D8)(int voice);
+
+extern "C" void MIX_stop(int voice);
 
 // In progress. Only the link used when releasing per-channel effects is represented.
 struct MIXFXNODE {
