@@ -7406,6 +7406,28 @@ void DatabaseLookupDescriptor::ClearRow(unsigned int)
 {
 }
 
+extern const char lbl_805B5784[];
+extern const char lbl_805B5790[];
+extern const char lbl_805B579C[];
+
+// Allocates missing members of the lookup descriptor.
+void DatabaseLookupDescriptor::CreateStorage()
+{
+    const unsigned int rowCapacity = 126;
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(rowCapacity, 0, 0, lbl_805B5748, 455);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseLookupMainRowIndex(lbl_805B5784, mState, rowCapacity);
+    if (!mIndexedRows)
+        mIndexedRows = new ((cMemHeap*)0) DatabaseIndexedRowStore(lbl_805B5790, mState, rowCapacity);
+    if (!mPairIndexes[0])
+        mPairIndexes[0] = new ((cMemHeap*)0) DatabaseLookupByteRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mPairIndexes[1])
+        mPairIndexes[1] = new ((cMemHeap*)0) DatabaseLookupByteRowIndex(lbl_805B579C, mState, rowCapacity);
+    if (!mTailIndex)
+        mTailIndex = new ((cMemHeap*)0) DatabaseLookupTailRowIndex(lbl_805B2CB0, mState, rowCapacity);
+}
+
 // Releases the indexed store and all of its backing indexes.
 void DatabaseLookupDescriptor::ReleaseStorage()
 {
@@ -7458,6 +7480,22 @@ void DatabaseLookupDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& t
     mPairIndexes[1]->Transfer(cursor, transfer);
     mPairIndexes[0]->Transfer(cursor, transfer);
     mTailIndex->Transfer(cursor, transfer);
+}
+
+// Swaps the paired lookup indexes and clears the rows in the new secondary slot.
+void DatabaseLookupDescriptor::PrepareSecondaryRows()
+{
+    char localName[16];
+    char* savedName = localName;
+    cDatabaseIndex* secondary = mPairIndexes[1];
+    cDatabaseIndex* primary = mPairIndexes[0];
+    mPairIndexes[0] = secondary;
+    mPairIndexes[1] = primary;
+    strcpy(savedName, secondary->GetSourceName());
+    strcpy(mPairIndexes[1]->GetSourceName(), savedName);
+    const char* emptySourceName = lbl_805B2CB0;
+    strcpy(mPairIndexes[0]->GetSourceName(), emptySourceName);
+    ClearSecondaryRows();
 }
 
 // Clears the second paired index without changing the other lookup stores.

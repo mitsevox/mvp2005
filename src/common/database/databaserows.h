@@ -3,6 +3,7 @@
 
 #include "realcore/realmath.h"
 
+class cHashTable;
 class DatabaseBufferTransfer;
 struct DatabasePayloadRow;
 
@@ -162,6 +163,7 @@ private:
 
 // In progress. The retained lookup uses the hash pointer at +0x04.
 struct DatabaseIndexedRowStore {
+    DatabaseIndexedRowStore(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseIndexedRowStore();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
