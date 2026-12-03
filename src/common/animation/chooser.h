@@ -24,7 +24,7 @@ class cAnimClip;
 // In progress: virtual slots 11..17 are unknown.
 class cAnimAsset : public cTunables {
 public:
-    cAnimAsset(unsigned int typeId);
+    cAnimAsset(unsigned int typeId) : cTunables(typeId) {}
 
     virtual void AssetSlot11();
     virtual void AssetSlot12();
@@ -218,6 +218,10 @@ public:
     void Resolve(const char* typeName);
     // The offset-th animation listed under key, else the default.
     cAnimAsset* Get(unsigned int key, int offset);
+    // Copies the records under this key, limited by a nonzero capacity.
+    int Collect(unsigned int key, cTunables** records, int capacity);
+    // Copies a separate list's mapping and default.
+    void CopyFrom(const cAnimPairList& input);
     // The offset-th unresolved name under key, else the default name hash.
     unsigned int GetNameHash(unsigned int key, int offset);
     // The number of entries; 0 with no map.
