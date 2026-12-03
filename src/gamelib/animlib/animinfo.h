@@ -4,7 +4,15 @@
 #include "common/parsable.h"
 #include "gamelib/tunables.h"
 
-struct cAnimationEventEntry;
+class cAnimationEvent;
+
+// A marker's two name hashes and the playback window associated with it.
+struct cAnimationEventEntry {
+    unsigned int mEventType;
+    unsigned int mName;
+    float mTime;
+    float mDuration;
+};
 
 // Event markers authored with an animation. In progress: the entry layout is held separately.
 class cAnimationEventList : public cParsable {
@@ -12,10 +20,26 @@ public:
     cAnimationEventList();
     virtual void Parse(const char* text, int size);
     virtual ~cAnimationEventList();
+    // Looks up the event class and name recorded at an index.
+    cAnimationEvent* GetEvent(int index);
+    // Returns the first event of this type or -1.
+    int FindEventType(unsigned int type);
 
 private:
     int mCount;
     cAnimationEventEntry* mEntries;
+};
+
+// Playback defaults shared by animation info and the active playback record. In progress.
+struct cAnimPlaybackSettings {
+    void Reset();
+    // Leaves the current settings in place when no source is supplied.
+    void CopyFrom(const cAnimPlaybackSettings* other);
+
+    float mDataRate;
+    char mLoop;
+    char mPad05[3]; // Padding or packed playback fields remain unresolved.
+    bool mMirror;
 };
 
 // The playback settings registered under the retail name "cAnimInfo". In progress.
@@ -33,10 +57,7 @@ public:
     static cAnimInfo* Find(unsigned int nameHash);
 
 private:
-    float mDataRate;
-    char mLoop;
-    char mPad09[3]; // Padding or playback fields between loop and mirror are not established.
-    bool mMirror;
+    cAnimPlaybackSettings mPlayback;
     cAnimationEventList mEvents;
 };
 
