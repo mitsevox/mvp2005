@@ -515,7 +515,7 @@ void cPlayer::Init()
     Unk8024CE90();
     cScene* scene = mScene;
     if (scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cSceneTeam* team = &scene->mUnk6F8->mTeams[mInt708];
+        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
         int int1A0 = team->mInt1A0;
         if (int1A0 != 0 && int1A0 == mInt704)
             Unk8024C220();
@@ -726,7 +726,7 @@ void cPlayer::RefreshRunRates()
 {
     cScene* scene = mScene;
     if (scene && scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cSceneTeam* team = &scene->mUnk6F8->mTeams[mInt708];
+        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
         if (mInt704 != team->mInt1A0)
             RefreshRunScale();
     }

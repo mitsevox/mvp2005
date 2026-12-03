@@ -149,7 +149,7 @@ void cScene::ResetRosterPlayerScale()
 // The roster count bounds the search for available players on this side.
 int cScene::GetRosterCount(int side)
 {
-    const cSceneTeam& team = mUnk6F8->mTeams[side];
+    const cSceneTeam& team = mUnk6F8->mRoster->mTeams[side];
     return team.mRosterCount;
 }
 

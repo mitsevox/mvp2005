@@ -52,8 +52,8 @@ public:
     bool Unk801DC658(COORD3* point, int);
 };
 
-// The 0xE64-byte records the scene's +0x6F8 object lists at its +0x14, one per team index (the
-// player's +0x708). In progress: every other member is unknown.
+// The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
+// In progress: only the members used by the scene, pitcher and umpire are modeled.
 struct cSceneTeam {
     char mPad0[0x10C];           // 0x000 layout unknown
     int mUnk10C;                 // 0x10C cleared by the umpire at the start of the pitch sequence
@@ -63,6 +63,23 @@ struct cSceneTeam {
     char mPad1A4[0x240];         // 0x1A4 layout unknown
     unsigned char mRosterCount; // 0x3E4 number of saved players on the roster
     char mPad3E5[0xA7F];         // 0x3E5 layout unknown
+};
+
+// In-progress game state introduced by the roster constructor and read by the live-play AI.
+struct cSceneRosterState {
+    char mPad0[1];               // 0x00 state before the out count is unmodeled
+    unsigned char mOuts;         // 0x01 outs in the current half-inning
+    char mPad2[6];               // 0x02 remaining count and state bytes are unmodeled
+    int mBattingSide;            // 0x08 selects side zero or one for the half-inning
+    char mPadC[0x30];            // 0x0C remaining state records are unmodeled
+};
+
+// The scene's two teams and shared game state, constructed in one allocation at setup.
+// In progress: the area after the game state is unmodeled.
+struct cSceneRoster {
+    cSceneTeam mTeams[2];       // 0x0000 one record per club
+    cSceneRosterState mState;   // 0x1CC8 state shared by both clubs
+    char mPad1D04[0xA0];        // 0x1D04 remaining roster data is unmodeled
 };
 
 // The scene's options. In progress: only the mode and game type read by AI are modeled.
@@ -79,7 +96,7 @@ struct SceneGameOptions {
 struct cSceneUnk6F8 {
     char mPad0[0x10];            // 0x000 layout before the options pointer is unmodeled
     SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
-    cSceneTeam* mTeams;          // 0x014 indexed by the player's +0x708
+    cSceneRoster* mRoster;      // 0x014 both teams and shared game state
 };
 
 // An entry in the scene's pool of balls, allocated together at scene setup.
