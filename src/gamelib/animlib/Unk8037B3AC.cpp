@@ -499,6 +499,36 @@ cTunables* cTunablesList::Find(unsigned int typeId, const char* name)
     return result;
 }
 
+// Searches the active tables in priority order when the key or its record is missing.
+int cTunablesList::FindValue(unsigned int nameHash)
+{
+    int value = 0;
+    if (mPrimary)
+        value = mPrimary->FindValue(nameHash);
+
+    if (value == -1) {
+        if (mSecondary)
+            value = mSecondary->FindValue(nameHash);
+    } else if (value == 0 && mSecondary) {
+        value = mSecondary->FindValue(nameHash);
+    }
+
+    if (value == -1) {
+        if (mFallback)
+            value = mFallback->FindValue(nameHash);
+    } else if (value == 0 && mFallback) {
+        value = mFallback->FindValue(nameHash);
+    }
+
+    if (value == -1) {
+        if (mDefault)
+            value = mDefault->FindValue(nameHash);
+    } else if (value == 0 && mDefault) {
+        value = mDefault->FindValue(nameHash);
+    }
+    return value;
+}
+
 // Looks up a named record after verifying that the requested class is registered.
 cTunables* cTunablesList::Table::Find(unsigned int typeId, unsigned int nameHash)
 {
