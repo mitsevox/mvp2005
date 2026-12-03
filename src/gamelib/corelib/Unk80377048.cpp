@@ -1,10 +1,12 @@
 // Allocation, string and quaternion helpers from the core library text span.
 #include "common/ai/player/player.h"
 #include "common/animation/sceneobject.h"
+#include "common/animation/chooser.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/heapregistry.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
+#include "math.h"
 #include "stdio.h"
 #include "stdlib.h"
 #include "string.h"
@@ -110,6 +112,31 @@ int cHeapRegistry::FindHeapSlot(cMemHeap* heap)
 unsigned int cHeapRegistry::GetPoolLimit(int)
 {
     return 0x2300;
+}
+
+// Stores the location supplied for this choice.
+void cChooseTarget::SetPosition(const COORD3& position)
+{
+    mPosition.x = position.x;
+    mPosition.y = position.y;
+    mPosition.z = position.z;
+}
+
+// Returns a three-component copy of the location.
+COORD3 cChooseTarget::GetPosition()
+{
+    COORD3 position;
+    position.x = mPosition.x;
+    position.y = mPosition.y;
+    position.z = mPosition.z;
+    return position;
+}
+
+// Reads the heading in radians from the first axis.
+float cChooseTarget::GetHeading()
+{
+    float heading = -atan2f(mXAxis.z, mXAxis.x);
+    return heading;
 }
 
 // The default diagnostic destination is standard output.
