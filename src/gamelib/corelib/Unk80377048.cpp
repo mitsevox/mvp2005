@@ -133,6 +133,24 @@ COORD3 cChooseTarget::GetPosition()
     return position;
 }
 
+extern const float lbl_80605708;
+
+// Rebuilds the three basis vectors for this heading in radians.
+void cChooseTarget::SetHeading(float heading)
+{
+    float sine = sinf(heading);
+    float cosine = cosf(heading);
+    mXAxis.x = cosine;
+    mXAxis.y = 0.0f;
+    mXAxis.z = -sine;
+    mYAxis.x = 0.0f;
+    mYAxis.y = lbl_80605708;
+    mYAxis.z = 0.0f;
+    mZAxis.x = sine;
+    mZAxis.y = 0.0f;
+    mZAxis.z = cosine;
+}
+
 // Reads the heading in radians from the first axis.
 float cChooseTarget::GetHeading()
 {
@@ -765,6 +783,21 @@ void SkipTextLine(const char** str, unsigned int* len)
     }
 }
 
+// Returns the angle in radians, or zero for very short vectors or nearly equal directions.
+float AngleBetweenVectors(const COORD3& first, const COORD3& second)
+{
+    float firstLength = v3length(&first);
+    float secondLength = v3length(&second);
+    if (firstLength <= 0.000001f || secondLength <= 0.000001f)
+        return 0.0f;
+
+    float cosine = (first.x * second.x + first.y * second.y + first.z * second.z) /
+                   (firstLength * secondLength);
+    if (cosine > 0.9999 && cosine < 1.0001)
+        return 0.0f;
+    return acosf(cosine);
+}
+
 // The default quaternion is the all-zero value used for an unset rotation.
 cQuat::cQuat()
 {
@@ -826,6 +859,22 @@ float QuaternionRoll(const cQuat& rotation)
     float zz = rotation.z * rotation.z;
     float angle = atan2f(xx + yy - zz - ww, 2.0f * (rotation.y * rotation.z + rotation.x * rotation.w));
     return angle;
+}
+
+extern const float lbl_806056B8;
+
+// Converts the quaternion to the animation library's three angles in radians.
+COORD3 QuaternionToAngles(const cQuat& rotation)
+{
+    COORD3 angles;
+    float ww = rotation.w * rotation.w;
+    float xx = rotation.x * rotation.x;
+    float yy = rotation.y * rotation.y;
+    float zz = rotation.z * rotation.z;
+    angles.x = atan2f(2.0f * (rotation.x * rotation.y + rotation.z * rotation.w), xx - yy - zz + ww);
+    angles.y = atan2f(2.0f * (rotation.y * rotation.z + rotation.x * rotation.w), -xx - yy + zz + ww);
+    angles.z = asinf((rotation.x * rotation.z - rotation.y * rotation.w) * lbl_806056B8);
+    return angles;
 }
 
 // Releases the owned array.
