@@ -9921,7 +9921,7 @@ int cDatabaseTableManager::FindStoredSelectionSlot(int row) const
     return 5;
 }
 
-// Checks the first word in the first link list for the requested value.
+// Searches the first word of each occupied entry in the first link list.
 int cDatabaseTableManager::HasFirstLinkListWord(unsigned int word) const
 {
     return HasDatabaseFirstLinkListFirstWord(mLinkRows, word);
