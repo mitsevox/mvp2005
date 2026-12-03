@@ -24,12 +24,12 @@ private:
     char mPad14[0x14]; // Remaining native target state initialized and released by the retained helpers.
 };
 
-// In progress. The device holds a default view and the embedded texture target.
+// Holds the default view and the device's three framebuffer targets.
 struct RenderDeviceTargets
 {
     char mPad00[0x0C]; // The device, render context, and the unresolved word before the default view.
     cRenderView* mpDefaultView;
-    RenderTargetBuffers mTextureTarget;
+    RenderTargetBuffers mTextureTargets[3];
 };
 
 // In progress. Stores render dimensions, target resources and aspect controls.

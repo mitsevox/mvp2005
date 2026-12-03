@@ -1291,8 +1291,7 @@ RenderModelSnapshot ResourceModelBanks::CopySecond(int index) const
 }
 
 // Reserves one visibility flag per model group, initially visible.
-extern "C" void AllocateResourceModelVisibility(void*, const EAGL::Model* model,
-                                                  ResourceModelVisibility* visibility)
+void ResourceTagStore::AllocateModelVisibility(const EAGL::Model* model, ResourceModelVisibility* visibility)
 {
     int count = model->GetGroupCount();
     if (count)

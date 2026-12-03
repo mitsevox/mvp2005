@@ -281,10 +281,10 @@ void RenderTargetBuffers::CaptureFramebuffer()
     fn_803123E0(this, mpCaptureTexture);
 }
 
-// Releases the embedded texture target during graphics teardown.
+// Releases the first framebuffer target during graphics teardown.
 void cRenderManager::ReleaseTextureTarget()
 {
-    fn_8031228C(&mpTargets->mTextureTarget);
+    fn_8031228C(&mpTargets->mTextureTargets[0]);
 }
 
 // The default view owns the viewport used when no separate view is selected.
