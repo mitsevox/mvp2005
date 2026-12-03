@@ -103,7 +103,7 @@ bool cDefSubstitutionMgr::CheckFirstPitcherReplacement(cPlayer* pitcher) {
     return fn_801AD470(this, pitcher, 0);
 }
 
-// Checks the pitcher again when the first attempt did not yield a replacement.
+// Checks the second criterion when no pitcher replacement has been selected.
 bool cDefSubstitutionMgr::CheckSecondPitcherReplacement(cPlayer* pitcher) {
     return fn_801AD900(this, pitcher, 1);
 }
