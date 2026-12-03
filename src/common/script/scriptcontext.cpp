@@ -383,6 +383,15 @@ void cScriptPlayback::LoadScriptResourceTable(const char* name)
 extern "C" void fn_8016B2F0(cScriptPlayback* playback);
 extern "C" bool fn_8016C39C(cScriptPlayback* playback);
 
+// Pending handles belong to the previous queue and are cleared before it can be reused.
+void cScriptPlayback::ClearQueuedHandles()
+{
+    for (int index = 0; index < 6; ++index) {
+        mQueuedHandles[index] = 0;
+    }
+    mQueuedCount = 0;
+}
+
 // Advances playback and refreshes the activity used by the scene's cue checks.
 void cScriptPlayback::UpdatePlayback()
 {

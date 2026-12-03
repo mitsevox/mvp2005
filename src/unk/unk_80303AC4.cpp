@@ -461,6 +461,12 @@ void cRenderClientPool::ClearPrimaryQueues()
     mTextCount = 0;
 }
 
+// A subsequent reset preserves the primary queues while this flag is set.
+void cRenderClientPool::SetKeepPrimary(int keep)
+{
+    mKeepPrimary = keep;
+}
+
 // Discards submissions from the alternate draw queue.
 void cRenderClientPool::ClearAlternateQueue()
 {
