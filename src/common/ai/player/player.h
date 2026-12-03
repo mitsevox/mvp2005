@@ -186,8 +186,14 @@ struct cPlayerAnim {
 // in this tree yet).
 class cScene;
 class cCatchGoal;
-class cPlayerInjuryTuning;
 class cPlayerUnk658;
+
+// Shared injury settings. The retail record contains just the virtual table pointer.
+class cPlayerInjuryTuning {
+public:
+    cPlayerInjuryTuning();
+    virtual ~cPlayerInjuryTuning();
+};
 
 // The shared model-scale settings. In progress: instance fields are unknown.
 class cPlayerModelScaleTuning {
@@ -367,6 +373,7 @@ public:
     float Unk802503B0(float distance, float value);
     float Unk802503E8(float, float, float);
     void SetUnk9C(int value);
+    void NotifyFieldingEvent();
 
     float mFloat5C;         // 0x5C unknown use: 0 after Reset
     float mFloat60;         // 0x60 unknown use: 0 after Reset
@@ -878,6 +885,8 @@ public:
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
+    float GetThrowRatingScale();
+    int GetThrowRatingBand(float rating);
     bool Unk8024E194(int);
     bool Unk8024E1B8(int);
     // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the

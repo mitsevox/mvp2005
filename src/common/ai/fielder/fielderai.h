@@ -41,6 +41,10 @@ public:
     void RefreshFielder(cPlayer* player);
     void RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int);
     void OnFielderRosterChange(cPlayer*, cPlayer*);
+    COORD3 GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team, int context);
+    float EstimateBallControlTime(COORD3* position);
+    void GetPredictedBallControl(COORD3* position, float* time, int option);
+    bool IsBallControlImminent();
     void ClearAssignmentsWithoutController();
     void ResetInactiveFieldingState();
     cPlayer* GetSelectedFielder();

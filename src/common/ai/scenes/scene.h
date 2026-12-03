@@ -8,6 +8,7 @@
 
 #include "realcore/realmath.h"
 #include "common/ai/general/aibase.h"
+#include "common/ai/general/aimanager.h"
 
 // The ballpark's collision geometry as the AI sees it. The class and member names are ours.
 // In progress: only the ray test fielder code calls is declared.
@@ -113,7 +114,8 @@ public:
 
     cScene* mScene;             // 0x004 the scene that owns this manager
     cAIManagerUnk8 mUnk8;        // 0x008 event state
-    char mPad24[0x380];          // 0x024 layout unknown
+    char mPad24[0x204];          // 0x024 layout before the injury state is unmodeled
+    cAIInjuryState mInjuryState; // 0x228 tracks eligibility and counts by injury event
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     cBullpenAI* mBullpenAI;      // 0x3A8 the bullpen role
     char mPad3AC[4];            // 0x3AC other AI role not modeled here
