@@ -405,6 +405,15 @@ public:
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
     unsigned short mNumBoneOffsets;
+    struct ChannelParameters {
+        float mBase[3];
+        float mRange[3];
+        unsigned short mBias[3];
+        unsigned short mDelta[3];
+    };
+
+    char mPad10[4]; // Unmodeled map metadata before the packed channel records.
+    ChannelParameters mChannelParameters[1];
 };
 
 // Sparse frame index data for playback timing. In progress.
@@ -414,6 +423,15 @@ public:
     const unsigned short* mFrameNumbers;
     unsigned short mNumFrames;
     unsigned short mNumBoneOffsets;
+    struct ChannelParameters {
+        float mBase;
+        float mRange;
+        unsigned short mBias;
+        unsigned short mDelta;
+    };
+
+    char mPad10[4]; // Unmodeled map metadata before the packed channel records.
+    ChannelParameters mChannelParameters[1];
 };
 
 // Encoded channel metadata. In progress: sampling uses the leading channel count.
@@ -486,6 +504,14 @@ public:
     virtual bool EvalVel2D(float time, float* velocity);
 
 private:
+    struct DecodeParameters {
+        float mBase[3];
+        float mAbsoluteStep[3];
+        float mBias[3];
+        float mDeltaStep[3];
+    };
+
+    void InitBuffersAsRequired();
     int mCachedFrame;
     void* mSampleBuffer;
     void* mCurrentSamples;
@@ -493,7 +519,7 @@ private:
     void* mNextSampleBuffer;
     void* mNextSamples;
     char mPad28[4]; // Playback state outside construction and destruction.
-    void* mDecodeTable;
+    DecodeParameters* mDecodeTable;
 };
 
 // In progress. Shared prefix of the quaternion delta player.
@@ -541,6 +567,14 @@ public:
     virtual bool EvalVel2D(float time, float* velocity);
 
 private:
+    struct DecodeParameters {
+        float mBase;
+        float mAbsoluteStep;
+        float mBias;
+        float mDeltaStep;
+    };
+
+    void InitBuffersAsRequired();
     int mCachedFrame;
     void* mSampleBuffer;
     void* mCurrentSamples;
@@ -548,7 +582,7 @@ private:
     void* mNextSampleBuffer;
     void* mNextSamples;
     char mPad28[4]; // Playback state outside construction and destruction.
-    void* mDecodeTable;
+    DecodeParameters* mDecodeTable;
 };
 
 // In progress. Shared prefix of the single-quaternion delta player.
@@ -609,6 +643,7 @@ public:
 class FnKeyQuatChan : public FnKeyDeltaChan {
 public:
     virtual ~FnKeyQuatChan();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual void Eval(float previousTime, float time, float* values);
 };
 
@@ -635,8 +670,16 @@ private:
 class FnDeltaLerpChan : public FnDeltaChan {
 public:
     virtual ~FnDeltaLerpChan();
+    virtual bool Unk5C(float time, float* values);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual bool EvalVel2D(float time, float* velocity);
+};
+
+// In progress. Quaternion playback shares the mapped delta player prefix.
+class FnDeltaQuatChan : public FnDeltaChan {
+public:
+    virtual ~FnDeltaQuatChan();
+    virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
 };
 
 // In progress. Shared prefix of the run-cycle blender.
