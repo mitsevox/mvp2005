@@ -1427,4 +1427,12 @@ void FnKeyDeltaChan::SetAnimMemoryMap(AnimMemoryMap* map) {
     mCachedFrame = -1;
 }
 
+// The keyed channel includes the last indexed frame in its duration.
+bool FnKeyDeltaChan::GetLength(float& length) const {
+    const KeyDeltaMap* channel = (const KeyDeltaMap*)mMap;
+    int frames = channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = frames;
+    return true;
+}
+
 } // namespace EAGLAnim
