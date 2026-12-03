@@ -1,12 +1,11 @@
 // Both SN maps place the GameCube sound driver in snddrv.o.
 // Its retail edges remain provisional beside 0x803AE124 and 0x803B1320.
+#include "realcore/realsystem/osmutex.h"
 #include "snd/cmn/sndarammem.h"
 #include "snd/cmn/sndcmn.h"
 #include "snd/cmn/snddrv.h"
 
 #include <string.h>
-
-struct OSMutex;
 
 struct MIXCREATEOPTS {
     int rate;
@@ -18,9 +17,6 @@ struct MIXCREATEOPTS {
 
 extern "C" {
 void DCFlushRange(void *address, unsigned long size);
-void OSInitMutex(OSMutex *mutex);
-void OSLockMutex(OSMutex *mutex);
-void OSUnlockMutex(OSMutex *mutex);
 unsigned long ARGetBaseAddress(void);
 void ARQPostRequest(ARQRequest *request, unsigned long owner, unsigned long type,
                     unsigned long priority, unsigned long source, unsigned long destination,

@@ -4,6 +4,9 @@
 
 #include <string.h>
 
+#include "realcore/realsystem/osmutex.h"
+
+extern OSMutex lbl_806AA8A4;
 extern Csis::RegistryLink* lbl_806AA89C;
 extern EA::Allocator::IAllocator* lbl_806AA8A0;
 extern int lbl_80626DC0;
@@ -203,10 +206,33 @@ Result System::GetAllocator(EA::Allocator::IAllocator** ppAllocator)
     return RESULT_OK;
 }
 
+// Starts an empty interface registry and initializes its mutex.
+Result System::Init()
+{
+    OSInitMutex(&lbl_806AA8A4);
+    lbl_806AA89C = 0;
+    lbl_80626DC0 = 1;
+    return RESULT_OK;
+}
+
 // Clears the system's initialized state.
 Result System::Restore()
 {
     lbl_80626DC0 = 0;
+    return RESULT_OK;
+}
+
+// Takes the registry mutex before touching published interfaces or callbacks.
+Result System::Lock()
+{
+    OSLockMutex(&lbl_806AA8A4);
+    return RESULT_OK;
+}
+
+// Releases the registry mutex after updating or dispatching an interface.
+Result System::Unlock()
+{
+    OSUnlockMutex(&lbl_806AA8A4);
     return RESULT_OK;
 }
 
@@ -221,19 +247,22 @@ Result System::Subscribe(void* pInterface)
 
     for (int i = 0; i < pRegistry->numFunctions; ++i) {
         pRegistry->pFunctions[i].name.pString = pBlob + pRegistry->pFunctions[i].name.offset;
-        if (++lbl_80626DC4 & 0x8000)
+        ++lbl_80626DC4;
+        if (lbl_80626DC4 >= 0x8000)
             lbl_80626DC4 = 1;
         pRegistry->pFunctions[i].key.parts.generation = lbl_80626DC4;
     }
     for (int i = 0; i < pRegistry->numClasses; ++i) {
         pRegistry->pClasses[i].name.pString = pBlob + pRegistry->pClasses[i].name.offset;
-        if (++lbl_80626DC4 & 0x8000)
+        ++lbl_80626DC4;
+        if (lbl_80626DC4 >= 0x8000)
             lbl_80626DC4 = 1;
         pRegistry->pClasses[i].key.parts.generation = lbl_80626DC4;
     }
     for (int i = 0; i < pRegistry->numVariables; ++i) {
         pRegistry->pVariables[i].name.pString = pBlob + pRegistry->pVariables[i].name.offset;
-        if (++lbl_80626DC4 & 0x8000)
+        ++lbl_80626DC4;
+        if (lbl_80626DC4 >= 0x8000)
             lbl_80626DC4 = 1;
         pRegistry->pVariables[i].key.parts.generation = lbl_80626DC4;
     }

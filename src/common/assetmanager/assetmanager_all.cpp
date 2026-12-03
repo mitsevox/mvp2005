@@ -926,7 +926,7 @@ extern "C" void SetResourceArchiveCacheStamp(ResourceArchiveCache* cache, int st
     cache->stamp = stamp;
 }
 
-extern "C" void fn_802BA310(ResourceArchiveCache* cache, const char* name);
+extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const char* name);
 
 // Prepares an entry only when it is absent from the resource name index.
 void cAssetManager::PrimeArchiveRecord(const char* name, int load)
@@ -935,7 +935,7 @@ void cAssetManager::PrimeArchiveRecord(const char* name, int load)
     int value;
     unsigned int key = HashString(name, 0);
     if (!mResourceIndex.FindValues(index, value, key) && load)
-        fn_802BA310(&mArchiveCache, name);
+        PrimeResourceArchiveRecord(&mArchiveCache, name);
 }
 
 // Allocates the backing buffers for the archive's reusable load groups.
@@ -1075,6 +1075,33 @@ extern "C" void CopyArchiveEntryNames(ResourceArchiveRecord* record, SHAPEFILE* 
             } while (--remaining != 0);
         }
         record->count = count;
+    }
+}
+
+// Keeps both companion buffers in a vacant archive cache record.
+extern "C" void PrimeResourceArchiveRecord(ResourceArchiveCache* cache, const char* name)
+{
+    ResourceArchiveRecord* record = FindFreeArchiveRecord(cache);
+    if (record) {
+        int dataSize = 0;
+        char* data = (char*)fn_802B9300(name, 0x500, 14, &dataSize);
+        dataSize = (dataSize + 31) & ~31;
+        char* directory = new (reinterpret_cast<cMemHeap*>(0x500)) char[unpacksize(data)];
+        unpack(data, directory);
+        CopyArchiveEntryNames(record, reinterpret_cast<SHAPEFILE*>(directory));
+        delete[] directory;
+
+        char path[1024] = "";
+        strncpy(path, name, sizeof(path));
+        path[0] = 'a';
+        path[sizeof(path) - 1] = '\0';
+        int bufferSize = 0;
+        void* buffer = fn_802B9300(path, 0x100, 13, &bufferSize);
+        bufferSize = (bufferSize + 31) & ~31;
+        CopyArchiveRecordStorage(cache, record, data, dataSize, buffer, bufferSize);
+        ReleaseResourceArchiveBuffer(buffer, 13);
+        strcpy(record->path, name);
+        delete[] data;
     }
 }
 
