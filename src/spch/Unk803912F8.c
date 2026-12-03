@@ -1,4 +1,5 @@
 #include "spchsamp.h"
+#include <stddef.h>
 
 /* Begin speech initialization with an empty bank table and handle sequence. */
 void iSPCH_InitBankTable(void) {
@@ -76,4 +77,49 @@ int iSPCH_TestSubBankBounds(int bank, unsigned int sample) {
         }
     }
     return inBounds;
+}
+
+/* Keep the most recent samples in the bank's bounded history queue. */
+void iSPCHBank_AddToQueue(VOXBANKHDR *header, int sample) {
+    if (header->queueLength) {
+        int fieldCount = header->parameterWidth & 0x7F;
+        int sampleCount = header->sampleCount;
+        int recordBytes = sampleCount * (fieldCount + 2);
+        unsigned char *queue = (unsigned char *)header
+            + ((offsetof(VOXBANKHDR, records) + recordBytes + 3) & ~3)
+            + 4 * fieldCount;
+        int skip = 0;
+        unsigned char position;
+        unsigned char *entries;
+        if (header->parameterWidth & 0x80) {
+            skip = (sampleCount + 7) / 8 + 1;
+        }
+        position = queue[skip];
+        entries = queue + skip;
+        if (position < header->queueLength) {
+            entries[position + 1] = sample;
+        }
+        position++;
+        if (position >= header->queueLength) {
+            position = 0;
+        }
+        queue[skip] = position;
+    }
+}
+
+/* Clear sample eligibility while preserving the cycle-group count. */
+void iSPCH_ClearCycleBits(VOXBANKHDR *header) {
+    int fieldCount = header->parameterWidth & 0x7F;
+    int sampleCount = header->sampleCount;
+    int recordBytes = sampleCount * (fieldCount + 2);
+    unsigned char *cycles = (unsigned char *)header
+        + ((offsetof(VOXBANKHDR, records) + recordBytes + 3) & ~3)
+        + 4 * fieldCount;
+    if (cycles[0]) {
+        int byteCount = (sampleCount + 7) / 8;
+        int index;
+        for (index = 1; index <= byteCount; index++) {
+            cycles[index] = 0;
+        }
+    }
 }

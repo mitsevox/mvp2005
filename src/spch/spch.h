@@ -116,6 +116,8 @@ extern unsigned int lbl_8069B9B4;
 void *iSPCH_MemAlloc(unsigned int size);
 void iSPCH_MemFree(void *memory);
 void iSPCH_EACseedrandom(unsigned int seed);
+void iSPCH_ResetBankTable(void);
+void iSPCH_InitEventDat(void);
 
 /* The packed encoding selector occupies one signed argument word. */
 typedef int CompressionType;

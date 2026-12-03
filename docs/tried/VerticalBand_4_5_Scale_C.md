@@ -8,4 +8,4 @@ Retail GV4E69-rev0, 0x803A01D4. The trials used the configured VP6 ProDG 3.9.3 `
 | Address each sample using its row number times the pitch | 42/45 normalized instructions. The first two samples and their weighted products use a different schedule and registers. |
 | Read row 1 before row 0 in the indexed form | 42/45. The compiler retains the same first-sample schedule. |
 
-The indexed form uses the same row expressions as the other vertical scalers. Objdiff scores the function at 90.4%.
+The indexed form with a separate fifth local scores 90.4% in objdiff. Staging the first sample's weight or reading that sample directly in the interpolation still matches 42/45 instructions. As in the 3:5 scaler, reusing the consumed first-row sample for the next band's first pixel matches all 45 instructions.

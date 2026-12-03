@@ -75,7 +75,7 @@ void HorizontalLine_3_5_Scale_C(const unsigned char *source, unsigned int width,
 void VerticalBand_4_5_Scale_C(unsigned char *band, unsigned int pitch, unsigned int width)
 {
     unsigned int i;
-    unsigned int a, b, c, d, e;
+    unsigned int a, b, c, d;
     for (i = 0; i < width; ++i) {
         a = band[0];
         b = band[pitch];
@@ -84,8 +84,8 @@ void VerticalBand_4_5_Scale_C(unsigned char *band, unsigned int pitch, unsigned 
         d = band[3 * pitch];
         band[2 * pitch] = INTERPOLATE(b, c, 102, 154);
         band[3 * pitch] = INTERPOLATE(c, d, 154, 102);
-        e = band[5 * pitch];
-        band[4 * pitch] = INTERPOLATE(d, e, 205, 51);
+        a = band[5 * pitch];
+        band[4 * pitch] = INTERPOLATE(d, a, 205, 51);
         ++band;
     }
 }
@@ -112,7 +112,7 @@ void LastVerticalBand_4_5_Scale_C(unsigned char *band, unsigned int pitch, unsig
 void VerticalBand_3_5_Scale_C(unsigned char *band, unsigned int pitch, unsigned int width)
 {
     unsigned int i;
-    unsigned int a, b, c, d;
+    unsigned int a, b, c;
     for (i = 0; i < width; ++i) {
         a = band[0];
         b = band[pitch];
@@ -120,8 +120,8 @@ void VerticalBand_3_5_Scale_C(unsigned char *band, unsigned int pitch, unsigned 
         c = band[2 * pitch];
         band[2 * pitch] = INTERPOLATE(b, c, 205, 51);
         band[3 * pitch] = INTERPOLATE(b, c, 51, 205);
-        d = band[5 * pitch];
-        band[4 * pitch] = INTERPOLATE(c, d, 154, 102);
+        a = band[5 * pitch];
+        band[4 * pitch] = INTERPOLATE(c, a, 154, 102);
         ++band;
     }
 }
