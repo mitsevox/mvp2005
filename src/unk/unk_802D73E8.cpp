@@ -9,6 +9,7 @@
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/synctask.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 extern cPadInputManager* lbl_8061EDF8;
@@ -301,9 +302,22 @@ int cPadInputManager::QueryStatus(int*) {
 }
 
 extern "C" int fn_802DCB5C(cPadRecord* record);
-extern "C" int fn_802DCCCC(HANDLE_def* handle, int* offset, int* value);
 extern "C" void fn_802DCEC4(cPadRecord* record, int frame);
 extern "C" void fn_802DD0BC(cPadRecord* record, int frame);
+
+// A recorded decimal field ends with a space or newline within its read window.
+int ReadPadRecordingInteger(HANDLE_def* handle, int* offset, int* value)
+{
+    char token[20];
+    FILESYS_readsync(handle, *offset, token, sizeof(token), 100);
+    int size;
+    for (size = 0; token[size] != '\n' && token[size] != ' '; size++) {
+    }
+    token[size] = '\0';
+    *offset = *offset + size + 1;
+    *value = atoi(token);
+    return 1;
+}
 
 // Reset sampled edges, repeats and counters before a new input stream.
 void cPadInput::ClearSampleState() {
@@ -438,17 +452,17 @@ int cPadRecord::ReadFile(const char* path) {
     if (handle) {
         int offset = 0;
         int changeCount;
-        fn_802DCCCC(handle, &offset, &changeCount);
+        ReadPadRecordingInteger(handle, &offset, &changeCount);
         mChangeCount = changeCount;
         for (int i = 0; i < mChangeCount; ++i) {
             int frame;
             int channel;
             int sample;
             PadRecordTime time;
-            fn_802DCCCC(handle, &offset, &frame);
-            fn_802DCCCC(handle, &offset, &channel);
-            fn_802DCCCC(handle, &offset, &sample);
-            fn_802DCCCC(handle, &offset, &time.word);
+            ReadPadRecordingInteger(handle, &offset, &frame);
+            ReadPadRecordingInteger(handle, &offset, &channel);
+            ReadPadRecordingInteger(handle, &offset, &sample);
+            ReadPadRecordingInteger(handle, &offset, &time.word);
             mChanges[i].mFrame = frame;
             mChanges[i].mChannel = channel;
             mChanges[i].mValue = sample;
@@ -485,4 +499,19 @@ void cPadInput::FinishHardwareSample() {
 // The default connection check reports the hardware pad's current state.
 int cPadInput::CheckConnection() {
     return IsConnected();
+}
+
+// Reduces the directed difference to the nearest equivalent angle.
+inline float WrapPadAngleDifference(float to, float from)
+{
+    float difference = to - from;
+    difference -= (float)floor(difference * (float)(1.0 / (2.0 * M_PI)) + 0.5f) * (float)(2.0 * M_PI);
+    return difference;
+}
+
+// Tests whether the headings are separated by less than one eighth of a turn.
+bool IsPadAngleWithinEighthTurn(float from, float to)
+{
+    float difference = WrapPadAngleDifference(to, from);
+    return fabsf(difference) < M_PI / 4.0f;
 }
