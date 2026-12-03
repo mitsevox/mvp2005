@@ -4,6 +4,7 @@
 #include "common/ai/general/aibase.h"
 
 class cAIManager;
+class cPlayer;
 class cScene;
 
 // The scene and manager shared by team AI roles. Layout follows the constructor and vtable at
@@ -14,6 +15,9 @@ public:
     virtual ~cTeamAI();
 
 protected:
+    // Gets the other team's batter. Selector 2 always gets the live batter.
+    cPlayer* GetOpposingBatter(int side);
+
     cAIManager* mManager;  // 0x04 the AI manager coordinating the teams
     cScene* mScene;        // 0x08 the scene supplying players and game state
 };

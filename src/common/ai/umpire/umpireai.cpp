@@ -11,6 +11,7 @@
 extern int gUmpireCall33Pending;
 extern int gUmpireCall34Pending;
 extern float gUmpireBallCallDelay;
+extern const char* gBlownCallTunablesClassName;
 extern unsigned int lbl_8068BF04;
 
 // Tests whether the ball lies on the foul side of either line from home plate.
@@ -96,6 +97,30 @@ void cUmpireAI::ResetForGame() {
     Reset();
 }
 
+// Clears the per-team marker before the umpire advances the pitch sequence.
+void cUmpireAI::ClearTeamPitchFlags() {
+    mScene->mUnk6F8->mTeams[0].mUnk10C = 0;
+    mScene->mUnk6F8->mTeams[1].mUnk10C = 0;
+}
+
+// Makes the current ball live and selects the umpire's state-four handling.
+void cUmpireAI::UseLiveBallStateFour() {
+    ClearTeamPitchFlags();
+    mDecision->UseLiveBallRuling(mScene->mBall);
+    mDecision->mRulingState = 4;
+}
+
+// Starts the pitch sequence without an end code and cues the plate umpire.
+void cUmpireAI::StartWindup() {
+    ClearTeamPitchFlags();
+    cUmpireDecision* decision = mDecision;
+    decision->mDecisionPhase = 1;
+    decision->mPlayEndCode = 6;
+    cUmpire* umpire = mScene->GetUmpire(0);
+    if (umpire)
+        umpire->StartPitchSignal();
+}
+
 // Keeps track of a pitch that hit the ground along its flight path.
 void cUmpireAI::OnPitchBounce() {
     mDecision->mPitchBounced = 1;
@@ -116,6 +141,41 @@ void cUmpireAI::SetPlayEndCode(int code) {
     cUmpireDecision* decision = mDecision;
     decision->mDecisionPhase = 2;
     decision->mPlayEndCode = code;
+}
+
+// Lets the active umpire actors follow the flight of the batted ball between calls.
+void cUmpireAI::UpdateBattedBallTracking() {
+    if (mScene->mMode == 0) {
+        for (int index = 0; index < 4; ++index) {
+            cUmpire* umpire = mScene->GetUmpire(index);
+            if (umpire)
+                umpire->TrackBattedBall();
+        }
+    }
+}
+
+// Only field umpires reposition for the next predicted event along the ball's path.
+void cUmpireAI::UpdateFieldUmpires() {
+    if (mScene->mMode == 0) {
+        for (int index = 0; index < 4; ++index) {
+            if (index != 0) {
+                cUmpire* umpire = mScene->GetUmpire(index);
+                if (umpire)
+                    umpire->TrackFieldUmpireBall();
+            }
+        }
+    }
+}
+
+// Updates each umpire's position relative to the players and ball in live play.
+void cUmpireAI::UpdateLivePlayTracking() {
+    if (mScene->mMode == 0) {
+        for (int index = 0; index < 4; ++index) {
+            cUmpire* umpire = mScene->GetUmpire(index);
+            if (umpire)
+                umpire->TrackLivePlayActors();
+        }
+    }
 }
 
 // The end of tracked play releases the plate umpire in the main game scene.
@@ -241,6 +301,12 @@ void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
         call.mCallCode = callCode;
         call.mTime = time;
     }
+}
+
+// Ends the play immediately when the umpire rules the ball dead.
+void cUmpireDecision::RuleDeadBall() {
+    mBallRuling = 1;
+    mScene->mUnk700->EndPlay(5);
 }
 
 // Uses the ball's current ground-plane position when deciding whether it is still fair.
@@ -394,6 +460,9 @@ cUmpire* cUmpireSignals::FindNearestUmpire(COORD3 position) {
     return mScene->GetUmpire(nearest);
 }
 
+// Selects the tuning type used for the probabilities of missed base calls.
+cBlownCallTunables::cBlownCallTunables() : cTunables(0xD1E132A4) {}
+
 // Registers the timing window and the separate chances of missing each kind of call.
 void cBlownCallTunables::Register() {
     SetTag("bct");
@@ -412,6 +481,11 @@ cBlownCallTunables* GetBlownCallTunables() {
     return (cBlownCallTunables*)cTunablesList::Get()->Find(0xD1E132A4, lbl_8068BF04, 0);
 }
 
+// Supplies another blown-call tuning record from the main game heap.
+cTunables* cBlownCallTunables::Create() {
+    return new (gMainHeap) cBlownCallTunables;
+}
+
 // Other base indices have no probability of a missed call.
 float cBlownCallTunables::GetBaseProbability(int base) {
     switch (base) {
@@ -427,3 +501,16 @@ float cBlownCallTunables::GetBaseProbability(int base) {
         return 0.0f;
     }
 }
+
+// Returns the registered text name for this tuning type.
+const char* cBlownCallTunables::GetName() {
+    return gBlownCallTunablesClassName;
+}
+
+// Returns the type identifier used to look up the blown-call settings.
+unsigned int cBlownCallTunables::GetTypeId() {
+    return 0xD1E132A4;
+}
+
+// The optional tuning hook leaves the saved probabilities alone.
+void cBlownCallTunables::Slot8() {}

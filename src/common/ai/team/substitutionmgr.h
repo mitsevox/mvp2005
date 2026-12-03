@@ -22,6 +22,7 @@ public:
 protected:
     virtual void ResetLineupChanges();
     void ClearLineupChanges();
+    int ApplySubstitution(cPlayer* outgoing, cPlayer* incoming);
 
     int mUnkC;   // 0x0C cleared with the lineup changes
     int mUnk10;  // 0x10 cleared with the lineup changes

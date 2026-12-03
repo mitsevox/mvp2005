@@ -64,6 +64,12 @@ private:
     void ApplyStandardAlignments();
     void SetDefaultAlignments(int allTeams);
     int GetMiddleCoverageFielder();
+    int CalculateOutfieldDepth();
+    int IsBatterAdjustmentHigh();
+    int IsBatterAdjustmentLow();
+    int ShouldUseExtremeShift();
+    int ShouldUseSprayAlignment();
+    int ShouldUsePullHitterAlignment();
     void DetectAlignmentChanges();
     void ClearBaseCoverageJobs();
     void ResetCoverageOverride();

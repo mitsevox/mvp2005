@@ -61,13 +61,22 @@ public:
     char mPad410[0x10];         // 0x410 unmodeled tail of the 0x420-byte actor
 };
 
+// A sampled bat contact. The swept-contact writer at 0x80197D24 and the sort at
+// 0x80197DEC establish the fraction, position and 0x10-byte record size.
+struct BatContact {
+    float mTime;
+    COORD3 mPosition;
+};
+
 // The moving pose used by the separate bat physics actor. In progress.
 struct cBatMotionPose {
     COORD3 mPosition;          // 0x00 location of the bat pose
-    char mPad0C[0x30];          // 0x0C unmodeled pose fields before the rotation axis
+    COORD3 mVelocity;          // 0x0C translation per unit of integration time
+    char mPad18[0x24];         // 0x18 unmodeled pose fields before the rotation axis
     COORD3 mAxis;              // 0x3C rotation axis
     float mAngle;              // 0x48 rotation in radians
-    char mPad4C[0x10];          // 0x4C unmodeled tail of the moving pose
+    float mAngularVelocity;    // 0x4C rotation in radians per unit of integration time
+    char mPad50[0xC];          // 0x50 unmodeled tail of the moving pose
 };
 
 // Point transform and integration state for the separate bat physics actor. In progress.
@@ -75,11 +84,14 @@ class cBatMotion {
 public:
     virtual ~cBatMotion();
     void Update();
+    void AdvancePose(cBatMotionPose* pose, float time);
     void TransformPosePoints(const cBatMotionPose* pose, COORD3* results);
 
     cBatMotionPose mPose;      // 0x00 pose from which each update starts
     COORD3* mPoints;           // 0x5C local points transformed by the moving pose
-    char mPad60[0xC];           // 0x60 unmodeled array pointers
+    COORD3* mPreviousPoints;   // 0x60 local points transformed by the previous pose
+    COORD3* mNextPoints;       // 0x64 local points transformed by the next pose
+    BatContact* mContacts;     // 0x68 swept contacts between the two poses
     unsigned int mPointCount;  // 0x6C number of points in the local array
     char mPad70[0x20];          // 0x70 unmodeled remainder before the vtable pointer
 };

@@ -64,6 +64,7 @@ public:
     void Reset();
     void ClearFieldPair();
     void ClearFieldPairForPlay();
+    void SetUpFieldPair();
     void AdvancePitcherCounters();
     void RefreshPitchers();
     void RefreshPitchersForSide(int side);

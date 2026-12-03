@@ -13,6 +13,12 @@ void cAIManager::ClearBullpenFieldPair()
         mBullpenAI->ClearFieldPair();
 }
 
+// Assign the live pitcher and catcher to the bullpen's field pair when eligible.
+void cAIManager::SetUpBullpenFieldPair()
+{
+    mBullpenAI->SetUpFieldPair();
+}
+
 // Lets the bullpen react when a ball it tracks changes state.
 void cAIManager::NotifyBullpenBallEvent(cBallActor* ball)
 {
@@ -199,11 +205,22 @@ cTunables* cEmotionMixer::Create()
     return new (gMainHeap) cEmotionMixer;
 }
 
+// This tuning record needs no work in the inherited callback.
+void cEmotionMixer::Slot8()
+{
+}
+
 // Preserve the highest short-window intensity reached since the windup.
 void cAIEmotionState::UpdatePeakTransientIntensity()
 {
     if (mTransientIntensity > mPeakTransientIntensity)
         mPeakTransientIntensity = mTransientIntensity;
+}
+
+// A pitch called a ball contributes a fresh intensity sample.
+void cAIEmotionState::OnCalledBall()
+{
+    UpdateIntensity();
 }
 
 // The umpire's live-ball ruling changes the situation used for intensity.
@@ -214,6 +231,45 @@ void cAIEmotionState::OnLiveBallRuling()
 
 // Reassess intensity after the umpire's ruling on a runner.
 void cAIEmotionState::OnRunnerRuling()
+{
+    UpdateIntensity();
+}
+
+// Resample intensity after the umpire awards a walk.
+void cAIEmotionState::OnWalk()
+{
+    UpdateIntensity();
+}
+
+// A runner out clears the latched event before the next intensity sample.
+void cAIEmotionState::OnRunnerOut()
+{
+    mUnk48 = 0;
+    UpdateIntensity();
+}
+
+// Putting the ball in play clears the same latch before sampling intensity.
+void cAIEmotionState::OnBallHit()
+{
+    mUnk48 = 0;
+    UpdateIntensity();
+}
+
+// A run scored changes the situation used for the next intensity sample.
+void cAIEmotionState::OnRunnerScores()
+{
+    UpdateIntensity();
+}
+
+// Latch the end of the half-inning before sampling the new situation.
+void cAIEmotionState::OnEndOfHalfInning()
+{
+    mUnk48 = 1;
+    UpdateIntensity();
+}
+
+// Sample intensity as the inning ends and the sides change.
+void cAIEmotionState::OnEndOfInning()
 {
     UpdateIntensity();
 }

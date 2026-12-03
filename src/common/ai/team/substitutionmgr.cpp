@@ -4,6 +4,8 @@
 // with #line where passed to Random.
 #include "common/ai/team/substitutionmgr.h"
 
+#include "common/ai/player/player.h"
+#include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 
 // Connects a team AI role to its managing AI and the scene it acts on.
@@ -41,6 +43,11 @@ void cSubstitutionMgr::UpdateForPlay() {}
 // Discards any queued lineup changes before play starts again.
 void cSubstitutionMgr::ResetLineupChanges() {
     ClearLineupChanges();
+}
+
+// Apply the lineup change on the incoming player's team.
+int cSubstitutionMgr::ApplySubstitution(cPlayer* outgoing, cPlayer* incoming) {
+    return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, 0);
 }
 
 // Starts watching for changes to either club's batting order.
@@ -222,3 +229,6 @@ const char* cManagerArgumentTunables::GetName() {
 unsigned int cManagerArgumentTunables::GetTypeId() {
     return 0x575DF764;
 }
+
+// The argument tuning record needs no work in the inherited lookup callback.
+void cManagerArgumentTunables::Slot8() {}
