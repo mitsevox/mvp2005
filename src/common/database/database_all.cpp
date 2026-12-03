@@ -908,7 +908,7 @@ unsigned int cDatabaseTableManager::IsStoredRowDirty(unsigned int row) const
     return mRows->GetRow(row)->mFlags >> 31;
 }
 
-// Clears the dirty bit on the selected row.
+// Clears the dirty bit on the given row.
 void cDatabaseTableManager::ClearStoredRowDirty(unsigned int row)
 {
     mRows->GetRow(row)->mFlags &= 0x7FFFFFFFU;
