@@ -1098,6 +1098,1227 @@ void DatabaseExtendedSideRowIndex::WriteText(int, unsigned int, const char*, int
 {
 }
 
+// Returns the zero lower bound used by the wide index.
+int DatabaseWideRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Copies either stored string for a valid row.
+char* DatabaseWideRowIndex::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch (field) {
+        case 0:
+            strcpy(output, mRows[row].mFirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mSecondText);
+            break;
+        }
+    }
+    return output;
+}
+
+// The compact index has no writable text field.
+void DatabaseCompactRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns the zero lower bound for the auxiliary main fields.
+int DatabaseAuxiliaryMainRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 0;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Reads the requested packed field, with zero as the missing-row or field default.
+int DatabaseAuxiliaryMainRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        case 14:
+            value = mRows[row].mField14;
+            break;
+        case 15:
+            value = mRows[row].mField15;
+            break;
+        case 16:
+            value = mRows[row].mField16;
+            break;
+        case 17:
+            value = mRows[row].mField17;
+            break;
+        case 18:
+            value = mRows[row].mField18;
+            break;
+        case 19:
+            value = mRows[row].mField19;
+            break;
+        case 20:
+            value = mRows[row].mField20;
+            break;
+        case 21:
+            value = mRows[row].mField21;
+            break;
+        case 22:
+            value = mRows[row].mField22;
+            break;
+        case 23:
+            value = mRows[row].mField23;
+            break;
+        case 24:
+            value = mRows[row].mField24;
+            break;
+        case 25:
+            value = mRows[row].mField25;
+            break;
+        case 26:
+            value = mRows[row].mField26;
+            break;
+        case 27:
+            value = mRows[row].mField27;
+            break;
+        }
+    }
+    return value;
+}
+
+// Only field eight has a nonzero upper bound.
+int DatabaseAuxiliaryTailRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 2;
+        break;
+    }
+    return value;
+}
+
+// Returns the zero lower bound for the auxiliary tail fields.
+int DatabaseAuxiliaryTailRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Reads a packed field from an allocated tail row.
+int DatabaseAuxiliaryTailRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        }
+    }
+    return value;
+}
+
+// Stores a field in the tail row, limited to the field’s representable range.
+void DatabaseAuxiliaryTailRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 2047 ? 2047 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 4095 ? 4095 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 511 ? 511 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 4095 ? 4095 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 8191 ? 8191 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 8191 ? 8191 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Returns the zero lower bound for the auxiliary pair fields.
+int DatabaseAuxiliaryPairRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Reads a packed field from an allocated pair row.
+int DatabaseAuxiliaryPairRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        }
+    }
+    return value;
+}
+
+// Limits the value to the field width before writing an allocated pair row.
+void DatabaseAuxiliaryPairRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 511 ? 511 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// The auxiliary group queries report a zero upper bound.
+int DatabaseAuxiliaryGroupRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// The auxiliary group queries report a zero lower bound.
+int DatabaseAuxiliaryGroupRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Reads the requested integer field from an allocated group row.
+int DatabaseAuxiliaryGroupRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        }
+    }
+    return value;
+}
+
+// Stores a bounded value in the selected group field.
+void DatabaseAuxiliaryGroupRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 511 ? 511 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 31 ? 31 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 31 ? 31 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Returns the zero lower bound for the extended main fields.
+int DatabaseExtendedMainRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 0;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 0;
+        break;
+    case 28:
+        value = 0;
+        break;
+    case 29:
+        value = 0;
+        break;
+    case 30:
+        value = 0;
+        break;
+    case 31:
+        value = 0;
+        break;
+    case 32:
+        value = 0;
+        break;
+    case 33:
+        value = 0;
+        break;
+    case 34:
+        value = 0;
+        break;
+    case 35:
+        value = 0;
+        break;
+    case 36:
+        value = 0;
+        break;
+    case 37:
+        value = 0;
+        break;
+    case 38:
+        value = 0;
+        break;
+    case 39:
+        value = 0;
+        break;
+    case 40:
+        value = 0;
+        break;
+    case 41:
+        value = 0;
+        break;
+    case 42:
+        value = 0;
+        break;
+    case 43:
+        value = 0;
+        break;
+    case 44:
+        value = 0;
+        break;
+    case 45:
+        value = 0;
+        break;
+    case 46:
+        value = 0;
+        break;
+    case 47:
+        value = 0;
+        break;
+    case 48:
+        value = 0;
+        break;
+    case 49:
+        value = 0;
+        break;
+    case 50:
+        value = 0;
+        break;
+    case 51:
+        value = 0;
+        break;
+    case 52:
+        value = 0;
+        break;
+    case 53:
+        value = 0;
+        break;
+    case 54:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Returns the zero lower bound for the extended side fields.
+int DatabaseExtendedSideRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 0;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Reads the selected packed field from an allocated side row.
+int DatabaseExtendedSideRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        case 14:
+            value = mRows[row].mField14;
+            break;
+        case 15:
+            value = mRows[row].mField15;
+            break;
+        case 16:
+            value = mRows[row].mField16;
+            break;
+        case 17:
+            value = mRows[row].mField17;
+            break;
+        case 18:
+            value = mRows[row].mField18;
+            break;
+        case 19:
+            value = mRows[row].mField19;
+            break;
+        case 20:
+            value = mRows[row].mField20;
+            break;
+        case 21:
+            value = mRows[row].mField21;
+            break;
+        case 22:
+            value = mRows[row].mField22;
+            break;
+        case 23:
+            value = mRows[row].mField23;
+            break;
+        case 24:
+            value = mRows[row].mField24;
+            break;
+        case 25:
+            value = mRows[row].mField25;
+            break;
+        case 26:
+            value = mRows[row].mField26;
+            break;
+        }
+    }
+    return value;
+}
+
+// Clamps the input to the field’s range before storing it in a side row.
+void DatabaseExtendedSideRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 14:
+        mRows[row].mField14 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 15:
+        mRows[row].mField15 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 16:
+        mRows[row].mField16 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 17:
+        mRows[row].mField17 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 18:
+        mRows[row].mField18 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 19:
+        mRows[row].mField19 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 20:
+        mRows[row].mField20 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 21:
+        mRows[row].mField21 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 22:
+        mRows[row].mField22 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 23:
+        mRows[row].mField23 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 24:
+        mRows[row].mField24 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 25:
+        mRows[row].mField25 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 26:
+        mRows[row].mField26 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Writes the stored halfword or flag without changing the other fields.
+void DatabaseRow28Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mWord = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mFlag = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
 // Finds the first key whose selected payload equals the requested value.
 extern "C" unsigned int FindDatabaseKeyByValue(const DatabaseTableDescriptor* table, int value, int payload)
 {
@@ -1964,4 +3185,164 @@ void cDatabaseTableManager::SetStoredScalar(int field, unsigned int word)
 unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
 {
     return fn_8059AB6C(mScalarStore, field);
+}
+
+// Clears the four byte columns of an allocated lookup row.
+void DatabaseLookupByteRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseLookupByteRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseLookupByteRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseAuxiliaryMainRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseAuxiliaryMainRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseAuxiliaryTailRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseAuxiliaryTailRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseAuxiliaryPairRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseAuxiliaryPairRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Returns empty default text in the caller's output buffer.
+char* DatabaseAuxiliaryGroupRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Leaves the row intact because this index has no text field to write.
+void DatabaseAuxiliaryGroupRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Reads one of the four byte columns, with zero for an unsupported row or field.
+int DatabaseLookupByteRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mBytes[0];
+            break;
+        case 1:
+            value = mRows[row].mBytes[1];
+            break;
+        case 2:
+            value = mRows[row].mBytes[2];
+            break;
+        case 3:
+            value = mRows[row].mBytes[3];
+            break;
+        }
+    }
+    return value;
+}
+
+// Stores a byte column, saturating values to its unsigned range.
+void DatabaseLookupByteRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mBytes[0] = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mBytes[1] = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mBytes[2] = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mBytes[3] = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseLookupByteRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseWideRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseCompactRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseExtendedMainRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseExtendedSideRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseAuxiliaryMainRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseAuxiliaryTailRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseAuxiliaryPairRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseAuxiliaryGroupRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
 }
