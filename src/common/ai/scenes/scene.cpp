@@ -153,6 +153,42 @@ int cScene::GetRosterCount(int side)
     return team.mRosterCount;
 }
 
+// Resolves a saved roster slot on the requested side to its live player.
+cPlayer* cScene::GetRosterPlayer(int side, int index)
+{
+    if (index == 0xFF)
+        return 0;
+
+    if (side > 2) {
+        bool batting = false;
+        if (mUnk6F8->mRoster->mState.mBattingSide)
+            batting = true;
+        side = side == 3 ? batting : !batting;
+    }
+
+    if ((unsigned int)index > 24 || side > 1)
+        return 0;
+    return mRosterPlayers[side][index];
+}
+
+// Resolves an occupied lineup slot to its live player through the saved roster index.
+cPlayer* cScene::GetLineupPlayer(int side, int index)
+{
+    if (side > 2) {
+        bool batting = false;
+        if (mUnk6F8->mRoster->mState.mBattingSide)
+            batting = true;
+        side = side == 3 ? batting : !batting;
+    }
+
+    const cSceneTeam& team = mUnk6F8->mRoster->mTeams[side];
+    index = team.mLineup[index];
+    if (index != 0xFF)
+        return mRosterPlayers[side][index];
+    else
+        return 0;
+}
+
 // Scene mode 1 uses the first roster player directly instead of a lineup selection.
 cPlayer* cScene::GetSinglePlayer()
 {

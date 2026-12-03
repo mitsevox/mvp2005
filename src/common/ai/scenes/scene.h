@@ -55,9 +55,12 @@ public:
 // The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
 // In progress: only the members used by the scene, pitcher and umpire are modeled.
 struct cSceneTeam {
-    char mPad0[0x10C];           // 0x000 layout unknown
+    char mPad0[0x108];           // 0x000 layout unknown
+    int mUnk108;                 // 0x108 requests the bench placement flag
     int mUnk10C;                 // 0x10C cleared by the umpire at the start of the pitch sequence
-    char mPad110[0x90];          // 0x110 layout unknown
+    char mPad110[0x6C];          // 0x110 layout before the lineup is unknown
+    unsigned char mLineup[10];  // 0x17C roster index by lineup slot, or 0xFF
+    char mPad186[0x1A];          // 0x186 layout after the lineup is unknown
     int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
                                  //       +0x704
     char mPad1A4[0x240];         // 0x1A4 layout unknown
