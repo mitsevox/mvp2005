@@ -84,7 +84,6 @@ void STREAM_setpriority(int handle, int priority, int greedyPriority);
 void STREAM_setgreedylevel(int handle, int level);
 void STREAM_setgreedystate(int handle, int greedy);
 int STREAM_taphandle(int handle, int index);
-int STREAM_queuefile(int handle, const char* filename, int offset, int endTag);
 unsigned int STREAM_gettable(int handle);
 int STREAM_state(int handle);
 int STREAM_isendofstream(int handle);

@@ -3,6 +3,41 @@
 
 #include <string.h>
 
+// Queues an audio request and returns the handle used to track it during playback.
+int SNDSTRMI_queue(int sndstreamhandle, int holdtime, char *filename, int request, int source) {
+    SNDSTREAMCHANNEL *stream = SNDSTRMI_getstreamptr(sndstreamhandle);
+    if (!stream) {
+        return SNDERR_INV_PARAM;
+    }
+    if (!stream->freerequests.items) {
+        return SNDERR_TOO_MANY;
+    }
+    SNDSYS_entercritical();
+    enum { END_TAG = 0x6C454353 };
+    if (source == 0) {
+        request = STREAM_queuefile(stream->streamhandle, filename, request, END_TAG);
+    } else if (source == 1) {
+        request = STREAM_queuemem(stream->streamhandle, filename, 0, END_TAG);
+    }
+    if (!request) {
+        SNDSYS_leavecritical();
+        return SNDERR_GENERAL;
+    }
+    Snd::SNDSTREAMREQUEST *slot = (Snd::SNDSTREAMREQUEST *)SNDLINKI_pop(&stream->freerequests);
+    memset(slot, 0, sizeof(*slot));
+    SNDLINKI_pushtail(&stream->allocatedrequests, &slot->node);
+    slot->streamrequestid = request;
+    stream->lastsndrequesthandle += 0x100;
+    if (stream->lastsndrequesthandle < 0) {
+        stream->lastsndrequesthandle = 0;
+    }
+    slot->sndrequesthandle = stream->lastsndrequesthandle | sndstreamhandle;
+    slot->holdtime = holdtime;
+    int handle = slot->sndrequesthandle;
+    SNDSYS_leavecritical();
+    return handle;
+}
+
 // Creates a sound stream with its own file stream.
 int SNDSTRM_create(SNDPLAYOPTS *pspo, int maxrequests, int maxchunks, void *pmem, int memsize) {
     return SNDSTRMI_create(pspo, maxrequests, maxchunks, pmem, memsize, 0, 0);
