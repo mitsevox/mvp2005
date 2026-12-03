@@ -2027,3 +2027,47 @@ char* DatabaseAuxiliaryGroupRowIndex::ReadText(int, unsigned int, char* output)
 void DatabaseAuxiliaryGroupRowIndex::WriteText(int, unsigned int, const char*, int)
 {
 }
+
+// Reads one of the four byte columns, with zero for an unsupported row or field.
+int DatabaseLookupByteRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mBytes[0];
+            break;
+        case 1:
+            value = mRows[row].mBytes[1];
+            break;
+        case 2:
+            value = mRows[row].mBytes[2];
+            break;
+        case 3:
+            value = mRows[row].mBytes[3];
+            break;
+        }
+    }
+    return value;
+}
+
+// Stores a byte column, saturating values to its unsigned range.
+void DatabaseLookupByteRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mBytes[0] = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mBytes[1] = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mBytes[2] = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mBytes[3] = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    }
+}
