@@ -2,6 +2,7 @@
 #define DATABASE_TABLE_MANAGER_H
 
 class cDatabaseIndex;
+class DatabaseBufferTransfer;
 class cHashTable;
 struct DatabaseStoredRow;
 struct DatabaseStoredRows;
@@ -15,18 +16,40 @@ struct DatabasePayloadStore;
 struct DatabaseIndexedRowStore;
 struct DatabaseScalarStore;
 
-// In progress. Only the descriptor prefix is used by these queries.
-struct DatabaseTableDescriptor {
+// Common descriptor owner for the lookup table. Derived descriptors own their row indexes.
+class DatabaseTableDescriptor {
+public:
+    DatabaseTableDescriptor();
+    virtual ~DatabaseTableDescriptor();
+    virtual void ClearRows() = 0;
+    virtual void ClearRow(unsigned int key) = 0;
+    virtual int EraseRow(unsigned int key) = 0;
+    virtual void CreateStorage() = 0;
+    virtual void ReleaseStorage() = 0;
+    virtual void LoadFromText();
+    virtual void PrepareSecondaryRows();
+    virtual void ClearSecondaryRows();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer) = 0;
+    virtual unsigned int FindFreeKey(unsigned int firstKey, cHashTable* excluded);
+    virtual bool HasKey(unsigned int key) const;
+    virtual int FindFirstValue(unsigned int key) const;
+    void InsertKey(unsigned int key);
+
+    cHashTable* mState;
+};
+
+// Comparison view of the native base followed by one concrete row-index pointer.
+struct DatabaseIndexedDescriptorView {
     cHashTable* mState;
     const void* mDispatchTable;
     cDatabaseIndex* mIndex;
 
-    bool HasKey(unsigned int key) const;
-    int FindFirstValue(unsigned int key) const;
+    // The native base starts at the same address as this storage view.
+    DatabaseTableDescriptor* GetNativeDescriptor() { return (DatabaseTableDescriptor*)this; }
 };
 
 // Common capacity of the primary and secondary counted descriptors.
-struct DatabaseSizedDescriptorView : DatabaseTableDescriptor {
+struct DatabaseSizedDescriptorView : DatabaseIndexedDescriptorView {
     unsigned int mRowCapacity;
 };
 
@@ -35,7 +58,7 @@ struct DatabaseNamedDescriptorView : DatabaseSizedDescriptorView {
     char mSourceName[16]; // View through the descriptor end. The native string capacity is unresolved.
 };
 
-extern "C" cHashTable* fn_800A883C(const DatabaseTableDescriptor* descriptor);
+extern "C" cHashTable* fn_800A883C(const void* descriptor);
 
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
@@ -290,7 +313,7 @@ public:
     };
 
     // The extended descriptor keeps its companion indexes with the primary index.
-    struct ExtendedDescriptor : DatabaseTableDescriptor {
+    struct ExtendedDescriptor : DatabaseIndexedDescriptorView {
         IndexGroup mGroups[2];
         cDatabaseIndex* mTailIndex;
     };
@@ -318,10 +341,10 @@ private:
     char mUnknown024[4]; // Unresolved word before the scalar store.
     DatabaseScalarStore* mScalarStore; // 0x28
     char mUnknown02C[0xC]; // Unresolved fields before the payload descriptor.
-    DatabaseTableDescriptor mPayloadTable; // 0x38
+    DatabaseIndexedDescriptorView mPayloadTable; // 0x38
     cDatabaseIndex* mSecondaryPayloadIndex; // 0x44
     DatabasePayloadStore* mPayloadStore;   // 0x48
-    DatabaseTableDescriptor mKeyLookupTable;
+    DatabaseIndexedDescriptorView mKeyLookupTable;
     DatabaseIndexedRowStore* mIndexedRows; // 0x58
     cDatabaseIndex* mLookupPairIndexes[2];
     cDatabaseIndex* mLookupTailIndex; // 0x64
@@ -329,23 +352,23 @@ private:
     DatabaseNamedDescriptorView mTable0; // 0x6C
     DatabaseNamedDescriptorView mManagerTable; // 0x8C
     DatabaseSizedDescriptorView mTable0Storage; // 0xAC
-    DatabaseTableDescriptor mTable1;
+    DatabaseIndexedDescriptorView mTable1;
     char mUnknown0C8[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable1Storage;
+    DatabaseIndexedDescriptorView mTable1Storage;
     char mUnknown0E8[0x4]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable2;
+    DatabaseIndexedDescriptorView mTable2;
     char mUnknown0F8[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable2Storage;
+    DatabaseIndexedDescriptorView mTable2Storage;
     char mUnknown118[0x4]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable3;
+    DatabaseIndexedDescriptorView mTable3;
     char mUnknown128[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable3Storage;
+    DatabaseIndexedDescriptorView mTable3Storage;
     char mUnknown148[0x4]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable4;
+    DatabaseIndexedDescriptorView mTable4;
     char mUnknown158[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable4Storage;
+    DatabaseIndexedDescriptorView mTable4Storage;
     char mUnknown178[0x4]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mAuxiliaryTable;
+    DatabaseIndexedDescriptorView mAuxiliaryTable;
     cDatabaseIndex* mAuxiliarySecondaryIndexes[2]; // 0x188
     IndexGroup mAuxiliaryGroups[2];
     cDatabaseIndex* mAuxiliarySlots[5];

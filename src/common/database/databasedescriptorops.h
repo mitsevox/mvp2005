@@ -906,20 +906,20 @@ struct DatabaseRecordBuffer {
 };
 
 // In progress. Storage view of the payload descriptor's row consumers.
-struct DatabasePayloadDescriptorView : DatabaseTableDescriptor {
+struct DatabasePayloadDescriptorView : DatabaseIndexedDescriptorView {
     cDatabaseIndex* mSecondaryIndex;
     DatabasePayloadStore* mPayloadStore;
 };
 
 // In progress. Storage view of the lookup descriptor's parallel row stores.
-struct DatabaseLookupDescriptorView : DatabaseTableDescriptor {
+struct DatabaseLookupDescriptorView : DatabaseIndexedDescriptorView {
     DatabaseIndexedRowStore* mIndexedRows;
     cDatabaseIndex* mPairIndexes[2];
     cDatabaseIndex* mTailIndex;
 };
 
 // In progress. Storage view of the auxiliary descriptor's index groups.
-struct DatabaseAuxiliaryDescriptorView : DatabaseTableDescriptor {
+struct DatabaseAuxiliaryDescriptorView : DatabaseIndexedDescriptorView {
     cDatabaseIndex* mSecondaryIndexes[2];
     cDatabaseTableManager::IndexGroup mGroups[2];
     cDatabaseIndex* mSlots[5];
@@ -927,7 +927,7 @@ struct DatabaseAuxiliaryDescriptorView : DatabaseTableDescriptor {
 };
 
 // Clears all allocated rows before resetting the hash table's active range.
-inline void ClearDatabaseDescriptorRows(DatabaseTableDescriptor* table)
+inline void ClearDatabaseDescriptorRows(DatabaseIndexedDescriptorView* table)
 {
     if (table->mIndex)
         table->mIndex->ClearRows();
@@ -936,14 +936,14 @@ inline void ClearDatabaseDescriptorRows(DatabaseTableDescriptor* table)
 }
 
 // Uses the fallback row when the requested key is missing.
-inline void ClearDatabaseDescriptorRow(DatabaseTableDescriptor* table, unsigned int key)
+inline void ClearDatabaseDescriptorRow(DatabaseIndexedDescriptorView* table, unsigned int key)
 {
     if (table->mIndex)
         table->mIndex->ClearRow(table->mIndex->FindIndexOrDefault(key));
 }
 
 // Removes a found key after clearing its row. Missing keys leave both stores alone.
-inline int EraseDatabaseDescriptorRow(DatabaseTableDescriptor* table, unsigned int key)
+inline int EraseDatabaseDescriptorRow(DatabaseIndexedDescriptorView* table, unsigned int key)
 {
     int row = table->mIndex->FindIndex(key);
     int removed;
@@ -958,7 +958,7 @@ inline int EraseDatabaseDescriptorRow(DatabaseTableDescriptor* table, unsigned i
 }
 
 // Releases the two owned stores independently and clears each pointer.
-inline void ReleaseDatabaseDescriptorStorage(DatabaseTableDescriptor* table)
+inline void ReleaseDatabaseDescriptorStorage(DatabaseIndexedDescriptorView* table)
 {
     if (table->mState) {
         delete table->mState;
