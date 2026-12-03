@@ -15,6 +15,9 @@
 #include "common/animation/animationevent.h"
 
 extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
+extern "C" unsigned char fn_80097190(cSceneTeam* team, int relativeIndex);
+extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
+extern "C" void fn_80081CCC(cSceneRoster* roster, int base);
 extern "C" int fn_8017C6BC(cAIManager* manager);
 extern "C" void fn_801A1EDC(cScene* scene);
 extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
@@ -81,12 +84,49 @@ int cLineupSnapshot::CountRuns(int side)
     return runs;
 }
 
+// Searches backward in the batting order for a player without an active slot.
+cPlayer* FindUnassignedLineupPlayer(cScene* scene)
+{
+    cSceneRoster* roster = scene->mUnk6F8->mRoster;
+    int side = 0;
+    if (roster->mState.mBattingSide != 0)
+        side = 1;
+    cSceneTeam* team = &roster->mTeams[side];
+    int count = team->mBattingOrder.mCount;
+    cPlayer* player = 0;
+    for (int offset = 1; offset < count - 3; ++offset) {
+        int position = fn_80097190(team, -offset);
+        int playerID = fn_80097300(team, position);
+        player = scene->GetPlayerByID(side, playerID);
+        if (player && player->mSlot == 13)
+            break;
+        player = 0;
+    }
+    return player;
+}
+
 // Restores the batter or the runner assigned to the supplied slot.
 cPlayer* RestoreLineupPlayer(cScene* scene, int base, int slot, int playerID)
 {
     if (slot != 9)
         return fn_801806C8(scene, base, slot, playerID);
     return fn_80180A34(scene, playerID);
+}
+
+// Frees the runner's previous base, suppresses the model pose, and clears their actions.
+bool ReleaseRestoredRunner(cPlayer* runner)
+{
+    if (!runner)
+        return false;
+    cPlayerPart58C& movement = *runner;
+    int base = movement.Unk8035E318();
+    if (unsigned(base) <= 2)
+        fn_80081CCC(runner->mScene->mUnk6F8->mRoster, base);
+    runner->mScene->AssignPlayerSlot(runner, 13);
+    movement.SaveCurrentBase(true);
+    runner->SetModelNoPose(1);
+    runner->SetActions(0, 0);
+    return true;
 }
 
 // Resets the pending play state and clears the field's bullpen pair during regular play.
