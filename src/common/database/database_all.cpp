@@ -8606,6 +8606,11 @@ DatabaseTable4StorageRow* DatabaseTable4SecondaryDescriptor::InsertRow(unsigned 
     return &mIndex->GetRow(row)->CopyFrom(source);
 }
 
+struct DatabaseTreeAttachmentPayload
+{
+    unsigned int mWords[3];
+};
+
 struct DatabaseTreeAttachment
 {
     void Release();
@@ -8616,11 +8621,12 @@ struct DatabaseTreeAttachment
     unsigned int mKind : 2;
     unsigned int : 5;
     unsigned int mInUse : 1;
-    char mUnknown08[0xC]; // Payload fields are unresolved here.
+    DatabaseTreeAttachmentPayload mPayload;
 };
 
 struct DatabaseTreeNode
 {
+    ~DatabaseTreeNode();
     DatabaseTreeAttachment* FindAttachment(int key, int byteKey, int kind) const;
     void ClearAttachments();
 
@@ -8635,7 +8641,10 @@ struct DatabaseTreeNode
 class DatabaseNodeTree
 {
 public:
+    DatabaseNodeTree();
     virtual ~DatabaseNodeTree();
+    void AddAttachment(int key, unsigned short attachmentKey, unsigned char byteKey,
+                       DatabaseTreeAttachment* attachment, unsigned int kind);
     void ReleaseNode(DatabaseTreeNode* node);
     int CountSubtree(const DatabaseTreeNode* node) const;
 
@@ -8649,7 +8658,10 @@ private:
 class DatabaseNodeTreeOwner
 {
 public:
+    DatabaseNodeTreeOwner();
     virtual ~DatabaseNodeTreeOwner();
+    int ReadAttachmentKind1(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
+    int ReadAttachmentKind2(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
     void EraseNode(int key);
     void ResetTree();
 
@@ -8657,9 +8669,13 @@ private:
     DatabaseNodeTree* mTree;
 };
 
+extern DatabaseTreeAttachment* lbl_80619324;
 extern DatabaseTreeNode lbl_8061932C;
 extern "C" void fn_80082DA8(DatabaseNodeTree* tree, int key);
 extern "C" void fn_80082510(DatabaseNodeTree* tree);
+extern "C" void fn_80082944(DatabaseNodeTree* tree, int key, DatabaseTreeAttachment* attachment);
+extern "C" int fn_80083778(DatabaseNodeTree* tree, int key, int attachmentKey, int relatedKey,
+                           DatabaseTreeAttachment* entry, int kind);
 
 // Finds the attachment that matches all three parts of the key.
 DatabaseTreeAttachment* DatabaseTreeNode::FindAttachment(int key, int byteKey, int kind) const
@@ -8731,4 +8747,77 @@ void DatabaseNodeTreeOwner::EraseNode(int key)
 void DatabaseNodeTreeOwner::ResetTree()
 {
     fn_80082510(mTree);
+}
+
+// Releases the attachments when the node slot itself is destroyed.
+DatabaseTreeNode::~DatabaseTreeNode()
+{
+    ClearAttachments();
+}
+
+// Erases the remaining nodes before member destruction releases the inline slots.
+DatabaseNodeTree::~DatabaseNodeTree()
+{
+    while (mRoot != &lbl_8061932C)
+        fn_80082DA8(this, mRoot->mKey);
+}
+
+// Sets the lookup fields on an attachment before inserting it under the tree key.
+void DatabaseNodeTree::AddAttachment(int key, unsigned short attachmentKey, unsigned char byteKey,
+                                    DatabaseTreeAttachment* attachment, unsigned int kind)
+{
+    attachment->mKey = attachmentKey;
+    attachment->mByteKey = byteKey;
+    attachment->mNext = 0;
+    attachment->mKind = kind;
+    fn_80082944(this, key, attachment);
+}
+
+// Copies the payload of the attachment tagged kind one.
+int DatabaseNodeTreeOwner::ReadAttachmentKind1(int key, int attachmentKey, int relatedKey,
+                                              DatabaseTreeAttachmentPayload& output)
+{
+    DatabaseTreeAttachment attachment;
+    int found = fn_80083778(mTree, key, attachmentKey, relatedKey, &attachment, 1);
+    output = attachment.mPayload;
+    return found;
+}
+
+// Copies the payload of the attachment tagged kind two.
+int DatabaseNodeTreeOwner::ReadAttachmentKind2(int key, int attachmentKey, int relatedKey,
+                                              DatabaseTreeAttachmentPayload& output)
+{
+    DatabaseTreeAttachment attachment;
+    int found = fn_80083778(mTree, key, attachmentKey, relatedKey, &attachment, 2);
+    output = attachment.mPayload;
+    return found;
+}
+
+// Allocates the attachment pool and constructs the tree that uses it.
+DatabaseNodeTreeOwner::DatabaseNodeTreeOwner()
+{
+    lbl_80619324 = static_cast<DatabaseTreeAttachment*>(
+        ::operator new[](0x5000 * sizeof(DatabaseTreeAttachment), 0));
+    mTree = new ((cMemHeap*)0) DatabaseNodeTree;
+}
+
+// Tears down the tree before releasing its shared attachment pool.
+DatabaseNodeTreeOwner::~DatabaseNodeTreeOwner()
+{
+    if (mTree) {
+        delete mTree;
+        mTree = 0;
+    }
+    if (lbl_80619324) {
+        ::operator delete(lbl_80619324);
+        lbl_80619324 = 0;
+    }
+}
+
+// Starts the tree at its shared sentinel and initializes both slot pools.
+DatabaseNodeTree::DatabaseNodeTree()
+{
+    mLastFound = mRoot = &lbl_8061932C;
+    mNextNode = 0;
+    fn_80082510(this);
 }
