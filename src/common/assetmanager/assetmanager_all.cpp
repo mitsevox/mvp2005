@@ -12,6 +12,7 @@
 #include "realcore/realmem.h"
 #include "realgraph/realfont/font.h"
 #include "realgraph/realshape/shape.h"
+#include "unk/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -416,8 +417,6 @@ int LoadResourceAsyncIntoBuffer(const char* path, void* buffer, int length)
     return ASYNCFILE_loadat(path, buffer, length);
 }
 
-// The existing drive-status polling entry takes two observed, unused words.
-extern "C" int fn_8000446C(int, int);
 extern "C" void fn_802B0638(cAssetManager* manager, const char* path, int releaseBuffer);
 extern "C" void ResetResourceLoadGroup(ResourceArchiveCache* cache, ResourceLoadGroup* group);
 extern "C" void ResolveResourceArchive(int archive, void** image, int* mode);
@@ -796,7 +795,7 @@ ResourceArchiveCache::ResourceArchiveCache()
 // Enter the drive and reset polling routine after a resource read fails.
 extern "C" void PollMediaAfterResourceError(const char*)
 {
-    fn_8000446C(1, 0);
+    PollPlatformResetAndDrive(1, 0);
 }
 
 // Set the shared resource error while holding its lock.
@@ -958,17 +957,13 @@ void cAssetManager::StampArchiveGroup(int entry, int stamp)
     FindResourceLoadGroup(&mArchiveCache, entry)->stamp = stamp;
 }
 
-struct ArchiveMemoryClass;
-extern "C" ArchiveMemoryClass* fn_8000E65C();
-extern "C" int fn_8000E6F0(ArchiveMemoryClass* holder);
-
 // Copies both buffers, allocating the backing storage for an empty record.
 void CopyArchiveRecordStorage(ResourceArchiveCache* cache, ResourceArchiveRecord* record,
                               const void* data, int dataSize, const void* buffer, int bufferSize)
 {
     if (IsResourceArchiveRecordEmpty(cache, record)) {
-        record->data = new ((cMemHeap*)fn_8000E6F0(fn_8000E65C())) char[dataSize];
-        record->buffer = new ((cMemHeap*)fn_8000E6F0(fn_8000E65C())) char[bufferSize];
+        record->data = new ((cMemHeap*)GetArchiveMemoryClassId(GetArchiveMemoryClass())) char[dataSize];
+        record->buffer = new ((cMemHeap*)GetArchiveMemoryClassId(GetArchiveMemoryClass())) char[bufferSize];
     }
     memcpy(record->data, data, dataSize);
     memcpy(record->buffer, buffer, bufferSize);
@@ -1620,7 +1615,7 @@ extern int mb_default;
 // Allocates packed resource storage, falling back to the default memory class.
 extern "C" void* AllocatePackedResourceStorage(const char* name, int size)
 {
-    int heap = fn_8000E6F0(fn_8000E65C()) | 0x400;
+    int heap = GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x400;
     void* storage = MEM_allocz(name, size, heap);
     if (!storage)
         storage = MEM_alloc(name, size, heap);

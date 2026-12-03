@@ -69,6 +69,9 @@ public:
     virtual int CheckConnection();
     virtual int IsConnected() = 0;
     virtual int GetAxisCount() = 0;
+    virtual float GetAxis(int axis) = 0;
+    virtual void SetAxis(int axis, float value) = 0;
+    virtual const char* GetBackendName() = 0;
 
     void StartRecording(int capacity);
     void StartPlayback();
