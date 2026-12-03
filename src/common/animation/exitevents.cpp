@@ -147,3 +147,29 @@ void cLaunchTwoManMove::Dispatch(cWarpObject* target, cLibNode* listener, float,
 {
     fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
 }
+
+extern const char lbl_805DE84C[];
+extern const char lbl_805DE858[];
+
+// Registers the audio trigger with the shared tuning system.
+cAudioTrigger::cAudioTrigger() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates the audio marker on the main heap.
+cTunables* cAudioTrigger::Create()
+{
+    return new (gMainHeap) cAudioTrigger;
+}
+
+// Exposes the trigger type as a choice from the existing audio names.
+void cAudioTrigger::Register()
+{
+    AddEnum(lbl_805DE84C, &mTriggerType, lbl_805DE858, 0);
+}
+
+// Notifies listeners with the audio trigger record as the payload.
+void cAudioTrigger::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+}

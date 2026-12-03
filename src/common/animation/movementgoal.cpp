@@ -10,7 +10,7 @@ extern "C" void fn_8027AC90(cMovementRequest*, cChooseTarget*, int, int*, COORD3
 
 extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
 
-extern "C" cPlayer* fn_8027A90C(cMovementRequest* request);
+extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request);
 extern "C" void fn_8027AFA8(cMovementRequest* request, cScene* scene, cPlayer* player, int type);
 extern "C" bool fn_8028F610(cGoalMovement* request, cPlayer* player);
 extern "C" void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target,
@@ -112,7 +112,7 @@ cMovementGoal4* cMovementGoal4::SetUnk4C(float value) {
     }
     cGoalMovement* movement = mMovement;
     movement->SetUnk74(value);
-    movement->mUnk78 = fn_8027A90C(this)->mFloat724;
+    movement->mUnk78 = GetMovementRequestOwner(this)->mFloat724;
     return this;
 }
 
@@ -261,7 +261,7 @@ cGoalMovement* cGoalMovement::SetUnk84(float value) {
 
 // Checks the owning player's animation node against the kind required by this movement test.
 bool cGoalMovement::HasUnkNodeKind() {
-    cPlayer* player = fn_8027A90C(this);
+    cPlayer* player = GetMovementRequestOwner(this);
     if (player) {
         cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
         if (node && node->mKindId == 0x998C3D11) {
@@ -494,4 +494,38 @@ float cGoalMovement::GetMovementSpeed(cPlayer* player, cChooseTarget* target) {
     else
         speed = CalculateMovementSpeed(player, target, -1, 0);
     return speed;
+}
+
+// Gets the player that owns this movement request.
+extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request)
+{
+    return request->mAction->mOwner;
+}
+
+// Finds the start of an existing action chain.
+extern "C" cPlayerActionLink* FindActionChainFirst(cPlayerActionLink* link, int)
+{
+    while (link->mPrev)
+        link = link->mPrev;
+    return link;
+}
+
+// Finds the last action in a chain before it is returned to the pool.
+extern "C" cPlayerActionLink* FindActionChainLast(cPlayerActionLink* link)
+{
+    while (link->mNext)
+        link = link->mNext;
+    return link;
+}
+
+// Installs the action on the player that owns it.
+extern "C" void InstallOwnedAction(cPlayerAction* action)
+{
+    action->mOwner->SetActions(action, 0);
+}
+
+// Returns the action chain to the shared pool through its owner.
+extern "C" void ReturnOwnedActionChain(cPlayerAction* action)
+{
+    action->mOwner->ReturnPooledActions(action);
 }

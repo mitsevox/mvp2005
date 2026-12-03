@@ -5,6 +5,7 @@
 
 class cPlayer;
 class cPlayerAction;
+class cPlayerActionLink;
 class cGoalMovement;
 class cChooseTarget;
 
@@ -195,6 +196,8 @@ private:
 };
 
 int CountLinkedActions(cPlayerAction* action);
+extern "C" cPlayerActionLink* FindActionChainFirst(cPlayerActionLink* link, int);
+extern "C" cPlayerActionLink* FindActionChainLast(cPlayerActionLink* link);
 extern "C" int fn_8027D670(cPlayerAction* action, cPlayer* player, int option);
 
 #endif

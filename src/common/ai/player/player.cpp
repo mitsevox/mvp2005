@@ -10,6 +10,7 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/animation/chooser.h"
+#include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
 #include <math.h>
 
@@ -737,17 +738,15 @@ void cPlayer::RefreshRunRates()
     mFloat720 = speed * 0.248f;
 }
 
-extern "C" cPlayerActionLink* fn_8027D2FC(cPlayerActionLink*, int);
-extern "C" cPlayerActionLink* fn_8027D31C(cPlayerActionLink*);
 extern "C" bool fn_8027CFA8(cPlayerAction*, cPlayerAction*, cPlayer*, cChooseTarget*);
 
 // Puts the whole action chain back at the front of the shared free list.
 void cPlayer::ReturnPooledActions(cPlayerAction* actions)
 {
     if (actions) {
-        cPlayerActionLink* first = fn_8027D2FC(actions, 80);
+        cPlayerActionLink* first = FindActionChainFirst(actions, 80);
         if (first) {
-            cPlayerActionLink* last = fn_8027D31C(first);
+            cPlayerActionLink* last = FindActionChainLast(first);
             Unk80244A60(last);
             last->mNext = sFreeActions;
             sFreeActions->mPrev = (cPlayerAction*)last;
@@ -773,7 +772,7 @@ void cPlayer::SetActions(cPlayerAction* actions, int keep)
     bool matchedAny = false;
     cPlayerAction* newList = actions;
     if (newList) {
-        newList = (cPlayerAction*)fn_8027D2FC(newList, -1);
+        newList = (cPlayerAction*)FindActionChainFirst(newList, -1);
         cPlayerAction* newAction = newList;
         if (old) {
             while (oldAction && newAction) {
@@ -825,7 +824,7 @@ void cPlayer::AppendActions(cPlayerAction* actions, int keep)
             if (firstData) {
                 SetActions(actions, keep);
             } else {
-                cPlayerAction* last = (cPlayerAction*)fn_8027D31C(mActions);
+                cPlayerAction* last = (cPlayerAction*)FindActionChainLast(mActions);
                 char* lastData = last->mKind == 2 ? last->mPayload : 0;
                 if (lastData) {
                     cPlayerAction* discarded = last;
