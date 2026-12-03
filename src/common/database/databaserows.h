@@ -200,6 +200,8 @@ unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsign
 
 // In progress. The linked operations manage five payload words and the native vtable at +0x14.
 struct DatabaseCompactRow {
+    DatabaseCompactRow() { Clear(); }
+    DatabaseCompactRow(const DatabaseCompactRow& row);
     virtual ~DatabaseCompactRow();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     void Clear();
@@ -211,6 +213,26 @@ struct DatabaseCompactRow {
         unsigned short mUnknown00; // Unmodeled halfword before the expiry threshold.
         unsigned short mExpiry;
     } mTiming;
+};
+
+// Packs five codes into the same row layout as its base.
+struct DatabasePackedCodesRow : DatabaseCompactRow {
+    DatabasePackedCodesRow(const DatabasePackedCodesRow& row);
+    DatabasePackedCodesRow(int code);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                           unsigned int thirdWord, signed char second, signed char third,
+                           signed char fourth, signed char fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                           unsigned int thirdWord, unsigned int codes, unsigned int fourth,
+                           unsigned int fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                           unsigned int secondWordHigh, unsigned int thirdWord,
+                           unsigned int codes, unsigned int fourth, signed char fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                           unsigned int secondWordHigh, unsigned int thirdWord,
+                           signed char second, signed char third, signed char fourth,
+                           signed char fifth, int timing);
+    virtual ~DatabasePackedCodesRow();
 };
 
 // The thirty-two compact rows begin after the active count.

@@ -1367,6 +1367,57 @@ extern "C" void WriteDatabaseCompactRowPackedCodes(DatabaseCompactRow* row, int 
                 (packedCodes >> 6) & 63, fourthCode & 63, fifthCode & 63, timing);
 }
 
+// Copies the compact payload through the base row copy.
+DatabasePackedCodesRow::DatabasePackedCodesRow(const DatabasePackedCodesRow& row)
+    : DatabaseCompactRow(row)
+{
+}
+
+// Starts with one code and zero-valued payload words and timing.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int code)
+{
+    fn_8052E10C(this, code, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+// Stores five separately supplied codes.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord,
+                                               unsigned int secondWord, unsigned int thirdWord,
+                                               signed char second, signed char third, signed char fourth,
+                                               signed char fifth, int timing)
+{
+    fn_8052E10C(this, first, firstWord, secondWord, thirdWord, second, third, fourth, fifth, timing);
+}
+
+// Expands the packed codes before storing them in the row.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord,
+                                               unsigned int secondWord, unsigned int thirdWord,
+                                               unsigned int codes, unsigned int fourth,
+                                               unsigned int fifth, int timing)
+{
+    WriteDatabaseCompactRowPackedCodes(this, first, firstWord, secondWord,
+                                       thirdWord, codes, fourth, fifth, timing);
+}
+
+// Combines the two halves of the second payload word before unpacking the codes.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                                               unsigned int secondWordHigh, unsigned int thirdWord,
+                                               unsigned int codes, unsigned int fourth, signed char fifth,
+                                               int timing)
+{
+    WriteDatabaseCompactRowPackedCodes(this, first, firstWord, (secondWordHigh << 16) | secondWord,
+                                       thirdWord, codes, fourth, fifth, timing);
+}
+
+// Combines the two halves of the second payload word while retaining separate codes.
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                                               unsigned int secondWordHigh, unsigned int thirdWord,
+                                               signed char second, signed char third, signed char fourth,
+                                               signed char fifth, int timing)
+{
+    fn_8052E10C(this, first, firstWord, (secondWordHigh << 16) | secondWord,
+                thirdWord, second, third, fourth, fifth, timing);
+}
+
 // Returns the default upper bound for unexposed fields.
 int DatabaseTable1StorageIndex::GetFieldMaximum(int)
 {
