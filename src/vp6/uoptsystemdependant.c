@@ -10,26 +10,26 @@ void fillidctconstants(void)
 {
 }
 
-// Select the GameCube block operations and the inverse transform for each coefficient count.
+// Select the GameCube block operations and the inverse transform for each scan limit.
 void UtilMachineSpecificConfig(void)
 {
-    int coefficientCount;
+    int scanLimit;
 
-    for (coefficientCount = 0; coefficientCount < 65; ++coefficientCount) {
-        if (coefficientCount <= 1)
-            lbl_8069C4A0[coefficientCount] = IDct1_GC;
-        else if (coefficientCount <= 10)
-            lbl_8069C4A0[coefficientCount] = fn_803A3998;
+    for (scanLimit = 0; scanLimit < 65; ++scanLimit) {
+        if (scanLimit <= 1)
+            lbl_8069C4A0[scanLimit] = IDct1_GC;
+        else if (scanLimit <= 10)
+            lbl_8069C4A0[scanLimit] = fn_803A3998;
         else
-            lbl_8069C4A0[coefficientCount] = fn_803A32CC;
+            lbl_8069C4A0[scanLimit] = fn_803A32CC;
     }
-    for (coefficientCount = 0; coefficientCount < 65; ++coefficientCount) {
-        if (coefficientCount <= 1)
-            lbl_8069C5A4[coefficientCount] = IDct1_GC;
-        else if (coefficientCount <= 10)
-            lbl_8069C5A4[coefficientCount] = fn_803A3998;
+    for (scanLimit = 0; scanLimit < 65; ++scanLimit) {
+        if (scanLimit <= 1)
+            lbl_8069C5A4[scanLimit] = IDct1_GC;
+        else if (scanLimit <= 10)
+            lbl_8069C5A4[scanLimit] = fn_803A3998;
         else
-            lbl_8069C5A4[coefficientCount] = fn_803A32CC;
+            lbl_8069C5A4[scanLimit] = fn_803A32CC;
     }
 
     lbl_806EF424 = ClearSysState_C;
