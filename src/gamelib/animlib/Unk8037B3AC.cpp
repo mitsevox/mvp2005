@@ -770,6 +770,29 @@ unsigned int cAnimPairList::GetNameHash(unsigned int key, int offset)
     return mDefaultName;
 }
 
+// Copies this key's record pointers up to the supplied capacity, if nonzero.
+int cAnimPairList::Collect(unsigned int key, cTunables** records, int capacity)
+{
+    if (mMap) {
+        int index;
+        int count = mMap->Find(index, key);
+        if (capacity && count > capacity)
+            count = capacity;
+        if (count > 0) {
+            int remaining = count;
+            do {
+                int name, record;
+                mMap->GetValues(name, record, index);
+                *records++ = (cTunables*)record;
+                ++index;
+            } while (--remaining);
+        }
+        return count;
+    }
+    *records = mDefault;
+    return mDefault != 0;
+}
+
 // An unparsed list has no keyed entries.
 int cAnimPairList::Count()
 {
@@ -1058,6 +1081,25 @@ cConnection* cConnection::Find(unsigned int name)
     return (cConnection*) cTunablesList::Get()->Find(lbl_8069595C, name, 0);
 }
 
+// Resolves and inspects the connection's blend metadata only on first use.
+void cConnection::ResolveTransitions()
+{
+    if (!mTransitionsResolved) {
+        mTransitionsResolved = 1;
+        cAnimPairList& transitions = mTransitions;
+        transitions.Resolve(lbl_80605A30);
+        int count = transitions.Count();
+        mHasBlendTransitions = 0;
+        int index = count - 1;
+        if (count) {
+            do {
+                cTransition* transition = (cTransition*)transitions.GetAt(index);
+                mHasBlendTransitions = transition->GetBlendStart() > 0;
+            } while (!mHasBlendTransitions && index--);
+        }
+    }
+}
+
 // Finds the first transition name registered for this key.
 unsigned int cConnection::GetTransitionName(unsigned int key)
 {
@@ -1133,6 +1175,25 @@ cTunables* cConduit::Create()
 void cConduit::Slot8()
 {
     mTransitionsResolved = 0;
+}
+
+// Resolves and inspects the conduit blend metadata only on first use.
+void cConduit::ResolveTransitions()
+{
+    if (!mTransitionsResolved) {
+        mTransitionsResolved = 1;
+        cAnimPairList& transitions = mTransitions;
+        transitions.Resolve(lbl_80605A30);
+        int count = transitions.Count();
+        mHasBlendTransitions = 0;
+        int index = count - 1;
+        if (count) {
+            do {
+                cTransition* transition = (cTransition*)transitions.GetAt(index);
+                mHasBlendTransitions = transition->GetBlendStart() > 0;
+            } while (!mHasBlendTransitions && index--);
+        }
+    }
 }
 
 // Finds the first transition name registered for this key.
@@ -1327,6 +1388,17 @@ cState* cState::Find(unsigned int nameHash)
 // A subcontainer resolves its chooser list on first use.
 cSubContainer::cSubContainer() : cAnimAsset(lbl_80699B10), mChooserList(0)
 {
+}
+
+// Returns the resolved connections for a state key.
+int cState::FindConnections(unsigned int key, cTunables** connections, int capacity)
+{
+    if (!mConnectionsResolved) {
+        mConnectionsResolved = 1;
+        cAnimPairList& pairs = mPairs;
+        pairs.Resolve(GetName());
+    }
+    return mPairs.Collect(key, connections, capacity);
 }
 
 // Exposes the chooser-list name used when the subcontainer is first opened.

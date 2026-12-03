@@ -96,6 +96,8 @@ public:
     virtual cTunables* Create();
 
     static const char* GetTypeName();
+    // Positive when this record supplies an explicit blend start.
+    int GetBlendStart() const { return mBlendStart; }
     void GetBlend(float* duration, float* offset, int* start, int* function);
 
 private:
@@ -148,10 +150,12 @@ public:
 
     static const char* GetTypeName();
     static cState* Find(unsigned int nameHash);
+    int FindConnections(unsigned int key, cTunables** connections, int capacity);
 
 private:
     int mWarpCount : 3;
-    unsigned int mStateFlags : 29;
+    unsigned int mConnectionsResolved : 1;
+    unsigned int mStateFlags : 28; // The remaining state flags are unresolved.
     bool mAbsTrans;
     bool mIsGameState;
     bool mSnapDefault;
