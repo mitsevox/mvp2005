@@ -2030,6 +2030,20 @@ float DatabaseWideRowIndex::ReadDateDay(unsigned int row)
     return date.day;
 }
 
+// This row format supplies the default for floating-point columns.
+float DatabaseCompactRowIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
+// This row format supplies the default for floating-point columns.
+float DatabaseExtendedSideRowIndex::ReadFloat(int, unsigned int)
+{
+    const float value = 0.0f;
+    return value;
+}
+
 // The compact index has no writable text field.
 void DatabaseCompactRowIndex::WriteText(int, unsigned int, const char*, int)
 {
@@ -8899,6 +8913,160 @@ void DatabaseTable4SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTr
 }
 
 // Inserts the key and copies the supplied compact record into its row.
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseCompactIndexRow* PackDatabaseTable0Row(DatabaseCompactIndexRow* destination, const DatabaseWideRowIndex::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mField0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mField15;
+    destination->mFields.mSecondCode = source->mField16;
+    return destination;
+}
+
+// Packs each eligible primary row into the secondary row selected by its key.
+void DatabaseTable0SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable0PrimaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    DatabaseWideRowIndex* sourceIndex = static_cast<DatabaseWideRowIndex*>(source->mIndex);
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        if (sourceIndex->ReadInt(17, row) != 0)
+            continue;
+        unsigned int key = fn_80071784(sourceIndex, row);
+        int first, second;
+        mState->FindValues(first, second, key);
+        const DatabaseWideRowIndex::Row* sourceRow = &sourceIndex->mRows[row];
+        DatabaseCompactIndexRow* destination = mIndex->GetRow(second);
+        PackDatabaseTable0Row(destination, sourceRow);
+    }
+}
+
+extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1StorageRow* destination, const DatabaseTable1Index::Row* source);
+
+// Packs each eligible primary row into the secondary row selected by its key.
+void DatabaseTable1SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable1PrimaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    DatabaseTable1Index* sourceIndex = static_cast<DatabaseTable1Index*>(source->mIndex);
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        if (sourceIndex->ReadInt(9, row) != 0)
+            continue;
+        unsigned int key = fn_80071784(sourceIndex, row);
+        int first, second;
+        mState->FindValues(first, second, key);
+        const DatabaseTable1Index::Row* sourceRow = &sourceIndex->mRows[row];
+        DatabaseTable1StorageRow* destination = mIndex->GetRow(second);
+        PackDatabaseTable1Row(destination, sourceRow);
+    }
+}
+
+extern "C" DatabaseTable2StorageRow* PackDatabaseTable2Row(DatabaseTable2StorageRow* destination, const DatabaseTable2Index::Row* source);
+
+// Packs each eligible primary row into the secondary row selected by its key.
+void DatabaseTable2SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable2PrimaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    DatabaseTable2Index* sourceIndex = static_cast<DatabaseTable2Index*>(source->mIndex);
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        if (sourceIndex->ReadInt(9, row) != 0)
+            continue;
+        unsigned int key = fn_80071784(sourceIndex, row);
+        int first, second;
+        mState->FindValues(first, second, key);
+        const DatabaseTable2Index::Row* sourceRow = &sourceIndex->mRows[row];
+        DatabaseTable2StorageRow* destination = mIndex->GetRow(second);
+        PackDatabaseTable2Row(destination, sourceRow);
+    }
+}
+
+extern "C" DatabaseTable3StorageRow* PackDatabaseTable3Row(DatabaseTable3StorageRow* destination, const DatabaseTable3Index::Row* source);
+
+// Packs each eligible primary row into the secondary row selected by its key.
+void DatabaseTable3SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable3PrimaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    DatabaseTable3Index* sourceIndex = static_cast<DatabaseTable3Index*>(source->mIndex);
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        if (sourceIndex->ReadInt(3, row) != 0)
+            continue;
+        unsigned int key = fn_80071784(sourceIndex, row);
+        int first, second;
+        mState->FindValues(first, second, key);
+        const DatabaseTable3Index::Row* sourceRow = &sourceIndex->mRows[row];
+        DatabaseTable3StorageRow* destination = mIndex->GetRow(second);
+        PackDatabaseTable3Row(destination, sourceRow);
+    }
+}
+
+extern "C" DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4StorageRow* destination, const DatabaseTable4Index::Row* source);
+
+// Packs each eligible primary row into the secondary row selected by its key.
+void DatabaseTable4SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable4PrimaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    DatabaseTable4Index* sourceIndex = static_cast<DatabaseTable4Index*>(source->mIndex);
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        if (sourceIndex->ReadInt(6, row) != 0)
+            continue;
+        unsigned int key = fn_80071784(sourceIndex, row);
+        int first, second;
+        mState->FindValues(first, second, key);
+        const DatabaseTable4Index::Row* sourceRow = &sourceIndex->mRows[row];
+        DatabaseTable4StorageRow* destination = mIndex->GetRow(second);
+        PackDatabaseTable4Row(destination, sourceRow);
+    }
+}
+
 DatabaseCompactIndexRow* DatabaseTable0SecondaryDescriptor::InsertRow(unsigned int key, const DatabaseCompactIndexRow& source)
 {
     InsertKey(key);

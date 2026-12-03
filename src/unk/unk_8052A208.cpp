@@ -7,6 +7,7 @@
 #include "common/database/databasedescriptorops.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
+#include "unk/calendar.h"
 
 #include <string.h>
 
@@ -861,6 +862,17 @@ const DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int 
 }
 
 // Copies the complete compact row into this record.
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseTable1StorageRow* PackDatabaseTable1Row(DatabaseTable1StorageRow* destination, const DatabaseTable1Index::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mColumn0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mColumn11;
+    destination->mFields.mSecondCode = source->mColumn12;
+    return destination;
+}
+
 DatabaseTable1StorageRow& DatabaseTable1StorageRow::CopyFrom(const DatabaseTable1StorageRow& source)
 {
     MEM_copy(this, &source, sizeof(*this));
@@ -900,6 +912,17 @@ const DatabaseTable2StorageRow* DatabaseTable2StorageIndex::GetRow(unsigned int 
 }
 
 // Copies the complete compact row into this record.
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseTable2StorageRow* PackDatabaseTable2Row(DatabaseTable2StorageRow* destination, const DatabaseTable2Index::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mColumn0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mColumn11;
+    destination->mFields.mSecondCode = source->mColumn12;
+    return destination;
+}
+
 DatabaseTable2StorageRow& DatabaseTable2StorageRow::CopyFrom(const DatabaseTable2StorageRow& source)
 {
     MEM_copy(this, &source, sizeof(*this));
@@ -939,6 +962,17 @@ const DatabaseTable3StorageRow* DatabaseTable3StorageIndex::GetRow(unsigned int 
 }
 
 // Copies the complete compact row into this record.
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseTable3StorageRow* PackDatabaseTable3Row(DatabaseTable3StorageRow* destination, const DatabaseTable3Index::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mField0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mField9;
+    destination->mFields.mSecondCode = source->mField5;
+    return destination;
+}
+
 DatabaseTable3StorageRow& DatabaseTable3StorageRow::CopyFrom(const DatabaseTable3StorageRow& source)
 {
     MEM_copy(this, &source, sizeof(*this));
@@ -978,6 +1012,17 @@ const DatabaseTable4StorageRow* DatabaseTable4StorageIndex::GetRow(unsigned int 
 }
 
 // Copies the complete compact row into this record.
+// Encodes the primary row's calendar year and codes in the compact record.
+extern "C" DatabaseTable4StorageRow* PackDatabaseTable4Row(DatabaseTable4StorageRow* destination, const DatabaseTable4Index::Row* source)
+{
+    const unsigned short baseYear = fn_80329FA0(1).year;
+    const unsigned short rowYear = fn_80329FA0(source->mField0).year;
+    destination->mFields.mYearOffset = rowYear - baseYear;
+    destination->mFields.mFirstCode = source->mField8;
+    destination->mFields.mSecondCode = source->mField9;
+    return destination;
+}
+
 DatabaseTable4StorageRow& DatabaseTable4StorageRow::CopyFrom(const DatabaseTable4StorageRow& source)
 {
     MEM_copy(this, &source, sizeof(*this));

@@ -64,14 +64,24 @@ public:
     };
 private:
     friend class DatabaseTable0PrimaryDescriptor;
+    friend class DatabaseTable0SecondaryDescriptor;
     Row* mRows;
+};
+
+// The original row packers store the year offset and two codes in the first word.
+struct DatabaseCompactRowFields {
+    unsigned char mYearOffset;
+    unsigned int mFirstCode : 6;
+    unsigned int mSecondCode : 3;
+    unsigned int : 15; // Remaining bits are unmodeled.
+    unsigned int mUnknown04; // The packers leave the second word intact.
 };
 
 // In progress. Existing database readers own these eight bytes.
 struct DatabaseCompactIndexRow {
     DatabaseCompactIndexRow& CopyFrom(const DatabaseCompactIndexRow& other);
 
-    char mUnknown00[8]; // Layout within the record is unmodeled.
+    DatabaseCompactRowFields mFields;
 };
 
 // In progress. This index uses eight-byte backing records and supplies default typed accessors.
@@ -877,6 +887,7 @@ public:
     };
 private:
     friend class DatabaseTable1PrimaryDescriptor;
+    friend class DatabaseTable1SecondaryDescriptor;
     Row* mRows;
 };
 
@@ -884,8 +895,7 @@ private:
 struct DatabaseTable1StorageRow {
     DatabaseTable1StorageRow& CopyFrom(const DatabaseTable1StorageRow& source);
 
-private:
-    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+    DatabaseCompactRowFields mFields;
 };
 
 // Retained secondary index for database table 1. Native row layout is incomplete.
@@ -957,6 +967,7 @@ public:
     };
 private:
     friend class DatabaseTable2PrimaryDescriptor;
+    friend class DatabaseTable2SecondaryDescriptor;
     Row* mRows;
 };
 
@@ -964,8 +975,7 @@ private:
 struct DatabaseTable2StorageRow {
     DatabaseTable2StorageRow& CopyFrom(const DatabaseTable2StorageRow& source);
 
-private:
-    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+    DatabaseCompactRowFields mFields;
 };
 
 // Retained secondary index for database table 2. Native row layout is incomplete.
@@ -1035,6 +1045,7 @@ public:
     };
 private:
     friend class DatabaseTable3PrimaryDescriptor;
+    friend class DatabaseTable3SecondaryDescriptor;
     Row* mRows;
 };
 
@@ -1042,8 +1053,7 @@ private:
 struct DatabaseTable3StorageRow {
     DatabaseTable3StorageRow& CopyFrom(const DatabaseTable3StorageRow& source);
 
-private:
-    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+    DatabaseCompactRowFields mFields;
 };
 
 // Retained secondary index for database table 3. Native row layout is incomplete.
@@ -1110,6 +1120,7 @@ public:
     };
 private:
     friend class DatabaseTable4PrimaryDescriptor;
+    friend class DatabaseTable4SecondaryDescriptor;
     Row* mRows;
 };
 
@@ -1117,8 +1128,7 @@ private:
 struct DatabaseTable4StorageRow {
     DatabaseTable4StorageRow& CopyFrom(const DatabaseTable4StorageRow& source);
 
-private:
-    unsigned int mUnknown00[2]; // Packed record fields are unresolved.
+    DatabaseCompactRowFields mFields;
 };
 
 // Retained secondary index for database table 4. Native row layout is incomplete.
