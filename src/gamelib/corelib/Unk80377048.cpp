@@ -6,6 +6,7 @@
 #include "gamelib/corelib/heapregistry.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/corelib/ownedarraystorage.h"
+#include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
 #include "math.h"
 #include "stdio.h"

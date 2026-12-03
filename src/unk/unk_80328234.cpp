@@ -1,7 +1,14 @@
+#include "common/animation/animactor.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/spline.h"
+#include "gamelib/corelib/texttoken.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmath.h"
 #include "realcore/realmem.h"
+#include "unk/animclientregistry.h"
+#include "unk/calendar.h"
+
+#include <stdlib.h>
 
 extern int lbl_8061B88C;
 
@@ -324,4 +331,258 @@ int VectorHermiteCurve::SelectSegment(float* parameter) const
     *parameter = *parameter > (float)(mPointCount - 1) ? (float)(mPointCount - 1)
                : (*parameter < 0.0f ? 0.0f : *parameter);
     return segment;
+}
+
+extern "C" cAnimClient* lbl_806E2A44[3];
+extern "C" int lbl_806E2184[3][20];
+extern "C" AnimClientRegistration lbl_806E2274[250];
+extern "C" int lbl_806202EC;
+extern "C" int lbl_806202F0;
+
+extern "C" void RegisterAnimOwner(cAnimClient* client);
+
+// Registers the owner and adds the client when its registration kind is nonzero.
+void cAnimClient::InitializeRegistration(int kind, void* owner)
+{
+    RegisterAnimOwner(static_cast<cAnimClient*>(owner));
+    mOwner = owner;
+    if (kind && mRegistrationKind == 0) {
+        RegisterKind(kind);
+    }
+}
+
+// Nonzero owner numbers count occupied slots. Zero denotes no owner.
+extern "C" cAnimClient* GetRegisteredAnimOwner(int index)
+{
+    if (index == 0) {
+        return 0;
+    }
+    int count = 0;
+    for (int slot = 1; slot <= 2; ++slot) {
+        cAnimClient* client = lbl_806E2A44[slot];
+        if (client) {
+            ++count;
+        }
+        if (count == index) {
+            return client;
+        }
+    }
+    return 0;
+}
+
+// Finds the owner's ordinal among occupied slots. An unknown owner has no ordinal.
+extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client)
+{
+    if (client == 0) {
+        return 0;
+    }
+    int count = 0;
+    for (int slot = 1; slot <= 2; ++slot) {
+        cAnimClient* entry = lbl_806E2A44[slot];
+        if (entry) {
+            ++count;
+        }
+        if (entry == client) {
+            return count;
+        }
+    }
+    return -1;
+}
+
+// Gives an unlisted owner a free slot and registers its own animation client.
+extern "C" void RegisterAnimOwner(cAnimClient* client)
+{
+    if (client && GetRegisteredAnimOwnerIndex(client) < 0) {
+        int slot = 1;
+        do {
+            if (lbl_806E2A44[slot] == 0) {
+                lbl_806E2A44[slot] = client;
+                ++lbl_806202EC;
+                client->InitializeRegistration(17, client);
+                return;
+            }
+        } while (++slot <= 2);
+    }
+}
+
+// Resolves an owner to its fixed table slot. The default owner uses slot zero.
+extern "C" int FindAnimOwnerSlot(void* owner)
+{
+    if (owner == 0) {
+        return 0;
+    }
+    for (int slot = 0; slot < 3; ++slot) {
+        if (lbl_806E2A44[slot] == owner) {
+            return slot;
+        }
+    }
+    return -1;
+}
+
+// Checks the free-entry hint first, then wraps to the start of the registration table.
+extern "C" int FindFreeAnimRegistration()
+{
+    for (int index = lbl_806202F0; index < 250; ++index) {
+        if (lbl_806E2274[index].client == 0) {
+            return index;
+        }
+    }
+    for (int index = 0; index < 250; ++index) {
+        if (lbl_806E2274[index].client == 0) {
+            return index;
+        }
+    }
+    return 0;
+}
+
+// Clears the owner's registration heads and removes its slot.
+extern "C" void UnregisterAnimOwner(cAnimClient* client)
+{
+    if (client) {
+        int slot = FindAnimOwnerSlot(client);
+        client->Unregister();
+        if (slot >= 0) {
+            for (int kind = 0; kind < 20; ++kind) {
+                lbl_806E2184[slot][kind] = 0;
+            }
+            lbl_806E2A44[slot] = 0;
+            --lbl_806202EC;
+        }
+    }
+}
+
+// Shared storage for one delimiter-separated token, valid until the next read.
+extern char lbl_80691D18[128];
+
+// Returns the trimmed token in shared storage when the input has room to advance past it.
+extern "C" void ReadDelimitedToken(const char** cursor, const char** text, unsigned int* remaining, char separator)
+{
+    *text = 0;
+    int length = 0;
+    CopyToken(*cursor, *remaining, lbl_80691D18, sizeof(lbl_80691D18), separator, &length);
+    if ((unsigned int)length < *remaining) {
+        ShiftToGraphicText(lbl_80691D18, length, 0);
+        *cursor = *cursor + length + 1;
+        *remaining -= length + 1;
+        *text = lbl_80691D18;
+    } else {
+        *remaining = 0;
+    }
+}
+
+// Reads a float when a token is available. The returned status is always success.
+extern "C" int ReadDelimitedFloat(const char** cursor, unsigned int* remaining, float* value, char separator)
+{
+    int length = 0;
+    CopyToken(*cursor, *remaining, lbl_80691D18, sizeof(lbl_80691D18), separator, &length);
+    if ((unsigned int)length < *remaining) {
+        ShiftToGraphicText(lbl_80691D18, length, 0);
+        *value = atof(lbl_80691D18);
+        *cursor = *cursor + length + 1;
+        *remaining -= length + 1;
+    } else {
+        *remaining = 0;
+    }
+    return 1;
+}
+
+// Reports whether the parsed integer fits the inclusive limits, after storing the parsed value.
+extern "C" int ReadDelimitedIntInRange(const char** cursor, unsigned int* remaining, int* value,
+                                      int minimum, int maximum, char separator)
+{
+    int length = 0;
+    CopyToken(*cursor, *remaining, lbl_80691D18, sizeof(lbl_80691D18), separator, &length);
+    int valid = 1;
+    if ((unsigned int)length < *remaining) {
+        ShiftToGraphicText(lbl_80691D18, length, 0);
+        *value = atoi(lbl_80691D18);
+        if (*value < minimum || *value > maximum)
+            valid = 0;
+        *cursor = *cursor + length + 1;
+        *remaining -= length + 1;
+    } else {
+        *remaining = 0;
+    }
+    return valid;
+}
+
+// Publishes the parsed unsigned value only inside the inclusive limits.
+extern "C" int ReadDelimitedUnsignedInRange(const char** cursor, unsigned int* remaining, unsigned int* value,
+                                           unsigned int minimum, unsigned int maximum, char separator)
+{
+    int length = 0;
+    CopyToken(*cursor, *remaining, lbl_80691D18, sizeof(lbl_80691D18), separator, &length);
+    int valid = 1;
+    if ((unsigned int)length < *remaining) {
+        ShiftToGraphicText(lbl_80691D18, length, 0);
+        unsigned int number = atoi(lbl_80691D18);
+        if (number < minimum || number > maximum)
+            valid = 0;
+        else
+            *value = number;
+        *cursor = *cursor + length + 1;
+        *remaining -= length + 1;
+    } else {
+        *remaining = 0;
+    }
+    return valid;
+}
+
+// Releases a loaded archive buffer and returns success to its caller.
+extern "C" int ReleaseArchiveBuffer(void* bytes)
+{
+    MEM_free(bytes);
+    return 1;
+}
+
+// Loads a packed archive entry into the caller's buffer slot when the path exists.
+extern "C" int LoadArchiveBuffer(const char* path, void** bytes, int* length)
+{
+    if (!ResourceFileExists(path, 0))
+        return 0;
+    *bytes = fn_802B9300(path, 0x500, 14, length);
+    return 1;
+}
+
+// Converts the record's hour and minute components to a count in minutes.
+extern "C" int HoursAndMinutesToMinutes(HoursAndMinutes time)
+{
+    return time.hours * 60 + time.minutes;
+}
+
+// Applies the Gregorian century and four-century exceptions.
+extern "C" int IsGregorianLeapYear(unsigned short year)
+{
+    if (year % 4 == 0) {
+        if (year % 100 == 0)
+            return year % 400 == 0;
+        return 1;
+    }
+    return 0;
+}
+
+// Returns the Gregorian weekday with Sunday at zero. The input month is zero-based.
+extern "C" int GregorianWeekday(int month, int day, int year)
+{
+    int monthNumber = month + 1;
+    int adjustment = (14 - monthNumber) / 12;
+    int adjustedYear = year - adjustment;
+    int adjustedMonth = monthNumber + 12 * adjustment - 2;
+    return (day + adjustedYear + adjustedYear / 4 - adjustedYear / 100 + adjustedYear / 400 +
+            31 * adjustedMonth / 12) % 7;
+}
+
+// Finds the first requested weekday on or after the starting day, within seven days.
+extern "C" int FindNextGregorianWeekday(int ordinalDay, int weekday)
+{
+    for (int offset = 0; offset <= 6; ++offset) {
+        int day = ordinalDay + offset;
+        PackedCalendarDate date = fn_80329FA0(day);
+        int month = date.month;
+        int dayOfMonth = date.day;
+        int year = date.year;
+        if (GregorianWeekday(month - 1, dayOfMonth, year) == weekday)
+            return day;
+    }
+    return ordinalDay;
 }

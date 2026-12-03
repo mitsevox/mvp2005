@@ -53,8 +53,15 @@ public:
     virtual void ClientSlot15();
     virtual void CopyTrack(int track);
 
-    void* mOwner;     // 0x1C object the animation client is registered with
-    char mPad20[4];   // 0x20 remaining client state
+    void InitializeRegistration(int kind, void* owner);
+    void Unregister();
+
+    void* mOwner; // 0x1C object the animation client is registered with
+
+private:
+    void RegisterKind(int kind);
+
+    int mRegistrationKind; // 0x20 registered list; zero means inactive
 };
 
 // Active nodes carry an object and its insertion priority. Blocks and free nodes use the links.

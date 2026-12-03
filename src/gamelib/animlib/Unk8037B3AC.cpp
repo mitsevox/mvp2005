@@ -829,6 +829,18 @@ void cAnimPairList::CopyFrom(const cAnimPairList& input)
     mDefault = input.mDefault;
 }
 
+// Releases the pair list's lookup table.
+cAnimPairList::~cAnimPairList()
+{
+    if (mMap) {
+        for (int index = 0; index < mMap->GetCount(); ++index) {
+            mMap->GetFirstValueAt(index);
+        }
+        delete mMap;
+        mMap = 0;
+    }
+}
+
 // Reads the keyed paths and retains the default by name until resolution.
 void cAnimPairList::Parse(const char* text, int size)
 {
