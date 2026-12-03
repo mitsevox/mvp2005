@@ -3534,3 +3534,109 @@ char* DatabaseAuxiliaryTailRow16Index::ReadText(int, unsigned int, char* output)
 void DatabaseAuxiliaryTailRow16Index::WriteText(int, unsigned int, const char*, int)
 {
 }
+
+// Transfers the fallback key and refreshes the checksum in mode zero.
+void cDatabaseIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mFallbackKey, sizeof(mFallbackKey));
+    if (transfer.GetMode() == 0)
+        mChecksum = CalculateChecksum();
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedByteRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedRow12Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedPackedRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseWideRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseCompactRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseAuxiliaryMainRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseAuxiliaryTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseAuxiliaryPairRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseAuxiliaryGroupRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedMainRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedSideRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseLookupMainRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseLookupByteRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}

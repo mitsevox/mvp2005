@@ -14,6 +14,7 @@ public:
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMinimum(int field);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -45,6 +46,7 @@ public:
     virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
     DatabaseCompactIndexRow* GetRow(unsigned int row);
@@ -63,6 +65,7 @@ public:
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -112,6 +115,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -140,6 +144,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -176,6 +181,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -203,6 +209,7 @@ public:
     virtual ~DatabaseExtendedMainRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMinimum(int field);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -222,6 +229,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* source, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -292,6 +300,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -305,10 +314,14 @@ private:
 class DatabaseLookupMainRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseLookupMainRowIndex();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    // In progress. The copy covers the whole row; its fields are unresolved.
+    struct Row {
+        char mUnknown00[60]; // Bytes transferred as a single record.
+    };
     Row* mRows;
 };
 
@@ -316,10 +329,14 @@ private:
 class DatabaseLookupTailRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseLookupTailRowIndex();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    // In progress. The copy covers the whole row; its fields are unresolved.
+    struct Row {
+        char mUnknown00[4]; // Bytes transferred as a single record.
+    };
     Row* mRows;
 };
 
@@ -330,6 +347,7 @@ public:
     virtual void ClearRow(unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
@@ -345,10 +363,14 @@ public:
     virtual ~DatabaseExtendedRow12Index();
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    // In progress. The copy covers the whole row; its fields are unresolved.
+    struct Row {
+        char mUnknown00[12]; // Bytes transferred as a single record.
+    };
     Row* mRows;
 };
 
@@ -358,10 +380,14 @@ public:
     virtual ~DatabaseExtendedPackedRowIndex();
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
 private:
-    struct Row;
+    // In progress. The copy covers the whole row; its fields are unresolved.
+    struct Row {
+        char mUnknown00[4]; // Bytes transferred as a single record.
+    };
     Row* mRows;
 };
 

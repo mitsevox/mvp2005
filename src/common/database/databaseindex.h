@@ -2,7 +2,18 @@
 #define DATABASE_INDEX_H
 
 class cHashTable;
-class DatabaseBufferTransfer;
+
+// In progress. The binary index transfer uses this shared byte cursor interface.
+class DatabaseBufferTransfer {
+public:
+    // Transfers a byte span and advances the caller's cursor by its length.
+    virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size) = 0;
+    // Mode zero refreshes the index checksum after its key is transferred.
+    virtual int GetMode() const = 0;
+
+private:
+    int mSkipCopy;
+};
 
 // In progress. The index uses the descriptor's lookup table and dispatches typed row access.
 class cDatabaseIndex {
@@ -34,7 +45,7 @@ private:
     char mUnknown00[0x10]; // Fields before the hash table are unresolved.
     cHashTable* mLookup;
     unsigned int mFallbackKey;
-    char mUnknown18[4]; // Unresolved word before the allocated row count.
+    unsigned int mChecksum;
     unsigned int mRowCapacity;
 };
 
