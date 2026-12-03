@@ -353,6 +353,12 @@ struct TaskFind : public TaskNamedFile {
 // The instance layout and virtual dispatch are still incomplete.
 class GCInterface : public InterfaceImp {
 public:
+    explicit GCInterface(const SystemInterface& system);
+
+    static void* operator new(unsigned int size) {
+        return AllocateMemSize(0, size, 0, 0, 0);
+    }
+
     static int ConvertUmsgToOption(UserMessage message, int options, TaskID taskID);
     void SendMessage(UserMessage message, int argument);
     CardResult CheckCard(const CardID& card);
@@ -412,5 +418,6 @@ extern Realmc::TaskOpen lbl_806AB1DC;
 extern Realmc::TaskTransfer lbl_806AB228;
 extern Realmc::TaskTransfer lbl_806AB258;
 extern "C" Realmc::GCMessage lbl_806AB4C8;
+extern Realmc::GCInterface* lbl_806EEA60;
 
 #endif

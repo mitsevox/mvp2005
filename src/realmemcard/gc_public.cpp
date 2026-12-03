@@ -5,7 +5,6 @@
 #include <string.h>
 
 extern unsigned short lbl_806AB558[];
-extern Realmc::GCInterface* lbl_806EEA60;
 extern Realmc::TaskTrcStartGame lbl_806AAEB0;
 extern Realmc::TaskTrc lbl_806AAF2C;
 extern Realmc::TaskTrcSaveFile lbl_806AAF90;

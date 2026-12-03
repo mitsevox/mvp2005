@@ -1,5 +1,24 @@
 # GeomMesh::Set (0x802E4F8C)
 
+**90.32% (full report), 90.22% (direct objdiff), 70.42% in trial.py, 2026-12-03.** The target
+walks the record's point and plane arrays backward through separate source registers while
+indexing the owned destination arrays. The source now starts each cursor at the end of its
+record array and decrements it before use. A positive-count check keeps the cursor at the
+base when the array is empty, including for an empty record's null pointer. Source and
+destination visit the same indices in the same order as before.
+
+On the same pinned compiler, the previous indexing measured 88.32% in the full report and
+67.50% in trial.py. An unguarded one-past cursor measured 90.26% direct objdiff and would do
+pointer arithmetic even for a negative count. Moving each entire loop inside a positive-count
+branch measured 88.08%. Keeping the start-index loop with a guarded cursor setup measured 89.01%.
+Guarding the start and using a decrementing `do` loop measured 88.57%.
+
+The target computes each source address at the last element and steps down after the loads.
+The source starts one past the last element and steps down before the loads, which produces an
+update-form load in the point loop. The compiler also keeps the address of `mScale` in a saved
+register, and the inverse matrix and plane temporaries still use different loads and addresses.
+There are 478 emitted instructions against 482 in the target.
+
 **88.3% (objdiff), 67.5% in trial.py, 2026-12-01, geomlib lane.** 482 instructions in the target,
 475 in ours. Both branches, the plane rebuild and the local box are in place; the stack layout
 matches (the 3x3 matrix at sp+0x08, the point at +0x30, the normal at +0x40, temporaries at

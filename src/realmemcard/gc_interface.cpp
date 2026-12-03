@@ -7,6 +7,17 @@
 
 namespace Realmc {
 
+// Installs the game services and shares one card interface among its callers.
+GCInterface* Interface::CreateInstance(const SystemInterface& system) {
+    SetMemAllocator(system.mAllocator);
+    if (!lbl_806EEA60) {
+        lbl_806EEA60 = new GCInterface(system);
+    } else {
+        lbl_806EEA60->AddRef();
+    }
+    return lbl_806EEA60;
+}
+
 // Clears one file entry while preserving the selected card slot.
 void FindInfoStruct::Clear() {
     mFileName = 0;
