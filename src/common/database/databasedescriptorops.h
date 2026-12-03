@@ -954,14 +954,6 @@ struct DatabaseLookupDescriptorView : DatabaseIndexedDescriptorView {
     cDatabaseIndex* mTailIndex;
 };
 
-// In progress. Storage view of the auxiliary descriptor's index groups.
-struct DatabaseAuxiliaryDescriptorView : DatabaseIndexedDescriptorView {
-    cDatabaseIndex* mSecondaryIndexes[2];
-    cDatabaseTableManager::IndexGroup mGroups[2];
-    cDatabaseIndex* mSlots[5];
-    cDatabaseIndex* mTailIndex;
-};
-
 
 // Clears all allocated rows before resetting the hash table's active range.
 inline void ClearDatabaseDescriptorRows(cHashTable*& state, cDatabaseIndex*& index)
