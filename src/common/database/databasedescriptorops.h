@@ -69,6 +69,7 @@ public:
     DatabaseAuxiliaryMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseAuxiliaryMainRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
@@ -224,6 +225,7 @@ public:
     DatabaseExtendedMainRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     virtual ~DatabaseExtendedMainRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
     virtual int GetFieldMinimum(int field);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;

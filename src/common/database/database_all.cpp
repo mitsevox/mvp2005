@@ -10,6 +10,11 @@
 
 #include <string.h>
 
+// Derived indexes own the backing rows. The base leaves the borrowed lookup intact.
+cDatabaseIndex::~cDatabaseIndex()
+{
+}
+
 // An explicit lookup omits the fallback record.
 int cDatabaseIndex::FindIndex(unsigned int key) const
 {
@@ -1433,6 +1438,99 @@ void DatabaseCompactRowIndex::WriteText(int, unsigned int, const char*, int)
 {
 }
 
+// Gives the upper bound for each integer field, with zero for unrecognized selectors.
+int DatabaseAuxiliaryMainRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 100;
+        break;
+    case 1:
+        value = 15;
+        break;
+    case 2:
+        value = 15;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 100;
+        break;
+    case 5:
+        value = 101;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 15;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 100;
+        break;
+    case 10:
+        value = 100;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 15;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 100;
+        break;
+    case 15:
+        value = 100;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 15;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 100;
+        break;
+    case 20:
+        value = 100;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 15;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 100;
+        break;
+    case 25:
+        value = 100;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 100;
+        break;
+    }
+    return value;
+}
+
 // Returns the zero lower bound for the auxiliary main fields.
 int DatabaseAuxiliaryMainRowIndex::GetFieldMinimum(int field)
 {
@@ -2095,6 +2193,180 @@ void DatabaseAuxiliaryGroupRowIndex::WriteInt(int field, unsigned int row, int v
     }
 }
 
+// Gives the upper bound for each integer field, with zero for unrecognized selectors.
+int DatabaseExtendedMainRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 15;
+        break;
+    case 13:
+        value = 100;
+        break;
+    case 14:
+        value = 15;
+        break;
+    case 15:
+        value = 15;
+        break;
+    case 16:
+        value = 15;
+        break;
+    case 17:
+        value = 15;
+        break;
+    case 18:
+        value = 15;
+        break;
+    case 19:
+        value = 15;
+        break;
+    case 20:
+        value = 15;
+        break;
+    case 21:
+        value = 15;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 255;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 0;
+        break;
+    case 28:
+        value = 0;
+        break;
+    case 29:
+        value = 100;
+        break;
+    case 30:
+        value = 0;
+        break;
+    case 31:
+        value = 0;
+        break;
+    case 32:
+        value = 0;
+        break;
+    case 33:
+        value = 0;
+        break;
+    case 34:
+        value = 0;
+        break;
+    case 35:
+        value = 0;
+        break;
+    case 36:
+        value = 0;
+        break;
+    case 37:
+        value = 0;
+        break;
+    case 38:
+        value = 0;
+        break;
+    case 39:
+        value = 0;
+        break;
+    case 40:
+        value = 0;
+        break;
+    case 41:
+        value = 0;
+        break;
+    case 42:
+        value = 0;
+        break;
+    case 43:
+        value = 0;
+        break;
+    case 44:
+        value = 0;
+        break;
+    case 45:
+        value = 0;
+        break;
+    case 46:
+        value = 0;
+        break;
+    case 47:
+        value = 0;
+        break;
+    case 48:
+        value = 0;
+        break;
+    case 49:
+        value = 0;
+        break;
+    case 50:
+        value = 0;
+        break;
+    case 51:
+        value = 0;
+        break;
+    case 52:
+        value = 0;
+        break;
+    case 53:
+        value = 0;
+        break;
+    case 54:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
 // Returns the zero lower bound for the extended main fields.
 int DatabaseExtendedMainRowIndex::GetFieldMinimum(int field)
 {
@@ -2263,6 +2535,96 @@ int DatabaseExtendedMainRowIndex::GetFieldMinimum(int field)
         value = 0;
         break;
     case 54:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Gives the upper bound for each integer field, with zero for unrecognized selectors.
+int DatabaseExtendedSideRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 100;
+        break;
+    case 1:
+        value = 100;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 0;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
         value = 0;
         break;
     }
