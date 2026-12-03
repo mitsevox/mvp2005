@@ -1,4 +1,5 @@
 #include "common/database/databaseindex.h"
+#include "common/database/databasepackedarray.h"
 #include "common/database/databaserows.h"
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
@@ -11,6 +12,618 @@
 extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
+extern const float lbl_80600CA0;
+
+// Allocates the payload's packed rows and sets the original fallback lookup key.
+DatabasePayloadRowIndex::DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
+    : cDatabaseIndex(sourceName, lookup, rowCount), mRows(0)
+{
+    mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
+    mFallbackKey = HashTableKey(lbl_805FE454);
+}
+
+// Frees the owned row backing before the base index is released.
+DatabasePayloadRowIndex::~DatabasePayloadRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Resets one allocated payload row without removing its lookup key.
+void DatabasePayloadRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Supplies the payload column's native upper bound to the generic field reader.
+int DatabasePayloadRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = -1;
+        break;
+    case 1:
+        value = -1;
+        break;
+    case 2:
+        value = -1;
+        break;
+    case 3:
+        value = -1;
+        break;
+    case 4:
+        value = -1;
+        break;
+    case 5:
+        value = -1;
+        break;
+    case 6:
+        value = -1;
+        break;
+    case 7:
+        value = -1;
+        break;
+    case 8:
+        value = -1;
+        break;
+    case 9:
+        value = -1;
+        break;
+    case 10:
+        value = -1;
+        break;
+    case 11:
+        value = -1;
+        break;
+    case 12:
+        value = -1;
+        break;
+    case 13:
+        value = -1;
+        break;
+    case 14:
+        value = 1;
+        break;
+    case 15:
+        value = 31;
+        break;
+    case 16:
+        value = 7;
+        break;
+    case 17:
+        value = 1;
+        break;
+    case 18:
+        value = 3;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 65535;
+        break;
+    case 22:
+        value = 65535;
+        break;
+    case 23:
+        value = 65535;
+        break;
+    case 24:
+        value = 65535;
+        break;
+    case 25:
+        value = 65535;
+        break;
+    case 26:
+        value = 65535;
+        break;
+    case 27:
+        value = 65535;
+        break;
+    case 28:
+        value = 65535;
+        break;
+    case 29:
+        value = 65535;
+        break;
+    case 30:
+        value = 65535;
+        break;
+    case 31:
+        value = 65535;
+        break;
+    case 32:
+        value = 65535;
+        break;
+    case 33:
+        value = 65535;
+        break;
+    case 34:
+        value = 3;
+        break;
+    }
+    return value;
+}
+
+// Supplies zero as the lower bound for payload columns.
+int DatabasePayloadRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 0;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 0;
+        break;
+    case 28:
+        value = 0;
+        break;
+    case 29:
+        value = 0;
+        break;
+    case 30:
+        value = 0;
+        break;
+    case 31:
+        value = 0;
+        break;
+    case 32:
+        value = 0;
+        break;
+    case 33:
+        value = 0;
+        break;
+    case 34:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Reads a selected packed or full-width column, with zero for a missing row or field.
+int DatabasePayloadRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mColumn0;
+            break;
+        case 1:
+            value = mRows[row].mColumn1;
+            break;
+        case 2:
+            value = mRows[row].mColumn2;
+            break;
+        case 3:
+            value = mRows[row].mColumn3;
+            break;
+        case 4:
+            value = mRows[row].mColumn4;
+            break;
+        case 5:
+            value = mRows[row].mColumn5;
+            break;
+        case 6:
+            value = mRows[row].mColumn6;
+            break;
+        case 7:
+            value = mRows[row].mColumn7;
+            break;
+        case 8:
+            value = mRows[row].mColumn8;
+            break;
+        case 9:
+            value = mRows[row].mColumn9;
+            break;
+        case 10:
+            value = mRows[row].mColumn10;
+            break;
+        case 11:
+            value = mRows[row].mColumn11;
+            break;
+        case 12:
+            value = mRows[row].mColumn12;
+            break;
+        case 13:
+            value = mRows[row].mColumn13;
+            break;
+        case 14:
+            value = mRows[row].mColumn14;
+            break;
+        case 15:
+            value = mRows[row].mColumn15;
+            break;
+        case 16:
+            value = mRows[row].mColumn16;
+            break;
+        case 17:
+            value = mRows[row].mColumn17;
+            break;
+        case 18:
+            value = mRows[row].mColumn18;
+            break;
+        case 19:
+            value = mRows[row].mColumn19;
+            break;
+        case 20:
+            value = mRows[row].mColumn20;
+            break;
+        case 21:
+            value = mRows[row].mColumn21;
+            break;
+        case 22:
+            value = mRows[row].mColumn22;
+            break;
+        case 23:
+            value = mRows[row].mColumn23;
+            break;
+        case 24:
+            value = mRows[row].mColumn24;
+            break;
+        case 25:
+            value = mRows[row].mColumn25;
+            break;
+        case 26:
+            value = mRows[row].mColumn26;
+            break;
+        case 27:
+            value = mRows[row].mColumn27;
+            break;
+        case 28:
+            value = mRows[row].mColumn28;
+            break;
+        case 29:
+            value = mRows[row].mColumn29;
+            break;
+        case 30:
+            value = mRows[row].mColumn30;
+            break;
+        case 31:
+            value = mRows[row].mColumn31;
+            break;
+        case 32:
+            value = mRows[row].mColumn32;
+            break;
+        case 33:
+            value = mRows[row].mColumn33;
+            break;
+        case 34:
+            value = mRows[row].mColumn34;
+            break;
+        }
+    }
+    return value;
+}
+
+// Dispatches reference columns through the concrete integer reader.
+int DatabasePayloadRowIndex::ReadReference(int field, unsigned int row)
+{
+    return ReadInt(field, row);
+}
+
+// Dispatches scalar payload fields through the concrete integer reader.
+int DatabasePayloadRowIndex::ReadValue(int field, unsigned int row)
+{
+    return ReadInt(field, row);
+}
+
+// Routes a scalar update to the concrete index's integer writer.
+void DatabasePayloadRowIndex::WriteValue(int field, unsigned int row, int value)
+{
+    WriteInt(field, row, value);
+}
+
+// Supplies the database's empty text default in the caller's buffer.
+char* DatabasePayloadRowIndex::ReadText(int, unsigned int, char* output)
+{
+    strcpy(output, lbl_80619308);
+    return output;
+}
+
+// Supplies the original zero value for unrepresented float columns.
+float DatabasePayloadRowIndex::ReadFloat(int, unsigned int)
+{
+    return lbl_805FE458;
+}
+
+// Leaves the packed payload intact when asked to write a text field.
+void DatabasePayloadRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Writes full-width values directly and saturates packed values to their unsigned storage widths.
+void DatabasePayloadRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mColumn0 = value;
+        break;
+    case 1:
+        mRows[row].mColumn1 = value;
+        break;
+    case 2:
+        mRows[row].mColumn2 = value;
+        break;
+    case 3:
+        mRows[row].mColumn3 = value;
+        break;
+    case 4:
+        mRows[row].mColumn4 = value;
+        break;
+    case 5:
+        mRows[row].mColumn5 = value;
+        break;
+    case 6:
+        mRows[row].mColumn6 = value;
+        break;
+    case 7:
+        mRows[row].mColumn7 = value;
+        break;
+    case 8:
+        mRows[row].mColumn8 = value;
+        break;
+    case 9:
+        mRows[row].mColumn9 = value;
+        break;
+    case 10:
+        mRows[row].mColumn10 = value;
+        break;
+    case 11:
+        mRows[row].mColumn11 = value;
+        break;
+    case 12:
+        mRows[row].mColumn12 = value;
+        break;
+    case 13:
+        mRows[row].mColumn13 = value;
+        break;
+    case 14:
+        mRows[row].mColumn14 = (unsigned int)value > 1u ? 1u : (unsigned int)value;
+        break;
+    case 15:
+        mRows[row].mColumn15 = (unsigned int)value > 31u ? 31u : (unsigned int)value;
+        break;
+    case 16:
+        mRows[row].mColumn16 = (unsigned int)value > 7u ? 7u : (unsigned int)value;
+        break;
+    case 17:
+        mRows[row].mColumn17 = (unsigned int)value > 1u ? 1u : (unsigned int)value;
+        break;
+    case 18:
+        mRows[row].mColumn18 = (unsigned int)value > 3u ? 3u : (unsigned int)value;
+        break;
+    case 19:
+        mRows[row].mColumn19 = (unsigned int)value > 7u ? 7u : (unsigned int)value;
+        break;
+    case 20:
+        mRows[row].mColumn20 = (unsigned int)value > 1u ? 1u : (unsigned int)value;
+        break;
+    case 21:
+        mRows[row].mColumn21 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 22:
+        mRows[row].mColumn22 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 23:
+        mRows[row].mColumn23 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 24:
+        mRows[row].mColumn24 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 25:
+        mRows[row].mColumn25 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 26:
+        mRows[row].mColumn26 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 27:
+        mRows[row].mColumn27 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 28:
+        mRows[row].mColumn28 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 29:
+        mRows[row].mColumn29 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 30:
+        mRows[row].mColumn30 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 31:
+        mRows[row].mColumn31 = (unsigned int)value > 65535u ? 65535u : (unsigned int)value;
+        break;
+    case 32:
+        mRows[row].mColumn32 = (unsigned int)value > 32767u ? 32767u : (unsigned int)value;
+        break;
+    case 33:
+        mRows[row].mColumn33 = (unsigned int)value > 32767u ? 32767u : (unsigned int)value;
+        break;
+    case 34:
+        mRows[row].mColumn34 = (unsigned int)value > 3u ? 3u : (unsigned int)value;
+        break;
+    }
+}
+
+// Transfers the shared index before its contiguous payload rows.
+void DatabasePayloadRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Checksums the index object itself, including its row pointer.
+unsigned int DatabasePayloadRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Starts an unused sample definition with zero values and a zero tag.
+inline SampledRecordArray::Record::Record() : mTag(0)
+{
+    mValue = lbl_80600CA0;
+    mSecond = lbl_80600CA0;
+    mThird = lbl_80600CA0;
+    mFourth = lbl_80600CA0;
+}
+
+// Allocates the float samples and their corresponding definitions.
+SampledRecordArray::SampledRecordArray(DatabaseSampleSource* source, int count, int tag)
+    : mSource(source), mCount(count), mSamples(0), mRecords(0)
+{
+    mTag = tag;
+    mSamples = new ((cMemHeap*)0) float[count];
+    if (!mRecords)
+        mRecords = new ((cMemHeap*)0) Record[count];
+}
+
+// Releases the samples before releasing their definitions.
+SampledRecordArray::~SampledRecordArray()
+{
+    if (mSamples) {
+        delete[] mSamples;
+        mSamples = 0;
+    }
+    if (mRecords) {
+        delete[] mRecords;
+        mRecords = 0;
+    }
+}
+
+// Returns the cached float for a sample index.
+float SampledRecordArray::GetSample(int index)
+{
+    return mSamples[index];
+}
+
+// Replaces one cached float without changing its source record.
+void SampledRecordArray::SetSample(int index, float value)
+{
+    mSamples[index] = value;
+}
+
+// Refreshes each cached sample from the first value in its virtual record.
+void SampledRecordArray::RefreshSamples()
+{
+    for (int index = 0; index < mCount; ++index)
+        SetSample(index, GetRecord(index)->mValue);
+}
+
+// Transfers the sample count before the corresponding float values.
+void SampledRecordArray::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
+    transfer.TransferBytes(cursor, mSamples, mCount * sizeof(*mSamples));
+}
+
+// Returns the tag supplied when the sample array was created.
+int SampledRecordArray::GetTag()
+{
+    return mTag;
+}
+
+// Returns the backing record for a sample index.
+SampledRecordArray::Record* SampledRecordArray::GetRecord(int index)
+{
+    return &mRecords[index];
+}
+
+// Updates all five fields of one sample definition.
+void SampledRecordArray::SetRecord(int index, float value, float second, float third, float fourth, int tag)
+{
+    mRecords[index].mValue = value;
+    mRecords[index].mSecond = second;
+    mRecords[index].mThird = third;
+    mRecords[index].mFourth = fourth;
+    mRecords[index].mTag = tag;
+}
 
 // Clears an allocated compact row without changing its key.
 void DatabaseTable1StorageIndex::ClearRow(unsigned int row)

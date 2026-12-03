@@ -70,7 +70,6 @@ unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payl
 unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
 }
 
-
 // Finds the auxiliary key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyBySecondValue(int value) const
 {
