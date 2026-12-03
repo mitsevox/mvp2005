@@ -711,6 +711,51 @@ unsigned int cDatabaseTableManager::CountPayloadRows() const
     return fn_800A883C(&mPayloadTable)->GetCount();
 }
 
+// Reads a key from the selected auxiliary index by row.
+unsigned int cDatabaseTableManager::GetAuxiliaryGroupRowKey(int row, int group) const
+{
+    return fn_80071784(mAuxiliaryGroups[group].mIndex, row);
+}
+
+// Reads a reference field for the resolved payload row.
+int cDatabaseTableManager::ReadPayloadReferenceByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the payload value for the resolved row.
+int cDatabaseTableManager::ReadPayloadValueByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Writes the payload value for the resolved row.
+void cDatabaseTableManager::WritePayloadValueByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mPayloadTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads a reference directly from a payload row.
+int cDatabaseTableManager::ReadPayloadReferenceByRow(int field, unsigned int row) const
+{
+    return ((DatabasePayloadRowIndex*)mPayloadTable.mIndex)->ReadReference(field, row);
+}
+
+// Reads the value directly from a payload row.
+int cDatabaseTableManager::ReadPayloadValueByRow(int field, unsigned int row) const
+{
+    return ((DatabasePayloadRowIndex*)mPayloadTable.mIndex)->ReadValue(field, row);
+}
+
+// Writes the value directly into a payload row.
+void cDatabaseTableManager::WritePayloadValueByRow(int field, unsigned int row, int value)
+{
+    ((DatabasePayloadRowIndex*)mPayloadTable.mIndex)->WriteValue(field, row, value);
+}
+
 // Reads the key at the supplied row of the payload table.
 unsigned int cDatabaseTableManager::GetPayloadRowKey(int row) const
 {
@@ -856,6 +901,12 @@ unsigned int HashQualifiedTableKey(const char* text, int length)
 unsigned int HashTableKey(const char* text, int length)
 {
     return HashString(text, length);
+}
+
+// Hashes a complete, NUL-terminated table key.
+unsigned int HashTableKey(const char* text)
+{
+    return HashTableKey(text, 0);
 }
 
 // An unrecognized table selector has no rows.
@@ -1152,7 +1203,6 @@ extern const char lbl_805B3B4C[];
 extern const char lbl_805B3C54[];
 extern const char lbl_805B40B8[];
 extern "C" unsigned int fn_8007366C(const char* key, const char* scope);
-extern "C" unsigned int fn_800736EC(const char* key);
 
 // Allocates the row storage and sets the fallback key in the qualified namespace.
 DatabaseWideRowIndex::DatabaseWideRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
@@ -4657,6 +4707,26 @@ int cDatabaseTableManager::ExtendedDescriptor::EraseRow(unsigned int key)
     return removed;
 }
 
+// Moves source names to the secondary indexes after exchanging the two groups.
+void cDatabaseTableManager::ExtendedDescriptor::PrepareSecondaryRows()
+{
+    IndexGroup group = mGroups[0];
+    char sourceName[16];
+    mGroups[0] = mGroups[1];
+    mGroups[1] = group;
+    strcpy(sourceName, mGroups[0].mIndex->GetSourceName());
+    strcpy(mGroups[1].mIndex->GetSourceName(), sourceName);
+    const char* emptySource = lbl_805B2CB0;
+    strcpy(mGroups[0].mIndex->GetSourceName(), emptySource);
+    strcpy(sourceName, mGroups[0].mSubindexes[1]->GetSourceName());
+    strcpy(mGroups[1].mSubindexes[1]->GetSourceName(), sourceName);
+    strcpy(mGroups[0].mSubindexes[1]->GetSourceName(), emptySource);
+    strcpy(sourceName, mGroups[0].mSubindexes[0]->GetSourceName());
+    strcpy(mGroups[1].mSubindexes[0]->GetSourceName(), sourceName);
+    strcpy(mGroups[0].mSubindexes[0]->GetSourceName(), emptySource);
+    ClearSecondaryRows();
+}
+
 // Clears the secondary group while keeping the primary group intact.
 void cDatabaseTableManager::ExtendedDescriptor::ClearSecondaryRows()
 {
@@ -4680,6 +4750,36 @@ void cDatabaseTableManager::ExtendedDescriptor::Transfer(char*& cursor, Database
             mGroups[i].mSubindexes[j]->Transfer(cursor, transfer);
     }
     mTailIndex->Transfer(cursor, transfer);
+}
+
+extern const char lbl_805B5828[];
+extern const char lbl_805B5834[];
+extern const char lbl_805B5840[];
+extern const char lbl_805B5850[];
+extern const char lbl_805B5860[];
+
+// Allocates each missing extended store at the shared row capacity.
+void cDatabaseTableManager::ExtendedDescriptor::CreateStorage()
+{
+    const unsigned int rowCapacity = 1800;
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(rowCapacity, 0, 0, lbl_805B5748, 2920);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseAuxiliaryMainRowIndex(lbl_805B5828, mState, rowCapacity);
+    if (!mGroups[0].mIndex)
+        mGroups[0].mIndex = new ((cMemHeap*)0) DatabaseAuxiliaryPairRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[1].mIndex)
+        mGroups[1].mIndex = new ((cMemHeap*)0) DatabaseAuxiliaryPairRowIndex(lbl_805B5834, mState, rowCapacity);
+    if (!mGroups[0].mSubindexes[1])
+        mGroups[0].mSubindexes[1] = new ((cMemHeap*)0) DatabaseAuxiliaryGroupRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[0].mSubindexes[0])
+        mGroups[0].mSubindexes[0] = new ((cMemHeap*)0) DatabaseAuxiliaryGroupRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[1].mSubindexes[1])
+        mGroups[1].mSubindexes[1] = new ((cMemHeap*)0) DatabaseAuxiliaryGroupRowIndex(lbl_805B5840, mState, rowCapacity);
+    if (!mGroups[1].mSubindexes[0])
+        mGroups[1].mSubindexes[0] = new ((cMemHeap*)0) DatabaseAuxiliaryGroupRowIndex(lbl_805B5850, mState, rowCapacity);
+    if (!mTailIndex)
+        mTailIndex = new ((cMemHeap*)0) DatabaseAuxiliaryTailRowIndex(lbl_805B5860, mState, rowCapacity);
 }
 
 // Releases the extended descriptor’s hash table and all of its owned indexes.
@@ -5637,7 +5737,7 @@ DatabaseLookupByteRowIndex::DatabaseLookupByteRowIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+    mFallbackKey = HashTableKey(lbl_805B3B4C);
 }
 
 // Releases the owned 4-byte backing rows before the base destructor runs.
@@ -5900,7 +6000,7 @@ DatabaseLookupMainRowIndex::DatabaseLookupMainRowIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+    mFallbackKey = HashTableKey(lbl_805B3B4C);
 }
 
 // Releases the owned 60-byte backing rows before the base destructor runs.
@@ -6673,7 +6773,7 @@ DatabaseLookupTailRowIndex::DatabaseLookupTailRowIndex(const char* sourceName, c
 {
     mRows = new ((cMemHeap*)0) Row[GetRowCapacity()];
     MEM_clear(mRows, GetRowCapacity() * sizeof(*mRows));
-    mFallbackKey = fn_800736EC(lbl_805B3B4C);
+    mFallbackKey = HashTableKey(lbl_805B3B4C);
 }
 
 // Releases the owned 4-byte backing rows before the base destructor runs.
@@ -7303,6 +7403,28 @@ void DatabaseLookupDescriptor::ClearRow(unsigned int)
 {
 }
 
+extern const char lbl_805B5784[];
+extern const char lbl_805B5790[];
+extern const char lbl_805B579C[];
+
+// Allocates missing members of the lookup descriptor.
+void DatabaseLookupDescriptor::CreateStorage()
+{
+    const unsigned int rowCapacity = 126;
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(rowCapacity, 0, 0, lbl_805B5748, 455);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseLookupMainRowIndex(lbl_805B5784, mState, rowCapacity);
+    if (!mIndexedRows)
+        mIndexedRows = new ((cMemHeap*)0) DatabaseIndexedRowStore(lbl_805B5790, mState, rowCapacity);
+    if (!mPairIndexes[0])
+        mPairIndexes[0] = new ((cMemHeap*)0) DatabaseLookupByteRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mPairIndexes[1])
+        mPairIndexes[1] = new ((cMemHeap*)0) DatabaseLookupByteRowIndex(lbl_805B579C, mState, rowCapacity);
+    if (!mTailIndex)
+        mTailIndex = new ((cMemHeap*)0) DatabaseLookupTailRowIndex(lbl_805B2CB0, mState, rowCapacity);
+}
+
 // Releases the indexed store and all of its backing indexes.
 void DatabaseLookupDescriptor::ReleaseStorage()
 {
@@ -7355,6 +7477,20 @@ void DatabaseLookupDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& t
     mPairIndexes[1]->Transfer(cursor, transfer);
     mPairIndexes[0]->Transfer(cursor, transfer);
     mTailIndex->Transfer(cursor, transfer);
+}
+
+// Swaps the paired lookup indexes and clears the rows in the new secondary slot.
+void DatabaseLookupDescriptor::PrepareSecondaryRows()
+{
+    char savedName[16];
+    cDatabaseIndex* secondary = mPairIndexes[1];
+    cDatabaseIndex* primary = mPairIndexes[0];
+    mPairIndexes[0] = secondary;
+    mPairIndexes[1] = primary;
+    strcpy(savedName, secondary->GetSourceName());
+    strcpy(mPairIndexes[1]->GetSourceName(), savedName);
+    strcpy(mPairIndexes[0]->GetSourceName(), lbl_805B2CB0);
+    ClearSecondaryRows();
 }
 
 // Clears the second paired index without changing the other lookup stores.
@@ -7410,6 +7546,32 @@ void DatabaseAuxiliaryDescriptor::ClearRow(unsigned int key)
     for (int i = 0; i < 5; ++i)
         mSlots[i]->ClearRow(mSlots[i]->FindIndexOrDefault(key));
     mTailIndex->ClearRow(mTailIndex->FindIndexOrDefault(key));
+}
+
+// Moves source names to the secondary indexes after exchanging the groups and first two slots.
+void DatabaseAuxiliaryDescriptor::PrepareSecondaryRows()
+{
+    cDatabaseTableManager::IndexGroup group = mGroups[0];
+    char sourceName[16];
+    mGroups[0] = mGroups[1];
+    mGroups[1] = group;
+    cDatabaseIndex* slot = mSlots[0];
+    mSlots[0] = mSlots[1];
+    mSlots[1] = slot;
+    strcpy(sourceName, mGroups[0].mIndex->GetSourceName());
+    strcpy(mGroups[1].mIndex->GetSourceName(), sourceName);
+    const char* emptySource = lbl_805B2CB0;
+    strcpy(mGroups[0].mIndex->GetSourceName(), emptySource);
+    strcpy(sourceName, mGroups[0].mSubindexes[1]->GetSourceName());
+    strcpy(mGroups[1].mSubindexes[1]->GetSourceName(), sourceName);
+    strcpy(mGroups[0].mSubindexes[1]->GetSourceName(), emptySource);
+    strcpy(sourceName, mGroups[0].mSubindexes[0]->GetSourceName());
+    strcpy(mGroups[1].mSubindexes[0]->GetSourceName(), sourceName);
+    strcpy(mGroups[0].mSubindexes[0]->GetSourceName(), emptySource);
+    strcpy(sourceName, mSlots[0]->GetSourceName());
+    strcpy(mSlots[1]->GetSourceName(), sourceName);
+    strcpy(mSlots[0]->GetSourceName(), emptySource);
+    ClearSecondaryRows();
 }
 
 // Clears the secondary groups and slots while preserving the primary rows and keys.
