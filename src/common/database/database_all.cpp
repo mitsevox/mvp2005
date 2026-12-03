@@ -932,16 +932,16 @@ unsigned int cDatabaseTableManager::GetRowKey(int table, int row) const
     }
 }
 
-extern "C" DatabaseCompactIndexRow* fn_8009230C(DatabaseIndexedDescriptorView* table, unsigned int key, const DatabaseCompactIndexRow* row);
-extern "C" void* fn_80092C30(DatabaseIndexedDescriptorView* table, unsigned int key, const void* row);
-extern "C" void* fn_80093554(DatabaseIndexedDescriptorView* table, unsigned int key, const void* row);
-extern "C" void* fn_80093E78(DatabaseIndexedDescriptorView* table, unsigned int key, const void* row);
-extern "C" void* fn_8009479C(DatabaseIndexedDescriptorView* table, unsigned int key, const void* row);
+extern "C" DatabaseCompactIndexRow* fn_8009230C(DatabaseTable0SecondaryDescriptor* table, unsigned int key, const DatabaseCompactIndexRow* row);
+extern "C" void* fn_80092C30(DatabaseTable1SecondaryDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_80093554(DatabaseTable2SecondaryDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_80093E78(DatabaseTable3SecondaryDescriptor* table, unsigned int key, const void* row);
+extern "C" void* fn_8009479C(DatabaseTable4SecondaryDescriptor* table, unsigned int key, const void* row);
 
 // Selects an available key and copies the record into table 0's storage.
 unsigned int cDatabaseTableManager::InsertTable0StorageRow(unsigned int firstKey, const DatabaseCompactIndexRow* row)
 {
-    unsigned int key = mTable0Storage.GetNativeDescriptor()->DatabaseTableDescriptor::FindFreeKey(firstKey, mManagerTable.mState);
+    unsigned int key = mTable0Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, mManagerTable.mState);
     fn_8009230C(&mTable0Storage, key, row);
     return key;
 }
@@ -949,7 +949,7 @@ unsigned int cDatabaseTableManager::InsertTable0StorageRow(unsigned int firstKey
 // Selects an available key and copies the record into table 1's storage.
 unsigned int cDatabaseTableManager::InsertTable1StorageRow(unsigned int firstKey, const void* row)
 {
-    unsigned int key = mTable1Storage.GetNativeDescriptor()->DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
+    unsigned int key = mTable1Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
     fn_80092C30(&mTable1Storage, key, row);
     return key;
 }
@@ -957,7 +957,7 @@ unsigned int cDatabaseTableManager::InsertTable1StorageRow(unsigned int firstKey
 // Selects an available key and copies the record into table 2's storage.
 unsigned int cDatabaseTableManager::InsertTable2StorageRow(unsigned int firstKey, const void* row)
 {
-    unsigned int key = mTable2Storage.GetNativeDescriptor()->DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
+    unsigned int key = mTable2Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
     fn_80093554(&mTable2Storage, key, row);
     return key;
 }
@@ -965,7 +965,7 @@ unsigned int cDatabaseTableManager::InsertTable2StorageRow(unsigned int firstKey
 // Selects an available key and copies the record into table 3's storage.
 unsigned int cDatabaseTableManager::InsertTable3StorageRow(unsigned int firstKey, const void* row)
 {
-    unsigned int key = mTable3Storage.GetNativeDescriptor()->DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
+    unsigned int key = mTable3Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
     fn_80093E78(&mTable3Storage, key, row);
     return key;
 }
@@ -973,7 +973,7 @@ unsigned int cDatabaseTableManager::InsertTable3StorageRow(unsigned int firstKey
 // Selects an available key and copies the record into table 4's storage.
 unsigned int cDatabaseTableManager::InsertTable4StorageRow(unsigned int firstKey, const void* row)
 {
-    unsigned int key = mTable4Storage.GetNativeDescriptor()->DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
+    unsigned int key = mTable4Storage.DatabaseTableDescriptor::FindFreeKey(firstKey, 0);
     fn_8009479C(&mTable4Storage, key, row);
     return key;
 }
