@@ -119,6 +119,41 @@ void cUmpireAI::SetPlayEndCode(int code) {
     decision->mPlayEndCode = code;
 }
 
+// Lets the active umpire actors follow the flight of the batted ball between calls.
+void cUmpireAI::UpdateBattedBallTracking() {
+    if (mScene->mMode == 0) {
+        for (int index = 0; index < 4; ++index) {
+            cUmpire* umpire = mScene->GetUmpire(index);
+            if (umpire)
+                umpire->TrackBattedBall();
+        }
+    }
+}
+
+// Only field umpires reposition for the next predicted event along the ball's path.
+void cUmpireAI::UpdateFieldUmpires() {
+    if (mScene->mMode == 0) {
+        for (int index = 0; index < 4; ++index) {
+            if (index != 0) {
+                cUmpire* umpire = mScene->GetUmpire(index);
+                if (umpire)
+                    umpire->TrackFieldUmpireBall();
+            }
+        }
+    }
+}
+
+// Updates each umpire's position relative to the players and ball in live play.
+void cUmpireAI::UpdateLivePlayTracking() {
+    if (mScene->mMode == 0) {
+        for (int index = 0; index < 4; ++index) {
+            cUmpire* umpire = mScene->GetUmpire(index);
+            if (umpire)
+                umpire->TrackLivePlayActors();
+        }
+    }
+}
+
 // The end of tracked play releases the plate umpire in the main game scene.
 void cUmpireAI::StopPlateUmpireTracking() {
     if (mScene->mMode == 0) {
@@ -242,6 +277,12 @@ void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
         call.mCallCode = callCode;
         call.mTime = time;
     }
+}
+
+// Ends the play immediately when the umpire rules the ball dead.
+void cUmpireDecision::RuleDeadBall() {
+    mBallRuling = 1;
+    mScene->mUnk700->EndPlay(5);
 }
 
 // Uses the ball's current ground-plane position when deciding whether it is still fair.

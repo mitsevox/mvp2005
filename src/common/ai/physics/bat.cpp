@@ -12,6 +12,27 @@ struct BatContact {
     COORD3 mPosition;
 };
 
+// Releases the local sample points, the two transformed sets and the contact buffer.
+cBatMotion::~cBatMotion()
+{
+    if (mPoints) {
+        delete[] mPoints;
+        mPoints = 0;
+    }
+    if (mPreviousPoints) {
+        delete[] mPreviousPoints;
+        mPreviousPoints = 0;
+    }
+    if (mNextPoints) {
+        delete[] mNextPoints;
+        mNextPoints = 0;
+    }
+    if (mContacts) {
+        delete[] mContacts;
+        mContacts = 0;
+    }
+}
+
 // Moves each local sample point into the bat's current position and orientation.
 void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results)
 {
@@ -25,8 +46,8 @@ void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results
 // Orders sampled contacts so the earliest contact time is first.
 int CompareBatContactTimes(const void* left, const void* right)
 {
-    const BatContact* first = static_cast<const BatContact*>(left);
-    const BatContact* second = static_cast<const BatContact*>(right);
+    const BatContact* first = (const BatContact*)left;
+    const BatContact* second = (const BatContact*)right;
     if (first->mTime < second->mTime)
         return -1;
     return first->mTime > second->mTime;

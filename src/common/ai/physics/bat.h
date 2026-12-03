@@ -5,6 +5,7 @@
 #include "common/ai/player/player.h"
 
 class cScene;
+struct BatContact;
 
 // One sampled pose of the bat. In progress: only the validity word is modeled.
 struct cBatPoseSample {
@@ -79,7 +80,9 @@ public:
 
     cBatMotionPose mPose;      // 0x00 pose from which each update starts
     COORD3* mPoints;           // 0x5C local points transformed by the moving pose
-    char mPad60[0xC];           // 0x60 unmodeled array pointers
+    COORD3* mPreviousPoints;   // 0x60 local points transformed by the previous pose
+    COORD3* mNextPoints;       // 0x64 local points transformed by the next pose
+    BatContact* mContacts;     // 0x68 swept contacts between the two poses
     unsigned int mPointCount;  // 0x6C number of points in the local array
     char mPad70[0x20];          // 0x70 unmodeled remainder before the vtable pointer
 };

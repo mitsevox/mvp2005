@@ -45,6 +45,9 @@ public:
     void SignalOverWallRulingOne();
     void SignalOverWallRulingTwo();
     void StopTrackingPlay();
+    void TrackBattedBall();
+    void TrackFieldUmpireBall();
+    void TrackLivePlayActors();
 
 private:
     char mPadB7C[4];            // 0xB7C ownership of the gap before the actor fields is unknown

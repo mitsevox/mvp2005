@@ -102,6 +102,7 @@ struct cAIManagerUnk8 {
 class cAIManager : public cAIBase {
 public:
     int GetEventCode();
+    void EndPlay(int code);
     int GetWindupEvent();
     int GetBatterRunning();
     void ClearPitcherFlag();
