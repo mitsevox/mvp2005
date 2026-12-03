@@ -37,7 +37,7 @@ void cAIManager::ResetPlayEvents()
         mBullpenAI->ClearFieldPairForPlay();
 }
 
-// Resets the defensive positioning and the pitcher and runner state for the next play.
+// Refreshes defensive positioning, starts fielding mode four, and clears the pitcher state.
 void cAIManager::PrepareFieldingForPlay()
 {
     fn_801A98C4(mDefStrategy);

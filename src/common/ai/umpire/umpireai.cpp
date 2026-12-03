@@ -322,7 +322,7 @@ void cUmpireDecision::CheckPitcherAfterHitByPitch(cPlayer* batter) {
     }
 }
 
-// Latches the decision cue so the scene only receives it once for the ruling.
+// Latches and dispatches the warning about hitting batters.
 void cUmpireDecision::SignalDecisionCue() {
     mUnk30 = 1;
     fn_8037893C(&mScene->mSceneEventNode, 0x3C, 0, 0, 0);
@@ -348,7 +348,7 @@ void cUmpireAI::SignalDroppedThirdStrike(cBallActor*) {
     mSignals->SignalDroppedThirdStrike();
 }
 
-// Checks the ball at the default point if its live-ball ruling is still pending.
+// Requests a ruling from the ball's position while the live-ball ruling is pending.
 void cUmpireDecision::CheckUnruledLiveBall(cBallActor* ball) {
     if (ball->mUnk38C == 1 && mBallRuling == -1)
         fn_801BDB84(this, ball, 0, 0, gZeroCoord3);
