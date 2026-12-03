@@ -53,7 +53,8 @@ public:
     virtual void ClientSlot15();
     virtual void CopyTrack(int track);
 
-    char mPad1C[0x8];  // 0x1C unknown: not read by matched code
+    void* mOwner;     // 0x1C object the animation client is registered with
+    char mPad20[4];   // 0x20 remaining client state
 };
 
 // Two linked lists of nodes. cActorModel holds one, and so do two other animation classes

@@ -13,6 +13,20 @@ extern "C" int fn_8006BDCC(cSceneUnk6F8* setup);
 extern "C" void fn_801DE7FC(cFielderAIPrivate* fielder);
 extern "C" void fn_801EA390(cFielderAIPrivate* fielder, cPlayer* runner, int mode);
 extern "C" void fn_801F0194(cFielderAIPrivate* fielder, int slot, int option);
+extern "C" void fn_801F7F64(FieldingAssignmentOptions* options);
+extern "C" void fn_801F803C(FieldingAssignmentOptions* options, int slot);
+extern "C" void fn_801F8D34(FieldingAssignmentOptions* options);
+extern "C" void fn_801F83F0(FieldingAssignmentOptions* options, int index);
+extern "C" void fn_801F8530(FieldingAssignmentOptions* options, int index);
+extern "C" void fn_8021B6EC(cFielderAIPrivate* ai, int mode, int option);
+extern "C" void fn_80214F1C(cFielderAIPrivate* fielder, int taskMode, int taskOption, float time);
+extern "C" void fn_801F86B0(FieldingAssignmentOptions* options, int slot);
+extern "C" void fn_8021A4A0(cFielderAIPrivate* ai, int base);
+extern "C" void fn_802195D4(cFielderAIPrivate* ai, int base);
+extern "C" void fn_802197A0(cFielderAIPrivate* ai, int base);
+extern "C" void fn_80214CE8(cFielderAIPrivate* ai, int mode, const COORD3* point, int first, int second,
+                             float duration);
+extern "C" void fn_8021354C(cFielderAIPrivate* ai, int mode, int option);
 
 // Restarts the catcher's active runner-watch transition before selecting live-play mode 7.
 void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
@@ -1121,4 +1135,881 @@ bool cFielderAIPrivate::HasFieldingDisplayTimeExpired()
 float cFielderAIPrivate::GetElapsedFieldingTime()
 {
     return mElapsedFieldingTime;
+}
+
+// Enables the selected live-play assignment options.
+void FieldingAssignmentOptions::EnableOptions(int mask)
+{
+    if (mask & 1)
+        mLivePlay->mUnk48 = 1;
+    if (mask & 4) {
+        mLivePlay->mUnk4C = 1;
+        mLivePlay->mUnk60 = 1;
+    }
+    if (mask & 8)
+        mLivePlay->mUnk50 = 1;
+    if (mask & 0x10) {
+        mLivePlay->mUnk54 = 1;
+        mLivePlay->mUnk5C = 1;
+    }
+    if (mask & 0x20)
+        mLivePlay->mUnk58 = 1;
+}
+
+// Clears the active flag after working through the options.
+void FieldingAssignmentOptions::Disable()
+{
+    mLivePlay->mAssignmentOptionsActive = 0;
+}
+
+// Prepares the fielding drill with the assignment options for fielder slot five.
+void cFielderAIPrivate::ResetAssignmentOptions()
+{
+    fn_801F7F64(&mAssignmentOptions);
+    fn_801F803C(&mAssignmentOptions, 5);
+    fn_801F8D34(&mAssignmentOptions);
+}
+
+// Has the catcher cover home and holds the outfield behind the other bases.
+void cFielderAIPrivate::WildPitchCoverage()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    fn_801F803C(options, 1);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    QueueAlternateBaseTask(3, 3, 3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    QueueAlternateBaseTask(1, 2, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueOutfieldBackup(1, 1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(1, 1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueOutfieldBackup(1, 1);
+
+    options->Disable();
+}
+
+// Keeps the catcher at home and gives second base a coverage fallback.
+void cFielderAIPrivate::DroppedStrikeAtCatcherCoverage()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueLeftFieldBackup(3, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueRightFieldBackup(3, 3);
+
+    options->Disable();
+}
+
+// Builds the loose-ball options before assigning the dropped-strike coverage.
+void cFielderAIPrivate::LooseDroppedStrikeCoverage()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    fn_801F803C(options, 1);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueLeftFieldBackup(3, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueRightFieldBackup(3, 3);
+
+    options->Disable();
+}
+
+// Prepares bunt coverage with a runner on first.
+void cFielderAIPrivate::SacrificeBuntFirstCoverage()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(8);
+    fn_801F803C(options, 0);
+    fn_801F803C(options, 1);
+    fn_801F803C(options, 2);
+    fn_801F803C(options, 4);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    QueueAlternateBaseTask(1, 2, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueAlternateBaseTask(1, 2, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueRightFieldBackup(3, 3);
+
+    options->Disable();
+}
+
+// Prepares a play at first when the sacrifice bunt comes with a runner on second.
+void cFielderAIPrivate::SacrificeBuntSecondPlayFirstCoverage()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(8);
+    fn_801F803C(options, 0);
+    fn_801F803C(options, 4);
+    fn_801F803C(options, 1);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    QueueAlternateBaseTask(3, 2, 2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueRightFieldBackup(3, 3);
+
+    options->Disable();
+}
+
+// Prepares a play at third when the sacrifice bunt comes with a runner on second.
+void cFielderAIPrivate::SacrificeBuntSecondPlayThirdCoverage()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(8);
+    fn_801F803C(options, 0);
+    fn_801F803C(options, 1);
+    fn_801F8530(options, 2);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    QueueAlternateBaseTask(3, 2, 2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    QueueAlternateBaseTask(0, 2, 3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueLeftFieldBackup(3, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueRightFieldBackup(3, 3);
+
+    options->Disable();
+}
+
+// Prepares the bunt responses with a runner on third.
+void cFielderAIPrivate::SacrificeBuntThirdCoverage()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(8);
+    fn_801F803C(options, 0);
+    fn_801F803C(options, 4);
+    fn_801F83F0(options, 1);
+    fn_801F8530(options, 2);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueOutfieldBackup(1, 1);
+
+    options->Disable();
+}
+
+// Assigns the catcher to home and covers the bases during the steal.
+void cFielderAIPrivate::CoverHomeStealFromCatcher()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(4);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    QueueAlternateBaseTask(2, 2, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueLeftFieldBackup(3, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Queues the pitcher's backup and has the catcher cover home after the steal attempt.
+void cFielderAIPrivate::CoverSecondStealFromCatcher()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(4);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_8021A4A0(this, 1);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(1, 1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    fn_802195D4(this, 1);
+    AssignSelectedFielderToBase(3);
+
+    options->Disable();
+}
+
+// Routes the shortstop to third-base backup and has the catcher cover home.
+void cFielderAIPrivate::CoverThirdStealFromCatcher()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(4);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    QueueAlternateBaseTask(2, 2, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueLeftFieldBackup(3, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    fn_802195D4(this, 2);
+    AssignSelectedFielderToBase(3);
+
+    options->Disable();
+}
+
+// Covers the bases and puts the pitcher into the second-base running-play setup.
+void cFielderAIPrivate::CoverSecondStealFromPitcher()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(4);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(1, 1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_802197A0(this, 1);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Covers the bases and places the pitcher for the throw to third.
+void cFielderAIPrivate::CoverThirdStealFromPitcher()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(4);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    QueueAlternateBaseTask(2, 2, 3);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueOutfieldBackup(1, 1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_802197A0(this, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Keeps the catcher at home and readies the pitcher and outfield for the steal.
+void cFielderAIPrivate::CoverHomeStealFromPitcher()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(4);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_8021B6EC(this, 2, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_802197A0(this, 3);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Queues the catcher's timed task and sets the coverage for a pickoff at first.
+void cFielderAIPrivate::CoverFirstBasePickoff()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(16);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    fn_80214CE8(this, 1, 0, 2, 3, 1.0f);
+    AssignSelectedFielderToCoverBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderWithSecondaryCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToCoverBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderWithSecondaryCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueOutfieldBackup(1, 1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_802197A0(this, 0);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Queues the catcher's timed task and prepares a pickoff at second.
+void cFielderAIPrivate::CoverSecondBasePickoff()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(16);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    fn_80214CE8(this, 1, 0, 2, 3, 1.0f);
+    AssignSelectedFielderToCoverBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToCoverBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderWithCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    QueueOutfieldBackup(1, 1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_802197A0(this, 1);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Queues the catcher's timed task and prepares a pickoff at third.
+void cFielderAIPrivate::CoverThirdBasePickoff()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(16);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    fn_80214CE8(this, 1, 0, 2, 3, 1.0f);
+    AssignSelectedFielderToCoverBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToCoverBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderWithSecondaryCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderWithSecondaryCoverageFallback(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueOutfieldBackup(1, 1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_802197A0(this, 2);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Uses the left-side foul-ball options and keeps a defender at home.
+void cFielderAIPrivate::CoverLeftFieldFoulSingle()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(1);
+    fn_801F86B0(options, 4);
+    fn_801F86B0(options, 1);
+    fn_801F86B0(options, 6);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Uses the right-side foul-ball options and keeps a defender at home.
+void cFielderAIPrivate::CoverRightFieldFoulSingle()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    options->EnableOptions(1);
+    fn_801F86B0(options, 2);
+    fn_801F86B0(options, 1);
+    fn_801F86B0(options, 8);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    options->Disable();
+}
+
+// Covers all bases and sends the center and right fielders to the right-field play.
+void cFielderAIPrivate::CoverRightFieldSingleFirstAndThird()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    fn_801F803C(options, 0);
+    fn_801F803C(options, 2);
+    fn_801F803C(options, 3);
+    fn_801F803C(options, 8);
+    fn_801F803C(options, 7);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    QueueAlternateBaseTask(0, 2, 3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    QueueAlternateBaseTask(0, 2, 3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_8021354C(this, 3, 4);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_8021354C(this, 3, 4);
+
+    options->Disable();
+}
+
+// Sets the left-field pop-fly options and covers all four bases.
+void cFielderAIPrivate::CoverLeftFieldPopFlyBasesEmpty()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    fn_801F803C(options, 4);
+    fn_801F803C(options, 5);
+    fn_801F803C(options, 6);
+    fn_801F803C(options, 7);
+    fn_801F803C(options, 0);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    fn_8021354C(this, 3, 4);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_8021354C(this, 3, 4);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    QueueOutfieldBackup(1, 1);
+
+    options->Disable();
+}
+
+// Sets the right-field pop-fly options and backs up the infield.
+void cFielderAIPrivate::CoverRightFieldPopFlyBasesEmpty()
+{
+    FieldingAssignmentOptions* options = &mAssignmentOptions;
+    fn_801F7F64(options);
+    fn_801F803C(options, 2);
+    fn_801F803C(options, 3);
+    fn_801F803C(options, 8);
+    fn_801F803C(options, 7);
+    fn_801F803C(options, 0);
+    fn_801F8D34(options);
+
+    mLivePlay->SelectTaskFielder(INFIELD_PITCHER);
+    fn_80214F1C(this, 1, 2, -1.0f);
+
+    mLivePlay->SelectTaskFielder(INFIELD_CATCHER);
+    AssignSelectedFielderToBase(3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_FIRSTBASE);
+    AssignSelectedFielderToBase(0);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SECONDBASE);
+    QueueAlternateBaseTask(1, 2, 3);
+
+    mLivePlay->SelectTaskFielder(INFIELD_THIRDBASE);
+    AssignSelectedFielderToBase(2);
+
+    mLivePlay->SelectTaskFielder(INFIELD_SHORTSTOP);
+    AssignSelectedFielderToBase(1);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_LEFT);
+    QueueOutfieldBackup(2, 2);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_CENTER);
+    fn_8021354C(this, 3, 4);
+
+    mLivePlay->SelectTaskFielder(NUM_INFIELDERS + OUTFIELD_RIGHT);
+    fn_8021354C(this, 3, 4);
+
+    options->Disable();
 }

@@ -25,6 +25,15 @@ public:
 protected:
     virtual void ResetLineupChanges();
     void ClearLineupChanges();
+    bool HasPitcherFlag(cPlayer* player);
+    int IsInTeamRosterList50(cPlayer* player);
+    int IsInTeamRosterList3C(cPlayer* player);
+    bool CanPlayPosition(cPlayer* player, int position);
+    bool CanPlayPrimaryPosition(cPlayer* player, int position);
+    int GetAdjustedInningsRemaining(int side, int endOfHalf);
+    cPlayer* GetPendingLineupPlayer(int side, int slot);
+    void SetPendingLineupPlayer(int side, int slot, cPlayer* player, bool requestPitcherChange);
+    int FindPendingLineupSlot(cPlayer* player);
     int ApplySubstitution(cPlayer* outgoing, cPlayer* incoming);
 
     int mUnkC;   // 0x0C cleared with the lineup changes
@@ -32,8 +41,11 @@ protected:
 
 private:
     friend class cSubstitutionCandidates;
-    char mPad14[0x48];  // 0x14 lineup-change records, remaining layout unknown
+    cPlayer* mLineupChanges[2][9];  // 0x14 pending players by side and batting-order slot
 };
+
+extern "C" int fn_801A7130(cScene* scene, int side);
+extern "C" void fn_801B25E4(cSubstitutionMgr* manager, int side);
 
 // The offensive substitution role, allocated beside the defensive role by the AI manager.
 // In progress: the base class still has unrecovered fields.
@@ -45,8 +57,14 @@ public:
 
     void Init();
     void Restart();
+    void CheckBattingOrderChange();
+    void ResetForPlay();
+    void PrepareForNextPitch();
+    void FinishPlay();
+    void ApplyBattingSideLineupChanges();
 
 private:
+    bool CanCheckOffensiveSubstitutions();
     void ClearLineupPositions();
     int GetLineupPosition(int side);
     void SetLineupPosition(int side, int position);

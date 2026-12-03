@@ -15,6 +15,9 @@
 #include "common/animation/animationevent.h"
 
 extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
+extern "C" unsigned char fn_80097190(cSceneTeam* team, int relativeIndex);
+extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
+extern "C" void fn_80081CCC(cSceneRoster* roster, int base);
 extern "C" int fn_8017C6BC(cAIManager* manager);
 extern "C" void fn_801A1EDC(cScene* scene);
 extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
@@ -27,6 +30,104 @@ extern "C" void fn_80258250(cRunnerAI* runner, int code);
 extern "C" void fn_80258390(cRunnerAI* runner);
 extern "C" void fn_80258444(cRunnerAI* runner);
 extern "C" void fn_803295F0();
+extern "C" cPlayer* fn_80180A34(cScene* scene, int playerID);
+extern "C" cPlayer* fn_801806C8(cScene* scene, int base, int slot, int playerID);
+
+// Starts a saved lineup for the scene.
+cLineupSnapshot::cLineupSnapshot(cScene* scene)
+{
+    Init(scene);
+}
+
+// Discards the inline snapshot without additional cleanup.
+cLineupSnapshot::~cLineupSnapshot()
+{
+}
+
+// Sets the scene for restoration and clears the saved inning scores and batter selection.
+void cLineupSnapshot::Init(cScene* scene)
+{
+    mScene = scene;
+    for (int side = 0; side < 2; ++side) {
+        for (int inning = 0; inning < 10; ++inning)
+            mRunsByInning[side][inning] = 0;
+    }
+    mBatterRosterID = 0;
+}
+
+// Clears the saved players and count and resets the first inning's score.
+void cLineupSnapshot::Clear()
+{
+    mStrikes = 0;
+    mRunnerIDs[0] = 0;
+    mRunnerIDs[1] = 0;
+    mRunnerIDs[2] = 0;
+    mRunnerIDs[3] = 0;
+    mPitchers[0].mRosterID = 0;
+    mPitchers[0].mSavedTime = 0;
+    mPitchers[1].mRosterID = 0;
+    mPitchers[1].mSavedTime = 0;
+    mRunsByInning[0][0] = 0;
+    mRunsByInning[1][0] = 0;
+    mInning = 0;
+    mHalfInning = 0;
+    mOuts = 0;
+    mBalls = 0;
+}
+
+// Totals the saved runs for one side.
+int cLineupSnapshot::CountRuns(int side)
+{
+    int runs = 0;
+    for (int inning = 0; inning < 10; ++inning)
+        runs += mRunsByInning[side][inning];
+    return runs;
+}
+
+// Searches backward in the batting order for a player without an active slot.
+cPlayer* FindUnassignedLineupPlayer(cScene* scene)
+{
+    cSceneRoster* roster = scene->mUnk6F8->mRoster;
+    int side = 0;
+    if (roster->mState.mBattingSide != 0)
+        side = 1;
+    cSceneTeam* team = &roster->mTeams[side];
+    int count = team->mBattingOrder.mCount;
+    cPlayer* player = 0;
+    for (int offset = 1; offset < count - 3; ++offset) {
+        int position = fn_80097190(team, -offset);
+        int playerID = fn_80097300(team, position);
+        player = scene->GetPlayerByID(side, playerID);
+        if (player && player->mSlot == 13)
+            break;
+        player = 0;
+    }
+    return player;
+}
+
+// Restores the batter or the runner assigned to the supplied slot.
+cPlayer* RestoreLineupPlayer(cScene* scene, int base, int slot, int playerID)
+{
+    if (slot != 9)
+        return fn_801806C8(scene, base, slot, playerID);
+    return fn_80180A34(scene, playerID);
+}
+
+// Frees the runner's previous base, suppresses the model pose, and clears their actions.
+bool ReleaseRestoredRunner(cPlayer* runner)
+{
+    if (!runner)
+        return false;
+    cPlayerPart58C& movement = *runner;
+    int base = movement.Unk8035E318();
+    if (unsigned(base) <= 2)
+        fn_80081CCC(runner->mScene->mUnk6F8->mRoster, base);
+    runner->mScene->AssignPlayerSlot(runner, 13);
+    movement.SaveCurrentBase(true);
+    runner->SetModelNoPose(1);
+    runner->SetActions(0, 0);
+    return true;
+}
 
 // Resets the pending play state and clears the field's bullpen pair during regular play.
 void cAIManager::ResetPlayEvents()

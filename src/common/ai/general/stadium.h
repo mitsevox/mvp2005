@@ -6,6 +6,8 @@
 #include "eagl/base.h"
 
 class cScene;
+class cStadiumComponentFlags;
+class cStadiumComponentSource;
 
 // In progress: a named ballpark resource used to attach a scene position.
 struct cStadiumResource {
@@ -65,6 +67,8 @@ private:
     void UpdateWind();
     void SetNetScale(float scale);
     bool IsPositiveXZTriangle(const COORD3& a, const COORD3& b, const COORD3& c);
+    void UpdateComponentFlag(int component, cStadiumComponentFlags* destination,
+                             cStadiumComponentSource* source, bool publish);
 
     char mPad360[0x10];                            // 0x360 other stadium state not read here
     EAGL::Colour mIrradianceColour;                 // 0x370 stadium's lighting contribution
@@ -89,6 +93,7 @@ public:
     virtual ~cStadiumScoreboard();
     void Reset();
     void SelectGameVariant(int setting);
+    void RefreshInningDisplay();
 
 private:
     void ResetDisplay();

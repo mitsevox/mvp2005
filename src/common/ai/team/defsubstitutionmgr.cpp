@@ -6,6 +6,21 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 
+extern "C" {
+int fn_8017D6B8(cAIManager* manager, int side, cPlayer* incoming, cPlayer* outgoing,
+                cPlayer* alternatePitcher, cPlayer* currentPitcher);
+void fn_8017DF2C(cAIManager* manager, cPlayer* pitcher);
+void fn_801AB748(cDefSubstitutionMgr* manager, cPlayer* pitcher);
+void fn_801ACF2C(cDefSubstitutionMgr* manager);
+void fn_801AD118(cDefSubstitutionMgr* manager);
+bool fn_801AD470(cDefSubstitutionMgr* manager, cPlayer* pitcher, int inningLimit);
+bool fn_801AD900(cDefSubstitutionMgr* manager, cPlayer* pitcher, int inningLimit);
+int fn_801C1880(cSubstitutionMgr* manager, int innings, int limit);
+cPlayer* fn_801B2944(cSubstitutionMgr* manager, cPlayer* player, int position,
+                      int replacementReason, int selection, int checkAvailability,
+                      int scoringMode, cPlayer* opposingBatter);
+}
+
 // Sets up the defensive substitution state and the two teams' saved pitcher pairs.
 cDefSubstitutionMgr::cDefSubstitutionMgr(cAIManager* manager, cScene* scene)
     : cSubstitutionMgr(manager, scene) {
@@ -39,9 +54,98 @@ int cDefSubstitutionMgr::ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* 
     return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, eventDetail);
 }
 
+// Tries the paired change with the selected alternate pitcher.
+bool cDefSubstitutionMgr::TryPairedSubstitution(cPlayer* outgoing, cPlayer* incoming,
+                                                cPlayer* currentPitcher, cPlayer* alternatePitcher) {
+    int status = fn_8017D6B8(mManager, incoming->mInt708, incoming, outgoing, alternatePitcher,
+                            currentPitcher);
+    if (status != 2)
+        return true;
+    return false;
+}
+
 // Put the suggested bench player into the active lineup with the ordinary event detail.
 int cDefSubstitutionMgr::ApplySelectedSubstitution(cPlayer* outgoing, cPlayer* incoming) {
     return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, 0);
+}
+
+// Checks defensive replacements before the pitch and clears the pitch-event count.
+void cDefSubstitutionMgr::PreparePitchSubstitutions() {
+    if (CanCheckDefensiveSubstitutions(mScene->mUnk6F8->mRoster->mState.mBattingSide == 0) == 1) {
+        fn_801ACF2C(this);
+        fn_801AD118(this);
+    }
+    mPitchEventCount = 0;
+}
+
+// Rechecks both bullpen pitchers for this team's substitution.
+void cDefSubstitutionMgr::CheckBullpenPitchers(int side) {
+    cPlayer* first;
+    cPlayer* second;
+    mManager->GetBullpenPitchers(side, &first, &second);
+    fn_801AB748(this, first);
+    fn_801AB748(this, second);
+}
+
+// Applies the scene's defensive substitution gate for this team.
+bool cDefSubstitutionMgr::CanCheckDefensiveSubstitutions(int side) {
+    return fn_801A7130(mScene, side) != 0;
+}
+
+// Looks for an eligible replacement from the player's own bench.
+cPlayer* cDefSubstitutionMgr::ChooseBenchReplacement(cPlayer* player, int replacementReason,
+                                                      cPlayer* opposingBatter) {
+    return fn_801B2944(this, player, 0, replacementReason, 0, 1, 0, opposingBatter);
+}
+
+// Checks the pitcher before the first replacement attempt.
+bool cDefSubstitutionMgr::CheckFirstPitcherReplacement(cPlayer* pitcher) {
+    return fn_801AD470(this, pitcher, 0);
+}
+
+// Checks the second criterion when no pitcher replacement has been selected.
+bool cDefSubstitutionMgr::CheckSecondPitcherReplacement(cPlayer* pitcher) {
+    return fn_801AD900(this, pitcher, 1);
+}
+
+// Reviews the defending team's lineup when play resets.
+void cDefSubstitutionMgr::ResetForPlay() {
+    if (CanCheckDefensiveSubstitutions(mScene->mUnk6F8->mRoster->mState.mBattingSide == 0) == 1)
+        fn_801B25E4(this, mScene->mUnk6F8->mRoster->mState.mBattingSide == 0);
+}
+
+// Reviews the defending team's lineup after the play finishes.
+void cDefSubstitutionMgr::FinishPlay() {
+    if (CanCheckDefensiveSubstitutions(mScene->mUnk6F8->mRoster->mState.mBattingSide == 0) == 1)
+        fn_801B25E4(this, mScene->mUnk6F8->mRoster->mState.mBattingSide == 0);
+}
+
+// Removes both listed bullpen pitchers for the player's team.
+void cDefSubstitutionMgr::RemoveTeamBullpenPitchers(cPlayer* player) {
+    cAIManager* manager = mScene->mUnk700;
+    cPlayer* first;
+    cPlayer* second;
+    manager->GetBullpenPitchers(player->mInt708, &first, &second);
+    if (first)
+        fn_8017DF2C(manager, first);
+    if (second)
+        fn_8017DF2C(manager, second);
+}
+
+// Checks the value used to choose a defensive replacement.
+bool cDefSubstitutionMgr::ExceedsReplacementThreshold(cPlayer*, int value) {
+    return value > 84;
+}
+
+// Checks the innings limit and the roster exclusion used by the replacement search.
+bool cDefSubstitutionMgr::CanTryPitcherReplacement(cPlayer* player, int inningLimit,
+                                                   bool excludeRosterList50) {
+    int innings = GetAdjustedInningsRemaining(player->mInt708, 0);
+    bool result = false;
+    if (fn_801C1880(this, innings, inningLimit) &&
+        (!excludeRosterList50 || !IsInTeamRosterList50(player)))
+        result = true;
+    return result;
 }
 
 // Checks both teams for pitching changes at the manager's pitch event.

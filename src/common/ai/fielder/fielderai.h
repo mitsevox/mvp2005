@@ -77,6 +77,11 @@ public:
     bool GetLiveBallCatchPoint(COORD3* position);
     // Supplies the cached point while its remaining time is positive.
     bool GetTimedFieldingPoint(COORD3* point, float* secondsRemaining);
+    bool CanReachFieldingPlay(cPlayer* fielder);
+    COORD3 GetLivePlayCoveragePoint(cBallActor* ball, cPlayer* player, int base);
+    float EstimateBallTransferTime(cBallActor* ball, cPlayer* fielder, int mode,
+                                   const COORD3& point, const COORD3* throwOffset,
+                                   int approach, int runnerSlot);
     bool HasTimelyFielderPrediction(int slot);
     void UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball);
     void UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor* ball);

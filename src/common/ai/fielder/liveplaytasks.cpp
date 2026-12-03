@@ -11,7 +11,6 @@
 extern "C" void fn_802123D4(cFielderAIPrivate* fielder, int clearCoverage, int option);
 extern "C" void fn_80212550(cFielderAIPrivate* fielder, const COORD3* point,
                              int taskMode, int taskOption, float first, float second);
-extern "C" void fn_80214F1C(cFielderAIPrivate* fielder, int taskMode, int taskOption, float time);
 extern "C" bool fn_80215E6C(cFielderAIPrivate* fielder, cPlayer* player);
 extern "C" bool fn_80215E94(cFielderAIPrivate* fielder, const cPlayer* player, const COORD3* point, int wide);
 extern "C" void fn_8021C24C(cFielderAIPrivate* fielder, cPlayer* player);

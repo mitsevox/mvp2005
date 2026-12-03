@@ -8,6 +8,17 @@
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 
+extern "C" {
+int fn_8006BE18(cSceneUnk6F8* setup);
+int fn_80076644(int position, int primaryPosition, int secondaryPosition);
+int fn_80097450(cSceneTeam* team, int rosterId);
+int fn_800974B8(cSceneTeam* team, int rosterId);
+void fn_801B185C(cOffSubstitutionMgr* manager);
+void fn_801B1FE8(cOffSubstitutionMgr* manager);
+void fn_801AE180(cDefSubstitutionMgr* manager, cPlayer* pitcher, int position);
+void fn_801B445C(cSubstitutionMgr* manager, int side);
+}
+
 // Connects a team AI role to its managing AI and the scene it acts on.
 cTeamAI::cTeamAI(cAIManager* manager, cScene* scene) {
     mManager = manager;
@@ -45,6 +56,110 @@ void cSubstitutionMgr::ResetLineupChanges() {
     ClearLineupChanges();
 }
 
+// Clears each team's pending changes over its active batting order.
+void cSubstitutionMgr::ClearLineupChanges() {
+    for (int side = 0; side < 2; ++side) {
+        cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+        for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot)
+            mLineupChanges[side][slot] = 0;
+    }
+}
+
+// Looks up the pending player by fixed club or the current batting or fielding club.
+cPlayer* cSubstitutionMgr::GetPendingLineupPlayer(int side, int slot) {
+    cScene* scene = mScene;
+    int resolvedSide = side;
+    if (side > 2) {
+        int battingSide = 0;
+        if (scene->mUnk6F8->mRoster->mState.mBattingSide != 0)
+            battingSide = 1;
+        resolvedSide = battingSide;
+        if (side != 3)
+            resolvedSide ^= 1;
+    }
+    return mLineupChanges[resolvedSide][slot];
+}
+
+// Saves a pending lineup player and starts the requested pitcher change first.
+void cSubstitutionMgr::SetPendingLineupPlayer(int side, int slot, cPlayer* player,
+                                               bool requestPitcherChange) {
+    cScene* scene = mScene;
+    if (side > 2) {
+        int battingSide = 0;
+        if (scene->mUnk6F8->mRoster->mState.mBattingSide)
+            battingSide = 1;
+        int resolvedSide = battingSide;
+        if (side != 3)
+            resolvedSide ^= 1;
+        side = resolvedSide;
+    }
+    if (requestPitcherChange)
+        fn_801AE180(scene->mUnk700->mDefSubstitution, player, 3);
+    mLineupChanges[side][slot] = player;
+}
+
+// Returns the pending batting-order slot for this player, or 0xFF if absent.
+int cSubstitutionMgr::FindPendingLineupSlot(cPlayer* player) {
+    if (player) {
+        int side = player->mInt708;
+        cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+        for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot) {
+            if (GetPendingLineupPlayer(side, slot) == player)
+                return slot;
+        }
+    }
+    return 0xFF;
+}
+
+// Reads the pitching flag used by the substitution decision.
+bool cSubstitutionMgr::HasPitcherFlag(cPlayer* player) {
+    if (player == 0)
+        return false;
+    return player->mFlag44_0;
+}
+
+// Finds the player in the indexed team list at +0x50.
+int cSubstitutionMgr::IsInTeamRosterList50(cPlayer* player) {
+    if (!player)
+        return 0;
+    return fn_800974B8(&mScene->mUnk6F8->mRoster->mTeams[player->mInt708], player->mInt704);
+}
+
+// Finds the player in the indexed team list at +0x3C.
+int cSubstitutionMgr::IsInTeamRosterList3C(cPlayer* player) {
+    if (!player)
+        return 0;
+    return fn_80097450(&mScene->mUnk6F8->mRoster->mTeams[player->mInt708], player->mInt704);
+}
+
+// Accepts the requested position if either recorded player position qualifies.
+bool cSubstitutionMgr::CanPlayPosition(cPlayer* player, int position) {
+    if (player == 0)
+        return false;
+    bool eligible = false;
+    if (position == -1 || fn_80076644(position, player->Get(5), player->Get(6)))
+        eligible = true;
+    return eligible;
+}
+
+// Tests a player's primary position without using the alternate position.
+bool cSubstitutionMgr::CanPlayPrimaryPosition(cPlayer* player, int position) {
+    if (player == 0)
+        return false;
+    bool eligible = false;
+    if (position == -1 || fn_80076644(position, player->Get(5), 14))
+        eligible = true;
+    return eligible;
+}
+
+// Adjusts the remaining innings for the side and the requested half-inning case.
+int cSubstitutionMgr::GetAdjustedInningsRemaining(int side, int endOfHalf) {
+    int innings = GetScheduledInningsRemaining();
+    if (GetFieldingSide() && ((side == 0 && endOfHalf == 0) || (side == 1 && endOfHalf == 1)))
+        --innings;
+    return innings;
+}
+
 // Apply the lineup change on the incoming player's team.
 int cSubstitutionMgr::ApplySubstitution(cPlayer* outgoing, cPlayer* incoming) {
     return mManager->SubstitutePlayer(incoming->mInt708, incoming, outgoing, 0);
@@ -68,6 +183,65 @@ void cOffSubstitutionMgr::Init() {
 // Clears the observations when the AI manager restarts the game state.
 void cOffSubstitutionMgr::Restart() {
     Init();
+}
+
+// Runs the offensive check when the batting order advances to a new position.
+void cOffSubstitutionMgr::CheckBattingOrderChange() {
+    int side = 0;
+    cSceneRoster* roster = mScene->mUnk6F8->mRoster;
+    if (roster->mState.mBattingSide)
+        side = 1;
+    int position = (unsigned char)roster->mTeams[side].mBattingOrder.mPosition;
+    if (GetLineupPosition(side) != position) {
+        SetLineupPosition(side, position);
+        if (CanCheckOffensiveSubstitutions() == 1)
+            fn_801B185C(this);
+    }
+}
+
+// Reviews the batting team's lineup when play resets.
+void cOffSubstitutionMgr::ResetForPlay() {
+    if (CanCheckOffensiveSubstitutions() == 1) {
+        int side = 0;
+        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+            side = 1;
+        fn_801B25E4(this, side);
+    }
+}
+
+// Clears the saved order positions before evaluating the next pitch.
+void cOffSubstitutionMgr::PrepareForNextPitch() {
+    ClearLineupPositions();
+    if (CanCheckOffensiveSubstitutions() == 1)
+        fn_801B1FE8(this);
+}
+
+// Reviews the batting team's lineup after the play finishes.
+void cOffSubstitutionMgr::FinishPlay() {
+    if (CanCheckOffensiveSubstitutions() == 1) {
+        int side = 0;
+        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+            side = 1;
+        fn_801B25E4(this, side);
+    }
+}
+
+// Applies the batting team's pending changes while play can continue.
+void cOffSubstitutionMgr::ApplyBattingSideLineupChanges() {
+    if (fn_8006BE18(mScene->mUnk6F8) == 0) {
+        int side = 0;
+        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+            side = 1;
+        fn_801B445C(this, side);
+    }
+}
+
+// Applies the scene's offensive substitution gate for the batting team.
+bool cOffSubstitutionMgr::CanCheckOffensiveSubstitutions() {
+    int side = 0;
+    if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+        side = 1;
+    return fn_801A7130(mScene, side) != 0;
 }
 
 // 0xFF is outside the batting order and guarantees the next position is new.
