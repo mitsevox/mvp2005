@@ -1,5 +1,6 @@
 #include "unk/unk_8000F598.h"
 
+#include "common/assetmanager/assetmanager.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 
@@ -147,4 +148,10 @@ bool IsKeyAbsentFromHistories(int key)
         found = true;
     }
     return !found;
+}
+
+// Reads the archive header for the bank registration paths.
+void* ArchiveBankLoader::LoadArchiveHeader(const char* path)
+{
+    return LoadResourceArchiveHeader(path, 0);
 }

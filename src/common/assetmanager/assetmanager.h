@@ -18,6 +18,7 @@ struct GeomFileHeader;
 struct TextureSetSource;
 
 extern "C" int ResourceFileExists(const char* path, int mode);
+extern "C" void* LoadResourceArchiveHeader(const char* path, int flags);
 extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
 extern "C" void ReleaseResourceArchiveBuffer(void* buffer, int archive);
 

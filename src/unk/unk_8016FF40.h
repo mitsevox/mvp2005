@@ -93,13 +93,17 @@ public:
     void QueueTextRequest(int mode, int kind, const unsigned short* text, const char* tag);
     int QueueEmptySourceIfDue();
     cTextRecordSource* RebuildTextSource();
+    void CreateEmptySourceMode5();
+    void CreateEmptySourceMode6();
+    void ClearStoredRecords();
 
 private:
     enum { kRegionCount = 4 };
 
     unsigned char mUnknown00[4]; // Card session pointer before the selected index.
     int mSessionIndex;
-    unsigned char mUnknown08[0x14]; // Record pointers and selection before the checksum regions.
+    cEncodedRecord* mStoredRecords[4];
+    unsigned char mUnknown18[4]; // Unresolved word before the checksum regions.
     cEncodedRecord::Segment mRegions[kRegionCount];
     cTextRecordCollection* mTextCollection;
     unsigned char mUnknown40[0x14]; // Driver fields before the input text presence flag.

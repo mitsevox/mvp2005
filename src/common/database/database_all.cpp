@@ -12,6 +12,7 @@
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/synctask.h"
 #include "unk/calendar.h"
+#include "unk/platformruntime.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -9835,4 +9836,121 @@ void DatabaseNodeTree::Erase(int key)
 void cDatabaseTableManager::EraseTreeNode(int key)
 {
     mNodeTreeOwner->EraseNode(key);
+}
+
+extern "C" unsigned int fn_800734D4(cDatabaseTableManager* manager, unsigned int sections);
+extern "C" void fn_800759F8(cDatabaseTableManager* manager, int row);
+extern "C" int fn_8007DA34(const cDatabaseTableManager* manager, int slot);
+extern "C" void fn_8009010C();
+extern "C" void fn_80090164();
+
+// Discards the current tree before restoring its contents from the archive.
+void cDatabaseTableManager::ReloadTreeArchive()
+{
+    mNodeTreeOwner->ResetTree();
+    mNodeTreeOwner->LoadTreeArchive();
+}
+
+// Rebuilds the active primary indexes while import scratch storage is available.
+void cDatabaseTableManager::ImportPrimaryTableStorage()
+{
+    if (mPrimaryStorageActive == 1) {
+        fn_8009010C();
+        mTable0.ClearRows();
+        mTable0.ImportPrimaryRows(&mManagerTable);
+        mTable0.ImportSecondaryRows(&mTable0Storage);
+        mTable1.ClearRows();
+        mTable1.ImportSecondaryRows(&mTable1Storage);
+        mTable2.ClearRows();
+        mTable2.ImportSecondaryRows(&mTable2Storage);
+        mTable3.ClearRows();
+        mTable3.ImportSecondaryRows(&mTable3Storage);
+        mTable4.ClearRows();
+        mTable4.ImportSecondaryRows(&mTable4Storage);
+        fn_80090164();
+    }
+}
+
+// Copies the active primary rows into their secondary storage.
+void cDatabaseTableManager::PopulateSecondaryTableStorage()
+{
+    if (mPrimaryStorageActive == 1) {
+        mManagerTable.ImportSelectedRows(&mTable0);
+        mTable0Storage.PopulateFromPrimary(&mTable0);
+        mTable1Storage.PopulateFromPrimary(&mTable1);
+        mTable2Storage.PopulateFromPrimary(&mTable2);
+        mTable3Storage.PopulateFromPrimary(&mTable3);
+        mTable4Storage.PopulateFromPrimary(&mTable4);
+    }
+}
+
+// Reserves archive memory for the selected transfer sections. Empty transfers need no buffer.
+char* cDatabaseTableManager::AllocateTransferScratch(unsigned int* size, unsigned int sections)
+{
+    char* scratch = 0;
+    if ((*size = fn_800734D4(this, sections)) != 0) {
+        int heap = GetArchiveMemoryClassId(GetArchiveMemoryClass()) | 0x100;
+        scratch = new ((cMemHeap*)heap) char[*size];
+    }
+    return scratch;
+}
+
+// Reads a field by row from one of the five auxiliary indexes.
+int cDatabaseTableManager::ReadAuxiliarySlotIntByRow(int field, unsigned int row, int slot) const
+{
+    if (slot <= 4)
+        return mAuxiliarySlots[slot]->ReadInt(field, row);
+    return 0;
+}
+
+// Changes a field in one of the extended descriptor's paired subindexes.
+void cDatabaseTableManager::WriteExtendedGroupSubindexIntByRow(int field, unsigned int row, int group, int subindex, int value)
+{
+    if (subindex <= 1 && group <= 1)
+        mExtendedTable.mGroups[group].mSubindexes[subindex]->WriteInt(field, row, value);
+}
+
+// Returns the first slot that holds this row, or 5 if none does.
+int cDatabaseTableManager::FindStoredSelectionSlot(int row) const
+{
+    for (int slot = 0; slot < 4; ++slot) {
+        if (fn_8007DA34(this, slot) == row)
+            return slot;
+    }
+    return 5;
+}
+
+// Searches the first word of each occupied entry in the first link list.
+int cDatabaseTableManager::HasFirstLinkListWord(unsigned int word) const
+{
+    return HasDatabaseFirstLinkListFirstWord(mLinkRows, word);
+}
+
+// Decodes a lookup row's hex-encoded wide string into the caller's buffer.
+unsigned short* cDatabaseTableManager::ReadLookupWideTextByKey(int field, unsigned int key, unsigned short* output) const
+{
+    char text[1024];
+    ReadLookupTextByKey(field, key, text);
+    USTR_decodehex(output, (const unsigned char*)text);
+    return output;
+}
+
+// Refreshes the row's associated values even when the row is beyond the stored count.
+void cDatabaseTableManager::SetSelectedStoredRow(int row)
+{
+    if (row < (int)mRows->mCount)
+        mRows->mSelectedRow = row;
+    fn_800759F8(this, row);
+}
+
+// Records the row designated for replacement.
+void cDatabaseTableManager::SetStoredReplacementRow(int row)
+{
+    mRows->mReplacementRow = row;
+}
+
+// Returns the stored replacement row, including the unset value -1.
+int cDatabaseTableManager::GetStoredReplacementRow() const
+{
+    return mRows->mReplacementRow;
 }

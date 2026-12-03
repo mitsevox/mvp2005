@@ -525,6 +525,29 @@ cTextRecordSource* cRecordCallbackDriver::RebuildTextSource()
     return mTextCollection->GetSource();
 }
 
+// Installs an empty collection source for mode 5.
+void cRecordCallbackDriver::CreateEmptySourceMode5()
+{
+    mTextCollection->CreateEmptySource(5);
+}
+
+// Installs an empty collection source for mode 6.
+void cRecordCallbackDriver::CreateEmptySourceMode6()
+{
+    mTextCollection->CreateEmptySource(6);
+}
+
+// Releases owned records and marks their slots empty.
+void cRecordCallbackDriver::ClearStoredRecords()
+{
+    for (unsigned int slot = 0; slot < sizeof(mStoredRecords) / sizeof(mStoredRecords[0]); ++slot) {
+        if (mStoredRecords[slot]) {
+            delete mStoredRecords[slot];
+            mStoredRecords[slot] = 0;
+        }
+    }
+}
+
 extern "C" const unsigned short* fn_80171458(cTextRecordWorkspace* workspace, int selector);
 extern "C" const unsigned short* fn_801713D4(cTextRecordWorkspace* workspace, int selector);
 extern "C" const unsigned short* fn_801710D4(cTextRecordWorkspace* workspace, int selector);
