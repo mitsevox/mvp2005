@@ -526,6 +526,8 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadIntegerColumn1Share(unsigned int row);
+
     struct Row {
         unsigned char mField0;
         unsigned char mField1;
@@ -553,6 +555,15 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float SumIntegerColumns2340(unsigned int row);
+    float ReadRemainingIntegerColumn11(unsigned int row);
+    float ReadSummedColumnRate(unsigned int row);
+    float ReadCombinedColumnRate(unsigned int row);
+    float ReadWeightedIntegerColumnSum(unsigned int row);
+    float ReadWeightedColumnRate(unsigned int row);
+    float SumRoundedColumnRates(unsigned int row);
+    float SumIntegerColumns6And10(unsigned int row);
+
     // In progress. Three packed words hold the unsigned columns.
     struct Row {
         unsigned int mField0 : 7;
@@ -591,6 +602,9 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float SumIntegerColumns021(unsigned int row);
+    float ReadIntegerColumn02Share(unsigned int row);
+
     // The three columns share one packed word.
     struct Row {
         unsigned int mField0 : 11;
@@ -618,6 +632,8 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadIntegerColumn2PerColumn1(unsigned int row);
+
     // In progress. Four packed words hold the unsigned columns.
     struct Row {
         unsigned int mField0 : 12;

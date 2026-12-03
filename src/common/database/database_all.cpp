@@ -6356,11 +6356,122 @@ extern float (DatabaseAuxiliaryTailRowIndex::* const lbl_805B6BD0[1])(unsigned i
 extern float (DatabaseAuxiliaryGroupRowIndex::* const lbl_805B6C18[7])(unsigned int);
 extern float (DatabaseLookupTailRowIndex::* const lbl_805B6E18[1])(unsigned int);
 
+// Returns column 1 as a fraction of columns 1 and 2, with zero for a nonpositive sum.
+float DatabaseExtendedByteRowIndex::ReadIntegerColumn1Share(unsigned int row)
+{
+    float first = ReadInt(1, row);
+    float total = first + (float)ReadInt(2, row);
+    float ratio = 0.0f;
+    if (total > 0.0f)
+        ratio = first / total;
+    return ratio;
+}
+
 // Reads a floating column using its registered row accessor.
 float DatabaseExtendedByteRowIndex::ReadFloat(int field, unsigned int row)
 {
     float value = (this->*lbl_805B63D8[field])(row);
     return value;
+}
+
+// Adds the four selected integer columns as floating-point values.
+float DatabaseExtendedRow12Index::SumIntegerColumns2340(unsigned int row)
+{
+    int column2 = ReadInt(2, row);
+    int column3 = ReadInt(3, row);
+    int column4 = ReadInt(4, row);
+    int column0 = ReadInt(0, row);
+    float sum = (float)column2 + (float)column3 + (float)column4 + (float)column0;
+    return sum;
+}
+
+// Returns the nonnegative remainder after subtracting columns 6, 10, 8 and 9 from column 11.
+float DatabaseExtendedRow12Index::ReadRemainingIntegerColumn11(unsigned int row)
+{
+    int total = ReadInt(11, row);
+    int column6 = ReadInt(6, row);
+    int column10 = ReadInt(10, row);
+    int column8 = ReadInt(8, row);
+    int column9 = ReadInt(9, row);
+    float remainder = (float)total - (float)(column6 + column10 + column8 + column9);
+    if (remainder < 0.0f)
+        remainder = 0.0f;
+    return remainder;
+}
+
+// Divides the four-column sum by the remaining column count when it is positive.
+float DatabaseExtendedRow12Index::ReadSummedColumnRate(unsigned int row)
+{
+    float sum = SumIntegerColumns2340(row);
+    float remaining = ReadRemainingIntegerColumn11(row);
+    float ratio = 0.0f;
+    if (remaining > 0.0f)
+        ratio = sum / remaining;
+    return ratio;
+}
+
+// Returns the fraction of the combined count, rounded to three decimal places.
+float DatabaseExtendedRow12Index::ReadCombinedColumnRate(unsigned int row)
+{
+    float sum = SumIntegerColumns2340(row);
+    float column6 = ReadInt(6, row);
+    float column10 = ReadInt(10, row);
+    float remaining = ReadRemainingIntegerColumn11(row);
+    float column8 = ReadInt(8, row);
+    float result = 0.0f;
+    float count = remaining + column6 + column10 + column8;
+    if (count > 0.0f) {
+        result = (sum + column6 + column10) / count;
+        int scaled = (int)(result * 10000.0f);
+        if (scaled % 10 > 4)
+            scaled += 10;
+        scaled /= 10;
+        result = (float)scaled * 0.001f;
+    }
+    return result;
+}
+
+// Weights four stored integer columns by one, two, three and four, respectively.
+float DatabaseExtendedRow12Index::ReadWeightedIntegerColumnSum(unsigned int row)
+{
+    float column2 = ReadInt(2, row);
+    float column3 = ReadInt(3, row);
+    float column4 = ReadInt(4, row);
+    float column0 = ReadInt(0, row);
+    float weighted = column2 + column3 * 2.0f + column4 * 3.0f + column0 * 4.0f;
+    return weighted;
+}
+
+// Divides the weighted sum by the positive remaining count and rounds to three decimal places.
+float DatabaseExtendedRow12Index::ReadWeightedColumnRate(unsigned int row)
+{
+    float weighted = ReadWeightedIntegerColumnSum(row);
+    float remaining = ReadRemainingIntegerColumn11(row);
+    float result = 0.0f;
+    if (remaining > 0.0f) {
+        result = weighted / remaining;
+        int scaled = (int)(result * 10000.0f);
+        if (scaled % 10 > 4)
+            scaled += 10;
+        scaled /= 10;
+        result = (float)scaled * 0.001f;
+    }
+    return result;
+}
+
+// Adds the two rates after each has been rounded.
+float DatabaseExtendedRow12Index::SumRoundedColumnRates(unsigned int row)
+{
+    float total = ReadCombinedColumnRate(row) + ReadWeightedColumnRate(row);
+    return total;
+}
+
+// Returns the sum of integer columns 6 and 10 as a floating-point value.
+float DatabaseExtendedRow12Index::SumIntegerColumns6And10(unsigned int row)
+{
+    float column6 = ReadInt(6, row);
+    float column10 = ReadInt(10, row);
+    return column6 + column10;
 }
 
 // Reads a floating column using its registered row accessor.
@@ -6370,11 +6481,43 @@ float DatabaseExtendedRow12Index::ReadFloat(int field, unsigned int row)
     return value;
 }
 
+// Divides column 2 by column 1, using zero when column 1 is zero.
+float DatabaseAuxiliaryTailRow16Index::ReadIntegerColumn2PerColumn1(unsigned int row)
+{
+    float divisor = ReadInt(1, row);
+    float numerator = ReadInt(2, row);
+    float ratio = divisor != 0.0f ? numerator / divisor : 0.0f;
+    return ratio;
+}
+
 // Reads a floating column using its registered row accessor.
 float DatabaseAuxiliaryTailRow16Index::ReadFloat(int field, unsigned int row)
 {
     float value = (this->*lbl_805B6420[field])(row);
     return value;
+}
+
+// Adds the three stored integer columns as floating-point values.
+float DatabaseExtendedPackedRowIndex::SumIntegerColumns021(unsigned int row)
+{
+    float column0 = ReadInt(0, row);
+    float column2 = ReadInt(2, row);
+    float column1 = ReadInt(1, row);
+    float total = column0 + column2 + column1;
+    return total;
+}
+
+// Returns the share of the total in columns 0 and 2, with zero for a nonpositive total.
+float DatabaseExtendedPackedRowIndex::ReadIntegerColumn02Share(unsigned int row)
+{
+    float column0 = ReadInt(0, row);
+    float column2 = ReadInt(2, row);
+    float column1 = ReadInt(1, row);
+    float total = column0 + column2 + column1;
+    float ratio = 0.0f;
+    if (total > 0.0f)
+        ratio = (column0 + column2) / total;
+    return ratio;
 }
 
 // Reads a floating column using its registered row accessor.
