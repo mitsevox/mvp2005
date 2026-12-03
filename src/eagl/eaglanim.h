@@ -680,4 +680,6 @@ private:
 
 } // namespace EAGLAnim
 
+extern "C" EAGLAnim::MemoryPoolManager* lbl_80626DD0;
+
 #endif
