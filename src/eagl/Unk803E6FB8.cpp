@@ -3,7 +3,7 @@
 
 namespace EAGLInternal {
 
-// Gives EAGL zero-initialized storage in the default memory class.
+// Allocates named storage from the default memory class.
 void* DefaultMalloc(unsigned int size, const char* name) {
     return MEM_allocz(name, size, 0);
 }

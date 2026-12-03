@@ -320,7 +320,7 @@ bool FnDeltaQ::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& 
 
 // Collects the bones animated by the single-component delta channels.
 bool FnDeltaF1::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
-    const DeltaF3* channel = (const DeltaF3*)mMap;
+    const DeltaF1* channel = (const DeltaF1*)mMap;
     for (int i = channel->mNumBoneOffsets - 1; i >= 0; --i) {
         unsigned short bone = channel->mBoneOffsets[i] / 12;
         if (mask->IsBoneSet(bone)) {
