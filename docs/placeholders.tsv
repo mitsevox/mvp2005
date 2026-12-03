@@ -108,6 +108,7 @@ symbol	Slot8__16cSetDepthOfField	0x8015724C
 symbol	Unk8016AD44__15cScriptPlayback	0x8016AD44
 symbol	Unk8016ADC4__15cScriptPlayback	0x8016ADC4
 symbol	Unk8016AE34__15cScriptPlayback	0x8016AE34
+symbol	Unk8016AEEC__15cScriptPlayback	0x8016AEEC
 symbol	Unk8016AF4C__15cScriptPlayback	0x8016AF4C
 symbol	Slot8__15cSimToEndOfPlay	0x8016F57C
 symbol	Slot8__23cScriptStopSavingReplay	0x8016F618
