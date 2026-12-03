@@ -14,6 +14,7 @@
 #include "realcore/realmem.h"
 #include "realgraph/realfont/font.h"
 #include "realgraph/realshape/shape.h"
+#include "realgraph/realshape/swizzle.h"
 #include "unk/platformruntime.h"
 #include <stdio.h>
 #include <string.h>
@@ -67,6 +68,39 @@ void cAssetManager::LoadStadiumLightingIndex()
     int length = 0;
     void* entries = fn_802B9300(lbl_805DFC08, 0, 14, &length);
     fn_802ACE20(this, entries, length);
+}
+
+// Applies a source override to the resident texture cache.
+void cAssetManager::BindOverrideTextureSet(const TextureSetSource* source)
+{
+    mTextureCache.BindOverrideSet(source);
+}
+
+// Selects the resident cache's fallback texture bank.
+void cAssetManager::BindFallbackTextureSet(int useAlternateBank)
+{
+    mTextureCache.BindFallbackSet(useAlternateBank);
+}
+
+// Reserves texture records and the packed working buffers for the selected capacity.
+void cAssetManager::AllocateTextureCaches(int useSmallCache)
+{
+    mTextureCache.AllocateCacheRecords(35);
+    mPackedAssetCache.AllocateBuffers(useSmallCache);
+}
+
+// Releases the packed working buffers before dropping the texture records.
+void cAssetManager::ReleaseTextureCaches()
+{
+    mPackedAssetCache.ReleaseBuffers();
+    mTextureCache.ReleaseCacheRecords();
+}
+
+// Invalidates packed assets and the texture lookup keys.
+void cAssetManager::ClearTextureCaches()
+{
+    mPackedAssetCache.ResetCachedResources();
+    mTextureCache.ClearRecordKeys();
 }
 
 // Registered animations may still await a loaded handle.
@@ -1939,6 +1973,21 @@ SHAPE* cAssetTextureCache::FindCachedTexture(const unsigned int* layerOverride, 
     return shape;
 }
 
+extern const char* const lbl_8061EBF4[13];
+extern const char* const lbl_8061EBC0[13];
+
+// Apply the named cached textures to the model's twelve auxiliary slots.
+void cAssetTextureCache::BindCachedModelLayers(EAGL::Model* model, const AssetTextureKey* key)
+{
+    for (int layer = 1; layer <= 12; ++layer) {
+        SHAPE* shape = FindCachedTexture(&key->mLayerOverride[layer], lbl_8061EBF4[layer]);
+        if (!shape) {
+            shape = mFallbackShape;
+        }
+        model->SetTexture(lbl_8061EBC0[layer], shape);
+    }
+}
+
 // Bind a named model slot to the requested texture in the supplied archive.
 void cAssetTextureCache::SetModelTextureFromArchive(EAGL::Model* model, void* archive,
                                                     const char* textureName, const char* archiveName)
@@ -1967,6 +2016,119 @@ unsigned int PackOpaqueARGB(unsigned int red, unsigned int green, unsigned int b
     unsigned int color = 0xFF000000;
     color |= green << 8;
     return (red << 16) | color | blue;
+}
+
+// Fills the requested mip-zero rectangle with a packed color.
+// The cache callers use their dedicated 16-by-16 RGB565 layer.
+void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue, SHAPE* shape,
+                        int left, int top, int width, int height)
+{
+    int depth = SHAPE_depth(shape);
+    if (SHAPE_type(depth) == GSH_5A3) {
+        depth = 3555;
+    }
+    unsigned int rgb565 = PackRGB565(red, green, blue);
+    unsigned int argb = PackOpaqueARGB(red, green, blue);
+    unsigned int rgb5a3 = fn_8014DD68(red, green, blue, 255);
+    switch (depth) {
+    case 15:
+    case 16:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb565;
+            }
+        }
+        break;
+    case 32:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = argb;
+            }
+        }
+        break;
+    case 3555:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x + left, y + top, 0) = rgb5a3;
+            }
+        }
+        DCStoreRange(shape, SHAPE_size(shape));
+        break;
+    }
+}
+
+// Clears mip zero, using the first transparent palette entry for indexed shapes.
+void ClearShapePixels(SHAPE* shape, int depth)
+{
+    int width = shape->width;
+    int height = shape->height;
+    switch (depth) {
+    case 3555:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    case 8: {
+        int y = 0;
+        const SHAPE* palette = SHAPE_clut(shape);
+        int transparent = -1;
+        for (; y < palette->width; ++y) {
+            const unsigned short* color = (const unsigned short*)INLINESHAPE_data(palette) + y;
+            if ((*color & 0xF000) == 0) {
+                transparent = y;
+                break;
+            }
+        }
+        unsigned char paletteIndex = transparent;
+        for (y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned char*)SHAPE_getpixeladr(shape, x, y, 0) = paletteIndex;
+            }
+        }
+        DCStoreRange(shape, SHAPE_size(shape));
+        break;
+    }
+    case 15:
+    case 16:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned short*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    case 32:
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                *(unsigned int*)SHAPE_getpixeladr(shape, x, y, 0) = 0;
+            }
+        }
+        break;
+    }
+}
+
+// Creates a tiled shape with cleared pixels, adding a palette for indexed shapes.
+SHAPE* CreateClearedShape(int width, int height, int depth)
+{
+    int pixelDepth = 8;
+    if (depth > 0) {
+        pixelDepth = depth;
+    }
+
+    SHAPE* shape;
+    if (pixelDepth == 8) {
+        shape = SHAPE_create(width, height, 8, 15, 0, 0x500, 0, 0);
+        SHAPE* palette = (SHAPE*)SHAPE_clut(shape);
+        *(unsigned int*)INLINESHAPE_data(palette) = 0;
+    } else {
+        shape = SHAPE_create(width, height, pixelDepth, 0, 0, 0x500, 0, 0);
+    }
+    SHAPE* swizzled = SHAPE_swizzle(shape);
+    SHAPE_destroy(shape);
+    shape = swizzled;
+    ClearShapePixels(shape, pixelDepth);
+    return shape;
 }
 
 extern int mb_default;
@@ -2059,6 +2221,50 @@ void cPackedAssetBuffer::Release()
     mFirstPackedBlock = 0;
     MEM_free(mSecondPackedBlock);
     mSecondPackedBlock = 0;
+}
+
+extern const int lbl_805E1B34[4];
+extern const char lbl_805E186C[];
+
+// Reserves staging images and both blocks of each packed cache entry.
+void cPackedAssetCache::AllocateBuffers(int useSmallCache)
+{
+    int stagingCount = lbl_805E1B34[0];
+    int memoryClass = GetResourceMemoryPools()->GetMappedMemoryClass(1);
+    int index;
+    for (index = 0; index < stagingCount; ++index) {
+        mStagingHandles[index].mImage = MEM_allocz(lbl_805E186C, 55000, memoryClass | 0x400);
+        if (!mStagingHandles[index].mImage)
+            mStagingHandles[index].mImage = MEM_alloc(lbl_805E186C, 55000, mb_default | 0x400);
+    }
+
+    mBufferCount = useSmallCache ? 10 : 35;
+    mBuffers = new ((cMemHeap*)0) cPackedAssetBuffer[mBufferCount];
+
+    for (index = 0; index < mBufferCount; ++index)
+        mBuffers[index].AllocateFirstBlock();
+    for (index = 0; index < mBufferCount; ++index)
+        mBuffers[index].AllocateSecondBlock();
+}
+
+// Releases the staging images and packed blocks before removing the backing array.
+void cPackedAssetCache::ReleaseBuffers()
+{
+    int index = 0;
+    while (index < mBufferCount)
+        mBuffers[index++].Release();
+
+    int stagingCount = lbl_805E1B34[0];
+    for (index = 0; index < stagingCount; ++index) {
+        MEM_free(mStagingHandles[index].mImage);
+        mStagingHandles[index].mImage = 0;
+    }
+
+    mBufferCount = 0;
+    if (mBuffers) {
+        delete[] mBuffers;
+        mBuffers = 0;
+    }
 }
 
 extern const char lbl_805DFC34[];
