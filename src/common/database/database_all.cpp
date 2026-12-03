@@ -3777,6 +3777,25 @@ DatabaseLookupTailRowIndex::~DatabaseLookupTailRowIndex()
     }
 }
 
+// Zeroes the 4-byte row when its array slot is allocated.
+void DatabaseLookupTailRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Returns the default zero upper bound.
+int DatabaseLookupTailRowIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default zero lower bound.
+int DatabaseLookupTailRowIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseLookupTailRowIndex::CalculateChecksum() const
 {
@@ -3800,6 +3819,48 @@ DatabaseExtendedByteRowIndex::~DatabaseExtendedByteRowIndex()
         delete[] mRows;
         mRows = 0;
     }
+}
+
+// All integer fields in this row schema have a zero upper bound.
+int DatabaseExtendedByteRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// All integer fields in this row schema have a zero lower bound.
+int DatabaseExtendedByteRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    }
+    return value;
 }
 
 // Checksums the native index object without following the row pointer.
@@ -3845,6 +3906,103 @@ DatabaseExtendedRow12Index::~DatabaseExtendedRow12Index()
     }
 }
 
+// Zeroes the 12-byte row when its array slot is allocated.
+void DatabaseExtendedRow12Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// All integer fields in this row schema have a zero upper bound.
+int DatabaseExtendedRow12Index::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// All integer fields in this row schema have a zero lower bound.
+int DatabaseExtendedRow12Index::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseExtendedRow12Index::CalculateChecksum() const
 {
@@ -3881,6 +4039,25 @@ DatabaseExtendedPackedRowIndex::~DatabaseExtendedPackedRowIndex()
     }
 }
 
+// Zeroes the 4-byte row when its array slot is allocated.
+void DatabaseExtendedPackedRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Returns the default zero upper bound.
+int DatabaseExtendedPackedRowIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default zero lower bound.
+int DatabaseExtendedPackedRowIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseExtendedPackedRowIndex::CalculateChecksum() const
 {
@@ -3915,6 +4092,73 @@ DatabaseAuxiliaryTailRow16Index::~DatabaseAuxiliaryTailRow16Index()
         delete[] mRows;
         mRows = 0;
     }
+}
+
+// Zeroes the 16-byte row when its array slot is allocated.
+void DatabaseAuxiliaryTailRow16Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// All integer fields in this row schema have a zero upper bound.
+int DatabaseAuxiliaryTailRow16Index::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// All integer fields in this row schema have a zero lower bound.
+int DatabaseAuxiliaryTailRow16Index::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    }
+    return value;
 }
 
 // Checksums the native index object without following the row pointer.
