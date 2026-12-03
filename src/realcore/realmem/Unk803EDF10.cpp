@@ -1,9 +1,23 @@
 #include "memalloc.h"
 
+#include <dolphin/os/OSAlloc.h>
+#include <stdio.h>
+
+#include "realcore/realsystem/printstr.h"
+
 typedef void (*MEMPRINT)(const char*, ...);
 
-void MEM_printblockline(const char* format, ...);
 void MEM_dumpclass(int memoryClass, const char* format, MEMPRINT print);
+
+// Sends one formatted heap diagnostic to the memory print channel.
+void MEM_printblockline(const char* format, ...) {
+    va_list args;
+    char line[512];
+    va_start(args, format);
+    vsprintf(line, format, args);
+    va_end(args);
+    PRINT_printf(2, line);
+}
 
 // Prints a heap's block information using the regular diagnostic columns.
 void MEM_printclass(int memoryClass) {
@@ -13,6 +27,29 @@ void MEM_printclass(int memoryClass) {
 // Prints block information for the currently selected memory class.
 void MEM_printdefaultclass() {
     MEM_printclass(mb_default);
+}
+
+// Removes duplicate heap registrations before releasing their arenas in reverse slot order.
+void MEM_exit() {
+    int memoryClass;
+    for (memoryClass = 0; memoryClass < 64; ++memoryClass) {
+        for (int alias = 0; alias < 64; ++alias) {
+            if (memoryClass != alias && memclass[memoryClass] == memclass[alias] &&
+                memclass[memoryClass]) {
+                memclass[alias] = 0;
+            }
+        }
+    }
+    for (memoryClass = 62; memoryClass >= 0; --memoryClass) {
+        if (memclass[memoryClass]) {
+            void* arena = memclass[memoryClass]->arena;
+            MEMCLASS_remove(memoryClass);
+            if (arena) {
+                OSFree(arena);
+            }
+            memclass[memoryClass] = 0;
+        }
+    }
 }
 
 // Reads the size field of the allocation's block header.

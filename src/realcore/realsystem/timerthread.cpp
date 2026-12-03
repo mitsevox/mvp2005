@@ -1,4 +1,5 @@
 #include "realcore/realsystem/timerthread.h"
+#include "realcore/realsystem/inittmr.h"
 
 #include <dolphin/os/OSMessage.h>
 
@@ -9,8 +10,6 @@ extern TimerWorker lbl_806B83A8;
 extern void* lbl_806B8328[32];
 
 void* TimerThreadFunc(void*);
-void ttDoTimerMsg();
-void ttDoVTimerMsg();
 
 // Starts the timer worker for the first caller; later callers share it.
 void ttInit() {

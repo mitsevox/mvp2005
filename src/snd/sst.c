@@ -2,6 +2,8 @@
 #include "sndstream.h"
 #include "realcore/realfile/stream_chunk.h"
 
+#include <string.h>
+
 // Returns the encoded byte rate used to estimate stream buffering.
 int SNDSTRMI_calcdatarate(SNDSAMPLEFORMAT *format) {
     int bytesPerSample256 = 0;
@@ -78,6 +80,26 @@ void SNDSTRMI_framescallback(int, int frames, void *client) {
         frames = remaining;
         remaining = 0;
     } while (frames != 0);
+}
+
+int SNDSTRMI_parseheader(int handle, STREAMCHUNKHDR *chunk);
+void SNDSTRMI_parsedata(SNDSTREAMCHANNEL *stream, STREAMCHUNKHDR *chunk);
+
+// Routes packet chunks to their decoder and releases tags the channel cannot use.
+int SNDSTRMI_parsechunk(int handle, STREAMCHUNKHDR *chunk) {
+    enum { DATA_TAG = 0x5343446C, HEADER_TAG = 0x5343486C };
+    unsigned int tag;
+    memcpy(&tag, chunk->tag, sizeof(tag));
+    SNDSTREAMCHANNEL *stream = lbl_8069CADC.pssc[handle];
+    if (tag == DATA_TAG) {
+        SNDSTRMI_parsedata(stream, chunk);
+    } else if (tag == HEADER_TAG) {
+        SNDSTRMI_parseheader(handle, chunk);
+        return 0;
+    } else {
+        STREAM_release(stream->streamhandle, chunk);
+    }
+    return 1;
 }
 
 // Counts allocated stream slots within the sound system's configured capacity.

@@ -48,6 +48,7 @@ void CPU_detect();
 void DEBUG_break();
 BOOL MEMSYS_validaddress(const void* address, int, int);
 void REAL_abortmessage(const char* format, ...);
+void REAL_exit();
 void REAL_addexit(void (*callback)());
 void REAL_removeexit(void (*callback)());
 unsigned int TIMER_elapsedticks();
