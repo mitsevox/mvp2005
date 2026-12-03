@@ -11,6 +11,9 @@ void MEM_copy(void* destination, const void* source, int size);
 extern "C" void* MEM_alloc(const char* name, int size, int memoryClass);
 extern "C" void* MEM_allocz(const char* name, int size, int memoryClass);
 
+// Releases an allocation and returns its status.
+extern "C" int MEM_free(void* pointer);
+
 // Returns the allocation size recorded for this payload.
 int MEM_getblocksize(const void* pointer);
 
