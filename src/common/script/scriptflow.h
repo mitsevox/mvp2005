@@ -4,7 +4,7 @@
 #include "scriptcommand.h"
 #include "scriptcommandcontext.h"
 
-// In progress. The payload preceding the actor tracks is opaque.
+// In progress. The control tracks and parsable field preceding the actor tracks are unmodeled.
 class cScript : public cTunables {
 public:
     cScript();
@@ -27,7 +27,7 @@ private:
         cScriptTrackSequence mSequence;
     };
 
-    unsigned char mRecordData[0x24]; // 0x04: data preceding the actor tracks
+    unsigned char mRecordData[0x24]; // 0x04: control tracks and parsable field
     ActorTrack mActorTracks[13];    // 0x28: one record per actor track
 };
 
