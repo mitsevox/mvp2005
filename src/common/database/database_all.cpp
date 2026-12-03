@@ -1251,7 +1251,7 @@ extern "C" int fn_8052DEE8(DatabaseCompactRows* store, const DatabaseCompactRow*
 extern "C" void fn_8052DFDC(DatabaseCompactRows* store, unsigned int row);
 extern "C" void fn_8052DE9C(DatabaseCompactRows* store);
 
-// Writes the label and first stored word, returning the written index or -1.
+// Writes the label and its accompanying word, returning the written index or -1.
 int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
 {
     return fn_805A00BC(mRows, text, word);
