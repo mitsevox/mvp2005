@@ -396,7 +396,7 @@ cTextRecordSource* cTextRecordCollection::CreateEmptySource(int mode)
     return mSource;
 }
 
-// Adds a record with its own text and the supplied tag.
+// Creates a record with its own text and the supplied tag.
 cTextRecordNode* cTextRecordCollection::CreateRecord(const unsigned short* text, unsigned int tag)
 {
     cTextRecordNode* record = new ((cMemHeap*)0x100) cTextRecordNode;
