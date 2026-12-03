@@ -71,6 +71,76 @@ CardResult GCDriver::CardExists(const CardID& card) {
     return result;
 }
 
+// Sets the save's directory status so the card menu can show its banner and animated icon.
+int GCDriver::SetHeaderInfo(GcFileDescriptor* file) {
+    memset(&file->mStatus, 0, sizeof(file->mStatus));
+    const BannerInfo* banner = file->mFile.mBanner;
+    const unsigned int commentAddress = sizeof(file->mFile.mSize);
+    CARDSetCommentAddress(&file->mStatus, commentAddress);
+    CARDSetIconAddress(&file->mStatus, commentAddress + CARD_COMMENT_SIZE);
+
+    if (banner) {
+        if (!banner->mFormat) {
+            CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_RGB5A3);
+        } else {
+            CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_C8);
+        }
+    } else {
+        CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_NONE);
+    }
+
+    int count = file->mFile.mIcon->mFrameCount;
+    if (count < CARD_ICON_MAX) {
+        CARDSetIconFormat(&file->mStatus, count, CARD_STAT_ICON_NONE);
+        CARDSetIconSpeed(&file->mStatus, count, CARD_STAT_SPEED_END);
+    }
+
+    const int CARD_STAT_ANIM_MASK = 4;
+    if (file->mFile.mIcon->mAnimation == 2) {
+        CARDSetIconAnim(&file->mStatus, CARD_STAT_ANIM_MASK);
+    } else if (file->mFile.mIcon->mAnimation == 1) {
+        CARDSetIconAnim(&file->mStatus, 0);
+    }
+
+    CARDStat* status = &file->mStatus;
+    int i = 0;
+    if (i < count) {
+        const IconInfo* icon = file->mFile.mIcon;
+        do {
+            if (!icon->mPaletteEncoding) {
+                CARDSetIconFormat(&file->mStatus, i, CARD_STAT_ICON_RGB5A3);
+            } else {
+                CARDSetIconFormat(&file->mStatus, i, CARD_STAT_ICON_C8);
+            }
+            switch (file->mFile.mIcon->mFrameSpeed[i]) {
+            case 1:
+                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_SLOW);
+                break;
+            case 2:
+                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_MIDDLE);
+                break;
+            case 3:
+                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_FAST);
+                break;
+            default:
+                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_MIDDLE);
+                break;
+            }
+        } while (++i < count);
+    }
+
+    int result;
+    do {
+        result = CARDSetStatus(file->mCard.mChannel, file->mFileNumber, status);
+        lbl_806EEA34->Yield(1);
+    } while (result == CARD_RESULT_BUSY);
+
+    if (ConvertCardResult(result) != CardReady) {
+        return -1;
+    }
+    return 0;
+}
+
 // Rounds the payload and metadata up to complete sectors. The optional output is the metadata size.
 unsigned int GCDriver::GetFileBlocks(const CardID&, const FileInfo* file, unsigned int* bytes) {
     unsigned int size = GetIconSize(file) + 68;

@@ -27,8 +27,9 @@ public:
 struct IconInfo {
     int mFrameCount;
     signed char* mPayload;
-    char mPad08[0x20]; // Unrecovered icon fields between the payload and encoding.
+    int mFrameSpeed[CARD_ICON_MAX];
     unsigned int mPaletteEncoding;
+    int mAnimation;
 };
 
 // In progress. Banner fields read by the retail driver.
