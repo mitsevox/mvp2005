@@ -3,6 +3,27 @@
 
 #include "common/database/databaserows.h"
 
+// In progress. Stores seven words of values quantized to tenths.
+class DatabaseQuantizedValues {
+public:
+    virtual ~DatabaseQuantizedValues();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    int Quantize(float value, float origin);
+    float Expand(int index, float origin);
+
+private:
+    unsigned int mPackedRows[7];
+};
+
+// Transfers the native contiguous bank of quantized rows.
+class DatabaseQuantizedValueBank {
+public:
+    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+private:
+    DatabaseQuantizedValues mValues[25];
+};
+
 // The startup loader clears each table before reading its text file.
 class DatabaseCsvStorage {
 public:
@@ -29,6 +50,8 @@ private:
 // In progress. The table stores five groups of eight 20-float rows.
 class DatabaseFloatGrid5By8By20 : public DatabaseCsvStorage {
 public:
+    float GetValue(unsigned int group, unsigned int row, unsigned int column) const;
+    void SetValue(unsigned int group, unsigned int row, unsigned int column, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -93,6 +116,7 @@ private:
 class DatabaseMixedRows15 : public DatabaseCsvStorage {
 public:
     float GetValue(unsigned int index) const;
+    void SetRow(unsigned int index, unsigned int first, unsigned int second, unsigned int third, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -111,6 +135,7 @@ private:
 class DatabaseFloatGrid10By4 : public DatabaseCsvStorage {
 public:
     float GetValue(unsigned int row, unsigned int column) const;
+    void SetValue(unsigned int row, unsigned int column, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 

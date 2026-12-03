@@ -5876,7 +5876,6 @@ unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key,
 unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
 unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
 void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
-unsigned int fn_805A1918(const DatabaseIndexedRow* row, unsigned char position);
 }
 
 // The callers supply a key that resolves to an existing row.
@@ -6092,7 +6091,7 @@ void cDatabaseTableManager::RemoveIndexedRowThirdListWord(unsigned int key, unsi
 {
     DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
     for (int position = 0; position < CountDatabaseIndexedRowThirdListWords(row); ++position) {
-        if (fn_805A1918(row, static_cast<unsigned char>(position)) == word) {
+        if (ReadDatabaseIndexedRowThirdListWord(row, static_cast<unsigned char>(position)) == word) {
             DatabaseIndexedWordList& list = row->mLists[2];
             if (static_cast<unsigned int>(position) < list.mCount) {
                 for (unsigned int next = position; next < list.mCount; ++next)

@@ -13,6 +13,7 @@
 #include "gamelib/gamelib.h"
 #include "unk/calendar.h"
 
+#include <math.h>
 #include <string.h>
 
 extern const char lbl_805FE454[];
@@ -4678,4 +4679,242 @@ int DatabaseTable4Index::GetFieldMinimum(int field)
         break;
     }
     return bound;
+}
+
+// Projects the packed date in the first column to its calendar year.
+float DatabaseTable1Index::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Projects the packed date in the first column to its calendar day.
+float DatabaseTable1Index::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
+}
+
+// Projects the packed date in the first column to its calendar year.
+float DatabaseTable2Index::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Projects the packed date in the first column to its calendar day.
+float DatabaseTable2Index::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
+}
+
+// Projects the packed date in the first column to its calendar year.
+float DatabaseTable3Index::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Projects the packed date in the first column to its calendar day.
+float DatabaseTable3Index::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
+}
+
+// Projects the packed date in the first column to its calendar year.
+float DatabaseTable4Index::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Projects the packed date in the first column to its calendar day.
+float DatabaseTable4Index::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
+}
+
+// Reads one column of the selected row and group.
+float DatabaseFloatGrid5By8By20::GetValue(unsigned int group, unsigned int row, unsigned int column) const
+{
+    return mValues[group][row][column];
+}
+
+// Replaces one column without changing the rest of the selected row.
+void DatabaseFloatGrid5By8By20::SetValue(unsigned int group, unsigned int row, unsigned int column, float value)
+{
+    mValues[group][row][column] = value;
+}
+
+// Replaces all four fields in the selected mixed row.
+void DatabaseMixedRows15::SetRow(unsigned int index, unsigned int first, unsigned int second,
+                                 unsigned int third, float value)
+{
+    mRows[index].mWord0 = first;
+    mRows[index].mValue = value;
+    mRows[index].mWord8 = second;
+    mRows[index].mWordC = third;
+}
+
+// Replaces one column of the selected four-float row.
+void DatabaseFloatGrid10By4::SetValue(unsigned int row, unsigned int column, float value)
+{
+    mValues[row][column] = value;
+}
+
+// Skips the field and its following spaces when the separator is found.
+void SkipDatabaseTextField(const char** text)
+{
+    FindTokenSeparator(text, 64, ' ');
+    while (**text == ' ')
+        ++*text;
+}
+
+// Leaves the cursor past the current row and its optional newline.
+void SkipDatabaseTextRow(const char** text)
+{
+    unsigned int span = 64;
+    SkipTextLine(text, &span);
+    if (**text == '\n')
+        ++*text;
+}
+
+// Scales three signed parts to a fixed total, with the last part taking the rounding remainder.
+void ScaleDatabaseParts(int* first, int* second, int* third, int total)
+{
+    int sum = *first + *second + *third;
+    *first = total * *first / sum;
+    *second = total * *second / sum;
+    *third = total - (*first + *second);
+}
+
+// Looks up a backing word through the first list of byte indexes.
+extern "C" unsigned int ReadDatabaseIndexedRowFirstListWord(const DatabaseIndexedRow* row, unsigned char position)
+{
+    const unsigned char* index = position + row->mLists[0].mIndexes;
+    const unsigned int* value = *index + row->mWords;
+    return *value;
+}
+
+// Looks up a backing word through the second list of byte indexes.
+extern "C" unsigned int ReadDatabaseIndexedRowSecondListWord(const DatabaseIndexedRow* row, unsigned char position)
+{
+    const unsigned char* index = position + row->mLists[1].mIndexes;
+    const unsigned int* value = *index + row->mWords;
+    return *value;
+}
+
+// Looks up a backing word through the third list of byte indexes.
+extern "C" unsigned int ReadDatabaseIndexedRowThirdListWord(const DatabaseIndexedRow* row, unsigned char position)
+{
+    const unsigned char* index = position + row->mLists[2].mIndexes;
+    const unsigned int* value = *index + row->mWords;
+    return *value;
+}
+
+// Looks up a backing word through the fourth list of byte indexes.
+extern "C" unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndexedRow* row, unsigned char position)
+{
+    const unsigned char* index = position + row->mLists[3].mIndexes;
+    const unsigned int* value = *index + row->mWords;
+    return *value;
+}
+
+// Releases the owned record and saved-count arrays.
+DatabaseWeightSet::~DatabaseWeightSet()
+{
+    mContext = 0;
+    if (mRecords) {
+        delete[] mRecords;
+        mRecords = 0;
+    }
+    if (mSavedValues) {
+        delete[] mSavedValues;
+        mSavedValues = 0;
+    }
+}
+
+// Resets the row history and the saved weight counts together.
+void DatabaseWeightedRowStore::ResetIndex()
+{
+    ResetRows();
+    ClearSavedValues();
+}
+
+// Restores the empty rows and marks the row history empty.
+void DatabaseWeightedRowStore::ResetRows()
+{
+    for (int row = 0; row < 82; ++row) {
+        mRows[row].mSortKey = -1;
+        mRows[row].mDerivedIndex = 1;
+        mRows[row].mAppliedCount = 0;
+        mRows[row].mWeightIndex = 16;
+    }
+    mLastIndex = -1;
+}
+
+// Transfers the weighted set, its stored rows, and the last occupied index.
+void DatabaseWeightedRowStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseWeightSet::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, sizeof(mRows));
+    transfer.TransferBytes(cursor, &mLastIndex, sizeof(mLastIndex));
+}
+
+// Clears the initialized flag and the cached row key.
+void DatabaseWeightCollection::ResetState()
+{
+    mStoredKey = 0;
+    mInitialized = 0;
+}
+
+// Latches exhaustion once none of the six selections has another index.
+void DatabaseWeightCollection::CheckSelectionsExhausted()
+{
+    if (!mSelectionsExhausted) {
+        for (int index = 0; index < 6; ++index) {
+            if (GetWeightSelection(index)->GetNextIndex() != -1)
+                return;
+        }
+        mSelectionsExhausted = 1;
+    }
+}
+
+// Saves the row key associated with the current weighted collection.
+void DatabaseWeightCollection::SetStoredKey(int key)
+{
+    mStoredKey = key;
+}
+
+// Rounds a value relative to its origin to the nearest tenth-step index.
+int DatabaseQuantizedValues::Quantize(float value, float origin)
+{
+    float offset = (value - origin) * 10.0f;
+    return static_cast<int>(static_cast<float>(floor(offset + 0.5f)));
+}
+
+// Restores the distance in tenths from the supplied origin.
+float DatabaseQuantizedValues::Expand(int index, float origin)
+{
+    return origin + index * 0.1f;
+}
+
+// Transfers the packed words in their original order.
+void DatabaseQuantizedValues::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, mPackedRows, sizeof(mPackedRows));
+}
+
+// Transfers each packed value in bank order through the same cursor.
+void DatabaseQuantizedValueBank::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseQuantizedValues* value = mValues;
+    DatabaseQuantizedValues* last = &mValues[24];
+    do {
+        value->Transfer(cursor, transfer);
+        ++value;
+    } while (value <= last);
 }

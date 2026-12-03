@@ -436,6 +436,10 @@ int FindDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned i
 void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs);
 void ResetDatabaseIndexedRow(DatabaseIndexedRow* row, int keepPairs);
 void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);
+unsigned int ReadDatabaseIndexedRowFirstListWord(const DatabaseIndexedRow* row, unsigned char position);
+unsigned int ReadDatabaseIndexedRowSecondListWord(const DatabaseIndexedRow* row, unsigned char position);
+unsigned int ReadDatabaseIndexedRowThirdListWord(const DatabaseIndexedRow* row, unsigned char position);
+unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndexedRow* row, unsigned char position);
 int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row);
 void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
                                        unsigned int position, unsigned char index);
