@@ -158,6 +158,8 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadScaledColumn1Rate(unsigned int row);
+
     struct Row {
         unsigned int mField0 : 11;
         unsigned int mField1 : 12;
@@ -238,6 +240,14 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float SumIntegerColumns4567(unsigned int row);
+    float SumWeightedIntegerColumns4567(unsigned int row);
+    float ReadColumnSumRate(unsigned int row);
+    float ReadCombinedColumnRate(unsigned int row);
+    float ReadWeightedColumnRate(unsigned int row);
+    float SumCombinedAndWeightedColumnRates(unsigned int row);
+    float ReadNonnegativeColumnDifference(unsigned int row);
+
     struct Row {
         unsigned char mField0;
         unsigned int mField1 : 6;
@@ -489,6 +499,8 @@ public:
     virtual unsigned int CalculateChecksum() const;
 
 private:
+    float ReadIntegerColumn0Share(unsigned int row);
+
     // The two numeric columns occupy one halfword each.
     struct Row {
         unsigned short mField0;

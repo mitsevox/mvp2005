@@ -6391,6 +6391,17 @@ float DatabaseAuxiliaryTailRowIndex::ReadFloat(int field, unsigned int row)
     return value;
 }
 
+// Returns nine times column 1 over the weighted sum of columns 7 and 8.
+float DatabaseAuxiliaryTailRowIndex::ReadScaledColumn1Rate(unsigned int row)
+{
+    float column1 = ReadInt(1, row);
+    int column7 = ReadInt(7, row);
+    int column8 = ReadInt(8, row);
+    float total = (float)column7 + (float)column8 * (1.0f / 3.0f);
+    float rate = total != 0.0f ? (column1 * 9.0f) / total : 0.0f;
+    return rate;
+}
+
 // Reads a floating column using its registered row accessor.
 float DatabaseAuxiliaryGroupRowIndex::ReadFloat(int field, unsigned int row)
 {
@@ -6398,10 +6409,102 @@ float DatabaseAuxiliaryGroupRowIndex::ReadFloat(int field, unsigned int row)
     return value;
 }
 
+// Returns the sum of columns 4 through 7 as a float.
+float DatabaseAuxiliaryGroupRowIndex::SumIntegerColumns4567(unsigned int row)
+{
+    int column4 = ReadInt(4, row);
+    int column5 = ReadInt(5, row);
+    int column6 = ReadInt(6, row);
+    int column7 = ReadInt(7, row);
+    float total = column4 + column5 + column6 + column7;
+    return total;
+}
+
+// Applies weights of one through four to columns 4 through 7.
+float DatabaseAuxiliaryGroupRowIndex::SumWeightedIntegerColumns4567(unsigned int row)
+{
+    float column4 = ReadInt(4, row);
+    float column5 = ReadInt(5, row);
+    float column6 = ReadInt(6, row);
+    float column7 = ReadInt(7, row);
+    float total = column4 + column5 * 2.0f + column6 * 3.0f + column7 * 4.0f;
+    return total;
+}
+
+// Divides the unweighted column sum by the positive difference.
+float DatabaseAuxiliaryGroupRowIndex::ReadColumnSumRate(unsigned int row)
+{
+    float total = SumIntegerColumns4567(row);
+    float difference = ReadNonnegativeColumnDifference(row);
+    float rate = 0.0f;
+    if (difference > 0.0f)
+        rate = total / difference;
+    return rate;
+}
+
+// Adds columns 0 and 3 to both terms. Column 8 contributes only to the denominator.
+float DatabaseAuxiliaryGroupRowIndex::ReadCombinedColumnRate(unsigned int row)
+{
+    float total = SumIntegerColumns4567(row);
+    float column0 = ReadInt(0, row);
+    float column3 = ReadInt(3, row);
+    float column8 = ReadInt(8, row);
+    float difference = ReadNonnegativeColumnDifference(row);
+    float denominator = difference + column0 + column3 + column8;
+    float rate = 0.0f;
+    if (denominator > 0.0f)
+        rate = (total + column0 + column3) / denominator;
+    return rate;
+}
+
+// Divides the weighted column sum by the positive difference.
+float DatabaseAuxiliaryGroupRowIndex::ReadWeightedColumnRate(unsigned int row)
+{
+    float total = SumWeightedIntegerColumns4567(row);
+    float difference = ReadNonnegativeColumnDifference(row);
+    float rate = 0.0f;
+    if (difference > 0.0f)
+        rate = total / difference;
+    return rate;
+}
+
+// Adds the combined-column rate and weighted-column rate.
+float DatabaseAuxiliaryGroupRowIndex::SumCombinedAndWeightedColumnRates(unsigned int row)
+{
+    float combined = ReadCombinedColumnRate(row);
+    float weighted = ReadWeightedColumnRate(row);
+    float total = combined + weighted;
+    return total;
+}
+
+// Subtracts four integer columns from column 10 and floors the float result at zero.
+float DatabaseAuxiliaryGroupRowIndex::ReadNonnegativeColumnDifference(unsigned int row)
+{
+    int column10 = ReadInt(10, row);
+    int column0 = ReadInt(0, row);
+    int column3 = ReadInt(3, row);
+    int column8 = ReadInt(8, row);
+    int column9 = ReadInt(9, row);
+    float difference = (float)column10 - (float)(column0 + column3 + column8 + column9);
+    if (difference < 0.0f)
+        difference = 0.0f;
+    return difference;
+}
+
 // Reads a floating column using its registered row accessor.
 float DatabaseLookupTailRowIndex::ReadFloat(int field, unsigned int row)
 {
     return (this->*lbl_805B6E18[field])(row);
+}
+
+// Returns column 0 as a fraction of both columns, with zero for a nonpositive total.
+float DatabaseLookupTailRowIndex::ReadIntegerColumn0Share(unsigned int row)
+{
+    float first = ReadInt(0, row);
+    float second = ReadInt(1, row);
+    float total = first + second;
+    float share = total > 0.0f ? first / total : 0.0f;
+    return share;
 }
 
 // This index has no floating columns.
