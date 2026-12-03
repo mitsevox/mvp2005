@@ -24,6 +24,7 @@ extern "C" void MEM_clear(void* destination, int size);
 extern "C" unsigned short MEM_crc16(const void* data, int size, unsigned int crc);
 
 int MEMCLASS_findunused();
+extern "C" int MEMCLASS_remove(int memoryClass);
 extern "C" int MEMCLASS_create(int, const char*, void*, int, int, int, int, int, int, int);
 
 #endif
