@@ -108,8 +108,8 @@ private:
     int mInputState;
     int mRequestTextKind;
     int mRequestMode;
-    unsigned char mUnknown6C[4]; // Provider pointer before the request counter.
-    int mRequestCounter;
+    unsigned char mUnknown6C[4]; // Provider pointer before the active request code.
+    int mActiveRequestCode;
     Callback mReadyCallback;
     int mPendingRequest;
     Callback mPendingCallback;

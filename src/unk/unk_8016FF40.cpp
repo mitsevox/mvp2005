@@ -509,10 +509,10 @@ void cRecordCallbackDriver::QueueTextRequest(int mode, int kind, const unsigned 
     SetPendingCallback(0, lbl_805CB114);
 }
 
-// Schedules an empty source once the request counter reaches its window.
+// Schedules an empty source for active request codes up to ten.
 int cRecordCallbackDriver::QueueEmptySourceIfDue()
 {
-    if (mRequestCounter <= 10)
+    if (mActiveRequestCode <= 10)
         SetPendingCallback(1, lbl_805CB11C);
     return 0;
 }
