@@ -14,6 +14,7 @@ public:
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMinimum(int field);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {
@@ -44,6 +45,7 @@ public:
     virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
 
     DatabaseCompactIndexRow* GetRow(unsigned int row);
     const DatabaseCompactIndexRow* GetRow(unsigned int row) const;
@@ -61,6 +63,7 @@ public:
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {
@@ -109,6 +112,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {
@@ -136,6 +140,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {
@@ -171,6 +176,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {
@@ -197,6 +203,7 @@ public:
     virtual ~DatabaseExtendedMainRowIndex();
     virtual void ClearRow(unsigned int row);
     virtual int GetFieldMinimum(int field);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {
@@ -215,6 +222,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* source, int length);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {
@@ -284,6 +292,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {

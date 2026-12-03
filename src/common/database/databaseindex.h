@@ -2,6 +2,7 @@
 #define DATABASE_INDEX_H
 
 class cHashTable;
+class DatabaseBufferTransfer;
 
 // In progress. The index uses the descriptor's lookup table and dispatches typed row access.
 class cDatabaseIndex {
@@ -17,6 +18,11 @@ public:
     virtual void WriteInt(int field, unsigned int row, int value) = 0;
     // A zero length lets the writer measure the string.
     virtual void WriteText(int field, unsigned int row, const char* text, int length) = 0;
+
+    // The native tables supply text loading and cursor-based transfer.
+    virtual void LoadFromText();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const = 0;
 
     int FindIndex(unsigned int key) const;
     int FindIndexOrDefault(unsigned int key) const;

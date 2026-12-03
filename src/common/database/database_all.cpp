@@ -3292,3 +3292,57 @@ void DatabaseLookupByteRowIndex::WriteInt(int field, unsigned int row, int value
         break;
     }
 }
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseLookupByteRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseWideRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseCompactRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseExtendedMainRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseExtendedSideRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseAuxiliaryMainRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseAuxiliaryTailRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseAuxiliaryPairRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// Checksums the native index record without following its row pointer.
+unsigned int DatabaseAuxiliaryGroupRowIndex::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
