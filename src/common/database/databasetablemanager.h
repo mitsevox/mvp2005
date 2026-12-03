@@ -5,6 +5,11 @@ class cDatabaseIndex;
 class cHashTable;
 struct DatabaseStoredRow;
 struct DatabaseStoredRows;
+struct DatabaseLabelRows;
+struct DatabaseLinkRow;
+struct DatabaseLinkStore;
+struct DatabaseCompactRow;
+struct DatabaseCompactRows;
 
 // In progress. Only the descriptor prefix is used by these queries.
 struct DatabaseTableDescriptor {
@@ -137,6 +142,37 @@ public:
     void MarkStoredRowDirty(unsigned int row);
     unsigned int GetStoredRowCount() const;
 
+    int StoreRowLabelAndWord(const unsigned short* text, unsigned int word);
+    void CopyLabelRowText(unsigned int row, unsigned short* text, unsigned int capacity) const;
+    unsigned int GetLabelRowWord(unsigned int row) const;
+    void SetLabelRowWord(unsigned int row, unsigned int word);
+    int AppendLabelRow(const unsigned short* text);
+    unsigned int CountLabelRows() const;
+    void ClearLabelRows();
+    unsigned int CountLinkRows() const;
+    void ClearLinkRows();
+    void CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
+                           unsigned int* secondWord, unsigned short* tag) const;
+    unsigned int CountLinkRowSectionValues(unsigned int row, unsigned int section) const;
+    unsigned int GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned int index) const;
+    unsigned int GetLinkRowTag(unsigned int row) const;
+    unsigned int AppendLinkRow(const DatabaseLinkRow* row);
+    unsigned int CountFirstLinkListRows() const;
+    unsigned int GetFirstLinkListRowFirstWord(unsigned int row) const;
+    unsigned int GetFirstLinkListRowSecondWord(unsigned int row) const;
+    unsigned int GetFirstLinkListRowTag(unsigned int row) const;
+    unsigned int AppendFirstLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+    unsigned int CountSecondLinkListRows() const;
+    unsigned int GetSecondLinkListRowFirstWord(unsigned int row) const;
+    unsigned int GetSecondLinkListRowSecondWord(unsigned int row) const;
+    unsigned int GetSecondLinkListRowTag(unsigned int row) const;
+    unsigned int AppendSecondLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+    int AppendCompactRow(const DatabaseCompactRow* row);
+    void RemoveCompactRow(unsigned int row);
+    unsigned int CountCompactRows() const;
+    DatabaseCompactRow* GetCompactRow(unsigned int row) const;
+    void ClearCompactRows();
+
 private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -151,9 +187,13 @@ private:
     unsigned int GetTable3RowKey(int row) const;
     unsigned int GetTable4RowKey(int row) const;
 
-    char mUnknown000[8]; // Unresolved leading fields before the row storage pointer.
+    char mUnknown000[4];                  // Unresolved word before the label store.
+    DatabaseLabelRows* mLabelRows;        // 0x04
     DatabaseStoredRows* mRows;
-    char mUnknown00C[0x40]; // Unresolved fields before the lookup descriptor.
+    char mUnknown00C[0x10];               // Unresolved fields before the link store.
+    DatabaseLinkStore* mLinkRows;         // 0x1C
+    DatabaseCompactRows* mCompactRows; // 0x20
+    char mUnknown024[0x28];               // Unresolved fields before the lookup descriptor.
     DatabaseTableDescriptor mKeyLookupTable;
     char mUnknown058[0x14]; // Unresolved fields before the first counted table.
     DatabaseTableDescriptor mTable0;

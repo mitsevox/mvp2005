@@ -1104,3 +1104,201 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
 {
     return mRows->mCount;
 }
+
+extern "C" int fn_805A00BC(DatabaseStoredRows* store, const unsigned short* text, unsigned int word);
+extern "C" void fn_805A0530(const DatabaseLabelRow* store, unsigned short* text, unsigned int capacity);
+extern "C" int fn_805A06F0(DatabaseLabelRows* store, const unsigned short* text);
+extern "C" void fn_805A06A4(DatabaseLabelRows* store);
+extern "C" void fn_8059A580(DatabaseLinkStore* store);
+extern "C" void fn_8059A16C(const DatabaseLinkStore* store, unsigned int row,
+                           unsigned int* firstWord, unsigned int* secondWord, unsigned short* tag);
+extern "C" unsigned int fn_8059A0C8(const DatabaseLinkStore* store, unsigned int row, unsigned int section);
+extern "C" unsigned int fn_8059A108(const DatabaseLinkStore* store, unsigned int row, unsigned int section, unsigned int index);
+extern "C" unsigned int fn_8059A14C(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
+extern "C" unsigned int fn_8059A360(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A384(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A3A8(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A40C(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+extern "C" unsigned int fn_8059A490(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A4B4(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A4D8(const DatabaseLinkStore* store, unsigned int row);
+extern "C" unsigned int fn_8059A4FC(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+extern "C" int fn_8052DEE8(DatabaseCompactRows* store, const DatabaseCompactRow* row);
+extern "C" void fn_8052DFDC(DatabaseCompactRows* store, unsigned int row);
+extern "C" void fn_8052DE9C(DatabaseCompactRows* store);
+
+// Writes the label and first stored word, returning the written index or -1.
+int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
+{
+    return fn_805A00BC(mRows, text, word);
+}
+
+// Copies a stored row label into the caller's 16-bit buffer.
+void cDatabaseTableManager::CopyLabelRowText(unsigned int row, unsigned short* text, unsigned int capacity) const
+{
+    fn_805A0530(mLabelRows->GetRow(row), text, capacity);
+}
+
+// Reads the stored word for a valid label row.
+unsigned int cDatabaseTableManager::GetLabelRowWord(unsigned int row) const
+{
+    return mLabelRows->GetRow(row)->mWord;
+}
+
+// Replaces the stored word for a valid label row.
+void cDatabaseTableManager::SetLabelRowWord(unsigned int row, unsigned int word)
+{
+    mLabelRows->GetRow(row)->mWord = word;
+}
+
+// Adds a label to the fixed-capacity store and returns its row index.
+int cDatabaseTableManager::AppendLabelRow(const unsigned short* text)
+{
+    return fn_805A06F0(mLabelRows, text);
+}
+
+// Returns the number of active label rows.
+unsigned int cDatabaseTableManager::CountLabelRows() const
+{
+    return mLabelRows->mCount;
+}
+
+// Clears the label store and its active count.
+void cDatabaseTableManager::ClearLabelRows()
+{
+    fn_805A06A4(mLabelRows);
+}
+
+// Returns the active count in the link store.
+unsigned int cDatabaseTableManager::CountLinkRows() const
+{
+    return mLinkRows->mLinkCount;
+}
+
+// Clears the link store and both of its companion lists.
+void cDatabaseTableManager::ClearLinkRows()
+{
+    fn_8059A580(mLinkRows);
+}
+
+// Copies a valid row's header into the caller's two words and tag.
+void cDatabaseTableManager::CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
+                                               unsigned int* secondWord, unsigned short* tag) const
+{
+    fn_8059A16C(mLinkRows, row, firstWord, secondWord, tag);
+}
+
+// Returns the value count for the selected section of a link row.
+unsigned int cDatabaseTableManager::CountLinkRowSectionValues(unsigned int row, unsigned int section) const
+{
+    return fn_8059A0C8(mLinkRows, row, section);
+}
+
+// Reads a section value, returning zero for an absent row or value.
+unsigned int cDatabaseTableManager::GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned int index) const
+{
+    return fn_8059A108(mLinkRows, row, section, index);
+}
+
+// Returns the row's zero-extended tag.
+unsigned int cDatabaseTableManager::GetLinkRowTag(unsigned int row) const
+{
+    return fn_8059A14C(mLinkRows, row);
+}
+
+// Appends a link row, copying the supplied record when present.
+unsigned int cDatabaseTableManager::AppendLinkRow(const DatabaseLinkRow* row)
+{
+    return fn_8059A1DC(mLinkRows, row);
+}
+
+// Returns the active count in the first companion link list.
+unsigned int cDatabaseTableManager::CountFirstLinkListRows() const
+{
+    return mLinkRows->mFirstListCount;
+}
+
+// Reads the first word in the selected first-list entry.
+unsigned int cDatabaseTableManager::GetFirstLinkListRowFirstWord(unsigned int row) const
+{
+    return fn_8059A360(mLinkRows, row);
+}
+
+// Reads the second word in the selected first-list entry.
+unsigned int cDatabaseTableManager::GetFirstLinkListRowSecondWord(unsigned int row) const
+{
+    return fn_8059A384(mLinkRows, row);
+}
+
+// Reads the zero-extended tag in the selected first-list entry.
+unsigned int cDatabaseTableManager::GetFirstLinkListRowTag(unsigned int row) const
+{
+    return fn_8059A3A8(mLinkRows, row);
+}
+
+// Appends two words and a tag to the bounded first list.
+unsigned int cDatabaseTableManager::AppendFirstLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
+{
+    return fn_8059A40C(mLinkRows, firstWord, secondWord, tag);
+}
+
+// Returns the active count in the second companion link list.
+unsigned int cDatabaseTableManager::CountSecondLinkListRows() const
+{
+    return mLinkRows->mSecondListCount;
+}
+
+// Reads the first word in the selected second-list entry.
+unsigned int cDatabaseTableManager::GetSecondLinkListRowFirstWord(unsigned int row) const
+{
+    return fn_8059A490(mLinkRows, row);
+}
+
+// Reads the second word in the selected second-list entry.
+unsigned int cDatabaseTableManager::GetSecondLinkListRowSecondWord(unsigned int row) const
+{
+    return fn_8059A4B4(mLinkRows, row);
+}
+
+// Reads the zero-extended tag in the selected second-list entry.
+unsigned int cDatabaseTableManager::GetSecondLinkListRowTag(unsigned int row) const
+{
+    return fn_8059A4D8(mLinkRows, row);
+}
+
+// Appends two words and a tag to the bounded second list.
+unsigned int cDatabaseTableManager::AppendSecondLinkListRow(unsigned int firstWord, unsigned int secondWord, unsigned short tag)
+{
+    return fn_8059A4FC(mLinkRows, firstWord, secondWord, tag);
+}
+
+// Copies a record into the compact-row store and returns the selected index.
+int cDatabaseTableManager::AppendCompactRow(const DatabaseCompactRow* row)
+{
+    return fn_8052DEE8(mCompactRows, row);
+}
+
+// Removes a valid compact-row index and closes the gap.
+void cDatabaseTableManager::RemoveCompactRow(unsigned int row)
+{
+    fn_8052DFDC(mCompactRows, row);
+}
+
+// Returns the active count in the compact-row store.
+unsigned int cDatabaseTableManager::CountCompactRows() const
+{
+    return mCompactRows->mCount;
+}
+
+// Returns a compact row by index, with null for an absent row.
+DatabaseCompactRow* cDatabaseTableManager::GetCompactRow(unsigned int row) const
+{
+    return mCompactRows->GetRow(row);
+}
+
+// Clears the compact rows and resets their count.
+void cDatabaseTableManager::ClearCompactRows()
+{
+    fn_8052DE9C(mCompactRows);
+}
