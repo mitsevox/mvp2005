@@ -2,6 +2,7 @@
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/ai/player/player.h"
 #include "eagl/dlopen.h"
+#include "eagl/eaglanim.h"
 #include "eagl/model.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
@@ -18,6 +19,7 @@
 extern "C" void fn_802ACE20(cAssetManager* manager, void* entries, int length);
 extern "C" int fn_802AEC14(cAssetManager* manager, const char* name, int mode, int load);
 extern "C" bool fn_802AED2C(cAssetManager* manager, char* name, int mode);
+extern "C" bool fn_802AF1C4(cAssetManager* manager, const char* name, int mode);
 extern "C" bool fn_802AF624(cAssetManager* manager, char* name, int mode);
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" void* fn_802B9300(const char* path, int allocationFlags, int archive, int* length);
@@ -70,6 +72,42 @@ bool cAssetManager::HasLoadedAnimation(unsigned int hash)
 {
     int value = mAnimationIndex.GetFirstValue(hash);
     return value != -1 && reinterpret_cast<AnimationIndexEntry*>(value)->mAnimationHandle != 0;
+}
+
+// Loads the bank on demand and allocates its playback instances.
+bool cAssetManager::AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                              EAGLAnim::FnAnim** auxiliary)
+{
+    int index = mAnimationIndex.GetFirstValue(hash);
+    if (index != -1) {
+        AnimationIndexEntry* entry = reinterpret_cast<AnimationIndexEntry*>(index);
+        if (!entry->mAnimationHandle)
+            fn_802AF1C4(this, entry->mLoaderRecord->GetName(), 0);
+
+        entry->mLoaderRecord->AddReference();
+        *animation = lbl_80626DD0->NewFnAnimAux(entry->mAnimationHandle);
+        *duration = entry->mDuration;
+        *auxiliary = lbl_80626DD0->NewFnAnimAux(entry->mAuxiliaryHandle);
+        return true;
+    }
+    return false;
+}
+
+// Returns the playback instances to the pool before releasing the backing record.
+void cAssetManager::ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation,
+                                              EAGLAnim::FnAnim* auxiliary)
+{
+    int index = mAnimationIndex.GetFirstValue(hash);
+    ResourceLoaderRecord* record = 0;
+    if (index != -1)
+        record = reinterpret_cast<AnimationIndexEntry*>(index)->mLoaderRecord;
+
+    if (animation)
+        lbl_80626DD0->DeleteFnAnimAux(animation);
+    if (auxiliary)
+        lbl_80626DD0->DeleteFnAnimAux(auxiliary);
+    if (record)
+        record->ReleaseReference();
 }
 
 // The animation has already been found by the caller.
@@ -2139,20 +2177,18 @@ float cAssetManager::QueryAnimationDuration(unsigned int hash)
     return GetAnimationDuration(hash);
 }
 
-extern "C" void fn_802AEAA0(cAssetManager* manager, unsigned int hash, void* animation, void* auxiliary);
-extern "C" bool fn_802AE9C8(cAssetManager* manager, unsigned int hash, float* duration, void** animation,
-                            void** auxiliary);
-
-// Releases both resource handles and the reference to their animation bank.
-void cAssetManager::ReleaseAnimationResource(unsigned int hash, void* animation, void* auxiliary)
+// Releases both playback instances and the reference to their animation bank.
+void cAssetManager::ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation,
+                                             EAGLAnim::FnAnim* auxiliary)
 {
-    fn_802AEAA0(this, hash, animation, auxiliary);
+    ReleaseAnimationInstances(hash, animation, auxiliary);
 }
 
-// Retains the animation resources and supplies their playback duration.
-bool cAssetManager::AcquireAnimationResource(unsigned int hash, float* duration, void** animation, void** auxiliary)
+// Supplies the playback instances and their duration.
+bool cAssetManager::AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                             EAGLAnim::FnAnim** auxiliary)
 {
-    return fn_802AE9C8(this, hash, duration, animation, auxiliary);
+    return AcquireAnimationInstances(hash, duration, animation, auxiliary);
 }
 
 // Returns the cached index of the Hat node.

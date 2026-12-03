@@ -6,6 +6,7 @@
 #include "common/assetmanager/assetmanager_io.h"
 
 namespace EAGL { class Model; }
+namespace EAGLAnim { class AnimMemoryMap; class FnAnim; }
 struct SHAPE;
 struct SHAPEFILE;
 struct HANDLE_def;
@@ -50,8 +51,9 @@ public:
     void ReleaseOwnedFonts();
 
     float QueryAnimationDuration(unsigned int hash);
-    void ReleaseAnimationResource(unsigned int hash, void* animation, void* auxiliary);
-    bool AcquireAnimationResource(unsigned int hash, float* duration, void** animation, void** auxiliary);
+    void ReleaseAnimationResource(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
+    bool AcquireAnimationResource(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                  EAGLAnim::FnAnim** auxiliary);
     int GetHatNodeIndex();
     int GetHeadNodeIndex();
     int GetNeckNodeIndex();
@@ -68,10 +70,15 @@ public:
     int Unk802CB7A8();
 
 private:
-    // In progress. Queries read the handle at +0 and the duration at +0xC.
+    bool AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
+                                   EAGLAnim::FnAnim** auxiliary);
+    void ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
+
+    // The playback maps share a loader record and duration.
     struct AnimationIndexEntry {
-        int mAnimationHandle;
-        char mUnknown04[8]; // Unresolved fields before the duration word.
+        EAGLAnim::AnimMemoryMap* mAnimationHandle;
+        EAGLAnim::AnimMemoryMap* mAuxiliaryHandle;
+        ResourceLoaderRecord* mLoaderRecord;
         float mDuration;
     };
 

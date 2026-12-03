@@ -4,7 +4,6 @@
 #include <string.h>
 
 extern "C" {
-extern EAGLAnim::MemoryPoolManager* lbl_80626DD0;
 extern unsigned short lbl_80626DD4[26];
 extern char* lbl_80626E08; // Pool base.
 extern char* lbl_80626E0C; // Next unallocated byte.

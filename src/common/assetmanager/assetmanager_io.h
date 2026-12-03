@@ -98,6 +98,12 @@ public:
     void Bind(const char* name, void* data, void* relocations, EAGL::DynamicLoader* loader);
     void ReleaseReference();
 
+    // Keeps the backing data loaded for another user.
+    void AddReference() { ++mReferenceCount; }
+
+    // Supplies the registry key used to load the backing data.
+    const char* GetName() const { return mName; }
+
 private:
     EAGL::DynamicLoader* mLoader;
     void* mData;
