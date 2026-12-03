@@ -355,6 +355,10 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
 `-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
 
+### Asset manager
+
+`common/assetmanager/assetmanager_all.cpp` uses the existing `GameLib "game"` profile, ProDG 3.9.3 with `-Os -G0 -ffloat-store -ffast-math`. Its first compiled batch measures 28 of 389 functions exact, covering 1,408 code bytes. The three slot searches at 0x802AFB50, 0x802AFB88 and 0x802AFBC4 match their integer loop bounds of 1,475, 150 and 1,450. The archive release helpers match the target's ordinary data-address loads. The target object has zero small-data references in `refnames/objedges.tsv`, consistent with `-G0`. Independent discriminators for the optimization level and the floating-point flags remain open.
+
 ## Gameplay objects (2026-12-01)
 
 The seven gameplay objects (`common/ai/ai_all.cpp`, the five role objects under `common/ai/`, and

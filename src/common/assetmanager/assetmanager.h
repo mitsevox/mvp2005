@@ -1,13 +1,103 @@
 #ifndef ASSET_MANAGER_H
 #define ASSET_MANAGER_H
 
-// In progress. Only the bank registration interface used by script playback.
+struct SHAPE;
+class Geom;
+struct GeomFileHeader;
+struct TextureSetSource;
+
+// In progress. The slot searches establish the three array bases and strides.
 class cAssetManager {
 public:
-    bool LoadAnimationBank(const char* name);
-    bool ReleaseAnimationBank(const char* name);
+    bool LoadAnimationBank(char* name);
+    bool ReleaseAnimationBank(char* name);
+
+    int FindFreeShapeSlot();
+    int FindFreeResourceSlot();
+    int FindFreeShapeWorkspaceSlot();
+
+private:
+    struct ShapeEntry {
+        SHAPE* mShape;
+        char mUnknown04[0x18]; // Unknown fields of the 0x1C-byte slot.
+    };
+
+    char mUnknown0000[0x402C]; // Unknown object fields before the slot arrays.
+    ShapeEntry mShapes[1475];
+    void* mResources[150];
+    void* mShapeWorkspace[1450];
 };
 
 extern cAssetManager* lbl_8061E978;
+
+// In progress. The indexed pool queries identify two 0x1C-byte regions.
+class cResourceMemoryPools {
+public:
+    int GetCapacity(int pool);
+    int GetUnusedBytes(int pool);
+
+private:
+    struct Region {
+        void* mBase;
+        int mBackingSize;
+        int mMemoryClass;
+        int mUsableCapacity;
+        char mUnknown10[0x0C]; // Unknown trailing fields of the region.
+    };
+
+    Region mRegions[2];
+};
+
+// The allocation, constructor and geometry loader establish the two pointers.
+class cCollisionResource {
+public:
+    cCollisionResource();
+    ~cCollisionResource();
+
+private:
+    Geom* mGeometry;
+    GeomFileHeader* mGeometryFile;
+};
+
+// In progress. The indexed lookup and flag readers establish the typed fields.
+class cAssetTextureSet {
+public:
+    SHAPE* GetTexture(int index);
+
+private:
+    friend class cAssetTextureCache;
+
+    char mUnknown00[8]; // Unknown texture-set prefix.
+    SHAPE* mTextures[34];
+    char mUnknown90[0x24]; // Unknown state between the texture slots and flags.
+    int mResourceFlagB4;
+    int mResourceFlagB8;
+};
+
+// In progress. The binding calls and flag readers establish the observed prefix.
+class cAssetTextureCache {
+public:
+    void BindFirstSet(const TextureSetSource* source);
+    void BindSecondSet(const TextureSetSource* source);
+    void BindFallbackSet(int useAlternateBank);
+    int GetUnkB8(int slot, int useOverride);
+    int GetUnkB4(int slot, int useOverride);
+
+private:
+    cAssetTextureSet mSets[3];
+    cAssetTextureSet* mOverride;
+};
+
+// In progress. The record walk and release establish its stride and two pointers.
+class cPackedAssetBuffer {
+public:
+    void Release();
+
+private:
+    void* mFirstPackedBlock;
+    void* mSecondPackedBlock;
+    int mUnknown08; // Unknown word at +0x08.
+    int mUnknown0C; // Unknown word at +0x0C.
+};
 
 #endif

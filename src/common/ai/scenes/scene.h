@@ -224,6 +224,8 @@ public:
     void UpdateAim(int controller, COORD2* aim, const COORD2* previous);
 };
 
+class cStadiumScoreboard;
+
 class cScene {
 public:
     float BlendTuningValues(float low, float high, int selector);
@@ -246,7 +248,8 @@ public:
     cPlayer* mTeamManagers[2];  // 0x6B0 the two team manager actors
     char mPad6B8[4];            // 0x6B8 layout unknown
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
-    char mPad6C0[0xC];           // 0x6C0 layout unknown
+    cStadiumScoreboard* mScoreboard; // 0x6C0 stadium scoreboard
+    char mPad6C4[8];             // 0x6C4 layout unknown
     cBallActor* mBall;           // 0x6CC the ball in play
     int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards
     int mSelectedBallSlot;      // 0x6D4 selected pool index, or -1 when no ball is selected
