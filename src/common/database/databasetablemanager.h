@@ -176,7 +176,7 @@ public:
     virtual void ImportPrimaryRows(const DatabaseTable0PrimaryDescriptor* source);
     virtual void LoadFromText();
     virtual void ImportSecondaryRows(const DatabaseTable0SecondaryDescriptor* source);
-    virtual void ExportSelectedRows(DatabaseTable0PrimaryDescriptor* destination);
+    virtual void ImportSelectedRows(const DatabaseTable0PrimaryDescriptor* source);
 
     cDatabaseIndex* mIndex;
 
