@@ -429,7 +429,7 @@ void cRunnerAI::ClearBatterMove(cPlayer* runner, int) {
 void cRunnerAI::CompleteLead(cPlayer* runner, int style) {
     mPrivate->CompleteLeadCommand(runner, style);
     if (style != 0)
-        ((cFielderAI*)mManager->mUnk3B8)->ResetInactiveFieldingState();
+        mManager->mFielderAI->ResetInactiveFieldingState();
 }
 
 // Ends the active play for each occupied baserunning slot, from third back to the batter.

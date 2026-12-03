@@ -75,6 +75,8 @@ public:
     cScene* GetScene();
     float EstimateFielderTravelTime(cPlayer* fielder);
     bool GetLiveBallCatchPoint(COORD3* position);
+    // Supplies the cached point while its remaining time is positive.
+    bool GetTimedFieldingPoint(COORD3* point, float* secondsRemaining);
     bool HasTimelyFielderPrediction(int slot);
     void UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball);
     void UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor* ball);

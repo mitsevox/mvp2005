@@ -3,6 +3,7 @@
 // destructor, GetName and GetTypeId follow at the end of the object (0x802ACA94).
 #include "common/animation/linearchooser.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/fielder/fielderai.h"
 #include "common/ai/batter/batterai.h"
 #include <stdlib.h>
 
@@ -579,7 +580,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
     case kManualRunSlide: {
         cBallActor* ball = player->mScene->mBall;
         COORD3 spot = gZeroCoord3;
-        if (!player->mScene->mUnk700->mUnk3B8->Unk801DC658(&spot, 0)) {
+        if (!player->mScene->mUnk700->mFielderAI->GetTimedFieldingPoint(&spot, 0)) {
             spot = ball->Unk8018959C(0.5f);
             spot.y = 0.0f;
         }

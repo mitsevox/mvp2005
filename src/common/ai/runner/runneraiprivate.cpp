@@ -884,7 +884,7 @@ void cRunnerFieldContext::RefreshScenePointers() {
     mBall = scene->mBall;
     mManager = scene->mUnk700;
     mRunnerAI = mManager->mRunnerAI;
-    mFielder = (cFielderAI*)mManager->mUnk3B8;
+    mFielder = mManager->mFielderAI;
 }
 
 // Recognizes a deep hit through the minimum speed, distance and travel ratio.
@@ -1096,7 +1096,7 @@ void cRunnerAIPrivate::StartPlay() {
     mPhase = RUNPHASE_STARTPLAY;
     mSelectedRunner = 0;
     mPlayFlags &= ~0x60000000u;
-    mFieldingAI = (cFielderAI*)mManager->mUnk3B8;
+    mFieldingAI = mManager->mFielderAI;
     mFieldContext.RefreshScenePointers();
 }
 
