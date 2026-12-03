@@ -196,6 +196,8 @@ struct DatabasePayloadEntry {
 
 // In progress. The entry count and high flag follow the two arrays.
 struct DatabasePayloadRow {
+    DatabasePayloadRow();
+
     unsigned int mWords[10][10];
     DatabasePayloadEntry mEntries[25];
     unsigned int mHighFlag : 1;
@@ -205,11 +207,13 @@ struct DatabasePayloadRow {
 
 // Owns the backing payload rows released by the descriptor.
 struct DatabasePayloadStore {
+    explicit DatabasePayloadStore(unsigned int capacity);
     virtual ~DatabasePayloadStore();
     virtual void ClearRow(unsigned int row);
     virtual void LoadFromText();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
+    void ClearRows();
     DatabasePayloadRow* GetRowArray() const { return mRows; }
 
 private:
@@ -241,7 +245,14 @@ struct DatabaseIndexedRowStore {
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
-    char mUnknown000[0xC]; // Store metadata before the row count.
+    int FindRowIndex(unsigned int key) const;
+
+private:
+    char mUnknown000[4]; // First store word is unresolved.
+    cHashTable* mLookup;
+    char mUnknown008[4]; // Word before the separately transferred row count.
+
+public:
     unsigned int mCount;
     DatabaseIndexedRow* mRows;
 

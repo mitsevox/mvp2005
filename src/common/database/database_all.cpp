@@ -5515,7 +5515,6 @@ void cDatabaseTableManager::ClearCompactRows()
 }
 
 extern "C" {
-int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
@@ -5540,21 +5539,21 @@ unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
 // The callers supply a key that resolves to an existing row.
 inline DatabaseIndexedRow* DatabaseIndexedRowStore::GetRow(unsigned int key) const
 {
-    int index = fn_805A19C8(this, key);
+    int index = this->FindRowIndex(key);
     return mRows + index;
 }
 
 // Returns the number of byte positions in one indexed section.
 int cDatabaseTableManager::GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int) const
 {
-    fn_805A19C8(mIndexedRows, key);
+    mIndexedRows->FindRowIndex(key);
     return 10;
 }
 
 // Returns the number of mapped positions in one indexed section.
 int cDatabaseTableManager::GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int) const
 {
-    fn_805A19C8(mIndexedRows, key);
+    mIndexedRows->FindRowIndex(key);
     return 9;
 }
 
@@ -5621,7 +5620,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowCurrentWord(unsigned int key) c
 unsigned char cDatabaseTableManager::GetIndexedRowCurrentSequenceIndex(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mSequenceIndexes[rows->mRows[index].mSequencePosition];
 }
 
@@ -5778,7 +5777,7 @@ void cDatabaseTableManager::RemoveIndexedRowWord(unsigned int key, unsigned int 
 void cDatabaseTableManager::ResetIndexedRow(unsigned int key, int keepPairs)
 {
     DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     fn_805A196C(rows, index, keepPairs);
 }
 
@@ -7411,7 +7410,6 @@ void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
     transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
 }
 
-extern "C" void fn_8052FB70(DatabasePayloadStore* store);
 extern "C" void fn_8053BE58(DatabaseIndexedRowStore* store);
 extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 
@@ -7472,7 +7470,7 @@ void DatabasePayloadDescriptor::ClearRows()
     if (mSecondaryIndex)
         mSecondaryIndex->ClearRows();
     if (mPayloadStore)
-        fn_8052FB70(mPayloadStore);
+        mPayloadStore->ClearRows();
     mState->ResetCount();
 }
 
@@ -8341,7 +8339,7 @@ float DatabaseRow28Index::ReadFloat(int, unsigned int)
 unsigned char cDatabaseTableManager::GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mSections[section].mIndexes[position];
 }
 
@@ -8361,7 +8359,7 @@ void cDatabaseTableManager::SetIndexedRowSectionWord(unsigned int key, unsigned 
 unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mSequencePosition;
 }
 
@@ -8369,7 +8367,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int k
 unsigned char cDatabaseTableManager::GetIndexedRowWordCount(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return static_cast<unsigned char>(rows->mRows[index].mWordCount);
 }
 
@@ -8377,7 +8375,7 @@ unsigned char cDatabaseTableManager::GetIndexedRowWordCount(unsigned int key) co
 int cDatabaseTableManager::CountIndexedRowFirstListWords(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mLists[0].mCount;
 }
 
@@ -8385,7 +8383,7 @@ int cDatabaseTableManager::CountIndexedRowFirstListWords(unsigned int key) const
 int cDatabaseTableManager::CountIndexedRowSecondListWords(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mLists[1].mCount;
 }
 
@@ -8393,7 +8391,7 @@ int cDatabaseTableManager::CountIndexedRowSecondListWords(unsigned int key) cons
 int cDatabaseTableManager::CountIndexedRowThirdListWords(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mLists[2].mCount;
 }
 
@@ -8401,7 +8399,7 @@ int cDatabaseTableManager::CountIndexedRowThirdListWords(unsigned int key) const
 int cDatabaseTableManager::CountIndexedRowFourthListWords(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mLists[3].mCount;
 }
 
@@ -8409,7 +8407,7 @@ int cDatabaseTableManager::CountIndexedRowFourthListWords(unsigned int key) cons
 void cDatabaseTableManager::SetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position, unsigned int mapping)
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     rows->mRows[index].mSections[section].mMappings[position] = mapping;
 }
 
@@ -8417,7 +8415,7 @@ void cDatabaseTableManager::SetIndexedRowSectionMapping(unsigned int key, unsign
 unsigned int cDatabaseTableManager::GetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mSections[section].mMappings[position];
 }
 
@@ -8425,7 +8423,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowSectionMapping(unsigned int key
 unsigned int cDatabaseTableManager::GetIndexedRowTailWord(unsigned int key, unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mTailWords[position];
 }
 
@@ -8433,7 +8431,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowTailWord(unsigned int key, unsi
 unsigned int cDatabaseTableManager::GetIndexedRowPairFirstWord(unsigned int key, unsigned int group, unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mPairs[group][position].mFirst;
 }
 

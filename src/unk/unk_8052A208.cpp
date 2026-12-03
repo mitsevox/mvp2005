@@ -2,6 +2,8 @@
 #include "common/database/databaserows.h"
 #include "realcore/realmem.h"
 #include "common/database/databasedescriptorops.h"
+#include "gamelib/corelib/hashtable.h"
+#include "gamelib/gamelib.h"
 
 #include <string.h>
 
@@ -1281,4 +1283,68 @@ extern "C" unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* st
         tag = entry->mTag;
     }
     return tag;
+}
+
+extern "C" void fn_8052E504(DatabasePayloadRow* row);
+
+// Starts with an empty word grid and no active entries.
+DatabasePayloadRow::DatabasePayloadRow()
+    : mHighFlag(0), mEntryCount(0)
+{
+    fn_8052E504(this);
+    fn_8052E5FC(this);
+}
+
+// Allocates the requested capacity and clears its contents through the row API.
+DatabasePayloadStore::DatabasePayloadStore(unsigned int capacity)
+    : mCapacity(capacity), mRows(0)
+{
+    mRows = new ((cMemHeap*)0) DatabasePayloadRow[capacity];
+    ClearRows();
+}
+
+// Releases the array owned by this store.
+DatabasePayloadStore::~DatabasePayloadStore()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Clears all allocated rows while retaining the storage.
+void DatabasePayloadStore::ClearRows()
+{
+    for (unsigned int row = 0; row < mCapacity; ++row)
+        ClearRow(row);
+}
+
+// Clears both parts of an allocated payload row.
+void DatabasePayloadStore::ClearRow(unsigned int row)
+{
+    if (row < mCapacity) {
+        fn_8052E504(&mRows[row]);
+        fn_8052E5FC(&mRows[row]);
+    }
+}
+
+// Transfers the whole allocated row array through the byte cursor.
+void DatabasePayloadStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, mRows, mCapacity * sizeof(*mRows));
+}
+
+// Computes the checksum over the store's fixed-size control object.
+unsigned int DatabaseIndexedRowStore::CalculateChecksum() const
+{
+    return MEM_crc32(this, sizeof(*this));
+}
+
+// A missing key leaves the original negative index intact.
+int DatabaseIndexedRowStore::FindRowIndex(unsigned int key) const
+{
+    int second = -1;
+    int first = -1;
+    mLookup->FindValues(first, second, key);
+    return first;
 }
