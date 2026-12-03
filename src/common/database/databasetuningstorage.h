@@ -29,6 +29,8 @@ private:
 // In progress. The table stores five groups of eight 20-float rows.
 class DatabaseFloatGrid5By8By20 : public DatabaseCsvStorage {
 public:
+    float GetValue(unsigned int group, unsigned int row, unsigned int column) const;
+    void SetValue(unsigned int group, unsigned int row, unsigned int column, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -93,6 +95,7 @@ private:
 class DatabaseMixedRows15 : public DatabaseCsvStorage {
 public:
     float GetValue(unsigned int index) const;
+    void SetRow(unsigned int index, unsigned int first, unsigned int second, unsigned int third, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -111,6 +114,7 @@ private:
 class DatabaseFloatGrid10By4 : public DatabaseCsvStorage {
 public:
     float GetValue(unsigned int row, unsigned int column) const;
+    void SetValue(unsigned int row, unsigned int column, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 

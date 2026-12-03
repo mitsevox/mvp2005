@@ -4679,3 +4679,145 @@ int DatabaseTable4Index::GetFieldMinimum(int field)
     }
     return bound;
 }
+
+// Projects the packed date in the first column to its calendar year.
+float DatabaseTable1Index::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Projects the packed date in the first column to its calendar day.
+float DatabaseTable1Index::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
+}
+
+// Projects the packed date in the first column to its calendar year.
+float DatabaseTable2Index::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Projects the packed date in the first column to its calendar day.
+float DatabaseTable2Index::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
+}
+
+// Projects the packed date in the first column to its calendar year.
+float DatabaseTable3Index::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Projects the packed date in the first column to its calendar day.
+float DatabaseTable3Index::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
+}
+
+// Projects the packed date in the first column to its calendar year.
+float DatabaseTable4Index::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Projects the packed date in the first column to its calendar day.
+float DatabaseTable4Index::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
+}
+
+// Reads one column of the selected row and group.
+float DatabaseFloatGrid5By8By20::GetValue(unsigned int group, unsigned int row, unsigned int column) const
+{
+    return mValues[group][row][column];
+}
+
+// Replaces one column without changing the rest of the selected row.
+void DatabaseFloatGrid5By8By20::SetValue(unsigned int group, unsigned int row, unsigned int column, float value)
+{
+    mValues[group][row][column] = value;
+}
+
+// Replaces all four fields in the selected mixed row.
+void DatabaseMixedRows15::SetRow(unsigned int index, unsigned int first, unsigned int second,
+                                 unsigned int third, float value)
+{
+    mRows[index].mWord0 = first;
+    mRows[index].mValue = value;
+    mRows[index].mWord8 = second;
+    mRows[index].mWordC = third;
+}
+
+// Replaces one column of the selected four-float row.
+void DatabaseFloatGrid10By4::SetValue(unsigned int row, unsigned int column, float value)
+{
+    mValues[row][column] = value;
+}
+
+// Leaves the cursor at the first character after the space separator.
+void SkipDatabaseTextField(const char** text)
+{
+    FindTokenSeparator(text, 64, ' ');
+    while (**text == ' ')
+        ++*text;
+}
+
+// Leaves the cursor past the current row and its optional newline.
+void SkipDatabaseTextRow(const char** text)
+{
+    unsigned int span = 64;
+    SkipTextLine(text, &span);
+    if (**text == '\n')
+        ++*text;
+}
+
+// Scales three signed parts to a fixed total, with the last part taking the rounding remainder.
+void ScaleDatabaseParts(int* first, int* second, int* third, int total)
+{
+    int sum = *first + *second + *third;
+    *first = total * *first / sum;
+    *second = total * *second / sum;
+    *third = total - (*first + *second);
+}
+
+// Looks up a backing word through the first list of byte indexes.
+extern "C" unsigned int ReadDatabaseIndexedRowFirstListWord(const DatabaseIndexedRow* row, unsigned char position)
+{
+    const unsigned char* index = position + row->mLists[0].mIndexes;
+    const unsigned int* value = *index + row->mWords;
+    return *value;
+}
+
+// Looks up a backing word through the second list of byte indexes.
+extern "C" unsigned int ReadDatabaseIndexedRowSecondListWord(const DatabaseIndexedRow* row, unsigned char position)
+{
+    const unsigned char* index = position + row->mLists[1].mIndexes;
+    const unsigned int* value = *index + row->mWords;
+    return *value;
+}
+
+// Looks up a backing word through the third list of byte indexes.
+extern "C" unsigned int ReadDatabaseIndexedRowThirdListWord(const DatabaseIndexedRow* row, unsigned char position)
+{
+    const unsigned char* index = position + row->mLists[2].mIndexes;
+    const unsigned int* value = *index + row->mWords;
+    return *value;
+}
+
+// Looks up a backing word through the fourth list of byte indexes.
+extern "C" unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndexedRow* row, unsigned char position)
+{
+    const unsigned char* index = position + row->mLists[3].mIndexes;
+    const unsigned int* value = *index + row->mWords;
+    return *value;
+}

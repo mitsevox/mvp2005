@@ -887,6 +887,9 @@ public:
         char mUnknown29[3];
     };
 private:
+    float ReadDateYear(unsigned int row);
+    float ReadDateDay(unsigned int row);
+
     friend class DatabaseTable1PrimaryDescriptor;
     friend class DatabaseTable1SecondaryDescriptor;
     Row* mRows;
@@ -967,6 +970,9 @@ public:
         char mUnknown2A[2];
     };
 private:
+    float ReadDateYear(unsigned int row);
+    float ReadDateDay(unsigned int row);
+
     friend class DatabaseTable2PrimaryDescriptor;
     friend class DatabaseTable2SecondaryDescriptor;
     Row* mRows;
@@ -1045,6 +1051,9 @@ public:
         char mUnknown29[3];
     };
 private:
+    float ReadDateYear(unsigned int row);
+    float ReadDateDay(unsigned int row);
+
     friend class DatabaseTable3PrimaryDescriptor;
     friend class DatabaseTable3SecondaryDescriptor;
     Row* mRows;
@@ -1120,6 +1129,9 @@ public:
         char mUnknown27[1];
     };
 private:
+    float ReadDateYear(unsigned int row);
+    float ReadDateDay(unsigned int row);
+
     friend class DatabaseTable4PrimaryDescriptor;
     friend class DatabaseTable4SecondaryDescriptor;
     Row* mRows;
