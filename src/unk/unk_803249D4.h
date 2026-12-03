@@ -36,9 +36,13 @@ struct TimelineIndex
 class cTimelineSampleBuffer
 {
 public:
+    cTimelineSampleBuffer(int indexCapacity, int eventCapacity, int byteCapacity);
     virtual ~cTimelineSampleBuffer();
     void Reset();
     void ClearEvents();
+    float AdjustLowerSearchTime(float time, int exactTime) const;
+    float AdjustUpperSearchTime(float time, int exactTime) const;
+    void LowerEventEnd(int kind, float start, int argument1, int argument2, float end);
     void Append(int kind, float start, int argument1, int argument2, float end, int payload);
 
     TimelineIndex* mIndex;
