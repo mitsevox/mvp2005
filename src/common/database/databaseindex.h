@@ -43,7 +43,7 @@ protected:
     unsigned int GetRowCapacity() const { return mRowCapacity; }
 
 private:
-    char mUnknown00[0x10]; // Fields before the hash table are unresolved.
+    char mUnknown00[0x10]; // Starts with the inline source name. Its capacity and trailing bytes are unresolved.
     cHashTable* mLookup;
 
 protected:
