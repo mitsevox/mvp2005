@@ -10,6 +10,18 @@
 
 #include <string.h>
 
+// Derived indexes own the backing rows. The base leaves the borrowed lookup intact.
+cDatabaseIndex::~cDatabaseIndex()
+{
+}
+
+// Clears every allocated row slot through the index's row implementation.
+void cDatabaseIndex::ClearRows()
+{
+    for (unsigned int row = 0; row < GetRowCapacity(); ++row)
+        ClearRow(row);
+}
+
 // An explicit lookup omits the fallback record.
 int cDatabaseIndex::FindIndex(unsigned int key) const
 {
@@ -112,7 +124,7 @@ void cDatabaseTableManager::WriteAuxiliarySlotIntByKey(int field, unsigned int k
 void cDatabaseTableManager::WriteExtendedGroupIntByKey(int field, unsigned int key, int group, int value)
 {
     if (group <= 1) {
-        cDatabaseIndex* index = mExtendedGroups[group].mIndex;
+        cDatabaseIndex* index = mExtendedTable.mGroups[group].mIndex;
         index->WriteInt(field, index->FindIndexOrDefault(key), value);
     }
 }
@@ -121,7 +133,7 @@ void cDatabaseTableManager::WriteExtendedGroupIntByKey(int field, unsigned int k
 void cDatabaseTableManager::WriteExtendedGroupSubindexIntByKey(int field, unsigned int key, int group, int subindex, int value)
 {
     if (group <= 1 && subindex <= 1) {
-        cDatabaseIndex* index = mExtendedGroups[group].mSubindexes[subindex];
+        cDatabaseIndex* index = mExtendedTable.mGroups[group].mSubindexes[subindex];
         index->WriteInt(field, index->FindIndexOrDefault(key), value);
     }
 }
@@ -172,7 +184,7 @@ void cDatabaseTableManager::WriteAuxiliarySlotIntByRow(int field, unsigned int r
 void cDatabaseTableManager::WriteExtendedGroupIntByRow(int field, unsigned int row, int group, int value)
 {
     if (group <= 1)
-        mExtendedGroups[group].mIndex->WriteInt(field, row, value);
+        mExtendedTable.mGroups[group].mIndex->WriteInt(field, row, value);
 }
 
 // Tests whether the descriptor's hash table contains the key.
@@ -520,34 +532,34 @@ void cDatabaseTableManager::WriteAuxiliaryTailIntByRow(int field, unsigned int r
 // Reads an integer field in the last extended index for the key, using the fallback row on a miss.
 int cDatabaseTableManager::ReadExtendedTailIntByKey(int field, unsigned int key) const
 {
-    cDatabaseIndex* index = mExtendedTailIndex;
+    cDatabaseIndex* index = mExtendedTable.mTailIndex;
     return index->ReadInt(field, index->FindIndexOrDefault(key));
 }
 
 // Reads a floating-point field in the last extended index for the key, using the fallback row on a miss.
 float cDatabaseTableManager::ReadExtendedTailFloatByKey(int field, unsigned int key) const
 {
-    cDatabaseIndex* index = mExtendedTailIndex;
+    cDatabaseIndex* index = mExtendedTable.mTailIndex;
     return index->ReadFloat(field, index->FindIndexOrDefault(key));
 }
 
 // Writes an integer field in the last extended index for the key, using the fallback row on a miss.
 void cDatabaseTableManager::WriteExtendedTailIntByKey(int field, unsigned int key, int value)
 {
-    cDatabaseIndex* index = mExtendedTailIndex;
+    cDatabaseIndex* index = mExtendedTable.mTailIndex;
     index->WriteInt(field, index->FindIndexOrDefault(key), value);
 }
 
 // Reads an integer field in the last extended index at the supplied row index.
 int cDatabaseTableManager::ReadExtendedTailIntByRow(int field, unsigned int row) const
 {
-    return mExtendedTailIndex->ReadInt(field, row);
+    return mExtendedTable.mTailIndex->ReadInt(field, row);
 }
 
 // Writes an integer field in the last extended index at the supplied row index.
 void cDatabaseTableManager::WriteExtendedTailIntByRow(int field, unsigned int row, int value)
 {
-    mExtendedTailIndex->WriteInt(field, row, value);
+    mExtendedTable.mTailIndex->WriteInt(field, row, value);
 }
 
 // Reads the lookup integer field for the key, using the fallback row on a miss.
@@ -1433,6 +1445,99 @@ void DatabaseCompactRowIndex::WriteText(int, unsigned int, const char*, int)
 {
 }
 
+// Gives the upper bound for each integer field, with zero for unrecognized selectors.
+int DatabaseAuxiliaryMainRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 100;
+        break;
+    case 1:
+        value = 15;
+        break;
+    case 2:
+        value = 15;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 100;
+        break;
+    case 5:
+        value = 101;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 15;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 100;
+        break;
+    case 10:
+        value = 100;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 15;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 100;
+        break;
+    case 15:
+        value = 100;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 15;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 100;
+        break;
+    case 20:
+        value = 100;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 15;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 100;
+        break;
+    case 25:
+        value = 100;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 100;
+        break;
+    }
+    return value;
+}
+
 // Returns the zero lower bound for the auxiliary main fields.
 int DatabaseAuxiliaryMainRowIndex::GetFieldMinimum(int field)
 {
@@ -2095,6 +2200,180 @@ void DatabaseAuxiliaryGroupRowIndex::WriteInt(int field, unsigned int row, int v
     }
 }
 
+// Gives the upper bound for each integer field, with zero for unrecognized selectors.
+int DatabaseExtendedMainRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 15;
+        break;
+    case 13:
+        value = 100;
+        break;
+    case 14:
+        value = 15;
+        break;
+    case 15:
+        value = 15;
+        break;
+    case 16:
+        value = 15;
+        break;
+    case 17:
+        value = 15;
+        break;
+    case 18:
+        value = 15;
+        break;
+    case 19:
+        value = 15;
+        break;
+    case 20:
+        value = 15;
+        break;
+    case 21:
+        value = 15;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 255;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 0;
+        break;
+    case 28:
+        value = 0;
+        break;
+    case 29:
+        value = 100;
+        break;
+    case 30:
+        value = 0;
+        break;
+    case 31:
+        value = 0;
+        break;
+    case 32:
+        value = 0;
+        break;
+    case 33:
+        value = 0;
+        break;
+    case 34:
+        value = 0;
+        break;
+    case 35:
+        value = 0;
+        break;
+    case 36:
+        value = 0;
+        break;
+    case 37:
+        value = 0;
+        break;
+    case 38:
+        value = 0;
+        break;
+    case 39:
+        value = 0;
+        break;
+    case 40:
+        value = 0;
+        break;
+    case 41:
+        value = 0;
+        break;
+    case 42:
+        value = 0;
+        break;
+    case 43:
+        value = 0;
+        break;
+    case 44:
+        value = 0;
+        break;
+    case 45:
+        value = 0;
+        break;
+    case 46:
+        value = 0;
+        break;
+    case 47:
+        value = 0;
+        break;
+    case 48:
+        value = 0;
+        break;
+    case 49:
+        value = 0;
+        break;
+    case 50:
+        value = 0;
+        break;
+    case 51:
+        value = 0;
+        break;
+    case 52:
+        value = 0;
+        break;
+    case 53:
+        value = 0;
+        break;
+    case 54:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
 // Returns the zero lower bound for the extended main fields.
 int DatabaseExtendedMainRowIndex::GetFieldMinimum(int field)
 {
@@ -2263,6 +2542,96 @@ int DatabaseExtendedMainRowIndex::GetFieldMinimum(int field)
         value = 0;
         break;
     case 54:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Gives the upper bound for each integer field, with zero for unrecognized selectors.
+int DatabaseExtendedSideRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 100;
+        break;
+    case 1:
+        value = 100;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 0;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
         value = 0;
         break;
     }
@@ -2613,6 +2982,146 @@ void DatabaseRecordBuffer::ClearBytes()
         mBytes[i] = 0;
 }
 
+// Supplies the default empty text for an index with numeric columns only.
+char* DatabaseLookupTailRowIndex::ReadText(int, unsigned int, char* output)
+{
+    return strcpy(output, lbl_80619308);
+}
+
+// Updates one of the two halfword columns within its unsigned range.
+void DatabaseLookupTailRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// This index has no writable text columns.
+void DatabaseLookupTailRowIndex::WriteText(int, unsigned int, const char*, int)
+{
+}
+
+// Updates the selected byte or packed column without changing its neighboring fields.
+void DatabaseExtendedByteRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Saturates the input to the selected column width before updating the extended row.
+void DatabaseExtendedRow12Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Saturates the input to the selected column width before updating the auxiliary tail row.
+void DatabaseAuxiliaryTailRow16Index::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 4095 ? 4095 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 16383 ? 16383 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 8191 ? 8191 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 4095 ? 4095 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 4095 ? 4095 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 2047 ? 2047 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+// Saturates the input to the selected column width before updating the packed row.
+void DatabaseExtendedPackedRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 2047 ? 2047 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
 // Copies the six record words and the byte array, leaving the word at +0x18 alone.
 DatabaseRecordBuffer& DatabaseRecordBuffer::CopyFrom(const DatabaseRecordBuffer& other)
 {
@@ -2698,6 +3207,27 @@ extern "C" void ResetDatabaseTable0Row(DatabaseTableDescriptor* table, unsigned 
     ClearDatabaseDescriptorRow(table, key);
 }
 
+extern const char lbl_805B5748[];
+extern const char lbl_805B2CB0[];
+
+// Allocates missing lookup and row storage for table 0’s secondary descriptor.
+extern "C" void CreateDatabaseTable0Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 902);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseCompactRowIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and named row storage for the primary descriptor.
+extern "C" void CreateNamedDatabaseIndexStorage(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 637);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseWideRowIndex(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
 // Releases the hash table and row index for table 0.
 extern "C" void ReleaseDatabaseTable0(DatabaseTableDescriptor* table)
 {
@@ -2720,6 +3250,35 @@ extern "C" void ResetDatabaseTable0StorageRow(DatabaseTableDescriptor* table, un
 extern "C" void ReleaseDatabaseTable0Storage(DatabaseTableDescriptor* table)
 {
     ReleaseDatabaseDescriptorStorage(table);
+}
+
+// Releases the extended descriptor’s hash table and all of its owned indexes.
+extern "C" void ReleaseExtendedIndexes(cDatabaseTableManager::ExtendedDescriptor* descriptor)
+{
+    if (descriptor->mState) {
+        delete descriptor->mState;
+        descriptor->mState = 0;
+    }
+    if (descriptor->mIndex) {
+        delete descriptor->mIndex;
+        descriptor->mIndex = 0;
+    }
+    for (int i = 0; i < 2; ++i) {
+        if (descriptor->mGroups[i].mIndex) {
+            delete descriptor->mGroups[i].mIndex;
+            descriptor->mGroups[i].mIndex = 0;
+        }
+        for (int j = 0; j < 2; ++j) {
+            if (descriptor->mGroups[i].mSubindexes[j]) {
+                delete descriptor->mGroups[i].mSubindexes[j];
+                descriptor->mGroups[i].mSubindexes[j] = 0;
+            }
+        }
+    }
+    if (descriptor->mTailIndex) {
+        delete descriptor->mTailIndex;
+        descriptor->mTailIndex = 0;
+    }
 }
 
 // Clears allocated rows and resets the active count for table 1.
@@ -3777,6 +4336,25 @@ DatabaseLookupTailRowIndex::~DatabaseLookupTailRowIndex()
     }
 }
 
+// Zeroes the 4-byte row when its array slot is allocated.
+void DatabaseLookupTailRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Returns the default zero upper bound.
+int DatabaseLookupTailRowIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default zero lower bound.
+int DatabaseLookupTailRowIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseLookupTailRowIndex::CalculateChecksum() const
 {
@@ -3802,6 +4380,48 @@ DatabaseExtendedByteRowIndex::~DatabaseExtendedByteRowIndex()
     }
 }
 
+// This query reports zero for every selector. Packed writes use their own field limits.
+int DatabaseExtendedByteRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// All integer fields in this row schema have a zero lower bound.
+int DatabaseExtendedByteRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseExtendedByteRowIndex::CalculateChecksum() const
 {
@@ -3819,7 +4439,7 @@ void DatabaseExtendedByteRowIndex::WriteText(int, unsigned int, const char*, int
 {
 }
 
-// Clears the four byte columns of an allocated extended row.
+// Clears the four-byte record of an allocated extended row.
 void DatabaseExtendedByteRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
@@ -3843,6 +4463,103 @@ DatabaseExtendedRow12Index::~DatabaseExtendedRow12Index()
         delete[] mRows;
         mRows = 0;
     }
+}
+
+// Zeroes the 12-byte row when its array slot is allocated.
+void DatabaseExtendedRow12Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// This query reports zero for every selector. Packed writes use their own field limits.
+int DatabaseExtendedRow12Index::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// All integer fields in this row schema have a zero lower bound.
+int DatabaseExtendedRow12Index::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    }
+    return value;
 }
 
 // Checksums the native index object without following the row pointer.
@@ -3881,6 +4598,25 @@ DatabaseExtendedPackedRowIndex::~DatabaseExtendedPackedRowIndex()
     }
 }
 
+// Zeroes the 4-byte row when its array slot is allocated.
+void DatabaseExtendedPackedRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Returns the default zero upper bound.
+int DatabaseExtendedPackedRowIndex::GetFieldMaximum(int)
+{
+    return 0;
+}
+
+// Returns the default zero lower bound.
+int DatabaseExtendedPackedRowIndex::GetFieldMinimum(int)
+{
+    return 0;
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseExtendedPackedRowIndex::CalculateChecksum() const
 {
@@ -3915,6 +4651,73 @@ DatabaseAuxiliaryTailRow16Index::~DatabaseAuxiliaryTailRow16Index()
         delete[] mRows;
         mRows = 0;
     }
+}
+
+// Zeroes the 16-byte row when its array slot is allocated.
+void DatabaseAuxiliaryTailRow16Index::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// This query reports zero for every selector. Packed writes use their own field limits.
+int DatabaseAuxiliaryTailRow16Index::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// All integer fields in this row schema have a zero lower bound.
+int DatabaseAuxiliaryTailRow16Index::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    }
+    return value;
 }
 
 // Checksums the native index object without following the row pointer.
@@ -4048,9 +4851,9 @@ extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 extern "C" void ClearPayloadRows(DatabasePayloadDescriptorView* descriptor)
 {
     if (descriptor->mIndex)
-        fn_800716BC(descriptor->mIndex);
+        descriptor->mIndex->ClearRows();
     if (descriptor->mSecondaryIndex)
-        fn_800716BC(descriptor->mSecondaryIndex);
+        descriptor->mSecondaryIndex->ClearRows();
     if (descriptor->mPayloadStore)
         fn_8052FB70(descriptor->mPayloadStore);
     descriptor->mState->ResetCount();
@@ -4076,33 +4879,33 @@ extern "C" int ErasePayloadRow(DatabasePayloadDescriptorView* descriptor, unsign
 extern "C" void ClearLookupRows(DatabaseLookupDescriptorView* descriptor)
 {
     if (descriptor->mIndex)
-        fn_800716BC(descriptor->mIndex);
+        descriptor->mIndex->ClearRows();
     if (descriptor->mIndexedRows)
         fn_8053BE58(descriptor->mIndexedRows);
     for (int i = 0; i < 2; ++i)
-        fn_800716BC(descriptor->mPairIndexes[i]);
+        descriptor->mPairIndexes[i]->ClearRows();
     if (descriptor->mTailIndex)
-        fn_800716BC(descriptor->mTailIndex);
+        descriptor->mTailIndex->ClearRows();
     descriptor->mState->ResetCount();
 }
 
 // Clears the second paired index without changing the other lookup stores.
 extern "C" void ClearSecondaryLookupRows(DatabaseLookupDescriptorView* descriptor)
 {
-    fn_800716BC(descriptor->mPairIndexes[1]);
+    descriptor->mPairIndexes[1]->ClearRows();
 }
 
 // Clears the grouped auxiliary rows and resets the active key range.
 extern "C" void ClearAuxiliaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
 {
     for (int i = 0; i < 2; ++i) {
-        fn_800716BC(descriptor->mGroups[i].mIndex);
+        descriptor->mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j)
-            fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+            descriptor->mGroups[i].mSubindexes[j]->ClearRows();
     }
     for (int i = 0; i < 5; ++i)
-        fn_800716BC(descriptor->mSlots[i]);
-    fn_800716BC(descriptor->mTailIndex);
+        descriptor->mSlots[i]->ClearRows();
+    descriptor->mTailIndex->ClearRows();
     descriptor->mState->ResetCount();
 }
 
@@ -4110,28 +4913,28 @@ extern "C" void ClearAuxiliaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
 extern "C" void ClearAuxiliarySecondaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
 {
     for (int i = 1; i < 2; ++i) {
-        fn_800716BC(descriptor->mGroups[i].mIndex);
+        descriptor->mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j)
-            fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+            descriptor->mGroups[i].mSubindexes[j]->ClearRows();
     }
     for (int i = 1; i < 5; ++i)
-        fn_800716BC(descriptor->mSlots[i]);
+        descriptor->mSlots[i]->ClearRows();
 }
 
 // Clears the extended rows while keeping the allocated indexes.
-extern "C" void ClearExtendedRows(DatabaseExtendedDescriptorView* descriptor)
+extern "C" void ClearExtendedRows(cDatabaseTableManager::ExtendedDescriptor* descriptor)
 {
     if (descriptor->mIndex)
-        fn_800716BC(descriptor->mIndex);
+        descriptor->mIndex->ClearRows();
     for (int i = 0; i < 2; ++i) {
         if (descriptor->mGroups[i].mIndex)
-            fn_800716BC(descriptor->mGroups[i].mIndex);
+            descriptor->mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j) {
             if (descriptor->mGroups[i].mSubindexes[j])
-                fn_800716BC(descriptor->mGroups[i].mSubindexes[j]);
+                descriptor->mGroups[i].mSubindexes[j]->ClearRows();
         }
     }
-    fn_800716BC(descriptor->mTailIndex);
+    descriptor->mTailIndex->ClearRows();
     descriptor->mState->ResetCount();
 }
 
@@ -4177,4 +4980,205 @@ extern "C" int EraseLookupRow(DatabaseLookupDescriptorView* descriptor, unsigned
         removed = 0;
     }
     return removed;
+}
+
+// Reads either byte column or one of the packed columns.
+int DatabaseExtendedByteRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        }
+    }
+    return value;
+}
+
+// Reads one of the twelve packed columns. An unavailable value returns zero.
+int DatabaseExtendedRow12Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        }
+    }
+    return value;
+}
+
+// Reads the seven packed columns, with zero for an unavailable row or column.
+int DatabaseAuxiliaryTailRow16Index::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        }
+    }
+    return value;
+}
+
+// Reads one of the three fields in the packed record.
+int DatabaseExtendedPackedRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        }
+    }
+    return value;
+}
+
+// Reads either unsigned halfword, with zero for an unavailable row or column.
+int DatabaseLookupTailRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        }
+    }
+    return value;
+}
+
+extern float (DatabaseExtendedByteRowIndex::* const lbl_805B63D8[1])(unsigned int);
+extern float (DatabaseExtendedRow12Index::* const lbl_805B63E0[8])(unsigned int);
+extern float (DatabaseAuxiliaryTailRow16Index::* const lbl_805B6420[1])(unsigned int);
+extern float (DatabaseExtendedPackedRowIndex::* const lbl_805B6B50[2])(unsigned int);
+extern float (DatabaseAuxiliaryTailRowIndex::* const lbl_805B6BD0[1])(unsigned int);
+extern float (DatabaseAuxiliaryGroupRowIndex::* const lbl_805B6C18[7])(unsigned int);
+extern float (DatabaseLookupTailRowIndex::* const lbl_805B6E18[1])(unsigned int);
+
+// Reads a floating column using its registered row accessor.
+float DatabaseExtendedByteRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B63D8[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseExtendedRow12Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B63E0[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseAuxiliaryTailRow16Index::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6420[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseExtendedPackedRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6B50[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseAuxiliaryTailRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6BD0[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseAuxiliaryGroupRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6C18[field])(row);
+    return value;
+}
+
+// Reads a floating column using its registered row accessor.
+float DatabaseLookupTailRowIndex::ReadFloat(int field, unsigned int row)
+{
+    return (this->*lbl_805B6E18[field])(row);
+}
+
+// This index has no floating columns.
+float DatabaseRow28Index::ReadFloat(int, unsigned int)
+{
+    return 0.0f;
 }

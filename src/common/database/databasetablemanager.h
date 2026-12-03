@@ -24,6 +24,16 @@ struct DatabaseTableDescriptor {
     int FindFirstValue(unsigned int key) const;
 };
 
+// Common capacity of the primary and secondary counted descriptors.
+struct DatabaseSizedDescriptorView : DatabaseTableDescriptor {
+    unsigned int mRowCapacity;
+};
+
+// The primary descriptor carries its source name after the capacity.
+struct DatabaseNamedDescriptorView : DatabaseSizedDescriptorView {
+    char mSourceName[16]; // View through the descriptor end. The native string capacity is unresolved.
+};
+
 extern "C" cHashTable* fn_800A883C(const DatabaseTableDescriptor* descriptor);
 
 // In progress. The constructor passes each descriptor at its fixed offset.
@@ -257,6 +267,12 @@ public:
         cDatabaseIndex* mSubindexes[2];
     };
 
+    // The extended descriptor keeps its companion indexes with the primary index.
+    struct ExtendedDescriptor : DatabaseTableDescriptor {
+        IndexGroup mGroups[2];
+        cDatabaseIndex* mTailIndex;
+    };
+
 private:
     unsigned int CountTable0Rows() const;
     unsigned int CountManagerRows() const;
@@ -288,12 +304,9 @@ private:
     cDatabaseIndex* mLookupPairIndexes[2];
     cDatabaseIndex* mLookupTailIndex; // 0x64
     char mUnknown068[4]; // Unresolved word before the first counted table.
-    DatabaseTableDescriptor mTable0;
-    char mUnknown078[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mManagerTable;
-    char mUnknown098[0x14]; // Unresolved descriptor state.
-    DatabaseTableDescriptor mTable0Storage;
-    char mUnknown0B8[0x4]; // Unresolved descriptor state.
+    DatabaseNamedDescriptorView mTable0; // 0x6C
+    DatabaseNamedDescriptorView mManagerTable; // 0x8C
+    DatabaseSizedDescriptorView mTable0Storage; // 0xAC
     DatabaseTableDescriptor mTable1;
     char mUnknown0C8[0x14]; // Unresolved descriptor state.
     DatabaseTableDescriptor mTable1Storage;
@@ -316,9 +329,7 @@ private:
     IndexGroup mAuxiliaryGroups[2];
     cDatabaseIndex* mAuxiliarySlots[5];
     cDatabaseIndex* mAuxiliaryTailIndex;
-    DatabaseTableDescriptor mExtendedTable;
-    IndexGroup mExtendedGroups[2];
-    cDatabaseIndex* mExtendedTailIndex;
+    ExtendedDescriptor mExtendedTable; // 0x1C0
 };
 
 #endif
