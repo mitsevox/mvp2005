@@ -97,4 +97,47 @@ private:
     int mBlendFunction;
 };
 
+// A named animation with keyed graph connections. In progress: only the registered fields
+// and the tuning metadata interface are reconstructed.
+class cAnimation : public cAnimAsset {
+public:
+    cAnimation();
+    virtual ~cAnimation();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    static const char* GetTypeName();
+
+private:
+    cAnimPairList mConnections;
+    unsigned int mAnimName;
+    unsigned int mAnimFullName;
+};
+
+// The tuning record that identifies one animation-graph state. In progress.
+class cState : public cTunables {
+public:
+    cState();
+    virtual ~cState();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    static const char* GetTypeName();
+    static cState* Find(unsigned int nameHash);
+};
+
+// A named animation subcontainer backed by a chooser list. In progress.
+class cSubContainer : public cAnimAsset {
+public:
+    cSubContainer();
+    virtual ~cSubContainer();
+    virtual void Register();
+    virtual const char* GetName();
+    virtual unsigned int GetTypeId();
+    static const char* GetTypeName();
+
+private:
+    cChooser* mChooserList;
+    unsigned int mChooserListName;
+};
+
 #endif
