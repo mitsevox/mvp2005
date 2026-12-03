@@ -12,8 +12,13 @@ class DatabaseWideRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseWideRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
     virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
@@ -113,6 +118,7 @@ public:
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -139,9 +145,11 @@ class DatabaseAuxiliaryPairRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryPairRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -179,6 +187,7 @@ public:
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -224,9 +233,11 @@ class DatabaseExtendedSideRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseExtendedSideRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* source, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -275,8 +286,11 @@ public:
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* source, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
 
 private:
     struct Row {
@@ -298,6 +312,7 @@ public:
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -314,6 +329,14 @@ private:
 class DatabaseLookupMainRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseLookupMainRowIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 

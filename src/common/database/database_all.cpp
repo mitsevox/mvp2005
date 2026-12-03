@@ -1005,11 +1005,29 @@ int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
     return fn_8059D5C4(mRows->GetRow(row), field);
 }
 
+// Releases the owned 48-byte backing rows before the base destructor runs.
+DatabaseWideRowIndex::~DatabaseWideRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears one full-width record if its slot is allocated.
 void DatabaseWideRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Releases the owned 8-byte backing rows before the base destructor runs.
+DatabaseCompactRowIndex::~DatabaseCompactRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Clears one compact record if its slot is allocated.
@@ -1074,6 +1092,15 @@ void DatabaseAuxiliaryMainRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Releases the owned 12-byte backing rows before the base destructor runs.
+DatabaseAuxiliaryTailRowIndex::~DatabaseAuxiliaryTailRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears an allocated row without changing the index.
 void DatabaseAuxiliaryTailRowIndex::ClearRow(unsigned int row)
 {
@@ -1081,11 +1108,29 @@ void DatabaseAuxiliaryTailRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Releases the owned 12-byte backing rows before the base destructor runs.
+DatabaseAuxiliaryPairRowIndex::~DatabaseAuxiliaryPairRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears an allocated row without changing the index.
 void DatabaseAuxiliaryPairRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Releases the owned 12-byte backing rows before the base destructor runs.
+DatabaseAuxiliaryGroupRowIndex::~DatabaseAuxiliaryGroupRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Clears an allocated row without changing the index.
@@ -1102,11 +1147,29 @@ void DatabaseExtendedMainRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Releases the owned 16-byte backing rows before the base destructor runs.
+DatabaseExtendedSideRowIndex::~DatabaseExtendedSideRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears an allocated row without changing the index.
 void DatabaseExtendedSideRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Releases the owned 28-byte backing rows before the base destructor runs.
+DatabaseRow28Index::~DatabaseRow28Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Clears an allocated row without changing the index.
@@ -3310,6 +3373,15 @@ unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
     return fn_8059AB6C(mScalarStore, field);
 }
 
+// Releases the owned 4-byte backing rows before the base destructor runs.
+DatabaseLookupByteRowIndex::~DatabaseLookupByteRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears the four byte columns of an allocated lookup row.
 void DatabaseLookupByteRowIndex::ClearRow(unsigned int row)
 {
@@ -3468,6 +3540,15 @@ unsigned int DatabaseAuxiliaryPairRowIndex::CalculateChecksum() const
 unsigned int DatabaseAuxiliaryGroupRowIndex::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
+}
+
+// Releases the owned 60-byte backing rows before the base destructor runs.
+DatabaseLookupMainRowIndex::~DatabaseLookupMainRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Checksums the native index object without following the row pointer.
