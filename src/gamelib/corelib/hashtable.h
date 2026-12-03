@@ -26,6 +26,7 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
     int GetCount() const { return mCount; }
+    int GetCapacity() const { return mCapacity; }
     unsigned int GetKeyAt(int index) const { return mEntries[index].mHash; }
     // Starts the active range over while retaining its backing storage.
     void ResetCount() { mCount = 0; }
