@@ -86,6 +86,26 @@ unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
     return FindDatabaseKeyByValue(&mKeyLookupTable, value, 1);
 }
 
+// Reads a keyed float from an auxiliary group, with zero above the last group.
+float cDatabaseTableManager::ReadAuxiliaryGroupFloatByKey(int field, unsigned int key, int group) const
+{
+    if (group <= 1) {
+        cDatabaseIndex* index = mAuxiliaryGroups[group].mIndex;
+        return index->ReadFloat(field, index->FindIndexOrDefault(key));
+    }
+    return 0.0f;
+}
+
+// Reads a keyed float from an auxiliary slot, with zero above the last slot.
+float cDatabaseTableManager::ReadAuxiliarySlotFloatByKey(int field, unsigned int key, int slot) const
+{
+    if (slot <= 4) {
+        cDatabaseIndex* index = mAuxiliarySlots[slot];
+        return index->ReadFloat(field, index->FindIndexOrDefault(key));
+    }
+    return 0.0f;
+}
+
 // Updates an integer in a selected auxiliary group.
 void cDatabaseTableManager::WriteAuxiliaryGroupIntByKey(int field, unsigned int key, int group, int value)
 {
@@ -417,16 +437,37 @@ void cDatabaseTableManager::WriteTable4IntByRow(int field, unsigned int row, int
     mTable4.mIndex->WriteInt(field, row, value);
 }
 
+// Reads a normalized field from the selected auxiliary index.
+float cDatabaseTableManager::GetAuxiliarySecondaryNormalizedFieldByKey(int field, unsigned int key, int secondary) const
+{
+    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+}
+
+// Reads the selected auxiliary index with its fallback row on a missing key.
+int cDatabaseTableManager::ReadAuxiliarySecondaryIntByKey(int field, unsigned int key, int secondary) const
+{
+    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Updates the selected auxiliary index with its fallback row on a missing key.
+void cDatabaseTableManager::WriteAuxiliarySecondaryIntByKey(int field, unsigned int key, int secondary, int value)
+{
+    cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
 // Returns the secondary auxiliary field's maximum.
 int cDatabaseTableManager::GetAuxiliarySecondaryFieldMaximum(int field) const
 {
-    return mAuxiliarySecondaryIndex->GetFieldMaximum(field);
+    return mAuxiliarySecondaryIndexes[1]->GetFieldMaximum(field);
 }
 
 // Returns the secondary auxiliary field's minimum.
 int cDatabaseTableManager::GetAuxiliarySecondaryFieldMinimum(int field) const
 {
-    return mAuxiliarySecondaryIndex->GetFieldMinimum(field);
+    return mAuxiliarySecondaryIndexes[1]->GetFieldMinimum(field);
 }
 
 // Decodes the auxiliary table's encoded text into the supplied wide-character buffer.

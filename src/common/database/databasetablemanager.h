@@ -98,6 +98,9 @@ public:
     void WriteExtendedIntByKey(int field, unsigned int key, int value);
     int ReadExtendedIntByRow(int field, unsigned int row) const;
     void WriteExtendedIntByRow(int field, unsigned int row, int value);
+    float GetAuxiliarySecondaryNormalizedFieldByKey(int field, unsigned int key, int secondary) const;
+    int ReadAuxiliarySecondaryIntByKey(int field, unsigned int key, int secondary) const;
+    void WriteAuxiliarySecondaryIntByKey(int field, unsigned int key, int secondary, int value);
     int GetAuxiliarySecondaryFieldMaximum(int field) const;
     int GetAuxiliarySecondaryFieldMinimum(int field) const;
     int ReadAuxiliaryTailIntByKey(int field, unsigned int key) const;
@@ -256,6 +259,8 @@ public:
 
     void WriteAuxiliaryGroupIntByKey(int field, unsigned int key, int group, int value);
     void WriteAuxiliaryGroupSubindexIntByKey(int field, unsigned int key, int group, int subindex, int value);
+    float ReadAuxiliaryGroupFloatByKey(int field, unsigned int key, int group) const;
+    float ReadAuxiliarySlotFloatByKey(int field, unsigned int key, int slot) const;
     int ReadAuxiliarySlotIntByKey(int field, unsigned int key, int slot) const;
     void WriteAuxiliarySlotIntByKey(int field, unsigned int key, int slot, int value);
     void WriteExtendedGroupIntByKey(int field, unsigned int key, int group, int value);
@@ -331,8 +336,7 @@ private:
     DatabaseTableDescriptor mTable4Storage;
     char mUnknown178[0x4]; // Unresolved descriptor state.
     DatabaseTableDescriptor mAuxiliaryTable;
-    char mUnknown188[4]; // Unresolved word before the secondary auxiliary index.
-    cDatabaseIndex* mAuxiliarySecondaryIndex;
+    cDatabaseIndex* mAuxiliarySecondaryIndexes[2]; // 0x188
     IndexGroup mAuxiliaryGroups[2];
     cDatabaseIndex* mAuxiliarySlots[5];
     cDatabaseIndex* mAuxiliaryTailIndex;
