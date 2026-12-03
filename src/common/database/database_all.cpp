@@ -4039,3 +4039,54 @@ void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
     cDatabaseIndex::Transfer(cursor, transfer);
     transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
 }
+
+extern "C" void fn_8052FB70(DatabasePayloadStore* store);
+extern "C" void fn_8053BE58(DatabaseIndexedRowStore* store);
+
+// Clears backing rows before resetting the descriptor's active key range.
+extern "C" void ClearPayloadRows(DatabasePayloadDescriptorView* descriptor)
+{
+    if (descriptor->mIndex)
+        fn_800716BC(descriptor->mIndex);
+    if (descriptor->mSecondaryIndex)
+        fn_800716BC(descriptor->mSecondaryIndex);
+    if (descriptor->mPayloadStore)
+        fn_8052FB70(descriptor->mPayloadStore);
+    descriptor->mState->ResetCount();
+}
+
+// Erases a found row from both indexes and removes its key.
+extern "C" int ErasePayloadRow(DatabasePayloadDescriptorView* descriptor, unsigned int key)
+{
+    int row = descriptor->mIndex->FindIndex(key);
+    int removed;
+    if (row == -1) {
+        removed = 0;
+    } else {
+        descriptor->mIndex->ClearRow(row);
+        descriptor->mSecondaryIndex->ClearRow(row);
+        descriptor->mState->RemoveAt(row);
+        removed = 1;
+    }
+    return removed;
+}
+
+// Clears the parallel lookup rows before resetting the active key range.
+extern "C" void ClearLookupRows(DatabaseLookupDescriptorView* descriptor)
+{
+    if (descriptor->mIndex)
+        fn_800716BC(descriptor->mIndex);
+    if (descriptor->mIndexedRows)
+        fn_8053BE58(descriptor->mIndexedRows);
+    for (int i = 0; i < 2; ++i)
+        fn_800716BC(descriptor->mPairIndexes[i]);
+    if (descriptor->mTailIndex)
+        fn_800716BC(descriptor->mTailIndex);
+    descriptor->mState->ResetCount();
+}
+
+// Clears the second paired index without changing the other lookup stores.
+extern "C" void ClearSecondaryLookupRows(DatabaseLookupDescriptorView* descriptor)
+{
+    fn_800716BC(descriptor->mPairIndexes[1]);
+}
