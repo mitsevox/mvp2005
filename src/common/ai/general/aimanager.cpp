@@ -33,6 +33,14 @@ extern "C" void fn_803295F0();
 extern "C" cPlayer* fn_80180A34(cScene* scene, int playerID);
 extern "C" cPlayer* fn_801806C8(cScene* scene, int base, int slot, int playerID);
 
+// Returns the player ID saved in the lineup, or zero for an empty slot.
+int GetLineupPlayerID(cPlayer* player)
+{
+    if (player)
+        return player->mInt704;
+    return 0;
+}
+
 // Starts a saved lineup for the scene.
 cLineupSnapshot::cLineupSnapshot(cScene* scene)
 {
