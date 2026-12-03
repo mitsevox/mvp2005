@@ -42,8 +42,6 @@ unsigned int HashTableKey(const char* text, int length)
     return HashString(text, length);
 }
 
-extern "C" const DatabaseTableState* fn_800A883C(const DatabaseTableDescriptor* descriptor);
-
 // An unrecognized table selector has no rows.
 unsigned int cDatabaseTableManager::CountRows(int table) const
 {
@@ -62,7 +60,7 @@ unsigned int cDatabaseTableManager::CountTable0Rows() const
 {
     if (!fn_800A883C(&mTable0))
         return 0;
-    return fn_800A883C(&mTable0)->mRowCount;
+    return fn_800A883C(&mTable0)->GetCount();
 }
 
 // The manager table has no rows before its state exists.
@@ -70,7 +68,7 @@ unsigned int cDatabaseTableManager::CountManagerRows() const
 {
     if (!fn_800A883C(&mManagerTable))
         return 0;
-    return fn_800A883C(&mManagerTable)->mRowCount;
+    return fn_800A883C(&mManagerTable)->GetCount();
 }
 
 // The selected table has no rows before its state exists.
@@ -78,7 +76,7 @@ unsigned int cDatabaseTableManager::CountTable1Rows() const
 {
     if (!fn_800A883C(&mTable1))
         return 0;
-    return fn_800A883C(&mTable1)->mRowCount;
+    return fn_800A883C(&mTable1)->GetCount();
 }
 
 // The selected table has no rows before its state exists.
@@ -86,7 +84,7 @@ unsigned int cDatabaseTableManager::CountTable2Rows() const
 {
     if (!fn_800A883C(&mTable2))
         return 0;
-    return fn_800A883C(&mTable2)->mRowCount;
+    return fn_800A883C(&mTable2)->GetCount();
 }
 
 // The selected table has no rows before its state exists.
@@ -94,7 +92,7 @@ unsigned int cDatabaseTableManager::CountTable3Rows() const
 {
     if (!fn_800A883C(&mTable3))
         return 0;
-    return fn_800A883C(&mTable3)->mRowCount;
+    return fn_800A883C(&mTable3)->GetCount();
 }
 
 // The selected table has no rows before its state exists.
@@ -102,7 +100,7 @@ unsigned int cDatabaseTableManager::CountTable4Rows() const
 {
     if (!fn_800A883C(&mTable4))
         return 0;
-    return fn_800A883C(&mTable4)->mRowCount;
+    return fn_800A883C(&mTable4)->GetCount();
 }
 
 extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
@@ -149,4 +147,84 @@ unsigned int cDatabaseTableManager::GetTable3RowKey(int row) const
 unsigned int cDatabaseTableManager::GetTable4RowKey(int row) const
 {
     return fn_80071784(mTable4.mIndex, row);
+}
+
+// Reads the row count from the second descriptor for table 0.
+unsigned int cDatabaseTableManager::CountTable0SecondaryRows() const
+{
+    if (!fn_800A883C(&mTable0Storage))
+        return 0;
+    return fn_800A883C(&mTable0Storage)->GetCount();
+}
+
+// Reads the row count from the second descriptor for table 1.
+unsigned int cDatabaseTableManager::CountTable1SecondaryRows() const
+{
+    if (!fn_800A883C(&mTable1Storage))
+        return 0;
+    return fn_800A883C(&mTable1Storage)->GetCount();
+}
+
+// Reads the row count from the second descriptor for table 2.
+unsigned int cDatabaseTableManager::CountTable2SecondaryRows() const
+{
+    if (!fn_800A883C(&mTable2Storage))
+        return 0;
+    return fn_800A883C(&mTable2Storage)->GetCount();
+}
+
+// Reads the row count from the second descriptor for table 3.
+unsigned int cDatabaseTableManager::CountTable3SecondaryRows() const
+{
+    if (!fn_800A883C(&mTable3Storage))
+        return 0;
+    return fn_800A883C(&mTable3Storage)->GetCount();
+}
+
+// Reads the row count from the second descriptor for table 4.
+unsigned int cDatabaseTableManager::CountTable4SecondaryRows() const
+{
+    if (!fn_800A883C(&mTable4Storage))
+        return 0;
+    return fn_800A883C(&mTable4Storage)->GetCount();
+}
+
+// An unloaded auxiliary table has zero rows.
+unsigned int cDatabaseTableManager::CountAuxiliaryTableRows() const
+{
+    if (!fn_800A883C(&mAuxiliaryTable))
+        return 0;
+    return fn_800A883C(&mAuxiliaryTable)->GetCount();
+}
+
+// An unloaded extended table has zero rows.
+unsigned int cDatabaseTableManager::CountExtendedTableRows() const
+{
+    if (!fn_800A883C(&mExtendedTable))
+        return 0;
+    return fn_800A883C(&mExtendedTable)->GetCount();
+}
+
+// Checks whether the key is present in the auxiliary table.
+bool cDatabaseTableManager::HasAuxiliaryKey(unsigned int key) const
+{
+    int index;
+    if (fn_800A883C(&mAuxiliaryTable)->Find(index, key))
+        return true;
+    return false;
+}
+
+// Checks whether the key is present in the extended table.
+bool cDatabaseTableManager::HasExtendedKey(unsigned int key) const
+{
+    int index;
+    if (fn_800A883C(&mExtendedTable)->Find(index, key))
+        return true;
+    return false;
+}
+
+// The extended table uses its configured fallback when the key is missing.
+int cDatabaseTableManager::FindExtendedRowOrDefault(unsigned int key) const
+{
+    return mExtendedTable.mIndex->FindIndexOrDefault(key);
 }
