@@ -3667,6 +3667,78 @@ extern "C" void CreateNamedDatabaseIndexStorage(DatabaseNamedDescriptorView* tab
         table->mIndex = new ((cMemHeap*)0) DatabaseWideRowIndex(table->mSourceName, table->mState, table->mRowCapacity);
 }
 
+// Allocates missing lookup and row storage for table 1's primary descriptor.
+extern "C" void CreateDatabaseTable1(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1084);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable1Index(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 1's secondary descriptor.
+extern "C" void CreateDatabaseTable1Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1253);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable1StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 2's primary descriptor.
+extern "C" void CreateDatabaseTable2(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1439);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable2Index(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 2's secondary descriptor.
+extern "C" void CreateDatabaseTable2Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1608);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable2StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 3's primary descriptor.
+extern "C" void CreateDatabaseTable3(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1794);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable3Index(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 3's secondary descriptor.
+extern "C" void CreateDatabaseTable3Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1963);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable3StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 4's primary descriptor.
+extern "C" void CreateDatabaseTable4(DatabaseNamedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 2149);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable4Index(table->mSourceName, table->mState, table->mRowCapacity);
+}
+
+// Allocates missing lookup and row storage for table 4's secondary descriptor.
+extern "C" void CreateDatabaseTable4Storage(DatabaseSizedDescriptorView* table)
+{
+    if (!table->mState)
+        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 2318);
+    if (!table->mIndex)
+        table->mIndex = new ((cMemHeap*)0) DatabaseTable4StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+}
+
 // Releases the hash table and row index for table 0.
 extern "C" void ReleaseDatabaseTable0(DatabaseTableDescriptor* table)
 {
