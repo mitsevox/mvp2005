@@ -15,7 +15,6 @@
 #include <string.h>
 
 extern "C" {
-void fn_8025713C(cRunnerAI* runnerAI, int enabled);
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 void fn_80267458(cRunnerFieldContext* context, cPlayer** fielder, float* estimate);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
@@ -431,7 +430,7 @@ void cSteals::SetDestination(cPlayer* runner, int base) {
 // Marks a runner's break and notifies the scene before storing the runner in the record.
 void cSteals::RecordBreak(cPlayer* runner) {
     mAnyBroke = 1;
-    fn_8025713C(mScene->mUnk700->mRunnerAI, 0);
+    mScene->mUnk700->mRunnerAI->SetRunFlag(0);
     NotifyBreak(runner);
     mRecords[runner->mSlot - 9].mRunner = runner;
 }
