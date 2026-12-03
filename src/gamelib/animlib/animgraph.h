@@ -106,21 +106,31 @@ public:
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
+    virtual void Slot8();
+
     static const char* GetTypeName();
+    cConnection* FindConnection(unsigned int key);
 
 private:
+    void ResolveConnections();
+
     cAnimPairList mConnections;
     unsigned int mAnimName;
     unsigned int mAnimFullName;
+    unsigned int mConnectionFlags;
 };
 
-// The tuning record that identifies one animation-graph state. In progress.
-class cState : public cTunables {
+// The tuning record for one animation-graph state. In progress: the tuning and parse interfaces
+// are declared here, while their remaining fields are unreconstructed.
+class cState : public cTunables, public cParsable {
 public:
     cState();
     virtual ~cState();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
+    virtual void Parse(const char* text, int size);
+
     static const char* GetTypeName();
     static cState* Find(unsigned int nameHash);
 };
@@ -133,6 +143,7 @@ public:
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
+    virtual cTunables* Create();
     static const char* GetTypeName();
 
 private:

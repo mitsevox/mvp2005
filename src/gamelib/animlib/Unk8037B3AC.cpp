@@ -883,6 +883,13 @@ const char* cConnection::GetTypeName()
     return lbl_80605A18;
 }
 
+// Starts with empty transition and chooser caches.
+cConduit::cConduit() : cAnimationConnection(lbl_80695960)
+{
+    mHasBlendTransitions = mTransitionsResolved = 0;
+    mChooser = 0;
+}
+
 // Exposes the fields the tuning registry can load.
 void cConduit::Register()
 {
@@ -1067,4 +1074,29 @@ unsigned int cSubContainer::GetTypeId()
 const char* cSubContainer::GetTypeName()
 {
     return lbl_80605A50;
+}
+
+// The registry creates animation records on the main heap.
+cTunables* cAnimation::Create()
+{
+    return new (gMainHeap) cAnimation;
+}
+
+// Invalidates cached connection resolution.
+void cAnimation::Slot8()
+{
+    mConnectionFlags &= ~0x20000U;
+}
+
+// Resolves connection names before looking for a keyed edge.
+cConnection* cAnimation::FindConnection(unsigned int key)
+{
+    ResolveConnections();
+    return (cConnection*)mConnections.Get(key, 0);
+}
+
+// The registry creates subcontainer records on the main heap.
+cTunables* cSubContainer::Create()
+{
+    return new (gMainHeap) cSubContainer;
 }
