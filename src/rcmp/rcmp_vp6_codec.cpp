@@ -2,6 +2,7 @@
 #include "rcmp_vp6_codec.h"
 #include "realcore/realsystem/realsystem.h"
 #include "realgraph/realshape/shape.h"
+#include "vp6/vp6decoder.h"
 
 // Return a keyframe tag when the stream has no next chunk.
 static unsigned int GetChunkType(RCMP::CHUNK* chunk)
@@ -68,6 +69,22 @@ void VP6_CODEC_INTERNAL::ReleaseFrame(RCMP::FRAME* frame)
         videoFrame->Remove();
         mFreeFrames.Append(videoFrame);
     }
+}
+
+// Publish the VP6-owned picture through the movie display's referenced shape.
+VP6_FRAME* VP6_CODEC_INTERNAL::DecodeChunk(RCMP::CHUNK* chunk)
+{
+    VP6_FRAME* frame = GetFrameFromList();
+    SHAPE* shape = frame->mShape;
+    if (VP6_DecodeFrameToYUV(mPlayback, chunk->mData + 8, chunk->mLength - 8, mWidth, mHeight) == 0) {
+        VP6_YUV_BUFFER picture;
+        VP6_GetYUVConfig(mPlayback, &picture);
+        *(int*)(shape + 1) = (unsigned long)picture.pictureBuffer - (unsigned long)shape;
+        shape->referenced = 1;
+        shape->width = mWidth;
+        shape->height = mHeight;
+    }
+    return frame;
 }
 
 // Move a frame from the free pool into the set of outstanding pictures.

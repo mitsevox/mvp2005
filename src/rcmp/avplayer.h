@@ -32,6 +32,7 @@ public:
 
     AV_PLAYER(const char* movie, int bufferSize, LOAD_ENUM loadMode, SOUND_ENUM soundMode);
     FRAME* GetFrame(float frameNumber);
+    bool IsTimeForDecode();
     int IsAudioFinished();
     int SyncedAudioTime();
     int SetSpeed(unsigned int speed);
@@ -51,8 +52,9 @@ private:
     AUDIO_PLAYER* mAudioPlayer;
     char mPad04[0x2C];
     int mStreamHandle;
-    // State between the stream handle and current frame is in progress.
-    char mPad34[0x10];
+    // State between the stream handle and decode clock offset is in progress.
+    char mPad34[0xC];
+    unsigned int mDecodeTimeOffset;
     unsigned int mFrameNumber;
     float mRequestedFrame;
     int mAudioTimeOffset;

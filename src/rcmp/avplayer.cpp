@@ -24,6 +24,15 @@ FRAME* AV_PLAYER::GetFrame(float frameNumber)
     return mFrame;
 }
 
+// Ask for a new picture once the audio clock passes the current frame.
+bool AV_PLAYER::IsTimeForDecode()
+{
+    unsigned int milliseconds = SyncedAudioTime();
+    float frameRate = mVideoDecoder->GetFrameRate();
+    mRequestedFrame = (milliseconds + mDecodeTimeOffset) * 0.001f * frameRate;
+    return mRequestedFrame > mFrameNumber;
+}
+
 // Report whether the optional movie audio stream has finished.
 int AV_PLAYER::IsAudioFinished()
 {
