@@ -72,6 +72,34 @@ public:
     void WriteTable4IntByKey(int field, unsigned int key, int value);
     void WriteTable4IntByRow(int field, unsigned int row, int value);
 
+    int ReadAuxiliaryIntByRow(int field, unsigned int row) const;
+    char* ReadAuxiliaryTextByRow(int field, unsigned int row, char* output) const;
+    void WriteAuxiliaryIntByRow(int field, unsigned int row, int value);
+    int ReadExtendedIntByKey(int field, unsigned int key) const;
+    float ReadExtendedFloatByKey(int field, unsigned int key) const;
+    void WriteExtendedIntByKey(int field, unsigned int key, int value);
+    int ReadExtendedIntByRow(int field, unsigned int row) const;
+    void WriteExtendedIntByRow(int field, unsigned int row, int value);
+    int GetAuxiliarySecondaryFieldMaximum(int field) const;
+    int GetAuxiliarySecondaryFieldMinimum(int field) const;
+    int ReadAuxiliaryTailIntByKey(int field, unsigned int key) const;
+    float ReadAuxiliaryTailFloatByKey(int field, unsigned int key) const;
+    void WriteAuxiliaryTailIntByKey(int field, unsigned int key, int value);
+    int ReadAuxiliaryTailIntByRow(int field, unsigned int row) const;
+    void WriteAuxiliaryTailIntByRow(int field, unsigned int row, int value);
+    int ReadExtendedTailIntByKey(int field, unsigned int key) const;
+    float ReadExtendedTailFloatByKey(int field, unsigned int key) const;
+    void WriteExtendedTailIntByKey(int field, unsigned int key, int value);
+    int ReadExtendedTailIntByRow(int field, unsigned int row) const;
+    void WriteExtendedTailIntByRow(int field, unsigned int row, int value);
+    int ReadLookupIntByKey(int field, unsigned int key) const;
+    void WriteLookupIntByKey(int field, unsigned int key, int value);
+    char* ReadLookupTextByRow(int field, unsigned int row, char* output) const;
+    int ReadManagerIntByRow(int field, unsigned int row) const;
+    char* ReadLookupTextByKey(int field, unsigned int key, char* output) const;
+    void WriteAuxiliaryTextByKey(int field, unsigned int key, const char* text);
+    unsigned short* ReadAuxiliaryWideTextByKey(int field, unsigned int key, unsigned short* output) const;
+
     void CopyRowLabel(unsigned int row, unsigned short* text, unsigned int capacity) const;
     void SetRowLabel(unsigned int row, const unsigned short* text);
     DatabaseStoredRow* GetRow(unsigned int row) const;
@@ -151,8 +179,13 @@ private:
     DatabaseTableDescriptor mTable4Storage;
     char mUnknown178[0x4]; // Unresolved descriptor state.
     DatabaseTableDescriptor mAuxiliaryTable;
-    char mUnknown188[0x38]; // Unresolved descriptor state.
+    char mUnknown188[4]; // Unresolved word before the secondary auxiliary index.
+    cDatabaseIndex* mAuxiliarySecondaryIndex;
+    char mUnknown190[0x2C]; // Unmodeled auxiliary descriptor members before the last index.
+    cDatabaseIndex* mAuxiliaryTailIndex;
     DatabaseTableDescriptor mExtendedTable;
+    char mUnknown1CC[0x18]; // Unmodeled extended descriptor members before its last index.
+    cDatabaseIndex* mExtendedTailIndex;
 };
 
 #endif

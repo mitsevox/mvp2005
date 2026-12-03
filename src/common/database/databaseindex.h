@@ -15,6 +15,8 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output) = 0;
     virtual float ReadFloat(int field, unsigned int row) = 0;
     virtual void WriteInt(int field, unsigned int row, int value) = 0;
+    // A nonpositive length lets the writer measure the string.
+    virtual void WriteText(int field, unsigned int row, const char* text, int length) = 0;
 
     int FindIndex(unsigned int key) const;
     int FindIndexOrDefault(unsigned int key) const;

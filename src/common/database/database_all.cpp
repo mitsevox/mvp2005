@@ -5,6 +5,7 @@
 #include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
+#include "realcore/realstd/ustr.h"
 
 // An explicit lookup omits the fallback record.
 int cDatabaseIndex::FindIndex(unsigned int key) const
@@ -296,6 +297,184 @@ void cDatabaseTableManager::WriteTable4IntByKey(int field, unsigned int key, int
 void cDatabaseTableManager::WriteTable4IntByRow(int field, unsigned int row, int value)
 {
     mTable4.mIndex->WriteInt(field, row, value);
+}
+
+// Returns the secondary auxiliary field's maximum.
+int cDatabaseTableManager::GetAuxiliarySecondaryFieldMaximum(int field) const
+{
+    return mAuxiliarySecondaryIndex->GetFieldMaximum(field);
+}
+
+// Returns the secondary auxiliary field's minimum.
+int cDatabaseTableManager::GetAuxiliarySecondaryFieldMinimum(int field) const
+{
+    return mAuxiliarySecondaryIndex->GetFieldMinimum(field);
+}
+
+// Decodes the auxiliary table's encoded text into the supplied wide-character buffer.
+unsigned short* cDatabaseTableManager::ReadAuxiliaryWideTextByKey(int field, unsigned int key, unsigned short* output) const
+{
+    char text[1024];
+    ReadAuxiliaryTextByKey(field, key, text);
+    USTR_decodehex(output, reinterpret_cast<const unsigned char*>(text));
+    return output;
+}
+
+// Writes the auxiliary text field for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteAuxiliaryTextByKey(int field, unsigned int key, const char* text)
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    index->WriteText(field, index->FindIndexOrDefault(key), text, 0);
+}
+
+// Reads the auxiliary integer field at the supplied row index.
+int cDatabaseTableManager::ReadAuxiliaryIntByRow(int field, unsigned int row) const
+{
+    return mAuxiliaryTable.mIndex->ReadInt(field, row);
+}
+
+// Reads the auxiliary text field at the supplied row index.
+char* cDatabaseTableManager::ReadAuxiliaryTextByRow(int field, unsigned int row, char* output) const
+{
+    return mAuxiliaryTable.mIndex->ReadText(field, row, output);
+}
+
+// Writes the auxiliary integer field at the supplied row index.
+void cDatabaseTableManager::WriteAuxiliaryIntByRow(int field, unsigned int row, int value)
+{
+    mAuxiliaryTable.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the extended integer field for the key, using the fallback row on a miss.
+int cDatabaseTableManager::ReadExtendedIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the extended floating-point field for the key, using the fallback row on a miss.
+float cDatabaseTableManager::ReadExtendedFloatByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTable.mIndex;
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Writes the extended integer field for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteExtendedIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mExtendedTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads the extended integer field at the supplied row index.
+int cDatabaseTableManager::ReadExtendedIntByRow(int field, unsigned int row) const
+{
+    return mExtendedTable.mIndex->ReadInt(field, row);
+}
+
+// Writes the extended integer field at the supplied row index.
+void cDatabaseTableManager::WriteExtendedIntByRow(int field, unsigned int row, int value)
+{
+    mExtendedTable.mIndex->WriteInt(field, row, value);
+}
+
+// Reads an integer field in the last auxiliary index for the key, using the fallback row on a miss.
+int cDatabaseTableManager::ReadAuxiliaryTailIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads a floating-point field in the last auxiliary index for the key, using the fallback row on a miss.
+float cDatabaseTableManager::ReadAuxiliaryTailFloatByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field in the last auxiliary index for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteAuxiliaryTailIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mAuxiliaryTailIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads an integer field in the last auxiliary index at the supplied row index.
+int cDatabaseTableManager::ReadAuxiliaryTailIntByRow(int field, unsigned int row) const
+{
+    return mAuxiliaryTailIndex->ReadInt(field, row);
+}
+
+// Writes an integer field in the last auxiliary index at the supplied row index.
+void cDatabaseTableManager::WriteAuxiliaryTailIntByRow(int field, unsigned int row, int value)
+{
+    mAuxiliaryTailIndex->WriteInt(field, row, value);
+}
+
+// Reads an integer field in the last extended index for the key, using the fallback row on a miss.
+int cDatabaseTableManager::ReadExtendedTailIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTailIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads a floating-point field in the last extended index for the key, using the fallback row on a miss.
+float cDatabaseTableManager::ReadExtendedTailFloatByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTailIndex;
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Writes an integer field in the last extended index for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteExtendedTailIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mExtendedTailIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads an integer field in the last extended index at the supplied row index.
+int cDatabaseTableManager::ReadExtendedTailIntByRow(int field, unsigned int row) const
+{
+    return mExtendedTailIndex->ReadInt(field, row);
+}
+
+// Writes an integer field in the last extended index at the supplied row index.
+void cDatabaseTableManager::WriteExtendedTailIntByRow(int field, unsigned int row, int value)
+{
+    mExtendedTailIndex->WriteInt(field, row, value);
+}
+
+// Reads the lookup integer field for the key, using the fallback row on a miss.
+int cDatabaseTableManager::ReadLookupIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mKeyLookupTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the lookup text field for the key, using the fallback row on a miss.
+char* cDatabaseTableManager::ReadLookupTextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mKeyLookupTable.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the lookup integer field for the key, using the fallback row on a miss.
+void cDatabaseTableManager::WriteLookupIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mKeyLookupTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads the lookup text field at the supplied row index.
+char* cDatabaseTableManager::ReadLookupTextByRow(int field, unsigned int row, char* output) const
+{
+    return mKeyLookupTable.mIndex->ReadText(field, row, output);
+}
+
+// Reads the manager integer field at the supplied row index.
+int cDatabaseTableManager::ReadManagerIntByRow(int field, unsigned int row) const
+{
+    return mManagerTable.mIndex->ReadInt(field, row);
 }
 
 // Hashes the string assembled by the qualified table-key caller.
