@@ -1,6 +1,8 @@
 #ifndef DATABASE_ROWS_H
 #define DATABASE_ROWS_H
 
+#include "realcore/realmath.h"
+
 // In progress. The table accessors establish the record stride.
 struct DatabaseStoredRow {
     char mUnknown00[0x38];  // Fields before the stored flags remain unresolved.
@@ -72,10 +74,66 @@ struct DatabaseCompactRows {
     }
 };
 
-// In progress. Keyed access advances by 0x1E0 bytes per indexed row.
+// The record array stores two identifiers, a coordinate and packed flags.
+struct DatabaseCountedRecord {
+    int mFirstId;
+    int mSecondId;
+    COORD2 mCoordinates;
+    unsigned int mHighFlag : 1;
+    unsigned int mFourBitCode : 4;
+    unsigned int mThreeBitCode : 3;
+    unsigned int mUnknownFlagBits : 24; // Remaining flags are unmodeled.
+};
+
+// In progress. This view exposes the last index and the owned record array.
+class DatabaseCountedRecords {
+public:
+    int ResolveIndex(int index) const;
+    int GetSecondId(int index) const;
+    int GetFirstId(int index) const;
+    unsigned int GetThreeBitCode(int index) const;
+    unsigned int GetFourBitCode(int index) const;
+    COORD2 GetCoordinates(int index) const;
+private:
+    char mUnknown00[8]; // The active count at +4 is separate from the last index.
+    int mLastIndex;
+    char mUnknown0C[0xF50]; // Other owner storage is unmodeled.
+    DatabaseCountedRecord* mRecords;
+};
+
+// The list stores byte indexes into the row's shared word array.
+struct DatabaseIndexedWordList {
+    unsigned char* mIndexes;
+    unsigned int mCount;
+    char mUnknown08[12]; // Remaining list metadata is unresolved.
+};
+
+// The ten byte positions and nine mapped positions share a fixed 48-byte record.
+struct DatabaseIndexedRowSection {
+    unsigned char mIndexes[10];
+    char mUnknown0A[2]; // Bytes between the indexes and mapped values.
+    unsigned int mMappings[9];
+};
+
+// Both values belong to a single pair in a tail group.
+struct DatabaseIndexedWordPair {
+    unsigned int mFirst;
+    unsigned int mSecond;
+};
+
+// In progress. Keyed access selects one 480-byte row.
 struct DatabaseIndexedRow {
     unsigned int* mWords;
-    char mUnknown004[0x1DC]; // Counts and lists used by the retained row operations.
+    unsigned int mWordCount;
+    char mUnknown008[24]; // Storage between the backing word count and sequence cursor.
+    unsigned int mSequencePosition;
+    char mUnknown024[4]; // Word between the cursor and the first list.
+    DatabaseIndexedWordList mLists[4];
+    char mUnknown078[120]; // Storage between the lists and sections.
+    DatabaseIndexedRowSection mSections[4];
+    DatabaseIndexedWordPair mPairs[2][2];
+    unsigned int mTailWords[3];
+    char mUnknown1DC[4]; // Final word outside the tail word array.
 };
 
 // In progress. The retained lookup uses the hash pointer at +0x04.

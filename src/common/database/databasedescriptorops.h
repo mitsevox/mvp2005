@@ -623,6 +623,174 @@ private:
     Row* mRows;
 };
 
+// Retained primary index for database table 1. Native row layout is incomplete.
+class DatabaseTable1Index : public cDatabaseIndex {
+public:
+    DatabaseTable1Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseTable1Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// Retained secondary index for database table 1. Native row layout is incomplete.
+class DatabaseTable1StorageIndex : public cDatabaseIndex {
+public:
+    DatabaseTable1StorageIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseTable1StorageIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// Retained primary index for database table 2. Native row layout is incomplete.
+class DatabaseTable2Index : public cDatabaseIndex {
+public:
+    DatabaseTable2Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseTable2Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// Retained secondary index for database table 2. Native row layout is incomplete.
+class DatabaseTable2StorageIndex : public cDatabaseIndex {
+public:
+    DatabaseTable2StorageIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseTable2StorageIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// Retained primary index for database table 3. Native row layout is incomplete.
+class DatabaseTable3Index : public cDatabaseIndex {
+public:
+    DatabaseTable3Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseTable3Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// Retained secondary index for database table 3. Native row layout is incomplete.
+class DatabaseTable3StorageIndex : public cDatabaseIndex {
+public:
+    DatabaseTable3StorageIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseTable3StorageIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// Retained primary index for database table 4. Native row layout is incomplete.
+class DatabaseTable4Index : public cDatabaseIndex {
+public:
+    DatabaseTable4Index(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseTable4Index();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
+// Retained secondary index for database table 4. Native row layout is incomplete.
+class DatabaseTable4StorageIndex : public cDatabaseIndex {
+public:
+    DatabaseTable4StorageIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
+    virtual ~DatabaseTable4StorageIndex();
+    virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
+    virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual float ReadFloat(int field, unsigned int row);
+    virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    virtual unsigned int CalculateChecksum() const;
+
+private:
+    struct Row;
+    Row* mRows;
+};
+
 // In progress. This record owns the inline bytes used by the database buffer helpers.
 struct DatabaseRecordBuffer {
     void Reset();
