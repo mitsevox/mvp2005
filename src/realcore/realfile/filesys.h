@@ -88,6 +88,7 @@ FILEOP FILESYS_write(HANDLE_def* handle, int offset, void* buffer, int length, i
 FILEOP FILESYS_size(HANDLE_def* handle, int priority, void* callbackData);
 FILEOP FILESYS_addbig(const char* filename, int memoryFlags, int priority, void* callbackData);
 FILEOP FILESYS_delbig(HANDLE_def* handle, int priority, void* callbackData);
+int FILESYS_bypassqueuefileinfo(char* filename, unsigned int flags, int* size);
 void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback);
 void FILESYS_priorityop(FILEOP op, int priority);
 int FILESYS_atomic(int (*command)(int, void*), int, int priority, void* data);

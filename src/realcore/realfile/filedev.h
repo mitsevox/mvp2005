@@ -27,5 +27,7 @@ struct DVDReadState {
 
 void initfiledev();
 int openfile(char* filename, unsigned int flags, HANDLE_def* handle);
+int closefile(HANDLE_def* handle);
+int getfilesize(HANDLE_def* handle);
 
 #endif

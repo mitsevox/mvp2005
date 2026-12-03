@@ -451,6 +451,60 @@ static void freehandle(HANDLE_def* handle) {
     OSUnlockMutex(&FileMutex);
 }
 
+// Looks up a loose or archived file's length without taking a queue slot.
+extern "C" int FILESYS_bypassqueuefileinfo(char* filename, unsigned int flags, int* size) {
+    enum {
+        SearchLooseFile = 1,
+        SearchAllArchives = 2,
+        SearchNamedArchive = 4
+    };
+    int found = 0;
+    *size = 0;
+    char archiveName[0x100];
+    char archiveFilename[0x100];
+    int scope;
+
+    archiveFilename[0] = '\0';
+    if (strchr(filename, '|')) {
+        if (filename[0] == '|') {
+            scope = SearchAllArchives;
+        } else {
+            int length = strchr(filename, '|') - filename;
+            strncpy(archiveName, filename, length);
+            archiveName[length] = '\0';
+            scope = SearchNamedArchive;
+        }
+        strcpy(archiveFilename, strchr(filename, '|') + 1);
+    } else {
+        scope = SearchLooseFile;
+        if ((flags & 0x81) == 1) {
+            scope = SearchLooseFile | SearchAllArchives;
+            strcpy(archiveFilename, filename);
+        }
+    }
+
+    HANDLE_def handle;
+    if ((scope & SearchLooseFile) && openfile(filename, flags, &handle)) {
+        found = 1;
+        *size = getfilesize(&handle);
+        closefile(&handle);
+    }
+    if (!found && (scope & (SearchAllArchives | SearchNamedArchive))) {
+        FileArchiveLink* archive = gFileDevice.archives;
+        for (; archive && !found; archive = archive->next) {
+            if (!(scope & SearchNamedArchive) || strcmp(archive->handle->filename, archiveName) == 0) {
+                int offset;
+                int length;
+                if (BIG_findforfilesys(archive->buffer, archiveFilename, 0, &offset, &length)) {
+                    found = 1;
+                    *size = length;
+                }
+            }
+        }
+    }
+    return found;
+}
+
 // File-error reporting is disabled in this build.
 static void iFILE_perror(FILEOPERATION_def*) {
 }
