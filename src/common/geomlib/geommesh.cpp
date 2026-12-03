@@ -73,19 +73,30 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         }
         mData = data;
         data->mRefCount++;
-        for (int i = mNumPoints - 1; i >= 0; i--)
-            v4copy(&mPoints[i], v4mul(mData->mPoints[i], mScale));
+        int pointIndex = mNumPoints;
+        const GeomVec4* sourcePoint = mData->mPoints;
+        if (pointIndex > 0)
+            sourcePoint += pointIndex;
+        while (pointIndex > 0) {
+            --pointIndex;
+            v4copy(&mPoints[pointIndex], v4mul(*--sourcePoint, mScale));
+        }
         COORD3* rows = (COORD3*)inverse.m33;
         v3copy(&rows[0], GeomVec3(1.0f / mScale.x, 0.0f, 0.0f));
         v3copy(&rows[1], GeomVec3(0.0f, 1.0f / mScale.y, 0.0f));
         v3copy(&rows[2], GeomVec3(0.0f, 0.0f, 1.0f / mScale.z));
-        for (int i = mNumPlanes - 1; i >= 0; i--) {
-            const GeomPlane& plane = mData->mPlanes[i];
+        int planeIndex = mNumPlanes;
+        const GeomPlane* sourcePlane = mData->mPlanes;
+        if (planeIndex > 0)
+            sourcePlane += planeIndex;
+        while (planeIndex > 0) {
+            --planeIndex;
+            const GeomPlane& plane = *--sourcePlane;
             v4copy(&point, GeomVec4(plane.a * -plane.d * mScale.x, plane.b * -plane.d * mScale.y,
                                     plane.c * -plane.d * mScale.z, 1.0f));
             v4copy(&normal, GeomVec4(v3mult(plane, inverse), 0.0f));
             v4normalize(&normal);
-            mPlanes[i] = PlaneThrough(normal, point);
+            mPlanes[planeIndex] = PlaneThrough(normal, point);
         }
     } else {
         FreeArrays();

@@ -103,19 +103,20 @@ int FILESYS_initadr(int handles, int queueSize, int operations, void* arena) {
 
 // Polls the operation, returning -3 when its token is stale or invalid.
 int FILESYS_opstatus(FILEOP op) {
-    FileOpToken token;
-    token.value = op;
+    int status;
     if (OPVALID(op)) {
-        return gFileDevice.operations[token.fields.slot].status;
+        const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
+        status = gFileDevice.operations[tokenBytes[sizeof(op) - 1]].status;
+    } else {
+        status = -3;
     }
-    return -3;
+    return status;
 }
 
 // Installs a completion callback and delivers it immediately if the request already finished.
 void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback) {
-    FileOpToken token;
-    token.value = op;
-    FILEOPERATION_def* operation = &gFileDevice.operations[token.fields.slot];
+    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
+    FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
     int status = operation->status;
     operation->callback = callback;
     if (status) {
@@ -125,12 +126,53 @@ void FILESYS_callbackop(FILEOP op, FILESYS_CALLBACK* callback) {
     }
 }
 
+// Reorders a pending file operation after its priority changes.
+void FILESYS_priorityop(FILEOP op, int priority) {
+    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
+    FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+    if (OPVALID(op)) {
+        OSLockMutex(&FileMutex);
+        int oldPriority = operation->priority;
+        operation->priority = priority;
+        if (gFileDevice.pendingCount > 1 && operation != gFileDevice.activeOperation &&
+            !operation->status && oldPriority != priority) {
+            FILEOPERATION_def* current = gFileDevice.pending;
+            FILEOPERATION_def* previous = 0;
+            while (current && current != operation) {
+                previous = current;
+                current = previous->next;
+            }
+            if (!current) {
+                OSUnlockMutex(&FileMutex);
+                return;
+            }
+            if (previous) {
+                previous->next = operation->next;
+            } else {
+                gFileDevice.pending = operation->next;
+            }
+
+            previous = 0;
+            operation->next = gFileDevice.pending;
+            while (operation->next && operation->next->priority <= operation->priority) {
+                previous = operation->next;
+                operation->next = previous->next;
+            }
+            if (previous) {
+                previous->next = operation;
+            } else {
+                gFileDevice.pending = operation;
+            }
+        }
+        OSUnlockMutex(&FileMutex);
+    }
+}
+
 // Waits for the operation to finish or its slot to be reused.
 int FILESYS_waitop(FILEOP op) {
-    FileOpToken token;
-    token.value = op;
-    const volatile FILEOPERATION_def* operation = &gFileDevice.operations[token.fields.slot];
-    if (!OPVALID(token.value)) {
+    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
+    const volatile FILEOPERATION_def* operation = &gFileDevice.operations[tokenBytes[sizeof(op) - 1]];
+    if (!OPVALID(op)) {
         return -3;
     }
     do {
@@ -139,7 +181,7 @@ int FILESYS_waitop(FILEOP op) {
         } else {
             THREAD_yield(10);
         }
-        if (!OPVALID(token.value)) {
+        if (!OPVALID(op)) {
             return -3;
         }
     } while (!operation->status);
@@ -312,6 +354,23 @@ FILEOP FILESYS_size(HANDLE_def* handle, int priority, void* callbackData) {
     iFILE_ExecCommand(operation);
     return operation->token.value;
 }
+}
+
+void iFILE_addbigreadcallback(int, int, void*);
+
+// Starts the archive header read or dispatches the waiting request with its open error.
+void iFILE_addbigopencallback(int op, int status, void* data) {
+    const unsigned char* tokenBytes = reinterpret_cast<const unsigned char*>(&op);
+    int priority = gFileDevice.operations[tokenBytes[sizeof(op) - 1]].priority;
+    FileArchiveLink* archive = (FileArchiveLink*)data;
+    HANDLE_def* handle = (HANDLE_def*)FILESYS_completeop(op);
+    if (status != 1) {
+        archive->request->error = 4;
+        iFILE_ExecCommand(archive->request);
+    } else {
+        op = FILESYS_read(handle, 0, archive->buffer, 0x800, priority, archive);
+        FILESYS_callbackop(op, iFILE_addbigreadcallback);
+    }
 }
 
 // Completes the close and resumes processing the pending archive commands.
