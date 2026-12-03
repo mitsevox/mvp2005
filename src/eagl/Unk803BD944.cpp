@@ -1221,7 +1221,7 @@ FnDeltaChan::~FnDeltaChan() {
 FnDeltaQFast::FnDeltaQFast()
     : mSampleBuffer(0), mDeltaData(0), mDeltaStride(-1), mUnk1C(-1),
       mCurrentSamples(0), mCurrentSampleBuffer(0), mPreviousFrame(-1),
-      mNextSamples(0), mNextSampleBuffer(0), mUnk34(0), mUnk38(0), mCurrentFrame(0) {
+      mNextSamples(0), mNextSampleBuffer(0), mUnk34(0), mUnk38(0), mCachedMask(0) {
     mKind = AnimTypeId::DeltaFastQuaternion;
 }
 

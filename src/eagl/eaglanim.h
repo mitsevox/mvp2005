@@ -465,7 +465,7 @@ private:
     void* mNextSampleBuffer;
     const void* mUnk34;
     const void* mUnk38;
-    int mCurrentFrame;
+    const BoneMask* mCachedMask;
 };
 
 // In progress. Shared prefix of the three-component delta player.
