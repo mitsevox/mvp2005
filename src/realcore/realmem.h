@@ -23,6 +23,9 @@ extern "C" void MEM_clear(void* destination, int size);
 // Continues a CRC-16 over a byte range from the supplied initial state.
 extern "C" unsigned short MEM_crc16(const void* data, int size, unsigned int crc);
 
+// Computes a CRC-32 over the supplied bytes.
+unsigned int MEM_crc32(const void* buffer, int length);
+
 int MEMCLASS_findunused();
 extern "C" int MEMCLASS_remove(int memoryClass);
 extern "C" int MEMCLASS_create(int, const char*, void*, int, int, int, int, int, int, int);

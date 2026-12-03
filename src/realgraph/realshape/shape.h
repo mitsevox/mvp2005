@@ -153,6 +153,7 @@ extern "C" int SHAPE_isclut(int type);
 extern "C" int SHAPE_type(int depth);
 extern "C" int SHAPE_cluttype(int depth);
 extern "C" char* SHAPE_longname(SHAPE* shape);
+extern "C" char* SHAPE_comment(SHAPE* shape);
 extern "C" char* SHAPE_name(const SHAPEFILE* directory, int index, char* name);
 extern "C" int SHAPE_depth(const void* shape);
 extern "C" const SHAPE* SHAPE_clut(const SHAPE* shape);

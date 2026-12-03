@@ -1,6 +1,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/ai/player/player.h"
+#include "eagl/dlopen.h"
 #include "eagl/model.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
@@ -1006,6 +1007,23 @@ ResourceArchiveRecord* FindArchiveRecordByEntryName(ResourceArchiveCache* cache,
     return 0;
 }
 
+// Initializes all three tracks and marks the previous time as unsampled.
+ResourcePoller::ResourcePoller(cScene* owner)
+{
+    mTracks[0].mFlags = 0;
+    mTracks[1].mFlags = 0;
+    mTracks[2].mFlags = 0;
+    mTracks[0].mFirstOffset = 0.0f;
+    mTracks[0].mSecondOffset = 0.0f;
+    mTracks[1].mFirstOffset = 0.0f;
+    mTracks[1].mSecondOffset = 0.0f;
+    mTracks[2].mFirstOffset = 0.0f;
+    mTracks[2].mSecondOffset = 0.0f;
+    previousTime = -1.0f;
+    elapsedTime = 0.0f;
+    scene = owner;
+}
+
 // Creates the poller on the first request and retains it for subsequent requests.
 ResourcePoller* GetResourcePoller(cScene* scene)
 {
@@ -1029,6 +1047,40 @@ void UpdateResourcePollerTime(ResourcePoller* poller)
     float time = fn_801A0744(poller->scene);
     poller->elapsedTime = poller->previousTime < 0.0f ? 0.0f : time - poller->previousTime;
     poller->previousTime = time;
+}
+
+extern "C" void fn_802B9FF0(void* destination, const void* source);
+
+// Unpacks the companion buffers, then flushes the assembled resource range.
+extern "C" void UnpackArchiveRecordBuffers(void* destination, const ResourceArchiveRecord* record)
+{
+    unpack(record->buffer, destination);
+    char* source = new (reinterpret_cast<cMemHeap*>(0x100)) char[unpacksize(record->data)];
+    unpack(record->data, source);
+    fn_802B9FF0(destination, source);
+    delete[] source;
+    DCStoreRange(destination, 0x19260);
+}
+
+// Copies the directory entries when its first shape has no comment block.
+extern "C" void CopyArchiveEntryNames(ResourceArchiveRecord* record, SHAPEFILE* directory)
+{
+    char* base = reinterpret_cast<char*>(directory);
+    if (!SHAPE_comment(reinterpret_cast<SHAPE*>(base + directory->tbl[0].offset))) {
+        int count = directory->num;
+        if (count > 0) {
+            char (*name)[5] = record->entryNames;
+            const char* offsetWord = reinterpret_cast<const char*>(&directory->tbl[0].offset);
+            int remaining = count;
+            do {
+                int offset = *reinterpret_cast<const int*>(offsetWord);
+                offsetWord += sizeof(SHAPETABLEENTRY);
+                strcpy(*name, SHAPE_longname(reinterpret_cast<SHAPE*>(base + offset)));
+                ++name;
+            } while (--remaining != 0);
+        }
+        record->count = count;
+    }
 }
 
 // Clears the font slot skipped by ordinary font cleanup.
@@ -1114,6 +1166,37 @@ int cResourceMemoryPools::GetCapacity(int pool)
     return mRegions[pool].mUsableCapacity;
 }
 
+extern "C" void fn_8043FDC0();
+extern "C" void fn_8052A220();
+extern char lbl_8052A208[];
+extern char lbl_805A2BB0[];
+extern const char lbl_805E1024[];
+extern const char lbl_805E1040[];
+
+// Describes each backing span and records its original checksum before any reuse.
+cResourceMemoryPools::cResourceMemoryPools()
+{
+    unsigned int firstAddress = reinterpret_cast<unsigned int>(fn_8043FDC0);
+    char* first = reinterpret_cast<char*>(firstAddress);
+    mRegions[0].mBase = first;
+    mRegions[0].mBackingSize = reinterpret_cast<unsigned int>(lbl_8052A208) - firstAddress;
+    mRegions[0].mMemoryClass = 0;
+    mRegions[0].mUsableCapacity = 0;
+    mRegions[0].mActive = 0;
+    mRegions[0].mChecksum = MEM_crc32(first, mRegions[0].mBackingSize);
+    mRegions[0].mArchivePath = lbl_805E1024;
+
+    unsigned int secondAddress = reinterpret_cast<unsigned int>(fn_8052A220);
+    char* second = reinterpret_cast<char*>(secondAddress);
+    mRegions[1].mBase = second;
+    mRegions[1].mBackingSize = reinterpret_cast<unsigned int>(lbl_805A2BB0) - secondAddress;
+    mRegions[1].mMemoryClass = 0;
+    mRegions[1].mUsableCapacity = 0;
+    mRegions[1].mActive = 0;
+    mRegions[1].mChecksum = MEM_crc32(second, mRegions[1].mBackingSize);
+    mRegions[1].mArchivePath = lbl_805E1040;
+}
+
 // Retains one set of memory regions for callers to share.
 cResourceMemoryPools* GetResourceMemoryPools()
 {
@@ -1151,6 +1234,153 @@ void cResourceMemoryPools::RemoveRegion(Region& region)
     MEMCLASS_remove(region.mMemoryClass);
     region.mMemoryClass = 0;
     region.mUsableCapacity = 0;
+}
+
+struct ResourceDiagnostic;
+extern "C" ResourceDiagnostic* fn_8014EB44();
+extern "C" void fn_8014EB90(ResourceDiagnostic* report, bool ok, const char* message);
+extern "C" void fn_802BB4B8(cResourceMemoryPools* pools, void* region);
+extern "C" void fn_802BB4BC(cResourceMemoryPools* pools);
+extern const char lbl_805E105C[];
+extern const char lbl_805E108C[];
+extern const char lbl_805E1B78[];
+
+// Checks the original contents before clearing the backing region for use as a pool.
+void cResourceMemoryPools::OpenRegion(Region& region)
+{
+    ResourceDiagnostic* report = fn_8014EB44();
+    unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
+    fn_8014EB90(report, checksum == region.mChecksum, lbl_805E105C);
+    region.mActive = 1;
+    memset(region.mBase, 0, region.mBackingSize);
+    fn_802BB4B8(this, &region);
+    RegisterRegion(region);
+    fn_802BB4BC(this);
+}
+
+// Drops the pool, reloads its original backing bytes, and checks their checksum.
+void cResourceMemoryPools::RestoreRegion(Region& region)
+{
+    fn_802BB4BC(this);
+    region.mActive = 0;
+    RemoveRegion(region);
+    memset(region.mBase, 0, region.mBackingSize);
+    HANDLE_def* archive = 0;
+    FILESYS_addbigsync(lbl_805E1B78, 0x100, 0, &archive);
+    int length = GetPackedResourceSize(region.mArchivePath);
+    LoadPackedResourceIntoBuffer(region.mArchivePath, region.mBase, length);
+    FILESYS_delbigsync(archive, 0);
+    archive = 0;
+    ResourceDiagnostic* report = fn_8014EB44();
+    unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
+    fn_8014EB90(report, checksum == region.mChecksum, lbl_805E108C);
+}
+
+// Restores both regions, opens both regions, or opens just the first.
+void cResourceMemoryPools::SetPoolMode(int mode)
+{
+    fn_802BB4BC(this);
+    switch (mode) {
+        case 0:
+            RestoreRegion(mRegions[0]);
+            RestoreRegion(mRegions[1]);
+            break;
+        case 1:
+            OpenRegion(mRegions[0]);
+            OpenRegion(mRegions[1]);
+            break;
+        case 2:
+            OpenRegion(mRegions[0]);
+            break;
+    }
+}
+
+// The loader releases its runtime objects before the mounted image is released.
+extern "C" void ReleaseResourceLoaderHandle(ResourceLoaderHandle* handle)
+{
+    if (handle->mLoader) {
+        delete handle->mLoader;
+        handle->mLoader = 0;
+    }
+    if (handle->mImage) {
+        ReleaseResourceArchiveBuffer(handle->mImage, handle->mArchive);
+        handle->mImage = 0;
+    }
+}
+
+// Orders the two bounds along the shorter interval in a power-of-two period.
+extern "C" void OrderWrappedInterval(int first, int second, int period, int* lower, int* upper)
+{
+    int mask = period - 1;
+    int forward = (second - first) & mask;
+    int reverse = (first - second) & mask;
+    if (reverse < forward) {
+        int temporary = first;
+        first = second;
+        second = temporary;
+    }
+    if (second < first)
+        second += period;
+    *lower = first;
+    *upper = second;
+}
+
+// Starts the entry with no references and its state cleared.
+ResourceRegistryEntry::ResourceRegistryEntry() : mReferenceCount(0), mState(0)
+{
+}
+
+// The registry removes entries after dropping their references.
+ResourceRegistryEntry::~ResourceRegistryEntry()
+{
+}
+
+// Bind fills the loader and backing pointers after construction.
+ResourceLoaderRecord::ResourceLoaderRecord()
+{
+    mUnknown0C = 0;
+    mReferenceCount = 0;
+    mReleasePending = 0;
+}
+
+// The owner releases the loaded resources before destroying this record.
+ResourceLoaderRecord::~ResourceLoaderRecord()
+{
+}
+
+// Stores the name, section pointers and loader supplied by the resource reader.
+void ResourceLoaderRecord::Bind(const char* name, void* data, void* relocations, EAGL::DynamicLoader* loader)
+{
+    strcpy(mName, name);
+    mData = data;
+    mRelocations = relocations;
+    mLoader = loader;
+}
+
+extern "C" bool fn_802AF6F8(cAssetManager* manager, const char* name, int mode);
+
+// Completes a pending release when the last reference is dropped.
+void ResourceLoaderRecord::ReleaseReference()
+{
+    --mReferenceCount;
+    if (mReleasePending && mReferenceCount == 0) {
+        mReleasePending = 0;
+        fn_802AF6F8(lbl_8061E978, mName, 0);
+    }
+}
+
+// Keeps the byte buffer returned by the reader.
+ResourceByteStorage::ResourceByteStorage(char* bytes) : mBytes(bytes)
+{
+}
+
+// Releases the owned array before the receiver can be deleted.
+ResourceByteStorage::~ResourceByteStorage()
+{
+    if (mBytes) {
+        delete[] mBytes;
+        mBytes = 0;
+    }
 }
 
 extern cCollisionResource* lbl_8061EAF0;
