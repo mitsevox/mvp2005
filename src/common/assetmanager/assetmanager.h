@@ -230,4 +230,22 @@ private:
     int mUnknown0C; // Unknown word at +0x0C.
 };
 
+// In progress. Retains the loaded Skeleton object and per-entry cache values.
+class cAssetSkeletonCache {
+public:
+    // In progress. The first array starts at one, and the trailing words start at zero.
+    struct Entry {
+        float mFactors[82];
+        unsigned int mWords[41];
+    };
+
+    cAssetSkeletonCache();
+    virtual ~cAssetSkeletonCache();
+    Entry* GetEntry(int index);
+
+private:
+    Entry mEntries[38];
+    void* mSkeleton;
+};
+
 #endif

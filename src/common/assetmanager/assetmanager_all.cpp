@@ -1260,6 +1260,29 @@ void cPlayerChoice628::SelectModelVariant(int alternate)
         mSelected = &mVariants[1];
 }
 
+// Starts every cache entry with neutral factors and an empty set of words.
+cAssetSkeletonCache::cAssetSkeletonCache() : mSkeleton(0)
+{
+    for (int entry = 0; entry < 38; ++entry) {
+        for (int index = 0; index < 82; ++index)
+            mEntries[entry].mFactors[index] = 1.0f;
+        for (int index = 0; index < 41; ++index)
+            mEntries[entry].mWords[index] = 0;
+    }
+}
+
+// Drops the Skeleton reference when the cache is destroyed.
+cAssetSkeletonCache::~cAssetSkeletonCache()
+{
+    mSkeleton = 0;
+}
+
+// Supplies the cache record selected by the caller.
+cAssetSkeletonCache::Entry* cAssetSkeletonCache::GetEntry(int index)
+{
+    return &mEntries[index];
+}
+
 extern signed char lbl_806EF9C7, lbl_806EF9C8, lbl_806EF9CD, lbl_806EF9DD;
 extern signed char lbl_806EF9E7, lbl_806EF9E8, lbl_806EF9E9, lbl_806EF9F5, lbl_806EF9F6;
 extern signed char lbl_8061EC9C[];
