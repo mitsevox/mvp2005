@@ -7,6 +7,7 @@
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
+#include "realcore/realsystem/synctask.h"
 
 #include <string.h>
 
@@ -8625,6 +8626,7 @@ struct DatabaseTreeNode
     ~DatabaseTreeNode();
     DatabaseTreeAttachment* FindAttachment(int key, int byteKey, int kind) const;
     void ClearAttachments();
+    void AppendAttachment(DatabaseTreeAttachment* attachment);
 
     DatabaseTreeNode* mParent;
     DatabaseTreeNode* mLeft;
@@ -8641,7 +8643,10 @@ public:
     virtual ~DatabaseNodeTree();
     void AddAttachment(int key, unsigned short attachmentKey, unsigned char byteKey,
                        DatabaseTreeAttachment* attachment, unsigned int kind);
+    DatabaseTreeNode* GetRoot() { return mRoot; }
     void ReleaseNode(DatabaseTreeNode* node);
+    void ResetStorage();
+    void ReadNodes(char*& cursor, int count, DatabaseBufferTransfer& transfer);
     int CountSubtree(const DatabaseTreeNode* node) const;
 
 private:
@@ -8660,18 +8665,23 @@ public:
     int ReadAttachmentKind2(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
     void EraseNode(int key);
     void ResetTree();
+    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 
 private:
     DatabaseNodeTree* mTree;
 };
 
 extern DatabaseTreeAttachment* lbl_80619324;
+extern unsigned int lbl_80619328;
 extern DatabaseTreeNode lbl_8061932C;
 extern "C" void fn_80082DA8(DatabaseNodeTree* tree, int key);
-extern "C" void fn_80082510(DatabaseNodeTree* tree);
 extern "C" void fn_80082944(DatabaseNodeTree* tree, int key, DatabaseTreeAttachment* attachment);
 extern "C" int fn_80083778(DatabaseNodeTree* tree, int key, int attachmentKey, int relatedKey,
                            DatabaseTreeAttachment* entry, int kind);
+extern "C" void fn_80079FC0(cDatabaseTableManager*, char*& cursor, void* bytes, unsigned int width);
+extern "C" DatabaseTreeAttachment* fn_80082248();
+extern "C" void fn_80083038(DatabaseNodeTree* tree, char*& cursor, DatabaseTreeNode* node,
+                           DatabaseBufferTransfer& transfer);
 
 // Finds the attachment that matches all three parts of the key.
 DatabaseTreeAttachment* DatabaseTreeNode::FindAttachment(int key, int byteKey, int kind) const
@@ -8742,7 +8752,7 @@ void DatabaseNodeTreeOwner::EraseNode(int key)
 // Resets the owned tree and its shared attachment pool.
 void DatabaseNodeTreeOwner::ResetTree()
 {
-    fn_80082510(mTree);
+    mTree->ResetStorage();
 }
 
 // Releases the attachments when the node slot itself is destroyed.
@@ -8815,5 +8825,81 @@ DatabaseNodeTree::DatabaseNodeTree()
 {
     mLastFound = mRoot = &lbl_8061932C;
     mNextNode = 0;
-    fn_80082510(this);
+    ResetStorage();
+}
+
+// Prunes the oldest live links before appending to a full chain.
+void DatabaseTreeNode::AppendAttachment(DatabaseTreeAttachment* attachment)
+{
+    if (mAttachments) {
+        DatabaseTreeAttachment* tail = mAttachments;
+        int count = 1;
+        while (tail->mNext && tail->mNext->mInUse) {
+            tail = tail->mNext;
+            ++count;
+        }
+        while (count > 5) {
+            DatabaseTreeAttachment* head = mAttachments;
+            mAttachments = head->mNext;
+            if (head == tail)
+                tail = 0;
+            --count;
+            head->Release();
+        }
+        if (tail) {
+            tail->mNext = attachment;
+            attachment->mNext = 0;
+        } else {
+            mAttachments = attachment;
+            attachment->mNext = 0;
+        }
+    } else {
+        mAttachments = attachment;
+    }
+}
+
+// Clears both pools and restores the empty-tree sentinel.
+void DatabaseNodeTree::ResetStorage()
+{
+    memset(lbl_80619324, 0, sizeof(*lbl_80619324) * 0x5000);
+    lbl_80619328 = 0;
+    memset(mNodes, 0, sizeof(mNodes));
+    mNextNode = 0;
+    mLastFound = mRoot = &lbl_8061932C;
+}
+
+// Reads each stored node key and its attachment records.
+void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfer& transfer)
+{
+    for (int i = 0; i < count; ++i) {
+        SYNCTASK_run(0);
+        int key;
+        transfer.TransferBytes(cursor, &key, sizeof(key));
+        unsigned char attachmentCount;
+        fn_80079FC0(lbl_8061930C, cursor, &attachmentCount, sizeof(attachmentCount));
+        for (int j = 0; j < attachmentCount; ++j) {
+            DatabaseTreeAttachment* entry = fn_80082248();
+            transfer.TransferBytes(cursor, entry, sizeof(*entry));
+            if (!transfer.GetSkipCopy()) {
+                entry->mNext = 0;
+                fn_80082944(this, key, entry);
+            }
+        }
+    }
+}
+
+// Writes the occupied node count before the tree, or reads and rebuilds the tree.
+void DatabaseNodeTreeOwner::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 1) {
+        int count = mTree->CountSubtree(mTree->GetRoot());
+        transfer.TransferBytes(cursor, &count, sizeof(count));
+        fn_80083038(mTree, cursor, mTree->GetRoot(), transfer);
+    } else {
+        if (!transfer.GetSkipCopy())
+            ResetTree();
+        int count = 0;
+        fn_80079FC0(lbl_8061930C, cursor, &count, sizeof(count));
+        mTree->ReadNodes(cursor, count, transfer);
+    }
 }
