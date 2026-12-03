@@ -754,7 +754,6 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
-private:
     // Only the observed packed columns and text fields are modeled.
     struct Row {
         unsigned int : 8;
@@ -781,6 +780,8 @@ private:
         char mSecondText[15];
         char mUnknown29[3];
     };
+private:
+    friend class DatabaseTable1PrimaryDescriptor;
     Row* mRows;
 };
 
@@ -831,7 +832,6 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
-private:
     // Only the observed packed columns and text fields are modeled.
     struct Row {
         unsigned int : 8;
@@ -860,6 +860,8 @@ private:
         char mSecondText[15];
         char mUnknown2A[2];
     };
+private:
+    friend class DatabaseTable2PrimaryDescriptor;
     Row* mRows;
 };
 
@@ -910,7 +912,6 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
-private:
     // The native integer selectors address packed fields in this row.
     struct Row {
         unsigned int : 8;
@@ -937,6 +938,8 @@ private:
         char mSecondText[15];
         char mUnknown29[3];
     };
+private:
+    friend class DatabaseTable3PrimaryDescriptor;
     Row* mRows;
 };
 
@@ -987,7 +990,6 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const;
 
-private:
     // The native integer selectors address packed fields in this row.
     struct Row {
         unsigned int : 8;
@@ -1011,6 +1013,8 @@ private:
         char mSecondText[15];
         char mUnknown27[1];
     };
+private:
+    friend class DatabaseTable4PrimaryDescriptor;
     Row* mRows;
 };
 

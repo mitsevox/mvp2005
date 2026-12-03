@@ -4356,6 +4356,33 @@ void DatabaseTable1PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
+extern "C" DatabaseTable1Index::Row* fn_8052D9E0(DatabaseTable1Index::Row* destination,
+    const DatabaseTable1StorageRow* source);
+
+// Expands each compact secondary row into the keyed primary storage.
+void DatabaseTable1PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable1SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseTable1StorageIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseTable1StorageRow* data = sourceIndex->GetRow(row);
+        fn_8052D9E0(&((DatabaseTable1Index*)mIndex)->mRows[destination], data);
+    }
+}
+
 // Starts with no allocated rows and remembers the requested source and row capacity.
 DatabaseTable2PrimaryDescriptor::DatabaseTable2PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity)
 {
@@ -4377,6 +4404,33 @@ void DatabaseTable2PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
         ClearRows();
     mState->Transfer(cursor, transfer);
     mIndex->Transfer(cursor, transfer);
+}
+
+extern "C" DatabaseTable2Index::Row* fn_80530F0C(DatabaseTable2Index::Row* destination,
+    const DatabaseTable2StorageRow* source);
+
+// Expands each compact secondary row into the keyed primary storage.
+void DatabaseTable2PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable2SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseTable2StorageIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseTable2StorageRow* data = sourceIndex->GetRow(row);
+        fn_80530F0C(&((DatabaseTable2Index*)mIndex)->mRows[destination], data);
+    }
 }
 
 // Starts with no allocated rows and remembers the requested source and row capacity.
@@ -4402,6 +4456,33 @@ void DatabaseTable3PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
+extern "C" DatabaseTable3Index::Row* fn_8053DB30(DatabaseTable3Index::Row* destination,
+    const DatabaseTable3StorageRow* source);
+
+// Expands each compact secondary row into the keyed primary storage.
+void DatabaseTable3PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable3SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseTable3StorageIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseTable3StorageRow* data = sourceIndex->GetRow(row);
+        fn_8053DB30(&((DatabaseTable3Index*)mIndex)->mRows[destination], data);
+    }
+}
+
 // Starts with no allocated rows and remembers the requested source and row capacity.
 DatabaseTable4PrimaryDescriptor::DatabaseTable4PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity)
 {
@@ -4423,6 +4504,33 @@ void DatabaseTable4PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
         ClearRows();
     mState->Transfer(cursor, transfer);
     mIndex->Transfer(cursor, transfer);
+}
+
+extern "C" DatabaseTable4Index::Row* fn_805997C4(DatabaseTable4Index::Row* destination,
+    const DatabaseTable4StorageRow* source);
+
+// Expands each compact secondary row into the keyed primary storage.
+void DatabaseTable4PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable4SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseTable4StorageIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseTable4StorageRow* data = sourceIndex->GetRow(row);
+        fn_805997C4(&((DatabaseTable4Index*)mIndex)->mRows[destination], data);
+    }
 }
 
 // Erases a key and its stored row in table 0.
