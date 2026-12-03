@@ -318,6 +318,19 @@ private:
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
 public:
+    void ReloadTreeArchive();
+    void ImportPrimaryTableStorage();
+    void PopulateSecondaryTableStorage();
+    char* AllocateTransferScratch(unsigned int* size, unsigned int sections);
+    int FindStoredSelectionSlot(int row) const;
+    int HasFirstLinkListWord(unsigned int word) const;
+    unsigned short* ReadLookupWideTextByKey(int field, unsigned int key, unsigned short* output) const;
+    void SetSelectedStoredRow(int row);
+    void SetStoredReplacementRow(int row);
+    int GetStoredReplacementRow() const;
+    int ReadAuxiliarySlotIntByRow(int field, unsigned int row, int slot) const;
+    void WriteExtendedGroupSubindexIntByRow(int field, unsigned int row, int group, int subindex, int value);
+
     unsigned int InsertTable0StorageRow(unsigned int firstKey, const DatabaseCompactIndexRow* row);
     unsigned int InsertTable1StorageRow(unsigned int firstKey, const void* row);
     unsigned int InsertTable2StorageRow(unsigned int firstKey, const void* row);
