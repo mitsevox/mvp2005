@@ -8,6 +8,7 @@
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/synctask.h"
+#include "unk/calendar.h"
 
 #include <string.h>
 
@@ -701,8 +702,6 @@ int cDatabaseTableManager::ReadManagerIntByRow(int field, unsigned int row) cons
 
 extern "C" unsigned int fn_80071784(const cDatabaseIndex* index, int row);
 
-extern "C" void fn_8052FDD8(DatabasePayloadStore*, int forwarded, int enabled);
-
 // Returns zero until the payload table has a hash state.
 unsigned int cDatabaseTableManager::CountPayloadRows() const
 {
@@ -825,7 +824,7 @@ unsigned int cDatabaseTableManager::GetPayloadHighFlag(int forwarded) const
 // Sets the high flag from the supplied nonzero test.
 void cDatabaseTableManager::SetPayloadHighFlag(int forwarded, int enabled)
 {
-    fn_8052FDD8(mPayloadStore, forwarded, enabled);
+    SetDatabasePayloadHighFlag(mPayloadStore, forwarded, enabled);
 }
 
 // Reads the active entry count from the packed payload status word.
@@ -1902,6 +1901,26 @@ float DatabaseWideRowIndex::ReadField4WithOffset(unsigned int row)
 {
     float value = ReadInt(4, row) + 100;
     return value;
+}
+
+// Converts the first stored column to the calendar month for the float reader.
+float DatabaseWideRowIndex::ReadDateMonth(unsigned int row)
+{
+    return fn_80329FA0(ReadInt(0, row)).month;
+}
+
+// Converts the first stored column to the calendar year for the float reader.
+float DatabaseWideRowIndex::ReadDateYear(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.year;
+}
+
+// Converts the first stored column to the calendar day for the float reader.
+float DatabaseWideRowIndex::ReadDateDay(unsigned int row)
+{
+    PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
+    return date.day;
 }
 
 // The compact index has no writable text field.
@@ -5413,9 +5432,7 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
 
 extern "C" void fn_8059A580(DatabaseLinkStore* store);
 extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
-extern "C" unsigned int fn_8059A360(const DatabaseLinkStore* store, unsigned int row);
 extern "C" unsigned int fn_8059A40C(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
-extern "C" unsigned int fn_8059A490(const DatabaseLinkStore* store, unsigned int row);
 extern "C" unsigned int fn_8059A4FC(DatabaseLinkStore* store, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
 extern "C" int fn_8052DEE8(DatabaseCompactRows* store, const DatabaseCompactRow* row);
 extern "C" void fn_8052DFDC(DatabaseCompactRows* store, unsigned int row);
@@ -5533,7 +5550,7 @@ unsigned int cDatabaseTableManager::CountFirstLinkListRows() const
 // Reads the first word in the selected first-list entry.
 unsigned int cDatabaseTableManager::GetFirstLinkListRowFirstWord(unsigned int row) const
 {
-    return fn_8059A360(mLinkRows, row);
+    return GetDatabaseFirstLinkListFirstWord(mLinkRows, row);
 }
 
 // Reads the second word in the selected first-list entry.
@@ -5563,7 +5580,7 @@ unsigned int cDatabaseTableManager::CountSecondLinkListRows() const
 // Reads the first word in the selected second-list entry.
 unsigned int cDatabaseTableManager::GetSecondLinkListRowFirstWord(unsigned int row) const
 {
-    return fn_8059A490(mLinkRows, row);
+    return GetDatabaseSecondLinkListFirstWord(mLinkRows, row);
 }
 
 // Reads the second word in the selected second-list entry.
@@ -5621,16 +5638,7 @@ unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key,
 unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
 unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
 unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
-unsigned int fn_8053CA8C(const DatabaseIndexedRow* row, unsigned int position);
-unsigned int fn_8053CAE0(const DatabaseIndexedRow* row);
-void fn_8053CB1C(DatabaseIndexedRow* row, unsigned int word);
-void fn_8053CB94(DatabaseIndexedRow* row, unsigned int word, unsigned int position);
-void fn_8053CBF8(DatabaseIndexedRow* row);
-void fn_8053ACB8(DatabaseIndexedRow* row, unsigned int word);
-int fn_8053CC28(const DatabaseIndexedRow* row, unsigned int word);
-unsigned int fn_8053B210(const DatabaseIndexedRow* row, unsigned int word);
 void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
-void fn_805A196C(DatabaseIndexedRowStore* rows, int index, int keepPairs);
 unsigned int fn_805A1918(const DatabaseIndexedRow* row, unsigned char position);
 }
 
@@ -5699,7 +5707,7 @@ unsigned int cDatabaseTableManager::CountIndexedRowSequence(unsigned int key) co
 // Reads the word selected by a sequence position, or zero for an unused slot.
 unsigned int cDatabaseTableManager::GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const
 {
-    return fn_8053CA8C(mIndexedRows->GetRow(key), position);
+    return ReadDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), position);
 }
 
 // Reads a sequence entry's stored byte index.
@@ -5711,7 +5719,7 @@ unsigned char cDatabaseTableManager::GetIndexedRowSequenceIndex(unsigned int key
 // Reads the word at the current sequence position, or zero when it is absent.
 unsigned int cDatabaseTableManager::GetIndexedRowCurrentWord(unsigned int key) const
 {
-    return fn_8053CAE0(mIndexedRows->GetRow(key));
+    return ReadDatabaseIndexedRowCurrentWord(mIndexedRows->GetRow(key));
 }
 
 // Reads the backing index at the current cursor, including the unused-slot marker.
@@ -5719,31 +5727,31 @@ unsigned char cDatabaseTableManager::GetIndexedRowCurrentSequenceIndex(unsigned 
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
     int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mSequenceIndexes[rows->mRows[index].mSequencePosition];
+    return rows->mRows[index].mSequence.mIndexes[rows->mRows[index].mSequence.mPosition];
 }
 
 // Appends a word's index to the first unused sequence slot.
 void cDatabaseTableManager::AppendIndexedRowSequenceWord(unsigned int key, unsigned int word)
 {
-    fn_8053CB1C(mIndexedRows->GetRow(key), word);
+    AppendDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), word);
 }
 
 // Stores a word's index at the given position, using the empty marker for a zero word.
 void cDatabaseTableManager::SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position)
 {
-    fn_8053CB94(mIndexedRows->GetRow(key), word, position);
+    SetDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), word, position);
 }
 
 // Advances the sequence cursor and wraps at the stored count.
 void cDatabaseTableManager::AdvanceIndexedRowSequence(unsigned int key)
 {
-    fn_8053CBF8(mIndexedRows->GetRow(key));
+    AdvanceDatabaseIndexedRowSequence(mIndexedRows->GetRow(key));
 }
 
 // Moves the sequence cursor to the first occurrence of the requested word.
 void cDatabaseTableManager::SelectIndexedRowSequenceWord(unsigned int key, unsigned int word)
 {
-    fn_8053ACB8(mIndexedRows->GetRow(key), word);
+    SelectDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), word);
 }
 
 // Finds a word and its position in the fixed five-slot sequence.
@@ -5759,7 +5767,7 @@ int cDatabaseTableManager::FindIndexedRowSequenceWord(unsigned int key, unsigned
 // Tests whether the sequence contains the requested word.
 bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const
 {
-    return fn_8053CC28(mIndexedRows->GetRow(key), word) != -1;
+    return FindDatabaseIndexedRowSequenceWord(mIndexedRows->GetRow(key), word) != -1;
 }
 
 // Adds the backing-word index to the first list if there is room.
@@ -5862,7 +5870,7 @@ void cDatabaseTableManager::RemoveIndexedRowThirdListWord(unsigned int key, unsi
 // Tests whether the row's backing array contains the requested word.
 bool cDatabaseTableManager::HasIndexedRowWord(unsigned int word, unsigned int key) const
 {
-    return static_cast<unsigned char>(fn_8053B210(mIndexedRows->GetRow(key), word)) != 0xFF;
+    return static_cast<unsigned char>(FindDatabaseIndexedRowByteIndex(mIndexedRows->GetRow(key), word)) != 0xFF;
 }
 
 // Removes a word from the backing array and its associated lists.
@@ -5876,7 +5884,7 @@ void cDatabaseTableManager::ResetIndexedRow(unsigned int key, int keepPairs)
 {
     DatabaseIndexedRowStore* rows = mIndexedRows;
     int index = rows->FindRowIndex(key);
-    fn_805A196C(rows, index, keepPairs);
+    ResetDatabaseIndexedRowAt(rows, index, keepPairs);
 }
 
 // Appends a word to the first empty tail slot and reports whether it fit.
@@ -8457,7 +8465,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int k
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
     int index = rows->FindRowIndex(key);
-    return rows->mRows[index].mSequencePosition;
+    return rows->mRows[index].mSequence.mPosition;
 }
 
 // Returns the low byte of the backing word count.

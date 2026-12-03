@@ -128,6 +128,7 @@ int TestDatabaseStoredRowBit(const DatabaseStoredRow* row, unsigned int bit);
 DatabaseStoredRowPayload* GetDatabaseStoredRowPayload(DatabaseStoredRow* row);
 int StoreDatabaseRowLabelAndWord(DatabaseStoredRows* rows, const unsigned short* text, unsigned int word);
 void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned short* text, unsigned int capacity);
+void ClearDatabaseLabelRow(DatabaseLabelRow* row);
 void ClearDatabaseLabelRows(DatabaseLabelRows* rows);
 int AppendDatabaseLabelRow(DatabaseLabelRows* rows, const unsigned short* text);
 unsigned int fn_8059B988(const DatabaseStoredRow* row, int field);
@@ -178,8 +179,12 @@ unsigned int CountDatabaseLinkRowSectionWords(const DatabaseLinkStore* store, un
 unsigned int GetDatabaseLinkRowSectionWord(const DatabaseLinkStore* store, unsigned int row,
                                            unsigned int section, unsigned int index);
 unsigned int GetDatabaseLinkRowTag(const DatabaseLinkStore* store, unsigned int row);
+void WriteDatabaseLinkRowKeysAndTag(DatabaseLinkRow* row, unsigned int firstWord, unsigned int secondWord, unsigned short tag);
+unsigned int GetDatabaseFirstLinkListFirstWord(const DatabaseLinkStore* store, unsigned int row);
 unsigned int GetDatabaseFirstLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row);
 unsigned int GetDatabaseFirstLinkListTag(const DatabaseLinkStore* store, unsigned int row);
+int HasDatabaseFirstLinkListFirstWord(const DatabaseLinkStore* store, unsigned int word);
+unsigned int GetDatabaseSecondLinkListFirstWord(const DatabaseLinkStore* store, unsigned int row);
 unsigned int GetDatabaseSecondLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row);
 unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsigned int row);
 }
@@ -263,14 +268,20 @@ struct DatabaseIndexedWordPair {
     unsigned int mSecond;
 };
 
+// The sequence stores byte indexes into the row's shared backing words.
+struct DatabaseIndexedSequence {
+    unsigned char* mIndexes;
+    unsigned int mCount;
+    char mUnknown08[4]; // Unresolved sequence metadata.
+    unsigned int mPosition;
+};
+
 // In progress. Keyed access selects one 480-byte row.
 struct DatabaseIndexedRow {
     unsigned int* mWords;
     unsigned int mWordCount;
     char mUnknown008[12]; // Storage between the backing word count and sequence indexes.
-    unsigned char* mSequenceIndexes;
-    char mUnknown018[8]; // Storage between the sequence indexes and cursor.
-    unsigned int mSequencePosition;
+    DatabaseIndexedSequence mSequence;
     char mUnknown024[4]; // Word between the cursor and the first list.
     DatabaseIndexedWordList mLists[4];
     char mUnknown078[120]; // Storage between the lists and sections.
@@ -324,6 +335,7 @@ unsigned int ReadDatabasePayloadRowWord(const DatabasePayloadStore* store, int f
 void WriteDatabasePayloadRowWord(DatabasePayloadStore* store, int forwarded, unsigned int row,
                                  unsigned char field, unsigned int word);
 unsigned int GetDatabasePayloadHighFlag(const DatabasePayloadStore* store, int forwarded);
+void SetDatabasePayloadHighFlag(DatabasePayloadStore* store, int forwarded, int enabled);
 unsigned int CountDatabasePayloadEntries(const DatabasePayloadStore* store, int forwarded);
 unsigned int GetDatabasePayloadEntryFirstWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
 unsigned int GetDatabasePayloadEntrySecondWord(const DatabasePayloadStore* store, int forwarded, unsigned int entry);
@@ -355,6 +367,7 @@ public:
     DatabaseIndexedRow* mRows;
 
     DatabaseIndexedRow* GetRow(unsigned int key) const;
+    DatabaseIndexedRow* GetOrInsertRow(unsigned int key);
 
 private:
     char mUnknown14[0x40]; // Unmodeled fields before the native dispatch pointer at +0x54.
@@ -370,8 +383,19 @@ int IndexedRowHasTailWord(const DatabaseIndexedRow* row, unsigned int word);
 int IndexedRowAppendPair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord);
 void IndexedRowRemovePair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
 unsigned int IndexedRowCountPairs(const DatabaseIndexedRow* row, unsigned int group);
+void ClearDatabaseIndexedRowPairGroup(DatabaseIndexedRow* row, unsigned int group);
+void ClearDatabaseIndexedRowPairs(DatabaseIndexedRow* row);
 unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndexedRow* row);
 unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position);
+unsigned int ReadDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int position);
+unsigned int ReadDatabaseIndexedRowCurrentWord(const DatabaseIndexedRow* row);
+void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word);
+void SetDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word, unsigned int position);
+void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word);
+void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row);
+unsigned int FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word);
+int FindDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int word);
+void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs);
 void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row);
 int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row);
 void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,

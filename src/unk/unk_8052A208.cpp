@@ -1940,7 +1940,6 @@ extern const unsigned char lbl_806012B0[];
 extern "C" void fn_8059AD30(DatabaseStoredRow* row);
 extern "C" void fn_8059BABC(DatabaseStoredRow* row, int field, unsigned int value);
 extern "C" void fn_8059FE70(DatabaseStoredRow* row, char*& cursor, DatabaseBufferTransfer& transfer);
-extern "C" void fn_805A05A4(DatabaseLabelRow* row);
 
 // Transfers the two values in a short section entry separately.
 extern "C" void TransferDatabaseStoredSectionWords(DatabaseStoredSectionWords* row, char*& cursor, DatabaseBufferTransfer& transfer)
@@ -2266,6 +2265,15 @@ extern "C" void CopyDatabaseLabelRowText(const DatabaseLabelRow* row, unsigned s
     }
 }
 
+// Clears the label and payload bytes while keeping the dispatch pointer.
+extern "C" void ClearDatabaseLabelRow(DatabaseLabelRow* row)
+{
+    MEM_clear(row, sizeof(row->mText) + sizeof(row->mUnknown12));
+    row->mWord = 0;
+    row->mByte15 = 0;
+    row->mByte14 = 0;
+}
+
 // Transfers the companion word, metadata bytes and label in serialized order.
 extern "C" void TransferDatabaseLabelRow(DatabaseLabelRow* row, char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -2280,7 +2288,7 @@ extern "C" void ClearDatabaseLabelRows(DatabaseLabelRows* rows)
 {
     rows->mCount = 0;
     for (unsigned int i = 0; i < 16; ++i)
-        fn_805A05A4(&rows->mRows[i]);
+        ClearDatabaseLabelRow(&rows->mRows[i]);
 }
 
 // Appends the label while free slots remain.
@@ -2422,7 +2430,7 @@ extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndex
 {
     unsigned int count = 0;
     for (unsigned int position = 0; position < 5; ++position) {
-        if (row->mSequenceIndexes[position] != 0xFF)
+        if (row->mSequence.mIndexes[position] != 0xFF)
             ++count;
     }
     return count;
@@ -2431,13 +2439,13 @@ extern "C" unsigned int DatabaseIndexedRowCountSequenceWords(const DatabaseIndex
 // Reads a sequence slot, including the unused-slot marker.
 extern "C" unsigned int DatabaseIndexedRowGetSequenceIndex(const DatabaseIndexedRow* row, unsigned int position)
 {
-    return row->mSequenceIndexes[position];
+    return row->mSequence.mIndexes[position];
 }
 
 // Returns the sequence cursor to the first slot.
 extern "C" void DatabaseIndexedRowResetSequenceCursor(DatabaseIndexedRow* row)
 {
-    row->mSequencePosition = 0;
+    row->mSequence.mPosition = 0;
 }
 
 // Returns the signed scan bound for the first packed list.
@@ -2579,6 +2587,16 @@ extern "C" void WriteDatabasePayloadRowWord(DatabasePayloadStore* store, int, un
 extern "C" unsigned int GetDatabasePayloadHighFlag(const DatabasePayloadStore* store, int)
 {
     return store->GetRowArray()->mHighFlag;
+}
+
+// Sets the first payload row's high flag while preserving its entry count.
+extern "C" void SetDatabasePayloadHighFlag(DatabasePayloadStore* store, int, int enabled)
+{
+    DatabasePayloadRow* row = store->GetRowArray();
+    unsigned int highFlag = 0;
+    if (enabled != 0)
+        highFlag = 1;
+    row->mHighFlag = highFlag;
 }
 
 // Counts active entries using the packed status word.
@@ -2733,10 +2751,186 @@ void DatabaseIndexedRowStore::ResetStorage()
         fn_8053B548(mRows + row, 0);
 }
 
+// Reuses a mapped row or records the key for a newly occupied slot.
+DatabaseIndexedRow* DatabaseIndexedRowStore::GetOrInsertRow(unsigned int key)
+{
+    int first = -1;
+    int second = -1;
+    DatabaseIndexedRow* row;
+    if (mLookup->FindValues(first, second, key) == 1) {
+        row = mRows + first;
+    } else {
+        mLookup->SetEntry(mCount, mCount, key);
+        row = mRows + mCount;
+        ++mCount;
+    }
+    return row;
+}
+
+// Resets one existing row, optionally preserving its pair groups.
+extern "C" void ResetDatabaseIndexedRowAt(DatabaseIndexedRowStore* rows, int index, int keepPairs)
+{
+    fn_8053B548(rows->mRows + index, keepPairs);
+}
+
+// Clears both entries in one pair group.
+extern "C" void ClearDatabaseIndexedRowPairGroup(DatabaseIndexedRow* row, unsigned int group)
+{
+    MEM_clear(row->mPairs[group], sizeof(row->mPairs[group]));
+}
+
+// Discards both pair groups without resetting the rest of the row.
+extern "C" void ClearDatabaseIndexedRowPairs(DatabaseIndexedRow* row)
+{
+    ClearDatabaseIndexedRowPairGroup(row, 0);
+    ClearDatabaseIndexedRowPairGroup(row, 1);
+}
+
+// An empty sequence slot has no backing word.
+extern "C" unsigned int ReadDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int position)
+{
+    unsigned int index = DatabaseIndexedRowGetSequenceIndex(row, position);
+    if (index == 0xFF)
+        return 0;
+    const unsigned int* word = row->mWords + index;
+    return *word;
+}
+
+// When the cursor lies in the active range, resolves it to a backing word.
+extern "C" unsigned int ReadDatabaseIndexedRowCurrentWord(const DatabaseIndexedRow* row)
+{
+    const DatabaseIndexedSequence& sequence = row->mSequence;
+    unsigned int position = sequence.mPosition;
+    if (sequence.mCount > position) {
+        unsigned int index = sequence.mIndexes[position];
+        if (index != 0xFF) {
+            const unsigned int* word = row->mWords + index;
+            return *word;
+        }
+    }
+    return 0;
+}
+
+// Moves the cursor to the first matching word, leaving it alone on a miss.
+extern "C" void SelectDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
+{
+    for (int position = 0; position < static_cast<int>(DatabaseIndexedRowCountSequenceWords(row)); ++position) {
+        if (ReadDatabaseIndexedRowSequenceWord(row, position) == word) {
+            row->mSequence.mPosition = position;
+            return;
+        }
+    }
+}
+
+// Reuses the first empty slot, extending the active range when necessary.
+extern "C" void AppendDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word)
+{
+    unsigned char index = IndexedRowFindBackingWord(row, word);
+    DatabaseIndexedSequence& sequence = row->mSequence;
+    for (unsigned int position = 0; position < 5; ++position) {
+        if (row->mSequence.mIndexes[position] == 0xFF) {
+            if (position >= sequence.mCount)
+                sequence.mCount = position + 1;
+            row->mSequence.mIndexes[position] = index;
+            return;
+        }
+    }
+}
+
+// Zero clears the selected slot, which still determines the active range.
+extern "C" void SetDatabaseIndexedRowSequenceWord(DatabaseIndexedRow* row, unsigned int word, unsigned int position)
+{
+    unsigned char index = word ? IndexedRowFindBackingWord(row, word) : 0xFF;
+    DatabaseIndexedSequence& sequence = row->mSequence;
+    if (position >= sequence.mCount)
+        sequence.mCount = position + 1;
+    sequence.mIndexes[position] = index;
+}
+
+// Wraps the cursor within the active sequence.
+extern "C" void AdvanceDatabaseIndexedRowSequence(DatabaseIndexedRow* row)
+{
+    DatabaseIndexedSequence& sequence = row->mSequence;
+    sequence.mPosition = (sequence.mPosition + 1) % sequence.mCount;
+}
+
+// Returns the byte-sized backing index or the empty-slot marker.
+extern "C" unsigned int FindDatabaseIndexedRowByteIndex(const DatabaseIndexedRow* row, unsigned int word)
+{
+    unsigned char count = row->mWordCount;
+    for (unsigned char index = 0; index < count; ++index) {
+        if (row->mWords[index] == word)
+            return index;
+    }
+    return 0xFF;
+}
+
+// Finds the first position whose index selects the requested backing word.
+extern "C" int FindDatabaseIndexedRowSequenceWord(const DatabaseIndexedRow* row, unsigned int word)
+{
+    unsigned int index = FindDatabaseIndexedRowByteIndex(row, word);
+    if (index == 0xFF)
+        return -1;
+
+    const DatabaseIndexedSequence& sequence = row->mSequence;
+    for (unsigned int position = 0; position < sequence.mCount; ++position) {
+        if (sequence.mIndexes[position] == index)
+            return position;
+    }
+    return -1;
+}
+
 // Starts with an empty tag and two cleared sections.
 DatabaseLinkRow::DatabaseLinkRow()
 {
     ClearDatabaseLinkRow(this);
+}
+
+// Replaces both section keys along with the row tag.
+extern "C" void WriteDatabaseLinkRowKeysAndTag(DatabaseLinkRow* row, unsigned int firstWord, unsigned int secondWord,
+                                               unsigned short tag)
+{
+    row->mSections[0].mKey = firstWord;
+    row->mSections[1].mKey = secondWord;
+    row->mTag = tag;
+}
+
+// Returns zero when the first-list row is outside its active range.
+extern "C" unsigned int GetDatabaseFirstLinkListFirstWord(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int word = 0;
+    if (row < store->mFirstListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mFirstList + row;
+        word = entry->mFirstWord;
+    }
+    return word;
+}
+
+// Searches only the occupied first-list entries.
+extern "C" int HasDatabaseFirstLinkListFirstWord(const DatabaseLinkStore* store, unsigned int word)
+{
+    unsigned int row = 0;
+    if (row < store->mFirstListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mFirstList;
+        do {
+            if (entry->mFirstWord == word)
+                return 1;
+            ++row;
+            ++entry;
+        } while (row < store->mFirstListCount);
+    }
+    return 0;
+}
+
+// Returns zero when the second-list row is outside its active range.
+extern "C" unsigned int GetDatabaseSecondLinkListFirstWord(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int word = 0;
+    if (row < store->mSecondListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mSecondList + row;
+        word = entry->mFirstWord;
+    }
+    return word;
 }
 
 // Reads the second word of a valid first-list row.

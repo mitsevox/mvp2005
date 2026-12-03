@@ -24,6 +24,9 @@ public:
 private:
     float ReadField3WithOffset(unsigned int row);
     float ReadField4WithOffset(unsigned int row);
+    float ReadDateMonth(unsigned int row);
+    float ReadDateYear(unsigned int row);
+    float ReadDateDay(unsigned int row);
 
 public:
     struct Row {
