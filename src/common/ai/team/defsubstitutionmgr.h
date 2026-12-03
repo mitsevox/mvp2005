@@ -50,6 +50,8 @@ public:
     void Init();
     void Restart();
     void Update();
+    void ResetForPlay();
+    void FinishPlay();
     void PreparePitchSubstitutions();
     void CheckPitcherSubstitutions();
     void NotifyRosterPitchers();
@@ -71,6 +73,9 @@ private:
     cPlayer* ChooseBenchReplacement(cPlayer* player, int position, cPlayer* opposingBatter);
     bool CheckFirstPitcherReplacement(cPlayer* pitcher);
     bool CheckSecondPitcherReplacement(cPlayer* pitcher);
+    void RemoveTeamBullpenPitchers(cPlayer* player);
+    bool ExceedsReplacementThreshold(cPlayer* player, int value);
+    bool CanTryPitcherReplacement(cPlayer* player, int inningLimit, bool excludeRosterList50);
     void CheckPitcherChange();
     void CheckReplacementPitcher();
 
