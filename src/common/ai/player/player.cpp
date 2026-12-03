@@ -697,13 +697,11 @@ COORD3 cPlayer::GetHeadingVector()
     return forward;
 }
 
-extern "C" cActorModelPart* fn_80319330(cActorModel*, int);
-
 // Looks up and caches model part 24 when the player first needs it.
 cActorModelPart* cPlayer::GetModelPart24()
 {
     if (!mModelPart24)
-        mModelPart24 = fn_80319330(&mModel, 24);
+        mModelPart24 = mModel.FindPart(24);
     return mModelPart24;
 }
 
@@ -711,7 +709,7 @@ cActorModelPart* cPlayer::GetModelPart24()
 cActorModelPart* cPlayer::GetModelPart25()
 {
     if (!mModelPart25)
-        mModelPart25 = fn_80319330(&mModel, 25);
+        mModelPart25 = mModel.FindPart(25);
     return mModelPart25;
 }
 
@@ -719,7 +717,7 @@ cActorModelPart* cPlayer::GetModelPart25()
 cActorModelPart* cPlayer::GetModelPart26()
 {
     if (!mModelPart26)
-        mModelPart26 = fn_80319330(&mModel, 26);
+        mModelPart26 = mModel.FindPart(26);
     return mModelPart26;
 }
 

@@ -1,4 +1,9 @@
+#include "eagl/Unk803D7868.h"
+#include "gamelib/gamelib.h"
+#include "native_render_model.h"
+#include "native_render_resources.h"
 #include "realcore/realmem.h"
+#include "unk/native_render_api.h"
 
 // Allocates and marks the requested range before returning it to the render device.
 extern "C" void* AllocateRenderMemory(unsigned int size, const char* name)
@@ -13,4 +18,303 @@ extern "C" void FreeRenderMemory(void* memory, unsigned int)
 {
     MEM_fill(memory, 0xDD55DD55u, MEM_getblocksize(memory));
     MEM_free(memory);
+}
+
+extern int lbl_8061F96C;
+extern EAGL::TAR* lbl_8061F970;
+extern void* lbl_8061F974;
+extern "C" int fn_80306438();
+
+// Starts a copy session, resetting the backing pointer only when inactive.
+extern "C" void BeginBackBufferCopy()
+{
+    if (!lbl_8061F96C)
+        lbl_8061F974 = 0;
+    lbl_8061F96C = 1;
+}
+
+// Clears the session marker after the copy's storage has been released.
+extern "C" void EndBackBufferCopy()
+{
+    lbl_8061F96C = 0;
+}
+
+// Releases a prior copy before starting a new session and returning the archive slot.
+extern "C" EAGL::TAR* PrepareBackBufferCopy(int, int, int)
+{
+    if (lbl_8061F970)
+        fn_80306438();
+    BeginBackBufferCopy();
+    return lbl_8061F970;
+}
+
+extern "C" void fn_80308414(RenderModelSlot* slot, const MATRIX4& matrix, const COORD4& colour,
+                             int uvIndex, float offset);
+extern "C" int fn_80308678(RenderModelSlot* slot, int count, EAGL::Model* model,
+                            EAGL::TAR* texture, const COORD3& first, const COORD3& second);
+extern "C" void fn_80308B5C(RenderModelCollection* collection);
+extern "C" void fn_80308E5C(RenderModelBinding* binding);
+
+// Releases the model instance and its bound arrays so the slot can be reused.
+extern "C" int ReleaseRenderModelSlot(RenderModelSlot* slot)
+{
+    if (slot->mInstance) {
+        delete slot->mInstance;
+        slot->mInstance = 0;
+    }
+    if (slot->mStates) {
+        delete[] slot->mStates;
+        slot->mStates = 0;
+    }
+    if (slot->mMatrices) {
+        delete[] slot->mMatrices;
+        slot->mMatrices = 0;
+    }
+    if (slot->mUVOffsets) {
+        delete[] slot->mUVOffsets;
+        slot->mUVOffsets = 0;
+    }
+    if (slot->mColours) {
+        delete[] slot->mColours;
+        slot->mColours = 0;
+    }
+    slot->mCapacity = 0;
+    slot->mCount = 0;
+    return 1;
+}
+
+// Prepares a slot with the collection's existing model and texture archive.
+extern "C" int PrepareRenderModelSlot(RenderModelCollection* collection, int slotIndex, int count,
+                                      const COORD3& first, const COORD3& second)
+{
+    fn_80308678(&collection->mSlots[slotIndex], count, collection->mModel, collection->mTexture,
+                first, second);
+    return 1;
+}
+
+// Allocates the slot array once. A collection with slots keeps its current allocation.
+extern "C" int AllocateRenderModelSlots(RenderModelCollection* collection, int count)
+{
+    if (collection->mSlots)
+        return 0;
+    collection->mSlotCount = count;
+    collection->mSlots = new ((cMemHeap*)0) RenderModelSlot[count];
+    for (int i = 0; i < count; ++i) {
+        collection->mSlots[i].mUnk1C = 0;
+        collection->mSlots[i].mUnk20 = 0;
+    }
+    return 1;
+}
+
+// Reserves a list for the parsed indices before any entries are appended.
+extern "C" int AllocateRenderIndexList(RenderModelCollection* collection, int listIndex, int capacity)
+{
+    collection->mIndexLists[listIndex].mCapacity = capacity;
+    collection->mIndexLists[listIndex].mCount = 0;
+    collection->mIndexLists[listIndex].mIndices = new ((cMemHeap*)0) int[capacity];
+    return 1;
+}
+
+// Sends one parsed instance record to its collection's selected slot.
+extern "C" void AppendRenderModelInstance(RenderModelCollection* collection, const MATRIX4& matrix,
+                                           const COORD4& colour, int uvIndex, int slotIndex, float offset)
+{
+    fn_80308414(&collection->mSlots[slotIndex], matrix, colour, uvIndex, offset);
+}
+
+// Appends a parsed index to its reserved list in input order.
+extern "C" void AppendRenderIndex(RenderModelCollection* collection, int entry, int listIndex)
+{
+    collection->mIndexLists[listIndex].mIndices[collection->mIndexLists[listIndex].mCount++] = entry;
+}
+
+// Takes ownership of an archive after releasing the collection's existing resources.
+extern "C" void ReplaceRenderCollectionTexture(RenderModelCollection* collection, EAGL::TAR* texture)
+{
+    fn_80308B5C(collection);
+    collection->mTexture = texture;
+}
+
+// Takes ownership of an archive after releasing the binding's existing resources.
+extern "C" void ReplaceRenderBindingTexture(RenderModelBinding* binding, EAGL::TAR* texture)
+{
+    fn_80308E5C(binding);
+    binding->mTexture = texture;
+}
+
+extern cRenderClientPool* lbl_8061FF44;
+extern cSharedRenderClient* lbl_8061FF74;
+
+// Allocates the shared client on first use.
+extern "C" void EnsureSharedRenderClient()
+{
+    if (!lbl_8061FF74) {
+        lbl_8061FF74 = new ((cMemHeap*)0) cSharedRenderClient(93);
+    }
+}
+
+// Destroys the shared client and clears its published slot.
+extern "C" void ReleaseSharedRenderClient()
+{
+    if (lbl_8061FF74) {
+        delete lbl_8061FF74;
+        lbl_8061FF74 = 0;
+    }
+}
+
+// Releases the shared client before the slot's owner is destroyed.
+cSharedRenderClientHandle::~cSharedRenderClientHandle()
+{
+    Release();
+}
+
+// Keeps the shared client available to this owner.
+void cSharedRenderClientHandle::Initialize()
+{
+    EnsureSharedRenderClient();
+    mClient = lbl_8061FF74;
+}
+
+// Drops the shared client and clears the owner's reference.
+void cSharedRenderClientHandle::Release()
+{
+    ReleaseSharedRenderClient();
+    mClient = 0;
+}
+
+// Creates the shared pool with the capacities requested by the startup mode.
+extern "C" void EnsureRenderClientPool(int alternate)
+{
+    if (!lbl_8061FF44) {
+        if (alternate) {
+            lbl_8061FF44 = new ((cMemHeap*)0x100) cRenderClientPool(270, 0, 4096, 300);
+        } else {
+            lbl_8061FF44 = new ((cMemHeap*)0x100) cRenderClientPool(130, 30, 2048, 165);
+        }
+    }
+}
+
+// Runs the concrete pool destructor and drops the shared reference.
+extern "C" void ReleaseRenderClientPool()
+{
+    if (lbl_8061FF44) {
+        delete lbl_8061FF44;
+        lbl_8061FF44 = 0;
+    }
+}
+
+// Starts with no active parts and grows the node pool five at a time.
+cActorModel::cActorModel() : mNodes(0, 5)
+{
+}
+
+// Places the part in the active list at the caller's priority.
+void cActorModel::AddPart(cActorModelPart* part, int priority)
+{
+    fn_802A6458(&mNodes, part, priority);
+}
+
+// Returns the first active part with this id, or null when the id is absent.
+cActorModelPart* cActorModel::FindPart(int id)
+{
+    for (cNodeListEntry* node = mNodes.GetHead(); node; node = node->mNext) {
+        cActorModelPart* part = (cActorModelPart*)node->mClient;
+        if (part->GetId() == id)
+            return part;
+    }
+    return 0;
+}
+
+// Returns each node to the pool before destroying the part it held.
+void cActorModel::Release()
+{
+    cNodeListEntry* node;
+    while ((node = mNodes.GetHead()) != 0) {
+        cActorModelPart* part = (cActorModelPart*)node->mClient;
+        mNodes.Recycle(node);
+        delete part;
+    }
+}
+
+extern "C" {
+int fn_8031228C(RenderTargetBuffers* buffer);
+void fn_803123E0(RenderTargetBuffers* buffer, EAGL::TAR* texture);
+}
+
+// Reuses the target's capture texture for each framebuffer copy.
+void RenderTargetBuffers::CaptureFramebuffer()
+{
+    fn_803123E0(this, mpCaptureTexture);
+}
+
+// Releases the embedded texture target during graphics teardown.
+void cRenderManager::ReleaseTextureTarget()
+{
+    fn_8031228C(&mpTargets->mTextureTarget);
+}
+
+// The default view owns the viewport used when no separate view is selected.
+cRenderView* cRenderManager::GetDefaultView()
+{
+    return mpTargets->mpDefaultView;
+}
+
+// Supplies a new emitter record to the tuning registry.
+cTunables* cParticleEmitter::Create()
+{
+    return new (gMainHeap) cParticleEmitter;
+}
+
+// Resolves an emitter record by the hash of its name.
+cParticleEmitter* cParticleEmitter::Find(unsigned int nameHash)
+{
+    return (cParticleEmitter*)cTunablesList::Get()->Find(0xD99143B6, nameHash, 0);
+}
+
+// Supplies a new system record to the tuning registry.
+cTunables* cFxSystem::Create()
+{
+    return new (gMainHeap) cFxSystem;
+}
+
+// Resolves a system record by the hash of its name.
+cFxSystem* cFxSystem::Find(unsigned int nameHash)
+{
+    return (cFxSystem*)cTunablesList::Get()->Find(0x77F3B9AB, nameHash, 0);
+}
+
+// Supplies a new light record to the tuning registry.
+cTunables* cBeastLight::Create()
+{
+    return new (gMainHeap) cBeastLight;
+}
+
+// Supplies a new scalability record to the tuning registry.
+cTunables* cBeastScalability::Create()
+{
+    return new (gMainHeap) cBeastScalability;
+}
+
+// Looks up the scalability record under the supplied name.
+cBeastScalability* cBeastScalability::Find(const char* name)
+{
+    return (cBeastScalability*)cTunablesList::Get()->Find(0xCED26CE8, name);
+}
+
+// Looks up the viewport record under the supplied name.
+cViewport* cViewport::Find(const char* name)
+{
+    return (cViewport*)cTunablesList::Get()->Find(0xE33E6A08, name);
+}
+
+// Uses a name hash when the caller already has one.
+cViewport* cViewport::Find(unsigned int nameHash)
+{
+    return (cViewport*)cTunablesList::Get()->Find(0xE33E6A08, nameHash, 0);
+}
+
+// Supplies a new viewport record to the tuning registry.
+cTunables* cViewport::Create()
+{
+    return new (gMainHeap) cViewport;
 }

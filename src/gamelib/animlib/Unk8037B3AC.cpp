@@ -4,6 +4,7 @@
 #include "gamelib/animlib/animinfo.h"
 #include "gamelib/animlib/animgraph.h"
 #include "gamelib/animlib/tuningtable.h"
+#include "gamelib/animlib/warpslots.h"
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
@@ -1565,4 +1566,29 @@ cConnection* cAnimation::FindConnection(unsigned int key)
 cTunables* cSubContainer::Create()
 {
     return new (gMainHeap) cSubContainer;
+}
+
+// Each pass starts with all marks clear in its selected bank.
+void cWarpObject::ClearSlotMarks(int flags)
+{
+    Slot* slots = mSlots;
+    if (flags & kAlternateBank) {
+        slots = mAlternateSlots;
+    }
+    for (int index = 0; index < kSlotCount; ++index) {
+        slots[index].mMarked = 0;
+    }
+}
+
+// Returns -1 if the bank has no entry for the key.
+int cWarpObject::MarkSlotByKey(int flags, unsigned int key, float)
+{
+    Slot* slots = (flags & kAlternateBank) ? mAlternateSlots : mSlots;
+    for (int index = 0; index < kSlotCount; ++index) {
+        if (key == slots[index].mKey) {
+            slots[index].mMarked = 1;
+            return index;
+        }
+    }
+    return -1;
 }
