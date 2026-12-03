@@ -365,3 +365,59 @@ cTextRecordNode* cTextRecordSource::GetRecord(unsigned int index)
 {
     return cTextRecordNode::GetAt(index);
 }
+
+// Creates the workspace used to prepare text records.
+cTextRecordCollection::cTextRecordCollection()
+{
+    mWorkspace = new ((cMemHeap*)0x100) cTextRecordWorkspace;
+    mSource = 0;
+}
+
+// Releases the active record source and the owned workspace.
+cTextRecordCollection::~cTextRecordCollection()
+{
+    ClearSource();
+    if (mWorkspace) {
+        delete mWorkspace;
+        mWorkspace = 0;
+    }
+}
+
+// Replaces the current source with an empty source for the requested mode.
+cTextRecordSource* cTextRecordCollection::CreateEmptySource(int mode)
+{
+    ClearSource();
+    mSource = new ((cMemHeap*)0x100) cTextRecordSource;
+    mSource->SetRecords(0);
+    mSource->SetText(0);
+    mSource->mUnk08 = 0;
+    mSource->mUnk04 = 0;
+    mSource->mUnk00 = mode;
+    return mSource;
+}
+
+// Creates a record with its own text and the supplied tag.
+cTextRecordNode* cTextRecordCollection::CreateRecord(const unsigned short* text, unsigned int tag)
+{
+    cTextRecordNode* record = new ((cMemHeap*)0x100) cTextRecordNode;
+    record->SetText(text);
+    record->mTag = tag;
+    return record;
+}
+
+// Builds a source that refers to the current shared record list.
+void cTextRecordCollection::CreateListSource(cTextRecordNode*, const unsigned short* text, int mode)
+{
+    mSource = new ((cMemHeap*)0x100) cTextRecordSource;
+    mSource->mUnk00 = mode;
+    mSource->SetRecords(lbl_8061C66C);
+    mSource->mUnk04 = 1;
+    mSource->SetText(text);
+}
+
+// Stores the byte span checked by the selected checksum region.
+void cRecordCallbackDriver::SetRegion(const void* bytes, int length, unsigned int region)
+{
+    mRegions[region].mBytes = bytes;
+    mRegions[region].mLength = length;
+}

@@ -83,6 +83,7 @@ public:
 
     void SetPendingCallback(int request, Callback callback);
     void ClearRegions();
+    void SetRegion(const void* bytes, int length, unsigned int region);
 
 private:
     enum { kRegionCount = 4 };
@@ -108,10 +109,12 @@ public:
     void AppendToList();
 
 private:
+    friend class cTextRecordCollection;
+
     void RemoveFromList();
     cTextRecordNode* mNext;
     unsigned short* mText;
-    unsigned char mUnk08[4]; // The incoming word's purpose is unresolved.
+    unsigned int mTag; // Caller-supplied record tag.
 };
 
 // In progress. Holds its own text and may refer to the shared record list.
@@ -127,11 +130,41 @@ public:
     cTextRecordNode* GetRecord(unsigned int index);
 
 private:
+    friend class cTextRecordCollection;
+
     int mUnk00; // The leading field initialized to nine is unresolved.
     int mUnk04; // The field's runtime purpose is unresolved.
     int mUnk08; // The field's runtime purpose is unresolved.
     unsigned short* mText;
     cTextRecordNode* mRecords;
+};
+
+// In progress. The native workspace has opaque storage before its trailing vptr.
+class cTextRecordWorkspace
+{
+public:
+    cTextRecordWorkspace();
+    virtual ~cTextRecordWorkspace();
+
+private:
+    unsigned char mUnknown00[0x5E0]; // Native workspace data used by the retained constructor and providers.
+};
+
+// Owns the text workspace and its current record source.
+class cTextRecordCollection
+{
+public:
+    cTextRecordCollection();
+    virtual ~cTextRecordCollection();
+    cTextRecordSource* CreateEmptySource(int mode);
+    void ClearSource();
+
+private:
+    cTextRecordNode* CreateRecord(const unsigned short* text, unsigned int tag);
+    void CreateListSource(cTextRecordNode* record, const unsigned short* text, int mode);
+
+    cTextRecordWorkspace* mWorkspace;
+    cTextRecordSource* mSource;
 };
 
 #endif

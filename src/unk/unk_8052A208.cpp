@@ -1,5 +1,6 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databasepackedarray.h"
+#include "common/database/databasepairedrows.h"
 #include "common/database/databaserows.h"
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
@@ -13,42 +14,6 @@ extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
 extern const float lbl_80600CA0;
-
-// Stores a tag followed by two packed words.
-struct DatabasePairedRowValue {
-    void Clear();
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-    unsigned int mTag;
-    unsigned int mPackedWords[2];
-};
-
-// The row pairs two values with a packed four-byte header.
-struct DatabasePairedRow {
-    DatabasePairedRow& operator=(const DatabasePairedRow& other);
-    void Clear();
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-    void SetSortKey(int key);
-
-    unsigned short mSortKey;
-    unsigned short mPackedHeaderTail;
-    DatabasePairedRowValue mValues[2];
-};
-
-// Keeps the active row count separate from the allocated capacity.
-class DatabasePairedRowArray {
-public:
-    ~DatabasePairedRowArray();
-    void Clear();
-    int GetLastIndex() const;
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-private:
-    unsigned int mCapacity;
-    unsigned int mCount;
-    DatabasePairedRow* mRows;
-};
 
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
@@ -79,7 +44,37 @@ void DatabasePairedRow::Clear()
 // Clamps the sort key to the range held by the packed row.
 void DatabasePairedRow::SetSortKey(int key)
 {
-    mSortKey = key > 0xFFFF ? 0xFFFF : (key < 0 ? 0 : key);
+    mHeaderFields.mSortKey = key > 0xFFFF ? 0xFFFF : (key < 0 ? 0 : key);
+}
+
+// Encodes the header value in its biased, bounded ten-bit field.
+void DatabasePairedRow::SetHeaderValue(int value)
+{
+    if (value == 0)
+        value = 0x21C;
+    value -= 0x21C;
+    int encoded;
+    if (value > 0x383)
+        encoded = 0x383;
+    else if (value < 0)
+        encoded = 0;
+    else
+        encoded = value;
+    mHeaderBits.mEncodedValue = encoded;
+}
+
+// Sets the isolated header flag from the incoming flag value.
+void DatabasePairedRow::SetHeaderFlag(int flag)
+{
+    mHeaderBits.mFlag = flag % 2;
+}
+
+// Reserves backing storage and starts with no active rows.
+DatabasePairedRowArray::DatabasePairedRowArray(unsigned int capacity)
+    : mCapacity(capacity), mCount(0), mRows(0)
+{
+    mRows = new ((cMemHeap*)0) DatabasePairedRow[capacity];
+    Clear();
 }
 
 // Releases the contiguous row array owned by this collection.
@@ -106,6 +101,30 @@ int DatabasePairedRowArray::GetLastIndex() const
         index = mCount - 1;
     }
     return index;
+}
+
+// Shifts active sort keys by the change in the first row's key.
+void DatabasePairedRowArray::RebaseSortKeys(int key)
+{
+    const int first = mRows[0].mHeaderFields.mSortKey;
+    if (first != key) {
+        const int delta = key - first;
+        for (unsigned int index = 0; index < mCount; ++index) {
+            mRows[index].SetSortKey(mRows[index].mHeaderFields.mSortKey + delta);
+        }
+    }
+}
+
+// Adds a paired element to the next reserved slot.
+unsigned int DatabasePairedRowArray::Append(unsigned int firstTag, unsigned int secondTag,
+                                            int sortKey, int value, int flag)
+{
+    mRows[mCount].mValues[0].mTag = firstTag;
+    mRows[mCount].mValues[1].mTag = secondTag;
+    mRows[mCount].SetSortKey(sortKey);
+    mRows[mCount].SetHeaderValue(value);
+    mRows[mCount].SetHeaderFlag(flag);
+    return mCount++;
 }
 
 // Stores or loads the active count and every allocated row.

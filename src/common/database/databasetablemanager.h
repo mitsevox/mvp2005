@@ -4,6 +4,8 @@
 class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
+struct DatabaseTreeAttachmentPayload;
+class DatabasePairedRowArray;
 class cHashTable;
 struct DatabaseStoredRow;
 struct DatabaseStoredRowPayload;
@@ -333,6 +335,11 @@ public:
     bool HasAuxiliaryKey(unsigned int key) const;
     bool HasExtendedKey(unsigned int key) const;
     int FindExtendedRowOrDefault(unsigned int key) const;
+    float GetAuxiliarySecondaryNormalizedFieldByRow(int field, unsigned int row, int secondary) const;
+    int ReadAuxiliarySecondaryIntByRow(int field, unsigned int row, int secondary) const;
+    int HasIndexedRowPairFirstWord(unsigned int key, unsigned int pairList, unsigned int word) const;
+    void MergeTreeAttachmentKind1(int key, int attachmentKey, int relatedKey, const DatabaseTreeAttachmentPayload& payload);
+    void MergeTreeAttachmentKind2(int key, int attachmentKey, int relatedKey, const DatabaseTreeAttachmentPayload& payload);
 
     unsigned int FindAuxiliaryKeyBySecondValue(int value) const;
     unsigned int FindAuxiliaryKeyByFirstValue(int value) const;
@@ -493,6 +500,23 @@ public:
     unsigned int CountLabelRows() const;
     void ClearLabelRows();
     int HasLabelRowWord(unsigned int word) const;
+    void ClearPairedRows(int array);
+    unsigned int AppendPairedRow(int array, unsigned int firstTag, unsigned int secondTag,
+                                 int sortKey, int value, int flag);
+    void MarkPairedRow(int array, unsigned int row);
+    int UsesPairedRowFallback(int array) const;
+    int GetPairedRowBoundaryKey() const;
+    int GetPairedRowBoundaryValue() const;
+    void GetPairedRowBoundary(int* sortKey, int* value) const;
+    unsigned int FindPairedRowCodeBoundary(int array) const;
+    unsigned int CountPairedRows(int array) const;
+    int GetLastPairedRowIndex(int array) const;
+    unsigned int GetPairedRowTag(unsigned int row, int element, int array) const;
+    unsigned short GetPairedRowSortKey(unsigned int row, int array) const;
+    unsigned int GetPairedRowHeaderValue(unsigned int row, int array) const;
+    unsigned int GetPairedRowHeaderFlag(unsigned int row, int array) const;
+    unsigned int GetPairedRowHeaderCode(unsigned int row, int array) const;
+    int HasPairedRowHeaderCode(unsigned int row, int array) const;
     unsigned int CountLinkRows() const;
     void ClearLinkRows();
     void ClearLinkAndCompactRows();
@@ -629,7 +653,7 @@ private:
     char mUnknown000[4];                  // Unresolved word before the label store.
     DatabaseLabelRows* mLabelRows;        // 0x04
     DatabaseStoredRows* mRows;
-    char mUnknown00C[0x10];               // Unresolved fields before the link store.
+    DatabasePairedRowArray* mPairedRows[4]; // 0x0C
     DatabaseLinkStore* mLinkRows;         // 0x1C
     DatabaseCompactRows* mCompactRows; // 0x20
     char mUnknown024[4]; // Unresolved word before the scalar store.
