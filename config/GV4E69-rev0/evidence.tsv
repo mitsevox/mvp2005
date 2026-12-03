@@ -15474,6 +15474,68 @@ function	0x802ABB80	0x802ABB88	GetMarkerKind__14cSwingComplete	target	exact	exac
 field	-	-	cChangeActionState::mActionState	inferred	-	-	T3 (E1+E6). AddEnum at 0x802A9AA4 takes the address of the word at +0x04. Constructor 0x802A9A30 sets it to 1 and the dispatch path reads it at 0x802A9ACC.
 type	-	-	Action-state marker tuning text labels	inferred	-	-	T3 (E1+E6). 0x802A9A94 and 0x802A9A98 load the existing NUL-terminated member name and choice list at 0x805DE904 and 0x805DC180. Their labels, extents and content are unchanged.
 type	-	-	Collision synchronization class-name label	inferred	-	-	T3 (E1+E6). 0x802AC7DC forms the address of the class name at 0x805DC07C. Its NUL-terminated string starts an existing 0x68-byte labeled retail pool with adjacent text. The definition reads the established label and preserves the complete pool.
+type	-	-	cSpectacularAnimation	target	-	-	T1 (E1+E7). Identification at 0x802AB8C0 returns the class string at 0x805DBDE8.
+type	-	-	cSpectacularAnimation : cAnimationMarker	inferred	-	-	T3 (E6). The factory at 0x802A86F4 allocates 4 bytes. Constructor 0x802A86AC installs this class table at offset zero. Its event-type and transform selectors retain the marker slots at +0x5C and +0x6C. Original source placement in blendevents.cpp is provisional.
+name	-	-	cSpectacularAnimation::MARKER_KIND	inferred	-	-	T3 (E6). The marker getter at table 0x80663D98 +0x74 returns 29.
+name	-	-	cSpectacularAnimation::TYPE_ID	inferred	-	-	T3 (E6+E7). The full word 0x429055BF matches DJB2 of the verified class string. Both constructor 0x802A86AC and the type getter at 0x802AB8CC use it.
+name	0x80663D98	-	_vt.21cSpectacularAnimation	inferred	-	-	T2 (E6). ProDG vtable spelling for the verified class name. Constructor 0x802A86AC installs the table.
+data	0x80663D98	0x80663E18	_vt.21cSpectacularAnimation	target	exact	exact	All 32 linked retail table words were compared, including inherited callback slots, concrete overrides and the terminator. Existing extent and bytes are preserved.
+name	0x802A86AC	-	__21cSpectacularAnimation	inferred	-	-	T2 (E6). ProDG constructor spelling. Supplies the tuning type and installs the marker table.
+function	0x802A86AC	0x802A86F0	__21cSpectacularAnimation	target	exact	exact	The factory at 0x802A86F4 directly calls this entry. Its terminal return is at 0x802A86EC. Preserve the existing extent.
+name	0x802AB890	-	_._21cSpectacularAnimation	inferred	-	-	T2 (E6). ProDG destructor spelling. Installs the inherited cAnimationEvent table and forwards the existing deletion flag to cTunables::~cTunables.
+function	0x802AB890	0x802AB8C0	_._21cSpectacularAnimation	target	exact	exact	The concrete table +0x0C points here. Its terminal return is at 0x802AB8BC. Preserve the existing extent.
+name	0x802AB8C0	-	GetName__21cSpectacularAnimation	inferred	-	-	T3 (E6). Conventional tuning identification slot. Identification at 0x802AB8C0 returns the class string at 0x805DBDE8.
+function	0x802AB8C0	0x802AB8CC	GetName__21cSpectacularAnimation	target	exact	exact	The concrete table +0x1C points here. Its terminal return is at 0x802AB8C8. Preserve the existing extent.
+name	0x802AB8CC	-	GetTypeId__21cSpectacularAnimation	inferred	-	-	T3 (E6). Conventional tuning type slot. Supplies the same runtime type word or immediate hash as the constructor.
+function	0x802AB8CC	0x802AB8D8	GetTypeId__21cSpectacularAnimation	target	exact	exact	The concrete table +0x24 points here. Its terminal return is at 0x802AB8D4. Preserve the existing extent.
+name	0x802A86F4	-	Create__21cSpectacularAnimation	inferred	-	-	T3 (E6). The factory requests 4 bytes from gMainHeap and calls the constructor.
+function	0x802A86F4	0x802A8724	Create__21cSpectacularAnimation	target	exact	exact	The concrete table +0x2C points here. Its terminal return is at 0x802A8720. Preserve the existing extent.
+name	0x802AB8D8	-	GetMarkerKind__21cSpectacularAnimation	inferred	-	-	T3 (E6). The inherited event-type query at 0x8035EA80 returns this marker number (29).
+function	0x802AB8D8	0x802AB8E0	GetMarkerKind__21cSpectacularAnimation	target	exact	exact	The concrete table +0x74 points here. Its terminal return is at 0x802AB8DC. Preserve the existing extent.
+name	0x802A86F0	-	Register__21cSpectacularAnimation	inferred	-	-	T3 (E6). Existing tuning hook. The table uses this separate override. Its only instruction is the return at 0x802A86F0.
+function	0x802A86F0	0x802A86F4	Register__21cSpectacularAnimation	target	exact	exact	The concrete table +0x14 points here. Its terminal return is at 0x802A86F0. Preserve the existing extent.
+type	-	-	cSignatureHRToFirstCelebration	target	-	-	T1 (E1+E7). Identification at 0x802AB910 returns the class string at 0x805DBE00.
+type	-	-	cSignatureHRToFirstCelebration : cAnimationMarker	inferred	-	-	T3 (E6). The factory at 0x802A876C allocates 4 bytes. Constructor 0x802A8724 installs this class table at offset zero. Its event-type and transform selectors retain the marker slots at +0x5C and +0x6C. Original source placement in blendevents.cpp is provisional.
+name	-	-	cSignatureHRToFirstCelebration::MARKER_KIND	inferred	-	-	T3 (E6). The marker getter at table 0x80663D18 +0x74 returns 41.
+name	-	-	cSignatureHRToFirstCelebration::TYPE_ID	inferred	-	-	T3 (E6+E7). The full word 0xE80DB2C7 matches DJB2 of the verified class string. Both constructor 0x802A8724 and the type getter at 0x802AB91C use it.
+name	0x80663D18	-	_vt.30cSignatureHRToFirstCelebration	inferred	-	-	T2 (E6). ProDG vtable spelling for the verified class name. Constructor 0x802A8724 installs the table.
+data	0x80663D18	0x80663D98	_vt.30cSignatureHRToFirstCelebration	target	exact	exact	All 32 linked retail table words were compared, including inherited callback slots, concrete overrides and the terminator. Existing extent and bytes are preserved.
+name	0x802A8724	-	__30cSignatureHRToFirstCelebration	inferred	-	-	T2 (E6). ProDG constructor spelling. Supplies the tuning type and installs the marker table.
+function	0x802A8724	0x802A8768	__30cSignatureHRToFirstCelebration	target	exact	exact	The factory at 0x802A876C directly calls this entry. Its terminal return is at 0x802A8764. Preserve the existing extent.
+name	0x802AB8E0	-	_._30cSignatureHRToFirstCelebration	inferred	-	-	T2 (E6). ProDG destructor spelling. Installs the inherited cAnimationEvent table and forwards the existing deletion flag to cTunables::~cTunables.
+function	0x802AB8E0	0x802AB910	_._30cSignatureHRToFirstCelebration	target	exact	exact	The concrete table +0x0C points here. Its terminal return is at 0x802AB90C. Preserve the existing extent.
+name	0x802AB910	-	GetName__30cSignatureHRToFirstCelebration	inferred	-	-	T3 (E6). Conventional tuning identification slot. Identification at 0x802AB910 returns the class string at 0x805DBE00.
+function	0x802AB910	0x802AB91C	GetName__30cSignatureHRToFirstCelebration	target	exact	exact	The concrete table +0x1C points here. Its terminal return is at 0x802AB918. Preserve the existing extent.
+name	0x802AB91C	-	GetTypeId__30cSignatureHRToFirstCelebration	inferred	-	-	T3 (E6). Conventional tuning type slot. Supplies the same runtime type word or immediate hash as the constructor.
+function	0x802AB91C	0x802AB928	GetTypeId__30cSignatureHRToFirstCelebration	target	exact	exact	The concrete table +0x24 points here. Its terminal return is at 0x802AB924. Preserve the existing extent.
+name	0x802A876C	-	Create__30cSignatureHRToFirstCelebration	inferred	-	-	T3 (E6). The factory requests 4 bytes from gMainHeap and calls the constructor.
+function	0x802A876C	0x802A879C	Create__30cSignatureHRToFirstCelebration	target	exact	exact	The concrete table +0x2C points here. Its terminal return is at 0x802A8798. Preserve the existing extent.
+name	0x802AB928	-	GetMarkerKind__30cSignatureHRToFirstCelebration	inferred	-	-	T3 (E6). The inherited event-type query at 0x8035EA80 returns this marker number (41).
+function	0x802AB928	0x802AB930	GetMarkerKind__30cSignatureHRToFirstCelebration	target	exact	exact	The concrete table +0x74 points here. Its terminal return is at 0x802AB92C. Preserve the existing extent.
+name	0x802A8768	-	Register__30cSignatureHRToFirstCelebration	inferred	-	-	T3 (E6). Existing tuning hook. The table uses this separate override. Its only instruction is the return at 0x802A8768.
+function	0x802A8768	0x802A876C	Register__30cSignatureHRToFirstCelebration	target	exact	exact	The concrete table +0x14 points here. Its terminal return is at 0x802A8768. Preserve the existing extent.
+type	-	-	cDirtEvent	target	-	-	T1 (E1+E7). Identification at 0x802AB870 returns the class string at 0x805DBDDC.
+type	-	-	cDirtEvent : cAnimationMarker	inferred	-	-	T3 (E6). The factory at 0x802A867C allocates 48 bytes. Constructor 0x802A8490 installs this class table at offset zero. Its event-type and transform selectors retain the marker slots at +0x5C and +0x6C. Original source placement in blendevents.cpp is provisional.
+name	-	-	cDirtEvent::MARKER_KIND	inferred	-	-	T3 (E6). The marker getter at table 0x80663E18 +0x74 returns 25.
+name	-	-	cDirtEvent::TYPE_ID	inferred	-	-	T3 (E6+E7). The full word 0xF8FAD63D matches DJB2 of the verified class string. Both constructor 0x802A8490 and the type getter at 0x802AB87C use it.
+name	0x80663E18	-	_vt.10cDirtEvent	inferred	-	-	T2 (E6). ProDG vtable spelling for the verified class name. Constructor 0x802A8490 installs the table.
+data	0x80663E18	0x80663E98	_vt.10cDirtEvent	target	exact	exact	All 32 linked retail table words were compared, including inherited callback slots, concrete overrides and the terminator. Existing extent and bytes are preserved.
+name	0x802A8490	-	__10cDirtEvent	inferred	-	-	T2 (E6). ProDG constructor spelling. Supplies the tuning type and installs the marker table.
+function	0x802A8490	0x802A8504	__10cDirtEvent	target	exact	exact	The factory at 0x802A867C directly calls this entry. Its terminal return is at 0x802A8500. Preserve the existing extent.
+name	0x802AB840	-	_._10cDirtEvent	inferred	-	-	T2 (E6). ProDG destructor spelling. Installs the inherited cAnimationEvent table and forwards the existing deletion flag to cTunables::~cTunables.
+function	0x802AB840	0x802AB870	_._10cDirtEvent	target	exact	exact	The concrete table +0x0C points here. Its terminal return is at 0x802AB86C. Preserve the existing extent.
+name	0x802AB870	-	GetName__10cDirtEvent	inferred	-	-	T3 (E6). Conventional tuning identification slot. Identification at 0x802AB870 returns the class string at 0x805DBDDC.
+function	0x802AB870	0x802AB87C	GetName__10cDirtEvent	target	exact	exact	The concrete table +0x1C points here. Its terminal return is at 0x802AB878. Preserve the existing extent.
+name	0x802AB87C	-	GetTypeId__10cDirtEvent	inferred	-	-	T3 (E6). Conventional tuning type slot. Supplies the same runtime type word or immediate hash as the constructor.
+function	0x802AB87C	0x802AB888	GetTypeId__10cDirtEvent	target	exact	exact	The concrete table +0x24 points here. Its terminal return is at 0x802AB884. Preserve the existing extent.
+name	0x802A867C	-	Create__10cDirtEvent	inferred	-	-	T3 (E6). The factory requests 48 bytes from gMainHeap and calls the constructor.
+function	0x802A867C	0x802A86AC	Create__10cDirtEvent	target	exact	exact	The concrete table +0x2C points here. Its terminal return is at 0x802A86A8. Preserve the existing extent.
+name	0x802AB888	-	GetMarkerKind__10cDirtEvent	inferred	-	-	T3 (E6). The inherited event-type query at 0x8035EA80 returns this marker number (25).
+function	0x802AB888	0x802AB890	GetMarkerKind__10cDirtEvent	target	exact	exact	The concrete table +0x74 points here. Its terminal return is at 0x802AB88C. Preserve the existing extent.
+name	0x802A8504	-	Register__10cDirtEvent	inferred	-	-	T3 (E6). Existing tuning hook. 0x802A8520 and 0x802A8664 open and close the group. The eleven AddBool calls at 0x802A8540 through 0x802A8658 register offsets +0x04 through +0x2C using the retail location names and the default at 0x805DBD58.
+function	0x802A8504	0x802A867C	Register__10cDirtEvent	target	exact	exact	The concrete table +0x14 points here. Its terminal return is at 0x802A8678. Preserve the existing extent.
+field	-	-	cDirtEvent location flags (blendevents.h)	inferred	-	-	T3 (E1+E6). Registration at 0x802A8540..0x802A8658 uses Left_Butt, Right_Butt, Left_Quad, Right_Quad, Left_Shin, Right_Shin, Chest, Front_Left_Rip, Front_Right_Rip, Back_Left_Rip and Back_Right_Rip in consecutive AddBool slots at +0x04..+0x2C. Constructor clears those eleven words.
+type	-	-	Dirt event tuning text labels	inferred	-	-	T3 (E1+E6). The group text at 0x805DE728, the eleven location labels at 0x805DE738..0x805DE7B8, and the default at 0x805DBD58 are existing NUL-terminated strings referenced by the retail registration. Existing labels, extents and bytes are unchanged.
 type	-	-	cFacialAnim	target	-	-	T1 (E1+E7). The name query at 0x802AC0C8 returns the retail string "cFacialAnim" at 0x805DBF4C. The type query at 0x802AC0D4 returns its djb2 hash 0x9672E08D.
 type	-	-	cFacialAnim : cAnimationMarker	inferred	-	-	T3 (E6). The factory at 0x802A8C7C allocates 8 bytes, and the constructor at 0x802A8BC8 installs the table 0x80663148 at offset zero. The only extra word used is the registration field at +0x04. The table uses the existing marker-kind dispatch at +0x5C and its transform query at +0x6C. The deleting destructor uses the inherited cAnimationEvent table. The retained MVP DWARF has no complete definition.
 name	-	-	cFacialAnim::TYPE_ID	inferred	-	-	T3 (E6+E7). Constructor 0x802A8BC8 passes 0x9672E08D to cTunables, and the table type query returns the same hash.

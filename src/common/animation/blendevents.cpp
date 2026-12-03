@@ -304,3 +304,88 @@ const char* cEndSlide::ClassName()
 {
     return "cEndSlide";
 }
+
+// Registers this marker's type with the animation tuning system.
+cSpectacularAnimation::cSpectacularAnimation() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates this marker on the main heap.
+cTunables* cSpectacularAnimation::Create()
+{
+    return new (gMainHeap) cSpectacularAnimation;
+}
+
+// This marker has no tunable settings.
+void cSpectacularAnimation::Register()
+{
+}
+
+// Registers this marker's type with the animation tuning system.
+cSignatureHRToFirstCelebration::cSignatureHRToFirstCelebration() : cAnimationMarker(TYPE_ID)
+{
+}
+
+// Creates this marker on the main heap.
+cTunables* cSignatureHRToFirstCelebration::Create()
+{
+    return new (gMainHeap) cSignatureHRToFirstCelebration;
+}
+
+// This marker has no tunable settings.
+void cSignatureHRToFirstCelebration::Register()
+{
+}
+
+extern const char lbl_805DE728[];
+extern const char lbl_805DE738[];
+extern const char lbl_805DE744[];
+extern const char lbl_805DE750[];
+extern const char lbl_805DE75C[];
+extern const char lbl_805DE768[];
+extern const char lbl_805DE774[];
+extern const char lbl_805DE780[];
+extern const char lbl_805DE788[];
+extern const char lbl_805DE798[];
+extern const char lbl_805DE7A8[];
+extern const char lbl_805DE7B8[];
+
+// Registers this marker's type with the animation tuning system.
+cDirtEvent::cDirtEvent() : cAnimationMarker(TYPE_ID)
+{
+    mLeftButt = false;
+    mRightButt = false;
+    mLeftQuad = false;
+    mRightQuad = false;
+    mLeftShin = false;
+    mRightShin = false;
+    mChest = false;
+    mFrontLeftRip = false;
+    mFrontRightRip = false;
+    mBackLeftRip = false;
+    mBackRightRip = false;
+}
+
+// Creates this marker on the main heap.
+cTunables* cDirtEvent::Create()
+{
+    return new (gMainHeap) cDirtEvent;
+}
+
+// Lets the tuning data select any of the recorded dirt locations.
+void cDirtEvent::Register()
+{
+    BeginGroup(lbl_805DE728);
+    AddBool(lbl_805DE738, &mLeftButt, 0, lbl_805DBD58);
+    AddBool(lbl_805DE744, &mRightButt, 0, lbl_805DBD58);
+    AddBool(lbl_805DE750, &mLeftQuad, 0, lbl_805DBD58);
+    AddBool(lbl_805DE75C, &mRightQuad, 0, lbl_805DBD58);
+    AddBool(lbl_805DE768, &mLeftShin, 0, lbl_805DBD58);
+    AddBool(lbl_805DE774, &mRightShin, 0, lbl_805DBD58);
+    AddBool(lbl_805DE780, &mChest, 0, lbl_805DBD58);
+    AddBool(lbl_805DE788, &mFrontLeftRip, 0, lbl_805DBD58);
+    AddBool(lbl_805DE798, &mFrontRightRip, 0, lbl_805DBD58);
+    AddBool(lbl_805DE7A8, &mBackLeftRip, 0, lbl_805DBD58);
+    AddBool(lbl_805DE7B8, &mBackRightRip, 0, lbl_805DBD58);
+    EndGroup(lbl_805DE728);
+}
