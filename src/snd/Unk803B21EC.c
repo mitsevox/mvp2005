@@ -3,6 +3,18 @@
 #include "snd/cmn/snddrv.h"
 #include "snd/sndmixer.h"
 
+// Queues a new gain for one direct output channel.
+extern "C" void SNDMIX_setdrygain(int voice, int channel, float gain) {
+    lbl_806AA2D4.voices[voice].dryGain[channel] = gain;
+    lbl_806AA2D4.voices[voice].gainChanged = 1;
+}
+
+// Queues a new send gain for one effects channel.
+extern "C" void SNDMIX_setwetgain(int voice, int channel, float gain) {
+    lbl_806AA2D4.voices[voice].wetGain[channel] = gain;
+    lbl_806AA2D4.voices[voice].gainChanged = 1;
+}
+
 // Installs a custom filter in the selected software voice's chain.
 extern "C" void MIX_filteradd(int index, int channel, SNDFILTERDEF *filter) {
     SNDMIXVOICE *voice = &lbl_806AA4B0[index];

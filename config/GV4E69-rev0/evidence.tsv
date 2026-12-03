@@ -15442,7 +15442,7 @@ type	-	-	MIXFXNODE	inferred	-	-	T3 (E6). T3 descriptive projection. Retail 0x803
 name	-	-	SNDMIXVOICE	related	-	-	T2 (E2+E6). refnames/{ge,hp,moh4,nfsmw}.tsv name SNDMIXI_volramp(SNDMIXVOICE *) at 0x803B18C0. The target body receives the same gain and filter record.
 name	-	-	SNDGAINPAIR	related	-	-	T2 (E2+E6). refnames/{ge,nascar,nfsmw}.tsv give the type in the aligned SNDI_equalpower signature at 0x803B3494.
 name	-	-	TIMESTRETCHSTATE	related	-	-	T2 (E2+E6). refnames/{ge,hp,moh4,nfsmw}.tsv give the type in the aligned ratio and initialization signatures at 0x803B31B4 and 0x803B3378.
-field	-	-	SNDMIXVOICE::pad00	inferred	-	-	T3 (E6). The first 0x40 bytes hold other voice fields. This partial declaration starts known filter state at +0x40.
+field	-	-	SNDMIXVOICE::pad00	inferred	-	-	T3 (E6). The byte at +0 remains outside the gain interface. MIX_audioslice tests it at 0x803B2478..0x803B2484 before processing an active voice.
 field	-	-	SNDMIXVOICE::filter	inferred	-	-	T3 (E6). The insertion call at 0x803B275C..0x803B277C takes the address of the link at +0x40.
 field	-	-	SNDMIXVOICE::getFrame	inferred	-	-	T3 (E6). The word at +0x44 is null-checked at 0x803B27B0..0x803B27BC and then used as the unpacker frame-query callback.
 field	-	-	SNDMIXVOICE::unpack	inferred	-	-	T3 (E6). At 0x803B27C0 the pointer from +0x48 is the frame-query callback’s argument.
@@ -19484,3 +19484,23 @@ name	-	-	iSPCH_ShortRuleStatus locals	inferred	-	-	T3 (E6). rule is the masked t
 source-form	0x803937E4	0x80393828	Keep each packed rule mode as its own condition	inferred	-	-	T3 (E6). One disjunction shares a true exit and emits 15 instructions rather than 17. A chain of separate cases matches the retail shared status-success exit and final unrestricted case. The conditions stay in their stored mode order.
 name	0x800A872C	-	WriteText__31DatabaseAuxiliaryTailRow16IndexiUiPCci	inferred	-	-	T3 (E6). Native table 0x8064AE28 selects this method at +0x4C with zero receiver adjustment. The native hook returns without writing a text field. The table assigns the established WriteText interface.
 function	0x800A872C	0x800A8730	WriteText__31DatabaseAuxiliaryTailRow16IndexiUiPCci	target	exact	exact	Original comparison-object extent through the terminal return at 0x800A872C.
+name	0x803B22EC	-	SNDMIX_setdrygain	related	-	-	T2 (E2+E6). GoldenEye, NASCAR, HP, MoH and NFSMW name this 0x34-byte routine. Hal::SetVol calls it at 0x803B08C8 with the software voice index, direct output channel and a scaled gain.
+function	0x803B22EC	0x803B2320	SNDMIX_setdrygain	target	exact	exact	The native text starts with the 0x5C stride calculation and ends with the return at 0x803B231C.
+type	0x803B22EC	-	SNDMIX_setdrygain signature	inferred	-	-	T3 (E6). r3 selects a software voice and r4 selects a float slot. The only f1 use is the store at 0x803B230C. The direct setter returns no computed value and Hal::SetVol does not consume one.
+name	0x803B2320	-	SNDMIX_setwetgain	related	-	-	T2 (E2+E6). GoldenEye, NASCAR, HP, MoH and NFSMW name this 0x34-byte routine. The DSP mixer caller at 0x803ADCCC supplies the software voice index, effects channel and scaled send gain.
+function	0x803B2320	0x803B2354	SNDMIX_setwetgain	target	exact	exact	The native text starts with the 0x5C stride calculation and ends with the return at 0x803B2350.
+type	0x803B2320	-	SNDMIX_setwetgain signature	inferred	-	-	T3 (E6). r3 selects a software voice, r4 selects a float entry through its +0x38 pointer and f1 is stored there at 0x803B2340. The setter returns no computed value.
+name	-	-	SNDMIX_setdrygain::voice	inferred	-	-	T3 (E6). 0x803B22EC..0x803B230C applies the 0x5C software voice stride to this index.
+name	-	-	SNDMIX_setdrygain::channel	inferred	-	-	T3 (E6). 0x803B22EC..0x803B230C scales this index by four to select the direct output gain.
+name	-	-	SNDMIX_setdrygain::gain	inferred	-	-	T3 (E6). 0x803B22EC..0x803B230C stores f1 as the next direct output gain.
+name	-	-	SNDMIX_setwetgain::voice	inferred	-	-	T3 (E6). 0x803B2320..0x803B2340 applies the 0x5C software voice stride to this index.
+name	-	-	SNDMIX_setwetgain::channel	inferred	-	-	T3 (E6). 0x803B2320..0x803B2340 scales this index by four to select the effects send gain.
+name	-	-	SNDMIX_setwetgain::gain	inferred	-	-	T3 (E6). 0x803B2320..0x803B2340 stores f1 as the next effects send gain.
+field	-	-	MIXUNPACKREGISTRY::voices	inferred	-	-	T3 (E6). MIX_create stores the allocated base at 0x803B1CD8. The gain setters load the word at registry +0x1DC and apply the 0x5C voice stride. The same address is the retained 0x806AA4B0 pointer read by MIX_getframe.
+field	-	-	MIXUNPACKREGISTRY::pad1E0	inferred	-	-	T3 (E6). The four bytes between the voice pointer and PCM conversion callback hold a separate mixer callback used at 0x803B254C..0x803B255C.
+field	-	-	SNDMIXVOICE::gainChanged	inferred	-	-	T3 (E6). Both gain setters write byte one at +0x01; the audio slice tests that byte at 0x803B2488, updates gain transitions and clears it at 0x803B24A4.
+field	-	-	SNDMIXVOICE::pad02	inferred	-	-	T3 (E6). Space from +0x02 to the direct gain array at +0x1C lies outside the two setters.
+field	-	-	SNDMIXVOICE::dryGain	inferred	-	-	T3 (E6). 0x803B2308..0x803B230C stores a direct-channel float in the embedded +0x1C array, and MIX_audioslice reads it at 0x803B252C..0x803B2538. The +0x34 effects history pointer marks the following member.
+field	-	-	SNDMIXVOICE::pad34	inferred	-	-	T3 (E6). MIX_play accesses the +0x34 pointer separately from the current effects gain pointer.
+field	-	-	SNDMIXVOICE::wetGain	inferred	-	-	T3 (E6). 0x803B233C..0x803B2340 stores through the +0x38 pointer. MIX_audioslice loads the same pointer and reads the effects send gain at 0x803B25AC..0x803B25B4.
+field	-	-	SNDMIXVOICE::pad3C	inferred	-	-	T3 (E6). The +0x3C word is written by MIX_audioslice separately from the effects gain pointer before the +0x40 filter chain.

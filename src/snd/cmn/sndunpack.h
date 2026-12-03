@@ -194,12 +194,16 @@ struct XAUNPACKPFSTATE {
 
 typedef void (*UNPACKINIT)(void *, UNPACKINITPARAMS *);
 
+struct SNDMIXVOICE;
+
 // The three MIXI_initunpack routines populate callback and state-size arrays.
-// Only the registration arrays and the PCM conversion callback are modeled.
+// The same mixer block holds the software voice pointer and PCM conversion callback.
 struct MIXUNPACKREGISTRY {
     UNPACKINIT unpackInit[18];
     int unpackStateSize[18];
-    char pad90[0x154]; // Mixer fields unused by the PCM unpacker.
+    char pad90[0x14C]; // Mixer fields outside the registration arrays modeled above.
+    SNDMIXVOICE *voices;
+    char pad1E0[4]; // Mixer callback outside the unpacker interface.
     void (*decode16)(int, const short *, float *);
 };
 
