@@ -115,3 +115,67 @@ void cFacialAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float
 {
     fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
 }
+
+extern const char lbl_805DE83C[];
+extern const char lbl_805DBC10[];
+extern unsigned int lbl_8068D5C8;
+extern unsigned int lbl_8068D5CC;
+
+// Registers the hat marker with the normal notification selected initially.
+cHatAnim::cHatAnim() : cAnimationMarker(TYPE_ID), mLaunchHat(false)
+{
+}
+
+// Creates the hat marker on the main heap.
+cTunables* cHatAnim::Create()
+{
+    return new (gMainHeap) cHatAnim;
+}
+
+// Exposes whether the marker sends the launch notification.
+void cHatAnim::Register()
+{
+    AddBool(lbl_805DE83C, &mLaunchHat, lbl_805DBC10, lbl_805DBD58);
+}
+
+// Sends the chosen notification with twice the whole-unit duration.
+void cHatAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
+{
+    if (!mLaunchHat)
+        fn_8037893C(target, MARKER_KIND, this, (int)duration * 2, listener);
+    else
+        fn_8037893C(target, LAUNCH_MARKER_KIND, this, (int)duration * 2, listener);
+}
+
+// Starts with no selected hand animation.
+cHandAnim::cHandAnim() : cAnimationMarker(TYPE_ID), mAnimState(0)
+{
+}
+
+// Creates the hand marker on the main heap.
+cTunables* cHandAnim::Create()
+{
+    return new (gMainHeap) cHandAnim;
+}
+
+// Exposes the hand state supplied to the event listeners.
+void cHandAnim::Register()
+{
+    AddHash("AnimState", &mAnimState);
+}
+
+// Supplies the fallback state for an empty setting and clears the two reserved choices.
+void cHandAnim::Slot8()
+{
+    if (mAnimState == 0) {
+        mAnimState = DEFAULT_ANIMATION;
+    } else if (mAnimState == lbl_8068D5C8 || mAnimState == lbl_8068D5CC) {
+        mAnimState = 0;
+    }
+}
+
+// Sends the hand animation state to the event listeners.
+void cHandAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
+}

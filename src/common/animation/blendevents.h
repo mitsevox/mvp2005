@@ -159,4 +159,47 @@ private:
     unsigned int mAnimState;
 };
 
+// Selects which hat notification playback sends.
+class cHatAnim : public cAnimationMarker {
+public:
+    cHatAnim();
+    // Uses the shared animation-event cleanup.
+    virtual ~cHatAnim() {}
+    // Identifies this tuning record by name.
+    virtual const char* GetName() { return "cHatAnim"; }
+    // Identifies this tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Identifies the normal hat notification.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0x6A26B94A, MARKER_KIND = 19, LAUNCH_MARKER_KIND = 20 };
+    bool mLaunchHat;
+};
+
+// Selects the hand animation state supplied to playback.
+class cHandAnim : public cAnimationMarker {
+public:
+    cHandAnim();
+    // Uses the shared animation-event cleanup.
+    virtual ~cHandAnim() {}
+    // Identifies this tuning record by name.
+    virtual const char* GetName() { return "cHandAnim"; }
+    // Identifies this tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual void Slot8();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Selects the hand animation notification.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0xA35FB088, MARKER_KIND = 21, DEFAULT_ANIMATION = 0x5798D3FB };
+    unsigned int mAnimState;
+};
+
 #endif

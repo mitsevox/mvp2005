@@ -451,6 +451,7 @@ symbol	SetUnk84__13cGoalMovementf	0x8028F5F4
 symbol	HasUnkNodeKind__13cGoalMovement	0x8028F848
 symbol	SetUnk60__19cUserPickupBallGoali	0x8029B6F0
 symbol	IsUnkCCZero__19cUserPickupBallGoal	0x8029D7C4
+symbol	Slot8__9cHandAnim	0x802A8D24
 symbol	SceneSlot4__10cAnimActor	0x802AB810
 symbol	SceneSlot5__10cAnimActor	0x802AB818
 symbol	ChooserSlot13__7cRandomP7cChoiceP14cChooseContext	0x802AC850
