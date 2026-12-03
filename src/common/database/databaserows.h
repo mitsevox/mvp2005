@@ -72,4 +72,18 @@ struct DatabaseCompactRows {
     }
 };
 
+// In progress. Keyed access advances by 0x1E0 bytes per indexed row.
+struct DatabaseIndexedRow {
+    unsigned int* mWords;
+    char mUnknown004[0x1DC]; // Counts and lists used by the retained row operations.
+};
+
+// In progress. The retained lookup uses the hash pointer at +0x04.
+struct DatabaseIndexedRowStore {
+    char mUnknown000[0x10]; // Store metadata before the row array.
+    DatabaseIndexedRow* mRows;
+
+    DatabaseIndexedRow* GetRow(unsigned int key) const;
+};
+
 #endif
