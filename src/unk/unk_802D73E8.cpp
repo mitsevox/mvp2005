@@ -41,12 +41,12 @@ cControllerSystem::~cControllerSystem() {
 
 // Advances the registered devices without new hardware input.
 void AdvanceControllerSamplesWithoutInput() {
-    lbl_8061EDF8->AdvanceDeviceSamples();
+    lbl_8061EDF8->AdvanceSamplesWithoutInput();
 }
 
 // Clears device samples and resets the controller update count.
 void ClearControllerSamples() {
-    lbl_8061EDF8->ClearDeviceSamples(-1, -1);
+    lbl_8061EDF8->ClearSamples(-1, -1);
     lbl_8061EE1C = 0;
 }
 
@@ -514,4 +514,14 @@ bool IsPadAngleWithinEighthTurn(float from, float to)
 {
     float difference = WrapPadAngleDifference(to, from);
     return fabsf(difference) < M_PI / 4.0f;
+}
+
+// The owning controller system shuts its devices down before destroying the manager.
+cPadInputManager::~cPadInputManager()
+{
+}
+
+// The base manager has no work in this optional hook.
+void cPadInputManager::Slot4()
+{
 }
