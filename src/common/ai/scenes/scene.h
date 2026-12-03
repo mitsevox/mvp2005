@@ -72,18 +72,19 @@ struct cSceneBattingOrder {
 struct cRosterPitcherEntry;
 struct cRosterBatterEntry;
 
-// The team roster's two database collections. In progress: the database owns their entries.
+// Storage prefixes for the two team roster collections owned by the database.
+// In progress: the native polymorphic base and entry definitions remain unmodeled.
 struct cRosterPitcherRecords {
     char mPad0[0x1C];              // 0x00 unmodeled collection state
     unsigned int mCount;          // 0x1C number of entries
-    const void* mDispatchTable;   // 0x20 database dispatch table
+    char mPad20[4];              // 0x20 native database vtable slot
     cRosterPitcherEntry* mEntries; // 0x24 stored pitcher entries
 };
 
 struct cRosterBatterRecords {
     char mPad0[0x1C];              // 0x00 unmodeled collection state
     unsigned int mCount;          // 0x1C number of entries
-    const void* mDispatchTable;   // 0x20 database dispatch table
+    char mPad20[4];              // 0x20 native database vtable slot
     cRosterBatterEntry* mEntries;  // 0x24 stored batter entries
 };
 
