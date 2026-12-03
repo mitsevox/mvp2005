@@ -214,7 +214,7 @@ int cScriptCommandContext::GetTrackActorSelector(int track)
 }
 
 // Registers a bank for playback and remembers the name when there is a free slot.
-void cScriptCommandContext::QueueAnimationBank(const char* name)
+void cScriptCommandContext::QueueAnimationBank(char* name)
 {
     for (int bank = 0; bank < 4; ++bank) {
         if (!strlen(mAnimationBanks[bank])) {

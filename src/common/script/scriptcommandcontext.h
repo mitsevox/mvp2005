@@ -82,7 +82,7 @@ public:
     void ReleaseTrackActors(int track);
     void RestartTrackStep(int track);
     void AdvanceTrackStep(int track);
-    void QueueAnimationBank(const char* name);
+    void QueueAnimationBank(char* name);
     void ClearAnimationBanks();
     cPlayer* GetTrackPlayer(int track);
     int GetTrackActorSelector(int track);
