@@ -954,6 +954,17 @@ const char* cConduit::GetTypeName()
     return lbl_80605A24;
 }
 
+// Starts with no transition markers and zero blend timing.
+cTransition::cTransition() : cTunables(lbl_80695964)
+{
+    mBlendDuration = lbl_80605BFC;
+    mFromEvent = 0;
+    mToOffset = lbl_80605BFC;
+    mBlendFunction = 0;
+    mBlendStart = 0;
+    mToEvent = 0;
+}
+
 // Exposes the fields the tuning registry can load.
 void cTransition::Register()
 {
