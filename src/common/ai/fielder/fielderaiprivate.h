@@ -322,6 +322,9 @@ public:
 // Fielding state reset before pitching and after a lead command. In progress: the two reset
 // floats and the word paired with them have unresolved roles.
 struct FieldingState {
+    bool HasCoverageOverrideTimeElapsed();
+    bool HasBaseCoverageTimeElapsed();
+
     cFielderAIPrivate* mOwner;   // 0x00 assigned by the fielding AI constructor
     int mUnk4;                    // 0x04 cleared before the windup
     int mUnk8;                    // 0x08 cleared when the slot is inactive
@@ -334,6 +337,7 @@ struct FieldingState {
 struct cFielderAIUnkC4 {
     cFielderAIUnkC4(cScene* scene);
     void Reset(cScene* scene);
+    void ClearReleasedBaseControl();
 
     cScene* mScene;              // 0x00 the scene that owns the defensive controller
     int mUnk4;                   // 0x04 word cleared on reset
@@ -380,6 +384,8 @@ public:
     bool IsFieldingControl190Active();
     bool IsTaskCategory17Through22(int category);
     bool ClearFielderBaseAssignment(int slot);
+    bool ClearBothBaseAssignments(int slot);
+    void GetFielderPrediction(int slot, COORD3* position, float* time);
     bool FirstTaskUsesSelectedCatchPoint(int slot);
     cPlayer* GetBallHolderOrThrowTarget(cBallActor* ball);
     void Unk801EA03C(cPlayer* runner, cPlayer* fielder, int reason);
@@ -435,6 +441,7 @@ public:
 
 private:
     friend class cFielderAI;
+    friend struct FieldingState;
 
     // The scene constructor stays private while the remaining virtual bases are unresolved.
     cFielderAIPrivate(cScene* scene);
