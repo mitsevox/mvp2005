@@ -7,7 +7,7 @@ extern "C" void IndexedRowClearTailWords(DatabaseIndexedRow* row)
     MEM_clear(row->mTailWords, sizeof(row->mTailWords));
 }
 
-// Returns the first backing word's index, or minus one on a miss.
+// Returns the first matching backing word's index, or minus one on a miss.
 extern "C" int IndexedRowFindBackingWord(const DatabaseIndexedRow* row, unsigned int word)
 {
     int result = -1;
