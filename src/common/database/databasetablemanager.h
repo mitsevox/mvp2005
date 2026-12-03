@@ -467,12 +467,14 @@ public:
     unsigned int GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const;
     unsigned char GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const;
     unsigned int GetIndexedRowCurrentWord(unsigned int key) const;
+    unsigned char GetIndexedRowCurrentSequenceIndex(unsigned int key) const;
     void AppendIndexedRowSequenceWord(unsigned int key, unsigned int word);
     void SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position);
     void AdvanceIndexedRowSequence(unsigned int key);
     void SelectIndexedRowSequenceWord(unsigned int key, unsigned int word);
     int FindIndexedRowSequenceWord(unsigned int key, unsigned int word, int* position) const;
     bool HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const;
+    void AppendIndexedRowFirstListWord(unsigned int key, unsigned int word);
     int FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const;
     int HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const;
     int FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const;

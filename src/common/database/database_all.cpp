@@ -5150,6 +5150,7 @@ void cDatabaseTableManager::ClearCompactRows()
 
 extern "C" {
 int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
+int fn_8053B6CC(const DatabaseIndexedRow* row, unsigned int word);
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 void fn_8053CC1C(DatabaseIndexedRow* row);
@@ -5261,6 +5262,14 @@ unsigned int cDatabaseTableManager::GetIndexedRowCurrentWord(unsigned int key) c
     return fn_8053CAE0(mIndexedRows->GetRow(key));
 }
 
+// Reads the backing index at the current cursor, including the unused-slot marker.
+unsigned char cDatabaseTableManager::GetIndexedRowCurrentSequenceIndex(unsigned int key) const
+{
+    const DatabaseIndexedRowStore* rows = mIndexedRows;
+    int index = fn_805A19C8(rows, key);
+    return rows->mRows[index].mSequenceIndexes[rows->mRows[index].mSequencePosition];
+}
+
 // Appends a word's index to the first unused sequence slot.
 void cDatabaseTableManager::AppendIndexedRowSequenceWord(unsigned int key, unsigned int word)
 {
@@ -5299,6 +5308,18 @@ int cDatabaseTableManager::FindIndexedRowSequenceWord(unsigned int key, unsigned
 bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const
 {
     return fn_8053CC28(mIndexedRows->GetRow(key), word) != -1;
+}
+
+// Adds the backing-word index to the first list if there is room.
+void cDatabaseTableManager::AppendIndexedRowFirstListWord(unsigned int key, unsigned int word)
+{
+    DatabaseIndexedRow& row = *mIndexedRows->GetRow(key);
+    unsigned char wordIndex = static_cast<unsigned char>(fn_8053B6CC(&row, word));
+    DatabaseIndexedWordList& list = row.mLists[0];
+    if (list.mCount < list.mCapacity) {
+        list.mIndexes[list.mCount] = wordIndex;
+        ++list.mCount;
+    }
 }
 
 // Finds a word and its position in the first indexed list.
