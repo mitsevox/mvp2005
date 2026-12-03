@@ -65,8 +65,8 @@ struct cNodeListEntry {
     cNodeListEntry* mPrevious;
 };
 
-// A list of active animation clients backed by a pool of reusable nodes. cActorModel and two
-// other animation classes hold a list. In progress: construction and growth are still in assembly.
+// A list of active objects backed by a pool of reusable nodes. cActorModel stores model parts,
+// and animation lists store clients. In progress: growth is still in assembly.
 class cNodeList {
 public:
     cNodeList(int capacity, int growth);

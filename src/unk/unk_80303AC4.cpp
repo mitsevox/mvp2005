@@ -98,7 +98,7 @@ extern "C" int AllocateRenderModelSlots(RenderModelCollection* collection, int c
     if (collection->mSlots)
         return 0;
     collection->mSlotCount = count;
-    collection->mSlots = new (static_cast<cMemHeap*>(0)) RenderModelSlot[count];
+    collection->mSlots = new ((cMemHeap*)0) RenderModelSlot[count];
     for (int i = 0; i < count; ++i) {
         collection->mSlots[i].mUnk1C = 0;
         collection->mSlots[i].mUnk20 = 0;
@@ -111,7 +111,7 @@ extern "C" int AllocateRenderIndexList(RenderModelCollection* collection, int li
 {
     collection->mIndexLists[listIndex].mCapacity = capacity;
     collection->mIndexLists[listIndex].mCount = 0;
-    collection->mIndexLists[listIndex].mIndices = new (static_cast<cMemHeap*>(0)) int[capacity];
+    collection->mIndexLists[listIndex].mIndices = new ((cMemHeap*)0) int[capacity];
     return 1;
 }
 
