@@ -3523,6 +3523,44 @@ void DatabaseExtendedPackedRowIndex::WriteInt(int field, unsigned int row, int v
     }
 }
 
+// Uses the last stored index for the -1 sentinel or a request above it.
+int DatabaseCountedRecords::ResolveIndex(int index) const
+{
+    if (index == -1 || index > mLastIndex)
+        index = mLastIndex;
+    return index;
+}
+
+// Reads the second identifier from the selected record.
+int DatabaseCountedRecords::GetSecondId(int index) const
+{
+    return mRecords[ResolveIndex(index)].mSecondId;
+}
+
+// Reads the first identifier from the selected record.
+int DatabaseCountedRecords::GetFirstId(int index) const
+{
+    return mRecords[ResolveIndex(index)].mFirstId;
+}
+
+// Reads the selected record’s three-bit code.
+unsigned int DatabaseCountedRecords::GetThreeBitCode(int index) const
+{
+    return mRecords[ResolveIndex(index)].mThreeBitCode;
+}
+
+// Reads the selected record’s four-bit code.
+unsigned int DatabaseCountedRecords::GetFourBitCode(int index) const
+{
+    return mRecords[ResolveIndex(index)].mFourBitCode;
+}
+
+// Copies the selected record’s coordinate into the caller’s result.
+COORD2 DatabaseCountedRecords::GetCoordinates(int index) const
+{
+    return mRecords[ResolveIndex(index)].mCoordinates;
+}
+
 // Copies the six record words and the byte array, leaving the word at +0x18 alone.
 DatabaseRecordBuffer& DatabaseRecordBuffer::CopyFrom(const DatabaseRecordBuffer& other)
 {

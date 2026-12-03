@@ -1,6 +1,8 @@
 #ifndef DATABASE_ROWS_H
 #define DATABASE_ROWS_H
 
+#include "realcore/realmath.h"
+
 // In progress. The table accessors establish the record stride.
 struct DatabaseStoredRow {
     char mUnknown00[0x38];  // Fields before the stored flags remain unresolved.
@@ -70,6 +72,33 @@ struct DatabaseCompactRows {
             return mRows + index;
         return 0;
     }
+};
+
+// The record array stores two identifiers, a coordinate and packed flags.
+struct DatabaseCountedRecord {
+    int mFirstId;
+    int mSecondId;
+    COORD2 mCoordinates;
+    unsigned int mHighFlag : 1;
+    unsigned int mFourBitCode : 4;
+    unsigned int mThreeBitCode : 3;
+    unsigned int mUnknownFlagBits : 24; // Remaining flags are unmodeled.
+};
+
+// In progress. This view exposes the last index and the owned record array.
+class DatabaseCountedRecords {
+public:
+    int ResolveIndex(int index) const;
+    int GetSecondId(int index) const;
+    int GetFirstId(int index) const;
+    unsigned int GetThreeBitCode(int index) const;
+    unsigned int GetFourBitCode(int index) const;
+    COORD2 GetCoordinates(int index) const;
+private:
+    char mUnknown00[8]; // The active count at +4 is separate from the last index.
+    int mLastIndex;
+    char mUnknown0C[0xF50]; // Other owner storage is unmodeled.
+    DatabaseCountedRecord* mRecords;
 };
 
 // In progress. Keyed access advances by 0x1E0 bytes per indexed row.
