@@ -9,6 +9,7 @@
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/team/defstrategymgr.h"
+#include "common/ai/team/defsubstitutionmgr.h"
 #include "common/ai/team/offstrategymgr.h"
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/animationevent.h"
@@ -21,9 +22,11 @@ extern "C" void fn_801BB800(cUmpireAI* umpire, int event, cBallActor* ball, cPla
 extern "C" void fn_801C277C(cBatterAI* batter, const COORD3& position);
 extern "C" void fn_801C2A40(cBatterAI* batter);
 extern "C" void fn_801C2C64(cBatterAI* batter);
+extern "C" void fn_801C2F28(cBatterAI* batter, cPlayer* runner, cPlayer* fielder, int reason);
 extern "C" void fn_80258250(cRunnerAI* runner, int code);
 extern "C" void fn_80258390(cRunnerAI* runner);
 extern "C" void fn_80258444(cRunnerAI* runner);
+extern "C" void fn_803295F0();
 
 // Resets the pending play state and clears the field's bullpen pair during regular play.
 void cAIManager::ResetPlayEvents()
@@ -111,6 +114,15 @@ void cAIManager::OnBallPutInPlay()
     fn_801C2C64(mUnk3A4);
 }
 
+// Keeps the fielding, running, batting and offensive strategy in step when a runner is removed.
+void cAIManager::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
+{
+    mFielderAI->OnRunnerRemoved(runner, fielder, reason);
+    mRunnerAI->RemoveRunner(runner, fielder, reason);
+    fn_801C2F28(mUnk3A4, runner, fielder, reason);
+    mOffStrategy->OnRunnerRemoved(runner, fielder, reason);
+}
+
 // Gives the umpire the ball event and the player involved in it.
 void cAIManager::OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail)
 {
@@ -121,6 +133,16 @@ void cAIManager::OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, i
 void cAIManager::OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner)
 {
     mFielderAI->OnRunnerPlayEvent(event, player, runner);
+}
+
+// Updates pitcher tracking and clears runner assignments when the roster is refreshed.
+void cAIManager::RefreshRosterAssignments()
+{
+    if (mScene->mMode == 0)
+        mDefSubstitution->NotifyRosterPitchers();
+    mRunnerAI->ClearAssignments();
+    mBullpenAI->AdvancePitcherCounters();
+    fn_803295F0();
 }
 
 // Returns how many pitchers are assigned to warm up for the selected side.

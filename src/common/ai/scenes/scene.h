@@ -27,6 +27,7 @@ class cRandomGenerator;
 class cScene;
 class cBullpenAI;
 class cDefStrategyMgr;
+class cDefSubstitutionMgr;
 class cOffStrategyMgr;
 class cPlayer;
 class cPitcherAI;
@@ -155,8 +156,10 @@ public:
     void EndPlay(int code);
     void StartBatterRunning();
     void OnBallPutInPlay();
+    void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail);
     void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
+    void RefreshRosterAssignments();
     void ResetFieldingAndPitchCountdown();
     int GetWindupEvent();
     int GetBatterRunning();
@@ -189,7 +192,8 @@ public:
     cUmpireAI* mUmpireAI;       // 0x3BC the umpire AI built by the manager's constructor
     cOffStrategyMgr* mOffStrategy; // 0x3C0 the batting team's strategy
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
-    char mPad3C8[0x48];         // 0x3C8 remaining layout through +0x40F unknown
+    cDefSubstitutionMgr* mDefSubstitution; // 0x3C8 the defensive roster manager
+    char mPad3CC[0x44];         // 0x3CC remaining layout through +0x40F unknown
     int mUnk410;                // 0x410 set when play ends with code zero
     int mBatterRunning;         // 0x414 set when the runner AI starts the batter running
     int mUnk418;                // 0x418 set when the pitcher's +0x18 flag is cleared
