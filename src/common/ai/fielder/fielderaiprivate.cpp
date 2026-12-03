@@ -9,6 +9,11 @@
 #include "common/ai/player/player.h"
 #include "common/animation/sceneobject.h"
 
+extern "C" int fn_8006BDCC(cSceneUnk6F8* setup);
+extern "C" void fn_801DE7FC(cFielderAIPrivate* fielder);
+extern "C" void fn_801EA390(cFielderAIPrivate* fielder, cPlayer* runner, int mode);
+extern "C" void fn_801F0194(cFielderAIPrivate* fielder, int slot, int option);
+
 // Restarts the catcher's active runner-watch transition before selecting live-play mode 7.
 void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
 {
@@ -166,6 +171,27 @@ void cFielderAIPrivate::UpdateRunnerChecksForTransition()
     Unk801F5E18();
     Unk801F5EF0();
     mLivePlay->mUnk44 = 1;
+}
+
+// Moves fielding into the cleared-play state and updates the runner checks for the transition.
+void cFielderAIPrivate::ClearPlay()
+{
+    mMode = 8;
+    UpdateRunnerChecksForTransition();
+    if (fn_8006BDCC(mLivePlay->mScene->mUnk6F8) == 1)
+        fn_801DE7FC(this);
+}
+
+// Passes the runner and event mode to the live-play runner state.
+void cFielderAIPrivate::SetRunnerEvent(cPlayer* runner, int mode)
+{
+    fn_801EA390(this, runner, mode);
+}
+
+// Rechecks a fielder's assignments after a live-play change.
+void cFielderAIPrivate::RefreshFielderAssignments(int slot, int option)
+{
+    fn_801F0194(this, slot, option);
 }
 
 // Updates the runner checks on the manager's player event.
@@ -824,6 +850,15 @@ bool cFielderAIPrivate::HasActiveSecondaryFielderSlot(int slot)
 void cLivePlayAI::SetFielderAI(cFielderAIPrivate* ai)
 {
     mFielderAI = ai;
+}
+
+// Stores the defensive input and checks whether it crosses the fielding threshold.
+bool cFielderAIPrivate::IsFieldingControl189Active()
+{
+    int controller = mLivePlay->mScene->GetControllerSlot(4);
+    float input = fn_802D7E2C(controller, 189);
+    SetControlInput(input);
+    return input > 0.2f;
 }
 
 // Whether control 190 is active on the defending side's controller.

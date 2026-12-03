@@ -392,8 +392,6 @@ void cSceneReplay::NextCamera()
     } while (!found);
 }
 
-extern "C" float fn_802D7E2C(int controller, int control);
-
 // The camera control cycles through replay views. Only view zero reads manual movement.
 void cSceneReplay::UpdateCameraControls(int controller)
 {

@@ -3,6 +3,11 @@
 #include "common/ai/fielder/liveplayenum.h"
 
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/player/player.h"
+#include "common/ai/runner/runnerai.h"
+
+extern "C" void fn_80205A5C(FielderPlaySelection* selection, int mode);
+extern "C" int fn_80254BEC(cPlayerPart58C& runner);
 
 // The highest-numbered runner slot with an eligible player, or -1 when there is none.
 int FielderPlaySelection::FindLastEligibleRunnerSlot()
@@ -34,4 +39,72 @@ int FielderPlaySelection::ChooseMode3Action()
 
     const int choices[4] = {1, 60, 61, 62};
     return choices[base];
+}
+
+// Uses the shared play evaluation for a half-inning with no outs.
+void FielderPlaySelection::EvaluateNoOutsPlay(int mode)
+{
+    fn_80205A5C(this, mode);
+}
+
+// Stops at the first qualifying runner, starting with the lead runner.
+bool FielderPlaySelection::HasRunnerForTest(int mode)
+{
+    cRunnerAI* runners = mPlay->mScene->mUnk700->mRunnerAI;
+    bool result = false;
+    for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
+        if (MatchesRunnerTest(mode, runner) == 1) {
+            result = true;
+            break;
+        }
+    }
+    return result;
+}
+
+// Counts runners that satisfy the requested play test.
+int FielderPlaySelection::CountRunnersForTest(int mode)
+{
+    cRunnerAI* runners = mPlay->mScene->mUnk700->mRunnerAI;
+    int count = 0;
+    for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
+        if (MatchesRunnerTest(mode, runner) == 1)
+            ++count;
+    }
+    return count;
+}
+
+// Selects the runner check that applies to the current play evaluation.
+int FielderPlaySelection::MatchesRunnerTest(int mode, cPlayer* player)
+{
+    switch (mode) {
+    case 0:
+        return player->Unk80254984();
+    case 1: {
+        bool qualifies = false;
+        if (player->Unk80254984() == 1 && player->mSlot != 9)
+            qualifies = true;
+        return qualifies;
+    }
+    case 2:
+        return player->CanTrackBase();
+    case 3:
+        return player->Unk80254B60();
+    case 4:
+        return fn_80254BEC(*player);
+    }
+    return 0;
+}
+
+// Finds the first runner eligible for tracking without a base command.
+cPlayer* FielderPlaySelection::FindLeadingRunnerWithoutBaseCommand()
+{
+    cRunnerAI* runners = mPlay->mScene->mUnk700->mRunnerAI;
+    cPlayer* result = 0;
+    for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
+        if (runner->Unk80254B60() == 1) {
+            result = runner;
+            break;
+        }
+    }
+    return result;
 }

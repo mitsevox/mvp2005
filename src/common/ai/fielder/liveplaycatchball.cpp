@@ -3,6 +3,43 @@
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/physics/ball.h"
 
+extern "C" float fn_801F2668(cFielderAIPrivate* fielder, cPlayer** player, COORD3* position, int option);
+
+// Estimates when a fielder can control the ball and reports the corresponding field position.
+float cFielderAIPrivate::EstimateBallControlTime(COORD3* position)
+{
+    cPlayer* player;
+    return fn_801F2668(this, &player, position, -1);
+}
+
+// Whether the active task takes precedence when the AI considers another assignment.
+bool FielderTask::HasPriorityAssignment()
+{
+    if (mUseSelectedCatchPoint == 1)
+        return true;
+    switch (mCode) {
+    case 2:
+    case 4:
+    case 6:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 13:
+    case 16:
+    case 18:
+    case 24:
+    case 25:
+    case 26:
+    case 28:
+    case 32:
+    case 35:
+    case 36:
+        return true;
+    }
+    return false;
+}
+
 // The ball is already held or the selected fielder's catch time is less than one second away.
 bool cLivePlayAI::IsBallHeldOrCatchImminent()
 {

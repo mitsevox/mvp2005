@@ -7,7 +7,6 @@
 
 extern "C" COORD3 fn_801F2FE0(cFielderAIPrivate* fielder, cBallActor* ball, cPlayer* player,
                               int job, int team, int context);
-extern "C" float fn_801F263C(cFielderAIPrivate* fielder, COORD3* position);
 extern "C" void fn_80222084(cFielderAIPrivate* fielder, COORD3* position, float* time, int option);
 extern "C" bool fn_801F316C(cFielderAIPrivate* fielder);
 
@@ -138,7 +137,7 @@ void cFielderAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 // Prepares defensive assignments in mode 8.
 void cFielderAI::Unk801DBD14()
 {
-    mPrivate->Unk801DDE90();
+    mPrivate->ClearPlay();
 }
 
 // Restores the flag associated with recent fielder slots.
@@ -252,7 +251,7 @@ COORD3 cFielderAI::GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job
 // Gives the runner AI the expected time and position for control of the ball.
 float cFielderAI::EstimateBallControlTime(COORD3* position)
 {
-    return fn_801F263C(mPrivate, position);
+    return mPrivate->EstimateBallControlTime(position);
 }
 
 // Sends the predicted play position and time to the runner's race calculation.

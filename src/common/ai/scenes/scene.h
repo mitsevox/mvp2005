@@ -44,6 +44,7 @@ struct cSceneUnk54C {
 
 // Whether the assigned controller's enabled control is nonzero.
 int IsControllerControlActive(int slot, int control);
+extern "C" float fn_802D7E2C(int controller, int control);
 
 // What the AI manager's +0x3B8 points to. In progress: its type and layout are unknown.
 class cSceneUnk3B8 {
