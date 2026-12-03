@@ -32,6 +32,272 @@ int cDatabaseIndex::FindIndexOrDefault(unsigned int key) const
     return index;
 }
 
+extern "C" {
+unsigned int fn_80090A90(const DatabaseTableDescriptor* table, int value, int payload);
+unsigned int fn_800956B8(const DatabaseTableDescriptor* table, int value, int payload);
+float fn_8007189C(cDatabaseIndex* index, int field, unsigned int row);
+}
+
+// Finds the auxiliary key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindAuxiliaryKeyBySecondValue(int value) const
+{
+    return fn_800956B8(&mAuxiliaryTable, value, 1);
+}
+
+// Finds the auxiliary key with the given first payload value, or zero.
+unsigned int cDatabaseTableManager::FindAuxiliaryKeyByFirstValue(int value) const
+{
+    return fn_800956B8(&mAuxiliaryTable, value, 0);
+}
+
+// Finds the extended key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindExtendedKeyBySecondValue(int value) const
+{
+    return fn_80090A90(&mExtendedTable, value, 1);
+}
+
+// Finds the lookup key with the given first payload value, or zero.
+unsigned int cDatabaseTableManager::FindLookupKeyByFirstValue(int value) const
+{
+    return fn_80090A90(&mKeyLookupTable, value, 0);
+}
+
+// Finds the lookup key with the given second payload value, or zero.
+unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
+{
+    return fn_80090A90(&mKeyLookupTable, value, 1);
+}
+
+// Tests whether the descriptor's hash table contains the key.
+bool DatabaseTableDescriptor::HasKey(unsigned int key) const
+{
+    int index;
+    if (fn_800A883C(this)->Find(index, key))
+        return true;
+    return false;
+}
+
+// Returns the first value for the key, or -1 when the key is missing.
+int DatabaseTableDescriptor::FindFirstValue(unsigned int key) const
+{
+    int first, second;
+    fn_800A883C(this)->FindValues(first, second, key);
+    return first;
+}
+
+// Reads the normalized auxiliary field for a key, using the fallback row on a miss.
+float cDatabaseTableManager::GetAuxiliaryNormalizedFieldByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+}
+
+// Reads the normalized auxiliary field at an existing row index.
+float cDatabaseTableManager::GetAuxiliaryNormalizedFieldByRow(int field, unsigned int row) const
+{
+    return fn_8007189C(mAuxiliaryTable.mIndex, field, row);
+}
+
+// Returns the auxiliary field's maximum.
+int cDatabaseTableManager::GetAuxiliaryFieldMaximum(int field) const
+{
+    return mAuxiliaryTable.mIndex->GetFieldMaximum(field);
+}
+
+// Returns the auxiliary field's minimum.
+int cDatabaseTableManager::GetAuxiliaryFieldMinimum(int field) const
+{
+    return mAuxiliaryTable.mIndex->GetFieldMinimum(field);
+}
+
+// Reads the normalized extended field for a key, using the fallback row on a miss.
+float cDatabaseTableManager::GetExtendedNormalizedFieldByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mExtendedTable.mIndex;
+    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+}
+
+// Reads the normalized extended field at an existing row index.
+float cDatabaseTableManager::GetExtendedNormalizedFieldByRow(int field, unsigned int row) const
+{
+    return fn_8007189C(mExtendedTable.mIndex, field, row);
+}
+
+// Returns the extended field's maximum.
+int cDatabaseTableManager::GetExtendedFieldMaximum(int field) const
+{
+    return mExtendedTable.mIndex->GetFieldMaximum(field);
+}
+
+// Returns the extended field's minimum.
+int cDatabaseTableManager::GetExtendedFieldMinimum(int field) const
+{
+    return mExtendedTable.mIndex->GetFieldMinimum(field);
+}
+
+// Reads the auxiliary int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadAuxiliaryIntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the auxiliary text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadAuxiliaryTextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the auxiliary int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteAuxiliaryIntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Reads the auxiliary float field for the key, using its fallback on a miss.
+float cDatabaseTableManager::ReadAuxiliaryFloatByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mAuxiliaryTable.mIndex;
+    return index->ReadFloat(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 0 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable0IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable0.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 0 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable0TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable0.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 0 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable0IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable0.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 0 int field for the supplied row.
+void cDatabaseTableManager::WriteTable0IntByRow(int field, unsigned int row, int value)
+{
+    mTable0.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the table 1 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable1IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable1.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 1 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable1TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable1.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 1 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable1IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable1.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 1 int field for the supplied row.
+void cDatabaseTableManager::WriteTable1IntByRow(int field, unsigned int row, int value)
+{
+    mTable1.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the table 2 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable2IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable2.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 2 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable2TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable2.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 2 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable2IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable2.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 2 int field for the supplied row.
+void cDatabaseTableManager::WriteTable2IntByRow(int field, unsigned int row, int value)
+{
+    mTable2.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the table 3 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable3IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable3.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 3 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable3TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable3.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 3 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable3IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable3.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 3 int field for the supplied row.
+void cDatabaseTableManager::WriteTable3IntByRow(int field, unsigned int row, int value)
+{
+    mTable3.mIndex->WriteInt(field, row, value);
+}
+
+// Reads the table 4 int field for the key, using its fallback on a miss.
+int cDatabaseTableManager::ReadTable4IntByKey(int field, unsigned int key) const
+{
+    cDatabaseIndex* index = mTable4.mIndex;
+    return index->ReadInt(field, index->FindIndexOrDefault(key));
+}
+
+// Reads the table 4 text field for the key, using its fallback on a miss.
+char* cDatabaseTableManager::ReadTable4TextByKey(int field, unsigned int key, char* output) const
+{
+    cDatabaseIndex* index = mTable4.mIndex;
+    return index->ReadText(field, index->FindIndexOrDefault(key), output);
+}
+
+// Writes the table 4 int field for the key, using its fallback on a miss.
+void cDatabaseTableManager::WriteTable4IntByKey(int field, unsigned int key, int value)
+{
+    cDatabaseIndex* index = mTable4.mIndex;
+    index->WriteInt(field, index->FindIndexOrDefault(key), value);
+}
+
+// Writes the table 4 int field for the supplied row.
+void cDatabaseTableManager::WriteTable4IntByRow(int field, unsigned int row, int value)
+{
+    mTable4.mIndex->WriteInt(field, row, value);
+}
+
 // Hashes the string assembled by the qualified table-key caller.
 unsigned int HashQualifiedTableKey(const char* text, int length)
 {
@@ -473,4 +739,189 @@ extern "C" void ResetDatabaseTable4StorageRow(DatabaseTableDescriptor* table, un
 extern "C" void ReleaseDatabaseTable4Storage(DatabaseTableDescriptor* table)
 {
     ReleaseDatabaseDescriptorStorage(table);
+}
+
+extern "C" int fn_8059BE14(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059D5E8(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059D910(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059E5D0(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059E684(DatabaseStoredRow* record, int field, int omitThreshold);
+extern "C" int fn_8059E708(const DatabaseStoredRow* record, int field);
+extern "C" int fn_8059F040(const DatabaseStoredRow* record, int field);
+extern "C" int fn_8059F05C(const DatabaseStoredRow* record, int field);
+extern "C" int fn_8059F18C(const DatabaseStoredRow* record, int field);
+extern "C" int fn_8059F64C(const DatabaseStoredRow* record, int field);
+extern "C" unsigned int fn_8059F680(const DatabaseStoredRow* record, int field);
+extern "C" unsigned int fn_8059FA44(const DatabaseStoredRow* record, int field);
+extern "C" unsigned int fn_8059FADC(const DatabaseStoredRow* record, int field);
+extern "C" unsigned int fn_8059FCC4(const DatabaseStoredRow* record);
+extern "C" unsigned int fn_8059FD1C(const DatabaseStoredRow* record);
+extern "C" unsigned int fn_8059FD74(const DatabaseStoredRow* record);
+extern "C" unsigned int fn_8059FDCC(const DatabaseStoredRow* record);
+extern "C" unsigned int fn_8059B6AC(const DatabaseStoredRow* record, int section);
+extern "C" unsigned int fn_8059B3D4(const DatabaseStoredRow* record, int section, int index);
+extern "C" unsigned int fn_8059B47C(const DatabaseStoredRow* record, int section, int index);
+extern "C" void fn_8059FE24(DatabaseStoredRow* record, unsigned int bit);
+extern "C" int fn_8059FE48(const DatabaseStoredRow* record, unsigned int bit);
+
+// Sets a flag in the first packed group when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowPrimaryFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059BE14(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Sets a flag in the second packed group when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowSecondaryFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059D5E8(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Sets a flag in the extended group when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowExtendedFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059D910(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Sets a flag in the tail group when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowTailFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059E5D0(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Sets the auxiliary flag when its threshold condition permits it.
+int cDatabaseTableManager::TrySetRowAuxiliaryFlag(unsigned int row, int field, int omitThreshold)
+{
+    return fn_8059E684(mRows->GetRow(row), field, omitThreshold);
+}
+
+// Reads the selected flag from the first packed group.
+int cDatabaseTableManager::GetRowPrimaryFlag(unsigned int row, int field) const
+{
+    return fn_8059E708(mRows->GetRow(row), field);
+}
+
+// Reads the single status flag selected by field zero.
+int cDatabaseTableManager::GetRowFlag60Bit8(unsigned int row, int field) const
+{
+    return fn_8059F040(mRows->GetRow(row), field);
+}
+
+// Reads the selected flag from the second packed group.
+int cDatabaseTableManager::GetRowSecondaryFlag(unsigned int row, int field) const
+{
+    return fn_8059F05C(mRows->GetRow(row), field);
+}
+
+// Reads the selected extended flag.
+int cDatabaseTableManager::GetRowExtendedFlag(unsigned int row, int field) const
+{
+    return fn_8059F18C(mRows->GetRow(row), field);
+}
+
+// Reads the selected tail flag.
+int cDatabaseTableManager::GetRowTailFlag(unsigned int row, int field) const
+{
+    return fn_8059F64C(mRows->GetRow(row), field);
+}
+
+// Returns the threshold associated with a flag in the first group.
+unsigned int cDatabaseTableManager::GetRowPrimaryFlagThreshold(unsigned int row, int field) const
+{
+    return fn_8059F680(mRows->GetRow(row), field);
+}
+
+// Returns the threshold associated with a flag in the second group.
+unsigned int cDatabaseTableManager::GetRowSecondaryFlagThreshold(unsigned int row, int field) const
+{
+    return fn_8059FA44(mRows->GetRow(row), field);
+}
+
+// Returns the threshold associated with an extended flag.
+unsigned int cDatabaseTableManager::GetRowExtendedFlagThreshold(unsigned int row, int field) const
+{
+    return fn_8059FADC(mRows->GetRow(row), field);
+}
+
+// Counts active flags in the first packed group.
+unsigned int cDatabaseTableManager::CountRowPrimaryFlags(unsigned int row) const
+{
+    return fn_8059FCC4(mRows->GetRow(row));
+}
+
+// Counts active flags in the second packed group.
+unsigned int cDatabaseTableManager::CountRowSecondaryFlags(unsigned int row) const
+{
+    return fn_8059FD1C(mRows->GetRow(row));
+}
+
+// Counts active flags in the extended group.
+unsigned int cDatabaseTableManager::CountRowExtendedFlags(unsigned int row) const
+{
+    return fn_8059FD74(mRows->GetRow(row));
+}
+
+// Counts active flags in the tail group.
+unsigned int cDatabaseTableManager::CountRowTailFlags(unsigned int row) const
+{
+    return fn_8059FDCC(mRows->GetRow(row));
+}
+
+// Returns the stored entry count for the selected section.
+unsigned int cDatabaseTableManager::GetRowSectionCount(unsigned int row, int section) const
+{
+    return fn_8059B6AC(mRows->GetRow(row), section);
+}
+
+// Reads the unsigned halfword at the start of the selected section entry.
+unsigned int cDatabaseTableManager::GetRowSectionEntryHalfword(unsigned int row, int section, int index) const
+{
+    return fn_8059B3D4(mRows->GetRow(row), section, index);
+}
+
+// Reads the separate 32-bit word in the selected section entry.
+unsigned int cDatabaseTableManager::GetRowSectionEntryWord(unsigned int row, int section, int index) const
+{
+    return fn_8059B47C(mRows->GetRow(row), section, index);
+}
+
+// Sets the selected bit in the record's separate bit array.
+void cDatabaseTableManager::SetRowBit(unsigned int row, unsigned int bit)
+{
+    fn_8059FE24(mRows->GetRow(row), bit);
+}
+
+// Reads one bit from the record's separate bit array.
+int cDatabaseTableManager::TestRowBit(unsigned int row, unsigned int bit) const
+{
+    return fn_8059FE48(mRows->GetRow(row), bit);
+}
+
+// Returns the selected row index, or -1 when no row is selected.
+int cDatabaseTableManager::GetSelectedStoredRow() const
+{
+    return mRows->mSelectedRow;
+}
+
+// Checks whether a valid row is marked dirty.
+unsigned int cDatabaseTableManager::IsStoredRowDirty(unsigned int row) const
+{
+    return mRows->GetRow(row)->mFlags >> 31;
+}
+
+// Clears the dirty bit on the given row.
+void cDatabaseTableManager::ClearStoredRowDirty(unsigned int row)
+{
+    mRows->GetRow(row)->mFlags &= 0x7FFFFFFFU;
+}
+
+// Marks a valid row as changed.
+void cDatabaseTableManager::MarkStoredRowDirty(unsigned int row)
+{
+    mRows->GetRow(row)->mFlags |= 0x80000000U;
+}
+
+// Returns the number of rows in the contiguous store.
+unsigned int cDatabaseTableManager::GetStoredRowCount() const
+{
+    return mRows->mCount;
 }

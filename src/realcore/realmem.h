@@ -7,6 +7,10 @@
 // Copies size bytes from source to destination.
 void MEM_copy(void* destination, const void* source, int size);
 
+// Allocates a named block from the selected memory class.
+extern "C" void* MEM_alloc(const char* name, int size, int memoryClass);
+extern "C" void* MEM_allocz(const char* name, int size, int memoryClass);
+
 // Returns the allocation size recorded for this payload.
 int MEM_getblocksize(const void* pointer);
 
