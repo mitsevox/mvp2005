@@ -83,27 +83,6 @@ void cEncodedRecord::GenerateChecksums()
     WriteChecksum(payload, payloadLength, mMetadata.mSegmentChecksums[0]);
 }
 
-// The recovered prefix of the object that owns the deferred callbacks.
-class cDeferredCallbackOwner
-{
-public:
-    typedef void (cDeferredCallbackOwner::*Callback)();
-
-    int QueueCallback(Callback callback);
-    Callback PopCallback();
-    void ClearCallbacks();
-    bool RecheckRecord();
-
-private:
-    enum { kCapacity = 5, kQueueFull = 4 };
-
-    Callback mEntries[kCapacity];
-    unsigned char mUnknown28[8]; // The words between the queue and status are unresolved.
-    int mStatus;
-    unsigned char mUnknown34[4]; // The word before the record pointer is unresolved.
-    cEncodedRecord* mRecord;
-};
-
 // Store a callback in the first vacant entry and report when the queue is full.
 int cDeferredCallbackOwner::QueueCallback(Callback callback)
 {
@@ -145,25 +124,6 @@ bool cDeferredCallbackOwner::RecheckRecord()
     return mRecord->NeedsValidation();
 }
 
-class cRecordCallbackDriver
-{
-public:
-    typedef void (cRecordCallbackDriver::*Callback)();
-
-    void SetPendingCallback(int request, Callback callback);
-    void ClearRegions();
-
-private:
-    enum { kRegionCount = 4 };
-
-    unsigned char mUnknown00[0x1C]; // Fields before the checksum regions are unresolved.
-    cEncodedRecord::Segment mRegions[kRegionCount];
-    unsigned char mUnknown3C[0x38]; // Layout between the regions and callbacks is unresolved.
-    Callback mReadyCallback;
-    int mPendingRequest;
-    Callback mPendingCallback;
-};
-
 extern const cRecordCallbackDriver::Callback lbl_805CB1CC;
 
 // Queue the requested callback behind the callback that makes it active.
@@ -194,9 +154,10 @@ extern "C" int GetPlatformPollingGate()
 }
 
 // Resolve a record system string from its current locale by key.
-const unsigned short* GetRecordLocaleString(int stringId)
+char* GetRecordLocaleString(int stringId)
 {
-    return LOCALE_getstr(lbl_8061C674, stringId);
+    const unsigned short* text = LOCALE_getstr(lbl_8061C674, stringId);
+    return const_cast<char*>(reinterpret_cast<const char*>(text));
 }
 
 extern cTextRecordNode* lbl_8061C66C;

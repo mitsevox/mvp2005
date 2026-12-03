@@ -38,6 +38,47 @@ private:
     char mPad118[0x10]; // Native bookkeeping and dispatch state outside these helpers.
 };
 
+// The recovered prefix of the object that owns the deferred callbacks.
+class cDeferredCallbackOwner
+{
+public:
+    typedef void (cDeferredCallbackOwner::*Callback)();
+
+    int QueueCallback(Callback callback);
+    Callback PopCallback();
+    void ClearCallbacks();
+    bool RecheckRecord();
+
+private:
+    enum { kCapacity = 5, kQueueFull = 4 };
+
+    Callback mEntries[kCapacity];
+    unsigned char mUnknown28[8]; // The words between the queue and status are unresolved.
+    int mStatus;
+    unsigned char mUnknown34[4]; // The word before the record pointer is unresolved.
+    cEncodedRecord* mRecord;
+};
+
+// In progress. Owns checksum regions and pending callbacks.
+class cRecordCallbackDriver
+{
+public:
+    typedef void (cRecordCallbackDriver::*Callback)();
+
+    void SetPendingCallback(int request, Callback callback);
+    void ClearRegions();
+
+private:
+    enum { kRegionCount = 4 };
+
+    unsigned char mUnknown00[0x1C]; // Fields before the checksum regions are unresolved.
+    cEncodedRecord::Segment mRegions[kRegionCount];
+    unsigned char mUnknown3C[0x38]; // Layout between the regions and callbacks is unresolved.
+    Callback mReadyCallback;
+    int mPendingRequest;
+    Callback mPendingCallback;
+};
+
 // A node in the shared list of text records.
 class cTextRecordNode
 {
