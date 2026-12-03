@@ -2,9 +2,18 @@
 #define GAMELIB_ANIMLIB_ANIMGRAPH_H
 
 #include "common/animation/chooser.h"
+#include "gamelib/corelib/hashtable.h"
 
 class cAnimInfo;
 class cTransition;
+
+// Supplies the tuning registry's resolved graph key for each stored connection.
+class cAnimationRegistryMapper : public cHashTableHashMapper {
+public:
+    cAnimationRegistryMapper() {}
+    virtual unsigned int Remap(unsigned int hash);
+    virtual ~cAnimationRegistryMapper() {}
+};
 
 // An edge in the animation graph supplies a destination and the transition records leading to it.
 class cAnimationConnection : public cTunables {
@@ -87,6 +96,8 @@ public:
     virtual cTunables* Create();
 
     static const char* GetTypeName();
+    // Positive when this record supplies an explicit blend start.
+    int GetBlendStart() const { return mBlendStart; }
     void GetBlend(float* duration, float* offset, int* start, int* function);
 
 private:
@@ -139,11 +150,20 @@ public:
 
     static const char* GetTypeName();
     static cState* Find(unsigned int nameHash);
+    int FindConnections(unsigned int key, cTunables** connections, int capacity);
 
 private:
-    char mPad08[0x10]; // Other registration fields.
+    int mWarpCount : 3;
+    unsigned int mConnectionsResolved : 1;
+    unsigned int mStateFlags : 28; // The remaining state flags are unresolved.
+    bool mAbsTrans;
+    bool mIsGameState;
+    bool mSnapDefault;
     cAnimPairList mPairs;
-    char mPad28[0x18]; // Remaining state through the factory's allocation extent.
+    unsigned int mChooserListName;
+    unsigned int mWarpNames[3];
+    char mPad38[4]; // The word set by the retained state-table callback is unresolved.
+    int mActionState;
 };
 
 // A named animation subcontainer backed by a chooser list. In progress.
