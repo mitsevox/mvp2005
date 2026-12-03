@@ -1005,11 +1005,29 @@ int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
     return fn_8059D5C4(mRows->GetRow(row), field);
 }
 
+// Releases the owned 48-byte backing rows before the base destructor runs.
+DatabaseWideRowIndex::~DatabaseWideRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears one full-width record if its slot is allocated.
 void DatabaseWideRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Releases the owned 8-byte backing rows before the base destructor runs.
+DatabaseCompactRowIndex::~DatabaseCompactRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Clears one compact record if its slot is allocated.
@@ -1074,6 +1092,15 @@ void DatabaseAuxiliaryMainRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Releases the owned 12-byte backing rows before the base destructor runs.
+DatabaseAuxiliaryTailRowIndex::~DatabaseAuxiliaryTailRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears an allocated row without changing the index.
 void DatabaseAuxiliaryTailRowIndex::ClearRow(unsigned int row)
 {
@@ -1081,11 +1108,29 @@ void DatabaseAuxiliaryTailRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Releases the owned 12-byte backing rows before the base destructor runs.
+DatabaseAuxiliaryPairRowIndex::~DatabaseAuxiliaryPairRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears an allocated row without changing the index.
 void DatabaseAuxiliaryPairRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Releases the owned 12-byte backing rows before the base destructor runs.
+DatabaseAuxiliaryGroupRowIndex::~DatabaseAuxiliaryGroupRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Clears an allocated row without changing the index.
@@ -1102,11 +1147,29 @@ void DatabaseExtendedMainRowIndex::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
+// Releases the owned 16-byte backing rows before the base destructor runs.
+DatabaseExtendedSideRowIndex::~DatabaseExtendedSideRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Clears an allocated row without changing the index.
 void DatabaseExtendedSideRowIndex::ClearRow(unsigned int row)
 {
     if (row < GetRowCapacity())
         MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Releases the owned 28-byte backing rows before the base destructor runs.
+DatabaseRow28Index::~DatabaseRow28Index()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Clears an allocated row without changing the index.
@@ -2446,6 +2509,28 @@ extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseTableDescr
     return FindDatabaseKeyByValue(table, value, payload);
 }
 
+extern cDatabaseTableManager* lbl_8061930C;
+extern "C" int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
+
+// Restores the record defaults and clears its inline byte array.
+void DatabaseRecordBuffer::Reset()
+{
+    mKey = 0;
+    mCachedValue = 4;
+    mUnknown08 = 0;
+    mUnknown0C = 0;
+    mUnknown10 = 0;
+    mUnknown14 = 0;
+    ClearBytes();
+}
+
+// Updates the lookup key and caches its classified category.
+void DatabaseRecordBuffer::SetKey(unsigned int key)
+{
+    mKey = key;
+    mCachedValue = fn_80078A38(lbl_8061930C, key);
+}
+
 // Clears the inline byte array without touching the leading words.
 void DatabaseRecordBuffer::ClearBytes()
 {
@@ -3091,6 +3176,17 @@ void cDatabaseTableManager::ClearCompactRows()
 
 extern "C" {
 int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
+int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
+unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
+void fn_8053CC1C(DatabaseIndexedRow* row);
+unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
+int fn_8007E7A8(const cDatabaseTableManager* manager, unsigned int key);
+unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
+int fn_8007EAA8(const cDatabaseTableManager* manager, unsigned int key);
+unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
+int fn_8007EDA8(const cDatabaseTableManager* manager, unsigned int key);
+unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
+int fn_8007F0A8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8053CA58(const DatabaseIndexedRow* row);
 unsigned int fn_8053CA8C(const DatabaseIndexedRow* row, unsigned int position);
 unsigned int fn_8053CAD4(const DatabaseIndexedRow* row, unsigned int position);
@@ -3100,10 +3196,6 @@ void fn_8053CB94(DatabaseIndexedRow* row, unsigned int word, unsigned int positi
 void fn_8053CBF8(DatabaseIndexedRow* row);
 void fn_8053ACB8(DatabaseIndexedRow* row, unsigned int word);
 int fn_8053CC28(const DatabaseIndexedRow* row, unsigned int word);
-int fn_8007E814(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
-int fn_8007EB14(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
-int fn_8007EE14(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
-int fn_8007F114(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
 unsigned int fn_8053B210(const DatabaseIndexedRow* row, unsigned int word);
 void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
 void fn_805A196C(DatabaseIndexedRowStore* rows, int index, int keepPairs);
@@ -3124,6 +3216,55 @@ inline DatabaseIndexedRow* DatabaseIndexedRowStore::GetRow(unsigned int key) con
 {
     int index = fn_805A19C8(this, key);
     return mRows + index;
+}
+
+// Returns the number of byte positions in one indexed section.
+int cDatabaseTableManager::GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int) const
+{
+    fn_805A19C8(mIndexedRows, key);
+    return 10;
+}
+
+// Returns the number of mapped positions in one indexed section.
+int cDatabaseTableManager::GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int) const
+{
+    fn_805A19C8(mIndexedRows, key);
+    return 9;
+}
+
+// Tests whether a section contains the requested word.
+int cDatabaseTableManager::HasIndexedRowSectionWord(unsigned int key, unsigned int word, unsigned int section) const
+{
+    int position;
+    return fn_8007DC08(this, key, word, section, &position);
+}
+
+// Finds a word and its position in a section’s mapped slots.
+int cDatabaseTableManager::FindIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section, int* position) const
+{
+    int count = GetIndexedRowSectionMappingCapacity(key, section);
+    *position = 0;
+    while (*position < count) {
+        if (fn_8007DF5C(this, key, section, *position) == word)
+            return 1;
+        ++*position;
+    }
+    return 0;
+}
+
+// Tests whether a section’s mapped positions contain the requested word.
+int cDatabaseTableManager::HasIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section) const
+{
+    int position;
+    return FindIndexedRowSectionMappedWord(key, word, section, &position);
+}
+
+// Returns every indexed row to the start of its sequence.
+void cDatabaseTableManager::ResetIndexedRowSequenceCursors()
+{
+    DatabaseIndexedRowStore* rows = mIndexedRows;
+    for (unsigned int index = 0; index < rows->mCount; ++index)
+        fn_8053CC1C(&rows->mRows[index]);
 }
 
 // Counts the occupied entries in the five-slot sequence.
@@ -3174,38 +3315,88 @@ void cDatabaseTableManager::SelectIndexedRowSequenceWord(unsigned int key, unsig
     fn_8053ACB8(mIndexedRows->GetRow(key), word);
 }
 
+// Finds a word and its position in the fixed five-slot sequence.
+int cDatabaseTableManager::FindIndexedRowSequenceWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < 5; ++*position) {
+        if (GetIndexedRowSequenceWord(key, *position) == word)
+            return 1;
+    }
+    return 0;
+}
+
 // Tests whether the sequence contains the requested word.
 bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const
 {
     return fn_8053CC28(mIndexedRows->GetRow(key), word) != -1;
 }
 
+// Finds a word and its position in the first indexed list.
+int cDatabaseTableManager::FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < fn_8007E7A8(this, key); ++*position) {
+        if (fn_8007E74C(this, key, *position) == word)
+            return 1;
+    }
+    return 0;
+}
+
 // Tests whether the first list contains the requested word.
 int cDatabaseTableManager::HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const
 {
     int position;
-    return fn_8007E814(this, key, word, &position);
+    return FindIndexedRowFirstListWord(key, word, &position);
+}
+
+// Finds a word and its position in the second indexed list.
+int cDatabaseTableManager::FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < fn_8007EAA8(this, key); ++*position) {
+        if (fn_8007EA4C(this, key, *position) == word)
+            return 1;
+    }
+    return 0;
 }
 
 // Tests whether the second list contains the requested word.
 int cDatabaseTableManager::HasIndexedRowSecondListWord(unsigned int key, unsigned int word) const
 {
     int position;
-    return fn_8007EB14(this, key, word, &position);
+    return FindIndexedRowSecondListWord(key, word, &position);
+}
+
+// Finds a word and its position in the third indexed list.
+int cDatabaseTableManager::FindIndexedRowThirdListWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < fn_8007EDA8(this, key); ++*position) {
+        if (fn_8007ED4C(this, key, *position) == word)
+            return 1;
+    }
+    return 0;
 }
 
 // Tests whether the third list contains the requested word.
 int cDatabaseTableManager::HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const
 {
     int position;
-    return fn_8007EE14(this, key, word, &position);
+    return FindIndexedRowThirdListWord(key, word, &position);
+}
+
+// Finds a word and its position in the fourth indexed list.
+int cDatabaseTableManager::FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < fn_8007F0A8(this, key); ++*position) {
+        if (fn_8007F04C(this, key, *position) == word)
+            return 1;
+    }
+    return 0;
 }
 
 // Tests whether the fourth list contains the requested word.
 int cDatabaseTableManager::HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const
 {
     int position;
-    return fn_8007F114(this, key, word, &position);
+    return FindIndexedRowFourthListWord(key, word, &position);
 }
 
 // Tests whether the row's backing array contains the requested word.
@@ -3286,6 +3477,15 @@ void cDatabaseTableManager::SetStoredScalar(int field, unsigned int word)
 unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
 {
     return fn_8059AB6C(mScalarStore, field);
+}
+
+// Releases the owned 4-byte backing rows before the base destructor runs.
+DatabaseLookupByteRowIndex::~DatabaseLookupByteRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
 }
 
 // Clears the four byte columns of an allocated lookup row.
@@ -3448,6 +3648,15 @@ unsigned int DatabaseAuxiliaryGroupRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
+// Releases the owned 60-byte backing rows before the base destructor runs.
+DatabaseLookupMainRowIndex::~DatabaseLookupMainRowIndex()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseLookupMainRowIndex::CalculateChecksum() const
 {
@@ -3533,4 +3742,110 @@ char* DatabaseAuxiliaryTailRow16Index::ReadText(int, unsigned int, char* output)
 // This index has no writable text columns.
 void DatabaseAuxiliaryTailRow16Index::WriteText(int, unsigned int, const char*, int)
 {
+}
+
+// Transfers the fallback key and refreshes the checksum while reading the index.
+void cDatabaseIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mFallbackKey, sizeof(mFallbackKey));
+    if (transfer.GetMode() == 0)
+        mChecksum = CalculateChecksum();
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedByteRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedRow12Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedPackedRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseWideRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseCompactRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseAuxiliaryMainRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseAuxiliaryTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseAuxiliaryPairRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseAuxiliaryGroupRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedMainRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseExtendedSideRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseLookupMainRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseLookupByteRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
+}
+
+// Transfers the backing rows after the common index fields.
+void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
 }

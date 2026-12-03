@@ -199,6 +199,12 @@ public:
     DatabaseCompactRow* GetCompactRow(unsigned int row) const;
     void ClearCompactRows();
 
+    int GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int section) const;
+    int GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int section) const;
+    int HasIndexedRowSectionWord(unsigned int key, unsigned int word, unsigned int section) const;
+    int FindIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section, int* position) const;
+    int HasIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section) const;
+    void ResetIndexedRowSequenceCursors();
     unsigned int CountIndexedRowSequence(unsigned int key) const;
     unsigned int GetIndexedRowSequenceWord(unsigned int key, unsigned int position) const;
     unsigned char GetIndexedRowSequenceIndex(unsigned int key, unsigned int position) const;
@@ -207,10 +213,15 @@ public:
     void SetIndexedRowSequenceWord(unsigned int key, unsigned int word, unsigned int position);
     void AdvanceIndexedRowSequence(unsigned int key);
     void SelectIndexedRowSequenceWord(unsigned int key, unsigned int word);
+    int FindIndexedRowSequenceWord(unsigned int key, unsigned int word, int* position) const;
     bool HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const;
+    int FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const;
     int HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const;
+    int FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const;
     int HasIndexedRowSecondListWord(unsigned int key, unsigned int word) const;
+    int FindIndexedRowThirdListWord(unsigned int key, unsigned int word, int* position) const;
     int HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const;
+    int FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const;
     int HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const;
     bool HasIndexedRowWord(unsigned int word, unsigned int key) const;
     void RemoveIndexedRowWord(unsigned int key, unsigned int word);
