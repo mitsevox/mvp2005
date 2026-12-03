@@ -34,7 +34,7 @@ public:
     // cOutfieldStrategyCoords overrides Slot8 to put its per-outfielder state back to the
     // constructor's values; cPitcherTunables overrides it with another empty function.
     virtual void Slot6();
-    virtual void Slot7();
+    virtual void CopyOwnedDataTo(cTunables* destination);
     virtual void Slot8();
     virtual void Slot9();
     virtual int Slot10();
@@ -98,6 +98,8 @@ public:
     cTunables* Find(const char* typeName, unsigned int nameHash);
     // The same with the name already hashed (HashString). A nonzero flag skips the default table.
     cTunables* Find(unsigned int typeId, unsigned int nameHash, int omitDefault);
+    // Searches by name alone and returns the raw index value.
+    int FindValue(unsigned int nameHash);
 
 private:
     class Table;

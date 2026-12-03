@@ -45,10 +45,6 @@ class	cSceneUnk54C	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
-declared	FnAnim::Unk5C	src/eagl/eaglanim.h
-declared	FnCompoundChannel::Unk5C	src/eagl/eaglanim.h
-declared	FnDeltaF1::Unk5C	src/eagl/eaglanim.h
-declared	FnDeltaF3::Unk5C	src/eagl/eaglanim.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geomlib.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geomlib.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geomlib.h
@@ -504,7 +500,6 @@ symbol	OnSetUnk4C__10cBallState	0x8035AD84
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
 symbol	Slot2__8cLibNode	0x8037B374
 symbol	Slot6__9cTunables	0x8037D750
-symbol	Slot7__9cTunables	0x8037D754
 symbol	Slot8__9cTunables	0x8037D758
 symbol	Slot9__9cTunables	0x8037D75C
 symbol	Slot10__9cTunables	0x8037D760

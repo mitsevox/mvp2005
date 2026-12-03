@@ -415,6 +415,14 @@ void cTunablesList::ClearOverrides()
     ClearSecondary();
 }
 
+extern const char lbl_80605830[];
+
+// Creates a unique-key index for the table's tuning records.
+void cTunablesList::Table::AllocateIndex(int capacity)
+{
+    mEntries = new ((cMemHeap*)0) cHashTable(capacity, 0, 0, lbl_80605830, 96);
+}
+
 // Prepares the hash index and allocates the per-table member-name workspace.
 cTunablesList::Table::Table(int capacity, int recordCapacity)
 {
@@ -489,6 +497,27 @@ cTunables* cTunablesList::Find(unsigned int typeId, const char* name)
     if (!result && mDefault)
         result = mDefault->Find(typeId, nameHash);
     return result;
+}
+
+// Searches the active tables in priority order when the key or its record is missing.
+int cTunablesList::FindValue(unsigned int nameHash)
+{
+    int value = 0;
+    if (mPrimary)
+        value = mPrimary->FindValue(nameHash);
+
+    if ((value == -1 || value == 0) && mSecondary) {
+        value = mSecondary->FindValue(nameHash);
+    }
+
+    if ((value == -1 || value == 0) && mFallback) {
+        value = mFallback->FindValue(nameHash);
+    }
+
+    if ((value == -1 || value == 0) && mDefault) {
+        value = mDefault->FindValue(nameHash);
+    }
+    return value;
 }
 
 // Looks up a named record after verifying that the requested class is registered.
@@ -665,7 +694,7 @@ void cTunables::Slot6()
 }
 
 // The base record supplies no action for this hook.
-void cTunables::Slot7()
+void cTunables::CopyOwnedDataTo(cTunables*)
 {
 }
 
@@ -1454,6 +1483,12 @@ cState* cState::Find(unsigned int nameHash)
 // A subcontainer resolves its chooser list on first use.
 cSubContainer::cSubContainer() : cAnimAsset(lbl_80699B10), mChooserList(0)
 {
+}
+
+// Copies the connection list so both states own their maps.
+void cState::CopyOwnedDataTo(cTunables* destination)
+{
+    static_cast<cState*>(destination)->mPairs.CopyFrom(mPairs);
 }
 
 // Returns the resolved connections for a state key.
