@@ -13,6 +13,12 @@ class cScene;
 class cPlayer;
 class cAIManager;
 
+// One angle and speed sample used in the swing speed curve.
+struct cBatterAngleSpeed {
+    float mAngle;
+    float mSpeed;
+};
+
 // A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), set up by Reset: nine entries,
 // each with two ints and a box given by two corners, looked up by a key from 2 to 10. In progress:
 // the name is ours; what the entries stand for is not yet read.
@@ -119,15 +125,20 @@ public:
     float mUnk144;          // 0x144 a value Unk801C3E28 sorts as at least 1, at most -1 or between
     char mPad148[8];        // 0x148 layout not yet read
     COORD2 mUnk150;         // 0x150 Unk801CB344 clears it
-    char mPad158[0x28];     // 0x158 layout not yet read
+    COORD3 mUnk158;         // 0x158 normal rotated for the swing launch
+    char mPad164[4];        // 0x164 layout not yet read
+    COORD3 mUnk168;         // 0x168 first point on the normal's axis
+    COORD3 mUnk174;         // 0x174 second point on the normal's axis
     float mUnk180;          // 0x180 scene time used for the velocity sample
     char mPad184[0x24];     // 0x184 layout not yet read
     int mUnk1A8;            // 0x1A8 fn_801CD2CC acts on it: 0 to 3, or 4
-    char mPad1AC[0x20];     // 0x1AC layout not yet read
+    char mPad1AC[4];        // 0x1AC layout not yet read
+    COORD3 mUnk1B0;         // 0x1B0 reflected and scaled launch vector
+    char mPad1BC[0x10];     // 0x1BC layout not yet read
     int mUnk1CC;            // 0x1CC Unk801CE9CC sets 1
     float mUnk1D0;          // 0x1D0 compared with mUnk140
     float mUnk1D4;          // 0x1D4 compared with mUnk140
-    char mPad1D8[4];        // 0x1D8 layout not yet read
+    float mUnk1D8;          // 0x1D8 adjustment consumed by the launch angle draw
     float mUnk1DC;          // 0x1DC Unk801C8154 tests whether it is above 0
     char mPad1E0[0x14];     // 0x1E0 layout not yet read
     int mUnk1F4;            // 0x1F4 Unk801D0288 sets 1
@@ -206,6 +217,14 @@ public:
     float DrawChoice1SwingAngle();
     float Unk801C8DB0();
     float DrawSwingAngle();
+    void DrawStandardSwingLaunch();
+    float GetSwingSpeedForAngle(float angle);
+    float DrawLaunchAngleAdjustment();
+    float GetPitchSpeedSwingFactor();
+    void DrawSwingLaunchNarrow();
+    void DrawSwingLaunchWide();
+    void SetSwingLaunchVelocity(float angle, float variation, float startSpeed, float endSpeed);
+    void ChooseAdjustedSwing();
     void GetSwingChooserCoordinates(float* x, float* y);
     float GetOrientedSwingTilt();
     float GetHorizontalPitchTargetAdjustment();
