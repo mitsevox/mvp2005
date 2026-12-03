@@ -8,6 +8,7 @@
 #include "gamelib/gamelib.h"
 
 class cParsable;
+struct HANDLE_def;
 
 // A tuning record. Each class passes its type id (HashString of its class name) to the
 // constructor and returns it from GetTypeId; the constructor adds the record to the game's list.
@@ -73,16 +74,35 @@ private:
                    const char* options, const char* def, int length);
 };
 
-// The game's list of tuning records, found by type id and name.
+// The game's list of tuning records, found by type id and name. In progress.
 class cTunablesList {
 public:
+    cTunablesList();
+    virtual ~cTunablesList();
+
     // The one list, created on first use.
     static cTunablesList* Get();
 
     cTunables* Find(unsigned int typeId, const char* name);
     cTunables* Find(const char* typeName, unsigned int nameHash);
-    // The same with the name already hashed (HashString).
-    cTunables* Find(unsigned int typeId, unsigned int nameHash, int);
+    // The same with the name already hashed (HashString). A nonzero flag skips the default table.
+    cTunables* Find(unsigned int typeId, unsigned int nameHash, int omitDefault);
+
+private:
+    class Table;
+    void CloseArchive();
+    void ReplaceTable(Table*& table, int capacity);
+    void ClearFallback();
+    void ClearPrimary();
+    void ClearSecondary();
+    void ClearOverrides();
+
+    Table* mDefault;
+    Table* mFallback;
+    Table* mPrimary;
+    Table* mSecondary;       // 0x0C
+    char mPad10[8];           // 0x10..0x17 between the table pointers and archive, layout unresolved
+    HANDLE_def* mArchive;     // 0x18
 };
 
 #endif
