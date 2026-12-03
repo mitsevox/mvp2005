@@ -24,11 +24,20 @@ int fn_8009896C(cSceneTeam*, int, unsigned char, int);
 float fn_800989C8(cSceneTeam*, int, unsigned char, int);
 int fn_80098C68(cSceneTeam*, int, unsigned char, int);
 float fn_80098CC4(cSceneTeam*, int, unsigned char, int);
+int fn_80254374(cPlayerRatings* ratings, int attribute);
 }
 
 // The hook after entering pitching state 2 is empty in retail.
 void cPlayerPitcher::Unk802526D4()
 {
+}
+
+// Refreshes the fraction of the pitcher's rated stamina capacity.
+void cPlayerPitcher::RefreshStaminaFraction()
+{
+    cPlayerRatings& ratings = *mPlayer;
+    float capacity = fn_80254374(&ratings, 0);
+    mFloat28 = capacity > 0.0f ? mFloat24 / capacity : 0.0f;
 }
 
 // The hook before the pitching update reads the new flag is empty in retail.
