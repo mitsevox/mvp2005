@@ -4179,7 +4179,6 @@ extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash,
     return FindDatabaseKeyByValue(hash, value, payload);
 }
 
-extern cDatabaseTableManager* lbl_8061930C;
 extern "C" int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
 
 // Restores the record defaults and clears its inline byte array.

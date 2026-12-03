@@ -2,6 +2,8 @@
 #include "common/database/databasepackedarray.h"
 #include "common/database/databasepairedrows.h"
 #include "common/database/databaserows.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/databaseweightedrecords.h"
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasedescriptorops.h"
@@ -666,6 +668,189 @@ void DatabasePayloadRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& tr
 unsigned int DatabasePayloadRowIndex::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
+}
+
+// Reads one unit of the slot's stored weight.
+float DatabaseWeightSlots::ReadWeight(int index)
+{
+    return DatabaseWeightSet::GetScaledWeight(index, 1);
+}
+
+// Admits only the signed positions already populated with IDs.
+int DatabaseWeightSlots::IsIndexValid(int index)
+{
+    if (index >= 0 && index < mUsedCount)
+        return 1;
+    return 0;
+}
+
+// Uses the first ID slot when the requested position is outside the occupied range.
+int* DatabaseWeightSlots::GetIdSlot(int index)
+{
+    if (IsIndexValid(index))
+        return &mIds[index];
+    return mIds;
+}
+
+// Returns the final selected position.
+int DatabaseWeightSelection::GetIndex()
+{
+    return mIndex;
+}
+
+// Reports -1 when there is no next occupied position.
+int DatabaseWeightSelection::GetNextIndex()
+{
+    if (mIndex + 1 >= mUsedCount)
+        return -1;
+    return mIndex + 1;
+}
+
+// Sums the second weight from the first record through the selected position.
+float DatabaseWeightSelection::SumWeights(int index)
+{
+    if (IsIndexValid(index)) {
+        float total = 0.0f;
+        for (int i = 0; i <= index; ++i) {
+            total += GetRecord(i)->mOtherWeight;
+        }
+        return total;
+    }
+    return 0.0f;
+}
+
+// Extends the selection in order and keeps the first position from being applied twice.
+void DatabaseWeightSelection::AppendSelection(int index, float first, float second)
+{
+    if (IsIndexValid(index)) {
+        int canAppend = 0;
+        if (index == 0)
+            canAppend = !GetSavedValue(0);
+        else if (index == mIndex + 1)
+            canAppend = 1;
+
+        if (canAppend) {
+            mIndex = index;
+            DatabaseWeightSet::AddWeight(index, first, second, 1);
+        }
+    }
+}
+
+// Removes the final nonzero selection and moves back one position.
+void DatabaseWeightSelection::RemoveSelection(int index)
+{
+    if (IsIndexValid(index) && index != 0 && index == mIndex) {
+        DatabaseWeightSet::RemoveWeight(index, 1);
+        --mIndex;
+    }
+}
+
+// Transfers the saved counts before the current selection index.
+void DatabaseWeightSelection::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseWeightSet::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, &mIndex, sizeof(mIndex));
+}
+
+// Clears the saved counts and returns the selection to its empty state.
+void DatabaseWeightSelection::ResetIndex()
+{
+    ClearSavedValues();
+    mIndex = -1;
+}
+
+// Reads the saved count from the companion for the same position.
+int DatabaseWeightBundle::GetCompanionValue(int index)
+{
+    return mCompanion->GetSavedValue(index);
+}
+
+// Sums the five values per row through the requested last row.
+int DatabaseWeightBundle::SumStoredValues(int lastRow)
+{
+    int total = 0;
+    for (int i = 0; i <= lastRow; ++i) {
+        for (int j = 0; j < 5; ++j) {
+            total += mStoredValues[i][j];
+        }
+    }
+    return total;
+}
+
+// Returns the first stored weight after applying the set's scale.
+float DatabaseWeightSet::GetWeight(int index)
+{
+    return mRecords[index].mWeight * mScale;
+}
+
+// Returns the integer index kept in the backing record.
+int DatabaseWeightSet::GetRecordIndex(int index)
+{
+    return mRecords[index].mIndex;
+}
+
+// Returns the saved count for the indexed record.
+int DatabaseWeightSet::GetSavedValue(int index)
+{
+    return mSavedValues[index];
+}
+
+// Subtracts the saved count from the count in the backing record.
+int DatabaseWeightSet::GetValueDelta(int index)
+{
+    return mRecords[index].mValue - mSavedValues[index];
+}
+
+// Scales the first record weight by the supplied signed count.
+float DatabaseWeightSet::GetScaledWeight(int index, int count)
+{
+    return mRecords[index].mWeight * mScale * count;
+}
+
+// Transfers the saved-count array using the count from the active cursor mode.
+void DatabaseWeightSet::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    int mode = transfer.GetMode();
+    if (mode == 0) {
+        int count = mode;
+        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
+        if (!transfer.GetSkipCopy())
+            mCount = count;
+        transfer.TransferBytes(cursor, mSavedValues, count * sizeof(*mSavedValues));
+    } else {
+        transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
+        transfer.TransferBytes(cursor, mSavedValues, mCount * sizeof(*mSavedValues));
+    }
+}
+
+// Returns the backing record for the requested position.
+DatabaseWeightSet::Record* DatabaseWeightSet::GetRecord(int index)
+{
+    return &mRecords[index];
+}
+
+// Stores the full weight pair and its three integer fields.
+void DatabaseWeightSet::SetRecord(int index, float weight, float otherWeight, int tag, int value, int recordIndex)
+{
+    mRecords[index].mIndex = recordIndex;
+    mRecords[index].mWeight = weight;
+    mRecords[index].mOtherWeight = otherWeight;
+    mRecords[index].mValue = value;
+    mRecords[index].mTag = tag;
+}
+
+// Clears the saved counts for every allocated record.
+void DatabaseWeightSet::ClearSavedValues()
+{
+    for (int i = 0; i < mCount; ++i) {
+        mSavedValues[i] = 0;
+    }
+}
+
+// Returns the ID supplied when the weighted set was constructed.
+int DatabaseWeightSet::GetId()
+{
+    return mId;
 }
 
 // Starts an unused sample definition with zero values and a zero tag.
