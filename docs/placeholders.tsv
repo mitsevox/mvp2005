@@ -483,6 +483,10 @@ symbol	LoadUnk802B912C__FPCc	0x802B912C
 symbol	ReleaseUnk802B9180__Fv	0x802B9180
 symbol	GetUnkB8__18cAssetTextureCacheii	0x802C422C
 symbol	GetUnkB4__18cAssetTextureCacheii	0x802C4260
+symbol	Unk802CB768__13cAssetManager	0x802CB768
+symbol	Unk802CB778__13cAssetManager	0x802CB778
+symbol	Unk802CB790__13cAssetManager	0x802CB790
+symbol	Unk802CB7A8__13cAssetManager	0x802CB7A8
 symbol	Unk80303CA0__FPCcfffe	0x80303CA0
 symbol	OnSetUnk40__10cBallState	0x8035AD80
 symbol	OnSetUnk4C__10cBallState	0x8035AD84
@@ -495,6 +499,8 @@ symbol	Slot9__9cTunables	0x8037D75C
 symbol	Slot10__9cTunables	0x8037D760
 symbol	Slot6__9cAnimInfo	0x8037E904
 symbol	Unk803814A4__8cLibNodefii	0x803814A4
+symbol	Slot8__11cConnection	0x803837EC
+symbol	Slot8__8cConduit	0x80383A38
 symbol	Slot10__15cAnimationEvent	0x8038B820
 symbol	ChooserSlot12__8cChooserP7cChoiceP14cChooseContexti	0x8038B860
 symbol	ChooserSlot14__8cChooserP7cChoiceP14cChooseContext	0x8038B868

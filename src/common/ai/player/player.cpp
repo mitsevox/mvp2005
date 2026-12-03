@@ -1419,9 +1419,6 @@ int cPlayer::GetBestChoicePriority()
     return priority;
 }
 
-struct SHAPE;
-extern "C" void fn_802C959C(cPlayerChoice628*, SHAPE*);
-
 // Releases this choice from every slot and clears its applied texture.
 void cPlayer::ClearAnimationChoice(cPlayerChoice628* choice)
 {
@@ -1431,7 +1428,7 @@ void cPlayer::ClearAnimationChoice(cPlayerChoice628* choice)
             --choice->mRefCount;
         }
     }
-    fn_802C959C(choice, 0);
+    choice->SetFaceTexture(0);
 }
 
 // Releases every occupied choice slot when clearing its recorded owner.
@@ -1444,7 +1441,7 @@ void cPlayer::ClearAnimationChoicesForOwner(cPlayerUnk658* owner)
     for (int slot = 0; slot < 6; ++slot) {
         cPlayerChoice628* choice = mChoices628[slot];
         if (choice) {
-            fn_802C959C(choice, 0);
+            choice->SetFaceTexture(0);
             mChoices628[slot] = 0;
             --choice->mRefCount;
         }

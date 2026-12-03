@@ -1,6 +1,7 @@
 #include "gamelib/tunables.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/animlib/animinfo.h"
+#include "gamelib/animlib/animgraph.h"
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
@@ -283,6 +284,23 @@ cAnimAsset* cAnimPairList::Get(unsigned int key, int offset)
     return mDefault;
 }
 
+// Uses the stored name hash before it is resolved to an animation record.
+unsigned int cAnimPairList::GetNameHash(unsigned int key, int offset)
+{
+    if (mMap) {
+        int index;
+        int count = mMap->Find(index, key);
+        if (count && count > offset) {
+            int nameHash;
+            int value;
+            index += offset;
+            mMap->GetValues(nameHash, value, index);
+            return nameHash;
+        }
+    }
+    return mDefaultName;
+}
+
 // An unparsed list has no keyed entries.
 int cAnimPairList::Count()
 {
@@ -331,6 +349,13 @@ cAnimationEventList::cAnimationEventList()
 {
 }
 
+
+// Releases the list's separately allocated marker records.
+cAnimationEventList::~cAnimationEventList()
+{
+    delete[] mEntries;
+}
+
 // Registers the record and starts with no event markers.
 cAnimInfo::cAnimInfo()
     : cTunables(lbl_8069593C)
@@ -340,6 +365,66 @@ cAnimInfo::cAnimInfo()
 // The event list releases its markers before the tuning record goes away.
 cAnimInfo::~cAnimInfo()
 {
+}
+
+extern const float lbl_806059CC;
+extern const char lbl_806059D0[], lbl_806059D8[], lbl_806059E0[], lbl_806059E8[];
+extern const char lbl_806059EC[], lbl_806059F0[], lbl_806059FC[];
+extern const char lbl_80605A04[], lbl_80605A0C[];
+
+// Writes the names of registered animation-event types to the caller's text buffer.
+extern "C" void fn_8037BB0C(char* text, int* remaining);
+
+// Returns the tuning record for the event stored at this index.
+cAnimationEvent* cAnimationEventList::GetEvent(int index)
+{
+    cTunablesList* list = cTunablesList::Get();
+    return (cAnimationEvent*)list->Find(mEntries[index].mEventType, mEntries[index].mName, 0);
+}
+
+// Finds the first event of a requested type.
+int cAnimationEventList::FindEventType(unsigned int type)
+{
+    for (int index = 0; index < mCount; ++index) {
+        if (mEntries[index].mEventType == type) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+// Restores the standard rate, with looping and mirroring disabled.
+void cAnimPlaybackSettings::Reset()
+{
+    mLoop = 0;
+    mDataRate = lbl_806059CC;
+    mMirror = false;
+}
+
+// Keeps the active playback settings when no override record is present.
+void cAnimPlaybackSettings::CopyFrom(const cAnimPlaybackSettings* other)
+{
+    if (other) {
+        *this = *other;
+    }
+}
+
+// Exposes the playback options and the available types for event registration.
+void cAnimInfo::Register()
+{
+    AddByte(lbl_806059D0, &mPlayback.mLoop, lbl_806059D8, 0);
+    AddBool(lbl_806059E0, &mPlayback.mMirror, lbl_806059E8, lbl_806059EC);
+    AddFloat(lbl_806059F0, &mPlayback.mDataRate, lbl_806059FC, 0);
+    char tags[2000];
+    int remaining = sizeof(tags);
+    fn_8037BB0C(tags, &remaining);
+    AddParsable(lbl_80605A04, lbl_80605A0C, &mEvents, tags);
+}
+
+// Resets playback values without disturbing the event list.
+void cAnimInfo::Slot6()
+{
+    mPlayback.Reset();
 }
 
 // Supplies the class name used by the shared tuning system.
@@ -370,4 +455,294 @@ cTunables* cAnimInfo::Create()
 cAnimInfo* cAnimInfo::Find(unsigned int nameHash)
 {
     return (cAnimInfo*)cTunablesList::Get()->Find(lbl_8069593C, nameHash, 0);
+}
+
+// Supplies the heading in radians for comparing animation directions.
+float cPlayerNode618::GetHeading()
+{
+    return mHeading;
+}
+
+// Updates the heading used by animation selection.
+void cPlayerNode618::SetHeading(float heading)
+{
+    mHeading = heading;
+}
+
+// A zero input leaves the current animation selection code in place.
+void cPlayerNode618::SetAnimationCode(int code)
+{
+    if (code) {
+        mAnimationCode = code;
+    }
+}
+
+// Looks up the partner stored at this owner's requested index.
+cChooseContext* cChooseCache::Get(cChooseContext* context, int index)
+{
+    for (int slot = 0; slot < ENTRY_COUNT; ++slot) {
+        if (mEntries[slot].mContext == context) {
+            return mEntries[slot].mPartners[index];
+        }
+    }
+    return 0;
+}
+
+// Reuses an owner's entry, takes an empty one, or replaces the first entry.
+int cChooseCache::Remember(cChooseContext* context, int count, cChooseContext* const* partners)
+{
+    int selected = -1;
+    int slot = 0;
+    for (; slot < ENTRY_COUNT && selected < 0; ++slot) {
+        if (mEntries[slot].mContext == context) {
+            selected = slot;
+        }
+    }
+    slot = 0;
+    if (selected < 0) {
+        for (; slot < ENTRY_COUNT && selected < 0; ++slot) {
+            if (!mEntries[slot].mContext) {
+                selected = slot;
+            }
+        }
+        if (selected < 0) {
+            selected = 0;
+        }
+    }
+    for (int index = 0; index < count; ++index) {
+        mEntries[selected].mPartners[index] = partners[index];
+    }
+    mEntries[selected].mCount = count;
+    mEntries[selected].mContext = context;
+    return 1;
+}
+
+// Releases the owner's entry for the next selection.
+void cChooseCache::Forget(cChooseContext* context)
+{
+    for (int slot = 0; slot < ENTRY_COUNT; ++slot) {
+        if (mEntries[slot].mContext == context) {
+            mEntries[slot].mContext = 0;
+        }
+    }
+}
+
+// Checks each live entry for the partner and returns its owner.
+cChooseContext* cChooseCache::FindOwner(cChooseContext* partner)
+{
+    for (int slot = 0; slot < ENTRY_COUNT; ++slot) {
+        if (mEntries[slot].mContext) {
+            for (int index = 0; index < mEntries[slot].mCount; ++index) {
+                if (mEntries[slot].mPartners[index] == partner) {
+                    return mEntries[slot].mContext;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+extern unsigned int lbl_8069595C, lbl_80695960, lbl_80695964;
+extern unsigned int lbl_806242B0, lbl_806242B4, lbl_806242B8;
+extern const char lbl_80605A18[], lbl_80605A24[], lbl_80605A30[];
+extern const char lbl_80605BB0[], lbl_80605BB8[], lbl_80605BBC[], lbl_80605BCC[];
+extern const char lbl_80605BD0[], lbl_80605BDC[], lbl_80605BE8[], lbl_80605BF0[];
+extern const char lbl_80605C00[], lbl_80605C0C[], lbl_80605C14[], lbl_80605C24[];
+extern const char lbl_80605C30[], lbl_80605C44[];
+extern const float lbl_80605BFC;
+static inline int HasAnimationNames(const cAnimPairList& transitions)
+{
+    return transitions.mMap || transitions.mDefaultName;
+}
+
+// Registers the connection and initializes its shared boundary-state names.
+cConnection::cConnection() : cAnimationConnection(lbl_8069595C)
+{
+    lbl_806242B0 = HashString(lbl_80605BB0, 0);
+    lbl_806242B4 = HashString(lbl_80605BB8, 0);
+    lbl_806242B8 = HashString(lbl_80605BBC, 0);
+    mHasBlendTransitions = mTransitionsResolved = mDestination = 0;
+}
+
+// Exposes the fields the tuning registry can load.
+void cConnection::Register()
+{
+    AddHash(lbl_80605BCC, &mDestination);
+    AddParsable(lbl_80605BD0, lbl_80605BDC, &mTransitions, 0);
+}
+
+// Allocates a new record on the main heap.
+cTunables* cConnection::Create()
+{
+    return new (gMainHeap) cConnection;
+}
+
+// Invalidates the resolved transitions so they can be read again.
+void cConnection::Slot8()
+{
+    mTransitionsResolved = 0;
+}
+
+// Finds a registered connection by its name hash.
+cConnection* cConnection::Find(unsigned int name)
+{
+    return (cConnection*) cTunablesList::Get()->Find(lbl_8069595C, name, 0);
+}
+
+// Finds the first transition name registered for this key.
+unsigned int cConnection::GetTransitionName(unsigned int key)
+{
+    return mTransitions.GetNameHash(key, 0);
+}
+
+// Resolves transition names and returns the first transition for this key.
+cTransition* cConnection::GetTransition(unsigned int key)
+{
+    ResolveTransitions();
+    return (cTransition*)mTransitions.Get(key, 0);
+}
+
+// Resolves transition names before checking for an explicit blend start.
+int cConnection::HasBlendTransitions()
+{
+    ResolveTransitions();
+    return mHasBlendTransitions;
+}
+
+// Supplies the name used by the tuning registry.
+const char* cConnection::GetName()
+{
+    return GetTypeName();
+}
+
+// Supplies the class ID used by the tuning registry.
+unsigned int cConnection::GetTypeId()
+{
+    return lbl_8069595C;
+}
+
+// Supplies the fixed destination for this connection.
+unsigned int cConnection::GetDestination(unsigned int, cChooseContext*)
+{
+    return mDestination;
+}
+
+// Checks for a keyed list or a default transition name.
+int cConnection::HasTransitionNames()
+{
+    return HasAnimationNames(mTransitions);
+}
+
+// Names the record type for lookup.
+const char* cConnection::GetTypeName()
+{
+    return lbl_80605A18;
+}
+
+// Exposes the fields the tuning registry can load.
+void cConduit::Register()
+{
+    AddParsable(lbl_80605BD0, lbl_80605BDC, &mTransitions, 0);
+    AddParsable(lbl_80605BE8, lbl_80605BE8, &mPaths, 0);
+    AddHash(lbl_80605BF0, &mChooserName);
+}
+
+// Allocates a new record on the main heap.
+cTunables* cConduit::Create()
+{
+    return new (gMainHeap) cConduit;
+}
+
+// Invalidates the resolved transitions so they can be read again.
+void cConduit::Slot8()
+{
+    mTransitionsResolved = 0;
+}
+
+// Finds the first transition name registered for this key.
+unsigned int cConduit::GetTransitionName(unsigned int key)
+{
+    return mTransitions.GetNameHash(key, 0);
+}
+
+// Resolves transition names and returns the first transition for this key.
+cTransition* cConduit::GetTransition(unsigned int key)
+{
+    ResolveTransitions();
+    return (cTransition*)mTransitions.Get(key, 0);
+}
+
+// Resolves transition names before checking for an explicit blend start.
+int cConduit::HasBlendTransitions()
+{
+    ResolveTransitions();
+    return mHasBlendTransitions;
+}
+
+// Supplies the name used by the tuning registry.
+const char* cConduit::GetName()
+{
+    return GetTypeName();
+}
+
+// Supplies the class ID used by the tuning registry.
+unsigned int cConduit::GetTypeId()
+{
+    return lbl_80695960;
+}
+
+// Checks for a keyed list or a default transition name.
+int cConduit::HasTransitionNames()
+{
+    return HasAnimationNames(mTransitions);
+}
+
+// Names the record type for lookup.
+const char* cConduit::GetTypeName()
+{
+    return lbl_80605A24;
+}
+
+// Exposes the fields the tuning registry can load.
+void cTransition::Register()
+{
+    AddHash(lbl_80605C00, &mFromEvent);
+    AddHash(lbl_80605C0C, &mToEvent);
+    AddFloat(lbl_80605C14, &mBlendDuration, 0, 0);
+    AddFloat(lbl_80605C24, &mToOffset, 0, 0);
+    AddInt(lbl_80605C30, &mBlendFunction, 0, 0);
+    AddInt(lbl_80605C44, &mBlendStart, 0, 0);
+}
+
+// Allocates a new record on the main heap.
+cTunables* cTransition::Create()
+{
+    return new (gMainHeap) cTransition;
+}
+
+// Returns the four settings that control blend timing.
+void cTransition::GetBlend(float* duration, float* offset, int* start, int* function)
+{
+    *duration = mBlendDuration;
+    *offset = mToOffset;
+    *start = mBlendStart;
+    *function = mBlendFunction;
+}
+
+// Supplies the name used by the tuning registry.
+const char* cTransition::GetName()
+{
+    return GetTypeName();
+}
+
+// Supplies the class ID used by the tuning registry.
+unsigned int cTransition::GetTypeId()
+{
+    return lbl_80695964;
+}
+
+// Names the record type for lookup.
+const char* cTransition::GetTypeName()
+{
+    return lbl_80605A30;
 }

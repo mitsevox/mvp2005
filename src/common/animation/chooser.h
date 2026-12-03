@@ -111,6 +111,8 @@ public:
     // Current heading in radians for chooser comparisons.
     float GetHeading();
     void SetHeading(float heading);
+    // Records an animation selection code when one was supplied.
+    void SetAnimationCode(int code);
     // The previous animation slot's kind, or 0 for an empty slot.
     unsigned int GetPreviousAnimationKind();
 
@@ -120,6 +122,8 @@ public:
     unsigned int mKindId;       // 0x838 compared with batter kind IDs
     char mPad83C[0x44];         // 0x83C through 0x87F unknown
     cScene* mScene;             // 0x880
+    char mPad884[4];            // 0x884 word remains unresolved
+    float mHeading;             // 0x888 heading in radians
 };
 
 // What a Choose's caller can pass as its c: something with a direction, which the choosers turn
@@ -210,6 +214,8 @@ public:
     void Resolve(const char* typeName);
     // The offset-th animation listed under key, else the default.
     cAnimAsset* Get(unsigned int key, int offset);
+    // The offset-th unresolved name under key, else the default name hash.
+    unsigned int GetNameHash(unsigned int key, int offset);
     // The number of entries; 0 with no map.
     int Count();
     // Entry index's animation, else the default with no map.

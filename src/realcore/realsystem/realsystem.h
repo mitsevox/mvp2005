@@ -2,6 +2,7 @@
 #define REALSYSTEM_H
 
 #include "realcore/realsystem/inittmr.h"
+#include "realcore/realsystem/mutex.h"
 #include <dolphin/os/OSAlarm.h>
 #include <dolphin/os/OSMessage.h>
 #include <dolphin/os/OSMutex.h>
@@ -15,11 +16,6 @@ typedef struct THREAD {
 typedef struct SIGNAL {
     int reserved[10];
 } SIGNAL;
-
-// Retail libmatd.a DWARF, InstanceCrowd.o 0x22C7B and 0x22CC6.
-typedef struct MUTEX {
-    int reserved[7];
-} MUTEX;
 
 // Retail libmatd.a DWARF, InstanceCrowd.o 0x22A0C and 0x22AB5.
 typedef enum THREAD_PRIORITY {
@@ -61,8 +57,6 @@ void SIGNAL_set(SIGNAL* signal);
 void SIGNAL_wait(SIGNAL* signal);
 BOOL MUTEX_create(MUTEX* mutex);
 void MUTEX_destroy(MUTEX* mutex);
-void MUTEX_lock(MUTEX* mutex);
-void MUTEX_unlock(MUTEX* mutex);
 void THREAD_init();
 BOOL THREAD_createparam(THREAD* thread, void* (*entry)(void*), void* parameter,
                         void* stack, int stackSize, int priority);

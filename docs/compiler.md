@@ -359,6 +359,8 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 
 `common/assetmanager/assetmanager_all.cpp` uses the existing `GameLib "game"` profile, ProDG 3.9.3 with `-Os -G0 -ffloat-store -ffast-math`. Its first compiled batch measures 28 of 389 functions exact, covering 1,408 code bytes. The three slot searches at 0x802AFB50, 0x802AFB88 and 0x802AFBC4 match their integer loop bounds of 1,475, 150 and 1,450. The archive release helpers match the target's ordinary data-address loads. The target object has zero small-data references in `refnames/objedges.tsv`, consistent with `-G0`. Independent discriminators for the optimization level and the floating-point flags remain open.
 
+`common/database/database_all.cpp` uses the same configured profile. Its first comparison measures 18 of 1,391 functions exact and 1,248 matched code bytes. The hash lookups at `0x80071718` and `0x80071814` and the two table dispatchers at `0x8007BD94` and `0x8007BE10` match their branches and relocations. These integer routines leave the floating-point options and the choice of optimization level open. The measurement is recorded in [the target evidence ledger](../config/GV4E69-rev0/evidence.tsv).
+
 ## Gameplay objects (2026-12-01)
 
 The seven gameplay objects (`common/ai/ai_all.cpp`, the five role objects under `common/ai/`, and
