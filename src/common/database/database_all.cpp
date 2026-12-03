@@ -4716,6 +4716,26 @@ int cDatabaseTableManager::ExtendedDescriptor::EraseRow(unsigned int key)
     return removed;
 }
 
+// Moves source names to the secondary indexes after exchanging the two groups.
+void cDatabaseTableManager::ExtendedDescriptor::PrepareSecondaryRows()
+{
+    IndexGroup group = mGroups[0];
+    char sourceName[16];
+    mGroups[0] = mGroups[1];
+    mGroups[1] = group;
+    strcpy(sourceName, mGroups[0].mIndex->GetSourceName());
+    strcpy(mGroups[1].mIndex->GetSourceName(), sourceName);
+    const char* emptySource = lbl_805B2CB0;
+    strcpy(mGroups[0].mIndex->GetSourceName(), emptySource);
+    strcpy(sourceName, mGroups[0].mSubindexes[1]->GetSourceName());
+    strcpy(mGroups[1].mSubindexes[1]->GetSourceName(), sourceName);
+    strcpy(mGroups[0].mSubindexes[1]->GetSourceName(), emptySource);
+    strcpy(sourceName, mGroups[0].mSubindexes[0]->GetSourceName());
+    strcpy(mGroups[1].mSubindexes[0]->GetSourceName(), sourceName);
+    strcpy(mGroups[0].mSubindexes[0]->GetSourceName(), emptySource);
+    ClearSecondaryRows();
+}
+
 // Clears the secondary group while keeping the primary group intact.
 void cDatabaseTableManager::ExtendedDescriptor::ClearSecondaryRows()
 {
@@ -7551,6 +7571,32 @@ void DatabaseAuxiliaryDescriptor::ClearRow(unsigned int key)
     for (int i = 0; i < 5; ++i)
         mSlots[i]->ClearRow(mSlots[i]->FindIndexOrDefault(key));
     mTailIndex->ClearRow(mTailIndex->FindIndexOrDefault(key));
+}
+
+// Moves source names to the secondary indexes after exchanging the groups and first two slots.
+void DatabaseAuxiliaryDescriptor::PrepareSecondaryRows()
+{
+    cDatabaseTableManager::IndexGroup group = mGroups[0];
+    char sourceName[16];
+    mGroups[0] = mGroups[1];
+    mGroups[1] = group;
+    cDatabaseIndex* slot = mSlots[0];
+    mSlots[0] = mSlots[1];
+    mSlots[1] = slot;
+    strcpy(sourceName, mGroups[0].mIndex->GetSourceName());
+    strcpy(mGroups[1].mIndex->GetSourceName(), sourceName);
+    const char* emptySource = lbl_805B2CB0;
+    strcpy(mGroups[0].mIndex->GetSourceName(), emptySource);
+    strcpy(sourceName, mGroups[0].mSubindexes[1]->GetSourceName());
+    strcpy(mGroups[1].mSubindexes[1]->GetSourceName(), sourceName);
+    strcpy(mGroups[0].mSubindexes[1]->GetSourceName(), emptySource);
+    strcpy(sourceName, mGroups[0].mSubindexes[0]->GetSourceName());
+    strcpy(mGroups[1].mSubindexes[0]->GetSourceName(), sourceName);
+    strcpy(mGroups[0].mSubindexes[0]->GetSourceName(), emptySource);
+    strcpy(sourceName, mSlots[0]->GetSourceName());
+    strcpy(mSlots[1]->GetSourceName(), sourceName);
+    strcpy(mSlots[0]->GetSourceName(), emptySource);
+    ClearSecondaryRows();
 }
 
 // Clears the secondary groups and slots while preserving the primary rows and keys.
