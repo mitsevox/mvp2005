@@ -1,7 +1,7 @@
 #include "common/spline.h"
 #include "realcore/realmath.h"
 
-// Releases the point array when it is present and clears both ownership fields.
+// Releases and clears the point array when the count is nonzero and the array is present.
 void cSpline::Clear()
 {
     if (mCount && mPoints) {
@@ -97,7 +97,7 @@ void VectorHermiteCurve::Reset(float relativeTolerance)
     mMinDistanceRatioSquared = (1.0f - relativeTolerance) * (1.0f - relativeTolerance);
 }
 
-// Evaluates all three components at the segment parameter for t.
+// Evaluates all three components at the segment parameter for t. The curve needs at least one segment.
 COORD3 VectorHermiteCurve::EvaluatePosition(float t) const
 {
     float parameter = t;
@@ -109,7 +109,7 @@ COORD3 VectorHermiteCurve::EvaluatePosition(float t) const
     return point;
 }
 
-// Extends the curve from the previous point and remembers the new endpoint.
+// Appends an endpoint and tangent. The caller supplies at most four points, spanning three segments.
 void VectorHermiteCurve::AppendPoint(const COORD3& point, const COORD3& tangent)
 {
     if (mPointCount > 0) {
