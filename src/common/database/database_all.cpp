@@ -7425,6 +7425,48 @@ void DatabaseAuxiliaryDescriptor::CreateStorage()
         mTailIndex = new ((cMemHeap*)0) DatabaseAuxiliaryTailRow16Index(lbl_805B581C, mState, rowCapacity);
 }
 
+// Releases each allocated auxiliary store and clears its owning pointer.
+void DatabaseAuxiliaryDescriptor::ReleaseStorage()
+{
+    unsigned int secondary = 0;
+    if (mState != 0) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex != 0) {
+        delete mIndex;
+        mIndex = 0;
+    }
+    for (; secondary < 2; ++secondary) {
+        if (mSecondaryIndexes[secondary]) {
+            delete mSecondaryIndexes[secondary];
+            mSecondaryIndexes[secondary] = 0;
+        }
+    }
+    for (unsigned int group = 0; group < 2; ++group) {
+        if (mGroups[group].mIndex) {
+            delete mGroups[group].mIndex;
+            mGroups[group].mIndex = 0;
+        }
+        for (int companion = 0; companion < 2; ++companion) {
+            if (mGroups[group].mSubindexes[companion]) {
+                delete mGroups[group].mSubindexes[companion];
+                mGroups[group].mSubindexes[companion] = 0;
+            }
+        }
+    }
+    for (unsigned int slot = 0; slot < 5; ++slot) {
+        if (mSlots[slot]) {
+            delete mSlots[slot];
+            mSlots[slot] = 0;
+        }
+    }
+    if (mTailIndex) {
+        delete mTailIndex;
+        mTailIndex = 0;
+    }
+}
+
 // Transfers the associated stores in their original buffer order.
 void DatabaseAuxiliaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
