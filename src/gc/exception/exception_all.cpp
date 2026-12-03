@@ -1,3 +1,4 @@
+#include "common/assetmanager/assetmanager.h"
 #include "gc/exception/exceptionreport.h"
 #include "realcore/realfile/syncfile.h"
 #include <string.h>
@@ -6,6 +7,27 @@ extern const char lbl_805C5E58[];
 extern HANDLE_def* lbl_8068B6FC;
 extern int lbl_8068B700;
 extern int lbl_8068B704;
+extern "C" unsigned int fn_8014DDAC(const COORD4* rgba);
+
+// Converts four floating-point RGBA channels to a palette color.
+extern "C" unsigned int PackFloatRgb5a3Color(const COORD4* rgba)
+{
+    unsigned int color = fn_8014DDAC(rgba);
+    return PackRgb5a3Color(color >> 24, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+}
+
+// Uses RGB555 above the alpha cutoff and A3RGB4 for the remaining colors.
+extern "C" unsigned int PackRgb5a3Color(unsigned int red, unsigned int green, unsigned int blue,
+                                      unsigned int alpha)
+{
+    unsigned int packed;
+    if (alpha > 223) {
+        packed = 0x8000 | ((blue >> 3) | (((red & 0xF8) << 7) | ((green & 0xF8) << 2)));
+    } else {
+        packed = ((blue >> 4) | ((green & 0xF0) | ((red & 0xF0) << 4))) | ((alpha & 0xE0) << 7);
+    }
+    return packed;
+}
 
 // Clears the recorded resource name or copies a supplied name into the fixed field.
 void cExceptionHandler::SetResourceName(const char* name)

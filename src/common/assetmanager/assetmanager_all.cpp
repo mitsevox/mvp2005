@@ -2028,7 +2028,7 @@ void FillShapeRectangle(unsigned int red, unsigned int green, unsigned int blue,
     }
     unsigned int rgb565 = PackRGB565(red, green, blue);
     unsigned int argb = PackOpaqueARGB(red, green, blue);
-    unsigned int rgb5a3 = fn_8014DD68(red, green, blue, 255);
+    unsigned int rgb5a3 = PackRgb5a3Color(red, green, blue, 255);
     switch (depth) {
     case 15:
     case 16:
