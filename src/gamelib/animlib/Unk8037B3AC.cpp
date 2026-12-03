@@ -1,4 +1,5 @@
 #include "gamelib/tunables.h"
+#include "gamelib/gamelib.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/animlib/animinfo.h"
 #include "gamelib/animlib/animgraph.h"
@@ -30,7 +31,6 @@ extern int lbl_806942AC[512];
 extern unsigned int lbl_80694AAC[512];
 extern cTunablesList* lbl_80624260;
 extern cTuningArchiveAccess* lbl_8062426C;
-extern cMemHeap* lbl_8061A5A8;
 extern int lbl_8062428C;
 extern int lbl_80624298;
 extern int lbl_8062429C;

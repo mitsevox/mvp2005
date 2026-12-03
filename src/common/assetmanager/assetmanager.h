@@ -91,8 +91,8 @@ struct AssetTextureColor {
     unsigned char mBlue;
 };
 
-extern "C" unsigned int fn_8014DD68(unsigned int red, unsigned int green, unsigned int blue,
-                                    unsigned int alpha);
+extern "C" unsigned int PackRgb5a3Color(unsigned int red, unsigned int green, unsigned int blue,
+                                       unsigned int alpha);
 
 // In progress. The filename helpers use the category, series and variant settings.
 struct AssetTextureKey {

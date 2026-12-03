@@ -32,6 +32,25 @@ struct TimelineIndex
     int mLength;
 };
 
+// A packed sample chunk starts with a relative link and a payload tag.
+struct TimelineChunk
+{
+    short mNextOffset;
+    unsigned short mTag;
+
+    // A zero displacement marks the final header in the packed sample.
+    const TimelineChunk* Next() const
+    {
+        return mNextOffset
+            ? reinterpret_cast<const TimelineChunk*>(reinterpret_cast<const unsigned char*>(this) + mNextOffset)
+            : 0;
+    }
+
+    static int GetChainSize(const TimelineChunk* first);
+    unsigned char* GetData();
+    void SetSizeAndTerminate(int size);
+};
+
 // In progress. The allocator and reset establish the arrays and counters; the native vtable has one destructor.
 class cTimelineSampleBuffer
 {
@@ -58,7 +77,8 @@ public:
     int mEventCapacity;
 };
 
-// In progress. Only the two buffer pointers at the start of the timeline owner are modeled here.
+// In progress. Models the buffer pointers and the active index in the embedded timeline owner.
+// The native trailing extent and virtual interface are unresolved.
 class cTimelineSamples
 {
 public:
@@ -66,9 +86,17 @@ public:
     int GetLastFrame(int includeSecondary) const;
     void GetEvents(TimelineEvent** events, int* eventCount) const;
     void Append(int kind, float start, int argument1, int argument2, float end, int payload);
+    TimelineEvent FindNextEvent(int kind, float time, int exactTime) const;
+    TimelineEvent FindPreviousEvent(int kind, float time, int exactTime) const;
+    TimelineEvent FindEarliestEndingEvent(int kind, float time, int exactTime) const;
+    int CountNextEvents(int kind, float time, int exactTime) const;
+    void LowerEventEnd(int kind, float start, int argument1, int argument2, float end);
+    void ActivateSecondaryBuffer();
 private:
     cTimelineSampleBuffer* mPrimaryBuffer;
     cTimelineSampleBuffer* mSecondaryBuffer;
+    unsigned char mPad08[0x4B0]; // Unrecovered state before the active buffer index.
+    int mActiveBufferIndex;
 };
 
 #endif
