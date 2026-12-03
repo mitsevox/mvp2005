@@ -7,15 +7,11 @@
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
 #include "realcore/realfile/syncfile.h"
+#include "string.h"
 
 extern "C" {
 void fn_8037B92C(cTunables* tunable, const char* name);
 void fn_8037B9D4(cTunables* tunable, unsigned int typeId);
-void fn_8037BC28(const char* record, int type, const char* kind, const char* name,
-                 void* value, const char* options, const char* def, int length);
-void fn_8037BCC0(const char* record, const char* group);
-void fn_8037BD34(const char* record, const char* group);
-int fn_8037C5D8(unsigned int typeId);
 unsigned int fn_80384C88(char* text, int size, cHashTable** map, int keyedPairs,
                          const char* listType, const char* defaultToken);
 extern const char* lbl_806242C0;
@@ -28,6 +24,24 @@ extern int lbl_80624290;
 extern int lbl_80624294;
 extern cTunables* lbl_806E9684[165];
 extern cTuningMemberRegistration* lbl_80624254;
+extern int lbl_806EFC10;
+extern unsigned int lbl_806EFC14;
+extern int lbl_80624258;
+extern int lbl_8062425C;
+extern int lbl_806942AC[512];
+extern unsigned int lbl_80694AAC[512];
+extern cTunablesList* lbl_80624260;
+extern cTuningArchiveAccess* lbl_8062426C;
+extern cMemHeap* lbl_8061A5A8;
+extern int lbl_8062428C;
+extern int lbl_80624298;
+extern int lbl_8062429C;
+extern const char lbl_806057F8[];
+extern const char lbl_80605808[];
+extern const char lbl_80605814[];
+
+int LookupTuningType(unsigned int typeId);
+void ClearTuningRegistrations();
 
 // Reserves descriptors for the largest tuning record loaded this session.
 void AllocateTuningMembers(int capacity)
@@ -58,6 +72,130 @@ void ClearTuningRegistrationSlots()
         lbl_806E9684[index] = 0;
 }
 
+// Stores one registered value and terminates its bounded name.
+void RecordTuningMember(const char*, int type, const char*, const char* name,
+                        void* value, const char* options, const char*, int length)
+{
+    lbl_80624254[lbl_806EFC10].mType = type;
+    strncpy(lbl_80624254[lbl_806EFC10].mName, name, sizeof(lbl_80624254[lbl_806EFC10].mName) - 1);
+    lbl_80624254[lbl_806EFC10].mName[sizeof(lbl_80624254[lbl_806EFC10].mName) - 1] = '\0';
+    lbl_80624254[lbl_806EFC10].mValue = value;
+    lbl_80624254[lbl_806EFC10].mOptions = options;
+    lbl_80624254[lbl_806EFC10].mLength = length;
+    ++lbl_806EFC10;
+}
+
+// Starts a group in the registration workspace without binding a value.
+void RecordTuningGroupStart(const char*, const char* group)
+{
+    lbl_80624254[lbl_806EFC10].mType = 16;
+    strcpy(lbl_80624254[lbl_806EFC10].mName, group);
+    lbl_80624254[lbl_806EFC10].mValue = 0;
+    lbl_80624254[lbl_806EFC10].mOptions = 0;
+    lbl_80624254[lbl_806EFC10].mLength = 0;
+    ++lbl_806EFC10;
+}
+
+// Marks the end of a named group in the registration workspace.
+void RecordTuningGroupEnd(const char*, const char* group)
+{
+    lbl_80624254[lbl_806EFC10].mType = 17;
+    strcpy(lbl_80624254[lbl_806EFC10].mName, group);
+    lbl_80624254[lbl_806EFC10].mValue = 0;
+    lbl_80624254[lbl_806EFC10].mOptions = 0;
+    lbl_80624254[lbl_806EFC10].mLength = 0;
+    ++lbl_806EFC10;
+}
+
+// Refreshes the descriptor workspace when the selected record type changes.
+int PrepareTuningMembers(unsigned int typeId)
+{
+    if (lbl_806EFC14 != typeId) {
+        int slot = LookupTuningType(typeId);
+        if (slot == -1) {
+            return 0;
+        }
+        lbl_806EFC14 = typeId;
+        cTunables* record = lbl_806E9684[slot];
+        lbl_806EFC10 = 0;
+        lbl_80624258 = 1;
+        record->Register();
+        lbl_80624258 = 0;
+    }
+    return 1;
+}
+
+// Resolves a registered member name within the requested type's workspace.
+int FindTuningMemberIndex(unsigned int typeId, const char* name)
+{
+    int found = 0;
+    int index = 0;
+    if (PrepareTuningMembers(typeId)) {
+        while (!found && index != lbl_806EFC10) {
+            if (strcmp(lbl_80624254[index].mName, name) == 0) {
+                found = 1;
+            } else {
+                ++index;
+            }
+        }
+    }
+    if (!found) {
+        index = -1;
+    }
+    return index;
+}
+
+// Finds the registration slot by asking each occupied record for its class ID.
+int FindRegisteredTuningType(unsigned int typeId)
+{
+    for (int index = 0; index < lbl_80624250; ++index) {
+        cTunables* record = lbl_806E9684[index];
+        if (record && typeId == record->GetTypeId()) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+// Caches registry lookups, using the secondary slots when the first bucket is occupied.
+int LookupTuningType(unsigned int typeId)
+{
+    unsigned int bucket = (typeId + ((int)typeId >> 15)) & 0xff;
+    if (lbl_8062425C) {
+        lbl_8062425C = 0;
+        for (int i = 0; i < 512; ++i) {
+            lbl_806942AC[i] = -1;
+        }
+    }
+    int index = lbl_806942AC[bucket];
+    if (index == -1) {
+        index = FindRegisteredTuningType(typeId);
+        if (index == -1) {
+            return -1;
+        }
+        lbl_806942AC[bucket] = index;
+        lbl_80694AAC[bucket] = typeId;
+        return index;
+    }
+    if (lbl_80694AAC[bucket] == typeId) {
+        return index;
+    }
+    for (int i = 255; i < 512; ++i) {
+        if (lbl_80694AAC[i] == typeId) {
+            return lbl_806942AC[i];
+        }
+        if (lbl_806942AC[i] == -1) {
+            index = FindRegisteredTuningType(typeId);
+            if (index != -1) {
+                lbl_80694AAC[i] = typeId;
+                lbl_806942AC[i] = index;
+            }
+            return index;
+        }
+    }
+    return -1;
+}
+
 // Starts with no archive or record tables open.
 cTunablesList::cTunablesList()
     : mDefault(0), mFallback(0), mPrimary(0), mSecondary(0), mArchive(0)
@@ -67,6 +205,41 @@ cTunablesList::cTunablesList()
 // Table and archive cleanup is handled before destroying the list.
 cTunablesList::~cTunablesList()
 {
+}
+
+// Releases record tables and clears the registration list before deleting the singleton.
+void cTunablesList::Shutdown()
+{
+    CloseArchive();
+    ClearOverrides();
+    delete mDefault;
+    mDefault = 0;
+    ClearTuningRegistrations();
+    delete lbl_80624260;
+    lbl_80624260 = 0;
+}
+
+// Loads the base file first and reads the companion table only after it succeeds.
+int cTunablesList::LoadDefaultTables()
+{
+    int status = LoadTable(lbl_806057F8, mDefault, lbl_8062428C);
+    if (status) {
+        status = LoadTable(lbl_80605808, mDefault, lbl_8062429C);
+    }
+    return status;
+}
+
+// Loads the fallback table once, using its separate allocation heap.
+int cTunablesList::LoadFallback()
+{
+    int status = 0;
+    if (!mFallback) {
+        cMemHeap* previousHeap = gMainHeap;
+        gMainHeap = lbl_8061A5A8;
+        status = LoadTable(lbl_80605814, mFallback, lbl_80624298);
+        gMainHeap = previousHeap;
+    }
+    return status;
 }
 
 // Loads records into the first override table, using its own capacity.
@@ -95,6 +268,15 @@ void cTunablesList::CloseArchive()
 {
     if (mArchive)
         FILESYS_delbigsync(mArchive, 100);
+}
+
+// Opens an archive only when the tuning file provider can find it.
+void cTunablesList::OpenArchive(const char* name)
+{
+    mArchive = 0;
+    if (lbl_8062426C->FileExists(name)) {
+        FILESYS_addbigsync(name, 0, 0, &mArchive);
+    }
 }
 
 // Replaces a table with an empty index and fresh space for its name records.
@@ -218,7 +400,7 @@ cTunables* cTunablesList::Find(unsigned int typeId, const char* name)
 cTunables* cTunablesList::Table::Find(unsigned int typeId, unsigned int nameHash)
 {
     const unsigned int typeCapacity = 165;
-    if ((unsigned int)fn_8037C5D8(typeId) < typeCapacity) {
+    if ((unsigned int)LookupTuningType(typeId) < typeCapacity) {
         int first, second;
         if (mEntries->FindValues(first, second, nameHash))
             return (cTunables*)first;
@@ -362,7 +544,7 @@ void cTunables::AddParsable(const char* kind, const char* name, cParsable* value
 void cTunables::AddMember(int type, const char* kind, const char* name, void* value,
                          const char* options, const char* def, int length)
 {
-    fn_8037BC28(GetName(), type, kind, name, value, options, def, length);
+    RecordTuningMember(GetName(), type, kind, name, value, options, def, length);
 }
 
 // Tags have no effect in this build.
@@ -373,13 +555,13 @@ void cTunables::SetTag(const char*)
 // Starts a named group within this record's registration.
 void cTunables::BeginGroup(const char* group)
 {
-    fn_8037BCC0(GetName(), group);
+    RecordTuningGroupStart(GetName(), group);
 }
 
 // Closes the corresponding named group.
 void cTunables::EndGroup(const char* group)
 {
-    fn_8037BD34(GetName(), group);
+    RecordTuningGroupEnd(GetName(), group);
 }
 
 // The base record supplies no action for this hook.
