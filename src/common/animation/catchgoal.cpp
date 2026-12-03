@@ -1,5 +1,15 @@
 #include "common/animation/catchgoal.h"
 
+extern const COORD3 lbl_805DED28[];
+
+// Uses an explicit catch direction when supplied or selects one from the fielding table.
+COORD3 cCatchGoal::GetDirection()
+{
+    if (mUseDirection)
+        return mDirection;
+    return lbl_805DED28[mUnkA0];
+}
+
 // Records the fielding position to use when selecting the catch animation.
 cCatchGoal* cCatchGoal::SetDestination(COORD3 destination)
 {

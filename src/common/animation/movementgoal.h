@@ -11,6 +11,10 @@ class cChooseTarget;
 // The common movement request fields set by the action initializer. In progress.
 class cMovementRequest {
 public:
+    cPlayerAction* GetNextAction();
+    bool IsRunner(const cPlayer* player);
+    bool IsRunnerSlot(int slot);
+
     int mKind;              // 0x00: goal kind selected on reset
     cGoalMovement* mMovement; // 0x04: movement request embedded in the action
     char mPad08[4];         // 0x08: remaining common request state
@@ -27,7 +31,7 @@ public:
     cPlayerAction* mAction; // 0x44: action that owns this goal
 };
 
-extern "C" COORD3 fn_8027AF54(cMovementRequest* request, int base);
+extern "C" COORD3 GetMovementBasePoint(cMovementRequest* request, int base);
 
 // The inner movement request prepared in every animation action. In progress.
 class cGoalMovement : public cMovementRequest {
@@ -110,6 +114,25 @@ public:
 private:
     int mUnk48;            // 0x48: choice inspected by the update
     int mUnk4C;            // 0x4C: stage of the selected animation
+};
+
+// The payload initialized by animation action kind 3. In progress.
+class cActionGoal3 : public cMovementRequest {
+public:
+    void Reset();
+
+private:
+    int mUnk48;            // 0x48: reset to zero and tested by the goal update
+};
+
+// The payload initialized by animation action kind 11. In progress.
+class cActionGoal11 : public cMovementRequest {
+public:
+    void Reset();
+
+private:
+    unsigned int mAnimation; // 0x48: selector read by the goal update
+    int mStarted;            // 0x4C: latch set when the animation is applied
 };
 
 // The payload initialized by animation action kind 13. In progress.

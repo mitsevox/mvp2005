@@ -26,6 +26,7 @@ public:
     void SetUnkA0(int index);
     cCatchGoal* SetFlag23(int enabled);
     bool HasFlag12();
+    COORD3 GetDirection();
     float GetCombinedTime();
 
 private:

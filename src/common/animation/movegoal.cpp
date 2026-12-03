@@ -13,7 +13,7 @@ cMoveGoal* cMoveGoal::SetDestination(COORD3 destination) {
 // Uses the selected base as the goal's destination.
 cMoveGoal* cMoveGoal::SetBase(int base) {
     mBase = base;
-    COORD3 destination = fn_8027AF54(this, base);
+    COORD3 destination = GetMovementBasePoint(this, base);
     SetDestination(destination);
     return this;
 }
