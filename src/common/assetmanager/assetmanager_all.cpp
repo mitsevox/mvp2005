@@ -2176,6 +2176,50 @@ void cPackedAssetBuffer::Release()
     mSecondPackedBlock = 0;
 }
 
+extern const int lbl_805E1B34[4];
+extern const char lbl_805E186C[];
+
+// Reserves staging images and both blocks of each packed cache entry.
+void cPackedAssetCache::AllocateBuffers(int useSmallCache)
+{
+    int stagingCount = lbl_805E1B34[0];
+    int memoryClass = GetResourceMemoryPools()->GetMappedMemoryClass(1);
+    int index;
+    for (index = 0; index < stagingCount; ++index) {
+        mStagingHandles[index].mImage = MEM_allocz(lbl_805E186C, 55000, memoryClass | 0x400);
+        if (!mStagingHandles[index].mImage)
+            mStagingHandles[index].mImage = MEM_alloc(lbl_805E186C, 55000, mb_default | 0x400);
+    }
+
+    mBufferCount = useSmallCache ? 10 : 35;
+    mBuffers = new ((cMemHeap*)0) cPackedAssetBuffer[mBufferCount];
+
+    for (index = 0; index < mBufferCount; ++index)
+        mBuffers[index].AllocateFirstBlock();
+    for (index = 0; index < mBufferCount; ++index)
+        mBuffers[index].AllocateSecondBlock();
+}
+
+// Releases the staging images and packed blocks before removing the backing array.
+void cPackedAssetCache::ReleaseBuffers()
+{
+    int index = 0;
+    while (index < mBufferCount)
+        mBuffers[index++].Release();
+
+    int stagingCount = lbl_805E1B34[0];
+    for (index = 0; index < stagingCount; ++index) {
+        MEM_free(mStagingHandles[index].mImage);
+        mStagingHandles[index].mImage = 0;
+    }
+
+    mBufferCount = 0;
+    if (mBuffers) {
+        delete[] mBuffers;
+        mBuffers = 0;
+    }
+}
+
 extern const char lbl_805DFC34[];
 extern const char lbl_805E15E0[];
 extern const char lbl_805E15E8[];
