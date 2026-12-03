@@ -422,6 +422,7 @@ public:
     int AppendLabelRow(const unsigned short* text);
     unsigned int CountLabelRows() const;
     void ClearLabelRows();
+    int HasLabelRowWord(unsigned int word) const;
     unsigned int CountLinkRows() const;
     void ClearLinkRows();
     void CopyLinkRowHeader(unsigned int row, unsigned int* firstWord,
@@ -483,6 +484,7 @@ public:
     int HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const;
     int FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const;
     int HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const;
+    void RemoveIndexedRowThirdListWord(unsigned int key, unsigned int word);
     bool HasIndexedRowWord(unsigned int word, unsigned int key) const;
     void RemoveIndexedRowWord(unsigned int key, unsigned int word);
     void ResetIndexedRow(unsigned int key, int keepPairs);

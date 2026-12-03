@@ -5015,6 +5015,16 @@ void cDatabaseTableManager::ClearLabelRows()
     fn_805A06A4(mLabelRows);
 }
 
+// Checks the stored label words for a matching value.
+int cDatabaseTableManager::HasLabelRowWord(unsigned int word) const
+{
+    for (unsigned int row = 0; row < CountLabelRows(); ++row) {
+        if (GetLabelRowWord(row) == word)
+            return 1;
+    }
+    return 0;
+}
+
 // Returns the active count in the link store.
 unsigned int cDatabaseTableManager::CountLinkRows() const
 {
@@ -5178,6 +5188,8 @@ int fn_8053B900(const DatabaseIndexedRow* row, unsigned int word);
 int fn_8053B934(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord);
 void fn_8053B980(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
 unsigned int fn_8053BA1C(const DatabaseIndexedRow* row, unsigned int group);
+unsigned int fn_805A1918(const DatabaseIndexedRow* row, unsigned char position);
+int fn_805A1930(const DatabaseIndexedRow* row);
 void fn_8059AB5C(DatabaseScalarStore* store, int field, unsigned int word);
 unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
 }
@@ -5388,6 +5400,23 @@ int cDatabaseTableManager::HasIndexedRowFourthListWord(unsigned int key, unsigne
 {
     int position;
     return FindIndexedRowFourthListWord(key, word, &position);
+}
+
+// Removes the first matching word while keeping the remaining entries in order.
+void cDatabaseTableManager::RemoveIndexedRowThirdListWord(unsigned int key, unsigned int word)
+{
+    DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
+    for (int position = 0; position < fn_805A1930(row); ++position) {
+        if (fn_805A1918(row, static_cast<unsigned char>(position)) == word) {
+            DatabaseIndexedWordList& list = row->mLists[2];
+            if (static_cast<unsigned int>(position) < list.mCount) {
+                for (unsigned int next = position; next < list.mCount; ++next)
+                    list.mIndexes[next] = list.mIndexes[next + 1];
+                --list.mCount;
+            }
+            return;
+        }
+    }
 }
 
 // Tests whether the row's backing array contains the requested word.
