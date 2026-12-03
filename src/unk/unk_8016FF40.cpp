@@ -1,7 +1,83 @@
 #include "unk/unk_8016FF40.h"
-
 #include "gamelib/gamelib.h"
 #include "realcore/realstd/ustr.h"
+#include "realcore/realmem.h"
+#include <string.h>
+
+// Returns the descriptor for a registered segment index.
+cEncodedRecord::Segment* cEncodedRecord::GetSegment(int index) const
+{
+    return mSegments[index];
+}
+
+// A zero lookup key selects the record through its second gate word.
+bool cEncodedRecord::MatchesKey(unsigned int key) const
+{
+    bool matches;
+    if (mUnk00 == 0) {
+        matches = false;
+    } else if (key != 0) {
+        matches = key == mMetadata.mKey;
+    } else {
+        matches = mUnk04 != 0;
+    }
+    return matches;
+}
+
+// Compares the byte tags used to identify equivalent records.
+bool cEncodedRecord::HasSameTag(const cEncodedRecord& other) const
+{
+    return strcmp(mMetadata.mTag, other.mMetadata.mTag) == 0;
+}
+
+// Reports an invalid segment or a gated record with a missing key.
+bool cEncodedRecord::NeedsValidation() const
+{
+    for (int i = 0; i < 4; ++i) {
+        if (mSegmentStatus[i] == -1) {
+            return true;
+        }
+    }
+    if (mUnk00 != 0 && mUnk04 != 0) {
+        if (mMetadata.mKey == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Stores the range CRC, or zero when the byte range is absent.
+void cEncodedRecord::WriteChecksum(const void* bytes, int length, unsigned int& checksum) const
+{
+    checksum = bytes != 0 ? MEM_crc32(bytes, length) : 0;
+}
+
+// Checks each segment, excluding the checksum table from the metadata segment's final check.
+void cEncodedRecord::VerifyChecksums()
+{
+    const char* payload = static_cast<const char*>(mSegments[0]->mBytes) + sizeof(mMetadata.mSegmentChecksums);
+    int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
+    unsigned int checksum;
+    for (int i = 0; i < 4; ++i) {
+        WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, checksum);
+        mSegmentStatus[i] = memcmp(&checksum, &mMetadata.mSegmentChecksums[i], sizeof(checksum)) == 0 ? 1 : -1;
+    }
+    WriteChecksum(payload, payloadLength, checksum);
+    mSegmentStatus[0] = memcmp(&checksum, &mMetadata.mSegmentChecksums[0], sizeof(checksum)) == 0 ? 1 : -1;
+}
+
+// Updates checksums and byte counts before storage, then clears the old validation status.
+void cEncodedRecord::GenerateChecksums()
+{
+    const char* payload = static_cast<const char*>(mSegments[0]->mBytes) + sizeof(mMetadata.mSegmentChecksums);
+    int payloadLength = mSegments[0]->mLength - (int)sizeof(mMetadata.mSegmentChecksums);
+    for (int i = 0; i < 4; ++i) {
+        WriteChecksum(mSegments[i]->mBytes, mSegments[i]->mLength, mMetadata.mSegmentChecksums[i]);
+        mMetadata.mSegmentLengths[i] = mSegments[i]->mLength;
+        mSegmentStatus[i] = 0;
+    }
+    WriteChecksum(payload, payloadLength, mMetadata.mSegmentChecksums[0]);
+}
 
 // The recovered prefix of the object that owns the deferred callbacks.
 class cDeferredCallbackOwner
