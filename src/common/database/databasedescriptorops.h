@@ -534,7 +534,7 @@ struct DatabaseSizedDescriptorView : DatabaseTableDescriptor {
 
 // The primary descriptor carries its source name after the capacity.
 struct DatabaseNamedDescriptorView : DatabaseSizedDescriptorView {
-    char mSourceName[16];
+    char mSourceName[16]; // View through the descriptor end. The native string capacity is unresolved.
 };
 
 // In progress. Storage view of the payload descriptor's row consumers.

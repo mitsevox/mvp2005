@@ -4380,7 +4380,7 @@ DatabaseExtendedByteRowIndex::~DatabaseExtendedByteRowIndex()
     }
 }
 
-// All integer fields in this row schema have a zero upper bound.
+// This query reports zero for every selector. Packed writes use their own field limits.
 int DatabaseExtendedByteRowIndex::GetFieldMaximum(int field)
 {
     int value = 0;
@@ -4472,7 +4472,7 @@ void DatabaseExtendedRow12Index::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
-// All integer fields in this row schema have a zero upper bound.
+// This query reports zero for every selector. Packed writes use their own field limits.
 int DatabaseExtendedRow12Index::GetFieldMaximum(int field)
 {
     int value = 0;
@@ -4660,7 +4660,7 @@ void DatabaseAuxiliaryTailRow16Index::ClearRow(unsigned int row)
         MEM_clear(&mRows[row], sizeof(*mRows));
 }
 
-// All integer fields in this row schema have a zero upper bound.
+// This query reports zero for every selector. Packed writes use their own field limits.
 int DatabaseAuxiliaryTailRow16Index::GetFieldMaximum(int field)
 {
     int value = 0;
