@@ -1037,4 +1037,33 @@ void FnDeltaSingleQ::Eval(float, float time, float* values) {
     EvalSQTMasked(time, 0, values);
 }
 
+// Ends raw pose playback; deleting the player releases its own storage.
+FnRawPoseChannel::~FnRawPoseChannel() {
+}
+
+// Starts quaternion sampling at the first key of an unbound track.
+FnStatelessQ::FnStatelessQ() {
+    mKind = AnimTypeId::StatelessQuaternion;
+    mKeyIndex = 0;
+}
+
+// Ends quaternion playback; deleting the player releases its own storage.
+FnStatelessQ::~FnStatelessQ() {
+}
+
+// Identifies an unbound three-component player for the animation pool.
+FnStatelessF3::FnStatelessF3() {
+    mKind = AnimTypeId::StatelessThreeComponent;
+}
+
+// Ends position playback; deleting the player releases its own storage.
+FnStatelessF3::~FnStatelessF3() {
+}
+
+// Starts palette pose sampling with the first key selected.
+FnPoseAnim::FnPoseAnim() {
+    mKind = AnimTypeId::PalettePose;
+    mKeyIndex = 0;
+}
+
 } // namespace EAGLAnim

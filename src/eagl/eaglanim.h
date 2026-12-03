@@ -30,7 +30,11 @@ struct FreeBlock {
 // Animation-channel kind. In progress: the factory's full enumeration is unresolved.
 class AnimTypeId {
 public:
-    enum Type {};
+    enum Type {
+        StatelessQuaternion = 22,
+        StatelessThreeComponent = 23,
+        PalettePose = 25
+    };
 };
 
 // Owns the interface for allocating animation channels and their playback data.
@@ -167,6 +171,7 @@ protected:
 // Playback with a bound map. In progress: the retail table adds the map accessors.
 class FnAnimWithMap : public FnAnim {
 public:
+    FnAnimWithMap();
     virtual ~FnAnimWithMap();
     virtual int GetDimension() const;
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
@@ -241,8 +246,10 @@ private:
 // Map binding and sample width are recovered. In progress.
 class FnPoseAnim : public FnAnimWithMap {
 public:
+    FnPoseAnim();
     virtual ~FnPoseAnim();
     virtual int GetDimension() const;
+    virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
     virtual bool GetLength(float& length) const;
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
 
@@ -301,7 +308,9 @@ public:
 // Only the shared player prefix is declared here.
 class FnStatelessQ : public FnAnimWithMap {
 public:
+    FnStatelessQ();
     virtual ~FnStatelessQ();
+    virtual void UseFPS(bool enable);
     virtual bool GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual int GetDimension() const;
@@ -310,13 +319,24 @@ public:
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual const AttributeBlock* GetAttributeBlock();
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+
+    // Releases player storage through the same allocator as the channel pool.
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    unsigned short mKeyIndex;
+    char mPad12[6]; // Remaining stateless playback controls.
 };
 
 // Frame timing and attributes from a stateless three-component map. In progress.
 // Only the shared player prefix is declared here.
 class FnStatelessF3 : public FnAnimWithMap {
 public:
+    FnStatelessF3();
     virtual ~FnStatelessF3();
+    virtual void UseFPS(bool enable);
     virtual bool GetAnimatedBones(BoneMask* mask, int& count, int& first, int& last);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual int GetDimension() const;
@@ -325,6 +345,14 @@ public:
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual const AttributeBlock* GetAttributeBlock();
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+
+    // Releases player storage through the same allocator as the channel pool.
+    static void operator delete(void* pointer, unsigned int size) {
+        EAGLInternal::EAGLFree(pointer, size);
+    }
+
+private:
+    char mPad10[8]; // Stateless playback controls after the map pointer.
 };
 
 // Fast quaternion map prefix. In progress: playback uses its packed bone list.
