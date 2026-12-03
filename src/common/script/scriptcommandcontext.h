@@ -96,20 +96,25 @@ public:
     char mPadA58[4];               // Unmodeled tail of the 0xA5C-byte context.
 };
 
-// Owns the three script playback contexts. In progress. Only the context array is modeled.
+// Owns the three playback contexts. In progress. The contexts and cached activity are modeled.
 class cScriptPlayback {
 public:
     bool HasActiveControlTracks();
     cPlayer* GetTrackPlayer(int track);
+    int GetPlaybackActive() const { return mPlaybackActive; }
     int Unk8016AD44();
     int Unk8016ADC4();
     int Unk8016AE34();
+    int Unk8016AEEC();
     int Unk8016AF4C();
+    void UpdatePlayback();
     void DrawTrackStates();
 
 private:
     char mPad0[0x1E28];                        // Runtime data before the context array.
     cScriptCommandContext mContexts[3];        // Primary context and two concurrent contexts.
+    char mPad3D3C[0x54];                       // Unmodeled runtime state before activity.
+    int mPlaybackActive;                       // Cached activity of the playback executor.
 };
 
 #endif

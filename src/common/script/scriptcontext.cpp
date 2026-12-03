@@ -274,6 +274,20 @@ int cScriptPlayback::Unk8016AE34()
     return active;
 }
 
+extern "C" int fn_8016AE94(cScriptPlayback* playback);
+extern "C" int fn_8016AF9C(cScriptPlayback* playback);
+
+// Permits a scene operation only when all three playback guards are clear.
+int cScriptPlayback::Unk8016AEEC()
+{
+    int allowed = !fn_8016AE94(this);
+    if (Unk8016AE34())
+        allowed = 0;
+    if (fn_8016AF9C(this))
+        allowed = 0;
+    return allowed;
+}
+
 // Reports whether a current context has either of two related script keys.
 int cScriptPlayback::Unk8016AF4C()
 {
@@ -287,6 +301,16 @@ int cScriptPlayback::Unk8016AF4C()
         }
     }
     return active;
+}
+
+extern "C" void fn_8016B2F0(cScriptPlayback* playback);
+extern "C" bool fn_8016C39C(cScriptPlayback* playback);
+
+// Advances playback and refreshes the activity used by the scene's cue checks.
+void cScriptPlayback::UpdatePlayback()
+{
+    fn_8016B2F0(this);
+    mPlaybackActive = fn_8016C39C(this);
 }
 
 extern "C" void fn_8016D368(cScriptCommandContext* context, float* y);
