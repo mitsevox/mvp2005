@@ -99,7 +99,7 @@ public:
     // Keeps the active batter's destination base for the runner watch.
     void Unk801D865C();
 
-    // Unknown; the runner watch passes a runner and the base it reached (0x801D869C).
+    // Records the runner watch's destination and refreshes active runner movement when it advances.
     void RecordRunnerDestination(cPlayer* runner, int base);
     void RefreshRunnerMovement(cPlayer* runner, int force);
     void UpdateBatterRunningFlag(cPlayer* runner);

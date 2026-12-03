@@ -157,7 +157,7 @@ void cBatterAICPU::Unk801D34E4()
 {
     cScene* scene = mScene;
     mUnk44.mUnkC =
-#line 1362 "/mvp2004/source/common/ai/batter/batteraicpu.cpp"
+#line 1362
         BatterInterpolate(0.7f, SampleBatterRandom(scene->mRandom, 1.0f, __FILE__, __LINE__), 1.0f);
     mUnk44.mUnk10 = 0.0f;
 }

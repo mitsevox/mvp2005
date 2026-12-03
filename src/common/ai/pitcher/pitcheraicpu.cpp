@@ -374,7 +374,8 @@ float cPitcherAIUnk440::SampleStaminaAdjustment(int pitch)
         spread = 0.15f;
 
 #line 1931
-    float adjustment = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f - 0.05f;
+    float sample = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f;
+    float adjustment = sample - 0.05f;
     if (mScene->mMode == 8)
         adjustment = 1.0f;
     return adjustment;
@@ -403,7 +404,8 @@ float GetCPUPitchAdjustment(float stamina, float pitchValue, float adjustedStami
     case 4: offset = -0.05f; break;
     case 5: offset = -0.1f; break;
     }
-    return staminaFactor * pitchFactor * adjustmentFactor - offset;
+    float deliveryFactor = staminaFactor * pitchFactor;
+    return deliveryFactor * adjustmentFactor - offset;
 }
 
 // Uses a small random offset on each axis when the scene requests a randomized aim.
