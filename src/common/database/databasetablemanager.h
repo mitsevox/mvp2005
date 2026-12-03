@@ -711,4 +711,8 @@ private:
     cDatabaseIndex* mTailIndex;
 };
 
+extern cDatabaseTableManager* lbl_8061930C;
+extern "C" void ReadDatabaseCursorBytes(cDatabaseTableManager* manager, char*& cursor, void* bytes,
+                                        unsigned int width);
+
 #endif

@@ -39,7 +39,8 @@ struct DatabaseStoredRowPayload {
 // In progress. Stored fields and section records use a fixed 0x6EC-byte stride.
 struct DatabaseStoredRow {
     unsigned short mLabel[9];
-    char mUnknown12[0x22]; // Bytes before the keyed label word remain unresolved.
+    char mUnknown12[2]; // Unresolved bytes before the packed columns.
+    unsigned char mColumnStorage[0x20]; // Packed columns transferred as one span.
     unsigned int mLabelWord;
     unsigned int mFlags; // 0x38. The high bit marks a changed row.
     unsigned short mSectionCounts[11];
@@ -114,6 +115,9 @@ extern "C" {
 void WriteDatabaseScalar(DatabaseScalarStore* store, int field, unsigned int word);
 unsigned int ReadDatabaseScalar(const DatabaseScalarStore* store, int field);
 void WriteDatabaseStoredRowLabel(DatabaseStoredRow* row, const unsigned short* text, unsigned int length);
+int GetDatabaseStoredSectionCapacity(const DatabaseStoredRow* row, int section);
+int GetDatabaseStoredSectionType(const DatabaseStoredRow* row, int section);
+void CopyDatabaseStoredRowSectionText(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue);
 unsigned int CountDatabaseStoredSectionEntries(const DatabaseStoredRow* row, int section);
 unsigned int ReadDatabaseStoredLabelWord(const DatabaseStoredRow* row, int field);
 void WriteDatabaseStoredLabelWord(DatabaseStoredRow* row, int field, unsigned int value);
@@ -200,6 +204,8 @@ unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsign
 
 // In progress. The linked operations manage five payload words and the native vtable at +0x14.
 struct DatabaseCompactRow {
+    DatabaseCompactRow() { Clear(); }
+    DatabaseCompactRow(const DatabaseCompactRow& row);
     virtual ~DatabaseCompactRow();
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     void Clear();
@@ -211,6 +217,26 @@ struct DatabaseCompactRow {
         unsigned short mUnknown00; // Unmodeled halfword before the expiry threshold.
         unsigned short mExpiry;
     } mTiming;
+};
+
+// Packs five codes into the same row layout as its base.
+struct DatabasePackedCodesRow : DatabaseCompactRow {
+    DatabasePackedCodesRow(const DatabasePackedCodesRow& row);
+    DatabasePackedCodesRow(int code);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                           unsigned int thirdWord, signed char second, signed char third,
+                           signed char fourth, signed char fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                           unsigned int thirdWord, unsigned int codes, unsigned int fourth,
+                           unsigned int fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                           unsigned int secondWordHigh, unsigned int thirdWord,
+                           unsigned int codes, unsigned int fourth, signed char fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
+                           unsigned int secondWordHigh, unsigned int thirdWord,
+                           signed char second, signed char third, signed char fourth,
+                           signed char fifth, int timing);
+    virtual ~DatabasePackedCodesRow();
 };
 
 // The thirty-two compact rows begin after the active count.
