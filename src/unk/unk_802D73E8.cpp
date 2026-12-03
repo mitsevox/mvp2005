@@ -1,11 +1,246 @@
+// Controller routing and pad sample recording share this retail input object.
+// Its original source path remains unknown.
+#include "padinputmanager.h"
 #include "padrecord.h"
-
+#include "math.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
-
 #include <stdio.h>
 #include <string.h>
+
+extern cPadInputManager* lbl_8061EDF8;
+extern int lbl_8061EDFC;
+extern int lbl_8061EE00;
+extern float lbl_8061EE04;
+extern int lbl_8061EE0C;
+extern int lbl_8061EE10;
+extern int lbl_8061EE1C;
+extern int lbl_8061EE24[];
+extern int lbl_8061F24C[];
+extern int lbl_8061F678;
+extern cPadInput* lbl_8068DF34;
+
+extern "C" void fn_802D77F0();
+extern "C" int fn_802D78D8(int checkMode);
+
+int GetControllerDeviceCount();
+cPadInput* GetControllerDevice(int slot);
+float ReadMappedControllerValue(int slot, int control);
+float ReadMappedControllerAngle(int slot, int control);
+
+// Advances the registered devices without new hardware input.
+void AdvanceControllerSamplesWithoutInput() {
+    lbl_8061EDF8->AdvanceDeviceSamples();
+}
+
+// Clears device samples and resets the controller update count.
+void ClearControllerSamples() {
+    lbl_8061EDF8->ClearDeviceSamples(-1, -1);
+    lbl_8061EE1C = 0;
+}
+
+// Begins a hardware sample once the controller manager has been initialized.
+void BeginControllerSample() {
+    if (lbl_8061EE10) {
+        lbl_8061EDF8->BeginDeviceSamples();
+    }
+}
+
+// Checks again after allowing the hardware state to settle, returning -1 when no slot qualifies.
+int ConfirmDisconnectedController(int checkMode) {
+    int slot;
+    if (fn_802D78D8(checkMode) == -1) {
+        slot = -1;
+    } else {
+        fn_802D77F0();
+        slot = fn_802D78D8(checkMode);
+    }
+    return slot;
+}
+
+// Enables the dead-zone adjustment applied during analog sampling.
+void EnableControllerDeadZones() {
+    lbl_8061F678 = 0;
+}
+
+// Lets analog samples bypass the dead-zone adjustment.
+void DisableControllerDeadZones() {
+    lbl_8061F678 = 1;
+}
+
+// Polls the manager status hook used by the hardware startup loop.
+int QueryControllerManagerStatus(int* status) {
+    return lbl_8061EDF8->QueryStatus(status);
+}
+
+// Maps a logical slot to its device slot. This build uses the same numbering for both.
+int MapControllerSlot(int slot) {
+    return slot;
+}
+
+// Allows controller rumble requests to reach the active devices.
+void EnableControllerRumble() {
+    lbl_8061EE0C = 1;
+}
+
+// Counts slots whose attached device reports an active connection.
+int CountConnectedControllers() {
+    int count = 0;
+    for (int slot = 0; slot < GetControllerDeviceCount(); slot++) {
+        if (GetControllerDevice(slot)->IsConnected()) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Tests a nonzero enabled control value. A slot of -1 has no input.
+int IsControllerControlActive(int slot, int control) {
+    if (slot != -1) {
+        int mask = lbl_8061EE24[control];
+        if ((lbl_8061EDFC & mask) || mask == -1) {
+            float input = ReadMappedControllerValue(slot, control);
+            return input != 0.0f;
+        }
+    }
+    return 0;
+}
+
+// Reads an enabled analog control. An unavailable control gives a neutral value of zero.
+extern "C" float ReadControllerValue(int slot, int control) {
+    if (slot != -1) {
+        int mask = lbl_8061EE24[control];
+        if ((lbl_8061EDFC & mask) || mask == -1) {
+            return ReadMappedControllerValue(slot, control);
+        }
+    }
+    return 0.0f;
+}
+
+// Reads an enabled control angle in radians. A full turn marks an unavailable angle.
+float ReadControllerAngle(int slot, int control) {
+    if (slot != -1) {
+        int mask = lbl_8061EE24[control];
+        if ((lbl_8061EDFC & mask) || mask == -1) {
+            return ReadMappedControllerAngle(slot, control);
+        }
+    }
+    return 2.0f * M_PI;
+}
+
+// Returns the cached angle used while forming a hardware sample.
+float GetFallbackControllerAngle() {
+    return lbl_8061EE04;
+}
+
+// Returns the number of occupied device slots, including any device awaiting a connection.
+int GetControllerDeviceCount() {
+    return lbl_8061EDF8->CountDevices();
+}
+
+// Returns the device registered in a controller slot.
+cPadInput* GetControllerDevice(int slot) {
+    return lbl_8061EDF8->GetDevice(slot);
+}
+
+// Selects the mapping for a control before reading its analog value.
+float ReadMappedControllerValue(int slot, int control) {
+    float value = 0.0f;
+    if (slot != -1) {
+        slot = MapControllerSlot(slot);
+        cPadInput* pad = lbl_8061EDF8->mDevices[slot];
+        pad->mUnk10B8 = lbl_8061F24C[control];
+        value = fn_802DC1D8(pad, control);
+    }
+    return value;
+}
+
+// Selects the mapping for a control before reading its angle in radians.
+float ReadMappedControllerAngle(int slot, int control) {
+    float angle = 2.0f * M_PI;
+    if (slot != -1) {
+        slot = MapControllerSlot(slot);
+        cPadInput* pad = lbl_8061EDF8->mDevices[slot];
+        pad->mUnk10B8 = lbl_8061F24C[control];
+        angle = fn_802DC3E8(pad, control);
+    }
+    return angle;
+}
+
+// Queues a control mask and suppresses the current mask until the next update.
+void QueueControllerControlMask(int mask) {
+    if ((lbl_8061EDFC == 0 || lbl_8061EE00 == lbl_8061EDFC) && lbl_8061EDFC != mask) {
+        lbl_8061EDFC = 0;
+        lbl_8061EE00 = mask;
+    }
+}
+
+// Counts devices registered in the four hardware slots.
+int cPadInputManager::CountDevices() {
+    int count = 0;
+    for (int slot = 0; slot < 4; slot++) {
+        if (mDevices[slot]) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Resolves a slot to its registered device, or null if it has none.
+cPadInput* cPadInputManager::GetDevice(int slot) {
+    return mDevices[slot];
+}
+
+// Begins hardware sampling on registered devices and publishes the current device.
+void cPadInputManager::BeginDeviceSamples() {
+    for (int slot = 0; slot < 4; slot++) {
+        lbl_8068DF34 = mDevices[slot];
+        if (lbl_8068DF34) {
+            lbl_8068DF34->BeginHardwareSample();
+        }
+    }
+}
+
+// Finishes hardware sampling on registered devices.
+void cPadInputManager::FinishDeviceSamples() {
+    for (int slot = 0; slot < 4; slot++) {
+        cPadInput* pad = mDevices[slot];
+        if (pad) {
+            pad->FinishHardwareSample();
+        }
+    }
+}
+
+// Advances registered device samples without new hardware input.
+void cPadInputManager::AdvanceSamplesWithoutInput() {
+    for (int slot = 0; slot < 4; slot++) {
+        cPadInput* pad = mDevices[slot];
+        if (pad) {
+            pad->AdvanceWithoutInput();
+        }
+    }
+}
+
+// Clears two specified devices, or all registered devices if either slot is -1.
+void cPadInputManager::ClearSamples(int firstSlot, int secondSlot) {
+    if (firstSlot == -1 || secondSlot == -1) {
+        for (int slot = 0; slot < 4; slot++) {
+            cPadInput* pad = mDevices[slot];
+            if (pad) {
+                pad->ResetSamples();
+            }
+        }
+    } else {
+        mDevices[firstSlot]->ResetSamples();
+        mDevices[secondSlot]->ResetSamples();
+    }
+}
+
+// The default status hook reports success without changing the caller's status word.
+int cPadInputManager::QueryStatus(int*) {
+    return 1;
+}
 
 extern "C" int fn_802DCB5C(cPadRecord* record);
 extern "C" int fn_802DCCCC(HANDLE_def* handle, int* offset, int* value);
