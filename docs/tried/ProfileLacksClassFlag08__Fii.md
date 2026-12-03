@@ -1,0 +1,3 @@
+# Profile class flag predicate
+
+The native lookup returns false when no profile exists, otherwise it tests whether the profile's class has bit 0x08 clear. The boolean comparison expression emits 19 instructions to the target's 20 and uses xori instead of reading the condition register. A local result initialized to false emits 20 instructions but moves the default ahead of the branch and needs a register copy for the result. Separate early returns score 79.5% in objdiff at the original 20-instruction size. The compiler places the no-profile return after the class check, whereas the target places it before. An explicit else produced the same branch layout. The original body remains linked.
