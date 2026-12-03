@@ -1060,7 +1060,7 @@ char* DatabaseRow28Index::ReadText(int field, unsigned int row, char* output)
     return output;
 }
 
-// Stores a bounded string in one of the two supported text fields.
+// Stores a bounded string, measuring its length only when the caller passes zero.
 void DatabaseRow28Index::WriteText(int field, unsigned int row, const char* source, int length)
 {
     if (row >= GetRowCapacity())
@@ -1948,7 +1948,7 @@ void cDatabaseTableManager::RemoveIndexedRowPair(unsigned int key, unsigned int 
     fn_8053B980(mIndexedRows->GetRow(key), group, firstWord);
 }
 
-// Counts occupied pairs in the selected group.
+// Counts leading occupied pairs, up to two per group.
 unsigned int cDatabaseTableManager::CountIndexedRowPairs(unsigned int key, unsigned int group) const
 {
     return fn_8053BA1C(mIndexedRows->GetRow(key), group);
