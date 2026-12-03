@@ -389,3 +389,8 @@ void cDirtEvent::Register()
     AddBool(lbl_805DE7B8, &mBackRightRip, 0, lbl_805DBD58);
     EndGroup(lbl_805DE728);
 }
+
+// This marker has no tunable settings.
+void cFirstTouchBase::Register()
+{
+}

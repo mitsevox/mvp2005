@@ -93,3 +93,8 @@ cTunables* cSwingComplete::Create()
 {
     return new (gMainHeap) cSwingComplete;
 }
+
+// This marker has no tunable settings.
+void cEndCheckSwing::Register()
+{
+}
