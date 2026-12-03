@@ -7,8 +7,12 @@
 
 #include "common/parsable.h"
 
-// One point of a curve, 12 bytes; matched code does not read its members.
-struct cSplinePoint;
+// One spline sample, stored as three consecutive floats.
+struct cSplinePoint {
+    float mArgument;
+    float mValue;
+    float mTangent;
+};
 
 // A curve given as points, read from text that the tuning data supplies.
 class cSpline : public cParsable {
