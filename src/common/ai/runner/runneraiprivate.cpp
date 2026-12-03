@@ -27,10 +27,37 @@ void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* 
 void fn_8035E604(cRunnerBaseCache* cache);
 void fn_8035E704(cRunnerCommands* commands, int slot);
 extern const COORD3 lbl_805DBA34;
+extern COORD3 lbl_8068CDB4;
 extern COORD3 lbl_8068CDC0;
+extern COORD3 lbl_8068CDCC;
 extern COORD3 lbl_8068CDD8;
 extern COORD3 lbl_8068CDF0;
 extern COORD3 lbl_8068CE14;
+}
+
+// Uses the runner's target base when the action has no explicit base.
+extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer* runner, int base)
+{
+    if (base == -1)
+        base = runner->mTargetBase;
+
+    COORD3 direction;
+    switch (base) {
+    case 0:
+        direction = lbl_8068CDCC;
+        break;
+    case 1:
+        direction = lbl_8068CDB4;
+        break;
+    case 2:
+        direction = lbl_8068CDF0;
+        break;
+    default:
+        direction = lbl_8068CDF0;
+        break;
+    }
+    fn_8027A898(goal, direction);
+    fn_80287DB8(goal, 10);
 }
 
 // Chooses the movement direction for the runner's current destination base.
