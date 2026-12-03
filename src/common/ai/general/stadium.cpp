@@ -3,7 +3,12 @@
 // The inner source placement of the lighting and asset helpers is provisional.
 #include "common/ai/general/stadium.h"
 #include "common/ai/general/locationobject.h"
+#include "common/ai/scenes/scene.h"
 #include <string.h>
+
+extern "C" int fn_80183EA0(cStadium* stadium, cStadiumComponentSource* source, int component);
+extern "C" void fn_80308C60(cStadiumComponentFlags* destination, int slot, int flag);
+extern "C" void fn_80185E38(cStadiumScoreboard* scoreboard);
 
 // Rebuilds the stored positions and dugout actor slots before setting up the wind.
 void cStadium::InitStadium()
@@ -188,6 +193,15 @@ int RemapStadiumComponentIndex(int index)
     }
 }
 
+// Updates the source component and optionally publishes its flag to the model.
+void cStadium::UpdateComponentFlag(int component, cStadiumComponentFlags* destination,
+                                   cStadiumComponentSource* source, bool publish)
+{
+    int flag = fn_80183EA0(this, source, component);
+    if (publish)
+        fn_80308C60(destination, RemapStadiumComponentIndex(component), flag);
+}
+
 // Measures the scoreboard's frame distance from a celebration effect.
 int StadiumFrameDistance(int difference)
 {
@@ -222,6 +236,14 @@ void cStadiumScoreboard::SelectGameVariant(int setting)
             variant = 3;
     }
     SetGameVariant(variant);
+}
+
+// Updates the scoreboard display and selects its variant for the current inning.
+void cStadiumScoreboard::RefreshInningDisplay()
+{
+    fn_80185E38(this);
+    cScene* scene = (cScene*)mOwner;
+    SelectGameVariant(scene->mUnk6F8->mRoster->mState.mInning);
 }
 
 // Asset keys in stadium selection order, including the separately indexed night variants.
