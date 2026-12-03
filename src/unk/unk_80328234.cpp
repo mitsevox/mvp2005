@@ -1,4 +1,5 @@
 #include "common/spline.h"
+#include "realcore/realmath.h"
 
 // Releases the point array when it is present and clears both ownership fields.
 void cSpline::Clear()
@@ -62,4 +63,61 @@ float CubicHermiteSegment::Evaluate(float t) const
            - t2 * (3.0f * (mLeft - mRight) + (mLeftTangent + mLeftTangent) + mRightTangent)
            + t3 * ((mLeft - mRight) + (mLeft - mRight) + mLeftTangent + mRightTangent);
     return result;
+}
+
+class VectorHermiteCurve {
+public:
+    void Reset(float relativeTolerance);
+    COORD3 EvaluatePosition(float t) const;
+    void AppendPoint(const COORD3& point, const COORD3& tangent);
+
+private:
+    int mPointCount;
+    CubicHermiteSegment mX[3];
+    CubicHermiteSegment mY[3];
+    CubicHermiteSegment mZ[3];
+    COORD3 mLastPoint;
+    COORD3 mLastTangent;
+    float mPreviousSearchStep;
+    float mRelativeTolerance;
+    float mMaxDistanceRatioSquared;
+    float mMinDistanceRatioSquared;
+};
+
+// Selects a segment and rewrites the parameter in its local interval.
+extern "C" int fn_8033D79C(const VectorHermiteCurve* curve, float* parameter);
+
+// Empties the curve and initializes the relative bounds for its distance search.
+void VectorHermiteCurve::Reset(float relativeTolerance)
+{
+    mPointCount = 0;
+    mPreviousSearchStep = 0.0f;
+    mRelativeTolerance = relativeTolerance;
+    mMaxDistanceRatioSquared = (1.0f + relativeTolerance) * (1.0f + relativeTolerance);
+    mMinDistanceRatioSquared = (1.0f - relativeTolerance) * (1.0f - relativeTolerance);
+}
+
+// Evaluates all three components at the segment parameter for t.
+COORD3 VectorHermiteCurve::EvaluatePosition(float t) const
+{
+    float parameter = t;
+    int segment = fn_8033D79C(this, &parameter);
+    COORD3 point;
+    point.x = mX[segment].Evaluate(parameter);
+    point.y = mY[segment].Evaluate(parameter);
+    point.z = mZ[segment].Evaluate(parameter);
+    return point;
+}
+
+// Extends the curve from the previous point and remembers the new endpoint.
+void VectorHermiteCurve::AppendPoint(const COORD3& point, const COORD3& tangent)
+{
+    if (mPointCount > 0) {
+        mX[mPointCount - 1].Set(mLastPoint.x, point.x, mLastTangent.x, tangent.x);
+        mY[mPointCount - 1].Set(mLastPoint.y, point.y, mLastTangent.y, tangent.y);
+        mZ[mPointCount - 1].Set(mLastPoint.z, point.z, mLastTangent.z, tangent.z);
+    }
+    mLastPoint = point;
+    mLastTangent = tangent;
+    ++mPointCount;
 }
