@@ -88,14 +88,14 @@ int cHeapRegistry::FindSlot(int key)
     return -1;
 }
 
-// Resolves a registry slot to its backing heap.
+// Resolves a registry slot to the allocator's memory class selector.
 cMemHeap* cHeapRegistry::GetHeap(int index)
 {
     int key = GetKey(index);
     return mTable->Get(key)->mHeap;
 }
 
-// Finds a registered slot for the supplied backing heap.
+// Finds a registered slot for the supplied memory class selector.
 int cHeapRegistry::FindHeapSlot(cMemHeap* heap)
 {
     unsigned int count = mTable->GetHeapCount();

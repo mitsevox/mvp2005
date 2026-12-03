@@ -74,7 +74,7 @@ private:
                    const char* options, const char* def, int length);
 };
 
-// The game's list of tuning records, found by type id and name.
+// The game's list of tuning records, found by type id and name. In progress.
 class cTunablesList {
 public:
     cTunablesList();
@@ -100,9 +100,9 @@ private:
     Table* mDefault;
     Table* mFallback;
     Table* mPrimary;
-    Table* mSecondary;
-    char mPad10[8];
-    HANDLE_def* mArchive;
+    Table* mSecondary;       // 0x0C
+    char mPad10[8];           // 0x10..0x17 between the table pointers and archive, layout unresolved
+    HANDLE_def* mArchive;     // 0x18
 };
 
 #endif

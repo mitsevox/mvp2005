@@ -18,10 +18,11 @@ public:
 private:
     void AllocateIndex(int capacity);
 
+    // In progress: the parsed name and the index it resolves to.
     struct NameRecord {
-        char mName[50];
-        char mPad32[2];
-        int mMemberIndex;
+        char mName[50];     // 0x00
+        char mPad32[2];    // 0x32..0x33 between the name and index, purpose unresolved
+        int mMemberIndex;  // 0x34
     };
 
     cHashTable* mEntries;

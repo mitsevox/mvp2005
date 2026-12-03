@@ -126,7 +126,7 @@ public:
     float mHeading;             // 0x888 heading in radians
 };
 
-// Optional placement for a choice. The placement helpers use the first axis and the position.
+// Optional placement for a choice. In progress: the placement helpers use the first axis and position.
 class cChooseTarget {
 public:
     // Its direction as a heading: -atan2(z, x) (0x8037B1F0).
@@ -135,10 +135,10 @@ public:
     void SetPosition(const COORD3& position);
 
     COORD3 mXAxis;            // 0x00
-    char mPad0C[0x24];
+    char mPad0C[0x24];        // 0x0C..0x2F includes the remaining basis rows
     COORD3 mPosition;         // 0x30
-    char mPad3C[0x80];
-    int mFlags;               // 0xBC bit 0: the direction is set
+    char mPad3C[0x80];        // 0x3C..0xBB before the flags, layout unresolved
+    int mFlags;               // 0xBC bit 0: use supplied placement
     char mPadC0[0xC];         // 0xC0 through 0xCB unknown
     int mAnimationCode;       // 0xCC code used when this target is supplied
     char mPadD0[8];           // 0xD0..0xD7: target timing state unused here
