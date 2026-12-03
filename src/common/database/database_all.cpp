@@ -1,5 +1,6 @@
 // Comparison source for the database object. Member file boundaries are unresolved.
 #include "common/database/databaseindex.h"
+#include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
@@ -227,4 +228,68 @@ bool cDatabaseTableManager::HasExtendedKey(unsigned int key) const
 int cDatabaseTableManager::FindExtendedRowOrDefault(unsigned int key) const
 {
     return mExtendedTable.mIndex->FindIndexOrDefault(key);
+}
+
+extern "C" void fn_8059AC80(const DatabaseStoredRow* row, unsigned short* text, unsigned int capacity);
+extern "C" void fn_8059AC0C(DatabaseStoredRow* row, const unsigned short* text, unsigned int length);
+extern "C" void fn_8059BCD4(DatabaseStoredRow* row, int field, unsigned int value);
+extern "C" unsigned int fn_8059B988(const DatabaseStoredRow* row, int field);
+extern "C" unsigned int fn_8059BAA4(const DatabaseStoredRow* row, int field);
+extern "C" void fn_8059BCF0(DatabaseStoredRow* row, int field, unsigned int value);
+extern "C" void fn_8059BD58(DatabaseStoredRow* row, unsigned int amount);
+extern "C" int fn_8059D5C4(DatabaseStoredRow* row, int field);
+
+// Copies the stored 16-bit label to the caller's buffer.
+void cDatabaseRowTable::CopyRowLabel(unsigned int row, unsigned short* text,
+                                          unsigned int capacity) const
+{
+    fn_8059AC80(mRows->GetRow(row), text, capacity);
+}
+
+// Lets the record writer determine the label length from its terminator.
+void cDatabaseRowTable::SetRowLabel(unsigned int row, const unsigned short* text)
+{
+    fn_8059AC0C(mRows->GetRow(row), text, 0);
+}
+
+// Missing row indices have no record.
+DatabaseStoredRow* cDatabaseRowTable::GetRow(unsigned int row) const
+{
+    return mRows->GetRow(row);
+}
+
+// Forwards the scalar field and its replacement value to the record writer.
+void cDatabaseRowTable::SetRowWord(unsigned int row, int field, unsigned int value)
+{
+    fn_8059BCD4(mRows->GetRow(row), field, value);
+}
+
+// Returns the numeric column selected by the record reader.
+unsigned int cDatabaseRowTable::GetRowColumn(unsigned int row, int field) const
+{
+    return fn_8059B988(mRows->GetRow(row), field);
+}
+
+// Reads the separate word field through its selector.
+unsigned int cDatabaseRowTable::GetRowWord(unsigned int row, int field) const
+{
+    return fn_8059BAA4(mRows->GetRow(row), field);
+}
+
+// Forwards the column and supplied value to the existing update operation.
+void cDatabaseRowTable::UpdateRowColumn(unsigned int row, int field, unsigned int value)
+{
+    fn_8059BCF0(mRows->GetRow(row), field, value);
+}
+
+// Passes the same increment to the record's paired counter update.
+void cDatabaseRowTable::AccumulateRowCounters(unsigned int row, unsigned int amount)
+{
+    fn_8059BD58(mRows->GetRow(row), amount);
+}
+
+// Returns the existing status operation's result for the selected row.
+int cDatabaseRowTable::SetRowStatusFlag(unsigned int row, int field)
+{
+    return fn_8059D5C4(mRows->GetRow(row), field);
 }
