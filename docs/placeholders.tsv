@@ -2,6 +2,7 @@ kind	name	where
 class	BaseTaskRecord14	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord1C	src/common/ai/fielder/liveplaytasks.h
 class	BaseTaskRecord2C	src/common/ai/fielder/liveplaytasks.h
+class	BaseTaskRecord34	src/common/ai/fielder/liveplaytasks.h
 class	FnAnimUnkBase	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h

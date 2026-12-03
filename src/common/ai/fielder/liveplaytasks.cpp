@@ -12,11 +12,12 @@ extern "C" void fn_802123D4(cFielderAIPrivate* fielder, int clearCoverage, int o
 extern "C" void fn_80212550(cFielderAIPrivate* fielder, const COORD3* point,
                              int taskMode, int taskOption, float first, float second);
 extern "C" void fn_80214F1C(cFielderAIPrivate* fielder, int taskMode, int taskOption, float time);
+extern "C" bool fn_80215E6C(cFielderAIPrivate* fielder, cPlayer* player);
+extern "C" bool fn_80215E94(cFielderAIPrivate* fielder, const cPlayer* player, const COORD3* point, int wide);
 extern "C" void fn_8021C24C(cFielderAIPrivate* fielder, cPlayer* player);
 extern "C" void fn_8021D4A4(cFielderAIPrivate* fielder);
 extern "C" void fn_8021D5D4(cFielderAIPrivate* fielder, int slot, FielderTaskRecord* record);
 extern "C" bool fn_80226BC0(cFielderAIPrivate* fielder);
-extern "C" void fn_802278F4(cFielderAIPrivate* fielder);
 extern "C" void fn_80229EF8(cFielderAIPrivate* fielder, int slot, int base, int otherSlot, int option);
 
 // Applies the extra fielding check only when a controlled defender has an assignment.
@@ -177,6 +178,22 @@ void BaseTaskRecord2C::Reset()
     mUnk1C = 99.0f;
     mUnk20 = -1.0f;
     mPlayer = 0;
+}
+
+// Restores the base-task record before the next evaluation.
+void BaseTaskRecord34::Reset()
+{
+    mUnk0 = 0;
+    mUnk4 = 0;
+    mUnk8 = 0;
+    mUnkC = -99.0f;
+    mUnk10 = mUnk14 = -99.0f;
+    mUnk18 = -99.0f;
+    mUnk1C = -99.0f;
+    mUnk20 = -99.0f;
+    mUnk24 = -99.0f;
+    mUnk28 = -99.0f;
+    mUnk2C = -99.0f;
 }
 
 // Leaves this base task without a position until the next evaluation.
@@ -418,6 +435,15 @@ void cFielderAIPrivate::QueueRightFieldBackup(int taskMode, int taskOption)
     fn_80214F1C(this, 1, 2, -1.0f);
 }
 
+// Replaces the planned task with a close-range choice if the target is within reach.
+void cFielderAIPrivate::ChooseCloseFieldingTask(cPlayer* player, const COORD3* target, int* taskCode)
+{
+    int wide = fn_80215E6C(this, player);
+    COORD3 point = *target;
+    if (fn_80215E94(this, player, &point, wide) == 1)
+        *taskCode = wide == 1 ? 11 : 10;
+}
+
 // Replaces the selected fielder's tasks using the first task's base and target player.
 void cFielderAIPrivate::RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* record)
 {
@@ -478,7 +504,25 @@ void cFielderAIPrivate::UpdateWhenBallHolderNotPrimary()
         refresh = active == 0;
     }
     if (refresh)
-        fn_802278F4(this);
+        AssignBallHolderAsPrimary();
+}
+
+// Clears the prior selections and gives the ball holder the primary assignment.
+bool cFielderAIPrivate::AssignBallHolderAsPrimary()
+{
+    if (!mLivePlay->Unk802055F4())
+        return false;
+
+    float resetTime = -1.0f;
+    cLivePlayAI* play = mLivePlay;
+    mUnkE8 = resetTime;
+    play->mUnk80 = 0;
+    mLivePlay->mUnk40 = 0;
+    int slot = mLivePlay->mBall->mAttachedPlayer->mInt460;
+    mLivePlay->mFielderAI->ClearSecondaryFielderSlots();
+    mLivePlay->mFielderAI->ClearPrimaryFielderSlots();
+    mLivePlay->mFielderAI->AddPrimaryFielderSlot(slot);
+    return true;
 }
 
 // Task 45 leaves the fielder's current assignments in place.

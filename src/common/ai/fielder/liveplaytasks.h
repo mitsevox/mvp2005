@@ -85,6 +85,26 @@ struct BaseTaskRecord2C {
     cPlayer* mPlayer;           // 0x24 0 until a player is assigned
 };
 
+// One entry in a four-record live-play table. The name records its stride.
+// In progress: these fields are known from the reset, but their uses are unresolved.
+struct BaseTaskRecord34 {
+    void Reset();
+    virtual ~BaseTaskRecord34();
+
+    int mUnk0;                   // 0x00 cleared on reset
+    int mUnk4;                   // 0x04 cleared on reset
+    int mUnk8;                   // 0x08 cleared on reset
+    float mUnkC;                 // 0x0C -99.0 on reset
+    float mUnk10;                // 0x10 -99.0 on reset
+    float mUnk14;                // 0x14 -99.0 on reset
+    float mUnk18;                // 0x18 -99.0 on reset
+    float mUnk1C;                // 0x1C -99.0 on reset
+    float mUnk20;                // 0x20 -99.0 on reset
+    float mUnk24;                // 0x24 -99.0 on reset
+    float mUnk28;                // 0x28 -99.0 on reset
+    float mUnk2C;                // 0x2C -99.0 on reset
+};
+
 // A live-play task record with a field position. The name records its stride.
 // In progress: the values accompanying the position are unresolved.
 struct BaseTaskRecord1C {
