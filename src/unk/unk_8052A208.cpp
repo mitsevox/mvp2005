@@ -14,6 +14,109 @@ extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
 extern const float lbl_80600CA0;
 
+// Paired-row element: a tag and the two scalars stored beside it.
+struct DatabasePairedRowValue {
+    void Clear();
+    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+    unsigned int mTag;
+    float mScalars[2];
+};
+
+// The row pairs two values with a packed four-byte header.
+struct DatabasePairedRow {
+    DatabasePairedRow& operator=(const DatabasePairedRow& other);
+    void Clear();
+    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+    void SetSortKey(int key);
+
+    unsigned short mSortKey;
+    unsigned short mPackedFlags;
+    DatabasePairedRowValue mValues[2];
+};
+
+// Keeps the active row count separate from the allocated capacity.
+class DatabasePairedRowArray {
+public:
+    ~DatabasePairedRowArray();
+    void Clear();
+    int GetLastIndex() const;
+    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+private:
+    unsigned int mCapacity;
+    unsigned int mCount;
+    DatabasePairedRow* mRows;
+};
+
+// Clears the tag and both stored values.
+void DatabasePairedRowValue::Clear()
+{
+    MEM_fill(this, 0, sizeof(*this));
+}
+
+// Transfers the tag followed by the two values.
+void DatabasePairedRowValue::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mTag, sizeof(mTag));
+    transfer.TransferBytes(cursor, mScalars, sizeof(mScalars));
+}
+
+// Copies the packed header and both values together.
+DatabasePairedRow& DatabasePairedRow::operator=(const DatabasePairedRow& other)
+{
+    MEM_copy(this, &other, sizeof(*this));
+    return *this;
+}
+
+// Resets the complete packed row, including the header.
+void DatabasePairedRow::Clear()
+{
+    MEM_fill(this, 0, sizeof(*this));
+}
+
+// Clamps the sort key to the range held by the packed row.
+void DatabasePairedRow::SetSortKey(int key)
+{
+    mSortKey = key > 0xFFFF ? 0xFFFF : (key < 0 ? 0 : key);
+}
+
+// Releases the contiguous row array owned by this collection.
+DatabasePairedRowArray::~DatabasePairedRowArray()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Empties the collection and clears the backing rows.
+void DatabasePairedRowArray::Clear()
+{
+    mCount = 0;
+    MEM_clear(mRows, mCapacity * sizeof(DatabasePairedRow));
+}
+
+// Returns -1 when the collection has no active rows.
+int DatabasePairedRowArray::GetLastIndex() const
+{
+    int index = -1;
+    if (mCount != 0) {
+        index = mCount - 1;
+    }
+    return index;
+}
+
+// Stores or loads the active count and every allocated row.
+void DatabasePairedRowArray::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
+    for (unsigned int i = 0; i < mCapacity; ++i) {
+        mRows[i].Transfer(cursor, transfer);
+    }
+}
+
 // Allocates the payload's packed rows and sets the original fallback lookup key.
 DatabasePayloadRowIndex::DatabasePayloadRowIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
     : cDatabaseIndex(sourceName, lookup, rowCount), mRows(0)
@@ -643,109 +746,6 @@ void DatabaseTable1StorageIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
 DatabaseTable1StorageRow* DatabaseTable1StorageIndex::GetRow(unsigned int row)
 {
     return &mRows[row];
-}
-
-// Paired-row element: a tag and the two scalars stored beside it.
-struct DatabasePairedRowValue {
-    void Clear();
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-    unsigned int mTag;
-    float mScalars[2];
-};
-
-// The row pairs two values with a packed four-byte header.
-struct DatabasePairedRow {
-    DatabasePairedRow& operator=(const DatabasePairedRow& other);
-    void Clear();
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-    void SetSortKey(int key);
-
-    unsigned short mSortKey;
-    unsigned short mPackedFlags;
-    DatabasePairedRowValue mValues[2];
-};
-
-// Keeps the active row count separate from the allocated capacity.
-class DatabasePairedRowArray {
-public:
-    ~DatabasePairedRowArray();
-    void Clear();
-    int GetLastIndex() const;
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-private:
-    unsigned int mCapacity;
-    unsigned int mCount;
-    DatabasePairedRow* mRows;
-};
-
-// Clears the tag and both stored values.
-void DatabasePairedRowValue::Clear()
-{
-    MEM_fill(this, 0, sizeof(*this));
-}
-
-// Transfers the tag followed by the two values.
-void DatabasePairedRowValue::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    transfer.TransferBytes(cursor, &mTag, sizeof(mTag));
-    transfer.TransferBytes(cursor, mScalars, sizeof(mScalars));
-}
-
-// Copies the packed header and both values together.
-DatabasePairedRow& DatabasePairedRow::operator=(const DatabasePairedRow& other)
-{
-    MEM_copy(this, &other, sizeof(*this));
-    return *this;
-}
-
-// Resets the complete packed row, including the header.
-void DatabasePairedRow::Clear()
-{
-    MEM_fill(this, 0, sizeof(*this));
-}
-
-// Clamps the sort key to the range held by the packed row.
-void DatabasePairedRow::SetSortKey(int key)
-{
-    mSortKey = key > 0xFFFF ? 0xFFFF : (key < 0 ? 0 : key);
-}
-
-// Releases the contiguous row array owned by this collection.
-DatabasePairedRowArray::~DatabasePairedRowArray()
-{
-    if (mRows) {
-        delete[] mRows;
-        mRows = 0;
-    }
-}
-
-// Empties the collection and clears the backing rows.
-void DatabasePairedRowArray::Clear()
-{
-    mCount = 0;
-    MEM_clear(mRows, mCapacity * sizeof(DatabasePairedRow));
-}
-
-// Returns -1 when the collection has no active rows.
-int DatabasePairedRowArray::GetLastIndex() const
-{
-    int index = -1;
-    if (mCount != 0) {
-        index = mCount - 1;
-    }
-    return index;
-}
-
-// Stores or loads the active count and every allocated row.
-void DatabasePairedRowArray::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
-    for (unsigned int i = 0; i < mCapacity; ++i) {
-        mRows[i].Transfer(cursor, transfer);
-    }
 }
 
 // Returns the selected compact row for reading.
