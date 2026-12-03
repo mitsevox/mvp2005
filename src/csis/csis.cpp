@@ -247,19 +247,22 @@ Result System::Subscribe(void* pInterface)
 
     for (int i = 0; i < pRegistry->numFunctions; ++i) {
         pRegistry->pFunctions[i].name.pString = pBlob + pRegistry->pFunctions[i].name.offset;
-        if (++lbl_80626DC4 & 0x8000)
+        ++lbl_80626DC4;
+        if (lbl_80626DC4 >= 0x8000)
             lbl_80626DC4 = 1;
         pRegistry->pFunctions[i].key.parts.generation = lbl_80626DC4;
     }
     for (int i = 0; i < pRegistry->numClasses; ++i) {
         pRegistry->pClasses[i].name.pString = pBlob + pRegistry->pClasses[i].name.offset;
-        if (++lbl_80626DC4 & 0x8000)
+        ++lbl_80626DC4;
+        if (lbl_80626DC4 >= 0x8000)
             lbl_80626DC4 = 1;
         pRegistry->pClasses[i].key.parts.generation = lbl_80626DC4;
     }
     for (int i = 0; i < pRegistry->numVariables; ++i) {
         pRegistry->pVariables[i].name.pString = pBlob + pRegistry->pVariables[i].name.offset;
-        if (++lbl_80626DC4 & 0x8000)
+        ++lbl_80626DC4;
+        if (lbl_80626DC4 >= 0x8000)
             lbl_80626DC4 = 1;
         pRegistry->pVariables[i].key.parts.generation = lbl_80626DC4;
     }
