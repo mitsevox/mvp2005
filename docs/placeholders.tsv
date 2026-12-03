@@ -33,6 +33,8 @@ class	cPlayerPart58C	src/common/ai/player/player.h
 class	cPlayerPartA0C	src/common/ai/player/player.h
 class	cPlayerRecord734	src/common/ai/player/player.h
 class	cPlayerRecordA0C	src/common/ai/player/player.h
+class	cPlayerTuningUnkCCF0	src/common/ai/player/player.h
+class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
 class	cRecordA0CSub0C	src/common/ai/player/player.h
 class	cSceneUnk54C	src/common/ai/scenes/scene.h
@@ -324,6 +326,7 @@ symbol	Unk8023A7F4__16cPitcherAIUnk440	0x8023A7F4
 symbol	Unk8023EB80__7cPlayeri	0x8023EB80
 symbol	Unk8023ECD4__7cPlayeriP6COORD3	0x8023ECD4
 symbol	Unk8023F298__7cPlayer	0x8023F298
+symbol	ClientSlot13__7cPlayer	0x80240D3C
 symbol	Unk80242E28__7cPlayerf	0x80242E28
 symbol	Unk80243944__7cPlayer	0x80243944
 symbol	Unk8024394C__7cPlayer	0x8024394C
@@ -391,10 +394,13 @@ symbol	GetUnk14WithWindow__14cPlayerPart58C	0x80255754
 symbol	GetUnk18WithWindow__14cPlayerPart58C	0x802558E0
 symbol	SetUnk658__7cPlayerP13cPlayerUnk658	0x80256990
 symbol	GetUnkA08__7cPlayer	0x80256A88
+symbol	Unk80256AC4__7cPlayer	0x80256AC4
+symbol	Unk80256AF8__7cPlayer	0x80256AF8
 symbol	GetUnk6D4__7cPlayeri	0x80256B2C
 symbol	SetUnk6D4__7cPlayerif	0x80256B3C
 symbol	Unk80256BA0__7cPlayer	0x80256BA0
 symbol	IsUnk71CPositive__7cPlayer	0x80256BE4
+symbol	Unk80256BFC__7cPlayer	0x80256BFC
 symbol	Unk80256EBC__7cPlayer	0x80256EBC
 symbol	Slot8__19cThrowMeterTunables	0x80256F40
 symbol	Unk802570E0__9cRunnerAI	0x802570E0
@@ -449,6 +455,7 @@ symbol	SetUnk84__13cGoalMovementf	0x8028F5F4
 symbol	HasUnkNodeKind__13cGoalMovement	0x8028F848
 symbol	SetUnk60__19cUserPickupBallGoali	0x8029B6F0
 symbol	IsUnkCCZero__19cUserPickupBallGoal	0x8029D7C4
+symbol	Slot8__9cHandAnim	0x802A8D24
 symbol	SceneSlot4__10cAnimActor	0x802AB810
 symbol	SceneSlot5__10cAnimActor	0x802AB818
 symbol	ChooserSlot13__7cRandomP7cChoiceP14cChooseContext	0x802AC850

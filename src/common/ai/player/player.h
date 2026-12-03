@@ -226,6 +226,31 @@ public:
 };
 
 class cPlayer;
+// Shared settings types identified by the player object's static initialization.
+class cPlayerFieldingTuning;
+class cPlayerRatingThresholdTuning;
+class cPlayerAttributeBlendTuning;
+
+// The player initializer constructs this record with the table at 0x80660F50.
+class cPlayerTuningUnkCCF0 {
+public:
+    cPlayerTuningUnkCCF0();
+    virtual ~cPlayerTuningUnkCCF0();
+};
+
+// The settings object consulted before reading the throw-rating band and scale tables.
+class cPlayerThrowRatingTuning {
+public:
+    cPlayerThrowRatingTuning();
+    virtual ~cPlayerThrowRatingTuning();
+};
+
+// The player initializer constructs this adjustment record with the table at 0x80660F20.
+class cPlayerTuningUnkCCF8 {
+public:
+    cPlayerTuningUnkCCF8();
+    virtual ~cPlayerTuningUnkCCF8();
+};
 
 // The player's pitching part (its code is in EA's playerpitcher.cpp). In progress: only the
 // player it belongs to is known.
@@ -244,6 +269,7 @@ public:
     bool HasPitchProfile() const;
     // The stamina used by the pitcher's injury and pitch-selection checks.
     float GetEffectiveStamina();
+    void RefreshStaminaFraction();
     void AdvanceCounter38();
     void Unk802526D4();
     void Unk80252A90();
@@ -951,6 +977,11 @@ public:
     void SetHeading(const COORD3& angles);
     void SetUnk658(cPlayerUnk658* value);
     int GetUnkA08();
+    int Unk80256AC4();
+    int Unk80256AF8();
+    int Unk80256BFC();
+    virtual void SetNoPose(int noPose);
+    virtual void ClientSlot13();
     float GetUnk6D4(int slot);
     void SetUnk6D4(int slot, float value);
     COORD3 GetAnimVector320();
@@ -973,7 +1004,12 @@ public:
     virtual cPlayer* GetPlayer() { return this; }
     // Calls this body directly. The retail virtual slot is outside the declared vtable.
     int GetSlot6C0() const;
+    cPlayerFieldingTuning* GetFieldingTuning();
     cThrowMeterTunables* GetThrowMeterTunables();
+    cPlayerRatingThresholdTuning* GetRatingThresholdTuning();
+    cPlayerAttributeBlendTuning* GetAttributeBlendTuning();
+    cPlayerThrowRatingTuning* GetThrowRatingTuning();
+    cPlayerTuningUnkCCF8* GetPitchingAdjustmentTuning();
     cPlayerInjuryTuning* GetInjuryTuning();
 
     // Direct entries for player and chooser virtuals whose slots are not declared here.

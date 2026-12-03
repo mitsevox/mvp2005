@@ -10,6 +10,7 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/animation/chooser.h"
+#include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
 #include <math.h>
 
@@ -737,17 +738,15 @@ void cPlayer::RefreshRunRates()
     mFloat720 = speed * 0.248f;
 }
 
-extern "C" cPlayerActionLink* fn_8027D2FC(cPlayerActionLink*, int);
-extern "C" cPlayerActionLink* fn_8027D31C(cPlayerActionLink*);
 extern "C" bool fn_8027CFA8(cPlayerAction*, cPlayerAction*, cPlayer*, cChooseTarget*);
 
 // Puts the whole action chain back at the front of the shared free list.
 void cPlayer::ReturnPooledActions(cPlayerAction* actions)
 {
     if (actions) {
-        cPlayerActionLink* first = fn_8027D2FC(actions, 80);
+        cPlayerActionLink* first = FindActionChainFirst(actions, 80);
         if (first) {
-            cPlayerActionLink* last = fn_8027D31C(first);
+            cPlayerActionLink* last = FindActionChainLast(first);
             Unk80244A60(last);
             last->mNext = sFreeActions;
             sFreeActions->mPrev = (cPlayerAction*)last;
@@ -773,7 +772,7 @@ void cPlayer::SetActions(cPlayerAction* actions, int keep)
     bool matchedAny = false;
     cPlayerAction* newList = actions;
     if (newList) {
-        newList = (cPlayerAction*)fn_8027D2FC(newList, -1);
+        newList = (cPlayerAction*)FindActionChainFirst(newList, -1);
         cPlayerAction* newAction = newList;
         if (old) {
             while (oldAction && newAction) {
@@ -825,7 +824,7 @@ void cPlayer::AppendActions(cPlayerAction* actions, int keep)
             if (firstData) {
                 SetActions(actions, keep);
             } else {
-                cPlayerAction* last = (cPlayerAction*)fn_8027D31C(mActions);
+                cPlayerAction* last = (cPlayerAction*)FindActionChainLast(mActions);
                 char* lastData = last->mKind == 2 ? last->mPayload : 0;
                 if (lastData) {
                     cPlayerAction* discarded = last;
@@ -1168,7 +1167,12 @@ float cPlayer::BlendControlTuningValues(int cpuSelector, int userSelector, float
     return result;
 }
 
+extern cPlayerFieldingTuning lbl_8068CCDC;
 extern cThrowMeterTunables lbl_8068CCE4;
+extern cPlayerRatingThresholdTuning lbl_8068CCE8;
+extern cPlayerAttributeBlendTuning lbl_8068CCEC;
+extern cPlayerThrowRatingTuning lbl_8068CCF4;
+extern cPlayerTuningUnkCCF8 lbl_8068CCF8;
 extern cPlayerInjuryTuning lbl_8068CCFC;
 
 extern "C" int fn_8014E498(COORD3 position, float* distanceSquared);
@@ -1195,6 +1199,18 @@ void cPlayer::ResetPlayer()
 {
     Init();
     ClientSlot13();
+}
+
+extern "C" void fn_8023EC24(cPlayer* player);
+extern "C" int fn_8023DDD0(cPlayer* player);
+extern "C" void fn_8023E448(cPlayer* player);
+
+// Refreshes the animation state, the current role check, and the placement height.
+void cPlayer::ClientSlot13()
+{
+    fn_8023EC24(this);
+    mIntB54 = fn_8023DDD0(this);
+    fn_8023E448(this);
 }
 
 // The model position in field coordinates.
@@ -1452,6 +1468,33 @@ int cPlayer::Unk80256EBC()
     return 0;
 }
 
+// Reports the current player state through the scene virtual.
+int cPlayer::Unk80256AC4()
+{
+    return SceneSlot4();
+}
+
+// Reports the current player state through the scene virtual.
+int cPlayer::Unk80256AF8()
+{
+    return SceneSlot4();
+}
+
+// Gives the animation chooser the state returned by the scene virtual.
+int cPlayer::Unk80256BFC()
+{
+    return SceneSlot4();
+}
+
+extern "C" void fn_8037EB3C(cPlayerNode618* node, int enabled);
+
+// Keeps the primary animation node in step with the player's pose visibility.
+void cPlayer::SetNoPose(int noPose)
+{
+    mNoPose = noPose;
+    fn_8037EB3C((cPlayerNode618*)mNodes618[0], noPose ^ 1);
+}
+
 // Selects the animation node bound to this player at the requested index.
 cLibNode* cPlayer::GetAnimationNode(int index)
 {
@@ -1473,6 +1516,36 @@ float cPlayer::ApplyRunSkillScale(float speed)
         scale *= skillScale;
     }
     return scale * speed;
+}
+
+// Supplies the settings shared by the fielder's position and pursuit checks.
+cPlayerFieldingTuning* cPlayer::GetFieldingTuning()
+{
+    return &lbl_8068CCDC;
+}
+
+// Supplies the settings used by the player's rating threshold checks.
+cPlayerRatingThresholdTuning* cPlayer::GetRatingThresholdTuning()
+{
+    return &lbl_8068CCE8;
+}
+
+// Supplies the settings associated with the player's attribute blend.
+cPlayerAttributeBlendTuning* cPlayer::GetAttributeBlendTuning()
+{
+    return &lbl_8068CCEC;
+}
+
+// Supplies the shared throw-rating settings.
+cPlayerThrowRatingTuning* cPlayer::GetThrowRatingTuning()
+{
+    return &lbl_8068CCF4;
+}
+
+// Supplies the shared settings consulted by the pitching adjustment.
+cPlayerTuningUnkCCF8* cPlayer::GetPitchingAdjustmentTuning()
+{
+    return &lbl_8068CCF8;
 }
 
 // Supplies the shared registration for player injury settings.

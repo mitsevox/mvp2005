@@ -211,4 +211,26 @@ private:
     unsigned int mAnimState;
 };
 
+// Tuning record for a playback audio notification. In progress.
+class cAudioTrigger : public cAnimationMarker {
+public:
+    cAudioTrigger();
+    // Uses the shared animation-event cleanup.
+    virtual ~cAudioTrigger() {}
+    // Identifies this tuning record by name.
+    virtual const char* GetName() { return "cAudioTrigger"; }
+    // Identifies this tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Selects the audio-trigger notification.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0x9F4A38CE, MARKER_KIND = 34 };
+    int mTriggerType;
+    char mPad08[4]; // Unknown trailing word included in the original allocation.
+};
+
 #endif
