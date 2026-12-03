@@ -92,3 +92,26 @@ void cRight::Register()
     AddFloat("PlayerSpeed", &mPlayerSpeed, "0,4,.1", lbl_805DBD58);
     AddFloat("PlayerLeaning", &mPlayerLeaning, "-5,5,.1", lbl_805DBD58);
 }
+
+// Registers the named marker with the animation tuning system.
+cFacialAnim::cFacialAnim() : cAnimationMarker(TYPE_ID), mAnimState(0)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cFacialAnim::Create()
+{
+    return new (gMainHeap) cFacialAnim;
+}
+
+// Registers the animation state selected by this marker.
+void cFacialAnim::Register()
+{
+    AddHash("AnimState", &mAnimState);
+}
+
+// Passes the selected animation state to the event listeners.
+void cFacialAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
+}

@@ -190,4 +190,25 @@ private:
     enum { TYPE_ID = 0x3F4BF7C5, MARKER_KIND = 38 };
 };
 
+// Starts the paired move identified by its animation state.
+class cLaunchTwoManMove : public cAnimationMarker {
+public:
+    cLaunchTwoManMove();
+    // Uses the shared animation-event cleanup.
+    virtual ~cLaunchTwoManMove() {}
+    // Identifies this marker in the authored animation data.
+    virtual const char* GetName() { return "cLaunchTwoManMove"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Selects this marker's notification during playback.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0x05A38D30, MARKER_KIND = 35 };
+    unsigned int mAnimState;
+};
+
 #endif

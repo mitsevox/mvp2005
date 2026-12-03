@@ -138,4 +138,25 @@ private:
     float mPlayerLeaning;
 };
 
+// Selects the facial animation state during playback.
+class cFacialAnim : public cAnimationMarker {
+public:
+    cFacialAnim();
+    // Uses the shared animation-event cleanup.
+    virtual ~cFacialAnim() {}
+    // Identifies this marker in the authored animation data.
+    virtual const char* GetName() { return "cFacialAnim"; }
+    // Identifies the tuning record by its name hash.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    virtual void Register();
+    virtual void Dispatch(cWarpObject* target, cLibNode* listener, float time, float duration);
+    // Selects this marker's notification during playback.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0x9672E08D, MARKER_KIND = 18 };
+    unsigned int mAnimState;
+};
+
 #endif

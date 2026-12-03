@@ -124,3 +124,26 @@ void cLooseBall::Dispatch(cWarpObject* target, cLibNode* listener, float, float 
 {
     fn_8037893C(target, MARKER_KIND, this, (int)duration * 2, listener);
 }
+
+// Registers the named marker with the animation tuning system.
+cLaunchTwoManMove::cLaunchTwoManMove() : cAnimationMarker(TYPE_ID), mAnimState(0)
+{
+}
+
+// Creates the marker on the game's main heap.
+cTunables* cLaunchTwoManMove::Create()
+{
+    return new (gMainHeap) cLaunchTwoManMove;
+}
+
+// Registers the animation state selected by this marker.
+void cLaunchTwoManMove::Register()
+{
+    AddHash("AnimState", &mAnimState);
+}
+
+// Passes the selected animation state to the event listeners.
+void cLaunchTwoManMove::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
+{
+    fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
+}
