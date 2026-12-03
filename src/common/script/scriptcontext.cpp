@@ -1,7 +1,45 @@
 #include "scriptcommandcontext.h"
+#include "scriptcommand.h"
 
+#include "common/ai/player/player.h"
 #include "common/assetmanager/assetmanager.h"
 #include <string.h>
+
+// Starts with no resolved command entries.
+cScriptTrackSequence::cScriptTrackSequence()
+{
+    mCommandCount = 0;
+    mCommands = 0;
+}
+
+// Releases the sequence's command-entry storage.
+cScriptTrackSequence::~cScriptTrackSequence()
+{
+    if (mCommands) {
+        delete[] mCommands;
+        mCommands = 0;
+    }
+}
+
+// Adds command time from this step onward, accounting for the time it has already run.
+float cScriptTrackSequence::GetRemainingTime(int step, float elapsed)
+{
+    float total = 0.0f;
+    bool found = false;
+    for (int index = step; index < mCommandCount; ++index) {
+        cScriptCommand* command = mCommands[index].mCommand;
+        if (command) {
+            float commandElapsed = 0.0f;
+            found = true;
+            if (index == step)
+                commandElapsed = elapsed;
+            total += command->GetRemainingTime(commandElapsed);
+        }
+    }
+    if (found)
+        return total;
+    return -1.0f;
+}
 
 // Estimates the active frame's remaining time, or reports an inactive frame as -1.
 float cScriptTrackFrame::GetRemainingTime(int useScheduledEnd)
@@ -154,4 +192,110 @@ void cScriptCommandContext::ClearAnimationBanks()
             mAnimationBanks[bank][0] = 0;
         }
     }
+}
+
+// Releases the actors and bank names and initializes the context for the next script.
+void cScriptCommandContext::CleanupPlayback()
+{
+    for (int actor = 0; actor < 13; ++actor)
+        ReleaseTrackActors(actor + 2);
+    mScriptHash = 0;
+    ClearAnimationBanks();
+    InitializeTracks();
+}
+
+// Enables script control of the actor, clears its actions, and permits a model pose.
+void cScriptCommandContext::PrepareActor(cPlayer* actor)
+{
+    if (actor) {
+        actor->mFlag71C_1000 = 1;
+        actor->SetActions(0, 1);
+        actor->SetModelNoPose(0);
+        actor->SetActions(0, 1);
+    }
+}
+
+// Tests the primary and concurrent scripts for control-track activity.
+bool cScriptPlayback::HasActiveControlTracks()
+{
+    for (int context = 0; context < 3; ++context) {
+        if (mContexts[context].HasActiveControlTracks())
+            return true;
+    }
+    return false;
+}
+
+// Gets the actor bound to a track in the primary script context.
+cPlayer* cScriptPlayback::GetTrackPlayer(int track)
+{
+    return mContexts[0].GetTrackPlayer(track);
+}
+
+// Checks every context for the selected script key.
+int cScriptPlayback::Unk8016AD44()
+{
+    int active = 0;
+    cScriptCommandContext* context = mContexts;
+    for (int index = 3; index != 0; --index, ++context) {
+        if (context->mScriptHash == 0xC9D138D4)
+            active = 1;
+    }
+    return active;
+}
+
+// Reports whether a current context has one of four related script keys.
+int cScriptPlayback::Unk8016ADC4()
+{
+    int active = 0;
+    cScriptCommandContext* context = mContexts;
+    for (int index = 0; index < 3; ++context, ++index) {
+        unsigned int script = context->mScriptHash;
+        if (script == 0x710572A7 || script == 0x40121546 ||
+            script == 0x19A6161E || script == 0xE8B2B8BD) {
+            active = 1;
+            break;
+        }
+    }
+    return active;
+}
+
+// Reports whether a current context has one of three related script keys.
+int cScriptPlayback::Unk8016AE34()
+{
+    int active = 0;
+    cScriptCommandContext* context = mContexts;
+    for (int index = 0; index < 3; ++context, ++index) {
+        unsigned int script = context->mScriptHash;
+        if (script == 0xA45FDBA4 || script == 0xF3E5697C || script == 0x88AF32A7) {
+            active = 1;
+            break;
+        }
+    }
+    return active;
+}
+
+// Reports whether a current context has either of two related script keys.
+int cScriptPlayback::Unk8016AF4C()
+{
+    int active = 0;
+    cScriptCommandContext* context = mContexts;
+    for (int index = 0; index < 3; ++context, ++index) {
+        unsigned int script = context->mScriptHash;
+        if (script == 0x99948727 || script == 0x231AA27A) {
+            active = 1;
+            break;
+        }
+    }
+    return active;
+}
+
+extern "C" void fn_8016D368(cScriptCommandContext* context, float* y);
+
+// Draws the current scripts for all three contexts on successive lines.
+void cScriptPlayback::DrawTrackStates()
+{
+    cScriptCommandContext* context = mContexts;
+    float y = 0.05f;
+    for (int remaining = 3; remaining != 0; --remaining, ++context)
+        fn_8016D368(context, &y);
 }
