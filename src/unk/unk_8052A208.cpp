@@ -1064,7 +1064,7 @@ extern "C" void AccumulateDatabaseStoredColumn(DatabaseStoredRow* row, int field
     }
 }
 
-// Sets the field-zero status bit and returns the original success result.
+// Only selector zero sets the status bit. Returns one in every case.
 extern "C" int SetDatabaseStoredRowStatusFlag(DatabaseStoredRow* row, int field)
 {
     if (field == 0 && !(row->mStatusFlags & 0x100))
