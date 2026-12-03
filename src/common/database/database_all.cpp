@@ -4200,9 +4200,18 @@ extern "C" int EraseDatabaseTable0Row(DatabaseIndexedDescriptorView* table, unsi
 }
 
 // Erases a key and its stored row in secondary table 0.
-extern "C" int EraseDatabaseTable0StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+int DatabaseTable0SecondaryDescriptor::EraseRow(unsigned int key)
 {
-    return EraseDatabaseDescriptorRow(table, key);
+    int row = mIndex->FindIndex(key);
+    int removed;
+    if (row == -1) {
+        removed = 0;
+    } else {
+        mIndex->ClearRow(row);
+        mState->RemoveAt(row);
+        removed = 1;
+    }
+    return removed;
 }
 
 // Erases a key and its stored row in table 1.
@@ -4212,9 +4221,18 @@ extern "C" int EraseDatabaseTable1Row(DatabaseIndexedDescriptorView* table, unsi
 }
 
 // Erases a key and its stored row in secondary table 1.
-extern "C" int EraseDatabaseTable1StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+int DatabaseTable1SecondaryDescriptor::EraseRow(unsigned int key)
 {
-    return EraseDatabaseDescriptorRow(table, key);
+    int row = mIndex->FindIndex(key);
+    int removed;
+    if (row == -1) {
+        removed = 0;
+    } else {
+        mIndex->ClearRow(row);
+        mState->RemoveAt(row);
+        removed = 1;
+    }
+    return removed;
 }
 
 // Erases a key and its stored row in table 2.
@@ -4224,9 +4242,18 @@ extern "C" int EraseDatabaseTable2Row(DatabaseIndexedDescriptorView* table, unsi
 }
 
 // Erases a key and its stored row in secondary table 2.
-extern "C" int EraseDatabaseTable2StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+int DatabaseTable2SecondaryDescriptor::EraseRow(unsigned int key)
 {
-    return EraseDatabaseDescriptorRow(table, key);
+    int row = mIndex->FindIndex(key);
+    int removed;
+    if (row == -1) {
+        removed = 0;
+    } else {
+        mIndex->ClearRow(row);
+        mState->RemoveAt(row);
+        removed = 1;
+    }
+    return removed;
 }
 
 // Erases a key and its stored row in table 3.
@@ -4236,9 +4263,18 @@ extern "C" int EraseDatabaseTable3Row(DatabaseIndexedDescriptorView* table, unsi
 }
 
 // Erases a key and its stored row in secondary table 3.
-extern "C" int EraseDatabaseTable3StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+int DatabaseTable3SecondaryDescriptor::EraseRow(unsigned int key)
 {
-    return EraseDatabaseDescriptorRow(table, key);
+    int row = mIndex->FindIndex(key);
+    int removed;
+    if (row == -1) {
+        removed = 0;
+    } else {
+        mIndex->ClearRow(row);
+        mState->RemoveAt(row);
+        removed = 1;
+    }
+    return removed;
 }
 
 // Erases a key and its stored row in table 4.
@@ -4248,9 +4284,18 @@ extern "C" int EraseDatabaseTable4Row(DatabaseIndexedDescriptorView* table, unsi
 }
 
 // Erases a key and its stored row in secondary table 4.
-extern "C" int EraseDatabaseTable4StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+int DatabaseTable4SecondaryDescriptor::EraseRow(unsigned int key)
 {
-    return EraseDatabaseDescriptorRow(table, key);
+    int row = mIndex->FindIndex(key);
+    int removed;
+    if (row == -1) {
+        removed = 0;
+    } else {
+        mIndex->ClearRow(row);
+        mState->RemoveAt(row);
+        removed = 1;
+    }
+    return removed;
 }
 
 // Clears allocated rows and resets the active count for table 0.
@@ -4269,12 +4314,12 @@ extern const char lbl_805B5748[];
 extern const char lbl_805B2CB0[];
 
 // Allocates missing lookup and row storage for table 0’s secondary descriptor.
-extern "C" void CreateDatabaseTable0Storage(DatabaseSizedDescriptorView* table)
+void DatabaseTable0SecondaryDescriptor::CreateStorage()
 {
-    if (!table->mState)
-        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 902);
-    if (!table->mIndex)
-        table->mIndex = new ((cMemHeap*)0) DatabaseCompactRowIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(mRowCapacity, 0, 0, lbl_805B5748, 902);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseCompactRowIndex(lbl_805B2CB0, mState, mRowCapacity);
 }
 
 // Allocates missing lookup and named row storage for the primary descriptor.
@@ -4296,12 +4341,12 @@ extern "C" void CreateDatabaseTable1(DatabaseNamedDescriptorView* table)
 }
 
 // Allocates missing lookup and row storage for table 1's secondary descriptor.
-extern "C" void CreateDatabaseTable1Storage(DatabaseSizedDescriptorView* table)
+void DatabaseTable1SecondaryDescriptor::CreateStorage()
 {
-    if (!table->mState)
-        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1253);
-    if (!table->mIndex)
-        table->mIndex = new ((cMemHeap*)0) DatabaseTable1StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(mRowCapacity, 0, 0, lbl_805B5748, 1253);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseTable1StorageIndex(lbl_805B2CB0, mState, mRowCapacity);
 }
 
 // Allocates missing lookup and row storage for table 2's primary descriptor.
@@ -4314,12 +4359,12 @@ extern "C" void CreateDatabaseTable2(DatabaseNamedDescriptorView* table)
 }
 
 // Allocates missing lookup and row storage for table 2's secondary descriptor.
-extern "C" void CreateDatabaseTable2Storage(DatabaseSizedDescriptorView* table)
+void DatabaseTable2SecondaryDescriptor::CreateStorage()
 {
-    if (!table->mState)
-        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1608);
-    if (!table->mIndex)
-        table->mIndex = new ((cMemHeap*)0) DatabaseTable2StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(mRowCapacity, 0, 0, lbl_805B5748, 1608);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseTable2StorageIndex(lbl_805B2CB0, mState, mRowCapacity);
 }
 
 // Allocates missing lookup and row storage for table 3's primary descriptor.
@@ -4332,12 +4377,12 @@ extern "C" void CreateDatabaseTable3(DatabaseNamedDescriptorView* table)
 }
 
 // Allocates missing lookup and row storage for table 3's secondary descriptor.
-extern "C" void CreateDatabaseTable3Storage(DatabaseSizedDescriptorView* table)
+void DatabaseTable3SecondaryDescriptor::CreateStorage()
 {
-    if (!table->mState)
-        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 1963);
-    if (!table->mIndex)
-        table->mIndex = new ((cMemHeap*)0) DatabaseTable3StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(mRowCapacity, 0, 0, lbl_805B5748, 1963);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseTable3StorageIndex(lbl_805B2CB0, mState, mRowCapacity);
 }
 
 // Allocates missing lookup and row storage for table 4's primary descriptor.
@@ -4350,12 +4395,12 @@ extern "C" void CreateDatabaseTable4(DatabaseNamedDescriptorView* table)
 }
 
 // Allocates missing lookup and row storage for table 4's secondary descriptor.
-extern "C" void CreateDatabaseTable4Storage(DatabaseSizedDescriptorView* table)
+void DatabaseTable4SecondaryDescriptor::CreateStorage()
 {
-    if (!table->mState)
-        table->mState = new ((cMemHeap*)0) cHashTable(table->mRowCapacity, 0, 0, lbl_805B5748, 2318);
-    if (!table->mIndex)
-        table->mIndex = new ((cMemHeap*)0) DatabaseTable4StorageIndex(lbl_805B2CB0, table->mState, table->mRowCapacity);
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(mRowCapacity, 0, 0, lbl_805B5748, 2318);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseTable4StorageIndex(lbl_805B2CB0, mState, mRowCapacity);
 }
 
 // Releases the hash table and row index for table 0.
@@ -4365,21 +4410,32 @@ extern "C" void ReleaseDatabaseTable0(DatabaseIndexedDescriptorView* table)
 }
 
 // Clears allocated rows and resets the active count for table 0's secondary descriptor.
-extern "C" void ResetDatabaseTable0StorageRows(DatabaseIndexedDescriptorView* table)
+void DatabaseTable0SecondaryDescriptor::ClearRows()
 {
-    ClearDatabaseDescriptorRows(table);
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mState)
+        mState->ResetCount();
 }
 
 // Clears one row in table 0's secondary descriptor, using its fallback when needed.
-extern "C" void ResetDatabaseTable0StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+void DatabaseTable0SecondaryDescriptor::ClearRow(unsigned int key)
 {
-    ClearDatabaseDescriptorRow(table, key);
+    if (mIndex)
+        mIndex->ClearRow(mIndex->FindIndexOrDefault(key));
 }
 
 // Releases the hash table and row index for table 0's secondary descriptor.
-extern "C" void ReleaseDatabaseTable0Storage(DatabaseIndexedDescriptorView* table)
+void DatabaseTable0SecondaryDescriptor::ReleaseStorage()
 {
-    ReleaseDatabaseDescriptorStorage(table);
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
 }
 
 // Releases the extended descriptor’s hash table and all of its owned indexes.
@@ -4430,21 +4486,32 @@ extern "C" void ReleaseDatabaseTable1(DatabaseIndexedDescriptorView* table)
 }
 
 // Clears allocated rows and resets the active count for table 1's secondary descriptor.
-extern "C" void ResetDatabaseTable1StorageRows(DatabaseIndexedDescriptorView* table)
+void DatabaseTable1SecondaryDescriptor::ClearRows()
 {
-    ClearDatabaseDescriptorRows(table);
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mState)
+        mState->ResetCount();
 }
 
 // Clears one row in table 1's secondary descriptor, using its fallback when needed.
-extern "C" void ResetDatabaseTable1StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+void DatabaseTable1SecondaryDescriptor::ClearRow(unsigned int key)
 {
-    ClearDatabaseDescriptorRow(table, key);
+    if (mIndex)
+        mIndex->ClearRow(mIndex->FindIndexOrDefault(key));
 }
 
 // Releases the hash table and row index for table 1's secondary descriptor.
-extern "C" void ReleaseDatabaseTable1Storage(DatabaseIndexedDescriptorView* table)
+void DatabaseTable1SecondaryDescriptor::ReleaseStorage()
 {
-    ReleaseDatabaseDescriptorStorage(table);
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
 }
 
 // Clears allocated rows and resets the active count for table 2.
@@ -4466,21 +4533,32 @@ extern "C" void ReleaseDatabaseTable2(DatabaseIndexedDescriptorView* table)
 }
 
 // Clears allocated rows and resets the active count for table 2's secondary descriptor.
-extern "C" void ResetDatabaseTable2StorageRows(DatabaseIndexedDescriptorView* table)
+void DatabaseTable2SecondaryDescriptor::ClearRows()
 {
-    ClearDatabaseDescriptorRows(table);
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mState)
+        mState->ResetCount();
 }
 
 // Clears one row in table 2's secondary descriptor, using its fallback when needed.
-extern "C" void ResetDatabaseTable2StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+void DatabaseTable2SecondaryDescriptor::ClearRow(unsigned int key)
 {
-    ClearDatabaseDescriptorRow(table, key);
+    if (mIndex)
+        mIndex->ClearRow(mIndex->FindIndexOrDefault(key));
 }
 
 // Releases the hash table and row index for table 2's secondary descriptor.
-extern "C" void ReleaseDatabaseTable2Storage(DatabaseIndexedDescriptorView* table)
+void DatabaseTable2SecondaryDescriptor::ReleaseStorage()
 {
-    ReleaseDatabaseDescriptorStorage(table);
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
 }
 
 // Clears allocated rows and resets the active count for table 3.
@@ -4502,21 +4580,32 @@ extern "C" void ReleaseDatabaseTable3(DatabaseIndexedDescriptorView* table)
 }
 
 // Clears allocated rows and resets the active count for table 3's secondary descriptor.
-extern "C" void ResetDatabaseTable3StorageRows(DatabaseIndexedDescriptorView* table)
+void DatabaseTable3SecondaryDescriptor::ClearRows()
 {
-    ClearDatabaseDescriptorRows(table);
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mState)
+        mState->ResetCount();
 }
 
 // Clears one row in table 3's secondary descriptor, using its fallback when needed.
-extern "C" void ResetDatabaseTable3StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+void DatabaseTable3SecondaryDescriptor::ClearRow(unsigned int key)
 {
-    ClearDatabaseDescriptorRow(table, key);
+    if (mIndex)
+        mIndex->ClearRow(mIndex->FindIndexOrDefault(key));
 }
 
 // Releases the hash table and row index for table 3's secondary descriptor.
-extern "C" void ReleaseDatabaseTable3Storage(DatabaseIndexedDescriptorView* table)
+void DatabaseTable3SecondaryDescriptor::ReleaseStorage()
 {
-    ReleaseDatabaseDescriptorStorage(table);
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
 }
 
 // Clears allocated rows and resets the active count for table 4.
@@ -4538,21 +4627,32 @@ extern "C" void ReleaseDatabaseTable4(DatabaseIndexedDescriptorView* table)
 }
 
 // Clears allocated rows and resets the active count for table 4's secondary descriptor.
-extern "C" void ResetDatabaseTable4StorageRows(DatabaseIndexedDescriptorView* table)
+void DatabaseTable4SecondaryDescriptor::ClearRows()
 {
-    ClearDatabaseDescriptorRows(table);
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mState)
+        mState->ResetCount();
 }
 
 // Clears one row in table 4's secondary descriptor, using its fallback when needed.
-extern "C" void ResetDatabaseTable4StorageRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+void DatabaseTable4SecondaryDescriptor::ClearRow(unsigned int key)
 {
-    ClearDatabaseDescriptorRow(table, key);
+    if (mIndex)
+        mIndex->ClearRow(mIndex->FindIndexOrDefault(key));
 }
 
 // Releases the hash table and row index for table 4's secondary descriptor.
-extern "C" void ReleaseDatabaseTable4Storage(DatabaseIndexedDescriptorView* table)
+void DatabaseTable4SecondaryDescriptor::ReleaseStorage()
 {
-    ReleaseDatabaseDescriptorStorage(table);
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
 }
 
 extern "C" int fn_8059BE14(DatabaseStoredRow* record, int field, int omitThreshold);
@@ -7473,4 +7573,114 @@ unsigned int cDatabaseTableManager::GetIndexedRowPairFirstWord(unsigned int key,
     const DatabaseIndexedRowStore* rows = mIndexedRows;
     int index = fn_805A19C8(rows, key);
     return rows->mRows[index].mPairs[group][position].mFirst;
+}
+
+// Captures capacity before table 0's backing stores are allocated.
+DatabaseTable0SecondaryDescriptor::DatabaseTable0SecondaryDescriptor(unsigned int capacity)
+{
+    mIndex = 0;
+    mRowCapacity = capacity;
+}
+
+// Releases the stores owned by table 0's secondary descriptor.
+DatabaseTable0SecondaryDescriptor::~DatabaseTable0SecondaryDescriptor()
+{
+    ReleaseStorage();
+}
+
+// Transfers the lookup and then the compact rows through the same cursor.
+void DatabaseTable0SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+}
+
+// Captures capacity before table 1's backing stores are allocated.
+DatabaseTable1SecondaryDescriptor::DatabaseTable1SecondaryDescriptor(unsigned int capacity)
+{
+    mIndex = 0;
+    mRowCapacity = capacity;
+}
+
+// Releases the stores owned by table 1's secondary descriptor.
+DatabaseTable1SecondaryDescriptor::~DatabaseTable1SecondaryDescriptor()
+{
+    ReleaseStorage();
+}
+
+// Transfers the lookup and then the compact rows through the same cursor.
+void DatabaseTable1SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+}
+
+// Captures capacity before table 2's backing stores are allocated.
+DatabaseTable2SecondaryDescriptor::DatabaseTable2SecondaryDescriptor(unsigned int capacity)
+{
+    mIndex = 0;
+    mRowCapacity = capacity;
+}
+
+// Releases the stores owned by table 2's secondary descriptor.
+DatabaseTable2SecondaryDescriptor::~DatabaseTable2SecondaryDescriptor()
+{
+    ReleaseStorage();
+}
+
+// Transfers the lookup and then the compact rows through the same cursor.
+void DatabaseTable2SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+}
+
+// Captures capacity before table 3's backing stores are allocated.
+DatabaseTable3SecondaryDescriptor::DatabaseTable3SecondaryDescriptor(unsigned int capacity)
+{
+    mIndex = 0;
+    mRowCapacity = capacity;
+}
+
+// Releases the stores owned by table 3's secondary descriptor.
+DatabaseTable3SecondaryDescriptor::~DatabaseTable3SecondaryDescriptor()
+{
+    ReleaseStorage();
+}
+
+// Transfers the lookup and then the compact rows through the same cursor.
+void DatabaseTable3SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+}
+
+// Captures capacity before table 4's backing stores are allocated.
+DatabaseTable4SecondaryDescriptor::DatabaseTable4SecondaryDescriptor(unsigned int capacity)
+{
+    mIndex = 0;
+    mRowCapacity = capacity;
+}
+
+// Releases the stores owned by table 4's secondary descriptor.
+DatabaseTable4SecondaryDescriptor::~DatabaseTable4SecondaryDescriptor()
+{
+    ReleaseStorage();
+}
+
+// Transfers the lookup and then the compact rows through the same cursor.
+void DatabaseTable4SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
 }
