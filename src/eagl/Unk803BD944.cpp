@@ -902,6 +902,28 @@ void FnTurnBlender::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
 }
 
+// Dispatches the interval to the active event tracks in their local time.
+void FnEventBlender::Eval(float previousTime, float time, float* values) {
+    if (time <= mTransitionBegin) {
+        mFirst->Eval(previousTime - mFirstStart, time - mFirstStart, values);
+    } else if (time >= mTransitionEnd) {
+        mSecond->Eval(previousTime - mSecondStart, time - mSecondStart, values);
+    } else {
+        switch (mMode) {
+        case 0:
+            mFirst->Eval(previousTime - mFirstStart, time - mFirstStart, values);
+            break;
+        case 1:
+            mSecond->Eval(previousTime - mSecondStart, time - mSecondStart, values);
+            break;
+        default:
+            mFirst->Eval(previousTime - mFirstStart, time - mFirstStart, values);
+            mSecond->Eval(previousTime - mSecondStart, time - mSecondStart, values);
+            break;
+        }
+    }
+}
+
 // Releases event blender memory through the current EAGL allocator.
 void FnEventBlender::operator delete(void* pointer, unsigned int size) {
     EAGLInternal::EAGLFree(pointer, size);
@@ -939,6 +961,13 @@ float FnRunBlender::GetCycleDuration() const {
 // Samples the root rotation at the start of the run blend.
 void FnRunBlender::ComputeStartRootQ(COORD4& root) const {
     ComputeRootQ(0.0f, 0.0f, root);
+}
+
+// Samples the root rotation at the final frame of each selected track.
+void FnRunBlender::ComputeEndRootQ(COORD4& root) const {
+    const PhaseChannel* first = mPhaseTracks[mTrackIndex];
+    const PhaseChannel* second = mPhaseTracks[mTrackIndex + 1];
+    ComputeRootQ(first->mNumFrames - 1, second->mNumFrames - 1, root);
 }
 
 // Turn blends leave the caller's phase value unchanged.

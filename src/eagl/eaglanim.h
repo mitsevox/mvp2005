@@ -647,12 +647,17 @@ public:
     virtual bool EvalPhase(float time, PhaseValue& phase);
     float GetCycleDuration() const;
     void ComputeStartRootQ(COORD4& root) const;
+    void ComputeEndRootQ(COORD4& root) const;
 
 private:
     int CountCycles(float time, float start, float end) const;
     void ComputeRootQ(float start, float end, COORD4& root) const;
 
-    char mPad0C[0x3C]; // Other run blend tracks and playback state.
+    char mPad0C[4]; // Other run blend tracks.
+    const PhaseChannel** mPhaseTracks;
+    char mPad14[0x1C]; // Other playback state.
+    int mTrackIndex;
+    char mPad34[0x14]; // State before the blended cycle duration.
     float mCycleDuration;
 };
 
@@ -675,7 +680,14 @@ public:
     static void operator delete(void* pointer, unsigned int size);
 
 private:
-    char mPad0C[0x20]; // Event playback state outside the destructor.
+    FnAnim* mFirst;
+    FnAnim* mSecond;
+    float mFirstStart;
+    float mSecondStart;
+    float mTransitionBegin;
+    float mTransitionEnd;
+    char mPad24[4]; // State outside event dispatch.
+    int mMode;
 };
 
 } // namespace EAGLAnim
