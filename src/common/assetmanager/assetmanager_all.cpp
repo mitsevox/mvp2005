@@ -1428,17 +1428,52 @@ cCollisionResource* GetCollisionResource()
     return lbl_8061EAF0;
 }
 
-extern "C" void fn_802C2314(cAssetTextureSet* set, const TextureSetSource* source);
-extern "C" void fn_802C2254(cAssetTextureSet* set);
+extern "C" void fn_802C2408(cAssetTextureSet* set, const TextureSetSource* source);
 extern "C" void fn_802C2A20(cAssetTextureSet* set, const TextureSetSource* source, int useAlternateBank);
+extern "C" void fn_802C2BB8(cAssetTextureSet* set, const TextureSetSource* source);
+extern "C" bool fn_802C2CCC(cAssetTextureSet* set, const TextureSetSource* source);
 
 extern const TextureSetClass lbl_805E1B82[12];
 extern const TextureSetProfile lbl_805E1B9A[431];
 
+// Start with no owned buffers and install the texture set's default profile.
+cAssetTextureSet::cAssetTextureSet()
+    : mArchive(0), mPrimaryBuffer(0), mAlternateBuffer(0), mUnk98(0), mVariantKey(16),
+      mUnkB0(2004), mResourceFlagB4(0), mResourceFlagB8(0)
+{
+    for (int index = 0; index < 34; ++index) {
+        mTextures[index] = 0;
+    }
+    Reset();
+}
+
 // Release the archive and the set's derived slots when the set goes away.
 cAssetTextureSet::~cAssetTextureSet()
 {
-    fn_802C2254(this);
+    Reset();
+}
+
+// Release the owned textures and buffers, then install the default profile.
+void cAssetTextureSet::Reset()
+{
+    ReleaseDerivedTextures();
+    for (int index = 0; index < 34; ++index) {
+        mTextures[index] = 0;
+    }
+    if (mArchive) {
+        ReleaseResourceArchiveBuffer(mArchive, mArchiveId);
+        mArchive = 0;
+    }
+    if (mAlternateBuffer) {
+        ::operator delete(mAlternateBuffer);
+        mAlternateBuffer = 0;
+    }
+    if (mPrimaryBuffer) {
+        ::operator delete(mPrimaryBuffer);
+        mPrimaryBuffer = 0;
+    }
+    mVariantKey = 16;
+    mProfile.Set(124, mVariantKey, 0, 2);
 }
 
 // A texture slot is filled from a SHAPEFILE and used by SetTexture.
@@ -1447,12 +1482,135 @@ SHAPE* cAssetTextureSet::GetTexture(int index)
     return mTextures[index];
 }
 
+// Replace the owned buffers and cache the keys and profile for the new source.
+void cAssetTextureSet::Bind(const TextureSetSource* source)
+{
+    if (mPrimaryBuffer != 0 || mAlternateBuffer != 0 || mArchive != 0) {
+        Reset();
+    }
+    fn_802C2408(this, source);
+    fn_802C2A20(this, source, 0);
+    fn_802C2BB8(this, source);
+    mSourceKey = source->mSourceKey;
+    mVariantKey = source->mVariantKey;
+    mSource = *source;
+    UpdateProfile();
+}
+
 // Clear an existing archive before loading the dedicated fallback bank.
 void cAssetTextureSet::LoadFallback(int useAlternateBank)
 {
     if (mArchive)
-        fn_802C2254(this);
+        Reset();
     fn_802C2A20(this, 0, useAlternateBank);
+}
+
+// Select the alternate source buffer using the active keys.
+bool cAssetTextureSet::UsesAlternateSourceBuffer()
+{
+    TextureSetSource source;
+    source.mSourceKey = mSourceKey;
+    source.mVariantKey = mVariantKey;
+    return fn_802C2CCC(this, &source);
+}
+
+// A DXT1 block keeps two endpoints and four rows of two-bit selectors.
+struct Dxt1Block {
+    unsigned short mColor0;
+    unsigned short mColor1;
+    unsigned int mRow0Selector0 : 2;
+    unsigned int mRow0Selector1 : 2;
+    unsigned int mRow0Selector2 : 2;
+    unsigned int mRow0Selector3 : 2;
+    unsigned int mRow1Selector0 : 2;
+    unsigned int mRow1Selector1 : 2;
+    unsigned int mRow1Selector2 : 2;
+    unsigned int mRow1Selector3 : 2;
+    unsigned int mRow2Selector0 : 2;
+    unsigned int mRow2Selector1 : 2;
+    unsigned int mRow2Selector2 : 2;
+    unsigned int mRow2Selector3 : 2;
+    unsigned int mRow3Selector0 : 2;
+    unsigned int mRow3Selector1 : 2;
+    unsigned int mRow3Selector2 : 2;
+    unsigned int mRow3Selector3 : 2;
+};
+
+// Four DXT1 blocks form a tile in row order.
+struct Dxt1Tile {
+    Dxt1Block mBlocks[4];
+};
+
+// Select the DXT1 block path for compressed shapes.
+int GetDxt1StorageMode(const SHAPE* shape)
+{
+    if (shape->type != GSH_DXT1) {
+        return 2;
+    }
+    return 0;
+}
+
+// Reverse each selector row, leaving the endpoints in place.
+void FlipDxt1Block(Dxt1Block* block)
+{
+    unsigned int selector;
+    selector = block->mRow0Selector0;
+    block->mRow0Selector0 = block->mRow0Selector3;
+    block->mRow0Selector3 = selector;
+    selector = block->mRow0Selector1;
+    block->mRow0Selector1 = block->mRow0Selector2;
+    block->mRow0Selector2 = selector;
+
+    selector = block->mRow1Selector0;
+    block->mRow1Selector0 = block->mRow1Selector3;
+    block->mRow1Selector3 = selector;
+    selector = block->mRow1Selector1;
+    block->mRow1Selector1 = block->mRow1Selector2;
+    block->mRow1Selector2 = selector;
+
+    selector = block->mRow2Selector0;
+    block->mRow2Selector0 = block->mRow2Selector3;
+    block->mRow2Selector3 = selector;
+    selector = block->mRow2Selector1;
+    block->mRow2Selector1 = block->mRow2Selector2;
+    block->mRow2Selector2 = selector;
+
+    selector = block->mRow3Selector0;
+    block->mRow3Selector0 = block->mRow3Selector3;
+    block->mRow3Selector3 = selector;
+    selector = block->mRow3Selector1;
+    block->mRow3Selector1 = block->mRow3Selector2;
+    block->mRow3Selector2 = selector;
+}
+
+// Flip the blocks, then exchange the left and right block of each tile row.
+void FlipDxt1Tile(Dxt1Tile* tile)
+{
+    Dxt1Block& topLeft = tile->mBlocks[0];
+    Dxt1Block& topRight = tile->mBlocks[1];
+    Dxt1Block& bottomLeft = tile->mBlocks[2];
+    Dxt1Block& bottomRight = tile->mBlocks[3];
+    FlipDxt1Block(&topLeft);
+    FlipDxt1Block(&topRight);
+    FlipDxt1Block(&bottomLeft);
+    FlipDxt1Block(&bottomRight);
+    const Dxt1Block savedTopLeft = topLeft;
+    const Dxt1Block savedTopRight = topRight;
+    const Dxt1Block savedBottomLeft = bottomLeft;
+    const Dxt1Block savedBottomRight = bottomRight;
+    topLeft = savedTopRight;
+    topRight = savedTopLeft;
+    bottomLeft = savedBottomRight;
+    bottomRight = savedBottomLeft;
+}
+
+// Swap two complete compressed tiles with a scratch tile.
+void SwapDxt1Tiles(Dxt1Tile* first, Dxt1Tile* second)
+{
+    Dxt1Tile saved;
+    MEM_copy(&saved, first, sizeof(saved));
+    MEM_copy(first, second, sizeof(saved));
+    MEM_copy(second, &saved, sizeof(saved));
 }
 
 // Test mask 0x20 in the texture layer flags for this set's class.
@@ -1519,6 +1677,30 @@ const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey)
             return &lbl_805E1B9A[index];
     }
     return 0;
+}
+
+// Resolve the active keys, with a default class and color when no profile exists.
+void cAssetTextureSet::UpdateProfile()
+{
+    const TextureSetProfile* profile = FindTextureSetProfile(mSourceKey, mVariantKey);
+    if (profile != 0) {
+        mProfile = *profile;
+    } else {
+        mProfile.Set(mSourceKey, mVariantKey, 0, 2);
+    }
+}
+
+// A known profile uses this path when its class has mask 0x08 clear.
+bool ProfileLacksClassFlag08(int sourceKey, int variantKey)
+{
+    const TextureSetProfile* profile = FindTextureSetProfile(sourceKey, variantKey);
+    if (profile == 0) {
+        return false;
+    }
+    if (lbl_805E1B82[profile->mClassIndex].mFlags & 0x08) {
+        return false;
+    }
+    return true;
 }
 
 // Return the indexed profile if it is within the table's upper bound.

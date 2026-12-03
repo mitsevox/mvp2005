@@ -156,6 +156,14 @@ struct TextureSetClass {
 
 // In progress. Each four-byte profile is looked up by its first two keys.
 struct TextureSetProfile {
+    void Set(int sourceKey, int variantKey, int colorIndex, int classIndex)
+    {
+        mSourceKey = sourceKey;
+        mVariantKey = variantKey;
+        mColorIndex = colorIndex;
+        mClassIndex = classIndex;
+    }
+
     unsigned char mSourceKey;
     unsigned char mVariantKey;
     unsigned char mColorIndex;
@@ -164,6 +172,8 @@ struct TextureSetProfile {
 
 // The two keys select a texture-set profile.
 struct TextureSetSource {
+    TextureSetSource() : mSourceKey(0), mVariantKey(0) {}
+
     int mSourceKey;
     int mVariantKey;
 };
@@ -197,9 +207,13 @@ struct AssetTextureShapeRecord {
 // In progress. The indexed lookup and flag readers establish the typed fields.
 class cAssetTextureSet {
 public:
+    cAssetTextureSet();
     ~cAssetTextureSet();
+    void Reset();
     SHAPE* GetTexture(int index);
+    void Bind(const TextureSetSource* source);
     void LoadFallback(int useAlternateBank);
+    bool UsesAlternateSourceBuffer();
     int HasClassFlag20();
     int HasClassFlag40();
     int HasClassFlag10();
@@ -210,13 +224,19 @@ private:
     friend class cAssetTextureCache;
 
     void ReleaseDerivedTextures();
+    void UpdateProfile();
 
-    char mUnknown00[4]; // Unmodeled texture-set prefix.
+    int mArchiveId;
     SHAPEFILE* mArchive;
     SHAPE* mTextures[34];
-    char mUnknown90[0x1C]; // Unmodeled state before the profile.
+    void* mPrimaryBuffer;
+    void* mAlternateBuffer;
+    unsigned int mUnk98; // Initialized word whose role is unknown.
+    int mVariantKey;
+    int mSourceKey;
+    TextureSetSource mSource;
     TextureSetProfile mProfile;
-    char mUnknownB0[4]; // Unmodeled word before the resource flags.
+    int mUnkB0; // Archive setting whose role is unknown.
     int mResourceFlagB4;
     int mResourceFlagB8;
 };
