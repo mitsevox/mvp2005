@@ -8874,6 +8874,7 @@ public:
                        DatabaseTreeAttachment* attachment, unsigned int kind);
     DatabaseTreeNode* GetRoot() { return mRoot; }
     DatabaseTreeNode* FindNode(int key);
+    void Erase(int key);
     void ReleaseNode(DatabaseTreeNode* node);
     void WriteNodes(char*& cursor, DatabaseTreeNode* node, DatabaseBufferTransfer& transfer);
     void ResetStorage();
@@ -8882,6 +8883,7 @@ public:
 
 private:
     DatabaseTreeNode* ClaimNode();
+    void Rotate(DatabaseTreeNode* node, DatabaseTreeLink opposite, DatabaseTreeLink direction);
     void FixInsertionSide(DatabaseTreeNode*& node, DatabaseTreeLink inside, DatabaseTreeLink outside);
     void FixInsertion(DatabaseTreeNode*& node);
     void FixRemovalSide(DatabaseTreeNode*& node, DatabaseTreeLink farLink, DatabaseTreeLink nearLink);
@@ -8922,7 +8924,6 @@ private:
 extern DatabaseTreeAttachment* lbl_80619324;
 extern unsigned int lbl_80619328;
 extern DatabaseTreeNode lbl_8061932C;
-extern "C" void fn_80082DA8(DatabaseNodeTree* tree, int key);
 extern "C" void fn_80082944(DatabaseNodeTree* tree, int key, DatabaseTreeAttachment* attachment);
 extern "C" int fn_80083778(DatabaseNodeTree* tree, int key, int attachmentKey, int relatedKey,
                            DatabaseTreeAttachment* entry, int kind);
@@ -9011,7 +9012,7 @@ extern "C" int CompareDatabaseTreeAttachmentKeys(const void* first, const void* 
 // Erases the indexed node for this key from the owned tree.
 void DatabaseNodeTreeOwner::EraseNode(int key)
 {
-    fn_80082DA8(mTree, key);
+    mTree->Erase(key);
 }
 
 // Resets the owned tree and its shared attachment pool.
@@ -9030,7 +9031,7 @@ DatabaseTreeNode::~DatabaseTreeNode()
 DatabaseNodeTree::~DatabaseNodeTree()
 {
     while (mRoot != &lbl_8061932C)
-        fn_80082DA8(this, mRoot->mKey);
+        Erase(mRoot->mKey);
 }
 
 // Sets the lookup fields on an attachment before inserting it under the tree key.
@@ -9369,12 +9370,10 @@ void DatabaseNodeTreeOwner::LoadTreeArchive()
     ReleaseResourceArchiveBuffer(buffer, 4);
 }
 
-extern "C" void fn_80082588(DatabaseNodeTree* tree, DatabaseTreeNode* node,
-                            DatabaseTreeLink opposite, DatabaseTreeLink direction);
 extern const DatabaseTreeLink lbl_805B4244;
 extern const DatabaseTreeLink lbl_805B424C;
 
-// Scans for a free node, returning to the initial slot if the pool is full.
+// Claims and resets a free node, reusing the initial slot if the pool is full.
 DatabaseTreeNode* DatabaseNodeTree::ClaimNode()
 {
     unsigned int start = mNextNode;
@@ -9396,6 +9395,32 @@ DatabaseTreeNode* DatabaseNodeTree::ClaimNode()
     return &mNodes[mNextNode];
 }
 
+// Rotates a subtree and reconnects it to its parent or the tree root.
+void DatabaseNodeTree::Rotate(DatabaseTreeNode* node, DatabaseTreeLink opposite, DatabaseTreeLink direction)
+{
+    DatabaseTreeNode* child = (node->*direction)();
+    (node->*direction)() = (child->*opposite)();
+    if ((child->*opposite)() != &lbl_8061932C)
+        (child->*opposite)()->mParent = node;
+
+    if (child != &lbl_8061932C)
+        child->mParent = node->mParent;
+    if (node->mParent != &lbl_8061932C) {
+        DatabaseTreeNode** parentLink;
+        if (node == (node->mParent->*opposite)())
+            parentLink = &(node->mParent->*opposite)();
+        else
+            parentLink = &(node->mParent->*direction)();
+        *parentLink = child;
+    } else {
+        mRoot = child;
+    }
+
+    (child->*opposite)() = node;
+    if (node != &lbl_8061932C)
+        node->mParent = child;
+}
+
 // Recolors or rotates the inserted node and its ancestors for the selected side.
 void DatabaseNodeTree::FixInsertionSide(DatabaseTreeNode*& node, DatabaseTreeLink inside, DatabaseTreeLink outside)
 {
@@ -9408,11 +9433,11 @@ void DatabaseNodeTree::FixInsertionSide(DatabaseTreeNode*& node, DatabaseTreeLin
     } else {
         if (node == (node->mParent->*outside)()) {
             node = node->mParent;
-            fn_80082588(this, node, inside, outside);
+            Rotate(node, inside, outside);
         }
         node->mParent->mColor = 0;
         node->mParent->mParent->mColor = 1;
-        fn_80082588(this, node->mParent->mParent, outside, inside);
+        Rotate(node->mParent->mParent, outside, inside);
     }
 }
 
@@ -9435,7 +9460,7 @@ void DatabaseNodeTree::FixRemovalSide(DatabaseTreeNode*& node, DatabaseTreeLink 
     if (sibling->mColor == 1) {
         sibling->mColor = 0;
         node->mParent->mColor = 1;
-        fn_80082588(this, node->mParent, nearLink, farLink);
+        Rotate(node->mParent, nearLink, farLink);
         sibling = (node->mParent->*farLink)();
     }
 
@@ -9446,13 +9471,13 @@ void DatabaseNodeTree::FixRemovalSide(DatabaseTreeNode*& node, DatabaseTreeLink 
         if ((sibling->*farLink)()->mColor == 0) {
             sibling->mLeft->mColor = 0;
             sibling->mColor = 1;
-            fn_80082588(this, sibling, farLink, nearLink);
+            Rotate(sibling, farLink, nearLink);
             sibling = (node->mParent->*farLink)();
         }
         sibling->mColor = node->mParent->mColor;
         node->mParent->mColor = 0;
         (sibling->*farLink)()->mColor = 0;
-        fn_80082588(this, node->mParent, nearLink, farLink);
+        Rotate(node->mParent, nearLink, farLink);
         node = mRoot;
     }
 }
@@ -9467,6 +9492,58 @@ void DatabaseNodeTree::FixRemoval(DatabaseTreeNode*& node)
             FixRemovalSide(node, lbl_805B4244, lbl_805B424C);
     }
     node->mColor = 0;
+}
+
+// Erases a key and copies its successor's key and attachments if both children exist.
+void DatabaseNodeTree::Erase(int key)
+{
+    DatabaseTreeNode* entry = FindNode(key);
+    if (entry == &lbl_8061932C)
+        return;
+
+    DatabaseTreeNode* replacement;
+    if (entry->mLeft == &lbl_8061932C || entry->mRight == &lbl_8061932C) {
+        replacement = entry;
+    } else {
+        replacement = entry->mRight;
+        while (replacement->mLeft != &lbl_8061932C)
+            replacement = replacement->mLeft;
+    }
+
+    DatabaseTreeNode* child;
+    if (replacement->mLeft != &lbl_8061932C)
+        child = replacement->mLeft;
+    else
+        child = replacement->mRight;
+
+    child->mParent = replacement->mParent;
+    if (replacement->mParent != &lbl_8061932C) {
+        DatabaseTreeNode** parentLink = &replacement->mParent->mRight;
+        if (replacement == replacement->mParent->mLeft)
+            parentLink = &replacement->mParent->mLeft;
+        *parentLink = child;
+    } else {
+        mRoot = child;
+    }
+
+    if (replacement != entry) {
+        entry->mKey = replacement->mKey;
+        entry->ClearAttachments();
+        for (DatabaseTreeAttachment* attachment = replacement->mAttachments;
+             attachment; attachment = attachment->mNext) {
+            DatabaseTreeAttachment* copy = ClaimDatabaseTreeAttachment();
+            *copy = *attachment;
+            copy->mNext = 0;
+            entry->AppendAttachment(copy);
+        }
+    }
+
+    if (replacement->mColor == 0)
+        FixRemoval(child);
+    if (replacement == mLastFound)
+        mLastFound = &lbl_8061932C;
+    if (replacement != &lbl_8061932C)
+        ReleaseNode(replacement);
 }
 
 // Erases the node for the supplied key and releases its attachments.
