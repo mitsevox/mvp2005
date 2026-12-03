@@ -5096,7 +5096,7 @@ extern "C" unsigned int fn_8059FC90(const DatabaseStoredRow* row, int field);
 extern "C" void fn_8059AF50(DatabaseStoredRow* row, int section, int first, int second, int third);
 extern "C" int fn_8059B1EC(const DatabaseStoredRow* row, int section);
 extern "C" int fn_8059B158(const DatabaseStoredRow* row, int section);
-extern "C" void fn_8059B280(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int length);
+extern "C" void fn_8059B280(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue);
 extern "C" unsigned int fn_8059B308(const DatabaseStoredRow* row, int section, int index, int field);
 extern "C" void fn_8059FE24(DatabaseStoredRow* record, unsigned int bit);
 extern "C" int fn_8059FE48(const DatabaseStoredRow* record, unsigned int bit);
@@ -5239,22 +5239,22 @@ void cDatabaseTableManager::AppendRowSectionEntry(unsigned int row, int section,
     fn_8059AF50(mRows->GetRow(row), section, first, second, third);
 }
 
-// Reads the stored section type for a row.
+// Returns the entry type selected by this section index.
 int cDatabaseTableManager::GetRowSectionType(unsigned int row, int section) const
 {
     return fn_8059B1EC(mRows->GetRow(row), section);
 }
 
-// Reads the entry format selected by the stored row section.
-int cDatabaseTableManager::GetRowSectionFormat(unsigned int row, int section) const
+// Returns the maximum number of entries for this section index.
+int cDatabaseTableManager::GetRowSectionCapacity(unsigned int row, int section) const
 {
     return fn_8059B158(mRows->GetRow(row), section);
 }
 
 // Copies the selected section entry text into the caller’s wide buffer.
-void cDatabaseTableManager::ReadRowSectionEntryText(unsigned int row, int section, int index, unsigned short* output, int length) const
+void cDatabaseTableManager::ReadRowSectionEntryText(unsigned int row, int section, int index, unsigned short* output, int forwardedValue) const
 {
-    fn_8059B280(mRows->GetRow(row), section, index, output, length);
+    fn_8059B280(mRows->GetRow(row), section, index, output, forwardedValue);
 }
 
 // Reads a packed field from a stored row section entry.
@@ -8587,11 +8587,13 @@ DatabaseTable4StorageRow* DatabaseTable4SecondaryDescriptor::InsertRow(unsigned 
     return &mIndex->GetRow(row)->CopyFrom(source);
 }
 
+// Native attachment copies transfer three whole words whose contents remain unresolved.
 struct DatabaseTreeAttachmentPayload
 {
     unsigned int mWords[3];
 };
 
+// Native pool slots link a packed lookup key to a three-word payload.
 struct DatabaseTreeAttachment
 {
     void Release();
@@ -8600,11 +8602,12 @@ struct DatabaseTreeAttachment
     unsigned int mKey : 16;
     unsigned int mByteKey : 8;
     unsigned int mKind : 2;
-    unsigned int : 5;
+    unsigned int : 5; // Intermediate bits have no established role.
     unsigned int mInUse : 1;
     DatabaseTreeAttachmentPayload mPayload;
 };
 
+// The native tree uses fixed 24-byte nodes with a separate attachment chain.
 struct DatabaseTreeNode
 {
     ~DatabaseTreeNode();
@@ -8620,6 +8623,7 @@ struct DatabaseTreeNode
     DatabaseTreeAttachment* mAttachments;
 };
 
+// The native tree constructor initializes the search roots and the inline node pool.
 class DatabaseNodeTree
 {
 public:
@@ -8640,6 +8644,7 @@ private:
     unsigned int mNextNode;
 };
 
+// The manager allocates this owner for the tree and its shared attachment pool.
 class DatabaseNodeTreeOwner
 {
 public:

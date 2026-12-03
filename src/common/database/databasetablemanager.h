@@ -466,8 +466,8 @@ public:
     unsigned int GetRowTailFlagThreshold(unsigned int row, int field) const;
     void AppendRowSectionEntry(unsigned int row, int section, int first, int second, int third);
     int GetRowSectionType(unsigned int row, int section) const;
-    int GetRowSectionFormat(unsigned int row, int section) const;
-    void ReadRowSectionEntryText(unsigned int row, int section, int index, unsigned short* output, int length) const;
+    int GetRowSectionCapacity(unsigned int row, int section) const;
+    void ReadRowSectionEntryText(unsigned int row, int section, int index, unsigned short* output, int forwardedValue) const;
     unsigned int GetRowSectionEntryField(unsigned int row, int section, int index, int field) const;
     void SetRowBit(unsigned int row, unsigned int bit);
     int TestRowBit(unsigned int row, unsigned int bit) const;
