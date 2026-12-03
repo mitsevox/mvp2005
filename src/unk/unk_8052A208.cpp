@@ -1,6 +1,7 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databasepackedarray.h"
 #include "common/database/databasepairedrows.h"
+#include "common/database/databasetuningstorage.h"
 #include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/databaseweightedrecords.h"
@@ -17,6 +18,138 @@ extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
 extern const float lbl_80600CA0;
+
+// Clears the fourteen row values and their five associated floats.
+void DatabaseFloatGrid14By5::Clear()
+{
+    for (unsigned int row = 0; row < 14; ++row) {
+        mRowValues[row] = 0.0f;
+        for (unsigned int column = 0; column < 5; ++column)
+            mValues[row][column] = 0.0f;
+    }
+}
+
+// Clears the five groups of twenty-float rows.
+void DatabaseFloatGrid5By8By20::Clear()
+{
+    for (unsigned int group = 0; group < 5; ++group)
+        for (unsigned int row = 0; row < 8; ++row)
+            for (unsigned int column = 0; column < 20; ++column)
+                mValues[group][row][column] = 0.0f;
+}
+
+// Clears the twenty rows of three floats.
+void DatabaseFloatGrid20By3::Clear()
+{
+    for (unsigned int row = 0; row < 20; ++row)
+        for (unsigned int column = 0; column < 3; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears the twenty rows of five floats.
+void DatabaseFloatGrid20By5::Clear()
+{
+    for (unsigned int row = 0; row < 20; ++row)
+        for (unsigned int column = 0; column < 5; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears the twenty stored floats.
+void DatabaseFloatSeries20::Clear()
+{
+    for (unsigned int index = 0; index < 20; ++index)
+        mValues[index] = 0.0f;
+}
+
+// Clears the twenty pairs of floats.
+void DatabaseFloatGrid20By2::Clear()
+{
+    for (unsigned int row = 0; row < 20; ++row)
+        for (unsigned int column = 0; column < 2; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears each group of three two-by-two float planes.
+void DatabaseFloatGrid7By3By2By2::Clear()
+{
+    for (unsigned int group = 0; group < 7; ++group)
+        for (unsigned int plane = 0; plane < 3; ++plane)
+            for (unsigned int row = 0; row < 2; ++row)
+                for (unsigned int column = 0; column < 2; ++column)
+                    mValues[group][plane][row][column] = 0.0f;
+}
+
+// Clears each float and its three companion words.
+void DatabaseMixedRows15::Clear()
+{
+    for (unsigned int index = 0; index < 15; ++index) {
+        mRows[index].mWord0 = 0;
+        mRows[index].mValue = 0.0f;
+        mRows[index].mWord8 = 0;
+        mRows[index].mWordC = 0;
+    }
+}
+
+// Clears the ten rows of four floats.
+void DatabaseFloatGrid10By4::Clear()
+{
+    for (unsigned int row = 0; row < 10; ++row)
+        for (unsigned int column = 0; column < 4; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears each stored float and both companion words.
+void DatabaseMixedRows19::Clear()
+{
+    for (unsigned int index = 0; index < 19; ++index) {
+        mRows[index].mWord8 = 0;
+        mRows[index].mWord4 = 0;
+        mRows[index].mValue = 0.0f;
+    }
+}
+
+// Clears the three groups of stored weights and companion words.
+void DatabaseMixedGrid3By14::Clear()
+{
+    for (unsigned int row = 0; row < 3; ++row) {
+        for (unsigned int column = 0; column < 14; ++column) {
+            mValues[row][column].mWeight = 0.0f;
+            mValues[row][column].mWord4 = 0;
+        }
+    }
+}
+
+// Clears the nineteen rows of fourteen words.
+void DatabaseWordGrid19By14::Clear()
+{
+    for (unsigned int row = 0; row < 19; ++row) {
+        for (unsigned int index = 0; index < 14; ++index)
+            mValues[row][index] = 0;
+    }
+}
+
+// Clears the fourteen rows of fourteen floats.
+void DatabaseFloatGrid14By14::Clear()
+{
+    for (unsigned int row = 0; row < 14; ++row)
+        for (unsigned int column = 0; column < 14; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears the five rows of sixteen floats.
+void DatabaseFloatGrid5By16::Clear()
+{
+    for (unsigned int row = 0; row < 5; ++row)
+        for (unsigned int column = 0; column < 16; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Clears the thirteen stored floats.
+void DatabaseFloatSeries13::Clear()
+{
+    for (unsigned int index = 0; index < 13; ++index)
+        mValues[index] = 0.0f;
+}
 
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
