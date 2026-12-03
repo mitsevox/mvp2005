@@ -158,8 +158,19 @@ struct DatabaseIndexedRowStore {
     DatabaseIndexedRow* GetRow(unsigned int key) const;
 };
 
-extern "C" int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row);
-extern "C" void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
-                                                  unsigned int position, unsigned char index);
+extern "C" {
+void IndexedRowClearTailWords(DatabaseIndexedRow* row);
+int IndexedRowFindBackingWord(const DatabaseIndexedRow* row, unsigned int word);
+int IndexedRowAppendTailWord(DatabaseIndexedRow* row, unsigned int word);
+void IndexedRowRemoveTailWord(DatabaseIndexedRow* row, unsigned int word);
+unsigned int IndexedRowCountTailWords(const DatabaseIndexedRow* row);
+int IndexedRowHasTailWord(const DatabaseIndexedRow* row, unsigned int word);
+int IndexedRowAppendPair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord);
+void IndexedRowRemovePair(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
+unsigned int IndexedRowCountPairs(const DatabaseIndexedRow* row, unsigned int group);
+int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row);
+void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
+                                       unsigned int position, unsigned char index);
+}
 
 #endif

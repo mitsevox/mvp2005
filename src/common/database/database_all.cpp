@@ -5170,7 +5170,6 @@ void cDatabaseTableManager::ClearCompactRows()
 
 extern "C" {
 int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
-int fn_8053B6CC(const DatabaseIndexedRow* row, unsigned int word);
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
@@ -5187,14 +5186,6 @@ int fn_8053CC28(const DatabaseIndexedRow* row, unsigned int word);
 unsigned int fn_8053B210(const DatabaseIndexedRow* row, unsigned int word);
 void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
 void fn_805A196C(DatabaseIndexedRowStore* rows, int index, int keepPairs);
-int fn_8053B824(DatabaseIndexedRow* row, unsigned int word);
-void fn_8053B85C(DatabaseIndexedRow* row, unsigned int word);
-unsigned int fn_8053B8C0(const DatabaseIndexedRow* row);
-void fn_8053B6A4(DatabaseIndexedRow* row);
-int fn_8053B900(const DatabaseIndexedRow* row, unsigned int word);
-int fn_8053B934(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord, unsigned int secondWord);
-void fn_8053B980(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
-unsigned int fn_8053BA1C(const DatabaseIndexedRow* row, unsigned int group);
 unsigned int fn_805A1918(const DatabaseIndexedRow* row, unsigned char position);
 void fn_8059AB5C(DatabaseScalarStore* store, int field, unsigned int word);
 unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
@@ -5332,7 +5323,7 @@ bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned
 void cDatabaseTableManager::AppendIndexedRowFirstListWord(unsigned int key, unsigned int word)
 {
     DatabaseIndexedRow& row = *mIndexedRows->GetRow(key);
-    unsigned char wordIndex = static_cast<unsigned char>(fn_8053B6CC(&row, word));
+    unsigned char wordIndex = static_cast<unsigned char>(IndexedRowFindBackingWord(&row, word));
     DatabaseIndexedWordList& list = row.mLists[0];
     if (list.mCount < list.mCapacity) {
         list.mIndexes[list.mCount] = wordIndex;
@@ -5448,49 +5439,49 @@ void cDatabaseTableManager::ResetIndexedRow(unsigned int key, int keepPairs)
 // Appends a word to the first empty tail slot and reports whether it fit.
 int cDatabaseTableManager::AppendIndexedRowTailWord(unsigned int key, unsigned int word)
 {
-    return fn_8053B824(mIndexedRows->GetRow(key), word);
+    return IndexedRowAppendTailWord(mIndexedRows->GetRow(key), word);
 }
 
 // Removes a matching tail word and closes the gap.
 void cDatabaseTableManager::RemoveIndexedRowTailWord(unsigned int key, unsigned int word)
 {
-    fn_8053B85C(mIndexedRows->GetRow(key), word);
+    IndexedRowRemoveTailWord(mIndexedRows->GetRow(key), word);
 }
 
 // Counts the occupied words at the front of the tail list.
 unsigned int cDatabaseTableManager::CountIndexedRowTailWords(unsigned int key) const
 {
-    return fn_8053B8C0(mIndexedRows->GetRow(key));
+    return IndexedRowCountTailWords(mIndexedRows->GetRow(key));
 }
 
 // Clears the three tail words.
 void cDatabaseTableManager::ClearIndexedRowTailWords(unsigned int key)
 {
-    fn_8053B6A4(mIndexedRows->GetRow(key));
+    IndexedRowClearTailWords(mIndexedRows->GetRow(key));
 }
 
 // Tests whether the fixed tail contains the requested word.
 int cDatabaseTableManager::HasIndexedRowTailWord(unsigned int key, unsigned int word) const
 {
-    return fn_8053B900(mIndexedRows->GetRow(key), word);
+    return IndexedRowHasTailWord(mIndexedRows->GetRow(key), word);
 }
 
 // Appends two words to one group of pairs and reports whether they fit.
 int cDatabaseTableManager::AppendIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord, unsigned int secondWord)
 {
-    return fn_8053B934(mIndexedRows->GetRow(key), group, firstWord, secondWord);
+    return IndexedRowAppendPair(mIndexedRows->GetRow(key), group, firstWord, secondWord);
 }
 
 // Removes a pair by its first word and compacts the selected group.
 void cDatabaseTableManager::RemoveIndexedRowPair(unsigned int key, unsigned int group, unsigned int firstWord)
 {
-    fn_8053B980(mIndexedRows->GetRow(key), group, firstWord);
+    IndexedRowRemovePair(mIndexedRows->GetRow(key), group, firstWord);
 }
 
 // Counts leading occupied pairs, up to two per group.
 unsigned int cDatabaseTableManager::CountIndexedRowPairs(unsigned int key, unsigned int group) const
 {
-    return fn_8053BA1C(mIndexedRows->GetRow(key), group);
+    return IndexedRowCountPairs(mIndexedRows->GetRow(key), group);
 }
 
 // Writes the stored scalar for its supported field selector.
@@ -7666,7 +7657,7 @@ void cDatabaseTableManager::SetIndexedRowSectionWord(unsigned int key, unsigned 
 {
     DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
     if (word != 0) {
-        unsigned char index = static_cast<unsigned char>(fn_8053B6CC(row, word));
+        unsigned char index = static_cast<unsigned char>(IndexedRowFindBackingWord(row, word));
         SetDatabaseIndexedRowSectionIndex(row, section, position, index);
     } else {
         SetDatabaseIndexedRowSectionIndex(row, section, position, 0xFF);
