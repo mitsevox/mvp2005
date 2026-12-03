@@ -8,3 +8,5 @@ of the stores zeroing the two patch-table counts and the table pointer.
 - Separate zero assignments with the pointer first scored 99.33% in objdiff.
 - Chaining the two zero counts and clearing the table afterward scored 99.37%.
   This form is kept. ProDG still schedules one store before the earlier state clears.
+
+- Member initializers in the existing declaration order match all 30 instructions. The normal body assignments left the patch pointer's zero store ahead of the loader-state clears. The initializer form is exact in the full object report.
