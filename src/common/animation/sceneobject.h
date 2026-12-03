@@ -2,12 +2,16 @@
 // rotation and a scale. Its out-of-line code (0x8037D92C..0x8037E050) is unsplit and which library
 // it belongs to is not known, so the header sits with its main user, the animation code; its inline
 // members were emitted as weak copies (the pool after the game code, 0x8035A618..0x8035A6F4).
-// Declarations only. Names are ours (evidence.tsv). In progress: 0x04..0x5F are not read by any
+// Names are ours (evidence.tsv). In progress: 0x04..0x1F are not read by any
 // matched code yet.
 #ifndef SCENEOBJECT_H
 #define SCENEOBJECT_H
 
+#include "eagl/transform.h"
 #include "realcore/realmath.h"
+
+class cSceneObject;
+extern "C" void fn_8037D768(cSceneObject* object);
 
 // A rotation as a quaternion (x, y, z, w). The default constructor (0x80379324) sets all four to 0.
 class cQuat {
@@ -54,6 +58,14 @@ public:
         mScale = scale;
     }
 
+    // Builds the transform when its position, rotation or scale has changed.
+    const EAGL::Transform* GetCachedTransform() {
+        if (!mMatrixValid)
+            fn_8037D768(this);
+        mMatrixValid = 1;
+        return &mTransform;
+    }
+
     // Back to the origin, unrotated, at scale 1.
     void Reset() {
         mMatrixValid = 0;
@@ -76,7 +88,8 @@ public:
                        int toQuat);
 
     int mMatrixValid;        // 0x00 0 when the placement changed since the matrix was built
-    char mPad04[0x5C];       // 0x04 unknown: not read by matched code
+    char mPad04[0x1C];       // 0x04 unknown: not read by matched code
+    EAGL::Transform mTransform; // 0x20 cached transform matrix
     COORD3 mPosition;        // 0x60
     int mUseQuat;            // 0x6C nonzero: mQuat holds the rotation, else mAngles
     COORD3 mAngles;          // 0x70

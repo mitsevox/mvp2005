@@ -1017,6 +1017,9 @@ public:
     int GetTrajectoryNodeIndex();
     int GetLeftConstraintNodeIndex();
     int Unk80256BA0();
+    void SetChooserPosition(const COORD3& position);
+    const EAGL::Transform* GetChooserTransform();
+    const EAGL::Transform* GetPoseTransform();
     const COORD3& GetModelPosition() const;
     const COORD3& GetModelScale() const;
     float GetModelScaleFactor() const;
