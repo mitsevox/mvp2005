@@ -13,4 +13,6 @@ Instruction comparisons with ProDG 3.9.3 `-O2 -G0` using `tools/match/trial.py` 
 | Raw pointer and end iterator with a shared return on hit and miss | 35 | 59.2% |
 | Return the matching position on hit and the refreshed end iterator on miss | 38 | 67.6% |
 
-The last form keeps the returned position and the refreshed end marker explicit. Its loop and result construction are still scheduled differently. The unit links the original code.
+The last form in that table measures 86.638885% in pinned objdiff. Its loop and result construction are scheduled differently.
+
+The guarded do loop in the current source captures the record name before computing the prefix length and returns the final position once. It emits all 36 instructions and measures 92.611115% in pinned objdiff. The frame size, end-iterator spill and branch placement still differ. The unit links the original code.
