@@ -1,0 +1,76 @@
+#include "unk/unk_8000F598.h"
+
+// Inserting into a full history discards its oldest entry.
+void EntryRing::Append(float timestamp, int key)
+{
+    mpEntries[mWrite].Set(timestamp, key);
+    mWrite = (mWrite + 1) % mCapacity;
+    if (mWrite == mRead) {
+        mRead = (mWrite + 1) % mCapacity;
+    }
+}
+
+// The newest entry is immediately before the next insertion slot.
+RingEntry* EntryRing::Latest()
+{
+    RingEntry* entry = 0;
+    if (HasEntries()) {
+        entry = At(mWrite ? mWrite - 1 : mCapacity - 1);
+    }
+    return entry;
+}
+
+// The read cursor marks the oldest entry still in the history.
+RingEntry* EntryRing::Oldest()
+{
+    RingEntry* entry = 0;
+    if (HasEntries()) {
+        entry = At(mRead);
+    }
+    return entry;
+}
+
+// Before the write cursor wraps, only the interval between the two cursors is addressable.
+RingEntry* EntryRing::At(unsigned int index)
+{
+    RingEntry* entry = 0;
+    bool valid;
+    if (mWrite < mRead) {
+        valid = index < mCapacity;
+    } else {
+        valid = index < mWrite && index >= mRead;
+    }
+    if (valid) {
+        entry = &mpEntries[index];
+    }
+    return entry;
+}
+
+// An entry carries its slot index so the scan can step back across the wrap.
+RingEntry* EntryRing::Previous(const RingEntry* entry)
+{
+    RingEntry* previous = 0;
+    if (entry && mWrite != mRead) {
+        previous = At(entry->mIndex ? entry->mIndex - 1 : mCapacity - 1);
+    }
+    return previous;
+}
+
+// Search backward from a supplied slot or the newest entry, stopping at the read cursor.
+RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
+{
+    RingEntry* entry = Latest();
+    if (HasEntries()) {
+        if (firstIndex) {
+            entry = At(*firstIndex);
+        }
+        RingEntry* oldest = Oldest();
+        while (entry && entry->mKey != key && entry != oldest) {
+            entry = Previous(entry);
+        }
+        if (entry && entry->mKey != key) {
+            entry = 0;
+        }
+    }
+    return entry;
+}
