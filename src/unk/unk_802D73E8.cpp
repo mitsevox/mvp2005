@@ -6,6 +6,8 @@
 #include "gamelib/gamelib.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
+#include "realcore/realsystem/inittmr.h"
+#include "realcore/realsystem/synctask.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -21,13 +23,20 @@ extern int lbl_8061F24C[];
 extern int lbl_8061F678;
 extern cPadInput* lbl_8068DF34;
 
-extern "C" void fn_802D77F0();
+extern "C" void fn_800085AC();
 extern "C" int fn_802D78D8(int checkMode);
 
 int GetControllerDeviceCount();
 cPadInput* GetControllerDevice(int slot);
 float ReadMappedControllerValue(int slot, int control);
 float ReadMappedControllerAngle(int slot, int control);
+
+// Shuts down controller devices before releasing the input manager.
+cControllerSystem::~cControllerSystem() {
+    lbl_8061EDF8->ShutdownDevices();
+    delete lbl_8061EDF8;
+    lbl_8061EDF8 = 0;
+}
 
 // Advances the registered devices without new hardware input.
 void AdvanceControllerSamplesWithoutInput() {
@@ -47,13 +56,28 @@ void BeginControllerSample() {
     }
 }
 
+// Services the task queue and sampling while controller connections settle.
+void WaitForControllerSample() {
+    unsigned int start = TIMER_getticks();
+    unsigned int lastTick = start;
+    do {
+        unsigned int tick = TIMER_getticks();
+        if (tick != lastTick) {
+            SYNCTASK_run(0);
+            lbl_8061EDF8->Slot8(-1, -1);
+            lbl_8061EDF8->ReadDeviceSamples(1);
+        }
+        lastTick = tick;
+    } while (lastTick - start <= 4);
+}
+
 // Checks again after allowing the hardware state to settle, returning -1 when no slot qualifies.
 int ConfirmDisconnectedController(int checkMode) {
     int slot;
     if (fn_802D78D8(checkMode) == -1) {
         slot = -1;
     } else {
-        fn_802D77F0();
+        WaitForControllerSample();
         slot = fn_802D78D8(checkMode);
     }
     return slot;
@@ -93,6 +117,22 @@ int CountConnectedControllers() {
         }
     }
     return count;
+}
+
+// Returns the slot's connection status and can request a fresh hardware check.
+int CheckControllerAvailable(int slot, int checkMode) {
+    int available = 0;
+    if (slot != -1) {
+        cPadInput* pad = GetControllerDevice(MapControllerSlot(slot));
+        if (pad->mConnectionCheckDisabled == 0) {
+            if (checkMode) {
+                available = pad->CheckConnection();
+            } else {
+                available = pad->IsConnected();
+            }
+        }
+    }
+    return available;
 }
 
 // Tests a nonzero enabled control value. A slot of -1 has no input.
@@ -174,6 +214,24 @@ void QueueControllerControlMask(int mask) {
         lbl_8061EDFC = 0;
         lbl_8061EE00 = mask;
     }
+}
+
+// Releases every hardware slot before platform teardown.
+void cPadInputManager::ShutdownDevices() {
+    for (int slot = 0; slot < 4; ++slot) {
+        ReleaseDevice(slot);
+    }
+    fn_800085AC();
+}
+
+// Clears the slot before destroying its pad and sample storage.
+void cPadInputManager::ReleaseDevice(int slot) {
+    cPadInput* device = mDevices[slot];
+    mDevices[slot] = 0;
+    char* samples = mCaptureBuffers[slot];
+    mCaptureBuffers[slot] = 0;
+    delete device;
+    delete[] samples;
 }
 
 // Counts devices registered in the four hardware slots.
@@ -266,6 +324,11 @@ void cPadInput::StartPlayback() {
     ClearSampleState();
     mSampleFrame = 0;
     fn_802DCB5C(&mRecord);
+}
+
+// Playback takes its next sample from the recording instead of the hardware.
+bool cPadInput::IsPlayingBack() const {
+    return mRecord.mMode == cPadRecord::Playback;
 }
 
 // Persist the recorded changes before the next playback session.
@@ -409,6 +472,14 @@ void cPadRecord::Update(int frame) {
     default:
         break;
     }
+}
+
+// The base sampler has no hardware preparation work.
+void cPadInput::BeginHardwareSample() {
+}
+
+// The base sampler has no hardware finalization work.
+void cPadInput::FinishHardwareSample() {
 }
 
 // The default connection check reports the hardware pad's current state.

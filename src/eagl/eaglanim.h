@@ -300,6 +300,90 @@ public:
     virtual void SetAnimMemoryMap(AnimMemoryMap* map);
 };
 
+// In progress. Shared prefix of the fast quaternion delta player.
+class FnDeltaQFast : public FnAnimWithMap {
+public:
+    virtual ~FnDeltaQFast();
+    virtual void Eval(float previousTime, float time, float* values);
+};
+
+// In progress. Shared prefix of the three-component delta player.
+class FnDeltaF3 : public FnAnimWithMap {
+public:
+    virtual ~FnDeltaF3();
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool EvalVel2D(float time, float* velocity);
+};
+
+// In progress. Shared prefix of the quaternion delta player.
+class FnDeltaQ : public FnAnimWithMap {
+public:
+    virtual ~FnDeltaQ();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+};
+
+// In progress. Shared prefix of the single-component delta player.
+class FnDeltaF1 : public FnAnimWithMap {
+public:
+    virtual ~FnDeltaF1();
+    virtual void Eval(float previousTime, float time, float* values);
+    virtual bool EvalVel2D(float time, float* velocity);
+};
+
+// In progress. Shared prefix of the single-quaternion delta player.
+class FnDeltaSingleQ : public FnAnimWithMap {
+public:
+    virtual ~FnDeltaSingleQ();
+    virtual void SetAnimMemoryMap(AnimMemoryMap* map);
+};
+
+// In progress. Shared prefix of the two keyed delta players.
+class FnKeyDeltaChan : public FnAnimWithMap {
+public:
+    virtual ~FnKeyDeltaChan();
+};
+
+// In progress. Shared prefix of the linearly interpolated key player.
+class FnKeyLerpChan : public FnKeyDeltaChan {
+public:
+    virtual ~FnKeyLerpChan();
+    virtual void Eval(float previousTime, float time, float* values);
+};
+
+// In progress. Shared prefix of the keyed quaternion player.
+class FnKeyQuatChan : public FnKeyDeltaChan {
+public:
+    virtual ~FnKeyQuatChan();
+    virtual void Eval(float previousTime, float time, float* values);
+};
+
+// In progress. Shared prefix of the mapped delta channel players.
+class FnDeltaChan : public FnAnimWithMap {
+public:
+    virtual ~FnDeltaChan();
+};
+
+// In progress. Shared prefix of the linearly interpolated delta player.
+class FnDeltaLerpChan : public FnDeltaChan {
+public:
+    virtual ~FnDeltaLerpChan();
+    virtual bool EvalVel2D(float time, float* velocity);
+};
+
+// In progress. Shared prefix of the run-cycle blender.
+class FnRunBlender : public FnAnim {
+public:
+    virtual ~FnRunBlender();
+    virtual void Eval(float previousTime, float time, float* values);
+};
+
+// In progress. Shared prefix of the turn-cycle blender.
+class FnTurnBlender : public FnAnim {
+public:
+    virtual ~FnTurnBlender();
+    virtual void Eval(float previousTime, float time, float* values);
+};
+
 } // namespace EAGLAnim
 
 #endif

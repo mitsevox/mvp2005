@@ -14,6 +14,8 @@ struct HANDLE_def;
 // constructor and returns it from GetTypeId; the constructor adds the record to the game's list.
 // In progress: five virtuals are named by their vtable slot (Slot6..Slot10).
 class cTunables {
+    friend class cCameraHandheldSettings;
+
 public:
     cTunables(unsigned int typeId);
     // The same with the class name, which it hashes for the type id (0x8037B3AC).

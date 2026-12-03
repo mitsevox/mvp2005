@@ -9,4 +9,6 @@ struct SYNCTASK {
     int running;
 };
 
+extern "C" int SYNCTASK_run(void* context);
+
 #endif

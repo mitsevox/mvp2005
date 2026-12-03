@@ -72,12 +72,14 @@ public:
 
     void StartRecording(int capacity);
     void StartPlayback();
+    bool IsPlayingBack() const;
     void SaveRecording(const char* path);
     void LoadRecording(const char* path);
     void AdvanceWithoutInput();
     void ResetSamples();
 
-    unsigned char mPad00[0x10B8]; // Mapping tables and state before the current selection remain unresolved.
+    unsigned char mPad00[0x10B4]; // Mapping tables and state before the connection gate remain unresolved.
+    int mConnectionCheckDisabled;
     int mUnk10B8;
     PadSampleState mSampleState[32];
     unsigned char mPad153C[0x14]; // Other sampling settings before the frame counter remain unresolved.
@@ -89,7 +91,6 @@ public:
 extern "C" {
 float fn_802DC1D8(cPadInput* input, short control);
 float fn_802DC3E8(cPadInput* input, short control);
-bool fn_802DC5C0(const cPadInput* input);
 }
 
 #endif
