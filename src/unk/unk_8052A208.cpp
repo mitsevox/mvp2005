@@ -728,6 +728,71 @@ void SampledRecordArray::SetRecord(int index, float value, float second, float t
     mRecords[index].mTag = tag;
 }
 
+// Returns zero when the selected position is outside the stored IDs.
+int DatabaseIdList::GetStoredId(const int* ids, int index)
+{
+    if (index >= 0 && index < Count()) {
+        return ids[index];
+    }
+    return 0;
+}
+
+// Persists the selected list position through the shared cursor.
+void DatabaseIdList::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mSelection, sizeof(mSelection));
+}
+
+// Appends the ID only if the 17-entry list has room.
+void DatabaseLongIdList::AppendId(int id)
+{
+    if (Count() < 17) {
+        mIds[Count()] = id;
+        ++mCount;
+    }
+}
+
+// Uses the long list's slots for the bounded ID lookup.
+int DatabaseLongIdList::GetId(int index)
+{
+    return GetStoredId(mIds, index);
+}
+
+// Appends the ID only if the four-entry list has room.
+void DatabaseShortIdList::AppendId(int id)
+{
+    if (Count() < 4) {
+        mIds[Count()] = id;
+        ++mCount;
+    }
+}
+
+// Uses the short list's slots for the bounded ID lookup.
+int DatabaseShortIdList::GetId(int index)
+{
+    return GetStoredId(mIds, index);
+}
+
+// Count is the number of occupied ID slots.
+int DatabaseIdList::Count()
+{
+    return mCount;
+}
+
+// Returns the stored position within the list.
+int DatabaseIdList::GetSelection()
+{
+    return mSelection;
+}
+
+// Leaves the current selection in place if the requested position is invalid.
+void DatabaseIdList::SetSelection(int index)
+{
+    if (index >= 0 && index < Count()) {
+        mSelection = index;
+    }
+}
+
 // Clears an allocated compact row without changing its key.
 void DatabaseTable1StorageIndex::ClearRow(unsigned int row)
 {
