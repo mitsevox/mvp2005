@@ -327,6 +327,7 @@ symbol	Unk8023A7F4__16cPitcherAIUnk440	0x8023A7F4
 symbol	Unk8023EB80__7cPlayeri	0x8023EB80
 symbol	Unk8023ECD4__7cPlayeriP6COORD3	0x8023ECD4
 symbol	Unk8023F298__7cPlayer	0x8023F298
+symbol	ClientSlot13__7cPlayer	0x80240D3C
 symbol	Unk80242E28__7cPlayerf	0x80242E28
 symbol	Unk80243944__7cPlayer	0x80243944
 symbol	Unk8024394C__7cPlayer	0x8024394C

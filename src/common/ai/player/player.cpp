@@ -1207,7 +1207,7 @@ extern "C" int fn_8023DDD0(cPlayer* player);
 extern "C" void fn_8023E448(cPlayer* player);
 
 // Refreshes the animation state, the current role check, and the placement height.
-void cPlayer::RefreshAnimationUpdateState()
+void cPlayer::ClientSlot13()
 {
     fn_8023EC24(this);
     mIntB54 = fn_8023DDD0(this);
@@ -1490,10 +1490,10 @@ int cPlayer::Unk80256BFC()
 extern "C" void fn_8037EB3C(cPlayerNode618* node, int enabled);
 
 // Keeps the primary animation node in step with the player's pose visibility.
-void cPlayer::SetPosePlaybackHidden(bool hidden)
+void cPlayer::SetNoPose(int noPose)
 {
-    mNoPose = hidden;
-    fn_8037EB3C((cPlayerNode618*)mNodes618[0], !hidden);
+    mNoPose = noPose;
+    fn_8037EB3C((cPlayerNode618*)mNodes618[0], noPose ^ 1);
 }
 
 // Selects the animation node bound to this player at the requested index.
