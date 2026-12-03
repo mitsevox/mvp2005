@@ -18834,7 +18834,7 @@ function	0x80399BF0	0x80399EA8	DeblockVerticalEdgesInNonFilteredBandNewFilter	re
 name	-	-	DEBLOCK_BAND	inferred	-	-	T3 (E6). The same argument list is set for the configured band call at 0x8039B0E0..0x8039B108 and the lower-edge call at 0x8039B14C..0x8039B16C.
 type	-	-	DEBLOCK_BAND	inferred	-	-	T3 (E6). void callback with postprocessor, source and destination byte pointers, unsigned pitch, fragments across, first-fragment index and const int scale table. Both retail calls pass these seven arguments and discard the result.
 name	-	-	DEBLOCK_BAND::postProc	inferred	-	-	T3 (E6). The first argument supplies the frame's quantizer at r3+0xC in the final band filter.
-type	-	-	DEBLOCK_BAND::postProc	inferred	-	-	T3 (E6). POSTPROC_INSTANCE*. The argument is the same postprocessor received by DeblockPlaneNew and the provider uses its existing quantizer and variance fields.
+type	-	-	DEBLOCK_BAND::postProc	inferred	-	-	T3 (E6). POSTPROC_INSTANCE*. DeblockPlaneNew forwards the same postprocessor to both providers. The terminal callback reads the quantizer at +0x0C (0x80399C04) and deblock bounds at +0x38 (0x80399E4C). The configured interior callback also reads the variance field at +0x28 (0x8039A910).
 name	-	-	DEBLOCK_BAND::source	inferred	-	-	T3 (E6). The second argument begins the source band and the provider reads across its tile boundary.
 type	-	-	DEBLOCK_BAND::source	inferred	-	-	T3 (E6). const unsigned char*. The provider reads r4 through pixel byte loads, including 0x80399C68, and does not store through it.
 name	-	-	DEBLOCK_BAND::dest	inferred	-	-	T3 (E6). The third argument begins the filtered output band.
