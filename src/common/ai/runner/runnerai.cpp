@@ -311,7 +311,7 @@ void cRunnerAI::ResetRunnerOnBase(cPlayer* runner) {
 
 // Adds the batter when scene rules allow it and keeps play live for a steal already underway.
 void cRunnerAI::OnBatterRunDecision(int finishPlay, int) {
-    if (fn_801A6DB8(GetScene())->mHandleBatterRunDecision) {
+    if (fn_801A6DB8(GetScene())->mEnableBatterProgression) {
         mPrivate->AddCurrentBatter();
         mPrivate->mSteals.RefreshActiveSteals();
         if (!finishPlay && HasStealStarted()) {

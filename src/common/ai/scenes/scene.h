@@ -41,8 +41,8 @@ class cFielderAI;
 
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
-    char mPad0[0x18];
-    int mHandleBatterRunDecision; // 0x18
+    char mPad0[0x18];         // 0x00 unresolved rule fields through +0x17
+    int mEnableBatterProgression; // 0x18
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);

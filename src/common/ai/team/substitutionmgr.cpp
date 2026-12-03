@@ -297,8 +297,8 @@ bool cOffSubstitutionMgr::HasOffensiveStrategyCodeEight(cPlayer* player) {
 // Checks whether to replace the pitcher when his lineup spot comes up.
 void cOffSubstitutionMgr::CheckPitcherReplacementAtBat(cPlayer* player) {
     if (fn_801B19E8(this, player)) {
-        bool extendedSearch = GetAdjustedInningsRemaining(player->mInt708, 0) > 3;
-        TryOffensiveReplacement(player, 2, extendedSearch);
+        bool selectionMode = GetAdjustedInningsRemaining(player->mInt708, 0) > 3;
+        TryOffensiveReplacement(player, 2, selectionMode);
     }
 }
 
