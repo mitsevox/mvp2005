@@ -68,7 +68,7 @@ struct ResourcePoller {
     float elapsedTime;
     cScene* scene;
     Track mTracks[3];
-    char mUnknown30[4]; // Retained resource updater owns this word.
+    Track* mActiveTrack; // The resource updater selects this track before reading it.
 };
 
 // The loader and the mounted archive buffer are released separately.
