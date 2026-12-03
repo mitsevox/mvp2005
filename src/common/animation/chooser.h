@@ -126,7 +126,7 @@ public:
     float mHeading;             // 0x888 heading in radians
 };
 
-// Optional placement for a choice. The placement helpers use its basis and position.
+// In progress. Optional placement for a choice, with a basis and position.
 class cChooseTarget {
 public:
     // Its direction as a heading: -atan2(z, x) (0x8037B1F0).
@@ -136,11 +136,11 @@ public:
     void SetPosition(const COORD3& position);
 
     COORD3 mXAxis;            // 0x00
-    char mPad0C[4];           // 0x0C
+    char mPad0C[4];           // 0x0C: unresolved word after the X axis
     COORD3 mYAxis;            // 0x10
-    char mPad1C[4];           // 0x1C
+    char mPad1C[4];           // 0x1C: unresolved word after the Y axis
     COORD3 mZAxis;            // 0x20
-    char mPad2C[4];           // 0x2C
+    char mPad2C[4];           // 0x2C: unresolved word after the Z axis
     COORD3 mPosition;         // 0x30
     char mPad3C[0x80];        // 0x3C..0xBB before the flags, layout unresolved
     int mFlags;               // 0xBC bit 0: use supplied placement
