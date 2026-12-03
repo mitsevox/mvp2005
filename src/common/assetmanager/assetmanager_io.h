@@ -58,10 +58,17 @@ struct ResourceArchiveCache {
 struct ResourcePoller {
     ResourcePoller(cScene* scene);
 
+    struct Track {
+        int mFlags;
+        float mFirstOffset;
+        float mSecondOffset;
+    };
+
     float previousTime;
     float elapsedTime;
     cScene* scene;
-    char mUnknown0C[0x28]; // Unmodeled resource update state after the scene.
+    Track mTracks[3];
+    char mUnknown30[4]; // Retained resource updater owns this word.
 };
 
 // The loader and the mounted archive buffer are released separately.

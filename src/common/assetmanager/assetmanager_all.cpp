@@ -1007,6 +1007,23 @@ ResourceArchiveRecord* FindArchiveRecordByEntryName(ResourceArchiveCache* cache,
     return 0;
 }
 
+// Initializes all three tracks and marks the previous time as unsampled.
+ResourcePoller::ResourcePoller(cScene* owner)
+{
+    mTracks[0].mFlags = 0;
+    mTracks[1].mFlags = 0;
+    mTracks[2].mFlags = 0;
+    mTracks[0].mFirstOffset = 0.0f;
+    mTracks[0].mSecondOffset = 0.0f;
+    mTracks[1].mFirstOffset = 0.0f;
+    mTracks[1].mSecondOffset = 0.0f;
+    mTracks[2].mFirstOffset = 0.0f;
+    mTracks[2].mSecondOffset = 0.0f;
+    previousTime = -1.0f;
+    elapsedTime = 0.0f;
+    scene = owner;
+}
+
 // Creates the poller on the first request and retains it for subsequent requests.
 ResourcePoller* GetResourcePoller(cScene* scene)
 {
