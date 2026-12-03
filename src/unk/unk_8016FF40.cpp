@@ -8,6 +8,31 @@
 
 #include <string.h>
 
+// Initializes the local metadata segment and clears its working and stored text.
+cEncodedRecord::cEncodedRecord()
+{
+    mUnk00 = 0;
+    mUnk118 = 0;
+    mUnk11C = 0;
+    for (int i = 0; i != 4; ++i)
+        mSegmentStatus[i] = 0;
+
+    MEM_clear(&mMetadata, sizeof(mMetadata));
+    SetTag(0);
+    SetTextCopies(0);
+    SetShortText(0);
+    SetKeyAndText(0, 0);
+
+    mLocalSegment.mBytes = &mMetadata;
+    mLocalSegment.mLength = sizeof(mMetadata);
+    mSegments[0] = &mLocalSegment;
+}
+
+// The metadata and its initial segment descriptor belong to the record itself.
+cEncodedRecord::~cEncodedRecord()
+{
+}
+
 // Returns the descriptor for a registered segment index.
 cEncodedRecord::Segment* cEncodedRecord::GetSegment(int index) const
 {
@@ -81,6 +106,48 @@ void cEncodedRecord::GenerateChecksums()
         mSegmentStatus[i] = 0;
     }
     WriteChecksum(payload, payloadLength, mMetadata.mSegmentChecksums[0]);
+}
+
+// A null tag leaves the byte identifier empty.
+void cEncodedRecord::SetTag(const char* tag)
+{
+    MEM_clear(mMetadata.mTag, sizeof(mMetadata.mTag));
+    if (tag)
+        strcpy(mMetadata.mTag, tag);
+}
+
+// Keeps the working and serialized text in sync and terminates both copies.
+void cEncodedRecord::SetTextCopies(const unsigned short* text)
+{
+    MEM_clear(mMetadata.mStoredText, sizeof(mMetadata.mStoredText));
+    MEM_clear(mWorkingText, sizeof(mWorkingText));
+    if (text) {
+        USTR_strncpy(mMetadata.mStoredText, text, 27);
+        USTR_strncpy(mWorkingText, text, 27);
+        mMetadata.mStoredText[26] = 0;
+        mWorkingText[26] = 0;
+    }
+}
+
+// Replaces the 10-character metadata text and clears it when no value is supplied.
+void cEncodedRecord::SetShortText(const unsigned short* text)
+{
+    MEM_clear(mMetadata.mShortText, sizeof(mMetadata.mShortText));
+    if (text) {
+        USTR_strncpy(mMetadata.mShortText, text, 11);
+        mMetadata.mShortText[10] = 0;
+    }
+}
+
+// Replaces the text associated with the lookup key. A null string clears only the text.
+void cEncodedRecord::SetKeyAndText(const unsigned short* text, unsigned int key)
+{
+    MEM_clear(mMetadata.mKeyText, sizeof(mMetadata.mKeyText));
+    if (text) {
+        USTR_strncpy(mMetadata.mKeyText, text, 16);
+        mMetadata.mKey = key;
+        mMetadata.mKeyText[15] = 0;
+    }
 }
 
 // Store a callback in the first vacant entry and report when the queue is full.
@@ -162,6 +229,24 @@ char* GetRecordLocaleString(int stringId)
 
 extern cTextRecordNode* lbl_8061C66C;
 
+// Starts with an empty string and joins the end of the shared list.
+cTextRecordNode::cTextRecordNode()
+{
+    mNext = 0;
+    mText = 0;
+    AppendToList();
+}
+
+// Invokes the shared unlink operation and releases the node's owned text.
+cTextRecordNode::~cTextRecordNode()
+{
+    RemoveFromList();
+    if (mText) {
+        ::operator delete(mText);
+        mText = 0;
+    }
+}
+
 // Replace the node's owned string with a copy of the supplied text.
 void cTextRecordNode::SetText(const unsigned short* text)
 {
@@ -215,6 +300,22 @@ void cTextRecordNode::AppendToList()
     while (last->mNext)
         last = last->mNext;
     last->mNext = this;
+}
+
+// Starts a text source without an owned string or record list.
+cTextRecordSource::cTextRecordSource()
+{
+    mUnk00 = 9;
+    mUnk04 = 0;
+    mUnk08 = 0;
+    mText = 0;
+    mRecords = 0;
+}
+
+// Releases the source's owned text as the source goes out of use.
+cTextRecordSource::~cTextRecordSource()
+{
+    ReleaseText();
 }
 
 // Release the source's owned text and clear its pointer.

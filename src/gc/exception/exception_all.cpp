@@ -1,6 +1,11 @@
+#include "common/animation/animactor.h"
+#include "common/animation/animclientpool.h"
+#include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "gc/exception/exceptionreport.h"
+#include "gc/exception/floatcolor.h"
 #include "realcore/realfile/syncfile.h"
+#include "realcore/realmem.h"
 #include <string.h>
 
 extern const char lbl_805C5E58[];
@@ -185,4 +190,104 @@ int cExceptionHandler::FindAddressInRange(const char* first, const char* last)
         }
     }
     return found ? -1 : -2;
+}
+
+// Stores an incoming client in the first available slot.
+void cAnimClientPool::Add(cAnimClient* client)
+{
+    if (client) {
+        for (int index = 0; index < 3; ++index) {
+            if (!mClients[index]) {
+                mClients[index] = client;
+                return;
+            }
+        }
+    }
+}
+
+// Destroys owned clients and makes their slots available again.
+void cAnimClientPool::Clear()
+{
+    for (int index = 0; index < 3; ++index) {
+        if (mClients[index]) {
+            delete mClients[index];
+            mClients[index] = 0;
+        }
+    }
+}
+
+// Counts the slots holding an owned client.
+int cAnimClientPool::Count() const
+{
+    int count = 0;
+    for (int index = 0; index < 3; ++index) {
+        if (mClients[index]) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+extern "C" unsigned int fn_8014849C();
+extern unsigned int lbl_8068B5DC[3];
+extern unsigned int lbl_8068B5E8[3];
+extern float lbl_8068B5F4;
+
+// Records the first tick of a measured interval.
+extern "C" void MarkIntervalStart(int index)
+{
+    lbl_8068B5DC[index] = fn_8014849C();
+}
+
+// Records the last tick of a measured interval.
+extern "C" void MarkIntervalEnd(int index)
+{
+    lbl_8068B5E8[index] = fn_8014849C();
+}
+
+// Reports the unsigned tick difference in the configured timing units.
+extern "C" float ReadElapsedInterval(int index)
+{
+    unsigned int elapsed = lbl_8068B5E8[index] - lbl_8068B5DC[index];
+    float cycles = elapsed;
+    return cycles / lbl_8068B5F4;
+}
+
+extern const unsigned int lbl_805C5F90[6];
+
+// Restores the default internal state and clears the previous draw.
+void cRandomGenerator::Reset()
+{
+    MEM_copy(mSeedWords, lbl_805C5F90, sizeof(mSeedWords));
+    mLastResult = 0;
+}
+
+// Offsets each of the six state words from the supplied seed.
+void cRandomGenerator::SetSeed(unsigned int seed)
+{
+    seed += 0xF22D0E56U;
+    mSeedWords[0] = seed;
+    seed += 0x96041893U;
+    mSeedWords[1] = seed;
+    seed += 0x3DF3B646U;
+    mSeedWords[2] = seed;
+    seed += 0x40DDE76DU;
+    mSeedWords[3] = seed;
+    seed += 0x97327AE1U;
+    mSeedWords[4] = seed;
+    seed += 0xD1A9FBE7U;
+    mSeedWords[5] = seed;
+}
+
+
+extern const float lbl_805C58AC;
+extern const float lbl_805C58B0;
+
+// Initializes the color to opaque black.
+cFloatColor::cFloatColor()
+{
+    mRed = lbl_805C58AC;
+    mGreen = lbl_805C58AC;
+    mBlue = lbl_805C58AC;
+    mAlpha = lbl_805C58B0;
 }

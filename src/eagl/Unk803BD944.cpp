@@ -755,6 +755,10 @@ bool FnRawStateChan::GetLength(float& length) const {
     return true;
 }
 
+// Releases the player through the animation allocator when it owns its instance.
+FnRawStateChan::~FnRawStateChan() {
+}
+
 // The state array reflects the end of the evaluation interval.
 void FnRawStateChan::Eval(float, float time, float* values) {
     EvalState(time, (State*)values);
