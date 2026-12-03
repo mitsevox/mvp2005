@@ -10,7 +10,7 @@ struct DiagnosticRecord {
 };
 
 // In progress. Known fields from the diagnostic context allocated by 0x8014EB44.
-struct ResourceDiagnostic {
+struct cExceptionHandler {
     DiagnosticRecord mRecords[8];
     char mPad280[44]; // Opaque state between the records and the resource names.
     char mResourceName[16];
@@ -29,5 +29,8 @@ struct ResourceDiagnostic {
     bool HasLongIndent(const char* line);
     int FindAddressInRange(const char* first, const char* last);
 };
+
+extern "C" cExceptionHandler* fn_8014EB44();
+extern "C" void fn_8014EB90(cExceptionHandler* report, bool ok, const char* message);
 
 #endif

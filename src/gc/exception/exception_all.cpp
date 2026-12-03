@@ -8,7 +8,7 @@ extern int lbl_8068B700;
 extern int lbl_8068B704;
 
 // Clears the recorded resource name or copies a supplied name into the fixed field.
-void ResourceDiagnostic::SetResourceName(const char* name)
+void cExceptionHandler::SetResourceName(const char* name)
 {
     mResourceName[0] = 0;
     if (name != 0) {
@@ -17,7 +17,7 @@ void ResourceDiagnostic::SetResourceName(const char* name)
 }
 
 // Updates the diagnostic name for the first texture binding.
-void ResourceDiagnostic::SetFirstTextureName(const char* name)
+void cExceptionHandler::SetFirstTextureName(const char* name)
 {
     mFirstTextureName[0] = 0;
     if (name != 0) {
@@ -26,7 +26,7 @@ void ResourceDiagnostic::SetFirstTextureName(const char* name)
 }
 
 // Updates the diagnostic name for the second texture binding.
-void ResourceDiagnostic::SetSecondTextureName(const char* name)
+void cExceptionHandler::SetSecondTextureName(const char* name)
 {
     mSecondTextureName[0] = 0;
     if (name != 0) {
@@ -35,7 +35,7 @@ void ResourceDiagnostic::SetSecondTextureName(const char* name)
 }
 
 // Tests an address against the low-bit mask for a power-of-two alignment.
-bool ResourceDiagnostic::IsAligned(const void* address, unsigned int alignment)
+bool cExceptionHandler::IsAligned(const void* address, unsigned int alignment)
 {
     return (reinterpret_cast<unsigned long>(address) & (alignment - 1)) == 0;
 }
@@ -76,7 +76,7 @@ void CloseDiagnosticLog()
 }
 
 // Marks the address and text fields empty in each diagnostic record.
-void ResourceDiagnostic::ClearRecords()
+void cExceptionHandler::ClearRecords()
 {
     for (int index = 0; index < 8; ++index) {
         mRecords[index].mText[0] = 0;
@@ -86,7 +86,7 @@ void ResourceDiagnostic::ClearRecords()
 }
 
 // Saves a return address in the first empty record, skipping the sentinel.
-void ResourceDiagnostic::RememberAddress(const char* address)
+void cExceptionHandler::RememberAddress(const char* address)
 {
     if (strcmp(address, lbl_805C5E58) == 0) {
         return;
@@ -101,7 +101,7 @@ void ResourceDiagnostic::RememberAddress(const char* address)
 }
 
 // Converts a digit from a lowercase hexadecimal address.
-int ResourceDiagnostic::DecodeHexDigit(char digit)
+int cExceptionHandler::DecodeHexDigit(char digit)
 {
     int value = digit - '0';
     int result = digit - 'a' + 10;
@@ -112,7 +112,7 @@ int ResourceDiagnostic::DecodeHexDigit(char digit)
 }
 
 // Adds a pair of hexadecimal digits and updates the carry for the next column.
-char ResourceDiagnostic::AddHexDigit(char lhs, char rhs, int* carry)
+char cExceptionHandler::AddHexDigit(char lhs, char rhs, int* carry)
 {
     int sum = DecodeHexDigit(lhs) + DecodeHexDigit(rhs) + *carry;
     *carry = sum / 16;
@@ -127,7 +127,7 @@ char ResourceDiagnostic::AddHexDigit(char lhs, char rhs, int* carry)
 }
 
 // Adds two eight-digit addresses and terminates the eight-digit result.
-void ResourceDiagnostic::AddHexAddresses(const char* lhs, const char* rhs, char* sum)
+void cExceptionHandler::AddHexAddresses(const char* lhs, const char* rhs, char* sum)
 {
     int carry = 0;
     for (int index = 7; index >= 0; --index) {
@@ -137,7 +137,7 @@ void ResourceDiagnostic::AddHexAddresses(const char* lhs, const char* rhs, char*
 }
 
 // Checks for more than 24 leading spaces within the first 256 bytes of a diagnostic line.
-bool ResourceDiagnostic::HasLongIndent(const char* line)
+bool cExceptionHandler::HasLongIndent(const char* line)
 {
     int count = 0;
     for (int index = 0; index < 256; ++index) {
@@ -150,7 +150,7 @@ bool ResourceDiagnostic::HasLongIndent(const char* line)
 }
 
 // Returns the first unresolved address strictly between the endpoints.
-int ResourceDiagnostic::FindAddressInRange(const char* first, const char* last)
+int cExceptionHandler::FindAddressInRange(const char* first, const char* last)
 {
     bool found = false;
     for (int index = 0; index < 8; ++index) {

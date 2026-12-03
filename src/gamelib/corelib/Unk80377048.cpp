@@ -793,7 +793,7 @@ float AngleBetweenVectors(const COORD3& first, const COORD3& second)
 
     float cosine = (first.x * second.x + first.y * second.y + first.z * second.z) /
                    (firstLength * secondLength);
-    if (cosine > 0.9999 && cosine < 1.0001)
+    if (!(cosine <= 0.9999 || cosine >= 1.0001))
         return 0.0f;
     return acosf(cosine);
 }
