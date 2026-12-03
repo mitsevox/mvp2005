@@ -35,6 +35,7 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const = 0;
 
+    void ClearRows();
     int FindIndex(unsigned int key) const;
     int FindIndexOrDefault(unsigned int key) const;
 
