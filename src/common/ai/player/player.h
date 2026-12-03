@@ -582,11 +582,12 @@ public:
     virtual cPlayer* GetPlayer() = 0;
 };
 
-// A slot's animation selection. In progress: the player reads only its priority and points here.
+// A slot's animation selection. In progress: its priority, reference count and points are known.
 struct cPlayerChoice628 {
     char mPad0[0x460];       // 0x000 layout unknown
     int mPriority;          // 0x460 the lower value wins between occupied slots
-    char mPad464[0xC];      // 0x464 layout unknown
+    char mPad464[0x8];      // 0x464 layout unknown
+    int mRefCount;          // 0x46C count of occupied slots sharing the record
     COORD3 mPoints[4];      // 0x470 the chooser can ask for any of the four points
 };
 
@@ -976,6 +977,8 @@ public:
     cLibNode* GetAnimationNode(int index);
     cLibNode* GetAuxiliaryAnimationNode();
     void ResetPlayer();
+    void ClearAnimationChoice(cPlayerChoice628* choice);
+    void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
 
     int GetNearestBase(float* distanceSquared);
     void SetFieldSlot(int slot);
