@@ -573,4 +573,27 @@ private:
     ExtendedDescriptor mExtendedTable; // 0x1C0
 };
 
+// In progress. Owns the auxiliary indexes and their key table.
+class DatabaseAuxiliaryDescriptor : public DatabaseTableDescriptor {
+public:
+    DatabaseAuxiliaryDescriptor();
+    virtual ~DatabaseAuxiliaryDescriptor();
+    virtual void ClearRows();
+    virtual void ClearRow(unsigned int key);
+    virtual int EraseRow(unsigned int key);
+    virtual void CreateStorage();
+    virtual void ReleaseStorage();
+    virtual void LoadFromText();
+    virtual void PrepareSecondaryRows();
+    virtual void ClearSecondaryRows();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+private:
+    cDatabaseIndex* mIndex;
+    cDatabaseIndex* mSecondaryIndexes[2];
+    cDatabaseTableManager::IndexGroup mGroups[2];
+    cDatabaseIndex* mSlots[5];
+    cDatabaseIndex* mTailIndex;
+};
+
 #endif

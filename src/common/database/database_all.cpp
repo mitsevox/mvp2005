@@ -7063,30 +7063,84 @@ extern "C" void ClearSecondaryLookupRows(DatabaseLookupDescriptorView* descripto
     descriptor->mPairIndexes[1]->ClearRows();
 }
 
+// Starts with every auxiliary index pointer empty.
+DatabaseAuxiliaryDescriptor::DatabaseAuxiliaryDescriptor()
+{
+    unsigned int i;
+    mTailIndex = mIndex = 0;
+    for (i = 0; i < 2; ++i)
+        mSecondaryIndexes[i] = 0;
+    for (i = 0; i < 2; ++i) {
+        mGroups[i].mIndex = 0;
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j] = 0;
+    }
+    for (int k = 0; k < 5; ++k)
+        mSlots[k] = 0;
+}
+
+// Releases the auxiliary indexes before the descriptor base is destroyed.
+DatabaseAuxiliaryDescriptor::~DatabaseAuxiliaryDescriptor()
+{
+    ReleaseStorage();
+}
+
 // Clears the grouped auxiliary rows and resets the active key range.
-extern "C" void ClearAuxiliaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
+void DatabaseAuxiliaryDescriptor::ClearRows()
 {
     for (int i = 0; i < 2; ++i) {
-        descriptor->mGroups[i].mIndex->ClearRows();
+        mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j)
-            descriptor->mGroups[i].mSubindexes[j]->ClearRows();
+            mGroups[i].mSubindexes[j]->ClearRows();
     }
     for (int i = 0; i < 5; ++i)
-        descriptor->mSlots[i]->ClearRows();
-    descriptor->mTailIndex->ClearRows();
-    descriptor->mState->ResetCount();
+        mSlots[i]->ClearRows();
+    mTailIndex->ClearRows();
+    mState->ResetCount();
+}
+
+// Clears the key in each group, slot and tail index using its own fallback.
+void DatabaseAuxiliaryDescriptor::ClearRow(unsigned int key)
+{
+    for (int i = 0; i < 2; ++i) {
+        mGroups[i].mIndex->ClearRow(mGroups[i].mIndex->FindIndexOrDefault(key));
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j]->ClearRow(mGroups[i].mSubindexes[j]->FindIndexOrDefault(key));
+    }
+    for (int i = 0; i < 5; ++i)
+        mSlots[i]->ClearRow(mSlots[i]->FindIndexOrDefault(key));
+    mTailIndex->ClearRow(mTailIndex->FindIndexOrDefault(key));
 }
 
 // Clears the secondary groups and slots while preserving the primary rows and keys.
-extern "C" void ClearAuxiliarySecondaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
+void DatabaseAuxiliaryDescriptor::ClearSecondaryRows()
 {
     for (int i = 1; i < 2; ++i) {
-        descriptor->mGroups[i].mIndex->ClearRows();
+        mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j)
-            descriptor->mGroups[i].mSubindexes[j]->ClearRows();
+            mGroups[i].mSubindexes[j]->ClearRows();
     }
     for (int i = 1; i < 5; ++i)
-        descriptor->mSlots[i]->ClearRows();
+        mSlots[i]->ClearRows();
+}
+
+// Transfers the associated stores in their original buffer order.
+void DatabaseAuxiliaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+    for (int i = 0; i < 2; ++i)
+        mSecondaryIndexes[i]->Transfer(cursor, transfer);
+    for (int i = 0; i < 2; ++i) {
+        mGroups[i].mIndex->Transfer(cursor, transfer);
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j]->Transfer(cursor, transfer);
+    }
+    for (int i = 0; i < 5; ++i)
+        mSlots[i]->Transfer(cursor, transfer);
+    mTailIndex->Transfer(cursor, transfer);
 }
 
 // Clears the extended rows while keeping the allocated indexes.
@@ -7107,23 +7161,23 @@ extern "C" void ClearExtendedRows(cDatabaseTableManager::ExtendedDescriptor* des
 }
 
 // Clears a found row in every backing index before removing its key.
-extern "C" int EraseAuxiliaryRow(DatabaseAuxiliaryDescriptorView* descriptor, unsigned int key)
+int DatabaseAuxiliaryDescriptor::EraseRow(unsigned int key)
 {
-    int row = descriptor->mIndex->FindIndex(key);
+    int row = mIndex->FindIndex(key);
     int removed;
     if (row != -1) {
-        descriptor->mIndex->ClearRow(row);
+        mIndex->ClearRow(row);
         for (int i = 0; i < 2; ++i)
-            descriptor->mSecondaryIndexes[i]->ClearRow(row);
+            mSecondaryIndexes[i]->ClearRow(row);
         for (int i = 0; i < 2; ++i) {
-            descriptor->mGroups[i].mIndex->ClearRow(row);
+            mGroups[i].mIndex->ClearRow(row);
             for (int j = 0; j < 2; ++j)
-                descriptor->mGroups[i].mSubindexes[j]->ClearRow(row);
+                mGroups[i].mSubindexes[j]->ClearRow(row);
         }
         for (int i = 0; i < 5; ++i)
-            descriptor->mSlots[i]->ClearRow(row);
-        descriptor->mTailIndex->ClearRow(row);
-        descriptor->mState->RemoveAt(row);
+            mSlots[i]->ClearRow(row);
+        mTailIndex->ClearRow(row);
+        mState->RemoveAt(row);
         removed = 1;
     } else {
         removed = 0;
