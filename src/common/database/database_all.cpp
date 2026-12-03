@@ -8856,10 +8856,13 @@ struct DatabaseTreeNode
     DatabaseTreeNode* mParent;
     DatabaseTreeNode* mLeft;
     DatabaseTreeNode* mRight;
-    unsigned int mFlags;
+    unsigned int mColor : 31;
+    unsigned int mInUse : 1;
     int mKey;
     DatabaseTreeAttachment* mAttachments;
 };
+
+typedef DatabaseTreeNode*& (DatabaseTreeNode::*DatabaseTreeLink)();
 
 // The native tree constructor initializes the search roots and the inline node pool.
 class DatabaseNodeTree
@@ -8878,6 +8881,12 @@ public:
     int CountSubtree(const DatabaseTreeNode* node) const;
 
 private:
+    DatabaseTreeNode* ClaimNode();
+    void FixInsertionSide(DatabaseTreeNode*& node, DatabaseTreeLink inside, DatabaseTreeLink outside);
+    void FixInsertion(DatabaseTreeNode*& node);
+    void FixRemovalSide(DatabaseTreeNode*& node, DatabaseTreeLink farLink, DatabaseTreeLink nearLink);
+    void FixRemoval(DatabaseTreeNode*& node);
+
     DatabaseTreeNode* mRoot;
     DatabaseTreeNode* mLastFound;
     DatabaseTreeNode mNodes[3750];
@@ -8951,7 +8960,7 @@ void DatabaseTreeAttachment::Release()
 void DatabaseNodeTree::ReleaseNode(DatabaseTreeNode* node)
 {
     node->ClearAttachments();
-    node->mFlags &= ~1U;
+    node->mInUse = 0;
 }
 
 // Uses the last successful lookup before traversing the ordered keys.
@@ -9358,6 +9367,106 @@ void DatabaseNodeTreeOwner::LoadTreeArchive()
     DatabaseBufferReader reader;
     Transfer(cursor, reader);
     ReleaseResourceArchiveBuffer(buffer, 4);
+}
+
+extern "C" void fn_80082588(DatabaseNodeTree* tree, DatabaseTreeNode* node,
+                            DatabaseTreeLink opposite, DatabaseTreeLink direction);
+extern const DatabaseTreeLink lbl_805B4244;
+extern const DatabaseTreeLink lbl_805B424C;
+
+// Scans for a free node, returning to the initial slot if the pool is full.
+DatabaseTreeNode* DatabaseNodeTree::ClaimNode()
+{
+    unsigned int start = mNextNode;
+    for (;;) {
+        unsigned int index = mNextNode;
+        if (!mNodes[index].mInUse)
+            break;
+        mNextNode = index + 1;
+        if (mNextNode == 3750)
+            mNextNode = 0;
+        if (mNextNode == start)
+            break;
+    }
+    mNodes[mNextNode].mInUse = 1;
+    mNodes[mNextNode].mParent = 0;
+    mNodes[mNextNode].mLeft = 0;
+    mNodes[mNextNode].mRight = 0;
+    mNodes[mNextNode].mAttachments = 0;
+    return &mNodes[mNextNode];
+}
+
+// Recolors or rotates the inserted node and its ancestors for the selected side.
+void DatabaseNodeTree::FixInsertionSide(DatabaseTreeNode*& node, DatabaseTreeLink inside, DatabaseTreeLink outside)
+{
+    DatabaseTreeNode* uncle = (node->mParent->mParent->*outside)();
+    if (uncle->mColor == 1) {
+        node->mParent->mColor = 0;
+        uncle->mColor = 0;
+        node->mParent->mParent->mColor = 1;
+        node = node->mParent->mParent;
+    } else {
+        if (node == (node->mParent->*outside)()) {
+            node = node->mParent;
+            fn_80082588(this, node, inside, outside);
+        }
+        node->mParent->mColor = 0;
+        node->mParent->mParent->mColor = 1;
+        fn_80082588(this, node->mParent->mParent, outside, inside);
+    }
+}
+
+// Repairs the red-black tree after insertion and leaves the root black.
+void DatabaseNodeTree::FixInsertion(DatabaseTreeNode*& node)
+{
+    while (node != mRoot && node->mParent->mColor == 1) {
+        if (node->mParent == node->mParent->mParent->mLeft)
+            FixInsertionSide(node, lbl_805B4244, lbl_805B424C);
+        else
+            FixInsertionSide(node, lbl_805B424C, lbl_805B4244);
+    }
+    mRoot->mColor = 0;
+}
+
+// Recolors or rotates around the removed node's replacement and its sibling.
+void DatabaseNodeTree::FixRemovalSide(DatabaseTreeNode*& node, DatabaseTreeLink farLink, DatabaseTreeLink nearLink)
+{
+    DatabaseTreeNode* sibling = (node->mParent->*farLink)();
+    if (sibling->mColor == 1) {
+        sibling->mColor = 0;
+        node->mParent->mColor = 1;
+        fn_80082588(this, node->mParent, nearLink, farLink);
+        sibling = (node->mParent->*farLink)();
+    }
+
+    if ((sibling->*nearLink)()->mColor == 0 && (sibling->*farLink)()->mColor == 0) {
+        sibling->mColor = 1;
+        node = node->mParent;
+    } else {
+        if ((sibling->*farLink)()->mColor == 0) {
+            sibling->mLeft->mColor = 0;
+            sibling->mColor = 1;
+            fn_80082588(this, sibling, farLink, nearLink);
+            sibling = (node->mParent->*farLink)();
+        }
+        sibling->mColor = node->mParent->mColor;
+        node->mParent->mColor = 0;
+        (sibling->*farLink)()->mColor = 0;
+        fn_80082588(this, node->mParent, nearLink, farLink);
+        node = mRoot;
+    }
+}
+
+// Repairs the red-black tree after removal and blackens the final node.
+void DatabaseNodeTree::FixRemoval(DatabaseTreeNode*& node)
+{
+    while (node != mRoot && node->mColor == 0) {
+        if (node == node->mParent->mLeft)
+            FixRemovalSide(node, lbl_805B424C, lbl_805B4244);
+        else
+            FixRemovalSide(node, lbl_805B4244, lbl_805B424C);
+    }
+    node->mColor = 0;
 }
 
 // Erases the node for the supplied key and releases its attachments.
