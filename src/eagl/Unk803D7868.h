@@ -1,0 +1,46 @@
+#ifndef EAGL_UNK803D7868_H
+#define EAGL_UNK803D7868_H
+
+#include "eagl/model.h"
+
+namespace EAGL {
+
+// A model and the per-instance inputs it uses during a batched draw.
+// In progress: the context word and the trailing default are still unnamed.
+class ModelInstance {
+public:
+    ModelInstance();
+    ~ModelInstance();
+    bool Draw(int first, int count);
+
+    static void operator delete(void* instance, unsigned int size) {
+        EAGLInternal::EAGLFree(instance, size);
+    }
+
+private:
+    struct InstanceState;
+
+    // One name-indexed array override for the instance's model.
+    struct InstanceVariable {
+        short mUnk00; // Overwritten when an override is registered.
+        short mStride;
+        const void* mValues;
+        void* mDestination;
+        const char* mName;
+    };
+
+    Model* mModel;
+    unsigned int mUnk04; // Additional input cached by the instance setup.
+    const InstanceState* mStates;
+    const MATRIX4* mMatrices;
+    int mVariableCount;
+    InstanceVariable* mVariables;
+    int mDrawCount;
+    int mUnk1C; // Initialized to 10000; its consumer is unresolved.
+};
+
+extern "C" void fn_803D6C84(Model* model, ModelInstance* instance, int first, int count);
+
+} // namespace EAGL
+
+#endif
