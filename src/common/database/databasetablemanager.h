@@ -137,6 +137,7 @@ public:
     DatabaseTable1StorageRow* InsertRow(unsigned int key, const DatabaseTable1StorageRow& source);
 
 private:
+    friend class DatabaseTable1PrimaryDescriptor;
     DatabaseTable1StorageIndex* mIndex;
     unsigned int mRowCapacity;
 };
@@ -158,6 +159,7 @@ public:
     DatabaseTable2StorageRow* InsertRow(unsigned int key, const DatabaseTable2StorageRow& source);
 
 private:
+    friend class DatabaseTable2PrimaryDescriptor;
     DatabaseTable2StorageIndex* mIndex;
     unsigned int mRowCapacity;
 };
@@ -179,6 +181,7 @@ public:
     DatabaseTable3StorageRow* InsertRow(unsigned int key, const DatabaseTable3StorageRow& source);
 
 private:
+    friend class DatabaseTable3PrimaryDescriptor;
     DatabaseTable3StorageIndex* mIndex;
     unsigned int mRowCapacity;
 };
@@ -200,6 +203,7 @@ public:
     DatabaseTable4StorageRow* InsertRow(unsigned int key, const DatabaseTable4StorageRow& source);
 
 private:
+    friend class DatabaseTable4PrimaryDescriptor;
     DatabaseTable4StorageIndex* mIndex;
     unsigned int mRowCapacity;
 };
@@ -398,6 +402,10 @@ public:
     void CreatePrimaryTableStorage();
     void ReleasePrimaryTableStorage();
     void ClearSecondaryTableRows();
+    void EraseTreeNode(int key);
+    bool SelectTransferSection(unsigned int sections, unsigned int section,
+                               unsigned int copySections, DatabaseBufferTransfer& transfer);
+    void TransferSectionMarker(char*& cursor, DatabaseBufferTransfer& transfer);
     unsigned int CountPayloadRows() const;
     unsigned int GetPayloadRowKey(int row) const;
     unsigned int GetAuxiliaryGroupRowKey(int row, int group) const;

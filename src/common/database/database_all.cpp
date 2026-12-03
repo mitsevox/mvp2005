@@ -1150,13 +1150,7 @@ int cDatabaseTableManager::FindExtendedRowOrDefault(unsigned int key) const
 }
 
 extern "C" void fn_8059AC80(DatabaseStoredRow* row, unsigned short* text, unsigned int capacity);
-extern "C" void fn_8059AC0C(DatabaseStoredRow* row, const unsigned short* text, unsigned int length);
-extern "C" void fn_8059BCD4(DatabaseStoredRow* row, int field, unsigned int value);
-extern "C" unsigned int fn_8059B988(const DatabaseStoredRow* row, int field);
-extern "C" unsigned int fn_8059BAA4(const DatabaseStoredRow* row, int field);
-extern "C" void fn_8059BCF0(DatabaseStoredRow* row, int field, unsigned int value);
 extern "C" void fn_8059BD58(DatabaseStoredRow* row, unsigned int amount);
-extern "C" int fn_8059D5C4(DatabaseStoredRow* row, int field);
 
 // The record copier may refresh a fallback label before filling the caller's buffer.
 void cDatabaseTableManager::CopyRowLabel(unsigned int row, unsigned short* text,
@@ -1168,7 +1162,7 @@ void cDatabaseTableManager::CopyRowLabel(unsigned int row, unsigned short* text,
 // Lets the record writer determine the label length from its terminator.
 void cDatabaseTableManager::SetRowLabel(unsigned int row, const unsigned short* text)
 {
-    fn_8059AC0C(mRows->GetRow(row), text, 0);
+    WriteDatabaseStoredRowLabel(mRows->GetRow(row), text, 0);
 }
 
 // Missing row indices have no record.
@@ -1180,7 +1174,7 @@ DatabaseStoredRow* cDatabaseTableManager::GetRow(unsigned int row) const
 // Forwards the scalar field and its replacement value to the record writer.
 void cDatabaseTableManager::SetRowWord(unsigned int row, int field, unsigned int value)
 {
-    fn_8059BCD4(mRows->GetRow(row), field, value);
+    WriteDatabaseStoredLabelWord(mRows->GetRow(row), field, value);
 }
 
 // Returns the numeric column selected by the record reader.
@@ -1192,13 +1186,13 @@ unsigned int cDatabaseTableManager::GetRowColumn(unsigned int row, int field) co
 // Reads the separate word field through its selector.
 unsigned int cDatabaseTableManager::GetRowWord(unsigned int row, int field) const
 {
-    return fn_8059BAA4(mRows->GetRow(row), field);
+    return ReadDatabaseStoredLabelWord(mRows->GetRow(row), field);
 }
 
 // Forwards the column and supplied value to the existing update operation.
 void cDatabaseTableManager::UpdateRowColumn(unsigned int row, int field, unsigned int value)
 {
-    fn_8059BCF0(mRows->GetRow(row), field, value);
+    AccumulateDatabaseStoredColumn(mRows->GetRow(row), field, value);
 }
 
 // Passes the same increment to the record's paired counter update.
@@ -1210,7 +1204,7 @@ void cDatabaseTableManager::AccumulateRowCounters(unsigned int row, unsigned int
 // Returns the existing status operation's result for the selected row.
 int cDatabaseTableManager::SetRowStatusFlag(unsigned int row, int field)
 {
-    return fn_8059D5C4(mRows->GetRow(row), field);
+    return SetDatabaseStoredRowStatusFlag(mRows->GetRow(row), field);
 }
 
 extern const char lbl_805B3B4C[];
@@ -4301,6 +4295,24 @@ void DatabaseTable0PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable0Se
     }
 }
 
+// Selects an available section and disables copying when a nonzero copy mask omits it.
+bool cDatabaseTableManager::SelectTransferSection(unsigned int sections, unsigned int section,
+                                                  unsigned int copySections, DatabaseBufferTransfer& transfer)
+{
+    if (sections & section) {
+        transfer.SetSkipCopy(copySections != 0 && (section & copySections) == 0);
+        return true;
+    }
+    return false;
+}
+
+// Transfers the four-byte marker at the end of a database section.
+void cDatabaseTableManager::TransferSectionMarker(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    unsigned int marker = 0xBEEFF00D;
+    transfer.TransferBytes(cursor, &marker, sizeof(marker));
+}
+
 // Allocates storage for the five primary tables before marking it active.
 void cDatabaseTableManager::CreatePrimaryTableStorage()
 {
@@ -4356,6 +4368,33 @@ void DatabaseTable1PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
+extern "C" DatabaseTable1Index::Row* fn_8052D9E0(DatabaseTable1Index::Row* destination,
+    const DatabaseTable1StorageRow* source);
+
+// Expands each compact secondary row into the keyed primary storage.
+void DatabaseTable1PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable1SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseTable1StorageIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseTable1StorageRow* data = sourceIndex->GetRow(row);
+        fn_8052D9E0(&((DatabaseTable1Index*)mIndex)->mRows[destination], data);
+    }
+}
+
 // Starts with no allocated rows and remembers the requested source and row capacity.
 DatabaseTable2PrimaryDescriptor::DatabaseTable2PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity)
 {
@@ -4377,6 +4416,33 @@ void DatabaseTable2PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
         ClearRows();
     mState->Transfer(cursor, transfer);
     mIndex->Transfer(cursor, transfer);
+}
+
+extern "C" DatabaseTable2Index::Row* fn_80530F0C(DatabaseTable2Index::Row* destination,
+    const DatabaseTable2StorageRow* source);
+
+// Expands each compact secondary row into the keyed primary storage.
+void DatabaseTable2PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable2SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseTable2StorageIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseTable2StorageRow* data = sourceIndex->GetRow(row);
+        fn_80530F0C(&((DatabaseTable2Index*)mIndex)->mRows[destination], data);
+    }
 }
 
 // Starts with no allocated rows and remembers the requested source and row capacity.
@@ -4402,6 +4468,33 @@ void DatabaseTable3PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
     mIndex->Transfer(cursor, transfer);
 }
 
+extern "C" DatabaseTable3Index::Row* fn_8053DB30(DatabaseTable3Index::Row* destination,
+    const DatabaseTable3StorageRow* source);
+
+// Expands each compact secondary row into the keyed primary storage.
+void DatabaseTable3PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable3SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseTable3StorageIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseTable3StorageRow* data = sourceIndex->GetRow(row);
+        fn_8053DB30(&((DatabaseTable3Index*)mIndex)->mRows[destination], data);
+    }
+}
+
 // Starts with no allocated rows and remembers the requested source and row capacity.
 DatabaseTable4PrimaryDescriptor::DatabaseTable4PrimaryDescriptor(const char* sourceName, unsigned int rowCapacity)
 {
@@ -4423,6 +4516,33 @@ void DatabaseTable4PrimaryDescriptor::Transfer(char*& cursor, DatabaseBufferTran
         ClearRows();
     mState->Transfer(cursor, transfer);
     mIndex->Transfer(cursor, transfer);
+}
+
+extern "C" DatabaseTable4Index::Row* fn_805997C4(DatabaseTable4Index::Row* destination,
+    const DatabaseTable4StorageRow* source);
+
+// Expands each compact secondary row into the keyed primary storage.
+void DatabaseTable4PrimaryDescriptor::ImportSecondaryRows(const DatabaseTable4SecondaryDescriptor* source)
+{
+    if (!mIndex)
+        return;
+
+    const DatabaseTable4StorageIndex* sourceIndex = source->mIndex;
+    for (int row = 0;; ++row) {
+        int count;
+        if (fn_800A883C(source))
+            count = fn_800A883C(source)->GetCount();
+        else
+            count = 0;
+        if (row >= count)
+            break;
+
+        unsigned int key = fn_80071784(sourceIndex, row);
+        InsertKey(key);
+        int destination = FindFirstValue(key);
+        const DatabaseTable4StorageRow* data = sourceIndex->GetRow(row);
+        fn_805997C4(&((DatabaseTable4Index*)mIndex)->mRows[destination], data);
+    }
 }
 
 // Erases a key and its stored row in table 0.
@@ -5076,19 +5196,9 @@ extern "C" int fn_8059D5E8(DatabaseStoredRow* record, int field, int omitThresho
 extern "C" int fn_8059D910(DatabaseStoredRow* record, int field, int omitThreshold);
 extern "C" int fn_8059E5D0(DatabaseStoredRow* record, int field, int omitThreshold);
 extern "C" int fn_8059E684(DatabaseStoredRow* record, int field, int omitThreshold);
-extern "C" int fn_8059E708(const DatabaseStoredRow* record, int field);
-extern "C" int fn_8059F040(const DatabaseStoredRow* record, int field);
-extern "C" int fn_8059F05C(const DatabaseStoredRow* record, int field);
-extern "C" int fn_8059F18C(const DatabaseStoredRow* record, int field);
-extern "C" int fn_8059F64C(const DatabaseStoredRow* record, int field);
 extern "C" unsigned int fn_8059F680(const DatabaseStoredRow* record, int field);
 extern "C" unsigned int fn_8059FA44(const DatabaseStoredRow* record, int field);
 extern "C" unsigned int fn_8059FADC(const DatabaseStoredRow* record, int field);
-extern "C" unsigned int fn_8059FCC4(const DatabaseStoredRow* record);
-extern "C" unsigned int fn_8059FD1C(const DatabaseStoredRow* record);
-extern "C" unsigned int fn_8059FD74(const DatabaseStoredRow* record);
-extern "C" unsigned int fn_8059FDCC(const DatabaseStoredRow* record);
-extern "C" unsigned int fn_8059B6AC(const DatabaseStoredRow* record, int section);
 extern "C" unsigned int fn_8059B3D4(const DatabaseStoredRow* record, int section, int index);
 extern "C" unsigned int fn_8059B47C(const DatabaseStoredRow* record, int section, int index);
 extern "C" void fn_8059AE4C(DatabaseStoredRow* row, int incrementFirstPartner, int incrementSecondPair, int incrementThirdPair);
@@ -5098,8 +5208,6 @@ extern "C" int fn_8059B1EC(const DatabaseStoredRow* row, int section);
 extern "C" int fn_8059B158(const DatabaseStoredRow* row, int section);
 extern "C" void fn_8059B280(const DatabaseStoredRow* row, int section, int index, unsigned short* output, int forwardedValue);
 extern "C" unsigned int fn_8059B308(const DatabaseStoredRow* row, int section, int index, int field);
-extern "C" void fn_8059FE24(DatabaseStoredRow* record, unsigned int bit);
-extern "C" int fn_8059FE48(const DatabaseStoredRow* record, unsigned int bit);
 
 // Sets a flag in the first packed group when its threshold condition permits it.
 int cDatabaseTableManager::TrySetRowPrimaryFlag(unsigned int row, int field, int omitThreshold)
@@ -5140,13 +5248,13 @@ int cDatabaseTableManager::GetRowPrimaryFlag(unsigned int row, int field) const
 // Reads the single status flag selected by field zero.
 int cDatabaseTableManager::GetRowFlag60Bit8(unsigned int row, int field) const
 {
-    return fn_8059F040(mRows->GetRow(row), field);
+    return ReadDatabaseStoredRowStatusFlag(mRows->GetRow(row), field);
 }
 
 // Reads the selected flag from the second packed group.
 int cDatabaseTableManager::GetRowSecondaryFlag(unsigned int row, int field) const
 {
-    return fn_8059F05C(mRows->GetRow(row), field);
+    return ReadDatabaseStoredRowSecondaryFlag(mRows->GetRow(row), field);
 }
 
 // Reads the selected extended flag.
@@ -5158,7 +5266,7 @@ int cDatabaseTableManager::GetRowExtendedFlag(unsigned int row, int field) const
 // Reads the selected tail flag.
 int cDatabaseTableManager::GetRowTailFlag(unsigned int row, int field) const
 {
-    return fn_8059F64C(mRows->GetRow(row), field);
+    return ReadDatabaseStoredRowTailFlag(mRows->GetRow(row), field);
 }
 
 // Returns the threshold associated with a flag in the first group.
@@ -5182,31 +5290,31 @@ unsigned int cDatabaseTableManager::GetRowExtendedFlagThreshold(unsigned int row
 // Counts active flags in the first packed group.
 unsigned int cDatabaseTableManager::CountRowPrimaryFlags(unsigned int row) const
 {
-    return fn_8059FCC4(mRows->GetRow(row));
+    return CountDatabaseStoredRowPrimaryFlags(mRows->GetRow(row));
 }
 
 // Counts active flags in the second packed group.
 unsigned int cDatabaseTableManager::CountRowSecondaryFlags(unsigned int row) const
 {
-    return fn_8059FD1C(mRows->GetRow(row));
+    return CountDatabaseStoredRowSecondaryFlags(mRows->GetRow(row));
 }
 
 // Counts active flags in the extended group.
 unsigned int cDatabaseTableManager::CountRowExtendedFlags(unsigned int row) const
 {
-    return fn_8059FD74(mRows->GetRow(row));
+    return CountDatabaseStoredRowExtendedFlags(mRows->GetRow(row));
 }
 
 // Counts active flags in the tail group.
 unsigned int cDatabaseTableManager::CountRowTailFlags(unsigned int row) const
 {
-    return fn_8059FDCC(mRows->GetRow(row));
+    return CountDatabaseStoredRowTailFlags(mRows->GetRow(row));
 }
 
 // Returns the stored entry count for the selected section.
 unsigned int cDatabaseTableManager::GetRowSectionCount(unsigned int row, int section) const
 {
-    return fn_8059B6AC(mRows->GetRow(row), section);
+    return CountDatabaseStoredSectionEntries(mRows->GetRow(row), section);
 }
 
 // Reads the unsigned halfword at the start of the selected section entry.
@@ -5266,13 +5374,13 @@ unsigned int cDatabaseTableManager::GetRowSectionEntryField(unsigned int row, in
 // Sets the selected bit in the record's separate bit array.
 void cDatabaseTableManager::SetRowBit(unsigned int row, unsigned int bit)
 {
-    fn_8059FE24(mRows->GetRow(row), bit);
+    SetDatabaseStoredRowBit(mRows->GetRow(row), bit);
 }
 
 // Reads one bit from the record's separate bit array.
 int cDatabaseTableManager::TestRowBit(unsigned int row, unsigned int bit) const
 {
-    return fn_8059FE48(mRows->GetRow(row), bit);
+    return TestDatabaseStoredRowBit(mRows->GetRow(row), bit);
 }
 
 // Returns the selected row index, or -1 when no row is selected.
@@ -5305,11 +5413,6 @@ unsigned int cDatabaseTableManager::GetStoredRowCount() const
     return mRows->mCount;
 }
 
-extern "C" int fn_805A00BC(DatabaseStoredRows* store, const unsigned short* text, unsigned int word);
-extern "C" DatabaseStoredRowPayload* fn_8059FFF8(DatabaseStoredRow* row);
-extern "C" void fn_805A0530(const DatabaseLabelRow* store, unsigned short* text, unsigned int capacity);
-extern "C" int fn_805A06F0(DatabaseLabelRows* store, const unsigned short* text);
-extern "C" void fn_805A06A4(DatabaseLabelRows* store);
 extern "C" void fn_8059A580(DatabaseLinkStore* store);
 extern "C" unsigned int fn_8059A1DC(DatabaseLinkStore* store, const DatabaseLinkRow* row);
 extern "C" unsigned int fn_8059A360(const DatabaseLinkStore* store, unsigned int row);
@@ -5323,7 +5426,7 @@ extern "C" void fn_8052DE9C(DatabaseCompactRows* store);
 // Writes the label and its accompanying word, returning the written index or -1.
 int cDatabaseTableManager::StoreRowLabelAndWord(const unsigned short* text, unsigned int word)
 {
-    return fn_805A00BC(mRows, text, word);
+    return StoreDatabaseRowLabelAndWord(mRows, text, word);
 }
 
 // Returns an active row's mutable payload, with null for an invalid index.
@@ -5331,14 +5434,14 @@ DatabaseStoredRowPayload* cDatabaseTableManager::GetStoredRowPayload(int row) co
 {
     DatabaseStoredRows* rows = mRows;
     if (row >= 0 && row < (int)rows->mCount)
-        return fn_8059FFF8(rows->GetRowUnchecked(row));
+        return GetDatabaseStoredRowPayload(rows->GetRowUnchecked(row));
     return 0;
 }
 
 // Copies a stored row label into the caller's 16-bit buffer.
 void cDatabaseTableManager::CopyLabelRowText(unsigned int row, unsigned short* text, unsigned int capacity) const
 {
-    fn_805A0530(mLabelRows->GetRow(row), text, capacity);
+    CopyDatabaseLabelRowText(mLabelRows->GetRow(row), text, capacity);
 }
 
 // Reads the stored word for a valid label row.
@@ -5356,7 +5459,7 @@ void cDatabaseTableManager::SetLabelRowWord(unsigned int row, unsigned int word)
 // Adds a label to the fixed-capacity store and returns its row index.
 int cDatabaseTableManager::AppendLabelRow(const unsigned short* text)
 {
-    return fn_805A06F0(mLabelRows, text);
+    return AppendDatabaseLabelRow(mLabelRows, text);
 }
 
 // Returns the number of active label rows.
@@ -5368,7 +5471,7 @@ unsigned int cDatabaseTableManager::CountLabelRows() const
 // Clears the label store and its active count.
 void cDatabaseTableManager::ClearLabelRows()
 {
-    fn_805A06A4(mLabelRows);
+    ClearDatabaseLabelRows(mLabelRows);
 }
 
 // Checks the stored label words for a matching value.
@@ -5515,7 +5618,6 @@ void cDatabaseTableManager::ClearCompactRows()
 }
 
 extern "C" {
-int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
@@ -5533,28 +5635,26 @@ unsigned int fn_8053B210(const DatabaseIndexedRow* row, unsigned int word);
 void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
 void fn_805A196C(DatabaseIndexedRowStore* rows, int index, int keepPairs);
 unsigned int fn_805A1918(const DatabaseIndexedRow* row, unsigned char position);
-void fn_8059AB5C(DatabaseScalarStore* store, int field, unsigned int word);
-unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
 }
 
 // The callers supply a key that resolves to an existing row.
 inline DatabaseIndexedRow* DatabaseIndexedRowStore::GetRow(unsigned int key) const
 {
-    int index = fn_805A19C8(this, key);
+    int index = this->FindRowIndex(key);
     return mRows + index;
 }
 
 // Returns the number of byte positions in one indexed section.
 int cDatabaseTableManager::GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int) const
 {
-    fn_805A19C8(mIndexedRows, key);
+    mIndexedRows->FindRowIndex(key);
     return 10;
 }
 
 // Returns the number of mapped positions in one indexed section.
 int cDatabaseTableManager::GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int) const
 {
-    fn_805A19C8(mIndexedRows, key);
+    mIndexedRows->FindRowIndex(key);
     return 9;
 }
 
@@ -5621,7 +5721,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowCurrentWord(unsigned int key) c
 unsigned char cDatabaseTableManager::GetIndexedRowCurrentSequenceIndex(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mSequenceIndexes[rows->mRows[index].mSequencePosition];
 }
 
@@ -5778,7 +5878,7 @@ void cDatabaseTableManager::RemoveIndexedRowWord(unsigned int key, unsigned int 
 void cDatabaseTableManager::ResetIndexedRow(unsigned int key, int keepPairs)
 {
     DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     fn_805A196C(rows, index, keepPairs);
 }
 
@@ -5833,13 +5933,13 @@ unsigned int cDatabaseTableManager::CountIndexedRowPairs(unsigned int key, unsig
 // Writes the stored scalar for its supported field selector.
 void cDatabaseTableManager::SetStoredScalar(int field, unsigned int word)
 {
-    fn_8059AB5C(mScalarStore, field, word);
+    WriteDatabaseScalar(mScalarStore, field, word);
 }
 
 // Reads the stored scalar, or zero for an unsupported field selector.
 unsigned int cDatabaseTableManager::GetStoredScalar(int field) const
 {
-    return fn_8059AB6C(mScalarStore, field);
+    return ReadDatabaseScalar(mScalarStore, field);
 }
 
 // Allocates the row storage and sets the fallback key in the unqualified namespace.
@@ -7411,8 +7511,6 @@ void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
     transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
 }
 
-extern "C" void fn_8052FB70(DatabasePayloadStore* store);
-extern "C" void fn_8053BE58(DatabaseIndexedRowStore* store);
 extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 
 // Initializes the owned pointers before storage is created.
@@ -7472,7 +7570,7 @@ void DatabasePayloadDescriptor::ClearRows()
     if (mSecondaryIndex)
         mSecondaryIndex->ClearRows();
     if (mPayloadStore)
-        fn_8052FB70(mPayloadStore);
+        mPayloadStore->ClearRows();
     mState->ResetCount();
 }
 
@@ -7592,7 +7690,7 @@ void DatabaseLookupDescriptor::ClearRows()
     if (mIndex)
         mIndex->ClearRows();
     if (mIndexedRows)
-        fn_8053BE58(mIndexedRows);
+        mIndexedRows->ResetStorage();
     for (int i = 0; i < 2; ++i)
         mPairIndexes[i]->ClearRows();
     if (mTailIndex)
@@ -8341,7 +8439,7 @@ float DatabaseRow28Index::ReadFloat(int, unsigned int)
 unsigned char cDatabaseTableManager::GetIndexedRowSectionIndex(unsigned int key, unsigned int section, unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mSections[section].mIndexes[position];
 }
 
@@ -8361,7 +8459,7 @@ void cDatabaseTableManager::SetIndexedRowSectionWord(unsigned int key, unsigned 
 unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mSequencePosition;
 }
 
@@ -8369,7 +8467,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowSequencePosition(unsigned int k
 unsigned char cDatabaseTableManager::GetIndexedRowWordCount(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return static_cast<unsigned char>(rows->mRows[index].mWordCount);
 }
 
@@ -8377,7 +8475,7 @@ unsigned char cDatabaseTableManager::GetIndexedRowWordCount(unsigned int key) co
 int cDatabaseTableManager::CountIndexedRowFirstListWords(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mLists[0].mCount;
 }
 
@@ -8385,7 +8483,7 @@ int cDatabaseTableManager::CountIndexedRowFirstListWords(unsigned int key) const
 int cDatabaseTableManager::CountIndexedRowSecondListWords(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mLists[1].mCount;
 }
 
@@ -8393,7 +8491,7 @@ int cDatabaseTableManager::CountIndexedRowSecondListWords(unsigned int key) cons
 int cDatabaseTableManager::CountIndexedRowThirdListWords(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mLists[2].mCount;
 }
 
@@ -8401,7 +8499,7 @@ int cDatabaseTableManager::CountIndexedRowThirdListWords(unsigned int key) const
 int cDatabaseTableManager::CountIndexedRowFourthListWords(unsigned int key) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mLists[3].mCount;
 }
 
@@ -8409,7 +8507,7 @@ int cDatabaseTableManager::CountIndexedRowFourthListWords(unsigned int key) cons
 void cDatabaseTableManager::SetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position, unsigned int mapping)
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     rows->mRows[index].mSections[section].mMappings[position] = mapping;
 }
 
@@ -8417,7 +8515,7 @@ void cDatabaseTableManager::SetIndexedRowSectionMapping(unsigned int key, unsign
 unsigned int cDatabaseTableManager::GetIndexedRowSectionMapping(unsigned int key, unsigned int section, unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mSections[section].mMappings[position];
 }
 
@@ -8425,7 +8523,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowSectionMapping(unsigned int key
 unsigned int cDatabaseTableManager::GetIndexedRowTailWord(unsigned int key, unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mTailWords[position];
 }
 
@@ -8433,7 +8531,7 @@ unsigned int cDatabaseTableManager::GetIndexedRowTailWord(unsigned int key, unsi
 unsigned int cDatabaseTableManager::GetIndexedRowPairFirstWord(unsigned int key, unsigned int group, unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mIndexedRows;
-    int index = fn_805A19C8(rows, key);
+    int index = rows->FindRowIndex(key);
     return rows->mRows[index].mPairs[group][position].mFirst;
 }
 
@@ -8632,7 +8730,9 @@ public:
     void AddAttachment(int key, unsigned short attachmentKey, unsigned char byteKey,
                        DatabaseTreeAttachment* attachment, unsigned int kind);
     DatabaseTreeNode* GetRoot() { return mRoot; }
+    DatabaseTreeNode* FindNode(int key);
     void ReleaseNode(DatabaseTreeNode* node);
+    void WriteNodes(char*& cursor, DatabaseTreeNode* node, DatabaseBufferTransfer& transfer);
     void ResetStorage();
     void ReadNodes(char*& cursor, int count, DatabaseBufferTransfer& transfer);
     int CountSubtree(const DatabaseTreeNode* node) const;
@@ -8667,10 +8767,7 @@ extern "C" void fn_80082DA8(DatabaseNodeTree* tree, int key);
 extern "C" void fn_80082944(DatabaseNodeTree* tree, int key, DatabaseTreeAttachment* attachment);
 extern "C" int fn_80083778(DatabaseNodeTree* tree, int key, int attachmentKey, int relatedKey,
                            DatabaseTreeAttachment* entry, int kind);
-extern "C" void fn_80079FC0(cDatabaseTableManager*, char*& cursor, void* bytes, unsigned int width);
 extern "C" DatabaseTreeAttachment* fn_80082248();
-extern "C" void fn_80083038(DatabaseNodeTree* tree, char*& cursor, DatabaseTreeNode* node,
-                           DatabaseBufferTransfer& transfer);
 
 // Finds the attachment that matches all three parts of the key.
 DatabaseTreeAttachment* DatabaseTreeNode::FindAttachment(int key, int byteKey, int kind) const
@@ -8705,6 +8802,26 @@ void DatabaseNodeTree::ReleaseNode(DatabaseTreeNode* node)
 {
     node->ClearAttachments();
     node->mFlags &= ~1U;
+}
+
+// Uses the last successful lookup before traversing the ordered keys.
+DatabaseTreeNode* DatabaseNodeTree::FindNode(int key)
+{
+    if (key == mLastFound->mKey)
+        return mLastFound;
+
+    DatabaseTreeNode* node = mRoot;
+    while (node != &lbl_8061932C) {
+        if (key == node->mKey) {
+            mLastFound = node;
+            break;
+        }
+        if (key < node->mKey)
+            node = node->mLeft;
+        else
+            node = node->mRight;
+    }
+    return node;
 }
 
 // Counts actual nodes below this root, skipping the shared sentinel.
@@ -8857,6 +8974,40 @@ void DatabaseNodeTree::ResetStorage()
     mLastFound = mRoot = &lbl_8061932C;
 }
 
+// Writes keys in tree order, each followed by its attachment count and records.
+void DatabaseNodeTree::WriteNodes(char*& cursor, DatabaseTreeNode* node, DatabaseBufferTransfer& transfer)
+{
+    if (node->mLeft != &lbl_8061932C)
+        WriteNodes(cursor, node->mLeft, transfer);
+
+    if (node != &lbl_8061932C) {
+        unsigned char count = 0;
+        DatabaseTreeAttachment* attachment = node->mAttachments;
+        while (attachment) {
+            ++count;
+            attachment = attachment->mNext;
+        }
+
+        attachment = node->mAttachments;
+        transfer.TransferBytes(cursor, &node->mKey, sizeof(node->mKey));
+        transfer.TransferBytes(cursor, &count, sizeof(count));
+        while (attachment) {
+            transfer.TransferBytes(cursor, attachment, sizeof(*attachment));
+            attachment = attachment->mNext;
+        }
+    }
+
+    if (node->mRight != &lbl_8061932C)
+        WriteNodes(cursor, node->mRight, transfer);
+}
+
+// Reads a raw span and advances the database cursor past it.
+extern "C" void ReadDatabaseCursorBytes(cDatabaseTableManager*, char*& cursor, void* bytes, unsigned int width)
+{
+    memcpy(bytes, cursor, width);
+    cursor += width;
+}
+
 // Reads each stored node key and its attachment records.
 void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfer& transfer)
 {
@@ -8865,7 +9016,7 @@ void DatabaseNodeTree::ReadNodes(char*& cursor, int count, DatabaseBufferTransfe
         int key;
         transfer.TransferBytes(cursor, &key, sizeof(key));
         unsigned char attachmentCount;
-        fn_80079FC0(lbl_8061930C, cursor, &attachmentCount, sizeof(attachmentCount));
+        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &attachmentCount, sizeof(attachmentCount));
         for (int j = 0; j < attachmentCount; ++j) {
             DatabaseTreeAttachment* entry = fn_80082248();
             transfer.TransferBytes(cursor, entry, sizeof(*entry));
@@ -8883,12 +9034,18 @@ void DatabaseNodeTreeOwner::Transfer(char*& cursor, DatabaseBufferTransfer& tran
     if (transfer.GetMode() == 1) {
         int count = mTree->CountSubtree(mTree->GetRoot());
         transfer.TransferBytes(cursor, &count, sizeof(count));
-        fn_80083038(mTree, cursor, mTree->GetRoot(), transfer);
+        mTree->WriteNodes(cursor, mTree->GetRoot(), transfer);
     } else {
         if (!transfer.GetSkipCopy())
             ResetTree();
         int count = 0;
-        fn_80079FC0(lbl_8061930C, cursor, &count, sizeof(count));
+        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
         mTree->ReadNodes(cursor, count, transfer);
     }
+}
+
+// Erases the node for the supplied key and releases its attachments.
+void cDatabaseTableManager::EraseTreeNode(int key)
+{
+    mNodeTreeOwner->EraseNode(key);
 }
