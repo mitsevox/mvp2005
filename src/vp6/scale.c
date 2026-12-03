@@ -15,6 +15,62 @@ void NullScale(unsigned char *band, unsigned int pitch, unsigned int width)
 
 #define INTERPOLATE(a, b, weightA, weightB) (((a) * (weightA) + (b) * (weightB) + 128) >> 8)
 
+// Expand groups of four pixels to five and extend the final source pixel.
+void HorizontalLine_4_5_Scale_C(const unsigned char *source, unsigned int width, unsigned char *dest)
+{
+    unsigned int i, a, b, c, d;
+    for (i = 0; i < width - 4; i += 4) {
+        b = source[1];
+        a = source[0];
+        dest[0] = a;
+        dest[1] = INTERPOLATE(a, b, 51, 205);
+        c = source[2];
+        d = source[3];
+        dest[2] = INTERPOLATE(b, c, 102, 154);
+        dest[3] = INTERPOLATE(c, d, 154, 102);
+        b = source[4];
+        source += 4;
+        dest[4] = INTERPOLATE(d, b, 205, 51);
+        dest += 5;
+    }
+    a = source[0];
+    b = source[1];
+    dest[0] = a;
+    dest[1] = INTERPOLATE(a, b, 51, 205);
+    c = source[2];
+    d = source[3];
+    dest[2] = INTERPOLATE(b, c, 102, 154);
+    dest[3] = INTERPOLATE(c, d, 154, 102);
+    dest[4] = d;
+}
+
+// Expand groups of three pixels to five and extend the final source pixel.
+void HorizontalLine_3_5_Scale_C(const unsigned char *source, unsigned int width, unsigned char *dest)
+{
+    unsigned int i, a, b, c;
+    for (i = 0; i < width - 3; i += 3) {
+        b = source[1];
+        a = source[0];
+        dest[0] = a;
+        dest[1] = INTERPOLATE(a, b, 102, 154);
+        c = source[2];
+        dest[2] = INTERPOLATE(b, c, 205, 51);
+        dest[3] = INTERPOLATE(b, c, 51, 205);
+        a = source[3];
+        source += 3;
+        dest[4] = INTERPOLATE(c, a, 154, 102);
+        dest += 5;
+    }
+    b = source[1];
+    a = source[0];
+    dest[0] = a;
+    dest[1] = INTERPOLATE(a, b, 102, 154);
+    c = source[2];
+    dest[2] = INTERPOLATE(b, c, 205, 51);
+    dest[3] = INTERPOLATE(b, c, 51, 205);
+    dest[4] = c;
+}
+
 // Resample four source rows into five, using the next band's first row at the seam.
 void VerticalBand_4_5_Scale_C(unsigned char *band, unsigned int pitch, unsigned int width)
 {

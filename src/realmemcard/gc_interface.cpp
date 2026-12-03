@@ -137,7 +137,6 @@ void GCMessage::Clear() {
     mFormatArgs[6] = 0;
 }
 
-extern "C" GCMessage lbl_806AB4C8;
 extern "C" MessageWait lbl_806AAD9C;
 extern "C" int lbl_806EEA28;
 extern "C" UserMessage lbl_806EEA30;

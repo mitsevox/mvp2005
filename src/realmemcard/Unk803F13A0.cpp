@@ -13,7 +13,8 @@ extern Realmc::TaskSeek lbl_806AB288;
 extern Realmc::TaskFileHandle lbl_806AB2B4;
 extern Realmc::TaskSetAttribute lbl_806AB31C;
 extern Realmc::TaskFind lbl_806AB364;
-extern "C" Realmc::GCMessage lbl_806AB4C8;
+extern int lbl_806EEA20;
+extern int lbl_806EEA24;
 extern const unsigned short lbl_806EEA58[2];
 extern const unsigned short lbl_806EEA5C[2];
 
@@ -98,6 +99,32 @@ void GCInterface::UpdateTaskUnmount() {
     }
 }
 
+// Returns the opened descriptor and filename to the task's caller.
+void GCInterface::UpdateTaskOpen() {
+    OpenFileDescriptor* openedFile = 0;
+    TaskResult result = kTaskFailure;
+    switch (mpDriver->OpenFile(lbl_806AB1DC.mCard, lbl_806AB1DC.mFileInfo, lbl_806AB1DC.mMode, &openedFile)) {
+    case CardReady:
+        result = kTaskSuccess;
+        break;
+    case CardNoFile:
+        result = kTaskNoFile;
+        break;
+    case CardBroken:
+        result = kTaskCardBroken;
+        break;
+    case CardIOError:
+        result = kTaskCardIOError;
+        break;
+    }
+    lbl_806AB1DC.mTaskManager->EndTask(&lbl_806AB1DC);
+    if (lbl_806AB1DC.mUnk1C) {
+        lbl_806AB4C8.SetTaskResult(kReplyOpen, result);
+        lbl_806AB4C8.mOpenFile = openedFile;
+        lbl_806AB4C8.mOpenFileName = lbl_806AB1DC.mFileInfo->mName;
+    }
+}
+
 // Releases the request's open file and reports whether the close succeeded.
 void GCInterface::UpdateTaskClose() {
     CardResult result = mpDriver->CloseFile(lbl_806AB204.mFile);
@@ -105,6 +132,64 @@ void GCInterface::UpdateTaskClose() {
     if (lbl_806AB204.mUnk1C) {
         lbl_806AB4C8.SetTaskResult(kReplyClose, result == CardReady ? kTaskSuccess : kTaskFailure);
     }
+}
+
+// Translates platform transfer outcomes into the result returned with the byte count.
+static inline TaskResult TransferResult(CardResult cardResult) {
+    switch (cardResult) {
+    case CardReady:
+        return kTaskSuccess;
+    case CardWrongDevice:
+        return kTaskWrongDevice;
+    case CardNotPresent:
+        return kTaskMissingCard;
+    case CardNoFile:
+        return kTaskTransferNoFile;
+    case CardIOError:
+        return kTaskCardIOError;
+    case CardBroken:
+        return kTaskCardBroken;
+    case CardNoEntry:
+        return kTaskNoEntry;
+    case CardInsufficientSpace:
+        return kTaskInsufficientSpace;
+    case CardNoPermission:
+        return kTaskPermissionDenied;
+    case CardLimit:
+        return kTaskFileLimit;
+    default:
+        return kTaskFailure;
+    }
+}
+
+// Runs the queued read and reports how many bytes reached the caller's buffer.
+void GCInterface::UpdateTaskRead() {
+    int transferred = 0;
+    const TaskResult result = TransferResult(mpDriver->ReadFile(
+        lbl_806AB228.mFile, lbl_806AB228.mBuffer, lbl_806AB228.mByteCount, &transferred));
+    if (result != kTaskSuccess) {
+        lbl_806EEA20 = 1;
+    }
+    if (lbl_806AB228.mUnk1C) {
+        lbl_806AB4C8.mBytesRead = transferred;
+        lbl_806AB4C8.SetTaskResult(kReplyRead, result);
+    }
+    lbl_806AB228.mTaskManager->EndTask(&lbl_806AB228);
+}
+
+// Runs the queued write and reports how many bytes the driver accepted.
+void GCInterface::UpdateTaskWrite() {
+    int transferred = 0;
+    const TaskResult result = TransferResult(mpDriver->WriteFile(
+        lbl_806AB258.mFile, lbl_806AB258.mBuffer, lbl_806AB258.mByteCount, &transferred));
+    if (result != kTaskSuccess) {
+        lbl_806EEA24 = 1;
+    }
+    if (lbl_806AB258.mUnk1C) {
+        lbl_806AB4C8.mBytesWritten = transferred;
+        lbl_806AB4C8.SetTaskResult(kReplyWrite, result);
+    }
+    lbl_806AB258.mTaskManager->EndTask(&lbl_806AB258);
 }
 
 // Changes the current position of an open card file.

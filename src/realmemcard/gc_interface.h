@@ -29,9 +29,12 @@ enum TaskID {
 enum TaskReplyID {
     kReplyGetCardInfo = 9,
     kReplyFindComplete = 12,
+    kReplyOpen = 13,
     kReplyClose = 14,
     kReplySetAttribute = 16,
     kReplySeek = 17,
+    kReplyRead = 18,
+    kReplyWrite = 19,
     kReplyFlush = 20,
     kReplyMount = 21,
     kReplyUnmount = 22
@@ -45,8 +48,12 @@ enum TaskResult {
     kTaskCardEncoding = 4,
     kTaskCardIOError = 5,
     kTaskWrongDevice = 6,
+    kTaskNoEntry = 7,
     kTaskPermissionDenied = 8,
+    kTaskInsufficientSpace = 9,
+    kTaskTransferNoFile = 10,
     kTaskNoFile = 11,
+    kTaskCardBroken = 14,
     kTaskFileLimit = 23
 };
 
@@ -288,7 +295,12 @@ public:
     char mPad34[4]; // Other card reply payload remains unresolved.
     int mFreeBlocks;
     int mFreeFiles;
-    char mPad40[0x2C]; // Other reply payload remains unresolved.
+    char mPad40[0x14]; // Other card reply payload remains unresolved.
+    OpenFileDescriptor* mOpenFile;
+    const char* mOpenFileName;
+    int mBytesRead;
+    int mBytesWritten;
+    char mPad64[8]; // Other card reply payload remains unresolved.
     int mFormatArgCount;
     unsigned int mFormatArgs[7];
 };
@@ -384,7 +396,10 @@ private:
     static GCMessage* Find(const CardID& card, const char* filename, bool first);
     void UpdateTaskMount();
     void UpdateTaskUnmount();
+    void UpdateTaskOpen();
     void UpdateTaskClose();
+    void UpdateTaskRead();
+    void UpdateTaskWrite();
     void UpdateTaskSeek();
     void UpdateTaskFlush();
     void UpdateTaskSetAttribute();
@@ -392,5 +407,10 @@ private:
 };
 
 }
+
+extern Realmc::TaskOpen lbl_806AB1DC;
+extern Realmc::TaskTransfer lbl_806AB228;
+extern Realmc::TaskTransfer lbl_806AB258;
+extern "C" Realmc::GCMessage lbl_806AB4C8;
 
 #endif
