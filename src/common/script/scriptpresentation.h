@@ -7,12 +7,12 @@
 
 class cPresentationCamera;
 
-// The prefix read by the script presentation commands.
+// The prefix read by the script presentation commands. In progress.
 class cPresentationView {
 public:
-    char mPad00[4];
-    int mVisible;                // 0x04 view visibility
-    char mPad08[0x34];
+    char mPad00[4];                // Unknown word before visibility.
+    int mVisible;                 // 0x04 view visibility
+    char mPad08[0x34];             // Unknown fields between visibility and camera.
     cPresentationCamera* mCamera; // 0x3C camera for this view
 };
 

@@ -640,7 +640,6 @@ cScriptReplay::~cScriptReplay()
 {
 }
 
-extern const char* lbl_8061BE0C;
 
 // Registers the seek target, replay speed and optional speed curve.
 void cScriptReplay::Register()

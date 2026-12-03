@@ -93,7 +93,7 @@ public:
     cScene* mScene;                // Scene used by actor-slot lookups.
     cScriptPlayback* mPlayback;    // Executor containing this context.
     cPresentationView* mPresentationView; // View used by presentation commands.
-    char mPadA58[4];               // Unmodeled tail of the 0xA5C-byte context.
+    char mPadA58[4];               // Trailing context-table pointer, original name unresolved.
 };
 
 // Owns the three playback contexts. In progress. The contexts and cached activity are modeled.

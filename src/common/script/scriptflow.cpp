@@ -6,7 +6,6 @@
 #include "gamelib/gamelib.h"
 #include <string.h>
 
-extern const char* lbl_8061BE0C;
 extern unsigned int lbl_8061BE20;
 extern unsigned int lbl_8068B7D0;
 extern unsigned int lbl_8068B7D8;
