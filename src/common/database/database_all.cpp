@@ -5171,7 +5171,6 @@ void cDatabaseTableManager::ClearCompactRows()
 extern "C" {
 int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
 int fn_8053B6CC(const DatabaseIndexedRow* row, unsigned int word);
-void fn_805A1958(DatabaseIndexedRow* row, unsigned int section, unsigned int position, unsigned char index);
 int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
 unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
 void fn_8053CC1C(DatabaseIndexedRow* row);
@@ -5200,7 +5199,6 @@ int fn_8053B934(DatabaseIndexedRow* row, unsigned int group, unsigned int firstW
 void fn_8053B980(DatabaseIndexedRow* row, unsigned int group, unsigned int firstWord);
 unsigned int fn_8053BA1C(const DatabaseIndexedRow* row, unsigned int group);
 unsigned int fn_805A1918(const DatabaseIndexedRow* row, unsigned char position);
-int fn_805A1930(const DatabaseIndexedRow* row);
 void fn_8059AB5C(DatabaseScalarStore* store, int field, unsigned int word);
 unsigned int fn_8059AB6C(const DatabaseScalarStore* store, int field);
 }
@@ -5417,7 +5415,7 @@ int cDatabaseTableManager::HasIndexedRowFourthListWord(unsigned int key, unsigne
 void cDatabaseTableManager::RemoveIndexedRowThirdListWord(unsigned int key, unsigned int word)
 {
     DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
-    for (int position = 0; position < fn_805A1930(row); ++position) {
+    for (int position = 0; position < CountDatabaseIndexedRowThirdListWords(row); ++position) {
         if (fn_805A1918(row, static_cast<unsigned char>(position)) == word) {
             DatabaseIndexedWordList& list = row->mLists[2];
             if (static_cast<unsigned int>(position) < list.mCount) {
@@ -7672,9 +7670,9 @@ void cDatabaseTableManager::SetIndexedRowSectionWord(unsigned int key, unsigned 
     DatabaseIndexedRow* row = mIndexedRows->GetRow(key);
     if (word != 0) {
         unsigned char index = static_cast<unsigned char>(fn_8053B6CC(row, word));
-        fn_805A1958(row, section, position, index);
+        SetDatabaseIndexedRowSectionIndex(row, section, position, index);
     } else {
-        fn_805A1958(row, section, position, 0xFF);
+        SetDatabaseIndexedRowSectionIndex(row, section, position, 0xFF);
     }
 }
 

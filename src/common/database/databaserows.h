@@ -154,4 +154,8 @@ struct DatabaseIndexedRowStore {
     DatabaseIndexedRow* GetRow(unsigned int key) const;
 };
 
+extern "C" int CountDatabaseIndexedRowThirdListWords(const DatabaseIndexedRow* row);
+extern "C" void SetDatabaseIndexedRowSectionIndex(DatabaseIndexedRow* row, unsigned int section,
+                                                  unsigned int position, unsigned char index);
+
 #endif
