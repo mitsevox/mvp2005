@@ -25,6 +25,7 @@ class cRandomGenerator;
 class cScene;
 class cBullpenAI;
 class cDefStrategyMgr;
+class cOffStrategyMgr;
 class cPlayer;
 class cPitcherAI;
 class cBatterAI;
@@ -111,7 +112,7 @@ public:
     cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cSceneUnk3B8* mUnk3B8;       // 0x3B8 unknown use: the linear chooser reads it
     cUmpireAI* mUmpireAI;       // 0x3BC the umpire AI built by the manager's constructor
-    char mPad3C0[0x4];          // 0x3C0 layout unknown
+    cOffStrategyMgr* mOffStrategy; // 0x3C0 the batting team's strategy
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
     char mPad3C8[0x4C];         // 0x3C8 remaining layout through +0x413 unknown
     int mBatterRunning;         // 0x414 set when the runner AI starts the batter running

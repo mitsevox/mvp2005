@@ -342,7 +342,9 @@ public:
     int mUnk394;            // 0x394 supplied by the pitcher AI
     char mPad398[0x20];     // 0x398 layout unknown
     COORD2 mZonePoint;      // 0x3B8 default point for zone queries
-    char mPad3C0[0x34];     // 0x3C0 layout unknown
+    char mPad3C0[0x28];     // 0x3C0 layout unknown
+    float mUnk3E8;          // 0x3E8 divisor for the batter's pitch-speed calculation
+    char mPad3EC[8];        // 0x3EC layout unknown
     float mFlightTime;      // 0x3F4 time along the current prediction
     float mUnk3F8;          // 0x3F8 cleared with the flight time
     float mLaunchAzimuth;   // 0x3FC launch direction in the horizontal plane
