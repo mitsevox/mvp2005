@@ -2,6 +2,7 @@
 #include "common/ai/player/player.h"
 #include "common/animation/sceneobject.h"
 #include "common/animation/chooser.h"
+#include "common/database/databaseindex.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/heapregistry.h"
 #include "gamelib/corelib/libnodelinks.h"
@@ -179,6 +180,12 @@ int ReportDiagnostic(const char* format, ...)
         lbl_80624220(lbl_80693E8C);
     }
     return 0;
+}
+
+// Releases the backing entries allocated for this table.
+cHashTable::~cHashTable()
+{
+    delete[] mEntries;
 }
 
 // Finds the first matching hash and the number of entries sharing it.
@@ -413,6 +420,20 @@ void cHashTable::SortEntries()
     qsort(mEntries, mUnsortedCount, sizeof(Entry), CompareHashes);
     mCount = mUnsortedCount;
     mUnsortedCount = 0;
+}
+
+// Stores the table through a binary writer at the current cursor.
+void cHashTable::WriteToBuffer(char*& cursor)
+{
+    DatabaseBufferWriter writer;
+    Transfer(cursor, writer);
+}
+
+// Loads table entries through a binary reader at the current cursor.
+void cHashTable::ReadFromBuffer(char*& cursor)
+{
+    DatabaseBufferReader reader;
+    Transfer(cursor, reader);
 }
 
 extern cLibNodeLink lbl_806E4684[1024];

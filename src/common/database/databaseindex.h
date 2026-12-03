@@ -18,6 +18,22 @@ private:
     int mSkipCopy;
 };
 
+// Copies a binary stream into the destination spans as its cursor advances.
+class DatabaseBufferReader : public DatabaseBufferTransfer {
+public:
+    DatabaseBufferReader();
+    virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size);
+    virtual int GetMode() const;
+};
+
+// Writes the supplied spans to a binary stream as its cursor advances.
+class DatabaseBufferWriter : public DatabaseBufferTransfer {
+public:
+    DatabaseBufferWriter();
+    virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size);
+    virtual int GetMode() const;
+};
+
 // In progress. The index uses the descriptor's lookup table and dispatches typed row access.
 class cDatabaseIndex {
 public:
