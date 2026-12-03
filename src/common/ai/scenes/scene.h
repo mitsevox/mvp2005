@@ -8,6 +8,7 @@
 
 #include "realcore/realmath.h"
 #include "common/ai/general/aibase.h"
+#include "common/ai/general/aimanager.h"
 
 // The ballpark's collision geometry as the AI sees it. The class and member names are ours.
 // In progress: only the ray test fielder code calls is declared.
@@ -54,7 +55,9 @@ public:
 // The 0xE64-byte records the scene's +0x6F8 object lists at its +0x14, one per team index (the
 // player's +0x708). In progress: every other member is unknown.
 struct cSceneTeam {
-    char mPad0[0x1A0];           // 0x000 layout unknown
+    char mPad0[0x10C];           // 0x000 layout unknown
+    int mUnk10C;                 // 0x10C cleared by the umpire at the start of the pitch sequence
+    char mPad110[0x90];          // 0x110 layout unknown
     int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
                                  //       +0x704
     char mPad1A4[0x240];         // 0x1A4 layout unknown
@@ -62,11 +65,13 @@ struct cSceneTeam {
     char mPad3E5[0xA7F];         // 0x3E5 layout unknown
 };
 
-// The scene's options. In progress: only the mode the live-play AI checks is modeled.
+// The scene's options. In progress: only the mode and game type read by AI are modeled.
 // The name describes the object allocated by the scene's setup data.
 struct SceneGameOptions {
     char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
     int mMode;                   // 0x0C mode compared by the live-play AI
+    char mPad10[0x21C];          // 0x10 other game settings are unmodeled
+    int mGameType;               // 0x22C game type selected at setup
 };
 
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
@@ -100,6 +105,7 @@ struct cAIManagerUnk8 {
 class cAIManager : public cAIBase {
 public:
     int GetEventCode();
+    void EndPlay(int code);
     int GetWindupEvent();
     int GetBatterRunning();
     void ClearPitcherFlag();
@@ -110,10 +116,15 @@ public:
     void ClearBullpenFieldPair();
     // Give the bullpen AI the ball involved in the event.
     void NotifyBullpenBallEvent(cBallActor* ball);
+    // Set up the bullpen's pair for the pitcher and catcher on the field.
+    void SetUpBullpenFieldPair();
+    // Replace the on-field player and send the resulting roster-change notifications.
+    int SubstitutePlayer(int side, cPlayer* incoming, cPlayer* outgoing, int eventDetail);
 
     cScene* mScene;             // 0x004 the scene that owns this manager
     cAIManagerUnk8 mUnk8;        // 0x008 event state
-    char mPad24[0x380];          // 0x024 layout unknown
+    char mPad24[0x204];          // 0x024 layout before the injury state is unmodeled
+    cAIInjuryState mInjuryState; // 0x228 tracks eligibility and counts by injury event
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     cBullpenAI* mBullpenAI;      // 0x3A8 the bullpen role
     char mPad3AC[4];            // 0x3AC other AI role not modeled here
@@ -224,8 +235,7 @@ public:
     void LoadBallPoolTuning();
     // Look backward through the pool for a ball with state flag 26.
     cBallActor* FindFlaggedBallInPool();
-    // True only for options mode 11; bullpen reset callers skip their updates then.
-    bool Unk801A7020();
+    bool IsScenarioMode();
     bool HasRunnersOnBase();
     bool Unk801A2400();
 

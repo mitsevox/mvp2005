@@ -186,8 +186,15 @@ struct cPlayerAnim {
 // in this tree yet).
 class cScene;
 class cCatchGoal;
-class cPlayerInjuryTuning;
+class cActorModelPart;
 class cPlayerUnk658;
+
+// Shared injury settings. The retail record contains just the virtual table pointer.
+class cPlayerInjuryTuning {
+public:
+    cPlayerInjuryTuning();
+    virtual ~cPlayerInjuryTuning();
+};
 
 // The shared model-scale settings. In progress: instance fields are unknown.
 class cPlayerModelScaleTuning {
@@ -367,6 +374,7 @@ public:
     float Unk802503B0(float distance, float value);
     float Unk802503E8(float, float, float);
     void SetUnk9C(int value);
+    void NotifyFieldingEvent();
 
     float mFloat5C;         // 0x5C unknown use: 0 after Reset
     float mFloat60;         // 0x60 unknown use: 0 after Reset
@@ -408,6 +416,21 @@ public:
     // signature animation set's id).
     int Get(int attribute);
     float GetNormalized(int attribute);
+
+    int Unk80253DB0(int category, int split);
+    int Unk80253DF4(int category, int split);
+    float Unk80253E38(int category, int split);
+    int Unk80253E7C(int category, int group, int split);
+    float Unk80253EC4(int category, int group, int split);
+    int Unk80253F0C(int category, int group, int split);
+    float Unk80253F54(int category, int group, int split);
+    int Unk80253F9C(int category);
+    int Unk80253FDC(int category);
+    float Unk8025401C(int category);
+    int Unk8025405C(int category, int group);
+    float Unk802540A0(int category, int group);
+    int Unk802540E4(int category, int group);
+    float Unk80254128(int category, int group);
 
     cPlayer* mPlayer;       // 0x00 the player they belong to
 };
@@ -456,7 +479,10 @@ public:
     int IsStateOneOrTwo();
     int IsBatterAnimationAtHome();
     int CanTrackBase();
+    bool Unk80254B60();
+    int HasRunnerAheadForBase(int base);
     void Unk80255058();
+    void ClearRunTimers();
     void SetMoveId(int move);
     void RefreshRunScale();
     void SaveCurrentBase(bool enabled);
@@ -499,6 +525,13 @@ public:
     cBlownCallTunables* mTunables50; // 0x50 blown-call settings looked up on Reset
 };
 
+extern "C" {
+void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration,
+                 int flag1, int flag2);
+void fn_80255314(cPlayerPart58C* movement, int base, int update);
+void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
+}
+
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
 // The players share one pool of them. In progress: the links and action header are known.
 class cPlayerActionLink {
@@ -514,7 +547,7 @@ public:
     cPlayerAction();
     virtual ~cPlayerAction();
 
-    int mInt0C;             // 0x0C unknown use: cleared when the pool is built
+    cPlayer* mOwner;        // 0x0C the player that took this action from the pool
     int mKind;              // 0x10 discriminates the action payload
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
     char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
@@ -556,11 +589,12 @@ public:
     virtual cPlayer* GetPlayer() = 0;
 };
 
-// A slot's animation selection. In progress: the player reads only its priority and points here.
+// A slot's animation selection. In progress: its priority, reference count and points are known.
 struct cPlayerChoice628 {
     char mPad0[0x460];       // 0x000 layout unknown
     int mPriority;          // 0x460 the lower value wins between occupied slots
-    char mPad464[0xC];      // 0x464 layout unknown
+    char mPad464[0x8];      // 0x464 layout unknown
+    int mRefCount;          // 0x46C count of occupied slots sharing the record
     COORD3 mPoints[4];      // 0x470 the chooser can ask for any of the four points
 };
 
@@ -793,6 +827,22 @@ public:
     // Replaces the player's action list with actions (0 empties it); the list it drops goes to
     // 0x8024497C.
     void SetActions(cPlayerAction* actions, int keep);
+    void ReturnPooledActions(cPlayerAction* actions);
+    void AppendActions(cPlayerAction* actions, int keep);
+    cPlayerAction* TakePooledActions(int count);
+    void ClearPooledPlayerActions();
+    bool GetBatterAnimationPosition(COORD3* position);
+    void SetSceneBallTransition(float duration, int options);
+    float BlendCounter8D4(float value);
+    float BlendCounter8E0(float value);
+    void BeginPendingUpdate(int mode);
+    void CompleteRunnerLead(int style);
+    COORD3 GetHeadingVector();
+    float GetMovementRange(int allowance, int squareDistance);
+    void SetAnimationNode(cLibNode* node, int index);
+    cActorModelPart* GetModelPart24();
+    cActorModelPart* GetModelPart25();
+    cActorModelPart* GetModelPart26();
 
     cPlayerAction* GetFirstAction();
     void* FindAction6Data();
@@ -848,9 +898,9 @@ public:
     void Unk8024CC08();
 
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
-    void Unk802491D8();
+    void RefreshRunRates();
 
-    // Unknown; stores value at +0x8EC and calls Unk802491D8 when it changed (0x80242E28). The
+    // Unknown; stores value at +0x8EC and calls RefreshRunRates when it changed (0x80242E28). The
     // runner code calls it, and ai_all once, mostly with 1.
     void Unk80242E28(float value);
 
@@ -878,6 +928,8 @@ public:
     // True in slots 15 and 16, or when the scene's +0x564 record holds 1 or 2 at +0x14
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
+    float GetThrowRatingScale();
+    int GetThrowRatingBand(float rating);
     bool Unk8024E194(int);
     bool Unk8024E1B8(int);
     // Sets +0x918 to player and +0x91C to gNoCoords (0x8024D178). cLinearList::Choose passes the
@@ -918,6 +970,10 @@ public:
     cPlayerInjuryTuning* GetInjuryTuning();
 
     // Direct entries for player and chooser virtuals whose slots are not declared here.
+    int GetHipsNodeIndex();
+    int GetTrajectoryNodeIndex();
+    int GetLeftConstraintNodeIndex();
+    int Unk80256BA0();
     const COORD3& GetModelPosition() const;
     const COORD3& GetModelScale() const;
     float GetModelScaleFactor() const;
@@ -928,6 +984,8 @@ public:
     cLibNode* GetAnimationNode(int index);
     cLibNode* GetAuxiliaryAnimationNode();
     void ResetPlayer();
+    void ClearAnimationChoice(cPlayerChoice628* choice);
+    void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
 
     int GetNearestBase(float* distanceSquared);
     void SetFieldSlot(int slot);
@@ -969,7 +1027,7 @@ public:
     unsigned int mFlag71C_400 : 1;  //       unknown use: 0 after Init
     unsigned int mFlag71C_200 : 1;  //       unknown use: 0 after Init
     unsigned int mBits71C_0 : 9;    //       unknown: not read by matched code
-    float mFloat720;            // 0x720 unknown use: 65.26 after Init; Unk802491D8 sets all four
+    float mFloat720;            // 0x720 unknown use: 65.26 after Init; RefreshRunRates sets all four
     float mFloat724;            // 0x724 unknown use: 157.7 after Init
     float mFloat728;            // 0x728 unknown use: 220.7 after Init, which also copies it to
                                 //       the record's second pair
@@ -979,7 +1037,7 @@ public:
     float mFloat8D0;            // 0x8D0 unknown use: 0 after Init
     int mInt8D4;                // 0x8D4 unknown use: 0 after Init
     int mInt8D8;                // 0x8D8 unknown use: 0 after Init
-    char mPad8DC[0x4];          // 0x8DC layout unknown
+    float mFloat8DC;           // 0x8DC starting value for the second timed blend
     int mInt8E0;                // 0x8E0 counts up to mInt8E4
     int mInt8E4;                // 0x8E4 upper bound for mInt8E0
     float mFloat8E8;            // 0x8E8 unknown use: 0 after Init
@@ -1055,9 +1113,9 @@ public:
     int mFixedBattingSignature; // 0xB4C the batting signature id when the scene's kind is 1
     int mFixedPitchingSignature;// 0xB50 the pitching signature id when the scene's kind is 1
     int mIntB54;                // 0xB54 unknown use: 0 after Init
-    int mIntB58;                // 0xB58 unknown use: cleared when built
-    int mIntB5C;                // 0xB5C unknown use: cleared when built
-    int mIntB60;                // 0xB60 unknown use: cleared when built
+    cActorModelPart* mModelPart24; // 0xB58 cached part with model id 24
+    cActorModelPart* mModelPart25; // 0xB5C cached part with model id 25
+    cActorModelPart* mModelPart26; // 0xB60 cached part with model id 26
     int mIntB64;                // 0xB64 unknown use: 0 after Init
     int mIntB68;                // 0xB68 unknown use: 0 after Init
     int mIntB6C;                // 0xB6C unknown use: 0 after Init

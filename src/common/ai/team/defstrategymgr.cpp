@@ -2,7 +2,16 @@
 // the scene and defense substitution routines and supply the fielder's alignment choices.
 #include "common/ai/team/defstrategymgr.h"
 
+#include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+
+// Convert the four infield positions to job indices, defaulting to index zero.
+unsigned int GetInfieldJobIndex(unsigned int position) {
+    unsigned int index = position - 2;
+    if (index <= 3)
+        return index;
+    return 0;
+}
 
 // Initializes the defensive choices before the teams take the field.
 cDefStrategyMgr::cDefStrategyMgr(cAIManager* manager, cScene* scene)
@@ -176,6 +185,43 @@ void cDefStrategyMgr::ClearAlignments() {
     mPreviousInfieldOverride = 0;
     mPreviousOutfield = 0;
     mPreviousOutfieldDepth = 0;
+}
+
+// Choose a depth adjustment only when the batter's value reaches one of its thresholds.
+int cDefStrategyMgr::CalculateOutfieldDepth() {
+    int depth = 2;
+    if (IsBatterAdjustmentHigh() == 1)
+        depth = 3;
+    if (depth == 2 && IsBatterAdjustmentLow() == 1)
+        depth = 4;
+    return depth;
+}
+
+// Automatic strategy leaves the extreme shift disabled.
+int cDefStrategyMgr::ShouldUseExtremeShift() {
+    return 0;
+}
+
+// Automatic strategy leaves the explicit spray alignment disabled.
+int cDefStrategyMgr::ShouldUseSprayAlignment() {
+    return 0;
+}
+
+// Automatic strategy leaves the pull-hitter alignment disabled.
+int cDefStrategyMgr::ShouldUsePullHitterAlignment() {
+    return 0;
+}
+
+// Compare the live batter's adjustment with the high threshold for outfield depth.
+int cDefStrategyMgr::IsBatterAdjustmentHigh() {
+    cPlayer* batter = GetOpposingBatter(2);
+    return batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) >= 0.9f;
+}
+
+// Compare the live batter's adjustment with the low threshold for outfield depth.
+int cDefStrategyMgr::IsBatterAdjustmentLow() {
+    cPlayer* batter = GetOpposingBatter(2);
+    return batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) <= 0.35f;
 }
 
 // Gives every infielder the same job before assigning individual bases to cover.

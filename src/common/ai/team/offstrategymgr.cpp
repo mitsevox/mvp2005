@@ -173,6 +173,11 @@ cTunables* cStealTunables::Create()
     return new (gMainHeap) cStealTunables;
 }
 
+// The steal tuning record needs no work in the inherited lookup callback.
+void cStealTunables::Slot8()
+{
+}
+
 // Find the tuning record selected for the offense.
 cStealTunables* cStealTunables::Get()
 {
@@ -258,6 +263,11 @@ void cHitNRunTunables::Register()
 cTunables* cHitNRunTunables::Create()
 {
     return new (gMainHeap) cHitNRunTunables;
+}
+
+// The hit-and-run tuning record needs no work in the inherited lookup callback.
+void cHitNRunTunables::Slot8()
+{
 }
 
 // Find the tuning record selected for the offense.

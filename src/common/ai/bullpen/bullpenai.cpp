@@ -37,7 +37,7 @@ void cBullpenAI::ClearFieldPair() {
 
 // Clears the field's pairing for live play when the scene allows it.
 void cBullpenAI::ClearFieldPairForPlay() {
-    if (!mScene->Unk801A7020())
+    if (!mScene->IsScenarioMode())
         mPairs[4].ClearPlayers();
 }
 

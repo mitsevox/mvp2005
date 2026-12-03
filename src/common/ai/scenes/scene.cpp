@@ -6,6 +6,7 @@
 #include "common/ai/player/player.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "realcore/realsystem/inittmr.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -75,6 +76,28 @@ float cScene::BlendTuningValues(float low, float high, int selector)
     float blend = GetTuningBlend(selector);
     float value = InterpolateSceneValue(low, blend, high);
     return value;
+}
+
+extern "C" float fn_80087ABC(SceneGameOptions* options, int selector, int profile);
+
+// The option controls the blend between tuning endpoints. Without options use the midpoint.
+float cScene::GetTuningBlend(int selector)
+{
+    SceneGameOptions* options = mUnk6F8->mGameOptions;
+    if (!options)
+        return 0.5f;
+
+    float blend = fn_80087ABC(options, selector, 0);
+    switch (selector) {
+    case 24:
+        blend += 0.1f;
+        break;
+    case 37:
+        blend -= 0.05f;
+        break;
+    }
+    blend = ClampSceneValue(0.0f, blend, 1.0f);
+    return blend;
 }
 
 // Side 2 denotes a controller assigned to neither team.
@@ -231,6 +254,13 @@ cBallActor* cScene::GetSelectedBall()
     return mBallSlots[mSelectedBallSlot].mBall;
 }
 
+// Scenarios keep their bullpen pairing when play would otherwise reset it.
+bool cScene::IsScenarioMode()
+{
+    const SceneGameOptions* options = mUnk6F8->mGameOptions;
+    return options && options->mGameType == 11;
+}
+
 // Slots 10 through 12 hold the runners on first, second and third.
 bool cScene::HasRunnersOnBase()
 {
@@ -253,13 +283,13 @@ void cSceneReplay::Reset()
     mManual = 0;
     mCamera = 0;
     mPosition = gZeroCoord3;
-    mUnk34 = 0;
+    mCameraTransitionPending = 0;
     mUnk24 = 0.0f;
     mUnk10 = 0;
     mUnk14 = 0;
     mActive = 0;
     mUnk2C = 0;
-    mUnk30 = 0;
+    mCameraTransitionDeadline = 0;
 }
 
 // Replay teardown leaves the shared camera resource in place.
@@ -324,4 +354,32 @@ void cSceneReplay::NextCamera()
             found = true;
         }
     } while (!found);
+}
+
+extern "C" float fn_802D7E2C(int controller, int control);
+
+// The camera control cycles through replay views. Only view zero reads manual movement.
+void cSceneReplay::UpdateCameraControls(int controller)
+{
+    bool nextCamera = (int)fn_802D7E2C(controller, 0x39) != 0;
+    if (nextCamera) {
+        NextCamera();
+        ClearCameraRequest();
+    }
+    if (mCamera == 0)
+        UpdateManualCameraPosition(controller);
+}
+
+extern "C" void fn_80107F74(void* resource, int index, int state);
+
+// Give the replay camera display a tenth of a second to switch between its two states.
+void cSceneReplay::StartCameraTransition()
+{
+    mCameraTransitionPending = 1;
+    int delay = TIMER_getfrequency() / 10;
+    mCameraTransitionDeadline = TIMER_getticks() + delay;
+    if (mCameraResource) {
+        fn_80107F74(mCameraResource, 1, mUnk2C);
+        fn_80107F74(mCameraResource, 0, mUnk2C ^ 1);
+    }
 }

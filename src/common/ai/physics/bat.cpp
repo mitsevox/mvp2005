@@ -1,10 +1,47 @@
 // The animated bat and its contact poses. Retail Random calls at 0x8019A77C and 0x8019A91C
 // carry C:/mvp2004/source/common/ai/physics/bat.cpp. Inner function placement is provisional.
 #include "common/ai/physics/bat.h"
+#include "common/animation/chooser.h"
 #include "eagl/transform.h"
 
 static const float sBatRadiansToDegrees = 57.295776f;
 static const float sBatSpinDegreesPerFrame = 0.95492959f;
+
+// Releases the local sample points, the two transformed sets and the contact buffer.
+cBatMotion::~cBatMotion()
+{
+    if (mPoints) {
+        delete[] mPoints;
+        mPoints = 0;
+    }
+    if (mPreviousPoints) {
+        delete[] mPreviousPoints;
+        mPreviousPoints = 0;
+    }
+    if (mNextPoints) {
+        delete[] mNextPoints;
+        mNextPoints = 0;
+    }
+    if (mContacts) {
+        delete[] mContacts;
+        mContacts = 0;
+    }
+}
+
+// Advances the swept-contact pose and keeps its angle in the signed half-turn range.
+void cBatMotion::AdvancePose(cBatMotionPose* pose, float time)
+{
+    pose->mAngle += pose->mAngularVelocity * time;
+
+    COORD3 displacement;
+    displacement.x = pose->mVelocity.x * time;
+    displacement.y = pose->mVelocity.y * time;
+    displacement.z = pose->mVelocity.z * time;
+    pose->mPosition.x += displacement.x;
+    pose->mPosition.y += displacement.y;
+    pose->mPosition.z += displacement.z;
+    pose->mAngle = AngleBetween(pose->mAngle, 0.0f);
+}
 
 // Moves each local sample point into the bat's current position and orientation.
 void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results)
@@ -14,6 +51,16 @@ void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results
                           pose->mAxis.x, pose->mAxis.y, pose->mAxis.z);
     transform.AppendTranslate(pose->mPosition.x, pose->mPosition.y, pose->mPosition.z);
     transform.TransformPoints(mPointCount, mPoints, sizeof(COORD3), results, sizeof(COORD3));
+}
+
+// Orders sampled contacts so the earliest contact time is first.
+int CompareBatContactTimes(const void* left, const void* right)
+{
+    const BatContact* first = (const BatContact*)left;
+    const BatContact* second = (const BatContact*)right;
+    if (first->mTime < second->mTime)
+        return -1;
+    return first->mTime > second->mTime;
 }
 
 // Finds the next recorded pose, or the first slot if the next one is unavailable.

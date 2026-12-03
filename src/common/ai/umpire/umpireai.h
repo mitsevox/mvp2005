@@ -22,6 +22,7 @@ public:
     bool IsRulingStateFour();
     bool IsRulingStateTwo();
     void UseLiveBallRuling(cBallActor* ball);
+    void RuleDeadBall();
     void Unk801B9EC0();
     bool IsBallInFairTerritory(cBallActor* ball);
 
@@ -74,6 +75,8 @@ public:
 
     void Reset();
     void ResetForGame();
+    void UseLiveBallStateFour();
+    void StartWindup();
     void OnPitchBounce();
     void OnBatterStartsRunning();
     void OnCatcherMissedPitch();
@@ -97,11 +100,16 @@ public:
     void ResolveBaseOut(int base, cPlayer* fielder);
     void Unk801BCFA8(int base, cPlayer* fielder);
 
+    void UpdateBattedBallTracking();
+    void UpdateFieldUmpires();
+    void UpdateLivePlayTracking();
     void StopPlateUmpireTracking();
     void RecordBaseCall(cPlayer* player, int base);
     void RecordBaseArrival(cPlayer* player, int base);
 
 private:
+    void ClearTeamPitchFlags();
+
     struct BaseCall {
         cPlayer* mPlayer;
         int mCallCode;

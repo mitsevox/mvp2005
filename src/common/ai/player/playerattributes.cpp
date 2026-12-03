@@ -15,10 +15,39 @@ extern cSpline lbl_8068CD00;
 
 extern const float lbl_8061DC50;
 
+class cPlayerThrowRatingTuning;
+extern "C" cPlayerThrowRatingTuning* fn_8023CB2C(cPlayer* player);
+extern float lbl_8061D7D8[4];
+extern float lbl_8061D7E8[4];
+extern "C" void fn_801BA4AC(cUmpireAI* umpire);
+
 // Inverts the player's decision for the indexed situation.
 bool cPlayer::Unk8024E194(int index)
 {
     return !Unk8024E1B8(index);
+}
+
+// Reads the rating scale used by the throw meter.
+float cPlayer::GetThrowRatingScale()
+{
+    float rating = cPlayerRunnerWatch::mFloat60;
+    int band = GetThrowRatingBand(rating);
+    fn_8023CB2C(this);
+    float scale = lbl_8061D7E8[band];
+    return scale;
+}
+
+// Selects one of four scale bands from a normalized throw rating.
+int cPlayer::GetThrowRatingBand(float rating)
+{
+    float percent = rating * 100.0f;
+    for (int band = 0; band <= 2; ++band) {
+        fn_8023CB2C(this);
+        float threshold = lbl_8061D7D8[band];
+        if (!(percent >= threshold))
+            return band;
+    }
+    return 3;
 }
 
 cPlayerPartA0C::cPlayerPartA0C(cPlayer* player) : mPlayer(player)
@@ -141,6 +170,11 @@ void cThrowMeterTunables::Slot8()
 void ResetThrowErrorSpline()
 {
     lbl_8068CD00.Clear();
+}
+
+// Initializes the shared player injury settings record.
+cPlayerInjuryTuning::cPlayerInjuryTuning()
+{
 }
 
 cRunnerWatch::cRunnerWatch(cPlayer* player) : mPlayer(player)
@@ -365,4 +399,13 @@ void cPlayerRunnerWatch::SetUnk9C(int value)
         mInt9C = value;
         mFloatA0 = mOwner->mScene->mFrameCount * (1.0f / 60.0f);
     }
+}
+
+// Marks a fielding event on this watch and forwards it to its owner's umpire AI.
+void cPlayerRunnerWatch::NotifyFieldingEvent()
+{
+    cPlayer* player = mOwner;
+    mInt98 = 1;
+    if (player != 0)
+        fn_801BA4AC(player->mScene->mUnk700->mUmpireAI);
 }

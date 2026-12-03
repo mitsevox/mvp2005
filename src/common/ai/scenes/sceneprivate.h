@@ -28,6 +28,9 @@ public:
 private:
     void SetActive(int active);
     void StartQuickReplay(int controller);
+    void UpdateCameraControls(int controller);
+    void UpdateManualCameraPosition(int controller);
+    void StartCameraTransition();
 
     cScene* mScene;        // 0x00 owns this replay state
     COORD3 mPosition;      // 0x04 replay position
@@ -39,8 +42,8 @@ private:
     float mUnk24;          // 0x24 clock value in replay setup
     void* mCameraResource; // 0x28 loaded replay camera resource
     int mUnk2C;            // 0x2C still unresolved
-    int mUnk30;            // 0x30 signed word derived from two global values
-    int mUnk34;            // 0x34 still unresolved
+    int mCameraTransitionDeadline; // 0x30 timer tick when the transition expires
+    int mCameraTransitionPending;  // 0x34 remains set until the transition expires
     int mCamera;           // 0x38 selected replay-camera index
 };
 
@@ -48,6 +51,12 @@ private:
 inline float InterpolateSceneValue(float low, float weight, float high)
 {
     return low + weight * (high - low);
+}
+
+// Keep a scene value between the supplied endpoints.
+inline float ClampSceneValue(float low, float value, float high)
+{
+    return value > high ? high : value < low ? low : value;
 }
 
 #endif
