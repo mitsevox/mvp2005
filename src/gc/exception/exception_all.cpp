@@ -1,7 +1,9 @@
 #include "common/animation/animactor.h"
+#include "common/animation/animclientpool.h"
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "gc/exception/exceptionreport.h"
+#include "gc/exception/floatcolor.h"
 #include "realcore/realfile/syncfile.h"
 #include "realcore/realmem.h"
 #include <string.h>
@@ -190,19 +192,6 @@ int cExceptionHandler::FindAddressInRange(const char* first, const char* last)
     return found ? -1 : -2;
 }
 
-
-// In progress. This prefix holds the owner's three animation clients.
-class cAnimClientPool {
-public:
-    void Add(cAnimClient* client);
-    void Clear();
-    int Count() const;
-
-private:
-    char mPad00[8]; // The two words before the client slots are outside this prefix's operations.
-    cAnimClient* mClients[3];
-};
-
 // Stores an incoming client in the first available slot.
 void cAnimClientPool::Add(cAnimClient* client)
 {
@@ -293,18 +282,6 @@ void cRandomGenerator::SetSeed(unsigned int seed)
 
 extern const float lbl_805C58AC;
 extern const float lbl_805C58B0;
-
-// Stores red, green, blue and alpha as four float channels.
-class cFloatColor {
-public:
-    cFloatColor();
-
-private:
-    float mRed;
-    float mGreen;
-    float mBlue;
-    float mAlpha;
-};
 
 // Initializes the color to opaque black.
 cFloatColor::cFloatColor()

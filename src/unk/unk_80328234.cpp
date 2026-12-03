@@ -6,6 +6,7 @@
 #include "realcore/realmath.h"
 #include "realcore/realmem.h"
 #include "unk/animclientregistry.h"
+#include "unk/calendar.h"
 
 #include <stdlib.h>
 
@@ -543,12 +544,6 @@ extern "C" int LoadArchiveBuffer(const char* path, void** bytes, int* length)
     return 1;
 }
 
-// Compact record time, stored as two separate bytes.
-struct HoursAndMinutes {
-    unsigned char hours;
-    unsigned char minutes;
-};
-
 // Converts the record's hour and minute components to a count in minutes.
 extern "C" int HoursAndMinutesToMinutes(HoursAndMinutes time)
 {
@@ -577,22 +572,15 @@ extern "C" int GregorianWeekday(int month, int day, int year)
             31 * adjustedMonth / 12) % 7;
 }
 
-// A calendar date packed as a month byte, day byte and year halfword.
-struct PackedCalendarDate {
-    unsigned int packed;
-};
-
-extern "C" PackedCalendarDate fn_80329FA0(int ordinalDay);
-
 // Finds the first requested weekday on or after the starting day, within seven days.
 extern "C" int FindNextGregorianWeekday(int ordinalDay, int weekday)
 {
     for (int offset = 0; offset <= 6; ++offset) {
         int day = ordinalDay + offset;
         PackedCalendarDate date = fn_80329FA0(day);
-        int month = date.packed >> 24;
-        int dayOfMonth = (date.packed >> 16) & 0xff;
-        int year = date.packed & 0xffff;
+        int month = date.month;
+        int dayOfMonth = date.day;
+        int year = date.year;
         if (GregorianWeekday(month - 1, dayOfMonth, year) == weekday)
             return day;
     }
