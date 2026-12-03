@@ -186,13 +186,16 @@ void DynamicModel::SetModelMatrix(MATRIX4& matrix) {
 Model::VariableTable::iterator Model::VariableTable::find_first(const char* prefix) const {
     const Variable* variable = mVariables;
     iterator last = end();
-    while (variable != last.mVariable) {
-        if (strncmp(prefix, variable->mName, strlen(prefix)) == 0)
-            return iterator(variable);
-        ++variable;
-        last = end();
+    if (variable != last.mVariable) {
+        do {
+            const char* name = variable->mName;
+            if (strncmp(prefix, name, strlen(prefix)) == 0)
+                break;
+            ++variable;
+            last = end();
+        } while (variable != last.mVariable);
     }
-    return last;
+    return iterator(variable);
 }
 
 // Only variables with a mutable input flag can be replaced.

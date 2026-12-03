@@ -78,6 +78,7 @@ public:
     int GetSymbolCount() const;
     Symbol GetSymbol(int index) const;
     bool GetNextSymbol(const char* type, int& index, Symbol& result) const;
+    bool GetNextAddr(const char* type, int& index, void*& result) const;
     bool GetAddr(const char* type, const char* name, void*& result) const;
 
     static char* AddSymbol(const char* name, void* address);
