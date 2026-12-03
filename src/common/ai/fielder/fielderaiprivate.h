@@ -476,7 +476,7 @@ private:
     void AssignSelectedFielderWithSecondaryCoverageFallback(int base);
     void QueueAlternateBaseTask(int base, int taskMode, int taskOption);
     void AssignSelectedFielderToSecondaryBase(int base);
-    void AssignSelectedFielderToHome(int value);
+    void AssignSelectedFielderToFirstBase(int value);
     void EvaluateAdditionalFielderTask(int value);
 
     friend class cFielderAI;

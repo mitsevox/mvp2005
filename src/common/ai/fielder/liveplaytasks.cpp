@@ -357,8 +357,8 @@ void cFielderAIPrivate::AssignSelectedFielderWithSecondaryCoverageFallback(int b
         AssignSelectedFielderToSecondaryBase(base);
 }
 
-// Reserves home for the selected fielder before considering additional coverage.
-void cFielderAIPrivate::AssignSelectedFielderToHome(int value)
+// Assigns the selected fielder to first base before considering additional coverage.
+void cFielderAIPrivate::AssignSelectedFielderToFirstBase(int value)
 {
     mLivePlay->mBaseAssignmentsC0.mSlots[0] = mLivePlay->mTaskFielderSlot;
     EvaluateAdditionalFielderTask(value);
