@@ -8,6 +8,10 @@
 
 #include <string.h>
 
+extern const char lbl_805FE454[];
+extern const float lbl_805FE458;
+extern const float lbl_805FE45C;
+
 // Clears an allocated compact row without changing its key.
 void DatabaseTable1StorageIndex::ClearRow(unsigned int row)
 {

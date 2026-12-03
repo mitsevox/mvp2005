@@ -61,6 +61,8 @@ private:
 };
 
 extern "C" unsigned int HashScopedTableKey(const char* key, const char* scope);
+unsigned int HashTableKey(const char* text);
+extern const char* lbl_80619308;
 extern "C" float ReadNormalizedDatabaseField(cDatabaseIndex* index, int field, unsigned int row);
 extern "C" float NormalizeDatabaseFieldValue(cDatabaseIndex* index, int field, int value);
 
