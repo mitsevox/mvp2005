@@ -1,3 +1,4 @@
+#include "common/animation/animclientpool.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 #include "unk/unk_803249D4.h"
@@ -349,4 +350,13 @@ cPlayer* cTimelineSamples::GetCachedPlayer(unsigned int slot) const
         return mPlayerBySlot[slot];
     }
     return 0;
+}
+
+// Starts a scratch sample with an empty header and no continuation chunks.
+TimelineChunk* BeginTimelineSample()
+{
+    TimelineChunk* chunk = lbl_8061B8C0->GetSampleScratch();
+    chunk->mNextOffset = 0;
+    chunk->mTag = 0;
+    return chunk;
 }

@@ -51,6 +51,9 @@ struct TimelineChunk
     void SetSizeAndTerminate(int size);
 };
 
+// Starts the packed sample in the client pool scratch buffer.
+TimelineChunk* BeginTimelineSample();
+
 // In progress. The allocator and reset establish the arrays and counters; the native vtable has one destructor.
 class cTimelineSampleBuffer
 {
