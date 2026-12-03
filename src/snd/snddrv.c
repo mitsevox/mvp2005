@@ -8,15 +8,6 @@
 
 struct OSMutex;
 
-// In progress. View of the SDK AXVPB's voice context and current sample address.
-struct SNDDRVAXCURSOR {
-    unsigned char pad00[0x14]; // SDK-owned voice state before its callback context.
-    unsigned long userContext;
-    unsigned char pad18[0x19A]; // SDK-owned voice state before its current sample address.
-    unsigned short currentAddressHi;
-    unsigned short currentAddressLo;
-};
-
 struct MIXCREATEOPTS {
     int rate;
     void (*freeVoice)(int);
@@ -41,7 +32,6 @@ int OSDisableInterrupts(void);
 int OSRestoreInterrupts(int enabled);
 int MIX_getframe(int voice);
 void SNDSYS_linkmaincpumixer();
-void fn_803AE0E0(_AXVPB *voice);
 }
 
 extern OSMutex lbl_806AA030;
@@ -105,7 +95,7 @@ void SNDDRV_freeaxvoice(int voice, int freeMode) {
     SNDDRVAXVOICE *dsp = &lbl_8069E200.voices[voice];
     _AXVPB *ax = dsp->axvoice;
     CHANPUB *channel = &sndgs.chan[voice];
-    fn_803AE0E0(ax);
+    SNDDRV_DSPMixerReleaseChannel(ax);
     dsp->startAddress = ~0U;
     if (channel->status) {
         SNDVOICEI_free(voice);
@@ -254,6 +244,36 @@ int SNDPLATFORM_outputcaps() {
     sndgs.sso.set.voicesmaincpu = 8;
     sndgs.sso.set.arampooladdr = ARGetBaseAddress() + 256;
     sndgs.sso.set.arampoolsize = 0x800000 - sndgs.sso.set.arampooladdr;
+    return 0;
+}
+
+// Validates the requested GameCube playback settings before installing them.
+int SNDPLATFORM_outputset() {
+    SNDSYSSET requested = sndgs.sso.set;
+    if (sndgs.installed) {
+        sndgs.sso.set = sndgs.prevset;
+    }
+    requested.outputrate = 32000;
+    if (requested.outputchannels < sndgs.sso.cap.outputchannelsmin) {
+        requested.outputchannels = sndgs.sso.cap.outputchannelsmin;
+    }
+    if (requested.outputchannels > sndgs.sso.cap.outputchannelsmax) {
+        requested.outputchannels = sndgs.sso.cap.outputchannelsmax;
+    }
+    if (requested.voicesmaincpu > sndgs.sso.cap.voicesmaincpumax) {
+        requested.voicesmaincpu = sndgs.sso.cap.voicesmaincpumax;
+    }
+    if (requested.voicesdsp > sndgs.sso.cap.voicesdspmax) {
+        requested.voicesdsp = sndgs.sso.cap.voicesdspmax;
+    }
+    if (requested.maxstreams > 32) {
+        requested.maxstreams = 32;
+    }
+    if (sndgs.installed) {
+        return 0;
+    }
+    sndgs.voicestotal = requested.voicesmaincpu + requested.voicesdsp;
+    sndgs.sso.set = requested;
     return 0;
 }
 

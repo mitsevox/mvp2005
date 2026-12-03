@@ -109,8 +109,8 @@ void SNDPKTPLAYI_freeframes(int packetinstancehandle, int chan, int frames) {
         if (channel->pframesfunc) {
             SNDIPACKETCALLBACK *callback = &sndpps.spcb[sndpps.callbackindex];
             callback->type = 0;
-            callback->u.frames = frames;
             callback->chan = packetinstancehandle;
+            callback->u.frames = frames;
             ++sndpps.callbackindex;
         }
     }
