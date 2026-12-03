@@ -49,8 +49,8 @@ int cDatabaseIndex::FindIndexOrDefault(unsigned int key) const
 }
 
 extern "C" {
-unsigned int FindDatabaseKeyByValue(const DatabaseIndexedDescriptorView* table, int value, int payload);
-unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseIndexedDescriptorView* table, int value, int payload);
+unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
+unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
 float fn_8007189C(cDatabaseIndex* index, int field, unsigned int row);
 }
 
@@ -59,31 +59,31 @@ extern const char* lbl_80619308;
 // Finds the auxiliary key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyBySecondValue(int value) const
 {
-    return FindAuxiliaryDatabaseKeyByValue(&mAuxiliaryTable, value, 1);
+    return FindAuxiliaryDatabaseKeyByValue(mAuxiliaryTable.mState, value, 1);
 }
 
 // Finds the auxiliary key with the given first payload value, or zero.
 unsigned int cDatabaseTableManager::FindAuxiliaryKeyByFirstValue(int value) const
 {
-    return FindAuxiliaryDatabaseKeyByValue(&mAuxiliaryTable, value, 0);
+    return FindAuxiliaryDatabaseKeyByValue(mAuxiliaryTable.mState, value, 0);
 }
 
 // Finds the extended key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindExtendedKeyBySecondValue(int value) const
 {
-    return FindDatabaseKeyByValue(&mExtendedTable, value, 1);
+    return FindDatabaseKeyByValue(mExtendedTable.mState, value, 1);
 }
 
 // Finds the lookup key with the given first payload value, or zero.
 unsigned int cDatabaseTableManager::FindLookupKeyByFirstValue(int value) const
 {
-    return FindDatabaseKeyByValue(&mKeyLookupTable, value, 0);
+    return FindDatabaseKeyByValue(mKeyLookupTable.mState, value, 0);
 }
 
 // Finds the lookup key with the given second payload value, or zero.
 unsigned int cDatabaseTableManager::FindLookupKeyBySecondValue(int value) const
 {
-    return FindDatabaseKeyByValue(&mKeyLookupTable, value, 1);
+    return FindDatabaseKeyByValue(mKeyLookupTable.mState, value, 1);
 }
 
 // Reads a keyed float from an auxiliary group, with zero above the last group.
@@ -3943,19 +3943,19 @@ void DatabaseRow28Index::WriteInt(int field, unsigned int row, int value)
 }
 
 // Finds the first key whose selected payload equals the requested value.
-extern "C" unsigned int FindDatabaseKeyByValue(const DatabaseIndexedDescriptorView* table, int value, int payload)
+extern "C" unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payload)
 {
     int second;
     int first;
     const int* selected = &second;
-    unsigned int count = table->mState->GetCount();
+    unsigned int count = hash->GetCount();
     unsigned int key = 0;
     if (payload == 0)
         selected = &first;
     for (unsigned int i = 0; i < count; ++i) {
-        table->mState->GetValues(first, second, i);
+        hash->GetValues(first, second, i);
         if (*selected == value) {
-            key = table->mState->GetKeyAt(i);
+            key = hash->GetKeyAt(i);
             break;
         }
     }
@@ -3963,9 +3963,9 @@ extern "C" unsigned int FindDatabaseKeyByValue(const DatabaseIndexedDescriptorVi
 }
 
 // Searches the auxiliary index with the shared reverse lookup.
-extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(const DatabaseIndexedDescriptorView* table, int value, int payload)
+extern "C" unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash, int value, int payload)
 {
-    return FindDatabaseKeyByValue(table, value, payload);
+    return FindDatabaseKeyByValue(hash, value, payload);
 }
 
 extern cDatabaseTableManager* lbl_8061930C;
@@ -4548,32 +4548,166 @@ void DatabaseTable0SecondaryDescriptor::ReleaseStorage()
     }
 }
 
-// Releases the extended descriptor’s hash table and all of its owned indexes.
-extern "C" void ReleaseExtendedIndexes(cDatabaseTableManager::ExtendedDescriptor* descriptor)
+// Owns the loaded locale buffers for database text.
+class DatabaseLocaleResources {
+public:
+    DatabaseLocaleResources();
+    ~DatabaseLocaleResources();
+    void ReleaseSources(int releasePrimary, int releaseSecondary);
+
+private:
+    int mLocaleIndex;
+    void* mPrimarySource;
+    void* mSecondarySource;
+};
+
+extern DatabaseLocaleResources* lbl_8061977C;
+
+// Allocates the shared locale owner when it is first needed.
+void InitializeDatabaseLocaleResources()
 {
-    if (descriptor->mState) {
-        delete descriptor->mState;
-        descriptor->mState = 0;
+    if (!lbl_8061977C)
+        lbl_8061977C = new ((cMemHeap*)0) DatabaseLocaleResources;
+}
+
+// Releases the shared locale owner.
+void ShutdownDatabaseLocaleResources()
+{
+    if (lbl_8061977C) {
+        delete lbl_8061977C;
+        lbl_8061977C = 0;
     }
-    if (descriptor->mIndex) {
-        delete descriptor->mIndex;
-        descriptor->mIndex = 0;
+}
+
+// Starts with the default locale index and empty buffers.
+DatabaseLocaleResources::DatabaseLocaleResources()
+    : mLocaleIndex(0), mPrimarySource(0), mSecondarySource(0)
+{
+}
+
+// Releases both locale buffers.
+DatabaseLocaleResources::~DatabaseLocaleResources()
+{
+    ReleaseSources(1, 1);
+}
+
+// Releases the selected buffers independently.
+void DatabaseLocaleResources::ReleaseSources(int releasePrimary, int releaseSecondary)
+{
+    if (mPrimarySource && releasePrimary) {
+        MEM_free(mPrimarySource);
+        mPrimarySource = 0;
+    }
+    if (mSecondarySource && releaseSecondary) {
+        MEM_free(mSecondarySource);
+        mSecondarySource = 0;
+    }
+}
+
+// Starts each owned index empty.
+cDatabaseTableManager::ExtendedDescriptor::ExtendedDescriptor() : mIndex(0), mTailIndex(0)
+{
+    for (int i = 0; i < 2; ++i) {
+        mGroups[i].mIndex = 0;
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j] = 0;
+    }
+}
+
+// Releases the descriptor's stored indexes.
+cDatabaseTableManager::ExtendedDescriptor::~ExtendedDescriptor()
+{
+    ReleaseStorage();
+}
+
+// Clears each index's row for the key, using that index's fallback for a miss.
+void cDatabaseTableManager::ExtendedDescriptor::ClearRow(unsigned int key)
+{
+    if (mIndex)
+        mIndex->ClearRow(mIndex->FindIndexOrDefault(key));
+    for (int i = 0; i < 2; ++i) {
+        if (mGroups[i].mIndex)
+            mGroups[i].mIndex->ClearRow(mGroups[i].mIndex->FindIndexOrDefault(key));
+        for (int j = 0; j < 2; ++j) {
+            if (mGroups[i].mSubindexes[j])
+                mGroups[i].mSubindexes[j]->ClearRow(mGroups[i].mSubindexes[j]->FindIndexOrDefault(key));
+        }
+    }
+    mTailIndex->ClearRow(mTailIndex->FindIndexOrDefault(key));
+}
+
+// Clears the shared row from all indexes before removing its key.
+int cDatabaseTableManager::ExtendedDescriptor::EraseRow(unsigned int key)
+{
+    int row = mIndex->FindIndex(key);
+    int removed;
+    if (row != -1) {
+        mIndex->ClearRow(row);
+        for (int i = 0; i < 2; ++i) {
+            mGroups[i].mIndex->ClearRow(row);
+            for (int j = 0; j < 2; ++j)
+                mGroups[i].mSubindexes[j]->ClearRow(row);
+        }
+        mTailIndex->ClearRow(row);
+        mState->RemoveAt(row);
+        removed = 1;
+    } else {
+        removed = 0;
+    }
+    return removed;
+}
+
+// Clears the secondary group while keeping the primary group intact.
+void cDatabaseTableManager::ExtendedDescriptor::ClearSecondaryRows()
+{
+    for (int i = 1; i < 2; ++i) {
+        mGroups[i].mIndex->ClearRows();
+        mGroups[i].mSubindexes[1]->ClearRows();
+        mGroups[i].mSubindexes[0]->ClearRows();
+    }
+}
+
+// Transfers the hash and each index in descriptor order through the shared cursor.
+void cDatabaseTableManager::ExtendedDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+    for (int i = 0; i < 2; ++i) {
+        mGroups[i].mIndex->Transfer(cursor, transfer);
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j]->Transfer(cursor, transfer);
+    }
+    mTailIndex->Transfer(cursor, transfer);
+}
+
+// Releases the extended descriptor’s hash table and all of its owned indexes.
+void cDatabaseTableManager::ExtendedDescriptor::ReleaseStorage()
+{
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
     }
     for (int i = 0; i < 2; ++i) {
-        if (descriptor->mGroups[i].mIndex) {
-            delete descriptor->mGroups[i].mIndex;
-            descriptor->mGroups[i].mIndex = 0;
+        if (mGroups[i].mIndex) {
+            delete mGroups[i].mIndex;
+            mGroups[i].mIndex = 0;
         }
         for (int j = 0; j < 2; ++j) {
-            if (descriptor->mGroups[i].mSubindexes[j]) {
-                delete descriptor->mGroups[i].mSubindexes[j];
-                descriptor->mGroups[i].mSubindexes[j] = 0;
+            if (mGroups[i].mSubindexes[j]) {
+                delete mGroups[i].mSubindexes[j];
+                mGroups[i].mSubindexes[j] = 0;
             }
         }
     }
-    if (descriptor->mTailIndex) {
-        delete descriptor->mTailIndex;
-        descriptor->mTailIndex = 0;
+    if (mTailIndex) {
+        delete mTailIndex;
+        mTailIndex = 0;
     }
 }
 
@@ -6935,6 +7069,13 @@ int DatabaseAuxiliaryTailRow16Index::GetFieldMinimum(int field)
     return value;
 }
 
+// Transfers the fixed backing rows after the common index state.
+void DatabaseAuxiliaryTailRow16Index::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cDatabaseIndex::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mRows, 3250 * sizeof(Row));
+}
+
 // Checksums the native index object without following the row pointer.
 unsigned int DatabaseAuxiliaryTailRow16Index::CalculateChecksum() const
 {
@@ -7062,115 +7203,371 @@ extern "C" void fn_8052FB70(DatabasePayloadStore* store);
 extern "C" void fn_8053BE58(DatabaseIndexedRowStore* store);
 extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 
-// Clears backing rows before resetting the descriptor's active key range.
-extern "C" void ClearPayloadRows(DatabasePayloadDescriptorView* descriptor)
+// Initializes the owned pointers before storage is created.
+DatabasePayloadDescriptor::DatabasePayloadDescriptor()
 {
-    if (descriptor->mIndex)
-        descriptor->mIndex->ClearRows();
-    if (descriptor->mSecondaryIndex)
-        descriptor->mSecondaryIndex->ClearRows();
-    if (descriptor->mPayloadStore)
-        fn_8052FB70(descriptor->mPayloadStore);
-    descriptor->mState->ResetCount();
+    mIndex = 0;
+    mSecondaryIndex = 0;
+    mPayloadStore = 0;
+}
+
+// Releases the row stores and indexes before destroying the descriptor.
+DatabasePayloadDescriptor::~DatabasePayloadDescriptor()
+{
+    ReleaseStorage();
+}
+
+// Releases each allocated payload store and clears its pointer.
+void DatabasePayloadDescriptor::ReleaseStorage()
+{
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
+    if (mSecondaryIndex) {
+        delete mSecondaryIndex;
+        mSecondaryIndex = 0;
+    }
+    if (mPayloadStore) {
+        delete mPayloadStore;
+        mPayloadStore = 0;
+    }
+}
+
+// This descriptor leaves individual rows in place when cleared through this slot.
+void DatabasePayloadDescriptor::ClearRow(unsigned int)
+{
+}
+
+// Clears backing rows before resetting the descriptor's active key range.
+void DatabasePayloadDescriptor::ClearRows()
+{
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mSecondaryIndex)
+        mSecondaryIndex->ClearRows();
+    if (mPayloadStore)
+        fn_8052FB70(mPayloadStore);
+    mState->ResetCount();
 }
 
 // Erases a found row from both indexes and removes its key.
-extern "C" int ErasePayloadRow(DatabasePayloadDescriptorView* descriptor, unsigned int key)
+int DatabasePayloadDescriptor::EraseRow(unsigned int key)
 {
-    int row = descriptor->mIndex->FindIndex(key);
+    int row = mIndex->FindIndex(key);
     int removed;
     if (row == -1) {
         removed = 0;
     } else {
-        descriptor->mIndex->ClearRow(row);
-        descriptor->mSecondaryIndex->ClearRow(row);
-        descriptor->mState->RemoveAt(row);
+        mIndex->ClearRow(row);
+        mSecondaryIndex->ClearRow(row);
+        mState->RemoveAt(row);
         removed = 1;
     }
     return removed;
 }
 
-// Clears the parallel lookup rows before resetting the active key range.
-extern "C" void ClearLookupRows(DatabaseLookupDescriptorView* descriptor)
+// Transfers the hash, both indexes and payload rows.
+void DatabasePayloadDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
-    if (descriptor->mIndex)
-        descriptor->mIndex->ClearRows();
-    if (descriptor->mIndexedRows)
-        fn_8053BE58(descriptor->mIndexedRows);
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+    mSecondaryIndex->Transfer(cursor, transfer);
+    mPayloadStore->Transfer(cursor, transfer);
+}
+
+// Initializes the owned pointers before storage is created.
+DatabaseLookupDescriptor::DatabaseLookupDescriptor()
+{
+    mIndex = 0;
+    mIndexedRows = 0;
+    mTailIndex = 0;
     for (int i = 0; i < 2; ++i)
-        descriptor->mPairIndexes[i]->ClearRows();
-    if (descriptor->mTailIndex)
-        descriptor->mTailIndex->ClearRows();
-    descriptor->mState->ResetCount();
+        mPairIndexes[i] = 0;
+}
+
+// Releases the row stores and indexes before destroying the descriptor.
+DatabaseLookupDescriptor::~DatabaseLookupDescriptor()
+{
+    ReleaseStorage();
+}
+
+// This descriptor leaves individual rows in place when cleared through this slot.
+void DatabaseLookupDescriptor::ClearRow(unsigned int)
+{
+}
+
+// Releases the indexed store and all of its backing indexes.
+void DatabaseLookupDescriptor::ReleaseStorage()
+{
+    if (mState) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex) {
+        delete mIndex;
+        mIndex = 0;
+    }
+    if (mIndexedRows) {
+        delete mIndexedRows;
+        mIndexedRows = 0;
+    }
+    for (int i = 0; i < 2; ++i) {
+        if (mPairIndexes[i]) {
+            delete mPairIndexes[i];
+            mPairIndexes[i] = 0;
+        }
+    }
+    if (mTailIndex) {
+        delete mTailIndex;
+        mTailIndex = 0;
+    }
+}
+
+// Clears the parallel lookup rows before resetting the active key range.
+void DatabaseLookupDescriptor::ClearRows()
+{
+    if (mIndex)
+        mIndex->ClearRows();
+    if (mIndexedRows)
+        fn_8053BE58(mIndexedRows);
+    for (int i = 0; i < 2; ++i)
+        mPairIndexes[i]->ClearRows();
+    if (mTailIndex)
+        mTailIndex->ClearRows();
+    mState->ResetCount();
+}
+
+// Transfers the lookup stores, passing the second paired index before the first.
+void DatabaseLookupDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+    mIndexedRows->Transfer(cursor, transfer);
+    mPairIndexes[1]->Transfer(cursor, transfer);
+    mPairIndexes[0]->Transfer(cursor, transfer);
+    mTailIndex->Transfer(cursor, transfer);
 }
 
 // Clears the second paired index without changing the other lookup stores.
-extern "C" void ClearSecondaryLookupRows(DatabaseLookupDescriptorView* descriptor)
+void DatabaseLookupDescriptor::ClearSecondaryRows()
 {
-    descriptor->mPairIndexes[1]->ClearRows();
+    mPairIndexes[1]->ClearRows();
+}
+
+// Starts with every auxiliary index pointer empty.
+DatabaseAuxiliaryDescriptor::DatabaseAuxiliaryDescriptor()
+{
+    unsigned int i;
+    mTailIndex = mIndex = 0;
+    for (i = 0; i < 2; ++i)
+        mSecondaryIndexes[i] = 0;
+    for (i = 0; i < 2; ++i) {
+        mGroups[i].mIndex = 0;
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j] = 0;
+    }
+    for (int k = 0; k < 5; ++k)
+        mSlots[k] = 0;
+}
+
+// Releases the auxiliary indexes before the descriptor base is destroyed.
+DatabaseAuxiliaryDescriptor::~DatabaseAuxiliaryDescriptor()
+{
+    ReleaseStorage();
 }
 
 // Clears the grouped auxiliary rows and resets the active key range.
-extern "C" void ClearAuxiliaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
+void DatabaseAuxiliaryDescriptor::ClearRows()
 {
     for (int i = 0; i < 2; ++i) {
-        descriptor->mGroups[i].mIndex->ClearRows();
+        mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j)
-            descriptor->mGroups[i].mSubindexes[j]->ClearRows();
+            mGroups[i].mSubindexes[j]->ClearRows();
     }
     for (int i = 0; i < 5; ++i)
-        descriptor->mSlots[i]->ClearRows();
-    descriptor->mTailIndex->ClearRows();
-    descriptor->mState->ResetCount();
+        mSlots[i]->ClearRows();
+    mTailIndex->ClearRows();
+    mState->ResetCount();
+}
+
+// Clears the key in each group, slot and tail index using its own fallback.
+void DatabaseAuxiliaryDescriptor::ClearRow(unsigned int key)
+{
+    for (int i = 0; i < 2; ++i) {
+        mGroups[i].mIndex->ClearRow(mGroups[i].mIndex->FindIndexOrDefault(key));
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j]->ClearRow(mGroups[i].mSubindexes[j]->FindIndexOrDefault(key));
+    }
+    for (int i = 0; i < 5; ++i)
+        mSlots[i]->ClearRow(mSlots[i]->FindIndexOrDefault(key));
+    mTailIndex->ClearRow(mTailIndex->FindIndexOrDefault(key));
 }
 
 // Clears the secondary groups and slots while preserving the primary rows and keys.
-extern "C" void ClearAuxiliarySecondaryRows(DatabaseAuxiliaryDescriptorView* descriptor)
+void DatabaseAuxiliaryDescriptor::ClearSecondaryRows()
 {
     for (int i = 1; i < 2; ++i) {
-        descriptor->mGroups[i].mIndex->ClearRows();
+        mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j)
-            descriptor->mGroups[i].mSubindexes[j]->ClearRows();
+            mGroups[i].mSubindexes[j]->ClearRows();
     }
     for (int i = 1; i < 5; ++i)
-        descriptor->mSlots[i]->ClearRows();
+        mSlots[i]->ClearRows();
+}
+
+extern const char lbl_805B57A8[];
+extern const char lbl_805B57B4[];
+extern const char lbl_805B57C4[];
+extern const char lbl_805B57D4[];
+extern const char lbl_805B57E0[];
+extern const char lbl_805B57F0[];
+extern const char lbl_805B5800[];
+extern const char lbl_805B580C[];
+extern const char lbl_805B581C[];
+
+// Allocates each missing auxiliary store at the shared row capacity.
+void DatabaseAuxiliaryDescriptor::CreateStorage()
+{
+    const unsigned int rowCapacity = 0xCB2;
+    if (!mState)
+        mState = new ((cMemHeap*)0) cHashTable(rowCapacity, 0, 0, lbl_805B5748, 2573);
+    if (!mIndex)
+        mIndex = new ((cMemHeap*)0) DatabaseExtendedMainRowIndex(lbl_805B57A8, mState, rowCapacity);
+    if (!mSecondaryIndexes[0])
+        mSecondaryIndexes[0] = new ((cMemHeap*)0) DatabaseExtendedSideRowIndex(lbl_805B57B4, mState, rowCapacity);
+    if (!mSecondaryIndexes[1])
+        mSecondaryIndexes[1] = new ((cMemHeap*)0) DatabaseExtendedSideRowIndex(lbl_805B57C4, mState, rowCapacity);
+    if (!mGroups[0].mIndex)
+        mGroups[0].mIndex = new ((cMemHeap*)0) DatabaseExtendedByteRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[1].mIndex)
+        mGroups[1].mIndex = new ((cMemHeap*)0) DatabaseExtendedByteRowIndex(lbl_805B57D4, mState, rowCapacity);
+    if (!mGroups[0].mSubindexes[0])
+        mGroups[0].mSubindexes[0] = new ((cMemHeap*)0) DatabaseExtendedRow12Index(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[0].mSubindexes[1])
+        mGroups[0].mSubindexes[1] = new ((cMemHeap*)0) DatabaseExtendedRow12Index(lbl_805B2CB0, mState, rowCapacity);
+    if (!mGroups[1].mSubindexes[0])
+        mGroups[1].mSubindexes[0] = new ((cMemHeap*)0) DatabaseExtendedRow12Index(lbl_805B57E0, mState, rowCapacity);
+    if (!mGroups[1].mSubindexes[1])
+        mGroups[1].mSubindexes[1] = new ((cMemHeap*)0) DatabaseExtendedRow12Index(lbl_805B57F0, mState, rowCapacity);
+    if (!mSlots[0])
+        mSlots[0] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B2CB0, mState, rowCapacity);
+    if (!mSlots[1])
+        mSlots[1] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B5800, mState, rowCapacity);
+    if (!mSlots[2])
+        mSlots[2] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B580C, mState, rowCapacity);
+    if (!mSlots[3])
+        mSlots[3] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B580C, mState, rowCapacity);
+    if (!mSlots[4])
+        mSlots[4] = new ((cMemHeap*)0) DatabaseExtendedPackedRowIndex(lbl_805B580C, mState, rowCapacity);
+    if (!mTailIndex)
+        mTailIndex = new ((cMemHeap*)0) DatabaseAuxiliaryTailRow16Index(lbl_805B581C, mState, rowCapacity);
+}
+
+// Releases each allocated auxiliary store and clears its owning pointer.
+void DatabaseAuxiliaryDescriptor::ReleaseStorage()
+{
+    unsigned int secondary = 0;
+    if (mState != 0) {
+        delete mState;
+        mState = 0;
+    }
+    if (mIndex != 0) {
+        delete mIndex;
+        mIndex = 0;
+    }
+    for (; secondary < 2; ++secondary) {
+        if (mSecondaryIndexes[secondary]) {
+            delete mSecondaryIndexes[secondary];
+            mSecondaryIndexes[secondary] = 0;
+        }
+    }
+    for (unsigned int group = 0; group < 2; ++group) {
+        if (mGroups[group].mIndex) {
+            delete mGroups[group].mIndex;
+            mGroups[group].mIndex = 0;
+        }
+        for (int companion = 0; companion < 2; ++companion) {
+            if (mGroups[group].mSubindexes[companion]) {
+                delete mGroups[group].mSubindexes[companion];
+                mGroups[group].mSubindexes[companion] = 0;
+            }
+        }
+    }
+    for (unsigned int slot = 0; slot < 5; ++slot) {
+        if (mSlots[slot]) {
+            delete mSlots[slot];
+            mSlots[slot] = 0;
+        }
+    }
+    if (mTailIndex) {
+        delete mTailIndex;
+        mTailIndex = 0;
+    }
+}
+
+// Transfers the associated stores in their original buffer order.
+void DatabaseAuxiliaryDescriptor::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 0 && !transfer.GetSkipCopy())
+        ClearRows();
+    mState->Transfer(cursor, transfer);
+    mIndex->Transfer(cursor, transfer);
+    for (int i = 0; i < 2; ++i)
+        mSecondaryIndexes[i]->Transfer(cursor, transfer);
+    for (int i = 0; i < 2; ++i) {
+        mGroups[i].mIndex->Transfer(cursor, transfer);
+        for (int j = 0; j < 2; ++j)
+            mGroups[i].mSubindexes[j]->Transfer(cursor, transfer);
+    }
+    for (int i = 0; i < 5; ++i)
+        mSlots[i]->Transfer(cursor, transfer);
+    mTailIndex->Transfer(cursor, transfer);
 }
 
 // Clears the extended rows while keeping the allocated indexes.
-extern "C" void ClearExtendedRows(cDatabaseTableManager::ExtendedDescriptor* descriptor)
+void cDatabaseTableManager::ExtendedDescriptor::ClearRows()
 {
-    if (descriptor->mIndex)
-        descriptor->mIndex->ClearRows();
+    if (mIndex)
+        mIndex->ClearRows();
     for (int i = 0; i < 2; ++i) {
-        if (descriptor->mGroups[i].mIndex)
-            descriptor->mGroups[i].mIndex->ClearRows();
+        if (mGroups[i].mIndex)
+            mGroups[i].mIndex->ClearRows();
         for (int j = 0; j < 2; ++j) {
-            if (descriptor->mGroups[i].mSubindexes[j])
-                descriptor->mGroups[i].mSubindexes[j]->ClearRows();
+            if (mGroups[i].mSubindexes[j])
+                mGroups[i].mSubindexes[j]->ClearRows();
         }
     }
-    descriptor->mTailIndex->ClearRows();
-    descriptor->mState->ResetCount();
+    mTailIndex->ClearRows();
+    mState->ResetCount();
 }
 
 // Clears a found row in every backing index before removing its key.
-extern "C" int EraseAuxiliaryRow(DatabaseAuxiliaryDescriptorView* descriptor, unsigned int key)
+int DatabaseAuxiliaryDescriptor::EraseRow(unsigned int key)
 {
-    int row = descriptor->mIndex->FindIndex(key);
+    int row = mIndex->FindIndex(key);
     int removed;
     if (row != -1) {
-        descriptor->mIndex->ClearRow(row);
+        mIndex->ClearRow(row);
         for (int i = 0; i < 2; ++i)
-            descriptor->mSecondaryIndexes[i]->ClearRow(row);
+            mSecondaryIndexes[i]->ClearRow(row);
         for (int i = 0; i < 2; ++i) {
-            descriptor->mGroups[i].mIndex->ClearRow(row);
+            mGroups[i].mIndex->ClearRow(row);
             for (int j = 0; j < 2; ++j)
-                descriptor->mGroups[i].mSubindexes[j]->ClearRow(row);
+                mGroups[i].mSubindexes[j]->ClearRow(row);
         }
         for (int i = 0; i < 5; ++i)
-            descriptor->mSlots[i]->ClearRow(row);
-        descriptor->mTailIndex->ClearRow(row);
-        descriptor->mState->RemoveAt(row);
+            mSlots[i]->ClearRow(row);
+        mTailIndex->ClearRow(row);
+        mState->RemoveAt(row);
         removed = 1;
     } else {
         removed = 0;
@@ -7179,17 +7576,17 @@ extern "C" int EraseAuxiliaryRow(DatabaseAuxiliaryDescriptorView* descriptor, un
 }
 
 // Clears a matched lookup row and its indexed record, then removes its key.
-extern "C" int EraseLookupRow(DatabaseLookupDescriptorView* descriptor, unsigned int key)
+int DatabaseLookupDescriptor::EraseRow(unsigned int key)
 {
-    int row = descriptor->mIndex->FindIndex(key);
+    int row = mIndex->FindIndex(key);
     int removed;
     if (row != -1) {
-        descriptor->mIndex->ClearRow(row);
+        mIndex->ClearRow(row);
         for (int i = 0; i < 2; ++i)
-            descriptor->mPairIndexes[i]->ClearRow(row);
-        fn_8053B548(descriptor->mIndexedRows->mRows + row, 0);
-        descriptor->mTailIndex->ClearRow(row);
-        descriptor->mState->RemoveAt(row);
+            mPairIndexes[i]->ClearRow(row);
+        fn_8053B548(mIndexedRows->mRows + row, 0);
+        mTailIndex->ClearRow(row);
+        mState->RemoveAt(row);
         removed = 1;
     } else {
         removed = 0;
