@@ -109,7 +109,8 @@ struct BaseTaskRecord14 {
     int mUnkC;                  // 0x0C cleared on reset
 };
 
-// Four slot-indexed player assignments. In progress: original type name is unknown.
+// The four slot-indexed words at the start of a retail base assignment record.
+// In progress: the type name is unknown. The retail vtable at +0x10 is reserved by the owner.
 struct BaseFielderAssignments {
     void Clear(int base);
     void Reset();

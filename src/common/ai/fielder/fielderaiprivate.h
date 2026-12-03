@@ -236,7 +236,8 @@ struct FielderAssignmentState {
 };
 
 // Part of the live-play runner selection state. In progress: only the records that hold the
-// eligible players are modeled. The original type name and full extent are unknown.
+// eligible players are modeled. The retail vtable at +0x364 is reserved by cLivePlayAI.
+// The original type name and full extent are unknown.
 struct FielderRunnerSelection {
     BaseTaskRecord2C* GetRunner(int slot) {
         if (slot < 9 || slot > 12)
@@ -310,10 +311,10 @@ public:
     int mSelectedFielderSlot;     // 0x0A4 -1 when none is selected
     float mUnkA8;                 // 0x0A8 selected fielder time read by a catch goal
     char mPadAC[0xC0 - 0xAC];     // 0x0AC prediction position and unresolved surrounding state
-    BaseFielderAssignments mBaseAssignmentsC0; // 0x0C0 fielder slots indexed by base
-    char mPadD0[0xD4 - 0xD0];    // 0x0D0 word between the two assignment lists is unmodeled
-    BaseFielderAssignments mBaseAssignmentsD4; // 0x0D4 the assignment list cleared on reassignment
-    char mPadE4[0x1B8 - 0xE4];    // 0x0E4 other live-play state is unmodeled
+    BaseFielderAssignments mBaseAssignmentsC0; // 0x0C0 four-word prefix indexed by base
+    char mPadD0[0xD4 - 0xD0];    // 0x0D0 retail vtable slot completing the first assignment record
+    BaseFielderAssignments mBaseAssignmentsD4; // 0x0D4 four-word prefix cleared on reassignment
+    char mPadE4[0x1B8 - 0xE4];    // 0x0E4 second record's retail vtable slot, then unknown state
     int mTrackedFielderSlot;      // 0x1B8 -1 when unassigned
     int mAlternateFielderSlot;    // 0x1BC -1 when unassigned
     int mUnk1C0;                  // 0x1C0 word recorded with the alternate slot
@@ -323,7 +324,7 @@ public:
     int mUnk1D0;                  // 0x1D0 word recorded with the third slot
     char mPad1D4[0x2B4 - 0x1D4]; // 0x1D4 other state before runner selection is unmodeled
     FielderRunnerSelection mRunnerSelection; // 0x2B4 runner selection through the four records
-    char mPad618[0x6B8 - 0x618];  // 0x618 state before the position records is unmodeled
+    char mPad618[0x6B8 - 0x618];  // 0x618 runner subsection's retail vtable, then unknown state
     FielderPositionRecord mPositions[9];  // 0x6B8 indexed by defensive slot
     FielderAssignmentState mAssignments[9]; // 0x9F4 indexed by defensive slot
     char mPadA84[0xC78 - 0xA84]; // 0xA84 state before the predicted event time is unmodeled
