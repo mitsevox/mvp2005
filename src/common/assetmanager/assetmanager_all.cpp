@@ -1,5 +1,6 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
+#include "common/ai/player/player.h"
 #include "eagl/model.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realcodec/refpack.h"
@@ -1179,6 +1180,7 @@ void cPackedAssetBuffer::Release()
 }
 
 extern const char lbl_805DFC34[];
+extern const char lbl_805E15E0[];
 extern const char lbl_805E15E8[];
 extern const char lbl_805E1918[];
 extern const AssetTextureColor lbl_805E2256[158];
@@ -1236,6 +1238,26 @@ void FormatPackedTextureName(char* name, const AssetTextureKey* key)
         series = adjustment + (series - 900);
     }
     sprintf(name, lbl_805E1918, key->mCategory ? 'c' : 'g', series);
+}
+
+// Keeps the selected model's face slot synchronized with the cached texture.
+void cPlayerChoice628::SetFaceTexture(SHAPE* face)
+{
+    if (face != mFace) {
+        EAGL::Model* model = mSelected->mModel;
+        if (model)
+            model->SetTexture(lbl_805E15E0, face);
+        mFace = face;
+    }
+}
+
+// Selects the alternate variant or restores the default variant.
+void cPlayerChoice628::SelectModelVariant(int alternate)
+{
+    if (alternate)
+        mSelected = &mVariants[2];
+    else
+        mSelected = &mVariants[1];
 }
 
 extern signed char lbl_806EF9C7, lbl_806EF9C8, lbl_806EF9CD, lbl_806EF9DD;

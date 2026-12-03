@@ -622,13 +622,29 @@ public:
     virtual cPlayer* GetPlayer() = 0;
 };
 
-// A slot's animation selection. In progress: its priority, reference count and points are known.
+namespace EAGL { class Model; }
+struct SHAPE;
+
+// In progress. A slot's animation selection retains three model variants and a face texture.
 struct cPlayerChoice628 {
-    char mPad0[0x460];       // 0x000 layout unknown
+    void SetFaceTexture(SHAPE* face);
+    void SelectModelVariant(int alternate);
+
+    // In progress. The selected variant supplies the model for face texture binding.
+    struct ModelVariant {
+        EAGL::Model* mModel;
+        char mPad04[0x164]; // Unmodeled model state after the model pointer.
+    };
+
+    ModelVariant mVariants[3];
+    ModelVariant* mSelected;
+    char mPad43C[0x24];    // Unmodeled state before the selection priority.
     int mPriority;          // 0x460 the lower value wins between occupied slots
     char mPad464[0x8];      // 0x464 layout unknown
     int mRefCount;          // 0x46C count of occupied slots sharing the record
     COORD3 mPoints[4];      // 0x470 the chooser can ask for any of the four points
+    char mPad4A0[0x10];    // Unmodeled state before the cached face texture.
+    SHAPE* mFace;
 };
 
 // The record at +0x5F4 of the player, cleared by Init. In progress: its use is unknown.
