@@ -200,6 +200,7 @@ struct AssetTextureCacheRecord {
 // In progress. The binding calls and flag readers establish the observed prefix.
 class cAssetTextureCache {
 public:
+    virtual ~cAssetTextureCache();
     void ReleaseCacheRecords();
     void AllocateCacheRecords(int count);
     void ClearRecordKeys();
@@ -231,7 +232,7 @@ private:
     SHAPEFILE* mTextureArchive;
     AssetTextureCacheRecord* mRecords;
     int mRecordCount;
-    char mUnknown254[0x38]; // Remaining native cache storage through +0x28C.
+    char mUnknown254[0x34]; // Unmodeled storage before the virtual table pointer.
 };
 
 // In progress. The record walk and release establish its stride and two pointers.
