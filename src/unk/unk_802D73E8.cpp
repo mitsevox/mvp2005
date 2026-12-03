@@ -354,6 +354,71 @@ void cPadInput::LoadRecording(const char* path) {
     mRecord.ReadFile(path);
 }
 
+// Updates the record, then samples each control's edges and repeat pulses.
+void cPadInput::UpdateSamples() {
+    mRecord.Update(++mSampleFrame);
+    int edgeHold = mEdgeHoldFrames;
+    for (int axis = GetAxisCount() - 1; axis >= 0; --axis) {
+        if (mSampleState[axis].mStateAge < edgeHold) {
+            ++mSampleState[axis].mStateAge;
+        } else {
+            int held = GetAxis(axis) > 0.0f;
+            if (held == mSampleState[axis].mHeld) {
+                mSampleState[axis].mPressed = 0;
+                mSampleState[axis].mReleased = 0;
+            } else {
+                mSampleState[axis].mHeld = held;
+                if (held) {
+                    mSampleState[axis].mPressed = 1;
+                    mSampleState[axis].mReleased = 0;
+                } else {
+                    mSampleState[axis].mPressed = 0;
+                    mSampleState[axis].mReleased = 1;
+                }
+                mSampleState[axis].mStateAge = 0;
+            }
+        }
+
+        if (mSampleState[axis].mHeld) {
+            if (!mSampleState[axis].mRepeatTimer) {
+                mSampleState[axis].mRepeat = 1;
+                mSampleState[axis].mRepeatTimer = mFirstRepeatDelay;
+            } else if (--mSampleState[axis].mRepeatTimer <= 0) {
+                mSampleState[axis].mRepeat = 1;
+                mSampleState[axis].mRepeatTimer = mRepeatInterval;
+            } else {
+                mSampleState[axis].mRepeat = 0;
+            }
+            if (!mSampleState[axis].mAcceleratedTimer) {
+                mSampleState[axis].mAcceleratedRepeat = 1;
+                mSampleState[axis].mAcceleratedTimer = mFirstRepeatDelay;
+                mSampleState[axis].mRepeatCount = 1;
+            } else if (--mSampleState[axis].mAcceleratedTimer <= 0) {
+                mSampleState[axis].mAcceleratedRepeat = 1;
+                ++mSampleState[axis].mRepeatCount;
+                mSampleState[axis].mAcceleratedTimer =
+                    mSampleState[axis].mRepeatCount >= mAccelerateAfterCount
+                        ? mFastRepeatInterval
+                        : mRepeatInterval;
+            } else {
+                mSampleState[axis].mAcceleratedRepeat = 0;
+            }
+        } else {
+            mSampleState[axis].mRepeat = 0;
+            mSampleState[axis].mRepeatTimer = 0;
+            mSampleState[axis].mAcceleratedRepeat = 0;
+            mSampleState[axis].mAcceleratedTimer = 0;
+            mSampleState[axis].mRepeatCount = 0;
+        }
+        if (mSampleState[axis].mRepeat && mSampleState[axis].mRepeatTimer <= edgeHold) {
+            mSampleState[axis].mRepeatTimer = edgeHold + 1;
+        }
+        if (mSampleState[axis].mAcceleratedRepeat && mSampleState[axis].mAcceleratedTimer <= edgeHold) {
+            mSampleState[axis].mAcceleratedTimer = edgeHold + 1;
+        }
+    }
+}
+
 // Advance the sample clock without delivering a new edge or repeat.
 void cPadInput::AdvanceWithoutInput() {
     mUnk10B8 = -1;
@@ -372,6 +437,13 @@ void cPadInput::ResetSamples() {
     MEM_fill(mSampleState, 0, sizeof(mSampleState));
     mSampleFrame = 0;
     mUnk1554 = 0;
+}
+
+extern unsigned int lbl_806EFA04;
+
+// Returns the raw word read by the pad backend query.
+unsigned int ReadPadBackendWord() {
+    return lbl_806EFA04;
 }
 
 // A recorder has no pad or capture storage until it is bound and started.
@@ -513,6 +585,13 @@ bool IsPadAngleWithinEighthTurn(float from, float to)
 {
     float difference = WrapPadAngleDifference(to, from);
     return fabsf(difference) < M_PI / 4.0f;
+}
+
+// Compares the shortest angular separation with the caller's tolerance in radians.
+bool IsPadAngleWithinTolerance(float from, float to, float tolerance)
+{
+    float difference = WrapPadAngleDifference(to, from);
+    return fabsf(difference) < tolerance;
 }
 
 // The owning controller system shuts its devices down before destroying the manager.
