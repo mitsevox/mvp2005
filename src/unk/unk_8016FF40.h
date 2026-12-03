@@ -49,6 +49,10 @@ public:
     void ClearCallbacks();
     bool RecheckRecord();
 
+protected:
+    int GetCallbackStatus() const { return mStatus; }
+    void SetCallbackStatus(int status) { mStatus = status; }
+
 private:
     enum { kCapacity = 5, kQueueFull = 4 };
 

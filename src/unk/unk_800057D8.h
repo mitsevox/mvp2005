@@ -1,0 +1,42 @@
+#ifndef UNK_800057D8_H
+#define UNK_800057D8_H
+
+#include "unk/unk_8016FF40.h"
+
+// In progress. The card-session backend supplies its own storage estimate.
+class cCardRecordSessionBase : public cDeferredCallbackOwner {
+public:
+    virtual unsigned int CalculateBlocks(const cEncodedRecord& record) = 0;
+
+private:
+    unsigned char mPad3C[0x98]; // Session state before the native virtual dispatch word.
+};
+
+// In progress. Holds the queued operations and active callback for a card session.
+class cCardRecordSession : public cCardRecordSessionBase {
+public:
+    explicit cCardRecordSession(int slot);
+    virtual unsigned int CalculateBlocks(const cEncodedRecord& record);
+
+    // Direct entries. Only the first slot of the native virtual interface is declared above.
+    int GetRequestedBlocks(int blocks);
+    bool SupportsCardSlot(int slot);
+    void PollCallback();
+
+private:
+    typedef void (cCardRecordSession::*Callback)();
+
+    enum {
+        kCallbackIdle = 0,
+        kCallbackPending = 2,
+        kCallbackComplete = 8
+    };
+
+    unsigned char mPadD8[0x6C]; // Card state before the current callback.
+    Callback mPollingCallback;
+    unsigned char mPad14C[0x108]; // Card payload and working storage after the callback.
+};
+
+extern "C" cCardRecordSession* CreateCardRecordSession(int slot);
+
+#endif
