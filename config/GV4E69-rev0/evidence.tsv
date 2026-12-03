@@ -12826,7 +12826,8 @@ name	0x801557D0	-	__13cSpawnProcess	inferred	-	-	T2 (E6). The factory allocation
 function	0x801557D0	0x8015581C	__13cSpawnProcess	target	exact	exact	The original entry at 0x801557D0 keeps its extent and assembly-backed placement.
 name	0x8015581C	-	Register__13cSpawnProcess	inferred	-	-	T3 (E6). The existing table +0x14 in 0x8065DF90 selects this entry in the established script-command virtual interface.
 function	0x8015581C	0x80155878	Register__13cSpawnProcess	target	exact	exact	The original entry at 0x8015581C keeps its extent and assembly-backed placement.
-name	0x80155878	-	Begin__13cSpawnProcessP21cScriptCommandContextifff	inferred	-	-	T3 (E6). The existing table +0x5C in 0x8065DF90 selects this entry in the established script-command virtual interface.
+name	0x80155878	-	Begin__13cSpawnProcessP21cScriptCommandContextifff	inferred	-	-	T3 (E6). The existing table +0x5C in 0x8065DF90 selects this entry. It reads the configured script hash at +0x04 and the playback owner at context +0xA50, passing both at 0x8015589C to the existing alternate-context start routine.
+name	-	-	cSpawnProcess::Begin context	inferred	-	-	T3 (E6). The command forwards the playback owner loaded at 0x80155888 from the context supplied in r4.
 function	0x80155878	0x801558B0	Begin__13cSpawnProcessP21cScriptCommandContextifff	target	exact	exact	The original entry at 0x80155878 keeps its extent and assembly-backed placement.
 name	0x801558B0	-	Create__13cSpawnProcess	inferred	-	-	T3 (E6). The existing table +0x2C in 0x8065DF90 selects this entry in the established script-command virtual interface.
 function	0x801558B0	0x801558E0	Create__13cSpawnProcess	target	exact	exact	The original entry at 0x801558B0 keeps its extent and assembly-backed placement.

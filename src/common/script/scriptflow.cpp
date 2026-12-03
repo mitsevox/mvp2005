@@ -11,6 +11,7 @@ extern unsigned int lbl_8061BE20;
 extern unsigned int lbl_8068B7D0;
 extern unsigned int lbl_8068B7D8;
 extern "C" int fn_801A4F40(cScene* scene);
+extern "C" void fn_8016B8CC(cScriptPlayback* playback, unsigned int script);
 
 // Retires a lone skippable action before appending the scripted action.
 void SubmitScriptAction(cPlayer* player, cPlayerAction* action)
@@ -60,6 +61,12 @@ cTunables* cSpawnProcess::Create()
 // The registered script name requires no adjustment after loading.
 void cSpawnProcess::Slot8()
 {
+}
+
+// Starts the configured script in an available concurrent playback context.
+void cSpawnProcess::Begin(cScriptCommandContext* context, int, float, float, float)
+{
+    fn_8016B8CC(context->mPlayback, mScript);
 }
 
 // Initializes the end-of-play command's tuning record.
