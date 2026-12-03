@@ -90,6 +90,7 @@ public:
     int QueueCallback(Callback callback);
     Callback PopCallback();
     void ClearCallbacks();
+    bool RecheckRecord();
 
 private:
     enum { kCapacity = 5, kQueueFull = 4 };
@@ -97,6 +98,8 @@ private:
     Callback mEntries[kCapacity];
     unsigned char mUnknown28[8]; // The words between the queue and status are unresolved.
     int mStatus;
+    unsigned char mUnknown34[4]; // The word before the record pointer is unresolved.
+    cEncodedRecord* mRecord;
 };
 
 // Store a callback in the first vacant entry and report when the queue is full.
@@ -131,6 +134,13 @@ void cDeferredCallbackOwner::ClearCallbacks()
 {
     for (int i = 0; i < kCapacity; ++i)
         mEntries[i] = 0;
+}
+
+// Refresh checksum status and report whether the record needs validation.
+bool cDeferredCallbackOwner::RecheckRecord()
+{
+    mRecord->VerifyChecksums();
+    return mRecord->NeedsValidation();
 }
 
 class cRecordCallbackDriver
