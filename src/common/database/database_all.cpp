@@ -3176,6 +3176,17 @@ void cDatabaseTableManager::ClearCompactRows()
 
 extern "C" {
 int fn_805A19C8(const DatabaseIndexedRowStore* rows, unsigned int key);
+int fn_8007DC08(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, unsigned int section, int* position);
+unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section, unsigned int position);
+void fn_8053CC1C(DatabaseIndexedRow* row);
+unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
+int fn_8007E7A8(const cDatabaseTableManager* manager, unsigned int key);
+unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
+int fn_8007EAA8(const cDatabaseTableManager* manager, unsigned int key);
+unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
+int fn_8007EDA8(const cDatabaseTableManager* manager, unsigned int key);
+unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key, unsigned int position);
+int fn_8007F0A8(const cDatabaseTableManager* manager, unsigned int key);
 unsigned int fn_8053CA58(const DatabaseIndexedRow* row);
 unsigned int fn_8053CA8C(const DatabaseIndexedRow* row, unsigned int position);
 unsigned int fn_8053CAD4(const DatabaseIndexedRow* row, unsigned int position);
@@ -3185,10 +3196,6 @@ void fn_8053CB94(DatabaseIndexedRow* row, unsigned int word, unsigned int positi
 void fn_8053CBF8(DatabaseIndexedRow* row);
 void fn_8053ACB8(DatabaseIndexedRow* row, unsigned int word);
 int fn_8053CC28(const DatabaseIndexedRow* row, unsigned int word);
-int fn_8007E814(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
-int fn_8007EB14(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
-int fn_8007EE14(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
-int fn_8007F114(const cDatabaseTableManager* manager, unsigned int key, unsigned int word, int* position);
 unsigned int fn_8053B210(const DatabaseIndexedRow* row, unsigned int word);
 void fn_8053B450(DatabaseIndexedRow* row, unsigned int word);
 void fn_805A196C(DatabaseIndexedRowStore* rows, int index, int keepPairs);
@@ -3209,6 +3216,55 @@ inline DatabaseIndexedRow* DatabaseIndexedRowStore::GetRow(unsigned int key) con
 {
     int index = fn_805A19C8(this, key);
     return mRows + index;
+}
+
+// Returns the number of byte positions in one indexed section.
+int cDatabaseTableManager::GetIndexedRowSectionByteCapacity(unsigned int key, unsigned int) const
+{
+    fn_805A19C8(mIndexedRows, key);
+    return 10;
+}
+
+// Returns the number of mapped positions in one indexed section.
+int cDatabaseTableManager::GetIndexedRowSectionMappingCapacity(unsigned int key, unsigned int) const
+{
+    fn_805A19C8(mIndexedRows, key);
+    return 9;
+}
+
+// Tests whether a section contains the requested word.
+int cDatabaseTableManager::HasIndexedRowSectionWord(unsigned int key, unsigned int word, unsigned int section) const
+{
+    int position;
+    return fn_8007DC08(this, key, word, section, &position);
+}
+
+// Finds a word and its position in a section’s mapped slots.
+int cDatabaseTableManager::FindIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section, int* position) const
+{
+    int count = GetIndexedRowSectionMappingCapacity(key, section);
+    *position = 0;
+    while (*position < count) {
+        if (fn_8007DF5C(this, key, section, *position) == word)
+            return 1;
+        ++*position;
+    }
+    return 0;
+}
+
+// Tests whether a section’s mapped positions contain the requested word.
+int cDatabaseTableManager::HasIndexedRowSectionMappedWord(unsigned int key, unsigned int word, unsigned int section) const
+{
+    int position;
+    return FindIndexedRowSectionMappedWord(key, word, section, &position);
+}
+
+// Returns every indexed row to the start of its sequence.
+void cDatabaseTableManager::ResetIndexedRowSequenceCursors()
+{
+    DatabaseIndexedRowStore* rows = mIndexedRows;
+    for (unsigned int index = 0; index < rows->mCount; ++index)
+        fn_8053CC1C(&rows->mRows[index]);
 }
 
 // Counts the occupied entries in the five-slot sequence.
@@ -3259,38 +3315,88 @@ void cDatabaseTableManager::SelectIndexedRowSequenceWord(unsigned int key, unsig
     fn_8053ACB8(mIndexedRows->GetRow(key), word);
 }
 
+// Finds a word and its position in the fixed five-slot sequence.
+int cDatabaseTableManager::FindIndexedRowSequenceWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < 5; ++*position) {
+        if (GetIndexedRowSequenceWord(key, *position) == word)
+            return 1;
+    }
+    return 0;
+}
+
 // Tests whether the sequence contains the requested word.
 bool cDatabaseTableManager::HasIndexedRowSequenceWord(unsigned int key, unsigned int word) const
 {
     return fn_8053CC28(mIndexedRows->GetRow(key), word) != -1;
 }
 
+// Finds a word and its position in the first indexed list.
+int cDatabaseTableManager::FindIndexedRowFirstListWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < fn_8007E7A8(this, key); ++*position) {
+        if (fn_8007E74C(this, key, *position) == word)
+            return 1;
+    }
+    return 0;
+}
+
 // Tests whether the first list contains the requested word.
 int cDatabaseTableManager::HasIndexedRowFirstListWord(unsigned int key, unsigned int word) const
 {
     int position;
-    return fn_8007E814(this, key, word, &position);
+    return FindIndexedRowFirstListWord(key, word, &position);
+}
+
+// Finds a word and its position in the second indexed list.
+int cDatabaseTableManager::FindIndexedRowSecondListWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < fn_8007EAA8(this, key); ++*position) {
+        if (fn_8007EA4C(this, key, *position) == word)
+            return 1;
+    }
+    return 0;
 }
 
 // Tests whether the second list contains the requested word.
 int cDatabaseTableManager::HasIndexedRowSecondListWord(unsigned int key, unsigned int word) const
 {
     int position;
-    return fn_8007EB14(this, key, word, &position);
+    return FindIndexedRowSecondListWord(key, word, &position);
+}
+
+// Finds a word and its position in the third indexed list.
+int cDatabaseTableManager::FindIndexedRowThirdListWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < fn_8007EDA8(this, key); ++*position) {
+        if (fn_8007ED4C(this, key, *position) == word)
+            return 1;
+    }
+    return 0;
 }
 
 // Tests whether the third list contains the requested word.
 int cDatabaseTableManager::HasIndexedRowThirdListWord(unsigned int key, unsigned int word) const
 {
     int position;
-    return fn_8007EE14(this, key, word, &position);
+    return FindIndexedRowThirdListWord(key, word, &position);
+}
+
+// Finds a word and its position in the fourth indexed list.
+int cDatabaseTableManager::FindIndexedRowFourthListWord(unsigned int key, unsigned int word, int* position) const
+{
+    for (*position = 0; *position < fn_8007F0A8(this, key); ++*position) {
+        if (fn_8007F04C(this, key, *position) == word)
+            return 1;
+    }
+    return 0;
 }
 
 // Tests whether the fourth list contains the requested word.
 int cDatabaseTableManager::HasIndexedRowFourthListWord(unsigned int key, unsigned int word) const
 {
     int position;
-    return fn_8007F114(this, key, word, &position);
+    return FindIndexedRowFourthListWord(key, word, &position);
 }
 
 // Tests whether the row's backing array contains the requested word.
