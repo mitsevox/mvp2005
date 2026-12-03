@@ -7,15 +7,20 @@
 
 extern "C" void fn_800716BC(cDatabaseIndex* index);
 
-// In progress. The backing array holds opaque full-width row records.
+// In progress. The backing array holds 48-byte records with two text fields.
 class DatabaseWideRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseWideRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMinimum(int field);
+    virtual char* ReadText(int field, unsigned int row, char* output);
 
 private:
     struct Row {
-        char mUnknown00[0x30]; // Contents owned by the unmodeled row readers.
+        char mUnknown00[0x13]; // Fields preceding the text are unmodeled.
+        char mFirstText[12];
+        char mSecondText[15];
+        char mUnknown2E[2]; // Final record bytes are unmodeled.
     };
     Row* mRows;
 };
@@ -38,6 +43,7 @@ public:
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual float ReadFloat(int field, unsigned int row);
     virtual void WriteInt(int field, unsigned int row, int value);
+    virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
     DatabaseCompactIndexRow* GetRow(unsigned int row);
     const DatabaseCompactIndexRow* GetRow(unsigned int row) const;
@@ -51,12 +57,43 @@ class DatabaseAuxiliaryMainRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryMainRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
 private:
     struct Row {
-        char mUnknown00[0x14]; // Storage interpreted by the retained row readers.
+        unsigned int mField0 : 7;
+        unsigned int mField1 : 4;
+        unsigned int mField2 : 1;
+        unsigned int mField3 : 1;
+        unsigned int mField4 : 7;
+        unsigned int mField5 : 7;
+        unsigned int mField6 : 4;
+        unsigned int mUnknownBits00 : 1; // Bits with no modeled field.
+        unsigned int mField7 : 4;
+        unsigned int mField8 : 3;
+        unsigned int mField9 : 7;
+        unsigned int mField10 : 7;
+        unsigned int mField11 : 4;
+        unsigned int mField12 : 4;
+        unsigned int mField13 : 3;
+        unsigned int mField14 : 7;
+        unsigned int mField15 : 7;
+        unsigned int mField16 : 4;
+        unsigned int mField17 : 4;
+        unsigned int mField18 : 3;
+        unsigned int mField19 : 7;
+        unsigned int mField20 : 7;
+        unsigned int mField21 : 4;
+        unsigned int mField22 : 4;
+        unsigned int mField23 : 3;
+        unsigned int mField24 : 7;
+        unsigned int mField25 : 7;
+        unsigned int mField26 : 7;
+        unsigned int mField27 : 7;
+        unsigned int mUnknownBits10 : 18; // Bits with no modeled field.
     };
     Row* mRows;
 };
@@ -66,12 +103,25 @@ class DatabaseAuxiliaryTailRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryTailRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
 private:
     struct Row {
-        char mUnknown00[0xC]; // Storage interpreted by the retained row readers.
+        unsigned int mField0 : 11;
+        unsigned int mField1 : 12;
+        unsigned int mField2 : 9;
+        unsigned int mField3 : 10;
+        unsigned int mField4 : 10;
+        unsigned int mField5 : 12;
+        unsigned int mField6 : 13;
+        unsigned int mField7 : 13;
+        unsigned int mField8 : 2;
+        unsigned int mUnknownBits08 : 4; // Bits with no modeled field.
     };
     Row* mRows;
 };
@@ -81,12 +131,31 @@ class DatabaseAuxiliaryPairRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryPairRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
 private:
     struct Row {
-        char mUnknown00[0xC]; // Storage interpreted by the retained row readers.
+        unsigned char mField0;
+        unsigned int mField1 : 9;
+        unsigned int mField2 : 2;
+        unsigned int mField3 : 6;
+        unsigned int mField4 : 6;
+        unsigned int mUnknownBits00 : 1; // Bits with no modeled field.
+        unsigned char mField5;
+        unsigned char mField6;
+        unsigned int mField7 : 7;
+        unsigned int mField8 : 7;
+        unsigned int mUnknownBits04 : 2; // Bits with no modeled field.
+        unsigned int mField9 : 6;
+        unsigned int mField10 : 6;
+        unsigned int mField11 : 6;
+        unsigned int mField12 : 6;
+        unsigned int mField13 : 6;
+        unsigned int mUnknownBits08 : 2; // Bits with no modeled field.
     };
     Row* mRows;
 };
@@ -96,12 +165,28 @@ class DatabaseAuxiliaryGroupRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseAuxiliaryGroupRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMaximum(int field);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* text, int length);
 
 private:
     struct Row {
-        char mUnknown00[0xC]; // Storage interpreted by the retained row readers.
+        unsigned char mField0;
+        unsigned int mField1 : 6;
+        unsigned int mField2 : 9;
+        unsigned int mField3 : 7;
+        unsigned int mUnknownBits00 : 2; // Bits with no modeled field.
+        unsigned char mField4;
+        unsigned int mField5 : 6;
+        unsigned int mField6 : 6;
+        unsigned int mField7 : 7;
+        unsigned int mField8 : 5;
+        unsigned int mField9 : 5;
+        unsigned int mField10 : 10;
+        unsigned int mUnknownBits08 : 17; // Bits with no modeled field.
     };
     Row* mRows;
 };
@@ -111,6 +196,7 @@ class DatabaseExtendedMainRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseExtendedMainRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMinimum(int field);
 
 private:
     struct Row {
@@ -124,12 +210,42 @@ class DatabaseExtendedSideRowIndex : public cDatabaseIndex {
 public:
     virtual ~DatabaseExtendedSideRowIndex();
     virtual void ClearRow(unsigned int row);
+    virtual int GetFieldMinimum(int field);
+    virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* source, int length);
 
 private:
     struct Row {
-        char mUnknown00[0x10]; // Storage interpreted by the retained row readers.
+        unsigned int mField0 : 7;
+        unsigned int mField1 : 7;
+        unsigned int mField2 : 2;
+        unsigned int mField3 : 2;
+        unsigned int mField4 : 2;
+        unsigned int mField5 : 2;
+        unsigned int mField6 : 2;
+        unsigned int mField7 : 2;
+        unsigned int mField8 : 2;
+        unsigned int mField9 : 2;
+        unsigned int mField10 : 2;
+        unsigned int mField11 : 4;
+        unsigned int mField12 : 4;
+        unsigned int mField13 : 4;
+        unsigned int mField14 : 4;
+        unsigned int mField15 : 4;
+        unsigned int mField16 : 4;
+        unsigned int mField17 : 4;
+        unsigned int mField18 : 4;
+        unsigned int mField19 : 4;
+        unsigned int mField20 : 7;
+        unsigned int mField21 : 7;
+        unsigned int mField22 : 7;
+        unsigned int mField23 : 7;
+        unsigned int mField24 : 7;
+        unsigned int mField25 : 7;
+        unsigned int mField26 : 7;
+        unsigned int mUnknownBits0C : 11; // Bits with no modeled field.
     };
     Row* mRows;
 };
@@ -143,6 +259,7 @@ public:
     virtual int GetFieldMinimum(int field);
     virtual int ReadInt(int field, unsigned int row);
     virtual char* ReadText(int field, unsigned int row, char* output);
+    virtual void WriteInt(int field, unsigned int row, int value);
     virtual void WriteText(int field, unsigned int row, const char* source, int length);
 
 private:
