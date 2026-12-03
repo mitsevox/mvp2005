@@ -12,4 +12,7 @@ struct cLibNodeLink {
     cLibNode* mNode;
 };
 
+// Connects the two nodes with reciprocal entries in their link lists.
+void ConnectLibNodes(cLibNode* source, cLibNode* destination);
+
 #endif
