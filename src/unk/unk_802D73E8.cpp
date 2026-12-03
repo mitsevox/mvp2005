@@ -31,6 +31,13 @@ cPadInput* GetControllerDevice(int slot);
 float ReadMappedControllerValue(int slot, int control);
 float ReadMappedControllerAngle(int slot, int control);
 
+// Shuts down controller devices before releasing the input manager.
+cControllerSystem::~cControllerSystem() {
+    lbl_8061EDF8->ShutdownDevices();
+    delete lbl_8061EDF8;
+    lbl_8061EDF8 = 0;
+}
+
 // Advances the registered devices without new hardware input.
 void AdvanceControllerSamplesWithoutInput() {
     lbl_8061EDF8->AdvanceDeviceSamples();

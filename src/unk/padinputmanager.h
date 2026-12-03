@@ -30,4 +30,11 @@ public:
     char* mCaptureBuffers[4];
 };
 
+// Owns the controller manager between input-system startup and teardown.
+class cControllerSystem {
+public:
+    cControllerSystem();
+    virtual ~cControllerSystem();
+};
+
 #endif
