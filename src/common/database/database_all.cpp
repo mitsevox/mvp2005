@@ -1349,6 +1349,81 @@ void DatabaseExtendedSideRowIndex::WriteText(int, unsigned int, const char*, int
 {
 }
 
+// Returns 100 for the bounded fields, with zero as the default upper bound.
+int DatabaseWideRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 100;
+        break;
+    case 19:
+        value = 100;
+        break;
+    case 20:
+        value = 100;
+        break;
+    case 21:
+        value = 100;
+        break;
+    }
+    return value;
+}
+
 // Returns the zero lower bound used by the wide index.
 int DatabaseWideRowIndex::GetFieldMinimum(int field)
 {
@@ -1424,6 +1499,83 @@ int DatabaseWideRowIndex::GetFieldMinimum(int field)
     return value;
 }
 
+// Reads an unsigned packed field, returning zero for a missing row or selector.
+int DatabaseWideRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        case 14:
+            value = mRows[row].mField14;
+            break;
+        case 15:
+            value = mRows[row].mField15;
+            break;
+        case 16:
+            value = mRows[row].mField16;
+            break;
+        case 17:
+            value = mRows[row].mField17;
+            break;
+        case 18:
+            value = mRows[row].mField18;
+            break;
+        case 19:
+            value = mRows[row].mField19;
+            break;
+        case 20:
+            value = mRows[row].mField20;
+            break;
+        case 21:
+            value = mRows[row].mField21;
+            break;
+        }
+    }
+    return value;
+}
+
 // Copies either stored string for a valid row.
 char* DatabaseWideRowIndex::ReadText(int field, unsigned int row, char* output)
 {
@@ -1438,6 +1590,132 @@ char* DatabaseWideRowIndex::ReadText(int field, unsigned int row, char* output)
         }
     }
     return output;
+}
+
+typedef float (DatabaseWideRowIndex::*WideRowFloatReader)(unsigned int row);
+extern const WideRowFloatReader lbl_805B6B60[6];
+
+// Selects the native conversion for a numeric field.
+float DatabaseWideRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6B60[field])(row);
+    return value;
+}
+
+// Clamps a numeric field before writing its packed bits.
+void DatabaseWideRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = value > 65535 ? 65535 : value < 0 ? 0 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = value > 32767 ? 32767 : value < 0 ? 0 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = value > 63 ? 63 : value < 0 ? 0 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = value > 255 ? 255 : value < 0 ? 0 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = value > 1023 ? 1023 : value < 0 ? 0 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = value > 3 ? 3 : value < 0 ? 0 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = value > 15 ? 15 : value < 0 ? 0 : value;
+        break;
+    case 14:
+        mRows[row].mField14 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 15:
+        mRows[row].mField15 = value > 127 ? 127 : value < 0 ? 0 : value;
+        break;
+    case 16:
+        mRows[row].mField16 = value > 7 ? 7 : value < 0 ? 0 : value;
+        break;
+    case 17:
+        mRows[row].mField17 = value > 1 ? 1 : value < 0 ? 0 : value;
+        break;
+    case 18:
+        mRows[row].mField18 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 19:
+        mRows[row].mField19 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 20:
+        mRows[row].mField20 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    case 21:
+        mRows[row].mField21 = value > 100 ? 100 : value < 0 ? 0 : value;
+        break;
+    }
+}
+
+extern const int lbl_805B6B90[2];
+
+// Limits the stored string to its field capacity and writes the terminator.
+void DatabaseWideRowIndex::WriteText(int field, unsigned int row, const char* text, int length)
+{
+    if (row >= GetRowCapacity())
+        return;
+
+    if (length <= 0)
+        length = strlen(text);
+    int limit = lbl_805B6B90[field] - 1;
+    if (length > limit)
+        length = limit;
+
+    switch (field) {
+    case 0:
+        strncpy(mRows[row].mFirstText, text, length);
+        mRows[row].mFirstText[length] = 0;
+        break;
+    case 1:
+        strncpy(mRows[row].mSecondText, text, length);
+        mRows[row].mSecondText[length] = 0;
+        break;
+    }
+}
+
+// Restores the stored field's numeric offset before converting it to float.
+float DatabaseWideRowIndex::ReadField3WithOffset(unsigned int row)
+{
+    float value = ReadInt(3, row) + 48;
+    return value;
+}
+
+// Restores the stored field's numeric offset before converting it to float.
+float DatabaseWideRowIndex::ReadField4WithOffset(unsigned int row)
+{
+    float value = ReadInt(4, row) + 100;
+    return value;
 }
 
 // The compact index has no writable text field.
@@ -1873,6 +2151,57 @@ void DatabaseAuxiliaryTailRowIndex::WriteInt(int field, unsigned int row, int va
     }
 }
 
+// Returns the defined upper bound for an auxiliary pair column, or zero by default.
+int DatabaseAuxiliaryPairRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 2;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
 // Returns the zero lower bound for the auxiliary pair fields.
 int DatabaseAuxiliaryPairRowIndex::GetFieldMinimum(int field)
 {
@@ -1975,6 +2304,78 @@ int DatabaseAuxiliaryPairRowIndex::ReadInt(int field, unsigned int row)
         }
     }
     return value;
+}
+
+extern float (DatabaseAuxiliaryPairRowIndex::*const lbl_805B6BD8[])(unsigned int);
+
+// Evaluates a floating-point column for the selected row.
+float DatabaseAuxiliaryPairRowIndex::ReadFloat(int field, unsigned int row)
+{
+    float value = (this->*lbl_805B6BD8[field])(row);
+    return value;
+}
+
+// Adds one third of integer column 2 to column 1.
+float DatabaseAuxiliaryPairRowIndex::AccumulateWeightedIntegerColumns12(unsigned int row)
+{
+    float result = ReadInt(1, row);
+    result += ReadInt(2, row) * (1.0f / 3.0f);
+    return result;
+}
+
+// Returns nine times integer column 6 divided by the weighted total, with zero for a nonpositive total.
+float DatabaseAuxiliaryPairRowIndex::ReadScaledColumn6Rate(unsigned int row)
+{
+    float value = ReadInt(6, row);
+    float weight = AccumulateWeightedIntegerColumns12(row);
+    float rate = 0.0f;
+    if (weight > 0.0f)
+        rate = (value * 9.0f) / weight;
+    return rate;
+}
+
+// Returns integer column 3 as a fraction of its sum with column 4, with zero for a nonpositive total.
+float DatabaseAuxiliaryPairRowIndex::ReadIntegerColumn3Share(unsigned int row)
+{
+    float first = ReadInt(3, row);
+    float total = first + (float)ReadInt(4, row);
+    float ratio = 0.0f;
+    if (total > 0.0f)
+        ratio = first / total;
+    return ratio;
+}
+
+// Returns the zero default for floating-point column 3.
+float DatabaseAuxiliaryPairRowIndex::ReadFloatColumn3(unsigned int)
+{
+    return 0.0f;
+}
+
+// Adds integer columns 7 and 8 as floating-point values.
+float DatabaseAuxiliaryPairRowIndex::SumIntegerColumns78(unsigned int row)
+{
+    int first = ReadInt(7, row);
+    int second = ReadInt(8, row);
+    float total = (float)first + (float)second;
+    return total;
+}
+
+// Returns the zero default for floating-point column 5.
+float DatabaseAuxiliaryPairRowIndex::ReadFloatColumn5(unsigned int)
+{
+    return 0.0f;
+}
+
+// Returns the zero default for floating-point column 6.
+float DatabaseAuxiliaryPairRowIndex::ReadFloatColumn6(unsigned int)
+{
+    return 0.0f;
+}
+
+// Returns the zero default for floating-point column 7.
+float DatabaseAuxiliaryPairRowIndex::ReadFloatColumn7(unsigned int)
+{
+    return 0.0f;
 }
 
 // Limits the value to the field width before writing an allocated pair row.
@@ -4217,6 +4618,84 @@ int DatabaseLookupByteRowIndex::ReadInt(int field, unsigned int row)
     return value;
 }
 
+extern float (DatabaseLookupByteRowIndex::*const lbl_805B6DD8[])(unsigned int);
+
+// Evaluates a floating-point column for the selected row.
+float DatabaseLookupByteRowIndex::ReadFloat(int field, unsigned int row)
+{
+    return (this->*lbl_805B6DD8[field])(row);
+}
+
+// Adds integer columns 0 and 2 as floating-point values.
+float DatabaseLookupByteRowIndex::SumIntegerColumns02(unsigned int row)
+{
+    float first = ReadInt(0, row);
+    float second = ReadInt(2, row);
+    return first + second;
+}
+
+// Adds integer columns 1 and 3 as floating-point values.
+float DatabaseLookupByteRowIndex::SumIntegerColumns13(unsigned int row)
+{
+    float first = ReadInt(1, row);
+    float second = ReadInt(3, row);
+    return first + second;
+}
+
+// Adds the floating-point values for columns 3 and 4.
+float DatabaseLookupByteRowIndex::SumFloatColumns34(unsigned int row)
+{
+    float first = ReadFloat(3, row);
+    float second = ReadFloat(4, row);
+    return first + second;
+}
+
+// Adds integer columns 0 and 1 as floating-point values.
+float DatabaseLookupByteRowIndex::SumIntegerColumns01(unsigned int row)
+{
+    float first = ReadInt(0, row);
+    float second = ReadInt(1, row);
+    return first + second;
+}
+
+// Adds integer columns 2 and 3 as floating-point values.
+float DatabaseLookupByteRowIndex::SumIntegerColumns23(unsigned int row)
+{
+    float first = ReadInt(2, row);
+    float second = ReadInt(3, row);
+    return first + second;
+}
+
+// Returns floating-point column 0 as a fraction of its sum with column 1, with zero for a nonpositive total.
+float DatabaseLookupByteRowIndex::ReadFloatColumn0Share(unsigned int row)
+{
+    float first = ReadFloat(0, row);
+    float second = ReadFloat(1, row);
+    float total = first + second;
+    float fraction = total > 0.0f ? first / total : 0.0f;
+    return fraction;
+}
+
+// Returns integer column 0 as a fraction of its sum with column 1, with zero for a nonpositive total.
+float DatabaseLookupByteRowIndex::ReadIntegerColumn0Share(unsigned int row)
+{
+    float first = ReadInt(0, row);
+    float second = ReadInt(1, row);
+    float total = first + second;
+    float fraction = total > 0.0f ? first / total : 0.0f;
+    return fraction;
+}
+
+// Returns integer column 2 as a fraction of its sum with column 3, with zero for a nonpositive total.
+float DatabaseLookupByteRowIndex::ReadIntegerColumn2Share(unsigned int row)
+{
+    float first = ReadInt(2, row);
+    float second = ReadInt(3, row);
+    float total = first + second;
+    float fraction = total > 0.0f ? first / total : 0.0f;
+    return fraction;
+}
+
 // Stores a byte column, saturating values to its unsigned range.
 void DatabaseLookupByteRowIndex::WriteInt(int field, unsigned int row, int value)
 {
@@ -4308,6 +4787,754 @@ DatabaseLookupMainRowIndex::~DatabaseLookupMainRowIndex()
     if (mRows) {
         delete[] mRows;
         mRows = 0;
+    }
+}
+
+// Clears a complete backing row if the slot exists.
+void DatabaseLookupMainRowIndex::ClearRow(unsigned int row)
+{
+    if (row < GetRowCapacity())
+        MEM_clear(&mRows[row], sizeof(*mRows));
+}
+
+// Reports a nonzero upper bound only for the last two integer fields.
+int DatabaseLookupMainRowIndex::GetFieldMaximum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 0;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 0;
+        break;
+    case 28:
+        value = 0;
+        break;
+    case 29:
+        value = 0;
+        break;
+    case 30:
+        value = 0;
+        break;
+    case 31:
+        value = 0;
+        break;
+    case 32:
+        value = 0;
+        break;
+    case 33:
+        value = 0;
+        break;
+    case 34:
+        value = 0;
+        break;
+    case 35:
+        value = 0;
+        break;
+    case 36:
+        value = 0;
+        break;
+    case 37:
+        value = 0;
+        break;
+    case 38:
+        value = 0;
+        break;
+    case 39:
+        value = 0;
+        break;
+    case 40:
+        value = 0;
+        break;
+    case 41:
+        value = 0;
+        break;
+    case 42:
+        value = 0;
+        break;
+    case 43:
+        value = 0;
+        break;
+    case 44:
+        value = 0;
+        break;
+    case 45:
+        value = 0;
+        break;
+    case 46:
+        value = 0;
+        break;
+    case 47:
+        value = 0;
+        break;
+    case 48:
+        value = 0;
+        break;
+    case 49:
+        value = 0;
+        break;
+    case 50:
+        value = 0;
+        break;
+    case 51:
+        value = 0;
+        break;
+    case 52:
+        value = 0;
+        break;
+    case 53:
+        value = 0;
+        break;
+    case 54:
+        value = 5;
+        break;
+    case 55:
+        value = 5;
+        break;
+    }
+    return value;
+}
+
+// The integer fields use a zero lower bound.
+int DatabaseLookupMainRowIndex::GetFieldMinimum(int field)
+{
+    int value = 0;
+    switch ((unsigned int)field) {
+    case 0:
+        value = 0;
+        break;
+    case 1:
+        value = 0;
+        break;
+    case 2:
+        value = 0;
+        break;
+    case 3:
+        value = 0;
+        break;
+    case 4:
+        value = 0;
+        break;
+    case 5:
+        value = 0;
+        break;
+    case 6:
+        value = 0;
+        break;
+    case 7:
+        value = 0;
+        break;
+    case 8:
+        value = 0;
+        break;
+    case 9:
+        value = 0;
+        break;
+    case 10:
+        value = 0;
+        break;
+    case 11:
+        value = 0;
+        break;
+    case 12:
+        value = 0;
+        break;
+    case 13:
+        value = 0;
+        break;
+    case 14:
+        value = 0;
+        break;
+    case 15:
+        value = 0;
+        break;
+    case 16:
+        value = 0;
+        break;
+    case 17:
+        value = 0;
+        break;
+    case 18:
+        value = 0;
+        break;
+    case 19:
+        value = 0;
+        break;
+    case 20:
+        value = 0;
+        break;
+    case 21:
+        value = 0;
+        break;
+    case 22:
+        value = 0;
+        break;
+    case 23:
+        value = 0;
+        break;
+    case 24:
+        value = 0;
+        break;
+    case 25:
+        value = 0;
+        break;
+    case 26:
+        value = 0;
+        break;
+    case 27:
+        value = 0;
+        break;
+    case 28:
+        value = 0;
+        break;
+    case 29:
+        value = 0;
+        break;
+    case 30:
+        value = 0;
+        break;
+    case 31:
+        value = 0;
+        break;
+    case 32:
+        value = 0;
+        break;
+    case 33:
+        value = 0;
+        break;
+    case 34:
+        value = 0;
+        break;
+    case 35:
+        value = 0;
+        break;
+    case 36:
+        value = 0;
+        break;
+    case 37:
+        value = 0;
+        break;
+    case 38:
+        value = 0;
+        break;
+    case 39:
+        value = 0;
+        break;
+    case 40:
+        value = 0;
+        break;
+    case 41:
+        value = 0;
+        break;
+    case 42:
+        value = 0;
+        break;
+    case 43:
+        value = 0;
+        break;
+    case 44:
+        value = 0;
+        break;
+    case 45:
+        value = 0;
+        break;
+    case 46:
+        value = 0;
+        break;
+    case 47:
+        value = 0;
+        break;
+    case 48:
+        value = 0;
+        break;
+    case 49:
+        value = 0;
+        break;
+    case 50:
+        value = 0;
+        break;
+    case 51:
+        value = 0;
+        break;
+    case 52:
+        value = 0;
+        break;
+    case 53:
+        value = 0;
+        break;
+    case 54:
+        value = 0;
+        break;
+    case 55:
+        value = 0;
+        break;
+    }
+    return value;
+}
+
+// Reads the selected packed integer field from an allocated lookup row.
+int DatabaseLookupMainRowIndex::ReadInt(int field, unsigned int row)
+{
+    int value = 0;
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            value = mRows[row].mField0;
+            break;
+        case 1:
+            value = mRows[row].mField1;
+            break;
+        case 2:
+            value = mRows[row].mField2;
+            break;
+        case 3:
+            value = mRows[row].mField3;
+            break;
+        case 4:
+            value = mRows[row].mField4;
+            break;
+        case 5:
+            value = mRows[row].mField5;
+            break;
+        case 6:
+            value = mRows[row].mField6;
+            break;
+        case 7:
+            value = mRows[row].mField7;
+            break;
+        case 8:
+            value = mRows[row].mField8;
+            break;
+        case 9:
+            value = mRows[row].mField9;
+            break;
+        case 10:
+            value = mRows[row].mField10;
+            break;
+        case 11:
+            value = mRows[row].mField11;
+            break;
+        case 12:
+            value = mRows[row].mField12;
+            break;
+        case 13:
+            value = mRows[row].mField13;
+            break;
+        case 14:
+            value = mRows[row].mField14;
+            break;
+        case 15:
+            value = mRows[row].mField15;
+            break;
+        case 16:
+            value = mRows[row].mField16;
+            break;
+        case 17:
+            value = mRows[row].mField17;
+            break;
+        case 18:
+            value = mRows[row].mField18;
+            break;
+        case 19:
+            value = mRows[row].mField19;
+            break;
+        case 20:
+            value = mRows[row].mField20;
+            break;
+        case 21:
+            value = mRows[row].mField21;
+            break;
+        case 22:
+            value = mRows[row].mField22;
+            break;
+        case 23:
+            value = mRows[row].mField23;
+            break;
+        case 24:
+            value = mRows[row].mField24;
+            break;
+        case 25:
+            value = mRows[row].mField25;
+            break;
+        case 26:
+            value = mRows[row].mField26;
+            break;
+        case 27:
+            value = mRows[row].mField27;
+            break;
+        case 28:
+            value = mRows[row].mField28;
+            break;
+        case 29:
+            value = mRows[row].mField29;
+            break;
+        case 30:
+            value = mRows[row].mField30;
+            break;
+        case 31:
+            value = mRows[row].mField31;
+            break;
+        case 32:
+            value = mRows[row].mField32;
+            break;
+        case 33:
+            value = mRows[row].mField33;
+            break;
+        case 34:
+            value = mRows[row].mField34;
+            break;
+        case 35:
+            value = mRows[row].mField35;
+            break;
+        case 36:
+            value = mRows[row].mField36;
+            break;
+        case 37:
+            value = mRows[row].mField37;
+            break;
+        case 38:
+            value = mRows[row].mField38;
+            break;
+        case 39:
+            value = mRows[row].mField39;
+            break;
+        case 40:
+            value = mRows[row].mField40;
+            break;
+        case 41:
+            value = mRows[row].mField41;
+            break;
+        case 42:
+            value = mRows[row].mField42;
+            break;
+        case 43:
+            value = mRows[row].mField43;
+            break;
+        case 44:
+            value = mRows[row].mField44;
+            break;
+        case 45:
+            value = mRows[row].mField45;
+            break;
+        case 46:
+            value = mRows[row].mField46;
+            break;
+        case 47:
+            value = mRows[row].mField47;
+            break;
+        case 48:
+            value = mRows[row].mField48;
+            break;
+        case 49:
+            value = mRows[row].mField49;
+            break;
+        case 50:
+            value = mRows[row].mField50;
+            break;
+        case 51:
+            value = mRows[row].mField51;
+            break;
+        case 52:
+            value = mRows[row].mField52;
+            break;
+        case 53:
+            value = mRows[row].mField53;
+            break;
+        case 54:
+            value = mRows[row].mField54;
+            break;
+        case 55:
+            value = mRows[row].mField55;
+            break;
+        }
+    }
+    return value;
+}
+
+// Copies one of the four stored strings from an allocated lookup row.
+char* DatabaseLookupMainRowIndex::ReadText(int field, unsigned int row, char* output)
+{
+    if (row < GetRowCapacity()) {
+        switch ((unsigned int)field) {
+        case 0:
+            strcpy(output, mRows[row].mText + Row::FirstText);
+            break;
+        case 1:
+            strcpy(output, mRows[row].mText + Row::SecondText);
+            break;
+        case 2:
+            strcpy(output, mRows[row].mText + Row::ThirdText);
+            break;
+        case 3:
+            strcpy(output, mRows[row].mText + Row::FourthText);
+            break;
+        }
+    }
+    return output;
+}
+
+typedef float (DatabaseLookupMainRowIndex::*LookupMainFloatReader)(unsigned int row);
+extern const LookupMainFloatReader lbl_805B6DA0[5];
+
+// Dispatches the row to the float reader for this field.
+float DatabaseLookupMainRowIndex::ReadFloat(int field, unsigned int row)
+{
+    return (this->*lbl_805B6DA0[field])(row);
+}
+
+// Caps the unsigned value to the destination bit width before storing it.
+void DatabaseLookupMainRowIndex::WriteInt(int field, unsigned int row, int value)
+{
+    if (row >= GetRowCapacity())
+        return;
+    switch ((unsigned int)field) {
+    case 0:
+        mRows[row].mField0 = (unsigned int)value > 15 ? 15 : value;
+        break;
+    case 1:
+        mRows[row].mField1 = (unsigned int)value > 31 ? 31 : value;
+        break;
+    case 2:
+        mRows[row].mField2 = (unsigned int)value > 127 ? 127 : value;
+        break;
+    case 3:
+        mRows[row].mField3 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 4:
+        mRows[row].mField4 = (unsigned int)value > 1 ? 1 : value;
+        break;
+    case 5:
+        mRows[row].mField5 = (unsigned int)value > 15 ? 15 : value;
+        break;
+    case 6:
+        mRows[row].mField6 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 7:
+        mRows[row].mField7 = (unsigned int)value > 15 ? 15 : value;
+        break;
+    case 8:
+        mRows[row].mField8 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 9:
+        mRows[row].mField9 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 10:
+        mRows[row].mField10 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 11:
+        mRows[row].mField11 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 12:
+        mRows[row].mField12 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 13:
+        mRows[row].mField13 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 14:
+        mRows[row].mField14 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 15:
+        mRows[row].mField15 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 16:
+        mRows[row].mField16 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 17:
+        mRows[row].mField17 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 18:
+        mRows[row].mField18 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 19:
+        mRows[row].mField19 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 20:
+        mRows[row].mField20 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 21:
+        mRows[row].mField21 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 22:
+        mRows[row].mField22 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 23:
+        mRows[row].mField23 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 24:
+        mRows[row].mField24 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 25:
+        mRows[row].mField25 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 26:
+        mRows[row].mField26 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 27:
+        mRows[row].mField27 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 28:
+        mRows[row].mField28 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 29:
+        mRows[row].mField29 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 30:
+        mRows[row].mField30 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 31:
+        mRows[row].mField31 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 32:
+        mRows[row].mField32 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 33:
+        mRows[row].mField33 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 34:
+        mRows[row].mField34 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 35:
+        mRows[row].mField35 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 36:
+        mRows[row].mField36 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 37:
+        mRows[row].mField37 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 38:
+        mRows[row].mField38 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 39:
+        mRows[row].mField39 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 40:
+        mRows[row].mField40 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 41:
+        mRows[row].mField41 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 42:
+        mRows[row].mField42 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 43:
+        mRows[row].mField43 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 44:
+        mRows[row].mField44 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 45:
+        mRows[row].mField45 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 46:
+        mRows[row].mField46 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 47:
+        mRows[row].mField47 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 48:
+        mRows[row].mField48 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 49:
+        mRows[row].mField49 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 50:
+        mRows[row].mField50 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 51:
+        mRows[row].mField51 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 52:
+        mRows[row].mField52 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 53:
+        mRows[row].mField53 = (unsigned int)value > 3 ? 3 : value;
+        break;
+    case 54:
+        mRows[row].mField54 = (unsigned int)value > 7 ? 7 : value;
+        break;
+    case 55:
+        mRows[row].mField55 = (unsigned int)value > 7 ? 7 : value;
+        break;
     }
 }
 
