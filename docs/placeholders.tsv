@@ -45,11 +45,6 @@ class	cSceneUnk54C	src/common/ai/scenes/scene.h
 class	cSceneUnk6F8	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
-declared	FnAnim::Unk5C	src/eagl/eaglanim.h
-declared	FnCompoundChannel::Unk5C	src/eagl/eaglanim.h
-declared	FnDeltaF1::Unk5C	src/eagl/eaglanim.h
-declared	FnDeltaF3::Unk5C	src/eagl/eaglanim.h
-declared	FnDeltaLerpChan::Unk5C	src/eagl/eaglanim.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geomlib.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geomlib.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geomlib.h
@@ -518,11 +513,6 @@ symbol	ChooserSlot12__8cChooserP7cChoiceP14cChooseContexti	0x8038B860
 symbol	ChooserSlot14__8cChooserP7cChoiceP14cChooseContext	0x8038B868
 symbol	ChooserSlot15__8cChooser	0x8038B89C
 symbol	ChooserSlot16__8cChooseri	0x8038B8A4
-symbol	Unk5C__Q28EAGLAnim6FnAnimfPf	0x803BE8AC
-symbol	Unk5C__Q28EAGLAnim17FnCompoundChannelfPf	0x803BEDEC
-symbol	Unk5C__Q28EAGLAnim9FnDeltaF3fPf	0x803C3E24
-symbol	Unk5C__Q28EAGLAnim9FnDeltaF1fPf	0x803C82A8
-symbol	Unk5C__Q28EAGLAnim15FnDeltaLerpChanfPf	0x803CD688
 unit	unk/unk_800034A0.cpp	0x800034A0
 unit	unk/unk_800042B0.cpp	0x800042B0
 unit	unk/unk_800057D8.cpp	0x800057D8

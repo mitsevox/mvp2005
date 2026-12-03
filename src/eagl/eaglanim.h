@@ -161,7 +161,7 @@ public:
     virtual bool EvalPhase(float time, PhaseValue& phase);
     virtual bool EvalVel2D(float time, float* velocity);
     virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data);
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
     virtual bool EvalState(float time, State* state);
     virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
     virtual bool FindTime(const StateTest& test, float time, float& match);
@@ -269,7 +269,7 @@ class FnCompoundChannel : public FnAnimWithMap {
 public:
     virtual ~FnCompoundChannel();
     virtual void UseFPS(bool enabled);
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
     virtual bool EvalEvent(float previousTime, float time, EventHandler** handlers, void* data);
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
     virtual bool EvalPose(float time, const PosePaletteBank* palette, float* pose);
@@ -492,7 +492,7 @@ public:
     FnDeltaF3();
     virtual ~FnDeltaF3();
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
 
     static void operator delete(void* pointer, unsigned int size) {
         EAGLInternal::EAGLFree(pointer, size);
@@ -555,7 +555,7 @@ public:
     FnDeltaF1();
     virtual ~FnDeltaF1();
     virtual bool EvalSQT(float time, float* pose, const BoneMask* mask);
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
 
     static void operator delete(void* pointer, unsigned int size) {
         EAGLInternal::EAGLFree(pointer, size);
@@ -670,7 +670,7 @@ private:
 class FnDeltaLerpChan : public FnDeltaChan {
 public:
     virtual ~FnDeltaLerpChan();
-    virtual bool Unk5C(float time, float* values);
+    virtual bool EvalAtTime(float time, float* values);
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
     virtual bool EvalVel2D(float time, float* velocity);
 };

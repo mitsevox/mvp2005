@@ -546,7 +546,7 @@ bool FnCompoundChannel::EvalPose(float time, const PosePaletteBank* palette, flo
 }
 
 // Accumulates the single-time sample results from every child.
-bool FnCompoundChannel::Unk5C(float time, float* values) {
+bool FnCompoundChannel::EvalAtTime(float time, float* values) {
     const CompoundChannel* channel = (const CompoundChannel*)mMap;
     bool found = false;
     if (mChildren == 0) {
@@ -559,7 +559,7 @@ bool FnCompoundChannel::Unk5C(float time, float* values) {
         time *= (int)mFramesPerSecond;
     }
     for (int i = channel->mNumChildren - 1; i >= 0; --i) {
-        found |= mChildren[i]->Unk5C(time, values);
+        found |= mChildren[i]->EvalAtTime(time, values);
     }
     return found;
 }
@@ -694,7 +694,7 @@ bool FnAnim::EvalEvent(float, float, EventHandler**, void*) {
 }
 
 // The base channel leaves the single-time sample output untouched.
-bool FnAnim::Unk5C(float, float*) {
+bool FnAnim::EvalAtTime(float, float*) {
     return false;
 }
 
@@ -916,7 +916,7 @@ void FnDeltaF3::Eval(float, float time, float* values) {
 }
 
 // Passes the same time to both ends of the three-component sample interval.
-bool FnDeltaF3::Unk5C(float time, float* values) {
+bool FnDeltaF3::EvalAtTime(float time, float* values) {
     Eval(time, time, values);
     return true;
 }
@@ -944,7 +944,7 @@ void FnDeltaF1::Eval(float, float time, float* values) {
 }
 
 // Passes the same time to both ends of the single-component sample interval.
-bool FnDeltaF1::Unk5C(float time, float* values) {
+bool FnDeltaF1::EvalAtTime(float time, float* values) {
     Eval(time, time, values);
     return true;
 }
@@ -971,7 +971,7 @@ void FnKeyQuatChan::Eval(float, float time, float* values) {
 }
 
 // Samples the interpolated delta track over a zero-length interval.
-bool FnDeltaLerpChan::Unk5C(float time, float* values) {
+bool FnDeltaLerpChan::EvalAtTime(float time, float* values) {
     Eval(time, time, values);
     return true;
 }
