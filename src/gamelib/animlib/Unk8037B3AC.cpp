@@ -350,6 +350,66 @@ cAnimInfo::~cAnimInfo()
 {
 }
 
+extern const float lbl_806059CC;
+extern const char lbl_806059D0[], lbl_806059D8[], lbl_806059E0[], lbl_806059E8[];
+extern const char lbl_806059EC[], lbl_806059F0[], lbl_806059FC[];
+extern const char lbl_80605A04[], lbl_80605A0C[];
+
+// Writes the names of registered animation-event types to the caller's text buffer.
+extern "C" void fn_8037BB0C(char* text, int* remaining);
+
+// Returns the tuning record for the event stored at this index.
+cAnimationEvent* cAnimationEventList::GetEvent(int index)
+{
+    cTunablesList* list = cTunablesList::Get();
+    return (cAnimationEvent*)list->Find(mEntries[index].mEventType, mEntries[index].mName, 0);
+}
+
+// Finds the first event of a requested type.
+int cAnimationEventList::FindEventType(unsigned int type)
+{
+    for (int index = 0; index < mCount; ++index) {
+        if (mEntries[index].mEventType == type) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+// Restores the standard rate, with looping and mirroring disabled.
+void cAnimPlaybackSettings::Reset()
+{
+    mLoop = 0;
+    mDataRate = lbl_806059CC;
+    mMirror = false;
+}
+
+// Keeps the active playback settings when no override record is present.
+void cAnimPlaybackSettings::CopyFrom(const cAnimPlaybackSettings* other)
+{
+    if (other) {
+        *this = *other;
+    }
+}
+
+// Exposes the playback options and the available types for event registration.
+void cAnimInfo::Register()
+{
+    AddByte(lbl_806059D0, &mPlayback.mLoop, lbl_806059D8, 0);
+    AddBool(lbl_806059E0, &mPlayback.mMirror, lbl_806059E8, lbl_806059EC);
+    AddFloat(lbl_806059F0, &mPlayback.mDataRate, lbl_806059FC, 0);
+    char tags[2000];
+    int remaining = sizeof(tags);
+    fn_8037BB0C(tags, &remaining);
+    AddParsable(lbl_80605A04, lbl_80605A0C, &mEvents, tags);
+}
+
+// Resets playback values without disturbing the event list.
+void cAnimInfo::Slot6()
+{
+    mPlayback.Reset();
+}
+
 // Supplies the class name used by the shared tuning system.
 const char* cAnimInfo::GetName()
 {
@@ -378,6 +438,26 @@ cTunables* cAnimInfo::Create()
 cAnimInfo* cAnimInfo::Find(unsigned int nameHash)
 {
     return (cAnimInfo*)cTunablesList::Get()->Find(lbl_8069593C, nameHash, 0);
+}
+
+// Supplies the heading in radians for comparing animation directions.
+float cPlayerNode618::GetHeading()
+{
+    return mHeading;
+}
+
+// Updates the heading used by animation selection.
+void cPlayerNode618::SetHeading(float heading)
+{
+    mHeading = heading;
+}
+
+// A zero event code leaves the current selection code in place.
+void cPlayerNode618::SetAnimationCode(int code)
+{
+    if (code) {
+        mAnimationCode = code;
+    }
 }
 
 extern unsigned int lbl_8069595C, lbl_80695960, lbl_80695964;
