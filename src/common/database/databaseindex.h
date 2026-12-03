@@ -39,12 +39,17 @@ public:
     int FindIndexOrDefault(unsigned int key) const;
 
 protected:
+    cDatabaseIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount);
     unsigned int GetRowCapacity() const { return mRowCapacity; }
 
 private:
     char mUnknown00[0x10]; // Fields before the hash table are unresolved.
     cHashTable* mLookup;
+
+protected:
     unsigned int mFallbackKey;
+
+private:
     unsigned int mChecksum;
     unsigned int mRowCapacity;
 };
