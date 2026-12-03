@@ -136,4 +136,22 @@ private:
     int mHitWhere;
 };
 
+// Marks completion of the swing animation.
+class cSwingComplete : public cAnimationMarker {
+public:
+    cSwingComplete();
+    // Uses the shared animation-event cleanup.
+    virtual ~cSwingComplete() {}
+    // Identifies the marker by name in the tuning registry.
+    virtual const char* GetName() { return "cSwingComplete"; }
+    // Supplies the marker's tuning ID.
+    virtual unsigned int GetTypeId() { return TYPE_ID; }
+    virtual cTunables* Create();
+    // Selects the notification specific to this marker.
+    virtual int GetMarkerKind() { return MARKER_KIND; }
+
+private:
+    enum { TYPE_ID = 0xFCF3F4A9, MARKER_KIND = 4 };
+};
+
 #endif
