@@ -1027,47 +1027,67 @@ private:
 };
 
 // Clears all allocated rows before resetting the hash table's active range.
+inline void ClearDatabaseDescriptorRows(cHashTable*& state, cDatabaseIndex*& index)
+{
+    if (index)
+        index->ClearRows();
+    if (state)
+        state->ResetCount();
+}
+
 inline void ClearDatabaseDescriptorRows(DatabaseIndexedDescriptorView* table)
 {
-    if (table->mIndex)
-        table->mIndex->ClearRows();
-    if (table->mState)
-        table->mState->ResetCount();
+    ClearDatabaseDescriptorRows(table->mState, table->mIndex);
 }
 
 // Uses the fallback row when the requested key is missing.
+inline void ClearDatabaseDescriptorRow(cDatabaseIndex*& index, unsigned int key)
+{
+    if (index)
+        index->ClearRow(index->FindIndexOrDefault(key));
+}
+
 inline void ClearDatabaseDescriptorRow(DatabaseIndexedDescriptorView* table, unsigned int key)
 {
-    if (table->mIndex)
-        table->mIndex->ClearRow(table->mIndex->FindIndexOrDefault(key));
+    ClearDatabaseDescriptorRow(table->mIndex, key);
 }
 
 // Removes a found key after clearing its row. Missing keys leave both stores alone.
-inline int EraseDatabaseDescriptorRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+inline int EraseDatabaseDescriptorRow(cHashTable*& state, cDatabaseIndex*& index, unsigned int key)
 {
-    int row = table->mIndex->FindIndex(key);
+    int row = index->FindIndex(key);
     int removed;
     if (row == -1) {
         removed = 0;
     } else {
-        table->mIndex->ClearRow(row);
-        table->mState->RemoveAt(row);
+        index->ClearRow(row);
+        state->RemoveAt(row);
         removed = 1;
     }
     return removed;
 }
 
+inline int EraseDatabaseDescriptorRow(DatabaseIndexedDescriptorView* table, unsigned int key)
+{
+    return EraseDatabaseDescriptorRow(table->mState, table->mIndex, key);
+}
+
 // Releases the two owned stores independently and clears each pointer.
+inline void ReleaseDatabaseDescriptorStorage(cHashTable*& state, cDatabaseIndex*& index)
+{
+    if (state) {
+        delete state;
+        state = 0;
+    }
+    if (index) {
+        delete index;
+        index = 0;
+    }
+}
+
 inline void ReleaseDatabaseDescriptorStorage(DatabaseIndexedDescriptorView* table)
 {
-    if (table->mState) {
-        delete table->mState;
-        table->mState = 0;
-    }
-    if (table->mIndex) {
-        delete table->mIndex;
-        table->mIndex = 0;
-    }
+    ReleaseDatabaseDescriptorStorage(table->mState, table->mIndex);
 }
 
 #endif
