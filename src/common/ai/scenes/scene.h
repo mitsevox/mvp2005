@@ -147,10 +147,15 @@ struct cAIManagerUnk8 {
 class cAIManager : public cAIBase {
 public:
     int GetEventCode();
+    void PrepareFieldingForPlay();
     void SetFieldingMode7();
     void StartWindup();
+    void OnPitchReleased(const COORD3& position);
+    void OnPitchBounce();
     void EndPlay(int code);
     void StartBatterRunning();
+    void OnBallPutInPlay();
+    void OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail);
     void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
     void ResetFieldingAndPitchCountdown();
     int GetWindupEvent();

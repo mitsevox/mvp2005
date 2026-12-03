@@ -14,6 +14,8 @@ extern int gUmpireCall34Pending;
 extern float gUmpireBallCallDelay;
 extern const char* gBlownCallTunablesClassName;
 extern unsigned int lbl_8068BF04;
+extern "C" void fn_801BDB84(cUmpireDecision* decision, cBallActor* ball, int ruling, int mode,
+                            COORD3 position);
 
 // Tests whether the ball lies on the foul side of either line from home plate.
 bool IsOutsideFoulLines(const COORD3& position);
@@ -302,6 +304,24 @@ void cUmpireAI::RecordBaseArrival(cPlayer* player, int base) {
         call.mCallCode = callCode;
         call.mTime = time;
     }
+}
+
+// Latches the decision cue so the scene only receives it once for the ruling.
+void cUmpireDecision::SignalDecisionCue() {
+    mUnk30 = 1;
+    fn_8037893C(&mScene->mSceneEventNode, 0x3C, 0, 0, 0);
+}
+
+// Alerts the scene and the umpire actor that the batter may run on the third strike.
+void cUmpireAI::SignalDroppedThirdStrike(cBallActor*) {
+    fn_8037893C(&mScene->mSceneEventNode, 0x55, 0, 0, 0);
+    mSignals->SignalDroppedThirdStrike();
+}
+
+// Checks the ball at the default point if its live-ball ruling is still pending.
+void cUmpireDecision::CheckUnruledLiveBall(cBallActor* ball) {
+    if (ball->mUnk38C == 1 && mBallRuling == -1)
+        fn_801BDB84(this, ball, 0, 0, gZeroCoord3);
 }
 
 // Records the live-ball ruling and signals the scene when the ball state is one.

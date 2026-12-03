@@ -22,6 +22,8 @@ public:
     bool IsRulingStateFour();
     bool IsRulingStateTwo();
     void UseLiveBallRuling(cBallActor* ball);
+    void SignalDecisionCue();
+    void CheckUnruledLiveBall(cBallActor* ball);
     void RuleDeadBall();
     void Unk801B9EC0();
     bool IsBallInFairTerritory(cBallActor* ball);
@@ -85,6 +87,7 @@ public:
     bool HasDeadBallRuling();
     void OnBatterChargesMound();
     void OnBallPutInPlay();
+    void SignalDroppedThirdStrike(cBallActor* ball);
     void ClearBlownCall();
     bool IsBallCallTimerExpired();
     bool IsBallCallTimerRunning();
