@@ -37,7 +37,7 @@ float cPlayer::GetInjuryOdds(int selector)
     return odds;
 }
 
-// Rolls injury event 0 for the runner list checked after action 6.
+// Rolls the injury check for a runner queued past the next base.
 void cPlayer::RollPastNextBaseInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(0)) {

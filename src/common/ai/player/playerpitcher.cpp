@@ -185,7 +185,7 @@ float cPlayerRatings::Unk802540A0(int category, int group)
     return fn_800989C8(team, category, (unsigned char)player->mByte70C, group);
 }
 
-// Adds the second group's integer stat across both roster splits.
+// Adds the second family's integer stat for the selected group across both roster splits.
 int cPlayerRatings::Unk802540E4(int category, int group)
 {
     cPlayer* player = mPlayer;
@@ -193,7 +193,7 @@ int cPlayerRatings::Unk802540E4(int category, int group)
     return fn_80098C68(team, category, (unsigned char)player->mByte70C, group);
 }
 
-// Reads the second group's floating-point stat using both roster splits.
+// Reads the second family's floating-point stat for the selected group across both roster splits.
 float cPlayerRatings::Unk80254128(int category, int group)
 {
     cPlayer* player = mPlayer;
