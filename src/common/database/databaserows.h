@@ -26,7 +26,7 @@ struct DatabaseStoredRows {
 struct DatabaseLabelRow {
     char mUnknown00[0x18]; // The linked label operations own the leading storage.
     unsigned int mWord;   // 0x18
-    char mUnknown1C[4];   // Unresolved final word inside the 0x20-byte record.
+    char mUnknown1C[4];   // The native vtable pointer stays opaque in this row view.
 };
 
 // The sixteen fixed-size label rows begin after the active count.
@@ -44,7 +44,7 @@ struct DatabaseLabelRows {
 
 struct DatabaseLinkRow;
 
-// In progress. Only the counts for the three linked record operations are exposed here.
+// In progress. The count view ends before the native vtable pointer at +0x804.
 struct DatabaseLinkStore {
     char mUnknown000[0x528];        // Linked code owns the 30 primary rows.
     unsigned int mLinkCount;       // 0x528
@@ -54,9 +54,9 @@ struct DatabaseLinkStore {
     unsigned int mSecondListCount; // 0x800
 };
 
-// In progress. The linked copy and delete operations use six words per record.
+// In progress. The linked operations manage five payload words and the native vtable pointer.
 struct DatabaseCompactRow {
-    unsigned int mWords[6]; // The interpretation of the six stored words is unresolved.
+    unsigned int mWords[6]; // +0x14 is the native vtable pointer. Payload fields stay opaque.
 };
 
 // The thirty-two compact rows begin after the active count.
