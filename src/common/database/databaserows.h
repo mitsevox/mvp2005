@@ -182,7 +182,9 @@ struct DatabaseIndexedRow {
     DatabaseIndexedRowSection mSections[4];
     DatabaseIndexedWordPair mPairs[2][2];
     unsigned int mTailWords[3];
-    char mUnknown1DC[4]; // Final word outside the tail word array.
+
+    virtual ~DatabaseIndexedRow();
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
 };
 
 // An entry stores five words. The third and fourth are signed.
@@ -246,11 +248,12 @@ struct DatabaseIndexedRowStore {
     virtual unsigned int CalculateChecksum() const;
 
     int FindRowIndex(unsigned int key) const;
+    void ResetStorage();
 
 private:
     char mUnknown000[4]; // First store word is unresolved.
     cHashTable* mLookup;
-    char mUnknown008[4]; // Word before the separately transferred row count.
+    unsigned int mCapacity;
 
 public:
     unsigned int mCount;

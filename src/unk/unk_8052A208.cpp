@@ -1235,55 +1235,6 @@ extern "C" void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int, uns
     fn_8052E560(store->GetRowArray(), firstWord, secondWord, thirdWord, fifthWord, fourthWord);
 }
 
-// Starts with an empty tag and two cleared sections.
-DatabaseLinkRow::DatabaseLinkRow()
-{
-    ClearDatabaseLinkRow(this);
-}
-
-// Reads the second word of a valid first-list row.
-extern "C" unsigned int GetDatabaseFirstLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row)
-{
-    unsigned int word = 0;
-    if (row < store->mFirstListCount) {
-        const DatabaseLinkCompanionRow* entry = store->mFirstList + row;
-        word = entry->mSecondWord;
-    }
-    return word;
-}
-
-// Reads the tag of a valid first-list row.
-extern "C" unsigned int GetDatabaseFirstLinkListTag(const DatabaseLinkStore* store, unsigned int row)
-{
-    unsigned int tag = 0;
-    if (row < store->mFirstListCount) {
-        const DatabaseLinkCompanionRow* entry = store->mFirstList + row;
-        tag = entry->mTag;
-    }
-    return tag;
-}
-
-// Reads the second word of a valid second-list row.
-extern "C" unsigned int GetDatabaseSecondLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row)
-{
-    unsigned int word = 0;
-    if (row < store->mSecondListCount) {
-        const DatabaseLinkCompanionRow* entry = store->mSecondList + row;
-        word = entry->mSecondWord;
-    }
-    return word;
-}
-
-// Reads the tag of a valid second-list row.
-extern "C" unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsigned int row)
-{
-    unsigned int tag = 0;
-    if (row < store->mSecondListCount) {
-        const DatabaseLinkCompanionRow* entry = store->mSecondList + row;
-        tag = entry->mTag;
-    }
-    return tag;
-}
 
 extern "C" void fn_8052E504(DatabasePayloadRow* row);
 
@@ -1347,4 +1298,87 @@ int DatabaseIndexedRowStore::FindRowIndex(unsigned int key) const
     int first = -1;
     mLookup->FindValues(first, second, key);
     return first;
+}
+
+extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
+
+// Backing storage belongs to the store; the row itself has no separate release.
+DatabaseIndexedRow::~DatabaseIndexedRow()
+{
+}
+
+// Releases the owned rows in array destruction order.
+DatabaseIndexedRowStore::~DatabaseIndexedRowStore()
+{
+    if (mRows) {
+        delete[] mRows;
+        mRows = 0;
+    }
+}
+
+// Transfers the live count and visits every allocated row with the same cursor.
+void DatabaseIndexedRowStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
+    for (unsigned int row = 0; row < mCapacity; ++row)
+        mRows[row].Transfer(cursor, transfer);
+}
+
+// Clears the live rows and lookup while retaining their allocated capacity.
+void DatabaseIndexedRowStore::ResetStorage()
+{
+    mLookup->ResetCount();
+    mCount = 0;
+    for (unsigned int row = 0; row < mCapacity; ++row)
+        fn_8053B548(mRows + row, 0);
+}
+
+// Starts with an empty tag and two cleared sections.
+DatabaseLinkRow::DatabaseLinkRow()
+{
+    ClearDatabaseLinkRow(this);
+}
+
+// Reads the second word of a valid first-list row.
+extern "C" unsigned int GetDatabaseFirstLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int word = 0;
+    if (row < store->mFirstListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mFirstList + row;
+        word = entry->mSecondWord;
+    }
+    return word;
+}
+
+// Reads the tag of a valid first-list row.
+extern "C" unsigned int GetDatabaseFirstLinkListTag(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int tag = 0;
+    if (row < store->mFirstListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mFirstList + row;
+        tag = entry->mTag;
+    }
+    return tag;
+}
+
+// Reads the second word of a valid second-list row.
+extern "C" unsigned int GetDatabaseSecondLinkListSecondWord(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int word = 0;
+    if (row < store->mSecondListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mSecondList + row;
+        word = entry->mSecondWord;
+    }
+    return word;
+}
+
+// Reads the tag of a valid second-list row.
+extern "C" unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsigned int row)
+{
+    unsigned int tag = 0;
+    if (row < store->mSecondListCount) {
+        const DatabaseLinkCompanionRow* entry = store->mSecondList + row;
+        tag = entry->mTag;
+    }
+    return tag;
 }

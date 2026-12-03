@@ -7410,7 +7410,6 @@ void DatabaseLookupTailRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer&
     transfer.TransferBytes(cursor, mRows, GetRowCapacity() * sizeof(*mRows));
 }
 
-extern "C" void fn_8053BE58(DatabaseIndexedRowStore* store);
 extern "C" void fn_8053B548(DatabaseIndexedRow* row, int keepPairs);
 
 // Initializes the owned pointers before storage is created.
@@ -7590,7 +7589,7 @@ void DatabaseLookupDescriptor::ClearRows()
     if (mIndex)
         mIndex->ClearRows();
     if (mIndexedRows)
-        fn_8053BE58(mIndexedRows);
+        mIndexedRows->ResetStorage();
     for (int i = 0; i < 2; ++i)
         mPairIndexes[i]->ClearRows();
     if (mTailIndex)
