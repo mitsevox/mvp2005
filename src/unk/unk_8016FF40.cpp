@@ -93,19 +93,18 @@ private:
     enum { kCapacity = 5, kQueueFull = 4 };
 
     Callback mEntries[kCapacity];
-    unsigned char mUnknown28[8];
+    unsigned char mUnknown28[8]; // The words between the queue and status are unresolved.
     int mStatus;
 };
 
 // Store a callback in the first vacant entry and report when the queue is full.
 int cDeferredCallbackOwner::QueueCallback(Callback callback)
 {
-    const Callback value = callback;
     for (int i = 0; i < kCapacity; ++i)
     {
         if (!mEntries[i])
         {
-            mEntries[i] = value;
+            mEntries[i] = callback;
             return 1;
         }
     }
@@ -130,6 +129,45 @@ void cDeferredCallbackOwner::ClearCallbacks()
 {
     for (int i = 0; i < kCapacity; ++i)
         mEntries[i] = 0;
+}
+
+class cRecordCallbackDriver
+{
+public:
+    typedef void (cRecordCallbackDriver::*Callback)();
+
+    void SetPendingCallback(int request, Callback callback);
+    void ClearRegions();
+
+private:
+    enum { kRegionCount = 4 };
+
+    unsigned char mUnknown00[0x1C]; // Fields before the checksum regions are unresolved.
+    cEncodedRecord::Segment mRegions[kRegionCount];
+    unsigned char mUnknown3C[0x38]; // Layout between the regions and callbacks is unresolved.
+    Callback mReadyCallback;
+    int mPendingRequest;
+    Callback mPendingCallback;
+};
+
+extern const cRecordCallbackDriver::Callback lbl_805CB1CC;
+
+// Queue the requested callback behind the callback that makes it active.
+void cRecordCallbackDriver::SetPendingCallback(int request, Callback callback)
+{
+    mPendingRequest = request;
+    mPendingCallback = callback;
+    mReadyCallback = lbl_805CB1CC;
+}
+
+// Empty each checksum region without altering its position in the driver.
+void cRecordCallbackDriver::ClearRegions()
+{
+    for (int i = 0; i < kRegionCount; ++i)
+    {
+        mRegions[i].mBytes = 0;
+        mRegions[i].mLength = 0;
+    }
 }
 
 extern cTextRecordNode* lbl_8061C66C;
