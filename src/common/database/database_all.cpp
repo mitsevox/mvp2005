@@ -48,10 +48,25 @@ int cDatabaseIndex::FindIndexOrDefault(unsigned int key) const
     return index;
 }
 
+// Applies the selected field's normalization to the integer stored in the row.
+extern "C" float ReadNormalizedDatabaseField(cDatabaseIndex* index, int field, unsigned int row)
+{
+    return NormalizeDatabaseFieldValue(index, field, index->ReadInt(field, row));
+}
+
+// Maps the field's integer range to the closed interval from zero to one.
+extern "C" float NormalizeDatabaseFieldValue(cDatabaseIndex* index, int field, int value)
+{
+    const float maximum = index->GetFieldMaximum(field);
+    const float minimum = index->GetFieldMinimum(field);
+    float normalized = (static_cast<float>(value) - minimum) / (maximum - minimum);
+    normalized = normalized > 1.0f ? 1.0f : normalized >= 0.0f ? normalized : 0.0f;
+    return normalized;
+}
+
 extern "C" {
 unsigned int FindDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
 unsigned int FindAuxiliaryDatabaseKeyByValue(cHashTable* const& hash, int value, int payload);
-float fn_8007189C(cDatabaseIndex* index, int field, unsigned int row);
 }
 
 extern const char* lbl_80619308;
@@ -277,13 +292,13 @@ int DatabaseTableDescriptor::FindFirstValue(unsigned int key) const
 float cDatabaseTableManager::GetAuxiliaryNormalizedFieldByKey(int field, unsigned int key) const
 {
     cDatabaseIndex* index = mAuxiliaryTable.mIndex;
-    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+    return ReadNormalizedDatabaseField(index, field, index->FindIndexOrDefault(key));
 }
 
 // Reads the normalized auxiliary field at an existing row index.
 float cDatabaseTableManager::GetAuxiliaryNormalizedFieldByRow(int field, unsigned int row) const
 {
-    return fn_8007189C(mAuxiliaryTable.mIndex, field, row);
+    return ReadNormalizedDatabaseField(mAuxiliaryTable.mIndex, field, row);
 }
 
 // Returns the auxiliary field's maximum.
@@ -302,13 +317,13 @@ int cDatabaseTableManager::GetAuxiliaryFieldMinimum(int field) const
 float cDatabaseTableManager::GetExtendedNormalizedFieldByKey(int field, unsigned int key) const
 {
     cDatabaseIndex* index = mExtendedTable.mIndex;
-    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+    return ReadNormalizedDatabaseField(index, field, index->FindIndexOrDefault(key));
 }
 
 // Reads the normalized extended field at an existing row index.
 float cDatabaseTableManager::GetExtendedNormalizedFieldByRow(int field, unsigned int row) const
 {
-    return fn_8007189C(mExtendedTable.mIndex, field, row);
+    return ReadNormalizedDatabaseField(mExtendedTable.mIndex, field, row);
 }
 
 // Returns the extended field's maximum.
@@ -490,7 +505,7 @@ void cDatabaseTableManager::WriteTable4IntByRow(int field, unsigned int row, int
 float cDatabaseTableManager::GetAuxiliarySecondaryNormalizedFieldByKey(int field, unsigned int key, int secondary) const
 {
     cDatabaseIndex* index = mAuxiliarySecondaryIndexes[secondary];
-    return fn_8007189C(index, field, index->FindIndexOrDefault(key));
+    return ReadNormalizedDatabaseField(index, field, index->FindIndexOrDefault(key));
 }
 
 // Reads the selected auxiliary index with its fallback row on a missing key.
