@@ -1,6 +1,8 @@
 #ifndef REALSTD_USTR_H
 #define REALSTD_USTR_H
 
+#include <stdarg.h>
+
 extern "C" {
 void USTR_decodehex(unsigned short* destination, const unsigned char* source);
 void USTR_strcpyW(char* destination, const unsigned short* source);
@@ -19,6 +21,8 @@ unsigned short* USTR_writeunsigned(unsigned short* end, unsigned int value, unsi
                                    const unsigned short* digits);
 unsigned short* USTR_writeabs(unsigned short* end, int value, unsigned int radix,
                               const unsigned short* digits);
+void USTR_vsprintf(unsigned short* destination, const unsigned short* format, va_list args);
+void USTR_sprintf(unsigned short* destination, const unsigned short* format, ...);
 }
 
 #endif

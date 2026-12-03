@@ -12,13 +12,15 @@ int SFILTER_unpacklf(void *state, int count, void *, void *output, int) {
     float *dest = (float *)output;
     if (count > 0) {
         do {
+            unsigned int loopEnd = unpack->loopEnd;
             unsigned int frame = unpack->frame;
-            int available = unpack->loopEnd - frame + 1;
+            int available = loopEnd - frame + 1;
             if (count < available) {
                 available = count;
             }
             if (unpack->unpack) {
-                lbl_806AA2D4.decode16(available, unpack->samples + frame, dest);
+                const unsigned char *samples = (const unsigned char *)unpack->samples;
+                lbl_806AA2D4.decode16(available, (const short *)(samples + (frame << 1)), dest);
             }
             dest += available;
             unpack->frame += available;
