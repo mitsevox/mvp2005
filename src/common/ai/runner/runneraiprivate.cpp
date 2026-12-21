@@ -432,7 +432,7 @@ void cRunnerAIPrivate::RestoreRunnersFromRoster() {
         int slot = base + 10;
         bool changedSlot = runner->mSlot != slot;
         mScene->AssignPlayerSlot(runner, slot);
-        int currentBase = Unk8014E310(runner->mSlot);
+        int currentBase = RunnerSlotToBase(runner->mSlot);
         currentBase = currentBase > 2 ? 2 : currentBase < 0 ? 0 : currentBase;
 
         cPlayerPart58C& movement = *runner;
@@ -476,12 +476,12 @@ void cRunnerAIPrivate::Unk8026587C() {}
 void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
     fn_8035E704(&mCommands, runner->mSlot);
     cPlayerPart58C& movement = *runner;
-    int base = Unk8014E310(runner->mSlot);
+    int base = RunnerSlotToBase(runner->mSlot);
     movement.mInt30 = base;
     fn_8025480C(&movement, -1);
     movement.mInt44 = 0;
     SetRunnerTargetBaseAndNotify(&movement, base, 0);
-    runner->SetPosition(Unk8014E388(base));
+    runner->SetPosition(GetBasePosition(base));
     runner->Unk80242E28(1.0f);
     ClearRunnerList();
 }

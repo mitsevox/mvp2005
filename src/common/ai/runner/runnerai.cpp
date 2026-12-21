@@ -12,13 +12,13 @@
 #include "common/animation/chooser.h"
 #include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
+#include "gc/exception/basepositions.h"
 
 extern "C" {
 int fn_802574DC(cRunnerAI* owner, cPlayer* runner, int reason);
 int fn_8035E630(cRunnerBaseCache* cache, cPlayer* runner);
 int fn_8035E69C(cRunnerBaseCache* cache, int slot);
 void fn_8025480C(cPlayerPart58C* movement, int base);
-float fn_8014E40C(cPlayer* runner, int base);
 float fn_80259A74(cRunnerAI* owner, int runnerSlot, int base);
 extern float lbl_8061E4D4;
 }
@@ -432,7 +432,7 @@ void cRunnerAI::FinishPlay() {
                 fn_80255314(&movement, movement.Unk8035E318(), 0);
             }
             int target = runner->mTargetBase;
-            if (target > Unk8014E310(runner->mSlot) + 1)
+            if (target > RunnerSlotToBase(runner->mSlot) + 1)
                 mPrivate->mInjuries.AddPastNextBase(runner);
         }
     }
@@ -486,7 +486,7 @@ bool cRunnerAI::GetBaseProgress(int slot, float* progress, int* current, int* ne
 
     GetBasePair(runner, current, next);
     const COORD3& position = runner->mPosition;
-    COORD3 base = Unk8014E388(*current);
+    COORD3 base = GetBasePosition(*current);
     COORD3 offset;
     offset.x = position.x - base.x;
     offset.y = position.y - base.y;
@@ -574,7 +574,7 @@ bool cRunnerAI::IsFirstRunnerNearSecondForOut(cPlayer* runner, int reason) {
     if (runner->mSlot == 10) {
         cPlayerPart58C& movement = *runner;
         if (movement.mTargetBase == 0 && movement.mInt30 == 1 &&
-            !(fn_8014E40C(runner, 1) >= 291600.0f) && mPrivate->mUnk464 != 2) {
+            !(DistanceSquaredToBase(runner, 1) >= 291600.0f) && mPrivate->mUnk464 != 2) {
             eligible = reason == 4;
         }
     }
@@ -585,7 +585,7 @@ bool cRunnerAI::IsFirstRunnerNearSecondForOut(cPlayer* runner, int reason) {
 void cRunnerAI::SetRunOutState(int state) {
     for (int slot = 10; slot <= 12; ++slot) {
         cPlayer* runner = GetScene()->GetPlayer(slot);
-        int base = Unk8014E310(slot);
+        int base = RunnerSlotToBase(slot);
         if (runner) {
             cPlayerPart58C& movement = *runner;
             int running = movement.mFlag04_2;
