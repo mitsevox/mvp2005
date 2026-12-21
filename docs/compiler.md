@@ -192,7 +192,9 @@ tevstage, texturerc and viewport, among the initialized ones. GCC 2.95 puts such
 unless its declaration names a section, so those class declarations carry
 `__attribute__((section(".data")))` (`EAGL_DATA`, `src/eagl/base.h`). viewport's
 `DEFAULT_BASE_VERBOSITY`, a `const int`, is in `.data` too, which the attribute also gives. The
-`_cmn` files' verbosity controls are in `.bss`, so their declarations have no attribute.
+`_cmn` files' verbosity controls are in `.bss`, so their declarations have no attribute. No option
+does this for a whole file: none of the 358 option names from cc1plus's strings that it accepts
+puts a constructed static in `.data`, and ProDG 3.5, 3.7 and 3.8.1 use `.bss` too.
 
 The strings of functions ngcld dropped stay in `.rodata`. They name functions the DOL no longer
 has: device_cmn, rendermethod, rendercontext and spheremapmanager hold the text of deprecated
