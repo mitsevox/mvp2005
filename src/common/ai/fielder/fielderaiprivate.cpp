@@ -1106,7 +1106,7 @@ cPlayerAction* RunToBaseAction32(cScene*, cPlayer* fielder, cFielderCommand* com
     if (command->mHasDirection == 1) {
         fn_8027A898(goal, command->GetDirection());
     } else {
-        COORD3 direction = Subtract(kPitchersRubber, Unk8014E388(command->mBase));
+        COORD3 direction = Subtract(kPitchersRubber, GetBasePosition(command->mBase));
         fn_8027A898(goal, direction);
     }
     action->SetUnk38(command->mUnk0C);

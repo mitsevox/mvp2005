@@ -13,6 +13,7 @@
 #include "common/animation/movementgoal.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
+#include "gc/exception/basepositions.h"
 #include <math.h>
 
 // x limited to lo..hi; x is evaluated up to three times.
@@ -1172,12 +1173,10 @@ extern cPlayerThrowRatingTuning lbl_8068CCF4;
 extern cPlayerTuningUnkCCF8 lbl_8068CCF8;
 extern cPlayerInjuryTuning lbl_8068CCFC;
 
-extern "C" int fn_8014E498(COORD3 position, float* distanceSquared);
-
 // Finds the nearest base in the field plane, with optional squared distance.
 int cPlayer::GetNearestBase(float* distanceSquared)
 {
-    return fn_8014E498(mPosition, distanceSquared);
+    return FindNearestBase(mPosition, distanceSquared);
 }
 
 // Updates the field assignment and refreshes animation state when it changes.
