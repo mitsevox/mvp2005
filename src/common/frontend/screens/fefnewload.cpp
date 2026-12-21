@@ -1,0 +1,67 @@
+#include "common/frontend/screens/fefnewload.h"
+
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+
+// Has no state of its own.
+cFEFNewLoad::cFEFNewLoad(const char* name, bool visible, bool enabled, int x, int y, int width,
+                         int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
+
+// Has nothing of its own to do each frame.
+void cFEFNewLoad::Update() {
+    cFEMenuScreen::Update();
+}
+
+// Has nothing of its own to put away.
+void cFEFNewLoad::OnExit() {
+    cFEMenuScreen::OnExit();
+}
+
+// Nothing is left to do.
+void cFEFNewLoad::OnExited() {}
+
+// Nothing to do.
+void cFEFNewLoad::Unk238() {}
+
+// Nothing to do.
+void cFEFNewLoad::Unk240() {}
+
+// Goes on to the next screen.
+bool cFEFNewLoad::OnAccept(int pad) {
+    cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Moves left in the menu.
+bool cFEFNewLoad::OnLeft(int pad) {
+    mCell->OnLeft();
+    return true;
+}
+
+// Left was let go: the menu stops scrolling.
+bool cFEFNewLoad::OnLeftReleased(int pad) {
+    mCell->OnLeftReleased();
+    return true;
+}
+
+// Moves right in the menu.
+bool cFEFNewLoad::OnRight(int pad) {
+    mCell->OnRight();
+    return true;
+}
+
+// Right was let go: the menu stops scrolling.
+bool cFEFNewLoad::OnRightReleased(int pad) {
+    mCell->OnRightReleased();
+    return true;
+}
+
+// A pick in the menu goes on to the next screen.
+bool cFEFNewLoad::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mCell) {
+        cFEManager::Get()->GoToNextScreen(this);
+        return true;
+    }
+    return false;
+}

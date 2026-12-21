@@ -8,3 +8,5 @@ the zone group, index and flag word before calling the setup hook.
 - The submitted form reuses the pitcher's corner construction inline and retains the component
   copies. It gives 54 instructions and 89.32692% in objdiff. The argument copies and final store
   schedule still differ.
+
+Exact (100% objdiff) with the two derived corners built in the assignments.

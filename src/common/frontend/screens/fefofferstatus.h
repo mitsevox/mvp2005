@@ -1,0 +1,35 @@
+// fefofferstatus.h: FOFFERSTATUS, one of the menu screens. The factory (0x800BCF98) builds
+// cFEFOfferStatus for that name.
+#ifndef FEFOFFERSTATUS_H
+#define FEFOFFERSTATUS_H
+
+#include "common/frontend/fescreen.h"
+
+class cFEGridGroup;
+class cFENavBar;
+
+// The contract offers that the user has made to players, and what became of them. In progress.
+class cFEFOfferStatus : public cFEMenuScreen {
+public:
+    cFEFOfferStatus(const char* name, bool visible, bool enabled, int x, int y, int width,
+                    int height, int layer);
+    virtual ~cFEFOfferStatus() {}
+
+    virtual void OnEnter();
+    virtual bool OnUp(int pad);
+    virtual bool OnUpReleased(int pad);
+    virtual bool OnDown(int pad);
+    virtual bool OnDownReleased(int pad);
+    virtual void OnNavBar(int command, int pad);
+    virtual void Unk228(int value);
+    virtual bool Unk258(cFEElement* element, int row, int column, int value);
+
+private:
+    cFEScreen* mPlayerInfoBar;
+    cFEScreen* mTbPlayerInfo;
+    cFENavBar* mNavBar;
+    cFEGridGroup* mCell;
+    char mPad144[0x12c]; // Not read yet.
+};
+
+#endif

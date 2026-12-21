@@ -437,7 +437,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             } else if (stick == 7) {
                 value = 0.15f;
             } else {
-                int right = player->GetAnimInt2C() == 0;
+                int right = player->GetThrowHand() == 0;
                 if (ball.y >= 60.0f) {
                     switch (stick) {
                     case 2:
@@ -512,7 +512,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
         int nearer = IsPlayerCloser(player);
-        int right = player->GetAnimInt2C() == 0;
+        int right = player->GetThrowHand() == 0;
         value = 0.1f;
         if (nearer) {
             if (!right) {
@@ -799,7 +799,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
         int nearer = IsPlayerCloser(player);
-        int right = player->GetAnimInt2C() == 0;
+        int right = player->GetThrowHand() == 0;
         if (IsControllerControlActive(player->mScene->GetControllerSlot(4), 0xBE)) {
             if (stick >= 1 && stick <= 3)
                 value = 0.7f;
