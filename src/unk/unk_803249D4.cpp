@@ -1,5 +1,5 @@
-#include "common/animation/animclientpool.h"
 #include "gamelib/gamelib.h"
+#include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
 #include "unk/unk_803249D4.h"
 
@@ -248,7 +248,7 @@ void cTimelineSamples::ActivateSecondaryBuffer()
     }
 }
 
-extern int lbl_80620298;
+extern int gReplayActive;
 
 // A new owner binds the scene before it acquires sample storage.
 cTimelineSamples::cTimelineSamples(cScene* scene)
@@ -299,7 +299,7 @@ void cTimelineSamples::Reset()
     }
     mActiveBufferIndex = 1;
     ActivateSecondaryBuffer();
-    lbl_80620298 = 0;
+    gReplayActive = 0;
     for (unsigned int i = 0; i < 13; ++i) {
         mPlayerBySlot[i] = 0;
     }
@@ -355,7 +355,7 @@ cPlayer* cTimelineSamples::GetCachedPlayer(unsigned int slot) const
 // Starts a scratch sample with an empty header and no continuation chunks.
 TimelineChunk* BeginTimelineSample()
 {
-    TimelineChunk* chunk = lbl_8061B8C0->GetSampleScratch();
+    TimelineChunk* chunk = gFirstGameLoop->GetSampleScratch();
     chunk->mNextOffset = 0;
     chunk->mTag = 0;
     return chunk;
