@@ -1,19 +1,232 @@
 // libeaglSNz.a(model.o) in the FIFA 2005 and UEFA CL 04-05 maps.
-// The start is provisional at the SetTextures fingerprint. The ctor-table entry ends the unit.
+// The start is provisional at SetTextures. The ctor-table entry ends the unit.
 #include "eagl/model.h"
 
+#include "eagl/Unk803D7868.h"
+#include "eagl/device.h"
 #include "eagl/geoprim.h"
 #include "eagl/rendercontext.h"
 #include "eagl/rendermethod.h"
 #include "eagl/singledraw.h"
+#include "eagl/tar.h"
+#include "eagl/transform.h"
 #include "eagl/viewport.h"
+#include "realcore/realmem.h"
+#include "realgraph/realshape/shape.h"
 #include <dolphin/mtx.h>
 #include <string.h>
 
 using namespace EAGL;
 
+// Finds the image with the given name in a shape file.
+static inline SHAPE* FindShape(SHAPEFILE* directory, const char* name) {
+    int count = directory->num;
+    for (int i = 0; i < count; ++i) {
+        SHAPE* shape = INLINESHAPE_pointer(directory, i);
+        char shortName[5];
+        char* entryName = SHAPE_longname(shape);
+        if (entryName == 0 || strlen(entryName) > 4) {
+            SHAPE_name(directory, i, shortName);
+            for (char* p = shortName + 3; p >= shortName && *p == ' '; --p)
+                *p = 0;
+            entryName = shortName;
+        }
+        entryName[4] = 0;
+        if (strcmp(name, entryName) == 0)
+            return shape;
+    }
+    return 0;
+}
+
+// Gives the model's textures their images from a shape file, matched by name. With no file, every
+// texture loses its image.
+void Model::SetTextures(const char* shapes) {
+    for (ModelShape_iterator entry = ModelShape_begin(), last = ModelShape_end(); entry != last;
+         ++entry) {
+        const char* name = (*entry).mName;
+        SHAPE* shape = 0;
+        if (shapes != 0)
+            shape = FindShape((SHAPEFILE*)shapes, name);
+        for (ModelShape::TAR_iterator texture = (*entry).TAR_begin();
+             texture != (*entry).TAR_end(); ++texture) {
+            TAR* tar = *texture;
+            if (shape != 0)
+                tar->SwapShape(shape);
+            else if (shapes == 0)
+                tar->SwapShape(0);
+        }
+    }
+}
+
+// Finds the textures with the given name, or an empty list.
+Model::TARList Model::GetTARList(const char* name) const {
+    ModelShape result(0, 0, 0, 0, 0);
+    if (name != 0) {
+        for (ModelShape_iterator entry = ModelShape_begin(), last = ModelShape_end(); entry != last;
+             ++entry) {
+            if (strcmp((*entry).mName, name) == 0) {
+                result = *entry;
+                return result;
+            }
+        }
+    }
+    return result;
+}
+
+// Puts one image on every texture in the list.
+void Model::SetTexture(const TARList& textures, SHAPE* shape) {
+    for (ModelShape::TAR_iterator texture = textures.TAR_begin(); texture != textures.TAR_end();
+         ++texture)
+        (*texture)->SwapShape(shape);
+}
+
 // Default logging level for loaded models.
 VerbosityControl Model::sVerbosityControl(4);
+
+// Draws the primitives of every visible group. A model without groups draws them all.
+inline void Model::DrawGeometry() {
+    if (mGeometry == 0)
+        return;
+
+    if (mGroupCount == 0) {
+        const int* command = mGeometry + 1;
+        int count = *command++;
+        while (count--) {
+            GeoPrim* prim = (GeoPrim*)*command++;
+            prim->mpRenderMethod->Draw(prim);
+        }
+    } else {
+        const int* command = mGeometry + 1;
+        for (int group = 0; group < mGroupCount; group++) {
+            int count = *command++;
+            if (IsGroupVisible(group)) {
+                while (count--) {
+                    GeoPrim* prim = (GeoPrim*)*command++;
+                    prim->mpRenderMethod->Draw(prim);
+                }
+            } else {
+                command += count;
+            }
+        }
+    }
+}
+
+// Draws the model and the models attached to it, unless it is outside the camera's view.
+void Model::Draw(MATRIX4& matrix) {
+    if (mPrimitiveCount == 0)
+        return;
+
+    ViewPort* viewPort = Device::GetCurrentDevice()->GetCurrentContext()->GetCurrentViewPort();
+    if (viewPort->GetAutomaticBoundingSphereCheck()) {
+        COORD3 centre;
+        COORD3 transformed;
+        centre.x = mBoundingSphere.x;
+        centre.y = mBoundingSphere.y;
+        centre.z = mBoundingSphere.z;
+        transformed.x = centre.x * matrix.m[0] + centre.y * matrix.m[4] +
+                        centre.z * matrix.m[8] + matrix.m[12];
+        transformed.y = centre.x * matrix.m[1] + centre.y * matrix.m[5] +
+                        centre.z * matrix.m[9] + matrix.m[13];
+        transformed.z = centre.x * matrix.m[2] + centre.y * matrix.m[6] +
+                        centre.z * matrix.m[10] + matrix.m[14];
+        if (!viewPort->IsSphereInView(transformed, mBoundingSphere.w))
+            return;
+    }
+
+    mLastDrawFrame = RenderContext::gCurrentFrameNumber;
+    gModelMatrix = matrix;
+    PSMTX44Concat(gModelMatrix.m44, gViewMatrix.m44, gModelViewMatrix.m44);
+    if (mPatches != 0)
+        Patch(mPatches);
+    EAGLInternal::CurrentVariation = mVariation;
+    if (RenderContextExtension::IsDebugTokenEnabled())
+        RenderContextExtension::SendDebugToken();
+
+    GeoPrim::gLastIdentifier = 0;
+    GeoPrim::gLastCompBlockIdx = -1;
+    DrawGeometry();
+    if (RenderMethod::gCleanUpFunction) {
+        RenderMethod::gCleanUpFunction();
+        RenderMethod::gCleanUpFunction = 0;
+    }
+
+    if ((int)mSharedChildren | (int)mWorldChildren | (int)mLocalChildren) {
+        Model* model;
+        for (model = mSharedChildren; model != 0; model = model->mNext)
+            model->Draw(matrix);
+        for (model = mWorldChildren; model != 0; model = model->mNext)
+            model->Draw(model->mMatrix);
+        for (model = mLocalChildren; model != 0; model = model->mNext) {
+            Transform transform;
+            transform.m = model->mMatrix;
+            transform.PrependMatrix(&matrix);
+            model->Draw(transform.m);
+        }
+    }
+}
+
+// Draws a range of copies of the model. Each visible copy has its own transform, texture variation
+// and values for the model's variables.
+void Model::DrawInstances(ModelInstance* instance, int first, int count) {
+    if (mPrimitiveCount == 0)
+        return;
+
+    int end = first + count;
+    int variableCount = instance->mVariableCount;
+    ModelInstance::InstanceVariable* variables = instance->mVariables;
+    const ModelInstance::InstanceState* states = instance->mStates;
+    const MATRIX4* matrices = instance->mMatrices;
+    ViewPort* viewPort;
+    TextureRenderContext* textureContext =
+        Device::GetCurrentDevice()->GetCurrentTextureRenderContext();
+    if (textureContext != 0)
+        viewPort = textureContext->GetCurrentViewPort();
+    else
+        viewPort = Device::GetCurrentDevice()->GetCurrentRenderContext()->GetCurrentViewPort();
+    int check = viewPort->GetAutomaticBoundingSphereCheck();
+    COORD3 centre;
+    centre.x = mBoundingSphere.x;
+    centre.y = mBoundingSphere.y;
+    centre.z = mBoundingSphere.z;
+    float radius = mBoundingSphere.w;
+
+    GeoPrim::gLastIdentifier = 0;
+    GeoPrim::gLastCompBlockIdx = -1;
+    for (int i = first; i < end; i++) {
+        if (!states[i].mIsVisible)
+            continue;
+        if (check) {
+            COORD3 transformed;
+            const MATRIX4& matrix = matrices[i];
+            transformed.x = centre.x * matrix.m[0] + centre.y * matrix.m[4] +
+                            centre.z * matrix.m[8] + matrix.m[12];
+            transformed.y = centre.x * matrix.m[1] + centre.y * matrix.m[5] +
+                            centre.z * matrix.m[9] + matrix.m[13];
+            transformed.z = centre.x * matrix.m[2] + centre.y * matrix.m[6] +
+                            centre.z * matrix.m[10] + matrix.m[14];
+            if (!viewPort->IsSphereInView(transformed, radius))
+                continue;
+        }
+        instance->mDrawCount++;
+        EAGLInternal::CurrentVariation = states[i].mVariation;
+        for (int j = 0; j < variableCount; j++) {
+            if (variables[j].mValues != 0) {
+                MEM_copy(variables[j].mDestination,
+                         (const char*)variables[j].mValues + i * variables[j].mStride,
+                         variables[j].mStride);
+            }
+        }
+        gModelMatrix = matrices[i];
+        PSMTX44Concat(gModelMatrix.m44, gViewMatrix.m44, gModelViewMatrix.m44);
+        if (RenderContextExtension::IsDebugTokenEnabled())
+            RenderContextExtension::SendDebugToken();
+        DrawGeometry();
+    }
+    if (RenderMethod::gCleanUpFunction) {
+        RenderMethod::gCleanUpFunction();
+        RenderMethod::gCleanUpFunction = 0;
+    }
+}
 
 // An empty model starts at the local origin with an identity transform.
 DynamicModel::DynamicModel() {

@@ -2,6 +2,8 @@
 #define EAGL_MODEL_H
 
 #include "eagl/base.h"
+#include "eagl/bitfield.h"
+#include "eagl/tar.h"
 #include "realcore/realmath.h"
 
 struct SHAPE;
@@ -11,14 +13,12 @@ namespace EAGLUtil { class SphereMapManager; }
 namespace EAGL {
 class DrawArray;
 class DynamicLoader;
-class TAR;
+class ModelInstance;
 struct GeoPrim;
 struct Variation;
 } // namespace EAGL
 
 namespace EAGLInternal {
-class BitField;
-
 // Index used by model command streams to resolve per-variation data.
 extern int CurrentVariation;
 
@@ -32,14 +32,69 @@ namespace EAGL {
 // In progress: only members used by the recovered methods are declared.
 class Model {
 public:
-    // View of the textures assigned to a resource name.
-    // In progress: the five-word layout follows texture lookup and replacement.
-    struct TARList {
+    // One named image of the model, with every texture that shows it.
+    struct ModelShape {
+        struct TAR_iterator;
+
         const char* mName;
         int mCount;
-        int mOffset;
-        TAR** mTextures;
-        const EAGLInternal::BitField* mOffsets;
+        int mOffset; // From a texture's first copy to the current variation's copy.
+        const char** mTextures;
+        const EAGLInternal::BitField* mOffsets; // Which textures have a copy per variation.
+
+        ModelShape() {}
+        ModelShape(const char* name, int count, int offset, const char** textures,
+                   const EAGLInternal::BitField* offsets)
+            : mName(name), mCount(count), mOffset(offset), mTextures(textures),
+              mOffsets(offsets) {}
+
+        TAR_iterator TAR_begin() const {
+            return TAR_iterator(mTextures, 0, mCount, mOffset, mOffsets);
+        }
+        TAR_iterator TAR_end() const {
+            return TAR_iterator(mTextures, mCount, mCount, mOffset, mOffsets);
+        }
+
+        // Steps through the textures as the current variation sees them.
+        struct TAR_iterator {
+            const char** mTextures;
+            int mIndex;
+            int mCount;
+            int mOffset;
+            const EAGLInternal::BitField* mOffsets;
+
+            TAR_iterator(const char** textures, int index, int count, int offset,
+                         const EAGLInternal::BitField* offsets)
+                : mTextures(textures), mIndex(index), mCount(count), mOffset(offset),
+                  mOffsets(offsets) {}
+
+            // A texture without variations uses its only copy.
+            int GetOffset() const {
+                if (mOffsets->GetBit(mIndex))
+                    return mOffset;
+                return 0;
+            }
+
+            TAR* operator*() const { return (TAR*)(mTextures[mIndex] + GetOffset()); }
+
+            // The current texture, or the array itself as the end marker.
+            TAR* Get() const {
+                if (mIndex >= mCount)
+                    return (TAR*)mTextures;
+                return **this;
+            }
+
+            TAR_iterator& operator++() {
+                ++mIndex;
+                return *this;
+            }
+            bool operator!=(const TAR_iterator& other) const { return Get() != other.Get(); }
+        };
+    };
+
+    // The textures that show the image with a given name.
+    struct TARList : public ModelShape {
+        TARList(const ModelShape& shape) : ModelShape(shape) {}
     };
 
     // In progress: the recovered searches use records with a sixteen-byte stride.
@@ -74,12 +129,61 @@ public:
         int mCount;
     };
 
+    struct ModelShape_iterator;
+
+    // The packed list starts at the first image name and stops at a null name.
+    ModelShape_iterator ModelShape_begin() const {
+        return ModelShape_iterator(mShapes, mVariation);
+    }
+    ModelShape_iterator ModelShape_end() const {
+        const int* list = mShapes;
+        const char* name = (const char*)*list;
+        while (name != 0) {
+            ++list;
+            int count = *list++;
+            list += count;
+            list += (((const EAGLInternal::BitField*)list)->GetSizeInBytes() + 3) / 4;
+            name = (const char*)*list;
+        }
+        return ModelShape_iterator(list, mVariation);
+    }
+
+    // Steps through the model's packed list of images. Each entry holds a name, a count, that many
+    // texture pointers and a bit per texture, padded to a whole word.
+    struct ModelShape_iterator {
+        const int* mList;
+        int mOffset;
+
+        ModelShape_iterator(const int* list, int variation)
+            : mList(list), mOffset(variation * sizeof(EAGLInternal::RuntimeTARSlot)) {}
+
+        ModelShape operator*() const {
+            ModelShape shape;
+            shape.mName = (const char*)mList[0];
+            shape.mCount = mList[1];
+            shape.mOffset = mOffset;
+            shape.mTextures = (const char**)(mList + 2);
+            shape.mOffsets = (const EAGLInternal::BitField*)(shape.mTextures + shape.mCount);
+            return shape;
+        }
+        ModelShape_iterator& operator++() {
+            ++mList;
+            int count = *mList++;
+            mList += count;
+            mList += (((const EAGLInternal::BitField*)mList)->GetSizeInBytes() + 3) / 4;
+            return *this;
+        }
+        bool operator!=(const ModelShape_iterator& other) const { return mList != other.mList; }
+    };
+
     static VerbosityControl sVerbosityControl;
 
     TARList GetTARList(const char* name) const;
+    void SetTextures(const char* shapes);
     void SetTexture(const TARList& textures, SHAPE* shape);
     void SetTexture(const char* name, SHAPE* shape);
     void Draw(MATRIX4& matrix);
+    void DrawInstances(ModelInstance* instance, int first, int count);
     void Optimize();
     void Patch(Variation* variation);
     void CheckIfSafeToDelete();
@@ -91,14 +195,34 @@ private:
 
     friend class EAGLUtil::SphereMapManager;
 
+    // Whether one group of the model's primitives is drawn.
+    struct Group {
+        unsigned short mUnk00;
+        unsigned short mIsVisible;
+    };
+
+    bool IsGroupVisible(int group) const { return mGroups[group + 1].mIsVisible != 0; }
+    void DrawGeometry();
+
     VariableTable mVariableTable;
     char mPad08[4]; // The unknown word after the variable table.
     MATRIX4 mMatrix;
-    char mPad4C[0x50]; // State preceding the visibility group count.
+    char mPad4C[0x40]; // The space between the transform and the bounding sphere.
+    COORD4 mBoundingSphere; // The radius is in w.
     int mGroupCount;
-    char mPadA0[0x2C]; // Other data preceding the geometry stream.
+    char mPadA0[4]; // The word between the group count and the attached models.
+    Model* mSharedChildren; // Drawn with this model's transform.
+    Model* mWorldChildren;  // Drawn with their own transforms.
+    Model* mLocalChildren;  // Drawn with their own transforms relative to this model.
+    Model* mNext;           // The next model in the same child list.
+    char mPadB4[8];         // The words before the list of images.
+    const int* mShapes;
+    int mVariation;
+    const Group* mGroups; // The first entry is reserved.
+    int mPrimitiveCount;
     const int* mGeometry;
-    char mPadD0[0xC]; // State between geometry and the last draw frame.
+    Variation* mPatches; // Applied before each draw.
+    char mPadD4[8];      // State between the patches and the last draw frame.
     unsigned int mLastDrawFrame;
 };
 
