@@ -2,6 +2,7 @@
 #define COMMON_ANIMATION_ANIMCLIENTPOOL_H
 
 class cAnimClient;
+class cSceneBase;
 struct TimelineChunk;
 
 // In progress. The native constructor clears three client pointers starting at +0x08.
@@ -11,13 +12,18 @@ public:
     void Clear();
     int Count() const;
 
+    // The scene in a slot: every client the game registers is one.
+    cSceneBase* GetScene(int slot) const { return (cSceneBase*)mClients[slot]; }
+
     // Returns the buffer for assembling the next packed timeline sample.
     TimelineChunk* GetSampleScratch() const { return mSampleScratch; }
 
-private:
     char mPad00[8]; // Fields before the client pointers are unmodeled.
     cAnimClient* mClients[3];
-    char mPad14[0x1C]; // Fields between the registered clients and the sample scratch.
+    char mPad14[0xC]; // Unmodeled fields after the registered clients.
+    int mUnk20; // The end of the game waits while it is 2.
+    char mPad24[8]; // Unmodeled fields.
+    int mUnk2C; // Set to 4 when a play ends with no script running.
     TimelineChunk* mSampleScratch;
 };
 

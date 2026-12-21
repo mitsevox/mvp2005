@@ -1,79 +1,99 @@
 #include "refpack.h"
 
-// Expand RefPack literals and overlapping back-references, and report consumed bytes when requested.
-int REF_decode(void* destination, const void* source, int* packedSize)
-{
-    const unsigned char* start = (const unsigned char*)source;
-    const unsigned char* input = start;
-    unsigned char* output = (unsigned char*)destination;
-    unsigned int decodedSize = 0;
+// Expands RefPack literals and overlapping back-references, and reports the consumed bytes when requested.
+int REF_decode(void* destination, const void* source, int* packedSize) {
+    const unsigned char* s = (const unsigned char*)source;
+    unsigned char* d = (unsigned char*)destination;
+    const unsigned char* match;
+    unsigned char first;
+    unsigned char second;
+    unsigned char third;
+    unsigned char fourth;
+    unsigned int run;
+    int decodedSize = 0;
 
-    if (input) {
-        unsigned int flags = *input++ << 8;
-        flags += *input++;
-        if (flags & 0x8000) {
-            if (flags & 0x100)
-                input += 4;
-            decodedSize = *input;
-            decodedSize = (decodedSize << 8) + *++input;
-            decodedSize = (decodedSize << 8) + *++input;
-            decodedSize = (decodedSize << 8) + *++input;
+    if (s) {
+        // The two header bytes hold the size width (0x8000) and a leading packed size (0x100).
+        unsigned int type = *s++;
+        type = (type << 8) + *s++;
+        if (type & 0x8000) {
+            if (type & 0x100)
+                s += 4;
+            decodedSize = *s++;
+            decodedSize = (decodedSize << 8) + *s++;
+            decodedSize = (decodedSize << 8) + *s++;
+            decodedSize = (decodedSize << 8) + *s++;
         } else {
-            if (flags & 0x100)
-                input += 3;
-            decodedSize = *input;
-            decodedSize = (decodedSize << 8) + *++input;
-            decodedSize = (decodedSize << 8) + *++input;
+            if (type & 0x100)
+                s += 3;
+            decodedSize = *s++;
+            decodedSize = (decodedSize << 8) + *s++;
+            decodedSize = (decodedSize << 8) + *s++;
         }
-        ++input;
 
         for (;;) {
-            unsigned int control = *input++;
-            if (!(control & 0x80)) {
-                unsigned int offset = *input++;
-                unsigned int literals = control & 3;
-                while (literals--)
-                    *output++ = *input++;
-                const unsigned char* match = output - (((control & 0x60) << 3) | offset) - 1;
-                unsigned int length = ((control >> 2) & 7) + 3;
-                while (length--)
-                    *output++ = *match++;
-            } else if (!(control & 0x40)) {
-                unsigned int high = *input++;
-                unsigned int low = *input++;
-                unsigned int literals = high >> 6;
-                while (literals--)
-                    *output++ = *input++;
-                const unsigned char* match = output - (((high & 0x3f) << 8) | low) - 1;
-                unsigned int length = (control & 0x3f) + 4;
-                while (length--)
-                    *output++ = *match++;
-            } else if (!(control & 0x20)) {
-                unsigned int high = *input++;
-                unsigned int low = *input++;
-                unsigned int count = *input++;
-                unsigned int literals = control & 3;
-                while (literals--)
-                    *output++ = *input++;
-                const unsigned char* match = output - ((((control & 0x10) << 12) + (high << 8)) | low) - 1;
-                unsigned int length = ((control & 0xc) << 6) + count + 5;
-                while (length--)
-                    *output++ = *match++;
-            } else {
-                unsigned int literals = ((control & 0x1f) << 2) + 4;
-                if (literals > 0x70) {
-                    literals = control & 3;
-                    while (literals--)
-                        *output++ = *input++;
-                    break;
-                }
-                while (literals--)
-                    *output++ = *input++;
+            first = *s++;
+
+            // Short form: up to 3 literals, then 3 to 10 bytes from the last 1 KB.
+            if (!(first & 0x80)) {
+                second = *s++;
+                run = first & 3;
+                while (run--)
+                    *d++ = *s++;
+                match = d - 1 - (((first & 0x60) << 3) + second);
+                run = ((first & 0x1C) >> 2) + 3 - 1;
+                do {
+                    *d++ = *match++;
+                } while (run--);
+                continue;
             }
+
+            // Medium form: up to 3 literals, then 4 to 67 bytes from the last 16 KB.
+            if (!(first & 0x40)) {
+                second = *s++;
+                third = *s++;
+                run = second >> 6;
+                while (run--)
+                    *d++ = *s++;
+                match = d - 1 - (((second & 0x3F) << 8) + third);
+                run = (first & 0x3F) + 4 - 1;
+                do {
+                    *d++ = *match++;
+                } while (run--);
+                continue;
+            }
+
+            // Long form: up to 3 literals, then 5 to 1028 bytes from the last 128 KB.
+            if (!(first & 0x20)) {
+                second = *s++;
+                third = *s++;
+                fourth = *s++;
+                run = first & 3;
+                while (run--)
+                    *d++ = *s++;
+                match = d - 1 - (((first & 0x10) >> 4 << 16) + (second << 8) + third);
+                run = ((first & 0x0C) >> 2 << 8) + fourth + 5 - 1;
+                do {
+                    *d++ = *match++;
+                } while (run--);
+                continue;
+            }
+
+            // Literal run of 4 to 112 bytes. A larger count ends the stream with up to 3 literals.
+            run = ((first & 0x1F) << 2) + 4;
+            if (run <= 112) {
+                while (run--)
+                    *d++ = *s++;
+                continue;
+            }
+            run = first & 3;
+            while (run--)
+                *d++ = *s++;
+            break;
         }
     }
 
     if (packedSize)
-        *packedSize = start ? input - start : 0;
+        *packedSize = s - (const unsigned char*)source;
     return decodedSize;
 }
