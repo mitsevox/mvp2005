@@ -146,6 +146,11 @@ inline COORD3 Normalize(const COORD3& v) {
     return gZeroCoord3;
 }
 
+// The value, held between 0 and 1.
+inline float ClampToUnit(float value) {
+    return value > 1.0f ? 1.0f : value < 0.0f ? 0.0f : value;
+}
+
 // The value a fraction of the way from start to end.
 inline float Interpolate(float start, float fraction, float end) {
     return start + fraction * (end - start);

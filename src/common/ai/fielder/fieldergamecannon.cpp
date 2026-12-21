@@ -113,15 +113,15 @@ void cThrowTargets::ClientSlot5()
                 transform.TransformPoint(hit, local);
                 float distance = LengthSquared(Subtract(hit, mTargets[i].mPosition));
                 if (distance < mTargets[i].mSize.y * mTargets[i].mSize.y) {
-                    mTargets[i].mHitTime = mScene->GetElapsedTime() + delay;
+                    mTargets[i].mHitTime = mScene->GetFrameTime() + delay;
                     mTargets[i].mHitPoint = hit;
                 }
             }
-            if (mTargets[i].mHitTime > 0.0f && mTargets[i].mHitTime <= mScene->GetElapsedTime()) {
+            if (mTargets[i].mHitTime > 0.0f && mTargets[i].mHitTime <= mScene->GetFrameTime()) {
                 const float downTime = 1.0f;
                 const float never = -99.0f;
                 mTargets[i].mShown = 0;
-                mTargets[i].mShowTime = mScene->GetElapsedTime() + downTime;
+                mTargets[i].mShowTime = mScene->GetFrameTime() + downTime;
                 mLastHit = i;
                 mTargets[i].mHitTime = never;
                 COORD3 velocity = ball->Unk80189618(0.0f);
@@ -135,7 +135,7 @@ void cThrowTargets::ClientSlot5()
                 fn_8018A930(ball, 0.0f, 0, bounce, spin, &from);
             }
         } else if (mTargets[i].mShown == 0) {
-            if (mTargets[i].mShowTime < mScene->GetElapsedTime()) {
+            if (mTargets[i].mShowTime < mScene->GetFrameTime()) {
                 const float never = -99.0f;
                 mTargets[i].mShowTime = never;
                 mTargets[i].mShown = 1;
@@ -309,7 +309,7 @@ void cFielderGameCannon::Fire()
     ball->SetQuat(gIdentityQuat);
     COORD3 velocity = Scale(mDirection, mShotSpeed);
     COORD3 spin = gZeroCoord3;
-    fn_8018B738(ball, mMuzzle, velocity, spin, mScene->GetElapsedTime(), 0.0f, 0.0f);
+    fn_8018B738(ball, mMuzzle, velocity, spin, mScene->GetFrameTime(), 0.0f, 0.0f);
     mState = kIdle;
 }
 

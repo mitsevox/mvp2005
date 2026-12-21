@@ -200,6 +200,7 @@ public:
     virtual const cSceneObject* GetPose() const { return &mPose; }
     virtual void SetModelNoPose(int noPose) { mModelNoPose = noPose; }
     virtual void SetNoPose(int noPose) { mNoPose = noPose; }
+    void SetFloat350(float value) { mFloat350 = value; }
 
     // Resets the actor's own placement and pose state; the constructors call it.
     void Init();
