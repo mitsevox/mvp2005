@@ -365,6 +365,8 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 
 `common/database/database_all.cpp` uses the same configured profile. Its first comparison measures 18 of 1,391 functions exact and 1,248 matched code bytes. The hash lookups at `0x80071718` and `0x80071814` and the two table dispatchers at `0x8007BD94` and `0x8007BE10` match their branches and relocations. These integer routines leave the floating-point options and the choice of optimization level open. The measurement is recorded in [the target evidence ledger](../config/GV4E69-rev0/evidence.tsv).
 
+`common/frontend/frontend_all.cpp` uses it too, and its functions settle most of it. Of the 188 written so far, 186 have the original's instructions at `-Os`, 140 at `-O2` and 49 at `-O1`; `-G8` in place of `-G0` leaves 132. The angle reader at `0x800C1BE4` keeps its result in memory, which only `-ffloat-store` gives (42 of 42 instructions, 36 without it). `-ffast-math` makes no difference in these functions, so it stays the profile's assumption here.
+
 ## Gameplay objects (2026-12-01)
 
 The seven gameplay objects (`common/ai/ai_all.cpp`, the five role objects under `common/ai/`, and
