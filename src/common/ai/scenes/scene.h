@@ -10,8 +10,9 @@
 #include "common/ai/player/player.h"
 #include "common/ai/general/aibase.h"
 #include "common/ai/general/aimanager.h"
+#include "common/ai/scenes/scenebase.h"
 #include "common/database/databasedescriptorops.h"
-#include "unk/unk_803249D4.h"
+#include "unk/stateregistry.h"
 
 // The ballpark's collision geometry as the AI sees it. The class and member names are ours.
 // In progress: only the ray test fielder code calls is declared.
@@ -50,8 +51,7 @@ struct cSceneRules {
     char mPad0[0x18];         // 0x00 unresolved rule fields through +0x17
     int mEnableBatterProgression; // 0x18
     char mPad1C[0x50];        // 0x1C unresolved rule fields through +0x6B
-    int mUnk6C;               // 0x6C two scenes play together: a skip reaches both, and a script
-                              //      that ends leaves its view's replay clock alone
+    int mSplitScreen;         // 0x6C two players' scenes share the screen side by side
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
@@ -59,12 +59,6 @@ extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
 // The scene-owned event source begins with the retail cLibNodeUser prefix.
 // In progress: the scene writes its own event source vtable.
 class cSceneEventNode : public cLibNodeUser {};
-
-// What the scene's +0x54C points to. In progress: its type and every other member are unknown.
-struct cSceneUnk54C {
-    char mPad0[0xC];             // 0x000 layout unknown
-    cSceneObject* mUnkC;         // 0x00C unknown use: the linear chooser measures to its position
-};
 
 // Whether the assigned controller's enabled control is nonzero.
 int IsControllerControlActive(int slot, int control);
@@ -257,6 +251,7 @@ public:
 };
 
 class cStadiumScoreboard;
+class cScriptManager;
 
 // The field slots with a fixed role.
 enum ePlayerSlot {
@@ -267,24 +262,53 @@ enum ePlayerSlot {
     kSlotRunnerThird = 12
 };
 
-class cScene {
+// What the scene's +0x718 points to in mode 9 (0x1A8 bytes, constructor 0x801D9774). In progress:
+// what it is and its other members are unknown.
+class cSceneUnk718 {
 public:
+    // Whether +0x1A4 holds an index.
+    int IsUnk1A4Set() const { return mUnk1A4 != -1; }
+
+private:
+    char mPad0[0x1A4];           // 0x000 layout unknown
+    int mUnk1A4;                 // 0x1A4 an index, or -1
+};
+
+// What the scene's +0x71C points to in mode 9 (0x6C bytes, constructor 0x801DA124): it picks where
+// the next throw goes. In progress: its other members are unknown.
+class cSceneUnk71C {
+public:
+    char mPad0[0x68];            // 0x00 layout unknown
+    int mState;                  // 0x68 1 once a throw is picked; the next play waits for 2
+};
+
+// In progress: only the members that reconstructed code reads are declared.
+class cScene : public cSceneBase, public cStateRegistry {
+public:
+    virtual ~cScene();
+
+    virtual void ClientSlot5();
+    virtual void ClientSlot6();
+    virtual void ClientSlot7();
+    virtual void Update();
+    virtual void Reset();
+    virtual void ResetForNewScene();
+    virtual void UpdateScripts();
+    virtual void UpdateLayers();
+    virtual void Slot3();
+    virtual void SceneSlotB8();
+    virtual void SceneSlotC0();
+
+    // The camera and the script playback of one of the scene's layers, or 0 without that layer.
+    cPresentationCamera* GetLayerCamera(int layer);
+    cScriptPlayback* GetLayerPlayback(int layer);
+
     float BlendTuningValues(float low, float high, int selector);
     float GetTuningBlend(int selector);
     // Samples a spread around value and clamps the result to [0, 1].
     float RandomizeClampedValue(float value, float scale);
 
-    // The time played so far, in seconds.
-    float GetTime() const { return mFrameCount * (1.0f / 60.0f); }
-
-    char mPad0[0x4C];            // 0x000 layout unknown
-    unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
-    cTimelineSamples mTimeline;  // 0x050 the recorded play that replays are drawn from
-    char mPad548[4];             // 0x548 layout unknown
-    cSceneUnk54C* mUnk54C;       // 0x54C unknown use: the linear chooser reads it
-    char mPad550[0x4];           // 0x550 layout unknown
-    cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
-    char mPad558[0x34];          // 0x558 layout unknown
+    char mPad570[0x1C];          // 0x570 layout unknown
     int mControllerSlots[2];    // 0x58C controller assignments by team
     cPlayer* mRosterPlayers[2][25]; // 0x594 player objects by team and roster index
     cPlayer* mPlayers[13];       // 0x65C the players by field slot; 9..12 are the runners
@@ -299,7 +323,7 @@ public:
     int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards
     int mSelectedBallSlot;      // 0x6D4 selected pool index, or -1 when no ball is selected
     int mBallSlotCount;         // 0x6D8 number of entries in the ball pool
-    char mPad6DC[0x4];          // 0x6DC layout unknown
+    int mUnk6DC;                // 0x6DC unknown use: cleared by Reset
     cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
     char mPad6E4[0x10];         // 0x6E4 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
@@ -308,12 +332,24 @@ public:
     int mSimulateToEndOfPlay;    // 0x6FC the current play is being simulated to its end
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events
-    cScriptManager* mScriptManager; // 0x710 picks the scripts shown between the plays
+    cScriptManager* mScriptManager; // 0x710 starts the scripts that play between pitches
     cScriptInput* mScriptInput;  // 0x714 lets the controllers skip the scripts
-    char mPad718[0x8];           // 0x718 layout unknown
+    cSceneUnk718* mUnk718;       // 0x718 built in mode 9 only
+    cSceneUnk71C* mUnk71C;       // 0x71C built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
     char mPad724[0x20];          // 0x724 layout unknown
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
+    char mPad748[0x38];          // 0x748 layout unknown
+    // Unknown use: six flags cleared by Reset.
+    int mUnk780;                 // 0x780
+    int mUnk784;                 // 0x784
+    int mUnk788;                 // 0x788
+    int mUnk78C;                 // 0x78C
+    int mUnk790;                 // 0x790
+    int mUnk794;                 // 0x794
+
+    // The kind of game or practice the scene plays.
+    int GetMode() { return mMode; }
 
     // The controller assignment for the requested side, or -1 when no controller is assigned.
     // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
@@ -325,6 +361,9 @@ public:
     float BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
                                       float low, float high);
     int GetSideForController(int slot);
+
+    // The time played so far in seconds, whatever moment a replay shows.
+    float GetLiveTime() const { return mFrameCount * (1.0f / 60.0f); }
 
     // The team side for an index: 0..2 stand for themselves, 3 is the side at bat and 4 the other.
     int GetSide(int index)

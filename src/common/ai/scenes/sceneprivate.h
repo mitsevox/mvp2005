@@ -55,9 +55,12 @@ inline float InterpolateSceneValue(float low, float weight, float high)
 }
 
 // Keep a scene value between the supplied endpoints.
+#define CLAMP(value, low, high) \
+    ((value) > (high) ? (high) : (value) < (low) ? (low) : (value))
+
 inline float ClampSceneValue(float low, float value, float high)
 {
-    return value > high ? high : value < low ? low : value;
+    return CLAMP(value, low, high);
 }
 
 #endif

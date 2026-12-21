@@ -11,12 +11,11 @@ extern "C" void TIMER_setdeadline(unsigned int delay) {
 }
 
 // Services pending timer callbacks while yielding until the deadline.
-extern "C" int TIMER_waitdeadline() {
+extern "C" void TIMER_waitdeadline() {
     while (!TIMER_deadlinepassed()) {
         SYNCTASK_run(0);
         THREAD_yield(0);
     }
-    return 0;
 }
 
 // Tests the signed tick delta, so deadlines are ordered within half the counter range.

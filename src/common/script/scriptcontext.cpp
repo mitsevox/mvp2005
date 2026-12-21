@@ -76,12 +76,10 @@ extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
-extern "C" cScriptPlayback* fn_801A6D84(cScene* scene, int layer);
 extern "C" void fn_802D7ADC();
 extern "C" void fn_80303BC4(float x, float y, const char* format, ...);
 extern "C" void fn_80316BC0(cRenderManager* renderer, int);
 extern "C" void fn_8031E194(cPresentationView* view);
-extern "C" void fn_8031E1D4(cPresentationView* view, const char* viewport);
 extern "C" void fn_803295F0();
 extern "C" void fn_803296AC();
 extern "C" void fn_8037EBE8(cLibNode* node);
@@ -132,12 +130,12 @@ void cScriptCommandContext::CleanupPlayback()
 void cScriptPlayback::EndReplay()
 {
     cPresentationView* view = mView;
-    if (view->mReplaying) {
+    if (view->mReplay) {
         fn_803296AC();
-        view->mReplaying = 0;
-        mView->SetTime(mScene->GetTime());
+        view->mReplay = 0;
+        mView->SetTime(mScene->GetLiveTime());
     }
-    mView->SetTimeStep(1.0f / 60.0f);
+    mView->SetRate(1.0f / 60.0f);
 }
 
 // Queues a list to play after the ones that are waiting.
@@ -147,7 +145,7 @@ void cScriptPlayback::Append(const cScriptRequestList& list)
         mQueue.Append(list);
         mPlaybackActive = IsActive();
     }
-    if (fn_801A04A8(mScene, 1) == mView)
+    if (mScene->GetLayer(cScene::kMainLayer) == mView)
         mScene->mUnk700->ClearPitcherFlag();
 }
 
@@ -158,7 +156,7 @@ void cScriptPlayback::Prepend(const cScriptRequestList& list)
         mQueue.Prepend(list);
         mPlaybackActive = IsActive();
     }
-    if (fn_801A04A8(mScene, 1) == mView)
+    if (mScene->GetLayer(cScene::kMainLayer) == mView)
         mScene->mUnk700->ClearPitcherFlag();
 }
 
@@ -166,34 +164,34 @@ void cScriptPlayback::Prepend(const cScriptRequestList& list)
 // the players return to normal, and the rest of the game is told.
 void cScriptPlayback::Cleanup()
 {
-    if (fn_801A04A8(mScene, 1) == mView)
+    if (mScene->GetLayer(cScene::kMainLayer) == mView)
         EnableControllerRumble();
     EndReplay();
     mTeamCanSkip[0] = 1;
     mTeamCanSkip[1] = 1;
     mTeam = 1;
     mArguments.Clear();
-    if (!fn_801A6DB8(mScene)->mUnk6C && fn_801A04A8(mScene, 1) == mView &&
+    if (!fn_801A6DB8(mScene)->mSplitScreen && mScene->GetLayer(cScene::kMainLayer) == mView &&
         !fn_801A4F40(mScene)) {
         float shown = mView->GetTime();
-        float now = mScene->GetTime();
+        float now = mScene->GetLiveTime();
         if (now > shown)
             mView->SetTime(now);
     }
     fn_8031E194(mView);
     cPresentationCamera* camera = mView->mCamera;
-    if (fn_801A04A8(mScene, 1) == mView && camera->IsOverridden())
+    if (mScene->GetLayer(cScene::kMainLayer) == mView && camera->IsOverridden())
         lbl_8068B618->mFrames = 10;
     fn_802D59C0(camera, 0, 0);
     cCameraHandheldSettings handheld;
     fn_802D5A64(camera, 0, 0, 0, &handheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     camera->Snap();
-    if (fn_801A04A8(mScene, 1) != mView)
+    if (mScene->GetLayer(cScene::kMainLayer) != mView)
         mView->mVisible = 0;
-    fn_8031E1D4(fn_801A04A8(mScene, 1), lbl_80620150);
-    if (fn_801A04A8(mScene, 0) == mView)
+    mScene->GetLayer(cScene::kMainLayer)->SetViewport(lbl_80620150);
+    if (mScene->GetLayer(0) == mView)
         fn_80316BC0(lbl_8061FEDC, 1);
-    if (fn_801A04A8(mScene, 1) == mView) {
+    if (mScene->GetLayer(cScene::kMainLayer) == mView) {
         lbl_8061FEDC->GetDepthOfField().SetFrom(0);
         if (fn_8011AA4C() != 10)
             mScene->mUnk700->mBenchAI->ReleaseOnDeckBatter();
@@ -206,9 +204,9 @@ void cScriptPlayback::Cleanup()
         lbl_80621518 = 0;
         fn_801A6820(mScene);
     }
-    cScriptCleanupEventData event;
+    cScriptCleanupEvent event;
     event.mView = mView;
-    fn_8037893C(&mScene->mSceneEventNode, event.mEvent, &event, 0, 0);
+    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
 }
 
 // Releases the animation banks recorded by this context.
@@ -389,7 +387,7 @@ bool cScriptPlayback::IsTransitionNext()
 void cScriptPlayback::UpdateContexts()
 {
     bool wasActive = mContexts[0].HasActiveControlTracks();
-    if (fn_801A6D84(mScene, 1) == this && wasActive) {
+    if (mScene->GetLayerPlayback(cScene::kMainLayer) == this && wasActive) {
         bool transitionNext = IsTransitionNext();
         float remaining = mContexts[0].GetControlTimeRemaining();
         if (transitionNext && remaining > 0.1f && remaining < 0.3f)
@@ -564,8 +562,8 @@ void cScriptPlayback::StartConcurrentScript(unsigned int scriptHash)
 // overlay is told, and the transition is dropped from the queue.
 void cScriptPlayback::SkipTransition()
 {
-    if (fn_801A6D84(mScene, 1) == this) {
-        cPresentationView* view = fn_801A04A8(mScene, 5);
+    if (mScene->GetLayerPlayback(cScene::kMainLayer) == this) {
+        cPresentationView* view = mScene->GetLayer(5);
         if (view && view->mPlayback && view->mPlayback->mPlaybackActive)
             view->mPlayback->StopAll();
         lbl_80619D10->OverlaySlot23(14);
@@ -585,12 +583,12 @@ void cScriptPlayback::StartScript(unsigned int scriptHash, int unk8, int team,
 {
     if (mDisabled)
         return;
-    if (fn_801A04A8(mScene, 1) == mView)
+    if (mScene->GetLayer(cScene::kMainLayer) == mView)
         fn_802D7ADC();
     mTeam = team;
     if (!keepArguments)
         mArguments = arguments;
-    if (unk8 && fn_801A04A8(mScene, 1) == mView)
+    if (unk8 && mScene->GetLayer(cScene::kMainLayer) == mView)
         lbl_8068B618->mFrames = 10;
     mContexts[0].EnterScript(scriptHash, true);
     mPlaybackActive = IsActive();
@@ -630,10 +628,10 @@ bool cScriptPlayback::StartNextRequest()
                         request.mKeepArguments);
             started = true;
             if (request.mDetails.mReason) {
-                cScriptStartEventData event(request.mDetails.mReason, mView,
+                cScriptStartEvent event(request.mDetails.mReason, mView,
                                             request.mDetails.mTeam,
                                             request.mScriptId);
-                fn_8037893C(&mScene->mSceneEventNode, event.mEvent, &event, 0, 0);
+                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
             if (request.mDetails.mReason == 5) {
                 mTeamCanSkip[!mScene->mUnk6F8->mRoster->GetBattingSide()] = 0;
@@ -702,7 +700,7 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
     mScriptHash = scriptHash;
     if (IsDevelopmentSwitchOn("demo_mode_button_through_scripts") ||
         lbl_806192E0->mSetup->mGameOptions->mAutoSkipScripts == 1)
-        fn_801A6D84(mScene, 1)->mAutoSkipTime = -1.0f;
+        mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
 
 // Returns the active frame's state, or zero if the track has no frame.
@@ -859,9 +857,9 @@ int cScriptCommandContext::GetTrackActorSelector(int track)
 // Finds who fills a field slot: now, or at the moment of the play that a replay shows.
 cPlayer* cScriptCommandContext::GetScenePlayer(unsigned int slot)
 {
-    if (!mPresentationView->mReplaying)
+    if (!mPresentationView->mReplay)
         return mScene->GetPlayer(slot);
-    return mScene->mTimeline.GetCachedPlayer(slot);
+    return mScene->mSamples.GetCachedPlayer(slot);
 }
 
 // Finds the actor for one of the selectors that scripts use. The two benches have no single actor.

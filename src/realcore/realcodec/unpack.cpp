@@ -2,7 +2,7 @@
 
 extern "C" {
 
-// Decodes the RefPack variants handled by the game and returns zero for unsupported headers.
+// Decodes the RefPack variants. The other recognized packing types are not built in and give zero.
 int unpackz(const void* packed, void* destination) {
     const unsigned char* source = (const unsigned char*)packed;
     int size = 0;
@@ -13,10 +13,20 @@ int unpackz(const void* packed, void* destination) {
             size = REF_decode(destination, source, 0);
             break;
         case 0x18:
+        case 0x1A:
         case 0x1C:
+        case 0x1E:
+        case 0x30:
+        case 0x32:
+        case 0x34:
         case 0x46:
         case 0x98:
+        case 0x9A:
         case 0x9E:
+        case 0xB0:
+        case 0xB2:
+        case 0xB4:
+        case 0xC6:
             break;
         }
     }

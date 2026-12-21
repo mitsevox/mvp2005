@@ -40,6 +40,12 @@ public:
     virtual void SetScaled(const Geom* src, const COORD4* scale);
     virtual void Transform(const MATRIX4* matrix, bool keepPrevious);
 
+    COORD4& LocalBase() { return mLocalBase; }
+    const COORD4& LocalBase() const { return mLocalBase; }
+    COORD4& LocalAxis() { return mLocalAxis; }
+    const COORD4& LocalAxis() const { return mLocalAxis; }
+    const COORD4& Apex() const { return mApex; }
+
     void CopySphereProperties();
     void CopyFrom(const GeomCone* src, const COORD4* scale);
     void Precompute();

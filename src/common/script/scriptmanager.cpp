@@ -135,14 +135,11 @@ void cScriptManager::CollectCurrentSceneScripts()
     CollectSceneScripts();
 }
 
-extern "C" cPresentationView* fn_801A04A8(cScene* scene, int view);
-extern "C" cScriptPlayback* fn_801A6D84(cScene* scene, int layer);
-
 // Allows a scene cue while neither of the two playback layers is active.
 bool cScriptManager::AreScenePlaybackLayersIdle()
 {
-    if (fn_801A6D84(mScene, 1)->GetPlaybackActive() ||
-        fn_801A6D84(mScene, 5)->GetPlaybackActive())
+    if (mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() ||
+        mScene->GetLayerPlayback(5)->GetPlaybackActive())
         return false;
     return true;
 }
@@ -150,8 +147,8 @@ bool cScriptManager::AreScenePlaybackLayersIdle()
 // Runs the same two-layer gate for the scene's cue 8.
 bool cScriptManager::AreScenePlaybackLayersIdleForCue8()
 {
-    if (fn_801A6D84(mScene, 1)->GetPlaybackActive() ||
-        fn_801A6D84(mScene, 5)->GetPlaybackActive())
+    if (mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() ||
+        mScene->GetLayerPlayback(5)->GetPlaybackActive())
         return false;
     return true;
 }
@@ -202,7 +199,7 @@ void cScriptManager::RouteScriptEvent(int id)
 void cScriptManager::StopScenePlayback()
 {
     for (int view = 0; view < 6; ++view) {
-        cPresentationView* shown = fn_801A04A8(mScene, view);
+        cPresentationView* shown = mScene->GetLayer(view);
         if (shown && shown->mPlayback)
             shown->mPlayback->StopAll();
     }

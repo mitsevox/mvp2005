@@ -6,5 +6,5 @@ Tried, without a change in the registers:
 
 - the scene or the view in a local, and both in either order
 - `SetTime` taking its argument by value and by const reference, and a direct store to the member
-- `cScene::GetTime` with its result in a local, with a division by 60 and with a float cast of the frame count
-- the replay test and the clear of `mReplaying` in inline members of the view
+- `cScene::GetLiveTime` with its result in a local, with a division by 60 and with a float cast of the frame count
+- the replay test and the clear of `mReplay` in inline members of the view
