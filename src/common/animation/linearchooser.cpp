@@ -128,27 +128,27 @@ int cLinearList::Choose(cPlayer* player, float value, cChoice* choice, int place
                 if (value < prevMax) {
                     float min = mEntries[prev].mMin;
                     float span = prevMax - min;
-                    choice->mBlend2 = below / span * 0.5f;
-                    choice->mBlend = 1.0f - choice->mBlend2;
+                    choice->mWeights[1] = below / span * 0.5f;
+                    choice->mWeights[0] = 1.0f - choice->mWeights[1];
                 } else if (value > prevMax) {
                     float next = mEntries[found].mMin;
                     float span = next - prevMax;
-                    choice->mBlend = above / span * 0.5f;
-                    choice->mBlend2 = 1.0f - choice->mBlend;
+                    choice->mWeights[0] = above / span * 0.5f;
+                    choice->mWeights[1] = 1.0f - choice->mWeights[0];
                 } else {
-                    choice->mBlend = 0.5f;
-                    choice->mBlend2 = 1.0f - choice->mBlend;
+                    choice->mWeights[0] = 0.5f;
+                    choice->mWeights[1] = 1.0f - choice->mWeights[0];
                 }
-                choice->mKind = 2;
-                choice->mAsset = mEntries[prev].mAsset;
-                choice->mAsset2 = mEntries[found].mAsset;
+                choice->mAssetCount = 2;
+                choice->mAssets[0] = mEntries[prev].mAsset;
+                choice->mAssets[1] = mEntries[found].mAsset;
                 return 1;
             }
         }
     }
-    choice->mKind = 1;
-    choice->mAsset = mEntries[pick].mAsset;
-    choice->mBlend = 1.0f;
+    choice->mAssetCount = 1;
+    choice->mAssets[0] = mEntries[pick].mAsset;
+    choice->mWeights[0] = 1.0f;
     return 1;
 }
 
@@ -422,7 +422,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         noBlend = 1;
         break;
     case kManualActionStick: {
-        int stick = Unk8026D184(player->mScene->GetControllerSlot(4), 0);
+        int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
         value = 0.35f;
         if (ball.y <= 36.0f) {
@@ -467,7 +467,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kManualRunStretch: {
-        int stick = Unk8026D184(player->mScene->GetControllerSlot(4), 0);
+        int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         value = 0.151f;
         COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
         if (ball.y >= 60.0f) {
@@ -509,7 +509,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         break;
     }
     case kManualStandStretch: {
-        int stick = Unk8026D184(player->mScene->GetControllerSlot(4), 0);
+        int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
         int nearer = IsPlayerCloser(player);
         int right = player->GetAnimInt2C() == 0;
@@ -595,7 +595,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             zone = 0;
         else
             zone = 0;
-        int stick = Unk8026D184(player->mScene->GetControllerSlot(4), 0);
+        int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         if (wall == 0) {
             if (stick >= 6 && stick <= 7)
                 value = 0.651f;
@@ -635,9 +635,9 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             zone = 0;
         else
             zone = 0;
-        int stick = Unk8026D184(player->mScene->GetControllerSlot(4), 0);
+        int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         if (wall == 1) {
-            float angle = HeadingTo(player->mPosition, Unk8014E388(1));
+            float angle = HeadingTo(player->mPosition, GetBasePosition(1));
             float turn = ((cPlayerNode618*)player->mNodes618[0])->GetHeading() +
                          AngleBetween(angle, ((cPlayerNode618*)player->mNodes618[0])->GetHeading());
             player->Unk80244858(turn);
@@ -791,12 +791,12 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         noBlend = 1;
         break;
     case kLeftRightStickDifference:
-        value = Unk8026D184(player->mScene->GetControllerSlot(4), 0) * 0.125f;
+        value = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0) * 0.125f;
         mState = 1;
         noBlend = 1;
         break;
     case kRightStick: {
-        int stick = Unk8026D184(player->mScene->GetControllerSlot(4), 0);
+        int stick = GetRightStickOctant(player->mScene->GetControllerSlot(4), 0);
         COORD3 ball = player->mScene->mBall->Unk8018959C(0.5f);
         int nearer = IsPlayerCloser(player);
         int right = player->GetAnimInt2C() == 0;

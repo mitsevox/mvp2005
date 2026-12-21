@@ -8,3 +8,5 @@ preferences to -1. The target calls the entry setter eleven times, with indexes
 The submitted form expresses each call using the same corner construction as the entry setter.
 It gives 330 of 339 target instructions and 65.96755% in objdiff. ProDG uses a different
 argument-copy schedule and keeps a different set of the signed components in registers.
+
+Exact (100% objdiff) with two named corners for each entry, the opposite one built first.

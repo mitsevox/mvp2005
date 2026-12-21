@@ -6,3 +6,4 @@ inline declaration expands those lookups with constant indices, removing the cal
 register saves. Existing consumers depend on the inline form.
 
 Exact (100% objdiff) with three out-of-line `GetPlayer(ePlayerSlot)` calls kept as bools, one OR and its negation, and `HasStrategyFlag` with an early return.
+Returning the negated OR directly gives 50 instructions against 53 and 89.3% in trial.py.

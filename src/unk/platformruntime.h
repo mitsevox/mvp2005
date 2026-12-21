@@ -13,6 +13,9 @@ void VIFlush();
 void VIWaitForRetrace();
 void VISetNextFrameBuffer(void* buffer);
 unsigned long VIGetDTVStatus();
+void OSReport(const char* message, ...);
+void OSPanic(const char* file, int line, const char* message, ...);
+int OSEnableInterrupts();
 int OSGetResetSwitchState();
 unsigned long OSGetProgressiveMode();
 void OSSetProgressiveMode(unsigned long on);
@@ -38,6 +41,17 @@ extern "C" int GetPlatformPollingGate();
 // The existing polling ABI takes two unused argument words.
 extern "C" int PollPlatformResetAndDrive(int, int);
 
-extern "C" void fn_8000C674(int x, int y, const char* format, ...);
+// Prints formatted text on the diagnostic screen at a character position.
+extern "C" void fn_8000C674(short column, short row, const char* format, ...);
+
+// Free memory in each of the game's heaps, in KiB (unk_80328234.cpp).
+extern "C" {
+unsigned int GetDefaultHeapFreeKiB();
+unsigned int GetDefaultHeapLargestFreeBlockKiB();
+unsigned int GetMainHeapFreeKiB();
+unsigned int GetMainHeapLargestFreeBlockKiB();
+unsigned int GetFrontendHeapFreeKiB();
+unsigned int GetFrontendHeapLargestFreeBlockKiB();
+}
 
 #endif

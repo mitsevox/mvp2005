@@ -378,7 +378,7 @@ float cPitcherAIUnk440::SampleStaminaAdjustment(int pitch)
     const float top = 0.35f;
     COORD2 aim = mAI->GetUnk20();
     float spread = top + offset;
-    if ((abs(aim.x) > 1.0f || !(abs(aim.y) <= 1.0f)) && Unk8018AA98(pitch))
+    if ((abs(aim.x) > 1.0f || abs(aim.y) > 1.0f) && Unk8018AA98(pitch))
         spread = 0.15f;
 
     float adjustment = 0.0f;
@@ -407,7 +407,7 @@ float GetCPUPitchAdjustment(float stamina, float pitchValue, float adjustedStami
     float adjustmentFactor = Interpolate(adjustmentLow, 1.0f - adjustedStamina, adjustmentHigh);
     float offset = 0.0f;
     int index = (int)(float)ceil(baseScore * 5.0f);
-    index = index > 5 ? 5 : index <= 0 ? 1 : index;
+    index = index > 5 ? 5 : index < 1 ? 1 : index;
 
     switch (index) {
     case 1: offset = 0.1f; break;

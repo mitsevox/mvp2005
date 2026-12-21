@@ -24,6 +24,8 @@ public:
     cAnimationEvent* GetEvent(int index);
     // Returns the first event of this type or -1.
     int FindEventType(unsigned int type);
+    // When the event at index happens, in frames.
+    float GetEventTime(int index) const { return mEntries[index].mTime; }
 
 private:
     int mCount;
@@ -55,6 +57,10 @@ public:
 
     static const char* GetTypeName();
     static cAnimInfo* Find(unsigned int nameHash);
+
+    // Frames per second.
+    float GetDataRate() const { return mPlayback.mDataRate; }
+    cAnimationEventList& GetEvents() { return mEvents; }
 
 private:
     cAnimPlaybackSettings mPlayback;

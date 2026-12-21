@@ -11,7 +11,7 @@
 #include <cmath>
 #include <stdlib.h>
 
-// Passes a decision to run from the batter on to every AI.
+// Starts a play without a pitch and tells every AI.
 extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
 // Moves a player straight to a point and a heading.
 extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float* heading);
@@ -41,7 +41,7 @@ extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
 
-// Set while the game is paused.
+// Stops the pitcher's update while set.
 extern int lbl_8061EDCC;
 // Scales every pitch's speed.
 extern float lbl_8062080C;
@@ -174,7 +174,7 @@ bool cPitcherAI::UseStretch()
         case 0x276:
             return true;
         }
-        if (pitcher->mInt48 >= 18 && pitcher->mInt48 <= 19)
+        if (pitcher->mInt48 == 18 || pitcher->mInt48 == 19)
             return true;
         if (fn_801A6DB8(GetScene())->mAlwaysStretch)
             return true;
@@ -382,12 +382,8 @@ void cPitcherAIUnk38::PitchTable::Refresh(int side)
     cPitchHistory* history = (cPitchHistory*)mState->mScene->mUnk6F8->mUnkC->mUnkC->mHistoryStorage;
     Record records[5];
     PitchEntry entry;
-    int difficulty;
     cPlayer* batter = mState->mScene->GetCurrentBatter();
-    if (batter)
-        difficulty = fn_802536D0(batter);
-    else
-        difficulty = 1;
+    int difficulty = batter ? fn_802536D0(batter) : 1;
     for (int i = 0; i < 5; ++i) {
         records[i].Clear();
         entry = mEntries[i];
@@ -925,7 +921,7 @@ int cPitcherAIState::UpdatePitchSelection()
                     mAccuracy = input.mAccuracy;
                     mEffectiveness = input.mEffectiveness;
                     mUnk430 = alternate;
-                    mUnk434 = alternate == 0 && other != 0;
+                    mUnk434 = !alternate && other;
                     selected = 1;
                 } else {
                     selected = mUnk440.CheckUnk7C(&mUnkC);
@@ -946,7 +942,7 @@ int cPitcherAIState::UpdatePitchSelection()
                 } else if (input.mUnk2C == 1 || input.mUnk30 == 1) {
                     mUnkC = 15;
                     mUnk430 = input.mUnk2C;
-                    mUnk434 = mUnk430 == 0 && input.mUnk30 != 0;
+                    mUnk434 = !mUnk430 && input.mUnk30;
                     input.mAccuracy = 0.0f;
                     input.mEffectiveness = 1.0f;
                     mAccuracy = input.mAccuracy;
@@ -1009,8 +1005,7 @@ void cPitcherAIState::RefreshPitcher(int side, bool update)
 {
     cPlayer* pitcher = mScene->GetLineupPlayer(side, 0);
     if (pitcher) {
-        cPlayerPitcher& pitching = *pitcher;
-        fn_80252A94(&pitching, update);
+        fn_80252A94(pitcher, update);
         side = mScene->ResolveSide(side);
         RefreshSide(side);
         mAI->RefreshBullpenPitchers(side);
@@ -1301,7 +1296,7 @@ float cPitcherAI::GetPitchDelay()
         int batter = GetScene()->GetControllerSlot(3);
         int pairing;
         if (pitcher == -1)
-            pairing = batter != -1 ? 1 : 0;
+            pairing = batter == -1 ? 0 : 1;
         else
             pairing = batter == -1 ? 2 : 3;
         const cSceneRoster* roster = GetScene()->mUnk6F8->mRoster;
@@ -1457,7 +1452,7 @@ void cPitcherAI::OnRunnerIncreasesLead()
             int batter = GetScene()->GetControllerSlot(3);
             int pairing;
             if (pitcher == -1)
-                pairing = batter != -1 ? 1 : 0;
+                pairing = batter == -1 ? 0 : 1;
             else
                 pairing = batter == -1 ? 2 : 3;
             mState->mCountdown.Start(tunables->RunnerIncreasesLead[pairing]);

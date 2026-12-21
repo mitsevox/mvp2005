@@ -13,3 +13,5 @@ the next list rebuild.
   The remaining difference is the order of the final independent flag and timer stores.
 - Alternative store order and chained zero assignments reached 94.12% per the instruction-only
   comparison. They did not settle the store schedule.
+
+Exact (100% objdiff) with the delivery input's fields cleared in one inline `DeliveryInput::Reset` and the state's flags stored in the order `mUnk78`, `mUnk80`.
