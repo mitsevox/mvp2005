@@ -12,6 +12,7 @@
 
 namespace EAGL {
 
+class GCBuffer;
 class GeoPrim;
 
 // A named way to draw a primitive (0xFD4A). Each one links itself into a list when it is built;
@@ -31,6 +32,14 @@ public:
 
     RenderMethod(void (*draw)(GeoPrim* prim), char** fieldNames, int* fieldSizes, char* name);
     static void IncrementArrays(int count);
+    static void InsertUserDraw(void (*callBack)());
+    static void SetVolatileBufferSize(unsigned int size);
+    static unsigned int GetVolatileBufferHighWaterMark();
+    static void ResetVolatileBufferHighWaterMark();
+    static GCBuffer* GetCurrentVolatileBuffer();
+    static void StartDataStuffing(void* dest, unsigned int numbytes);
+    static void StuffData(const void* data, unsigned int numbytes);
+    static void StopDataStuffing();
     static void SetArray(GXAttr attr, void* data, unsigned char stride);
 };
 

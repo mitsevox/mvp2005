@@ -1517,10 +1517,10 @@ int cPitcherAI::GetPitchEventWord(int side, int pitch)
     return entry.mEventWord;
 }
 
-// Forwards the ball's speed and pitch code to the pitch injury check.
-void cPitcherAI::Unk80235EDC(float speed, int pitch)
+// Forwards the speed of a ball that hit the pitcher, and the spot it hit, to the injury check.
+void cPitcherAI::Unk80235EDC(float speed, int spot)
 {
-    mState->mUnk734.RollPitchInjury(speed, pitch);
+    mState->mUnk734.RollPitchInjury(speed, spot);
 }
 
 // Reads how long the windup animation takes. Returns whether it is known.
@@ -1602,11 +1602,11 @@ void cPitcherAIUnk734::Reset()
 {
 }
 
-// Applies the delivery's injury roll to the active pitcher.
-void cPitcherAIUnk734::RollPitchInjury(float speed, int pitch)
+// Rolls for the active pitcher being hurt by a ball hit back at them.
+void cPitcherAIUnk734::RollPitchInjury(float speed, int spot)
 {
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
-    pitcher->RollPitchInjury(speed, pitch);
+    pitcher->RollComebackerInjury(speed, spot);
 }
 
 // The pitcher's stamina chooses which injury roll is used.
@@ -1614,7 +1614,7 @@ void cPitcherAIUnk734::CheckPitcherStaminaInjury(float threshold)
 {
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
     if (pitcher->GetEffectiveStamina() < threshold)
-        pitcher->RollLowStaminaPitchInjury();
+        pitcher->RollPitcherStaminaInjury();
     else
-        pitcher->RollHighStaminaPitchInjury();
+        pitcher->RollPitcherThrowInjury();
 }

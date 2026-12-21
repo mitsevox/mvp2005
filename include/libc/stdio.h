@@ -30,6 +30,22 @@ typedef struct
 extern "C" {
 #endif
 
+#ifndef __MWERKS__
+/* newlib 1.8.2's sys/reent.h, up to the streams stdio.h's macros read. SN's libc keeps the pointer
+   in small data; the attribute says so to code built without small data. */
+struct _reent {
+    int _errno;
+    FILE *_stdin, *_stdout, *_stderr;
+};
+extern struct _reent *_impure_ptr __attribute__((sda));
+
+#define stdin (_impure_ptr->_stdin)
+#define stdout (_impure_ptr->_stdout)
+#define stderr (_impure_ptr->_stderr)
+
+int vfprintf(FILE *stream, const char *format, va_list arg);
+#endif
+
 int puts(const char *s);
 int printf(const char *, ...);
 int sprintf(char *s, const char *format, ...);

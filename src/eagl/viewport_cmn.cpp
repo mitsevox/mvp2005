@@ -5,8 +5,17 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
+const int ViewPort::DEFAULT_BASE_VERBOSITY = 4;
 // Starts the common viewport's diagnostic level.
-VerbosityControl ViewPort::sVerbosityControl(4);
+VerbosityControl ViewPort::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
+
+static MATRIX4 sIdentityMatrix = {
+    1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 1.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 1.0f,
+};
+const MATRIX4* EAGL::gpIdentityMatrix = &sIdentityMatrix;
 
 // A view on the given render target. It starts outside any stack of views, with sphere culling
 // off and identity projection, view and view-projection matrices.
