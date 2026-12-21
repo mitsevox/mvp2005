@@ -8,9 +8,9 @@
 SHAPE* SHAPE_find(SHAPEFILE* directory, const char* name) {
     int count = directory->num;
     for (int index = 0; index < count; ++index) {
-        SHAPE* shape = INLINESHAPE_pointer(directory, index);
-        const char* entryName = SHAPE_longname(shape);
-        char shortName[5];
+        const SHAPETABLEENTRY* entry = &directory->tbl[index];
+        char shortName[8];
+        const char* entryName = SHAPE_longname((SHAPE*)((char*)directory + entry->offset));
         if (!entryName) {
             shortName[4] = 0;
             SHAPE_name(directory, index, shortName);

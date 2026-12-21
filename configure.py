@@ -402,9 +402,10 @@ cflags_eaglanim = ["-O2", "-G0"]
 # realcodec, realstd) fit and carry the rest over from their siblings (docs/compiler.md "realcore").
 cflags_realcore = ["-O2"]
 # EA's realgraph libraries (librealshapez.a, librealfontz.a) come from a separate tree beside
-# realcore but measure the same: realshape alone pins -O2 with small data, and realfont rules
-# out -Os, -G0 and -ffloat-store itself (docs/compiler.md "realgraph").
-cflags_realgraph = ["-O2"]
+# realcore: realshape alone pins -O2 with small data, realfont rules out -Os, -G0 and
+# -ffloat-store itself, and the loops of both need -fno-strength-reduce, which realcore's do not
+# (docs/compiler.md "realgraph").
+cflags_realgraph = ["-O2", "-fno-strength-reduce"]
 # On2's VP6 video decoder as EA built it (libvp6decodez.a, mostly C) was built apart from the game:
 # -O2 with small data on, without -ffloat-store or -fno-strength-reduce (docs/compiler.md "vp6").
 cflags_vp6 = ["-O2"]
@@ -418,9 +419,9 @@ cflags_rcmp = ["-O2"]
 # the other EA libraries (docs/compiler.md "realmemcard and spch").
 cflags_realmemcard = ["-O2"]
 # EA's speech library (libspchz.a, its own package) was built with small data off, measured on
-# sptick; -O2 and the rest are assumed from the other EA libraries (docs/compiler.md
-# "realmemcard and spch").
-cflags_spch = ["-O2", "-G0"]
+# sptick. Its loops scale their index on every pass, so -fno-strength-reduce: 116 of its 116
+# functions are exact with it and 70 without (docs/compiler.md "realmemcard and spch").
+cflags_spch = ["-O2", "-G0", "-fno-strength-reduce"]
 
 
 # EA's game code, C++ under C:/mvp2004/source/ (src/ mirrors the tree below source/). A class's
@@ -669,21 +670,22 @@ config.libs = [
     ),
     SpchLib(
         [
-            Object(NonMatching, "spch/spchsamp.c"),
-            Object(Matching, "spch/sptick.c"),
-            Object(NonMatching, "spch/Unk803912F8.c"),
-            Object(NonMatching, "spch/spchevnt.c"),
-            Object(Matching, "spch/Unk80392B6C.c"),
-            Object(NonMatching, "spch/spchinit.c"),
-            Object(NonMatching, "spch/Unk80392C94.c"),
-            Object(NonMatching, "spch/spchpick.c"),
-            Object(NonMatching, "spch/Unk80394CD4.c"),
-            Object(NonMatching, "spch/spchrand.c"),
-            Object(NonMatching, "spch/Unk803950B4.c"),
-            Object(Matching, "spch/spchrslv.c"),
-            Object(NonMatching, "spch/Unk80395298.c"),
-            Object(NonMatching, "spch/spchrule.c"),
-            Object(NonMatching, "spch/Unk80395864.c"),
+            Object(Matching, "spch/spchsamp.cpp"),
+            Object(Matching, "spch/sptick.cpp"),
+            Object(Matching, "spch/Unk803912F8.cpp"),
+            Object(Matching, "spch/Unk806243E0.cpp"),
+            Object(Matching, "spch/spchevnt.cpp"),
+            Object(Matching, "spch/Unk80392B6C.cpp"),
+            Object(Matching, "spch/spchinit.cpp"),
+            Object(Matching, "spch/Unk80392C94.cpp"),
+            Object(Matching, "spch/spchpick.cpp"),
+            Object(Matching, "spch/Unk80394CD4.cpp"),
+            Object(Matching, "spch/spchrand.cpp"),
+            Object(Matching, "spch/Unk803950B4.cpp"),
+            Object(Matching, "spch/spchrslv.cpp"),
+            Object(Matching, "spch/Unk80395298.cpp"),
+            Object(Matching, "spch/spchrule.cpp"),
+            Object(Matching, "spch/Unk80395864.cpp"),
         ],
     ),
     RealmemcardLib(
@@ -770,22 +772,22 @@ config.libs = [
             Object(Matching, "realgraph/realfont/fontdrawf.cpp"),
             Object(Matching, "realgraph/realfont/fontdriver.cpp"),
             Object(Matching, "realgraph/realfont/fontinit.cpp"),
-            Object(NonMatching, "realgraph/realfont/fontkern.cpp"),
+            Object(Matching, "realgraph/realfont/fontkern.cpp"),
             Object(Matching, "realgraph/realfont/Unk803EB558.cpp"),
-            Object(NonMatching, "realgraph/realfont/Unk803EB6F4.cpp"),
+            Object(Matching, "realgraph/realfont/Unk803EB6F4.cpp"),
         ],
     ),
     RealgraphLib(
         "realshape",
         [
-            Object(NonMatching, "realgraph/realshape/creates.cpp"),
-            Object(NonMatching, "realgraph/realshape/shpfind.cpp"),
+            Object(Matching, "realgraph/realshape/creates.cpp"),
+            Object(Matching, "realgraph/realshape/shpfind.cpp"),
             Object(Matching, "realgraph/realshape/shpclone.cpp"),
             Object(Matching, "realgraph/realshape/shpclut.cpp"),
             Object(Matching, "realgraph/realshape/shpcomment.cpp"),
             Object(Matching, "realgraph/realshape/shpdepth.cpp"),
             Object(Matching, "realgraph/realshape/shpdestroy.cpp"),
-            Object(NonMatching, "realgraph/realshape/shppixeladr.cpp"),
+            Object(Matching, "realgraph/realshape/shppixeladr.cpp"),
             Object(Matching, "realgraph/realshape/shphot.cpp"),
             Object(Matching, "realgraph/realshape/shpisclut.cpp"),
             Object(Matching, "realgraph/realshape/shplongname.cpp"),
@@ -795,7 +797,7 @@ config.libs = [
             Object(Matching, "realgraph/realshape/shpswizzle.cpp"),
             Object(Matching, "realgraph/realshape/shptype.cpp"),
             Object(Matching, "realgraph/realshape/shpwritepix.cpp"),
-            Object(NonMatching, "realgraph/realshape/swizzle.cpp"),
+            Object(Matching, "realgraph/realshape/swizzle.cpp"),
             Object(Matching, "realgraph/realshape/swizzlesize.cpp"),
             Object(Matching, "realgraph/realshape/cluttype.cpp"),
             Object(Matching, "realgraph/realshape/getoffset.cpp"),
