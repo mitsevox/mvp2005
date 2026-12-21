@@ -80,12 +80,10 @@ void cPitcherAIUnkEntry::FinishSetup()
 // Saves both opposite corners of the aim zone and the other two corners of its rectangle.
 void cPitcherAIUnkEntry::SetZoneBounds(COORD2 first, COORD2 opposite, int zone, int group, int flags)
 {
-    COORD2 second = PitchZoneCorner(first.x, opposite.y);
-    COORD2 fourth = PitchZoneCorner(opposite.x, first.y);
     mCorners[0] = first;
-    mCorners[1] = second;
+    mCorners[1] = PitchZoneCorner(first.x, opposite.y);
     mCorners[2] = opposite;
-    mCorners[3] = fourth;
+    mCorners[3] = PitchZoneCorner(opposite.x, first.y);
     mGroup = group;
     mZone = zone;
     mUnk2C = flags;
@@ -262,19 +260,38 @@ void cPitcherAIUnkList::RebuildZoneLists()
 void cPitcherAIUnkList::SetBounds(COORD2 inner, COORD2 outer, cPitcherAIUnk440* owner)
 {
     mOwner = owner;
-    mEntries[0].SetZoneBounds(PitchZoneCorner(inner.x, -inner.y), PitchZoneCorner(-inner.x, inner.y), 0, 3, 0);
-    mEntries[7].SetZoneBounds(PitchZoneCorner(-inner.x, -outer.y), PitchZoneCorner(-outer.x, -inner.y), 7, 3, 0);
-    mEntries[1].SetZoneBounds(PitchZoneCorner(-inner.x, -inner.y), PitchZoneCorner(-outer.x, inner.y), 1, 3, 0);
-    mEntries[5].SetZoneBounds(PitchZoneCorner(-inner.x, inner.y), PitchZoneCorner(-outer.x, outer.y), 5, 3, 0);
-    mEntries[3].SetZoneBounds(PitchZoneCorner(inner.x, inner.y), PitchZoneCorner(-inner.x, outer.y), 3, 3, 0);
-    mEntries[4].SetZoneBounds(PitchZoneCorner(inner.x, -outer.y), PitchZoneCorner(-inner.x, -inner.y), 4, 3, 0);
-    mEntries[2].SetZoneBounds(PitchZoneCorner(outer.x, -inner.y), PitchZoneCorner(inner.x, inner.y), 2, 3, 0);
-    mEntries[6].SetZoneBounds(PitchZoneCorner(outer.x, inner.y), PitchZoneCorner(inner.x, outer.y), 6, 3, 0);
-    mEntries[8].SetZoneBounds(PitchZoneCorner(outer.x, -outer.y), PitchZoneCorner(inner.x, -inner.y), 8, 3, 0);
-    COORD2 center = PitchZoneCorner(0.0f, 0.0f);
-    mEntries[9].SetZoneBounds(center, center, 9, 5, 0);
+    COORD2 opposite0 = PitchZoneCorner(-inner.x, inner.y);
+    COORD2 first0 = PitchZoneCorner(inner.x, -inner.y);
+    mEntries[0].SetZoneBounds(first0, opposite0, 0, 3, 0);
+    COORD2 opposite7 = PitchZoneCorner(-outer.x, -inner.y);
+    COORD2 first7 = PitchZoneCorner(-inner.x, -outer.y);
+    mEntries[7].SetZoneBounds(first7, opposite7, 7, 3, 0);
+    COORD2 opposite1 = PitchZoneCorner(-outer.x, inner.y);
+    COORD2 first1 = PitchZoneCorner(-inner.x, -inner.y);
+    mEntries[1].SetZoneBounds(first1, opposite1, 1, 3, 0);
+    COORD2 opposite5 = PitchZoneCorner(-outer.x, outer.y);
+    COORD2 first5 = PitchZoneCorner(-inner.x, inner.y);
+    mEntries[5].SetZoneBounds(first5, opposite5, 5, 3, 0);
+    COORD2 opposite3 = PitchZoneCorner(-inner.x, outer.y);
+    COORD2 first3 = PitchZoneCorner(inner.x, inner.y);
+    mEntries[3].SetZoneBounds(first3, opposite3, 3, 3, 0);
+    COORD2 opposite4 = PitchZoneCorner(-inner.x, -inner.y);
+    COORD2 first4 = PitchZoneCorner(inner.x, -outer.y);
+    mEntries[4].SetZoneBounds(first4, opposite4, 4, 3, 0);
+    COORD2 opposite2 = PitchZoneCorner(inner.x, inner.y);
+    COORD2 first2 = PitchZoneCorner(outer.x, -inner.y);
+    mEntries[2].SetZoneBounds(first2, opposite2, 2, 3, 0);
+    COORD2 opposite6 = PitchZoneCorner(inner.x, outer.y);
+    COORD2 first6 = PitchZoneCorner(outer.x, inner.y);
+    mEntries[6].SetZoneBounds(first6, opposite6, 6, 3, 0);
+    COORD2 opposite8 = PitchZoneCorner(inner.x, -inner.y);
+    COORD2 first8 = PitchZoneCorner(outer.x, -outer.y);
+    mEntries[8].SetZoneBounds(first8, opposite8, 8, 3, 0);
+    COORD2 corner9 = PitchZoneCorner(0.0f, 0.0f);
+    mEntries[9].SetZoneBounds(corner9, corner9, 9, 5, 0);
     mEntries[9].mPreferenceTier = -1;
-    mEntries[10].SetZoneBounds(center, center, 10, 5, 0);
+    COORD2 corner10 = PitchZoneCorner(0.0f, 0.0f);
+    mEntries[10].SetZoneBounds(corner10, corner10, 10, 5, 0);
     mEntries[10].mPreferenceTier = -1;
 }
 
@@ -293,15 +310,9 @@ void cPitcherAIUnk440::Reset()
 {
     mUnk0 = 0;
     mList.Clear();
-    COORD2 inner;
-    inner.x = 0.4f;
-    inner.y = 0.4f;
-    COORD2 outer;
-    outer.x = 1.0f;
-    outer.y = 1.0f;
-    mList.SetBounds(inner, outer, this);
-    mUnk2EC = 0;
+    mList.SetBounds(PitchZoneCorner(0.4f, 0.4f), PitchZoneCorner(1.0f, 1.0f), this);
     mUnk2E8 = 1.0f;
+    mUnk2EC = 0;
 }
 
 // The query used after starting the AI countdown currently returns zero.
@@ -346,7 +357,7 @@ void cPitcherAIUnk440::SetCPUAccuracy()
 {
     cPitcherAI::DeliveryInput& delivery = mAI->mDelivery;
     float accuracy = mScene->RandomizeClampedValue(0.5f, lbl_8061D220);
-    accuracy = InterpolatePitchValue(-1.0f, accuracy, 1.0f);
+    accuracy = Interpolate(-1.0f, accuracy, 1.0f);
     delivery.mAccuracy = accuracy;
     delivery.mEffectiveness = 1.0f;
 }
@@ -354,28 +365,26 @@ void cPitcherAIUnk440::SetCPUAccuracy()
 // Samples each aim axis independently across the full normalized range.
 bool cPitcherAIUnk440::ChooseUniformAim(COORD2* target)
 {
-    const float minimum = -1.0f;
-    const float maximum = 1.0f;
 #line 1121 "/mvp2004/source/common/ai/pitcher/pitcheraicpu.cpp"
-    float x = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * 0.000001f;
-    target->x = InterpolatePitchValue(minimum, x, maximum);
-#line 1122
-    float y = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * 0.000001f;
-    target->y = InterpolatePitchValue(minimum, y, maximum);
+    target->x = Interpolate(-1.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 1.0f);
+    target->y = Interpolate(-1.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 1.0f);
     return true;
 }
 
 // Adds a random stamina adjustment when computing CPU pitch effectiveness.
 float cPitcherAIUnk440::SampleStaminaAdjustment(int pitch)
 {
+    const float offset = 0.05f;
+    const float top = 0.35f;
     COORD2 aim = mAI->GetUnk20();
-    float spread = 0.4f;
+    float spread = top + offset;
     if ((abs(aim.x) > 1.0f || !(abs(aim.y) <= 1.0f)) && Unk8018AA98(pitch))
         spread = 0.15f;
 
+    float adjustment = 0.0f;
 #line 1931
-    float sample = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f;
-    float adjustment = sample - 0.05f;
+    float draw = mScene->RandomFloat(spread, __FILE__, __LINE__);
+    adjustment = -offset + draw;
     if (mScene->mMode == 8)
         adjustment = 1.0f;
     return adjustment;
@@ -384,19 +393,22 @@ float cPitcherAIUnk440::SampleStaminaAdjustment(int pitch)
 // Combines CPU delivery factors with the signed adjustment associated with the pitch's base score.
 float GetCPUPitchAdjustment(float stamina, float pitchValue, float adjustedStamina, float baseScore)
 {
-    if (!(adjustedStamina >= stamina * 0.5f))
+    const float staminaLow = 0.75f;
+    const float staminaHigh = 1.0f;
+    const float pitchLow = 0.9f;
+    const float pitchHigh = 1.0f;
+    const float adjustmentLow = 0.85f;
+    const float adjustmentHigh = 1.0f;
+    if (adjustedStamina < stamina * 0.5f)
         adjustedStamina = 0.0f;
 
-    float staminaFactor = InterpolatePitchValue(0.75f, stamina, 1.0f);
-    float pitchFactor = InterpolatePitchValue(0.9f, pitchValue, 1.0f);
-    float adjustmentFactor = InterpolatePitchValue(0.85f, 1.0f - adjustedStamina, 1.0f);
-    int index = (int)(float)ceil(baseScore * 5.0f);
-    if (index > 5)
-        index = 5;
-    else if (index <= 0)
-        index = 1;
-
+    float staminaFactor = Interpolate(staminaLow, stamina, staminaHigh);
+    float pitchFactor = Interpolate(pitchLow, pitchValue, pitchHigh);
+    float adjustmentFactor = Interpolate(adjustmentLow, 1.0f - adjustedStamina, adjustmentHigh);
     float offset = 0.0f;
+    int index = (int)(float)ceil(baseScore * 5.0f);
+    index = index > 5 ? 5 : index <= 0 ? 1 : index;
+
     switch (index) {
     case 1: offset = 0.1f; break;
     case 2: offset = 0.05f; break;
@@ -404,19 +416,19 @@ float GetCPUPitchAdjustment(float stamina, float pitchValue, float adjustedStami
     case 4: offset = -0.05f; break;
     case 5: offset = -0.1f; break;
     }
-    float deliveryFactor = staminaFactor * pitchFactor;
-    return deliveryFactor * adjustmentFactor - offset;
+    float adjustment = staminaFactor * pitchFactor * adjustmentFactor - offset;
+    return adjustment;
 }
 
 // Uses a small random offset on each axis when the scene requests a randomized aim.
 bool cPitcherAIUnk440::ChooseRandomAimOffset(COORD2* target)
 {
-    float spread = 0.5f;
+    const float spread = 0.5f;
 #line 2363
-    target->x = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f - 0.25f;
+    target->x = mScene->RandomFloat(spread, __FILE__, __LINE__) - 0.25f;
     target->x = target->x > 1.0f ? 1.0f : (target->x < -1.0f ? -1.0f : target->x);
 #line 2366
-    target->y = mScene->mRandom->Random(1000000, __FILE__, __LINE__) * spread * 0.000001f - 0.25f;
+    target->y = mScene->RandomFloat(spread, __FILE__, __LINE__) - 0.25f;
     target->y = target->y > 1.0f ? 1.0f : (target->y < -1.0f ? -1.0f : target->y);
     mUnk0 = 1;
     return true;

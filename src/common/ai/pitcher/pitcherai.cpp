@@ -63,14 +63,14 @@ void cPitcherAI::Reset()
     for (int i = 0; i < 5; ++i)
         delivery.mPitches[0] = 0;
     mState->Reset();
-    mUnk80 = 0;
-    mUnk78 = 0;
     mUnk6C = -1.0f;
+    mUnk78 = 0;
     mUnk7C = 0;
     mUnk64 = 0;
     mUnk70 = 0;
     mUnk74 = 0;
     mUnk60 = 0;
+    mUnk80 = 0;
 }
 
 // The AI manager's reset of all its AIs calls this.
@@ -389,22 +389,11 @@ void cPitcherAIUnk38::PitchTable::SortBySelectionScore()
 void cPitcherAIUnk38::PitchTable::Reset(cPitcherAIState* state)
 {
     mState = state;
-    mPitchCount = 0;
     mGroup2Count = 0;
     mGroup1Count = 0;
+    mPitchCount = 0;
     for (int i = 0; i < 5; ++i) {
-        PitchEntry& entry = mEntries[i];
-        entry.mSide = 2;
-        entry.mPitch = 0;
-        entry.mWeightIndex = 1;
-        entry.mUnk1C = -1;
-        entry.mBaseScore = 0.0f;
-        entry.mUnk8 = 0.0f;
-        entry.mUnk10 = 0.0f;
-        entry.mUnkC = 0.0f;
-        entry.mUnk4 = 0.0f;
-        entry.mLateScore = 1.0f;
-
+        mEntries[i].Reset();
         mCloseScores[i].mIndex = -1;
         mGroup2[i].mIndex = -1;
         mGroup1[i].mIndex = -1;
@@ -497,7 +486,7 @@ void cPitcherAIUnk38::FindPitchEntry(int side, int pitch, PitchEntry* entry)
 void cPitcherAIUnk38::ChoosePitch(int side, PitchEntry* entry)
 {
 #line 929 "/mvp2004/source/common/ai/pitcher/pitcherai.cpp"
-    float roll = RandomPitchFloat(mScene->mRandom, 1.0f, __FILE__, __LINE__);
+    float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
     float sum = 0.0f;
     float low = 0.0f;
     float high = 0.0f;
@@ -522,7 +511,7 @@ void cPitcherAIUnk38::ChooseCloseScorePitch(int side, PitchEntry* entry)
         return;
     }
 #line 961
-    float roll = RandomPitchFloat(mScene->mRandom, 1.0f, __FILE__, __LINE__);
+    float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
     float sum = 0.0f;
     float low = 0.0f;
     float high = 0.0f;
@@ -547,7 +536,7 @@ void cPitcherAIUnk38::ChooseGroupPitch(int side, PitchEntry* entry)
         return;
     }
 #line 995
-    float roll = RandomPitchFloat(mScene->mRandom, 1.0f, __FILE__, __LINE__);
+    float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
     float sum = 0.0f;
     float low = 0.0f;
     float high = 0.0f;
@@ -572,7 +561,7 @@ void cPitcherAIUnk38::ChooseOtherGroupPitch(int side, PitchEntry* entry)
         return;
     }
 #line 1028
-    float roll = RandomPitchFloat(mScene->mRandom, 1.0f, __FILE__, __LINE__);
+    float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
     float sum = 0.0f;
     float low = 0.0f;
     float high = 0.0f;
@@ -707,7 +696,7 @@ float GetPitchRatingScale(float rating)
     float ratio = PitchRangePosition(1.0f, rating, 7.0f);
     ratio = ratio > 1.0f ? 1.0f : ratio < 0.0f ? 0.0f : ratio;
 
-    float scale = InterpolatePitchValue(gPitchRatingScaleAtOne, ratio, gPitchRatingScaleAtSeven);
+    float scale = Interpolate(gPitchRatingScaleAtOne, ratio, gPitchRatingScaleAtSeven);
     return scale;
 }
 
@@ -716,20 +705,21 @@ void cPitcherAIState::BuildDefaultPitchRepertoire(cPlayer* pitcher)
 {
     int side = pitcher->mInt708;
     cPitcherAIUnk38::PitchEntry entry;
+    const float rating = 0.01f;
     entry.mUnkC = 82.0f;
     entry.mEventWord = 0;
     entry.mPitch = 15;
-    entry.mUnk4 = 0.01f;
-    entry.mUnk8 = 0.01f;
+    entry.mUnk8 = rating;
+    entry.mUnk4 = rating;
     entry.mSide = pitcher->mInt708;
-    entry.mBaseScore = 0.01f;
-    entry.mLateScore = 0.0f;
+    entry.SetBaseScore(rating);
+    entry.SetLateScore(0.0f);
     entry.mUnk10 = GetPitchRatingScale(0.0f);
     mUnk38.AppendPitchAndRefreshScores(side, entry);
 
-    entry.mPitch = 1;
-    entry.mUnkC = 75.0f;
     entry.mEventWord = 1;
+    entry.mUnkC = 75.0f;
+    entry.mPitch = 1;
     mUnk38.AppendPitchAndRefreshScores(side, entry);
 }
 
@@ -865,7 +855,7 @@ bool cPitcherAIState::Unk80232084()
             int balls = mScene->mUnk6F8->mRoster->mState.mBalls;
             const float chances[4] = {0.6f, 0.5f, 0.25f, 0.0f};
 #line 1640
-            if (RandomPitchFloat(mScene->mRandom, 1.0f, __FILE__, __LINE__) < chances[balls])
+            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chances[balls])
                 react = true;
         }
     }
@@ -979,10 +969,10 @@ float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side)
     position = position > 1.0f ? 1.0f : position < 0.0f ? 0.0f : position;
     float lowFactor = cSkillTunables::GetPitchSpeedFactorMin(difficulty);
     float highFactor = cSkillTunables::GetPitchSpeedFactorMax(difficulty);
-    float factor = InterpolatePitchValue(lowFactor, position, highFactor);
+    float factor = Interpolate(lowFactor, position, highFactor);
     factor *= lbl_8062080C;
     float option = fn_80087ABC(scene->mUnk6F8->mGameOptions, 1, side);
-    option = InterpolatePitchValue(0.85f, option, 1.15f);
+    option = Interpolate(0.85f, option, 1.15f);
     factor *= option;
     return factor;
 }

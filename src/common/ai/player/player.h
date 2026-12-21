@@ -595,7 +595,8 @@ public:
     cPlayer* mOwner;        // 0x0C the player that took this action from the pool
     int mKind;              // 0x10 discriminates the action payload
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
-    char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
+    char mPayload[0xEC];    // 0x18 payload storage; its layout depends on the action kind
+    char mMovement[0x238];  // 0x104 storage of the cGoalMovement every kind's request points to
 };
 
 // Initializes the pooled action's common movement and selected goal.

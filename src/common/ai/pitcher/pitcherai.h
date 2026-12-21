@@ -28,18 +28,6 @@ inline float PitchRangePosition(float low, float value, float high)
     return range > 0.0f ? (value - low) / range : 0.0f;
 }
 
-// Interpolates between endpoints of a pitch tuning range.
-inline float InterpolatePitchValue(float low, float position, float high)
-{
-    return low + position * (high - low);
-}
-
-// Draws a random value from zero up to a limit.
-inline float RandomPitchFloat(cRandomGenerator* generator, float limit, const char* file, int line)
-{
-    return generator->Random(1000000, file, line) * limit * 0.000001f;
-}
-
 // Builds a corner of one of the CPU pitcher's aiming zones.
 inline COORD2 PitchZoneCorner(float x, float y)
 {
@@ -175,6 +163,7 @@ public:
 
         float GetSelectionScore() const;
         float GetBaseScore() const { return mBaseScore; }
+        void SetBaseScore(float score) { mBaseScore = score; }
         void SetLateScore(float score) { mLateScore = score; }
     };
 
@@ -239,6 +228,20 @@ public:
     void Update(int side);
     void Refresh(int side);
 };
+
+inline void cPitcherAIUnk38::PitchEntry::Reset()
+{
+    mWeightIndex = 1;
+    mSide = 2;
+    mPitch = 0;
+    mUnk1C = -1;
+    mBaseScore = 0.0f;
+    mUnk8 = 0.0f;
+    mUnk10 = 0.0f;
+    mUnkC = 0.0f;
+    mUnk4 = 0.0f;
+    mLateScore = 1.0f;
+}
 
 // The state's member at +0x734 (4 bytes): it keeps the scene. Its constructor is at 0x802361C0.
 class cPitcherAIUnk734 {
