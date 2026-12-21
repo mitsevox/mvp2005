@@ -19,11 +19,13 @@ class Device;
 struct DeviceExtension {
     Device* mpBaseObject; // 0x0
 
-    static VerbosityControl sVerbosityControl;
+    static VerbosityControl sVerbosityControl EAGL_DATA;
     static const int DEFAULT_BASE_VERBOSITY;
 
     DeviceExtension(Device* baseObject);
     ~DeviceExtension();
+    TextureRenderContext* NewTextureRenderContext();
+    void DeleteTextureRenderContext(TextureRenderContext* textureRenderContext);
 };
 
 } // namespace EAGL
