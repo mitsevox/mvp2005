@@ -482,7 +482,7 @@ enum SpeechEvent
     SPEECH_EVENT_AFTER_AUTO_PLAY
 };
 
-// Adds a played event to the history that keeps lines from repeating.
+// Adds an event and the time to the event history.
 void RecordSpeechEvent(int event);
 
 // Packs a speech database's two keys and one of its event ids into the word the library takes.

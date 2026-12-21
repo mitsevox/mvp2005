@@ -3,8 +3,7 @@
 // in each speech database. The file's name is ours.
 #include "unk/speechevents.h"
 
-// Database 0 holds the broadcast commentary. Its events are also recorded, so that the
-// commentary can tell which lines have already been used.
+// Database 0 holds the commentary. Its events are also added to the event history.
 
 int Speech_wild_pitch(int parm1)
 {
