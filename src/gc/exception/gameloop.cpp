@@ -3,6 +3,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/frontend/femanager.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/bigfilesizes.h"
 #include "gc/exception/gameloop.h"
@@ -11,19 +12,6 @@
 #include "unk/padinputmanager.h"
 #include "unk/platformruntime.h"
 
-// Kept for the whole program and created by whoever asks for it first. In progress: its constructor
-// is at 0x800B64BC and only the member read here is known.
-class Unk800B64BC {
-public:
-    Unk800B64BC();
-    static Unk800B64BC* Get();
-
-    char mPad00[0xB8]; // 0x00 unknown: not read by matched code
-    int mInGame;       // 0xB8 a game is on, or being loaded, rather than the front end
-    char mPadBC[0x1C]; // 0xBC unknown: not read by matched code
-};
-
-extern Unk800B64BC* lbl_8061A32C;
 extern cPadInputManager* lbl_8061EDF8;
 
 extern MUTEX gControllerMutex;
@@ -165,21 +153,13 @@ void CalibrateClock()
     }
 }
 
-// Creates it the first time it is needed.
-inline Unk800B64BC* Unk800B64BC::Get()
-{
-    if (!lbl_8061A32C)
-        lbl_8061A32C = new ((cMemHeap*)0) Unk800B64BC;
-    return lbl_8061A32C;
-}
-
 // Gets ready to run: not paused, no exit asked for, controllers allowed to rumble.
 void cGameLoop::Init()
 {
     mExitCode = 0;
     mPaused = 0;
     EnableControllerRumble();
-    Unk800B64BC::Get();
+    cFEManager::Get();
 }
 
 // Starts a controller read. The timer can call this too, so the lock keeps it out of UpdateInput.
@@ -264,7 +244,7 @@ int cGameLoop::Run()
     gInputUpdatesStarted = 0;
     gPendingInputUpdates = 0;
     fn_8033E958("top of game loop!\n");
-    if (!Unk800B64BC::Get()->mInGame)
+    if (!cFEManager::Get()->GetInGame())
         CheckBigFileLimit();
     if (!gControllerMutexCreated) {
         MUTEX_create(&gControllerMutex);

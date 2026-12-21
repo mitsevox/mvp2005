@@ -389,18 +389,14 @@ cflags_game = ["-O2", "-G0", "-ffloat-store", "-fno-strength-reduce"]
 # -fno-strength-reduce. -ffast-math gives the cror/bso branch at its plain float compares
 # (docs/compiler.md). Which flags the rest of the game code uses is still open.
 cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-ffast-math"]
-# EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game. Three of its files
-# measure at -O2 -G0 without -ffloat-store: viewport.o rules out -ffloat-store, profiler_cmn.o pins
-# -O2 and -G0, irradiance.o rules out -Os and -fno-strength-reduce. The rest of EAGL's files are
-# assumed to share these flags, and so is spheremapmanager.o from EAGL's utility library
-# (libeaglutilSNz.a), which shows only small data off (docs/compiler.md "EAGL").
-cflags_eagl = ["-O2", "-G0"]
-# transform.o, viewport.o, tevstage.o and singledraw.o use automatic inlining. Transform's Append*
-# and PrependScale functions inline earlier Build* and PostMult bodies, viewport's ReBegin
-# has EndView's, tevstage's ResetToDefault has the constructor's and four setters', and singledraw's
-# queue operations inline DrawArray members. -O3 emits the same object as -O2 -finline-functions;
-# profiler_cmn.o rules that out for its own file (docs/compiler.md).
-cflags_eagl_inline = ["-O3", "-G0"]
+# EAGL (EA's graphics library, libeaglSNz.a) was built apart from the game, at -O3 -G0 without
+# -ffloat-store. Every file with functions GCC holds back to the end of the object (what automatic
+# inlining does) has them there in the original, and at -O2 none does; the functions measured before
+# that at -O2 give the same bytes (docs/compiler.md "EAGL").
+cflags_eagl = ["-O3", "-G0"]
+# EAGLAnim, EAGL's animation library (eagl/Unk803BD944.cpp), measures at -O2: 148 of its functions
+# are exact there and 118 at -O3 (docs/compiler.md "EAGL").
+cflags_eaglanim = ["-O2", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
 # realcodec, realstd) fit and carry the rest over from their siblings (docs/compiler.md "realcore").
@@ -451,10 +447,10 @@ def GameObject(status: bool, unit: str) -> Object:
     )
 
 
-# An EAGL file built with cflags_eagl_inline instead of cflags_eagl.
-def EaglInlineObject(status: bool, unit: str) -> Object:
+# An EAGLAnim file: in the EAGL library list, built with cflags_eaglanim.
+def EaglAnimObject(status: bool, unit: str) -> Object:
     obj = GameObject(status, unit)
-    obj.options["cflags"] = [*cflags_eagl_inline, "-I include/prodg", "-I include/libc", "-I include", "-I src"]
+    obj.options["cflags"] = [*cflags_eaglanim, "-I include/prodg", "-I include/libc", "-I include", "-I src"]
     return obj
 
 
@@ -706,39 +702,38 @@ config.libs = [
         [
             Object(NonMatching, "eagl/spheremapmanager.cpp"),
             Object(NonMatching, "eagl/model.cpp"),
-            Object(NonMatching, "eagl/platform_model.cpp"),
-            Object(NonMatching, "eagl/device.cpp"),
-            Object(NonMatching, "eagl/device_cmn.cpp"),
+            GameObject(Matching, "eagl/platform_model.cpp"),
+            GameObject(Matching, "eagl/device.cpp"),
+            GameObject(Matching, "eagl/device_cmn.cpp"),
             Object(NonMatching, "eagl/rendercontext.cpp"),
-            Object(NonMatching, "eagl/rendercontext_cmn.cpp"),
-            Object(NonMatching, "eagl/rendermethod.cpp"),
+            GameObject(Matching, "eagl/rendercontext_cmn.cpp"),
+            GameObject(NonMatching, "eagl/rendermethod.cpp"),
             Object(NonMatching, "eagl/state.cpp"),
             Object(NonMatching, "eagl/tar.cpp"),
-            EaglInlineObject(NonMatching, "eagl/tevstage.cpp"),
-            EaglInlineObject(NonMatching, "eagl/transform.cpp"),
-            Object(NonMatching, "eagl/texturerc.cpp"),
-            Object(NonMatching, "eagl/texturerc_cmn.cpp"),
-            EaglInlineObject(NonMatching, "eagl/viewport.cpp"),
-            Object(NonMatching, "eagl/viewport_cmn.cpp"),
+            GameObject(Matching, "eagl/tevstage.cpp"),
+            GameObject(NonMatching, "eagl/transform.cpp"),
+            GameObject(Matching, "eagl/texturerc.cpp"),
+            GameObject(Matching, "eagl/texturerc_cmn.cpp"),
+            GameObject(NonMatching, "eagl/viewport.cpp"),
+            GameObject(Matching, "eagl/viewport_cmn.cpp"),
             Object(NonMatching, "eagl/profiler_cmn.cpp"),
             Object(NonMatching, "eagl/fonteagl.cpp"),
             Object(NonMatching, "eagl/irradiance.cpp"),
-            EaglInlineObject(NonMatching, "eagl/singledraw.cpp"),
-            Object(NonMatching, "eagl/conspool.cpp"),
-            Object(NonMatching, "eagl/printmessage.cpp"),
+            GameObject(NonMatching, "eagl/singledraw.cpp"),
+            GameObject(Matching, "eagl/conspool.cpp"),
+            GameObject(Matching, "eagl/printmessage.cpp"),
             Object(NonMatching, "eagl/cmnstateprop.cpp"),
             Object(NonMatching, "eagl/dlopen.cpp"),
             Object(NonMatching, "eagl/sympool.cpp"),
             Object(Matching, "eagl/bitfield.cpp"),
-            Object(NonMatching, "eagl/symbolinit.cpp"),
-            Object(NonMatching, "eagl/gcbuffer.cpp"),
+            GameObject(Matching, "eagl/symbolinit.cpp"),
+            GameObject(Matching, "eagl/gcbuffer.cpp"),
             Object(NonMatching, "eagl/Unk803D7868.cpp"),
             Object(NonMatching, "eagl/Unk803E3C08.cpp"),
-            Object(NonMatching, "eagl/Unk803E6FB8.cpp"),
-            Object(NonMatching, "eagl/Unk803E73F4.cpp"),
+            GameObject(Matching, "eagl/Unk803E6FB8.cpp"),
             Object(NonMatching, "eagl/Unk803EA338.cpp"),
             Object(NonMatching, "eagl/Unk803EB000.cpp"),
-            Object(NonMatching, "eagl/Unk803BD944.cpp"),
+            EaglAnimObject(NonMatching, "eagl/Unk803BD944.cpp"),
             Object(NonMatching, "rendermethods/MVPTextureAnimationAdd.cpp"),
             Object(NonMatching, "rendermethods/MVPFieldTextureAnimationAdd.cpp"),
             Object(NonMatching, "rendermethods/MVPTextureAnimation.cpp"),

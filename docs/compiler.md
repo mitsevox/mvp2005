@@ -119,106 +119,90 @@ objects did. With geomsphere.cpp and the inline GeomRay::Set in the unit too (20
 0, 1e7, 1; 0, 1e7, 1. Separate objects had needed `-fno-implement-inlines` to keep those
 constants out of each file's range; the unit needs no extra flag (evidence.tsv, compiler row).
 
-**EAGL (2026-09-30, `eagl/viewport.cpp`, EA's graphics library `libeaglSNz.a`):** its two exact
-functions, `ViewPort::SetPerspective` and `ViewPort::IsSphereInView`, give the same result under
-each flag set, in one translation unit (report.json, per function):
+**EAGL (2026-12-21, EA's graphics library `libeaglSNz.a`, `src/eagl/`):** the whole library is
+ProDG 3.9.3 at `-O3 -G0` (`cflags_eagl`), without `-ffloat-store`. Its animation library, EAGLAnim
+(`eagl/Unk803BD944.cpp`), is `-O2 -G0` (`cflags_eaglanim`). Earlier notes had three files at `-O2`;
+the order of the functions in each object settled it.
 
-| Flags | SetPerspective | IsSphereInView |
-| --- | ---: | ---: |
-| `-O2 -G0` (`cflags_eagl`) | 100 | 100 |
-| `-O2` | 100 (byte-identical object) | 100 |
-| `-O2 -G0 -fno-strength-reduce` | 100 | 100 |
-| `-Os -G0` | 100 | 98.3 |
-| `-O2 -G0 -ffloat-store` | 44.5 | 65.8 |
-| `-Os -G0 -ffloat-store` (geomlib's) | 44.7 | 64.9 |
+At `-O3` GCC 2.95 inlines small functions that nobody declared `inline`. It keeps every such
+candidate back and writes it out at the end of the object, after the static initializer, in the
+order the file defines them. At `-O2` the functions come out in source order. For every file whose
+two orders can be told apart and whose functions are all written, the original has the `-O3` order:
 
-So EAGL was built without `-ffloat-store`, unlike geomlib, and at `-O2`; `-fno-strength-reduce`
-changes nothing here (no loops), so it is left out until a function needs it. `-G0` changes
-nothing in viewport.o either (why the default gives the same object is not checked).
+| File | Exact at `-O2 -G0` | Exact at `-O3 -G0` | Order at `-O2` | Order at `-O3` |
+| --- | ---: | ---: | --- | --- |
+| device.cpp | 9/9 | 9/9 | differs | same |
+| device_cmn.cpp | 16/16 | 16/16 | differs | same |
+| rendercontext_cmn.cpp | 6/6 | 6/6 | differs | same |
+| rendermethod.cpp | 6/6 | 6/6 | differs | same |
+| tevstage.cpp | 13/15 | 15/15 | differs | same |
+| texturerc.cpp | 13/13 | 13/13 | differs | same |
+| texturerc_cmn.cpp | 4/4 | 4/4 | differs | same |
+| viewport.cpp | 16/17 | 17/17 | differs | same |
+| viewport_cmn.cpp | 10/10 | 10/10 | differs | same |
 
-**EAGL, more files (2026-12-01):** three more EAGL files measured from scratch sources, with
-relocations masked (the `compiler` row for `eagl` has the details):
+The rest of the files, with some functions unwritten or not exact yet (the order compares the
+functions both objects have):
 
-| Function | `-O2 -G0` | `-O2` (small data) | `-Os -G0` | `-O3 -G0` | `-O2 -G0 -fno-strength-reduce` |
-| --- | --- | --- | --- | --- | --- |
-| `fn_803E3108` (profiler_cmn.cpp, timer constructor) | 28/28 | 10/28 | 25/28 | 5/28 | 28/28 |
-| `fn_803E30A4` (profiler_cmn.cpp, timer start) | 11/11 | 4/11 | 11/11 | 11/11 | 11/11 |
-| `fn_803E303C` (profiler_cmn.cpp) | 5/5 | 2/5 | 5/5 | 5/5 | 5/5 |
-| `fn_803E4818` (irradiance.cpp, a clear loop) | 11/11 | 11/11 | 10/11 | 11/11 | 2/11 |
+| File | Exact at `-O2 -G0` | Exact at `-O3 -G0` | Order at `-O2` | Order at `-O3` |
+| --- | ---: | ---: | --- | --- |
+| dlopen.cpp | 14/21 | 17/21 | differs | differs |
+| fonteagl.cpp | 7/9 | 7/9 | differs | same |
+| model.cpp | 14/20 | 14/20 | differs | differs |
+| profiler_cmn.cpp | 8/13 | 10/13 | differs | differs |
+| rendercontext.cpp | 50/61 | 52/61 | differs | differs |
+| singledraw.cpp | 14/31 | 25/31 | differs | differs |
+| state.cpp | 28/32 | 28/32 | differs | differs |
+| tar.cpp | 28/30 | 28/30 | differs | same |
+| transform.cpp | 24/31 | 30/31 | differs | same |
+| Unk803BD944.cpp (EAGLAnim) | 148/234 | 118/234 | differs | differs |
 
-The timer constructor calls the timer's stop and start, both defined before it in the same file,
-with `bl` (0x803E3154, 0x803E315C); `-O3` inlines both. So profiler_cmn.cpp pins `-O2 -G0`, and
-irradiance.cpp rules out `-Os` and `-fno-strength-reduce`; with viewport.cpp ruling out
-`-ffloat-store`, EAGL is `-O2 -G0` (`cflags_eagl`) in three files, and the rest of its files are
-assumed to share it. In EAGL's placed code (0x803D7B40..0x803EB000) one instruction uses r13:
-printmessage.cpp reads `_impure_ptr` (the C library's stdio state) through r13 at 0x803E73D8,
-while the same function reads its own globals with `lis`. Why `_impure_ptr` is small data there is
-not checked. realcore and realgraph, linked after EAGL, use small data (below).
+Unk803D7868, Unk803E6FB8, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
+printmessage, spheremapmanager (from the utility library `libeaglutilSNz.a`), symbolinit and
+sympool give the same counts and the same order at both levels, so they do not tell.
+Counts are of the functions in the original's split, instruction by instruction with relocated
+fields masked. A function order that still differs at `-O3` is a unit whose definitions are not all
+in EA's order yet.
 
-**EAGL transform.cpp (2026-12-01):** transform.o is built with automatic inlining, unlike
-profiler_cmn.o. Its AppendScale, AppendRotate, AppendTranslate, AppendMatrix and PrependScale have
-the Build* function and PostMult bodies inlined, and BuildRotate has BuildIdentity's, while the
-out-of-line copies stay in the object; marking those functions `inline` instead drops the copies.
-Whole file, 30 written functions, objdiff per function:
+What the inlining looks like in the original, with the out-of-line copies still in the object:
+transform's Append* and PrependScale have the Build* and PostMult bodies and BuildRotate has
+BuildIdentity's; viewport's ReBegin has EndView's; tevstage's ResetToDefault has the constructor's
+and four setters'; singledraw's queue operations have DrawArray's members; dlopen's GetNextAddr has
+GetNextSymbol's; profiler_cmn's Profiler destructor has CloseProfileSection's and
+StartProfileSection's. Marking such a function `inline` drops its copy instead.
 
-| Flags | Exact |
-| --- | ---: |
-| `-O3 -G0` (`cflags_eagl_inline`) | 30/30 |
-| `-O3` | 30/30 |
-| `-O3 -G0 -fno-strength-reduce` | 30/30 |
-| `-O2 -G0` (`cflags_eagl`) | 24/30 |
-| `-O3 -G0 -ffloat-store` | 17/30 |
-| `-Os -G0` | 13/30 |
+profiler_cmn.cpp was read as `-O2` before, because the Profiler constructor calls
+StartProfileSection and CloseProfileSection. At `-O3` GCC can only inline a function it has already
+compiled, and the constructor comes before those two. The same rule gives the static initializer
+its calls to AddRegionToList and RemoveRegionFromList: the region's constructor and destructor are
+defined before the two list functions, and the initializer is exact with that order.
 
-`-O3 -G0` and `-O2 -G0 -finline-functions` give byte-identical objects (in GCC 2.95 `-O3` only
-adds `-finline-functions`), so which of the two EA's makefile said is open; `-O3` is used. At
-`-O3` GCC also holds back small functions it may inline and writes them out later, so the
-object's function order is not the source order. Defining PostMult, BuildScale, BuildTranslate
-and BuildIdentity before BuildRotate, which calls BuildIdentity, gives the original object's order
-for all 30 functions (BuildRotate comes out first, then the four held back); with BuildRotate
-defined before them (the order of their addresses, #61's) BuildRotate's identity path is not
-exact and BuildIdentity comes out after BuildRotate instead.
+The other flags:
 
-**EAGL viewport.cpp (2026-12-01):** viewport.o is built the same way. ReBegin's body is EndView
-inlined on its viewport followed by a call to BeginView, and EndView's out-of-line copy comes just
-before it. Whole file, 15 written functions (the static initializer and global constructor left
-out), `tools/match/trial.py` per function:
+| Measured on | Result |
+| --- | --- |
+| viewport.cpp, 15 functions (2026-12-01) | `-O3 -G0 -ffloat-store` 8/15, `-Os -G0` 9/15, `-O3` with small data 13/15 |
+| transform.cpp, 30 functions (2026-12-01) | `-O3 -G0 -ffloat-store` 17/30, `-Os -G0` 13/30, `-O3 -G0 -fno-strength-reduce` 30/30 |
+| `fn_803E4818`, irradiance.cpp, a clear loop | `-fno-strength-reduce` 2/11 instructions, `-Os -G0` 10/11 |
 
-| Flags | Exact |
-| --- | ---: |
-| `-O3 -G0` (`cflags_eagl_inline`) | 15/15 |
-| `-O2 -G0 -finline-functions` | 15/15 |
-| `-O2 -G0` (`cflags_eagl`) | 14/15 (ReBegin) |
-| `-O3` | 13/15 |
-| `-Os -G0` | 9/15 |
-| `-O3 -G0 -ffloat-store` | 8/15 |
+`-O3 -G0` and `-O2 -G0 -finline-functions` give byte-identical objects (in GCC 2.95 `-O3` only adds
+`-finline-functions`), so which of the two EA's makefile said is open; `-O3` is used. One
+instruction in EAGL's placed code (0x803D7B40..0x803EB000) uses r13: PrintMessage reads the C
+library's `_impure_ptr` through it at 0x803E73D8, while the same function reads its own globals
+with `lis`. The declaration carries the small-data attribute (`include/libc/stdio.h`).
 
-So of the EAGL files measured, transform.o and viewport.o were built with automatic inlining and
-profiler_cmn.o without.
+**EAGL's data (2026-12-21):** the statics that a constructor fills in sit in `.data` in device,
+tevstage, texturerc and viewport, among the initialized ones. GCC 2.95 puts such a static in `.bss`
+unless its declaration names a section, so those class declarations carry
+`__attribute__((section(".data")))` (`EAGL_DATA`, `src/eagl/base.h`). viewport's
+`DEFAULT_BASE_VERBOSITY`, a `const int`, is in `.data` too, which the attribute also gives. The
+`_cmn` files' verbosity controls are in `.bss`, so their declarations have no attribute. No option
+does this for a whole file: none of the 358 option names from cc1plus's strings that it accepts
+puts a constructed static in `.data`, and ProDG 3.5, 3.7 and 3.8.1 use `.bss` too.
 
-**EAGL tevstage.cpp (2026-12-01):** tevstage.o is built with automatic inlining too. Its
-ResetToDefault (0x803DDE7C) has the TevStage constructor, SetMapAndCoord, SetColourIn, SetAlphaIn
-and SetNumActiveStages inlined, none of them declared inline, while their out-of-line copies sit
-after the static initializer (0x803DE1BC on). That is where GCC 2.95 puts the functions it kept
-back as inlining candidates: at the end of the file, in the order they are defined. All 12
-written functions are exact under `-O3 -G0`; under `-O2 -G0` ResetToDefault is 51.4% and the
-copies come out in source order instead.
-
-**EAGL singledraw.cpp (2026-12-02):** both queue constructors and destructors inline
-DrawArray's lifetime operations, both InternalFlush bodies inline DrawArray::Draw, and
-DrawTextured::SetTexture inlines InternalFlush and SetVar's name lookup. The original retains
-out-of-line entries for these routines. Explicitly marking Draw inline in the same translation
-unit dropped its out-of-line copy. ProDG 3.9.3, objdiff 3.6.1, same whole source for all profiles
-on GV4E69-rev0 (23 recovered bodies, 31 target functions):
-
-| Flags | Exact functions | Exact code bytes |
-| --- | ---: | ---: |
-| `-O3 -G0` (`cflags_eagl_inline`) | 21 | 3,580 |
-| `-O2 -G0 -finline-functions` | 21 | 3,580 |
-| `-O2 -G0` (`cflags_eagl`) | 14 | 1,768 |
-
-The two automatic inlining profiles produced byte-identical objects from the same source
-path. Both retain the calls to SetUpGeoPrim and the indexed SetVar overload, as in the target.
+The strings of functions ngcld dropped stay in `.rodata`. They name functions the DOL no longer
+has: device_cmn, rendermethod, rendercontext and spheremapmanager hold the text of deprecated
+wrappers ("has been deprecated and will be removed in EAGL 4.09.00").
 
 GCC's pass dumps help find why a function differs: `tools/prodg_cc.py` passes `-dr -dc -dN -dS -dg
 -dR` through (initial RTL, combine, regmove, first scheduling, allocation, second scheduling) and
@@ -355,15 +339,15 @@ library `libspchz.a`, each its own package):** the functions small enough to try
 data. realmemcard's memcard_memvectors.cpp reads its allocator pointer through r13, so small data
 was on (`cflags_realmemcard`, `-O2`). spch's sptick.c reads its tick hook with `lis`, so small
 data was off (`cflags_spch`, `-O2 -G0`). Neither tells `-O2` from `-Os` or `-O3`; `-O2` is assumed
-from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
-`libeaglutilSNz.a`, is not compiled; it reads a 4-byte global with `lis`, consistent with EAGL's
-`-G0`, and takes `cflags_eagl`. The `compiler` rows have the counts.
+from the other EA libraries. The `compiler` rows have the counts.
 
 ### Asset manager
 
 `common/assetmanager/assetmanager_all.cpp` uses the existing `GameLib "game"` profile, ProDG 3.9.3 with `-Os -G0 -ffloat-store -ffast-math`. Its first compiled batch measures 28 of 389 functions exact, covering 1,408 code bytes. The three slot searches at 0x802AFB50, 0x802AFB88 and 0x802AFBC4 match their integer loop bounds of 1,475, 150 and 1,450. The archive release helpers match the target's ordinary data-address loads. The target object has zero small-data references in `refnames/objedges.tsv`, consistent with `-G0`. Independent discriminators for the optimization level and the floating-point flags remain open.
 
 `common/database/database_all.cpp` uses the same configured profile. Its first comparison measures 18 of 1,391 functions exact and 1,248 matched code bytes. The hash lookups at `0x80071718` and `0x80071814` and the two table dispatchers at `0x8007BD94` and `0x8007BE10` match their branches and relocations. These integer routines leave the floating-point options and the choice of optimization level open. The measurement is recorded in [the target evidence ledger](../config/GV4E69-rev0/evidence.tsv).
+
+`common/frontend/frontend_all.cpp` uses it too, and its functions settle most of it. Of the 188 written so far, 186 have the original's instructions at `-Os`, 140 at `-O2` and 49 at `-O1`; `-G8` in place of `-G0` leaves 132. The angle reader at `0x800C1BE4` keeps its result in memory, which only `-ffloat-store` gives (42 of 42 instructions, 36 without it). `-ffast-math` makes no difference in these functions, so it stays the profile's assumption here.
 
 ## Gameplay objects (2026-12-01)
 

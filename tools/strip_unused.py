@@ -103,6 +103,13 @@ class Elf:
     def index(self, name):
         return self.names.index(name)
 
+    def rename_section(self, old, new):
+        """Give the section called old the name new (the name goes at the end of the name table)."""
+        i = self.index(old)
+        self.sections[i][0] = len(self.contents[self.shstrndx])
+        self.contents[self.shstrndx] += new.encode() + b"\0"
+        self.names[i] = new
+
     def write(self, path):
         out = bytearray(self.data[:0x34])
         pos = 0x34
@@ -143,6 +150,12 @@ def main():
         sys.exit(f"strip_unused: unit {args.unit} not in splits.txt")
 
     elf = Elf(open(args.object, "rb").read())
+    # The DOL keeps the constructor and destructor lists in one section, .ctordtor in splits.txt, and
+    # ngcld does not mix input sections of two names in file order: a unit whose entry is split out
+    # hands it over under that name.
+    renamed = args.gcc and ".ctordtor" in keep and ".ctors" in elf.names
+    if renamed:
+        elf.rename_section(".ctors", ".ctordtor")
     symtab = elf.index(".symtab")
     strtab = elf.sections[symtab][6]
     syms = [
@@ -222,6 +235,8 @@ def main():
         dead.setdefault(shndx, []).append((s[1], s[1] + s[2]))
         removed_idx.add(i)
     if not removed_idx:
+        if renamed:
+            elf.write(args.object)
         return
     for r in removed.values():
         r.sort()

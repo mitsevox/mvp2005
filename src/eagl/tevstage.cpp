@@ -1,10 +1,16 @@
 // tevstage.cpp: libeaglSNz.a(tevstage.o) in the FIFA 2005 and UEFA CL 04-05 maps; the file name is
-// theirs. EAGL's copy of the GPU's TEV stages (the colour combiner). In progress: the startup
-// initializer at 0x803DE0F0 and its constructor table entry remain in assembly.
+// theirs. EAGL's copy of the GPU's TEV stages (the colour combiner).
 #include "eagl/tevstage.h"
 #include <dolphin/gx/GXTev.h>
 
 using namespace EAGL;
+
+unsigned char TevStage::gNumActiveStages = 1;
+// Set when a stage changes, so SetHardware knows to send the stages again.
+bool TevStage::gTevStageDirtyFlag = true;
+bool TevStage::gPS2StyleOverBrightColours = false;
+bool TevStage::gPS2StyleOverBrightAlpha = false;
+TevStage TevStages::gTevStages[16];
 
 // Sends the active colour combiner stages to GX when their settings have changed.
 void TevStage::SetHardware() {

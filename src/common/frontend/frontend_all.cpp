@@ -1,10 +1,15 @@
+#include "common/frontend/fetransitionactions.cpp"
+#include "common/frontend/fetransitionconditions.cpp"
+#include "common/frontend/festatemachine.cpp"
+#include "common/frontend/festate.cpp"
+#include "common/frontend/fesettings.cpp"
+#include "common/frontend/fescreenfile.cpp"
+#include "common/frontend/fescreendata.cpp"
 #include "common/frontend/archiveload.h"
 #include "common/frontend/archivetext.h"
 
 #include "common/assetmanager/assetmanager.h"
 
-extern "C" void fn_80378B68(const char* text, unsigned int count, char* output, int capacity,
-                            const char* separator, unsigned int separatorLength, int* copied);
 extern "C" void fn_80378C5C(const char* text, unsigned int count, char* output, unsigned int capacity,
                             const char* separators, unsigned int finalSeparator, int* copied);
 extern const char lbl_805C2E58[];
@@ -15,7 +20,7 @@ extern const float lbl_805BBE14;
 // Copies the next non-comment line and reports whether it found one.
 extern "C" int ReadArchiveRecordLine(const char*& cursor, char* output, unsigned int)
 {
-    int copied = 0;
+    unsigned int copied = 0;
     do {
         fn_80378B68(cursor, 256, output, 256, lbl_805C2E58, 1, &copied);
         if (!copied)
