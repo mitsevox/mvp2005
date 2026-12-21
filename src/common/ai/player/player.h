@@ -270,8 +270,8 @@ enum { HEAD_PART_HAIR };
 extern int gOverrideHead;
 extern int gOverrideHeadIndex;
 
-// Nonzero when fn_80337844's table can be read for the forced head (0x8061B9BC).
-extern int lbl_8061B9BC;
+// Nonzero while the game's debug features are on.
+extern int gDebugEnabled;
 
 // Whether a head is modelled as it was in the 2004 game.
 extern "C" int fn_80337844(int head);
@@ -1326,7 +1326,7 @@ public:
     {
         if (gOverrideHead) {
             mAppearance.mFace = gOverrideHeadIndex;
-            if (lbl_8061B9BC)
+            if (gDebugEnabled)
                 mAppearance.mFace2004Style = fn_80337844(gOverrideHeadIndex);
         }
     }

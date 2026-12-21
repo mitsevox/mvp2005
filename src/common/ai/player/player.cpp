@@ -1610,7 +1610,7 @@ int cPlayer::Unk8023F1EC()
     if (starPower == 3 || starPower == 4)
         return 1;
     float value = Unk80253F54(0, 2, 0);
-    if (value > 0.0f)
+    if (value > 2.0f)
         return 1;
     return Unk80253F0C(1, 2, 0) > 2;
 }
