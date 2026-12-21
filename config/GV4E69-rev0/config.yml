@@ -30,6 +30,11 @@ add_relocations:
 - source: .text:0x803D80BC
   type: ha
   target: _Q212EAGLInternal13DevicePrivate.gpCurrentContext
+# SetLeadTarget loads the high half of the 1.6 at lbl_805DB1B4 in two branches that share one load of
+# the low half; dtk follows only the second.
+- source: .text:0x8025E34C
+  type: ha
+  target: lbl_805DB1B4
 # The practice pitch state sets lbl_8068BD78 in two switch cases that load its high half and jump to
 # a shared store; dtk follows only the case that falls into the store.
 - source: .text:0x8019E8A4

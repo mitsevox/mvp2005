@@ -34,7 +34,6 @@ extern const COORD4 lbl_80605618;
 
 extern "C" {
 void fn_8017B1A4(cAIManager* manager);
-int fn_802536D0(cPlayer* player);
 }
 
 // Hit diagnostics backed by retail storage. The override keeps its editable launch values.
@@ -1021,7 +1020,7 @@ float cBatterAI::GetLeftRightIntentScore() {
     float score = 1.0f - abs(difference);
     score = score > 1.0f ? 1.0f : (score >= 0.0f ? score : 0.0f);
     score = score > 1.0f ? 1.0f : (score >= least ? score : least);
-    int difficulty = fn_802536D0(mScene->GetCurrentBatter());
+    int difficulty = mScene->GetCurrentBatter()->GetDifficulty();
     if (difficulty == 0) {
         score += 0.25f;
         score = score > 1.0f ? 1.0f : (score >= 0.0f ? score : 0.0f);
@@ -1358,7 +1357,7 @@ void cBatterAI::UpdateSwingDirection() {
 
 // The three timing windows, in seconds, for the batter's difficulty level.
 void cBatterAI::GetTimingWindows(float* low, float* high, float* inaccurate) {
-    int difficulty = fn_802536D0(mScene->GetCurrentBatter());
+    int difficulty = mScene->GetCurrentBatter()->GetDifficulty();
     const float windows[4][3] = {
         {0.06f, 0.11f, 0.11f}, {0.04f, 0.09f, 0.1f}, {0.03f, 0.07f, 0.09f}, {0.03f, 0.05f, 0.08f},
     };
@@ -1373,7 +1372,7 @@ void cBatterAI::GetTimingWindows(float* low, float* high, float* inaccurate) {
 float cBatterAI::GetTimingWindow() {
     float window = 0.0f;
     if (mScene->mMode == 2) {
-        int difficulty = fn_802536D0(mScene->GetCurrentBatter());
+        int difficulty = mScene->GetCurrentBatter()->GetDifficulty();
         const float windows[4] = {0.1f, 0.08f, 0.06f, 0.04f};
         window = windows[difficulty];
     } else {

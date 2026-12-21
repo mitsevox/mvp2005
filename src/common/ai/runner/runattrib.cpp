@@ -65,18 +65,18 @@ int cRunAttrib::PickIndex(float roll, const float* weights, int count) {
 }
 
 // Rolls a time for the runner, from 0.03 to 0.12 seconds: shorter the better they run the bases.
-// A left-handed pitcher costs them time, and so does one rated 0.9 or better in attribute 1.
+// A left-handed pitcher costs them time, and so does one whose pickoff rating is 0.9 or better.
 float cRunAttrib::RollValue(cPlayer* runner) {
     mScene = runner->mScene;
-    float skill = runner->GetNormalized(21);
+    float skill = runner->GetNormalized(PLAYERATTRIB_BASERUNNING);
     const float delays[4] = {0.12f, 0.09f, 0.06f, 0.03f};
     int group = PickIndex(skill, kSkillShares, 4);
-#line 113
+#line 113 "/mvp2004/source/common/ai/runner/runattrib.cpp"
     float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
     if (runner->mIntA04 == 1)
         roll = MAX(roll - 0.05f, 0.0f);
-    if (pitcher->Unk80254618(1) >= 0.9f)
+    if (pitcher->GetPitcherNormalized(PITCHATTRIB_PICKOFF) >= 0.9f)
         roll = MAX(roll - 0.05f, 0.0f);
     return delays[PickIndex(roll, kWaitChances[group], 4)];
 }
@@ -97,7 +97,7 @@ void cRunAttrib::RollVariations(float base) {
                 mVariation[slot - 9][i] = 0.0f;
         } else {
             for (int i = 0; i < 4; i++) {
-                float skill = runner->GetNormalized(21);
+                float skill = runner->GetNormalized(PLAYERATTRIB_BASERUNNING);
                 int group = PickIndex(skill, kSkillShares, 4);
                 float modifier = 0.0f;
 #line 153
@@ -136,7 +136,7 @@ void cRunAttrib::RollDelays(float base) {
             mDelay[slot - 9] = 0.5f;
             runner->mFloat614 = mDelay[slot - 9];
         } else {
-            int group = PickIndex(runner->GetNormalized(21), kSkillShares, 4);
+            int group = PickIndex(runner->GetNormalized(PLAYERATTRIB_BASERUNNING), kSkillShares, 4);
             float modifier = 0.0f;
             if (mScene->mUnk6F8->mRoster->mState.mOuts == 2)
                 modifier += 0.05f;

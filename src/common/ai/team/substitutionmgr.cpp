@@ -128,7 +128,7 @@ int cSubstitutionMgr::FindPendingLineupSlot(cPlayer* player) {
 bool cSubstitutionMgr::HasPitcherFlag(cPlayer* player) {
     if (player == 0)
         return false;
-    return player->mFlag44_0;
+    return player->mIsPitching;
 }
 
 // Finds the player in the indexed team list at +0x50.

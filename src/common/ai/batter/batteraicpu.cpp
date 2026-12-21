@@ -14,21 +14,9 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/team/offstrategymgr.h"
+#include "gc/exception/gameloop.h"
 #include <stdio.h>
 #include <string.h>
-
-// The scenes the game runs. In progress: only the list's place is known.
-struct cSceneListUnk {
-    char mPad0[8];          // 0x0
-    cScene* mScenes[3];     // 0x8
-
-    cScene* GetScene(unsigned int i) {
-        if (i <= 2)
-            return mScenes[i];
-        return 0;
-    }
-};
-extern cSceneListUnk* lbl_8068B618;
 
 // Built by the cBatterAI constructor: no batter AI or scene yet.
 cBatterAICPU::cBatterAICPU()
@@ -92,7 +80,7 @@ void cBatterAICPU::DrawSwingForWidePitch()
 // The difficulty of the batting side in the other scene.
 int cBatterAICPU::GetOtherSceneDifficulty()
 {
-    cScene* scene = lbl_8068B618->GetScene(lbl_8068B618->GetScene(0) == mScene);
+    cScene* scene = gGameLoop->GetScene(gGameLoop->GetScene(0) == mScene);
     return scene->mUnk6F8->mGameOptions->GetDifficulty(scene->GetBattingSide());
 }
 

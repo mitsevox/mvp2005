@@ -918,11 +918,11 @@ void cRunnerAIPrivate::NotifyPossiblePlayRestart() {
 void cRunnerAIPrivate::Unk80265EA4() {}
 
 // Extra time the computer allows for the batter-runner or the runner from first to get to base: more
-// for a worse baserunner, and more the further the base is. None for a user's runner.
+// the slower they are and the further the base is. None for a user's runner.
 float cRunnerAIPrivate::GetComputerAllowance(cPlayer* runner, int base) {
     float allowance = 0.0f;
     if (runner && runner->HasNoController() && (runner->GetSlot() == 9 || runner->GetSlot() == 10)) {
-        float skill = runner->GetNormalized(13);
+        float skill = runner->GetNormalized(PLAYERATTRIB_SPEED);
         float error = 1.0f - skill;
         float scales[4] = { 0.0f, 0.6f, 1.0f, 1.3f };
         int i = base - runner->Unk8035E318() - 1;
