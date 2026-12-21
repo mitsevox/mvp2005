@@ -37,4 +37,7 @@ void FindTokenSeparator(const char** str, unsigned int len, char sep);
 // Scans for a carriage return, advances past the stopping point and updates the remaining span.
 void SkipTextLine(const char** str, unsigned int* len);
 
+// Counts the letters, digits and underscores at the start of the text.
+int GetIdentifierLength(const char* str);
+
 #endif

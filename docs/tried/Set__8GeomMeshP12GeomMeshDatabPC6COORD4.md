@@ -1,5 +1,26 @@
 # GeomMesh::Set (0x802E4F8C)
 
+**98.7% in trial.py's exact score, 97.7% (objdiff), 2026-12-21, geomlib lane.** 483 instructions
+against 482. Both loops index the data's array from the last element down, the matrix rows go
+through `m3row`, the plane through `PlaneThrough` with its `v4xyz` dot product, and the local box
+through `LocalBounds()` with a local `points` pointer. That settles every point under "What is left"
+below except these three:
+
+1. **The points loop's counter.** The target counts it down (`subic. r27`); ours drops it and
+   compares the source pointer with the array's start (`cmpw r10,r7`). With a counter of its own
+   and `while (--i >= 0)` the count comes back, but in r10, not in the r27 the planes loop uses.
+2. **PlaneThrough(normal, point).** The target loads `point.x` before it takes the plane's
+   address; ours the other way round.
+3. **The empty mesh.** `v4copy(&LocalBounds().mMax, origin)`: ours loads `origin.y` before it
+   stores `x`; the target stores first.
+
+Tried on top of that form (trial score, 98.7 is the committed one): one `i` for all three loops
+94.6; a counter for each loop 96.8 to 97.8; one `points` for both uses 98.4; `points = data->mPoints`
+98.3; `v4mul(points[i], mScale)` 96.0; mMax through `mLocalBounds` 96.1; box members through
+`Min()`/`Max()` accessors 97.8; a `SetPoint` member on the box 98.7 (no change); the dot product with
+its operands swapped 98.0, or on the COORD3 views passed to PlaneThrough 98.2; accessors for the
+arrays' elements 98.7 (no change).
+
 **90.32% (full report), 90.22% (direct objdiff), 70.42% in trial.py, 2026-12-03.** The target
 walks the record's point and plane arrays backward through separate source registers while
 indexing the owned destination arrays. The source now starts each cursor at the end of its
