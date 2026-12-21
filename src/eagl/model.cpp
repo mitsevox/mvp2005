@@ -165,8 +165,8 @@ void Model::Draw(MATRIX4& matrix) {
     }
 }
 
-// Draws a range of copies of the model, such as crowd members. Each visible copy has its own
-// transform, texture variation and values for the model's variables.
+// Draws a range of copies of the model. Each visible copy has its own transform, texture variation
+// and values for the model's variables.
 void Model::DrawInstances(ModelInstance* instance, int first, int count) {
     if (mPrimitiveCount == 0)
         return;
