@@ -12,9 +12,9 @@ extern unsigned int lbl_8061BE20;
 extern unsigned int lbl_8068B7D0;
 extern unsigned int lbl_8068B7D8;
 extern "C" int fn_801A4F40(cScene* scene);
-// Settles a manager's argument: whether the umpire throws the manager out, and how the argument
-// moves the team's mood.
-extern "C" void fn_8017D298(cAIManager* manager, int* ejected, int* moodChange, float heat);
+// Gives whether the manager is thrown out of the game for an argument, and which dugout script goes
+// with it: the happy one above zero, the upset one below, none at zero.
+extern "C" void fn_8017D298(cAIManager* manager, int* ejected, int* dugoutReaction, float heat);
 
 extern int lbl_80621518;           // A manager is arguing with the umpire.
 
@@ -168,8 +168,8 @@ void cPlayManagerArgumentScript::Begin(cScriptCommandContext* context, int, floa
         float heat = manager->mArgumentHeat;
         int base = manager->mArgumentBase;
         int ejected = 0;
-        int moodChange = 0;
-        fn_8017D298(manager, &ejected, &moodChange, heat);
+        int dugoutReaction = 0;
+        fn_8017D298(manager, &ejected, &dugoutReaction, heat);
 
         // By heat, whether the manager is thrown out, and the base the umpire works.
         ScriptId outbursts[3][2][4] = {
@@ -198,11 +198,11 @@ void cPlayManagerArgumentScript::Begin(cScriptCommandContext* context, int, floa
 
         cScriptRequestList list;
         list.Clear();
-        if (moodChange > 0)
+        if (dugoutReaction > 0)
             scripts->StartQueuedScript(SCRIPT_EOG_DUGOUT_HAPPY_INT1, &list, 1, ejected ? 24 : 22, side);
-        else if (moodChange < 0)
+        else if (dugoutReaction < 0)
             scripts->StartQueuedScript(SCRIPT_EOG_DUGOUT_UPSET_INT1, &list, 1, ejected ? 25 : 23, side);
-        if (moodChange)
+        if (dugoutReaction)
             scene->GetLayerPlayback(1)->Prepend(list);
 
         list.Clear();
@@ -464,7 +464,8 @@ unsigned int cWait::GetTypeId()
     return 0x0F2FD99D;
 }
 
-// Whether the event is one a replay should not cut away from.
+// Whether the event is one that cWait looks 15 seconds ahead for: a hit, a hit batter, a runner who
+// is out, steals, scores or reaches a base, an error, or a catch with bit 0x10 of its payload set.
 bool cWait::IsKeyEvent(const TimelineEvent& event)
 {
     switch (event.mKind) {
@@ -485,7 +486,8 @@ bool cWait::IsKeyEvent(const TimelineEvent& event)
     return false;
 }
 
-// Whether something is about to happen: a key event within 15 seconds or another within one.
+// Whether something is about to happen: an event IsKeyEvent takes within 15 seconds, or another
+// within one.
 bool cWait::HasUpcomingEvent(const TimelineEvent* events, int count, float now)
 {
     const float keyEventWindow = 15.0f;
