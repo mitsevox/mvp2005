@@ -121,18 +121,7 @@ void cPlayerAttributes::Begin(cScriptCommandContext* context, int track, float, 
 {
     cPlayer* player = context->GetTrackPlayer(track);
     if (mNoDirt) {
-        cPlayerAnim& anim = player->mAnim360;
-        anim.mInt40 = 0;
-        anim.mInt44 = 0;
-        anim.mInt48 = 0;
-        anim.mInt4C = 0;
-        anim.mInt50 = 0;
-        anim.mInt54 = 0;
-        anim.mInt58 = 0;
-        anim.mInt64 = 0;
-        anim.mInt68 = 0;
-        anim.mInt5C = 0;
-        anim.mInt60 = 0;
+        player->ClearDirt();
     }
     if (mAttachBall) {
         cBallActor* ball = context->mScene->mBall;

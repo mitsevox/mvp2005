@@ -26,6 +26,7 @@ public:
 
 class cRandomGenerator;
 class cScene;
+class cBenchAI;
 class cBullpenAI;
 class cDefStrategyMgr;
 class cDefSubstitutionMgr;
@@ -34,6 +35,7 @@ class cPlayer;
 class cPitcherAI;
 class cBatterAI;
 class cBallActor;
+class cBatActor;
 class cUmpire;
 class cUmpireAI;
 class cSceneObject;
@@ -44,6 +46,9 @@ class cFielderAI;
 struct cSceneRules {
     char mPad0[0x18];         // 0x00 unresolved rule fields through +0x17
     int mEnableBatterProgression; // 0x18
+    char mPad1C[0x54];        // 0x1C unresolved rule fields
+    int mUnk70;               // 0x70 players wear the uniform of the side the user plays for
+    int mUnk74;               // 0x74 the pitcher is nobody on the roster
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
@@ -73,9 +78,17 @@ struct cSceneBattingOrder {
 // The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
 // In progress: only the members read by reconstructed code are modeled.
 struct cSceneTeam {
+    // A number from the manager's row.
+    int GetManagerInt(int field)
+    {
+        return mManagerRecord.DatabaseWideRowIndex::ReadInt(field, 0);
+    }
+
     char mPad0[0x78];            // 0x000 layout before the bullpen count is unknown
     int mBullpenCount;           // 0x078 available warm-up pitchers
-    char mPad7C[0x8C];           // 0x07C layout through the bench placement request is unknown
+    char mPad7C[0x60];           // 0x07C layout before the manager's row is unknown
+    DatabaseWideRowIndex mManagerRecord; // 0x0DC the team's manager
+    char mPad104[4];             // 0x104 layout unknown
     int mUnk108;                 // 0x108 requests the bench placement flag
     int mUnk10C;                 // 0x10C cleared by the umpire at the start of the pitch sequence
     char mPad110[0x58];          // 0x110 layout before the batting order is unknown
@@ -102,6 +115,18 @@ struct cSceneRosterState {
     unsigned char mStrikes;      // 0x02 strikes in the current plate appearance
     unsigned char mBalls;        // 0x03 balls in the current plate appearance
     char mPad4[4];               // 0x04 remaining state bytes are unmodeled
+    // The team at bat and the one in the field: 0 or 1.
+    int GetBattingSide() const
+    {
+        if (mBattingSide)
+            return 1;
+        return 0;
+    }
+    int GetFieldingSide() const
+    {
+        return mBattingSide == 0;
+    }
+
     int mBattingSide;            // 0x08 selects side zero or one for the half-inning
     char mPadC[0x30];            // 0x0C remaining state records are unmodeled
 };
@@ -215,7 +240,7 @@ public:
     cAIInjuryState mInjuryState; // 0x228 tracks eligibility and counts by injury event
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     cBullpenAI* mBullpenAI;      // 0x3A8 the bullpen role
-    char mPad3AC[4];            // 0x3AC other AI role not modeled here
+    cBenchAI* mBenchAI;          // 0x3AC the players on the bench and on deck
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
     cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cFielderAI* mFielderAI;      // 0x3B8 the fielding AI built by the manager
@@ -279,7 +304,8 @@ public:
     int mBallSlotCount;         // 0x6D8 number of entries in the ball pool
     char mPad6DC[0x4];          // 0x6DC layout unknown
     cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
-    char mPad6E4[0x10];         // 0x6E4 layout unknown
+    cBatActor* mBat;            // 0x6E4 the bat
+    char mPad6E8[0xC];          // 0x6E8 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it

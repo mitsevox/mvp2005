@@ -8,15 +8,16 @@
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/runner/runnerai.h"
+#include "common/ai/runner/runattrib.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/bench/benchai.h"
 #include "common/animation/chooser.h"
 #include "common/animation/movementgoal.h"
+#include "common/assetmanager/assetmanager.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include <math.h>
 
-// x limited to lo..hi; x is evaluated up to three times.
-#define CLAMP(x, lo, hi) ((x) > (hi) ? (hi) : (x) < (lo) ? (lo) : (x))
 
 // The highest rating, and the highest level of a rating kept on the level scale.
 #define MAX_RATING 99
@@ -366,7 +367,7 @@ void cPlayer::Init()
     mInt6BC = 3;
     mInt6C0 = 4;
     for (int i = 0; i < 4; i++)
-        mInt6C4[i] = 0;
+        mArea[i] = 0;
     mPos710 = gZeroCoord3;
     mBits71C = 0;
     mFlag71C_8000 = 0;
@@ -463,10 +464,10 @@ void cPlayer::Init()
         mInt97C[i] = 0;
         mPos99C[i] = gZeroCoord3;
     }
-    mInt9FC = 0;
-    mIntA00 = 0;
+    mBatHand = 0;
+    mThrowHand = 0;
     mIntA04 = 0;
-    mIntA08 = 0;
+    mLeftHanded = 0;
     mFloatABC = 0.0f;
     mFloatAC0 = 0.0f;
     mIntAC4 = 0;
@@ -494,16 +495,16 @@ void cPlayer::Init()
     mFlagB3C_1 = 0;
     mFlagB3C_2 = 0;
     mFlagB3C_3 = 0;
-    mFlagB3C_4 = 0;
+    mBreakBatCheat = 0;
     mFlagB3C_5 = 0;
-    mFlagB3C_6 = 0;
-    mFlagB3C_7 = 0;
+    mPowerHitterCheat = 0;
+    mBigBatCheat = 0;
     mFloatB40 = 0.0f;
     mFloatB44 = 0.0f;
     mIntB48 = 0;
     mFixedBattingSignature = 0;
     mFixedPitchingSignature = 0;
-    mIntB54 = 0;
+    mUpdateHalf = 0;
     mIntB64 = 0;
     mIntB68 = 0;
     mIntB6C = 0;
@@ -514,17 +515,17 @@ void cPlayer::Init()
         if (mNodes618[i])
             mNodes618[i]->Unk803814A4(0.0f, 0, 0);
     }
-    Unk8024CE90();
+    SetDefaultAppearance();
     cScene* scene = mScene;
     if (scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
         cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
         int int1A0 = team->mInt1A0;
         if (int1A0 != 0 && int1A0 == mInt704)
-            Unk8024C220();
+            LoadManagerAppearance();
         else {
-            Unk8024C4F0();
+            LoadAppearance();
             Unk8024C0D0();
-            Unk8024CC08();
+            CheckSpecialNames();
         }
     }
     RefreshRunRates();
@@ -548,9 +549,9 @@ void cPlayer::InitPool()
 }
 
 // Whether an animation ID precedes the reserved no-animation value.
-bool cPlayer::HasAnimationSelection()
+bool cPlayer::HasOwnFace()
 {
-    return mAnim360.mAnim < NO_ANIM;
+    return mAppearance.mFace < GENERIC_FACE;
 }
 
 void cPlayer::Unk80242E28(float value)
@@ -1064,6 +1065,287 @@ void cPlayer::Unk8024C0D0()
     mPartA0C.RefreshRatings();
 }
 
+// The year of the uniform a side's player wears.
+extern "C" int fn_802C41A0(cAssetTextureCache* textures, int side, int slot, int useOverride);
+
+// Asks for the players' textures to be built again.
+extern "C" void fn_803296AC();
+
+// One of the batting records a team keeps against each hand of pitcher: record is a column, hand 0
+// or 1, or 2 for the two together.
+extern "C" int fn_80099570(cSceneTeam* team, int record, int batter, int hand);
+
+// The look of a player who is nobody on the roster: a head that is nobody's and no name, number or
+// hair. The textures built for the player are then out of date.
+void cPlayer::SetGenericAppearance()
+{
+    mAppearance.mFace = GENERIC_FACE;
+    mAppearance.mFace2004Style = 0;
+    strcpy(mAppearance.mLastName, "");
+    mAppearance.mNameHash = HashString(mAppearance.mLastName, 0);
+    mAppearance.mBoneProfile = 0;
+    mAppearance.mJerseyNumber = 0;
+    mAppearance.mHairStyle = 6;
+    mAppearance.mSkinTone = 0;
+    mAppearance.mHairColour = 0;
+    mAppearance.mFacialHair = 0;
+    mShownAppearance = mAppearance;
+    fn_803296AC();
+}
+
+// Copies one of the names of a team's manager into output.
+inline char* ReadManagerName(cSceneTeam* const& team, int part, char* output)
+{
+    return team->mManagerRecord.DatabaseWideRowIndex::ReadText(part, 0, output);
+}
+
+// Makes the player look like the manager of their team, from the manager's row in the database.
+// Managers have no height, weight or hands there.
+void cPlayer::LoadManagerAppearance()
+{
+    cSceneTeam* team = &mScene->mUnk6F8->mRoster->mTeams[mInt708];
+    mAppearance.mUniformFlagB4 = lbl_8061E978->GetTextureCache()->GetUnkB4(mInt708, 0);
+    mAppearance.mOldUniform =
+        fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 2003;
+    mAppearance.mFace = team->GetManagerInt(MANAGER_FACE);
+    mAppearance.mFace2004Style = team->GetManagerInt(MANAGER_FACE2004STYLE);
+    OverrideHead();
+    ReadManagerName(team, 1, mAppearance.mLastName);
+    mAppearance.mNameHash = HashString(mAppearance.mLastName, 0);
+    mAppearance.mJerseyNumber = team->GetManagerInt(MANAGER_JERSEYNUM);
+    mAppearance.mBats = 0;
+    mAppearance.mThrows = 0;
+    SetModelScaleFromSize(72.0f);
+    mAppearance.mWeight = 200;
+    mAppearance.mCatcherMask = 0;
+    mAppearance.mHairStyle = team->GetManagerInt(MANAGER_HAIRSTYLE);
+    mAppearance.mSkinTone = team->GetManagerInt(MANAGER_SKINTONE);
+    mAppearance.mHairColour = team->GetManagerInt(MANAGER_HAIRCOLOUR);
+    mAppearance.mFieldGloveColour = 1;
+    mAppearance.mBatColour = 0;
+    mAppearance.mFacialHair = team->GetManagerInt(MANAGER_FACIALHAIR);
+    mAppearance.mElbowGuard = 0;
+    mAppearance.mShinGuard = 0;
+    mAppearance.mWristband = 0;
+    mAppearance.mBits38_0 = 0;
+    mAppearance.mSocks = SOCKS_0;
+    mAppearance.mBatGlove = 0;
+    mAppearance.mBoneProfile = team->GetManagerInt(MANAGER_BONEPROFILE);
+    if (mAppearance.mBoneProfile > LAST_FREE_BONE_PROFILE)
+        mAppearance.mBodyType = GetBodyType(mAppearance.mBoneProfile);
+    else
+        mAppearance.mBodyType = 1;
+    mShownAppearance = mAppearance;
+}
+
+// Makes the player look like themselves, from their row in the database. A few players have a
+// different name on their shirt from the one on the roster, and nobody wears guards or batting
+// gloves with a uniform from before 1975.
+void cPlayer::LoadAppearance()
+{
+    mAppearance.mUniformFlagB4 = lbl_8061E978->GetTextureCache()->GetUnkB4(mInt708, 0);
+    mAppearance.mOldUniform =
+        fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 2003;
+    mAppearance.mFace = Get(PLAYERATTRIB_FACE);
+    mAppearance.mFace2004Style = Get(PLAYERATTRIB_FACE2004STYLE);
+    OverrideHead();
+    CopyRosterName(1, mAppearance.mLastName);
+    switch (Get(PLAYERATTRIB_AUDIOID)) {
+    case 17:
+        strcpy(mAppearance.mLastName, "Alomar");
+        break;
+    case 34:
+        strcpy(mAppearance.mLastName, "Armas");
+        break;
+    case 195:
+        strcpy(mAppearance.mLastName, "Cruz");
+        break;
+    case 333:
+        strcpy(mAppearance.mLastName, "Griffey");
+        break;
+    case 349:
+        strcpy(mAppearance.mLastName, "Hairston");
+        break;
+    case 550:
+        strcpy(mAppearance.mLastName, "Matthews");
+        break;
+    case 1263:
+        strcpy(mAppearance.mLastName, "Ichiro");
+        break;
+    case 1927:
+        strcpy(mAppearance.mLastName, "Raines");
+        break;
+    }
+    mAppearance.mNameHash = HashString(mAppearance.mLastName, 0);
+    mAppearance.mJerseyNumber = Get(PLAYERATTRIB_JERSEYNUM);
+    mAppearance.mBats = Get(PLAYERATTRIB_BATS);
+    mAppearance.mThrows = Get(PLAYERATTRIB_THROWS);
+    SetModelScaleFromSize(GetBatterRecordFloat(0));
+    mAppearance.mWeight = (int)GetBatterRecordFloat(1);
+    if (mAppearance.mOldUniform)
+        mAppearance.mCatcherMask = 0;
+    else
+        mAppearance.mCatcherMask = Get(PLAYERATTRIB_CATCHERMASK);
+    mAppearance.mHairStyle = Get(PLAYERATTRIB_HAIRSTYLE);
+    mAppearance.mSkinTone = Get(PLAYERATTRIB_SKIN_TONE);
+    mAppearance.mHairColour = Get(PLAYERATTRIB_HAIRCOLOUR);
+    mAppearance.mFieldGloveColour = Get(PLAYERATTRIB_FIELDGLOVECOLOUR) + 1;
+    mAppearance.mBatColour = Get(PLAYERATTRIB_BATCOLOUR);
+    mAppearance.mFacialHair = Get(PLAYERATTRIB_FACIALHAIR);
+    if (fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 1974) {
+        mAppearance.mElbowGuard = 0;
+        mAppearance.mShinGuard = 0;
+        mAppearance.mWristband = 0;
+        mAppearance.mBatGlove = 0;
+    } else {
+        mAppearance.mWristband = Get(PLAYERATTRIB_WRISTBAND);
+        mAppearance.mElbowGuard = Get(PLAYERATTRIB_ELBOWGUARD);
+        mAppearance.mShinGuard = Get(PLAYERATTRIB_SHINGUARD);
+        mAppearance.mBatGlove = Get(PLAYERATTRIB_BATGLOVE);
+    }
+    mAppearance.mBits38_0 = 0;
+    mAppearance.mSocks = (eSocks)Get(PLAYERATTRIB_SOCKS);
+    mAppearance.mBoneProfile = Get(PLAYERATTRIB_BONEPROFILE);
+    if (mAppearance.mBoneProfile > LAST_FREE_BONE_PROFILE)
+        mAppearance.mBodyType = GetBodyType(mAppearance.mBoneProfile);
+    else
+        mAppearance.mBodyType = Get(PLAYERATTRIB_BODYTYPE);
+    mShownAppearance = mAppearance;
+}
+
+// Works out the hands the player throws and bats with. Catchers always throw right-handed. A player
+// who can bat with both bats from the side away from the other team's pitcher, or left-handed when
+// there are no teams. Where the pitcher is nobody on the roster, they throw with the hand the batter
+// hits better against, and the batter who can bat with both takes the side of the better record.
+void cPlayer::RefreshHands()
+{
+    int noTeam = 1;
+    cScene* scene = mScene;
+    if (scene && scene->mMode != 1 && mInt708 != 2)
+        noTeam = mInt704 == 0;
+    if (!noTeam) {
+        int otherSide = mInt708 == 0;
+        cSceneTeam* otherTeam = &scene->mUnk6F8->mRoster->mTeams[otherSide];
+        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        if (fn_801A6DB8(scene)->mUnk74 && mInt460 == 0) {
+            int batter = otherTeam->mBattingOrder.mRosterIndices[otherTeam->mBattingOrder.mPosition];
+            if (fn_80099570(otherTeam, 1, batter, 0) > fn_80099570(otherTeam, 1, batter, 1))
+                mThrowHand = 1;
+            else
+                mThrowHand = 0;
+        } else {
+            mThrowHand = mSlot == 1 ? 0 : mAppearance.mThrows;
+        }
+        if (otherTeam->mLineup[0] != 0xFF)
+            mIntA04 = otherTeam->mBatterRecords.DatabaseExtendedMainRowIndex::ReadInt(
+                PLAYERATTRIB_THROWS, otherTeam->mLineup[0]);
+        else
+            mIntA04 = 1;
+        mBatHand = mAppearance.mBats;
+        if (mBatHand == 2) {
+            if (fn_801A6DB8(scene)->mUnk74 && mSlot == 9) {
+                int batter = team->mBattingOrder.mRosterIndices[team->mBattingOrder.mPosition];
+                if (fn_80099570(team, 1, batter, 0) > fn_80099570(team, 1, batter, 1))
+                    mBatHand = 0;
+                else
+                    mBatHand = 1;
+            } else {
+                mBatHand = mIntA04 == 1 ? 0 : 1;
+            }
+        }
+    } else {
+        mThrowHand = mSlot == 1 ? 0 : mAppearance.mThrows;
+        mBatHand = mAppearance.mBats;
+        if (mBatHand == 2)
+            mBatHand = 1;
+    }
+}
+
+// Looks for the names that turn a created player into a cheat player: the Patersons are small, hit
+// for power and swing a big bat, Mark Curran, Les Kram and G Clark break their bats, and Avery
+// Larmour is small with a big bat.
+void cPlayer::CheckSpecialNames()
+{
+    char lastName[64] = "";
+    char firstName[64] = "";
+    if (mInt708 == 2)
+        return;
+    CopyRosterName(1, lastName);
+    CopyRosterName(0, firstName);
+    mBreakBatCheat = 0;
+    mFlagB3C_5 = 0;
+    mPowerHitterCheat = 0;
+    mBigBatCheat = 0;
+    if (strcasecmp(lastName, "paterson") == 0) {
+        if (strcasecmp(firstName, "keegan") == 0) {
+            mPowerHitterCheat = 1;
+            mBigBatCheat = 1;
+            SetModelScaleFromSize(57.0f);
+        }
+        if (strcasecmp(firstName, "jacob") == 0) {
+            mPowerHitterCheat = 1;
+            mBigBatCheat = 1;
+            SetModelScaleFromSize(56.0f);
+        }
+        if (strcasecmp(firstName, "isaiah") == 0) {
+            mPowerHitterCheat = 1;
+            mBigBatCheat = 1;
+            SetModelScaleFromSize(43.0f);
+        }
+        if (strcasecmp(firstName, "sean") == 0) {
+            mPowerHitterCheat = 1;
+            mBigBatCheat = 1;
+            SetModelScaleFromSize(38.0f);
+        }
+    }
+    if (strcasecmp(lastName, "curran") == 0 && strcasecmp(firstName, "mark") == 0)
+        mBreakBatCheat = 1;
+    if (strcasecmp(lastName, "kram") == 0 && strcasecmp(firstName, "les") == 0)
+        mBreakBatCheat = 1;
+    if (strcasecmp(lastName, "clark") == 0 && strcasecmp(firstName, "g") == 0)
+        mBreakBatCheat = 1;
+    if (strcasecmp(lastName, "larmour") == 0 && strcasecmp(firstName, "avery") == 0) {
+        mFlagB3C_5 = 1;
+        mBigBatCheat = 1;
+        SetModelScaleFromSize(37.0f);
+    }
+}
+
+// Makes the player look like nobody in particular: no name or number, average size and a clean
+// uniform.
+void cPlayer::SetDefaultAppearance()
+{
+    strcpy(mAppearance.mLastName, "");
+    mAppearance.mNameHash = HashString(mAppearance.mLastName, 0);
+    mAppearance.mJerseyNumber = 0;
+    mAppearance.mBats = 0;
+    mAppearance.mThrows = 0;
+    SetModelScaleFromSize(72.0f);
+    mAppearance.mWeight = 200;
+    mAppearance.mCatcherMask = 0;
+    mAppearance.mHairStyle = 0;
+    mAppearance.mSkinTone = 0;
+    mAppearance.mHairColour = 0;
+    mAppearance.mFieldGloveColour = 1;
+    mAppearance.mBatColour = 1;
+    mAppearance.mFacialHair = 0;
+    mAppearance.mElbowGuard = 0;
+    mAppearance.mShinGuard = 0;
+    mAppearance.mWristband = 0;
+    mAppearance.mBits38_0 = 0;
+    mAppearance.mFace = GENERIC_FACE;
+    mAppearance.mFace2004Style = 0;
+    OverrideHead();
+    mAppearance.mBodyType = 1;
+    mAppearance.mSocks = SOCKS_0;
+    mAppearance.mBatGlove = 0;
+    mAppearance.mBoneProfile = 31;
+    ClearDirt();
+    mAppearance.mUniformFlagB4 = 0;
+    mAppearance.mOldUniform = 0;
+    mShownAppearance = mAppearance;
+}
+
 // Runs the player's pending update when the state at +0xAE8 is active.
 void cPlayer::Unk80249724()
 {
@@ -1134,17 +1416,18 @@ void cPlayer::Unk8024A674(cPlayer*)
 {
 }
 
-// Groups animation selections by the ranges used in the player's animation record.
-int cPlayer::GetAnimationGroup(unsigned int animation)
+// The body type that goes with a bone profile: each profile above LAST_FREE_BONE_PROFILE was made
+// for one of the three.
+int cPlayer::GetBodyType(unsigned int boneProfile)
 {
-    int group = 1;
-    if (animation > 25) {
-        if (animation <= 27)
-            group = 0;
+    int bodyType = 1;
+    if (boneProfile > LAST_FREE_BONE_PROFILE) {
+        if (boneProfile <= 27)
+            bodyType = 0;
         else
-            group = animation <= 34 ? 1 : 2;
+            bodyType = boneProfile <= 34 ? 1 : 2;
     }
-    return group;
+    return bodyType;
 }
 
 // Blends the supplied endpoints using the current game's tuning.
@@ -1198,16 +1481,436 @@ void cPlayer::ResetPlayer()
     ClientSlot13();
 }
 
-extern "C" void fn_8023EC24(cPlayer* player);
-extern "C" int fn_8023DDD0(cPlayer* player);
-extern "C" void fn_8023E448(cPlayer* player);
-
-// Refreshes the animation state, the current role check, and the placement height.
+// Refreshes which hand the player uses, when they are updated and the height of the ground.
 void cPlayer::ClientSlot13()
 {
-    fn_8023EC24(this);
-    mIntB54 = fn_8023DDD0(this);
-    fn_8023E448(this);
+    RefreshHandedness();
+    mUpdateHalf = GetUpdateHalf();
+    RefreshGroundHeight();
+}
+
+// Splits the players in two so that only half of them are updated each frame. While the player is
+// out of sight the two teams take turns; otherwise the fielders share a turn, but for the catcher,
+// who goes with the batting team and the umpires.
+int cPlayer::GetUpdateHalf()
+{
+    int fieldingSide = mScene->mUnk6F8->mRoster->mState.GetFieldingSide();
+    int battingSide = mScene->mUnk6F8->mRoster->mState.GetBattingSide();
+    int side = mInt708;
+    int slot = mSlot;
+    if (mModelNoPose)
+        return side == fieldingSide;
+    if (side == battingSide || slot == 14)
+        return 0;
+    if (slot == 1)
+        return 0;
+    return 1;
+}
+
+// Updates the batter, who moves every frame, and the first half of the other players, who move two
+// frames at a time.
+void cPlayer::ClientSlot6()
+{
+    if (mSlot == 9) {
+        gFrameStep = 1;
+        ClientSlot5();
+    } else if (mUpdateHalf) {
+        gFrameStep = 2;
+        ClientSlot5();
+    }
+}
+
+// The same for the second half of the players.
+void cPlayer::ClientSlot7()
+{
+    if (mSlot == 9) {
+        gFrameStep = 1;
+        ClientSlot5();
+    } else if (!mUpdateHalf) {
+        gFrameStep = 2;
+        ClientSlot5();
+    }
+}
+
+extern "C" cPlayer* fn_80179058(cBenchAI* bench);
+
+// Whether the player is at bat or waiting on deck, so wears a helmet.
+int cPlayer::IsBattingOrOnDeck(int slot)
+{
+    if (slot == 9)
+        return 1;
+    if (mScene && mScene->mUnk700 && mScene->mUnk700->mBenchAI &&
+        fn_80179058(mScene->mUnk700->mBenchAI) == this)
+        return 1;
+    return 0;
+}
+
+// Whether the player is left-handed in a scene with no game to play, for the hands they bat and
+// throw with; false in a game. The batter bats with theirs, left-handed if they can do both, and
+// everybody else throws. Catchers throw right-handed.
+int cPlayer::IsLeftHanded(int batHand, int throwHand)
+{
+    int hand = 0;
+    if (!mScene || mScene->mMode == 1) {
+        if (mSlot == 9) {
+            hand = batHand;
+            if (hand == 2)
+                hand = 1;
+        } else if (mSlot == 1) {
+            hand = 0;
+        } else {
+            hand = throwHand;
+        }
+    }
+    return hand == 1;
+}
+
+// Works out whether the player is left-handed now: a player of the team at bat bats, one of the
+// team in the field throws, and one warming up in the bullpen always throws.
+void cPlayer::RefreshHandedness()
+{
+    int leftHanded = 0;
+    cScene* scene = mScene;
+    RefreshHands();
+    if (scene) {
+        if (scene->mMode == 1) {
+            leftHanded = IsLeftHanded(mBatHand, mThrowHand);
+        } else {
+            if (mSlot != 15 && scene->mUnk6F8->mRoster->mState.GetBattingSide() == mInt708)
+                leftHanded = mBatHand == 1;
+            else
+                leftHanded = mThrowHand == 1;
+        }
+    }
+    mLeftHanded = leftHanded;
+}
+
+// Whether the player is left-handed in the pose a track is showing.
+int cPlayer::SceneSlot5(int track)
+{
+    return GetTrack(track)->mFlag;
+}
+
+// Whether the player is good enough for the best moves: true but for a bench player, and for one
+// with a poor record in the field.
+int cPlayer::Unk8023F1EC()
+{
+    if (mSlot == 17)
+        return 0;
+    unsigned int starPower = Get(PLAYERATTRIB_STARPOWER) - 3;
+    if (starPower <= 1)
+        return 1;
+    float value = Unk80253F54(0, 2, 0);
+    if (value > 0.0f)
+        return 1;
+    return Unk80253F0C(1, 2, 0) > 2;
+}
+
+// Hides every piece of the model a choice shows, before the ones this player wears are shown.
+void cPlayer::HideModelParts(cPlayerChoice628* choice)
+{
+    HideModelParts(choice->mVariants[0].GetGroupSlots());
+    HideModelParts(choice->mGearModel->GetGroupSlots());
+}
+
+void cPlayer::HideModelParts(RenderModelGroupSlots* parts)
+{
+    int count = parts->mCount;
+    for (int i = 0; i < count; i++)
+        parts->Disable(i);
+}
+
+// Shows the uniform on both of the choice's models.
+void cPlayer::ShowUniform(cPlayerChoice628* choice, int hideLegs, int slot,
+                          const AssetTextureKey* key)
+{
+    ShowUniform(choice->mVariants[0].GetGroupSlots(), hideLegs, slot, key);
+    ShowUniform(choice->mGearModel->GetGroupSlots(), hideLegs, slot, key);
+}
+
+// The maker's mark for the sleeve of the jacket or shirt the player has on, on their throwing arm's
+// side.
+inline int cPlayer::GetMakersMark(const int& slot, const AssetTextureKey* key)
+{
+    if (slot == 17 && !key->mNoJacket)
+        return key->mLeftHanded ? PART_MAJML : PART_MAJMR;
+    if (mAppearance.mBodyType == 2)
+        return key->mLeftHanded ? PART_MAJBL : PART_MAJBR;
+    return key->mLeftHanded ? PART_MAJAL : PART_MAJAR;
+}
+
+// Shows the shirt, trousers and shoes for the player's build, the way they wear their socks and
+// the year of the uniform. The players on the bench wear their jackets.
+void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
+                          const AssetTextureKey* key)
+{
+    int torso = PART_TORSO;
+    int legs = PART_LEGSP;
+    int year = fn_802C41A0(lbl_8061E978->GetTextureCache(), key->mTextureSetSlot, slot,
+                           key->mForceOverride);
+    int arms = PART_NBFA;
+    if (slot == 17 && !key->mNoJacket && parts->HasGroup(PART_TORSO_M)) {
+        torso = PART_TORSO_M;
+    } else if (slot == 14) {
+        if (parts->HasGroup(PART_TORSO_F))
+            torso = PART_TORSO_F;
+        if (parts->HasGroup(PART_LEGS_F))
+            legs = PART_LEGS_LF;
+    } else if (mAppearance.mBodyType == 2) {
+        if (parts->HasGroup(PART_TORSO_F))
+            torso = PART_TORSO_F;
+        if (year <= 1969) {
+            if (parts->HasGroup(PART_LEGS_CF))
+                legs = PART_LEGS_CF;
+        } else if (mAppearance.mSocks == SOCKS_LONG_TROUSERS && year == 2004) {
+            if (parts->HasGroup(PART_LEGS_LF))
+                legs = PART_LEGS_LF;
+        } else {
+            if (parts->HasGroup(PART_LEGS_F))
+                legs = PART_LEGS_F;
+        }
+        if (parts->HasGroup(PART_NBFF))
+            arms = PART_NBFF;
+    } else {
+        if (year <= 1969) {
+            if (parts->HasGroup(PART_LEGS_C))
+                legs = PART_LEGS_C;
+        } else if (mAppearance.mSocks == SOCKS_LONG_TROUSERS && year == 2004) {
+            if (parts->HasGroup(PART_LEGS_L))
+                legs = PART_LEGS_L;
+        }
+    }
+
+    int isUmpire = slot == 14;
+    if (lbl_8061E978->GetTextureCache()->GetUnkB8(key->mTextureSetSlot, key->mForceOverride) &&
+        !isUmpire) {
+        parts->Enable(GetMakersMark(slot, key));
+    }
+    parts->Enable(arms);
+    parts->Enable(torso);
+    if (slot != 1 || !hideLegs) {
+        parts->Enable(legs);
+        parts->Enable(PART_SHOE);
+        parts->Enable(PART_LACES);
+    }
+}
+
+// Shows the hands, gloves and guards on both of the choice's models.
+void cPlayer::ShowHands(cPlayerChoice628* choice, int unused, int holdingBat, int slot,
+                        const AssetTextureKey* key)
+{
+    ShowHands(choice->mVariants[0].GetGroupSlots(), unused, holdingBat, slot, 0, key);
+    ShowHands(choice->mGearModel->GetGroupSlots(), unused, holdingBat, slot, 1, key);
+}
+
+// Shows the player's hands, with a glove on the left one in the field, then the batter's shin and
+// elbow guards and the wristbands.
+void cPlayer::ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat, int slot,
+                        int gearModel, const AssetTextureKey* key)
+{
+    int wearsGlove = WearsGlove(slot);
+    if (mInt6BC == 0) {
+        parts->Enable(PART_RHD);
+        parts->Enable(PART_LHD);
+        if (slot == 1 || slot == 16) {
+            parts->Enable(PART_GLVC);
+            parts->Disable(PART_LHD);
+        } else if (wearsGlove) {
+            parts->Enable(PART_GLVF);
+            parts->Disable(PART_LHD);
+        }
+    } else {
+        parts->Enable(PART_RHD);
+        if (holdingBat) {
+            parts->Enable(PART_LHD);
+        } else if (slot == 1 || slot == 16) {
+            if (!gearModel)
+                parts->Enable(PART_GLVC);
+            else
+                parts->Enable(PART_GLVF);
+        } else if (wearsGlove) {
+            parts->Enable(PART_GLVF);
+        } else {
+            parts->Enable(PART_LHD);
+        }
+    }
+
+    if (slot == 14)
+        return;
+
+    if (!wearsGlove && IsBattingOrOnDeck(slot)) {
+        if (mAppearance.mShinGuard)
+            parts->Enable(PART_BATTERSHIN);
+        if (!lbl_8061E978->GetTextureCache()->GetUnkB4(key->mTextureSetSlot,
+                                                       key->mForceOverride)) {
+            if (mAppearance.mElbowGuard == 1)
+                parts->Enable(PART_ELBOGH);
+            else if (mAppearance.mElbowGuard == 2)
+                parts->Enable(PART_ELBOGS);
+            else if (mAppearance.mElbowGuard == 3)
+                parts->Enable(PART_ELBOGH);
+        }
+    }
+
+    switch (mAppearance.mWristband) {
+    case 0:
+        break;
+    case 1:
+        if (SceneSlot5(1))
+            parts->Enable(PART_WRISTBLR);
+        else
+            parts->Enable(PART_WRISTBL);
+        break;
+    case 2:
+        if (SceneSlot5(1))
+            parts->Enable(PART_WRISTBL);
+        else
+            parts->Enable(PART_WRISTBLR);
+        break;
+    case 3:
+        parts->Enable(PART_WRISTBL);
+        parts->Enable(PART_WRISTBLR);
+        break;
+    case 4:
+        if (SceneSlot5(1))
+            parts->Enable(PART_WRISTBSR);
+        else
+            parts->Enable(PART_WRISTBS);
+        break;
+    case 5:
+        if (SceneSlot5(1))
+            parts->Enable(PART_WRISTBS);
+        else
+            parts->Enable(PART_WRISTBSR);
+        break;
+    case 6:
+        parts->Enable(PART_WRISTBS);
+        parts->Enable(PART_WRISTBSR);
+        break;
+    }
+}
+
+// The debug menu's "Override AI Hat Decision" and "Wearing Hat".
+extern int gOverrideHatDecision;
+extern int gWearingHat;
+
+// Shows what is on the player's head: a helmet for the batter, the runners and the player on deck,
+// once there were helmets; a mask for the umpire behind the plate; a cap for everybody else. With
+// nothing on it, the head's hair shows. The catchers' headgear is part of their gear.
+void cPlayer::ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey* key)
+{
+    if (slot == 1 || slot == 16)
+        return;
+
+    RenderModelGroupSlots* parts = choice->mVariants[0].GetGroupSlots();
+    RenderModelGroupSlots* head = choice->mSelected->GetGroupSlots();
+    int wearingHat = 1;
+    if (gOverrideHatDecision)
+        wearingHat = gWearingHat;
+    if (wearingHat) {
+        head->Disable(HEAD_PART_HAIR);
+        int helmet = 0;
+        if (IsBattingOrOnDeck(slot) || slot == 10 || slot == 11 || slot == 12)
+            helmet = 1;
+        int year = fn_802C41A0(lbl_8061E978->GetTextureCache(), key->mTextureSetSlot, slot,
+                               key->mForceOverride);
+        if (helmet && year <= 1954)
+            helmet = 0;
+        parts->Enable(PART_HATSHD);
+        if (helmet) {
+            parts->Enable(PART_HELM);
+        } else if (slot == 14 && !mByte70C) {
+            parts->Enable(PART_MASK);
+            parts->Enable(PART_MASK_);
+        } else {
+            int hat = PART_HAT;
+            if (year <= 1941 && parts->HasGroup(PART_HAT_C))
+                hat = PART_HAT_C;
+            parts->Enable(hat);
+        }
+    } else {
+        head->Enable(HEAD_PART_HAIR);
+    }
+
+    if (mInt6BC == 0) {
+        if (key->mSeries == 18)
+            parts->Enable(PART_HAIR);
+        if (key->mSeries == 65)
+            parts->Enable(PART_HAIRLONG);
+        if (key->mSeries == 150) {
+            parts->Enable(PART_GGLF);
+            parts->Enable(PART_GGLL);
+        }
+    }
+}
+
+// Shows the catcher's gear on both of the choice's models. The helmet with a cage leaves the hair
+// showing.
+void cPlayer::ShowCatcherGear(cPlayerChoice628* choice, int hideLegs, int slot,
+                              const AssetTextureKey* key)
+{
+    ShowCatcherGear(choice->mVariants[0].GetGroupSlots(), hideLegs, slot, key);
+    if (mAppearance.mCatcherMask)
+        choice->mSelected->GetGroupSlots()->Enable(HEAD_PART_HAIR);
+    ShowCatcherGear(choice->mGearModel->GetGroupSlots(), hideLegs, slot, key);
+}
+
+// Shows the mask or helmet, the chest protector and the shin guards.
+void cPlayer::ShowCatcherGear(RenderModelGroupSlots* parts, int hideLegs, int slot,
+                              const AssetTextureKey* key)
+{
+    if (!mAppearance.mCatcherMask) {
+        parts->Enable(PART_MASK);
+        parts->Enable(PART_MASK_);
+    } else {
+        parts->Enable(PART_HHLM);
+        parts->Enable(PART_HCAGE);
+    }
+    parts->Enable(PART_CHSTP);
+    if (!hideLegs)
+        parts->Enable(PART_SHIN);
+}
+
+// Records where the model for the choice's detail level stands. The catcher is always on the
+// field; the dugouts are below ground, one on each side of the diamond.
+void cPlayer::RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* choice)
+{
+    int belowGround = track->mPosition.y < -2.0f;
+    int leftSide = track->mPosition.x <= 0.0f;
+    switch (slot) {
+    case 1:
+        mArea[choice->mPriority] = 0;
+        break;
+    case 15:
+    case 16:
+        mArea[choice->mPriority] = 1;
+        break;
+    default:
+        if (belowGround) {
+            if (leftSide)
+                mArea[choice->mPriority] = 2;
+            else
+                mArea[choice->mPriority] = 3;
+        } else {
+            mArea[choice->mPriority] = 0;
+        }
+        break;
+    }
+}
+
+extern int lbl_8061E9F4;
+
+// The detail level of the choice a track showed this frame, 4 when it showed none.
+int cPlayer::Unk802419E0(int track)
+{
+    if (track != -1) {
+        cPlayerChoice628* choice = mChoices628[track];
+        int level = 4;
+        if (choice && choice->mLastShown[track] == lbl_8061E9F4)
+            level = choice->mPriority;
+        return level;
+    }
+    return mInt6BC;
 }
 
 // The model position in field coordinates.
@@ -1233,10 +1936,10 @@ extern cPlayerModelScaleTuning lbl_8068CCE0;
 // Scales the model uniformly from the player's size in inches.
 void cPlayer::SetModelScaleFromSize(float sizeInches)
 {
-    mAnim360.mInt30 = (int)sizeInches;
+    mAppearance.mHeight = (int)sizeInches;
     cPlayerModelScaleTuning* tuning = GetModelScaleTuning();
     mMatrixValid = 0;
-    mModelScaleFactor = (unsigned int)mAnim360.mInt30 / (tuning->sReferenceSizeFeet * 12.0f);
+    mModelScaleFactor = (unsigned int)mAppearance.mHeight / (tuning->sReferenceSizeFeet * 12.0f);
     mScale.x = mScale.y = mScale.z = mModelScaleFactor;
 }
 
@@ -1294,7 +1997,7 @@ void cPlayer::SetUnk658(cPlayerUnk658* value)
 // Exposes the state word initialized to zero when a player is reset.
 int cPlayer::SceneSlot4()
 {
-    return mIntA08;
+    return mLeftHanded;
 }
 
 // Gets the indexed value, initially set to the large sentinel in the constructor.
@@ -1634,12 +2337,12 @@ cPlayerActor::cPlayerActor(int kind, cScene* scene) : cAnimActor(kind, scene), m
     Init();
 }
 
-// Back to the origin with both animation records empty and no slot.
+// Back to the origin, looking like nobody in particular, with no slot.
 void cPlayerActor::Init()
 {
     cAnimActor::Init();
-    mAnim360.Reset();
-    mAnim3D4.Reset();
+    mAppearance.Reset();
+    mShownAppearance.Reset();
     mInt448 = 0;
     mInt450 = 0;
     mInt454 = 0;
@@ -1648,39 +2351,46 @@ void cPlayerActor::Init()
     mInt460 = -1;
 }
 
-// No animation chosen; the debug setting's animation when one is forced.
-void cPlayerAnim::Reset()
+// Nobody in particular: no name or number, average size and a clean uniform. The debug menu's head
+// when one is forced.
+void cPlayerAppearance::Reset()
 {
     mNameHash = HashString("", 0);
-    mBits24 = 0;
-    mInt28 = 0;
-    mInt2C = 0;
-    mInt30 = 72;
-    mInt34 = 200;
-    mBits38a = 0;
-    mBits38b = 0;
-    mBits38c = 0;
-    mAnim = NO_ANIM;
-    mFlag3C0 = 0;
-    if (gForceAnim)
-        mAnim = gForcedAnim;
-    mFlag3C1 = 0;
-    mFlag3C2 = 0;
-    mFlag3C3 = 0;
-    mFlag3C4 = 0;
-    mFlag3C5 = 0;
-    mBits3C = 0;
-    mInt40 = 0;
-    mInt44 = 0;
-    mInt48 = 0;
-    mInt4C = 0;
-    mInt50 = 0;
-    mInt54 = 0;
-    mInt58 = 0;
-    mInt64 = 0;
-    mInt68 = 0;
-    mInt5C = 0;
-    mInt60 = 0;
-    mInt6C = 0;
-    mInt70 = 0;
+    mJerseyNumber = 0;
+    mBats = 0;
+    mThrows = 0;
+    mHeight = 72;
+    mWeight = 200;
+    mCatcherMask = 0;
+    mHairStyle = 0;
+    mSkinTone = 0;
+    mHairColour = 0;
+    mFieldGloveColour = 0;
+    mBatColour = 0;
+    mFacialHair = 0;
+    mElbowGuard = 0;
+    mShinGuard = 0;
+    mWristband = 0;
+    mBits38_0 = 0;
+    mFace = GENERIC_FACE;
+    mFace2004Style = 0;
+    if (gOverrideHead)
+        mFace = gOverrideHeadIndex;
+    mBodyType = 0;
+    mSocks = SOCKS_0;
+    mBatGlove = 0;
+    mBoneProfile = 0;
+    mDirtLeftButt = 0;
+    mDirtRightButt = 0;
+    mDirtLeftQuad = 0;
+    mDirtRightQuad = 0;
+    mDirtLeftShin = 0;
+    mDirtRightShin = 0;
+    mDirtChest = 0;
+    mRipBackLeft = 0;
+    mRipBackRight = 0;
+    mRipFrontLeft = 0;
+    mRipFrontRight = 0;
+    mUniformFlagB4 = 0;
+    mOldUniform = 0;
 }
