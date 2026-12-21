@@ -49,9 +49,6 @@ public:
         mSubGameMode = mode;
     }
 
-    // Asks for the front end to be drawn in the next frames too.
-    void KeepDrawing() { mKeepDrawing = 1; }
-
     // The screen of the current layout with this name; 0 when it has none.
     cFEScreen* FindScreen(const char* name);
     cFEScreen* GetScreen(const char* name);
