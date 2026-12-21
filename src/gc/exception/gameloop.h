@@ -39,8 +39,12 @@ public:
     // Returns the buffer for assembling the next packed timeline sample.
     TimelineChunk* GetSampleScratch() const { return mSampleScratch; }
 
-    // The scene in a slot, 0 to 2, or 0 when the slot is free.
-    cScene* GetScene(int slot) const { return mScenes[slot]; }
+    // The scene in a slot, 0 to 2; 0 when the slot is free or past the last one.
+    cScene* GetScene(unsigned int slot) const {
+        if (slot <= 2)
+            return mScenes[slot];
+        return 0;
+    }
 
     // What Run will return: 0 while the game goes on.
     int GetExitCode() const { return mExitCode; }
