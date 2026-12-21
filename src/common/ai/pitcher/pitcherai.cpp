@@ -620,7 +620,7 @@ void cPitcherAI::ResetPitchList()
 void cPitcherAI::DisablePitcherModelPoseInMode2()
 {
     if (GetScene()->mMode == 2) {
-        cPlayer* pitcher = GetScene()->GetPlayer(0);
+        cPlayer* pitcher = GetScene()->GetPlayer(kSlotPitcher);
         if (pitcher)
             pitcher->SetModelNoPose(1);
     }

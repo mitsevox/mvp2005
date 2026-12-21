@@ -37,6 +37,10 @@ public:
     void Unk801D7A88(int key, COORD2* a, COORD2* b);
     void Unk801D7AB4(int key, int value);
     void Unk801D7AC4(cScene* scene);
+
+    void SetUnk24(int i, int value) {
+        mUnk24[i] = value;
+    }
 };
 
 // Two points cBatterAI holds three of at 0x29C, each built by fn_8035B3C4; Unk801CEA44 and
@@ -201,7 +205,7 @@ public:
     float Unk801CEB34();
     float GetSwingTimingOffset(float value);
     // Unread; named for its caller Unk801C5D20.
-    COORD3 Unk801C5C70(const COORD3* a, const COORD3* b);
+    COORD3 Unk801C5C70(const COORD3& a, const COORD3& b);
     COORD3 GetBallVelocityAtSwingTime();
     bool IsBatterNearPoint();
     float GetClampedPitchEffectiveness();
@@ -234,7 +238,7 @@ public:
     float Unk801CF740();
     bool Unk801CF96C(float value, float* result);
     void ApplyBallCrossingOffsets(float first, float second, float third);
-    float Unk801C5D20(const COORD3* a, const COORD3* b);
+    float Unk801C5D20(const COORD3& a, const COORD3& b);
     float Unk801CDA6C();
     float Unk801CDA78();
     void Unk801CE9CC();
