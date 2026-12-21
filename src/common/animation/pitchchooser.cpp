@@ -44,8 +44,8 @@ int cPitchChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b
         mPairs.Resolve("cAnimation");
         mPairs.Resolve("cSubContainer");
     }
-    choice->mKind = 1;
-    choice->mAsset = mPairs.Get(key, 0);
-    choice->mBlend = 1.0f;
+    choice->mAssetCount = 1;
+    choice->mAssets[0] = mPairs.Get(key, 0);
+    choice->mWeights[0] = 1.0f;
     return Finish(choice, player, a, b, c, d);
 }

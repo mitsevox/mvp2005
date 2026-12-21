@@ -3,6 +3,7 @@
 // from the list's constructor (0x8026FEB8) to cRandom::Choose (0x802704E8). The __LINE__ values
 // are EA's, set with #line.
 #include "common/animation/randomchooser.h"
+#include "gamelib/animlib/animgraph.h"
 #include <assert.h>
 #include <stdlib.h>
 
@@ -18,10 +19,10 @@ cAssetWeightList::~cAssetWeightList() {
         delete[] mAssetWeights;
 }
 
-int cAssetWeightList::GetAnimCount(int index) {
+unsigned int cAssetWeightList::GetAnimName(int index) {
     Resolve();
     if (index >= 0 && index < mNumAssets)
-        return mAssetWeights[index].mAsset->GetClips()->GetCount();
+        return mAssetWeights[index].mAsset->GetAnimation()->GetAnimName();
     return 0;
 }
 
@@ -134,7 +135,7 @@ int cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int 
     int count = weights->mNumAssets;
     cAnimAsset* asset;
     float weight;
-    choice->mKind = 1;
+    choice->mAssetCount = 1;
     if (mTotalWeight == 0.0) {
         float first = 0.0f;
         bool same = true;
@@ -165,11 +166,11 @@ int cRandom::Choose(cChoice* choice, cChooseContext* context, int a, int b, int 
             weights->Find(player, &asset, &weight, value);
         }
     } else {
-        choice->mKind = 0;
+        choice->mAssetCount = 0;
         asset = 0;
         weight = 0.0f;
     }
-    choice->mAsset = asset;
-    choice->mBlend = 1.0f;
+    choice->mAssets[0] = asset;
+    choice->mWeights[0] = 1.0f;
     return Finish(choice, player, a, b, c, d);
 }
