@@ -64,9 +64,6 @@ public:
     // Counts another recorded frame.
     void AdvanceFrame();
 
-    // The time since the scene began, in seconds.
-    float GetSceneTime() const { return mFrameCount * (1.0f / 60.0f); }
-
     cPresentationView* mLayers[kLayerCount]; // 0x030 the layers, back to front
     unsigned int mLastFrame;     // 0x048 the highest frame reached
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it

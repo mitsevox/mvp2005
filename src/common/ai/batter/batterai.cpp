@@ -248,7 +248,7 @@ void cBatterAI::LaunchCheckedSwing() {
 void cBatterAI::PlaceSquaredContact() {
     mSwing.mUnk30 = GetAdjustedPitchTarget();
     mSwing.mBatShare = 0.8f;
-    float time = mSwing.mContactTime - mScene->GetSceneTime();
+    float time = mSwing.mContactTime - mScene->GetFrameTime();
     COORD3 handle;
     COORD3 tip;
     cPlane plane;
@@ -307,7 +307,7 @@ void cBatterAI::FindContactPoint() {
     gSwingRecord.mUnkF4 = mSwing.mBallContact;
     gSwingRecord.mUnk100 = mScene->mBall->mPosition;
     fn_8018C4D0(mScene->mBall, mSwing.mBallContact, 1, 0.0f,
-                mSwing.mContactTime - mScene->GetSceneTime(), -1.0f);
+                mSwing.mContactTime - mScene->GetFrameTime(), -1.0f);
 }
 
 // Works out when the bat meets the ball and how fast the swing must play to get there. An early or
@@ -398,7 +398,7 @@ void cBatterAI::JudgeTiming() {
             gSwingRecord.mUnk10C = plane;
             gSwingRecord.mUnk11C = handle;
             gSwingRecord.mUnk128 = tip;
-            mSwing.mContactTime = mScene->GetSceneTime() + crossing;
+            mSwing.mContactTime = mScene->GetFrameTime() + crossing;
             gSwingRecord.mSwingTime = mSwing.mContactTime;
         }
     } else {
@@ -441,7 +441,7 @@ void cBatterAI::CheckBallHitsBat() {
                 mSwing.mUnk7C = position;
                 mSwing.mBallContact = position;
                 mSwing.mBatContact = nearest;
-                mSwing.mContactTime = mScene->GetSceneTime() + crossing;
+                mSwing.mContactTime = mScene->GetFrameTime() + crossing;
                 mSwing.mHandle = handle;
                 mSwing.mTip = tip;
                 LaunchCheckedSwing();
@@ -487,7 +487,7 @@ void cBatterAI::JudgeBuntTiming() {
         mSwing.mResult = 0;
         return;
     }
-    mSwing.mContactTime = mScene->GetSceneTime() + crossing;
+    mSwing.mContactTime = mScene->GetFrameTime() + crossing;
     mSwing.mPlane = plane;
     mSwing.mTip = tip;
     mSwing.mHandle = handle;
@@ -516,7 +516,7 @@ void cBatterAI::MissBall() {
     }
     if (mSwing.mContactTime <= 0.0f)
         return;
-    float time = mSwing.mContactTime - mScene->GetSceneTime();
+    float time = mSwing.mContactTime - mScene->GetFrameTime();
     for (int i = 0; i < 3; i++) {
         COORD3 handle;
         COORD3 tip;
@@ -564,7 +564,7 @@ void cBatterAI::PlaceContact(float quality) {
     forward.x = -1.0f;
     forward.z = 1.0f;
     forward = Normalize(forward);
-    float time = mSwing.mContactTime - mScene->GetSceneTime();
+    float time = mSwing.mContactTime - mScene->GetFrameTime();
     COORD3 point = mSwing.mUnk7C;
     for (int i = 0; i < 3; i++) {
         mSwing.mUnk30 = target;
@@ -1115,7 +1115,7 @@ bool cBatterAI::StartWait(float seconds) {
     if (fn_801A6DB8(mScene)->mUnk4) {
         cPlayerPart58C& movement = *mScene->GetCurrentBatter();
         if (movement.mInt40 && mScene->mUnk700->GetBatterRunning() != 1) {
-            mWaitUntil = seconds > 0.0f ? mScene->GetSceneTime() + seconds : 0.0f;
+            mWaitUntil = seconds > 0.0f ? mScene->GetFrameTime() + seconds : 0.0f;
             if (IsBatterKind())
                 AbortBunt();
             SetState(7);
@@ -1288,7 +1288,7 @@ bool cBatterAI::IsWaitOver() {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (!batter)
         return false;
-    if (mWaitUntil >= mScene->GetSceneTime())
+    if (mWaitUntil >= mScene->GetFrameTime())
         return false;
     unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
     if (kind == 0x62F631D0)
@@ -1478,7 +1478,7 @@ bool cBatterAI::IsBatterNearPoint() {
 // Samples the ball's velocity at the stored time, measured from the current frame.
 COORD3 cBatterAI::GetBallVelocityAtSwingTime() {
     cBallActor* ball = mScene->mBall;
-    float time = mSwing.mContactTime - mScene->GetSceneTime();
+    float time = mSwing.mContactTime - mScene->GetFrameTime();
     if (time < 0.0f)
         time = 0.0f;
     return ball->Unk80189618(time);
@@ -2729,7 +2729,7 @@ int cBatterAI::UpdateSwing() {
             mUnk200 = mSwing.mResult;
         }
     } else if (mSwing.mHitBall) {
-        if (mScene->GetSceneTime() + 1.0f / 60.0f >= mSwing.mContactTime) {
+        if (mScene->GetFrameTime() + 1.0f / 60.0f >= mSwing.mContactTime) {
             float timing = 0.0f;
             float leftRight = 0.0f;
             if (mSwing.mKind == 1) {

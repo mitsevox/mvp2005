@@ -315,7 +315,7 @@ int cBatterAICPU::Unk801D5914(int a, int flag)
 // mUnk44.mUnk24.
 int cBatterAICPU::Unk801D5974()
 {
-    if (mUnk44.mUnk20 && mUnk44.mUnk24 < mScene->GetSceneTime())
+    if (mUnk44.mUnk20 && mUnk44.mUnk24 < mScene->GetFrameTime())
         return 1;
     return 0;
 }
