@@ -296,7 +296,8 @@ public:
     // The pitch's meter input and the pitch codes currently offered by the AI.
     struct DeliveryInput {
         int mUnk0;             // 0x00 gates the lead-off response
-        char mPad4[0x10];     // 0x04 layout not yet read
+        int mUnk4;             // 0x04 read with +0x00
+        char mPad8[0xC];      // 0x08 layout not yet read
         float mEffectiveness;  // 0x14 copied to the pitch state during delivery
         float mAccuracy;       // 0x18 copied to the pitch state during delivery
         char mPad1C[4];        // 0x1C layout not yet read
@@ -358,6 +359,8 @@ public:
     COORD2 GetUnk20();
     COORD2 GetAim();
     int GetUnk8();
+    // The controller input for the current delivery.
+    DeliveryInput* GetDelivery() { return &mDelivery; }
     cPitcherAIUnk38* GetPitchTables();
     void UpdateState3();
     void HandleEvent(int event);
