@@ -51,6 +51,9 @@ class	cSceneUnkUnkC	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk80619D10	src/common/ai/scenes/scenestates.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
+declared	DatabaseStandings::Unk08	src/unk/unk_8052A208.cpp
+declared	DatabaseStandings::Unk10	src/unk/unk_8052A208.cpp
+declared	DatabaseStandings::Unk18	src/unk/unk_8052A208.cpp
 declared	GeomIntersection::Unk08	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h

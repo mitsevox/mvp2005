@@ -39,9 +39,13 @@ class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
 
-    char mPad000[0x120];
+    char mPad000[0x2C];
+    int mUnk2C;        // 0x02C
+    char mPad030[0xF0];
     int mUnk120;       // 0x120
-    char mPad124[0x108];
+    char mPad124[0xB0];
+    int mUnk1D4;       // 0x1D4
+    char mPad1D8[0x54];
     int mGameMode;     // 0x22C an eGameMode
 };
 
@@ -65,8 +69,10 @@ extern "C" void fn_80086DFC(cGameSettings* settings, int mode);
 // The same for the database's own settings, and their mode.
 extern "C" void fn_8007FDD4(cDatabaseTableManager* manager, int mode);
 extern "C" int fn_8007FDF8(cDatabaseTableManager* manager);
+extern "C" cGameSettings* fn_8007FE04(cDatabaseTableManager* manager);
 
 class cSeasonCalendar;
+struct cSeasonAwards;
 
 // The points one team's owner has been awarded in the season. In progress.
 struct cSeasonTeamPoints {
@@ -98,7 +104,9 @@ public:
 
     char mPad00[0x28];
     cSeasonCalendar* mCalendar; // 0x28
-    char mPad2C[0x38];
+    char mPad2C[0x30];
+    cSeasonAwards* mAwards;     // 0x5C
+    char mPad60[4];
     cSeasonPoints* mPoints;     // 0x64
 
 private:

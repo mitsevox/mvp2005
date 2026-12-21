@@ -1,4 +1,8 @@
+#include "common/ai/scenes/scene.h"
 #include "common/database/databaseemail.h"
+#include "common/database/databaseemailkinds.h"
+#include "common/database/gamesettings.h"
+#include "common/frontend/fesettings.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databasepackedarray.h"
 #include "common/database/databasepacking.h"
@@ -1998,6 +2002,2820 @@ unsigned int DatabaseEmailReader::GetPlayer() const
     return mEmail.mWords[0];
 }
 
+extern DatabaseRankedCurve lbl_8068B4C0;
+extern int lbl_80622DC4;
+
+class DatabaseStandings;
+
+extern "C" {
+int fn_80073710(const cDatabaseTableManager* manager, int category, unsigned int player, int set);
+int fn_800739E0(const cDatabaseTableManager* manager, int category, unsigned int player, int set, int group);
+float fn_80073C10(const cDatabaseTableManager* manager, int category, unsigned int player, int set, int group);
+int fn_80074754(const cDatabaseTableManager* manager, int category, unsigned int player, int set);
+float fn_800748D4(const cDatabaseTableManager* manager, int category, unsigned int player, int set);
+int fn_80075094(const cDatabaseTableManager* manager, int category, unsigned int player, int set, int group);
+int fn_80076A24(const cDatabaseTableManager* manager, unsigned int team);
+int fn_80077238(const cDatabaseTableManager* manager, unsigned int team, int set);
+int fn_80077320(const cDatabaseTableManager* manager, unsigned int team, int set);
+float fn_80077A18(const cDatabaseTableManager* manager, unsigned int team, int set);
+float fn_8007824C(unsigned int player, int unk1);
+void fn_80078E10(const cDatabaseTableManager* manager, unsigned int home, unsigned int away, int unk3,
+                 int* homeLineup, int* awayLineup);
+int fn_8007A0D0(const cDatabaseTableManager* manager, unsigned int team);
+int fn_8007A270(const cDatabaseTableManager* manager, unsigned int player);
+unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int team, int lineup, int index);
+unsigned int fn_8007F24C(const cDatabaseTableManager* manager, unsigned int team, unsigned char index);
+int fn_80083FC0(int level);
+int fn_80084014(int level, int unk1);
+int fn_8008FE14(int role);
+int fn_8009005C(int skill, float roll);
+int fn_800968C0(cSceneTeam* team, int playerID, int fallbackToFirst);
+int fn_80097620(cSceneTeam* team, int category, unsigned char player, int split);
+int fn_8009764C(cSceneTeam* team, int category, unsigned char player, int split);
+int fn_80097A9C(cSceneTeam* team, int category, unsigned char player, int group, int split);
+int fn_80097EA4(cSceneTeam* team, int category, unsigned char player, int group, int split);
+float fn_80097F68(cSceneTeam* team, int category, unsigned char player, int group, int split);
+int fn_800A2E90(cSeason* season);
+int fn_800A2EB4(cSeason* season);
+DatabaseStandings* fn_800A3AB0(cSeason* season);
+int fn_800A4EA4(cSeason* season);
+unsigned short* fn_800DE538(unsigned short* text, int staffField, unsigned int staff, int style);
+unsigned int fn_800E4584(unsigned int row, int role, int level);
+float fn_8033CDC4(const DatabaseRankedCurve* curve, float value);
+void fn_80535360(cPickList<int>* players, unsigned int organization);
+void fn_80535650(cPickList<int>* players, unsigned int team);
+void fn_80535A1C(cPickList<int>* players, unsigned int organization);
+void fn_80535C64(cPickList<int>* players, unsigned int organization);
+void fn_805371C4(cPickList<int>* teams, int filter);
+void fn_80538BF8(cPickList<int>* players, int rating, unsigned int team);
+void fn_80538CD8(cPickList<int>* players, int rating, cPickList<int>* source);
+unsigned int fn_8053E8B8(cSeasonAwards* awards, cPickList<int>* teams, int unk1, float* value);
+unsigned int fn_8053E96C(cSeasonAwards* awards, cPickList<int>* teams, int unk1, float* value);
+void fn_80552638(int isOn);
+int fn_80552BE0(unsigned int player, int position, int* reason);
+int fn_80552D98();
+void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
+int fn_8055ADD4(DatabaseTeamRatings* ratings, unsigned int team);
+int fn_8055AE1C(DatabaseTeamRatings* ratings, unsigned int team);
+int fn_8055AE68(DatabaseTeamRatings* ratings, unsigned int team);
+int fn_8055AEB4(DatabaseTeamRatings* ratings, unsigned int team);
+int fn_8056A2F8(cSeasonCalendar* calendar, unsigned int game, int unk2, int unk3, int level, unsigned int team,
+                int unk6, int unk7, unsigned int opponent, int unk9);
+unsigned int fn_8056A5F4(cSeasonCalendar* calendar, int level, int game, unsigned int team);
+int fn_8056B628(cSeasonCalendar* calendar, int day, unsigned int team);
+int fn_8056B658(cSeasonCalendar* calendar, int day, unsigned int team);
+int fn_8056B7D0(cSeasonCalendar* calendar);
+}
+
+// Text with its own storage.
+template <int N> struct DatabaseTextBuffer {
+    unsigned short* GetText() { return mText; }
+
+    unsigned short mText[N];
+};
+
+// Puts the name of the staff member who writes the email before the sender.
+static inline void AddStaffName(DatabaseLocaleResources* resources, unsigned int staff, int role,
+                                unsigned short* text)
+{
+    DatabaseTextBuffer<128> line;
+    DatabaseTextBuffer<64> name;
+    fn_800DE538(name.GetText(), role, staff, 1);
+    USTR_sprintf(line.GetText(), fn_80090880(resources, 0x5C65), name.GetText(), text);
+    USTR_strcpy(text, line.GetText());
+}
+
+// A random number from zero up to one.
+static inline float RandomFraction()
+{
+    return (rand() % 10000) * 0.0001f;
+}
+
+// One team's place in its division. In progress.
+struct DatabaseStanding {
+    unsigned int mTeam;
+    char mPad04[0xC];
+    float mGamesBehind; // 0x10
+    char mPad14[0x10];
+};
+
+// The teams of one division, best first. In progress.
+struct DatabaseStandingList {
+    const DatabaseStanding& GetEntry(unsigned int index) const { return mEntries[index]; }
+
+    DatabaseStanding* mEntries;
+    unsigned int mCount;
+};
+
+// The standings of the league. In progress.
+class DatabaseStandings {
+public:
+    char mPad000[0xDBC];
+    virtual void Unk08();
+    virtual void Unk10();
+    virtual void Unk18();
+    virtual DatabaseStandingList* GetDivision(int division);
+};
+
+// Builds one of each kind.
+DatabaseEmailInbox::DatabaseEmailInbox()
+{
+}
+
+// The sixteen kinds destroy themselves.
+DatabaseEmailInbox::~DatabaseEmailInbox()
+{
+}
+
+// Empties the inbox and turns every kind on but fan mail.
+void DatabaseEmailInbox::Reset()
+{
+    lbl_8061930C->ClearCompactRows();
+    int kind;
+    for (kind = 0; kind <= kEmailOwnerNews; ++kind)
+        GetKind(kind)->Reset();
+    for (kind = 0; kind <= kEmailOwnerNews; ++kind)
+        SetBlocked(kind, 0);
+    SetBlocked(kEmailFanMail, 1);
+}
+
+// Empties the inbox and drops every question, but leaves the kinds on or off.
+void DatabaseEmailInbox::Clear()
+{
+    lbl_8061930C->ClearCompactRows();
+    for (int kind = 0; kind <= kEmailOwnerNews; ++kind)
+        GetKind(kind)->ClearSlots();
+}
+
+// Saves or loads what each kind keeps between days.
+void DatabaseEmailInbox::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    for (int kind = 0; kind <= kEmailOwnerNews; ++kind)
+        GetKind(kind)->Transfer(cursor, transfer);
+}
+
+// Turns one kind of email off or on.
+void DatabaseEmailInbox::SetBlocked(unsigned int kind, unsigned int blocked)
+{
+    if (kind <= kEmailOwnerNews)
+        GetKind(kind)->mBlocked = blocked;
+}
+
+// Whether the player turned this kind of email off.
+unsigned int DatabaseEmailInbox::IsBlocked(unsigned int kind) const
+{
+    if (kind <= kEmailOwnerNews)
+        return GetKind(kind)->mBlocked;
+    return 0;
+}
+
+// Reports a trade between two teams.
+void DatabaseEmailInbox::SendTrade(unsigned int firstPlayer, unsigned int firstTeam, unsigned int secondPlayer,
+                                   unsigned int secondTeam)
+{
+    mTradeNews.SendTrade(firstPlayer, firstTeam, secondPlayer, secondTeam);
+}
+
+// Reports an injury in another organization.
+void DatabaseEmailInbox::SendInjury(unsigned int player, unsigned int team, int injury, int days)
+{
+    mInjuryNews.SendInjury(player, team, injury, days);
+}
+
+// Reports a player that another team put on the trade block.
+void DatabaseEmailInbox::SendTradeBlockPlayer(unsigned int player, unsigned int team)
+{
+    mTradeBlockNews.SendPlayer(player, team);
+}
+
+// Tells the player what the team is expected to do this season.
+void DatabaseEmailInbox::SendGoals(unsigned int team, unsigned int strength)
+{
+    mTeamNews.SendGoals(team, strength);
+}
+
+// Greets the player at the start of a dynasty.
+void DatabaseEmailInbox::SendWelcome(int isFirst)
+{
+    mTeamNews.SendWelcome(isFirst);
+}
+
+// Passes on one piece of news for the owner.
+void DatabaseEmailInbox::SendOwnerNews(signed char code)
+{
+    mOwnerNews.SendNews(code);
+}
+
+// Whether a roll of a hundred falls under the given percentage.
+int DatabaseEmailInbox::RollChance(int percent) const
+{
+    if (rand() % 100 < percent)
+        return 1;
+    return 0;
+}
+
+// Removes the emails that were read and have run out.
+void DatabaseEmailInbox::RemoveExpired(unsigned int day)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
+        const DatabaseCompactRow* email = manager->GetCompactRow(row);
+        if (email->mTiming.mExpiry != 0 && email->mTiming.mExpiry <= day)
+            manager->RemoveCompactRow(row);
+    }
+}
+
+// An email that was read stays for two more weeks.
+void DatabaseEmailInbox::SetReadExpiry(unsigned int row)
+{
+    DatabaseCompactRow* email = lbl_8061930C->GetCompactRow(row);
+    if (email)
+        email->SetExpiry(cSeason::Get()->GetCurrentDay() + 14);
+}
+
+// Lets each kind answer the questions the player asked.
+void DatabaseEmailInbox::UpdateKinds(int day)
+{
+    for (int kind = 0; kind <= kEmailOwnerNews; ++kind)
+        GetKind(kind)->Update(day);
+}
+
+// Asks one kind of email for a report, as of today.
+void DatabaseEmailInbox::Ask(unsigned int kind, int slot, int choice)
+{
+    if (kind <= kEmailOwnerNews)
+        GetKind(kind)->Ask(slot, lbl_8061930C->GetPairedRowBoundaryKey(), choice);
+}
+
+// Finds the same one without changing it.
+const DatabaseEmailKind* DatabaseEmailInbox::GetKind(int kind) const
+{
+    return const_cast<DatabaseEmailInbox*>(this)->GetKind(kind);
+}
+
+// Finds a kind of email by its number.
+DatabaseEmailKind* DatabaseEmailInbox::GetKind(int kind)
+{
+    switch (kind) {
+    case kEmailTradeNews:
+        return &mTradeNews;
+    case kEmailTradeAdvice:
+        return &mTradeAdvice;
+    case kEmailTeamNews:
+        return &mTeamNews;
+    case kEmailLineupAdvice:
+        return &mLineupAdvice;
+    case kEmailInjuryNews:
+        return &mInjuryNews;
+    case kEmailMinorsReport:
+        return &mMinorsReport;
+    case kEmailDisabledListAdvice:
+        return &mDisabledListAdvice;
+    case kEmailPlayerReport:
+        return &mPlayerReport;
+    case kEmailRosterAdvice:
+        return &mRosterAdvice;
+    case kEmailScoutingReport:
+        return &mScoutingReport;
+    case kEmailFanMail:
+        return &mFanMail;
+    case kEmailLeaderNews:
+        return &mLeaderNews;
+    case kEmailMoraleReport:
+        return &mMoraleReport;
+    case kEmailTradeBlockNews:
+        return &mTradeBlockNews;
+    case kEmailOwnerNews:
+        return &mOwnerNews;
+    case kEmailPlayerAwards:
+        return &mPlayerAwards;
+    default:
+        return &mScoutingReport;
+    }
+}
+
+// Picks a rating for the player an email is about. A staff member with a high skill is
+// more likely to notice the players who stand out.
+int DatabaseEmailKind::PickBySkill(int skill) const
+{
+    switch (fn_8009005C(skill, RandomFraction())) {
+    case 0:
+    case 4:
+        return rand() % 3;
+    case 1:
+    case 3:
+        return rand() % 3 + 1;
+    case 2:
+        return rand() % 3 + 2;
+    }
+    return 2;
+}
+
+// Takes players out of the list at random until one is found that this kind of email has not
+// been about yet. Returns 0 if there is none.
+unsigned int DatabaseEmailKind::PickPlayer(cPickList<int>& players, int kind) const
+{
+    if (players.GetCount() != 0) {
+        unsigned int player;
+        int isFound = 0;
+        do {
+            player = players.RemoveAt(rand() % players.GetCount());
+            if (!WasPlayerEmailed(player, kind))
+                isFound = 1;
+        } while (!isFound && players.GetCount() != 0);
+        if (isFound)
+            return player;
+    }
+    return 0;
+}
+
+// Tests whether the player is on one of the four teams of an organization.
+int DatabaseEmailKind::IsPlayerInOrganization(unsigned int player, unsigned int team) const
+{
+    cPickListOf<int, 120> players;
+    fn_80535360(&players, team);
+    unsigned int count = players.GetCount();
+    players.First();
+    for (unsigned int i = 0; i < count; ++i) {
+        if (players.Get() == player)
+            return 1;
+        players.Step();
+    }
+    return 0;
+}
+
+// Has nothing of its own to set up.
+DatabaseEmailPlayerAwards::DatabaseEmailPlayerAwards()
+{
+}
+
+// Sends the best pitcher and the best player of the league the team plays in.
+void DatabaseEmailPlayerAwards::SendAwards(unsigned int team)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int level = fn_80078A38(manager, team);
+    int league = lbl_8061930C->ReadLookupIntByKey(0, team);
+    if (level == 0 && !mBlocked) {
+        cPickListOf<int, 130> teams;
+        if (league == 0)
+            fn_805371C4(&teams, 0x70000007);
+        else if (league == 1)
+            fn_805371C4(&teams, 0x70000038);
+        cSeasonAwards* awards = cSeason::Get()->mAwards;
+        float value;
+        unsigned int pitcher = fn_8053E8B8(awards, &teams, 1, &value);
+        unsigned int player = fn_8053E96C(awards, &teams, 1, &value);
+        int role = GetPitcherRole(player);
+        float average = fn_800748D4(manager, 1, pitcher, 1);
+        short strikeouts = fn_80075094(manager, 2, pitcher, 1, 2);
+        {
+            DatabasePackedCodesRow email(GetKind(), pitcher, (short)(average * 1000.0f), 0, 0, strikeouts, 0, 1,
+                                         0);
+            Send(&email, 0, 0, 0);
+        }
+        if (fn_8007A270(manager, player)) {
+            float average = fn_800748D4(manager, 1, player, 1);
+            short strikeouts = fn_80075094(manager, 2, player, 1, 2);
+            DatabasePackedCodesRow email(GetKind(), player, (short)(average * 1000.0f), strikeouts, 0,
+                                         (signed char)role, 0, 0, 0, 0);
+            Send(&email, 0, 0, 0);
+        } else {
+            int runs = fn_800739E0(manager, 1, player, 1, 2);
+            short homeRuns = fn_800739E0(manager, 0, player, 1, 2);
+            DatabasePackedCodesRow email(GetKind(), player, (short)runs, homeRuns, 0, (signed char)role, 0, 0,
+                                         0, 0);
+            Send(&email, 0, 0, 0);
+        }
+    }
+}
+
+// Has a text for the best pitcher, and one each for a hitter and a pitcher who is the best player.
+int DatabaseEmailPlayerAwards::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    switch (GetCode(email)) {
+    case 0:
+        text.mSender = 0x1D5A;
+        text.mSubject = 0x1D77;
+        if (reader.mEmail.GetCodeX() == 0)
+            text.mBody = 0x1E31;
+        else
+            text.mBody = 0x1E32;
+        break;
+    case 1:
+        text.mSender = 0x1D5A;
+        text.mSubject = 0x1D78;
+        text.mBody = 0x1E33;
+        break;
+    }
+    return PickText(part, text);
+}
+
+// Gives this kind its own reason when the button cannot be used.
+int DatabaseEmailPlayerAwards::CheckAction(const DatabaseCompactRow& email) const
+{
+    int result = DatabaseEmailKind::CheckAction(email);
+    if (result == 1)
+        return 4;
+    return result;
+}
+
+// Which award the email is about.
+int DatabaseEmailPlayerAwards::GetCode(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    return reader.mEmail.GetCodeV();
+}
+
+// Has nothing of its own to set up.
+DatabaseEmailTeamNews::DatabaseEmailTeamNews()
+{
+}
+
+// Whether the goals for the season are still in the inbox.
+int DatabaseEmailTeamNews::WereGoalsSent() const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
+        const DatabaseCompactRow* email = manager->GetCompactRow(row);
+        DatabaseEmailReader reader(*email);
+        int kind = email->GetKind();
+        int code = reader.mEmail.GetCodeV();
+        if (kind == kEmailTeamNews && code == 1)
+            return 1;
+    }
+    return 0;
+}
+
+// Sends the goals for the season, which depend on how strong the team is. Sent once per inbox, in
+// dynasty mode only.
+void DatabaseEmailTeamNews::SendGoals(unsigned int team, unsigned int strength)
+{
+    if (!WereGoalsSent() && fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE) {
+        DatabasePackedCodesRow email(GetKind(), team, strength, 0, 0, 0, 0, 1, 0);
+        Send(&email, 0, 0, 0);
+    }
+}
+
+// Two emails greet the player. The second is sent only while one of the settings is on.
+void DatabaseEmailTeamNews::SendWelcome(int isFirst)
+{
+    if (fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE) {
+        DatabasePackedCodesRow email(GetKind(), 0, 0, 0, (signed char)isFirst, 0, 0, 0, 0);
+        Send(&email, 0, 0, 0);
+    }
+}
+
+// Warns the player when the manager rating, from 0 to 10, has dropped to 2 or less.
+void DatabaseEmailTeamNews::SendRatingWarning(unsigned int team)
+{
+    if (fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE) {
+        int rating = fn_80552D98();
+        if (rating <= 2) {
+            DatabasePackedCodesRow email(GetKind(), team, (unsigned int)rating, 0, 0, 0, 0, 2, 0);
+            Send(&email, 0, 0, 0);
+        }
+    }
+}
+
+// Whether news with these codes is still in the inbox.
+int DatabaseEmailTeamNews::WasSent(int code, int first, int second) const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
+        const DatabaseCompactRow* email = manager->GetCompactRow(row);
+        DatabaseEmailReader reader(*email);
+        int kind = email->GetKind();
+        int codeX = reader.mEmail.GetCodeX();
+        int codeV = reader.mEmail.GetCodeV();
+        int codeY = reader.mEmail.GetCodeY();
+        if (kind == kEmailTeamNews && codeV == code && codeX == first && codeY == second)
+            return 1;
+    }
+    return 0;
+}
+
+// Tells the player that his team won the championship, or lost its last series.
+int DatabaseEmailTeamNews::SendSeries(cSceneTeam* first, cSceneTeam* second)
+{
+    if (fn_800A2EB4(cSeason::Get()) || lbl_80622DC4) {
+        unsigned int team = first->mTeam;
+        cDatabaseTableManager* manager = lbl_8061930C;
+        unsigned int otherTeam = second->mTeam;
+        unsigned int organization = manager->GetLabelRowWord(0);
+        int level = fn_80078A38(manager, team);
+        int winsNeeded;
+        if (manager->ReadLookupIntByKey(0, team) == 6)
+            winsNeeded = 7;
+        else
+            winsNeeded = level != 0 ? 6 : 11;
+        unsigned int winner = 0;
+        unsigned int loser = 0;
+        int wins = (int)manager->ReadLookupPairFloatByKey(0, team, 1);
+        int otherWins = (int)manager->ReadLookupPairFloatByKey(0, otherTeam, 1);
+        if (wins >= winsNeeded) {
+            winner = team;
+            loser = otherTeam;
+        } else if (otherWins >= winsNeeded) {
+            winner = otherTeam;
+            loser = team;
+        }
+        if (winner || lbl_80622DC4) {
+            manager->ReadPayloadIntByKey(0, organization);
+            if (!fn_8057CED4(organization, team)) {
+                if (!fn_8057CED4(organization, otherTeam))
+                    return 0;
+                team = otherTeam;
+            }
+            if (team == winner || lbl_80622DC4) {
+                if (WasSent(3, 0, level))
+                    return 0;
+                DatabasePackedCodesRow email(GetKind(), team, 0u, 0u, 0, (signed char)level, 0, 3, 0);
+                Send(&email, 0, 0, 0);
+                if (level == 0)
+                    return 1;
+            }
+            if ((team == loser || lbl_80622DC4) && level == 0 && !WasSent(3, 1, level)) {
+                DatabasePackedCodesRow email(GetKind(), team, 0u, 0u, 1, (signed char)level, 0, 3, 0);
+                Send(&email, 0, 0, 0);
+            }
+        }
+    }
+    return 0;
+}
+
+// Picks the text by the piece of news, then by what it says. Some texts change with the day.
+int DatabaseEmailTeamNews::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    switch (GetCode(email)) {
+    case 0:
+        if (reader.mEmail.GetCodeX() == 0) {
+            text.mSender = 0x1D58;
+            text.mSubject = 0x1D9E;
+            text.mBody = 0x1E6B;
+        } else {
+            text.mSender = 0x1D58;
+            text.mSubject = 0x1D9D;
+            text.mBody = 0x1E6A;
+        }
+        break;
+    case 1: {
+        text.mSender = 0x1D55;
+        int subjects[2] = { 0x1D94, 0x1D95 };
+        text.mSubject = subjects[email.GetDay() % 2];
+        if (reader.mEmail.GetSecondWord() == 0)
+            text.mBody = 0x1E5A;
+        else if (reader.mEmail.GetSecondWord() == 1)
+            text.mBody = 0x1E59;
+        else if (reader.mEmail.GetSecondWord() == 2)
+            text.mBody = 0x1E5B;
+        else if (reader.mEmail.GetSecondWord() == 3)
+            text.mBody = 0x1E58;
+        else
+            text.mBody = 0x1E57;
+        break;
+    }
+    case 2:
+        text.mSender = 0x1D55;
+        text.mSubject = 0x1D71;
+        text.mBody = 0x1E29;
+        break;
+    case 3: {
+        int codeX = reader.mEmail.GetCodeX();
+        int codeY = reader.mEmail.GetCodeY();
+        if (codeX == 0) {
+            if (codeY == 0) {
+                text.mSender = 0x1D55;
+                if (fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE) {
+                    int subjects[2] = { 0x1D97, 0x1D9A };
+                    int bodies[5] = { 0x1E61, 0x1E62, 0x1E63, 0x1E64, 0x1E65 };
+                    text.mSubject = subjects[email.GetDay() % 2];
+                    text.mBody = bodies[email.GetDay() % 5];
+                } else {
+                    text.mSender = 0x5D97;
+                    text.mSubject = 0x5D96;
+                    text.mBody = 0x5D95;
+                }
+            } else {
+                int bodies[2] = { 0x1E66, 0x1E67 };
+                text.mSender = 0x1D55;
+                text.mSubject = 0x1D9B;
+                text.mBody = bodies[email.GetDay() % 2];
+            }
+        } else {
+            int bodies[2] = { 0x1E68, 0x1E69 };
+            text.mSender = 0x1D55;
+            text.mSubject = 0x1D9C;
+            text.mBody = bodies[email.GetDay() % 2];
+        }
+        break;
+    }
+    }
+    return PickText(part, text);
+}
+
+// Which piece of news the email is.
+int DatabaseEmailTeamNews::GetCode(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    return reader.mEmail.GetCodeV();
+}
+
+// Looks for a player who is hurt for more than two weeks but is not on a disabled list yet.
+void DatabaseEmailDisabledListAdvice::CheckTeam(unsigned int team)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int staff = 0;
+    int level = fn_80078A38(manager, team);
+    if (cFESettings::Get()->IsOwner())
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(9), lbl_8061930C->GetLabelRowWord(0));
+    int count = manager->GetIndexedRowWordCount(team);
+    for (int i = 0; i < count; ++i) {
+        unsigned int player = fn_8007F24C(manager, team, i);
+        int injury = manager->ReadAuxiliaryIntByKey(0x1E, player);
+        if (injury) {
+            if (manager->ReadAuxiliaryIntByKey(0x16, player) <= 1)
+                return;
+            int days = manager->ReadAuxiliaryIntByKey(0x1F, player) - 1;
+            if (days > 15 && !WasPlayerEmailed(player, kEmailDisabledListAdvice)) {
+                for (int list = 0; list <= 1; ++list) {
+                    if (manager->HasIndexedRowPairFirstWord(team, list, player))
+                        return;
+                }
+                DatabasePackedCodesRow email(GetKind(), player, (short)days, 0, staff, (short)injury,
+                                             (signed char)level, 0, 0);
+                Send(&email, 0, 0, 0);
+            }
+        }
+    }
+}
+
+// In owner mode the email comes from a named member of the staff.
+void DatabaseEmailDisabledListAdvice::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                                    int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff)
+            AddStaffName(lbl_8061977C, staff, 4, text);
+    }
+}
+
+// Always has the same text.
+int DatabaseEmailDisabledListAdvice::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    text.mSender = 0x5BCF;
+    text.mSubject = 0x1D69;
+    text.mBody = 0x1E20;
+    return PickText(part, text);
+}
+
+// The button works only while the player still has that injury.
+int DatabaseEmailDisabledListAdvice::CheckAction(const DatabaseCompactRow& email) const
+{
+    int result = DatabaseEmailKind::CheckAction(email);
+    if (result != 1)
+        return result;
+    DatabaseEmailReader reader(email);
+    return CheckInjury(reader.GetPlayer(), reader.mEmail.GetInjury());
+}
+
+// Sent for injuries of more than five days, and only for good players of other organizations. The
+// email also carries whether the player is out for the rest of the season, or of spring training.
+void DatabaseEmailInjuryNews::SendInjury(unsigned int player, unsigned int team, int injury, int days)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (mBlocked)
+        return;
+    int level = fn_80078A38(manager, team);
+    unsigned int staff = 0;
+    if (cFESettings::Get()->IsOwner())
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(level == 0 ? 6 : 7),
+                                                        lbl_8061930C->GetLabelRowWord(0));
+    if (days > 5) {
+        int code = 0;
+        if (injury != 0x31) {
+            int day = cSeason::Get()->GetCurrentDay();
+            if (days >= fn_8056B7D0(cSeason::Get()->mCalendar) - day) {
+                code = 1;
+                if (cSeason::Get()->IsSpringTraining())
+                    code = 2;
+            }
+        }
+        unsigned int row = manager->GetLabelRowWord(0);
+        if (team != manager->ReadPayloadIntByKey(0, row) && team != manager->ReadPayloadIntByKey(1, row)
+            && team != manager->ReadPayloadIntByKey(2, row) && team != manager->ReadPayloadIntByKey(3, row)
+            && manager->ReadAuxiliaryIntByKey(0x16, player) > 1) {
+            signed char teamRow = fn_8007A0D0(manager, team);
+            DatabasePackedCodesRow email(GetKind(), player, days, teamRow, staff, injury, (signed char)level,
+                                         code, 0);
+            Send(&email, 0, 0, 0);
+        }
+    }
+}
+
+// A major league injury is reported by a different scout.
+int DatabaseEmailInjuryNews::GetPicture(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    if (reader.mEmail.GetCodeU() == 0)
+        return 0xD;
+    return 0xE;
+}
+
+// In owner mode the email comes from a named scout.
+void DatabaseEmailInjuryNews::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                            int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff)
+            AddStaffName(lbl_8061977C, staff, 3, text);
+    }
+}
+
+// One injury has a text of its own. The others have three, by the day, and other bodies when the
+// player is out for the rest of the season.
+int DatabaseEmailInjuryNews::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    if (reader.mEmail.GetInjury() == 0x31) {
+        text.mSubject = 0x1D84;
+        text.mBody = 0x1E40;
+    } else {
+        DatabaseEmailText texts[3] = {
+            { 0x5C51, 0x1D6A, 0x1E3D },
+            { 0x5C51, 0x1D82, 0x1E3E },
+            { 0x5C51, 0x1D83, 0x1E3F },
+        };
+        text = texts[email.GetDay() % 3];
+        if (reader.mEmail.GetCodeV() == 1) {
+            switch (text.mBody) {
+            case 0x1E3D:
+                text.mBody = 0x5D04;
+                break;
+            case 0x1E3E:
+                text.mBody = 0x5D05;
+                break;
+            case 0x1E3F:
+                text.mBody = 0x5D06;
+                break;
+            }
+        } else if (reader.mEmail.GetCodeV() == 2) {
+            switch (text.mBody) {
+            case 0x1E3D:
+                text.mBody = 0x5D10;
+                break;
+            case 0x1E3E:
+                text.mBody = 0x5D11;
+                break;
+            case 0x1E3F:
+                text.mBody = 0x5D12;
+                break;
+            }
+        }
+    }
+    if (reader.mEmail.GetCodeU() == 0)
+        text.mSender = 0x5C51;
+    else
+        text.mSender = 0x5C52;
+    return PickText(part, text);
+}
+
+// The button works only while the player still has that injury.
+int DatabaseEmailInjuryNews::CheckAction(const DatabaseCompactRow& email) const
+{
+    int result = DatabaseEmailKind::CheckAction(email);
+    if (result != 1)
+        return result;
+    DatabaseEmailReader reader(email);
+    return CheckInjury(reader.GetPlayer(), reader.mEmail.GetInjury());
+}
+
+// Has nothing of its own to set up.
+DatabaseEmailMinorsReport::DatabaseEmailMinorsReport()
+{
+}
+
+// Pitchers have two texts, by the day, and hitters one.
+int DatabaseEmailMinorsReport::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    bool isPitcher = reader.mEmail.GetCodeX() != 0;
+    if (isPitcher) {
+        DatabaseEmailText texts[2] = {
+            { 0x1D5F, 0x1D6E, 0x1E41 },
+            { 0x1D5F, 0x1D85, 0x1E42 },
+        };
+        text = texts[email.GetDay() % 2];
+    } else {
+        text.mSender = 0x1D5F;
+        text.mSubject = 0x1D6F;
+        text.mBody = 0x1E43;
+    }
+    return PickText(part, text);
+}
+
+// In owner mode the email comes from a named manager.
+void DatabaseEmailMinorsReport::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                              int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff)
+            AddStaffName(lbl_8061977C, staff, 0, text);
+    }
+}
+
+// Has nothing of its own to set up.
+DatabaseEmailRosterAdvice::DatabaseEmailRosterAdvice()
+{
+}
+
+// Suggests sending down a player of the top three teams who is doing badly.
+void DatabaseEmailRosterAdvice::SendDemotion(unsigned int organization)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPickListOf<int, 40> players;
+    cPickListOf<int, 120> allPlayers;
+    int rating;
+    if (cFESettings::Get()->IsDynasty()) {
+        rating = PickWeighted(0, 1, 2, 0.6f, 0.3f, 0.1f);
+    } else {
+        unsigned int firstStaff = fn_800E4584(organization, 0, 0);
+        unsigned int secondStaff = fn_800E4584(organization, 0, 1);
+        int skill = (int)((lbl_8061930C->ReadTable0IntByKey(0x12, firstStaff)
+                           + lbl_8061930C->ReadTable0IntByKey(0x15, firstStaff)
+                           + lbl_8061930C->ReadTable0IntByKey(0x12, secondStaff)
+                           + lbl_8061930C->ReadTable0IntByKey(0x15, secondStaff))
+                          * 0.25f);
+        switch (fn_8009005C(skill, RandomFraction())) {
+        case 0:
+            rating = 4;
+            break;
+        case 1:
+            rating = 2;
+            break;
+        case 2:
+            rating = 0;
+            break;
+        case 3:
+            rating = 1;
+            break;
+        case 4:
+            rating = 3;
+            break;
+        default:
+            rating = 2;
+            break;
+        }
+    }
+    fn_80535C64(&allPlayers, organization);
+    fn_80538CD8(&players, rating, &allPlayers);
+    unsigned int player;
+    for (int i = players.GetCount() - 1; i >= 0; --i) {
+        player = players[i];
+        int position = manager->ReadAuxiliaryIntByKey(5, player);
+        int set = fn_80084014(fn_80078A38(manager, fn_80077BC4(manager, player)), 1);
+        if (((position == 0 || position == 10) && fn_80074754(manager, 0, player, set) > 9
+             && fn_800748D4(manager, 1, player, set) > 7.0f)
+            || (fn_80073C10(manager, 2, player, set, 2) < 0.25f
+                && fn_800739E0(manager, 0xB, player, set, 2) > 99))
+            continue;
+        players.RemoveAt(i);
+    }
+    if (players.GetCount() != 0) {
+        player = PickPlayer(players, kEmailRosterAdvice);
+        if (player) {
+            int level = fn_80078A38(manager, fn_80077BC4(manager, player));
+            int newLevel = level + 1;
+            DatabasePackedCodesRow email(kEmailRosterAdvice, player, 0, fn_800E4584(organization, 0, level),
+                                         (signed char)level, (signed char)newLevel, 0, 0, 0);
+            Send(&email, 0, 0, 0);
+        }
+    }
+}
+
+// Suggests calling up a player of the lower three teams who is doing well, or who is still young.
+void DatabaseEmailRosterAdvice::SendPromotion(unsigned int organization)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int rating;
+    if (cFESettings::Get()->IsDynasty()) {
+        rating = PickWeighted(2, 3, 4, 0.15f, 0.35f, 0.5f);
+    } else {
+        unsigned int staff =
+            lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(7), lbl_8061930C->GetLabelRowWord(0));
+        rating = PickBySkill((int)(lbl_8061930C->ReadTable0IntByKey(0x12, staff)
+                                   + lbl_8061930C->ReadTable0IntByKey(0x15, staff) * 0.5f));
+    }
+    cPickListOf<int, 40> players;
+    cPickListOf<int, 120> allPlayers;
+    fn_80535A1C(&allPlayers, organization);
+    fn_80538CD8(&players, rating, &allPlayers);
+    unsigned int player;
+    for (int i = players.GetCount() - 1; i >= 0; --i) {
+        player = players[i];
+        int position = manager->ReadAuxiliaryIntByKey(5, player);
+        int set = fn_80084014(fn_80078A38(manager, fn_80077BC4(manager, player)), 1);
+        PackedCalendarDate date = fn_80329FA0(manager->GetPairedRowBoundaryKey());
+        int year = date.year;
+        unsigned short birthYear = (unsigned short)manager->ReadAuxiliaryFloatByKey(3, player);
+        if (((position == 0 || position == 10) && fn_80074754(manager, 0, player, set) > 9
+             && fn_800748D4(manager, 1, player, set) < 4.0f)
+            || (fn_80073C10(manager, 2, player, set, 2) >= 0.3f
+                && fn_800739E0(manager, 0xB, player, set, 2) > 99)
+            || year - birthYear <= 25)
+            continue;
+        players.RemoveAt(i);
+    }
+    if (players.GetCount() != 0) {
+        player = PickPlayer(players, kEmailRosterAdvice);
+        if (player) {
+            int level = fn_80078A38(manager, fn_80077BC4(manager, player));
+            int newLevel = level - 1;
+            DatabasePackedCodesRow email(kEmailRosterAdvice, player, 0, fn_800E4584(organization, 0, level),
+                                         (signed char)level, (signed char)newLevel, 0, 0, 0);
+            Send(&email, 0, 0, 0);
+        }
+    }
+}
+
+// Suggests a lower team or a higher one, from the manager of the team the player is on now.
+int DatabaseEmailRosterAdvice::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    int sender = 0;
+    switch (reader.mEmail.GetCodeX()) {
+    case 1:
+    case 2:
+    case 3:
+        sender = 0x1D5F;
+        break;
+    case 0:
+        sender = 0x1D1A;
+        break;
+    }
+    if (reader.mEmail.GetCodeX() < reader.mEmail.GetCodeY()) {
+        text.mSender = sender;
+        text.mSubject = 0x1D62;
+        text.mBody = 0x1E18;
+    } else {
+        text.mSender = sender;
+        text.mSubject = 0x1D61;
+        text.mBody = 0x1E17;
+    }
+    return PickText(part, text);
+}
+
+// Gives this kind its own reason when the button cannot be used.
+int DatabaseEmailRosterAdvice::CheckAction(const DatabaseCompactRow& email) const
+{
+    int result = DatabaseEmailKind::CheckAction(email);
+    if (result == 1)
+        return 5;
+    return result;
+}
+
+// The major league manager has one picture and the other three share one.
+int DatabaseEmailRosterAdvice::GetPicture(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    switch (reader.mEmail.GetCodeX()) {
+    case 1:
+    case 2:
+    case 3:
+        return 8;
+    case 0:
+    default:
+        return 7;
+    }
+}
+
+// In owner mode the email comes from a named manager.
+void DatabaseEmailRosterAdvice::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                              int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff)
+            AddStaffName(lbl_8061977C, staff, 0, text);
+    }
+}
+
+// Sets the texts of the four questions the player can ask.
+DatabaseEmailPlayerReport::DatabaseEmailPlayerReport()
+    : mSlot0(0x1D1A, 0x1E72, 1), mSlot1(0x1D1B, 0x1E73, 1), mSlot2(0x1D1C, 0x1E74, 1), mSlot3(0x1D1D, 0x1E75, 1)
+{
+}
+
+// Forgets the players that were asked about.
+void DatabaseEmailPlayerReport::Reset()
+{
+    DatabaseEmailKind::Reset();
+    for (int i = 0; i < 4; ++i)
+        mPlayers[i] = 0;
+}
+
+// Looks through the four teams, best players first, for a healthy one with a reason to write
+// about him, and sends the first found.
+void DatabaseEmailPlayerReport::SendUnasked(unsigned int organization, int sender)
+{
+    if (mBlocked)
+        return;
+    fn_80552638(1);
+    cPickListOf<int, 40> players;
+    cPickListOf<int, 40> teamPlayers;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int reason = 3;
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        unsigned int team = manager->ReadPayloadIntByKey(fn_80083FC0(level), organization);
+        teamPlayers.Clear();
+        fn_80535650(&teamPlayers, team);
+        for (int rating = 4; rating >= 0; --rating) {
+            players.Clear();
+            fn_80538CD8(&players, rating, &teamPlayers);
+            players.First();
+            for (unsigned int i = 0; i < players.GetCount(); ++i) {
+                unsigned int player = players.Get();
+                int isListed = manager->HasIndexedRowPairFirstWord(team, 0, player);
+                isListed = (isListed != 0) | (manager->HasIndexedRowPairFirstWord(team, 1, player) != 0);
+                int injury = manager->ReadAuxiliaryIntByKey(0x1F, player);
+                if (fn_80552BE0(player, manager->ReadAuxiliaryIntByKey(0x1B, player), &reason) && !isListed
+                    && !manager->ReadAuxiliaryIntByKey(0x33, player) && !injury
+                    && !WasPlayerEmailed(player, kEmailPlayerReport)) {
+                    unsigned int staff = 0;
+                    if (sender == 0)
+                        staff = fn_800E4584(organization, 0, level);
+                    DatabasePackedCodesRow email(kEmailPlayerReport, player, team, staff, (signed char)level,
+                                                 (signed char)reason, (signed char)sender, 0, 0);
+                    Send(&email, 0, 0, 0);
+                    return;
+                }
+                players.Step();
+            }
+        }
+    }
+    fn_80552638(0);
+}
+
+// Picks the text by who writes: the manager, or one of two others.
+int DatabaseEmailPlayerReport::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    int sender = 0;
+    switch (reader.mEmail.GetCodeX()) {
+    case 1:
+    case 2:
+    case 3:
+        sender = 0x1D5F;
+        break;
+    case 0:
+        sender = 0x1D1A;
+        break;
+    }
+    switch (reader.mEmail.GetCodeU()) {
+    case 0: {
+        DatabaseEmailText texts[2] = {
+            { sender, 0x1D7F, 0x1E19 },
+            { sender, 0x1D80, 0x1E1A },
+        };
+        text = texts[email.GetDay() % 2];
+        break;
+    }
+    case 1:
+        text.mSender = 0x1D5D;
+        text.mSubject = 0x1D64;
+        text.mBody = 0x1E39;
+        break;
+    case 2: {
+        DatabaseEmailText texts[3] = {
+            { 0x1D5A, 0x1D65, 0x1E3A },
+            { 0x1D5A, 0x1D63, 0x1E3B },
+            { 0x1D5A, 0x1D66, 0x1E3C },
+        };
+        text = texts[email.GetDay() % 3];
+        break;
+    }
+    }
+    return PickText(part, text);
+}
+
+// Answers a question about a player by whether he left the organization, is listed, is hurt, or has
+// a reason to be unhappy.
+int DatabaseEmailPlayerReport::SendReply(int slot, int day)
+{
+    unsigned int player = mPlayers[slot];
+    if (!player)
+        return 0;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int answer = 1;
+    unsigned int row = manager->GetLabelRowWord(0);
+    unsigned int team = fn_80077BC4(manager, player);
+    int reason = 3;
+    if (!team || !IsPlayerInOrganization(player, row)) {
+        answer = 0;
+    } else {
+        int isListed = manager->HasIndexedRowPairFirstWord(team, 0, player);
+        isListed = (isListed != 0) | (manager->HasIndexedRowPairFirstWord(team, 1, player) != 0);
+        bool isHurt =
+            manager->ReadAuxiliaryIntByKey(0x1F, player) || manager->ReadAuxiliaryIntByKey(0x33, player);
+        int hasReason = fn_80552BE0(player, manager->ReadAuxiliaryIntByKey(0x1B, player), &reason);
+        if (isListed && hasReason) {
+            answer = 3;
+        } else if (isHurt) {
+            if (hasReason)
+                answer = 2;
+        } else if (hasReason) {
+            answer = 4;
+        }
+    }
+    int level = fn_80078A38(manager, team);
+    DatabasePackedCodesRow email(kEmailPlayerReport, player, team, fn_800E4584(row, 0, level),
+                                 (signed char)reason, (signed char)level, (signed char)slot, answer, 0);
+    Send(&email, 0, 1, slot);
+    ClearReplies();
+    return 1;
+}
+
+// Has five answers to a question about a player.
+int DatabaseEmailPlayerReport::GetReplyTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    const DatabaseEmailSlot* slot = GetSlot(reader.mEmail.GetCodeU());
+    DatabaseEmailText text = { slot->mSender, slot->mSubject, -1 };
+    switch (reader.mEmail.GetCodeV()) {
+    case 0:
+        text.mBody = 0x1E76;
+        break;
+    case 1:
+        text.mBody = 0x1E77;
+        break;
+    case 2:
+        text.mBody = 0x1E78;
+        break;
+    case 3:
+        text.mBody = 0x1E79;
+        break;
+    case 4:
+        text.mBody = 0x1E7A;
+        break;
+    }
+    return PickText(part, text);
+}
+
+// Finds the same one without changing it.
+const DatabaseEmailSlot* DatabaseEmailPlayerReport::GetSlot(int slot) const
+{
+    switch (slot) {
+    case 0:
+        return &mSlot0;
+    case 1:
+        return &mSlot1;
+    case 2:
+        return &mSlot2;
+    case 3:
+        return &mSlot3;
+    default:
+        return 0;
+    }
+}
+
+// Finds one of the four questions by number.
+DatabaseEmailSlot* DatabaseEmailPlayerReport::GetSlot(int slot)
+{
+    switch (slot) {
+    case 0:
+        return &mSlot0;
+    case 1:
+        return &mSlot1;
+    case 2:
+        return &mSlot2;
+    case 3:
+        return &mSlot3;
+    default:
+        return 0;
+    }
+}
+
+// Saves or loads the players that were asked about too.
+void DatabaseEmailPlayerReport::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseEmailKind::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mPlayers, sizeof(mPlayers));
+}
+
+// The picture depends on who writes, and for a manager on the level of the team.
+int DatabaseEmailPlayerReport::GetPicture(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    int picture = 7;
+    bool hasLevel = false;
+    int level = 0;
+    if (email.mReply) {
+        hasLevel = true;
+        level = reader.mEmail.GetCodeU();
+    } else {
+        switch (reader.mEmail.GetCodeU()) {
+        case 0:
+            hasLevel = true;
+            level = reader.mEmail.GetCodeX();
+            break;
+        case 1:
+            picture = 4;
+            break;
+        case 2:
+            picture = 2;
+            break;
+        default:
+            picture = 0;
+            break;
+        }
+    }
+    if (hasLevel) {
+        switch (level) {
+        case 1:
+        case 2:
+        case 3:
+            picture = 8;
+            break;
+        case 0:
+            picture = 7;
+            break;
+        default:
+            picture = 7;
+            break;
+        }
+    }
+    return picture;
+}
+
+// In owner mode the email comes from a named manager.
+void DatabaseEmailPlayerReport::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                              int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff)
+            AddStaffName(lbl_8061977C, staff, 0, text);
+    }
+}
+
+// Suggests trading for a young player of another organization.
+void DatabaseEmailTradeAdvice::SendPlayer(unsigned int organization)
+{
+    if (mBlocked)
+        return;
+    unsigned int staff = 0;
+    if (cFESettings::Get()->IsOwner())
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(7), lbl_8061930C->GetLabelRowWord(0));
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int player = FindPlayer(organization, staff, 0.15f, 0.35f, 0.5f);
+    int position = manager->ReadAuxiliaryIntByKey(5, player);
+    if (player) {
+        int strength = 1;
+        switch (position) {
+        case 0:
+            strength = 2;
+            break;
+        case 1:
+        case 4:
+        case 8:
+            strength = 0;
+            break;
+        case 2:
+        case 6:
+            strength = 1;
+            break;
+        case 3:
+        case 5:
+            switch (rand() % 3) {
+            case 0:
+                strength = 1;
+                break;
+            case 1:
+                strength = 0;
+                break;
+            case 2:
+                strength = 3;
+                break;
+            }
+            break;
+        case 7:
+            switch (rand() % 2) {
+            case 0:
+                strength = 0;
+                break;
+            case 1:
+                strength = 3;
+                break;
+            }
+            break;
+        }
+        PackedCalendarDate date = fn_80329FA0(manager->GetPairedRowBoundaryKey());
+        int year = date.year;
+        if (year - (unsigned short)manager->ReadAuxiliaryFloatByKey(3, player) <= 25) {
+            unsigned int team = fn_80077BC4(manager, player);
+            DatabasePackedCodesRow email(kEmailTradeAdvice, player, team, staff, strength,
+                                         (signed char)fn_80078A38(manager, team), 0, 0, 0);
+            Send(&email, 0, 0, 0);
+        }
+    }
+}
+
+// Picks a minor league player of another organization with enough innings or at bats.
+unsigned int DatabaseEmailTradeAdvice::FindPlayer(unsigned int organization, unsigned int staff,
+                                                  float firstOdds, float secondOdds, float thirdOdds) const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int filter = 0x1FC0;
+    int roll = rand() % 3;
+    if (roll == 1)
+        filter = 0x7E000;
+    else if (roll == 2)
+        filter = 0x1F80000;
+    int rating;
+    if (cFESettings::Get()->IsDynasty() || !staff)
+        rating = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
+    else
+        rating = PickBySkill(lbl_8061930C->ReadTable3IntByKey(0xE, staff));
+    cPickListOf<int, 130> teams;
+    cPickListOf<int, 40> players;
+    fn_805371C4(&teams, filter);
+    unsigned int position = teams.PickPosition();
+    unsigned int team = teams[position];
+    teams.RemoveAt(position);
+    unsigned int teamOrganization = fn_80075948(manager, team);
+    int isFound = 0;
+    do {
+        fn_80538BF8(&players, rating, team);
+        if (players.GetCount() == 0 || teamOrganization == organization) {
+            position = teams.PickPosition();
+            team = teams[position];
+            teamOrganization = fn_80075948(manager, team);
+            teams.RemoveAt(position);
+        } else {
+            isFound = 1;
+        }
+    } while (!isFound && teams.GetCount() != 0);
+    if (!isFound)
+        return 0;
+    int set = fn_80084014(fn_80078A38(manager, team), 1);
+    unsigned int player;
+    isFound = 0;
+    do {
+        position = players.PickPosition();
+        player = players[position];
+        players.RemoveAt(position);
+        int fieldPosition = manager->ReadAuxiliaryIntByKey(5, player);
+        if (fieldPosition != 10 && !WasPlayerEmailed(player, kEmailTradeAdvice)) {
+            if (fieldPosition == 0) {
+                float innings = fn_80074754(manager, 1, player, set);
+                if (innings >= 10.0f)
+                    isFound = 1;
+            } else if (fn_800739E0(manager, 0xB, player, set, 2) > 29) {
+                isFound = 1;
+            }
+        }
+    } while (!isFound && players.GetCount() != 0);
+    if (isFound)
+        return player;
+    return 0;
+}
+
+// In owner mode the email comes from a named scout.
+void DatabaseEmailTradeAdvice::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                             int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff)
+            AddStaffName(lbl_8061977C, staff, 3, text);
+    }
+}
+
+// Has two texts, by the day.
+int DatabaseEmailTradeAdvice::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailText texts[2] = {
+        { 0x5C52, 0x1D60, 0x1E15 },
+        { 0x5C52, 0x1D79, 0x1E16 },
+    };
+    text = texts[email.GetDay() % 2];
+    return PickText(part, text);
+}
+
+// Gives this kind its own reason when the button cannot be used.
+int DatabaseEmailTradeAdvice::CheckAction(const DatabaseCompactRow& email) const
+{
+    int result = DatabaseEmailKind::CheckAction(email);
+    if (result == 1)
+        return 3;
+    return result;
+}
+
+// Suggests giving a pitcher, or a hitter, of the lower teams a better place.
+void DatabaseEmailLineupAdvice::SendPlayer(unsigned int organization, int isPitcher)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int player = FindPlayer(organization, isPitcher, 0.15f, 0.35f, 0.5f);
+    if (!player)
+        return;
+    int level = fn_80078A38(manager, fn_80077BC4(manager, player));
+    int role = GetPitcherRole(player);
+    int set = fn_80084014(level, 1);
+    if (isPitcher) {
+        float earnedRuns = fn_800748D4(manager, 1, player, set);
+        short earnedRunCode = (short)(earnedRuns * 1000.0f);
+        float innings = fn_80074754(manager, 1, player, set) + fn_80074754(manager, 2, player, set) * 0.1f;
+        short inningCode = (short)(innings * 10.0f);
+        DatabasePackedCodesRow email(kEmailLineupAdvice, player, earnedRunCode, inningCode,
+                                     fn_800E4584(organization, role == 1 ? 2 : 0, level), (signed char)role,
+                                     (signed char)level, 0, 0, 0);
+        Send(&email, 0, 0, 0);
+    } else {
+        float average = fn_80073C10(manager, 2, player, set, 2);
+        short averageCode = (short)(average * 1000.0f);
+        short atBats = fn_800739E0(manager, 0xB, player, set, 2);
+        DatabasePackedCodesRow email(kEmailLineupAdvice, player, averageCode, atBats,
+                                     fn_800E4584(organization, 0, level), 0, (signed char)level, 0, 0, 0);
+        Send(&email, 0, 0, 0);
+    }
+}
+
+// Picks a pitcher, or a hitter, of the lower three teams who is doing well enough by now.
+unsigned int DatabaseEmailLineupAdvice::FindPlayer(unsigned int organization, int isPitcher, float firstOdds,
+                                                   float secondOdds, float thirdOdds) const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int rating;
+    if (!isPitcher || cFESettings::Get()->IsDynasty()) {
+        rating = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
+    } else {
+        unsigned int staff =
+            lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(5), lbl_8061930C->GetLabelRowWord(0));
+        if (!staff)
+            rating = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
+        else
+            rating = PickBySkill((lbl_8061930C->ReadTable2IntByKey(0xD, staff)
+                                  + lbl_8061930C->ReadTable2IntByKey(0xE, staff)
+                                  + lbl_8061930C->ReadTable2IntByKey(0xF, staff))
+                                 / 3);
+    }
+    cPickListOf<int, 40> players;
+    cPickListOf<int, 120> allPlayers;
+    fn_80535A1C(&allPlayers, organization);
+    fn_80538CD8(&players, rating, &allPlayers);
+    int count = players.GetCount();
+    PackedCalendarDate date = fn_80329FA0(cSeason::Get()->GetCurrentDay());
+    int months = date.month - 3;
+    int innings = months * 20;
+    int atBats = months * 50 + 10;
+    for (int i = count - 1; i >= 0; --i) {
+        unsigned int player = players[i];
+        int position = manager->ReadAuxiliaryIntByKey(5, player);
+        int set = fn_80084014(fn_80078A38(manager, fn_80077BC4(manager, player)), 1);
+        if ((isPitcher && (position == 0 || position == 10) && fn_80074754(manager, 1, player, set) >= innings
+             && fn_800748D4(manager, 1, player, set) <= 3.5f)
+            || (!isPitcher && fn_80073C10(manager, 2, player, set, 2) >= 0.29f
+                && fn_80073C10(manager, 1, player, set, 2) >= atBats))
+            continue;
+        players.RemoveAt(i);
+    }
+    return PickPlayer(players, kEmailLineupAdvice);
+}
+
+// A starting pitcher gets the picture of the pitching coach, who is another one in the minors.
+int DatabaseEmailLineupAdvice::GetPicture(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    int codeY = reader.mEmail.GetCodeY();
+    int codeX = reader.mEmail.GetCodeX();
+    bool isPitcher = codeX != 0;
+    int picture = 8;
+    if (isPitcher && codeX == 1)
+        picture = codeY == 0 ? 0xB : 0xC;
+    return picture;
+}
+
+// In owner mode the email comes from a named member of the staff.
+void DatabaseEmailLineupAdvice::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                              int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff) {
+            DatabaseLocaleResources* resources = lbl_8061977C;
+            int role = 3;
+            switch (reader.mEmail.GetCodeX()) {
+            case 0:
+                break;
+            case 1:
+                role = 2;
+                break;
+            }
+            AddStaffName(resources, staff, role, text);
+        }
+    }
+}
+
+// A starting pitcher, another pitcher and a hitter have texts of their own. The pitching coach's
+// name depends on the level of the team.
+int DatabaseEmailLineupAdvice::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    int sender = 0;
+    switch (reader.mEmail.GetCodeY()) {
+    case 1:
+    case 2:
+    case 3:
+        sender = 0x5C4D;
+        break;
+    case 0:
+        sender = 0x5C4F;
+        break;
+    }
+    bool isPitcher = reader.mEmail.GetCodeX() != 0;
+    if (isPitcher) {
+        if (reader.mEmail.GetCodeX() == 1) {
+            DatabaseEmailText texts[2] = {
+                { sender, 0x1D7C, 0x1E34 },
+                { sender, 0x1D7D, 0x1E35 },
+            };
+            text = texts[email.GetDay() % 2];
+        } else {
+            text.mSender = 0x1D5F;
+            text.mSubject = 0x1D7E;
+            text.mBody = 0x1E36;
+        }
+    } else {
+        DatabaseEmailText texts[2] = {
+            { 0x1D5F, 0x1D7A, 0x1E37 },
+            { 0x1D5F, 0x1D7B, 0x1E38 },
+        };
+        text = texts[email.GetDay() % 2];
+    }
+    return PickText(part, text);
+}
+
+// Sets the texts of the four questions, one for each team of the organization.
+DatabaseEmailScoutingReport::DatabaseEmailScoutingReport()
+    : mSlot0(0x5C51, 0x1E6E, 0), mSlot1(0x5C52, 0x1E6F, 0), mSlot2(0x5C52, 0x1E70, 0), mSlot3(0x5C52, 0x1E71, 0)
+{
+}
+
+// Which of the seven reports this is.
+int DatabaseEmailScoutingReport::GetReport(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    int report = reader.mEmail.GetCodeU();
+    if (report >= 1 && report <= 7)
+        return report;
+    return 1;
+}
+
+// Before a series with a new opponent, sends one report on it. Tries up to seven kinds of report
+// at random, and falls back on the ratings.
+void DatabaseEmailScoutingReport::SendGameReport(int day, unsigned int team, int level)
+{
+    if (level != 0 || fn_800A2EB4(cSeason::Get()) || mBlocked)
+        return;
+    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+    if (fn_8056B628(calendar, day, team) != 1)
+        return;
+    int game = fn_8056B658(calendar, day, team);
+    unsigned int opponent = fn_8056A5F4(calendar, 0, game, team);
+    int last = fn_8056A2F8(calendar, game, 1, 0, 0, team, 0, 2, level, 0x1A);
+    if (last != -1) {
+        unsigned int lastOpponent = fn_8056A5F4(calendar, 0, last, team);
+        if (opponent == lastOpponent || lastOpponent == team)
+            return;
+        int isSent = 0;
+        int tries = 0;
+        do {
+            int roll = rand() % 7;
+            switch (roll) {
+            case 0:
+                isSent = SendStrengthReport(opponent);
+                break;
+            case 1:
+                isSent = SendStandingReport(opponent, level, day);
+                break;
+            case 2:
+                isSent = SendHitterReport(game, team, level, day);
+                break;
+            case 3:
+                isSent = SendStarterReport(game, opponent);
+                break;
+            case 4:
+                isSent = SendPitchingReport(opponent, level, day);
+                break;
+            case 5:
+                isSent = SendBattingReport(opponent, level, day);
+                break;
+            case 6:
+                isSent = SendRatingReport(opponent, 0, 0);
+                break;
+            }
+            ++tries;
+            if (isSent)
+                return;
+        } while (tries <= 6);
+        SendRatingReport(opponent, 0, 0);
+    } else {
+        SendRatingReport(opponent, 0, 0);
+    }
+}
+
+// Picks the text by the kind of report, then by what it found.
+int DatabaseEmailScoutingReport::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    int report = GetReport(email);
+    DatabaseEmailReader reader(email);
+    switch (report) {
+    case 1:
+        text.mSender = 0x5C51;
+        text.mSubject = 0x1D70;
+        text.mBody = reader.mEmail.GetCodeX() <= 3 ? 0x1E27 : 0x1E28;
+        break;
+    case 2:
+        text.mSender = 0x5C51;
+        text.mSubject = 0x1D70;
+        text.mBody = 0x1E48;
+        break;
+    case 3: {
+        text.mSender = 0x5C51;
+        bool isPitcher = reader.mEmail.GetCodeX() != 0;
+        if (isPitcher) {
+            text.mSubject = 0x1D89;
+            text.mBody = 0x1E49;
+        } else {
+            text.mSubject = 0x1D8A;
+            text.mBody = 0x1E4A;
+        }
+        break;
+    }
+    case 4:
+        text.mSender = 0x5C51;
+        text.mSubject = 0x1D8B;
+        text.mBody = 0x1E4B;
+        break;
+    case 5:
+        text.mSender = reader.mEmail.GetCodeV() == 0 ? 0x5C4F : 0x5C4D;
+        text.mSubject = 0x1D8C;
+        text.mBody = 0x1E4C;
+        break;
+    case 6:
+        text.mSender = reader.mEmail.GetCodeV() == 0 ? 0x5C50 : 0x5C4E;
+        text.mSubject = 0x1D8D;
+        text.mBody = 0x1E4D;
+        break;
+    case 7: {
+        text.mSender = 0x5C51;
+        text.mSubject = 0x1D8E;
+        int result = reader.mEmail.GetCodeY();
+        if (result >= 0 && result <= 2)
+            text.mBody = 0x1E4F;
+        else if (result >= 3 && result <= 5)
+            text.mBody = 0x1E4E;
+        else if (result >= 6 && result <= 8)
+            text.mBody = 0x1E50;
+        else
+            text.mBody = 0x1E51;
+        break;
+    }
+    }
+    return PickText(part, text);
+}
+
+// The pitching and batting reports show their coach, the others a scout.
+int DatabaseEmailScoutingReport::GetPicture(const DatabaseCompactRow& email) const
+{
+    int report = GetReport(email);
+    DatabaseEmailReader reader(email);
+    switch (report) {
+    case 5:
+        if (reader.mEmail.GetCodeV() == 0)
+            return 0xB;
+        return 0xC;
+    case 6:
+        if (reader.mEmail.GetCodeV() == 0)
+            return 9;
+        return 0xA;
+    case 1:
+    case 7:
+        return 0xD;
+    }
+    return 0xD;
+}
+
+// In owner mode the email comes from a named coach or scout.
+void DatabaseEmailScoutingReport::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                                int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        int report = GetReport(email);
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff) {
+            DatabaseLocaleResources* resources = lbl_8061977C;
+            int role = 3;
+            if (report == 5)
+                role = 2;
+            else if (report == 6)
+                role = 1;
+            AddStaffName(resources, staff, role, text);
+        }
+    }
+}
+
+// Only the third report is about a player.
+unsigned int DatabaseEmailScoutingReport::GetPlayer(const DatabaseCompactRow& email) const
+{
+    if (GetReport(email) != 3)
+        return 0;
+    return DatabaseEmailKind::GetPlayer(email);
+}
+
+// Answers with a report on the next opponent of the team that was asked about.
+int DatabaseEmailScoutingReport::SendReply(int slot, int day)
+{
+    unsigned int opponent = GetOpponent(slot, day);
+    if (!opponent)
+        return 0;
+    return SendRatingReport(opponent, 1, slot);
+}
+
+// The team that one of the player's four teams meets on a day, or 0 when it has no game.
+unsigned int DatabaseEmailScoutingReport::GetOpponent(int level, int day) const
+{
+    unsigned int row = lbl_8061930C->GetLabelRowWord(0);
+    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+    int field = fn_80083FC0(level);
+    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(field, row);
+    if (fn_8056B628(calendar, day, team) != 1)
+        return 0;
+    return fn_8056A5F4(calendar, level, fn_8056B658(calendar, day, team), team);
+}
+
+// Heads the report with the question it answers.
+int DatabaseEmailScoutingReport::GetReplyTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    const DatabaseEmailSlot* slot = GetSlot(reader.mEmail.GetCodeV());
+    DatabaseEmailText text = { slot->mSender, slot->mSubject, GetTextId(2, email) };
+    return PickText(part, text);
+}
+
+// Drops an answer about a team that is no longer the next opponent.
+void DatabaseEmailScoutingReport::Update(int day)
+{
+    for (int i = 0; i < CountSlots(); ++i) {
+        DatabaseEmailSlot* slot = GetSlot(i);
+        if (slot->mReplied) {
+            unsigned int team = DatabasePackedCodesRow(slot->mEmail).GetFirstWord();
+            if (team != GetOpponent(i, day))
+                slot->ClearReply();
+        }
+    }
+    DatabaseEmailKind::Update(day);
+}
+
+// Finds the same one without changing it.
+const DatabaseEmailSlot* DatabaseEmailScoutingReport::GetSlot(int slot) const
+{
+    switch (slot) {
+    case 0:
+        return &mSlot0;
+    case 1:
+        return &mSlot1;
+    case 2:
+        return &mSlot2;
+    case 3:
+        return &mSlot3;
+    default:
+        return 0;
+    }
+}
+
+// Finds one of the four questions by number.
+DatabaseEmailSlot* DatabaseEmailScoutingReport::GetSlot(int slot)
+{
+    switch (slot) {
+    case 0:
+        return &mSlot0;
+    case 1:
+        return &mSlot1;
+    case 2:
+        return &mSlot2;
+    case 3:
+        return &mSlot3;
+    default:
+        return 0;
+    }
+}
+
+// Reports what the team is best or worst at. A good scout judges the ratings more harshly.
+int DatabaseEmailScoutingReport::SendStrengthReport(unsigned int team)
+{
+    int best = 0;
+    int worst = 0;
+    int isWeakness = 0;
+    unsigned int staff = 0;
+    int bonus = 0;
+    if (cFESettings::Get()->IsOwner()) {
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
+        if (staff)
+            bonus = (fn_8009005C(lbl_8061930C->ReadTable3IntByKey(0xE, staff), RandomFraction()) - 2) * -5;
+        else
+            bonus = 0;
+    }
+    int worstCode = PickWorstRating(team, bonus, &worst);
+    int bestCode = PickBestRating(team, bonus, &best);
+    if (worst > 9 && best <= 20) {
+        if (rand() % 2)
+            isWeakness = 1;
+    } else if (worst <= 10) {
+        isWeakness = 1;
+    } else if (best <= 19) {
+        return 0;
+    } else {
+        isWeakness = 0;
+    }
+    int code = bestCode;
+    if (isWeakness)
+        code = worstCode;
+    DatabasePackedCodesRow email(kEmailScoutingReport, team, 0, staff, (signed char)code, 0, 1, 0, 0);
+    Send(&email, 0, 0, 0);
+    return 1;
+}
+
+// Reports the wins of the team and how far it is behind. Not sent before May.
+int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level, int day)
+{
+    PackedCalendarDate date = fn_80329FA0(day);
+    if (date.month - 1 <= 3)
+        return 0;
+    unsigned int staff = 0;
+    if (cFESettings::Get()->IsOwner())
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
+    if (!fn_800A2E90(cSeason::Get()))
+        return 0;
+    int division = lbl_8061930C->ReadLookupIntByKey(1, team);
+    DatabaseStandingList* standings = fn_800A3AB0(cSeason::Get())->GetDivision(division);
+    DatabaseStanding standing;
+    unsigned int i;
+    for (i = 0; i < standings->mCount; ++i) {
+        standing = standings->GetEntry(i);
+        if (team == standing.mTeam)
+            break;
+    }
+    if (i >= standings->mCount)
+        return 0;
+    float gamesBehind = standing.mGamesBehind;
+    int wins = (int)lbl_8061930C->ReadLookupPairFloatByKey(0, team, 1);
+    int streak = fn_80076A24(lbl_8061930C, team);
+    DatabasePackedCodesRow email(kEmailScoutingReport, team, (short)(gamesBehind * 10.0f), (short)streak, staff,
+                                 (short)wins, 2, 0, 0);
+    Send(&email, 0, 0, 0);
+    return 1;
+}
+
+// Reports the best average in the opponent's lineup. If nobody bats over .300, reports the
+// starting pitcher instead.
+int DatabaseEmailScoutingReport::SendHitterReport(int game, unsigned int team, int level, int day)
+{
+    PackedCalendarDate date = fn_80329FA0(day);
+    if (date.month - 1 <= 3)
+        return 0;
+    unsigned int staff = 0;
+    if (cFESettings::Get()->IsOwner())
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int set = fn_80084014(level, 1);
+    unsigned int away = manager->GetPairedRowTag(game, 0, level);
+    unsigned int home = manager->GetPairedRowTag(game, 1, level);
+    int homeLineup;
+    int awayLineup;
+    fn_80078E10(manager, home, away, fn_8007FE04(manager)->mUnk2C, &homeLineup, &awayLineup);
+    int lineup = homeLineup;
+    unsigned int opponent = home;
+    if (opponent == team) {
+        lineup = awayLineup;
+        opponent = away;
+    }
+    unsigned int starter = manager->GetIndexedRowCurrentWord(opponent);
+    unsigned int best = 0;
+    float average = 0.0f;
+    float bestAverage = 0.0f;
+    int count = manager->GetIndexedRowSectionMappingCapacity(opponent, lineup);
+    for (int i = 0; i < count; ++i) {
+        unsigned int player = fn_8007DF5C(manager, opponent, lineup, i);
+        average = fn_80073C10(manager, 2, player, set, 2);
+        if (average > bestAverage) {
+            bestAverage = average;
+            best = player;
+        }
+    }
+    if (bestAverage <= 0.3f) {
+        float earnedRuns = fn_800748D4(manager, 1, starter, set);
+        float innings = fn_80074754(manager, 1, starter, set) + fn_80074754(manager, 2, starter, set) * 0.1f;
+        DatabasePackedCodesRow email(kEmailScoutingReport, starter, (short)(earnedRuns * 1000.0f),
+                                     (short)(innings * 10.0f), staff, 1,
+                                     (signed char)fn_8007A0D0(manager, opponent), 3, 0, 0);
+        Send(&email, 0, 0, 0);
+        return 1;
+    }
+    DatabasePackedCodesRow email(kEmailScoutingReport, best, (short)(bestAverage * 1000.0f), 0, staff, 0,
+                                 (signed char)fn_8007A0D0(manager, opponent), 3, 0, 0);
+    Send(&email, 0, 0, 0);
+    return 1;
+}
+
+// Reports who pitches in the game and who is next in the rotation.
+int DatabaseEmailScoutingReport::SendStarterReport(int game, unsigned int team)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int staff = 0;
+    unsigned int starter = manager->GetIndexedRowCurrentWord(team);
+    if (cFESettings::Get()->IsOwner())
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
+    unsigned int next = 0;
+    for (int i = 0; i <= 4; ++i) {
+        if (starter == manager->GetIndexedRowSequenceWord(team, i)) {
+            next = manager->GetIndexedRowSequenceWord(team, (i + 1) % 5);
+            break;
+        }
+    }
+    if (next == 0)
+        return 0;
+    DatabasePackedCodesRow email(kEmailScoutingReport, starter, next, staff, 0,
+                                 (signed char)fn_8007A0D0(manager, team), 4, 0, 0);
+    Send(&email, 0, 0, 0);
+    return 1;
+}
+
+// Reports the earned run average of the team's pitchers.
+int DatabaseEmailScoutingReport::SendPitchingReport(unsigned int team, int level, int day)
+{
+    PackedCalendarDate date = fn_80329FA0(day);
+    if (date.month - 1 <= 3)
+        return 0;
+    unsigned int staff = 0;
+    if (cFESettings::Get()->IsOwner()) {
+        if (level == 0)
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(4), lbl_8061930C->GetLabelRowWord(0));
+        else
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(5), lbl_8061930C->GetLabelRowWord(0));
+    }
+    int set = fn_80084014(level, 1);
+    float average = fn_80077A18(lbl_8061930C, team, set);
+    int grade = 1;
+    if (average > 4.5f)
+        grade = 0;
+    else if (average < 4.5f && average > 4.0f)
+        grade = 2;
+    else if (average <= 0.0f)
+        return 0;
+    DatabasePackedCodesRow email(kEmailScoutingReport, team, (short)(average * 1000.0f), 0, staff, 0,
+                                 (signed char)grade, 5, (signed char)level, 0);
+    Send(&email, 0, 0, 0);
+    return 1;
+}
+
+// Reports three totals of the team at bat.
+int DatabaseEmailScoutingReport::SendBattingReport(unsigned int team, int level, int day)
+{
+    PackedCalendarDate date = fn_80329FA0(day);
+    if (date.month - 1 <= 3)
+        return 0;
+    unsigned int staff = 0;
+    if (cFESettings::Get()->IsOwner()) {
+        if (level == 0)
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(2), lbl_8061930C->GetLabelRowWord(0));
+        else
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(3), lbl_8061930C->GetLabelRowWord(0));
+    }
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int set = fn_80084014(level, 1);
+    int first = fn_80076A24(manager, team);
+    int second = fn_80077238(manager, team, set);
+    int third = fn_80077320(manager, team, set);
+    DatabasePackedCodesRow email(kEmailScoutingReport, team, (short)second, (short)first, staff, (short)third,
+                                 6, (signed char)level, 0);
+    Send(&email, 0, 0, 0);
+    return 1;
+}
+
+// Reports one of the four ratings of the team, as poor, fair or good.
+int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply, int slot)
+{
+    int result = 0;
+    int level = fn_80078A38(lbl_8061930C, team);
+    int grade = 0;
+    unsigned int staff = 0;
+    DatabaseTeamRatings ratings;
+    fn_8055AC44(&ratings, level);
+    int bonus = 0;
+    if (cFESettings::Get()->IsOwner()) {
+        if (level == 0)
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
+        else
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(7), lbl_8061930C->GetLabelRowWord(0));
+        if (staff)
+            bonus = (fn_8009005C(lbl_8061930C->ReadTable3IntByKey(0xE, staff), RandomFraction()) - 2) * -5;
+        else
+            bonus = 0;
+    }
+    switch (rand() % 4) {
+    case 0: {
+        int rating = fn_8055AE1C(&ratings, team) + bonus;
+        if (rating <= 10) {
+            grade = 0;
+            result = 0;
+        } else if (rating > 20) {
+            grade = 2;
+            result = 2;
+        } else {
+            grade = 1;
+            result = 1;
+        }
+        break;
+    }
+    case 1: {
+        int rating = fn_8055ADD4(&ratings, team) + bonus;
+        if (rating <= 10) {
+            grade = 0;
+            result = 3;
+        } else if (rating > 20) {
+            grade = 2;
+            result = 5;
+        } else {
+            grade = 1;
+            result = 4;
+        }
+        break;
+    }
+    case 2: {
+        int rating = fn_8055AEB4(&ratings, team) + bonus;
+        if (rating <= 10) {
+            grade = 0;
+            result = 6;
+        } else if (rating > 20) {
+            grade = 2;
+            result = 8;
+        } else {
+            grade = 1;
+            result = 7;
+        }
+        break;
+    }
+    case 3: {
+        int rating = fn_8055AE68(&ratings, team) + bonus;
+        if (rating <= 10) {
+            grade = 0;
+            result = 9;
+        } else if (rating > 20) {
+            grade = 2;
+            result = 11;
+        } else {
+            grade = 1;
+            result = 10;
+        }
+        break;
+    }
+    }
+    DatabasePackedCodesRow email(kEmailScoutingReport, team, 0, staff, (signed char)grade, (signed char)result,
+                                 7, (signed char)slot, 0);
+    Send(&email, 0, isReply, slot);
+    return 1;
+}
+
+// Returns the text number of the highest of the team's four ratings.
+int DatabaseEmailScoutingReport::PickBestRating(unsigned int team, int bonus, int* rating) const
+{
+    int report = 5;
+    DatabaseTeamRatings ratings;
+    fn_8055AC44(&ratings, fn_80078A38(lbl_8061930C, team));
+    *rating = fn_8055ADD4(&ratings, team) + bonus;
+    int value = fn_8055AE1C(&ratings, team) + bonus;
+    if (value > *rating) {
+        *rating = value;
+        report = 4;
+    }
+    value = fn_8055AE68(&ratings, team) + bonus;
+    if (value > *rating) {
+        *rating = value;
+        report = 6;
+    }
+    value = fn_8055AEB4(&ratings, team) + bonus;
+    if (value > *rating) {
+        *rating = value;
+        report = 7;
+    }
+    return report;
+}
+
+// Returns the text number of the lowest of the team's four ratings.
+int DatabaseEmailScoutingReport::PickWorstRating(unsigned int team, int bonus, int* rating) const
+{
+    int report = 1;
+    DatabaseTeamRatings ratings;
+    fn_8055AC44(&ratings, fn_80078A38(lbl_8061930C, team));
+    *rating = fn_8055ADD4(&ratings, team) + bonus;
+    int value = fn_8055AE1C(&ratings, team) + bonus;
+    if (value < *rating) {
+        *rating = value;
+        report = 0;
+    }
+    value = fn_8055AE68(&ratings, team) + bonus;
+    if (value < *rating) {
+        *rating = value;
+        report = 3;
+    }
+    value = fn_8055AEB4(&ratings, team) + bonus;
+    if (value < *rating) {
+        *rating = value;
+        report = 2;
+    }
+    return report;
+}
+
+// Has nothing of its own to set up.
+DatabaseEmailFanMail::DatabaseEmailFanMail()
+{
+}
+
+// Sends one of eight letters at random.
+void DatabaseEmailFanMail::SendLetter()
+{
+    if (mBlocked)
+        return;
+    int letter = rand() % 8;
+    DatabasePackedCodesRow email(GetKind(), 0, 0, 0, 0, (signed char)letter, 0, 0, 0);
+    Send(&email, 0, 0, 0);
+}
+
+// Sends the letter that names the major league team, after it has won the championship.
+void DatabaseEmailFanMail::SendTeamLetter()
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
+    DatabasePackedCodesRow email(GetKind(), team, 0, 0, (signed char)1, 0, 0, 0, 0);
+    Send(&email, 0, 0, 0);
+}
+
+// A letter has one of eight texts. The one that names the team is put together by the day.
+int DatabaseEmailFanMail::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    switch (GetCode(email)) {
+    case 0: {
+        DatabaseEmailText texts[8] = {
+            { 0x1D39, 0x1D8F, 0x1E52 },
+            { 0x1D3A, 0x1D90, 0x1E53 },
+            { 0x1D3B, 0x1D91, 0x1E54 },
+            { 0x1D3C, 0x1D92, 0x1E55 },
+            { 0x1D3D, 0x1D93, 0x1E56 },
+            { 0x4FA1, 0x4FA4, 0x4FA7 },
+            { 0x4FA2, 0x4FA5, 0x4FA8 },
+            { 0x4FA3, 0x4FA6, 0x4FA9 },
+        };
+        text = texts[reader.mEmail.GetCodeY()];
+        break;
+    }
+    case 1: {
+        int senders[2] = { 0x1D37, 0x1D38 };
+        int subjects[3] = { 0x1D96, 0x1D98, 0x1D99 };
+        int bodies[5] = { 0x1E5C, 0x1E5D, 0x1E5E, 0x1E5F, 0x1E60 };
+        text.mSender = senders[email.GetDay() % 2];
+        text.mSubject = subjects[email.GetDay() % 3];
+        text.mBody = bodies[email.GetDay() % 5];
+        break;
+    }
+    }
+    return PickText(part, text);
+}
+
+// Whether the letter names the team.
+int DatabaseEmailFanMail::GetCode(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    return reader.mEmail.GetCodeX();
+}
+
+// The kind resets itself while it is built.
+DatabaseEmailLeaderNews::DatabaseEmailLeaderNews()
+{
+}
+
+// Forgets the totals that were sent.
+void DatabaseEmailLeaderNews::Reset()
+{
+    DatabaseEmailKind::Reset();
+    memset(mBest, 0, sizeof(mBest));
+}
+
+// After a major league game, checks the season totals of everyone who added to one.
+void DatabaseEmailLeaderNews::SendGame(cSceneTeam* team)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int teamRow = team->mTeam;
+    int level = fn_80078A38(manager, teamRow);
+    if (level != 0 || mBlocked)
+        return;
+    int count = manager->CountPairedRows(0);
+    int games = 0;
+    int i;
+    for (i = 0; i < count; ++i) {
+        unsigned int away = manager->GetPairedRowTag(i, 0, level);
+        unsigned int home = manager->GetPairedRowTag(i, 1, level);
+        if (teamRow == away || teamRow == home)
+            ++games;
+    }
+    int players = team->mRosterCount;
+    for (i = 0; i < players; ++i) {
+        unsigned char index = i;
+        unsigned int player = team->mPlayers[index].mPlayer;
+        if (fn_80097EA4(team, 0, index, 2, 0))
+            SendTotal(0, player, team, fn_800739E0(manager, 0, player, 1, 2), games);
+        if (fn_80097EA4(team, 1, index, 2, 0))
+            SendTotal(1, player, team, fn_800739E0(manager, 1, player, 1, 2), games);
+        if (fn_80097620(team, 1, index, 0))
+            SendTotal(2, player, team, fn_80073710(manager, 1, player, 1), games);
+        int total = (int)fn_80097F68(team, 0, index, 2, 0);
+        if (total) {
+            total = (int)fn_80073C10(manager, 0, player, 1, 2);
+            SendTotal(3, player, team, total, games);
+        }
+        if (fn_80097EA4(team, 3, index, 2, 0))
+            SendTotal(4, player, team, fn_800739E0(manager, 3, player, 1, 2), games);
+        if (fn_80097EA4(team, 4, index, 2, 0))
+            SendTotal(5, player, team, fn_800739E0(manager, 4, player, 1, 2), games);
+        if (fn_80097A9C(team, 2, index, 2, 0))
+            SendTotal(6, player, team, fn_80075094(manager, 2, player, 1, 2), games);
+        if (fn_8009764C(team, 3, index, 0))
+            SendTotal(7, player, team, fn_80074754(manager, 3, player, 1), games);
+        if (fn_8009764C(team, 7, index, 0))
+            SendTotal(8, player, team, fn_80074754(manager, 7, player, 1), games);
+    }
+}
+
+// A total is sent each time it passes another step. From mFrom on the steps are smaller.
+struct DatabaseLeaderSteps {
+    unsigned short mStep;
+    unsigned short mFrom;
+    unsigned short mLateStep;
+};
+
+// One row for each kind of total.
+const DatabaseLeaderSteps kLeaderSteps[9] = {
+    { 10, 60, 1 },  { 50, 150, 10 },  { 30, 60, 5 },  { 100, 200, 10 }, { 25, 50, 5 },
+    { 10, 15, 1 },  { 100, 250, 10 }, { 10, 20, 1 },  { 30, 40, 5 },
+};
+
+// Sends a total that has reached a round number, along with what it is on pace for.
+int DatabaseEmailLeaderNews::SendTotal(int category, unsigned int player, cSceneTeam* team, int total,
+                                       int games)
+{
+    if (fn_80078A38(lbl_8061930C, team->mTeam) == 0 && total > mBest[category]) {
+        unsigned int staff = 0;
+        if (cFESettings::Get()->IsOwner())
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
+        mBest[category] = total;
+        unsigned short count = total;
+        bool isLate = count >= kLeaderSteps[category].mFrom && count % kLeaderSteps[category].mLateStep == 0;
+        bool isRound = isLate || count % kLeaderSteps[category].mStep == 0;
+        if (isRound) {
+            Projection projection = GetProjection(category);
+            int projected = (this->*projection)(player, total, team, games);
+            if (projected > total) {
+                DatabasePackedCodesRow email(kEmailLeaderNews, player, category, total, staff, (short)projected,
+                                             0, 0, 0);
+                return Send(&email, 0, 0, 0);
+            }
+        }
+    }
+    return 0;
+}
+
+// Hitters are projected by at bats, strikeouts by innings, and wins and saves by games.
+DatabaseEmailLeaderNews::Projection DatabaseEmailLeaderNews::GetProjection(int category) const
+{
+    switch (category) {
+    case 0:
+        return &DatabaseEmailLeaderNews::ProjectBatting;
+    case 1:
+        return &DatabaseEmailLeaderNews::ProjectBatting;
+    case 2:
+        return &DatabaseEmailLeaderNews::ProjectBatting;
+    case 3:
+        return &DatabaseEmailLeaderNews::ProjectBatting;
+    case 4:
+        return &DatabaseEmailLeaderNews::ProjectBatting;
+    case 5:
+        return &DatabaseEmailLeaderNews::ProjectBatting;
+    case 6:
+        return &DatabaseEmailLeaderNews::ProjectPitching;
+    case 7:
+        return &DatabaseEmailLeaderNews::ProjectWins;
+    case 8:
+        return &DatabaseEmailLeaderNews::ProjectWins;
+    default:
+        return 0;
+    }
+}
+
+// Projects a hitter's total from his at bats, the current game included.
+int DatabaseEmailLeaderNews::ProjectBatting(unsigned int player, int total, cSceneTeam* team, int games) const
+{
+    unsigned int teamRow = team->mTeam;
+    int index = fn_800968C0(team, player, 1);
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int current = fn_800739E0(manager, 0xB, player, 1, 2);
+    current += fn_80097EA4(team, 0xB, index, 2, 0);
+    int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
+    if (played > 0) {
+        float projected = current * ((float)games / played);
+        float result = total * projected / current;
+        return (int)result;
+    }
+    return 0;
+}
+
+// Projects a pitcher's total from his innings, the current game included.
+int DatabaseEmailLeaderNews::ProjectPitching(unsigned int player, int total, cSceneTeam* team, int games) const
+{
+    unsigned int teamRow = team->mTeam;
+    int index = fn_800968C0(team, player, 1);
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int current = fn_80074754(manager, 1, player, 1);
+    current += fn_8009764C(team, 1, index, 0);
+    int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
+    if (played > 0) {
+        float projected = current * ((float)games / played);
+        float result = total * projected / current;
+        return (int)result;
+    }
+    return 0;
+}
+
+// Projects a total from the games the pitcher was in.
+int DatabaseEmailLeaderNews::ProjectWins(unsigned int player, int total, cSceneTeam* team, int games) const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int teamRow = team->mTeam;
+    int current = fn_80074754(manager, 0, player, 1) + 1;
+    int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
+    if (played > 0) {
+        float projected = current * ((float)games / played);
+        float result = total * projected / current;
+        return (int)result;
+    }
+    return 0;
+}
+
+// Comes from a scout on odd days and from the league on even ones.
+int DatabaseEmailLeaderNews::GetPicture(const DatabaseCompactRow& email) const
+{
+    return email.GetDay() % 2 ? 0xD : 2;
+}
+
+// On odd days in owner mode the email comes from a named scout.
+void DatabaseEmailLeaderNews::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                            int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    int variant = email.GetDay() % 2;
+    if (cFESettings::Get()->IsOwner() && variant) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff)
+            AddStaffName(lbl_8061977C, staff, 3, text);
+    }
+}
+
+// Has one text for odd days and one for even ones.
+int DatabaseEmailLeaderNews::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    int variant = email.GetDay() % 2;
+    int senders[2] = { 0x1D5A, 0x5C51 };
+    text.mSender = senders[variant];
+    int subjects[2] = { 0x1D75, 0x1D76 };
+    text.mSubject = subjects[variant];
+    int bodies[2] = { 0x1E2F, 0x1E30 };
+    text.mBody = bodies[variant];
+    return PickText(part, text);
+}
+
+// Saves or loads the highest totals too.
+void DatabaseEmailLeaderNews::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    DatabaseEmailKind::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mBest, sizeof(mBest));
+}
+
+// Has nothing of its own to set up.
+DatabaseEmailMoraleReport::DatabaseEmailMoraleReport()
+{
+}
+
+// Comes from the manager of the team, or from the player himself.
+int DatabaseEmailMoraleReport::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    int sender = 0;
+    switch (reader.mEmail.GetCodeY()) {
+    case 1:
+    case 2:
+    case 3:
+        sender = 0x1D5F;
+        break;
+    case 0:
+        sender = 0x1D1A;
+        break;
+    }
+    if (reader.mEmail.GetSecondWord() == 0) {
+        if (fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE) {
+            DatabaseEmailText texts[2] = {
+                { sender, 0x1D67, 0x1E1C },
+                { sender, 0x1D67, 0x1E1C },
+            };
+            text = texts[email.GetDay() % 2];
+        } else {
+            DatabaseEmailText texts[1] = {
+                { sender, 0x1D67, 0x1E1C },
+            };
+            text = texts[0];
+        }
+    } else {
+        DatabaseEmailText texts[2] = {
+            { 0x1D54, 0x1D81, 0x1E1E },
+            { 0x1D54, 0x1D81, 0x1E1F },
+        };
+        text = texts[email.GetDay() % 2];
+    }
+    return PickText(part, text);
+}
+
+// The picture shows whoever writes.
+int DatabaseEmailMoraleReport::GetPicture(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    if (reader.mEmail.GetSecondWord() == 0) {
+        switch (reader.mEmail.GetCodeY()) {
+        case 1:
+        case 2:
+        case 3:
+            return 8;
+        case 0:
+        default:
+            return 7;
+        }
+    }
+    return 4;
+}
+
+// In owner mode an email from a manager carries his name.
+void DatabaseEmailMoraleReport::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                              int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    if (cFESettings::Get()->IsOwner()) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (reader.mEmail.GetSecondWord() == 0 && staff)
+            AddStaffName(lbl_8061977C, staff, 0, text);
+    }
+}
+
+// Sent for the best fifth of the players, and only if another organization has the player.
+void DatabaseEmailTradeBlockNews::SendPlayer(unsigned int player, unsigned int team)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int row = manager->GetLabelRowWord(0);
+    for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
+        if (team == manager->ReadPayloadIntByKey(fn_80083FC0(level), row))
+            return;
+    }
+    unsigned int staff = 0;
+    if (cFESettings::Get()->IsOwner())
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
+    int first = rand() % 2;
+    int second;
+    if (cFESettings::Get()->IsDynasty()) {
+        second = 0;
+    } else {
+        int roll = rand();
+        if (cFESettings::Get()->IsDynasty())
+            second = roll;
+        else
+            second = roll % 2;
+    }
+    float value = fn_8007824C(player, 0);
+    float rank = fn_8033CDC4(&lbl_8068B4C0, value);
+    if (rank < 0.8f)
+        return;
+    if (WasPlayerEmailed(player, GetKind()))
+        return;
+    if (manager->HasIndexedRowWord(player, team)) {
+        DatabasePackedCodesRow email(GetKind(), player, team, staff, (signed char)first, (signed char)second, 0,
+                                     0, 0);
+        Send(&email, 0, 0, 0);
+    }
+}
+
+// The sender changes with the day.
+int DatabaseEmailTradeBlockNews::GetPicture(const DatabaseCompactRow& email) const
+{
+    int variant = email.GetDay() % 4;
+    DatabaseEmailReader reader(email);
+    switch (variant) {
+    case 0:
+        switch (reader.mEmail.GetCodeY()) {
+        case 0:
+            return 2;
+        case 1:
+        case 2:
+            return 1;
+        default:
+            return 2;
+        }
+    case 1:
+        return 0xD;
+    case 2:
+        switch (reader.mEmail.GetCodeX()) {
+        case 0:
+            return 3;
+        case 1:
+            return 1;
+        default:
+            return 1;
+        }
+    case 3:
+        return 2;
+    }
+    return 2;
+}
+
+// On the days a scout writes, the email carries his name in owner mode.
+void DatabaseEmailTradeBlockNews::GetSenderText(const DatabaseCompactRow& email, unsigned short* text,
+                                                int limit) const
+{
+    DatabaseEmailKind::GetSenderText(email, text, limit);
+    int variant = email.GetDay() % 4;
+    if (cFESettings::Get()->IsOwner() && variant == 1) {
+        DatabaseEmailReader reader(email);
+        unsigned int staff = reader.mEmail.GetThirdWord();
+        if (staff)
+            AddStaffName(lbl_8061977C, staff, 3, text);
+    }
+}
+
+// Has four texts, by the day. Two of them pick the sender from the email.
+int DatabaseEmailTradeBlockNews::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    DatabaseEmailText texts[4] = {
+        { 0x1D5C, 0x1D6B, 0x1E44 },
+        { 0x5C51, 0x1D86, 0x1E45 },
+        { 0x1D5C, 0x1D6C, 0x1E46 },
+        { 0x1D5A, 0x1D87, 0x1E47 },
+    };
+    int variant = email.GetDay() % 4;
+    text = texts[variant];
+    if (variant == 0) {
+        int senders[3] = { 0x1D5A, 0x1D58, 0x1D55 };
+        text.mSender = senders[reader.mEmail.GetCodeY()];
+    } else if (variant == 2) {
+        int senders[2] = { 0x5CFD, 0x1D5E };
+        text.mSender = senders[reader.mEmail.GetCodeX()];
+    }
+    return PickText(part, text);
+}
+
+// The button does not work while the setting is on and the season allows no trades.
+int DatabaseEmailTradeBlockNews::CheckAction(const DatabaseCompactRow& email) const
+{
+    int result = DatabaseEmailKind::CheckAction(email);
+    if (result != 1)
+        return result;
+    if (fn_8007FE04(lbl_8061930C)->mUnk1D4 == 1 && fn_800A4EA4(cSeason::Get()) != 0)
+        return 3;
+    return 6;
+}
+
+// Sent for major league trades with a good player in them. The better player comes first.
+void DatabaseEmailTradeNews::SendTrade(unsigned int firstPlayer, unsigned int firstTeam,
+                                       unsigned int secondPlayer, unsigned int secondTeam)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (fn_80078A38(manager, firstTeam) == 0 && fn_80078A38(manager, secondTeam) == 0) {
+        int firstRating = manager->ReadAuxiliaryIntByKey(0x16, firstPlayer);
+        int secondRating = manager->ReadAuxiliaryIntByKey(0x16, secondPlayer);
+        if (firstRating > 2 || secondRating > 2) {
+            signed char firstRow = fn_8007A0D0(manager, firstTeam);
+            signed char secondRow = fn_8007A0D0(manager, secondTeam);
+            if (secondRating > firstRating) {
+                DatabasePackedCodesRow email(GetKind(), secondPlayer, firstPlayer, 0, secondRow, firstRow, 0, 0,
+                                             0);
+                Send(&email, 0, 0, 0);
+            } else {
+                DatabasePackedCodesRow email(GetKind(), firstPlayer, secondPlayer, 0, firstRow, secondRow, 0, 0,
+                                             0);
+                Send(&email, 0, 0, 0);
+            }
+        }
+    }
+}
+
+// Has two texts, by the day.
+int DatabaseEmailTradeNews::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    DatabaseEmailText texts[2] = {
+        { 0x1D5A, 0x1D6D, 0x1E24 },
+        { 0x1D5A, 0x1D88, 0x1E25 },
+    };
+    text = texts[email.GetDay() % 2];
+    return PickText(part, text);
+}
+
+// Has nothing of its own to set up.
+DatabaseEmailOwnerNews::DatabaseEmailOwnerNews()
+{
+}
+
+// A budget cut goes with two of the codes.
+void DatabaseEmailOwnerNews::SendNews(int code)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int team = manager->ReadPayloadIntByKey(0, manager->GetLabelRowWord(0));
+    int money = code == 4 ? -10000000 : code == 3 ? -5000000 : 0;
+    DatabasePackedCodesRow email(kEmailOwnerNews, team, money, 0, 0, code, 0, 0);
+    Send(&email, 0, 0, 0);
+}
+
+// Each piece of news has its own text, from the same sender.
+int DatabaseEmailOwnerNews::GetTextId(int part, const DatabaseCompactRow& email) const
+{
+    int code = GetCode(email);
+    DatabaseEmailText text = { -1, -1, -1 };
+    DatabaseEmailReader reader(email);
+    text.mSender = 0x5A15;
+    switch (code) {
+    case 1:
+        text.mSubject = 0x1D95;
+        text.mBody = 0x5C55;
+        break;
+    case 2:
+        text.mSubject = 0x5C6B;
+        text.mBody = 0x5C6C;
+        break;
+    case 5:
+        text.mSubject = 0x5C56;
+        text.mBody = 0x5C57;
+        break;
+    case 6:
+        text.mSubject = 0x5C58;
+        text.mBody = 0x5C59;
+        break;
+    case 7:
+        text.mSubject = 0x5C5A;
+        text.mBody = 0x5C5B;
+        break;
+    case 8:
+        text.mSubject = 0x5C5C;
+        text.mBody = 0x5C5D;
+        break;
+    case 9:
+        text.mSubject = 0x5C5E;
+        text.mBody = 0x5C5F;
+        break;
+    case 3:
+        text.mSubject = 0x5C60;
+        text.mBody = 0x5C61;
+        break;
+    case 4:
+        text.mSubject = 0x5C62;
+        text.mBody = 0x5C63;
+        break;
+    case 10:
+        text.mSubject = 0x5D0E;
+        text.mBody = 0x5D0F;
+        break;
+    case 11:
+        text.mSubject = 0x5DC2;
+        text.mBody = 0x5DC3;
+        break;
+    case 12:
+        text.mSubject = 0x5DC4;
+        text.mBody = 0x5DC5;
+        break;
+    case 13:
+        text.mSubject = 0x5DC6;
+        text.mBody = 0x5DC7;
+        break;
+    case 14:
+        text.mSubject = 0x5DC8;
+        text.mBody = 0x5DC9;
+        break;
+    case 15:
+        text.mSubject = 0x5DCA;
+        text.mBody = 0x5DCB;
+        break;
+    case 16:
+        text.mSubject = 0x5DCD;
+        text.mBody = 0x5DCE;
+        break;
+    case 17:
+        text.mSubject = 0x5DCF;
+        text.mBody = 0x5DD0;
+        break;
+    case 18:
+        text.mSubject = 0x5DD1;
+        text.mBody = 0x5DD2;
+        break;
+    }
+    return PickText(part, text);
+}
+
+// News that something can be built opens the screen it is built on.
+int DatabaseEmailOwnerNews::GetAction(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    switch (reader.mEmail.GetCodeU()) {
+    case 5:
+        return kEmailActionUpgrade;
+    case 6:
+        return kEmailActionConcession;
+    case 7:
+        return kEmailActionStore;
+    case 8:
+        return kEmailActionPromoDay;
+    case 9:
+        return kEmailActionAttractions;
+    default:
+        return kEmailActionNone;
+    }
+}
+
+// Which of the eighteen pieces of news this is, or 0.
+int DatabaseEmailOwnerNews::GetCode(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    int code = reader.mEmail.GetCodeU();
+    if (code >= 1 && code <= 18)
+        return code;
+    return 0;
+}
+
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
 {
@@ -3560,7 +6378,7 @@ void DatabaseCompactRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfe
 }
 
 // Stores a row's expiry threshold and sets its high flag.
-void DatabaseCompactRow::SetExpiry(unsigned short expiry)
+void DatabaseCompactRow::SetExpiry(int expiry)
 {
     mTiming.mExpiry = expiry;
     mFlags |= 0x80000000;
@@ -3621,17 +6439,17 @@ DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord
 // Expands the packed codes before storing them in the row.
 DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord,
                                                unsigned int secondWord, unsigned int thirdWord,
-                                               unsigned int codes, unsigned int fourth,
-                                               unsigned int fifth, int timing)
+                                               short codes, signed char fourth,
+                                               signed char fifth, int timing)
 {
     WriteDatabaseCompactRowPackedCodes(this, first, firstWord, secondWord,
                                        thirdWord, codes, fourth, fifth, timing);
 }
 
 // Combines the two halves of the second payload word before unpacking the codes.
-DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                                               unsigned int secondWordHigh, unsigned int thirdWord,
-                                               unsigned int codes, unsigned int fourth, signed char fifth,
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord, short secondWord,
+                                               short secondWordHigh, unsigned int thirdWord,
+                                               short codes, signed char fourth, signed char fifth,
                                                int timing)
 {
     WriteDatabaseCompactRowPackedCodes(this, first, firstWord, (secondWordHigh << 16) | secondWord,
@@ -3639,8 +6457,8 @@ DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord
 }
 
 // Combines the two halves of the second payload word while retaining separate codes.
-DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                                               unsigned int secondWordHigh, unsigned int thirdWord,
+DatabasePackedCodesRow::DatabasePackedCodesRow(int first, unsigned int firstWord, short secondWord,
+                                               short secondWordHigh, unsigned int thirdWord,
                                                signed char second, signed char third, signed char fourth,
                                                signed char fifth, int timing)
 {

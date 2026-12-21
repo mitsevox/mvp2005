@@ -80,6 +80,12 @@ struct cSceneBattingOrder {
     unsigned int mPosition;        // 0xC current batter's position in that order
 };
 
+// In progress. One saved player of a team.
+struct cSceneTeamPlayer {
+    unsigned int mPlayer; // The player's row in the database.
+    char mPad04[0x30];    // 0x04 layout unknown
+};
+
 // The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
 // In progress: only the members read by reconstructed code are modeled.
 struct cSceneTeam {
@@ -100,14 +106,18 @@ struct cSceneTeam {
     cSceneBattingOrder mBattingOrder; // 0x168 plate-appearance order
     char mPad178[4];             // 0x178 layout before the lineup is unknown
     unsigned char mLineup[10];  // 0x17C roster index by lineup slot, or 0xFF
-    char mPad186[0x1A];          // 0x186 layout after the lineup is unknown
+    char mPad186[0x12];          // 0x186 layout after the lineup is unknown
+    unsigned int mTeam;          // 0x198 the team's row in the database
+    char mPad19C[4];             // 0x19C layout unknown
     int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
                                  //       +0x704
     char mPad1A4[0x90];          // 0x1A4 layout unknown
     unsigned char mUnk234;       // 0x234 nonzero: the team's players can be hurt
     char mPad235[0x1AF];         // 0x235 layout unknown
     unsigned char mRosterCount; // 0x3E4 number of saved players on the roster
-    char mPad3E5[0x88F];         // 0x3E5 layout before the database collections is unmodeled
+    char mPad3E5[3];             // 0x3E5 layout unknown
+    cSceneTeamPlayer mPlayers[42]; // 0x3E8 the saved players, mRosterCount of them in use
+    char mPadC70[4];             // 0xC70 layout before the database collections is unmodeled
     DatabaseAuxiliaryMainRowIndex mPitcherRecords; // 0xC74
     DatabaseExtendedMainRowIndex mBatterRecords;   // 0xC9C
     char mPadCC4[0x1A0];         // 0xCC4 remaining team layout is unmodeled

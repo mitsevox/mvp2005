@@ -6,6 +6,8 @@
 
 #include "realcore/realmem.h"
 
+#include <stdlib.h>
+
 class DatabaseBufferTransfer;
 
 // The list, on storage that its derived class owns. The functions that move the pick return the
@@ -15,18 +17,22 @@ class cPickListBase {
 public:
     cPickListBase(T* values, unsigned int capacity) : mValues(values), mCapacity(capacity) { Clear(); }
 
-    virtual T First();
+    virtual T First()
+    {
+        mPosition = 0;
+        return mValues[0];
+    }
     virtual T Last();
-    virtual T Get();
+    virtual T Get() { return mValues[mPosition]; }
     virtual bool IsFirst();
     virtual bool IsLast();
     virtual T Unk30();
     virtual T Unk38();
     virtual bool IsPicked(T value);
     virtual void StepBack();
-    virtual void Step();
-    virtual unsigned int GetPosition();
-    virtual void SetPosition(unsigned int position);
+    virtual void Step() { mPosition = (mPosition + 1) % mCount; }
+    virtual unsigned int GetPosition() { return mPosition; }
+    virtual void SetPosition(unsigned int position) { mPosition = position; }
     // The place of a value in the list, or -1.
     virtual int Find(T value);
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
@@ -36,6 +42,28 @@ public:
         MEM_clear(mValues, mCapacity * sizeof(T));
         mCount = 0;
         mPosition = 0;
+    }
+
+    unsigned int GetCount() const { return mCount; }
+    T& operator[](unsigned int position) { return mValues[position]; }
+
+    // Takes one value out and closes the gap. Returns the value.
+    T RemoveAt(unsigned int position)
+    {
+        T value = (*this)[position];
+        if (position < mCount) {
+            for (unsigned int i = position; i < mCount; ++i)
+                mValues[i] = mValues[i + 1];
+            --mCount;
+        }
+        return value;
+    }
+    // The place of a value chosen at random.
+    unsigned int PickPosition() const
+    {
+        if (mCount != 0)
+            return rand() % mCount;
+        return 0;
     }
 
 protected:
@@ -51,8 +79,12 @@ class cPickList : public cPickListBase<T> {
 public:
     cPickList(T* values, unsigned int capacity) : cPickListBase<T>(values, capacity) { Clear(); }
 
-    virtual T First();
-    virtual T Get();
+    virtual T First()
+    {
+        this->mPosition = 0;
+        return this->mValues[0];
+    }
+    virtual T Get() { return this->mValues[this->mPosition]; }
     virtual ~cPickList() {}
 
     void Clear()
