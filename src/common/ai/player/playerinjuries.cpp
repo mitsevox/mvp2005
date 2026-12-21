@@ -3,12 +3,105 @@
 // start and end are open. The random diagnostics use EA's source line numbers via #line.
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
+#include "common/ai/general/gameeventdata.h"
 
 // Checks the injury manager for this player's event.
 int cPlayer::IsInjuryEventEnabled(int event)
 {
     return mScene->mUnk700->mInjuryState.IsEventEnabled(mInt704, event);
+}
+
+// Whether anyone on the player's team can be hurt in this game.
+bool cPlayer::CanRollInjury()
+{
+    int side = mInt708;
+    cSceneUnk6F8* game = mScene->mUnk6F8;
+    if (mScene->mMode == 0 &&
+        (game->mGameOptions->mUnk20 == 1 ||
+         (game->mGameOptions->mUnk20 == 2 && !game->mUnkC->mUnk84)) &&
+        game->mRoster->mTeams[side].mUnk234)
+        return true;
+    return false;
+}
+
+// Picks the injury an event gives the player and how long he will be out, and tells the game.
+void cPlayer::ApplyInjury(int event)
+{
+    int injury = 0;
+    int minDays = 0;
+    int maxDays = 0;
+    mScene->mUnk700->mInjuryState.RecordInjury(event);
+#line 921 "/mvp2004/source/common/ai/player/playerinjuries.cpp"
+    float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+    int major = roll < GetInjuryTuning()->GetMajorChance();
+
+    float majorWeight = 0.0f;
+    int i;
+    for (i = 0; i < 10; i++) {
+        if (gMajorInjuries[event][i])
+            majorWeight += GetInjuryTuning()->GetWeight(gMajorInjuries[event][i]);
+        else
+            break;
+    }
+    if (majorWeight <= 0.0f)
+        major = 0;
+
+    int minor = 0;
+    if (!major)
+        minor = 1;
+    if (major) {
+#line 946
+        roll = mScene->mRandom->RandomFloat(majorWeight, __FILE__, __LINE__);
+        float reached = 0.0f;
+        for (i = 0; i < 10; i++) {
+            if (gMajorInjuries[event][i]) {
+                reached += GetInjuryTuning()->GetWeight(gMajorInjuries[event][i]);
+                if (roll < reached) {
+                    injury = gMajorInjuries[event][i];
+                    break;
+                }
+            } else
+                break;
+        }
+#line 971
+        roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        if (roll < GetInjuryTuning()->GetLongAbsenceChance()) {
+            minDays = GetInjuryTuning()->GetLongMinDays(injury);
+            maxDays = GetInjuryTuning()->GetLongMaxDays(injury);
+        } else {
+            minDays = GetInjuryTuning()->GetMinDays(injury);
+            maxDays = GetInjuryTuning()->GetMaxDays(injury);
+        }
+    }
+    if (minor) {
+        float minorWeight = 0.0f;
+        for (i = 0; i < 10; i++) {
+            if (gMinorInjuries[event][i])
+                minorWeight += GetInjuryTuning()->GetWeight(gMinorInjuries[event][i]);
+        }
+#line 999
+        roll = mScene->mRandom->RandomFloat(minorWeight, __FILE__, __LINE__);
+        float reached = 0.0f;
+        for (i = 0; i < 10; i++) {
+            if (gMinorInjuries[event][i]) {
+                reached += GetInjuryTuning()->GetWeight(gMinorInjuries[event][i]);
+                if (roll < reached) {
+                    injury = gMinorInjuries[event][i];
+                    break;
+                }
+            }
+        }
+        minDays = GetInjuryTuning()->GetMinDays(injury);
+        maxDays = GetInjuryTuning()->GetMaxDays(injury);
+    }
+
+    if (injury) {
+        cInjuryEventData data(injury, minDays, maxDays, mInt704, mInt708);
+        fn_8037893C(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+    }
+    mIntB6C = injury;
 }
 
 // Adjusts the chance for a specific event by the player's injury resistance.
@@ -33,7 +126,7 @@ float cPlayer::GetInjuryOdds(int selector)
 void cPlayer::RollBaseRunningInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_BASE_RUNNING)) {
-#line 1075 "/mvp2004/source/common/ai/player/playerinjuries.cpp"
+#line 1075
         float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(41) * GetInjuryTuning()->GetBaseRunning();
         if (gForceInjuries || gForceInjury[INJURY_BASE_RUNNING])
@@ -124,6 +217,85 @@ void cPlayer::RollPitcherThrowInjury()
             roll = 0.0f;
         if (roll < odds)
             ApplyInjury(INJURY_PITCHER_THROW);
+    }
+}
+
+// Rolls for a pitcher hurt by a ball hit back at him faster than 50 mph. The spot on his body that
+// was hit decides the injury; the odds grow with the ball's speed.
+void cPlayer::RollComebackerInjury(float speed, int spot)
+{
+    const float minSpeed = 880.0f;
+    const float maxSpeed = 2200.0f;
+    if (speed >= minSpeed && CanRollInjury()) {
+        int injury = NUM_INJURIES;
+        switch (spot) {
+        case 0:
+        case 11:
+            injury = INJURY_PITCHER_COMEBACKER_11;
+            break;
+        case 1:
+        case 2:
+        case 13:
+        case 14:
+            injury = INJURY_PITCHER_COMEBACKER_7;
+            break;
+        case 3:
+        case 4:
+        case 12:
+            injury = INJURY_PITCHER_COMEBACKER;
+            break;
+        case 5:
+        case 6:
+            injury = INJURY_PITCHER_COMEBACKER_10;
+            break;
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+            injury = INJURY_PITCHER_COMEBACKER_9;
+            break;
+        }
+        if (IsInjuryEventEnabled(injury)) {
+#line 1250
+            float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+            float odds = GetInjuryOdds(42);
+            float chance = 0.0f;
+            switch (injury) {
+            case INJURY_PITCHER_COMEBACKER_9:
+            case INJURY_PITCHER_COMEBACKER_10:
+                chance = GetInjuryTuning()->GetComebackerLimbs();
+                break;
+            case INJURY_PITCHER_COMEBACKER:
+            case INJURY_PITCHER_COMEBACKER_7:
+                chance = GetInjuryTuning()->GetComebackerBody();
+                break;
+            case INJURY_PITCHER_COMEBACKER_11:
+                chance = GetInjuryTuning()->GetComebackerHead();
+                break;
+            }
+            const float slowScale = 0.8f;
+            const float fastScale = 1.2f;
+            float position = RangePosition(minSpeed, speed, maxSpeed);
+            float scale = Interpolate(slowScale, position, fastScale);
+            odds = odds * chance * scale;
+            if (gForceInjuries || gForceInjury[INJURY_PITCHER_COMEBACKER])
+                roll = 0.0f;
+            if (roll < odds) {
+                int extreme = 0;
+                cPlayerNode618::Playback playback = ((cPlayerNode618*)mNodes618[0])->GetPlayback();
+                if (playback.mAsset->GetAsset()->GetClips()->GetCount() == 0x559BE1 &&
+                    (injury == INJURY_PITCHER_COMEBACKER_11 ||
+                     injury == INJURY_PITCHER_COMEBACKER_7))
+                    extreme = 1;
+                cExtremeInjuryEventData data;
+                data.SetUnkC(0);
+                data.mPlayer = this;
+                if (extreme == 1)
+                    data.SetUnkC(1);
+                ApplyInjury(injury);
+                fn_8037893C(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+            }
+        }
     }
 }
 

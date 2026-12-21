@@ -16,6 +16,17 @@ inline float DegToRad(float deg) {
 // The square root of x, as a float. The name is ours; the function is realmath's (0x804028E4).
 float Sqrt(float x);
 
+// The value a share position (0 to 1) of the way from low to high.
+inline float Interpolate(float low, float position, float high) {
+    return low + position * (high - low);
+}
+
+// How far value is from low to high, 0 at low and 1 at high; 0 when the range is empty.
+inline float RangePosition(float low, float value, float high) {
+    float range = high - low;
+    return range > 0.0f ? (value - low) / range : 0.0f;
+}
+
 // A 2-component vector: typedef 0x219B7 of an unnamed 8-byte struct (0x1184).
 typedef struct {
     float x, y;

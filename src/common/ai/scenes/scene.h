@@ -85,7 +85,9 @@ struct cSceneTeam {
     char mPad186[0x1A];          // 0x186 layout after the lineup is unknown
     int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
                                  //       +0x704
-    char mPad1A4[0x240];         // 0x1A4 layout unknown
+    char mPad1A4[0x90];          // 0x1A4 layout unknown
+    unsigned char mUnk234;       // 0x234 nonzero: the team's players can be hurt
+    char mPad235[0x1AF];         // 0x235 layout unknown
     unsigned char mRosterCount; // 0x3E4 number of saved players on the roster
     char mPad3E5[0x88F];         // 0x3E5 layout before the database collections is unmodeled
     DatabaseAuxiliaryMainRowIndex mPitcherRecords; // 0xC74
@@ -126,14 +128,23 @@ struct SceneGameOptions {
     int mMode;                   // 0x0C mode compared by the live-play AI
     char mPad10[0xC];           // 0x10 settings before the inning limit are unmodeled
     int mInningLimit;           // 0x1C number of scheduled innings
-    char mPad20[0x20C];         // 0x20 other game settings are unmodeled
+    int mUnk20;                 // 0x20 players can be hurt when it is 1, or 2 (then see
+                                //      cSceneUnk6F8's +0x0C)
+    char mPad24[0x208];         // 0x24 other game settings are unmodeled
     int mGameType;               // 0x22C game type selected at setup
+};
+
+// What +0x0C of the record below points to. In progress: only the word the injury check reads.
+struct cSceneUnk6F8UnkC {
+    char mPad0[0x84];            // 0x000 layout unknown
+    int mUnk84;                  // 0x084 nonzero: no injuries when the options' +0x20 is 2
 };
 
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
 // remain unknown.
 struct cSceneUnk6F8 {
-    char mPad0[0x10];            // 0x000 layout before the options pointer is unmodeled
+    char mPad0[0xC];             // 0x000 layout unknown
+    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check reads it
     SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
     cSceneRoster* mRoster;      // 0x014 both teams and shared game state
 };

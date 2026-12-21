@@ -229,13 +229,26 @@ enum eInjury {
 extern int gForceInjuries;
 extern int gForceInjury[NUM_INJURIES];
 
-// How likely each kind of injury is, in percent, before the player's durability is counted. The
-// record itself holds nothing.
+// The injuries each event can cause, up to ten each: the minor ones and the major ones.
+extern int gMinorInjuries[NUM_INJURIES][10];
+extern int gMajorInjuries[NUM_INJURIES][10];
+
+// The settings for injuries, all shared: the record itself holds nothing. How often one is major
+// and how often a major one means a long absence, in percent; for each injury, the days it keeps
+// a player out and its weight in the draw; and how likely each event is to cause one, in percent,
+// before the player's durability is counted.
 class cPlayerInjuryTuning {
 public:
     cPlayerInjuryTuning();
     virtual ~cPlayerInjuryTuning();
 
+    float GetMajorChance() { return sMajorChance; }
+    float GetLongAbsenceChance() { return sLongAbsenceChance; }
+    int GetMinDays(int injury) { return sMinDays[injury]; }
+    int GetMaxDays(int injury) { return sMaxDays[injury]; }
+    int GetLongMinDays(int injury) { return sLongMinDays[injury]; }
+    int GetLongMaxDays(int injury) { return sLongMaxDays[injury]; }
+    float GetWeight(int injury) { return sWeights[injury]; }
     float GetBaseRunning() { return sBaseRunning; }
     float GetFeetFirstSliding() { return sFeetFirstSliding; }
     float GetHeadFirstSliding() { return sHeadFirstSliding; }
@@ -252,6 +265,13 @@ public:
     float GetBrawl() { return sBrawl; }
     float GetHitByFoulBall() { return sHitByFoulBall; }
 
+    static float sMajorChance;
+    static float sLongAbsenceChance;
+    static int sMinDays[50];
+    static int sMaxDays[50];
+    static int sLongMinDays[50];
+    static int sLongMaxDays[50];
+    static float sWeights[50];
     static float sBaseRunning;
     static float sFeetFirstSliding;
     static float sHeadFirstSliding;
