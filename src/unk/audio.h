@@ -3,8 +3,9 @@
 
 #include "Allocator/iallocator.h"
 #include "common/animation/animactor.h"
-#include "unk/sndmixer.h"
 #include "unk/soundbank.h"
+
+class cSndMixer;
 
 // Gives the sound library's event system its memory, from a heap of its own.
 class cMVPCsisAllocator : public EA::Allocator::IAllocator

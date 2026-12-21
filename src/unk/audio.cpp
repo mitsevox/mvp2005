@@ -1,6 +1,7 @@
 // The audio system: starts the sound library and tells every part of the audio when the game moves
 // from one mode to the next. The file's name is ours.
 #include "unk/audio.h"
+#include "unk/sndmixer.h"
 
 #include "common/ai/scenes/scene.h"
 #include "common/database/databasetablemanager.h"

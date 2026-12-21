@@ -13,6 +13,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "common/developmentswitches.h"
+#include "unk/audio.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
@@ -64,10 +65,9 @@ extern cViewChangeDelay* lbl_8068B618;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
-class cSpeechManager;
+void PrintDebugText(float x, float y, const char* format, ...);
 
-extern "C" cSpeechManager* fn_80030938();
-extern "C" void fn_80031088(cSpeechManager* speech);
+extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" int fn_80097190(cSceneTeam* team, int relativeIndex);
 extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
 extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
@@ -77,7 +77,6 @@ extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
 extern "C" void fn_802D7ADC();
-extern "C" void fn_80303BC4(float x, float y, const char* format, ...);
 extern "C" void fn_80316BC0(cRenderManager* renderer, int);
 extern "C" void fn_8031E194(cPresentationView* view);
 extern "C" void fn_803295F0();
@@ -417,7 +416,7 @@ void cScriptPlayback::Update()
         if (--mSkipCountdown > 0)
             return;
         SkipToNextList();
-        fn_80031088(fn_80030938());
+        fn_80031088(GameSounds::Get());
     }
     bool wasActive = HasActiveControlTracks();
     UpdateContexts();
@@ -1150,7 +1149,7 @@ void cScriptCommandContext::DrawScriptId(float* y)
     if (mScriptHash) {
         char text[32];
         sprintf(text, "Script ID: %X", mScriptHash);
-        fn_80303BC4(0.44f, *y, text);
+        PrintDebugText(0.44f, *y, text);
     }
     *y += 0.04f;
 }
