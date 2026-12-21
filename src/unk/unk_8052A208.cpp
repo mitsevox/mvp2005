@@ -1431,7 +1431,7 @@ int DatabaseEmailKind::CheckAction(const DatabaseCompactRow& email) const
 void DatabaseEmailKind::Ask(int slot, int day, int choice)
 {
     if (slot < CountSlots() && day) {
-        if (!((const DatabaseEmailKind*)this)->GetSlot(slot)->IsAsked()) {
+        if (!IsSlotAsked(slot)) {
             if (choice)
                 SetChoice(slot, choice);
             GetSlot(slot)->mAsked = day;

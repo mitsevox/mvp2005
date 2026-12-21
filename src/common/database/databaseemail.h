@@ -102,6 +102,7 @@ public:
     void GetBodyText(const DatabaseCompactRow& email, unsigned short* text, int limit) const;
     int HasAction(const DatabaseCompactRow& email) const;
     int GetActionButton(const DatabaseCompactRow& email, int* textId, const char** name) const;
+    int IsSlotAsked(int slot) const { return GetSlot(slot)->IsAsked(); }
     void Ask(int slot, int day, int choice);
     void ClearSlots();
     void ClearReplies();
