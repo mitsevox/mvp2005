@@ -609,22 +609,12 @@ const cStandingList& fn_8057CFA8(int division, int);
 // The game's own random numbers, from 0 to 1.
 float fn_8056FFB0();
 
-// The settings the menus made, and whether they belong to the dynasty or owner mode.
-void* fn_800B555C();
-int fn_800B57EC(void* menuSettings);
-
-// Whether today is a spring training day, and whether it is a regular season day.
-int fn_800A2E6C(void* season);
-int fn_800A2E90(void* season);
-
 // The set of teams that make up a level of play.
 unsigned int fn_80539A84(int level);
 // Whether the player has enough plate appearances to rank by average.
 int fn_80538DD8(int playerID, int level);
 }
 
-// The season being played.
-extern void* lbl_80619948;
 // The chance in percent that a player sits out, by his freshness in tens and the club's rest days
 // in pairs.
 extern int lbl_80619780[10][5];

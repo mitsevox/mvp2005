@@ -30,18 +30,17 @@ extern "C" void REAL_addexit(void (*callback)()) {
     for (int i = 0; i < 64; ++i) {
         if (!lbl_8062EB20[i]) {
             lbl_8062EB20[i] = callback;
-            return;
+            break;
         }
     }
 }
 
 // Removes the first slot containing this callback.
 extern "C" void REAL_removeexit(void (*callback)()) {
-    int slot = 0;
-    while (lbl_8062EB20[slot] != callback) {
-        if (++slot >= 64) {
-            return;
+    for (int i = 0; i < 64; ++i) {
+        if (lbl_8062EB20[i] == callback) {
+            lbl_8062EB20[i] = 0;
+            break;
         }
     }
-    lbl_8062EB20[slot] = 0;
 }

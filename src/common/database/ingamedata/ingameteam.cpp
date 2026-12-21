@@ -3,6 +3,8 @@
 // functions run from 0x800962B4 to 0x8009DA60; neither end is marked by a file name in the binary.
 #include "common/database/ingamedata/ingameteam.h"
 
+#include "common/frontend/fesettings.h"
+
 // Starts empty, with one injury allowed.
 cInGameTeam::cInGameTeam()
     : mTeamInfo("", 0, 1), mTeamRecord("", 0, 1), mManager("", 0, 1), mInjuriesLeft(1)
@@ -1192,7 +1194,7 @@ void cInGameTeam::LoadStandings()
     DatabaseRecordBuffer& record = mRecord;
     int teamID = record.mKey;
     int level = record.mLevel;
-    if (fn_800B57EC(fn_800B555C()) == 1 && fn_800A2E90(lbl_80619948) == 1) {
+    if (cFESettings::Get()->IsFranchise() == 1 && cSeason::Get()->IsRegularSeason() == 1) {
         const cStandingList& standings = fn_8057CFA8(database->ReadLookupIntByKey(1, teamID), 0);
         int last = standings.mCount - 1;
         record.mInFirstPlace = teamID == standings[0].mTeamID;
@@ -1232,9 +1234,9 @@ void cInGameTeam::SetBattingRank(int count, const int* leaders, unsigned char ro
             break;
         }
     }
-    if (fn_800B57EC(fn_800B555C()) && level == 1)
+    if (cFESettings::Get()->IsFranchise() && level == 1)
         mPlayers.mEntries[rosterIndex].mSeasonBattingRanks[field] = rank;
-    else if (!fn_800B57EC(fn_800B555C()) || level == 0)
+    else if (!cFESettings::Get()->IsFranchise() || level == 0)
         mPlayers.mEntries[rosterIndex].mBattingRanks[field] = rank;
 }
 
@@ -1249,9 +1251,9 @@ void cInGameTeam::SetPitchingRank(int count, const int* leaders, unsigned char r
             break;
         }
     }
-    if (fn_800B57EC(fn_800B555C()) && level == 1)
+    if (cFESettings::Get()->IsFranchise() && level == 1)
         mPlayers.mEntries[rosterIndex].mSeasonPitchingRanks[field] = rank;
-    else if (!fn_800B57EC(fn_800B555C()) || level == 0)
+    else if (!cFESettings::Get()->IsFranchise() || level == 0)
         mPlayers.mEntries[rosterIndex].mPitchingRanks[field] = rank;
 }
 
@@ -1270,7 +1272,7 @@ void cInGameTeam::LoadLeagueRanks()
     }
     teams.Rewind();
     LoadLevelRanks(fn_80084014(level, 1), teamIDs, count);
-    if (fn_800B57EC(fn_800B555C()) == 1)
+    if (cFESettings::Get()->IsFranchise() == 1)
         LoadLevelRanks(fn_80084014(level, 0), teamIDs, count);
 }
 
@@ -1307,7 +1309,7 @@ void cInGameTeam::LoadLevelRanks(int level, const int* teams, int teamCount)
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 5, level);
-    if (fn_800B57EC(fn_800B555C()))
+    if (cFESettings::Get()->IsFranchise())
         SortByBattingAverage(database, players, values, teams, teamCount, 2, level, fn_80538DD8);
     else
         SortByBattingAverage(database, players, values, teams, teamCount, 2, level, 0);
@@ -1381,7 +1383,7 @@ void cInGameTeam::ApplyOutOfPositionPenalties()
 // share of themselves. It does nothing in a spring training game or when the setting is off.
 void cInGameTeam::ApplyRatingBoost(float boost)
 {
-    if (fn_800B57EC(fn_800B555C()) && fn_800A2E6C(lbl_80619948))
+    if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining())
         return;
     if (!fn_8007FE04(lbl_8061930C)->mUseRatingBoost)
         return;

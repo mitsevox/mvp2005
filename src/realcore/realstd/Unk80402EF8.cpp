@@ -2,20 +2,20 @@
 
 #include <stdio.h>
 
-// Widens individual bytes and decodes the hexadecimal escapes used in string data.
+// Widens a byte string, turning each \x escape and its four hexadecimal digits into one character.
+// An escape always takes six bytes of the source, even when the string ends inside it.
 extern "C" void USTR_decodehex(unsigned short* destination, const unsigned char* source) {
     while (*source) {
         int escaped = 0;
         int code = 0;
         if (source[0] == '\\' && source[1] == 'x') {
             escaped = 1;
-            const unsigned char* digit = source + 2;
-            for (int i = 0; i < 4 && *digit && escaped; ++i, ++digit) {
-                int value = *digit;
-                if (value >= '0' && value <= '9') {
-                    value -= '0';
-                } else if (value >= 'a' && value <= 'f') {
-                    value -= 'a' - 10;
+            for (int i = 0; i < 4 && source[i + 2] && escaped; ++i) {
+                int value;
+                if (source[i + 2] >= '0' && source[i + 2] <= '9') {
+                    value = source[i + 2] - '0';
+                } else if (source[i + 2] >= 'a' && source[i + 2] <= 'f') {
+                    value = source[i + 2] - 'a' + 10;
                 } else {
                     escaped = 0;
                     break;
@@ -25,7 +25,6 @@ extern "C" void USTR_decodehex(unsigned short* destination, const unsigned char*
         }
         if (escaped) {
             *destination++ = code;
-            // port: A recognized escape consumes six bytes even if a zero ends its digits early.
             source += 6;
         } else {
             *destination++ = *source++;

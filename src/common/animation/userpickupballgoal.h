@@ -1,7 +1,7 @@
 #ifndef USERPICKUPBALLGOAL_H
 #define USERPICKUPBALLGOAL_H
 
-#include "realcore/realmath.h"
+#include "common/animation/movementgoal.h"
 
 class cPlayer;
 class cPlayerNode618;
@@ -9,7 +9,7 @@ class cBallActor;
 
 // The fielding action's pickup request. In progress: the retail pickup source
 // path and action kind 14 identify the family; fields come from the used offsets.
-class cUserPickupBallGoal {
+class cUserPickupBallGoal : public cMovementRequest {
 public:
     cUserPickupBallGoal* SetHeading(const COORD3& direction);
     cUserPickupBallGoal* SetRunSpeedScale(float scale);
@@ -28,7 +28,7 @@ private:
     int SelectRunup(cPlayer* player, cBallActor* ball, bool mode3Or4,
                     bool option1, bool option2);
 
-    char mPad00[0x60];          // 0x00: preceding action and pickup data
+    char mPad48[0x18];          // 0x48: other pickup data
     int mUnk60;                 // 0x60: mode that disables reuse when set to 1
     char mPad64[4];             // 0x64: other selection state
     float mRunSpeedScale;       // 0x68: scale supplied to the player run-speed query

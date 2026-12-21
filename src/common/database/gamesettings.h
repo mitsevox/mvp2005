@@ -1,7 +1,9 @@
-// gamesettings.h: the rules and mode of a game (mode, innings and the other pre-game choices). The
-// class and file names are ours (evidence.tsv).
+// gamesettings.h: the rules and mode of a game (mode, innings and the other pre-game choices), as
+// the front end reads them. The code is in the database object; names are ours (evidence.tsv).
 #ifndef GAMESETTINGS_H
 #define GAMESETTINGS_H
+
+class cDatabaseTableManager;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
 enum eGameMode {
@@ -35,14 +37,83 @@ enum eGameMode {
 // In progress: only the settings that matched code reads are declared.
 class cGameSettings {
 public:
-    char mPad000[0xC];     // 0x000 layout unknown
-    int mMode;             // 0x00C mode compared by the live-play AI
-    char mPad010[0xC];     // 0x010 layout unknown
-    int mInningLimit;      // 0x01C number of scheduled innings
-    char mPad020[0x1D4];   // 0x020 layout unknown
-    int mUseRatingBoost;   // 0x1F4 whether a game may raise or lower the clubs' ratings
-    char mPad1F8[0x34];    // 0x1F8 layout unknown
-    int mGameMode;         // 0x22C an eGameMode
+    int GetGameMode() const { return mGameMode; }
+
+    char mPad000[0xC];   // 0x000 layout unknown
+    int mMode;           // 0x00C mode compared by the live-play AI
+    char mPad010[0xC];   // 0x010 layout unknown
+    int mInningLimit;    // 0x01C number of scheduled innings
+    char mPad020[0x100]; // 0x020 layout unknown
+    int mUnk120;         // 0x120
+    char mPad124[0xD0];  // 0x124 layout unknown
+    int mUseRatingBoost; // 0x1F4 whether a game may raise or lower the clubs' ratings
+    char mPad1F8[0x34];  // 0x1F8 layout unknown
+    int mGameMode;       // 0x22C an eGameMode
 };
+
+// The holder of one set of settings. In progress.
+struct cGameSettingsSlot {
+    char mPad00[0x10];
+    cGameSettings* mSettings; // 0x10
+};
+
+// The settings of the game being played and the ones the menus edit. In progress.
+struct cGameSettingsStore {
+    int mUnk0;
+    cGameSettingsSlot* mCurrent; // 0x4
+    cGameSettingsSlot* mMenu;    // 0x8
+};
+
+extern cGameSettingsStore* lbl_806192E0;
+
+// Sets the mode of one set of settings, and the lengths and name that go with it.
+extern "C" void fn_80086DFC(cGameSettings* settings, int mode);
+// The same for the database's own settings, and their mode.
+extern "C" void fn_8007FDD4(cDatabaseTableManager* manager, int mode);
+extern "C" int fn_8007FDF8(cDatabaseTableManager* manager);
+
+class cSeasonCalendar;
+
+// The points one team's owner has been awarded in the season. In progress.
+struct cSeasonTeamPoints {
+    int mUnk0;
+    char mPad004[0x4E8];
+    int mUnk4EC;
+    int mUnk4F0;
+};
+
+struct cSeasonPoints {
+    char mPad00[8];
+    cSeasonTeamPoints mTeams[4]; // 0x8
+};
+
+// Whether day is the last one of its month in one of the calendar's schedules.
+extern "C" int fn_8056AA08(cSeasonCalendar* calendar, int day, int schedule);
+
+// The season being played: its calendar and what its teams have earned. In progress.
+class cSeason {
+public:
+    static cSeason* Get() { return sSeason; }
+
+    // The day that is played next (0x800A2AE8).
+    int GetCurrentDay() const;
+    // Whether the day played now is a spring training day (0x800A2E6C).
+    bool IsSpringTraining() const;
+    // Whether it is a regular season day (0x800A2E90).
+    bool IsRegularSeason() const;
+
+    int IsLastDayOfMonth(int day) const { return fn_8056AA08(mCalendar, day, 0); }
+
+    char mPad00[0x28];
+    cSeasonCalendar* mCalendar; // 0x28
+    char mPad2C[0x38];
+    cSeasonPoints* mPoints;     // 0x64
+
+private:
+    static cSeason* sSeason;
+};
+
+// The playoff round a series belongs to, or -1 in the regular season.
+extern "C" int fn_8057CE00(int series);
 
 #endif

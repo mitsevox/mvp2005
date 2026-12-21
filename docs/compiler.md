@@ -23,6 +23,10 @@ says what was measured.
 
 - `.ctors`/`.dtors` (DOL section 7) use the GNU format: each list starts with 0xFFFFFFFF and ends
   with 0.
+  dtk calls the one section that holds both lists `.ctordtor`. A unit with a global object links once
+  splits.txt gives it its word there: build it with `StaticInitObject` in `configure.py`, which renames
+  its `.ctors` to match (first unit: `realcore/realmem/memalloc.cpp`). A unit that also has a `.dtors`
+  word needs two ranges in that section and has no route yet.
 - All small data, `.sdata2` included, is reached through r13. r2 is loaded (0x807069C0) but never
   used as a base. Nintendo's GX library, compiled by CodeWarrior, reaches `__GXData` in `.sdata2`
   through r13 as well, so the linker rewrote its r2 relocations: SN's linker does that, CodeWarrior's
@@ -360,6 +364,8 @@ from the other EA libraries. spheremapmanager.cpp, from EAGL's utility library
 `common/assetmanager/assetmanager_all.cpp` uses the existing `GameLib "game"` profile, ProDG 3.9.3 with `-Os -G0 -ffloat-store -ffast-math`. Its first compiled batch measures 28 of 389 functions exact, covering 1,408 code bytes. The three slot searches at 0x802AFB50, 0x802AFB88 and 0x802AFBC4 match their integer loop bounds of 1,475, 150 and 1,450. The archive release helpers match the target's ordinary data-address loads. The target object has zero small-data references in `refnames/objedges.tsv`, consistent with `-G0`. Independent discriminators for the optimization level and the floating-point flags remain open.
 
 `common/database/database_all.cpp` uses the same configured profile. Its first comparison measures 18 of 1,391 functions exact and 1,248 matched code bytes. The hash lookups at `0x80071718` and `0x80071814` and the two table dispatchers at `0x8007BD94` and `0x8007BE10` match their branches and relocations. These integer routines leave the floating-point options and the choice of optimization level open. The measurement is recorded in [the target evidence ledger](../config/GV4E69-rev0/evidence.tsv).
+
+`common/frontend/frontend_all.cpp` uses it too, and its functions settle most of it. Of the 188 written so far, 186 have the original's instructions at `-Os`, 140 at `-O2` and 49 at `-O1`; `-G8` in place of `-G0` leaves 132. The angle reader at `0x800C1BE4` keeps its result in memory, which only `-ffloat-store` gives (42 of 42 instructions, 36 without it). `-ffast-math` makes no difference in these functions, so it stays the profile's assumption here.
 
 ## Gameplay objects (2026-12-01)
 
