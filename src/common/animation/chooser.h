@@ -26,10 +26,11 @@ private:
     unsigned int mSeedWords[6];
 };
 
-class cAnimClip;
+class cAnimation;
+class cSubContainer;
 
 // An animation a weight list names: a cAnimation or cSubContainer record, found by name.
-// In progress: virtual slots 11 and 13..17 are unknown.
+// In progress: virtual slots 11, 13..17 and 19..21 are unknown.
 class cAnimAsset : public cTunables {
 public:
     cAnimAsset(unsigned int typeId) : cTunables(typeId) {}
@@ -42,49 +43,45 @@ public:
     virtual void AssetSlot15();
     virtual void AssetSlot16();
     virtual void AssetSlot17();
-    // The clips the record plays.
-    virtual cAnimClip* GetClips();
+    // The record itself when it is a cAnimation, else 0.
+    virtual cAnimation* GetAnimation();
+    virtual void AssetSlot19();
+    virtual void AssetSlot20();
+    virtual void AssetSlot21();
+    // The record itself when it is a cSubContainer, else 0.
+    virtual cSubContainer* GetSubContainer();
 
     // The cAnimation record with this name hash, else the cSubContainer one (0x80383334).
     static cAnimAsset* Find(unsigned int nameHash);
 };
 
-// What cAnimAsset::GetClips returns. In progress: only slot 23, the count, is known.
-class cAnimClip {
-public:
-    virtual void ClipSlot1();
-    virtual void ClipSlot2();
-    virtual void ClipSlot3();
-    virtual void ClipSlot4();
-    virtual void ClipSlot5();
-    virtual void ClipSlot6();
-    virtual void ClipSlot7();
-    virtual void ClipSlot8();
-    virtual void ClipSlot9();
-    virtual void ClipSlot10();
-    virtual void ClipSlot11();
-    virtual void ClipSlot12();
-    virtual void ClipSlot13();
-    virtual void ClipSlot14();
-    virtual void ClipSlot15();
-    virtual void ClipSlot16();
-    virtual void ClipSlot17();
-    virtual void ClipSlot18();
-    virtual void ClipSlot19();
-    virtual void ClipSlot20();
-    virtual void ClipSlot21();
-    virtual void ClipSlot22();
-    virtual int GetCount();
+// Which of the three groups of numbers that end a cChoice are set. In progress: what the groups
+// are for is unknown.
+struct cChoiceGroups {
+    cChoiceGroups() {
+        mHas30 = 0;
+        mHas44 = 0;
+        mHas50 = 0;
+    }
+
+    int mHas30;                     // 0x0
+    int mHas44;                     // 0x4
+    int mHas50;                     // 0x8
 };
 
-// The result of a choice. In progress: 0x08..0x13 are not written by matched code.
+// The result of a choice: the animations to play together and how much of each.
 struct cChoice {
-    unsigned int mKind : 4;   // 0x00 1 when an animation was picked
-    cAnimAsset* mAsset;       // 0x04
-    cAnimAsset* mAsset2;      // 0x08 the second animation of a blend
-    char mPad0C[0x8];         // 0x0C unknown
-    float mBlend;             // 0x14
-    float mBlend2;            // 0x18 the second animation's weight
+    cChoice() : mAssetCount(0) {}
+
+    int mAssetCount : 4;            // 0x00 how many of the animations are used, 0 for none
+    cAnimAsset* mAssets[4];         // 0x04
+    float mWeights[4];              // 0x14 each animation's share; together they make 1
+    cChoiceGroups mGroups;          // 0x24
+    COORD3 mPosition30;             // 0x30
+    float mFloat3C;                 // 0x3C
+    float mFloat40;                 // 0x40
+    float mFloats44[3];             // 0x44
+    float mFloats50[3];             // 0x50
 };
 
 // A tuning record that picks an animation. In progress: slots 12..16 are named by number; 12 to
@@ -124,6 +121,9 @@ public:
     void SetAnimationCode(int code);
     // The previous animation slot's kind, or 0 for an empty slot.
     unsigned int GetPreviousAnimationKind();
+    // How long, in seconds, one of the last three animations has played: entry 0 is the current one,
+    // 1 the oldest and 2 the previous. -1 for an empty entry.
+    float GetAnimationTime(int entry);
 
     char mPad0C[0x824];         // 0x00C through 0x82F unknown
     int mAnimationCode;        // 0x830 code used when there is no chooser target
@@ -199,10 +199,18 @@ bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode16To19(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode14Or19(cPlayer* player, cChooseTarget* target);
-extern "C" bool fn_8026DC5C(cPlayer* player, cChooseTarget* target);
+bool Unk8026DB3C(cPlayer* player, cChooseTarget* target);
+bool Unk8026DC5C(cPlayer* player, cChooseTarget* target);
 
-// A stick value from 0 to 8 for a controller slot. The linear chooser passes selector 0.
-int Unk8026D184(int slot, int selector);
+// Which side of a base a point is on, and the base a player stands by (choicehelpers.cpp).
+int IsNearerPreviousBase(int base, const COORD3* point);
+int FindBaseWithRunner(cPlayer* player, cPlayer* runner, int* base, int* previousSide,
+                       float* distanceSquared);
+bool IsClearOfBase(int base, const COORD3* point, int previousSide, COORD3* corner);
+
+// The eighth of a circle a controller's stick points to, 0 to 7.
+int GetRightStickOctant(int slot, int relative);
+int GetLeftStickOctant(int slot, int relative);
 // Unknown game code outside the gameplay objects (0x8014E388, unsplit): a point for an index.
 COORD3 Unk8014E388(int index);
 // Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.

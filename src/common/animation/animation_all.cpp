@@ -10,6 +10,7 @@
 #include "common/animation/animactor.cpp"
 #include "common/animation/choicehelpers.cpp"
 #include "common/animation/choicevalues.cpp"
+#include "common/animation/matrixchooser.cpp"
 #include "common/animation/randomchooser.cpp"
 #include "common/animation/playeridchooser.cpp"
 #include "common/animation/eventchooser.cpp"
@@ -35,3 +36,4 @@
 #include "common/animation/swingevents.cpp"
 #include "common/animation/blendevents.cpp"
 #include "common/animation/exitevents.cpp"
+#include "common/animation/registeranimation.cpp"

@@ -435,7 +435,7 @@ void cFielderAIPrivate::QueueRightFieldBackup(int taskMode, int taskOption)
 // Queries the current animation for the range used by the close-fielding check.
 bool cFielderAIPrivate::UsesWideFieldingRange(cPlayer* player)
 {
-    return fn_8026DC5C(player, 0);
+    return Unk8026DC5C(player, 0);
 }
 
 // Replaces the planned task with a close-range choice if the target is within reach.

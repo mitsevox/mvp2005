@@ -63,4 +63,73 @@ extern "C" float rcos(float turns);
 // ours.
 extern MATRIX4 gIdentityMatrix;
 
+// The zero vector (all three 0).
+extern const COORD3 gZeroCoord3;
+
+// Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
+inline COORD3 Add(const COORD3& a, const COORD3& b) {
+    COORD3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+inline COORD3 Subtract(const COORD3& a, const COORD3& b) {
+    COORD3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+inline COORD3 Scale(const COORD3& v, float s) {
+    COORD3 r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    return r;
+}
+
+inline COORD3 Divide(const COORD3& v, float d) {
+    COORD3 r;
+    float s = 1.0f / d;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    return r;
+}
+
+inline void ScaleBy(COORD3& v, float s) {
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+}
+
+inline float DotProduct(const COORD3& a, const COORD3& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+inline float Length(const COORD3& v) {
+    return Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+// The length of a vector's ground part (x and z).
+inline float FlatLength(const COORD3& v) {
+    return Sqrt(v.x * v.x + v.z * v.z);
+}
+
+// The unit vector along v, or zero when v is zero.
+inline COORD3 Normalize(const COORD3& v) {
+    float length = Length(v);
+    if (length != 0.0f)
+        return Divide(v, length);
+    return gZeroCoord3;
+}
+
+// The value a fraction of the way from start to end.
+inline float Interpolate(float start, float fraction, float end) {
+    return start + fraction * (end - start);
+}
+
 #endif

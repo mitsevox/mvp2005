@@ -120,6 +120,16 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
     virtual void Slot8();
+    // The hash of the animation's name.
+    virtual unsigned int GetAnimName();
+    virtual cAnimInfo* GetAnimInfo();
+    virtual int GetFrameCount();
+    virtual void AnimationSlot26();
+
+    // Works out where count nodes of the skeleton are at a time in the animation (9999 for its end),
+    // for the player the context belongs to. angles may be 0.
+    void GetNodePositions(cChooseContext* context, int count, int* nodes, COORD3* positions,
+                          float* angles, int option, float time);
 
     static const char* GetTypeName();
     cConnection* FindConnection(unsigned int key);
@@ -176,6 +186,9 @@ public:
     virtual const char* GetName();
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
+    virtual void SubContainerSlot23();
+    // The name hash of the chooser that picks one of the container's animations.
+    virtual unsigned int GetChooserListName();
     static const char* GetTypeName();
 
 private:
