@@ -40,11 +40,7 @@ public:
     void Enable() { mEnabled = true; }
     bool IsReady() const
     {
-        bool ready = false;
-        if (mEnabled == true) {
-            ready = mState >= AUDIO_STATE_PARTIAL;
-        }
-        return ready;
+        return mEnabled == true && mState >= AUDIO_STATE_PARTIAL;
     }
     bool HasUnk74() const { return IsReady() && mUnk74; }
 

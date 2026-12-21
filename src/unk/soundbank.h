@@ -137,11 +137,7 @@ public:
     bool AreInterfacesRegistered() const { return mInterfacesRegistered; }
     bool IsReady() const
     {
-        bool ready = false;
-        if (mEnabled == true) {
-            ready = mState >= AUDIO_STATE_PARTIAL;
-        }
-        return ready;
+        return mEnabled == true && mState >= AUDIO_STATE_PARTIAL;
     }
 
 private:

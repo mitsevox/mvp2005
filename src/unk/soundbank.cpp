@@ -66,7 +66,8 @@ struct SoundEventRing
         int i = 0;
         while (mEntries[i].mpInstance
                && !gSoundEventFunctions[mEntries[i].mSound].mpStop(&mEntries[i].mpInstance, 0)) {
-            if (i++ == NUM_ENTRIES - 1) {
+            i++;
+            if (i == NUM_ENTRIES) {
                 return -1;
             }
         }
@@ -307,9 +308,7 @@ bool SoundBank::AddSndBank(void** file, const char* path)
             ok = false;
         } else if (SNDbankheadercopy(mpHeader, mHandle) < 0) {
             ok = false;
-            if (mpHeader) {
-                delete[] (char*)mpHeader;
-            }
+            delete[] (char*)mpHeader;
         } else {
             MEM_free(*file);
             *file = 0;
@@ -353,11 +352,10 @@ SoundBankManager::SoundBankManager()
     mState = AUDIO_STATE_NONE;
     mCommonCrowdLevel = CROWD_LEVEL_NONE;
     mBaseballCrowdLevel = CROWD_LEVEL_NONE;
-    int i;
-    for (i = 0; i < NUM_AUDIO_MODES; i++) {
+    for (int i = 0; i < NUM_AUDIO_MODES; i++) {
         mModeStates[i] = AUDIO_STATE_NONE;
     }
-    for (i = 0; i < NUM_SOUND_VOLUMES; i++) {
+    for (int i = 0; i < NUM_SOUND_VOLUMES; i++) {
         mVolumes[i] = 63;
     }
     gSoundEvents = new ((cMemHeap*)0) SoundEventRing;
@@ -709,10 +707,9 @@ int SoundBankManager::GetBankHandle(int bank)
 void SoundBankManager::SetPlayOptions(int sound)
 {
     SNDplaysetdef(&mPlayOptions);
-    int volume = gSoundInfo[sound].mVolume;
     mPlayOptions.fxlevel0 = 0;
-    if (volume > -1) {
-        mPlayOptions.vol = mVolumes[volume];
+    if (gSoundInfo[sound].mVolume > -1) {
+        mPlayOptions.vol = mVolumes[gSoundInfo[sound].mVolume];
     }
     mPlayOptions.keynum = 60;
     mPlayOptions.velocity = 127;

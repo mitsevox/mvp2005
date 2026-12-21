@@ -40,7 +40,17 @@ void PrintDebugText(float x, float y, const char* format, ...);
 extern "C" unsigned int TIMER_getticks();
 extern "C" int SNDSYS_vectortoreal();
 
-// Frees memory that the sound event system was given.
+// Gives the speech library memory from the sound event system's heap.
+void* AllocCsis(int size)
+{
+    cMVPCsisAllocator* allocator = cMVPCsisAllocator::Get();
+    if (allocator) {
+        return allocator->Alloc(size, NULLALLOCTVP);
+    }
+    return 0;
+}
+
+// Frees memory from the same heap.
 void FreeCsis(void* block)
 {
     cMVPCsisAllocator* allocator = cMVPCsisAllocator::Get();
@@ -543,11 +553,7 @@ void AudioSystem::AddState(int* total, int state)
 
 bool AudioSystem::IsModeReady(int mode)
 {
-    bool ready = false;
-    if (mEnabled == true && mModes[mode].mUsers) {
-        ready = mModes[mode].mState >= 0;
-    }
-    return ready;
+    return mEnabled == true && mModes[mode].mUsers && mModes[mode].mState >= AUDIO_STATE_PARTIAL;
 }
 
 bool AudioSystem::SetUpOutput()

@@ -9,11 +9,10 @@ extern const char* gAudioAITag;
 
 cSndMixer::cSndMixer() : cTunables(0x9A0B3B52)
 {
-    int i;
-    for (i = 0; i < NUM_SOUND_VOLUMES; i++) {
+    for (int i = 0; i < NUM_SOUND_VOLUMES; i++) {
         mVolumes[i] = 0.0f;
     }
-    for (i = 0; i < NUM_SPEECH_VOLUMES; i++) {
+    for (int i = 0; i < NUM_SPEECH_VOLUMES; i++) {
         mSpeechVolumes[i] = 0.0f;
         mFrontendSpeechVolumes[i] = 0.0f;
     }
