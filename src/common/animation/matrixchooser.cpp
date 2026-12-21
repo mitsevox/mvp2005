@@ -97,8 +97,8 @@ int cMatrixChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         x = (x - 0.5f) / player->mModelScaleFactor + 0.5f;
         break;
     case kRun: {
-        float lean = player->BlendCounter8E0(player->mRecord734.Get(kValue00));
-        x = lean + 0.5f;
+        float offset = player->BlendCounter8E0(player->mRecord734.Get(kValue00));
+        x = offset + 0.5f;
         y = GetRunSpeedRatio(player);
         nearestOnly = 0;
         mState = 0;
@@ -277,6 +277,9 @@ int cMatrixChooser::FindCatchPoints(cChooseContext* context, cCatchPoint* points
     return count;
 }
 
+// The speed a kRun list's second number of 1 stands for: 10 metres per second, in inches.
+static const float kFullRunSpeed = 393.70081f;
+
 // Compares two floats for qsort, the smaller first.
 static int CompareFloats(const void* a, const void* b) {
     if (*(const float*)a < *(const float*)b)
@@ -285,7 +288,8 @@ static int CompareFloats(const void* a, const void* b) {
 }
 
 // Sets each entry's second number to the speed its animation runs at, then writes the speeds of the
-// ones whose first number is close to 1.75 to speeds, slowest first. Returns how many that is.
+// ones whose first number is in the middle (close to 0.5) to speeds, slowest first. Returns how many
+// that is.
 int cMatrixChooser::FindRunSpeeds(cChooseContext* context, float* speeds) {
     struct cRun {
         float mSpeed;
@@ -312,9 +316,9 @@ int cMatrixChooser::FindRunSpeeds(cChooseContext* context, float* speeds) {
         frames = animation->GetFrameCount();
         seconds = (frames - 1.0f) / animation->GetAnimInfo()->GetDataRate();
         speed = distance / seconds;
-        y = speed * 0.00254f;
+        y = speed * (1.0f / kFullRunSpeed);
         mList.SetY(i, y);
-        if (x > 1.74 && x < 1.755) {
+        if (x > 0.48 && x < 0.52) {
             runs[count].mAnimation = animation;
             runs[count].mSpeed = speed;
             runs[count].mEntry = i;
@@ -334,10 +338,10 @@ float GetRunSpeedRatio(cChooseContext* context) {
     float full = fn_8028F220(player, 4, 0);
     float top = player->Unk80249070();
     if (top < 39.370083f)
-        top = 393.70081f;
+        top = kFullRunSpeed;
     float speed = player->BlendCounter8D4(player->mRecord734.Get(kValue01));
     float ratio = speed / top;
     ratio = CLAMP(ratio, 0.0f, 1.0f);
-    ratio *= 0.00254f * full;
+    ratio *= (1.0f / kFullRunSpeed) * full;
     return ratio;
 }

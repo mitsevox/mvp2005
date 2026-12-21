@@ -41,9 +41,9 @@ int FindBaseWithRunner(cPlayer* player, cPlayer* runner, int* base, int* previou
     return found;
 }
 
-// Whether point is clear of a line by the base, on the side the runner is not: the line is 15 inches
-// off the base, on the side previousSide picks (18 at home when corner is wanted). corner, when not
-// 0, receives the base's position moved to the line.
+// Whether point is clear of the base along the base path: more than 15 inches short of it when
+// previousSide is set, else more than 15 past it. Home (3) always looks past it, and by 18 inches
+// when corner is wanted. corner, when not 0, receives the base's position moved by that distance.
 bool IsClearOfBase(int base, const COORD3* point, int previousSide, COORD3* corner) {
     bool clear = true;
     const float offset = 15.0f;
@@ -89,8 +89,8 @@ bool IsClearOfBase(int base, const COORD3* point, int previousSide, COORD3* corn
     return clear;
 }
 
-// Which of eight directions the right stick points in, 45 degrees each: 0 to 7, turning from 0 at the
-// stick's up. With relative set the direction is measured from the left stick's instead.
+// Which of eight directions the right stick points in, 45 degrees each: 0 to 7, with 0 around a stick
+// angle of -90 degrees. With relative set the direction is measured from the left stick's instead.
 int GetRightStickOctant(int slot, int relative) {
     float angle = ReadControllerAngle(slot, 0xBD);
     float direction = angle;
