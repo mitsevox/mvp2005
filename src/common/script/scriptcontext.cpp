@@ -10,6 +10,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
 #include "common/animation/animationevent.h"
+#include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "common/developmentswitches.h"
@@ -68,7 +69,6 @@ extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
 extern "C" void fn_802D7ADC();
-extern "C" void fn_80303BC4(float x, float y, const char* format, ...);
 extern "C" void fn_80316BC0(cRenderManager* renderer, int);
 extern "C" void fn_8031E194(cPresentationView* view);
 extern "C" void fn_803295F0();
@@ -1141,7 +1141,7 @@ void cScriptCommandContext::DrawScriptId(float* y)
     if (mScriptHash) {
         char text[32];
         sprintf(text, "Script ID: %X", mScriptHash);
-        fn_80303BC4(0.44f, *y, text);
+        Unk80303BC4(text, 0.44f, *y);
     }
     *y += 0.04f;
 }
