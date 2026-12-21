@@ -25,6 +25,12 @@ struct cFrameTimes {
 };
 extern cFrameTimes lbl_8068B4CC;
 
+// Replaces the main loop's record.
+static inline void SetFrameTimes(const cFrameTimes& times)
+{
+    lbl_8068B4CC = times;
+}
+
 // The layers are made by the scene that derives from this one.
 cSceneBase::cSceneBase()
     : cAnimClient(0, 0), mSamples((cScene*)this)
@@ -146,5 +152,5 @@ void cSceneBase::AdvanceFrame()
     ++mFrameCount;
     if (mFrameCount > mLastFrame)
         mLastFrame = mFrameCount;
-    lbl_8068B4CC = lbl_8068B4CC;
+    SetFrameTimes(lbl_8068B4CC);
 }

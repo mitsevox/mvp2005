@@ -159,7 +159,9 @@ void cPracticeStartOfPlayState::Update()
         Select(kStatePracticeOver);
     if (mScene->mUnk700->GetEventCode())
         Select(kStatePracticeLivePlay);
-    if (mPitchDelay <= 0 || (mPitchDelay -= gFrameStep) <= 0)
+    if (mPitchDelay > 0)
+        mPitchDelay -= gFrameStep;
+    if (mPitchDelay <= 0)
         mScene->mUnk700->mPitcherAI->mUnk7C = 1;
 
     cBallActor* ball = mScene->mBall;
@@ -204,8 +206,8 @@ void cPracticeStartOfPlayState::Update()
             float time = 0.0f;
             bool settled = false;
             time = ball->GetFirstEvent11Time();
-            if (time > 0.0f)
-                settled = time < ball->mFlightTime;
+            if (time > 0.0f && time < ball->mFlightTime)
+                settled = true;
             time = ball->GetFirstEvent10Time();
             if (time > 0.0f && time < ball->mFlightTime)
                 settled = true;
