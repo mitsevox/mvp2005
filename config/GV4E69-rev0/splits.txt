@@ -264,6 +264,7 @@ rcmp/avplayer.cpp:
 
 rcmp/audioplayer.cpp:
 	.text       start:0x8038E534 end:0x8038E748
+	.rodata     start:0x806060C4 end:0x806060D8
 
 rcmp/Unk8038E748.cpp:
 	.text       start:0x8038E748 end:0x8038E7B8
@@ -282,6 +283,7 @@ rcmp/rcmp_mad_codec.cpp:
 
 rcmp/rcmp_mad_codec_chunk_types.cpp:
 	.text       start:0x80390214 end:0x80390248
+	.rodata     start:0x8060641C end:0x80606428
 
 rcmp/maddec.cpp:
 	.text       start:0x80390248 end:0x80390CFC
@@ -339,6 +341,7 @@ spch/Unk80395864.c:
 
 vp6/allocator.cpp:
 	.text       start:0x803959D8 end:0x80395A94
+	.sdata      start:0x806EE9C0 end:0x806EE9C4
 
 vp6/pb_globals.c:
 	.text       start:0x80395A94 end:0x80395E18
@@ -520,6 +523,7 @@ snd/sstcrtap.c:
 
 snd/Unk803AB17C.c:
 	.text       start:0x803AB17C end:0x803AB278
+	.rodata     start:0x806095F0 end:0x80609600
 
 snd/cmn/sstgetpv.c:
 	.text       start:0x803AB278 end:0x803AB310
@@ -554,6 +558,7 @@ snd/Unk803AB5F4.c:
 
 snd/Unk803AB644.c:
 	.text       start:0x803AB644 end:0x803AB858
+	.rodata     start:0x80609610 end:0x80609630
 
 snd/sstsetgl.c:
 	.text       start:0x803AB858 end:0x803AB8A4
@@ -608,6 +613,7 @@ snd/Unk803B31B4.c:
 
 snd/sx87d16.c:
 	.text       start:0x803B343C end:0x803B3494
+	.rodata     start:0x806098B0 end:0x806098B8
 
 snd/satospkr.c:
 	.text       start:0x803B3494 end:0x803B39E4
@@ -651,9 +657,11 @@ snd/smemhigh.c:
 
 snd/sndi_cos.c:
 	.text       start:0x803B44E4 end:0x803B457C
+	.rodata     start:0x80609A08 end:0x80609A28
 
 snd/sndi_sin.c:
 	.text       start:0x803B457C end:0x803B4610
+	.rodata     start:0x80609A28 end:0x80609A44
 
 snd/spantoaz.c:
 	.text       start:0x803B4610 end:0x803B4624
@@ -696,6 +704,7 @@ snd/sfir.c:
 
 snd/sfir8.c:
 	.text       start:0x803B6428 end:0x803B6514
+	.rodata     start:0x80609B98 end:0x80609B9C
 
 snd/sflpf.c:
 	.text       start:0x803B6514 end:0x803B66CC
@@ -741,6 +750,7 @@ snd/supxalf.c:
 
 snd/supxapf.c:
 	.text       start:0x803B7A94 end:0x803B7D08
+	.rodata     start:0x80609BF8 end:0x80609C00
 
 snd/cmn/sattrdef.c:
 	.text       start:0x803B7D08 end:0x803B7DA0
@@ -756,6 +766,7 @@ snd/mtdecf.c:
 
 snd/scrsfl.c:
 	.text       start:0x803B9794 end:0x803B9858
+	.rodata     start:0x80609D18 end:0x80609D28
 
 csis/csis.cpp:
 	.text       start:0x803B9858 end:0x803BA9DC
@@ -968,27 +979,33 @@ realgraph/realshape/getoffset.cpp:
 
 realcore/realmem/Unk803ED170.cpp:
 	.text       start:0x803ED170 end:0x803ED5E0
+	.sdata      start:0x806EE9F0 end:0x806EE9F8
 
 realcore/realmem/memalloc.cpp:
 	.text       start:0x803ED5E0 end:0x803ED700
+	.ctordtor   start:0x805A2D10 end:0x805A2D14
+	.bss        start:0x806AABE4 end:0x806AABF4
 
 realcore/realmem/memblock.cpp:
 	.text       start:0x803ED700 end:0x803ED720
 
 realcore/realmem/memclass.cpp:
 	.text       start:0x803ED720 end:0x803ED95C
+	.rodata     start:0x8060DF50 end:0x8060DF60
 
 realcore/realmem/Unk803ED95C.cpp:
 	.text       start:0x803ED95C end:0x803EDC98
 
 realcore/realmem/meminitadr.cpp:
 	.text       start:0x803EDC98 end:0x803EDCEC
+	.rodata     start:0x8060DF60 end:0x8060DF64
 
 realcore/realmem/memlist.cpp:
 	.text       start:0x803EDCEC end:0x803EDF10
 
 realcore/realmem/Unk803EDF10.cpp:
 	.text       start:0x803EDF10 end:0x803EE348
+	.rodata     start:0x8060DF64 end:0x8060E0A4
 
 realcore/realmem/memunused.cpp:
 	.text       start:0x803EE348 end:0x803EE450
@@ -1004,6 +1021,7 @@ realmemcard/gc_interface.cpp:
 
 realmemcard/gc_public.cpp:
 	.text       start:0x803F00FC end:0x803F13A0
+	.rodata     start:0x8060E388 end:0x8060E38C
 
 realmemcard/Unk803F13A0.cpp:
 	.text       start:0x803F13A0 end:0x803F6754
@@ -1031,6 +1049,7 @@ realcore/realfile/filesysopts.cpp:
 
 realcore/realfile/hlafile.cpp:
 	.text       start:0x803FAE94 end:0x803FB954
+	.rodata     start:0x8060E7B8 end:0x8060E7D4
 
 realcore/realfile/hlsfile.cpp:
 	.text       start:0x803FB954 end:0x803FC064
@@ -1070,9 +1089,12 @@ realcore/realsystem/threads.cpp:
 
 realcore/realsystem/timerthread.cpp:
 	.text       start:0x8040015C end:0x804002BC
+	.bss        start:0x806B8308 end:0x806B96C0
+	.sdata      start:0x806EEAB8 end:0x806EEABC
 
 realcore/realsystem/abortmsg.cpp:
 	.text       start:0x804002BC end:0x80400498
+	.rodata     start:0x8060E830 end:0x8060E854
 
 realcore/realsystem/Unk80400498.cpp:
 	.text       start:0x80400498 end:0x804004D0
@@ -1088,6 +1110,7 @@ realcore/realsystem/Unk80400560.cpp:
 
 realcore/realsystem/debugger.cpp:
 	.text       start:0x804005DC end:0x8040061C
+	.rodata     start:0x8060E864 end:0x8060E868
 
 realcore/realsystem/exit.cpp:
 	.text       start:0x8040061C end:0x8040074C
@@ -1121,6 +1144,7 @@ realcore/realsystem/validadr.cpp:
 
 realcore/realsystem/Unk80400EF8.cpp:
 	.text       start:0x80400EF8 end:0x80400F80
+	.rodata     start:0x8060E8E8 end:0x8060E8EC
 
 realcore/realsystem/signals.cpp:
 	.text       start:0x80400F80 end:0x80401010
@@ -1155,6 +1179,7 @@ realcore/realmath/random.cpp:
 
 realcore/realmath/rmtrigfl.cpp:
 	.text       start:0x804028E4 end:0x804029B8
+	.rodata     start:0x8060E978 end:0x8060E988
 
 realcore/realmath/rmv3arit.cpp:
 	.text       start:0x804029B8 end:0x80402A90
@@ -1164,12 +1189,14 @@ realcore/realmath/rmv3flot.cpp:
 
 realcore/realmath/rmv3math.cpp:
 	.text       start:0x80402ACC end:0x80402BEC
+	.rodata     start:0x8060E99C end:0x8060E9A0
 
 realcore/realstd/locale.cpp:
 	.text       start:0x80402BEC end:0x80402EF8
 
 realcore/realstd/Unk80402EF8.cpp:
 	.text       start:0x80402EF8 end:0x80403060
+	.rodata     start:0x8060E9A0 end:0x8060E9A8
 
 realcore/realstd/ustrcore.cpp:
 	.text       start:0x80403060 end:0x80403534

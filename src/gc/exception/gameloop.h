@@ -38,8 +38,8 @@ public:
 
     // Returns the buffer for assembling the next packed timeline sample.
     TimelineChunk* GetSampleScratch() const { return mSampleScratch; }
+    cScene* GetScene(int slot) const { return mScenes[slot]; }
 
-private:
     cAssetManager* mAssetManager;  // 0x04
     cScene* mScenes[3];            // 0x08 the scenes being run, owned; the first is the game's
     char mPad14[0xC];              // 0x14 unknown: not read by matched code
@@ -54,6 +54,15 @@ private:
 // The loop start-up creates, and the first loop constructed. They are the same object.
 extern cGameLoop* gGameLoop;
 extern cGameLoop* gFirstGameLoop;
+
+// The last six frame rates, newest first, with their average and the lowest of them.
+struct cFrameRates {
+    float mRates[6];
+    float mAverage;
+    float mLowest;
+};
+
+extern cFrameRates gFrameRates;
 
 extern "C" {
 // Interval timers: 0 a whole frame, 1 the updates before drawing, 2 a whole frame for the frame rate.

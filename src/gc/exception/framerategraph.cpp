@@ -3,11 +3,10 @@
 #include "gamelib/gamelib.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/framerategraph.h"
+#include "gc/exception/gameloop.h"
 #include "unk/native_render_api.h"
 
 extern int gReplayActive;
-// The last six frame rates, newest first.
-extern float gFrameRates[6];
 extern cFrameRateGraph* gFrameRateGraph;
 
 // Lays the graph out on the screen, in fractions of its width and height.
@@ -75,7 +74,7 @@ void cFrameRateGraph::DrawBars()
     float nextX = mLeft + mBarWidth;
     float nextY = 0.0f;
     for (int i = 5; i >= 0; --i) {
-        float value = gFrameRates[i];
+        float value = gFrameRates.mRates[i];
         nextY = mBottomLeft.y - value * (mHeight / mFullScale);
         if (nextY < mPeak)
             mPeak = nextY;

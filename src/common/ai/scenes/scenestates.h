@@ -1,0 +1,80 @@
+// scenestates.h: the steps a scene goes through while a game or a practice mode is played. Each
+// step is a state of the scene's registry (cStateRegistry): it is told when it becomes current, on
+// every update, and when it is left. This header's name is ours: the binary does not name it.
+#ifndef SCENESTATES_H
+#define SCENESTATES_H
+
+#include "common/animation/animactor.h"
+#include "unk/stateregistry.h"
+
+class cScene;
+
+// Stops the game's clock while the game is shown from its recording.
+extern int lbl_80620860;
+
+// The states' numbers in the registry. The names are ours, from what each state does and the game
+// event it raises (gameevent.h).
+enum eSceneState {
+    kStateInitial = 0,
+    kStateStartOfGame = 1,
+    kStateHalfInningIntro = 2,
+    kStateSetUpPlay = 3,
+    kStateStartOfPlay = 4,
+    kStatePitch = 5,
+    kStateLivePlay = 6,
+    kStateEndOfPlay = 7,
+    kStateCleanUpPlay = 8,
+    kStateEndOfHalfInning = 9,
+    kStateStartOfHalfInning = 10,
+    kStateEndOfGame = 11,
+
+    kStatePracticeStart = 12,
+    kStatePracticeSetUpPlay = 13,
+    kStatePracticeStartOfPlay = 14,
+    kStatePracticeLivePlay = 15,
+    kStatePracticeEndOfPlay = 16,
+    kStatePracticeOver = 17
+};
+
+// A registry state that works on a scene.
+class cSceneState : public cRegistryState {
+public:
+    cSceneState(int id, cScene* scene) : cRegistryState(id), mScene(scene) {}
+
+protected:
+    cScene* mScene; // 0x18
+};
+
+// The frontend object that is told about the scene's events and draws the screens over the game
+// (constructor 0x800AB1CC). In progress: only the calls the scene states make are declared, and
+// its class name is a placeholder.
+class cUnk80619D10 : public cAnimClient {
+public:
+    cUnk80619D10(const int* screens, int count);
+    virtual ~cUnk80619D10();
+
+    virtual void Slot17();
+    virtual void Slot18();
+    virtual void Slot19();
+    virtual void Slot20();
+    virtual void Slot21();
+    virtual void Slot22();
+    virtual void Slot23();
+    // Records how the game or practice ended and marks it finished.
+    virtual void Finish(int result);
+    // Whether the practice mode has reached its end.
+    virtual int IsPracticeOver();
+};
+
+extern cUnk80619D10* lbl_80619D10;
+
+// Tells every screen of the frontend object whether it is shown.
+extern "C" void fn_800AB9A8(cUnk80619D10* screens, int shown);
+
+// The two kinds of scene, by mode: give the scene its states, and start it over from the first one.
+void AddPracticeStates(cScene* scene);
+void ResetPracticeStates(cScene* scene);
+void AddGameStates(cScene* scene);
+void ResetGameStates(cScene* scene);
+
+#endif

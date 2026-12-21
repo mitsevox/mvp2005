@@ -3,7 +3,6 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/assetmanager/assetmanager.h"
-#include "common/script/scriptpresentation.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/bigfilesizes.h"
 #include "gc/exception/gameloop.h"
@@ -54,12 +53,6 @@ extern "C" {
 int MUTEX_create(MUTEX* mutex);
 unsigned int CPU_detect();
 
-// The scene's clock in seconds, and whether its frame count is two or more frames ahead of it.
-float fn_801A0744(cScene* scene);
-int fn_801A0874(cScene* scene);
-// Counts one more frame for the scene.
-void fn_801A08D8(cScene* scene);
-cPresentationView* fn_801A04A8(cScene* scene, int view);
 // Lets the controllers know which way the camera faces.
 void fn_802D75D4(cCameraView* camera);
 // Updates everything registered with an owner, and records the result for replays.
@@ -129,7 +122,7 @@ void cGameLoop::StartScenes()
 {
     for (int i = 0; i < 3; ++i) {
         if (mScenes[i])
-            mScenes[i]->Start();
+            mScenes[i]->ResetForNewScene();
     }
 }
 
@@ -216,7 +209,7 @@ void cGameLoop::UpdateInput()
     --gPendingInputUpdates;
     cCameraView* camera = 0;
     if (gGameLoop->mScenes[0]) {
-        cPresentationView* view = fn_801A04A8(gGameLoop->mScenes[0], 1);
+        cPresentationView* view = gGameLoop->mScenes[0]->GetLayer(cSceneBase::kMainLayer);
         if (view)
             camera = view->mCameraView;
     }
@@ -232,16 +225,16 @@ void cGameLoop::UpdateInput()
 // clock or an earlier tick this frame moved the time. Every second tick is recorded for replays.
 void cGameLoop::TickScene(cScene* scene, int owner, int* timeAdvanced, int* ticked)
 {
-    float time = fn_801A0744(scene);
-    if (!fn_801A0874(scene) && !*timeAdvanced) {
+    float time = scene->GetTime();
+    if (!scene->IsBehind() && !*timeAdvanced) {
         *ticked = 1;
-        fn_801A08D8(scene);
+        scene->AdvanceFrame();
         lbl_8061EDF8->Slot4();
         gRunningGameUpdate = 1;
         float before = time;
         fn_803289C0(owner);
         gRunningGameUpdate = 0;
-        time = fn_801A0744(scene);
+        time = scene->GetTime();
         if (before != time) {
             ++gSceneTickCount;
             *timeAdvanced = 1;
@@ -255,9 +248,9 @@ void cGameLoop::TickScene(cScene* scene, int owner, int* timeAdvanced, int* tick
 void cGameLoop::TickScripts(cScene* scene, int, int* timeAdvanced)
 {
     if (!scene->mReplay->IsActive() && !scene->IsScriptHeld()) {
-        float before = fn_801A0744(scene);
+        float before = scene->GetTime();
         scene->UpdateScripts();
-        if (before != fn_801A0744(scene)) {
+        if (before != scene->GetTime()) {
             ++gScriptTickCount;
             *timeAdvanced = 1;
         }
