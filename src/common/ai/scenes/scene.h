@@ -12,6 +12,7 @@
 #include "common/ai/general/aimanager.h"
 #include "common/ai/scenes/scenebase.h"
 #include "common/database/databasedescriptorops.h"
+#include "common/database/gamesettings.h"
 #include "unk/stateregistry.h"
 
 // The ballpark's collision geometry as the AI sees it. The class and member names are ours.
@@ -183,73 +184,19 @@ struct cSceneBaseRunnerRecord {
 
 extern "C" cSceneBaseRunnerRecord* fn_80081CF8(cSceneRoster* roster, int base);
 
-// The scene's options. In progress: only the settings read by AI are modeled.
-// The name describes the object allocated by the scene's setup data.
-struct SceneGameOptions {
-    bool IsMode2() const { return mMode == 2; }
-
-    char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
-    int mMode;                   // 0x0C mode compared by the live-play AI
-    int mUnk10;                  // 0x10 unknown use: at 0 a pickoff leaves the runner no delay
-    int mDifficulty[2];         // 0x14 the difficulty each side's user plays at
-    int mInningLimit;           // 0x1C number of scheduled innings
-    int mUnk20;                 // 0x20 players can be hurt when it is 1, or 2 (then see
-                                //      cSceneUnk6F8's +0x0C)
-    char mPad24[4];             // 0x24 unmodeled
-    int mFieldingErrors;        // 0x28 fielders can misplay the ball
-    char mPad2C[0xF4];          // 0x2C other game settings are unmodeled
-    int mAutoSkipScripts;       // 0x120 scripts skip themselves when their time runs out
-    char mPad124[0x108];        // 0x124 other game settings are unmodeled
-    int mGameType;               // 0x22C game type selected at setup
-
-    int GetDifficulty(int side) const {
-        return mDifficulty[side];
+inline int cGameSetup::GetTeamIndex(int side) const
+{
+    if (side > 2) {
+        int batting = mRoster->GetBattingSide();
+        side = side == 3 ? batting : GetOtherTeam(batting);
     }
-};
+    return side;
+}
 
-struct cPitchHistory;
-struct cSceneUnkUnkC {
-    char mPad0[0xC];
-    char mHistoryStorage[4];
-    char mPad10[0x173C];         // 0x0010 layout unknown
-    int mUnk174C;                // 0x174C set when the same pitch comes again and again
-};
-// What +0x0C of the record below points to. In progress: the event log and the word the injury
-// check reads.
-struct cSceneUnk6F8UnkC {
-    char mPad0[0xC];             // 0x000 layout unknown
-    cSceneUnkUnkC* mUnkC;        // 0x00C
-    char mPad10[0x74];           // 0x010 layout unknown
-    int mUnk84;                  // 0x084 nonzero: no injuries when the options' +0x20 is 2
-};
-
-// What the scene's +0x6F8 points to. In progress: its original type name and other fields
-// remain unknown.
-struct cSceneUnk6F8 {
-    static int GetOtherTeam(int team) { return team ^ 1; }
-    // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
-    // the field.
-    int GetTeamIndex(int side) const
-    {
-        if (side > 2) {
-            int batting = mRoster->GetBattingSide();
-            side = side == 3 ? batting : GetOtherTeam(batting);
-        }
-        return side;
-    }
-    // The side that plays against side.
-    static int GetOtherSide(int side)
-    {
-        if (side > 2)
-            return side == 3 ? 4 : 3;
-        return side == 0;
-    }
-
-    char mPad0[0xC];             // 0x000 layout unknown
-    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check and the CPU batter read it
-    SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
-    cSceneRoster* mRoster;      // 0x014 both teams and shared game state
-};
+// The sizes of a scene's recording for replays: the long one, and the short one of the modes that
+// show none.
+extern const int lbl_805EBA38;
+extern const int lbl_805EBA3C;
 
 // Reads the saved roster entry's status. An unavailable player returns 2.
 extern "C" int fn_80097148(cSceneTeam* team, unsigned int index);
@@ -388,7 +335,7 @@ public:
 // In progress: only the members that reconstructed code reads are declared.
 class cScene : public cSceneBase, public cStateRegistry {
 public:
-    cScene(cSceneUnk6F8* setup, int mode, int replayBufferSize, int unk748);
+    cScene(cGameSetup* setup, int mode, int replayBufferSize, int unk748);
     virtual ~cScene();
 
     virtual void ClientSlot5();
@@ -436,7 +383,7 @@ public:
     char mPad6E8[0xC];          // 0x6E8 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
-    cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
+    cGameSetup* mUnk6F8;         // 0x6F8 what the game was set up with
     int mSimulateToEndOfPlay;    // 0x6FC the current play is being simulated to its end
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events

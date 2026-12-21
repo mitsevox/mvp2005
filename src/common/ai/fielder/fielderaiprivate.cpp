@@ -15,7 +15,7 @@
 #include "common/animation/sceneobject.h"
 #include "common/animation/userpickupballgoal.h"
 
-extern "C" int fn_8006BDCC(cSceneUnk6F8* setup);
+extern "C" int fn_8006BDCC(cGameSetup* setup);
 extern "C" void fn_801DE7FC(cFielderAIPrivate* fielder);
 // Picks the standing pose for a fielder from their position and the state of the play.
 extern "C" int fn_801DCC1C(cPlayer* fielder, const COORD3& point);

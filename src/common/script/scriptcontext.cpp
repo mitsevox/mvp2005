@@ -15,6 +15,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/developmentswitches.h"
 #include "gc/exception/gameloop.h"
+#include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
@@ -48,14 +49,7 @@ public:
     virtual void OverlaySlot23(int message);
 };
 
-// The game being played. In progress: only its setup data is declared.
-struct cGameSession {
-    int mUnk0;
-    cSceneUnk6F8* mSetup;
-};
-
 extern cOverlayManager* lbl_80619D10;
-extern cGameSession* lbl_806192E0;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
@@ -693,7 +687,7 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
     }
     mScriptHash = scriptHash;
     if (IsDevelopmentSwitchOn("demo_mode_button_through_scripts") ||
-        lbl_806192E0->mSetup->mGameOptions->mAutoSkipScripts == 1)
+        lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1)
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
 
@@ -1144,7 +1138,7 @@ void cScriptCommandContext::DrawScriptId(float* y)
     if (mScriptHash) {
         char text[32];
         sprintf(text, "Script ID: %X", mScriptHash);
-        Unk80303BC4(text, 0.44f, *y);
+        PrintDebugText(0.44f, *y, text);
     }
     *y += 0.04f;
 }

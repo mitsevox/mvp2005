@@ -5,26 +5,12 @@
 #ifndef CHOOSER_H
 #define CHOOSER_H
 
+#include "common/animation/randomgenerator.h"
 #include "gamelib/tunables.h"
 #include "common/parsable.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/player/player.h"
 #include <math.h>
-
-// The game's random number generator. In progress: its code is outside the gameplay objects.
-// A six-word generator state with the last bounded result.
-class cRandomGenerator {
-public:
-    void Reset();
-    void SetSeed(unsigned int seed);
-
-    // A number from 0 to range - 1. file and line name the caller (__FILE__, __LINE__).
-    unsigned int Random(unsigned int range, const char* file, int line);
-
-private:
-    unsigned int mLastResult;
-    unsigned int mSeedWords[6];
-};
 
 inline float cScene::RandomFloat(float top, const char* file, int line) {
     return mRandom->Random(1000000, file, line) * top * 0.000001f;
@@ -242,7 +228,6 @@ int GetLeftStickOctant(int slot, int relative);
 COORD3 GetBasePosition(int base);
 // Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
 void Unk80303CA0(const char* text, float, float, float, ...);
-void Unk80303BC4(const char* text, float x, float y, ...);
 
 // The angle from b to a, in radians, brought into -pi to pi.
 static inline float AngleBetween(float a, float b) {

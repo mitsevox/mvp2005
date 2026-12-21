@@ -82,7 +82,7 @@ void cPlayerPitcher::RefreshStaminaFraction()
 // mode.
 void cPlayerPitcher::RefreshStamina()
 {
-    if (mPlayer->mScene->mUnk6F8->mGameOptions) {
+    if (mPlayer->mScene->mUnk6F8->mSettings) {
         LimitSavedStamina();
         if (cFESettings::Get()->IsFranchise())
             mStamina = mPlayer->GetPitcherRating(PITCHATTRIB_CURRENT_STAMINA_NL);
@@ -125,10 +125,10 @@ void cPlayerPitcher::RefreshEntryLead()
     mEntryLead = 0;
     if (HasPitchProfile()) {
         int side = mPlayer->mInt708;
-        cSceneUnk6F8* game = mPlayer->mScene->mUnk6F8;
+        cGameSetup* game = mPlayer->mScene->mUnk6F8;
         side = game->GetTeamIndex(side);
         mEntryLead = game->mRoster->GetTeam(side)->GetScore();
-        mEntryLead -= game->mRoster->GetTeam(cSceneUnk6F8::GetOtherSide(side))->GetScore();
+        mEntryLead -= game->mRoster->GetTeam(cGameSetup::GetOtherSide(side))->GetScore();
     }
 }
 
@@ -362,7 +362,7 @@ int cPlayer::GetDifficulty()
         return 1;
     if (mScene->GetControllerSlot(mInt708) == -1)
         return fn_801A6DB8(mScene)->mDifficulty;
-    return mScene->mUnk6F8->mGameOptions->GetDifficulty(mInt708);
+    return mScene->mUnk6F8->mSettings->GetDifficulty(mInt708);
 }
 
 // The difficulty this player gives a user: the other team's choice when nobody controls this one.
@@ -377,7 +377,7 @@ int cPlayer::GetUserDifficulty()
         side = 1;
     else if (side == 1)
         side = 0;
-    return mScene->mUnk6F8->mGameOptions->GetDifficulty(side);
+    return mScene->mUnk6F8->mSettings->GetDifficulty(side);
 }
 
 // How much help the user gets in lining up a fielder.

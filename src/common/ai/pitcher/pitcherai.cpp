@@ -17,13 +17,13 @@ extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
 // Moves a player straight to a point and a heading.
 extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float* heading);
 // How many pitches a side has thrown.
-extern "C" int fn_80088234(cSceneUnkUnkC* log, int side);
+extern "C" int fn_80088234(cGameLog* log, int side);
 // Scores a pitch against the pitches a side has thrown.
 extern "C" float fn_8008942C(cPitchHistory* history, int side, int pitch, float*, float*, float score);
 // Reads how long an action's animation takes. Returns whether it is known.
 extern "C" int fn_8028B068(cMovementRequest* goal, float* time);
 // One of a side's game options as a value from 0 to 1.
-extern "C" float fn_80087ABC(SceneGameOptions* options, int selector, int side);
+extern "C" float fn_80087ABC(cGameSettings* options, int selector, int side);
 // The roster ID of a bullpen pitcher.
 extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
 // Tells the scene which three pitchers of a side are in use.
@@ -364,7 +364,7 @@ void cPitcherAIUnk38::PitchTable::Refresh(int side)
             mPitch = 0;
         }
     };
-    cPitchHistory* history = (cPitchHistory*)mState->mScene->mUnk6F8->mUnkC->mUnkC->mHistoryStorage;
+    cPitchHistory* history = (cPitchHistory*)mState->mScene->mUnk6F8->mInfo->mLog->mHistoryStorage;
     Record records[5];
     PitchEntry entry;
     cPlayer* batter = mState->mScene->GetCurrentBatter();
@@ -959,7 +959,7 @@ float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side)
     float highFactor = cSkillTunables::GetPitchSpeedFactorMax(difficulty);
     float factor = Interpolate(lowFactor, position, highFactor);
     factor *= lbl_8062080C;
-    float option = fn_80087ABC(scene->mUnk6F8->mGameOptions, 1, side);
+    float option = fn_80087ABC(scene->mUnk6F8->mSettings, 1, side);
     option = Interpolate(0.85f, option, 1.15f);
     factor *= option;
     return factor;
@@ -1368,7 +1368,7 @@ void cPitcherAI::OnEndOfPlay()
     cPlayer* pitcher = GetScene()->GetPlayer(kSlotPitcher);
     if (pitcher) {
         int side = pitcher->mInt708;
-        gPitchSelectionPitchCounts[side] = fn_80088234(GetScene()->mUnk6F8->mUnkC->mUnkC, side);
+        gPitchSelectionPitchCounts[side] = fn_80088234(GetScene()->mUnk6F8->mInfo->mLog, side);
     }
 }
 

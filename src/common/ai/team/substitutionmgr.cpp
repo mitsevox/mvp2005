@@ -22,7 +22,7 @@ cPlayer* fn_801B1DD8(cOffSubstitutionMgr* manager, cPlayer* player, int reason, 
 bool fn_801B350C(cSubstitutionMgr* manager, cPlayer* candidate, cPlayer* player, bool alternateScore);
 int fn_801B13D0(cOffSubstitutionMgr* manager, cPlayer* player, cPlayer* replacement, int reason);
 int fn_801B5FC4(cSubstitutionMgr* manager, int side);
-int fn_8006BE18(cSceneUnk6F8* setup);
+int fn_8006BE18(cGameSetup* setup);
 int fn_80076644(int position, int primaryPosition, int secondaryPosition);
 int fn_80097450(cSceneTeam* team, int rosterId);
 int fn_800974B8(cSceneTeam* team, int rosterId);
@@ -360,7 +360,7 @@ cPlayer* cSubstitutionMgr::ChooseOtherPlayer(cPlayer* recommended, cPlayer* firs
 
 // Counts the scheduled innings after the current one for substitution decisions.
 int cSubstitutionMgr::GetScheduledInningsRemaining() {
-    const SceneGameOptions* options = mScene->mUnk6F8->mGameOptions;
+    const cGameSettings* options = mScene->mUnk6F8->mSettings;
     const cSceneRoster* roster = mScene->mUnk6F8->mRoster;
     int lastInning = options->mInningLimit - 1;
     return lastInning - roster->mState.mInning;

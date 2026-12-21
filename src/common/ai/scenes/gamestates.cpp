@@ -14,8 +14,8 @@
 #include "realcore/realmem.h"
 
 extern "C" {
-int fn_8006BDCC(cSceneUnk6F8* game);
-int fn_8006BE18(cSceneUnk6F8* game);
+int fn_8006BDCC(cGameSetup* game);
+int fn_8006BE18(cGameSetup* game);
 int fn_8011AA4C();
 void fn_80158994(cScriptManager* scripts);
 void fn_80158CB8(cScriptManager* scripts);

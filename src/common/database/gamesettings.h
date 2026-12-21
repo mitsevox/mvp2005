@@ -3,7 +3,12 @@
 #ifndef GAMESETTINGS_H
 #define GAMESETTINGS_H
 
+#include "common/animation/animactor.h"
+#include "common/animation/randomgenerator.h"
+#include "common/assetmanager/texturesetsource.h"
+
 class cDatabaseTableManager;
+struct cSceneRoster;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
 enum eGameMode {
@@ -34,28 +39,110 @@ enum eGameMode {
     NUM_GAMEMODES
 };
 
-// In progress: only the mode is known.
+// What the scenes of a game play. In progress: the names after "TPGAMETYPE_" are EA's for the
+// pitching and the fielding minigame; the others are ours, from the text each prints.
+enum eSceneType {
+    kSceneTypeBaseball = 0,
+    kSceneTypeHomeRunShowdown = 1,
+    kSceneTypeUnk2 = 2,
+    kSceneTypeDuel = 3,
+    kSceneTypeBattingPractice = 4,
+    kSceneTypeBattingMinigame = 5,
+    kSceneTypePitchingMinigame = 6,
+    kSceneTypeFieldingMinigame = 7,
+    kSceneTypePitchingPractice = 8,
+    kSceneTypeScoutingReport = 9,
+    kSceneTypePreviewStadium = 10
+};
+
+// The mode, the teams and the rules of a game. In progress: the other settings are unknown.
 class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
+    bool IsMode2() const { return mMode == 2; }
 
-    char mPad000[0x120];
-    int mUnk120;       // 0x120
+    // How hard the game is for a side, 0 or 1.
+    int GetDifficulty(int side) const { return mDifficulty[side]; }
+    void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
+
+    char mPad000[0xC];
+    int mMode;                      // 0x00C mode compared by the live-play AI
+    int mUnk10;                     // 0x010 at 0 a pickoff leaves the runner no delay
+    int mDifficulty[2];             // 0x014 difficulty by side
+    int mInningLimit;               // 0x01C number of scheduled innings
+    int mInjuries;                  // 0x020 players can be hurt when it is 1, or 2 (then see
+                                    //       cGameInfo::mUnk84)
+    char mPad024[4];
+    int mFieldingErrors;            // 0x028 fielders can misplay the ball
+    char mPad02C[0x24];
+    int mUnk50;                     // 0x050 kept aside for the pitching minigame
+    char mPad054[0x18];
+    int mTeams[2];                  // 0x06C the club on each side, or -1
+    int mSceneType;                 // 0x074 an eSceneType
+    TextureSetSource mUniforms[2];  // 0x078 what each side wears
+    char mPad088[0x98];
+    int mAutoSkipScripts;           // 0x120 scripts skip themselves when their time runs out
     char mPad124[0x108];
-    int mGameMode;     // 0x22C an eGameMode
+    int mGameMode;                  // 0x22C an eGameMode
 };
 
-// The holder of one set of settings. In progress.
-struct cGameSettingsSlot {
-    char mPad00[0x10];
-    cGameSettings* mSettings; // 0x10
+struct cPitchHistory;
+
+// The log of what has happened in a game. In progress: the pitches the pitcher's AI looks back at.
+struct cGameLog {
+    char mPad0[0xC];
+    char mHistoryStorage[4];
+    char mPad10[0x173C];
+    int mUnk174C; // 0x174C set when the same pitch comes again and again
+};
+
+// Where and when a game is played, and what has happened in it so far. In progress.
+struct cGameInfo {
+    char mPad00[0xC];
+    cGameLog* mLog;   // 0x0C
+    float mTimeOfDay; // 0x10 what the ballpark's lights are set up for
+    char mPad14[0x10];
+    int mStadium;     // 0x24 the ballpark's number
+    int mUnk28;       // 0x28
+    char mPad2C[0x58];
+    int mUnk84;       // 0x84 nonzero: no injuries when the settings' mInjuries is 2
+};
+
+// Everything a game is set up with, and what is kept while it is played. In progress.
+struct cGameSetup {
+    // Starts the game's random numbers from seed.
+    void SetRandomSeed(unsigned int seed)
+    {
+        mRandomSeed = seed;
+        mRandom.SetSeed(seed);
+    }
+
+    static int GetOtherTeam(int team) { return team ^ 1; }
+    // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
+    // the field.
+    int GetTeamIndex(int side) const;
+    // The side that plays against side.
+    static int GetOtherSide(int side)
+    {
+        if (side > 2)
+            return side == 3 ? 4 : 3;
+        return side == 0;
+    }
+
+    char mPad00[0xC];
+    cGameInfo* mInfo;            // 0x0C
+    cGameSettings* mSettings;    // 0x10 owned
+    cSceneRoster* mRoster;       // 0x14 both teams and shared game state
+    char mPad18[0xC];
+    unsigned int mRandomSeed;    // 0x24 what mRandom was started with
+    cRandomGenerator mRandom;    // 0x28
 };
 
 // The settings of the game being played and the ones the menus edit. In progress.
 struct cGameSettingsStore {
     int mUnk0;
-    cGameSettingsSlot* mCurrent; // 0x4
-    cGameSettingsSlot* mMenu;    // 0x8
+    cGameSetup* mCurrent; // 0x4
+    cGameSetup* mMenu;    // 0x8
 };
 
 extern cGameSettingsStore* lbl_806192E0;
@@ -85,9 +172,17 @@ struct cSeasonPoints {
 extern "C" int fn_8056AA08(cSeasonCalendar* calendar, int day, int schedule);
 
 // The season being played: its calendar and what its teams have earned. In progress.
-class cSeason {
+class cSeason : public cAnimClient {
 public:
+    cSeason();
+    virtual ~cSeason();
+
     static cSeason* Get() { return sSeason; }
+    static void Destroy()
+    {
+        delete sSeason;
+        sSeason = 0;
+    }
 
     // The day that is played next (0x800A2AE8).
     int GetCurrentDay() const;
@@ -96,7 +191,7 @@ public:
 
     int IsLastDayOfMonth(int day) const { return fn_8056AA08(mCalendar, day, 0); }
 
-    char mPad00[0x28];
+    char mPad24[4];
     cSeasonCalendar* mCalendar; // 0x28
     char mPad2C[0x38];
     cSeasonPoints* mPoints;     // 0x64

@@ -21,6 +21,7 @@
 #include "gc/exception/bigfilesizes.cpp"
 #include "gc/exception/stadiumcapture.cpp"
 #include "gc/exception/framerategraph.cpp"
+#include "gc/exception/main.cpp"
 
 extern const unsigned int lbl_805C5F90[6];
 

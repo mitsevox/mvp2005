@@ -318,6 +318,9 @@ private:
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
 public:
+    // Writes the chosen sections to a buffer, or reads them back, as the transfer decides.
+    void TransferSections(char* buffer, unsigned int size, unsigned int sections, int unk,
+                          DatabaseBufferTransfer& transfer);
     void ReloadTreeArchive();
     void ImportPrimaryTableStorage();
     void PopulateSecondaryTableStorage();

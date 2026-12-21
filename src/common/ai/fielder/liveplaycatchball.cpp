@@ -80,11 +80,11 @@ bool cLivePlayAI::HasTimeBeforeBallEvent(float window)
 // Whether the scene's options select mode 1 for the live-play checks.
 bool cLivePlayAI::IsSceneOptionMode1()
 {
-    return mScene->mUnk6F8->mGameOptions->mMode == 1;
+    return mScene->mUnk6F8->mSettings->mMode == 1;
 }
 
 // Whether the scene's options select mode 2 for the live-play checks.
 bool cLivePlayAI::IsSceneOptionMode2()
 {
-    return mScene->mUnk6F8->mGameOptions->mMode == 2;
+    return mScene->mUnk6F8->mSettings->mMode == 2;
 }
