@@ -1,5 +1,7 @@
 #include "memalloc.h"
 
+MEMHOOKS gMemHooks;
+
 // Forwards an allocation with caller-specified alignment and offset.
 extern "C" void* MEM_allocalign(const char* name, int size, int alignment, int offset,
                                 int memoryClass) {

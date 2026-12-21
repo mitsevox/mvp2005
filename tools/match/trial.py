@@ -92,7 +92,8 @@ def disassemble(obj, symbol):
             # objects: show the relocation's target in its place.
             text = insns[-1]
             if "REL24" in kind or "REL14" in kind:
-                text = re.sub(r"\S+$", sym, text)
+                # Only the target: "bne cr7,40" keeps its condition register field.
+                text = re.sub(r"[^\s,]+$", lambda _: sym, text)
             else:
                 text = re.sub(r"-?\w+(\(r\d+\))$", rf"{sym}\1", text)
                 text = re.sub(r",-?\w+$", f",{sym}", text)
