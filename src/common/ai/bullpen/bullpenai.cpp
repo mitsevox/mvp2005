@@ -91,7 +91,7 @@ void cBullpenAI::RefreshPitchersForSide(int side) {
     if (first) {
         int animationFlag = 0;
         if (first->mSlot != 1)
-            animationFlag = first->mAnim360.mInt2C;
+            animationFlag = first->mAppearance.mThrows;
 
         int assignedPair;
         if (!animationFlag) {

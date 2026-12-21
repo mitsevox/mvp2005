@@ -90,4 +90,26 @@ public:
 
 } // namespace EAGL
 
+namespace EAGLInternal {
+
+// A profiler region of EAGL's own (InstanceCrowd.o .debug 0x123AB). In the debug library it holds
+// a ProfilerRegion; the library the game shipped with was built without the profiler, so here it
+// keeps nothing.
+class InternalProfilerRegion {
+public:
+    InternalProfilerRegion(const char* description, unsigned int graphcolour) {}
+};
+
+} // namespace EAGLInternal
+
+// What the profiler charges drawing time to; rendermethod.cpp defines them.
+extern EAGLInternal::InternalProfilerRegion ProfilePolySubmission;
+extern EAGLInternal::InternalProfilerRegion ProfileStateChanges;
+extern EAGLInternal::InternalProfilerRegion ProfileSkinning;
+extern EAGLInternal::InternalProfilerRegion ProfileMemoryFlushing;
+extern EAGLInternal::InternalProfilerRegion ProfileUseTexture;
+extern EAGLInternal::InternalProfilerRegion ProfileDrawSetup;
+extern EAGLInternal::InternalProfilerRegion ProfileMemCopies;
+extern EAGLInternal::InternalProfilerRegion ProfileDeferredDraws;
+
 #endif

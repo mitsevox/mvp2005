@@ -228,7 +228,7 @@ public:
 
     cPitcherAIUnk734(cScene* scene);
     void Reset();
-    void RollPitchInjury(float speed, int pitch);
+    void RollPitchInjury(float speed, int spot);
     void CheckPitcherStaminaInjury(float threshold);
 };
 
@@ -383,7 +383,7 @@ public:
     void RearmPitchCountdown();
     void OnRunnerIncreasesLead();
     COORD3 GetPitchDirection();
-    void Unk80235EDC(float speed, int pitch);
+    void Unk80235EDC(float speed, int spot);
     void Unk80235F7C();
     void Unk80235FB4();
     void OrderPitchList(int* ordered, const int* pitches);
