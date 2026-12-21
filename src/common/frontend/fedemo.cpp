@@ -107,7 +107,7 @@ bool cFEDemo::IsIdle()
     return false;
 }
 
-// A game of baseball takes an hour and the short games ten minutes.
+// A demonstration of a baseball game ends after an hour, one of the short games after ten minutes.
 inline int cFEDemo::GetMinutes()
 {
     bool isShort = cFESettings::Get()->IsHomeRunDerby() || cFESettings::Get()->IsPitcherShowdown()
