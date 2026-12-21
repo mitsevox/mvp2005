@@ -184,6 +184,14 @@ public:
     int mUnk668;
 };
 
+// Four numbers that are set before a game; nothing read so far says what for.
+struct cFEUnk688 {
+    int mUnk0;
+    int mUnk4;
+    int mUnk8;
+    int mUnkC;
+};
+
 // The front end's one block of shared settings, and what it knows about the game that is on.
 class cFESettings {
 public:
@@ -241,7 +249,16 @@ public:
     unsigned int mTeamKey; // 0x67C
     float mUnk680;
     int mUnk684;
-    char mPad688[0x18];
+    cFEUnk688 mUnk688;     // 0x688
+    int mUnk698;
+    int mUnk69C;
+
+    void SetUnk688(cFEUnk688 value) { mUnk688 = value; }
+    void SetUnk698(int a, int b)
+    {
+        mUnk698 = a;
+        mUnk69C = b;
+    }
 };
 
 #endif

@@ -26,6 +26,7 @@ class	cBatterAIUnk8	src/common/ai/batter/batterai.h
 class	cBatterAIUnkE0	src/common/ai/batter/batterai.h
 class	cBatterAIUnkPair	src/common/ai/batter/batterai.h
 class	cBatterAIUnkPoints	src/common/ai/batter/batterai.h
+class	cFEUnk688	src/common/frontend/fesettings.h
 class	cFielderAIUnkC4	src/common/ai/fielder/fielderaiprivate.h
 class	cPitcherAIUnk38	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnk440	src/common/ai/pitcher/pitcherai.h
@@ -50,6 +51,8 @@ class	cSceneUnk718	src/common/ai/scenes/scene.h
 class	cSceneUnk71C	src/common/ai/scenes/scene.h
 class	cSceneUnkUnkC	src/common/ai/scenes/scene.h
 class	cSub5F4	src/common/ai/player/player.h
+class	cUnk80335604	src/common/frontend/femanager.cpp
+class	cUnk80440574	src/common/frontend/femanager.cpp
 class	cUnk80619D10	src/common/ai/scenes/scenestates.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geom.h
@@ -58,6 +61,8 @@ declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk08	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geom.h
+declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
+declared	SetUnk80620424	src/common/frontend/femanager.cpp
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	cActionGoal16::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
@@ -181,6 +186,7 @@ declared	cFEGroup::Unk0C0	src/common/frontend/feelement.h
 declared	cFEGroup::Unk110	src/common/frontend/feelement.h
 declared	cFEItemList::Unk080	src/common/frontend/feitemlist.h
 declared	cFEItemList::Unk098	src/common/frontend/feitemlist.h
+declared	cFELayout::Unk210	src/common/frontend/felayout.h
 declared	cFELineupBatting::Unk230	src/common/frontend/screens/felineupbatting.h
 declared	cFELineupBatting::Unk258	src/common/frontend/screens/felineupbatting.h
 declared	cFELineupDefense::Unk230	src/common/frontend/screens/felineupdefense.h
@@ -218,6 +224,8 @@ declared	cFEScreen::Unk260	src/common/frontend/fescreen.h
 declared	cFEScreen::Unk268	src/common/frontend/fescreen.h
 declared	cFEScreen::Unk270	src/common/frontend/fescreen.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
+declared	cFESettings::SetUnk688	src/common/frontend/fesettings.h
+declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnk6C	src/common/frontend/feshape.h
 declared	cFEShape::Unk088	src/common/frontend/feshape.h
 declared	cFEShape::Unk0A8	src/common/frontend/feshape.h
@@ -306,6 +314,7 @@ declared	cPresentationCamera::Slot9	src/common/camera/presentationcamera.h
 declared	cScene::ClientSlot5	src/common/ai/scenes/scene.h
 declared	cScene::ClientSlot6	src/common/ai/scenes/scene.h
 declared	cScene::ClientSlot7	src/common/ai/scenes/scene.h
+declared	cScene::IsUnk780	src/common/ai/scenes/scene.h
 declared	cScene::Slot3	src/common/ai/scenes/scene.h
 declared	cSceneUnk718::IsUnk1A4Set	src/common/ai/scenes/scene.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
@@ -361,6 +370,7 @@ symbol	Speech_Unk4006__Fi	0x8001B7F4
 symbol	Speech_Unk4007__Fii	0x8001B848
 symbol	Speech_Unk4008__Fi	0x8001B8A4
 symbol	Speech_UnkA002__Fi	0x8001B8F8
+symbol	ClientSlot5__10cFEManager	0x800B72E8
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0
 symbol	SetUnk000__13cFEScreenDataiii	0x800C1FC8
 symbol	GetUnk000__13cFEScreenDataPiN21	0x800C1FD8
@@ -381,6 +391,15 @@ symbol	ResetUnk020__13cFEScreenData	0x800C2100
 symbol	SetUnk59C__13cFEScreenDataPCii	0x800C218C
 symbol	SetUnk644ToCurrent__13cFEScreenData	0x800C2210
 symbol	GetUnk644__C13cFEScreenData	0x800C2248
+symbol	Unk028__9cFELayoutPM9cFEScreenFP9cFEScreen_v	0x800C6B5C
+symbol	GetUnk02C__7cFEDemoP13cGameSettings	0x800DA12C
+symbol	PickRandomUnk02C__7cFEDemoP13cGameSettings	0x800DA134
+symbol	PickUnk02C__7cFEDemoP13cGameSettings	0x800DA16C
+symbol	Unk030__13cFEHelpLayoutiPM9cFEScreenFP9cFEScreeni_b	0x800ED590
+symbol	Unk1F0__9cFELayouti	0x801455C8
+symbol	Unk1F8__9cFELayouti	0x80145618
+symbol	Unk200__9cFELayouti	0x80145668
+symbol	Unk208__9cFELayouti	0x801456B8
 symbol	Slot8__13cBeastGlobals	0x8014827C
 symbol	Unk80149F6C__9cGameLoop	0x80149F6C
 symbol	Slot1__9cGameLoop	0x80150DA4

@@ -41,6 +41,15 @@ public:
 
     // The scene in a slot, 0 to 2, or 0 when the slot is free.
     cScene* GetScene(int slot) const { return mScenes[slot]; }
+    // Whether the frame that is run now is not drawn. A paused loop always draws.
+    bool IsBlank() const
+    {
+        if (mPaused)
+            return false;
+        if (mBlankFrames > 0)
+            return true;
+        return false;
+    }
 
     // What Run will return: 0 while the game goes on.
     int GetExitCode() const { return mExitCode; }

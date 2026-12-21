@@ -342,6 +342,9 @@ public:
     void ReleaseAllTrackedAnimationBanks();
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     FONT* GetReservedFont() const { return mFonts[22]; }
+    ResourceArchiveCache* GetArchiveCache() { return &mArchiveCache; }
+    // The skeletons are not modeled yet, so this is only where they start.
+    void* GetSkeletonCache() { return mUnknown125E0; }
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
 

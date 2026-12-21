@@ -109,6 +109,8 @@ private:
 public:
     // The front end's own records, or 0 while they are not loaded.
     Table* GetFallback() const { return mFallback; }
+    int LoadFallback();
+    void ClearFallback();
 
 private:
     friend cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash, Table* table);
@@ -117,9 +119,7 @@ private:
     void CloseArchive();
     void OpenArchive(const char* name);
     int LoadDefaultTables();
-    int LoadFallback();
     void ReplaceTable(Table*& table, int capacity);
-    void ClearFallback();
     void ClearPrimary();
     void ClearSecondary();
     void ClearOverrides();

@@ -34,28 +34,72 @@ enum eGameMode {
     NUM_GAMEMODES
 };
 
-// In progress: only the mode is known.
+// The games that are not a full game of baseball, by the game mode each belongs to (the table at
+// 0x80619418).
+enum eMiniGame {
+    MINIGAME_NONE,
+    MINIGAME_HRDERBY,
+    MINIGAME_PITCHERSHOWDOWN,
+    MINIGAME_BATTERPITCHERDUEL,
+    MINIGAME_BATTINGPRACTICE,
+    MINIGAME_BATTING,
+    MINIGAME_PITCHING,
+    MINIGAME_FIELDING,
+    MINIGAME_PREVIEW_STADIUM = 10
+};
+
+// In progress.
 class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
+    int GetMiniGame() const { return mMiniGame; }
+    unsigned int GetVolume(int kind) const { return mVolumes[kind]; }
 
-    char mPad000[0x120];
-    int mUnk120;       // 0x120
-    char mPad124[0x108];
-    int mGameMode;     // 0x22C an eGameMode
+    char mPad000[4];
+    unsigned char mVolumes[5]; // 0x004 of the five kinds of sound, 255 the loudest
+    char mPad009[1];
+    unsigned short mUnk00A;    // 0x00A
+    char mPad00C[8];
+    int mUnk014[2];            // 0x014 a number for each side's controls
+    char mPad01C[0x10];
+    int mUnk02C;               // 0x02C
+    char mPad030[0x3C];
+    int mUsers[2];             // 0x06C the user who plays each side, or -1
+    int mMiniGame;             // 0x074 an eMiniGame
+    char mPad078[0xA8];
+    int mIsDemo;               // 0x120
+    char mPad124[0x68];
+    int mUnk18C;               // 0x18C which of two pitching games
+    char mPad190[0x9C];
+    int mGameMode;             // 0x22C an eGameMode
 };
 
-// The holder of one set of settings. In progress.
+// The game's place in the season. In progress.
+struct cGameSchedule {
+    char mPad00[0x24];
+    int mStadium;       // 0x24
+    char mPad28[0x5C];
+    int mGame;          // 0x84
+    void* mUnk88;       // 0x88
+};
+
+struct cSceneRoster;
+
+// Everything one game is played with. In progress.
 struct cGameSettingsSlot {
-    char mPad00[0x10];
+    char mPad00[0xC];
+    cGameSchedule* mSchedule; // 0x0C
     cGameSettings* mSettings; // 0x10
+    cSceneRoster* mRoster;    // 0x14 the two teams
+    char mPad18[0x3C];
+    int mUnk54;               // 0x54 the game was played to its end
 };
 
-// The settings of the game being played and the ones the menus edit. In progress.
+// The games that can be on at once. The first is the only one but in the home run derby and the
+// pitcher showdown, where the second player's game is the other. In progress.
 struct cGameSettingsStore {
     int mUnk0;
-    cGameSettingsSlot* mCurrent; // 0x4
-    cGameSettingsSlot* mMenu;    // 0x8
+    cGameSettingsSlot* mGames[2]; // 0x4
 };
 
 extern cGameSettingsStore* lbl_806192E0;

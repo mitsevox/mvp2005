@@ -3,7 +3,9 @@
 #include "common/frontend/festatemachine.cpp"
 #include "common/frontend/festate.cpp"
 #include "common/frontend/fesettings.cpp"
-#include "common/frontend/fescreenfile.cpp"
+#include "common/frontend/femanager.cpp"
+#include "common/frontend/femovieplayer.cpp"
+#include "common/frontend/fescreenfactory.cpp"
 #include "common/frontend/fescreendata.cpp"
 #include "common/frontend/archiveload.h"
 #include "common/frontend/archivetext.h"
@@ -188,3 +190,7 @@ void ArchiveRequestQueue::Poll()
         mArchives[index].Poll();
     DispatchReady();
 }
+
+#include "common/frontend/fedemo.cpp"
+#include "common/frontend/felayout.cpp"
+#include "common/frontend/fehelplayout.cpp"

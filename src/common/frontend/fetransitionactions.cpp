@@ -6,17 +6,16 @@
 #include "common/database/gamesettings.h"
 #include "common/frontend/fechoices.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/femovieplayer.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/festatemachine.h"
 
 #include <string.h>
 
-// The game's sound player and the movie player behind the menus.
+// The game's sound player.
 extern "C" void* fn_8001BC4C();
 extern "C" void fn_8001BDAC(void* player, int sound);
-extern "C" void* fn_800B8144();
-extern "C" void fn_800B82D0(void* player, int movie, int immediate);
 // Two steps of putting the default database in place.
 extern "C" void fn_8007295C(cDatabaseTableManager* manager);
 extern "C" void fn_800766B8(cDatabaseTableManager* manager, int);
@@ -157,8 +156,8 @@ void cFESetGameMode::Perform(const cFEExit&)
     if (IsSet()) {
         int mode = mMode;
         fn_8007FDD4(lbl_8061930C, mode);
-        fn_80086DFC(lbl_806192E0->mCurrent->mSettings, mode);
-        fn_80086DFC(lbl_806192E0->mMenu->mSettings, mode);
+        fn_80086DFC(lbl_806192E0->mGames[0]->mSettings, mode);
+        fn_80086DFC(lbl_806192E0->mGames[1]->mSettings, mode);
         cFESettings::Get()->mData.SetToDefaults();
     }
 }
@@ -307,7 +306,7 @@ bool cFEChangeMovie::IsSet() const
 void cFEChangeMovie::Perform(const cFEExit&)
 {
     if (IsSet())
-        fn_800B82D0(fn_800B8144(), mMovie, 0);
+        cFEMoviePlayer::Get()->Play(mMovie, 0);
 }
 
 // The movie's name, then whether it loops.
