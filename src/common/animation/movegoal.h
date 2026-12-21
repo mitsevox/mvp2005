@@ -26,9 +26,10 @@ public:
     cMoveGoal* SetMode3();
     void EnableFlag26();
     void EnableFlag15();
+    void SetFlags13And14() { mFlags |= 0x6000; }
     void SetUnk70(float value);
     void SetUnk70WithFlag19(float value);
-    cMoveGoal* SetUnk78(int value);
+    cMoveGoal* SetUnk78(cPlayer* player);
     cMoveGoal* SetUnk74(float value);
     void RollReach(cPlayer* player, cScene* scene);
     unsigned int GetEventType(int mode);
@@ -47,7 +48,7 @@ private:
     char mPad54[0x1C];       // 0x54..0x6F: remaining movement state
     float mUnk70;            // 0x70: positive value supplied by fielding routines
     float mUnk74;            // 0x74: value propagated to the embedded movement request
-    int mUnk78;              // 0x78: value supplied by a fielding task, full role unresolved
+    cPlayer* mUnk78;         // 0x78: the player a fielder moves with, full role unresolved
     char mPad7C[0x2C];       // 0x7C..0xA7: remaining movement state
     unsigned int mFlags;     // 0xA8: movement switches
 };

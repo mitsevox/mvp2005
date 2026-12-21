@@ -74,8 +74,15 @@ OSThread* __gUnkThread1 AT_ADDRESS(OS_BASE_CACHED | 0x00D8);
 int __gUnknown800030C0[2] AT_ADDRESS(OS_BASE_CACHED | 0x30C0);
 u8 __gUnknown800030E3 AT_ADDRESS(OS_BASE_CACHED | 0x30E3);
 #else
-#define __OSBusClock  (*(u32 *)(OS_BASE_CACHED | 0x00F8))
-#define __OSCoreClock (*(u32 *)(OS_BASE_CACHED | 0x00FC))
+// The boot data at the start of cached memory, for compilers without absolute addressing.
+typedef struct OSLowMem {
+    u8 pad00[0xF8]; // Boot data that no GCC-built unit here reads.
+    u32 busClock;
+    u32 coreClock;
+} OSLowMem;
+
+#define __OSBusClock  (((OSLowMem *)OS_BASE_CACHED)->busClock)
+#define __OSCoreClock (((OSLowMem *)OS_BASE_CACHED)->coreClock)
 #endif
 
 #define OS_BUS_CLOCK   __OSBusClock
