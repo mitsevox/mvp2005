@@ -206,22 +206,42 @@ unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsign
 struct DatabaseCompactRow {
     DatabaseCompactRow() { Clear(); }
     DatabaseCompactRow(const DatabaseCompactRow& row);
-    virtual ~DatabaseCompactRow();
+    virtual ~DatabaseCompactRow() {}
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     void Clear();
     void SetExpiry(unsigned short expiry);
+    unsigned short GetDay() const { return mTiming.mDay; }
+    void SetReply() { mReply = 1; }
+    // An injury takes both the X and Y codes, the low six bits first.
+    int GetInjury() const
+    {
+        int low = mCodeX;
+        int high = mCodeY;
+        return (high << 6) | low;
+    }
 
     unsigned int mWords[3]; // Opaque payload words.
-    unsigned int mFlags;
+    union {
+        unsigned int mFlags;
+        struct {
+            unsigned int mExpires : 1;
+            unsigned int mReply : 1;
+            unsigned int mKind : 6;
+            unsigned int mCodeX : 6;
+            unsigned int mCodeY : 6;
+            unsigned int mCodeU : 6;
+            unsigned int mCodeV : 6;
+        };
+    };
     struct Timing {
-        unsigned short mUnknown00; // Unmodeled halfword before the expiry threshold.
+        unsigned short mDay;
         unsigned short mExpiry;
     } mTiming;
 };
 
 // Packs five codes into the same row layout as its base.
 struct DatabasePackedCodesRow : DatabaseCompactRow {
-    DatabasePackedCodesRow(const DatabasePackedCodesRow& row);
+    DatabasePackedCodesRow(const DatabaseCompactRow& row);
     DatabasePackedCodesRow(int code);
     DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
                            unsigned int thirdWord, signed char second, signed char third,

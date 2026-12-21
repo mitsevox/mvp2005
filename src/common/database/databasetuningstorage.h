@@ -258,25 +258,4 @@ private:
     float mValues[13];
 };
 
-// In progress. This is the part of a compact slot that moves through the cursor.
-class DatabaseCompactTransferSlot {
-public:
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-private:
-    unsigned int mPending;
-    unsigned int mSecondaryState;
-    DatabaseCompactRow mRow;
-};
-
-// In progress. The reset slot follows the deleting destructor in the native table.
-class DatabaseCompactSlotStore {
-public:
-    virtual ~DatabaseCompactSlotStore();
-    virtual void Reset();
-
-private:
-    unsigned int mControlWord;
-};
-
 #endif

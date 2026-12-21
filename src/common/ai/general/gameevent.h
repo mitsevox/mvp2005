@@ -31,10 +31,13 @@ enum eGameEvent {
     STATEVENT_PITCH_DROPPED3RDSTRIKE = 0x55,
     PLAYEREVENT_PITCH_SELECTED = 0x59,
     PLAYEREVENT_PITCH_INITIATED = 0x5A,
+    PLAYEREVENT_ATTEMPTS_STOLENBASE = 0x5E,
+    PLAYEREVENT_PICK_OFF_THROW = 0x6A,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
     PLAYEREVENT_EXTREME_INJURY = 0x77,
     PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
+    PLAYEREVENT_RUNNER_LEADOFF = 0x8A,
 
     SCRIPTEVENT_SCRIPTSTART = 0xA4,
     SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6
@@ -67,6 +70,41 @@ public:
         : cGameEvent(PLAYEREVENT_SAFE_BASE_DETERMINED), mPlayer(player) {}
 
     cPlayer* mPlayer; // 0x8 the batter
+};
+
+// The pitcher throws to a base with a runner on it.
+class cPickoffThrowEvent : public cGameEvent {
+public:
+    cPickoffThrowEvent();
+
+    int mBase; // 0x8 the base thrown to
+};
+
+// A runner breaks for the next base.
+class cStealAttemptEvent : public cGameEvent {
+public:
+    cStealAttemptEvent(cPlayer* runner, int base)
+        : cGameEvent(PLAYEREVENT_ATTEMPTS_STOLENBASE), mRunner(runner), mFromBase(base) {}
+    virtual ~cStealAttemptEvent() {}
+
+    cPlayer* mRunner; // 0x8 the runner stealing
+    int mFromBase;    // 0xC the runner's base word (player +0x5BC) as they break
+};
+
+// A runner starts a step away from the base or back to it.
+class cRunnerLeadoffEvent : public cGameEvent {
+public:
+    cRunnerLeadoffEvent() : cGameEvent(PLAYEREVENT_RUNNER_LEADOFF), mRetreat(-1), mRunner(0) {}
+    virtual ~cRunnerLeadoffEvent() {}
+
+    // Fills in the runner and which way they step.
+    void Set(cPlayer* runner, int retreat) {
+        mRetreat = retreat;
+        mRunner = runner;
+    }
+
+    int mRetreat;     // 0x8 0 for a step away, 1 for a step back; -1 until set
+    cPlayer* mRunner; // 0xC the runner leading off
 };
 
 // A player has been hurt.

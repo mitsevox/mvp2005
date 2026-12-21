@@ -355,7 +355,7 @@ extern "C" void fn_8017BA50(cAIManager* manager, cPlayer* player, int base, int 
 extern "C" void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update)
 {
     movement->mTargetBase = base;
-    fn_80255314(movement, base, update);
+    movement->SetTargetBase(base, update);
     cPlayer* player = movement->mPlayer;
     fn_8017BA50(player->mScene->mUnk700, player, base, 7);
 }

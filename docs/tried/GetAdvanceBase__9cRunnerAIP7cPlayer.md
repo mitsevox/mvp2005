@@ -14,3 +14,5 @@ linked through the `NonMatching` runner unit.
 
 All forms used the pinned ProDG runner unit flags and objdiff. The reference form
 preserves the subobject access seen in the target and stays in the source.
+
+Exact (100% objdiff) with the next base computed first and limited to the target, then a common return of the base. Returning target + 1 directly gives 12 instructions against 15, 81.5% in trial.py.
