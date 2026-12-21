@@ -187,6 +187,7 @@ public:
         return runners;
     }
     cInGameTeam* GetTeam(int side) { return &mTeams[side]; }
+
     // The side at bat, as an index into the teams.
     bool GetBattingSide() const
     {

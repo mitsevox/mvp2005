@@ -90,8 +90,19 @@ public:
     static void CacheProfiles();
     static cSkillTunables* GetProfile(int profile);
 
-    // Each reads one pitch speed setting from a difficulty's profile, or from the shared profile 4
-    // when that difficulty does not override it.
+    // Each reads one setting from a difficulty's profile, or from the shared profile 4 when that
+    // difficulty does not override it.
+    static float GetUserAssistTime(int profile) {
+        if (GetProfile(profile)->UseUserAssistTime)
+            return GetProfile(profile)->UserAssistTime;
+        return GetProfile(4)->UserAssistTime;
+    }
+    static float GetCPUFielderThrowPower(int profile) {
+        if (GetProfile(profile)->UseCPUFielderThrowPower)
+            return GetProfile(profile)->CPUFielderThrowPower;
+        return GetProfile(4)->CPUFielderThrowPower;
+    }
+
     static float GetPitchSpeedApplyMin(int profile) {
         if (GetProfile(profile)->UsePitchSpeedApplyMin)
             return GetProfile(profile)->PitchSpeedApplyMin;

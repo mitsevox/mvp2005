@@ -20,12 +20,6 @@ extern "C" int fn_80088234(cSceneUnkUnkC* log, int side);
 extern "C" float fn_8008942C(cPitchHistory* history, int side, int pitch, float*, float*, float score);
 // Reads how long an action's animation takes. Returns whether it is known.
 extern "C" int fn_8028B068(cMovementRequest* goal, float* time);
-// The difficulty a player plays at, 0 to 3.
-extern "C" int fn_802536D0(cPlayer* player);
-// Sets a pitcher's stamina to a fraction of the rated one.
-extern "C" void fn_80252DF4(cPlayerPitcher* pitcher, float fraction);
-// Draws a pitcher's stamina for the game.
-extern "C" void fn_80252A94(cPlayerPitcher* pitcher, bool update);
 // One of a side's game options as a value from 0 to 1.
 extern "C" float fn_80087ABC(cGameSettings* settings, int selector, int side);
 // Tells the scene which three pitchers of a side are in use.
@@ -138,7 +132,7 @@ float cPitcherAI::GetAveragePitchSpeed(int side)
     cPlayer* pitcher = GetScene()->GetLineupPlayer(side, 0);
     float speed = 80.0f;
     if (pitcher) {
-        difficulty = fn_802536D0(pitcher);
+        difficulty = pitcher->GetDifficulty();
         speed = mState->mUnk38.GetAverageSpeed(side) * 20.152f;
     }
     float factor = GetPitchSpeedFactor(speed, difficulty, GetScene(), side);
@@ -161,7 +155,7 @@ bool cPitcherAI::UseStretch()
         case 0x276:
             return true;
         }
-        if (pitcher->mInt48 == 18 || pitcher->mInt48 == 19)
+        if (pitcher->mRole == PITCHERROLE_SETUP || pitcher->mRole == PITCHERROLE_CLOSER)
             return true;
         if (fn_801A6DB8(GetScene())->mAlwaysStretch)
             return true;
@@ -370,14 +364,14 @@ void cPitcherAIUnk38::PitchTable::Refresh(int side)
     Record records[5];
     PitchEntry entry;
     cPlayer* batter = mState->mScene->GetCurrentBatter();
-    int difficulty = batter ? fn_802536D0(batter) : 1;
+    int difficulty = batter ? batter->GetDifficulty() : 1;
     for (int i = 0; i < 5; ++i) {
         records[i].Clear();
         entry = mEntries[i];
         entry.mWeightIndex = difficulty;
         records[i].mPitch = entry.mPitch;
         if (entry.mPitch) {
-            if (fn_802536D0(mState->mScene->GetCurrentBatter()) == 0)
+            if (mState->mScene->GetCurrentBatter()->GetDifficulty() == 0)
                 records[i].mScore = mEntries[i].GetBaseScore();
             else
                 records[i].mScore = fn_8008942C(history, side, entry.mPitch, &records[i].mUnk4,
@@ -972,7 +966,7 @@ void cPitcherAIState::RefreshPitcher(int side, bool update)
 {
     cPlayer* pitcher = mScene->GetLineupPlayer(side, 0);
     if (pitcher) {
-        fn_80252A94(pitcher, update);
+        pitcher->SetPitching(update);
         side = mScene->ResolveSide(side);
         RefreshSide(side);
         mAI->RefreshBullpenPitchers(side);
@@ -1074,7 +1068,7 @@ void cPitcherAIState::OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer
         mScene->mUnk6F8->mRoster->mTeams[side].GetPlayerStatus((unsigned char)outgoing->mByte70C);
     if (status == ROSTER_INJURED || status == ROSTER_UNK3) {
         cPlayerPitcher& pitching = *incoming;
-        fn_802531FC(&pitching);
+        pitching.StartEntry();
         pitching.mFlag44_2 = 1;
     }
 }
@@ -1200,7 +1194,7 @@ void cPitcherAI::OnSetupPlay()
     if (GetScene()->mMode == 3) {
         cPlayer* starter = GetScene()->GetLineupPlayer(0, 0);
         float stamina = 1.0f;
-        switch (fn_802536D0(starter)) {
+        switch (starter->GetDifficulty()) {
         case 0:
             stamina = 0.85f;
             break;
@@ -1215,7 +1209,7 @@ void cPitcherAI::OnSetupPlay()
             break;
         }
         cPlayerPitcher& pitching = *starter;
-        fn_80252DF4(&pitching, stamina);
+        pitching.SetStaminaFraction(stamina);
     }
     mState->mUnk440.mUnk2EC = 0;
 }
@@ -1321,7 +1315,7 @@ void cPitcherAI::NotifyRosterPitchers(int amount, int value, int skipCurrent)
         for (int index = 0; index < count; ++index) {
             cPlayer* player = scene->GetRosterPlayer(side, index);
             if (current != player)
-                player->Unk80253244(amount, value);
+                player->WarmUp(amount, value);
         }
     }
 }

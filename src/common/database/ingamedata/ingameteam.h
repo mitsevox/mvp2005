@@ -477,6 +477,22 @@ public:
     void Substitute(unsigned char rosterIndex, int position);
     void ChangePitcher(int playerID, int runs, int opponentRuns, int inning, int runnersOnBase);
 
+    // The runs the club has scored, in one inning and over all of them. An inning is counted from 0.
+    int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
+    void SetInningRuns(unsigned char inning, int runs) { mRecord.mBytes[inning] = runs; }
+    void AddRun(unsigned char inning)
+    {
+        if (mRecord.mBytes[inning] < 255)
+            ++mRecord.mBytes[inning];
+    }
+    int GetRuns() const
+    {
+        int runs = 0;
+        for (int inning = 0; inning < 128; ++inning)
+            runs += GetInningRuns(inning);
+        return runs;
+    }
+
     // The pitching staff.
     int IsStarter(int playerID);
     int IsLongReliever(int playerID);
@@ -491,22 +507,6 @@ public:
     void AddBullpenPitcher(unsigned char rosterIndex);
     int GetBullpenPlayer(int index);
     float GetPitcherEnergy();
-
-    // The line score. An inning is counted from 0.
-    int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
-    void SetInningRuns(unsigned char inning, int runs) { mRecord.mBytes[inning] = runs; }
-    int GetRuns() const
-    {
-        int runs = 0;
-        for (int inning = 0; inning < 128; ++inning)
-            runs += GetInningRuns(inning);
-        return runs;
-    }
-    void AddRun(unsigned char inning)
-    {
-        if (mRecord.mBytes[inning] < 255)
-            ++mRecord.mBytes[inning];
-    }
 
     // Statistics. A field is one of the enumerators above, a row is a roster index, a set is a
     // StatSet, and a split is 0, 1 or ALL_STAT_SPLITS. The season forms add this game to the season

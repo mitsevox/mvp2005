@@ -50,6 +50,7 @@ enum eScenarioPlayer {
 class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
+    bool IsMode2() const { return mMode == 2; }
     int GetController(int side) const { return mControllers[side]; }
     int GetDifficulty(int side) const { return mDifficulty[side]; }
     int GetScenarioInning() const { return mScenarioInning; }
@@ -63,11 +64,13 @@ public:
     char mPad000[0xC];   // 0x000 layout unknown
     int mMode;           // 0x00C mode compared by the live-play AI
     int mUnk10;          // 0x010 unknown use: at 0 a pickoff leaves the runner no delay
-    int mDifficulty[2];  // 0x014 difficulty by side
+    int mDifficulty[2];  // 0x014 the difficulty each side's user plays at
     int mInningLimit;    // 0x01C number of scheduled innings
     int mUnk20;          // 0x020 players can be hurt when it is 1, or 2 (then see cSceneUnk6F8's
                          //       +0x0C)
-    char mPad024[0x48];  // 0x024 layout unknown
+    char mPad024[4];     // 0x024 layout unknown
+    int mFieldingErrors; // 0x028 fielders can misplay the ball
+    char mPad02C[0x40];  // 0x02C layout unknown
     int mControllers[2]; // 0x06C the controller that plays each side, or -1
     char mPad074[0xAC];  // 0x074 layout unknown
     int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out

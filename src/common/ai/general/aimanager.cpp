@@ -32,7 +32,6 @@ class cUnk806204F0;
 extern "C" int fn_8006BE18(cSceneUnk6F8* setup);
 extern "C" void fn_80089094(void* unknown, int playerID);
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
-extern "C" void fn_80252DF4(cPlayerPitcher* pitcher, float stamina);
 extern "C" int fn_8006A1B4(cSceneUnk6F8* setup);
 extern unsigned int lbl_8068BE9C; // name hash of the mixer in use
 extern "C" void fn_80176884(cBullpenAI* bullpen);
@@ -68,7 +67,6 @@ extern "C" void fn_801C2F28(cBatterAI* batter, cPlayer* runner, cPlayer* fielder
 extern "C" void fn_801C30F8(cBatterAI* batter);
 extern "C" void fn_801DBDD0(cFielderAI* fielder);
 extern "C" void fn_801DBE30(cFielderAI* fielder, int event, cGameEvent* payload, int value);
-extern "C" void fn_80252C1C(cPlayerPitcher* pitcher);
 extern "C" void fn_803295F0();
 extern "C" void fn_80339F60(cUnk806204F0* unknown);
 
@@ -1195,8 +1193,7 @@ int cAIManager::SubstitutePlayer(int side, cPlayer* incoming, cPlayer* outgoing,
     ClearPitcherFlag();
     int changed = ReplacePlayer(side, incoming, outgoing, outgoing, eventDetail);
     if (changed == 1) {
-        cPlayerPitcher& pitching = *incoming;
-        fn_80252C1C(&pitching);
+        incoming->RefreshEntryLead();
         fn_801A6820(mScene);
     }
     return changed;
@@ -1213,8 +1210,7 @@ int cAIManager::MakeDoubleSwitch(int side, cPlayer* firstIn, cPlayer* firstOut, 
     int firstChanged = ReplacePlayer(side, firstIn, firstOut, secondOut, 0);
     int secondChanged = ReplacePlayer(side, secondIn, secondOut, firstOut, 0);
     if (firstChanged == 1 && secondChanged == 1) {
-        cPlayerPitcher& pitching = *firstIn;
-        fn_802531FC(&pitching);
+        firstIn->StartEntry();
         int changedSide = firstOut->mInt708;
         cInGameTeam* team = mScene->mUnk6F8->mRoster->GetTeam(changedSide);
         firstPlace = (unsigned char)team->FindLineupSpot(team->FindRosterIndex(firstIn->mInt704, 1));
@@ -1243,8 +1239,7 @@ int cAIManager::MakeDoubleSwitch(int side, cPlayer* firstIn, cPlayer* firstOut, 
         fn_801A6820(mScene);
     } else {
         if (firstChanged == 1) {
-            cPlayerPitcher& pitching = *firstIn;
-            fn_802531FC(&pitching);
+            firstIn->StartEntry();
             cPlayerSubstitutionEvent event(firstOut, firstIn, 0);
             fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             fn_801A6820(mScene);
@@ -1348,7 +1343,7 @@ void cAIManager::StartWarmingUp(cPlayer* pitcher)
         if (!IsWarmingUp(pitcher) && count <= 1) {
             team->AddBullpenPlayer(pitcher->mInt704);
             pitcher->SetReferencePlayer(0);
-            fn_802531FC(pitcher);
+            pitcher->StartEntry();
             cBullpenPlayerChangeEvent event(1, pitcher);
             fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             mPitcherAI->RefreshBullpenPitchers(pitcher->mInt708);
@@ -2197,7 +2192,7 @@ int cLineupSnapshot::Restore()
             pitcher->SetFieldSlot(13);
             pitcher->mInt460 = 0;
             mScene->AssignPlayerSlot(pitcher, 0);
-            fn_80252DF4(pitcher, stamina * 0.01f);
+            pitcher->SetStaminaFraction(stamina * 0.01f);
         }
     }
 
@@ -2208,7 +2203,7 @@ int cLineupSnapshot::Restore()
             batting->ChangePitcher(playerID, 0, 0, mInning, 0);
         cPlayer* pitcher = mScene->GetPlayerByID(battingSide, playerID);
         if (pitcher) {
-            fn_80252DF4(pitcher, stamina * 0.01f);
+            pitcher->SetStaminaFraction(stamina * 0.01f);
             pitcher->mInt460 = 0;
         }
     }
