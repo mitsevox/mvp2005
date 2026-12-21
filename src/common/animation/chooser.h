@@ -20,16 +20,15 @@ public:
 
     // A number from 0 to range - 1. file and line name the caller (__FILE__, __LINE__).
     unsigned int Random(unsigned int range, const char* file, int line);
-    // A number from 0 up to range.
-    float RandomFloat(float range, const char* file, int line)
-    {
-        return Random(1000000, file, line) * range * 0.000001f;
-    }
 
 private:
     unsigned int mLastResult;
     unsigned int mSeedWords[6];
 };
+
+inline float cScene::RandomFloat(float top, const char* file, int line) {
+    return mRandom->Random(1000000, file, line) * top * 0.000001f;
+}
 
 class cAnimClip;
 
@@ -231,8 +230,8 @@ extern "C" bool fn_8026DC5C(cPlayer* player, cChooseTarget* target);
 
 // A stick value from 0 to 8 for a controller slot. The linear chooser passes selector 0.
 int Unk8026D184(int slot, int selector);
-// Unknown game code outside the gameplay objects (0x8014E388, unsplit): a point for an index.
-COORD3 Unk8014E388(int index);
+// Where a base is on the field: 0 to 2 for first to third, anything else for home plate.
+COORD3 GetBasePosition(int base);
 // Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
 void Unk80303CA0(const char* text, float, float, float, ...);
 

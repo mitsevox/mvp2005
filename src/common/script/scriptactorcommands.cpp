@@ -121,7 +121,7 @@ void cPlayerAttributes::Begin(cScriptCommandContext* context, int track, float, 
 {
     cPlayer* player = context->GetTrackPlayer(track);
     if (mNoDirt) {
-        player->ClearDirt();
+        player->mAppearance.ClearDirt();
     }
     if (mAttachBall) {
         cBallActor* ball = context->mScene->mBall;

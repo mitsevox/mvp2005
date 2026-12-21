@@ -16,6 +16,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
+#include "gc/exception/basepositions.h"
 #include <math.h>
 
 
@@ -1340,7 +1341,17 @@ void cPlayer::SetDefaultAppearance()
     mAppearance.mSocks = SOCKS_0;
     mAppearance.mBatGlove = 0;
     mAppearance.mBoneProfile = 31;
-    ClearDirt();
+    mAppearance.mDirtLeftButt = 0;
+    mAppearance.mDirtRightButt = 0;
+    mAppearance.mDirtLeftQuad = 0;
+    mAppearance.mDirtRightQuad = 0;
+    mAppearance.mDirtLeftShin = 0;
+    mAppearance.mDirtRightShin = 0;
+    mAppearance.mDirtChest = 0;
+    mAppearance.mRipBackLeft = 0;
+    mAppearance.mRipBackRight = 0;
+    mAppearance.mRipFrontLeft = 0;
+    mAppearance.mRipFrontRight = 0;
     mAppearance.mUniformFlagB4 = 0;
     mAppearance.mOldUniform = 0;
     mShownAppearance = mAppearance;
@@ -1455,12 +1466,10 @@ extern cPlayerThrowRatingTuning lbl_8068CCF4;
 extern cPlayerTuningUnkCCF8 lbl_8068CCF8;
 extern cPlayerInjuryTuning lbl_8068CCFC;
 
-extern "C" int fn_8014E498(COORD3 position, float* distanceSquared);
-
 // Finds the nearest base in the field plane, with optional squared distance.
 int cPlayer::GetNearestBase(float* distanceSquared)
 {
-    return fn_8014E498(mPosition, distanceSquared);
+    return FindNearestBase(mPosition, distanceSquared);
 }
 
 // Updates the field assignment and refreshes animation state when it changes.
@@ -1597,8 +1606,8 @@ int cPlayer::Unk8023F1EC()
 {
     if (mSlot == 17)
         return 0;
-    unsigned int starPower = Get(PLAYERATTRIB_STARPOWER) - 3;
-    if (starPower <= 1)
+    int starPower = Get(PLAYERATTRIB_STARPOWER);
+    if (starPower == 3 || starPower == 4)
         return 1;
     float value = Unk80253F54(0, 2, 0);
     if (value > 0.0f)
@@ -1646,9 +1655,9 @@ void cPlayer::ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
 {
     int torso = PART_TORSO;
     int legs = PART_LEGSP;
+    int arms = PART_NBFA;
     int year = fn_802C41A0(lbl_8061E978->GetTextureCache(), key->mTextureSetSlot, slot,
                            key->mForceOverride);
-    int arms = PART_NBFA;
     if (slot == 17 && !key->mNoJacket && parts->HasGroup(PART_TORSO_M)) {
         torso = PART_TORSO_M;
     } else if (slot == 14) {
@@ -1809,9 +1818,7 @@ void cPlayer::ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey*
         wearingHat = gWearingHat;
     if (wearingHat) {
         head->Disable(HEAD_PART_HAIR);
-        int helmet = 0;
-        if (IsBattingOrOnDeck(slot) || slot == 10 || slot == 11 || slot == 12)
-            helmet = 1;
+        int helmet = IsBattingOrOnDeck(slot) || slot == 10 || slot == 11 || slot == 12;
         int year = fn_802C41A0(lbl_8061E978->GetTextureCache(), key->mTextureSetSlot, slot,
                                key->mForceOverride);
         if (helmet && year <= 1954)
@@ -2380,17 +2387,7 @@ void cPlayerAppearance::Reset()
     mSocks = SOCKS_0;
     mBatGlove = 0;
     mBoneProfile = 0;
-    mDirtLeftButt = 0;
-    mDirtRightButt = 0;
-    mDirtLeftQuad = 0;
-    mDirtRightQuad = 0;
-    mDirtLeftShin = 0;
-    mDirtRightShin = 0;
-    mDirtChest = 0;
-    mRipBackLeft = 0;
-    mRipBackRight = 0;
-    mRipFrontLeft = 0;
-    mRipFrontRight = 0;
+    ClearDirt();
     mUniformFlagB4 = 0;
     mOldUniform = 0;
 }

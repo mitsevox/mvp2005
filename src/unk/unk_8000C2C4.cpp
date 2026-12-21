@@ -1,15 +1,7 @@
 #include "unk/platformruntime.h"
+#include "unk/videoframebuffer.h"
 
 #include "eagl/base.h"
-
-typedef struct _GXRenderModeObj GXRenderModeObj;
-
-// Components supplied as words to the diagnostic framebuffer operations.
-struct FrameBufferColor {
-    unsigned int mY;
-    unsigned int mCb;
-    unsigned int mCr;
-};
 
 // Diagnostic framebuffer state, including the borrowed image and mode.
 struct PlatformFrameBuffer {

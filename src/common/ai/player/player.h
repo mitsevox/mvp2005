@@ -18,8 +18,8 @@
 int BaseToRunnerSlot(int base);
 
 // The base a runner's field slot stands for: -1 for the batter (9), 0 to 3 for slots 10 to 13,
-// else -1 (0x8014E310).
-int Unk8014E310(int slot);
+// else -1.
+int RunnerSlotToBase(int slot);
 
 // Returns the pitch group used by the batter and pitcher lookup tables.
 int GetPitchGroup(int pitch);
@@ -287,6 +287,22 @@ enum eSocks {
 // player joins the game. The field names follow the database's columns.
 struct cPlayerAppearance {
     void Reset();
+
+    // Wipes the dirt and the torn cloth off the uniform.
+    void ClearDirt()
+    {
+        mDirtLeftButt = 0;
+        mDirtRightButt = 0;
+        mDirtLeftQuad = 0;
+        mDirtRightQuad = 0;
+        mDirtLeftShin = 0;
+        mDirtRightShin = 0;
+        mDirtChest = 0;
+        mRipBackLeft = 0;
+        mRipBackRight = 0;
+        mRipFrontLeft = 0;
+        mRipFrontRight = 0;
+    }
 
     char mLastName[0x20];       // 0x00 the name on the shirt
     unsigned int mNameHash;     // 0x20 HashString of the name
@@ -779,7 +795,7 @@ public:
     float GetUnk14WithWindow();
     float GetUnk18WithWindow();
 
-    // The base the player's slot stands for (Unk8014E310). An inline, defined in
+    // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
 
@@ -1313,21 +1329,6 @@ public:
                 mAppearance.mFace2004Style = fn_80337844(gOverrideHeadIndex);
         }
     }
-    // Wipes the dirt and the torn cloth off the uniform.
-    void ClearDirt()
-    {
-        mAppearance.mDirtLeftButt = 0;
-        mAppearance.mDirtRightButt = 0;
-        mAppearance.mDirtLeftQuad = 0;
-        mAppearance.mDirtRightQuad = 0;
-        mAppearance.mDirtLeftShin = 0;
-        mAppearance.mDirtRightShin = 0;
-        mAppearance.mDirtChest = 0;
-        mAppearance.mRipBackLeft = 0;
-        mAppearance.mRipBackRight = 0;
-        mAppearance.mRipFrontLeft = 0;
-        mAppearance.mRipFrontRight = 0;
-    }
 
     // The steps of Init that set how the player looks: first like nobody in particular, then from
     // the database row of the team's manager or of the player.
@@ -1414,7 +1415,7 @@ public:
     // A pitch rolls one of these two, by how much stamina the pitcher has left.
     void RollPitcherStaminaInjury();
     void RollPitcherThrowInjury();
-    // Rolls for a pitcher hit by a batted ball: its speed and the spot on his body it hit.
+    // Rolls for a pitcher hit by a batted ball: its speed and the spot on their body it hit.
     void RollComebackerInjury(float speed, int spot);
     void RollDiveCatchInjury();
     void RollHomeTagInjury();
@@ -1433,6 +1434,7 @@ public:
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
     float GetThrowRatingScale();
+    COORD3 GetVec320() const { return mVec320; }
     int GetThrowRatingBand(float rating);
     float GetRatingBandValue(int band, int selector);
     bool Unk8024E194(int);

@@ -15,7 +15,7 @@ public:
     int mCode;              // 0x0
 };
 
-// A player has been hurt (PLAYEREVENT_INJURY): what the injury is and how long he will be out.
+// A player has been hurt (PLAYEREVENT_INJURY): what the injury is and how long they will be out.
 class cInjuryEventData : public cGameEventData {
 public:
     cInjuryEventData(int injury, int minDays, int maxDays, int int704, int int708)
@@ -39,8 +39,8 @@ public:
     void SetUnkC(int value) { mUnkC = value; }
 
     cPlayer* mPlayer;       // 0x08 the player who was hit
-    int mUnkC;              // 0x0C set when the animation he is in has id 0x559BE1 and the ball hit
-                            //      his head or body
+    int mUnkC;              // 0x0C set when the animation they are in has id 0x559BE1 and the ball hit
+                            //      their head or body
 };
 
 #endif

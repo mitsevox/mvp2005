@@ -139,7 +139,9 @@ public:
 
     // A pending strategy and a cleared strategy have no active flags.
     bool HasStrategyFlag(int flag) const {
-        return mStrategy != -1 && mStrategy != 0 && (mStrategy & flag) != 0;
+        if (mStrategy != -1 && mStrategy != 0)
+            return (mStrategy & flag) != 0;
+        return false;
     }
 
 private:

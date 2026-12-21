@@ -16,17 +16,6 @@ inline float DegToRad(float deg) {
 // The square root of x, as a float. The name is ours; the function is realmath's (0x804028E4).
 float Sqrt(float x);
 
-// The value a share position (0 to 1) of the way from low to high.
-inline float Interpolate(float low, float position, float high) {
-    return low + position * (high - low);
-}
-
-// How far value is from low to high, 0 at low and 1 at high; 0 when the range is empty.
-inline float RangePosition(float low, float value, float high) {
-    float range = high - low;
-    return range > 0.0f ? (value - low) / range : 0.0f;
-}
-
 // A 2-component vector: typedef 0x219B7 of an unnamed 8-byte struct (0x1184).
 typedef struct {
     float x, y;
@@ -73,5 +62,80 @@ extern "C" float rcos(float turns);
 // The identity matrix, a realmath global its static setup (0x80402570) fills in. The name is
 // ours.
 extern MATRIX4 gIdentityMatrix;
+
+// The zero vector (all three 0).
+extern const COORD3 gZeroCoord3;
+
+// Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
+inline COORD3 Add(const COORD3& a, const COORD3& b) {
+    COORD3 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    return r;
+}
+
+inline COORD3 Subtract(const COORD3& a, const COORD3& b) {
+    COORD3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+inline COORD3 Scale(const COORD3& v, float s) {
+    COORD3 r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    return r;
+}
+
+inline COORD3 Divide(const COORD3& v, float d) {
+    COORD3 r;
+    float s = 1.0f / d;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    return r;
+}
+
+inline void ScaleBy(COORD3& v, float s) {
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+}
+
+inline float DotProduct(const COORD3& a, const COORD3& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+inline float Length(const COORD3& v) {
+    return Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+// The length of a vector's ground part (x and z).
+inline float FlatLength(const COORD3& v) {
+    return Sqrt(v.x * v.x + v.z * v.z);
+}
+
+// The unit vector along v, or zero when v is zero.
+inline COORD3 Normalize(const COORD3& v) {
+    float length = Length(v);
+    if (length != 0.0f)
+        return Divide(v, length);
+    return gZeroCoord3;
+}
+
+// The value a fraction of the way from start to end.
+inline float Interpolate(float start, float fraction, float end) {
+    return start + fraction * (end - start);
+}
+
+// How far value is from low to high, 0 at low and 1 at high; 0 when the range is empty.
+inline float RangePosition(float low, float value, float high) {
+    float range = high - low;
+    return range > 0.0f ? (value - low) / range : 0.0f;
+}
 
 #endif

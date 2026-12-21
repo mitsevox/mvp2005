@@ -26,19 +26,19 @@ bool cPlayer::CanRollInjury()
     return false;
 }
 
-// Picks the injury an event gives the player and how long he will be out, and tells the game.
+// Picks the injury an event gives the player and how long they will be out, and tells the game.
 void cPlayer::ApplyInjury(int event)
 {
+    int i = 0;
     int injury = 0;
     int minDays = 0;
     int maxDays = 0;
     mScene->mUnk700->mInjuryState.RecordInjury(event);
 #line 921 "/mvp2004/source/common/ai/player/playerinjuries.cpp"
-    float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+    float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
     int major = roll < GetInjuryTuning()->GetMajorChance();
 
     float majorWeight = 0.0f;
-    int i;
     for (i = 0; i < 10; i++) {
         if (gMajorInjuries[event][i])
             majorWeight += GetInjuryTuning()->GetWeight(gMajorInjuries[event][i]);
@@ -48,12 +48,10 @@ void cPlayer::ApplyInjury(int event)
     if (majorWeight <= 0.0f)
         major = 0;
 
-    int minor = 0;
-    if (!major)
-        minor = 1;
+    int minor = !major;
     if (major) {
 #line 946
-        roll = mScene->mRandom->RandomFloat(majorWeight, __FILE__, __LINE__);
+        roll = mScene->RandomFloat(majorWeight, __FILE__, __LINE__);
         float reached = 0.0f;
         for (i = 0; i < 10; i++) {
             if (gMajorInjuries[event][i]) {
@@ -66,7 +64,7 @@ void cPlayer::ApplyInjury(int event)
                 break;
         }
 #line 971
-        roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         if (roll < GetInjuryTuning()->GetLongAbsenceChance()) {
             minDays = GetInjuryTuning()->GetLongMinDays(injury);
             maxDays = GetInjuryTuning()->GetLongMaxDays(injury);
@@ -82,7 +80,7 @@ void cPlayer::ApplyInjury(int event)
                 minorWeight += GetInjuryTuning()->GetWeight(gMinorInjuries[event][i]);
         }
 #line 999
-        roll = mScene->mRandom->RandomFloat(minorWeight, __FILE__, __LINE__);
+        roll = mScene->RandomFloat(minorWeight, __FILE__, __LINE__);
         float reached = 0.0f;
         for (i = 0; i < 10; i++) {
             if (gMinorInjuries[event][i]) {
@@ -127,7 +125,7 @@ void cPlayer::RollBaseRunningInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_BASE_RUNNING)) {
 #line 1075
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(41) * GetInjuryTuning()->GetBaseRunning();
         if (gForceInjuries || gForceInjury[INJURY_BASE_RUNNING])
             roll = 0.0f;
@@ -141,7 +139,7 @@ void cPlayer::RollFeetFirstSlideInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_FEETFIRST_SLIDING)) {
 #line 1093
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(41) * GetInjuryTuning()->GetFeetFirstSliding();
         if (gForceInjuries || gForceInjury[INJURY_FEETFIRST_SLIDING])
             roll = 0.0f;
@@ -150,13 +148,13 @@ void cPlayer::RollFeetFirstSlideInjury()
     }
 }
 
-// Rolls for a runner hurt on a play a fielder makes on him: one time in five, however durable he is.
+// Rolls for a runner hurt on a play a fielder makes on them: one time in five, however durable they are.
 void cPlayer::RollFielderPlayInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_HEADFIRST_SLIDING)) {
         const float odds = 20.0f;
 #line 1111
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         if (gForceInjuries || gForceInjury[INJURY_HEADFIRST_SLIDING])
             roll = 0.0f;
         if (roll < odds)
@@ -169,7 +167,7 @@ void cPlayer::RollHeadFirstSlideInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_HEADFIRST_SLIDING)) {
 #line 1128
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(41) * GetInjuryTuning()->GetHeadFirstSliding();
         if (gForceInjuries || gForceInjury[INJURY_HEADFIRST_SLIDING])
             roll = 0.0f;
@@ -183,7 +181,7 @@ void cPlayer::RollDoublePlayThrowInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_DOUBLEPLAY_THROW)) {
 #line 1147
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(44) * GetInjuryTuning()->GetDoublePlayThrow();
         if (gForceInjuries || gForceInjury[INJURY_DOUBLEPLAY_THROW])
             roll = 0.0f;
@@ -192,12 +190,12 @@ void cPlayer::RollDoublePlayThrowInjury()
     }
 }
 
-// Rolls for a tired pitcher hurting his arm on a pitch.
+// Rolls for a tired pitcher hurting their arm on a pitch.
 void cPlayer::RollPitcherStaminaInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_PITCHER_STAMINA)) {
 #line 1165
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(42) * GetInjuryTuning()->GetPitcherStamina();
         if (gForceInjuries || gForceInjury[INJURY_PITCHER_STAMINA])
             roll = 0.0f;
@@ -206,12 +204,12 @@ void cPlayer::RollPitcherStaminaInjury()
     }
 }
 
-// Rolls for a pitcher who still has stamina hurting his arm on a pitch.
+// Rolls for a pitcher who still has stamina hurting their arm on a pitch.
 void cPlayer::RollPitcherThrowInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_PITCHER_THROW)) {
 #line 1183
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(42) * GetInjuryTuning()->GetPitcherThrow();
         if (gForceInjuries || gForceInjury[INJURY_PITCHER_THROW])
             roll = 0.0f;
@@ -220,7 +218,7 @@ void cPlayer::RollPitcherThrowInjury()
     }
 }
 
-// Rolls for a pitcher hurt by a ball hit back at him faster than 50 mph. The spot on his body that
+// Rolls for a pitcher hurt by a ball hit back at them faster than 50 mph. The spot on their body that
 // was hit decides the injury; the odds grow with the ball's speed.
 void cPlayer::RollComebackerInjury(float speed, int spot)
 {
@@ -257,7 +255,7 @@ void cPlayer::RollComebackerInjury(float speed, int spot)
         }
         if (IsInjuryEventEnabled(injury)) {
 #line 1250
-            float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+            float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
             float odds = GetInjuryOdds(42);
             float chance = 0.0f;
             switch (injury) {
@@ -277,10 +275,10 @@ void cPlayer::RollComebackerInjury(float speed, int spot)
             const float fastScale = 1.2f;
             float position = RangePosition(minSpeed, speed, maxSpeed);
             float scale = Interpolate(slowScale, position, fastScale);
-            odds = odds * chance * scale;
+            float threshold = chance * odds * scale;
             if (gForceInjuries || gForceInjury[INJURY_PITCHER_COMEBACKER])
                 roll = 0.0f;
-            if (roll < odds) {
+            if (roll < threshold) {
                 int extreme = 0;
                 cPlayerNode618::Playback playback = ((cPlayerNode618*)mNodes618[0])->GetPlayback();
                 if (playback.mAsset->GetAsset()->GetClips()->GetCount() == 0x559BE1 &&
@@ -304,7 +302,7 @@ void cPlayer::RollDiveCatchInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_DIVE_CATCH)) {
 #line 1327
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(44) * GetInjuryTuning()->GetDiveCatch();
         if (gForceInjuries || gForceInjury[INJURY_DIVE_CATCH])
             roll = 0.0f;
@@ -318,7 +316,7 @@ void cPlayer::RollHomeTagInjury()
 {
     if ((IsAnimationCode33(this, 0) || IsAnimationCode34(this, 0)) && CanRollInjury() && IsInjuryEventEnabled(INJURY_HOME_TAG)) {
 #line 1389
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(44) * GetInjuryTuning()->GetHomeTag();
         if (gForceInjuries || gForceInjury[INJURY_HOME_TAG])
             roll = 0.0f;
@@ -332,7 +330,7 @@ void cPlayer::RollWallCatchInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_WALL_CATCH)) {
 #line 1407
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(44) * GetInjuryTuning()->GetWallCatch();
         if (gForceInjuries || gForceInjury[INJURY_WALL_CATCH])
             roll = 0.0f;
@@ -341,13 +339,13 @@ void cPlayer::RollWallCatchInjury()
     }
 }
 
-// Rolls for a batter hurt by a pitch that hits him. The part of the body that was hit, turned round
-// for a left-handed batter, decides which injury he gets.
+// Rolls for a batter hurt by a pitch that hits them. The part of the body that was hit, turned round
+// for a left-handed batter, decides which injury they get.
 void cPlayer::RollHitByPitchInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_BATTER_HITBYPITCH_23)) {
 #line 1425
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(43) * GetInjuryTuning()->GetHitByPitch();
         if (gForceInjuries || gForceInjury[INJURY_BATTER_HITBYPITCH])
             roll = 0.0f;
@@ -427,7 +425,7 @@ void cPlayer::RollBrawlInjury()
 {
     if (CanRollInjury() && IsInjuryEventEnabled(INJURY_BATTER_PITCHER_BRAWL)) {
 #line 1582
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(43) * GetInjuryTuning()->GetBrawl();
         if (gForceInjuries || gForceInjury[INJURY_BATTER_PITCHER_BRAWL])
             roll = 0.0f;
@@ -436,12 +434,12 @@ void cPlayer::RollBrawlInjury()
     }
 }
 
-// Rolls for a batter hurt by his own foul ball, which only spots 5 to 8 of the body allow.
+// Rolls for a batter hurt by their own foul ball, which only spots 5 to 8 of the body allow.
 void cPlayer::RollFoulBallInjury(int spot)
 {
     if ((spot == 5 || spot == 7 || spot == 6 || spot == 8) && CanRollInjury() && IsInjuryEventEnabled(INJURY_BATTER_HITBYFOULBALL)) {
 #line 1608
-        float roll = mScene->mRandom->RandomFloat(100.0f, __FILE__, __LINE__);
+        float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
         float odds = GetInjuryOdds(43) * GetInjuryTuning()->GetHitByFoulBall();
         if (gForceInjuries || gForceInjury[INJURY_BATTER_HITBYFOULBALL])
             roll = 0.0f;
