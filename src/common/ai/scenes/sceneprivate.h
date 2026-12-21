@@ -1,6 +1,7 @@
 #ifndef SCENEPRIVATE_H
 #define SCENEPRIVATE_H
 
+#include "common/clamp.h"
 #include "realcore/realmath.h"
 
 class cScene;
@@ -24,6 +25,7 @@ public:
     bool NextController(int& controller);
     void ClearCameraRequest();
     void NextCamera();
+    int IsActive() const { return mActive; }
 
 private:
     void SetActive(int active);
@@ -52,10 +54,6 @@ inline float InterpolateSceneValue(float low, float weight, float high)
 {
     return low + weight * (high - low);
 }
-
-// Keep a scene value between the supplied endpoints.
-#define CLAMP(value, low, high) \
-    ((value) > (high) ? (high) : (value) < (low) ? (low) : (value))
 
 inline float ClampSceneValue(float low, float value, float high)
 {

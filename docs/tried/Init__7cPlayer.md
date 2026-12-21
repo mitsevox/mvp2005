@@ -1,6 +1,6 @@
 # cPlayer::Init (0x8023CD70)
 
-**88.0% (trial.py; report 96.46%), 2026-12-01, player lane.** Same instruction count (789).
+**88.0% (trial.py; report 97.59%), 2026-12-21, player lane.** Same instruction count (789).
 What is left:
 - the target loads a zero into r29 before the first call (`li r29,0` ahead of
   `bl Init__12cPlayerActor`) and stores it to the seven int words of the +0x5F4 sub-struct

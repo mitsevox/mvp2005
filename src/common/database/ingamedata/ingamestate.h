@@ -118,6 +118,15 @@ struct cInGameSituation {
             mBases[base].Clear();
     }
 
+    // The team at bat and the one in the field: 0 or 1.
+    int GetBattingSide() const
+    {
+        if (mBattingSide)
+            return 1;
+        return 0;
+    }
+    int GetFieldingSide() const { return mBattingSide == 0; }
+
     unsigned char mInning;                // 0x00 counted from 0
     unsigned char mOuts;                  // 0x01 in this half-inning
     unsigned char mStrikes;               // 0x02 in this plate appearance, as the next three
@@ -158,11 +167,12 @@ public:
     void ResetCount();
     void ResetSituation();
 
-    TeamSide GetBattingSide() const
+    // The side at bat, as an index into the teams.
+    bool GetBattingSide() const
     {
-        TeamSide side = TEAM_HOME;
+        bool side = false;
         if (mState.mBattingSide)
-            side = TEAM_AWAY;
+            side = true;
         return side;
     }
 

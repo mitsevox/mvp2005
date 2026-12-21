@@ -135,4 +135,10 @@ inline float Interpolate(float start, float fraction, float end) {
     return start + fraction * (end - start);
 }
 
+// How far value is from low to high, 0 at low and 1 at high; 0 when the range is empty.
+inline float RangePosition(float low, float value, float high) {
+    float range = high - low;
+    return range > 0.0f ? (value - low) / range : 0.0f;
+}
+
 #endif

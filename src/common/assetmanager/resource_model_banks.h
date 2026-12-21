@@ -10,6 +10,8 @@ public:
     RenderModelSnapshot(const RenderModelSnapshot&);
     virtual ~RenderModelSnapshot();
 
+    RenderModelGroupSlots* GetGroupSlots() { return &mGroupSlots; }
+
     EAGL::Model* mModel;
 
 private:

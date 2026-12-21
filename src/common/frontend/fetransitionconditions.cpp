@@ -284,7 +284,7 @@ bool cFECheckList::Check(const cFEScreenName&)
             || ((mChecks & (1 << 1))
                 && !lbl_8061930C->HasPairedRowHeaderCode(lbl_8061930C->CountPairedRows(0) - 1, 0)))
             return false;
-        if ((mChecks & (1 << 2)) && !lbl_806192E0->mCurrent->mSettings->mUnk120)
+        if ((mChecks & (1 << 2)) && !lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts)
             return false;
         if (mChecks & (1 << 3))
             return false;

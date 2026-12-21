@@ -30,7 +30,11 @@ public:
 
 class cRandomGenerator;
 class cScene;
+class cBenchAI;
 class cBullpenAI;
+class cScriptInput;
+class cScriptManager;
+class cSceneReplay;
 class cDefStrategyMgr;
 class cDefSubstitutionMgr;
 class cOffStrategyMgr;
@@ -38,6 +42,7 @@ class cPlayer;
 class cPitcherAI;
 class cBatterAI;
 class cBallActor;
+class cBatActor;
 class cUmpire;
 class cUmpireAI;
 class cSceneObject;
@@ -50,6 +55,8 @@ struct cSceneRules {
     int mEnableBatterProgression; // 0x18
     char mPad1C[0x50];        // 0x1C unresolved rule fields through +0x6B
     int mSplitScreen;         // 0x6C two players' scenes share the screen side by side
+    int mUnk70;               // 0x70 players wear the uniform of the side the user plays for
+    int mUnk74;               // 0x74 the pitcher is nobody on the roster
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
@@ -62,10 +69,17 @@ class cSceneEventNode : public cLibNodeUser {};
 int IsControllerControlActive(int slot, int control);
 extern "C" float ReadControllerValue(int controller, int control);
 
+// What +0x0C of the record below points to. In progress: only the word the injury check reads.
+struct cSceneUnk6F8UnkC {
+    char mPad0[0x84];            // 0x000 layout unknown
+    int mUnk84;                  // 0x084 nonzero: no injuries when the settings' +0x20 is 2
+};
+
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
 // remain unknown.
 struct cSceneUnk6F8 {
-    char mPad0[0x10];            // 0x000 layout before the options pointer is unmodeled
+    char mPad0[0xC];             // 0x000 layout unknown
+    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check reads it
     cGameSettings* mGameOptions; // 0x010 the settings of the game
     cInGameState* mRoster;      // 0x014 both clubs and the situation
 };
@@ -133,7 +147,7 @@ public:
     cAIInjuryState mInjuryState; // 0x228 tracks eligibility and counts by injury event
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     cBullpenAI* mBullpenAI;      // 0x3A8 the bullpen role
-    char mPad3AC[4];            // 0x3AC other AI role not modeled here
+    cBenchAI* mBenchAI;          // 0x3AC the players on the bench and on deck
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
     cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cFielderAI* mFielderAI;      // 0x3B8 the fielding AI built by the manager
@@ -240,7 +254,8 @@ public:
     int mBallSlotCount;         // 0x6D8 number of entries in the ball pool
     int mUnk6DC;                // 0x6DC unknown use: cleared by Reset
     cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
-    char mPad6E4[0x10];         // 0x6E4 layout unknown
+    cBatActor* mBat;            // 0x6E4 the bat
+    char mPad6E8[0xC];          // 0x6E8 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
@@ -248,11 +263,13 @@ public:
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events
     cScriptManager* mScriptManager; // 0x710 starts the scripts that play between pitches
-    char mPad714[4];             // 0x714 layout unknown
+    cScriptInput* mScriptInput;  // 0x714 lets the controllers skip the scripts
     cSceneUnk718* mUnk718;       // 0x718 built in mode 9 only
     cSceneUnk71C* mUnk71C;       // 0x71C built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
-    char mPad724[0x5C];          // 0x724 layout unknown
+    char mPad724[0x20];          // 0x724 layout unknown
+    cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
+    char mPad748[0x38];          // 0x748 layout unknown
     // Unknown use: six flags cleared by Reset.
     int mUnk780;                 // 0x780
     int mUnk784;                 // 0x784
@@ -274,6 +291,19 @@ public:
     float BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
                                       float low, float high);
     int GetSideForController(int slot);
+
+    // The time played so far in seconds, whatever moment a replay shows.
+    float GetLiveTime() const { return mFrameCount * (1.0f / 60.0f); }
+
+    // The team side for an index: 0..2 stand for themselves, 3 is the side at bat and 4 the other.
+    int GetSide(int index)
+    {
+        if (index > 2) {
+            bool battingSide = mUnk6F8->mRoster->GetBattingSide();
+            index = index == 3 ? battingSide : !battingSide;
+        }
+        return index;
+    }
 
     // The player for the batting team's current lineup slot.
     cPlayer* GetCurrentBatter();

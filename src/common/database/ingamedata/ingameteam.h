@@ -459,6 +459,9 @@ public:
         return mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, rosterIndex);
     }
 
+    // A number from the manager's row.
+    int GetManagerInt(int field) { return mManager.DatabaseWideRowIndex::ReadInt(field, 0); }
+
     // The lineup.
     void SetPitcher(int playerID);
     void SwapLineupSpots(unsigned int first, unsigned int second);

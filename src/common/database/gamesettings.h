@@ -43,8 +43,10 @@ public:
     int mMode;           // 0x00C mode compared by the live-play AI
     char mPad010[0xC];   // 0x010 layout unknown
     int mInningLimit;    // 0x01C number of scheduled innings
-    char mPad020[0x100]; // 0x020 layout unknown
-    int mUnk120;         // 0x120
+    int mUnk20;          // 0x020 players can be hurt when it is 1, or 2 (then see cSceneUnk6F8's
+                         //       +0x0C)
+    char mPad024[0xFC];  // 0x024 layout unknown
+    int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out
     char mPad124[0xD0];  // 0x124 layout unknown
     int mUseRatingBoost; // 0x1F4 whether a game may raise or lower the clubs' ratings
     char mPad1F8[0x34];  // 0x1F8 layout unknown
