@@ -352,7 +352,7 @@ float cBatterAI::Unk801C6FD8() {
     float result = 0.0f;
     const float downScale = -3.0f;
     const float upScale = 31.0f;
-    const float highUpScale = 31.0f;
+    const float unusedScale = 31.0f;
     float scale = upScale;
     if (abs(mUnk140) < 0.28f)
         result = 11.0f;

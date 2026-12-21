@@ -6,3 +6,4 @@ the action directly instead of retaining a separate flag. Both timed branches us
 double threshold allowance of 1.5 frames at 60 Hz.
 
 Exact (100% objdiff) with a bool set by the batter-event and timing checks, and `HasStrategyFlag` with an early return.
+With the two checks joined in the if itself the function has 106 instructions against 110 and is 83.3% alike in trial.py.
