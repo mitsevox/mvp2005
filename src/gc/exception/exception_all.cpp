@@ -276,6 +276,8 @@ unsigned int cFloatColor::PackBgra() const
     return packed.word;
 }
 
+#include "gc/exception/positioniterator.cpp"
+
 // The runner slot for a base: 10, 11 and 12 for first, second and third, 18 for home and 9, the
 // batter, for no base.
 int BaseToRunnerSlot(int base)

@@ -69,8 +69,8 @@ bool cLivePlayAI::HasTimeBeforeBallEvent(float window)
     if (eventTime > 0.0f) {
         eventTime -= ball->mFlightTime;
         eventTime += mScene->mFrameCount * (1.0f / 60.0f);
-        if (mPredictedBallEventTime > 0.0f && eventTime > mPredictedBallEventTime)
-            eventTime = mPredictedBallEventTime;
+        if (mPredictions.mBallEventTime > 0.0f && eventTime > mPredictions.mBallEventTime)
+            eventTime = mPredictions.mBallEventTime;
         if (mScene->mFrameCount * (1.0f / 60.0f) + window < eventTime)
             return true;
     }
@@ -87,4 +87,22 @@ bool cLivePlayAI::IsSceneOptionMode1()
 bool cLivePlayAI::IsSceneOptionMode2()
 {
     return mScene->mUnk6F8->mGameOptions->mMode == 2;
+}
+
+// Whether a user controls the team in the field.
+bool cLivePlayAI::IsUserFielding()
+{
+    SceneGameOptions* options = mScene->mUnk6F8->mGameOptions;
+    if (options->mMode == 3)
+        return false;
+    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    bool user = false;
+    if (options->mControllerSlots[side] != -1)
+        user = true;
+    return user;
+}
+
+// Called when a throw's length can't be worked out. The game does nothing here.
+void cLivePlayAI::Unk80205684()
+{
 }

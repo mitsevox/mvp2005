@@ -5,6 +5,16 @@
 
 class cPlayer;
 
+// The bases in the order a runner reaches them.
+enum eBase { kBaseFirst, kBaseSecond, kBaseThird, kBaseHome };
+
+// The next base. A walk ends one past home plate.
+inline eBase& operator++(eBase& base)
+{
+    base = base <= kBaseHome ? (eBase)(base + 1) : base;
+    return base;
+}
+
 // One candidate for fielding a live ball. The name is ours.
 // In progress: the meanings of some result fields are unknown.
 struct CatchCandidate {
@@ -163,6 +173,13 @@ struct BaseFielderAssignments {
 
 // One fielder or base in a live-play ranking. The primary score depends on the sort's caller.
 struct LivePlayRank {
+    void Reset()
+    {
+        mSlot = -1;
+        mScore = -1.0f;
+        mDistance = 0.0f;
+    }
+
     int mSlot;                   // 0x00 player or base slot
     float mScore;                // 0x04 primary sort value
     float mDistance;             // 0x08 distance used to break ties

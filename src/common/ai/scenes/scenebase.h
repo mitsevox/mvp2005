@@ -51,6 +51,8 @@ public:
     cPresentationView* GetLayer(int layer);
     // The main layer's clock, in seconds.
     float GetTime();
+    // The seconds this scene has run for.
+    float GetElapsedTime() const { return mFrameCount * (1.0f / 60.0f); }
     // Places the main layer's clock, unless a replay has paused the game.
     void SetTime(float time);
     // Sets how many frames the main layer's clock moves for each frame drawn.
