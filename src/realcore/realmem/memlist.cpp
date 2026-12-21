@@ -9,25 +9,25 @@ MEMBLOCK* FREE_findlargest(MEMCLASS* heap, int minimum, int backwards) {
     }
     if (!backwards) {
         for (;;) {
-            do {
-                block = block->nextFree;
-            } while (block->size - (int)sizeof(MEMBLOCK) <= minimum);
-            if (block->tag == 0x4253) {
-                break;
+            block = block->nextFree;
+            if (block->size - (int)sizeof(MEMBLOCK) > minimum) {
+                if (block->tag == 0x4253) {
+                    break;
+                }
+                largest = block;
+                minimum = largest->size - sizeof(MEMBLOCK);
             }
-            largest = block;
-            minimum = largest->size - sizeof(MEMBLOCK);
         }
     } else {
         for (;;) {
-            do {
-                block = block->previousFree;
-            } while (block->size - (int)sizeof(MEMBLOCK) <= minimum);
-            if (block->tag == 0x4253) {
-                break;
+            block = block->previousFree;
+            if (block->size - (int)sizeof(MEMBLOCK) > minimum) {
+                if (block->tag == 0x4253) {
+                    break;
+                }
+                largest = block;
+                minimum = largest->size - sizeof(MEMBLOCK);
             }
-            largest = block;
-            minimum = largest->size - sizeof(MEMBLOCK);
         }
     }
     return largest;
@@ -37,16 +37,19 @@ MEMBLOCK* FREE_findlargest(MEMCLASS* heap, int minimum, int backwards) {
 MEMBLOCK* FREE_find(MEMCLASS* heap, int size, int backwards, int offset, unsigned int mask,
                    int& padding) {
     MEMFREE* block = &heap->freeList;
+    unsigned int position;
     int extra;
     if (!backwards) {
         do {
             block = block->nextFree;
-            extra = ((mask & ~((unsigned int)block + offset)) + 1) & mask;
+            position = (unsigned int)block + offset;
+            extra = ((mask & ~position) + 1) & mask;
         } while (size + extra > block->size);
     } else {
         do {
             block = block->previousFree;
-            extra = ((unsigned int)block + (block->size + offset)) & mask;
+            position = (unsigned int)block + (block->size + offset);
+            extra = position & mask;
         } while (size + extra > block->size);
     }
     if (block->tag == 0x4253) {

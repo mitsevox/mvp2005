@@ -3,7 +3,7 @@
 #ifndef GEOMGROUP_H
 #define GEOMGROUP_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // A shape that owns an array of child shapes; its bounds enclose theirs.
 class GeomGroup : public Geom {

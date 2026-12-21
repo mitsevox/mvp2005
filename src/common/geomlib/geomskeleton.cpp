@@ -78,7 +78,7 @@ void GeomSkeleton::Transform(const MATRIX4* matrices, bool keepPrevious) {
 #line 156
     GEOM_ASSERT(matrices != 0);
     for (int i = 0; i < mNumBones; i++)
-        mBones[i].mGeom->Transform(&matrices[mBones[i].mJoint], true);
+        mBones[i].Transform(matrices[mBones[i].mJoint], true);
     UpdateBounds();
     mPrepared = 1;
 }

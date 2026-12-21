@@ -14,6 +14,11 @@ int checkfreeblock(MEMBLOCK* block) {
     return valid;
 }
 
+// Reads a big-endian word from any address.
+inline unsigned int GetBigEndian32(const unsigned char* data) {
+    return (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
+}
+
 // Checks the marker and sentinel data associated with an allocator block.
 int checksentinel(MEMBLOCK* block) {
     int valid = 0;
@@ -33,12 +38,7 @@ int checksentinel(MEMBLOCK* block) {
         }
     } else if (block->tag == 0x424D) {
         if (block->classFlags & 0x2000) {
-            const unsigned char* end = (const unsigned char*)block + block->size;
-            unsigned int marker = ((unsigned int)end[sizeof(MEMBLOCK)] << 24) |
-                                  ((unsigned int)end[sizeof(MEMBLOCK) + 1] << 16) |
-                                  ((unsigned int)end[sizeof(MEMBLOCK) + 2] << 8) |
-                                  end[sizeof(MEMBLOCK) + 3];
-            if (marker == 0x42454E44) {
+            if (GetBigEndian32((unsigned char*)(block + 1) + block->size) == 0x42454E44) {
                 valid = 1;
             } else {
                 lbl_806EEA00 = 3;
