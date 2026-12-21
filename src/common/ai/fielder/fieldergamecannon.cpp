@@ -301,6 +301,18 @@ int cFielderGameCannon::TurnBarrel()
     return done;
 }
 
+// Shoots the ball out of the barrel.
+void cFielderGameCannon::Fire()
+{
+    cBallActor* ball = mScene->mBall;
+    ball->SetPosition(mMuzzle);
+    ball->SetQuat(gIdentityQuat);
+    COORD3 velocity = Scale(mDirection, mShotSpeed);
+    COORD3 spin = gZeroCoord3;
+    fn_8018B738(ball, mMuzzle, velocity, spin, mScene->GetElapsedTime(), 0.0f, 0.0f);
+    mState = kIdle;
+}
+
 // The span a shot's angle or speed is drawn from.
 struct Range {
     float mMin;
@@ -439,18 +451,6 @@ void cFielderGameCannon::PickShot()
     mShotDirection = Normalize(direction);
     mShotSpeed = speed;
     mState = kTurning;
-}
-
-// Shoots the ball out of the barrel.
-void cFielderGameCannon::Fire()
-{
-    cBallActor* ball = mScene->mBall;
-    ball->SetPosition(mMuzzle);
-    ball->SetQuat(gIdentityQuat);
-    COORD3 velocity = Scale(mDirection, mShotSpeed);
-    COORD3 spin = gZeroCoord3;
-    fn_8018B738(ball, mMuzzle, velocity, spin, mScene->GetElapsedTime(), 0.0f, 0.0f);
-    mState = kIdle;
 }
 
 void cFielderGameCannon::FireIfAimed()
