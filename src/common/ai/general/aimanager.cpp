@@ -23,8 +23,6 @@ extern "C" int fn_8017C6BC(cAIManager* manager);
 extern "C" void fn_801A1EDC(cScene* scene);
 extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
 extern "C" void fn_801BB800(cUmpireAI* umpire, int event, cBallActor* ball, cPlayer* player, int detail);
-extern "C" void fn_801C2C64(cBatterAI* batter);
-extern "C" void fn_801C2F28(cBatterAI* batter, cPlayer* runner, cPlayer* fielder, int reason);
 extern "C" void fn_803295F0();
 extern "C" cPlayer* fn_80180A34(cScene* scene, int playerID);
 extern "C" cPlayer* fn_801806C8(cScene* scene, int base, int slot, int playerID);
@@ -216,7 +214,7 @@ void cAIManager::OnBallPutInPlay()
     mFielderAI->Unk801DBC6C();
     mRunnerAI->OnBallPutInPlay();
     mPitcherAI->Unk8023590C();
-    fn_801C2C64(mUnk3A4);
+    mUnk3A4->OnBallPutInPlay();
 }
 
 // Keeps the fielding, running, batting and offensive strategy in step when a runner is removed.
@@ -224,7 +222,7 @@ void cAIManager::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 {
     mFielderAI->OnRunnerRemoved(runner, fielder, reason);
     mRunnerAI->RemoveRunner(runner, fielder, reason);
-    fn_801C2F28(mUnk3A4, runner, fielder, reason);
+    mUnk3A4->OnRunnerRemoved(runner, fielder, reason);
     mOffStrategy->OnRunnerRemoved(runner, fielder, reason);
 }
 

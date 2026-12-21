@@ -50,7 +50,8 @@ class cFielderAI;
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
     int mDifficulty;          // 0x00 the difficulty for a team nobody controls
-    char mPad4[0x10];         // 0x04 unresolved rule fields
+    int mUnk4;                // 0x04 lets the batter wait out the end of a play
+    char mPad8[0xC];          // 0x08 unresolved rule fields through +0x13
     int mUnk14;               // 0x14 set where the runners keep going on a ball in play
     int mEnableBatterProgression; // 0x18
     char mPad1C[0x14];        // 0x1C unresolved rule fields through +0x2F
@@ -61,11 +62,15 @@ struct cSceneRules {
     int mSplitScreen;         // 0x6C two players' scenes share the screen side by side
     int mUnk70;               // 0x70 players wear the uniform of the side the user plays for
     int mUnk74;               // 0x74 the pitcher is nobody on the roster
-    char mPad78[0xC];         // 0x78
+    char mPad78[4];           // 0x78 one rule field is unresolved
+    int mUnk7C;               // 0x7C keeps the batter from swinging
+    char mPad80[4];           // 0x80 one rule field is unresolved
     int mAlwaysStretch;       // 0x84
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
+// Whether the scene's play is held: a replay, a pause or the debug setting.
+extern "C" int fn_801A37D8(cScene* scene);
 
 // The scene-owned event source begins with the retail cLibNodeUser prefix.
 // In progress: the scene writes its own event source vtable.
@@ -73,6 +78,7 @@ class cSceneEventNode : public cLibNodeUser {};
 
 // Whether the assigned controller's enabled control is nonzero.
 int IsControllerControlActive(int slot, int control);
+float ReadControllerAngle(int controller, int control);
 extern "C" float ReadControllerValue(int controller, int control);
 
 // The team-owned batting order initialized at 0x8009643C.
@@ -140,6 +146,7 @@ struct cSceneRosterState {
     unsigned char mStrikes;      // 0x02 strikes in the current plate appearance
     unsigned char mBalls;        // 0x03 balls in the current plate appearance
     char mPad4[4];               // 0x04 remaining state bytes are unmodeled
+    int GetOuts() const { return mOuts; }
     // The team at bat and the one in the field: 0 or 1.
     int GetBattingSide() const
     {

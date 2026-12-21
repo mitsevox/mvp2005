@@ -72,7 +72,21 @@ extern const COORD3 gZeroCoord3;
 // The zero 2-component vector.
 extern const COORD2 gZeroCoord2;
 
+// A plane: the points p with mNormal . p == mDistance. The names are ours.
+struct cPlane {
+    COORD3 mNormal;     // 0x0
+    float mDistance;    // 0xC
+};
+
 // Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
+inline COORD3 MakeCoord3(float x, float y, float z) {
+    COORD3 r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    return r;
+}
+
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.x + b.x;
@@ -110,6 +124,24 @@ inline void ScaleBy(COORD3& v, float s) {
     v.x *= s;
     v.y *= s;
     v.z *= s;
+}
+
+// v turned the other way.
+inline COORD3 Negate(const COORD3& v) {
+    COORD3 r;
+    r.x = -v.x;
+    r.y = -v.y;
+    r.z = -v.z;
+    return r;
+}
+
+// The vector at right angles to both a and b.
+inline COORD3 CrossProduct(const COORD3& a, const COORD3& b) {
+    COORD3 r;
+    r.x = a.y * b.z - b.y * a.z;
+    r.y = b.x * a.z - a.x * b.z;
+    r.z = a.x * b.y - b.x * a.y;
+    return r;
 }
 
 inline float DotProduct(const COORD3& a, const COORD3& b) {

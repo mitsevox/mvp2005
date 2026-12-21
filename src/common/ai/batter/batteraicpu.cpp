@@ -3,19 +3,22 @@
 // __FILE__). Built inside batter_all.cpp. In progress: only parts of the CPU decisions and their
 // tuning and state are written. cBatterTunable follows the last function with this file's asserts (0x801D6D30) and the
 // CPU batter's helpers after it. EA's random-call line numbers are set with #line.
-// Its two static members are defined with the object's data, which is not split yet: sClassName
-// (0x8061CBF8, "cBatterTunable") and sNameHash (0x8068C41C), which the object's static initializer
-// sets to HashString("batterai", 0).
+// cBatterTunable::sClassName (0x8061CBF8, "cBatterTunable") is defined with the object's data, which
+// is not split yet.
 #include "common/ai/batter/batteraicpu.h"
 #include "common/ai/batter/batterai.h"
 #include "common/animation/chooser.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
+#include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/team/offstrategymgr.h"
 #include <stdio.h>
 #include <string.h>
+
+// The name the batter's tuning record is filed under.
+static const unsigned int gBatterTunablesName = HashString("batterai", 0);
 
 // The scenes the game runs. In progress: only the list's place is known.
 struct cSceneListUnk {
@@ -204,7 +207,7 @@ float cBatterAICPU::GetPitchWeakness()
     float weakness = 1.0f - mUnk34->mPitcherAI->GetEffectiveness();
     const float scales[4] = {1.0f, 1.5f, 4.0f, 5.5f};
     weakness *= scales[GetPitchingSideDifficulty()];
-    weakness = weakness > 1.0f ? 1.0f : (weakness >= 0.0f ? weakness : 0.0f);
+    weakness = CLAMP(weakness, 0.0f, 1.0f);
     return weakness;
 }
 
@@ -214,6 +217,39 @@ int cBatterAICPU::IsPitchAccuracyLow()
     if (mUnk34->mPitcherAI->IsNotGoodAccuracy())
         return 1;
     return 0;
+}
+
+// How likely the CPU batter is to swing at a pitch it expects at point, before its last draw: one
+// chance inside the strike zone and another outside it, moved by up to a quarter by the batter's
+// tuning.
+float cBatterAICPU::GetSwingChance(const COORD2& point)
+{
+    bool inZone = abs(point.x) <= 1.0f && abs(point.y) <= 1.0f;
+    float chance = 0.0f;
+    if (inZone)
+        chance = Unk801D1994(point);
+    else
+        chance = Unk801D15C0(point);
+    cPlayer* batter = mScene->GetCurrentBatter();
+    chance += Interpolate(-0.25f, batter->GetTuningBlend(17), 0.25f);
+    return chance;
+}
+
+// Draws whether the CPU batter swings at the pitch. It never swings at one it expects more than
+// twice as far from the middle as the edge of the strike zone.
+bool cBatterAICPU::DecideToSwing()
+{
+    COORD2 target = gZeroCoord2;
+    COORD2 expected = gZeroCoord2;
+    Unk801D0C38(&target, &expected);
+    const float limit = 2.0f;
+    if (abs(expected.x) > limit)
+        return false;
+    if (abs(expected.y) > limit)
+        return false;
+    float chance = GetSwingChance(expected);
+#line 643
+    return mScene->RandomFloat(1.0f, __FILE__, __LINE__) <= chance;
 }
 
 // Whether both components of the pitch target are within the central window.
@@ -279,7 +315,7 @@ int cBatterAICPU::Unk801D5914(int a, int flag)
 // mUnk44.mUnk24.
 int cBatterAICPU::Unk801D5974()
 {
-    if (mUnk44.mUnk20 && mUnk44.mUnk24 < mScene->mFrameCount * (1.0f / 60.0f))
+    if (mUnk44.mUnk20 && mUnk44.mUnk24 < mScene->GetSceneTime())
         return 1;
     return 0;
 }
@@ -679,7 +715,7 @@ void cBatterTunable::Slot8()
 
 cBatterTunable* cBatterTunable::Get()
 {
-    return (cBatterTunable*)cTunablesList::Get()->Find(0xC12D4655, sNameHash, 0);
+    return (cBatterTunable*)cTunablesList::Get()->Find(0xC12D4655, gBatterTunablesName, 0);
 }
 
 float cBatterTunable::ContactQualityWeight(int i)
@@ -863,6 +899,27 @@ bool cBatterAIUnkE0::IsRunnerAdvancingBase(cPlayer* runner)
     if (movement.mInt34 != -1)
         base = movement.mInt34;
     return base > RunnerSlotToBase(runner->mSlot);
+}
+
+// Whether a runner who matters to the batter is on the way to the next base: the ones mUnk8 and
+// mUnkC pick out, from the lead runner back.
+int cBatterAIUnkE0::IsAnyRunnerAdvancing()
+{
+    int advancing = 0;
+    if ((mScene->mPlayers[9]->mFlag04_2 || mUnk38) && (mUnk8 || mUnkC)) {
+        cRunnerAI* runners = mScene->mUnk700->mRunnerAI;
+        for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner;) {
+            if (IsRunnerAdvancingBase(runner)) {
+                advancing = 1;
+                break;
+            }
+            if ((mUnk8 && runner->mSlot <= 9) || (mUnkC && runner->mSlot <= 10))
+                runner = 0;
+            else
+                runner = runners->Unk80257DFC(runner, false);
+        }
+    }
+    return advancing;
 }
 
 // Clears the batter's running flag when the two movement states allow it.
