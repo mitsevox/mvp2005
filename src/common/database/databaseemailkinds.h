@@ -46,9 +46,6 @@ struct DatabaseTeamRatings {
     char mUnknown000[0x460];
 };
 
-// In progress. Places a value among all others.
-struct DatabaseRankedCurve;
-
 // A scout's report on the next opponent. The player can ask for one on each of his four teams.
 class DatabaseEmailScoutingReport : public DatabaseEmailKind {
 public:
