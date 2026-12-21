@@ -139,9 +139,35 @@ void cBatterAI::Update() {
     mCPU.Update();
 }
 
+// Disables the current batter's model pose in scene mode 3.
+void cBatterAI::DisableBatterModelPoseInMode3() {
+    if (mScene->mMode == 3) {
+        cPlayer* batter = mScene->GetCurrentBatter();
+        if (batter)
+            batter->SetModelNoPose(1);
+    }
+}
+
 // The manager's event 0x8017AFA0: clears a word of mUnkE0.
 void cBatterAI::OnEvent8017AFA0() {
     mUnkE0.Unk801D7FCC();
+}
+
+// Puts the current batter in the batter's slot and sets the batter up.
+void cBatterAI::SetUpCurrentBatter() {
+    cPlayer* batter = 0;
+    while (batter != mScene->GetCurrentBatter()) {
+        batter = mScene->GetCurrentBatter();
+        if (batter->mSlot != 9) {
+            mScene->AssignPlayerSlot(batter, 9);
+            fn_8017B1A4(mAIManager);
+        }
+    }
+    if (batter)
+        batter->mInt92C = 15;
+    if (CanSetUpBatter(batter))
+        SetUpBatter(batter);
+    mCPU.Unk801D5C5C();
 }
 
 // Clears the old batting decision as the pitcher enters the countdown.
@@ -158,732 +184,85 @@ void cBatterAI::OnPitchCountdownStarted() {
         SetUpBatter(batter);
 }
 
-// Looks for a swing that goes the wrong way for where the pitch crosses the plate: pushing one well
-// inside or pulling one well outside. How far out the pitch must be grows with the batter's rating.
-void cBatterAI::CheckSwingChoice() {
-    if (mSwing.mUnk8 == 5)
+// The manager's event 0x8017B4A0: waits 2 seconds in state 7.
+void cBatterAI::OnEvent8017B4A0(int unused) {
+    StartWait(2.0f);
+}
+
+// The manager's event 0x8017B4F8: sets mUnk28C to (1, 0), then its second word to 4 when
+// mSwing.mKind is 2 and the first is still set, and runs the CPU batter's part.
+void cBatterAI::OnEvent8017B4F8() {
+    mUnk28C.Set(1, 0);
+    if (mSwing.mKind == 2 && mUnk28C.mA)
+        mUnk28C.SetB(4);
+    mCPU.Unk801D5CBC();
+}
+
+// Clears the last swing's record as the pitch leaves the pitcher's hand, and works out how well
+// the batter can hit this pitch.
+void cBatterAI::OnPitchReleased(const COORD3& position) {
+    gSwingRecord.Reset();
+    UpdatePitchContact();
+    gSwingRecord.mUnk70 = mPitchContact;
+    mCPU.OnPitchReleased(position);
+}
+
+// The manager's event 0x8017B83C: goes to state 7 with no wait.
+void cBatterAI::OnEvent8017B83C(int unused) {
+    StartWait(0.0f);
+}
+
+// A pitch that bounces with two strikes lets the batter run when first base is open or there are
+// two outs.
+void cBatterAI::OnPitchBounce() {
+    mCPU.Unk801D5F2C();
+    if (mUnk28C.Unk801D0294() == 1 && mAIManager->mUnk8.mStrikesBeforePitch == *lbl_8061B9C4 - 1) {
+        if (!mScene->mPlayers[10] || mScene->mUnk6F8->mRoster->mState.mOuts == 2)
+            SetState(9);
+    }
+}
+
+// The manager's event 0x8017B5F4: clears mUnk28C's first word. With flag set it goes to state 7
+// with no wait. Otherwise state 4 becomes 9, and when mUnk288 is 3, 4 or 7 the AI goes to state 4,
+// first calling AbortBunt and setting mUnk288 to 4 for the kinds IsBatterKind looks for.
+void cBatterAI::OnEvent8017B5F4(int flag) {
+    mUnk28C.mA = 0;
+    if (flag) {
+        StartWait(0.0f);
         return;
-    mSwing.mUnk8 = 0;
-    cBallActor* ball = mScene->mBall;
-    cPlayer* batter = mScene->GetCurrentBatter();
-    float rating = ReadBatterUnk8024F20C();
-    float limit = Interpolate(0.35f, rating, 0.9f);
+    }
+    if (mState == 4)
+        SetState(9);
+    if (mUnk288 == 3 || mUnk288 == 4 || mUnk288 == 7) {
+        if (IsBatterKind()) {
+            AbortBunt();
+            mUnk288 = 4;
+            SetState(4);
+        } else {
+            SetState(4);
+        }
+    }
+}
+
+// Selects the post-play batter state and updates the current batter's running flags.
+void cBatterAI::OnBatterRunDecision(int running, int value) {
     if (HasNoBatterPad())
-        limit *= 0.9f;
-    if (ball->mUnk38C == 2) {
-        bool outside = false;
-        bool inside = false;
-        bool pull = false;
-        bool push = false;
-        bool wrong = false;
-        int leftHanded = batter->SceneSlot4();
-        COORD2 target = GetAdjustedPitchTarget();
-        if (mSwing.mLeftRight < -0.8f)
-            push = true;
-        else if (mSwing.mLeftRight > 0.8f)
-            pull = true;
-        if (leftHanded) {
-            if (target.x > limit)
-                inside = true;
-            else if (target.x < -limit)
-                outside = true;
-        } else {
-            if (target.x > limit)
-                outside = true;
-            else if (target.x < -limit)
-                inside = true;
-        }
-        if (inside && push)
-            wrong = true;
-        if (outside && pull)
-            wrong = true;
-        if (wrong) {
-            if (inside) {
-                if (target.y > 0.0f)
-                    mSwing.mUnk8 = 2;
-                else
-                    mSwing.mUnk8 = 1;
-                cBatterMisexecuteSwingEvent event(0);
-                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-            } else if (outside) {
-                if (target.y > 0.0f)
-                    mSwing.mUnk8 = 4;
-                else
-                    mSwing.mUnk8 = 3;
-                cBatterMisexecuteSwingEvent event(1);
-                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-            }
-        }
-    }
-    if (lbl_80620344)
-        mSwing.mUnk8 = lbl_80620348;
-}
-
-// Sends the ball off a swing the batter held up: the way the bat faces, and higher and faster the
-// further above or below the middle of the bat the ball meets it.
-void cBatterAI::LaunchCheckedSwing() {
-    COORD3 velocity = GetBallVelocityAtSwingTime();
-    float direction = Unk801C5D20(velocity, mSwing.mPlane.mNormal);
-    float elevation = 0.0f;
-    float offset = mSwing.mBallContact.y - mSwing.mBatContact.y;
-    offset = CLAMP(offset, -3.0f, 3.0f);
-    float share = 0.0f;
-    if (offset >= 0.0f) {
-        share = offset / 3.0f;
-        elevation = Interpolate(0.0f, share, 145.0f);
-    } else {
-        share = offset / -3.0f;
-        elevation = Interpolate(0.0f, share, 145.0f);
-        elevation = -elevation;
-    }
-    float speed = 0.0f;
-    const float slowest = 20.0f;
-    const float fastest = 60.0f;
-    speed = Interpolate(slowest, share, fastest);
-    mSwing.mLaunchVelocity = GetLaunchVelocity(elevation, direction, speed);
-    DrawLaunchSpin();
-}
-
-// Puts the bat where a squared bunt meets the ball, at the best spot along it.
-void cBatterAI::PlaceSquaredContact() {
-    mSwing.mUnk30 = GetAdjustedPitchTarget();
-    mSwing.mBatShare = 0.8f;
-    float time = mSwing.mContactTime - mScene->GetFrameTime();
-    COORD3 handle;
-    COORD3 tip;
-    cPlane plane;
-    if (GetUprightBatPlane(&plane, time, &handle, &tip)) {
-        COORD3 along = Subtract(tip, handle);
-        mSwing.mBatContact = Add(handle, Scale(along, mSwing.mBatShare));
-        mSwing.mTip = tip;
-        mSwing.mHandle = handle;
-    }
-}
-
-// The thickness of the bat from its middle to its side, in inches, this far along it. The big-bat
-// and break-bat cheats double and halve it.
-float cBatterAI::GetBatRadius(float share) {
-    float radius = 0.0f;
-    share = CLAMP(share, 0.0f, 1.0f);
-    const float radii[10] = {0.52f, 0.52f, 0.52f, 0.57f, 0.75f, 0.89f, 0.98f, 1.27f, 1.42f, 1.45f};
-    if (share <= 0.1f) {
-        radius = radii[0];
-    } else if (share >= 1.0f) {
-        radius = radii[9];
-    } else {
-        float position = share * 10.0f - 1.0f;
-        int lower = (int)(float)floor((double)position);
-        lower = CLAMP(lower, 0, 8);
-        int upper = lower + 1;
-        float fraction = position - (float)floor((double)position);
-        fraction = CLAMP(fraction, 0.0f, 1.0f);
-        radius = radii[lower] * (1.0f - fraction) + radii[upper] * fraction;
-    }
-    cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter) {
-        float scale = batter->mModelScaleFactor;
-        if (scale > 0.1f)
-            radius *= scale;
-        if (batter->mBigBatCheat)
-            radius *= 2.0f;
-        else if (batter->HasBreakBatCheat())
-            radius *= 0.5f;
-    }
-    return radius;
-}
-
-// Works out where the middle of the ball is as the bat meets it: off the bat by both their radii,
-// halfway between the way the ball came and the way it leaves.
-void cBatterAI::FindContactPoint() {
-    COORD3 contact = mSwing.mBatContact;
-    float radius = GetBatRadius(mSwing.mBatShare);
-    COORD3 incoming = GetBallVelocityAtSwingTime();
-    incoming = Scale(Normalize(incoming), -1.0f);
-    COORD3 outgoing = mSwing.mLaunchVelocity;
-    outgoing = Normalize(outgoing);
-    COORD3 normal = Scale(Add(incoming, outgoing), 0.5f);
-    normal = Normalize(normal);
-    mSwing.mBallContact = Add(contact, Scale(normal, radius + 1.5f));
-    gSwingRecord.mUnkF4 = mSwing.mBallContact;
-    gSwingRecord.mUnk100 = mScene->mBall->mPosition;
-    fn_8018C4D0(mScene->mBall, mSwing.mBallContact, 1, 0.0f,
-                mSwing.mContactTime - mScene->GetFrameTime(), -1.0f);
-}
-
-// Works out when the bat meets the ball and how fast the swing must play to get there. An early or
-// late swing meets it nearer the start or the end of the part of the animation that can hit.
-void cBatterAI::JudgeTiming() {
-    cPlayer* batter = mScene->GetCurrentBatter();
-    cBallActor* ball = mScene->mBall;
-    mSwing.mRate = 1.0f;
-    const float pull = 1.0f / 240.0f;
-    const float push = 1.0f / 240.0f;
-    if (ball->mUnk38C == 2) {
-        const float earliest[6] = {0.15666667f, 0.18055557f, 0.17388889f,
-                                   0.16111112f, 0.16111112f, 0.0f};
-        const float middles[6] = {0.175f, 0.20222221f, 0.19472222f,
-                                  0.18194443f, 0.18194443f, 0.0f};
-        const float latest[6] = {0.19333334f, 0.22222222f, 0.2188889f,
-                                 0.20444444f, 0.20277777f, 0.0f};
-        const float earlyMisses[6] = {0.15333334f, 0.17388889f, 0.16888888f,
-                                      0.15444444f, 0.15444444f, 0.0f};
-        const float lateMisses[6] = {0.2f, 0.23722222f, 0.23222223f,
-                                     0.21611112f, 0.2111111f, 0.0f};
-        float first = earliest[mSwing.mUnk8];
-        float second = middles[mSwing.mUnk8];
-        float third = latest[mSwing.mUnk8];
-        float fourth = earlyMisses[mSwing.mUnk8];
-        float fifth = lateMisses[mSwing.mUnk8];
-        if (mSwing.mUnk8 == 5) {
-            if (batter->SceneSlot4()) {
-                first = 0.2f;
-                second = 0.23333333f;
-                third = 0.26666668f;
-                fourth = 0.155f;
-                fifth = 0.36500004f;
-            } else {
-                first = 0.2f;
-                second = 0.23333333f;
-                third = 0.25833333f;
-                fourth = 0.18333334f;
-                fifth = 0.31666666f;
-            }
-        }
-        cPlayerNode618* node = (cPlayerNode618*)batter->mNodes618[0];
-        bool cached = node->GetPreviousAnimationKind() == 0x18A18DEB;
-        if (!cached) {
-            Unk80303CA0("Using non-cached values for swing", 2.0f, 0.3f, 0.2f);
-            GetSwingEventTimes(batter, &first, &second, &third, &fourth, &fifth);
-        }
-        float middle = second;
-        if (mSwing.mLeftRight > 0.0f)
-            middle += mSwing.mLeftRight * pull;
-        else
-            middle += mSwing.mLeftRight * push;
-        mSwing.mUnk30 = GetAdjustedPitchTarget();
-        if (mScene->mMode == 0)
-            ApplyBallCrossingOffsets(first, middle, third);
-        float time = 0.0f;
-        if (mSwing.mResult == 3) {
-            if (mSwing.mTimingShare < 0.0f)
-                time = fourth;
-            else
-                time = fifth;
-        } else {
-            if (mSwing.mTimingShare < 0.0f)
-                time = middle + mSwing.mTimingShare * (middle - first);
-            else
-                time = middle + mSwing.mTimingShare * (third - middle);
-        }
-        cPlane plane;
-        COORD3 handle;
-        COORD3 tip;
-        if (!GetUprightBatPlane(&plane, time, &handle, &tip))
-            return;
-        float crossing = 0.0f;
-        ball->FindPlaneCrossing(plane, mSwing.mUnk7C, crossing);
-        crossing -= ball->mFlightTime;
-        if (crossing <= 0.0f) {
-            mSwing.mResult = 0;
-            mSwing.mRate = 1.5f;
-        } else {
-            gSwingRecord.mUnkE8 = mSwing.mUnk7C;
-            mSwing.mRate = time / crossing;
-            if (mSwing.mResult != 6) {
-                const float slowest = 0.75f;
-                const float fastest = 1.75f;
-                mSwing.mRate = CLAMP(mSwing.mRate, slowest, fastest);
-            }
-            mSwing.mPlane = plane;
-            gSwingRecord.mUnk10C = plane;
-            gSwingRecord.mUnk11C = handle;
-            gSwingRecord.mUnk128 = tip;
-            mSwing.mContactTime = mScene->GetFrameTime() + crossing;
-            gSwingRecord.mSwingTime = mSwing.mContactTime;
-        }
-    } else {
-        const float fastest = 1.1f;
-        const float slowest = 0.8f;
-        if (mSwing.mLeftRight < 0.0f)
-            mSwing.mRate = Interpolate(1.0f, abs(mSwing.mLeftRight), slowest);
-        else
-            mSwing.mRate = Interpolate(1.0f, abs(mSwing.mLeftRight), fastest);
-        mSwing.mResult = 4;
-    }
-    gSwingRecord.mUnkA0 = mSwing.mRate;
-}
-
-// After a held-up swing, looks whether the pitch runs into the bat within the next frame, and if it
-// does sends the ball off it.
-void cBatterAI::CheckBallHitsBat() {
-    cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C != 2)
-        return;
-    cPlayer* batter = mScene->GetCurrentBatter();
-    COORD3 handle;
-    COORD3 tip;
-    COORD3 position;
-    cPlane plane = GetBatPlane(batter, &handle, &tip);
-    float crossing = 0.0f;
-    ball->FindPlaneCrossing(plane, position, crossing);
-    crossing -= ball->mFlightTime;
-    if (crossing >= 0.0f && crossing < 1.0f / 60.0f) {
-        COORD3 nearest;
-        float distance = fn_80379F1C(handle, tip, position, nearest);
-        if (distance < 3.0f) {
-            float length = Length(Subtract(handle, tip));
-            float fromHandle = Length(Subtract(handle, nearest));
-            float fromTip = Length(Subtract(tip, nearest));
-            if (length > fromHandle && length > fromTip) {
-                mSwing.mBatShare = fromHandle / length;
-                mSwing.mBatShare = CLAMP(mSwing.mBatShare, 0.0f, 1.0f);
-                mSwing.mPlane = plane;
-                mSwing.mUnk7C = position;
-                mSwing.mBallContact = position;
-                mSwing.mBatContact = nearest;
-                mSwing.mContactTime = mScene->GetFrameTime() + crossing;
-                mSwing.mHandle = handle;
-                mSwing.mTip = tip;
-                LaunchCheckedSwing();
-                HitBall(0.0f, 0.0f);
-                fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_CHECKSWINGCONTACT, 0, 0, 0);
-                gSwingRecord.mUnkB4 = nearest;
-                gSwingRecord.mUnkA8 = position;
-                gSwingRecord.mUnkC0 = handle;
-                gSwingRecord.mUnkCC = tip;
-                gSwingRecord.mUnkD8 = plane;
-                gSwingRecord.mSwingTime = mSwing.mContactTime;
-            }
-        }
-    }
-}
-
-// Works out when a squared bunt meets the ball. The batter has no swing left if the ball gets there
-// before the bat is up.
-void cBatterAI::JudgeBuntTiming() {
-    cBallActor* ball = mScene->mBall;
-    if (ball->mUnk38C != 2 || ball->mFlightTime < 0.1f) {
-        mSwing.mResult = 4;
-        return;
-    }
-    mSwing.mResult = 6;
-    float left = ball->GetUnk41C() - ball->mFlightTime;
-    float ready = mSwing.mSwingTime - (mScene->mFrameCount - mSwing.mStartFrame) * (1.0f / 60.0f);
-    if (ready <= 0.0f)
-        ready = 0.0f;
-    if (ready > left) {
-        mSwing.mResult = 2;
-        return;
-    }
-    cPlane plane;
-    COORD3 handle;
-    COORD3 tip;
-    if (!GetUprightBatPlane(&plane, ready, &handle, &tip))
-        return;
-    float crossing = 0.0f;
-    ball->FindPlaneCrossing(plane, mSwing.mUnk7C, crossing);
-    crossing -= ball->mFlightTime;
-    if (crossing <= 0.0f) {
-        mSwing.mResult = 0;
-        return;
-    }
-    mSwing.mContactTime = mScene->GetFrameTime() + crossing;
-    mSwing.mPlane = plane;
-    mSwing.mTip = tip;
-    mSwing.mHandle = handle;
-    gSwingRecord.mSwingTime = mSwing.mContactTime;
-    gSwingRecord.mUnkE8 = mSwing.mUnk7C;
-    gSwingRecord.mUnk10C = plane;
-    gSwingRecord.mUnk128 = tip;
-    gSwingRecord.mUnk11C = handle;
-}
-
-// Works out how a swing misses the ball: the bat goes halfway between where the batter aimed and
-// where the pitch is, and over or under it. When the bat would still pass within 6 inches, it goes
-// further off.
-void cBatterAI::MissBall() {
-    UpdateUnk150();
-    const float reach = 6.0f;
-    COORD2 target = GetAdjustedPitchTarget();
-    mSwing.mUnk30.x = (mSwing.mUnk30.x + target.x) * 0.5f;
-    cBallActor* ball;
-    if (target.y < 0.5f) {
-        ball = mScene->mBall;
-        mSwing.mUnk30.y = target.y + 3.0f / (ball->mUnk43C * fn_801C17EC(ball));
-    } else {
-        ball = mScene->mBall;
-        mSwing.mUnk30.y = target.y - 3.0f / (ball->mUnk43C * fn_801C17EC(ball));
-    }
-    if (mSwing.mContactTime <= 0.0f)
-        return;
-    float time = mSwing.mContactTime - mScene->GetFrameTime();
-    for (int i = 0; i < 3; i++) {
-        COORD3 handle;
-        COORD3 tip;
-        cPlane plane;
-        if (GetUprightBatPlane(&plane, time, &handle, &tip)) {
-            gSwingRecord.mSamples[i].mPlane = plane;
-            gSwingRecord.mSamples[i].mUnk10 = gZeroCoord3;
-            gSwingRecord.mSamples[i].mUnk28 = tip;
-            gSwingRecord.mSamples[i].mUnk1C = handle;
-            COORD3 nearest;
-            float distance = fn_80379F1C(handle, tip, mSwing.mUnk7C, nearest);
-            if (distance > reach)
-                return;
-            float length = Length(Subtract(handle, tip));
-            float fromHandle = Length(Subtract(handle, nearest));
-            float fromTip = Length(Subtract(tip, nearest));
-            if (fromHandle > length || fromTip > length) {
-                float handleToBall = Length(Subtract(handle, mSwing.mUnk7C));
-                float tipToBall = Length(Subtract(tip, mSwing.mUnk7C));
-                if (handleToBall > reach && tipToBall > reach)
-                    return;
-            }
-            float further = reach - distance + 1.0f;
-            COORD3 offset = Subtract(nearest, mSwing.mUnk7C);
-            if (offset.y > 0.0f) {
-                ball = mScene->mBall;
-                mSwing.mUnk30.y += further / (ball->mUnk43C * fn_801C17EC(ball));
-            } else {
-                ball = mScene->mBall;
-                mSwing.mUnk30.y -= further / (ball->mUnk43C * fn_801C17EC(ball));
-            }
-        }
-    }
-}
-
-// Puts the bat on the ball for a hit of this quality: tries three swings, each aimed off by how far
-// the one before was from the ball, and keeps the closest.
-void cBatterAI::PlaceContact(float quality) {
-    mSwing.mBatShare = DrawBatShare(quality);
-    mSwing.mBatShare = CLAMP(mSwing.mBatShare, 0.37f, 0.99f);
-    COORD2 target = GetAdjustedPitchTarget();
-    float best = 9999999.0f;
-    COORD2 bestTarget = target;
-    COORD3 forward = gZeroCoord3;
-    forward.x = -1.0f;
-    forward.z = 1.0f;
-    forward = Normalize(forward);
-    float time = mSwing.mContactTime - mScene->GetFrameTime();
-    COORD3 point = mSwing.mUnk7C;
-    for (int i = 0; i < 3; i++) {
-        mSwing.mUnk30 = target;
-        COORD3 handle;
-        COORD3 tip;
-        cPlane plane;
-        if (GetUprightBatPlane(&plane, time, &handle, &tip)) {
-            COORD3 along = Subtract(tip, handle);
-            COORD3 contact = Add(handle, Scale(along, mSwing.mBatShare));
-            gSwingRecord.mSamples[i].mPlane = plane;
-            gSwingRecord.mSamples[i].mUnk10 = contact;
-            gSwingRecord.mSamples[i].mUnk28 = tip;
-            gSwingRecord.mSamples[i].mUnk1C = handle;
-            COORD3 offset = Subtract(point, contact);
-            float distance = Length(offset);
-            if (distance < best) {
-                mSwing.mBatContact = contact;
-                mSwing.mTip = tip;
-                mSwing.mHandle = handle;
-                best = distance;
-                gSwingRecord.mBestSample = i;
-                bestTarget = target;
-            }
-            float up = offset.y;
-            cBallActor* ball = mScene->mBall;
-            target.y += up / (ball->mUnk43C * fn_801C17EC(ball));
-            COORD3 flat = offset;
-            flat.y = 0.0f;
-            float side = Length(flat);
-            float across = side / mScene->mBall->mUnk438;
-            if (DotProduct(forward, flat) > 0.0f)
-                target.x += across;
-            else
-                target.x -= across;
-        }
-    }
-    mSwing.mUnk30 = bestTarget;
-}
-
-// Draws the ball's spin off the bat, from 300 to 1100: the harder the ball leaves the more it
-// spins. The axis leans along the bat or across it by how far to the side and how high the ball
-// goes.
-void cBatterAI::DrawLaunchSpin() {
-    COORD3 along = Normalize(Subtract(mSwing.mTip, mSwing.mHandle));
-    COORD3 across = Normalize(CrossProduct(along, mSwing.mPlane.mNormal));
-    COORD3 sideAxis = Scale(across, -1.0f);
-    COORD3 liftAxis = along;
-    float elevation = atan2f(mSwing.mLaunchVelocity.y,
-                             Sqrt(mSwing.mLaunchVelocity.x * mSwing.mLaunchVelocity.x +
-                                  mSwing.mLaunchVelocity.z * mSwing.mLaunchVelocity.z));
-    elevation *= 57.295773f;
-    float direction = atan2f(mSwing.mLaunchVelocity.x, mSwing.mLaunchVelocity.z);
-    direction *= 57.295773f;
-    float power = CLAMP(Length(mSwing.mLaunchVelocity) * 0.05681818f, 0.0f, 130.0f) / 130.0f;
-    float side = CLAMP(direction, 0.0f, 90.0f) / 90.0f;
-    if (!mScene->GetCurrentBatter()->SceneSlot4()) {
-        ScaleBy(sideAxis, -1.0f);
-        side = 1.0f - side;
-    } else {
-        ScaleBy(liftAxis, -1.0f);
-    }
-    float lift = 0.0f;
-    if (elevation >= 0.0f)
-        lift = CLAMP(elevation, 0.0f, 90.0f) / 90.0f;
+        mCPU.MaybeDelayNextSwing(running, value);
+    if (running)
+        SetState(8);
     else
-        lift = CLAMP(elevation, -90.0f, 0.0f) / 90.0f;
-    const float lowSide = -0.8f;
-    const float highSide = 1.7f;
-    const float lowLift = 0.1f;
-    const float highLift = 0.5f;
-    const float slowest = 300.0f;
-    const float fastest = 1100.0f;
-    float sideShare = Interpolate(lowSide, side, highSide);
-    if (sideShare > 0.0f) {
-        if (sideShare < 0.6f)
-            sideShare = 0.6f;
-    } else {
-        if (sideShare > -0.6f)
-            sideShare = -0.6f;
-    }
-    float liftShare = Interpolate(lowLift, abs(lift), highLift);
-    if (lift < 0.0f)
-        liftShare = -liftShare;
-    COORD3 axis = Add(Scale(sideAxis, sideShare), Scale(liftAxis, liftShare));
-    axis = Normalize(axis);
-    float spin = Interpolate(slowest, power, fastest);
-#line 4844 "/mvp2004/source/common/ai/batter/batterai.cpp"
-    spin += Interpolate(-250.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 250.0f);
-    spin = CLAMP(spin, slowest, fastest);
-    mSwing.mLaunchSpin = Scale(axis, spin);
-    gSwingRecord.mLaunchSpin = mSwing.mLaunchSpin;
-}
-
-// Draws how far along the bat a hit of this quality meets the ball, 0.8 at best. It is toward the
-// tip for a pitch away from the batter and toward the hands for one close by.
-float cBatterAI::DrawBatShare(float quality) {
-    quality = CLAMP(quality, 0.0f, 1.0f);
-    COORD2 target = GetAdjustedPitchTarget();
-    int leftHanded = mScene->GetCurrentBatter()->SceneSlot4();
-    float error = 1.0f - quality;
-    bool inside = true;
-    if (abs(mSwing.mTimingShare) > 0.65f && abs(target.x) < 0.4f)
-        inside = false;
-    else if (leftHanded) {
-        if (target.x < 0.0f)
-            inside = false;
-    } else {
-        if (target.x > 0.0f)
-            inside = false;
-    }
-    if (inside) {
-        float worst = 0.37f;
-        if (mSwing.mUnk8 == 5)
-            worst = 0.55f;
-        return 0.8f - (0.8f - worst) * error;
-    } else {
-        float worst = 0.99f;
-        if (mSwing.mUnk8 == 5)
-            worst = 0.99f;
-        return 0.8f + (worst - 0.8f) * error;
-    }
-}
-
-// Picks how the swing's launch is worked out: 5 for the usual way, or, by chance, one of the
-// special draws for a badly timed or badly aimed swing. The two cheats always hit the usual way.
-void cBatterAI::ChooseSwing() {
-    mSwing.mUnk10 = 5;
+        SetState(9);
     cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter->HasPowerHitterCheat())
-        return;
-    if (batter->HasBreakBatCheat())
-        return;
-    if (mScene->mMode == 2)
-        return;
-    if (mSwing.mUnk8 == 5) {
-        if (mSwing.mContactFactors[3] < 0.5f || mSwing.mContactFactors[0] < 0.5f) {
-            float chance = Interpolate(0.1f, 1.0f - GetBuntAbility(), 0.7f);
-#line 4471
-            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance) {
-#line 4473
-                if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.75f) {
-                    mSwing.mUnk10 = 4;
-                } else if (PickRandomSwingBranch()) {
-#line 4484
-                    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
-                        mSwing.mUnk10 = 3;
-                    else
-                        mSwing.mUnk10 = 0;
-                } else {
-#line 4496
-                    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.4f)
-                        mSwing.mUnk10 = 2;
-                    else
-                        mSwing.mUnk10 = 1;
-                }
-            }
-        }
-    } else {
-        if (mSwing.mContactFactors[3] < 0.2f || mSwing.mContactFactors[0] < 0.25f) {
-            float chance = 0.3f;
-            float blend;
-            if (mScene->GetControllerSlot(batter->mInt708) == -1)
-                blend = batter->GetTuningBlend(16);
-            else
-                blend = batter->GetTuningBlend(15);
-            chance += Interpolate(-0.18f, blend, 0.18f);
-#line 4534
-            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance) {
-#line 4538
-                if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.35f) {
-                    mSwing.mUnk10 = 4;
-                } else if (PickRandomSwingBranch()) {
-#line 4550
-                    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.8f)
-                        mSwing.mUnk10 = 3;
-                    else
-                        mSwing.mUnk10 = 0;
-                } else {
-#line 4562
-                    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.85f)
-                        mSwing.mUnk10 = 2;
-                    else
-                        mSwing.mUnk10 = 1;
-                }
-            }
-        }
-    }
+    if (batter)
+        mUnkE0.RefreshRunnerMovement(batter, 0);
 }
 
-// Breaks the bat on some fair, not too high, hits off its ends: near the hands or the very tip, by
-// a chance that doubles for pitch type 9. The cheat breaks it on every one of them.
-void cBatterAI::MaybeBreakBat(const COORD3& velocity) {
-    int broken = 0;
-    bool allowed = mScene->mMode == 0;
-    if (mSwing.mKind == 2 || mSwing.mUnk8 == 5)
-        allowed = false;
-    if (mState == 5)
-        allowed = false;
-    float direction = atan2f(velocity.x, velocity.z);
-    direction *= 57.295773f;
-    float elevation = atan2f(velocity.y, FlatLength(velocity));
-    elevation *= 57.295773f;
-    if (direction < 0.0f || direction > 90.0f)
-        allowed = false;
-    if (elevation > 23.0f || elevation < -45.0f)
-        allowed = false;
-    if (allowed) {
-        const float usual = 0.04f;
-        float chance = usual;
-        if (mAIManager->mPitcherAI->GetUnkC() == 9)
-            chance *= 2.0f;
-        if (mSwing.mBatShare < 0.55f) {
-#line 6468
-            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance)
-                broken = 1;
-        } else if (mSwing.mBatShare > 0.96f) {
-#line 6475
-            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance)
-                broken = 1;
-        }
-    }
-    cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter->HasBreakBatCheat())
-        broken = 1;
-    if (lbl_8062040C)
-        broken = 1;
-    if (allowed && broken) {
-        fn_801A6750(mScene, mSwing.mHandle, Subtract(mSwing.mTip, mSwing.mHandle),
-                    batter->SceneSlot4());
-    }
-}
-
-// Hits the ball: the launch the swing worked out, or the debug menu's, goes to the ball with how
-// the swing was timed and aimed.
-void cBatterAI::HitBall(float timing, float leftRight) {
-    COORD3 contact = mSwing.mBallContact;
-    COORD3 velocity = mSwing.mLaunchVelocity;
-    COORD3 spin = mSwing.mLaunchSpin;
-    float time = mSwing.mContactTime - 1.0f / 60.0f;
-    if (lbl_80691CA8) {
-        float direction = lbl_806203BC;
-        float elevation = lbl_806203C0;
-        float speed = lbl_806203C4;
-        if (lbl_806203C8)
-            contact = lbl_806203CC;
-        velocity = GetLaunchVelocity(elevation, direction, speed);
-        spin = lbl_80691AF4;
-        if (lbl_80691CA4) {
-            if (lbl_80691CA4 == 1) {
-#line 6533
-                direction += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203DC;
-                elevation += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203E0;
-                speed += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203E4;
-            } else if (lbl_80691CA4 == 2) {
-                int step = lbl_806203FC++;
-                int directionStep = step % lbl_806203F0;
-                step /= lbl_806203F4;
-                int elevationStep = step % lbl_806203F4;
-                step /= lbl_806203F4;
-                int speedStep = step % lbl_806203F8;
-                float directionShare = 0.0f;
-                float elevationShare = 0.0f;
-                float speedShare = 0.0f;
-                if (lbl_806203F4 > 1)
-                    elevationShare = (float)elevationStep / (float)(lbl_806203F4 - 1);
-                if (lbl_806203F0 > 1)
-                    directionShare = (float)directionStep / (float)(lbl_806203F0 - 1);
-                if (lbl_806203F8 > 1)
-                    speedShare = (float)speedStep / (float)(lbl_806203F8 - 1);
-                direction += (-1.0f + directionShare * 2.0f) * lbl_806203DC;
-                elevation += (-1.0f + elevationShare * 2.0f) * lbl_806203E0;
-                speed += (-1.0f + speedShare * 2.0f) * lbl_806203E4;
-                if (lbl_806203FC == lbl_806203F4 * lbl_806203F0 * lbl_806203F8)
-                    lbl_806203FC = 0;
-            }
-            velocity = GetLaunchVelocity(elevation, direction, speed);
-        }
-    }
-    MaybeBreakBat(velocity);
-    fn_8018B738(mScene->mBall, contact, time, velocity, spin, timing, leftRight);
-    RecordBattedBallDiagnostics(velocity, spin, contact);
-}
-
-// Sends the ball off as a bunt the batter squared for: up to 50 degrees off the way the batter
-// aimed it, softer the further down the input, and wilder the worse the batter's draw.
-void cBatterAI::LaunchSquaredBunt() {
-    float quality = DrawBatterAdjustment();
-    gSwingRecord.mContactQuality = quality;
-    const float low = -8.0f;
-    const float high = 98.0f;
-    const float directionSpread = 50.0f;
-    float direction = GetOrientedSwingTilt();
-    float error = 1.0f - quality;
-    error = CLAMP(error, 0.0f, 1.0f);
-#line 6046
-    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
-        direction += error * directionSpread;
-    else
-        direction -= error * directionSpread;
-    direction = CLAMP(direction, low, high);
-    const float elevationSpread = 45.0f;
-    float elevation = Interpolate(-6.0f, (mSwing.mUpDown + 1.0f) * 0.5f, 3.0f);
-#line 6064
-    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
-        elevation += error * elevationSpread;
-    else
-        elevation -= error * elevationSpread;
-    const float speedSpread = 35.0f;
-    float speed = Interpolate(10.0f, (mSwing.mUpDown + 1.0f) * 0.5f, 29.0f);
-#line 6081
-    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
-        speed += error * speedSpread;
-    else
-        speed -= error * speedSpread;
-    speed = CLAMP(speed, 8.0f, 35.0f);
-    gSwingRecord.mLaunchDirection = direction;
-    gSwingRecord.mLaunchElevation = elevation;
-    gSwingRecord.mLaunchSpeed = speed;
-    mSwing.mLaunchVelocity = GetLaunchVelocity(elevation, direction, speed);
+// The manager's event 0x8017B658: goes to state 7 with no wait for the kinds of batter
+// IsBatterKind looks for, then passes value to mUnkE0.
+void cBatterAI::OnEvent8017B658(int value) {
+    if (IsBatterKind())
+        StartWait(0.0f);
+    mUnkE0.Unk801D801C(value);
 }
 
 // The ball is in play off the bat: shakes the controller, sends the batter running, and after a
@@ -937,113 +316,6 @@ void cBatterAI::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason) {
     mUnkE0.mUnk14 = 1;
 }
 
-// Selects the post-play batter state and updates the current batter's running flags.
-void cBatterAI::OnBatterRunDecision(int running, int value) {
-    if (HasNoBatterPad())
-        mCPU.MaybeDelayNextSwing(running, value);
-    if (running)
-        SetState(8);
-    else
-        SetState(9);
-    cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter)
-        mUnkE0.RefreshRunnerMovement(batter, 0);
-}
-
-// Puts the current batter in the batter's slot and sets the batter up.
-void cBatterAI::SetUpCurrentBatter() {
-    cPlayer* batter = 0;
-    while (batter != mScene->GetCurrentBatter()) {
-        batter = mScene->GetCurrentBatter();
-        if (batter->mSlot != 9) {
-            mScene->AssignPlayerSlot(batter, 9);
-            fn_8017B1A4(mAIManager);
-        }
-    }
-    if (batter)
-        batter->mInt92C = 15;
-    if (CanSetUpBatter(batter))
-        SetUpBatter(batter);
-    mCPU.Unk801D5C5C();
-}
-
-// Disables the current batter's model pose in scene mode 3.
-void cBatterAI::DisableBatterModelPoseInMode3() {
-    if (mScene->mMode == 3) {
-        cPlayer* batter = mScene->GetCurrentBatter();
-        if (batter)
-            batter->SetModelNoPose(1);
-    }
-}
-
-// The manager's event 0x8017B4A0: waits 2 seconds in state 7.
-void cBatterAI::OnEvent8017B4A0(int unused) {
-    StartWait(2.0f);
-}
-
-// The manager's event 0x8017B4F8: sets mUnk28C to (1, 0), then its second word to 4 when
-// mSwing.mKind is 2 and the first is still set, and runs the CPU batter's part.
-void cBatterAI::OnEvent8017B4F8() {
-    mUnk28C.Set(1, 0);
-    if (mSwing.mKind == 2 && mUnk28C.mA)
-        mUnk28C.SetB(4);
-    mCPU.Unk801D5CBC();
-}
-
-// Clears the last swing's record as the pitch leaves the pitcher's hand, and works out how well
-// the batter can hit this pitch.
-void cBatterAI::OnPitchReleased(const COORD3& position) {
-    gSwingRecord.Reset();
-    UpdatePitchContact();
-    gSwingRecord.mUnk70 = mPitchContact;
-    mCPU.OnPitchReleased(position);
-}
-
-// A pitch that bounces with two strikes lets the batter run when first base is open or there are
-// two outs.
-void cBatterAI::OnPitchBounce() {
-    mCPU.Unk801D5F2C();
-    if (mUnk28C.Unk801D0294() == 1 && mAIManager->mUnk8.mStrikesBeforePitch == *lbl_8061B9C4 - 1) {
-        if (!mScene->mPlayers[10] || mScene->mUnk6F8->mRoster->mState.mOuts == 2)
-            SetState(9);
-    }
-}
-
-// The manager's event 0x8017B83C: goes to state 7 with no wait.
-void cBatterAI::OnEvent8017B83C(int unused) {
-    StartWait(0.0f);
-}
-
-// The manager's event 0x8017B5F4: clears mUnk28C's first word. With flag set it goes to state 7
-// with no wait. Otherwise state 4 becomes 9, and when mUnk288 is 3, 4 or 7 the AI goes to state 4,
-// first calling AbortBunt and setting mUnk288 to 4 for the kinds IsBatterKind looks for.
-void cBatterAI::OnEvent8017B5F4(int flag) {
-    mUnk28C.mA = 0;
-    if (flag) {
-        StartWait(0.0f);
-        return;
-    }
-    if (mState == 4)
-        SetState(9);
-    if (mUnk288 == 3 || mUnk288 == 4 || mUnk288 == 7) {
-        if (IsBatterKind()) {
-            AbortBunt();
-            mUnk288 = 4;
-            SetState(4);
-        } else {
-            SetState(4);
-        }
-    }
-}
-
-// The manager's event 0x8017B658: goes to state 7 with no wait for the kinds of batter
-// IsBatterKind looks for, then passes value to mUnkE0.
-void cBatterAI::OnEvent8017B658(int value) {
-    if (IsBatterKind())
-        StartWait(0.0f);
-    mUnkE0.Unk801D801C(value);
-}
-
 // Called by the AI manager's 0x8017E374: runs Unk801C2284, then mUnk8 with the scene, then the
 // CPU batter's part.
 void cBatterAI::Unk801C3330() {
@@ -1070,17 +342,17 @@ void cBatterAI::Unk801C33B0(COORD3* a, COORD3* b) {
     *b = GetBatterFacing();
 }
 
+// The way the batter stands facing the plate: a left-handed one looks along the line from first
+// base to third, a right-handed one the other way.
+COORD3 cBatterAI::GetBatterFacing() {
+    return mScene->GetCurrentBatter()->Unk80256AF8() == 1 ? kFirstToThird : kThirdToFirst;
+}
+
 // Moves the batter AI to state; in a scene of kind 2, state 9 becomes 0.
 void cBatterAI::SetState(int state) {
     if (mScene->mMode == 2 && state == 9)
         state = 0;
     mState = state;
-}
-
-// The way the batter stands facing the plate: a left-handed one looks along the line from first
-// base to third, a right-handed one the other way.
-COORD3 cBatterAI::GetBatterFacing() {
-    return mScene->GetCurrentBatter()->Unk80256AF8() == 1 ? kFirstToThird : kThirdToFirst;
 }
 
 // Returns the first point of mUnk29C[1].
@@ -1093,20 +365,6 @@ float cBatterAI::Unk801C36AC() {
     const float offset = 2.0f;
     float value = Unk801C34F4();
     return value + offset;
-}
-
-// Gives the swing chooser its two scaled inputs, with the horizontal adjustment oriented to the batter.
-void cBatterAI::GetSwingChooserCoordinates(float* x, float* y) {
-    COORD2 point = mSwing.mUnk30;
-    float adjustment = Unk801C34F4();
-    cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter && batter->SceneSlot4())
-        adjustment = -adjustment;
-    const float verticalScale = 0.28f;
-    const float verticalOffset = 0.4f;
-    adjustment /= mScene->mBall->mUnk438;
-    *x = (point.x + adjustment) * 0.3f + 0.5f;
-    *y = point.y * verticalScale + verticalOffset;
 }
 
 // Sends the batter to state 7, seconds from now (at once for 0), when the rules allow it and the
@@ -1145,6 +403,20 @@ void cBatterAI::ShakeController(int controller) {
     }
 }
 
+// Gives the swing chooser its two scaled inputs, with the horizontal adjustment oriented to the batter.
+void cBatterAI::GetSwingChooserCoordinates(float* x, float* y) {
+    COORD2 point = mSwing.mUnk30;
+    float adjustment = Unk801C34F4();
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter && batter->SceneSlot4())
+        adjustment = -adjustment;
+    const float verticalScale = 0.28f;
+    const float verticalOffset = 0.4f;
+    adjustment /= mScene->mBall->mUnk438;
+    *x = (point.x + adjustment) * 0.3f + 0.5f;
+    *y = point.y * verticalScale + verticalOffset;
+}
+
 // Sorts mSwing.mTimingShare: 0 when it is at least 1, 2 when it is at most -1, otherwise 1.
 int cBatterAI::Unk801C3E28() {
     if (mSwing.mTimingShare >= 1.0f)
@@ -1152,17 +424,6 @@ int cBatterAI::Unk801C3E28() {
     if (mSwing.mTimingShare <= -1.0f)
         return 2;
     return 1;
-}
-
-// Selects the two batter kinds that restart the swing state in the manager callbacks.
-bool cBatterAI::IsBatterKind() {
-    cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter) {
-        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
-        if (kind == 0x294A8535 || kind == 0xCF78E0F8)
-            return true;
-    }
-    return false;
 }
 
 // Requests a short transition out of the selected batter animation kinds.
@@ -1178,6 +439,17 @@ bool cBatterAI::Unk801C3E68() {
     return false;
 }
 
+// Selects the two batter kinds that restart the swing state in the manager callbacks.
+bool cBatterAI::IsBatterKind() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter) {
+        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        if (kind == 0x294A8535 || kind == 0xCF78E0F8)
+            return true;
+    }
+    return false;
+}
+
 // Selects the three batter kinds checked by the ball-in-play code.
 bool cBatterAI::IsOtherBatterKind() {
     cPlayer* batter = mScene->GetCurrentBatter();
@@ -1185,52 +457,6 @@ bool cBatterAI::IsOtherBatterKind() {
         unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
         if (kind == 0x18A18DEB || kind == 0x0AB6992B || kind == 0x128EDBC5)
             return true;
-    }
-    return false;
-}
-
-// Lets the state 5 update check the current batter's animation kind.
-bool cBatterAI::IsCurrentBatterInAnimationKind() {
-    return IsBatterAnimationKind(mScene->GetCurrentBatter()) != 0;
-}
-
-// Holds state 6 while the current or previous animation slot carries its batter kind.
-bool cBatterAI::IsState6AnimationFinished() {
-    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
-    unsigned int current = node->mKindId;
-    unsigned int previous = node->GetPreviousAnimationKind();
-    if (current != 0x294A8535 && previous != 0x294A8535)
-        return true;
-    return false;
-}
-
-// Shows the last swing's timing, left/right and contact quality on screen when the debug setting
-// asks for it.
-void cBatterAI::DrawSwingRecordText() {
-    if (lbl_8061CBC8) {
-        Unk80303BC4("T  %.2f", 0.85f, 0.22f, gSwingRecord.mContactFactors[0]);
-        Unk80303BC4("LR  %.2f", 0.85f, 0.25f, gSwingRecord.mContactFactors[3]);
-        Unk80303BC4("Q  %.2f", 0.85f, 0.28f, gSwingRecord.mContactQuality);
-    }
-}
-
-// Whether the pitch is past the batter's reach: it has bounced, the batter is running, or the
-// catcher is catching it (one of four animations).
-bool cBatterAI::IsPitchOver() {
-    cAIManager* manager = mScene->mUnk700;
-    bool over = false;
-    if (manager && (manager->mUmpireAI->HasPitchBounced() || manager->GetBatterRunning()))
-        over = true;
-    if (over)
-        return over;
-    cPlayer* catcher = mScene->GetPlayer(1);
-    if (catcher) {
-        cCatchGoal* goal = (cCatchGoal*)catcher->GetAction6Data();
-        if (goal) {
-            int animation = goal->GetAnimation();
-            if (animation == 3 || animation == 7 || animation == 4 || animation == 5)
-                return true;
-        }
     }
     return false;
 }
@@ -1245,26 +471,6 @@ int cBatterAI::IsSwingInputActive() {
     if (!HasNoBatterPad())
         return IsControllerControlActive(mScene->GetControllerSlot(3), 0xBA) ? 1 : 0;
     return mCPU.Unk801D5974();
-}
-
-// Gives the primary control priority and flags the alternate during a late pitch.
-int cBatterAI::ReadSwingModeInput(int* mode, int* latePitch) {
-    int pad = mScene->GetControllerSlot(3);
-    int found = 0;
-    if (IsControllerControlActive(pad, 0xB8)) {
-        *mode = 1;
-        found = 1;
-    } else if (IsControllerControlActive(pad, 0xB9)) {
-        cBallActor* ball = mScene->mBall;
-        if (ball->mUnk38C == 2 && ball->mFlightTime > 0.08f) {
-            *mode = 1;
-            *latePitch = 1;
-        } else {
-            *mode = 2;
-        }
-        found = 1;
-    }
-    return found;
 }
 
 // Works out where the batter's three places in the box are from where this batter's animation puts
@@ -1298,6 +504,27 @@ bool cBatterAI::IsWaitOver() {
         cPlayerAction* action = mScene->GetCurrentBatter()->TakePooledActions(1);
         action->StartStep()->SetUnk48(3);
         InstallOwnedAction(action);
+    }
+    return false;
+}
+
+// Whether the pitch is past the batter's reach: it has bounced, the batter is running, or the
+// catcher is catching it (one of four animations).
+bool cBatterAI::IsPitchOver() {
+    cAIManager* manager = mScene->mUnk700;
+    bool over = false;
+    if (manager && (manager->mUmpireAI->HasPitchBounced() || manager->GetBatterRunning()))
+        over = true;
+    if (over)
+        return over;
+    cPlayer* catcher = mScene->GetPlayer(1);
+    if (catcher) {
+        cCatchGoal* goal = (cCatchGoal*)catcher->GetAction6Data();
+        if (goal) {
+            int animation = goal->GetAnimation();
+            if (animation == 3 || animation == 7 || animation == 4 || animation == 5)
+                return true;
+        }
     }
     return false;
 }
@@ -1402,6 +629,64 @@ void cBatterAI::UpdateState() {
     }
 }
 
+// Gives the primary control priority and flags the alternate during a late pitch.
+int cBatterAI::ReadSwingModeInput(int* mode, int* latePitch) {
+    int pad = mScene->GetControllerSlot(3);
+    int found = 0;
+    if (IsControllerControlActive(pad, 0xB8)) {
+        *mode = 1;
+        found = 1;
+    } else if (IsControllerControlActive(pad, 0xB9)) {
+        cBallActor* ball = mScene->mBall;
+        if (ball->mUnk38C == 2 && ball->mFlightTime > 0.08f) {
+            *mode = 1;
+            *latePitch = 1;
+        } else {
+            *mode = 2;
+        }
+        found = 1;
+    }
+    return found;
+}
+
+// Reads which way the player aims the swing: x is above 0 to pull the ball for a right-handed
+// batter, and y is up and down. Both run from -1 to 1, and stay 0 without a controller.
+void cBatterAI::ReadSwingDirection(float* x, float* y) {
+    *x = 0.0f;
+    *y = 0.0f;
+    if (!HasNoBatterPad()) {
+        ReadSwingStick(x, y);
+        if (mScene->GetLayerCamera(cSceneBase::kMainLayer)->Slot10())
+            *x = -*x;
+        *x = CLAMP(*x, -1.0f, 1.0f);
+        *y = CLAMP(*y, -1.0f, 1.0f);
+        if (!mScene->GetCurrentBatter()->Unk80256AF8())
+            *x = -*x;
+    }
+}
+
+// Tests the ground distance from the current batter to the middle stored point.
+bool cBatterAI::IsBatterNearPoint() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter) {
+        const float radius = 180.0f;
+        const COORD3& position = batter->mPosition;
+        if (FlatLength(Subtract(position, Unk801C34D0())) < radius)
+            return true;
+    }
+    return false;
+}
+
+// Shows the last swing's timing, left/right and contact quality on screen when the debug setting
+// asks for it.
+void cBatterAI::DrawSwingRecordText() {
+    if (lbl_8061CBC8) {
+        Unk80303BC4("T  %.2f", 0.85f, 0.22f, gSwingRecord.mContactFactors[0]);
+        Unk80303BC4("LR  %.2f", 0.85f, 0.25f, gSwingRecord.mContactFactors[3]);
+        Unk80303BC4("Q  %.2f", 0.85f, 0.28f, gSwingRecord.mContactQuality);
+    }
+}
+
 // Starts what the batter does once the pitch is dealt with, for the reason mUnk288 gives: 3, 4 and
 // 7 drop the bat and run when the batter is running, the others go back to the stance.
 void cBatterAI::FinishSwing(int reason) {
@@ -1454,6 +739,51 @@ void cBatterAI::FinishSwing(int reason) {
     InstallOwnedAction(first);
 }
 
+// After a held-up swing, looks whether the pitch runs into the bat within the next frame, and if it
+// does sends the ball off it.
+void cBatterAI::CheckBallHitsBat() {
+    cBallActor* ball = mScene->mBall;
+    if (ball->mUnk38C != 2)
+        return;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    COORD3 handle;
+    COORD3 tip;
+    COORD3 position;
+    cPlane plane = GetBatPlane(batter, &handle, &tip);
+    float crossing = 0.0f;
+    ball->FindPlaneCrossing(plane, position, crossing);
+    crossing -= ball->mFlightTime;
+    if (crossing >= 0.0f && crossing < 1.0f / 60.0f) {
+        COORD3 nearest;
+        float distance = fn_80379F1C(handle, tip, position, nearest);
+        if (distance < 3.0f) {
+            float length = Length(Subtract(handle, tip));
+            float fromHandle = Length(Subtract(handle, nearest));
+            float fromTip = Length(Subtract(tip, nearest));
+            if (length > fromHandle && length > fromTip) {
+                mSwing.mBatShare = fromHandle / length;
+                mSwing.mBatShare = CLAMP(mSwing.mBatShare, 0.0f, 1.0f);
+                mSwing.mPlane = plane;
+                mSwing.mUnk7C = position;
+                mSwing.mBallContact = position;
+                mSwing.mBatContact = nearest;
+                mSwing.mContactTime = mScene->GetFrameTime() + crossing;
+                mSwing.mHandle = handle;
+                mSwing.mTip = tip;
+                LaunchCheckedSwing();
+                HitBall(0.0f, 0.0f);
+                fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_CHECKSWINGCONTACT, 0, 0, 0);
+                gSwingRecord.mUnkB4 = nearest;
+                gSwingRecord.mUnkA8 = position;
+                gSwingRecord.mUnkC0 = handle;
+                gSwingRecord.mUnkCC = tip;
+                gSwingRecord.mUnkD8 = plane;
+                gSwingRecord.mSwingTime = mSwing.mContactTime;
+            }
+        }
+    }
+}
+
 // The state machine's step in state 6: nothing.
 void cBatterAI::UpdateState6() {
 }
@@ -1461,66 +791,6 @@ void cBatterAI::UpdateState6() {
 // The state machine's step in state 5, a held-up swing.
 void cBatterAI::UpdateState5() {
     CheckBallHitsBat();
-}
-
-// Tests the ground distance from the current batter to the middle stored point.
-bool cBatterAI::IsBatterNearPoint() {
-    cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter) {
-        const float radius = 180.0f;
-        const COORD3& position = batter->mPosition;
-        if (FlatLength(Subtract(position, Unk801C34D0())) < radius)
-            return true;
-    }
-    return false;
-}
-
-// Samples the ball's velocity at the stored time, measured from the current frame.
-COORD3 cBatterAI::GetBallVelocityAtSwingTime() {
-    cBallActor* ball = mScene->mBall;
-    float time = mSwing.mContactTime - mScene->GetFrameTime();
-    if (time < 0.0f)
-        time = 0.0f;
-    return ball->Unk80189618(time);
-}
-
-// Reflects the incoming vector across the plane whose normal is b.
-COORD3 cBatterAI::Unk801C5C70(const COORD3& a, const COORD3& b) {
-    return Subtract(a, Scale(b, 2.0f * DotProduct(b, a)));
-}
-
-// The heading, in degrees, of Unk801C5C70's vector for a and b: its x against its z.
-// LaunchCheckedSwing calls it with GetBallVelocityAtSwingTime's vector and mSwing.mPlane.mNormal.
-float cBatterAI::Unk801C5D20(const COORD3& a, const COORD3& b) {
-    COORD3 v = Unk801C5C70(a, b);
-    float angle = atan2f(v.x, v.z);
-    return angle * (180.0f / 3.141593f);
-}
-
-// Selects one of the three batting curves according to the input band.
-float cBatterAI::SelectUnk6D2C(float value) {
-    if (value > 0.67f)
-        return Unk801C66E8(value);
-    if (value > 0.33f)
-        return Unk801C6A34(value);
-    return Unk801C6BB0(value);
-}
-
-// 11 while mSwing.mUpDown is within 0.28 of zero, 31 times it above that and -3 times its size
-// below.
-float cBatterAI::Unk801C6FD8() {
-    float result = 0.0f;
-    const float downScale = -3.0f;
-    const float upScale = 31.0f;
-    const float unusedScale = 31.0f;
-    float scale = upScale;
-    if (abs(mSwing.mUpDown) < 0.28f)
-        result = 11.0f;
-    else if (mSwing.mUpDown < 0.0f)
-        result = abs(mSwing.mUpDown) * downScale;
-    else
-        result = mSwing.mUpDown * scale;
-    return result;
 }
 
 // Works out the two directions across the bat from the one along it: side is level, and up is at
@@ -1559,6 +829,24 @@ void cBatterAI::PlaceBat(cPlayer* batter, const COORD3& position, const MATRIX3&
         *up = above;
 }
 
+// The plane the bat lies in now, as the batter's hands hold it, with both ends of the bat.
+cPlane cBatterAI::GetBatPlane(cPlayer* batter, COORD3* handle, COORD3* tip) {
+    MATRIX3 rotation;
+    COORD3 position = gZeroCoord3;
+    cPlane plane;
+    COORD3 along;
+    COORD3 side;
+    COORD3 up;
+    fn_80389B34(batter->mNodeAB8, lbl_806EF9C4, &position, &rotation, 0, 3);
+    PlaceBat(batter, position, rotation, handle, tip, &along, &side, &up);
+    plane.mDistance = 0.0f;
+    plane.mNormal = gZeroCoord3;
+    COORD3 ground = *handle;
+    ground.y = 0.0f;
+    plane = fn_80379C80(*handle, ground, *tip);
+    return plane;
+}
+
 // Finds where the bat is the given time after now in the batter's swing. Returns whether the
 // batter has a swing to look at.
 bool cBatterAI::GetBatAtTime(cPlayer* batter, float time, COORD3* handle, COORD3* tip,
@@ -1577,22 +865,118 @@ bool cBatterAI::GetBatAtTime(cPlayer* batter, float time, COORD3* handle, COORD3
     return false;
 }
 
-// The plane the bat lies in now, as the batter's hands hold it, with both ends of the bat.
-cPlane cBatterAI::GetBatPlane(cPlayer* batter, COORD3* handle, COORD3* tip) {
-    MATRIX3 rotation;
-    COORD3 position = gZeroCoord3;
-    cPlane plane;
-    COORD3 along;
-    COORD3 side;
-    COORD3 up;
-    fn_80389B34(batter->mNodeAB8, lbl_806EF9C4, &position, &rotation, 0, 3);
-    PlaceBat(batter, position, rotation, handle, tip, &along, &side, &up);
-    plane.mDistance = 0.0f;
-    plane.mNormal = gZeroCoord3;
-    COORD3 ground = *handle;
-    ground.y = 0.0f;
-    plane = fn_80379C80(*handle, ground, *tip);
-    return plane;
+// Samples the ball's velocity at the stored time, measured from the current frame.
+COORD3 cBatterAI::GetBallVelocityAtSwingTime() {
+    cBallActor* ball = mScene->mBall;
+    float time = mSwing.mContactTime - mScene->GetFrameTime();
+    if (time < 0.0f)
+        time = 0.0f;
+    return ball->Unk80189618(time);
+}
+
+// Reflects the incoming vector across the plane whose normal is b.
+COORD3 cBatterAI::Unk801C5C70(const COORD3& a, const COORD3& b) {
+    return Subtract(a, Scale(b, 2.0f * DotProduct(b, a)));
+}
+
+// The heading, in degrees, of Unk801C5C70's vector for a and b: its x against its z.
+// LaunchCheckedSwing calls it with GetBallVelocityAtSwingTime's vector and mSwing.mPlane.mNormal.
+float cBatterAI::Unk801C5D20(const COORD3& a, const COORD3& b) {
+    COORD3 v = Unk801C5C70(a, b);
+    float angle = atan2f(v.x, v.z);
+    return angle * (180.0f / 3.141593f);
+}
+
+// Selects one of the three batting curves according to the input band.
+float cBatterAI::SelectUnk6D2C(float value) {
+    if (value > 0.67f)
+        return Unk801C66E8(value);
+    if (value > 0.33f)
+        return Unk801C6A34(value);
+    return Unk801C6BB0(value);
+}
+
+// Uses the pitch-derived angle outside the middle band and draws a direction within it.
+float cBatterAI::DrawLaunchAngleAdjustment() {
+    const float positiveStart = 55.0f;
+    const float positiveEnd = 100.0f;
+    const float negativeStart = 5.0f;
+    const float negativeEnd = 50.0f;
+    if (abs(mSwing.mDesiredUpDown) > 0.35f) {
+        if (mSwing.mDesiredUpDown >= 0.0f)
+            return Interpolate(positiveStart, mSwing.mDesiredUpDown, positiveEnd);
+        else
+            return -Interpolate(negativeStart, abs(mSwing.mDesiredUpDown), negativeEnd);
+    }
+#line 3241 "/mvp2004/source/common/ai/batter/batterai.cpp"
+    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.4f)
+#line 3244
+        return Interpolate(positiveStart, mScene->RandomFloat(1.0f, __FILE__, __LINE__), positiveEnd);
+    else
+#line 3249
+        return -Interpolate(negativeStart, mScene->RandomFloat(1.0f, __FILE__, __LINE__), negativeEnd);
+}
+
+// 11 while mSwing.mUpDown is within 0.28 of zero, 31 times it above that and -3 times its size
+// below.
+float cBatterAI::Unk801C6FD8() {
+    float result = 0.0f;
+    const float downScale = -3.0f;
+    const float upScale = 31.0f;
+    const float unusedScale = 31.0f;
+    float scale = upScale;
+    if (abs(mSwing.mUpDown) < 0.28f)
+        result = 11.0f;
+    else if (mSwing.mUpDown < 0.0f)
+        result = abs(mSwing.mUpDown) * downScale;
+    else
+        result = mSwing.mUpDown * scale;
+    return result;
+}
+
+// Interpolates the swing speed table at the supplied angle.
+float cBatterAI::GetSwingSpeedForAngle(float angle) {
+    const cBatterAngleSpeed curve[] = {
+        {-135.0f, 90.0f}, {-105.0f, 90.0f}, {-90.0f, 90.0f}, {-40.0f, 90.0f}, {-35.0f, 100.0f},
+        {-30.0f, 105.0f}, {-25.0f, 110.0f}, {-20.0f, 110.0f}, {-15.0f, 115.0f}, {-10.0f, 115.0f},
+        {0.0f, 115.0f}, {10.0f, 110.0f}, {15.0f, 110.0f}, {20.0f, 115.0f}, {30.0f, 118.0f},
+        {35.0f, 115.0f}, {40.0f, 110.0f}, {45.0f, 105.0f}, {50.0f, 100.0f}, {55.0f, 95.0f},
+        {60.0f, 95.0f}, {65.0f, 90.0f}, {70.0f, 90.0f}, {75.0f, 85.0f}, {85.0f, 80.0f},
+    };
+    const int last = sizeof(curve) / sizeof(curve[0]) - 1;
+    if (angle >= curve[last].mAngle)
+        return curve[last].mSpeed;
+
+    int upper = 0;
+    for (int i = 0; i <= last; ++i) {
+        if (curve[i].mAngle > angle) {
+            upper = i;
+            break;
+        }
+    }
+    if (!upper)
+        return curve[0].mSpeed;
+
+    const int lower = upper - 1;
+    float span = curve[upper].mAngle - curve[lower].mAngle;
+    if (span <= 0.1f)
+        return curve[upper].mSpeed;
+    float fraction = (angle - curve[lower].mAngle) / span;
+    fraction = CLAMP(fraction, 0.0f, 1.0f);
+    return fraction * curve[upper].mSpeed + (1.0f - fraction) * curve[lower].mSpeed;
+}
+
+// Converts the incoming pitch speed to the fraction used for swing launch speed.
+float cBatterAI::GetPitchSpeedSwingFactor() {
+    const float low = 65.0f;
+    const float high = 105.0f;
+    COORD3 pitch = GetBallVelocityAtSwingTime();
+    float speed = Sqrt(pitch.x * pitch.x + pitch.y * pitch.y + pitch.z * pitch.z) * 0.05681818f;
+    speed /= mScene->mBall->mUnk3E8;
+
+    float fraction = speed > high ? 1.0f : ((speed >= low ? speed : low) - low) * 0.025f;
+    fraction = CLAMP(fraction, 0.0f, 1.0f);
+    return fraction;
 }
 
 // The left/right angle, in degrees, a bunt leaves the bat at: the batter's left/right input picks
@@ -1764,6 +1148,121 @@ float cBatterAI::GetSwingQuality() {
     return quality;
 }
 
+// Looks for a swing that goes the wrong way for where the pitch crosses the plate: pushing one well
+// inside or pulling one well outside. How far out the pitch must be grows with the batter's rating.
+void cBatterAI::CheckSwingChoice() {
+    if (mSwing.mUnk8 == 5)
+        return;
+    mSwing.mUnk8 = 0;
+    cBallActor* ball = mScene->mBall;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    float rating = ReadBatterUnk8024F20C();
+    float limit = Interpolate(0.35f, rating, 0.9f);
+    if (HasNoBatterPad())
+        limit *= 0.9f;
+    if (ball->mUnk38C == 2) {
+        bool outside = false;
+        bool inside = false;
+        bool pull = false;
+        bool push = false;
+        bool wrong = false;
+        int leftHanded = batter->SceneSlot4();
+        COORD2 target = GetAdjustedPitchTarget();
+        if (mSwing.mLeftRight < -0.8f)
+            push = true;
+        else if (mSwing.mLeftRight > 0.8f)
+            pull = true;
+        if (leftHanded) {
+            if (target.x > limit)
+                inside = true;
+            else if (target.x < -limit)
+                outside = true;
+        } else {
+            if (target.x > limit)
+                outside = true;
+            else if (target.x < -limit)
+                inside = true;
+        }
+        if (inside && push)
+            wrong = true;
+        if (outside && pull)
+            wrong = true;
+        if (wrong) {
+            if (inside) {
+                if (target.y > 0.0f)
+                    mSwing.mUnk8 = 2;
+                else
+                    mSwing.mUnk8 = 1;
+                cBatterMisexecuteSwingEvent event(0);
+                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+            } else if (outside) {
+                if (target.y > 0.0f)
+                    mSwing.mUnk8 = 4;
+                else
+                    mSwing.mUnk8 = 3;
+                cBatterMisexecuteSwingEvent event(1);
+                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+            }
+        }
+    }
+    if (lbl_80620344)
+        mSwing.mUnk8 = lbl_80620348;
+}
+
+// Works out what comes of a full swing: a miss, a foul tip or a hit, and for a hit how the ball
+// leaves the bat.
+void cBatterAI::ResolveSwing() {
+    mSwing.mResolved = 1;
+    UpdateContactFactors();
+    CheckSwingChoice();
+    JudgeTiming();
+    if (lbl_8062034C)
+        return;
+    if (mSwing.mResult != 4) {
+        if (!IsAdjustedPitchInRange())
+            mSwing.mResult = 1;
+        if (mSwing.mUnkC)
+            mSwing.mResult = 5;
+    }
+    switch (mSwing.mResult) {
+    case 6:
+        break;
+    case 4:
+        UpdateUnk150();
+        return;
+    case 0:
+    case 1:
+    case 3:
+    case 5:
+        MissBall();
+        return;
+    case 2:
+    default:
+        return;
+    }
+    if (IsTimingInWindow()) {
+        mSwing.mHitBall = 1;
+        ChooseSwing();
+        gSwingRecord.mSwingChoice = mSwing.mUnk10;
+        if (mSwing.mUnk8 == 5) {
+            if (mSwing.mUnk10 == 5)
+                HitBunt();
+            else
+                DrawSwingLaunchNarrow();
+        } else {
+            if (mSwing.mUnk10 == 5)
+                HitSwing();
+            else
+                DrawSwingLaunchWide();
+        }
+        FindContactPoint();
+        DrawLaunchSpin();
+        lbl_80691DBC = mSwing.mUnk30;
+    } else {
+        MissBall();
+    }
+}
+
 // Rotates a point in place about the supplied axis.
 void cBatterAI::RotatePoint(COORD3& point, const COORD3& axis, float degrees) {
     EAGL::Transform rotation;
@@ -1817,14 +1316,6 @@ float cBatterAI::DrawChoice2SwingAngle() {
     return -Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
 }
 
-// Draws a negative value between -75.5 and -45 for selection 1.
-float cBatterAI::DrawChoice1SwingAngle() {
-    const float high = 75.5f;
-    const float low = 45.0f;
-#line 4242
-    return -Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
-}
-
 // Draws a value between 85 and 88 and independently chooses its sign for selection 4.
 float cBatterAI::Unk801C8DB0() {
     const float end = 85.0f;
@@ -1835,6 +1326,14 @@ float cBatterAI::Unk801C8DB0() {
     if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
         value = -value;
     return value;
+}
+
+// Draws a negative value between -75.5 and -45 for selection 1.
+float cBatterAI::DrawChoice1SwingAngle() {
+    const float high = 75.5f;
+    const float low = 45.0f;
+#line 4242
+    return -Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
 }
 
 // Chooses the rotation angle for the current batting choice.
@@ -1879,72 +1378,6 @@ void cBatterAI::DrawStandardSwingLaunch() {
     const float end = 25.0f;
 #line 4300
     SetSwingLaunchVelocity(angle, mScene->RandomFloat(1.0f, __FILE__, __LINE__), start, end);
-}
-
-// Uses the pitch-derived angle outside the middle band and draws a direction within it.
-float cBatterAI::DrawLaunchAngleAdjustment() {
-    const float positiveStart = 55.0f;
-    const float positiveEnd = 100.0f;
-    const float negativeStart = 5.0f;
-    const float negativeEnd = 50.0f;
-    if (abs(mSwing.mDesiredUpDown) > 0.35f) {
-        if (mSwing.mDesiredUpDown >= 0.0f)
-            return Interpolate(positiveStart, mSwing.mDesiredUpDown, positiveEnd);
-        else
-            return -Interpolate(negativeStart, abs(mSwing.mDesiredUpDown), negativeEnd);
-    }
-#line 3241
-    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.4f)
-#line 3244
-        return Interpolate(positiveStart, mScene->RandomFloat(1.0f, __FILE__, __LINE__), positiveEnd);
-    else
-#line 3249
-        return -Interpolate(negativeStart, mScene->RandomFloat(1.0f, __FILE__, __LINE__), negativeEnd);
-}
-
-// Interpolates the swing speed table at the supplied angle.
-float cBatterAI::GetSwingSpeedForAngle(float angle) {
-    const cBatterAngleSpeed curve[] = {
-        {-135.0f, 90.0f}, {-105.0f, 90.0f}, {-90.0f, 90.0f}, {-40.0f, 90.0f}, {-35.0f, 100.0f},
-        {-30.0f, 105.0f}, {-25.0f, 110.0f}, {-20.0f, 110.0f}, {-15.0f, 115.0f}, {-10.0f, 115.0f},
-        {0.0f, 115.0f}, {10.0f, 110.0f}, {15.0f, 110.0f}, {20.0f, 115.0f}, {30.0f, 118.0f},
-        {35.0f, 115.0f}, {40.0f, 110.0f}, {45.0f, 105.0f}, {50.0f, 100.0f}, {55.0f, 95.0f},
-        {60.0f, 95.0f}, {65.0f, 90.0f}, {70.0f, 90.0f}, {75.0f, 85.0f}, {85.0f, 80.0f},
-    };
-    const int last = sizeof(curve) / sizeof(curve[0]) - 1;
-    if (angle >= curve[last].mAngle)
-        return curve[last].mSpeed;
-
-    int upper = 0;
-    for (int i = 0; i <= last; ++i) {
-        if (curve[i].mAngle > angle) {
-            upper = i;
-            break;
-        }
-    }
-    if (!upper)
-        return curve[0].mSpeed;
-
-    const int lower = upper - 1;
-    float span = curve[upper].mAngle - curve[lower].mAngle;
-    if (span <= 0.1f)
-        return curve[upper].mSpeed;
-    float fraction = (angle - curve[lower].mAngle) / span;
-    fraction = CLAMP(fraction, 0.0f, 1.0f);
-    return fraction * curve[upper].mSpeed + (1.0f - fraction) * curve[lower].mSpeed;
-}
-
-// Converts the incoming pitch speed to the fraction used for swing launch speed.
-float cBatterAI::GetPitchSpeedSwingFactor() {
-    const float low = 65.0f;
-    const float high = 105.0f;
-    COORD3 pitch = GetBallVelocityAtSwingTime();
-    float speed = Sqrt(pitch.x * pitch.x + pitch.y * pitch.y + pitch.z * pitch.z) * 0.05681818f;
-    speed /= mScene->mBall->mUnk3E8;
-
-    float fraction = speed > high ? 1.0f : ((speed >= low ? speed : low) - low) * 0.025f;
-    fraction = CLAMP(fraction, 0.0f, 1.0f);
-    return fraction;
 }
 
 // Raises the launch variation for a pitch near the middle before using the smaller speed range.
@@ -1996,32 +1429,6 @@ void cBatterAI::SetSwingLaunchVelocity(float angle, float variation, float start
     mSwing.mLaunchVelocity = direction;
 }
 
-// Chooses a swing from batter adjustment, scene mode and the two random swing branches.
-void cBatterAI::ChooseAdjustedSwing() {
-    if (mScene->mMode == 2) {
-        mSwing.mUnk10 = 5;
-        return;
-    }
-    float adjustment = GetBuntAbility();
-    adjustment = CLAMP(adjustment, 0.2f, 1.0f);
-#line 5907
-    if (adjustment > mScene->RandomFloat(1.0f, __FILE__, __LINE__)) {
-        mSwing.mUnk10 = 5;
-    } else if (PickRandomSwingBranch()) {
-#line 5920
-        if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
-            mSwing.mUnk10 = 3;
-        else
-            mSwing.mUnk10 = 0;
-    } else {
-#line 5931
-        if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
-            mSwing.mUnk10 = 1;
-        else
-            mSwing.mUnk10 = 2;
-    }
-}
-
 // Hits the ball with a bunt, then runs PlaceContact on the bunt's quality.
 void cBatterAI::HitBunt() {
     float value = GetBuntQuality();
@@ -2036,6 +1443,247 @@ void cBatterAI::HitSwing() {
     PlaceContact(value);
 }
 
+// Picks how the swing's launch is worked out: 5 for the usual way, or, by chance, one of the
+// special draws for a badly timed or badly aimed swing. The two cheats always hit the usual way.
+void cBatterAI::ChooseSwing() {
+    mSwing.mUnk10 = 5;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter->HasPowerHitterCheat())
+        return;
+    if (batter->HasBreakBatCheat())
+        return;
+    if (mScene->mMode == 2)
+        return;
+    if (mSwing.mUnk8 == 5) {
+        if (mSwing.mContactFactors[3] < 0.5f || mSwing.mContactFactors[0] < 0.5f) {
+            float chance = Interpolate(0.1f, 1.0f - GetBuntAbility(), 0.7f);
+#line 4471
+            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance) {
+#line 4473
+                if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.75f) {
+                    mSwing.mUnk10 = 4;
+                } else if (PickRandomSwingBranch()) {
+#line 4484
+                    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
+                        mSwing.mUnk10 = 3;
+                    else
+                        mSwing.mUnk10 = 0;
+                } else {
+#line 4496
+                    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.4f)
+                        mSwing.mUnk10 = 2;
+                    else
+                        mSwing.mUnk10 = 1;
+                }
+            }
+        }
+    } else {
+        if (mSwing.mContactFactors[3] < 0.2f || mSwing.mContactFactors[0] < 0.25f) {
+            float chance = 0.3f;
+            float blend;
+            if (mScene->GetControllerSlot(batter->mInt708) == -1)
+                blend = batter->GetTuningBlend(16);
+            else
+                blend = batter->GetTuningBlend(15);
+            chance += Interpolate(-0.18f, blend, 0.18f);
+#line 4534
+            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance) {
+#line 4538
+                if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.35f) {
+                    mSwing.mUnk10 = 4;
+                } else if (PickRandomSwingBranch()) {
+#line 4550
+                    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.8f)
+                        mSwing.mUnk10 = 3;
+                    else
+                        mSwing.mUnk10 = 0;
+                } else {
+#line 4562
+                    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.85f)
+                        mSwing.mUnk10 = 2;
+                    else
+                        mSwing.mUnk10 = 1;
+                }
+            }
+        }
+    }
+}
+
+// Sends the ball off a swing the batter held up: the way the bat faces, and higher and faster the
+// further above or below the middle of the bat the ball meets it.
+void cBatterAI::LaunchCheckedSwing() {
+    COORD3 velocity = GetBallVelocityAtSwingTime();
+    float direction = Unk801C5D20(velocity, mSwing.mPlane.mNormal);
+    float elevation = 0.0f;
+    float offset = mSwing.mBallContact.y - mSwing.mBatContact.y;
+    offset = CLAMP(offset, -3.0f, 3.0f);
+    float share = 0.0f;
+    if (offset >= 0.0f) {
+        share = offset / 3.0f;
+        elevation = Interpolate(0.0f, share, 145.0f);
+    } else {
+        share = offset / -3.0f;
+        elevation = Interpolate(0.0f, share, 145.0f);
+        elevation = -elevation;
+    }
+    float speed = 0.0f;
+    const float slowest = 20.0f;
+    const float fastest = 60.0f;
+    speed = Interpolate(slowest, share, fastest);
+    mSwing.mLaunchVelocity = GetLaunchVelocity(elevation, direction, speed);
+    DrawLaunchSpin();
+}
+
+// The thickness of the bat from its middle to its side, in inches, this far along it. The big-bat
+// and break-bat cheats double and halve it.
+float cBatterAI::GetBatRadius(float share) {
+    float radius = 0.0f;
+    share = CLAMP(share, 0.0f, 1.0f);
+    const float radii[10] = {0.52f, 0.52f, 0.52f, 0.57f, 0.75f, 0.89f, 0.98f, 1.27f, 1.42f, 1.45f};
+    if (share <= 0.1f) {
+        radius = radii[0];
+    } else if (share >= 1.0f) {
+        radius = radii[9];
+    } else {
+        float position = share * 10.0f - 1.0f;
+        int lower = (int)(float)floor((double)position);
+        lower = CLAMP(lower, 0, 8);
+        int upper = lower + 1;
+        float fraction = position - (float)floor((double)position);
+        fraction = CLAMP(fraction, 0.0f, 1.0f);
+        radius = radii[lower] * (1.0f - fraction) + radii[upper] * fraction;
+    }
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter) {
+        float scale = batter->mModelScaleFactor;
+        if (scale > 0.1f)
+            radius *= scale;
+        if (batter->mBigBatCheat)
+            radius *= 2.0f;
+        else if (batter->HasBreakBatCheat())
+            radius *= 0.5f;
+    }
+    return radius;
+}
+
+// Works out where the middle of the ball is as the bat meets it: off the bat by both their radii,
+// halfway between the way the ball came and the way it leaves.
+void cBatterAI::FindContactPoint() {
+    COORD3 contact = mSwing.mBatContact;
+    float radius = GetBatRadius(mSwing.mBatShare);
+    COORD3 incoming = GetBallVelocityAtSwingTime();
+    incoming = Scale(Normalize(incoming), -1.0f);
+    COORD3 outgoing = mSwing.mLaunchVelocity;
+    outgoing = Normalize(outgoing);
+    COORD3 normal = Scale(Add(incoming, outgoing), 0.5f);
+    normal = Normalize(normal);
+    mSwing.mBallContact = Add(contact, Scale(normal, radius + 1.5f));
+    gSwingRecord.mUnkF4 = mSwing.mBallContact;
+    gSwingRecord.mUnk100 = mScene->mBall->mPosition;
+    fn_8018C4D0(mScene->mBall, mSwing.mBallContact, 1, 0.0f,
+                mSwing.mContactTime - mScene->GetFrameTime(), -1.0f);
+}
+
+// Draws the ball's spin off the bat, from 300 to 1100: the harder the ball leaves the more it
+// spins. The axis leans along the bat or across it by how far to the side and how high the ball
+// goes.
+void cBatterAI::DrawLaunchSpin() {
+    COORD3 along = Normalize(Subtract(mSwing.mTip, mSwing.mHandle));
+    COORD3 across = Normalize(CrossProduct(along, mSwing.mPlane.mNormal));
+    COORD3 sideAxis = Scale(across, -1.0f);
+    COORD3 liftAxis = along;
+    float elevation = atan2f(mSwing.mLaunchVelocity.y,
+                             Sqrt(mSwing.mLaunchVelocity.x * mSwing.mLaunchVelocity.x +
+                                  mSwing.mLaunchVelocity.z * mSwing.mLaunchVelocity.z));
+    elevation *= 57.295773f;
+    float direction = atan2f(mSwing.mLaunchVelocity.x, mSwing.mLaunchVelocity.z);
+    direction *= 57.295773f;
+    float power = CLAMP(Length(mSwing.mLaunchVelocity) * 0.05681818f, 0.0f, 130.0f) / 130.0f;
+    float side = CLAMP(direction, 0.0f, 90.0f) / 90.0f;
+    if (!mScene->GetCurrentBatter()->SceneSlot4()) {
+        ScaleBy(sideAxis, -1.0f);
+        side = 1.0f - side;
+    } else {
+        ScaleBy(liftAxis, -1.0f);
+    }
+    float lift = 0.0f;
+    if (elevation >= 0.0f)
+        lift = CLAMP(elevation, 0.0f, 90.0f) / 90.0f;
+    else
+        lift = CLAMP(elevation, -90.0f, 0.0f) / 90.0f;
+    const float lowSide = -0.8f;
+    const float highSide = 1.7f;
+    const float lowLift = 0.1f;
+    const float highLift = 0.5f;
+    const float slowest = 300.0f;
+    const float fastest = 1100.0f;
+    float sideShare = Interpolate(lowSide, side, highSide);
+    if (sideShare > 0.0f) {
+        if (sideShare < 0.6f)
+            sideShare = 0.6f;
+    } else {
+        if (sideShare > -0.6f)
+            sideShare = -0.6f;
+    }
+    float liftShare = Interpolate(lowLift, abs(lift), highLift);
+    if (lift < 0.0f)
+        liftShare = -liftShare;
+    COORD3 axis = Add(Scale(sideAxis, sideShare), Scale(liftAxis, liftShare));
+    axis = Normalize(axis);
+    float spin = Interpolate(slowest, power, fastest);
+#line 4844
+    spin += Interpolate(-250.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 250.0f);
+    spin = CLAMP(spin, slowest, fastest);
+    mSwing.mLaunchSpin = Scale(axis, spin);
+    gSwingRecord.mLaunchSpin = mSwing.mLaunchSpin;
+}
+
+// Draws how far along the bat a hit of this quality meets the ball, 0.8 at best. It is toward the
+// tip for a pitch away from the batter and toward the hands for one close by.
+float cBatterAI::DrawBatShare(float quality) {
+    quality = CLAMP(quality, 0.0f, 1.0f);
+    COORD2 target = GetAdjustedPitchTarget();
+    int leftHanded = mScene->GetCurrentBatter()->SceneSlot4();
+    float error = 1.0f - quality;
+    bool inside = true;
+    if (abs(mSwing.mTimingShare) > 0.65f && abs(target.x) < 0.4f)
+        inside = false;
+    else if (leftHanded) {
+        if (target.x < 0.0f)
+            inside = false;
+    } else {
+        if (target.x > 0.0f)
+            inside = false;
+    }
+    if (inside) {
+        float worst = 0.37f;
+        if (mSwing.mUnk8 == 5)
+            worst = 0.55f;
+        return 0.8f - (0.8f - worst) * error;
+    } else {
+        float worst = 0.99f;
+        if (mSwing.mUnk8 == 5)
+            worst = 0.99f;
+        return 0.8f + (worst - 0.8f) * error;
+    }
+}
+
+// Puts the bat where a squared bunt meets the ball, at the best spot along it.
+void cBatterAI::PlaceSquaredContact() {
+    mSwing.mUnk30 = GetAdjustedPitchTarget();
+    mSwing.mBatShare = 0.8f;
+    float time = mSwing.mContactTime - mScene->GetFrameTime();
+    COORD3 handle;
+    COORD3 tip;
+    cPlane plane;
+    if (GetUprightBatPlane(&plane, time, &handle, &tip)) {
+        COORD3 along = Subtract(tip, handle);
+        mSwing.mBatContact = Add(handle, Scale(along, mSwing.mBatShare));
+        mSwing.mTip = tip;
+        mSwing.mHandle = handle;
+    }
+}
+
 // Runs MissBall; ResolveSquaredBunt calls it while mSwing.mResult is 0 to 3.
 void cBatterAI::Unk801CB324() {
     MissBall();
@@ -2044,6 +1692,112 @@ void cBatterAI::Unk801CB324() {
 // Clears mSwing.mUnk30; ResolveSquaredBunt calls it when mSwing.mResult is 4.
 void cBatterAI::Unk801CB344() {
     mSwing.mUnk30 = gZeroCoord2;
+}
+
+// Works out how a swing misses the ball: the bat goes halfway between where the batter aimed and
+// where the pitch is, and over or under it. When the bat would still pass within 6 inches, it goes
+// further off.
+void cBatterAI::MissBall() {
+    UpdateUnk150();
+    const float reach = 6.0f;
+    COORD2 target = GetAdjustedPitchTarget();
+    mSwing.mUnk30.x = (mSwing.mUnk30.x + target.x) * 0.5f;
+    cBallActor* ball;
+    if (target.y < 0.5f) {
+        ball = mScene->mBall;
+        mSwing.mUnk30.y = target.y + 3.0f / (ball->mUnk43C * fn_801C17EC(ball));
+    } else {
+        ball = mScene->mBall;
+        mSwing.mUnk30.y = target.y - 3.0f / (ball->mUnk43C * fn_801C17EC(ball));
+    }
+    if (mSwing.mContactTime <= 0.0f)
+        return;
+    float time = mSwing.mContactTime - mScene->GetFrameTime();
+    for (int i = 0; i < 3; i++) {
+        COORD3 handle;
+        COORD3 tip;
+        cPlane plane;
+        if (GetUprightBatPlane(&plane, time, &handle, &tip)) {
+            gSwingRecord.mSamples[i].mPlane = plane;
+            gSwingRecord.mSamples[i].mUnk10 = gZeroCoord3;
+            gSwingRecord.mSamples[i].mUnk28 = tip;
+            gSwingRecord.mSamples[i].mUnk1C = handle;
+            COORD3 nearest;
+            float distance = fn_80379F1C(handle, tip, mSwing.mUnk7C, nearest);
+            if (distance > reach)
+                return;
+            float length = Length(Subtract(handle, tip));
+            float fromHandle = Length(Subtract(handle, nearest));
+            float fromTip = Length(Subtract(tip, nearest));
+            if (fromHandle > length || fromTip > length) {
+                float handleToBall = Length(Subtract(handle, mSwing.mUnk7C));
+                float tipToBall = Length(Subtract(tip, mSwing.mUnk7C));
+                if (handleToBall > reach && tipToBall > reach)
+                    return;
+            }
+            float further = reach - distance + 1.0f;
+            COORD3 offset = Subtract(nearest, mSwing.mUnk7C);
+            if (offset.y > 0.0f) {
+                ball = mScene->mBall;
+                mSwing.mUnk30.y += further / (ball->mUnk43C * fn_801C17EC(ball));
+            } else {
+                ball = mScene->mBall;
+                mSwing.mUnk30.y -= further / (ball->mUnk43C * fn_801C17EC(ball));
+            }
+        }
+    }
+}
+
+// Puts the bat on the ball for a hit of this quality: tries three swings, each aimed off by how far
+// the one before was from the ball, and keeps the closest.
+void cBatterAI::PlaceContact(float quality) {
+    mSwing.mBatShare = DrawBatShare(quality);
+    mSwing.mBatShare = CLAMP(mSwing.mBatShare, 0.37f, 0.99f);
+    COORD2 target = GetAdjustedPitchTarget();
+    float best = 9999999.0f;
+    COORD2 bestTarget = target;
+    COORD3 forward = gZeroCoord3;
+    forward.x = -1.0f;
+    forward.z = 1.0f;
+    forward = Normalize(forward);
+    float time = mSwing.mContactTime - mScene->GetFrameTime();
+    COORD3 point = mSwing.mUnk7C;
+    for (int i = 0; i < 3; i++) {
+        mSwing.mUnk30 = target;
+        COORD3 handle;
+        COORD3 tip;
+        cPlane plane;
+        if (GetUprightBatPlane(&plane, time, &handle, &tip)) {
+            COORD3 along = Subtract(tip, handle);
+            COORD3 contact = Add(handle, Scale(along, mSwing.mBatShare));
+            gSwingRecord.mSamples[i].mPlane = plane;
+            gSwingRecord.mSamples[i].mUnk10 = contact;
+            gSwingRecord.mSamples[i].mUnk28 = tip;
+            gSwingRecord.mSamples[i].mUnk1C = handle;
+            COORD3 offset = Subtract(point, contact);
+            float distance = Length(offset);
+            if (distance < best) {
+                mSwing.mBatContact = contact;
+                mSwing.mTip = tip;
+                mSwing.mHandle = handle;
+                best = distance;
+                gSwingRecord.mBestSample = i;
+                bestTarget = target;
+            }
+            float up = offset.y;
+            cBallActor* ball = mScene->mBall;
+            target.y += up / (ball->mUnk43C * fn_801C17EC(ball));
+            COORD3 flat = offset;
+            flat.y = 0.0f;
+            float side = Length(flat);
+            float across = side / mScene->mBall->mUnk438;
+            if (DotProduct(forward, flat) > 0.0f)
+                target.x += across;
+            else
+                target.x -= across;
+        }
+    }
+    mSwing.mUnk30 = bestTarget;
 }
 
 // Copies the batter's point, with the first component's sign set by the player.
@@ -2172,6 +1926,30 @@ float cBatterAI::GetLeftRightIntentScore() {
     return score;
 }
 
+// Scores the batter's up/down input against the location of the pitch.
+float cBatterAI::GetUpDownVsPitchLocationScore() {
+    float first = mSwing.mPitchLocationUpDown;
+    first = CLAMP(first, -1.0f, 1.0f);
+    float second = mSwing.mUpDown;
+    second = CLAMP(second, -1.0f, 1.0f);
+    float score = abs(second - first);
+    score = 2.0f - score;
+    score *= 0.5f;
+    return score;
+}
+
+// Scores the batter's up/down input against the type of pitch.
+float cBatterAI::GetUpDownVsPitchTypeScore() {
+    float first = mSwing.mPitchTypeUpDown;
+    first = CLAMP(first, -1.0f, 1.0f);
+    float second = mSwing.mUpDown;
+    second = CLAMP(second, -1.0f, 1.0f);
+    float score = abs(second - first);
+    score = 2.0f - score;
+    score *= 0.5f;
+    return score;
+}
+
 // Works out how well the batter can hit this pitch from the batter's rating and how good the pitch
 // is, 0.5 when they are equal.
 void cBatterAI::UpdatePitchContact() {
@@ -2229,6 +2007,30 @@ void cBatterAI::UpdateDesiredUpDown() {
     gSwingRecord.mPitchTarget = mAIManager->mPitcherAI->GetTarget();
 }
 
+// The up/down input the pitch's height asks for: 0 near the middle, up to 1 for a high pitch and
+// down to -1 for a low one.
+float cBatterAI::GetPitchLocationUpDown() {
+    COORD2 target = GetAdjustedPitchTarget();
+    float result = 0.0f;
+    if (target.y < 0.0f) {
+        const float low = 0.5f;
+        float distance = abs(target.y);
+        distance = CLAMP(distance, low, 1.3f);
+        distance -= low;
+        distance /= 1.3f - low;
+        distance = CLAMP(distance, 0.0f, 1.0f);
+        result = -distance;
+    } else {
+        const float low = 0.5f;
+        float distance = CLAMP(target.y, low, 1.3f);
+        distance -= low;
+        distance /= 1.3f - low;
+        distance = CLAMP(distance, 0.0f, 1.0f);
+        result = distance;
+    }
+    return result;
+}
+
 // The up/down input the pitch's type asks for: a pitch that rises asks for more, one that drops for
 // less. Each type has an angle when the pitch works and one when it does not.
 float cBatterAI::GetPitchTypeUpDown() {
@@ -2261,52 +2063,44 @@ float cBatterAI::GetPitchTypeUpDown() {
     return result;
 }
 
-// The up/down input the pitch's height asks for: 0 near the middle, up to 1 for a high pitch and
-// down to -1 for a low one.
-float cBatterAI::GetPitchLocationUpDown() {
-    COORD2 target = GetAdjustedPitchTarget();
-    float result = 0.0f;
-    if (target.y < 0.0f) {
-        const float low = 0.5f;
-        float distance = abs(target.y);
-        distance = CLAMP(distance, low, 1.3f);
-        distance -= low;
-        distance /= 1.3f - low;
-        distance = CLAMP(distance, 0.0f, 1.0f);
-        result = -distance;
-    } else {
-        const float low = 0.5f;
-        float distance = CLAMP(target.y, low, 1.3f);
-        distance -= low;
-        distance /= 1.3f - low;
-        distance = CLAMP(distance, 0.0f, 1.0f);
-        result = distance;
+// Works out when a squared bunt meets the ball. The batter has no swing left if the ball gets there
+// before the bat is up.
+void cBatterAI::JudgeBuntTiming() {
+    cBallActor* ball = mScene->mBall;
+    if (ball->mUnk38C != 2 || ball->mFlightTime < 0.1f) {
+        mSwing.mResult = 4;
+        return;
     }
-    return result;
-}
-
-// Scores the batter's up/down input against the location of the pitch.
-float cBatterAI::GetUpDownVsPitchLocationScore() {
-    float first = mSwing.mPitchLocationUpDown;
-    first = CLAMP(first, -1.0f, 1.0f);
-    float second = mSwing.mUpDown;
-    second = CLAMP(second, -1.0f, 1.0f);
-    float score = abs(second - first);
-    score = 2.0f - score;
-    score *= 0.5f;
-    return score;
-}
-
-// Scores the batter's up/down input against the type of pitch.
-float cBatterAI::GetUpDownVsPitchTypeScore() {
-    float first = mSwing.mPitchTypeUpDown;
-    first = CLAMP(first, -1.0f, 1.0f);
-    float second = mSwing.mUpDown;
-    second = CLAMP(second, -1.0f, 1.0f);
-    float score = abs(second - first);
-    score = 2.0f - score;
-    score *= 0.5f;
-    return score;
+    mSwing.mResult = 6;
+    float left = ball->GetUnk41C() - ball->mFlightTime;
+    float ready = mSwing.mSwingTime - (mScene->mFrameCount - mSwing.mStartFrame) * (1.0f / 60.0f);
+    if (ready <= 0.0f)
+        ready = 0.0f;
+    if (ready > left) {
+        mSwing.mResult = 2;
+        return;
+    }
+    cPlane plane;
+    COORD3 handle;
+    COORD3 tip;
+    if (!GetUprightBatPlane(&plane, ready, &handle, &tip))
+        return;
+    float crossing = 0.0f;
+    ball->FindPlaneCrossing(plane, mSwing.mUnk7C, crossing);
+    crossing -= ball->mFlightTime;
+    if (crossing <= 0.0f) {
+        mSwing.mResult = 0;
+        return;
+    }
+    mSwing.mContactTime = mScene->GetFrameTime() + crossing;
+    mSwing.mPlane = plane;
+    mSwing.mTip = tip;
+    mSwing.mHandle = handle;
+    gSwingRecord.mSwingTime = mSwing.mContactTime;
+    gSwingRecord.mUnkE8 = mSwing.mUnk7C;
+    gSwingRecord.mUnk10C = plane;
+    gSwingRecord.mUnk128 = tip;
+    gSwingRecord.mUnk11C = handle;
 }
 
 // The batter's bunting rating, 0 to 1, for the pitch being thrown; 0 without a batter.
@@ -2320,291 +2114,30 @@ float cBatterAI::GetBuntAbility() {
     return result;
 }
 
-// Varies the player's adjustment for the swing calculation.
-float cBatterAI::DrawBatterAdjustment() {
-    cScene* scene = mScene;
-    return scene->RandomizeClampedValue(GetBuntAbility(), 0.23f);
-}
-
-// The lower horizontal limit for the current batter's orientation.
-float cBatterAI::GetBatterMinX() {
-    return !mScene->GetCurrentBatter()->SceneSlot4() ? -1.25f : -1.5f;
-}
-
-// The upper horizontal limit for the current batter's orientation.
-float cBatterAI::GetBatterMaxX() {
-    return !mScene->GetCurrentBatter()->SceneSlot4() ? 1.5f : 1.25f;
-}
-
-// Maps the batter's oriented input to a swing tilt from 6 to 84 degrees.
-float cBatterAI::GetOrientedSwingTilt() {
-    const float low = 6.0f;
-    const float high = 84.0f;
-    float value = mSwing.mLeftRight;
-    cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter && batter->SceneSlot4())
-        value = -value;
-    value = (value + 1.0f) * 0.5f;
-    value = CLAMP(value, 0.0f, 1.0f);
-    return low + value * (high - low);
-}
-
-// Applies the player's orientation and the ball's scale to the horizontal adjustment.
-float cBatterAI::GetHorizontalPitchTargetAdjustment() {
-    cBallActor* ball = mScene->mBall;
-    float adjustment = Unk801CEB34();
-    if (mScene->GetCurrentBatter()->SceneSlot4())
-        adjustment = -adjustment;
-    return adjustment / ball->mUnk438;
-}
-
-// Subtracts the batter's horizontal adjustment from the pitcher's target.
-COORD2 cBatterAI::GetAdjustedPitchTarget() {
-    COORD2 target = mAIManager->mPitcherAI->GetTarget();
-    float adjustment = GetHorizontalPitchTargetAdjustment();
-    target.x -= adjustment;
-    return target;
-}
-
-// Works out what comes of a full swing: a miss, a foul tip or a hit, and for a hit how the ball
-// leaves the bat.
-void cBatterAI::ResolveSwing() {
-    mSwing.mResolved = 1;
-    UpdateContactFactors();
-    CheckSwingChoice();
-    JudgeTiming();
-    if (lbl_8062034C)
-        return;
-    if (mSwing.mResult != 4) {
-        if (!IsAdjustedPitchInRange())
-            mSwing.mResult = 1;
-        if (mSwing.mUnkC)
-            mSwing.mResult = 5;
-    }
-    switch (mSwing.mResult) {
-    case 6:
-        break;
-    case 4:
-        UpdateUnk150();
-        return;
-    case 0:
-    case 1:
-    case 3:
-    case 5:
-        MissBall();
-        return;
-    case 2:
-    default:
-        return;
-    }
-    if (IsTimingInWindow()) {
-        mSwing.mHitBall = 1;
-        ChooseSwing();
-        gSwingRecord.mSwingChoice = mSwing.mUnk10;
-        if (mSwing.mUnk8 == 5) {
-            if (mSwing.mUnk10 == 5)
-                HitBunt();
-            else
-                DrawSwingLaunchNarrow();
-        } else {
-            if (mSwing.mUnk10 == 5)
-                HitSwing();
-            else
-                DrawSwingLaunchWide();
-        }
-        FindContactPoint();
-        DrawLaunchSpin();
-        lbl_80691DBC = mSwing.mUnk30;
-    } else {
-        MissBall();
-    }
-}
-
-// IsAdjustedPitchInRange checks the y limits at -1.3 and 1.3.
-// The pitcher code (0x80233C4C) reads them too.
-float cBatterAI::Unk801CDA6C() {
-    return -1.3f;
-}
-
-float cBatterAI::Unk801CDA78() {
-    return 1.3f;
-}
-
-// Checks the adjusted target against both limits on each axis when the ball is in state 2.
-bool cBatterAI::IsAdjustedPitchInRange() {
-    if (mScene->mBall->mUnk38C != 2)
-        return false;
-    COORD2 target = GetAdjustedPitchTarget();
-    bool outside = target.x >= GetBatterMaxX();
-    if (target.x <= GetBatterMinX())
-        outside = true;
-    if (target.y < Unk801CDA6C())
-        outside = true;
-    if (target.y > Unk801CDA78())
-        outside = true;
-    return !outside;
-}
-
-// Reports a swing that did not hit the ball (EA's event PLAYEREVENT_BATTER_SWING_MISS). Nothing
-// happens while mSwing.mKind is 2.
-void cBatterAI::OnSwingMissed() {
-    if (mSwing.mKind != 2) {
-        mSwing.mMissed = 1;
-        if (!mSwing.mHitBall)
-            fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_SWING_MISS, 0, 0, 0);
-    }
-}
-
-// The velocity, in inches per second, of a ball that leaves at these angles and this speed in miles
-// per hour.
-COORD3 cBatterAI::GetLaunchVelocity(float elevation, float direction, float speed) {
-    float turn = direction * 0.017453294f;
-    float lift = elevation * 0.017453294f;
-    float pace = speed * 17.6f;
-    COORD4 heading;
-    COORD4 forward = lbl_80605618;
-    COORD3 velocity = gZeroCoord3;
-    cSceneObject object;
-    object.SetAngles(-lift, turn, 0.0f);
-    object.TransformLocalPoint(&forward, &heading);
-    COORD3 unit = {heading.x, heading.y, heading.z};
-    velocity = Scale(Normalize(unit), pace);
-    return velocity;
-}
-
-// Sets mSwing.mUnkAC; the player code (0x80245618) calls it on the AI manager's batter AI.
-void cBatterAI::Unk801CE9CC() {
-    mSwing.mUnkAC = 1;
-}
-
-// Runs mUnk8's Unk801D7AC4 with the scene; the animation code (0x802A36D8) calls it.
-void cBatterAI::Unk801CE9D8() {
-    mUnk8.Unk801D7AC4(mScene);
-}
-
-// Allows the state change when action 17 is not first in the batting player's list.
-bool cBatterAI::HasNoAction17() {
-    cPlayerAction* action = mScene->GetCurrentBatter()->mActions;
-    if (action && action->mKind == 17)
-        return false;
-    return true;
-}
-
-// Returns entry i's first point, i held to 0..2.
-COORD3 cBatterAI::Unk801CEA44(int i) {
-    i = i > 2 ? 2 : (i < 0 ? 0 : i);
-    return mUnk29C[i].mA;
-}
-
-// Returns entry i's second point, i held to 0..2.
-COORD3 cBatterAI::Unk801CEA90(int i) {
-    i = i > 2 ? 2 : (i < 0 ? 0 : i);
-    return mUnk29C[i].mB;
-}
-
-// Sorts Unk801CEB34's value: 0 below -1, 2 above 1, otherwise 1.
-int cBatterAI::Unk801CEADC() {
-    float value = Unk801CEB34();
-    if (value < -1.0f)
-        return 0;
-    if (value > 1.0f)
-        return 2;
-    return 1;
-}
-
-// Compares the horizontal lengths of the stored point and the player's actor vector.
-float cBatterAI::Unk801CEB34() {
-    float difference = 0.0f;
-    cPlayer* batter = mScene->GetCurrentBatter();
-    if (batter) {
-        float batterDistance = FlatLength(batter->GetVec320());
-        float storedDistance = FlatLength(Unk801C34D0());
-        difference = storedDistance - batterDistance;
-    }
-    return difference;
-}
-
-// Calculates the swing timing offset for the signed input, using the cached base when enabled.
-float cBatterAI::GetSwingTimingOffset(float value) {
-    const float positiveSlope = 1.0f / 30.0f;
-    const float negativeSlope = 1.0f / 120.0f;
-    float offset = 0.19f;
-    if (lbl_8062036C)
-        offset = lbl_80620370;
-    else
-        lbl_80620370 = offset;
-    offset = value < 0.0f ? offset + value * negativeSlope : offset + value * positiveSlope;
-    return offset;
-}
-
-// Reads the batter's left/right and up/down input for this frame, from the CPU batter when no
-// controller is assigned to the batting side.
-void cBatterAI::UpdateSwingDirection() {
-    if (HasNoBatterPad())
-        mCPU.Unk801D5A50(&mSwing.mLeftRight, &mSwing.mUpDown);
-    else
-        ReadSwingDirection(&mSwing.mLeftRight, &mSwing.mUpDown);
-    mSwing.mLeftRight = CLAMP(mSwing.mLeftRight, -1.0f, 1.0f);
-    mSwing.mUpDown = CLAMP(mSwing.mUpDown, -1.0f, 1.0f);
-    gSwingRecord.mUnk78 = mSwing.mLeftRight;
-    gSwingRecord.mUnk7C = mSwing.mUpDown;
-}
-
-// The three timing windows, in seconds, for the batter's difficulty level.
-void cBatterAI::GetTimingWindows(float* low, float* high, float* inaccurate) {
-    int difficulty = mScene->GetCurrentBatter()->GetDifficulty();
-    const float windows[4][3] = {
-        {0.06f, 0.11f, 0.11f}, {0.04f, 0.09f, 0.1f}, {0.03f, 0.07f, 0.09f}, {0.03f, 0.05f, 0.08f},
-    };
-    *low = windows[difficulty][0];
-    *high = windows[difficulty][1];
-    *inaccurate = windows[difficulty][2];
-}
-
-// The timing window, in seconds: a swing further than this from the right moment misses. The
-// better the batter does against the pitch (or bunts, for a bunt), the wider it is; a pitch thrown
-// off the meter's good band has its own width.
-float cBatterAI::GetTimingWindow() {
-    float window = 0.0f;
+// Chooses a swing from batter adjustment, scene mode and the two random swing branches.
+void cBatterAI::ChooseAdjustedSwing() {
     if (mScene->mMode == 2) {
-        int difficulty = mScene->GetCurrentBatter()->GetDifficulty();
-        const float windows[4] = {0.1f, 0.08f, 0.06f, 0.04f};
-        window = windows[difficulty];
-    } else {
-        float low = 0.0f;
-        float high = 0.0f;
-        float inaccurate = 0.0f;
-        GetTimingWindows(&low, &high, &inaccurate);
-        float match = 0.0f;
-        if (mSwing.mUnk8 == 5)
-            match = GetBuntAbility();
-        else
-            match = mPitchContact;
-        match = CLAMP(match, 0.0f, 1.0f);
-        window = low + (high - low) * match;
-        if (mAIManager->mPitcherAI->IsNotGoodAccuracy())
-            window = inaccurate;
-        gSwingRecord.mTimingWindowLow = low;
-        gSwingRecord.mTimingWindowHigh = high;
+        mSwing.mUnk10 = 5;
+        return;
     }
-    if (lbl_80620364)
-        window = lbl_80620368;
-    else
-        lbl_80620368 = window;
-    gSwingRecord.mTimingWindow = window;
-    return window;
-}
-
-// Applies the ball's crossing offsets once all three queries find a crossing.
-void cBatterAI::ApplyBallCrossingOffsets(float first, float second, float third) {
-    float firstResult;
-    float secondResult;
-    float thirdResult;
-    int firstFound = Unk801CF96C(first, &firstResult);
-    int secondFound = Unk801CF96C(second, &secondResult);
-    int thirdFound = Unk801CF96C(third, &thirdResult);
-    if (firstFound && secondFound && thirdFound)
-        mScene->mBall->SetUnk4B8(1, firstResult, secondResult, thirdResult);
+    float adjustment = GetBuntAbility();
+    adjustment = CLAMP(adjustment, 0.2f, 1.0f);
+#line 5907
+    if (adjustment > mScene->RandomFloat(1.0f, __FILE__, __LINE__)) {
+        mSwing.mUnk10 = 5;
+    } else if (PickRandomSwingBranch()) {
+#line 5920
+        if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
+            mSwing.mUnk10 = 3;
+        else
+            mSwing.mUnk10 = 0;
+    } else {
+#line 5931
+        if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
+            mSwing.mUnk10 = 1;
+        else
+            mSwing.mUnk10 = 2;
+    }
 }
 
 // Works out what comes of a bunt the batter squared up for, the way ResolveSwing does for a swing.
@@ -2643,65 +2176,128 @@ void cBatterAI::ResolveSquaredBunt() {
     lbl_80691DBC = mSwing.mUnk30;
 }
 
-// Starts a swing when the player or the CPU batter asks for one. Returns whether one started.
-int cBatterAI::CheckForSwing() {
-    int swung = 0;
-    if (fn_801A37D8(mScene))
-        return 0;
-    if (fn_801A6DB8(mScene)->mUnk7C)
-        return 0;
-    if (HasNoBatterPad()) {
-        int bunt = 0;
-        int timingFlag = 0;
-        swung = mCPU.SelectSwingAction(&mSwing.mKind, &bunt, &timingFlag);
-        if (swung) {
-            if (bunt)
-                mSwing.mUnk8 = 5;
-            else
-                mSwing.mUnk8 = 0;
-            if (timingFlag == 0)
-                mSwing.mUnkC = 1;
-            else
-                mSwing.mUnkC = 0;
-        }
-    } else {
-        int bunt = 0;
-        swung = ReadSwingModeInput(&mSwing.mKind, &bunt);
-        if (swung) {
-            if (bunt)
-                mSwing.mUnk8 = 5;
-            else
-                mSwing.mUnk8 = 0;
-        }
-    }
-    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
-    if (node->mKindId == 0x0AB6992B && mSwing.mKind == 2) {
-        swung = 0;
-        mSwing.mKind = 0;
-    }
-    if (swung)
-        StartSwing();
-    return swung;
+// Varies the player's adjustment for the swing calculation.
+float cBatterAI::DrawBatterAdjustment() {
+    cScene* scene = mScene;
+    return scene->RandomizeClampedValue(GetBuntAbility(), 0.23f);
 }
 
-// Reads the stick the batting side's player aims the swing with, from -1 to 1 each way. The
-// stick's round reach is stretched to a square. A CPU batter reads 0.
-void cBatterAI::ReadSwingStick(float* x, float* y) {
-    if (HasNoBatterPad()) {
-        *x = 0.0f;
-        *y = 0.0f;
-    } else {
-        int pad = mScene->GetControllerSlot(3);
-        float angle = ReadControllerAngle(pad, 0xB3);
-        float reach = ReadControllerValue(pad, 0xB3);
-        if (reach > 1.0f)
-            reach = 1.0f;
-        reach *= abs(sinf(2.0f * angle)) * (Sqrt(2.0f) - 1.0f) + 1.0f;
-        *x = cosf(angle) * reach;
-        *y = -sinf(angle) * reach;
-        *x = CLAMP(*x, -1.0f, 1.0f);
-        *y = CLAMP(*y, -1.0f, 1.0f);
-    }
+// Sends the ball off as a bunt the batter squared for: up to 50 degrees off the way the batter
+// aimed it, softer the further down the input, and wilder the worse the batter's draw.
+void cBatterAI::LaunchSquaredBunt() {
+    float quality = DrawBatterAdjustment();
+    gSwingRecord.mContactQuality = quality;
+    const float low = -8.0f;
+    const float high = 98.0f;
+    const float directionSpread = 50.0f;
+    float direction = GetOrientedSwingTilt();
+    float error = 1.0f - quality;
+    error = CLAMP(error, 0.0f, 1.0f);
+#line 6046
+    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
+        direction += error * directionSpread;
+    else
+        direction -= error * directionSpread;
+    direction = CLAMP(direction, low, high);
+    const float elevationSpread = 45.0f;
+    float elevation = Interpolate(-6.0f, (mSwing.mUpDown + 1.0f) * 0.5f, 3.0f);
+#line 6064
+    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
+        elevation += error * elevationSpread;
+    else
+        elevation -= error * elevationSpread;
+    const float speedSpread = 35.0f;
+    float speed = Interpolate(10.0f, (mSwing.mUpDown + 1.0f) * 0.5f, 29.0f);
+#line 6081
+    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
+        speed += error * speedSpread;
+    else
+        speed -= error * speedSpread;
+    speed = CLAMP(speed, 8.0f, 35.0f);
+    gSwingRecord.mLaunchDirection = direction;
+    gSwingRecord.mLaunchElevation = elevation;
+    gSwingRecord.mLaunchSpeed = speed;
+    mSwing.mLaunchVelocity = GetLaunchVelocity(elevation, direction, speed);
+}
+
+// Maps the batter's oriented input to a swing tilt from 6 to 84 degrees.
+float cBatterAI::GetOrientedSwingTilt() {
+    const float low = 6.0f;
+    const float high = 84.0f;
+    float value = mSwing.mLeftRight;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter && batter->SceneSlot4())
+        value = -value;
+    value = (value + 1.0f) * 0.5f;
+    value = CLAMP(value, 0.0f, 1.0f);
+    return low + value * (high - low);
+}
+
+// Applies the player's orientation and the ball's scale to the horizontal adjustment.
+float cBatterAI::GetHorizontalPitchTargetAdjustment() {
+    cBallActor* ball = mScene->mBall;
+    float adjustment = Unk801CEB34();
+    if (mScene->GetCurrentBatter()->SceneSlot4())
+        adjustment = -adjustment;
+    return adjustment / ball->mUnk438;
+}
+
+// Subtracts the batter's horizontal adjustment from the pitcher's target.
+COORD2 cBatterAI::GetAdjustedPitchTarget() {
+    COORD2 target = mAIManager->mPitcherAI->GetTarget();
+    float adjustment = GetHorizontalPitchTargetAdjustment();
+    target.x -= adjustment;
+    return target;
+}
+
+// The lower horizontal limit for the current batter's orientation.
+float cBatterAI::GetBatterMinX() {
+    return !mScene->GetCurrentBatter()->SceneSlot4() ? -1.25f : -1.5f;
+}
+
+// The upper horizontal limit for the current batter's orientation.
+float cBatterAI::GetBatterMaxX() {
+    return !mScene->GetCurrentBatter()->SceneSlot4() ? 1.5f : 1.25f;
+}
+
+// IsAdjustedPitchInRange checks the y limits at -1.3 and 1.3.
+// The pitcher code (0x80233C4C) reads them too.
+float cBatterAI::Unk801CDA6C() {
+    return -1.3f;
+}
+
+float cBatterAI::Unk801CDA78() {
+    return 1.3f;
+}
+
+// Checks the adjusted target against both limits on each axis when the ball is in state 2.
+bool cBatterAI::IsAdjustedPitchInRange() {
+    if (mScene->mBall->mUnk38C != 2)
+        return false;
+    COORD2 target = GetAdjustedPitchTarget();
+    bool outside = target.x >= GetBatterMaxX();
+    if (target.x <= GetBatterMinX())
+        outside = true;
+    if (target.y < Unk801CDA6C())
+        outside = true;
+    if (target.y > Unk801CDA78())
+        outside = true;
+    return !outside;
+}
+
+// Lets the state 5 update check the current batter's animation kind.
+bool cBatterAI::IsCurrentBatterInAnimationKind() {
+    return IsBatterAnimationKind(mScene->GetCurrentBatter()) != 0;
+}
+
+// Holds state 6 while the current or previous animation slot carries its batter kind.
+bool cBatterAI::IsState6AnimationFinished() {
+    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
+    unsigned int current = node->mKindId;
+    unsigned int previous = node->GetPreviousAnimationKind();
+    if (current != 0x294A8535 && previous != 0x294A8535)
+        return true;
+    return false;
 }
 
 // Follows a swing under way. Returns 3 once the pitch is dealt with, 1 when the batter holds up a
@@ -2761,6 +2357,179 @@ int cBatterAI::UpdateSwing() {
             return 2;
     }
     return 0;
+}
+
+// Breaks the bat on some fair, not too high, hits off its ends: near the hands or the very tip, by
+// a chance that doubles for pitch type 9. The cheat breaks it on every one of them.
+void cBatterAI::MaybeBreakBat(const COORD3& velocity) {
+    int broken = 0;
+    bool allowed = mScene->mMode == 0;
+    if (mSwing.mKind == 2 || mSwing.mUnk8 == 5)
+        allowed = false;
+    if (mState == 5)
+        allowed = false;
+    float direction = atan2f(velocity.x, velocity.z);
+    direction *= 57.295773f;
+    float elevation = atan2f(velocity.y, FlatLength(velocity));
+    elevation *= 57.295773f;
+    if (direction < 0.0f || direction > 90.0f)
+        allowed = false;
+    if (elevation > 23.0f || elevation < -45.0f)
+        allowed = false;
+    if (allowed) {
+        const float usual = 0.04f;
+        float chance = usual;
+        if (mAIManager->mPitcherAI->GetUnkC() == 9)
+            chance *= 2.0f;
+        if (mSwing.mBatShare < 0.55f) {
+#line 6468
+            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance)
+                broken = 1;
+        } else if (mSwing.mBatShare > 0.96f) {
+#line 6475
+            if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance)
+                broken = 1;
+        }
+    }
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter->HasBreakBatCheat())
+        broken = 1;
+    if (lbl_8062040C)
+        broken = 1;
+    if (allowed && broken) {
+        fn_801A6750(mScene, mSwing.mHandle, Subtract(mSwing.mTip, mSwing.mHandle),
+                    batter->SceneSlot4());
+    }
+}
+
+// Hits the ball: the launch the swing worked out, or the debug menu's, goes to the ball with how
+// the swing was timed and aimed.
+void cBatterAI::HitBall(float timing, float leftRight) {
+    COORD3 contact = mSwing.mBallContact;
+    COORD3 velocity = mSwing.mLaunchVelocity;
+    COORD3 spin = mSwing.mLaunchSpin;
+    float time = mSwing.mContactTime - 1.0f / 60.0f;
+    if (lbl_80691CA8) {
+        float direction = lbl_806203BC;
+        float elevation = lbl_806203C0;
+        float speed = lbl_806203C4;
+        if (lbl_806203C8)
+            contact = lbl_806203CC;
+        velocity = GetLaunchVelocity(elevation, direction, speed);
+        spin = lbl_80691AF4;
+        if (lbl_80691CA4) {
+            if (lbl_80691CA4 == 1) {
+#line 6533
+                direction += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203DC;
+                elevation += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203E0;
+                speed += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203E4;
+            } else if (lbl_80691CA4 == 2) {
+                int step = lbl_806203FC++;
+                int directionStep = step % lbl_806203F0;
+                step /= lbl_806203F4;
+                int elevationStep = step % lbl_806203F4;
+                step /= lbl_806203F4;
+                int speedStep = step % lbl_806203F8;
+                float directionShare = 0.0f;
+                float elevationShare = 0.0f;
+                float speedShare = 0.0f;
+                if (lbl_806203F4 > 1)
+                    elevationShare = (float)elevationStep / (float)(lbl_806203F4 - 1);
+                if (lbl_806203F0 > 1)
+                    directionShare = (float)directionStep / (float)(lbl_806203F0 - 1);
+                if (lbl_806203F8 > 1)
+                    speedShare = (float)speedStep / (float)(lbl_806203F8 - 1);
+                direction += (-1.0f + directionShare * 2.0f) * lbl_806203DC;
+                elevation += (-1.0f + elevationShare * 2.0f) * lbl_806203E0;
+                speed += (-1.0f + speedShare * 2.0f) * lbl_806203E4;
+                if (lbl_806203FC == lbl_806203F4 * lbl_806203F0 * lbl_806203F8)
+                    lbl_806203FC = 0;
+            }
+            velocity = GetLaunchVelocity(elevation, direction, speed);
+        }
+    }
+    MaybeBreakBat(velocity);
+    fn_8018B738(mScene->mBall, contact, time, velocity, spin, timing, leftRight);
+    RecordBattedBallDiagnostics(velocity, spin, contact);
+}
+
+// The velocity, in inches per second, of a ball that leaves at these angles and this speed in miles
+// per hour.
+COORD3 cBatterAI::GetLaunchVelocity(float elevation, float direction, float speed) {
+    float turn = direction * 0.017453294f;
+    float lift = elevation * 0.017453294f;
+    float pace = speed * 17.6f;
+    COORD4 heading;
+    COORD4 forward = lbl_80605618;
+    COORD3 velocity = gZeroCoord3;
+    cSceneObject object;
+    object.SetAngles(-lift, turn, 0.0f);
+    object.TransformLocalPoint(&forward, &heading);
+    COORD3 unit = {heading.x, heading.y, heading.z};
+    velocity = Scale(Normalize(unit), pace);
+    return velocity;
+}
+
+// Reports a swing that did not hit the ball (EA's event PLAYEREVENT_BATTER_SWING_MISS). Nothing
+// happens while mSwing.mKind is 2.
+void cBatterAI::OnSwingMissed() {
+    if (mSwing.mKind != 2) {
+        mSwing.mMissed = 1;
+        if (!mSwing.mHitBall)
+            fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_SWING_MISS, 0, 0, 0);
+    }
+}
+
+// Sets mSwing.mUnkAC; the player code (0x80245618) calls it on the AI manager's batter AI.
+void cBatterAI::Unk801CE9CC() {
+    mSwing.mUnkAC = 1;
+}
+
+// Runs mUnk8's Unk801D7AC4 with the scene; the animation code (0x802A36D8) calls it.
+void cBatterAI::Unk801CE9D8() {
+    mUnk8.Unk801D7AC4(mScene);
+}
+
+// Allows the state change when action 17 is not first in the batting player's list.
+bool cBatterAI::HasNoAction17() {
+    cPlayerAction* action = mScene->GetCurrentBatter()->mActions;
+    if (action && action->mKind == 17)
+        return false;
+    return true;
+}
+
+// Returns entry i's first point, i held to 0..2.
+COORD3 cBatterAI::Unk801CEA44(int i) {
+    i = i > 2 ? 2 : (i < 0 ? 0 : i);
+    return mUnk29C[i].mA;
+}
+
+// Returns entry i's second point, i held to 0..2.
+COORD3 cBatterAI::Unk801CEA90(int i) {
+    i = i > 2 ? 2 : (i < 0 ? 0 : i);
+    return mUnk29C[i].mB;
+}
+
+// Sorts Unk801CEB34's value: 0 below -1, 2 above 1, otherwise 1.
+int cBatterAI::Unk801CEADC() {
+    float value = Unk801CEB34();
+    if (value < -1.0f)
+        return 0;
+    if (value > 1.0f)
+        return 2;
+    return 1;
+}
+
+// Compares the horizontal lengths of the stored point and the player's actor vector.
+float cBatterAI::Unk801CEB34() {
+    float difference = 0.0f;
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter) {
+        float batterDistance = FlatLength(batter->GetVec320());
+        float storedDistance = FlatLength(Unk801C34D0());
+        difference = storedDistance - batterDistance;
+    }
+    return difference;
 }
 
 // Lets the batter move toward or away from the plate between pitches, as the batting side's
@@ -2830,6 +2599,80 @@ int cBatterAI::CheckForStep() {
         }
     }
     return step;
+}
+
+// Reads the batter's left/right and up/down input for this frame, from the CPU batter when no
+// controller is assigned to the batting side.
+void cBatterAI::UpdateSwingDirection() {
+    if (HasNoBatterPad())
+        mCPU.Unk801D5A50(&mSwing.mLeftRight, &mSwing.mUpDown);
+    else
+        ReadSwingDirection(&mSwing.mLeftRight, &mSwing.mUpDown);
+    mSwing.mLeftRight = CLAMP(mSwing.mLeftRight, -1.0f, 1.0f);
+    mSwing.mUpDown = CLAMP(mSwing.mUpDown, -1.0f, 1.0f);
+    gSwingRecord.mUnk78 = mSwing.mLeftRight;
+    gSwingRecord.mUnk7C = mSwing.mUpDown;
+}
+
+// Starts a swing when the player or the CPU batter asks for one. Returns whether one started.
+int cBatterAI::CheckForSwing() {
+    int swung = 0;
+    if (fn_801A37D8(mScene))
+        return 0;
+    if (fn_801A6DB8(mScene)->mUnk7C)
+        return 0;
+    if (HasNoBatterPad()) {
+        int bunt = 0;
+        int timingFlag = 0;
+        swung = mCPU.SelectSwingAction(&mSwing.mKind, &bunt, &timingFlag);
+        if (swung) {
+            if (bunt)
+                mSwing.mUnk8 = 5;
+            else
+                mSwing.mUnk8 = 0;
+            if (timingFlag == 0)
+                mSwing.mUnkC = 1;
+            else
+                mSwing.mUnkC = 0;
+        }
+    } else {
+        int bunt = 0;
+        swung = ReadSwingModeInput(&mSwing.mKind, &bunt);
+        if (swung) {
+            if (bunt)
+                mSwing.mUnk8 = 5;
+            else
+                mSwing.mUnk8 = 0;
+        }
+    }
+    cPlayerNode618* node = (cPlayerNode618*)mScene->GetCurrentBatter()->mNodes618[0];
+    if (node->mKindId == 0x0AB6992B && mSwing.mKind == 2) {
+        swung = 0;
+        mSwing.mKind = 0;
+    }
+    if (swung)
+        StartSwing();
+    return swung;
+}
+
+// Reads the stick the batting side's player aims the swing with, from -1 to 1 each way. The
+// stick's round reach is stretched to a square. A CPU batter reads 0.
+void cBatterAI::ReadSwingStick(float* x, float* y) {
+    if (HasNoBatterPad()) {
+        *x = 0.0f;
+        *y = 0.0f;
+    } else {
+        int pad = mScene->GetControllerSlot(3);
+        float angle = ReadControllerAngle(pad, 0xB3);
+        float reach = ReadControllerValue(pad, 0xB3);
+        if (reach > 1.0f)
+            reach = 1.0f;
+        reach *= abs(sinf(2.0f * angle)) * (Sqrt(2.0f) - 1.0f) + 1.0f;
+        *x = cosf(angle) * reach;
+        *y = -sinf(angle) * reach;
+        *x = CLAMP(*x, -1.0f, 1.0f);
+        *y = CLAMP(*y, -1.0f, 1.0f);
+    }
 }
 
 // Pulls back a bunt the batter squared up for, and puts them back in the stance.
@@ -2912,35 +2755,6 @@ void cBatterAI::StartSwing() {
     mSwing.mSwingTime = time;
 }
 
-// Reads when the batter's swing animation reaches each of its five events, 8 to 12.
-void cBatterAI::GetSwingEventTimes(cPlayer* batter, float* time8, float* time9, float* time10,
-                                   float* time11, float* time12) {
-    cPlayerAction* action = batter->TakePooledActions(1);
-    action->StartSwing();
-    fn_8027D3E8(action, 8, time8, 0, 0, 0);
-    fn_8027D3E8(action, 9, time9, 0, 0, 0);
-    fn_8027D3E8(action, 10, time10, 0, 0, 0);
-    fn_8027D3E8(action, 11, time11, 0, 0, 0);
-    fn_8027D3E8(action, 12, time12, 0, 0, 0);
-    ReturnOwnedActionChain(action);
-}
-
-// Reads which way the player aims the swing: x is above 0 to pull the ball for a right-handed
-// batter, and y is up and down. Both run from -1 to 1, and stay 0 without a controller.
-void cBatterAI::ReadSwingDirection(float* x, float* y) {
-    *x = 0.0f;
-    *y = 0.0f;
-    if (!HasNoBatterPad()) {
-        ReadSwingStick(x, y);
-        if (mScene->GetLayerCamera(cSceneBase::kMainLayer)->Slot10())
-            *x = -*x;
-        *x = CLAMP(*x, -1.0f, 1.0f);
-        *y = CLAMP(*y, -1.0f, 1.0f);
-        if (!mScene->GetCurrentBatter()->Unk80256AF8())
-            *x = -*x;
-    }
-}
-
 // The upright plane the bat lies in at a time in the swing, with both ends of the bat. Returns
 // whether the batter has a swing to look at.
 bool cBatterAI::GetUprightBatPlane(cPlane* plane, float time, COORD3* handle, COORD3* tip) {
@@ -2956,6 +2770,64 @@ bool cBatterAI::GetUprightBatPlane(cPlane* plane, float time, COORD3* handle, CO
     ground.y = 0.0f;
     *plane = fn_80379C80(*handle, ground, *tip);
     return true;
+}
+
+// The three timing windows, in seconds, for the batter's difficulty level.
+void cBatterAI::GetTimingWindows(float* low, float* high, float* inaccurate) {
+    int difficulty = mScene->GetCurrentBatter()->GetDifficulty();
+    const float windows[4][3] = {
+        {0.06f, 0.11f, 0.11f}, {0.04f, 0.09f, 0.1f}, {0.03f, 0.07f, 0.09f}, {0.03f, 0.05f, 0.08f},
+    };
+    *low = windows[difficulty][0];
+    *high = windows[difficulty][1];
+    *inaccurate = windows[difficulty][2];
+}
+
+// The timing window, in seconds: a swing further than this from the right moment misses. The
+// better the batter does against the pitch (or bunts, for a bunt), the wider it is; a pitch thrown
+// off the meter's good band has its own width.
+float cBatterAI::GetTimingWindow() {
+    float window = 0.0f;
+    if (mScene->mMode == 2) {
+        int difficulty = mScene->GetCurrentBatter()->GetDifficulty();
+        const float windows[4] = {0.1f, 0.08f, 0.06f, 0.04f};
+        window = windows[difficulty];
+    } else {
+        float low = 0.0f;
+        float high = 0.0f;
+        float inaccurate = 0.0f;
+        GetTimingWindows(&low, &high, &inaccurate);
+        float match = 0.0f;
+        if (mSwing.mUnk8 == 5)
+            match = GetBuntAbility();
+        else
+            match = mPitchContact;
+        match = CLAMP(match, 0.0f, 1.0f);
+        window = low + (high - low) * match;
+        if (mAIManager->mPitcherAI->IsNotGoodAccuracy())
+            window = inaccurate;
+        gSwingRecord.mTimingWindowLow = low;
+        gSwingRecord.mTimingWindowHigh = high;
+    }
+    if (lbl_80620364)
+        window = lbl_80620368;
+    else
+        lbl_80620368 = window;
+    gSwingRecord.mTimingWindow = window;
+    return window;
+}
+
+// Calculates the swing timing offset for the signed input, using the cached base when enabled.
+float cBatterAI::GetSwingTimingOffset(float value) {
+    const float positiveSlope = 1.0f / 30.0f;
+    const float negativeSlope = 1.0f / 120.0f;
+    float offset = 0.19f;
+    if (lbl_8062036C)
+        offset = lbl_80620370;
+    else
+        lbl_80620370 = offset;
+    offset = value < 0.0f ? offset + value * negativeSlope : offset + value * positiveSlope;
+    return offset;
 }
 
 // Measures how far the ball will be from the diagonal plane through the plate as it crosses the
@@ -2979,6 +2851,134 @@ int cBatterAI::Unk801CF96C(float time, float* result) {
         return found;
     }
     return 0;
+}
+
+// Applies the ball's crossing offsets once all three queries find a crossing.
+void cBatterAI::ApplyBallCrossingOffsets(float first, float second, float third) {
+    float firstResult;
+    float secondResult;
+    float thirdResult;
+    int firstFound = Unk801CF96C(first, &firstResult);
+    int secondFound = Unk801CF96C(second, &secondResult);
+    int thirdFound = Unk801CF96C(third, &thirdResult);
+    if (firstFound && secondFound && thirdFound)
+        mScene->mBall->SetUnk4B8(1, firstResult, secondResult, thirdResult);
+}
+
+// Reads when the batter's swing animation reaches each of its five events, 8 to 12.
+void cBatterAI::GetSwingEventTimes(cPlayer* batter, float* time8, float* time9, float* time10,
+                                   float* time11, float* time12) {
+    cPlayerAction* action = batter->TakePooledActions(1);
+    action->StartSwing();
+    fn_8027D3E8(action, 8, time8, 0, 0, 0);
+    fn_8027D3E8(action, 9, time9, 0, 0, 0);
+    fn_8027D3E8(action, 10, time10, 0, 0, 0);
+    fn_8027D3E8(action, 11, time11, 0, 0, 0);
+    fn_8027D3E8(action, 12, time12, 0, 0, 0);
+    ReturnOwnedActionChain(action);
+}
+
+// Works out when the bat meets the ball and how fast the swing must play to get there. An early or
+// late swing meets it nearer the start or the end of the part of the animation that can hit.
+void cBatterAI::JudgeTiming() {
+    cPlayer* batter = mScene->GetCurrentBatter();
+    cBallActor* ball = mScene->mBall;
+    mSwing.mRate = 1.0f;
+    const float pull = 1.0f / 240.0f;
+    const float push = 1.0f / 240.0f;
+    if (ball->mUnk38C == 2) {
+        const float earliest[6] = {0.15666667f, 0.18055557f, 0.17388889f,
+                                   0.16111112f, 0.16111112f, 0.0f};
+        const float middles[6] = {0.175f, 0.20222221f, 0.19472222f,
+                                  0.18194443f, 0.18194443f, 0.0f};
+        const float latest[6] = {0.19333334f, 0.22222222f, 0.2188889f,
+                                 0.20444444f, 0.20277777f, 0.0f};
+        const float earlyMisses[6] = {0.15333334f, 0.17388889f, 0.16888888f,
+                                      0.15444444f, 0.15444444f, 0.0f};
+        const float lateMisses[6] = {0.2f, 0.23722222f, 0.23222223f,
+                                     0.21611112f, 0.2111111f, 0.0f};
+        float first = earliest[mSwing.mUnk8];
+        float second = middles[mSwing.mUnk8];
+        float third = latest[mSwing.mUnk8];
+        float fourth = earlyMisses[mSwing.mUnk8];
+        float fifth = lateMisses[mSwing.mUnk8];
+        if (mSwing.mUnk8 == 5) {
+            if (batter->SceneSlot4()) {
+                first = 0.2f;
+                second = 0.23333333f;
+                third = 0.26666668f;
+                fourth = 0.155f;
+                fifth = 0.36500004f;
+            } else {
+                first = 0.2f;
+                second = 0.23333333f;
+                third = 0.25833333f;
+                fourth = 0.18333334f;
+                fifth = 0.31666666f;
+            }
+        }
+        cPlayerNode618* node = (cPlayerNode618*)batter->mNodes618[0];
+        bool cached = node->GetPreviousAnimationKind() == 0x18A18DEB;
+        if (!cached) {
+            Unk80303CA0("Using non-cached values for swing", 2.0f, 0.3f, 0.2f);
+            GetSwingEventTimes(batter, &first, &second, &third, &fourth, &fifth);
+        }
+        float middle = second;
+        if (mSwing.mLeftRight > 0.0f)
+            middle += mSwing.mLeftRight * pull;
+        else
+            middle += mSwing.mLeftRight * push;
+        mSwing.mUnk30 = GetAdjustedPitchTarget();
+        if (mScene->mMode == 0)
+            ApplyBallCrossingOffsets(first, middle, third);
+        float time = 0.0f;
+        if (mSwing.mResult == 3) {
+            if (mSwing.mTimingShare < 0.0f)
+                time = fourth;
+            else
+                time = fifth;
+        } else {
+            if (mSwing.mTimingShare < 0.0f)
+                time = middle + mSwing.mTimingShare * (middle - first);
+            else
+                time = middle + mSwing.mTimingShare * (third - middle);
+        }
+        cPlane plane;
+        COORD3 handle;
+        COORD3 tip;
+        if (!GetUprightBatPlane(&plane, time, &handle, &tip))
+            return;
+        float crossing = 0.0f;
+        ball->FindPlaneCrossing(plane, mSwing.mUnk7C, crossing);
+        crossing -= ball->mFlightTime;
+        if (crossing <= 0.0f) {
+            mSwing.mResult = 0;
+            mSwing.mRate = 1.5f;
+        } else {
+            gSwingRecord.mUnkE8 = mSwing.mUnk7C;
+            mSwing.mRate = time / crossing;
+            if (mSwing.mResult != 6) {
+                const float slowest = 0.75f;
+                const float fastest = 1.75f;
+                mSwing.mRate = CLAMP(mSwing.mRate, slowest, fastest);
+            }
+            mSwing.mPlane = plane;
+            gSwingRecord.mUnk10C = plane;
+            gSwingRecord.mUnk11C = handle;
+            gSwingRecord.mUnk128 = tip;
+            mSwing.mContactTime = mScene->GetFrameTime() + crossing;
+            gSwingRecord.mSwingTime = mSwing.mContactTime;
+        }
+    } else {
+        const float fastest = 1.1f;
+        const float slowest = 0.8f;
+        if (mSwing.mLeftRight < 0.0f)
+            mSwing.mRate = Interpolate(1.0f, abs(mSwing.mLeftRight), slowest);
+        else
+            mSwing.mRate = Interpolate(1.0f, abs(mSwing.mLeftRight), fastest);
+        mSwing.mResult = 4;
+    }
+    gSwingRecord.mUnkA0 = mSwing.mRate;
 }
 
 // Sets mSwing.mUnkD4; the player code (0x80245568) calls it on the AI manager's batter AI.
