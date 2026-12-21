@@ -126,13 +126,13 @@ void FrontendAudio::Destroy()
 FrontendAudio::FrontendAudio()
 {
     mReactionDelay = -1;
-    mSongsOff = false;
-    mSoundsOff = false;
+    mMusicOff = false;
+    mSoundOff = false;
     mReactionKind = 0;
     gFrontendAudio = this;
     mpMixer = cSndMixer::Find(gMixerNameHash);
-    mSongsOff = false;
-    mSoundsOff = false;
+    mMusicOff = false;
+    mSoundOff = false;
 }
 
 void FrontendAudio::EnterFrontend()
@@ -164,12 +164,12 @@ void FrontendAudio::Play(int sound)
     if (sound >= SOUND_FRONTEND_FIRST && sound < NUM_SOUNDS) {
         switch (sound) {
         case 0xB1:
-            if (!mSongsOff) {
+            if (!mMusicOff) {
                 SongPlayer::Get()->Play(0);
             }
             break;
         case 0xB2:
-            if (!mSongsOff) {
+            if (!mMusicOff) {
                 SongPlayer::Get()->Stop(0);
             }
             break;
@@ -220,7 +220,7 @@ void FrontendAudio::Play(int sound)
         case 0xB4:
             break;
         default:
-            if (!mSoundsOff) {
+            if (!mSoundOff) {
                 SoundBankManager::Get()->Play(sound, 0, 0, 0, 0);
             }
             break;
@@ -376,11 +376,11 @@ void AudioSystem::Start()
             StreamPlayer::Get()->EnterMode(AUDIOMODE_FE);
             SoundBankManager::Get()->LoadPermanentBanks();
             CrowdSounds::Get()->Start();
-            lbl_8061FEDC->DrawLoadingProgress(0.0585366f, 2);
+            lbl_8061FEDC->DrawLoadingProgress(0.058536585f, 2);
             Commentary::Get()->Start();
             SongPlayer::Get()->Start();
             GameSounds::Get()->Start();
-            lbl_8061FEDC->DrawLoadingProgress(0.229268f, 2);
+            lbl_8061FEDC->DrawLoadingProgress(0.22926827f, 2);
         }
     }
 }

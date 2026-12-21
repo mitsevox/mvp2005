@@ -214,8 +214,8 @@ public:
 
 private:
     cSndMixer* mpMixer;
-    bool mSongsOff;
-    bool mSoundsOff;
+    bool mMusicOff;
+    bool mSoundOff;
     int mReactionDelay; // Updates left before the crowd reacts in the same way again.
     int mReactionKind;
 };
