@@ -28,9 +28,6 @@ extern cQuat gIdentityQuat;
 // The zero quaternion (all four 0), filled in at startup.
 extern cQuat gZeroQuat;
 
-// The zero vector.
-extern const COORD3 gZeroCoord3;
-
 // The zero 2-component vector.
 extern const COORD2 gZeroCoord2;
 
@@ -52,6 +49,7 @@ public:
         mMatrixValid = 0;
         mPosition = position;
     }
+    const COORD3& GetPosition() const { return mPosition; }
 
     void SetScale(const COORD3& scale) {
         mMatrixValid = 0;

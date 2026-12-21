@@ -4,7 +4,7 @@
 // C stay in the linked assembly. EA's random-call line numbers are set with #line.
 #include <cmath>
 #include "common/ai/batter/batterai.h"
-#include "common/ai/batter/batterhelpers.h"
+#include "common/animation/chooser.h"
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/pitcher/pitcherai.h"
@@ -284,7 +284,7 @@ int cBatterAI::ReadSwingModeInput(int* mode, int* latePitch) {
         found = 1;
     } else if (IsControllerControlActive(pad, 0xB9)) {
         cBallActor* ball = mScene->mBall;
-        if (ball->mUnk38C == 2 && !(ball->mFlightTime <= 0.08f)) {
+        if (ball->mUnk38C == 2 && ball->mFlightTime > 0.08f) {
             *mode = 1;
             *latePitch = 1;
         } else {
@@ -307,17 +307,12 @@ void cBatterAI::UpdateState5() {
 // Tests the ground distance from the current batter to the middle stored point.
 bool cBatterAI::IsBatterNearPoint() {
     cPlayer* batter = mScene->GetCurrentBatter();
-    if (!batter)
-        return false;
-    const float radius = 180.0f;
-    const COORD3& position = batter->mPosition;
-    COORD3 point = Unk801C34D0();
-    COORD3 offset;
-    offset.x = position.x - point.x;
-    offset.y = position.y - point.y;
-    offset.z = position.z - point.z;
-    if (BatterHorizontalLength(offset) < radius)
-        return true;
+    if (batter) {
+        const float radius = 180.0f;
+        const COORD3& position = batter->mPosition;
+        if (FlatLength(Subtract(position, Unk801C34D0())) < radius)
+            return true;
+    }
     return false;
 }
 
@@ -325,28 +320,19 @@ bool cBatterAI::IsBatterNearPoint() {
 COORD3 cBatterAI::GetBallVelocityAtSwingTime() {
     cBallActor* ball = mScene->mBall;
     float time = mUnk180 - mScene->mFrameCount * (1.0f / 60.0f);
-    if (!(time >= 0.0f))
+    if (time < 0.0f)
         time = 0.0f;
     return ball->Unk80189618(time);
 }
 
 // Reflects the incoming vector across the plane whose normal is b.
-COORD3 cBatterAI::Unk801C5C70(const COORD3* a, const COORD3* b) {
-    float twiceDot = 2.0f * (b->x * a->x + b->y * a->y + b->z * a->z);
-    COORD3 projection;
-    projection.x = b->x * twiceDot;
-    projection.y = b->y * twiceDot;
-    projection.z = b->z * twiceDot;
-    COORD3 result;
-    result.x = a->x - projection.x;
-    result.y = a->y - projection.y;
-    result.z = a->z - projection.z;
-    return result;
+COORD3 cBatterAI::Unk801C5C70(const COORD3& a, const COORD3& b) {
+    return Subtract(a, Scale(b, 2.0f * DotProduct(b, a)));
 }
 
 // The heading, in degrees, of Unk801C5C70's vector for a and b: its x against its z.
 // fn_801C9D28 calls it with GetBallVelocityAtSwingTime's vector and mUnk158.
-float cBatterAI::Unk801C5D20(const COORD3* a, const COORD3* b) {
+float cBatterAI::Unk801C5D20(const COORD3& a, const COORD3& b) {
     COORD3 v = Unk801C5C70(a, b);
     float angle = atan2f(v.x, v.z);
     return angle * (180.0f / 3.141593f);
@@ -354,21 +340,27 @@ float cBatterAI::Unk801C5D20(const COORD3* a, const COORD3* b) {
 
 // Selects one of the three batting curves according to the input band.
 float cBatterAI::SelectUnk6D2C(float value) {
-    if (!(value <= 0.67f))
+    if (value > 0.67f)
         return Unk801C66E8(value);
     if (value > 0.33f)
         return Unk801C6A34(value);
     return Unk801C6BB0(value);
 }
 
-// Scales the second component according to its sign outside the central range.
+// 11 while mUnk140 is within 0.28 of zero, 31 times it above that and -3 times its size below.
 float cBatterAI::Unk801C6FD8() {
-    float value = mUnk140;
-    if (!(fabsf(value) >= 0.28f))
-        return 11.0f;
-    if (!(value >= 0.0f))
-        return fabsf(value) * -3.0f;
-    return value * 31.0f;
+    float result = 0.0f;
+    const float downScale = -3.0f;
+    const float upScale = 31.0f;
+    const float unusedScale = 31.0f;
+    float scale = upScale;
+    if (abs(mUnk140) < 0.28f)
+        result = 11.0f;
+    else if (mUnk140 < 0.0f)
+        result = abs(mUnk140) * downScale;
+    else
+        result = mUnk140 * scale;
+    return result;
 }
 
 // Whether mUnk1DC is above 0; fn_801C8790 tests it.
@@ -386,7 +378,7 @@ void cBatterAI::RotatePoint(COORD3& point, const COORD3& axis, float degrees) {
 // Splits the swing-choice path using a unit draw above 0.5.
 bool cBatterAI::PickRandomSwingBranch() {
 #line 4148 "/mvp2004/source/common/ai/batter/batterai.cpp"
-    return SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) > 0.5f;
+    return mScene->RandomFloat(1.0f, __FILE__, __LINE__) > 0.5f;
 }
 
 // Draws a value between 44 and 52 for selection 3.
@@ -394,7 +386,7 @@ float cBatterAI::DrawChoice3SwingAngle() {
     const float high = 52.0f;
     const float low = 44.0f;
 #line 4192
-    return BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+    return Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
 }
 
 // Draws a value between 50 and 65 for the alternate selection 3.
@@ -402,7 +394,7 @@ float cBatterAI::DrawAlternateChoice3SwingAngle() {
     const float high = 65.0f;
     const float low = 50.0f;
 #line 4199
-    return BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+    return Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
 }
 
 // Draws a value between 45 and 85 for selection 0.
@@ -410,7 +402,7 @@ float cBatterAI::DrawChoice0SwingAngle() {
     const float high = 85.0f;
     const float low = 45.0f;
 #line 4206
-    return BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+    return Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
 }
 
 // Draws a value between 65 and 77.5 for the alternate selection 0.
@@ -418,7 +410,7 @@ float cBatterAI::DrawAlternateChoice0SwingAngle() {
     const float high = 77.5f;
     const float low = 65.0f;
 #line 4213
-    return BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+    return Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
 }
 
 // Draws a negative value between -45 and -35 for selection 2.
@@ -426,7 +418,7 @@ float cBatterAI::DrawChoice2SwingAngle() {
     const float high = 45.0f;
     const float low = 35.0f;
 #line 4220
-    return -BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+    return -Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
 }
 
 // Draws a negative value between -75.5 and -45 for selection 1.
@@ -434,7 +426,7 @@ float cBatterAI::DrawChoice1SwingAngle() {
     const float high = 75.5f;
     const float low = 45.0f;
 #line 4242
-    return -BatterInterpolate(low, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), high);
+    return -Interpolate(low, mScene->RandomFloat(1.0f, __FILE__, __LINE__), high);
 }
 
 // Draws a value between 85 and 88 and independently chooses its sign for selection 4.
@@ -442,9 +434,9 @@ float cBatterAI::Unk801C8DB0() {
     const float end = 85.0f;
     const float start = 88.0f;
 #line 4227
-    float value = BatterInterpolate(start, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), end);
+    float value = Interpolate(start, mScene->RandomFloat(1.0f, __FILE__, __LINE__), end);
 #line 4229
-    if (!(SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) >= 0.5f))
+    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
         value = -value;
     return value;
 }
@@ -490,7 +482,7 @@ void cBatterAI::DrawStandardSwingLaunch() {
     const float start = 43.0f;
     const float end = 25.0f;
 #line 4300
-    SetSwingLaunchVelocity(angle, SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__), start, end);
+    SetSwingLaunchVelocity(angle, mScene->RandomFloat(1.0f, __FILE__, __LINE__), start, end);
 }
 
 // Uses the pitch-derived angle outside the middle band and draws a direction within it.
@@ -499,23 +491,19 @@ float cBatterAI::DrawLaunchAngleAdjustment() {
     const float positiveEnd = 100.0f;
     const float negativeStart = 5.0f;
     const float negativeEnd = 50.0f;
-    float adjustment = mUnk1D8;
-    if (!(fabsf(adjustment) <= 0.35f)) {
-        if (adjustment < 0.0f)
-            return -BatterInterpolate(negativeStart, fabsf(adjustment), negativeEnd);
-        return BatterInterpolate(positiveStart, adjustment, positiveEnd);
+    if (abs(mUnk1D8) > 0.35f) {
+        if (mUnk1D8 >= 0.0f)
+            return Interpolate(positiveStart, mUnk1D8, positiveEnd);
+        else
+            return -Interpolate(negativeStart, abs(mUnk1D8), negativeEnd);
     }
-
-    const float drawLimit = 1.0f;
 #line 3241
-    if (SampleBatterRandom(mScene->mRandom, drawLimit, __FILE__, __LINE__) < 0.4f) {
+    if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.4f)
 #line 3244
-        return BatterInterpolate(positiveStart, SampleBatterRandom(mScene->mRandom, drawLimit, __FILE__, __LINE__),
-                                 positiveEnd);
-    }
+        return Interpolate(positiveStart, mScene->RandomFloat(1.0f, __FILE__, __LINE__), positiveEnd);
+    else
 #line 3249
-    return -BatterInterpolate(negativeStart, SampleBatterRandom(mScene->mRandom, drawLimit, __FILE__, __LINE__),
-                              negativeEnd);
+        return -Interpolate(negativeStart, mScene->RandomFloat(1.0f, __FILE__, __LINE__), negativeEnd);
 }
 
 // Interpolates the swing speed table at the supplied angle.
@@ -528,7 +516,7 @@ float cBatterAI::GetSwingSpeedForAngle(float angle) {
         {60.0f, 95.0f}, {65.0f, 90.0f}, {70.0f, 90.0f}, {75.0f, 85.0f}, {85.0f, 80.0f},
     };
     const int last = sizeof(curve) / sizeof(curve[0]) - 1;
-    if (!(angle < curve[last].mAngle))
+    if (angle >= curve[last].mAngle)
         return curve[last].mSpeed;
 
     int upper = 0;
@@ -566,9 +554,9 @@ float cBatterAI::GetPitchSpeedSwingFactor() {
 // Raises the launch variation for a pitch near the middle before using the smaller speed range.
 void cBatterAI::DrawSwingLaunchNarrow() {
 #line 4313
-    float variation = SampleBatterRandom(mScene->mRandom, 0.499f, __FILE__, __LINE__);
+    float variation = mScene->RandomFloat(0.499f, __FILE__, __LINE__);
     COORD2 pitch = GetAdjustedPitchTarget();
-    if (!(pitch.x >= 0.6) && !(pitch.x <= -0.6))
+    if (pitch.x < 0.6 && pitch.x > -0.6)
         variation += 0.5f;
     Unk801CB8B0(variation);
     float angle = DrawSwingAngle();
@@ -579,9 +567,9 @@ void cBatterAI::DrawSwingLaunchNarrow() {
 // Raises the launch variation for a pitch near the middle before using the wider speed range.
 void cBatterAI::DrawSwingLaunchWide() {
 #line 4340
-    float variation = SampleBatterRandom(mScene->mRandom, 0.499f, __FILE__, __LINE__);
+    float variation = mScene->RandomFloat(0.499f, __FILE__, __LINE__);
     COORD2 pitch = GetAdjustedPitchTarget();
-    if (!(pitch.x >= 0.6) && !(pitch.x <= -0.6))
+    if (pitch.x < 0.6 && pitch.x > -0.6)
         variation += 0.5f;
     Unk801CB8B0(variation);
     float angle = DrawSwingAngle();
@@ -591,74 +579,51 @@ void cBatterAI::DrawSwingLaunchWide() {
 
 // Rotates the contact normal, reflects the pitch and scales the resulting launch velocity.
 void cBatterAI::SetSwingLaunchVelocity(float angle, float variation, float startSpeed, float endSpeed) {
-    COORD3 axis;
-    axis.x = mUnk174.x - mUnk168.x;
-    axis.y = mUnk174.y - mUnk168.y;
-    axis.z = mUnk174.z - mUnk168.z;
-    float axisLength = Sqrt(axis.x * axis.x + axis.y * axis.y + axis.z * axis.z);
-    if (axisLength != 0.0f) {
-        float inverseLength = 1.0f / axisLength;
-        axis.x *= inverseLength;
-        axis.y *= inverseLength;
-        axis.z *= inverseLength;
-    } else {
-        axis = gZeroCoord3;
-    }
-
+    COORD3 axis = Normalize(Subtract(mUnk174, mUnk168));
     COORD3 normal = mUnk158;
     cPlayer* batter = mScene->GetCurrentBatter();
-    if (!batter->SceneSlot4()) {
-        normal.x *= -1.0f;
-        normal.y *= -1.0f;
-        normal.z *= -1.0f;
-    }
+    if (!batter->SceneSlot4())
+        ScaleBy(normal, -1.0f);
     if (batter->SceneSlot4())
         angle = -angle;
     RotatePoint(normal, axis, angle);
     lbl_8068C7C8 = normal;
 
-    COORD3 pitch = GetBallVelocityAtSwingTime();
-    COORD3 direction = Unk801C5C70(&pitch, &normal);
-    float length = Sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-    if (length != 0.0f) {
-        float inverseLength = 1.0f / length;
-        direction.x *= inverseLength;
-        direction.y *= inverseLength;
-        direction.z *= inverseLength;
-    } else {
-        direction = gZeroCoord3;
-    }
+    COORD3 direction = Unk801C5C70(GetBallVelocityAtSwingTime(), normal);
+    direction = Normalize(direction);
 
     float pace = GetPitchSpeedSwingFactor();
     pace = pace > 1.0f ? 1.0f : (pace >= 0.0f ? pace : 0.0f);
     float fraction = pace * 0.25f + variation * 0.75f;
-    float speed = BatterInterpolate(startSpeed, fraction, endSpeed) * 17.6f;
-    direction.x *= speed;
-    direction.y *= speed;
-    direction.z *= speed;
+    float speed = Interpolate(startSpeed, fraction, endSpeed);
+    ScaleBy(direction, speed * 17.6f);
     mUnk1B0 = direction;
 }
 
 // Chooses a swing from batter adjustment, scene mode and the two random swing branches.
 void cBatterAI::ChooseAdjustedSwing() {
-    int choice;
     if (mScene->mMode == 2) {
-        choice = 5;
-    } else {
-        float adjustment = GetClampedBatterAdjustment();
-        adjustment = adjustment > 1.0f ? 1.0f : (adjustment >= 0.2f ? adjustment : 0.2f);
-#line 5907
-        if (!(adjustment <= SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__))) {
-            choice = 5;
-        } else if (PickRandomSwingBranch()) {
-#line 5920
-            choice = SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) < 0.5f ? 3 : 0;
-        } else {
-#line 5931
-            choice = SampleBatterRandom(mScene->mRandom, 1.0f, __FILE__, __LINE__) >= 0.5f ? 2 : 1;
-        }
+        mUnk130 = 5;
+        return;
     }
-    mUnk130 = choice;
+    float adjustment = GetClampedBatterAdjustment();
+    adjustment = adjustment > 1.0f ? 1.0f : (adjustment >= 0.2f ? adjustment : 0.2f);
+#line 5907
+    if (adjustment > mScene->RandomFloat(1.0f, __FILE__, __LINE__)) {
+        mUnk130 = 5;
+    } else if (PickRandomSwingBranch()) {
+#line 5920
+        if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
+            mUnk130 = 3;
+        else
+            mUnk130 = 0;
+    } else {
+#line 5931
+        if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < 0.5f)
+            mUnk130 = 1;
+        else
+            mUnk130 = 2;
+    }
 }
 
 // Takes Unk801C8170's value and hands it to Unk801C7F38 and Unk801CB8B0; fn_801C8790 calls it
@@ -714,7 +679,7 @@ float cBatterAI::GetPitchAccuracyAdjustment() {
     float adjustment = abs(mAIManager->mPitcherAI->GetAccuracy());
     adjustment = adjustment > 1.0f ? 1.0f : (adjustment >= 0.0f ? adjustment : 0.0f);
     if (mAIManager->mPitcherAI->IsNotGoodAccuracy())
-        adjustment = BatterInterpolate(0.8f, adjustment, 1.0f);
+        adjustment = Interpolate(0.8f, adjustment, 1.0f);
     return adjustment;
 }
 
@@ -822,11 +787,11 @@ bool cBatterAI::IsAdjustedPitchInRange() {
         return false;
     COORD2 target = GetAdjustedPitchTarget();
     bool outside = target.x >= GetBatterMaxX();
-    if (!(target.x > GetBatterMinX()))
+    if (target.x <= GetBatterMinX())
         outside = true;
-    if (!(target.y >= Unk801CDA6C()))
+    if (target.y < Unk801CDA6C())
         outside = true;
-    if (!(target.y <= Unk801CDA78()))
+    if (target.y > Unk801CDA78())
         outside = true;
     return !outside;
 }
@@ -876,8 +841,8 @@ float cBatterAI::Unk801CEB34() {
     float difference = 0.0f;
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        float batterDistance = BatterHorizontalLength(batter->mVec320);
-        float storedDistance = BatterHorizontalLength(Unk801C34D0());
+        float batterDistance = FlatLength(batter->GetVec320());
+        float storedDistance = FlatLength(Unk801C34D0());
         difference = storedDistance - batterDistance;
     }
     return difference;
@@ -892,7 +857,7 @@ float cBatterAI::GetSwingTimingOffset(float value) {
         offset = lbl_80620370;
     else
         lbl_80620370 = offset;
-    offset = !(value >= 0.0f) ? offset + value * negativeSlope : offset + value * positiveSlope;
+    offset = value < 0.0f ? offset + value * negativeSlope : offset + value * positiveSlope;
     return offset;
 }
 
