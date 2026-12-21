@@ -32,6 +32,8 @@ enum eGameEvent {
     PLAYEREVENT_ATTEMPTS_STOLENBASE = 0x5E,
     PLAYEREVENT_PICK_OFF_THROW = 0x6A,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
+    PLAYEREVENT_INJURY = 0x76,
+    PLAYEREVENT_EXTREME_INJURY = 0x77,
     PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
     PLAYEREVENT_RUNNER_LEADOFF = 0x8A
 };
@@ -98,6 +100,34 @@ public:
 
     int mRetreat;     // 0x8 0 for a step away, 1 for a step back; -1 until set
     cPlayer* mRunner; // 0xC the runner leading off
+};
+
+// A player has been hurt.
+class cInjuryEvent : public cGameEvent {
+public:
+    cInjuryEvent(int injury, int minDays, int maxDays, int playerId, int side)
+        : cGameEvent(PLAYEREVENT_INJURY), mInjury(injury), mMinDays(minDays), mMaxDays(maxDays),
+          mPlayerId(playerId), mSide(side) {}
+    virtual ~cInjuryEvent() {}
+
+    int mInjury;   // 0x08 what the injury is
+    int mMinDays;  // 0x0C the fewest days it keeps the player out
+    int mMaxDays;  // 0x10 the most days
+    int mPlayerId; // 0x14 the hurt player's +0x704
+    int mSide;     // 0x18 the hurt player's +0x708
+};
+
+// A batted ball has hit the pitcher badly.
+class cExtremeInjuryEvent : public cGameEvent {
+public:
+    cExtremeInjuryEvent() : cGameEvent(PLAYEREVENT_EXTREME_INJURY) {}
+    virtual ~cExtremeInjuryEvent() {}
+
+    void SetUnkC(int value) { mUnkC = value; }
+
+    cPlayer* mPlayer; // 0x8 the player who was hit
+    int mUnkC;        // 0xC 1 when the animation they are in is EXTREME_INJURY_ANIM and the ball
+                      //     hit their head or body, else 0
 };
 
 #endif

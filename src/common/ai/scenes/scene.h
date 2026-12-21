@@ -28,6 +28,7 @@ public:
 
 class cRandomGenerator;
 class cScene;
+class cBenchAI;
 class cBullpenAI;
 class cDefStrategyMgr;
 class cDefSubstitutionMgr;
@@ -36,6 +37,7 @@ class cPlayer;
 class cPitcherAI;
 class cBatterAI;
 class cBallActor;
+class cBatActor;
 class cUmpire;
 class cUmpireAI;
 class cSceneObject;
@@ -49,6 +51,8 @@ struct cSceneRules {
     int mEnableBatterProgression; // 0x18
     char mPad1C[0x50];        // 0x1C unresolved rule fields through +0x6B
     int mSplitScreen;         // 0x6C two players' scenes share the screen side by side
+    int mUnk70;               // 0x70 players wear the uniform of the side the user plays for
+    int mUnk74;               // 0x74 the pitcher is nobody on the roster
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
@@ -72,9 +76,17 @@ struct cSceneBattingOrder {
 // The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
 // In progress: only the members read by reconstructed code are modeled.
 struct cSceneTeam {
+    // A number from the manager's row.
+    int GetManagerInt(int field)
+    {
+        return mManagerRecord.DatabaseWideRowIndex::ReadInt(field, 0);
+    }
+
     char mPad0[0x78];            // 0x000 layout before the bullpen count is unknown
     int mBullpenCount;           // 0x078 available warm-up pitchers
-    char mPad7C[0x8C];           // 0x07C layout through the bench placement request is unknown
+    char mPad7C[0x60];           // 0x07C layout before the manager's row is unknown
+    DatabaseWideRowIndex mManagerRecord; // 0x0DC the team's manager
+    char mPad104[4];             // 0x104 layout unknown
     int mUnk108;                 // 0x108 requests the bench placement flag
     int mUnk10C;                 // 0x10C cleared by the umpire at the start of the pitch sequence
     char mPad110[0x58];          // 0x110 layout before the batting order is unknown
@@ -84,7 +96,9 @@ struct cSceneTeam {
     char mPad186[0x1A];          // 0x186 layout after the lineup is unknown
     int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
                                  //       +0x704
-    char mPad1A4[0x240];         // 0x1A4 layout unknown
+    char mPad1A4[0x90];          // 0x1A4 layout unknown
+    unsigned char mUnk234;       // 0x234 nonzero: the team's players can be hurt
+    char mPad235[0x1AF];         // 0x235 layout unknown
     unsigned char mRosterCount; // 0x3E4 number of saved players on the roster
     char mPad3E5[0x88F];         // 0x3E5 layout before the database collections is unmodeled
     DatabaseAuxiliaryMainRowIndex mPitcherRecords; // 0xC74
@@ -99,6 +113,18 @@ struct cSceneRosterState {
     unsigned char mStrikes;      // 0x02 strikes in the current plate appearance
     unsigned char mBalls;        // 0x03 balls in the current plate appearance
     char mPad4[4];               // 0x04 remaining state bytes are unmodeled
+    // The team at bat and the one in the field: 0 or 1.
+    int GetBattingSide() const
+    {
+        if (mBattingSide)
+            return 1;
+        return 0;
+    }
+    int GetFieldingSide() const
+    {
+        return mBattingSide == 0;
+    }
+
     int mBattingSide;            // 0x08 selects side zero or one for the half-inning
     char mPadC[0x30];            // 0x0C remaining state records are unmodeled
 };
@@ -126,14 +152,23 @@ struct SceneGameOptions {
     int mUnk10;                  // 0x10 unknown use: at 0 a pickoff leaves the runner no delay
     char mPad14[0x8];           // 0x14 settings before the inning limit are unmodeled
     int mInningLimit;           // 0x1C number of scheduled innings
-    char mPad20[0x20C];         // 0x20 other game settings are unmodeled
+    int mUnk20;                 // 0x20 players can be hurt when it is 1, or 2 (then see
+                                //      cSceneUnk6F8's +0x0C)
+    char mPad24[0x208];         // 0x24 other game settings are unmodeled
     int mGameType;               // 0x22C game type selected at setup
+};
+
+// What +0x0C of the record below points to. In progress: only the word the injury check reads.
+struct cSceneUnk6F8UnkC {
+    char mPad0[0x84];            // 0x000 layout unknown
+    int mUnk84;                  // 0x084 nonzero: no injuries when the options' +0x20 is 2
 };
 
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
 // remain unknown.
 struct cSceneUnk6F8 {
-    char mPad0[0x10];            // 0x000 layout before the options pointer is unmodeled
+    char mPad0[0xC];             // 0x000 layout unknown
+    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check reads it
     SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
     cSceneRoster* mRoster;      // 0x014 both teams and shared game state
 };
@@ -204,7 +239,7 @@ public:
     cAIInjuryState mInjuryState; // 0x228 tracks eligibility and counts by injury event
     cBatterAI* mUnk3A4;          // 0x3A4 the batter's AI
     cBullpenAI* mBullpenAI;      // 0x3A8 the bullpen role
-    char mPad3AC[4];            // 0x3AC other AI role not modeled here
+    cBenchAI* mBenchAI;          // 0x3AC the players on the bench and on deck
     cPitcherAI* mPitcherAI;      // 0x3B0 the pitcher's AI, built by the manager's constructor
     cRunnerAI* mRunnerAI;       // 0x3B4 the runner's AI, built by the manager's constructor
     cFielderAI* mFielderAI;      // 0x3B8 the fielding AI built by the manager
@@ -311,7 +346,8 @@ public:
     int mBallSlotCount;         // 0x6D8 number of entries in the ball pool
     int mUnk6DC;                // 0x6DC unknown use: cleared by Reset
     cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
-    char mPad6E4[0x10];         // 0x6E4 layout unknown
+    cBatActor* mBat;            // 0x6E4 the bat
+    char mPad6E8[0xC];          // 0x6E8 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cSceneUnk6F8* mUnk6F8;       // 0x6F8 unknown use: the player's Init reads it
