@@ -51,7 +51,16 @@ public:
     virtual int Update(cScriptCommandContext*, int, float, float, float);
 };
 
-// In progress. The control tracks and parsable field preceding the actor tracks are unmodeled.
+// The tuning records a script brings along. Only the tuning tools use the list; the game skips it.
+class cScriptAssetList : public cParsable {
+public:
+    cScriptAssetList() {}
+    virtual void Parse(const char*, int) {}
+    virtual ~cScriptAssetList() {}
+};
+
+// One script: the commands that direct the cameras by the clock, the ones that run one after
+// another, and a list for each of up to thirteen actors.
 class cScript : public cTunables {
 public:
     cScript();
@@ -66,15 +75,21 @@ public:
     cScriptTrackSequence* GetActorTrackSequence(int track);
     bool GetActorTrackEnabled(int track);
     int GetActorTrackSelector(int track);
+    cScriptTrackSequence* GetCameraList() { return &mCameraList; }
+    cScriptTrackSequence* GetFunctionList() { return &mFunctionList; }
 
 private:
     struct ActorTrack {
+        ActorTrack() : mEnabled(false), mActorSelector(-1) {}
+
         bool mEnabled;
         int mActorSelector;
         cScriptTrackSequence mSequence;
     };
 
-    unsigned char mRecordData[0x24]; // 0x04: control tracks and parsable field
+    cScriptTrackSequence mCameraList;   // 0x04: commands that start at a set time
+    cScriptTrackSequence mFunctionList; // 0x14: commands that wait for the one before them
+    cScriptAssetList mAssets;           // 0x24
     ActorTrack mActorTracks[13];    // 0x28: one record per actor track
 };
 

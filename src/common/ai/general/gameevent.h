@@ -32,7 +32,10 @@ enum eGameEvent {
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
     PLAYEREVENT_EXTREME_INJURY = 0x77,
-    PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C
+    PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
+
+    SCRIPTEVENT_SCRIPTSTART = 0xA4,
+    SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6
 };
 
 // What an event hands its listeners when the code alone is not enough. Each code that carries data

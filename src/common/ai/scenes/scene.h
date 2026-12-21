@@ -30,6 +30,9 @@ class cRandomGenerator;
 class cScene;
 class cBenchAI;
 class cBullpenAI;
+class cScriptInput;
+class cScriptManager;
+class cSceneReplay;
 class cDefStrategyMgr;
 class cDefSubstitutionMgr;
 class cOffStrategyMgr;
@@ -133,6 +136,16 @@ struct cSceneRosterState {
 struct cSceneRoster {
     cSceneTeam mTeams[2];       // 0x0000 one record per club
     cSceneRosterState mState;   // 0x1CC8 state shared by both clubs
+
+    // The side at bat, as an index into the teams.
+    bool GetBattingSide() const
+    {
+        bool side = false;
+        if (mState.mBattingSide != 0)
+            side = true;
+        return side;
+    }
+
     char mPad1D04[0xA0];        // 0x1D04 remaining roster data is unmodeled
 };
 
@@ -152,7 +165,9 @@ struct SceneGameOptions {
     int mInningLimit;           // 0x1C number of scheduled innings
     int mUnk20;                 // 0x20 players can be hurt when it is 1, or 2 (then see
                                 //      cSceneUnk6F8's +0x0C)
-    char mPad24[0x208];         // 0x24 other game settings are unmodeled
+    char mPad24[0xFC];          // 0x24 other game settings are unmodeled
+    int mAutoSkipScripts;       // 0x120 scripts skip themselves when their time runs out
+    char mPad124[0x108];        // 0x124 other game settings are unmodeled
     int mGameType;               // 0x22C game type selected at setup
 };
 
@@ -353,11 +368,13 @@ public:
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events
     cScriptManager* mScriptManager; // 0x710 starts the scripts that play between pitches
-    char mPad714[4];             // 0x714 layout unknown
+    cScriptInput* mScriptInput;  // 0x714 lets the controllers skip the scripts
     cSceneUnk718* mUnk718;       // 0x718 built in mode 9 only
     cSceneUnk71C* mUnk71C;       // 0x71C built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
-    char mPad724[0x5C];          // 0x724 layout unknown
+    char mPad724[0x20];          // 0x724 layout unknown
+    cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
+    char mPad748[0x38];          // 0x748 layout unknown
     // Unknown use: six flags cleared by Reset.
     int mUnk780;                 // 0x780
     int mUnk784;                 // 0x784
@@ -379,6 +396,19 @@ public:
     float BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
                                       float low, float high);
     int GetSideForController(int slot);
+
+    // The time played so far in seconds, whatever moment a replay shows.
+    float GetLiveTime() const { return mFrameCount * (1.0f / 60.0f); }
+
+    // The team side for an index: 0..2 stand for themselves, 3 is the side at bat and 4 the other.
+    int GetSide(int index)
+    {
+        if (index > 2) {
+            bool battingSide = mUnk6F8->mRoster->GetBattingSide();
+            index = index == 3 ? battingSide : !battingSide;
+        }
+        return index;
+    }
 
     // The player for the batting team's current lineup slot.
     cPlayer* GetCurrentBatter();
