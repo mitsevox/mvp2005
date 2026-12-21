@@ -27,8 +27,8 @@ public:
 
     // Finds the records the entries name, once.
     void Resolve();
-    // The number of clips entry index's animation has; 0 when there is no such entry.
-    int GetAnimCount(int index);
+    // The name hash of entry index's animation; 0 when there is no such entry.
+    unsigned int GetAnimName(int index);
     // Entry index's animation and weight; false when there is no such entry.
     bool Get(cPlayer* player, int index, cAnimAsset** asset, float* weight);
     // The entry whose share of the summed weights holds value.

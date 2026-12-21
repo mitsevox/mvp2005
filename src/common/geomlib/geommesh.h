@@ -3,7 +3,7 @@
 #ifndef GEOMMESH_H
 #define GEOMMESH_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // The planes and points a mesh is built from, as the shape file holds them. Meshes made from it
 // count themselves in mRefCount. In progress: the members between the points and the planes are
