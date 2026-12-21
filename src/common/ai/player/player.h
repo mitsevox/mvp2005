@@ -14,8 +14,8 @@
 int BaseToRunnerSlot(int base);
 
 // The base a runner's field slot stands for: -1 for the batter (9), 0 to 3 for slots 10 to 13,
-// else -1 (0x8014E310).
-int Unk8014E310(int slot);
+// else -1.
+int RunnerSlotToBase(int slot);
 
 // Returns the pitch group used by the batter and pitcher lookup tables.
 int GetPitchGroup(int pitch);
@@ -527,7 +527,7 @@ public:
     float GetUnk14WithWindow();
     float GetUnk18WithWindow();
 
-    // The base the player's slot stands for (Unk8014E310). An inline, defined in
+    // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
 
