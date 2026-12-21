@@ -20,22 +20,9 @@ public:
     float BestPitches;                  // 0x1C default 135
     float WorstPitches;                 // 0x20 default 30
     float LowEnergyInjury;              // 0x24
-    float CCSameBatter_NoRunners;       // 0x28
-    float CCSameBatter_WithRunners;     // 0x2C
-    float CCNewBatter_NoRunners;        // 0x30
-    float CCNewBatter_WithRunners;      // 0x34
-    float CUSameBatter_NoRunners;       // 0x38
-    float CUSameBatter_WithRunners;     // 0x3C
-    float CUNewBatter_NoRunners;        // 0x40
-    float CUNewBatter_WithRunners;      // 0x44
-    float UCSameBatter_NoRunners;       // 0x48
-    float UCSameBatter_WithRunners;     // 0x4C
-    float UCNewBatter_NoRunners;        // 0x50
-    float UCNewBatter_WithRunners;      // 0x54
-    float UUSameBatter_NoRunners;       // 0x58
-    float UUSameBatter_WithRunners;     // 0x5C
-    float UUNewBatter_NoRunners;        // 0x60
-    float UUNewBatter_WithRunners;      // 0x64
+    // Seconds before the CPU's next pitch by pairing (CPU-CPU, CPU-user, user-CPU, user-user),
+    // then by situation: same batter without and with runners, new batter without and with them.
+    float Delays[4][4];                 // 0x28
     float RunnerIncreasesLead[4];       // 0x68 CPU-CPU, CPU-user, user-CPU, user-user
 
     cPitcherTunables();
