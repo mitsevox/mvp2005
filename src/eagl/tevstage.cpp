@@ -126,7 +126,7 @@ void TevStage::SetKAlphaSel(GXTevKAlphaSel sel) {
 }
 
 // Picks the texture map and the texture coordinates this stage reads.
-void TevStage::SetMapAndCoord(unsigned int map, GXTexCoordID coord) {
+void TevStage::SetTextureMapAndUVs(GXTexMapID map, GXTexCoordID coord) {
     mMap = map;
     mCoord = coord;
     gTevStageDirtyFlag = true;
@@ -175,7 +175,7 @@ void TevStage::ResetToDefault() {
 
     for (int i = 1; i < 16; i++) {
         TevStages::gTevStages[i] = defaultStage;
-        TevStages::gTevStages[i].SetMapAndCoord(i, (GXTexCoordID)i);
+        TevStages::gTevStages[i].SetTextureMapAndUVs((GXTexMapID)i, (GXTexCoordID)i);
         TevStages::gTevStages[i].SetColourIn(GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ONE);
         TevStages::gTevStages[i].SetAlphaIn(GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
         GXSetTevSwapMode((GXTevStageID)i, GX_TEV_SWAP0, GX_TEV_SWAP0);

@@ -254,7 +254,7 @@ public:
     bool SetTextureEnable(bool enable);
     bool SetTextureCoordType(TextureCoordType type);
     bool SetTransparencyMethod(TransparencyMethod method);
-    bool SetChromaColour(const Colour& colour);
+    bool SetChromaColour(Colour colour);
 };
 
 } // namespace EAGL
