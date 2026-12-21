@@ -506,6 +506,11 @@ symbol	Unk80303CA0__FPCcfffe	0x80303CA0
 symbol	OnSetUnk40__10cBallState	0x8035AD80
 symbol	OnSetUnk4C__10cBallState	0x8035AD84
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
+symbol	Unk10__12GeomMaterial	0x8035ED34
+symbol	Unk14__12GeomMaterial	0x8035ED3C
+symbol	Unk18__12GeomMaterial	0x8035ED44
+symbol	Unk1C__12GeomMaterial	0x8035ED4C
+symbol	Unk20__12GeomMaterial	0x8035ED54
 symbol	Slot2__8cLibNode	0x8037B374
 symbol	Slot6__9cTunables	0x8037D750
 symbol	Slot8__9cTunables	0x8037D758

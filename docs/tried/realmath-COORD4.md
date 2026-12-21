@@ -9,6 +9,11 @@ maths were not in realmath's header: they are GeomLib's own, and their names are
 Until this date `realmath.h` gave COORD4 constructors and operators, labelled a fake match. The
 committed form now keeps COORD4 plain (`realmath.h`) and does the maths in inlines in `geomlib.h`.
 
+**2026-12-21:** CopyFrom, SetScaled and Precompute are exact. Fields read and written through
+accessors that return references (`LocalBase()`), and `v4xyz` returning a COORD4's first three
+components as a COORD3, were the missing pieces; `evidence.tsv` has the reasons. The scores below
+are the history before that.
+
 ## What the target shows
 
 Each vector result in Transform, Precompute and PointOnAxis goes through three stages: the four

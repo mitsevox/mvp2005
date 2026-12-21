@@ -34,6 +34,8 @@ public:
 
     void CopyFrom(const GeomRay* src, const COORD4* scale);
 
+    float& Radius() { return mRadius; }
+
     // Sets the untransformed ray: from start along dir (w must be 0), radius thick, reaching
     // maxLength (a ray of no length reaches nowhere).
     void Set(const COORD4& start, const COORD4& dir, float radius, float maxLength) {
@@ -41,7 +43,7 @@ public:
         GEOM_ASSERT(dir.w == 0.0f);
         v4copy(&mLocalStart, start);
         v4copy(&mLocalDir, dir);
-        mRadius = radius;
+        Radius() = radius;
         if (maxLength > 0.00001f) {
             mMaxLength = maxLength;
             mInvMaxLength = 1.0f / maxLength;

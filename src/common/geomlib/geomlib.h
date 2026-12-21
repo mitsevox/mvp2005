@@ -39,12 +39,48 @@ enum GeomType {
     GEOM_SKELETON = 11,
 };
 
-// The surface a shape is made of ("Default", "Glass", "Rubber" are set up at startup).
+// Copies a material's name (at most 16 characters).
+void GeomCopyMaterialName(char* dest, const char* name);
+
+// The surface a shape is made of. No matched code reads the five numbers yet; the values are the
+// default's, the glass's and the rubber's.
 class GeomMaterial {
 public:
-    char mPad00[0x24];  // unknown: 0x00..0x23, member count and types not read yet
+    char mName[16];  // 0x00
+    float mUnk10;    // 0x10 0.5, 0.1, 1.8
+    float mUnk14;    // 0x14 0.5, 0.1, 0.5
+    float mUnk18;    // 0x18 0.001, 0.001, 0.016
+    float mUnk1C;    // 0x1C 0.5, 0.9, 0.25
+    float mUnk20;    // 0x20 0 for all three
+
+    GeomMaterial() {}
+    GeomMaterial(const char* name, float unk10, float unk14, float unk18, float unk1C,
+                 float unk20) {
+        GeomCopyMaterialName(mName, name);
+        Unk10() = unk10;
+        Unk14() = unk14;
+        Unk18() = unk18;
+        Unk1C() = unk1C;
+        Unk20() = unk20;
+    }
+
+    float& Unk10();
+    float& Unk14();
+    float& Unk18();
+    float& Unk1C();
+    float& Unk20();
 };
-extern GeomMaterial gDefaultMaterial;
+
+inline float& GeomMaterial::Unk10() { return mUnk10; }
+inline float& GeomMaterial::Unk14() { return mUnk14; }
+inline float& GeomMaterial::Unk18() { return mUnk18; }
+inline float& GeomMaterial::Unk1C() { return mUnk1C; }
+inline float& GeomMaterial::Unk20() { return mUnk20; }
+
+// The materials a shape can have: the default, glass and rubber.
+extern GeomMaterial gMaterials[3];
+// Set when GeomGetMaterial has set the materials up.
+extern int gMaterialsReady;
 // What a new shape's mUserValue starts as.
 extern int gGeomDefaultUserValue;
 
@@ -78,6 +114,21 @@ struct GeomVec3 : public COORD3 {
         z = az;
     }
 };
+
+// The first three components of v: a position or a direction without its w.
+inline const COORD3& v4xyz(const COORD4& v) {
+    return *(const COORD3*)&v;
+}
+
+// Row i of m: an axis (0 to 2) or the translation (3).
+inline const COORD4& m4row(const MATRIX4& m, int i) {
+    return ((const COORD4*)m.m44)[i];
+}
+
+// Row i of m.
+inline COORD3& m3row(MATRIX3& m, int i) {
+    return ((COORD3*)m.m33)[i];
+}
 
 // Copies v into *r component by component (lfs/stfs, never a block of words).
 inline void v4copy(COORD4* r, const COORD4& v) {
@@ -122,6 +173,16 @@ inline float v4length(const COORD4& v) {
     return sqrt(lengthSq);
 }
 
+// The dot product of a's and b's x, y and z (w is not counted).
+inline float v4dot3(const COORD4& a, const COORD4& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+// The dot product of a and b, all four components counted.
+inline float v4dot(const COORD4& a, const COORD4& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
+}
+
 // Scales *v to unit length.
 inline void v4normalize(COORD4* v) {
     float scale = 1.0f / v4length(*v);
@@ -151,9 +212,12 @@ inline void v4copy3(COORD4* r, const COORD3& v) {
     r->z = v.z;
 }
 
-// v's x, y and z times s (w is dropped).
-inline GeomVec3 v4scale3(const COORD4& v, float s) {
+inline GeomVec3 v3scale(const COORD3& v, float s) {
     return GeomVec3(v.x * s, v.y * s, v.z * s);
+}
+
+inline float v3dot(const COORD3& a, const COORD3& b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
 // Copies v into *r component by component.
@@ -243,7 +307,7 @@ struct GeomPlane {
 
 // The plane with normal n through the point p.
 inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
-    return GeomPlane(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
+    return GeomPlane(n.x, n.y, n.z, -v3dot(v4xyz(n), v4xyz(p)));
 }
 
 // The plane's normal (a, b, c) times m, the normal a row vector.
@@ -322,7 +386,7 @@ public:
     unsigned char mPrepared;  // 0x03 0 after Transform; set by Prepare
     Geom* mParent;            // 0x04 the shape holding this one (a group, skeleton or sphere mesh), or NULL
     int mUserValue;           // 0x08 gGeomDefaultUserValue when built, copied by CopyProperties
-    GeomMaterial* mMaterial;  // 0x0C gDefaultMaterial when built
+    GeomMaterial* mMaterial;  // 0x0C the default material when built
     GeomBox mLocalBounds;     // 0x10 the box around the shape in its own space
     GeomBox mBounds;          // 0x30 the box around the shape, recomputed by Transform
     char mPad50[0xC];         // unknown: 0x50..0x5B, member count and types not read yet
@@ -333,7 +397,7 @@ public:
         UserValue() = gGeomDefaultUserValue;
         UserTag() = 0;
         mPrepared = 0;
-        Material() = &gDefaultMaterial;
+        Material() = gMaterials;
         SetFirstTransform(true);
     }
 
@@ -353,6 +417,8 @@ public:
     int& UserValue();
     unsigned char& UserTag();
     GeomMaterial*& Material();
+    GeomBox& LocalBounds();
+    GeomBox& Bounds();
     void SetFirstTransform(bool first);
     // Gives this shape src's properties that are not geometry (what a clone inherits).
     void CopyProperties(const Geom* src);
@@ -367,22 +433,35 @@ inline Geom*& Geom::Parent() { return mParent; }
 inline int& Geom::UserValue() { return mUserValue; }
 inline unsigned char& Geom::UserTag() { return mUserTag; }
 inline GeomMaterial*& Geom::Material() { return mMaterial; }
+inline GeomBox& Geom::LocalBounds() { return mLocalBounds; }
+inline GeomBox& Geom::Bounds() { return mBounds; }
 inline void Geom::SetFirstTransform(bool first) { mFirstTransform = first; }
+
+// A float no test has set yet.
+#define GEOM_UNSET -123456789.0f
 
 // What an intersection test hands back. In progress: most members are not read yet.
 class GeomIntersection {
 public:
     GeomIntersection* mNext; // 0x00 next result in the list
     GeomIntersection* mPrev; // 0x04 previous result in the list
-    char mPad08[0x30];       // unknown: 0x08..0x37, member count and types not read yet
-    GeomVec4 mUnk38[2]; // 0x38 two vectors a test fills in
+    char mPad08[4];          // unknown: 0x08..0x0B; Clear zeroes the byte at 0x08
+    float mDistance;         // 0x0C what a list is sorted by, smallest first
+    Geom* mShapeA;           // 0x10 the shapes that touch
+    Geom* mShapeB;           // 0x14
+    int mUnk18;              // 0x18 zero when built and when handed out
+    int mUnk1C;              // 0x1C zero when built and when handed out
+    GeomMaterial* mMaterialA;  // 0x20 the shapes' materials
+    GeomMaterial* mMaterialB;  // 0x24
+    GeomVec4 mPoint;         // 0x28 midway between mPoints
+    GeomVec4 mPoints[2];     // 0x38 the point on each shape
     COORD4 mUnk58;      // 0x58 zero when built
-    int mUnk68;         // 0x68 1 when built
-    int mUnk6C;         // 0x6C 0 when built
+    int mUnk68;         // 0x68 1 in every GeomIntersectionRecord
+    int mUnk6C;         // 0x6C 0 in every GeomIntersectionRecord
     char mPad70[4];     // unknown: 0x70..0x73
     // 0x74 vtable
 
-    GeomIntersection() : mUnk68(1), mUnk6C(0) {
+    GeomIntersection(int unk68, int unk6C) : mUnk68(unk68), mUnk6C(unk6C) {
         Clear();
         mUnk58.x = mUnk58.y = mUnk58.z = mUnk58.w = 0.0f;
     }
@@ -391,6 +470,12 @@ public:
     virtual bool Unk08() { return false; }
     virtual void Unk10() = 0;
     virtual void Unk18() = 0;
+
+    float& Distance() { return mDistance; }
+    Geom*& ShapeA() { return mShapeA; }
+    Geom*& ShapeB() { return mShapeB; }
+    GeomMaterial*& MaterialA() { return mMaterialA; }
+    GeomMaterial*& MaterialB() { return mMaterialB; }
 
     // Clears the words at 0x00, 0x04, 0x18 and 0x1C and the byte at 0x08. Defined out of line
     // (0x8035F598).
@@ -405,13 +490,13 @@ public:
 class GeomIntersectionRecord : public GeomIntersection {
 public:
     GeomPlane mPlane;   // 0x78 zero when built
-    char mPad88[8];     // unknown: 0x88..0x8F
+    float mUnk88;       // 0x88 GEOM_UNSET when handed out
+    char mPad8C[4];     // unknown: 0x8C..0x8F
 
-    GeomIntersectionRecord() {
-        mPlane.a = 0.0f;
-        mPlane.b = 0.0f;
-        mPlane.c = 0.0f;
-        mPlane.d = 0.0f;
+    GeomPlane& Plane() { return mPlane; }
+
+    GeomIntersectionRecord() : GeomIntersection(1, 0) {
+        Plane().a = Plane().b = Plane().c = Plane().d = 0.0f;
     }
     // Defined in the header, written out of line by the unit (0x8035F5B8).
     virtual ~GeomIntersectionRecord() {}
@@ -473,6 +558,33 @@ public:
         mFreeTail = 0;
     }
 
+    // Hands out a record: a returned one if there is any, else the next one never used.
+    GeomIntersectionRecord* AllocResult() {
+        GeomIntersection* result;
+#line 219
+        GEOM_ASSERT(mNumUsed < mNumRecords);
+        if (mFreeHead != 0) {
+            result = mFreeHead;
+            mFreeHead = result->mNext;
+            if (mFreeHead != 0)
+                mFreeHead->mPrev = 0;
+            else
+                mFreeTail = 0;
+        } else {
+            result = mNext;
+#line 242
+            GEOM_ASSERT(result < mRecords + mNumRecords);
+            ++mNext;
+        }
+        ++mNumUsed;
+        result->mUnk18 = 0;
+        result->mUnk1C = 0;
+        result->mMaterialA = 0;
+        result->mMaterialB = 0;
+        ((GeomIntersectionRecord*)result)->mUnk88 = GEOM_UNSET;
+        return (GeomIntersectionRecord*)result;
+    }
+
     // Returns a single record to the front of the free list for reuse.
     void ReturnResult(GeomIntersection* result) {
 #line 268
@@ -503,16 +615,7 @@ public:
     }
 };
 
-// The results of a round of intersection tests: the tests add what they find.
-struct GeomIntersectionList {
-    GeomIntersection* mHead;  // 0x00 the first result
-    GeomIntersection* mTail;  // 0x04 the last result
-    int mCount;               // 0x08 how many results the list holds
-
-    bool Remove(GeomIntersection* result);
-    bool Discard(GeomIntersection* result);
-    void Release();
-};
+struct GeomIntersectionList;
 
 // The test for one pair of shape types: adds what a and b's intersection gives to results and
 // returns the first result, or NULL when a test adds nothing.
@@ -526,14 +629,15 @@ extern GeomTest gUnusedTests[12][12];
 extern int gIntersectionTestsReady;
 
 // Runs the ordered pair's contact test only when the world-space bounds overlap.
-inline void TestIntersection(Geom* a, Geom* b, GeomIntersectionList* results) {
-    if (a->mBounds.Overlaps(b->mBounds)) {
+inline GeomIntersection* TestIntersection(Geom* a, Geom* b, GeomIntersectionList* results) {
+    if (a->Bounds().Overlaps(b->Bounds())) {
         if (!a->mPrepared)
             a->Prepare();
         if (!b->mPrepared)
             b->Prepare();
-        gIntersectionTests[a->mType][b->mType](a, b, results);
+        return gIntersectionTests[a->mType][b->mType](a, b, results);
     }
+    return 0;
 }
 
 // Fills both tables with their defaults (findintersection.cpp).
@@ -566,8 +670,11 @@ GeomIntersection* ObbToObb(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ObbToCone(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ConeToObb(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ConeToCone(Geom* a, Geom* b, GeomIntersectionList* results);
-// Material index's settings, setting up the materials the first time.
-GeomMaterial GeomGetMaterial(int index);
+// Copies a material (0 the default, 1 glass, 2 rubber) into *material.
+void GeomGetMaterial(GeomMaterial* material, int index);
+
+// The scale that leaves a shape its own size.
+extern GeomVec4 gUnitScale;
 
 // The library the game made (the first GeomLib built).
 extern GeomLib* gGeomLib;
