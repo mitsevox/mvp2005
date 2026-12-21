@@ -44,6 +44,10 @@ class cFielderAI;
 struct cSceneRules {
     char mPad0[0x18];         // 0x00 unresolved rule fields through +0x17
     int mEnableBatterProgression; // 0x18
+    char mPad1C[0x14];        // 0x1C unresolved rule fields through +0x2F
+    int mUnk30;               // 0x30 puts every pitch in the batter's best zone
+    char mPad34[0x40];        // 0x34 unresolved rule fields through +0x73
+    int mUnk74;               // 0x74 keeps the pitch from counting against the batter
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
@@ -124,16 +128,33 @@ extern "C" cSceneBaseRunnerRecord* fn_80081CF8(cSceneRoster* roster, int base);
 struct SceneGameOptions {
     char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
     int mMode;                   // 0x0C mode compared by the live-play AI
-    char mPad10[0xC];           // 0x10 settings before the inning limit are unmodeled
+    char mPad10[4];             // 0x10 one setting is unmodeled
+    int mDifficulty[2];         // 0x14 difficulty by side
     int mInningLimit;           // 0x1C number of scheduled innings
     char mPad20[0x20C];         // 0x20 other game settings are unmodeled
     int mGameType;               // 0x22C game type selected at setup
+
+    int GetDifficulty(int side) const {
+        return mDifficulty[side];
+    }
+};
+
+// What cSceneUnk6F8's +0xC points to, and what that one's +0xC points to. In progress: their names
+// are ours, and only the member the CPU batter reads is declared.
+struct cSceneUnk6F8UnkCUnkC {
+    char mPad0[0x174C];          // 0x0000 layout unknown
+    int mUnk174C;                // 0x174C set when the same pitch comes again and again
+};
+struct cSceneUnk6F8UnkC {
+    char mPad0[0xC];             // 0x00 layout unknown
+    cSceneUnk6F8UnkCUnkC* mUnkC; // 0x0C
 };
 
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
 // remain unknown.
 struct cSceneUnk6F8 {
-    char mPad0[0x10];            // 0x000 layout before the options pointer is unmodeled
+    char mPad0[0xC];             // 0x000 layout before the statistics is unmodeled
+    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the CPU batter reads one of its settings
     SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
     cSceneRoster* mRoster;      // 0x014 both teams and shared game state
 };
@@ -290,6 +311,10 @@ public:
     // The controller assignment for the requested side, or -1 when no controller is assigned.
     // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
     int GetControllerSlot(int index);
+    // Whether a controller is assigned to the requested side.
+    bool HasController(int index) {
+        return GetControllerSlot(index) != -1;
+    }
     void ClearLatchedControls();
     // Read the shared control latch; callers still supply the controller slot.
     int GetLatchedControl(int controller, int action);
@@ -297,6 +322,17 @@ public:
     float BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
                                       float low, float high);
     int GetSideForController(int slot);
+
+    // The side at bat, 0 or 1, and the side in the field.
+    int GetBattingSide() {
+        int side = 0;
+        if (mUnk6F8->mRoster->mState.mBattingSide)
+            side = 1;
+        return side;
+    }
+    int GetPitchingSide() {
+        return mUnk6F8->mRoster->mState.mBattingSide == 0;
+    }
 
     // The player for the batting team's current lineup slot.
     cPlayer* GetCurrentBatter();

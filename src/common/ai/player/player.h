@@ -136,6 +136,8 @@ public:
 // The animation number that means none: one past the last animation.
 #define NO_ANIM 901
 
+// The debug setting that turns mFlagB3C_4 on for every player.
+extern int lbl_80620378;
 // The debug setting that makes every player play one chosen animation, and that animation's number.
 extern int gForceAnim;
 extern int gForcedAnim;
@@ -1018,6 +1020,12 @@ public:
     void GetChoicePoint3(COORD3* point);
     void Unk8023F298();
     int Unk80256EBC();
+    // Nonzero when mFlagB3C_4 is on for this player, or its debug setting is on for everyone.
+    int GetUnkB3C_4() const {
+        if (lbl_80620378)
+            return 1;
+        return mFlagB3C_4;
+    }
     // 0 in slot 1, else mAnim360's +0x2C.
     int GetAnimInt2C() { return mSlot == 1 ? 0 : mAnim360.mInt2C; }
 

@@ -219,6 +219,7 @@ int GetLeftStickOctant(int slot, int relative);
 COORD3 GetBasePosition(int base);
 // Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
 void Unk80303CA0(const char* text, float, float, float, ...);
+void Unk80303BC4(const char* text, float x, float y, ...);
 
 // The angle from b to a, in radians, brought into -pi to pi.
 static inline float AngleBetween(float a, float b) {

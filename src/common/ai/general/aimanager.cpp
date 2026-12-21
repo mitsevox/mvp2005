@@ -22,8 +22,6 @@ extern "C" int fn_8017C6BC(cAIManager* manager);
 extern "C" void fn_801A1EDC(cScene* scene);
 extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
 extern "C" void fn_801BB800(cUmpireAI* umpire, int event, cBallActor* ball, cPlayer* player, int detail);
-extern "C" void fn_801C277C(cBatterAI* batter, const COORD3& position);
-extern "C" void fn_801C2A40(cBatterAI* batter);
 extern "C" void fn_801C2C64(cBatterAI* batter);
 extern "C" void fn_801C2F28(cBatterAI* batter, cPlayer* runner, cPlayer* fielder, int reason);
 extern "C" void fn_80258250(cRunnerAI* runner, int code);
@@ -166,7 +164,7 @@ void cAIManager::OnPitchReleased(const COORD3& position)
 {
     mPitcherAI->OnReleasePitch(position);
     mRunnerAI->StartPitchInAir(position);
-    fn_801C277C(mUnk3A4, position);
+    mUnk3A4->OnPitchReleased(position);
 }
 
 // Sends the bounce to the role AIs unless the fielder's state code is eleven.
@@ -175,7 +173,7 @@ void cAIManager::OnPitchBounce()
     if (mFielderAI->GetUnk78C() != 11) {
         mUmpireAI->OnPitchBounce();
         fn_80258390(mRunnerAI);
-        fn_801C2A40(mUnk3A4);
+        mUnk3A4->OnPitchBounce();
     }
 }
 

@@ -25,6 +25,7 @@ public:
     void Unk8027E01C(int index, const COORD3& point);
     void SetUnkA0(int index);
     cCatchGoal* SetFlag23(int enabled);
+    int GetAnimation() const { return mAnimation; }
     bool HasFlag12();
     COORD3 GetCatchTargetPoint();
     float GetCombinedTime();

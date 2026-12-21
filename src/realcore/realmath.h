@@ -66,6 +66,9 @@ extern MATRIX4 gIdentityMatrix;
 // The zero vector (all three 0).
 extern const COORD3 gZeroCoord3;
 
+// The zero 2-component vector.
+extern const COORD2 gZeroCoord2;
+
 // Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
     COORD3 r;
