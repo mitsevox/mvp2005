@@ -36,7 +36,7 @@ public:
     cAnimAsset* mTo;          // 0x14
     float mFromWeight;        // 0x18
     float mToWeight;          // 0x1C
-    int mKind;                // 0x20 1 for one animation, 2 for a blend of two
+    int mAssetCount;                // 0x20 1 for one animation, 2 for a blend of two
     float mFixedAngle;        // 0x24 the angle a player with fixed animations uses
     int mNoBlend;             // 0x28 pick the nearest entry, never a blend
     int mResolved;            // 0x2C
