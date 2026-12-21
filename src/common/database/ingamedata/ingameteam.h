@@ -1,0 +1,735 @@
+// ingameteam.h: a club during a game: its players, lineup, bullpen and statistics, copied from the
+// database when the game is set up. The file and class names are ours.
+#ifndef COMMON_DATABASE_INGAMEDATA_INGAMETEAM_H
+#define COMMON_DATABASE_INGAMEDATA_INGAMETEAM_H
+
+#include "common/ai/player/player.h"
+#include "common/clamp.h"
+#include "common/database/databasedescriptorops.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/gamesettings.h"
+#include "common/database/picklist.h"
+
+#include <stdlib.h>
+
+enum {
+    MAX_ROSTER_PLAYERS = 25,
+    MAX_PITCHERS_USED = 16,
+    MAX_LEAGUE_TEAMS = 34,
+    MAX_LEAGUE_PLAYERS = 3250,
+    NUM_LINEUP_SPOTS = 9,
+    NUM_LEADERS = 10,
+    NO_ROSTER_INDEX = 0xFF,
+    NUM_STAT_SPLITS = 2,
+    ALL_STAT_SPLITS = 2  // reads the two splits together
+};
+
+// Where a player stands, in the scoring order. A lineup uses the first ten; a player's rating can
+// also be one of the last four, which cover several positions.
+enum PlayerPosition {
+    POSITION_PITCHER = 0,
+    POSITION_CATCHER = 1,
+    POSITION_FIRST_BASE = 2,
+    POSITION_SECOND_BASE = 3,
+    POSITION_THIRD_BASE = 4,
+    POSITION_SHORTSTOP = 5,
+    POSITION_LEFT_FIELD = 6,
+    POSITION_CENTER_FIELD = 7,
+    POSITION_RIGHT_FIELD = 8,
+    POSITION_DESIGNATED_HITTER = 9,
+    NUM_LINEUP_POSITIONS = 10,
+    POSITION_RELIEVER = 10,
+    POSITION_OUTFIELD = 11,
+    POSITION_INFIELD = 12,
+    POSITION_UTILITY = 13
+};
+
+#define POSITION_NONE PlayerPosition(-1)
+
+inline PlayerPosition operator++(PlayerPosition& position)
+{
+    position = position < NUM_LINEUP_POSITIONS ? PlayerPosition(position + 1) : position;
+    return position;
+}
+
+// The three sets of statistics a club carries.
+enum StatSet {
+    STATS_THIS_GAME,
+    STATS_SEASON,
+    STATS_LAST_SEASON,
+    NUM_STAT_SETS
+};
+
+// Whether a player can still enter the game.
+enum RosterStatus {
+    ROSTER_AVAILABLE,
+    ROSTER_INJURED,
+    ROSTER_USED,
+    ROSTER_UNK3
+};
+
+// What GetLineupProblem finds wrong.
+enum LineupProblem {
+    LINEUP_OK,
+    LINEUP_HITTER_PITCHING,
+    LINEUP_PITCHER_INJURED,
+    LINEUP_FIELDER_INJURED,
+    LINEUP_PITCHER_UNK3,
+    LINEUP_FIELDER_UNK3
+};
+
+// How the club rests its players before a game.
+enum RestMode {
+    REST_NOBODY,
+    REST_TIRED_PLAYERS,
+    REST_BY_DURABILITY
+};
+
+// Columns of a player's ratings that game code uses by name.
+enum PlayerRating {
+    PLAYER_POSITION = 5,
+    PLAYER_SECOND_POSITION = 6,
+    PLAYER_FIELDING_1 = 14,
+    PLAYER_FIELDING_2 = 15,
+    PLAYER_FIELDING_3 = 16,
+    PLAYER_DURABILITY = 18,
+    PLAYER_FRESHNESS = 29,
+    PLAYER_INJURY = 30
+};
+
+// Columns of a pitcher's ratings that game code uses by name. Each of the five pitches has a run of
+// five columns, the first of them at 4.
+enum PitcherRating {
+    PITCHER_STAMINA = 0,
+    PITCHER_FIRST_PITCH = 4,
+    PITCHER_SECOND_PITCH = 9,
+    PITCHER_THIRD_PITCH = 14,
+    PITCHER_FOURTH_PITCH = 19,
+    PITCHER_FIFTH_PITCH = 24,
+    PITCHER_ENERGY = 27
+};
+
+// Batting statistics kept as one number a player.
+enum BattingStat {
+    BATTING_GAMES = 0
+};
+
+// Batting statistics kept apart for each pitching hand: whole numbers, then averages.
+enum BattingSplitStat {
+    BATTING_WALKS = 6,
+    BATTING_SACRIFICE_FLIES = 8,
+    BATTING_HIT_BY_PITCH = 10
+};
+
+enum BattingSplitAverage {
+    BATTING_HITS = 0,
+    BATTING_AT_BATS = 1,
+    BATTING_AVERAGE = 2,
+    BATTING_ON_BASE = 3,
+    BATTING_TOTAL_BASES = 4,
+    BATTING_SLUGGING = 5,
+    BATTING_ON_BASE_PLUS_SLUGGING = 6
+};
+
+// Pitching statistics kept as one number a pitcher: whole numbers, then averages.
+enum PitchingStat {
+    PITCHING_GAMES = 0,
+    PITCHING_INNINGS = 1,
+    PITCHING_OUTS = 2,  // outs past the last full inning
+    PITCHING_EARNED_RUNS = 6
+};
+
+enum PitchingAverage {
+    PITCHING_EARNED_RUN_AVERAGE = 1,
+    PITCHING_WALKS_HITS_PER_INNING = 3,
+    PITCHING_WALKS_PER_NINE = 5,
+    PITCHING_STRIKEOUTS_PER_NINE = 6,
+    PITCHING_HITS_PER_NINE = 7
+};
+
+// Pitching statistics kept apart for each batting hand: whole numbers, then averages.
+enum PitchingSplitStat {
+    PITCHING_WALKS = 0,
+    PITCHING_STRIKEOUTS = 2,
+    PITCHING_HIT_BATTERS = 3,
+    PITCHING_SACRIFICE_FLIES = 8
+};
+
+enum PitchingSplitAverage {
+    PITCHING_HITS = 0,
+    PITCHING_AT_BATS = 1,
+    PITCHING_TOTAL_BASES = 2,
+    PITCHING_OPPONENT_AVERAGE = 3,
+    PITCHING_OPPONENT_ON_BASE = 4,
+    PITCHING_OPPONENT_SLUGGING = 5,
+    PITCHING_OPPONENT_ON_BASE_PLUS_SLUGGING = 6
+};
+
+// The share value is of total, or 0 without a total.
+inline float Ratio(int value, int total)
+{
+    return (float)total > 0.0f ? (float)value / (float)total : 0.0f;
+}
+
+// A random index below count.
+inline unsigned int RandomIndex(unsigned int count)
+{
+    return count != 0 ? rand() % count : 0;
+}
+
+// Rounds an average to the three places a box score shows.
+inline void RoundAverage(float& average)
+{
+    int digits = int(average * 10000.0f);
+    if (digits % 10 >= 5)
+        digits += 10;
+    digits /= 10;
+    average = digits * 0.001f;
+}
+
+// The parts of the field a stand-in can move between.
+enum FieldGroup {
+    FIELD_GROUP_INFIELD,
+    FIELD_GROUP_OUTFIELD,
+    FIELD_GROUP_OTHER
+};
+
+inline int GetFieldGroup(PlayerPosition position)
+{
+    switch (position) {
+    case POSITION_PITCHER:
+        return FIELD_GROUP_OTHER;
+    case POSITION_CATCHER:
+        return FIELD_GROUP_OTHER;
+    case POSITION_DESIGNATED_HITTER:
+        return FIELD_GROUP_OTHER;
+    case POSITION_FIRST_BASE:
+    case POSITION_SECOND_BASE:
+    case POSITION_THIRD_BASE:
+    case POSITION_SHORTSTOP:
+        return FIELD_GROUP_INFIELD;
+    case POSITION_LEFT_FIELD:
+    case POSITION_CENTER_FIELD:
+    case POSITION_RIGHT_FIELD:
+        return FIELD_GROUP_OUTFIELD;
+    }
+    return FIELD_GROUP_OTHER;
+}
+
+// How a club is to be set up for a game.
+struct cTeamSetup {
+    unsigned int mTeamID;  // 0x00 database key of the club
+    int mLineupType;       // 0x04 which of the club's saved lineups to use (cInGameLineup::mType)
+    int mRestMode;         // 0x08 a RestMode
+    int mRestDays;         // 0x0C days of rest, which lower the chance of a player sitting out
+};
+
+// One player on the club. In progress: four bytes are unknown.
+struct cInGameRosterEntry {
+    void ResetGameData();
+
+    int mPlayerID;                                         // 0x00 0 for an empty place
+    int mStatus;                                           // 0x04 a RosterStatus
+    unsigned char mUnk08;                                  // 0x08 unknown use: 0 for a new game
+    unsigned char mUnk09;                                  // 0x09 the same
+    unsigned char mUnk0A;                                  // 0x0A the same
+    unsigned char mUnk0B;                                  // 0x0B the same
+    unsigned char mPositionsPlayed[NUM_LINEUP_POSITIONS];  // 0x0C cleared for a new game
+
+    // His place among the league's top ten in each category, or -1 outside it. The season ranks are
+    // filled in the dynasty and owner modes only.
+    signed char mSeasonPitchingRanks[6];                   // 0x16
+    signed char mPitchingRanks[6];                         // 0x1C
+    signed char mSeasonBattingRanks[8];                    // 0x22
+    signed char mBattingRanks[8];                          // 0x2A
+};
+
+// One set of statistics for the whole roster.
+struct cInGameStatSet {
+    cInGameStatSet();
+
+    DatabaseAuxiliaryPairRowIndex mPitching;           // 0x000
+    cDatabaseIndex* mPitchingSplits[NUM_STAT_SPLITS];  // 0x028 the two below, by batting hand
+    DatabaseExtendedByteRowIndex mBatting;             // 0x030
+    cDatabaseIndex* mBattingSplits[NUM_STAT_SPLITS];   // 0x058 the two below, by pitching hand
+    DatabaseExtendedPackedRowIndex mFielding;          // 0x060
+    DatabaseAuxiliaryGroupRowIndex mPitchingSplit1;    // 0x088
+    DatabaseAuxiliaryGroupRowIndex mPitchingSplit0;    // 0x0B0
+    DatabaseExtendedRow12Index mBattingSplit1;         // 0x0D8
+    DatabaseExtendedRow12Index mBattingSplit0;         // 0x100
+};
+
+// A pitcher's outing, in the order the club's pitchers entered.
+struct cInGamePitcherLine {
+    void Reset()
+    {
+        mPlayerID = 0;
+        mFirstInning = 0;
+        mLastInning = 0;
+        mLead = 0;
+        mRunnersOnBase = 0;
+    }
+
+    int mPlayerID;                 // 0x0
+    unsigned char mFirstInning;    // 0x4 inning he entered in
+    unsigned char mLastInning;     // 0x5 inning he left in
+    unsigned char mLead;           // 0x6 his club's lead when he left
+    unsigned char mRunnersOnBase;  // 0x7 runners on base when he entered
+};
+
+// A player's first time at bat, in the order the club's players came up. In progress: one member is
+// unknown.
+struct cInGameBatterLine {
+    void Reset()
+    {
+        mPlayerID = 0;
+        mUnk4 = 0;
+        mPosition = -1;
+    }
+
+    int mPlayerID;  // 0x0
+    int mUnk4;      // 0x4 unknown use: 0 when he first comes up
+    int mPosition;  // 0x8 the position he played then
+};
+
+// Who bats when and who plays where. In progress: one member is unknown.
+struct cInGameLineup {
+    cInGameLineup();
+    void Reset();
+    cInGameLineup& operator=(const cInGameLineup& other);
+
+    int mType;                                       // 0x00 which of the club's saved lineups this
+                                                     //      is: 0 and 2 have a designated hitter,
+                                                     //      1 and 3 do not, 4 is none of them
+    cPickListBase<unsigned char> mOrder;                 // 0x04 roster indexes in batting order
+    unsigned char mPositions[NUM_LINEUP_POSITIONS];  // 0x18 roster index at each position
+    int mUnk24;                                      // 0x24 unknown use: 1 when a practice sets up
+                                                     //      a pitcher or a batting order, 2 for a
+                                                     //      hitter
+    unsigned char mOrderItems[NUM_LINEUP_SPOTS];     // 0x28 the batting order's entries
+};
+
+inline cInGameLineup::cInGameLineup() : mOrder(mOrderItems, NUM_LINEUP_SPOTS)
+{
+    Reset();
+}
+
+inline cInGameLineup& cInGameLineup::operator=(const cInGameLineup& other)
+{
+    mType = other.mType;
+    unsigned int count = other.mOrder.GetCount();
+    mOrder.Clear();
+    unsigned int i;
+    for (i = 0; i < count; ++i)
+        mOrder.Append(other.mOrder[i]);
+    for (i = 0; i < NUM_LINEUP_POSITIONS; ++i)
+        mPositions[i] = other.mPositions[i];
+    return *this;
+}
+
+inline void cInGameLineup::Reset()
+{
+    mType = 4;
+    mOrder.Clear();
+    for (int i = 0; i < NUM_LINEUP_POSITIONS; ++i)
+        mPositions[i] = NO_ROSTER_INDEX;
+    mUnk24 = 0;
+}
+
+// The two pitchers warming up.
+struct cInGameBullpen {
+    cInGameBullpen();
+    void Reset();
+
+    cPickListBase<unsigned char> mPitchers;  // 0x00 roster indexes
+    unsigned char mItems[2];             // 0x14 the list's entries
+};
+
+inline cInGameBullpen::cInGameBullpen() : mPitchers(mItems, 2)
+{
+    Reset();
+}
+
+inline void cInGameBullpen::Reset()
+{
+    mPitchers.Clear();
+    for (int i = 0; i < 2; ++i)
+        mItems[i] = 0;
+}
+
+// The club's pitchers by role, as roster indexes.
+struct cInGamePitchingStaff {
+    cInGamePitchingStaff()
+        : mStarters(mStarterItems, 5),
+          mLongRelievers(mLongRelieverItems, 3),
+          mMiddleRelievers(mMiddleRelieverItems, 4),
+          mSetupMen(mSetupItems, 2),
+          mClosers(mCloserItems, 1)
+    {
+    }
+
+    cPickListBase<unsigned char> mStarters;         // 0x00 the rotation; the pick starts next
+    cPickListBase<unsigned char> mLongRelievers;    // 0x14
+    cPickListBase<unsigned char> mMiddleRelievers;  // 0x28
+    cPickListBase<unsigned char> mSetupMen;         // 0x3C
+    cPickListBase<unsigned char> mClosers;          // 0x50
+    unsigned char mStarterItems[5];             // 0x64 the lists' entries, to the end
+    unsigned char mLongRelieverItems[3];        // 0x69
+    unsigned char mMiddleRelieverItems[4];      // 0x6C
+    unsigned char mSetupItems[2];               // 0x70
+    unsigned char mCloserItems[1];              // 0x72
+};
+
+// The club as it stood before the first pitch, so the game can be started over.
+struct cInGameSnapshot {
+    cInGameLineup mLineup;         // 0x00
+    DatabaseRecordBuffer mRecord;  // 0x34
+};
+
+// Every player on the club with his statistics and ratings.
+struct cInGamePlayers {
+    cInGamePlayers();
+
+    cInGameRosterEntry mEntries[MAX_ROSTER_PLAYERS];     // 0x000
+    cInGameStatSet mStats[NUM_STAT_SETS];                // 0x514
+    DatabaseAuxiliaryMainRowIndex mPitcherRatings;       // 0x88C columns: PitcherRating
+    DatabaseExtendedMainRowIndex mPlayerRatings;         // 0x8B4 columns: PlayerRating
+    cDatabaseIndex* mHandRatings[NUM_STAT_SPLITS];       // 0x8DC the two below: ratings that
+                                                         //       depend on the opponent's hand
+    DatabaseExtendedSideRowIndex mHandRating1;           // 0x8E4
+    DatabaseExtendedSideRowIndex mHandRating0;           // 0x90C
+    DatabaseAuxiliaryTailRow16Index mCareerBatting;      // 0x934
+    DatabaseAuxiliaryTailRowIndex mCareerPitching;       // 0x95C
+};
+
+inline cInGamePlayers::cInGamePlayers()
+    : mPitcherRatings("", 0, MAX_ROSTER_PLAYERS),
+      mPlayerRatings("", 0, MAX_ROSTER_PLAYERS),
+      mHandRating1("", 0, MAX_ROSTER_PLAYERS),
+      mHandRating0("", 0, MAX_ROSTER_PLAYERS),
+      mCareerBatting("IG Career DB", 0, MAX_ROSTER_PLAYERS),
+      mCareerPitching("IG Career DB", 0, MAX_ROSTER_PLAYERS)
+{
+    mHandRatings[1] = &mHandRating1;
+    mHandRatings[0] = &mHandRating0;
+}
+
+inline cInGameStatSet::cInGameStatSet()
+    : mPitching("IG Stat DB", 0, MAX_ROSTER_PLAYERS),
+      mBatting("IG Stat DB", 0, MAX_ROSTER_PLAYERS),
+      mFielding("IG Stat DB", 0, MAX_ROSTER_PLAYERS),
+      mPitchingSplit1("IG Stat DB", 0, MAX_ROSTER_PLAYERS),
+      mPitchingSplit0("IG Stat DB", 0, MAX_ROSTER_PLAYERS),
+      mBattingSplit1("IG Stat DB", 0, MAX_ROSTER_PLAYERS),
+      mBattingSplit0("IG Stat DB", 0, MAX_ROSTER_PLAYERS)
+{
+    mPitchingSplits[1] = &mPitchingSplit1;
+    mPitchingSplits[0] = &mPitchingSplit0;
+    mBattingSplits[1] = &mBattingSplit1;
+    mBattingSplits[0] = &mBattingSplit0;
+}
+
+// In progress: the members named mUnk are unknown.
+class cInGameTeam {
+public:
+    cInGameTeam();
+
+    void Reset();
+    void Setup(const cTeamSetup* setup, int ratingsOnly, int keep, float boost);
+    void SetupLineup(unsigned int teamID, unsigned int lineupType);
+    void SetupPitcher(unsigned int teamID, int playerID);
+    void SetupHitter(unsigned int teamID, int playerID, int withCatcher);
+    void SaveSnapshot();
+    void RestoreSnapshot();
+    void ResetGameData();
+    void StartGame(int mode, unsigned int gameMode);
+
+    // The roster. An index is a place in mPlayers; NO_ROSTER_INDEX stands for nobody.
+    unsigned char FindRosterIndex(int playerID, int useFirst);
+    int GetPlayerStatus(unsigned int rosterIndex);
+    void SetPlayerStatus(unsigned int rosterIndex, int status);
+    int IsPitcher(unsigned char rosterIndex);
+    int IsPlayerPitcher(int playerID);
+    int GetPrimaryPosition(unsigned char rosterIndex)
+    {
+        return mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, rosterIndex);
+    }
+    int GetSecondaryPosition(unsigned char rosterIndex)
+    {
+        return mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, rosterIndex);
+    }
+
+    // A number from the manager's row.
+    int GetManagerInt(int field) { return mManager.DatabaseWideRowIndex::ReadInt(field, 0); }
+
+    // The lineup.
+    void SetPitcher(int playerID);
+    void SwapLineupSpots(unsigned int first, unsigned int second);
+    unsigned char FindLineupSpot(int rosterIndex);
+    unsigned char GetUpcomingBatter(int offset);
+    int GetBatter(unsigned char spot);
+    int GetPlayerAtPosition(PlayerPosition position);
+    PlayerPosition FindPositionByRosterIndex(int rosterIndex);
+    PlayerPosition FindPositionByPlayer(int playerID);
+    int GetLineupProblem(int designatedHitter, int* playerID);
+    int UsesDesignatedHitter();
+    void AssignPosition(unsigned char rosterIndex, int position);
+    void Substitute(unsigned char rosterIndex, int position);
+    void ChangePitcher(int playerID, int runs, int opponentRuns, int inning, int runnersOnBase);
+
+    // The runs the club has scored, in one inning and over all of them.
+    int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
+    int GetRuns() const
+    {
+        int runs = 0;
+        for (int inning = 0; inning < 128; ++inning)
+            runs += GetInningRuns(inning);
+        return runs;
+    }
+
+    // The pitching staff.
+    int IsStarter(int playerID);
+    int IsLongReliever(int playerID);
+    int IsMiddleReliever(int playerID);
+    int IsSetupMan(int playerID);
+    int IsCloser(int playerID);
+    int HasBenchAndBullpen();
+    int HasBenchPlayer();
+    int HasReliever();
+    int HasBullpenReliever();
+    void AddBullpenPlayer(int playerID);
+    void AddBullpenPitcher(unsigned char rosterIndex);
+    int GetBullpenPlayer(int index);
+    float GetPitcherEnergy();
+
+    // Statistics. A field is one of the enumerators above, a row is a roster index, a set is a
+    // StatSet, and a split is 0, 1 or ALL_STAT_SPLITS. The season forms add this game to the season
+    // and the career forms add it to the career.
+    void SetBattingStat(int field, unsigned int row, int value, int set);
+    void SetPitchingStat(int field, unsigned int row, int value, int set);
+    void SetPitchingSplitStat(int field, unsigned int row, int split, int value, int set);
+    void AddPitcherOut(unsigned int row);
+    int GetBattingStat(int field, unsigned int row, int set);
+    int GetPitchingStat(int field, unsigned int row, int set);
+    float GetPitchingAverage(int field, unsigned int row, int set);
+    int GetFieldingStat(int field, unsigned int row, int set);
+    int GetPitchingSplitStat(int field, unsigned int row, int split, int set);
+    float GetPitchingSplitAverage(int field, unsigned int row, int split, int set);
+    int GetBattingSplitStat(int field, unsigned int row, int split, int set);
+    float GetBattingSplitAverage(int field, unsigned int row, int split, int set);
+    int GetSeasonBattingStat(int field, unsigned int row);
+    int GetSeasonPitchingStat(int field, unsigned int row);
+    float GetSeasonPitchingAverage(int field, unsigned int row);
+    int GetSeasonFieldingStat(int field, unsigned int row);
+    int GetSeasonPitchingSplitStat(int field, unsigned int row, int split);
+    float GetSeasonPitchingSplitAverage(int field, unsigned int row, int split);
+    int GetSeasonBattingSplitStat(int field, unsigned int row, int split);
+    float GetSeasonBattingSplitAverage(int field, unsigned int row, int split);
+    int GetCareerBattingStat(int field, unsigned int row);
+    float GetCareerBattingAverage(int field, unsigned int row);
+    int GetCareerPitchingStat(int field, unsigned int row);
+    float GetCareerPitchingAverage(int field, unsigned int row);
+    int GetHandRating(int field, unsigned int row, int split);
+
+private:
+    void AddToLineup(int playerID);
+    int IsInList(const cPickListBase<unsigned char>& list, int playerID);
+    int HasAvailablePitcher(const cPickListBase<unsigned char>& pitchers);
+    void AddPitcherUsed(int playerID, unsigned char inning, unsigned char runnersOnBase)
+    {
+        mPitchersUsed[mPitchersUsedCount].Reset();
+        mPitchersUsed[mPitchersUsedCount].mPlayerID = playerID;
+        mPitchersUsed[mPitchersUsedCount].mFirstInning = inning;
+        mPitchersUsed[mPitchersUsedCount].mRunnersOnBase = runnersOnBase;
+        ++mPitchersUsedCount;
+    }
+
+    // The steps of Setup.
+    void LoadRoster();
+    void LoadPlayers(int ratingsOnly);
+    void LoadPitchingStaff();
+    void LoadLineup(int type);
+    void RestPlayers(int mode, int days);
+    void RestTiredPlayers(int days);
+    void GetRestChances(int* chances, int days);
+    PlayerPosition FindHighestChance(const int* chances);
+    void RestPlayer(PlayerPosition position, int* chances, cPickListBase<unsigned char>& rested);
+    void RestPlayersByDurability(int days);
+    void RestTiredStarter();
+    int FindReplacement(PlayerPosition position, cPickListBase<unsigned char>& rested,
+                        int allowAny);
+    void GetDepthChart(PlayerPosition position, cPickListBase<unsigned char>& players);
+    void StartReliever();
+    void ApplyRatingBoost(float boost);
+    void ApplyOutOfPositionPenalties();
+
+    // The club's place in its division and its players' places among the league's leaders.
+    void LoadStandings();
+    void LoadLeagueRanks();
+    void LoadLevelRanks(int level, const int* teams, int teamCount);
+    void GetLeaders(cPickListBase<int>& list, int* leaders, int count);
+    void SetBattingRank(int count, const int* leaders, unsigned char rosterIndex, int field,
+                        int level);
+    void SetPitchingRank(int count, const int* leaders, unsigned char rosterIndex, int field,
+                         int level);
+
+public:
+    cInGamePitchingStaff mStaff;                          // 0x000
+    cInGameBullpen mBullpen;                              // 0x074
+    DatabaseLookupMainRowIndex mTeamInfo;                 // 0x08C the club's own row
+    DatabaseLookupByteRowIndex mTeamRecord;               // 0x0B4 the club's wins and losses
+    DatabaseWideRowIndex mManager;                        // 0x0DC the manager's row
+    float mUnk104;                                        // 0x104 unknown use: 1.0 for a new game
+    int mUnk108;                                          // 0x108 requests the bench placement flag
+    int mUnk10C;                                          // 0x10C cleared by the umpire at the
+                                                          //       start of the pitch sequence
+    int mUnk110;                                          // 0x110 unknown use: 0 for a new game
+    int mUnk114;                                          // 0x114 unknown use: 0 for a new game
+    cTeamAttributeModifier mAttributeModifier;            // 0x118 changes to ratings in this game
+    cInGameLineup mLineup;                                // 0x164
+    DatabaseRecordBuffer mRecord;                         // 0x198 the club's key and line score
+    unsigned char mInjuriesLeft;                          // 0x234 players the game may still injure
+    unsigned char mPitchersUsedCount;                     // 0x235
+    unsigned char mBattersUsedCount;                      // 0x236
+    cInGamePitcherLine mPitchersUsed[MAX_PITCHERS_USED];  // 0x238
+    cInGameBatterLine mBattersUsed[MAX_ROSTER_PLAYERS];   // 0x2B8
+    unsigned char mRosterCount;                           // 0x3E4
+    cInGamePlayers mPlayers;                              // 0x3E8
+    int mPracticePitcherID;                               // 0xD6C the pitcher of a practice
+    int mUnkD70;                                          // 0xD70 unknown use: cleared by Reset
+    int mUnkD74;                                          // 0xD74 unknown use: cleared by Reset
+    cInGameSnapshot mSnapshot;                            // 0xD78
+    unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot
+};
+
+// One club's line in the standings. In progress: the rest of the line is unknown.
+struct cStanding {
+    int mTeamID;    // 0x00
+    int mUnk04[8];  // 0x04 unknown
+};
+
+// A division's clubs, first place first.
+struct cStandingList {
+    const cStanding& operator[](int index) const { return mItems[index]; }
+
+    cStanding* mItems;  // 0x0
+    int mCount;         // 0x4
+};
+
+extern "C" {
+const cStandingList& fn_8057CFA8(int division, int);
+
+// The game's own random numbers, from 0 to 1.
+float fn_8056FFB0();
+
+// The set of teams that make up a level of play.
+unsigned int fn_80539A84(int level);
+// Whether the player has enough plate appearances to rank by average.
+int fn_80538DD8(int playerID, int level);
+}
+
+// The chance in percent that a player sits out, by his freshness in tens and the club's rest days
+// in pairs.
+extern int lbl_80619780[10][5];
+
+// Limits a ranking to the players it accepts; without one every player counts.
+typedef int (*PlayerFilter)(int playerID, int level);
+
+// Each sorts the leading players of the teams into list by one statistic, highest first. values is
+// work space with room for every player.
+inline void SortByBattingSplit(cDatabaseTableManager* database, cPickList<int>& list, float* values,
+                               const int* teams, int teamCount, int field, int level,
+                               PlayerFilter filter)
+{
+    list.Clear();
+    int count = 0;
+    for (int team = 0; team < teamCount; ++team) {
+        int players = database->GetIndexedRowWordCount(teams[team]);
+        for (int i = 0; i < players; ++i) {
+            int playerID = fn_8007F24C(database, teams[team], i);
+            if (!filter || filter(playerID, level)) {
+                list.Append(playerID);
+                values[count++] = fn_800739E0(database, field, playerID, level, ALL_STAT_SPLITS);
+            }
+        }
+    }
+    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+}
+
+inline void SortByBattingAverage(cDatabaseTableManager* database, cPickList<int>& list,
+                                 float* values, const int* teams, int teamCount, int field,
+                                 int level, PlayerFilter filter)
+{
+    list.Clear();
+    int count = 0;
+    for (int team = 0; team < teamCount; ++team) {
+        int players = database->GetIndexedRowWordCount(teams[team]);
+        for (int i = 0; i < players; ++i) {
+            int playerID = fn_8007F24C(database, teams[team], i);
+            if (!filter || filter(playerID, level)) {
+                list.Append(playerID);
+                values[count++] = fn_80073C10(database, field, playerID, level, ALL_STAT_SPLITS);
+            }
+        }
+    }
+    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+}
+
+inline void SortByBattingTotal(cDatabaseTableManager* database, cPickList<int>& list, float* values,
+                               const int* teams, int teamCount, int field, int level,
+                               PlayerFilter filter)
+{
+    list.Clear();
+    int count = 0;
+    for (int team = 0; team < teamCount; ++team) {
+        int players = database->GetIndexedRowWordCount(teams[team]);
+        for (int i = 0; i < players; ++i) {
+            int playerID = fn_8007F24C(database, teams[team], i);
+            if (!filter || filter(playerID, level)) {
+                list.Append(playerID);
+                values[count++] = fn_80073710(database, field, playerID, level);
+            }
+        }
+    }
+    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+}
+
+inline void SortByPitchingTotal(cDatabaseTableManager* database, cPickList<int>& list,
+                                float* values, const int* teams, int teamCount, int field,
+                                int level, PlayerFilter filter)
+{
+    list.Clear();
+    int count = 0;
+    for (int team = 0; team < teamCount; ++team) {
+        int players = database->GetIndexedRowWordCount(teams[team]);
+        for (int i = 0; i < players; ++i) {
+            int playerID = fn_8007F24C(database, teams[team], i);
+            if (!filter || filter(playerID, level)) {
+                list.Append(playerID);
+                values[count++] = fn_80074754(database, field, playerID, level);
+            }
+        }
+    }
+    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+}
+
+inline void SortByPitchingSplit(cDatabaseTableManager* database, cPickList<int>& list,
+                                float* values, const int* teams, int teamCount, int field,
+                                int level, PlayerFilter filter)
+{
+    list.Clear();
+    int count = 0;
+    for (int team = 0; team < teamCount; ++team) {
+        int players = database->GetIndexedRowWordCount(teams[team]);
+        for (int i = 0; i < players; ++i) {
+            int playerID = fn_8007F24C(database, teams[team], i);
+            if (!filter || filter(playerID, level)) {
+                list.Append(playerID);
+                values[count++] = fn_80075094(database, field, playerID, level, ALL_STAT_SPLITS);
+            }
+        }
+    }
+    fn_80536ADC(&list, values, 1, NUM_LEADERS);
+}
+
+#endif

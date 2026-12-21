@@ -23,9 +23,6 @@ bool fn_801B350C(cSubstitutionMgr* manager, cPlayer* candidate, cPlayer* player,
 int fn_801B13D0(cOffSubstitutionMgr* manager, cPlayer* player, cPlayer* replacement, int reason);
 int fn_801B5FC4(cSubstitutionMgr* manager, int side);
 int fn_8006BE18(cSceneUnk6F8* setup);
-int fn_80076644(int position, int primaryPosition, int secondaryPosition);
-int fn_80097450(cSceneTeam* team, int rosterId);
-int fn_800974B8(cSceneTeam* team, int rosterId);
 void fn_801B185C(cOffSubstitutionMgr* manager);
 void fn_801B1FE8(cOffSubstitutionMgr* manager);
 void fn_801AE180(cDefSubstitutionMgr* manager, cPlayer* pitcher, int position);
@@ -72,8 +69,8 @@ void cSubstitutionMgr::ResetLineupChanges() {
 // Clears each team's pending changes over its active batting order.
 void cSubstitutionMgr::ClearLineupChanges() {
     for (int side = 0; side < 2; ++side) {
-        cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
-        for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot)
+        cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+        for (unsigned int slot = 0; slot < team.mLineup.mOrder.mCount; ++slot)
             mLineupChanges[side][slot] = 0;
     }
 }
@@ -115,8 +112,8 @@ void cSubstitutionMgr::SetPendingLineupPlayer(int side, int slot, cPlayer* playe
 int cSubstitutionMgr::FindPendingLineupSlot(cPlayer* player) {
     if (player) {
         int side = player->mInt708;
-        cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
-        for (unsigned int slot = 0; slot < team.mBattingOrder.mCount; ++slot) {
+        cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+        for (unsigned int slot = 0; slot < team.mLineup.mOrder.mCount; ++slot) {
             if (GetPendingLineupPlayer(side, slot) == player)
                 return slot;
         }
@@ -131,18 +128,18 @@ bool cSubstitutionMgr::HasPitcherFlag(cPlayer* player) {
     return player->mIsPitching;
 }
 
-// Finds the player in the indexed team list at +0x50.
+// Whether the player is his club's closer.
 int cSubstitutionMgr::IsInTeamRosterList50(cPlayer* player) {
     if (!player)
         return 0;
-    return fn_800974B8(&mScene->mUnk6F8->mRoster->mTeams[player->mInt708], player->mInt704);
+    return mScene->mUnk6F8->mRoster->mTeams[player->mInt708].IsCloser(player->mInt704);
 }
 
-// Finds the player in the indexed team list at +0x3C.
+// Whether the player sets up his club's closer.
 int cSubstitutionMgr::IsInTeamRosterList3C(cPlayer* player) {
     if (!player)
         return 0;
-    return fn_80097450(&mScene->mUnk6F8->mRoster->mTeams[player->mInt708], player->mInt704);
+    return mScene->mUnk6F8->mRoster->mTeams[player->mInt708].IsSetupMan(player->mInt704);
 }
 
 // Accepts the requested position if either recorded player position qualifies.
@@ -238,10 +235,11 @@ void cOffSubstitutionMgr::Restart() {
 // Runs the offensive check when the batting order advances to a new position.
 void cOffSubstitutionMgr::CheckBattingOrderChange() {
     int side = 0;
-    cSceneRoster* roster = mScene->mUnk6F8->mRoster;
+    cInGameState* roster = mScene->mUnk6F8->mRoster;
     if (roster->mState.mBattingSide)
         side = 1;
-    int position = (unsigned char)roster->mTeams[side].mBattingOrder.mPosition;
+    cInGameTeam& team = roster->mTeams[side];
+    int position = (unsigned char)team.mLineup.mOrder.GetPosition();
     if (GetLineupPosition(side) != position) {
         SetLineupPosition(side, position);
         if (CanCheckOffensiveSubstitutions() == 1)
@@ -360,8 +358,8 @@ cPlayer* cSubstitutionMgr::ChooseOtherPlayer(cPlayer* recommended, cPlayer* firs
 
 // Counts the scheduled innings after the current one for substitution decisions.
 int cSubstitutionMgr::GetScheduledInningsRemaining() {
-    const SceneGameOptions* options = mScene->mUnk6F8->mGameOptions;
-    const cSceneRoster* roster = mScene->mUnk6F8->mRoster;
+    const cGameSettings* options = mScene->mUnk6F8->mGameOptions;
+    const cInGameState* roster = mScene->mUnk6F8->mRoster;
     int lastInning = options->mInningLimit - 1;
     return lastInning - roster->mState.mInning;
 }

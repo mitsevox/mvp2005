@@ -48,14 +48,7 @@ public:
     virtual void OverlaySlot23(int message);
 };
 
-// The game being played. In progress: only its setup data is declared.
-struct cGameSession {
-    int mUnk0;
-    cSceneUnk6F8* mSetup;
-};
-
 extern cOverlayManager* lbl_80619D10;
-extern cGameSession* lbl_806192E0;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
@@ -63,8 +56,6 @@ class cSpeechManager;
 
 extern "C" cSpeechManager* fn_80030938();
 extern "C" void fn_80031088(cSpeechManager* speech);
-extern "C" int fn_80097190(cSceneTeam* team, int relativeIndex);
-extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
 extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
@@ -693,7 +684,7 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
     }
     mScriptHash = scriptHash;
     if (IsDevelopmentSwitchOn("demo_mode_button_through_scripts") ||
-        lbl_806192E0->mSetup->mGameOptions->mAutoSkipScripts == 1)
+        lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1)
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
 
@@ -895,8 +886,8 @@ cPlayer* cScriptCommandContext::FindActor(int selector)
         actor = GetScenePlayer(9);
         break;
     case SCRIPTACTOR_OFFENSE_ONDECKBATTER: {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
-        actor = fn_801A4A94(scene, fn_80097300(team, fn_80097190(team, 1)));
+        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
+        actor = fn_801A4A94(scene, team->GetBatter(team->GetUpcomingBatter(1)));
         break;
     }
     case SCRIPTACTOR_OFFENSE_RUNNERONFIRST:
