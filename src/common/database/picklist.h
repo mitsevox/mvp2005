@@ -70,6 +70,7 @@ template <class T, int N>
 class cPickListOf : public cPickList<T> {
 public:
     cPickListOf() : cPickList<T>(mStorage, N) {}
+    virtual ~cPickListOf() {}
 
 protected:
     T mStorage[N]; // 0x18
