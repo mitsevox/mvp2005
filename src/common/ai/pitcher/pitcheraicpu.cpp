@@ -11,7 +11,7 @@
 const char* cPitcherTunables::sClassName = "cPitcherTunables";
 
 // The hash of "pitcher", the name of the record Get finds; computed as the game starts.
-unsigned int gPitcherTunablesName = HashString("pitcher", 0);
+static const unsigned int gPitcherTunablesName = HashString("pitcher", 0);
 
 cPitcherTunables::cPitcherTunables() : cTunables(0x1011A855) {}
 

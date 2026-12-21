@@ -11,32 +11,59 @@
 #include <cmath>
 #include <stdlib.h>
 
+// Passes a decision to run from the batter on to every AI.
 extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
+// Moves a player straight to a point and a heading.
 extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float* heading);
-extern const COORD3 lbl_805D7DCC;
-extern int lbl_8061EDCC;
-extern "C" int fn_8033E420(void*);
+// Whether the state of the scene's object at +0x560 is 1 to 3, 7 to 13 or 17.
+extern "C" int fn_8033E420(void* object);
+// How many pitches a side has thrown.
 extern "C" int fn_80088234(cSceneUnkUnkC* log, int side);
+// Scores a pitch against the pitches a side has thrown.
 extern "C" float fn_8008942C(cPitchHistory* history, int side, int pitch, float*, float*, float score);
+// Reads how long an action's animation takes. Returns whether it is known.
 extern "C" int fn_8028B068(cMovementRequest* goal, float* time);
-extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
-extern float lbl_8062080C;
+// The difficulty a player plays at, 0 to 3.
 extern "C" int fn_802536D0(cPlayer* player);
-extern "C" void fn_80252DF4(cPlayerPitcher* pitcher, float);
-extern "C" float fn_80087ABC(SceneGameOptions* options, int selector, int profile);
-float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
-extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
-extern "C" void InstallOwnedAction(cPlayerAction* action);
-
-enum { PLAYEREVENT_PITCH_SELECTED = 0x59, PLAYEREVENT_PITCH_INITIATED = 0x5A };
+// Sets a pitcher's stamina to a fraction of the rated one.
+extern "C" void fn_80252DF4(cPlayerPitcher* pitcher, float fraction);
+// Draws a pitcher's stamina for the game.
 extern "C" void fn_80252A94(cPlayerPitcher* pitcher, bool update);
+// One of a side's game options as a value from 0 to 1.
+extern "C" float fn_80087ABC(SceneGameOptions* options, int selector, int side);
 // The roster ID of a bullpen pitcher.
 extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
-extern "C" void fn_801A6C1C(cScene* scene, cSceneTeam* team, int side, int, int, int);
+// Tells the scene which three pitchers of a side are in use.
+extern "C" void fn_801A6C1C(cScene* scene, cSceneTeam* team, int side, int pitcher, int first, int second);
+// The movement request an action carries.
+extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
+extern "C" void InstallOwnedAction(cPlayerAction* action);
+extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
+float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
+
+// Set while the game is paused.
+extern int lbl_8061EDCC;
+// Scales every pitch's speed.
+extern float lbl_8062080C;
+
+// EA's names for the two events raised here.
+enum {
+    PLAYEREVENT_PITCH_SELECTED = 0x59,
+    PLAYEREVENT_PITCH_INITIATED = 0x5A
+};
 
 // The stock pitches used when the mode does not read the pitcher's own.
-static cPitcherAIUnk38::PitchEntry gDefaultPitches[3];
-static cPitcherAIUnk38::PitchEntry gDefaultPitchesMirrored[3];
+static cPitcherAIUnk38::PitchEntry gDefaultPitches[3] = {
+    cPitcherAIUnk38::PitchEntry(15, 0.5f, 1.0f, 98.0f, 0.0f, 0.0f),
+    cPitcherAIUnk38::PitchEntry(1, 0.5f, 1.0f, 76.0f, 0.0f, 0.0f),
+    cPitcherAIUnk38::PitchEntry(2, 0.5f, 1.0f, 84.0f, 140.0f, 0.0f),
+};
+static cPitcherAIUnk38::PitchEntry gDefaultPitchesMirrored[3] = {
+    cPitcherAIUnk38::PitchEntry(15, 0.5f, 1.0f, 98.0f, 0.0f, 0.0f),
+    cPitcherAIUnk38::PitchEntry(1, 0.5f, 1.0f, 76.0f, 0.0f, 0.0f),
+    cPitcherAIUnk38::PitchEntry(2, 0.5f, 1.0f, 84.0f, 220.0f, 0.0f),
+};
+static COORD3 gUnk8068CA80 = gZeroCoord3;
 
 // Made by the AI manager for the scene: builds the pitcher's state, then resets.
 cPitcherAI::cPitcherAI(cAIManager* manager, cScene* scene)
@@ -118,14 +145,14 @@ float cPitcherAI::GetCountdownSeconds()
 }
 
 // The speed of a side's average pitch in miles per hour, after the difficulty's speed scaling.
-float cPitcherAI::GetFastballSpeed(int side)
+float cPitcherAI::GetAveragePitchSpeed(int side)
 {
     int difficulty = 1;
     cPlayer* pitcher = GetScene()->GetLineupPlayer(side, 0);
     float speed = 80.0f;
     if (pitcher) {
         difficulty = fn_802536D0(pitcher);
-        speed = mState->mUnk38.GetAverageUnkC(side) * 20.152f;
+        speed = mState->mUnk38.GetAverageSpeed(side) * 20.152f;
     }
     float factor = GetPitchSpeedFactor(speed, difficulty, GetScene(), side);
     if (GetScene()->mMode == 3 && speed < 50.0f)
@@ -673,16 +700,16 @@ void cPitcherAIUnk38::AppendPitchAndRefreshScores(int side, PitchEntry entry)
     mTables[side].AppendPitch(&added);
     mTables[side].mSelectionScoreSum += entry.GetSelectionScore();
 
-    mTables[side].mAverageUnkC = 0.0f;
+    mTables[side].mAverageSpeed = 0.0f;
     mTables[side].mAverageSelectionScore = 0.0f;
     for (int index = 0; index < mTables[side].mPitchCount; ++index) {
-        mTables[side].mAverageUnkC += mTables[side].mEntries[index].mUnkC;
+        mTables[side].mAverageSpeed += mTables[side].mEntries[index].mSpeed;
         mTables[side].mAverageSelectionScore += mTables[side].mEntries[index].GetSelectionScore();
     }
-    mTables[side].mAverageUnkC /= mTables[side].mPitchCount;
+    mTables[side].mAverageSpeed /= mTables[side].mPitchCount;
     mTables[side].mAverageSelectionScore /= mTables[side].mPitchCount;
-    if (mTables[side].mAverageUnkC < 50.0f)
-        mTables[side].mAverageUnkC = 50.0f;
+    if (mTables[side].mAverageSpeed < 50.0f)
+        mTables[side].mAverageSpeed = 50.0f;
     if (mTables[side].mAverageSelectionScore < 0.0f)
         mTables[side].mAverageSelectionScore = 0.0f;
 }
@@ -706,7 +733,7 @@ void cPitcherAIState::BuildDefaultPitchRepertoire(cPlayer* pitcher)
     int side = pitcher->mInt708;
     cPitcherAIUnk38::PitchEntry entry;
     const float rating = 0.01f;
-    entry.mUnkC = 82.0f;
+    entry.mSpeed = 82.0f;
     entry.mEventWord = 0;
     entry.mPitch = 15;
     entry.mUnk8 = rating;
@@ -718,7 +745,7 @@ void cPitcherAIState::BuildDefaultPitchRepertoire(cPlayer* pitcher)
     mUnk38.AppendPitchAndRefreshScores(side, entry);
 
     entry.mEventWord = 1;
-    entry.mUnkC = 75.0f;
+    entry.mSpeed = 75.0f;
     entry.mPitch = 1;
     mUnk38.AppendPitchAndRefreshScores(side, entry);
 }
@@ -743,8 +770,8 @@ void cPitcherAIState::ChooseUnusedPitch(int side, int* pitch, float* speed, floa
     *pitch = 0;
     *speed = medium;
     const int pitches[14] = {1, 8, 2, 6, 9, 11, 5, 7, 10, 14, 3, 4, 12, 13};
-    const float speeds[14] = {75.0f, 90.0f, 75.0f, 84.0f, 90.0f, 84.0f, 84.0f,
-                              84.0f, 75.0f, 84.0f, 75.0f, 75.0f, 75.0f, 75.0f};
+    const float speeds[14] = {slow,   fast, slow,   medium, fast, medium, medium,
+                              medium, slow, medium, slow,   slow, slow,   slow};
     const float angles[14] = {0.0f,   270.0f, 150.0f, 105.0f, 120.0f, 150.0f, 180.0f,
                               180.0f, 180.0f, 140.0f, 0.0f,   240.0f, 210.0f, 200.0f};
     for (int choice = 0; choice < 14; ++choice) {
@@ -778,7 +805,7 @@ void cPitcherAIState::FillRepertoire(int side, cPlayer* pitcher)
         int pitch;
         ChooseUnusedPitch(side, &pitch, &speed, &angle);
         entry.mPitch = pitch;
-        entry.mUnkC = speed;
+        entry.mSpeed = speed;
         if (pitcher && pitcher->Unk80256A90()) {
             float offset = abs(angle - 180.0f);
             if (angle >= 180.0f)
@@ -831,7 +858,7 @@ cPlayerAction* cPitcherAIState::CreateWindupActions()
 
     cPlayerAction* action = first->mNext;
     cGoalMovement& movement = *(cGoalMovement*)action->mMovement;
-    StartMovementGoal(action)->SetDestination(lbl_805D7DCC)->SetDirection(direction);
+    StartMovementGoal(action)->SetDestination(kMoundPosition)->SetDirection(direction);
     fn_8027C67C(action)->mUnk38 = 1;
     movement.mUnk38 = 1;
     fn_8027C67C(action)->mUnk34 = 1;
@@ -863,7 +890,7 @@ bool cPitcherAIState::Unk80232084()
 }
 
 // Hands the ball the chosen pitch, starts the windup and announces that the pitch has begun.
-void cPitcherAIState::Unk802321BC()
+void cPitcherAIState::InitiatePitch()
 {
     if (mUnkC == 0)
         PrepareCPUPitch();
@@ -949,7 +976,7 @@ void cPitcherAIState::PrepareDelivery()
         if (mScene->mMode == 8) {
             COORD3 direction = GetPitchDirection();
             heading = atan2f(direction.x, direction.z);
-            fn_80299B98(pitcher, &lbl_805D7DCC, &heading);
+            fn_80299B98(pitcher, &kMoundPosition, &heading);
         }
         cPlayerAction* action = pitcher->TakePooledActions(1);
         cActionGoalUnk2* goal = fn_80287DB8(StartKeyedGoal(action), 8);
@@ -1022,7 +1049,7 @@ int cPitcherAIState::UpdateMeterAim()
 // Supplies the scene's saved direction for the pitching animation.
 COORD3 cPitcherAIState::GetPitchDirection()
 {
-    COORD3 direction = gPitchDirection;
+    COORD3 direction = kMoundToHome;
     return direction;
 }
 
@@ -1185,7 +1212,7 @@ void cPitcherAI::Update()
 void cPitcherAI::ResetPitchList()
 {
     mState->SetUnk8(0);
-    Unk80235FB4();
+    RefreshPitchList();
 }
 
 // Pauses the on-field pitcher's poses in scene mode 2.
@@ -1200,9 +1227,9 @@ void cPitcherAI::DisablePitcherModelPoseInMode2()
 
 // Offers the pitcher's pitches again, puts the ball back in their hand and, in mode 3, sets
 // their stamina for the difficulty.
-void cPitcherAI::Unk8023538C()
+void cPitcherAI::OnSetupPlay()
 {
-    Unk80235FB4();
+    RefreshPitchList();
     cBallActor* ball = GetScene()->mBall;
     cPlayer* pitcher = GetScene()->mPlayers[0];
     if (ball && pitcher && ball->Unk8018AD2C() == 1)
@@ -1256,14 +1283,14 @@ void cPitcherAI::StartPitchCountdown()
     mUnk78 = 0;
     mUnk64 = 0;
     mDelivery.mDeliveryReady = 0;
-    float seconds = Unk802354AC();
+    float seconds = GetPitchDelay();
     mState->mCountdown.Start(seconds);
     mState->mUnk440.GetUnkZero();
 }
 
 // The seconds before the CPU's next pitch, from the tuning for who controls each player, a new
 // batter and a runner on base.
-float cPitcherAI::Unk802354AC()
+float cPitcherAI::GetPitchDelay()
 {
     float seconds = 0.0f;
     if (fn_801A6DB8(GetScene())->mUnk14 == 0) {
@@ -1373,7 +1400,7 @@ void cPitcherAI::Unk8023590C()
 
 // Waits three seconds after a play before the next pitch, and counts the pitches the side has
 // thrown so far for the CPU's selection.
-void cPitcherAI::ClearPlay()
+void cPitcherAI::OnEndOfPlay()
 {
     SetUnk60(0);
     mState->SetUnk8(0);
@@ -1399,7 +1426,7 @@ void cPitcherAI::RearmPitchCountdown()
     if (state <= 1) {
         if (state >= 0) {
             cPitcherAIState* pitching = mState;
-            pitching->mCountdown.Start(Unk802354AC());
+            pitching->mCountdown.Start(GetPitchDelay());
         }
     }
 }
@@ -1558,7 +1585,7 @@ cScene* cPitcherAI::GetScene()
 }
 
 // Offers the defending side's pitches in the pitch selector's order.
-void cPitcherAI::Unk80235FB4()
+void cPitcherAI::RefreshPitchList()
 {
     int side = GetScene()->GetDefendingSide();
     int pitches[5];

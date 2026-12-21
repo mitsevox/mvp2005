@@ -9,6 +9,7 @@
 #include "common/ai/batter/batterai.h"
 #include "common/animation/sceneobject.h"
 #include "common/ai/general/countdown.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/animation/chooser.h"
 
 class cScene;
@@ -46,7 +47,6 @@ extern float gPitchAccuracy;
 // Effectiveness".
 extern int gOverridePitchEffectiveness;
 extern float gPitchEffectiveness;
-extern COORD3 gPitchDirection;
 extern int gPitchSelectionPitchCounts[2];
 extern float gPitchRatingScaleAtOne;
 extern float gPitchRatingScaleAtSeven;
@@ -147,7 +147,7 @@ public:
         int mPitch;             // 0x00 pitch code
         float mUnk4;            // 0x04 cleared by the constructor
         float mUnk8;            // 0x08 read for the pitch's report at 0x80235C74
-        float mUnkC;            // 0x0C cleared by the constructor
+        float mSpeed;           // 0x0C average speed in miles per hour
         float mUnk10;           // 0x10 cleared by the constructor
         int mSide;              // 0x14 team index, or 2 before assignment
         int mEventWord;         // 0x18 carried in the pitch-release event
@@ -157,6 +157,16 @@ public:
         int mWeightIndex;       // 0x28 selection weight index
 
         PitchEntry() { Reset(); }
+        PitchEntry(int pitch, float unk4, float unk8, float speed, float unk10, float baseScore)
+        {
+            Reset();
+            mPitch = pitch;
+            mUnk4 = unk4;
+            mUnk8 = unk8;
+            mSpeed = speed;
+            mUnk10 = unk10;
+            mBaseScore = baseScore;
+        }
 
         // Leaves the pitch unassigned, with default score weights.
         void Reset();
@@ -190,7 +200,7 @@ public:
         float mGroup1Score;    // 0x1E4 sum of scores in the first filtered group
         float mGroup2Score;    // 0x1E8 sum of scores in the second filtered group
         float mUnk1EC;         // 0x1EC cleared on each close-score selection
-        float mAverageUnkC;    // 0x1F0 mean of the entries' +0xC values, with a minimum of 50
+        float mAverageSpeed;    // 0x1F0 mean of the entries' speeds, with a minimum of 50
         float mAverageSelectionScore; // 0x1F4 mean of the entries' selection scores, with a minimum of 0
 
         // Starts with default pitch records until the owner supplies its state.
@@ -223,7 +233,7 @@ public:
     void ChooseOtherGroupPitch(int side, PitchEntry* entry);
     void AppendPitchAndRefreshScores(int side, PitchEntry entry);
     // The average of the side's pitch speeds.
-    float GetAverageUnkC(int side) { return mTables[side].mAverageUnkC; }
+    float GetAverageSpeed(int side) { return mTables[side].mAverageSpeed; }
     void FinishRefresh(int side);
     void Update(int side);
     void Refresh(int side);
@@ -238,7 +248,7 @@ inline void cPitcherAIUnk38::PitchEntry::Reset()
     mBaseScore = 0.0f;
     mUnk8 = 0.0f;
     mUnk10 = 0.0f;
-    mUnkC = 0.0f;
+    mSpeed = 0.0f;
     mUnk4 = 0.0f;
     mLateScore = 1.0f;
 }
@@ -282,7 +292,7 @@ public:
     void SetUnk8(int value);
     cBallActor* GetBall();
     bool IsUnk1COne();
-    void Unk802321BC();
+    void InitiatePitch();
     int UpdatePitchSelection();
     void PrepareDelivery();
     cPlayerAction* CreateWindupActions();
@@ -409,7 +419,7 @@ public:
     void UpdateDelivery();
     void UpdateSecondary();
     void OnEvent8017B5F4();
-    void ClearPlay();
+    void OnEndOfPlay();
     int GetWindupTime(float* time);
     void ResetPitchList();
     void DisablePitcherModelPoseInMode2();
@@ -425,13 +435,12 @@ public:
     COORD3 GetPitchDirection();
     void Unk80235EDC(float speed, int pitch);
     void Unk80235F7C();
-    void Unk80235FB4();
+    void RefreshPitchList();
     void OrderPitchList(int* ordered, const int* pitches);
-    void Unk8023538C();
-    float GetFastballSpeed(int side);
+    void OnSetupPlay();
+    float GetAveragePitchSpeed(int side);
     float GetPitchUnk8(int pitch);
-    COORD2 Unk80235CEC(int pitch);
-    float Unk802354AC();
+    float GetPitchDelay();
     float GetAccuracy();
     float GetEffectiveness();
     float GetBasePitchScore(int side, int pitch);
