@@ -1,0 +1,56 @@
+// femanager.h: cFEManager, which runs the front end: it moves from state to state, opens the
+// screen each state names and passes the pads' buttons to it. The class name is EA's
+// ("cFEManager::Init"); the path and the other names are ours (evidence.tsv).
+#ifndef FEMANAGER_H
+#define FEMANAGER_H
+
+#include "common/animation/animactor.h"
+#include "gamelib/gamelib.h"
+
+class cFEMenuScreen;
+class cFEScreen;
+
+class cFEManager : public cAnimClient {
+public:
+    cFEManager();
+    virtual ~cFEManager();
+
+    // The one manager, created on first use.
+    static cFEManager* Get()
+    {
+        if (!sManager)
+            sManager = new (0) cFEManager;
+        return sManager;
+    }
+
+    // Whether the menus are the ones of a game that is being played.
+    bool IsInGame() const { return mUnk0B8 == 1; }
+
+    // Has the front end show a mode of the game without starting it.
+    void SetSubGameMode(int mode)
+    {
+        mSubGameModeSet = 1;
+        mSubGameMode = mode;
+    }
+
+    // The screen of the current layout with this name; 0 when it has none.
+    cFEScreen* FindScreen(const char* name);
+    cFEScreen* GetScreen(const char* name);
+
+    // Leaves for the screen that the screen itself names.
+    void GoToNextScreen(cFEMenuScreen* screen);
+    // Leaves for the named screen. An empty name takes the one that belongs to the button pressed.
+    // Does nothing while a change of screen is already under way.
+    void GoToScreen(const char* name, cFEMenuScreen* screen);
+
+private:
+    static cFEManager* sManager;
+
+    char mPad24[0x94];
+    int mUnk0B8;         // 0xB8
+    char mPadBC[0x14];
+    int mSubGameModeSet; // 0xD0
+    int mSubGameMode;    // 0xD4
+};
+
+#endif
