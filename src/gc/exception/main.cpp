@@ -14,6 +14,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festatemachine.h"
 #include "common/geomlib/geomlib.h"
+#include "common/inifile.h"
 #include "common/frontend/femanager.h"
 #include "gamelib/animlib/tuningtable.h"
 #include "gamelib/gamelib.h"
@@ -21,7 +22,6 @@
 #include "gamelib/tunables.h"
 #include "gc/exception/exceptionreport.h"
 #include "gc/exception/gameloop.h"
-#include "gc/exception/inifile.h"
 #include "realcore/realfile/filesys.h"
 #include "realcore/realmem.h"
 #include "realcore/realsystem/inittmr.h"
@@ -513,9 +513,10 @@ void RunFrontend()
     InitializeNewGame();
     fn_8033E958("  Referencing INI file for the first time.\n");
     fn_8033E958("  Run Frontend...\n");
-    lbl_8061B994 = GetRandomSeed();
     if (lbl_80621580->GetInt("use_ini_seed", 0))
         lbl_8061B994 = lbl_80621580->GetInt("random_seed_to_use", 0);
+    else
+        lbl_8061B994 = GetRandomSeed();
     srand(lbl_8061B994);
     fn_8033E958("  Enter normal frontend.\n");
     fn_80072B60(lbl_8061930C);
