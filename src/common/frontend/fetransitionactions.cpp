@@ -125,6 +125,7 @@ static const char* sStampChoices = "0#Stamp#" FE_STAMPS(FE_CHOICE_TEXT);
 // A stamp is its place in this list; the first is no stamp.
 static const char* sStampNames[FE_NUM_STAMPS] = { "", FE_STAMPS(FE_CHOICE_NAME) };
 
+// Reads the "1," or "0," in front of an action's text.
 bool cFEAction::ParseEnabled(const char*& text, int size)
 {
     unsigned int copied = 0;
@@ -141,6 +142,7 @@ bool cFEAction::ParseEnabled(const char*& text, int size)
     return false;
 }
 
+// -999 is the value of a record that names no mode.
 bool cFESetGameMode::IsSet() const
 {
     if (mMode == -999)
@@ -148,6 +150,8 @@ bool cFESetGameMode::IsSet() const
     return true;
 }
 
+// Gives the mode to the database and to both sets of game settings, and clears the menus'
+// choices.
 void cFESetGameMode::Perform(const cFEExit&)
 {
     if (IsSet()) {
@@ -159,6 +163,7 @@ void cFESetGameMode::Perform(const cFEExit&)
     }
 }
 
+// The switch, then the name of a mode from the list above.
 void cFESetGameMode::Parse(const char* text, int size)
 {
     if (strlen(text) != 0) {
@@ -177,11 +182,13 @@ void cFESetGameMode::Parse(const char* text, int size)
     }
 }
 
+// Shown in EA's editor as a check box with the list of modes.
 void cFESetGameMode::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "SetGameMode", this, sGameModeChoices);
 }
 
+// Only the front end is told; the database keeps its mode.
 void cFESetSubGameMode::Perform(const cFEExit&)
 {
     if (IsSet()) {
@@ -190,11 +197,13 @@ void cFESetSubGameMode::Perform(const cFEExit&)
     }
 }
 
+// The same list of modes under a name of its own.
 void cFESetSubGameMode::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "SetSubGameMode", this, sGameModeChoices);
 }
 
+// Counts as set once the state for a played game is named.
 bool cFESetReturnStates::IsSet() const
 {
     if (mPlayed == 0)
@@ -202,6 +211,7 @@ bool cFESetReturnStates::IsSet() const
     return true;
 }
 
+// Hands the three states to the state machine, which goes to one of them after the game.
 void cFESetReturnStates::Perform(const cFEExit&)
 {
     if (IsSet())
@@ -239,11 +249,13 @@ void cFESetReturnStates::Parse(const char* text, int size)
     }
 }
 
+// A check box with three text fields.
 void cFESetReturnStates::Register(cTunables* record)
 {
     record->AddParsable("checkboxenablededit", "SetReturnStates", this, "0,Played,Quit,Points");
 }
 
+// 157 stands for no change of sound.
 bool cFEChangeSoundFX::IsSet() const
 {
     if (mSound == 157)
@@ -251,12 +263,14 @@ bool cFEChangeSoundFX::IsSet() const
     return true;
 }
 
+// Plays the sound unless the screen was left quietly.
 void cFEChangeSoundFX::Perform(const cFEExit& exit)
 {
     if (exit.mQuiet == 0)
         fn_8001BDAC(fn_8001BC4C(), mSound);
 }
 
+// The switch, then the name of a sound.
 void cFEChangeSoundFX::Parse(const char* text, int size)
 {
     if (strlen(text) != 0) {
@@ -275,11 +289,13 @@ void cFEChangeSoundFX::Parse(const char* text, int size)
     }
 }
 
+// A check box with the list of sounds.
 void cFEChangeSoundFX::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "ChangeSoundFX", this, sSoundChoices);
 }
 
+// -3 leaves the movie that is playing alone.
 bool cFEChangeMovie::IsSet() const
 {
     if (mMovie == -3)
@@ -287,6 +303,7 @@ bool cFEChangeMovie::IsSet() const
     return true;
 }
 
+// Changes the movie behind the menus; mLoop is not passed on.
 void cFEChangeMovie::Perform(const cFEExit&)
 {
     if (IsSet())
@@ -318,11 +335,13 @@ void cFEChangeMovie::Parse(const char* text, int size)
     }
 }
 
+// A check box with the list of movies and the loop choice.
 void cFEChangeMovie::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "ChangeMovie", this, sMovieChoices);
 }
 
+// Set when at least one action is ticked.
 bool cFEActionList::IsSet() const
 {
     if (mActions == 0)
@@ -342,6 +361,7 @@ void cFEActionList::Perform(const cFEExit&)
     }
 }
 
+// Any number of action names, separated by commas. Empty text clears them.
 void cFEActionList::Parse(const char* text, int size)
 {
     unsigned int copied = 0;
@@ -366,11 +386,13 @@ void cFEActionList::Parse(const char* text, int size)
     }
 }
 
+// A list of check boxes.
 void cFEActionList::Register(cTunables* record)
 {
     record->AddParsable("checkboxlist", "ActionList", this, sActionChoices);
 }
 
+// Set when at least one flag is ticked.
 bool cFEStampFlags::IsSet() const
 {
     if (mFlags == 0)
@@ -378,11 +400,13 @@ bool cFEStampFlags::IsSet() const
     return true;
 }
 
+// Replaces the flags the last transition left, also when none is ticked.
 void cFEStampFlags::Perform(const cFEExit&)
 {
     cFESettings::Get()->mStampFlags = mFlags;
 }
 
+// Any number of flag names, separated by commas. Empty text clears them.
 void cFEStampFlags::Parse(const char* text, int size)
 {
     unsigned int copied = 0;
@@ -407,11 +431,13 @@ void cFEStampFlags::Parse(const char* text, int size)
     }
 }
 
+// A list of check boxes.
 void cFEStampFlags::Register(cTunables* record)
 {
     record->AddParsable("checkboxlist", "StampFlags", this, sStampFlagChoices);
 }
 
+// 0 is no stamp.
 bool cFESetStamp::IsSet() const
 {
     if (mStamp == 0)
@@ -419,11 +445,13 @@ bool cFESetStamp::IsSet() const
     return true;
 }
 
+// Replaces the stamp the last transition left, also when none is named.
 void cFESetStamp::Perform(const cFEExit&)
 {
     cFESettings::Get()->mStamp = mStamp;
 }
 
+// The switch, then the name of a stamp.
 void cFESetStamp::Parse(const char* text, int size)
 {
     if (strlen(text) != 0) {
@@ -442,6 +470,7 @@ void cFESetStamp::Parse(const char* text, int size)
     }
 }
 
+// A check box with the list of stamps.
 void cFESetStamp::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "SetStamp", this, sStampChoices);

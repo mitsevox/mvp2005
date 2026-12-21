@@ -29,11 +29,13 @@ static int sTeamIDs[FE_NUM_TEAMS] = { 0 };
 
 static cFESettings* sSettings = 0;
 
+// Starts with no stamp, the default team and every choice at its default.
 cFESettings::cFESettings() : mUnk680(0.75f), mUnk684(0)
 {
     Reset();
 }
 
+// Fills in each team's key and its number in the database, once at the start.
 void cFESettings::LookUpTeams()
 {
     for (int team = 0; team < FE_NUM_TEAMS; ++team) {
@@ -42,16 +44,19 @@ void cFESettings::LookUpTeams()
     }
 }
 
+// The key is worked out from the team code each time.
 unsigned int cFESettings::GetTeamKey(int team)
 {
     return HashTableKey(sTeamNames[team]);
 }
 
+// The number LookUpTeams found.
 int cFESettings::GetTeamID(int team)
 {
     return sTeamIDs[team];
 }
 
+// Clears the stamp and goes back to the default team. The choices in mData are left alone.
 void cFESettings::Reset()
 {
     mStamp = 0;
@@ -62,6 +67,7 @@ void cFESettings::Reset()
     LookUpTeams();
 }
 
+// An unknown key gives the first team of the list.
 int cFESettings::FindTeam(unsigned int key)
 {
     for (int team = 0; team < FE_NUM_TEAMS; ++team) {
@@ -71,6 +77,7 @@ int cFESettings::FindTeam(unsigned int key)
     return 0;
 }
 
+// Made the first time a screen asks for it.
 cFESettings* cFESettings::Get()
 {
     if (!sSettings)
@@ -78,6 +85,7 @@ cFESettings* cFESettings::Get()
     return sSettings;
 }
 
+// During a game the game's own settings answer; in the menus the database does.
 bool cFESettings::IsPlayNow()
 {
     bool result;
@@ -99,6 +107,7 @@ bool cFESettings::IsExhibition()
     return result;
 }
 
+// This and the questions below are answered the way IsPlayNow is, each for its own mode.
 bool cFESettings::IsDynasty()
 {
     bool result;
@@ -134,16 +143,16 @@ bool cFESettings::IsFranchise()
     return franchise;
 }
 
+// Any of the eight tournaments.
 bool cFESettings::IsTournament()
 {
     bool tournament = false;
     if (cFEManager::Get()->IsInGame()) {
-        int mode = lbl_806192E0->mCurrent->mSettings->mGameMode;
-        if (mode >= GAMEMODE_TOURNAMENT_1)
-            tournament = mode <= GAMEMODE_TOURNAMENT_8;
+        tournament = lbl_806192E0->mCurrent->mSettings->GetGameMode() >= GAMEMODE_TOURNAMENT_1
+            && lbl_806192E0->mCurrent->mSettings->GetGameMode() <= GAMEMODE_TOURNAMENT_8;
     } else {
-        if (fn_8007FDF8(lbl_8061930C) >= GAMEMODE_TOURNAMENT_1)
-            tournament = fn_8007FDF8(lbl_8061930C) <= GAMEMODE_TOURNAMENT_8;
+        tournament = fn_8007FDF8(lbl_8061930C) >= GAMEMODE_TOURNAMENT_1
+            && fn_8007FDF8(lbl_8061930C) <= GAMEMODE_TOURNAMENT_8;
     }
     return tournament;
 }
@@ -208,16 +217,19 @@ bool cFESettings::IsManagerMode()
     return result;
 }
 
+// Asks only what the menus set up, also during a game.
 bool cFESettings::IsNetworkGame()
 {
     return fn_8007FDF8(lbl_8061930C) == GAMEMODE_NETWORKGAME;
 }
 
+// The user's team when none is chosen: the default home team.
 unsigned int cFESettings::GetDefaultTeamKey()
 {
     return GetDefaultHomeTeamKey();
 }
 
+// The team of the user row picked in the database, or the default one when no row is picked.
 unsigned int cFESettings::GetUserTeamKey()
 {
     int row = lbl_8061930C->GetSelectedStoredRow();
@@ -229,12 +241,13 @@ unsigned int cFESettings::GetUserTeamKey()
     return key;
 }
 
-// The 2004 World Series: Boston at St. Louis.
+// The visitors when no other team is chosen: Boston.
 unsigned int cFESettings::GetDefaultAwayTeamKey()
 {
     return HashTableKey("Bos");
 }
 
+// The home team when no other is chosen: St. Louis.
 unsigned int cFESettings::GetDefaultHomeTeamKey()
 {
     return HashTableKey("StL");

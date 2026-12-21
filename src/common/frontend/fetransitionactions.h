@@ -60,7 +60,7 @@ public:
 // Names the states the front end goes to after a game that was played, quit or won on points.
 class cFESetReturnStates : public cFEAction {
 public:
-    cFESetReturnStates() : mPlayed(0), mQuit(0) {}
+    cFESetReturnStates() : mQuit(0), mPlayed(0) {}
     virtual ~cFESetReturnStates() {}
 
     virtual void Parse(const char* text, int size);

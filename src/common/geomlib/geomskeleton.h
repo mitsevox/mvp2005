@@ -4,12 +4,17 @@
 #ifndef GEOMSKELETON_H
 #define GEOMSKELETON_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // One shape of a skeleton and the joint whose matrix moves it.
 struct GeomBone {
     Geom* mGeom;  // 0x00
     int mJoint;   // 0x04 index into the matrices Transform is given
+
+    // Moves the bone's shape by its joint's matrix.
+    void Transform(const MATRIX4& matrix, bool keepPrevious) {
+        mGeom->Transform(&matrix, keepPrevious);
+    }
 
     static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
     static void operator delete[](void* block, unsigned int size) { gGeomLibHost->Free(block); }

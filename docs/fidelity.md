@@ -23,7 +23,7 @@ force the bytes, it is a fake match, and fake matches are not allowed in this re
 (this follows the kit's matching-integrity rule in CONTRIBUTING.md). Inline assembly is allowed only
 where evidence shows EA wrote that code in assembly; otherwise it is banned like any fake match.
 
-**The reference file** is `src/common/geomlib/geomgroup.cpp` with `geomgroup.h`, `geomlib.h` and
+**The reference file** is `src/common/geomlib/geomgroup.cpp` with `geomgroup.h`, `geom.h` and
 `src/realcore/realmath.h`. It was matched in the pilot (PR #47, "Bad" below) and redone to these
 rules (PR #49, "Good" below; hostile review REDO before, SHIP after). When in doubt, do what it does.
 
@@ -96,7 +96,7 @@ Why: every file written against placeholder types gets rewritten when the real t
 
 **Where shared code goes:** EA math types and their inline helpers (vector add, dot, cross, copy) go
 in `src/realcore/realmath.h`; a module's own types and inlines go in that module's header
-(`src/common/geomlib/geomlib.h` for everything geomlib shares, the class's header for its own).
+(`src/common/geomlib/geom.h` for everything geomlib shares, the class's header for its own).
 Never in a `.cpp` and never duplicated. **C library headers** come from one place,
 `include/libc/`. If a declaration game code needs is missing there, add it to that header with
 newlib's prototype (SN's C library is newlib 1.8.2, `docs/sdk.md`); never a stub header elsewhere

@@ -3,7 +3,7 @@
 // Restores the default fielding selection before the action's parameters arrive.
 void cActionGoalUnk5::Reset()
 {
-    mMode = 3;
+    mKind = 3;
     mAnimation = 1;
     mUnk4C = 0;
     mTargetPlayer = 0;
@@ -12,10 +12,10 @@ void cActionGoalUnk5::Reset()
 }
 
 // Supplies the fielding point for the animation selection.
-void cActionGoalUnk5::SetDestination(COORD3 destination)
+cActionGoalUnk5* cActionGoalUnk5::SetDestination(COORD3 destination)
 {
-    mDestination = destination;
-    mHasDestination = 1;
+    StoreDestination(destination);
+    return this;
 }
 
 // Supplies the other player's state for the two-player fielding option.
@@ -25,9 +25,10 @@ void cActionGoalUnk5::SetTargetPlayer(cPlayer* player)
 }
 
 // Sets the selector used when choosing the fielding animation.
-void cActionGoalUnk5::SelectAnimation(int animation)
+cActionGoalUnk5* cActionGoalUnk5::SelectAnimation(int animation)
 {
     mAnimation = animation;
+    return this;
 }
 
 // Resolves the requested selection against the acting fielder's current state.

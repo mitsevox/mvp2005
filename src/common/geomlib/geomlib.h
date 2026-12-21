@@ -1,424 +1,11 @@
-// geomlib.h: GeomLib, EA's collision geometry library.
+// geomlib.h: GeomLib, EA's collision geometry library, and its table of intersection tests.
 // Name: EA's path string "C:/mvp2004/source/common/geomlib/geomlib.h" and "Initialising GeomLib".
 // The asserts' __LINE__ values are EA's, set with #line.
 // In progress: only what the matched units use is declared; the rest is filled in as units match.
 #ifndef GEOMLIB_H
 #define GEOMLIB_H
 
-#include "realcore/realmath.h"
-#include <math.h>
-
-// The game-side services GeomLib calls through gGeomLibHost. In progress (the word at 0x00).
-class GeomLibHost {
-public:
-    char mPad00[4];  // unknown: 0x00..0x03, member count and types not read yet
-    // 0x04 vtable
-    virtual ~GeomLibHost();
-    // Reports a failed check: cond false means the check at file:line failed.
-    virtual void Assert(bool cond, const char* file, int line);
-    virtual void Print(const char* text);
-    // Allocates size bytes; tag names the allocation (GeomLib passes "X").
-    virtual void* Alloc(unsigned int size, const char* tag);
-    virtual void Free(void* block);
-};
-
-extern GeomLibHost* gGeomLibHost;
-
-#define GEOM_ASSERT(cond) gGeomLibHost->Assert((cond), __FILE__, __LINE__)
-
-// Geom::mType. Each shape's SetScaled asserts its source is of its own type.
-enum GeomType {
-    GEOM_RAY = 1,
-    GEOM_OBB = 3,
-    GEOM_SPHERE = 4,
-    GEOM_CONE = 5,
-    GEOM_MESH = 6,
-    GEOM_SPHERE_GROUP = 7,
-    GEOM_SPHERE_MESH = 8,
-    GEOM_GROUP = 10,
-    GEOM_SKELETON = 11,
-};
-
-// The surface a shape is made of ("Default", "Glass", "Rubber" are set up at startup).
-class GeomMaterial {
-public:
-    char mPad00[0x24];  // unknown: 0x00..0x23, member count and types not read yet
-};
-extern GeomMaterial gDefaultMaterial;
-// What a new shape's mUserValue starts as.
-extern int gGeomDefaultUserValue;
-
-// GeomLib's vector maths on realmath's plain COORD4 and COORD3 structs. All names here are ours
-// (T4): everything inlines, no v4 function is linked in MVP or the FIFA 2005 map, and the
-// libmatd.a DWARF, which records realmath's inline DegToRad, records no vector inline, so these
-// were not realmath's.
-// Each operation returns its result as a small class built on the plain struct, filled in by a
-// constructor that takes the components.
-struct GeomVec4 : public COORD4 {
-    GeomVec4() {}
-    GeomVec4(float ax, float ay, float az, float aw) {
-        x = ax;
-        y = ay;
-        z = az;
-        w = aw;
-    }
-    // The point v with aw as its fourth component.
-    GeomVec4(const COORD3& v, float aw) {
-        x = v.x;
-        y = v.y;
-        z = v.z;
-        w = aw;
-    }
-};
-
-struct GeomVec3 : public COORD3 {
-    GeomVec3(float ax, float ay, float az) {
-        x = ax;
-        y = ay;
-        z = az;
-    }
-};
-
-// Copies v into *r component by component (lfs/stfs, never a block of words).
-inline void v4copy(COORD4* r, const COORD4& v) {
-    r->x = v.x;
-    r->y = v.y;
-    r->z = v.z;
-    r->w = v.w;
-}
-
-// v * m, v a row vector.
-inline GeomVec4 v4mult(const COORD4& v, const MATRIX4& m) {
-    return GeomVec4(m.m44[0][0] * v.x + m.m44[1][0] * v.y + m.m44[2][0] * v.z + m.m44[3][0] * v.w,
-                    m.m44[0][1] * v.x + m.m44[1][1] * v.y + m.m44[2][1] * v.z + m.m44[3][1] * v.w,
-                    m.m44[0][2] * v.x + m.m44[1][2] * v.y + m.m44[2][2] * v.z + m.m44[3][2] * v.w,
-                    m.m44[0][3] * v.x + m.m44[1][3] * v.y + m.m44[2][3] * v.z + m.m44[3][3] * v.w);
-}
-
-inline GeomVec4 v4scale(const COORD4& v, float s) {
-    return GeomVec4(v.x * s, v.y * s, v.z * s, v.w * s);
-}
-
-// a times b, component by component.
-inline GeomVec4 v4mul(const COORD4& a, const COORD4& b) {
-    return GeomVec4(a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w);
-}
-
-inline GeomVec4 v4add(const COORD4& a, const COORD4& b) {
-    return GeomVec4(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w);
-}
-
-inline GeomVec4 v4sub(const COORD4& a, const COORD4& b) {
-    return GeomVec4(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w);
-}
-
-inline GeomVec4 v4neg(const COORD4& v) {
-    return GeomVec4(-v.x, -v.y, -v.z, -v.w);
-}
-
-// The length of v, all four components counted.
-inline float v4length(const COORD4& v) {
-    float lengthSq = v.x * v.x + v.y * v.y + v.z * v.z + v.w * v.w;
-    return sqrt(lengthSq);
-}
-
-// Scales *v to unit length.
-inline void v4normalize(COORD4* v) {
-    float scale = 1.0f / v4length(*v);
-    v->x *= scale;
-    v->y *= scale;
-    v->z *= scale;
-    v->w *= scale;
-}
-
-// Multiplies *v by s.
-inline void v4scaleby(COORD4* v, float s) {
-    v->x *= s;
-    v->y *= s;
-    v->z *= s;
-    v->w *= s;
-}
-
-// Divides *v by d.
-inline void v4divby(COORD4* v, float d) {
-    v4scaleby(v, 1.0f / d);
-}
-
-// Copies v into r's x, y and z (r's w is left as it was).
-inline void v4copy3(COORD4* r, const COORD3& v) {
-    r->x = v.x;
-    r->y = v.y;
-    r->z = v.z;
-}
-
-// v's x, y and z times s (w is dropped).
-inline GeomVec3 v4scale3(const COORD4& v, float s) {
-    return GeomVec3(v.x * s, v.y * s, v.z * s);
-}
-
-// Copies v into *r component by component.
-inline void v3copy(COORD3* r, const COORD3& v) {
-    r->x = v.x;
-    r->y = v.y;
-    r->z = v.z;
-}
-
-// An axis-aligned bounding box.
-struct GeomBox {
-    COORD4 mMin;  // 0x00
-    COORD4 mMax;  // 0x10
-    // Defined out of line (0x8035F4EC).
-    GeomBox& operator=(const GeomBox& box);
-
-    // Whether the boxes overlap on all three axes. Touching faces do not count.
-    bool Overlaps(const GeomBox& box) const {
-        return mMin.x < box.mMax.x && mMax.x > box.mMin.x &&
-               mMin.y < box.mMax.y && mMax.y > box.mMin.y &&
-               mMin.z < box.mMax.z && mMax.z > box.mMin.z;
-    }
-
-    // Grows the box to enclose box.
-    void Enclose(const GeomBox& box) {
-        if (mMin.x > box.mMin.x) mMin.x = box.mMin.x;
-        if (mMin.y > box.mMin.y) mMin.y = box.mMin.y;
-        if (mMin.z > box.mMin.z) mMin.z = box.mMin.z;
-        if (mMax.x < box.mMax.x) mMax.x = box.mMax.x;
-        if (mMax.y < box.mMax.y) mMax.y = box.mMax.y;
-        if (mMax.z < box.mMax.z) mMax.z = box.mMax.z;
-    }
-
-    // Sets the box to the one around a sphere (w is left as it was).
-    void SetSphere(const COORD4& centre, float radius) {
-        mMin.x = centre.x - radius;
-        mMin.y = centre.y - radius;
-        mMin.z = centre.z - radius;
-        mMax.x = centre.x + radius;
-        mMax.y = centre.y + radius;
-        mMax.z = centre.z + radius;
-    }
-
-    // Grows the box to enclose the point p. The same compare form as Enclose.
-    void EnclosePoint(const COORD4& p) {
-        if (mMin.x > p.x) mMin.x = p.x;
-        if (mMin.y > p.y) mMin.y = p.y;
-        if (mMin.z > p.z) mMin.z = p.z;
-        if (mMax.x < p.x) mMax.x = p.x;
-        if (mMax.y < p.y) mMax.y = p.y;
-        if (mMax.z < p.z) mMax.z = p.z;
-    }
-
-    // Grows the box by d on every side.
-    void Grow(float d) {
-        mMin.x -= d;
-        mMin.y -= d;
-        mMin.z -= d;
-        mMax.x += d;
-        mMax.y += d;
-        mMax.z += d;
-    }
-
-    // Grows the box to enclose a sphere. The same compare form as Enclose.
-    void EncloseSphere(const COORD4& centre, float radius) {
-        if (mMin.x > centre.x - radius) mMin.x = centre.x - radius;
-        if (mMin.y > centre.y - radius) mMin.y = centre.y - radius;
-        if (mMin.z > centre.z - radius) mMin.z = centre.z - radius;
-        if (mMax.x < centre.x + radius) mMax.x = centre.x + radius;
-        if (mMax.y < centre.y + radius) mMax.y = centre.y + radius;
-        if (mMax.z < centre.z + radius) mMax.z = centre.z + radius;
-    }
-};
-
-// A plane: the points p with n.x*p.x + n.y*p.y + n.z*p.z + d == 0 (a, b, c, d = n.x, n.y, n.z, d).
-struct GeomPlane {
-    float a, b, c, d;
-    // Defined out of line (0x8035F4E4, 0x8035F47C).
-    GeomPlane();
-    GeomPlane(float a, float b, float c, float d) {
-        Set(a, b, c, d);
-    }
-    // Sets the four coefficients. Defined out of line (0x8035F4A4).
-    void Set(float a, float b, float c, float d);
-    GeomPlane& operator=(const GeomPlane& plane);
-};
-
-// The plane with normal n through the point p.
-inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
-    return GeomPlane(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
-}
-
-// The plane's normal (a, b, c) times m, the normal a row vector.
-inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
-    return GeomVec3(m.m33[0][0] * plane.a + m.m33[1][0] * plane.b + m.m33[2][0] * plane.c,
-                    m.m33[0][1] * plane.a + m.m33[1][1] * plane.b + m.m33[2][1] * plane.c,
-                    m.m33[0][2] * plane.a + m.m33[1][2] * plane.b + m.m33[2][2] * plane.c);
-}
-
-// Sets r's sixteen elements, row by row.
-inline void m4set(MATRIX4* r, float m00, float m01, float m02, float m03, float m10, float m11,
-                  float m12, float m13, float m20, float m21, float m22, float m23, float m30,
-                  float m31, float m32, float m33) {
-    r->m44[0][0] = m00;
-    r->m44[0][1] = m01;
-    r->m44[0][2] = m02;
-    r->m44[0][3] = m03;
-    r->m44[1][0] = m10;
-    r->m44[1][1] = m11;
-    r->m44[1][2] = m12;
-    r->m44[1][3] = m13;
-    r->m44[2][0] = m20;
-    r->m44[2][1] = m21;
-    r->m44[2][2] = m22;
-    r->m44[2][3] = m23;
-    r->m44[3][0] = m30;
-    r->m44[3][1] = m31;
-    r->m44[3][2] = m32;
-    r->m44[3][3] = m33;
-}
-
-// The inverse of m, a rotation and a translation: the 3x3 transposed, the translation row taken
-// back through it.
-inline void m4invertrigid(MATRIX4* r, const MATRIX4& m) {
-    m4set(r, m.m44[0][0], m.m44[1][0], m.m44[2][0], 0.0f,
-          m.m44[0][1], m.m44[1][1], m.m44[2][1], 0.0f,
-          m.m44[0][2], m.m44[1][2], m.m44[2][2], 0.0f,
-          -m.m44[3][0] * m.m44[0][0] - m.m44[3][1] * m.m44[0][1] - m.m44[3][2] * m.m44[0][2],
-          -m.m44[3][0] * m.m44[1][0] - m.m44[3][1] * m.m44[1][1] - m.m44[3][2] * m.m44[1][2],
-          -m.m44[3][0] * m.m44[2][0] - m.m44[3][1] * m.m44[2][1] - m.m44[3][2] * m.m44[2][2], 1.0f);
-}
-
-// Sets *r to the box around box moved by m.
-inline void TransformBox(GeomBox* r, const GeomBox& box, const MATRIX4& m) {
-    v4copy(&r->mMax, *(const COORD4*)m.m44[3]);
-    v4copy(&r->mMin, r->mMax);
-    const float* boxMin = &box.mMin.x;
-    const float* boxMax = &box.mMax.x;
-    float* rMin = &r->mMin.x;
-    float* rMax = &r->mMax.x;
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
-            float lo, hi, e;
-            e = m.m44[j][i];
-            lo = e * boxMin[j];
-            hi = e * boxMax[j];
-            if (lo < hi) {
-                rMin[i] += lo;
-                rMax[i] += hi;
-            } else {
-                rMin[i] += hi;
-                rMax[i] += lo;
-            }
-        }
-    }
-}
-
-class GeomGroup;
-
-// The base of every collision shape. In progress (0x50..0x5B is not yet read).
-class Geom {
-public:
-    unsigned char mType;      // 0x00 GeomType
-    unsigned char mUserTag;   // 0x01 zero when built, copied by CopyProperties; no reader found yet
-    unsigned char mFirstTransform;  // 0x02 1 until the first Transform (GeomObb's sets no motion then)
-    unsigned char mPrepared;  // 0x03 0 after Transform; set by Prepare
-    Geom* mParent;            // 0x04 the shape holding this one (a group, skeleton or sphere mesh), or NULL
-    int mUserValue;           // 0x08 gGeomDefaultUserValue when built, copied by CopyProperties
-    GeomMaterial* mMaterial;  // 0x0C gDefaultMaterial when built
-    GeomBox mLocalBounds;     // 0x10 the box around the shape in its own space
-    GeomBox mBounds;          // 0x30 the box around the shape, recomputed by Transform
-    char mPad50[0xC];         // unknown: 0x50..0x5B, member count and types not read yet
-    // 0x5C vtable
-
-    Geom() {
-        Parent() = 0;
-        UserValue() = gGeomDefaultUserValue;
-        UserTag() = 0;
-        mPrepared = 0;
-        Material() = &gDefaultMaterial;
-        SetFirstTransform(true);
-    }
-
-    // Brings the shape up to date for the intersection tests (they call it while mPrepared is 0).
-    virtual void Prepare();
-    virtual ~Geom() {}
-    // Frees what the shape owns.
-    virtual void Release();
-    // Makes a new copy of the shape scaled by scale.
-    virtual Geom* Clone(const COORD4* scale) = 0;
-    // Sets the shape to src (a shape of the same type) scaled by scale.
-    virtual void SetScaled(const Geom* src, const COORD4* scale) = 0;
-    // Moves the shape by matrix and recomputes mBounds. keepPrevious is a guessed name (T4 row).
-    virtual void Transform(const MATRIX4* matrix, bool keepPrevious) = 0;
-
-    Geom*& Parent();
-    int& UserValue();
-    unsigned char& UserTag();
-    GeomMaterial*& Material();
-    void SetFirstTransform(bool first);
-    // Gives this shape src's properties that are not geometry (what a clone inherits).
-    void CopyProperties(const Geom* src);
-
-    static void* operator new(unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
-    static void operator delete(void* block) { gGeomLibHost->Free(block); }
-    static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
-    static void operator delete[](void* block) { gGeomLibHost->Free(block); }
-};
-
-inline Geom*& Geom::Parent() { return mParent; }
-inline int& Geom::UserValue() { return mUserValue; }
-inline unsigned char& Geom::UserTag() { return mUserTag; }
-inline GeomMaterial*& Geom::Material() { return mMaterial; }
-inline void Geom::SetFirstTransform(bool first) { mFirstTransform = first; }
-
-// What an intersection test hands back. In progress: most members are not read yet.
-class GeomIntersection {
-public:
-    GeomIntersection* mNext; // 0x00 next result in the list
-    GeomIntersection* mPrev; // 0x04 previous result in the list
-    char mPad08[0x30];       // unknown: 0x08..0x37, member count and types not read yet
-    GeomVec4 mUnk38[2]; // 0x38 two vectors a test fills in
-    COORD4 mUnk58;      // 0x58 zero when built
-    int mUnk68;         // 0x68 1 when built
-    int mUnk6C;         // 0x6C 0 when built
-    char mPad70[4];     // unknown: 0x70..0x73
-    // 0x74 vtable
-
-    GeomIntersection() : mUnk68(1), mUnk6C(0) {
-        Clear();
-        mUnk58.x = mUnk58.y = mUnk58.z = mUnk58.w = 0.0f;
-    }
-    // Defined in the header, written out of line by the unit (0x8035F53C).
-    virtual ~GeomIntersection() {}
-    virtual bool Unk08() { return false; }
-    virtual void Unk10() = 0;
-    virtual void Unk18() = 0;
-
-    // Clears the words at 0x00, 0x04, 0x18 and 0x1C and the byte at 0x08. Defined out of line
-    // (0x8035F598).
-    void Clear();
-
-    static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
-    static void operator delete(void* block) { gGeomLibHost->Free(block); }
-    static void operator delete[](void* block) { gGeomLibHost->Free(block); }
-};
-
-// One result in GeomLib's pool (0x90 bytes). In progress.
-class GeomIntersectionRecord : public GeomIntersection {
-public:
-    GeomPlane mPlane;   // 0x78 zero when built
-    char mPad88[8];     // unknown: 0x88..0x8F
-
-    GeomIntersectionRecord() {
-        mPlane.a = 0.0f;
-        mPlane.b = 0.0f;
-        mPlane.c = 0.0f;
-        mPlane.d = 0.0f;
-    }
-    // Defined in the header, written out of line by the unit (0x8035F5B8).
-    virtual ~GeomIntersectionRecord() {}
-    virtual bool Unk08() { return true; }
-    virtual void Unk10() {}
-    virtual void Unk18() {}
-};
+#include "common/geomlib/geom.h"
 
 // The header of a shape file GeomLib loads: "GLIB", version 0x00010100, then the offsets of the
 // file's two tables from the start of the file. Load turns the offsets into pointers.
@@ -473,6 +60,33 @@ public:
         mFreeTail = 0;
     }
 
+    // Hands out a record: a returned one if there is any, else the next one never used.
+    GeomIntersectionRecord* AllocResult() {
+        GeomIntersection* result;
+#line 219
+        GEOM_ASSERT(mNumUsed < mNumRecords);
+        if (mFreeHead != 0) {
+            result = mFreeHead;
+            mFreeHead = result->mNext;
+            if (mFreeHead != 0)
+                mFreeHead->mPrev = 0;
+            else
+                mFreeTail = 0;
+        } else {
+            result = mNext;
+#line 242
+            GEOM_ASSERT(result < mRecords + mNumRecords);
+            ++mNext;
+        }
+        ++mNumUsed;
+        result->mUnk18 = 0;
+        result->mUnk1C = 0;
+        result->mMaterialA = 0;
+        result->mMaterialB = 0;
+        ((GeomIntersectionRecord*)result)->mUnk88 = GEOM_UNSET;
+        return (GeomIntersectionRecord*)result;
+    }
+
     // Returns a single record to the front of the free list for reuse.
     void ReturnResult(GeomIntersection* result) {
 #line 268
@@ -503,16 +117,7 @@ public:
     }
 };
 
-// The results of a round of intersection tests: the tests add what they find.
-struct GeomIntersectionList {
-    GeomIntersection* mHead;  // 0x00 the first result
-    GeomIntersection* mTail;  // 0x04 the last result
-    int mCount;               // 0x08 how many results the list holds
-
-    bool Remove(GeomIntersection* result);
-    bool Discard(GeomIntersection* result);
-    void Release();
-};
+struct GeomIntersectionList;
 
 // The test for one pair of shape types: adds what a and b's intersection gives to results and
 // returns the first result, or NULL when a test adds nothing.
@@ -526,14 +131,15 @@ extern GeomTest gUnusedTests[12][12];
 extern int gIntersectionTestsReady;
 
 // Runs the ordered pair's contact test only when the world-space bounds overlap.
-inline void TestIntersection(Geom* a, Geom* b, GeomIntersectionList* results) {
-    if (a->mBounds.Overlaps(b->mBounds)) {
+inline GeomIntersection* TestIntersection(Geom* a, Geom* b, GeomIntersectionList* results) {
+    if (a->Bounds().Overlaps(b->Bounds())) {
         if (!a->mPrepared)
             a->Prepare();
         if (!b->mPrepared)
             b->Prepare();
-        gIntersectionTests[a->mType][b->mType](a, b, results);
+        return gIntersectionTests[a->mType][b->mType](a, b, results);
     }
+    return 0;
 }
 
 // Fills both tables with their defaults (findintersection.cpp).
@@ -566,8 +172,11 @@ GeomIntersection* ObbToObb(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ObbToCone(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ConeToObb(Geom* a, Geom* b, GeomIntersectionList* results);
 GeomIntersection* ConeToCone(Geom* a, Geom* b, GeomIntersectionList* results);
-// Material index's settings, setting up the materials the first time.
-GeomMaterial GeomGetMaterial(int index);
+// Copies a material (0 the default, 1 glass, 2 rubber) into *material.
+void GeomGetMaterial(GeomMaterial* material, int index);
+
+// The scale that leaves a shape its own size.
+extern GeomVec4 gUnitScale;
 
 // The library the game made (the first GeomLib built).
 extern GeomLib* gGeomLib;
