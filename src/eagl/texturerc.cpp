@@ -13,6 +13,10 @@
 using namespace EAGL;
 using namespace EAGLInternal;
 
+// The GameCube part of a texture target logs at level 4 unless told otherwise.
+const int TextureRenderContextExtension::DEFAULT_BASE_VERBOSITY = 4;
+VerbosityControl TextureRenderContextExtension::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
+
 // Selects the texture target and applies its draw state to GX.
 void TextureRenderContext::BeginFrame() {
     TextureRenderContextPrivate& privateState = mPrivate;

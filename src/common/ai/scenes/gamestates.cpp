@@ -23,7 +23,6 @@ void fn_80158FCC(cScriptManager* scripts);
 void fn_801593F8(cScriptManager* scripts);
 void fn_8015A5A4(cScriptManager* scripts);
 void fn_80166E40(cScriptManager* scripts);
-void fn_80169674(cScriptManager* scripts);
 void fn_8017AFA0(cAIManager* manager);
 void fn_8017B0D8(cAIManager* manager);
 void fn_8017B238(cAIManager* manager);
@@ -174,7 +173,7 @@ cSetUpPlayState::cSetUpPlayState(cScene* scene)
 void cSetUpPlayState::Enter()
 {
     fn_8017B0D8(mScene->mUnk700);
-    fn_80169674(mScene->mScriptManager);
+    mScene->mScriptManager->StopScenePlayback();
     fn_801593F8(mScene->mScriptManager);
 }
 
@@ -214,7 +213,7 @@ void cStartOfPlayState::Update()
     bool pitchStarted = false;
     cPitcherAI* pitcher = mScene->mUnk700->mPitcherAI;
     cPitcherAI::DeliveryInput* delivery = pitcher->GetDelivery();
-    if (pitcher->GetUnk8() == 2 || (delivery->mUnk0 && delivery->mUnk4) || delivery->mUnk30)
+    if (pitcher->GetUnk8() == 2 || (delivery->mUnk0 && delivery->mPitch) || delivery->mUnk30)
         pitchStarted = true;
     int event = mScene->mUnk700->GetEventCode();
     if (pitchStarted || event)
@@ -415,7 +414,7 @@ void cEndOfGameState::Enter()
         mGame->SetTime(mGame->mFrameCount * (1.0f / 60.0f));
     }
     fn_8017BE28(mGame->mUnk700);
-    fn_80169674(mScene->mScriptManager);
+    mScene->mScriptManager->StopScenePlayback();
     fn_8037893C(&mGame->mSceneEventNode, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
     lbl_80619D10->Finish(0);
     fn_80166E40(mGame->mScriptManager);

@@ -1,5 +1,6 @@
 // Game scripting object. Its original sources share one translation unit.
 #include "scriptlocation.cpp"
+#include "scriptrecord.cpp"
 #include "scriptflow.cpp"
 #include "scriptactorcommands.cpp"
 #include "scriptpresentation.cpp"
@@ -7,4 +8,8 @@
 #include "scriptgoals.cpp"
 #include "scriptwaitgoal.cpp"
 #include "scriptmanager.cpp"
+#include "scriptrequest.cpp"
+#include "scriptcommands.cpp"
 #include "scriptcontext.cpp"
+#include "scriptinput.cpp"
+#include "scriptqueue.cpp"

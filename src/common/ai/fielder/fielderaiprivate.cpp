@@ -48,9 +48,6 @@ extern "C" void fn_8021D4A4(cFielderAIPrivate* fielder);
 extern "C" void fn_80214040(cFielderAIPrivate* fielder);
 extern "C" void fn_802138AC(cFielderAIPrivate* fielder, int mode, int option, float distance);
 
-// The direction from the pitcher's rubber to home plate, filled in at startup. The name is ours.
-extern const COORD3 gRubberToHome;
-
 // The heading of a direction along the ground, in radians.
 static inline float GetHeading(const COORD3& direction)
 {
@@ -533,13 +530,13 @@ cPlayerAction* MoveFielderAction9(cScene*, cPlayer* fielder, cFielderCommand* co
 cPlayerAction* ReturnToRubberAction(cScene*, cPlayer* fielder, cFielderCommand*)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
-    first->StartMovement4()->SetDestination(kPitchersRubber)->SetDirection(gRubberToHome);
+    first->StartMovement4()->SetDestination(kMoundPosition)->SetDirection(kMoundToHome);
     first->SetUnk38(1);
     first->SetUnk34(1);
     first->SetUnk40(10);
 
     cPlayerAction* action = first->mNext;
-    fn_8027A898(fn_80287DB8(action->StartStand(), 8), gRubberToHome);
+    fn_8027A898(fn_80287DB8(action->StartStand(), 8), kMoundToHome);
     action->SetUnk38(1);
     action->SetUnk34(1);
     return first;
@@ -944,7 +941,7 @@ cPlayerAction* PlayAtBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comm
     action = action->mNext;
     if (returnToBase == 1) {
         cMoveGoal* move = action->StartMove();
-        move->SetDestination(kBaseCenters[command->mBase]);
+        move->SetDestination(kBasePositions[command->mBase]);
         action = action->mNext;
     }
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
@@ -1104,7 +1101,7 @@ cPlayerAction* RunToBaseAction32(cScene*, cPlayer* fielder, cFielderCommand* com
     if (command->mHasDirection == 1) {
         fn_8027A898(goal, command->GetDirection());
     } else {
-        COORD3 direction = Subtract(kPitchersRubber, GetBasePosition(command->mBase));
+        COORD3 direction = Subtract(kMoundPosition, GetBasePosition(command->mBase));
         fn_8027A898(goal, direction);
     }
     action->SetUnk38(command->mUnk0C);
@@ -1551,7 +1548,7 @@ COORD3 cInfieldStrategyCoords::GetCoords(int position)
 {
     COORD3 coords;
     if (position == INFIELD_PITCHER) {
-        coords = kPitchersRubber;
+        coords = kMoundPosition;
     } else {
         coords = Coords[Index(position)];
         coords.y = 0.0f;
@@ -1636,7 +1633,7 @@ COORD3 cInfieldOverrideCoords::GetCoords(int position)
 {
     COORD3 coords;
     if (position == INFIELD_PITCHER) {
-        coords = kPitchersRubber;
+        coords = kMoundPosition;
     } else {
         coords = Coords[Index(position)];
         coords.y = 0.0f;
