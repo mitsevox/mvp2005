@@ -7,6 +7,7 @@
 #include "common/ai/batter/batterai.h"
 #include "common/ai/bullpen/bullpenai.h"
 #include "common/ai/fielder/fielderai.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/team/defstrategymgr.h"
 #include "common/ai/team/defsubstitutionmgr.h"
@@ -206,7 +207,7 @@ void cAIManager::StartBatterRunning()
     mUmpireAI->OnBatterStartsRunning();
     mFielderAI->Unk801DBC48();
     mRunnerAI->StartBatterRunning();
-    fn_8037893C(&mScene->mSceneEventNode, 0x74, 0, 0, 0);
+    fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE, 0, 0, 0);
 }
 
 // Changes the role AIs from handling a pitch to handling a ball in play.

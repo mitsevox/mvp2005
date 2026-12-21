@@ -2,23 +2,23 @@
 #include "realcore/realsystem/inittmr.h"
 
 #include <dolphin/os/OSMessage.h>
+#include <dolphin/os/OSThread.h>
 
-extern int TimesInited;
-extern OSMessageQueue TimerThreadMsgQ;
-
-extern TimerWorker lbl_806B83A8;
-extern void* lbl_806B8328[32];
+int TimesInited = 0;
+OSMessageQueue TimerThreadMsgQ;
+void* TimerThreadMsgs[32];
+OSThread TimerThread;
+unsigned char TimerThreadStack[4096];
 
 void* TimerThreadFunc(void*);
 
 // Starts the timer worker for the first caller; later callers share it.
 void ttInit() {
     if (TimesInited == 0) {
-        OSCreateThread(&lbl_806B83A8.thread, TimerThreadFunc, 0,
-                       lbl_806B83A8.stack + sizeof(lbl_806B83A8.stack),
-                       sizeof(lbl_806B83A8.stack), 4, OS_THREAD_ATTR_DETACH);
-        OSInitMessageQueue(&TimerThreadMsgQ, lbl_806B8328, 32);
-        OSResumeThread(&lbl_806B83A8.thread);
+        OSCreateThread(&TimerThread, TimerThreadFunc, 0, TimerThreadStack + sizeof(TimerThreadStack),
+                       sizeof(TimerThreadStack), 4, OS_THREAD_ATTR_DETACH);
+        OSInitMessageQueue(&TimerThreadMsgQ, TimerThreadMsgs, 32);
+        OSResumeThread(&TimerThread);
     }
     ++TimesInited;
 }

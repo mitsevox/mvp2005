@@ -8,7 +8,7 @@
 // Diagnostic __LINE__ values passed to the command setter are EA's, set with #line.
 #include "common/ai/runner/runneraiprivate.h"
 #include "common/ai/batter/batterai.h"
-#include "common/ai/general/gameeventdata.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/umpire/umpireai.h"
@@ -32,11 +32,6 @@ extern const COORD3 lbl_8068CDD8;
 extern const COORD3 lbl_8068CDF0;
 extern const COORD3 lbl_8068CE14;
 }
-
-enum {
-    BASEBALLEVENT_POSSIBLE_PLAY_END = 0x37,
-    BASEBALLEVENT_POSSIBLE_PLAY_RESTART = 0x38
-};
 
 // Uses the runner's target base when the action has no explicit base.
 extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer* runner, int base)
@@ -682,7 +677,7 @@ void cSteals::NotifyBreak(cPlayer* runner) {
     int i = runner->mSlot - 9;
     if (!mRecords[i].mNotified) {
         cStealAttemptEvent event(runner, runner->cPlayerPart58C::mInt30);
-        fn_8037893C(&mScene->mSceneEventNode, event.mEvent, &event, 0, 0);
+        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mRecords[i].mNotified = 1;
     }
 }
@@ -864,7 +859,7 @@ bool cRunAssignments::SetState(cPlayer* runner, int state) {
     }
     if (posted) {
         mRunners[i].mState = state;
-        fn_8037893C(&runner->mScene->mSceneEventNode, event.mEvent, &event, 0, 0);
+        fn_8037893C(&runner->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
     return posted;
 }

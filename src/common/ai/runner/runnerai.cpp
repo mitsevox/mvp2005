@@ -6,7 +6,7 @@
 
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/physics/ball.h"
-#include "common/ai/general/gameeventdata.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/batter/batterai.h"
 #include "common/ai/runner/runneraiprivate.h"
 #include "common/ai/scenes/scene.h"

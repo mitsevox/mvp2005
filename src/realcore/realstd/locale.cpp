@@ -14,13 +14,18 @@ static inline unsigned int ReadLocale32(const unsigned char* bytes) {
     return ((unsigned int)bytes[3] << 24) | (bytes[2] << 16) | (bytes[1] << 8) | bytes[0];
 }
 
+// Writes a 16-bit field to the little-endian locale stream.
+static inline void WriteLocale16(unsigned char* bytes, unsigned int value) {
+    bytes[0] = value;
+    bytes[1] = value >> 8;
+}
+
 // Changes the language used by subsequent lookups in the loaded locale.
 extern "C" void LOCALE_setstate(void* locale, LOCALESTATE state, unsigned short value) {
     if (state == LOCALE_LANGUAGEID) {
         LocaleHeader* header = (LocaleHeader*)locale;
-        unsigned char* bytes = (unsigned char*)&header->language;
-        bytes[0] = value;
-        bytes[1] = value >> 8;
+        header->language = value;
+        WriteLocale16((unsigned char*)&header->language, value);
     }
 }
 
@@ -31,28 +36,24 @@ static int compare(const void* id, const void* element) {
 
 // Resolves a stable string ID through the optional index. A missing ID returns -1.
 static int getstringidbyindex(unsigned short id, const LOCALE_INDEX* index) {
-    const LOCALE_INDEX_ENTRY* entry = (const LOCALE_INDEX_ENTRY*)bsearch(
+    const unsigned short* entry = (const unsigned short*)bsearch(
         &id, index->entries, ReadLocale32(index->entryCount), sizeof(LOCALE_INDEX_ENTRY), compare);
-    if (entry) {
-        return ReadLocale16(entry->stringIndex);
-    }
-    return -1;
+    return entry ? (int)ReadLocale16((const unsigned char*)++entry) : -1;
 }
 
 // Returns the requested string in the active language, or null when the ID is absent.
 extern "C" const unsigned short* LOCALE_getstr(const void* locale, int stringId) {
     const unsigned char* bytes = (const unsigned char*)locale;
     const LocaleHeader* header = (const LocaleHeader*)locale;
+    int index = stringId;
     if (header->flags & 1) {
-        stringId = getstringidbyindex(stringId, (const LOCALE_INDEX*)(bytes + ReadLocale32(header->indexOffset)));
+        index = getstringidbyindex(stringId, (const LOCALE_INDEX*)(bytes + ReadLocale32(header->indexOffset)));
     }
     int languageId = ReadLocale16((const unsigned char*)&header->language);
     const unsigned char* languageBytes = bytes + ReadLocale32(header->languageOffsets[languageId]);
     const LocaleLanguage* language = (const LocaleLanguage*)languageBytes;
-    if (stringId >= 0 && (unsigned int)stringId < ReadLocale32(language->stringCount)) {
-        return (const unsigned short*)(languageBytes + ReadLocale32(language->stringOffsets[stringId]));
-    }
-    return 0;
+    return (index >= 0 && (unsigned int)index < ReadLocale32(language->stringCount)) ?
+        (const unsigned short*)(languageBytes + ReadLocale32(language->stringOffsets[index])) : 0;
 }
 
 // Converts the code units of every string to native byte order when the loader requests it.
