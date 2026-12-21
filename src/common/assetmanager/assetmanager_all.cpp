@@ -1,6 +1,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
 #include "common/ai/player/player.h"
+#include "common/ai/scenes/scene.h"
 #include "eagl/dlopen.h"
 #include "eagl/eaglanim.h"
 #include "eagl/model.h"
@@ -515,7 +516,6 @@ extern "C" void PollMediaAfterResourceError(const char* path);
 extern ResourceReadStatus lbl_8068B4F8;
 extern ResourcePoller* lbl_8061EAE4;
 extern ResourceTagStore* lbl_8061EA68;
-extern "C" float fn_801A0744(cScene* scene);
 extern "C" void fn_802B1D44(ResourceTagStore* store);
 extern "C" int ReadResourceFileIntoBuffer(const char* path, void* buffer, int length);
 extern const char lbl_805E02C0[];
@@ -1145,7 +1145,7 @@ extern "C" void ReleaseResourcePoller()
 // Records zero while the previous scene time is negative, otherwise the elapsed time.
 void UpdateResourcePollerTime(ResourcePoller* poller)
 {
-    float time = fn_801A0744(poller->scene);
+    float time = poller->scene->GetTime();
     poller->elapsedTime = poller->previousTime < 0.0f ? 0.0f : time - poller->previousTime;
     poller->previousTime = time;
 }

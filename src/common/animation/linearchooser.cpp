@@ -226,11 +226,6 @@ static inline COORD3 Subtract(const COORD3& a, const COORD3& b) {
     return r;
 }
 
-// The vector's length.
-static inline float Length(const COORD3& v) {
-    return Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
 // True when the ball is farther than the player from the object the scene's +0x54C record points to.
 int cLinearChooser::IsPlayerCloser(cChooseContext* context) {
     cPlayer* player = context->GetPlayer();

@@ -44,6 +44,25 @@ float cScene::RandomizeClampedValue(float value, float scale)
     return result > 1.0f ? 1.0f : (result < 0.0f ? 0.0f : result);
 }
 
+// Empties the field and forgets the ball in play before the next game or practice.
+void cScene::Reset()
+{
+    cSceneBase::Reset();
+    for (int i = 0; i < 13; ++i)
+        mPlayers[i] = 0;
+    mSimulateToEndOfPlay = 0;
+    mUnk780 = 0;
+    mUnk784 = 0;
+    mUnk788 = 0;
+    mUnk78C = 0;
+    mUnk790 = 0;
+    mUnk794 = 0;
+    mBall = 0;
+    mBallPoolCursor = -1;
+    mUnk6DC = 0;
+    mSelectedBallSlot = -1;
+}
+
 // The shared input latches hold one full word per action.
 extern int lbl_8068BF34[265];
 
@@ -229,6 +248,24 @@ void cScene::AdvanceBattingOrder()
     cSceneBattingOrder& order = setup->mRoster->mTeams[side].mBattingOrder;
     order.mPosition = (order.mPosition + 1) % order.mCount;
     fn_80081D70(setup->mRoster);
+}
+
+// The camera of one of the scene's layers. A layer the scene did not open has none.
+cPresentationCamera* cScene::GetLayerCamera(int index)
+{
+    cPresentationView* layer = GetLayer(index);
+    if (layer)
+        return layer->mCamera;
+    return 0;
+}
+
+// The camera and actor scripts running in one of the scene's layers.
+cScriptPlayback* cScene::GetLayerPlayback(int index)
+{
+    cPresentationView* layer = GetLayer(index);
+    if (layer)
+        return layer->mPlayback;
+    return 0;
 }
 
 // Scene mode 1 uses the first roster player directly instead of a lineup selection.

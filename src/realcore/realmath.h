@@ -63,4 +63,9 @@ extern "C" float rcos(float turns);
 // ours.
 extern MATRIX4 gIdentityMatrix;
 
+// Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
+inline float Length(const COORD3& v) {
+    return Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
 #endif
