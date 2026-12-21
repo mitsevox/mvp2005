@@ -76,6 +76,7 @@ static inline unsigned short SwapShort(unsigned short value) {
     return (value << 8) | (value >> 8);
 }
 
+// Turns a little-endian long around, one half at a time.
 static inline unsigned int SwapLong(unsigned int value) {
     return SwapShort(value >> 16) | (SwapShort(value) << 16);
 }
