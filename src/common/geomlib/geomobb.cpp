@@ -23,7 +23,7 @@ void GeomObb::CopyFrom(const GeomObb* src, const COORD4* scale) {
     CopyProperties(src);
     mLocalMatrix = src->mLocalMatrix;
     COORD4& origin = *(COORD4*)mLocalMatrix.m44[3];
-    v4copy3(&origin, v4scale3(origin, scale->x));
+    v4copy3(&origin, v3scale(v4xyz(origin), scale->x));
     v4copy(&mHalfSize, GeomVec4(src->mHalfSize.x * scale->x, src->mHalfSize.y * scale->y,
                                 src->mHalfSize.z * scale->z, src->mHalfSize.w));
     mMatrix = mLocalMatrix;
@@ -37,7 +37,7 @@ void GeomObb::SetScaled(const Geom* src, const COORD4* scale) {
     GEOM_ASSERT(src->mType == GEOM_OBB);
     const GeomObb* obb = (const GeomObb*)src;
     COORD4& origin = *(COORD4*)mLocalMatrix.m44[3];
-    v4copy3(&origin, v4scale3(*(const COORD4*)obb->mLocalMatrix.m44[3], scale->x));
+    v4copy3(&origin, v3scale(v4xyz(m4row(obb->mLocalMatrix, 3)), scale->x));
     v4copy((COORD4*)mMatrix.m44[3], origin);
     mHalfSize.x = obb->mHalfSize.x * scale->y;
     mHalfSize.y = obb->mHalfSize.y * scale->y;

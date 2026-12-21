@@ -239,6 +239,15 @@ public:
 class cStadiumScoreboard;
 class cSceneReplay;
 
+// The field slots with a fixed role.
+enum ePlayerSlot {
+    kSlotPitcher = 0,
+    kSlotBatter = 9,
+    kSlotRunnerFirst = 10,
+    kSlotRunnerSecond = 11,
+    kSlotRunnerThird = 12
+};
+
 // What a scene is built on: an owner that animation clients register with, which counts frames and
 // holds the recording a replay plays back. In progress: its code is at 0x801A0318, and only the
 // members matched code reads are declared.
@@ -358,6 +367,13 @@ public:
     bool IsScenarioMode();
     bool HasRunnersOnBase();
     bool Unk801A2400();
+
+    // A random float from 0 up to top. file and line name the caller (__FILE__, __LINE__).
+    // Defined in chooser.h with the generator.
+    float RandomFloat(float top, const char* file, int line);
+
+    // The player in one named field slot.
+    cPlayer* GetPlayer(ePlayerSlot slot);
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {

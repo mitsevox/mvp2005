@@ -11,3 +11,5 @@ zero to the second. The random call at 0x801D3530 carries batteraicpu.cpp line 1
 
 The middle form has the target instruction order with a different volatile register for
 the scene pointer and the low endpoint's constant address.
+
+Exact (100% objdiff) with the draw through `cScene::RandomFloat` inside `Interpolate`.

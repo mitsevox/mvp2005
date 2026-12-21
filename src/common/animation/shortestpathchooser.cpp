@@ -19,8 +19,8 @@ cTunables* cShortestPathChooser::Create() {
 // The chooser supplies no asset. Full blend weight is the default for the common chain.
 int cShortestPathChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b, int c,
                                 int d) {
-    choice->mKind = 0;
-    choice->mAsset = 0;
-    choice->mBlend = 1.0f;
+    choice->mAssetCount = 0;
+    choice->mAssets[0] = 0;
+    choice->mWeights[0] = 1.0f;
     return Finish(choice, context, a, b, c, d);
 }

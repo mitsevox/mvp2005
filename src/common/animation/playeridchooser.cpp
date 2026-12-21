@@ -108,7 +108,7 @@ int ICommonPlayerID::Choose(cChoice* choice, cChooseContext* context, int a, int
     int count = ids->mNumIDs;
     cAnimAsset* asset;
     int playerID;
-    choice->mKind = 1;
+    choice->mAssetCount = 1;
     if (count) {
         if (count == 1) {
             ids->Get(0, &asset, &playerID);
@@ -122,12 +122,12 @@ int ICommonPlayerID::Choose(cChoice* choice, cChooseContext* context, int a, int
                 asset = PickDefault(player->mScene, count);
         }
     } else {
-        choice->mKind = 0;
+        choice->mAssetCount = 0;
         asset = 0;
         playerID = 0;
     }
-    choice->mAsset = asset;
-    choice->mBlend = 1.0f;
+    choice->mAssets[0] = asset;
+    choice->mWeights[0] = 1.0f;
     return Finish(choice, context, a, b, c, d);
 }
 
@@ -204,7 +204,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
     cSignatureList* list = &mList;
     int count = list->mCount;
     cAnimAsset* asset;
-    choice->mKind = 1;
+    choice->mAssetCount = 1;
     if (count) {
         if (!mResolved) {
             mResolved = 1;
@@ -274,11 +274,11 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
             asset = list->Get(signature);
         }
     } else {
-        choice->mKind = 0;
+        choice->mAssetCount = 0;
         asset = 0;
     }
-    choice->mAsset = asset;
-    choice->mBlend = 1.0f;
+    choice->mAssets[0] = asset;
+    choice->mWeights[0] = 1.0f;
     return Finish(choice, context, a, b, c, d);
 }
 

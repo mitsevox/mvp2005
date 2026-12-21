@@ -70,7 +70,7 @@ void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
 
 // Checks whether the player's current animation needs the reach movement path.
 bool cMoveGoal::NeedsMovementAnimation(cPlayer* player) {
-    return fn_8026DC5C(player, 0);
+    return Unk8026DC5C(player, 0);
 }
 
 // Updates the embedded movement and maps its selection to the reach path's status.
