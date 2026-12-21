@@ -7,6 +7,7 @@
 extern const int gSpeechVolumeGroups[NUM_SPEECH_VOLUMES];
 extern const char* gAudioAITag;
 
+// Every volume is 0 until the tuning record is loaded.
 cSndMixer::cSndMixer() : cTunables(0x9A0B3B52)
 {
     for (int i = 0; i < NUM_SOUND_VOLUMES; i++) {
@@ -19,6 +20,7 @@ cSndMixer::cSndMixer() : cTunables(0x9A0B3B52)
     mMasterVolume = 100;
 }
 
+// Gives each volume its name, its group and its limits in the tuning record.
 void cSndMixer::Register()
 {
     SetTag("aud");
@@ -144,6 +146,7 @@ void cSndMixer::Register()
     EndGroup("FEVolume");
 }
 
+// The record holds nothing to free.
 cSndMixer::~cSndMixer()
 {
 }
@@ -154,11 +157,13 @@ cSndMixer* cSndMixer::Find(unsigned int nameHash)
     return (cSndMixer*)cTunablesList::Get()->Find(0x9A0B3B52, nameHash, 0);
 }
 
+// Makes an empty record of the same kind.
 cTunables* cSndMixer::Create()
 {
     return new (gMainHeap) cSndMixer;
 }
 
+// New volumes take effect at once.
 void cSndMixer::Slot8()
 {
     Apply();
@@ -184,6 +189,7 @@ void cSndMixer::Apply()
     ApplyMusic();
 }
 
+// Sets the volume of each kind of speech in the ballpark.
 void cSndMixer::ApplySpeech()
 {
     for (int i = 0; i < NUM_SPEECH_VOLUMES; i++) {
@@ -215,6 +221,7 @@ void cSndMixer::ApplyMusic()
     SongPlayer::Get()->SetVolume(percent);
 }
 
+// Sets the volumes of the sounds of the ballpark and the minigames.
 void cSndMixer::ApplyGameSounds()
 {
     for (int i = 0; i < VOLUME_FeSfxVolume; i++) {
@@ -222,6 +229,7 @@ void cSndMixer::ApplyGameSounds()
     }
 }
 
+// Sets the volumes that the menus use.
 void cSndMixer::ApplyFrontendSounds()
 {
     for (int i = VOLUME_FeSfxVolume; i < NUM_SOUND_VOLUMES; i++) {
@@ -229,6 +237,7 @@ void cSndMixer::ApplyFrontendSounds()
     }
 }
 
+// The sound events take a master volume only once their interfaces are registered.
 void cSndMixer::ApplyMaster()
 {
     if (SoundBankManager::Get()->AreInterfacesRegistered() == true) {
@@ -249,6 +258,7 @@ int cSndMixer::GetPercent(float volume, int group)
     return percent;
 }
 
+// Sets how loud one group of sounds is, from 0 to 1, and works every volume out again.
 void cSndMixer::SetGroupVolume(int group, float volume)
 {
     float level = volume > 1.0f ? 1.0f : (volume < 0.0f ? 0.0f : volume);
@@ -256,12 +266,14 @@ void cSndMixer::SetGroupVolume(int group, float volume)
     Apply();
 }
 
+// Sets the master volume, from 0 to 100, and works every volume out again.
 void cSndMixer::SetMasterVolume(int percent)
 {
     mMasterVolume = percent > 100 ? 100 : (percent < 0 ? 0 : percent);
     Apply();
 }
 
+// The limits before the tuning record is loaded. Most of them are 0.
 cAudioAIMixer::cAudioAIMixer() : cTunables(0x871AE7A9)
 {
     MaxCurveOnStrtHit = 0.0f;
@@ -312,6 +324,7 @@ cAudioAIMixer::cAudioAIMixer() : cTunables(0x871AE7A9)
     PopFlyDirectDist = 0.0f;
 }
 
+// Gives each limit its name, its group and its range in the tuning record.
 void cAudioAIMixer::Register()
 {
     SetTag(gAudioAITag);
@@ -379,15 +392,18 @@ void cAudioAIMixer::Register()
     EndGroup("CloseStuff");
 }
 
+// The record holds nothing to free.
 cAudioAIMixer::~cAudioAIMixer()
 {
 }
 
+// Finds a record of limits by the hash of its name.
 cAudioAIMixer* cAudioAIMixer::Find(unsigned int nameHash)
 {
     return (cAudioAIMixer*)cTunablesList::Get()->Find(0x871AE7A9, nameHash, 0);
 }
 
+// Makes an empty record of the same kind.
 cTunables* cAudioAIMixer::Create()
 {
     return new (gMainHeap) cAudioAIMixer;

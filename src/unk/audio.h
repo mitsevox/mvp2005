@@ -25,6 +25,28 @@ private:
     void* mpPool;
 };
 
+// In progress. The part of the commentary that holds the limits between kinds of hits and plays. The one
+// for the infield is kept in inches.
+class Unk80048A10
+{
+public:
+    Unk80048A10();
+    virtual ~Unk80048A10();
+
+    void SetCloseFoulDistance(float distance) { mCloseFoulDistance = distance; }
+    void SetClosePlayOutDist(float distance) { mClosePlayOutDist = distance; }
+    void SetEasyPlayOutDist(float distance) { mEasyPlayOutDist = distance; }
+    void SetInField(float feet) { mInField = feet * 12.0f; }
+
+private:
+    char mPad000[0x9E4];
+    float mCloseFoulDistance;
+    float mClosePlayOutDist;
+    float mEasyPlayOutDist;
+    float mInField;
+    char mPad9F4[0xEC];
+};
+
 // In progress. Picks the lines the commentators say and queues them.
 class Commentary
 {
@@ -44,24 +66,19 @@ public:
     }
     bool HasUnk74() const { return IsReady() && mUnk74; }
 
-    static void SetLimit(float& limit, float value) { limit = value; }
-    static void SetLimitInInches(float& limit, float feet) { limit = feet * 12.0f; }
-    void SetCloseFoulDistance(float distance) { SetLimit(mCloseFoulDistance, distance); }
-    void SetClosePlayOutDist(float distance) { SetLimit(mClosePlayOutDist, distance); }
-    void SetEasyPlayOutDist(float distance) { SetLimit(mEasyPlayOutDist, distance); }
-    void SetInField(float distance) { SetLimitInInches(mInField, distance); }
+    void SetCloseFoulDistance(float distance) { mUnkFC.SetCloseFoulDistance(distance); }
+    void SetClosePlayOutDist(float distance) { mUnkFC.SetClosePlayOutDist(distance); }
+    void SetEasyPlayOutDist(float distance) { mUnkFC.SetEasyPlayOutDist(distance); }
+    void SetInField(float feet) { mUnkFC.SetInField(feet); }
 
 private:
     char mPad00[0x74];
     int mUnk74;
     char mPad78[0x7C];
     bool mEnabled;
-    char mPadF8[0x9E8];
-    float mCloseFoulDistance;
-    float mClosePlayOutDist;
-    float mEasyPlayOutDist;
-    float mInField;
-    char mPadAF0[0x110];
+    char mPadF8[4];
+    Unk80048A10 mUnkFC;
+    char mPadBE0[0x20];
     int mState;
 };
 

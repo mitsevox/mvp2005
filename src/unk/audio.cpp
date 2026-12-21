@@ -38,6 +38,7 @@ void FreeCsis(void* block)
     }
 }
 
+// Takes the memory from the allocator's own heap. The flags are not used.
 void* cMVPCsisAllocator::Alloc(size_t size, const EA::TagValuePair& flags)
 {
     return new ((cMemHeap*)mMemoryClass) char[size];
@@ -51,12 +52,13 @@ void cMVPCsisAllocator::Free(void* block, size_t size)
     }
 }
 
-// Only the audio system holds the allocator, so it does not count its users.
+// The allocator does not count its users.
 int cMVPCsisAllocator::AddRef()
 {
     return 0;
 }
 
+// Does not free the allocator; only Destroy does.
 int cMVPCsisAllocator::Release()
 {
     return 0;
@@ -70,6 +72,7 @@ cMVPCsisAllocator::cMVPCsisAllocator()
     MEMCLASS_create(mMemoryClass, "cMVPCsisAllocator", mpPool, 0x6400, 4, 4, 0, 0, 0, 1);
 }
 
+// Gives the heap and its block back.
 cMVPCsisAllocator::~cMVPCsisAllocator()
 {
     MEMCLASS_remove(mMemoryClass);
@@ -79,6 +82,7 @@ cMVPCsisAllocator::~cMVPCsisAllocator()
     gCsisAllocator = 0;
 }
 
+// The allocator is made the first time something asks for it.
 cMVPCsisAllocator* cMVPCsisAllocator::Get()
 {
     if (!gCsisAllocator) {
@@ -87,6 +91,7 @@ cMVPCsisAllocator* cMVPCsisAllocator::Get()
     return gCsisAllocator;
 }
 
+// Deletes the allocator, if there is one.
 void cMVPCsisAllocator::Destroy()
 {
     if (gCsisAllocator) {
@@ -94,16 +99,19 @@ void cMVPCsisAllocator::Destroy()
     }
 }
 
+// Makes the one object the menus play their sounds through.
 void FrontendAudio::Create()
 {
     gFrontendAudio = new ((cMemHeap*)0) FrontendAudio;
 }
 
+// Returns that object, or 0 before Create.
 FrontendAudio* FrontendAudio::Get()
 {
     return gFrontendAudio;
 }
 
+// Deletes it, which also leaves the menus' audio mode.
 void FrontendAudio::Destroy()
 {
     if (gFrontendAudio) {
@@ -124,16 +132,19 @@ FrontendAudio::FrontendAudio()
     mSoundOff = false;
 }
 
+// Loads what the menus need from the audio.
 void FrontendAudio::EnterFrontend()
 {
     AudioSystem::Get()->EnterMode(AUDIOMODE_FE);
 }
 
+// Unloads it again.
 void FrontendAudio::LeaveFrontend()
 {
     AudioSystem::Get()->LeaveMode(AUDIOMODE_FE);
 }
 
+// Counts down to when the crowd may react in the same way again.
 void FrontendAudio::Update()
 {
     if (mReactionDelay >= 0) {
@@ -141,6 +152,7 @@ void FrontendAudio::Update()
     }
 }
 
+// Leaves the menus' audio mode.
 FrontendAudio::~FrontendAudio()
 {
     gFrontendAudio = 0;
@@ -217,6 +229,7 @@ void FrontendAudio::Play(int sound)
     }
 }
 
+// The volume the player chose for a group of sounds, from 0 to 1.
 float FrontendAudio::GetGroupVolume(int group)
 {
     return gGroupVolumes[group];
@@ -246,6 +259,7 @@ void FrontendAudio::StartCrowd(float attendance)
     }
 }
 
+// Stops the noise that StartCrowd started.
 void FrontendAudio::StopCrowd()
 {
     CrowdSounds::Get()->StopNoise(true);
@@ -284,11 +298,13 @@ void FrontendAudio::SetSongs(int mask)
     }
 }
 
+// Passes how excited the crowd is on to the crowd sounds.
 void FrontendAudio::SetCrowdIntensity(float intensity)
 {
     CrowdSounds::Get()->SetIntensity(intensity, true);
 }
 
+// The audio starts switched off, with no mode in use.
 AudioSystem::AudioSystem() : cAnimClient(0x12, 0)
 {
     mEnabled = false;
@@ -300,6 +316,7 @@ AudioSystem::AudioSystem() : cAnimClient(0x12, 0)
     }
 }
 
+// The audio system is made the first time something asks for it.
 AudioSystem* AudioSystem::Get()
 {
     if (!gAudioSystem) {
@@ -308,6 +325,7 @@ AudioSystem* AudioSystem::Get()
     return gAudioSystem;
 }
 
+// Destroy takes the parts down before it deletes the system.
 AudioSystem::~AudioSystem()
 {
 }
@@ -342,6 +360,7 @@ void AudioSystem::Destroy()
     }
 }
 
+// Switches every part of the audio on.
 void AudioSystem::Enable()
 {
     mEnabled = true;
@@ -530,16 +549,19 @@ void AudioSystem::AddState(int* total, int state)
     }
 }
 
+// True while a mode is in use and at least a part of what it needs is loaded.
 bool AudioSystem::IsModeReady(int mode)
 {
     return mEnabled == true && mModes[mode].mUsers && mModes[mode].mState >= AUDIO_STATE_PARTIAL;
 }
 
+// Init calls this before it starts the sound library.
 bool AudioSystem::SetUpOutput()
 {
     return SetUpVoices();
 }
 
+// Asks the sound library for 32 voices, and for its output mode 8.
 bool AudioSystem::SetUpVoices()
 {
     Snd::System::SetVoices((Snd::Device)0, 32);
@@ -548,6 +570,7 @@ bool AudioSystem::SetUpVoices()
     return true;
 }
 
+// True once Enable has switched the audio on.
 bool AudioSystem::IsEnabled()
 {
     return mEnabled;

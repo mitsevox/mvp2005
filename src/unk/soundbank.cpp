@@ -201,6 +201,7 @@ SoundBank::SoundBank()
     }
 }
 
+// A bank that is still loaded is taken from the sound library first.
 SoundBank::~SoundBank()
 {
     if (IsLoaded() == true) {
@@ -370,6 +371,7 @@ SoundBankManager* SoundBankManager::Get()
     return gSoundBankManager;
 }
 
+// Each bank unloads itself as it is destroyed.
 SoundBankManager::~SoundBankManager()
 {
 }

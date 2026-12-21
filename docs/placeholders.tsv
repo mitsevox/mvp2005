@@ -10,6 +10,7 @@ class	FnDeltaF1	src/eagl/eaglanim.h
 class	FnDeltaF3	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
+class	Unk80048A10	src/unk/audio.h
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
 class	cActionGoal13	src/common/animation/movementgoal.h
