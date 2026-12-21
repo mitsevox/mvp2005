@@ -4,7 +4,7 @@
 #ifndef FEGRIDGROUP_H
 #define FEGRIDGROUP_H
 
-#include "common/frontend/fespingroup.h"
+#include "common/frontend/feelement.h"
 
 // A table whose cells are the groups "X<column>Y<row>", one of them selected. It scrolls when there
 // are more rows or columns than it shows. In progress: virtual functions named by their slot are
@@ -39,9 +39,9 @@ public:
     virtual void Unk170();
     virtual void Unk178();
 
-    // The spin groups whose arrows show that there is more to scroll to.
-    virtual void SetRowSpinGroup(cFESpinGroup* spinGroup) { mRowSpinGroup = spinGroup; }
-    virtual void SetColumnSpinGroup(cFESpinGroup* spinGroup) { mColumnSpinGroup = spinGroup; }
+    // The scroll bars that show which part of the table is in view.
+    virtual void SetVScroll(cFEVScroll* scroll) { mVScroll = scroll; }
+    virtual void SetHScroll(cFEHScroll* scroll) { mHScroll = scroll; }
 
     // The directions, pressed and let go: move the selected cell.
     virtual void OnUp();
@@ -146,8 +146,8 @@ private:
     int mColumn;
     int mFirstVisibleRow;
     int mFirstVisibleColumn;
-    cFESpinGroup* mRowSpinGroup;
-    cFESpinGroup* mColumnSpinGroup;
+    cFEVScroll* mVScroll;
+    cFEHScroll* mHScroll;
     unsigned int mUnkBit0 : 1;
     unsigned int mUnkBit1 : 1;
     unsigned int mUnkBit2 : 1;
