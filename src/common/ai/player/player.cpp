@@ -1292,7 +1292,7 @@ void cPlayer::SetUnk658(cPlayerUnk658* value)
 }
 
 // Exposes the state word initialized to zero when a player is reset.
-int cPlayer::GetUnkA08()
+int cPlayer::SceneSlot4()
 {
     return mIntA08;
 }

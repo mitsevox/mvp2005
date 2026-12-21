@@ -188,6 +188,7 @@ struct cPlayerAnim {
 class cScene;
 class cCatchGoal;
 class cActorModelPart;
+struct AssetTextureKey;
 class cPlayerUnk658;
 
 // Shared injury settings. The retail record contains just the virtual table pointer.
@@ -209,6 +210,16 @@ class cPlayerActor : public cAnimActor {
 public:
     cPlayerActor(int kind, cScene* scene);
     virtual ~cPlayerActor() {}
+
+    virtual void Unk8023F298() = 0;
+    // Describes how the player looks in a field slot (-1: the slot last drawn), so the matching
+    // model and textures can be found.
+    virtual void Unk8023E674(AssetTextureKey* key, int slot) = 0;
+    // The detail level of the choice a track is showing, 4 when it shows none; -1 asks for the
+    // player's own.
+    virtual int Unk802419E0(int track) = 0;
+    // Asks for a track's model at a detail level.
+    virtual void Unk802414A0(int track, int level) = 0;
 
     // Clears the actor and both animation records.
     void Init();
@@ -619,11 +630,41 @@ public:
     virtual void Slot3();
 };
 
-// What a choice is made for: the animation choosers ask it for the player (animation lane's
-// name). In progress: only slot 1 is known.
+// What a choice is made for: the animation choosers ask it for the player and read or place its
+// body through it (animation lane's name).
 class cChooseContext {
 public:
     virtual cPlayer* GetPlayer() = 0;
+    virtual int GetHipsNodeIndex() = 0;
+    virtual int GetTrajectoryNodeIndex() = 0;
+    virtual int GetLeftConstraintNodeIndex() = 0;
+    virtual int Unk80256B90(int value) = 0;
+    virtual int Unk80256B98(int value) = 0;
+    virtual int Unk80256BA0() = 0;
+    virtual int Unk80256BB0() = 0;
+    virtual int IsUnk71CPositive() = 0;
+    virtual int Unk80256BFC() = 0;
+    virtual int Unk80256C30() = 0;
+    virtual const COORD3& GetModelScale() const = 0;
+    virtual float GetModelScaleFactor() const = 0;
+    virtual const COORD3& GetModelPosition() const = 0;
+    virtual void SetChooserPosition(const COORD3& position) = 0;
+    virtual void Unk80256CB4(float value) = 0;
+    virtual COORD3 GetAnimVector320() = 0;
+    virtual COORD3 GetAnimVector338() = 0;
+    virtual COORD3 GetAnimVector32C() = 0;
+    virtual const EAGL::Transform* GetChooserTransform() = 0;
+    virtual const EAGL::Transform* GetPoseTransform() = 0;
+    virtual float GetHeading() = 0;
+    virtual cLibNode* GetAuxiliaryAnimationNode() = 0;
+    virtual cLibNode* GetAnimationNode(int index) = 0;
+    // An animation reports an event it has reached, with that event's values.
+    virtual void Unk8024DB58(int event, const float* values) = 0;
+    virtual void GetChoicePoint0(COORD3* point) = 0;
+    virtual void GetChoicePoint1(COORD3* point) = 0;
+    virtual void GetChoicePoint2(COORD3* point) = 0;
+    virtual void GetChoicePoint3(COORD3* point) = 0;
+    virtual int Unk80256EBC() = 0;
 };
 
 namespace EAGL { class Model; }
@@ -864,6 +905,87 @@ public:
     cPlayer(cScene* scene, int int704, int int708, char byte70C);
     virtual ~cPlayer();
 
+    // cAnimActor's virtuals.
+    // Whether the player is batting or throwing left-handed.
+    virtual int SceneSlot4();
+    // The same, for the pose a track is showing.
+    virtual int SceneSlot5(int track);
+    virtual void SetModelNoPose(int noPose);
+    virtual void SetNoPose(int noPose);
+
+    // cPlayerActor's virtuals.
+    virtual void Unk8023F298();
+    virtual void Unk8023E674(AssetTextureKey* key, int slot);
+    virtual int Unk802419E0(int track);
+    virtual void Unk802414A0(int track, int level);
+
+    // The player's own virtuals.
+    virtual void Unk80241C24();
+    virtual void ClearAnimationChoice(cPlayerChoice628* choice);
+    virtual void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
+    virtual void SetUnk658(cPlayerUnk658* value);
+    virtual void SetHeading(float x, float heading, float z);
+    virtual void SetHeading(float heading);
+    virtual void SetHeading(const COORD3& angles);
+    virtual COORD3 GetHeadingAngles();
+    virtual int Unk80256A90();
+    virtual int Unk80256AC4();
+    virtual int Unk80256AF8();
+    virtual void ResetPlayer();
+    virtual float GetUnk6D4(int slot);
+    virtual void SetUnk6D4(int slot, float value);
+    // The best detail level of the choices the tracks show.
+    virtual int GetBestChoicePriority();
+    virtual int GetSlot6C0() const;
+
+    // cAnimClient's virtuals.
+    virtual void ClientSlot5();
+    virtual void ClientSlot6();
+    virtual void ClientSlot7();
+    virtual int SavePose(unsigned int** stream);
+    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
+    virtual void ApplyTrack(int track);
+    virtual void ClearTrack(int track);
+    virtual void Update();
+    virtual void ClientSlot13();
+    virtual void ClientSlot14();
+
+    // cLibNodeUser's virtuals.
+    virtual void Slot3();
+
+    // cChooseContext's virtuals. The chooser treats this body as the player implementing its
+    // context.
+    virtual cPlayer* GetPlayer() { return this; }
+    virtual int GetHipsNodeIndex();
+    virtual int GetTrajectoryNodeIndex();
+    virtual int GetLeftConstraintNodeIndex();
+    virtual int Unk80256B90(int value);
+    virtual int Unk80256B98(int value);
+    virtual int Unk80256BA0();
+    virtual int Unk80256BB0();
+    virtual int IsUnk71CPositive();
+    virtual int Unk80256BFC();
+    virtual int Unk80256C30();
+    virtual const COORD3& GetModelScale() const;
+    virtual float GetModelScaleFactor() const;
+    virtual const COORD3& GetModelPosition() const;
+    virtual void SetChooserPosition(const COORD3& position);
+    virtual void Unk80256CB4(float value);
+    virtual COORD3 GetAnimVector320();
+    virtual COORD3 GetAnimVector338();
+    virtual COORD3 GetAnimVector32C();
+    virtual const EAGL::Transform* GetChooserTransform();
+    virtual const EAGL::Transform* GetPoseTransform();
+    virtual float GetHeading();
+    virtual cLibNode* GetAuxiliaryAnimationNode();
+    virtual cLibNode* GetAnimationNode(int index);
+    virtual void Unk8024DB58(int event, const float* values);
+    virtual void GetChoicePoint0(COORD3* point);
+    virtual void GetChoicePoint1(COORD3* point);
+    virtual void GetChoicePoint2(COORD3* point);
+    virtual void GetChoicePoint3(COORD3* point);
+    virtual int Unk80256EBC();
+
     // Sets the player's state to its starting values; the constructor calls it.
     void Init();
 
@@ -990,38 +1112,10 @@ public:
     void Unk8024D1A4(const COORD3& point);
     // Normalizes a heading in radians before storing it on the primary animation node.
     void Unk80244858(float angle);
-    void SetHeading(float x, float heading, float z);
-    void SetHeading(float heading);
-    void SetHeading(const COORD3& angles);
-    void SetUnk658(cPlayerUnk658* value);
-    int GetUnkA08();
-    int Unk80256AC4();
-    int Unk80256AF8();
-    int Unk80256BFC();
-    virtual void SetNoPose(int noPose);
-    virtual void ClientSlot13();
-    float GetUnk6D4(int slot);
-    void SetUnk6D4(int slot, float value);
-    COORD3 GetAnimVector320();
-    COORD3 GetAnimVector32C();
-    COORD3 GetAnimVector338();
-    int IsUnk71CPositive();
     void Unk8023ECD4(int index, COORD3* point);
-    int GetBestChoicePriority();
-    void GetChoicePoint0(COORD3* point);
-    void GetChoicePoint1(COORD3* point);
-    void GetChoicePoint2(COORD3* point);
-    void GetChoicePoint3(COORD3* point);
-    void Unk8023F298();
-    int Unk80256EBC();
     // 0 in slot 1, else mAnim360's +0x2C.
     int GetAnimInt2C() { return mSlot == 1 ? 0 : mAnim360.mInt2C; }
 
-    virtual void Slot3();
-    // The chooser treats this body as the player implementing its context.
-    virtual cPlayer* GetPlayer() { return this; }
-    // Calls this body directly. The retail virtual slot is outside the declared vtable.
-    int GetSlot6C0() const;
     cPlayerFieldingTuning* GetFieldingTuning();
     cThrowMeterTunables* GetThrowMeterTunables();
     cPlayerRatingThresholdTuning* GetRatingThresholdTuning();
@@ -1030,26 +1124,8 @@ public:
     cPlayerTuningUnkCCF8* GetPitchingAdjustmentTuning();
     cPlayerInjuryTuning* GetInjuryTuning();
 
-    // Direct entries for player and chooser virtuals whose slots are not declared here.
-    int GetHipsNodeIndex();
-    int GetTrajectoryNodeIndex();
-    int GetLeftConstraintNodeIndex();
-    int Unk80256BA0();
-    void SetChooserPosition(const COORD3& position);
-    const EAGL::Transform* GetChooserTransform();
-    const EAGL::Transform* GetPoseTransform();
-    const COORD3& GetModelPosition() const;
-    const COORD3& GetModelScale() const;
-    float GetModelScaleFactor() const;
     cPlayerModelScaleTuning* GetModelScaleTuning();
     void SetModelScaleFromSize(float sizeInches);
-    COORD3 GetHeadingAngles();
-    float GetHeading();
-    cLibNode* GetAnimationNode(int index);
-    cLibNode* GetAuxiliaryAnimationNode();
-    void ResetPlayer();
-    void ClearAnimationChoice(cPlayerChoice628* choice);
-    void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
 
     int GetNearestBase(float* distanceSquared);
     void SetFieldSlot(int slot);
