@@ -1,11 +1,32 @@
 // rendermethod.cpp: libeaglSNz.a(rendermethod.o) in the FIFA 2005 and UEFA CL 04-05 maps; the
-// file name is theirs. Render methods and the vertex arrays GX draws from. In progress: the
-// empty static initializer (0x803DA43C) and its global constructor (0x803DA4C0) stay in asm.
+// file name is theirs. Render methods and the vertex arrays GX draws from. In progress: every
+// function is here; 0x24 bytes of .data at 0x806279CC, before the vertex arrays, are not explained.
 #include "eagl/geoprim.h"
+#include "eagl/printmessage.h"
+#include "eagl/profiler.h"
+#include "eagl/rendercontext.h"
 #include "eagl/rendermethod.h"
 #include <dolphin/gx/GXGeometry.h>
 
 using namespace EAGL;
+using namespace EAGLInternal;
+
+int* GeoPrim::gLastIdentifier = 0;
+int GeoPrim::gLastCompBlockIdx = -1;
+void (*RenderMethod::gCleanUpFunction)() = 0;
+
+// What the profiler charges drawing time to.
+InternalProfilerRegion ProfilePolySubmission("Poly Submission", 0);
+InternalProfilerRegion ProfileStateChanges("State Changes", 0);
+InternalProfilerRegion ProfileSkinning("Skinning", 0);
+InternalProfilerRegion ProfileMemoryFlushing("Memory Flushing", 0);
+InternalProfilerRegion ProfileUseTexture("Use Texture", 0);
+InternalProfilerRegion ProfileDrawSetup("Draw Setup", 0);
+InternalProfilerRegion ProfileMemCopies("Mem Copies", 0);
+InternalProfilerRegion ProfileDeferredDraws("Deferred Draws", 0);
+
+char* RenderMethod::gVertexArrays[GCA_VA_MAX_ATTR] = {0};
+unsigned char RenderMethod::gVertexStrides[GCA_VA_MAX_ATTR] = {0};
 
 // Moves one attribute's array on by count vertices and gives GX the new start.
 static inline void AdvanceArray(GXAttr attr, int count) {
@@ -53,6 +74,52 @@ RenderMethod::RenderMethod(void (*draw)(GeoPrim* prim), char** fieldNames, int* 
     : Draw(draw), mFieldNames(fieldNames), mFieldSizes(fieldSizes), mName(name), mNext(0) {
     mNext = gpFirstRenderMethod;
     gpFirstRenderMethod = this;
+}
+
+// The calls games made on RenderMethod before EAGL 4.09. Each one says it is on its way out.
+void RenderMethod::InsertUserDraw(void (*callBack)()) {
+    EAGL_DEPRECATED("RenderMethod::InsertUserDraw", "4.09.00", "nothing (no longer supported)");
+}
+
+void RenderMethod::SetVolatileBufferSize(unsigned int size) {
+    EAGL_DEPRECATED("RenderMethod::SetVolatileBufferSize", "4.09.00",
+                    "RenderContextExtension::SetVolatileBufferSize");
+    RenderContextExtension::SetVolatileBufferSize(size);
+}
+
+unsigned int RenderMethod::GetVolatileBufferHighWaterMark() {
+    EAGL_DEPRECATED("RenderMethod::GetVolatileBufferHighWaterMark", "4.09.00",
+                    "RenderContextExtension::GetVolatileBufferHighWaterMark");
+    return RenderContextExtension::GetVolatileBufferHighWaterMark();
+}
+
+void RenderMethod::ResetVolatileBufferHighWaterMark() {
+    EAGL_DEPRECATED("RenderMethod::ResetVolatileBufferHighWaterMark", "4.09.00",
+                    "RenderContextExtension::ResetVolatileBufferHighWaterMark");
+    RenderContextExtension::ResetVolatileBufferHighWaterMark();
+}
+
+GCBuffer* RenderMethod::GetCurrentVolatileBuffer() {
+    EAGL_DEPRECATED("RenderMethod::GetCurrentVolatileBuffer", "4.09.00",
+                    "RenderContextExtension::GetCurrentVolatileBuffer");
+    return RenderContextExtension::GetCurrentVolatileBuffer();
+}
+
+void RenderMethod::StartDataStuffing(void* dest, unsigned int numbytes) {
+    EAGL_DEPRECATED("RenderMethod::StartDataStuffing", "4.09.00",
+                    "RenderContextExtension::StartDataStuffing(void *dest, unsigned int numbytes)");
+    RenderContextExtension::StartDataStuffing(dest, numbytes);
+}
+
+void RenderMethod::StuffData(const void* data, unsigned int numbytes) {
+    EAGL_DEPRECATED("RenderMethod::StuffData", "4.09.00", "RenderContextExtension::StuffData");
+    RenderContextExtension::StuffData(data, numbytes);
+}
+
+void RenderMethod::StopDataStuffing() {
+    EAGL_DEPRECATED("RenderMethod::StopDataStuffing", "4.09.00",
+                    "RenderContextExtension::StopDataStuffing");
+    RenderContextExtension::EndDataStuffing();
 }
 
 // Gives GX an attribute's array and keeps it, so IncrementArrays can step it on.

@@ -127,6 +127,9 @@ public:
     virtual ~RenderContextExtension();
 
     static void WaitForDrawsToComplete();
+    static void SetVolatileBufferSize(unsigned int size);
+    static unsigned int GetVolatileBufferHighWaterMark();
+    static void ResetVolatileBufferHighWaterMark();
     static GCBuffer* GetCurrentVolatileBuffer();
     static void StartDataStuffing(void* buffer, unsigned int size);
     static void StuffData(const void* data, unsigned int size);
@@ -148,6 +151,9 @@ public:
     TextureRenderContext* mpBaseObject; // 0x20
     bool mOverridePixelFormat;         // 0x24
     int mPixelFormat;                   // 0x28
+
+    static VerbosityControl sVerbosityControl EAGL_DATA;
+    static const int DEFAULT_BASE_VERBOSITY;
 
     TextureRenderContextExtension(TextureRenderContext* baseObject);
     virtual ~TextureRenderContextExtension();
@@ -353,6 +359,7 @@ public:
     Device* mDevice;                                    // 0x74
 
     static VerbosityControl sVerbosityControl;
+    static const int DEFAULT_BASE_VERBOSITY;
 
     // EAGL's allocator macro, as on the classes the DWARF records.
     static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }

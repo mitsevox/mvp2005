@@ -7,6 +7,10 @@
 
 struct SHAPE;
 
+namespace EAGL {
+class DynamicLoader;
+}
+
 namespace EAGLInternal {
 
 // Retail libmatd.a DWARF, InstanceCrowd.o .debug 0xD56F. No data members.
@@ -140,7 +144,11 @@ struct RuntimeTARSlot {
     unsigned char mUnknown58[8];
 };
 
+// What the dynamic loader calls to build and destroy the texture archives in a loaded object.
+void TARConstructor(void* object, EAGL::DynamicLoader* loader, const char* name);
 void TARDestructor(void* ptr);
+void* RuntimeAllocTARConstructor(const char* name, EAGL::DynamicLoader* loader, int& count,
+                                 bool& found, const char* params);
 void RuntimeAllocTARDestructor(void* ptr, int count);
 
 } // namespace EAGLInternal

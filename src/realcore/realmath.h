@@ -62,5 +62,8 @@ extern "C" float rcos(float turns);
 // The identity matrix, a realmath global its static setup (0x80402570) fills in. The name is
 // ours.
 extern MATRIX4 gIdentityMatrix;
+// The same matrix as a constant (0x8060E938), for matrices that start out as the identity. The
+// name is ours.
+extern const MATRIX4 kIdentityMatrix;
 
 #endif
