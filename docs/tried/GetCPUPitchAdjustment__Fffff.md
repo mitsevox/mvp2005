@@ -7,3 +7,5 @@ expression scored 61.644627% in pinned objdiff and associated the wrong pair of 
 Computing the delivery factor from stamina and pitch value first preserves the target's
 multiply and fused adjustment order. The faithful form scores 58.471073% while the target
 retains more stack copies of the interpolation inputs and results before the ceil call.
+
+Exact (100% objdiff) with named range ends, the shared `Interpolate` and a `switch` on the clamped index.

@@ -1,6 +1,7 @@
 // Script selection routines used by the scene's script manager.
 #include "common/script/scriptmanager.h"
 #include "common/script/scriptcommandcontext.h"
+#include "common/script/scriptpresentation.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 
@@ -192,4 +193,15 @@ void cScriptManager::RouteScriptEvent(int id)
         RouteDefaultScriptEvent(id);
         break;
     }
+}
+
+// Ends the scripts on every view of the scene and gives the tuning they changed its old values back.
+void cScriptManager::StopScenePlayback()
+{
+    for (int view = 0; view < 6; ++view) {
+        cPresentationView* shown = mScene->GetLayer(view);
+        if (shown && shown->mPlayback)
+            shown->mPlayback->StopAll();
+    }
+    cTunablesList::Get()->ResetSecondary();
 }

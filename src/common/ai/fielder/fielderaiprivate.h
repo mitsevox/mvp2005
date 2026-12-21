@@ -7,23 +7,13 @@
 #include <math.h>
 
 #include "common/ai/fielder/liveplaytasks.h"
+#include "common/ai/general/fieldpoints.h"
 #include "gamelib/tunables.h"
 #include "realcore/realmath.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/team/defstrategymgr.h"
 
 class cFielderAIPrivate;
-
-// The front of the pitcher's rubber in inches, 60.5 feet from home plate along the diagonal x = z.
-// The name is ours.
-static const COORD3 kPitchersRubber = { 513.3595f, 0.0f, 513.3595f };
-// The middle of each base bag, in inches. Bases start with first at 0.
-static const COORD3 kBaseCenters[] = {
-    {    7.5f, 0.0f, 1072.5f },
-    { 1080.0f, 0.0f, 1080.0f },
-    { 1072.5f, 0.0f,    7.5f },
-    {    7.5f, 0.0f,    7.5f }
-};
 
 // The six infielders in the order the records list them, which is their scorebook number less one.
 // The names are ours.

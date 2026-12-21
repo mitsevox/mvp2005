@@ -1,0 +1,85 @@
+#include "common/frontend/screens/fedraftorder.h"
+
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
+
+// Starts with nothing looked up or chosen.
+cFEDraftOrder::cFEDraftOrder(const char* name, bool visible, bool enabled, int x, int y, int width,
+                             int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
+    mPicks = 0;
+    mRoundList = 0;
+    mRoundSpin = 0;
+    mUnk144 = 0;
+    mUnk148 = 0;
+    mUnk14C = 0;
+    mUnk150 = 0;
+    mUnk15C = 0;
+    mUnk160 = 0;
+}
+
+// Finds the list of picks and the round in the layout.
+void cFEDraftOrder::Init() {
+    cFEMenuScreen::Init();
+    mPicks = Get("CELL", true)->AsGridGroup();
+    mRoundList = Get("ROUND", true)->AsTextList();
+    mRoundSpin = Get("ROUNDSG", true)->AsSpinGroup();
+}
+
+// Moves up in the list of picks.
+bool cFEDraftOrder::OnUp(int pad) {
+    mPicks->OnUp();
+    return true;
+}
+
+// Up was let go: the list of picks stops scrolling.
+bool cFEDraftOrder::OnUpReleased(int pad) {
+    mPicks->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list of picks.
+bool cFEDraftOrder::OnDown(int pad) {
+    mPicks->OnDown();
+    return true;
+}
+
+// Down was let go: the list of picks stops scrolling.
+bool cFEDraftOrder::OnDownReleased(int pad) {
+    mPicks->OnDownReleased();
+    return true;
+}
+
+// Left turns back to the round before.
+bool cFEDraftOrder::OnLeft(int pad) {
+    if (mUnk150 && mUnk15C)
+        mRoundSpin->OnPrevious(true);
+    return true;
+}
+
+// Left was let go: stops turning back.
+bool cFEDraftOrder::OnLeftReleased(int pad) {
+    if (mUnk150 && mUnk15C)
+        mRoundSpin->OnPreviousReleased();
+    return true;
+}
+
+// Right turns on to the next round.
+bool cFEDraftOrder::OnRight(int pad) {
+    if (mUnk150 && mUnk15C)
+        mRoundSpin->OnNext(true);
+    return true;
+}
+
+// Right was let go: stops turning on.
+bool cFEDraftOrder::OnRightReleased(int pad) {
+    if (mUnk150 && mUnk15C)
+        mRoundSpin->OnNextReleased();
+    return true;
+}
+
+// Remembers the round that is on show.
+void cFEDraftOrder::Unk238() {
+    mUnk160 = (int)mRoundList->GetNumber();
+}

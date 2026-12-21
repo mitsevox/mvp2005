@@ -1,3 +1,4 @@
+#include "common/database/databaseemail.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databasepackedarray.h"
 #include "common/database/databasepacking.h"
@@ -15,6 +16,7 @@
 #include "common/assetmanager/assetmanager.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -1284,21 +1286,716 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
     ReleaseResourceArchiveBuffer(text, 6);
 }
 
-// Transfers the slot state and the compact record it accompanies.
-void DatabaseCompactTransferSlot::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    transfer.TransferBytes(cursor, &mPending, sizeof(mPending));
-    transfer.TransferBytes(cursor, &mSecondaryState, sizeof(mSecondaryState));
-    transfer.TransferBytes(cursor, &mRow, sizeof(mRow));
+class DatabaseLocaleResources;
+extern DatabaseLocaleResources* lbl_8061977C;
+
+extern "C" {
+unsigned short* fn_80090880(DatabaseLocaleResources* resources, int textId);
+void fn_800DD44C(PackedCalendarDate* date, unsigned short* text, int style);
+unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
+void fn_80119F48(char* text, float value);
+void fn_80119FF0(char* text, float value);
+unsigned int fn_80075948(cDatabaseTableManager* manager, unsigned int person);
+int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
+int fn_800E6058(int injury);
+void fn_800DFF0C(unsigned short* text, const unsigned short* suffix);
+int fn_8057CED4(unsigned int team, unsigned int otherTeam);
 }
 
-extern "C" void fn_80582AA0(DatabaseCompactSlotStore* store);
+// Transfers the slot state and the email it accompanies.
+void DatabaseEmailSlot::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mAsked, sizeof(mAsked));
+    transfer.TransferBytes(cursor, &mReplied, sizeof(mReplied));
+    transfer.TransferBytes(cursor, &mEmail, sizeof(mEmail));
+}
+
+// What an email's button opens, by action.
+const char* const kEmailActionNames[] = {
+    "TRADE",   "DEPTH",   "MINORS",     "DISABLED", "LEAGUENEWS", "TRADEBLOCKS", "SCOUTINGREPORT",
+    "LEADERS", "UPGRADE", "CONCESSION", "STORE",    "PROMODAY",   "ATTRACTIONS",
+};
+
+// Every kind of email starts turned on, with nothing asked.
+DatabaseEmailKind::DatabaseEmailKind()
+    : mBlocked(0)
+{
+    Reset();
+}
 
 // Clears the control word before resetting the existing slots.
-void DatabaseCompactSlotStore::Reset()
+void DatabaseEmailKind::Reset()
 {
-    mControlWord = 0;
-    fn_80582AA0(this);
+    mBlocked = 0;
+    ClearSlots();
+}
+
+// Writes the name the email comes from.
+void DatabaseEmailKind::GetSenderText(const DatabaseCompactRow& email, unsigned short* text, int limit) const
+{
+    GetText(0, email, text, limit);
+}
+
+// Writes the day the email was sent.
+void DatabaseEmailKind::GetDateText(const DatabaseCompactRow& email, unsigned short* text) const
+{
+    PackedCalendarDate date = fn_80329FA0(email.mTiming.mDay);
+    fn_800DD44C(&date, text, 2);
+}
+
+// Writes the subject line.
+void DatabaseEmailKind::GetSubjectText(const DatabaseCompactRow& email, unsigned short* text, int limit) const
+{
+    GetText(1, email, text, limit);
+}
+
+// Writes the message.
+void DatabaseEmailKind::GetBodyText(const DatabaseCompactRow& email, unsigned short* text, int limit) const
+{
+    GetText(2, email, text, limit);
+}
+
+// Fills the email's values into one part of its text. A reply's subject starts with its own prefix.
+void DatabaseEmailKind::GetText(int part, const DatabaseCompactRow& email, unsigned short* text, int limit) const
+{
+    int textId;
+    if (email.mReply) {
+        textId = GetReplyTextId(part, email);
+        if (part == 1) {
+            USTR_strcpy(text, fn_80090880(lbl_8061977C, 0x1D0A));
+            int length = USTR_strlen(fn_80090880(lbl_8061977C, 0x1D0A));
+            limit -= length;
+            text += length;
+        }
+    } else {
+        textId = GetTextId(part, email);
+    }
+    DatabaseEmailReader reader(email);
+    reader.FormatText(fn_80090880(lbl_8061977C, textId), text, limit);
+}
+
+// Most emails show the player they are about.
+unsigned int DatabaseEmailKind::GetPlayer(const DatabaseCompactRow& email) const
+{
+    DatabaseEmailReader reader(email);
+    return reader.GetPlayer();
+}
+
+// Tests whether the email has a button.
+int DatabaseEmailKind::HasAction(const DatabaseCompactRow& email) const
+{
+    if (GetAction(email) == kEmailActionNone)
+        return 0;
+    return 1;
+}
+
+// Gives the button's label and the name of what it opens.
+int DatabaseEmailKind::GetActionButton(const DatabaseCompactRow& email, int* textId, const char** name) const
+{
+    *textId = 0;
+    int action = GetAction(email);
+    if (HasAction(email)) {
+        int textIds[13] = {
+            0x1A2C, 0x3EE4, 0x41BB, 0xE35, 0x2371, 0x3FAE, 0x2EDD, 0x1905, 0x578B, 0x5C69, 0x583A, 0x5C68, 0x5C6A,
+        };
+        *name = kEmailActionNames[action];
+        *textId = textIds[action];
+        return 1;
+    }
+    return 0;
+}
+
+// Tests whether the button still makes sense: 1 when it does, otherwise what stands in the way.
+int DatabaseEmailKind::CheckAction(const DatabaseCompactRow& email) const
+{
+    if (HasAction(email)) {
+        int checks[16] = { 0, 6, 1, 1, 1, 0, 1, 0, 2, 0, 1, 0, 0, 0, 0, 0 };
+        int check = checks[email.mKind];
+        if (check) {
+            DatabaseEmailReader reader(email);
+            unsigned int player = reader.GetPlayer();
+            unsigned int team = lbl_8061930C->GetLabelRowWord(0);
+            if ((check & 1) && !IsPlayerInOrganization(player, team))
+                return 7;
+            if ((check & 2) && IsPlayerWithoutTeam(player))
+                return 8;
+            if ((check & 4) && IsPlayerOnOrganizationTeam(player, team))
+                return 9;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// Asks for the reply that goes with a slot, unless one is already on its way.
+void DatabaseEmailKind::Ask(int slot, int day, int choice)
+{
+    if (slot < CountSlots() && day) {
+        if (!IsSlotAsked(slot)) {
+            if (choice)
+                SetChoice(slot, choice);
+            GetSlot(slot)->mAsked = day;
+        }
+    }
+}
+
+// Sends every reply that is ready, and works on the ones that were asked for.
+void DatabaseEmailKind::Update(int day)
+{
+    for (int slot = 0; slot < CountSlots(); ++slot) {
+        if (GetSlot(slot)->IsAsked()) {
+            if (GetSlot(slot)->mReplied) {
+                DatabasePackedCodesRow email = GetSlot(slot)->mEmail;
+                Send(&email, email.GetDay(), 1, slot);
+                GetSlot(slot)->mAsked = 0;
+            } else if (SendReply(slot, day)) {
+                GetSlot(slot)->mAsked = 0;
+            }
+        }
+    }
+}
+
+// Forgets every question and reply.
+void DatabaseEmailKind::ClearSlots()
+{
+    for (int slot = 0; slot < CountSlots(); ++slot)
+        GetSlot(slot)->Clear();
+}
+
+// Forgets the replies but keeps the questions.
+void DatabaseEmailKind::ClearReplies()
+{
+    for (int slot = 0; slot < CountSlots(); ++slot)
+        GetSlot(slot)->ClearReply();
+}
+
+// Saves or loads the on or off setting and the slots.
+void DatabaseEmailKind::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mBlocked, sizeof(mBlocked));
+    for (int slot = 0; slot < CountSlots(); ++slot)
+        GetSlot(slot)->Transfer(cursor, transfer);
+}
+
+// Dates the email and puts it in the inbox. A reply is also kept in its slot,
+// and arrives even when this kind of email is turned off.
+int DatabaseEmailKind::Send(DatabasePackedCodesRow* email, int day, int isReply, int slot)
+{
+    if (!day)
+        day = lbl_8061930C->GetPairedRowBoundaryKey();
+    email->mTiming.mDay = day;
+    if (isReply) {
+        email->SetReply();
+        DatabaseEmailSlot* reply = GetSlot(slot);
+        reply->mEmail = *email;
+        reply->mEmail.SetReply();
+        reply->mReplied = 1;
+    }
+    if (!mBlocked || isReply)
+        lbl_8061930C->AppendCompactRow(email);
+    return 1;
+}
+
+// Picks the text id of one part.
+int DatabaseEmailKind::PickText(int part, DatabaseEmailText text) const
+{
+    switch (part) {
+    case 0:
+        return text.mSender;
+    case 1:
+        return text.mSubject;
+    case 2:
+        return text.mBody;
+    default:
+        return text.mSender;
+    }
+}
+
+// Tests whether the inbox already has an email of this kind about the player.
+int DatabaseEmailKind::WasPlayerEmailed(unsigned int player, int kind) const
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
+        const DatabaseCompactRow* email = manager->GetCompactRow(row);
+        if (kind == email->mKind) {
+            DatabaseEmailReader reader(*email);
+            if (reader.GetPlayer() == player)
+                return 1;
+        }
+    }
+    return 0;
+}
+
+// 1 for a starting pitcher, 2 for a reliever, 0 for a fielder.
+int DatabaseEmailKind::GetPitcherRole(unsigned int player) const
+{
+    int role = 0;
+    int position = lbl_8061930C->ReadAuxiliaryIntByKey(5, player);
+    if (position == 0)
+        role = 1;
+    else if (position == 10)
+        role = 2;
+    return role;
+}
+
+// Picks one of three values by odds that count up to one.
+int DatabaseEmailKind::PickWeighted(int first, int second, int third, float firstOdds, float secondOdds,
+                                    float thirdOdds) const
+{
+    int firstLimit = (int)(firstOdds * 100.0f);
+    int secondLimit = (int)(secondOdds * 100.0f);
+    int roll = rand() % 100;
+    if (roll >= 0 && roll < firstLimit)
+        return first;
+    return roll >= firstLimit && roll < secondLimit ? second : third;
+}
+
+// Tests whether the player is on no team.
+int DatabaseEmailKind::IsPlayerWithoutTeam(unsigned int player) const
+{
+    return fn_80077BC4(lbl_8061930C, player) == 0;
+}
+
+// Tests whether the player is on one of the four teams of an organization.
+int DatabaseEmailKind::IsPlayerOnOrganizationTeam(unsigned int player, unsigned int organization) const
+{
+    unsigned int current = fn_80077BC4(lbl_8061930C, player);
+    if (current && fn_8057CED4(organization, current))
+        return 1;
+    return 0;
+}
+
+// 1 while the player is still injured. Otherwise 11 for the last injury code and 10 for the rest.
+int DatabaseEmailKind::CheckInjury(unsigned int player, int injury) const
+{
+    if (lbl_8061930C->ReadAuxiliaryIntByKey(30, player))
+        return 1;
+    return injury != 0x31 ? 10 : 11;
+}
+
+// Writes a whole number.
+static void WriteNumber(unsigned short* text, const int* value)
+{
+    unsigned short format[8];
+    USTR_frombytes(format, (const unsigned char*)"%d");
+    USTR_sprintf(text, format, *value);
+}
+
+// Writes a float with two decimals.
+static void WriteHundredths(unsigned short* text, const int* value)
+{
+    char number[8];
+    fn_80119FF0(number, *(const float*)value);
+    USTR_decodehex(text, (const unsigned char*)number);
+}
+
+// Writes a player's first and last name.
+static void WritePlayerName(unsigned short* text, const int* value)
+{
+    char first[104];
+    char last[104];
+    unsigned short firstText[100];
+    unsigned short lastText[100];
+    lbl_8061930C->ReadAuxiliaryTextByKey(0, *value, first);
+    lbl_8061930C->ReadAuxiliaryTextByKey(1, *value, last);
+    USTR_frombytes(firstText, (const unsigned char*)first);
+    USTR_frombytes(lastText, (const unsigned char*)last);
+    USTR_substitute2(text, fn_80090880(lbl_8061977C, 0x1DB0), firstText, lastText);
+}
+
+// Writes a player's first initial and last name.
+static void WritePlayerShortName(unsigned short* text, const int* value)
+{
+    char first[104];
+    char last[104];
+    unsigned short firstText[100];
+    unsigned short lastText[100];
+    lbl_8061930C->ReadAuxiliaryTextByKey(0, *value, first);
+    lbl_8061930C->ReadAuxiliaryTextByKey(1, *value, last);
+    first[1] = '.';
+    first[2] = ' ';
+    first[3] = 0;
+    USTR_frombytes(firstText, (const unsigned char*)first);
+    USTR_frombytes(lastText, (const unsigned char*)last);
+    USTR_substitute2(text, fn_80090880(lbl_8061977C, 0x1DB0), firstText, lastText);
+}
+
+// Writes text field 3 of a team, or nothing for team 0.
+static void WriteTeamField3(unsigned short* text, const int* value)
+{
+    char name[104];
+    if (*value) {
+        lbl_8061930C->ReadLookupTextByKey(3, *value, name);
+        USTR_frombytes(text, (const unsigned char*)name);
+    } else {
+        USTR_frombytes(text, (const unsigned char*)"");
+    }
+}
+
+// Writes text field 3 of the team in a row.
+static void WriteTeamRowField3(unsigned short* text, const int* value)
+{
+    char name[104];
+    lbl_8061930C->ReadLookupTextByRow(3, *value, name);
+    USTR_frombytes(text, (const unsigned char*)name);
+}
+
+// Writes text field 1 of a team, or nothing for team 0.
+static void WriteTeamField1(unsigned short* text, const int* value)
+{
+    char name[104];
+    if (*value) {
+        lbl_8061930C->ReadLookupTextByKey(1, *value, name);
+        USTR_frombytes(text, (const unsigned char*)name);
+    } else {
+        USTR_frombytes(text, (const unsigned char*)"");
+    }
+}
+
+// Writes text field 1 of the team in a row.
+static void WriteTeamRowField1(unsigned short* text, const int* value)
+{
+    char name[104];
+    lbl_8061930C->ReadLookupTextByRow(1, *value, name);
+    USTR_frombytes(text, (const unsigned char*)name);
+}
+
+// Writes text field 1 of the first team in the group a staff member belongs to.
+static void WriteStaffTeam(unsigned short* text, const int* value)
+{
+    char name[104];
+    unsigned int group = fn_80075948(lbl_8061930C, *value);
+    unsigned int team = lbl_8061930C->ReadPayloadIntByKey(0, group);
+    lbl_8061930C->ReadLookupTextByKey(1, team, name);
+    USTR_frombytes(text, (const unsigned char*)name);
+}
+
+// Writes the text for one of nine codes.
+static void WriteTextP(unsigned short* text, const int* value)
+{
+    unsigned int textIds[9] = { 0xE74, 0xE75, 0xE76, 0xE77, 0xE78, 0xE79, 0xE7A, 0xE7B, 0xE7C };
+    if ((unsigned int)*value < 9)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+}
+
+// Writes the text for one of four codes.
+static void WriteTextLowerP(unsigned short* text, const int* value)
+{
+    unsigned int textIds[4] = { 0x1DB1, 0x1DB2, 0x1DB3, 0x1DB4 };
+    if ((unsigned int)*value < 4)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+}
+
+// Writes the name of one of the four league levels.
+static void WriteLevelName(unsigned short* text, unsigned int level)
+{
+    unsigned int textIds[4] = { 0x3FB7, 0x3FB8, 0x3FB9, 0x5975 };
+    if (level < 4)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[level]));
+}
+
+// Writes a league level.
+static void WriteLevel(unsigned short* text, const int* value)
+{
+    WriteLevelName(text, *value);
+}
+
+// Writes the league level a team plays in.
+static void WriteTeamLevel(unsigned short* text, const int* value)
+{
+    WriteLevelName(text, fn_80078A38(lbl_8061930C, *value));
+}
+
+// Writes the text for one of four codes. The x tag has another wording for the same four.
+static void WriteTextX(unsigned short* text, const int* value)
+{
+    unsigned int textIds[4] = { 0x1DB8, 0x1DB6, 0x1DB7, 0x1DB5 };
+    if ((unsigned int)*value < 4)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+}
+
+// Writes the text for one of nine codes, or nothing for any other.
+static void WriteTextS(unsigned short* text, const int* value)
+{
+    int textId = 0;
+    switch (*value) {
+    case 0:
+        textId = 0x1DCD;
+        break;
+    case 1:
+        textId = 0x1DCF;
+        break;
+    case 2:
+        textId = 0x1DD0;
+        break;
+    case 3:
+        textId = 0x1DD1;
+        break;
+    case 4:
+        textId = 0x1DD2;
+        break;
+    case 5:
+        textId = 0x1DD3;
+        break;
+    case 6:
+        textId = 0x1DD5;
+        break;
+    case 7:
+        textId = 0x1DD6;
+        break;
+    case 8:
+        textId = 0x1DD7;
+        break;
+    }
+    if (textId)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textId));
+}
+
+// Groups the S tag's nine codes into three texts.
+static void WriteTextLowerS(unsigned short* text, const int* value)
+{
+    int textId = 0;
+    switch (*value) {
+    case 0:
+        textId = 0x1DDA;
+        break;
+    case 1:
+        textId = 0x1DDA;
+        break;
+    case 2:
+        textId = 0x1DDB;
+        break;
+    case 3:
+        textId = 0x1DDA;
+        break;
+    case 4:
+        textId = 0x1DDA;
+        break;
+    case 5:
+        textId = 0x1DDA;
+        break;
+    case 6:
+        textId = 0x1DDC;
+        break;
+    case 7:
+        textId = 0x1DDB;
+        break;
+    case 8:
+        textId = 0x1DDC;
+        break;
+    }
+    if (textId)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textId));
+}
+
+// Writes the other wording of the X tag's four codes.
+static void WriteTextLowerX(unsigned short* text, const int* value)
+{
+    unsigned int textIds[4] = { 0x1DBC, 0x1DBA, 0x1DBB, 0x1DB9 };
+    if ((unsigned int)*value < 4)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+}
+
+// Writes one of two wordings.
+static void WriteTextM(unsigned short* text, const int* value)
+{
+    unsigned int textIds[2] = { 0x1DC0, 0x1DC1 };
+    USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[(unsigned int)*value % 2]));
+}
+
+// Writes one of three wordings.
+static void WriteTextLowerM(unsigned short* text, const int* value)
+{
+    unsigned int textIds[3] = { 0x1DBD, 0x1DBE, 0x1DBF };
+    USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[(unsigned int)*value % 3]));
+}
+
+// Writes the name of an injury.
+static void WriteInjury(unsigned short* text, const int* value)
+{
+    if (*value <= 0x31)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, fn_800E6058(*value)));
+}
+
+// Writes the text for one of eight codes.
+static void WriteTextA(unsigned short* text, const int* value)
+{
+    unsigned int textIds[8] = { 0x1DC2, 0x1DC3, 0x1DC4, 0x1DC5, 0x1DC6, 0x1DC7, 0x1DC8, 0x1DC9 };
+    if ((unsigned int)*value < 8)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+}
+
+// Writes the text for one of three codes.
+static void WriteTextB(unsigned short* text, const int* value)
+{
+    unsigned int textIds[3] = { 0x1DDD, 0x1DDE, 0x1DDF };
+    if ((unsigned int)*value < 3)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+}
+
+// Writes the text for one of twelve codes.
+static void WriteTextLowerB(unsigned short* text, const int* value)
+{
+    unsigned int textIds[12] = {
+        0x1DE6, 0x1DE7, 0x1DE8, 0x1DE3, 0x1DE4, 0x1DE5, 0x1DE9, 0x1DEA, 0x1DEB, 0x1DEC, 0x1DED, 0x1DEE,
+    };
+    if ((unsigned int)*value < 12)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+}
+
+// Writes the text for one of three codes.
+static void WriteTextF(unsigned short* text, const int* value)
+{
+    unsigned int textIds[3] = { 0x1DE0, 0x1DE1, 0x1DE2 };
+    if ((unsigned int)*value < 3)
+        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+}
+
+// Writes a value kept in thousandths with two decimals, the way an earned run average reads.
+static void WriteEarnedRunAverage(unsigned short* text, const int* value)
+{
+    float scaled = *value * 0.001f;
+    char number[8];
+    fn_80119FF0(number, scaled);
+    USTR_decodehex(text, (const unsigned char*)number);
+}
+
+// Writes a value kept in thousandths with three decimals, the way a batting average reads.
+static void WriteBattingAverage(unsigned short* text, const int* value)
+{
+    float scaled = *value * 0.001f;
+    char number[8];
+    fn_80119F48(number, scaled);
+    USTR_decodehex(text, (const unsigned char*)number);
+}
+
+// Writes a value kept in tenths.
+static void WriteTenths(unsigned short* text, const int* value)
+{
+    float scaled = *value * 0.1f;
+    char number[8];
+    sprintf(number, "%.1f", scaled);
+    USTR_decodehex(text, (const unsigned char*)number);
+}
+
+// Writes a value kept in tenths. It is the same as the i tag.
+static void WriteTenths2(unsigned short* text, const int* value)
+{
+    float scaled = *value * 0.1f;
+    char number[8];
+    sprintf(number, "%.1f", scaled);
+    USTR_decodehex(text, (const unsigned char*)number);
+}
+
+// Writes the name of the person in the fifth reference of a staff member's group.
+static void WriteStaffHead(unsigned short* text, const int* value)
+{
+    char first[104];
+    char last[104];
+    unsigned short firstText[100];
+    unsigned short lastText[100];
+    unsigned int group = fn_80075948(lbl_8061930C, *value);
+    unsigned int person = lbl_8061930C->ReadPayloadReferenceByKey(4, group);
+    lbl_8061930C->ReadTable0TextByKey(0, person, first);
+    lbl_8061930C->ReadTable0TextByKey(1, person, last);
+    USTR_frombytes(firstText, (const unsigned char*)first);
+    USTR_frombytes(lastText, (const unsigned char*)last);
+    USTR_substitute2(text, fn_80090880(lbl_8061977C, 0x1DB0), firstText, lastText);
+}
+
+// The tags an email's text can hold, each with the function that writes its value.
+struct DatabaseEmailTag {
+    short mLetter;
+    void (*mWrite)(unsigned short* text, const int* value);
+};
+
+static const DatabaseEmailTag kEmailTags[30] = {
+    { 'd', WriteNumber },          { 'f', WriteHundredths },     { 'e', WriteEarnedRunAverage },
+    { 'i', WriteTenths },          { 'a', WriteBattingAverage }, { 'N', WritePlayerName },
+    { 'n', WritePlayerShortName }, { 'C', WriteTeamField3 },     { 'c', WriteTeamRowField3 },
+    { 'T', WriteTeamField1 },      { 't', WriteTeamRowField1 },  { 'P', WriteTextP },
+    { 'p', WriteTextLowerP },      { 'H', WriteStaffTeam },      { 'L', WriteLevel },
+    { 'l', WriteTeamLevel },       { 'G', WriteStaffHead },      { 'g', WriteTenths2 },
+    { 'X', WriteTextX },           { 'x', WriteTextLowerX },     { 'M', WriteTextM },
+    { 'm', WriteTextLowerM },      { 'I', WriteInjury },         { 'S', WriteTextS },
+    { 's', WriteTextLowerS },      { 'A', WriteTextA },          { 'B', WriteTextB },
+    { 'b', WriteTextLowerB },      { 'F', WriteTextF },          { 0, 0 },
+};
+
+// Copies the text and replaces each tag. A tag is a percent sign, the letter that says how
+// to write the value and the letter that says which of the email's values to write.
+void DatabaseEmailReader::FormatText(const unsigned short* source, unsigned short* output, int limit) const
+{
+    unsigned short text[256];
+    const unsigned short* format;
+    for (format = source; *format; ++format) {
+        if (*format == '%') {
+            ++format;
+            int tag;
+            for (tag = 0; tag < 30; ++tag) {
+                if (*format == kEmailTags[tag].mLetter)
+                    break;
+            }
+            if (tag != 30) {
+                int value = 0;
+                int found = 1;
+                switch (*++format) {
+                case 'X':
+                    value = mEmail.mWords[0];
+                    break;
+                case 'Y':
+                    value = mEmail.mWords[1];
+                    break;
+                case 'U':
+                    value = mEmail.mWords[1] & 0xFFFF;
+                    break;
+                case 'V':
+                    value = (int)mEmail.mWords[1] >> 16;
+                    break;
+                case 'Z':
+                    value = mEmail.mWords[2];
+                    break;
+                case 'x':
+                    value = mEmail.mCodeX;
+                    break;
+                case 'y':
+                    value = mEmail.mCodeY;
+                    break;
+                case 'z':
+                    value = mEmail.GetInjury();
+                    break;
+                case 'u':
+                    value = mEmail.mCodeU;
+                    break;
+                case 'v':
+                    value = mEmail.mCodeV;
+                    break;
+                default:
+                    found = 0;
+                    break;
+                }
+                if (found) {
+                    *output = 0;
+                    kEmailTags[tag].mWrite(text, &value);
+                    fn_800DFF0C(output, text);
+                    output += USTR_strlen(text);
+                    continue;
+                }
+                --format;
+            }
+            --format;
+        }
+        *output++ = *format;
+    }
+    *output = 0;
+}
+
+// Gives the player the email is about, or 0 when it is not about a player.
+unsigned int DatabaseEmailReader::GetPlayer() const
+{
+    if (!lbl_8061930C->HasAuxiliaryKey(mEmail.mWords[0]))
+        return 0;
+    return mEmail.mWords[0];
 }
 
 // Clears the tag and both stored values.
@@ -2842,11 +3539,6 @@ unsigned int DatabaseSecondaryPayloadRowIndex::CalculateChecksum() const
     return MEM_crc32(this, sizeof(*this));
 }
 
-// A compact row has no separate resources to release.
-DatabaseCompactRow::~DatabaseCompactRow()
-{
-}
-
 // Clears the row payload while keeping its dispatch table.
 void DatabaseCompactRow::Clear()
 {
@@ -2906,7 +3598,7 @@ extern "C" void WriteDatabaseCompactRowPackedCodes(DatabaseCompactRow* row, int 
 }
 
 // Copies the compact payload through the base row copy.
-DatabasePackedCodesRow::DatabasePackedCodesRow(const DatabasePackedCodesRow& row)
+DatabasePackedCodesRow::DatabasePackedCodesRow(const DatabaseCompactRow& row)
     : DatabaseCompactRow(row)
 {
 }
