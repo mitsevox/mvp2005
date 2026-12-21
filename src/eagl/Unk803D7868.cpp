@@ -19,7 +19,7 @@ ModelInstance::~ModelInstance() {
 // Starts a fresh draw count before submitting the requested instance range.
 bool ModelInstance::Draw(int first, int count) {
     mDrawCount = 0;
-    fn_803D6C84(mModel, this, first, count);
+    mModel->DrawInstances(this, first, count);
     return true;
 }
 
