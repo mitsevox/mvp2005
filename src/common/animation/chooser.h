@@ -20,6 +20,11 @@ public:
 
     // A number from 0 to range - 1. file and line name the caller (__FILE__, __LINE__).
     unsigned int Random(unsigned int range, const char* file, int line);
+    // A number from 0 up to range.
+    float RandomFloat(float range, const char* file, int line)
+    {
+        return Random(1000000, file, line) * range * 0.000001f;
+    }
 
 private:
     unsigned int mLastResult;

@@ -900,7 +900,7 @@ void cPitcherAIUnk734::Reset()
 void cPitcherAIUnk734::RollPitchInjury(float speed, int pitch)
 {
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
-    pitcher->RollPitchInjury(speed, pitch);
+    pitcher->RollComebackerInjury(speed, pitch);
 }
 
 // The pitcher's stamina chooses which injury roll is used.
@@ -908,7 +908,7 @@ void cPitcherAIUnk734::CheckPitcherStaminaInjury(float threshold)
 {
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
     if (pitcher->GetEffectiveStamina() < threshold)
-        pitcher->RollLowStaminaPitchInjury();
+        pitcher->RollPitcherStaminaInjury();
     else
-        pitcher->RollHighStaminaPitchInjury();
+        pitcher->RollPitcherThrowInjury();
 }

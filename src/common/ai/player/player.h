@@ -191,11 +191,82 @@ class cActorModelPart;
 struct AssetTextureKey;
 class cPlayerUnk658;
 
-// Shared injury settings. The retail record contains just the virtual table pointer.
+// The ways a player can be hurt. The names without a number are those of the debug menu's "Trigger
+// Injury" page, which switches each one on. The numbered ones have no switch there: they are the
+// other places a ball can hit a pitcher or a batter.
+enum eInjury {
+    INJURY_BASE_RUNNING,
+    INJURY_FEETFIRST_SLIDING,
+    INJURY_HEADFIRST_SLIDING,
+    INJURY_DOUBLEPLAY_THROW,
+    INJURY_PITCHER_STAMINA,
+    INJURY_PITCHER_THROW,
+    INJURY_PITCHER_COMEBACKER,
+    INJURY_PITCHER_COMEBACKER_7,
+    INJURY_PITCHER_COMEBACKER_8,
+    INJURY_PITCHER_COMEBACKER_9,
+    INJURY_PITCHER_COMEBACKER_10,
+    INJURY_PITCHER_COMEBACKER_11,
+    INJURY_BATTER_PITCHER_BRAWL,
+    INJURY_DIVE_CATCH,
+    INJURY_FIELDER_NEARWALL,
+    INJURY_FIELDER_NEARDUGOUT,
+    INJURY_HOME_TAG,
+    INJURY_WALL_CATCH,
+    INJURY_BATTER_HITBYPITCH,
+    INJURY_BATTER_HITBYPITCH_19,
+    INJURY_BATTER_HITBYPITCH_20,
+    INJURY_BATTER_HITBYPITCH_21,
+    INJURY_BATTER_HITBYPITCH_22,
+    INJURY_BATTER_HITBYPITCH_23,
+    INJURY_BATTER_HITBYPITCH_24,
+    INJURY_BATTER_HITBYPITCH_25,
+    INJURY_BATTER_HITBYFOULBALL,
+    NUM_INJURIES
+};
+
+// The debug switch that makes every injury roll succeed, and the one for each kind.
+extern int gForceInjuries;
+extern int gForceInjury[NUM_INJURIES];
+
+// How likely each kind of injury is, in percent, before the player's durability is counted. The
+// record itself holds nothing.
 class cPlayerInjuryTuning {
 public:
     cPlayerInjuryTuning();
     virtual ~cPlayerInjuryTuning();
+
+    float GetBaseRunning() { return sBaseRunning; }
+    float GetFeetFirstSliding() { return sFeetFirstSliding; }
+    float GetHeadFirstSliding() { return sHeadFirstSliding; }
+    float GetDoublePlayThrow() { return sDoublePlayThrow; }
+    float GetPitcherStamina() { return sPitcherStamina; }
+    float GetPitcherThrow() { return sPitcherThrow; }
+    float GetComebackerHead() { return sComebackerHead; }
+    float GetComebackerBody() { return sComebackerBody; }
+    float GetComebackerLimbs() { return sComebackerLimbs; }
+    float GetDiveCatch() { return sDiveCatch; }
+    float GetHomeTag() { return sHomeTag; }
+    float GetWallCatch() { return sWallCatch; }
+    float GetHitByPitch() { return sHitByPitch; }
+    float GetBrawl() { return sBrawl; }
+    float GetHitByFoulBall() { return sHitByFoulBall; }
+
+    static float sBaseRunning;
+    static float sFeetFirstSliding;
+    static float sHeadFirstSliding;
+    static float sDoublePlayThrow;
+    static float sPitcherStamina;
+    static float sPitcherThrow;
+    static float sComebackerHead;
+    static float sComebackerBody;
+    static float sComebackerLimbs;
+    static float sDiveCatch;
+    static float sHomeTag;
+    static float sWallCatch;
+    static float sHitByPitch;
+    static float sBrawl;
+    static float sHitByFoulBall;
 };
 
 // The shared model-scale settings. In progress: instance fields are unknown.
@@ -1075,20 +1146,27 @@ public:
     // runner code calls it, and ai_all once, mostly with 1.
     void Unk80242E28(float value);
 
-    // Injury rolls for the runner AI's four queues.
+    // Injury rolls, one for each way a player can be hurt.
     bool CanRollInjury();
     int IsInjuryEventEnabled(int event);
     void ApplyInjury(int event);
     float GetInjuryOdds(int selector);
-    void RollPastNextBaseInjury();
-    void RollLowMoveInjury();
+    void RollBaseRunningInjury();
+    void RollFeetFirstSlideInjury();
     void RollFielderPlayInjury();
-    void RollHighMoveInjury();
-    // Pitch delivery chooses one of these two injury checks using the stamina threshold.
-    void RollLowStaminaPitchInjury();
-    void RollHighStaminaPitchInjury();
-    // Rolls the injury for a pitch after checking the ball's speed and pitch type.
-    void RollPitchInjury(float speed, int pitch);
+    void RollHeadFirstSlideInjury();
+    void RollDoublePlayThrowInjury();
+    // A pitch rolls one of these two, by how much stamina the pitcher has left.
+    void RollPitcherStaminaInjury();
+    void RollPitcherThrowInjury();
+    // Rolls for a pitcher hit by a batted ball: its speed and the spot on his body it hit.
+    void RollComebackerInjury(float speed, int spot);
+    void RollDiveCatchInjury();
+    void RollHomeTagInjury();
+    void RollWallCatchInjury();
+    void RollHitByPitchInjury();
+    void RollBrawlInjury();
+    void RollFoulBallInjury(int spot);
 
     // The player's own signature id for celebrations, for the few players who have one
     // (0x8024D9A0); false for the rest.
