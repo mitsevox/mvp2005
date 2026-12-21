@@ -17,6 +17,19 @@
 #include <stdio.h>
 #include <string.h>
 
+// The scenes the game runs. In progress: only the list's place is known.
+struct cSceneListUnk {
+    char mPad0[8];          // 0x0
+    cScene* mScenes[3];     // 0x8
+
+    cScene* GetScene(unsigned int i) {
+        if (i <= 2)
+            return mScenes[i];
+        return 0;
+    }
+};
+extern cSceneListUnk* lbl_8068B618;
+
 // Built by the cBatterAI constructor: no batter AI or scene yet.
 cBatterAICPU::cBatterAICPU()
 {
@@ -74,6 +87,21 @@ void cBatterAICPU::DrawSwingForWidePitch()
             }
         }
     }
+}
+
+// The difficulty of the batting side in the other scene.
+int cBatterAICPU::GetOtherSceneDifficulty()
+{
+    cScene* scene = lbl_8068B618->GetScene(lbl_8068B618->GetScene(0) == mScene);
+    return scene->mUnk6F8->mGameOptions->GetDifficulty(scene->GetBattingSide());
+}
+
+// The difficulty of the side that pitches to the CPU batter; 2 when no controller is assigned to
+// that side.
+int cBatterAICPU::GetPitchingSideDifficulty()
+{
+    int side = mScene->GetPitchingSide();
+    return mScene->HasController(side) ? mScene->mUnk6F8->mGameOptions->GetDifficulty(side) : 2;
 }
 
 // Strategy bit 8 takes its empty-bases path only when none of the runner slots is occupied.
@@ -134,6 +162,50 @@ bool cBatterAICPU::CanUseSwingDecision()
     if (!mBatterAI->mUnk28C.GetA() || (mUnk38 && !mUnk44.mUnk0))
         return true;
     return mScene->mBall->Unk8018AD20() != 0;
+}
+
+// Whether the pitcher keeps throwing the same pitch; says so on screen when debug text is on.
+int cBatterAICPU::HasObviousRepeatPitch()
+{
+    int repeat = mScene->mUnk6F8->mUnkC->mUnkC->mUnk174C;
+    if (repeat)
+        Unk80303CA0("CPU sees obvious repeat pitch", 3.0f, 0.6f, 0.38f);
+    return repeat;
+}
+
+// Scores a point by the batter's hot and cold zones: 0, a third, two thirds or 1.
+float cBatterAICPU::GetZoneScore(const COORD2& point)
+{
+    float score = 0.0f;
+    int zone = mBatterAI->mUnk8.Unk801D7A3C(mBatterAI->mUnk8.Unk801D7998(point));
+    if (fn_801A6DB8(mScene)->mUnk30)
+        zone = 2;
+    switch (zone) {
+    case -1:
+        score = 0.0f;
+        break;
+    case 0:
+        score = 0.333333f;
+        break;
+    case 1:
+        score = 0.666667f;
+        break;
+    case 2:
+        score = 1.0f;
+        break;
+    }
+    return score;
+}
+
+// How weak the pitcher's pitch is, from 0 to 1, made worse the higher the pitching side's
+// difficulty.
+float cBatterAICPU::GetPitchWeakness()
+{
+    float weakness = 1.0f - mUnk34->mPitcherAI->GetEffectiveness();
+    const float scales[4] = {1.0f, 1.5f, 4.0f, 5.5f};
+    weakness *= scales[GetPitchingSideDifficulty()];
+    weakness = weakness > 1.0f ? 1.0f : (weakness >= 0.0f ? weakness : 0.0f);
+    return weakness;
 }
 
 // Whether the pitcher missed the good portion of the meter.
@@ -245,6 +317,35 @@ void cBatterAICPU::Unk801D5CBC()
     Unk801D5D00();
 }
 
+// Starts both sides' expected pitch speeds afresh.
+void cBatterAICPU::Update()
+{
+    mExpectedSpeed.SetSpeed(
+        mScene->mUnk700->mPitcherAI->GetAveragePitchSpeed(mScene->GetPitchingSide()),
+        mScene->GetPitchingSide());
+    mExpectedSpeed.SetSpeed(
+        mScene->mUnk700->mPitcherAI->GetAveragePitchSpeed(mScene->GetBattingSide()),
+        mScene->GetBattingSide());
+}
+
+// Starts the pitching side's expected pitch speed afresh.
+void cBatterAICPU::ResetExpectedPitchSpeed()
+{
+    mExpectedSpeed.SetSpeed(
+        mScene->mUnk700->mPitcherAI->GetAveragePitchSpeed(mScene->GetPitchingSide()),
+        mScene->GetPitchingSide());
+}
+
+// Forgets the last swing decision and counts this pitch's speed in what the CPU batter expects of
+// the side now pitching.
+void cBatterAICPU::OnPitchReleased(const COORD3& position)
+{
+    mUnk38 = 0;
+    mUnk44.Clear();
+    float speed = Length(mScene->mBall->Unk80189618(0.0f)) * 0.05681818f;
+    mExpectedSpeed.AddPitch(speed, mScene->GetPitchingSide());
+}
+
 // Returns mUnk3C in a and mUnk40 in b.
 void cBatterAICPU::Unk801D5CDC(int* a, int* b)
 {
@@ -285,7 +386,7 @@ void cBatterAICPU::SetSwingTimingWithStrongAdjustment(int positive)
 {
     mUnk44.mUnkC = mUnk44.mUnk10 = 1.0f;
     mUnk44.mUnk8 = mUnk44.mUnk0 = 1;
-    float adjustment = mBatterAI->Unk801CF740();
+    float adjustment = mBatterAI->GetTimingWindow();
     float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
     float scale;
     if (positive)
@@ -300,7 +401,7 @@ void cBatterAICPU::SetSwingTimingWithReducedAdjustment(int positive)
 {
     mUnk44.mUnk10 = mUnk44.mUnk0 = 1;
     mUnk44.mUnkC = mUnk44.mUnk8 = 1;
-    float adjustment = mBatterAI->Unk801CF740();
+    float adjustment = mBatterAI->GetTimingWindow();
     float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
     float scale = positive ? 0.5f : -0.8f;
     mUnk44.mUnk4 = base + adjustment * scale;
@@ -312,7 +413,7 @@ void cBatterAICPU::SetSwingTimingWithRandomAdjustment()
     mUnk44.mUnkC = mUnk44.mUnk10 = 1.0f;
     mUnk44.mUnk0 = 1;
     mUnk44.mUnk8 = 0;
-    float adjustment = mBatterAI->Unk801CF740();
+    float adjustment = mBatterAI->GetTimingWindow();
     float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
     mUnk44.mUnk4 = base + adjustment *
 #line 2609
@@ -324,7 +425,7 @@ void cBatterAICPU::SetSwingTimingWithSmallRandomAdjustment()
 {
     mUnk44.mUnk8 = 1;
     float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
-    float adjustment = mBatterAI->Unk801CF740();
+    float adjustment = mBatterAI->GetTimingWindow();
     mUnk44.mUnk4 = base + adjustment *
 #line 2084
         Interpolate(-0.5f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 0.5f);
@@ -339,7 +440,7 @@ void cBatterAICPU::SetSwingTimingWithRandomFactors()
 #line 2591
         mScene->RandomFloat(1.0f, __FILE__, __LINE__), lbl_8061CBDC + 0.1f);
     mUnk44.mUnkC = 1.0f;
-    float adjustment = mBatterAI->Unk801CF740();
+    float adjustment = mBatterAI->GetTimingWindow();
     float base = mBatterAI->GetSwingTimingOffset(mUnk44.mUnkC);
     mUnk44.mUnk4 = base + adjustment *
 #line 2596
@@ -470,33 +571,33 @@ void cBatterAICPU::SelectUnkTiming()
         ChooseSwingTimingAdjustment(primary, secondary);
 }
 
-// Sets both entries to 88.
-cBatterAICPUUnk6C::cBatterAICPUUnk6C()
+// Expects 88 miles per hour of both sides.
+cExpectedPitchSpeed::cExpectedPitchSpeed()
 {
-    Unk801D7084(0, 88.0f);
-    Unk801D7084(1, 88.0f);
+    SetSpeed(88.0f, 0);
+    SetSpeed(88.0f, 1);
 }
 
-// Blends entry i of the first pair toward the second pair's (0.4 of it, 0.6 of the old value),
-// then stores value in the second pair.
-void cBatterAICPUUnk6C::Unk801D7030(int i, float value)
+// Moves the side's expected speed 0.4 of the way to its previous pitch's speed, and keeps this
+// pitch's speed for the next time.
+void cExpectedPitchSpeed::AddPitch(float speed, int side)
 {
     const float weight = 0.4f;
-    mUnk0[i] = mUnk8[i] * weight + mUnk0[i] * (1.0f - weight);
-    mUnk8[i] = value;
+    mExpected[side] = mLast[side] * weight + mExpected[side] * (1.0f - weight);
+    mLast[side] = speed;
 }
 
-// Returns entry i of the first pair.
-float cBatterAICPUUnk6C::Unk801D7078(int i)
+// The speed expected of the side's pitcher.
+float cExpectedPitchSpeed::GetSpeed(int side)
 {
-    return mUnk0[i];
+    return mExpected[side];
 }
 
-// Sets entry i of both pairs to value.
-void cBatterAICPUUnk6C::Unk801D7084(int i, float value)
+// Expects this speed of the side's pitcher, and counts it as the last pitch's.
+void cExpectedPitchSpeed::SetSpeed(float speed, int side)
 {
-    mUnk8[i] = value;
-    mUnk0[i] = value;
+    mLast[side] = speed;
+    mExpected[side] = speed;
 }
 
 cBatterTunable::cBatterTunable() : cTunables(0xC12D4655) {}
@@ -740,6 +841,18 @@ void cBatterAIUnkE0::Unk801D7FD8()
 void cBatterAIUnkE0::Unk801D801C(int value)
 {
     mUnk4 = value;
+}
+
+// Stops the runner once the runners already watched and the outs make three; otherwise keeps the
+// batter running, and any other runner when force is set.
+void cBatterAIUnkE0::RefreshRunnerMovement(cPlayer* runner, int force)
+{
+    if (runner) {
+        if (mScene->mUnk6F8->mRoster->mState.mOuts + mUnk34 > 2)
+            runner->SetRunningFlag(0);
+        else if (runner->mSlot == 9 || force)
+            runner->SetRunningFlag(1);
+    }
 }
 
 // Checks whether the stored destination is ahead of the runner's current slot.

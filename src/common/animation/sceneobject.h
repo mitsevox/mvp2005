@@ -28,9 +28,6 @@ extern cQuat gIdentityQuat;
 // The zero quaternion (all four 0), filled in at startup.
 extern cQuat gZeroQuat;
 
-// The zero 2-component vector.
-extern const COORD2 gZeroCoord2;
-
 // An object placed in the world. Code saves and blends its placement through word streams, the
 // recorded poses an animated actor plays back (animactor.h).
 class cSceneObject {
@@ -57,6 +54,14 @@ public:
         return position;
     }
 
+    // Turns the object by three angles, in radians.
+    void SetAngles(float x, float y, float z) {
+        mMatrixValid = 0;
+        mUseQuat = 0;
+        mAngles.x = x;
+        mAngles.y = y;
+        mAngles.z = z;
+    }
     void SetScale(const COORD3& scale) {
         mMatrixValid = 0;
         mScale = scale;

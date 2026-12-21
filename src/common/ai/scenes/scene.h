@@ -53,7 +53,9 @@ struct cSceneRules {
     char mPad4[0x10];         // 0x04 unresolved rule fields
     int mUnk14;               // 0x14 set where the runners keep going on a ball in play
     int mEnableBatterProgression; // 0x18
-    char mPad1C[0x20];        // 0x1C
+    char mPad1C[0x14];        // 0x1C unresolved rule fields through +0x2F
+    int mUnk30;               // 0x30 puts every pitch in the batter's best zone
+    char mPad34[8];           // 0x34 unresolved rule fields through +0x3B
     int mUseDefaultPitches;   // 0x3C
     char mPad40[0x2C];        // 0x40
     int mSplitScreen;         // 0x6C two players' scenes share the screen side by side
@@ -184,7 +186,6 @@ extern "C" cSceneBaseRunnerRecord* fn_80081CF8(cSceneRoster* roster, int base);
 // The scene's options. In progress: only the settings read by AI are modeled.
 // The name describes the object allocated by the scene's setup data.
 struct SceneGameOptions {
-    int GetDifficulty(int side) const { return mDifficulty[side]; }
     bool IsMode2() const { return mMode == 2; }
 
     char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
@@ -200,12 +201,18 @@ struct SceneGameOptions {
     int mAutoSkipScripts;       // 0x120 scripts skip themselves when their time runs out
     char mPad124[0x108];        // 0x124 other game settings are unmodeled
     int mGameType;               // 0x22C game type selected at setup
+
+    int GetDifficulty(int side) const {
+        return mDifficulty[side];
+    }
 };
 
 struct cPitchHistory;
 struct cSceneUnkUnkC {
     char mPad0[0xC];
     char mHistoryStorage[4];
+    char mPad10[0x173C];         // 0x0010 layout unknown
+    int mUnk174C;                // 0x174C set when the same pitch comes again and again
 };
 // What +0x0C of the record below points to. In progress: the event log and the word the injury
 // check reads.
@@ -239,7 +246,7 @@ struct cSceneUnk6F8 {
     }
 
     char mPad0[0xC];             // 0x000 layout unknown
-    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check reads it
+    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check and the CPU batter read it
     SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
     cSceneRoster* mRoster;      // 0x014 both teams and shared game state
 };
@@ -450,6 +457,10 @@ public:
     // The controller assignment for the requested side, or -1 when no controller is assigned.
     // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
     int GetControllerSlot(int index);
+    // Whether a controller is assigned to the requested side.
+    bool HasController(int index) {
+        return GetControllerSlot(index) != -1;
+    }
     void ClearLatchedControls();
     // Read the shared control latch; callers still supply the controller slot.
     int GetLatchedControl(int controller, int action);
@@ -457,6 +468,14 @@ public:
     float BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
                                       float low, float high);
     int GetSideForController(int slot);
+
+    // The side at bat, 0 or 1, and the side in the field.
+    int GetBattingSide() {
+        return mUnk6F8->mRoster->GetBattingSide();
+    }
+    int GetPitchingSide() {
+        return mUnk6F8->mRoster->mState.GetFieldingSide();
+    }
 
     // The time played so far in seconds, whatever moment a replay shows.
     float GetLiveTime() const { return mFrameCount * (1.0f / 60.0f); }
