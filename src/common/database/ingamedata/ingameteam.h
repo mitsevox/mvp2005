@@ -477,6 +477,16 @@ public:
     void Substitute(unsigned char rosterIndex, int position);
     void ChangePitcher(int playerID, int runs, int opponentRuns, int inning, int runnersOnBase);
 
+    // The runs the club has scored, in one inning and over all of them.
+    int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
+    int GetRuns() const
+    {
+        int runs = 0;
+        for (int inning = 0; inning < 128; ++inning)
+            runs += GetInningRuns(inning);
+        return runs;
+    }
+
     // The pitching staff.
     int IsStarter(int playerID);
     int IsLongReliever(int playerID);

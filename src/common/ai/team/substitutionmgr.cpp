@@ -125,7 +125,7 @@ int cSubstitutionMgr::FindPendingLineupSlot(cPlayer* player) {
 bool cSubstitutionMgr::HasPitcherFlag(cPlayer* player) {
     if (player == 0)
         return false;
-    return player->mFlag44_0;
+    return player->mIsPitching;
 }
 
 // Whether the player is his club's closer.

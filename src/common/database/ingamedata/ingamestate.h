@@ -167,6 +167,8 @@ public:
     void ResetCount();
     void ResetSituation();
 
+    cInGameTeam* GetTeam(int team) { return &mTeams[team]; }
+
     // The side at bat, as an index into the teams.
     bool GetBattingSide() const
     {

@@ -51,7 +51,8 @@ class cFielderAI;
 
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
-    char mPad0[0x14];         // 0x00 unresolved rule fields through +0x13
+    int mDifficulty;          // 0x00 the difficulty for a team nobody controls
+    char mPad4[0x10];         // 0x04 unresolved rule fields
     int mUnk14;               // 0x14 set where the runners keep going on a ball in play
     int mEnableBatterProgression; // 0x18
     char mPad1C[0x14];        // 0x1C unresolved rule fields through +0x2F
@@ -95,6 +96,25 @@ struct cSceneUnk6F8UnkC {
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
 // remain unknown.
 struct cSceneUnk6F8 {
+    static int GetOtherTeam(int team) { return team ^ 1; }
+    // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
+    // the field.
+    int GetTeamIndex(int side) const
+    {
+        if (side > 2) {
+            int batting = mRoster->GetBattingSide();
+            side = side == 3 ? batting : GetOtherTeam(batting);
+        }
+        return side;
+    }
+    // The side that plays against side.
+    static int GetOtherSide(int side)
+    {
+        if (side > 2)
+            return side == 3 ? 4 : 3;
+        return side == 0;
+    }
+
     char mPad0[0xC];             // 0x000 layout unknown
     cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check and the CPU batter read it
     cGameSettings* mGameOptions; // 0x010 the settings of the game

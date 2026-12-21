@@ -1,0 +1,15 @@
+# cPlayerPitcher::StartEntry (0x802531FC)
+
+**77.8% (trial comparison; report 98.89%), 2026-12-21, player lane.** Same nine instructions in the
+same order. What is left is one register: the zero for the counter is in r10 in the target and in
+r11 here.
+
+| Source form | Trial instructions | Normalized trial similarity |
+| --- | ---: | ---: |
+| the inning first, then the counter (committed) | 9 / 9 | 77.8% |
+| the inning in an int or unsigned char local, then the counter, then the store | 9 / 9 | 77.8%, same code |
+| the inning through a GetInning or GetState inline, or a SetEntryInning setter | 9 / 9 | 77.8%, same code |
+| the counter first | 9 / 9 | 77.8%, but the zero and its store move to the top |
+| a local for the scene, game, roster or roster state, counter first | 9 / 9 | 77.8%, the zero in r0 and its store too early |
+| a copy of the roster state | 35 / 9 | 31.8% |
+| SetEntryInning by reference | 12 / 9 | 66.7% |

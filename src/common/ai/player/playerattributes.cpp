@@ -15,36 +15,157 @@ extern cSpline lbl_8068CD00;
 
 extern const float lbl_8061DC50;
 
-extern float lbl_8061D674[4];
-extern float lbl_8061D684[4];
-extern float lbl_8061D7D8[4];
-extern float lbl_8061D7E8[4];
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
 
-// Reads one of the two rating tables for the caller's selected band.
-float cPlayer::GetRatingBandValue(int band, int selector)
+// Rolls the band a fielder of a rating band reacts like this time.
+int cPlayer::RollReactionBand(int band)
 {
-    if (selector == 1) {
-        GetRatingThresholdTuning();
-        return lbl_8061D674[band];
+    float low = 0.0f;
+    float high = 0.0f;
+#line 111 "/mvp2004/source/common/ai/player/playerattributes.cpp"
+    float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+    const float* chances = GetRatingThresholdTuning()->GetOdds(band);
+    for (int i = 0; i < 4; i++) {
+        float odds = chances[i];
+        high += odds;
+        if (roll >= low && roll < high)
+            return i;
+        low = high;
     }
-    GetRatingThresholdTuning();
-    return lbl_8061D684[band];
+    return 3;
 }
 
-// Inverts the player's decision for the indexed situation.
-bool cPlayer::Unk8024E194(int index)
+// The band a fielder's rating is in, 0 for the worst.
+int cPlayer::GetReactionBand(float percent)
 {
-    return !Unk8024E1B8(index);
+    for (int band = 0; band <= 2; ++band) {
+        float limit = GetRatingThresholdTuning()->GetBandLimits()[band];
+        if (percent < limit)
+            return band;
+    }
+    return 3;
+}
+
+// How long a fielder of a band waits before moving, in seconds.
+float cPlayer::GetRatingBandValue(int band, int selector)
+{
+    if (selector == 1)
+        return GetRatingThresholdTuning()->GetAlternateDelays()[band];
+    return GetRatingThresholdTuning()->GetDelays()[band];
+}
+
+// Rolls how long this fielder waits before moving to a batted ball: a better one waits less, and a
+// slow ball makes anyone better.
+float cPlayer::RollReactionDelay(const cBallReaction* reaction)
+{
+    float rating = mFielding;
+    rating *= 100.0f;
+    if (reaction->mPassingBall == 1)
+        rating += GetRatingThresholdTuning()->GetPassingBallBonus();
+    if (reaction->mSlowBall == 1)
+        rating += GetRatingThresholdTuning()->GetSlowBallBonus();
+    if (reaction->mFastBall == 1)
+        rating += GetRatingThresholdTuning()->GetFastBallBonus();
+    float delay = GetRatingBandValue(RollReactionBand(GetReactionBand(rating)),
+                                     reaction->mAlternate);
+    return delay;
+}
+
+// Rolls whether the ball glances off the glove of a fielder about to catch it.
+bool cPlayer::RollCatchTip(int catchKind)
+{
+    return !RollCleanCatch(catchKind);
+}
+
+// Rolls whether the fielder holds on to the ball. Slow balls and games without fielding errors
+// never beat them.
+bool cPlayer::RollCleanCatch(int catchKind)
+{
+    if (!mScene || (mScene->mUnk6F8->mGameOptions && !mScene->mUnk6F8->mGameOptions->mFieldingErrors))
+        return true;
+    float speed = Length(mScene->mBall->Unk80189618(0.0f));
+    const float slowest = 352.0f;
+    if (speed < slowest)
+        return true;
+
+    float fielding = mFielding;
+    int band = GetFieldingBand(fielding);
+    bool easy = mFlag71C_4000 && !mScene->mUnk6F8->mGameOptions->IsMode2();
+    float chance = 0.0f;
+    if (easy)
+        chance = GetAttributeBlendTuning()->GetEasyTipChance(band, catchKind);
+    else
+        chance = GetAttributeBlendTuning()->GetTipChance(band, catchKind);
+    float scale = BlendControlTuningValues(TUNING_CPU_CATCH_ERRORS, TUNING_USER_CATCH_ERRORS, 0.0f,
+                                           2.0f);
+    chance *= scale;
+    chance = CLAMP(chance, 0.0f, 100.0f);
+#line 276
+    float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+    return roll > chance;
+}
+
+// The band a fielding rating of 0 to 1 is in for misplays and dives, 0 for the worst.
+int cPlayer::GetFieldingBand(float fielding)
+{
+    float percent = fielding * 100.0f;
+    for (int band = 0; band <= 2; ++band) {
+        float limit = GetAttributeBlendTuning()->GetBandLimits()[band];
+        if (percent < limit)
+            return band;
+    }
+    return 3;
+}
+
+// Rolls a chance that falls from 95 percent for the worst fielder to 50 for the best.
+bool cPlayer::Unk8024E468()
+{
+    const float low = 0.5f;
+    const float high = 0.95f;
+    float clumsiness = 1.0f - mFielding;
+    float chance = Interpolate(low, clumsiness, high);
+#line 313
+    return mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance;
+}
+
+// Rolls whether the fielder bobbles a ball hit to them.
+bool cPlayer::RollBobble()
+{
+    if (!mScene || (mScene->mUnk6F8->mGameOptions && !mScene->mUnk6F8->mGameOptions->mFieldingErrors))
+        return false;
+    float fielding = mFielding;
+    int band = GetFieldingBand(fielding);
+    float chance = GetAttributeBlendTuning()->GetBobbleChance(band);
+    float scale = BlendControlTuningValues(TUNING_CPU_CATCH_ERRORS, TUNING_USER_CATCH_ERRORS, 0.0f,
+                                           2.0f);
+    chance *= scale;
+    chance = CLAMP(chance, 0.0f, 100.0f);
+#line 348
+    return mScene->RandomFloat(100.0f, __FILE__, __LINE__) < chance;
+}
+
+// Rolls whether the fielder drops a ball hit to them.
+bool cPlayer::RollDrop()
+{
+    if (!mScene || (mScene->mUnk6F8->mGameOptions && !mScene->mUnk6F8->mGameOptions->mFieldingErrors))
+        return false;
+    float fielding = mFielding;
+    int band = GetFieldingBand(fielding);
+    float chance = GetAttributeBlendTuning()->GetDropChance(band);
+    float scale = BlendControlTuningValues(TUNING_CPU_CATCH_ERRORS, TUNING_USER_CATCH_ERRORS, 0.0f,
+                                           2.0f);
+    chance *= scale;
+    chance = CLAMP(chance, 0.0f, 100.0f);
+#line 383
+    return mScene->RandomFloat(100.0f, __FILE__, __LINE__) < chance;
 }
 
 // Reads the rating scale used by the throw meter.
 float cPlayer::GetThrowRatingScale()
 {
-    float rating = cPlayerRunnerWatch::mFloat60;
+    float rating = mThrowStrength;
     int band = GetThrowRatingBand(rating);
-    GetThrowRatingTuning();
-    float scale = lbl_8061D7E8[band];
+    float scale = GetThrowRatingTuning()->GetScales()[band];
     return scale;
 }
 
@@ -53,9 +174,31 @@ int cPlayer::GetThrowRatingBand(float rating)
 {
     float percent = rating * 100.0f;
     for (int band = 0; band <= 2; ++band) {
-        GetThrowRatingTuning();
-        float threshold = lbl_8061D7D8[band];
-        if (!(percent >= threshold))
+        float limit = GetThrowRatingTuning()->GetBandLimits()[band];
+        if (percent < limit)
+            return band;
+    }
+    return 3;
+}
+
+// Rolls whether the pitcher throws over to hold a runner; a better pickoff rating does it more.
+bool cPlayer::RollPickoff()
+{
+    float pickoff = mPickoff;
+    int band = GetPickoffBand(pickoff);
+    float chance = GetPitchingAdjustmentTuning()->GetPickoffChances()[band];
+#line 455
+    float roll = mScene->RandomFloat(100.0f, __FILE__, __LINE__);
+    return chance > roll;
+}
+
+// The band a pickoff rating of 0 to 1 is in, 0 for the worst.
+int cPlayer::GetPickoffBand(float pickoff)
+{
+    float percent = pickoff * 100.0f;
+    for (int band = 0; band <= 2; ++band) {
+        float limit = GetPitchingAdjustmentTuning()->GetBandLimits()[band];
+        if (percent < limit)
             return band;
     }
     return 3;
@@ -108,6 +251,9 @@ int GetPitchGroup(int pitch)
     case 9:
     case 15:
         group = 0;
+        break;
+    case 0:
+    case 16:
         break;
     }
     return group;
@@ -276,16 +422,47 @@ void cRunnerWatch::Unk8024FC74(int unused)
     Reset();
 }
 
+// Charges whoever let the runner reach a base with an error, a wild pitch or a passed ball, when the
+// game plays with fielding errors. It is the watching player, or a teammate the watch names.
+void cWatchedRunner::ChargeMisplay(int misplay)
+{
+    cPlayer* player = mWatch->mPlayer;
+    cScene* scene = player->mScene;
+    int errors = 1;
+    if (scene && scene->mUnk6F8->mGameOptions && !scene->mUnk6F8->mGameOptions->mFieldingErrors)
+        errors = 0;
+    if (errors == 1) {
+        scene->mUnk700->mUnk3A4->mUnkE0.RecordRunnerDestination(mRunner, mBaseReached);
+        cPlayer* fielder;
+        if (player->mInt94 != -1 && player->mInt94 != player->mInt460)
+            fielder = scene->GetLineupPlayer(player->mInt708, player->mInt94);
+        else
+            fielder = player;
+        switch (misplay) {
+        case MISPLAY_NONE:
+            break;
+        case MISPLAY_ERROR:
+            fielder->ChargeError(mRunner);
+            break;
+        case MISPLAY_WILD_PITCH:
+            fielder->ChargeWildPitch(mRunner);
+            break;
+        case MISPLAY_PASSED_BALL:
+            fielder->ChargePassedBall(mRunner);
+            break;
+        }
+    }
+}
+
 void cRunnerWatch::Unk8024FC94()
 {
-    int i;
-    cWatchedRunner* runner = mRunners;
-    for (i = 0; i < 4; i++, runner++)
-        if (runner->mState == 2)
+    for (int i = 0; i < 4; i++) {
+        cWatchedRunner* runner = &mRunners[i];
+        if (runner->mState == 2) {
+            runner->ChargeMisplay(mActive);
+            Reset();
             break;
-    if (i < 4) {
-        runner->Unk8024FE4C(mActive);
-        Reset();
+        }
     }
 }
 
@@ -320,20 +497,20 @@ void cWatchedRunner::Reached(int base)
 // Refreshes the four ratings used when watching runners.
 void cPlayerRunnerWatch::RefreshRunnerRatings()
 {
-    mFloat5C = mOwner->GetNormalized(15);
-    mFloat60 = mOwner->GetNormalized(14);
-    mFloat68 = mOwner->GetNormalized(16);
-    mFloat6C = mOwner->GetNormalized(17);
+    mThrowAccuracy = mOwner->GetNormalized(15);
+    mThrowStrength = mOwner->GetNormalized(14);
+    mFielding = mOwner->GetNormalized(16);
+    mRange = mOwner->GetNormalized(17);
 }
 
 void cPlayerRunnerWatch::Reset()
 {
     cRunnerWatch::Reset();
-    mFloat5C = 0.0f;
+    mThrowAccuracy = 0.0f;
     SetFloat74(0.0f);
-    mFloat60 = 0.0f;
-    mFloat68 = 0.0f;
-    mFloat6C = 0.0f;
+    mThrowStrength = 0.0f;
+    mFielding = 0.0f;
+    mRange = 0.0f;
     mFloatA0 = 0.0f;
     mFloat64 = 0.0f;
     mFloat80 = 0.0f;
@@ -370,36 +547,36 @@ void cPlayerRunnerWatch::ResetSelection()
 // Tests the elapsed time against the window allowed by the current animation.
 bool cPlayerRunnerWatch::IsSelectionWindowOpen()
 {
-    float ordinaryWindow = 0.2f;
-    float animationWindow = 0.4f;
+    const float ordinaryWindow = 0.2f;
+    const float animationWindow = 0.4f;
     float window = ordinaryWindow;
-    if (IsAnimationCode13(mOwner, 0))
+    if (IsAnimationCode13(mOwner, 0) == true)
         window = animationWindow;
-    return mOwner->mScene->mFrameCount * (1.0f / 60.0f) - mFloat74 < window;
+    return mOwner->mScene->GetFrameTime() - mFloat74 < window;
 }
 
 // Remembers the selected slot for the next fifth of a second.
 void cPlayerRunnerWatch::SetTimedSlot(int slot)
 {
-    float duration = 0.2f;
-    mInt88 = 0;
+    const float duration = 0.2f;
+    mFloat80 = mOwner->mScene->GetFrameTime() + duration;
     mInt84 = slot;
-    mFloat80 = duration + mOwner->mScene->mFrameCount * (1.0f / 60.0f);
+    mInt88 = 0;
 }
 
 // Opens the half-second window for a selection with no slot.
 void cPlayerRunnerWatch::StartEmptySlotWindow()
 {
-    float duration = 0.5f;
-    mInt84 = -1;
+    const float duration = 0.5f;
+    mFloat80 = mOwner->mScene->GetFrameTime() + duration;
     mInt88 = 1;
-    mFloat80 = duration + mOwner->mScene->mFrameCount * (1.0f / 60.0f);
+    mInt84 = -1;
 }
 
 // Returns the current timed slot, or -1 once its window expires.
 int cPlayerRunnerWatch::GetTimedSlot()
 {
-    if (mOwner->mScene->mFrameCount * (1.0f / 60.0f) < mFloat80 && mInt84 != -1)
+    if (mOwner->mScene->GetFrameTime() < mFloat80 && mInt84 != -1)
         return mInt84;
     return -1;
 }
@@ -407,7 +584,7 @@ int cPlayerRunnerWatch::GetTimedSlot()
 // Tests whether the window opened with no slot is still active.
 bool cPlayerRunnerWatch::HasEmptySlotWindow()
 {
-    if (mOwner->mScene->mFrameCount * (1.0f / 60.0f) < mFloat80 && mInt88 == 1)
+    if (mOwner->mScene->GetFrameTime() < mFloat80 && mInt88 == 1)
         return true;
     return false;
 }
@@ -423,7 +600,7 @@ void cPlayerRunnerWatch::SetUnk9C(int value)
 {
     if (value != mInt9C) {
         mInt9C = value;
-        mFloatA0 = mOwner->mScene->mFrameCount * (1.0f / 60.0f);
+        mFloatA0 = mOwner->mScene->GetFrameTime();
     }
 }
 
