@@ -518,7 +518,7 @@ def GameLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
         "lib": lib_name,
         "mw_version": PRODG_VERSION,
         # ProDG's own <stdarg.h> comes first, as for EA's libraries: the libc copy is CodeWarrior's.
-        "cflags": [*cflags_game_os, "-I include/prodg", "-I src", "-I include/libc"],
+        "cflags": [*cflags_game_os, "-I include/prodg", "-I src", "-I include/libc", "-I include"],
         "progress_category": "game",
         "objects": objects,
     }

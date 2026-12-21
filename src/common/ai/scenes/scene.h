@@ -122,7 +122,12 @@ extern "C" cSceneBaseRunnerRecord* fn_80081CF8(cSceneRoster* roster, int base);
 // The scene's options. In progress: only the settings read by AI are modeled.
 // The name describes the object allocated by the scene's setup data.
 struct SceneGameOptions {
-    char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
+    // Stores the volume, from 0 to 1, as a byte.
+    void SetVolume(int group, float volume);
+
+    char mPad0[4];               // 0x00 unmodeled
+    unsigned char mVolumes[5];   // 0x04 the volumes set in the options menu, by volume group
+    char mPad9[3];               // 0x09 settings before the tested mode are unmodeled
     int mMode;                   // 0x0C mode compared by the live-play AI
     char mPad10[0xC];           // 0x10 settings before the inning limit are unmodeled
     int mInningLimit;           // 0x1C number of scheduled innings

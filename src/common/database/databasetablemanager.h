@@ -315,9 +315,12 @@ private:
     char mSourceName[16]; // The view reaches the descriptor end. The native string capacity is unresolved.
 };
 
+struct SceneGameOptions;
+
 // In progress. The constructor passes each descriptor at its fixed offset.
 class cDatabaseTableManager {
 public:
+    SceneGameOptions* GetSavedGameOptions();
     void ReloadTreeArchive();
     void ImportPrimaryTableStorage();
     void PopulateSecondaryTableStorage();
