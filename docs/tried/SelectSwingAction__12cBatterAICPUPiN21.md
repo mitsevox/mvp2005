@@ -3,4 +3,6 @@
 The retained strategy and timed branches score 91.4% on GV4E69-rev0. The inline strategy test
 lays out its boolean result differently, and the nested batter-event and timing checks select
 the action directly instead of retaining a separate flag. Both timed branches use the target's
-double threshold allowance of 1.5 frames at 60 Hz. The original body remains linked.
+double threshold allowance of 1.5 frames at 60 Hz.
+
+Exact (100% objdiff) with a bool set by the batter-event and timing checks, and `HasStrategyFlag` with an early return.

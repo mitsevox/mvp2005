@@ -40,15 +40,6 @@ class cSceneObject;
 class cRunnerAI;
 class cFielderAI;
 
-// Field slots passed as constants to GetPlayer.
-enum ePlayerSlot {
-    kSlotPitcher = 0,
-    kSlotBatter = 9,
-    kSlotRunnerFirst = 10,
-    kSlotRunnerSecond = 11,
-    kSlotRunnerThird = 12
-};
-
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
     char mPad0[0x14];         // 0x00 unresolved rule fields
@@ -266,6 +257,15 @@ public:
 
 class cStadiumScoreboard;
 
+// The field slots with a fixed role.
+enum ePlayerSlot {
+    kSlotPitcher = 0,
+    kSlotBatter = 9,
+    kSlotRunnerFirst = 10,
+    kSlotRunnerSecond = 11,
+    kSlotRunnerThird = 12
+};
+
 class cScene {
 public:
     float BlendTuningValues(float low, float high, int selector);
@@ -375,8 +375,13 @@ public:
         return side;
     }
 
-    // The player in a named field slot.
+    // A random float from 0 up to top. file and line name the caller (__FILE__, __LINE__).
+    // Defined in chooser.h with the generator.
+    float RandomFloat(float top, const char* file, int line);
+
+    // The player in one named field slot.
     cPlayer* GetPlayer(ePlayerSlot slot);
+
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
         if (slot >= 0 && slot <= 12)
