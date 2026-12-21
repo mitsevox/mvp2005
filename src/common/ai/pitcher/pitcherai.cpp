@@ -16,16 +16,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// The numbers of the rating attributes that hold one of a pitcher's five pitches.
-struct PitchAttributes {
-    int mType;  // 0x00 the pitch's code
-    int mUnk4;  // 0x04
-    int mUnk8;  // 0x08
-    int mSpeed; // 0x0C
-    int mUnk10; // 0x10
-    int mSlot;  // 0x14 its place, 0 to 4
-};
-
 // Starts a play without a pitch and tells every AI.
 extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
 // Moves a player straight to a point and a heading.
@@ -34,12 +24,6 @@ extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float
 extern "C" float fn_8008942C(cPitchHistory* history, int side, int pitch, float*, float*, float score);
 // Reads how long an action's animation takes. Returns whether it is known.
 extern "C" int fn_8028B068(cMovementRequest* goal, float* time);
-// The difficulty a player plays at, 0 to 3.
-extern "C" int fn_802536D0(cPlayer* player);
-// Sets a pitcher's stamina to a fraction of the rated one.
-extern "C" void fn_80252DF4(cPlayerPitcher* pitcher, float fraction);
-// Draws a pitcher's stamina for the game.
-extern "C" void fn_80252A94(cPlayerPitcher* pitcher, bool update);
 // One of a side's game options as a value from 0 to 1.
 extern "C" float fn_80087ABC(SceneGameOptions* options, int selector, int side);
 // The roster ID of a bullpen pitcher.
@@ -48,12 +32,11 @@ extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
 extern "C" void fn_801A6C1C(cScene* scene, cSceneTeam* team, int side, int pitcher, int first, int second);
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
-// Finds one of a pitcher's five pitches, by its place or by its code. Returns whether it is there.
-extern "C" int fn_80253C74(cPlayerRatings* ratings, const int* slot, const int* pitch, PitchAttributes* attributes);
 // Scores a pitch from its ratings.
 extern "C" float fn_8008A9DC(int pitch, float unk4, float, float unk8, float speed);
-extern float lbl_8061D160[3];
-extern float lbl_8061D16C[3];
+// What the pitcher's form today does to a pitch's break and to its control, by ePitchForm.
+extern float gMovementByForm[3];
+extern float gControlByForm[3];
 // How much of the accuracy a missed pitch moves by.
 extern float lbl_8061D178;
 extern float lbl_8061D17C;
@@ -179,7 +162,7 @@ float cPitcherAI::GetAveragePitchSpeed(int side)
     cPlayer* pitcher = GetScene()->GetLineupPlayer(side, 0);
     float speed = 80.0f;
     if (pitcher) {
-        difficulty = fn_802536D0(pitcher);
+        difficulty = pitcher->GetDifficulty();
         speed = mState->mUnk38.GetAverageSpeed(side) * 20.152f;
     }
     float factor = GetPitchSpeedFactor(speed, difficulty, GetScene(), side);
@@ -202,7 +185,7 @@ bool cPitcherAI::UseStretch()
         case 0x276:
             return true;
         }
-        if (pitcher->mInt48 == 18 || pitcher->mInt48 == 19)
+        if (pitcher->mRole == PITCHERROLE_SETUP || pitcher->mRole == PITCHERROLE_CLOSER)
             return true;
         if (fn_801A6DB8(GetScene())->mAlwaysStretch)
             return true;
@@ -412,14 +395,14 @@ void cPitcherAIUnk38::PitchTable::Refresh(int side)
     Record records[5];
     PitchEntry entry;
     cPlayer* batter = mState->mScene->GetCurrentBatter();
-    int difficulty = batter ? fn_802536D0(batter) : 1;
+    int difficulty = batter ? batter->GetDifficulty() : 1;
     for (int i = 0; i < 5; ++i) {
         records[i].Clear();
         entry = mEntries[i];
         entry.mWeightIndex = difficulty;
         records[i].mPitch = entry.mPitch;
         if (entry.mPitch) {
-            if (fn_802536D0(mState->mScene->GetCurrentBatter()) == 0)
+            if (mState->mScene->GetCurrentBatter()->GetDifficulty() == 0)
                 records[i].mScore = mEntries[i].GetBaseScore();
             else
                 records[i].mScore = fn_8008942C(history, side, entry.mPitch, &records[i].mUnk4,
@@ -849,11 +832,11 @@ void cPitcherAIState::BuildPlayerRepertoire(cPlayer* pitcher)
 {
     int side = pitcher->mInt708;
     cPitcherAIUnk38::PitchEntry entry;
-    int level = pitcher->cPlayerPitcher::mInt00;
+    int form = pitcher->mForm;
     for (int slot = 0; slot < 5; ++slot) {
-        PitchAttributes attributes;
+        cPitchColumns columns;
         cPlayerRatings& ratings = *pitcher;
-        if (!fn_80253C74(&ratings, &slot, 0, &attributes))
+        if (!ratings.FindPitch(&slot, 0, &columns))
             continue;
         int pitch;
         int kind;
@@ -861,7 +844,7 @@ void cPitcherAIState::BuildPlayerRepertoire(cPlayer* pitcher)
             pitch = 15;
             kind = 0;
         } else {
-            pitch = ratings.GetPitching(attributes.mType);
+            pitch = ratings.GetPitcherRating(columns.mType);
             kind = pitch;
         }
         if (pitch == 0)
@@ -869,23 +852,23 @@ void cPitcherAIState::BuildPlayerRepertoire(cPlayer* pitcher)
 
         entry.mEventWord = slot;
         entry.mPitch = pitch;
-        entry.mUnk8 = ratings.GetNormalizedPitching(attributes.mUnk4);
-        entry.mUnk4 = ratings.GetNormalizedPitching(attributes.mUnk8);
-        entry.mSpeed = ratings.GetPitching(attributes.mSpeed);
+        entry.mControl = ratings.GetPitcherNormalized(columns.mControl);
+        entry.mMovement = ratings.GetPitcherNormalized(columns.mMovement);
+        entry.mSpeed = ratings.GetPitcherRating(columns.mVelocity);
         entry.mSide = pitcher->mInt708;
-        entry.mUnk10 = GetPitchRatingScale(ratings.GetPitching(attributes.mUnk10));
+        entry.mAngle = GetPitchRatingScale(ratings.GetPitcherRating(columns.mDescription));
 
         const float speedChanges[3] = {3.0f, 1.0f, 0.0f};
         float direction = GetPitchGroup(pitch) == 2 ? 1.0f : -1.0f;
-        entry.mSpeed += speedChanges[level] * direction;
-        entry.mUnk4 *= lbl_8061D160[level];
-        entry.mUnk8 *= lbl_8061D16C[level];
-        float speed = ratings.GetNormalizedPitching(attributes.mSpeed) + speedChanges[level] * direction * 0.01f;
-        float score = fn_8008A9DC(kind, entry.mUnk4, 0.0f, entry.mUnk8, speed);
+        entry.mSpeed += speedChanges[form] * direction;
+        entry.mMovement *= gMovementByForm[form];
+        entry.mControl *= gControlByForm[form];
+        float speed = ratings.GetPitcherNormalized(columns.mVelocity) + speedChanges[form] * direction * 0.01f;
+        float score = fn_8008A9DC(kind, entry.mMovement, 0.0f, entry.mControl, speed);
         entry.SetBaseScore(score);
         entry.SetLateScore(score);
-        entry.mUnk4 = ClampUnit(entry.mUnk4);
-        entry.mUnk8 = ClampUnit(entry.mUnk8);
+        entry.mMovement = ClampToUnit(entry.mMovement);
+        entry.mControl = ClampToUnit(entry.mControl);
         mUnk38.AppendPitchAndRefreshScores(side, entry);
     }
     if (mScene->mMode == 8)
@@ -901,12 +884,12 @@ void cPitcherAIState::BuildDefaultPitchRepertoire(cPlayer* pitcher)
     entry.mSpeed = 82.0f;
     entry.mEventWord = 0;
     entry.mPitch = 15;
-    entry.mUnk8 = rating;
-    entry.mUnk4 = rating;
+    entry.mControl = rating;
+    entry.mMovement = rating;
     entry.mSide = pitcher->mInt708;
     entry.SetBaseScore(rating);
     entry.SetLateScore(0.0f);
-    entry.mUnk10 = GetPitchRatingScale(0.0f);
+    entry.mAngle = GetPitchRatingScale(0.0f);
     mUnk38.AppendPitchAndRefreshScores(side, entry);
 
     entry.mEventWord = 1;
@@ -978,7 +961,7 @@ void cPitcherAIState::FillRepertoire(int side, cPlayer* pitcher)
             else
                 angle = offset + 180.0f;
         }
-        entry.mUnk10 = angle;
+        entry.mAngle = angle;
         mUnk38.AppendPitchAndRefreshScores(side, entry);
     }
 }
@@ -1154,7 +1137,7 @@ void cPitcherAIState::RefreshPitcher(int side, bool update)
 {
     cPlayer* pitcher = mScene->GetLineupPlayer(side, 0);
     if (pitcher) {
-        fn_80252A94(pitcher, update);
+        pitcher->SetPitching(update);
         side = mScene->ResolveSide(side);
         RefreshSide(side);
         mAI->RefreshBullpenPitchers(side);
@@ -1264,7 +1247,7 @@ bool cPitcherAIState::ThrowMistake(cPitcherAIUnk38::PitchEntry* entry, COORD2* t
 
     const float chances[16] = {0.0f, 0.1f, 0.3f, 0.35f, 0.2f, 0.3f, 0.2f, 0.3f,
                                0.3f, 0.2f, 0.1f, 0.3f, 0.35f, 0.1f, 0.2f, 0.2f};
-    float wildness = 1.0f - entry->mUnk8;
+    float wildness = 1.0f - entry->mControl;
     wildness += 0.5f;
     float error = abs(GetAccuracy()) * 2.0f;
     float chance = chances[entry->mPitch];
@@ -1305,14 +1288,14 @@ void cPitcherAIState::MissTarget(cPitcherAIUnk38::PitchEntry* entry)
             primaryMovement *= scale;
             secondaryMovement *= scale;
         } else {
-            float scale = Interpolate(1.0f, entry->mUnk8, 0.5f);
+            float scale = Interpolate(1.0f, entry->mControl, 0.5f);
             primaryMovement *= scale;
             secondaryMovement *= scale;
             float tuning = 1.0f;
             if (pitcher && !pitcher->HasNoController()) {
                 const float extras[4] = {0.0f, 0.0f, 0.27f, 0.45f};
                 tuning = pitcher->BlendTuningValues(1.9f, 0.1f, 5);
-                tuning += extras[fn_802536D0(pitcher)];
+                tuning += extras[pitcher->GetDifficulty()];
             } else {
                 tuning = pitcher->BlendTuningValues(1.9f, 0.1f, 6);
             }
@@ -1417,10 +1400,10 @@ void cPitcherAIState::ReleasePitch(const COORD3& position)
 
     float speed = 1760.0f;
     COORD3 spin = {0.0f, 0.0f, 0.0f};
-    int difficulty = fn_802536D0(pitcher);
+    int difficulty = pitcher->GetDifficulty();
     if (entry.mPitch == 3)
 #line 2385
-        entry.mUnk10 = mScene->RandomFloat(360.0f, __FILE__, __LINE__);
+        entry.mAngle = mScene->RandomFloat(360.0f, __FILE__, __LINE__);
     float averageSpeed = mUnk38.GetAverageSpeed(pitcher->mInt708);
     speed = GetPitchSpeedAndSpin(GetEffectiveness(), averageSpeed, &entry, &spin);
 
@@ -1550,7 +1533,7 @@ COORD2 GetPitchBreak(cPitcherAIUnk38::PitchEntry* entry, int unit)
 {
     COORD3 direction = gZeroCoord3;
     cBall* ball = cBall::Find(gPitchNames[entry->mPitch]);
-    float angle = entry->mUnk10 * (M_PI / 180.0f);
+    float angle = entry->mAngle * (M_PI / 180.0f);
     static COORD3 unused = Normalize(Subtract(gUnitX, gUnitZ));
     float amount = 0.0f;
     if (entry->mPitch != 3 && ball) {
@@ -1561,10 +1544,10 @@ COORD2 GetPitchBreak(cPitcherAIUnk38::PitchEntry* entry, int unit)
         float sine = sinf(angle);
         float cosine = cosf(angle);
         direction = Add(Scale(side, sine), Scale(gUnitY, cosine));
-        float spin = slowest + entry->mUnk4 * (fastest - slowest);
+        float spin = slowest + entry->mMovement * (fastest - slowest);
         spin = 1.0f * (spin - lbl_8061D17C) + lbl_8061D17C;
         direction = Scale(direction, spin);
-        amount = (slowest + entry->mUnk4 * (fastest - slowest)) * amountPerRPM;
+        amount = (slowest + entry->mMovement * (fastest - slowest)) * amountPerRPM;
     }
     COORD2 result = Normalize(PitchZoneCorner(direction.x, direction.y));
     if (!unit)
@@ -1578,7 +1561,7 @@ float GetPitchSpeedAndSpin(float effectiveness, float averageSpeed,
                            cPitcherAIUnk38::PitchEntry* entry, COORD3* spin)
 {
     cBall* ball = cBall::Find(gPitchNames[entry->mPitch]);
-    float angle = entry->mUnk10 * (M_PI / 180.0f);
+    float angle = entry->mAngle * (M_PI / 180.0f);
     if (entry->mPitch == 3)
         angle = 0.0f;
     float slowest = ball->MinSpinRPM;
@@ -1587,9 +1570,9 @@ float GetPitchSpeedAndSpin(float effectiveness, float averageSpeed,
     fastest *= gPitchSpinScales[entry->mPitch];
     static COORD3 side = Normalize(Subtract(gUnitX, gUnitZ));
     *spin = Add(Scale(side, cosf(angle)), Scale(gUnitY, sinf(angle)));
-    float rate = slowest + entry->mUnk4 * (fastest - slowest);
+    float rate = slowest + entry->mMovement * (fastest - slowest);
     if (entry->mPitch == 3) {
-        float angle = entry->mUnk10 * (M_PI / 180.0f);
+        float angle = entry->mAngle * (M_PI / 180.0f);
         cQuat turn = QuatFromAxisAngle(Add(gUnitX, gUnitZ), angle);
         RotateVectorByQuaternion(turn, *spin);
     }
@@ -1623,13 +1606,13 @@ void cPitcherAIState::TirePitcher()
         float fatigue = ball->Fatigue;
         float least = 100.0f / mTunables->BestPitches;
         float most = 36.0f / mTunables->WorstPitches;
-        float stamina = pitcher->GetNormalizedPitching(0);
+        float stamina = pitcher->GetPitcherNormalized(PITCHATTRIB_STAMINA);
         float cost = Interpolate(most, stamina, least);
-        if (fn_801A6DB8(mScene)->mUnk48 && pitcher->cPlayerPitcher::mInt00 == 0) {
+        if (fn_801A6DB8(mScene)->mUnk48 && pitcher->mForm == PITCHFORM_OFF) {
             const float factor = 1.1f;
             fatigue *= factor;
         }
-        pitcher->UseStamina(fatigue * cost);
+        pitcher->Tire(fatigue * cost);
     }
 }
 
@@ -1702,7 +1685,7 @@ void cPitcherAIState::OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer
                                   (unsigned char)outgoing->mByte70C);
     if (rosterStatus == 1 || rosterStatus == 3) {
         cPlayerPitcher& pitching = *incoming;
-        fn_802531FC(&pitching);
+        pitching.StartEntry();
         pitching.mFlag44_2 = 1;
     }
 }
@@ -1875,7 +1858,7 @@ void cPitcherAI::OnSetupPlay()
     if (GetScene()->mMode == 3) {
         cPlayer* starter = GetScene()->GetLineupPlayer(0, 0);
         float stamina = 1.0f;
-        switch (fn_802536D0(starter)) {
+        switch (starter->GetDifficulty()) {
         case 0:
             stamina = 0.85f;
             break;
@@ -1890,7 +1873,7 @@ void cPitcherAI::OnSetupPlay()
             break;
         }
         cPlayerPitcher& pitching = *starter;
-        fn_80252DF4(&pitching, stamina);
+        pitching.SetStaminaFraction(stamina);
     }
     mState->mUnk440.mUnk2EC = 0;
 }
@@ -1996,7 +1979,7 @@ void cPitcherAI::NotifyRosterPitchers(int amount, int value, int skipCurrent)
         for (int index = 0; index < count; ++index) {
             cPlayer* player = scene->GetRosterPlayer(side, index);
             if (current != player)
-                player->Unk80253244(amount, value);
+                player->WarmUp(amount, value);
         }
     }
 }
@@ -2157,7 +2140,7 @@ float cPitcherAI::GetPitchUnk8(int pitch)
     int side = GetScene()->GetDefendingSide();
     cPitcherAIUnk38::PitchEntry entry;
     mState->mUnk38.FindPitchEntry(side, pitch, &entry);
-    return entry.mUnk8;
+    return entry.mControl;
 }
 
 // Which way and how far the side in the field's pitch breaks.

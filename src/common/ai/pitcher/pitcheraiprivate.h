@@ -104,9 +104,4 @@ inline float Sign(float value)
     return value < 0.0f ? -1.0f : 1.0f;
 }
 
-inline float ClampUnit(float value)
-{
-    return value > 1.0f ? 1.0f : value < 0.0f ? 0.0f : value;
-}
-
 #endif

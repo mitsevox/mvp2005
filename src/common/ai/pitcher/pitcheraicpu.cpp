@@ -81,7 +81,7 @@ void cPitcherAIUnkEntry::ChooseTarget(cScene* scene, COORD2* target, bool)
     if (mZone == PITCHERZONE_OUTER_OBVIOUSBALL || mZone == PITCHERZONE_UIIW_OBVIOUSBALL) {
         float inner = 1.0f;
         float width = 0.0f;
-        int difficulty = scene->mUnk6F8->mGameOptions->GetDifficulty(scene->mUnk6F8->mRoster->GetDefendingSide());
+        int difficulty = scene->mUnk6F8->mGameOptions->GetDifficulty(scene->mUnk6F8->mRoster->mState.GetFieldingSide());
         const float inners[4] = {1.1f, 1.1f, 1.15f, 1.2f};
         const float widths[4] = {0.4f, 0.4f, 0.4f, 0.4f};
         if (mZone == PITCHERZONE_UIIW_OBVIOUSBALL) {
@@ -557,7 +557,7 @@ bool cPitcherAIUnk440::ShouldPitchAround()
     if (onDeck && batter && game && onDeck->mInt460 != 0
         && game->mRoster->GetStrikes() < *lbl_8061B9C4 - 1
         && game->mRoster->GetOuts() > 0 && game->mRoster->GetInning() > 5
-        && abs(game->mRoster->GetTeam(0).GetRuns() - game->mRoster->GetTeam(1).GetRuns()) <= 3) {
+        && abs(game->mRoster->GetTeam(0)->GetScore() - game->mRoster->GetTeam(1)->GetScore()) <= 3) {
         bool first = scene->GetPlayer(kSlotRunnerFirst) != 0;
         bool second = scene->GetPlayer(kSlotRunnerSecond) != 0;
         bool third = scene->GetPlayer(kSlotRunnerThird) != 0;
@@ -717,11 +717,11 @@ bool cPitcherAIUnk440::MissesZone()
     float extra = chance;
     float missChance = chance;
     missChance += tired * extra;
-    missChance = ClampUnit(missChance);
+    missChance = ClampToUnit(missChance);
     missChance = missChance > 0.15f ? 0.15f : missChance < 0.0f ? 0.0f : missChance;
     if (recent > chance)
         missChance = chance * 0.5f;
-    else if (arm.mFlag44_0 && mScene->mUnk6F8->mRoster->mState.mBalls == 3)
+    else if (arm.mIsPitching && mScene->mUnk6F8->mRoster->mState.mBalls == 3)
         missChance = chance + 0.33f;
 #line 1202
     float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
@@ -803,13 +803,13 @@ bool cPitcherAIUnk440::ChooseAim(COORD2* target)
             if (target->y > 0.0f) {
                 target->y = target->y * 0.4f + 0.8f;
             } else {
-                COORD2 movement = Scale(direction, breaking.mUnk4);
+                COORD2 movement = Scale(direction, breaking.mMovement);
                 float end = target->y + movement.y;
                 const float ground = -1.2f;
                 if (end < ground)
-                    AddTo(*target, Scale(direction, breaking.mUnk4 * 0.6f));
+                    AddTo(*target, Scale(direction, breaking.mMovement * 0.6f));
                 else
-                    AddTo(*target, Scale(direction, breaking.mUnk4));
+                    AddTo(*target, Scale(direction, breaking.mMovement));
             }
         }
         if (pickTarget)
@@ -847,8 +847,8 @@ bool cPitcherAIUnk440::IsWalkSituation()
     bool first = scene->GetPlayer(kSlotRunnerFirst) != 0;
     bool second = scene->GetPlayer(kSlotRunnerSecond) != 0;
     bool third = scene->GetPlayer(kSlotRunnerThird) != 0;
-    int runs = game->mRoster->GetTeam(game->mRoster->GetDefendingSide()).GetRuns();
-    int opponentRuns = game->mRoster->GetTeam(game->mRoster->GetBattingSide()).GetRuns();
+    int runs = game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetScore();
+    int opponentRuns = game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetScore();
     int lead = runs - opponentRuns;
     bool tied = runs == opponentRuns;
     cPlayer* player = mScene->GetCurrentBatter();
@@ -918,8 +918,8 @@ bool cPitcherAIUnk440::ShouldPitchOut()
     int lastInning = game->mGameOptions->mInningLimit - 1;
     int inningsLeft = lastInning - game->mRoster->GetInning();
     if (inningsLeft <= 5
-        && abs(game->mRoster->GetTeam(game->mRoster->GetDefendingSide()).GetRuns()
-               - game->mRoster->GetTeam(game->mRoster->GetBattingSide()).GetRuns()) <= 3) {
+        && abs(game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetScore()
+               - game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetScore()) <= 3) {
         cPlayer* runner = mScene->mPlayers[kSlotRunnerFirst];
         if (runner && runner->mFloat4C > 0.7f) {
             bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
@@ -1091,7 +1091,7 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
     float lows[4] = {0.5f, 0.9f, 0.92f, 0.94f};
     float highs[4] = {0.75f, 1.0f, 1.0f, 1.0f};
     const float* low = lows;
-    if (pitcher && arm.mInt4C == 15)
+    if (pitcher && arm.mRoleOrNone == PITCHERROLE_STARTER)
         low = positionLows;
     if (difficulty == 0)
         highs[0] = pitcher->BlendTuningValues(0.5f, 1.0f, 62);
@@ -1114,7 +1114,7 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
         const float perfectChances[4] = {0.08f, 0.25f, 0.5f, 0.75f};
 #line 2065
         float draw = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
-        float adjustment = GetCPUPitchAdjustment(stamina, entry.mUnk8, effectiveness, entry.GetBaseScore());
+        float adjustment = GetCPUPitchAdjustment(stamina, entry.mControl, effectiveness, entry.GetBaseScore());
         float perfectChance = perfectChances[difficulty] * (adjustment * 0.5f + 0.5f);
         if (draw < perfectChance) {
             delivery.mAccuracy = 0.0f;

@@ -236,10 +236,10 @@ public:
     // One 0x2C-byte pitch table entry. In progress: the omitted fields are marked below.
     struct PitchEntry {
         int mPitch;             // 0x00 pitch code
-        float mUnk4;            // 0x04 cleared by the constructor
-        float mUnk8;            // 0x08 read for the pitch's report at 0x80235C74
+        float mMovement;        // 0x04 how much the pitch breaks, 0 to 1
+        float mControl;         // 0x08 how well the pitcher places it, 0 to 1
         float mSpeed;           // 0x0C average speed in miles per hour
-        float mUnk10;           // 0x10 cleared by the constructor
+        float mAngle;           // 0x10 the way it breaks, in degrees
         int mSide;              // 0x14 team index, or 2 before assignment
         int mEventWord;         // 0x18 carried in the pitch-release event
         int mUnk1C;             // 0x1C initialized to -1
@@ -248,14 +248,14 @@ public:
         int mWeightIndex;       // 0x28 selection weight index
 
         PitchEntry() { Reset(); }
-        PitchEntry(int pitch, float unk4, float unk8, float speed, float unk10, float baseScore)
+        PitchEntry(int pitch, float movement, float control, float speed, float angle, float baseScore)
         {
             Reset();
             mPitch = pitch;
-            mUnk4 = unk4;
-            mUnk8 = unk8;
+            mMovement = movement;
+            mControl = control;
             mSpeed = speed;
-            mUnk10 = unk10;
+            mAngle = angle;
             mBaseScore = baseScore;
         }
 
@@ -340,10 +340,10 @@ inline void cPitcherAIUnk38::PitchEntry::Reset()
     mPitch = 0;
     mUnk1C = -1;
     mBaseScore = 0.0f;
-    mUnk8 = 0.0f;
-    mUnk10 = 0.0f;
+    mControl = 0.0f;
+    mAngle = 0.0f;
     mSpeed = 0.0f;
-    mUnk4 = 0.0f;
+    mMovement = 0.0f;
     mLateScore = 1.0f;
 }
 
