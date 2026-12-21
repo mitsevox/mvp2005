@@ -288,8 +288,8 @@ void cFEManager::RecordResult()
         return;
     cGameSettingsSlot* game = lbl_806192E0->mGames[0];
     cDatabaseTableManager* database = lbl_8061930C;
-    int homeRuns = game->mRoster->mTeams[1].GetRuns();
-    int awayRuns = game->mRoster->mTeams[0].GetRuns();
+    int homeRuns = game->mRoster->mTeams[1].GetScore();
+    int awayRuns = game->mRoster->mTeams[0].GetScore();
     int awayUser = game->mSettings->mUsers[0];
     int homeUser = game->mSettings->mUsers[1];
     bool awayIsComputer = awayUser == -1;
