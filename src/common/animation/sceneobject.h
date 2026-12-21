@@ -52,6 +52,7 @@ public:
         mMatrixValid = 0;
         mPosition = position;
     }
+    const COORD3& GetPosition() const { return mPosition; }
 
     void SetScale(const COORD3& scale) {
         mMatrixValid = 0;

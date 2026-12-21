@@ -147,8 +147,6 @@ symbol	Speech_Unk4006__Fi	0x8001B7F4
 symbol	Speech_Unk4007__Fii	0x8001B848
 symbol	Speech_Unk4008__Fi	0x8001B8A4
 symbol	Speech_UnkA002__Fi	0x8001B8F8
-symbol	Unk8014E310__Fi	0x8014E310
-symbol	Unk8014E388__Fi	0x8014E388
 symbol	Slot8__7cScript	0x801519A4
 symbol	Slot8__13cBlendCameras	0x80151FA0
 symbol	Slot8__11cDebugPrint	0x801523A4

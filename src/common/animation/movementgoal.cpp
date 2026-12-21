@@ -28,7 +28,7 @@ cPlayerAction* cMovementRequest::GetNextAction()
 // Supplies the field position for a base.
 extern "C" COORD3 GetMovementBasePoint(cMovementRequest*, int base)
 {
-    COORD3 point = Unk8014E388(base);
+    COORD3 point = GetBasePosition(base);
     return point;
 }
 
