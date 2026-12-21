@@ -24,44 +24,44 @@ void cUmpire::StartLiveBallSignal() {
 // Both strike cues face the same spot at home plate.
 void cUmpire::SignalStrike(int alternateCue) {
     if (alternateCue == 1) {
-        mMotion->Signal(Unk8014E388(3), 2);
+        mMotion->Signal(GetBasePosition(3), 2);
     } else {
-        mMotion->Signal(Unk8014E388(3), 3);
+        mMotion->Signal(GetBasePosition(3), 3);
     }
 }
 
 // A taken pitch below the walk limit gets the regular ball cue.
 void cUmpire::SignalBall() {
-    mMotion->Signal(Unk8014E388(3), 1);
+    mMotion->Signal(GetBasePosition(3), 1);
 }
 
 // A dropped third strike with a possible batter advance has its own umpire cue.
 void cUmpire::SignalDroppedThirdStrike() {
-    mMotion->Signal(Unk8014E388(3), 18);
+    mMotion->Signal(GetBasePosition(3), 18);
 }
 
 // Both strikeout variants keep the signal at home plate.
 void cUmpire::SignalStrikeout(int alternateCue) {
     if (alternateCue == 1) {
-        mMotion->Signal(Unk8014E388(3), 12);
+        mMotion->Signal(GetBasePosition(3), 12);
     } else {
-        mMotion->Signal(Unk8014E388(3), 4);
+        mMotion->Signal(GetBasePosition(3), 4);
     }
 }
 
 // The foul path uses cue 12 when a third-strike check has also produced an out.
 void cUmpire::SignalFoulOut() {
-    mMotion->Signal(Unk8014E388(3), 12);
+    mMotion->Signal(GetBasePosition(3), 12);
 }
 
 // A ball that puts the batter on first gets the walk cue.
 void cUmpire::SignalWalk() {
-    mMotion->Signal(Unk8014E388(3), 6);
+    mMotion->Signal(GetBasePosition(3), 6);
 }
 
 // The hit-by-pitch path gives this cue before awarding the batter first base.
 void cUmpire::SignalHitByPitch() {
-    mMotion->Signal(Unk8014E388(3), 5);
+    mMotion->Signal(GetBasePosition(3), 5);
 }
 
 // An out at the ball's position leaves one frame before the next tracking update.
@@ -72,17 +72,17 @@ void cUmpire::SignalOutAtBall(COORD3 position) {
 
 // The plate umpire and the selected field umpire both signal over-wall ruling 0.
 void cUmpire::SignalOverWallRulingZero() {
-    mMotion->Signal(Unk8014E388(3), 14);
+    mMotion->Signal(GetBasePosition(3), 14);
 }
 
 // Both umpires face home plate for the over-wall ruling 1 signal.
 void cUmpire::SignalOverWallRulingOne() {
-    mMotion->Signal(Unk8014E388(3), 15);
+    mMotion->Signal(GetBasePosition(3), 15);
 }
 
 // Over-wall ruling 2 shares the signal for ruling 1.
 void cUmpire::SignalOverWallRulingTwo() {
-    mMotion->Signal(Unk8014E388(3), 15);
+    mMotion->Signal(GetBasePosition(3), 15);
 }
 
 // The AI stops updating this umpire's tracked play.
