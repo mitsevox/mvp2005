@@ -3,11 +3,11 @@
 // within ai_all. Edges with neighboring source files remain provisional.
 #include "common/ai/umpire/umpireai.h"
 
+#include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
-#include "common/animation/animationevent.h"
 
 extern int gUmpireCall33Pending;
 extern int gUmpireCall34Pending;
@@ -325,7 +325,7 @@ void cUmpireDecision::CheckPitcherAfterHitByPitch(cPlayer* batter) {
 // Latches and dispatches the warning about hitting batters.
 void cUmpireDecision::SignalDecisionCue() {
     mUnk30 = 1;
-    fn_8037893C(&mScene->mSceneEventNode, 0x3C, 0, 0, 0);
+    fn_8037893C(&mScene->mSceneEventNode, UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS, 0, 0, 0);
 }
 
 // Opens a fresh ruling and gives the plate umpire the live-ball cue.
@@ -344,7 +344,7 @@ void cUmpireAI::BeginLiveBall(cBallActor* ball) {
 
 // Alerts the scene and the umpire actor that the batter may run on the third strike.
 void cUmpireAI::SignalDroppedThirdStrike(cBallActor*) {
-    fn_8037893C(&mScene->mSceneEventNode, 0x55, 0, 0, 0);
+    fn_8037893C(&mScene->mSceneEventNode, STATEVENT_PITCH_DROPPED3RDSTRIKE, 0, 0, 0);
     mSignals->SignalDroppedThirdStrike();
 }
 
@@ -372,7 +372,7 @@ void cUmpireDecision::UseLiveBallRuling(cBallActor* ball) {
     mDecisionPhase = 1;
     mPlayEndCode = 6;
     if (ball->mUnk38C == 1)
-        fn_8037893C(&mScene->mSceneEventNode, 0x47, 0, 0, 0);
+        fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_FAIR, 0, 0, 0);
 }
 
 // Ends the play immediately when the umpire rules the ball dead.

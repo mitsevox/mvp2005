@@ -23,6 +23,10 @@ says what was measured.
 
 - `.ctors`/`.dtors` (DOL section 7) use the GNU format: each list starts with 0xFFFFFFFF and ends
   with 0.
+  dtk calls the one section that holds both lists `.ctordtor`. A unit with a global object links once
+  splits.txt gives it its word there: build it with `StaticInitObject` in `configure.py`, which renames
+  its `.ctors` to match (first unit: `realcore/realmem/memalloc.cpp`). A unit that also has a `.dtors`
+  word needs two ranges in that section and has no route yet.
 - All small data, `.sdata2` included, is reached through r13. r2 is loaded (0x807069C0) but never
   used as a base. Nintendo's GX library, compiled by CodeWarrior, reaches `__GXData` in `.sdata2`
   through r13 as well, so the linker rewrote its r2 relocations: SN's linker does that, CodeWarrior's

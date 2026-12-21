@@ -12,8 +12,10 @@
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
 #include "unk/calendar.h"
+#include "common/assetmanager/assetmanager.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 extern const char lbl_805FE454[];
@@ -21,8 +23,233 @@ extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
 extern const float lbl_80600CA0;
 
+// Zones are zero, and both splits even, until hczone.csv is read.
+void HotColdZoneTable::Clear()
+{
+    for (unsigned int bats = 0; bats < 2; ++bats) {
+        for (unsigned int throws = 0; throws < 2; ++throws) {
+            for (unsigned int tier = 0; tier < 3; ++tier) {
+                for (unsigned int zone = 0; zone < 9; ++zone) {
+                    mEntries[bats][throws][tier].mZones[zone] = 0;
+                    mEntries[bats][throws][tier].mFirstSplit[0] = 33;
+                    mEntries[bats][throws][tier].mFirstSplit[1] = 34;
+                    mEntries[bats][throws][tier].mFirstSplit[2] = 33;
+                    mEntries[bats][throws][tier].mFlag = 0;
+                    mEntries[bats][throws][tier].mSecondSplit[0] = 33;
+                    mEntries[bats][throws][tier].mSecondSplit[1] = 33;
+                    mEntries[bats][throws][tier].mSecondSplit[2] = 33;
+                }
+            }
+        }
+    }
+}
+
+// Each line gives both hands and an L, M or H rating tier, then nine zones and seven values.
+void HotColdZoneTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        ++cursor;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        ++cursor;
+        while (cursor < end) {
+            char hand;
+            if ((hand = *cursor) == 'r' || hand == 'R' || hand == 'l' || hand == 'L') {
+                int bats;
+                if (hand == 'r' || hand == 'R')
+                    bats = 1;
+                else
+                    bats = 0;
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int throws = 0;
+                if (*cursor != 'r' && *cursor != 'R')
+                    throws = 1;
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int tier = 2;
+                if (*cursor == 'l' || *cursor == 'L')
+                    tier = 0;
+                else if (*cursor == 'm' || *cursor == 'M')
+                    tier = 1;
+                for (unsigned int zone = 0; zone < 9; ++zone) {
+                    while (*cursor != ',' && cursor < end)
+                        ++cursor;
+                    ++cursor;
+                    int value = atoi(cursor);
+                    int clamped = value > 2 ? 2 : (value < 0 ? 0 : value);
+                    mEntries[bats][throws][tier].mZones[zone] = clamped;
+                }
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int first = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int second = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int third = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int flag = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int fourth = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int fifth = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int sixth = atoi(cursor);
+                mEntries[bats][throws][tier].mFirstSplit[0] = first;
+                mEntries[bats][throws][tier].mFirstSplit[1] = second;
+                mEntries[bats][throws][tier].mFirstSplit[2] = third;
+                mEntries[bats][throws][tier].mFlag = flag;
+                mEntries[bats][throws][tier].mSecondSplit[0] = fourth;
+                mEntries[bats][throws][tier].mSecondSplit[1] = fifth;
+                mEntries[bats][throws][tier].mSecondSplit[2] = sixth;
+            }
+            while (*cursor != '\n' && cursor < end)
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Ratings up to 59 use the low tier and up to 79 the middle one.
+static inline int GetRatingTier(int rating)
+{
+    int tier = 2;
+    if (rating < 60)
+        tier = 0;
+    else if (rating < 80)
+        tier = 1;
+    return tier;
+}
+
+// Reads one of the nine zones, stored as 0, 1 or 2. A pitching hand above one falls back to the
+// batter's own hand.
+int HotColdZoneTable::GetZone(int bats, int throws, int rating, int zone) const
+{
+    int tier = GetRatingTier(rating);
+    if (throws > 1) {
+        if (bats == 1)
+            throws = 0;
+        else
+            throws = 1;
+    }
+    return mEntries[bats][throws][tier].mZones[zone];
+}
+
+// Reads the first value of the first three-way split.
+int HotColdZoneTable::GetFirstSplitLeft(int bats, int throws, int rating) const
+{
+    int tier = GetRatingTier(rating);
+    if (throws > 1) {
+        if (bats == 1)
+            throws = 0;
+        else
+            throws = 1;
+    }
+    return mEntries[bats][throws][tier].mFirstSplit[0];
+}
+
+// Reads the middle value of the first three-way split.
+int HotColdZoneTable::GetFirstSplitCenter(int bats, int throws, int rating) const
+{
+    int tier = GetRatingTier(rating);
+    if (throws > 1) {
+        if (bats == 1)
+            throws = 0;
+        else
+            throws = 1;
+    }
+    return mEntries[bats][throws][tier].mFirstSplit[1];
+}
+
+// Reads the last value of the first three-way split.
+int HotColdZoneTable::GetFirstSplitRight(int bats, int throws, int rating) const
+{
+    int tier = GetRatingTier(rating);
+    if (throws > 1) {
+        if (bats == 1)
+            throws = 0;
+        else
+            throws = 1;
+    }
+    return mEntries[bats][throws][tier].mFirstSplit[2];
+}
+
+// Reads the single value between the two splits.
+int HotColdZoneTable::GetFlag(int bats, int throws, int rating) const
+{
+    int tier = GetRatingTier(rating);
+    if (throws > 1) {
+        if (bats == 1)
+            throws = 0;
+        else
+            throws = 1;
+    }
+    return mEntries[bats][throws][tier].mFlag;
+}
+
+// Reads the first value of the second three-way split.
+int HotColdZoneTable::GetSecondSplitLeft(int bats, int throws, int rating) const
+{
+    int tier = GetRatingTier(rating);
+    if (throws > 1) {
+        if (bats == 1)
+            throws = 0;
+        else
+            throws = 1;
+    }
+    return mEntries[bats][throws][tier].mSecondSplit[0];
+}
+
+// Reads the middle value of the second three-way split.
+int HotColdZoneTable::GetSecondSplitCenter(int bats, int throws, int rating) const
+{
+    int tier = GetRatingTier(rating);
+    if (throws > 1) {
+        if (bats == 1)
+            throws = 0;
+        else
+            throws = 1;
+    }
+    return mEntries[bats][throws][tier].mSecondSplit[1];
+}
+
+// Reads the last value of the second three-way split.
+int HotColdZoneTable::GetSecondSplitRight(int bats, int throws, int rating) const
+{
+    int tier = GetRatingTier(rating);
+    if (throws > 1) {
+        if (bats == 1)
+            throws = 0;
+        else
+            throws = 1;
+    }
+    return mEntries[bats][throws][tier].mSecondSplit[2];
+}
+
 // Clears the fourteen row values and their five associated floats.
-void DatabaseFloatGrid14By5::Clear()
+void PositionStarTable::Clear()
 {
     for (unsigned int row = 0; row < 14; ++row) {
         mRowValues[row] = 0.0f;
@@ -31,8 +258,67 @@ void DatabaseFloatGrid14By5::Clear()
     }
 }
 
+// Each line names a position, then gives its odds and the odds of its five star ratings.
+void PositionStarTable::LoadFromText(const char* path)
+{
+    const char* positions[14] = {
+        "SP", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH", "RP", "OF", "IF", "UTIL",
+    };
+    unsigned int index;
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* cursor = text;
+    char* end = text + length;
+    while (*cursor != '\n' && cursor < end)
+        ++cursor;
+    ++cursor;
+    char c = *cursor;
+    while ((c < '0' || c > '9') && (c < 'a' || c > 'z') && (c < 'A' || c > 'Z'))
+        c = *++cursor;
+    unsigned int position = 2;
+    while (cursor < end) {
+        int nameLength = GetIdentifierLength(cursor);
+        for (index = 0; index < 14; ++index) {
+            if (strncmp(positions[index], cursor, nameLength) == 0) {
+                position = index;
+                break;
+            }
+        }
+        while (*cursor != ',' && cursor < end)
+            ++cursor;
+        ++cursor;
+        float value = atof(cursor);
+        mRowValues[position] = value;
+        for (index = 0; index < 5; ++index) {
+            while (*cursor != ',' && cursor < end)
+                ++cursor;
+            ++cursor;
+            float odds = atof(cursor);
+            mValues[position][index] = odds;
+        }
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        c = *cursor;
+        while ((c < '0' || c > '9') && (c < 'a' || c > 'z') && (c < 'A' || c > 'Z') && cursor < end)
+            c = *++cursor;
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Reads the value stored alongside a row of weights.
+float PositionStarTable::GetRowValue(unsigned int row) const
+{
+    return mRowValues[row];
+}
+
+// Reads a selected weight from the five-column grid.
+float PositionStarTable::GetValue(unsigned int row, unsigned int column) const
+{
+    return mValues[row][column];
+}
+
 // Clears the five groups of twenty-float rows.
-void DatabaseFloatGrid5By8By20::Clear()
+void RatingDistributionTable::Clear()
 {
     for (unsigned int group = 0; group < 5; ++group)
         for (unsigned int row = 0; row < 8; ++row)
@@ -40,39 +326,320 @@ void DatabaseFloatGrid5By8By20::Clear()
                 mValues[group][row][column] = 0.0f;
 }
 
+// The rating that starts each bucket, as the header lines give it.
+static const unsigned char kBucketRatings[20] = {
+    0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95,
+};
+
+static const int kPositionGroups[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+
+static const char* kPositionGroupNames[8] = {
+    "1B", "3BC", "LF", "2BSSCF", "RF", "P", "RP", "SP",
+};
+
+// The header gives each column's rating, then each line a star rating, a position group and odds.
+void RatingDistributionTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        unsigned int buckets[20];
+        unsigned int column;
+        while (*cursor != ',' && cursor < end)
+            ++cursor;
+        ++cursor;
+        for (column = 0; column < 20; ++column) {
+            while (*cursor != ',' && cursor < end)
+                ++cursor;
+            ++cursor;
+            int rating = atoi(cursor);
+            for (unsigned int bucket = 0; bucket < 20; ++bucket) {
+                if (rating == kBucketRatings[bucket]) {
+                    buckets[column] = bucket;
+                    break;
+                }
+            }
+        }
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end && (c < '0' || c > '9') && c != '-')
+            c = *++cursor;
+        int position = 0;
+        while (cursor < end) {
+            int stars = atoi(cursor) - 1;
+            if (stars >= 0) {
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                char* name = cursor;
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                int nameLength = cursor - name;
+                for (column = 0; column < 8; ++column) {
+                    if (strncmp(kPositionGroupNames[column], name, nameLength) == 0) {
+                        position = kPositionGroups[column];
+                        break;
+                    }
+                }
+                for (column = 0; column < 20; ++column) {
+                    while (*cursor != ',' && cursor < end)
+                        ++cursor;
+                    ++cursor;
+                    float value = atoi(cursor) * 0.01f;
+                    SetValue(stars, position, buckets[column], value);
+                }
+            }
+            while (*cursor != '\n' && cursor < end)
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Reads one bucket's odds for a star rating and position group.
+float RatingDistributionTable::GetValue(unsigned int stars, unsigned int position, unsigned int bucket) const
+{
+    return mValues[stars][position][bucket];
+}
+
+// Replaces one bucket's odds without changing the rest of the row.
+void RatingDistributionTable::SetValue(unsigned int stars, unsigned int position, unsigned int bucket, float value)
+{
+    mValues[stars][position][bucket] = value;
+}
+
+// Walks the running total of the odds until it passes the roll.
+unsigned int RatingDistributionTable::PickBucket(unsigned int stars, unsigned int position, float roll) const
+{
+    unsigned int result = 0;
+    float total = 0.0f;
+    for (unsigned int bucket = 0; bucket < 20; ++bucket) {
+        total += GetValue(stars, position, bucket);
+        if (roll < total) {
+            result = bucket;
+            break;
+        }
+    }
+    return result;
+}
+
+// Stores parsed values within the grid's upper bounds.
+void BuntRatingTable::SetValue(int bucket, int column, float value)
+{
+    if (bucket < 20 && column < 3)
+        mValues[bucket][column] = value;
+}
+
+// Walks the running total of one column's odds until it passes the roll.
+unsigned int BuntRatingTable::PickBucket(int column, float roll) const
+{
+    unsigned int bucket = 0;
+    unsigned int result = 0;
+    float total = 0.0f;
+    for (bucket = 0; bucket < 20; ++bucket) {
+        total += mValues[bucket][column];
+        if (roll < total) {
+            result = bucket;
+            break;
+        }
+    }
+    return result;
+}
+
 // Clears the twenty rows of three floats.
-void DatabaseFloatGrid20By3::Clear()
+void BuntRatingTable::Clear()
 {
     for (unsigned int row = 0; row < 20; ++row)
         for (unsigned int column = 0; column < 3; ++column)
             mValues[row][column] = 0.0f;
 }
 
+// Each line starts with its column number, then gives that column's odds as percentages.
+void BuntRatingTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int bucket = 0;
+            int column = atoi(cursor) - 1;
+            if (column >= 0 && column < 3) {
+                while (bucket < 20 && cursor < end) {
+                    while (cursor < end && *cursor != ',')
+                        ++cursor;
+                    ++cursor;
+                    float value = atoi(cursor) * 0.01f;
+                    SetValue(bucket, column, value);
+                    ++bucket;
+                }
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Stores parsed values within the grid's upper bounds.
+void PlateDisciplineTable::SetValue(int bucket, int column, float value)
+{
+    if (bucket < 20 && column < 5)
+        mValues[bucket][column] = value;
+}
+
 // Clears the twenty rows of five floats.
-void DatabaseFloatGrid20By5::Clear()
+void PlateDisciplineTable::Clear()
 {
     for (unsigned int row = 0; row < 20; ++row)
         for (unsigned int column = 0; column < 5; ++column)
             mValues[row][column] = 0.0f;
 }
 
+// Each line starts with its column number, then gives that column's odds as percentages.
+void PlateDisciplineTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int bucket = 0;
+            int column = atoi(cursor) - 1;
+            if (column >= 0 && column < 5) {
+                while (bucket < 20 && cursor < end) {
+                    while (cursor < end && *cursor != ',')
+                        ++cursor;
+                    ++cursor;
+                    float value = atoi(cursor) * 0.01f;
+                    SetValue(bucket, column, value);
+                    ++bucket;
+                }
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
 // Clears the twenty stored floats.
-void DatabaseFloatSeries20::Clear()
+void RatingSeriesTable::Clear()
 {
     for (unsigned int index = 0; index < 20; ++index)
         mValues[index] = 0.0f;
 }
 
+// Reads the odds into a local array and never stores them, so the table keeps its zeros.
+void RatingSeriesTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        float values[20];
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end && (c < '0' || c > '9') && c != '-')
+            c = *++cursor;
+        int bucket = 0;
+        while (cursor < end && bucket < 20) {
+            values[bucket] = atoi(cursor) * 0.01f;
+            ++bucket;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Stores one bucket's odds for a hand, and ignores buckets past the last.
+void PickoffRatingTable::SetValue(int bucket, int hand, float value)
+{
+    if (bucket < 20)
+        mValues[bucket][hand] = value;
+}
+
 // Clears the twenty pairs of floats.
-void DatabaseFloatGrid20By2::Clear()
+void PickoffRatingTable::Clear()
 {
     for (unsigned int row = 0; row < 20; ++row)
         for (unsigned int column = 0; column < 2; ++column)
             mValues[row][column] = 0.0f;
 }
 
+// Each line starts with L or R for the hand, then gives its odds as percentages.
+void PickoffRatingTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int hand;
+            if (*cursor != 'L' && *cursor != 'l') {
+                if (*cursor == 'R' || *cursor == 'r')
+                    hand = 1;
+                else
+                    hand = 2;
+            } else {
+                hand = 0;
+            }
+            int bucket = 0;
+            if (hand != 2) {
+                while (bucket < 20 && cursor < end) {
+                    while (cursor < end && *cursor != ',')
+                        ++cursor;
+                    ++cursor;
+                    float value = atoi(cursor) * 0.01f;
+                    SetValue(bucket, hand, value);
+                    ++bucket;
+                }
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Ratings are held to 36 through 100 and grouped by tens.
+void HitterTendencyTable::SetValue(int first, int second, int tendency, int rating, float value)
+{
+    rating = rating > 100 ? 100 : (rating < 36 ? 36 : rating);
+    mValues[(rating - 30) / 10][tendency][first][second] = value;
+}
+
 // Clears each group of three two-by-two float planes.
-void DatabaseFloatGrid7By3By2By2::Clear()
+void HitterTendencyTable::Clear()
 {
     for (unsigned int group = 0; group < 7; ++group)
         for (unsigned int plane = 0; plane < 3; ++plane)
@@ -81,48 +648,426 @@ void DatabaseFloatGrid7By3By2By2::Clear()
                     mValues[group][plane][row][column] = 0.0f;
 }
 
+// Each line gives the two two-way columns, the rating and the three tendencies' odds.
+void HitterTendencyTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int first = atoi(cursor);
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            int second = atoi(cursor);
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            int rating = atoi(cursor);
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value0 = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value1 = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value2 = atoi(cursor) * 0.01f;
+            if (rating) {
+                SetValue(first, second, 0, rating, value0);
+                SetValue(first, second, 1, rating, value1);
+                SetValue(first, second, 2, rating, value2);
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Replaces all four fields in the selected mixed row.
+void EthnicityTable::SetRow(unsigned int index, unsigned int ethnicity, unsigned int second,
+                            unsigned int third, float value)
+{
+    mRows[index].mEthnicity = ethnicity;
+    mRows[index].mValue = value;
+    mRows[index].mWord8 = second;
+    mRows[index].mWordC = third;
+}
+
+// Reads the float that accompanies a stored record.
+float EthnicityTable::GetValue(unsigned int index) const
+{
+    return mRows[index].mValue;
+}
+
+// Walks the running total of the odds until it passes the roll.
+unsigned int EthnicityTable::PickRow(float roll) const
+{
+    unsigned int result = 0;
+    float total = 0.0f;
+    for (unsigned int index = 0; index < 15; ++index) {
+        total += GetValue(index);
+        if (roll < total) {
+            result = index;
+            break;
+        }
+    }
+    return result;
+}
+
 // Clears each float and its three companion words.
-void DatabaseMixedRows15::Clear()
+void EthnicityTable::Clear()
 {
     for (unsigned int index = 0; index < 15; ++index) {
-        mRows[index].mWord0 = 0;
+        mRows[index].mEthnicity = 0;
         mRows[index].mValue = 0.0f;
         mRows[index].mWord8 = 0;
         mRows[index].mWordC = 0;
     }
 }
 
+// Each line gives two numbers, the odds and a background matched on its first three letters.
+void EthnicityTable::LoadFromText(const char* path)
+{
+    const char* ethnicities[4] = { "african", "latin", "caucasian", "asian" };
+    int length = 0;
+    int row = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int second = atoi(cursor);
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            int third = atoi(cursor);
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            int ethnicity = 0;
+            if (strncmp(cursor, ethnicities[1], 3) == 0)
+                ethnicity = 1;
+            else if (strncmp(cursor, ethnicities[2], 3) == 0)
+                ethnicity = 2;
+            else if (strncmp(cursor, ethnicities[3], 3) == 0)
+                ethnicity = 3;
+            if (third) {
+                SetRow(row, ethnicity, second, third, value);
+                ++row;
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Replaces one column of the selected four-float row.
+void HairStyleTable::SetValue(unsigned int row, unsigned int column, float value)
+{
+    mValues[row][column] = value;
+}
+
+// Reads a selected weight from the four-column grid.
+float HairStyleTable::GetValue(unsigned int row, unsigned int column) const
+{
+    return mValues[row][column];
+}
+
+// Walks the running total of one column's odds until it passes the roll.
+unsigned int HairStyleTable::PickStyle(unsigned int column, float roll) const
+{
+    unsigned int row = 0;
+    unsigned int result = 0;
+    float total = 0.0f;
+    for (row = 0; row < 10; ++row) {
+        total += GetValue(row, column);
+        if (roll < total) {
+            result = row;
+            break;
+        }
+    }
+    return result;
+}
+
 // Clears the ten rows of four floats.
-void DatabaseFloatGrid10By4::Clear()
+void HairStyleTable::Clear()
 {
     for (unsigned int row = 0; row < 10; ++row)
         for (unsigned int column = 0; column < 4; ++column)
             mValues[row][column] = 0.0f;
 }
 
+// Each line gives a hair style number and its odds in the four columns.
+void HairStyleTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int style = atoi(cursor);
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value0 = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value1 = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value2 = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value3 = atoi(cursor) * 0.01f;
+            if (style) {
+                SetValue(style, 0, value0);
+                SetValue(style, 1, value1);
+                SetValue(style, 2, value2);
+                SetValue(style, 3, value3);
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Stores a height and its build in the row for that many inches.
+void HeightTable::SetHeight(int build, int inches, float value)
+{
+    unsigned int row = inches - 66;
+    if (row < 19) {
+        mRows[row].mInches = inches;
+        mRows[row].mBuild = build;
+        mRows[row].mValue = value;
+    }
+}
+
+// Returns the build, with zero for a missing row.
+unsigned int HeightTable::GetBuild(unsigned int index) const
+{
+    unsigned int build = 0;
+    if (index < 19)
+        build = mRows[index].mBuild;
+    return build;
+}
+
+// Returns the height in inches, with the shortest for a missing row.
+unsigned int HeightTable::GetInches(unsigned int index) const
+{
+    unsigned int inches = 66;
+    if (index < 19)
+        inches = mRows[index].mInches;
+    return inches;
+}
+
+// Walks the running total of the odds until it passes the roll.
+unsigned int HeightTable::PickRow(float roll) const
+{
+    unsigned int row = 0;
+    unsigned int result = 0;
+    float total = 0.0f;
+    for (row = 0; row < 19; ++row) {
+        total += mRows[row].mValue;
+        if (roll < total) {
+            result = row;
+            break;
+        }
+    }
+    return result;
+}
+
 // Clears each stored float and both companion words.
-void DatabaseMixedRows19::Clear()
+void HeightTable::Clear()
 {
     for (unsigned int index = 0; index < 19; ++index) {
-        mRows[index].mWord8 = 0;
-        mRows[index].mWord4 = 0;
+        mRows[index].mInches = 0;
+        mRows[index].mBuild = 0;
         mRows[index].mValue = 0.0f;
     }
 }
 
+// Each line gives the odds, the height in inches and an S, A or T build.
+void HeightTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            float value = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            int inches = atoi(cursor);
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            int build = 3;
+            if (*cursor == 'S' || *cursor == 's')
+                build = 0;
+            else if (*cursor == 'A' || *cursor == 'a')
+                build = 1;
+            else if (*cursor == 'T' || *cursor == 't')
+                build = 2;
+            if (build != 3)
+                SetHeight(build, inches, value);
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Stores a weight in the row for its ten-pound step.
+void WeightTable::SetWeight(unsigned int pounds, int build, float value)
+{
+    unsigned int row = (pounds - 150) / 10;
+    if (row < 14 && build < 3) {
+        mValues[build][row].mValue = value;
+        mValues[build][row].mPounds = pounds;
+    }
+}
+
+// Returns zero for a missing build or row.
+unsigned int WeightTable::GetPounds(int build, unsigned int index) const
+{
+    unsigned int pounds = 0;
+    if (build < 3 && index < 14)
+        pounds = mValues[build][index].mPounds;
+    return pounds;
+}
+
+// Walks the running total of one build's odds until it passes the roll.
+unsigned int WeightTable::PickRow(int build, float roll) const
+{
+    unsigned int row = 0;
+    unsigned int result = 0;
+    float total = 0.0f;
+    for (row = 0; row < 14; ++row) {
+        total += mValues[build][row].mValue;
+        if (roll < total) {
+            result = row;
+            break;
+        }
+    }
+    return result;
+}
+
 // Clears the three groups of stored weights and companion words.
-void DatabaseMixedGrid3By14::Clear()
+void WeightTable::Clear()
 {
     for (unsigned int row = 0; row < 3; ++row) {
         for (unsigned int column = 0; column < 14; ++column) {
-            mValues[row][column].mWeight = 0.0f;
-            mValues[row][column].mWord4 = 0;
+            mValues[row][column].mValue = 0.0f;
+            mValues[row][column].mPounds = 0;
         }
     }
 }
 
+// Each line gives a weight in pounds and its odds for each of the three builds.
+void WeightTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int pounds = atoi(cursor);
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value0 = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value1 = atoi(cursor) * 0.01f;
+            while (cursor < end && *cursor != ',')
+                ++cursor;
+            ++cursor;
+            float value2 = atoi(cursor) * 0.01f;
+            if (pounds) {
+                SetWeight(pounds, 0, value0);
+                SetWeight(pounds, 1, value1);
+                SetWeight(pounds, 2, value2);
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Stores a body type for a ten-pound step and a height in inches.
+void BodyTypeTable::SetBodyType(unsigned int pounds, int inches, unsigned int bodyType)
+{
+    unsigned int column = (pounds - 150) / 10;
+    unsigned int row = inches - 66;
+    if (column < 14 && row < 19)
+        mValues[row][column] = bodyType;
+}
+
+// Returns zero for a height or weight outside the table.
+unsigned int BodyTypeTable::GetBodyType(unsigned int pounds, int inches) const
+{
+    unsigned int column = (pounds - 150) / 10;
+    unsigned int row = inches - 66;
+    unsigned int bodyType = 0;
+    if (column < 14 && row < 19)
+        bodyType = mValues[row][column];
+    return bodyType;
+}
+
 // Clears the nineteen rows of fourteen words.
-void DatabaseWordGrid19By14::Clear()
+void BodyTypeTable::Clear()
 {
     for (unsigned int row = 0; row < 19; ++row) {
         for (unsigned int index = 0; index < 14; ++index)
@@ -130,81 +1075,213 @@ void DatabaseWordGrid19By14::Clear()
     }
 }
 
+// Reads only the weight from each line, and stores it as the body type for 66 inches.
+void BodyTypeTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int pounds = atoi(cursor);
+            if (pounds) {
+                int bodyType = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                SetBodyType(pounds, 66, bodyType);
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Walks the running total of one position's odds, and falls back to row 2.
+unsigned int SecondaryPositionTable::PickPosition(int primary, float roll) const
+{
+    unsigned int result = 2;
+    float total = 0.0f;
+    for (unsigned int position = 0; position < 14; ++position) {
+        total += mValues[primary][position];
+        if (roll < total) {
+            result = position;
+            break;
+        }
+    }
+    return result;
+}
+
 // Clears the fourteen rows of fourteen floats.
-void DatabaseFloatGrid14By14::Clear()
+void SecondaryPositionTable::Clear()
 {
     for (unsigned int row = 0; row < 14; ++row)
         for (unsigned int column = 0; column < 14; ++column)
             mValues[row][column] = 0.0f;
 }
 
+// Each line names a secondary position, then gives its odds for the fourteen primary positions.
+void SecondaryPositionTable::LoadFromText(const char* path)
+{
+    const char* positions[14] = {
+        "SP", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "DH", "RP", "OF", "IF", "UTIL",
+    };
+    unsigned int index = 0;
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        ++cursor;
+        while (cursor < end) {
+            int nameLength = GetIdentifierLength(cursor);
+            int secondary = 14;
+            for (index = 0; index < 14; ++index) {
+                if (strncmp(cursor, positions[index], nameLength) == 0) {
+                    secondary = index;
+                    break;
+                }
+            }
+            if (secondary != 14) {
+                int primary = 0;
+                while (primary < 14 && cursor < end) {
+                    while (cursor < end && *cursor != ',')
+                        ++cursor;
+                    ++cursor;
+                    float value = atoi(cursor) * 0.01f;
+                    if (primary < 14 && secondary < 14)
+                        mValues[primary][secondary] = value;
+                    ++primary;
+                }
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Walks the running total of one row's odds from 98 mph down.
+int FastballVelocityTable::PickSpeed(int row, float roll) const
+{
+    int result = 83;
+    float total = 0.0f;
+    for (unsigned int step = 0; step < 16; ++step) {
+        total += mValues[row][step];
+        if (roll < total) {
+            result = 98 - step;
+            break;
+        }
+    }
+    return result;
+}
+
 // Clears the five rows of sixteen floats.
-void DatabaseFloatGrid5By16::Clear()
+void FastballVelocityTable::Clear()
 {
     for (unsigned int row = 0; row < 5; ++row)
         for (unsigned int column = 0; column < 16; ++column)
             mValues[row][column] = 0.0f;
 }
 
+// Each line starts with its row number, then gives the odds of the sixteen speeds.
+void FastballVelocityTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            unsigned int step = 0;
+            int row = atoi(cursor);
+            if (row) {
+                while (step < 16 && cursor < end) {
+                    while (cursor < end && *cursor != ',')
+                        ++cursor;
+                    ++cursor;
+                    float value = atoi(cursor) * 0.01f;
+                    if (step < 16 && (unsigned int)(row - 1) < 5) {
+                        mValues[row - 1][step] = value;
+                        ++step;
+                    }
+                }
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Walks the running total of the odds from 70 mph down.
+int KnuckleballVelocityTable::PickSpeed(float roll) const
+{
+    int result = 58;
+    float total = 0.0f;
+    for (unsigned int step = 0; step < 13; ++step) {
+        total += mValues[step];
+        if (roll < total) {
+            result = 70 - step;
+            break;
+        }
+    }
+    return result;
+}
+
 // Clears the thirteen stored floats.
-void DatabaseFloatSeries13::Clear()
+void KnuckleballVelocityTable::Clear()
 {
     for (unsigned int index = 0; index < 13; ++index)
         mValues[index] = 0.0f;
 }
 
-// Reads the value stored alongside a row of weights.
-float DatabaseFloatGrid14By5::GetRowValue(unsigned int row) const
+// Each line gives a speed, which only has to be nonzero, and its odds.
+void KnuckleballVelocityTable::LoadFromText(const char* path)
 {
-    return mRowValues[row];
-}
-
-// Reads a selected weight from the five-column grid.
-float DatabaseFloatGrid14By5::GetValue(unsigned int row, unsigned int column) const
-{
-    return mValues[row][column];
-}
-
-// Stores parsed values within the grid's upper bounds.
-void DatabaseFloatGrid20By3::SetValue(int row, int column, float value)
-{
-    if (row < 20 && column < 3)
-        mValues[row][column] = value;
-}
-
-// Stores parsed values within the grid's upper bounds.
-void DatabaseFloatGrid20By5::SetValue(int row, int column, float value)
-{
-    if (row < 20 && column < 5)
-        mValues[row][column] = value;
-}
-
-// The parser supplies the column and writes rows through index nineteen.
-void DatabaseFloatGrid20By2::SetValue(int row, int column, float value)
-{
-    if (row < 20)
-        mValues[row][column] = value;
-}
-
-// Reads the float that accompanies a stored record.
-float DatabaseMixedRows15::GetValue(unsigned int index) const
-{
-    return mRows[index].mValue;
-}
-
-// Reads a selected weight from the four-column grid.
-float DatabaseFloatGrid10By4::GetValue(unsigned int row, unsigned int column) const
-{
-    return mValues[row][column];
-}
-
-// Returns the companion word, with zero for a missing row.
-unsigned int DatabaseMixedRows19::GetRowWord(unsigned int index) const
-{
-    unsigned int value = 0;
-    if (index < 19)
-        value = mRows[index].mWord4;
-    return value;
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 6, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        int step = 0;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            if (atoi(cursor)) {
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                float value = atoi(cursor) * 0.01f;
+                mValues[step] = value;
+                ++step;
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
 }
 
 // Transfers the slot state and the compact record it accompanies.
@@ -4735,34 +5812,6 @@ float DatabaseTable4Index::ReadDateDay(unsigned int row)
 {
     PackedCalendarDate date = fn_80329FA0(ReadInt(0, row));
     return date.day;
-}
-
-// Reads one column of the selected row and group.
-float DatabaseFloatGrid5By8By20::GetValue(unsigned int group, unsigned int row, unsigned int column) const
-{
-    return mValues[group][row][column];
-}
-
-// Replaces one column without changing the rest of the selected row.
-void DatabaseFloatGrid5By8By20::SetValue(unsigned int group, unsigned int row, unsigned int column, float value)
-{
-    mValues[group][row][column] = value;
-}
-
-// Replaces all four fields in the selected mixed row.
-void DatabaseMixedRows15::SetRow(unsigned int index, unsigned int first, unsigned int second,
-                                 unsigned int third, float value)
-{
-    mRows[index].mWord0 = first;
-    mRows[index].mValue = value;
-    mRows[index].mWord8 = second;
-    mRows[index].mWordC = third;
-}
-
-// Replaces one column of the selected four-float row.
-void DatabaseFloatGrid10By4::SetValue(unsigned int row, unsigned int column, float value)
-{
-    mValues[row][column] = value;
 }
 
 // Skips the field and its following spaces when the separator is found.
