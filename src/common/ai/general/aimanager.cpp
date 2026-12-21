@@ -23,13 +23,8 @@ extern "C" int fn_8017C6BC(cAIManager* manager);
 extern "C" void fn_801A1EDC(cScene* scene);
 extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
 extern "C" void fn_801BB800(cUmpireAI* umpire, int event, cBallActor* ball, cPlayer* player, int detail);
-extern "C" void fn_801C277C(cBatterAI* batter, const COORD3& position);
-extern "C" void fn_801C2A40(cBatterAI* batter);
 extern "C" void fn_801C2C64(cBatterAI* batter);
 extern "C" void fn_801C2F28(cBatterAI* batter, cPlayer* runner, cPlayer* fielder, int reason);
-extern "C" void fn_80258250(cRunnerAI* runner, int code);
-extern "C" void fn_80258390(cRunnerAI* runner);
-extern "C" void fn_80258444(cRunnerAI* runner);
 extern "C" void fn_803295F0();
 extern "C" cPlayer* fn_80180A34(cScene* scene, int playerID);
 extern "C" cPlayer* fn_801806C8(cScene* scene, int base, int slot, int playerID);
@@ -167,7 +162,7 @@ void cAIManager::OnPitchReleased(const COORD3& position)
 {
     mPitcherAI->OnReleasePitch(position);
     mRunnerAI->StartPitchInAir(position);
-    fn_801C277C(mUnk3A4, position);
+    mUnk3A4->OnPitchReleased(position);
 }
 
 // Sends the bounce to the role AIs unless the fielder's state code is eleven.
@@ -175,8 +170,8 @@ void cAIManager::OnPitchBounce()
 {
     if (mFielderAI->GetUnk78C() != 11) {
         mUmpireAI->OnPitchBounce();
-        fn_80258390(mRunnerAI);
-        fn_801C2A40(mUnk3A4);
+        mRunnerAI->OnPitchBounce();
+        mUnk3A4->OnPitchBounce();
     }
 }
 
@@ -197,7 +192,7 @@ void cAIManager::EndPlay(int code)
 {
     mUmpireAI->SetPlayEndCode(code);
     mFielderAI->EnterMode8UnlessRestricted(code);
-    fn_80258250(mRunnerAI, code);
+    mRunnerAI->EndPlay(code);
     mUnk3A4->OnEvent8017B658(code);
     if (code == 0)
         mUnk410 = 1;
@@ -219,7 +214,7 @@ void cAIManager::OnBallPutInPlay()
     mOffStrategy->OnBallPutInPlay();
     mUmpireAI->OnBallPutInPlay();
     mFielderAI->Unk801DBC6C();
-    fn_80258444(mRunnerAI);
+    mRunnerAI->OnBallPutInPlay();
     mPitcherAI->Unk8023590C();
     fn_801C2C64(mUnk3A4);
 }

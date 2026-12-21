@@ -10,9 +10,11 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/umpire/umpireactor.h"
 #include "common/animation/animationevent.h"
+#include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "common/developmentswitches.h"
+#include "gc/exception/gameloop.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
@@ -52,15 +54,8 @@ struct cGameSession {
     cSceneUnk6F8* mSetup;
 };
 
-// Counts down the frames before the main view may change. In progress.
-struct cViewChangeDelay {
-    char mPad00[0x2C];
-    int mFrames;
-};
-
 extern cOverlayManager* lbl_80619D10;
 extern cGameSession* lbl_806192E0;
-extern cViewChangeDelay* lbl_8068B618;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // A manager is arguing with the umpire.
 
@@ -77,7 +72,6 @@ extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
 extern "C" void fn_802D7ADC();
-extern "C" void fn_80303BC4(float x, float y, const char* format, ...);
 extern "C" void fn_80316BC0(cRenderManager* renderer, int);
 extern "C" void fn_8031E194(cPresentationView* view);
 extern "C" void fn_803295F0();
@@ -181,7 +175,7 @@ void cScriptPlayback::Cleanup()
     fn_8031E194(mView);
     cPresentationCamera* camera = mView->mCamera;
     if (mScene->GetLayer(cScene::kMainLayer) == mView && camera->IsOverridden())
-        lbl_8068B618->mFrames = 10;
+        gGameLoop->mBlankFrames = 10;
     fn_802D59C0(camera, 0, 0);
     cCameraHandheldSettings handheld;
     fn_802D5A64(camera, 0, 0, 0, &handheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -589,7 +583,7 @@ void cScriptPlayback::StartScript(unsigned int scriptHash, int unk8, int team,
     if (!keepArguments)
         mArguments = arguments;
     if (unk8 && mScene->GetLayer(cScene::kMainLayer) == mView)
-        lbl_8068B618->mFrames = 10;
+        gGameLoop->mBlankFrames = 10;
     mContexts[0].EnterScript(scriptHash, true);
     mPlaybackActive = IsActive();
 }
@@ -1150,7 +1144,7 @@ void cScriptCommandContext::DrawScriptId(float* y)
     if (mScriptHash) {
         char text[32];
         sprintf(text, "Script ID: %X", mScriptHash);
-        fn_80303BC4(0.44f, *y, text);
+        Unk80303BC4(text, 0.44f, *y);
     }
     *y += 0.04f;
 }
