@@ -3,6 +3,7 @@
 // the end of the object (0x802AC7E8). EA's file for it is not known.
 #include "common/animation/matrixchooser.h"
 #include "common/ai/batter/batterai.h"
+#include "common/clamp.h"
 #include "gamelib/animlib/animgraph.h"
 #include "gamelib/animlib/animinfo.h"
 #include "realcore/realmath.h"
@@ -19,8 +20,6 @@ enum {
     kCatchBallEvent = 0x971949A6,
     kTouchBaseEvent = 0x8BF0ACA6
 };
-
-#define CLAMP(value, low, high) ((value) > (high) ? (high) : (value) < (low) ? (low) : (value))
 
 // Where one node is at a time in the animation.
 static inline void GetNodePosition(cAnimation* animation, cChooseContext* context, int node,
