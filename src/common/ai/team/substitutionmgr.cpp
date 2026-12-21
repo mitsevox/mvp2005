@@ -55,8 +55,8 @@ void cSubstitutionMgr::Init() {
     ResetLineupChanges();
 }
 
-// Substitutions are made at the manager's game events; the regular update has no work.
-void cSubstitutionMgr::Update() {}
+// Nothing to do when the game is entered: substitutions are made at the manager's game events.
+void cSubstitutionMgr::EnterGame() {}
 
 // Neither substitution role has additional work after the manager advances the runners.
 void cSubstitutionMgr::UpdateForPlay() {}

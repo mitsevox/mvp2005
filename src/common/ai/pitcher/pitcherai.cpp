@@ -12,8 +12,6 @@
 #include <cmath>
 #include <stdlib.h>
 
-// Starts a play without a pitch and tells every AI.
-extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
 // Moves a player straight to a point and a heading.
 extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float* heading);
 // How many pitches a side has thrown.
@@ -878,7 +876,7 @@ int cPitcherAIState::UpdatePitchSelection()
         cPitcherAI::DeliveryInput& input = mAI->mDelivery;
         if (controller == -1) {
             if (mUnk440.Unk80239448()) {
-                fn_8017B6C0(mScene->mUnk700, 0, 1);
+                mScene->mUnk700->WalkBatter(0, 1);
                 SetUnk8(4);
             } else {
                 int alternate = mUnk440.UsesAlternateChoice();
@@ -1158,14 +1156,14 @@ void cPitcherAI::UpdateSecondary()
 }
 
 // Sets the +0x44 flag on the AI manager's event 0x3D.
-void cPitcherAI::HandleEvent(int event)
+void cPitcherAI::HandleEvent(int event, cGameEvent*, int)
 {
     if (event == 0x3D)
         mDelivery.mDeliveryReady = 1;
 }
 
 // Clears the state's +0x8 value and refreshes both sides.
-void cPitcherAI::Update()
+void cPitcherAI::EnterGame()
 {
     mState->SetUnk8(0);
     mState->RefreshPitcher(0, true);
@@ -1289,7 +1287,7 @@ float cPitcherAI::GetPitchDelay()
 }
 
 // Moves the pitcher into state 3 and marks the shared event pending.
-void cPitcherAI::OnEvent8017B4A0(int)
+void cPitcherAI::OnPickoffThrow(const cPickoffThrowEvent*)
 {
     mState->SetUnk8(3);
     cAIManagerUnk8& event = mManager->mUnk8;
@@ -1339,7 +1337,7 @@ void cPitcherAI::OnEvent8017B6C0(int, int)
 
 // Marks the shared event for the play the manager reports at 0x8017B5F4 and clears the ball
 // actor's pitch scalar.
-void cPitcherAI::OnEvent8017B5F4()
+void cPitcherAI::OnEvent8017B5F4(int)
 {
     SetUnk60(1);
     if (fn_801A6DB8(GetScene())->mUnk14) {

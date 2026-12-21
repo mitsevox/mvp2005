@@ -9,26 +9,8 @@
 #include "common/parsable.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/player/player.h"
+#include "common/main/randomgenerator.h"
 #include <math.h>
-
-// The game's random number generator. In progress: its code is outside the gameplay objects.
-// A six-word generator state with the last bounded result.
-class cRandomGenerator {
-public:
-    void Reset();
-    void SetSeed(unsigned int seed);
-
-    // A number from 0 to range - 1. file and line name the caller (__FILE__, __LINE__).
-    unsigned int Random(unsigned int range, const char* file, int line);
-
-private:
-    unsigned int mLastResult;
-    unsigned int mSeedWords[6];
-};
-
-inline float cScene::RandomFloat(float top, const char* file, int line) {
-    return mRandom->Random(1000000, file, line) * top * 0.000001f;
-}
 
 class cAnimation;
 class cSubContainer;

@@ -620,6 +620,10 @@ public:
     // Inactive, with every watched runner cleared (0x8024F7C8).
     void Reset();
 
+    // Unknown: called as a pitch gets past the catcher, and does nothing while the watch is
+    // active (0x8024F930).
+    void Unk8024F930(int code, int detail);
+
     // Calls Unk8024FD38(arg) on each record; when none returned nonzero, clears mActive
     // (0x8024FBEC).
     void Unk8024FBEC(int arg);
@@ -1492,6 +1496,11 @@ public:
     bool Unk8024D4C0();
     float GetThrowRatingScale();
     COORD3 GetVec320() const { return mVec320; }
+    int GetRosterID() const { return mInt704; }
+    COORD3 GetVec32C() const { return mVec32C; }
+    void SetHeadingAngles(COORD3 angles) { SetHeading(angles); }
+    void SetVec320(COORD3 value) { mVec320 = value; }
+    void SetVec32C(COORD3 value) { mVec32C = value; }
     int GetThrowRatingBand(float rating);
     float GetRatingBandValue(int band, int selector);
     bool Unk8024E194(int);
@@ -1554,7 +1563,7 @@ public:
     int mInt708;                // 0x708 unknown use: constructor argument; Init picks the team
                                 //       record with it (2: none); above 1, the signature
                                 //       chooser skips the ratings
-    char mByte70C;              // 0x70C unknown use: constructor argument
+    unsigned char mByte70C;     // 0x70C unknown use: constructor argument
     COORD3 mPos710;             // 0x710 unknown use: zero after Init
     unsigned int mBits71C : 16;     // 0x71C unknown use: 0 after Init
     unsigned int mFlag71C_8000 : 1; //       unknown use: 0 after Init

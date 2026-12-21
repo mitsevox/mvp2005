@@ -22,8 +22,8 @@ cBullpenAI::cBullpenAI(cAIManager* manager, cScene* scene) {
     ResetPairs();
 }
 
-// The general AI update has no bullpen work; a separate callback advances bullpen play.
-void cBullpenAI::Update() {}
+// Nothing to do when the game is entered.
+void cBullpenAI::EnterGame() {}
 
 // Sends all five pitching pairs back to their initial state.
 void cBullpenAI::Reset() {

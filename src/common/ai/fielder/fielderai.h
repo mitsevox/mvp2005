@@ -6,6 +6,7 @@
 #include "common/ai/general/aibase.h"
 #include "realcore/realmath.h"
 
+class cAIManager;
 class cFielderAIPrivate;
 class cBallActor;
 class cPlayer;
@@ -15,7 +16,8 @@ class cScene;
 // modeled here. Objects are supplied by the manager.
 class cFielderAI : public cAIBase {
 public:
-    virtual void Update();
+    virtual void EnterGame();
+    cFielderAI(cAIManager* manager, cScene* scene);
     virtual ~cFielderAI();
 
     void Reset();
@@ -40,7 +42,7 @@ public:
     void Unk801DBD5C();
     void Unk801DBD80();
     void RefreshFielder(cPlayer* player);
-    void RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int);
+    void RefreshRunnerChecksForPlayerEvent(cPlayer*, int, int);
     void OnFielderRosterChange(cPlayer*, cPlayer*);
     COORD3 GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team, int context);
     float EstimateBallControlTime(COORD3* position);

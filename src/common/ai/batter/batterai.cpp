@@ -33,7 +33,6 @@ extern float lbl_80620368;
 extern const COORD4 lbl_80605618;
 
 extern "C" {
-void fn_8017B1A4(cAIManager* manager);
 int fn_802536D0(cPlayer* player);
 }
 
@@ -75,8 +74,8 @@ void cBatterAI::Reset() {
     Init();
 }
 
-// Passes the manager's refresh of every role's AI on to the CPU batter.
-void cBatterAI::Update() {
+// Gives the CPU batter a first update when the game is entered.
+void cBatterAI::EnterGame() {
     mCPU.Update();
 }
 
@@ -119,7 +118,7 @@ void cBatterAI::SetUpCurrentBatter() {
         batter = mScene->GetCurrentBatter();
         if (batter->mSlot != 9) {
             mScene->AssignPlayerSlot(batter, 9);
-            fn_8017B1A4(mAIManager);
+            mAIManager->OnBatterChange();
         }
     }
     if (batter)
@@ -138,8 +137,8 @@ void cBatterAI::DisableBatterModelPoseInMode3() {
     }
 }
 
-// The manager's event 0x8017B4A0: waits 2 seconds in state 7.
-void cBatterAI::OnEvent8017B4A0(int unused) {
+// The pitcher has thrown to a base: waits 2 seconds in state 7.
+void cBatterAI::OnPickoffThrow(const cPickoffThrowEvent*) {
     StartWait(2.0f);
 }
 

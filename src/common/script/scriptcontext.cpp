@@ -64,7 +64,6 @@ extern "C" cSpeechManager* fn_80030938();
 extern "C" void fn_80031088(cSpeechManager* speech);
 extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
 extern "C" int fn_8011AA4C();
-extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
@@ -1062,7 +1061,7 @@ void cScriptCommandContext::ReleaseActor(cPlayer* actor)
         actor->mNodes618[0]->Unk803814A4(0.0f, 0, 0);
         actor->mFlag71C_1000 = 0;
         if (mScene->mUnk700)
-            fn_8017C75C(actor->mScene->mUnk700, actor);
+            actor->mScene->mUnk700->RefreshPlayer(actor);
     }
 }
 

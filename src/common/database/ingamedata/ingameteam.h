@@ -465,7 +465,7 @@ public:
     // The lineup.
     void SetPitcher(int playerID);
     void SwapLineupSpots(unsigned int first, unsigned int second);
-    unsigned char FindLineupSpot(int rosterIndex);
+    int FindLineupSpot(int rosterIndex);
     unsigned char GetUpcomingBatter(int offset);
     int GetBatter(unsigned char spot);
     int GetPlayerAtPosition(PlayerPosition position);
@@ -492,12 +492,39 @@ public:
     int GetBullpenPlayer(int index);
     float GetPitcherEnergy();
 
+    // The line score. An inning is counted from 0.
+    int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
+    void SetInningRuns(unsigned char inning, int runs) { mRecord.mBytes[inning] = runs; }
+    int GetRuns() const
+    {
+        int runs = 0;
+        for (int inning = 0; inning < 128; ++inning)
+            runs += GetInningRuns(inning);
+        return runs;
+    }
+    void AddRun(unsigned char inning)
+    {
+        if (mRecord.mBytes[inning] < 255)
+            ++mRecord.mBytes[inning];
+    }
+
     // Statistics. A field is one of the enumerators above, a row is a roster index, a set is a
     // StatSet, and a split is 0, 1 or ALL_STAT_SPLITS. The season forms add this game to the season
     // and the career forms add it to the career.
     void SetBattingStat(int field, unsigned int row, int value, int set);
     void SetPitchingStat(int field, unsigned int row, int value, int set);
     void SetPitchingSplitStat(int field, unsigned int row, int split, int value, int set);
+    void AddPitchingStat(int field, unsigned char row, int amount, int set)
+    {
+        cInGameStatSet& stats = mPlayers.mStats[set];
+        stats.mPitching.WriteInt(field, row, stats.mPitching.ReadInt(field, row) + amount);
+    }
+    void AddPitchingSplitStat(int field, unsigned char row, int split, int amount, int set)
+    {
+        cInGameStatSet& stats = mPlayers.mStats[set];
+        int value = stats.mPitchingSplits[split]->ReadInt(field, row);
+        stats.mPitchingSplits[split]->WriteInt(field, row, value + amount);
+    }
     void AddPitcherOut(unsigned int row);
     int GetBattingStat(int field, unsigned int row, int set);
     int GetPitchingStat(int field, unsigned int row, int set);
@@ -573,7 +600,7 @@ public:
     int mUnk108;                                          // 0x108 requests the bench placement flag
     int mUnk10C;                                          // 0x10C cleared by the umpire at the
                                                           //       start of the pitch sequence
-    int mUnk110;                                          // 0x110 unknown use: 0 for a new game
+    int mUnk110;                                          // 0x110 keeps a manager without a controller from arguing
     int mUnk114;                                          // 0x114 unknown use: 0 for a new game
     cTeamAttributeModifier mAttributeModifier;            // 0x118 changes to ratings in this game
     cInGameLineup mLineup;                                // 0x164
@@ -586,7 +613,7 @@ public:
     unsigned char mRosterCount;                           // 0x3E4
     cInGamePlayers mPlayers;                              // 0x3E8
     int mPracticePitcherID;                               // 0xD6C the pitcher of a practice
-    int mUnkD70;                                          // 0xD70 unknown use: cleared by Reset
+    int mArguments;                                       // 0xD70 times the manager has argued
     int mUnkD74;                                          // 0xD74 unknown use: cleared by Reset
     cInGameSnapshot mSnapshot;                            // 0xD78
     unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot

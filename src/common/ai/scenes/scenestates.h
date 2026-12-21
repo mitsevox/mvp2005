@@ -9,8 +9,16 @@
 
 class cScene;
 
-// Stops the game's clock while the game is shown from its recording.
-extern int lbl_80620860;
+// The debug menu's "Fast Forward CPU vs CPU" mode: the computer plays both sides at speed.
+enum eFastForwardGranularity {
+    kFastForwardToEndOfGame,
+    kFastForwardToEndOfInning,
+    kFastForwardToEndOfPlay
+};
+extern int gFastForward;            // the mode is on
+extern int gFastForwardInning;      // it stops at this inning
+extern float gFastForwardTime;      // the scene time it runs to
+extern int gFastForwardGranularity; // how often the scene is shown, an eFastForwardGranularity
 
 // The states' numbers in the registry. The names are ours, from what each state does and the game
 // event it raises (gameevent.h).

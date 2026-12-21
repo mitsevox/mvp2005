@@ -20,12 +20,6 @@ extern "C" {
 void fn_80157734(cScriptManager* scripts);
 void fn_801580A0(cScriptManager* scripts);
 void fn_801594A8(cScriptManager* scripts);
-void fn_8017AFA0(cAIManager* manager);
-void fn_8017B0D8(cAIManager* manager);
-void fn_8017B238(cAIManager* manager);
-void fn_8017BB60(cAIManager* manager);
-void fn_8017BBF4(cAIManager* manager);
-void fn_8017BE28(cAIManager* manager);
 void fn_801A505C(cScene* scene);
 void fn_801DB020(cSceneUnk71C* drill);
 }
@@ -55,9 +49,9 @@ cPracticeStartState::cPracticeStartState(cScene* scene)
 void cPracticeStartState::Enter()
 {
     mUnk1C = 0.0f;
-    mScene->mUnk700->Update();
-    fn_8017AFA0(mScene->mUnk700);
-    fn_8017B0D8(mScene->mUnk700);
+    mScene->mUnk700->EnterGame();
+    mScene->mUnk700->SetUpHalfInning();
+    mScene->mUnk700->SetUpPlay();
     fn_80157734(mScene->mScriptManager);
 }
 
@@ -96,7 +90,7 @@ cPracticeSetUpPlayState::cPracticeSetUpPlayState(cScene* scene)
 
 void cPracticeSetUpPlayState::Enter()
 {
-    fn_8017B0D8(mScene->mUnk700);
+    mScene->mUnk700->SetUpPlay();
     if (mScene->GetMode() == 6)
         fn_801594A8(mScene->mScriptManager);
 }
@@ -142,7 +136,7 @@ cPracticeStartOfPlayState::cPracticeStartOfPlayState(cScene* scene)
 // In the home run contest a pitcher without a controller waits a second before the pitch.
 void cPracticeStartOfPlayState::Enter()
 {
-    fn_8017B238(mScene->mUnk700);
+    mScene->mUnk700->StartPlay();
     mPitchDone = 0;
     mFramesLeft = 0;
     mPitchDelay = 0;
@@ -363,7 +357,7 @@ void cPracticeEndOfPlayState::Enter()
             fn_801A505C(mScene);
     }
     if (mScene->GetMode() != 9)
-        fn_8017BB60(mScene->mUnk700);
+        mScene->mUnk700->FinishPlay();
 }
 
 void cPracticeEndOfPlayState::Update()
@@ -373,14 +367,14 @@ void cPracticeEndOfPlayState::Update()
     if (mScene->GetMode() == 9) {
         if (mScene->mUnk71C->mState != 2)
             return;
-        fn_8017BB60(mScene->mUnk700);
+        mScene->mUnk700->FinishPlay();
     }
     Select(kStatePracticeSetUpPlay);
 }
 
 void cPracticeEndOfPlayState::Leave()
 {
-    fn_8017BBF4(mScene->mUnk700);
+    mScene->mUnk700->CleanUpPlay();
 }
 
 // The practice is over: after two seconds its closing script runs, and the result screens follow.
@@ -415,7 +409,7 @@ void cPracticeOverState::Update()
     int wait = 120 / gFrameStep;
     ++mUpdates;
     if (mUpdates == wait) {
-        fn_8017BE28(mScene->mUnk700);
+        mScene->mUnk700->EndGame();
         fn_801580A0(mScene->mScriptManager);
     } else if (mUpdates > wait) {
         if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive() &&

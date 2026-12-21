@@ -51,7 +51,7 @@ public:
     cPresentationView* GetLayer(int layer);
     // The main layer's clock, in seconds.
     float GetTime();
-    // Places the main layer's clock, unless a replay has paused the game.
+    // Places the main layer's clock, unless the game is fast-forwarding.
     void SetTime(float time);
     // Sets how many frames the main layer's clock moves for each frame drawn.
     void SetRate(float rate);

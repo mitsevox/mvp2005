@@ -34,13 +34,31 @@ enum eGameMode {
     NUM_GAMEMODES
 };
 
+// The players a scenario puts in place.
+enum eScenarioPlayer {
+    kScenarioFirstPitcher,
+    kScenarioSecondPitcher,
+    kScenarioBatter,
+    kScenarioNextBatter,
+    kScenarioRunnerFirst,
+    kScenarioRunnerSecond,
+    kScenarioRunnerThird,
+    kScenarioPlayerCount
+};
+
 // In progress: only the settings that matched code reads are declared.
 class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
-    int GetDifficulty(int side) const {
-        return mDifficulty[side];
-    }
+    int GetController(int side) const { return mControllers[side]; }
+    int GetDifficulty(int side) const { return mDifficulty[side]; }
+    int GetScenarioInning() const { return mScenarioInning; }
+    int GetScenarioOuts() const { return mScenarioOuts; }
+    int GetScenarioBalls() const { return mScenarioBalls; }
+    int GetScenarioStrikes() const { return mScenarioStrikes; }
+    int GetScenarioRuns(int side) const { return mScenarioRuns[side]; }
+    int GetScenarioPitcherStamina(int side) const { return mScenarioPitcherStamina[side]; }
+    int GetScenarioPlayer(int player) const { return mScenarioPlayers[player]; }
 
     char mPad000[0xC];   // 0x000 layout unknown
     int mMode;           // 0x00C mode compared by the live-play AI
@@ -49,9 +67,23 @@ public:
     int mInningLimit;    // 0x01C number of scheduled innings
     int mUnk20;          // 0x020 players can be hurt when it is 1, or 2 (then see cSceneUnk6F8's
                          //       +0x0C)
-    char mPad024[0xFC];  // 0x024 layout unknown
+    char mPad024[0x48];  // 0x024 layout unknown
+    int mControllers[2]; // 0x06C the controller that plays each side, or -1
+    char mPad074[0xAC];  // 0x074 layout unknown
     int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out
-    char mPad124[0xD0];  // 0x124 layout unknown
+    char mPad124[0x70];  // 0x124 layout unknown
+
+    // Where a scenario starts. Counts are of the game before it.
+    int mScenarioInning;                        // 0x194 from 1
+    int mScenarioBottom;                        // 0x198 the home side is at bat
+    int mScenarioOuts;                          // 0x19C
+    int mScenarioBalls;                         // 0x1A0
+    int mScenarioStrikes;                       // 0x1A4
+    int mScenarioPitcherStamina[2];             // 0x1A8 percent
+    int mScenarioRuns[2];                       // 0x1B0 each side's score
+    int mScenarioPlayers[kScenarioPlayerCount]; // 0x1B8 roster identifiers, by eScenarioPlayer
+
+    char mPad1D4[0x20];  // 0x1D4 layout unknown
     int mUseRatingBoost; // 0x1F4 whether a game may raise or lower the clubs' ratings
     char mPad1F8[0x34];  // 0x1F8 layout unknown
     int mGameMode;       // 0x22C an eGameMode

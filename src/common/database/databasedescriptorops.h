@@ -1182,7 +1182,7 @@ struct DatabaseRecordBuffer {
     unsigned int mInLastPlace;  // 0x10 1 when it is at the bottom
     unsigned int mUnknown14;
     int mUnknown18;             // 0x18 unknown use: the third column of the club's record
-    char mBytes[128];           // 0x1C runs scored in each inning
+    unsigned char mBytes[128];  // 0x1C runs scored in each inning
 };
 
 
