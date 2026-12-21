@@ -1,0 +1,37 @@
+// febackimage.h: BACKIMAGE, one of the menu screens. The factory (0x800BCF98) builds cFEBackImage
+// for that name.
+#ifndef FEBACKIMAGE_H
+#define FEBACKIMAGE_H
+
+#include "common/frontend/fescreen.h"
+
+class cFEShape;
+class cFEShapeList;
+
+// The picture behind the menus, which fades from one to the next. In progress.
+class cFEBackImage : public cFEMenuScreen {
+public:
+    cFEBackImage(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
+                 int layer);
+
+    virtual void Update();
+    virtual void SetEnabled(bool enabled);
+    virtual void OnEnter();
+    virtual void OnExit();
+
+private:
+    char mPad134[0xc]; // Not read yet.
+    cFEShape* mShape1;
+    cFEShape* mShape2;
+    int mUnk148;
+    int mUnk14C;
+    int mUnk150;
+    int mUnk154;
+    int mUnk158;
+    int mUnk15C;
+    int mUnk160;
+    cFEShapeList* mMultiFade;
+    int mUnk168;
+};
+
+#endif
