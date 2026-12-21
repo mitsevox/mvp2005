@@ -19,6 +19,8 @@ class	FnDeltaF1	src/eagl/eaglanim.h
 class	FnDeltaF3	src/eagl/eaglanim.h
 class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
+class	Unk800B64BC	src/gc/exception/gameloop.cpp
+class	Unk80357A5C	src/gc/exception/gameloop.h
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
 class	cActionGoal13	src/common/animation/movementgoal.h
@@ -60,6 +62,7 @@ declared	GeomIntersection::Unk18	src/common/geomlib/geomlib.h
 declared	GeomIntersectionRecord::Unk08	src/common/geomlib/geomlib.h
 declared	GeomIntersectionRecord::Unk10	src/common/geomlib/geomlib.h
 declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geomlib.h
+declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	cAnimAsset::AssetSlot11	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot13	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot14	src/common/animation/chooser.h
@@ -147,6 +150,9 @@ symbol	Speech_Unk4006__Fi	0x8001B7F4
 symbol	Speech_Unk4007__Fii	0x8001B848
 symbol	Speech_Unk4008__Fi	0x8001B8A4
 symbol	Speech_UnkA002__Fi	0x8001B8F8
+symbol	Slot8__13cBeastGlobals	0x8014827C
+symbol	Unk80149F6C__9cGameLoop	0x80149F6C
+symbol	Slot1__9cGameLoop	0x80150DA4
 symbol	Slot8__7cScript	0x801519A4
 symbol	Slot8__13cBlendCameras	0x80151FA0
 symbol	Slot8__11cDebugPrint	0x801523A4
@@ -564,6 +570,7 @@ symbol	ChooserSlot12__8cChooserP7cChoiceP14cChooseContexti	0x8038B860
 symbol	ChooserSlot14__8cChooserP7cChoiceP14cChooseContext	0x8038B868
 symbol	ChooserSlot15__8cChooser	0x8038B89C
 symbol	ChooserSlot16__8cChooseri	0x8038B8A4
+symbol	gBigSizeUnk3	0x8061B944
 unit	unk/unk_800034A0.cpp	0x800034A0
 unit	unk/unk_800042B0.cpp	0x800042B0
 unit	unk/unk_800057D8.cpp	0x800057D8

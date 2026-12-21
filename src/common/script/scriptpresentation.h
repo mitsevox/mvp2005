@@ -5,6 +5,7 @@
 #include "common/camera/handheldcamera.h"
 #include "common/spline.h"
 
+class cCameraView;
 class cPresentationCamera;
 
 // The prefix read by the script presentation commands. In progress.
@@ -12,7 +13,9 @@ class cPresentationView {
 public:
     char mPad00[4];                // Unknown word before visibility.
     int mVisible;                 // 0x04 view visibility
-    char mPad08[0x34];             // Unknown fields between visibility and camera.
+    char mPad08[4];                // Unknown word after visibility.
+    cCameraView* mCameraView;     // 0x0C where the view is seen from
+    char mPad10[0x2C];             // Unknown fields between the camera view and camera.
     cPresentationCamera* mCamera; // 0x3C camera for this view
 };
 

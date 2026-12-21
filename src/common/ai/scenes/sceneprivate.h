@@ -24,6 +24,8 @@ public:
     bool NextController(int& controller);
     void ClearCameraRequest();
     void NextCamera();
+    // A replay is being shown.
+    int IsActive() const { return mActive; }
 
 private:
     void SetActive(int active);

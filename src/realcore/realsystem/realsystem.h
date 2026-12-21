@@ -44,7 +44,7 @@ struct CPUInfo {
 };
 
 extern "C" {
-void CPU_detect();
+unsigned int CPU_detect();
 void DEBUG_break();
 BOOL MEMSYS_validaddress(const void* address, int, int);
 void REAL_abortmessage(const char* format, ...);

@@ -1,10 +1,13 @@
 #ifndef NATIVE_RENDER_API_H
 #define NATIVE_RENDER_API_H
 
+#include "realcore/realmath.h"
+
 namespace EAGL {
 class TAR;
 }
 
+class cFloatColor;
 class cRenderView;
 class cStadiumComponentFlags;
 
@@ -40,6 +43,9 @@ public:
     cRenderView* GetDefaultView();
     float MeasureTextHeightFraction(const unsigned char* text) const;
     float MeasureTextWidthFraction(const unsigned char* text) const;
+    // Draw on the screen, with positions as fractions of its width and height.
+    void DrawLine(COORD2 from, COORD2 to, cFloatColor color);
+    void DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor color);
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
 

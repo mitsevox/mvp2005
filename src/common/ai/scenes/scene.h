@@ -237,21 +237,48 @@ public:
 };
 
 class cStadiumScoreboard;
+class cSceneReplay;
 
-class cScene {
+// What a scene is built on: an owner that animation clients register with, which counts frames and
+// holds the recording a replay plays back. In progress: its code is at 0x801A0318, and only the
+// members matched code reads are declared.
+class cSceneBase : public cAnimClient, public cLibNodeUser {
 public:
-    float BlendTuningValues(float low, float high, int selector);
-    float GetTuningBlend(int selector);
-    // Samples a spread around value and clamps the result to [0, 1].
-    float RandomizeClampedValue(float value, float scale);
+    cSceneBase();
+    virtual ~cSceneBase();
 
-    char mPad0[0x4C];            // 0x000 layout unknown
+    // Clears the frame counts and the scene's own state.
+    virtual void Reset();
+    // Sets the scene up from the beginning.
+    virtual void Start();
+    // Runs the script of each of the scene's views.
+    virtual void UpdateScripts();
+    // Moves the views' clocks: with the game, or with the replay while one is showing.
+    virtual void UpdateViewClocks();
+
+    char mPad30[0x1C];           // 0x030 layout unknown
     unsigned int mFrameCount;    // 0x04C frames counted at 60 Hz; the runner times windows by it
     char mPad50[0x4FC];          // 0x050 layout unknown
     cSceneUnk54C* mUnk54C;       // 0x54C unknown use: the linear chooser reads it
     char mPad550[0x4];           // 0x550 layout unknown
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
-    char mPad558[0x34];          // 0x558 layout unknown
+    char mPad558[0x8];           // 0x558 layout unknown
+};
+
+class cScene : public cSceneBase {
+public:
+    cScene(cSceneUnk6F8* setup, int mode, int replayBufferSize, int unk748);
+    virtual ~cScene();
+
+    // Something is keeping the scene's scripts from running.
+    bool IsScriptHeld() const { return mUnk780 || mUnk784; }
+
+    float BlendTuningValues(float low, float high, int selector);
+    float GetTuningBlend(int selector);
+    // Samples a spread around value and clamps the result to [0, 1].
+    float RandomizeClampedValue(float value, float scale);
+
+    char mPad560[0x2C];          // 0x560 layout unknown
     int mControllerSlots[2];    // 0x58C controller assignments by team
     cPlayer* mRosterPlayers[2][25]; // 0x594 player objects by team and roster index
     cPlayer* mPlayers[13];       // 0x65C the players by field slot; 9..12 are the runners
@@ -277,6 +304,11 @@ public:
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events
     char mPad710[0x10];          // 0x710 remaining layout unknown
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
+    char mPad724[0x20];          // 0x724 layout unknown
+    cSceneReplay* mReplay;       // 0x744 the replay shown between plays
+    char mPad748[0x38];          // 0x748 layout unknown
+    int mUnk780;                 // 0x780 nonzero while the scene holds its scripts (0x801A3704)
+    int mUnk784;                 // 0x784 the same for another caller (0x801A39B8)
 
     // The controller assignment for the requested side, or -1 when no controller is assigned.
     // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
