@@ -1,13 +1,26 @@
 #ifndef CATCHGOAL_H
 #define CATCHGOAL_H
 
-#include "realcore/realmath.h"
+#include "common/animation/movementgoal.h"
+
+// What a play at a base hands its catch goal. The name is ours. In progress: the kinds of play and
+// the values passed with them are unresolved.
+struct cBasePlaySetup {
+    int mUnk00;           // 0x00: not set by fielding
+    COORD3 mBasePoint;    // 0x04: where the fielder goes
+    COORD3 mUnk10;        // 0x10: gNoCoords from fielding
+    float mHeading;       // 0x1C: the way the fielder faces, in radians
+    int mUnk20;           // 0x20: the kind of play at the base
+    int mUnk24;           // 0x24: value supplied by the fielding command
+    int mUnk28;           // 0x28: value supplied by the fielding command
+    int mUnk2C;           // 0x2C: value supplied by the fielding command
+};
 
 // The fielding catch goal built inside an animation action. Its name follows the
 // catchgoal.cpp path in retail. In progress: only the fields used here are modeled.
-class cCatchGoal {
+class cCatchGoal : public cMovementRequest {
 public:
-    cCatchGoal* SetDestination(COORD3 destination);
+    cCatchGoal* SetDestination(const COORD3& destination);
     cCatchGoal* SelectAnimation(int animation);
     cCatchGoal* SetFlag16(int enabled);
     cCatchGoal* SetFlag15(int enabled);
@@ -30,11 +43,7 @@ public:
     float GetCombinedTime();
 
 private:
-    char mPad00[0x10];    // 0x00: action goal data unused by these routines
-    COORD3 mDestination; // 0x10: supplied fielding position
-    char mPad1C[0xC];     // 0x1C: other position state unused by these routines
-    int mHasDestination; // 0x28: a destination has been supplied
-    char mPad2C[0x4C];    // 0x2C: other goal state unused by these routines
+    cBasePlaySetup mBasePlay; // 0x48: the play at a base, copied in by fn_802859A4
     int mAnimation;      // 0x78: requested animation selector
     int mUnk7C;          // 0x7C: request mode written by fielding
     char mPad80[4];       // 0x80: unused by these routines
@@ -66,5 +75,12 @@ private:
     unsigned int mFlag12 : 1;
     unsigned int : 12;
 };
+
+// Copies the play at a base into the goal.
+extern "C" void fn_802859A4(cCatchGoal* goal, const cBasePlaySetup* setup);
+// Sets the scene time in seconds at which the fielder catches the ball.
+extern "C" cCatchGoal* fn_8027DD54(cCatchGoal* goal, float time);
+// Sets the direction the fielder faces and the velocity carried into the catch.
+extern "C" cCatchGoal* fn_8027DB38(cCatchGoal* goal, const COORD3& direction, const COORD3& velocity);
 
 #endif

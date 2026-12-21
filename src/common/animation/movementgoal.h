@@ -18,6 +18,14 @@ public:
     cPlayerAction* GetNextAction();
     bool IsRunner(const cPlayer* player);
     bool IsRunnerSlot(int slot);
+    // Records a point to move to as given, without putting it on the field plane.
+    void StoreDestination(COORD3 destination) {
+        mDestination = destination;
+        mHasDestination = 1;
+    }
+    void SetUnk34(int value) { mUnk34 = value; }
+    void SetUnk38(int value) { mUnk38 = value; }
+    void SetUnk40(int value) { mUnk40 = value; }
 
     int mKind;              // 0x00: goal kind selected on reset
     cGoalMovement* mMovement; // 0x04: movement request embedded in the action
@@ -164,6 +172,15 @@ private:
     int mUnk6C;            // 0x6C: cleared at reset
 };
 
+// The payload initialized by animation action kind 16. In progress.
+class cActionGoal16 : public cMovementRequest {
+public:
+    void SetUnk48(int value) { mUnk48 = value; }
+
+private:
+    int mUnk48;            // 0x48: 8 or 9, supplied by fielding
+};
+
 // The payload initialized by animation action kind 7. In progress.
 class cActionGoal7 : public cMovementRequest {
 public:
@@ -201,6 +218,8 @@ private:
 int CountLinkedActions(cPlayerAction* action);
 extern "C" cPlayerActionLink* FindActionChainFirst(cPlayerActionLink* link, int);
 extern "C" cPlayerActionLink* FindActionChainLast(cPlayerActionLink* link);
+// Sets the point an alternate player's movement goal runs to.
+extern "C" cActionGoal13* fn_80298F30(cActionGoal13* goal, COORD3 destination);
 extern "C" int fn_8027D670(cPlayerAction* action, cPlayer* player, int option);
 
 #endif
