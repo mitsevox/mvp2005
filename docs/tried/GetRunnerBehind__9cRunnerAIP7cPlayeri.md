@@ -9,3 +9,6 @@ The public lookup starts at the preceding scene slot. When fallback is allowed, 
 | Load the slot before the null guard | 44 of 60 instructions agree. This would dereference a missing player before the guard and is not used. |
 
 The guarded search stays in the NonMatching runner unit.
+
+Exact (100% objdiff) with the slot loaded before the null guard, as the target does at the first instruction, and the lookup inside the range test with the break in the else.
+Testing the range first and breaking before the lookup gives 73.3% in trial.py. So the load before the guard is in the retail code, and the first table's objection to it no longer holds.

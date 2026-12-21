@@ -530,6 +530,20 @@ public:
     // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
+    // Whether the runner is making for a base past the one their slot stands for.
+    bool IsPastSlotBase() {
+        int base = mInt30;
+        return base > Unk8035E318();
+    }
+
+    // Makes base the one the runner goes for, unless a runner ahead has it; update passes the
+    // change on when it is a new base.
+    void SetTargetBase(int base, int update);
+
+    bool HasScored() { return mInt44 == 1; }
+    bool IsOut() { return mInt44 == 2; }
+    void SetFlag04_1(int value) { mFlag04_1 = value; }
+    void SetFlag04_3(int value) { mFlag04_3 = value; }
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
     unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
@@ -561,7 +575,6 @@ public:
 extern "C" {
 void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration,
                  int flag1, int flag2);
-void fn_80255314(cPlayerPart58C* movement, int base, int update);
 void fn_802553BC(cPlayerPart58C* movement, bool active);
 void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
 }
@@ -585,6 +598,17 @@ public:
     int mKind;              // 0x10 discriminates the action payload
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
     char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
+
+    // The movement goal of a kind-10 action; 0 for any other kind.
+    class cMoveGoal* GetMoveGoal() {
+        return mKind == 10 ? (class cMoveGoal*)mPayload : 0;
+    }
+
+    // The movement request every action carries behind its goal.
+    class cGoalMovement* GetMovement() { return (class cGoalMovement*)(mPayload + 0xEC); }
+
+    inline void SetUnk38(int value);
+    inline class cMoveGoal* SetDugoutGoal(int side);
 };
 
 // Initializes the pooled action's common movement and selected goal.

@@ -137,6 +137,9 @@ public:
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPutInPlay();
 
+    // Drops the play the offense had on.
+    void ClearStrategy() { mStrategy = 0; }
+
     // A pending strategy and a cleared strategy have no active flags.
     bool HasStrategyFlag(int flag) const {
         if (mStrategy != -1 && mStrategy != 0)

@@ -9,3 +9,5 @@ the player pointer and restores the initial movement states.
 | Loop with explicit state and field assignments, and copy of the common zero coordinate | 51.363636% objdiff, 44 instructions against 44. Retail interleaves the two state immediates with the early stores and writes the leading word last. The recovered body schedules those stores differently. |
 
 The unit remains `NonMatching` and the verified build uses the original body.
+
+Exact (100% objdiff) with the clearing moved to an inline `cRunnerCommand::Clear`, its last three stores in the order runner, leading word, last word.

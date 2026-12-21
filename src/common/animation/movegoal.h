@@ -34,6 +34,7 @@ public:
     unsigned int GetEventType(int mode);
     bool NeedsMovementAnimation(cPlayer* player);
     int UpdateReachMovement(cPlayer* player, int preserveSelection);
+    int GetMode() const { return mMode; }
 
 private:
     void PrepareReachDestination(cPlayer* player);
