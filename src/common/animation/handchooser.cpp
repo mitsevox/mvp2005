@@ -46,8 +46,8 @@ int cHandChooser::Choose(cChoice* choice, cChooseContext* context, int a, int b,
     cPlayer* player = context->GetPlayer();
     unsigned int hand = player->SceneSlot4() ? sLeft : sRight;
     Resolve();
-    choice->mKind = 1;
-    choice->mAsset = mPairs.Get(hand, 0);
-    choice->mBlend = 1.0f;
+    choice->mAssetCount = 1;
+    choice->mAssets[0] = mPairs.Get(hand, 0);
+    choice->mWeights[0] = 1.0f;
     return Finish(choice, player, a, b, c, d);
 }
