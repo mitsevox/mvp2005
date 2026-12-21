@@ -17,6 +17,13 @@ class cFielderAIPrivate;
 // The front of the pitcher's rubber in inches, 60.5 feet from home plate along the diagonal x = z.
 // The name is ours.
 static const COORD3 kPitchersRubber = { 513.3595f, 0.0f, 513.3595f };
+// The middle of each base bag, in inches. Bases start with first at 0.
+static const COORD3 kBaseCenters[] = {
+    {    7.5f, 0.0f, 1072.5f },
+    { 1080.0f, 0.0f, 1080.0f },
+    { 1072.5f, 0.0f,    7.5f },
+    {    7.5f, 0.0f,    7.5f }
+};
 
 // The six infielders in the order the records list them, which is their scorebook number less one.
 // The names are ours.
@@ -402,6 +409,54 @@ struct FieldingAssignmentOptions {
 
     cLivePlayAI* mLivePlay;  // 0x00 shared live-play state
     float mScheduledTime;  // 0x04 time updated when the option list is built
+};
+
+// What one fielder is to do next, turned into animation actions by CreateFielderAction. The name
+// is ours. In progress: the members no reconstructed code tells apart keep their offsets.
+struct cFielderCommand {
+    COORD3 GetDestination() { return mDestination; }
+    COORD3 GetCatchPoint() { return mCatchPoint; }
+    COORD3 GetVelocity() { return mVelocity; }
+    COORD3 GetUnk4C() { return mUnk4C; }
+    COORD3 GetUnk58() { return mUnk58; }
+    COORD3 GetDirection() { return mDirection; }
+    int GetUnk24() { return mUnk24; }
+    int GetUnk88() { return mUnk88; }
+
+    cPlayerAction* mAction;  // 0x00 actions already built for the command, or 0
+    int mCode;               // 0x04 index into the action creators
+    int mUnk08;              // 0x08 passed to the actions' mUnk34
+    int mUnk0C;              // 0x0C passed to the actions' mUnk38
+    int mBase;               // 0x10 the base the fielder goes to, or -1
+    union {
+        cPlayer* mTargetPlayer; // 0x14 the other player in the command
+        int mPickupMode;        // 0x14 passed to a pickup goal by code 45
+    };
+    int mUnk18;              // 0x18 passed to the actions' mUnk40
+    int mAnimation;          // 0x1C the throw's animation selector
+    int mMoveMode;           // 0x20 a cMoveGoal mode, or 0
+    int mUnk24;              // 0x24 the kind of play at the base
+    COORD3 mDestination;     // 0x28 where the fielder goes
+    COORD3 mCatchPoint;      // 0x34 where the ball is caught or thrown
+    COORD3 mVelocity;        // 0x40 the velocity carried into a catch
+    COORD3 mUnk4C;           // 0x4C first point given to the catch goal
+    COORD3 mUnk58;           // 0x58 second point given to the catch goal
+    COORD3 mDirection;       // 0x64 the way the fielder faces, if mHasDirection
+    float mTime;             // 0x70 scene time in seconds of the catch
+    float mArrivalTime;      // 0x74 scene time in seconds to arrive by, or -1
+    float mRunSpeed;         // 0x78 speed scale of a controlled fielder
+    int mHasDirection;       // 0x7C mDirection is set
+    int mUnk80;              // 0x80 role unknown
+    int mUnk84;              // 0x84 passed to a pickup goal's flag 23
+    int mUnk88;              // 0x88 role unknown
+    int mUnk8C;              // 0x8C passed to a catch goal's flag 16
+    int mUnk90;              // 0x90 passed to a catch goal's flag 15
+    int mUnk94;              // 0x94 passed to the catch goal
+    int mUnk98;              // 0x98 role unknown
+    int mUnk9C;              // 0x9C passed to a base play
+    int mUnkA0;              // 0xA0 passed to a base play
+    int mUnkA4;              // 0xA4 passed to a base play
+    int mUnkA8;              // 0xA8 role unknown
 };
 
 // The fielder AI's private state. The name follows EA's source path and the offsets come from the

@@ -38,6 +38,8 @@ public:
 
     // Returns the buffer for assembling the next packed timeline sample.
     TimelineChunk* GetSampleScratch() const { return mSampleScratch; }
+
+    // The scene in a slot, 0 to 2, or 0 when the slot is free.
     cScene* GetScene(int slot) const { return mScenes[slot]; }
 
     cAssetManager* mAssetManager;  // 0x04

@@ -11,10 +11,9 @@ COORD3 cCatchGoal::GetCatchTargetPoint()
 }
 
 // Records the fielding position to use when selecting the catch animation.
-cCatchGoal* cCatchGoal::SetDestination(COORD3 destination)
+cCatchGoal* cCatchGoal::SetDestination(const COORD3& destination)
 {
-    mDestination = destination;
-    mHasDestination = 1;
+    StoreDestination(destination);
     return this;
 }
 
