@@ -1,10 +1,6 @@
 // viewport.cpp: libeaglSNz.a(viewport.o) in the FIFA 2005 and UEFA CL 04-05 maps; the file name
 // is theirs. EAGL's viewport: a camera's rectangle on its render target, its projection, the stack
-// of views drawn into one target, screen clears and fog, and sphere culling. In progress: the
-// static initializer (0x803E1B54) and the global constructor that calls it (0x803E1F6C) stay in
-// asm. The object's .data and .bss (the gp* matrix pointers from 0x8062C280, the matrices from
-// 0x806AA990) are not split out: other EAGL objects use the same area and where viewport.o's part
-// starts and ends is still open.
+// of views drawn into one target, screen clears and fog, and sphere culling.
 #include "eagl/viewport.h"
 #include "eagl/state.h"
 #include <dolphin/gx/GXCull.h>
@@ -22,6 +18,28 @@
 
 using namespace EAGL;
 using namespace EAGLInternal;
+
+// The matrices the current view and model are drawn with.
+MATRIX4 EAGL::gProjectionMatrix = kIdentityMatrix;
+MATRIX4 EAGL::gViewMatrix;
+MATRIX4 EAGL::gModelMatrix;
+MATRIX4 EAGL::gModelViewMatrix;
+MATRIX4 EAGL::gViewProjectionMatrix;
+MATRIX4 EAGL::gModelViewProjectionMatrix;
+
+const MATRIX4* ViewPort::gpViewMatrix = &gViewMatrix;
+const MATRIX4* ViewPort::gpProjectionMatrix = &gProjectionMatrix;
+const MATRIX4* ViewPort::gpViewProjectionMatrix = &gViewProjectionMatrix;
+const MATRIX4* ViewPort::gpModelMatrix = &gModelMatrix;
+const MATRIX4* ViewPort::gpModelViewMatrix = &gModelViewMatrix;
+const MATRIX4* ViewPort::gpModelViewProjectionMatrix = &gModelViewProjectionMatrix;
+
+float ViewPortExtension::gProjectionValues[7] = {2.0f};
+ViewPort* ViewPortExtension::gpFirstViewPort = 0;
+const int ViewPortExtension::DEFAULT_BASE_VERBOSITY = 4;
+// Until a view sets its own, the screen clears to this colour.
+Colour ViewPortPrivate::gScreenColour(0x12345678);
+VerbosityControl ViewPortExtension::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
 
 // Sets the viewport's rectangle in render-target pixels and its depth range (0 to 1 for the whole
 // z buffer). When part of the rectangle hangs off the target, each culling plane is pulled in to

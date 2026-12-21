@@ -6,7 +6,8 @@ using namespace EAGL;
 using namespace EAGLInternal;
 
 // Starts the texture target's diagnostic level.
-VerbosityControl TextureRenderContext::sVerbosityControl(4);
+const int TextureRenderContext::DEFAULT_BASE_VERBOSITY = 4;
+VerbosityControl TextureRenderContext::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
 
 // A render target that draws into a texture on the given device.
 TextureRenderContext::TextureRenderContext(Device* device)

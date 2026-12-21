@@ -6,6 +6,10 @@
 #ifndef EAGL_BASE_H
 #define EAGL_BASE_H
 
+// Keeps a static member in .data. EAGL's GameCube classes do this with statics that would
+// otherwise start out in .bss.
+#define EAGL_DATA __attribute__((section(".data")))
+
 namespace EAGL {
 
 // Per-class log verbosity (0x5644).

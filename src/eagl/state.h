@@ -12,6 +12,8 @@
 
 namespace EAGL {
 
+class DynamicLoader;
+
 // 0x9C64.
 enum GCCullDir {
     GCCullDirNA = 0,
@@ -259,6 +261,9 @@ public:
 
 namespace EAGLInternal {
 
+// What the dynamic loader calls to build and destroy the primitive states in a loaded object.
+void* RuntimeAllocGeoPrimStateConstructor(const char* name, EAGL::DynamicLoader* loader,
+                                          int& count, bool& found, const char* params);
 void RuntimeAllocGeoPrimStateDestructor(void* object, int);
 
 } // namespace EAGLInternal
