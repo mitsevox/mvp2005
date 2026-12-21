@@ -5,8 +5,6 @@
 class cPresentationTransition;
 
 extern const char* lbl_8061BE14;
-extern "C" cPresentationView* fn_801A04A8(cScene*, int);
-extern "C" cPresentationCamera* fn_801A4CE8(cScene*, int);
 extern "C" void fn_802D5618(cPresentationCamera*);
 extern "C" void fn_802D57E4(cPresentationCamera*, int, unsigned int, unsigned int, unsigned int);
 extern "C" void fn_802D59C0(cPresentationCamera*, int, unsigned int);
@@ -449,7 +447,7 @@ cTunables* cScriptPIP::Create()
 // Applies the picture-in-picture settings to the scene's primary camera.
 void cScriptPIP::Begin(cScriptCommandContext* context, int, float, float, float)
 {
-    cPresentationCamera* camera = fn_801A4CE8(context->mScene, 1);
+    cPresentationCamera* camera = context->mScene->GetLayerCamera(cSceneBase::kMainLayer);
     fn_802D57E4(camera, mVisible, mMainViewport, mPIPViewport, mPIPScriptName);
 }
 
@@ -495,10 +493,10 @@ void cScriptViewport::Begin(cScriptCommandContext* context, int, float, float, f
     int visible = mVisible;
     cScene* scene = context->mScene;
     if (visible) {
-        fn_801A04A8(scene, 1)->mVisible = 1;
-        fn_8031E1A0(fn_801A04A8(scene, 1), mViewport);
+        scene->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
+        fn_8031E1A0(scene->GetLayer(cSceneBase::kMainLayer), mViewport);
     } else {
-        fn_801A04A8(scene, 1)->mVisible = visible;
+        scene->GetLayer(cSceneBase::kMainLayer)->mVisible = visible;
     }
 }
 

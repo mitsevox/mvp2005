@@ -3,18 +3,8 @@
 
 #include "scriptcommand.h"
 #include "common/camera/handheldcamera.h"
+#include "common/ai/scenes/presentationview.h"
 #include "common/spline.h"
-
-class cPresentationCamera;
-
-// The prefix read by the script presentation commands. In progress.
-class cPresentationView {
-public:
-    char mPad00[4];                // Unknown word before visibility.
-    int mVisible;                 // 0x04 view visibility
-    char mPad08[0x34];             // Unknown fields between visibility and camera.
-    cPresentationCamera* mCamera; // 0x3C camera for this view
-};
 
 // A transition between two cameras. Its retail table is at 0x8065E8F0.
 class cBlendCameras : public cScriptCommand {

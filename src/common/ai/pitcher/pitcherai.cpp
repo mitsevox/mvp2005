@@ -2,6 +2,7 @@
 // In progress: the functions are in EA's order, with the ones not yet written left out.
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraicpu.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
@@ -15,8 +16,6 @@
 extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
 // Moves a player straight to a point and a heading.
 extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float* heading);
-// Whether the state of the scene's object at +0x560 is 1 to 3, 7 to 13 or 17.
-extern "C" int fn_8033E420(void* object);
 // How many pitches a side has thrown.
 extern "C" int fn_80088234(cSceneUnkUnkC* log, int side);
 // Scores a pitch against the pitches a side has thrown.
@@ -45,12 +44,6 @@ float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
 extern int lbl_8061EDCC;
 // Scales every pitch's speed.
 extern float lbl_8062080C;
-
-// EA's names for the two events raised here.
-enum {
-    PLAYEREVENT_PITCH_SELECTED = 0x59,
-    PLAYEREVENT_PITCH_INITIATED = 0x5A
-};
 
 // The stock pitches used when the mode does not read the pitcher's own.
 static cPitcherAIUnk38::PitchEntry gDefaultPitches[3] = {
@@ -1162,7 +1155,7 @@ void cPitcherAI::UpdateState3()
 // Steps the pitcher through one frame of picking, winding up and delivering a pitch.
 void cPitcherAI::UpdateDelivery()
 {
-    if (lbl_8061EDCC || !mState->mUnk18 || fn_8033E420(GetScene()->mUnk560))
+    if (lbl_8061EDCC || !mState->mUnk18 || GetScene()->IsBetweenPlays())
         return;
     switch (mState->mUnk8) {
     case 0:

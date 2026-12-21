@@ -8,6 +8,7 @@ class cStateRegistry;
 // In progress. A state has a registry link and an integer key alongside its cLibNodeUser links.
 class cRegistryState : public cLibNodeUser {
 public:
+    cRegistryState(int id) : mRegistry(0), mNext(0), mId(id) {}
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
@@ -26,7 +27,8 @@ private:
 // In progress. Owns the registered state list and tracks the state receiving updates.
 class cStateRegistry {
 public:
-    virtual ~cStateRegistry();
+    cStateRegistry() : mHead(0), mCurrent(0) {}
+    virtual ~cStateRegistry() {}
 
     void Append(cRegistryState* state);
     cRegistryState* Find(int id);
@@ -35,6 +37,9 @@ public:
     void Activate(cRegistryState* state);
     void Select(int id);
     void Clear();
+    // Whether a scene's current state is one where no pitch can be thrown: the set-up and the wrap-up
+    // steps of a play, a half inning, a game or a practice. The numbers are eSceneState's.
+    int IsBetweenPlays();
 
 private:
     cRegistryState* mHead;

@@ -404,6 +404,8 @@ public:
     COORD2 GetUnk20();
     COORD2 GetAim();
     int GetUnk8();
+    // The controller input for the current delivery.
+    DeliveryInput* GetDelivery() { return &mDelivery; }
     cPitcherAIUnk38* GetPitchTables();
     void UpdateState3();
     void HandleEvent(int event);
