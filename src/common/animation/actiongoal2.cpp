@@ -1,12 +1,6 @@
 #include "common/animation/actiongoal2.h"
 #include "common/animation/sceneobject.h"
 
-// Records the key the action dispatcher uses to compare two requests.
-void cActionGoalUnk2::SetActionKey(unsigned int key)
-{
-    mKey = key;
-}
-
 // Checks whether an existing request uses the same action key.
 bool cActionGoalUnk2::HasSameActionKey(const cActionGoalUnk2& other)
 {

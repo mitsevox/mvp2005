@@ -7,7 +7,6 @@
 // is unresolved, and only the fields used by the setup and comparison are modeled.
 class cActionGoalUnk2 : public cMovementRequest {
 public:
-    void SetActionKey(unsigned int key);
     bool HasSameActionKey(const cActionGoalUnk2& other);
     void Reset();
     void SetUnk50(int value);

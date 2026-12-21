@@ -142,6 +142,7 @@ private:
 class cActionGoal11 : public cMovementRequest {
 public:
     void Reset();
+    void SetAnimation(unsigned int animation);
 
 private:
     unsigned int mAnimation; // 0x48: selector read by the goal update

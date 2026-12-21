@@ -870,7 +870,12 @@ public:
     cMovementGoal4* StartMovement4() { Start(4); return (cMovementGoal4*)mPayload; }
     cActionGoalUnk5* StartThrow() { Start(5); return (cActionGoalUnk5*)mPayload; }
     cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
+    cMovementRequest* StartWait() { Start(9); return (cMovementRequest*)mPayload; }
     cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
+    void StartAnimation(unsigned int animation) {
+        Start(11);
+        ((cActionGoal11*)mPayload)->SetAnimation(animation);
+    }
     cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
     cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
     cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }

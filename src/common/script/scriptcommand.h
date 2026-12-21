@@ -3,10 +3,18 @@
 
 #include "gamelib/tunables.h"
 
+// Turns an angle in degrees into radians.
+#define DEG_TO_RAD(degrees) ((degrees) * 0.017453294f)
+
 class cScriptCommandContext;
+struct TimelineEvent;
 
 // Shared event names used by script command registration.
 extern const char* lbl_8061BE0C;
+// The game event behind each of those names.
+extern const int lbl_8061BD88[33];
+// The event picked in the debug menu.
+extern "C" const TimelineEvent* fn_8033ACE8();
 
 // Tunable command executed by an entry in a script.
 class cScriptCommand : public cTunables {

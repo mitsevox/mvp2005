@@ -8,6 +8,7 @@
 #include "common/ai/bench/benchai.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/scenes/scenestates.h"
 #include "common/ai/umpire/umpireactor.h"
 #include "common/animation/animationevent.h"
 #include "common/assetmanager/assetmanager.h"
@@ -16,35 +17,6 @@
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
-
-// The menus and overlays drawn over the game. In progress: only what the scripts use is declared.
-class cOverlayManager {
-public:
-    char mPad00[0x18];
-    virtual ~cOverlayManager();
-    virtual void OverlaySlot2();
-    virtual void OverlaySlot3();
-    virtual void OverlaySlot4();
-    virtual void OverlaySlot5();
-    virtual void OverlaySlot6();
-    virtual void OverlaySlot7();
-    virtual void OverlaySlot8();
-    virtual void OverlaySlot9();
-    virtual void OverlaySlot10();
-    virtual void OverlaySlot11();
-    virtual void OverlaySlot12();
-    virtual void OverlaySlot13();
-    virtual void OverlaySlot14();
-    virtual void OverlaySlot15();
-    virtual void OverlaySlot16();
-    virtual void OverlaySlot17();
-    virtual void OverlaySlot18();
-    virtual void OverlaySlot19();
-    virtual void OverlaySlot20();
-    virtual void OverlaySlot21();
-    virtual void OverlaySlot22();
-    virtual void OverlaySlot23(int message);
-};
 
 // The game being played. In progress: only its setup data is declared.
 struct cGameSession {
@@ -58,7 +30,6 @@ struct cViewChangeDelay {
     int mFrames;
 };
 
-extern cOverlayManager* lbl_80619D10;
 extern cGameSession* lbl_806192E0;
 extern cViewChangeDelay* lbl_8068B618;
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
@@ -70,7 +41,6 @@ extern "C" cSpeechManager* fn_80030938();
 extern "C" void fn_80031088(cSpeechManager* speech);
 extern "C" int fn_80097190(cSceneTeam* team, int relativeIndex);
 extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
-extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
@@ -81,7 +51,6 @@ extern "C" void fn_80303BC4(float x, float y, const char* format, ...);
 extern "C" void fn_80316BC0(cRenderManager* renderer, int);
 extern "C" void fn_8031E194(cPresentationView* view);
 extern "C" void fn_803295F0();
-extern "C" void fn_803296AC();
 extern "C" void fn_8037EBE8(cLibNode* node);
 void EnableControllerRumble();
 
@@ -184,7 +153,7 @@ void cScriptPlayback::Cleanup()
         lbl_8068B618->mFrames = 10;
     fn_802D59C0(camera, 0, 0);
     cCameraHandheldSettings handheld;
-    fn_802D5A64(camera, 0, 0, 0, &handheld, 1, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    fn_802D5A64(camera, 0, 0, 0, &handheld, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1);
     camera->Snap();
     if (mScene->GetLayer(cScene::kMainLayer) != mView)
         mView->mVisible = 0;
@@ -566,7 +535,7 @@ void cScriptPlayback::SkipTransition()
         cPresentationView* view = mScene->GetLayer(5);
         if (view && view->mPlayback && view->mPlayback->mPlaybackActive)
             view->mPlayback->StopAll();
-        lbl_80619D10->OverlaySlot23(14);
+        lbl_80619D10->ShowOverlay(14);
         mQueue.DropTransition();
     }
 }

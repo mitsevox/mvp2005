@@ -404,6 +404,12 @@ void cActionGoal11::Reset()
     mStarted = 0;
 }
 
+// Selects the animation the goal plays.
+void cActionGoal11::SetAnimation(unsigned int animation)
+{
+    mAnimation = animation;
+}
+
 // Clears the state inherited from a previous movement comparison.
 void cActionGoal13::Reset() {
     mUnk48 = 0;

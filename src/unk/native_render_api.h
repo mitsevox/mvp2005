@@ -51,12 +51,13 @@ struct cDepthOfField
 {
     void SetFrom(const cDepthOfFieldParameters* parameters)
     {
-        if (parameters)
-            mState.mFrom = parameters;
-        else
+        if (!parameters)
             mState.Clear();
+        else
+            mState.mFrom = parameters;
     }
     void SetTo(const cDepthOfFieldParameters* parameters) { mState.mTo = parameters; }
+    void SetBlend(float blend) { mState.mBlend = blend; }
 
     int mUnk0;
     cDepthOfFieldBlend mState;

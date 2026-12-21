@@ -46,12 +46,12 @@ protected:
 };
 
 // The frontend object that is told about the scene's events and draws the screens over the game
-// (constructor 0x800AB1CC). In progress: only the calls the scene states make are declared, and
-// its class name is a placeholder.
-class cUnk80619D10 : public cAnimClient {
+// (constructor 0x800AB1CC). In progress: only the calls the scene states and the scripts make are
+// declared. The class name is ours.
+class cOverlayManager : public cAnimClient {
 public:
-    cUnk80619D10(const int* screens, int count);
-    virtual ~cUnk80619D10();
+    cOverlayManager(const int* screens, int count);
+    virtual ~cOverlayManager();
 
     virtual void Slot17();
     virtual void Slot18();
@@ -59,17 +59,18 @@ public:
     virtual void Slot20();
     virtual void Slot21();
     virtual void Slot22();
-    virtual void Slot23();
+    // Shows one of the overlays the scripts can ask for, by its place in their list.
+    virtual void ShowOverlay(int overlay);
     // Records how the game or practice ended and marks it finished.
     virtual void Finish(int result);
     // Whether the practice mode has reached its end.
     virtual int IsPracticeOver();
 };
 
-extern cUnk80619D10* lbl_80619D10;
+extern cOverlayManager* lbl_80619D10;
 
 // Tells every screen of the frontend object whether it is shown.
-extern "C" void fn_800AB9A8(cUnk80619D10* screens, int shown);
+extern "C" void fn_800AB9A8(cOverlayManager* screens, int shown);
 
 // The two kinds of scene, by mode: give the scene its states, and start it over from the first one.
 void AddPracticeStates(cScene* scene);

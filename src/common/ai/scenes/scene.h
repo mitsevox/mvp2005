@@ -33,6 +33,7 @@ class cBullpenAI;
 class cScriptInput;
 class cScriptManager;
 class cSceneReplay;
+class cSceneParticles;
 class cDefStrategyMgr;
 class cDefSubstitutionMgr;
 class cOffStrategyMgr;
@@ -273,7 +274,12 @@ public:
     cOffStrategyMgr* mOffStrategy; // 0x3C0 the batting team's strategy
     cDefStrategyMgr* mDefStrategy;  // 0x3C4 the defense's alignment choices
     cDefSubstitutionMgr* mDefSubstitution; // 0x3C8 the defensive roster manager
-    char mPad3CC[0x44];         // 0x3CC remaining layout through +0x40F unknown
+    char mPad3CC[0x14];         // 0x3CC layout unknown
+    int mArgumentSide;          // 0x3E0 side whose manager argues with an umpire
+    float mArgumentHeat;        // 0x3E4 how heated the argument is, 0 to 1
+    char mPad3E8[0xC];          // 0x3E8 more of the argument's state
+    int mArgumentBase;          // 0x3F4 base whose umpire the manager argues with, 3 for home
+    char mPad3F8[0x18];         // 0x3F8 layout through +0x40F unknown
     int mUnk410;                // 0x410 set when play ends with code zero
     int mBatterRunning;         // 0x414 set when the runner AI starts the batter running
     int mUnk418;                // 0x418 set when the pitcher's +0x18 flag is cleared
@@ -388,7 +394,9 @@ public:
     cSceneUnk718* mUnk718;       // 0x718 built in mode 9 only
     cSceneUnk71C* mUnk71C;       // 0x71C built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
-    char mPad724[0x20];          // 0x724 layout unknown
+    char mPad724[0x14];          // 0x724 layout unknown
+    cSceneParticles* mParticles; // 0x738 starts the ballpark's particle effects
+    char mPad73C[8];             // 0x73C layout unknown
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
     char mPad748[0x38];          // 0x748 layout unknown
     // Unknown use: six flags cleared by Reset.

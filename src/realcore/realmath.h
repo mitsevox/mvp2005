@@ -103,6 +103,12 @@ inline COORD3 Divide(const COORD3& v, float d) {
     return r;
 }
 
+inline void AddTo(COORD3& v, const COORD3& offset) {
+    v.x += offset.x;
+    v.y += offset.y;
+    v.z += offset.z;
+}
+
 inline void ScaleBy(COORD3& v, float s) {
     v.x *= s;
     v.y *= s;
