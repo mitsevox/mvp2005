@@ -11,3 +11,5 @@ then subtracts the first length from the second.
 
 The target passes the same stack slot to both distance operations. The source still
 reserves separate temporary slots.
+
+Exact (100% objdiff) with `FlatLength` of an inline getter that returns the player vector by value.

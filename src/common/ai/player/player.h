@@ -1017,6 +1017,7 @@ public:
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
     float GetThrowRatingScale();
+    COORD3 GetVec320() const { return mVec320; }
     int GetThrowRatingBand(float rating);
     float GetRatingBandValue(int band, int selector);
     bool Unk8024E194(int);
