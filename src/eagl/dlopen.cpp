@@ -131,6 +131,94 @@ int DynamicLoader::GetSymbolCount() const {
     return object->symbolCount;
 }
 
+// Describes one symbol. A type name follows the symbol's name when a 0x7F byte marks it;
+// without the mark the type is the empty string that ends the name.
+DynamicLoader::Symbol DynamicLoader::GetSymbol(int index) const {
+    const OpenObject* object = (const OpenObject*)handle;
+    Symbol symbol;
+    symbol.name = 0;
+    symbol.data = 0;
+    if (object == 0)
+        return symbol;
+
+    const OpenObject::SymbolEntry* symbols = object->symbols;
+    if (index < 0 || index >= object->symbolCount)
+        return symbol;
+
+    symbol.name = object->strings + symbols[index].nameOffset;
+    const char* end = object->strings + symbols[index].nameOffset + strlen(symbol.name);
+    symbol.type = end + 1;
+    if (*symbol.type == 0x7F)
+        symbol.type++;
+    else
+        symbol.type = end;
+
+    symbol.isInternalRef = symbols[index].other < OpenObject::kSymbolFirstExternal ||
+                           symbols[index].other > OpenObject::kSymbolLastExternal;
+
+    int section = symbols[index].sectionIndex;
+    if (symbols[index].other == OpenObject::kSymbolAbsolute)
+        symbol.data = (void*)symbols[index].address;
+    else if (section > 0 && section < object->header->sectionCount)
+        symbol.data = object->sections[section].data + symbols[index].address;
+    return symbol;
+}
+
+// Finds the address of the symbol with this name and type, then asks the search callback.
+bool DynamicLoader::GetAddr(const char* type, const char* name, void*& result) const {
+    result = 0;
+    const OpenObject* object = (const OpenObject*)handle;
+    if (object == 0)
+        return false;
+
+    const OpenObject::SymbolEntry* symbols = object->symbols;
+    const char* p = name;
+    unsigned int hash = 0;
+    while (*p != 0) {
+        hash = (hash << 4) + *p++;
+        unsigned int high = hash & 0xF0000000;
+        if (high != 0) {
+            hash ^= high >> 24;
+        }
+        hash &= ~high;
+    }
+
+    int i = object->hashBuckets[(unsigned char)hash];
+    while (i != -1) {
+        if ((unsigned int)i > (unsigned int)object->symbolCount) {
+            PrintMessage(0,
+                         "DynamicLoader::GetAddr() -- INTERNAL ERROR: Bad i value %d (chain size %d)!\n",
+                         i, object->symbolCount);
+        } else {
+            const char* entryName = object->strings + symbols[i].nameOffset;
+            const char* end = entryName + strlen(name);
+            const char* entryType = end + 2;
+            if (end[1] != 0x7F)
+                entryType = end;
+            if (strcmp(name, entryName) == 0 && strcmp(type, entryType) == 0) {
+                int section = symbols[i].sectionIndex;
+                if (symbols[i].other == OpenObject::kSymbolAbsolute) {
+                    result = (void*)symbols[i].address;
+                    return true;
+                }
+                if (section > 0 && section < object->header->sectionCount) {
+                    result = object->sections[section].data + symbols[i].address;
+                    return true;
+                }
+            }
+        }
+        i = object->hashLinks[i];
+    }
+
+    if (mSearchCallback != 0) {
+        bool found = false;
+        result = mSearchCallback(name, found);
+        if (found)
+            return true;
+    }
+    return false;
+}
+
 // Continues a symbol-table search from the caller's cursor.
 bool DynamicLoader::GetNextSymbol(const char* type, int& index, Symbol& result) const {
     for (;; ++index) {

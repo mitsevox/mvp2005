@@ -27,6 +27,9 @@ public:
         const char* type;
         void* data;
         bool isInternalRef;
+
+        // No name and no address yet (InstanceCrowd.o .debug 0x1511B).
+        Symbol() : name(0), data(0) {}
     };
 
     typedef void* (*SearchCallback)(const char*, bool&);
@@ -91,11 +94,20 @@ namespace Loader {
 // The loader indexes the symbol chains by an 8-bit hash.
 // In progress: the layout follows the 0x430-byte allocation, loader setup and symbol lookup.
 struct OpenObject {
-    // The name and address fields read by symbol lookup.
+    // Values of SymbolEntry::other. Kinds 2 to 5 refer to something outside the object.
+    enum SymbolKind {
+        kSymbolAbsolute = 1,
+        kSymbolFirstExternal = 2,
+        kSymbolLastExternal = 5
+    };
+
+    // One ELF symbol.
     struct SymbolEntry {
         unsigned int nameOffset;
         unsigned int address;
-        char mPad08[6]; // Symbol metadata outside this lookup.
+        unsigned int size;
+        unsigned char info;
+        unsigned char other; // How the address resolves; see SymbolKind.
         unsigned short sectionIndex;
     };
 

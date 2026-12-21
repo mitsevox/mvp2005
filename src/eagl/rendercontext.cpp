@@ -375,12 +375,12 @@ GCBuffer* RenderContextExtension::GetCurrentVolatileBuffer() {
 }
 
 // Invalidates stale CPU cache lines before routing GX writes into the buffer.
-void RenderContextExtension::StartDataStuffing(void* buffer, unsigned int size) {
-    DCInvalidateRange(buffer, size);
+void RenderContextExtension::StartDataStuffing(void* dest, unsigned int numbytes) {
+    DCInvalidateRange(dest, numbytes);
     if (gDataStuffing)
-        EndDataStuffing();
+        StopDataStuffing();
     gDataStuffing = true;
-    GXRedirectWriteGatherPipe(buffer);
+    GXRedirectWriteGatherPipe(dest);
 }
 
 // Copies command bytes into the GPU write-gather pipe.
@@ -411,7 +411,7 @@ void RenderContextExtension::StuffData(const void* data, unsigned int size) {
 }
 
 // Restores GX writes to the FIFO.
-void RenderContextExtension::EndDataStuffing() {
+void RenderContextExtension::StopDataStuffing() {
     GXRestoreWriteGatherPipe();
     gDataStuffing = false;
 }
