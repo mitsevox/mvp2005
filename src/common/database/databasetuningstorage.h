@@ -24,8 +24,8 @@ private:
     DatabaseQuantizedValues mValues[25];
 };
 
-// The startup loader clears each table before reading its text file.
-class DatabaseCsvStorage {
+// A .csv table the random player generator rolls against.
+class PlayerGenTable {
 public:
     virtual void Clear() = 0;
     virtual void LoadFromText(const char* path) = 0;
@@ -34,8 +34,34 @@ private:
     int mLoaded;
 };
 
-// In progress. The table stores 14 row values.
-class DatabaseFloatGrid14By5 : public DatabaseCsvStorage {
+// hczone.csv. Hot and cold zones and hit directions by the hands of the batter and pitcher and
+// the batter's rating.
+class HotColdZoneTable : public PlayerGenTable {
+public:
+    int GetZone(int bats, int throws, int rating, int zone) const;
+    int GetFirstSplitLeft(int bats, int throws, int rating) const;
+    int GetFirstSplitCenter(int bats, int throws, int rating) const;
+    int GetFirstSplitRight(int bats, int throws, int rating) const;
+    int GetFlag(int bats, int throws, int rating) const;
+    int GetSecondSplitLeft(int bats, int throws, int rating) const;
+    int GetSecondSplitCenter(int bats, int throws, int rating) const;
+    int GetSecondSplitRight(int bats, int throws, int rating) const;
+    virtual void Clear();
+    virtual void LoadFromText(const char* path);
+
+private:
+    struct Entry {
+        unsigned char mZones[9];
+        unsigned char mFirstSplit[3];
+        unsigned char mFlag;
+        unsigned char mSecondSplit[3];
+    };
+
+    Entry mEntries[2][2][3];
+};
+
+// star.csv. The odds of each position, and of each star rating at that position.
+class PositionStarTable : public PlayerGenTable {
 public:
     float GetValue(unsigned int row, unsigned int column) const;
     float GetRowValue(unsigned int row) const;
@@ -47,11 +73,13 @@ private:
     float mValues[14][5];
 };
 
-// In progress. The table stores five groups of eight 20-float rows.
-class DatabaseFloatGrid5By8By20 : public DatabaseCsvStorage {
+// The odds of a rating landing in each five-point bucket, by star rating and position group. The
+// seven copies hold power, contact, baserun, fielding, movement, stamina and control.
+class RatingDistributionTable : public PlayerGenTable {
 public:
-    float GetValue(unsigned int group, unsigned int row, unsigned int column) const;
-    void SetValue(unsigned int group, unsigned int row, unsigned int column, float value);
+    float GetValue(unsigned int stars, unsigned int position, unsigned int bucket) const;
+    void SetValue(unsigned int stars, unsigned int position, unsigned int bucket, float value);
+    unsigned int PickBucket(unsigned int stars, unsigned int position, float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -59,10 +87,11 @@ private:
     float mValues[5][8][20];
 };
 
-// In progress. The table stores 20 rows of three floats.
-class DatabaseFloatGrid20By3 : public DatabaseCsvStorage {
+// buntgen.csv. The odds of each bunting bucket in three columns.
+class BuntRatingTable : public PlayerGenTable {
 public:
-    void SetValue(int row, int column, float value);
+    void SetValue(int bucket, int column, float value);
+    unsigned int PickBucket(int column, float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -70,10 +99,10 @@ private:
     float mValues[20][3];
 };
 
-// In progress. The table stores 20 rows of five floats.
-class DatabaseFloatGrid20By5 : public DatabaseCsvStorage {
+// discipli.csv. The odds of each plate discipline bucket in five columns.
+class PlateDisciplineTable : public PlayerGenTable {
 public:
-    void SetValue(int row, int column, float value);
+    void SetValue(int bucket, int column, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -81,8 +110,8 @@ private:
     float mValues[20][5];
 };
 
-// In progress. The table stores 20 consecutive floats.
-class DatabaseFloatSeries20 : public DatabaseCsvStorage {
+// platepit.csv and durable.csv. The odds of each rating bucket.
+class RatingSeriesTable : public PlayerGenTable {
 public:
     virtual void Clear();
     virtual void LoadFromText(const char* path);
@@ -91,10 +120,10 @@ private:
     float mValues[20];
 };
 
-// In progress. The table stores 20 rows of two floats.
-class DatabaseFloatGrid20By2 : public DatabaseCsvStorage {
+// pickoff.csv. The odds of each pickoff bucket for left and right-handers.
+class PickoffRatingTable : public PlayerGenTable {
 public:
-    void SetValue(int row, int column, float value);
+    void SetValue(int bucket, int hand, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -102,9 +131,10 @@ private:
     float mValues[20][2];
 };
 
-// In progress. The table stores seven 48-byte groups.
-class DatabaseFloatGrid7By3By2By2 : public DatabaseCsvStorage {
+// hittend.csv. The odds of the three hitter tendencies by rating and two two-way columns.
+class HitterTendencyTable : public PlayerGenTable {
 public:
+    void SetValue(int first, int second, int tendency, int rating, float value);
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -112,17 +142,18 @@ private:
     float mValues[7][3][2][2];
 };
 
-// In progress. The table stores 15 sixteen-byte records.
-class DatabaseMixedRows15 : public DatabaseCsvStorage {
+// ethnic.csv. The odds of each player background.
+class EthnicityTable : public PlayerGenTable {
 public:
     float GetValue(unsigned int index) const;
-    void SetRow(unsigned int index, unsigned int first, unsigned int second, unsigned int third, float value);
+    void SetRow(unsigned int index, unsigned int ethnicity, unsigned int second, unsigned int third, float value);
+    unsigned int PickRow(float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
 private:
     struct Row {
-        unsigned int mWord0;
+        unsigned int mEthnicity;
         float mValue;
         unsigned int mWord8;
         unsigned int mWordC;
@@ -131,11 +162,12 @@ private:
     Row mRows[15];
 };
 
-// In progress. The table stores 10 rows of four floats.
-class DatabaseFloatGrid10By4 : public DatabaseCsvStorage {
+// hair.csv. The odds of each hair style in four columns.
+class HairStyleTable : public PlayerGenTable {
 public:
     float GetValue(unsigned int row, unsigned int column) const;
     void SetValue(unsigned int row, unsigned int column, float value);
+    unsigned int PickStyle(unsigned int column, float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -143,41 +175,49 @@ private:
     float mValues[10][4];
 };
 
-// In progress. The table stores 19 twelve-byte records.
-class DatabaseMixedRows19 : public DatabaseCsvStorage {
+// height.csv. The odds of each height from 66 to 84 inches, with the build that goes with it.
+class HeightTable : public PlayerGenTable {
 public:
-    unsigned int GetRowWord(unsigned int index) const;
+    void SetHeight(int build, int inches, float value);
+    unsigned int GetBuild(unsigned int index) const;
+    unsigned int GetInches(unsigned int index) const;
+    unsigned int PickRow(float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
 private:
     struct Row {
         float mValue;
-        unsigned int mWord4;
-        unsigned int mWord8;
+        unsigned int mBuild;
+        unsigned int mInches;
     };
 
     Row mRows[19];
 };
 
-// In progress. The table stores three groups of fourteen eight-byte records.
-class DatabaseMixedGrid3By14 : public DatabaseCsvStorage {
+// weight.csv. The odds of each weight from 150 pounds up in ten-pound steps, for each build.
+class WeightTable : public PlayerGenTable {
 public:
+    void SetWeight(unsigned int pounds, int build, float value);
+    unsigned int GetPounds(int build, unsigned int index) const;
+    unsigned int PickRow(int build, float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
 private:
     struct Entry {
-        float mWeight;
-        unsigned int mWord4;
+        float mValue;
+        unsigned int mPounds;
     };
 
     Entry mValues[3][14];
 };
 
-// In progress. The table stores 19 rows of 14 words.
-class DatabaseWordGrid19By14 : public DatabaseCsvStorage {
+// body.csv. The body type for each height and weight.
+class BodyTypeTable : public PlayerGenTable {
 public:
+    void SetBodyType(unsigned int pounds, int inches, unsigned int bodyType);
+    unsigned int GetBodyType(unsigned int pounds, int inches) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -185,9 +225,10 @@ private:
     unsigned int mValues[19][14];
 };
 
-// In progress. The table stores 14 rows of 14 floats.
-class DatabaseFloatGrid14By14 : public DatabaseCsvStorage {
+// secpos.csv. The odds of each secondary position for each primary position.
+class SecondaryPositionTable : public PlayerGenTable {
 public:
+    unsigned int PickPosition(int primary, float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -195,9 +236,10 @@ private:
     float mValues[14][14];
 };
 
-// In progress. The table stores five rows of 16 floats.
-class DatabaseFloatGrid5By16 : public DatabaseCsvStorage {
+// 4sfbvel.csv. The odds of each four-seam fastball speed, from 98 mph down, in five rows.
+class FastballVelocityTable : public PlayerGenTable {
 public:
+    int PickSpeed(int row, float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
@@ -205,9 +247,10 @@ private:
     float mValues[5][16];
 };
 
-// In progress. The table stores 13 consecutive floats.
-class DatabaseFloatSeries13 : public DatabaseCsvStorage {
+// knuckle.csv. The odds of each knuckleball speed, from 70 mph down.
+class KnuckleballVelocityTable : public PlayerGenTable {
 public:
+    int PickSpeed(float roll) const;
     virtual void Clear();
     virtual void LoadFromText(const char* path);
 
