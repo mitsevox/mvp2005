@@ -12,3 +12,5 @@ batter's position and compares the horizontal length with the 180.0 literal.
 The live target copy uses sp+48 for the subtraction and sp+16 for its horizontal-length
 input. The source uses sp+32 for the first of those and differs in the choice of base
 register for the three loads. The original code stays linked.
+
+Exact (100% objdiff) with `FlatLength(Subtract(position, Unk801C34D0())) < radius` inside the batter test.

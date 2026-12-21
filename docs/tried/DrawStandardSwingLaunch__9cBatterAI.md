@@ -13,3 +13,5 @@
 The retained form uses the exact draw inputs and places all values in the target
 homes. The remaining schedule differs in the angle reload, the file pointer
 adjustment and the draw limit store before the Random call.
+
+Exact (100% objdiff) with the draw through `cScene::RandomFloat`.

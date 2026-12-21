@@ -237,6 +237,15 @@ public:
 class cStadiumScoreboard;
 class cScriptManager;
 
+// The field slots with a fixed role.
+enum ePlayerSlot {
+    kSlotPitcher = 0,
+    kSlotBatter = 9,
+    kSlotRunnerFirst = 10,
+    kSlotRunnerSecond = 11,
+    kSlotRunnerThird = 12
+};
+
 // What the scene's +0x718 points to in mode 9 (0x1A8 bytes, constructor 0x801D9774). In progress:
 // what it is and its other members are unknown.
 class cSceneUnk718 {
@@ -372,6 +381,13 @@ public:
     bool IsScenarioMode();
     bool HasRunnersOnBase();
     bool Unk801A2400();
+
+    // A random float from 0 up to top. file and line name the caller (__FILE__, __LINE__).
+    // Defined in chooser.h with the generator.
+    float RandomFloat(float top, const char* file, int line);
+
+    // The player in one named field slot.
+    cPlayer* GetPlayer(ePlayerSlot slot);
 
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {

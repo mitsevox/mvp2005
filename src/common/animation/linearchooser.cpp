@@ -83,22 +83,6 @@ static inline COORD3 HeadingDirection(float heading) {
     return v;
 }
 
-static inline COORD3 Scale(const COORD3& v, float s) {
-    COORD3 r;
-    r.x = v.x * s;
-    r.y = v.y * s;
-    r.z = v.z * s;
-    return r;
-}
-
-static inline COORD3 Add(const COORD3& a, const COORD3& b) {
-    COORD3 r;
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-    r.z = a.z + b.z;
-    return r;
-}
-
 int cLinearList::Choose(cPlayer* player, float value, cChoice* choice, int place) {
     Resolve();
     int found = -1;
@@ -215,15 +199,6 @@ static float SnapToRange(float value, float min, float max) {
         value = value < middle ? min : max;
     }
     return value;
-}
-
-// a - b.
-static inline COORD3 Subtract(const COORD3& a, const COORD3& b) {
-    COORD3 r;
-    r.x = a.x - b.x;
-    r.y = a.y - b.y;
-    r.z = a.z - b.z;
-    return r;
 }
 
 // True when the ball is farther than the player from the object the scene's +0x54C record points to.

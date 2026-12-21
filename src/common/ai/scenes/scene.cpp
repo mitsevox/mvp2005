@@ -496,3 +496,11 @@ void cSceneReplay::StartCameraTransition()
         fn_80107F74(mCameraResource, 0, mUnk2C ^ 1);
     }
 }
+
+// Returns the player in one named field slot.
+cPlayer* cScene::GetPlayer(ePlayerSlot slot)
+{
+    if (slot >= 0 && slot <= 12)
+        return mPlayers[slot];
+    return 0;
+}
