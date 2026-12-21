@@ -8,6 +8,7 @@
 // Diagnostic __LINE__ values passed to the command setter are EA's, set with #line.
 #include "common/ai/runner/runneraiprivate.h"
 #include "common/ai/batter/batterai.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/umpire/umpireai.h"
@@ -33,11 +34,6 @@ extern COORD3 lbl_8068CDD8;
 extern COORD3 lbl_8068CDF0;
 extern COORD3 lbl_8068CE14;
 }
-
-enum {
-    BASEBALLEVENT_POSSIBLE_PLAY_END = 0x37,
-    BASEBALLEVENT_POSSIBLE_PLAY_RESTART = 0x38
-};
 
 // Uses the runner's target base when the action has no explicit base.
 extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer* runner, int base)
