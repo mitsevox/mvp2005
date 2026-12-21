@@ -4,6 +4,8 @@
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 
+#include "unk/speechevents.cpp"
+
 // Allocates the backing entries before initializing their slot indexes.
 EntryRing::EntryRing(unsigned int capacity)
 {
