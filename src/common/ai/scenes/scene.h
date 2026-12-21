@@ -49,8 +49,8 @@ class cFielderAI;
 
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
-    char mPad0[0x14];         // 0x00 unresolved rule fields
-    int mUnk14;               // 0x14
+    char mPad0[0x14];         // 0x00 unresolved rule fields through +0x13
+    int mUnk14;               // 0x14 set where the runners keep going on a ball in play
     int mEnableBatterProgression; // 0x18
     char mPad1C[0x20];        // 0x1C
     int mUseDefaultPitches;   // 0x3C
@@ -166,7 +166,8 @@ extern "C" cSceneBaseRunnerRecord* fn_80081CF8(cSceneRoster* roster, int base);
 struct SceneGameOptions {
     char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
     int mMode;                   // 0x0C mode compared by the live-play AI
-    char mPad10[0xC];           // 0x10 settings before the inning limit are unmodeled
+    int mUnk10;                  // 0x10 unknown use: at 0 a pickoff leaves the runner no delay
+    char mPad14[0x8];           // 0x14 settings before the inning limit are unmodeled
     int mInningLimit;           // 0x1C number of scheduled innings
     int mUnk20;                 // 0x20 players can be hurt when it is 1, or 2 (then see
                                 //      cSceneUnk6F8's +0x0C)

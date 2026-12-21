@@ -102,6 +102,8 @@ public:
     int HasPitchBounced();
     int HasCatcherMissedPitch();
     int GetPlayEndCode();
+    // The phase saved with the umpire's last call.
+    int GetDecisionPhase();
     bool HasCallOrBallBeyondPlate(cBallActor* ball);
     void ResolveBaseOut(int base, cPlayer* fielder);
     void Unk801BCFA8(int base, cPlayer* fielder);
