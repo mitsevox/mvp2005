@@ -2723,7 +2723,7 @@ void DatabaseEmailInjuryNews::SendInjury(unsigned int player, unsigned int team,
     }
 }
 
-// A major league injury is reported by a different scout.
+// One picture for major league injuries and one for the others, like the sender.
 int DatabaseEmailInjuryNews::GetPicture(const DatabaseCompactRow& email) const
 {
     DatabaseEmailReader reader(email);
@@ -4413,7 +4413,7 @@ int DatabaseEmailLeaderNews::ProjectWins(unsigned int player, int total, cSceneT
     return 0;
 }
 
-// Comes from a scout on odd days and from the league on even ones.
+// One picture for odd days and one for even ones, like the sender.
 int DatabaseEmailLeaderNews::GetPicture(const DatabaseCompactRow& email) const
 {
     return email.GetDay() % 2 ? 0xD : 2;
