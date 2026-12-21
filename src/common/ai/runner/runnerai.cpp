@@ -278,9 +278,10 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
     bool running = IsAnimationCode14Or19(runner, 0);
     if (!running && runner->mActions && runner->mActions->GetMoveGoal())
         running = IsBaseMove(runner->mActions->GetMoveGoal()->GetMode());
+    cPlayerAction* actions = 0;
     if (running) {
         if (runner->mFlag04_2) {
-            cPlayerAction* actions = runner->TakePooledActions(2);
+            actions = runner->TakePooledActions(2);
             SetDugoutExit(runner, actions);
             runner->AppendActions(actions, 0);
         }
@@ -290,12 +291,11 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
             move = 11;
         cPlayerPart58C& movement = *runner;
         movement.SetMoveId(move);
-        cPlayerAction* actions;
+        cPlayerAction* action;
         if (movement.mFlag04_2)
-            actions = runner->TakePooledActions(4);
+            actions = action = runner->TakePooledActions(4);
         else
-            actions = runner->TakePooledActions(2);
-        cPlayerAction* action = actions;
+            actions = action = runner->TakePooledActions(2);
         action->mKind = 10;
         fn_8027C728(action);
         cMoveGoal* goal = (cMoveGoal*)action->mPayload;

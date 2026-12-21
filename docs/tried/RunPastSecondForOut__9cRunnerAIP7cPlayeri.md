@@ -9,4 +9,4 @@ A runner already heading for a base goes to the dugout once their flag is set. A
 | A store to `action` after its last use | The copy in r31 appears, but the store has no meaning, so it is not used. |
 | One `actions` pointer shared by both branches | Register allocation moves closer to the target; the copy is still merged. |
 
-The body stays in the NonMatching runner unit.
+Exact (100% objdiff) with one `actions` pointer above both branches, set to 0 where it is declared, and `actions = action = TakePooledActions(...)` in each arm. Without the 0 the first branch skips the flag test, 99.2% in trial.py.
