@@ -112,8 +112,8 @@ void cMoveGoal::SetUnk70WithFlag19(float value) {
 }
 
 // Carries the fielding task's word into movement mode 20.
-cMoveGoal* cMoveGoal::SetUnk78(int value) {
-    mUnk78 = value;
+cMoveGoal* cMoveGoal::SetUnk78(cPlayer* player) {
+    mUnk78 = player;
     return this;
 }
 

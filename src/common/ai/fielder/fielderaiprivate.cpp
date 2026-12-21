@@ -7,10 +7,23 @@
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
+#include "common/animation/actiongoal2.h"
+#include "common/animation/actiongoal5.h"
+#include "common/animation/catchgoal.h"
+#include "common/animation/chooser.h"
+#include "common/animation/movegoal.h"
 #include "common/animation/sceneobject.h"
+#include "common/animation/userpickupballgoal.h"
 
 extern "C" int fn_8006BDCC(cSceneUnk6F8* setup);
 extern "C" void fn_801DE7FC(cFielderAIPrivate* fielder);
+// Picks the standing pose for a fielder from their position and the state of the play.
+extern "C" int fn_801DCC1C(cPlayer* fielder, const COORD3& point);
+// Finds the point the ball will come from for a fielder waiting at a base.
+extern "C" int fn_801E1758(cScene* scene, cPlayer* fielder, cFielderCommand* command,
+                           COORD3* point);
+// Puts a player at a point at once, turned to a heading when one is given.
+extern "C" void fn_80299B98(cPlayer* player, const COORD3& point, const float* heading);
 extern "C" void fn_801EA390(cFielderAIPrivate* fielder, cPlayer* runner, int mode);
 extern "C" void fn_801F0194(cFielderAIPrivate* fielder, int slot, int option);
 extern "C" void fn_801F7F64(FieldingAssignmentOptions* options);
@@ -34,6 +47,12 @@ extern "C" void fn_80219328(cFielderAIPrivate* fielder);
 extern "C" void fn_8021D4A4(cFielderAIPrivate* fielder);
 extern "C" void fn_80214040(cFielderAIPrivate* fielder);
 extern "C" void fn_802138AC(cFielderAIPrivate* fielder, int mode, int option, float distance);
+
+// The heading of a direction along the ground, in radians.
+static inline float GetHeading(const COORD3& direction)
+{
+    return atan2f(direction.x, direction.z);
+}
 
 // Restarts the catcher's active runner-watch transition before selecting live-play mode 7.
 void cFielderAIPrivate::ResetCatcherWatchForLivePlay()
@@ -325,6 +344,1151 @@ void cFielderAIPrivate::SetAlternateFielderValue(int value)
     mLivePlay->mUnk1C0 = value;
 }
 
+// Commands 0, 1, 18 and 19 give the fielder nothing to do.
+cPlayerAction* NoFielderAction(cScene*, cPlayer*, cFielderCommand*)
+{
+    return 0;
+}
+
+// Command 2: puts the fielder at the destination at once and has them stand there.
+cPlayerAction* PlaceFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    if (command->mHasDirection == 1) {
+        float heading = GetHeading(command->GetDirection());
+        fn_80299B98(fielder, command->GetDestination(), &heading);
+    } else {
+        fn_80299B98(fielder, command->GetDestination(), 0);
+    }
+
+    cPlayerAction* action = fielder->TakePooledActions(1);
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, command->GetDestination()));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return action;
+}
+
+// Command 3: the fielder stands where they are.
+cPlayerAction* HoldFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action = fielder->TakePooledActions(1);
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return action;
+}
+
+// Command 4: the fielder turns on the spot in the command's move mode, or mode 20 without one.
+cPlayerAction* TurnFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    int mode = 20;
+    if (command->mMoveMode)
+        mode = command->mMoveMode;
+    move->SetMode(mode);
+    fn_8027A898(move, command->GetDirection());
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Commands 5, 38 and 46: the fielder goes to the destination with movement goal 4, then stands.
+cPlayerAction* RunFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMovementGoal4* move = first->StartMovement4();
+    move->SetDestination(command->GetDestination());
+    if (command->mArrivalTime > 0.0f)
+        move->SetUnk4C(command->mArrivalTime);
+    if (command->mHasDirection == 1)
+        move->SetDirection(command->GetDirection());
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 6: the fielder goes to the destination by the arrival time, then stands.
+cPlayerAction* MoveFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    move->SetDestination(command->GetDestination());
+    if (command->mArrivalTime > 0.0f)
+        move->SetUnk70(command->mArrivalTime);
+    if (command->mHasDirection == 1)
+        fn_8027A898(move, command->GetDirection());
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 7: as command 9, but the move has its own fixed setup values.
+cPlayerAction* MoveFielderAction7(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    move->SetDestination(command->GetDestination());
+    fn_8027A898(move, command->GetDirection());
+    first->SetUnk38(2);
+    first->SetUnk34(1);
+    first->SetUnk40(4);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 8: moves the fielder to the destination in mode 20 with fixed setup values.
+cPlayerAction* MoveFielderAction8(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    move->SetDestination(command->GetDestination());
+    move->SetMode(20);
+    fn_8027A898(move, command->GetDirection());
+    move->SetFlags13And14();
+    first->SetUnk38(2);
+    first->SetUnk34(2);
+    first->SetUnk40(10);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 9: moves the fielder to the destination facing the command's direction, then stands.
+cPlayerAction* MoveFielderAction9(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    move->SetDestination(command->GetDestination());
+    fn_8027A898(move, command->GetDirection());
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 10: sends the player back to the pitcher's rubber, facing home.
+cPlayerAction* ReturnToRubberAction(cScene*, cPlayer* fielder, cFielderCommand*)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    first->StartMovement4()->SetDestination(kMoundPosition)->SetDirection(kMoundToHome);
+    first->SetUnk38(1);
+    first->SetUnk34(1);
+    first->SetUnk40(10);
+
+    cPlayerAction* action = first->mNext;
+    fn_8027A898(fn_80287DB8(action->StartStand(), 8), kMoundToHome);
+    action->SetUnk38(1);
+    action->SetUnk34(1);
+    return first;
+}
+
+// Command 11: sends the fielder to cover a base. For plays 2 and 3 they wait there reaching for
+// the ball, and the move ends 0.4 seconds before it arrives; for the others, 0.3 seconds before.
+cPlayerAction* CoverBaseAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cPlayerAction* action;
+    if (command->GetUnk24() == 3 || command->GetUnk24() == 2) {
+        cMoveGoal* move = first->StartMove();
+        fn_8027A898(move->SetDestination(command->GetDestination())->SetMode3(),
+                    command->GetDirection());
+        if (command->mTime > 0.0f) {
+            float time = command->mTime - 0.4f;
+            move->SetUnk70WithFlag19(time);
+        }
+        first->SetUnk38(command->mUnk0C);
+        first->SetUnk34(command->mUnk08);
+        first->SetUnk40(command->mUnk18);
+
+        action = first->mNext;
+        cActionGoalUnk2* goal = action->StartStand();
+        fn_8027A898(fn_80287DB8(goal, 7), command->GetDirection());
+        goal->Unk80287E0C(command->mBase, command->GetDestination());
+        action->SetUnk38(command->mUnk0C);
+        action->SetUnk34(command->mUnk08);
+        action->SetUnk40(command->mUnk18);
+    } else {
+        cMoveGoal* move = first->StartMove()->SetDestination(command->GetDestination());
+        if (command->mBase != -1)
+            move->SetMode1();
+        if (command->mHasDirection == 1)
+            fn_8027A898(move, command->GetDirection());
+        if (command->mTime > 0.0f) {
+            float time = command->mTime - 0.3f;
+            move->SetUnk70WithFlag19(time);
+        }
+        first->SetUnk38(command->mUnk0C);
+        first->SetUnk34(command->mUnk08);
+        first->SetUnk40(command->mUnk18);
+
+        action = first->mNext;
+        cActionGoalUnk2* goal = action->StartStand();
+        fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+        if (command->mHasDirection == 1)
+            fn_8027A898(goal, command->GetDirection());
+        action->SetUnk38(3);
+        action->SetUnk34(command->mUnk08);
+        action->SetUnk40(command->mUnk18);
+    }
+    return first;
+}
+
+// Command 12: turns the fielder toward the ball and keeps them facing it.
+cPlayerAction* FaceBallAction12(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+{
+    const COORD3& position = fielder->mPosition;
+    COORD3 direction = Subtract(scene->mBall->mPosition, position);
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    fn_8027A898(move, direction);
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, 1);
+    fn_8027A898(goal, direction);
+    action->SetUnk38(4);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 13: turns the fielder toward the ball and keeps them facing it.
+cPlayerAction* FaceBallAction13(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+{
+    const COORD3& position = fielder->mPosition;
+    COORD3 direction = Subtract(scene->mBall->mPosition, position);
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    fn_8027A898(move, direction);
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, 1);
+    fn_8027A898(goal, direction);
+    action->SetUnk38(4);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 14: catches the ball as it is moving at the catch time, with the animation picked by the
+// play.
+cPlayerAction* CatchBallAction14(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    int flag12 = 0;
+    COORD3 velocity =
+        scene->mBall->Unk80189618(command->mTime - scene->mFrameCount * (1.0f / 60.0f));
+    cCatchGoal* catchGoal = action->StartCatch();
+    catchGoal->SetDestination(command->GetCatchPoint());
+    fn_8027DD54(catchGoal, command->mTime);
+    fn_8027DB38(catchGoal, command->GetDirection(), velocity);
+    int animation = 0;
+    switch (command->GetUnk24()) {
+    case 11:
+        animation = 2;
+        break;
+    case 12:
+        animation = 3;
+        flag12 = 1;
+        break;
+    case 13:
+        animation = 2;
+        flag12 = 1;
+        break;
+    case 14:
+        animation = 4;
+        break;
+    case 15:
+        animation = 5;
+        break;
+    case 16:
+        animation = 7;
+        flag12 = 1;
+        break;
+    case 17:
+        animation = 6;
+        break;
+    }
+    catchGoal->SelectAnimation(animation);
+    if (flag12)
+        catchGoal->EnableFlag12();
+    action->SetUnk38(3);
+    action->SetUnk34(3);
+    action->SetUnk40(9);
+
+    action = action->mNext;
+    fn_80287DB8(action->StartStand(), 13);
+    return first;
+}
+
+// Command 15: catches the ball at the catch point.
+cPlayerAction* CatchBallAction15(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    COORD3 point = command->GetCatchPoint();
+    int flag18 = command->GetUnk88() == 7;
+    cCatchGoal* catchGoal = fn_8027DD54(first->StartCatch(), command->mTime)->SetDestination(point);
+    if (command->mHasDirection == 1)
+        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+    if (flag18 == 1)
+        catchGoal->EnableFlag18();
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    return first;
+}
+
+// Commands 16 and 17: catches the ball at the catch point with the command's catch options.
+cPlayerAction* CatchBallAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cCatchGoal* catchGoal = first->StartCatch();
+    fn_8027DD54(catchGoal, command->mTime);
+    catchGoal->SetDestination(command->GetCatchPoint());
+    if (command->mHasDirection == 1)
+        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+    if (command->GetUnk88() == 9)
+        catchGoal->Unk8027DF1C(command->mUnk94);
+    catchGoal->SetFlag23(command->GetUnk24() == 20);
+    catchGoal->SetFlag16(command->mUnk8C);
+    catchGoal->SetFlag15(command->mUnk90);
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(action->mOwner, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    return first;
+}
+
+// Command 20: catches the ball with the two extra points that set catch flag 19.
+cPlayerAction* CatchBallAction20(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    COORD3 firstPoint = command->GetUnk4C();
+    COORD3 secondPoint = command->GetUnk58();
+    cCatchGoal* catchGoal = first->StartCatch();
+    fn_8027DD54(catchGoal, command->mTime);
+    catchGoal->SetDestination(command->GetCatchPoint());
+    catchGoal->Unk8027DE88(firstPoint, secondPoint);
+    catchGoal->SetFlag23(command->GetUnk24() == 20);
+    if (command->mUnk94)
+        catchGoal->EnableFlag12();
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+    if (command->mHasDirection)
+        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal =
+        fn_80287DB8(action->StartStand(), fn_801DCC1C(action->mOwner, gNoCoords));
+    if (command->mHasDirection)
+        fn_8027A898(goal, command->GetDirection());
+    return first;
+}
+
+// Command 21: catches the ball with the two extra points that set catch flag 20.
+cPlayerAction* CatchBallAction21(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    COORD3 firstPoint = command->GetUnk4C();
+    COORD3 secondPoint = command->GetUnk58();
+    cCatchGoal* catchGoal = first->StartCatch();
+    fn_8027DD54(catchGoal, command->mTime)->SetDestination(command->GetCatchPoint())
+        ->Unk8027DE3C(firstPoint, secondPoint);
+    if (command->mHasDirection == 1)
+        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+    if (command->mUnk94)
+        catchGoal->EnableFlag12();
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal =
+        fn_80287DB8(action->StartStand(), fn_801DCC1C(action->mOwner, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    return first;
+}
+
+// Command 22: moves the fielder to the destination by the arrival time and leaves the movement
+// allowance alone.
+cPlayerAction* MoveFielderAction22(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove()->SetDestination(command->GetDestination());
+    if (command->mHasDirection == 1)
+        fn_8027A898(move, command->GetDirection());
+    if (command->mArrivalTime > 0.0f)
+        move->SetUnk70WithFlag19(command->mArrivalTime);
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    return first;
+}
+
+// Command 23: catches the ball at the catch point with catch flag 12 set.
+cPlayerAction* CatchBallAction23(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    COORD3 point = command->GetCatchPoint();
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cCatchGoal* catchGoal =
+        fn_8027DD54(first->StartCatch(), command->mTime)->SetDestination(point)->EnableFlag12();
+    if (command->mHasDirection)
+        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection)
+        fn_8027A898(goal, command->GetDirection());
+    return first;
+}
+
+// Command 25: throws to another player, who starts to watch for the ball. For values 1 and 2 the
+// throw also knows the runner from first.
+cPlayerAction* ThrowToPlayerAction(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    COORD3 point = command->GetCatchPoint();
+    cActionGoalUnk5* throwGoal = action->StartThrow();
+    throwGoal->SetDestination(point);
+    throwGoal->SelectAnimation(command->mAnimation);
+    fn_8027A898(throwGoal, command->GetDirection());
+    if (command->GetUnk88() == 1 || command->GetUnk88() == 2)
+        throwGoal->SetTargetPlayer(scene->GetPlayer(10));
+    if (command->GetUnk88() != 4) {
+        cPlayer* target = command->mTargetPlayer;
+        fielder->Unk8024D178(target);
+        fielder->mInt8F0 = 2;
+        target->Unk8024D1A4(point);
+    }
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    return first;
+}
+
+// Command 26: throws to a point on the field.
+cPlayerAction* ThrowToPointAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    COORD3 point = command->GetCatchPoint();
+    cActionGoalUnk5* throwGoal = first->StartThrow();
+    throwGoal->SetDestination(point);
+    throwGoal->SelectAnimation(command->mAnimation);
+    fn_8027A898(throwGoal, command->GetDirection());
+    fielder->mInt8F0 = 2;
+    fielder->mPos91C = point;
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    return first;
+}
+
+// Command 27: makes a play at a base. The fielder runs to the base unless the play is 1, 4 or 7,
+// then takes the ball. After play 7 they step onto the bag.
+cPlayerAction* PlayAtBaseAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    int returnToBase = command->GetUnk24() == 7;
+    int inPlace = command->GetUnk24() == 1 || command->GetUnk24() == 4;
+    int flag18 = command->GetUnk24() == 8;
+
+    cPlayerAction* action;
+    cPlayerAction* first;
+    if (inPlace == 1)
+        first = action = fielder->TakePooledActions(2);
+    else
+        first = action = fielder->TakePooledActions(3);
+    if (!returnToBase && !inPlace) {
+        cMoveGoal* move = action->StartMove();
+        move->SetDestination(command->GetDestination());
+        fn_8027A898(move, command->GetDirection());
+        move->SetUnk38(command->mUnk0C);
+        move->SetUnk34(command->mUnk08);
+        float lead = 0.0f;
+        float extraLead = 0.0f;
+        float stretchLead = 0.4f;
+        float baseLead = 0.3f;
+        float playLead8 = 0.5f;
+        float playExtraLead8 = 0.5f;
+        if (command->GetUnk24() == 3 || command->GetUnk24() == 2) {
+            lead = stretchLead;
+            extraLead = 0.4f;
+            move->SetMode3();
+        } else if (command->GetUnk24() == 8) {
+            lead = playLead8;
+            extraLead = playExtraLead8;
+            move->SetMode1();
+        } else {
+            lead = baseLead;
+            extraLead = 0.3f;
+            move->SetMode1();
+        }
+        move->SetUnk70(command->mTime - (lead + extraLead));
+        action = action->mNext;
+    }
+
+    cCatchGoal* catchGoal = action->StartCatch();
+    cBasePlaySetup setup;
+    setup.mUnk20 = command->GetUnk24();
+    setup.mUnk28 = command->mUnkA0;
+    setup.mUnk2C = command->mUnkA4;
+    setup.mUnk24 = command->mUnk9C;
+    setup.mHeading = GetHeading(command->GetDirection());
+    setup.mBasePoint = command->GetDestination();
+    setup.mUnk10 = gNoCoords;
+    fn_802859A4(catchGoal, &setup);
+    if (command->GetUnk24() == 3 || command->GetUnk24() == 2)
+        catchGoal->SetUnkA0(command->mBase);
+    else if (flag18 == 1)
+        catchGoal->EnableFlag18();
+    fn_8027DD54(catchGoal, command->mTime);
+    catchGoal->SetDestination(command->GetCatchPoint());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+
+    action = action->mNext;
+    if (returnToBase == 1) {
+        cMoveGoal* move = action->StartMove();
+        move->SetDestination(kBasePositions[command->mBase]);
+        action = action->mNext;
+    }
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    return first;
+}
+
+// Command 24: stands the fielder in pose 12.
+cPlayerAction* PoseFielderAction(cScene*, cPlayer* fielder, cFielderCommand*)
+{
+    cPlayerAction* action = fielder->TakePooledActions(1);
+    fn_80287DB8(action->StartStand(), 12);
+    return action;
+}
+
+// Command 28: plays a throw animation with no target.
+cPlayerAction* ThrowAnimationAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cActionGoalUnk5* throwGoal = first->StartThrow();
+    throwGoal->SelectAnimation(command->mAnimation);
+    throwGoal->SetUnk60(1);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    return first;
+}
+
+// Command 29: sends the fielder to a base, then has them catch the ball there. The play picks how
+// the catch uses the base.
+cPlayerAction* MoveAndCatchAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(3);
+    cMoveGoal* move = action->StartMove()->SetDestination(command->GetDestination());
+    fn_8027A898(move, command->GetDirection());
+    if (command->mTime > 0.0f) {
+        float time = command->mTime - 0.4f;
+        move->SetUnk70WithFlag19(time);
+    }
+    if (command->GetUnk24() == 3 || command->GetUnk24() == 2)
+        move->SetMode3();
+    else
+        move->SetMode1();
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(4);
+
+    action = action->mNext;
+    cCatchGoal* catchGoal = action->StartCatch();
+    fn_8027DD54(catchGoal, command->mTime);
+    catchGoal->SetDestination(command->GetCatchPoint());
+    fn_8027DB38(catchGoal, command->GetDirection(), gZeroCoord3);
+    if (command->mUnk94)
+        catchGoal->EnableFlag12();
+    int base = command->mBase;
+    switch (command->GetUnk24()) {
+    case 1:
+        break;
+    case 4:
+    case 5:
+        catchGoal->Unk8027DF88(base);
+        break;
+    case 3:
+        catchGoal->Unk8027DFBC(base, command->GetDestination());
+        break;
+    case 2:
+        catchGoal->Unk8027E01C(base, command->GetDestination());
+        break;
+    }
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    return first;
+}
+
+// Command 30: moves the fielder toward another player, then keeps pace with that player.
+cPlayerAction* MeetPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(3);
+    COORD3 destination = command->GetDestination();
+    COORD3 direction = Subtract(command->mTargetPlayer->mPosition, destination);
+    fn_8027A898(first->StartMove()
+                    ->SetDestination(destination)
+                    ->SetUnk78(command->mTargetPlayer)
+                    ->SetMode(20),
+                direction);
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(6);
+
+    cPlayerAction* action = first->mNext;
+    fn_80298F30(action->StartPlayerMove(), destination)
+        ->SetDirection(direction)
+        ->SetAlternatePlayer(command->mTargetPlayer, 0);
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(6);
+
+    cPlayerAction* last = action->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(last->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    last->SetUnk38(command->mUnk0C);
+    last->SetUnk34(command->mUnk08);
+    last->SetUnk40(command->mUnk18);
+    if (command->mHasDirection)
+        fn_8027A898(goal, command->GetDirection());
+    return first;
+}
+
+// Command 31: the fielder follows another player, then stands.
+cPlayerAction* FollowPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cActionGoal13* follow = first->StartPlayerMove();
+    follow->SetAlternatePlayer(command->mTargetPlayer, 1);
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(6);
+
+    cPlayerAction* action = first->mNext;
+    fn_8027A898(fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords)),
+                command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 32: runs the fielder to a base. Without a direction they end up facing the rubber.
+cPlayerAction* RunToBaseAction32(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    fielder->cPlayerPart58C::mInt30 = command->mBase;
+    cMoveGoal* move = action->StartMove();
+    move->SetBase(command->mBase)->SetMode2();
+    if (command->mHasDirection == 1)
+        fn_8027A898(move, command->GetDirection());
+    if (command->mMoveMode == 23)
+        move->SetMode23();
+    else if (command->mMoveMode == 22)
+        move->SetMode22();
+    else
+        move->SetMode2();
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(6);
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1) {
+        fn_8027A898(goal, command->GetDirection());
+    } else {
+        COORD3 direction = Subtract(kMoundPosition, GetBasePosition(command->mBase));
+        fn_8027A898(goal, direction);
+    }
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 33: sends the fielder to a spot to wait for the ball, facing where it will come from.
+cPlayerAction* AwaitBallAction(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+{
+    COORD3 direction = command->GetDirection();
+    COORD3 ballPoint = gZeroCoord3;
+    if (fn_801E1758(scene, fielder, command, &ballPoint) == 1)
+        direction = Subtract(ballPoint, command->GetDestination());
+
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    int hasPoint = 0;
+    int stretch;
+    int key;
+    if (command->GetUnk24() == 2 || command->GetUnk24() == 3) {
+        stretch = 1;
+        key = 7;
+        hasPoint = 1;
+    } else {
+        stretch = 0;
+        key = fn_801DCC1C(fielder, gNoCoords);
+    }
+    cMoveGoal* move = action->StartMove();
+    move->SetDestination(command->GetDestination());
+    if (stretch == 1)
+        move->SetMode3();
+    else
+        move->SetMode1();
+    fn_8027A898(move, direction);
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(11);
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, key);
+    if (hasPoint == 1)
+        goal->Unk80287E0C(command->mBase, command->GetDestination());
+    else
+        goal->SetUnk50(command->mBase);
+    fn_8027A898(goal, direction);
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 34: as command 6, with the direction set before the arrival time.
+cPlayerAction* MoveFielderAction34(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove()->SetDestination(command->GetDestination());
+    if (command->mHasDirection == 1)
+        fn_8027A898(move, command->GetDirection());
+    if (command->mArrivalTime > 0.0f)
+        move->SetUnk70(command->mArrivalTime);
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 35: moves the fielder to the destination and leaves them in pose 1.
+cPlayerAction* MoveFielderAction35(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    move->SetDestination(command->GetDestination());
+    fn_8027A898(move, command->GetDirection());
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, 1);
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 36: moves the fielder to the destination and leaves them in pose 1.
+cPlayerAction* MoveFielderAction36(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    move->SetDestination(command->GetDestination());
+    fn_8027A898(move, command->GetDirection());
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, 1);
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 37: moves the fielder to the destination with fixed setup values.
+cPlayerAction* MoveFielderAction37(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    cMoveGoal* move = first->StartMove();
+    move->SetDestination(command->GetDestination());
+    fn_8027A898(move, command->GetDirection());
+    first->SetUnk38(2);
+    first->SetUnk34(2);
+    first->SetUnk40(10);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 39: a controlled fielder goes for the ball, by a point for setup value 6 and by a
+// direction for the others.
+cPlayerAction* PickUpBallAction39(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    COORD3 position = fielder->mPosition;
+    if (command->mUnk18 == 6) {
+        cUserPickupBallGoal* pickup = action->StartPickup()->SetRunSpeedScale(command->mRunSpeed);
+        pickup->StoreDestination(command->GetDestination());
+    } else {
+        COORD3 direction = Subtract(command->GetDestination(), position);
+        action->StartPickup()->SetHeading(direction)->SetRunSpeedScale(command->mRunSpeed);
+    }
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 40: moves the fielder to a spot and records the base it belongs to.
+cPlayerAction* MoveToBaseAction40(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    fielder->cPlayerPart58C::mInt30 = command->mBase;
+    first->StartMove()->SetDestination(command->GetDestination());
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(6);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 41: catches the ball at the catch point. A faster fielder gets a different setup value.
+cPlayerAction* CatchBallAction41(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    cCatchGoal* catchGoal =
+        fn_8027DD54(action->StartCatch(), command->mTime)->SetDestination(command->GetCatchPoint());
+    if (command->mHasDirection)
+        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+    if (command->mRunSpeed > 0.5f)
+        action->SetUnk38(4);
+    else
+        action->SetUnk38(3);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(action->mOwner, gNoCoords));
+    return first;
+}
+
+// Command 42: a controlled fielder goes for the ball. The pickup flag is passed on only while
+// nobody holds the ball.
+cPlayerAction* PickUpBallAction42(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+{
+    cBallActor* ball = scene->mBall;
+    COORD3 position = fielder->mPosition;
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    cUserPickupBallGoal* pickup = action->StartPickup();
+    pickup->SetHeading(Subtract(command->GetDestination(), position));
+    pickup->SetRunSpeedScale(command->mRunSpeed);
+    if (!ball->mAttachedPlayer)
+        pickup->SetFlag23(command->mUnk84);
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    return first;
+}
+
+// Command 43: plays catch animation 14, at the catch point when there is a catch time.
+cPlayerAction* CatchBallAction43(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    cCatchGoal* catchGoal = action->StartCatch()->SelectAnimation(14);
+    if (command->mTime > 0.0f)
+        fn_8027DD54(catchGoal, command->mTime)->SetDestination(command->GetCatchPoint());
+    if (command->mHasDirection == 1)
+        fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(action->mOwner, gNoCoords));
+    return first;
+}
+
+// Command 44: runs the fielder to a base in the command's move mode.
+cPlayerAction* RunToBaseAction44(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    fielder->cPlayerPart58C::mInt30 = command->mBase;
+    cMoveGoal* move = action->StartMove();
+    move->SetBase(command->mBase);
+    move->SetMode2();
+    move->SetUnk38(command->mUnk0C);
+    move->SetUnk34(command->mUnk08);
+    move->SetUnk40(6);
+    if (command->mHasDirection == 1)
+        fn_8027A898(move, command->GetDirection());
+    if (command->mMoveMode == 22)
+        move->SetMode22();
+    else if (command->mMoveMode == 23)
+        move->SetMode23();
+
+    action = action->mNext;
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
+    if (command->mHasDirection == 1)
+        fn_8027A898(goal, command->GetDirection());
+    action->SetUnk38(command->mUnk0C);
+    action->SetUnk34(command->mUnk08);
+    action->SetUnk40(command->mUnk18);
+    return first;
+}
+
+// Command 45: a controlled fielder goes for the ball in the command's pickup mode.
+cPlayerAction* PickUpBallAction45(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* first = fielder->TakePooledActions(2);
+    COORD3 position = fielder->mPosition;
+    COORD3 destination = command->GetDestination();
+    float runSpeed = command->mRunSpeed;
+    COORD3 direction = Subtract(destination, position);
+    first->StartPickup()
+        ->SetHeading(direction)
+        ->SetRunSpeedScale(runSpeed)
+        ->SetUnk60(command->mPickupMode);
+    first->SetUnk38(command->mUnk0C);
+    first->SetUnk34(command->mUnk08);
+    first->SetUnk40(command->mUnk18);
+
+    cPlayerAction* action = first->mNext;
+    cActionGoalUnk2* goal = action->StartStand();
+    fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
+    return first;
+}
+
+// Command 47: starts animation goal 16, then stands.
+cPlayerAction* StartGoal16Action(cScene*, cPlayer* fielder, cFielderCommand* command)
+{
+    cPlayerAction* action;
+    cPlayerAction* first = action = fielder->TakePooledActions(2);
+    cActionGoal16* goal = action->StartGoal16();
+    if (command->mUnkA8 == 1)
+        goal->SetUnk48(8);
+    else
+        goal->SetUnk48(9);
+
+    action = action->mNext;
+    action->StartStand();
+    return first;
+}
+
+// Builds the actions for one command code.
+typedef cPlayerAction* (*FielderActionCreator)(cScene* scene, cPlayer* fielder,
+                                               cFielderCommand* command);
+
+// The creators by command code.
+static FielderActionCreator sFielderActionCreators[] = {
+    NoFielderAction,      // 0
+    NoFielderAction,      // 1
+    PlaceFielderAction,   // 2
+    HoldFielderAction,    // 3
+    TurnFielderAction,    // 4
+    RunFielderAction,     // 5
+    MoveFielderAction,    // 6
+    MoveFielderAction7,   // 7
+    MoveFielderAction8,   // 8
+    MoveFielderAction9,   // 9
+    ReturnToRubberAction, // 10
+    CoverBaseAction,      // 11
+    FaceBallAction12,     // 12
+    FaceBallAction13,     // 13
+    CatchBallAction14,    // 14
+    CatchBallAction15,    // 15
+    CatchBallAction,      // 16
+    CatchBallAction,      // 17
+    NoFielderAction,      // 18
+    NoFielderAction,      // 19
+    CatchBallAction20,    // 20
+    CatchBallAction21,    // 21
+    MoveFielderAction22,  // 22
+    CatchBallAction23,    // 23
+    PoseFielderAction,    // 24
+    ThrowToPlayerAction,  // 25
+    ThrowToPointAction,   // 26
+    PlayAtBaseAction,     // 27
+    ThrowAnimationAction, // 28
+    MoveAndCatchAction,   // 29
+    MeetPlayerAction,     // 30
+    FollowPlayerAction,   // 31
+    RunToBaseAction32,    // 32
+    AwaitBallAction,      // 33
+    MoveFielderAction34,  // 34
+    MoveFielderAction35,  // 35
+    MoveFielderAction36,  // 36
+    MoveFielderAction37,  // 37
+    RunFielderAction,     // 38
+    PickUpBallAction39,   // 39
+    MoveToBaseAction40,   // 40
+    CatchBallAction41,    // 41
+    PickUpBallAction42,   // 42
+    CatchBallAction43,    // 43
+    RunToBaseAction44,    // 44
+    PickUpBallAction45,   // 45
+    RunFielderAction,     // 46
+    StartGoal16Action,    // 47
+};
+
+// Turns a fielder's command into animation actions, unless it already carries some.
+cPlayerAction* CreateFielderAction(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+{
+    if (command->mAction)
+        return command->mAction;
+    return sFielderActionCreators[command->mCode](scene, fielder, command);
+}
+
 cInfieldStrategyCoords::cInfieldStrategyCoords() : cTunables(0xDA07F2A0)
 {
     for (int i = 0; i < NUM_INFIELDERS; i++) {
@@ -384,7 +1548,7 @@ COORD3 cInfieldStrategyCoords::GetCoords(int position)
 {
     COORD3 coords;
     if (position == INFIELD_PITCHER) {
-        coords = kPitchersRubber;
+        coords = kMoundPosition;
     } else {
         coords = Coords[Index(position)];
         coords.y = 0.0f;
@@ -469,7 +1633,7 @@ COORD3 cInfieldOverrideCoords::GetCoords(int position)
 {
     COORD3 coords;
     if (position == INFIELD_PITCHER) {
-        coords = kPitchersRubber;
+        coords = kMoundPosition;
     } else {
         coords = Coords[Index(position)];
         coords.y = 0.0f;

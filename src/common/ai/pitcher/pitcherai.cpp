@@ -34,8 +34,6 @@ extern "C" float fn_80087ABC(SceneGameOptions* options, int selector, int side);
 extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
 // Tells the scene which three pitchers of a side are in use.
 extern "C" void fn_801A6C1C(cScene* scene, cSceneTeam* team, int side, int pitcher, int first, int second);
-// The movement request an action carries.
-extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
@@ -821,40 +819,20 @@ void cPitcherAIState::RefreshSide(int side)
     mUnk38.FinishRefresh(side);
 }
 
-// Turns a pooled action into a move to a spot and returns its goal.
-inline cMovementGoal4* StartMovementGoal(cPlayerAction* action)
-{
-    action->mKind = 4;
-    fn_8027C728(action);
-    return (cMovementGoal4*)action->mPayload;
-}
-
-// Turns a pooled action into one picked by animation key and returns its goal.
-inline cActionGoalUnk2* StartKeyedGoal(cPlayerAction* action)
-{
-    action->mKind = 2;
-    fn_8027C728(action);
-    return (cActionGoalUnk2*)action->mPayload;
-}
-
 // Builds the three linked actions that play the windup toward the plate.
 cPlayerAction* cPitcherAIState::CreateWindupActions()
 {
     COORD3 direction = GetPitchDirection();
     cPlayerAction* first = mScene->GetLineupPlayer(4, 0)->TakePooledActions(3);
-    first->mKind = 1;
-    fn_8027C728(first);
+    first->Start(1);
 
     cPlayerAction* action = first->mNext;
-    cGoalMovement& movement = *(cGoalMovement*)action->mMovement;
-    StartMovementGoal(action)->SetDestination(kMoundPosition)->SetDirection(direction);
-    fn_8027C67C(action)->mUnk38 = 1;
-    movement.mUnk38 = 1;
-    fn_8027C67C(action)->mUnk34 = 1;
-    movement.mUnk34 = 1;
+    action->StartMovement4()->SetDestination(kMoundPosition)->SetDirection(direction);
+    action->SetUnk38(1);
+    action->SetUnk34(1);
 
     action = action->mNext;
-    cActionGoalUnk2* goal = fn_80287DB8(StartKeyedGoal(action), 8);
+    cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
     fn_8027A898(goal, direction);
     return first;
 }
@@ -968,7 +946,7 @@ void cPitcherAIState::PrepareDelivery()
             fn_80299B98(pitcher, &kMoundPosition, &heading);
         }
         cPlayerAction* action = pitcher->TakePooledActions(1);
-        cActionGoalUnk2* goal = fn_80287DB8(StartKeyedGoal(action), 8);
+        cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
         fn_8027A898(goal, GetPitchDirection());
         InstallOwnedAction(action);
     }
