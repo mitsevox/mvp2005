@@ -883,9 +883,7 @@ cPlayerAction* ThrowToPointAction(cScene*, cPlayer* fielder, cFielderCommand* co
 cPlayerAction* PlayAtBaseAction(cScene*, cPlayer* fielder, cFielderCommand* command)
 {
     int returnToBase = command->GetUnk24() == 7;
-    int inPlace = 0;
-    if (command->GetUnk24() == 1 || command->GetUnk24() == 4)
-        inPlace = 1;
+    int inPlace = command->GetUnk24() == 1 || command->GetUnk24() == 4;
     int flag18 = command->GetUnk24() == 8;
 
     cPlayerAction* action;
@@ -1303,8 +1301,8 @@ cPlayerAction* CatchBallAction41(cScene*, cPlayer* fielder, cFielderCommand* com
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
-    cCatchGoal* catchGoal = fn_8027DD54(action->StartCatch(), command->mTime);
-    catchGoal = catchGoal->SetDestination(command->GetCatchPoint());
+    cCatchGoal* catchGoal =
+        fn_8027DD54(action->StartCatch(), command->mTime)->SetDestination(command->GetCatchPoint());
     if (command->mHasDirection)
         fn_8027DB38(catchGoal, command->GetDirection(), command->GetVelocity());
     if (command->mRunSpeed > 0.5f)
