@@ -1,6 +1,7 @@
 // fedemo.cpp: the demonstrations and the soak test. See fedemo.h.
 #include "common/frontend/fedemo.h"
 
+#include "common/animation/chooser.h"
 #include "common/database/databasetablemanager.h"
 #include "common/developmentswitches.h"
 #include "common/frontend/femanager.h"
@@ -10,8 +11,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Writes a line of text on the screen, at a place given in parts of the screen.
-extern "C" void fn_80303BC4(float x, float y, const char* format, ...);
 // The path of a uniform's file.
 extern "C" void fn_80086078(const cUniformChoice* choice, char* path);
 // The stadium a team plays in, and the one that is the same place at a time of the day.
@@ -148,8 +147,8 @@ bool cFEDemo::Update()
     int endHours = endMinutes / 60;
     endMinutes %= 60;
     if (lbl_8061B88C)
-        fn_80303BC4(sTimeX, sTimeY, "dmo tm: %d:%02d:%02d / %d:%02d", hours, minutes, seconds, endHours,
-                    endMinutes);
+        Unk80303BC4("dmo tm: %d:%02d:%02d / %d:%02d", sTimeX, sTimeY, hours, minutes, seconds,
+                    endHours, endMinutes);
     if (mIdleStart == -1 && mGameStart == -1)
         return false;
     if (IsIdle()) {

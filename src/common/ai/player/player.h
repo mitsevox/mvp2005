@@ -271,6 +271,9 @@ enum { HEAD_PART_HAIR };
 extern int gOverrideHead;
 extern int gOverrideHeadIndex;
 
+// The debug menu's "Everybody Break Bat Cheat Player": every player has the break-bat cheat.
+extern int lbl_80620378;
+
 // Nonzero while the game's debug features are on.
 extern int gDebugEnabled;
 
@@ -799,6 +802,20 @@ public:
     // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
+    // Whether the runner is making for a base past the one their slot stands for.
+    bool IsPastSlotBase() {
+        int base = mInt30;
+        return base > Unk8035E318();
+    }
+
+    // Makes base the one the runner goes for, unless a runner ahead has it; update passes the
+    // change on when it is a new base.
+    void SetTargetBase(int base, int update);
+
+    bool HasScored() { return mInt44 == 1; }
+    bool IsOut() { return mInt44 == 2; }
+    void SetFlag04_1(int value) { mFlag04_1 = value; }
+    void SetFlag04_3(int value) { mFlag04_3 = value; }
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
     unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
@@ -830,7 +847,6 @@ public:
 extern "C" {
 void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration,
                  int flag1, int flag2);
-void fn_80255314(cPlayerPart58C* movement, int base, int update);
 void fn_802553BC(cPlayerPart58C* movement, bool active);
 void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
 }
@@ -895,6 +911,9 @@ public:
     char mPayload[0xEC];    // 0x18 the goal; its class depends on the action kind
     cGoalMovement mMovement; // 0x104 the movement request the goal drives
     char mPad294[0xA8];     // 0x294 layout unknown
+
+    // The movement goal of a kind-10 action; 0 for any other kind.
+    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
 };
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
@@ -1487,6 +1506,12 @@ public:
     // Normalizes a heading in radians before storing it on the primary animation node.
     void Unk80244858(float angle);
     void Unk8023ECD4(int index, COORD3* point);
+    // Whether the player breaks the bat when they hit, by their own cheat or the debug menu's.
+    int HasBreakBatCheat() const {
+        if (lbl_80620378)
+            return 1;
+        return mBreakBatCheat;
+    }
     // The hand the player throws with: 0 right, 1 left. Catchers always throw right-handed.
     int GetThrowHand() { return mSlot == 1 ? 0 : mAppearance.mThrows; }
 
