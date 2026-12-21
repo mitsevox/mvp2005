@@ -24,6 +24,7 @@ public:
     bool NextController(int& controller);
     void ClearCameraRequest();
     void NextCamera();
+    int IsActive() const { return mActive; }
 
 private:
     void SetActive(int active);

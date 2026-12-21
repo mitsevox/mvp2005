@@ -7,13 +7,35 @@
 
 class cPresentationCamera;
 
-// The prefix read by the script presentation commands. In progress.
+class cPresentationView;
+class cScriptPlayback;
+
+extern "C" float fn_80323848(cPresentationView* view);
+
+// One of the views the scene is drawn in: the main one, a replay, an inset. In progress: only the
+// members the scripts use are declared.
 class cPresentationView {
 public:
+    // The moment of the play this view shows, in seconds. A view that is not replaying takes it
+    // from the view it is linked to.
+    float GetTime()
+    {
+        if (mReplaying || !mLinkedView)
+            return mTime;
+        return fn_80323848(mLinkedView);
+    }
+    void SetTime(float time) { mTime = time; }
+    void SetTimeStep(float timeStep) { mTimeStep = timeStep; }
+
     char mPad00[4];                // Unknown word before visibility.
     int mVisible;                 // 0x04 view visibility
     char mPad08[0x34];             // Unknown fields between visibility and camera.
     cPresentationCamera* mCamera; // 0x3C camera for this view
+    cScriptPlayback* mPlayback;   // 0x40 plays the scripts shown on this view
+    int mReplaying;               // 0x44 shows the recorded play instead of the live one
+    cPresentationView* mLinkedView; // 0x48 view whose time this one follows
+    float mTime;                  // 0x4C moment of the play that is shown
+    float mTimeStep;              // 0x50 seconds the view moves on in one frame
 };
 
 // A transition between two cameras. Its retail table is at 0x8065E8F0.
