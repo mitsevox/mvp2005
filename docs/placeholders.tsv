@@ -102,8 +102,6 @@ declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
 declared	cPlayer::Slot3	src/common/ai/player/player.h
-symbol	Unk8014E310__Fi	0x8014E310
-symbol	Unk8014E388__Fi	0x8014E388
 symbol	Slot8__7cScript	0x801519A4
 symbol	Slot8__13cBlendCameras	0x80151FA0
 symbol	Slot8__11cDebugPrint	0x801523A4

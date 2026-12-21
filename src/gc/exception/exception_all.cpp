@@ -1,203 +1,22 @@
+// exception_all.cpp: the platform folder as EA built it, one translation unit that includes each of
+// its source files in turn: the start-up and game loop, colours, base positions, the link map
+// reader and the crash handler. The name is ours. Of EA's files only ddtrap.cpp is known.
+#include "common/ai/player/player.h"
 #include "common/animation/animactor.h"
 #include "common/animation/animclientpool.h"
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
-#include "gc/exception/exceptionreport.h"
+#include "gc/exception/basepositions.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/mapfile.h"
-#include "realcore/realfile/syncfile.h"
+#include "realcore/realmath.h"
 #include "realcore/realmem.h"
 #include "unk/platformruntime.h"
 #include <dolphin/os/OSThread.h>
 #include <string.h>
 
-extern const char lbl_805C5A64[];
-extern const char lbl_805C5A90[];
-extern const char lbl_805C5A98[];
-extern const char lbl_805C5ABC[];
-extern const char lbl_805C5E58[];
-extern HANDLE_def* lbl_8068B6FC;
-extern int lbl_8068B700;
-extern int lbl_8068B704;
-extern "C" unsigned int fn_8014DDAC(const COORD4* rgba);
-
-// Converts four floating-point RGBA channels to a palette color.
-extern "C" unsigned int PackFloatRgb5a3Color(const COORD4* rgba)
-{
-    unsigned int color = fn_8014DDAC(rgba);
-    return PackRgb5a3Color(color >> 24, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
-}
-
-// Uses RGB555 above the alpha cutoff and A3RGB4 for the remaining colors.
-extern "C" unsigned int PackRgb5a3Color(unsigned int red, unsigned int green, unsigned int blue,
-                                      unsigned int alpha)
-{
-    unsigned int packed;
-    if (alpha > 223) {
-        packed = 0x8000 | ((blue >> 3) | (((red & 0xF8) << 7) | ((green & 0xF8) << 2)));
-    } else {
-        packed = ((blue >> 4) | ((green & 0xF0) | ((red & 0xF0) << 4))) | ((alpha & 0xE0) << 7);
-    }
-    return packed;
-}
-
-// Clears the recorded resource name or copies a supplied name into the fixed field.
-void cExceptionHandler::SetResourceName(const char* name)
-{
-    mResourceName[0] = 0;
-    if (name != 0) {
-        strncpy(mResourceName, name, sizeof(mResourceName));
-    }
-}
-
-// Updates the diagnostic name for the first texture binding.
-void cExceptionHandler::SetFirstTextureName(const char* name)
-{
-    mFirstTextureName[0] = 0;
-    if (name != 0) {
-        strncpy(mFirstTextureName, name, sizeof(mFirstTextureName));
-    }
-}
-
-// Updates the diagnostic name for the second texture binding.
-void cExceptionHandler::SetSecondTextureName(const char* name)
-{
-    mSecondTextureName[0] = 0;
-    if (name != 0) {
-        strncpy(mSecondTextureName, name, sizeof(mSecondTextureName));
-    }
-}
-
-// Tests an address against the low-bit mask for a power-of-two alignment.
-bool cExceptionHandler::IsAligned(const void* address, unsigned int alignment)
-{
-    return (reinterpret_cast<unsigned long>(address) & (alignment - 1)) == 0;
-}
-
-// Starts a synchronous diagnostic log at the beginning of the named file.
-void OpenDiagnosticLog(const char* filename)
-{
-    lbl_8068B700 = 1;
-    lbl_8068B704 = 0;
-    if (!FILESYS_opensync(filename, 6, 100, &lbl_8068B6FC)) {
-        lbl_8068B700 = 0;
-    }
-}
-
-// Appends text to the log or disables writes when called with a null string.
-void WriteDiagnosticLog(const char* text)
-{
-    if (lbl_8068B700 != 0) {
-        if (text == 0) {
-            lbl_8068B700 = 0;
-        } else {
-            HANDLE_def* file = lbl_8068B6FC;
-            int offset = lbl_8068B704;
-            int length = strlen(text);
-            lbl_8068B704 += FILESYS_writesync(file, offset, const_cast<char*>(text), length, 100);
-        }
-    }
-}
-
-// Closes the active log and clears its write gate on a failed close.
-void CloseDiagnosticLog()
-{
-    if (lbl_8068B700 != 0) {
-        if (!FILESYS_closesync(lbl_8068B6FC, 100)) {
-            lbl_8068B700 = 0;
-        }
-    }
-}
-
-// Marks the address and text fields empty in each diagnostic record.
-void cExceptionHandler::ClearRecords()
-{
-    for (int index = 0; index < 8; ++index) {
-        mRecords[index].mText[0] = 0;
-        mRecords[index].mAddress[0] = 0;
-        mRecords[index].mHasText = 0;
-    }
-}
-
-// Saves a return address in the first empty record, skipping the sentinel.
-void cExceptionHandler::RememberAddress(const char* address)
-{
-    if (strcmp(address, lbl_805C5E58) == 0) {
-        return;
-    }
-    for (int index = 0; index < 8; ++index) {
-        if (mRecords[index].mAddress[0] == 0) {
-            strncpy(mRecords[index].mAddress, address, sizeof(mRecords[index].mAddress));
-            mRecords[index].mAddress[8] = 0;
-            break;
-        }
-    }
-}
-
-// Converts a digit from a lowercase hexadecimal address.
-int cExceptionHandler::DecodeHexDigit(char digit)
-{
-    int value = digit - '0';
-    int result = digit - 'a' + 10;
-    if ((unsigned char)value <= 9) {
-        result = value;
-    }
-    return result;
-}
-
-// Adds a pair of hexadecimal digits and updates the carry for the next column.
-char cExceptionHandler::AddHexDigit(char lhs, char rhs, int* carry)
-{
-    int sum = DecodeHexDigit(lhs) + DecodeHexDigit(rhs) + *carry;
-    *carry = sum / 16;
-    sum -= *carry * 16;
-    char encoded;
-    if (sum <= 9) {
-        encoded = sum + '0';
-    } else {
-        encoded = sum + 'a' - 10;
-    }
-    return encoded;
-}
-
-// Adds two eight-digit addresses and terminates the eight-digit result.
-void cExceptionHandler::AddHexAddresses(const char* lhs, const char* rhs, char* sum)
-{
-    int carry = 0;
-    for (int index = 7; index >= 0; --index) {
-        sum[index] = AddHexDigit(lhs[index], rhs[index], &carry);
-    }
-    sum[8] = 0;
-}
-
-// Checks for more than 24 leading spaces within the first 256 bytes of a diagnostic line.
-bool cExceptionHandler::HasLongIndent(const char* line)
-{
-    int count = 0;
-    for (int index = 0; index < 256; ++index) {
-        if (line[index] != ' ') {
-            break;
-        }
-        ++count;
-    }
-    return count > 24;
-}
-
-// Returns the first unresolved address strictly between the endpoints.
-int cExceptionHandler::FindAddressInRange(const char* first, const char* last)
-{
-    bool found = false;
-    for (int index = 0; index < 8; ++index) {
-        if (mRecords[index].mHasText == 0 && mRecords[index].mAddress[0] != 0) {
-            int lower = strcmp(first, mRecords[index].mAddress);
-            found = true;
-            if (lower < 0 && strcmp(last, mRecords[index].mAddress) > 0) {
-                return index;
-            }
-        }
-    }
-    return found ? -1 : -2;
-}
+#define CLAMP(value, low, high) ((value) > (high) ? (high) : ((value) < (low) ? (low) : (value)))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // Stores an incoming client in the first available slot.
 void cAnimClientPool::Add(cAnimClient* client)
@@ -286,17 +105,290 @@ void cRandomGenerator::SetSeed(unsigned int seed)
     mSeedWords[5] = seed;
 }
 
+// A number from 0 to range - 1, or 0 for an empty range. The six state words are added up with
+// carries and the last one counts the calls. The caller's file and line are not used here.
+unsigned int cRandomGenerator::Random(unsigned int range, const char* file, int line)
+{
+    unsigned int carry = 0;
+    unsigned int sum = mSeedWords[5] + mSeedWords[4];
+    if (sum < mSeedWords[5] || sum < mSeedWords[4])
+        carry = 1;
+    mSeedWords[4] = sum;
+    sum = sum + mSeedWords[3] + carry;
+    carry = sum < mSeedWords[3];
+    mSeedWords[3] = sum;
+    sum = sum + mSeedWords[2] + carry;
+    carry = sum < mSeedWords[2];
+    mSeedWords[2] = sum;
+    sum = sum + mSeedWords[1] + carry;
+    carry = sum < mSeedWords[1];
+    mSeedWords[1] = sum;
+    sum = sum + mSeedWords[0] + carry;
+    mSeedWords[0] = sum;
+    if (++mSeedWords[5] == 0) {
+        if (++mSeedWords[4] == 0) {
+            if (++mSeedWords[3] == 0) {
+                if (++mSeedWords[2] == 0) {
+                    if (++mSeedWords[1] == 0)
+                        sum = ++mSeedWords[0];
+                }
+            }
+        }
+    }
+    if (range)
+        mLastResult = sum % range;
+    else
+        mLastResult = 0;
+    return mLastResult;
+}
 
-extern const float lbl_805C58AC;
-extern const float lbl_805C58B0;
+inline COORD4 operator*(const COORD4& v, float s)
+{
+    COORD4 r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    r.w = v.w * s;
+    return r;
+}
+
+inline COORD4 operator/(const COORD4& v, float s)
+{
+    COORD4 r;
+    float inverse = 1.0f / s;
+    r.x = v.x * inverse;
+    r.y = v.y * inverse;
+    r.z = v.z * inverse;
+    r.w = v.w * inverse;
+    return r;
+}
+
+// Limits a colour channel to what fits in a byte.
+inline float ClampChannel(const float& value)
+{
+    return CLAMP(value, 0.0f, 255.0f);
+}
+
+// Four colour bytes in one word, in the order the packing function gives them.
+union PackedColor {
+    unsigned int word;
+    struct {
+        unsigned int red : 8;
+        unsigned int green : 8;
+        unsigned int blue : 8;
+        unsigned int alpha : 8;
+    } channel;
+};
 
 // Initializes the color to opaque black.
 cFloatColor::cFloatColor()
 {
-    mRed = lbl_805C58AC;
-    mGreen = lbl_805C58AC;
-    mBlue = lbl_805C58AC;
-    mAlpha = lbl_805C58B0;
+    mColor.x = 0.0f;
+    mColor.y = 0.0f;
+    mColor.z = 0.0f;
+    mColor.w = 1.0f;
+}
+
+// A colour from channels that run from 0 to maximum, clamped to that range.
+cFloatColor::cFloatColor(float red, float green, float blue, float alpha, float maximum)
+{
+    float scale = 1.0f / maximum;
+    mColor.x = scale * CLAMP(red, 0.0f, maximum);
+    mColor.y = scale * CLAMP(green, 0.0f, maximum);
+    mColor.z = scale * CLAMP(blue, 0.0f, maximum);
+    mColor.w = scale * CLAMP(alpha, 0.0f, maximum);
+}
+
+// The same from a four-part vector, without the clamp.
+cFloatColor::cFloatColor(const COORD4& color, float maximum)
+{
+    mColor = color / maximum;
+}
+
+// A colour from byte channels, 0 to 255.
+cFloatColor::cFloatColor(int red, int green, int blue, int alpha)
+{
+    const float scale = 1.0f / 255.0f;
+    mColor.x = red > 255 ? 1.0f : MAX(0.0f, (float)red) * scale;
+    mColor.y = green > 255 ? 1.0f : MAX(0.0f, (float)green) * scale;
+    mColor.z = blue > 255 ? 1.0f : MAX(0.0f, (float)blue) * scale;
+    mColor.w = alpha > 255 ? 1.0f : MAX(0.0f, (float)alpha) * scale;
+}
+
+// Converts the colour to a palette entry.
+unsigned int cFloatColor::PackRgb5a3() const
+{
+    unsigned int color = PackRgba();
+    return PackRgb5a3Color(color >> 24, (color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
+}
+
+// Uses RGB555 above the alpha cutoff and A3RGB4 for the remaining colors.
+extern "C" unsigned int PackRgb5a3Color(unsigned int red, unsigned int green, unsigned int blue,
+                                      unsigned int alpha)
+{
+    unsigned int packed;
+    if (alpha > 223) {
+        packed = 0x8000 | ((blue >> 3) | (((red & 0xF8) << 7) | ((green & 0xF8) << 2)));
+    } else {
+        packed = ((blue >> 4) | ((green & 0xF0) | ((red & 0xF0) << 4))) | ((alpha & 0xE0) << 7);
+    }
+    return packed;
+}
+
+// The colour as red, green, blue and alpha bytes, rounded to the nearest value.
+unsigned int cFloatColor::PackRgba() const
+{
+    COORD4 scaled = mColor * 255.0f;
+    PackedColor packed;
+    unsigned char red = (unsigned char)(ClampChannel(scaled.x) + 0.5f);
+    packed.channel.red = red;
+    unsigned char green = (unsigned char)(ClampChannel(scaled.y) + 0.5f);
+    packed.channel.green = green;
+    unsigned char blue = (unsigned char)(ClampChannel(scaled.z) + 0.5f);
+    packed.channel.blue = blue;
+    unsigned char alpha = (unsigned char)(ClampChannel(scaled.w) + 0.5f);
+    packed.channel.alpha = alpha;
+    return packed.word;
+}
+
+// Blends two colours: from at fraction 0, to at fraction 1.
+void cFloatColor::Lerp(float fraction, const cFloatColor& from, const cFloatColor& to)
+{
+    COORD4 a = from.GetColor();
+    COORD4 b = to.GetColor();
+    float remaining = 1.0f - fraction;
+    mColor.x = remaining * a.x + fraction * b.x;
+    mColor.y = remaining * a.y + fraction * b.y;
+    mColor.z = remaining * a.z + fraction * b.z;
+    mColor.w = remaining * a.w + fraction * b.w;
+}
+
+// The colour as blue, green, red and alpha bytes, rounded down.
+unsigned int cFloatColor::PackBgra() const
+{
+    const float scale = 255.0f;
+    PackedColor packed;
+    packed.channel.red = (int)(mColor.z * scale);
+    packed.channel.green = (int)(mColor.y * scale);
+    packed.channel.blue = (int)(mColor.x * scale);
+    packed.channel.alpha = (int)(mColor.w * scale);
+    return packed.word;
+}
+
+// The runner slot for a base: 10, 11 and 12 for first, second and third, 18 for home and 9, the
+// batter, for no base.
+int BaseToRunnerSlot(int base)
+{
+    int slot = 9;
+    switch (base) {
+    case -1:
+        break;
+    case 0:
+        slot = 10;
+        break;
+    case 1:
+        slot = 11;
+        break;
+    case 2:
+        slot = 12;
+        break;
+    case 3:
+        slot = 18;
+        break;
+    }
+    return slot;
+}
+
+// The base a runner slot stands for: 0 to 3 for slots 10 to 13, and -1 for the batter or any
+// other slot.
+int RunnerSlotToBase(int slot)
+{
+    switch (slot) {
+    case 9:
+        return -1;
+    case 10:
+        return 0;
+    case 11:
+        return 1;
+    case 12:
+        return 2;
+    case 13:
+        return 3;
+    }
+    return -1;
+}
+
+// The base after this one. Home is the last.
+int NextBase(int base)
+{
+    int next = base + 1;
+    return next > 3 ? 3 : next;
+}
+
+// First, second, third and home, in inches with home plate near the origin.
+static const COORD3 kBasePositions[4] = {
+    {7.5f, 0.0f, 1072.5f},
+    {1080.0f, 0.0f, 1080.0f},
+    {1072.5f, 0.0f, 7.5f},
+    {7.5f, 0.0f, 7.5f},
+};
+
+// Where a base is on the field. Anything that is not a base gives home plate.
+COORD3 GetBasePosition(int base)
+{
+    if ((unsigned int)base < 4)
+        return kBasePositions[base];
+    return kBasePositions[3];
+}
+
+// The field position for a position code from the player database: the codes above the nine
+// fielders and the designated hitter stand for a reserve pitcher, outfielder and infielder.
+int DatabasePositionToFieldPosition(int code)
+{
+    if (code <= 9)
+        return code;
+    if (code == 10)
+        return 0;
+    return code == 11 ? 7 : 2;
+}
+
+inline COORD3 operator-(const COORD3& a, const COORD3& b)
+{
+    COORD3 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
+    r.z = a.z - b.z;
+    return r;
+}
+
+// Squared length on the ground, without the height.
+inline float HorizontalLengthSquared(COORD3 v)
+{
+    return v.x * v.x + v.z * v.z;
+}
+
+// Squared distance on the ground from a player to a base.
+float DistanceSquaredToBase(cPlayer* runner, int base)
+{
+    return HorizontalLengthSquared(GetBasePosition(base) - runner->GetPosition());
+}
+
+// The base nearest a point on the field, and its squared distance if the caller wants it.
+int FindNearestBase(COORD3 position, float* distanceSquared)
+{
+    int nearest = -1;
+    float distance;
+    float best = 144000000.0f;
+    for (int base = 0; base < 4; ++base) {
+        distance = HorizontalLengthSquared(position - GetBasePosition(base));
+        if (distance < best) {
+            best = distance;
+            nearest = base;
+        }
+    }
+    if (distanceSquared)
+        *distanceSquared = best;
+    return nearest;
 }
 
 // An empty reader has no DVD handle to close.
@@ -369,20 +461,20 @@ void cGCFileReader::SkipTo(const char* marker) {
     char line[0x2000] = "";
     do {
         if (ReadLine(line, sizeof(line)) != true || strlen(line) > sizeof(line) - 1) {
-            fn_8000C674(0, 26, lbl_805C5A64);
+            fn_8000C674(0, 26, "*buf overrun in cGCFileReader::SkipTo()*");
         }
     } while (strcmp(line, marker) != 0);
 }
 
 // Positions a new map reader at the initial linker table marker.
 cMapFile::cMapFile() {
-    Open(lbl_805C5A90);
-    SkipTo(lbl_805C5A98);
+    Open("mvp.map");
+    SkipTo("00000000 00000000     1 .comment");
 }
 
 // Restarts the map scan at the beginning of the disc file.
 void cMapFile::Reopen() {
-    Open(lbl_805C5A90);
+    Open("mvp.map");
 }
 
 // Extracts the hexadecimal start and size fields and the following symbol text.
@@ -393,7 +485,7 @@ bool cMapFile::GetLine(char* address, char* hexSize, char* name) {
     bool atEnd = !ReadLine(mLine, sizeof(mLine));
     int length = strlen(mLine);
     if (length >= (int)sizeof(mLine)) {
-        fn_8000C674(0, 26, lbl_805C5ABC);
+        fn_8000C674(0, 26, "** buf overrun in cMapFile::GetLine() **");
     }
     if (length > 0) {
         strncpy(address, mLine, 9);
@@ -409,3 +501,5 @@ bool cMapFile::GetLine(char* address, char* hexSize, char* name) {
     }
     return !atEnd;
 }
+
+#include "gc/exception/ddtrap.cpp"

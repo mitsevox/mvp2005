@@ -667,7 +667,7 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
             zone = 0;
         int stick = Unk8026D184(player->mScene->GetControllerSlot(4), 0);
         if (wall == 1) {
-            float angle = HeadingTo(player->mPosition, Unk8014E388(1));
+            float angle = HeadingTo(player->mPosition, GetBasePosition(1));
             float turn = ((cPlayerNode618*)player->mNodes618[0])->GetHeading() +
                          AngleBetween(angle, ((cPlayerNode618*)player->mNodes618[0])->GetHeading());
             player->Unk80244858(turn);

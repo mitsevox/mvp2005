@@ -747,7 +747,7 @@ bool cBatterAIUnkE0::IsRunnerAdvancingBase(cPlayer* runner)
     int base = movement.mTargetBase;
     if (movement.mInt34 != -1)
         base = movement.mInt34;
-    return base > Unk8014E310(runner->mSlot);
+    return base > RunnerSlotToBase(runner->mSlot);
 }
 
 // Clears the batter's running flag when the two movement states allow it.

@@ -282,7 +282,7 @@ int cPlayerPart58C::GetNextBase(bool fromSlot)
 
 inline int cPlayerPart58C::Unk8035E318()
 {
-    return Unk8014E310(mPlayer->mSlot);
+    return RunnerSlotToBase(mPlayer->mSlot);
 }
 
 // Tests the home-base animation while both of the batter-runner's base indices are home.
