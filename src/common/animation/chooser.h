@@ -26,6 +26,10 @@ private:
     unsigned int mSeedWords[6];
 };
 
+inline float cScene::RandomFloat(float top, const char* file, int line) {
+    return mRandom->Random(1000000, file, line) * top * 0.000001f;
+}
+
 class cAnimClip;
 
 // An animation a weight list names: a cAnimation or cSubContainer record, found by name.

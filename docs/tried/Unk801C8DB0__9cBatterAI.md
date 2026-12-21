@@ -12,3 +12,5 @@ batterai.cpp lines 4227 and 4229.
 The branch form keeps the literal values and both call lines, the comparison and the
 arithmetic. It allocates the saved receiver and integer-conversion constant to the
 opposite registers.
+
+Exact (100% objdiff) with the branch form with both draws through `cScene::RandomFloat`.
