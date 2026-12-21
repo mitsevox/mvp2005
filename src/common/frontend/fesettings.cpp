@@ -1,0 +1,240 @@
+// fesettings.cpp: the settings the front end's screens share, the list of teams and the questions
+// about which kind of game is on.
+#include "common/frontend/fesettings.h"
+
+#include "common/database/databaseindex.h"
+#include "common/database/databasetablemanager.h"
+#include "common/database/gamesettings.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/festamps.h"
+#include "gamelib/gamelib.h"
+
+// The database's team codes: the majors, their two leagues, the minors, legends and heroes.
+static const char* sTeamNames[] = {
+    "Ana", "Ari", "Atl", "Bal", "Bos", "ChC", "CWS", "Cin", "Cle", "Col", "Det", "Fla", "Hou", "KC",
+    "LA", "Mil", "Min", "NYM", "NYY", "Oak", "Phi", "Pit", "SD", "SF", "Sea", "StL", "TB", "Tex",
+    "Tor", "Was", "AL", "NL", "Alb", "Buf", "Cha", "CS", "Cls", "Dur", "Fre", "Ind", "Iow", "LV",
+    "Lou", "Mem", "Nsh", "NO", "Nor", "Okl", "Oma", "Ott", "Paw", "Por", "Ric", "Roc", "RR", "Sac",
+    "SL", "SWB", "Syr", "Tac", "Tol", "Tuc", "Akr", "Alt", "Ark", "Bng", "Bir", "Bow", "Car", "Cht",
+    "CC", "Eri", "Fri", "Har", "Hun", "Jax", "Mid", "Mss", "Mob", "Mnt", "NB", "NH", "Now", "PSD",
+    "Rea", "SA", "Spr", "Ten", "Tre", "Tul", "WT", "Wic", "Bak", "BC", "Clr", "Day", "Dun", "FM",
+    "Frd", "HD", "IE", "Jup", "Kin", "LE", "Lak", "Lan", "Lyn", "Mod", "MB", "PB", "Pot", "RC",
+    "Sal", "SJ", "Sar", "SLM", "Sto", "TmY", "VB", "Vis", "Wil", "WS", "Leg", "Hro"
+};
+enum { FE_NUM_TEAMS = sizeof(sTeamNames) / sizeof(sTeamNames[0]) };
+
+// Each team's key and number in the database.
+static unsigned int sTeamKeys[FE_NUM_TEAMS] = { 0 };
+static int sTeamIDs[FE_NUM_TEAMS] = { 0 };
+
+static cFESettings* sSettings = 0;
+
+cFESettings::cFESettings() : mUnk680(0.75f), mUnk684(0)
+{
+    Reset();
+}
+
+void cFESettings::LookUpTeams()
+{
+    for (int team = 0; team < FE_NUM_TEAMS; ++team) {
+        sTeamKeys[team] = HashTableKey(sTeamNames[team]);
+        sTeamIDs[team] = lbl_8061930C->ReadLookupIntByKey(2, sTeamKeys[team]);
+    }
+}
+
+unsigned int cFESettings::GetTeamKey(int team)
+{
+    return HashTableKey(sTeamNames[team]);
+}
+
+int cFESettings::GetTeamID(int team)
+{
+    return sTeamIDs[team];
+}
+
+void cFESettings::Reset()
+{
+    mStamp = 0;
+    mStampFlags = 0;
+    mUnk674 = 0;
+    mUnk678 = -1;
+    mTeamKey = GetDefaultHomeTeamKey();
+    LookUpTeams();
+}
+
+int cFESettings::FindTeam(unsigned int key)
+{
+    for (int team = 0; team < FE_NUM_TEAMS; ++team) {
+        if (sTeamKeys[team] == key)
+            return team;
+    }
+    return 0;
+}
+
+cFESettings* cFESettings::Get()
+{
+    if (!sSettings)
+        sSettings = new (0) cFESettings;
+    return sSettings;
+}
+
+bool cFESettings::IsPlayNow()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_PLAYNOW;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_PLAYNOW;
+    return result;
+}
+
+bool cFESettings::IsExhibition()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_PLAYNOW;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_EXHIBITION;
+    return result;
+}
+
+bool cFESettings::IsDynasty()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_DYNASTYMODE;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE;
+    return result;
+}
+
+bool cFESettings::IsOwner()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_OWNERMODE;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_OWNERMODE;
+    return result;
+}
+
+// Both modes that run a team over many seasons.
+bool cFESettings::IsFranchise()
+{
+    bool franchise = false;
+    if (cFEManager::Get()->IsInGame()) {
+        if (lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_DYNASTYMODE
+            || lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_OWNERMODE)
+            franchise = true;
+    } else {
+        if (fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE || fn_8007FDF8(lbl_8061930C) == GAMEMODE_OWNERMODE)
+            franchise = true;
+    }
+    return franchise;
+}
+
+bool cFESettings::IsTournament()
+{
+    bool tournament = false;
+    if (cFEManager::Get()->IsInGame()) {
+        int mode = lbl_806192E0->mCurrent->mSettings->mGameMode;
+        if (mode >= GAMEMODE_TOURNAMENT_1)
+            tournament = mode <= GAMEMODE_TOURNAMENT_8;
+    } else {
+        if (fn_8007FDF8(lbl_8061930C) >= GAMEMODE_TOURNAMENT_1)
+            tournament = fn_8007FDF8(lbl_8061930C) <= GAMEMODE_TOURNAMENT_8;
+    }
+    return tournament;
+}
+
+bool cFESettings::IsScenario()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_SCENARIOMODE;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_SCENARIOMODE;
+    return result;
+}
+
+bool cFESettings::IsHomeRunDerby()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_HRDERBY;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_HRDERBY;
+    return result;
+}
+
+bool cFESettings::IsPitcherShowdown()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_PITCHERSHOWDOWN;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_PITCHERSHOWDOWN;
+    return result;
+}
+
+// The practice games choose themselves with the stamp.
+bool cFESettings::IsMiniGame()
+{
+    bool timed = IsTimedMiniGame();
+    bool miniGame = false;
+    if (timed || GetStamp() == FE_STAMP_MINIGAME_PITCHING_UNTIMED)
+        miniGame = true;
+    return miniGame;
+}
+
+bool cFESettings::IsBatterPitcherDuel()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_BATTERPITCHERDUEL;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_BATTERPITCHERDUEL;
+    return result;
+}
+
+bool cFESettings::IsManagerMode()
+{
+    bool result;
+    if (cFEManager::Get()->IsInGame())
+        result = lbl_806192E0->mCurrent->mSettings->GetGameMode() == GAMEMODE_MANAGERMODE;
+    else
+        result = fn_8007FDF8(lbl_8061930C) == GAMEMODE_MANAGERMODE;
+    return result;
+}
+
+bool cFESettings::IsNetworkGame()
+{
+    return fn_8007FDF8(lbl_8061930C) == GAMEMODE_NETWORKGAME;
+}
+
+unsigned int cFESettings::GetDefaultTeamKey()
+{
+    return GetDefaultHomeTeamKey();
+}
+
+unsigned int cFESettings::GetUserTeamKey()
+{
+    int row = lbl_8061930C->GetSelectedStoredRow();
+    unsigned int key;
+    if (row == -1)
+        key = GetDefaultTeamKey();
+    else
+        key = lbl_8061930C->GetRowWord(row, 0);
+    return key;
+}
+
+// The 2004 World Series: Boston at St. Louis.
+unsigned int cFESettings::GetDefaultAwayTeamKey()
+{
+    return HashTableKey("Bos");
+}
+
+unsigned int cFESettings::GetDefaultHomeTeamKey()
+{
+    return HashTableKey("StL");
+}

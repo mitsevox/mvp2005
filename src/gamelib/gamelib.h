@@ -26,6 +26,11 @@ unsigned int HashString(const char* str, int len);
 // sep or the end, *str and *len move past that text, and *str then steps over sep (*len does not).
 void SplitToken(const char** str, int* len, char sep, const char** token, int* tokenLen);
 
+// Copies the text up to a separator (or the end of size bytes) into output, at most capacity bytes
+// with the terminator, and tells how many characters were copied.
+extern "C" void fn_80378B68(const char* text, unsigned int size, char* output, int capacity,
+                            const char* separator, unsigned int separatorLength, unsigned int* copied);
+
 // Advances the cursor to a separator found within the supplied span.
 void FindTokenSeparator(const char** str, unsigned int len, char sep);
 
