@@ -3,7 +3,7 @@
 // The asserts' __LINE__ values are EA's, set with #line. Built inside geomlib_all.cpp (geomlib is
 // one unit). Its place there (the map's edges are open): from the constructor at 0x802E4B98,
 // after geomlib.cpp's loader, to Prepare at 0x802E60C4 (vtable slot 1), before GeomObb's
-// destructor. Not yet exact: CopyFrom, SetScaled, Set and Transform (docs/tried/).
+// destructor. Not yet exact: Set and Transform (docs/tried/).
 #include "common/geomlib/geommesh.h"
 
 // Builds a mesh with no data yet, at the identity matrix.
@@ -31,9 +31,9 @@ void GeomMesh::Release() {
 // Makes this mesh a copy of src at scale, built from the same data.
 void GeomMesh::CopyFrom(const GeomMesh* src, const COORD4* scale) {
     CopyProperties(src);
-    GeomVec4 s(src->mScale.x * scale->x, src->mScale.y * scale->y, src->mScale.z * scale->z,
-               src->mScale.w * scale->w);
-    Set(src->mData, true, &s);
+    Set(src->mData, true,
+        &GeomVec4(src->mScale.x * scale->x, src->mScale.y * scale->y, src->mScale.z * scale->z,
+                  src->mScale.w * scale->w));
 }
 
 // Sets the mesh to src (a mesh) at scale, as CopyFrom does.
@@ -41,9 +41,9 @@ void GeomMesh::SetScaled(const Geom* src, const COORD4* scale) {
 #line 92 "/mvp2004/source/common/geomlib/geommesh.cpp"
     GEOM_ASSERT(src->mType == GEOM_MESH);
     const GeomMesh* mesh = (const GeomMesh*)src;
-    GeomVec4 s(mesh->mScale.x * scale->x, mesh->mScale.y * scale->y, mesh->mScale.z * scale->z,
-               mesh->mScale.w * scale->w);
-    Set(mesh->mData, true, &s);
+    Set(mesh->mData, true,
+        &GeomVec4(mesh->mScale.x * scale->x, mesh->mScale.y * scale->y, mesh->mScale.z * scale->z,
+                  mesh->mScale.w * scale->w));
 }
 
 // Returns a new mesh from the same data at scale.
@@ -66,6 +66,7 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         MATRIX3 inverse;
         COORD4 point;
         COORD4 normal;
+        int i;
         AllocArrays(data->mNumPlanes, data->mNumPoints);
         if (mData != 0) {
             mData->mRefCount--;
@@ -73,30 +74,21 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         }
         mData = data;
         data->mRefCount++;
-        int pointIndex = mNumPoints;
-        const GeomVec4* sourcePoint = mData->mPoints;
-        if (pointIndex > 0)
-            sourcePoint += pointIndex;
-        while (pointIndex > 0) {
-            --pointIndex;
-            v4copy(&mPoints[pointIndex], v4mul(*--sourcePoint, mScale));
-        }
-        COORD3* rows = (COORD3*)inverse.m33;
-        v3copy(&rows[0], GeomVec3(1.0f / mScale.x, 0.0f, 0.0f));
-        v3copy(&rows[1], GeomVec3(0.0f, 1.0f / mScale.y, 0.0f));
-        v3copy(&rows[2], GeomVec3(0.0f, 0.0f, 1.0f / mScale.z));
-        int planeIndex = mNumPlanes;
-        const GeomPlane* sourcePlane = mData->mPlanes;
-        if (planeIndex > 0)
-            sourcePlane += planeIndex;
-        while (planeIndex > 0) {
-            --planeIndex;
-            const GeomPlane& plane = *--sourcePlane;
+        const GeomVec4* points = mData->mPoints;
+        for (i = mNumPoints - 1; i >= 0; i--)
+            v4copy(&mPoints[i], GeomVec4(points[i].x * mScale.x, points[i].y * mScale.y,
+                                         points[i].z * mScale.z, points[i].w * mScale.w));
+        v3copy(&m3row(inverse, 0), GeomVec3(1.0f / mScale.x, 0.0f, 0.0f));
+        v3copy(&m3row(inverse, 1), GeomVec3(0.0f, 1.0f / mScale.y, 0.0f));
+        v3copy(&m3row(inverse, 2), GeomVec3(0.0f, 0.0f, 1.0f / mScale.z));
+        const GeomPlane* planes = mData->mPlanes;
+        for (i = mNumPlanes - 1; i >= 0; i--) {
+            const GeomPlane& plane = planes[i];
             v4copy(&point, GeomVec4(plane.a * -plane.d * mScale.x, plane.b * -plane.d * mScale.y,
                                     plane.c * -plane.d * mScale.z, 1.0f));
             v4copy(&normal, GeomVec4(v3mult(plane, inverse), 0.0f));
             v4normalize(&normal);
-            mPlanes[planeIndex] = PlaneThrough(normal, point);
+            mPlanes[i] = PlaneThrough(normal, point);
         }
     } else {
         FreeArrays();
@@ -109,15 +101,16 @@ void GeomMesh::Set(GeomMeshData* data, bool canTransform, const COORD4* scale) {
         mNumPlanes = mData->mNumPlanes;
         mPrepared = 1;
     }
-    if (mPoints != 0) {
-        v4copy(&mLocalBounds.mMin, mPoints[0]);
-        v4copy(&mLocalBounds.mMax, mPoints[0]);
+    const GeomVec4* points = mPoints;
+    if (points != 0) {
+        v4copy(&LocalBounds().mMin, points[0]);
+        v4copy(&LocalBounds().mMax, points[0]);
         for (int i = mNumPoints - 1; i > 0; i--)
-            mLocalBounds.EnclosePoint(mPoints[i]);
+            LocalBounds().EnclosePoint(points[i]);
     } else {
         GeomVec4 origin(0.0f, 0.0f, 0.0f, 1.0f);
-        v4copy(&mLocalBounds.mMax, origin);
-        v4copy(&mLocalBounds.mMin, mLocalBounds.mMax);
+        v4copy(&LocalBounds().mMax, origin);
+        v4copy(&LocalBounds().mMin, LocalBounds().mMax);
     }
     mMatrix = gIdentityMatrix;
     mInverse = gIdentityMatrix;
