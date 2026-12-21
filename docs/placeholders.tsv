@@ -79,6 +79,7 @@ declared	cAnimClient::ClientSlot5	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot6	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot7	src/common/animation/animactor.h
 declared	cAnimation::AnimationSlot26	src/gamelib/animlib/animgraph.h
+declared	cBatterAIUnk8::SetUnk24	src/common/ai/batter/batterai.h
 declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
@@ -130,8 +131,6 @@ symbol	Speech_Unk4006__Fi	0x8001B7F4
 symbol	Speech_Unk4007__Fii	0x8001B848
 symbol	Speech_Unk4008__Fi	0x8001B8A4
 symbol	Speech_UnkA002__Fi	0x8001B8F8
-symbol	Unk8014E310__Fi	0x8014E310
-symbol	Unk8014E388__Fi	0x8014E388
 symbol	Slot8__7cScript	0x801519A4
 symbol	Slot8__13cBlendCameras	0x80151FA0
 symbol	Slot8__11cDebugPrint	0x801523A4
@@ -218,8 +217,8 @@ symbol	Unk801C36AC__9cBatterAI	0x801C36AC
 symbol	Unk801C3E28__9cBatterAI	0x801C3E28
 symbol	Unk801C3E68__9cBatterAI	0x801C3E68
 symbol	Unk801C4F98__9cBatterAI	0x801C4F98
-symbol	Unk801C5C70__9cBatterAIPC6COORD3T1	0x801C5C70
-symbol	Unk801C5D20__9cBatterAIPC6COORD3T1	0x801C5D20
+symbol	Unk801C5C70__9cBatterAIRC6COORD3T1	0x801C5C70
+symbol	Unk801C5D20__9cBatterAIRC6COORD3T1	0x801C5D20
 symbol	Unk801C66E8__9cBatterAIf	0x801C66E8
 symbol	Unk801C6A34__9cBatterAIf	0x801C6A34
 symbol	Unk801C6BB0__9cBatterAIf	0x801C6BB0

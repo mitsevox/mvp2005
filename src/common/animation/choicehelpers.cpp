@@ -17,10 +17,10 @@ int IsNearerPreviousBase(int base, const COORD3* point) {
     case 1:
         return point->x < point->z;
     case 0:
-        position = Unk8014E388(0);
+        position = GetBasePosition(0);
         return point->x < position.z - point->z;
     case 2:
-        position = Unk8014E388(2);
+        position = GetBasePosition(2);
         return position.x - point->x < point->z;
     }
     return 1;
@@ -47,7 +47,7 @@ int FindBaseWithRunner(cPlayer* player, cPlayer* runner, int* base, int* previou
 bool IsClearOfBase(int base, const COORD3* point, int previousSide, COORD3* corner) {
     bool clear = true;
     const float offset = 15.0f;
-    COORD3 position = Unk8014E388(base);
+    COORD3 position = GetBasePosition(base);
     switch (base) {
     case 3:
         if (corner)

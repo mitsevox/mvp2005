@@ -26,6 +26,10 @@ private:
     unsigned int mSeedWords[6];
 };
 
+inline float cScene::RandomFloat(float top, const char* file, int line) {
+    return mRandom->Random(1000000, file, line) * top * 0.000001f;
+}
+
 class cAnimation;
 class cSubContainer;
 
@@ -211,8 +215,8 @@ bool IsClearOfBase(int base, const COORD3* point, int previousSide, COORD3* corn
 // The eighth of a circle a controller's stick points to, 0 to 7.
 int GetRightStickOctant(int slot, int relative);
 int GetLeftStickOctant(int slot, int relative);
-// Unknown game code outside the gameplay objects (0x8014E388, unsplit): a point for an index.
-COORD3 Unk8014E388(int index);
+// Where a base is on the field: 0 to 2 for first to third, anything else for home plate.
+COORD3 GetBasePosition(int base);
 // Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
 void Unk80303CA0(const char* text, float, float, float, ...);
 
