@@ -56,7 +56,7 @@ void cBallActor::SetUnk4B4(int value)
 // Checks the four rating codes singled out by the ball's pitcher adjustment.
 bool cBallActor::HasPitcherRatingKind()
 {
-    int code = mScene->GetPlayer(0)->cPlayerRatings::Get(0);
+    int code = mScene->GetPlayer(kSlotPitcher)->cPlayerRatings::Get(0);
     return code == 2140 || code == 2122 || code == 2125 || code == 2133;
 }
 
