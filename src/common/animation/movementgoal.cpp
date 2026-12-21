@@ -8,8 +8,6 @@ extern "C" bool fn_80381E9C(cPlayerNode618*, unsigned int, bool, unsigned int);
 
 extern "C" void fn_8027AC90(cMovementRequest*, cChooseTarget*, int, int*, COORD3*);
 
-extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
-
 extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request);
 extern "C" void fn_8027AFA8(cMovementRequest* request, cScene* scene, cPlayer* player, int type);
 extern "C" bool fn_8028F610(cGoalMovement* request, cPlayer* player);
