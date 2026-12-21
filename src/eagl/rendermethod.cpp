@@ -119,7 +119,7 @@ void RenderMethod::StuffData(const void* data, unsigned int numbytes) {
 void RenderMethod::StopDataStuffing() {
     EAGL_DEPRECATED("RenderMethod::StopDataStuffing", "4.09.00",
                     "RenderContextExtension::StopDataStuffing");
-    RenderContextExtension::EndDataStuffing();
+    RenderContextExtension::StopDataStuffing();
 }
 
 // Gives GX an attribute's array and keeps it, so IncrementArrays can step it on.

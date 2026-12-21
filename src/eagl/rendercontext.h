@@ -131,9 +131,9 @@ public:
     static unsigned int GetVolatileBufferHighWaterMark();
     static void ResetVolatileBufferHighWaterMark();
     static GCBuffer* GetCurrentVolatileBuffer();
-    static void StartDataStuffing(void* buffer, unsigned int size);
+    static void StartDataStuffing(void* dest, unsigned int numbytes);
     static void StuffData(const void* data, unsigned int size);
-    static void EndDataStuffing();
+    static void StopDataStuffing();
     void GetFrameBuffer(void*& buffer, GXRenderModeObj*& renderMode) const;
     void SetFifoSize(unsigned int size);
     void SetRenderMode(GXRenderModeObj* mode, unsigned short overscanY);
