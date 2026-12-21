@@ -13,8 +13,8 @@ class cFEScreenAnim;
 // The name of a screen, as the front end keeps it: 15 characters and the end of the string.
 class cFEScreenName {
 public:
-    cFEScreenName() { mText[0] = 0; }
-    cFEScreenName(const char* text) { strcpy(mText, text); }
+    cFEScreenName();                 // empty (0x8035682C)
+    cFEScreenName(const char* text); // 0x803567FC
     cFEScreenName& operator=(const char* text) {
         strncpy(mText, text, sizeof(mText) - 1);
         mText[sizeof(mText) - 1] = 0;

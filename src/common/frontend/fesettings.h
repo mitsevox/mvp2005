@@ -1,0 +1,246 @@
+// fesettings.h: what the front end's screens hand to each other: which version of a shared screen
+// to open, and the teams, players and days picked so far. The path and every name here are ours
+// (evidence.tsv).
+#ifndef FESETTINGS_H
+#define FESETTINGS_H
+
+#include "common/database/databaserows.h"
+#include "common/database/picklist.h"
+#include "common/frontend/festamps.h"
+
+// A day of the calendar.
+struct cFEDate {
+    cFEDate() : mMonth(0), mDay(0), mYear(0) {}
+
+    unsigned char mMonth;
+    unsigned char mDay;
+    unsigned short mYear;
+};
+
+// The choices made in the menus, read by the next screen. In progress: members are named as the
+// screens that use them are matched.
+class cFEScreenData {
+public:
+    cFEScreenData();
+
+    // Puts every choice back to nothing picked.
+    void SetToDefaults();
+
+    void ResetUnk000();
+    void SetUnk000(int a, int b, int c);
+    void GetUnk000(int* a, int* b, int* c);
+
+    void ResetUnk014();
+    void SetUnk014(int a, int b, int c);
+    void GetUnk014(int* a, int* b, int* c);
+
+    void SetUnk600(int value);
+    // The payload value that mUnk600 stands for in the user's own row.
+    int GetUnk600Payload();
+
+    void ResetUnk010();
+
+    // Two values that are remembered together: a zero first value is kept only for the same second
+    // one.
+    void SetUnk064(int value, int key);
+
+    void SetUnk074(int value);
+    int GetUnk074();
+    void SetUnk07C(int a, int b);
+    void GetUnk07C(int* a, int* b);
+    void SetUnk084(int a, int b);
+    void GetUnk084(int* a, int* b);
+    void ResetUnk020();
+
+    // The trade or transaction being put together.
+    void SetLinkRow(const DatabaseLinkRow* row);
+    DatabaseLinkRow* GetLinkRow();
+
+    // A list of up to 25 values; the rest of it is cleared.
+    void SetUnk59C(const int* values, int count);
+
+    // Remembers the season's current day as the day to show.
+    void SetDayToCurrent();
+    int GetDay() const;
+    void SetUnk644ToCurrent();
+    int GetUnk644() const;
+
+    int mUnk000;
+    int mUnk004;
+    int mUnk008;
+    cFEDate mDate;                // 0x00C
+    int mUnk010;
+    int mUnk014;
+    int mUnk018;
+    int mUnk01C;
+    int mUnk020;
+    int mUnk024;
+    int mUnk028;
+    int mUnk02C;
+    int mUnk030;
+    int mUnk034;
+    int mUnk038;
+    DatabaseCompactRow mCompactRow; // 0x03C
+    int mUnk054;
+    int mUnk058;
+    int mUnk05C;
+    int mUnk060;
+    int mUnk064;
+    int mUnk068;
+    int mUnk06C;
+    int mUnk070;
+    int mUnk074;
+    int mUnk078;
+    int mUnk07C;
+    int mUnk080;
+    int mUnk084;
+    int mUnk088;
+    DatabaseLinkRow mLinkRow;     // 0x08C
+    int mUnk0B8;
+    int mUnk0BC;
+    cPickListOf<int, 250> mPickList; // 0x0C0
+    int mUnk4C0;
+    int mUnk4C4;
+    int mUnk4C8;
+    int mUnk4CC;
+    int mUnk4D0;
+    int mUnk4D4;
+    int mUnk4D8;
+    int mUnk4DC;
+    int mUnk4E0;
+    int mUnk4E4;
+    int mUnk4E8;
+    int mUnk4EC;
+    int mUnk4F0;
+    int mUnk4F4;
+    int mUnk4F8;
+    int mUnk4FC;
+    int mUnk500;
+    int mUnk504;
+    int mUnk508;
+    int mUnk50C;
+    int mUnk510;
+    int mUnk514;
+    int mUnk518;
+    int mUnk51C;
+    int mUnk520;
+    int mUnk524;
+    int mUnk528;
+    int mUnk52C;
+    int mUnk530;
+    int mUnk534;
+    int mUnk538;
+    int mUnk53C;
+    int mUnk540;
+    int mUnk544;
+    int mUnk548;
+    int mUnk54C;
+    int mUnk550;
+    int mUnk554;
+    int mUnk558;
+    int mUnk55C;
+    int mUnk560;
+    int mUnk564;
+    int mUnk568;
+    char mPad56C[8];              // not set by the code matched so far
+    int mUnk574;
+    int mUnk578;
+    int mUnk57C;
+    int mUnk580;
+    int mUnk584;
+    int mUnk588;
+    int mUnk58C;
+    int mUnk590;
+    int mUnk594;
+    int mUnk598Count;             // 0x598
+    int mUnk59C[25];
+    int mUnk600;
+    int mUnk604;
+    int mUnk608;
+    int mUnk60C;
+    int mUnk610;
+    int mUnk614;
+    int mUnk618;
+    int mUnk61C;
+    int mUnk620;
+    int mUnk624;
+    int mUnk628;
+    int mUnk62C;
+    int mUnk630;
+    int mUnk634;
+    int mUnk638;
+    int mUnk63C;
+    int mDay;                     // 0x640 day of the season to show
+    int mUnk644;
+    int mUnk648;
+    int mUnk64C;
+    int mUnk650;
+    int mUnk654;
+    int mUnk658;
+    int mUnk65C;
+    int mUnk660;
+    int mUnk664;
+    int mUnk668;
+};
+
+// The front end's one block of shared settings, and what it knows about the game that is on.
+class cFESettings {
+public:
+    cFESettings();
+    virtual ~cFESettings() {}
+
+    // The one block, created on first use.
+    static cFESettings* Get();
+    void Reset();
+
+    int GetStamp() const { return mStamp; }
+
+    // The teams of the majors and minors, the two leagues and the two special teams, in the order
+    // of the team list.
+    void LookUpTeams();
+    static unsigned int GetTeamKey(int team);
+    static int GetTeamID(int team);
+    // The place in the team list of a team's key; 0 when it is not there.
+    static int FindTeam(unsigned int key);
+
+    // What kind of game the front end is showing: the game being played once one is on, otherwise
+    // the one the menus set up.
+    bool IsPlayNow();
+    bool IsExhibition();
+    bool IsDynasty();
+    bool IsOwner();
+    bool IsFranchise();
+    bool IsTournament();
+    bool IsScenario();
+    bool IsHomeRunDerby();
+    bool IsPitcherShowdown();
+    bool IsTimedMiniGame()
+    {
+        bool timed = false;
+        if (GetStamp() == FE_STAMP_MINIGAME_BATTING || GetStamp() == FE_STAMP_MINIGAME_PITCHING)
+            timed = true;
+        return timed;
+    }
+    bool IsMiniGame();
+    bool IsBatterPitcherDuel();
+    bool IsManagerMode();
+    bool IsNetworkGame();
+
+    static unsigned int GetDefaultTeamKey();
+    // The team the user plays with.
+    static unsigned int GetUserTeamKey();
+    static unsigned int GetDefaultAwayTeamKey();
+    static unsigned int GetDefaultHomeTeamKey();
+
+    int mStamp;           // 0x0 version of the next screen (cFESetStamp's choices)
+    int mStampFlags;      // 0x4 how the next screen behaves (cFEStampFlags' choices)
+    cFEScreenData mData;  // 0x8
+    int mUnk674;
+    int mUnk678;
+    unsigned int mTeamKey; // 0x67C
+    float mUnk680;
+    int mUnk684;
+    char mPad688[0x18];
+};
+
+#endif
