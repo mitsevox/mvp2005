@@ -101,133 +101,18 @@ void cRunnerAI::Update() {
     mPrivate->StartPlay();
 }
 
+// Ends the active play for each occupied baserunning slot, from third back to the batter.
+void cRunnerAI::RemoveRunnersFromPlay() {
+    for (int slot = 12; slot >= 9; --slot) {
+        cPlayer* runner = GetScene()->GetPlayer(slot);
+        if (runner)
+            RemoveRunnerFromPlay(runner, 0);
+    }
+}
+
 // Removes every runner's current lead and assignment.
 void cRunnerAI::ClearAssignments() {
     mPrivate->mRunAssignments.Clear();
-}
-
-// Selects the leading runner by field slot, with the live batter-runner as the last choice.
-cPlayer* cRunnerAI::GetLeadingRunnerBySlot() {
-    cPlayer* runner = GetScene()->GetPlayer(12);
-    if (runner)
-        return runner;
-    runner = GetScene()->GetPlayer(11);
-    if (runner)
-        return runner;
-    runner = GetScene()->GetPlayer(10);
-    if (runner)
-        return runner;
-    runner = GetScene()->GetCurrentBatter();
-    if (runner && runner->mSlot == 9)
-        return runner;
-    return 0;
-}
-
-// Whether the controlled runner has a pending cache entry during a live pitch or play.
-bool cRunnerAI::HasLivePlayCacheFlag(cPlayer* runner) {
-    if (GetScene()->GetControllerSlot(3) != -1) {
-        int phase = mPrivate->mPhase;
-        bool live = false;
-        if (phase == RUNPHASE_BALLINPLAY || phase == RUNPHASE_WINDUP ||
-            phase == RUNPHASE_PITCHINAIR || phase == RUNPHASE_PICKOFF)
-            live = true;
-        if (live) {
-            cPlayerPart58C& movement = *runner;
-            if (movement.CanTrackBase()) {
-                if (mPrivate->mBaseCache.GetUnk10(runner->mSlot) != 0)
-                    return true;
-            }
-        }
-    }
-    return false;
-}
-
-// Whether the controlled runner is eligible and has a recorded base.
-bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
-    if (GetScene()->GetControllerSlot(3) != -1) {
-        cPlayerPart58C& movement = *runner;
-        if (movement.CanTrackBase()) {
-            if (mPrivate->mBaseCache.GetBase(runner) != -1)
-                return true;
-        }
-    }
-    return false;
-}
-
-// Whether any runner can track a base before the third out.
-bool cRunnerAI::HasRunnerTrackingBase() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
-        return false;
-    bool found = false;
-    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
-         runner = GetRunnerBehind(runner, 0)) {
-        cPlayerPart58C& movement = *runner;
-        if (movement.CanTrackBase()) {
-            found = true;
-            break;
-        }
-    }
-    return found;
-}
-
-// Whether a runner is available for a new base command in this half-inning.
-bool cRunnerAI::HasRunnerAvailableForBaseCommand() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
-        return false;
-    bool found = false;
-    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
-         runner = GetRunnerBehind(runner, 0)) {
-        cPlayerPart58C& movement = *runner;
-        if (movement.Unk80254B60()) {
-            found = true;
-            break;
-        }
-    }
-    return found;
-}
-
-// Whether any runner meets the movement eligibility check before the third out.
-bool cRunnerAI::HasRunnerEligibleForBasePlay() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
-        return false;
-    bool found = false;
-    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
-         runner = GetRunnerBehind(runner, 0)) {
-        cPlayerPart58C& movement = *runner;
-        if (movement.Unk80254984()) {
-            found = true;
-            break;
-        }
-    }
-    return found;
-}
-
-// Allows the boosted run speed when the fielding estimate threatens the batter at first base.
-bool cRunnerAI::ShouldBoostBatterRunner() {
-    bool boosted = false;
-    if (mManager->mFielderAI->AllowsRunnerFieldingCheck()) {
-        cPlayer* batter = GetScene()->GetCurrentBatter();
-        if (batter && batter->mTargetBase == -1) {
-            cBallActor* ball = GetScene()->mBall;
-            if (ball && ball->mUnk38C == 1 && !ball->Unk8018B648()) {
-                cPlayer* fielder = mPrivate->GetSelectedFielder(0, 0);
-                if (fielder && fielder->IsOutfieldSlot()) {
-                    float runnerTime = EstimateRunnerTime(9, 0);
-                    float fieldingTime = mPrivate->GetFieldingEstimate(0);
-                    if (runnerTime + lbl_8061E4D4 > fieldingTime) {
-                        boosted = true;
-                        Unk80303CA0("Runner Boosted!", 8.0f, 0.4f, 0.05f);
-                    }
-                }
-            }
-        }
-    }
-    return boosted;
-}
-
-// The runner currently selected for baserunning control.
-cPlayer* cRunnerAI::GetSelectedRunner() {
-    return mPrivate->GetSelectedRunner();
 }
 
 // Queues the way off the field for a runner whose play is over: to their team's dugout, then
@@ -256,6 +141,24 @@ void cRunnerAI::ReleaseRunnerControl(cPlayer* runner) {
                 state->mSelectedRunner = GetLeadingRunnerBySlot();
         }
     }
+}
+
+// Checks the outstanding base command of a runner whose two movement bases agree.
+bool cRunnerAI::HasBaseCommand(cPlayer* runner) {
+    bool queued = false;
+    if (runner) {
+        const cPlayerPart58C& movement = *runner;
+        if (movement.mTargetBase == movement.mInt30) {
+            cRunnerCommand* command = mPrivate->mCommands.Get(runner->mSlot);
+            if (command && command->mUnk0 != 3) {
+                if (command->mUnk20 == 2)
+                    queued = true;
+                else if (command->mUnk20 == 3)
+                    queued = true;
+            }
+        }
+    }
+    return queued;
 }
 
 // Carries a runner forced out near second through the bag, then off the field.
@@ -303,6 +206,19 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         ReleaseRunnerControl(runner);
     }
     return 1;
+}
+
+// Checks whether the runner from first qualifies for the out handling near second.
+bool cRunnerAI::IsFirstRunnerNearSecondForOut(cPlayer* runner, int reason) {
+    bool eligible = false;
+    if (runner->mSlot == 10) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.mTargetBase == 0 && movement.mInt30 == 1 &&
+            !(DistanceSquaredToBase(runner, 1) >= 291600.0f) && mPrivate->mOuts != 2) {
+            eligible = reason == 4;
+        }
+    }
+    return eligible;
 }
 
 // Takes a runner out of the play: past the base first when the play carries them there, then to
@@ -378,6 +294,23 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
     ReleaseRunnerControl(runner);
 }
 
+// Selects the leading runner by field slot, with the live batter-runner as the last choice.
+cPlayer* cRunnerAI::GetLeadingRunnerBySlot() {
+    cPlayer* runner = GetScene()->GetPlayer(12);
+    if (runner)
+        return runner;
+    runner = GetScene()->GetPlayer(11);
+    if (runner)
+        return runner;
+    runner = GetScene()->GetPlayer(10);
+    if (runner)
+        return runner;
+    runner = GetScene()->GetCurrentBatter();
+    if (runner && runner->mSlot == 9)
+        return runner;
+    return 0;
+}
+
 // Finds the runner behind this one, falling back to lower occupied slots when allowed.
 cPlayer* cRunnerAI::GetRunnerBehind(cPlayer* runner, int adjacentOnly) {
     int slot = runner->mSlot;
@@ -400,6 +333,42 @@ cPlayer* cRunnerAI::GetRunnerBehind(cPlayer* runner, int adjacentOnly) {
     if (behind && behind->mSlot == 9 && !behind->cPlayerPart58C::Unk80254984())
         behind = 0;
     return behind;
+}
+
+// Whether the controlled runner has a pending cache entry during a live pitch or play.
+bool cRunnerAI::HasLivePlayCacheFlag(cPlayer* runner) {
+    if (GetScene()->GetControllerSlot(3) != -1) {
+        int phase = mPrivate->mPhase;
+        bool live = false;
+        if (phase == RUNPHASE_BALLINPLAY || phase == RUNPHASE_WINDUP ||
+            phase == RUNPHASE_PITCHINAIR || phase == RUNPHASE_PICKOFF)
+            live = true;
+        if (live) {
+            cPlayerPart58C& movement = *runner;
+            if (movement.CanTrackBase()) {
+                if (mPrivate->mBaseCache.GetUnk10(runner->mSlot) != 0)
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Whether the controlled runner is eligible and has a recorded base.
+bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
+    if (GetScene()->GetControllerSlot(3) != -1) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.CanTrackBase()) {
+            if (mPrivate->mBaseCache.GetBase(runner) != -1)
+                return true;
+        }
+    }
+    return false;
+}
+
+// The runner currently selected for baserunning control.
+cPlayer* cRunnerAI::GetSelectedRunner() {
+    return mPrivate->GetSelectedRunner();
 }
 
 // Gets the next runner in play order, with a field-slot fallback when tracking gives no runner.
@@ -437,6 +406,28 @@ cPlayer* cRunnerAI::FindRunnerForMovementBase(int base) {
     return 0;
 }
 
+// Reconciles the occupied bases when the umpire updates the out state.
+void cRunnerAI::SetRunOutState(int state) {
+    for (int slot = 10; slot <= 12; ++slot) {
+        cPlayer* runner = GetScene()->GetPlayer(slot);
+        int base = RunnerSlotToBase(slot);
+        if (runner) {
+            cPlayerPart58C& movement = *runner;
+            int running = movement.mFlag04_2;
+            if (!running) {
+                if (movement.mInt3C == base) {
+                    fn_8025480C(&movement, -1);
+                } else {
+                    fn_8025480C(&movement, base);
+                    if (movement.mInt44 == 1)
+                        movement.mInt44 = running;
+                }
+            }
+        }
+    }
+    mUnk8 = state;
+}
+
 // Rolls the steal delays as the pitcher starts the windup.
 void cRunnerAI::StartWindup() {
     mPrivate->mRunAssignments.mPickoffs = 0;
@@ -447,6 +438,11 @@ void cRunnerAI::StartWindup() {
 // The pitcher has released the ball.
 void cRunnerAI::StartPitchInAir(const COORD3&) {
     mPrivate->SetPhase(RUNPHASE_PITCHINAIR);
+}
+
+// Reinitializes the runner at its current base after a runner event.
+void cRunnerAI::ResetRunnerOnBase(cPlayer* runner) {
+    mPrivate->ResetRunnerOnBase(runner, true);
 }
 
 // Settles the runners' phase once the pitch is over: live when a runner went or the batter is
@@ -468,11 +464,6 @@ void cRunnerAI::OnEvent8017B5F4(int event) {
     } else {
         mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
     }
-}
-
-// Reinitializes the runner at its current base after a runner event.
-void cRunnerAI::ResetRunnerOnBase(cPlayer* runner) {
-    mPrivate->ResetRunnerOnBase(runner, true);
 }
 
 // Adds the batter when scene rules allow it and keeps play live for a steal already underway.
@@ -516,6 +507,12 @@ void cRunnerAI::EndPlay(int code) {
     }
     mPrivate->SetFoulOrEndPlayPhase(code);
     mPrivate->mSteals.Reset();
+}
+
+// Enters live play and includes the batter in the runners being tracked.
+void cRunnerAI::StartBatterRunning() {
+    mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
+    mPrivate->AddCurrentBatter();
 }
 
 // Sends the batter to first on a dropped third strike, when first is open or two are out.
@@ -562,12 +559,6 @@ void cRunnerAI::OnBallPutInPlay() {
     }
 }
 
-// Enters live play and includes the batter in the runners being tracked.
-void cRunnerAI::StartBatterRunning() {
-    mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
-    mPrivate->AddCurrentBatter();
-}
-
 // Clears the assignment word that also goes to zero when the windup starts.
 void cRunnerAI::ClearWindupAssignment() {
     mPrivate->mRunAssignments.mPickoffs = 0;
@@ -579,6 +570,11 @@ void cRunnerAI::Restart() {
     mPrivate->Restart();
     mPrivate->SetPhase(RUNPHASE_STARTPLAY);
     mPrivate->mLeadTuning.SetDefaults();
+}
+
+// Reinitializes the players who are occupying the bases.
+void cRunnerAI::ResetRunnersOnBase() {
+    mPrivate->ResetRunnersOnBase();
 }
 
 // Readies every runner for the next pitch.
@@ -601,11 +597,6 @@ void cRunnerAI::StartOfPlay() {
     }
     mPrivate->Restart();
     mUnk8 = 0;
-}
-
-// Reinitializes the players who are occupying the bases.
-void cRunnerAI::ResetRunnersOnBase() {
-    mPrivate->ResetRunnersOnBase();
 }
 
 // Bounds the runner's base lookup to the target or the next base after it.
@@ -738,6 +729,54 @@ void cRunnerAI::OnPickoffThrow(const cPickoffThrowEvent* event) {
     }
 }
 
+// Whether any runner can track a base before the third out.
+bool cRunnerAI::HasRunnerTrackingBase() {
+    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+        return false;
+    bool found = false;
+    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
+         runner = GetRunnerBehind(runner, 0)) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.CanTrackBase()) {
+            found = true;
+            break;
+        }
+    }
+    return found;
+}
+
+// Whether a runner is available for a new base command in this half-inning.
+bool cRunnerAI::HasRunnerAvailableForBaseCommand() {
+    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+        return false;
+    bool found = false;
+    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
+         runner = GetRunnerBehind(runner, 0)) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.Unk80254B60()) {
+            found = true;
+            break;
+        }
+    }
+    return found;
+}
+
+// Whether any runner meets the movement eligibility check before the third out.
+bool cRunnerAI::HasRunnerEligibleForBasePlay() {
+    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+        return false;
+    bool found = false;
+    for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
+         runner = GetRunnerBehind(runner, 0)) {
+        cPlayerPart58C& movement = *runner;
+        if (movement.Unk80254984()) {
+            found = true;
+            break;
+        }
+    }
+    return found;
+}
+
 // Whether the pitch was interrupted by a pickoff.
 bool cRunnerAI::IsPickoff(cPlayer*) {
     return mPrivate->mPhase == RUNPHASE_PICKOFF;
@@ -754,6 +793,17 @@ void cRunnerAI::Unk80258E64() {}
 // Keeps the player supplied by the fielder for this stage of play.
 void cRunnerAI::SetReferencePlayer(cPlayer* player) {
     mUnk18 = player;
+}
+
+// Changes the runner phase when the ball goes into play.
+void cRunnerAI::StartBallInPlay() {
+    mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
+}
+
+// Forgets the fielder's reference player and its companion word.
+void cRunnerAI::ClearReferencePlayer() {
+    mUnk14 = 0;
+    mUnk18 = 0;
 }
 
 // Turns a CPU runner around in a rundown: the nearest runner between bases, once the fielder with
@@ -799,17 +849,6 @@ void cRunnerAI::TurnRundownRunner() {
     }
 }
 
-// Changes the runner phase when the ball goes into play.
-void cRunnerAI::StartBallInPlay() {
-    mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
-}
-
-// Forgets the fielder's reference player and its companion word.
-void cRunnerAI::ClearReferencePlayer() {
-    mUnk14 = 0;
-    mUnk18 = 0;
-}
-
 // Checks the first-base runner against the fielding estimate before requesting the runner's out movement.
 void cRunnerAI::CheckFirstRunnerForOut() {
     cPlayer* runner = GetScene()->mPlayers[10];
@@ -829,12 +868,6 @@ void cRunnerAI::CheckFirstRunnerForOut() {
 
 // The movement notification has no runner-side work.
 void cRunnerAI::Unk802591CC(const void*) {}
-
-// Ends the play unless it is already at the end of a pitch.
-void cRunnerAI::EndPlay() {
-    if (mPrivate->mPhase != RUNPHASE_ENDPITCH)
-        mPrivate->SetPhase(RUNPHASE_ENDPLAY);
-}
 
 // Finishes the occupied bases and rolls injuries after the umpire ends the play.
 void cRunnerAI::FinishPlay() {
@@ -856,6 +889,12 @@ void cRunnerAI::FinishPlay() {
     mPrivate->Roll();
 }
 
+// Ends the play unless it is already at the end of a pitch.
+void cRunnerAI::EndPlay() {
+    if (mPrivate->mPhase != RUNPHASE_ENDPITCH)
+        mPrivate->SetPhase(RUNPHASE_ENDPLAY);
+}
+
 // Finishes steals and clears the runners and their rolled delays for the completed play.
 void cRunnerAI::ClearPlay() {
     mPrivate->mSteals.EndPlay();
@@ -868,27 +907,58 @@ int cRunnerAI::HasStealStarted() {
     return mPrivate->mSteals.mAnyBroke;
 }
 
+// Starts each baserunning slot with an empty movement command.
+void cRunnerCommands::Reset(cRunnerAIPrivate* owner) {
+    mOwner = owner;
+    for (int slot = 9; slot <= 12; ++slot) {
+        Get(slot)->Clear(0, __FILE__, __LINE__);
+    }
+}
+
+// Completes the runner's lead and requests a fielding reset for nonzero styles.
+void cRunnerAI::CompleteLead(cPlayer* runner, int style) {
+    mPrivate->CompleteLeadCommand(runner, style);
+    if (style != 0)
+        mManager->mFielderAI->ResetInactiveFieldingState();
+}
+
 // The current phase of the baserunning play.
 int cRunnerAI::GetPhase() {
     return mPrivate->mPhase;
 }
 
+// Allows the boosted run speed when the fielding estimate threatens the batter at first base.
+bool cRunnerAI::ShouldBoostBatterRunner() {
+    bool boosted = false;
+    if (mManager->mFielderAI->AllowsRunnerFieldingCheck()) {
+        cPlayer* batter = GetScene()->GetCurrentBatter();
+        if (batter && batter->mTargetBase == -1) {
+            cBallActor* ball = GetScene()->mBall;
+            if (ball && ball->mUnk38C == 1 && !ball->Unk8018B648()) {
+                cPlayer* fielder = mPrivate->GetSelectedFielder(0, 0);
+                if (fielder && fielder->IsOutfieldSlot()) {
+                    float runnerTime = EstimateRunnerTime(9, 0);
+                    float fieldingTime = mPrivate->GetFieldingEstimate(0);
+                    if (runnerTime + lbl_8061E4D4 > fieldingTime) {
+                        boosted = true;
+                        Unk80303CA0("Runner Boosted!", 8.0f, 0.4f, 0.05f);
+                    }
+                }
+            }
+        }
+    }
+    return boosted;
+}
+
+// Clears the batter-runner's move for the umpire, with a model-kind exception.
+void cRunnerAI::ClearBatterMove(cPlayer* runner, int) {
+    if (runner->mSlot == 9 && ((cPlayerNode618*)runner->mNodes618[0])->mKindId != 0x1463E9BA)
+        runner->SetMoveId(0);
+}
+
 // Queues the runner for an injury check requested by the fielding AI.
 void cRunnerAI::AddFielderPlayInjury(cPlayer* runner) {
     mPrivate->AddFielderPlay(runner);
-}
-
-// Finds the runner's base and its successor. An unset base pairs home with first.
-void cRunnerAI::GetBasePair(cPlayer* runner, int* current, int* next) {
-    *current = runner->mTargetBase;
-    if (*current == -1) {
-        *current = 3;
-        *next = 0;
-    } else {
-        *next = *current + 1;
-    }
-    if (*next > 2)
-        *next = 3;
 }
 
 // Updates the plan of a runner who has got to a base: whether they go on, and what the runners
@@ -947,6 +1017,19 @@ void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base) {
     mUnk20 = base;
 }
 
+// Finds the runner's base and its successor. An unset base pairs home with first.
+void cRunnerAI::GetBasePair(cPlayer* runner, int* current, int* next) {
+    *current = runner->mTargetBase;
+    if (*current == -1) {
+        *current = 3;
+        *next = 0;
+    } else {
+        *next = *current + 1;
+    }
+    if (*next > 2)
+        *next = 3;
+}
+
 // Reports distance from the current base anchor in nominal base-path lengths.
 bool cRunnerAI::GetBaseProgress(int slot, float* progress, int* current, int* next) {
     cPlayer* runner = mPrivate->GetPlayer(slot);
@@ -995,6 +1078,21 @@ float cRunnerAI::EstimateRunnerTime(int slot, int base) {
     return time;
 }
 
+// How many lead-off steps the runner has completed.
+int cRunnerAI::GetLeadSteps(cPlayer* runner) {
+    return mPrivate->mRunAssignments.GetLeadSteps(runner);
+}
+
+// Whether this runner has broken to steal on the current pitch.
+bool cRunnerAI::IsStealInProgress(cPlayer* runner) {
+    return mPrivate->mSteals.IsStealInProgress(runner);
+}
+
+// The runner stealing to the requested base, or 0 when none is recorded.
+cPlayer* cRunnerAI::GetRunnerStealingTo(int base) {
+    return mPrivate->mSteals.GetRunnerStealingTo(base);
+}
+
 // The runner closest to a base among those heading there. A runner fewer bases along wins over a
 // closer one.
 cPlayer* cRunnerAI::FindClosestRunnerToBase(int base) {
@@ -1025,21 +1123,6 @@ cPlayer* cRunnerAI::FindClosestRunnerToBase(int base) {
     return closest;
 }
 
-// How many lead-off steps the runner has completed.
-int cRunnerAI::GetLeadSteps(cPlayer* runner) {
-    return mPrivate->mRunAssignments.GetLeadSteps(runner);
-}
-
-// Whether this runner has broken to steal on the current pitch.
-bool cRunnerAI::IsStealInProgress(cPlayer* runner) {
-    return mPrivate->mSteals.IsStealInProgress(runner);
-}
-
-// The runner stealing to the requested base, or 0 when none is recorded.
-cPlayer* cRunnerAI::GetRunnerStealingTo(int base) {
-    return mPrivate->mSteals.GetRunnerStealingTo(base);
-}
-
 // Seconds from the current play until this runner can start moving.
 float cRunnerAI::GetRunDelay(cPlayer* runner) {
     float seconds = mPrivate->mRunAttrib.GetValue(0, runner, -1);
@@ -1054,87 +1137,4 @@ void cRunnerAI::RefreshLeadTuning() {
 // Restores a runner to the base identified by its current slot.
 void cRunnerAI::RestoreRunnerToBase(cPlayer* runner) {
     mPrivate->RestoreRunnerToBase(runner);
-}
-
-// Clears the batter-runner's move for the umpire, with a model-kind exception.
-void cRunnerAI::ClearBatterMove(cPlayer* runner, int) {
-    if (runner->mSlot == 9 && ((cPlayerNode618*)runner->mNodes618[0])->mKindId != 0x1463E9BA)
-        runner->SetMoveId(0);
-}
-
-// Completes the runner's lead and requests a fielding reset for nonzero styles.
-void cRunnerAI::CompleteLead(cPlayer* runner, int style) {
-    mPrivate->CompleteLeadCommand(runner, style);
-    if (style != 0)
-        mManager->mFielderAI->ResetInactiveFieldingState();
-}
-
-// Ends the active play for each occupied baserunning slot, from third back to the batter.
-void cRunnerAI::RemoveRunnersFromPlay() {
-    for (int slot = 12; slot >= 9; --slot) {
-        cPlayer* runner = GetScene()->GetPlayer(slot);
-        if (runner)
-            RemoveRunnerFromPlay(runner, 0);
-    }
-}
-
-// Checks the outstanding base command of a runner whose two movement bases agree.
-bool cRunnerAI::HasBaseCommand(cPlayer* runner) {
-    bool queued = false;
-    if (runner) {
-        const cPlayerPart58C& movement = *runner;
-        if (movement.mTargetBase == movement.mInt30) {
-            cRunnerCommand* command = mPrivate->mCommands.Get(runner->mSlot);
-            if (command && command->mUnk0 != 3) {
-                if (command->mUnk20 == 2)
-                    queued = true;
-                else if (command->mUnk20 == 3)
-                    queued = true;
-            }
-        }
-    }
-    return queued;
-}
-
-// Checks whether the runner from first qualifies for the out handling near second.
-bool cRunnerAI::IsFirstRunnerNearSecondForOut(cPlayer* runner, int reason) {
-    bool eligible = false;
-    if (runner->mSlot == 10) {
-        cPlayerPart58C& movement = *runner;
-        if (movement.mTargetBase == 0 && movement.mInt30 == 1 &&
-            !(DistanceSquaredToBase(runner, 1) >= 291600.0f) && mPrivate->mOuts != 2) {
-            eligible = reason == 4;
-        }
-    }
-    return eligible;
-}
-
-// Reconciles the occupied bases when the umpire updates the out state.
-void cRunnerAI::SetRunOutState(int state) {
-    for (int slot = 10; slot <= 12; ++slot) {
-        cPlayer* runner = GetScene()->GetPlayer(slot);
-        int base = RunnerSlotToBase(slot);
-        if (runner) {
-            cPlayerPart58C& movement = *runner;
-            int running = movement.mFlag04_2;
-            if (!running) {
-                if (movement.mInt3C == base) {
-                    fn_8025480C(&movement, -1);
-                } else {
-                    fn_8025480C(&movement, base);
-                    if (movement.mInt44 == 1)
-                        movement.mInt44 = running;
-                }
-            }
-        }
-    }
-    mUnk8 = state;
-}
-
-// Starts each baserunning slot with an empty movement command.
-void cRunnerCommands::Reset(cRunnerAIPrivate* owner) {
-    mOwner = owner;
-    for (int slot = 9; slot <= 12; ++slot) {
-        Get(slot)->Clear(0, __FILE__, __LINE__);
-    }
 }

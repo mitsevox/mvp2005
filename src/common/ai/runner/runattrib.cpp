@@ -64,6 +64,11 @@ int cRunAttrib::PickIndex(float roll, const float* weights, int count) {
     return 0;
 }
 
+// The runner's rolled value at index (0..3).
+float cRunAttrib::GetVariation(cPlayer* runner, int index) {
+    return mVariation[RunnerIndex(runner)][index];
+}
+
 // Rolls a time for the runner, from 0.03 to 0.12 seconds: shorter the better they run the bases.
 // A left-handed pitcher costs them time, and so does one whose pickoff rating is 0.9 or better.
 float cRunAttrib::RollValue(cPlayer* runner) {
@@ -79,11 +84,6 @@ float cRunAttrib::RollValue(cPlayer* runner) {
     if (pitcher->GetPitcherNormalized(PITCHATTRIB_PICKOFF) >= 0.9f)
         roll = MAX(roll - 0.05f, 0.0f);
     return delays[PickIndex(roll, kWaitChances[group], 4)];
-}
-
-// The runner's rolled value at index (0..3).
-float cRunAttrib::GetVariation(cPlayer* runner, int index) {
-    return mVariation[RunnerIndex(runner)][index];
 }
 
 // Rolls the four values of every runner: up to 0.15 seconds early or late around base, smaller the
