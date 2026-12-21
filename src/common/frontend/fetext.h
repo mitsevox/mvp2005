@@ -34,7 +34,7 @@ public:
     virtual int GetFont() { return mFont; }
 
     virtual void SetTextColor(const cFloatColor& color);
-    virtual void SetPackedColor(int color);
+    virtual int GetPackedColor();
     virtual cFloatColor GetTextColor();
     virtual int Unk130();
     virtual int Unk138();
