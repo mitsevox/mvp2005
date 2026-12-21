@@ -1295,8 +1295,6 @@ void fn_800DD44C(PackedCalendarDate* date, unsigned short* text, int style);
 unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
 void fn_80119F48(char* text, float value);
 void fn_80119FF0(char* text, float value);
-unsigned int fn_80075948(cDatabaseTableManager* manager, unsigned int person);
-int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
 int fn_800E6058(int injury);
 void fn_800DFF0C(unsigned short* text, const unsigned short* suffix);
 int fn_8057CED4(unsigned int team, unsigned int otherTeam);
