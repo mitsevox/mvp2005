@@ -50,10 +50,22 @@ public:
         mPosition = position;
     }
     const COORD3& GetPosition() const { return mPosition; }
+    // The spot on the ground below the object.
+    COORD3 GetGroundPosition() const {
+        COORD3 position = mPosition;
+        position.y = 0.0f;
+        return position;
+    }
 
     void SetScale(const COORD3& scale) {
         mMatrixValid = 0;
         mScale = scale;
+    }
+    void SetScale(float x, float y, float z) {
+        mMatrixValid = 0;
+        mScale.x = x;
+        mScale.y = y;
+        mScale.z = z;
     }
 
     // Builds the transform when its position, rotation or scale has changed.

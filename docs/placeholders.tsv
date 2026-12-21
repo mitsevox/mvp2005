@@ -33,7 +33,6 @@ class	cPitcherAIUnkEntry	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnkList	src/common/ai/pitcher/pitcherai.h
 class	cPlayerChoice628	src/common/ai/player/player.h
 class	cPlayerNode618	src/common/animation/chooser.h
-class	cPlayerPart580	src/common/ai/player/player.h
 class	cPlayerPart58C	src/common/ai/player/player.h
 class	cPlayerPartA0C	src/common/ai/player/player.h
 class	cPlayerRecord734	src/common/ai/player/player.h
@@ -281,12 +280,6 @@ declared	cPlayer::Unk8023E674	src/common/ai/player/player.h
 declared	cPlayer::Unk802414A0	src/common/ai/player/player.h
 declared	cPlayer::Unk80241C24	src/common/ai/player/player.h
 declared	cPlayer::Unk8024DB58	src/common/ai/player/player.h
-declared	cPlayer::Unk80256A90	src/common/ai/player/player.h
-declared	cPlayer::Unk80256B90	src/common/ai/player/player.h
-declared	cPlayer::Unk80256B98	src/common/ai/player/player.h
-declared	cPlayer::Unk80256BB0	src/common/ai/player/player.h
-declared	cPlayer::Unk80256C30	src/common/ai/player/player.h
-declared	cPlayer::Unk80256CB4	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk34	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk38	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
@@ -642,8 +635,7 @@ symbol	Unk8024C0D0__7cPlayer	0x8024C0D0
 symbol	Unk8024D178__7cPlayerP7cPlayer	0x8024D178
 symbol	Unk8024D1A4__7cPlayerRC6COORD3	0x8024D1A4
 symbol	Unk8024D4C0__7cPlayer	0x8024D4C0
-symbol	Unk8024E194__7cPlayeri	0x8024E194
-symbol	Unk8024E1B8__7cPlayeri	0x8024E1B8
+symbol	Unk8024E468__7cPlayer	0x8024E468
 symbol	Unk8024EBE0__14cPlayerPartA0Ci	0x8024EBE0
 symbol	Unk8024EF40__14cPlayerPartA0CP6cScenei	0x8024EF40
 symbol	Unk8024F048__14cPlayerPartA0CiP6cSceneii	0x8024F048
@@ -656,7 +648,6 @@ symbol	Unk8024FBEC__12cRunnerWatchi	0x8024FBEC
 symbol	Unk8024FC74__12cRunnerWatchi	0x8024FC74
 symbol	Unk8024FC94__12cRunnerWatch	0x8024FC94
 symbol	Unk8024FD38__14cWatchedRunneri	0x8024FD38
-symbol	Unk8024FE4C__14cWatchedRunneri	0x8024FE4C
 symbol	Unk80250244__18cPlayerRunnerWatch	0x80250244
 symbol	Unk802503B0__18cPlayerRunnerWatchff	0x802503B0
 symbol	Unk802503E8__18cPlayerRunnerWatchfff	0x802503E8
@@ -664,8 +655,6 @@ symbol	SetUnk9C__18cPlayerRunnerWatchi	0x8025068C
 symbol	Unk802526D4__14cPlayerPitcher	0x802526D4
 symbol	Unk802526D8__14cPlayerPitcher	0x802526D8
 symbol	Unk80252A90__14cPlayerPitcher	0x80252A90
-symbol	Unk80253100__14cPlayerPitcheri	0x80253100
-symbol	Unk80253244__14cPlayerPitcherii	0x80253244
 symbol	Unk80253DB0__14cPlayerRatingsii	0x80253DB0
 symbol	Unk80253DF4__14cPlayerRatingsii	0x80253DF4
 symbol	Unk80253E38__14cPlayerRatingsii	0x80253E38
@@ -690,13 +679,19 @@ symbol	GetUnk14WithWindow__14cPlayerPart58C	0x80255754
 symbol	GetUnk18WithWindow__14cPlayerPart58C	0x802558E0
 symbol	SetUnk658__7cPlayerP13cPlayerUnk658	0x80256990
 symbol	SceneSlot4__7cPlayer	0x80256A88
+symbol	Unk80256A90__7cPlayer	0x80256A90
 symbol	Unk80256AC4__7cPlayer	0x80256AC4
 symbol	Unk80256AF8__7cPlayer	0x80256AF8
 symbol	GetUnk6D4__7cPlayeri	0x80256B2C
 symbol	SetUnk6D4__7cPlayerif	0x80256B3C
+symbol	Unk80256B90__7cPlayeri	0x80256B90
+symbol	Unk80256B98__7cPlayeri	0x80256B98
 symbol	Unk80256BA0__7cPlayer	0x80256BA0
+symbol	Unk80256BB0__7cPlayer	0x80256BB0
 symbol	IsUnk71CPositive__7cPlayer	0x80256BE4
 symbol	Unk80256BFC__7cPlayer	0x80256BFC
+symbol	Unk80256C30__7cPlayer	0x80256C30
+symbol	Unk80256CB4__7cPlayerf	0x80256CB4
 symbol	Unk80256EBC__7cPlayer	0x80256EBC
 symbol	Slot8__19cThrowMeterTunables	0x80256F40
 symbol	Unk802570E0__9cRunnerAI	0x802570E0
