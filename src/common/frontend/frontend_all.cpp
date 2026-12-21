@@ -3,6 +3,7 @@
 #include "common/frontend/festatemachine.cpp"
 #include "common/frontend/festate.cpp"
 #include "common/frontend/fesettings.cpp"
+#include "common/frontend/fescreenfile.cpp"
 #include "common/frontend/fescreendata.cpp"
 #include "common/frontend/archiveload.h"
 #include "common/frontend/archivetext.h"

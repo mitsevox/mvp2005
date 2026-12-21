@@ -88,6 +88,7 @@ bool cFESettings::IsPlayNow()
     return result;
 }
 
+// In a game this asks for "play now", not for an exhibition.
 bool cFESettings::IsExhibition()
 {
     bool result;

@@ -12,3 +12,5 @@ draw initializes the first factor. A final draw below 0.33 negates the first.
 
 The target keeps the unit scale and the random conversion factor in different
 saved registers and spills the unit scale before the next draw's setup.
+
+Exact (100% objdiff) with the three draws through `cScene::RandomFloat`.

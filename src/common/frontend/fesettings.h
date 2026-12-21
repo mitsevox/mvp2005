@@ -22,6 +22,7 @@ struct cFEDate {
 class cFEScreenData {
 public:
     cFEScreenData();
+    ~cFEScreenData() {}
 
     // Puts every choice back to nothing picked.
     void SetToDefaults();

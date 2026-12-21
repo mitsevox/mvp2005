@@ -108,8 +108,8 @@ cFEState* cFEStateMachine::GetPointsState()
 void cFEStateMachine::ClearHistory()
 {
     for (int entry = 0; entry < 12; ++entry) {
-        sHistoryStates[entry] = 0;
         sHistoryFiles[entry] = 0;
+        sHistoryStates[entry] = 0;
     }
     sHistoryTop = -1;
 }
@@ -124,8 +124,8 @@ void cFEStateMachine::UpdateHistory(cFEState* state, cFEState* from)
     for (int entry = sHistoryTop; entry >= 0; --entry) {
         if (sHistoryFiles[entry] == file) {
             for (int dropped = sHistoryTop; dropped > entry - 1; --dropped) {
-                sHistoryStates[dropped] = 0;
                 sHistoryFiles[dropped] = 0;
+                sHistoryStates[dropped] = 0;
             }
             sHistoryTop = entry - 1;
             found = true;

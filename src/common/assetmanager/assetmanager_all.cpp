@@ -1432,9 +1432,9 @@ extern const char lbl_805E1B78[];
 // Checks the original contents before clearing the backing region for use as a pool.
 void cResourceMemoryPools::OpenRegion(Region& region)
 {
-    cExceptionHandler* report = fn_8014EB44();
+    cExceptionHandler* report = cExceptionHandler::Get();
     unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
-    fn_8014EB90(report, checksum == region.mChecksum, lbl_805E105C);
+    report->RelAssert(checksum == region.mChecksum, lbl_805E105C);
     region.mActive = 1;
     memset(region.mBase, 0, region.mBackingSize);
     fn_802BB4B8(this, &region);
@@ -1455,9 +1455,9 @@ void cResourceMemoryPools::RestoreRegion(Region& region)
     LoadPackedResourceIntoBuffer(region.mArchivePath, region.mBase, length);
     FILESYS_delbigsync(archive, 0);
     archive = 0;
-    cExceptionHandler* report = fn_8014EB44();
+    cExceptionHandler* report = cExceptionHandler::Get();
     unsigned int checksum = MEM_crc32(region.mBase, region.mBackingSize);
-    fn_8014EB90(report, checksum == region.mChecksum, lbl_805E108C);
+    report->RelAssert(checksum == region.mChecksum, lbl_805E108C);
 }
 
 // Restores both regions, opens both regions, or opens just the first.

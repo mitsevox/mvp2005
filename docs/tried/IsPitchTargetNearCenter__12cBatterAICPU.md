@@ -9,3 +9,5 @@ strictly below. Both components pass through the same temporary stack location b
 | Direct fabsf of each component | 32 instructions against 36, 38.2% alike. |
 | Reuse one component local, then test both limits in one conditional | 91.0833% objdiff. |
 | Reuse one component local, then test each limit with a separate return | 89.4167% objdiff. |
+
+Exact (100% objdiff) with `abs(float)` on each component, then a joined test with separate true and false returns.

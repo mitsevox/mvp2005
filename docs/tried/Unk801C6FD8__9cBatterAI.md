@@ -11,3 +11,5 @@ times the value for the positive side.
 
 The retail stores at sp+8/+12/+16/+20/+24 do not establish the original local representation.
 The source keeps the measured scalar behavior.
+
+Exact (100% objdiff) with one result, the constant scales and a mutable copy of the upper scale.
