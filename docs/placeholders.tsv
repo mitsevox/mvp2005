@@ -13,6 +13,7 @@ class	StatelessF3	src/eagl/eaglanim.h
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
 class	cActionGoal13	src/common/animation/movementgoal.h
+class	cActionGoal16	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h
 class	cBallFlightUnkAB4	src/common/ai/physics/ball.h
@@ -54,6 +55,8 @@ declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk08	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geom.h
+declared	cActionGoal16::SetUnk48	src/common/animation/movementgoal.h
+declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
 declared	cAnimAsset::AssetSlot11	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot13	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot14	src/common/animation/chooser.h
@@ -76,9 +79,16 @@ declared	cAnimClientPool::GetUnk20	src/common/animation/animclientpool.h
 declared	cAnimation::AnimationSlot26	src/gamelib/animlib/animgraph.h
 declared	cBatterAIUnk8::SetUnk24	src/common/ai/batter/batterai.h
 declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
+declared	cFielderCommand::GetUnk24	src/common/ai/fielder/fielderaiprivate.h
+declared	cFielderCommand::GetUnk4C	src/common/ai/fielder/fielderaiprivate.h
+declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
+declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
+declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
+declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
+declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
 declared	cOverlayManager::OverlaySlot10	src/common/script/scriptcontext.cpp
 declared	cOverlayManager::OverlaySlot11	src/common/script/scriptcontext.cpp
 declared	cOverlayManager::OverlaySlot12	src/common/script/scriptcontext.cpp
@@ -102,6 +112,9 @@ declared	cOverlayManager::OverlaySlot7	src/common/script/scriptcontext.cpp
 declared	cOverlayManager::OverlaySlot8	src/common/script/scriptcontext.cpp
 declared	cOverlayManager::OverlaySlot9	src/common/script/scriptcontext.cpp
 declared	cPlayer::Slot3	src/common/ai/player/player.h
+declared	cPlayerAction::SetUnk34	src/common/ai/player/player.h
+declared	cPlayerAction::SetUnk38	src/common/ai/player/player.h
+declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
 declared	cPresentationCamera::Slot10	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot3	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot4	src/common/camera/presentationcamera.h
@@ -528,7 +541,7 @@ symbol	SetUnk50__15cActionGoalUnk2i	0x80287E04
 symbol	Unk80287E0C__15cActionGoalUnk2iRC6COORD3	0x80287E0C
 symbol	SetUnk70__9cMoveGoalf	0x8028B48C
 symbol	SetUnk70WithFlag19__9cMoveGoalf	0x8028B4D0
-symbol	SetUnk78__9cMoveGoali	0x8028B514
+symbol	SetUnk78__9cMoveGoalP7cPlayer	0x8028B514
 symbol	SetUnk74__9cMoveGoalf	0x8028B51C
 symbol	SetUnk4C__14cMovementGoal4f	0x8028EF98
 symbol	SetUnk54__14cMovementGoal4f	0x8028F01C
