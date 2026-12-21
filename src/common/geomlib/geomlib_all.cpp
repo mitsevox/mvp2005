@@ -42,3 +42,17 @@ void GeomCopyMaterialName(char* dest, const char* name) {
         dest[i] = name[i];
     dest[i] = 0;
 }
+
+// Copies material index into *material, setting up the materials the first time.
+void GeomGetMaterial(GeomMaterial* material, int index) {
+    if (!gMaterialsReady) {
+        gMaterialsReady = 1;
+        gMaterials[0] = GeomMaterial("Default", 0.5f, 0.5f, 0.001f, 0.5f, 0.0f);
+        gMaterials[1] = GeomMaterial("Glass", 0.1f, 0.1f, 0.001f, 0.9f, 0.0f);
+        gMaterials[2] = GeomMaterial("Rubber", 1.8f, 0.5f, 0.016f, 0.25f, 0.0f);
+    }
+    *material = gMaterials[index];
+}
+
+GeomVec4 gUnitScale(1.0f, 1.0f, 1.0f, 0.0f);
+GeomMaterial gMaterials[3];

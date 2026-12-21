@@ -7,3 +7,5 @@
 Retail copies intermediate vectors through more argument and return homes while
 normalizing. The measured form preserves both distinct lengths and zero-vector
 cases, the two stance queries, the reflected direction and the final speed blend.
+
+Exact (100% objdiff) with the inline `Normalize`, `Subtract`, `ScaleBy` and `Interpolate` for both vectors.

@@ -4,6 +4,144 @@
 // by the animation unit and by gameplay code that selects or tests a player's animation.
 #include "common/animation/chooser.h"
 
+float ReadControllerAngle(int slot, int control);
+
+// Whether point is on the side of a base that faces the base before it: at first, the home side of
+// the line from first to third; at second, first's side of the line from home to second; and so on
+// round to home (3).
+int IsNearerPreviousBase(int base, const COORD3* point) {
+    COORD3 position;
+    switch (base) {
+    case 3:
+        return point->x > point->z;
+    case 1:
+        return point->x < point->z;
+    case 0:
+        position = GetBasePosition(0);
+        return point->x < position.z - point->z;
+    case 2:
+        position = GetBasePosition(2);
+        return position.x - point->x < point->z;
+    }
+    return 1;
+}
+
+// Finds the base nearest player and passes back its number and squared distance. True when the base
+// is within 40 feet and is the one runner is at; previousSide then says which side of it runner is
+// on (IsNearerPreviousBase), and is 1 otherwise.
+int FindBaseWithRunner(cPlayer* player, cPlayer* runner, int* base, int* previousSide,
+                       float* distanceSquared) {
+    *base = player->GetNearestBase(distanceSquared);
+    int found = 0;
+    *previousSide = 1;
+    if (*distanceSquared < 230400.0f && *base == runner->cPlayerPart58C::mInt30) {
+        *previousSide = IsNearerPreviousBase(*base, &runner->mPosition);
+        found = 1;
+    }
+    return found;
+}
+
+// Whether point is clear of the base along the base path: more than 15 inches short of it when
+// previousSide is set, else more than 15 past it. Home (3) always looks past it, and by 18 inches
+// when corner is wanted. corner, when not 0, receives the base's position moved by that distance.
+bool IsClearOfBase(int base, const COORD3* point, int previousSide, COORD3* corner) {
+    bool clear = true;
+    const float offset = 15.0f;
+    COORD3 position = GetBasePosition(base);
+    switch (base) {
+    case 3:
+        if (corner)
+            position.x += 18.0f;
+        else
+            position.x += offset;
+        clear = point->x > position.x;
+        break;
+    case 1:
+        if (previousSide) {
+            position.x -= offset;
+            clear = point->x < position.x;
+        } else {
+            position.z -= offset;
+            clear = point->z < position.z;
+        }
+        break;
+    case 0:
+        if (previousSide) {
+            position.z -= offset;
+            clear = point->z < position.z;
+        } else {
+            position.x += offset;
+            clear = point->x > position.x;
+        }
+        break;
+    case 2:
+        if (previousSide) {
+            position.z += offset;
+            clear = point->z > position.z;
+        } else {
+            position.x -= offset;
+            clear = point->x < position.x;
+        }
+        break;
+    }
+    if (corner)
+        *corner = position;
+    return clear;
+}
+
+// Which of eight directions the right stick points in, 45 degrees each: 0 to 7, with 0 around a stick
+// angle of -90 degrees. With relative set the direction is measured from the left stick's instead.
+int GetRightStickOctant(int slot, int relative) {
+    float angle = ReadControllerAngle(slot, 0xBD);
+    float direction = angle;
+    if (relative) {
+        float other = ReadControllerAngle(slot, 0xBC);
+        direction = AngleBetween(angle, other);
+    } else {
+        direction = angle + 1.5707964f;
+        if (direction > 3.1415927f)
+            direction -= 6.2831855f;
+    }
+    if (direction > -0.3926991f) {
+        if (direction > 1.1780972f) {
+            if (direction > 1.9634955f) {
+                return direction > 2.7488937f ? 4 : 3;
+            }
+            return 2;
+        }
+        return direction > 0.3926991f;
+    }
+    if (direction > -1.9634955f)
+        return direction > -1.1780972f ? 7 : 6;
+    return direction > -2.7488937f ? 5 : 4;
+}
+
+// The same for the left stick; with relative set, measured from the right stick's direction.
+int GetLeftStickOctant(int slot, int relative) {
+    float angle = ReadControllerAngle(slot, 0xBC);
+    float direction = angle;
+    if (relative) {
+        float other = ReadControllerAngle(slot, 0xBD);
+        direction = AngleBetween(angle, other);
+    } else {
+        direction = angle + 1.5707964f;
+        if (direction > 3.1415927f)
+            direction -= 6.2831855f;
+    }
+    if (direction > -0.3926991f) {
+        if (direction > 1.1780972f) {
+            if (direction > 1.9634955f) {
+                return direction > 2.7488937f ? 4 : 3;
+            }
+            return 2;
+        }
+        return direction > 0.3926991f;
+    }
+    if (direction > -1.9634955f)
+        return direction > -1.1780972f ? 7 : 6;
+    return direction > -2.7488937f ? 5 : 4;
+}
+
 // Uses the target heading when set, otherwise the player's current heading.
 float GetTargetHeading(cPlayer* player, cChooseTarget* target) {
     float heading = 0.0f;
@@ -221,12 +359,67 @@ bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target) {
     }
 }
 
+// Whether the selected animation is one of 3, 4, 7, 16 and 20, or is 12 in its first 0.1 seconds, or
+// is one of 13 to 15 and has run for more than 0.8. A supplied target counts as time 0.
+bool Unk8026DB3C(cPlayer* player, cChooseTarget* target) {
+    int code = GetAnimationCode(player, target);
+    float time = 0.0f;
+    if (!target)
+        time = ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0);
+    switch (code) {
+    case 3:
+    case 4:
+    case 7:
+    case 16:
+    case 20:
+        return true;
+    case 12:
+        return time <= 0.1f;
+    case 13:
+    case 14:
+    case 15:
+        return time > 0.8f;
+    }
+    return false;
+}
+
 // Tests whether the selected animation code is 9 or 11.
 bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target) {
     bool matches = false;
     int code = GetAnimationCode(player, target);
     if (code == 9 || code == 11)
         matches = true;
+    return matches;
+}
+
+// Whether the selected animation is one of 9 to 11 and 24 to 26, or is 12 and has run for more than
+// 0.1 seconds. The fielder and the movement goals ask it of the animation that is playing.
+bool Unk8026DC5C(cPlayer* player, cChooseTarget* target) {
+    bool matches = false;
+    int code = GetAnimationCode(player, target);
+    float time = 0.0f;
+    if (!target)
+        time = ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0);
+    switch (code) {
+    case 9:
+    case 10:
+    case 11:
+    case 24:
+    case 25:
+    case 26:
+        matches = true;
+        break;
+    case 12:
+        matches = time > 0.1f;
+        break;
+    case 13:
+    case 14:
+    case 15:
+        break;
+    default:
+        matches = false;
+        break;
+    }
     return matches;
 }
 

@@ -31,6 +31,8 @@ public:
     virtual void SetScaled(const Geom* src, const COORD4* scale);
     virtual void Transform(const MATRIX4* matrix, bool keepPrevious);
 
+    const COORD4& Center() const { return mCenter; }
+    float RadiusSq() const { return mRadiusSq; }
     void SetRadius(float radius) {
         mRadius = radius;
         mRadiusSq = radius * radius;

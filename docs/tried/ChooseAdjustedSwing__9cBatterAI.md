@@ -12,3 +12,5 @@
 The compiler merges the mode-2 return choice with the first successful draw and
 allocates different fallthrough defaults for the alternate branches. Retain the
 ordered and unordered decisions and the three retail Random line numbers.
+
+Exact (100% objdiff) with an early return for mode 2, a store to mUnk130 in each arm and the draws through `cScene::RandomFloat`.
