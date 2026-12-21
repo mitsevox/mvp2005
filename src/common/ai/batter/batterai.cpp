@@ -543,15 +543,15 @@ void cBatterAI::LaunchBunt(float quality) {
     mUnk1B0 = GetLaunchVelocity(elevation, direction, speed);
 }
 
-// Sends the ball off as a full swing of this quality. In scene mode 0 a player flag, or its debug
-// setting, makes every hit a slow ball to the middle of the field.
+// Sends the ball off as a full swing of this quality. In scene mode 0 the break-bat cheat makes
+// every hit a slow ball to the middle of the field.
 void cBatterAI::LaunchSwing(float quality) {
     quality = quality > 1.0f ? 1.0f : (quality >= 0.0f ? quality : 0.0f);
     float direction = Unk801C5D74();
     float elevation = SelectUnk6D2C(quality);
     float speed = Unk801C72FC(quality, elevation, direction);
     cPlayer* batter = mScene->GetCurrentBatter();
-    if (mScene->mMode == 0 && batter->GetUnkB3C_4()) {
+    if (mScene->mMode == 0 && batter->HasBreakBatCheat()) {
         direction = 45.0f;
         elevation = -5.0f;
         speed = 15.0f;

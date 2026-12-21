@@ -1,13 +1,15 @@
 // device_cmn.cpp: libeaglSNz.a(device_cmn.o) in the FIFA 2005 and UEFA CL 04-05 maps; the file
 // name is theirs. The device's list of render targets, shared by every platform: making and
-// deleting screens and texture targets, and which target is current. The object's .bss is not split.
+// deleting screens and texture targets, and which target is current.
 #include "eagl/device.h"
+#include "eagl/printmessage.h"
 
 using namespace EAGL;
 using namespace EAGLInternal;
 
 // Sets the log verbosity for the shared graphics device.
-VerbosityControl Device::sVerbosityControl(3);
+const int Device::DEFAULT_BASE_VERBOSITY = 3;
+VerbosityControl Device::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
 
 // Makes a new screen render target, adds it to the device's list and makes it current.
 RenderContext* Device::NewRenderContext() {
@@ -110,4 +112,18 @@ void Device::SetFreeFunction(void (*freeFunction)(void* ptr, unsigned int size))
 // The device made last.
 Device* Device::GetCurrentDevice() {
     return DevicePrivate::gpCurrentDevice;
+}
+
+// The calls games made on the device's extension before EAGL 4.09. Each one says it is on its way
+// out and does what the device's own function does.
+TextureRenderContext* DeviceExtension::NewTextureRenderContext() {
+    EAGL_DEPRECATED("DeviceExtension::NewTextureRenderContext", "4.09.00",
+                    "Device::NewTextureRenderContext");
+    return mpBaseObject->NewTextureRenderContext();
+}
+
+void DeviceExtension::DeleteTextureRenderContext(TextureRenderContext* textureRenderContext) {
+    EAGL_DEPRECATED("DeviceExtension::DeleteTextureRenderContext", "4.09.00",
+                    "Device::DeleteTextureRenderContext");
+    mpBaseObject->DeleteTextureRenderContext(textureRenderContext);
 }

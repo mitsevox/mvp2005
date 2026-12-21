@@ -8,6 +8,7 @@
 #ifndef EAGL_TEVSTAGE_H
 #define EAGL_TEVSTAGE_H
 
+#include "eagl/base.h"
 #include <dolphin/gx/GXEnum.h>
 
 namespace EAGL {
@@ -66,7 +67,7 @@ public:
 // The stages themselves (0x1A5B1).
 class TevStages {
 public:
-    static TevStage gTevStages[16];
+    static TevStage gTevStages[16] EAGL_DATA;
 };
 
 } // namespace EAGL

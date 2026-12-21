@@ -5,8 +5,8 @@ using namespace EAGL;
 
 // Releases the ordinary object callbacks in registration order before member teardown.
 ConstructorPool::~ConstructorPool() {
-    conspool.FreeMemory();
-    despool.FreeMemory();
+    conspool.~SymbolPool();
+    despool.~SymbolPool();
 }
 
 // Unregisters both callbacks for a loaded object type.
@@ -41,8 +41,8 @@ ConstructorPool::Destructor ConstructorPool::FindDestructor(const char* type) {
 
 // Releases the runtime allocation callbacks in registration order before member teardown.
 RuntimeAllocConstructorPool::~RuntimeAllocConstructorPool() {
-    conspool.FreeMemory();
-    despool.FreeMemory();
+    conspool.~SymbolPool();
+    despool.~SymbolPool();
 }
 
 // Unregisters both callbacks for a runtime-allocated type.

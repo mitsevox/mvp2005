@@ -791,19 +791,30 @@ eagl/Unk803D7868.cpp:
 
 eagl/device.cpp:
 	.text       start:0x803D7B40 end:0x803D7ED4
+	.ctordtor   start:0x805A2CD0 end:0x805A2CD4 align:4
+	.rodata     start:0x8060AE6C end:0x8060AF74
+	.data       start:0x80627298 end:0x806272BC
 
 eagl/device_cmn.cpp:
 	.text       start:0x803D7ED4 end:0x803D8234
+	.ctordtor   start:0x805A2CD4 end:0x805A2CD8 align:4
+	.rodata     start:0x8060AF74 end:0x8060B110
+	.bss        start:0x806AA910 end:0x806AA91C
 
 eagl/rendercontext.cpp:
 	.text       start:0x803D8234 end:0x803D9FE8
 
 eagl/rendercontext_cmn.cpp:
 	.text       start:0x803D9FE8 end:0x803DA188
-	.bss        start:0x806AA920 end:0x806AA938
+	.ctordtor   start:0x805A2CDC end:0x805A2CE0 align:4
+	.rodata     start:0x8060B878 end:0x8060B880
+	.bss        start:0x806AA920 end:0x806AA938 align:4
 
 eagl/rendermethod.cpp:
 	.text       start:0x803DA188 end:0x803DA4EC
+	.ctordtor   start:0x805A2CE0 end:0x805A2CE4 align:4
+	.rodata     start:0x8060B888 end:0x8060BCB0
+	.data       start:0x806279C0 end:0x80627A78
 
 eagl/state.cpp:
 	.text       start:0x803DA4EC end:0x803DBFF4
@@ -813,24 +824,37 @@ eagl/tar.cpp:
 
 eagl/tevstage.cpp:
 	.text       start:0x803DDCD4 end:0x803DE414
+	.ctordtor   start:0x805A2CEC end:0x805A2CF0 align:4
+	.data       start:0x8062BC20 end:0x8062C270
 
 eagl/transform.cpp:
 	.text       start:0x803DE414 end:0x803E032C
-	.rodata     start:0x8060C6E0 end:0x8060C7BC
+	.rodata     start:0x8060C6E0 end:0x8060C7B8
 
 eagl/texturerc.cpp:
 	.text       start:0x803E032C end:0x803E097C
+	.ctordtor   start:0x805A2CF0 end:0x805A2CF4 align:4
+	.rodata     start:0x8060C7B8 end:0x8060C7E8
+	.data       start:0x8062C270 end:0x8062C27C
 
 eagl/texturerc_cmn.cpp:
 	.text       start:0x803E097C end:0x803E0ACC
+	.ctordtor   start:0x805A2CF4 end:0x805A2CF8 align:4
+	.rodata     start:0x8060C7E8 end:0x8060C7EC
 	.bss        start:0x806AA984 end:0x806AA990
 
 eagl/viewport.cpp:
 	.text       start:0x803E0ACC end:0x803E1F98
-	.rodata     start:0x8060C808 end:0x8060C8E4
+	.ctordtor   start:0x805A2CF8 end:0x805A2CFC align:4
+	.rodata     start:0x8060C808 end:0x8060C8A0
+	.data       start:0x8062C280 end:0x8062C2D0
+	.bss        start:0x806AA990 end:0x806AAB10
 
 eagl/viewport_cmn.cpp:
 	.text       start:0x803E1F98 end:0x803E2248
+	.ctordtor   start:0x805A2CFC end:0x805A2D00 align:4
+	.rodata     start:0x8060C8A0 end:0x8060C8A4
+	.data       start:0x8062C2D0 end:0x8062C314
 	.bss        start:0x806AAB10 end:0x806AAB1C
 
 eagl/profiler_cmn.cpp:
@@ -850,15 +874,14 @@ eagl/singledraw.cpp:
 
 eagl/Unk803E6FB8.cpp:
 	.text       start:0x803E6FB8 end:0x803E7008
+	.data       start:0x8062C668 end:0x8062C670
 
 eagl/conspool.cpp:
 	.text       start:0x803E7008 end:0x803E7320
 
 eagl/printmessage.cpp:
-	.text       start:0x803E7320 end:0x803E73F4
-
-eagl/Unk803E73F4.cpp:
-	.text       start:0x803E73F4 end:0x803E7400
+	.text       start:0x803E7320 end:0x803E7400
+	.data       start:0x8062C670 end:0x8062C678
 
 eagl/cmnstateprop.cpp:
 	.text       start:0x803E7400 end:0x803E7E88
@@ -877,6 +900,7 @@ eagl/Unk803EA338.cpp:
 
 eagl/symbolinit.cpp:
 	.text       start:0x803EAF50 end:0x803EAFE4
+	.rodata     start:0x8060DABC end:0x8060DB98
 
 eagl/gcbuffer.cpp:
 	.text       start:0x803EAFE4 end:0x803EB000
