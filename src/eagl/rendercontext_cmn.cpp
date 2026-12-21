@@ -8,8 +8,10 @@ using namespace EAGL;
 using namespace EAGLInternal;
 
 // Separate diagnostic levels for all targets and for the screen target.
-VerbosityControl RenderContextBase::sVerbosityControl(4);
-VerbosityControl RenderContext::sVerbosityControl(3);
+const int RenderContextBase::DEFAULT_BASE_VERBOSITY = 4;
+const int RenderContext::DEFAULT_BASE_VERBOSITY = 3;
+VerbosityControl RenderContextBase::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
+VerbosityControl RenderContext::sVerbosityControl(DEFAULT_BASE_VERBOSITY);
 
 // Makes a new view on this render target and puts it at the head of the target's list of views.
 ViewPort* RenderContextBase::NewViewPort() {
