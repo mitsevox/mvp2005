@@ -148,7 +148,7 @@ functions both objects have):
 | --- | ---: | ---: | --- | --- |
 | dlopen.cpp | 18/21 | 20/21 | differs | same |
 | fonteagl.cpp | 7/9 | 7/9 | differs | same |
-| model.cpp | 14/20 | 14/20 | differs | differs |
+| model.cpp | 19/20 | 19/20 | differs | differs |
 | profiler_cmn.cpp | 8/13 | 10/13 | differs | differs |
 | rendercontext.cpp | 50/61 | 52/61 | differs | differs |
 | singledraw.cpp | 14/31 | 25/31 | differs | differs |
