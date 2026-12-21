@@ -10,6 +10,9 @@
 // the screen anyway, or calls the screen's OnNavBar with a command. In progress.
 class cFENavBar : public cFEMenuScreen {
 public:
+    cFENavBar(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
+              int layer);
+
     // The bar works for this screen from now on, and starts out empty.
     bool Attach(cFEMenuScreen* screen); // 0x80124FA8
     bool Remove(int button);            // 0x80125084

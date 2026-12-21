@@ -1,0 +1,59 @@
+#include "common/frontend/screens/fefplayorsim.h"
+
+#include "common/frontend/fegridgroup.h"
+
+// Starts with nothing looked up or chosen.
+cFEFPlayOrSim::cFEFPlayOrSim(const char* name, bool visible, bool enabled, int x, int y, int width,
+                             int height, int layer)
+    : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
+    mUnk134 = 0;
+    mUnk138 = -1;
+    mUnk13C = 0;
+    mUnk140 = 4;
+    mUnk144 = -1;
+}
+
+// Has nothing of its own to find in the layout.
+void cFEFPlayOrSim::Init() {
+    cFEMenuScreen::Init();
+}
+
+// Has nothing of its own to do each frame.
+void cFEFPlayOrSim::Update() {
+    cFEMenuScreen::Update();
+}
+
+// Takes the button and does nothing with it.
+bool cFEFPlayOrSim::OnBack(int pad) {
+    return true;
+}
+
+// Left moves the selection in the menu.
+bool cFEFPlayOrSim::OnLeft(int pad) {
+    Get("CELL", true)->AsGridGroup()->OnLeft();
+    return true;
+}
+
+// Left was let go.
+bool cFEFPlayOrSim::OnLeftReleased(int pad) {
+    Get("CELL", true)->AsGridGroup()->OnLeftReleased();
+    return true;
+}
+
+// Right moves the selection in the menu.
+bool cFEFPlayOrSim::OnRight(int pad) {
+    Get("CELL", true)->AsGridGroup()->OnRight();
+    return true;
+}
+
+// Right was let go.
+bool cFEFPlayOrSim::OnRightReleased(int pad) {
+    Get("CELL", true)->AsGridGroup()->OnRightReleased();
+    return true;
+}
+
+// Works like the accept button.
+bool cFEFPlayOrSim::Unk210(int pad) {
+    OnAccept(pad);
+    return true;
+}

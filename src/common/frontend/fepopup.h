@@ -36,6 +36,9 @@ private:
 // The box itself: a question and up to four lines to pick from. In progress.
 class cFEPopup : public cFEOverlay {
 public:
+    cFEPopup(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
+             int layer);
+
     virtual int Unk2E0();
 
     // Sets the box up; Open shows it. The texts are ids in the language file, 0 for none.
