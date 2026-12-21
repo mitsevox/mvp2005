@@ -271,6 +271,9 @@ enum { HEAD_PART_HAIR };
 extern int gOverrideHead;
 extern int gOverrideHeadIndex;
 
+// The debug menu's "Everybody Break Bat Cheat Player": every player has the break-bat cheat.
+extern int lbl_80620378;
+
 // Nonzero while the game's debug features are on.
 extern int gDebugEnabled;
 
@@ -1503,6 +1506,12 @@ public:
     // Normalizes a heading in radians before storing it on the primary animation node.
     void Unk80244858(float angle);
     void Unk8023ECD4(int index, COORD3* point);
+    // Whether the player breaks the bat when they hit, by their own cheat or the debug menu's.
+    int HasBreakBatCheat() const {
+        if (lbl_80620378)
+            return 1;
+        return mBreakBatCheat;
+    }
     // The hand the player throws with: 0 right, 1 left. Catchers always throw right-handed.
     int GetThrowHand() { return mSlot == 1 ? 0 : mAppearance.mThrows; }
 
