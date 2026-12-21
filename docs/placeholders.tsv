@@ -800,6 +800,8 @@ symbol	Unk38__t13cPickListBase1ZUc	0x803550A8
 symbol	OnSetUnk40__10cBallState	0x8035AD80
 symbol	OnSetUnk4C__10cBallState	0x8035AD84
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318
+symbol	SetUnk10__16cRunnerBaseCacheii	0x8035E688
+symbol	GetUnk10__16cRunnerBaseCachei	0x8035E69C
 symbol	Unk10__12GeomMaterial	0x8035ED34
 symbol	Unk14__12GeomMaterial	0x8035ED3C
 symbol	Unk18__12GeomMaterial	0x8035ED44

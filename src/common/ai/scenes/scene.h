@@ -51,8 +51,8 @@ class cFielderAI;
 
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
-    char mPad0[0x14];         // 0x00 unresolved rule fields
-    int mUnk14;               // 0x14
+    char mPad0[0x14];         // 0x00 unresolved rule fields through +0x13
+    int mUnk14;               // 0x14 set where the runners keep going on a ball in play
     int mEnableBatterProgression; // 0x18
     char mPad1C[0x20];        // 0x1C
     int mUseDefaultPitches;   // 0x3C

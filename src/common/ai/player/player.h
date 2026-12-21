@@ -797,6 +797,20 @@ public:
     // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
+    // Whether the runner is making for a base past the one their slot stands for.
+    bool IsPastSlotBase() {
+        int base = mInt30;
+        return base > Unk8035E318();
+    }
+
+    // Makes base the one the runner goes for, unless a runner ahead has it; update passes the
+    // change on when it is a new base.
+    void SetTargetBase(int base, int update);
+
+    bool HasScored() { return mInt44 == 1; }
+    bool IsOut() { return mInt44 == 2; }
+    void SetFlag04_1(int value) { mFlag04_1 = value; }
+    void SetFlag04_3(int value) { mFlag04_3 = value; }
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
     unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
@@ -828,7 +842,6 @@ public:
 extern "C" {
 void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration,
                  int flag1, int flag2);
-void fn_80255314(cPlayerPart58C* movement, int base, int update);
 void fn_802553BC(cPlayerPart58C* movement, bool active);
 void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
 }
@@ -893,6 +906,9 @@ public:
     char mPayload[0xEC];    // 0x18 the goal; its class depends on the action kind
     cGoalMovement mMovement; // 0x104 the movement request the goal drives
     char mPad294[0xA8];     // 0x294 layout unknown
+
+    // The movement goal of a kind-10 action; 0 for any other kind.
+    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
 };
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).

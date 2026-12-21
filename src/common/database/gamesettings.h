@@ -41,7 +41,8 @@ public:
 
     char mPad000[0xC];   // 0x000 layout unknown
     int mMode;           // 0x00C mode compared by the live-play AI
-    char mPad010[0xC];   // 0x010 layout unknown
+    int mUnk10;          // 0x010 unknown use: at 0 a pickoff leaves the runner no delay
+    char mPad014[0x8];   // 0x014 layout unknown
     int mInningLimit;    // 0x01C number of scheduled innings
     int mUnk20;          // 0x020 players can be hurt when it is 1, or 2 (then see cSceneUnk6F8's
                          //       +0x0C)
