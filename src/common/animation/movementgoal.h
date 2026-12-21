@@ -23,6 +23,8 @@ public:
         mDestination = destination;
         mHasDestination = 1;
     }
+    COORD3 GetDestination() const { return mDestination; }
+    COORD3 GetDirection() const { return mDirection; }
     void SetUnk34(int value) { mUnk34 = value; }
     void SetUnk38(int value) { mUnk38 = value; }
     void SetUnk40(int value) { mUnk40 = value; }
@@ -147,6 +149,24 @@ private:
     unsigned int mAnimation; // 0x48: selector read by the goal update
     int mStarted;            // 0x4C: latch set when the animation is applied
 };
+
+// The payload initialized by animation action kind 12. In progress: what tells its modes apart is
+// unresolved; the runners slide, dive and take their leads with it.
+class cActionGoal12 : public cMovementRequest {
+private:
+    int mMode;             // 0x48: chosen by the setup calls below
+    char mPad4C[0x18];     // 0x4C: remaining state
+    float mUnk64;          // 0x64: a value from 0 to 1 supplied by the caller
+    char mPad68[4];        // 0x68: remaining state
+    float mUnk6C;          // 0x6C: value supplied with the destination
+};
+
+// Send the goal to a destination in one of its modes, and return the goal.
+extern "C" cActionGoal12* fn_802899E8(cActionGoal12* goal, const COORD3& destination, float value);
+extern "C" cActionGoal12* fn_80289AB0(cActionGoal12* goal, const COORD3& destination, float value);
+extern "C" cActionGoal12* fn_80289B14(cActionGoal12* goal, const COORD3& destination, float value);
+// Sets the goal's +0x64, kept from 0 to 1.
+extern "C" void fn_802898FC(cActionGoal12* goal, float value);
 
 // The payload initialized by animation action kind 13. In progress.
 class cActionGoal13 : public cMovementRequest {

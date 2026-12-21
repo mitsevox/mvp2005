@@ -345,7 +345,9 @@ public:
     int mUnk394;            // 0x394 supplied by the pitcher AI
     char mPad398[0x20];     // 0x398 layout unknown
     COORD2 mZonePoint;      // 0x3B8 default point for zone queries
-    char mPad3C0[0x28];     // 0x3C0 layout unknown
+    char mPad3C0[0x10];     // 0x3C0 layout unknown
+    COORD3 mUnk3D0;         // 0x3D0 a point on the field the runners measure from
+    char mPad3DC[0xC];      // 0x3DC layout unknown
     float mUnk3E8;          // 0x3E8 divisor for the batter's pitch-speed calculation
     char mPad3EC[4];        // 0x3EC layout unknown
     float mUnk3F0;          // 0x3F0 a later time along the prediction

@@ -32,6 +32,7 @@ enum eGameEvent {
     PLAYEREVENT_PITCH_SELECTED = 0x59,
     PLAYEREVENT_PITCH_INITIATED = 0x5A,
     PLAYEREVENT_ATTEMPTS_STOLENBASE = 0x5E,
+    PLAYEREVENT_STOLENBASE = 0x5F,
     PLAYEREVENT_PICK_OFF_THROW = 0x6A,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
@@ -89,6 +90,23 @@ public:
 
     cPlayer* mRunner; // 0x8 the runner stealing
     int mFromBase;    // 0xC the runner's base word (player +0x5BC) as they break
+};
+
+// A runner has stolen a base.
+class cStolenBaseEvent : public cGameEvent {
+public:
+    cStolenBaseEvent() : cGameEvent(PLAYEREVENT_STOLENBASE) {}
+
+    // Fills in the base, and the catcher and runner by their +0x70C.
+    void Set(int base, int catcherId, int runnerId) {
+        mBase = base;
+        mCatcherId = catcherId;
+        mRunnerId = runnerId;
+    }
+
+    int mBase;      // 0x08 the base stolen
+    int mCatcherId; // 0x0C the catcher's +0x70C
+    int mRunnerId;  // 0x10 the runner's +0x70C
 };
 
 // A runner starts a step away from the base or back to it.

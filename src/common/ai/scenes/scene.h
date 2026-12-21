@@ -46,6 +46,7 @@ class cUmpireAI;
 class cSceneObject;
 class cRunnerAI;
 class cFielderAI;
+class cSceneUnk724;
 
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
@@ -397,7 +398,8 @@ public:
     cSceneUnk718* mUnk718;       // 0x718 built in mode 9 only
     cSceneUnk71C* mUnk71C;       // 0x71C built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
-    char mPad724[0x20];          // 0x724 layout unknown
+    cSceneUnk724* mUnk724;       // 0x724 keeps three views that each follow a runner
+    char mPad728[0x1C];          // 0x728 layout unknown
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
     char mPad748[0x38];          // 0x748 layout unknown
     // Unknown use: six flags cleared by Reset.

@@ -736,6 +736,7 @@ public:
     float Unk802540A0(int category, int group);
     int Unk802540E4(int category, int group);
     float Unk80254128(int category, int group);
+    float Unk80254618(int);
 
     cPlayer* mPlayer;       // 0x00 the player they belong to
 };
@@ -814,6 +815,7 @@ public:
 
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
+    int GetFlag04_2() { return mFlag04_2; }
     void SetFlag04_1(int value) { mFlag04_1 = value; }
     void SetFlag04_3(int value) { mFlag04_3 = value; }
 
@@ -862,6 +864,17 @@ extern "C" void fn_8027C728(cPlayerAction* action);
 // The goal an action's kind selects.
 extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
 
+// What an action of kind 5 works from: a throw. In progress: only what the runner AI reads.
+struct cPlayerAction5Data {
+    char mPad0[0x10];       // 0x00 layout unknown
+    COORD3 mTarget;         // 0x10 where the ball is thrown to
+    char mPad1C[0xC];       // 0x1C layout unknown
+    int mUnk28;             // 0x28 nonzero when mTarget is set
+    char mPad2C[0x20];      // 0x2C layout unknown
+    cPlayer* mReceiver;     // 0x4C who the throw is for
+    COORD3 GetTarget() const { return mTarget; }
+};
+
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
 // The players share one pool of them. In progress: the links and action header are known.
 class cPlayerActionLink {
@@ -887,6 +900,7 @@ public:
     cActionGoalUnk5* StartThrow() { Start(5); return (cActionGoalUnk5*)mPayload; }
     cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
     cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
+    cActionGoal12* StartGoal12() { Start(12); return (cActionGoal12*)mPayload; }
     cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
     cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
     cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }
@@ -914,6 +928,8 @@ public:
 
     // The movement goal of a kind-10 action; 0 for any other kind.
     cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
+    // The base-running goal of a kind-4 action; 0 for any other kind.
+    cMovementGoal4* GetMovement4() { return mKind == 4 ? (cMovementGoal4*)mPayload : 0; }
 };
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
@@ -1339,7 +1355,7 @@ public:
     void* GetAction14Data();
     void* GetAction10Data();
     void* GetAction13Data();
-    void* GetAction5Data();
+    cPlayerAction5Data* GetAction5Data();
     bool IsInfieldSlot() const;
     bool IsOutfieldSlot() const;
 
@@ -1493,6 +1509,7 @@ public:
     // (0x8024D4C0); what those cases are is unknown.
     bool Unk8024D4C0();
     float GetThrowRatingScale();
+    int GetSlot() const { return mSlot; }
     COORD3 GetVec320() const { return mVec320; }
     int GetThrowRatingBand(float rating);
     float GetRatingBandValue(int band, int selector);
@@ -1595,6 +1612,9 @@ public:
     int mInt928;                // 0x928 unknown use: 0 after Init
     int mInt92C;                // 0x92C unknown use: 15 after Init
     int mInt930;                // 0x930 unknown use: 0 after Init
+    // The base-running goal of the first action; 0 when there is none.
+    cMovementGoal4* GetMovement4() { return mActions ? mActions->GetMovement4() : 0; }
+
     cPlayerAction* mActions;    // 0x934 the player's action list, empty when built
     int mInt938;                // 0x938 unknown use: 0 after Init
     COORD3 mPos93C;             // 0x93C unknown use: (0, -1000, 0) after Init
