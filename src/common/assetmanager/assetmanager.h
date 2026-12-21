@@ -112,7 +112,8 @@ struct AssetTextureKey {
     char mUnknown40[0x24]; // Unmodeled fields before texture-set selection.
     int mTextureSetSlot;
     int mBankCode;
-    char mUnknown6C[8]; // Unmodeled fields before the packed group.
+    int mNoJacket; // The team's bench is not wearing its jackets.
+    int mLeftHanded;
     int mPackedGroup;
     char mUnknown78[8]; // Unmodeled fields before the override condition.
     int mForceOverride;
@@ -339,6 +340,7 @@ public:
     void RetainTrackedAnimationBank(char* name);
     void ReleaseTrackedAnimationBank(char* name);
     void ReleaseAllTrackedAnimationBanks();
+    cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     FONT* GetReservedFont() const { return mFonts[22]; }
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
