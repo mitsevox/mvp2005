@@ -17,7 +17,7 @@ What is left:
 - the 0x71C and 0xB3C flags as multi-bit fields set to 0 (rlwimi): 85.5; as 1-bit fields
   (rlwinm, as the target): 86.6 (committed);
 - the team record through a direct subscript: 86.6; through a pointer to the indexed record
-  (`cSceneTeam* team = &...mTeams[mInt708]`): 88.0 (committed);
+  (`cInGameTeam* team = &...mTeams[mInt708]`): 88.0 (committed);
 - the +0x734 record's values set by one inline layer (Set with the loop): 73.4 (one float-store
   home instead of the target's two); Set forwarding to SetAll: 88.0 (committed);
 - the +0x734 record as fifty `cPair<T>` members, each with Set through SetAll: 88.0; as a keyed

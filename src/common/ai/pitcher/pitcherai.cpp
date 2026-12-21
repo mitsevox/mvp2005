@@ -538,9 +538,9 @@ void cPitcherAIState::OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer
     mUnk18 = 0;
     SetUnk8(0);
     RefreshPitcher(side, false);
-    int rosterStatus = fn_80097148(&mScene->mUnk6F8->mRoster->mTeams[side],
-                                  (unsigned char)outgoing->mByte70C);
-    if (rosterStatus == 1 || rosterStatus == 3) {
+    int status =
+        mScene->mUnk6F8->mRoster->mTeams[side].GetPlayerStatus((unsigned char)outgoing->mByte70C);
+    if (status == ROSTER_INJURED || status == ROSTER_UNK3) {
         cPlayerPitcher& pitching = *incoming;
         fn_802531FC(&pitching);
         pitching.mFlag44_2 = 1;

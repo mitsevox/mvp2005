@@ -11,13 +11,11 @@
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/animation/chooser.h"
 #include "common/animation/movementgoal.h"
+#include "common/clamp.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
 #include <math.h>
-
-// x limited to lo..hi; x is evaluated up to three times.
-#define CLAMP(x, lo, hi) ((x) > (hi) ? (hi) : (x) < (lo) ? (lo) : (x))
 
 // The highest rating, and the highest level of a rating kept on the level scale.
 #define MAX_RATING 99
@@ -518,9 +516,9 @@ void cPlayer::Init()
     Unk8024CE90();
     cScene* scene = mScene;
     if (scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
-        int int1A0 = team->mInt1A0;
-        if (int1A0 != 0 && int1A0 == mInt704)
+        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        int managerID = team->mRecord.mManagerID;
+        if (managerID != 0 && managerID == mInt704)
             Unk8024C220();
         else {
             Unk8024C4F0();
@@ -727,8 +725,8 @@ void cPlayer::RefreshRunRates()
 {
     cScene* scene = mScene;
     if (scene && scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
-        if (mInt704 != team->mInt1A0)
+        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        if (mInt704 != team->mRecord.mManagerID)
             RefreshRunScale();
     }
     float speed = Unk80249070();

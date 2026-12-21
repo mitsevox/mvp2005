@@ -11,6 +11,8 @@
 #include "common/ai/general/aibase.h"
 #include "common/ai/general/aimanager.h"
 #include "common/database/databasedescriptorops.h"
+#include "common/database/gamesettings.h"
+#include "common/database/ingamedata/ingamestate.h"
 
 // The ballpark's collision geometry as the AI sees it. The class and member names are ours.
 // In progress: only the ray test fielder code calls is declared.
@@ -62,84 +64,13 @@ struct cSceneUnk54C {
 int IsControllerControlActive(int slot, int control);
 extern "C" float ReadControllerValue(int controller, int control);
 
-// The team-owned batting order initialized at 0x8009643C.
-struct cSceneBattingOrder {
-    unsigned char* mRosterIndices; // 0x0 lineup entries in plate-appearance order
-    unsigned int mCount;           // 0x4 active entries
-    unsigned int mCapacity;        // 0x8 storage limit
-    unsigned int mPosition;        // 0xC current batter's position in that order
-};
-
-// The two 0xE64-byte records constructed at the head of the scene roster, one per team index.
-// In progress: only the members read by reconstructed code are modeled.
-struct cSceneTeam {
-    char mPad0[0x78];            // 0x000 layout before the bullpen count is unknown
-    int mBullpenCount;           // 0x078 available warm-up pitchers
-    char mPad7C[0x8C];           // 0x07C layout through the bench placement request is unknown
-    int mUnk108;                 // 0x108 requests the bench placement flag
-    int mUnk10C;                 // 0x10C cleared by the umpire at the start of the pitch sequence
-    char mPad110[0x58];          // 0x110 layout before the batting order is unknown
-    cSceneBattingOrder mBattingOrder; // 0x168 plate-appearance order
-    char mPad178[4];             // 0x178 layout before the lineup is unknown
-    unsigned char mLineup[10];  // 0x17C roster index by lineup slot, or 0xFF
-    char mPad186[0x1A];          // 0x186 layout after the lineup is unknown
-    int mInt1A0;                 // 0x1A0 unknown use: the player's Init compares it with its
-                                 //       +0x704
-    char mPad1A4[0x240];         // 0x1A4 layout unknown
-    unsigned char mRosterCount; // 0x3E4 number of saved players on the roster
-    char mPad3E5[0x88F];         // 0x3E5 layout before the database collections is unmodeled
-    DatabaseAuxiliaryMainRowIndex mPitcherRecords; // 0xC74
-    DatabaseExtendedMainRowIndex mBatterRecords;   // 0xC9C
-    char mPadCC4[0x1A0];         // 0xCC4 remaining team layout is unmodeled
-};
-
-// In-progress game state introduced by the roster constructor and read by the live-play AI.
-struct cSceneRosterState {
-    unsigned char mInning;       // 0x00 current inning, starting at zero
-    unsigned char mOuts;         // 0x01 outs in the current half-inning
-    unsigned char mStrikes;      // 0x02 strikes in the current plate appearance
-    unsigned char mBalls;        // 0x03 balls in the current plate appearance
-    char mPad4[4];               // 0x04 remaining state bytes are unmodeled
-    int mBattingSide;            // 0x08 selects side zero or one for the half-inning
-    char mPadC[0x30];            // 0x0C remaining state records are unmodeled
-};
-
-// The scene's two teams and shared game state, constructed in one allocation at setup.
-// In progress: the area after the game state is unmodeled.
-struct cSceneRoster {
-    cSceneTeam mTeams[2];       // 0x0000 one record per club
-    cSceneRosterState mState;   // 0x1CC8 state shared by both clubs
-    char mPad1D04[0xA0];        // 0x1D04 remaining roster data is unmodeled
-};
-
-// One base's saved runner record. In progress: only the roster-index prefix is declared.
-struct cSceneBaseRunnerRecord {
-    unsigned char mRosterIndex; // 0x00 index on the batting side, or 0xFF for a vacant base
-};
-
-extern "C" cSceneBaseRunnerRecord* fn_80081CF8(cSceneRoster* roster, int base);
-
-// The scene's options. In progress: only the settings read by AI are modeled.
-// The name describes the object allocated by the scene's setup data.
-struct SceneGameOptions {
-    char mPad0[0xC];            // 0x00 settings before the tested mode are unmodeled
-    int mMode;                   // 0x0C mode compared by the live-play AI
-    char mPad10[0xC];           // 0x10 settings before the inning limit are unmodeled
-    int mInningLimit;           // 0x1C number of scheduled innings
-    char mPad20[0x20C];         // 0x20 other game settings are unmodeled
-    int mGameType;               // 0x22C game type selected at setup
-};
-
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
 // remain unknown.
 struct cSceneUnk6F8 {
     char mPad0[0x10];            // 0x000 layout before the options pointer is unmodeled
-    SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
-    cSceneRoster* mRoster;      // 0x014 both teams and shared game state
+    cGameSettings* mGameOptions; // 0x010 the settings of the game
+    cInGameState* mRoster;      // 0x014 both clubs and the situation
 };
-
-// Reads the saved roster entry's status. An unavailable player returns 2.
-extern "C" int fn_80097148(cSceneTeam* team, unsigned int index);
 
 // An entry in the scene's pool of balls, allocated together at scene setup.
 struct cSceneBallSlot {

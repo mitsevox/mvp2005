@@ -75,6 +75,8 @@ declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
+declared	cPickListBase::Unk30	src/common/database/picklist.h
+declared	cPickListBase::Unk38	src/common/database/picklist.h
 declared	cPlayer::Slot3	src/common/ai/player/player.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
@@ -122,6 +124,7 @@ symbol	Speech_Unk4006__Fi	0x8001B7F4
 symbol	Speech_Unk4007__Fii	0x8001B848
 symbol	Speech_Unk4008__Fi	0x8001B8A4
 symbol	Speech_UnkA002__Fi	0x8001B8F8
+symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
 symbol	Slot8__7cScript	0x801519A4
 symbol	Slot8__13cBlendCameras	0x80151FA0
 symbol	Slot8__11cDebugPrint	0x801523A4
@@ -524,6 +527,12 @@ symbol	Slot8__16cPadInputManagerii	0x802D8624
 symbol	Slot9__16cPadInputManagerii	0x802D890C
 symbol	Slot4__16cPadInputManager	0x802DE340
 symbol	Unk80303CA0__FPCcfffe	0x80303CA0
+symbol	Unk30__t13cPickListBase1ZUi	0x80353ECC
+symbol	Unk38__t13cPickListBase1ZUi	0x80353F24
+symbol	Unk30__t13cPickListBase1Zi	0x80354D14
+symbol	Unk38__t13cPickListBase1Zi	0x80354D6C
+symbol	Unk30__t13cPickListBase1ZUc	0x80355050
+symbol	Unk38__t13cPickListBase1ZUc	0x803550A8
 symbol	OnSetUnk40__10cBallState	0x8035AD80
 symbol	OnSetUnk4C__10cBallState	0x8035AD84
 symbol	Unk8035E318__14cPlayerPart58C	0x8035E318

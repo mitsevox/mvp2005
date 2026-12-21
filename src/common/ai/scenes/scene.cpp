@@ -89,12 +89,12 @@ float cScene::BlendTuningValues(float low, float high, int selector)
     return value;
 }
 
-extern "C" float fn_80087ABC(SceneGameOptions* options, int selector, int profile);
+extern "C" float fn_80087ABC(cGameSettings* options, int selector, int profile);
 
 // The option controls the blend between tuning endpoints. Without options use the midpoint.
 float cScene::GetTuningBlend(int selector)
 {
-    SceneGameOptions* options = mUnk6F8->mGameOptions;
+    cGameSettings* options = mUnk6F8->mGameOptions;
     if (!options)
         return 0.5f;
 
@@ -160,7 +160,7 @@ void cScene::ResetRosterPlayerScale()
 // The roster count bounds the search for available players on this side.
 int cScene::GetRosterCount(int side)
 {
-    const cSceneTeam& team = mUnk6F8->mRoster->mTeams[side];
+    const cInGameTeam& team = mUnk6F8->mRoster->mTeams[side];
     return team.mRosterCount;
 }
 
@@ -192,17 +192,15 @@ cPlayer* cScene::GetLineupPlayer(int side, int index)
         side = side == 3 ? batting : !batting;
     }
 
-    const cSceneTeam& team = mUnk6F8->mRoster->mTeams[side];
-    index = team.mLineup[index];
+    const cInGameTeam& team = mUnk6F8->mRoster->mTeams[side];
+    index = team.mLineup.mPositions[index];
     if (index != 0xFF)
         return mRosterPlayers[side][index];
     else
         return 0;
 }
 
-extern "C" int fn_800968C0(cSceneTeam* team, int playerID, int fallbackToFirst);
 extern "C" int fn_800A8898(cSceneUnk6F8* setup);
-extern "C" void fn_80081D70(cSceneRoster* roster);
 
 // Finds the live player for a saved roster ID, with the team lookup's first-slot fallback.
 cPlayer* cScene::GetPlayerByID(int side, int playerID)
@@ -214,7 +212,7 @@ cPlayer* cScene::GetPlayerByID(int side, int playerID)
         side = side == 3 ? batting : !batting;
     }
 
-    int index = fn_800968C0(&mUnk6F8->mRoster->mTeams[side], playerID, 1);
+    int index = mUnk6F8->mRoster->mTeams[side].FindRosterIndex(playerID, 1);
     cPlayer* player = 0;
     if (index != 0xFF)
         player = mRosterPlayers[side][index];
@@ -226,9 +224,9 @@ void cScene::AdvanceBattingOrder()
 {
     cSceneUnk6F8* setup = mUnk6F8;
     int side = fn_800A8898(setup);
-    cSceneBattingOrder& order = setup->mRoster->mTeams[side].mBattingOrder;
-    order.mPosition = (order.mPosition + 1) % order.mCount;
-    fn_80081D70(setup->mRoster);
+    cInGameTeam& team = setup->mRoster->mTeams[side];
+    team.mLineup.mOrder.Step();
+    setup->mRoster->ResetCount();
 }
 
 // Scene mode 1 uses the first roster player directly instead of a lineup selection.
@@ -335,8 +333,8 @@ cBallActor* cScene::GetSelectedBall()
 // Scenarios keep their bullpen pairing when play would otherwise reset it.
 bool cScene::IsScenarioMode()
 {
-    const SceneGameOptions* options = mUnk6F8->mGameOptions;
-    return options && options->mGameType == 11;
+    const cGameSettings* options = mUnk6F8->mGameOptions;
+    return options && options->mGameMode == GAMEMODE_SCENARIOMODE;
 }
 
 // Slots 10 through 12 hold the runners on first, second and third.

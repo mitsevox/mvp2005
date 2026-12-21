@@ -14,10 +14,6 @@
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/animationevent.h"
 
-extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
-extern "C" unsigned char fn_80097190(cSceneTeam* team, int relativeIndex);
-extern "C" int fn_80097300(cSceneTeam* team, int lineupIndex);
-extern "C" void fn_80081CCC(cSceneRoster* roster, int base);
 extern "C" int fn_8017C6BC(cAIManager* manager);
 extern "C" void fn_801A1EDC(cScene* scene);
 extern "C" void fn_801A98C4(cDefStrategyMgr* defense);
@@ -95,16 +91,15 @@ int cLineupSnapshot::CountRuns(int side)
 // Searches backward in the batting order for a player without an active slot.
 cPlayer* FindUnassignedLineupPlayer(cScene* scene)
 {
-    cSceneRoster* roster = scene->mUnk6F8->mRoster;
+    cInGameState* roster = scene->mUnk6F8->mRoster;
     int side = 0;
     if (roster->mState.mBattingSide != 0)
         side = 1;
-    cSceneTeam* team = &roster->mTeams[side];
-    int count = team->mBattingOrder.mCount;
+    cInGameTeam* team = &roster->mTeams[side];
+    int count = team->mLineup.mOrder.GetCount();
     cPlayer* player = 0;
     for (int offset = 1; offset < count - 3; ++offset) {
-        int position = fn_80097190(team, -offset);
-        int playerID = fn_80097300(team, position);
+        int playerID = team->GetBatter(team->GetUpcomingBatter(-offset));
         player = scene->GetPlayerByID(side, playerID);
         if (player && player->mSlot == 13)
             break;
@@ -129,7 +124,7 @@ bool ReleaseRestoredRunner(cPlayer* runner)
     cPlayerPart58C& movement = *runner;
     int base = movement.Unk8035E318();
     if (unsigned(base) <= 2)
-        fn_80081CCC(runner->mScene->mUnk6F8->mRoster, base);
+        runner->mScene->mUnk6F8->mRoster->ClearBaseRunner((FieldBase)base);
     runner->mScene->AssignPlayerSlot(runner, 13);
     movement.SaveCurrentBase(true);
     runner->SetModelNoPose(1);
@@ -257,8 +252,8 @@ void cAIManager::RefreshRosterAssignments()
 // Returns how many pitchers are assigned to warm up for the selected side.
 int cAIManager::GetBullpenPitcherCount(int side)
 {
-    const cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
-    return team.mBullpenCount;
+    const cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+    return team.mBullpen.mPitchers.GetCount();
 }
 
 // Supplies the live actors for the first two assigned bullpen pitchers, when present.
@@ -266,14 +261,14 @@ void cAIManager::GetBullpenPitchers(int side, cPlayer** first, cPlayer** second)
 {
     *first = 0;
     *second = 0;
-    cSceneTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
-    int count = team.mBullpenCount;
+    cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+    int count = team.mBullpen.mPitchers.GetCount();
     if (count > 0) {
-        int playerID = fn_80099B50(&team, 0);
+        int playerID = team.GetBullpenPlayer(0);
         *first = mScene->GetPlayerByID(side, playerID);
     }
     if (count > 1) {
-        int playerID = fn_80099B50(&team, 1);
+        int playerID = team.GetBullpenPlayer(1);
         *second = mScene->GetPlayerByID(side, playerID);
     }
 }
@@ -332,7 +327,7 @@ int cAIManager::GetBatterRunning()
 // Converts the plate-appearance count to a pitch-selection table index.
 int cAIManager::GetPitchCountIndex()
 {
-    const cSceneRoster& roster = *mScene->mUnk6F8->mRoster;
+    const cInGameState& roster = *mScene->mUnk6F8->mRoster;
     return roster.mState.mBalls + roster.mState.mStrikes * 4;
 }
 

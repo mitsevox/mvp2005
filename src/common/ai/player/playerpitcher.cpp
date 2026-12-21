@@ -8,22 +8,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 
-// The roster routines read a stat for one player in the selected team record.
 extern "C" {
-int fn_80097620(cSceneTeam*, int, unsigned char, int);
-int fn_8009764C(cSceneTeam*, int, unsigned char, int);
-float fn_80097678(cSceneTeam*, int, unsigned char, int);
-int fn_80097A9C(cSceneTeam*, int, unsigned char, int, int);
-float fn_80097B60(cSceneTeam*, int, unsigned char, int, int);
-int fn_80097EA4(cSceneTeam*, int, unsigned char, int, int);
-float fn_80097F68(cSceneTeam*, int, unsigned char, int, int);
-int fn_800983C8(cSceneTeam*, int, unsigned char);
-int fn_8009841C(cSceneTeam*, int, unsigned char);
-float fn_80098470(cSceneTeam*, int, unsigned char);
-int fn_8009896C(cSceneTeam*, int, unsigned char, int);
-float fn_800989C8(cSceneTeam*, int, unsigned char, int);
-int fn_80098C68(cSceneTeam*, int, unsigned char, int);
-float fn_80098CC4(cSceneTeam*, int, unsigned char, int);
 int fn_80254374(cPlayerRatings* ratings, int attribute);
 }
 
@@ -102,136 +87,136 @@ void cPlayerPitcher::AdvanceCounter38()
 int cPlayerRatings::Unk80253DB0(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097620(team, category, (unsigned char)player->mByte70C, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetBattingStat(category, (unsigned char)player->mByte70C, split);
 }
 
 // Reads a second family of integer stats from the selected roster split.
 int cPlayerRatings::Unk80253DF4(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_8009764C(team, category, (unsigned char)player->mByte70C, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetPitchingStat(category, (unsigned char)player->mByte70C, split);
 }
 
 // Reads a floating-point stat from the selected roster split.
 float cPlayerRatings::Unk80253E38(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097678(team, category, (unsigned char)player->mByte70C, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetPitchingAverage(category, (unsigned char)player->mByte70C, split);
 }
 
 // Reads an integer stat from the selected record group and split.
 int cPlayerRatings::Unk80253E7C(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097A9C(team, category, (unsigned char)player->mByte70C, group, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetPitchingSplitStat(category, (unsigned char)player->mByte70C, group, split);
 }
 
 // Reads a floating-point stat from the selected record group and split.
 float cPlayerRatings::Unk80253EC4(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097B60(team, category, (unsigned char)player->mByte70C, group, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetPitchingSplitAverage(category, (unsigned char)player->mByte70C, group, split);
 }
 
 // Reads a second family of integer stats from the selected record group and split.
 int cPlayerRatings::Unk80253F0C(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097EA4(team, category, (unsigned char)player->mByte70C, group, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetBattingSplitStat(category, (unsigned char)player->mByte70C, group, split);
 }
 
 // Reads a second family of floating-point stats from the selected record group and split.
 float cPlayerRatings::Unk80253F54(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097F68(team, category, (unsigned char)player->mByte70C, group, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetBattingSplitAverage(category, (unsigned char)player->mByte70C, group, split);
 }
 
 // Adds the integer stat across both roster splits.
 int cPlayerRatings::Unk80253F9C(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_800983C8(team, category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonBattingStat(category, (unsigned char)player->mByte70C);
 }
 
 // Adds the second family's integer stat across both roster splits.
 int cPlayerRatings::Unk80253FDC(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_8009841C(team, category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonPitchingStat(category, (unsigned char)player->mByte70C);
 }
 
 // Reads a floating-point stat using both roster splits.
 float cPlayerRatings::Unk8025401C(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80098470(team, category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonPitchingAverage(category, (unsigned char)player->mByte70C);
 }
 
 // Adds the selected record group's integer stat across both roster splits.
 int cPlayerRatings::Unk8025405C(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_8009896C(team, category, (unsigned char)player->mByte70C, group);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonPitchingSplitStat(category, (unsigned char)player->mByte70C, group);
 }
 
 // Reads the selected record group's floating-point stat using both roster splits.
 float cPlayerRatings::Unk802540A0(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_800989C8(team, category, (unsigned char)player->mByte70C, group);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonPitchingSplitAverage(category, (unsigned char)player->mByte70C, group);
 }
 
 // Adds the second family's integer stat for the selected group across both roster splits.
 int cPlayerRatings::Unk802540E4(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80098C68(team, category, (unsigned char)player->mByte70C, group);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonBattingSplitStat(category, (unsigned char)player->mByte70C, group);
 }
 
 // Reads the second family's floating-point stat for the selected group across both roster splits.
 float cPlayerRatings::Unk80254128(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80098CC4(team, category, (unsigned char)player->mByte70C, group);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonBattingSplitAverage(category, (unsigned char)player->mByte70C, group);
 }
 
 // Copies the requested part of the player's name from the roster entry.
 char* cPlayerRatings::CopyRosterName(int part, char* output)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return team->mBatterRecords.DatabaseExtendedMainRowIndex::ReadText(part, (unsigned char)player->mByte70C, output);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadText(part, (unsigned char)player->mByte70C, output);
 }
 
 // Reads the selected floating-point value from the batter roster collection.
 float cPlayerRatings::GetBatterRecordFloat(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return team->mBatterRecords.DatabaseExtendedMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
 }
 
 // Reads the selected floating-point value from the pitcher roster collection.
 float cPlayerRatings::GetPitcherRecordFloat(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return team->mPitcherRecords.DatabaseAuxiliaryMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
 }
 
 void cPlayerPart58C::Reset()

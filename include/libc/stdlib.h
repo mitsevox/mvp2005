@@ -10,9 +10,6 @@
 
 #define RAND_MAX 32767
 
-void srand(unsigned int seed);
-int rand(void);
-void abort(void);
 #if !defined(__cplusplus) || defined(__MWERKS__)
 void exit(int status);
 #endif
@@ -24,6 +21,9 @@ extern "C" {
 void exit(int status) __attribute__((noreturn));
 #endif
 
+void srand(unsigned int seed);
+int rand(void);
+void abort(void);
 int atoi(const char *s);
 double atof(const char *s);
 void *bsearch(const void *key, const void *base, size_t nmemb, size_t size,
