@@ -8,12 +8,14 @@ extern "C" void ClearDatabaseLinkRow(DatabaseLinkRow* row);
 // Reads the payload value a team keeps under one of its keys.
 extern "C" int fn_8057CF60(int index, unsigned int team);
 
+// Every choice at its default. mUnk568 is the one member that SetToDefaults leaves alone.
 cFEScreenData::cFEScreenData()
 {
     SetToDefaults();
     mUnk568 = -1;
 }
 
+// Called when a game mode is picked, so that a mode starts with no choices left from another.
 void cFEScreenData::SetToDefaults()
 {
     ResetUnk000();
@@ -135,6 +137,7 @@ void cFEScreenData::ResetUnk000()
     mDate.mYear = 1000;
 }
 
+// Stores three values that travel together; the date is not touched.
 void cFEScreenData::SetUnk000(int a, int b, int c)
 {
     mUnk000 = a;
@@ -142,6 +145,7 @@ void cFEScreenData::SetUnk000(int a, int b, int c)
     mUnk008 = c;
 }
 
+// Reads the three values that SetUnk000 stores.
 void cFEScreenData::GetUnk000(int* a, int* b, int* c)
 {
     *a = mUnk000;
@@ -149,6 +153,7 @@ void cFEScreenData::GetUnk000(int* a, int* b, int* c)
     *c = mUnk008;
 }
 
+// Clears the second group of three values.
 void cFEScreenData::ResetUnk014()
 {
     mUnk014 = 0;
@@ -156,6 +161,7 @@ void cFEScreenData::ResetUnk014()
     mUnk01C = 0;
 }
 
+// Stores the second group of three values.
 void cFEScreenData::SetUnk014(int a, int b, int c)
 {
     mUnk014 = a;
@@ -163,6 +169,7 @@ void cFEScreenData::SetUnk014(int a, int b, int c)
     mUnk01C = c;
 }
 
+// Reads the second group of three values.
 void cFEScreenData::GetUnk014(int* a, int* b, int* c)
 {
     *a = mUnk014;
@@ -170,82 +177,96 @@ void cFEScreenData::GetUnk014(int* a, int* b, int* c)
     *c = mUnk01C;
 }
 
+// Stores the number that the round of the playoffs is looked up with (cFERoundIs).
 void cFEScreenData::SetUnk600(int value)
 {
     mUnk600 = value;
 }
 
+// Looks the number up in the database's first label row.
 int cFEScreenData::GetUnk600Payload()
 {
     return fn_8057CF60(lbl_8061930C->GetLabelRowWord(0), mUnk600);
 }
 
+// Clears the value beside the date.
 void cFEScreenData::ResetUnk010()
 {
     mUnk010 = 0;
 }
 
+// A zero value needs a higher key than the one kept, and does not change the key.
 void cFEScreenData::SetUnk064(int value, int key)
 {
     if (value == 0) {
         if (key > mUnk068)
-            mUnk064 = value;
+            mUnk064 = 0;
     } else {
         mUnk064 = value;
         mUnk068 = key;
     }
 }
 
+// Stores one value that screens hand on.
 void cFEScreenData::SetUnk074(int value)
 {
     mUnk074 = value;
 }
 
+// Reads the value that SetUnk074 stores; 0 when no screen has set it.
 int cFEScreenData::GetUnk074()
 {
     return mUnk074;
 }
 
+// Stores a pair of values that screens hand on.
 void cFEScreenData::SetUnk07C(int a, int b)
 {
     mUnk07C = a;
     mUnk080 = b;
 }
 
+// Reads the pair that SetUnk07C stores.
 void cFEScreenData::GetUnk07C(int* a, int* b)
 {
     *a = mUnk07C;
     *b = mUnk080;
 }
 
+// Stores another pair, which starts out as 1 and 0.
 void cFEScreenData::SetUnk084(int a, int b)
 {
     mUnk084 = a;
     mUnk088 = b;
 }
 
+// Reads the pair that SetUnk084 stores.
 void cFEScreenData::GetUnk084(int* a, int* b)
 {
     *a = mUnk084;
     *b = mUnk088;
 }
 
+// Clears a pair of values, which has no function to set it here.
 void cFEScreenData::ResetUnk020()
 {
     mUnk020 = 0;
     mUnk024 = 0;
 }
 
+// Keeps a copy, so the screen that built the row can go away.
 void cFEScreenData::SetLinkRow(const DatabaseLinkRow* row)
 {
     mLinkRow = *row;
 }
 
+// Gives the kept row itself, so a screen can go on changing it.
 DatabaseLinkRow* cFEScreenData::GetLinkRow()
 {
     return &mLinkRow;
 }
 
+// values may be 0 when count is 0.
 void cFEScreenData::SetUnk59C(const int* values, int count)
 {
     for (int index = 0; index < 25; ++index) {
@@ -257,21 +278,25 @@ void cFEScreenData::SetUnk59C(const int* values, int count)
     mUnk598Count = count;
 }
 
+// Takes the day from the season's calendar.
 void cFEScreenData::SetDayToCurrent()
 {
     mDay = cSeason::Get()->GetCurrentDay();
 }
 
+// Read by the screens that show one day of the season.
 int cFEScreenData::GetDay() const
 {
     return mDay;
 }
 
+// Remembers the season's current day a second time, apart from the day to show.
 void cFEScreenData::SetUnk644ToCurrent()
 {
     mUnk644 = cSeason::Get()->GetCurrentDay();
 }
 
+// Reads the day that SetUnk644ToCurrent remembered.
 int cFEScreenData::GetUnk644() const
 {
     return mUnk644;

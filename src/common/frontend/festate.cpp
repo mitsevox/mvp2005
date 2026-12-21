@@ -14,6 +14,7 @@ extern "C" void RegisterFrontEndStates()
     static cFEState sState;
 }
 
+// A state with no screen file and no part of the game; its record fills it in.
 cFEState::cFEState() : cTunables(0x8CA866F4), mIsGameState(false), mGameState(-1), mFileName(0), mName(0)
 {
     mLayoutName[0] = 0;
@@ -26,11 +27,13 @@ cFEState::~cFEState()
         cFEStateMachine::SetGameState(mGameState, 0);
 }
 
+// A new, empty state for a record being read.
 cTunables* cFEState::Create()
 {
     return new (gMainHeap) cFEState;
 }
 
+// The fields of a state record, by the names they have in the file.
 void cFEState::Register()
 {
     AddBool("isgamestate", &mIsGameState, 0, 0);
@@ -40,11 +43,13 @@ void cFEState::Register()
     AddHash("filename", &mFileName);
 }
 
+// Transitions are numbered in the order they are tried.
 cFEStateTransition* cFEState::GetTransition(int index)
 {
     return mTransitions.Get(index);
 }
 
+// The list of transitions is the only memory a state owns.
 void cFEState::CopyOwnedDataTo(cTunables* destination)
 {
     ((cFEState*)destination)->mTransitions.Copy(mTransitions);
@@ -90,6 +95,7 @@ void cFETransitionList::Parse(const char* text, int size)
         mTransitions[index] = transitions[index];
 }
 
+// Looks the transition up by its name hash; 0 when no record has it.
 cFEStateTransition* cFETransitionList::Get(int index)
 {
     return (cFEStateTransition*)cTunablesList::Get()->Find(0x6A8513FF, mTransitions[index], 0);
@@ -108,6 +114,7 @@ void cFETransitionList::Copy(const cFETransitionList& other)
     }
 }
 
+// Frees the name hashes.
 cFETransitionList::~cFETransitionList()
 {
     if (mTransitions) {
@@ -117,15 +124,19 @@ cFETransitionList::~cFETransitionList()
     }
 }
 
+// Leads nowhere, holds for any control and does nothing until its record is read.
 cFEStateTransition::cFEStateTransition() : cTunables(0x6A8513FF), mTo(0) {}
 
+// The conditions and actions clean up after themselves.
 cFEStateTransition::~cFEStateTransition() {}
 
+// A new, empty transition for a record being read.
 cTunables* cFEStateTransition::Create()
 {
     return new (gMainHeap) cFEStateTransition;
 }
 
+// The conditions and the actions each get a group of their own in the editor.
 void cFEStateTransition::Register()
 {
     BeginGroup("Conditions_For_Transition");
@@ -148,11 +159,13 @@ void cFEStateTransition::Register()
     AddHash("To", &mTo);
 }
 
+// 0 when no state has the name.
 cFEState* cFEStateTransition::GetTarget()
 {
     return (cFEState*)cTunablesList::Get()->Find(0x8CA866F4, mTo, 0);
 }
 
+// The first condition that fails rules the transition out.
 bool cFEStateTransition::CanTake(const cFEScreenName& control)
 {
     if (!mExcludeSKUList.Check(control))
@@ -170,6 +183,7 @@ bool cFEStateTransition::CanTake(const cFEScreenName& control)
     return true;
 }
 
+// In the order the record lists them.
 void cFEStateTransition::Take(const cFEExit& exit)
 {
     mActionList.Perform(exit);

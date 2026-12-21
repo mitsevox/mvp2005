@@ -16,21 +16,26 @@ static unsigned int sHistoryFiles[12] = { 0 };
 static unsigned int sHistoryStates[12] = { 0 };
 static int sHistoryTop = -1;
 
+// No return states yet; mPoints is not cleared.
 cFEStateMachine::cFEStateMachine() : mPlayed(0), mQuit(0) {}
 
+// The tables and the history are not part of the object and stay as they are.
 cFEStateMachine::~cFEStateMachine() {}
 
+// Makes the one state machine when the game starts.
 void cFEStateMachine::Create()
 {
     sStateMachine = new (0) cFEStateMachine;
 }
 
+// Deletes it, at shutdown or when the front end manager goes away.
 void cFEStateMachine::Destroy()
 {
     delete sStateMachine;
     sStateMachine = 0;
 }
 
+// 0 before Create and after Destroy.
 cFEStateMachine* cFEStateMachine::Get()
 {
     return sStateMachine;
@@ -60,6 +65,7 @@ cFEState* cFEStateMachine::GetStateAfter(int gameState, const char* control)
     return 0;
 }
 
+// Files it in the override table while the record list has a fallback list.
 void cFEStateMachine::SetGameState(int gameState, unsigned int state)
 {
     if (gameState < FE_NUM_GAMESTATES) {
@@ -70,6 +76,7 @@ void cFEStateMachine::SetGameState(int gameState, unsigned int state)
     }
 }
 
+// Called on the way into a game (cFESetReturnStates).
 void cFEStateMachine::SetReturnStates(unsigned int played, unsigned int quit, unsigned int points)
 {
     mPlayed = played;
@@ -77,6 +84,7 @@ void cFEStateMachine::SetReturnStates(unsigned int played, unsigned int quit, un
     mPoints = points;
 }
 
+// Cuts the history back to the state, so that going back works from there.
 cFEState* cFEStateMachine::GetReturnState(int gameEnd)
 {
     cFEState* state;
@@ -90,21 +98,25 @@ cFEState* cFEStateMachine::GetReturnState(int gameEnd)
     return state;
 }
 
+// For a game that was played to the end.
 cFEState* cFEStateMachine::GetPlayedState()
 {
     return (cFEState*)cTunablesList::Get()->Find(cFEState::ClassName(), mPlayed);
 }
 
+// For a game that was quit.
 cFEState* cFEStateMachine::GetQuitState()
 {
     return (cFEState*)cTunablesList::Get()->Find(cFEState::ClassName(), mQuit);
 }
 
+// For a game that was won on points.
 cFEState* cFEStateMachine::GetPointsState()
 {
     return (cFEState*)cTunablesList::Get()->Find(cFEState::ClassName(), mPoints);
 }
 
+// Forgets the states passed through, so that nothing can be gone back to.
 void cFEStateMachine::ClearHistory()
 {
     for (int entry = 0; entry < 12; ++entry) {
@@ -114,6 +126,7 @@ void cFEStateMachine::ClearHistory()
     sHistoryTop = -1;
 }
 
+// Looks for the newest entry with the screen file of state.
 void cFEStateMachine::UpdateHistory(cFEState* state, cFEState* from)
 {
     unsigned int file = state->GetFile();

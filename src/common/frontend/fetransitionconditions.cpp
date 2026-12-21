@@ -60,6 +60,7 @@ bool cFECondition::ParseEnabled(const char*& text, int size)
     return false;
 }
 
+// Set when at least one machine is ticked.
 bool cFEExcludeSKUList::IsSet() const
 {
     if (mSKUs == 0)
@@ -104,11 +105,13 @@ void cFEExcludeSKUList::Parse(const char* text, int size)
     }
 }
 
+// A list of check boxes.
 void cFEExcludeSKUList::Register(cTunables* record)
 {
     record->AddParsable("checkboxlist", "ExcludeSKUList", this, sSKUChoices);
 }
 
+// An empty name accepts every control.
 bool cFEControlName::IsSet() const
 {
     return strlen(mName.mText) != 0;
@@ -119,10 +122,10 @@ bool cFEControlName::Check(const cFEScreenName& control)
 {
     if (!IsSet())
         return true;
-    else
-        return strcmp(control.mText, mName.mText) == 0;
+    return strcmp(control.mText, mName.mText) == 0;
 }
 
+// The switch, then the name of the control.
 void cFEControlName::Parse(const char* text, int size)
 {
     if (strlen(text) != 0) {
@@ -134,11 +137,13 @@ void cFEControlName::Parse(const char* text, int size)
     }
 }
 
+// A check box with a text field, ticked to begin with.
 void cFEControlName::Register(cTunables* record)
 {
     record->AddParsable("checkboxenablededit", "ControlName", this, "1,Name");
 }
 
+// No file means the way in does not matter.
 bool cFEPreviousFlow::IsSet() const
 {
     return mFile != 0;
@@ -158,6 +163,7 @@ bool cFEPreviousFlow::Check(const cFEScreenName&, unsigned int target)
     return cFEStateMachine::Get()->CameFrom(mFile, target);
 }
 
+// The switch, then the name of the screen file.
 void cFEPreviousFlow::Parse(const char* text, int size)
 {
     if (strlen(text) != 0) {
@@ -169,11 +175,13 @@ void cFEPreviousFlow::Parse(const char* text, int size)
     }
 }
 
+// A check box with a text field.
 void cFEPreviousFlow::Register(cTunables* record)
 {
     record->AddParsable("checkboxenablededit", "PreviousFlow", this, "0,Name");
 }
 
+// -999 accepts any round.
 bool cFERoundIs::IsSet() const
 {
     if (mRound == -999)
@@ -184,9 +192,12 @@ bool cFERoundIs::IsSet() const
 // Compares with the round of the series the front end is showing.
 bool cFERoundIs::Check(const cFEScreenName&)
 {
-    return IsSet() ? mRound == fn_8057CE00(cFESettings::Get()->mData.mUnk600) : true;
+    if (!IsSet())
+        return true;
+    return mRound == fn_8057CE00(cFESettings::Get()->mData.mUnk600);
 }
 
+// The switch, then the name of a round.
 void cFERoundIs::Parse(const char* text, int size)
 {
     if (strlen(text) != 0) {
@@ -205,11 +216,13 @@ void cFERoundIs::Parse(const char* text, int size)
     }
 }
 
+// A check box with the list of rounds.
 void cFERoundIs::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "RoundIs", this, sRoundChoices);
 }
 
+// -999 rules out no round.
 bool cFERoundIsNot::IsSet() const
 {
     if (mRound == -999)
@@ -228,6 +241,7 @@ bool cFERoundIsNot::Check(const cFEScreenName&)
     return holds;
 }
 
+// The switch, then the name of a round.
 void cFERoundIsNot::Parse(const char* text, int size)
 {
     if (strlen(text) != 0) {
@@ -246,11 +260,13 @@ void cFERoundIsNot::Parse(const char* text, int size)
     }
 }
 
+// A check box with the list of rounds.
 void cFERoundIsNot::Register(cTunables* record)
 {
     record->AddParsable("checkboxenabledcombo", "RoundIsNot", this, sRoundChoices);
 }
 
+// Set when at least one question is ticked.
 bool cFECheckList::IsSet() const
 {
     if (mChecks == 0)
@@ -310,6 +326,7 @@ void cFECheckList::Parse(const char* text, int size)
     }
 }
 
+// A list of check boxes.
 void cFECheckList::Register(cTunables* record)
 {
     record->AddParsable("checkboxlist", "CheckList", this, sCheckChoices);
