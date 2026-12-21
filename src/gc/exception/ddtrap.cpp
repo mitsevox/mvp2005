@@ -1,8 +1,10 @@
 // ddtrap.cpp: the crash handler. On a crash, or a failed release assert, it prints a report on
 // the TV, to the debug output and to crash.txt: the registers, the code around the fault, the call
-// stack with function names looked up in the link map on the disc, free memory and the time played.
+// stack with function names looked up in the link map on the disc, free memory and the time since
+// start-up.
 // Name: EA's path string "C:/mvp2004/source/gc/exception/ddtrap.cpp" (0x805C5E08), which the halt
-// at the end of HandleException passes with its line number. Built inside exception_all.cpp.
+// at the end of HandleException passes with its line number. That __LINE__ value is EA's, set with
+// #line. Built inside exception_all.cpp.
 #include "eagl/device.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/exceptionreport.h"

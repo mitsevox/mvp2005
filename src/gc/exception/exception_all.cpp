@@ -169,15 +169,16 @@ inline float ClampChannel(const float& value)
     return CLAMP(value, 0.0f, 255.0f);
 }
 
-// Four colour bytes in one word, in the order the packing function gives them.
+// Four colour bytes in one word, from the top byte down. Which channel goes where is up to the
+// packing function.
 union PackedColor {
     unsigned int word;
     struct {
-        unsigned int red : 8;
-        unsigned int green : 8;
-        unsigned int blue : 8;
-        unsigned int alpha : 8;
-    } channel;
+        unsigned int first : 8;
+        unsigned int second : 8;
+        unsigned int third : 8;
+        unsigned int fourth : 8;
+    } bytes;
 };
 
 // Initializes the color to opaque black.
@@ -241,13 +242,13 @@ unsigned int cFloatColor::PackRgba() const
     COORD4 scaled = mColor * 255.0f;
     PackedColor packed;
     unsigned char red = (unsigned char)(ClampChannel(scaled.x) + 0.5f);
-    packed.channel.red = red;
+    packed.bytes.first = red;
     unsigned char green = (unsigned char)(ClampChannel(scaled.y) + 0.5f);
-    packed.channel.green = green;
+    packed.bytes.second = green;
     unsigned char blue = (unsigned char)(ClampChannel(scaled.z) + 0.5f);
-    packed.channel.blue = blue;
+    packed.bytes.third = blue;
     unsigned char alpha = (unsigned char)(ClampChannel(scaled.w) + 0.5f);
-    packed.channel.alpha = alpha;
+    packed.bytes.fourth = alpha;
     return packed.word;
 }
 
@@ -268,10 +269,10 @@ unsigned int cFloatColor::PackBgra() const
 {
     const float scale = 255.0f;
     PackedColor packed;
-    packed.channel.red = (int)(mColor.z * scale);
-    packed.channel.green = (int)(mColor.y * scale);
-    packed.channel.blue = (int)(mColor.x * scale);
-    packed.channel.alpha = (int)(mColor.w * scale);
+    packed.bytes.first = (int)(mColor.z * scale);
+    packed.bytes.second = (int)(mColor.y * scale);
+    packed.bytes.third = (int)(mColor.x * scale);
+    packed.bytes.fourth = (int)(mColor.w * scale);
     return packed.word;
 }
 
