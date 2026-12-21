@@ -19,6 +19,26 @@ inline void ProfilerRegion::History::Record(unsigned int index, float cycles, fl
     mTotalValue += value;
 }
 
+// Starts a region's moving window with no samples.
+inline ProfilerRegion::History::History() : mTotalCycles(0.0f), mTotalValue(0.0f) {
+    for (int i = 0; i < 32; ++i) {
+        mValues[i] = 0.0f;
+        mCycles[i] = 0.0f;
+    }
+}
+
+// Registers a region with its label and bar colour.
+inline ProfilerRegion::ProfilerRegion(const char* name, unsigned int colour)
+    : mName(name), mColour(colour), mCycleCount(0), mHighWaterCycles(0), mHighWaterValue(0.0f),
+      mZeroFrames(32), mFlash(0) {
+    AddRegionToList();
+}
+
+// Removes this region from the list at shutdown.
+inline ProfilerRegion::~ProfilerRegion() {
+    RemoveRegionFromList();
+}
+
 // Incorporates this frame in the displayed moving average and peak readings.
 void ProfilerRegion::ProcessRegion(unsigned int frameTime) {
     float time = mCycleCount;
@@ -110,38 +130,11 @@ void Profiler::CloseProfileSection() {
 // Returns timing to the parent or detaches a section already paused by its child.
 Profiler::~Profiler() {
     if (mOpen) {
-        mProfileRegion.mCycleCount += GetCycle() - mEntryCycleCount;
-        mOpen = false;
-        Profiler* previous = mPreviousProfile;
-        if (!previous->mOpen) {
-            gCurrentProfile = previous;
-            unsigned int time = GetCycle();
-            previous->mOpen = true;
-            previous->mEntryCycleCount = time;
-        }
+        CloseProfileSection();
+        mPreviousProfile->StartProfileSection();
     } else if (mNextProfile) {
         mNextProfile->mPreviousProfile = mPreviousProfile;
     }
-}
-
-// Starts a region's moving window with no samples.
-inline ProfilerRegion::History::History() : mTotalCycles(0.0f), mTotalValue(0.0f) {
-    for (int i = 0; i < 32; ++i) {
-        mValues[i] = 0.0f;
-        mCycles[i] = 0.0f;
-    }
-}
-
-// Registers a region with its label and bar colour.
-inline ProfilerRegion::ProfilerRegion(const char* name, unsigned int colour)
-    : mName(name), mColour(colour), mCycleCount(0), mHighWaterCycles(0), mHighWaterValue(0.0f),
-      mZeroFrames(32), mFlash(0) {
-    AddRegionToList();
-}
-
-// Removes this region from the list at shutdown.
-inline ProfilerRegion::~ProfilerRegion() {
-    RemoveRegionFromList();
 }
 
 namespace EAGL {
