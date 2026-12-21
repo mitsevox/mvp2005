@@ -4,8 +4,8 @@
 // and "Initialising GeomLib". The asserts' __LINE__ values are EA's, set with #line. Built inside
 // geomlib_all.cpp (geomlib is one unit). Its place there (the map's edges are open): from the
 // constructor at 0x802E377C, after geomgroup.cpp's Prepare, to the loader's end before
-// geommesh.cpp's first function (0x802E4B98). In progress: Init is not exact yet
-// (docs/tried/Init__7GeomLibP11GeomLibHosti.md); the loader (0x802E3FC4) is not written yet.
+// geommesh.cpp's first function (0x802E4B98). The loader (0x802E3FC4) is not
+// written yet.
 #include "common/geomlib/geomlib.h"
 
 // The first library built is the one everything uses.
@@ -36,7 +36,8 @@ void GeomLib::Init(GeomLibHost* host, int numRecords) {
     mNumRecords = numRecords;
     mRecords = new GeomIntersectionRecord[numRecords];
     RegisterTests();
-    GeomGetMaterial(0);
+    GeomMaterial material;
+    GeomGetMaterial(&material, 0);
 }
 
 // Frees the pool, then the library itself.

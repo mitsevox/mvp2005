@@ -76,11 +76,11 @@ int cCircleList::Choose(cPlayer* player, float angle, cChoice* choice) {
     if (player->mAnimFixed)
         angle = mFixedAngle;
     if (mLastAngle == angle) {
-        choice->mKind = mKind;
-        choice->mAsset = mFrom;
-        choice->mAsset2 = mTo;
-        choice->mBlend = mFromWeight;
-        choice->mBlend2 = mToWeight;
+        choice->mAssetCount = mAssetCount;
+        choice->mAssets[0] = mFrom;
+        choice->mAssets[1] = mTo;
+        choice->mWeights[0] = mFromWeight;
+        choice->mWeights[1] = mToWeight;
         return 1;
     }
     mLastAngle = angle;
@@ -103,21 +103,21 @@ int cCircleList::Choose(cPlayer* player, float angle, cChoice* choice) {
         if (toNext > fromPrev)
             pick = prev;
         if (!mNoBlend && toNext > 1e-6f && fromPrev > 1e-6f) {
-            choice->mKind = 2;
-            mKind = 2;
+            choice->mAssetCount = 2;
+            mAssetCount = 2;
             float span = nextAngle - prevAngle;
             float t = fromPrev / span;
-            choice->mBlend = mFromWeight = 1.0f - t;
-            choice->mBlend2 = mToWeight = t;
-            choice->mAsset = mFrom = mEntries[prev].mAsset;
-            choice->mAsset2 = mTo = mEntries[next].mAsset;
+            choice->mWeights[0] = mFromWeight = 1.0f - t;
+            choice->mWeights[1] = mToWeight = t;
+            choice->mAssets[0] = mFrom = mEntries[prev].mAsset;
+            choice->mAssets[1] = mTo = mEntries[next].mAsset;
             return 1;
         }
     } else
         result = 1;
-    choice->mKind = mKind = 1;
-    choice->mAsset = mFrom = mEntries[pick].mAsset;
-    choice->mBlend = mFromWeight = 1.0f;
+    choice->mAssetCount = mAssetCount = 1;
+    choice->mAssets[0] = mFrom = mEntries[pick].mAsset;
+    choice->mWeights[0] = mFromWeight = 1.0f;
     return result;
 }
 

@@ -663,6 +663,10 @@ public:
 class cChooseContext {
 public:
     virtual cPlayer* GetPlayer() = 0;
+    // Where these nodes are in the player's skeleton.
+    virtual int GetHipsNodeIndex() = 0;
+    virtual int GetTrajectoryNodeIndex() = 0;
+    virtual int GetLeftConstraintNodeIndex() = 0;
 };
 
 namespace EAGL { class Model; }
