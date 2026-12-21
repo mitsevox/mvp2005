@@ -19,12 +19,24 @@ public:
 
     void RequestNamedCamera(int useName, const char* name);
 
+    // A script has replaced the gameplay camera, with its own camera or its own movement.
+    bool IsOverridden() const { return mMovementOverridden || mCameraOverridden; }
+
+    // Moves straight to the next camera instead of blending to it.
+    void Snap() { mSnap = 1; }
+
 private:
-    char mPad0C[0x8C]; // Camera state preceding the named request.
+    char mPad0C[0x8]; // Camera state preceding the script's camera.
+    int mCameraOverridden;
+    char mPad18[0x10]; // The script's camera names and the start of its movement settings.
+    int mMovementOverridden;
+    char mPad2C[0x6C]; // Movement settings and camera state preceding the named request.
     int mUseNamedCamera;
     unsigned int mCameraKey;
     int mRequestPending;
     char mCameraName[32];
+    char mPadC4[0x84]; // Unmodeled camera state.
+    int mSnap;
 };
 
 #endif

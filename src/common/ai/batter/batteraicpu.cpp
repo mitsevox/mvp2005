@@ -30,9 +30,6 @@ struct cSceneListUnk {
 };
 extern cSceneListUnk* lbl_8068B618;
 
-// The speed, in miles per hour, the CPU batter expects of the side's pitcher.
-extern "C" float fn_8022E7F0(cPitcherAI* pitcher, int side);
-
 // Built by the cBatterAI constructor: no batter AI or scene yet.
 cBatterAICPU::cBatterAICPU()
 {
@@ -323,17 +320,20 @@ void cBatterAICPU::Unk801D5CBC()
 // Starts both sides' expected pitch speeds afresh.
 void cBatterAICPU::Update()
 {
-    mExpectedSpeed.SetSpeed(fn_8022E7F0(mScene->mUnk700->mPitcherAI, mScene->GetPitchingSide()),
-                            mScene->GetPitchingSide());
-    mExpectedSpeed.SetSpeed(fn_8022E7F0(mScene->mUnk700->mPitcherAI, mScene->GetBattingSide()),
-                            mScene->GetBattingSide());
+    mExpectedSpeed.SetSpeed(
+        mScene->mUnk700->mPitcherAI->GetAveragePitchSpeed(mScene->GetPitchingSide()),
+        mScene->GetPitchingSide());
+    mExpectedSpeed.SetSpeed(
+        mScene->mUnk700->mPitcherAI->GetAveragePitchSpeed(mScene->GetBattingSide()),
+        mScene->GetBattingSide());
 }
 
 // Starts the pitching side's expected pitch speed afresh.
 void cBatterAICPU::ResetExpectedPitchSpeed()
 {
-    mExpectedSpeed.SetSpeed(fn_8022E7F0(mScene->mUnk700->mPitcherAI, mScene->GetPitchingSide()),
-                            mScene->GetPitchingSide());
+    mExpectedSpeed.SetSpeed(
+        mScene->mUnk700->mPitcherAI->GetAveragePitchSpeed(mScene->GetPitchingSide()),
+        mScene->GetPitchingSide());
 }
 
 // Forgets the last swing decision and counts this pitch's speed in what the CPU batter expects of

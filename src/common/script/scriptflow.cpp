@@ -159,53 +159,6 @@ int cPlayManagerArgumentScript::Update(cScriptCommandContext*, int, float, float
     return 1;
 }
 
-// Gives the script record its registered tuning name.
-const char* cScript::GetName()
-{
-    return "cScript";
-}
-
-// Tags the script record for tuning-list lookup.
-unsigned int cScript::GetTypeId()
-{
-    return 0x916112DD;
-}
-
-// A script record has no extra action for this tuning hook.
-void cScript::Slot8()
-{
-}
-
-// Creates an empty script record on the main heap.
-cTunables* cScript::Create()
-{
-    return new (gMainHeap) cScript;
-}
-
-// Finds a named script in the tuning registry.
-cScript* cScript::Find(unsigned int name)
-{
-    return (cScript*)cTunablesList::Get()->Find(0x916112DD, name, 0);
-}
-
-// Provides the commands assigned to an actor track.
-cScriptTrackSequence* cScript::GetActorTrackSequence(int track)
-{
-    return &mActorTracks[track].mSequence;
-}
-
-// Provides the activation setting for an actor track.
-bool cScript::GetActorTrackEnabled(int track)
-{
-    return mActorTracks[track].mEnabled;
-}
-
-// Provides the configured actor selection for the track.
-int cScript::GetActorTrackSelector(int track)
-{
-    return mActorTracks[track].mActorSelector;
-}
-
 // Starts with no subroutine queued by this command.
 cGosub::cGosub() : cScriptCommand(0xF4115D88)
 {
