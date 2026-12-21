@@ -316,7 +316,7 @@ int cMatrixChooser::FindRunSpeeds(cChooseContext* context, float* speeds) {
         frames = animation->GetFrameCount();
         seconds = (frames - 1.0f) / animation->GetAnimInfo()->GetDataRate();
         speed = distance / seconds;
-        y = speed * (1.0f / kFullRunSpeed);
+        y = speed / kFullRunSpeed;
         mList.SetY(i, y);
         if (x > 0.48 && x < 0.52) {
             runs[count].mAnimation = animation;
@@ -342,6 +342,6 @@ float GetRunSpeedRatio(cChooseContext* context) {
     float speed = player->BlendCounter8D4(player->mRecord734.Get(kValue01));
     float ratio = speed / top;
     ratio = CLAMP(ratio, 0.0f, 1.0f);
-    ratio *= (1.0f / kFullRunSpeed) * full;
+    ratio *= full / kFullRunSpeed;
     return ratio;
 }
