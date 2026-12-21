@@ -2134,8 +2134,8 @@ float cPitcherAI::GetBasePitchScore(int side, int pitch)
     return entry.GetBaseScore();
 }
 
-// The defending side's +0x8 value for a pitch.
-float cPitcherAI::GetPitchUnk8(int pitch)
+// How well the side in the field's pitcher places a pitch, 0 to 1.
+float cPitcherAI::GetPitchControl(int pitch)
 {
     int side = GetScene()->GetDefendingSide();
     cPitcherAIUnk38::PitchEntry entry;

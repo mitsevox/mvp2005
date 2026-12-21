@@ -540,7 +540,7 @@ public:
     void OrderPitchList(int* ordered, const int* pitches);
     void OnSetupPlay();
     float GetAveragePitchSpeed(int side);
-    float GetPitchUnk8(int pitch);
+    float GetPitchControl(int pitch);
     COORD2 GetPitchBreak(int pitch);
     float GetPitchDelay();
     float GetAccuracy();

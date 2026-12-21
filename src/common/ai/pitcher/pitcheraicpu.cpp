@@ -1087,12 +1087,12 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
     float effectiveness = SampleStaminaAdjustment(pitch) + stamina;
     effectiveness = effectiveness > 1.0f ? 1.0f : effectiveness < 0.0f ? 0.0f : effectiveness;
 
-    float positionLows[4] = {0.0f, 0.2f, 0.4f, 0.6f};
-    float lows[4] = {0.5f, 0.9f, 0.92f, 0.94f};
+    const float starterLows[4] = {0.0f, 0.2f, 0.4f, 0.6f};
+    const float lows[4] = {0.5f, 0.9f, 0.92f, 0.94f};
     float highs[4] = {0.75f, 1.0f, 1.0f, 1.0f};
     const float* low = lows;
     if (pitcher && arm.mRoleOrNone == PITCHERROLE_STARTER)
-        low = positionLows;
+        low = starterLows;
     if (difficulty == 0)
         highs[0] = pitcher->BlendTuningValues(0.5f, 1.0f, 62);
     effectiveness = Interpolate(low[difficulty], effectiveness, highs[difficulty]);
