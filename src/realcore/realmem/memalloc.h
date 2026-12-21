@@ -49,7 +49,7 @@ struct MEMHOOKINFO {
 
 typedef void (*MEMHOOK)(MEMHOOKINFO* info);
 
-// Callbacks a program can set to watch allocations and releases. None are set at startup.
+// Callbacks called before and after each allocation and release, when set. None are set at startup.
 struct MEMHOOKS {
     MEMHOOK beforeAlloc;
     MEMHOOK afterAlloc;

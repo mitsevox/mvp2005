@@ -2,16 +2,6 @@
 
 #include <stdio.h>
 
-// Tells whether a character is a decimal digit.
-inline int IsDecimalDigit(int character) {
-    return character >= '0' && character <= '9';
-}
-
-// Tells whether a character is one of the lowercase hexadecimal letters.
-inline int IsHexLetter(int character) {
-    return character >= 'a' && character <= 'f';
-}
-
 // Widens a byte string, turning each \x escape and its four hexadecimal digits into one character.
 // An escape always takes six bytes of the source, even when the string ends inside it.
 extern "C" void USTR_decodehex(unsigned short* destination, const unsigned char* source) {
@@ -21,11 +11,11 @@ extern "C" void USTR_decodehex(unsigned short* destination, const unsigned char*
         if (source[0] == '\\' && source[1] == 'x') {
             escaped = 1;
             for (int i = 0; i < 4 && source[i + 2] && escaped; ++i) {
-                int value = source[i + 2];
-                if (IsDecimalDigit(value)) {
-                    value -= '0';
-                } else if (IsHexLetter(value)) {
-                    value = value - 'a' + 10;
+                int value;
+                if (source[i + 2] >= '0' && source[i + 2] <= '9') {
+                    value = source[i + 2] - '0';
+                } else if (source[i + 2] >= 'a' && source[i + 2] <= 'f') {
+                    value = source[i + 2] - 'a' + 10;
                 } else {
                     escaped = 0;
                     break;
