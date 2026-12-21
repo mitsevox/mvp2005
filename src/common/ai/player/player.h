@@ -10,6 +10,10 @@
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "gamelib/tunables.h"
+#include "unk/native_render_resources.h"
+
+// x limited to lo..hi; x is evaluated up to three times.
+#define CLAMP(x, lo, hi) ((x) > (hi) ? (hi) : (x) < (lo) ? (lo) : (x))
 
 // The runner slot associated with a base (0 is first, 3 is home).
 int BaseToRunnerSlot(int base);
@@ -134,54 +138,214 @@ public:
     void Set(int slot, int value);
 };
 
-// The animation number that means none: one past the last animation.
-#define NO_ANIM 901
+// The columns of a player's row in the game's database, in EA's order: the database's own column
+// list names them playerattrib_<name>.
+enum ePlayerAttrib {
+    PLAYERATTRIB_AUDIOID,
+    PLAYERATTRIB_BIRTHDAY,
+    PLAYERATTRIB_HEIGHT,
+    PLAYERATTRIB_WEIGHT,
+    PLAYERATTRIB_JERSEYNUM,
+    PLAYERATTRIB_PRIMARY_POSITION,
+    PLAYERATTRIB_SECONDARY_POSITION,
+    PLAYERATTRIB_PHOTO,
+    PLAYERATTRIB_BATS,
+    PLAYERATTRIB_THROWS,
+    PLAYERATTRIB_DITTY,
+    PLAYERATTRIB_HIDDEN,
+    PLAYERATTRIB_BUNTING,
+    PLAYERATTRIB_SPEED,
+    PLAYERATTRIB_THROWSTRENGTH,
+    PLAYERATTRIB_THROWACCURACY,
+    PLAYERATTRIB_FIELDING,
+    PLAYERATTRIB_RANGE,
+    PLAYERATTRIB_DURABILITY,
+    PLAYERATTRIB_PLATEDISCIPLINE,
+    PLAYERATTRIB_STEALING_AGGRESSIVE,
+    PLAYERATTRIB_BASERUNNING,
+    PLAYERATTRIB_STARPOWER,
+    PLAYERATTRIB_TOPPROSPECT,
+    PLAYERATTRIB_SALARY,
+    PLAYERATTRIB_CONTRACT_LENGTH,
+    PLAYERATTRIB_OFFERCOUNT,
+    PLAYERATTRIB_PERSONALITY,
+    PLAYERATTRIB_PLAYEDTODAY,
+    PLAYERATTRIB_ENERGYLEVEL,
+    PLAYERATTRIB_INJURYTYPE,
+    PLAYERATTRIB_INJURYDURATION,
+    PLAYERATTRIB_SWINGTYPE,
+    PLAYERATTRIB_BATTINGSTANCE,
+    PLAYERATTRIB_CATCHERMASK,
+    PLAYERATTRIB_HAIRSTYLE,
+    PLAYERATTRIB_SKIN_TONE,
+    PLAYERATTRIB_HAIRCOLOUR,
+    PLAYERATTRIB_FIELDGLOVECOLOUR,
+    PLAYERATTRIB_BATCOLOUR,
+    PLAYERATTRIB_FACIALHAIR,
+    PLAYERATTRIB_ELBOWGUARD,
+    PLAYERATTRIB_SHINGUARD,
+    PLAYERATTRIB_WRISTBAND,
+    PLAYERATTRIB_FACE,
+    PLAYERATTRIB_FACE2004STYLE,
+    PLAYERATTRIB_BODYTYPE,
+    PLAYERATTRIB_SOCKS,
+    PLAYERATTRIB_BATGLOVE,
+    PLAYERATTRIB_BONEPROFILE
+};
 
-// The debug setting that makes every player play one chosen animation, and that animation's number.
-extern int gForceAnim;
-extern int gForcedAnim;
+// The columns of a manager's row that describe how they look, named the same way (manager_<name>).
+enum eManagerAttrib {
+    MANAGER_JERSEYNUM = 5,
+    MANAGER_FACE,
+    MANAGER_FACE2004STYLE,
+    MANAGER_BONEPROFILE,
+    MANAGER_SKINTONE,
+    MANAGER_BODYTYPE,
+    MANAGER_HAIRSTYLE,
+    MANAGER_HAIRCOLOUR,
+    MANAGER_FACIALHAIR
+};
 
-// A player's record of one animation: which animation (mAnim) and how it plays. In progress:
-// only what Reset sets is known.
-struct cPlayerAnim {
+// The pieces of a player's model that can be shown or hidden. The names are EA's: the model files
+// call each piece G_<name>Shape. HAT_C, LEGS_C and TORSO_C are the old-time cuts, the _F ones are
+// for heavy players, and MAJ is the maker's mark on a sleeve.
+enum eModelPart {
+    PART_LHD,
+    PART_RHD,
+    PART_HEAD,
+    PART_HAIR,
+    PART_HAIRLONG,
+    PART_GGLF,
+    PART_GGLL,
+    PART_LEGSP,
+    PART_LEGS_F,
+    PART_LEGS_L,
+    PART_LEGS_LF,
+    PART_LEGS_C,
+    PART_LEGS_CF,
+    PART_SHOE,
+    PART_LACES,
+    PART_GLVF,
+    PART_GLVC,
+    PART_TORSO,
+    PART_TORSO_F,
+    PART_TORSO_C,
+    PART_TORSO_M,
+    PART_HAT,
+    PART_HAT_C,
+    PART_HATSHD,
+    PART_BATTERSHIN,
+    PART_CHSTP,
+    PART_WRISTBS,
+    PART_WRISTBL,
+    PART_ELBOGH,
+    PART_ELBOGS,
+    PART_WRISTBLR,
+    PART_WRISTBSR,
+    PART_NBFA,
+    PART_NBFF,
+    PART_MAJAR,
+    PART_MAJAL,
+    PART_MAJBR,
+    PART_MAJBL,
+    PART_MAJMR,
+    PART_MAJML,
+    PART_HELM,
+    PART_MASK,
+    PART_SHIN,
+    PART_HHLM,
+    PART_HCAGE,
+    PART_MASK_
+};
+
+// The head model's only piece that can be hidden.
+enum { HEAD_PART_HAIR };
+
+// The first of the heads that are not a real player's.
+#define GENERIC_FACE 901
+
+// Bone profiles above this one set the body type too.
+#define LAST_FREE_BONE_PROFILE 25
+
+// The debug menu's "Override Player Head": every player wears one chosen head.
+extern int gOverrideHead;
+extern int gOverrideHeadIndex;
+
+// Nonzero while the game's debug features are on.
+extern int gDebugEnabled;
+
+// Whether a head is modelled as it was in the 2004 game.
+extern "C" int fn_80337844(int head);
+
+// How the player wears their trousers. In progress: only the last is known.
+enum eSocks {
+    SOCKS_0,
+    SOCKS_1,
+    SOCKS_LONG_TROUSERS
+};
+
+// How one player looks and who they are on the back of the shirt: read from the database when the
+// player joins the game. The field names follow the database's columns.
+struct cPlayerAppearance {
     void Reset();
 
-    char mPad00[0x20];          // 0x00 unknown: not read by matched code
-    unsigned int mNameHash;     // 0x20 HashString of the animation's name
-    unsigned int mBits24 : 7;   // 0x24 unknown use: Reset clears it
+    // Wipes the dirt and the torn cloth off the uniform.
+    void ClearDirt()
+    {
+        mDirtLeftButt = 0;
+        mDirtRightButt = 0;
+        mDirtLeftQuad = 0;
+        mDirtRightQuad = 0;
+        mDirtLeftShin = 0;
+        mDirtRightShin = 0;
+        mDirtChest = 0;
+        mRipBackLeft = 0;
+        mRipBackRight = 0;
+        mRipFrontLeft = 0;
+        mRipFrontRight = 0;
+    }
+
+    char mLastName[0x20];       // 0x00 the name on the shirt
+    unsigned int mNameHash;     // 0x20 HashString of the name
+    unsigned int mJerseyNumber : 7; // 0x24
     unsigned int : 25;
-    int mInt28;                 // 0x28 unknown use: Reset clears it
-    int mInt2C;                 // 0x2C unknown use: Reset clears it
-    int mInt30;                 // 0x30 unknown use: Reset sets 72
-    int mInt34;                 // 0x34 unknown use: Reset sets 200
-    // 0x38 unknown use: Reset clears all three; the AI code reads mBits38b.
-    unsigned int mBits38a : 9;
-    unsigned int mBits38b : 3;
-    unsigned int mBits38c : 20;
-    unsigned int mAnim : 10;    // 0x3C the animation's number, NO_ANIM for none
-    // 0x3C unknown use: Reset clears them.
-    unsigned int mFlag3C0 : 1;
-    unsigned int mFlag3C1 : 1;
-    unsigned int mFlag3C2 : 1;
-    unsigned int mFlag3C3 : 1;
-    unsigned int mFlag3C4 : 1;
-    unsigned int mFlag3C5 : 1;
-    unsigned int mBits3C : 6;
+    int mBats;                  // 0x28 0 right-handed, 1 left-handed, 2 both
+    int mThrows;                // 0x2C 0 right-handed, 1 left-handed
+    int mHeight;                // 0x30 inches
+    int mWeight;                // 0x34 pounds
+    unsigned int mCatcherMask : 1;      // 0x38 1: the helmet with a cage, not the plain mask
+    unsigned int mHairStyle : 4;
+    unsigned int mSkinTone : 4;
+    unsigned int mHairColour : 3;
+    unsigned int mFieldGloveColour : 3; //      one above the database's number
+    unsigned int mBatColour : 4;
+    unsigned int mFacialHair : 3;
+    unsigned int mElbowGuard : 2;
+    unsigned int mShinGuard : 2;
+    unsigned int mWristband : 3;        //      which wrists have one, and which kind
+    unsigned int mBits38_0 : 3;         //      unknown use: always 0
+    unsigned int mFace : 10;            // 0x3C the head's number; GENERIC_FACE and up are nobody's
+    unsigned int mFace2004Style : 1;    //      the head as it was in the 2004 game
+    unsigned int mBodyType : 2;         //      1 average, 2 heavy
+    eSocks mSocks : 2;
+    unsigned int mBatGlove : 1;
+    unsigned int mBoneProfile : 6;      //      the body's proportions
     unsigned int : 10;
-    // 0x40..0x70 unknown use: Reset clears them.
-    int mInt40;
-    int mInt44;
-    int mInt48;
-    int mInt4C;
-    int mInt50;
-    int mInt54;
-    int mInt58;
-    int mInt5C;
-    int mInt60;
-    int mInt64;
-    int mInt68;
-    int mInt6C;
-    int mInt70;
+    // 0x40 the places the uniform is dirty, then where it is torn. The names are the dirt
+    // animation event's.
+    int mDirtLeftButt;
+    int mDirtRightButt;
+    int mDirtLeftQuad;
+    int mDirtRightQuad;
+    int mDirtLeftShin;
+    int mDirtRightShin;
+    int mDirtChest;
+    int mRipFrontLeft;
+    int mRipFrontRight;
+    int mRipBackLeft;
+    int mRipBackRight;
+    int mUniformFlagB4;         // 0x6C the texture set's flag at +0xB4, for the team's uniform
+    int mOldUniform;            // 0x70 the team's uniform is from 2003 or earlier
 };
 
 // The scene: the game's state of play every player reads (batter's class; the scene header is not
@@ -189,13 +353,106 @@ struct cPlayerAnim {
 class cScene;
 class cCatchGoal;
 class cActorModelPart;
+struct cPlayerChoice628;
+struct AssetTextureKey;
 class cPlayerUnk658;
 
-// Shared injury settings. The retail record contains just the virtual table pointer.
+// The ways a player can be hurt. The names without a number are those of the debug menu's "Trigger
+// Injury" page, which switches each one on. The numbered ones have no switch there: they are the
+// other places a ball can hit a pitcher or a batter.
+enum eInjury {
+    INJURY_BASE_RUNNING,
+    INJURY_FEETFIRST_SLIDING,
+    INJURY_HEADFIRST_SLIDING,
+    INJURY_DOUBLEPLAY_THROW,
+    INJURY_PITCHER_STAMINA,
+    INJURY_PITCHER_THROW,
+    INJURY_PITCHER_COMEBACKER,
+    INJURY_PITCHER_COMEBACKER_7,
+    INJURY_PITCHER_COMEBACKER_8,
+    INJURY_PITCHER_COMEBACKER_9,
+    INJURY_PITCHER_COMEBACKER_10,
+    INJURY_PITCHER_COMEBACKER_11,
+    INJURY_BATTER_PITCHER_BRAWL,
+    INJURY_DIVE_CATCH,
+    INJURY_FIELDER_NEARWALL,
+    INJURY_FIELDER_NEARDUGOUT,
+    INJURY_HOME_TAG,
+    INJURY_WALL_CATCH,
+    INJURY_BATTER_HITBYPITCH,
+    INJURY_BATTER_HITBYPITCH_19,
+    INJURY_BATTER_HITBYPITCH_20,
+    INJURY_BATTER_HITBYPITCH_21,
+    INJURY_BATTER_HITBYPITCH_22,
+    INJURY_BATTER_HITBYPITCH_23,
+    INJURY_BATTER_HITBYPITCH_24,
+    INJURY_BATTER_HITBYPITCH_25,
+    INJURY_BATTER_HITBYFOULBALL,
+    NUM_INJURIES
+};
+
+// The debug switch that makes every injury roll succeed, and the one for each kind.
+extern int gForceInjuries;
+extern int gForceInjury[NUM_INJURIES];
+
+// The injuries each event can cause, up to ten each: the minor ones and the major ones.
+extern int gMinorInjuries[NUM_INJURIES][10];
+extern int gMajorInjuries[NUM_INJURIES][10];
+
+// The settings for injuries, all shared: the record itself holds nothing. How often one is major
+// and how often a major one means a long absence, in percent; for each injury, the days it keeps
+// a player out and its weight in the draw; and how likely each event is to cause one, in percent,
+// before the player's durability is counted.
 class cPlayerInjuryTuning {
 public:
     cPlayerInjuryTuning();
     virtual ~cPlayerInjuryTuning();
+
+    float GetMajorChance() { return sMajorChance; }
+    float GetLongAbsenceChance() { return sLongAbsenceChance; }
+    int GetMinDays(int injury) { return sMinDays[injury]; }
+    int GetMaxDays(int injury) { return sMaxDays[injury]; }
+    int GetLongMinDays(int injury) { return sLongMinDays[injury]; }
+    int GetLongMaxDays(int injury) { return sLongMaxDays[injury]; }
+    float GetWeight(int injury) { return sWeights[injury]; }
+    float GetBaseRunning() { return sBaseRunning; }
+    float GetFeetFirstSliding() { return sFeetFirstSliding; }
+    float GetHeadFirstSliding() { return sHeadFirstSliding; }
+    float GetDoublePlayThrow() { return sDoublePlayThrow; }
+    float GetPitcherStamina() { return sPitcherStamina; }
+    float GetPitcherThrow() { return sPitcherThrow; }
+    float GetComebackerHead() { return sComebackerHead; }
+    float GetComebackerBody() { return sComebackerBody; }
+    float GetComebackerLimbs() { return sComebackerLimbs; }
+    float GetDiveCatch() { return sDiveCatch; }
+    float GetHomeTag() { return sHomeTag; }
+    float GetWallCatch() { return sWallCatch; }
+    float GetHitByPitch() { return sHitByPitch; }
+    float GetBrawl() { return sBrawl; }
+    float GetHitByFoulBall() { return sHitByFoulBall; }
+
+    static float sMajorChance;
+    static float sLongAbsenceChance;
+    static int sMinDays[50];
+    static int sMaxDays[50];
+    static int sLongMinDays[50];
+    static int sLongMaxDays[50];
+    static float sWeights[50];
+    static float sBaseRunning;
+    static float sFeetFirstSliding;
+    static float sHeadFirstSliding;
+    static float sDoublePlayThrow;
+    static float sPitcherStamina;
+    static float sPitcherThrow;
+    static float sComebackerHead;
+    static float sComebackerBody;
+    static float sComebackerLimbs;
+    static float sDiveCatch;
+    static float sHomeTag;
+    static float sWallCatch;
+    static float sHitByPitch;
+    static float sBrawl;
+    static float sHitByFoulBall;
 };
 
 // The shared model-scale settings. In progress: instance fields are unknown.
@@ -211,11 +468,22 @@ public:
     cPlayerActor(int kind, cScene* scene);
     virtual ~cPlayerActor() {}
 
-    // Clears the actor and both animation records.
+    virtual void Unk8023F298() = 0;
+    // Describes how the player looks in a field slot (-1: the slot last drawn), so the matching
+    // model and textures can be found.
+    virtual void Unk8023E674(AssetTextureKey* key, int slot) = 0;
+    // The detail level of the choice a track is showing, 4 when it shows none; -1 asks for the
+    // player's own.
+    virtual int Unk802419E0(int track) = 0;
+    // Asks for a track's model at a detail level.
+    virtual void Unk802414A0(int track, int level) = 0;
+
+    // Clears the actor and both appearance records.
     void Init();
 
-    cPlayerAnim mAnim360;   // 0x360 unknown use: Init resets it
-    cPlayerAnim mAnim3D4;   // 0x3D4 unknown use: Init resets it
+    cPlayerAppearance mAppearance;      // 0x360 how the player looks now
+    cPlayerAppearance mShownAppearance; // 0x3D4 how the player looked in the pose being shown: a
+                                        //       replay shows the dirt as it was
     int mInt448;            // 0x448 unknown use: Init clears it
     cScene* mScene;         // 0x44C the scene the player is in
     int mInt450;            // 0x450 unknown use: Init clears it
@@ -531,6 +799,20 @@ public:
     // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
     int Unk8035E318();
+    // Whether the runner is making for a base past the one their slot stands for.
+    bool IsPastSlotBase() {
+        int base = mInt30;
+        return base > Unk8035E318();
+    }
+
+    // Makes base the one the runner goes for, unless a runner ahead has it; update passes the
+    // change on when it is a new base.
+    void SetTargetBase(int base, int update);
+
+    bool HasScored() { return mInt44 == 1; }
+    bool IsOut() { return mInt44 == 2; }
+    void SetFlag04_1(int value) { mFlag04_1 = value; }
+    void SetFlag04_3(int value) { mFlag04_3 = value; }
 
     cPlayer* mPlayer;       // 0x00 the player it belongs to
     unsigned int mFlag04_0 : 1;     // 0x04 unknown use: 0 after Reset
@@ -562,7 +844,6 @@ public:
 extern "C" {
 void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration,
                  int flag1, int flag2);
-void fn_80255314(cPlayerPart58C* movement, int base, int update);
 void fn_802553BC(cPlayerPart58C* movement, bool active);
 void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
 }
@@ -627,6 +908,9 @@ public:
     char mPayload[0xEC];    // 0x18 the goal; its class depends on the action kind
     cGoalMovement mMovement; // 0x104 the movement request the goal drives
     char mPad294[0xA8];     // 0x294 layout unknown
+
+    // The movement goal of a kind-10 action; 0 for any other kind.
+    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
 };
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
@@ -658,8 +942,8 @@ public:
     virtual void Slot3();
 };
 
-// What a choice is made for: the animation choosers ask it for the player (animation lane's
-// name). In progress: only slot 1 is known.
+// What a choice is made for: the animation choosers ask it for the player and read or place its
+// body through it (animation lane's name).
 class cChooseContext {
 public:
     virtual cPlayer* GetPlayer() = 0;
@@ -667,6 +951,33 @@ public:
     virtual int GetHipsNodeIndex() = 0;
     virtual int GetTrajectoryNodeIndex() = 0;
     virtual int GetLeftConstraintNodeIndex() = 0;
+    virtual int Unk80256B90(int value) = 0;
+    virtual int Unk80256B98(int value) = 0;
+    virtual int Unk80256BA0() = 0;
+    virtual int Unk80256BB0() = 0;
+    virtual int IsUnk71CPositive() = 0;
+    virtual int Unk80256BFC() = 0;
+    virtual int Unk80256C30() = 0;
+    virtual const COORD3& GetModelScale() const = 0;
+    virtual float GetModelScaleFactor() const = 0;
+    virtual const COORD3& GetModelPosition() const = 0;
+    virtual void SetChooserPosition(const COORD3& position) = 0;
+    virtual void Unk80256CB4(float value) = 0;
+    virtual COORD3 GetAnimVector320() = 0;
+    virtual COORD3 GetAnimVector338() = 0;
+    virtual COORD3 GetAnimVector32C() = 0;
+    virtual const EAGL::Transform* GetChooserTransform() = 0;
+    virtual const EAGL::Transform* GetPoseTransform() = 0;
+    virtual float GetHeading() = 0;
+    virtual cLibNode* GetAuxiliaryAnimationNode() = 0;
+    virtual cLibNode* GetAnimationNode(int index) = 0;
+    // An animation reports an event it has reached, with that event's values.
+    virtual void Unk8024DB58(int event, const float* values) = 0;
+    virtual void GetChoicePoint0(COORD3* point) = 0;
+    virtual void GetChoicePoint1(COORD3* point) = 0;
+    virtual void GetChoicePoint2(COORD3* point) = 0;
+    virtual void GetChoicePoint3(COORD3* point) = 0;
+    virtual int Unk80256EBC() = 0;
 };
 
 namespace EAGL { class Model; }
@@ -681,7 +992,9 @@ struct cPlayerChoice628 {
 
     ModelVariant mVariants[3];
     ModelVariant* mSelected;
-    char mPad43C[0x24];    // Unmodeled state before the selection priority.
+    ModelVariant* mGearModel;   // 0x43C the gloves and catcher's gear for the choice's detail level
+    char mPad440[0x8];          // 0x440 layout unknown
+    int mLastShown[6];          // 0x448 the frame each track last showed the choice
     int mPriority;          // 0x460 the lower value wins between occupied slots
     char mPad464[0x8];      // 0x464 layout unknown
     int mRefCount;          // 0x46C count of occupied slots sharing the record
@@ -907,6 +1220,87 @@ public:
     cPlayer(cScene* scene, int int704, int int708, char byte70C);
     virtual ~cPlayer();
 
+    // cAnimActor's virtuals.
+    // Whether the player is batting or throwing left-handed.
+    virtual int SceneSlot4();
+    // The same, for the pose a track is showing.
+    virtual int SceneSlot5(int track);
+    virtual void SetModelNoPose(int noPose);
+    virtual void SetNoPose(int noPose);
+
+    // cPlayerActor's virtuals.
+    virtual void Unk8023F298();
+    virtual void Unk8023E674(AssetTextureKey* key, int slot);
+    virtual int Unk802419E0(int track);
+    virtual void Unk802414A0(int track, int level);
+
+    // The player's own virtuals.
+    virtual void Unk80241C24();
+    virtual void ClearAnimationChoice(cPlayerChoice628* choice);
+    virtual void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
+    virtual void SetUnk658(cPlayerUnk658* value);
+    virtual void SetHeading(float x, float heading, float z);
+    virtual void SetHeading(float heading);
+    virtual void SetHeading(const COORD3& angles);
+    virtual COORD3 GetHeadingAngles();
+    virtual int Unk80256A90();
+    virtual int Unk80256AC4();
+    virtual int Unk80256AF8();
+    virtual void ResetPlayer();
+    virtual float GetUnk6D4(int slot);
+    virtual void SetUnk6D4(int slot, float value);
+    // The best detail level of the choices the tracks show.
+    virtual int GetBestChoicePriority();
+    virtual int GetSlot6C0() const;
+
+    // cAnimClient's virtuals.
+    virtual void ClientSlot5();
+    virtual void ClientSlot6();
+    virtual void ClientSlot7();
+    virtual int SavePose(unsigned int** stream);
+    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight);
+    virtual void ApplyTrack(int track);
+    virtual void ClearTrack(int track);
+    virtual void Update();
+    virtual void ClientSlot13();
+    virtual void ClientSlot14();
+
+    // cLibNodeUser's virtuals.
+    virtual void Slot3();
+
+    // cChooseContext's virtuals. The chooser treats this body as the player implementing its
+    // context.
+    virtual cPlayer* GetPlayer() { return this; }
+    virtual int GetHipsNodeIndex();
+    virtual int GetTrajectoryNodeIndex();
+    virtual int GetLeftConstraintNodeIndex();
+    virtual int Unk80256B90(int value);
+    virtual int Unk80256B98(int value);
+    virtual int Unk80256BA0();
+    virtual int Unk80256BB0();
+    virtual int IsUnk71CPositive();
+    virtual int Unk80256BFC();
+    virtual int Unk80256C30();
+    virtual const COORD3& GetModelScale() const;
+    virtual float GetModelScaleFactor() const;
+    virtual const COORD3& GetModelPosition() const;
+    virtual void SetChooserPosition(const COORD3& position);
+    virtual void Unk80256CB4(float value);
+    virtual COORD3 GetAnimVector320();
+    virtual COORD3 GetAnimVector338();
+    virtual COORD3 GetAnimVector32C();
+    virtual const EAGL::Transform* GetChooserTransform();
+    virtual const EAGL::Transform* GetPoseTransform();
+    virtual float GetHeading();
+    virtual cLibNode* GetAuxiliaryAnimationNode();
+    virtual cLibNode* GetAnimationNode(int index);
+    virtual void Unk8024DB58(int event, const float* values);
+    virtual void GetChoicePoint0(COORD3* point);
+    virtual void GetChoicePoint1(COORD3* point);
+    virtual void GetChoicePoint2(COORD3* point);
+    virtual void GetChoicePoint3(COORD3* point);
+    virtual int Unk80256EBC();
+
     // Sets the player's state to its starting values; the constructor calls it.
     void Init();
 
@@ -953,7 +1347,8 @@ public:
     void SetFloatB18(float value);
     void AdvanceCounter8D4();
     void AdvanceCounter8E0();
-    bool HasAnimationSelection();
+    // Whether the player's head is modelled on the real one.
+    bool HasOwnFace();
     bool Unk80243944();
     bool Unk8024394C();
     void Unk80244A60(cPlayerActionLink*);
@@ -972,7 +1367,7 @@ public:
     void SetFlagB3C3(int enabled);
     void ScaleRateB10(float scale);
     void Unk8024A674(cPlayer*);
-    static int GetAnimationGroup(unsigned int animation);
+    static int GetBodyType(unsigned int boneProfile);
 
     float BlendTuningValues(float low, float high, int selector);
     float BlendControlTuningValues(int cpuSelector, int userSelector, float low, float high);
@@ -981,13 +1376,80 @@ public:
     int HasNoController();
     void TracePlayerEvent(const char*, int);
 
-    // Unknown steps of Init, named by address until their code is read (0x8024CE90, 0x8024C220,
-    // 0x8024C4F0, 0x8024C0D0, 0x8024CC08).
-    void Unk8024CE90();
-    void Unk8024C220();
-    void Unk8024C4F0();
+    // Puts the debug menu's head on the player, if it is forcing one.
+    void OverrideHead()
+    {
+        if (gOverrideHead) {
+            mAppearance.mFace = gOverrideHeadIndex;
+            if (gDebugEnabled)
+                mAppearance.mFace2004Style = fn_80337844(gOverrideHeadIndex);
+        }
+    }
+
+    // The steps of Init that set how the player looks: first like nobody in particular, then from
+    // the database row of the team's manager or of the player.
+    void SetDefaultAppearance();
+    void LoadManagerAppearance();
+    void LoadAppearance();
+    // Refreshes what the player's parts work out from the ratings.
     void Unk8024C0D0();
-    void Unk8024CC08();
+    // Picks out the few players whose names are listed here, for their own size and moves.
+    void CheckSpecialNames();
+    // The look of a player who is nobody on the roster.
+    void SetGenericAppearance();
+    // Works out which hands the player bats and throws with, and which hand the other team's
+    // pitcher throws with.
+    void RefreshHands();
+    // Whether the player is left-handed in the current slot, for those batting and throwing hands.
+    int IsLeftHanded(int batHand, int throwHand);
+    void RefreshHandedness();
+    // The animation track, the number limited to 0..6.
+    cAnimTrack* GetTrack(int track)
+    {
+        track = CLAMP(track, 0, 6);
+        return &mTracks[track];
+    }
+    // The half of the players this one is updated with: each half is updated every other frame.
+    int GetUpdateHalf();
+    void RefreshGroundHeight();
+    int IsBattingOrOnDeck(int slot);
+    // Whether a player in the slot has a glove on: not the batter, the runners, the manager, the
+    // umpires or the bench.
+    static int WearsGlove(int slot)
+    {
+        int wearsGlove = 1;
+        switch (slot) {
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 17:
+            wearsGlove = 0;
+            break;
+        }
+        return wearsGlove;
+    }
+    int Unk8023F1EC();
+
+    // Showing and hiding the pieces of the player's model.
+    void HideModelParts(cPlayerChoice628* choice);
+    void HideModelParts(RenderModelGroupSlots* parts);
+    int GetMakersMark(const int& slot, const AssetTextureKey* key);
+    void ShowUniform(cPlayerChoice628* choice, int hideLegs, int slot, const AssetTextureKey* key);
+    void ShowUniform(RenderModelGroupSlots* parts, int hideLegs, int slot,
+                     const AssetTextureKey* key);
+    void ShowHands(cPlayerChoice628* choice, int unused, int holdingBat, int slot,
+                   const AssetTextureKey* key);
+    void ShowHands(RenderModelGroupSlots* parts, int unused, int holdingBat, int slot, int gearModel,
+                   const AssetTextureKey* key);
+    void ShowHat(cPlayerChoice628* choice, int slot, const AssetTextureKey* key);
+    void ShowCatcherGear(cPlayerChoice628* choice, int hideLegs, int slot,
+                         const AssetTextureKey* key);
+    void ShowCatcherGear(RenderModelGroupSlots* parts, int hideLegs, int slot,
+                         const AssetTextureKey* key);
+    void RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* choice);
 
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
     void RefreshRunRates();
@@ -996,20 +1458,27 @@ public:
     // runner code calls it, and ai_all once, mostly with 1.
     void Unk80242E28(float value);
 
-    // Injury rolls for the runner AI's four queues.
+    // Injury rolls, one for each way a player can be hurt.
     bool CanRollInjury();
     int IsInjuryEventEnabled(int event);
     void ApplyInjury(int event);
     float GetInjuryOdds(int selector);
-    void RollPastNextBaseInjury();
-    void RollLowMoveInjury();
+    void RollBaseRunningInjury();
+    void RollFeetFirstSlideInjury();
     void RollFielderPlayInjury();
-    void RollHighMoveInjury();
-    // Pitch delivery chooses one of these two injury checks using the stamina threshold.
-    void RollLowStaminaPitchInjury();
-    void RollHighStaminaPitchInjury();
-    // Rolls the injury for a pitch after checking the ball's speed and pitch type.
-    void RollPitchInjury(float speed, int pitch);
+    void RollHeadFirstSlideInjury();
+    void RollDoublePlayThrowInjury();
+    // A pitch rolls one of these two, by how much stamina the pitcher has left.
+    void RollPitcherStaminaInjury();
+    void RollPitcherThrowInjury();
+    // Rolls for a pitcher hit by a batted ball: its speed and the spot on their body it hit.
+    void RollComebackerInjury(float speed, int spot);
+    void RollDiveCatchInjury();
+    void RollHomeTagInjury();
+    void RollWallCatchInjury();
+    void RollHitByPitchInjury();
+    void RollBrawlInjury();
+    void RollFoulBallInjury(int spot);
 
     // The player's own signature id for celebrations, for the few players who have one
     // (0x8024D9A0); false for the rest.
@@ -1033,38 +1502,10 @@ public:
     void Unk8024D1A4(const COORD3& point);
     // Normalizes a heading in radians before storing it on the primary animation node.
     void Unk80244858(float angle);
-    void SetHeading(float x, float heading, float z);
-    void SetHeading(float heading);
-    void SetHeading(const COORD3& angles);
-    void SetUnk658(cPlayerUnk658* value);
-    int GetUnkA08();
-    int Unk80256AC4();
-    int Unk80256AF8();
-    int Unk80256BFC();
-    virtual void SetNoPose(int noPose);
-    virtual void ClientSlot13();
-    float GetUnk6D4(int slot);
-    void SetUnk6D4(int slot, float value);
-    COORD3 GetAnimVector320();
-    COORD3 GetAnimVector32C();
-    COORD3 GetAnimVector338();
-    int IsUnk71CPositive();
     void Unk8023ECD4(int index, COORD3* point);
-    int GetBestChoicePriority();
-    void GetChoicePoint0(COORD3* point);
-    void GetChoicePoint1(COORD3* point);
-    void GetChoicePoint2(COORD3* point);
-    void GetChoicePoint3(COORD3* point);
-    void Unk8023F298();
-    int Unk80256EBC();
-    // 0 in slot 1, else mAnim360's +0x2C.
-    int GetAnimInt2C() { return mSlot == 1 ? 0 : mAnim360.mInt2C; }
+    // The hand the player throws with: 0 right, 1 left. Catchers always throw right-handed.
+    int GetThrowHand() { return mSlot == 1 ? 0 : mAppearance.mThrows; }
 
-    virtual void Slot3();
-    // The chooser treats this body as the player implementing its context.
-    virtual cPlayer* GetPlayer() { return this; }
-    // Calls this body directly. The retail virtual slot is outside the declared vtable.
-    int GetSlot6C0() const;
     cPlayerFieldingTuning* GetFieldingTuning();
     cThrowMeterTunables* GetThrowMeterTunables();
     cPlayerRatingThresholdTuning* GetRatingThresholdTuning();
@@ -1073,26 +1514,8 @@ public:
     cPlayerTuningUnkCCF8* GetPitchingAdjustmentTuning();
     cPlayerInjuryTuning* GetInjuryTuning();
 
-    // Direct entries for player and chooser virtuals whose slots are not declared here.
-    int GetHipsNodeIndex();
-    int GetTrajectoryNodeIndex();
-    int GetLeftConstraintNodeIndex();
-    int Unk80256BA0();
-    void SetChooserPosition(const COORD3& position);
-    const EAGL::Transform* GetChooserTransform();
-    const EAGL::Transform* GetPoseTransform();
-    const COORD3& GetModelPosition() const;
-    const COORD3& GetModelScale() const;
-    float GetModelScaleFactor() const;
     cPlayerModelScaleTuning* GetModelScaleTuning();
     void SetModelScaleFromSize(float sizeInches);
-    COORD3 GetHeadingAngles();
-    float GetHeading();
-    cLibNode* GetAnimationNode(int index);
-    cLibNode* GetAuxiliaryAnimationNode();
-    void ResetPlayer();
-    void ClearAnimationChoice(cPlayerChoice628* choice);
-    void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
 
     int GetNearestBase(float* distanceSquared);
     void SetFieldSlot(int slot);
@@ -1115,7 +1538,8 @@ public:
     int mInt6A4[6];             // 0x6A4 unknown use: cleared when built
     int mInt6BC;                // 0x6BC unknown use: 3 after Init
     int mInt6C0;                // 0x6C0 unknown use: 4 after Init
-    int mInt6C4[4];             // 0x6C4 unknown use: cleared by Init
+    int mArea[4];               // 0x6C4 where the model shown at each detail level stands: 0 on the
+                                //       field, 1 in a bullpen, 2 and 3 in a dugout
     float mFloat6D4[6];         // 0x6D4 unknown use: 1e13 when built
     int mInt6EC[6];             // 0x6EC unknown use: cleared when built
     int mInt704;                // 0x704 unknown use: constructor argument; Init compares it
@@ -1176,10 +1600,10 @@ public:
     int mInt978;                // 0x978 unknown use: 0 after Init
     int mInt97C[8];             // 0x97C unknown use: cleared by Init
     COORD3 mPos99C[8];          // 0x99C unknown use: zero after Init
-    int mInt9FC;                // 0x9FC unknown use: 0 after Init
-    int mIntA00;                // 0xA00 unknown use: 0 after Init
-    int mIntA04;                // 0xA04 unknown use: 0 after Init
-    int mIntA08;                // 0xA08 unknown use: 0 after Init
+    int mBatHand;               // 0x9FC the hand the player bats with: 0 right, 1 left
+    int mThrowHand;             // 0xA00 the hand the player throws with
+    int mIntA04;                // 0xA04 the hand the other team's pitcher throws with
+    int mLeftHanded;            // 0xA08 left-handed in the current slot
     cPlayerPartA0C mPartA0C;    // 0xA0C
     float mModelScaleFactor;    // 0xAB4 factor used for all three model axes
     cLibNode* mNodeAB8;         // 0xAB8 unknown use: deleted with the player
@@ -1205,21 +1629,23 @@ public:
     COORD3 mPosB20;             // 0xB20 unknown use: zero after Init
     COORD3 mPosB2C;             // 0xB2C unknown use: zero after Init
     float mFloatB38;            // 0xB38 unknown use: 0 after Init
-    unsigned int mFlagB3C_0 : 1;    // 0xB3C unknown use: 0 after Init, as are the seven below
+    unsigned int mFlagB3C_0 : 1;    // 0xB3C unknown use: 0 after Init, as are the seven after it
     unsigned int mFlagB3C_1 : 1;
     unsigned int mFlagB3C_2 : 1;
     unsigned int mFlagB3C_3 : 1;
-    unsigned int mFlagB3C_4 : 1;
-    unsigned int mFlagB3C_5 : 1;
-    unsigned int mFlagB3C_6 : 1;
-    unsigned int mFlagB3C_7 : 1;
+    // The cheats of the players CheckSpecialNames looks for. The debug menu can give the first and
+    // the third to everybody.
+    unsigned int mBreakBatCheat : 1;    // breaks the bat when they hit; the bat is half as long
+    unsigned int mFlagB3C_5 : 1;        // unknown: only written by matched code
+    unsigned int mPowerHitterCheat : 1;
+    unsigned int mBigBatCheat : 1;      // the bat is twice as long
     unsigned int mBitsB3C_0 : 24;   //       unknown: not read by matched code
     float mFloatB40;            // 0xB40 unknown use: 0 after Init
     float mFloatB44;            // 0xB44 unknown use: 0 after Init
     int mIntB48;                // 0xB48 unknown use: 0 after Init
     int mFixedBattingSignature; // 0xB4C the batting signature id when the scene's kind is 1
     int mFixedPitchingSignature;// 0xB50 the pitching signature id when the scene's kind is 1
-    int mIntB54;                // 0xB54 unknown use: 0 after Init
+    int mUpdateHalf;            // 0xB54 the half of the players this one is updated with, 0 or 1
     cActorModelPart* mModelPart24; // 0xB58 cached part with model id 24
     cActorModelPart* mModelPart25; // 0xB5C cached part with model id 25
     cActorModelPart* mModelPart26; // 0xB60 cached part with model id 26

@@ -241,7 +241,11 @@ header block inside a stretch would not show in either check.
 The mode code (franchise and offseason screens, `docs/sdk.md`) sits after the SDK in `.text` but before
 the EA libraries in `.rodata`. Its objects start on 32-byte boundaries: zero padding at
 0x8043FDB8 and 0x8052A208. Its first object starts after the imported `VMBase.c`, so that start
-is checked from one side only (provisional).
+is checked from one side only (provisional). The object is almost all menu
+screens: the factory table has 137 screen classes with a constructor here. EA's screen
+factory (0x800BCF98) builds them from a name in the layout ("FDRAFTPLAYER"). The functions of one screen
+sit together, from its constructor to the constructor of the next, so each screen gets a source file
+of its own in `src/common/frontend/screens/` (the file names are ours).
 
 | Object (our name) | .text | Functions | EA files in it |
 | --- | --- | --- | --- |

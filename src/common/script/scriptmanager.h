@@ -2,13 +2,10 @@
 #define SCRIPT_MANAGER_H
 
 #include "common/ai/player/player.h"
+#include "scriptrequest.h"
 
 class cScene;
 struct ScriptEventSelection;
-
-struct ScriptDispatchArguments {
-    unsigned int mWords[18];        // 0x00: 0x48 bytes of forwarded script arguments
-};
 
 struct ScriptDispatchRequest {
     int mOption;                   // 0x00: optional dispatch argument
@@ -38,6 +35,7 @@ public:
     bool AreScenePlaybackLayersIdle();
     bool AreScenePlaybackLayersIdleForCue8();
     bool TrySceneScriptGroups();
+    void StopScenePlayback();
 
 private:
     void CollectSceneScripts();

@@ -9,6 +9,8 @@
 #include "common/ai/batter/batterai.h"
 #include "common/animation/sceneobject.h"
 #include "common/ai/general/countdown.h"
+#include "common/ai/general/fieldpoints.h"
+#include "common/animation/chooser.h"
 
 class cScene;
 class cPitchMeter;
@@ -25,12 +27,6 @@ inline float PitchRangePosition(float low, float value, float high)
 {
     float range = high - low;
     return range > 0.0f ? (value - low) / range : 0.0f;
-}
-
-// Interpolates between endpoints of a pitch tuning range.
-inline float InterpolatePitchValue(float low, float position, float high)
-{
-    return low + position * (high - low);
 }
 
 // Builds a corner of one of the CPU pitcher's aiming zones.
@@ -51,7 +47,6 @@ extern float gPitchAccuracy;
 // Effectiveness".
 extern int gOverridePitchEffectiveness;
 extern float gPitchEffectiveness;
-extern COORD3 gPitchDirection;
 extern int gPitchSelectionPitchCounts[2];
 extern float gPitchRatingScaleAtOne;
 extern float gPitchRatingScaleAtSeven;
@@ -126,6 +121,7 @@ public:
 
     void Reset();
     void Unk8023A7F4();
+    bool Unk80239448();
     bool Unk802398D4();
     bool UsesAlternateChoice();
     void Unk80238ECC(COORD2* target, int* pitch);
@@ -151,7 +147,7 @@ public:
         int mPitch;             // 0x00 pitch code
         float mUnk4;            // 0x04 cleared by the constructor
         float mUnk8;            // 0x08 read for the pitch's report at 0x80235C74
-        float mUnkC;            // 0x0C cleared by the constructor
+        float mSpeed;           // 0x0C average speed in miles per hour
         float mUnk10;           // 0x10 cleared by the constructor
         int mSide;              // 0x14 team index, or 2 before assignment
         int mEventWord;         // 0x18 carried in the pitch-release event
@@ -160,10 +156,25 @@ public:
         float mLateScore;       // 0x24 term that gains weight as more pitches are thrown
         int mWeightIndex;       // 0x28 selection weight index
 
-        // Starts with an unassigned pitch and default score weights.
-        PitchEntry();
+        PitchEntry() { Reset(); }
+        PitchEntry(int pitch, float unk4, float unk8, float speed, float unk10, float baseScore)
+        {
+            Reset();
+            mPitch = pitch;
+            mUnk4 = unk4;
+            mUnk8 = unk8;
+            mSpeed = speed;
+            mUnk10 = unk10;
+            mBaseScore = baseScore;
+        }
+
+        // Leaves the pitch unassigned, with default score weights.
+        void Reset();
 
         float GetSelectionScore() const;
+        float GetBaseScore() const { return mBaseScore; }
+        void SetBaseScore(float score) { mBaseScore = score; }
+        void SetLateScore(float score) { mLateScore = score; }
     };
 
     // One weighted selection candidate. The arrays are indexed by candidate number.
@@ -189,7 +200,7 @@ public:
         float mGroup1Score;    // 0x1E4 sum of scores in the first filtered group
         float mGroup2Score;    // 0x1E8 sum of scores in the second filtered group
         float mUnk1EC;         // 0x1EC cleared on each close-score selection
-        float mAverageUnkC;    // 0x1F0 mean of the entries' +0xC values, with a minimum of 50
+        float mAverageSpeed;    // 0x1F0 mean of the entries' speeds, with a minimum of 50
         float mAverageSelectionScore; // 0x1F4 mean of the entries' selection scores, with a minimum of 0
 
         // Starts with default pitch records until the owner supplies its state.
@@ -214,12 +225,33 @@ public:
     cPitcherAIUnk38(cPitcherAIState* state);
     void SetState(cPitcherAIState* state, int side);
     int GetPitchCount(int side);
+    void GetPitchEntry(int side, int index, PitchEntry* entry, int useDefaults);
     void FindPitchEntry(int side, int pitch, PitchEntry* entry);
+    void ChoosePitch(int side, PitchEntry* entry);
+    void ChooseCloseScorePitch(int side, PitchEntry* entry);
+    void ChooseGroupPitch(int side, PitchEntry* entry);
+    void ChooseOtherGroupPitch(int side, PitchEntry* entry);
     void AppendPitchAndRefreshScores(int side, PitchEntry entry);
+    // The average of the side's pitch speeds.
+    float GetAverageSpeed(int side) { return mTables[side].mAverageSpeed; }
     void FinishRefresh(int side);
     void Update(int side);
     void Refresh(int side);
 };
+
+inline void cPitcherAIUnk38::PitchEntry::Reset()
+{
+    mWeightIndex = 1;
+    mSide = 2;
+    mPitch = 0;
+    mUnk1C = -1;
+    mBaseScore = 0.0f;
+    mUnk8 = 0.0f;
+    mUnk10 = 0.0f;
+    mSpeed = 0.0f;
+    mUnk4 = 0.0f;
+    mLateScore = 1.0f;
+}
 
 // The state's member at +0x734 (4 bytes): it keeps the scene. Its constructor is at 0x802361C0.
 class cPitcherAIUnk734 {
@@ -228,7 +260,7 @@ public:
 
     cPitcherAIUnk734(cScene* scene);
     void Reset();
-    void RollPitchInjury(float speed, int pitch);
+    void RollPitchInjury(float speed, int spot);
     void CheckPitcherStaminaInjury(float threshold);
 };
 
@@ -260,6 +292,15 @@ public:
     void SetUnk8(int value);
     cBallActor* GetBall();
     bool IsUnk1COne();
+    void InitiatePitch();
+    int UpdatePitchSelection();
+    void PrepareDelivery();
+    cPlayerAction* CreateWindupActions();
+    bool Unk80232084();
+    void ChooseUnusedPitch(int side, int* pitch, float* speed, float* angle);
+    void FillRepertoire(int side, cPlayer* pitcher);
+    void RefreshSide(int side);
+    void BuildPlayerRepertoire(cPlayer* pitcher);
     void RefreshPitcher(int side, bool update);
     void OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer* outgoing);
     COORD3 GetPitchDirection();
@@ -296,16 +337,19 @@ public:
     // The pitch's meter input and the pitch codes currently offered by the AI.
     struct DeliveryInput {
         int mUnk0;             // 0x00 gates the lead-off response
-        int mUnk4;             // 0x04 read with +0x00
-        char mPad8[0xC];      // 0x08 layout not yet read
+        int mPitch;            // 0x04 pitch code the user picked
+        int mUnk8;             // 0x08
+        int mUnkC;             // 0x0C
+        int mPitchSelected;    // 0x10 1 once a pitch is picked
         float mEffectiveness;  // 0x14 copied to the pitch state during delivery
         float mAccuracy;       // 0x18 copied to the pitch state during delivery
-        char mPad1C[4];        // 0x1C layout not yet read
+        float mUnk1C;          // 0x1C
         int mUnk20;            // 0x20 gates the lead-off response
-        char mPad24[8];       // 0x24 layout not yet read
+        char mPad24[4];       // 0x24 layout not yet read
+        int mUnk28;            // 0x28
         int mUnk2C;            // 0x2C gates the lead-off response
         int mUnk30;            // 0x30 gates the lead-off response
-        char mPad34[4];        // 0x34 layout not yet read
+        int mUnk34;            // 0x34
         int mDeliveryReady;   // 0x38 set by event 0x3D
         int mPitchCount;      // 0x3C number of offered pitch codes
         int mPitches[5];      // 0x40 offered pitch codes
@@ -334,6 +378,7 @@ public:
     void Reset();
     void Restart();
     void RefreshPitcher(int side);
+    void RefreshBullpenPitchers(int side);
     float GetCountdownSeconds();
     bool UseStretch();
     COORD2 GetTarget();
@@ -370,7 +415,14 @@ public:
     void SetSelectionEffectiveness(float value);
     bool IsBatterTransitionReady();
     int Unk80234E44();
+    void UpdateState0();
+    void UpdateState1();
     void UpdateState2();
+    void UpdateDelivery();
+    void UpdateSecondary();
+    void OnEvent8017B5F4();
+    void OnEndOfPlay();
+    int GetWindupTime(float* time);
     void ResetPitchList();
     void DisablePitcherModelPoseInMode2();
     void Unk8023533C();
@@ -383,11 +435,14 @@ public:
     void RearmPitchCountdown();
     void OnRunnerIncreasesLead();
     COORD3 GetPitchDirection();
-    void Unk80235EDC(float speed, int pitch);
+    void Unk80235EDC(float speed, int spot);
     void Unk80235F7C();
-    void Unk80235FB4();
+    void RefreshPitchList();
     void OrderPitchList(int* ordered, const int* pitches);
-    float Unk802354AC();
+    void OnSetupPlay();
+    float GetAveragePitchSpeed(int side);
+    float GetPitchUnk8(int pitch);
+    float GetPitchDelay();
     float GetAccuracy();
     float GetEffectiveness();
     float GetBasePitchScore(int side, int pitch);
@@ -397,6 +452,9 @@ public:
     int FindUnk4C(int unused, int value);
     cScene* GetScene();
 };
+
+// Reads the assigned controller's pitch choice into the delivery input.
+extern "C" void fn_802FABC4(cPitchMeter* meter, int controller, cPitcherAI::DeliveryInput* input);
 
 // Uses the assigned controller to update the pitch delivery input.
 extern "C" void fn_802FAD5C(cPitchMeter* meter, int controller, cPitcherAI::DeliveryInput* input);

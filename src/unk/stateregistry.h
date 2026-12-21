@@ -37,6 +37,9 @@ public:
     void Activate(cRegistryState* state);
     void Select(int id);
     void Clear();
+    // Whether a scene's current state is one where no pitch can be thrown: the set-up and the wrap-up
+    // steps of a play, a half inning, a game or a practice. The numbers are eSceneState's.
+    int IsBetweenPlays();
 
 private:
     cRegistryState* mHead;
