@@ -13,3 +13,5 @@ the next list rebuild.
   The remaining difference is the order of the final independent flag and timer stores.
 - Alternative store order and chained zero assignments reached 94.12% per the instruction-only
   comparison. They did not settle the store schedule.
+
+Exact (100% objdiff) with `mUnk78` stored first and `mUnk80` last among the closing flag stores.

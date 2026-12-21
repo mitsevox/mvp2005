@@ -213,7 +213,7 @@ void cStartOfPlayState::Update()
     bool pitchStarted = false;
     cPitcherAI* pitcher = mScene->mUnk700->mPitcherAI;
     cPitcherAI::DeliveryInput* delivery = pitcher->GetDelivery();
-    if (pitcher->GetUnk8() == 2 || (delivery->mUnk0 && delivery->mUnk4) || delivery->mUnk30)
+    if (pitcher->GetUnk8() == 2 || (delivery->mUnk0 && delivery->mPitch) || delivery->mUnk30)
         pitchStarted = true;
     int event = mScene->mUnk700->GetEventCode();
     if (pitchStarted || event)
