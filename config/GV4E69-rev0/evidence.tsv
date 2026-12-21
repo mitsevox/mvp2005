@@ -24915,8 +24915,9 @@ name	0x8007FE04	-	GetSavedGameOptions__21cDatabaseTableManager	inferred	-	-	T4 (
 function	0x8007FE04	0x8007FE0C	GetSavedGameOptions__21cDatabaseTableManager	target	exact	exact	Existing start; the final return is at 0x8007FE08.
 name	0x80086D44	-	SetVolume__16SceneGameOptionsif	inferred	-	-	T3 (E6). Stores ceil(volume * 255), at most 255, in the byte +4 + group. The body is not written here.
 function	0x80086D44	0x80086DD8	SetVolume__16SceneGameOptionsif	target	exact	exact	Existing start; the final return is at 0x80086DD4.
-name	0x800B64BC	-	__11Unk800B64BC	inferred	-	-	T4. guess: placeholder. Constructor of the object kept in 0x8061A32C: runs cAnimClient's with kind and sets table 0x8065CB28. What the class is for was not followed. The body is not written here.
-function	0x800B64BC	0x800B6560	__11Unk800B64BC	target	exact	exact	Existing start; the final return is at 0x800B655C.
+name	0x800B64BC	-	__10cFEManager	inferred	-	-	T3 (E6). Runs on the 0xD8 bytes the inline getter of 0x8061A32C allocates; installs the manager's table at +0x18.
+name	0x8061A32C	-	_10cFEManager.sManager	inferred	-	-	T3 (E6). The one front end manager. An inline getter at some hundred places creates it on first use with 0x800B64BC.
+type	-	-	cFEManager	inferred	-	-	T1 (E3) for the name: 'cFEManager::Init' in the text at 0x805BA0A8. T3 (E6) for the rest: 0xD8 bytes, created on first use through 0x8061A32C at some hundred places with the same inline getter.
 name	0x8011AA24	-	GetSceneAt__FUi	inferred	-	-	T4 (E6). guess: returns the pointer at +8 + 4 * slot of the pool at 0x8061B8C0 for slots 0 to 2, or 0. SetGroupVolume reads the result's +0x6F8, cScene::mUnk6F8. The body is not written here.
 function	0x8011AA24	0x8011AA4C	GetSceneAt__FUi	target	exact	exact	Existing start; the final return is at 0x8011AA48.
 name	0x80303BC4	-	PrintDebugText__FffPCce	inferred	-	-	T3 (E6). Formats its text with vsprintf and draws it at the two floats, unless 0x8068B4BC is 0. The body is not written here.
@@ -24955,7 +24956,7 @@ name	0x806164F4	-	gAudioSystem	inferred	-	-	T3 (E6). The one AudioSystem.
 name	0x806177D4	-	gSoundBankManager	inferred	-	-	T3 (E6). The one SoundBankManager.
 name	0x806177D8	-	gSoundEvents	inferred	-	-	T3 (E6). The SoundEventRing that SoundBankManager's constructor creates.
 name	0x80616500	-	gAudioMode	inferred	-	-	T3 (E6). EnterMode stores the mode it is loading here.
-name	0x80616504	-	gAudioUpdateDelay	inferred	-	-	T3 (E6). While it is above 0, the frame update only counts it down.
+name	0x80616504	-	gAudioStartDelay	inferred	-	-	T3 (E6). While it is above 0, the frame update only counts it down. The game loop sets it to 7 before its first frame.
 name	0x80616508	-	gGroupVolumes	inferred	-	-	T3 (E6). Five floats, all 1 at start, that cSndMixer multiplies a volume by, indexed with its group.
 name	0x80616524	-	gAudioAITag	inferred	-	-	T3 (E6). Points to "aai"; cAudioAIMixer::Register passes it to SetTag.
 name	0x80616F10	-	gCrowdSoundsReady	inferred	-	-	T3 (E6). The crowd functions do nothing while it is 0.
@@ -25036,7 +25037,7 @@ type	-	-	CrowdSounds	inferred	-	-	T4 (E6). guess: in progress, only what this un
 type	-	-	SongPlayer	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. mEnabled (+0x7C) is set by AudioSystem::Enable. cSndMixer gives it the music volumes.
 type	-	-	GameSounds	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. mEnabled (+0x34) is set by AudioSystem::Enable. A neutral name: what its three objects do is not known.
 type	-	-	PlayerNames	inferred	-	-	T4 (E6). guess: in progress, only what this unit's matched functions use. Loaded for the two modes that need players' names, 0x8001C690. Only the two methods are declared.
-type	-	-	Unk800B64BC	inferred	-	-	T4. guess: placeholder for the front end's object kept in 0x8061A32C. SetGroupVolume creates it if needed and reads the word at +0xB8, which its constructor clears.
+field	-	-	cFEManager::GetUnk0B8	inferred	-	-	T4 (E6). guess: neutral accessor. FrontendAudio::SetGroupVolume tests +0xB8 against 0 (0x8001C0D4), where IsInGame compares it with 1: with IsInGame the function compiles to 51 of 51 instructions, 86.3% alike.
 type	0x806192E0	-	BallparkOwner, BallparkState and BallparkInfo in src/unk/soundbank.cpp	inferred	-	-	T4 (E6). guess: only the path that SoundBankManager::EnterMode reads: +4, then +0xC, then a float at +0x10 times the integer at +0x3C. The product is compared with 12000, 24000 and 36000 people, so the two are read as attendance and capacity.
 field	-	-	SceneGameOptions::mVolumes	inferred	-	-	T3 (E6). +4, a byte for each of the five volume groups: SetVolume stores ceil(volume * 255) at +4 + group (0x80086DBC).
 external	0x802B9300	-	fn_802B9300, ResourceFileExists and GetResourceFileSize in src/unk/soundbank.cpp	inferred	-	-	T3 (E6). Existing declarations of assetmanager.h, plus GetResourceFileSize, which Load calls with the path and stores as the bank's size.

@@ -4,33 +4,12 @@
 
 #include "common/ai/scenes/scene.h"
 #include "common/database/databasetablemanager.h"
+#include "common/frontend/femanager.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 #include "snd/sndo.h"
 #include "unk/native_render_api.h"
 #include "unk/speechevents.h"
-
-// In progress. The front end's main object. Only what the volume options read.
-class Unk800B64BC : public cAnimClient
-{
-public:
-    Unk800B64BC();
-
-    static Unk800B64BC* Get();
-
-    char mPad24[0x94];
-    int mUnkB8; // Not zero: the volumes are in the options of the first scene, not the saved ones.
-    char mPadBC[0x1C];
-};
-extern Unk800B64BC* lbl_8061A32C;
-
-inline Unk800B64BC* Unk800B64BC::Get()
-{
-    if (!lbl_8061A32C) {
-        lbl_8061A32C = new ((cMemHeap*)0) Unk800B64BC;
-    }
-    return lbl_8061A32C;
-}
 
 // Finds one of the first three scenes in the pool.
 cScene* GetSceneAt(unsigned int slot);
@@ -243,13 +222,13 @@ float FrontendAudio::GetGroupVolume(int group)
     return gGroupVolumes[group];
 }
 
-// Saving puts the volume in the options of the game being played, or else in the saved ones.
+// Saving puts the volume in the options of the game that the menus belong to, or else in the saved ones.
 void FrontendAudio::SetGroupVolume(int group, float volume, bool save)
 {
     if (GetGroupVolume(group) != volume) {
         gFrontendAudio->mpMixer->SetGroupVolume(group, volume);
         if (save) {
-            if (Unk800B64BC::Get()->mUnkB8) {
+            if (cFEManager::Get()->GetUnk0B8()) {
                 GetSceneAt(0)->mUnk6F8->mGameOptions->SetVolume(group, volume);
             } else {
                 lbl_8061930C->GetSavedGameOptions()->SetVolume(group, volume);
@@ -471,11 +450,11 @@ void AudioSystem::LeaveMode(int mode)
     MEM_validateclasses();
 }
 
-// Runs once a frame. gAudioUpdateDelay holds the audio still for that many frames.
+// Runs once a frame. gAudioStartDelay holds the audio still for that many frames.
 void AudioSystem::ClientSlot5()
 {
-    if (gAudioUpdateDelay > 0) {
-        gAudioUpdateDelay--;
+    if (gAudioStartDelay > 0) {
+        gAudioStartDelay--;
     } else if (mEnabled == true) {
         for (int i = 0; i < NUM_AUDIO_MODES; i++) {
             if (IsModeReady(i) == true && gAudioModeInfo[i].mUsesCommentary == true) {

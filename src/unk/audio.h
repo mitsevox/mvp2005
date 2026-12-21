@@ -222,7 +222,7 @@ extern FrontendAudio* gFrontendAudio;
 extern PlayerNames* gPlayerNames;
 
 extern int gAudioMode;
-extern int gAudioUpdateDelay;
+extern int gAudioStartDelay;
 extern bool gCrowdSoundsReady;
 extern const int gCrowdReactionKinds[4];
 
