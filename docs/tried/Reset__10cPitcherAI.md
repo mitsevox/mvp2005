@@ -14,4 +14,4 @@ the next list rebuild.
 - Alternative store order and chained zero assignments reached 94.12% per the instruction-only
   comparison. They did not settle the store schedule.
 
-Exact (100% objdiff) with the delivery input's fields cleared in one inline `DeliveryInput::Reset` and the state's flags stored in the order `mUnk78`, `mUnk80`.
+Exact (100% objdiff) with `mUnk78` stored first and `mUnk80` last among the closing flag stores.
