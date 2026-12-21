@@ -23,34 +23,34 @@ void cPitcherTunables::Register()
     AddFloat("WorstPitches", &WorstPitches, "0, 300, 1", "30");
 
     BeginGroup("CPUCPU_Pitching_Batting");
-    AddFloat("CCSameBatter_NoRunners", &CCSameBatter_NoRunners, "0, 5, 0.01", 0);
-    AddFloat("CCSameBatter_WithRunners", &CCSameBatter_WithRunners, "0, 5, 0.01", 0);
-    AddFloat("CCNewBatter_NoRunners", &CCNewBatter_NoRunners, "0, 5, 0.01", 0);
-    AddFloat("CCNewBatter_WithRunners", &CCNewBatter_WithRunners, "0, 5, 0.01", 0);
+    AddFloat("CCSameBatter_NoRunners", &Delays[0][0], "0, 5, 0.01", 0);
+    AddFloat("CCSameBatter_WithRunners", &Delays[0][1], "0, 5, 0.01", 0);
+    AddFloat("CCNewBatter_NoRunners", &Delays[0][2], "0, 5, 0.01", 0);
+    AddFloat("CCNewBatter_WithRunners", &Delays[0][3], "0, 5, 0.01", 0);
     AddFloat("CCRunnerIncreasesLead", &RunnerIncreasesLead[0], "0, 5, 0.01", 0);
     EndGroup("CPUCPU_Pitching_Batting");
 
     BeginGroup("CPUUser_Pitching_Batting");
-    AddFloat("CUSameBatter_NoRunners", &CUSameBatter_NoRunners, "0, 5, 0.01", 0);
-    AddFloat("CUSameBatter_WithRunners", &CUSameBatter_WithRunners, "0, 5, 0.01", 0);
-    AddFloat("CUNewBatter_NoRunners", &CUNewBatter_NoRunners, "0, 5, 0.01", 0);
-    AddFloat("CUNewBatter_WithRunners", &CUNewBatter_WithRunners, "0, 5, 0.01", 0);
+    AddFloat("CUSameBatter_NoRunners", &Delays[1][0], "0, 5, 0.01", 0);
+    AddFloat("CUSameBatter_WithRunners", &Delays[1][1], "0, 5, 0.01", 0);
+    AddFloat("CUNewBatter_NoRunners", &Delays[1][2], "0, 5, 0.01", 0);
+    AddFloat("CUNewBatter_WithRunners", &Delays[1][3], "0, 5, 0.01", 0);
     AddFloat("CURunnerIncreasesLead", &RunnerIncreasesLead[1], "0, 5, 0.01", 0);
     EndGroup("CPUUser_Pitching_Batting");
 
     BeginGroup("UserCPU_Pitching_Batting");
-    AddFloat("UCSameBatter_NoRunners", &UCSameBatter_NoRunners, "0, 5, 0.01", 0);
-    AddFloat("UCSameBatter_WithRunners", &UCSameBatter_WithRunners, "0, 5, 0.01", 0);
-    AddFloat("UCNewBatter_NoRunners", &UCNewBatter_NoRunners, "0, 5, 0.01", 0);
-    AddFloat("UCNewBatter_WithRunners", &UCNewBatter_WithRunners, "0, 5, 0.01", 0);
+    AddFloat("UCSameBatter_NoRunners", &Delays[2][0], "0, 5, 0.01", 0);
+    AddFloat("UCSameBatter_WithRunners", &Delays[2][1], "0, 5, 0.01", 0);
+    AddFloat("UCNewBatter_NoRunners", &Delays[2][2], "0, 5, 0.01", 0);
+    AddFloat("UCNewBatter_WithRunners", &Delays[2][3], "0, 5, 0.01", 0);
     AddFloat("UCRunnerIncreasesLead", &RunnerIncreasesLead[2], "0, 5, 0.01", 0);
     EndGroup("UserCPU_Pitching_Batting");
 
     BeginGroup("UserUser_Pitching_Batting");
-    AddFloat("UUSameBatter_NoRunners", &UUSameBatter_NoRunners, "0, 5, 0.01", 0);
-    AddFloat("UUSameBatter_WithRunners", &UUSameBatter_WithRunners, "0, 5, 0.01", 0);
-    AddFloat("UUNewBatter_NoRunners", &UUNewBatter_NoRunners, "0, 5, 0.01", 0);
-    AddFloat("UUNewBatter_WithRunners", &UUNewBatter_WithRunners, "0, 5, 0.01", 0);
+    AddFloat("UUSameBatter_NoRunners", &Delays[3][0], "0, 5, 0.01", 0);
+    AddFloat("UUSameBatter_WithRunners", &Delays[3][1], "0, 5, 0.01", 0);
+    AddFloat("UUNewBatter_NoRunners", &Delays[3][2], "0, 5, 0.01", 0);
+    AddFloat("UUNewBatter_WithRunners", &Delays[3][3], "0, 5, 0.01", 0);
     AddFloat("UURunnerIncreasesLead", &RunnerIncreasesLead[3], "0, 5, 0.01", 0);
     EndGroup("UserUser_Pitching_Batting");
 

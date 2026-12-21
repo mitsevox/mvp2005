@@ -40,10 +40,24 @@ class cSceneObject;
 class cRunnerAI;
 class cFielderAI;
 
+// Field slots passed as constants to GetPlayer.
+enum ePlayerSlot {
+    kSlotPitcher = 0,
+    kSlotBatter = 9,
+    kSlotRunnerFirst = 10,
+    kSlotRunnerSecond = 11,
+    kSlotRunnerThird = 12
+};
+
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
-    char mPad0[0x18];         // 0x00 unresolved rule fields through +0x17
+    char mPad0[0x14];         // 0x00 unresolved rule fields
+    int mUnk14;               // 0x14
     int mEnableBatterProgression; // 0x18
+    char mPad1C[0x20];        // 0x1C
+    int mUseDefaultPitches;   // 0x3C
+    char mPad40[0x44];        // 0x40
+    int mAlwaysStretch;       // 0x84
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
@@ -130,10 +144,21 @@ struct SceneGameOptions {
     int mGameType;               // 0x22C game type selected at setup
 };
 
+struct cPitchHistory;
+struct cSceneUnkUnkC {
+    char mPad0[0xC];
+    char mHistoryStorage[4];
+};
+struct cSceneUnk6F8UnkC {
+    char mPad0[0xC];
+    cSceneUnkUnkC* mUnkC;
+};
+
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
 // remain unknown.
 struct cSceneUnk6F8 {
-    char mPad0[0x10];            // 0x000 layout before the options pointer is unmodeled
+    char mPad0[0xC];             // 0x000 layout before the event log is unmodeled
+    cSceneUnk6F8UnkC* mUnkC;     // 0x00C
     SceneGameOptions* mGameOptions; // 0x010 options allocated by the setup data
     cSceneRoster* mRoster;      // 0x014 both teams and shared game state
 };
@@ -228,6 +253,9 @@ public:
     char mPad0[0x64];            // 0x000 a cAnimClient base (its constructor builds one) and
                                  //       more; layout unknown
     cScene* mScene;              // 0x064 the scene that holds it
+    char mPad68[0x38];           // 0x068
+    int mUnkA0;                  // 0x0A0
+    int mUnkA4;                  // 0x0A4
 
     // Whether the size of the pitcher AI's +0x24 is no more than the "GoodAccuracyXlat" curve's
     // value at 1.
@@ -251,7 +279,8 @@ public:
     cSceneUnk54C* mUnk54C;       // 0x54C unknown use: the linear chooser reads it
     char mPad550[0x4];           // 0x550 layout unknown
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
-    char mPad558[0x34];          // 0x558 layout unknown
+    char mPad558[8];             // 0x558 layout unknown
+    char mUnk560[0x2C];          // 0x560
     int mControllerSlots[2];    // 0x58C controller assignments by team
     cPlayer* mRosterPlayers[2][25]; // 0x594 player objects by team and roster index
     cPlayer* mPlayers[13];       // 0x65C the players by field slot; 9..12 are the runners
@@ -327,6 +356,27 @@ public:
     bool HasRunnersOnBase();
     bool Unk801A2400();
 
+    // The team in the field, 0 or 1.
+    int GetDefendingSide() {
+        bool batting = false;
+        if (mUnk6F8->mRoster->mState.mBattingSide)
+            batting = true;
+        return !batting;
+    }
+    // A team index stands for itself. 3 is the batting side and any other value above 2 the
+    // defending one.
+    int ResolveSide(int side) {
+        if (side > 2) {
+            bool batting = false;
+            if (mUnk6F8->mRoster->mState.mBattingSide)
+                batting = true;
+            side = side == 3 ? batting : !batting;
+        }
+        return side;
+    }
+
+    // The player in a named field slot.
+    cPlayer* GetPlayer(ePlayerSlot slot);
     // The player in a field slot, or 0 outside slots 0..12.
     cPlayer* GetPlayer(int slot) {
         if (slot >= 0 && slot <= 12)

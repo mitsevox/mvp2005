@@ -210,6 +210,12 @@ public:
     cPlayerActor(int kind, cScene* scene);
     virtual ~cPlayerActor() {}
 
+    // LOCALVT
+    virtual void Unk8023F298() = 0;
+    virtual void Unk8023E674() = 0;
+    virtual void Unk802419E0() = 0;
+    virtual void Unk802414A0() = 0;
+
     // Clears the actor and both animation records.
     void Init();
 
@@ -584,7 +590,8 @@ public:
     cPlayer* mOwner;        // 0x0C the player that took this action from the pool
     int mKind;              // 0x10 discriminates the action payload
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
-    char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
+    char mPayload[0xEC];    // 0x18 payload storage; its layout depends on the action kind
+    char mMovement[0x238];  // 0x104 the movement request every kind carries
 };
 
 // Initializes the pooled action's common movement and selected goal.
@@ -864,6 +871,28 @@ public:
     cPlayer(cScene* scene, int int704, int int708, char byte70C);
     virtual ~cPlayer();
 
+    // LOCALVT
+    virtual void Unk8023F298();
+    virtual void Unk8023E674();
+    virtual void Unk802419E0();
+    virtual void Unk802414A0();
+    virtual void Unk80241C24();
+    virtual void ClearAnimationChoice(cPlayerChoice628* choice);
+    virtual void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
+    virtual void SetUnk658(cPlayerUnk658* value);
+    virtual void SetHeading(float x, float heading, float z);
+    virtual void SetHeading(float heading);
+    virtual void SetHeading(const COORD3& angles);
+    virtual COORD3 GetHeadingAngles();
+    virtual int Unk80256A90();
+    virtual int Unk80256AC4();
+    virtual int Unk80256AF8();
+    virtual void ResetPlayer();
+    virtual float GetUnk6D4(int slot);
+    virtual void SetUnk6D4(int slot, float value);
+    virtual int GetBestChoicePriority();
+    virtual int GetSlot6C0() const;
+
     // Sets the player's state to its starting values; the constructor calls it.
     void Init();
 
@@ -989,29 +1018,19 @@ public:
     void Unk8024D1A4(const COORD3& point);
     // Normalizes a heading in radians before storing it on the primary animation node.
     void Unk80244858(float angle);
-    void SetHeading(float x, float heading, float z);
-    void SetHeading(float heading);
-    void SetHeading(const COORD3& angles);
-    void SetUnk658(cPlayerUnk658* value);
     int GetUnkA08();
-    int Unk80256AC4();
-    int Unk80256AF8();
     int Unk80256BFC();
     virtual void SetNoPose(int noPose);
     virtual void ClientSlot13();
-    float GetUnk6D4(int slot);
-    void SetUnk6D4(int slot, float value);
     COORD3 GetAnimVector320();
     COORD3 GetAnimVector32C();
     COORD3 GetAnimVector338();
     int IsUnk71CPositive();
     void Unk8023ECD4(int index, COORD3* point);
-    int GetBestChoicePriority();
     void GetChoicePoint0(COORD3* point);
     void GetChoicePoint1(COORD3* point);
     void GetChoicePoint2(COORD3* point);
     void GetChoicePoint3(COORD3* point);
-    void Unk8023F298();
     int Unk80256EBC();
     // 0 in slot 1, else mAnim360's +0x2C.
     int GetAnimInt2C() { return mSlot == 1 ? 0 : mAnim360.mInt2C; }
@@ -1020,7 +1039,6 @@ public:
     // The chooser treats this body as the player implementing its context.
     virtual cPlayer* GetPlayer() { return this; }
     // Calls this body directly. The retail virtual slot is outside the declared vtable.
-    int GetSlot6C0() const;
     cPlayerFieldingTuning* GetFieldingTuning();
     cThrowMeterTunables* GetThrowMeterTunables();
     cPlayerRatingThresholdTuning* GetRatingThresholdTuning();
@@ -1042,13 +1060,9 @@ public:
     float GetModelScaleFactor() const;
     cPlayerModelScaleTuning* GetModelScaleTuning();
     void SetModelScaleFromSize(float sizeInches);
-    COORD3 GetHeadingAngles();
     float GetHeading();
     cLibNode* GetAnimationNode(int index);
     cLibNode* GetAuxiliaryAnimationNode();
-    void ResetPlayer();
-    void ClearAnimationChoice(cPlayerChoice628* choice);
-    void ClearAnimationChoicesForOwner(cPlayerUnk658* owner);
 
     int GetNearestBase(float* distanceSquared);
     void SetFieldSlot(int slot);
