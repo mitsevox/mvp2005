@@ -97,6 +97,7 @@ declared	cAnimClip::ClipSlot6	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot7	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot8	src/common/animation/chooser.h
 declared	cAnimClip::ClipSlot9	src/common/animation/chooser.h
+declared	cBatterAIUnk8::SetUnk24	src/common/ai/batter/batterai.h
 declared	cChooser::ChooserSlot13	src/common/animation/chooser.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
@@ -233,8 +234,8 @@ symbol	Unk801C36AC__9cBatterAI	0x801C36AC
 symbol	Unk801C3E28__9cBatterAI	0x801C3E28
 symbol	Unk801C3E68__9cBatterAI	0x801C3E68
 symbol	Unk801C4F98__9cBatterAI	0x801C4F98
-symbol	Unk801C5C70__9cBatterAIPC6COORD3T1	0x801C5C70
-symbol	Unk801C5D20__9cBatterAIPC6COORD3T1	0x801C5D20
+symbol	Unk801C5C70__9cBatterAIRC6COORD3T1	0x801C5C70
+symbol	Unk801C5D20__9cBatterAIRC6COORD3T1	0x801C5D20
 symbol	Unk801C66E8__9cBatterAIf	0x801C66E8
 symbol	Unk801C6A34__9cBatterAIf	0x801C6A34
 symbol	Unk801C6BB0__9cBatterAIf	0x801C6BB0
