@@ -555,13 +555,13 @@ void cInjuryChecks::AddFielderPlay(cPlayer* runner) {
 void cInjuryChecks::Roll() {
     for (int i = 0; i < 4; i++) {
         if (mMoveLow[i])
-            mMoveLow[i]->RollLowMoveInjury();
+            mMoveLow[i]->RollFeetFirstSlideInjury();
         if (mMoveHigh[i])
-            mMoveHigh[i]->RollHighMoveInjury();
+            mMoveHigh[i]->RollHeadFirstSlideInjury();
         if (mFielderPlay[i])
             mFielderPlay[i]->RollFielderPlayInjury();
         if (mPastNextBase[i] && mPhase == 6)
-            mPastNextBase[i]->RollPastNextBaseInjury();
+            mPastNextBase[i]->RollBaseRunningInjury();
     }
 }
 

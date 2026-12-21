@@ -37,10 +37,10 @@ struct ViewPortExtension {
     ViewPortExtension(ViewPort* baseObject);
     ~ViewPortExtension();
 
-    static VerbosityControl sVerbosityControl;
+    static VerbosityControl sVerbosityControl EAGL_DATA;
     static float gProjectionValues[7];
-    static ViewPort* gpFirstViewPort;
-    static const int DEFAULT_BASE_VERBOSITY;
+    static ViewPort* gpFirstViewPort EAGL_DATA;
+    static const int DEFAULT_BASE_VERBOSITY EAGL_DATA;
 };
 
 // The matrices ViewPort's gp* pointers point at; SymbolInit registers each under its pointer's
@@ -138,7 +138,7 @@ public:
     EAGL::ViewPort* mNextVP;                  // 0x198
     EAGL::ViewPort* mpBaseObject;             // 0x19C
 
-    static EAGL::Colour gScreenColour;
+    static EAGL::Colour gScreenColour EAGL_DATA;
 
     ViewPortPrivate(EAGL::ViewPort* baseObject);
     void EnactFogSettings();

@@ -195,7 +195,7 @@ public:
 
     // Vtable slots 4..9 (_vt.10cAnimActor). Slots 4 and 5 return 0 here; what they ask is unknown.
     virtual int SceneSlot4() { return 0; }
-    virtual int SceneSlot5() { return 0; }
+    virtual int SceneSlot5(int track) { return 0; }
     virtual cSceneObject* GetPose() { return &mPose; }
     virtual const cSceneObject* GetPose() const { return &mPose; }
     virtual void SetModelNoPose(int noPose) { mModelNoPose = noPose; }
