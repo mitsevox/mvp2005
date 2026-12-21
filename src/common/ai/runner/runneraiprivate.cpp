@@ -90,9 +90,7 @@ extern "C" cPlayerAction* NoRunnerCommandAction(cScene*, cPlayer*, cRunnerComman
 extern "C" cPlayerAction* CreateRunnerActionWithKey10(cScene*, cPlayer* runner, cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(1);
-    action->mKind = 2;
-    fn_8027C728(action);
-    fn_80287DB8((cActionGoalUnk2*)action->mPayload, 10);
+    fn_80287DB8(action->StartStand(), 10);
     command->mUnk34 = 0;
     return action;
 }
@@ -102,9 +100,7 @@ extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cScene*, cPlayer* runn
                                                           cRunnerCommand* command)
 {
     cPlayerAction* action = runner->TakePooledActions(1);
-    action->mKind = 2;
-    fn_8027C728(action);
-    ConfigureRunnerBaseDirection((cActionGoalUnk2*)action->mPayload, runner);
+    ConfigureRunnerBaseDirection(action->StartStand(), runner);
     command->mUnk34 = 2;
     return action;
 }
@@ -116,9 +112,7 @@ extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* 
     cPlayerAction* action = 0;
     if (runner->mActions && !IsAnimationCode3_4_7Or16(runner, 0)) {
         action = runner->TakePooledActions(1);
-        action->mKind = 2;
-        fn_8027C728(action);
-        ConfigureRunnerBaseDirection((cActionGoalUnk2*)action->mPayload, runner);
+        ConfigureRunnerBaseDirection(action->StartStand(), runner);
         command->mUnk34 = 2;
     }
     return action;

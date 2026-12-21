@@ -39,7 +39,9 @@ public:
     virtual void Slot9();
     virtual int Slot10();
 
-protected:
+    // Register's calls. They are public because a member that is a class of its own adds itself to
+    // the record it belongs to (cFEAction::Register).
+
     // The short tag the record's members are filed under ("bll", "blt"). Does nothing in this
     // build.
     void SetTag(const char* tag);
@@ -103,6 +105,12 @@ public:
 
 private:
     class Table;
+
+public:
+    // The front end's own records, or 0 while they are not loaded.
+    Table* GetFallback() const { return mFallback; }
+
+private:
     friend cTunables* FindOrCreateTuningRecord(unsigned int typeId, unsigned int nameHash, Table* table);
     // Reads and parses one table, using the archive when one is open.
     int LoadTable(const char* name, Table*& table, int capacity);

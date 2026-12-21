@@ -21,7 +21,6 @@
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
 float fn_801DBFA8(cFielderAI* fielder, int base);
-cMovementRequest* fn_8027C67C(cPlayerAction* action);
 cMoveGoal* fn_8028B260(cMoveGoal* goal, int side, const COORD3* point);
 cMovementRequest* fn_802A2DC0(cMovementRequest* goal, float seconds);
 void fn_8025480C(cPlayerPart58C* movement, int base);
@@ -234,28 +233,17 @@ cPlayer* cRunnerAI::GetSelectedRunner() {
     return mPrivate->GetSelectedRunner();
 }
 
-inline void cPlayerAction::SetUnk38(int value) {
-    fn_8027C67C(this)->mUnk38 = value;
-    GetMovement()->mUnk38 = value;
-}
-
-inline cMoveGoal* cPlayerAction::SetDugoutGoal(int side) {
-    mKind = 10;
-    fn_8027C728(this);
-    fn_8028B260((cMoveGoal*)mPayload, side, 0);
-    return (cMoveGoal*)mPayload;
-}
-
 // Queues the way off the field for a runner whose play is over: to their team's dugout, then
 // out of the scene's hands.
 void cRunnerAI::SetDugoutExit(cPlayer* runner, cPlayerAction* action) {
-    cMoveGoal* goal = action->SetDugoutGoal(runner->mInt708);
+    int side = runner->mInt708;
+    cMoveGoal* goal = action->StartMove();
+    fn_8028B260(goal, side, 0);
     if (HasRunnerTrackingBase() && runner->mScene->mMode != 3)
         goal->EnableFlag26();
     action->SetUnk38(1);
     action = action->mNext;
-    action->mKind = 3;
-    fn_8027C728(action);
+    action->Start(3);
 }
 
 // Releases eligible runners from manual control and moves selection to the leading runner.

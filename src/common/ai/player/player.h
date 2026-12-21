@@ -7,6 +7,7 @@
 
 #include <string.h>
 #include "common/animation/animactor.h"
+#include "common/animation/movementgoal.h"
 #include "common/assetmanager/resource_model_banks.h"
 #include "gamelib/tunables.h"
 
@@ -579,6 +580,17 @@ void fn_802553BC(cPlayerPart58C* movement, bool active);
 void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
 }
 
+class cActionGoalUnk2;
+class cActionGoalUnk5;
+class cCatchGoal;
+class cMoveGoal;
+class cUserPickupBallGoal;
+
+// Initializes the pooled action's common movement and selected goal.
+extern "C" void fn_8027C728(cPlayerAction* action);
+// The goal an action's kind selects.
+extern "C" cMovementRequest* fn_8027C67C(cPlayerAction* action);
+
 // One action in a player's list (its class is the animation object's: constructor 0x8027C654).
 // The players share one pool of them. In progress: the links and action header are known.
 class cPlayerActionLink {
@@ -594,25 +606,44 @@ public:
     cPlayerAction();
     virtual ~cPlayerAction();
 
+    // Prepare the action for a kind of goal and return the goal.
+    void Start(int kind) {
+        mKind = kind;
+        fn_8027C728(this);
+    }
+    cActionGoalUnk2* StartStand() { Start(2); return (cActionGoalUnk2*)mPayload; }
+    cMovementGoal4* StartMovement4() { Start(4); return (cMovementGoal4*)mPayload; }
+    cActionGoalUnk5* StartThrow() { Start(5); return (cActionGoalUnk5*)mPayload; }
+    cCatchGoal* StartCatch() { Start(6); return (cCatchGoal*)mPayload; }
+    cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
+    cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
+    cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
+    cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }
+
+    // Set the shared values on the action's goal and on the movement request paired with it.
+    void SetUnk34(int value) {
+        fn_8027C67C(this)->SetUnk34(value);
+        mMovement.SetUnk34(value);
+    }
+    void SetUnk38(int value) {
+        fn_8027C67C(this)->SetUnk38(value);
+        mMovement.SetUnk38(value);
+    }
+    void SetUnk40(int value) {
+        fn_8027C67C(this)->SetUnk40(value);
+        mMovement.SetUnk40(value);
+    }
+
     cPlayer* mOwner;        // 0x0C the player that took this action from the pool
     int mKind;              // 0x10 discriminates the action payload
     int mSkip;              // 0x14 actions with value 1 do not count as the first action
-    char mPayload[0x324];   // 0x18 payload storage; its layout depends on the action kind
+    char mPayload[0xEC];    // 0x18 the goal; its class depends on the action kind
+    cGoalMovement mMovement; // 0x104 the movement request the goal drives
+    char mPad294[0xA8];     // 0x294 layout unknown
 
     // The movement goal of a kind-10 action; 0 for any other kind.
-    class cMoveGoal* GetMoveGoal() {
-        return mKind == 10 ? (class cMoveGoal*)mPayload : 0;
-    }
-
-    // The movement request every action carries behind its goal.
-    class cGoalMovement* GetMovement() { return (class cGoalMovement*)(mPayload + 0xEC); }
-
-    inline void SetUnk38(int value);
-    inline class cMoveGoal* SetDugoutGoal(int side);
+    cMoveGoal* GetMoveGoal() { return mKind == 10 ? (cMoveGoal*)mPayload : 0; }
 };
-
-// Initializes the pooled action's common movement and selected goal.
-extern "C" void fn_8027C728(cPlayerAction* action);
 
 // EA library class the player's +0x5E4 part is built on (constructor 0x803785E4).
 class cLibNode {
