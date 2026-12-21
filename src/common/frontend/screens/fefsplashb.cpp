@@ -36,7 +36,7 @@ bool cFEFSplashB::OnBack(int pad) {
     return true;
 }
 
-// Works like that of any screen.
+// Always false, as for any screen.
 bool cFEFSplashB::Unk248(int value) {
     return false;
 }

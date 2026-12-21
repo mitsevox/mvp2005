@@ -42,7 +42,7 @@ void cFEFGameOver::Unk238() {}
 // Nothing to do.
 void cFEFGameOver::Unk240() {}
 
-// Works like that of any screen.
+// Always false, as for any screen.
 bool cFEFGameOver::Unk248(int value) {
     return false;
 }

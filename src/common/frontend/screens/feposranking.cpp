@@ -5,7 +5,7 @@
 // Fills the list of positions, 1 for the pitcher to 9 for the right fielder.
 void cFEPosRanking::Init() {
     cFEMenuScreen::Init();
-    Get("POSITIONNAME", true)->AsTextList()->GetItems()->Clear();
+    Get("POSITIONNAME", true)->AsTextList()->Clear();
     Get("POSITIONNAME", true)->AsTextList()->Add(3701, 1);
     Get("POSITIONNAME", true)->AsTextList()->Add(3702, 2);
     Get("POSITIONNAME", true)->AsTextList()->Add(3703, 3);

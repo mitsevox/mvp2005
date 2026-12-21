@@ -10,7 +10,6 @@ void cFEFRightBar::Unk238() {
                       ->AsSpinGroup()
                       ->GetType(FEELEMENT_TEXT_LIST, true)
                       ->AsTextList()
-                      ->GetItems()
                       ->GetIndex();
 }
 

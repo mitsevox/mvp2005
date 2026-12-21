@@ -37,26 +37,8 @@ private:
     char mPad4F[0x49]; // Colors and flags of the drawing, not read yet.
 };
 
-// The entries of a shape list.
-class cFEShapeItemList : public cFEItemList {
-public:
-    cFEShapeItemList(bool wraps);
-
-    virtual void Remove(int index);
-    virtual void Unk020();
-    virtual void Unk038();
-    virtual void Unk040();
-    virtual void Unk048();
-    virtual void Unk050();
-    virtual int Unk058();
-    virtual void Unk060();
-    virtual void Unk088();
-    virtual void Unk090();
-    virtual void Unk0B0(bool value);
-};
-
 // A picture that shows one of several textures, picked by the value each was added with.
-class cFEShapeList : public cFEShape {
+class cFEShapeList : public cFEShape, public cFEItemList {
 public:
     cFEShapeList(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                  int height, bool wraps, bool unkBit3, bool unkBit4, bool flag8, bool flag9,
@@ -69,10 +51,22 @@ public:
     virtual void Unk100(bool unkBit2);
     virtual const char* GetTextureAt(int index) { return mTextures[index]; }
 
-    cFEItemList* GetItems() { return &mItems; }
+    virtual bool Next();
+    virtual bool Previous();
+    virtual void Remove(int index);
+    virtual void RemoveValue(int value);
+    virtual void SetIndex(int index);
+    virtual int FindValue(int value);
+    virtual void SelectValue(int value);
+    virtual void SetValueAt(int index, int value) { mValues[index] = value; }
+    virtual int GetValueAt(int index) { return mValues[index]; }
+    virtual int GetValue() { return GetValueAt(GetIndex()); }
+    virtual void SetValue(int value) { SetValueAt(GetIndex(), value); }
+    virtual void AddTeam(int team);
+    virtual void AddTeamByKey(unsigned int key);
+    virtual void AddTeams(bool byTable);
 
 private:
-    cFEShapeItemList mItems;
     char mTextures[37][5];
     char mPad179[3];
     int mValues[37];

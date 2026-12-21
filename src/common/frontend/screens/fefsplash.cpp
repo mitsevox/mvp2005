@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefsplash.h"
 
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 
 #include <string.h>
 
@@ -12,6 +13,15 @@ cFEFSplash::cFEFSplash(const char* name, bool visible, bool enabled, int x, int 
 // Has nothing of its own to find in the layout.
 void cFEFSplash::Init() {
     cFEMenuScreen::Init();
+}
+
+// The navigation bar offers the back button and the accept button.
+void cFEFSplash::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->Add(1, 6668);
+    navBar->Add(0, 6669);
 }
 
 // Has nothing of its own to do each frame.
@@ -45,7 +55,7 @@ bool cFEFSplash::OnAccept(int pad) {
     return true;
 }
 
-// Works like that of any screen.
+// Always false, as for any screen.
 bool cFEFSplash::Unk248(int value) {
     return false;
 }

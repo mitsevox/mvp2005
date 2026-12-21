@@ -2,6 +2,8 @@
 
 #include "common/frontend/fegridgroup.h"
 
+#include <string.h>
+
 // Has nothing of its own to do each frame.
 void cFEFMgrDecision::Update() {
     cFEMenuScreen::Update();

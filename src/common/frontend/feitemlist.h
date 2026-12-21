@@ -3,8 +3,9 @@
 #ifndef FEITEMLIST_H
 #define FEITEMLIST_H
 
-// How many entries a list has and which one shows. The list elements derive from it to keep the
-// entries themselves. In progress: virtual functions named by their slot are not read yet.
+// How many entries a list has and which one shows. The list elements derive from it and keep the
+// entries themselves, each with a value. The lists of teams on the menu screens are such lists too:
+// the value is the team, and only the teams of one league are in the list at a time. In progress.
 class cFEItemList {
 public:
     cFEItemList(bool wraps);
@@ -13,27 +14,33 @@ public:
     virtual bool Next();
     virtual bool Previous();
     virtual void Remove(int index) = 0;
-    virtual void Unk020() = 0;
+    virtual void RemoveValue(int value) = 0;
     virtual int GetIndex() { return mIndex; }
     virtual void SetIndex(int index);
-    virtual void Unk038() = 0;
-    virtual void Unk040() = 0;
-    virtual void Unk048() = 0;
-    virtual void Unk050() = 0;
-    virtual int Unk058() = 0;
-    virtual void Unk060() = 0;
+    // The entry with this value, or -1.
+    virtual int FindValue(int value) = 0;
+    virtual void SelectValue(int value) = 0;
+    virtual void SetValueAt(int index, int value) = 0;
+    virtual int GetValueAt(int index) = 0;
+    // The value of the entry that shows.
+    virtual int GetValue() = 0;
+    virtual void SetValue(int value) = 0;
     virtual int GetCount() { return mCount; }
     virtual void SetCount(int count) { mCount = count; }
     virtual void Clear();
     virtual void Unk080(bool value) { mUnkBit1 = value; }
-    virtual void Unk088() = 0;
-    virtual void Unk090() = 0;
+    virtual void AddTeam(int team) = 0;
+    virtual void AddTeamByKey(unsigned int key) = 0;
     virtual bool Unk098() { return mUnkBit1; }
-    virtual void Unk0A0(int value, bool value2);
-    virtual int Unk0A8() { return Unk058(); }
-    virtual void Unk0B0(bool value) = 0;
+    // Shows a team, and with it the teams of its league.
+    virtual void SelectTeam(unsigned int key, bool byTable);
+    virtual int GetTeam() { return GetValue(); }
+    // Fills the list with the teams of the league, in the order of the teams or of a table.
+    virtual void AddTeams(bool byTable) = 0;
 
-    void SetUnk0C(int value, bool value2); // 0x800D0074
+    // Fills the list with the teams of another league, 0 for the majors to 3 for Single-A, and shows
+    // the one that showed there last.
+    void SetLeague(int league, bool byTable); // 0x800D0074
 
 private:
     int mIndex;
@@ -43,8 +50,8 @@ private:
     unsigned int mUnkBit2 : 1;
     unsigned int mUnkBit3 : 1;
     unsigned int mUnkBits : 28;
-    int mUnk0C;
-    int mUnk10[4];
+    int mLeague;
+    int mLastValues[4]; // By league.
     int mUnk20;
 };
 

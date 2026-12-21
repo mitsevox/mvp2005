@@ -5,7 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
-// The screen in front of franchise mode, with a button to go on and one to go back. In progress.
+// The screen in front of franchise mode, with a button to go on and one to go back.
 class cFEFSplash : public cFEMenuScreen {
 public:
     cFEFSplash(const char* name, bool visible, bool enabled, int x, int y, int width, int height,

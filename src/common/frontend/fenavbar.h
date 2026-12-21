@@ -17,14 +17,14 @@ public:
     bool Attach(cFEMenuScreen* screen); // 0x80124FA8
     bool Remove(int button);            // 0x80125084
 
-    void AddAccept();                                              // 0x801250D8
-    void AddBack();                                                // 0x80125100
-    void AddAccept(int command);                                   // 0x80125128
-    void AddBack(int command);                                     // 0x80125154
-    void Add(int button, int textId);                              // 0x80125180
-    void Add(int button, int textId, int command);                 // 0x801251CC
-    void Add(int button, const unsigned short* text);              // 0x80125220
-    void Add(int button, const unsigned short* text, int command); // 0x80125268
+    bool AddAccept();                                              // 0x801250D8
+    bool AddBack();                                                // 0x80125100
+    bool AddAccept(int command);                                   // 0x80125128
+    bool AddBack(int command);                                     // 0x80125154
+    bool Add(int button, int textId);                              // 0x80125180
+    bool Add(int button, int textId, int command);                 // 0x801251CC
+    bool Add(int button, const unsigned short* text);              // 0x80125220
+    bool Add(int button, const unsigned short* text, int command); // 0x80125268
 
 private:
     cFEMenuScreen* mScreen;

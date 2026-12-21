@@ -76,26 +76,8 @@ private:
     char mPad8C[0x50]; // The colors of the states, not read yet.
 };
 
-// The entries of a text list.
-class cFETextItemList : public cFEItemList {
-public:
-    cFETextItemList(bool wraps);
-
-    virtual void Remove(int index);
-    virtual void Unk020();
-    virtual void Unk038();
-    virtual void Unk040();
-    virtual void Unk048();
-    virtual void Unk050();
-    virtual int Unk058();
-    virtual void Unk060();
-    virtual void Unk088();
-    virtual void Unk090();
-    virtual void Unk0B0(bool value);
-};
-
 // A line of text that steps through several entries, or through a range of numbers.
-class cFETextList : public cFETextButton {
+class cFETextList : public cFETextButton, public cFEItemList {
 public:
     cFETextList(const char* name, int depth, bool visible, bool enabled, int x, int y, int width,
                 int height, int unk5C, int unk60, int font, int alignment, const cFloatColor& color,
@@ -119,10 +101,23 @@ public:
     virtual float GetStep() { return mStep; }
     virtual void Refresh();
 
-    cFEItemList* GetItems() { return &mItems; }
+    virtual bool Next();
+    virtual bool Previous();
+    virtual void Remove(int index);
+    virtual void RemoveValue(int value);
+    virtual int GetIndex();
+    virtual void SetIndex(int index);
+    virtual int FindValue(int value);
+    virtual void SelectValue(int value);
+    virtual void SetValueAt(int index, int value) { mValues[index] = value; }
+    virtual int GetValueAt(int index) { return mValues[index]; }
+    virtual int GetValue() { return GetValueAt(GetIndex()); }
+    virtual void SetValue(int value) { SetValueAt(GetIndex(), value); }
+    virtual void AddTeam(int team);
+    virtual void AddTeamByKey(unsigned int key);
+    virtual void AddTeams(bool byTable);
 
 private:
-    cFETextItemList mItems;
     int mUnk104;
     int mTextIds[66];
     int mValues[66];
