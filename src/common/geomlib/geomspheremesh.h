@@ -3,7 +3,7 @@
 #ifndef GEOMSPHEREMESH_H
 #define GEOMSPHEREMESH_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // A shape that owns two child shapes and moves them together; its bounds enclose both. The
 // library's loader builds the two children and sets their parent to the mesh.
