@@ -6,6 +6,10 @@
 #include "common/animation/animationevent.h"
 #include "common/animation/chooser.h"
 #include "common/ai/general/gameeventdata.h"
+#include "gamelib/animlib/animgraph.h"
+
+// The hash of the name of one of the pitchers' animations; the name itself is not known.
+#define EXTREME_INJURY_ANIM 0x559BE1
 
 // Checks the injury manager for this player's event.
 int cPlayer::IsInjuryEventEnabled(int event)
@@ -96,8 +100,8 @@ void cPlayer::ApplyInjury(int event)
     }
 
     if (injury) {
-        cInjuryEventData data(injury, minDays, maxDays, mInt704, mInt708);
-        fn_8037893C(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+        cInjuryEvent data(injury, minDays, maxDays, mInt704, mInt708);
+        fn_8037893C(&mScene->mSceneEventNode, data.mEvent, &data, 0, 0);
     }
     mIntB6C = injury;
 }
@@ -281,17 +285,17 @@ void cPlayer::RollComebackerInjury(float speed, int spot)
             if (roll < threshold) {
                 int extreme = 0;
                 cPlayerNode618::Playback playback = ((cPlayerNode618*)mNodes618[0])->GetPlayback();
-                if (playback.mAsset->GetAsset()->GetClips()->GetCount() == 0x559BE1 &&
+                if (playback.mAsset->GetAsset()->GetAnimation()->GetAnimName() == EXTREME_INJURY_ANIM &&
                     (injury == INJURY_PITCHER_COMEBACKER_11 ||
                      injury == INJURY_PITCHER_COMEBACKER_7))
                     extreme = 1;
-                cExtremeInjuryEventData data;
+                cExtremeInjuryEvent data;
                 data.SetUnkC(0);
                 data.mPlayer = this;
                 if (extreme == 1)
                     data.SetUnkC(1);
                 ApplyInjury(injury);
-                fn_8037893C(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+                fn_8037893C(&mScene->mSceneEventNode, data.mEvent, &data, 0, 0);
             }
         }
     }

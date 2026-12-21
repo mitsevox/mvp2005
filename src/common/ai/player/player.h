@@ -892,6 +892,7 @@ public:
 class cChooseContext {
 public:
     virtual cPlayer* GetPlayer() = 0;
+    // Where these nodes are in the player's skeleton.
     virtual int GetHipsNodeIndex() = 0;
     virtual int GetTrajectoryNodeIndex() = 0;
     virtual int GetLeftConstraintNodeIndex() = 0;
@@ -1579,10 +1580,10 @@ public:
     unsigned int mFlagB3C_3 : 1;
     // The cheats of the players CheckSpecialNames looks for. The debug menu can give the first and
     // the third to everybody.
-    unsigned int mBreakBatCheat : 1;    // breaks the bat when they hit
+    unsigned int mBreakBatCheat : 1;    // breaks the bat when they hit; the bat is half as long
     unsigned int mFlagB3C_5 : 1;        // unknown: only written by matched code
     unsigned int mPowerHitterCheat : 1;
-    unsigned int mBigBatCheat : 1;      // the bat is twice as long, and hits twice as hard
+    unsigned int mBigBatCheat : 1;      // the bat is twice as long
     unsigned int mBitsB3C_0 : 24;   //       unknown: not read by matched code
     float mFloatB40;            // 0xB40 unknown use: 0 after Init
     float mFloatB44;            // 0xB44 unknown use: 0 after Init

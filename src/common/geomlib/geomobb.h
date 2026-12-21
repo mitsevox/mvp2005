@@ -3,7 +3,7 @@
 #ifndef GEOMOBB_H
 #define GEOMOBB_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // A box placed by a matrix: mHalfSize along each of the matrix's axes from its translation row.
 // It can carry one more shape, which Prepare moves by the box's matrix.
@@ -27,6 +27,9 @@ public:
     virtual void SetScaled(const Geom* src, const COORD4* scale);
     virtual void Transform(const MATRIX4* matrix, bool keepPrevious);
 
+    // The box's axis i (0 to 2), or its middle (3).
+    const COORD4& Row(int i) const { return m4row(mMatrix, i); }
+    const COORD4& HalfSize() const { return mHalfSize; }
     void Set(const MATRIX4& matrix, const COORD4& halfSize);
     void CopyFrom(const GeomObb* src, const COORD4* scale);
 };
