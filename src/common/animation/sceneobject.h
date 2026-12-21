@@ -23,13 +23,13 @@ public:
     float x, y, z, w;
 };
 
+// The turn by angle around an axis.
+cQuat QuatFromAxisAngle(const COORD3& axis, float angle);
+
 // The identity rotation (0, 0, 0, 1), filled in at startup.
 extern cQuat gIdentityQuat;
 // The zero quaternion (all four 0), filled in at startup.
 extern cQuat gZeroQuat;
-
-// The zero 2-component vector.
-extern const COORD2 gZeroCoord2;
 
 // An object placed in the world. Code saves and blends its placement through word streams, the
 // recorded poses an animated actor plays back (animactor.h).

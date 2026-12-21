@@ -546,6 +546,8 @@ public:
     void Unk80253244(int, int);
     void Unk802526D8();
     void SetMoundVisitBoost(float boost);
+    // Takes the cost of a pitch out of the pitcher's stamina.
+    void UseStamina(float cost);
 
     int mInt00;             // 0x00 unknown use
     cPlayer* mPlayer;       // 0x04 the player it belongs to
@@ -715,6 +717,9 @@ public:
     // signature animation set's id).
     int Get(int attribute);
     float GetNormalized(int attribute);
+    // The same two for the pitching ratings.
+    int GetPitching(int attribute);
+    float GetNormalizedPitching(int attribute);
     char* CopyRosterName(int part, char* output);
     float GetBatterRecordFloat(int category);
     float GetPitcherRecordFloat(int category);

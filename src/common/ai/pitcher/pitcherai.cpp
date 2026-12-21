@@ -2,6 +2,8 @@
 // In progress: the functions are in EA's order, with the ones not yet written left out.
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraicpu.h"
+#include "common/ai/pitcher/pitcheraiprivate.h"
+#include "common/ai/fielder/fielderai.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/physics/ball.h"
@@ -10,14 +12,24 @@
 #include "common/animation/actiongoal2.h"
 #include "common/animation/animationevent.h"
 #include <cmath>
+#include <math.h>
 #include <stdlib.h>
+#include <string.h>
+
+// The numbers of the rating attributes that hold one of a pitcher's five pitches.
+struct PitchAttributes {
+    int mType;  // 0x00 the pitch's code
+    int mUnk4;  // 0x04
+    int mUnk8;  // 0x08
+    int mSpeed; // 0x0C
+    int mUnk10; // 0x10
+    int mSlot;  // 0x14 its place, 0 to 4
+};
 
 // Starts a play without a pitch and tells every AI.
 extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
 // Moves a player straight to a point and a heading.
 extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float* heading);
-// How many pitches a side has thrown.
-extern "C" int fn_80088234(cSceneUnkUnkC* log, int side);
 // Scores a pitch against the pitches a side has thrown.
 extern "C" float fn_8008942C(cPitchHistory* history, int side, int pitch, float*, float*, float score);
 // Reads how long an action's animation takes. Returns whether it is known.
@@ -36,6 +48,31 @@ extern "C" int fn_80099B50(cSceneTeam* team, unsigned char slot);
 extern "C" void fn_801A6C1C(cScene* scene, cSceneTeam* team, int side, int pitcher, int first, int second);
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
+// Finds one of a pitcher's five pitches, by its place or by its code. Returns whether it is there.
+extern "C" int fn_80253C74(cPlayerRatings* ratings, const int* slot, const int* pitch, PitchAttributes* attributes);
+// Scores a pitch from its ratings.
+extern "C" float fn_8008A9DC(int pitch, float unk4, float, float unk8, float speed);
+extern float lbl_8061D160[3];
+extern float lbl_8061D16C[3];
+// How much of the accuracy a missed pitch moves by.
+extern float lbl_8061D178;
+extern float lbl_8061D17C;
+extern float lbl_8061D180;
+// The countdowns that start a pitch in the pitching and the batting mini-game.
+extern float lbl_8061D184;
+extern float lbl_8061D188;
+// By pitch code: scales how fast the pitch spins.
+extern float gPitchSpinScales[16];
+// The unit vectors along x, y and z.
+extern const COORD3 gUnitX;
+extern const COORD3 gUnitY;
+extern const COORD3 gUnitZ;
+// Sends the ball to a target.
+extern "C" void fn_801896E8(cBallActor* ball, const COORD3* release, const COORD2* target, const COORD3* spin, float speed, float speedFactor);
+// Whether something holds the next pitch up.
+extern "C" int fn_801A37D8(cScene* scene);
+void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector);
+
 float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
 
 // Stops the pitcher's update while set.
@@ -102,11 +139,11 @@ inline void cPitcherAI::DeliveryInput::Reset()
 {
     mDeliveryReady = 0;
     mUnk34 = 0;
-    mUnk2C = 0;
+    mPitchout = 0;
     mUnk20 = 0;
     mPitchSelected = 0;
     mUnk0 = 0;
-    mUnk30 = 0;
+    mThrowAtBatter = 0;
     mPitch = 0;
     mUnk8 = 0;
     mUnkC = 0;
@@ -294,9 +331,10 @@ bool cPitcherAI::IsNotGoodAccuracy()
     return GetScene()->mPitchMeter->IsGoodAccuracy() == false;
 }
 
-int cPitcherAI::GetUnk430()
+// Whether this pitch is a pitchout.
+int cPitcherAI::IsPitchout()
 {
-    return mState->mUnk430;
+    return mState->mPitchout;
 }
 
 void cPitcherAI::SetUnk60(int value)
@@ -323,8 +361,8 @@ void cPitcherAIState::Clear()
     mEffectiveness = 0.0f;
     mAccuracy = 0.0f;
     mUnk1C = 0;
-    mUnk430 = 0;
-    mUnk434 = 0;
+    mPitchout = 0;
+    mThrowAtBatter = 0;
 }
 
 // Called by the constructor and the AI's own reset.
@@ -592,6 +630,97 @@ void cPitcherAIUnk38::ChooseOtherGroupPitch(int side, PitchEntry* entry)
     GetPitchEntry(side, 0, entry, 0);
 }
 
+// Weighs every list of candidates: a pitch's weight is its share of the list's scores once each
+// score has been raised by the pitch bias curve.
+void cPitcherAIUnk38::PitchTable::Update()
+{
+    SortBySelectionScore();
+    FindCloseScores();
+    BuildOtherPitchGroup();
+    BuildPitchGroup();
+
+    int i;
+    PitchEntry entry;
+    float sum = 0.0f;
+    for (i = 0; i < mPitchCount; ++i) {
+        entry = mEntries[i];
+        float bias = mState->mTunables->GetPitchBias(entry.GetSelectionScore()) + 1.0f;
+        float score = entry.GetSelectionScore() * bias;
+        sum += score;
+    }
+    float total = 0.0f;
+    for (i = 0; i < mPitchCount; ++i) {
+        entry = mEntries[i];
+        float bias = mState->mTunables->GetPitchBias(entry.GetSelectionScore()) + 1.0f;
+        float score = entry.GetSelectionScore() * bias;
+        mAll[i].mIndex = i;
+        mAll[i].mWeight = score / sum;
+        total += mAll[i].mWeight;
+    }
+    abs(total - 1.0f);
+
+    if (mCloseScoreCount > 0) {
+        sum = 0.0f;
+        for (i = 0; i < mCloseScoreCount; ++i) {
+            entry = mEntries[mCloseScores[i].mIndex];
+            float bias = mState->mTunables->GetPitchBias(entry.GetSelectionScore()) + 1.0f;
+            float score = entry.GetSelectionScore() * bias;
+            sum += score;
+        }
+        total = 0.0f;
+        for (i = 0; i < mCloseScoreCount; ++i) {
+            int index = mCloseScores[i].mIndex;
+            entry = mEntries[index];
+            float bias = mState->mTunables->GetPitchBias(entry.GetSelectionScore()) + 1.0f;
+            float score = entry.GetSelectionScore() * bias;
+            mCloseScores[i].mIndex = index;
+            mCloseScores[i].mWeight = score / sum;
+            total += mCloseScores[i].mWeight;
+        }
+        abs(total - 1.0f);
+    }
+    if (mGroup2Count > 0) {
+        sum = 0.0f;
+        for (i = 0; i < mGroup2Count; ++i) {
+            entry = mEntries[mGroup2[i].mIndex];
+            float bias = mState->mTunables->GetPitchBias(entry.GetSelectionScore()) + 1.0f;
+            float score = entry.GetSelectionScore() * bias;
+            sum += score;
+        }
+        total = 0.0f;
+        for (i = 0; i < mGroup2Count; ++i) {
+            int index = mGroup2[i].mIndex;
+            entry = mEntries[index];
+            float bias = mState->mTunables->GetPitchBias(entry.GetSelectionScore()) + 1.0f;
+            float score = entry.GetSelectionScore() * bias;
+            mGroup2[i].mIndex = index;
+            mGroup2[i].mWeight = score / sum;
+            total += mGroup2[i].mWeight;
+        }
+        abs(total - 1.0f);
+    }
+    if (mGroup1Count > 0) {
+        sum = 0.0f;
+        for (i = 0; i < mGroup1Count; ++i) {
+            entry = mEntries[mGroup1[i].mIndex];
+            float bias = mState->mTunables->GetPitchBias(entry.GetSelectionScore()) + 1.0f;
+            float score = entry.GetSelectionScore() * bias;
+            sum += score;
+        }
+        total = 0.0f;
+        for (i = 0; i < mGroup1Count; ++i) {
+            int index = mGroup1[i].mIndex;
+            entry = mEntries[index];
+            float bias = mState->mTunables->GetPitchBias(entry.GetSelectionScore()) + 1.0f;
+            float score = entry.GetSelectionScore() * bias;
+            mGroup1[i].mIndex = index;
+            mGroup1[i].mWeight = score / sum;
+            total += mGroup1[i].mWeight;
+        }
+        abs(total - 1.0f);
+    }
+}
+
 // An empty hook called after the table is rebuilt at 0x8022F328.
 void cPitcherAIUnk38::PitchTable::FinishUpdate()
 {
@@ -712,6 +841,55 @@ float GetPitchRatingScale(float rating)
 
     float scale = Interpolate(gPitchRatingScaleAtOne, ratio, gPitchRatingScaleAtSeven);
     return scale;
+}
+
+// Adds the pitches a pitcher throws to the side's table: the fastball, then up to four more, each
+// with the speed, control and movement his ratings give it.
+void cPitcherAIState::BuildPlayerRepertoire(cPlayer* pitcher)
+{
+    int side = pitcher->mInt708;
+    cPitcherAIUnk38::PitchEntry entry;
+    int level = pitcher->cPlayerPitcher::mInt00;
+    for (int slot = 0; slot < 5; ++slot) {
+        PitchAttributes attributes;
+        cPlayerRatings& ratings = *pitcher;
+        if (!fn_80253C74(&ratings, &slot, 0, &attributes))
+            continue;
+        int pitch;
+        int kind;
+        if (slot == 0) {
+            pitch = 15;
+            kind = 0;
+        } else {
+            pitch = ratings.GetPitching(attributes.mType);
+            kind = pitch;
+        }
+        if (pitch == 0)
+            break;
+
+        entry.mEventWord = slot;
+        entry.mPitch = pitch;
+        entry.mUnk8 = ratings.GetNormalizedPitching(attributes.mUnk4);
+        entry.mUnk4 = ratings.GetNormalizedPitching(attributes.mUnk8);
+        entry.mSpeed = ratings.GetPitching(attributes.mSpeed);
+        entry.mSide = pitcher->mInt708;
+        entry.mUnk10 = GetPitchRatingScale(ratings.GetPitching(attributes.mUnk10));
+
+        const float speedChanges[3] = {3.0f, 1.0f, 0.0f};
+        float direction = GetPitchGroup(pitch) == 2 ? 1.0f : -1.0f;
+        entry.mSpeed += speedChanges[level] * direction;
+        entry.mUnk4 *= lbl_8061D160[level];
+        entry.mUnk8 *= lbl_8061D16C[level];
+        float speed = ratings.GetNormalizedPitching(attributes.mSpeed) + speedChanges[level] * direction * 0.01f;
+        float score = fn_8008A9DC(kind, entry.mUnk4, 0.0f, entry.mUnk8, speed);
+        entry.SetBaseScore(score);
+        entry.SetLateScore(score);
+        entry.mUnk4 = ClampUnit(entry.mUnk4);
+        entry.mUnk8 = ClampUnit(entry.mUnk8);
+        mUnk38.AppendPitchAndRefreshScores(side, entry);
+    }
+    if (mScene->mMode == 8)
+        FillRepertoire(side, pitcher);
 }
 
 // Seeds the two standard pitches when the player has no individual pitch profile.
@@ -879,20 +1057,20 @@ int cPitcherAIState::UpdatePitchSelection()
     if (mUnk18 == 1) {
         cPitcherAI::DeliveryInput& input = mAI->mDelivery;
         if (controller == -1) {
-            if (mUnk440.Unk80239448()) {
+            if (mUnk440.ShouldWalkBatter()) {
                 fn_8017B6C0(mScene->mUnk700, 0, 1);
                 SetUnk8(4);
             } else {
-                int alternate = mUnk440.UsesAlternateChoice();
-                int other = mUnk440.CheckUnkAlt();
-                if (alternate == 1 || mUnk440.CheckUnkAlt() == 1) {
+                int pitchout = mUnk440.WantsPitchout();
+                int throwAtBatter = mUnk440.WantsToThrowAtBatter();
+                if (pitchout == 1 || mUnk440.WantsToThrowAtBatter() == 1) {
                     mUnkC = 15;
                     input.mAccuracy = 0.0f;
                     input.mEffectiveness = 1.0f;
                     mAccuracy = input.mAccuracy;
                     mEffectiveness = input.mEffectiveness;
-                    mUnk430 = alternate;
-                    mUnk434 = !alternate && other;
+                    mPitchout = pitchout;
+                    mThrowAtBatter = !pitchout && throwAtBatter;
                     selected = 1;
                 } else {
                     selected = mUnk440.CheckUnk7C(&mUnkC);
@@ -910,10 +1088,10 @@ int cPitcherAIState::UpdatePitchSelection()
                     mAccuracy = input.mAccuracy;
                     mEffectiveness = input.mEffectiveness;
                     selected = 1;
-                } else if (input.mUnk2C == 1 || input.mUnk30 == 1) {
+                } else if (input.mPitchout == 1 || input.mThrowAtBatter == 1) {
                     mUnkC = 15;
-                    mUnk430 = input.mUnk2C;
-                    mUnk434 = !mUnk430 && input.mUnk30;
+                    mPitchout = input.mPitchout;
+                    mThrowAtBatter = !mPitchout && input.mThrowAtBatter;
                     input.mAccuracy = 0.0f;
                     input.mEffectiveness = 1.0f;
                     mAccuracy = input.mAccuracy;
@@ -938,8 +1116,8 @@ void cPitcherAIState::PrepareDelivery()
     if (pitcher) {
         float heading;
         mUnk1C = 0;
-        mUnk430 = 0;
-        mUnk434 = 0;
+        mPitchout = 0;
+        mThrowAtBatter = 0;
         if (mScene->mMode == 8) {
             COORD3 direction = GetPitchDirection();
             heading = atan2f(direction.x, direction.z);
@@ -1022,17 +1200,17 @@ COORD3 cPitcherAIState::GetPitchDirection()
 // The CPU picks an aim for an unassigned controller once the pitch is ready.
 void cPitcherAIState::PrepareCPUPitch()
 {
-    if (mScene->GetControllerSlot(4) != -1 || mUnk430 != 0 || mUnk434 != 0 || mUnk440.mUnk0 != 0)
+    if (mScene->GetControllerSlot(4) != -1 || mPitchout != 0 || mThrowAtBatter != 0 || mUnk440.mUnk0 != 0)
         return;
 
     if (mScene->mMode == 8) {
-        mUnk440.Unk80238ECC(&mUnk20, &mUnkC);
+        mUnk440.ChooseGridAim(&mUnk20, &mUnkC);
     } else {
-        mUnk440.Unk80239AE0(&mUnkC);
-        mUnk440.Unk80239040(&mUnk20);
+        mUnk440.ChoosePitch(&mUnkC);
+        mUnk440.ChooseAim(&mUnk20);
     }
     mAim = mUnk20;
-    mUnk440.Unk8023A6C8(mUnkC);
+    mUnk440.SetDelivery(mUnkC);
     mUnk440.mUnk0 = 1;
 }
 
@@ -1040,6 +1218,452 @@ void cPitcherAIState::PrepareCPUPitch()
 bool cPitcherAIState::AllowsPitchLocation(const COORD2*)
 {
     return true;
+}
+
+// How far a poorly thrown pitch strays: toward the middle of the plate from its break. Whether a
+// pitch can stray depends on which side of perfect the meter stopped.
+bool cPitcherAIState::GetMistakeOffset(cPitcherAIUnk38::PitchEntry* entry, COORD2* offset)
+{
+    const float reach = 4.0f;
+    *offset = gZeroCoord2;
+    bool early = GetAccuracy() < 0.0f;
+    // By pitch code: whether it can stray when the meter stops early, and when it stops late.
+    const int strays[16][2] = {
+        {0, 0}, {1, 1}, {0, 1}, {1, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1},
+        {1, 1}, {1, 1}, {1, 1}, {0, 1}, {0, 1}, {1, 1}, {0, 1}, {1, 1},
+    };
+    int stray = early ? strays[entry->mPitch][0] : strays[entry->mPitch][1];
+    if (!stray && !gForceWildPitches)
+        return false;
+
+    *offset = GetPitchBreak(entry, 0);
+    ScaleBy(*offset, reach);
+    if (strays[entry->mPitch][0] && strays[entry->mPitch][1]) {
+        if (early)
+            offset->y = abs(offset->y);
+        else
+            offset->y = -abs(offset->y);
+    }
+    const float shortest = 0.4f;
+    if (Length(*offset) < shortest)
+        *offset = Normalize(mUnk20);
+    return true;
+}
+
+// Rolls for a pitch that gets away from the pitcher. The chance depends on the pitch, on his
+// control of it and on how far off the meter was. A pitch that does lands off its target.
+bool cPitcherAIState::ThrowMistake(cPitcherAIUnk38::PitchEntry* entry, COORD2* target)
+{
+    if (mScene->mMode == 3)
+        return false;
+    COORD2 offset = {0.0f, 0.0f};
+    if (!GetMistakeOffset(entry, &offset))
+        return false;
+    if (!AllowsPitchLocation(&offset))
+        return false;
+
+    const float chances[16] = {0.0f, 0.1f, 0.3f, 0.35f, 0.2f, 0.3f, 0.2f, 0.3f,
+                               0.3f, 0.2f, 0.1f, 0.3f, 0.35f, 0.1f, 0.2f, 0.2f};
+    float wildness = 1.0f - entry->mUnk8;
+    wildness += 0.5f;
+    float error = abs(GetAccuracy()) * 2.0f;
+    float chance = chances[entry->mPitch];
+    chance *= wildness;
+    chance *= error;
+#line 2137
+    bool wild = mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chance;
+    if (gForceWildPitches)
+        wild = true;
+    if (wild)
+        *target = Add(mUnk20, offset);
+    return wild;
+}
+
+// Moves an imperfect pitch off its aim: along the way it breaks by the meter's error, and across
+// it at random.
+void cPitcherAIState::MissTarget(cPitcherAIUnk38::PitchEntry* entry)
+{
+    mAim = mUnk20;
+    if (!fn_802F922C(mScene->mPitchMeter)) {
+        COORD2 primary = GetPitchBreak(entry, 1);
+        COORD2 secondary = {0.0f, 0.0f};
+        secondary.x = -primary.y;
+        secondary.y = primary.x;
+        float primaryMovement = 0.0f;
+        float secondaryMovement = 0.0f;
+        if (mScene->mPitchMeter->IsGoodAccuracy()) {
+            primaryMovement = gImperfectMovPrimary;
+            secondaryMovement = gImperfectMovSecondary;
+        } else {
+            primaryMovement = gMistakeMovPrimary;
+            secondaryMovement = gMistakeMovSecondary;
+        }
+
+        cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
+        if (mScene->mMode == 8) {
+            float scale = pitcher->BlendTuningValues(0.2f, 1.0f, 45);
+            primaryMovement *= scale;
+            secondaryMovement *= scale;
+        } else {
+            float scale = Interpolate(1.0f, entry->mUnk8, 0.5f);
+            primaryMovement *= scale;
+            secondaryMovement *= scale;
+            float tuning = 1.0f;
+            if (pitcher && !pitcher->HasNoController()) {
+                const float extras[4] = {0.0f, 0.0f, 0.27f, 0.45f};
+                tuning = pitcher->BlendTuningValues(1.9f, 0.1f, 5);
+                tuning += extras[fn_802536D0(pitcher)];
+            } else {
+                tuning = pitcher->BlendTuningValues(1.9f, 0.1f, 6);
+            }
+            primaryMovement *= tuning;
+            secondaryMovement *= tuning;
+        }
+
+        cPitcherAI::DeliveryInput delivery = mAI->mDelivery;
+#line 2228
+        float drift = mScene->RandomFloat(1.0f, __FILE__, __LINE__) - 0.5f;
+        float error = delivery.mUnk1C;
+        if (mAI->IsNotGoodAccuracy() == 1) {
+            float least = gImperfectMovPrimary / gMistakeMovPrimary;
+            float size = least + abs(error) * (1.0f - least);
+            size *= Sign(error);
+            error = size;
+        }
+        error *= lbl_8061D178;
+        ScaleBy(primary, primaryMovement);
+        ScaleBy(secondary, secondaryMovement);
+        ScaleBy(primary, error);
+        ScaleBy(secondary, drift);
+        if (error > 0.0f) {
+            primary.y = -abs(primary.y);
+            secondary.y = abs(secondary.y);
+        } else {
+            primary.y = abs(primary.y);
+            secondary.y = -abs(secondary.y);
+        }
+        AddTo(mUnk20, primary);
+        AddTo(mUnk20, secondary);
+    }
+    mTarget = mUnk20;
+}
+
+// Throws the pitch from where the ball leaves the hand. A pitchout goes wide of the plate, a pitch
+// at the batter goes inside, and any other pitch goes to its aim, less what the pitcher misses by.
+// The debug menu can replace the target.
+void cPitcherAIState::ReleasePitch(const COORD3& position)
+{
+    if (mUnk1C)
+        return;
+
+    COORD3 release = position;
+    mScene->mPitchMeter->mUnkA4 = 0;
+    cBallActor* ball = GetBall();
+    cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
+    cPitcherAIUnk38::PitchEntry entry;
+    if (gPitchType)
+        mUnkC = gPitchType;
+    mUnk38.FindPitchEntry(pitcher->mInt708, mUnkC, &entry);
+
+    if (Unk80232084()) {
+#line 2302
+        float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
+        mPitchout = roll < 0.5f;
+        if (mPitchout) {
+            cPitcherAI::DeliveryInput delivery = mAI->mDelivery;
+            mUnkC = 15;
+            delivery.mAccuracy = 0.0f;
+            delivery.mEffectiveness = 1.0f;
+            mAccuracy = delivery.mAccuracy;
+            mEffectiveness = delivery.mEffectiveness;
+            mScene->mBall->SetUnk394(15);
+        }
+    }
+
+    if (mPitchout == 1) {
+        const float right = 2.4f;
+        const float left = -4.0f;
+        const float leftHeight = 2.0f;
+        const float rightHeight = 1.4f;
+        cPlayer* catcher = mScene->GetLineupPlayer(pitcher->mInt708, 1);
+        if (mScene->GetCurrentBatter()->Unk80256AF8() == 1) {
+            float height = catcher->mModelScaleFactor * leftHeight;
+            mTarget = PitchZoneCorner(left, height);
+        } else {
+            float height = catcher->mModelScaleFactor * rightHeight;
+            mTarget = PitchZoneCorner(right, height);
+        }
+    } else if (mThrowAtBatter == 1) {
+        const float side = 3.4f;
+        const float top = 1.2f;
+        cPlayer* batter = mScene->GetCurrentBatter();
+#line 2346
+        float roll = mScene->RandomFloat(top, __FILE__, __LINE__);
+        float height = roll * batter->mModelScaleFactor;
+        if (batter->Unk80256AF8() == 1)
+            mTarget = PitchZoneCorner(side, height);
+        else
+            mTarget = PitchZoneCorner(-side, height);
+    } else {
+        mTarget = mUnk20;
+        if (!mAI->IsNotGoodAccuracy() || !ThrowMistake(&entry, &mTarget))
+            MissTarget(&entry);
+    }
+
+    const float farthest = 4.0f;
+    const float highest = 2.6f;
+    mTarget.x = mTarget.x > farthest ? farthest : mTarget.x < -4.0f ? -4.0f : mTarget.x;
+    mTarget.y = mTarget.y > highest ? highest : mTarget.y < -4.0f ? -4.0f : mTarget.y;
+
+    float speed = 1760.0f;
+    COORD3 spin = {0.0f, 0.0f, 0.0f};
+    int difficulty = fn_802536D0(pitcher);
+    if (entry.mPitch == 3)
+#line 2385
+        entry.mUnk10 = mScene->RandomFloat(360.0f, __FILE__, __LINE__);
+    float averageSpeed = mUnk38.GetAverageSpeed(pitcher->mInt708);
+    speed = GetPitchSpeedAndSpin(GetEffectiveness(), averageSpeed, &entry, &spin);
+
+    if (!mPitchout && !mThrowAtBatter) {
+        if (gSpecifyTargetAndSpeed == 1) {
+            speed = gPitchSpeed * 17.6f;
+            mTarget.x = gPitchTarget.x;
+            mTarget.y = gPitchTarget.y;
+        } else if (gUseHittableRegionLock == 1) {
+            ChooseHittableTarget(&mTarget);
+        } else {
+            gPitchSpeed = speed * (1.0f / 17.6f);
+            gPitchTarget.x = mTarget.x;
+            gPitchTarget.y = mTarget.y;
+            gUnk8068CA80 = release;
+        }
+    }
+
+    float speedFactor = GetPitchSpeedFactor(speed, difficulty, mScene, pitcher->mInt708);
+    fn_801896E8(ball, &release, &mTarget, &spin, speed, speedFactor);
+    mUnk1C = 1;
+    mUnk734.CheckPitcherStaminaInjury(mTunables->LowEnergyInjury);
+}
+
+// Aims at one of the hittable regions switched on in the debug menu: ninths of what the batter can
+// reach, or of the strike zone.
+void cPitcherAIState::ChooseHittableTarget(COORD2* target)
+{
+    int count = 0;
+    for (int i = 0; i < 9; ++i) {
+        if (gHittableRegions[i])
+            ++count;
+    }
+
+    int region = 0;
+    if (count == 0) {
+        region = 4;
+    } else {
+        bool found = false;
+        do {
+#line 2447
+            int pick = mScene->Random(9, __FILE__, __LINE__);
+            if (gHittableRegions[pick]) {
+                region = pick;
+                found = true;
+            }
+        } while (!found);
+    }
+
+    cBatterAI* batter = mScene->mUnk700->mUnk3A4;
+    float minX = GetHittableMinX(batter);
+    float maxX = GetHittableMaxX(batter);
+    float minY = GetHittableMinY(batter);
+    float maxY = GetHittableMaxY(batter);
+    const float upper = 0.4f;
+    const float lower = -0.4f;
+    const float left = -0.4f;
+    const float right = 0.4f;
+    float x0 = 0.0f;
+    float x1 = 0.0f;
+    float y0 = 0.0f;
+    float y1 = 0.0f;
+    switch (region) {
+    case 0:
+        x0 = minX;
+        x1 = left;
+        y0 = upper;
+        y1 = maxY;
+        break;
+    case 1:
+        x0 = minX;
+        x1 = left;
+        y0 = lower;
+        y1 = upper;
+        break;
+    case 2:
+        x0 = minX;
+        x1 = left;
+        y0 = minY;
+        y1 = lower;
+        break;
+    case 3:
+        x0 = left;
+        x1 = right;
+        y0 = upper;
+        y1 = maxY;
+        break;
+    case 4:
+        x0 = left;
+        x1 = right;
+        y0 = lower;
+        y1 = upper;
+        break;
+    case 5:
+        x0 = left;
+        x1 = right;
+        y0 = minY;
+        y1 = lower;
+        break;
+    case 6:
+        x0 = right;
+        x1 = maxX;
+        y0 = upper;
+        y1 = maxY;
+        break;
+    case 7:
+        x0 = right;
+        x1 = maxX;
+        y0 = lower;
+        y1 = upper;
+        break;
+    case 8:
+        x0 = right;
+        x1 = maxX;
+        y0 = minY;
+        y1 = lower;
+        break;
+    }
+#line 2542
+    target->x = Interpolate(x0, mScene->RandomFloat(1.0f, __FILE__, __LINE__), x1);
+    target->y = Interpolate(y0, mScene->RandomFloat(1.0f, __FILE__, __LINE__), y1);
+}
+
+// Which way a pitch breaks, seen from the plate. Its length grows with the pitch's spin, unless
+// unit asks for the direction alone.
+COORD2 GetPitchBreak(cPitcherAIUnk38::PitchEntry* entry, int unit)
+{
+    COORD3 direction = gZeroCoord3;
+    cBall* ball = cBall::Find(gPitchNames[entry->mPitch]);
+    float angle = entry->mUnk10 * (M_PI / 180.0f);
+    static COORD3 unused = Normalize(Subtract(gUnitX, gUnitZ));
+    float amount = 0.0f;
+    if (entry->mPitch != 3 && ball) {
+        float slowest = ball->MinSpinRPM;
+        float fastest = ball->MaxSpinRPM;
+        float amountPerRPM = 1.0f / 1800.0f;
+        static COORD3 side = Normalize(Subtract(gUnitX, gUnitZ));
+        float sine = sinf(angle);
+        float cosine = cosf(angle);
+        direction = Add(Scale(side, sine), Scale(gUnitY, cosine));
+        float spin = slowest + entry->mUnk4 * (fastest - slowest);
+        spin = 1.0f * (spin - lbl_8061D17C) + lbl_8061D17C;
+        direction = Scale(direction, spin);
+        amount = (slowest + entry->mUnk4 * (fastest - slowest)) * amountPerRPM;
+    }
+    COORD2 result = Normalize(PitchZoneCorner(direction.x, direction.y));
+    if (!unit)
+        ScaleBy(result, amount);
+    return result;
+}
+
+// How fast a pitch leaves the hand, and its spin. Its effectiveness moves the speed from the
+// pitcher's average to the pitch's own and the spin up to the pitch's full one.
+float GetPitchSpeedAndSpin(float effectiveness, float averageSpeed,
+                           cPitcherAIUnk38::PitchEntry* entry, COORD3* spin)
+{
+    cBall* ball = cBall::Find(gPitchNames[entry->mPitch]);
+    float angle = entry->mUnk10 * (M_PI / 180.0f);
+    if (entry->mPitch == 3)
+        angle = 0.0f;
+    float slowest = ball->MinSpinRPM;
+    float fastest = ball->MaxSpinRPM;
+    slowest *= gPitchSpinScales[entry->mPitch];
+    fastest *= gPitchSpinScales[entry->mPitch];
+    static COORD3 side = Normalize(Subtract(gUnitX, gUnitZ));
+    *spin = Add(Scale(side, cosf(angle)), Scale(gUnitY, sinf(angle)));
+    float rate = slowest + entry->mUnk4 * (fastest - slowest);
+    if (entry->mPitch == 3) {
+        float angle = entry->mUnk10 * (M_PI / 180.0f);
+        cQuat turn = QuatFromAxisAngle(Add(gUnitX, gUnitZ), angle);
+        RotateVectorByQuaternion(turn, *spin);
+    }
+    rate = lbl_8061D180 + effectiveness * (rate - lbl_8061D180);
+    *spin = Scale(*spin, rate);
+    float speed = averageSpeed + effectiveness * (entry->mSpeed - averageSpeed);
+    speed *= 1.145f;
+    return speed * 17.6f;
+}
+
+// Whether the pitcher stands within a foot of the mound's middle, ready to pitch.
+bool cPitcherAIState::IsPitcherReady()
+{
+    cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
+    COORD3 position = Flatten(pitcher->GetPosition());
+    COORD3 offset = Subtract(position, kMoundPosition);
+    if (offset.x * offset.x + offset.z * offset.z < 144.0f && IsAnimationCode7(pitcher, 0))
+        return true;
+    return false;
+}
+
+// Takes the pitch out of the pitcher's stamina. A better rated arm tires less.
+void cPitcherAIState::TirePitcher()
+{
+    if (!fn_801A6DB8(mScene)->mUnk48)
+        return;
+
+    cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
+    cBall* ball = cBall::Find(gPitchNames[mUnkC]);
+    if (ball) {
+        float fatigue = ball->Fatigue;
+        float least = 100.0f / mTunables->BestPitches;
+        float most = 36.0f / mTunables->WorstPitches;
+        float stamina = pitcher->GetNormalizedPitching(0);
+        float cost = Interpolate(most, stamina, least);
+        if (fn_801A6DB8(mScene)->mUnk48 && pitcher->cPlayerPitcher::mInt00 == 0) {
+            const float factor = 1.1f;
+            fatigue *= factor;
+        }
+        pitcher->UseStamina(fatigue * cost);
+    }
+}
+
+// Waits for everyone to be in place, then starts the countdown to the pitch.
+void cPitcherAI::UpdateState0()
+{
+    mState->PrepareDelivery();
+    fn_802F44D0(GetScene()->mPitchMeter);
+    unsigned char batterReady = IsBatterTransitionReady();
+    bool fieldersReady = mManager->mFielderAI->IsMode3_5Or6();
+    if (fn_801A6DB8(GetScene())->mUnk7C) {
+        if (GetScene()->mMode == 8) {
+            cPitchingGrid* grid = fn_800AEC78(fn_800AB5C8(lbl_80619D10), GetScene());
+            if (!grid || grid->mUnk4->mUnk14)
+                return;
+            mState->Clear();
+            mState->mCountdown.Start(lbl_8061D184);
+            mState->SetUnk8(1);
+            mUnk6C = GetScene()->GetLiveTime();
+        } else {
+            mState->mCountdown.Start(0.0f);
+            mState->SetUnk8(1);
+            mUnk6C = GetScene()->GetLiveTime();
+        }
+    } else if (mState->IsPitcherReady() == true && fieldersReady == true && batterReady == true) {
+        mState->SetUnk8(1);
+        if (!mUnk80)
+            mUnk6C = GetScene()->GetLiveTime();
+        if (lbl_80620860)
+            mState->mCountdown.Start(0.1f);
+        else if (GetScene()->mMode == 7)
+            mState->mCountdown.Start(lbl_8061D188);
+        mState->PrepareCPUPitch();
+    }
 }
 
 // The active delivery takes its accuracy and effectiveness from the meter input.
@@ -1112,6 +1736,53 @@ int cPitcherAI::Unk80234E44()
     return 0;
 }
 
+// Lets the user aim while the countdown runs, then starts the pitch once one is picked.
+void cPitcherAI::UpdateState1()
+{
+    if (fn_801A37D8(GetScene())) {
+        mState->mCountdown.Start(GetPitchDelay());
+        return;
+    }
+
+    bool ready = IsBatterTransitionReady();
+    cPlayer* pitcher = GetScene()->GetLineupPlayer(4, 0);
+    if (fn_801A6DB8(GetScene())->mUnk7C)
+        ready = !IsAnimationCode6(pitcher, 0) && !IsAnimationCode5(pitcher, 0);
+    if (fn_801A6DB8(GetScene())->mUnk80 && pitcher && IsAnimationCode6(pitcher, 0)) {
+        mState->SetUnk8(0);
+        return;
+    }
+    if (!ready) {
+        ++mUnk78;
+        if (mUnk78 <= 2) {
+            if (mUnk78 == 2)
+                mState->mCountdown.Start(0.5f);
+            else
+                mState->mCountdown.Start(1.2f);
+            mState->SetUnk8(0);
+            return;
+        }
+    }
+
+    if (!mDelivery.mUnk0)
+        mState->UpdateMeterAim();
+    mState->mCountdown.Update();
+    if (mState->mCountdown.IsDone() && mManager->mFielderAI->HasActiveFieldingState() != 1) {
+        int controller = GetScene()->GetControllerSlot(4);
+        bool userReady = controller != -1 && mDelivery.mUnk0;
+        if (ready || userReady) {
+            if (mState->UpdatePitchSelection()) {
+                SetUnk60(0);
+                mState->SetUnk8(2);
+                mState->InitiatePitch();
+                cBallActor* ball = GetScene()->mBall;
+                if (!ball->HasPitcherRatingKind())
+                    ball->SetUnk4B0(99.0f);
+            }
+        }
+    }
+}
+
 // Advances to state 3 after delivery is marked ready, otherwise continues state 2.
 void cPitcherAI::UpdateState2()
 {
@@ -1119,7 +1790,7 @@ void cPitcherAI::UpdateState2()
         mState->SetUnk8(3);
         mUnk80 = 0;
         mDelivery.mDeliveryReady = 1;
-        mState->Unk802349E8();
+        mState->TirePitcher();
     } else {
         mState->UpdateDeliveryMeter();
     }
@@ -1227,7 +1898,7 @@ void cPitcherAI::OnSetupPlay()
 // Lets the CPU pitch selection reset its state for the next play.
 void cPitcherAI::Unk8023533C()
 {
-    mState->mUnk440.Unk8023A7F4();
+    mState->mUnk440.PrepareForBatter();
 }
 
 // Resets the pitcher's +0x8 state value through its setter.
@@ -1302,9 +1973,9 @@ void cPitcherAI::OnEvent8017B4A0(int)
 }
 
 // Updates the released pitch and records one more delivery for the pitcher.
-void cPitcherAI::OnReleasePitch(const COORD3&)
+void cPitcherAI::OnReleasePitch(const COORD3& position)
 {
-    mState->Unk80233444();
+    mState->ReleasePitch(position);
     ++mDeliveryCount;
     NotifyRosterPitchers(1, 0, 0);
 }
@@ -1416,8 +2087,8 @@ void cPitcherAI::ClearUnk18()
 void cPitcherAI::OnRunnerIncreasesLead()
 {
     if (mUnk64 == 0) {
-        if (mDelivery.mUnk0 == 0 && mDelivery.mUnk20 == 0 && mDelivery.mUnk2C == 0
-            && mDelivery.mUnk30 == 0) {
+        if (mDelivery.mUnk0 == 0 && mDelivery.mUnk20 == 0 && mDelivery.mPitchout == 0
+            && mDelivery.mThrowAtBatter == 0) {
             cPitcherTunables* tunables = mState->mTunables;
             int pitcher = GetScene()->GetControllerSlot(4);
             int batter = GetScene()->GetControllerSlot(3);
@@ -1487,6 +2158,15 @@ float cPitcherAI::GetPitchUnk8(int pitch)
     cPitcherAIUnk38::PitchEntry entry;
     mState->mUnk38.FindPitchEntry(side, pitch, &entry);
     return entry.mUnk8;
+}
+
+// Which way and how far the side in the field's pitch breaks.
+COORD2 cPitcherAI::GetPitchBreak(int pitch)
+{
+    int side = GetScene()->GetDefendingSide();
+    cPitcherAIUnk38::PitchEntry entry;
+    mState->mUnk38.FindPitchEntry(side, pitch, &entry);
+    return ::GetPitchBreak(&entry, 0);
 }
 
 int cPitcherAI::GetUnkC()

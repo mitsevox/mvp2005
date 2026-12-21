@@ -37,7 +37,8 @@ enum eGameEvent {
     PLAYEREVENT_SAFE_BASE_DETERMINED = 0x7C,
 
     SCRIPTEVENT_SCRIPTSTART = 0xA4,
-    SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6
+    SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6,
+    BATTINGMINIMODEEVENT_PITCH_TIP_OFF = 0xAA
 };
 
 // What an event hands its listeners when the code alone is not enough. Each code that carries data
@@ -46,6 +47,7 @@ class cGameEvent {
 public:
     cGameEvent(int code) : mCode(code) {}
     virtual ~cGameEvent() {}
+    int GetCode() const { return mCode; }
 
     int mCode; // 0x0 the event raised, one of eGameEvent
 };
@@ -95,6 +97,16 @@ public:
     cPlayer* mPlayer; // 0x8 the player who was hit
     int mUnkC;        // 0xC 1 when the animation they are in is EXTREME_INJURY_ANIM and the ball
                       //     hit their head or body, else 0
+};
+
+// The batting mini-game tips off which third of the plate the next pitch is going to.
+class cPitchTipOffEvent : public cGameEvent {
+public:
+    cPitchTipOffEvent() : cGameEvent(BATTINGMINIMODEEVENT_PITCH_TIP_OFF) {}
+    void SetThird(int third) { mThird = third; }
+    virtual ~cPitchTipOffEvent() {}
+
+    int mThird; // 0x8 0, 1 for the middle, or 2, counted from the batter's side
 };
 
 #endif

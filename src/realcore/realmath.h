@@ -68,6 +68,8 @@ extern const MATRIX4 kIdentityMatrix;
 
 // The zero vector (all three 0).
 extern const COORD3 gZeroCoord3;
+// The zero 2-component vector.
+extern const COORD2 gZeroCoord2;
 
 // Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
@@ -94,6 +96,38 @@ inline COORD3 Scale(const COORD3& v, float s) {
     return r;
 }
 
+inline COORD2 Scale(const COORD2& v, float s) {
+    COORD2 r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    return r;
+}
+
+inline COORD2 Add(const COORD2& a, const COORD2& b) {
+    COORD2 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    return r;
+}
+
+inline COORD2 Divide(const COORD2& v, float d) {
+    COORD2 r;
+    float s = 1.0f / d;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    return r;
+}
+
+inline void ScaleBy(COORD2& v, float s) {
+    v.x *= s;
+    v.y *= s;
+}
+
+inline void AddTo(COORD2& a, const COORD2& b) {
+    a.x += b.x;
+    a.y += b.y;
+}
+
 inline COORD3 Divide(const COORD3& v, float d) {
     COORD3 r;
     float s = 1.0f / d;
@@ -117,6 +151,17 @@ inline float Length(const COORD3& v) {
     return Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
+inline float Length(const COORD2& v) {
+    return Sqrt(v.x * v.x + v.y * v.y);
+}
+
+// The vector's ground part.
+inline COORD3 Flatten(const COORD3& v) {
+    COORD3 r = v;
+    r.y = 0.0f;
+    return r;
+}
+
 // The length of a vector's ground part (x and z).
 inline float FlatLength(const COORD3& v) {
     return Sqrt(v.x * v.x + v.z * v.z);
@@ -128,6 +173,13 @@ inline COORD3 Normalize(const COORD3& v) {
     if (length != 0.0f)
         return Divide(v, length);
     return gZeroCoord3;
+}
+
+inline COORD2 Normalize(const COORD2& v) {
+    float length = Length(v);
+    if (length != 0.0f)
+        return Divide(v, length);
+    return gZeroCoord2;
 }
 
 // The value a fraction of the way from start to end.
