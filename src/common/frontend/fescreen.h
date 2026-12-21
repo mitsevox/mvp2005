@@ -25,7 +25,7 @@ public:
 };
 
 // A menu screen: the element at the top of a layout. The front end calls the On functions of the
-// screen that has the controller; each returns whether the screen used the button. In progress:
+// screen that has the controller; most return whether the screen used the button. In progress:
 // virtual functions named by their slot are not read yet.
 class cFEScreen : public cFEGroup {
 public:
@@ -51,49 +51,52 @@ public:
     virtual void OnExited() {}
     virtual void MarkEntered() { mEntered = true; }
 
-    virtual bool OnAccept() { return false; }
-    virtual bool OnBack() { return false; }
-    virtual bool Unk158() { return false; }
-    virtual bool Unk160() { return false; }
-    virtual bool Unk168() { return false; }
+    // The buttons. pad is the controller that pressed it.
+    virtual bool OnAccept(int pad) { return false; }
+    virtual bool OnBack(int pad) { return false; }
+    virtual bool OnButton2(int pad) { return false; }
+    virtual bool OnButton3(int pad) { return false; }
+    virtual bool OnButton4(int pad) { return false; }
 
     // The directions, pressed and let go.
-    virtual bool OnUp();
-    virtual bool OnUpReleased() { return false; }
-    virtual bool OnDown();
-    virtual bool OnDownReleased() { return false; }
-    virtual bool OnLeft() { return false; }
-    virtual bool OnLeftReleased() { return false; }
-    virtual bool OnRight() { return false; }
-    virtual bool OnRightReleased() { return false; }
+    virtual bool OnUp(int pad);
+    virtual bool OnUpReleased(int pad) { return false; }
+    virtual bool OnDown(int pad);
+    virtual bool OnDownReleased(int pad) { return false; }
+    virtual bool OnLeft(int pad) { return false; }
+    virtual bool OnLeftReleased(int pad) { return false; }
+    virtual bool OnRight(int pad) { return false; }
+    virtual bool OnRightReleased(int pad) { return false; }
 
     // The first pair of buttons that page through a choice, pressed and let go.
-    virtual bool OnPrevious() { return false; }
-    virtual bool OnPreviousReleased() { return false; }
-    virtual bool OnNext() { return false; }
-    virtual bool OnNextReleased() { return false; }
+    virtual bool OnPrevious(int pad) { return false; }
+    virtual bool OnPreviousReleased(int pad) { return false; }
+    virtual bool OnNext(int pad) { return false; }
+    virtual bool OnNextReleased(int pad) { return false; }
     // The second pair.
-    virtual bool OnPrevious2() { return false; }
-    virtual bool OnPrevious2Released() { return false; }
-    virtual bool OnNext2() { return false; }
-    virtual bool OnNext2Released() { return false; }
+    virtual bool OnPrevious2(int pad) { return false; }
+    virtual bool OnPrevious2Released(int pad) { return false; }
+    virtual bool OnNext2(int pad) { return false; }
+    virtual bool OnNext2Released(int pad) { return false; }
 
-    virtual bool Unk1F0() { return false; }
-    virtual bool Unk1F8() { return false; }
-    virtual bool Unk200() { return false; }
-    virtual bool Unk208() { return false; }
-    virtual bool Unk210() { return OnAccept(); }
+    virtual bool Unk1F0(int pad) { return false; }
+    virtual bool Unk1F8(int pad) { return false; }
+    virtual bool Unk200(int pad) { return false; }
+    virtual bool Unk208(int pad) { return false; }
+    virtual bool Unk210(int pad) { return OnAccept(pad); }
 
-    virtual void Unk218(int value, int value2) {}
+    // A button of the navigation bar was pressed; command is what the screen gave the button.
+    virtual void OnNavBar(int command, int pad) {}
     // A spin group of the screen moved on (next) or back.
     virtual void OnSpin(cFESpinGroup* spin, bool next) {}
-    virtual void Unk228() {}
-    virtual void Unk230() {}
+    virtual void Unk228(int value) {}
+    virtual void Unk230(int value, int value2) {}
     virtual void Unk238() {}
     virtual void Unk240() {}
-    virtual int Unk248() { return 0; }
-    virtual int Unk250() { return 0; }
-    virtual int Unk258() { return 0; }
+    virtual bool Unk248(int value) { return false; }
+    // The pointer picked an element of the screen; row and column are the cell of a grid.
+    virtual bool OnPointer(cFEElement* element, int row, int column, int value) { return false; }
+    virtual bool Unk258(cFEElement* element, int row, int column, int value) { return false; }
     virtual void Unk260();
     virtual int Unk268() { return 0; }
     virtual void Unk270();

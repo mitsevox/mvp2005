@@ -8,16 +8,6 @@ struct DiagnosticSample {
     int mTag;
 };
 
-// In progress. The bounded name is assigned separately from the preceding record state.
-class NativeFixedName {
-public:
-    void SetName(const char* name);
-
-private:
-    char mPad00[0x150]; // Other record state before the name.
-    char mName[16];
-};
-
 // In progress. Two packed byte ranges cache values that callers copy from database rows.
 class NativeByteRow {
 public:

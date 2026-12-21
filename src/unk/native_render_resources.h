@@ -89,6 +89,8 @@ struct RenderModelGroupSlots {
     void Reset();
     void Enable(int index);
     void Disable(int index);
+    // Whether the model has the group at all.
+    int HasGroup(int index) const { return mSlots[index] ? 1 : 0; }
 
     int mCount;
     int mUsesChains;

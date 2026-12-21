@@ -35,6 +35,46 @@ struct RenderDeviceTargets
     RenderTargetBuffers mTextureTargets[3];
 };
 
+class cDepthOfFieldParameters;
+
+// The two depth of field settings the picture is between, and how far it is from one to the other.
+struct cDepthOfFieldBlend
+{
+    void Clear();
+
+    const cDepthOfFieldParameters* mFrom;
+    const cDepthOfFieldParameters* mTo;
+    float mBlend;
+    int mUnkC;
+    int mUnk10;
+};
+
+// The render manager's depth of field state. In progress.
+struct cDepthOfField
+{
+    void SetFrom(const cDepthOfFieldParameters* parameters)
+    {
+        if (parameters)
+            mState.mFrom = parameters;
+        else
+            mState.Clear();
+    }
+    void SetTo(const cDepthOfFieldParameters* parameters) { mState.mTo = parameters; }
+
+    int mUnk0;
+    cDepthOfFieldBlend mState;
+};
+
+// Turns the effect off.
+inline void cDepthOfFieldBlend::Clear()
+{
+    mFrom = 0;
+    mTo = 0;
+    mBlend = 0.0f;
+    mUnkC = 0;
+    mUnk10 = 0;
+}
+
 // In progress. Stores render dimensions, target resources and aspect controls.
 class cRenderManager
 {
@@ -48,6 +88,7 @@ public:
     void DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor color);
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
+    cDepthOfField& GetDepthOfField() { return mDepthOfField; }
 
 private:
     char mPad00[0x14]; // Virtual dispatch prefix and unresolved state.
@@ -55,7 +96,9 @@ private:
     int mRenderHeight;
     char mPad1C[0x1C]; // Unmodeled state before the device targets.
     RenderDeviceTargets* mpTargets;
-    char mPad3C[0x1C8]; // Unmodeled state between the targets and the aspect controls.
+    char mPad3C[4]; // Unmodeled word between the targets and the depth of field.
+    cDepthOfField mDepthOfField;
+    char mPad58[0x1AC]; // Unmodeled state between the depth of field and the aspect controls.
     int mWideAspectMode;
     int mWideAspectOverride;
 };

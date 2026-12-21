@@ -118,6 +118,25 @@ protected:
 // original type name are unresolved.
 class cPlayerNode618 : public cLibNode {
 public:
+    // How an animation is being played. In progress: only the animation is known.
+    struct Playback {
+        int mInt00;             // 0x00 unknown use
+        cAnimAsset* mAsset;     // 0x04 the animation
+        char mPad08[0x54];      // 0x08 through 0x5B unknown
+    };
+
+    // One of the three animations the node keeps while it blends from one to the next.
+    struct Slot {
+        unsigned int mKindId;   // 0x00 the kind of the animation
+        int mInt04;             // 0x04 unknown use
+        Playback mPlayback;     // 0x08
+        char mPad64[0x20];      // 0x64 through 0x83 unknown
+        int mInUse;             // 0x84 zero for an empty slot
+    };
+
+    // How the current animation is being played.
+    Playback GetPlayback() { return mSlots[mSlot].mPlayback; }
+
     // Current heading in radians for chooser comparisons.
     float GetHeading();
     void SetHeading(float heading);
@@ -129,11 +148,15 @@ public:
     // 1 the oldest and 2 the previous. -1 for an empty entry.
     float GetAnimationTime(int entry);
 
-    char mPad0C[0x824];         // 0x00C through 0x82F unknown
+    char mPad0C[4];             // 0x00C through 0x00F unknown
+    Slot mSlots[3];             // 0x010 the current animation and the ones it blends from
+    char mPad1A8[0x688];        // 0x1A8 through 0x82F unknown
     int mAnimationCode;        // 0x830 code used when there is no chooser target
     char mPad834[4];            // 0x834 through 0x837 unknown
     unsigned int mKindId;       // 0x838 compared with batter kind IDs
-    char mPad83C[0x44];         // 0x83C through 0x87F unknown
+    char mPad83C[0x25];         // 0x83C through 0x860 unknown
+    signed char mSlot;          // 0x861 the slot of the current animation
+    char mPad862[0x1E];         // 0x862 through 0x87F unknown
     cScene* mScene;             // 0x880
     char mPad884[4];            // 0x884 word remains unresolved
     float mHeading;             // 0x888 heading in radians

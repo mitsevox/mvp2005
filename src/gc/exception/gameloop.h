@@ -42,6 +42,11 @@ public:
     // The scene in a slot, 0 to 2, or 0 when the slot is free.
     cScene* GetScene(int slot) const { return mScenes[slot]; }
 
+    // What Run will return: 0 while the game goes on.
+    int GetExitCode() const { return mExitCode; }
+    // Whether the scenes stand still, as they do behind a menu.
+    int IsPaused() const { return mPaused; }
+
     cAssetManager* mAssetManager;  // 0x04
     cScene* mScenes[3];            // 0x08 the scenes being run, owned; the first is the game's
     char mPad14[0xC];              // 0x14 unknown: not read by matched code

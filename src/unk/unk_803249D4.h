@@ -1,6 +1,9 @@
 #ifndef MVP2005_UNK_803249D4_H
 #define MVP2005_UNK_803249D4_H
 
+// The kind of a record that holds no event: one past the last game event code.
+enum { TIMELINE_EVENT_NONE = 199 };
+
 // An event entry records a key, its time range, and a caller-supplied word.
 struct TimelineEvent
 {
@@ -21,6 +24,9 @@ struct TimelineEvent
         mPayload = payload;
     }
     bool SameKey(const TimelineEvent& other) const;
+
+    // Reports whether the record holds an event.
+    bool IsSet() const { return mKind != TIMELINE_EVENT_NONE; }
 };
 
 // An index entry stores a sample's data, frame, timestamp and byte length.
