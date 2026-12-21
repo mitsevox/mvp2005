@@ -4,7 +4,7 @@
 #ifndef GEOMRAY_H
 #define GEOMRAY_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // A ray with a radius, from a start point along a direction for up to mMaxLength.
 class GeomRay : public Geom {

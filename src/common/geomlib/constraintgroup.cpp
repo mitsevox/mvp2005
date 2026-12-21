@@ -3,6 +3,7 @@
 // that return records (0x802E04BC and 0x802E056C) are placed here before ShapeToGroup.
 // The assert's __LINE__ value is EA's, set with #line.
 #include "common/geomlib/constraintgroup.h"
+#include "common/geomlib/geomlib.h"
 
 // Unlinks a result without returning it to the pool.
 bool GeomIntersectionList::Remove(GeomIntersection* result) {

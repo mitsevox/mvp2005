@@ -8,6 +8,7 @@
 // In progress: RayToSphere (0x802E0E50) is not written yet.
 #include "common/geomlib/constraintgroup.h"
 #include "common/geomlib/geomgroup.h"
+#include "common/geomlib/geomlib.h"
 #include "common/geomlib/geomskeleton.h"
 #include "common/geomlib/geomsphere.h"
 

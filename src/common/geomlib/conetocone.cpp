@@ -4,9 +4,12 @@
 // from the first function at 0x802DE370, after the static initializer that ends the file before
 // (0x802DE344), to SphereToObb's end (0x802E0400), before constraintgroup.cpp.
 // The asserts' __LINE__ values are EA's, set with #line.
-#include "common/geomlib/constraintgroup.h"
 #include "common/geomlib/geomcone.h"
 #include "common/geomlib/geomobb.h"
+#include "common/geomlib/geomspheremesh.h"
+#include "common/geomlib/geomskeleton.h"
+#include "common/geomlib/constraintgroup.h"
+#include "common/geomlib/geomlib.h"
 #include <cmath>
 
 // Finds where two lines, each through a point along a unit direction, come closest to each other:

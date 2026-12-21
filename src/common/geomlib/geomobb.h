@@ -3,7 +3,7 @@
 #ifndef GEOMOBB_H
 #define GEOMOBB_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // A box placed by a matrix: mHalfSize along each of the matrix's axes from its translation row.
 // It can carry one more shape, which Prepare moves by the box's matrix.

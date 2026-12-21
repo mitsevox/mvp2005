@@ -4,7 +4,7 @@
 #ifndef CONSTRAINTGROUP_H
 #define CONSTRAINTGROUP_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // The results of a round of intersection tests: the tests add what they find.
 struct GeomIntersectionList {

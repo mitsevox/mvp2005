@@ -4,7 +4,7 @@
 #ifndef GEOMSKELETON_H
 #define GEOMSKELETON_H
 
-#include "common/geomlib/geomlib.h"
+#include "common/geomlib/geom.h"
 
 // One shape of a skeleton and the joint whose matrix moves it.
 struct GeomBone {

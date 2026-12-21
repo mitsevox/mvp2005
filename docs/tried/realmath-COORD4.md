@@ -7,7 +7,7 @@ inline globals (DegToRad, RadToDeg) but no COORD4 operator or vector inline, so 
 maths were not in realmath's header: they are GeomLib's own, and their names are ours (T4).
 
 Until this date `realmath.h` gave COORD4 constructors and operators, labelled a fake match. The
-committed form now keeps COORD4 plain (`realmath.h`) and does the maths in inlines in `geomlib.h`.
+committed form now keeps COORD4 plain (`realmath.h`) and does the maths in inlines in `geom.h`.
 
 **2026-12-21:** CopyFrom, SetScaled and Precompute are exact. Fields read and written through
 accessors that return references (`LocalBase()`), and `v4xyz` returning a COORD4's first three
@@ -96,7 +96,7 @@ Copying the result with `*out = point;` instead turns the last step into an lwz/
 Xbox, whose MSVC would reject it, so it is unlikely to be EA's. #22 gets the same scores in standard
 C++: COORD4 and COORD3 stay EA's plain structs (as the DWARF shows) and GeomLib's maths returns
 small classes built on them (`GeomVec4`, `GeomVec3`, names T4). Nothing shows EA deriving from
-COORD3 or COORD4, so the classes are a labelled `// fake match:` in `geomlib.h`; small classes with
+COORD3 or COORD4, so the classes are a labelled `// fake match:` in `geom.h`; small classes with
 a 4-float constructor are an EA habit elsewhere (GeomPlane at 0x8035F4A4, and 0x80379394), which is
 context, not proof.
 
