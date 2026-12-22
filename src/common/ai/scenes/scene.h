@@ -411,6 +411,14 @@ public:
     int GetMode() { return mMode; }
     // Whether the scene is the game cannon practice, where the fielders throw at targets.
     bool IsGameCannon() const { return mMode == 9; }
+    // While it is set the front end is drawn over the game.
+    bool IsUnk780() const
+    {
+        bool set = false;
+        if (mUnk780)
+            set = true;
+        return set;
+    }
 
     // The controller assignment for the requested side, or -1 when no controller is assigned.
     // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.

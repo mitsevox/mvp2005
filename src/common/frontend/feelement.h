@@ -77,6 +77,9 @@ public:
     virtual void Unk0D0() {}
     virtual void SetId(int id);
 
+    bool IsVisible() const { return mVisible; }
+    bool IsEnabled() const { return mEnabled; }
+
     // The element as what its type says it is.
     cFEScreen* AsScreen();             // 0x800C8030
     cFEButton* AsButton();             // 0x800C8034
