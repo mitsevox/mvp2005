@@ -87,9 +87,9 @@ public:
     bool GetTimedFieldingPoint(COORD3* point, float* secondsRemaining);
     bool CanReachFieldingPlay(cPlayer* fielder);
     COORD3 GetLivePlayCoveragePoint(cBallActor* ball, cPlayer* player, int base);
-    float EstimateBallTransferTime(cBallActor* ball, cPlayer* fielder, int mode,
+    float EstimateBallTransferTime(cBallActor* ball, cPlayer* fielder, int base,
                                    const COORD3& point, const COORD3* throwOffset,
-                                   int approach, int runnerSlot);
+                                   int hurry, int kind);
     bool HasTimelyFielderPrediction(int slot);
     void UpdateRunnerWatchForBallState(cPlayer* fielder, cBallActor* ball);
     void UpdateRunnerWatchNearBase(cPlayer* fielder, cBallActor* ball);

@@ -68,7 +68,7 @@ struct FielderRunnerSelection {
         return &mRunners[slot - 9];
     }
 
-    int mUnk0;                   // 0x000 role unknown
+    float mTime;                 // 0x000 scene time when the choices were last made
     int mUnk4;                   // 0x004 cleared on reset
     int mUnk8;                   // 0x008 cleared on reset
     int mUnkC;                   // 0x00C -1 on reset
@@ -79,7 +79,7 @@ struct FielderRunnerSelection {
     BaseTaskRecord1C mUnkEC[4];  // 0x0EC
     BaseTaskRecord14 mUnk15C[4]; // 0x15C
     SavedRunnerRecord mSavedRunners[4]; // 0x1AC saved entries for field slots 9 through 12
-    FieldingTaskSlot mUnk2AC;    // 0x2AC unassigned after a reset
+    LivePlayUpdateMark mUnk2AC;  // 0x2AC the update the choices were last made in
     BaseTaskRecord2C mRunners[4]; // 0x2B4 records for field slots 9 through 12
 };
 
@@ -89,6 +89,11 @@ struct FielderTask {
     ~FielderTask() {}
     void Reset();
 
+    void SetCode(int code, int kind)
+    {
+        mUnk4 = kind;
+        mCode = code;
+    }
     // Restores the options the AI starts from when it considers the task again.
     void ResetOptions()
     {
@@ -153,6 +158,19 @@ struct FielderTaskList {
             mTasks[i].~FielderTask();
         mCount = 0;
     }
+    // Puts one more task on the list, which is emptied first when it is full.
+    FielderTask* Add()
+    {
+        if (mCount > 5) {
+            for (int i = 0; i < mCount; i++)
+                mTasks[i].~FielderTask();
+            Clear();
+        }
+        mTasks[mCount].Reset();
+        FielderTask* task = &mTasks[mCount];
+        mCount++;
+        return task;
+    }
 
     int mCount;                    // 0x00
     FielderTask mTasks[6];         // 0x04
@@ -163,6 +181,7 @@ struct FielderTaskRecord {
     FielderTaskRecord() {}
     // Ends every task on the list.
     void Clear() { mList.Clear(); }
+    FielderTask* Add() { return mList.Add(); }
 
     FielderTaskList mList;         // 0x00
 };
@@ -386,6 +405,7 @@ struct LivePlaySituation {
     LivePlaySituation() { Reset(); }
     virtual ~LivePlaySituation() {}
     void Reset();
+    void SelectFielder(int slot, float time, const COORD3& point);
 
     int mUnk0;                    // 0x000 live-play state code
     int mUnk4;                    // 0x004 the way the live play started, 0 to 4
@@ -475,6 +495,8 @@ public:
         mUnk3A68++;
         mUnk3A6C = 0;
     }
+    // The fielder the next tasks are for.
+    cPlayer* GetTaskPlayer() { return GetDefender(mTaskFielderSlot); }
     int GetOutCount();
     bool IsUserFielding();
     void Unk80205684();

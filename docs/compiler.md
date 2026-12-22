@@ -472,10 +472,9 @@ changes with it. The `compiler` row for 0x801C19B4..0x801D9774 has the details.
 
 Without `-ffast-math` the compare against a constant branches the other way round; an inverted
 form (`!(x <= 0.0f)`) matches with and without the flag, so these two settle `-Os` only.
-`-ffloat-store` is supported, not matched: `fn_80215E94` homes its float locals on the stack and
-reads the distance sum straight back after storing it (0x80215F24); a scratch form does the same
-only with the flag (0x38 frame; 0x28 without). `-G0`: 0 `@sda21` references, while the object
-reads 4-byte `.data` globals with `lis`. The `compiler` row has the details.
+`-ffloat-store` is matched: `cLivePlayAI::IsWithinFieldingRange` (0x80215E94) keeps its float
+locals on the stack and is identical with the flag, 22.8 without it. `-G0`: 0 `@sda21` references,
+while the object reads 4-byte `.data` globals with `lis`. The `compiler` row has the details.
 
 **Pitcher AI (2026-12-01, `common/ai/pitcher/pitcher_all.cpp`):** One scratch source of
 six functions, plain C (compares written `r < x`), relocations masked, instructions alike:
