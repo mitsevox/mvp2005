@@ -47,16 +47,9 @@ void ClearControllerSamples();
 void EnableControllerRumble();
 unsigned int ReadPadBackendWord();
 
-extern int lbl_8061AC54;
 extern int lbl_8061EE14;
 extern int lbl_80620414;
 extern int gReplayActive;
-
-// Set to 2 whenever another layout comes up.
-inline void SetUnk8061AC54(int value)
-{
-    lbl_8061AC54 = value;
-}
 
 // The two sides of a game, as something to count through: the visitors and the home team.
 enum eFESide {

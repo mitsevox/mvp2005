@@ -6,9 +6,15 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/screens/fenotifiedsimprog.h"
 
 // -1 once the games have been shown again; 0 asks for it.
 extern int lbl_8062164C;
+
+// Sets that mark.
+static inline void SetUnk8062164C(int value) {
+    lbl_8062164C = value;
+}
 
 // Starts with nothing looked up or chosen.
 cFEDaysGames::cFEDaysGames(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -45,6 +51,19 @@ void cFEDaysGames::Unk230(int value, int value2) {
 // Always true.
 bool cFEDaysGames::Unk80450C44() {
     return true;
+}
+
+// Finds the popup that plays the games and the one that asks, and hides both.
+void cFEDaysGames::PrepareSimulation() {
+    if (!mSimProg) {
+        mSimProg = (cFENotifiedSimProg*)cFEManager::Get()->FindScreen("NOTIFIEDSIMPROG");
+        mSimProg->SetEndCallback(OnSimulationDone);
+    }
+    mSimProg->SetVisible(false);
+    mSimProg->SetEnabled(false);
+    mPopup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
+    mPopup->SetEnabled(false);
+    mPopup->SetVisible(false);
 }
 
 // The bar at the top follows this screen. The selected game is lit only while the screen has the
@@ -117,6 +136,11 @@ bool cFEDaysGames::OnDown(int pad) {
 bool cFEDaysGames::OnDownReleased(int pad) {
     mGameGrid->OnDownReleased();
     return true;
+}
+
+// Asks for the games to be shown again, with their results.
+void cFEDaysGames::OnSimulationDone(int cancelled, int value) {
+    SetUnk8062164C(0);
 }
 
 // Shows the games again when that was asked for, and goes to the game once one is to be played.

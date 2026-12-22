@@ -1,9 +1,14 @@
 #include "common/frontend/screens/feftodaysgame.h"
 
+#include "common/database/databasetablemanager.h"
+#include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/screens/feftopbar.h"
+#include "unk/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFEFTodaysGame::cFEFTodaysGame(const char* name, bool visible, bool enabled, int x, int y,
@@ -56,6 +61,39 @@ void cFEFTodaysGame::Update() {
         mLargeFace->SetVisible(false);
     if (mFace->mVisible && (mUnk210 == 0 || mUnk210 == 1))
         mFace->SetVisible(false);
+}
+
+// Button 3 opens the bar with what is known about a player, the starter or the selected
+// batter, and closes it again. The league and the days stay as they are while it is open.
+void cFEFTodaysGame::OnNavBar(int command, int pad) {
+    if (command == 0) {
+        cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+        cFEFTopBar* topBar = (cFEFTopBar*)cFEManager::Get()->GetScreen("FTOPBAR");
+        FrontendAudio::Get()->Play(157);
+        if (mPlayerInfoBar->mVisible) {
+            mPlayerInfoBar->SelectSide(2, false);
+            navBar->Add(3, 6703, 0);
+            mPlayerInfoBar->SetVisible(false);
+            mLineupGrid->SetEnabled(true);
+            mSpin->SetEnabled(true);
+            topBar->LockLeague(false);
+        } else {
+            if (mUnk210 == 1) {
+                mPlayerInfoBar->SetPlayer2(lbl_8061930C->GetNextStarter(mUnk13C));
+                mPlayerInfoBar->SelectSide(1, false);
+                mPlayerInfoBar->SetVisible(true);
+            } else {
+                mPlayerInfoBar->SetPlayer2(
+                    lbl_8061930C->GetBatter(mUnk13C, mUnk214, mLineupGrid->GetRow()));
+                mPlayerInfoBar->SelectSide(1, false);
+                mPlayerInfoBar->SetVisible(true);
+                mLineupGrid->SetEnabled(false);
+            }
+            mSpin->SetEnabled(false);
+            navBar->Add(3, 14242, 0);
+            topBar->LockLeague(true);
+        }
+    }
 }
 
 // Turns to the page before, unless the player information bar is open.

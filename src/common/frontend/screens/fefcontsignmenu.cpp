@@ -71,7 +71,8 @@ void cFEFContSignMenu::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
 
 // Asks, with the AUTOCOMPLETE screen, to let the game sign the players.
 void cFEFContSignMenu::AskToFinish(cFEMenuScreen* screen) {
-    ((cFEAutoComplete*)cFEManager::Get()->GetScreen("AUTOCOMPLETE"))->Open(18, screen, OnFinished);
+    ((cFEAutoComplete*)cFEManager::Get()->GetScreen("AUTOCOMPLETE"))
+        ->Start(SEASON_STOP_UNK18, screen, OnFinished);
 }
 
 // Goes on to the screen that the layout calls DONE.

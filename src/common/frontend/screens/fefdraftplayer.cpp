@@ -6,6 +6,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
@@ -207,6 +208,21 @@ void cFEFDraftPlayer::OnSimulateAnswer(int choice, cFEMenuScreen* owner) {
     cFEFDraftPlayer* screen = (cFEFDraftPlayer*)owner;
     if (choice)
         screen->Unk8045FBF8();
+}
+
+// The answer to the question of the button 7. After a yes the screen goes quiet, with nobody in
+// the bar of the players.
+void cFEFDraftPlayer::Unk8045F974(int choice, cFEMenuScreen* owner) {
+    cFEFDraftPlayer* screen = (cFEFDraftPlayer*)owner;
+    if (choice == 1) {
+        screen->mPlayerInfoBar->SetPlayer1(0);
+        screen->mPlayerInfoBar->SetPlayer2(0);
+        screen->mUnk13C = 1;
+        screen->SetEnabled(false);
+        cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+        navBar->SetEnabled(false);
+        navBar->SetVisible(false);
+    }
 }
 
 // The answer to the question whether to draft the selected player.
