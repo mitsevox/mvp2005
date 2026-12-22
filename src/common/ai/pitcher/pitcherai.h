@@ -333,20 +333,6 @@ public:
     void Refresh(int side);
 };
 
-inline void cPitcherAIUnk38::PitchEntry::Reset()
-{
-    mWeightIndex = 1;
-    mSide = 2;
-    mPitch = 0;
-    mUnk1C = -1;
-    mBaseScore = 0.0f;
-    mControl = 0.0f;
-    mAngle = 0.0f;
-    mSpeed = 0.0f;
-    mMovement = 0.0f;
-    mLateScore = 1.0f;
-}
-
 // The state's member at +0x734 (4 bytes): it keeps the scene. Its constructor is at 0x802361C0.
 class cPitcherAIUnk734 {
 public:

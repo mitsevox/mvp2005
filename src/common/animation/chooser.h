@@ -38,11 +38,15 @@ inline int cScene::Random(int range, const char* file, int line)
 class cAnimation;
 class cSubContainer;
 
-// An animation a weight list names: a cAnimation or cSubContainer record, found by name.
-// In progress: virtual slots 11, 13..17 and 19..21 are unknown.
-class cAnimAsset : public cTunables {
+class cAnimAsset;
+
+// What the animation graph's state records and the animations a list names have in common.
+// In progress: virtual slots 11 and 13..15 are unknown.
+class cAnimRecord : public cTunables {
 public:
-    cAnimAsset(unsigned int typeId) : cTunables(typeId) {}
+    cAnimRecord(unsigned int typeId) : cTunables(typeId) {}
+    // Uses the shared tuning-record cleanup.
+    virtual ~cAnimRecord() {}
 
     virtual void AssetSlot11();
     // Returns the asset interface stored by the choice value list.
@@ -50,6 +54,14 @@ public:
     virtual void AssetSlot13();
     virtual void AssetSlot14();
     virtual void AssetSlot15();
+};
+
+// An animation a weight list names: a cAnimation or cSubContainer record, found by name.
+// In progress: virtual slots 16, 17 and 19..21 are unknown.
+class cAnimAsset : public cAnimRecord {
+public:
+    cAnimAsset(unsigned int typeId) : cAnimRecord(typeId) {}
+
     virtual void AssetSlot16();
     virtual void AssetSlot17();
     // The record itself when it is a cAnimation, else 0.

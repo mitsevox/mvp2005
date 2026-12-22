@@ -1,5 +1,6 @@
 // pitcherai.cpp: the pitcher's AI (EA's /mvp2004/source/common/ai/pitcher/pitcherai.cpp).
 // In progress: the functions are in EA's order, with the ones not yet written left out.
+#include "common/ai/general/gameplayheaders.h"
 #include "common/ai/pitcher/pitcherai.h"
 #include "common/ai/pitcher/pitcheraicpu.h"
 #include "common/ai/pitcher/pitcheraiprivate.h"
@@ -36,16 +37,6 @@ extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 // Scores a pitch from its ratings.
 extern "C" float fn_8008A9DC(int pitch, float unk4, float, float unk8, float speed);
-// What the pitcher's form today does to a pitch's break and to its control, by ePitchForm.
-extern float gMovementByForm[3];
-extern float gControlByForm[3];
-// How much of the accuracy a missed pitch moves by.
-extern float lbl_8061D178;
-extern float lbl_8061D17C;
-extern float lbl_8061D180;
-// The countdowns that start a pitch in the pitching and the batting mini-game.
-extern float lbl_8061D184;
-extern float lbl_8061D188;
 // By pitch code: scales how fast the pitch spins.
 extern float gPitchSpinScales[16];
 // The unit vectors along x, y and z.
@@ -64,6 +55,27 @@ float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side);
 extern int lbl_8061EDCC;
 // Scales every pitch's speed.
 extern float lbl_8062080C;
+
+// By side: how many pitches its pitcher has thrown, read when the pitch countdown starts again.
+int gPitchSelectionPitchCounts[2] = {0, 0};
+// The ends GetPitchRatingScale moves between, for a rating of 1 and of 7.
+float gPitchRatingScaleAtOne = 300.0f;
+float gPitchRatingScaleAtSeven = 60.0f;
+// What the pitcher's form today does to a pitch's break and to its control, by ePitchForm.
+float gMovementByForm[3] = {0.9f, 0.95f, 1.0f};
+float gControlByForm[3] = {0.9f, 0.95f, 1.0f};
+// How much of the accuracy a missed pitch moves by.
+float gMissErrorScale = 0.5f;
+// In turns a minute: the spin a pitch's break is worked out around.
+float gBreakBaseSpin = 100.0f;
+// In turns a minute: the spin left on a pitch thrown with no effectiveness.
+float gIneffectiveSpin = 100.0f;
+// The countdowns that start a pitch in the pitching and the batting mini-game, in seconds.
+float gPitchingMiniGameDelay = 0.6f;
+float gBattingMiniGameDelay = 1.2f;
+// Nothing in the game reads these two.
+float gUnk8061D18C = 0.07f;
+float gUnk8061D190 = 0.91f;
 
 // The stock pitches used when the mode does not read the pitcher's own.
 static cPitcherAIUnk38::PitchEntry gDefaultPitches[3] = {
@@ -152,6 +164,20 @@ inline void cPitcherAI::DeliveryInput::Reset()
     mAccuracy = 0.0f;
     mUnk1C = 0.0f;
     mUnk28 = -1;
+}
+
+inline void cPitcherAIUnk38::PitchEntry::Reset()
+{
+    mWeightIndex = 1;
+    mSide = 2;
+    mPitch = 0;
+    mUnk1C = -1;
+    mBaseScore = 0.0f;
+    mControl = 0.0f;
+    mAngle = 0.0f;
+    mSpeed = 0.0f;
+    mMovement = 0.0f;
+    mLateScore = 1.0f;
 }
 
 // Resets the incoming pitcher's state and notifies the roster after the change.
@@ -1356,7 +1382,7 @@ void cPitcherAIState::MissTarget(cPitcherAIUnk38::PitchEntry* entry)
             size *= Sign(error);
             error = size;
         }
-        error *= lbl_8061D178;
+        error *= gMissErrorScale;
         ScaleBy(primary, primaryMovement);
         ScaleBy(secondary, secondaryMovement);
         ScaleBy(primary, error);
@@ -1588,7 +1614,7 @@ COORD2 GetPitchBreak(cPitcherAIUnk38::PitchEntry* entry, int unit)
         float cosine = cosf(angle);
         direction = Add(Scale(side, sine), Scale(gUnitY, cosine));
         float spin = slowest + entry->mMovement * (fastest - slowest);
-        spin = 1.0f * (spin - lbl_8061D17C) + lbl_8061D17C;
+        spin = 1.0f * (spin - gBreakBaseSpin) + gBreakBaseSpin;
         direction = Scale(direction, spin);
         amount = (slowest + entry->mMovement * (fastest - slowest)) * amountPerRPM;
     }
@@ -1619,7 +1645,7 @@ float GetPitchSpeedAndSpin(float effectiveness, float averageSpeed,
         cQuat turn = QuatFromAxisAngle(Add(gUnitX, gUnitZ), angle);
         RotateVectorByQuaternion(turn, *spin);
     }
-    rate = lbl_8061D180 + effectiveness * (rate - lbl_8061D180);
+    rate = gIneffectiveSpin + effectiveness * (rate - gIneffectiveSpin);
     *spin = Scale(*spin, rate);
     float speed = averageSpeed + effectiveness * (entry->mSpeed - averageSpeed);
     speed *= 1.145f;
@@ -1647,8 +1673,8 @@ void cPitcherAIState::TirePitcher()
     cBall* ball = cBall::Find(gPitchNames[mUnkC]);
     if (ball) {
         float fatigue = ball->Fatigue;
-        float least = 100.0f / mTunables->BestPitches;
-        float most = 36.0f / mTunables->WorstPitches;
+        float least = mTunables->GetLeastPitchCost();
+        float most = mTunables->GetMostPitchCost();
         float stamina = pitcher->GetPitcherNormalized(PITCHATTRIB_STAMINA);
         float cost = Interpolate(most, stamina, least);
         if (fn_801A6DB8(mScene)->mUnk48 && pitcher->mForm == PITCHFORM_OFF) {
@@ -1672,7 +1698,7 @@ void cPitcherAI::UpdateState0()
             if (!grid || grid->mUnk4->mUnk14)
                 return;
             mState->Clear();
-            mState->mCountdown.Start(lbl_8061D184);
+            mState->mCountdown.Start(gPitchingMiniGameDelay);
             mState->SetUnk8(1);
             mUnk6C = GetScene()->GetLiveTime();
         } else {
@@ -1687,7 +1713,7 @@ void cPitcherAI::UpdateState0()
         if (lbl_80620860)
             mState->mCountdown.Start(0.1f);
         else if (GetScene()->mMode == 7)
-            mState->mCountdown.Start(lbl_8061D188);
+            mState->mCountdown.Start(gBattingMiniGameDelay);
         mState->PrepareCPUPitch();
     }
 }

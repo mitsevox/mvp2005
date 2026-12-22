@@ -30,6 +30,9 @@ public:
 
     cPitcherTunables();
     float GetPitchBias(float score) { return fn_8033CDC4(&CPUPitch_PitchBias, score); }
+    // The stamina a pitch takes from the arm that lasts longest and from the one that tires first.
+    float GetLeastPitchCost() { return 100.0f / BestPitches; }
+    float GetMostPitchCost() { return 36.0f / WorstPitches; }
     virtual void Register();
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0x1011A855; }
