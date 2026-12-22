@@ -14,8 +14,8 @@ static void ValidateBenchSide(unsigned int& side) {
 // Releases the bench role when the AI manager is destroyed.
 cBenchAI::~cBenchAI() {}
 
-// Bench assignments are refreshed by separate game events.
-void cBenchAI::Update() {}
+// Nothing to do when the game is entered: the benches are filled by separate game events.
+void cBenchAI::EnterGame() {}
 
 // Rebuilds the benches alongside the manager's pitch-list reset.
 void cBenchAI::RefreshBench() {
@@ -85,7 +85,7 @@ void cBenchAI::PlacePlayer(cPlayer* player) {
 
 extern "C" void fn_80179BE0(cBenchPlayer* slot, cPlayer* player);
 extern "C" void fn_80179CD0(cBenchPlayer* slot);
-extern "C" int fn_801799AC(cBenchTeam* team, cManagerArgumentContext* context,
+extern "C" int fn_801799AC(cBenchTeam* team, TimelineEvent* call,
                            float argumentValue);
 
 // Assigns the on-deck actor only for the team currently batting.
@@ -113,9 +113,9 @@ void cBenchAI::ReleaseOnDeckBatter() {
 
 // Applies the argument's roster rating adjustment to the selected team.
 int cBenchAI::ApplyArgumentRatingAdjustment(unsigned int side, float argumentValue,
-                                            cManagerArgumentContext* context) {
+                                            TimelineEvent* call) {
     ValidateBenchSide(side);
-    return fn_801799AC(&mTeams[side], context, argumentValue);
+    return fn_801799AC(&mTeams[side], call, argumentValue);
 }
 
 // Sets the scene-request flag for the selected team's bench.

@@ -9,8 +9,16 @@
 
 class cScene;
 
-// Stops the game's clock while the game is shown from its recording.
-extern int lbl_80620860;
+// The debug menu's "Fast Forward CPU vs CPU" mode: the computer plays both sides at speed.
+enum eFastForwardGranularity {
+    kFastForwardToEndOfGame,
+    kFastForwardToEndOfInning,
+    kFastForwardToEndOfPlay
+};
+extern int gFastForward;            // the mode is on
+extern int gFastForwardInning;      // it stops at this inning
+extern float gFastForwardTime;      // the scene time it runs to
+extern int gFastForwardGranularity; // how often the scene is shown, an eFastForwardGranularity
 
 // The states' numbers in the registry. The names are ours, from what each state does and the game
 // event it raises (gameevent.h).
@@ -50,7 +58,7 @@ protected:
 // its class name is a placeholder.
 class cUnk80619D10 : public cAnimClient {
 public:
-    cUnk80619D10(const int* screens, int count);
+    cUnk80619D10(cScene** scenes, int count);
     virtual ~cUnk80619D10();
 
     virtual void Slot17();
@@ -64,6 +72,36 @@ public:
     virtual void Finish(int result);
     // Whether the practice mode has reached its end.
     virtual int IsPracticeOver();
+
+private:
+    char mPad24[0x424];
+};
+
+// The screens of a game of baseball, and of the ballpark preview.
+class cGameScreens : public cUnk80619D10 {
+public:
+    cGameScreens(cScene** scenes, int count);
+};
+
+// The screens of the home run showdown.
+class cHomeRunShowdownScreens : public cUnk80619D10 {
+public:
+    cHomeRunShowdownScreens(cScene** scenes, int count);
+};
+
+// The screens of batting practice and of the batting minigame.
+class cBattingScreens : public cUnk80619D10 {
+public:
+    cBattingScreens(cScene** scenes, int count);
+};
+
+// The screens of the pitching minigame.
+class cPitchingMinigameScreens : public cUnk80619D10 {
+public:
+    cPitchingMinigameScreens(cScene** scenes, int count);
+
+private:
+    char mPad448[0xAB0];
 };
 
 extern cUnk80619D10* lbl_80619D10;

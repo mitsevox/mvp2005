@@ -23,32 +23,50 @@ public:
 
     static cEmotionMixer* Find(unsigned int nameHash);
 
-private:
-    float StarBatter;                  // 0x04
-    float StarPitcher;                 // 0x08
-    float OutsInInning;                // 0x0C
-    float BallsInCount;                // 0x10
-    float StrikesInCount;              // 0x14
-    float MenOnBase;                   // 0x18
-    float TyingRunPresent;             // 0x1C
-    float GoAheadRunPresent;           // 0x20
-    float HomeTeamMomentum;            // 0x24
-    float PlayOffs;                    // 0x28
-    float WorldSeries;                 // 0x2C
-    float AllStarGame;                 // 0x30
-    float RegularGame;                 // 0x34
-    float MaxInningInGame;             // 0x38
-    float CloseScore;                  // 0x3C
-    float MediumScoreDiff;             // 0x40
-    float LargeScoreDiff;              // 0x44
-    float PlayOffsBase;                // 0x48
-    float WorldSeriesBase;             // 0x4C
-    float AllStarGameBase;             // 0x50
-    float RegularGameBase;             // 0x54
-    float StadiumIntensity;            // 0x58
-    float TeamMatchup;                 // 0x5C
-    float Hits;                        // 0x60
-    float Scores;                      // 0x64
+    // The weights, as the groups that Register names. Additives and multipliers follow the
+    // situation of the game; the base intensity is set once for each game.
+    struct IntensityAdditiveSettings {
+        float StarBatter;              // 0x00
+        float StarPitcher;             // 0x04
+        float OutsInInning;            // 0x08
+        float BallsInCount;            // 0x0C
+        float StrikesInCount;          // 0x10
+        float MenOnBase;               // 0x14
+        float TyingRunPresent;         // 0x18
+        float GoAheadRunPresent;       // 0x1C
+        float HomeTeamMomentum;        // 0x20
+    };
+    struct IntensityMultiplierSettings {
+        float PlayOffs;                // 0x00
+        float WorldSeries;             // 0x04
+        float AllStarGame;             // 0x08
+        float RegularGame;             // 0x0C
+        float MaxInningInGame;         // 0x10
+        float CloseScore;              // 0x14
+        float MediumScoreDiff;         // 0x18
+        float LargeScoreDiff;          // 0x1C
+    };
+    struct BaseIntensitySettings {
+        float PlayOffsBase;            // 0x00
+        float WorldSeriesBase;         // 0x04
+        float AllStarGameBase;         // 0x08
+        float RegularGameBase;         // 0x0C
+        float StadiumIntensity;        // 0x10
+        float TeamMatchup;             // 0x14
+    };
+    struct TeamMomentumFactorSettings {
+        float Hits;                    // 0x00
+        float Scores;                  // 0x04
+    };
+
+    const IntensityAdditiveSettings& GetAdditives() const { return IntensityAdditives; }
+    const IntensityMultiplierSettings& GetMultipliers() const { return IntensityMultipliers; }
+    const BaseIntensitySettings& GetBase() const { return BaseIntensity; }
+
+    IntensityAdditiveSettings IntensityAdditives;     // 0x04
+    IntensityMultiplierSettings IntensityMultipliers; // 0x28
+    BaseIntensitySettings BaseIntensity;              // 0x48
+    TeamMomentumFactorSettings TeamMomentumFactors;   // 0x60
     int GameSamples;                   // 0x68
     int TransientSamples;              // 0x6C
 };
@@ -143,6 +161,7 @@ private:
     float BallTimeWindowMax;           // 0x88
 };
 
+class cGameEvent;
 class cScene;
 
 // The AI manager's injury state. Its caller supplies the receiver at manager offset 0x228.
@@ -167,14 +186,39 @@ private:
     int mInjuryCounts[27];   // 0x110 counts indexed by injury event
 };
 
-// The manager's emotion intensity state. The dispatcher receives it at manager offset 0x24.
-// In progress: only the fields used by the intensity callbacks are declared.
+class cAIManager;
+struct cGameSetup;
+
+// The audio cue that follows the intensity of the game (vtable 0x80649D70). In progress: its code is
+// outside the gameplay objects, and its name is unknown.
+class cUnk80649D70 {
+public:
+    cUnk80649D70(cScene* scene);
+    virtual ~cUnk80649D70();
+
+    void OnEvent(int event, cGameEvent* payload, int value);
+    void SetIntensity(float intensity);
+    void Start();
+
+    int mCue;       // 0x0 the audio system's number for it, or -1
+    cScene* mScene; // 0x4
+    int mStarted;   // 0x8
+};
+
+// How tense the game is, from the inning, the score, the count and the runners. Certain game events
+// take a fresh sample of it.
 class cAIEmotionState {
 public:
+    cAIEmotionState(cScene* scene);
+    virtual ~cAIEmotionState();
+
+    void OnEvent(int event, cGameEvent* payload, int value);
+    void Restart();
+
     void UpdatePeakTransientIntensity();
     void OnCalledBall();
-    void OnLiveBallRuling();
-    void OnRunnerRuling();
+    void OnStrike();
+    void OnFoul();
     void OnWalk();
     void OnRunnerOut();
     void OnBallHit();
@@ -184,14 +228,46 @@ public:
     void OnPitcherWindup();
 
 private:
+    // One of the game events that change the intensity, and what it does.
+    struct EventHandler {
+        int mEvent;
+        void (cAIEmotionState::*mHandler)();
+    };
+
+    float AverageSamples(unsigned int count);
+    float CalculateBaseIntensity();
+    float CalculateMultiplier();
+    float CalculateSituationIntensity();
     void UpdateIntensity();
 
-    char mPad0[0x28];              // 0x00 scene, tuning and earlier intensity state
-    float mWindupIntensity;        // 0x28 transient intensity at the start of the windup
-    float mPeakTransientIntensity; // 0x2C highest transient intensity since windup
-    float mTransientIntensity;     // 0x30 current short-window intensity
-    char mPad34[0x14];             // 0x34 other intensity state, layout unresolved
-    int mUnk48;                   // 0x48 game events set or clear this word
+    static EventHandler sEventHandlers[10];
+
+    cScene* mScene;                // 0x000
+    cAIManager* mManager;          // 0x004
+    cGameSetup* mSetup;          // 0x008
+    cEmotionMixer* mMixer;         // 0x00C
+    cUnk80649D70 mCue;             // 0x010 told the intensity and the events
+    float mBaseIntensity;          // 0x020 from the kind of game and the two teams
+    float mGameIntensity;          // 0x024 average over the longer window
+    float mWindupIntensity;        // 0x028 transient intensity at the start of the windup
+    float mPeakTransientIntensity; // 0x02C highest transient intensity since windup
+    float mTransientIntensity;     // 0x030 current short-window intensity
+    float mUnk34;                  // 0x034 cleared for a new game
+    float mUnk38;                  // 0x038
+    float mUnk3C;                  // 0x03C
+    float mUnk40;                  // 0x040
+    float mUnk44;                  // 0x044
+    int mUnk48;                    // 0x048 game events set or clear this word
+    float mSamples[100];           // 0x04C the latest intensities
+    int mLastSample;               // 0x1DC index of the newest one, or -1
+    int mUnk1E0;                   // 0x1E0 set for a new game
+    unsigned int mStadiumIntensity; // 0x1E4 the home team's value for its park
+    unsigned int mTeamMatchup;     // 0x1E8 the home team's value for this opponent, or 0
+    int mAllStarGame;              // 0x1EC what kind of game it is
+    int mRegularGame;              // 0x1F0
+    int mPlayOffs;                 // 0x1F4
+    int mWorldSeries;              // 0x1F8
+    int mUnk1FC;                   // 0x1FC keeps the intensity level in game type 7
 };
 
 // Saved lineup and game information used when the manager restores a scene.
@@ -204,24 +280,32 @@ public:
     void Init(cScene* scene);
     void Clear();
     int CountRuns(int side);
+    // Puts the scene back to what was saved. Returns whether a player could not be found.
+    int Restore();
 
-private:
     struct Pitcher {
         int mRosterID;
-        int mSavedTime;
+        int mStaminaPercent;
     };
 
     Pitcher mPitchers[2];               // 0x00 one saved pitcher per side
     int mRunnerIDs[4];                  // 0x10 saved players for slots 9 through 12
-    int mBatterRosterID;                // 0x20 zero uses the current batting-order position
+    int mNextBatterID;                  // 0x20 the fielding side's, or 0 for no change
     unsigned char mRunsByInning[2][10];  // 0x24 runs per side and inning
     unsigned char mOuts;                // 0x38
     unsigned char mBalls;               // 0x39
     unsigned char mStrikes;             // 0x3A
     unsigned char mInning;              // 0x3B
     unsigned char mHalfInning;          // 0x3C chooses the batting side
-    char mPad3D[0x1B];                  // 0x3D other saved state
+    unsigned int mRandomState[6];       // 0x40 the scene's random number generator
     cScene* mScene;                     // 0x58 scene to restore
 };
+
+// The steps of cLineupSnapshot::Restore.
+int GetLineupPlayerID(cPlayer* player);
+cPlayer* RestoreLineupPlayer(cScene* scene, int base, int slot, int playerID);
+cPlayer* RestoreBaseRunner(cScene* scene, int base, int slot, int playerID);
+cPlayer* RestoreBatter(cScene* scene, int playerID);
+int RestoreSituation(cScene* scene, cLineupSnapshot* snapshot);
 
 #endif

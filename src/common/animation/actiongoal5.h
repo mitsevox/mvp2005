@@ -10,6 +10,10 @@ class cPlayer;
 class cActionGoalUnk5 : public cMovementRequest {
 public:
     void Reset();
+    int Update(cPlayer* player);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
+                        int* selection, int pointCount, float time);
+    bool HasSameGoal(const cActionGoalUnk5* other);
     cActionGoalUnk5* SetDestination(COORD3 destination);
     void SetTargetPlayer(cPlayer* player);
     cActionGoalUnk5* SelectAnimation(int animation);

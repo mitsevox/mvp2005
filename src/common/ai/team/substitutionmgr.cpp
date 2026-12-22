@@ -22,7 +22,7 @@ cPlayer* fn_801B1DD8(cOffSubstitutionMgr* manager, cPlayer* player, int reason, 
 bool fn_801B350C(cSubstitutionMgr* manager, cPlayer* candidate, cPlayer* player, bool alternateScore);
 int fn_801B13D0(cOffSubstitutionMgr* manager, cPlayer* player, cPlayer* replacement, int reason);
 int fn_801B5FC4(cSubstitutionMgr* manager, int side);
-int fn_8006BE18(cSceneUnk6F8* setup);
+int fn_8006BE18(cGameSetup* setup);
 void fn_801B185C(cOffSubstitutionMgr* manager);
 void fn_801B1FE8(cOffSubstitutionMgr* manager);
 void fn_801AE180(cDefSubstitutionMgr* manager, cPlayer* pitcher, int position);
@@ -55,8 +55,8 @@ void cSubstitutionMgr::Init() {
     ResetLineupChanges();
 }
 
-// Substitutions are made at the manager's game events; the regular update has no work.
-void cSubstitutionMgr::Update() {}
+// Nothing to do when the game is entered: substitutions are made at the manager's game events.
+void cSubstitutionMgr::EnterGame() {}
 
 // Neither substitution role has additional work after the manager advances the runners.
 void cSubstitutionMgr::UpdateForPlay() {}
@@ -358,7 +358,7 @@ cPlayer* cSubstitutionMgr::ChooseOtherPlayer(cPlayer* recommended, cPlayer* firs
 
 // Counts the scheduled innings after the current one for substitution decisions.
 int cSubstitutionMgr::GetScheduledInningsRemaining() {
-    const cGameSettings* options = mScene->mUnk6F8->mGameOptions;
+    const cGameSettings* options = mScene->mUnk6F8->mSettings;
     const cInGameState* roster = mScene->mUnk6F8->mRoster;
     int lastInning = options->mInningLimit - 1;
     return lastInning - roster->mState.mInning;

@@ -43,9 +43,13 @@ public:
     static void SetArray(GXAttr attr, void* data, unsigned char stride);
 };
 
-// The most recently built render method, the head of the list.
-extern RenderMethod* gpFirstRenderMethod;
-
 } // namespace EAGL
+
+namespace EAGLInternal {
+
+// The most recently built render method, the head of the list.
+extern EAGL::RenderMethod* gpRenderMethodList;
+
+} // namespace EAGLInternal
 
 #endif

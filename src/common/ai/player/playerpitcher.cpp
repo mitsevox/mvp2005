@@ -57,7 +57,7 @@ void cPlayerPitcher::RefreshStaminaFraction()
 // mode.
 void cPlayerPitcher::RefreshStamina()
 {
-    if (mPlayer->mScene->mUnk6F8->mGameOptions) {
+    if (mPlayer->mScene->mUnk6F8->mSettings) {
         LimitSavedStamina();
         if (cFESettings::Get()->IsFranchise())
             mStamina = mPlayer->GetPitcherRating(PITCHATTRIB_CURRENT_STAMINA_NL);
@@ -100,10 +100,10 @@ void cPlayerPitcher::RefreshEntryLead()
     mEntryLead = 0;
     if (HasPitchProfile()) {
         int side = mPlayer->mInt708;
-        cSceneUnk6F8* game = mPlayer->mScene->mUnk6F8;
+        cGameSetup* game = mPlayer->mScene->mUnk6F8;
         side = game->GetTeamIndex(side);
         mEntryLead = game->mRoster->GetTeam(side)->GetRuns();
-        mEntryLead -= game->mRoster->GetTeam(cSceneUnk6F8::GetOtherSide(side))->GetRuns();
+        mEntryLead -= game->mRoster->GetTeam(cGameSetup::GetOtherSide(side))->GetRuns();
     }
 }
 
@@ -337,7 +337,7 @@ int cPlayer::GetDifficulty()
         return 1;
     if (mScene->GetControllerSlot(mInt708) == -1)
         return fn_801A6DB8(mScene)->mDifficulty;
-    return mScene->mUnk6F8->mGameOptions->GetDifficulty(mInt708);
+    return mScene->mUnk6F8->mSettings->GetDifficulty(mInt708);
 }
 
 // The difficulty this player gives a user: the other team's choice when nobody controls this one.
@@ -352,7 +352,7 @@ int cPlayer::GetUserDifficulty()
         side = 1;
     else if (side == 1)
         side = 0;
-    return mScene->mUnk6F8->mGameOptions->GetDifficulty(side);
+    return mScene->mUnk6F8->mSettings->GetDifficulty(side);
 }
 
 // How much help the user gets in lining up a fielder.
@@ -776,15 +776,13 @@ void cPlayerPart58C::Unk80255058()
 {
 }
 
-extern "C" void fn_8017BA50(cAIManager* manager, cPlayer* player, int base, int event);
-
 // Records the runner's target base and tells the AI manager about the change.
 extern "C" void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update)
 {
     movement->mTargetBase = base;
     movement->SetTargetBase(base, update);
     cPlayer* player = movement->mPlayer;
-    fn_8017BA50(player->mScene->mUnk700, player, base, 7);
+    player->mScene->mUnk700->OnRunnerBaseEvent(player, base, 7);
 }
 
 // Looks ahead for a tracked runner assigned the requested base.

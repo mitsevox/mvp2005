@@ -20,6 +20,8 @@ class cPitcherAIState;
 class cPitcherAIUnk440;
 class cPitcherTunables;
 class cBallActor;
+class cGameEvent;
+class cPickoffThrowEvent;
 class cPlayer;
 
 // EA's names for the parts of the plate, the counts and the regions a pitch is aimed at; the
@@ -454,10 +456,10 @@ public:
     int mUnk74;                    // 0x74 cleared when the AI is reset
     int mUnk78;                    // 0x78 cleared when the countdown is started
     int mUnk7C;                    // 0x7C
-    int mUnk80;                    // 0x80 set for the manager event at 0x8017B4A0
+    int mUnk80;                    // 0x80 set once the pitcher has thrown to a base
 
     cPitcherAI(cAIManager* manager, cScene* scene);
-    virtual void Update();
+    virtual void EnterGame();
     virtual ~cPitcherAI();
 
     void Reset();
@@ -493,7 +495,7 @@ public:
     DeliveryInput* GetDelivery() { return &mDelivery; }
     cPitcherAIUnk38* GetPitchTables();
     void UpdateState3();
-    void HandleEvent(int event);
+    void HandleEvent(int event, cGameEvent* payload, int value);
     void ClearUnk8();
     void ClearUnkCAndUnk18();
     void OnRosterChange(int side, cPlayer* incoming, cPlayer* outgoing);
@@ -505,14 +507,14 @@ public:
     void UpdateState2();
     void UpdateDelivery();
     void UpdateSecondary();
-    void OnEvent8017B5F4();
+    void OnEvent8017B5F4(int stealing);
     void OnEndOfPlay();
     int GetWindupTime(float* time);
     void ResetPitchList();
     void DisablePitcherModelPoseInMode2();
     void Unk8023533C();
     void StartPitchCountdown();
-    void OnEvent8017B4A0(int);
+    void OnPickoffThrow(const cPickoffThrowEvent* event);
     void OnReleasePitch(const COORD3&);
     void NotifyRosterPitchers(int amount, int value, int skipCurrent);
     void OnEvent8017B6C0(int, int);

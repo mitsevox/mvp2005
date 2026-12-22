@@ -18,6 +18,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/animation/sceneobject.h"
 #include "eagl/transform.h"
+#include "unk/debugtext.h"
 
 // Timing overrides and batter data kept in the original object.
 extern int lbl_8062036C;
@@ -55,14 +56,7 @@ extern "C" {
 // Reads where a node of the player's animation is and how it is turned.
 int fn_80389B34(cLibNode* node, int nodeIndex, COORD3* position, MATRIX3* rotation, COORD4* quat,
                 int kind);
-void fn_8017B1A4(cAIManager* manager);
 void fn_802D7B88(int controller, int kind, int frames, float strength);
-// The batter goes for the pitcher; the umpire is told.
-void fn_8017C864(cAIManager* manager);
-// Reads when an action's animation reaches an event, and, where asked, the position, the point and
-// the heading it has then.
-int fn_8027D3E8(cPlayerAction* action, int event, float* time, COORD3* position, COORD3* point,
-                float* heading);
 void InstallOwnedAction(cPlayerAction* action);
 void ReturnOwnedActionChain(cPlayerAction* action);
 // Drops the bat's broken pieces: from the hands' end, along the bat, for a left-handed batter or
@@ -96,7 +90,7 @@ extern float lbl_806203C4;    // editable speed, mph
 extern COORD3 lbl_80691AF4;   // spin
 extern int lbl_806203C8;      // use the contact point below
 extern COORD3 lbl_806203CC;   // contact point
-extern int lbl_80691CA4;      // vary the override: 1 at random, 2 step by step
+extern int gDebugHitVariance; // vary the override: 1 at random, 2 step by step
 extern float lbl_806203DC;    // how far it varies the left/right angle, degrees
 extern float lbl_806203E0;    // the up/down angle, degrees
 extern float lbl_806203E4;    // the speed, mph
@@ -134,8 +128,8 @@ void cBatterAI::Reset() {
     Init();
 }
 
-// Passes the manager's refresh of every role's AI on to the CPU batter.
-void cBatterAI::Update() {
+// Gives the CPU batter a first update when the game is entered.
+void cBatterAI::EnterGame() {
     mCPU.Update();
 }
 
@@ -160,7 +154,7 @@ void cBatterAI::SetUpCurrentBatter() {
         batter = mScene->GetCurrentBatter();
         if (batter->mSlot != 9) {
             mScene->AssignPlayerSlot(batter, 9);
-            fn_8017B1A4(mAIManager);
+            mAIManager->OnBatterChange();
         }
     }
     if (batter)
@@ -184,8 +178,8 @@ void cBatterAI::OnPitchCountdownStarted() {
         SetUpBatter(batter);
 }
 
-// The manager's event 0x8017B4A0: waits 2 seconds in state 7.
-void cBatterAI::OnEvent8017B4A0(int unused) {
+// The pitcher has thrown to a base: waits 2 seconds in state 7.
+void cBatterAI::OnPickoffThrow(const cPickoffThrowEvent*) {
     StartWait(2.0f);
 }
 
@@ -619,7 +613,7 @@ void cBatterAI::UpdateState() {
         break;
     case 8:
         if (IsSwingInputActive()) {
-            fn_8017C864(mScene->mUnk700);
+            mScene->mUnk700->OnBatterChargesMound();
             SetState(9);
         }
         break;
@@ -681,9 +675,9 @@ bool cBatterAI::IsBatterNearPoint() {
 // asks for it.
 void cBatterAI::DrawSwingRecordText() {
     if (lbl_8061CBC8) {
-        Unk80303BC4("T  %.2f", 0.85f, 0.22f, gSwingRecord.mContactFactors[0]);
-        Unk80303BC4("LR  %.2f", 0.85f, 0.25f, gSwingRecord.mContactFactors[3]);
-        Unk80303BC4("Q  %.2f", 0.85f, 0.28f, gSwingRecord.mContactQuality);
+        PrintDebugText(0.85f, 0.22f, "T  %.2f", gSwingRecord.mContactFactors[0]);
+        PrintDebugText(0.85f, 0.25f, "LR  %.2f", gSwingRecord.mContactFactors[3]);
+        PrintDebugText(0.85f, 0.28f, "Q  %.2f", gSwingRecord.mContactQuality);
     }
 }
 
@@ -734,7 +728,7 @@ void cBatterAI::FinishSwing(int reason) {
     first->StartGoal16()->SetUnk48(reason);
     action = first->mNext;
     cActionGoalUnk2* stand = action->StartStand();
-    fn_8027A898(stand, GetBatterFacing());
+    stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     InstallOwnedAction(first);
 }
@@ -2417,13 +2411,13 @@ void cBatterAI::HitBall(float timing, float leftRight) {
             contact = lbl_806203CC;
         velocity = GetLaunchVelocity(elevation, direction, speed);
         spin = lbl_80691AF4;
-        if (lbl_80691CA4) {
-            if (lbl_80691CA4 == 1) {
+        if (gDebugHitVariance) {
+            if (gDebugHitVariance == 1) {
 #line 6533
                 direction += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203DC;
                 elevation += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203E0;
                 speed += (-1.0f + mScene->RandomFloat(2.0f, __FILE__, __LINE__)) * lbl_806203E4;
-            } else if (lbl_80691CA4 == 2) {
+            } else if (gDebugHitVariance == 2) {
                 int step = lbl_806203FC++;
                 int directionStep = step % lbl_806203F0;
                 step /= lbl_806203F4;
@@ -2593,7 +2587,7 @@ int cBatterAI::CheckForStep() {
                 move->SetUnk48(2);
             action = action->mNext;
             cActionGoalUnk2* stand = action->StartStand();
-            fn_8027A898(stand, GetBatterFacing());
+            stand->SetDirection(GetBatterFacing());
             fn_80287DB8(stand, 9);
             InstallOwnedAction(first);
         }
@@ -2698,7 +2692,7 @@ void cBatterAI::AbortBunt() {
     }
     cPlayerAction* action = batter->TakePooledActions(1);
     cActionGoalUnk2* stand = action->StartStand();
-    fn_8027A898(stand, GetBatterFacing());
+    stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     InstallOwnedAction(action);
 }
@@ -2718,7 +2712,7 @@ void cBatterAI::CheckSwing() {
     cPlayerAction* first = batter->TakePooledActions(2);
     first->StartSwing()->SetUnk48(2);
     cActionGoalUnk2* stand = first->mNext->StartStand();
-    fn_8027A898(stand, GetBatterFacing());
+    stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     InstallOwnedAction(first);
     fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_CHECKSWING, 0, 0, 0);
@@ -2746,10 +2740,10 @@ void cBatterAI::StartSwing() {
     cPlayerAction* swing = action;
     action = action->mNext;
     cActionGoalUnk2* stand = action->StartStand();
-    fn_8027A898(stand, GetBatterFacing());
+    stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     float time = 0.0f;
-    fn_8027D3E8(swing, 9, &time, 0, 0, 0);
+    swing->PredictEvent(9, &time, 0, 0, 0);
     InstallOwnedAction(first);
     mSwing.mStartFrame = mScene->mFrameCount;
     mSwing.mSwingTime = time;
@@ -2870,11 +2864,11 @@ void cBatterAI::GetSwingEventTimes(cPlayer* batter, float* time8, float* time9, 
                                    float* time11, float* time12) {
     cPlayerAction* action = batter->TakePooledActions(1);
     action->StartSwing();
-    fn_8027D3E8(action, 8, time8, 0, 0, 0);
-    fn_8027D3E8(action, 9, time9, 0, 0, 0);
-    fn_8027D3E8(action, 10, time10, 0, 0, 0);
-    fn_8027D3E8(action, 11, time11, 0, 0, 0);
-    fn_8027D3E8(action, 12, time12, 0, 0, 0);
+    action->PredictEvent(8, time8, 0, 0, 0);
+    action->PredictEvent(9, time9, 0, 0, 0);
+    action->PredictEvent(10, time10, 0, 0, 0);
+    action->PredictEvent(11, time11, 0, 0, 0);
+    action->PredictEvent(12, time12, 0, 0, 0);
     ReturnOwnedActionChain(action);
 }
 

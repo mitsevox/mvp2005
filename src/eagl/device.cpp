@@ -18,7 +18,7 @@ RenderContextBase* DevicePrivate::gpCurrentContext = 0;
 unsigned int DevicePrivate::gMaxMemory = 0;
 
 // The head of the list the linked render methods put themselves in as they are built.
-RenderMethod* EAGL::gpFirstRenderMethod = 0;
+RenderMethod* EAGLInternal::gpRenderMethodList = 0;
 
 const int DeviceExtension::DEFAULT_BASE_VERBOSITY = 3;
 // Sets the log verbosity for the GameCube device extension.
@@ -41,18 +41,18 @@ Device::~Device() {
     DynamicLoader::gRuntimeAllocConsPool.RemoveType("EAGL::TAR");
     DynamicLoader::gRuntimeAllocConsPool.RemoveType("EAGL::GeoPrimState");
 
-    DynamicLoader::RemoveSymbol("EAGL::ViewPort::gpProjectionMatrix");
-    DynamicLoader::RemoveSymbol("EAGL::ViewPort::gpViewMatrix");
-    DynamicLoader::RemoveSymbol("EAGL::ViewPort::gpModelMatrix");
-    DynamicLoader::RemoveSymbol("EAGL::ViewPort::gpModelViewMatrix");
-    DynamicLoader::RemoveSymbol("EAGL::ViewPort::gpViewProjectionMatrix");
-    DynamicLoader::RemoveSymbol("EAGL::ViewPort::gpModelViewProjectionMatrix");
+    DynamicLoader::UnRegisterVar("EAGL::ViewPort::gpProjectionMatrix");
+    DynamicLoader::UnRegisterVar("EAGL::ViewPort::gpViewMatrix");
+    DynamicLoader::UnRegisterVar("EAGL::ViewPort::gpModelMatrix");
+    DynamicLoader::UnRegisterVar("EAGL::ViewPort::gpModelViewMatrix");
+    DynamicLoader::UnRegisterVar("EAGL::ViewPort::gpViewProjectionMatrix");
+    DynamicLoader::UnRegisterVar("EAGL::ViewPort::gpModelViewProjectionMatrix");
     DynamicLoader::gSymbolPool.FreeMemory();
     DynamicLoader::gRuntimeAllocConsPool.FreeMemory();
     DynamicLoader::gConsPool.FreeMemory();
 
-    for (RenderMethod* method = gpFirstRenderMethod; method != 0; method = method->mNext)
-        DynamicLoader::RemoveSymbol(method->mName);
+    for (RenderMethod* method = gpRenderMethodList; method != 0; method = method->mNext)
+        DynamicLoader::UnRegisterVar(method->mName);
 }
 
 // Starts EAGL up: teaches the dynamic loader to build the objects model files hold, and gives it
@@ -61,7 +61,7 @@ bool Device::Init() {
     mPrivate.mAmInitialized = true;
     OSInitFastCast();
     SymbolInit();
-    RenderMethod* method = gpFirstRenderMethod;
+    RenderMethod* method = gpRenderMethodList;
     DevicePrivate::gpCurrentDevice = this;
 
     DynamicLoader::gConsPool.AddType("EAGL::TAR", TARConstructor, TARDestructor);
@@ -73,7 +73,7 @@ bool Device::Init() {
                                                  RuntimeAllocTARDestructor);
 
     while (method != 0) {
-        DynamicLoader::AddSymbol(method->mName, method);
+        DynamicLoader::RegisterVar(method->mName, method);
         method = method->mNext;
     }
 

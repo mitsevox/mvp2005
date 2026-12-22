@@ -49,7 +49,7 @@ public:
 
     void Init();
     void Restart();
-    void Update();
+    void EnterGame();
     void ResetForPlay();
     void FinishPlay();
     void PreparePitchSubstitutions();
@@ -64,6 +64,7 @@ public:
     cPlayer* GetFirstReferencePitcher(int side);
     // Forgets the pair associated with a reference player on this side.
     void RemoveReferencePlayer(int side, cPlayer* reference);
+    void RemoveBullpenReference(cPlayer* pitcher, cPlayer* leaving);
 
 private:
     int ApplyDefensiveSubstitution(cPlayer* outgoing, cPlayer* incoming, int eventDetail);
@@ -79,7 +80,6 @@ private:
     bool ExceedsReplacementThreshold(cPlayer* player, int value);
     bool CanTryPitcherReplacement(cPlayer* player, int inningLimit, bool excludeRosterList50);
     bool HasBullpenReferenceForBatter(cPlayer* pitcher);
-    void RemoveBullpenReference(cPlayer* pitcher, int);
     int GetBullpenReference(cPlayer* pitcher);
     void CheckPitcherChange();
     void CheckReplacementPitcher();

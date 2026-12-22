@@ -116,6 +116,7 @@ enum BattingStat {
 
 // Batting statistics kept apart for each pitching hand: whole numbers, then averages.
 enum BattingSplitStat {
+    BATTING_STRIKEOUTS = 5,
     BATTING_WALKS = 6,
     BATTING_SACRIFICE_FLIES = 8,
     BATTING_HIT_BY_PITCH = 10
@@ -136,6 +137,8 @@ enum PitchingStat {
     PITCHING_GAMES = 0,
     PITCHING_INNINGS = 1,
     PITCHING_OUTS = 2,  // outs past the last full inning
+    PITCHING_LOSSES = 3,
+    PITCHING_WINS = 4,
     PITCHING_EARNED_RUNS = 6
 };
 
@@ -465,7 +468,7 @@ public:
     // The lineup.
     void SetPitcher(int playerID);
     void SwapLineupSpots(unsigned int first, unsigned int second);
-    unsigned char FindLineupSpot(int rosterIndex);
+    int FindLineupSpot(int rosterIndex);
     unsigned char GetUpcomingBatter(int offset);
     int GetBatter(unsigned char spot);
     int GetPlayerAtPosition(PlayerPosition position);
@@ -477,8 +480,14 @@ public:
     void Substitute(unsigned char rosterIndex, int position);
     void ChangePitcher(int playerID, int runs, int opponentRuns, int inning, int runnersOnBase);
 
-    // The runs the club has scored, in one inning and over all of them.
+    // The runs the club has scored, in one inning and over all of them. An inning is counted from 0.
     int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
+    void SetInningRuns(unsigned char inning, int runs) { mRecord.mBytes[inning] = runs; }
+    void AddRun(unsigned char inning)
+    {
+        if (mRecord.mBytes[inning] < 255)
+            ++mRecord.mBytes[inning];
+    }
     int GetRuns() const
     {
         int runs = 0;
@@ -508,6 +517,17 @@ public:
     void SetBattingStat(int field, unsigned int row, int value, int set);
     void SetPitchingStat(int field, unsigned int row, int value, int set);
     void SetPitchingSplitStat(int field, unsigned int row, int split, int value, int set);
+    void AddPitchingStat(int field, unsigned char row, int amount, int set)
+    {
+        cInGameStatSet& stats = mPlayers.mStats[set];
+        stats.mPitching.WriteInt(field, row, stats.mPitching.ReadInt(field, row) + amount);
+    }
+    void AddPitchingSplitStat(int field, unsigned char row, int split, int amount, int set)
+    {
+        cInGameStatSet& stats = mPlayers.mStats[set];
+        int value = stats.mPitchingSplits[split]->ReadInt(field, row);
+        stats.mPitchingSplits[split]->WriteInt(field, row, value + amount);
+    }
     void AddPitcherOut(unsigned int row);
     int GetBattingStat(int field, unsigned int row, int set);
     int GetPitchingStat(int field, unsigned int row, int set);
@@ -583,7 +603,7 @@ public:
     int mUnk108;                                          // 0x108 requests the bench placement flag
     int mUnk10C;                                          // 0x10C cleared by the umpire at the
                                                           //       start of the pitch sequence
-    int mUnk110;                                          // 0x110 unknown use: 0 for a new game
+    int mUnk110;                                          // 0x110 keeps a manager without a controller from arguing
     int mUnk114;                                          // 0x114 unknown use: 0 for a new game
     cTeamAttributeModifier mAttributeModifier;            // 0x118 changes to ratings in this game
     cInGameLineup mLineup;                                // 0x164
@@ -596,7 +616,7 @@ public:
     unsigned char mRosterCount;                           // 0x3E4
     cInGamePlayers mPlayers;                              // 0x3E8
     int mPracticePitcherID;                               // 0xD6C the pitcher of a practice
-    int mUnkD70;                                          // 0xD70 unknown use: cleared by Reset
+    int mArguments;                                       // 0xD70 times the manager has argued
     int mUnkD74;                                          // 0xD74 unknown use: cleared by Reset
     cInGameSnapshot mSnapshot;                            // 0xD78
     unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot
