@@ -1,6 +1,5 @@
 // runassignment.h: what a runner is told to do. EA's path string for this header is the file name
 // cRunnerCommand's constructor passes, with its line, set here with #line.
-// In progress: the file's own functions (runassignment.cpp) are not placed yet.
 #ifndef RUNASSIGNMENT_H
 #define RUNASSIGNMENT_H
 
