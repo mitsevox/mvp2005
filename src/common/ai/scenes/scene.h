@@ -381,7 +381,8 @@ public:
     int mUnk6DC;                // 0x6DC unknown use: cleared by Reset
     cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
     cBatActor* mBat;            // 0x6E4 the bat in the batter's hands
-    char mPad6E8[0xC];          // 0x6E8 layout unknown
+    cBatActor* mOnDeckBat;      // 0x6E8 the bat of the batter waiting on deck
+    char mPad6EC[8];            // 0x6EC layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cBackend* mBackend;          // 0x6F8 the scorekeeper of the game played here
