@@ -44,7 +44,6 @@ extern "C" {
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
-float fn_8024796C(cPlayer* player, float distance, int, int, int, int, const float*, int, int);
 float fn_80189D88(cBallActor* ball, cPlayer* fielder, const COORD3& from, const COORD3& to, float speed);
 extern int gForceRunnerLeadoffLength;
 extern int gUmpireCall34Pending;
@@ -2028,7 +2027,7 @@ void cRunnerAIPrivate::NotePlayAhead(cPlayer* runner) {
                     SetPlayAhead(runner, PLAYAHEAD_HELD_CLOSE);
             }
         } else {
-            cPlayer* receiver = (cPlayer*)ball->mUnk374;
+            cPlayer* receiver = ball->mUnk374;
             if (receiver) {
                 if (ball->mUnk37C - ball->mFlightTime >= 0.0f) {
                     if (receiver->mInt460 == 0) {
@@ -2149,7 +2148,7 @@ void cRunnerAIPrivate::ChooseArrival(cRunnerCommand* command, float margin) {
                         else
                             command->mUnk20 = 4;
                     } else {
-                        cPlayer* receiver = (cPlayer*)ball->mUnk374;
+                        cPlayer* receiver = ball->mUnk374;
                         float extra = 0.0f;
                         float baseDistance = 0.0f;
                         cPlayer* catcher = mScene->mPlayers[1];
@@ -2314,7 +2313,7 @@ void cRunnerAIPrivate::ChooseCloserBase(cPlayer* runner, cRunnerCommand* command
         return;
     }
     if (!holder)
-        holder = (cPlayer*)ball->mUnk374;
+        holder = ball->mUnk374;
 
     float margin;
     float fromDistance = DistanceSquaredToBase(runner, from);
@@ -2478,7 +2477,7 @@ bool cRunnerAIPrivate::EstimatePlay(cPlayer* runner, int base, float* runTime, f
 // outfield, the infielder waiting to take it. Returns whether there is one.
 bool cRunnerAIPrivate::GetThrowReceiver(cPlayer** receiver) {
     cBallActor* ball = mScene->mBall;
-    int thrown = ball->mUnk374;
+    cPlayer* thrown = ball->mUnk374;
     cPlayer* thrower = ball->mUnk378;
     *receiver = mRunnerAI->mUnk18;
     if (!*receiver && thrown && thrower->IsOutfieldSlot() && !ball->mAttachedPlayer &&
@@ -2533,7 +2532,7 @@ void cRunnerAIPrivate::ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* com
 #line 3046
                     command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
             } else if (ball->mUnk38C == 3 && ball->mUnk378 == catcher) {
-                cPlayer* receiver = (cPlayer*)ball->mUnk374;
+                cPlayer* receiver = ball->mUnk374;
                 if (receiver && (receiver->mSlot == 5 || receiver->mSlot == 3))
 #line 3054
                     command->SetState(RUNASSIGNMENT_STATIONARY, __FILE__, __LINE__);
@@ -4334,7 +4333,7 @@ void cRunnerFieldContext::GetSecondBaseCover(cPlayer** fielder, float* distanceS
     cPlayer* receiver = ball->mAttachedPlayer;
     if (!receiver) {
         if (ball->mUnk38C == 3)
-            receiver = (cPlayer*)ball->mUnk374;
+            receiver = ball->mUnk374;
     } else if (receiver->GetAction5Data()) {
         receiver = receiver->GetAction5Data()->mReceiver;
     }
@@ -4459,7 +4458,7 @@ float cRunnerFieldContext::GetFielderTravelTime(COORD3* point) {
         GetBallFieldingPoint(point);
         float distance = Sqrt(FlatLengthSquared(Subtract(fielder->mPosition, *point)));
         if (distance > 180.0f)
-            time = fn_8024796C(fielder, distance, 0, 4, 1, 0, 0, 0, 0);
+            time = fielder->GetRunTime(distance, 0, 4, 1, 0, 0, 0, 0);
     }
     return time;
 }
@@ -4508,7 +4507,7 @@ int cRunnerFieldContext::GetBaseNearBall() {
     if (ball) {
         cPlayer* player = ball->mAttachedPlayer;
         if (!player)
-            player = (cPlayer*)ball->mUnk374;
+            player = ball->mUnk374;
         else
             player = player->mPlayer918;
         float distance;
@@ -4808,13 +4807,13 @@ void cRunnerLeadTuning::UpdateValues(int slot, cPlayer* runner) {
         if (code == 13 || code == 14)
             leading = true;
         float distance = Length(Subtract(runner->mPosition, kBasePositions[current]));
-        mValues[i][lastBase] = fn_8024796C(runner, distance, 0, 4, 11, leading && nearest == current, &heading, 0, 0);
+        mValues[i][lastBase] = runner->GetRunTime(distance, 0, 4, 11, leading && nearest == current, &heading, 0, 0);
 
         heading = GetHeadingTo(runner->mPosition, kBasePositions[next]);
         distance = Length(Subtract(runner->mPosition, kBasePositions[next]));
-        mValues[i][nextBase] = fn_8024796C(runner, distance, 0, 4, 11, leading && nearest == next, &heading, 0, 0);
+        mValues[i][nextBase] = runner->GetRunTime(distance, 0, 4, 11, leading && nearest == next, &heading, 0, 0);
 
-        float basePath = fn_8024796C(runner, 1080.0f, 0, 4, 11, 1, 0, 0, 0);
+        float basePath = runner->GetRunTime(1080.0f, 0, 4, 11, 1, 0, 0, 0);
         int base;
         if (current == 1 || current == 2 || runner->mTagUpBase != -1) {
             int first = runner->cPlayerPart58C::Unk8035E318();

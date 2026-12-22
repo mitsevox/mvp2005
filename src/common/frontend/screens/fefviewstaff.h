@@ -3,33 +3,13 @@
 #ifndef FEFVIEWSTAFF_H
 #define FEFVIEWSTAFF_H
 
+#include "common/database/staff.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
 class cFENavBar;
 class cFEPopup;
 class cFEText;
-
-// The jobs of a franchise's staff.
-enum eStaffPosition {
-    STAFF_MANAGER,
-    STAFF_MANAGER_2,
-    STAFF_HITTING_COACH,
-    STAFF_HITTING_COACH_2,
-    STAFF_PITCHING_COACH,
-    STAFF_PITCHING_COACH_2,
-    STAFF_SCOUT,
-    STAFF_SCOUT_2,
-    STAFF_SCOUT_3,
-    STAFF_TRAINER,
-    STAFF_POSITION_COUNT
-};
-
-// The next job; stops at STAFF_POSITION_COUNT.
-inline eStaffPosition& operator++(eStaffPosition& position) {
-    position = position < STAFF_POSITION_COUNT ? (eStaffPosition)(position + 1) : position;
-    return position;
-}
 
 // The staff of the franchise, with a card for the selected coach, manager, scout or trainer. In
 // progress.

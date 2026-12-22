@@ -70,7 +70,7 @@ class cTeamRanking {
 public:
     enum { kNumTiers = 6 };
 
-    // A set of teams, as fn_805371C4 takes it.
+    // A set of teams, as ListTeams takes it (eTeamSet).
     cTeamRanking(unsigned int teams);
     ~cTeamRanking();
 

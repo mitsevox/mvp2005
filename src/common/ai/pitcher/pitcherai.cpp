@@ -1078,7 +1078,7 @@ void cPitcherAIState::InitiatePitch()
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
     GetBall()->SetUnk394(mUnkC);
     InstallOwnedAction(CreateWindupActions());
-    pitcher->mInt8F0 = 1;
+    pitcher->mThrowKind = kThrowPitch;
     RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_PITCH_INITIATED, 0, 0, 0);
     mAI->mManager->StartWindup();
 }

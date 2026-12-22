@@ -5,30 +5,16 @@
 #define COMMON_DATABASE_SEASON_H
 
 #include "common/animation/animactor.h"
+#include "common/database/awards.h"
 #include "common/database/databaseemailkinds.h"
 #include "common/database/databaserows.h"
+#include "common/database/draft.h"
 #include "common/database/gamesettings.h"
 #include "common/database/picklist.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/standings.h"
+#include "common/database/teamgoals.h"
 #include "gamelib/corelib/hashtable.h"
-
-struct cSeasonAwards;
-
-// The awards of a season. A league gives each one, but the all-star game's, to a player of its own.
-enum eAward {
-    AWARD_MVP,
-    AWARD_CY_YOUNG,
-    AWARD_RELIEVER,
-    AWARD_ROOKIE,
-    AWARD_ALL_STAR_GAME,
-    AWARD_GOLD_GLOVE_P = 8,
-    AWARD_GOLD_GLOVE_OF = 14,
-    AWARD_SILVER_SLUGGER_P,
-    AWARD_SILVER_SLUGGER_DH,
-    AWARD_SILVER_SLUGGER_C,
-    AWARD_SILVER_SLUGGER_OF = 22
-};
 
 // The honors an organization collects over the years.
 enum eHonor {
@@ -104,11 +90,6 @@ enum eSeasonStop {
     SEASON_STOP_FREE_AGENTS,
     SEASON_STOP_STAFF,
     SEASON_STOP_OWNER_NEWS
-};
-
-// The divisions whose clubs are ranked, a bit for each.
-enum {
-    RANK_MAJORS = 0x3F
 };
 
 // The part of an organization's year that has been played, when a club's fans judge a game.
@@ -203,8 +184,13 @@ class cPlayerDemands {
 public:
     cPlayerDemands();
 
-private:
-    char mPad00[0x20];
+    char mPad00[8];
+    float mUnk08; // the salary, the years and mUnk8 of the third contract of a pick (cPlayerDraft::Pick)
+    char mPad0C[4];
+    int mUnk10;
+    char mPad14[4];
+    int mUnk18;
+    char mPad1C[4];
 };
 
 // What a manager or a coach asks for. In progress.
@@ -250,32 +236,6 @@ private:
     char mPad0000[0x3FD4];
 };
 
-// The players of the year and the other awards. In progress.
-struct cSeasonAwards {
-    cSeasonAwards() {}
-
-    virtual ~cSeasonAwards() {}
-
-    char mPad00[0x30];
-};
-
-// The draft of new players, of the whole league (a fantasy draft) or of the staff. In progress.
-class cPlayerDraft {
-public:
-    cPlayerDraft();
-    virtual ~cPlayerDraft();
-
-    cPlayerList<3250> mPlayers;  // 0x00000 who can be picked
-    cTeamList<130> mTurns;       // 0x032E0 the clubs, in the order they pick
-    cPickListOf<int, 40> mStaffTurns; // 0x03500 the organizations, in the order they pick staff
-    char mPad35B8[0xD238];
-    int mIsFantasy;              // 0x107F0 the whole league is drafted
-    int mIsStaff;                // 0x107F4 the staff is drafted
-    int mPickMode;               // 0x107F8 how the user takes part in the fantasy draft, 0 for not at all
-    int mStaffPickMode;          // 0x107FC and in the draft of the staff
-    char mPad10800[0x352C];
-};
-
 // How far the offseason is.
 enum eOffseasonStage {
     OFFSEASON_PREPARE,
@@ -289,13 +249,6 @@ enum eOffseasonStage {
     OFFSEASON_UNK8,
     OFFSEASON_DONE,
     OFFSEASON_START
-};
-
-// The three ways a draft goes round. A random one needs the user's club first.
-enum eDraftOrder {
-    DRAFT_SNAKE,
-    DRAFT_STRAIGHT,
-    DRAFT_RANDOM
 };
 
 // The offseason: the draft, the free agents and the new staff. In progress.
@@ -317,19 +270,6 @@ public:
     int mUserPasses;            // 0x20
     cPlayerList<3250> mPlayers; // 0x24
     char mPad3304[0xF0];
-};
-
-// What a club's owner asks for in a season. In progress.
-class cTeamGoals {
-public:
-    cTeamGoals(unsigned int team, cDatabaseTableManager* manager);
-    virtual ~cTeamGoals() {}
-
-    // Starts the goals over, the three long ones too unless keepLong is set.
-    void Reset(int keepLong);
-
-    unsigned int mTeam;
-    cDatabaseTableManager* mManager; // 0x4
 };
 
 // One series of the playoffs. In progress.
@@ -396,10 +336,10 @@ public:
     enum {
         START_RELOAD = 0x1,       // the rosters are read again
         START_UNK2 = 0x2,         // always given, and read by nothing
-        START_UNK4 = 0x4,
-        START_DRAFT_SNAKE = 0x8,  // the three ways the fantasy draft goes round
-        START_DRAFT_STRAIGHT = 0x10,
-        START_DRAFT_RANDOM = 0x20
+        START_NEW_LEGENDS = 0x4,  // new players take the places of the legends
+        START_DRAFT_LISTED = 0x8,  // the three orders of the fantasy draft, see eDraftOrder
+        START_DRAFT_RANDOM = 0x10,
+        START_DRAFT_USERS_FIRST = 0x20
     };
 
     cSeason();
@@ -418,6 +358,8 @@ public:
 
     cSeasonAwards* GetAwards() const { return mData.mAwards; }
     cSeasonPoints* GetPoints() const { return mData.mPoints; }
+    cPlayerDemands* GetPlayerDemands() const { return mData.mPlayerDemands; }
+    cStaffDemands* GetStaffDemands() const { return mData.mStaffDemands; }
 
     // Make and delete what the season works with.
     void CreateData();
@@ -425,7 +367,7 @@ public:
 
     // The draft and the offseason, for the menus.
     int DraftPlayer(unsigned int player);
-    int SignPlayer(unsigned int player, float salary, int years, int isUser);
+    int SignPlayer(unsigned int player, float salary, int years, int level);
     cPlayerDraft* GetDraft() const;
     cPickList<int>* GetDraftPlayers();
     cPickList<int>* GetDraftTurns();
@@ -459,7 +401,7 @@ public:
     void StartOffseason(int kind);
     void EndOffseason();
     void LeaveOffseason();
-    void ClearPlayerFlags();
+    void ReplaceLegends();
     void ResetStaffRatings();
     void RemoveManagers();
 

@@ -10,6 +10,8 @@ r11 here.
 | the inning in an int or unsigned char local, then the counter, then the store | 9 / 9 | 77.8%, same code |
 | the inning through a GetInning or GetState inline, or a SetEntryInning setter | 9 / 9 | 77.8%, same code |
 | more locals and orders of the statements | 9 / 9 | at most 77.8%, same register |
+| the inning through an inline of the back end, by value, reference or pointer; both stores in one setter; the counter cleared by an inline | 9 / 9 | 77.8%, same code |
+| the player or the inning tested first | 12 to 13 / 9 | at most 54.5% |
 | the counter first | 9 / 9 | 77.8%, but the zero and its store move to the top |
 | a local for the scene, game, roster or roster state, counter first | 9 / 9 | 77.8%, the zero in r0 and its store too early |
 | a copy of the roster state | 35 / 9 | 31.8% |

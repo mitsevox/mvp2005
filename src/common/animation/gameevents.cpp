@@ -60,13 +60,13 @@ void cRunnerReachedBaseEvent::Set(int base, cPlayer* runner, int how, int change
     mChanged = changed;
 }
 
-// Who caught what kind of ball, and two numbers whose use is unknown.
-void cCaughtEvent::Set(cPlayer* player, int unk10, int kind, int unk14)
+// The fielder, who threw the ball, how it was caught and what the ball was on.
+void cCaughtEvent::Set(cPlayer* player, cPlayer* thrower, int kind, int play)
 {
     mPlayer = player;
-    mUnk10 = unk10;
+    mThrower = thrower;
     mKind = kind;
-    mUnk14 = unk14;
+    mPlay = play;
 }
 
 // How a runner was put out: the roster indexes of the player and of up to two fielders, the base, and

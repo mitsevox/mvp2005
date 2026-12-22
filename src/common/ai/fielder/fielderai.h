@@ -38,7 +38,7 @@ public:
     void Unk801DBC48();
     void Unk801DBC6C();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
-    void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
+    void OnRunnerPlayEvent(int event, cBallActor* ball, cPlayer* player);
     void Unk801DBD14();
     void RestoreRecentFielderFlag();
     void Unk801DBD5C();

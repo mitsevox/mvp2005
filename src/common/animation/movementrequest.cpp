@@ -233,7 +233,7 @@ void cMovementRequest::WatchBall(cTPScene* scene, cPlayer* player, int options)
     } else if (player->mHeldBall == 0) {
         player->SetWatchingBall(1);
         cBallActor* ball = scene->mBall;
-        if (ball->mUnk38C == 3 && (cPlayer*)ball->mUnk374 != player) {
+        if (ball->mUnk38C == 3 && ball->mUnk374 != player) {
             player->LookAt(ball->mUnk3D0, 0.2f, 0);
         } else if (inPlay == 0 && slot != 1 && slot != 14) {
             COORD3 point = gZeroCoord3;
@@ -284,8 +284,8 @@ bool cMovementRequest::IsRunnerSlot(int slot)
 // Gives what the player is told to watch, which is the ball unless something else was set.
 cSceneObject* cMovementRequest::GetWatchedObject(cPlayer* player)
 {
-    if (player->mInt908)
-        return (cSceneObject*)player->mInt908;
+    if (player->mWatchedBall)
+        return player->mWatchedBall;
     return player->mScene->mBall;
 }
 
