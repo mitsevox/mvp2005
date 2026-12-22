@@ -7,9 +7,6 @@
 
 #include <math.h>
 
-// What the batter means to do. 7 is a bunt for a hit.
-extern "C" int fn_803445A0(const cBatterOffer* pair);
-
 // What the lines have said about one subject, as bits. What a line says counts from the next line on.
 struct SaidBits {
     int mSaid;
@@ -51,7 +48,7 @@ inline bool IsOnBase(const cPlayer* runner)
 
 extern const int gCountBits[4][3];
 extern const int gRunnerMasks[2][2][2];
-extern const int gLandingAreaMasks[17];
+extern const int gHitKindMasks[17];
 extern const int gUnk805B1CFC[2][2][2];
 
 // The float is taken to the nearest whole number, and a half goes down.
@@ -338,19 +335,19 @@ int Unk80043348(unsigned int value)
     return value > 1 ? 1 : 2;
 }
 
-// Where the ball comes down. Some areas also count as a wider one.
-int LandingAreaToMask(int area)
+// How the ball was hit, as SceneSounds::GetHitKind has it. Some kinds also count as a wider one.
+int HitKindToMask(int kind)
 {
     int mask = 0;
-    if (area >= 0 && area <= 16) {
-        mask = gLandingAreaMasks[area];
+    if (kind >= 0 && kind <= 16) {
+        mask = gHitKindMasks[kind];
         if (mask == 0x10) {
             mask = 0x14;
         } else if (mask == 0x2000 || mask == 0x800) {
             mask |= 1;
         } else if (mask == 0x100 || mask == 0x200) {
             mask |= 2;
-        } else if (area == 8) {
+        } else if (kind == HIT_WEAK_LINE_DRIVE) {
             mask = 3;
         }
     }
@@ -372,13 +369,13 @@ int HitSideToMask(int side, int hand)
     return mask;
 }
 
-// Two of a value's three cases have a line. What the value says is unknown.
-int Unk80043628(int value)
+// Whether the ball was hit hard or weakly. In between there is nothing to say.
+int HitStrengthToMask(int strength)
 {
     int mask = 0;
-    if (value == 2) {
+    if (strength == 2) {
         mask = 1;
-    } else if (value == 0) {
+    } else if (strength == 0) {
         mask = 2;
     }
     return mask;
@@ -484,14 +481,14 @@ int PitchCountToMask(int pitches)
 int BuntToMask(const PlayState* play)
 {
     int mask = 0;
-    if (fn_803445A0(&play->mPitcher->mScene->mUnk700->mUnk3A4->mOffer) == 7) {
+    if (play->mPitcher->mScene->mUnk700->mUnk3A4->mOffer.GetKind() == OFFER_BUNT_OFF_SWING) {
         mask |= 8;
     } else {
         mask |= 0x10;
     }
-    if (play->mUnk104 == 0 || (play->mUnk104 == 1 && play->mRunnerOnSecond != 0)) {
+    if (play->mRunnersOn == 0 || (play->mRunnersOn == 1 && play->mBases[1].mPlayer != 0)) {
         mask |= 4;
-    } else if (play->mRunnerOnThird != 0) {
+    } else if (play->mBases[2].mPlayer != 0) {
         mask |= 2;
     } else {
         mask |= 1;
@@ -921,41 +918,41 @@ int BaseAreaToMask(const COORD3& point)
 }
 
 // The areas in foul ground where a ball lands, split by how far it went.
-int FoulAreaToMask(int area, int distance, int unknown)
+int FoulAreaToMask(int area, int depth, int unknown)
 {
     int mask = 0;
     switch (area) {
     case 0:
     case 3:
         mask = 0x8001;
-        if (distance == 0) {
+        if (depth == 0) {
             mask = 0x8008001;
         }
         break;
     case 1:
         mask = 0x1008001;
-        if (distance == 0) {
+        if (depth == 0) {
             mask = 0x9008001;
-        } else if (distance == 1 || distance == 2) {
+        } else if (depth == 1 || depth == 2) {
             mask = 0x100C001;
-        } else if (distance == 3) {
+        } else if (depth == 3) {
             mask = 0x1008081;
         }
         break;
     case 9:
         mask = 0x800101;
-        if (distance == 0) {
+        if (depth == 0) {
             mask = 0x4800101;
-        } else if (distance == 1 || distance == 2) {
+        } else if (depth == 1 || depth == 2) {
             mask = 0x802101;
-        } else if (distance == 3) {
+        } else if (depth == 3) {
             mask = 0x800141;
         }
         break;
     case 7:
     case 10:
         mask = 0x101;
-        if (distance == 0) {
+        if (depth == 0) {
             mask = 0x4000101;
         }
         break;
@@ -1366,7 +1363,7 @@ int Unk80044C10()
 }
 
 // Two or three outs on one play, and how they came about.
-int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, int unknown4, int area)
+int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, int unknown4, int hitKind)
 {
     int mask = 0;
     if (outs == 2) {
@@ -1386,7 +1383,7 @@ int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, i
     if (unknown4 == 1) {
         mask |= 8;
     }
-    if (area == 12) {
+    if (hitKind == HIT_BLOOP) {
         mask |= 0x10;
     }
     return mask;
@@ -1394,7 +1391,7 @@ int MultiplePlayToMask(int outs, int runnersGoing, int unknown2, int unknown3, i
 
 // Where a hit ball is going: its side of the field and how far, and whether it is on the ground, on a
 // line or in the air. A ball between two fielders close to the infield has no direction.
-int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unknown2, const cTPScene* scene)
+int HitDirectionToMask(int depth, int area, int side, int unknown1, int unknown2, const cTPScene* scene)
 {
     int mask = 0;
     float azimuth;
@@ -1402,10 +1399,10 @@ int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unkno
     float speed;
     scene->mBall->GetLaunchParameters(azimuth, elevation, speed);
     azimuth *= 57.295773f;
-    if (((azimuth >= 25.0f && azimuth <= 38.0f) || (azimuth >= 52.0f && azimuth <= 63.0f)) && distance == 0) {
+    if (((azimuth >= 25.0f && azimuth <= 38.0f) || (azimuth >= 52.0f && azimuth <= 63.0f)) && depth == 0) {
         mask = 0;
-    } else if (kind == 4 || kind == 6) {
-        switch (distance) {
+    } else if (area == 4 || area == 6) {
+        switch (depth) {
         case 0:
             break;
         case 1:
@@ -1427,7 +1424,7 @@ int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unkno
     } else {
         switch (side) {
         case 0:
-            switch (distance) {
+            switch (depth) {
             case 0:
                 mask |= 0x80000;
                 break;
@@ -1449,7 +1446,7 @@ int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unkno
             }
             break;
         case 1:
-            switch (distance) {
+            switch (depth) {
             case 0:
                 mask |= 0x80;
                 break;
@@ -1471,7 +1468,7 @@ int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unkno
             }
             break;
         case 2:
-            switch (distance) {
+            switch (depth) {
             case 0:
                 mask |= 0x2000;
                 break;
@@ -1493,15 +1490,15 @@ int HitDirectionToMask(int distance, int kind, int side, int unknown1, int unkno
             }
             break;
         }
-        if (kind == 2) {
+        if (area == 2) {
             mask = 0x40020;
-            if (distance == 3) {
+            if (depth == 3) {
                 mask = 0x40030;
             }
         }
-        if (kind == 8) {
+        if (area == 8) {
             mask = 0x1020;
-            if (distance == 3) {
+            if (depth == 3) {
                 mask = 0x1030;
             }
         }
@@ -1526,7 +1523,7 @@ int UnreachableHitToMask(int canReach, int hit)
 
 // Which gap between two infielders the hit goes through. The first angles are where the infielders
 // stood as the ball was pitched.
-int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int area, const cTPScene* scene,
+int InfieldGapToMask(int depth, int catchDepth, int area, int hitType, int hitKind, const cTPScene* scene,
                      const COORD3* point1, const COORD3* point2, const COORD3* point3)
 {
     cBallActor* ball = scene->mBall;
@@ -1536,7 +1533,7 @@ int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int are
     int mask = 0;
     ball->GetLaunchParameters(angle, elevation, speed);
     angle *= 57.295773f;
-    if (unknown2 == 0 || area == 8 || (area == 7 && distance <= 1)) {
+    if (hitType == 0 || hitKind == HIT_WEAK_LINE_DRIVE || (hitKind == HIT_LINE_DRIVE && depth <= 1)) {
         float first = gFirstBasemanAngle;
         float right;
         float left;
@@ -1564,7 +1561,7 @@ int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int are
                 mask |= 0x24;
             }
         }
-    } else if ((unknown2 == 2 && unknown1 > 1) || (unknown2 == 1 && distance > 0)) {
+    } else if ((hitType == 2 && catchDepth > 1) || (hitType == 1 && depth > 0)) {
         int side = 0;
         float angle1 = atan2f(point1->x, point1->z) * 57.295773f;
         float angle2 = atan2f(point2->x, point2->z) * 57.295773f;
@@ -1588,7 +1585,7 @@ int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int are
             float runTime = fielder->GetRunTime(point, 3, 9);
             if (runTime > ballTime - ball->mFlightTime) {
                 mask |= 2 | side;
-                if (distance == 3) {
+                if (depth == 3) {
                     mask |= 1;
                     if (mask & 0x80) {
                         mask |= 0x200;

@@ -55,6 +55,47 @@ public:
     static const char* ClassName() { return "cAudioAIMixer"; }
     static cAudioAIMixer* Find(unsigned int nameHash);
 
+    float GetMaxCurveOnStrtHit() const { return MaxCurveOnStrtHit; }
+    float GetCenterFieldYawWidth() const { return CenterFieldYawWidth; }
+    float GetUpMiddleYawWidth() const { return UpMiddleYawWidth; }
+    float GetGapYawWidth() const { return GapYawWidth; }
+    float GetCloseToLineDist() const { return CloseToLineDist; }
+    float GetCloseToLineYaw() const { return CloseToLineYaw; }
+    float GetInField() const { return InField; }
+    float GetShallow() const { return Shallow; }
+    float GetMidDeepByondOutflder() const { return MidDeepByondOutflder; }
+    float GetLDMinVertical() const { return LDMinVertical; }
+    float GetLDMinHardSpeed() const { return LDMinHardSpeed; }
+    float GetLDMaxWeakSpeed() const { return LDMaxWeakSpeed; }
+    float GetGBMaxDistance() const { return GBMaxDistance; }
+    float GetChopperMaxDistance() const { return ChopperMaxDistance; }
+    float GetChopperMinPeak() const { return ChopperMinPeak; }
+    float GetRollerMaxSpeed() const { return RollerMaxSpeed; }
+    float GetBouncerMaxSpeed() const { return BouncerMaxSpeed; }
+    float GetMaxBouncerDistance() const { return MaxBouncerDistance; }
+    float GetDribblerMaxSpeed() const { return DribblerMaxSpeed; }
+    float GetMaxDribblerDistance() const { return MaxDribblerDistance; }
+    float GetGBMinHardSpeed() const { return GBMinHardSpeed; }
+    float GetGBMaxWeakSpeed() const { return GBMaxWeakSpeed; }
+    float GetFBMinVertical() const { return FBMinVertical; }
+    float GetFBDistPeakRatio() const { return FBDistPeakRatio; }
+    float GetBloopMinDistPeakRatio() const { return BloopMinDistPeakRatio; }
+    float GetBloopMaxDistPeakRatio() const { return BloopMaxDistPeakRatio; }
+    float GetMinHighFlyBallPeak() const { return MinHighFlyBallPeak; }
+    float GetFlyMinHardSpeed() const { return FlyMinHardSpeed; }
+    float GetFlyMaxWeakSpeed() const { return FlyMaxWeakSpeed; }
+    float GetPFMinVertical() const { return PFMinVertical; }
+    float GetPopUpInfieldExtension() const { return PopUpInfieldExtension; }
+    float GetNearWallDist() const { return NearWallDist; }
+    float GetClosePlayOutDist() const { return ClosePlayOutDist; }
+    float GetClosePlayOutCatchTimeDelta() const { return ClosePlayOutCatchTimeDelta; }
+    float GetEasyPlayOutDist() const { return EasyPlayOutDist; }
+    float GetHeldBallSafeDist() const { return HeldBallSafeDist; }
+    float GetInAinBallSafeDist() const { return InAinBallSafeDist; }
+    float GetMinLDPeak() const { return MinLDPeak; }
+    float GetOutFielderSpeed() const { return OutFielderSpeed; }
+    float GetInFielderRunSpeed() const { return InFielderRunSpeed; }
+
     // The names are EA's: Register gives each member under its name.
     float MaxCurveOnStrtHit;
     float CenterFieldYawWidth;

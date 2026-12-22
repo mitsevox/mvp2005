@@ -131,10 +131,10 @@ void BaseballCrowd::PlayLandFair(unsigned int side, int depth, int situation)
 }
 
 // A foul ball comes down. The situation doesn't matter.
-void BaseballCrowd::PlayLandFoul(unsigned int side, int hitType, int area, int foul)
+void BaseballCrowd::PlayLandFoul(unsigned int side, int hitType, int area, int obvious)
 {
     if (side <= 1 && hitType >= 0 && hitType <= 4 && area >= 0 && area <= 4) {
-        Play(&CrowdSounds::Get()->mLandFoul.mReactions[side][hitType][area][foul]);
+        Play(&CrowdSounds::Get()->mLandFoul.mReactions[side][hitType][area][obvious]);
     }
 }
 
@@ -150,13 +150,13 @@ void BaseballCrowd::PlayHitContact(unsigned int side, int hitType, int depth, in
 }
 
 // The batter hits a foul ball.
-void BaseballCrowd::PlayFoulContact(unsigned int side, int hitType, int area, int foul, int catchable,
+void BaseballCrowd::PlayFoulContact(unsigned int side, int hitType, int area, int obvious, int catchable,
                                     int flightTicks, int situation)
 {
     if (side <= 1 && hitType >= 0 && hitType <= 4 && area >= 0 && area <= 4 && situation <= 3
         && situation >= 0) {
         mFlightTicks = flightTicks;
-        Play(&CrowdSounds::Get()->mFoulContact.mReactions[side][hitType][area][foul][catchable][situation]);
+        Play(&CrowdSounds::Get()->mFoulContact.mReactions[side][hitType][area][obvious][catchable][situation]);
     }
 }
 

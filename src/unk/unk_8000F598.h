@@ -43,6 +43,7 @@ private:
 };
 
 class cSpeechTracker;
+class PlayState;
 
 // In progress. The tracker index locates the records stored in the parallel tracker array.
 class cSpeechDB
@@ -50,6 +51,10 @@ class cSpeechDB
 public:
     cSpeechTracker* FindTracker(int category, int selector);
     bool HasTrackerStorage() const;
+    // Remembers that a play starts, or that one the game played on its own is over.
+    void RecordPlay(int started);
+    // Remembers which replay is shown.
+    void RecordReplay(int reason, PlayState* state);
 
 private:
     struct TrackerIndex
