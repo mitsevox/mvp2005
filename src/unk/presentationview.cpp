@@ -25,9 +25,6 @@ extern cViewport lbl_8068F1D4;
 // Where the picture is seen from, for the render methods.
 extern COORD4 camera_position;
 
-// A view with a number other than 3 draws into one of the render manager's textures.
-enum { kScreenView = 3 };
-
 // A flat view is given its lens at once: positions are pixels.
 cPresentationView::cPresentationView(cTPScene* scene, const char* viewport, int kind,
                                      EAGL::ViewPort* viewPort)
@@ -346,7 +343,7 @@ void cPresentationView::GetLetterbox(float* aspect, float* left, float* top, flo
         } else if (!mScene || mScene->mDrawnTrack == 5) {
             screens->SetReplayViewShown(false);
         } else {
-            cPresentationView* layer = mScene->GetLayer(5);
+            cPresentationView* layer = mScene->GetLayer(cTPScene::kInsetLayer);
             if (mScene && layer && !layer->mVisible)
                 screens->SetReplayViewShown(false);
         }

@@ -40,6 +40,7 @@
 #include "unk/native_render_model.h"
 #include "unk/platformruntime.h"
 #include "unk/particles.h"
+#include "unk/rain.h"
 #include "unk/scenerender.h"
 #include <assert.h>
 #include <stdio.h>
@@ -68,7 +69,6 @@ extern "C" int AllocateRenderIndexList(RenderModelCollection* collection, int li
 extern "C" void AppendRenderIndex(RenderModelCollection* collection, int entry, int listIndex);
 extern "C" void ReleaseResourcePoller();
 ResourcePoller* GetResourcePoller(cTPScene* scene);
-extern "C" void fn_8030E5E4();
 extern "C" void fn_80308E5C(RenderModelBinding* binding);
 extern "C" void fn_803188FC(cRenderClientPool* pool, int layer);
 extern "C" int fn_8033D1E4(char* buffer, const char* path, int size);
@@ -107,7 +107,6 @@ extern "C" void fn_80306780(cCrowdRender* crowd, RenderModelCollection* instance
 extern "C" void fn_8030675C(cCrowdRender* crowd, CrowdModelBinding* model);
 extern "C" void fn_80309A74(cFlagRender* flags, RenderModelBinding* model);
 extern "C" void fn_80308FF4(cFlagRender* flags, float windSpeed);
-extern "C" void fn_8030E560(cTPScene* scene, cStadium* stadium, int number);
 extern "C" void fn_80314B8C(cRenderManager* manager, EAGL::Model* model, cStadiumScoreboard* scoreboard,
                             cTPScene* scene);
 
@@ -150,7 +149,6 @@ extern "C" void fn_802BACDC(ResourceModelBanks* banks);
 extern "C" void fn_802C4294(cAssetTextureCache* cache);
 extern "C" void fn_802C8008(cPackedAssetCache* cache);
 extern "C" void fn_80314D60(EAGL::Model* model);
-extern "C" void fn_80310E1C(cBeastLight* light, int place, float* sky, float* stadium, float* ground, float* particle);
 extern "C" void fn_802C8058(cPackedAssetCache* cache);
 extern "C" void fn_802BB074(ResourceModelBanks* banks);
 
@@ -356,7 +354,7 @@ void cAssetManager::SetActorLighting(cBeastLight* light)
         }
         // The field, the bullpens and each of the dugouts have a light of their own.
         for (unsigned int i = 0; i < 4; ++i)
-            fn_80310E1C(stadiumLight, i, skyBlock, stadiumBlock, groundBlock, particleBlock);
+            stadiumLight->UpdateLight(i, skyBlock, stadiumBlock, groundBlock, particleBlock);
         fn_802C8058(&mPackedAssetCache);
         fn_802BB074(&mModelBanks);
         fn_80314D60(mPreloadAssets.mBallModel);
@@ -2463,7 +2461,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
     if (scene->mMode == 0
         && (mStadium == STADIUM_SAFENITE || mStadium == STADIUM_SBCPDAY || mStadium == STADIUM_SBCPNITE
             || mStadium == STADIUM_A002DAY))
-        fn_8030E560(scene, stadium, mStadium);
+        cRain::Create(scene, stadium, mStadium);
     // The scene has been used all along, so it can't be missing here.
     if (scene && scene->mMode != 2 && scene->mMode != 3) {
         CreateCameraFlashes(scene);
@@ -3433,7 +3431,7 @@ void cStadiumAssets::Release()
 {
     ResourceTagStore* store = lbl_8061EA68;
     cParticleManager::ReleaseSystems();
-    fn_8030E5E4();
+    cRain::Destroy();
     if (gCameraFlashes)
         ReleaseCameraFlashes();
     ReleaseResourcePoller();

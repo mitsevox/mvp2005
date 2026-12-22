@@ -52,7 +52,6 @@ class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
 class	cSceneUnk724	src/unk/scenerender.h
-class	cUnk8061FE10	src/common/ai/player/player.cpp
 class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
 declared	ClearUnk8061EA00List	src/common/assetmanager/assetmanager.h
@@ -745,6 +744,9 @@ symbol	ClientSlot5__10cDebugText	0x80303F28
 symbol	Slot8__16cParticleEmitter	0x8030C584
 symbol	Slot8__9cFxSystem	0x8030CCC4
 symbol	ClientSlot5__16cParticleManager	0x8030D2E4
+symbol	Slot8__11cBeastLight	0x803109FC
+symbol	Slot8__16cBeastIrradBlock	0x80311C6C
+symbol	Slot8__19cBeastStadiumRender	0x80311F10
 symbol	Unk80312DA8__14cRenderManager	0x80312DA8
 symbol	Unk80312DAC__14cRenderManageri	0x80312DAC
 symbol	Unk80313BCC__14cRenderManager	0x80313BCC
@@ -762,6 +764,7 @@ symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8
 symbol	Slot3__14cRenderManager	0x80323A0C
 symbol	Slot4__14cRenderManager	0x80323A2C
+symbol	ClientSlot5__5cRain	0x80323AE0
 symbol	Unk8033CB2C__11Unk8033CAB4	0x8033CB2C
 symbol	ClientSlot6__11cAnimClient	0x8033FA6C
 symbol	ClientSlot7__11cAnimClient	0x8033FAA0

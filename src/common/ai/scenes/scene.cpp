@@ -221,10 +221,10 @@ cTPScene::cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748)
     } else {
         mUnk700 = new ((cMemHeap*)0x400) cAIManager(this);
 
-        mLayers[5] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
-        mLayers[5]->mVisible = 0;
-        mLayers[5]->CreateCamera(this);
-        mLayers[5]->CreatePlayback(this);
+        mLayers[kInsetLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
+        mLayers[kInsetLayer]->mVisible = 0;
+        mLayers[kInsetLayer]->CreateCamera(this);
+        mLayers[kInsetLayer]->CreatePlayback(this);
         mLayers[kMainLayer] = new (0) cPresentationView(this, lbl_80620150, 3, 0);
         mLayers[kMainLayer]->mVisible = 1;
         mLayers[kMainLayer]->CreateCamera(this);
@@ -859,7 +859,7 @@ void cTPScene::SetManagerMenuOpen(int open)
 {
     if (open) {
         if (!mManagerMenuOpen) {
-            cPresentationView* layer = GetLayer(5);
+            cPresentationView* layer = GetLayer(kInsetLayer);
             if (layer && layer->mPlayback)
                 layer->mPlayback->StopAll();
             layer = GetLayer(0);
@@ -885,7 +885,7 @@ int cTPScene::IsPlayHeld()
 // Shows the small second picture beside the menus, on the side the batter doesn't stand.
 void cTPScene::ShowInset()
 {
-    cPresentationView* inset = GetLayer(5);
+    cPresentationView* inset = GetLayer(kInsetLayer);
     if (inset) {
         cPlayer* batter = GetCurrentBatter();
         if (batter && batter->SceneSlot4())
@@ -903,7 +903,7 @@ void cTPScene::ShowInset()
 // Puts the picture that a script was showing back when the inset closes.
 void cTPScene::HideInset()
 {
-    cPresentationView* inset = GetLayer(5);
+    cPresentationView* inset = GetLayer(kInsetLayer);
     if (inset) {
         inset->mVisible = 0;
         if (GetLayerPlayback(0) && GetLayerPlayback(0)->mPlaybackActive) {
@@ -2392,7 +2392,7 @@ void cSceneReplay::SetActive(int active)
         fn_802D5F74(mScene->GetLayerCamera(cTPScene::kMainLayer));
         float time = mScene->mSamples.GetFirstFrame(0) * (1.0f / 60.0f);
         mScene->SetTime(time);
-        cPresentationView* layer = mScene->GetLayer(5);
+        cPresentationView* layer = mScene->GetLayer(cTPScene::kInsetLayer);
         if (layer && layer->mPlayback)
             layer->mPlayback->StopAll();
         layer = mScene->GetLayer(0);
@@ -2655,7 +2655,7 @@ void cSceneReplay::Draw()
     }
 
     cPresentationView* view = mScene->mDrawnLayer;
-    if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(5)
+    if (!mScene->mUnk700->mUmpireAI->GetBlownCall() && view == mScene->GetLayer(cTPScene::kInsetLayer)
         && view->mPlayback->Unk8016AD44())
         mScene->mBall->DrawPath(0);
 }

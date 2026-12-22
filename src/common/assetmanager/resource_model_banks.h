@@ -39,11 +39,14 @@ public:
 
     RenderModelGroupSlots* GetGroupSlots() { return &mGroupSlots; }
 
+    // Step through the model's light variables.
+    typedef EAGL::Model::VariableTable::iterator VariableIterator;
+    const VariableIterator& Irradiance_begin() const { return mFirst0; }
+    const VariableIterator& Irradiance_end() const { return mEnd0; }
+
     EAGL::Model* mModel;
 
 private:
-    typedef EAGL::Model::VariableTable::iterator VariableIterator;
-
     RenderModelGroupSlots mGroupSlots;
     // Three runs of the model's variables, each from its first to past its last.
     VariableIterator mFirst0;

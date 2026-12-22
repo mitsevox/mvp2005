@@ -1,9 +1,13 @@
 // particles.cpp: dust, smoke and fireworks. See particles.h. Built inside unk_80303AC4.cpp; the file
-// name is ours. In progress: the function that moves and draws the particles is still in assembly.
+// name is ours.
 #include "unk/particles.h"
 
+#include "common/ai/general/stadium.h"
+#include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/scene.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/cameraview.h"
+#include "common/clamp.h"
 #include "common/deleteandclear.h"
 #include "eagl/tar.h"
 #include "eagl/viewport.h"
@@ -28,6 +32,19 @@ enum {
     NUM_RANDOMS = 1024
 };
 extern float lbl_806E10E4[NUM_RANDOMS];
+
+// The tangents of -89, -87, -85 degrees and so on up to 89.
+enum {
+    NUM_TANGENTS = 90
+};
+extern float gTangents[NUM_TANGENTS];
+// The corners of a particle's picture, from its middle.
+extern COORD2 gParticleCorners[4];
+// Three switches for the particles. Nothing sets the first one, the second one is set for each view,
+// and the third one is in the debug menu.
+extern int gHideParticles;
+extern int gShowParticles;
+extern bool gDrawParticles;
 
 extern "C" cAnimClient* GetRegisteredAnimOwner(int index);
 
@@ -416,6 +433,12 @@ float cParticleEmitter::GetRandom(const cParticleRange* range, int* index)
     return range->mValue + range->mVariance * GetRandom(index);
 }
 
+// Takes the number and goes on to the next one, round the list.
+inline float cParticleEmitter::GetRandom(int* index)
+{
+    return lbl_806E10E4[(*index)++ & (NUM_RANDOMS - 1)];
+}
+
 // An effect with no emitters.
 cFxSystem::cFxSystem()
     : cTunables(0x77F3B9AB), mIsActive(0), mLooping(0), mStartTime(0.0f), mEndTime(0.0f), mVelocity(0.0f),
@@ -660,6 +683,216 @@ void cParticleManager::ClientSlot5()
     }
 }
 
+// Draws all the particles, then the parts of the ballpark that one can see through. No particle is
+// kept from one picture to the next: the time says which ones there are and how old they are, and the
+// list of random numbers says how each one differs, so a replay shows the same ones as the game did.
+void cParticleManager::Update()
+{
+    cPresentationView* layer = ((cTPScene*)mOwner)->mDrawnLayer;
+    if (gHideParticles || !gShowParticles || !gDrawParticles
+        || layer->mKind != cPresentationView::kScreenView) {
+        EAGL::Transform facing;
+        ((cTPScene*)mOwner)->mDrawnLayer->mCameraView->CopyFacingTransform(&facing);
+        cTPScene* scene = (cTPScene*)mOwner;
+        lbl_8061FEDC->DisableDepthWrites();
+        fn_80182BE0(scene->mStadium, &facing);
+        lbl_8061FEDC->EnableDepthWrites();
+        fn_80186FD4(scene->mStadium, &facing);
+        fn_80182E54(scene->mStadium);
+        return;
+    }
+    COORD3 ahead, up, side;
+    cCameraView* camera = layer->mCameraView;
+    camera->CopyViewAxes(&ahead, &up, &side);
+    COORD3 position = camera->GetPosition();
+    COORD3 target = Add(position, ahead);
+    camera->BuildHeadingPlane(&up, &side, &target);
+    mBuffer.Clear();
+    float time = ((cTPScene*)mOwner)->GetTime();
+    for (int i = 0; i < NUM_FX; ++i) {
+        cFxSystem* system = mSystems[i];
+        if (system && system->mIsActive && system->mStrength > 0.0f) {
+            for (int j = 0; j < system->mNumEmitters; ++j) {
+                cParticleEmitter* emitter = system->mEmitters[j].mEmitter;
+                if (!emitter)
+                    continue;
+                float start = system->mStartTime + system->mEmitters[j].mTime;
+                float elapsed = time - start;
+                float interval = 1.0f / emitter->mEmissionRate;
+                // How many particles an endless emitter has sent out.
+                int number = 0;
+                cFloatColor colour;
+                float oldest = 0.0f;
+                float firstBirth = 0.0f;
+                float lastBirth = 0.0f;
+                float end = 0.0f;
+                // How many of them can be on the screen.
+                int count;
+                int isEndless;
+                if (emitter->mDuration < 0.0f) {
+                    // Only the last ones can still be there.
+                    number = ROUND(elapsed * emitter->mEmissionRate);
+                    count = ROUND(emitter->mEmissionRate
+                                  * (emitter->mLife.mValue + emitter->mLife.mVariance));
+                    count = MIN(count, MAX_PARTICLES);
+                    oldest = (number - count) * interval + start;
+                    isEndless = 1;
+                } else {
+                    if (time < start)
+                        continue;
+                    firstBirth = start;
+                    lastBirth = start + emitter->mDuration;
+                    count = ROUND((lastBirth - firstBirth) * emitter->mEmissionRate);
+                    count = MIN(count, MAX_PARTICLES);
+                    end = count * interval + firstBirth;
+                    isEndless = 0;
+                }
+                unsigned int meshes = 1;
+                mBuffer.SetBlend(emitter->mBlend);
+                mBuffer.SetTexture(emitter->mTexture);
+                if (emitter->mType == PARTICLE_EMITTER_CLONED)
+                    meshes = emitter->mMeshCount;
+                // A particle that was sent out at another time than these is not shown.
+                float from = start;
+                float to = time;
+                if (emitter->mDuration != -1.0f)
+                    to = start + emitter->mDuration;
+                // A cloned emitter works out its particles for the first of its places, and copies
+                // them to the others.
+                int cloneCount = 0;
+                for (unsigned int k = 0; k < meshes; ++k) {
+                    if (k == 1)
+                        cloneCount = mBuffer.GetCount();
+                    if (k && emitter->mType == PARTICLE_EMITTER_CLONED) {
+                        mBuffer.Clone(&emitter->mMeshes[0], &emitter->mMeshes[k], &cloneCount);
+                    } else {
+                        float birth = time;
+                        if (!isEndless)
+                            birth = end;
+                        for (int n = 0; n < count + 1; ++n) {
+                            float age = 0.0f;
+                            // A particle finds the same random numbers in every picture.
+                            int random = emitter->mFirstRandom + (j + 1) * (k + 1) * (number - count + n + 1);
+                            if (isEndless) {
+                                age = birth - oldest;
+                                float born = time - age;
+                                if (born < from || born > to) {
+                                    birth -= interval;
+                                    continue;
+                                }
+                            } else {
+                                if (birth < firstBirth)
+                                    break;
+                                if (birth > lastBirth) {
+                                    birth -= interval;
+                                    continue;
+                                }
+                                age = time - birth;
+                            }
+                            float life = age / emitter->GetRandom(&emitter->mLife, &random);
+                            if (life < 0.0f || life > 1.0f) {
+                                birth -= interval;
+                                continue;
+                            }
+                            // How far the whole effect has moved since it started.
+                            COORD3 moved = gZeroCoord3;
+                            if (system->mVelocity != 0.0f) {
+                                float t = time - age - system->mStartTime;
+                                if (t != 0.0f) {
+                                    COORD3 direction = emitter->mDirection;
+                                    float distance = t * (system->mFriction * t + system->mVelocity);
+                                    direction = Normalize(direction);
+                                    moved = Scale(direction, distance);
+                                }
+                            }
+                            COORD3 place;
+                            if (emitter->mType != PARTICLE_EMITTER_CLONED) {
+                                place = Add(moved, system->mEmitters[j].mPlace);
+                            } else {
+                                place.x = moved.x + system->mEmitters[j].mPlace.x + emitter->mMeshes[k].x;
+                                place.y = moved.y + system->mEmitters[j].mPlace.y + emitter->mMeshes[k].y;
+                                place.z = moved.z + system->mEmitters[j].mPlace.z + emitter->mMeshes[k].z;
+                            }
+                            if (emitter->mType != PARTICLE_EMITTER_SIMPLIFIED && age != 0.0f) {
+                                // Two random angles from the emitter's direction. The table has every
+                                // second degree, so the angles are really twice as large, and 45 stands
+                                // for a right angle. A larger one goes the other way up.
+                                float pitch = emitter->GetRandom(&random) * emitter->mSpread;
+                                int isFlipped = 0;
+                                if (pitch > 45.0f) {
+                                    isFlipped = 1;
+                                    pitch = 90.0f - pitch;
+                                } else if (pitch < -45.0f) {
+                                    isFlipped = 1;
+                                    pitch = -90.0f - pitch;
+                                }
+                                float heading = emitter->GetRandom(&random) * emitter->mSpread;
+                                // This makes the angles below 0 all 0, so the last test never holds and
+                                // the particles spread to one side only.
+                                heading = CLAMP(heading, 0.0f, 90.0f);
+                                if (heading > 45.0f) {
+                                    isFlipped = !isFlipped;
+                                    heading = 90.0f - heading;
+                                } else if (heading < -45.0f) {
+                                    isFlipped = !isFlipped;
+                                    heading = -90.0f - heading;
+                                }
+                                int x = ROUND(pitch + 44.4f);
+                                int z = ROUND(heading + 44.4f);
+                                x = CLAMP(x, 0, NUM_TANGENTS - 1);
+                                z = CLAMP(z, 0, NUM_TANGENTS - 1);
+                                COORD3 direction;
+                                direction.x = emitter->mDirection.x + gTangents[x];
+                                direction.y = emitter->mDirection.y * (isFlipped ? -1.0f : 1.0f);
+                                direction.z = emitter->mDirection.z + gTangents[z];
+                                direction = Normalize(direction);
+                                place.x += direction.x * age
+                                           * emitter->GetRandom(&emitter->mVelocity, &random);
+                                place.y += age
+                                           * (direction.y * emitter->GetRandom(&emitter->mVelocity, &random)
+                                              + emitter->mAccelerationY * age * 0.5f);
+                                place.z += direction.z * age
+                                           * emitter->GetRandom(&emitter->mVelocity, &random);
+                            }
+                            float size = (1.0f - life) * emitter->mStartSize + life * emitter->mEndSize;
+                            float part = life;
+                            int first = 0;
+                            if (system->mEmitters[j].mColours.mNumColours == 3) {
+                                if (life < system->mEmitters[j].mColours.mMiddle) {
+                                    part *= system->mEmitters[j].mColours.mBeforeScale;
+                                } else {
+                                    first = 1;
+                                    part = (part - system->mEmitters[j].mColours.mMiddle) *
+                                           system->mEmitters[j].mColours.mAfterScale;
+                                }
+                            }
+                            colour.Lerp(part, system->mEmitters[j].mColours.mColours[first],
+                                        system->mEmitters[j].mColours.mColours[first + 1]);
+                            if (system->mStrength < 1.0f)
+                                colour.ScaleAlpha(system->mStrength);
+                            // The record has degrees, but this divides them as if they were radians.
+                            float angle = (emitter->GetRandom(&emitter->mAngle, &random) +
+                                           emitter->GetRandom(&emitter->mSpin, &random) * age) /
+                                              (2.0f * 3.14159265358979323846f) + 0.5f;
+                            mBuffer.Add(&place, &up, &side, size, &colour, angle, gParticleCorners);
+                            birth -= interval;
+                        }
+                    }
+                }
+                mBuffer.Draw(1);
+            }
+        }
+    }
+    EAGL::Transform facing;
+    ((cTPScene*)mOwner)->mDrawnLayer->mCameraView->CopyFacingTransform(&facing);
+    cTPScene* scene = (cTPScene*)mOwner;
+    lbl_8061FEDC->DisableDepthWrites();
+    fn_80182BE0(scene->mStadium, &facing);
+    lbl_8061FEDC->EnableDepthWrites();
+    fn_80186FD4(scene->mStadium, &facing);
+    fn_80182E54(scene->mStadium);
+}
+
 // Saves whether each effect is going on.
 int cParticleManager::SavePose(unsigned int** stream)
 {
@@ -746,10 +979,4 @@ void cParticleManager::ReleaseSystems()
         if (system)
             system->ReleaseEmitters();
     }
-}
-
-// Takes the number and goes on to the next one, round the list.
-inline float cParticleEmitter::GetRandom(int* index)
-{
-    return lbl_806E10E4[(*index)++ & (NUM_RANDOMS - 1)];
 }

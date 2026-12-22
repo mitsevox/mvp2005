@@ -375,8 +375,8 @@ void cScriptManager::StartPracticeReplay()
         return;
     if (!samples.HasEvent(BALLEVENT_HIT))
         missed = true;
-    mScene->GetLayer(5);
-    cPresentationView* view = mScene->GetLayer(5);
+    mScene->GetLayer(cTPScene::kInsetLayer);
+    cPresentationView* view = mScene->GetLayer(cTPScene::kInsetLayer);
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
         if (missed) {
@@ -412,7 +412,7 @@ void cScriptManager::StartFoulReplay()
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
         mReplayShown = 1;
-        cPresentationView* view = mScene->GetLayer(5);
+        cPresentationView* view = mScene->GetLayer(cTPScene::kInsetLayer);
         if (batter->SceneSlot4()) {
             view->SetViewport("batterreplayleft");
             view->mPlayback->StartScript("batterreplay_left_foul", 0, 0, kNoArguments, 0);
@@ -468,7 +468,7 @@ bool cScriptManager::StartPitchReplay()
     if (samples.GetCachedPlayer(9) != batter)
         return false;
     cOverlayManager* overlays = cOverlayManager::sManager;
-    cPresentationView* view = mScene->GetLayer(5);
+    cPresentationView* view = mScene->GetLayer(cTPScene::kInsetLayer);
     int show = 0;
     int fromTop = 0;
     PickPitchReplay(&show, &fromTop);
