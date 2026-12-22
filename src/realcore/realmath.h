@@ -74,6 +74,9 @@ void v3sub(int count, const COORD3* left, const COORD3* right, COORD3* result);
 void v3unitcrossprod(const COORD3* left, const COORD3* right, COORD3* result);
 void MATRIX4_vect3mult3(const COORD3* point, const MATRIX4* matrix, COORD3* result);
 void MATRIX4_vect4mult(const COORD4* vector, const MATRIX4* matrix, COORD4* result);
+void MATRIX4_mult(const MATRIX4* left, const MATRIX4* right, MATRIX4* result);
+// Turns a matrix around the y axis; angle is in turns.
+void MATRIX4_multyrot(const MATRIX4* matrix, float turns, MATRIX4* result);
 }
 
 // The sine and cosine of an angle in turns (1.0 is a full circle).

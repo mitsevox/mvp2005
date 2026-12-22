@@ -52,7 +52,7 @@ int cActionGoal1::GetReleaseTime(float* time)
         return 0;
     int result = GetMovementRequestOwner(this)->mNodes618[0]->PlayAhead(&state, 0xA1183B01,
                                                                         0x2F71A764, time, 0);
-    return !(result & 0x10000);
+    return !(result & cAnimationNode::kReached);
 }
 
 // Nothing to clear.
