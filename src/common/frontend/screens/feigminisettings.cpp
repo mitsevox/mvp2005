@@ -5,14 +5,11 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/frontend/feingame.h"
-#include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
-#include "common/frontend/fespingroup.h"
 #include "common/frontend/festamps.h"
-#include "common/frontend/fetext.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
 #include "unk/volumes.h"
@@ -23,11 +20,6 @@ extern "C" void fn_802D61AC(cPresentationCamera* camera, int view, int isPreview
 
 // The four pages, as the layout names them.
 static const char* sPageNames[] = {"GAMEPLAY", "VISUAL", "CONTROLLER", "AUDIO"};
-
-// The list of choices on a line of the page.
-static inline cFETextList* GetChoices(cFEGridGroup* grid, int row) {
-    return grid->GetCell(row, 0)->Get("SG1", true)->AsSpinGroup()->Get("TL1", true)->AsTextList();
-}
 
 // The parts are found when the screen comes up.
 cFEIGMiniSettings::cFEIGMiniSettings(const char* name, bool visible, bool enabled, int x, int y,

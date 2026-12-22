@@ -5,12 +5,18 @@
 
 #include "common/database/gamesettings.h"
 #include "common/frontend/fecardaccess.h"
+#include "common/frontend/fegridgroup.h"
 #include "common/frontend/fescreen.h"
+#include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
 
-class cFEGridGroup;
 class cFENavBar;
 class cFEPopup;
-class cFETextList;
+
+// The list of choices on a line of the page.
+inline cFETextList* GetChoices(cFEGridGroup* grid, int row) {
+    return grid->GetCell(row, 0)->Get("SG1", true)->AsSpinGroup()->Get("TL1", true)->AsTextList();
+}
 
 // The stamp of the screen says which of four pages is shown. Only the player who paused the game
 // can change anything.
