@@ -441,11 +441,11 @@ int SoundBankManager::EnterMode(int mode)
             RegisterInterfaces();
         }
         UnloadModeBanks(mode);
-        cGameSettingsSlot* game = lbl_806192E0->mGames[0];
+        cGameSetup* game = lbl_806192E0->mGames[0];
         if (mode == AUDIOMODE_FE) {
             gCrowdAttendanceLevel = CROWD_LEVEL_FULL;
         } else if (game) {
-            gCrowdAttendanceLevel = GetCrowdLevel(game->mBallpark->mAttendance, game->mBallpark->mCapacity);
+            gCrowdAttendanceLevel = GetCrowdLevel(game->mInfo->mAttendance, game->mInfo->mCapacity);
         }
         mModeStates[mode] = ToAudioState(LoadModeBanks(mode));
         for (int i = 0; i < NUM_AUDIO_MODES; i++) {

@@ -157,7 +157,7 @@ functions both objects have):
 | transform.cpp | 24/31 | 30/31 | differs | same |
 | Unk803BD944.cpp (EAGLAnim) | 148/234 | 118/234 | differs | differs |
 
-Unk803D7868, Unk803E6FB8, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
+Unk803D7868, base, bitfield, cmnstateprop, conspool, gcbuffer, irradiance, platform_model,
 printmessage, spheremapmanager (from the utility library `libeaglutilSNz.a`), symbolinit and
 sympool give the same counts and the same order at both levels, so they do not tell.
 Counts are of the functions in the original's split, instruction by instruction with relocated
@@ -169,10 +169,10 @@ transform's Append* and PrependScale have the Build* and PostMult bodies and Bui
 BuildIdentity's; viewport's ReBegin has EndView's; tevstage's ResetToDefault has the constructor's
 and four setters'; singledraw's queue operations have DrawArray's members; dlopen's GetNextAddr has
 GetNextSymbol's; profiler_cmn's Profiler destructor has CloseProfileSection's and
-StartProfileSection's. Marking such a function `inline` drops its copy instead.
+OpenProfileSection's. Marking such a function `inline` drops its copy instead.
 
 profiler_cmn.cpp was read as `-O2` before, because the Profiler constructor calls
-StartProfileSection and CloseProfileSection. At `-O3` GCC can only inline a function it has already
+OpenProfileSection and CloseProfileSection. At `-O3` GCC can only inline a function it has already
 compiled, and the constructor comes before those two. The same rule gives the static initializer
 its calls to AddRegionToList and RemoveRegionFromList: the region's constructor and destructor are
 defined before the two list functions, and the initializer is exact with that order.

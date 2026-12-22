@@ -38,18 +38,6 @@ private:
     char mPad13C[0x2C]; // Queue buffers and other pool storage.
 };
 
-// Holds the shared render client while this owner uses it. In progress: only the slot is known.
-class cSharedRenderClientHandle {
-public:
-    ~cSharedRenderClientHandle();
-    void Initialize();
-    void Release();
-
-private:
-    cSharedRenderClient* mClient;
-    char mPad04[0x14]; // Member state initialized by the retail constructor.
-};
-
 // Registry records. In progress: the allocation sizes establish their extents.
 class cParticleEmitter : public cTunables {
 public:

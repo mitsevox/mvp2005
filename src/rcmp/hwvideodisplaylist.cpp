@@ -9,7 +9,7 @@ RCMP::VD* RCMP::EAGL_VD_create(DECODER* decoder, FRAME* frame, EAGL::Device*,
 {
     void* buffer;
     GXRenderModeObj* renderMode;
-    context->EXTENSION_OBJ.GetFrameBuffer(buffer, renderMode);
+    context->EXTENSION_OBJ.GetXFBInformation(buffer, renderMode);
     return new GCHW_VD(decoder, frame, renderMode);
 }
 

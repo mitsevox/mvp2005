@@ -112,7 +112,7 @@ void cFEScreenFactory::Init(int gameState)
     case FE_GAMESTATE_FRONTEND:
         kilobytes = 1125;
         fn_802B0C44(lbl_8061E978, 20);
-        lbl_8061FEDC->DrawLoadingProgress(0.7f, 4);
+        lbl_8061FEDC->DrawLoadingProgress(4, 0.7f);
         if (gameState != FE_GAMESTATE_FRONTEND_START) {
             fn_802B0C44(lbl_8061E978, 21);
             fn_802B0C44(lbl_8061E978, 23);
@@ -122,23 +122,23 @@ void cFEScreenFactory::Init(int gameState)
         fn_802B0C44(lbl_8061E978, 26);
         break;
     case FE_GAMESTATE_INGAME:
-        if (lbl_806192E0->mGames[0]->mSettings->mMiniGame == MINIGAME_NONE
-            || lbl_806192E0->mGames[0]->mSettings->mMiniGame == MINIGAME_PREVIEW_STADIUM)
+        if (lbl_806192E0->mGames[0]->mSettings->mSceneType == kSceneTypeBaseball
+            || lbl_806192E0->mGames[0]->mSettings->mSceneType == kSceneTypePreviewStadium)
             kilobytes = 428;
         else
             kilobytes = 210;
-        if (gFirstGameLoop->GetScene(0)->mUnk6F8->mGameOptions->mMiniGame == MINIGAME_BATTINGPRACTICE)
+        if (gFirstGameLoop->GetScene(0)->mUnk6F8->mSettings->mSceneType == kSceneTypeBattingPractice)
             kilobytes = 428;
-        else if (gFirstGameLoop->GetScene(0)->mUnk6F8->mGameOptions->mMiniGame == MINIGAME_BATTING
-                 || gFirstGameLoop->GetScene(0)->mUnk6F8->mGameOptions->mMiniGame == MINIGAME_PITCHING)
+        else if (gFirstGameLoop->GetScene(0)->mUnk6F8->mSettings->mSceneType == kSceneTypeBattingMinigame
+                 || gFirstGameLoop->GetScene(0)->mUnk6F8->mSettings->mSceneType == kSceneTypePitchingMinigame)
             kilobytes = 900;
         fn_802B0C44(lbl_8061E978, 21);
         fn_802B0C44(lbl_8061E978, 25);
         fn_802B0C44(lbl_8061E978, 26);
         fn_802B0C44(lbl_8061E978, 27);
-        if (lbl_806192E0->mGames[0]->mSettings->GetMiniGame() == MINIGAME_BATTING
-            || lbl_806192E0->mGames[0]->mSettings->GetMiniGame() == MINIGAME_PITCHING
-            || lbl_806192E0->mGames[0]->mSettings->GetMiniGame() == MINIGAME_HRDERBY) {
+        if (lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypeBattingMinigame
+            || lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypePitchingMinigame
+            || lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypeHomeRunShowdown) {
             fn_802B0C44(lbl_8061E978, 28);
             fn_802B0C44(lbl_8061E978, 29);
         }
@@ -151,7 +151,7 @@ void cFEScreenFactory::Init(int gameState)
     }
     if (gameState != FE_GAMESTATE_INGAME && gameState != FE_GAMESTATE_TITLE)
         fn_800E2A58(0x500);
-    lbl_8061FEDC->DrawLoadingProgress(1.0f, 4);
+    lbl_8061FEDC->DrawLoadingProgress(4, 1.0f);
     fn_80316B8C(lbl_8061FEDC, 4);
     if (sFirstInit && gameState == FE_GAMESTATE_FRONTEND_START)
         sFirstInit = 0;
@@ -213,16 +213,16 @@ void cFEScreenFactory::LoadLayouts(int gameState)
         path = sMenuLayouts;
         break;
     case FE_GAMESTATE_INGAME:
-        switch (lbl_806192E0->mGames[0]->mSettings->mMiniGame) {
-        case MINIGAME_HRDERBY:
-        case MINIGAME_PITCHERSHOWDOWN:
-        case MINIGAME_BATTERPITCHERDUEL:
-        case MINIGAME_BATTING:
-        case MINIGAME_PITCHING:
+        switch (lbl_806192E0->mGames[0]->mSettings->mSceneType) {
+        case kSceneTypeHomeRunShowdown:
+        case kSceneTypePitcherShowdown:
+        case kSceneTypeDuel:
+        case kSceneTypeBattingMinigame:
+        case kSceneTypePitchingMinigame:
             path = sMiniGameLayouts;
             break;
         default:
-            if (fn_80076270(lbl_806192E0->mGames[0]->mBallpark->mStadium))
+            if (fn_80076270(lbl_806192E0->mGames[0]->mInfo->mStadium))
                 path = sGameLayouts2;
             else
                 path = sGameLayouts;
@@ -305,22 +305,22 @@ void LoadShapes(int gameState)
         fn_800E2C80("frontend/feonlycm.big", 0x400);
         break;
     case FE_GAMESTATE_INGAME: {
-        if (fn_80076270(lbl_806192E0->mGames[0]->mBallpark->mStadium))
+        if (fn_80076270(lbl_806192E0->mGames[0]->mInfo->mStadium))
             fn_800E2C80("frontend/coopov.big", 0x400);
         else
             fn_800E2C80("frontend/igonly.big", 0x400);
         fn_800E2C80("frontend/shared.big", 0x400);
-        int miniGame = lbl_806192E0->mGames[0]->mSettings->mMiniGame;
+        int miniGame = lbl_806192E0->mGames[0]->mSettings->mSceneType;
         switch (miniGame) {
-        case MINIGAME_HRDERBY:
-        case MINIGAME_PITCHERSHOWDOWN:
-        case MINIGAME_BATTERPITCHERDUEL:
+        case kSceneTypeHomeRunShowdown:
+        case kSceneTypePitcherShowdown:
+        case kSceneTypeDuel:
             fn_800E2C80("frontend/hrsonly.big", 0x400);
             break;
-        case MINIGAME_BATTING:
+        case kSceneTypeBattingMinigame:
             fn_800E2C80("frontend/minibat.big", 0x400);
             break;
-        case MINIGAME_PITCHING:
+        case kSceneTypePitchingMinigame:
             fn_800E2C80("frontend/minipit.big", 0x400);
             break;
         }
@@ -328,7 +328,7 @@ void LoadShapes(int gameState)
         fn_802B0140(lbl_8061E978, file, 0, 0x400, 1);
         sprintf(file, "igshapes/igcrsr1.%s", "gsh");
         fn_802B0140(lbl_8061E978, file, 0, 0x400, 0);
-        if (miniGame != MINIGAME_PREVIEW_STADIUM)
+        if (miniGame != kSceneTypePreviewStadium)
             LoadTeamLogos();
         break;
     }
@@ -340,17 +340,17 @@ void LoadShapes(int gameState)
 void LoadTeamLogos()
 {
     cAssetManager* assets = lbl_8061E978;
-    cGameSettingsSlot** games = lbl_806192E0->mGames;
+    cGameSetup** games = lbl_806192E0->mGames;
     unsigned int home;
     unsigned int away;
-    cGameSettingsSlot* game = games[0];
-    switch (game->mSettings->mMiniGame) {
-    case MINIGAME_HRDERBY:
-    case MINIGAME_PITCHERSHOWDOWN:
+    cGameSetup* game = games[0];
+    switch (game->mSettings->mSceneType) {
+    case kSceneTypeHomeRunShowdown:
+    case kSceneTypePitcherShowdown:
         away = game->mRoster->mTeams[0].mRecord.mKey;
         home = games[1]->mRoster->mTeams[0].mRecord.mKey;
         break;
-    case MINIGAME_BATTERPITCHERDUEL:
+    case kSceneTypeDuel:
     default:
         away = game->mRoster->mTeams[0].mRecord.mKey;
         home = game->mRoster->mTeams[1].mRecord.mKey;

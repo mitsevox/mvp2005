@@ -9,6 +9,7 @@
 #include "common/frontend/fescreendata.cpp"
 #include "common/frontend/archiveload.h"
 #include "common/frontend/archivetext.h"
+#include "common/frontend/fepictureloader.h"
 
 #include "common/assetmanager/assetmanager.h"
 

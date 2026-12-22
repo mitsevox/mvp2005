@@ -93,6 +93,11 @@ public:
     int LoadPrimary(const char* name);
     int LoadSecondary(const char* name);
     void Shutdown();
+    // Reads the records the game always has, and the front end's own.
+    int LoadDefaultTables();
+    int LoadFallback();
+    // Lets go of every table read over the default one.
+    void ClearOverrides();
     // Recreates the second override table with its configured capacity.
     void ResetSecondary();
 
@@ -109,7 +114,6 @@ private:
 public:
     // The front end's own records, or 0 while they are not loaded.
     Table* GetFallback() const { return mFallback; }
-    int LoadFallback();
     void ClearFallback();
 
 private:
@@ -118,11 +122,9 @@ private:
     int LoadTable(const char* name, Table*& table, int capacity);
     void CloseArchive();
     void OpenArchive(const char* name);
-    int LoadDefaultTables();
     void ReplaceTable(Table*& table, int capacity);
     void ClearPrimary();
     void ClearSecondary();
-    void ClearOverrides();
 
     Table* mDefault;
     Table* mFallback;

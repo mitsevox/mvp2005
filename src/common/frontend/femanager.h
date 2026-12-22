@@ -22,9 +22,11 @@ public:
 
     virtual void ClientSlot5();
     virtual void Update();
+    // Deletes the one manager.
     virtual void Destroy();
     // Loads what a part of the game (eFEGameState) needs and opens its first layout.
     virtual void Init(int gameState);
+    // Lets go of everything Init loaded.
     virtual void Purge();
 
     // The one manager, created on first use.
@@ -41,6 +43,7 @@ public:
     // Whether the menus are the ones of a game that is being played.
     bool IsInGame() const { return mInGame == 1; }
     int GetInGame() const { return mInGame; }
+    void SetInGame(int inGame) { mInGame = inGame; }
 
     // Has the front end show a mode of the game without starting it.
     void SetSubGameMode(int mode)

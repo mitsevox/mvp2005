@@ -101,9 +101,9 @@ public:
     void SetClampModeV(GCClampMode mode);
     void SetTextureLODStates();
     void Use(GXTexMapID map, unsigned int tlut);
-    void SetLODBiasClamp(unsigned char enabled);
+    void SetLODBiasClamp(bool enabled);
     bool SetClut(const SHAPE* shape);
-    static void SetNumTexGens(unsigned int count);
+    static void SetNumTexGens(int count);
     static void SetTexCoordGen(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc source,
                               unsigned int matrix, unsigned char normalize, unsigned int postMatrix);
     static void ResetTexCoordGens();
@@ -124,13 +124,13 @@ public:
     ~TAR();
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
     void Use();
-    const SHAPE* GetShape();
+    const SHAPE* GetShape() const;
     bool SetClampMode(ClampMode mode);
     bool SetFilterMode(FilterMode mode);
     bool SetMIPMAPLODBias(float bias);
     bool SetMIPMAPMode(MIPMAPMode mode);
     bool SwapShape(const SHAPE* shape);
-    bool SetClut(const SHAPE* shape);
+    bool SwapClut(const SHAPE* shape);
 };
 
 } // namespace EAGL

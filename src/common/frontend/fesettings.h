@@ -17,6 +17,13 @@ struct cFEDate {
     unsigned short mYear;
 };
 
+// The playoff series the game belongs to.
+struct cFESeries {
+    int mRound;      // -1 no playoffs, 0 division series, 1 championship series, 2 World Series
+    int mWins[2];    // the games each of the two teams has won
+    int mLength;     // the most games it can take
+};
+
 // The choices made in the menus, read by the next screen. In progress: members are named as the
 // screens that use them are matched.
 class cFEScreenData {
@@ -184,14 +191,6 @@ public:
     int mUnk668;
 };
 
-// Four numbers that are set before a game; nothing read so far says what for.
-struct cFEUnk688 {
-    int mUnk0;
-    int mUnk4;
-    int mUnk8;
-    int mUnkC;
-};
-
 // The front end's one block of shared settings, and what it knows about the game that is on.
 class cFESettings {
 public:
@@ -249,11 +248,11 @@ public:
     unsigned int mTeamKey; // 0x67C
     float mUnk680;
     int mUnk684;
-    cFEUnk688 mUnk688;     // 0x688
+    cFESeries mSeries;     // 0x688
     int mUnk698;
     int mUnk69C;
 
-    void SetUnk688(cFEUnk688 value) { mUnk688 = value; }
+    void SetSeries(cFESeries series) { mSeries = series; }
     void SetUnk698(int a, int b)
     {
         mUnk698 = a;

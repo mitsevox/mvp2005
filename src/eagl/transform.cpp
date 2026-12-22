@@ -388,8 +388,8 @@ void Transform::ExtractRotTrans(MATRIX3* rotation, COORD3* translation) const {
 }
 
 // Copies matrix in.
-void Transform::SetMatrix(const MATRIX4& matrix) {
-    m = matrix;
+void Transform::BuildMatrix(const MATRIX4* matrix) {
+    m = *matrix;
 }
 
 // Puts the inverse in result and returns what Invert returns.

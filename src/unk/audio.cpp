@@ -9,14 +9,13 @@
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 #include "snd/sndo.h"
+#include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/speechevents.h"
 
 // Finds one of the first three scenes in the pool.
 cScene* GetSceneAt(unsigned int slot);
 
-// Draws text on the screen, while debug text is switched on.
-void Unk80303BC4(const char* format, float x, float y, ...);
 extern "C" unsigned int TIMER_getticks();
 extern "C" int SNDSYS_vectortoreal();
 
@@ -243,7 +242,7 @@ void FrontendAudio::SetGroupVolume(int group, float volume, bool save)
         gFrontendAudio->mpMixer->SetGroupVolume(group, volume);
         if (save) {
             if (cFEManager::Get()->GetInGame()) {
-                GetSceneAt(0)->mUnk6F8->mGameOptions->SetVolume(group, volume);
+                GetSceneAt(0)->mUnk6F8->mSettings->SetVolume(group, volume);
             } else {
                 lbl_8061930C->GetSavedGameOptions()->SetVolume(group, volume);
             }
@@ -385,11 +384,11 @@ void AudioSystem::Start()
             StreamPlayer::Get()->EnterMode(AUDIOMODE_FE);
             SoundBankManager::Get()->LoadPermanentBanks();
             CrowdSounds::Get()->Start();
-            lbl_8061FEDC->DrawLoadingProgress(0.058536585f, 2);
+            lbl_8061FEDC->DrawLoadingProgress(2, 1.2f / 20.5f);
             Commentary::Get()->Start();
             SongPlayer::Get()->Start();
             GameSounds::Get()->Start();
-            lbl_8061FEDC->DrawLoadingProgress(0.22926827f, 2);
+            lbl_8061FEDC->DrawLoadingProgress(2, 4.7f / 20.5f);
         }
     }
 }
@@ -492,7 +491,7 @@ void AudioSystem::ClientSlot5()
 void AudioSystem::ShowTimer()
 {
     if (gShowTimerTicks == true) {
-        Unk80303BC4("Timer Ticks = %d", 0.05f, 0.3f, TIMER_getticks());
+        PrintDebugText(0.05f, 0.3f, "Timer Ticks = %d", TIMER_getticks());
     }
 }
 

@@ -1,0 +1,1410 @@
+// Reads the parameters of the spoken lines out of the state of the play. The file's name is ours.
+#include "unk/speechstate.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "common/ai/fielder/fielderai.h"
+#include "common/assetmanager/assetmanager.h"
+#include "common/clamp.h"
+#include "unk/speechparms.h"
+
+int ComparePitchSelectionScores(const void* lhs, const void* rhs);
+
+extern "C" {
+// Whether the meter was stopped as well as it can be, and whether it was stopped outside the good part.
+bool fn_802F922C(cPitchMeter* meter);
+bool fn_802F92A4(cPitchMeter* meter);
+// Lists a pitcher's pitches and how well each is rated, and returns how many there are.
+int fn_800638F0(cGameSetup* game, cInGameState* state, int side, int playerID, int** pitches,
+                int** ratings);
+// The ballpark that a number belongs to. Each of the 56 has up to three.
+int fn_80075E7C(int number);
+// How many pitches a pitcher has thrown.
+int fn_8008838C(cGameLog* log, int pitcherID, int side);
+}
+
+// The coldest and the warmest a month gets in a city, in degrees Fahrenheit.
+struct TemperatureRange {
+    float mLow;
+    float mHigh;
+};
+
+// Contact and power ratings that count as full marks, by level.
+extern const int gFullContact[4];
+extern const int gFullPower[4];
+
+extern const TemperatureRange gTemperatures[4][8];
+
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+
+// Whether the pitcher has a recording of their name. Those without have an ID from 20000 on.
+inline bool HasNoRecordedName(cPlayer* player)
+{
+    return player->Get(PLAYERATTRIB_AUDIOID) > 19999;
+}
+
+// Notes how far outside the strike zone the pitch crossed the plate. Inside it both parts are zero.
+void PlayState::SavePitchLocation(const cBallActor* ball)
+{
+    COORD2 point = ball->mZonePoint;
+    mPitchLocation = gZeroCoord2;
+    if (point.x > 1.0f) {
+        mPitchLocation.x = point.x - 1.0f;
+    }
+    if (point.x < -1.0f) {
+        mPitchLocation.x = point.x + 1.0f;
+    }
+    if (point.y > 1.0f) {
+        mPitchLocation.y = point.y - 1.0f;
+    }
+    if (point.y < -1.0f) {
+        mPitchLocation.y = point.y + 1.0f;
+    }
+}
+
+// The number of a zone in the recordings, which mirror the zones left and right for one of the hands.
+int PlayState::Unk8001CD94(int zone, int mirrored)
+{
+    int spot = 27;
+    switch (zone) {
+    case 0:
+        spot = 7;
+        break;
+    case 1:
+        spot = mirrored ? 10 : 4;
+        break;
+    case 2:
+        spot = mirrored ? 4 : 10;
+        break;
+    case 3:
+        spot = 6;
+        break;
+    case 4:
+        spot = mirrored ? 9 : 3;
+        break;
+    case 5:
+        spot = mirrored ? 3 : 9;
+        break;
+    case 6:
+        spot = 5;
+        break;
+    case 7:
+        spot = mirrored ? 8 : 2;
+        break;
+    case 8:
+        spot = mirrored ? 2 : 8;
+        break;
+    }
+    return spot;
+}
+
+// Keeps the number of the last pitch where the play may leave it.
+void PlayState::ClampLastPitch()
+{
+    mLastPitch = Clamp(mLastPitch, -1, 8);
+}
+
+// The batter's power and contact against the hand of this pitcher.
+void PlayState::GetBatterStrengths(float* power, float* contact)
+{
+    int hand = mPitcher->IsRightHanded();
+    *contact = mBatter->GetBatterNormalized(LRATTRIB_CONTACT, hand);
+    *power = mBatter->GetBatterNormalized(LRATTRIB_POWER, hand);
+}
+
+// The pitches that the pitcher can throw, the best one first.
+int PlayState::GetPitches(cPitcherAIUnk38::PitchEntry* entries)
+{
+    cScene* scene = mPitcher->mScene;
+    int side = scene->mUnk6F8->mRoster->mState.GetFieldingSide();
+    cPitcherAIUnk38* tables = scene->mUnk700->mPitcherAI->GetPitchTables();
+    int count = tables->GetPitchCount(side);
+    for (int i = 0; i < count; i++) {
+        tables->GetPitchEntry(side, i, &entries[i], 0);
+    }
+    qsort(entries, count, sizeof(entries[0]), ComparePitchSelectionScores);
+    return count;
+}
+
+// The column that a pitcher's ratings keep a pitch in, or 28 without it.
+int PlayState::FindPitchColumn(int pitch, int playerID)
+{
+    int column = 28;
+    cInGameTeam* team = lbl_806192E0->mGames[0]->mRoster->GetTeam(mPitcher->mInt708);
+    unsigned int row = team->FindRosterIndex(playerID, 1);
+    if (team->mPlayers.mPitcherRatings.ReadInt(6, row) == pitch) {
+        column = 6;
+    } else if (team->mPlayers.mPitcherRatings.ReadInt(11, row) == pitch) {
+        column = 11;
+    } else if (team->mPlayers.mPitcherRatings.ReadInt(16, row) == pitch) {
+        column = 16;
+    } else if (team->mPlayers.mPitcherRatings.ReadInt(21, row) == pitch) {
+        column = 21;
+    }
+    return column;
+}
+
+// How well the pitcher throws a pitch. Fastballs are left out.
+float PlayState::GetPitchRating(int playerID, int pitch)
+{
+    float rating = 0.0f;
+    if (pitch != 15 && pitch != 8) {
+        int column = FindPitchColumn(pitch, playerID);
+        if (column != 28) {
+            cInGameTeam* team = lbl_806192E0->mGames[0]->mRoster->GetTeam(mPitcher->mInt708);
+            unsigned int row = team->FindRosterIndex(playerID, 1);
+            switch (column) {
+            case 6:
+                rating = ReadNormalizedDatabaseField(&team->mPlayers.mPitcherRatings, 7, row);
+                break;
+            case 11:
+                rating = ReadNormalizedDatabaseField(&team->mPlayers.mPitcherRatings, 12, row);
+                break;
+            case 16:
+                rating = ReadNormalizedDatabaseField(&team->mPlayers.mPitcherRatings, 17, row);
+                break;
+            case 21:
+                rating = ReadNormalizedDatabaseField(&team->mPlayers.mPitcherRatings, 22, row);
+                break;
+            }
+        }
+    }
+    return rating;
+}
+
+// Whether a pitch is nothing special: a fastball of 92 miles an hour or less, or another pitch that
+// the pitcher is not rated highly for.
+int PlayState::IsOrdinaryPitch(int playerID, int pitch, int speed)
+{
+    int isOrdinary = 1;
+    if (pitch == 15 || pitch == 8) {
+        if (speed > 92) {
+            isOrdinary = 0;
+        }
+    } else if (GetPitchRating(playerID, pitch) >= 0.85f) {
+        isOrdinary = 0;
+    }
+    return isOrdinary;
+}
+
+// Whether the value is 1 or less. What it counts is unknown.
+bool PlayState::Unk8001D204(int value)
+{
+    return value <= 1;
+}
+
+// What the last pitch was: a fastball, a slider and so on.
+int PlayState::GetPitchTypeMask()
+{
+    return PitchTypeToMask(mPitches[mLastPitch].mType);
+}
+
+// How fast the last pitch was, by its type.
+int PlayState::GetPitchSpeedMask()
+{
+    return PitchSpeedToMask(mPitches[mLastPitch].mType, mPitches[mLastPitch].mSpeed);
+}
+
+// What there is to say about a batter who comes up: the first of the game, the first of the home team
+// in a game without runs, many times at bat, a switch hitter, a strong one.
+int PlayState::GetBatterIntroMask()
+{
+    int mask = 0;
+    cInGameState* state = mPitcher->mScene->mUnk6F8->mRoster;
+    int battingRuns = state->GetTeam(mBattingSide)->GetRuns();
+    int fieldingRuns = state->GetTeam(mBattingSide == 0)->GetRuns();
+    int isSecond = 0;
+    if (mUnk3B8 && mInning == 1 && mBattingSide == 1 && mUnk3C == 1 && mOuts == 0 && mUnk104 == 0 &&
+        battingRuns == 0 && fieldingRuns == 0) {
+        isSecond = 1;
+    }
+    if (isSecond) {
+        mask |= 2;
+    }
+    if (mUnk3B8 && mHalf == 0 && battingRuns == 0 && fieldingRuns == 0 && mUnk104 == 0 && mOuts == 0) {
+        mask |= 1;
+    }
+    if (GetAtBatsMask() == 0x4000) {
+        mask |= 4;
+    }
+    if (GetBatterHandMask() == 4) {
+        mask |= 8;
+    }
+    float contact;
+    float power;
+    GetBatterStrengths(&power, &contact);
+    const float strong = 1.6f;
+    if (power + contact >= strong) {
+        mask |= 0x10;
+    }
+    return mask;
+}
+
+// The balls and strikes on the batter, for a line that reads the count out.
+int PlayState::GetCountBit()
+{
+    return CountToBit(mBalls, mStrikes);
+}
+
+// The balls and strikes on the batter, with what makes the count a tight one.
+int PlayState::GetCountMask()
+{
+    return CountToMask(mBalls, mStrikes);
+}
+
+// How far apart the teams are and how many runs the game has seen.
+int PlayState::GetGameScoreMask()
+{
+    int homeRuns = mPitcher->mScene->mUnk6F8->mRoster->GetTeam(TEAM_HOME)->GetRuns();
+    int awayRuns = mPitcher->mScene->mUnk6F8->mRoster->GetTeam(TEAM_AWAY)->GetRuns();
+    int difference = homeRuns - awayRuns;
+    int total = homeRuns + awayRuns;
+    return GameLeadToMask(difference < 0 ? -difference : difference) | TotalRunsToMask(total);
+}
+
+// How far apart the teams are.
+int PlayState::GetLeadMask()
+{
+    int homeRuns = mPitcher->mScene->mUnk6F8->mRoster->GetTeam(TEAM_HOME)->GetRuns();
+    int awayRuns = mPitcher->mScene->mUnk6F8->mRoster->GetTeam(TEAM_AWAY)->GetRuns();
+    int difference = homeRuns - awayRuns;
+    return LeadToMask(difference < 0 ? -difference : difference);
+}
+
+// One of two ways to say it.
+int PlayState::GetRandomBit()
+{
+    int number = rand();
+    number %= 100;
+    int bit = 1;
+    if (number > 50) {
+        bit = 2;
+    }
+    return bit;
+}
+
+// Which third of the game it is: early, in the middle or late. Extra innings have no line.
+int PlayState::GetGameThirdMask()
+{
+    int progress = GameProgressToMask(mPitcher->mScene->mUnk6F8->mSettings->mInningLimit, mInning);
+    if (progress == 1) {
+        return 1;
+    } else if (progress == 2) {
+        return 2;
+    } else if (progress == 4) {
+        return 4;
+    } else {
+        return 0;
+    }
+}
+
+// How far the game has come.
+int PlayState::GetGameProgressMask()
+{
+    return GameProgressToMask(mPitcher->mScene->mUnk6F8->mSettings->mInningLimit, mInning);
+}
+
+// Where on the field the ball was hit to.
+int PlayState::GetHitDirectionMask()
+{
+    return HitDirectionToMask(mHitDistance, mHitKind, mHitSide, mUnk3E0, mUnk3E4, mPitcher->mScene);
+}
+
+// Which gap between two infielders the ball was hit through.
+int PlayState::GetInfieldGapMask()
+{
+    return InfieldGapToMask(mHitDistance, mUnk450, mHitKind, mUnk448, mLandingArea, mPitcher->mScene, &mUnk468,
+                            &mUnk474, &mUnk480);
+}
+
+// Turns the word at +0x45C into a line's parameter. What the word says is unknown.
+int PlayState::Unk8001D75C()
+{
+    return Unk80043628(mUnk45C);
+}
+
+// Whether the batter pulled the ball or went the other way.
+int PlayState::GetHitSideMask()
+{
+    return HitSideToMask(mHitSide, mBatter->Unk80256AF8());
+}
+
+// Turns the words at +0x3C4 and +0x3C8 into a line's parameter. What they say is unknown.
+int PlayState::Unk8001D7D0()
+{
+    return Unk80046024(mUnk3C4, mUnk3C8);
+}
+
+// How tired the pitcher is, once warmed up.
+int PlayState::GetFatigueMask()
+{
+    return FatigueToMask(mPitcher->GetEffectiveStamina(), mPitcher->GetWarmth());
+}
+
+// How tired the pitcher is, without the last of the cases that GetFatigueMask tells apart.
+int PlayState::Unk8001D850()
+{
+    int fatigue = FatigueToMask(mPitcher->GetEffectiveStamina(), mPitcher->GetWarmth());
+    int mask = 0;
+    if (fatigue == 1) {
+        mask = 1;
+    } else if (fatigue == 2) {
+        mask = 2;
+    } else if (fatigue == 4) {
+        mask = 4;
+    }
+    return mask;
+}
+
+// A ball that no fielder gets to. A foul ball on the ground has no line.
+int PlayState::GetUnreachableHitMask()
+{
+    int canReach = 0;
+    cAIManager* manager = mPitcher->mScene->mUnk700;
+    cFielderAI* fielderAI = manager->mFielderAI;
+    cBatterAI* batterAI = manager->mUnk3A4;
+    cPlayer* fielder = fielderAI->GetSelectedFielder();
+    int hit = batterAI->mUnkE0.mUnk28;
+    if (fielder != 0) {
+        canReach = fielderAI->CanReachFieldingPlay(fielder);
+    }
+    int mask = UnreachableHitToMask(canReach, hit);
+    if (canReach == 0 && hit == 1 && mLandingArea == 12 && mHitDistance == 1) {
+        mask = 0;
+    }
+    return mask;
+}
+
+// The outs of a double or a triple play, counted by the entry that the batter has among the runners.
+int PlayState::GetMultiplePlayMask()
+{
+    const PlayRunner* runner = 0;
+    for (int i = mRunnerCount - 1; i >= 0; i--) {
+        if (mRunners[i].mPlayer == mBatter) {
+            runner = &mRunners[i];
+            break;
+        }
+    }
+    if (runner) {
+        int isLine = 0;
+        int didSwing = 0;
+        if (mUnk408 >= 4 && mUnk408 <= 7) {
+            didSwing = 1;
+        }
+        if (mHitKind == 4 || mHitKind == 6) {
+            isLine = 1;
+        }
+        return MultiplePlayToMask(runner->mUnk10, mUnk3B8, didSwing, isLine, runner->mUnkC, mLandingArea);
+    }
+    return 0;
+}
+
+// The part of the field that the ball came down in.
+int PlayState::GetLandingAreaMask()
+{
+    return LandingAreaToMask(mLandingArea);
+}
+
+// The part of foul ground that the ball came down in.
+int PlayState::GetFoulAreaMask()
+{
+    return FoulAreaToMask(mHitKind, mHitDistance, mUnk3F8);
+}
+
+// Whether a half-inning is over, and which one, for the lines between the innings.
+int PlayState::GetInningStateMask()
+{
+    return InningStateToMask(this);
+}
+
+// Where a pitch out of the strike zone went. A pitch that was aimed there has no line.
+int PlayState::GetPitchLocationMask()
+{
+    cPitcherAI* pitcherAI = mPitcher->mScene->mUnk700->mPitcherAI;
+    COORD2 target = pitcherAI->GetPitchTarget();
+    if (pitcherAI->IsWithin(&target, 1.0f) == true) {
+        return 0;
+    }
+    return PitchLocationToMask(mPitchLocation.x, mPitchLocation.y, mBatter->Unk80256AF8());
+}
+
+// The runs that came in on this play.
+int PlayState::GetRunsScoredMask()
+{
+    return RunsScoredToMask(mRunsScored);
+}
+
+// The recording of the batter's name.
+int PlayState::GetBatterName()
+{
+    return GetNameNumber(mBatter->Get(PLAYERATTRIB_AUDIOID));
+}
+
+// The batter's place in the batting order.
+int PlayState::GetLineupSpotBit()
+{
+    return LineupSpotToBit((unsigned char)mPitcher->mScene->mUnk6F8->mRoster->GetTeam(mBattingSide)
+                               ->mLineup.mOrder.GetPosition());
+}
+
+// The pitcher of the team that leads.
+int PlayState::GetLeadingPitcherName()
+{
+    cPlayer* pitcher;
+    if (IsTeamAhead(TEAM_HOME, this)) {
+        pitcher = mPitcher->mScene->GetLineupPlayer(TEAM_HOME, POSITION_PITCHER);
+    } else {
+        pitcher = mPitcher->mScene->GetLineupPlayer(TEAM_AWAY, POSITION_PITCHER);
+    }
+    return GetNameNumber(pitcher->Get(PLAYERATTRIB_AUDIOID));
+}
+
+// The recording of the pitcher's name.
+int PlayState::GetPitcherName()
+{
+    return GetNameNumber(mPitcher->Get(PLAYERATTRIB_AUDIOID));
+}
+
+// Which game of its series this one is.
+int PlayState::GetSeriesGameMask()
+{
+    const cGameSetup* game = mPitcher->mScene->mUnk6F8;
+    return SeriesGameToMask(game->mRoster->mTeams[TEAM_HOME].mRecord.mKey, game->mRoster->mTeams[TEAM_AWAY].mRecord.mKey,
+                            game->mInfo->mUnk88, game);
+}
+
+// What the two teams are to each other, such as rivals in a division.
+int PlayState::GetMatchupMask()
+{
+    return MatchupToMask(mPitcher->mScene->mUnk6F8);
+}
+
+// Where in the strike zone the pitch was aimed.
+int PlayState::GetPitchZoneMask()
+{
+    int zone = -1;
+    bool taken = false;
+    cBallActor* ball = mPitcher->mScene->mBall;
+    cPitcherAI* pitcherAI = mPitcher->mScene->mUnk700->mPitcherAI;
+    COORD2 target = pitcherAI->GetPitchTarget();
+    if (pitcherAI->IsWithin(&target, 1.0f) == true) {
+        zone = ball->GetZoneIndex(mBatter->Unk80256AF8(), 0);
+        taken = ball->HasUnkZoneKind();
+    }
+    bool unknown = false;
+    if (mUnk408 >= 4 && mUnk408 <= 7 && mUnk40C) {
+        unknown = true;
+    }
+    return PitchZoneToMask(zone, taken, unknown);
+}
+
+// Turns the word at +0x404 into a line's parameter. What the word says is unknown.
+int PlayState::Unk8001DDD8()
+{
+    return Unk80043664(mUnk404);
+}
+
+// Whether the team at bat is behind, level or ahead.
+int PlayState::GetScoreComparisonMask()
+{
+    cInGameState* state = mPitcher->mScene->mUnk6F8->mRoster;
+    int battingRuns = state->GetTeam(mBattingSide)->GetRuns();
+    int fieldingRuns = state->GetTeam(mBattingSide == 0)->GetRuns();
+    return CompareToMask(battingRuns, fieldingRuns);
+}
+
+// The outs of the half-inning.
+int PlayState::GetOutsMask()
+{
+    return OutsToMask(mOuts);
+}
+
+// Who is on base once the play is over. The batter and each runner go by the base that they reached or are
+// on their way to.
+int PlayState::GetReachedRunnersMask()
+{
+    cPlayer* runners[4] = {0};
+    if (mUnk400 == 1) {
+        runners[0] = mBatter;
+        if (mRunnerOnFirst) {
+            runners[1] = mRunnerOnFirst;
+        } else {
+            runners[1] = mRunnerOnSecond;
+        }
+        if (mRunnerOnFirst && mRunnerOnSecond) {
+            runners[2] = mRunnerOnSecond;
+        } else {
+            runners[2] = mRunnerOnThird;
+        }
+    } else {
+        if (mBatter && !mBatter->GetFlag04_2() && !mBatter->IsOut() && mBatter->GetTargetBase() > 0 &&
+            mBatter->GetTargetBase() <= 2) {
+            runners[mBatter->GetTargetBase()] = mBatter;
+        } else if (mBatter && mBatter->GetInt40() != -1) {
+            runners[mBatter->GetInt40()] = mBatter;
+        }
+        for (int i = 0; i < mRunnerCount; i++) {
+            PlayRunner& record = mRunners[i];
+            cPlayer* runner = record.mPlayer;
+            if (runner && !runner->GetFlag04_2() && !runner->IsOut() && record.mBase > 0 && record.mBase <= 2) {
+                runners[record.mBase] = runner;
+            } else if (record.mPlayer->GetInt40() != -1) {
+                runners[runner->GetInt40()] = runner;
+            }
+        }
+    }
+    return RunnersToMask(runners[0], runners[1], runners[2]);
+}
+
+// Which bases have a runner on them.
+int PlayState::GetRunnersMask()
+{
+    return RunnersToMask(mRunnerOnFirst, mRunnerOnSecond, mRunnerOnThird);
+}
+
+// The runners who are left on base when nobody scored.
+int PlayState::GetStrandedRunnersMask()
+{
+    if (mRunsScored > 0) {
+        return 0;
+    }
+    return RunnersToMask(mRunnerOnFirst, mRunnerOnSecond, mRunnerOnThird);
+}
+
+// Day or night. An evening game counts as a night game.
+int PlayState::GetTimeOfDayMask()
+{
+    int timeOfDay = mPitcher->mScene->mUnk6F8->mInfo->mTimeOfDay;
+    if (timeOfDay == 1) {
+        timeOfDay = 2;
+    }
+    return TimeOfDayToMask(timeOfDay);
+}
+
+// The pattern that the grass is mowed in.
+int PlayState::GetMowPatternMask()
+{
+    return MowPatternToMask(lbl_8061E978->GetMowPattern());
+}
+
+// The temperature is made up from what the city's month is like. In the evening and at night the line
+// is one step colder now and then.
+int PlayState::GetTemperatureMask()
+{
+    const float chance = 0.15f;
+    const cGameSetup* game = mPitcher->mScene->mUnk6F8;
+    PackedCalendarDate date = game->mInfo->mDate;
+    int climate = game->mInfo->mClimate;
+    float part = (float)(rand() % 100) * 0.01f;
+    float temperature = gTemperatures[climate][date.month - 2].mLow +
+                        part * (gTemperatures[climate][date.month - 2].mHigh - gTemperatures[climate][date.month - 2].mLow);
+    int mask = TemperatureToMask(temperature);
+    if (game->mInfo->mTimeOfDay == 1 || game->mInfo->mTimeOfDay == 2) {
+        if ((float)(rand() % 100) * 0.01f < chance && mask != 4) {
+            mask *= 2;
+        }
+    }
+    return mask;
+}
+
+// What the sky is like above this ballpark.
+int PlayState::GetCloudCoverMask()
+{
+    int ballpark = fn_80075E7C(mPitcher->mScene->mUnk6F8->mInfo->mStadium);
+    return CloudCoverToMask(ballpark, mPitcher->mScene->mUnk6F8->mInfo->mTimeOfDay);
+}
+
+// The recording of the batter's name, the same as GetBatterName.
+int PlayState::Unk8001E2EC()
+{
+    return GetNameNumber(mBatter->Get(PLAYERATTRIB_AUDIOID));
+}
+
+// The recording of the pitcher's name, the same as GetPitcherName.
+int PlayState::Unk8001E31C()
+{
+    return GetNameNumber(mPitcher->Get(PLAYERATTRIB_AUDIOID));
+}
+
+// How good the batter is against left-handed pitchers, in contact or power, whichever is better.
+int PlayState::GetAgainstLeftMask()
+{
+    float contact = mBatter->GetBatterNormalized(LRATTRIB_CONTACT, 0);
+    float power = mBatter->GetBatterNormalized(LRATTRIB_POWER, 0);
+    float best = contact < power ? power : contact;
+    return Unk80046A00(best);
+}
+
+// How good the batter is against right-handed pitchers, in contact or power, whichever is better.
+int PlayState::GetAgainstRightMask()
+{
+    float contact = mBatter->GetBatterNormalized(LRATTRIB_CONTACT, 1);
+    float power = mBatter->GetBatterNormalized(LRATTRIB_POWER, 1);
+    float best = contact < power ? power : contact;
+    return Unk80046ACC(best);
+}
+
+// The side that a switch hitter is better from.
+int PlayState::GetBetterSideMask()
+{
+    float leftContact = mBatter->GetBatterNormalized(LRATTRIB_CONTACT, 0);
+    float leftPower = mBatter->GetBatterNormalized(LRATTRIB_POWER, 0);
+    float rightContact = mBatter->GetBatterNormalized(LRATTRIB_CONTACT, 1);
+    float rightPower = mBatter->GetBatterNormalized(LRATTRIB_POWER, 1);
+    int mask = 1;
+    if (leftContact + leftPower <= rightContact + rightPower) {
+        mask = 2;
+    }
+    return mask;
+}
+
+// How good a contact hitter the batter is. In a franchise their average of the season must bear it out.
+int PlayState::GetContactMask()
+{
+    int level = mPitcher->mScene->mUnk6F8->mRoster->GetTeam(mBatter->mInt708)->mRecord.mLevel;
+    int hand = mPitcher->IsRightHanded();
+    int contact = mBatter->GetBatterRating(LRATTRIB_CONTACT, hand);
+    float full = gFullContact[level] * 2.0f;
+    float part = MIN(contact / full, 1.0f);
+    int mask = Unk80046B98(part);
+    if (cFESettings::Get()->IsFranchise()) {
+        float average = mBatter->Unk80253F54(BATTING_AVERAGE, 2, STATS_SEASON);
+        if (mask == 1 || mask == 2) {
+            if (average < 0.275f) {
+                mask = 0;
+            }
+        } else if (mask == 4 || mask == 8) {
+            if (average >= 0.275f) {
+                mask = 0;
+            }
+        }
+    }
+    return mask;
+}
+
+// What the batter does well or badly against this pitcher's hand: contact, power or both. Pitching by
+// a pitcher and by a player who is no pitcher have different lines.
+int PlayState::GetBatterStrengthsMask()
+{
+    const cGameSetup* game = mPitcher->mScene->mUnk6F8;
+    int level = game->mRoster->GetTeam(mBatter->mInt708)->mRecord.mLevel;
+    int hand = mPitcher->IsRightHanded();
+    int contactRating = mBatter->GetBatterRating(LRATTRIB_CONTACT, hand);
+    int powerRating = mBatter->GetBatterRating(LRATTRIB_POWER, hand);
+    float fullPower = gFullPower[level] * 2.0f;
+    float fullContact = gFullContact[level] * 2.0f;
+    float power = MIN(powerRating / fullPower, 1.0f);
+    float contact = MIN(contactRating / fullContact, 1.0f);
+    return Unk800446D8(
+        contact, power,
+        game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->IsPlayerPitcher(mPitcher->mInt704));
+}
+
+// Whether the last pitch was a special one.
+int PlayState::GetPitchQualityMask()
+{
+    int speed = mPitches[mLastPitch].mSpeed;
+    int pitch = mPitches[mLastPitch].mType;
+    return Unk8004390C(IsOrdinaryPitch(mPitcher->mInt704, pitch, speed));
+}
+
+// What the pitcher does well: the fastball, the pitches that break and how they go with it, more than two
+// good pitches, a great one, strikeouts and walks. For a closer it also counts how large pitching statistic
+// 7 of the season is next to the wins. Which one that is is unknown.
+int PlayState::GetPitcherStrengthsMask()
+{
+    int mask = 0;
+    cPlayer* pitcher = mPitcher;
+    int playerID = pitcher->mInt704;
+    cInGameState* state = pitcher->mScene->mUnk6F8->mRoster;
+    cInGameTeam* team = state->GetTeam(state->mState.GetFieldingSide());
+    cPitcherAIUnk38::PitchEntry entries[5];
+    int count = GetPitches(entries);
+    const float greatFastball = 0.9f;
+    const float goodFastball = 0.85f;
+    const float poorFastball = 0.8f;
+    const float goodMovement = 0.85f;
+    const float goodBreaking = 0.85f;
+    const float goodPitch = 0.85f;
+    const float greatPitch = 0.9f;
+    bool hasGreatFastball = false;
+    bool hasGoodFastball = false;
+    bool hasPoorFastball = false;
+    int greatCount = 0;
+    int movementCount = 0;
+    int goodBreakingCount = 0;
+    int goodCount = 0;
+    for (int i = 0; i < count; i++) {
+        float movement = entries[i].mMovement;
+        float score = entries[i].GetBaseScore();
+        int pitch = entries[i].mPitch;
+        if (pitch == 15) {
+            if (score >= greatFastball) {
+                hasGreatFastball = true;
+            }
+            if (score >= goodFastball) {
+                hasGoodFastball = true;
+            }
+            if (score <= poorFastball) {
+                hasPoorFastball = true;
+            }
+        }
+        if (pitch == 2 || pitch == 6 || pitch == 1) {
+            if (movement >= goodMovement) {
+                movementCount++;
+            }
+            if (score >= goodBreaking) {
+                goodBreakingCount++;
+            }
+        }
+        if (score >= goodPitch) {
+            goodCount++;
+        }
+        if (score >= greatPitch) {
+            greatCount++;
+        }
+    }
+    if (hasGreatFastball) {
+        mask |= 0x802;
+    }
+    if (hasGoodFastball && movementCount > 0) {
+        mask |= 0x80;
+    }
+    if (hasPoorFastball && goodBreakingCount > 0) {
+        mask |= 0x10C;
+    }
+    if (goodCount > 2) {
+        mask |= 0x1000;
+    }
+    if (greatCount > 0 && pitcher->Get(PLAYERATTRIB_STARPOWER) > 4) {
+        mask |= 0x20;
+    }
+    mask |= StrikeoutsPerNineToMask(GetStrikeoutsPerNine());
+    mask |= WalksPerNineToMask(GetWalksPerNine());
+    if (team->IsCloser(playerID)) {
+        float statistic = team->GetSeasonPitchingStat(7, (unsigned char)pitcher->mByte70C);
+        float wins = team->GetSeasonPitchingStat(PITCHING_WINS, (unsigned char)pitcher->mByte70C);
+        float ratio = wins > 0.0f ? statistic / wins : statistic;
+        if (statistic + wins >= 10.0f) {
+            if (ratio >= 8.0f) {
+                mask |= 0x4000;
+            } else if (ratio >= 6.0f) {
+                mask |= 0x2000;
+            } else {
+                mask |= 0x10;
+            }
+        }
+    }
+    return mask;
+}
+
+// The pitcher's height in inches and weight in pounds.
+int PlayState::GetPitcherSizeMask()
+{
+    const float tall = 78.0f;
+    const float average = 72.0f;
+    const float small = 69.0f;
+    int mask = 0;
+    float height = mPitcher->GetBatterRecordFloat(0);
+    const float heavy = 250.0f;
+    const float light = 170.0f;
+    float weight = mPitcher->GetBatterRecordFloat(1);
+    if (height <= small) {
+        mask = 2;
+    } else if (height >= tall) {
+        mask = 1;
+    }
+    if (weight <= light && height > average) {
+        mask |= 0x10;
+    } else if (weight >= heavy) {
+        mask |= 8;
+    }
+    return mask;
+}
+
+// How many of the pitcher's pitches are rated above 80.
+int PlayState::GetGoodPitchCountMask()
+{
+    cGameSetup* game = mPitcher->mScene->mUnk6F8;
+    int* pitches;
+    int* ratings;
+    int count = fn_800638F0(game, game->mRoster, mPitcher->mInt708,
+                            game->mRoster->GetTeam(mPitcher->mInt708)->GetPlayerAtPosition(POSITION_PITCHER),
+                            &pitches, &ratings);
+    int good = 0;
+    for (int i = 0; i < count; i++) {
+        if (ratings[i] > 80) {
+            good++;
+        }
+    }
+    if (good == 0) {
+        good = 1;
+    }
+    return GoodPitchCountToMask(good);
+}
+
+// How many kinds of pitch the pitcher can throw.
+int PlayState::GetPitchCountMask()
+{
+    cPitcherAIUnk38::PitchEntry entries[5];
+    return PitchCountToMask(GetPitches(entries));
+}
+
+// The hand that the pitcher throws with.
+int PlayState::GetPitcherHandMask()
+{
+    return HandToMask(mPitcher->Get(PLAYERATTRIB_THROWS) == 1);
+}
+
+// The side that the batter bats from: left, right or both.
+int PlayState::GetBatterHandMask()
+{
+    return Unk80045FEC(mBatter->mAppearance.mBats);
+}
+
+// Whether the batter held back a swing.
+int PlayState::GetCheckedSwingMask()
+{
+    if (mUnk408 < 4 || mUnk408 > 7) {
+        if (mUnk410) {
+            return 4;
+        }
+        if (mUnk40C) {
+            return 1;
+        }
+        return 2;
+    }
+    return 0;
+}
+
+// How the pitcher aimed at the corners and the edges of the zone.
+int PlayState::GetAimMask()
+{
+    int mask = 0;
+    cBallActor* ball = mPitcher->mScene->mBall;
+    cPitcherAI* pitcherAI = mPitcher->mScene->mUnk700->mPitcherAI;
+    COORD2 aim = pitcherAI->GetAim();
+    if (pitcherAI->IsGoodAimOutTargetOut()) {
+        return 0x2000;
+    }
+    int zone = ball->GetZoneIndex(mBatter->Unk80256AF8(), &aim);
+    switch (zone) {
+    case 0:
+        mask = 4;
+        break;
+    case 1:
+        mask = 4;
+        break;
+    case 2:
+        mask = 4;
+        break;
+    case 3:
+        mask = 1;
+        break;
+    case 4:
+        mask = 0x10;
+        break;
+    case 5:
+        mask = 8;
+        break;
+    case 6:
+        mask = 2;
+        break;
+    case 7:
+        mask = 0x22;
+        break;
+    case 8:
+        mask = 0x42;
+        break;
+    }
+    if (pitcherAI->IsOnEdge(&aim)) {
+        mask |= 0x1800;
+        switch (zone) {
+        case 1:
+            mask |= 0x180;
+            break;
+        case 2:
+            mask |= 0x600;
+            break;
+        case 7:
+            mask |= 0x80;
+            break;
+        case 8:
+            mask |= 0x400;
+            break;
+        }
+    }
+    return mask;
+}
+
+// How well the pitch was thrown on the pitch meter.
+int PlayState::GetAccuracyMask()
+{
+    int mask = 0;
+    cPitchMeter* meter = mPitcher->mScene->mPitchMeter;
+    if (fn_802F922C(meter)) {
+        mask = 1;
+    } else if (meter->IsGoodAccuracy()) {
+        mask = 2;
+    } else if (fn_802F92A4(meter)) {
+        mask = 4;
+    }
+    return mask;
+}
+
+// How the pitcher has done in the last three innings: 1 when the strikes go in and few batters reach
+// base, 2 with too many walks.
+int PlayState::GetPitcherControlMask()
+{
+    int mask = 0;
+    cScene* scene = mPitcher->mScene;
+    cGameLog* log = scene->mUnk6F8->mInfo->mLog;
+    int side = scene->GetPlayer(kSlotPitcher)->mInt708;
+    int pitchCount = fn_8008838C(log, mPitcher->mInt704, side);
+    if (mUnk2F8[side] > 1 && pitchCount > 20) {
+        int hits = 0;
+        int walks = 0;
+        int batters = 0;
+        int balls = 0;
+        int strikes = 0;
+        for (int i = 0; i < 3; i++) {
+            hits += mInningHits[side][i];
+            walks += mInningWalks[side][i];
+            balls += mInningBalls[side][i];
+            strikes += mInningStrikes[side][i];
+            batters += mInningBatters[side][i];
+        }
+        float strikePart = (float)strikes / (float)(balls + strikes);
+        float onBasePart = (float)(walks + hits) / (float)batters;
+        int manyWalks = mUnk290[side] ? 4 : 3;
+        if (walks >= manyWalks) {
+            mask = 2;
+        } else if (strikePart > 0.7f && mUnk2F8[side] > 3 && onBasePart < 0.33f) {
+            mask = 1;
+        }
+    }
+    return mask;
+}
+
+// How long the pitcher can last. Starters and relievers have lines of their own.
+int PlayState::GetStaminaMask()
+{
+    cInGameState* state = mPitcher->mScene->mUnk6F8->mRoster;
+    cInGameTeam* team = state->GetTeam(state->mState.GetFieldingSide());
+    float stamina = mPitcher->GetPitcherNormalized(PITCHATTRIB_STAMINA);
+    if (team->IsStarter(mPitcher->mInt704)) {
+        return Unk80046D30(stamina);
+    }
+    return Unk80046DCC(stamina);
+}
+
+// The inning.
+int PlayState::GetInningBit()
+{
+    return InningToBit(mInning);
+}
+
+// The recording of the home team's name.
+int PlayState::GetHomeTeamName()
+{
+    return mPitcher->mScene->mUnk6F8->mRoster->GetTeam(TEAM_HOME)->mTeamInfo.ReadInt(2, 0);
+}
+
+// The recording of the visiting team's name.
+int PlayState::GetAwayTeamName()
+{
+    return mPitcher->mScene->mUnk6F8->mRoster->GetTeam(TEAM_AWAY)->mTeamInfo.ReadInt(2, 0);
+}
+
+// Whether the batter's name was recorded.
+int PlayState::GetBatterHasNameMask()
+{
+    return HasRecordedNameToMask(HasNoRecordedName(mBatter));
+}
+
+// Whether the game is part of a franchise.
+int PlayState::GetFranchiseMask()
+{
+    int mask = 2;
+    if (cFESettings::Get()->IsFranchise()) {
+        mask = 1;
+    }
+    return mask;
+}
+
+// Whether a player's name was recorded.
+int PlayState::GetHasNameMask(cPlayer* player)
+{
+    if (player) {
+        return HasRecordedNameToMask(HasNoRecordedName(player));
+    }
+    return 0;
+}
+
+// The position that a player has in the field.
+int PlayState::GetPositionMask(cPlayer* player)
+{
+    int position = -1;
+    if (player) {
+        position = player->mInt460;
+    }
+    return PositionToMask(position);
+}
+
+// Whether a player is the pitcher, the catcher or one of the other fielders.
+int PlayState::GetPositionGroupMask(cPlayer* player)
+{
+    int position = -1;
+    if (player) {
+        position = player->mInt460;
+    }
+    return PositionGroupToMask(position);
+}
+
+// The recording of a player's name, or 0 for nobody. Unlike the batter's and the pitcher's it is not
+// moved down.
+int PlayState::GetPlayerName(cPlayer* player)
+{
+    int name = 0;
+    if (player) {
+        name = player->Get(PLAYERATTRIB_AUDIOID);
+    }
+    return name;
+}
+
+// How good a fielder a player is.
+int PlayState::GetFieldingMask(cPlayer* player)
+{
+    int mask = 0;
+    if (player) {
+        float fielding = player->GetNormalized(PLAYERATTRIB_FIELDING);
+        mask = PlayerRatingToMask(fielding);
+    }
+    return mask;
+}
+
+// What the play means for the score.
+int PlayState::GetScoreSituationMask()
+{
+    return ScoreSituationToMask(this);
+}
+
+// What kind of bunt the batter laid down.
+int PlayState::GetBuntMask()
+{
+    return BuntToMask(this);
+}
+
+// The pitcher's hand and the batter's together.
+int PlayState::GetHandsMask()
+{
+    cScene* scene = mPitcher->mScene;
+    cPlayer* batter = scene->GetCurrentBatter();
+    cPlayer* pitcher = scene->GetLineupPlayer(scene->mUnk6F8->mRoster->mState.GetFieldingSide(), POSITION_PITCHER);
+    int pitcherHand = PlayerHandToMask(pitcher);
+    int batterHand = PlayerHandToMask(batter);
+    int mask = 0;
+    if (pitcherHand == 1 && batterHand == 1) {
+        mask = 4;
+    } else if (pitcherHand == 1 && batterHand == 2) {
+        mask = 8;
+    } else if (pitcherHand == 2 && batterHand == 1) {
+        mask = 2;
+    } else if (pitcherHand == 2 && batterHand == 2) {
+        mask = 1;
+    }
+    return mask;
+}
+
+// The recording of the name of the team at bat.
+int PlayState::GetBattingTeamName()
+{
+    return mPitcher->mScene->mUnk6F8->mRoster->GetTeam(mBattingSide)->mTeamInfo.ReadInt(2, 0);
+}
+
+// How many innings are left.
+int PlayState::GetInningsLeftMask()
+{
+    return InningsLeftToMask(mInning, mPitcher->mScene->mUnk6F8->mSettings->mInningLimit);
+}
+
+// The batter's walks of the season, when they have just reached a round number.
+int PlayState::GetBatterWalkMilestoneBit()
+{
+    int walks = mBatter->Unk802540E4(BATTING_WALKS, 2);
+    int bit = 0;
+    if (walks == 175) {
+        bit = 8;
+    } else if (walks == 150) {
+        bit = 4;
+    } else if (walks == 125) {
+        bit = 2;
+    } else if (walks == 100) {
+        bit = 1;
+    }
+    return bit;
+}
+
+// The pitcher's walks of the season, when they have just reached a round number.
+int PlayState::GetPitcherWalkMilestoneBit()
+{
+    int walks = mPitcher->Unk8025405C(PITCHING_WALKS, 2);
+    int bit = 0;
+    if (walks == 100) {
+        bit = 0x40;
+    } else if (walks == 90) {
+        bit = 0x20;
+    } else if (walks == 80) {
+        bit = 0x10;
+    } else if (walks == 70) {
+        bit = 8;
+    } else if (walks == 60) {
+        bit = 4;
+    } else if (walks == 50) {
+        bit = 2;
+    } else if (walks == 40) {
+        bit = 1;
+    }
+    return bit;
+}
+
+// One bit for each two of the count at +0x0C. What it counts is unknown.
+int PlayState::Unk8001F764()
+{
+    int mask = 0;
+    if (mUnkC > 1) {
+        mask = 1 << ((mUnkC >> 1) - 1);
+    }
+    return mask;
+}
+
+// Goes by the counts at +0x360 and +0x364, how late it is and whether the pitcher's team is ahead. What
+// the counts say is unknown.
+int PlayState::Unk8001F788()
+{
+    int mask = 2;
+    cGameSetup* game = mPitcher->mScene->mUnk6F8;
+    int inningLimit = game->mSettings->mInningLimit;
+    int runs = game->mRoster->GetTeam(mPitcher->mInt708)->GetRuns();
+    int otherRuns = game->mRoster->GetTeam(mPitcher->mInt708 == 0)->GetRuns();
+    int lateInning = (int)(inningLimit * 0.66f);
+    if (mUnk364) {
+        if (mUnk360 <= 3 && mInning >= lateInning && runs >= otherRuns) {
+            mask = 1;
+        } else if (mUnk360 > 3 && runs < otherRuns) {
+            mask = 4;
+        }
+    }
+    return mask;
+}
+
+// The pitches that the pitcher has thrown too many of in a row.
+int PlayState::GetRepeatedPitchMask()
+{
+    int mask = 0;
+    if (mUnk60 >= 2) {
+        mask |= 0x1000000;
+    }
+    if (mUnk64 > 1) {
+        mask |= 0x2000000;
+    }
+    if (mUnk68 > 1) {
+        mask |= 0x4000000;
+    }
+    if (mUnk284 > 2) {
+        mask |= 0x800000;
+    }
+    return mask;
+}
+
+// Always 0. What the parameter would say is unknown.
+int PlayState::Unk8001F904()
+{
+    return 0;
+}
+
+// Always 0, as the one before.
+int PlayState::Unk8001F90C()
+{
+    return 0;
+}
+
+// Four ballparks have a mask of their own.
+int PlayState::GetBallparkMask()
+{
+    int ballpark = mPitcher->mScene->mUnk6F8->mInfo->mBallparkID;
+    int mask = 2;
+    if (ballpark == 10 || ballpark == 25 || ballpark == 39 || ballpark == 30) {
+        mask = 1;
+    }
+    return mask;
+}
+
+// How fast the batter runs.
+int PlayState::GetSpeedMask()
+{
+    return Unk80045F88(mBatter->GetNormalized(PLAYERATTRIB_SPEED));
+}
+
+// How well the batter bunts.
+int PlayState::GetBuntingMask()
+{
+    return Unk80046C64(mBatter->GetNormalized(PLAYERATTRIB_BUNTING));
+}
+
+// How often the batter has struck out in this game.
+int PlayState::GetBatterStrikeoutsMask()
+{
+    return BatterStrikeoutsToMask(mBatter->Unk80253F0C(BATTING_STRIKEOUTS, 2, STATS_THIS_GAME));
+}
+
+// The batter's strikeouts of the season, when they have just reached a round number.
+int PlayState::GetBatterStrikeoutMilestoneMask()
+{
+    return StrikeoutMilestoneToMask(mBatter->Unk802540E4(BATTING_STRIKEOUTS, 2));
+}
+
+// How often the batter has been at bat in this game.
+int PlayState::GetAtBatsMask()
+{
+    return AtBatsToMask(mBatter->Unk80253F54(BATTING_AT_BATS, 2, STATS_THIS_GAME));
+}
+
+// How many hits the batter has in this game.
+int PlayState::GetHitsMask()
+{
+    return HitsToMask(mBatter->Unk80253F54(BATTING_HITS, 2, STATS_THIS_GAME));
+}
+
+// Statistic 0 of the batter's game so far. Which one it is is unknown, as with the next six.
+int PlayState::Unk8001FA90()
+{
+    return mBatter->Unk80253F0C(0, 2, STATS_THIS_GAME);
+}
+
+// Statistic 1 of the batter's game so far.
+int PlayState::Unk8001FAC4()
+{
+    return mBatter->Unk80253F0C(1, 2, STATS_THIS_GAME);
+}
+
+// Statistic 2 of the batter's game so far.
+int PlayState::Unk8001FAF8()
+{
+    return mBatter->Unk80253F0C(2, 2, STATS_THIS_GAME);
+}
+
+// Statistic 3 of the batter's game so far.
+int PlayState::Unk8001FB2C()
+{
+    return mBatter->Unk80253F0C(3, 2, STATS_THIS_GAME);
+}
+
+// Statistic 4 of the batter's game so far.
+int PlayState::Unk8001FB60()
+{
+    return mBatter->Unk80253F0C(4, 2, STATS_THIS_GAME);
+}
+
+// Statistic 1 of the batter's game so far, out of those that do not go by the pitcher's hand.
+int PlayState::Unk8001FB94()
+{
+    return mBatter->Unk80253DB0(1, STATS_THIS_GAME);
+}
+
+// Statistic 3 of the same ones.
+int PlayState::Unk8001FBC4()
+{
+    return mBatter->Unk80253DB0(3, STATS_THIS_GAME);
+}
+
+// The batter's walks in this game, read out as a number.
+int PlayState::GetBatterWalks()
+{
+    return mBatter->Unk80253F0C(BATTING_WALKS, 2, STATS_THIS_GAME);
+}
+
+// The batter's hits in this game, read out as a number.
+int PlayState::GetBatterHits()
+{
+    return RoundToInt(mBatter->Unk80253F54(BATTING_HITS, 2, STATS_THIS_GAME));
+}
+
+// How many batters the pitcher strikes out in nine innings.
+int PlayState::GetStrikeoutsPerNine()
+{
+    return RoundToInt(mPitcher->Unk8025401C(PITCHING_STRIKEOUTS_PER_NINE));
+}
+
+// How many batters the pitcher walks in nine innings.
+int PlayState::GetWalksPerNine()
+{
+    return RoundToInt(mPitcher->Unk8025401C(PITCHING_WALKS_PER_NINE));
+}
+
+// The games that the pitcher has lost this season.
+int PlayState::GetPitcherLosses()
+{
+    return mPitcher->Unk80253FDC(PITCHING_LOSSES);
+}
+
+// The games that the pitcher has won this season.
+int PlayState::GetPitcherWins()
+{
+    return mPitcher->Unk80253FDC(PITCHING_WINS);
+}
+
+// The innings that the pitcher has thrown this season.
+int PlayState::GetPitcherInnings()
+{
+    return mPitcher->Unk80253FDC(PITCHING_INNINGS);
+}
+
+// The batters that the pitcher has struck out this season.
+int PlayState::GetPitcherSeasonStrikeouts()
+{
+    return mPitcher->Unk8025405C(PITCHING_STRIKEOUTS, 2);
+}
+
+// What the batters who face this pitcher hit, read out as a number such as 275.
+int PlayState::GetOpponentAverage()
+{
+    return RoundAverage(mPitcher->Unk802540A0(PITCHING_OPPONENT_AVERAGE, 2));
+}
+
+// What the batters who face this pitcher hit, in steps.
+int PlayState::GetOpponentAverageMask()
+{
+    return OpponentAverageToMask(mPitcher->Unk802540A0(PITCHING_OPPONENT_AVERAGE, 2));
+}
+
+// How many batters the pitcher has struck out in this game.
+int PlayState::GetPitcherStrikeoutsMask()
+{
+    return PitcherStrikeoutsToMask(mPitcher->Unk80253E7C(PITCHING_STRIKEOUTS, 2, STATS_THIS_GAME));
+}
+
+// The game keeps no awards, arm angles or years in the league. These lines are never said.
+int PlayState::GetCyYoungAwards()
+{
+    return 0;
+}
+
+// The angle of the pitcher's arm, as GetCyYoungAwards.
+int PlayState::GetArmAngle()
+{
+    return 0;
+}
+
+// The pitcher's awards for relief pitching, as GetCyYoungAwards.
+int PlayState::GetReliefAwards()
+{
+    return 0;
+}
+
+// The pitcher's years in the league, as GetCyYoungAwards.
+int PlayState::GetYearsInLeague()
+{
+    return 0;
+}

@@ -116,6 +116,7 @@ enum BattingStat {
 
 // Batting statistics kept apart for each pitching hand: whole numbers, then averages.
 enum BattingSplitStat {
+    BATTING_STRIKEOUTS = 5,
     BATTING_WALKS = 6,
     BATTING_SACRIFICE_FLIES = 8,
     BATTING_HIT_BY_PITCH = 10
@@ -136,6 +137,8 @@ enum PitchingStat {
     PITCHING_GAMES = 0,
     PITCHING_INNINGS = 1,
     PITCHING_OUTS = 2,  // outs past the last full inning
+    PITCHING_LOSSES = 3,
+    PITCHING_WINS = 4,
     PITCHING_EARNED_RUNS = 6
 };
 

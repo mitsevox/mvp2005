@@ -8,7 +8,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
-#include "common/developmentswitches.h"
+#include "common/inifile.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/fepictureloader.h"
@@ -17,6 +17,7 @@
 #include "common/frontend/festatemachine.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
+#include "unk/debugmenu.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
 
@@ -51,9 +52,9 @@ extern cRenderClientPool* lbl_8061FF44;
 extern "C" void fn_800A188C(cSeason* season);
 extern "C" void fn_800A18C0(cSeason* season);
 extern "C" int fn_800A2EB4(cSeason* season);
-extern "C" int fn_8057CF60(int row, unsigned int game);
-extern "C" void fn_804CE2AC(void*, int game);
-extern "C" int fn_805560A8(unsigned int row, int game);
+extern "C" int fn_8057CF60(int row, unsigned int level);
+extern "C" void fn_804CE2AC(int, int level);
+extern "C" int fn_805560A8(unsigned int row, int level);
 
 // The database row of a user.
 extern "C" int fn_8007DA34(cDatabaseTableManager* manager, int user);
@@ -76,7 +77,7 @@ extern "C" int fn_80580C50();
 cScene* GetSceneAt(unsigned int slot);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_801A7B5C(cSceneReplay* replay);
-extern "C" void fn_8006A004(cGameSettingsSlot* game);
+extern "C" void fn_8006A004(cGameSetup* game);
 extern "C" void fn_800E1EF8();
 
 int IsControllerControlActive(int pad, int control);
@@ -88,20 +89,11 @@ extern int lbl_8061AC54;
 extern int lbl_8061EE14;
 extern int lbl_80620414;
 extern int gReplayActive;
-extern int lbl_80620424;
-extern int lbl_80620428;
 
 // Set to 2 whenever another layout comes up.
 inline void SetUnk8061AC54(int value)
 {
     lbl_8061AC54 = value;
-}
-
-// Two numbers set when the menus come up.
-inline void SetUnk80620424(int a, int b)
-{
-    lbl_80620424 = a;
-    lbl_80620428 = b;
 }
 
 // The two sides of a game, as something to count through: the visitors and the home team.
@@ -118,25 +110,14 @@ inline eFESide& operator++(eFESide& side)
     return side;
 }
 
-// The game's front end of the other modes, and what draws it. In progress.
-class cUnk80440574 {
+// The programmers' menu of the front end. In progress.
+class cFEDebugMenu : public cMenuPages {
 public:
-    cUnk80440574(int);
+    cFEDebugMenu(int);
 
 private:
-    char mPad0000[0x4128];
+    char mPad2E0[0x3E48]; // The menu's own pages and what is on them.
 };
-
-class cUnk80335604 {
-public:
-    cUnk80335604(cUnk80440574* owner, int);
-
-private:
-    char mPad000[0x30C];
-};
-
-extern cUnk80440574* lbl_8061B9A0;
-extern cUnk80335604* lbl_8061B998;
 
 // The menus have not come up yet.
 static int sFirstMenus = 1;
@@ -273,7 +254,7 @@ void cFEManager::RecordResult()
     int subGameMode = cFESettings::Get()->mData.mUnk658;
     if (subGameMode == GAMEMODE_BATTINGMINIGAME2 || subGameMode == GAMEMODE_PITCHINGMINIGAME)
         return;
-    cGameSettingsSlot* game = lbl_806192E0->mGames[0];
+    cGameSetup* game = lbl_806192E0->mGames[0];
     cDatabaseTableManager* database = lbl_8061930C;
     int homeRuns = game->mRoster->mTeams[1].GetRuns();
     int awayRuns = game->mRoster->mTeams[0].GetRuns();
@@ -322,15 +303,15 @@ cFEState* cFEManager::GetFirstState(int gameState)
         cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
         FrontendAudio* audio = FrontendAudio::Get();
         audio->SetGroupVolume(VOLUME_GROUP_CROWD,
-                              settings->GetVolume(VOLUME_GROUP_CROWD) / 255.0f, true);
+                              settings->mVolumes.GetVolume(VOLUME_GROUP_CROWD) / 255.0f, true);
         audio->SetGroupVolume(VOLUME_GROUP_SOUNDS,
-                              settings->GetVolume(VOLUME_GROUP_SOUNDS) / 255.0f, true);
+                              settings->mVolumes.GetVolume(VOLUME_GROUP_SOUNDS) / 255.0f, true);
         audio->SetGroupVolume(VOLUME_GROUP_FRONTEND,
-                              settings->GetVolume(VOLUME_GROUP_FRONTEND) / 255.0f, true);
+                              settings->mVolumes.GetVolume(VOLUME_GROUP_FRONTEND) / 255.0f, true);
         audio->SetGroupVolume(VOLUME_GROUP_MUSIC,
-                              settings->GetVolume(VOLUME_GROUP_MUSIC) / 255.0f, true);
+                              settings->mVolumes.GetVolume(VOLUME_GROUP_MUSIC) / 255.0f, true);
         audio->SetGroupVolume(VOLUME_GROUP_COMMENTARY,
-                              settings->GetVolume(VOLUME_GROUP_COMMENTARY) / 255.0f, true);
+                              settings->mVolumes.GetVolume(VOLUME_GROUP_COMMENTARY) / 255.0f, true);
         audio->SetSongs(settings->mSongs);
         FrontendAudio::Get()->Play(0xB1);
         ReadPadBackendWord();
@@ -351,18 +332,18 @@ cFEState* cFEManager::GetFirstState(int gameState)
     case FE_GAMESTATE_INGAME:
         mInMenus = 0;
         ReadPadBackendWord();
-        switch (lbl_806192E0->mGames[0]->mSettings->mMiniGame) {
-        case MINIGAME_HRDERBY:
+        switch (lbl_806192E0->mGames[0]->mSettings->mSceneType) {
+        case kSceneTypeHomeRunShowdown:
             return cFEStateMachine::Get()->GetStateAfter(FE_GAMESTATE_INGAME, sHomeRunDerbyControl);
-        case MINIGAME_PITCHERSHOWDOWN:
+        case kSceneTypePitcherShowdown:
             return cFEStateMachine::Get()->GetStateAfter(FE_GAMESTATE_INGAME, sPitcherShowdownControl);
-        case MINIGAME_BATTERPITCHERDUEL:
+        case kSceneTypeDuel:
             return cFEStateMachine::Get()->GetStateAfter(FE_GAMESTATE_INGAME, sBatterPitcherDuelControl);
-        case MINIGAME_BATTING:
+        case kSceneTypeBattingMinigame:
             return cFEStateMachine::Get()->GetStateAfter(FE_GAMESTATE_INGAME, sBattingControl);
-        case MINIGAME_PITCHING:
+        case kSceneTypePitchingMinigame:
             return cFEStateMachine::Get()->GetStateAfter(FE_GAMESTATE_INGAME, sPitchingControl);
-        case MINIGAME_PREVIEW_STADIUM:
+        case kSceneTypePreviewStadium:
             return cFEStateMachine::Get()->GetStateAfter(FE_GAMESTATE_INGAME, sPreviewControl);
         default:
             return cFEStateMachine::Get()->GetStateAfter(gameState, sInGameControl);
@@ -378,17 +359,17 @@ bool cFEManager::AwardPoints()
 {
     int points = 0;
     cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
-    if (settings->mMiniGame == MINIGAME_HRDERBY) {
+    if (settings->mSceneType == kSceneTypeHomeRunShowdown) {
         points = fn_8057F14C(0);
         points += fn_8057F14C(1);
-    } else if (settings->mMiniGame == MINIGAME_PITCHERSHOWDOWN) {
+    } else if (settings->mSceneType == kSceneTypePitcherShowdown) {
         points = fn_8057FD34(0);
         points += fn_8057FD34(1);
-    } else if (settings->mMiniGame == MINIGAME_BATTING
+    } else if (settings->mSceneType == kSceneTypeBattingMinigame
                || (!cFESettings::Get()->IsFranchise()
                    && cFESettings::Get()->mData.mUnk658 == GAMEMODE_BATTINGMINIGAME2)) {
         points = fn_80580140();
-    } else if (settings->mMiniGame == MINIGAME_PITCHING
+    } else if (settings->mSceneType == kSceneTypePitchingMinigame
                || (!cFESettings::Get()->IsFranchise()
                    && cFESettings::Get()->mData.mUnk658 == GAMEMODE_PITCHINGMINIGAME)) {
         if (!settings->mUnk18C)
@@ -407,7 +388,7 @@ bool cFEManager::AwardPoints()
 void cFEManager::Init(int gameState)
 {
     fn_8033E884("start of cFEManager::Init");
-    if (GetDevelopmentSwitch("fe_movie_off", 0))
+    if (lbl_80621580->GetInt("fe_movie_off", 0))
         cFEMoviePlayer::Get()->mDisabled = 1;
     fn_8033E884("cFEManager::Init before purge");
     Purge();
@@ -415,8 +396,8 @@ void cFEManager::Init(int gameState)
     mIsDemo = 0;
     if (gameState == FE_GAMESTATE_INGAME) {
         mDemo.Start();
-        mIsDemo = GetSceneAt(0)->mUnk6F8->mGameOptions->mIsDemo == 1;
-        sButtonsInDemo = GetDevelopmentSwitch("allow_demo_pause", 0);
+        mIsDemo = GetSceneAt(0)->mUnk6F8->mSettings->mIsDemo == 1;
+        sButtonsInDemo = lbl_80621580->GetInt("allow_demo_pause", 0);
     } else {
         fn_800907A4(lbl_8061977C, 0, 1);
         if (gameState == FE_GAMESTATE_FRONTEND) {
@@ -435,9 +416,9 @@ void cFEManager::Init(int gameState)
             }
         }
         if (gameState == FE_GAMESTATE_FRONTEND_START || gameState == FE_GAMESTATE_FRONTEND) {
-            lbl_8061FEDC->DrawLoadingProgress(0.15f, 4);
+            lbl_8061FEDC->DrawLoadingProgress(4, 0.15f);
             fn_800A188C(cSeason::Get());
-            lbl_8061FEDC->DrawLoadingProgress(0.25f, 4);
+            lbl_8061FEDC->DrawLoadingProgress(4, 0.25f);
         }
     }
     ClearControllerSamples();
@@ -449,12 +430,12 @@ void cFEManager::Init(int gameState)
     case FE_GAMESTATE_FRONTEND_START:
     case FE_GAMESTATE_FRONTEND:
         FrontendAudio::Get()->EnterFrontend();
-        lbl_8061FEDC->DrawLoadingProgress(0.4f, 4);
+        lbl_8061FEDC->DrawLoadingProgress(4, 0.4f);
         fn_800C355C(cFEPictureLoader::Get(), 1);
-        lbl_8061FEDC->DrawLoadingProgress(0.55f, 4);
-        lbl_8061B9A0 = new ((cMemHeap*)0) cUnk80440574(0);
-        lbl_8061B998 = new ((cMemHeap*)0) cUnk80335604(lbl_8061B9A0, 0);
-        SetUnk80620424(29, 30);
+        lbl_8061FEDC->DrawLoadingProgress(4, 0.55f);
+        lbl_8061B9A0 = new ((cMemHeap*)0) cFEDebugMenu(0);
+        lbl_8061B998 = new ((cMemHeap*)0) cDebugMenuDisplay(lbl_8061B9A0, 0);
+        SetDebugMenuControls(29, 30);
         break;
     case FE_GAMESTATE_INGAME: {
         FrontendAudio::Get()->Play(0xB4);
@@ -465,13 +446,13 @@ void cFEManager::Init(int gameState)
         if (!settings->mIsDemo) {
             FrontendAudio* audio = FrontendAudio::Get();
             for (int group = 0; group < NUM_VOLUME_GROUPS; ++group)
-                audio->SetGroupVolume(group, settings->GetVolume(group) / 255.0f, true);
+                audio->SetGroupVolume(group, settings->mVolumes.GetVolume(group) / 255.0f, true);
         }
         break;
     }
     }
     cFEState* state = GetFirstState(gameState);
-    lbl_8061FEDC->DrawLoadingProgress(0.6f, 4);
+    lbl_8061FEDC->DrawLoadingProgress(4, 0.6f);
     if (!sFirstMenus || gameState != FE_GAMESTATE_FRONTEND_START) {
         fn_8033E884("cFEManager::Init() before mScreenFactory.Init");
         mScreenFactory.Init(gameState);
@@ -490,7 +471,7 @@ void cFEManager::Init(int gameState)
     cScene* scene = gFirstGameLoop->GetScene(0);
     if (scene
         && (scene->GetMode() == 5 || scene->GetMode() == 6
-            || (scene->GetMode() == 4 && !scene->mUnk6F8->mGameOptions->mIsDemo))) {
+            || (scene->GetMode() == 4 && !scene->mUnk6F8->mSettings->mIsDemo))) {
         cFEScreen* screen = FindScreen("TEAMSMATCHUP");
         cFEScreenName control;
         control = "ADVANCE";
@@ -734,32 +715,32 @@ void cFEManager::PrepareGame()
     if (lbl_8061EE14)
         lbl_8061EE14 = 0;
     fn_802CA3E4(lbl_8061E978->GetSkeletonCache());
-    cGameSettingsSlot* game = lbl_806192E0->mGames[0];
+    cGameSetup* game = lbl_806192E0->mGames[0];
     cGameSettings* settings = game->mSettings;
     bool quickGame = cFESettings::Get()->IsPlayNow() || cFESettings::Get()->IsExhibition();
-    int day = game->mBallpark->mGame;
+    int level = game->mInfo->mLevel;
     if (cFESettings::Get()->IsFranchise() && mSubGameMode != GAMEMODE_PREVIEW_STADIUM) {
         unsigned int row = lbl_8061930C->GetLabelRowWord(0);
-        int payload = fn_8057CF60(row, day);
+        int payload = fn_8057CF60(row, level);
         if (fn_800A2EB4(cSeason::Get())) {
-            fn_804CE2AC(game->mBallpark->mUnk88, day);
+            fn_804CE2AC(game->mInfo->mUnk88, level);
             cFESettings::Get()->SetUnk698(4, payload);
         } else {
-            cFEUnk688 none;
-            none.mUnk0 = -1;
-            none.mUnk4 = 0;
-            none.mUnk8 = 0;
-            none.mUnkC = 0;
-            cFESettings::Get()->SetUnk688(none);
-            cFESettings::Get()->SetUnk698(fn_805560A8(row, day), payload);
+            cFESeries none;
+            none.mRound = -1;
+            none.mWins[0] = 0;
+            none.mWins[1] = 0;
+            none.mLength = 0;
+            cFESettings::Get()->SetSeries(none);
+            cFESettings::Get()->SetUnk698(fn_805560A8(row, level), payload);
         }
     } else {
-        cFEUnk688 none;
-        none.mUnk0 = -1;
-        none.mUnk4 = 0;
-        none.mUnk8 = 0;
-        none.mUnkC = 0;
-        cFESettings::Get()->SetUnk688(none);
+        cFESeries none;
+        none.mRound = -1;
+        none.mWins[0] = 0;
+        none.mWins[1] = 0;
+        none.mLength = 0;
+        cFESettings::Get()->SetSeries(none);
         cFESettings::Get()->SetUnk698(0, 0);
     }
     if (cFESettings::Get()->IsTournament() == true)
@@ -770,9 +751,9 @@ void cFEManager::PrepareGame()
         fn_80086DFC(settings, fn_8007FDF8(lbl_8061930C));
     if (mSubGameModeSet)
         SetMiniGame(mSubGameMode);
-    if (game->mBallpark->mStadium == 0x22 || game->mBallpark->mStadium == 0x55)
+    if (game->mInfo->mStadium == 0x22 || game->mInfo->mStadium == 0x55)
         fn_800E1EF8();
-    if (fn_8011AA4C() != MINIGAME_PREVIEW_STADIUM) {
+    if (fn_8011AA4C() != kSceneTypePreviewStadium) {
         game->mRoster->mTeams[0].LoadStandings();
         game->mRoster->mTeams[1].LoadStandings();
     }
@@ -801,7 +782,7 @@ void cFEManager::SetMiniGame(int gameMode)
 {
     cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
     int miniGame = fn_80086DD8(settings, gameMode);
-    settings->mMiniGame = miniGame;
-    lbl_806192E0->mGames[0]->mSettings->mMiniGame = miniGame;
-    lbl_806192E0->mGames[1]->mSettings->mMiniGame = miniGame;
+    settings->mSceneType = miniGame;
+    lbl_806192E0->mGames[0]->mSettings->mSceneType = miniGame;
+    lbl_806192E0->mGames[1]->mSettings->mSceneType = miniGame;
 }

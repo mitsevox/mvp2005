@@ -6,10 +6,11 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
-#include "common/developmentswitches.h"
+#include "common/inifile.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
 #include "realcore/realfile/syncfile.h"
+#include "unk/debugtext.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -82,7 +83,7 @@ cFEDemo::cFEDemo()
     mIdleStart = -1;
     mDisabled = 0;
     mGameStart = -1;
-    mChoice = GetDevelopmentSwitch("demo_random_selection_method", DEMO_CHOICE_USER);
+    mChoice = lbl_80621580->GetInt("demo_random_selection_method", DEMO_CHOICE_USER);
 }
 
 // The next game is not a demonstration unless Update makes it one.
@@ -150,8 +151,8 @@ bool cFEDemo::Update()
     int endHours = endMinutes / 60;
     endMinutes %= 60;
     if (lbl_8061B88C)
-        Unk80303BC4("dmo tm: %d:%02d:%02d / %d:%02d", sTimeX, sTimeY, hours, minutes, seconds,
-                    endHours, endMinutes);
+        PrintDebugText(sTimeX, sTimeY, "dmo tm: %d:%02d:%02d / %d:%02d", hours, minutes, seconds,
+                       endHours, endMinutes);
     if (mIdleStart == -1 && mGameStart == -1)
         return false;
     if (IsIdle()) {
@@ -457,15 +458,15 @@ void cFEDemo::SetUpGame(cScene* scene)
     bool loadBases = false;
     bool loadHomeBullpen = false;
     bool loadAwayBullpen = false;
-    if (IsDevelopmentSwitchOn("demo_home_is_human_controlled"))
+    if (lbl_80621580->IsOn("demo_home_is_human_controlled"))
         homeIsHuman = true;
-    if (IsDevelopmentSwitchOn("demo_away_is_human_controlled"))
+    if (lbl_80621580->IsOn("demo_away_is_human_controlled"))
         awayIsHuman = true;
-    if (IsDevelopmentSwitchOn("demo_load_bases"))
+    if (lbl_80621580->IsOn("demo_load_bases"))
         loadBases = true;
-    if (IsDevelopmentSwitchOn("demo_load_home_bullpen"))
+    if (lbl_80621580->IsOn("demo_load_home_bullpen"))
         loadHomeBullpen = true;
-    if (IsDevelopmentSwitchOn("demo_load_away_bullpen"))
+    if (lbl_80621580->IsOn("demo_load_away_bullpen"))
         loadAwayBullpen = true;
     fn_801A23B8(scene, 0);
     if (loadBases) {
