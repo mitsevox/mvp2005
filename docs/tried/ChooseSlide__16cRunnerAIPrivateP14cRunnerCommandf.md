@@ -3,7 +3,8 @@
 Picks how a runner comes into the base. One pair of instructions differs: the target loads the base held
 (+0x30 of the movement part) and then the base bound for (+0x38), and the compiled code the other way round.
 
-The percentages are from trial.py, except the first row's objdiff figure.
+The percentages are from trial.py with the names of the data left out, except the first row's objdiff
+figure.
 
 | C++ form | GV4E69-rev0 |
 | --- | --- |

@@ -44,18 +44,33 @@ enum eRunPhase {
     RUNPHASE_COUNT = 10
 };
 
-// How the runners read the ball in play.
+// How the runners read the ball in play, numbered by the ball read name table.
 enum eBallRead {
-    BALLREAD_NONE = 0,        // not read yet
-    BALLREAD_ALLHOME = 1,     // everyone runs home
-    BALLREAD_TWOOUT = 2,      // two out, so they run on anything
-    BALLREAD_GOBACK = 3,      // back to the base
-    BALLREAD_NOTINPLAY = 4,   // the same, found while reading the flight
-    BALLREAD_FALLS = 5,       // no one will catch it
-    BALLREAD_MAYFALL = 6,     // it will likely fall
-    BALLREAD_MAYBECAUGHT = 7, // it will likely be caught
-    BALLREAD_CONTACT = 8,     // just hit, and the fielders have not settled yet
-    BALLREAD_CAUGHT = 9       // it will be caught
+    BALLREAD_UNCLASSIFIED = 0, // not read yet
+    BALLREAD_OBVIOUSHR = 1,    // a home run: everyone runs home
+    BALLREAD_TWOOUT = 2,       // two out, so they run on anything
+    BALLREAD_OBVIOUSFOUL = 3,  // foul: back to the base
+    BALLREAD_FORCETAGUP = 4,   // back to the base, found while reading the flight
+    BALLREAD_OBVIOUSMISS = 5,  // no one will catch it
+    BALLREAD_MISS = 6,         // a fielder comes up short
+    BALLREAD_NEARMISS = 7,     // a fielder comes up only just short
+    BALLREAD_NOSOLUTION = 8,   // just hit, and the fielders have not settled who goes after it
+    BALLREAD_CAUGHT = 9        // it will be caught
+};
+
+// Why a runner had better not try for the next base, numbered by the play ahead name table. No code
+// sets the third and the last.
+enum ePlayAhead {
+    PLAYAHEAD_UNCLASSIFIED = 0,    // no play ahead of them
+    PLAYAHEAD_HELD_CLOSE = 1,      // a fielder has the ball in the infield or by the base
+    PLAYAHEAD_PLAY_BASE = 2,
+    PLAYAHEAD_CLOSE_PLAY = 3,      // a fielder has it at the base, and it would be close
+    PLAYAHEAD_THROW_2_PITCHER = 4, // it is on its way to the pitcher
+    PLAYAHEAD_TIME_REMAINING = 5,  // a throw to a fielder near the mound is about to get there
+    PLAYAHEAD_TO_INFIELDER = 6,    // one infielder throws it to another close by
+    PLAYAHEAD_NEAR_FIELDER = 7,    // it rolls slowly near a fielder
+    PLAYAHEAD_THROW_2_BASE = 8,    // it is thrown to the base they round, or to the one after
+    PLAYAHEAD_TIME_2_BASE = 9
 };
 
 // The following base, capped at home (3).
@@ -441,7 +456,7 @@ public:
     cRunAttrib mRunAttrib;         // 0x468
     int mBallRead;                // 0x4BC how the runners read the ball in play: an eBallRead
     float mDecideTime;            // 0x4C0 the scene time at which they decide on an unsure read
-    int mUnk4C4[4];               // 0x4C4 why the runner (slot - 9) holds back, or 0
+    int mPlayAhead[4];            // 0x4C4 why the runner (slot - 9) holds back: an ePlayAhead
     cRunnerColorRecord mUnk4D4[4]; // 0x4D4 one record per runner
 
     cRunnerAIPrivate(cRunnerAI* owner, cAIManager* manager, cTPScene* scene);
@@ -463,10 +478,11 @@ public:
     void RestoreRunnersFromRoster();
     void ResetRunnerOnBase(cPlayer* runner, bool slot);
     void RollStealDelays();
-    void SetUnk4C4(cPlayer* runner, int value);
-    void ClearUnk4C4();
+    void SetPlayAhead(cPlayer* runner, int value);
+    void ClearPlayAhead();
     cPlayer* GetSelectedRunner();
     void Update();
+    void UpdateRunnerPlayFlag(int settled);
     void UpdateLeads(cRunnerCommands* commands, int phase);
     void UpdateLiveBall(cRunnerCommands* commands);
     void UpdateFoulBall(cRunnerCommands* commands);
@@ -481,7 +497,7 @@ public:
     void StartPlay();
     void RemoveRunner(cPlayer* runner);
     void Unk8025E55C(cPlayer* runner);
-    int GetUnk4C4(cPlayer* runner);
+    int GetPlayAhead(cPlayer* runner);
     void Reset();
     void Restart();
     void Unk80265858();
@@ -492,7 +508,7 @@ public:
     void ClearPlay();
     void FinishLead(cPlayer* runner);
     void PruneRunnerList();
-    bool HasRunnerPlayValue(cPlayer* runner);
+    bool IsPlayAhead(cPlayer* runner);
     void NotePlayAhead(cPlayer* runner);
     void ChooseGroundBallBase(cPlayer* runner, cRunnerCommand* command);
     int ReadFlyBall(cPlayer* runner, cRunnerCommand* command, float* decideAt);
@@ -500,7 +516,8 @@ public:
     void LeadOnFlyBall(cRunnerCommand* command, int base, float spare);
     void RunOnFlyBall(cPlayer* runner, cRunnerCommand* command, bool caught);
     void RunBatterOnFlyBall(cPlayer* batter, cRunnerCommand* command);
-    void ReadBallInPlay(cPlayer* runner, cRunnerCommand* command);
+    void RunFlyBall(cPlayer* runner, cRunnerCommand* command);
+    void RunOnTwoOutFlyBall(cPlayer* runner, cRunnerCommand* command);
     void RereadFlyBall(cPlayer* runner, cRunnerCommand* command);
     void RunOnBallInAir(cPlayer* runner, cRunnerCommand* command);
     void AfterRunnerEventUpdate(cRunnerCommands* commands);
