@@ -50,21 +50,19 @@ void cFEPauseMenu::OnEnter() {
         canReplay = false;
     if (!scene->GetLayerPlayback(1)->Unk8016AEEC())
         canReplay = false;
-    mMenu->SetCellEnabled(0, 0, canReplay);
-    bool canQuickReplay = false;
-    if (canReplay && scene->mReplay->CanReplay())
-        canQuickReplay = true;
-    mMenu->SetCellEnabled(1, 0, canQuickReplay);
-    mMenu->SetCellEnabled(2, 0, scene->mUnk700->IsBetweenPlays());
-    mMenu->SetCellEnabled(3, 0, scene->mUnk700->IsBetweenPlays());
+    mMenu->SetCellEnabled(CHOICE_REPLAY, 0, canReplay);
+    bool canQuickReplay = canReplay && scene->mReplay->CanReplay();
+    mMenu->SetCellEnabled(CHOICE_QUICK_REPLAY, 0, canQuickReplay);
+    mMenu->SetCellEnabled(CHOICE_MANAGER, 0, scene->mUnk700->IsBetweenPlays());
+    mMenu->SetCellEnabled(CHOICE_UNK3, 0, scene->mUnk700->IsBetweenPlays());
     mCanRestart = !cFESettings::Get()->IsFranchise();
-    mMenu->SetCellEnabled(5, 0, true);
+    mMenu->SetCellEnabled(CHOICE_CONTROLLERS, 0, true);
     cFEElement* chat = mMenu->Find("CHAT", true);
     if (chat) {
         chat->SetVisible(false);
         chat->SetEnabled(false);
     }
-    mMenu->SetCellEnabled(6, 0, mCanRestart);
+    mMenu->SetCellEnabled(CHOICE_RESTART, 0, mCanRestart);
     FindController();
     SetOwnId(cFESettings::Get()->mData.mController);
     ShowBallpark(Get("DETAILS", true)->AsGroup());
@@ -76,9 +74,9 @@ void cFEPauseMenu::OnEnter() {
     int away = scene->mBackend->mSettings->mControllerSlots[TEAM_AWAY];
     int home = scene->mBackend->mSettings->mControllerSlots[TEAM_HOME];
     if (away == -1 && home == -1)
-        mMenu->SetCellEnabled(2, 0, false);
+        mMenu->SetCellEnabled(CHOICE_MANAGER, 0, false);
     else if (scene->IsManagedByCPU(scene->GetSideForController(GetId())))
-        mMenu->SetCellEnabled(2, 0, false);
+        mMenu->SetCellEnabled(CHOICE_MANAGER, 0, false);
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     mNavBar->Attach(this);
     mNavBar->AddAt(0, 4, 14536, 0);
@@ -93,7 +91,7 @@ void cFEPauseMenu::OnEnter() {
             if (GetSceneAt(0)->mUnk700->GetLineupProblem(side, 0))
                 canQuit = false;
         }
-        mMenu->SetCellEnabled(7, 0, canQuit);
+        mMenu->SetCellEnabled(CHOICE_QUIT, 0, canQuit);
     }
     scene->SetManagerMenuOpen(0);
 }
@@ -128,11 +126,11 @@ int cFEPauseMenu::GetPausedSide() {
 void cFEPauseMenu::AskToQuit() {
     if (mIsFranchise == true) {
         if (CanQuit() == true)
-            Ask(14817, QUESTION_YES_NO);
+            Ask(14817, BOX_QUESTION);
         else
-            Ask(14818, QUESTION_NO);
+            Ask(14818, BOX_CANNOT_QUIT);
     } else {
-        Ask(14806, QUESTION_YES_NO);
+        Ask(14806, BOX_QUESTION);
     }
 }
 
@@ -150,14 +148,14 @@ bool cFEPauseMenu::CanQuit() {
 // Asks a question, or tells the user something.
 void cFEPauseMenu::Ask(int text, int kind) {
     switch (kind) {
-    case QUESTION_YES_NO:
+    case BOX_QUESTION:
         mPopup->Set(this, OnAnswer, IgnoreBack, text, 2, -1, 1, 9951, 9950, 0, 0, 0, 0);
         break;
-    case QUESTION_YES:
-        mPopup->Set(this, OnYes, IgnoreBack, text, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
+    case BOX_MESSAGE:
+        mPopup->Set(this, OnMessageRead, IgnoreBack, text, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
         break;
-    case QUESTION_NO:
-        mPopup->Set(this, OnNo, IgnoreBack, text, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
+    case BOX_CANNOT_QUIT:
+        mPopup->Set(this, OnCannotQuitRead, IgnoreBack, text, 1, -1, 1, 9950, 0, 0, 0, 0, 0);
         break;
     }
     mPopup->SetPad(cFEPopup::PAD_OWNER);
@@ -178,10 +176,10 @@ void cFEPauseMenu::OnAnswer(int answer, cFEMenuScreen* owner) {
 }
 
 // Empty in the game.
-void cFEPauseMenu::OnYes(int answer, cFEMenuScreen* owner) {}
+void cFEPauseMenu::OnMessageRead(int answer, cFEMenuScreen* owner) {}
 
 // Empty in the game.
-void cFEPauseMenu::OnNo(int answer, cFEMenuScreen* owner) {}
+void cFEPauseMenu::OnCannotQuitRead(int answer, cFEMenuScreen* owner) {}
 
 // Empty in the game.
 void cFEPauseMenu::OnDeclined() {}
@@ -199,9 +197,9 @@ bool cFEPauseMenu::Leave() {
         }
         return true;
     case CHOICE_REPLAY:
-    case 3:
-    case 4:
-    case 5: {
+    case CHOICE_UNK3:
+    case CHOICE_UNK4:
+    case CHOICE_CONTROLLERS: {
         cFEScreenName name;
         name = GetRowName();
         cFEManager::Get()->GoToScreen(name.mText, this);
@@ -257,7 +255,7 @@ void cFEPauseMenu::OnNavBar(int command, int pad) {
                 break;
             case CHOICE_RESTART:
                 if (mCanRestart)
-                    Ask(1300, QUESTION_YES_NO);
+                    Ask(1300, BOX_QUESTION);
                 break;
             default:
                 Leave();

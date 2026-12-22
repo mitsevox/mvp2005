@@ -74,7 +74,7 @@ void cFEIngameEndOfGame::OnEnter() {
     ClearId();
     Get("GAMEPAUSED", true)->AsGroup()->SetVisible(false);
     bool canRematch = !cFESettings::Get()->IsFranchise();
-    mMenu->SetRowEnabled(1, canRematch);
+    mMenu->SetRowEnabled(CHOICE_REMATCH, canRematch);
     cTPScene* scene = GetSceneAt(0);
     cBackend* backend = scene->mBackend;
     cFEGridGroup* scoreboard = Get("SCOREBOARD", true)->AsGridGroup();
@@ -196,7 +196,7 @@ void cFEIngameEndOfGame::Ask(int textId, int pad) {
     SetEnabled(false);
     mNavBar->SetEnabled(false);
     mPopup->Set(this, OnAnswer, MayLeaveBox, textId, 2, -1, 1, 9951, 9950, 0, 0, 0, 0);
-    mPopup->SetPad(-99);
+    mPopup->SetPad(cFEPopup::PAD_OWNER);
     mPopup->SetOwnId(pad);
     mPopup->Open();
 }

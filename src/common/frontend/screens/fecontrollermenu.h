@@ -29,8 +29,8 @@ public:
     virtual void SetClosedSide(int side);
     // Fills the screen: the clubs, or the two players of a minigame.
     virtual void Show();
-    // Leaves no way straight back to the game.
-    void HideGameButton();
+    // Leaves no way out that keeps the old sides.
+    void HideBackButton();
 
 protected:
     // The player wants to go back to the pause menu, or to the game: asks first, because what was
@@ -44,7 +44,7 @@ protected:
     void ShowButtons(int canAccept);
 
     int mNeedsPlayer; // at least one controller has to play
-    int mHidesGameButton;
+    int mHidesBackButton;
     cFEPopup* mPopup;
     int mClosedSide; // 2 when both are open
     cFENavBar* mNavBar;

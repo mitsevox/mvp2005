@@ -84,8 +84,9 @@ void cFEIngameCtrlrMenu::OnEnter() {
     }
 }
 
-// The three buttons of the bar: back to the pause menu as it was, on with the game, or back to the
-// menu with the new sides. Only a controller with a side can do the last.
+// The three buttons of the bar: back with the old sides, on with the game, or back to the pause menu
+// with the new sides. Only a controller with a side can do the last. When the screen came up because
+// a controller was pulled out, the first goes back to the game.
 void cFEIngameCtrlrMenu::OnNavBar(int command, int pad) {
     cBackend* game;
     int away;
@@ -95,7 +96,7 @@ void cFEIngameCtrlrMenu::OnNavBar(int command, int pad) {
         cFEScreenName name;
         SetController(TEAM_HOME, mOldHome);
         SetController(TEAM_AWAY, mOldAway);
-        if (cFESettings::Get()->GetStamp() == 33) {
+        if (cFESettings::Get()->GetStamp() == FE_STAMP_INACTIVECONTROLLER) {
             gFirstGameLoop->mPaused = false;
             EnableControllerRumble();
             cReturnFromPauseMenuEvent event;
@@ -210,16 +211,17 @@ void cFEIngameCtrlrMenu::EndRankedGame() {
         lbl_806192E0->mGames[0]->mConditions->mShortGame = 1;
 }
 
-// Gives the pause menu to the controller that asked, or to one that played before.
+// Gives the pause menu to the controller that asked, or to one that played before. When a
+// controller was pulled out, there was no pause menu yet.
 void cFEIngameCtrlrMenu::GoToMenu() {
-    bool fromGame = cFESettings::Get()->GetStamp() == 33;
+    bool unplugged = cFESettings::Get()->GetStamp() == FE_STAMP_INACTIVECONTROLLER;
     if (!CheckControllerAvailable(mPad, 0))
         mPad = mOldHome == -1 ? mOldAway : mOldHome;
     cFESettings::Get()->mData.mController = mPad;
     cFEScreenName name;
     name = "PAUSEMENU";
     cFEManager::Get()->GoToScreen(name.mText, this);
-    if (fromGame) {
+    if (unplugged) {
         cReturnFromPauseMenuEvent event;
         fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
     }

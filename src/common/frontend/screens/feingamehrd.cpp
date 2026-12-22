@@ -50,11 +50,11 @@ void cFEIngameHrd::ShowMatchup(cTPScene* scene, cFEGroup* group) {
         scene->mBackend->mGame.GetState()->GetTeam(scene->mBackend->GetBattingSide());
     cPlayer* batter = scene->GetCurrentBatter();
     group->Get("TEAMLOGO", true)->AsShapeList()->SelectTeam(team->mRecord.mKey, false);
-    sprintf(text, "%04d", batter->cPlayerRatings::Get(7));
+    sprintf(text, "%04d", batter->Get(PLAYERATTRIB_PHOTO));
     group->Get("SH1", true)->AsShape()->SetTexture(text, true);
     cFEGroup* player = group->Get("PLAYER", true)->AsGroup();
     ShowPlayerName(batter, player, "NAME", false);
-    int position = batter->cPlayerRatings::Get(5);
+    int position = batter->Get(PLAYERATTRIB_PRIMARY_POSITION);
     player->Get("POSITION", true)->AsText()->SetText(fn_800E5F38(position));
     ShowJerseyNumber(batter, player, "NUMBER");
     cFEGroup* stats = group->Get("STATS2", true)->AsGroup();
@@ -69,7 +69,7 @@ void cFEIngameHrd::ShowBatter(cTPScene* scene, cFEGroup* group) {
     cPlayer* batter = scene->GetCurrentBatter();
     cFEGroup* player = group->Get("PLAYER", true)->AsGroup();
     ShowPlayerName(batter, player, "NAME", true);
-    int position = batter->cPlayerRatings::Get(5);
+    int position = batter->Get(PLAYERATTRIB_PRIMARY_POSITION);
     player->Get("POSITION", true)->AsText()->SetText(fn_800E5F38(position));
     ShowJerseyNumber(batter, player, "NUMBER");
 }

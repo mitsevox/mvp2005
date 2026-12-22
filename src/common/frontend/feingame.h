@@ -60,7 +60,7 @@ inline int GetTeamErrors(cInGameTeam* team) {
 
 // The runs, hits and errors of both teams.
 void ShowLineScore(cFEGridGroup* grid);
-// The logo of the home team, and the wind.
+// The logo of the team the menu was opened for, and the wind.
 void ShowBallpark(cFEGroup* group);
 // Who is on base, on a picture of the diamond.
 void ShowRunners(cFEGroup* group);

@@ -19,8 +19,8 @@ public:
     virtual void Update();
     virtual bool OnButton4(int pad);
 
-    // The round is over: shows its message, plays its sound and stops the scenes.
-    virtual void OnRoundOver();
+    // The game is over: shows its message, plays its sound and stops the scenes.
+    virtual void OnGameOver();
     // Whether the game can be paused now.
     virtual bool CanPause();
     // The message has been there long enough.

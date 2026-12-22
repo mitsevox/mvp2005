@@ -20,7 +20,7 @@ extern "C" void fn_800C3DCC(cFEPictureLoader* loader, cFEShape* shape, cPlayer* 
 cFEControllerMenu::cFEControllerMenu(const char* name, bool visible, bool enabled, int x, int y,
                                      int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer), mNeedsPlayer(0),
-      mHidesGameButton(0), mPopup(0), mClosedSide(2), mNavBar(0) {}
+      mHidesBackButton(0), mPopup(0), mClosedSide(2), mNavBar(0) {}
 
 // Takes the bar at the bottom, and stops the scene that may still be on.
 void cFEControllerMenu::OnEnter() {
@@ -118,9 +118,9 @@ void cFEControllerMenu::OnExit() {
     }
 }
 
-// Hides the button that goes back to the game.
-void cFEControllerMenu::HideGameButton() {
-    mHidesGameButton = 1;
+// Hides the button that leaves with the old sides.
+void cFEControllerMenu::HideBackButton() {
+    mHidesBackButton = 1;
 }
 
 // Every side but the closed one.
@@ -140,7 +140,7 @@ void cFEControllerMenu::ShowButtons(int canAccept) {
         mNavBar->Add(0, 6666, 2);
     else
         mNavBar->Remove(0);
-    if (!mHidesGameButton)
+    if (!mHidesBackButton)
         mNavBar->Add(1, 9951, 0);
     else
         mNavBar->Remove(1);

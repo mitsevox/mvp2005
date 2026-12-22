@@ -22,14 +22,13 @@ public:
     virtual bool OnRight(int pad);
     virtual bool OnLeft(int pad);
 
-private:
-    void Show();
-    void SetClosedSide(int side);
+    virtual void SetClosedSide(int side);
+    virtual void Show();
+    // The base class calls these two when the player has agreed.
     void EndRankedGame();
     void GoToMenu();
 
-    friend class cFEControllerMenu;
-
+private:
     // The side a controller has, -1 for none.
     static int GetSide(int pad) {
         int side = -1;

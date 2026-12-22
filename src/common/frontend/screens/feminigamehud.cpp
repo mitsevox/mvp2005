@@ -73,19 +73,19 @@ bool cFEMiniGameHud::OnButton4(int pad) {
     if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1) {
         cFEScreenName name;
         name = "FORCEQUIT";
-        cFEManager::Get()->GoToScreen(name, 0);
+        cFEManager::Get()->GoToScreen(name.mText, 0);
     } else if (CanPause() && mMessageEnd == 0) {
         bool plays = IsPlaying(pad);
         cFESettings::Get()->mData.mController = pad;
         if (plays) {
             cFEScreenName name;
             name = "PAUSE";
-            cFEManager::Get()->GoToScreen(name, 0);
+            cFEManager::Get()->GoToScreen(name.mText, 0);
         } else {
             cFESettings::Get()->mData.mController = pad;
             cFEScreenName name;
             name = "EVENT_GOTOCTRL";
-            cFEManager::Get()->GoToScreen(name, 0);
+            cFEManager::Get()->GoToScreen(name.mText, 0);
         }
     }
     return true;
@@ -116,12 +116,12 @@ bool cFEMiniGameHud::IsPlaying(int pad) {
     return plays;
 }
 
-// Pauses the game when it is asked to from elsewhere.
+// Pauses the game when its window loses the focus.
 void cFEMiniGameHud::OnEvent(int event) {
-    if (event == 160) {
+    if (event == FE_EVENT_WINDOWFOCUSLOST) {
         cFEScreenName name;
         name = "PAUSE";
-        cFEManager::Get()->GoToScreen(name, this);
+        cFEManager::Get()->GoToScreen(name.mText, this);
     }
 }
 
@@ -135,8 +135,8 @@ void cFEMiniGameHud::OnRoundPassed() {
     fn_801389A4(cFEManager::Get()->GetScreen("UNPLUGGEDCTRL"), false);
 }
 
-// The sound depends on which sounds are loaded.
-void cFEMiniGameHud::OnRoundOver() {
+// The game ends here. The sound depends on which sounds are loaded.
+void cFEMiniGameHud::OnGameOver() {
     FindAnim("GAMEOVER")->Start();
     if (AudioSystem::Get()->IsModeReady(1))
         SoundBankManager::Get()->Play(37, 0, 0, 0, 0);
@@ -153,7 +153,7 @@ void cFEMiniGameHud::ShowRoundSummary() {
     OnLeave();
     cFEScreenName name;
     name = "ROUNDSUMMARY";
-    cFEManager::Get()->GoToScreen(name, 0);
+    cFEManager::Get()->GoToScreen(name.mText, 0);
 }
 
 // Hands over to the summary of the game.
@@ -161,5 +161,5 @@ void cFEMiniGameHud::ShowGameSummary() {
     OnLeave();
     cFEScreenName name;
     name = "GAMEOVER";
-    cFEManager::Get()->GoToScreen(name, 0);
+    cFEManager::Get()->GoToScreen(name.mText, 0);
 }

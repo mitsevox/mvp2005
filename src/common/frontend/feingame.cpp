@@ -112,7 +112,7 @@ void ShowNumber(int number, cFEGroup* group, const char* name) {
     group->Get(name, true)->AsText()->SetText(text);
 }
 
-// The name, or only the last name.
+// The first and last name, or the last name behind the first letter of the first.
 void ShowPlayerName(cPlayer* player, cFEGroup* group, const char* name, bool shortName) {
     unsigned short text[100];
     fn_800DE274(text, player, shortName ? 1 : 0);
@@ -763,8 +763,5 @@ bool CanDoubleSwitch(cTPScene* scene, int side) {
         return false;
     if (!HasHittersLeft(scene, side))
         return false;
-    bool can = false;
-    if (CountPitchersLeft(scene, side) > 0 && scene->mBackend->CanChangePitcher(side))
-        can = true;
-    return can;
+    return CountPitchersLeft(scene, side) > 0 && scene->mBackend->CanChangePitcher(side);
 }

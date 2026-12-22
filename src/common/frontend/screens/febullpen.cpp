@@ -99,7 +99,7 @@ void cFEBullpen::ShowPitcher(int place, cPlayer* player) {
     fn_800DE274(name, player, 1);
     pitcher->mName->SetText(name);
     char number[16];
-    sprintf(number, "%d", player->cPlayerRatings::Get(4));
+    sprintf(number, "%d", player->Get(PLAYERATTRIB_JERSEYNUM));
     pitcher->mNumber->SetText(number);
     float warmth = player->GetWarmth();
     if (warmth < 1.0f) {

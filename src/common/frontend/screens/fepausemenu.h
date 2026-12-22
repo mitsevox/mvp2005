@@ -31,8 +31,8 @@ private:
     static bool CanQuit();
     void Ask(int text, int kind);
     static void OnAnswer(int answer, cFEMenuScreen* owner);
-    static void OnYes(int answer, cFEMenuScreen* owner);
-    static void OnNo(int answer, cFEMenuScreen* owner);
+    static void OnMessageRead(int answer, cFEMenuScreen* owner);
+    static void OnCannotQuitRead(int answer, cFEMenuScreen* owner);
     void OnDeclined();
     bool Leave();
     bool IsPadAllowed(int pad);
@@ -41,6 +41,9 @@ private:
         CHOICE_REPLAY = 0,
         CHOICE_QUICK_REPLAY = 1,
         CHOICE_MANAGER = 2,
+        CHOICE_UNK3 = 3,
+        CHOICE_UNK4 = 4,
+        CHOICE_CONTROLLERS = 5,
         CHOICE_RESTART = 6,
         CHOICE_QUIT = 7
     };
@@ -49,8 +52,8 @@ private:
     // The back button does nothing on a question.
     static bool IgnoreBack() { return false; }
 
-    // How a question can be answered.
-    enum { QUESTION_YES_NO = 0, QUESTION_YES = 1, QUESTION_NO = 2 };
+    // What the box asks or tells. No code puts up the plain message.
+    enum { BOX_QUESTION = 0, BOX_MESSAGE = 1, BOX_CANNOT_QUIT = 2 };
 
     cFENavBar* mNavBar;
     cFEPopup* mPopup;

@@ -41,7 +41,7 @@ void cFEMGPauseMenu::OnEnter() {
         mMenu = normalMenu;
         title = 10700;
         if (cFESettings::Get()->IsFranchise())
-            normalMenu->SetCellEnabled(2, 0, false);
+            normalMenu->SetCellEnabled(CHOICE_REMATCH, 0, false);
         cGamePausedEvent event;
         fn_8037893C(&GetSceneAt(0)->mSceneEventNode, event.mCode, &event, 0, 0);
     }
