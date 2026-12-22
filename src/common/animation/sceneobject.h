@@ -23,6 +23,9 @@ public:
     float x, y, z, w;
 };
 
+// The turn by angle around an axis.
+cQuat QuatFromAxisAngle(const COORD3& axis, float angle);
+
 // The identity rotation (0, 0, 0, 1), filled in at startup.
 extern cQuat gIdentityQuat;
 // The zero quaternion (all four 0), filled in at startup.

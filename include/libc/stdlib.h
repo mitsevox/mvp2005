@@ -38,6 +38,11 @@ void free(void *ptr);
 
 #ifdef __MWERKS__
 #define abs(x) __abs(x)
+#elif defined(__cplusplus)
+static inline int abs(int x)
+{
+    return x < 0 ? -x : x;
+}
 #else
 static inline int abs(int x)
 {

@@ -63,13 +63,18 @@ struct cSceneRules {
     int mUnk30;               // 0x30 puts every pitch in the batter's best zone
     char mPad34[8];           // 0x34 unresolved rule fields through +0x3B
     int mUseDefaultPitches;   // 0x3C
-    char mPad40[0x2C];        // 0x40
+    int mUnk40;               // 0x40 the CPU aims near the middle
+    int mUnk44;               // 0x44 the CPU aims anywhere on the plate
+    int mUnk48;               // 0x48 pitches tire the pitcher
+    char mPad4C[0x20];        // 0x4C
     int mSplitScreen;         // 0x6C two players' scenes share the screen side by side
     int mUnk70;               // 0x70 players wear the uniform of the side the user plays for
     int mUnk74;               // 0x74 the pitcher is nobody on the roster
     char mPad78[4];           // 0x78 one rule field is unresolved
-    int mUnk7C;               // 0x7C keeps the batter from swinging
-    int mUnk80;               // 0x80 set when fielders keep their last command
+    int mUnk7C;               // 0x7C pitches start without waiting for everyone to be in place, and
+                              //      the batter never swings
+    int mUnk80;               // 0x80 fielders keep their last command, and a pitcher in animation
+                              //      code 6 goes back to waiting
     int mAlwaysStretch;       // 0x84
 };
 
@@ -349,7 +354,7 @@ public:
     int GetSideForController(int slot);
 
     // The side at bat, 0 or 1, and the side in the field.
-    int GetBattingSide() {
+    unsigned char GetBattingSide() {
         return mUnk6F8->mRoster->GetBattingSide();
     }
     int GetPitchingSide() {
@@ -408,12 +413,7 @@ public:
     bool Unk801A2400();
 
     // The team in the field, 0 or 1.
-    int GetDefendingSide() {
-        bool batting = false;
-        if (mUnk6F8->mRoster->mState.mBattingSide)
-            batting = true;
-        return !batting;
-    }
+    int GetDefendingSide() { return !mUnk6F8->mRoster->GetBattingSide(); }
     // A team index stands for itself. 3 is the batting side and any other value above 2 the
     // defending one.
     int ResolveSide(int side) {
@@ -429,6 +429,8 @@ public:
     // A random float from 0 up to top. file and line name the caller (__FILE__, __LINE__).
     // Defined in chooser.h with the generator.
     float RandomFloat(float top, const char* file, int line);
+    // A random whole number below range.
+    int Random(int range, const char* file, int line);
 
     // The player in one named field slot.
     cPlayer* GetPlayer(ePlayerSlot slot);

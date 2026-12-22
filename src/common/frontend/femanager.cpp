@@ -9,9 +9,9 @@
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/developmentswitches.h"
-#include "common/frontend/archiveload.h"
 #include "common/frontend/felayout.h"
 #include "common/frontend/femovieplayer.h"
+#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festate.h"
 #include "common/frontend/festatemachine.h"
@@ -37,10 +37,8 @@ extern "C" void fn_802B0778(cAssetManager* manager);
 extern "C" void fn_8033E884(const char* text);
 
 // The loader of portraits and other pictures the screens ask for, and a second one.
-extern "C" ArchiveRequestQueue* fn_800C33D0();
-extern "C" void fn_800C355C(ArchiveRequestQueue* queue, int);
-extern "C" void fn_800C3774(ArchiveRequestQueue* queue);
-extern "C" void fn_800C3BE0(ArchiveRequestQueue* queue);
+extern "C" void fn_800C355C(cFEPictureLoader* loader, int);
+extern "C" void fn_800C3774(cFEPictureLoader* loader);
 extern "C" void* fn_800C5E28();
 extern "C" void fn_800C5F40(void* loader);
 extern "C" void fn_800C6624(void* loader);
@@ -249,10 +247,10 @@ void cFEManager::Purge()
     cFEMoviePlayer::Get()->Play(FE_MOVIE_NONE, 1);
     FrontendAudio::Get()->Play(0xB2);
     FrontendAudio::Get()->LeaveFrontend();
-    fn_800C3774(fn_800C33D0());
-    fn_800C3BE0(fn_800C33D0());
+    fn_800C3774(cFEPictureLoader::Get());
+    cFEPictureLoader::Get()->CancelLoads();
     fn_800C6624(fn_800C5E28());
-    fn_800C33D0()->ReleaseFinished();
+    cFEPictureLoader::Get()->ReleaseFinished();
     fn_802B0778(lbl_8061E978);
     if (!sFirstMenus) {
         fn_800A18C0(cSeason::Get());
@@ -452,7 +450,7 @@ void cFEManager::Init(int gameState)
     case FE_GAMESTATE_FRONTEND:
         FrontendAudio::Get()->EnterFrontend();
         lbl_8061FEDC->DrawLoadingProgress(0.4f, 4);
-        fn_800C355C(fn_800C33D0(), 1);
+        fn_800C355C(cFEPictureLoader::Get(), 1);
         lbl_8061FEDC->DrawLoadingProgress(0.55f, 4);
         lbl_8061B9A0 = new ((cMemHeap*)0) cUnk80440574(0);
         lbl_8061B998 = new ((cMemHeap*)0) cUnk80335604(lbl_8061B9A0, 0);
@@ -461,7 +459,7 @@ void cFEManager::Init(int gameState)
     case FE_GAMESTATE_INGAME: {
         FrontendAudio::Get()->Play(0xB4);
         fn_8033E884("cFEManager::Init InitOnDemandManager");
-        fn_800C355C(fn_800C33D0(), 2);
+        fn_800C355C(cFEPictureLoader::Get(), 2);
         fn_8033E884("cFEManager::Init after InitOnDemandManager");
         cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
         if (!settings->mIsDemo) {
@@ -506,7 +504,7 @@ void cFEManager::Init(int gameState)
 void cFEManager::PostInit(int gameState)
 {
     if (sFirstMenus) {
-        fn_800C355C(fn_800C33D0(), 1);
+        fn_800C355C(cFEPictureLoader::Get(), 1);
         mScreenFactory.Init(gameState);
         sFirstMenus = 0;
     }
@@ -523,7 +521,7 @@ void cFEManager::ClientSlot5()
             ++sFrameCount;
         cFEManager::Get()->mKeepDrawing = 0;
         mLayout->BeginFrame();
-        fn_800C33D0()->Poll();
+        cFEPictureLoader::Get()->Poll();
         fn_800C5F40(fn_800C5E28());
         mLayout->Update();
         if (!lbl_80620414)
