@@ -331,7 +331,7 @@ void cAIManager::SetUpHalfInning()
     mDefSubstitution->PreparePitchSubstitutions();
     mFielderAI->Unk801DBB08();
     mPitcherAI->ResetPitchList();
-    mUnk3A4->OnEvent8017AFA0();
+    mUnk3A4->SetUpHalfInning();
     if (mScene->mMode == 0)
         fn_80176884(mBullpenAI);
     mBenchAI->RefreshBench();
@@ -461,7 +461,7 @@ void cAIManager::StartWindup()
     mUmpireAI->StartWindup();
     mFielderAI->StartWindup();
     mRunnerAI->StartWindup();
-    mUnk3A4->OnEvent8017B4F8();
+    mUnk3A4->StartWindup();
     mScene->ReleaseAnimations();
 }
 
@@ -499,7 +499,7 @@ void cAIManager::EndPlay(int code)
     mUmpireAI->SetPlayEndCode(code);
     mFielderAI->EnterMode8UnlessRestricted(code);
     mRunnerAI->EndPlay(code);
-    mUnk3A4->OnEvent8017B658(code);
+    mUnk3A4->EndPlay(code);
     if (code == 0)
         mUnk410 = 1;
 }
@@ -533,7 +533,7 @@ void cAIManager::StartBallInPlay(int code)
     mCatchCode = code;
     mRunnerAI->StartBallInPlay();
     mFielderAI->StartBallInPlay(code);
-    mUnk3A4->OnEvent8017B83C(code);
+    mUnk3A4->StartBallInPlay(code);
     switch (code) {
     case 12:
         mScene->mPlayers[1]->WatchRunners(3, 0);
@@ -986,7 +986,7 @@ TimelineEvent cAIManager::FindDisputedCall(int side)
             call = out;
         } else {
             TimelineEvent strike = samples.FindNextEvent(BALLEVENT_STRIKE, -1.0f, 1);
-            if (!mUnk3A4->mUnk28C.Unk801D0294() && strike.IsSet())
+            if (!mUnk3A4->mOffer.CountsAsSwing() && strike.IsSet())
                 call = strike;
         }
     } else {
@@ -1380,7 +1380,7 @@ bool cAIManager::IsBatterLeavingBox(cBallActor* ball, cPlayer* batter)
         COORD3 box;
         COORD3 position = batter->GetPosition();
         COORD3 other;
-        mUnk3A4->Unk801C33B0(&box, &other);
+        mUnk3A4->GetBoxPlaceAndFacing(&box, &other);
         if ((position.x - box.x) * (position.x - box.x) + (position.z - box.z) * (position.z - box.z)
             >= 1296.0f)
             leaving = position.x * position.x + position.z * position.z < 9216.0f;
@@ -1394,7 +1394,7 @@ bool cAIManager::IsBatterAwayFromBox(cBallActor* ball, cPlayer* batter)
     COORD3 box;
     COORD3 position = batter->GetPosition();
     COORD3 other;
-    mUnk3A4->Unk801C33B0(&box, &other);
+    mUnk3A4->GetBoxPlaceAndFacing(&box, &other);
     return (position.x - box.x) * (position.x - box.x) + (position.z - box.z) * (position.z - box.z)
         >= 1296.0f;
 }
@@ -1505,7 +1505,7 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
         }
         case 0:
             mPitcherAI->OnRosterChange(side, incoming, fielder);
-            mUnk3A4->Unk801C3330();
+            mUnk3A4->OnPitcherChange();
         case 1:
         case 2:
         case 3:

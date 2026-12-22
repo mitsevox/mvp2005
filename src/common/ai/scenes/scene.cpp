@@ -842,7 +842,7 @@ void cTPScene::DrawDebugStates()
                     manager->mFielderAI->GetMode());
             PrintDebugText(x, y, text);
             y -= line;
-            sprintf(text, "B (%d,%d)", manager->mUnk3A4->Unk801C3E68(), manager->mUnk3A4->mState);
+            sprintf(text, "B (%d,%d)", manager->mUnk3A4->IsReadyForPitch(), manager->mUnk3A4->mState);
             PrintDebugText(x, y, text);
             y -= line;
             sprintf(text, "P (%d,%d,%.1f)", manager->mPitcherAI->mUnk60, manager->mPitcherAI->GetUnk8(),
@@ -1274,7 +1274,7 @@ void cTPScene::ResetForNewScene()
     SetTime(0.15f);
     if (mScoreboard)
         mScoreboard->Reset();
-    fn_8031C6A8()->Stop();
+    cPresentationTransition::Get()->Stop();
     mUnk728->Reset();
     if (mPitchMeter)
         mPitchMeter->Reset();

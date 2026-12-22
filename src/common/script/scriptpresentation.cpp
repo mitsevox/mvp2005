@@ -5,8 +5,7 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/camera/presentationcamera.h"
 #include "unk/native_render_api.h"
-
-class cPresentationTransition;
+#include "unk/screeneffects.h"
 
 extern const char* lbl_8061BE14;
 extern "C" void fn_802D5618(cPresentationCamera*);
@@ -15,9 +14,6 @@ extern "C" void fn_802D59C0(cPresentationCamera*, int, unsigned int);
 extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned int,
                            const cCameraHandheldSettings*, float, float, float,
                            float, float, float, int);
-extern "C" cPresentationTransition* fn_8031C6A8();
-extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
-extern "C" void fn_8031E1A0(cPresentationView*, unsigned int);
 extern "C" void fn_80185D80(cStadiumScoreboard*);
 extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
 extern "C" void fn_80328E50(int owner, int, int);
@@ -572,7 +568,7 @@ void cScriptViewport::Begin(cScriptCommandContext* context, int, float, float, f
     cTPScene* scene = context->mScene;
     if (visible) {
         scene->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
-        fn_8031E1A0(scene->GetLayer(cSceneBase::kMainLayer), mViewport);
+        scene->GetLayer(cSceneBase::kMainLayer)->SetViewport(mViewport);
     } else {
         scene->GetLayer(cSceneBase::kMainLayer)->mVisible = visible;
     }
@@ -664,8 +660,8 @@ cTunables* cTransitionWipe::Create()
 // Starts the requested wipe with its duration in frames.
 void cTransitionWipe::Begin(cScriptCommandContext*, int, float, float, float)
 {
-    cPresentationTransition* transition = fn_8031C6A8();
-    fn_8031C6C0(transition, mTransitionType + 1, (int)(mDuration * 60.0f), 0);
+    cPresentationTransition* transition = cPresentationTransition::Get();
+    transition->Start(mTransitionType + 1, (int)(mDuration * 60.0f), 0);
 }
 
 // Clears the two depth-of-field selectors and disables the blend curve.

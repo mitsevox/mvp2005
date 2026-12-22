@@ -12,6 +12,10 @@
 #include "unk/loadingscreens.cpp"
 #include "unk/rendermanager.cpp"
 #include "unk/renderstates.cpp"
+#include "unk/screeneffects.cpp"
+#include "unk/movieplayer.cpp"
+#include "unk/viewport.cpp"
+#include "unk/presentationview.cpp"
 
 // Allocates and marks the requested range before returning it to the render device.
 extern "C" void* AllocateRenderMemory(unsigned int size, const char* name)
@@ -37,7 +41,6 @@ void cRenderManager::RestoreScreenClear()
 extern int lbl_8061F96C;
 extern EAGL::TAR* lbl_8061F970;
 extern void* lbl_8061F974;
-extern "C" int fn_80306438();
 
 // Starts a copy session, resetting the backing pointer only when inactive.
 extern "C" void BeginBackBufferCopy()
@@ -53,13 +56,27 @@ extern "C" void EndBackBufferCopy()
     lbl_8061F96C = 0;
 }
 
-// Releases a prior copy before starting a new session and returning the archive slot.
+// Releases a prior copy and starts a new session. Nothing makes the texture, so it returns 0, and
+// the size that is asked for is not used.
 extern "C" EAGL::TAR* PrepareBackBufferCopy(int, int, int)
 {
     if (lbl_8061F970)
-        fn_80306438();
+        BackBufferCopy::Release();
     BeginBackBufferCopy();
     return lbl_8061F970;
+}
+
+// Frees the copy's texture and its storage, and ends the session.
+int BackBufferCopy::Release()
+{
+    if (lbl_8061F970) {
+        delete lbl_8061F970;
+        lbl_8061F970 = 0;
+        MEM_free(lbl_8061F974);
+        lbl_8061F974 = 0;
+    }
+    EndBackBufferCopy();
+    return 1;
 }
 
 extern "C" void fn_80308414(RenderModelSlot* slot, const MATRIX4& matrix, const COORD4& colour,
@@ -362,24 +379,6 @@ cTunables* cBeastScalability::Create()
 cBeastScalability* cBeastScalability::Find(const char* name)
 {
     return (cBeastScalability*)cTunablesList::Get()->Find(0xCED26CE8, name);
-}
-
-// Looks up the viewport record under the supplied name.
-cViewport* cViewport::Find(const char* name)
-{
-    return (cViewport*)cTunablesList::Get()->Find(0xE33E6A08, name);
-}
-
-// Uses a name hash when the caller already has one.
-cViewport* cViewport::Find(unsigned int nameHash)
-{
-    return (cViewport*)cTunablesList::Get()->Find(0xE33E6A08, nameHash, 0);
-}
-
-// Supplies a new viewport record to the tuning registry.
-cTunables* cViewport::Create()
-{
-    return new (gMainHeap) cViewport;
 }
 
 extern int lbl_806E0FA4[80];

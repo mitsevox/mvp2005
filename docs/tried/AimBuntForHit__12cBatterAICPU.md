@@ -1,4 +1,4 @@
-# cBatterAICPU::Unk801D34E4 (0x801D34E4)
+# cBatterAICPU::AimBuntForHit (0x801D34E4)
 
 The routine draws a value between 0.7 and 1 for the first CPU swing field and writes
 zero to the second. The random call at 0x801D3530 carries batteraicpu.cpp line 1362.

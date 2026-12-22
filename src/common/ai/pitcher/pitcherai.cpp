@@ -1713,7 +1713,7 @@ void cPitcherAI::UpdateState0()
 bool cPitcherAI::IsBatterTransitionReady()
 {
     const float wait = 4.0f;
-    bool ready = mManager->mUnk3A4->Unk801C3E68();
+    bool ready = mManager->mUnk3A4->IsReadyForPitch();
     float now = GetScene()->mFrameCount * (1.0f / 60.0f);
     if (!ready && now - mUnk6C > wait)
         ready = true;

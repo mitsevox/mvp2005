@@ -51,8 +51,12 @@ private:
     EAGL::TAR* mpCaptureTexture;           // 0x10
     EAGL::TAR* mTexture;                   // 0x14
     EAGL::TAR* mUnk18;                     // 0x18 never made, only passed on and freed
+
+public:
     int mWidth;                            // 0x1C
     int mHeight;                           // 0x20
+
+private:
     int mDepth;                            // 0x24 bits a pixel
 };
 
@@ -67,6 +71,16 @@ struct RenderDeviceTargets
     char mPad08[4]; // Unresolved.
     cPresentationView* mpDefaultView;
     RenderTargetBuffers mTextureTargets[3];
+
+    int GetTextureWidth(int index) const { return mTextureTargets[index].mWidth; }
+    int GetTextureHeight(int index) const { return mTextureTargets[index].mHeight; }
+};
+
+// A copy of the picture for the cross fade. This build only frees it and never makes it. The class
+// and its one named function are EA's.
+class BackBufferCopy {
+public:
+    static int Release();
 };
 
 class cDepthOfFieldParameters;
@@ -166,17 +180,14 @@ public:
 // The render client pool keeps the menus' pictures until the frame is drawn. One is a rectangle that
 // can be turned, with a part of a texture and one colour or one for each corner; or four corners in
 // screen fractions with the texture's corners that belong there.
-extern "C" void fn_80318140(cRenderClientPool* pool, SHAPE* image, const COORD4* area,
+extern "C" void fn_80318140(cRenderClientPool* pool, EAGL::TAR* image, const COORD4* area,
                             unsigned char layer, const cFloatColor& color, int list, int unk,
                             bool flag8, float x, float y, float width, float height, float angle,
                             bool flag9, int unk2);
-extern "C" void fn_803181E4(cRenderClientPool* pool, SHAPE* image, const COORD4* area,
+extern "C" void fn_803181E4(cRenderClientPool* pool, EAGL::TAR* image, const COORD4* area,
                             unsigned char layer, unsigned int color, int list, int unk, bool flag8,
                             float x, float y, float width, float height, float angle, bool flag9,
                             int unk2);
-extern "C" void fn_803185A0(cRenderClientPool* pool, SHAPE* image, const COORD2* corners,
-                            const COORD2* textureCorners, unsigned char layer, cFloatColor color,
-                            bool flag8, bool flag9);
 
 // A line of 16-bit text in one of the asset manager's fonts.
 extern "C" void fn_8031873C(cRenderClientPool* pool, const unsigned short* text, int font,
@@ -207,7 +218,7 @@ public:
     // What is drawn while depth writes are off lies flat over the picture.
     void DisableDepthWrites();
     void EnableDepthWrites();
-    bool GetDepthWrites();
+    int GetDepthWrites();
     // Every picture is drawn between these two. Every caller passes 3.
     void BeginPicture(int mode);
     void EndPicture(int mode);
@@ -249,33 +260,49 @@ public:
     EAGL::ViewPort* NewViewPort();
     void DeleteViewPort(EAGL::ViewPort* viewPort);
     // The size of what is drawn to: the screen, or a texture while one is the target.
-    unsigned int GetTargetWidth() const { return mTargetIsTexture ? mTextureWidth : mRenderWidth; }
-    unsigned int GetTargetHeight() const { return mTargetIsTexture ? mTextureHeight : mRenderHeight; }
+    int GetTargetWidth() const
+    {
+        if (mTargetIsTexture)
+            return mTextureWidth;
+        return mRenderWidth;
+    }
+    int GetTargetHeight() const
+    {
+        if (mTargetIsTexture)
+            return mTextureHeight;
+        return mRenderHeight;
+    }
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
     EAGL::Device* GetDevice() const { return mpTargets->mpDevice; }
     EAGL::RenderContext* GetRenderContext() const { return mpTargets->mpContext; }
     RenderTargetBuffers& GetTextureTarget(int index) { return mpTargets->mTextureTargets[index]; }
+    int GetTextureTargetWidth(int index) const { return mpTargets->GetTextureWidth(index); }
+    int GetTextureTargetHeight(int index) const { return mpTargets->GetTextureHeight(index); }
     cDepthOfField& GetDepthOfField() { return mDepthOfField; }
     cRenderClientPool* GetClientPool() { return mClientPool; }
+    EAGL::TAR* GetBackBufferCopy() const { return mBackBufferCopy; }
+    // Ask for a texture with a copy of the picture so far, and free it. This build never makes one.
+    void TakeBackBufferCopy();
+    void ReleaseBackBufferCopy();
 
     // Draw a picture of the menus.
-    void DrawStamp(SHAPE* image, const COORD4* area, unsigned char layer, const cFloatColor& color,
+    void DrawStamp(EAGL::TAR* image, const COORD4* area, unsigned char layer, const cFloatColor& color,
                    float x, float y, float width, float height, float angle, bool flag8, bool flag9)
     {
         fn_80318140(mClientPool, image, area, layer, color, 0, 0, flag8, x, y, width, height, angle,
                     flag9, 0);
     }
-    void DrawStamp(SHAPE* image, const COORD4* area, unsigned char layer, unsigned int color,
+    void DrawStamp(EAGL::TAR* image, const COORD4* area, unsigned char layer, unsigned int color,
                    float x, float y, float width, float height, float angle, bool flag8, bool flag9)
     {
         fn_803181E4(mClientPool, image, area, layer, color, 0, 0, flag8, x, y, width, height, angle,
                     flag9, 0);
     }
-    void DrawStamp(SHAPE* image, const COORD2* corners, const COORD2* textureCorners,
-                   unsigned char layer, cFloatColor color, bool flag8, bool flag9)
+    void DrawStamp(EAGL::TAR* image, const COORD2* corners, const COORD2* textureCorners,
+                   unsigned char layer, cFloatColor color, bool flag8 = false, bool flag9 = false)
     {
-        fn_803185A0(mClientPool, image, corners, textureCorners, layer, color, flag8, flag9);
+        mClientPool->AddTexture(image, corners, textureCorners, layer, color, flag8, flag9);
     }
     // Draw a line of text of the menus, at a position in fractions of the screen.
     void DrawText(const unsigned short* text, float x, float y, unsigned char layer,
@@ -318,7 +345,7 @@ public:
     cDepthOfField mDepthOfField; // 0x40
 
 private:
-    EAGL::TAR* mBackBufferCopy; // 0x58 a copy of the picture so far, for effects that bend it
+    EAGL::TAR* mBackBufferCopy; // 0x58 meant for a copy of the picture so far; always 0
     EAGL::DrawGouraud* mUnk5C;  // 0x5C made at start-up, nothing draws with it
     int mDepthWrites; // 0x60 whether what is drawn is written to the depth buffer
     int mUnk64;

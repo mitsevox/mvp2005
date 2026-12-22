@@ -23,24 +23,23 @@ struct cBatterAngleSpeed {
     float mSpeed;
 };
 
-// The batter's nine hot and cold zones, a member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0).
-// They are a three by three grid over the strike zone, looked up by a key from 2 to 10. In progress:
-// the names are ours; what mUnk24 is for is not yet read.
-class cBatterAIUnk8 {
+// The batter's nine hot and cold zones, a member of cBatterAI at 0x8. They are a three by three
+// grid over the strike zone, and every function takes a zone's key, 2 to 10 (entry key - 2). The
+// names are ours.
+class cHotColdZones {
 public:
-    // Nine entries each, looked up by a key from 2 to 10 (entry key - 2).
-    int mUnk0[9];       // 0x00 the batter's rating in each zone, or -1 after Reset
-    int mUnk24[9];      // 0x24 Reset sets the values 0 to 8 in a fixed order
-    COORD2 mUnk48[9];   // 0x48 one corner of each entry's box
-    COORD2 mUnk90[9];   // 0x90 the opposite corner
+    int mRatings[9];         // 0x00 how well the batter hits in each zone, or -1 after Reset
+    int mUnk24[9];           // 0x24 Reset sets the values 0 to 8 in a fixed order
+    COORD2 mTopLefts[9];     // 0x48 each zone's corner with the lowest x and the highest y
+    COORD2 mBottomRights[9]; // 0x90 the opposite corner
 
-    cBatterAIUnk8() { Reset(); }
+    cHotColdZones() { Reset(); }
     void Reset();
-    int Unk801D7998(COORD2 point);
-    int Unk801D7A3C(int key);
-    void Unk801D7A5C(int key, COORD2 a, COORD2 b);
-    void Unk801D7A88(int key, COORD2* a, COORD2* b);
-    void Unk801D7AB4(int key, int value);
+    int FindZone(COORD2 point);
+    int GetRating(int key);
+    void SetZoneBox(int key, COORD2 bottomRight, COORD2 topLeft);
+    void GetZoneBox(int key, COORD2* bottomRight, COORD2* topLeft);
+    void SetRating(int key, int value);
     void SetUpZones(cTPScene* scene);
 
     void SetUnk24(int i, int value) {
@@ -48,83 +47,84 @@ public:
     }
 };
 
-// One of the three places in the box the batter can stand, cBatterAI's array at 0x29C; Unk801CEA44
-// and Unk801CEA90 return one of an entry's points. The names are ours.
-struct cBatterAIUnkPoints {
-    COORD3 mA;  // 0x00 where SetUpBoxPoints works it out to be
-    COORD3 mB;  // 0x0C the same, moved by SetBoxPositions to suit the batter's animation
+// One of the three places in the box the batter can stand: farther from the plate than usual, the
+// usual one, and nearer. cBatterAI keeps three at 0x29C. The names are ours.
+struct cBatterBoxPlace {
+    COORD3 mUsual;    // 0x00 where SetUpBoxPoints works it out to be
+    COORD3 mAdjusted; // 0x0C the same, moved by SetBoxPositions to suit the batter's animation
 
-    cBatterAIUnkPoints() {
+    cBatterBoxPlace() {
         Clear();
     }
     void Clear() {
-        mA = gZeroCoord3;
-        mB = gZeroCoord3;
+        mUsual = gZeroCoord3;
+        mAdjusted = gZeroCoord3;
     }
 };
 
-// Two ints cBatterAI holds at 0x28C. mB takes the values 0 to 7, which Unk801D0294, Unk801D02E0,
-// Unk801D0314 and Unk801D0368 sort into groups for code across the game. In progress: the name is
-// ours; what they hold is not yet read.
-struct cBatterAIUnkPair {
-    int mA;     // 0x0
-    int mB;     // 0x4
+// What the batter has offered at this pitch, for the rest of the game to ask about: the umpire's
+// call, the runners, the catcher and the commentary. The names are ours.
+struct cBatterOffer {
+    int mOpen;  // 0x0 1 from the windup until the pitch is over
+    int mKind;  // 0x4 0 for nothing, 1 for a swing, 2 for a swing checked too late, 3 for one
+                //     checked in time, 4 for a bunt, 5 for a bunt pulled back in time, 6 for one
+                //     pulled back too late, 7 for a bunt off a swing
 
-    cBatterAIUnkPair() {
+    cBatterOffer() {
         Clear();
     }
     void Clear() {
-        mA = 0;
-        mB = 0;
+        mOpen = 0;
+        mKind = 0;
     }
-    void Set(int a, int b) {
-        mA = a;
-        mB = b;
+    void Set(int open, int kind) {
+        mOpen = open;
+        mKind = kind;
     }
-    void SetB(int b) {
-        mB = b;
+    void SetKind(int kind) {
+        mKind = kind;
     }
-    // Sets mB only while mA is on.
-    void ChangeB(int b) {
-        if (mA)
-            mB = b;
+    // Only while the offer is open.
+    void ChangeKind(int kind) {
+        if (mOpen)
+            mKind = kind;
     }
-    int GetA() const;
-    int Unk801D0294();
-    int Unk801D02E0();
-    int Unk801D0314();
-    int Unk801D0368();
+    int IsOpen() const;
+    int CountsAsSwing();
+    int IsBunt();
+    int GetStyle();
+    int IsCheckedSwing();
 };
 
-// A member of cBatterAI at 0xE0 (0x3C bytes): its constructor stores the scene, and Unk801D7FD8
-// sets its words to 6, 0 and -1. It works out what the at bat came to. In progress: the names are
-// ours; what the words still named by offset mean is not yet read.
-class cBatterAIUnkE0 {
+// What the at bat came to, a member of cBatterAI at 0xE0. It watches the runners once the ball is
+// in play, and sends the scorekeeper the result. The names are ours.
+class cAtBatOutcome {
 public:
-    cTPScene* mScene;   // 0x00
-    int mUnk4;          // 0x04 Unk801D7FD8 sets 6; Unk801D801C sets its argument
-    int mSacrificeBunt; // 0x08 1 for a bunt with a runner on and fewer than two out
-    int mSacrificeFly;  // 0x0C 1 for a deep fly ball caught with a runner on third
-    int mCaught;        // 0x10 1 for any other ball caught in the air
-    int mUnk14;         // 0x14
-    int mUnk18;         // 0x18
-    int mUnk1C;         // 0x1C
-    int mUnk20;         // 0x20
-    int mUnk24;         // 0x24
-    int mUnk28;         // 0x28
-    int mUnk2C;         // 0x2C
-    int mUnk30;         // 0x30
-    int mUnk34;         // 0x34 Unk801D7FCC clears it
-    int mUnk38;         // 0x38
+    cTPScene* mScene;     // 0x00
+    int mPlayEndCode;     // 0x04 how the play ended: 0 for a home run, 1 for a ground rule double,
+                          //      6 until it has
+    int mSacrificeBunt;   // 0x08 1 for a bunt with a runner on and fewer than two out
+    int mSacrificeFly;    // 0x0C 1 for a deep fly ball caught with a runner on third
+    int mCaught;          // 0x10 1 for any other ball caught in the air
+    int mRunnerRemoved;   // 0x14 1 once a runner has been put out
+    int mRunnerPutOut;    // 0x18 1 once a runner other than the batter has been put out
+    int mMisplayed;       // 0x1C 1 once a fielder has misplayed the ball
+    int mMisplayBase;     // 0x20 the base the batter was given by the misplay
+    int mLastTryBase;     // 0x24 the last base the batter could try for on the hit itself
+    int mLastSafeBase;    // 0x28 the last base the batter was sure of on the hit itself
+    int mBatterTarget;    // 0x2C the base the batter was going to when the watch began
+    int mBaseReached;     // 0x30 the base the batter has reached
+    int mMissedOuts;      // 0x34 outs the misplays of this half inning have cost
+    int mReachedOnMisplay; // 0x38 1 when the batter is on base only because of a misplay
 
-    cBatterAIUnkE0(cTPScene* scene);
-    void Unk801D7FC8();
-    void Unk801D7FCC();
-    void Unk801D7FD8();
-    void Unk801D801C(int value);
+    cAtBatOutcome(cTPScene* scene);
+    void Init();
+    void SetUpHalfInning();
+    void Reset();
+    void EndPlay(int code);
 
     // Keeps the active batter's destination base for the runner watch.
-    void Unk801D865C();
+    void RecordBatterTarget();
 
     // Records the runner watch's destination and refreshes active runner movement when it advances.
     void RecordRunnerDestination(cPlayer* runner, int base);
@@ -188,7 +188,7 @@ public:
         float mTime;            // 0x00 scene time the swing replay view goes to
         char mPad4[0x28];       // 0x04
     } mReplays[3];              // 0x224
-    int mSwingChoice;           // 0x2A8 cBatterAI's mUnk130
+    int mSwingChoice;           // 0x2A8 cBatterAI's mSwing.mChoice
     float mUnk2AC[4];           // 0x2AC
     float mUnk2BC[4];           // 0x2BC
     float mUnk2CC;              // 0x2CC
@@ -282,17 +282,17 @@ public:
 extern cSwingRecord gSwingRecord;
 
 // What the batter is doing with this pitch: the kind of swing, how it was aimed and timed, and what
-// it did to the ball. State 0 of the batter AI clears it. In progress: the name is ours, and the
-// offset names are members whose meaning is not yet read.
+// it did to the ball. State 0 of the batter AI clears it. The names are ours.
 class cBatterSwing {
 public:
     int mResolved;          // 0x00 1 once the swing's result has been worked out
     int mKind;              // 0x04 0 for no swing, 1 for a swing, 2 for squaring to bunt
-    int mUnk8;              // 0x08 1 or 2 for pushing a low or high inside pitch, 3 or 4 for
+    int mSwingClass;        // 0x08 1 or 2 for pushing a low or high inside pitch, 3 or 4 for
                             //      pulling a low or high outside one, 5 for a bunt off a swing,
                             //      0 for none of them; the signature chooser reads it too
-    int mUnkC;              // 0x0C 1 makes the swing's result 5
-    int mUnk10;             // 0x10 5 until a choice of launch is made; selects the batting draw
+    int mMistimed;          // 0x0C 1 when the CPU batter's swing is meant to be off time, which
+                            //      makes the result a miss
+    int mChoice;            // 0x10 5 until a choice of launch is made; selects the batting draw
     unsigned int mStartFrame; // 0x14 the scene's frame count as the swing began
     float mSwingTime;       // 0x18 seconds from the start of the animation to meeting the ball
     float mLeftRight;       // 0x1C the left/right input
@@ -300,26 +300,26 @@ public:
     float mTimingShare;     // 0x24 mTimingError as a share of the timing window, -1 to 1
     float mTimingError;     // 0x28 how early (above 0) or late the swing is, in seconds
     float mRate;            // 0x2C how fast the swing animation plays to meet the ball in time
-    COORD2 mUnk30;          // 0x30 Unk801CB344 clears it
+    COORD2 mSwingTarget;    // 0x30 where the bat crosses the plate, in the units of a pitch's target
     cPlane mPlane;          // 0x38 the upright plane the bat lies in as it meets the ball
     COORD3 mHandle;         // 0x48 the end of the bat the batter holds, as it meets the ball
     COORD3 mTip;            // 0x54 the other end
     float mContactTime;     // 0x60 the scene time, in seconds, the bat meets the ball
     COORD3 mBatContact;     // 0x64 the point of the bat nearest the ball
     COORD3 mBallContact;    // 0x70 where the ball is hit
-    COORD3 mUnk7C;          // 0x7C where the ball crosses mPlane
+    COORD3 mPlaneCrossing;  // 0x7C where the ball crosses mPlane
     int mResult;            // 0x88 what the swing does: 6 for a hit, 4 when there is no pitch to
                             //      hit, the others for a miss
     int mHitBall;           // 0x8C 1 when the swing hits the ball
     COORD3 mLaunchVelocity; // 0x90 the ball's velocity off the bat, inches per second
     COORD3 mLaunchSpin;     // 0x9C the ball's spin off the bat
     int mMissed;            // 0xA8 OnSwingMissed sets 1
-    int mUnkAC;             // 0xAC Unk801CE9CC sets 1
+    int mBrokeStrikePlane;  // 0xAC 1 once the bat has crossed the front of the plate
     float mPitchTypeUpDown; // 0xB0 the up/down input the pitch type asks for
     float mPitchLocationUpDown; // 0xB4 the up/down input the pitch location asks for
     float mDesiredUpDown;   // 0xB8 the two weighed together, consumed by the launch angle draw
     float mContactFactors[6]; // 0xBC in the order of cBatterTunable's ContactQualityFactors
-    int mUnkD4;             // 0xD4 Unk801D0288 sets 1
+    int mCheckSwingEnded;   // 0xD4 1 once the checked swing's animation is past its stop
     float mBatShare;        // 0xD8 how far along the bat the ball meets it, 0 at the hands and 1 at
                             //      the tip; 0.8 is the best spot
 
@@ -331,15 +331,15 @@ public:
     void Reset() {
         mResolved = 0;
         mKind = 0;
-        mUnkC = 0;
-        mUnk10 = 5;
+        mMistimed = 0;
+        mChoice = 5;
         mStartFrame = 0;
         mLeftRight = 0.0f;
         mUpDown = 0.0f;
         mTimingShare = 0.0f;
         mTimingError = 0.0f;
         mRate = 1.0f;
-        mUnk30 = gZeroCoord2;
+        mSwingTarget = gZeroCoord2;
         mSwingTime = 0.0f;
         mContactTime = 0.0f;
         mBatContact = gZeroCoord3;
@@ -348,17 +348,17 @@ public:
         mPlane.mNormal = gZeroCoord3;
         mHandle = gZeroCoord3;
         mTip = gZeroCoord3;
-        mUnk7C = gZeroCoord3;
+        mPlaneCrossing = gZeroCoord3;
         mResult = 6;
         mHitBall = 0;
         mLaunchVelocity = gZeroCoord3;
         mLaunchSpin = gZeroCoord3;
         mMissed = 0;
-        mUnkAC = 0;
+        mBrokeStrikePlane = 0;
         mPitchTypeUpDown = 0.0f;
         mPitchLocationUpDown = 0.0f;
         mDesiredUpDown = 0.0f;
-        mUnkD4 = 0;
+        mCheckSwingEnded = 0;
         mBatShare = 0.0f;
         for (int i = 0; i < 6; i++)
             mContactFactors[i] = 0.0f;
@@ -370,21 +370,22 @@ public:
 class cBatterAI : public cAIBase {
 public:
     cAIManager* mAIManager; // 0x004 the AI manager
-    cBatterAIUnk8 mUnk8;    // 0x008
-    cBatterAIUnkE0 mUnkE0;  // 0x0E0
+    cHotColdZones mZones;   // 0x008
+    cAtBatOutcome mOutcome; // 0x0E0
     cBatterTunable* mTunable; // 0x11C the batter's tuning record
     cBatterSwing mSwing;    // 0x120 the swing at this pitch
     float mPitchContact;    // 0x1FC the batter's ability against this pitch, the ContactAttr4Pitch
                             //       factor
-    int mUnk200;            // 0x200 mSwing's result, kept after the swing is cleared
+    int mLastResult;        // 0x200 mSwing's result, kept after the swing is cleared
     cTPScene* mScene;       // 0x204
     int mState;             // 0x208 Init sets 10
     cBatterAICPU mCPU;      // 0x20C
-    int mUnk288;            // 0x288 a code UpdateState acts on in state 4
-    cBatterAIUnkPair mUnk28C; // 0x28C
+    int mFinishReason;      // 0x288 why the swing finished, which UpdateState acts on in
+                            //       state 4
+    cBatterOffer mOffer;    // 0x28C
     float mWaitUntil;       // 0x294 the scene time, in seconds, state 7 waits for; 0 for none
-    int mUnk298;            // 0x298 1 once mUnk29C's second points are set for this batter
-    cBatterAIUnkPoints mUnk29C[3]; // 0x29C
+    int mBoxPlacesAdjusted; // 0x298 1 once SetBoxPositions has adjusted mBoxPlaces for this batter
+    cBatterBoxPlace mBoxPlaces[3]; // 0x29C
 
     virtual void EnterGame();
     cBatterAI(cAIManager* manager, cTPScene* scene);
@@ -392,23 +393,22 @@ public:
 
     void Reset();
     void Init();
-    // The AI manager's events, named for the manager function that sends them until the moment
-    // each marks is known.
-    void OnEvent8017AFA0();
+    // The AI manager's events, named for the manager function that sends them.
+    void SetUpHalfInning();
     void OnPitchCountdownStarted();
     void DisableBatterModelPoseInMode3();
-    // Returns whether it requested the current batter's transition before the next pitch.
-    bool Unk801C3E68();
+    // Whether the batter is in the stance, so the pitcher may throw.
+    bool IsReadyForPitch();
     void OnPickoffThrow(const cPickoffThrowEvent* event);
-    void OnEvent8017B4F8();
+    void StartWindup();
     void OnEvent8017B5F4(int flag);
-    void OnEvent8017B658(int value);
+    void EndPlay(int code);
     void OnWalk(int hitByPitch, int intentional);
     void SetUpCurrentBatter();
     void OnPitchReleased(const COORD3& position);
     void OnPitchBounce();
     bool IsPitchOver();
-    void OnEvent8017B83C(int unused);
+    void StartBallInPlay(int unused);
     void SetState(int state);
     bool StartWait(float seconds);
     void ShakeController(int controller);
@@ -446,14 +446,14 @@ public:
     void CheckForSacrificeFly(int force);
     void OnEndOfPlay();
     COORD3 GetBoxPosition();
-    void Unk801C3330();
+    void OnPitcherChange();
     float GetStoredSwingTime();
-    void Unk801C33B0(COORD3* a, COORD3* b);
+    void GetBoxPlaceAndFacing(COORD3* place, COORD3* facing);
     COORD3 GetBatterFacing();
-    COORD3 Unk801C34D0();
+    COORD3 GetUsualBoxPlace();
     float GetStanceOffset();
-    float Unk801C36AC();
-    int Unk801C3E28();
+    float GetDistanceFromPlate();
+    int GetTimingBand();
     float GetSwingReplayTime(int i);
     void DrawSwingRecordText();
     void CheckBallHitsBat();
@@ -472,17 +472,17 @@ public:
     COORD3 GetLaunchVelocity(float elevation, float direction, float speed);
     void HitBunt();
     void HitSwing();
-    void Unk801CB324();
-    void Unk801CB344();
+    void MissBunt();
+    void ClearSwingTarget();
     void MissBall();
     void LaunchBunt(float value);
     void LaunchSwing(float value);
     float GetBuntQuality();
     float GetSwingQuality();
     void PlaceContact(float quality);
-    float Unk801CEB34();
+    float GetBoxPlaceOffset();
     float GetSwingTimingOffset(float value);
-    COORD3 Unk801C5C70(const COORD3& a, const COORD3& b);
+    COORD3 ReflectOffPlane(const COORD3& velocity, const COORD3& normal);
     COORD3 GetBallVelocityAtSwingTime();
     bool IsBatterNearPoint();
     float GetClampedPitchEffectiveness();
@@ -505,7 +505,7 @@ public:
     float DrawAlternateChoice0SwingAngle();
     float DrawChoice2SwingAngle();
     float DrawChoice1SwingAngle();
-    float Unk801C8DB0();
+    float DrawChoice4SwingAngle();
     float DrawSwingAngle();
     void DrawStandardSwingLaunch();
     float GetSwingSpeedForAngle(float angle);
@@ -520,30 +520,30 @@ public:
     float GetHorizontalPitchTargetAdjustment();
     bool IsAdjustedPitchInRange();
     COORD2 GetAdjustedPitchTarget();
-    float Unk801C6FD8();
+    float GetAimedHitAngle();
     void UpdateSwingDirection();
     void ReadSwingDirection(float* x, float* y);
     void GetTimingWindows(float* low, float* high, float* inaccurate);
     float GetTimingWindow();
-    int Unk801CF96C(float time, float* result);
+    int GetCrossingOffset(float time, float* offset);
     void ApplyBallCrossingOffsets(float first, float second, float third);
     void GetSwingEventTimes(cPlayer* batter, float* first, float* second, float* third,
                             float* fourth, float* fifth);
-    float Unk801C5D20(const COORD3& a, const COORD3& b);
-    float Unk801CDA6C();
-    float Unk801CDA78();
+    float GetReflectedHeading(const COORD3& velocity, const COORD3& normal);
+    float GetBatterMinY();
+    float GetBatterMaxY();
     void OnSwingMissed();
-    void Unk801CE9CC();
-    void Unk801CE9D8();
-    COORD3 Unk801CEA44(int i);
-    COORD3 Unk801CEA90(int i);
-    int Unk801CEADC();
-    void Unk801D0288();
+    void OnSwingBreaksStrikePlane();
+    void SetUpZones();
+    COORD3 GetBoxPlace(int i);
+    COORD3 GetAdjustedBoxPlace(int i);
+    int GetBoxPlaceIndex();
+    void OnEndCheckSwing();
     int HasNoBatterPad();
     int WantsToChargeMound();
     int ReadSwingModeInput(int* mode, int* latePitch);
     void RotatePoint(COORD3& point, const COORD3& axis, float degrees);
-    void UpdateUnk150();
+    void SetSwingTargetFromAim();
     float ReadBatterContact();
     float ReadBatterPower();
     float GetBuntAbility();
@@ -554,7 +554,7 @@ public:
     float GetBatterMaxX();
     bool HasNoAction17();
     bool IsOtherBatterKind();
-    float SelectUnk6D2C(float value);
+    float DrawHitAngle(float quality);
     float DrawHitDirection();
     float DrawHitSpeed(float quality, float elevation, float direction);
     float DrawWellHitAngle(float);

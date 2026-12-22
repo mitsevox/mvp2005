@@ -11,6 +11,7 @@
 #include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/deleteandclear.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/feoptionrow.h"
 #include "common/frontend/fepictureloader.h"
@@ -31,6 +32,7 @@
 #include "unk/audio.h"
 #include "unk/debugmenu.h"
 #include "unk/debugtext.h"
+#include "unk/movieplayer.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
 #include "unk/padinputmanager.h"
@@ -133,8 +135,6 @@ void fn_803224C8();
 void fn_80329988();
 void fn_80329A50();
 void fn_80329AA8();
-void fn_8031CE68();
-void fn_8031D0F0();
 void fn_8032D36C();
 void fn_802ACFB0(cAssetManager* manager);
 void fn_802B832C(cAssetManager* manager);
@@ -159,7 +159,7 @@ extern const char* lbl_8061B9A8;
 extern int lbl_8061B988;
 extern int lbl_8061B9AC;
 extern int lbl_8061BE30;
-extern int lbl_8061CBD0;
+extern int gDisableCheckSwings;
 extern int lbl_80620338;
 extern int lbl_8062033C;
 extern int lbl_80620340;
@@ -182,13 +182,6 @@ extern int lbl_8061FE20;
 extern int lbl_8061D45C;
 extern const char* lbl_80620150;
 extern cGameLoop* lbl_80624270;
-
-// Deletes an object that may not have been made, and forgets it.
-#define DELETE_AND_CLEAR(object) \
-    if (object) { \
-        delete object; \
-        object = 0; \
-    }
 
 // The processor's clock, which is as good as random by the time a player has pressed a button.
 inline unsigned int GetRandomSeed()
@@ -219,7 +212,7 @@ void CreateGameSystems()
     cFEStateMachine::Create();
     cFEOptionRows::Get();
     lbl_8062013C = new ((cMemHeap*)0) cPresentationTransition;
-    lbl_80620140 = new ((cMemHeap*)0) Unk8031CD88;
+    lbl_80620140 = new ((cMemHeap*)0) cPictureCopier;
     fn_80322450();
 }
 
@@ -347,7 +340,7 @@ void InitializeSystem(int argc, char** argv)
     lbl_80620338 = ini->GetInt("display_batting_swing_lines", 0);
     lbl_8062033C = ini->GetInt("display_batting_check_swing_lines", 0);
     lbl_80620340 = ini->GetInt("display_batting_bat_ball_contact_lines", 0);
-    lbl_8061CBD0 = ini->GetInt("disable_check_swings", 0);
+    gDisableCheckSwings = ini->GetInt("disable_check_swings", 0);
     lbl_8061BE30 = 1;
     AudioSystem::Get();
     DVDChangeDir("DATA");
@@ -438,7 +431,7 @@ void StartUp(int argc, char** argv)
     audio->SetGroupVolume(1, volumes->GetVolume(1) / 255.0f, true);
     audio->SetGroupVolume(4, volumes->GetVolume(4) / 255.0f, true);
     audio->SetGroupVolume(2, volumes->GetVolume(2) / 255.0f, true);
-    fn_8031CE68();
+    cMoviePlayer::Create();
     fn_802ACFB0(lbl_8061E978);
     lbl_8061FEDC->DrawLoadingProgress(2, 16.0f / 20.5f);
     lbl_8061FEDC->DrawLoadingProgress(2, 18.2f / 20.5f);
@@ -671,8 +664,8 @@ int StartGame()
 void EndGame()
 {
     cRenderManager* renderManager = lbl_8061FEDC;
-    if (fn_8031C6A8())
-        fn_8031C6A8()->Stop();
+    if (cPresentationTransition::Get())
+        cPresentationTransition::Get()->Stop();
     cFEManager::Get()->Purge();
     DELETE_AND_CLEAR(lbl_8061B99C);
     DELETE_AND_CLEAR(lbl_8061B998);
@@ -731,7 +724,7 @@ void ShutDown()
     DELETE_AND_CLEAR(lbl_8061B984);
     DELETE_AND_CLEAR(lbl_8068F1F4);
     DELETE_AND_CLEAR(lbl_8068F1FC);
-    fn_8031D0F0();
+    cMoviePlayer::Destroy();
     DestroyGameSystems();
     cTunablesList::Get()->Shutdown();
     AudioSystem::Get()->Destroy();

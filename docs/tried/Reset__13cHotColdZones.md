@@ -1,4 +1,4 @@
-# cBatterAIUnk8::Reset (0x801D7918)
+# cHotColdZones::Reset (0x801D7918)
 
 The routine clears all nine labels and writes the duplicate-free secondary index list
 5, 1, 7, 3, 0, 4, 6, 2, 8. Both the batter constructor and Init call it before using the boxes.

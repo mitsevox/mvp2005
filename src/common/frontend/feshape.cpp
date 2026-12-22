@@ -116,7 +116,7 @@ void cFEShape::Draw()
         return;
     if (mColor.GetColor().w > 0.0f) {
         if (IsSharp(mTexture))
-            ((EAGL::TAR*)mImage)->SetFilterMode(EAGL::FM_POINT);
+            mImage->SetFilterMode(EAGL::FM_POINT);
         float x = mX;
         float y = mY;
         float width = mWidth;

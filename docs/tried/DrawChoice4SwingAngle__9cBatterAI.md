@@ -1,4 +1,4 @@
-# cBatterAI::Unk801C8DB0 (0x801C8DB0)
+# cBatterAI::DrawChoice4SwingAngle (0x801C8DB0)
 
 Selection 4 draws between 88 and 85, then independently negates that value if a
 second unit draw fails the at-least-0.5 test. The random call operands are
