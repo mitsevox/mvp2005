@@ -15,7 +15,6 @@
 #include "common/database/ingamedata/pitchlog.h"
 #include "common/spline.h"
 
-extern const float lbl_8061DC50;
 extern cBallTunables* gBallTuning;
 
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
@@ -399,6 +398,14 @@ int GetPitchGroup(int pitch)
     return group;
 }
 
+// What the settings of a batter's approach are worth at each of the 16 levels of a rating.
+int gUnk8061D4DC[] = {
+    5, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 45, 50, 55, 60
+};
+int gUnk8061D51C[] = {
+    2, 5, 7, 10, 12, 15, 17, 20, 22, 25, 27, 30, 35, 40, 45, 50
+};
+
 // Maps a raw rating to a value for the last three approach settings.
 int Unk8024F59C(int rating)
 {
@@ -408,7 +415,7 @@ int Unk8024F59C(int rating)
     } else {
         rating = 15;
     }
-    return lbl_8061D51C[rating];
+    return gUnk8061D51C[rating];
 }
 
 // Maps a raw rating to a value for the preceding six approach settings.
@@ -420,8 +427,166 @@ int Unk8024F5CC(int rating)
     } else {
         rating = 15;
     }
-    return lbl_8061D4DC[rating];
+    return gUnk8061D4DC[rating];
 }
+
+// The settings of the classes in player.h, in the order of the records player.cpp makes of them.
+float cPlayerFieldingTuning::sUnkD55C = 1.0f;
+float cPlayerFieldingTuning::sUnkD560 = 5.0f;
+float cPlayerFieldingTuning::sUnkD564 = 6.0f;
+float cPlayerFieldingTuning::sUnkD568 = 10.0f;
+float cPlayerFieldingTuning::sUnkD56C = 12.0f;
+float cPlayerFieldingTuning::sUnkD570 = 0.2f;
+float cPlayerFieldingTuning::sAssistTimeScale = 1.0f;
+float cPlayerFieldingTuning::sUnkD578 = 70.0f;
+float cPlayerFieldingTuning::sUnkD57C = 8.0f;
+float cPlayerFieldingTuning::sUnkD580 = 3.0f;
+float cPlayerFieldingTuning::sUnkD584 = 10.0f;
+float cPlayerFieldingTuning::sUnkD588 = 0.7071f;
+float cPlayerFieldingTuning::sUnkD58C = 6.5f;
+float cPlayerFieldingTuning::sUnkD590 = 12.0f;
+float cPlayerFieldingTuning::sUnkD594 = 5.0f;
+float cPlayerFieldingTuning::sUnkD598 = 10.0f;
+float cPlayerFieldingTuning::sUnkD59C = 12.0f;
+float cPlayerFieldingTuning::sUnkD5A0 = 8.0f;
+float cPlayerFieldingTuning::sUnkD5A4 = 10.0f;
+float cPlayerFieldingTuning::sUnkD5A8 = 0.1f;
+float cPlayerFieldingTuning::sUnkD5AC = 30.0f;
+float cPlayerFieldingTuning::sUnkD5B0 = 0.7071f;
+float cPlayerFieldingTuning::sUnkD5B4 = 0.5f;
+float cPlayerFieldingTuning::sPlayTimeLimit = 20.0f;
+float cPlayerFieldingTuning::sUnkD5BC = 2.0f;
+float cPlayerFieldingTuning::sUnkD5C0 = 4.0f;
+float cPlayerFieldingTuning::sUnkD5C4 = 1.5f;
+float cPlayerFieldingTuning::sUnkD5C8 = 1.0f;
+float cPlayerFieldingTuning::sUnkD5CC = 2.0f;
+float cPlayerFieldingTuning::sUnkD5D0 = 60.0f;
+float cPlayerFieldingTuning::sUnkD5D4 = 210.0f;
+float cPlayerFieldingTuning::sUnkD5D8 = 4.3f;
+float cPlayerFieldingTuning::sUnkD5DC = 90.0f;
+float cPlayerFieldingTuning::sUnkD5E0 = 230.0f;
+float cPlayerFieldingTuning::sUnkD5E4 = 4.3f;
+float cPlayerFieldingTuning::sUnkD5E8 = 30.0f;
+float cPlayerFieldingTuning::sUnkD5EC = 150.0f;
+float cPlayerFieldingTuning::sUnkD5F0 = 100.0f;
+float cPlayerFieldingTuning::sUnkD5F4 = 130.0f;
+
+float cPlayerModelScaleTuning::sReferenceSizeFeet = 5.75f;
+
+const char* cThrowMeterTunables::sClassName = "Throw_Meter";
+float cThrowMeterTunables::sUnkD600 = 0.35f;
+float cThrowMeterTunables::sUnkD604 = 0.9f;
+float cThrowMeterTunables::sUnkD608 = 0.2f;
+float cThrowMeterTunables::sUnkD60C = 1.0f;
+float cThrowMeterTunables::sUnkD610 = 0.6f;
+float cThrowMeterTunables::sUnkD614 = 0.0f;
+float cThrowMeterTunables::sUnkD618 = 0.0f;
+float cThrowMeterTunables::sUnkD61C = 4.0f;
+float cThrowMeterTunables::sUnkD620 = 4.0f;
+float cThrowMeterTunables::sUnkD624 = 13.5f;
+float cThrowMeterTunables::sUnkD628 = 0.0f;
+float cThrowMeterTunables::sUnkD62C = 11.0f;
+float cThrowMeterTunables::sHighestMeter = 1.2f;
+
+float cPlayerRatingThresholdTuning::sOdds[4][4] = {
+    { 70.0f, 20.0f, 10.0f, 0.0f },
+    { 20.0f, 60.0f, 20.0f, 0.0f },
+    { 10.0f, 20.0f, 60.0f, 10.0f },
+    { 0.0f, 20.0f, 50.0f, 30.0f }
+};
+float cPlayerRatingThresholdTuning::sAlternateDelays[] = { 0.2f, 0.15f, 0.1f, 0.05f };
+float cPlayerRatingThresholdTuning::sDelays[] = { 0.2f, 0.15f, 0.1f, 0.05f };
+float cPlayerRatingThresholdTuning::sBandLimits[] = { 59.0f, 79.0f, 89.0f, 100.0f };
+float cPlayerRatingThresholdTuning::sPassingBallBonus = 0.0f;
+float cPlayerRatingThresholdTuning::sSlowBallBonus = 5.0f;
+float cPlayerRatingThresholdTuning::sFastBallBonus = 0.0f;
+
+float cPlayerAttributeBlendTuning::sBandLimits[] = { 49.0f, 69.0f, 89.0f, 100.0f };
+float cPlayerAttributeBlendTuning::sTipChances[4][5] = {
+    { 0.3591f, 0.72675f, 2.85f, 6.0515f, 40.375f },
+    { 0.0855f, 0.171f, 1.2065f, 2.4225f, 20.14f },
+    { 0.0342f, 0.072675f, 0.95f, 1.7765f, 17.1f },
+    { 0.012825f, 0.029925f, 0.57f, 1.2065f, 12.065f }
+};
+float cPlayerAttributeBlendTuning::sEasyTipChances[4][5] = {
+    { 0.3591f, 0.72675f, 2.85f, 6.0515f, 12.825f },
+    { 0.0855f, 0.171f, 1.2065f, 2.4225f, 6.46f },
+    { 0.0342f, 0.072675f, 0.95f, 1.7765f, 4.75f },
+    { 0.012825f, 0.029925f, 0.57f, 1.2065f, 4.0375f }
+};
+float cPlayerAttributeBlendTuning::sMisplayChances[4][2] = {
+    { 2.0f, 4.0f },
+    { 1.6f, 3.2f },
+    { 1.2f, 2.4f },
+    { 0.8f, 1.6f }
+};
+float cPlayerAttributeBlendTuning::sDiveChances[] = { 30.0f, 45.0f, 60.0f, 75.0f };
+
+float cPlayerTuningUnkCCF0::sUnkD790 = 1.0f;
+float cPlayerTuningUnkCCF0::sUnkD794 = 0.2f;
+float cPlayerTuningUnkCCF0::sUnkD798 = 0.3f;
+float cPlayerTuningUnkCCF0::sUnkD79C = 0.11f;
+float cPlayerTuningUnkCCF0::sUnkD7A0 = 0.1f;
+float cPlayerTuningUnkCCF0::sUnkD7A4 = 0.2f;
+float cPlayerTuningUnkCCF0::sUnkD7A8[] = { 39.0f, 69.0f, 89.0f, 100.0f };
+float cPlayerTuningUnkCCF0::sUnkD7B8[] = { 0.08f, 0.09f, 0.1f, 0.11f };
+float cPlayerTuningUnkCCF0::sUnkD7C8[] = { 100.0f, 95.0f, 90.0f, 85.0f };
+
+float cPlayerThrowRatingTuning::sBandLimits[] = { 59.0f, 74.0f, 88.0f, 100.0f };
+float cPlayerThrowRatingTuning::sScales[] = { 0.82f, 0.88f, 0.94f, 1.0f };
+
+float cPlayerTuningUnkCCF8::sBandLimits[] = { 39.0f, 69.0f, 89.0f, 100.0f };
+float cPlayerTuningUnkCCF8::sPickoffChances[] = { 25.0f, 30.0f, 35.0f, 40.0f };
+
+float cPlayerInjuryTuning::sMajorChance = 30.0f;
+float cPlayerInjuryTuning::sLongAbsenceChance = 40.0f;
+int cPlayerInjuryTuning::sMinDays[] = {
+    1, 1, 1, 2, 10, 10, 5, 5, 10, 3, 3, 7, 10, 1, 3, 1, 1, 7, 7, 7, 1, 3, 1, 1, 3, 40, 40, 10, 10,
+    14, 14, 14, 21, 21, 21, 21, 14, 30, 21, 1, 15, 60, 30, 30, 40, 50, 50, 50, 40, 0
+};
+int cPlayerInjuryTuning::sMaxDays[] = {
+    1, 15, 15, 15, 20, 20, 10, 10, 15, 14, 14, 10, 15, 3, 14, 14, 3, 15, 15, 15, 15, 15, 15, 4, 7,
+    60, 60, 21, 21, 20, 20, 20, 28, 40, 40, 28, 20, 60, 40, 28, 30, 100, 50, 50, 60, 100, 100, 80,
+    60, 0
+};
+int cPlayerInjuryTuning::sLongMinDays[] = {
+    1, 15, 15, 15, 20, 20, 10, 10, 15, 14, 14, 10, 15, 3, 14, 14, 3, 15, 15, 15, 15, 15, 15, 2, 7,
+    365, 365, 22, 22, 21, 21, 21, 29, 29, 29, 29, 21, 61, 60, 29, 31, 61, 51, 51, 51, 61, 61, 61,
+    61, 0
+};
+int cPlayerInjuryTuning::sLongMaxDays[] = {
+    1, 15, 15, 15, 20, 20, 10, 10, 15, 14, 14, 10, 15, 3, 14, 14, 3, 15, 15, 15, 15, 15, 15, 5, 7,
+    365, 365, 35, 35, 28, 28, 28, 40, 40, 40, 40, 28, 120, 365, 65, 60, 365, 70, 70, 70, 365, 365,
+    365, 365, 0
+};
+float cPlayerInjuryTuning::sWeights[] = {
+    0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+    1.0f, 0.0f
+};
+float cPlayerInjuryTuning::sBaseRunning = 0.25f;
+float cPlayerInjuryTuning::sFeetFirstSliding = 0.25f;
+float cPlayerInjuryTuning::sHeadFirstSliding = 0.25f;
+float cPlayerInjuryTuning::sDoublePlayThrow = 5.0f;
+float cPlayerInjuryTuning::sPitcherStamina = 2.0f;
+float cPlayerInjuryTuning::sPitcherThrow = 0.01f;
+float cPlayerInjuryTuning::sComebackerHead = 50.0f;
+float cPlayerInjuryTuning::sComebackerBody = 7.0f;
+float cPlayerInjuryTuning::sComebackerLimbs = 5.0f;
+float cPlayerInjuryTuning::sDiveCatch = 1.0f;
+float cPlayerInjuryTuning::sNearWall = 0.0f;
+float cPlayerInjuryTuning::sNearDugout = 0.1f;
+float cPlayerInjuryTuning::sHomeTag = 5.0f;
+float cPlayerInjuryTuning::sWallCatch = 1.0f;
+float cPlayerInjuryTuning::sHitByPitch = 3.0f;
+float cPlayerInjuryTuning::sBrawl = 10.0f;
+float cPlayerInjuryTuning::sHitByFoulBall = 1.5f;
+
+float gUnk8061DC4C = 1.0f; // nothing reads it
+float gLowestThrowMeter = 0.0f;
+
+int gForceInjuries = 0; // the debug menu's switch: every injury roll succeeds
 
 // Installs the stock throw-meter tuning record.
 cThrowMeterTunables::cThrowMeterTunables() : cTunables(0x4DACE415)
@@ -787,7 +952,7 @@ float cPlayerRunnerWatch::GetHardestThrowSpeed(float distance, float speed)
 // The same with the meter at its lowest.
 float cPlayerRunnerWatch::GetSoftestThrowSpeed(float distance, float speed)
 {
-    return GetThrowSpeed(lbl_8061DC50, distance, speed);
+    return GetThrowSpeed(gLowestThrowMeter, distance, speed);
 }
 
 // How fast the player throws, in inches a second. meter is how far the throw meter got, distance is

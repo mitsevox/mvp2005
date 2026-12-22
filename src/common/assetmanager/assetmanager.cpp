@@ -2184,6 +2184,13 @@ void cStadiumAssets::ReleaseModelTags()
     DELETE_ARRAY_AND_CLEAR(mVisibility.mUserAligned.mIsHidden);
 }
 
+// Puts the grain over the picture.
+inline void cFilmGrain::Start()
+{
+    mIsOn = 1;
+    mTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("noiz"));
+}
+
 // Builds the ballpark for a scene from what is loaded: the actor and what draws its parts, the spectators,
 // the ground that the ball bounces off, the scoreboard and the big screen.
 cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, cStadiumScoreboard** scoreboard,

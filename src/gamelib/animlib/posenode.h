@@ -8,6 +8,20 @@
 class cSceneObject;
 struct cWarpPlayback;
 
+// Playback defaults shared by animation info and the active playback record. In progress.
+struct cAnimPlaybackSettings {
+    void Reset();
+    // Leaves the current settings in place when no source is supplied.
+    void CopyFrom(const cAnimPlaybackSettings* other);
+    // Meant for the settings of a further animation that is blended in; they are ignored.
+    void Combine(const cAnimPlaybackSettings* other);
+
+    float mDataRate;
+    char mLoop;
+    char mPad05[3]; // Padding or packed playback fields remain unresolved.
+    bool mMirror;
+};
+
 // Tells where the nodes of a skeleton are.
 class cNodeSource {
 public:

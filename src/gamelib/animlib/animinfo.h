@@ -2,11 +2,10 @@
 #define GAMELIB_ANIMLIB_ANIMINFO_H
 
 #include "common/parsable.h"
+#include "gamelib/animlib/posenode.h"
 #include "gamelib/tunables.h"
 
 class cAnimationEvent;
-class cLibNode;
-class cNodeSource;
 class cWarpObject;
 
 // A marker's two name hashes and the playback window associated with it.
@@ -47,19 +46,7 @@ private:
     cAnimationEventEntry* mEntries;
 };
 
-// Playback defaults shared by animation info and the active playback record. In progress.
-struct cAnimPlaybackSettings {
-    void Reset();
-    // Leaves the current settings in place when no source is supplied.
-    void CopyFrom(const cAnimPlaybackSettings* other);
-    // Meant for the settings of a further animation that is blended in; they are ignored.
-    void Combine(const cAnimPlaybackSettings* other);
-
-    float mDataRate;
-    char mLoop;
-    char mPad05[3]; // Padding or packed playback fields remain unresolved.
-    bool mMirror;
-};
+extern unsigned int lbl_8069593C; // the hash of "cAnimInfo"
 
 // The playback settings registered under the retail name "cAnimInfo". In progress.
 class cAnimInfo : public cTunables {
@@ -67,12 +54,15 @@ public:
     cAnimInfo();
     virtual ~cAnimInfo();
     virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
+    // Supplies the class name used by the shared tuning system.
+    virtual const char* GetName() { return GetTypeName(); }
+    // The registry keys these records by the hash of their class name.
+    virtual unsigned int GetTypeId() { return lbl_8069593C; }
     virtual cTunables* Create();
     virtual void Slot6();
 
-    static const char* GetTypeName();
+    // Names the playback settings class for registration and lookup.
+    static const char* GetTypeName() { return "cAnimInfo"; }
     static cAnimInfo* Find(unsigned int nameHash);
 
     // Frames per second.
