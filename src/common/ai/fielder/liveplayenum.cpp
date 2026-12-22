@@ -18,7 +18,7 @@ extern "C" void fn_8020A90C(FieldingPredictor* predictor, int option);
 extern "C" void fn_8020B00C(FieldingPredictor* predictor, int option);
 extern "C" int fn_8020B944(FieldingPredictor* predictor, cFielderCommandSet* commands);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* first);
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 
 // Uses the shared play evaluation for a half-inning with no outs.
 void FieldingPredictor::EvaluateNoOutsPlay(int mode)
@@ -300,12 +300,12 @@ float cLivePlayAI::EstimateThrowRelease(cBallActor* ball, cPlayer* player, int b
 float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const COORD3& target,
                                        int animation, COORD3* point, float* throwSpeed)
 {
-    if (animation == 1) {
-        fn_8033E958("BUG_HUNT! throw_style = ANIM_THROW_UNKNOWN\n");
+    if (animation == ANIM_THROW_UNKNOWN) {
+        ReportDebugMessage("BUG_HUNT! throw_style = ANIM_THROW_UNKNOWN\n");
         *(int*)5 = 6;
     }
-    if (animation == 0) {
-        fn_8033E958("BUG_HUNT! throw_style = ANIM_THROW_NONE\n");
+    if (animation == ANIM_THROW_NONE) {
+        ReportDebugMessage("BUG_HUNT! throw_style = ANIM_THROW_NONE\n");
         *(int*)7 = 8;
     }
     float result = 0.0f;
@@ -317,7 +317,7 @@ float cLivePlayAI::PredictThrowRelease(cBallActor* ball, cPlayer* player, const 
     float time = 0.0f;
     int found = action->PredictEvent(&time, point, 0, 0);
     if (throwSpeed)
-        *throwSpeed = goal->GetSelectionTime();
+        *throwSpeed = goal->GetThrowSpeed();
     if (found == 1) {
         if (point && point->y == -1000.0f)
             *point = ball->mPosition;
@@ -350,7 +350,7 @@ float cLivePlayAI::TabulateThrowRelease(cBallActor* ball, cPlayer* player, const
     goal->SelectAnimation(animation);
     action->SetUnk40(10);
     if (throwSpeed)
-        *throwSpeed = goal->GetSelectionTime();
+        *throwSpeed = goal->GetThrowSpeed();
     ReturnOwnedActionChain(action);
 
     float heading = player->mNodes618[0]->GetHeading();
@@ -438,7 +438,7 @@ float cLivePlayAI::GetBaseTossTime(cPlayer* player, int base, COORD3* point, flo
     cPlayerAction* action = player->TakePooledActions(1);
     cActionGoalUnk5* goal = action->StartThrow();
     goal->SelectAnimation(8);
-    *throwSpeed = goal->GetSelectionTime();
+    *throwSpeed = goal->GetThrowSpeed();
     ReturnOwnedActionChain(action);
     return time;
 }

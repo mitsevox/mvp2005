@@ -61,7 +61,6 @@ bool UpdateDoubleheaderPhase() {
 
 // Starts with no elements and no day.
 cFECalendarCell::cFECalendarCell() {
-    mDate.Clear();
     mGroup = 0;
     mHighlight = 0;
     Clear();
@@ -199,7 +198,7 @@ void cFECalendarCell::Refresh() {
 
 // Marks the square when its day is today.
 void cFECalendarCell::ShowToday() {
-    PackedCalendarDate today = fn_80329FA0(cSeason::Get()->GetCurrentDay());
+    PackedCalendarDate today = GetDayDate(cSeason::Get()->GetCurrentDay());
     if (mDate.month == today.month && mDate.day == today.day && mDate.year == today.year)
         mHighlight->SetSelected(true);
     else

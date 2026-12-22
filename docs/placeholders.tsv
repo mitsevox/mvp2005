@@ -17,9 +17,11 @@ class	Unk802FF6B4	src/unk/scenerender.h
 class	Unk80308C74	src/unk/native_render_api.h
 class	Unk8030B000	src/unk/scenerender.h
 class	Unk8031F0C4	src/common/ai/scenes/scene.h
-class	Unk8033CAB4	src/unk/unk_80328234.cpp
-class	Unk8033CB30	src/unk/unk_80328234.cpp
-class	Unk8033CC0C	src/unk/unk_80328234.cpp
+class	Unk80329908	src/unk/unk_80329908.h
+class	Unk80329AAC	src/unk/unk_80329908.h
+class	Unk8033CAB4	src/unk/curves.cpp
+class	Unk8033CB30	src/unk/curves.cpp
+class	Unk8033CC0C	src/unk/curves.cpp
 class	Unk80353BF8	src/common/database/season.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
@@ -90,6 +92,7 @@ declared	cBackend::SetUnk90	src/common/database/ingamedata/backend.h
 declared	cBackend::SetUnk94	src/common/database/ingamedata/backend.h
 declared	cBackend::SetUnk98	src/common/database/ingamedata/backend.h
 declared	cBackend::SetUnk9C	src/common/database/ingamedata/backend.h
+declared	cCatchGoal::GetUnk7C	src/common/animation/catchgoal.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256B90	src/common/ai/player/player.h
@@ -153,6 +156,7 @@ declared	cGameConditions::SetUnk94	src/common/database/ingamedata/backend.h
 declared	cGameConditions::SetUnk98	src/common/database/ingamedata/backend.h
 declared	cGameConditions::SetUnk9C	src/common/database/ingamedata/backend.h
 declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
+declared	cGoalMovement::GetUnk80	src/common/animation/movementgoal.h
 declared	cGoalMovement::SetUnk78	src/common/animation/movementgoal.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cHotColdZones::SetUnk24	src/common/ai/batter/batterai.h
@@ -747,6 +751,10 @@ symbol	Slot2__14cRenderManager	0x803239E8
 symbol	Slot3__14cRenderManager	0x80323A0C
 symbol	Slot4__14cRenderManager	0x80323A2C
 symbol	ClientSlot5__5cRain	0x80323AE0
+symbol	Unk80329AA8__11Unk80329908	0x80329AA8
+symbol	Unk80329AE0__11Unk80329AAC	0x80329AE0
+symbol	Unk80329AE4__11Unk80329AAC	0x80329AE4
+symbol	Unk8032D36C	0x8032D36C
 symbol	Unk8033CB2C__11Unk8033CAB4	0x8033CB2C
 symbol	ClientSlot6__11cAnimClient	0x8033FA6C
 symbol	ClientSlot7__11cAnimClient	0x8033FAA0
@@ -1144,10 +1152,9 @@ symbol	gUnk8061DC4C	0x8061DC4C
 symbol	gUnk806279CC	0x806279CC
 symbol	gUnk8068B7BC	0x8068B7BC
 symbol	gUnk8068B7C4	0x8068B7C4
-symbol	gUnk8068C408	0x8068C408
-symbol	gUnk8068C410	0x8068C410
 symbol	sTuningUnkCCF0	0x8068CCF0
 symbol	gUnk8068CD10	0x8068CD10
+symbol	gUnk80691C3C	0x80691C3C
 symbol	gUnk806EF990	0x806EF990
 symbol	gUnk806EF998	0x806EF998
 symbol	gUnk806EF9A0	0x806EF9A0

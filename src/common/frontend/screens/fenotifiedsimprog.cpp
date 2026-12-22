@@ -156,12 +156,12 @@ void cFENotifiedSimProg::PlayToYearEnd(int withDates, int value2, int value3) {
         ShowStart();
     }
     int lastRow = lbl_8061930C->CountGames(0) - 1;
-    PackedCalendarDate lastDate = fn_80329FA0(lbl_8061930C->GetGameDay(lastRow, 0));
-    PackedCalendarDate date = fn_80329FA0(mTargetDay);
+    PackedCalendarDate lastDate = GetDayDate(lbl_8061930C->GetGameDay(lastRow, 0));
+    PackedCalendarDate date = GetDayDate(mTargetDay);
     date.day = 1;
     date.month = 1;
     date.year = lastDate.year + 1;
-    mTargetDay = fn_80329E74(date);
+    mTargetDay = GetDayNumber(date);
     mState = SIMSTATE_YEAR_END;
     Start(withDates, value2, title, value3);
 }
@@ -347,7 +347,7 @@ void cFENotifiedSimProg::ShowStart() {
     if (mWithDates == 1) {
         unsigned short dateText[100];
         unsigned short text[100];
-        PackedCalendarDate date = fn_80329FA0(season->mTargetDay);
+        PackedCalendarDate date = GetDayDate(season->mTargetDay);
         FormatDate(&date, dateText, 2);
         USTR_substitute(text, lbl_8061977C->GetText(16834), dateText);
         mTargetDate->SetText(text);
@@ -417,7 +417,7 @@ void cFENotifiedSimProg::ShowProgress() {
     ShowChemistry(1, day, 1, &lbl_806217B4);
     ShowChemistry(2, day, 2, &lbl_806217B8);
     ShowChemistry(3, day, 3, &lbl_806217BC);
-    PackedCalendarDate date = fn_80329FA0(day);
+    PackedCalendarDate date = GetDayDate(day);
     FormatDate(&date, text, 2);
     mCurrentDate->SetText(text);
     if (cFESettings::Get()->IsDynasty()) {

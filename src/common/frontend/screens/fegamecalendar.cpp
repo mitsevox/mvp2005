@@ -350,7 +350,7 @@ void cFEGameCalendar::OnTeamChanged(unsigned int team) {
 void cFEGameCalendar::OnDayPicked(cFECalendarCell* cell) {
     if (cell->mKind != CALENDAR_DAY_NONE) {
         int level = lbl_8061930C->GetTeamLevel(mTeam);
-        int day = fn_80329E74(cell->mDate);
+        int day = GetDayNumber(cell->mDate);
         bool isOver = cell->mKind == CALENDAR_DAY_PLAYED || IsPast(cell->mDate)
                       || (day == cSeason::Get()->GetCurrentDay()
                           && cSeason::Get()->mCalendar->IsDayPlayed(day, level));
@@ -369,7 +369,7 @@ void cFEGameCalendar::OnDayPicked(cFECalendarCell* cell) {
 
 // Whether the day is before today. The year is not looked at.
 bool cFEGameCalendar::IsPast(PackedCalendarDate date) {
-    PackedCalendarDate today = fn_80329FA0(cSeason::Get()->GetCurrentDay());
+    PackedCalendarDate today = GetDayDate(cSeason::Get()->GetCurrentDay());
     if (date.month > today.month)
         return false;
     if (date.month == today.month && date.day >= today.day)
@@ -382,7 +382,7 @@ void cFEGameCalendar::TellAfterSeason(int level, int lastDay) {
     unsigned short dateText[32];
     unsigned short text[100];
     DatabaseLocaleResources* resources = lbl_8061977C;
-    PackedCalendarDate date = fn_80329FA0(lastDay);
+    PackedCalendarDate date = GetDayDate(lastDay);
     FormatDate(&date, dateText, FEDATE_MONTH_AND_DAY);
     USTR_substitute2(text, resources->GetText(17972), resources->GetText(GetLevelText(level)),
                      dateText);
@@ -523,11 +523,11 @@ void cFEGameCalendar::OnNavBar(int command, int pad) {
         break;
     }
     case GAME_CALENDAR_PLAY_TO_DAY:
-        day = fn_80329E74(GetSelectedCell()->mDate);
+        day = GetDayNumber(GetSelectedCell()->mDate);
         mSimulation->PlayToDay(day, 1, 0, 0, 0);
         break;
     case GAME_CALENDAR_PLAY_PAST_DAY:
-        day = fn_80329E74(GetSelectedCell()->mDate);
+        day = GetDayNumber(GetSelectedCell()->mDate);
         mSimulation->PlayPastDay(day, 1, 0, 0, 1);
         break;
     case GAME_CALENDAR_SHOW_PROMOTIONS: {

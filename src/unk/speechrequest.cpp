@@ -3,7 +3,7 @@
 #include "unk/speechparms.h"
 #include "unk/speechstate.h"
 
-extern "C" int fn_8033E958(const char* format, ...);
+extern "C" int ReportDebugMessage(const char* format, ...);
 
 // One case of the switches below. What it does with its line's parameters calls them parms.
 #define SPEECH_LINE(event, line, action)                                                                        \
@@ -413,7 +413,7 @@ void FillSpeechRequest(SpeechRequest* request, PlayState* play)
     SPEECH_LINE(ptcom_stuff_cc, *request, )
     SPEECH_LINE(ptcom_no_stuff_cc, *request, )
     default:
-        fn_8033E958("Attempt to create event number %d failed\n", request->mEvent);
+        ReportDebugMessage("Attempt to create event number %d failed\n", request->mEvent);
         break;
     }
 }

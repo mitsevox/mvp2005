@@ -38,7 +38,7 @@ void WriteDiagnosticSamples() {
         char line[64];
         char grade[128];
         USTR_strcpyW(grade, lbl_806215DC[i].mGrade);
-        PackedCalendarDate date = fn_80329FA0(lbl_806215DC[i].mDay);
+        PackedCalendarDate date = GetDayDate(lbl_806215DC[i].mDay);
         sprintf(line, "%02d/%02d/%02d,%3.3f,%1.3f,%3.3f,%1.3f,%3.3f,%1.3f,%s\n", date.day,
                 date.month, date.year % 100, lbl_806215DC[i].mChemistry[0],
                 lbl_806215DC[i].mWinning[0], lbl_806215DC[i].mChemistry[1],

@@ -95,7 +95,7 @@ void cFECalendar::SetUpMonths() {
                 firstDay = day;
         }
     }
-    PackedCalendarDate first = fn_80329FA0(firstDay);
+    PackedCalendarDate first = GetDayDate(firstDay);
 
     int lastDay = 0;
     for (int level = 0; level < kTeamLevelCount; ++level) {
@@ -106,7 +106,7 @@ void cFECalendar::SetUpMonths() {
                 lastDay = day;
         }
     }
-    PackedCalendarDate last = fn_80329FA0(lastDay);
+    PackedCalendarDate last = GetDayDate(lastDay);
     int lastMonth = last.month - 1;
 
     mYear = last.year;
@@ -120,10 +120,10 @@ void cFECalendar::SetUpMonths() {
     mMonth = mFirstMonth;
 
     int weekday = GregorianWeekday(lastMonth, 1, mYear);
-    if (fn_8032A2CC(lastMonth, mYear) == 30 && weekday > 5) {
+    if (GetDaysInMonth(lastMonth, mYear) == 30 && weekday > 5) {
         if (last.day > NUM_CELLS - weekday)
             ++lastMonth;
-    } else if (fn_8032A2CC(lastMonth, mYear) == 31 && weekday > 4) {
+    } else if (GetDaysInMonth(lastMonth, mYear) == 31 && weekday > 4) {
         if (last.day > NUM_CELLS - weekday)
             ++lastMonth;
     }
@@ -211,7 +211,7 @@ void cFECalendar::ShowToday() {
 
 // Shows the month of a day of the season and selects the day.
 void cFECalendar::ShowDay(int day) {
-    PackedCalendarDate date = fn_80329FA0(day);
+    PackedCalendarDate date = GetDayDate(day);
     int monthIndex = GetMonthIndex(date.month - 1, date.day);
     if (monthIndex < mMonths->Get("MONTH", true)->AsTextList()->GetCount()) {
         mMonths->SetIndex(monthIndex);
@@ -264,11 +264,10 @@ void cFECalendar::RefreshMonth() {
 // month before come first, and 0 when the weekday of the first decides it.
 void cFECalendar::FillMonth(int index) {
     int games[kMaxMonthGames];
-    PackedCalendarDate date;
     cFECalendarCell* cell = 0;
     int count = cSeason::Get()->mCalendar->ListMonthGames(mTeam, games, kMaxMonthGames, mMonth);
     int level = lbl_8061930C->GetTeamLevel(mTeam);
-    date.Clear();
+    PackedCalendarDate date;
     date.year = mYear;
     date.month = mMonth + 1;
     if (index == 0) {
@@ -282,7 +281,7 @@ void cFECalendar::FillMonth(int index) {
 
     int first = kNoGame;
     int second = kNoGame;
-    int days = fn_8032A2CC(mMonth, mYear);
+    int days = GetDaysInMonth(mMonth, mYear);
     for (int day = 1; day <= days; ++index, ++day) {
         if (index < NUM_CELLS)
             cell = GetCell(index);
@@ -308,14 +307,13 @@ void cFECalendar::FillMonth(int index) {
 // after them.
 int cFECalendar::FillLastDays(int month, int day, int index) {
     int games[kMaxMonthGames];
-    PackedCalendarDate date;
     cFECalendarCell* cell = 0;
-    int days = fn_8032A2CC(month, mYear);
+    int days = GetDaysInMonth(month, mYear);
     int count = cSeason::Get()->mCalendar->ListMonthGames(mTeam, games, kMaxMonthGames, month);
     int level = lbl_8061930C->GetTeamLevel(mTeam);
     int first = kNoGame;
     int second = kNoGame;
-    date.Clear();
+    PackedCalendarDate date;
     date.month = month + 1;
     date.year = mYear;
     for (int i = day; i <= days; ++i) {
@@ -336,11 +334,10 @@ bool cFECalendar::FindGames(const int* games, int count, int day, int* first, in
                             int level) {
     *first = kNoGame;
     *second = kNoGame;
-    PackedCalendarDate date;
     cDatabaseTableManager* database = lbl_8061930C;
-    date.Clear();
+    PackedCalendarDate date;
     for (int i = 0; i < count; ++i) {
-        date = fn_80329FA0(database->GetGameDay(games[i], level));
+        date = GetDayDate(database->GetGameDay(games[i], level));
         if (day == date.day) {
             if (*first != kNoGame) {
                 *second = games[i];
@@ -382,9 +379,9 @@ int cFECalendar::GetMonthIndex(int month, int day) {
 // months count from 1 for January.
 int cFECalendar::GetFirstDayLeftOver(int month) {
     int weekday = GregorianWeekday(month - 1, 1, mYear);
-    if (fn_8032A2CC(month - 1, mYear) == 30 && weekday > 5)
+    if (GetDaysInMonth(month - 1, mYear) == 30 && weekday > 5)
         return NUM_CELLS + 1 - weekday;
-    if (fn_8032A2CC(month - 1, mYear) == 31 && weekday > 4)
+    if (GetDaysInMonth(month - 1, mYear) == 31 && weekday > 4)
         return NUM_CELLS + 1 - weekday;
     return 0;
 }
@@ -435,7 +432,7 @@ void cFECalendar::Unk240() {
             cFESettings::Get()->mStampFlags = 0;
             int gameCount = lbl_8061930C->CountGames(level);
             PackedCalendarDate last =
-                fn_80329FA0(lbl_8061930C->GetGameDay(gameCount - 1, level));
+                GetDayDate(lbl_8061930C->GetGameDay(gameCount - 1, level));
             int lastIndex = mMonths->Get("MONTH", true)->AsTextList()->GetCount() - 1;
             if (last.month - 1 > GetMonthAt(lastIndex))
                 SetUpMonths();

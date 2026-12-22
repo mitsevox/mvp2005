@@ -297,7 +297,7 @@ void cFETradeConfirm::ShowPlayer(unsigned int player, int side, int row, unsigne
     if (cFESettings::Get()->IsFranchise())
         today = lbl_8061930C->GetCurrentDay();
     else
-        today = fn_80329E74(lbl_80691FA0);
+        today = GetDayNumber(lbl_80691FA0);
     const float daysPerYear = 365.25f;
     sprintf(age, "%d", (int)((today - birthday + 1) / daysPerYear));
     group->Get("AGEVAL", true)->AsText()->SetText(age);

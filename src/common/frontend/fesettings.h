@@ -12,12 +12,6 @@
 // The database's team codes.
 extern const char* sTeamNames[];
 
-// A day of the calendar, none at first.
-struct cFEDate : public PackedCalendarDate {
-    cFEDate() { Clear(); }
-    cFEDate(const PackedCalendarDate& date) : PackedCalendarDate(date) {}
-};
-
 // The playoff series the game belongs to.
 struct cFESeries {
     int mRound;      // -1 no playoffs, 0 division series, 1 championship series, 2 World Series
@@ -96,7 +90,7 @@ public:
     int mUnk000;
     int mUnk004;
     int mUnk008;
-    cFEDate mDate;                // 0x00C
+    PackedCalendarDate mDate;     // 0x00C
     int mUnk010;
     int mUnk014;
     int mUnk018;

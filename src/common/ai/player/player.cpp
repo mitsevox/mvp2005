@@ -50,6 +50,7 @@
 #include "eagl/state.h"
 #include "eagl/tevstage.h"
 #include "eagl/viewport.h"
+#include "unk/animclientregistry.h"
 #include "unk/native_render_model.h"
 #include "common/script/scriptcommandcontext.h"
 #include "common/geomlib/geom.h"
@@ -707,7 +708,7 @@ void cPlayer::Init()
     mFloat8E8 = 0.0f;
     mFloat8EC = 1.0f;
     mThrowKind = kThrowNone;
-    mThrowSelection = 0;
+    mThrowDifficulty = 0;
     mPos8F8 = gZeroCoord3;
     mFloat904 = 0.0f;
     mWatchedBall = 0;
@@ -4095,9 +4096,9 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         mScene->mUnk700->NotifyBullpenBallEvent(ball);
     } else if (mThrowKind == kThrowFielder) {
         cActionGoalUnk5* goal = GetThrow();
-        unsigned int selection = goal ? goal->GetSelectionForPlayer(this) : 0;
+        unsigned int difficulty = goal ? goal->GetThrowDifficultyForPlayer(this) : 0;
         const float lowDepth = 24.0f;
-        mThrowSelection = selection;
+        mThrowDifficulty = difficulty;
         int isLow = target.y < 0.0f && target.y > -lowDepth;
         int isTracked = 0;
         int slot = mScene->mUnk700->mFielderAI->GetTrackedFielderSlot();
@@ -4106,12 +4107,13 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         cThrowEvent event;
         event.mPlayer = this;
         event.mReceiver = receiver;
-        event.SetUnk10(selection * 0.25f);
+        event.SetUnk10(difficulty * 0.25f);
         event.mBall = ball;
         event.mIsLow = isLow;
         event.mIsTracked = isTracked;
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-        if (goal && (goal->GetAnimation() == 23 || goal->GetAnimation() == 24)) {
+        if (goal && (goal->GetAnimation() == ANIM_THROW_PIVOT_JUMP
+                     || goal->GetAnimation() == ANIM_THROW_JUMP)) {
             cSlideEvent slide;
             slide.mThrower = this;
             slide.SetUnkC(1);
@@ -5313,9 +5315,6 @@ void cPlayer::Unk8024C0D0()
     mBattingRatings.RefreshRatings();
 }
 
-// Asks for the players' textures to be built again.
-extern "C" void fn_803296AC();
-
 // The look of a player who is nobody on the roster: a head that is nobody's and no name, number or
 // hair. The textures built for the player are then out of date.
 void cPlayer::SetGenericAppearance()
@@ -5331,7 +5330,7 @@ void cPlayer::SetGenericAppearance()
     mAppearance.mHairColour = 0;
     mAppearance.mFacialHair = 0;
     mShownAppearance = mAppearance;
-    fn_803296AC();
+    MarkAnimModelsChanged();
 }
 
 // Copies one of the names of a team's manager into output.

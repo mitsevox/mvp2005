@@ -79,17 +79,17 @@ void cFETSCelebrate::FillElement(cFEElement* element) {
     if (element->GetElementType() == FEELEMENT_TEXT) {
         if (strncmp(sDateName, element->mName, strlen(sDateName)) == 0) {
             unsigned short text[50];
-            PackedCalendarDate date = fn_80329FA0(cSeason::Get()->GetCurrentDay());
+            PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
             FormatDate(&date, text, FEDATE_MONTH_AND_DAY);
             element->AsText()->SetText(text);
         } else if (strncmp(sDayName, element->mName, strlen(sDayName)) == 0) {
-            PackedCalendarDate date = fn_80329FA0(cSeason::Get()->GetCurrentDay());
+            PackedCalendarDate date = GetDayDate(cSeason::Get()->GetCurrentDay());
             int textId =
                 GetWeekdayAbbreviationId(GregorianWeekday(date.month - 1, date.day, date.year));
             element->AsText()->SetTextId(textId);
         } else if (strncmp(sYearName, element->mName, strlen(sYearName)) == 0) {
             char text[50];
-            sprintf(text, "%d", fn_80329FA0(cSeason::Get()->GetCurrentDay()).year);
+            sprintf(text, "%d", GetDayDate(cSeason::Get()->GetCurrentDay()).year);
             element->AsText()->SetText(text);
         }
     } else if (element->GetElementType() == FEELEMENT_GROUP ||
