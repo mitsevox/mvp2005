@@ -26,6 +26,9 @@ public:
     bool Add(int button, const unsigned short* text);              // 0x80125220
     bool Add(int button, const unsigned short* text, int command); // 0x80125268
 
+    // Goes back to the screen and the buttons that the bar had before.
+    void Restore(); // 0x80125BC0
+
 private:
     cFEMenuScreen* mScreen;
     char mPad138[4]; // Not read by the code matched so far.
@@ -34,5 +37,8 @@ private:
     int mCommands[4][2];
     char mPad17C[0x74]; // Not read yet.
 };
+
+// Offers the user profile that is in use on a bar, with its name, or the choice of one.
+void AddProfileButton(cFENavBar* navBar, int command); // 0x800E25E0
 
 #endif

@@ -40,6 +40,14 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    static void Unk80488CD4(int choice, int screen);
+    static void Unk80488CD8(int choice, int screen);
+
+    // Fills the panel with the selected player.
+    void ShowSelectedPlayer();
+    // Lights the given list and makes it the one in use.
+    void SetActiveGrid(cFEGridGroup* grid);
+
 private:
     int mUnk134;
     int mUnk138;
@@ -48,7 +56,7 @@ private:
     cFEGroup* mLeftInfo;
     cFEGroup* mRightInfo;
     cFESpinGroup* mPromotionSpin;
-    int mUnk150;
+    cFEGridGroup* mActiveGrid;
     int mUnk154;
     int mUnk158;
     int mUnk15C;

@@ -5,10 +5,10 @@
 // are open): from the first function that asserts with this path (0x802E0658), after
 // constraintgroup.cpp, to the table setter's end (0x802E21FC), before Geom::CopyProperties.
 // The asserts' __LINE__ values are EA's, set with #line.
-// In progress: RayToSphere (0x802E0E50) is not written yet.
 #include "common/geomlib/constraintgroup.h"
 #include "common/geomlib/geomgroup.h"
 #include "common/geomlib/geomlib.h"
+#include "common/geomlib/geomray.h"
 #include "common/geomlib/geomskeleton.h"
 #include "common/geomlib/geomsphere.h"
 
@@ -69,6 +69,91 @@ GeomIntersection* SkeletonToShape(Geom* a, Geom* b, GeomIntersectionList* result
 // A sphere against a ray is the ray against the sphere.
 GeomIntersection* SphereToRay(Geom* a, Geom* b, GeomIntersectionList* results) {
     return RayToSphere(b, a, results);
+}
+
+// Finds where a thick ray first touches a sphere.
+GeomIntersection* RayToSphere(Geom* a, Geom* b, GeomIntersectionList* results) {
+#line 228
+    GEOM_ASSERT(a->mType == GEOM_RAY);
+    GEOM_ASSERT(b->mType == GEOM_SPHERE);
+    GeomRay* ray = (GeomRay*)a;
+    GeomSphere* sphere = (GeomSphere*)b;
+    // Never set: the test for a ray that starts inside is the overlap below.
+    bool inside = false;
+    float distSq, missSq, along, alongSq, half, radiusSq, radius, tFar;
+    COORD4 point;
+    float t;
+    COORD4 start = ray->Start();
+    COORD4 dir = ray->Dir();
+    GeomVec4 toCenter = v4sub(sphere->Center(), start);
+    radius = sphere->mRadius + ray->Radius();
+    radiusSq = radius * radius;
+    distSq = v4dot(toCenter, toCenter);
+    if (distSq < radiusSq) {
+        // The ray starts touching the sphere: push out along the line between them.
+        GeomIntersectionRecord* result = gGeomLib->AllocResult();
+        t = v4length(toCenter);
+        v4scaleby(&toCenter, 1.0f / t);
+        v4copy(&result->mPoint,
+               v4copy(&point, v4sub(sphere->Center(), v4scale(toCenter, sphere->mRadius))));
+        v4copy(&result->mPoints[0], v4add(ray->End(), v4scale(toCenter, ray->Radius())));
+        result->Plane() = PlaneThrough(v4neg(toCenter), point);
+        result->Depth() = radius - t;
+        result->ShapeA() = a;
+        result->ShapeB() = b;
+        result->MaterialA() = a->Material();
+        result->MaterialB() = b->Material();
+        result->Distance() = 0.0f;
+        results->Add(result);
+        return result;
+    }
+
+    // Where the ray's middle line crosses a sphere with both radii.
+    along = v4dot(toCenter, dir);
+    if (along < 0.0f && distSq > radiusSq)
+        return 0;
+    alongSq = along * along;
+    missSq = distSq - alongSq;
+    if (missSq > radiusSq)
+        return 0;
+    half = sqrtf(radiusSq - missSq);
+    if (distSq > radiusSq) {
+        t = along - half;
+        tFar = along + half;
+    } else {
+        tFar = along - half;
+        t = along + half;
+    }
+    if (t <= tFar) {
+        if (t > ray->MaxLength())
+            return 0;
+        v4copy(&point, v4add(start, v4scale(dir, t)));
+    } else {
+        if (tFar > ray->MaxLength())
+            return 0;
+        v4copy(&point, v4add(start, v4scale(dir, tFar)));
+        t = tFar;
+    }
+    GeomIntersectionRecord* result = gGeomLib->AllocResult();
+    if (inside)
+        result->Distance() = -t * ray->mInvMaxLength;
+    else
+        result->Distance() = t * ray->mInvMaxLength;
+    // The way out of the sphere at the touch, and the ray's surface on that side.
+    v4copy(&toCenter, v4sub(point, sphere->Center()));
+    v4normalize(&toCenter);
+    GeomVec4 offset = v4scale(toCenter, -ray->Radius());
+    v4addto(&point, offset);
+    v4copy(&result->mPoint, point);
+    v4copy(&result->mPoints[0], v4add(ray->End(), offset));
+    result->Plane() = PlaneThrough(toCenter, point);
+    result->Depth() = -PlaneDistance(result->Plane(), result->mPoints[0]);
+    result->ShapeA() = a;
+    result->ShapeB() = b;
+    result->MaterialA() = a->Material();
+    result->MaterialB() = b->Material();
+    results->Add(result);
+    return result;
 }
 
 // Finds where a ray from start along dir (unit length) meets a sphere: false when it misses, starts

@@ -2,13 +2,13 @@
 // is the object's start (0x8026C65C, the first constructor) to ClearTrack (0x8026CE18).
 #include "common/animation/animactor.h"
 
-// Builds an actor of the given kind with nothing to play.
-cAnimActor::cAnimActor(int kind) : cAnimClient(kind) {
+// Builds an actor for its owner with nothing to play.
+cAnimActor::cAnimActor(void* owner) : cAnimClient(owner) {
     Init();
     mModelNoPose = 0;
 }
 
-// The same, passing owner on to the client base.
+// The same, for one of the client lists.
 cAnimActor::cAnimActor(int kind, void* owner) : cAnimClient(kind, owner) {
     Init();
     mModelNoPose = 0;

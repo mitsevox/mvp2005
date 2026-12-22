@@ -420,8 +420,14 @@ public:
     virtual int GetMarkerKind() { return 10; }
     virtual void Dispatch(cWarpObject* source, cLibNode* listener, float time, float duration);
 
-private:
+    // The settings the choosers weigh a catch by.
+    float GetDirection() const { return mDirection; }
+    float GetCatchSpread() const { return mCatchSpread; }
+    bool IsOverShoulder() const { return mOverShoulder; }
+
     enum { TYPE_ID = 0x971949A6 };
+
+private:
     int mCatchType;
     int mDifficulty;
     float mDirection;
@@ -451,8 +457,9 @@ public:
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 27; }
 
-private:
     enum { TYPE_ID = 0x8BF0ACA6 };
+
+private:
     int mLimb;
 };
 
@@ -472,8 +479,13 @@ public:
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 28; }
 
-private:
+    // The settings the choosers weigh a tag by.
+    int GetTagDirection() const { return mTagDirection; }
+    int GetTagSpread() const { return mTagSpread; }
+
     enum { TYPE_ID = 0x440397DE };
+
+private:
     int mTagDirection;
     int mTagSpread;
 };

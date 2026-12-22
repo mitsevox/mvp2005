@@ -23,6 +23,9 @@ public:
     float x, y, z, w;
 };
 
+// The turn by angle around an axis.
+cQuat QuatFromAxisAngle(const COORD3& axis, float angle);
+
 // The identity rotation (0, 0, 0, 1), filled in at startup.
 extern cQuat gIdentityQuat;
 // The zero quaternion (all four 0), filled in at startup.
@@ -62,6 +65,14 @@ public:
         mAngles.y = y;
         mAngles.z = z;
     }
+
+    // Turns the object to a rotation, which it then holds as a quaternion.
+    void SetQuat(const cQuat& quat) {
+        mMatrixValid = 0;
+        mUseQuat = 1;
+        mQuat = quat;
+    }
+
     void SetScale(const COORD3& scale) {
         mMatrixValid = 0;
         mScale = scale;

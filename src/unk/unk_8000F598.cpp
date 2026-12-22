@@ -5,6 +5,9 @@
 #include "realcore/realmem.h"
 
 #include "unk/speechevents.cpp"
+#include "unk/audio.cpp"
+#include "unk/sndmixer.cpp"
+#include "unk/soundbank.cpp"
 
 // Allocates the backing entries before initializing their slot indexes.
 EntryRing::EntryRing(unsigned int capacity)
