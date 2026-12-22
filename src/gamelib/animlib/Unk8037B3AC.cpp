@@ -1459,6 +1459,7 @@ float FindTransition(cTunables** connections, int count, cAnimInfo* info, unsign
         *transition = 0;
         return 0.0f;
     }
+    cAnimationConnection** candidates = (cAnimationConnection**)connections;
     cTransition* foundTransition = 0;
     cAnimationConnection* found = 0;
     float frames = -1.0f;
@@ -1489,21 +1490,21 @@ float FindTransition(cTunables** connections, int count, cAnimInfo* info, unsign
             timeEnd = time + events.GetEventDuration(i);
         }
         for (int j = 0; j < count && !found; ++j) {
-            cTransition* option = ((cAnimationConnection*)connections[j])->GetTransition(type);
+            cTransition* option = candidates[j]->GetTransition(type);
             if (option) {
                 if (time > end) {
                     foundTransition = option;
-                    found = (cAnimationConnection*)connections[j];
+                    found = candidates[j];
                 } else if (timeEnd >= start && option->GetBlendStart() > 0) {
                     time = start;
                     foundTransition = option;
-                    found = (cAnimationConnection*)connections[j];
+                    found = candidates[j];
                 }
             }
         }
     }
     if (!found && count)
-        found = (cAnimationConnection*)connections[0];
+        found = candidates[0];
     if (connection)
         *connection = found;
     if (transition)
