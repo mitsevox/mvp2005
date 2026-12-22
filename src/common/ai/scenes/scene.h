@@ -67,12 +67,15 @@ struct cSceneRules {
     int mSplitScreen;         // 0x6C two players' scenes share the screen side by side
     int mUnk70;               // 0x70 players wear the uniform of the side the user plays for
     int mUnk74;               // 0x74 the pitcher is nobody on the roster
-    char mPad78[8];           // 0x78 unresolved rule fields through +0x7F
+    char mPad78[4];           // 0x78 one rule field is unresolved
+    int mUnk7C;               // 0x7C keeps the batter from swinging
     int mUnk80;               // 0x80 set when fielders keep their last command
     int mAlwaysStretch;       // 0x84
 };
 
 extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
+// Whether the scene's play is held: a replay, a pause or the debug setting.
+extern "C" int fn_801A37D8(cScene* scene);
 
 // The scene-owned event source begins with the retail cLibNodeUser prefix.
 // In progress: the scene writes its own event source vtable.
@@ -80,6 +83,7 @@ class cSceneEventNode : public cLibNodeUser {};
 
 // Whether the assigned controller's enabled control is nonzero.
 int IsControllerControlActive(int slot, int control);
+float ReadControllerAngle(int controller, int control);
 extern "C" float ReadControllerValue(int controller, int control);
 
 struct cPitchHistory;
