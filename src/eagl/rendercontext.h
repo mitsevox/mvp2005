@@ -136,6 +136,7 @@ public:
     void GetXFBInformation(void*& buffer, GXRenderModeObj*& renderMode) const;
     void SetFifoSize(unsigned int size);
     void SetRenderMode(GXRenderModeObj& mode, unsigned short overscanY);
+    static void SetDebugTokenEnable(bool enable);
     static bool GetDebugTokenEnable();
     static void SetScreenClearOptimization(bool enable);
     static bool GetScreenClearOptimization();
@@ -346,6 +347,7 @@ public:
     void SetSize(float width, float height);
     int GetColourDepth() const;
     void SetSyncToVBL(bool enable);
+    void SetupFrameBuffers();
     bool SetZWritesEnable(bool enable);
     bool GetZWritesEnable(bool& enable) const;
 };

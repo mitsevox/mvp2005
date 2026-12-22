@@ -3,6 +3,12 @@
 
 #include "common/animation/animactor.h"
 #include "gamelib/tunables.h"
+#include "gc/exception/floatcolor.h"
+#include "realcore/realmath.h"
+
+namespace EAGL {
+class TAR;
+}
 
 // Shared render clients. In progress: the allocations establish their full extents.
 class cSharedRenderClient : public cAnimClient {
@@ -21,6 +27,14 @@ public:
     void ClearQueues();
     void ClearPrimaryQueues();
     void ClearAlternateQueue();
+    // Queues a texture, by its corners on the screen and in the texture.
+    void AddTexture(EAGL::TAR* texture, const COORD2* corners, const COORD2* textureCorners, int unk4,
+                    cFloatColor colour, int unk6, int unk7);
+    void AddTexture(EAGL::TAR* texture, const COORD2* corners, const COORD2* textureCorners, int unk4,
+                    cFloatColor colour)
+    {
+        AddTexture(texture, corners, textureCorners, unk4, colour, 0, 0);
+    }
 
 private:
     int mKeepPrimary; // A reset preserves the primary queues while this is set.

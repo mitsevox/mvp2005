@@ -231,8 +231,6 @@ int GetRightStickOctant(int slot, int relative);
 int GetLeftStickOctant(int slot, int relative);
 // Where a base is on the field: 0 to 2 for first to third, anything else for home plate.
 COORD3 GetBasePosition(int base);
-// Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
-void Unk80303CA0(const char* text, float, float, float, ...);
 
 // The angle from b to a, in radians, brought into -pi to pi.
 static inline float AngleBetween(float a, float b) {

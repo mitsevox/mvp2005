@@ -70,7 +70,7 @@ int QueryControllerManagerStatus(int* status);
 extern int lbl_8061B928;
 extern int lbl_8061B92C;
 extern int lbl_8061B930;
-extern unsigned int lbl_8061B934;
+extern int lbl_8061B934;
 extern int lbl_8061E770[2];
 extern int lbl_8061EE14;
 
@@ -350,7 +350,7 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
     Unk801498B8(setup);
     renderManager->mUnk34 = 0;
     renderManager->mDepthOfField.Initialize();
-    renderManager->Unk80313B44();
+    renderManager->CreateTextureTarget();
     for (int i = 0; i < 2; ++i)
         lbl_8061E770[i] = 0;
 

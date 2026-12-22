@@ -122,6 +122,7 @@ public:
     TAR(const SHAPE* shape);
     TAR(const TAR& other);
     ~TAR();
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
     void Use();
     const SHAPE* GetShape() const;

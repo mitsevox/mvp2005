@@ -66,7 +66,8 @@ public:
     static bool gGameLink;
     static const int DEFAULT_BASE_VERBOSITY;
 
-    // EAGL's allocator macro; the DWARF's __dl(ptr, size).
+    // EAGL's allocator macro; the DWARF's __nw(size) and __dl(ptr, size).
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 
     Device();

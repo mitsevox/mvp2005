@@ -12,6 +12,7 @@ class	FnStatelessF3	src/eagl/eaglanim.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
 class	Unk80048A10	src/unk/audio.h
+class	Unk80308C74	src/unk/native_render_api.h
 class	Unk803193CC	src/gc/exception/main.cpp
 class	Unk8031CD88	src/unk/screeneffects.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
@@ -332,6 +333,12 @@ declared	cPresentationCamera::Slot6	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot7	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot8	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot9	src/common/camera/presentationcamera.h
+declared	cPresentationView::Slot1	src/common/ai/scenes/presentationview.h
+declared	cPresentationView::Slot2	src/common/ai/scenes/presentationview.h
+declared	cPresentationView::Slot3	src/common/ai/scenes/presentationview.h
+declared	cPresentationViewBase::Slot1	src/common/ai/scenes/presentationview.h
+declared	cPresentationViewBase::Slot2	src/common/ai/scenes/presentationview.h
+declared	cPresentationViewBase::Slot3	src/common/ai/scenes/presentationview.h
 declared	cRenderManagerBase::Slot1	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot2	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot3	src/unk/native_render_api.h
@@ -876,11 +883,12 @@ symbol	Unk802CB7A8__13cAssetManager	0x802CB7A8
 symbol	Slot8__16cPadInputManagerii	0x802D8624
 symbol	Slot9__16cPadInputManagerii	0x802D890C
 symbol	Slot4__16cPadInputManager	0x802DE340
-symbol	Unk80303CA0__FPCcfffe	0x80303CA0
 symbol	ClientSlot5__10cDebugText	0x80303F28
-symbol	Unk80313B44__14cRenderManager	0x80313B44
+symbol	Unk80312DA8__14cRenderManager	0x80312DA8
+symbol	Unk80312DAC__14cRenderManageri	0x80312DAC
 symbol	Unk80313BCC__14cRenderManager	0x80313BCC
 symbol	Unk80316B88__14cRenderManageri	0x80316B88
+symbol	Unk80316BC0__14cRenderManageri	0x80316BC0
 symbol	Slot2__11Unk803193CC	0x8031945C
 symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8

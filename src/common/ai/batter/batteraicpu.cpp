@@ -15,6 +15,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/team/offstrategymgr.h"
 #include "gc/exception/gameloop.h"
+#include "unk/debugtext.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -111,7 +112,7 @@ int cBatterAICPU::HasObviousRepeatPitch()
 {
     int repeat = mScene->mUnk6F8->mInfo->mLog->mUnk174C;
     if (repeat)
-        Unk80303CA0("CPU sees obvious repeat pitch", 3.0f, 0.6f, 0.38f);
+        ShowDebugText(3.0f, 0.6f, 0.38f, "CPU sees obvious repeat pitch");
     return repeat;
 }
 

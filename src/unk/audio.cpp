@@ -16,7 +16,7 @@
 // Finds one of the first three scenes in the pool.
 cScene* GetSceneAt(unsigned int slot);
 
-extern "C" unsigned int TIMER_getticks();
+extern "C" int TIMER_getticks();
 extern "C" int SNDSYS_vectortoreal();
 
 // Gives the speech library memory from the sound event system's heap.

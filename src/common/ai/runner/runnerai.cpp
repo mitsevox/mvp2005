@@ -17,6 +17,7 @@
 #include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
+#include "unk/debugtext.h"
 
 extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
@@ -218,7 +219,7 @@ bool cRunnerAI::ShouldBoostBatterRunner() {
                     float fieldingTime = mPrivate->mFieldContext.GetFieldingEstimate(0);
                     if (runnerTime + lbl_8061E4D4 > fieldingTime) {
                         boosted = true;
-                        Unk80303CA0("Runner Boosted!", 8.0f, 0.4f, 0.05f);
+                        ShowDebugText(8.0f, 0.4f, 0.05f, "Runner Boosted!");
                     }
                 }
             }
