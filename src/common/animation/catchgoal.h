@@ -64,6 +64,7 @@ public:
     int HasFlag19() const { return mFlag19; }
     int HasFlag20() const { return mFlag20; }
     bool HasFlag12();
+    int GetFlag12() const { return mFlag12; }
     COORD3 GetCatchTargetPoint();
     float GetCombinedTime() const;
     void SetBasePlay(const cBasePlaySetup& setup);

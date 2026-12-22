@@ -258,6 +258,13 @@ private:
     int mUnk70;            // 0x70: cleared at reset
 };
 
+// Send the goal to a destination in one of its modes, and return the goal.
+extern "C" cActionGoal12* fn_802899E8(cActionGoal12* goal, const COORD3& destination, float value);
+extern "C" cActionGoal12* fn_80289AB0(cActionGoal12* goal, const COORD3& destination, float value);
+extern "C" cActionGoal12* fn_80289B14(cActionGoal12* goal, const COORD3& destination, float value);
+// Sets the goal's +0x64, kept from 0 to 1.
+extern "C" void fn_802898FC(cActionGoal12* goal, float value);
+
 // The payload initialized by animation action kind 8, which does nothing. In progress.
 class cActionGoal8 : public cMovementRequest {
 public:
