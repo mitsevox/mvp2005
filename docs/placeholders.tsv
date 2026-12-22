@@ -20,7 +20,9 @@ class	Unk80357A80	src/gamelib/gamelibhooks.h
 class	Unk8065D448	src/gc/exception/main.cpp
 class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
+class	cActionGoal12	src/common/animation/movementgoal.h
 class	cActionGoal13	src/common/animation/movementgoal.h
+class	cActionGoal15	src/common/animation/movementgoal.h
 class	cActionGoal16	src/common/animation/movementgoal.h
 class	cActionGoal17	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
@@ -52,6 +54,7 @@ class	cRecordA0CSub0C	src/common/ai/player/player.h
 class	cSceneUnk54C	src/common/ai/scenes/scenebase.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk80619D10	src/common/ai/scenes/scenestates.h
+class	cUnk80649D70	src/common/ai/general/aimanager.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
 declared	Commentary::HasUnk74	src/unk/audio.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geom.h
@@ -65,6 +68,7 @@ declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	Unk8065D448::Slot3	src/gc/exception/main.cpp
 declared	cActionGoal0::SetUnk48	src/common/animation/movementgoal.h
+declared	cActionGoal13::GetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal16::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal17::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
@@ -285,6 +289,7 @@ declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cLibNodeUser::Slot2	src/common/ai/player/player.h
 declared	cLibNodeUser::Slot3	src/common/ai/player/player.h
+declared	cMovementRequest::RaiseUnk0C	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
@@ -746,6 +751,7 @@ symbol	Unk8024F20C__14cPlayerPartA0CiP6cSceneii	0x8024F20C
 symbol	Unk8024F59C__Fi	0x8024F59C
 symbol	Unk8024F5CC__Fi	0x8024F5CC
 symbol	Unk8024F810__12cRunnerWatchiiii	0x8024F810
+symbol	Unk8024F930__12cRunnerWatchii	0x8024F930
 symbol	Unk8024FAE0__12cRunnerWatchi	0x8024FAE0
 symbol	Unk8024FBEC__12cRunnerWatchi	0x8024FBEC
 symbol	Unk8024FC74__12cRunnerWatchi	0x8024FC74
@@ -827,6 +833,7 @@ symbol	ChooserSlot14__14cCircleChooserP7cChoiceP14cChooseContext	0x8027261C
 symbol	ChooserSlot13__14cLinearChooserP7cChoiceP14cChooseContext	0x80273330
 symbol	ChooserSlot14__14cLinearChooserP7cChoiceP14cChooseContext	0x8027338C
 symbol	Unk802771A0__Fi	0x802771A0
+symbol	GetUnk38Fraction__16cMovementRequest	0x8027A928
 symbol	Unk8027DE3C__10cCatchGoalRC6COORD3T1	0x8027DE3C
 symbol	Unk8027DE88__10cCatchGoalRC6COORD3T1	0x8027DE88
 symbol	Unk8027DF1C__10cCatchGoali	0x8027DF1C

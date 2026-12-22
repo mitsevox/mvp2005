@@ -40,6 +40,18 @@ enum eGameMode {
     NUM_GAMEMODES
 };
 
+// The players a scenario puts in place.
+enum eScenarioPlayer {
+    kScenarioFirstPitcher,
+    kScenarioSecondPitcher,
+    kScenarioBatter,
+    kScenarioNextBatter,
+    kScenarioRunnerFirst,
+    kScenarioRunnerSecond,
+    kScenarioRunnerThird,
+    kScenarioPlayerCount
+};
+
 // What the scenes of a game play. The names after "TPGAMETYPE_" are EA's for the pitching and the
 // fielding minigame. The others are ours, from the text each prints or from the game mode that it
 // belongs to (the table at 0x80619418).
@@ -75,6 +87,14 @@ public:
     // How hard the game is for a side, 0 or 1.
     int GetDifficulty(int side) const { return mDifficulty[side]; }
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
+    int GetController(int side) const { return mControllerSlots[side]; }
+    int GetScenarioInning() const { return mScenarioInning; }
+    int GetScenarioOuts() const { return mScenarioOuts; }
+    int GetScenarioBalls() const { return mScenarioBalls; }
+    int GetScenarioStrikes() const { return mScenarioStrikes; }
+    int GetScenarioRuns(int side) const { return mScenarioRuns[side]; }
+    int GetScenarioPitcherStamina(int side) const { return mScenarioPitcherStamina[side]; }
+    int GetScenarioPlayer(int player) const { return mScenarioPlayers[player]; }
     // Stores the volume, from 0 to 1, as a byte.
     void SetVolume(int group, float volume);
 
@@ -102,7 +122,19 @@ public:
                                     //       their time runs out
     char mPad124[0x68];
     int mUnk18C;                    // 0x18C which of two pitching games
-    char mPad190[0x64];
+    char mPad190[4];
+
+    // Where a scenario starts. Counts are of the game before it.
+    int mScenarioInning;            // 0x194 from 1
+    int mScenarioBottom;            // 0x198 the home side is at bat
+    int mScenarioOuts;              // 0x19C
+    int mScenarioBalls;             // 0x1A0
+    int mScenarioStrikes;           // 0x1A4
+    int mScenarioPitcherStamina[2]; // 0x1A8 percent
+    int mScenarioRuns[2];           // 0x1B0 each side's score
+    int mScenarioPlayers[kScenarioPlayerCount]; // 0x1B8 roster identifiers, by eScenarioPlayer
+
+    char mPad1D4[0x20];
     int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
     char mPad1F8[0x34];
     int mGameMode;                  // 0x22C an eGameMode
@@ -136,6 +168,8 @@ struct cGameInfo {
     int mTimeOfDay;      // 0x80
     int mLevel;          // 0x84 0 the major leagues, then the minors
     int mUnk88;          // 0x88
+    char mPad8C[0x574];
+    int mUnk600;         // 0x600 set when a scenario starts
 };
 
 // Everything a game is set up with, and what is kept while it is played. In progress.
@@ -163,7 +197,9 @@ struct cGameSetup {
     cGameInfo* mInfo;            // 0x0C
     cGameSettings* mSettings;    // 0x10 owned
     cInGameState* mRoster;       // 0x14 both clubs and the situation
-    char mPad18[0xC];
+    int mWinningPitcher;         // 0x18 roster identifiers
+    int mLosingPitcher;          // 0x1C
+    char mPad20[4];
     unsigned int mRandomSeed;    // 0x24 what mRandom was started with
     cRandomGenerator mRandom;    // 0x28
     char mPad44[0x10];

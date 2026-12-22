@@ -116,7 +116,7 @@ float cSceneBase::GetTime()
 
 void cSceneBase::SetTime(float time)
 {
-    if (!lbl_80620860)
+    if (!gFastForward)
         GetLayer(kMainLayer)->SetTime(time);
 }
 

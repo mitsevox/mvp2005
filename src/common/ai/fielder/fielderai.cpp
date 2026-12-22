@@ -42,7 +42,7 @@ void cFielderAI::UpdateFielders()
 }
 
 // Has the fielders react when the batted ball hurts the pitcher.
-void cFielderAI::OnGameEvent(int code, cGameEvent* event)
+void cFielderAI::OnGameEvent(int code, cGameEvent* event, int)
 {
     if (code == PLAYEREVENT_EXTREME_INJURY) {
         cExtremeInjuryEvent* injury = (cExtremeInjuryEvent*)event;
@@ -58,8 +58,8 @@ void cFielderAI::Restart()
     Reset();
 }
 
-// The fielding AI handles game events through the hooks below.
-void cFielderAI::Update()
+// Nothing to do when the game is entered.
+void cFielderAI::EnterGame()
 {
 }
 
@@ -212,7 +212,7 @@ void cFielderAI::RefreshFielder(cPlayer* player)
 }
 
 // Refreshes the private runner checks during the manager's paired player event.
-void cFielderAI::RefreshRunnerChecksForPlayerEvent(cPlayer*, cPlayer*, int)
+void cFielderAI::RefreshRunnerChecksForPlayerEvent(cPlayer*, int, int)
 {
     mPrivate->UpdateRunnerChecks();
 }

@@ -15,8 +15,6 @@ enum {
 
 class cPresentationTransition;
 
-extern "C" bool fn_8017CA14(cAIManager* manager, int side);
-extern "C" void fn_8017CD04(cAIManager* manager, int side, int);
 extern "C" cPresentationTransition* fn_8031C6A8();
 extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
 void AdvanceControllerSamplesWithoutInput();
@@ -45,7 +43,7 @@ void cScriptInput::ClientSlot5()
             !mScene->GetLayerPlayback(cScene::kMainLayer)->mQueue.HasLists())
             fn_8031C6C0(fn_8031C6A8(), 1, 12, 0);
         if (side != SCRIPTSIDE_NONE)
-            fn_8017CD04(mScene->mUnk700, side, 0);
+            mScene->mUnk700->StartArgument(side, 0);
     }
 }
 
@@ -96,7 +94,7 @@ ScriptSide cScriptInput::GetManagerRequest()
         controllers[SCRIPTSIDE_HOME] = mScene->GetControllerSlot(1);
         controllers[SCRIPTSIDE_AWAY] = mScene->GetControllerSlot(0);
         for (ScriptSide side = SCRIPTSIDE_AWAY; side < SCRIPTSIDE_NONE; ++side) {
-            if (fn_8017CA14(mScene->mUnk700, side) && controllers[side] != -1 &&
+            if (mScene->mUnk700->CanArgue(side) && controllers[side] != -1 &&
                 IsControllerControlActive(controllers[side], CONTROL_ARGUE))
                 return side;
         }

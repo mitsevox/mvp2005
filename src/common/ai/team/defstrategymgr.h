@@ -14,7 +14,7 @@ public:
     virtual ~cDefStrategyMgr();
 
     void Init();
-    void Update();
+    void EnterGame();
     void Restart();
     void ResetForPlay();
     void ClearCoverageOverrideForPlay();

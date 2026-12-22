@@ -54,7 +54,7 @@ extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer*
         direction = lbl_8068CDF0;
         break;
     }
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     fn_80287DB8(goal, 10);
 }
 
@@ -77,7 +77,7 @@ extern "C" void ConfigureRunnerBaseDirection(cActionGoalUnk2* goal, cPlayer* run
         break;
     }
     fn_80287DB8(goal, 11)->mUnk38 = 3;
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
 }
 
 // An idle command leaves the runner's current action alone.
