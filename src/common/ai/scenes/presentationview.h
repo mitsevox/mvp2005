@@ -11,6 +11,8 @@ class cPresentationCamera;
 class cScene;
 class cScriptPlayback;
 
+extern "C" void fn_803296AC();
+
 namespace EAGL { class ViewPort; }
 
 // What the renderer needs of a layer. In progress: what the slots do is unknown.
@@ -40,6 +42,14 @@ public:
     const float GetTime()
     {
         return mReplay || !mTimeSource ? mTime : mTimeSource->GetTime();
+    }
+
+    // Switches the layer between the live game and a replay.
+    void SetReplay(int replay)
+    {
+        if (mReplay != replay)
+            fn_803296AC();
+        mReplay = replay;
     }
 
     // Places the layer's clock.

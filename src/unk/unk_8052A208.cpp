@@ -2024,7 +2024,6 @@ DatabaseStandings* fn_800A3AB0(cSeason* season);
 int fn_800A4EA4(cSeason* season);
 unsigned short* fn_800DE538(unsigned short* text, int staffField, unsigned int staff, int style);
 unsigned int fn_800E4584(unsigned int row, int role, int level);
-float fn_8033CDC4(const cSpline* spline, float value);
 void fn_80535360(cPickList<int>* players, unsigned int organization);
 void fn_80535650(cPickList<int>* players, unsigned int team);
 void fn_80535A1C(cPickList<int>* players, unsigned int organization);
@@ -4537,7 +4536,7 @@ void DatabaseEmailTradeBlockNews::SendPlayer(unsigned int player, unsigned int t
             second = roll % 2;
     }
     float value = fn_8007824C(player, 0);
-    float rating = fn_8033CDC4(&gPlayerRatingSpline, value);
+    float rating = gPlayerRatingSpline.Evaluate(value);
     if (rating < 0.8f)
         return;
     if (WasPlayerEmailed(player, GetKind()))
