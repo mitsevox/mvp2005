@@ -166,7 +166,7 @@ private:
 class cOwnerPrices {
 public:
     struct Range {
-        Range();
+        Range() : mDefault(0.0f), mStep(0.0f), mHighest(0.0f), mLowest(0.0f), mName(0) {}
 
         float mDefault;
         float mStep;

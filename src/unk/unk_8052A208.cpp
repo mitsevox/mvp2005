@@ -6914,14 +6914,6 @@ void cOwnerItems::ClearCounts()
 }
 
 // Starts without a price range.
-inline cOwnerPrices::Range::Range() : mName(0)
-{
-    mDefault = 0.0f;
-    mStep = 0.0f;
-    mHighest = 0.0f;
-    mLowest = 0.0f;
-}
-
 // Makes room for the prices and their ranges.
 cOwnerPrices::cOwnerPrices(cOwnerLedger* ledger, int count, int name)
     : mLedger(ledger), mCount(count), mPrices(0), mRanges(0)
