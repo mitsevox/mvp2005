@@ -7,6 +7,9 @@ namespace EAGLAnim {
 
 class BoneMask;
 
+// A bone's part of a pose: its scale, rotation and translation, 4 floats each.
+enum { FLOATS_PER_BONE = 12 };
+
 // In progress. The skeleton stores a variable number of bone records after its header.
 class Skeleton {
 public:
@@ -16,7 +19,7 @@ public:
         COORD4 translation;
     };
 
-    // The pose of the bare skeleton, twelve numbers for each bone of the mask (all without one).
+    // The pose of the bare skeleton, for each bone of the mask (all without one).
     void GetStillPose(float* pose, const BoneMask* mask) const;
     // Turns such a pose into one transform for each bone, in the space of the root.
     void PoseSQTToGlobal(float* pose, EAGL::Transform* output, BoneMask* mask);

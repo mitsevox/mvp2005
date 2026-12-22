@@ -586,9 +586,15 @@ public:
     typedef void (*ReadFunction)(float*& data, float* bone);
     typedef void (*BlendFunction)(float weight, float*& data, float*& nextData, float* bone);
 
+    enum ChannelType {
+        QUAT_F4, // A rotation.
+        EUL_F3,  // A rotation as three angles.
+        TRAN_F3  // A translation.
+    };
+
     union Layout {
         int mCount;
-        int mKind; // 0: a rotation, 1: a rotation as three angles, 2: a translation.
+        ChannelType mType;
         ReadFunction mRead;
         BlendFunction mBlend;
     };
@@ -865,18 +871,18 @@ struct DeltaQFastRange {
 // A whole rotation, 12 bits for each part. The bits of the fourth part fill up the other three.
 struct DeltaQFastPhysical {
     unsigned short mX : 12;
-    unsigned char mW0 : 4;
+    unsigned short mW0 : 4;
     unsigned short mY : 12;
-    unsigned char mW1 : 4;
+    unsigned short mW1 : 4;
     unsigned short mZ : 12;
-    unsigned char mW2 : 4;
+    unsigned short mW2 : 4;
 
     void Unpack(COORD4& rotation) const {
         rotation.x = mX * (2.0f / 4095.0f) - 1.0f;
         rotation.y = mY * (2.0f / 4095.0f) - 1.0f;
         rotation.z = mZ * (2.0f / 4095.0f) - 1.0f;
-        int w = (mW0 << 8) + (mW1 << 4);
-        rotation.w = (mW2 | w) * (2.0f / 4095.0f) - 1.0f;
+        unsigned short w = (mW0 << 8) + (mW1 << 4) + mW2;
+        rotation.w = w * (2.0f / 4095.0f) - 1.0f;
     }
 };
 
@@ -893,8 +899,8 @@ struct DeltaQFastDelta {
         step.x = scale.mSpan.x * (1.0f / 63.0f) * mX + scale.mMin.x;
         step.y = scale.mSpan.y * (1.0f / 63.0f) * mY + scale.mMin.y;
         step.z = scale.mSpan.z * (1.0f / 63.0f) * mZ + scale.mMin.z;
-        int w = (mW0 << 4) + (mW1 << 2);
-        step.w = scale.mSpan.w * (1.0f / 63.0f) * (w | mW2) + scale.mMin.w;
+        unsigned char w = (mW0 << 4) + (mW1 << 2) + mW2;
+        step.w = scale.mSpan.w * (1.0f / 63.0f) * w + scale.mMin.w;
     }
 };
 
@@ -1277,7 +1283,6 @@ public:
     virtual bool EvalVel2D(float time, float* velocity);
 
 private:
-    void EvalAll(float time, float* values);
     bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
 };
 
@@ -1290,7 +1295,6 @@ public:
     virtual bool GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last);
 
 private:
-    void EvalAll(float time, float* values);
     bool EvalSQTMask(float time, float* pose, const BoneMask* mask);
 };
 
@@ -1390,8 +1394,8 @@ private:
     int mAlignReady;
 };
 
-// Goes from one player to another over a stretch of time by mixing their poses. A pose has twelve
-// numbers for each bone.
+// Goes from one player to another over a stretch of time by mixing their poses. In progress: the
+// members in mPad2C aren't known.
 class FnPoseBlender : public FnAnim {
 public:
     FnPoseBlender() {
@@ -1490,8 +1494,8 @@ private:
 
 // Plays the stretch from mStart to mEnd of another player over and over.
 class FnCycle : public FnAnim {
-    // Moves a time after the stretch back into it. A time before the stretch comes out past its
-    // end: the rest is negative there, and it is taken away from mEnd.
+    // Moves a time after the stretch back into it. EA's mistake: a time before the stretch comes
+    // out past its end, because the rest is negative there and is taken away from mEnd.
     float WrapTime(float time) const {
         int cycles;
         if (time < mStart) {
