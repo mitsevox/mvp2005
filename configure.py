@@ -407,8 +407,9 @@ cflags_realcore = ["-O2"]
 # (docs/compiler.md "realgraph").
 cflags_realgraph = ["-O2", "-fno-strength-reduce"]
 # On2's VP6 video decoder as EA built it (libvp6decodez.a, mostly C) was built apart from the game:
-# -O2 with small data on, without -ffloat-store or -fno-strength-reduce (docs/compiler.md "vp6").
-cflags_vp6 = ["-O2"]
+# -O2 -mps-float with small data on, without -ffloat-store or -fno-strength-reduce
+# (docs/compiler.md "vp6").
+cflags_vp6 = ["-O2", "-mps-float"]
 # EA's movie and audio player libraries (librcmpz.a, librcmpavz.a, librcmpvdz.a, librcmpdecoderz.a,
 # one source tree) were built apart from the game: -O2 with small data on, without -ffloat-store or
 # -fno-strength-reduce, measured on rcmpdecoder and rcmpav; rcmp rules out -O3 itself, and the
@@ -638,32 +639,32 @@ config.libs = [
     Vp6Lib(
         [
             Object(Matching, "vp6/allocator.cpp"),
-            Object(NonMatching, "vp6/pb_globals.c"),
-            Object(NonMatching, "vp6/postproc.c"),
-            Object(NonMatching, "vp6/quantize.c"),
-            Object(NonMatching, "vp6/simpledeblocker.c"),
-            Object(NonMatching, "vp6/vfwpbdll_if.c"),
+            Object(Matching, "vp6/pb_globals.c"),
+            Object(Matching, "vp6/postproc.c"),
+            Object(Matching, "vp6/quantize.c"),
+            Object(Matching, "vp6/simpledeblocker.c"),
+            Object(Matching, "vp6/vfwpbdll_if.c"),
             Object(Matching, "vp6/vputil.c"),
-            Object(NonMatching, "vp6/doptsystemdependant.c"),
+            Object(Matching, "vp6/doptsystemdependant.c"),
             Object(Matching, "vp6/DSystemDependant.c"),
             Object(Matching, "vp6/uoptsystemdependant.c"),
             Object(Matching, "vp6/boolhuff.c"),
-            Object(NonMatching, "vp6/borders.c"),
-            Object(NonMatching, "vp6/clamp.c"),
-            Object(NonMatching, "vp6/deblock.c"),
-            Object(NonMatching, "vp6/decodembs.c"),
-            Object(NonMatching, "vp6/decodemode.c"),
+            Object(Matching, "vp6/borders.c"),
+            Object(Matching, "vp6/clamp.c"),
+            Object(Matching, "vp6/deblock.c"),
+            Object(Matching, "vp6/decodembs.c"),
+            Object(Matching, "vp6/decodemode.c"),
             Object(NonMatching, "vp6/decodemv.c"),
             Object(Matching, "vp6/DeInterlace.c"),
-            Object(NonMatching, "vp6/dering.c"),
-            Object(NonMatching, "vp6/DFrameR.c"),
-            Object(NonMatching, "vp6/FrameIni.c"),
-            Object(NonMatching, "vp6/Huffman.c"),
-            Object(NonMatching, "vp6/loopfilter.c"),
+            Object(Matching, "vp6/dering.c"),
+            Object(Matching, "vp6/DFrameR.c"),
+            Object(Matching, "vp6/FrameIni.c"),
+            Object(Matching, "vp6/Huffman.c"),
+            Object(Matching, "vp6/loopfilter.c"),
             Object(Matching, "vp6/reconstruct.c"),
-            Object(NonMatching, "vp6/scale.c"),
+            Object(Matching, "vp6/scale.c"),
             Object(Matching, "vp6/TokenEntropy.c"),
-            Object(NonMatching, "vp6/criticalpath.c"),
+            Object(Matching, "vp6/criticalpath.c"),
             Object(Matching, "vp6/recon.c"),
             Object(Matching, "vp6/Unk803985F4.c"),
         ],

@@ -22,7 +22,6 @@ void VP6_DeleteTmpBuffers(PB_INSTANCE *pbi)
     if (pbi->unknownBuffer264Allocation) {
         duck_free(pbi->unknownBuffer264Allocation);
     }
-    pbi->unknownBuffer264 = 0;
     pbi->residualAllocation = 0;
     pbi->predictionAreaAllocation = 0;
     pbi->predictionAllocation = 0;
@@ -32,6 +31,7 @@ void VP6_DeleteTmpBuffers(PB_INSTANCE *pbi)
     pbi->predictionArea = 0;
     pbi->prediction = 0;
     pbi->scratchBlock = 0;
+    pbi->unknownBuffer264 = 0;
 }
 
 // Prepare aligned scratch buffers and clean up the entire set on failure.
@@ -76,26 +76,24 @@ void VP6_DeletePBInstance(PB_INSTANCE **pbi)
 // Create playback state with default block sizes and enough scratch space to decode a frame.
 PB_INSTANCE *VP6_CreatePBInstance(void)
 {
-    VP6_POSTPROC_CONFIG config;
-    PB_INSTANCE *pbi;
+    VP6_POSTPROC_CONFIG config = {0, 0, 0, 0, 8, 8, 0, 0, 0, 0, 0, 0, 0, 0};
+    int size = sizeof(PB_INSTANCE);
+    PB_INSTANCE *pbi = duck_malloc(size, 0);
 
-    memset(&config, 0, sizeof(config));
-    config.blockHeight = 8;
-    config.blockWidth = 8;
-    pbi = duck_malloc(sizeof(*pbi), 0);
-    if (pbi != 0) {
-        memset(pbi, 0, sizeof(*pbi));
-        pbi->config = config;
-        if (VP6_AllocateTmpBuffers(pbi)) {
-            pbi->cpuFree = 70;
-            pbi->inverseTransform = lbl_8069C4A0;
-            memset(pbi->dcProbability, 0, sizeof(pbi->dcProbability));
-            memset(pbi->acProbability, 0, sizeof(pbi->acProbability));
-            return pbi;
-        }
-        duck_free(pbi);
+    if (pbi == 0) {
+        return 0;
     }
-    return 0;
+    memset(pbi, 0, size);
+    pbi->config = config;
+    if (!VP6_AllocateTmpBuffers(pbi)) {
+        duck_free(pbi);
+        return 0;
+    }
+    pbi->cpuFree = 70;
+    pbi->inverseTransform = lbl_8069C4A0;
+    memset(pbi->dcProbability, 0, sizeof(pbi->dcProbability));
+    memset(pbi->acProbability, 0, sizeof(pbi->acProbability));
+    return pbi;
 }
 
 extern const unsigned short lbl_80607A68[64];

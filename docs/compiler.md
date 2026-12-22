@@ -301,22 +301,29 @@ With every file written (2026-12-21), 64 functions are exact at `-O2 -fno-streng
 without `-fno-strength-reduce`: the ten that need it have loops that scale the index on every pass.
 The rest of the numbers are in realshape's `compiler` row.
 
-**vp6 (2026-12-01, `libvp6decodez.a`, On2's VP6 video decoder as EA built it, mostly C):** from the
-maps' `src/lib/gc/vp6/lib/` (UEFA's map only; FIFA 2005 does not link it). `-O2` with small data on,
-without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`), every flag excluded by the
-library's own code (the `compiler` row for `vp6` has the details):
+**vp6 (2026-12-22, `libvp6decodez.a`, On2's VP6 video decoder as EA built it, mostly C):** from the
+maps' `src/lib/gc/vp6/lib/` (UEFA's map only; FIFA 2005 does not link it). `-O2 -mps-float` with small
+data on, without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`). The whole library is
+written, so the flags are measured on it: how many of the 157 functions compiled from C are exact.
 
-| Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -fno-strength-reduce` | `-O2 -ffloat-store` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `fn_80396DF0` (quantize.c, create) | 27/27 | 27/27 | 27/27 | 11/27 | 27/27 | 27/27 |
-| `fn_80396DA8` (quantize.c, delete) | 18/18 | 18/18 | 18/18 | 7/18 | 18/18 | 18/18 |
-| `fn_80396B50` (postproc.c, scan-order table) | 15/15 | 15/15 | 8/15 | 15/15 | 6/15 | 15/15 |
-| `fn_80396328` (postproc.c, gaussian) | 28/28 | 28/28 | 28/28 | 28/28 | 28/28 | 8/28 |
-| `fn_80398484` (DSystemDependant.c) | 4/4 | 5 instructions | 4/4 | 4/4 | - | - |
+| Flags | Exact |
+| --- | --- |
+| `-O2 -mps-float` | 156 |
+| `-O2` | 154 |
+| `-O2 -mps-float -ffloat-store` | 154 |
+| `-O2 -mps-float -fno-strength-reduce` | 96 |
+| `-O3 -mps-float` | 129 |
+| `-O2 -G0 -mps-float` | 122 |
+| `-Os -mps-float` | 69 |
+
+`-mps-float` makes the compiler reserve sixteen bytes of stack for each floating-point register it
+saves; `gaussian` and `PlaneAddNoise_C`, the two functions that save any, need it. The function that is
+not exact is `VP6_ConfigureMvEntropyDecoder`. Two more, the inverse transforms `IDctSlow_GC` and
+`IDct10_GC`, are assembly by hand and say nothing about the flags.
 
 quantize.c's create calls its delete, and its delete calls the buffer free, each defined earlier in
 the same file, with `bl` (0x80396E44, 0x80396DC8); `-O3` inlines both. The library's one C++ file,
-allocator.cpp, is assumed to share the flags. EA SND, linked right after it, uses other flags
+allocator.cpp, is exact with the same flags. EA SND, linked right after it, uses other flags
 (`cflags_snd` in configure.py, with `-fno-strength-reduce`).
 
 **rcmp (2026-12-01, EA's movie and audio player: `librcmpz.a`, `librcmpavz.a`, `librcmpvdz.a`,

@@ -1,5 +1,4 @@
 #include "loopfilter.h"
-#include <stdlib.h>
 #include <string.h>
 
 // Center a signed lookup table that keeps weak edges and suppresses large jumps.
@@ -22,14 +21,15 @@ int *SetupBoundingValueArray_Generic(POSTPROC_INSTANCE *postProc, int limit)
 // Smooth the two inner samples on each of the eight rows across a block edge.
 void FilterHoriz_Generic(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch, const int *bounds)
 {
+    const unsigned char *clamp = LimitVal_VP31 + 256;
     int i;
+    int delta;
+
     for (i = 0; i < 8; ++i) {
-        int left = pixels[1];
-        int right = pixels[2];
-        int delta = (pixels[0] - 3 * left + 3 * right - pixels[3] + 4) >> 3;
-        delta = bounds[delta];
-        pixels[1] = (LimitVal_VP31 + 256)[left + delta];
-        pixels[2] = (LimitVal_VP31 + 256)[right - delta];
+        delta = pixels[0] - pixels[1] * 3 + pixels[2] * 3 - pixels[3];
+        delta = bounds[(delta + 4) >> 3];
+        pixels[1] = clamp[pixels[1] + delta];
+        pixels[2] = clamp[pixels[2] - delta];
         pixels += pitch;
     }
 }
@@ -37,37 +37,53 @@ void FilterHoriz_Generic(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int
 // Smooth the two inner samples on each of the eight columns across a block edge.
 void FilterVert_Generic(POSTPROC_INSTANCE *postProc, unsigned char *pixels, int pitch, const int *bounds)
 {
+    const unsigned char *clamp = LimitVal_VP31 + 256;
     int i;
-    unsigned char *top = pixels - 2 * pitch;
-    unsigned char *above = pixels - pitch;
+    int delta;
+
     for (i = 0; i < 8; ++i) {
-        int upper = *above;
-        int lower = *pixels;
-        int delta = (*top++ - 3 * upper + 3 * lower - pixels[pitch] + 4) >> 3;
-        delta = bounds[delta];
-        *above++ = (LimitVal_VP31 + 256)[upper + delta];
-        *pixels = (LimitVal_VP31 + 256)[*pixels - delta];
+        delta = pixels[-(2 * pitch)] - pixels[-pitch] * 3 + pixels[0] * 3 - pixels[pitch];
+        delta = bounds[(delta + 4) >> 3];
+        pixels[-pitch] = clamp[pixels[-pitch] + delta];
+        pixels[0] = clamp[pixels[0] - delta];
         ++pixels;
     }
 }
 
-// Restore the edge's direction after folding its magnitude around the limit.
-#define BOUND_DELTA(value, limit, magnitude) \
-    (((limit) - abs((magnitude) - (limit)) + ((value) >> 31)) ^ ((value) >> 31))
+// Let small corrections through, fold larger ones back toward zero, and drop any past twice the limit.
+static inline int BoundCorrection(int limit, int delta)
+{
+    int sign = delta >> 31;
+    int foldSign;
+    int size;
+
+    size = delta ^ sign;
+    size -= sign;
+    size = size < 2 * limit ? size : 0;
+
+    size -= limit;
+    foldSign = size >> 31;
+    size ^= foldSign;
+    size -= foldSign;
+    size = limit - size;
+
+    size += sign;
+    return size ^ sign;
+}
 
 // Apply the quantizer's edge limit while smoothing an eight-row block.
 void FilteringHoriz_8_C(int qIndex, unsigned char *pixels, int pitch)
 {
+    const unsigned char *clamp = LimitVal_VP31 + 256;
     int i;
     int limit = LoopFilterLimitValuesV2[qIndex];
+    int delta;
+
     for (i = 0; i < 8; ++i) {
-        int left = pixels[-1];
-        int right = pixels[0];
-        int difference = pixels[-2] - 3 * left + 3 * right - pixels[1] + 4;
-        int magnitude = abs(difference >> 3);
-        int delta = BOUND_DELTA(difference, limit, magnitude < 2 * limit ? magnitude : 0);
-        pixels[-1] = (LimitVal_VP31 + 256)[left + delta];
-        pixels[0] = (LimitVal_VP31 + 256)[right - delta];
+        delta = (pixels[-2] - pixels[-1] * 3 + pixels[0] * 3 - pixels[1] + 4) >> 3;
+        delta = BoundCorrection(limit, delta);
+        pixels[-1] = clamp[pixels[-1] + delta];
+        pixels[0] = clamp[pixels[0] - delta];
         pixels += pitch;
     }
 }
@@ -75,18 +91,16 @@ void FilteringHoriz_8_C(int qIndex, unsigned char *pixels, int pitch)
 // Apply the quantizer's edge limit while smoothing an eight-column block.
 void FilteringVert_8_C(int qIndex, unsigned char *pixels, int pitch)
 {
+    const unsigned char *clamp = LimitVal_VP31 + 256;
     int i;
-    unsigned char *top = pixels - 2 * pitch;
-    unsigned char *above = pixels - pitch;
     int limit = LoopFilterLimitValuesV2[qIndex];
+    int delta;
+
     for (i = 0; i < 8; ++i) {
-        int upper = *above;
-        int lower = *pixels;
-        int difference = *top++ - 3 * upper + 3 * lower - pixels[pitch] + 4;
-        int magnitude = abs(difference >> 3);
-        int delta = BOUND_DELTA(difference, limit, magnitude < 2 * limit ? magnitude : 0);
-        *above++ = (LimitVal_VP31 + 256)[upper + delta];
-        *pixels = (LimitVal_VP31 + 256)[*pixels - delta];
+        delta = (pixels[-(2 * pitch)] - pixels[-pitch] * 3 + pixels[0] * 3 - pixels[pitch] + 4) >> 3;
+        delta = BoundCorrection(limit, delta);
+        pixels[-pitch] = clamp[pixels[-pitch] + delta];
+        pixels[0] = clamp[pixels[0] - delta];
         ++pixels;
     }
 }
@@ -94,16 +108,16 @@ void FilteringVert_8_C(int qIndex, unsigned char *pixels, int pitch)
 // Extend the same correction across the twelve rows used by motion prediction.
 void FilteringHoriz_12_C(int qIndex, unsigned char *pixels, int pitch)
 {
+    const unsigned char *clamp = LimitVal_VP31 + 256;
     int i;
     int limit = LoopFilterLimitValuesV2[qIndex];
+    int delta;
+
     for (i = 0; i < 12; ++i) {
-        int left = pixels[-1];
-        int right = pixels[0];
-        int difference = pixels[-2] - 3 * left + 3 * right - pixels[1] + 4;
-        int magnitude = abs(difference >> 3);
-        int delta = BOUND_DELTA(difference, limit, magnitude < 2 * limit ? magnitude : 0);
-        pixels[-1] = (LimitVal_VP31 + 256)[left + delta];
-        pixels[0] = (LimitVal_VP31 + 256)[right - delta];
+        delta = (pixels[-2] - pixels[-1] * 3 + pixels[0] * 3 - pixels[1] + 4) >> 3;
+        delta = BoundCorrection(limit, delta);
+        pixels[-1] = clamp[pixels[-1] + delta];
+        pixels[0] = clamp[pixels[0] - delta];
         pixels += pitch;
     }
 }
@@ -111,18 +125,16 @@ void FilteringHoriz_12_C(int qIndex, unsigned char *pixels, int pitch)
 // Extend the same correction across the twelve columns used by motion prediction.
 void FilteringVert_12_C(int qIndex, unsigned char *pixels, int pitch)
 {
+    const unsigned char *clamp = LimitVal_VP31 + 256;
     int i;
-    unsigned char *top = pixels - 2 * pitch;
-    unsigned char *above = pixels - pitch;
     int limit = LoopFilterLimitValuesV2[qIndex];
+    int delta;
+
     for (i = 0; i < 12; ++i) {
-        int upper = *above;
-        int lower = *pixels;
-        int difference = *top++ - 3 * upper + 3 * lower - pixels[pitch] + 4;
-        int magnitude = abs(difference >> 3);
-        int delta = BOUND_DELTA(difference, limit, magnitude < 2 * limit ? magnitude : 0);
-        *above++ = (LimitVal_VP31 + 256)[upper + delta];
-        *pixels = (LimitVal_VP31 + 256)[*pixels - delta];
+        delta = (pixels[-(2 * pitch)] - pixels[-pitch] * 3 + pixels[0] * 3 - pixels[pitch] + 4) >> 3;
+        delta = BoundCorrection(limit, delta);
+        pixels[-pitch] = clamp[pixels[-pitch] + delta];
+        pixels[0] = clamp[pixels[0] - delta];
         ++pixels;
     }
 }

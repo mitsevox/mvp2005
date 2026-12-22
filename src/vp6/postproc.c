@@ -1,19 +1,18 @@
 #include "postproc.h"
 #include "loopfilter.h"
+#include "deblock.h"
+#include "simpledeblocker.h"
 #include "duck_mem.h"
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
-extern const int *lbl_806EF450;
-extern int lbl_8069C6A8[64];
 extern const int lbl_8062457C[64];
 extern const int lbl_8062467C[64];
 extern const int lbl_8062477C[64];
 extern const int lbl_80624C7C[64];
 extern const int lbl_80624D7C[64];
 extern const int lbl_80624E7C[64];
-
-void PostProcMachineSpecificConfig(void);
 
 // Build the signed clipping lookup and select the revision-specific filter limits.
 void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int *legacyScale,
@@ -22,13 +21,13 @@ void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int 
     int i;
     for (i = 0; i < 768; ++i) {
         int value = i - 256;
-        if (value < 0) {
-            LimitVal_VP31[i] = 0;
-        } else {
+        if (value >= 0) {
             if (value > 255) {
                 value = 255;
             }
             LimitVal_VP31[i] = value;
+        } else {
+            LimitVal_VP31[i] = 0;
         }
     }
 
@@ -39,16 +38,16 @@ void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int 
         lbl_8069C6A8[i] = legacyScale[i];
 
     if (version > 5) {
-        lbl_806EF454 = lbl_8062477C;
         LoopFilterLimitValuesV2 = lbl_80624E7C;
+        lbl_806EF454 = lbl_8062477C;
     } else if (version > 4) {
-        lbl_806EF454 = lbl_8062467C;
         LoopFilterLimitValuesV2 = lbl_80624D7C;
+        lbl_806EF454 = lbl_8062467C;
     } else {
-        lbl_806EF454 = lbl_8062457C;
         LoopFilterLimitValuesV2 = lbl_80624C7C;
+        lbl_806EF454 = lbl_8062457C;
     }
-    PostProcMachineSpecificConfig();
+    PostProcMachineSpecificConfig(version);
 }
 
 // Release the postprocessor's frame and per-fragment working buffers.
@@ -129,33 +128,37 @@ int AllocatePostProcBuffers(POSTPROC_INSTANCE *postProc)
 void ChangePostProcConfiguration(POSTPROC_INSTANCE *postProc, const VP6_POSTPROC_CONFIG *config)
 {
     unsigned int ySize, uvSize;
-    unsigned int uvBorder;
+
     postProc->config = *config;
+
     postProc->horizontalFragments = postProc->config.width / 8;
     postProc->verticalFragments = postProc->config.height / 8;
-    postProc->yPitch = postProc->config.yPitch;
-    postProc->uvPitch = postProc->config.uvPitch;
-    postProc->verticalBorder = (postProc->yPitch - postProc->horizontalFragments * 8) / 2;
-    uvBorder = postProc->verticalBorder / 2;
     postProc->yFragmentCount = postProc->horizontalFragments * postProc->verticalFragments;
     postProc->uvFragmentCount = postProc->yFragmentCount / 4;
     postProc->fragmentCount = postProc->yFragmentCount + 2 * postProc->uvFragmentCount;
 
-    ySize = postProc->yPitch * (postProc->config.height + 2 * postProc->verticalBorder);
-    uvSize = postProc->uvPitch * (postProc->config.height / 2 + postProc->verticalBorder);
+    postProc->yPitch = postProc->config.yPitch;
+    postProc->uvPitch = postProc->config.uvPitch;
+    postProc->verticalBorder = (postProc->yPitch - postProc->horizontalFragments * 8) / 2;
+
     postProc->yOffset = postProc->verticalBorder * postProc->yPitch + postProc->verticalBorder;
-    postProc->uOffset = ySize + uvBorder * postProc->uvPitch + uvBorder;
-    postProc->vOffset = ySize + uvSize + uvBorder * postProc->uvPitch + uvBorder;
+    ySize = postProc->yPitch * (postProc->config.height + 2 * postProc->verticalBorder);
+    postProc->uOffset = ySize + postProc->verticalBorder / 2 * postProc->uvPitch + postProc->verticalBorder / 2;
+    uvSize = postProc->uvPitch * (postProc->config.height / 2 + postProc->verticalBorder);
+    postProc->vOffset = ySize + uvSize + postProc->verticalBorder / 2 * postProc->uvPitch +
+                        postProc->verticalBorder / 2;
 }
 
 // Start with a cleared postprocessor and enable its default noise pass.
 POSTPROC_INSTANCE *CreatePostProcInstance(const VP6_POSTPROC_CONFIG *config)
 {
-    POSTPROC_INSTANCE *postProc = duck_malloc(sizeof(*postProc), 0);
+    int size = sizeof(POSTPROC_INSTANCE);
+    POSTPROC_INSTANCE *postProc = duck_malloc(size, 0);
+
     if (postProc == 0) {
         return 0;
     }
-    memset(postProc, 0, sizeof(*postProc));
+    memset(postProc, 0, size);
     ChangePostProcConfiguration(postProc, config);
     postProc->addNoise = 1;
     return postProc;
@@ -208,4 +211,186 @@ double gaussian(double sigma, double mean, double sample)
     double weight = exp(-distance * distance / (2.0 * sigma * sigma));
     double normalization = 1.0 / (sigma * sqrt(6.2831853));
     return normalization * weight;
+}
+
+// Scatter film-grain noise over the luma plane; coarser quantizers get a wider spread.
+void PlaneAddNoise_C(unsigned char *start, unsigned int width, unsigned int height, int pitch, int qIndex)
+{
+    unsigned int i, j;
+    signed char blackClamp[16];
+    signed char whiteClamp[16];
+    signed char bothClamp[16];
+    signed char distribution[300];
+    signed char noise[2048];
+    double sigma;
+    double level;
+    int next = 0;
+    int k;
+
+    sigma = 1 + (63 - qIndex) * (.8 / 63.0);
+
+    // Repeat each noise level in proportion to its weight, so a random index draws it that often.
+    for (level = -32; level < 32; level++) {
+        int count = (int)(.5 + 256 * gaussian(sigma, 0, level));
+        if (count) {
+            for (k = 0; k < count; k++) {
+                distribution[next + k] = (signed char)level;
+            }
+            next = next + k;
+        }
+    }
+    for (; next < 256; next++) {
+        distribution[next] = 0;
+    }
+
+    for (i = 0; i < 2048; i++) {
+        noise[i] = distribution[rand() & 0xff];
+    }
+    for (i = 0; i < 16; i++) {
+        blackClamp[i] = -distribution[0];
+        whiteClamp[i] = -distribution[0];
+        bothClamp[i] = -2 * distribution[0];
+    }
+
+    for (i = 0; i < height; i++) {
+        unsigned char *row = start + i * pitch;
+        signed char *rowNoise = noise + (rand() & 0xff);
+
+        for (j = 0; j < width; j++) {
+            // Pull the sample in from the ends of its range so that the noise cannot wrap it.
+            if (row[j] < -distribution[0]) {
+                row[j] = -distribution[0];
+            }
+            if (row[j] > 255 + -distribution[0]) {
+                row[j] = 255 + -distribution[0];
+            }
+            row[j] += rowNoise[j];
+        }
+    }
+}
+
+// Clean up a decoded frame for display: deblock, dering, deinterlace and add noise as the level asks.
+void PostProcess(POSTPROC_INSTANCE *postProc, int version, int frameType, int level, int frameQIndex,
+                 const unsigned char *decodedFrame, unsigned char *output,
+                 const unsigned char *fragmentInfo, unsigned int fragmentInfoStride,
+                 unsigned int codedMask)
+{
+    int uvBytes;
+
+    postProc->version = version;
+    postProc->frameType = frameType;
+    postProc->level = level;
+    postProc->frameQIndex = frameQIndex;
+    postProc->decodedFrame = decodedFrame;
+    postProc->output = output;
+    postProc->fragmentInfo = fragmentInfo;
+    postProc->fragmentInfoStride = fragmentInfoStride;
+    postProc->codedMask = codedMask;
+
+    switch (level) {
+    case 8:
+        UpdateFragQIndex(postProc);
+        if (postProc->version > 1) {
+            if (postProc->config.interlaced && postProc->deInterlace) {
+                SimpleDeblockFrame(postProc, postProc->decodedFrame, postProc->frame);
+                uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
+                memcpy(postProc->output + postProc->uOffset, postProc->frame + postProc->uOffset, uvBytes);
+                memcpy(postProc->output + postProc->vOffset, postProc->frame + postProc->vOffset, uvBytes);
+                lbl_806EF404(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
+                             8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
+            } else {
+                SimpleDeblockFrame(postProc, postProc->decodedFrame, postProc->output);
+            }
+        } else {
+            DeblockFrame(postProc, postProc->decodedFrame, postProc->output);
+        }
+        break;
+    case 6:
+    case 5:
+        if (version < 5) {
+            UpdateFragQIndex(postProc);
+        }
+        if (version >= 5 && postProc->config.interlaced) {
+            if (!postProc->deInterlace) {
+                DeblockFrameInterlaced(postProc, postProc->decodedFrame, postProc->output);
+                UpdateUMVBorder(postProc, postProc->output);
+                DeringFrameInterlaced(postProc, postProc->output, postProc->output);
+            } else {
+                DeblockFrameInterlaced(postProc, postProc->decodedFrame, postProc->frame);
+                UpdateUMVBorder(postProc, postProc->frame);
+                DeringFrameInterlaced(postProc, postProc->frame, postProc->frame);
+                uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
+                memcpy(postProc->output + postProc->uOffset, postProc->frame + postProc->uOffset, uvBytes);
+                memcpy(postProc->output + postProc->vOffset, postProc->frame + postProc->vOffset, uvBytes);
+                lbl_806EF404(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
+                             8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
+            }
+        } else {
+            DeblockFrame(postProc, postProc->decodedFrame, postProc->output);
+            UpdateUMVBorder(postProc, postProc->output);
+            DeringFrame(postProc, postProc->output, postProc->output);
+            if (postProc->addNoise) {
+                lbl_806EF408(postProc->output + postProc->yOffset, 8 * postProc->horizontalFragments,
+                             8 * postProc->verticalFragments, postProc->yPitch, frameQIndex);
+            }
+        }
+        break;
+    case 7:
+        if (version < 5) {
+            UpdateFragQIndex(postProc);
+        }
+        if (version >= 5 && postProc->config.interlaced) {
+            if (!postProc->deInterlace) {
+                DeblockFrameInterlaced(postProc, postProc->decodedFrame, postProc->output);
+            } else {
+                DeblockFrameInterlaced(postProc, postProc->decodedFrame, postProc->frame);
+                uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
+                memcpy(postProc->output + postProc->uOffset, postProc->frame + postProc->uOffset, uvBytes);
+                memcpy(postProc->output + postProc->vOffset, postProc->frame + postProc->vOffset, uvBytes);
+                lbl_806EF404(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
+                             8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
+            }
+        } else {
+            DeblockFrame(postProc, postProc->decodedFrame, postProc->output);
+            UpdateUMVBorder(postProc, postProc->output);
+            DeringFrame(postProc, postProc->output, postProc->output);
+        }
+        break;
+    case 4:
+        if (version >= 5 && postProc->config.interlaced) {
+            if (!postProc->deInterlace) {
+                DeblockFrameInterlaced(postProc, postProc->decodedFrame, postProc->output);
+            } else {
+                DeblockFrameInterlaced(postProc, postProc->decodedFrame, postProc->frame);
+                uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
+                memcpy(postProc->output + postProc->uOffset, postProc->frame + postProc->uOffset, uvBytes);
+                memcpy(postProc->output + postProc->vOffset, postProc->frame + postProc->vOffset, uvBytes);
+                lbl_806EF404(postProc->frame + postProc->yOffset, postProc->output + postProc->yOffset,
+                             8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
+            }
+        } else {
+            if (version < 5) {
+                UpdateFragQIndex(postProc);
+            }
+            DeblockFrame(postProc, postProc->decodedFrame, postProc->output);
+        }
+        break;
+    case 1:
+        UpdateFragQIndex(postProc);
+        break;
+    case 0:
+        if (postProc->config.interlaced && postProc->deInterlace) {
+            uvBytes = postProc->verticalFragments * 2 * postProc->yPitch;
+            memcpy(postProc->output + postProc->uOffset, postProc->decodedFrame + postProc->uOffset, uvBytes);
+            memcpy(postProc->output + postProc->vOffset, postProc->decodedFrame + postProc->vOffset, uvBytes);
+            lbl_806EF404(postProc->decodedFrame + postProc->yOffset, postProc->output + postProc->yOffset,
+                         8 * postProc->horizontalFragments, 8 * postProc->verticalFragments, postProc->yPitch);
+        }
+        break;
+    default:
+        DeblockFrame(postProc, postProc->decodedFrame, postProc->output);
+        UpdateUMVBorder(postProc, postProc->output);
+        DeringFrame(postProc, postProc->output, postProc->output);
+        break;
+    }
 }

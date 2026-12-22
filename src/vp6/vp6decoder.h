@@ -41,6 +41,8 @@ int VP6_StopDecoder(struct PB_INSTANCE **pbi);
 int VP6_DecodeFrameToYUV(struct PB_INSTANCE *pbi, const unsigned char *data, unsigned int bytes,
                         unsigned int width, unsigned int height);
 void VP6_GetYUVConfig(struct PB_INSTANCE *pbi, VP6_YUV_BUFFER *picture);
+void ScaleOrCenter(struct VP6_POSTPROC_INSTANCE *postProc, unsigned char *source,
+                   const VP6_YUV_BUFFER *picture);
 void CopyFrame(const struct VP6_POSTPROC_INSTANCE *postProc, const VP6_YUV_BUFFER *picture,
                unsigned char *frame);
 
