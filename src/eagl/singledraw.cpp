@@ -14,8 +14,6 @@
 #include <dolphin/os/OSCache.h>
 #include <string.h>
 
-extern "C" int lbl_806AAB5C;
-
 namespace EAGL {
 
 using EAGLInternal::EAGLFree;
@@ -24,11 +22,14 @@ using EAGLInternal::GeoPrimPair;
 
 enum { SingleDrawCapacity = 192 };
 
+// The Parameters input of the primitive being drawn. Its first number is the vertex count.
+static int gDrawParameters[4];
+
 // The payload size is stored immediately before the stream for FreeDrawBuffer.
 static inline void* AllocateDrawBuffer(int size, const char* name)
 {
-    DrawBufferHeader* block = (DrawBufferHeader*)EAGLMalloc(size + sizeof(DrawBufferHeader), name);
-    block->mSize = size;
+    int* block = (int*)EAGLMalloc(size + sizeof(int), name);
+    *block = size;
     return block + 1;
 }
 
@@ -36,8 +37,9 @@ static inline void* AllocateDrawBuffer(int size, const char* name)
 static inline void FreeDrawBuffer(void* ptr)
 {
     if (ptr) {
-        DrawBufferHeader* block = (DrawBufferHeader*)ptr - 1;
-        EAGLFree(block, block->mSize + sizeof(*block));
+        int* block = (int*)ptr;
+        --block;
+        EAGLFree(block, *block + sizeof(int));
     }
 }
 
@@ -45,22 +47,22 @@ static inline void FreeDrawBuffer(void* ptr)
 void DrawArray::SetUpGeoPrim(int batch)
 {
     int first = batch * mBatchStep;
-    lbl_806AAB5C = mVertexCount - first;
-    if (lbl_806AAB5C > mBatchVertexLimit)
-        lbl_806AAB5C = mBatchVertexLimit;
+    gDrawParameters[0] = mVertexCount - first;
+    if (gDrawParameters[0] > mBatchVertexLimit)
+        gDrawParameters[0] = mBatchVertexLimit;
 
     GeoPrimPair* vars = (GeoPrimPair*)(mpGeoPrim + 1);
     for (int i = 0; i < mUserVarCount; ++i) {
         if (mUserVarData[i].mStride) {
             vars[i].data = (char*)mUserVarData[i].mpData + first * mUserVarData[i].mStride;
             if (mUserVarData[i].mCount == -1)
-                vars[i].count = lbl_806AAB5C;
+                vars[i].count = gDrawParameters[0];
             else
                 vars[i].count = mUserVarData[i].mCount;
         }
     }
     if (mParamIndex != -1) {
-        vars[mParamIndex].data = &lbl_806AAB5C;
+        vars[mParamIndex].data = gDrawParameters;
         vars[mParamIndex].count = 1;
     }
 }
@@ -101,10 +103,8 @@ bool DrawArray::SetGeoPrim(GeoPrim* prim)
     while (mpGeoPrim->mpRenderMethod->mFieldNames[mUserVarCount])
         ++mUserVarCount;
 
-    int size = mUserVarCount * sizeof(UserVarData);
-    DrawBufferHeader* block = (DrawBufferHeader*)EAGLMalloc(size + sizeof(DrawBufferHeader), "mUserVarData");
-    block->mSize = size;
-    mUserVarData = (UserVarData*)(block + 1);
+    mUserVarData =
+        (UserVarData*)AllocateDrawBuffer(mUserVarCount * sizeof(UserVarData), "mUserVarData");
     if (mUserVarData) {
         for (int i = 0; i < mUserVarCount; ++i) {
             mUserVarData[i].mpData = 0;
@@ -121,15 +121,23 @@ bool DrawArray::SetPrimitiveType(PrimitiveType type)
 {
     bool result = false;
     switch (type) {
-    case PT_SPRITE:
-    case PT_QUADLIST:
-    case PT_TRIANGLELIST:
-    case PT_LINELIST:
     case PT_POINTLIST:
+        mBatchOverlap = 0;
+        break;
+    case PT_LINELIST:
+        mBatchOverlap = 0;
+        break;
+    case PT_TRIANGLELIST:
         mBatchOverlap = 0;
         break;
     case PT_TRIANGLESTRIP:
         mBatchOverlap = 2;
+        break;
+    case PT_QUADLIST:
+        mBatchOverlap = 0;
+        break;
+    case PT_SPRITE:
+        mBatchOverlap = 0;
         break;
     case PT_TRIANGLEFAN:
         // A new batch would need both the fan's centre and its previous edge.
@@ -271,8 +279,10 @@ DrawGouraud::~DrawGouraud()
 // Allocates the vertex streams and binds the inputs used by the colour render method.
 bool DrawGouraud::Init()
 {
-    mpCoordinates = (COORD3*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD3), "EAGL::SingleDraw Coord Buf");
-    mpColours = (Colour*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(Colour), "EAGL::SingleDraw Colour Buf");
+    mpCoordinates = (COORD3*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD3),
+                                                "EAGL::SingleDraw Coord Buf");
+    mpColours = (Colour*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(Colour),
+                                            "EAGL::SingleDraw Colour Buf");
     mState.SetPrimitiveType(mPrimitive);
     mDrawArray.SetGeoPrim(&mGeoPrim);
     mDrawArray.SetPrimitiveType(mPrimitive);
@@ -376,9 +386,12 @@ DrawTextured::~DrawTextured()
 // Allocates the vertex streams and binds the inputs used by the textured render method.
 bool DrawTextured::Init()
 {
-    mpCoordinates = (COORD3*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD3), "EAGL::SingleDraw Coord  Buf");
-    mpColours = (Colour*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(Colour), "EAGL::SingleDraw Colour Buf");
-    mpTexCoords = (COORD2*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD2), "EAGL::SingleDraw UV     Buf");
+    mpCoordinates = (COORD3*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD3),
+                                                "EAGL::SingleDraw Coord  Buf");
+    mpColours = (Colour*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(Colour),
+                                            "EAGL::SingleDraw Colour Buf");
+    mpTexCoords = (COORD2*)AllocateDrawBuffer(SingleDrawCapacity * sizeof(COORD2),
+                                               "EAGL::SingleDraw UV     Buf");
     mState.SetPrimitiveType(mPrimitive);
     mDrawArray.SetGeoPrim(&mGeoPrim);
     mDrawArray.SetPrimitiveType(mPrimitive);

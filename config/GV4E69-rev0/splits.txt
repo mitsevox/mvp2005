@@ -1018,6 +1018,8 @@ eagl/irradiance.cpp:
 
 eagl/singledraw.cpp:
 	.text       start:0x803E4964 end:0x803E6FB8
+	.rodata     start:0x8060CAC8 end:0x8060CC24
+	.bss        start:0x806AAB5C end:0x806AAB6C align:4
 
 eagl/base.cpp:
 	.text       start:0x803E6FB8 end:0x803E7008

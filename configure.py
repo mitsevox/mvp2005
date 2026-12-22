@@ -737,7 +737,7 @@ config.libs = [
             Object(NonMatching, "eagl/profiler_cmn.cpp"),
             Object(NonMatching, "eagl/fonteagl.cpp"),
             Object(NonMatching, "eagl/irradiance.cpp"),
-            GameObject(NonMatching, "eagl/singledraw.cpp"),
+            GameObject(Matching, "eagl/singledraw.cpp"),
             GameObject(Matching, "eagl/conspool.cpp"),
             GameObject(Matching, "eagl/printmessage.cpp"),
             GameObject(Matching, "eagl/cmnstateprop.cpp"),

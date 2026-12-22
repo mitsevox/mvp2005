@@ -16,11 +16,6 @@ namespace EAGL {
 class DynamicModel;
 class TAR;
 
-// Vertex buffers and variable bindings carry their payload size before the first entry.
-struct DrawBufferHeader {
-    int mSize;
-};
-
 // Draws one geometry primitive over a set of vertex arrays, breaking large submissions into batches.
 class DrawArray {
 public:
