@@ -216,7 +216,8 @@ void cTunables::AddIntTriple(const char* name, int* values)
 }
 
 // Leaves text conversion to the registered value's parser.
-void cTunables::AddParsable(const char* kind, const char* name, cParsable* value, const char* format)
+void cTunables::AddParsable(const char* kind, const char* name, cParsable* value,
+                            const char* format)
 {
     AddMember(12, kind, name, value, format, 0, 0);
 }
@@ -994,7 +995,8 @@ void cAnimInfo::Slot6()
 }
 
 // Starts empty, for the body of one player.
-cPlayerNode618::cPlayerNode618(cWarpObject* pose, int unk862, cTPScene* scene, cChooseContext* context)
+cPlayerNode618::cPlayerNode618(cWarpObject* pose, int unk862, cTPScene* scene,
+                               cChooseContext* context)
     : mPose(pose), mUnk862(unk862), mScene(scene), mContext(context)
 {
     mActive = 0;
@@ -1764,7 +1766,8 @@ float cPlayerNode618::GetTimeToEvent(unsigned int event, int ignoreRate)
     time /= infos[0]->GetDataRate();
     if (!ignoreRate && time > 0.0f && mPlaybacks.mEntries[first].mFit.mHasRate) {
         float end = frame / length;
-        float from = Larger(mPlaybacks.mEntries[first].mFit.mRateStart, mPlaybacks.mEntries[first].mFraction);
+        float from = Larger(mPlaybacks.mEntries[first].mFit.mRateStart,
+                            mPlaybacks.mEntries[first].mFraction);
         float to = Smaller(mPlaybacks.mEntries[first].mFit.mRateEnd, end);
         if (from < to - 0.0001f) {
             float part = (to - from) / (end - mPlaybacks.mEntries[first].mFraction);
@@ -2378,7 +2381,8 @@ unsigned int ParsePairs(char* text, int size, cHashTable** map, int keyedPairs, 
                 delete *map;
                 *map = 0;
             }
-            *map = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100)) cHashTable(count, (cMemHeap*)((unsigned int)gMainHeap | 0x100), 1, lbl_80605CEC, 100);
+            *map = new ((cMemHeap*)((unsigned int)gMainHeap | 0x100))
+                cHashTable(count, (cMemHeap*)((unsigned int)gMainHeap | 0x100), 1, lbl_80605CEC, 100);
             cursor = text;
             remaining = size;
             for (;;) {
@@ -2871,7 +2875,8 @@ int cWarpObject::LoadAnimations(int flags, cWarpPlayback* playbacks, int count, 
                 bank[slot].mDuration = 0.0f;
                 bank[slot].mAnimation = 0;
                 bank[slot].mAuxiliary = 0;
-                lbl_80624278->AcquireAnimationResource(playbacks[i].mAnimName, &bank[slot].mDuration,
+                lbl_80624278->AcquireAnimationResource(playbacks[i].mAnimName,
+                                                       &bank[slot].mDuration,
                                                        &bank[slot].mAnimation,
                                                        &bank[slot].mAuxiliary);
                 if (!bank[slot].mAnimation)

@@ -200,7 +200,8 @@ public:
     cAnimPairList mPairs;
     unsigned int mChooserListName;
     unsigned int mWarpNames[3];
-    unsigned int mNameHash; // The hash of the name it was found by, set by its eighth virtual (0x80384B3C).
+    // The hash of the name it was found by, set by its eighth virtual (0x80384B3C).
+    unsigned int mNameHash;
     int mActionState;
 };
 

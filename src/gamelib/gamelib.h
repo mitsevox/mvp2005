@@ -36,7 +36,8 @@ void CopyTextToSeparator(const char* text, unsigned int size, char* output, int 
 
 // The same up to any of a list of separator characters. separatorCount is one less than how many
 // of them are tried.
-void CopyTextToAnySeparator(const char* text, unsigned int size, char* output, unsigned int capacity,
+void CopyTextToAnySeparator(const char* text, unsigned int size, char* output,
+                            unsigned int capacity,
                             const char* separators, unsigned int separatorCount, int* copied);
 
 // Advances the cursor to a separator found within the supplied span.

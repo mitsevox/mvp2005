@@ -63,7 +63,8 @@ public:
     void* Allocate(unsigned int size)
     {
         if (size > POOL_BLOCK_LIMIT) {
-            return AllocateFromHeapSlot(lbl_80624234, "soa allocator NEW", size, mLargeBlockSlot, 0);
+            return AllocateFromHeapSlot(lbl_80624234, "soa allocator NEW", size, mLargeBlockSlot,
+                                        0);
         }
         int odd = size & 3;
         if (odd) {

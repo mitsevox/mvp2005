@@ -505,7 +505,7 @@ extern "C" cPlayerAction* CreateRunnerBaseDirectionAction(cTPScene*, cPlayer* ru
 // base they are bound for. Does nothing when they stand within a foot of it already.
 cPlayerAction* CreateLeadOffInitialAction(cTPScene*, cPlayer* runner, cRunnerCommand* command)
 {
-    if (((cPlayerNode618*)runner->mNodes618[0])->mKindId &&
+    if (runner->mNodes618[0]->mKindId &&
         FlatLengthSquared(Subtract(runner->GetPosition(), command->GetTarget())) < 144.0f)
         return 0;
 
@@ -1168,7 +1168,7 @@ void cRunnerAIPrivate::SteerLeads(cPlayer* selected) {
     int controller = mScene->GetControllerSlot(3);
     if (IsAnimationCode17(selected, 0))
         return;
-    if (((cPlayerNode618*)selected->mNodes618[0])->mKindId != 0x8BE34829)
+    if (selected->mNodes618[0]->mKindId != 0x8BE34829)
         return;
     if (IsControllerControlActive(controller, 0xB5) || IsControllerControlActive(controller, 0xB6))
         return;
@@ -1416,7 +1416,7 @@ void cRunnerAIPrivate::ResetRunnerOnBase(cPlayer* runner, bool changedSlot) {
         place = true;
     if (mScene->mUnk700->mUnk418 || mScene->mBall->Unk8018AD20())
         place = true;
-    if (runner->mModelNoPose || !((cPlayerNode618*)runner->mNodes618[0])->mKindId ||
+    if (runner->mModelNoPose || !runner->mNodes618[0]->mKindId ||
         Sqrt(GroundDistanceSquared(kBasePositions[base], runner->mPosition)) > 360.0f)
         place = true;
     if (!mScene->mBall->Unk8018AD2C())
@@ -3225,7 +3225,7 @@ inline void cRunnerAIPrivate::UpdateLiveBall(cRunnerCommands* commands) {
 
 // Whether the runner is playing the animation 0x53CFCF84.
 static inline bool IsInPose(cPlayer* runner) {
-    return ((cPlayerNode618*)runner->mNodes618[0])->mKindId == 0x53CFCF84;
+    return runner->mNodes618[0]->mKindId == 0x53CFCF84;
 }
 
 // After a foul ball: a second later the runners walk back to their bases, and the play ends once
@@ -4556,7 +4556,7 @@ void cRunnerLeadTuning::UpdateValues(int slot, cPlayer* runner) {
         int lastBase = current;
         int nextBase = next;
         float heading = GetHeadingTo(runner->mPosition, kBasePositions[current]);
-        int code = ((cPlayerNode618*)runner->mNodes618[0])->mAnimationCode;
+        int code = runner->mNodes618[0]->mAnimationCode;
         int nearest = runner->GetNearestBase(0);
         bool leading = false;
         if (code == 13 || code == 14)

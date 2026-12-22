@@ -1011,7 +1011,7 @@ static inline COORD3 HeadingToDirection(float heading)
 // Returns the horizontal unit vector for the primary animation node's heading.
 COORD3 cPlayer::GetHeadingVector()
 {
-    float heading = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+    float heading = mNodes618[0]->GetHeading();
     COORD3 forward = HeadingToDirection(heading);
     return forward;
 }
@@ -1770,7 +1770,7 @@ void cPlayer::ApplyTrack(int track)
 void cPlayer::Unk80244858(float angle)
 {
     float heading = AngleBetween(angle, 0.0f);
-    ((cPlayerNode618*)mNodes618[0])->SetHeading(heading);
+    mNodes618[0]->SetHeading(heading);
 }
 
 // Takes a chain of actions from the free list and assigns each to this player.
@@ -1958,7 +1958,7 @@ int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rot
 // Copies the player's position when its current animation is of batter kind.
 bool cPlayer::GetBatterAnimationPosition(COORD3* position)
 {
-    if (((cPlayerNode618*)mNodes618[0])->mKindId == 0x94C34DBD) {
+    if (mNodes618[0]->mKindId == 0x94C34DBD) {
         *position = mPosition;
         return true;
     }
@@ -2539,7 +2539,7 @@ void cPlayer::UpdateLook()
     if (mLookKind == LOOK_KIND_OBJECT)
         mLookPoint = mLookObject->mPosition;
     if (mLookOverShoulder) {
-        float facing = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+        float facing = mNodes618[0]->GetHeading();
         COORD3 ground = GetGroundPosition();
         float heading = Heading(Subtract(mLookPoint, ground));
         float turn = AngleBetween(heading, facing - 3.1415927f);
@@ -2557,9 +2557,9 @@ void cPlayer::UpdateLook()
         const COORD3& position = mPosition;
         COORD3 way = Subtract(mLookPoint, position);
         COORD3 facing;
-        facing.z = cosf(((cPlayerNode618*)mNodes618[0])->GetHeading());
+        facing.z = cosf(mNodes618[0]->GetHeading());
         facing.y = 0.0f;
-        facing.x = sinf(((cPlayerNode618*)mNodes618[0])->GetHeading());
+        facing.x = sinf(mNodes618[0]->GetHeading());
         float ahead = DotProduct(Normalize(way), facing);
         if (!mLookOverShoulder) {
             float distance = way.x * way.x + way.z * way.z;
@@ -3278,7 +3278,7 @@ void cPlayer::SetHeading(const COORD3& angles)
 COORD3 cPlayer::GetHeadingAngles()
 {
     COORD3 angles = gZeroCoord3;
-    angles.y = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+    angles.y = mNodes618[0]->GetHeading();
     return angles;
 }
 
@@ -3441,7 +3441,7 @@ const EAGL::Transform* cPlayer::GetPoseTransform()
 // Returns the animation node's present heading in radians.
 float cPlayer::GetHeading()
 {
-    return ((cPlayerNode618*)mNodes618[0])->GetHeading();
+    return mNodes618[0]->GetHeading();
 }
 
 // Supplies the separately owned animation node when one is bound.

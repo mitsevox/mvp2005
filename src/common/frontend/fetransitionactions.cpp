@@ -211,7 +211,8 @@ void cFESetReturnStates::Parse(const char* text, int size)
             CopyTextToSeparator(names, size, played, sizeof(played), sActionSeparator, 1, &copied);
             if (copied + 1 < size) {
                 names += copied + 1;
-                CopyTextToSeparator(names, size - (copied + 1), quit, sizeof(quit), sActionSeparator, 1, &copied);
+                CopyTextToSeparator(names, size - (copied + 1), quit, sizeof(quit),
+                                    sActionSeparator, 1, &copied);
                 if (copied + 1 < size)
                     names += copied + 1;
                 else

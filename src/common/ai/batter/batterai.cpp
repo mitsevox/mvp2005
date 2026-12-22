@@ -636,7 +636,7 @@ int cBatterAI::GetTimingBand() {
 bool cBatterAI::IsReadyForPitch() {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        unsigned int kind = batter->mNodes618[0]->mKindId;
         if (IsBatterKind() || kind == 0x94C34DBD || kind == 0x18A18DEB) {
             batter->LookAt(0, 0.2f, 0, 0);
             return true;
@@ -649,7 +649,7 @@ bool cBatterAI::IsReadyForPitch() {
 bool cBatterAI::IsBatterKind() {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        unsigned int kind = batter->mNodes618[0]->mKindId;
         if (kind == 0x294A8535 || kind == 0xCF78E0F8)
             return true;
     }
@@ -660,7 +660,7 @@ bool cBatterAI::IsBatterKind() {
 bool cBatterAI::IsOtherBatterKind() {
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+        unsigned int kind = batter->mNodes618[0]->mKindId;
         if (kind == 0x18A18DEB || kind == 0x0AB6992B || kind == 0x128EDBC5)
             return true;
     }
@@ -679,7 +679,7 @@ bool cBatterAI::CanSetUpBatter(cPlayer* batter) {
         return true;
     if (IsBatterKind())
         return false;
-    int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+    int kind = batter->mNodes618[0]->mKindId;
     if (kind == 0x94C34DBD || kind == 0x18A18DEB || kind == 0x53CFCF84 ||
         kind == 0x18AC23C2 || kind == 0x0E29BCC7 || kind == 0x0AB6992B ||
         kind == 0xB8C36BDD || kind == 0x85882CD7 || kind == 0xBB8F4C9B ||
@@ -724,7 +724,7 @@ bool cBatterAI::IsWaitOver() {
         return false;
     if (mWaitUntil >= mScene->GetFrameTime())
         return false;
-    unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
+    unsigned int kind = batter->mNodes618[0]->mKindId;
     if (kind == 0x62F631D0)
         return true;
     if (kind == 0x94C34DBD || kind == 0x0AB6992B || kind == 0xBB8F4C9B || kind == 0x18AC23C2 ||

@@ -14,8 +14,8 @@ COORD3 NearestPointOnSegment(const COORD3& start, const COORD3& end, const COORD
 
 // Finds where the path between two points goes through a plane, and when. Returns 0 when both
 // points are on one side of it.
-int FindSegmentPlaneCrossing(const COORD3& start, const COORD3& end, const cPlane& plane, COORD3& point,
-                             float startTime, float endTime, float* time);
+int FindSegmentPlaneCrossing(const COORD3& start, const COORD3& end, const cPlane& plane,
+                             COORD3& point, float startTime, float endTime, float* time);
 
 // How far the point is in front of the plane, below 0 behind it.
 float SignedPlaneOffset(const COORD3& point, const cPlane& plane);
@@ -36,8 +36,8 @@ float SegmentDistanceSquared(const COORD3& start, const COORD3& end, const COORD
 // How far a point is from a segment, along the ground or in three dimensions. squared asks for the
 // square of the distance; between, if given, tells whether the nearest place is inside the segment
 // and not one of its ends.
-float DistanceToGroundSegment(const COORD3& point, const COORD3& start, const COORD3& end, int squared,
-                              int* between);
+float DistanceToGroundSegment(const COORD3& point, const COORD3& start, const COORD3& end,
+                              int squared, int* between);
 float DistanceToSegment(const COORD3& point, const COORD3& start, const COORD3& end, int squared,
                         int* between);
 

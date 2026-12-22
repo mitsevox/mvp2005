@@ -468,14 +468,14 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
     // A player already running into the catch, in one of two animations (their name hashes), enters
     // it late.
     bool entersLate = false;
-    unsigned int kind = ((cPlayerNode618*)player->mNodes618[0])->mKindId;
+    unsigned int kind = player->mNodes618[0]->mKindId;
     if (kind == 0xBC3E4517 || kind == 0x12A7B064)
         entersLate = true;
     position = player->mPosition;
     halfFrame = gFrameStep * (1.0f / 120.0f);
     int index = 0;
     int count = 0;
-    heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+    heading = player->mNodes618[0]->GetHeading();
     COORD3 scale = player->mScale;
     placement.BuildSRT(scale.x, scale.y, scale.z, 0.0f, heading * 57.295773f, 0.0f, position.x,
                        position.y, position.z);
@@ -555,7 +555,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
         flatLengthSquared = DotProduct(travel, travel);
         if (first) {
             first = false;
-            heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+            heading = player->mNodes618[0]->GetHeading();
             ballDirection = AngleBetween(Heading(Negate(travel)), heading);
         }
         for (int i = index; i < index + count; i++) {
@@ -859,7 +859,8 @@ static float GetPoseDistance(int* single, const COORD3* start, const COORD3* end
                               &otherFraction);
     } else if (others) {
         for (int i = 0; i < 6; i++) {
-            distance = SegmentDistanceSquared(*start, *end, nodes[i], others[i], &along, &otherFraction);
+            distance = SegmentDistanceSquared(*start, *end, nodes[i], others[i], &along,
+                                              &otherFraction);
             if (distance < nearest) {
                 nearest = distance;
                 *fraction = along;
@@ -868,7 +869,8 @@ static float GetPoseDistance(int* single, const COORD3* start, const COORD3* end
     } else {
         for (int i = 1; i < 6; i++) {
             const COORD3* from = i > 3 ? &nodes[1] : &nodes[0];
-            distance = SegmentDistanceSquared(*start, *end, *from, others[i], &along, &otherFraction);
+            distance = SegmentDistanceSquared(*start, *end, *from, others[i], &along,
+                                              &otherFraction);
             if (distance < nearest) {
                 nearest = distance;
                 *fraction = along;
@@ -970,7 +972,7 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
         }
         if (first) {
             first = false;
-            heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+            heading = player->mNodes618[0]->GetHeading();
             COORD3 scale = player->mScale;
             placement.BuildSRT(scale.x, scale.y, scale.z, 0.0f, heading * 57.295773f, 0.0f,
                                position.x, position.y, position.z);

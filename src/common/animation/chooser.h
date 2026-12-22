@@ -298,7 +298,8 @@ public:
     int GoToState(cAnimationConnection* connection);
     // The connection from a state to another, or 0.
     cAnimationConnection* FindStateConnection(cState* from, unsigned int to);
-    // Asks for a state, to follow the current one when its transition comes. Returns whether it can.
+    // Asks for a state, to follow the current one when its transition comes. Returns whether it
+    // can.
     bool SetState(unsigned int state, bool lock, unsigned int connection);
     void StartTransition(cTransition* transition);
     cState* FindState(unsigned int state);
@@ -337,7 +338,7 @@ public:
     int mUnk85C;                // 0x85C unknown use: set when an update may not blend
     signed char mPlaybackIndex; // 0x860 the current animation's place in mPlaybacks, -1 for none
     signed char mSlot;          // 0x861 the slot of the current animation
-    signed char mUnk862;        // 0x862 zero for the player's own body; the other values are unknown
+    signed char mUnk862;        // 0x862 zero for the player's own body, others unknown
     int mEventIndex;            // 0x864 the last event of the animation that was reached
     cSlotBlend mBlend;          // 0x868
     cTPScene* mScene;           // 0x880

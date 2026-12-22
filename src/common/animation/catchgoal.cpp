@@ -420,7 +420,7 @@ int cCatchGoal::Update(cPlayer* player)
         state = before;
     else if (node->mUnk83C != state)
         SetHoldRunner(player);
-    node->SetState(state, 0, 0);
+    node->SetState(state, false, 0);
     if (kind != state && kind != first && kind != second)
         return 1;
     if (mHasTime) {
@@ -466,7 +466,7 @@ int cCatchGoal::UpdateMovement(cPlayer* player)
         return 0;
     cGoalMovement* movement = mMovement;
     if (movement->mHasDestination) {
-        unsigned int kind = ((cPlayerNode618*)player->mNodes618[0])->mKindId;
+        unsigned int kind = player->mNodes618[0]->mKindId;
         if ((mAnimation >= 2 && mAnimation <= 5) || mAnimation == 7 || mAnimation == 6
             || mAnimation == 8 || mAnimation == 12 || mAnimation == 13 || mAnimation == 26
             || mAnimation == 27)
@@ -563,7 +563,7 @@ void cCatchGoal::PlayWaiting(cPlayer* player, unsigned int kind)
         }
         break;
     }
-    node->SetState(waiting, 0, 0);
+    node->SetState(waiting, false, 0);
     if (kind == waiting && waiting == 0xA32A6AB4 && near != wasNear)
         player->mNodes618[0]->RepeatState();
 }
@@ -578,7 +578,7 @@ int cCatchGoal::FinishStep(cPlayer* player, unsigned int kind)
     else if (kind == 0x3453C76B || kind == 0x44D39191)
         finish = 0x2D9F492A;
     if (finish) {
-        player->mNodes618[0]->SetState(finish, 0, 0);
+        player->mNodes618[0]->SetState(finish, false, 0);
         if (kind != finish)
             return 1;
     }
@@ -722,12 +722,12 @@ void cCatchGoal::PlayAtBase(cPlayer* player, int kind, float left)
         if (player->Unk80256AC4())
             side = -side;
         float wanted = atan2f(mDirection.x, mDirection.z) - side;
-        float heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+        float heading = player->mNodes618[0]->GetHeading();
         float angle = AngleBetween(wanted, heading);
         player->TurnBy(angle * 0.2f, 5);
     }
     if ((kind == 0xA84A0C58 || kind == 0xFA52B1B5 || kind == 0xF90D27A1) && left > 0.0f) {
-        float at = ((cPlayerNode618*)player->mNodes618[0])->GetAnimationTime(0);
+        float at = player->mNodes618[0]->GetAnimationTime(0);
         float step = lbl_8061E6CC * (1.0f - at);
         float rate = (mTimeToCatch + step) / left;
         if (rate > 0.0f)
@@ -800,7 +800,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
     if (points) {
         int isFirst = selection[1] == lbl_8061EC9C[0];
         int result = node->PlayAhead(target, state, key, &left, pointCount, selection, points, 0,
-                                 0, flags | 2);
+                                     0, flags | 2);
         if (!(result & 0x10000)) {
             if (result & 1) {
                 if (isFirst) {
@@ -1088,7 +1088,7 @@ void cCatchGoal::ChooseCatch(cPlayer* player, cChooseTarget* target)
         mFlag10 = 0;
     } else if (!mFlag10 && IsAnimationCode24(player, target)) {
         COORD3 from = player->GetGroundPosition();
-        float facing = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+        float facing = player->mNodes618[0]->GetHeading();
         mMovement->ClearResult();
         mMovement->SetDestination(Add(from, Scale(HeadingDirection(facing), 144.0f)));
         mMovement->mUnk38 = 2;
@@ -1291,7 +1291,7 @@ COORD3 cCatchGoal::GetCatchTargetPoint()
 int cCatchGoal::CheckFacing(cPlayer* player)
 {
     if (mHasDirection) {
-        float heading = ((cPlayerNode618*)player->mNodes618[0])->GetHeading();
+        float heading = player->mNodes618[0]->GetHeading();
         float wanted = atan2f(mDirection.x, mDirection.z);
         if (Abs(AngleBetween(heading, wanted)) > 0.17453295f)
             player->Unk80244858(wanted);

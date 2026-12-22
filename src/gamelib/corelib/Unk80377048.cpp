@@ -766,7 +766,8 @@ void CopyTextToSeparator(const char* text, unsigned int size, char* output, int 
 }
 
 // Copies the text up to the first of several separator characters.
-void CopyTextToAnySeparator(const char* text, unsigned int size, char* output, unsigned int capacity,
+void CopyTextToAnySeparator(const char* text, unsigned int size, char* output,
+                            unsigned int capacity,
                             const char* separators, unsigned int separatorCount, int* copied)
 {
     if (size && capacity) {
@@ -1094,8 +1095,8 @@ inline float SideOfZero(float value)
 
 // Finds where the path between two points goes through a plane, and when. Reports 0 when both
 // points are on the same side; point is then the nearer of the two.
-int FindSegmentPlaneCrossing(const COORD3& start, const COORD3& end, const cPlane& plane, COORD3& point,
-                             float startTime, float endTime, float* time)
+int FindSegmentPlaneCrossing(const COORD3& start, const COORD3& end, const cPlane& plane,
+                             COORD3& point, float startTime, float endTime, float* time)
 {
     COORD3 origin = Scale(plane.mNormal, plane.mDistance);
     float startOffset = DotProduct(Subtract(start, origin), plane.mNormal);
@@ -1380,7 +1381,8 @@ float SegmentDistanceSquared(const COORD3& start, const COORD3& end, const COORD
                     distance = a00 + a11 + c + 2.0f * (a01 + b0 + b1);
                 } else {
                     *otherAlong = -slope / a01;
-                    distance = a00 + 2.0f * b0 + c + *otherAlong * (a11 * *otherAlong + 2.0f * (a01 + b1));
+                    distance = a00 + 2.0f * b0 + c +
+                               *otherAlong * (a11 * *otherAlong + 2.0f * (a01 + b1));
                 }
             }
         } else {
@@ -1451,8 +1453,8 @@ COORD3 QuaternionToAngles(const cQuat& rotation)
 
 // How far a point is from a segment along the ground. squared asks for the square of the distance;
 // between, if given, tells whether the nearest place is inside the segment and not one of its ends.
-float DistanceToGroundSegment(const COORD3& point, const COORD3& start, const COORD3& end, int squared,
-                              int* between)
+float DistanceToGroundSegment(const COORD3& point, const COORD3& start, const COORD3& end,
+                              int squared, int* between)
 {
     COORD3 offset = Subtract(point, start);
     COORD3 direction = Subtract(end, start);
