@@ -565,8 +565,8 @@ void cLivePlayAI::QueueFacingTaskIfReady(float time, int mode, const COORD3* poi
         QueueFacingTask(time, mode, point, first, second);
 }
 
-// Has the selected fielder back up the play, unless they cover a base. While the ball waits on a
-// dead play they only watch it.
+// Has the selected fielder back up the play, unless they cover a base. On an obvious home run or an
+// obvious foul they only watch it.
 void cLivePlayAI::QueueTask29(int taskMode, int taskOption)
 {
     cBallActor* ball = mBall;
@@ -2443,7 +2443,7 @@ void cLivePlayAI::UpdateTask15(int slot, FielderTaskRecord* record)
 }
 
 // Task 30 walks the fielder to a spot. Within six feet of it the fielder gives up their place in
-// the defense, and with no more than one fielder still busy the play is over.
+// the defense, and with no more than one fielder still busy they stand and face the leading runner.
 void cLivePlayAI::UpdateTask30(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -2717,8 +2717,9 @@ int cLivePlayAI::FindNearestFielder(int exceptSlot, int infielders, int check)
 
 // Chooses the fielder the user controls next at the start of a play, or -1 to keep the current
 // one. When the camera does not show the current one it is the second of the play's options, or the
-// nearest fielder if there is no second. It never leaves the pitcher for the catcher when the first
-// baseman comes next.
+// nearest fielder if there is no second; from the pitcher it is the third option and not the second
+// when those are the first baseman and the catcher. When the camera shows the pitcher it is the
+// second option if the mUnkBC of their first task is set.
 int cLivePlayAI::ChooseNextUserFielder(int slot)
 {
     int choice = -1;

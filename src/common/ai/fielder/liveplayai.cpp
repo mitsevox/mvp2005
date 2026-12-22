@@ -669,8 +669,9 @@ bool cLivePlayAI::ClearBothBaseAssignments(int slot)
     return cleared;
 }
 
-// Whether a fielder can cover a base. One with no tasks can. One the user controls cannot, and a
-// task that comes first rules it out unless it is to go to that base.
+// Whether a fielder can cover a base. One with no tasks can. One the user controls cannot, nor one
+// whose tasks are all of the kind the ball task search skips, and a task that comes first rules it
+// out unless it is to go to that base.
 bool cLivePlayAI::IsFreeToCover(int slot, int base)
 {
     FielderTaskList& tasks = GetTasks(slot)->mList;
