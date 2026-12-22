@@ -42,8 +42,6 @@ extern const float gSecondBaseRadius;
 
 // The fielder who gets to the ball first, and where and when.
 extern "C" cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
-// The time that the player takes to a point.
-extern "C" float fn_80248450(cPlayer* player, const COORD3* point, int, int);
 
 // Whether there is a runner here who the play has not cleared.
 inline bool IsOnBase(const cPlayer* runner)
@@ -1587,7 +1585,7 @@ int InfieldGapToMask(int distance, int unknown1, int kind, int unknown2, int are
         cPlayer* fielder = fn_801DC1CC(scene->mUnk700->mFielderAI, &point, &time);
         float ballTime = ball->GetFirstEvent11Time();
         if (side && fielder) {
-            float runTime = fn_80248450(fielder, &point, 3, 9);
+            float runTime = fielder->GetRunTime(point, 3, 9);
             if (runTime > ballTime - ball->mFlightTime) {
                 mask |= 2 | side;
                 if (distance == 3) {

@@ -27,6 +27,8 @@ public:
     void NextCamera();
     // A replay is being shown.
     int IsActive() const { return mActive; }
+    // The player of the game steers its camera by hand.
+    int IsManual() const { return mManual; }
 
 private:
     void SetActive(int active);

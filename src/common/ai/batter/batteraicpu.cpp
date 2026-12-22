@@ -308,11 +308,11 @@ float cBatterAICPU::GetChaseChance(const COORD2& point)
     float chance = GetCountChaseChance(point);
     chance = CLAMP(chance, 0.0f, 1.0f);
     float result = chance;
-    float chase = batter->mPartA0C.GetChaseRate(batter->mIntA04, batter->mScene, group) * 0.01f;
+    float chase = batter->mBattingRatings.GetChaseChance(batter->mPitcherHand, batter->mScene, group) * 0.01f;
     chase = CLAMP(chase, 0.0f, 1.0f);
-    float eye = 1.0f - batter->mPartA0C.GetFloat9C();
-    eye = CLAMP(eye, 0.0f, 1.0f);
-    float weight = (eye + chase) * 0.5f;
+    float impatience = 1.0f - batter->mBattingRatings.GetPlateDiscipline();
+    impatience = CLAMP(impatience, 0.0f, 1.0f);
+    float weight = (impatience + chase) * 0.5f;
     result *= Interpolate(0.9f, weight, 1.1f);
     float weakness = GetPitchWeakness();
     result *= Interpolate(0.75f, 1.0f - weakness, 1.0f);
@@ -373,7 +373,7 @@ float cBatterAICPU::GetZoneSwingChance(const COORD2& point)
     zone = CLAMP(zone, 0.0f, 1.0f);
     chance *= Interpolate(0.9f, zone, 1.1f);
     chance = CLAMP(chance, 0.0f, 1.0f);
-    float swing = 1.0f - batter->mPartA0C.GetTakeRate(batter->mIntA04, batter->mScene, group) * 0.01f;
+    float swing = 1.0f - batter->mBattingRatings.GetTakeChance(batter->mPitcherHand, batter->mScene, group) * 0.01f;
     swing = CLAMP(swing, 0.0f, 1.0f);
     chance *= Interpolate(0.9f, swing, 1.1f);
     chance = CLAMP(chance, 0.0f, 1.0f);
@@ -455,7 +455,7 @@ int cBatterAICPU::DecideSwing()
     int strikes = mScene->mBackend->mGame.mState->mState.mStrikes;
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter
-        && batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) < 0.7f
+        && batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) < 0.7f
         && balls == 3 && strikes == 0)
         return 0;
     if (strikes != 2 && balls != 3
@@ -823,9 +823,9 @@ void cBatterAICPU::TimeShowdownSwing()
     }
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        float right = batter->mPartA0C.Unk8024F048(1, batter->mScene, batter->mInt708, 1);
-        float left = batter->mPartA0C.Unk8024F048(0, batter->mScene, batter->mInt708, 1);
-        float power = left >= right ? left : right;
+        float againstLefty = batter->mBattingRatings.GetPower(1, batter->mScene, batter->mInt708, 1);
+        float againstRighty = batter->mBattingRatings.GetPower(0, batter->mScene, batter->mInt708, 1);
+        float power = againstRighty >= againstLefty ? againstRighty : againstLefty;
         par *= Interpolate(0.85f, 1.0f - power, 1.15f);
     }
 
@@ -1372,7 +1372,7 @@ void cBatterAICPU::ScorePitchForTiming(float* primary, float* secondary)
     float effectiveness = abs(pitcherAI->GetEffectiveness());
     int pitchType = pitcherAI->GetUnkC();
     float pitchScore = abs(pitcherAI->GetBasePitchScore(pitcher->mInt708, pitchType));
-    float batterScore = batter->mPartA0C.Unk8024F20C(batter->mIntA04, batter->mScene, batter->mInt708, 1);
+    float batterScore = batter->mBattingRatings.GetContact(batter->mPitcherHand, batter->mScene, batter->mInt708, 1);
     batterScore = batterScore > 1.0f ? 1.0f : batterScore >= 0.0f ? batterScore : 0.0f;
     batterScore *= batterScore;
     float mix = RecordPitchAndGetMixAdjustment(pitchType, *secondary);
@@ -1849,7 +1849,7 @@ void cBatterAIUnkE0::SendAtBatResult()
             COORD2 target = mScene->mUnk700->mPitcherAI->GetTarget();
             cHitResultEvent event(HIT_NONE, batterID, pitcherID, target);
             if (mScene->mUnk700->GetBatterRunning() == 1) {
-                if (batter->mFloat08 != 0.0f)
+                if (batter->mSafeTime != 0.0f)
                     fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
                 return;
             }
@@ -1870,8 +1870,8 @@ bool cBatterAIUnkE0::IsRunnerAdvancingBase(cPlayer* runner)
 {
     cPlayerPart58C& movement = *runner;
     int base = movement.mTargetBase;
-    if (movement.mInt34 != -1)
-        base = movement.mInt34;
+    if (movement.mTagUpBase != -1)
+        base = movement.mTagUpBase;
     return base > RunnerSlotToBase(runner->mSlot);
 }
 

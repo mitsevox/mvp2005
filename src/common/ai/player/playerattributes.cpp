@@ -6,16 +6,43 @@
 // kept here, as player.cpp keeps cPlayerActor, until a reference places it.
 #include "common/ai/player/player.h"
 #include "common/ai/batter/batterai.h"
+#include "common/ai/fielder/fielderai.h"
+#include "common/ai/physics/ball.h"
+#include "common/ai/runner/runattrib.h"
+#include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
 #include "common/spline.h"
 
-extern const char* lbl_8061D5FC;
-extern cSpline lbl_8068CD00;
-
 extern const float lbl_8061DC50;
+extern "C" cBallTunables* lbl_8068BF0C;
 
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
+extern "C" float fn_80088EA4(DatabaseCountedRecords* pitches);
+extern int gOverrideBatterAttributes;
+extern float lbl_8062030C;
+extern float lbl_80620310;
+extern float lbl_80620314;
+
+// The squared distance between a and b on the ground (x and z).
+static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b)
+{
+    return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
+}
+
+// The turn from one heading to another, in radians, from -pi to pi.
+static inline float GetTurnBetween(float from, float to)
+{
+    float turn = AngleBetween(to, from);
+    turn = turn > 3.1415927f ? 3.1415927f : turn < -3.1415927f ? -3.1415927f : turn;
+    return turn;
+}
+
+// How far apart two headings are, in radians.
+static inline float GetAngleApart(float from, float to)
+{
+    return Abs(GetTurnBetween(from, to));
+}
 
 // Rolls the band a fielder of a rating band reacts like this time.
 int cPlayer::RollReactionBand(int band)
@@ -204,26 +231,145 @@ int cPlayer::GetPickoffBand(float pickoff)
     return 3;
 }
 
-cPlayerPartA0C::cPlayerPartA0C(cPlayer* player) : mPlayer(player)
+cBattingRatings::cBattingRatings(cPlayer* player) : mPlayer(player)
 {
     Reset();
 }
 
-void cPlayerPartA0C::Reset()
+void cBattingRatings::Reset()
 {
-    mFloat98 = 0.0f;
-    mFloat9C = 0.0f;
+    mBunting = 0.0f;
+    mPlateDiscipline = 0.0f;
     mRecords[0].Reset();
     mRecords[1].Reset();
 }
 
 // Refreshes both records and the two additional cached rating values.
-void cPlayerPartA0C::RefreshRatings()
+void cBattingRatings::RefreshRatings()
 {
-    Unk8024EBE0(0);
-    Unk8024EBE0(1);
-    mFloat98 = mPlayer->GetNormalized(12);
-    mFloat9C = mPlayer->GetNormalized(19);
+    RefreshHand(0);
+    RefreshHand(1);
+    mBunting = mPlayer->GetNormalized(12);
+    mPlateDiscipline = mPlayer->GetNormalized(19);
+}
+
+// Reads the player's ratings against pitchers of one hand from the roster.
+void cBattingRatings::RefreshHand(int hand)
+{
+    int split = 1;
+    if (hand == 1)
+        split = 0;
+    cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
+    int batter = (unsigned char)mPlayer->mByte70C;
+    mRecords[hand].mHitChances.mLeftField = team->GetHandRating(LRATTRIB_LF_PCT, batter, split) * 0.01f;
+    mRecords[hand].mHitChances.mCenterField = team->GetHandRating(LRATTRIB_CF_PCT, batter, split) * 0.01f;
+    mRecords[hand].mHitChances.mRightField = team->GetHandRating(LRATTRIB_RF_PCT, batter, split) * 0.01f;
+    mRecords[hand].mHitChances.mHomeRun = team->GetHandRating(LRATTRIB_HR_PCT, batter, split) * 0.01f;
+    mRecords[hand].mHitChances.mFlyBall = team->GetHandRating(LRATTRIB_FB_PCT, batter, split) * 0.01f;
+    mRecords[hand].mHitChances.mLineDrive = team->GetHandRating(LRATTRIB_LD_PCT, batter, split) * 0.01f;
+    mRecords[hand].mHitChances.mGroundBall = team->GetHandRating(LRATTRIB_GB_PCT, batter, split) * 0.01f;
+    mRecords[hand].mPower = mPlayer->GetBatterNormalized(LRATTRIB_POWER, split);
+    mRecords[hand].mContact = mPlayer->GetBatterNormalized(LRATTRIB_CONTACT, split);
+    mRecords[hand].mChase[0] = Unk8024F5CC(team->GetHandRating(LRATTRIB_CHASEFB, batter, split));
+    mRecords[hand].mChase[1] = Unk8024F5CC(team->GetHandRating(LRATTRIB_CHASEHARDBREAK, batter, split));
+    mRecords[hand].mChase[2] = Unk8024F5CC(team->GetHandRating(LRATTRIB_CHASESLOWBREAK, batter, split));
+    mRecords[hand].mTake[0] = Unk8024F5CC(team->GetHandRating(LRATTRIB_TAKEFB, batter, split));
+    mRecords[hand].mTake[1] = Unk8024F5CC(team->GetHandRating(LRATTRIB_TAKESLOWBREAK, batter, split));
+    mRecords[hand].mTake[2] = Unk8024F5CC(team->GetHandRating(LRATTRIB_TAKEHARDBREAK, batter, split));
+    mRecords[hand].mMiss[0] = Unk8024F59C(team->GetHandRating(LRATTRIB_MISSFB, batter, split));
+    mRecords[hand].mMiss[1] = Unk8024F59C(team->GetHandRating(LRATTRIB_MISSSLOWBREAK, batter, split));
+    mRecords[hand].mMiss[2] = Unk8024F59C(team->GetHandRating(LRATTRIB_MISSHARDBREAK, batter, split));
+}
+
+// How well the player bunts, 0 to 1, with the bunting slider for whoever controls the team.
+float cBattingRatings::GetBunting(cScene* scene, int team)
+{
+    float bunting = 0.0f;
+    if (gOverrideBatterAttributes) {
+        bunting = lbl_80620314;
+    } else {
+        bunting = mBunting;
+        float tuning;
+        if (scene->GetControllerSlot(team) == -1)
+            tuning = mPlayer->GetTuningBlend(TUNING_CPU_BUNTING_ABILITY);
+        else
+            tuning = mPlayer->GetTuningBlend(TUNING_BUNTING_ABILITY);
+        tuning = Interpolate(0.8f, tuning, 1.2f);
+        bunting *= tuning;
+    }
+    bunting = CLAMP(bunting, 0.0f, 1.0f);
+    return bunting;
+}
+
+// The player's power against a pitcher of one hand, 0 to 1.
+float cBattingRatings::GetPower(int hand, cScene* scene, int team, int onPaper)
+{
+    float power = 0.0f;
+    if (gOverrideBatterAttributes)
+        power = lbl_8062030C;
+    else
+        power = mRecords[hand].mPower;
+    float familiarity = 1.0f;
+    if (!onPaper) {
+        float tuning;
+        if (scene->GetControllerSlot(team) == -1) {
+            tuning = mPlayer->GetTuningBlend(TUNING_CPU_POWER);
+            const float bonus[4] = { 0.0f, 0.0f, 0.05f, 0.1f };
+            tuning += bonus[mPlayer->GetDifficulty()];
+        } else {
+            tuning = mPlayer->GetTuningBlend(TUNING_POWER);
+        }
+        tuning = Interpolate(0.8f, tuning, 1.2f);
+        power *= tuning;
+        familiarity = fn_80088EA4(scene->mBackend->mConditions->mPitchLog);
+        familiarity = CLAMP(familiarity, 1.0f, 1.25f);
+        power *= familiarity;
+    }
+    power = CLAMP(power, 0.0f, 1.0f);
+    return power;
+}
+
+// The player's contact hitting against a pitcher of one hand, 0 to 1.
+float cBattingRatings::GetContact(int hand, cScene* scene, int team, int onPaper)
+{
+    float contact = 0.0f;
+    if (gOverrideBatterAttributes)
+        contact = lbl_80620310;
+    else
+        contact = mRecords[hand].mContact;
+    float familiarity = 1.0f;
+    if (!onPaper) {
+        float tuning;
+        if (scene->GetControllerSlot(team) == -1) {
+            tuning = mPlayer->GetTuningBlend(TUNING_CPU_CONTACT);
+            const float bonus[4] = { 0.0f, 0.0f, 0.05f, 0.1f };
+            tuning += bonus[mPlayer->GetDifficulty()];
+        } else {
+            tuning = mPlayer->GetTuningBlend(TUNING_CONTACT);
+        }
+        tuning = Interpolate(0.8f, tuning, 1.2f);
+        contact *= tuning;
+        contact = CLAMP(contact, 0.0f, 1.0f);
+        familiarity = fn_80088EA4(scene->mBackend->mConditions->mPitchLog);
+        familiarity = CLAMP(familiarity, 1.0f, 1.25f);
+        contact *= familiarity;
+    }
+    contact = CLAMP(contact, 0.0f, 1.0f);
+    return contact;
+}
+
+// The chance out of 100 that the player chases a pitch of the group off the plate.
+int cBattingRatings::GetChaseChance(int hand, cScene* scene, int group)
+{
+    float rest = 1.0f - scene->mBackend->mConditions->mPitchLog->GetPitchRepetition();
+    return (int)(mRecords[hand].mChase[group] * rest);
+}
+
+// The chance out of 100 that the player takes a pitch of the group in the zone.
+int cBattingRatings::GetTakeChance(int hand, cScene* scene, int group)
+{
+    float rest = 1.0f - scene->mBackend->mConditions->mPitchLog->GetPitchRepetition();
+    return (int)(mRecords[hand].mTake[group] * rest);
 }
 
 // Groups pitches for the batter response and pitcher selection tables.
@@ -283,6 +429,30 @@ int Unk8024F5CC(int rating)
     return lbl_8061D4DC[rating];
 }
 
+// Installs the stock throw-meter tuning record.
+cThrowMeterTunables::cThrowMeterTunables() : cTunables(0x4DACE415)
+{
+}
+
+// Registers the error curve over the normalized throw-meter time and error ranges.
+void cThrowMeterTunables::Register()
+{
+    SetTag("ai");
+    AddParsable("splinedata", "Error_Spline", &sThrowErrorSpline, "Time,0,1,Error,0,1");
+}
+
+// Allocates a throw-meter record from the game's main heap.
+cTunables* cThrowMeterTunables::Create()
+{
+    return new (gMainHeap) cThrowMeterTunables;
+}
+
+// Discards the throw-meter error curve when the game resets its tuning.
+void ResetThrowErrorSpline()
+{
+    sThrowErrorSpline.Clear();
+}
+
 // Initializes the shared settings record used by the player setup.
 cPlayerTuningUnkCCF0::cPlayerTuningUnkCCF0()
 {
@@ -296,52 +466,6 @@ cPlayerThrowRatingTuning::cPlayerThrowRatingTuning()
 // Initializes the shared settings consulted by the pitching adjustment.
 cPlayerTuningUnkCCF8::cPlayerTuningUnkCCF8()
 {
-}
-
-// Installs the stock throw-meter tuning record.
-cThrowMeterTunables::cThrowMeterTunables() : cTunables(0x4DACE415)
-{
-}
-
-// The shared error curve outlives individual tuning records.
-cThrowMeterTunables::~cThrowMeterTunables()
-{
-}
-
-// Registers the error curve over the normalized throw-meter time and error ranges.
-void cThrowMeterTunables::Register()
-{
-    SetTag("ai");
-    AddParsable("splinedata", "Error_Spline", &lbl_8068CD00, "Time,0,1,Error,0,1");
-}
-
-// Uses the name the game looks up for the shared throw settings.
-const char* cThrowMeterTunables::GetName()
-{
-    return lbl_8061D5FC;
-}
-
-// Identifies records for the throw meter in the tuning list.
-unsigned int cThrowMeterTunables::GetTypeId()
-{
-    return 0x4DACE415;
-}
-
-// Allocates a throw-meter record from the game's main heap.
-cTunables* cThrowMeterTunables::Create()
-{
-    return new (gMainHeap) cThrowMeterTunables;
-}
-
-// The throw meter has no extra work for this tuning hook.
-void cThrowMeterTunables::Slot8()
-{
-}
-
-// Discards the throw-meter error curve when the game resets its tuning.
-void ResetThrowErrorSpline()
-{
-    lbl_8068CD00.Clear();
 }
 
 // Initializes the shared player injury settings record.
@@ -386,6 +510,45 @@ void cRunnerWatch::Unk8024F810(int active, int unused, int slot, int mode)
     }
 }
 
+// Starts watching after a misplay by this player. When a steal is under way, the batter's side says
+// so or the ball is this player's to field, every live runner is watched to the base they can
+// reach. Otherwise each is watched to the base they are going for; on a dropped third strike with
+// too many outs for it to count, the runner is stopped and watched from their own base.
+void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
+{
+    if (mActive != 0)
+        return;
+    cAIManager* manager = mPlayer->mScene->mUnk700;
+    manager->mUnk3A4->mUnkE0.Unk801D865C();
+    if (droppedStrike)
+        manager->mUnk3A4->CheckForSacrificeFly(1);
+    if ((misplay == MISPLAY_WILD_PITCH && manager->mRunnerAI->HasStealStarted() == 1)
+        || manager->mUnk3A4->mUnkE0.mUnk18 == 1
+        || manager->mFielderAI->GetTrackedFielderSlot() == mPlayer->mInt460) {
+        Unk8024FAE0(misplay);
+        return;
+    }
+    for (int i = 0; i < 4; i++) {
+        cPlayer* runner = mPlayer->mScene->GetPlayer(i + 9);
+        if (runner != 0) {
+            int outs = runner->mScene->mBackend->mGame.mState->mState.GetOuts();
+            int comingOuts = runner->mScene->mUnk700->mUnk3A4->mUnkE0.mUnk34;
+            if (droppedStrike && outs + comingOuts > 1) {
+                cPlayerPart58C& part = *runner;
+                part.SetRunningFlag(0);
+                mRunners[i].Watch(runner, part.Unk8035E318());
+            } else {
+                mRunners[i].Watch(runner, runner->mTargetBase);
+            }
+            if (droppedStrike)
+                manager->mUnk3A4->mUnkE0.mUnk38 = 1;
+            mActive = misplay;
+        } else {
+            mRunners[i].Reset();
+        }
+    }
+}
+
 void cRunnerWatch::Unk8024FAE0(int active)
 {
     if (mActive != 0)
@@ -393,9 +556,9 @@ void cRunnerWatch::Unk8024FAE0(int active)
     mPlayer->mScene->mUnk700->mUnk3A4->mUnkE0.Unk801D865C();
     for (int i = 0; i < 4; i++) {
         cPlayer* runner = mPlayer->mScene->GetPlayer(i + 9);
-        if (runner != 0 && runner->Unk80254984() == 1) {
+        if (runner != 0 && runner->IsLiveRunner() == 1) {
             cPlayerPart58C& part = *runner;
-            if (part.mFloat08 != 0.0f) {
+            if (part.mSafeTime != 0.0f) {
                 mRunners[i].Watch(runner, part.mTargetBase);
                 mActive = active;
             } else {
@@ -408,11 +571,11 @@ void cRunnerWatch::Unk8024FAE0(int active)
     }
 }
 
-void cRunnerWatch::Unk8024FBEC(int arg)
+void cRunnerWatch::Unk8024FBEC(int stopped)
 {
     bool active = false;
     for (int i = 0; i < 4; i++)
-        active |= mRunners[i].Unk8024FD38(arg) != 0;
+        active |= mRunners[i].Update(stopped) != 0;
     if (!active)
         mActive = 0;
 }
@@ -420,38 +583,6 @@ void cRunnerWatch::Unk8024FBEC(int arg)
 void cRunnerWatch::Unk8024FC74(int unused)
 {
     Reset();
-}
-
-// Charges whoever let the runner reach a base with an error, a wild pitch or a passed ball, when the
-// game plays with fielding errors. It is the watching player, or a teammate the watch names.
-void cWatchedRunner::ChargeMisplay(int misplay)
-{
-    cPlayer* player = mWatch->mPlayer;
-    cScene* scene = player->mScene;
-    int errors = 1;
-    if (scene && scene->mBackend->mSettings && !scene->mBackend->mSettings->mFieldingErrors)
-        errors = 0;
-    if (errors == 1) {
-        scene->mUnk700->mUnk3A4->mUnkE0.RecordRunnerDestination(mRunner, mBaseReached);
-        cPlayer* fielder;
-        if (player->mInt94 != -1 && player->mInt94 != player->mInt460)
-            fielder = scene->GetLineupPlayer(player->mInt708, player->mInt94);
-        else
-            fielder = player;
-        switch (misplay) {
-        case MISPLAY_NONE:
-            break;
-        case MISPLAY_ERROR:
-            fielder->ChargeError(mRunner);
-            break;
-        case MISPLAY_WILD_PITCH:
-            fielder->ChargeWildPitch(mRunner);
-            break;
-        case MISPLAY_PASSED_BALL:
-            fielder->ChargePassedBall(mRunner);
-            break;
-        }
-    }
 }
 
 void cRunnerWatch::Unk8024FC94()
@@ -488,10 +619,73 @@ void cWatchedRunner::Watch(cPlayer* runner, int base)
     mBase = base;
 }
 
+// Follows the runner. They have reached a base once they go for one past the base they were watched
+// to, unless a force still waits for them short of it. When the play has stopped, a runner standing
+// at the watched base with nowhere further to go, or on foot there, is let go.
+int cWatchedRunner::Update(int stopped)
+{
+    if (mState == 1) {
+        cPlayer* runner = mRunner;
+        cPlayerPart58C& part = *runner;
+        if (part.mFlag04_2) {
+            Reset();
+        } else {
+            int target = part.mTargetBase;
+            int force = part.GetForceBase(0);
+            if (target > mBase && (force == -1 || force >= target)) {
+                Reached(target);
+            } else if (stopped == 1) {
+                int nearest = runner->GetNearestBase(0);
+                int advance = part.Unk80255028();
+                if (nearest == mBase) {
+                    if (advance == nearest)
+                        Reset();
+                    else if (IsAnimationCode3_4_7Or16(runner, 0)
+                             && !IsAnimationCode14Or19(runner, 0))
+                        Reset();
+                }
+            }
+        }
+    }
+    return mState;
+}
+
 void cWatchedRunner::Reached(int base)
 {
     mBaseReached = base;
     mState = 2;
+}
+
+// Charges whoever let the runner reach a base with an error, a wild pitch or a passed ball, when the
+// game plays with fielding errors. It is the watching player, or a teammate the watch names.
+void cWatchedRunner::ChargeMisplay(int misplay)
+{
+    cPlayer* player = mWatch->mPlayer;
+    cScene* scene = player->mScene;
+    int errors = 1;
+    if (scene && scene->mBackend->mSettings && !scene->mBackend->mSettings->mFieldingErrors)
+        errors = 0;
+    if (errors == 1) {
+        scene->mUnk700->mUnk3A4->mUnkE0.RecordRunnerDestination(mRunner, mBaseReached);
+        cPlayer* fielder;
+        if (player->mInt94 != -1 && player->mInt94 != player->mInt460)
+            fielder = scene->GetLineupPlayer(player->mInt708, player->mInt94);
+        else
+            fielder = player;
+        switch (misplay) {
+        case MISPLAY_NONE:
+            break;
+        case MISPLAY_ERROR:
+            fielder->ChargeError(mRunner);
+            break;
+        case MISPLAY_WILD_PITCH:
+            fielder->ChargeWildPitch(mRunner);
+            break;
+        case MISPLAY_PASSED_BALL:
+            fielder->ChargePassedBall(mRunner);
+            break;
+        }
+    }
 }
 
 // Refreshes the four ratings used when watching runners.
@@ -521,13 +715,6 @@ void cPlayerRunnerWatch::Reset()
     mInt7C = 0;
     Unk80250244();
     mFloat8C = 0.0f;
-}
-
-void cPlayerRunnerWatch::Unk80250244()
-{
-    mInt84 = -1;
-    mInt88 = 0;
-    mFloat80 = 0.0f;
 }
 
 // Clears the selected slot and the owner's pending run selection.
@@ -573,6 +760,13 @@ void cPlayerRunnerWatch::StartEmptySlotWindow()
     mInt84 = -1;
 }
 
+void cPlayerRunnerWatch::Unk80250244()
+{
+    mInt84 = -1;
+    mInt88 = 0;
+    mFloat80 = 0.0f;
+}
+
 // Returns the current timed slot, or -1 once its window expires.
 int cPlayerRunnerWatch::GetTimedSlot()
 {
@@ -589,10 +783,52 @@ bool cPlayerRunnerWatch::HasEmptySlotWindow()
     return false;
 }
 
-// Uses the zero-offset setting for the same calculation as the three-input form.
-float cPlayerRunnerWatch::Unk802503B0(float distance, float value)
+// How fast the player throws over distance with the meter at its highest.
+float cPlayerRunnerWatch::GetHardestThrowSpeed(float distance, float speed)
 {
-    return Unk802503E8(lbl_8061DC50, distance, value);
+    static float sMeter = mOwner->GetThrowMeterTunables()->GetHighestMeter();
+    return GetThrowSpeed(sMeter, distance, speed);
+}
+
+// The same with the meter at its lowest.
+float cPlayerRunnerWatch::GetSoftestThrowSpeed(float distance, float speed)
+{
+    return GetThrowSpeed(lbl_8061DC50, distance, speed);
+}
+
+// How fast the player throws, in inches a second. meter is how far the throw meter got, distance is
+// how far the throw goes in inches, and speed is a speed to build on in miles an hour, which only
+// counts above 10. The player's arm and the game's tuning scale the throw, and one of 50 feet or
+// more gets all of it but one of 10 feet or less only half.
+float cPlayerRunnerWatch::GetThrowSpeed(float meter, float distance, float speed)
+{
+    float power = meter;
+    if (power > mOwner->GetThrowMeterTunables()->GetHighestMeter())
+        power = mOwner->GetThrowMeterTunables()->GetHighestMeter();
+    float strength = power * mOwner->GetThrowRatingScale();
+    if (mOwner->HasNoController() == 1)
+        strength *= mOwner->GetCPUFielderThrowPower();
+    const float nearest = 120.0f;
+    const float farthest = 600.0f;
+    const float least = 0.5f;
+    const float most = 1.0f;
+    float scale = RangePosition(nearest, distance, farthest);
+    scale = scale > 1.0f ? 1.0f : scale < 0.0f ? 0.0f : scale;
+    scale = Interpolate(least, scale, most);
+    float base = 0.0f;
+    if (speed > 10.0f) {
+        base = speed - lbl_8068BF0C->mLowRangeThrowSpeed;
+        base *= 17.6f;
+    }
+    base = MAX(base, lbl_8068BF0C->GetMinThrowSpeed() * 17.6f);
+    float result = base;
+    result += (lbl_8068BF0C->mLowRangeThrowSpeed + lbl_8068BF0C->mHighRangeThrowSpeed) * strength * 17.6f;
+    int selector = TUNING_USER_THROW_SPEED;
+    if (mOwner->HasNoController() == 1)
+        selector = TUNING_CPU_THROW_SPEED;
+    float tuning = mOwner->GetTuningBlend(selector);
+    tuning = Interpolate(0.8f, tuning, 1.2f);
+    return result * scale * tuning;
 }
 
 // Records when the watch's +0x9C selection changes.
@@ -611,4 +847,35 @@ void cPlayerRunnerWatch::NotifyFieldingEvent()
     mInt98 = 1;
     if (player != 0)
         fn_801BA4AC(player->mScene->mUnk700->mUmpireAI);
+}
+
+// Which side of second base the player is on as they turn a double play: 1 on the bag, 2 past it and
+// 3 short of it, going by the way they step or, with the ball in hand, by where the ball is. 0 when
+// they are not turning one, or are over 6 feet from the bag.
+int cPlayerRunnerWatch::GetPivotSide()
+{
+    float distance = FlatDistanceSquared(kBasePositions[1], mOwner->mPosition);
+    const float nearBag = 72.0f * 72.0f;
+    if (!(IsAnimationCode32(mOwner, 0) || IsAnimationCode20(mOwner, 0)) || !(distance <= nearBag))
+        return 0;
+    if (!IsAnimationCode20(mOwner, 0)) {
+        float heading = ((cPlayerNode618*)mOwner->mNodes618[0])->GetHeading();
+        float towardFirst = -1.5707964f;
+        float turn = GetAngleApart(towardFirst, heading);
+        COORD3 direction = Normalize(
+            HeadingToDirection(((cPlayerNode618*)mOwner->mNodes618[0])->GetHeading()));
+        const float widest = 60.0f * (3.141593f / 180.0f);
+        if (!IsAnimationCode20(mOwner, 0) && turn < widest)
+            return 1;
+        if (direction.z >= 0.0f)
+            return 2;
+        return 3;
+    } else {
+        COORD3 ball = mOwner->mScene->mBall->mPosition;
+        float offset = ball.z - kBasePositions[1].z;
+        const float onBag = 12.0f;
+        if (Abs(offset) < onBag)
+            return 1;
+        return offset < 0.0f ? 3 : 2;
+    }
 }

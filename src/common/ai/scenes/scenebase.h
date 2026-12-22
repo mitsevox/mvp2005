@@ -17,6 +17,14 @@ class cSceneObject;
 struct cSceneUnk54C {
     char mPad0[0xC];             // 0x000 layout unknown
     cSceneObject* mUnkC;         // 0x00C unknown use: the linear chooser measures to its position
+    struct {
+        char mPad0[0x14];        // 0x000 layout unknown
+        int mUnk14;              // 0x014 unknown use: no debug text over the players when set
+    }* mUnk10;                   // 0x010
+    char mPad14[0x30];           // 0x014 layout unknown
+    int mReplay;                 // 0x044 the frames shown are recorded ones
+    char mPad48[0xC];            // 0x048 layout unknown
+    int mUnk54;                  // 0x054 unknown use: no debug text over the players when 1
 };
 
 // In progress: what several members and three of the virtual functions are for is unknown.

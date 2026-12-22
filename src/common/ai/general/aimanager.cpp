@@ -541,11 +541,11 @@ void cAIManager::StartBallInPlay(int code)
     mUnk3A4->OnEvent8017B83C(code);
     switch (code) {
     case 12:
-        mScene->mPlayers[1]->Unk8024F930(3, 0);
+        mScene->mPlayers[1]->WatchRunners(3, 0);
         break;
     case 15:
     case 16:
-        mScene->GetPlayer(kSlotPitcher)->Unk8024F930(2, 0);
+        mScene->GetPlayer(kSlotPitcher)->WatchRunners(2, 0);
         break;
     }
     switch (code) {
