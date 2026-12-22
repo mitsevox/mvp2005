@@ -12,11 +12,11 @@ common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E540C	0x805E543C	path strin
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5470	0x805E5480	floats 0, 0, 900, 0, after constraintgroup.cpp's path
 common/geomlib/geomlib_all.cpp	.rodata	leftover	0x805E5820	0x805E5830	floats 1e-5, 0, -1e-5, 1, before ClosestPointOnSegment's constant
 common/geomlib/geomlib_all.cpp	.rodata	filler	0x805E5888	0x805E5888	our object pads 4 bytes before RayToObb's double 1e-5; with the leftovers in place it needs none
-eagl/model.cpp	.rodata	leftover	0x8060ACAC	0x8060ACCC	strings PreMorph, Morph and ClearMorph, from a header inline the game never uses; the same three open every game object that includes it
+eagl/model.cpp	.rodata	leftover	0x8060ACAC	0x8060ACCC	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 37 other places
 eagl/model.cpp	.rodata	leftover	0x8060ACCC	0x8060ACD0	int 4, a verbosity constant nothing reads
 eagl/model.cpp	.rodata	leftover	0x8060ACD0	0x8060ACE4	floats 1, 0 and the string DisplayList, before DynamicModel's constants
 eagl/model.cpp	.rodata	leftover	0x8060AD08	0x8060AD28	string "Dynamic Model DrawArray list", between DynamicModel's two list names
 eagl/model.cpp	.rodata	leftover	0x8060AD48	0x8060AD70	string "Dynamic Model Draw" and two int-to-float doubles, after the last string our code uses
-eagl/singledraw.cpp	.rodata	leftover	0x8060CB04	0x8060CB24	strings PreMorph, Morph and ClearMorph, from a header inline the game never uses; the same three open every game object that includes it
+eagl/singledraw.cpp	.rodata	leftover	0x8060CB04	0x8060CB24	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 37 other places
 eagl/viewport.cpp	.rodata	leftover	0x8060C88C	0x8060C8A0	four floats 1 and the padding after them, behind the last constant our code uses
 eagl/viewport.cpp	.rodata	filler	0x8060C8A0	0x8060C8A0	our object pads 4 bytes at its end; the leftovers' padding is the one the game has

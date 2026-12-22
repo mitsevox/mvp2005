@@ -1,5 +1,5 @@
 // SingleDrawTexture.h: the primitive SingleDrawTexture.cpp draws, which EAGL::DrawTextured fills
-// in.
+// in. The file name is ours.
 #ifndef EAGL_SINGLEDRAWTEXTURE_H
 #define EAGL_SINGLEDRAWTEXTURE_H
 

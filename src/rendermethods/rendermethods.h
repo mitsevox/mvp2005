@@ -1,3 +1,8 @@
+// rendermethods.h: what the render methods share. The file name is ours. EA kept each method in two
+// files, X.cpp and the X0.inl it includes, in the build folder compile/objrms.gcSN (the disc's
+// libmatd.a lists both), so a tool probably wrote them. Left out, because the game's build has
+// nothing of them: the InternalProfiler local named profile in both functions of a method, and the
+// operator new and delete overloads of each primitive.
 #ifndef RENDERMETHODS_RENDERMETHODS_H
 #define RENDERMETHODS_RENDERMETHODS_H
 

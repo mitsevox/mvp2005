@@ -1,4 +1,5 @@
 // SingleDrawGouraud.h: the primitive SingleDrawGouraud.cpp draws, which EAGL::DrawGouraud fills in.
+// The file name is ours.
 #ifndef RENDERMETHODS_SINGLEDRAWGOURAUD_H
 #define RENDERMETHODS_SINGLEDRAWGOURAUD_H
 

@@ -378,10 +378,11 @@ public:
     int FindFreeShapeWorkspaceSlot();
     void RegisterResourceImage(const char* name, SHAPEFILE* archive);
     bool LoadCachedShape(const char* name);
-    // The shape with a name, or the stand-in for one that is missing. Sets isCached when it comes from
+    // The texture with a name, or the stand-in for one that is missing. Sets isCached when it comes from
     // the archive cache, which drops what is not used.
-    SHAPE* FindShape(const char* name, int* isCached); // 0x802B0850
+    EAGL::TAR* FindShape(const char* name, int* isCached); // 0x802B0850
     COORD4 GetShapeCoordinates(const char* name);      // 0x802B0ACC
+    EAGL::TAR* GetWhiteTexture() const { return mWhiteTexture; }
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
     RenderModelSnapshot CopyFirstResourceModel(int index) const;
     RenderModelSnapshot CopySecondResourceModel(int index) const;
@@ -441,7 +442,9 @@ private:
     EAGL::TAR* mGrownTargetTexture; // 0x36FC
     char mUnknown3700[0x408]; // Unmodeled fields before the bank status.
     int mBankListLoaded;
-    char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
+    char mUnknown3B0C[0x50]; // Unknown fields before the white texture.
+    EAGL::TAR* mWhiteTexture; // 0x3B5C "models/textures/white", what plain colours are drawn with
+    char mUnknown3B60[0x18]; // Unknown fields before the animation index.
     cHashTable mAnimationIndex;
     char mUnknown3B90[0x1C]; // Unknown fields before the retained banks.
     TrackedAnimationBank mTrackedBanks[32];

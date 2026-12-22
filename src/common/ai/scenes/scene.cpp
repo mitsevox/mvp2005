@@ -1275,7 +1275,7 @@ void cTPScene::ResetForNewScene()
     SetTime(0.15f);
     if (mScoreboard)
         mScoreboard->Reset();
-    fn_8031C6A8()->Stop();
+    cPresentationTransition::Get()->Stop();
     mUnk728->Reset();
     if (mPitchMeter)
         mPitchMeter->Reset();

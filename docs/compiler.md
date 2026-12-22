@@ -227,7 +227,8 @@ Two build rules came with it (`GameObject` in `configure.py`):
 - **Strings of header inlines (2026-12-22).** Our own object has them too: ProDG writes the strings
   of every inline a file's headers define, used or not, at the start of its `.rodata` in definition
   order, and the arguments of a call to an empty inline stay as well. A run of unread strings there
-  means a missing inline in a header, so look for it before listing the bytes as leftovers.
+  means a missing inline in a header: look for it in the DWARF and the maps, and list the bytes as
+  leftovers only when no source names it.
 - **Common symbols (2026-12-22).** A static member or global defined without a value is a common
   symbol. ngcld puts all commons after the other `.sbss` or `.bss` data, in link order (.sbss from
   0x806EFA0C, .bss from 0x806EE938). Their split needs the `common` attribute, and every unit with

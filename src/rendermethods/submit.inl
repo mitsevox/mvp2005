@@ -1,6 +1,6 @@
-// The part every render method ends with: it sends the primitive to the GPU, from its display list
-// when it has one, or by writing the vertex indices out here. Included inside each CompBlock000
-// function; EA's tool wrote this same text into every render method.
+// submit.inl: the end of the setup half of 24 render methods. It sends the primitive to the GPU,
+// from its display list when it has one, or by writing the vertex indices out here. EA's files each
+// had their own copy of this text; keeping it in one file is our choice, and so is the file's name.
     if (!pcodedata.handBuilt) {
         unsigned char* pDisplayList = pcodedata.pDisplayList;
         unsigned int displayListLen = pcodedata.displayListLen;

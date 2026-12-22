@@ -1,5 +1,5 @@
 // Texture.cpp: EA's render method of that name, from the disc's libmatz.a. Draws a textured
-// surface: the texture times the vertex colours. Most of the stadium uses it.
+// surface: the texture times the vertex colours.
 #include "rendermethods/rendermethods.h"
 
 extern RenderMethod rm_Texture;
@@ -50,34 +50,7 @@ void* GeoPrim_Texture::gNoUploadsConstantSize[1];
 void* GeoPrim_Texture::gNoUploadsVariableSize[1];
 unsigned char GeoPrim_Texture::gDefaultPCode[] = {TEXTURE_CHANGED, 0, nil, nil};
 
-// Sets up the GPU for the draw and sends the primitive.
-static void CompBlock000Texture(PCodeData& pcodedata, StaticData& staticdata) {
-    if (pcodedata.firstPacket) {
-        staticdata.state = (GeoPrimState*)pcodedata.pairs[6].data;
-        Transform t1;
-        t1.m = *(const MATRIX4*)pcodedata.pairs[1].data;
-        Transform::Transpose(t1, t1);
-        GXLoadPosMtxImm(t1.m.m44, GX_PNMTX0);
-        GXSetCurrentMtx(GX_PNMTX0);
-        if (staticdata.hasColours) {
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_CLAMP,
-                          GX_AF_NONE);
-            GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, 0, GX_DF_NONE, GX_AF_NONE);
-        } else {
-            GXSetNumChans(1);
-            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_CLAMP,
-                          GX_AF_NONE);
-            GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, 0, GX_DF_NONE, GX_AF_NONE);
-        }
-        staticdata.state->EXTENSION_OBJ.Use();
-        if (!staticdata.implicitDisplayList)
-            GeoPrimStateExtension::SetCurrentVertex(staticdata.vertexFormat, Index16);
-    }
-    if (pcodedata.textureChange[0])
-        ((TAR*)pcodedata.pairs[5].data)->Use();
-    TevStage::SetHardware();
-    #include "rendermethods/submit.inl"
-}
+#include "rendermethods/Texture0.inl"
 
 // Draws one primitive: works out what changed since the last one, describes the vertex
 // data to GX and draws it.

@@ -28,9 +28,8 @@ extern "C" {
 void FONT_drawtext16(FONT* font, float x, float y, const unsigned short* text);
 void FONT_drawtextfa(FONT* font, float x, float y, const char* format, ...);
 FONT* fn_800057E4();
-void fn_8031E110(cPresentationView* view);
 int SYNCTASK_add(int (*task)(int, int), int interval, int initialDelay);
-void DCStoreRange(void* address, unsigned int size);
+void DCStoreRange(void* address, unsigned long size);
 void ReleaseResourceArchiveBuffer(void* buffer, int archive);
 const void* BIG_entrydata(const void* header, const char* filename);
 int SHAPE_createsize(int width, int height, int bpp, int mipmaps, int clutbpp, int commentSize, int metalSize);
@@ -46,6 +45,7 @@ void* AllocateRenderMemory(unsigned int size, const char* name);
 void FreeRenderMemory(void* memory, unsigned int size);
 void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
+EAGL::TAR* PrepareBackBufferCopy(int width, int height, int depth);
 void FONT_init();
 void FONT_restore();
 void FONT_installdriver(FONTDRIVER* driver);
@@ -474,7 +474,7 @@ void SetModelTextures(EAGL::Model* model, SHAPEFILE* shapes)
 }
 
 // Asks the screen rather than the setting kept here.
-bool cRenderManager::GetDepthWrites()
+int cRenderManager::GetDepthWrites()
 {
     bool enable = false;
     mpTargets->mpContext->GetZWritesEnable(enable);
@@ -521,8 +521,8 @@ void cRenderManager::DrawLine(COORD2 from, COORD2 to, cFloatColor color)
 {
     if (!mShapeDrawReady)
         InitShapeDraw();
-    unsigned int width = lbl_8061FEDC->GetTargetWidth();
-    unsigned int height = lbl_8061FEDC->GetTargetHeight();
+    const unsigned int width = lbl_8061FEDC->GetTargetWidth();
+    const unsigned int height = lbl_8061FEDC->GetTargetHeight();
     COORD4 corners[4];
     corners[0].x = width * from.x;
     corners[0].y = height * from.y;
@@ -545,8 +545,8 @@ void cRenderManager::DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor colo
 {
     if (!mShapeDrawReady)
         InitShapeDraw();
-    unsigned int width = lbl_8061FEDC->GetTargetWidth();
-    unsigned int height = lbl_8061FEDC->GetTargetHeight();
+    const unsigned int width = lbl_8061FEDC->GetTargetWidth();
+    const unsigned int height = lbl_8061FEDC->GetTargetHeight();
     COORD4 corners[4];
     corners[0].x = width * a.x;
     corners[0].y = height * a.y;
@@ -630,6 +630,22 @@ void cRenderManager::DeleteViewPort(EAGL::ViewPort* viewPort)
     mpTargets->mpContext->DeleteViewPort(viewPort);
 }
 
+// Asks for a texture of 256 by 256 pixels, and gets none: PrepareBackBufferCopy always returns 0.
+void cRenderManager::TakeBackBufferCopy()
+{
+    ReleaseBackBufferCopy();
+    mBackBufferCopy = PrepareBackBufferCopy(256, 256, 16);
+}
+
+// Nothing happens when there is no copy.
+void cRenderManager::ReleaseBackBufferCopy()
+{
+    if (mBackBufferCopy) {
+        BackBufferCopy::Release();
+        mBackBufferCopy = 0;
+    }
+}
+
 // Draws the dark box that the numbers of a swing are written on.
 void cRenderManager::DrawSwingNumbersBox()
 {
@@ -640,8 +656,8 @@ void cRenderManager::DrawSwingNumbersBox()
         EAGL::GeoPrimState* state = box.GetState();
         state->SetAlphaBlendMode(EAGL::ABM_BLEND);
         state->SetTransparencyMethod(EAGL::TM_ALPHA);
-        unsigned int width = lbl_8061FEDC->GetTargetWidth();
-        unsigned int height = lbl_8061FEDC->GetTargetHeight();
+        const unsigned int width = lbl_8061FEDC->GetTargetWidth();
+        const unsigned int height = lbl_8061FEDC->GetTargetHeight();
         float left = width * 0.08f;
         float right = width * 0.86f;
         float top = height * 0.22f;
@@ -715,9 +731,9 @@ void cRenderManager::DrawTexture(EAGL::TAR* texture, float x, float y, float wid
     view->mViewPort->SetOrthographicScreenSpace(0.0f, 200.0f);
     view->mViewPort->BeginView();
     if (clear)
-        fn_8031E110(view);
+        view->Clear();
     mClientPool->ResetQueues();
-    mClientPool->AddTexture(texture, corners, textureCorners, 0, white);
+    DrawStamp(texture, corners, textureCorners, 0, white);
     mClientPool->Update();
     view->mViewPort->EndView();
     EndPicture(3);
@@ -755,7 +771,7 @@ void cRenderManager::DrawSavedPicture()
         COORD2 textureCorners[4] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {0.0f, 1.0f}, {1.0f, 1.0f}};
         cFloatColor white(1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
         mClientPool->ResetQueues();
-        mClientPool->AddTexture(mSavedPicture, corners, textureCorners, 0, white);
+        DrawStamp(mSavedPicture, corners, textureCorners, 0, white);
         mClientPool->Update();
         view->mViewPort->EndView();
         EndPicture(3);
@@ -784,7 +800,7 @@ void cRenderManager::ShowMessage(const unsigned short* message, int drawLines)
     view->mViewPort->BeginView();
     mClientPool->ResetQueues();
     view->SetBackgroundColour(0);
-    fn_8031E110(view);
+    view->Clear();
     mClientPool->Update();
     if (drawLines)
         DrawMovingLines();
