@@ -2216,7 +2216,7 @@ int DatabaseEmailInbox::RollChance(int percent) const
 // its own days. The scouts and coaches have more advice as the season goes on, and little in April.
 int DatabaseEmailInbox::Update(int event, int day)
 {
-    cBackend* game = lbl_806192E0->mCurrent;
+    cBackend* game = lbl_806192E0->mGames[0];
     cDatabaseTableManager* manager = lbl_8061930C;
     cSeason* season = cSeason::Get();
     if (event == kEmailEventGamePlayed) {
@@ -5975,7 +5975,7 @@ void cOwnerFinances::RecordGame()
     cSeason* season = cSeason::Get();
     if (!season->IsRegularSeason() && !fn_800A2EB4(season))
         return;
-    cBackend* setup = lbl_806192E0->mCurrent;
+    cBackend* setup = lbl_806192E0->mGames[0];
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int home = fn_80075948(database, setup->mGame.mState->mTeams[0].mRecord.mKey);
     unsigned int organization = database->GetLabelRowWord(0);
@@ -6644,7 +6644,7 @@ int cOwnerLedger::FindGameAgainst(int team, int index, int isBefore)
 // Adds a home game, and brings the average attendance up to date.
 void cOwnerLedger::RecordGame(int game)
 {
-    cBackend* setup = lbl_806192E0->mCurrent;
+    cBackend* setup = lbl_806192E0->mGames[0];
     int attendance = lbl_8061930C->GetOwnerFinances()->mAttendance->GetTotal();
     if (!fn_800A2EB4(cSeason::Get())) {
         ++mLastGame;
@@ -7879,7 +7879,7 @@ float cOwnerAttendance::Fill()
     cSeatingUpgrade* seating = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
     cDatabaseTableManager* database = lbl_8061930C;
     cTicketPrices* tickets = database->GetOwnerFinances()->mTicketPrices;
-    cBackend* setup = lbl_806192E0->mCurrent;
+    cBackend* setup = lbl_806192E0->mGames[0];
     float filled = 0.0f;
     float total = 0.0f;
     unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
