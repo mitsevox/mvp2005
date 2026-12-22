@@ -14,9 +14,7 @@ class	LivePlayUnk20	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk58	src/common/ai/fielder/liveplaydata.h
 class	StatelessF3	src/eagl/eaglanim.h
 class	TaskUnk8	src/realmemcard/gc_interface.h
-class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
 class	Unk80048A10	src/unk/audio.h
-class	Unk800ABDC4	src/unk/minigamesounds.cpp
 class	Unk8019B9CC	src/common/ai/scenes/scene.h
 class	Unk8019D014	src/common/ai/scenes/sceneprivate.h
 class	Unk802BE478	src/common/assetmanager/assetmanager.h
@@ -132,6 +130,7 @@ declared	cFEFPromoteDemote::Unk258	src/common/frontend/screens/fefpromotedemote.
 declared	cFEFRetirement::Unk240	src/common/frontend/screens/fefretirement.h
 declared	cFEFTeamGoals::Unk248	src/common/frontend/screens/fefteamgoals.h
 declared	cFEFsimperatbat::Unk238	src/common/frontend/screens/fefsimperatbat.h
+declared	cFEIngamePlayerGroup::Unk2A0	src/common/frontend/screens/feingameplayergroup.h
 declared	cFELayout::Unk210	src/common/frontend/felayout.h
 declared	cFELeaders::Unk240	src/common/frontend/screens/feleaders.h
 declared	cFELineupBatting::Unk258	src/common/frontend/screens/felineupbatting.h
@@ -142,6 +141,7 @@ declared	cFELineupPitching::Unk258	src/common/frontend/screens/felineuppitching.
 declared	cFEMainMenu::Unk240	src/common/frontend/screens/femainmenu.h
 declared	cFEManager::GetUnkC0	src/common/frontend/femanager.h
 declared	cFEManager::SetUnkC0	src/common/frontend/femanager.h
+declared	cFEPitchDisplay::Unk10	src/common/frontend/ingame/fepitchdisplay.h
 declared	cFEPlayerStats::Unk240	src/common/frontend/screens/feplayerstats.h
 declared	cFEPlayoffTree::Unk230	src/common/frontend/screens/feplayofftree.h
 declared	cFEPointsSummary::Unk248	src/common/frontend/screens/fepointssummary.h
@@ -177,13 +177,6 @@ declared	cMovementRequest::RaiseUnk0C	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk40	src/common/animation/movementgoal.h
-declared	cOverlayManager::ClientSlot5	src/common/ai/scenes/scenestates.h
-declared	cOverlayManager::Slot17	src/common/ai/scenes/scenestates.h
-declared	cOverlayManager::Slot18	src/common/ai/scenes/scenestates.h
-declared	cOverlayManager::Slot19	src/common/ai/scenes/scenestates.h
-declared	cOverlayManager::Slot20	src/common/ai/scenes/scenestates.h
-declared	cOverlayManager::Slot21	src/common/ai/scenes/scenestates.h
-declared	cOverlayManager::Slot22	src/common/ai/scenes/scenestates.h
 declared	cPickListBase::Unk30	src/common/database/picklist.h
 declared	cPickListBase::Unk38	src/common/database/picklist.h
 declared	cPitchMeter::ClientSlot5	src/common/ai/scenes/scene.h
@@ -350,6 +343,10 @@ symbol	Unk80087D08__10cAtBatList	0x80087D08
 symbol	Unk80088020__9cPitchLogi	0x80088020
 symbol	ClientSlot5__7cSeason	0x800A1568
 symbol	Unk800A3DF4__7cSeason	0x800A3DF4
+symbol	ClientSlot5__15cOverlayManager	0x800ABC9C
+symbol	Unk800AC398__19cOverlayManagerGame	0x800AC398
+symbol	ClientSlot5__18cOverlayManagerPMG	0x800AEBD0
+symbol	Unk800B08B0__19cFEEventHandlerGame	0x800B08B0
 symbol	ClientSlot5__10cFEManager	0x800B72E8
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0
 symbol	SetUnk000__13cFEScreenDataiii	0x800C1FC8
@@ -409,6 +406,9 @@ symbol	Unk258__9cFEScreenP10cFEElementiii	0x801445F4
 symbol	Unk0A8__7cFETextf	0x80144968
 symbol	Unk158__7cFETexti	0x801449A4
 symbol	Unk030__7cFEText	0x801449E0
+symbol	Unk10__18cFEEventHandlerPMG	0x80144CF8
+symbol	Unk10__19cFEEventHandlerGame	0x80144EA0
+symbol	Unk80__19cFEEventHandlerBMG2	0x80144EEC
 symbol	Unk1F0__9cFELayouti	0x801455C8
 symbol	Unk1F8__9cFELayouti	0x80145618
 symbol	Unk200__9cFELayouti	0x80145668

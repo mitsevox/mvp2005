@@ -7,10 +7,12 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/feminigamescores.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ingame/feeventhandlerbmg2.h"
+#include "common/frontend/ingame/feeventhandlerpmg.h"
+#include "common/frontend/ingame/overlaymanagerpmg.h"
 
 // The list is found when the screen comes up.
 cFEMGGameSum::cFEMGGameSum(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -60,14 +62,14 @@ void cFEMGGameSum::OnNavBar(int command, int pad) {
 
 // How many of each kind of hit there were.
 void cFEMGGameSum::ShowBatting() {
-    cBattingScores* scores = fn_800ABF3C(lbl_80619D10, GetSceneAt(0));
+    cBattingScores* scores = cOverlayManager::sManager->GetBattingScores(GetSceneAt(0));
     mList = Get("CELL", true)->AsGridGroup();
-    mList->SetRowCount(cBattingScores::NUM_HIT_KINDS, false);
+    mList->SetRowCount(cBattingScores::NUM_COUNTS, false);
     mList->Init();
-    for (int i = 0; i < cBattingScores::NUM_HIT_KINDS; ++i) {
-        mList->SetCellValue(i, 0, fn_800B53A4(scores, i), FEELEMENT_TEXT);
+    for (int i = 0; i < cBattingScores::NUM_COUNTS; ++i) {
+        mList->SetCellValue(i, 0, scores->GetCountText(i), FEELEMENT_TEXT);
         char text[32];
-        sprintf(text, "%d", scores->mHitCounts[i]);
+        sprintf(text, "%d", scores->mCounts[i]);
         mList->SetCellText(i, 1, text, FEELEMENT_TEXT);
     }
     mList->SetHighlighted(true);
@@ -77,24 +79,24 @@ void cFEMGGameSum::ShowBatting() {
 // The rounds, the best of them, and how many of each kind of pitch there were.
 void cFEMGGameSum::ShowPitching() {
     char text[100];
-    cPitchingScores* scores = fn_800AEC80(fn_800AB5C8(lbl_80619D10));
+    cFEEventHandlerPMG* handler = cOverlayManager::sManager->AsPMG()->GetHandler();
     cFEGroup* group = Get("GENERIC", true)->AsGroup();
     mList = group->Get("CELL", true)->AsGridGroup();
     cFEText* title = group->Get("TITLE1", true)->AsText();
-    if (scores->mTimed == 0)
+    if (handler->mTimed == 0)
         title->SetTextId(281);
     cFEGroup* total = group->Get("TOTAL", true)->AsGroup();
-    sprintf(text, "%d", fn_800B1FCC(scores));
+    sprintf(text, "%d", handler->GetTotal());
     total->Get("SCORE", true)->AsText()->SetText(text);
-    sprintf(text, "%d", scores->mRound + 1);
+    sprintf(text, "%d", handler->mRound + 1);
     mList->SetCellText(0, 1, text, FEELEMENT_TEXT);
-    sprintf(text, "%d", fn_800B21C0(scores));
+    sprintf(text, "%d", handler->GetBestRound());
     mList->SetCellText(1, 1, text, FEELEMENT_TEXT);
     int row = 2;
-    for (int i = 0; i < cPitchingScores::NUM_PITCH_KINDS; ++i) {
-        sprintf(text, "%d", scores->mGameCounts[i]);
+    for (int i = 0; i < cFEEventHandlerPMG::NUM_COUNTS; ++i) {
+        sprintf(text, "%d", handler->mGameCounts[i]);
         mList->SetCellText(row, 1, text, FEELEMENT_TEXT);
-        mList->SetCellValue(row, 0, fn_800B3150(scores, i), FEELEMENT_TEXT);
+        mList->SetCellValue(row, 0, handler->GetCountText(i), FEELEMENT_TEXT);
         ++row;
     }
     mList->SetRow(mList->GetVisibleRowCount() - 1);

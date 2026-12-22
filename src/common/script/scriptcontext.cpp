@@ -315,7 +315,7 @@ int cScriptPlayback::IsPlayingManagerArgument()
 // Sends the overlays a message whose meaning is not known.
 void cScriptPlayback::Unk8016B148()
 {
-    fn_800AB9A8(lbl_80619D10, 4);
+    cOverlayManager::sManager->Show(FEHANDLER_VIEW_SCRIPT);
 }
 
 // Reports whether the current list has played out and the next one opens with a transition.
@@ -511,7 +511,7 @@ void cScriptPlayback::SkipTransition()
         cPresentationView* view = mScene->GetLayer(5);
         if (view && view->mPlayback && view->mPlayback->mPlaybackActive)
             view->mPlayback->StopAll();
-        lbl_80619D10->ShowOverlay(14);
+        cOverlayManager::sManager->ShowOverlay(OVERLAY_AUTO_REPLAY_ENTER);
         mQueue.DropTransition();
     }
 }

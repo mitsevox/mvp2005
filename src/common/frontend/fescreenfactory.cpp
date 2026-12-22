@@ -25,7 +25,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern "C" void fn_800AB498(cOverlayManager* screens);
 // Whether a stadium is one that is played with the other set of overlays.
 extern "C" int fn_80076270(int stadium);
 // The score is on the side of the screen where the batter does not stand in front of it.
@@ -95,7 +94,7 @@ void cFEScreenFactory::Init(int gameState)
         Purge();
     LoadShapes(gameState);
     if (cFEManager::Get()->GetInGame())
-        fn_800AB498(lbl_80619D10);
+        cOverlayManager::sManager->OnScreensLoading();
     switch (gameState) {
     case FE_GAMESTATE_TITLE:
         kilobytes = 325;

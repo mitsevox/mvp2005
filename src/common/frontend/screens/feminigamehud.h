@@ -31,10 +31,13 @@ public:
     // The screen is about to hand over to a summary.
     virtual void OnLeave() = 0;
 
+    // An event that the handler of the minigame passes on.
+    void OnEvent(int event, cGameEvent* payload);
+    // The round is over: the same as OnGameOver, but the game goes on.
+    void OnRoundPassed();
+
 private:
     bool IsPlaying(int pad);
-    void OnEvent(int event);
-    void OnRoundPassed();
     void ShowRoundSummary();
     void ShowGameSummary();
 

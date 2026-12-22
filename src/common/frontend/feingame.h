@@ -22,6 +22,13 @@ public:
     virtual ~cReturnFromPauseMenuEvent() {}
 };
 
+// The game goes on after that, with both lineups in order.
+class cReturningToInGameEvent : public cGameEvent {
+public:
+    cReturningToInGameEvent() : cGameEvent(FE_EVENT_RETURNING_TO_INGAME) {}
+    virtual ~cReturningToInGameEvent() {}
+};
+
 // Tells the game that a pause menu has come up.
 class cGamePausedEvent : public cGameEvent {
 public:
