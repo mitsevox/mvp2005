@@ -307,6 +307,14 @@ public:
     unsigned int GetFourBitCode(int index) const;
     COORD2 GetCoordinates(int index) const;
 
+    // How much the pitcher has been repeating himself, from 0 to 1; 0 for a computer's team.
+    float GetPitchRepetition();
+    // How many pitches side has thrown, and which side of the plate they went to on average: more
+    // than 0 for one side and less for the other, turned around for one hand of batter.
+    void GetAveragePitchSide(int side, int* pitches, float* average);
+    // How many batters have been hit by a pitch.
+    int CountHitBatters();
+
     // The pitch being logged was wide on purpose and does not go in the history.
     void SkipPitch() { mSkipPitch = 1; }
 
@@ -314,9 +322,10 @@ public:
     int mLastIndex;
     char mHistoryStorage[0xF50]; // 0xC a cPitchHistory
     DatabaseCountedRecord* mRecords;
-    char mPadF60[0x7EC]; // 0xF60 layout unknown
-    int mUnk174C;        // 0x174C set when the same pitch comes again and again
-    int mSkipPitch;      // 0x1750
+    char mPadF60[0x7E8]; // 0xF60 the results of the game's plays, layout unknown
+    float mPitchRepetition; // 0x1748 1 to 1.2, more for each recent pitch like the last one
+    int mUnk174C;           // 0x174C set when the same pitch comes again and again
+    int mSkipPitch;         // 0x1750
 };
 
 // The list stores byte indexes into the row's shared word array.

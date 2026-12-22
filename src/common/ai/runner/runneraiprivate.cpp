@@ -68,11 +68,6 @@ static inline int Clamp(int value, int low, int high) {
     return value > high ? high : value < low ? low : value;
 }
 
-// The squared length of a vector's ground part (x and z).
-static inline float FlatLengthSquared(COORD3 v) {
-    return v.x * v.x + v.z * v.z;
-}
-
 // Uses the runner's target base when the action has no explicit base.
 extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer* runner, int base)
 {

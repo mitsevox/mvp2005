@@ -1596,11 +1596,12 @@ public:
     float GetBunting(cScene* scene, int team);
     int GetChaseChance(int hand, cScene* scene, int group);
     int GetTakeChance(int hand, cScene* scene, int group);
+    float GetPlateDiscipline() { return mPlateDiscipline; }
     virtual ~cBattingRatings() {}
 
     cBattingHandRatings mRecords[2]; // 0x00 against right-handers, then left-handers
     float mBunting;         // 0x98 0 to 1
-    float mPlateDiscipline; // 0x9C 0 to 1; not read by matched code
+    float mPlateDiscipline; // 0x9C 0 to 1
     cPlayer* mPlayer;       // 0xA0 the player they belong to
 };
 

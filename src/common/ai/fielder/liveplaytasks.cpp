@@ -765,7 +765,7 @@ int cLivePlayAI::FindNearestFielder(int exceptSlot, int infielders, int check)
             continue;
         ranks[count].mSlot = slot;
         COORD3 position = fielder->GetPosition();
-        ranks[count].mScore = FlatLengthSquared(Subtract(position, point));
+        ranks[count].mScore = GroundLengthSquared(Subtract(position, point));
         count++;
     }
     qsort(ranks, count, sizeof(LivePlayRank), CompareLivePlayScores);
