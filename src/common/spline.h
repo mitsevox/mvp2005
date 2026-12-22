@@ -27,6 +27,9 @@ public:
     float Evaluate(float argument);
 
 private:
+    // The height a fraction of the way from a point to the next.
+    float EvaluateSegment(int point, float t);
+
     cSplinePoint* mPoints;  // 0x4 allocated with new[], mCount entries
     int mCount;             // 0x8
 };

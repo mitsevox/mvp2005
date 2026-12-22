@@ -88,6 +88,7 @@ public:
 
 private:
     void RegisterKind(int kind);
+    int FindFreeRegistration();
 
     int mRegistrationKind; // 0x20 registered list; zero means inactive
 };

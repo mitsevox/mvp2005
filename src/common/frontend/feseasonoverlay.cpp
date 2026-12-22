@@ -474,11 +474,11 @@ void cFESeasonOverlay::ShowRainout()
     int level = lbl_8061930C->GetTeamLevel(home);
     USTR_substitute2(teams, locale->GetText(0x2339), locale->GetText(GetTeamName1IdByKey(away)),
                      locale->GetText(GetTeamName1IdByKey(home)));
-    PackedCalendarDate day = fn_80329FA0(oldDay);
+    PackedCalendarDate day = GetDayDate(oldDay);
     FormatDate(&day, date, 2);
     USTR_substitute2(game, locale->GetText(0x4632), date, teams);
     if (newGame >= 0) {
-        PackedCalendarDate newDay = fn_80329FA0(lbl_8061930C->GetGameDay(newGame, level));
+        PackedCalendarDate newDay = GetDayDate(lbl_8061930C->GetGameDay(newGame, level));
         FormatDate(&newDay, newDate, 2);
         USTR_substitute2(text, locale->GetText(0x4630), game, newDate);
     } else {
@@ -530,7 +530,7 @@ void cFESeasonOverlay::ShowLastDay()
         mLastDays[kTeamLevelMajor] = day;
     }
     int levelTextId = GetLevelText(level);
-    PackedCalendarDate lastDay = fn_80329FA0(day);
+    PackedCalendarDate lastDay = GetDayDate(day);
     FormatDate(&lastDay, date, 2);
     if (level == kTeamLevelA) {
         unsigned short format[64];

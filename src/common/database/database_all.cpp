@@ -2040,20 +2040,20 @@ float DatabaseWideRowIndex::ReadField4WithOffset(unsigned int row)
 float DatabaseWideRowIndex::ReadDateMonth(unsigned int row)
 {
     int birthday = ReadInt(MANAGER_BIRTHDAY, row);
-    return fn_80329FA0(birthday).month;
+    return GetDayDate(birthday).month;
 }
 
 // Converts the first stored column to the calendar year for the float reader.
 float DatabaseWideRowIndex::ReadDateYear(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(MANAGER_BIRTHDAY, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(MANAGER_BIRTHDAY, row));
     return date.year;
 }
 
 // Converts the first stored column to the calendar day for the float reader.
 float DatabaseWideRowIndex::ReadDateDay(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(MANAGER_BIRTHDAY, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(MANAGER_BIRTHDAY, row));
     return date.day;
 }
 
@@ -4465,12 +4465,12 @@ DatabaseWideRowIndex::Row* UnpackDatabaseTable0Row(DatabaseWideRowIndex::Row* de
     PickName(destination->mFirstText, lbl_805B6B90[0], source->mFields.mMoreTraits >> 19 & 0x3FF,
              destination->mSecondText, lbl_805B6B90[1], source->mFields.mMoreTraits >> 8 & 0x3FF);
 
-    int baseYear = fn_80329FA0(1).year;
+    int baseYear = GetDayDate(1).year;
     unsigned short year = source->mFields.mYearOffset + baseYear;
     int month = (source->mFields.mTraits >> 10 & 15) % 12;
-    unsigned char day = (source->mFields.mTraits >> 4 & 31) % fn_8032A2CC(month, year) + 1;
+    unsigned char day = (source->mFields.mTraits >> 4 & 31) % GetDaysInMonth(month, year) + 1;
     PackedCalendarDate birthday(day, month + 1, year);
-    destination->mBirthday = fn_80329E74(birthday);
+    destination->mBirthday = GetDayNumber(birthday);
     destination->mStandard = source->mFields.mTraits >> 14;
     destination->mSalary = source->mFields.mFirstCode;
     destination->mContractLength = source->mFields.mSecondCode;
@@ -9058,20 +9058,20 @@ float DatabaseAuxiliaryMainRowIndex::ReadPitch5Score(unsigned int row)
 float DatabaseExtendedMainRowIndex::ReadBirthMonth(unsigned int row)
 {
     int birthday = ReadInt(PLAYERATTRIB_BIRTHDAY, row);
-    return fn_80329FA0(birthday).month;
+    return GetDayDate(birthday).month;
 }
 
 // The year that the player was born in.
 float DatabaseExtendedMainRowIndex::ReadBirthYear(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(PLAYERATTRIB_BIRTHDAY, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(PLAYERATTRIB_BIRTHDAY, row));
     return date.year;
 }
 
 // The day of that month.
 float DatabaseExtendedMainRowIndex::ReadBirthDay(unsigned int row)
 {
-    PackedCalendarDate date = fn_80329FA0(ReadInt(PLAYERATTRIB_BIRTHDAY, row));
+    PackedCalendarDate date = GetDayDate(ReadInt(PLAYERATTRIB_BIRTHDAY, row));
     return date.day;
 }
 
@@ -9318,8 +9318,8 @@ void DatabaseTable4SecondaryDescriptor::Transfer(char*& cursor, DatabaseBufferTr
 extern "C" DatabaseCompactIndexRow* PackDatabaseTable0Row(DatabaseCompactIndexRow* destination,
                                                           const DatabaseWideRowIndex::Row* source)
 {
-    const unsigned short baseYear = fn_80329FA0(1).year;
-    const unsigned short rowYear = fn_80329FA0(source->mBirthday).year;
+    const unsigned short baseYear = GetDayDate(1).year;
+    const unsigned short rowYear = GetDayDate(source->mBirthday).year;
     destination->mFields.mYearOffset = rowYear - baseYear;
     destination->mFields.mFirstCode = source->mSalary;
     destination->mFields.mSecondCode = source->mContractLength;
