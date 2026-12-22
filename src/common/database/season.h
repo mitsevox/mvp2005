@@ -92,6 +92,9 @@ enum eSeasonStop {
     SEASON_STOP_OWNER_NEWS
 };
 
+// What the user's players do in spring training, as the list of results has it.
+enum { MINIGAME_BATTING = 7, MINIGAME_PITCHING = 8, MINIGAME_NONE = 13 };
+
 // The part of an organization's year that has been played, when a club's fans judge a game.
 enum eSeasonPart {
     SEASON_PART_EARLY,
@@ -144,6 +147,18 @@ public:
     int mPad0C;
     int mActive;        // 0x10 a game is being played
     char mPad14[0x108];
+};
+
+// What keeps a club from playing.
+enum eRosterProblem {
+    ROSTER_OK,
+    ROSTER_TOO_FEW_STARTERS,
+    ROSTER_NO_CLOSER,
+    ROSTER_TOO_FEW_HITTERS,
+    ROSTER_POSITION_OPEN, // a lineup has nobody for one of its positions
+    ROSTER_TOO_SMALL,
+    ROSTER_DISABLED_TOO_LONG, // somebody may leave the disabled list
+    ROSTER_OVER_BUDGET
 };
 
 // What a day of roster moves came to.

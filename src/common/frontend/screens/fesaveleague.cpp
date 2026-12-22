@@ -106,7 +106,7 @@ void cFESaveLeague::OnEnter() {
         }
     }
     mPopup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    mPopup->Unk2A0(0);
+    mPopup->SetOpenSound(0);
 }
 
 // Nothing of its own to give back.
@@ -182,7 +182,7 @@ void cFESaveLeague::Pick() {
 
 // Asks whether to go to the main menu.
 void cFESaveLeague::AskToQuit() {
-    mPopup->Unk2A0(1);
+    mPopup->SetOpenSound(1);
     int textId = 29;
     if (cFESettings::Get()->IsDynasty())
         textId = 20410;
@@ -209,7 +209,7 @@ void cFESaveLeague::OnQuit(int choice, cFEMenuScreen* owner) {
 
 // Asks whether to end the owner's career.
 void cFESaveLeague::AskToRetire() {
-    mPopup->Unk2A0(1);
+    mPopup->SetOpenSound(1);
     mPopup->Set(this, OnRetire, cFEPopup::IgnoreBack, 23700, 2, -1, 1, 1001, 1000, 0, 0, 0, false);
     mPopup->Open();
 }

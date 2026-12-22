@@ -4,6 +4,8 @@
 
 #include "common/frontend/fepanel.h"
 
+class cFEPanelScreen;
+
 // The panels that one user goes through, in their order, and the extra panels that can open in
 // front of them.
 class cFEPanelStack {

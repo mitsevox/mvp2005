@@ -734,6 +734,8 @@ public:
     int GetHandRating(int field, unsigned int row, int split);
     int Unk8009DC00(unsigned char row, int category, int list);
 
+    // The name of the club.
+    void GetName(char* text) { mTeamInfo.ReadText(1, 0, text); }
     // The three letters that stand for the club.
     void GetAbbreviation(char* text) { mTeamInfo.ReadText(2, 0, text); }
 

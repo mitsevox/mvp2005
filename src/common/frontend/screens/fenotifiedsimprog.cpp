@@ -34,7 +34,6 @@ extern DiagnosticSample* lbl_806215DC;
 // The texts for how well the manager does and how much the fans of a club care.
 int GetManagerRatingText();
 int GetFanInterestText(unsigned int team);
-int CountEmails(int folder);
 // Writes down how the clubs of the organization do on a day.
 void AddDiagnosticSample(float major, float tripleA, float doubleA, float singleA,
                          float majorWinning, float tripleAWinning, float doubleAWinning,
@@ -184,7 +183,7 @@ void cFENotifiedSimProg::Unk80470710(int value) {
     season->PlayToDay(mTargetDay);
     mTarget = SIM_TARGET_UNK13;
     mState = SIMSTATE_CHECKING_START_DAY_TASKS;
-    Unk2C8(false);
+    SetClosed(false);
     SetVisible(false);
 }
 
@@ -195,7 +194,7 @@ void cFENotifiedSimProg::Unk804707B8(int value) {
     mCancelled = 0;
     mTarget = SIM_TARGET_UNK13;
     mState = SIMSTATE_CHECKING_AFTER_GAME_TASKS;
-    Unk2C8(false);
+    SetClosed(false);
     SetVisible(false);
 }
 
@@ -314,7 +313,7 @@ void cFENotifiedSimProg::Start(int withDates, int value2, int title, int value4)
         ShowArrangement();
     }
     ShowTitle(title);
-    Unk2C8(false);
+    SetClosed(false);
     if (mTarget != SIM_TARGET_YEAR_END)
         ShowStart();
 }
@@ -330,7 +329,7 @@ bool cFENotifiedSimProg::OnAccept(int pad) {
 // Closes the popup and tells the screen that opened it.
 void cFENotifiedSimProg::End(const char* reason) {
     mState = SIMSTATE_IDLE;
-    Unk2C8(true);
+    SetClosed(true);
     if (!mCancelled && !mUnk338)
         FrontendAudio::Get()->Play(157);
     if (mEndCallback)
@@ -480,11 +479,11 @@ void cFENotifiedSimProg::Show() {
 }
 
 // Leaves for the trade that another club offers, and tidies the calendar up first.
-void cFENotifiedSimProg::Unk370() {
+void cFENotifiedSimProg::ReviewTrade() {
     cFEScreen* calendar = cFEManager::Get()->FindScreen("CALENDAR");
     if (calendar)
         calendar->OnExited();
-    ReviewTrade();
+    cFESeasonOverlay::ReviewTrade();
 }
 
 // Plays on while the season runs, asks the user what to do when it stops, and closes the popup when
@@ -496,14 +495,14 @@ void cFENotifiedSimProg::Update() {
         return;
     int targetDay = season->mTargetDay;
     int day = season->GetCurrentDay();
-    bool unk2DC = !mUnk338; // both functions keep it in mUnk2DC
+    bool mayQuit = !mUnk338;
     if ((GetState() == SIMSTATE_SIMMING && mTargetDay != day && targetDay != -1 && !mUnk338) ||
         GetState() == SIMSTATE_CHECKING_START_DAY_TASKS || mTarget == SIM_TARGET_YEAR_END) {
-        if (Unk800E8C3C(unk2DC))
+        if (CheckBeforeDay(mayQuit))
             return;
     }
     if (GetState() != SIMSTATE_CHECKING_START_DAY_TASKS) {
-        if (Unk800E8E18(unk2DC))
+        if (CheckAfterGames(mayQuit))
             return;
     }
     if (GetState() == SIMSTATE_YEAR_END) {
@@ -556,7 +555,7 @@ void cFENotifiedSimProg::Cancel() {
 }
 
 // Tells the screen that opened the popup when a game is rained out or the target day is reached.
-void cFENotifiedSimProg::Unk380(int stop) {
+void cFENotifiedSimProg::OnStopSeen(int stop) {
     if (stop == SEASON_STOP_RAINOUT || stop == SEASON_STOP_TARGET_DAY) {
         if (mStopCallback)
             mStopCallback();
@@ -564,7 +563,7 @@ void cFENotifiedSimProg::Unk380(int stop) {
 }
 
 // The same, and stops the season for good.
-void cFENotifiedSimProg::Unk388(int stop) {
+void cFENotifiedSimProg::QuitDays(int stop) {
     if (stop == SEASON_STOP_RAINOUT || stop == SEASON_STOP_TARGET_DAY) {
         if (mStopCallback)
             mStopCallback();
@@ -573,7 +572,7 @@ void cFENotifiedSimProg::Unk388(int stop) {
 }
 
 // The same, and goes on with the season.
-void cFENotifiedSimProg::Unk390(int stop) {
+void cFENotifiedSimProg::ContinueDays(int stop) {
     if (stop == SEASON_STOP_RAINOUT || stop == SEASON_STOP_TARGET_DAY) {
         if (mStopCallback)
             mStopCallback();

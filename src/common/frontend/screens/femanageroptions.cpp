@@ -54,7 +54,7 @@ void cFEManagerOptions::DoWork() {
 // Lets the box close.
 void cFEManagerOptions::OnWaitOver(cFEMenuScreen* screen) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Unk2A8(0);
+    popup->SetCloseSound(0);
     popup->EndWait();
 }
 

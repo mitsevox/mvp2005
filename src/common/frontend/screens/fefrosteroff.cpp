@@ -6,10 +6,8 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/screens/feftopbar.h"
-
-// Shows what the roster of an organization still needs.
-extern "C" void fn_800E4C1C(unsigned int organization, cFEGroup* panel);
 
 // The screen that the accept button goes on to.
 extern const char* lbl_80621648;
@@ -35,7 +33,7 @@ void cFEFRosterOff::OnEnter() {
         lbl_80621648 = "CONTRACTS";
     if (cFESettings::Get()->mStamp == FE_STAMP_FREE_AGENTS)
         lbl_80621648 = "FREEAGENT";
-    fn_800E4C1C(lbl_8061930C->GetLabelRowWord(0), Get("REQUIREMENTS", true)->AsGroup());
+    ShowRosterRequirements(lbl_8061930C->GetLabelRowWord(0), Get("REQUIREMENTS", true)->AsGroup());
 }
 
 // Moves up in the menu.

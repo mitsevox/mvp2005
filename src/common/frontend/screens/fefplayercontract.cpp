@@ -107,7 +107,7 @@ void cFEFPlayerContract::ReleasePlayer() {
     Unk804766FC();
     Unk80476258();
     Unk80476584();
-    mPopup->Unk2A0(0);
+    mPopup->SetOpenSound(0);
     mPopup->Open();
     mCell->SetHighlighted(false);
     SetEnabled(false);
