@@ -24,7 +24,7 @@ public:
     static void PauseMovie(int pause);
 
     // Where on the screen the movie is drawn.
-    void SetWindow(float left, float top, float right, float bottom);
+    void SetWindow(float left, float top, float width, float height);
     void ResetWindow();
 
     // Changes the movie. Nothing happens for the movie that is playing already.

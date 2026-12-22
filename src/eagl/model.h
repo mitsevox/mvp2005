@@ -107,6 +107,15 @@ public:
         void* mValue;
 
         bool IsModifiable() const;
+        // Fails, with 0 as the value, when the variable is not modifiable.
+        bool GetModifiableValue(void*& value) const {
+            if (IsModifiable()) {
+                value = mValue;
+                return true;
+            }
+            value = 0;
+            return false;
+        }
     };
 
     // A name-indexed list of model variables (library map and target layout).

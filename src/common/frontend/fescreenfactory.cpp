@@ -24,13 +24,9 @@
 #include <stdio.h>
 #include <string.h>
 
-// Loads one of the asset manager's fonts, and the shapes of an archive or of a single file, whose
-// textures go into the given memory.
-extern "C" void fn_802B0C44(cAssetManager* manager, int font);
+// Loads the shapes of an archive, whose textures go into the given memory.
 extern "C" void fn_800E2C80(const char* archive, int memory);
 extern "C" void fn_800E2A58(int memory);
-extern "C" void fn_802B0140(cAssetManager* manager, const char* file, int, int memory, int);
-extern "C" void fn_802B0224(cAssetManager* manager, const char* file, int memory);
 extern "C" void fn_800AB498(cOverlayManager* screens);
 // Whether a stadium is one that is played with the other set of overlays.
 extern "C" int fn_80076270(int stadium);
@@ -105,21 +101,21 @@ void cFEScreenFactory::Init(int gameState)
     switch (gameState) {
     case FE_GAMESTATE_TITLE:
         kilobytes = 325;
-        fn_802B0C44(lbl_8061E978, 22);
-        fn_802B0C44(lbl_8061E978, 23);
+        lbl_8061E978->LoadFont(22);
+        lbl_8061E978->LoadFont(23);
         break;
     case FE_GAMESTATE_FRONTEND_START:
     case FE_GAMESTATE_FRONTEND:
         kilobytes = 1125;
-        fn_802B0C44(lbl_8061E978, 20);
+        lbl_8061E978->LoadFont(20);
         lbl_8061FEDC->DrawLoadingProgress(4, 0.7f);
         if (gameState != FE_GAMESTATE_FRONTEND_START) {
-            fn_802B0C44(lbl_8061E978, 21);
-            fn_802B0C44(lbl_8061E978, 23);
+            lbl_8061E978->LoadFont(21);
+            lbl_8061E978->LoadFont(23);
         }
-        fn_802B0C44(lbl_8061E978, 24);
-        fn_802B0C44(lbl_8061E978, 25);
-        fn_802B0C44(lbl_8061E978, 26);
+        lbl_8061E978->LoadFont(24);
+        lbl_8061E978->LoadFont(25);
+        lbl_8061E978->LoadFont(26);
         break;
     case FE_GAMESTATE_INGAME:
         if (lbl_806192E0->mGames[0]->mSettings->mSceneType == kSceneTypeBaseball
@@ -132,15 +128,15 @@ void cFEScreenFactory::Init(int gameState)
         else if (gFirstGameLoop->GetScene(0)->mBackend->mSettings->mSceneType == kSceneTypeBattingMinigame
                  || gFirstGameLoop->GetScene(0)->mBackend->mSettings->mSceneType == kSceneTypePitchingMinigame)
             kilobytes = 900;
-        fn_802B0C44(lbl_8061E978, 21);
-        fn_802B0C44(lbl_8061E978, 25);
-        fn_802B0C44(lbl_8061E978, 26);
-        fn_802B0C44(lbl_8061E978, 27);
+        lbl_8061E978->LoadFont(21);
+        lbl_8061E978->LoadFont(25);
+        lbl_8061E978->LoadFont(26);
+        lbl_8061E978->LoadFont(27);
         if (lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypeBattingMinigame
             || lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypePitchingMinigame
             || lbl_806192E0->mGames[0]->mSettings->GetSceneType() == kSceneTypeHomeRunShowdown) {
-            fn_802B0C44(lbl_8061E978, 28);
-            fn_802B0C44(lbl_8061E978, 29);
+            lbl_8061E978->LoadFont(28);
+            lbl_8061E978->LoadFont(29);
         }
         break;
     }
@@ -164,9 +160,9 @@ void cFEScreenFactory::InitFirst(int gameState)
 {
     if (gameState == FE_GAMESTATE_FRONTEND_START) {
         Purge();
-        fn_802B0C44(lbl_8061E978, 22);
-        fn_802B0C44(lbl_8061E978, 21);
-        fn_802B0C44(lbl_8061E978, 23);
+        lbl_8061E978->LoadFont(22);
+        lbl_8061E978->LoadFont(21);
+        lbl_8061E978->LoadFont(23);
         fn_800E2C80("frontend/feonly.big", 0x400);
         fn_800E2C80("frontend/shared.big", 0x400);
         fn_800E2C80("frontend/sushared.big", 0x500);
@@ -325,9 +321,9 @@ void LoadShapes(int gameState)
             break;
         }
         sprintf(file, "igshapes/igcrsr.%s", "gsh");
-        fn_802B0140(lbl_8061E978, file, 0, 0x400, 1);
+        lbl_8061E978->LoadShapeFile(file, 0, 0x400, 1);
         sprintf(file, "igshapes/igcrsr1.%s", "gsh");
-        fn_802B0140(lbl_8061E978, file, 0, 0x400, 0);
+        lbl_8061E978->LoadShapeFile(file, 0, 0x400, 0);
         if (miniGame != kSceneTypePreviewStadium)
             LoadTeamLogos();
         break;
@@ -363,10 +359,10 @@ void LoadTeamLogos()
     HANDLE_def* archive = 0;
     FILESYS_addbigsync("frontend/logos.big", 0x100, 0, &archive);
     sprintf(awayFile, "l%03d.%s", awayLogo, "gsh");
-    fn_802B0224(assets, awayFile, 0x400);
+    assets->LoadLogoFile(awayFile, 0x400);
     if (awayLogo != homeLogo) {
         sprintf(homeFile, "l%03d.%s", homeLogo, "gsh");
-        fn_802B0224(assets, homeFile, 0x400);
+        assets->LoadLogoFile(homeFile, 0x400);
     }
     FILESYS_delbigsync(archive, 100);
 }

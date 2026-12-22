@@ -62,7 +62,7 @@ void cFEShape::Init()
 void cFEShape::Update()
 {
     if (mFound && mInArchive)
-        lbl_8061E978->StampArchiveGroup((int)mImage, cFEManager::sFrameCount);
+        lbl_8061E978->StampArchiveGroup(mImage, cFEManager::sFrameCount);
     cFEElement::Update();
     if (mAnimated) {
         bool loops = mLoops;
@@ -116,7 +116,7 @@ void cFEShape::Draw()
         return;
     if (mColor.GetColor().w > 0.0f) {
         if (IsSharp(mTexture))
-            ((EAGL::TAR*)mImage)->SetFilterMode(EAGL::FM_POINT);
+            mImage->SetFilterMode(EAGL::FM_POINT);
         float x = mX;
         float y = mY;
         float width = mWidth;
@@ -156,7 +156,7 @@ void cFEShape::Draw()
             area.w = bottom - top;
             unsigned int color = 0xFFFFFF00 | (unsigned int)(mAlpha * 255.0f);
             if (mFound && mInArchive)
-                lbl_8061E978->StampArchiveGroup((int)mImage, cFEManager::sFrameCount);
+                lbl_8061E978->StampArchiveGroup(mImage, cFEManager::sFrameCount);
             bool rotated = mRotated;
             if (rotated)
                 lbl_8061FEDC->DrawStamp(mImage, &area, mLayer, color, x, y, width, height, mAngle,
@@ -215,7 +215,7 @@ void cFEShape::Draw()
                 textureCorners[3].y = bottom;
             }
             if (mFound && mInArchive)
-                lbl_8061E978->StampArchiveGroup((int)mImage, cFEManager::sFrameCount);
+                lbl_8061E978->StampArchiveGroup(mImage, cFEManager::sFrameCount);
             cFloatColor color(255, 255, 255, (unsigned int)(mAlpha * 255.0f));
             lbl_8061FEDC->DrawStamp(mImage, corners, textureCorners, mLayer, color, mUnkBit8,
                                     mUnkBit9);

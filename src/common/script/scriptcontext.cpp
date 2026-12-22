@@ -29,7 +29,6 @@ extern int lbl_80621518;                      // The debug menu or the demo star
 extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" void fn_802D7ADC();
-extern "C" void fn_8031E194(cPresentationView* view);
 extern "C" void fn_803295F0();
 extern "C" void fn_8037EBE8(cLibNode* node);
 void EnableControllerRumble();
@@ -125,7 +124,7 @@ void cScriptPlayback::Cleanup()
         if (now > shown)
             mView->SetTime(now);
     }
-    fn_8031E194(mView);
+    mView->EndViewportBlend();
     cPresentationCamera* camera = mView->mCamera;
     if (mScene->GetLayer(cTPScene::kMainLayer) == mView && camera->IsOverridden())
         gGameLoop->mBlankFrames = 10;

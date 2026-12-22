@@ -474,7 +474,7 @@ cPlayerInjuryTuning* cPlayer::GetInjuryTuning()
 
 // Builds the player's parts, counts it, makes sure the shared action pool exists, clears the
 // per-slot tables and resets the player for play.
-cPlayer::cPlayer(cTPScene* scene, int int704, int int708, char byte70C)
+cPlayer::cPlayer(cTPScene* scene, int int704, int int708, unsigned char byte70C)
     : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
       cPlayerStatistics(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
       mInt708(int708), mByte70C(byte70C), mBattingRatings(this)
@@ -815,7 +815,6 @@ void cPlayer::UpdateDelayedCatch(cPlayer* player)
 extern "C" {
 COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
-COORD3 fn_8031EE20(cPresentationView* view, const COORD3& position);
 int fn_8037F2C4(cPlayerNode618* node, char** lines, int count);
 int fn_8037EDFC(cPlayerNode618* node, int bone, int, COORD3* position, MATRIX3* rotation,
                 float time, float rate);
@@ -1024,7 +1023,7 @@ void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int 
     cTPScene* scene = mScene;
     COORD3 position = GetPose()->mPosition;
     if (count > 0) {
-        COORD3 screen = fn_8031EE20(scene->GetLayer(1), position);
+        COORD3 screen = scene->GetLayer(1)->ProjectToScreen(position);
         for (int i = 0; i < count; i++) {
             static const float lineHeight = 0.03f;
             COORD3 corner = screen;
@@ -1171,7 +1170,7 @@ void cPlayer::DrawDebugText()
     int level = scene->mUnk550;
     int hidden = 0;
     if (view)
-        hidden = view->mUnk10->mUnk14;
+        hidden = view->mViewport->mLowDetail;
     if (!hidden && view->mKind != 1) {
         if (lbl_8061D394) {
             sprintf(lines[0], "LOD: %d", mRec65C[level].mInt4);
@@ -1761,7 +1760,7 @@ void cPlayer::ApplyTrack(int track)
     if (track == 1) {
         if (shown->mFrame == 1 && !mScene->mReplay->IsActive()) {
             cPresentationCamera* camera = mScene->GetLayerCamera(1);
-            if (camera && camera->GetUnkA0() && camera->GetUnkA0()->mUnk4) {
+            if (camera && camera->GetTunables() && camera->GetTunables()->IsCatcherMoved()) {
                 position.x -= lbl_8061D488 * 12.0f;
                 position.z -= lbl_8061D488 * 12.0f;
                 shown->mPosition = position;
