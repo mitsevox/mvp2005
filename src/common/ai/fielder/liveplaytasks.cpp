@@ -36,7 +36,6 @@ extern "C" int fn_80210A90(cLivePlayAI* ai, cPlayer* thrower, cPlayer* fielder, 
                            int option, int base, int flag, COORD3 point, COORD3 facing,
                            float* time, COORD3* hand, int a, int b);
 extern "C" void fn_80212AC0(cLivePlayAI* ai, COORD3* point, COORD3* facing);
-extern "C" void fn_801BCD3C(cUmpireAI* umpire, cBallActor* ball, cPlayer* fielder, int unused);
 extern int lbl_8061D138;
 extern "C" void fn_8021AA44(cLivePlayAI* ai, int base, int slot);
 extern "C" void fn_8021B6EC(cLivePlayAI* ai, int mode, int option);
@@ -3110,7 +3109,7 @@ void cLivePlayAI::UpdateTask10(int slot, FielderTaskRecord* record)
             if (fielder
                 && LengthSquared(Subtract(ball->mPosition, fielder->mPosition)) < 60.0f * 60.0f) {
                 if (ball->mAction == 1 || ball->mLastAction == 1)
-                    fn_801BCD3C(mScene->mUnk700->mUmpireAI, ball, fielder, 0);
+                    mScene->mUnk700->mUmpireAI->OnBallCaught(ball, fielder, 0);
                 ball->AttachToPlayer(fielder);
             }
         }

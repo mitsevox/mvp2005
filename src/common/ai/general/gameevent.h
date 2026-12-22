@@ -232,32 +232,40 @@ public:
 
 // How a runner or the batter was put out.
 enum RunnerOutKind {
-    OUT_AT_BASE = 1,
+    OUT_TAGGED = 1,
     OUT_PICKED_OFF = 2,
     OUT_CAUGHT_STEALING = 3,
-    OUT_TAGGED = 4,
+    OUT_AT_BASE = 4,
     OUT_FLY = 5,
     OUT_STRIKEOUT = 6,
-    OUT_FOUL_FLY = 7,
+    OUT_INFIELD_FLY = 7,
     OUT_UMPIRE_RULING = 8
 };
 
 // The umpire has called a runner or the batter out.
 class cRunnerOutEvent : public cGameEvent {
 public:
-    cRunnerOutEvent() : cGameEvent(UMPIREEVENT_RUNNEROUT) {}
+    cRunnerOutEvent() : cGameEvent(UMPIREEVENT_RUNNEROUT) {
+        mKind = 0;
+        mBatterOut = 0;
+        mMargin = -1.0f;
+    }
+    virtual ~cRunnerOutEvent() {}
+
     int GetKind() const { return mKind; }
 
-    void Set(int kind, unsigned char runner, int base, unsigned char thrower, unsigned char fielder,
+    void Set(int kind, unsigned char runner, int base, unsigned char fielder, unsigned char thrower,
              float baseDistance);
+    void SetBatterOut(int batterOut) { mBatterOut = batterOut; }
+    void SetMargin(float margin) { mMargin = margin; }
 
     int mKind;                      // 0x08 a RunnerOutKind
     int mBase;                      // 0x0C the base it was made at, 3 for home, or -1
     float mBaseDistance;            // 0x10 how far from the nearest base the runner was, in inches;
                                     //      some of the umpire's calls leave it squared
     unsigned char mRunnerIndex;     // 0x14 roster index of the player who is out
-    unsigned char mThrowerIndex;    // 0x15 roster index of a fielder, or 0xFF
-    unsigned char mFielderIndex;    // 0x16 roster index of another, or 0xFF
+    unsigned char mFielderIndex;    // 0x15 roster index of the fielder who made it, or 0xFF
+    unsigned char mThrowerIndex;    // 0x16 and of the one who threw the ball to them
     int mBatterOut;                 // 0x18 1 when the out ends the batter's turn
     float mMargin;                  // 0x1C how far behind the ball the runner was, below 0 when
                                     //      unknown
@@ -373,9 +381,15 @@ public:
 // The umpire has called a ball.
 class cBallEvent : public cGameEvent {
 public:
-    cBallEvent() : cGameEvent(BALLEVENT_BALL) {}
+    cBallEvent() : cGameEvent(BALLEVENT_BALL), mPitchout(0) {}
+    virtual ~cBallEvent() {}
 
-    cPlayer* mPlayer;  // 0x8
+    void Set(int pitchout, int intentional) {
+        mPitchout = pitchout;
+        mIntentional = intentional;
+    }
+
+    int mPitchout;     // 0x8
     int mIntentional;  // 0xC the pitch was thrown wide on purpose
 };
 
@@ -412,6 +426,16 @@ public:
 class cRunnerScoresEvent : public cGameEvent {
 public:
     cRunnerScoresEvent() : cGameEvent(PLAYEREVENT_RUNNER_SCORES) {}
+    virtual ~cRunnerScoresEvent() {}
+
+    // Fills in the runner, their club and the batter, and how the run counts.
+    void Set(int side, int runnerIndex, int batterIndex, int unearned, int battedIn) {
+        mSide = side;
+        mRunnerIndex = runnerIndex;
+        mBatterIndex = batterIndex;
+        mUnearned = unearned;
+        mBattedIn = battedIn;
+    }
 
     int mSide;         // 0x08 the club that scored
     int mRunnerIndex;  // 0x0C roster index of the runner
@@ -785,32 +809,71 @@ public:
                       //     hit their head or body, else 0
 };
 
-// The events below are only read so far. Their constructors are in the code that raises them.
+// Why a play is over at once, whatever the players do.
+enum ePlayEnd {
+    PLAY_END_HOME_RUN = 0,
+    PLAY_END_GROUND_RULE_DOUBLE = 1,
+    PLAY_END_THROWN_AWAY = 2,       // a throw has left the field
+    PLAY_END_HIT_BATTER = 3,
+    PLAY_END_RUNNER_HIT = 4,        // the batted ball has hit a runner
+    PLAY_END_FOUL = 5,
+    PLAY_END_NONE = 6
+};
 
-// A batted ball goes over the wall.
+// The ball goes over the wall.
 class cOverWallEvent : public cGameEvent {
 public:
     enum eRuling {
         RULING_HOME_RUN = 1,
         RULING_GROUND_RULE_DOUBLE,
-        RULING_UNK_3,
+        RULING_THROWN_AWAY,
         RULING_FOUL
     };
 
-    cOverWallEvent();
+    cOverWallEvent() : cGameEvent(BALLEVENT_OVER_WALL), mRuling(0), mUnk0C(0), mGrandSlam(0) {}
+    virtual ~cOverWallEvent() {}
+
+    // Fills in the event from the umpire's code for how the play ended.
+    void Set(int playEnd, int unk0C, int grandSlam, cBallActor* ball) {
+        int ruling;
+        switch (playEnd) {
+        case PLAY_END_HOME_RUN:
+            ruling = RULING_HOME_RUN;
+            break;
+        case PLAY_END_GROUND_RULE_DOUBLE:
+            ruling = RULING_GROUND_RULE_DOUBLE;
+            break;
+        case PLAY_END_THROWN_AWAY:
+            ruling = RULING_THROWN_AWAY;
+            break;
+        case PLAY_END_FOUL:
+            ruling = RULING_FOUL;
+            break;
+        default:
+            ruling = 0;
+            break;
+        }
+        mRuling = ruling;
+        mUnk0C = unk0C;
+        mGrandSlam = grandSlam;
+        mBall = ball;
+    }
 
     int mRuling;                // 0x08 an eRuling
     int mUnk0C;                 // 0x0C
-    int mUnk10;                 // 0x10 1 for a home run with a message of its own
+    int mGrandSlam;             // 0x10 a home run with a runner on every base
     cBallActor* mBall;          // 0x14
 };
 
 // The batter has struck out.
 class cStrikeoutEvent : public cGameEvent {
 public:
-    cStrikeoutEvent();
+    cStrikeoutEvent() : cGameEvent(BALLEVENT_STRIKEOUT) { mBlownCall = 0; }
+    void Set(int blownCall) { mBlownCall = blownCall; }
+    virtual ~cStrikeoutEvent() {}
 
-    int mDropped;               // 0x08 nonzero: the message about it does not show
+    int mBlownCall;             // 0x08 the umpire got the last strike wrong; the message about the
+                                //      strikeout does not show then
 };
 
 // The catcher has caught a pitch, and the radar gun shows its speed.
@@ -1169,6 +1232,12 @@ public:
 class cEjectionEvent : public cGameEvent {
 public:
     cEjectionEvent() : cGameEvent(PLAYEREVENT_EJECTION) {}
+    virtual ~cEjectionEvent() {}
+
+    void Set(int side, int playerID) {
+        mSide = side;
+        mPlayerID = playerID;
+    }
 
     int mPlayerID; // 0x8
     int mSide;     // 0xC

@@ -10,7 +10,8 @@
 
 // The class-name pointer is the first word in the retained class-name data.
 extern const char* gManagerArgumentTunablesClassName;
-extern unsigned int gManagerArgumentTunablesNameHash;
+// The name the tuning record of the managers' arguments is filed under.
+static const unsigned int gManagerArgumentTunablesNameHash = HashString("arguments", 0);
 
 // Connects a team AI role to its managing AI and the scene it acts on.
 cTeamAI::cTeamAI(cAIManager* manager, cTPScene* scene) {

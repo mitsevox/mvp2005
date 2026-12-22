@@ -20,7 +20,6 @@
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 // Where a team's players leave the field. 0x801837F4 picks between two located objects by side.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
-extern "C" int fn_801BCA0C(cUmpireAI* umpire, cPlayer* fielder);
 extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
 extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
 // Finds the point the ball will come from for a fielder waiting at a base.
@@ -57,29 +56,6 @@ extern const float gRubberDistance;
 static inline bool IsLeftOf(COORD3 line, COORD3 point)
 {
     return line.x * point.z - line.z * point.x < 0.0f;
-}
-
-// A point on the ground.
-static inline COORD3 MakeGroundPoint(const float& x, const float& z)
-{
-    COORD3 ground = { 0.0f };
-    ground.x = x;
-    ground.z = z;
-    return ground;
-}
-
-// The point on the ground below another.
-static inline COORD3 GetGroundPoint(const COORD3& point)
-{
-    COORD3 ground;
-    ground = MakeGroundPoint(point.x, point.z);
-    return ground;
-}
-
-// The squared length of a vector's ground part (x and z).
-static inline float GroundLengthSquared(const COORD3& v)
-{
-    return v.x * v.x + v.z * v.z;
 }
 
 // The goal of a standing player's action, or 0 when the player is doing something else.
@@ -604,7 +580,7 @@ bool cFielderAIPrivate::PassesRunnerLivePlayCheck()
 // there and the fielder is within five feet of it.
 bool cFielderAIPrivate::IsRunnerPlayAtBase(cPlayer* fielder, int base)
 {
-    if (fn_801BCA0C(mScene->mUnk700->mUmpireAI, fielder) == base)
+    if (mScene->mUnk700->mUmpireAI->GetTouchedBase(fielder) == base)
         return true;
     bool hasRunner = false;
     for (ePlayerSlot slot = kSlotBatter; slot <= kSlotRunnerThird; ++slot) {

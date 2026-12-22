@@ -242,6 +242,17 @@ add_relocations:
 - source: .text:0x800EBA80
   type: ha
   target: _10cFEManager.sManager
+# The start-up function of ai_all keeps the high half of kZeroPoint3's address in the count register
+# for a while, and dtk loses it there.
+- source: .text:0x801C1324
+  type: ha
+  target: lbl_8068BE34
+- source: .text:0x801C134C
+  type: l
+  target: lbl_8068BE34
+- source: .text:0x801C13A0
+  type: l
+  target: lbl_8068BE34
 # The rundown in UpdateTask26 works out how far from the base to throw in two branches that share
 # their end: this one loads the high half of 144.0's address and jumps to the code that reads it.
 - source: .text:0x80221638

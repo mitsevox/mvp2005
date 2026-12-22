@@ -2142,10 +2142,10 @@ void cBatterAI::MissBall() {
     cBallActor* ball;
     if (target.y < 0.5f) {
         ball = mScene->mBall;
-        mSwing.mSwingTarget.y = target.y + 3.0f / (ball->mZoneHalfHeight * fn_801C17EC(ball));
+        mSwing.mSwingTarget.y = target.y + 3.0f / (ball->mZoneHalfHeight * ball->GetBatterScale());
     } else {
         ball = mScene->mBall;
-        mSwing.mSwingTarget.y = target.y - 3.0f / (ball->mZoneHalfHeight * fn_801C17EC(ball));
+        mSwing.mSwingTarget.y = target.y - 3.0f / (ball->mZoneHalfHeight * ball->GetBatterScale());
     }
     if (mSwing.mContactTime <= 0.0f)
         return;
@@ -2176,10 +2176,10 @@ void cBatterAI::MissBall() {
             COORD3 offset = Subtract(nearest, mSwing.mPlaneCrossing);
             if (offset.y > 0.0f) {
                 ball = mScene->mBall;
-                mSwing.mSwingTarget.y += further / (ball->mZoneHalfHeight * fn_801C17EC(ball));
+                mSwing.mSwingTarget.y += further / (ball->mZoneHalfHeight * ball->GetBatterScale());
             } else {
                 ball = mScene->mBall;
-                mSwing.mSwingTarget.y -= further / (ball->mZoneHalfHeight * fn_801C17EC(ball));
+                mSwing.mSwingTarget.y -= further / (ball->mZoneHalfHeight * ball->GetBatterScale());
             }
         }
     }
@@ -2223,7 +2223,7 @@ void cBatterAI::PlaceContact(float quality) {
             }
             float up = offset.y;
             cBallActor* ball = mScene->mBall;
-            target.y += up / (ball->mZoneHalfHeight * fn_801C17EC(ball));
+            target.y += up / (ball->mZoneHalfHeight * ball->GetBatterScale());
             COORD3 flat = offset;
             flat.y = 0.0f;
             float side = Length(flat);

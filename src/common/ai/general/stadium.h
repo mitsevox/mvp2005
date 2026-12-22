@@ -104,8 +104,20 @@ public:
     }
 
     cStadium(cTPScene* scene);
+    virtual ~cStadium() {}
     void ResetStadium();
+
+    // A ballpark is animated, but the replays do not record it: it has no pose and no tracks.
     virtual void ClientSlot5();
+    virtual int SavePose(unsigned int** stream) { return 0; }
+    virtual void SetTrack(int track, const unsigned int* from, const unsigned int* to,
+                          float weight) {}
+    virtual void ApplyTrack(int track) {}
+    virtual void ClearTrack(int track) {}
+    virtual void Update();
+    // Its pose is its own placement.
+    virtual cSceneObject* GetPose();
+    virtual const cSceneObject* GetPose() const;
 
     EAGL::Colour GetIrradianceColour();
     void SetDefaultIrradianceColour(int stadium);
@@ -189,8 +201,11 @@ public:
     cStadiumScoreboard(cTPScene* scene);
     virtual ~cStadiumScoreboard();
     virtual void ClientSlot5();
-    virtual void Update();
+    virtual void Update() {}
     void Reset();
+    // Shows the home run celebration, and stops showing it.
+    void StartCelebration();
+    void StopCelebration();
     void SelectGameVariant(int setting);
     void RefreshInningDisplay();
 

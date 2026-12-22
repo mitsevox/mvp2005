@@ -258,6 +258,11 @@ static inline COORD3 HeadingDirection(float heading) {
     return v;
 }
 
+inline void cMovementRequest::StoreHeading(float heading) {
+    mDirection = HeadingDirection(heading);
+    mHasDirection = 1;
+}
+
 // The angle from b to a, in radians, brought into -pi to pi.
 static inline float AngleBetween(float a, float b) {
     float d = a - b;

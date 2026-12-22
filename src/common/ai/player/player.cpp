@@ -1023,7 +1023,6 @@ void cPlayer::UpdateRepeatedCatch(cPlayer* player)
 extern "C" {
 COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
-void fn_801BA4A8(cUmpireAI* umpire, const void* event);
 }
 
 // Works out how high the ground is where the player starts.
@@ -3626,10 +3625,6 @@ float gCatchTipUp = 0.1f;
 float gCatchTipSpeedKept = 0.11f;
 float gCatchTipSpeed = 9.6f;
 
-extern "C" {
-int fn_801BCD3C(cUmpireAI* umpire, cBallActor* ball, cPlayer* player, int* base);
-}
-
 // The number an event has for a way of catching the ball.
 static inline int GetCatchEventKind(int kind)
 {
@@ -3880,7 +3875,7 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
             mScene->mUnk700->mFielderAI->UpdateRunnerWatchNearBase(this, ball);
         LookAt((cSceneObject*)0, 1.0f / 12.0f, 0, 0);
         int outBase = -1;
-        int isOut = fn_801BCD3C(mScene->mUnk700->mUmpireAI, ball, this, &outBase);
+        int isOut = mScene->mUnk700->mUmpireAI->OnBallCaught(ball, this, &outBase);
         ball->Catch(this, fraction);
         SetFloat74(mScene->GetFrameTime());
         mRecord734.SetInUse(kValue15, 1);
@@ -3954,9 +3949,9 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         float up = gCatchTipUp - mScene->RandomFloat(gCatchTipUpRandom, __FILE__, __LINE__);
         direction.y += up;
         direction = Normalize(direction);
-        mScene->mUnk700->OnBallPlayEvent(0, ball, this, 15);
+        mScene->mUnk700->OnBallPlayEvent(BALL_CONTACT_PLAYER, ball, this, 15);
         DeflectBall(direction, gCatchTipSpeed, gCatchTipSpeedKept, hand);
-        mScene->mUnk700->OnBallDeflected(0, ball, this);
+        mScene->mUnk700->OnBallDeflected(BALL_CONTACT_PLAYER, ball, this);
         if (ball->mAction == BALL_THROWN)
             ball->BreakLoose();
         cDroppedBallEvent event;
@@ -3976,10 +3971,10 @@ bool cPlayer::AttemptCatch(const COORD3* hand, int kind, int difficulty, int isJ
         }
         mRepeatedCatch.mFramesLeft = 0.0f;
         LookAt((cSceneObject*)0, 1.0f / 12.0f, 0, 0);
-        mScene->mUnk700->OnBallPlayEvent(2, ball, this, 15);
+        mScene->mUnk700->OnBallPlayEvent(BALL_CONTACT_GLOVE, ball, this, 15);
         ball->Catch(this, fraction);
         SetFloat74(mScene->GetFrameTime());
-        mScene->mUnk700->OnBallDeflected(2, ball, this);
+        mScene->mUnk700->OnBallDeflected(BALL_CONTACT_GLOVE, ball, this);
         if (ball->mAction == BALL_THROWN)
             ball->BreakLoose();
         cDroppedBallEvent event;
@@ -4120,7 +4115,7 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
             RaiseEvent(&mScene->mSceneEventNode, slide.mCode, &slide, 0, 0);
         }
         mScene->mUnk700->mRunnerAI->Unk802591CC(&event);
-        fn_801BA4A8(mScene->mUnk700->mUmpireAI, &event);
+        mScene->mUnk700->mUmpireAI->OnThrow(&event);
     }
     mThrowKind = kThrowNone;
     return 1;
@@ -4371,12 +4366,6 @@ float cPlayer::GetRunTime(const COORD3& point, int mode, int allowance)
 }
 
 extern unsigned int lbl_806242B0;
-
-// The square of a direction's length along the ground.
-static inline float GroundLengthSquared(const COORD3& direction)
-{
-    return direction.x * direction.x + direction.z * direction.z;
-}
 
 extern bool gDisableNewUserControlLocomotion;
 

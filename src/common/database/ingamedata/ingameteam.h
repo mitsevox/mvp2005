@@ -684,6 +684,11 @@ public:
     int IsMiddleReliever(int playerID);
     int IsSetupMan(int playerID);
     int IsCloser(int playerID);
+    // How the manager stands with the umpires.
+    void SetUmpirePatience(float patience) { mUmpirePatience = patience; }
+    void SetManagerEjected(int ejected) { mManagerEjected = ejected; }
+    void SetArguedPitch(int argued) { mArguedPitch = argued; }
+    void SetArguedInning(int argued) { mArguedInning = argued; }
     int HasBenchAndBullpen();
     int HasBenchPlayer();
     int HasReliever();
@@ -803,11 +808,13 @@ public:
     DatabaseLookupMainRowIndex mTeamInfo;                 // 0x08C the club's own row
     DatabaseLookupByteRowIndex mTeamRecord;               // 0x0B4 the club's wins and losses
     DatabaseWideRowIndex mManager;                        // 0x0DC the manager's row
-    float mUnk104;                                        // 0x104 unknown use: 1.0 for a new game
-    int mUnk108;                                          // 0x108 requests the bench placement flag
-    int mUnk10C;                                          // 0x10C cleared by the umpire at the
-                                                          //       start of the pitch sequence
-    int mUnk110;                                          // 0x110 keeps a manager without a controller from arguing
+    float mUmpirePatience;                                // 0x104 how much more arguing the umpire takes
+                                                          //       from the manager, 1 for a new game
+    int mManagerEjected;                                  // 0x108
+    int mArguedPitch;                                     // 0x10C the manager has argued since the last
+                                                          //       pitch
+    int mArguedInning;                                    // 0x110 and in this half inning, after which
+                                                          //       one without a controller does not
     int mMoodBoost;                                       // 0x114 how far an argument of the manager moves
                                                           //       the team's ratings
     cTeamAttributeModifier mAttributeModifier;            // 0x118 changes to ratings in this game

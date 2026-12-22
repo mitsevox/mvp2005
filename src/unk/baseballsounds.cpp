@@ -31,13 +31,6 @@
 #include "unk/speechparms.h"
 #include "unk/speechstate.h"
 
-extern "C" {
-// Where the two foul poles of a ballpark stand.
-
-// How high the ball is above the ground for a target of 1.
-float fn_801C17EC(cBallActor* ball);
-}
-
 extern int lbl_806204E4;
 
 // A spot on the mound, on the ground, in inches: 13 inches behind the one where the pitcher stands.
@@ -383,8 +376,8 @@ void BaseballSounds::OnPitchReleased()
     mState.mPitches[mState.mLastPitch].mAimedOutside = 0;
     COORD2 target = mScenes[0]->mUnk700->mPitcherAI->GetPitchTarget();
     target.x = Abs(target.x * ball->mZoneHalfWidth) - ball->mZoneHalfWidth;
-    target.y = Abs(target.y * (ball->mZoneHalfHeight * fn_801C17EC(ball))) -
-               ball->mZoneHalfHeight * fn_801C17EC(ball);
+    target.y = Abs(target.y * (ball->mZoneHalfHeight * ball->GetBatterScale())) -
+               ball->mZoneHalfHeight * ball->GetBatterScale();
     if (target.x >= 9.0f || target.y >= 9.0f) {
         mState.mPitches[mState.mLastPitch].mAimedOutside = 1;
     }
@@ -1260,8 +1253,8 @@ void BaseballSounds::OnRunnerOut()
         mState.mPlayOuts[out].mRunner = mScenes[0]->GetRosterPlayer(mState.mBattingSide, event->mRunnerIndex);
     }
     mState.mPlayOuts[out].mFielder = 0;
-    if (event->mThrowerIndex != NO_ROSTER_INDEX) {
-        mState.mPlayOuts[out].mFielder = mScenes[0]->GetRosterPlayer(mState.mBattingSide == 0, event->mThrowerIndex);
+    if (event->mFielderIndex != NO_ROSTER_INDEX) {
+        mState.mPlayOuts[out].mFielder = mScenes[0]->GetRosterPlayer(mState.mBattingSide == 0, event->mFielderIndex);
     }
     mState.mPlayOuts[out].mBase = event->mBase;
     float distance = 1000.0f;
@@ -1275,7 +1268,7 @@ void BaseballSounds::OnRunnerOut()
     }
     mState.mPlayOuts[out].mClose = 0;
     mState.mPlayOuts[out].mEasy = 0;
-    if (mState.mPlayOuts[out].mKind >= OUT_AT_BASE && mState.mPlayOuts[out].mKind <= OUT_TAGGED) {
+    if (mState.mPlayOuts[out].mKind >= OUT_TAGGED && mState.mPlayOuts[out].mKind <= OUT_AT_BASE) {
         if (distance <= mTuning->GetClosePlayOutDist()) {
             int justCaught = 0;
             if (mCatch.GetPlayer() == mState.mPlayOuts[out].mFielder && mCatch.GetNearestBase() == mState.mPlayOuts[out].mBase) {
@@ -1286,7 +1279,7 @@ void BaseballSounds::OnRunnerOut()
                 for (i = mState.mRunnerCount - 1; i >= 0; --i) {
                     if (mState.mRunners[i].mPlayer == mState.mPlayOuts[out].mRunner) {
                         if (mState.mRunners[i].mBase < mState.mPlayOuts[out].mBase
-                            || mState.mPlayOuts[out].mKind != OUT_AT_BASE) {
+                            || mState.mPlayOuts[out].mKind != OUT_TAGGED) {
                             mState.mPlayOuts[out].mClose = 1;
                         }
                         break;
@@ -1303,7 +1296,7 @@ void BaseballSounds::OnRunnerOut()
     }
     int putOut = 0;
     switch (mState.mPlayOuts[out].mKind) {
-    case OUT_AT_BASE:
+    case OUT_TAGGED:
         putOut = 1;
         if (mCrowd) {
             mCrowd->PlayForceOut(mState.mBattingSide, mState.mOuts, mState.mPlayOuts[out].mClose, GetGameState(),
@@ -1324,7 +1317,7 @@ void BaseballSounds::OnRunnerOut()
             Say(SITUATION_FORCE_OUT, mScenes[0]->GetLastFrameTime());
         }
         break;
-    case OUT_TAGGED:
+    case OUT_AT_BASE:
         putOut = 1;
         if (mCrowd) {
             mCrowd->PlayForceOut(mState.mBattingSide, mState.mOuts, mState.mPlayOuts[out].mClose, GetGameState(),
@@ -1995,7 +1988,7 @@ void BaseballSounds::OnBall()
         CountUp(&mState.mUnk2C0[side], 15);
     }
     cBallEvent* event = GAME_EVENT(cBallEvent, mPayload, BALLEVENT_BALL);
-    mIntentional = (int)event->mPlayer;
+    mIntentional = event->mPitchout;
     if (mIntentional == 1 && !mUnk714) {
         Say(SITUATION_PITCHOUT, mScenes[0]->GetLastFrameTime());
         mUnk714 = 1;
@@ -2805,7 +2798,7 @@ void BaseballSounds::OnOverWall()
         mDetails.mUnk00 = event->mUnk0C;
         Say(SITUATION_GROUND_RULE_DOUBLE, mScenes[0]->GetLastFrameTime());
         break;
-    case cOverWallEvent::RULING_UNK_3:
+    case cOverWallEvent::RULING_THROWN_AWAY:
         break;
     case cOverWallEvent::RULING_FOUL:
         Say(SITUATION_LANDED_FOUL, mScenes[0]->GetLastFrameTime());
