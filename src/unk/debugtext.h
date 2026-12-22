@@ -16,8 +16,8 @@ public:
     // Draws every line.
     virtual void Update();
 
-    // Puts a line on the screen for some seconds, or for one frame if that is less.
-    void Add(const char* text, float seconds, float x, float y, int unk);
+    // Puts a line on the screen for some seconds, or for one frame if that is less, white or tan.
+    void Add(float seconds, float x, float y, const char* text, int white);
     void Clear();
 
 private:
@@ -26,7 +26,7 @@ private:
         float mX; // 0x34 position as fractions of the screen
         float mY;
         int mFrames; // 0x3C how much longer it is shown
-        int mUnk40;
+        int mWhite; // 0x40
     };
 
     Line mLines[64];
@@ -53,8 +53,12 @@ extern int lbl_8068B4BC;
 cDebugText* GetDebugText();
 cDebugLines* GetDebugLines();
 
-// Formats a line and shows it for one frame, or draws it at once.
+// Whether the numbers of each swing are shown.
+extern int lbl_80620334;
+
+// Format a line and show it for one frame, show it for some seconds, or draw it at once.
 void PrintDebugText(float x, float y, const char* format, ...);
+void ShowDebugText(float seconds, float x, float y, const char* format, ...);
 void DrawDebugText(float x, float y, const char* format, ...);
 
 #endif

@@ -11,6 +11,7 @@
 #include "common/animation/chooser.h"
 #include "common/frontend/fesettings.h"
 #include "gamelib/gamelib.h"
+#include "unk/debugtext.h"
 
 // The hook after entering pitching state 2 is empty in retail.
 void cPlayerPitcher::Unk802526D4()
@@ -1023,7 +1024,7 @@ void cPlayerPart58C::SetSafe(bool safe)
         if (mSafeTime == 0.0f && mLateSafeTime == 0.0f) {
             mSafeTime = mPlayer->mScene->GetFrameTime();
             if (mLateTagTime != 0.0f)
-                Unk80303CA0("Blown Tag Call", 4.0f, 0.1f, 0.8f);
+                ShowDebugText(4.0f, 0.1f, 0.8f, "Blown Tag Call");
             if (mLateOutTime != 0.0f)
                 mPlayer->mScene->mUnk700->mUmpireAI->ResolveBaseOut(mLateOutBase, mLateOutFielder);
         }
