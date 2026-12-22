@@ -37,7 +37,7 @@ public:
     void Snap() { mSnap = 1; }
 
     int mDebugCameraOn; // Someone flies the camera by hand.
-    int mAssignmentsCameraOn; // The camera shows what every fielder has been told to do.
+    int mAssignmentsCameraOn; // The menu's line AssignmentsCamera is on.
 
 private:
     int mCameraOverridden;

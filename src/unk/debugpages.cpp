@@ -385,10 +385,10 @@ void SaveDebugCameraRight()
 void HideForDebugCamera()
 {
     gDrawDebugText = false;
-    lbl_8061FE94 = 1;
+    lbl_8061FE94 = true;
     gDrawPiPWindows = false;
     gDrawNet = false;
-    lbl_8061FE90 = 1;
+    lbl_8061FE90 = true;
     gAnimateTextures = false;
     gPBCursorsVisible = false;
     gDrawRain = false;
@@ -436,7 +436,7 @@ void LoadDebugCameraRight()
     }
 }
 
-// Goes to the camera that shows what every fielder has been told to do, or back from it.
+// Goes to the camera of the menu's line AssignmentsCamera, or back from it.
 void ToggleAssignmentsCamera()
 {
     lbl_8061EDC0 = 0;
@@ -610,11 +610,12 @@ void cBatterInterfacePage::Enter()
     cMenuPages::Enter();
 }
 
-// Takes a button. Choosing a line does nothing but look at its name.
+// Takes a button. Choosing a line only measures its name, and nothing uses the length.
 void cBatterInterfacePage::HandleButton(int button)
 {
-    if (button == MENU_SELECT && mCurrent >= 0 && mCurrent < MAX_LINES)
-        strlen(mLines[mCurrent].mName);
+    if (button == MENU_SELECT && mCurrent >= 0 && mCurrent < MAX_LINES) {
+        int length = strlen(mLines[mCurrent].mName);
+    }
     cMenuPages::HandleButton(button);
 }
 
@@ -647,11 +648,12 @@ void cBatterInterfacePage2::Enter()
     cMenuPages::Enter();
 }
 
-// Takes a button. Choosing a line does nothing but look at its name.
+// Takes a button. Choosing a line only measures its name, and nothing uses the length.
 void cBatterInterfacePage2::HandleButton(int button)
 {
-    if (button == MENU_SELECT && mCurrent >= 0 && mCurrent < MAX_LINES)
-        strlen(mLines[mCurrent].mName);
+    if (button == MENU_SELECT && mCurrent >= 0 && mCurrent < MAX_LINES) {
+        int length = strlen(mLines[mCurrent].mName);
+    }
     cMenuPages::HandleButton(button);
 }
 
@@ -673,7 +675,7 @@ void cBatterInterfacesPage::Leave()
 }
 
 // Sets the game up for trying what a fielder does with the action stick: every ball is hit to the
-// same place, and nobody else ends the play.
+// same place, the fielders miss it, and the timer does not end the play.
 void SetActionStickOptions(bool on)
 {
     gDisableEndPlayTimer = on;
@@ -759,7 +761,7 @@ void cFielderDebugPage::HandleButton(int button)
     gGoalDebugOptionTwo = mGoalDebugOptionTwo.GetValue();
 }
 
-// Opens the page with the game's values.
+// Opens the page with the game's values. The line for the runners has none.
 void cFielderDebugPage::Enter()
 {
     mEnablePerPlayerDebugText.SetValue(gEnablePerPlayerDebugText);
@@ -851,7 +853,8 @@ void cDebugAudioPage::HandleButton(int button)
     gReduceStreamBufferSize = mReduceStreamBufferSize.GetValue();
 }
 
-// Opens the page with the game's values.
+// Opens the page with the game's values, but for the size of the crowd: that line keeps what it
+// had.
 void cDebugAudioPage::Enter()
 {
     mShowTimerTicks.SetValue(gShowTimerTicks);
@@ -903,13 +906,13 @@ cGoalTuningPage::cGoalTuningPage(cMenuPages* parent)
     mCurrent = 0;
 }
 
-// Takes a button and hands the values on to the game.
+// The lines work on the game themselves.
 void cGoalTuningPage::HandleButton(int button)
 {
     cMenuPages::HandleButton(button);
 }
 
-// Opens the page with the game's values.
+// Goes back to the first line.
 void cGoalTuningPage::Enter()
 {
     cMenuPages::Enter();
@@ -964,7 +967,7 @@ void cLeagueTuningPage::Leave()
     scene->RefreshRosterPlayers();
 }
 
-// Takes a button and hands the values on to the game.
+// Takes a button. The game gets the values when the page is left.
 void cLeagueTuningPage::HandleButton(int button)
 {
     cMenuPages::HandleButton(button);
@@ -1437,11 +1440,11 @@ cPitchingPage::cPitchingPage(cMenuPages* parent)
 // used.
 void cPitchingPage::HandleButton(int button)
 {
-    COORD3 old = (COORD3){gPitchSpeed, gPitchTarget.x, gPitchTarget.y};
+    COORD3 old = {gPitchSpeed, gPitchTarget.x, gPitchTarget.y};
     cMenuPages::HandleButton(button);
     gPitchSpeed = mPitchSpeed.GetValue();
     gPitchTarget = mPitchTarget.GetValue();
-    COORD3 now = (COORD3){gPitchSpeed, gPitchTarget.x, gPitchTarget.y};
+    COORD3 now = {gPitchSpeed, gPitchTarget.x, gPitchTarget.y};
     if (Abs(Length(old) - Length(now)) > 0.001f)
         mSpecifyAbsoluteTargetAndSpeed.SetValue(true);
     gPitchType = mPitchType.GetValue();
@@ -1465,7 +1468,8 @@ void cPitchingPage::HandleButton(int button)
         gHittableRegions[i] = mRegions[i]->GetValue();
 }
 
-// Opens the page with the game's values.
+// Shows the game's values for the forced pitch and the reports. The lines for the pitcher's ratings
+// and the hittable regions keep what they had.
 void cPitchingPage::Enter()
 {
     mPitchType.SetValue(gPitchType);
@@ -1490,8 +1494,8 @@ void PerformTeleport()
 {
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     cPlayer* player = scene->GetPlayer(gTeleportPlayer);
-    PlacePlayer(player,
-                (COORD3){gTeleportLocation.x, player->GetPosition().y, gTeleportLocation.y}, 0);
+    COORD3 place = {gTeleportLocation.x, player->GetPosition().y, gTeleportLocation.y};
+    PlacePlayer(player, place, 0);
 }
 
 // Takes the place where the chosen player is.
@@ -1499,9 +1503,7 @@ void GetPlayerCurrentLocation()
 {
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     cPlayer* player = scene->GetPlayer(gTeleportPlayer);
-    COORD2 location = {0, 0};
-    location.x = player->GetPosition().x;
-    location.y = player->GetPosition().z;
+    COORD2 location = {player->GetPosition().x, player->GetPosition().z};
     gTeleportLocation = location;
 }
 
@@ -1551,7 +1553,7 @@ cCatchPerformancePage::cCatchPerformancePage(cMenuPages* parent)
     AddItem(&mEverybodyCanAlwaysDive);
 }
 
-// Opens the page with the game's values.
+// Goes back to the first line.
 void cCatchPerformancePage::Enter()
 {
     cMenuPages::Enter();
@@ -1632,7 +1634,7 @@ cFieldingPage::cFieldingPage(cMenuPages* parent)
     AddItem(&mResetCatchStats);
 }
 
-// Opens the page with the game's values.
+// Shows the fielding mode of the game and the throwing errors that are forced.
 void cFieldingPage::Enter()
 {
     cMenuPages::Enter();
@@ -1654,7 +1656,7 @@ void cFieldingPage::Leave()
     gThrowErrorBias = mThrowErrorBias.GetValue();
 }
 
-// Takes a button and hands the values on to the game.
+// Takes a button. The game gets the fielding mode and the throwing errors when the page is left.
 void cFieldingPage::HandleButton(int button)
 {
     cMenuPages::HandleButton(button);
@@ -1691,7 +1693,7 @@ void cPitcherAttributePage::Leave()
     pitcher->mForm = mPitcherStuff.GetValue();
 }
 
-// Takes a button and hands the values on to the game.
+// Takes a button. The pitcher gets the energy and the form when the page is left.
 void cPitcherAttributePage::HandleButton(int button)
 {
     cMenuPages::HandleButton(button);
@@ -1803,8 +1805,8 @@ void DumpJerseyInfo()
     }
 }
 
-// Looks up each head's skin tone and age from the players and staff who have it, for the menu's
-// choice of a head.
+// Looks up each head's skin tone, and whether it is the head of the 2004 game, from the players and
+// staff who have it, for the menu's choice of a head.
 void ReadHeadLooks()
 {
     for (int i = 0; i <= kHighestHead; i++) {
@@ -1828,18 +1830,21 @@ void ReadHeadLooks()
                 players.Step();
             }
         }
-        cPickListOf<int, 446> staff;
-        ListAllStaff(&staff);
-        staff.SetPosition(0);
-        for (unsigned int i = 0; i < staff.GetCount(); i++) {
-            int manager = staff.Get();
-            int head = lbl_8061930C->ReadTable0IntByKey(MANAGER_FACE, manager);
-            if (head <= kHighestHead) {
-                gHeadSkinTones[head] = lbl_8061930C->ReadTable0IntByKey(MANAGER_SKINTONE, manager);
-                gHeadFace2004Styles[head] =
-                    lbl_8061930C->ReadTable0IntByKey(MANAGER_FACE2004STYLE, manager);
+        {
+            cPickListOf<int, 446> staff;
+            ListAllStaff(&staff);
+            staff.SetPosition(0);
+            for (unsigned int i = 0; i < staff.GetCount(); i++) {
+                int manager = staff.Get();
+                int head = lbl_8061930C->ReadTable0IntByKey(MANAGER_FACE, manager);
+                if (head <= kHighestHead) {
+                    gHeadSkinTones[head] =
+                        lbl_8061930C->ReadTable0IntByKey(MANAGER_SKINTONE, manager);
+                    gHeadFace2004Styles[head] =
+                        lbl_8061930C->ReadTable0IntByKey(MANAGER_FACE2004STYLE, manager);
+                }
+                staff.Step();
             }
-            staff.Step();
         }
     }
 }
@@ -2182,7 +2187,8 @@ void cRenderPage::HandleButton(int button)
     cMenuPages::HandleButton(button);
 }
 
-// Opens the page with the game's values.
+// Shows six of the game's settings and turns the line for the flashes off. The other lines keep
+// what they had.
 void cRenderPage::Enter()
 {
     cMenuPages::Enter();
@@ -2210,13 +2216,13 @@ cAnimationDebugPage::cAnimationDebugPage(cMenuPages* parent)
     mCurrent = 0;
 }
 
-// Takes a button and hands the values on to the game.
+// The lines work on the game themselves.
 void cAnimationDebugPage::HandleButton(int button)
 {
     cMenuPages::HandleButton(button);
 }
 
-// Opens the page with the game's values.
+// Goes back to the first line.
 void cAnimationDebugPage::Enter()
 {
     cMenuPages::Enter();
@@ -2332,7 +2338,8 @@ cScenarioPage::cScenarioPage(cMenuPages* parent)
     mPlayers[3] = &mThirdBaseRunner;
 }
 
-// Clears the bases, the count and the score, and shows how the CPU has been told to run.
+// Clears the bases, the count and the score, and shows which play the CPU has been told to make on
+// offence.
 void cScenarioPage::ResetSituation()
 {
     cTPScene* scene = gFirstGameLoop->GetScene(0);
@@ -2603,7 +2610,7 @@ void cScriptMenuPage::HandleButton(int button)
     gScriptDemoLoopOn = mScriptDemoLoopOn.GetValue();
 }
 
-// Opens the page with the game's values.
+// Shows whether the demo loop of the scripts is on. The other lines keep what they had.
 void cScriptMenuPage::Enter()
 {
     cMenuPages::Enter();
@@ -2669,9 +2676,9 @@ void cStadiumRenderPage::HandleButton(int button)
     if (scene) {
         cStadium* stadium = scene->mStadium;
         if (stadium) {
-            unsigned char red = (unsigned char)mIrradianceAdjustmentRGB.GetValueX();
-            unsigned char green = (unsigned char)mIrradianceAdjustmentRGB.GetValueY();
-            unsigned char blue = (unsigned char)mIrradianceAdjustmentRGB.GetValueZ();
+            unsigned char red = mIrradianceAdjustmentRGB.GetValueX();
+            unsigned char green = mIrradianceAdjustmentRGB.GetValueY();
+            unsigned char blue = mIrradianceAdjustmentRGB.GetValueZ();
             stadium->SetIrradianceColour(EAGL::Colour((red << 24) | (green << 16) | (blue << 8)));
         }
     }
@@ -2689,7 +2696,8 @@ void cStadiumRenderPage::HandleButton(int button)
     cMenuPages::HandleButton(button);
 }
 
-// Opens the page with the game's values.
+// Shows the two settings for the ballpark's memory and the colour of its irradiance. The other
+// lines keep what they had.
 void cStadiumRenderPage::Enter()
 {
     mDisplayMemoryUsage.SetValue(gDisplayMemoryUsage);
@@ -2742,7 +2750,7 @@ cCreateVenuePage::cCreateVenuePage(cMenuPages* parent)
     }
 }
 
-// Opens the page with the game's values.
+// Shows the colours of the ballpark that is put together and its celebration level.
 void cCreateVenuePage::Enter()
 {
     ResourceTagStore* tags = lbl_8061EA68;

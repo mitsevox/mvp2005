@@ -1,9 +1,9 @@
 # cScenarioPage::ResetSituation (0x80339F60)
 
-Clears the bases, the count and the score, and shows on the page how the CPU has been told to
-run. 34 instructions against 35, 89.9% alike in trial.py, 97.0% in the report. The target
-loads `gForcedOffensiveStrategy` into r0 and copies it to r4 before the call of SetValue
-(0x80339FC0). Ours loads it straight into r4.
+Clears the bases, the count and the score, and shows on the page which play the CPU has been
+told to make on offence. 34 instructions against 35, 89.9% alike in trial.py, 97.0% in the
+report. The target loads `gForcedOffensiveStrategy` into r0 and copies it to r4 before the call
+of SetValue (0x80339FC0). Ours loads it straight into r4.
 
 Tried (trial.py):
 

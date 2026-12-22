@@ -250,7 +250,8 @@ void cSwingCalcsPage::HandleButton(int button)
     cMenuPages::HandleButton(button);
 }
 
-// Opens the page with the game's values, but for those of the later lines.
+// Shows what is displayed, the forced swing class, the target of the test swing and the timing
+// window with its sweet spot. The other lines keep what they had.
 void cSwingCalcsPage::Enter()
 {
     cMenuPages::Enter();
@@ -407,10 +408,6 @@ void WriteDebugSettings(char* text)
     char firstRunnerName[128];
     char secondRunnerName[128];
     char thirdRunnerName[128];
-    float windSpeed;
-    float windDirection;
-    float baseWindSpeed;
-    float baseWindDirection;
 
     cTPScene* scene = gFirstGameLoop->GetScene(0);
     if (!scene)
@@ -429,8 +426,8 @@ void WriteDebugSettings(char* text)
     cPlayer* third = players[kSlotRunnerThird];
     int homeEnergy = 100;
     int awayEnergy = 100;
-    cPlayer* homePitcher = scene->GetLineupPlayer(TEAM_HOME, 0);
-    cPlayer* awayPitcher = scene->GetLineupPlayer(TEAM_AWAY, 0);
+    cPlayer* homePitcher = scene->GetLineupPlayer(TEAM_HOME, POSITION_PITCHER);
+    cPlayer* awayPitcher = scene->GetLineupPlayer(TEAM_AWAY, POSITION_PITCHER);
     int homePitcherID = 0;
     int awayPitcherID = 0;
     int batterID = 0;
@@ -482,10 +479,10 @@ void WriteDebugSettings(char* text)
         thirdRunnerID = 0;
     }
 
-    windSpeed = 0.0f;
-    windDirection = 0.0f;
-    baseWindSpeed = 0.0f;
-    baseWindDirection = 0.0f;
+    float windSpeed = 0.0f;
+    float windDirection = 0.0f;
+    float baseWindSpeed = 0.0f;
+    float baseWindDirection = 0.0f;
     cStadium* stadium = scene->mStadium;
     if (stadium) {
         stadium->GetWind(windSpeed, windDirection);
@@ -676,20 +673,20 @@ void WriteDebugSettings(char* text)
             GetInfieldOverrideName(defense->GetInfieldOverride()));
     strcat(text, line);
     sprintf(line, "defstrat_if_defendbase_1b = %02d ;(%s)\n",
-            defense->GetFielderJob(2),
-            GetInfieldJobName(defense->GetFielderJob(2)));
+            defense->GetFielderJob(POSITION_FIRST_BASE),
+            GetInfieldJobName(defense->GetFielderJob(POSITION_FIRST_BASE)));
     strcat(text, line);
     sprintf(line, "defstrat_if_defendbase_2b = %02d ;(%s)\n",
-            defense->GetFielderJob(3),
-            GetInfieldJobName(defense->GetFielderJob(3)));
+            defense->GetFielderJob(POSITION_SECOND_BASE),
+            GetInfieldJobName(defense->GetFielderJob(POSITION_SECOND_BASE)));
     strcat(text, line);
     sprintf(line, "defstrat_if_defendbase_3b = %02d ;(%s)\n",
-            defense->GetFielderJob(4),
-            GetInfieldJobName(defense->GetFielderJob(4)));
+            defense->GetFielderJob(POSITION_THIRD_BASE),
+            GetInfieldJobName(defense->GetFielderJob(POSITION_THIRD_BASE)));
     strcat(text, line);
     sprintf(line, "defstrat_if_defendbase_ss = %02d ;(%s)\n",
-            defense->GetFielderJob(5),
-            GetInfieldJobName(defense->GetFielderJob(5)));
+            defense->GetFielderJob(POSITION_SHORTSTOP),
+            GetInfieldJobName(defense->GetFielderJob(POSITION_SHORTSTOP)));
     strcat(text, line);
     sprintf(line, "defstrat_of_strat         = %02d ;(%s)\n",
             defense->GetOutfieldAlignment(),

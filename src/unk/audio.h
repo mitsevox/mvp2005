@@ -357,8 +357,9 @@ public:
     void FadeOut(int channel, int milliseconds);
     int GetState(int channel);
     void Unk8005C250(int mode);
-    // How much of the disc's time a stream takes for itself, from 0 to 1.
-    void SetGreedy(int channel, float greedy);
+    // Sets how full a stream's buffer has to be before its reads are no longer urgent, as a part of
+    // the buffer from 0 to 1. Gives 1 when that worked.
+    int SetGreedy(int channel, float greedy);
 
     void Enable() { mEnabled = true; }
 

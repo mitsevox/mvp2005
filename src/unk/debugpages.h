@@ -586,7 +586,8 @@ private:
     cBatterInterfacePage2 mPage2;   // 0x83C
 };
 
-// Numbers for whoever tunes the fielders' goals. Nothing found so far says what each one is.
+// Numbers for whoever tunes the fielders' goals. The first three are the speeds, in miles an hour,
+// that a rolling ball is sorted by. Nothing found so far says what the last two are.
 class cGoalTuningPage : public cMenuPages {
 public:
     cGoalTuningPage(cMenuPages* parent);
