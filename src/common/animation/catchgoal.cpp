@@ -334,8 +334,8 @@ int cCatchGoal::Update(cPlayer* player)
                 return 1;
         }
         if (mAnimation != 8 && ball) {
-            player->SetFlagB3C3(1);
-            player->SetSceneBallTransition(0.2f, 1);
+            player->SetWatchingBall(1);
+            player->LookAtBall(0.2f, 1);
         }
         if (mRollingSpeedKind == 1)
             mFlag24 = 1;

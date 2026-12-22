@@ -27,6 +27,7 @@ public:
     float R;                        // 0x30
 
     cBallTunables();
+    float GetMinThrowSpeed() { return MinThrowSpeed; }
     virtual ~cBallTunables() {}
     virtual void Register();
     virtual const char* GetName() { return ClassName(); }
