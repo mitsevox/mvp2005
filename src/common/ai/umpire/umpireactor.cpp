@@ -80,7 +80,7 @@ void cUmpire::FillTextureKey(AssetTextureKey* key, int slot) {
     } else {
         key->mSkinTone = GetGenericFaceSkinTone(key->mSeries - GENERIC_FACE);
     }
-    key->mUnk48 = 0;
+    key->mLongSleeves = 0;
     key->mSocks = SOCKS_NORMAL;
     key->mBatGlove = 0;
     key->mGloveKind = 1;
