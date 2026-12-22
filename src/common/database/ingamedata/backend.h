@@ -124,7 +124,7 @@ public:
     int IsGameOver();
     int IsUnderWay() const;
     void ClearGameOver();
-    void Unk8006C038(int value);
+    float Unk8006C038(int value);
     // The game starts, or is about to: the option menus of the minigames call this too.
     void OnStartOfGame();
 
