@@ -224,6 +224,14 @@ Two build rules came with it (`GameObject` in `configure.py`):
   constants. `tools/leftover_data.py` copies those listed in `leftover_data.tsv` into a Matching
   unit's object ([fidelity.md](fidelity.md) rule 4). It also drops the padding our object needs
   before a double only because the pieces before it are missing.
+- **Strings of header inlines (2026-12-22).** Our own object has them too: ProDG writes the strings
+  of every inline a file's headers define, used or not, at the start of its `.rodata` in definition
+  order, and the arguments of a call to an empty inline stay as well. A run of unread strings there
+  means a missing inline in a header, so look for it before listing the bytes as leftovers.
+- **Common symbols (2026-12-22).** A static member or global defined without a value is a common
+  symbol. ngcld puts all commons after the other `.sbss` or `.bss` data, in link order (.sbss from
+  0x806EFA0C, .bss from 0x806EE938). Their split needs the `common` attribute, and every unit with
+  commons before a linked one needs its range split too, or dtk's leftover unit comes first.
 - **Compiler-made functions (2026-12-01, found in the pitcher object).** What GCC 2.95 writes on
   its own (an implicit constructor or destructor, an inline it emits out of line) goes in a weak
   `.gnu.linkonce.t.<mangled name>` section; ProDG 3.9.3 at `-Os` gives `_._5Inner` and `__5Inner`
