@@ -1522,6 +1522,11 @@ public:
     // Inputs queried by the batter AI when choosing its response.
     float Unk8024EF40(cScene*, int);
     float Unk8024F20C(int, cScene*, int, int);
+    // How often he swings at balls and takes strikes, out of 100, against one group of pitches from
+    // a left- or right-handed pitcher: less often the more the pitcher repeats himself.
+    int GetChaseRate(int hand, cScene* scene, int pitchGroup);
+    int GetTakeRate(int hand, cScene* scene, int pitchGroup);
+    float GetFloat9C() { return mFloat9C; }
     virtual ~cPlayerPartA0C() {}
 
     cPlayerRecordA0C mRecords[2];   // 0x00

@@ -6,6 +6,8 @@
 #ifndef REALMATH_H
 #define REALMATH_H
 
+#include <math.h>
+
 // Converts degrees to radians. EA's global float DegToRad(float deg) is in the libmatd.a DWARF
 // (InstanceCrowd.o .debug 0x24CE, with a double overload and RadToDeg beside it); the body is
 // ours, read from the single multiply by PI/180 that ViewPort::SetPerspective inlines.
@@ -85,6 +87,13 @@ inline COORD3 MakeCoords(float x, float y, float z) {
     c.x = x;
     c.y = y;
     c.z = z;
+    return c;
+}
+
+inline COORD2 MakeCoords(float x, float y) {
+    COORD2 c;
+    c.x = x;
+    c.y = y;
     return c;
 }
 
@@ -212,9 +221,18 @@ inline COORD3 Flatten(const COORD3& v) {
     return r;
 }
 
-// The length of a vector's ground part (x and z).
+// The length of a vector's ground part (x and z), and its square.
+inline float FlatLengthSquared(COORD3 v) {
+    return v.x * v.x + v.z * v.z;
+}
+
 inline float FlatLength(const COORD3& v) {
     return Sqrt(v.x * v.x + v.z * v.z);
+}
+
+// The heading of a direction along the ground, in radians.
+inline float GetHeading(const COORD3& direction) {
+    return atan2f(direction.x, direction.z);
 }
 
 // The unit vector along v, or zero when v is zero.
@@ -227,9 +245,7 @@ inline COORD3 Normalize(const COORD3& v) {
 
 inline COORD2 Normalize(const COORD2& v) {
     float length = Length(v);
-    if (length != 0.0f)
-        return Divide(v, length);
-    return gZeroCoord2;
+    return length != 0.0f ? Divide(v, length) : gZeroCoord2;
 }
 
 // The value, held between 0 and 1.

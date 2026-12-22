@@ -223,7 +223,10 @@ public:
 // The next batter is up.
 class cNewBatterEvent : public cGameEvent {
 public:
-    cNewBatterEvent() : cGameEvent(PLAYEREVENT_NEW_BATTER) {}
+    cNewBatterEvent(int batterIndex, int pitcherIndex) : cGameEvent(PLAYEREVENT_NEW_BATTER) {
+        mBatterIndex = batterIndex;
+        mPitcherIndex = pitcherIndex;
+    }
 
     int mPitcherIndex; // 0x8 roster indexes, or 0xFF
     int mBatterIndex;  // 0xC
@@ -592,7 +595,13 @@ enum HitResult {
 // The batter has reached base, or has not.
 class cHitResultEvent : public cGameEvent {
 public:
-    cHitResultEvent() : cGameEvent(PLAYEREVENT_HITRESULT) {}
+    cHitResultEvent(int result, int batterID, int pitcherID, COORD2 location)
+        : cGameEvent(PLAYEREVENT_HITRESULT) {
+        mBatterID = batterID;
+        mPitcherID = pitcherID;
+        mResult = result;
+        mLocation = location;
+    }
 
     int mResult;       // 0x08 a HitResult
     int mBatterID;     // 0x0C
@@ -609,6 +618,10 @@ enum SacrificeKind {
 class cSacrificeHitEvent : public cGameEvent {
 public:
     cSacrificeHitEvent() : cGameEvent(PLAYEREVENT_SACRIFICEHIT) {}
+    void Set(int kind, int batterID) {
+        mKind = kind;
+        mBatterID = batterID;
+    }
 
     int mKind;     // 0x8 a SacrificeKind
     int mBatterID; // 0xC

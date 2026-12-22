@@ -22,36 +22,44 @@ struct cBatterAngleSpeed {
     float mSpeed;
 };
 
-// A member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0), set up by Reset: nine entries,
-// each with two ints and a box given by two corners, looked up by a key from 2 to 10. In progress:
-// the name is ours; what the entries stand for is not yet read.
+// The batter's nine hot and cold zones, a member of cBatterAI at 0x8 (0xD8 bytes, up to mUnkE0).
+// They are a three by three grid over the strike zone, looked up by a key from 2 to 10. In progress:
+// the names are ours; what mUnk24 is for is not yet read.
 class cBatterAIUnk8 {
 public:
     // Nine entries each, looked up by a key from 2 to 10 (entry key - 2).
-    int mUnk0[9];       // 0x00 Reset sets each to -1
+    int mUnk0[9];       // 0x00 the batter's rating in each zone, or -1 after Reset
     int mUnk24[9];      // 0x24 Reset sets the values 0 to 8 in a fixed order
     COORD2 mUnk48[9];   // 0x48 one corner of each entry's box
     COORD2 mUnk90[9];   // 0x90 the opposite corner
 
+    cBatterAIUnk8() { Reset(); }
     void Reset();
     int Unk801D7998(COORD2 point);
     int Unk801D7A3C(int key);
     void Unk801D7A5C(int key, COORD2 a, COORD2 b);
     void Unk801D7A88(int key, COORD2* a, COORD2* b);
     void Unk801D7AB4(int key, int value);
-    void Unk801D7AC4(cScene* scene);
+    void SetUpZones(cScene* scene);
 
     void SetUnk24(int i, int value) {
         mUnk24[i] = value;
     }
 };
 
-// Two points cBatterAI holds three of at 0x29C, each built by fn_8035B3C4; Unk801CEA44 and
-// Unk801CEA90 return one of an entry's points. In progress: the name is ours; what they hold is
-// not yet read.
+// One of the three places in the box the batter can stand, cBatterAI's array at 0x29C; Unk801CEA44
+// and Unk801CEA90 return one of an entry's points. The names are ours.
 struct cBatterAIUnkPoints {
-    COORD3 mA;  // 0x00
-    COORD3 mB;  // 0x0C
+    COORD3 mA;  // 0x00 where SetUpBoxPoints works it out to be
+    COORD3 mB;  // 0x0C the same, moved by SetBoxPositions to suit the batter's animation
+
+    cBatterAIUnkPoints() {
+        Clear();
+    }
+    void Clear() {
+        mA = gZeroCoord3;
+        mB = gZeroCoord3;
+    }
 };
 
 // Two ints cBatterAI holds at 0x28C. mB takes the values 0 to 7, which Unk801D0294, Unk801D02E0,
@@ -61,6 +69,13 @@ struct cBatterAIUnkPair {
     int mA;     // 0x0
     int mB;     // 0x4
 
+    cBatterAIUnkPair() {
+        Clear();
+    }
+    void Clear() {
+        mA = 0;
+        mB = 0;
+    }
     void Set(int a, int b) {
         mA = a;
         mB = b;
@@ -81,15 +96,15 @@ struct cBatterAIUnkPair {
 };
 
 // A member of cBatterAI at 0xE0 (0x3C bytes): its constructor stores the scene, and Unk801D7FD8
-// sets its words to 6, 0 and -1. In progress: the name is ours; what its words mean is not yet
-// read.
+// sets its words to 6, 0 and -1. It works out what the at bat came to. In progress: the names are
+// ours; what the words still named by offset mean is not yet read.
 class cBatterAIUnkE0 {
 public:
     cScene* mScene;     // 0x00
     int mUnk4;          // 0x04 Unk801D7FD8 sets 6; Unk801D801C sets its argument
-    int mUnk8;          // 0x08
-    int mUnkC;          // 0x0C
-    int mUnk10;         // 0x10
+    int mSacrificeBunt; // 0x08 1 for a bunt with a runner on and fewer than two out
+    int mSacrificeFly;  // 0x0C 1 for a deep fly ball caught with a runner on third
+    int mCaught;        // 0x10 1 for any other ball caught in the air
     int mUnk14;         // 0x14
     int mUnk18;         // 0x18
     int mUnk1C;         // 0x1C
@@ -117,6 +132,8 @@ public:
     bool IsRunnerAdvancingBase(cPlayer* runner);
     int IsAnyRunnerAdvancing();
     int HasNoTargetBase();
+    void SendAtBatResult();
+    int GetAtBatResult();
 };
 
 // The corelib plane helpers.
@@ -389,7 +406,7 @@ public:
     void OnEvent8017B4F8();
     void OnEvent8017B5F4(int flag);
     void OnEvent8017B658(int value);
-    void OnBatterRunDecision(int running, int value);
+    void OnWalk(int hitByPitch, int intentional);
     void SetUpCurrentBatter();
     void OnPitchReleased(const COORD3& position);
     void OnPitchBounce();
@@ -427,13 +444,17 @@ public:
     float DrawBatShare(float quality);
     float GetBatRadius(float share);
     void AbortBunt();
-    void Unk801C2284();
+    void SetUpBoxPoints();
+    void OnNewBatter();
+    void CheckForSacrificeFly(int force);
+    void OnEndOfPlay();
+    COORD3 GetBoxPosition();
     void Unk801C3330();
     float GetStoredSwingTime();
     void Unk801C33B0(COORD3* a, COORD3* b);
     COORD3 GetBatterFacing();
     COORD3 Unk801C34D0();
-    float Unk801C34F4();
+    float GetStanceOffset();
     float Unk801C36AC();
     int Unk801C3E28();
     float GetSwingReplayTime(int i);
@@ -522,7 +543,7 @@ public:
     int Unk801CEADC();
     void Unk801D0288();
     int HasNoBatterPad();
-    int IsSwingInputActive();
+    int WantsToChargeMound();
     int ReadSwingModeInput(int* mode, int* latePitch);
     void RotatePoint(COORD3& point, const COORD3& axis, float degrees);
     void UpdateUnk150();
@@ -537,11 +558,11 @@ public:
     bool HasNoAction17();
     bool IsOtherBatterKind();
     float SelectUnk6D2C(float value);
-    float Unk801C5D74();
-    float Unk801C72FC(float quality, float elevation, float direction);
-    float Unk801C66E8(float);
-    float Unk801C6A34(float);
-    float Unk801C6BB0(float);
+    float DrawHitDirection();
+    float DrawHitSpeed(float quality, float elevation, float direction);
+    float DrawWellHitAngle(float);
+    float DrawFairlyHitAngle(float);
+    float DrawBadlyHitAngle(float);
 
 private:
     bool CanSetUpBatter(cPlayer* batter);
