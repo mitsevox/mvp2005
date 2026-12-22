@@ -2,7 +2,7 @@
 // is theirs. EAGL's 4x4 transform: building matrices from scales, rotations, quaternions and
 // translations, combining them, and moving points and directions through them. MVP's copy starts
 // at BuildQuatTrans (0x803DE414), right after tevstage.o's static-init end; the UEFA map's copy
-// starts at Invert. In progress: Invert (0x803DE7D0) stays in asm.
+// starts at Invert.
 #include "eagl/transform.h"
 #include "realcore/realmem.h"
 #include <math.h>
@@ -123,6 +123,95 @@ void Transform::ExtractQuatTrans(COORD4* quaternion, COORD4* translation) const 
     translation->y = m.m44[3][1];
     translation->z = m.m44[3][2];
     translation->w = m.m44[3][3];
+}
+
+// Puts the inverse of source in result and returns source's determinant: each value of the inverse
+// is the determinant of the 3x3 left without one row and one column, divided by the whole. A
+// matrix whose determinant is within 0.00001 of 0 has no usable inverse, and result stays as it was.
+// The determinant itself is wrong for some matrices: its third part takes m44[2][3] * m44[3][1]
+// where the formula has m44[2][3] * m44[3][0]. Both are 0 when the last column is 0, 0, 0, 1.
+float Transform::Invert(const Transform& source, Transform& result) {
+    float determinant =
+        source.m.m44[0][0] * (source.m.m44[1][1] * (source.m.m44[2][2] * source.m.m44[3][3] - source.m.m44[2][3] * source.m.m44[3][2]) +
+                              source.m.m44[1][2] * (source.m.m44[2][3] * source.m.m44[3][1] - source.m.m44[2][1] * source.m.m44[3][3]) +
+                              source.m.m44[1][3] * (source.m.m44[2][1] * source.m.m44[3][2] - source.m.m44[2][2] * source.m.m44[3][1])) -
+        source.m.m44[0][1] * (source.m.m44[1][0] * (source.m.m44[2][2] * source.m.m44[3][3] - source.m.m44[2][3] * source.m.m44[3][2]) +
+                              source.m.m44[1][2] * (source.m.m44[2][3] * source.m.m44[3][0] - source.m.m44[2][0] * source.m.m44[3][3]) +
+                              source.m.m44[1][3] * (source.m.m44[2][0] * source.m.m44[3][2] - source.m.m44[2][2] * source.m.m44[3][0])) +
+        source.m.m44[0][2] * (source.m.m44[1][0] * (source.m.m44[2][1] * source.m.m44[3][3] - source.m.m44[2][3] * source.m.m44[3][1]) +
+                              source.m.m44[1][1] * (source.m.m44[2][3] * source.m.m44[3][1] - source.m.m44[2][0] * source.m.m44[3][3]) +
+                              source.m.m44[1][3] * (source.m.m44[2][0] * source.m.m44[3][1] - source.m.m44[2][1] * source.m.m44[3][0])) -
+        source.m.m44[0][3] * (source.m.m44[1][0] * (source.m.m44[2][1] * source.m.m44[3][2] - source.m.m44[2][2] * source.m.m44[3][1]) +
+                              source.m.m44[1][1] * (source.m.m44[2][2] * source.m.m44[3][0] - source.m.m44[2][0] * source.m.m44[3][2]) +
+                              source.m.m44[1][2] * (source.m.m44[2][0] * source.m.m44[3][1] - source.m.m44[2][1] * source.m.m44[3][0]));
+    if (determinant < 0.00001f && determinant > -0.00001f)
+        return determinant;
+    float m00 = source.m.m44[0][0];
+    float m10 = source.m.m44[1][0];
+    float m20 = source.m.m44[2][0];
+    float m30 = source.m.m44[3][0];
+    float m01 = source.m.m44[0][1];
+    float m11 = source.m.m44[1][1];
+    float m21 = source.m.m44[2][1];
+    float m31 = source.m.m44[3][1];
+    float m02 = source.m.m44[0][2];
+    float m12 = source.m.m44[1][2];
+    float m22 = source.m.m44[2][2];
+    float m32 = source.m.m44[3][2];
+    float m03 = source.m.m44[0][3];
+    float m13 = source.m.m44[1][3];
+    float m23 = source.m.m44[2][3];
+    float m33 = source.m.m44[3][3];
+    float scale = 1.0f / determinant;
+    result.m.m44[0][0] =
+        (m11 * (m22 * m33 - m32 * m23) + m21 * (m32 * m13 - m12 * m33) +
+         m31 * (m12 * m23 - m22 * m13)) * scale;
+    result.m.m44[0][1] =
+        -(m01 * (m22 * m33 - m32 * m23) + m21 * (m32 * m03 - m02 * m33) +
+         m31 * (m02 * m23 - m22 * m03)) * scale;
+    result.m.m44[0][2] =
+        (m01 * (m12 * m33 - m32 * m13) + m11 * (m32 * m03 - m02 * m33) +
+         m31 * (m02 * m13 - m12 * m03)) * scale;
+    result.m.m44[0][3] =
+        -(m01 * (m12 * m23 - m22 * m13) + m11 * (m22 * m03 - m02 * m23) +
+         m21 * (m02 * m13 - m12 * m03)) * scale;
+    result.m.m44[1][0] =
+        -(m10 * (m22 * m33 - m32 * m23) + m20 * (m32 * m13 - m12 * m33) +
+         m30 * (m12 * m23 - m22 * m13)) * scale;
+    result.m.m44[1][1] =
+        (m00 * (m22 * m33 - m32 * m23) + m20 * (m32 * m03 - m02 * m33) +
+         m30 * (m02 * m23 - m22 * m03)) * scale;
+    result.m.m44[1][2] =
+        -(m00 * (m12 * m33 - m32 * m13) + m10 * (m32 * m03 - m02 * m33) +
+         m30 * (m02 * m13 - m12 * m03)) * scale;
+    result.m.m44[1][3] =
+        (m00 * (m12 * m23 - m22 * m13) + m10 * (m22 * m03 - m02 * m23) +
+         m20 * (m02 * m13 - m12 * m03)) * scale;
+    result.m.m44[2][0] =
+        (m10 * (m21 * m33 - m31 * m23) + m20 * (m31 * m13 - m11 * m33) +
+         m30 * (m11 * m23 - m21 * m13)) * scale;
+    result.m.m44[2][1] =
+        -(m00 * (m21 * m33 - m31 * m23) + m20 * (m31 * m03 - m01 * m33) +
+         m30 * (m01 * m23 - m21 * m03)) * scale;
+    result.m.m44[2][2] =
+        (m00 * (m11 * m33 - m31 * m13) + m10 * (m31 * m03 - m01 * m33) +
+         m30 * (m01 * m13 - m11 * m03)) * scale;
+    result.m.m44[2][3] =
+        -(m00 * (m11 * m23 - m21 * m13) + m10 * (m21 * m03 - m01 * m23) +
+         m20 * (m01 * m13 - m11 * m03)) * scale;
+    result.m.m44[3][0] =
+        -(m10 * (m21 * m32 - m31 * m22) + m20 * (m31 * m12 - m11 * m32) +
+         m30 * (m11 * m22 - m21 * m12)) * scale;
+    result.m.m44[3][1] =
+        (m00 * (m21 * m32 - m31 * m22) + m20 * (m31 * m02 - m01 * m32) +
+         m30 * (m01 * m22 - m21 * m02)) * scale;
+    result.m.m44[3][2] =
+        -(m00 * (m11 * m32 - m31 * m12) + m10 * (m31 * m02 - m01 * m32) +
+         m30 * (m01 * m12 - m11 * m02)) * scale;
+    result.m.m44[3][3] =
+        (m00 * (m11 * m22 - m21 * m12) + m10 * (m21 * m02 - m01 * m22) +
+         m20 * (m01 * m12 - m11 * m02)) * scale;
+    return determinant;
 }
 
 // Moves a point (w taken as 1) through the matrix. point and result may be the same.

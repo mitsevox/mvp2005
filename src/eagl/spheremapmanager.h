@@ -2,7 +2,6 @@
 #define EAGL_SPHEREMAPMANAGER_H
 
 #include "eagl/base.h"
-#include "eagl/geoprim.h"
 #include "eagl/irradiance.h"
 #include "realcore/realmath.h"
 
@@ -18,17 +17,9 @@ class TextureRenderContext;
 class ViewPort;
 } // namespace EAGL
 
-namespace EAGLUtil {
+struct GeoPrim_IrradGouraudOnHemisphere;
 
-// A sphere mesh uses separate position and normal arrays.
-// In progress: only the arrays owned by SphereMapManager are identified here.
-struct SphereMapGeoPrim : EAGL::GeoPrim {
-    char mPad08[0x1C]; // Primitive input data before the vertex arrays.
-    COORD3* mCoordinates;
-    char mPad28[4]; // Input descriptor between position and normal pointers.
-    COORD4* mNormals;
-    char mPad30[8]; // Remaining primitive inputs.
-};
+namespace EAGLUtil {
 
 // Maintains a grid of viewport images inside a texture for sphere mapping.
 // In progress: the layout covers fields read or written by the recovered view and texture methods.
@@ -58,9 +49,8 @@ private:
     EAGL::TextureRenderContext* mTextureContext;
     EAGL::ViewPort** mViews;
     EAGL::TAR* mSphereMap;
-    SphereMapGeoPrim* mMesh;
-    int mMeshVertexCount;
-    char mPad18[0xC]; // Mesh setup state not read by the recovered methods.
+    GeoPrim_IrradGouraudOnHemisphere* mMesh;
+    int mMeshParameters[4]; // The mesh's Parameters input. The first two are the vertex count.
     EAGL::GeoPrimState* mMeshState;
     EAGL::DynamicModel* mDynamicModel;
     int mMeshSubdivision;

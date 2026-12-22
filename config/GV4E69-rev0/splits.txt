@@ -960,6 +960,9 @@ eagl/rendermethod.cpp:
 
 eagl/state.cpp:
 	.text       start:0x803DA4EC end:0x803DBFF4
+	.ctordtor   start:0x805A2CE4 end:0x805A2CE8 align:4
+	.rodata     start:0x8060BCB0 end:0x8060C418
+	.data       start:0x80627A78 end:0x80627AE8
 
 eagl/tar.cpp:
 	.text       start:0x803DBFF4 end:0x803DDCD4
@@ -1016,6 +1019,7 @@ eagl/pcode.cpp:
 
 eagl/irradiance.cpp:
 	.text       start:0x803E4164 end:0x803E4964
+	.rodata     start:0x8060CA40 end:0x8060CAC8
 
 eagl/singledraw.cpp:
 	.text       start:0x803E4964 end:0x803E6FB8
@@ -1066,8 +1070,9 @@ eagl/gcbuffer.cpp:
 	.text       start:0x803EAFE4 end:0x803EB000
 	.rodata     start:0x8060DB98 end:0x8060DBB0
 
-eagl/SkinGenerateMatrices.cpp:
+eagl/SkinGenerateMatrices.s:
 	.text       start:0x803EB000 end:0x803EB2AC
+	.data       start:0x8062C750 end:0x8062C76C
 
 realgraph/realfont/fontchar.cpp:
 	.text       start:0x803EB2AC end:0x803EB2EC

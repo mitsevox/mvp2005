@@ -1,6 +1,10 @@
 // The EAGLAnim pool and animation-directory routines in the existing retail text range.
 #include "eagl/eaglanim.h"
+#include "eagl/scratchbuffer.h"
+#include "eagl/skeleton.h"
 
+#include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 extern "C" {
@@ -15,8 +19,79 @@ extern EAGLAnim::FreeBlock* lbl_80626E80[256]; // Size-bucket free lists.
 
 namespace EAGLAnim {
 
+// Gives the player that lies right before a loaded map its dispatch table.
+template <class Player>
+static inline Player* PlacePlayer(AnimMemoryMap* map) {
+    Player* place = (Player*)((char*)map - sizeof(Player));
+    Player player;
+    *(void**)place = *(void**)&player;
+    return place;
+}
+
 // Releasing the manager itself leaves the shared pool to CleanupAux.
 MemoryPoolManager::~MemoryPoolManager() {
+}
+
+// Makes a player for a loaded map and binds the two. The stateless and palette tracks have room
+// for their player right before the map, the others get one from the pool.
+FnAnim* MemoryPoolManager::NewFnAnimAux(AnimMemoryMap* map) {
+    FnAnimWithMap* animation;
+    switch (map->GetTypeId()) {
+    case AnimTypeId::StatelessQuaternion:
+        animation = (FnAnimWithMap*)((char*)map - sizeof(FnStatelessQ));
+        break;
+    case AnimTypeId::StatelessThreeComponent:
+        animation = (FnAnimWithMap*)((char*)map - sizeof(FnStatelessF3));
+        break;
+    case AnimTypeId::PalettePose:
+        animation = (FnAnimWithMap*)((char*)map - sizeof(FnAnimWithMap));
+        break;
+    default: {
+        AnimTypeId id = map->GetTypeId();
+        animation = (FnAnimWithMap*)lbl_80626DD0->NewFnAnimAux(id);
+        break;
+    }
+    }
+    animation->SetAnimMemoryMap(map);
+    return animation;
+}
+
+// Prepares a map that was just loaded, for the kinds that need it.
+void MemoryPoolManager::InitAnimMemoryMapAux(AnimMemoryMap* map) {
+    switch (map->GetTypeId()) {
+    case AnimTypeId::RawPose:
+        RawPoseChannel::InitAnimMemoryMap(map);
+        break;
+    case AnimTypeId::RawEvent:
+    case AnimTypeId::RawLinear:
+    case AnimTypeId::DeltaLerp:
+    case AnimTypeId::DeltaQuat:
+    case AnimTypeId::KeyLerp:
+    case AnimTypeId::KeyQuat:
+    case AnimTypeId::Phase:
+        break;
+    case AnimTypeId::Compound:
+        CompoundChannel::InitAnimMemoryMap(map);
+        break;
+    case AnimTypeId::RawState:
+    case AnimTypeId::DeltaQuaternion:
+    case AnimTypeId::DeltaFastQuaternion:
+    case AnimTypeId::DeltaSingleQuaternion:
+    case AnimTypeId::DeltaThreeComponent:
+    case AnimTypeId::DeltaSingleComponent:
+        break;
+    case AnimTypeId::StatelessQuaternion:
+        StatelessQ::InitAnimMemoryMap(map);
+        break;
+    case AnimTypeId::StatelessThreeComponent:
+        StatelessF3::InitAnimMemoryMap(map);
+        break;
+    case AnimTypeId::CsisEvent:
+        break;
+    case AnimTypeId::PalettePose:
+        PoseAnim::InitAnimMemoryMap(map);
+        break;
+    }
 }
 
 // Bytes already carved out of the pool, including blocks on the free lists.
@@ -97,18 +172,128 @@ void MemoryPoolManager::FreeBlockAux(void* block) {
 
 // The loaded map owns embedded players. Recycle separately allocated players by kind.
 void MemoryPoolManager::DeleteFnAnimAux(FnAnim* animation) {
-    AnimTypeId::Type kind = animation->mKind;
-    if (kind == AnimTypeId::StatelessQuaternion) {
+    if (animation->mKind == AnimTypeId::StatelessQuaternion) {
         return;
     }
-    if (kind == AnimTypeId::StatelessThreeComponent) {
+    if (animation->mKind == AnimTypeId::StatelessThreeComponent) {
         return;
     }
-    if (kind == AnimTypeId::PalettePose) {
+    if (animation->mKind == AnimTypeId::PalettePose) {
         return;
     }
     animation->~FnAnim();
-    lbl_80626DD0->FreeBlockByIdxAux(kind, animation);
+    // The destructor leaves the kind in the block, so it can still be read here.
+    lbl_80626DD0->FreeBlockByIdxAux(animation->mKind, animation);
+}
+
+// Unpacks one key of a state track. Fields of 1, 2 and 4 bits share bytes, from the top bit down.
+void FnRawStateChan::Decode(unsigned char* key, unsigned char* state) const {
+    const RawStateChannel* channel = (const RawStateChannel*)mMap;
+    unsigned int value = 0;
+    unsigned char bits = 0;
+    for (int i = 0; i < channel->mNumFields; ++i) {
+        unsigned short packed = channel->mFields[i];
+        RawStateChannel::Field field;
+        field.mPacking = packed >> 13;
+        field.mSize = ((packed >> 11) & 3) + 1;
+        field.mOffset = packed;
+        switch (field.mPacking) {
+        case 5:
+            value = *(unsigned int*)key;
+            key += 4;
+            break;
+        case 4:
+            value = *(unsigned short*)key;
+            key += 2;
+            break;
+        case 3:
+            value = *key;
+            key += 1;
+            break;
+        case 2:
+            bits += 4;
+            value = (*key >> (8 - bits)) & 15;
+            break;
+        case 1:
+            bits += 2;
+            value = (*key >> (8 - bits)) & 3;
+            break;
+        case 0:
+            bits += 1;
+            value = (*key >> (8 - bits)) & 1;
+            break;
+        }
+        if (bits > 7) {
+            ++key;
+            bits = 0;
+        }
+        switch (field.mSize) {
+        case 4:
+            *(unsigned int*)(state + field.mOffset) = value;
+            break;
+        case 2:
+            *(unsigned short*)(state + field.mOffset) = value;
+            break;
+        case 1:
+            *(unsigned char*)(state + field.mOffset) = value;
+            break;
+        }
+    }
+}
+
+// The state at this time is the last key at or before it. The search starts at the key found the
+// time before.
+bool FnRawStateChan::EvalState(float time, State* state) {
+    RawStateChannel* channel = (RawStateChannel*)mMap;
+    int i;
+    unsigned char* key;
+    if (time >= *(float*)(channel->GetKeys() + mCurrentKey * channel->mKeySize)) {
+        for (i = mCurrentKey; i < channel->mNumKeys; ++i) {
+            key = channel->GetKey(i);
+            if (time < *(float*)(key + channel->mKeySize)) {
+                Decode(key + sizeof(float), (unsigned char*)state);
+                mCurrentKey = i;
+                return true;
+            }
+        }
+        key = channel->GetKeys();
+        key += (channel->mNumKeys - 1) * channel->mKeySize;
+        Decode(key + sizeof(float), (unsigned char*)state);
+        mCurrentKey = channel->mNumKeys - 1;
+    } else {
+        for (i = mCurrentKey - 1; i >= 0; --i) {
+            key = channel->GetKeys();
+            key += i * channel->mKeySize;
+            // This compares with the bits of the key's address, not with the key's time.
+            if (time >= *(float*)&key) {
+                Decode(key + sizeof(float), (unsigned char*)state);
+                mCurrentKey = i;
+                return true;
+            }
+        }
+        Decode(channel->GetKeys() + sizeof(float), (unsigned char*)state);
+        mCurrentKey = 0;
+    }
+    return true;
+}
+
+// The time of the first key after the given time whose state passes the test.
+bool FnRawStateChan::FindTime(const StateTest& test, float time, float& match) {
+    RawStateChannel* channel = (RawStateChannel*)mMap;
+    for (int i = 0; i < channel->mNumKeys; ++i) {
+        unsigned char* key = channel->GetKey(i);
+        float keyTime = *(float*)key;
+        if (keyTime <= time) {
+            continue;
+        }
+        unsigned char state[80];
+        Decode(key + sizeof(float), state);
+        if (test.Test((const State*)state)) {
+            match = keyTime;
+            return true;
+        }
+    }
+    return false;
 }
 
 // An animation mask starts uniformly enabled or disabled.
@@ -165,21 +350,24 @@ int AnimBank::GetAnimIndex(const char* name) {
 }
 
 // Initializes the child maps before the compound channel can play.
-void CompoundChannel::InitAnimMemoryMap(AnimMemoryMap*) {
-    for (int i = mNumChildren - 1; i >= 0; --i) {
-        lbl_80626DD0->InitAnimMemoryMapAux(mChildren[i]);
+void CompoundChannel::InitAnimMemoryMap(AnimMemoryMap* map) {
+    CompoundChannel* channel = (CompoundChannel*)map;
+    for (int i = channel->mNumChildren - 1; i >= 0; --i) {
+        lbl_80626DD0->InitAnimMemoryMapAux(channel->mChildren[i]);
     }
 }
 
 // Finds the optional entry for this key in the sorted trailing table.
 inline const AttributeBlock::Entry* AttributeBlock::FindAttribute(AttributeId id) const {
+    unsigned int wanted = id;
     int low = 0;
     int high = mNumEntries - 1;
     while (low <= high) {
         int middle = (low + high) >> 1;
-        if (id.value > mEntries[middle].id.value) {
+        unsigned int found = mEntries[middle].id;
+        if (wanted > found) {
             low = middle + 1;
-        } else if (id.value < mEntries[middle].id.value) {
+        } else if (wanted < found) {
             high = middle - 1;
         } else {
             return &mEntries[middle];
@@ -191,11 +379,11 @@ inline const AttributeBlock::Entry* AttributeBlock::FindAttribute(AttributeId id
 // Updates the caller's result only when the block contains the requested attribute.
 bool AttributeBlock::GetAttribute(AttributeId id, void*& value) const {
     const Entry* entry = FindAttribute(id);
-    if (entry != 0) {
-        value = entry->value;
-        return true;
+    if (entry == 0) {
+        return false;
     }
-    return false;
+    value = entry->value;
+    return true;
 }
 
 // The base player has no animated bone selection to report.
@@ -262,6 +450,24 @@ void FnCompoundChannel::SetAnimMemoryMap(AnimMemoryMap* map) {
         lbl_80626DD0->FreeBlockAux(mChildren);
     }
     mChildren = 0;
+}
+
+// Plays by seconds instead of frames, when the map says how many frames a second has.
+void FnCompoundChannel::UseFPS(bool enabled) {
+    mUseFPS = enabled;
+    if (mFramesPerSecond == 0 && mUseFPS) {
+        GetAttribute(AttributeId::FramesPerSecond, mFramesPerSecond);
+    }
+}
+
+// The fast quaternion track's length in frames. With a frame list it ends at its last frame.
+bool FnDeltaQFast::GetLength(float& length) const {
+    const DeltaQFast* channel = (const DeltaQFast*)mMap;
+    int frames = channel->mFrameNumbers == 0
+                     ? channel->mNumFrames
+                     : channel->mFrameNumbers[channel->mNumFrames - 2] + 1;
+    length = frames;
+    return true;
 }
 
 // Starts a fresh bone selection before collecting the child tracks.
@@ -418,7 +624,8 @@ bool FnDeltaLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first
 // Collects the bones animated by the four-component delta channels.
 bool FnDeltaQuatChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
     const DeltaPlaybackMap* channel = (const DeltaPlaybackMap*)mMap;
-    for (int i = channel->mData->mNumChannels / 4 - 1; i >= 0; --i) {
+    int numChannels = channel->mData->mNumChannels;
+    for (int i = numChannels / 4 - 1; i >= 0; --i) {
         unsigned short bone = channel->mBoneOffsets[i] / 12;
         if (mask->IsBoneSet(bone)) {
             continue;
@@ -466,7 +673,8 @@ bool FnKeyLerpChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, 
 // Collects the bones animated by the four-component keyed channels.
 bool FnKeyQuatChan::GetAnimatedBonesAux(BoneMask* mask, int& count, int& first, int& last) {
     const KeyDeltaMap* channel = (const KeyDeltaMap*)mMap;
-    for (int i = channel->mData->mNumChannels / 4 - 1; i >= 0; --i) {
+    int numChannels = channel->mData->mNumChannels;
+    for (int i = numChannels / 4 - 1; i >= 0; --i) {
         unsigned short bone = channel->mBoneOffsets[i] / 12;
         if (mask->IsBoneSet(bone)) {
             continue;
@@ -816,7 +1024,7 @@ void FnPhaseChan::SetAnimMemoryMap(AnimMemoryMap* map) {
     mMap = map;
     const PhaseChannel* channel = (const PhaseChannel*)map;
     mUnk10 = 0;
-    mNumKeys = channel->mNumKeys;
+    mStartFrame = channel->mStartFrame;
     bool lowFlag = channel->mFlags & 1;
     mFlag14 = !lowFlag;
     unsigned char lanes;
@@ -830,6 +1038,24 @@ void FnPhaseChan::SetAnimMemoryMap(AnimMemoryMap* map) {
         lanes = (channel->mFlags & 64) ? 8 : 1;
     }
     mNumLanes = lanes;
+}
+
+// A loaded track has room for its player, but the player has no dispatch table yet. It gets the
+// one of a player made for the purpose.
+void StatelessQ::InitAnimMemoryMap(AnimMemoryMap* map) {
+    StatelessQ* channel = (StatelessQ*)map;
+    PlacePlayer<FnStatelessQ>(map);
+    if (channel->mPositionTrack != 0) {
+        AnimMemoryMap* positions = (AnimMemoryMap*)channel->mPositionTrack;
+        FnStatelessF3* player = PlacePlayer<FnStatelessF3>(positions);
+        player->SetAnimMemoryMap(positions);
+        channel->mPositionTrack = player;
+    }
+}
+
+// The same for a three-component track.
+void StatelessF3::InitAnimMemoryMap(AnimMemoryMap* map) {
+    PlacePlayer<FnStatelessF3>(map);
 }
 
 // Reports the quaternion track's sample width.
@@ -855,6 +1081,22 @@ bool FnStatelessQ::GetLength(float& length) const {
 // Samples the final quaternion pose with all bones enabled.
 void FnStatelessQ::Eval(float, float time, float* values) {
     EvalSQT(time, values, 0);
+}
+
+// Plays by seconds instead of frames, when the map says how many frames a second has.
+void FnStatelessQ::UseFPS(bool enabled) {
+    mUseFPS = enabled;
+    if (mFramesPerSecond == 0 && mUseFPS) {
+        GetAttribute(AttributeId::FramesPerSecond, mFramesPerSecond);
+    }
+}
+
+// Plays by seconds instead of frames, when the map says how many frames a second has.
+void FnStatelessF3::UseFPS(bool enabled) {
+    mUseFPS = enabled;
+    if (mFramesPerSecond == 0 && mUseFPS) {
+        GetAttribute(AttributeId::FramesPerSecond, mFramesPerSecond);
+    }
 }
 
 // Supplies optional track metadata such as frame-rate information.
@@ -890,6 +1132,20 @@ void FnStatelessF3::Eval(float, float time, float* values) {
 // Supplies optional track metadata such as frame-rate information.
 const AttributeBlock* FnStatelessF3::GetAttributeBlock() {
     return ((const StatelessF3*)mMap)->mAttributes;
+}
+
+// The same for a palette track. Its player starts only 16 bytes before the map, so the key index
+// at the player's end lies on the map's own kind.
+void PoseAnim::InitAnimMemoryMap(AnimMemoryMap* map) {
+    FnPoseAnim player;
+    *(void**)((char*)map - sizeof(FnAnimWithMap)) = *(void**)&player;
+}
+
+// A palette track doesn't know its length.
+bool FnPoseAnim::GetLength(float& length) const {
+    int frames = 0;
+    length = frames;
+    return true;
 }
 
 // Reports the palette animation's sample width.
@@ -1028,6 +1284,490 @@ void FnRawPoseChannel::operator delete(void* pointer, unsigned int size) {
     EAGLInternal::EAGLFree(pointer, size);
 }
 
+// Counts the turn alignments printed so far.
+static int gTurnAlignCount = 0;
+
+// How many whole ranges a time lies outside of the range. Past the end the range just finished
+// counts too.
+static inline int CountCycles(float time, float start, float end) {
+    float duration = end - start;
+    if (time < start) {
+        time = start - time;
+        return (int)(time / duration);
+    }
+    if (time >= end) {
+        time -= end;
+        return (int)(time / duration) + 1;
+    }
+    return 0;
+}
+
+// Brings a time outside the range back into it, whole ranges at a time.
+static inline float WrapTime(float time, float start, float end) {
+    float duration = end - start;
+    float over;
+    int cycles;
+    if (time < start) {
+        over = start - time;
+        cycles = (int)(over / duration);
+        float rest = over - cycles * duration;
+        return end - rest;
+    } else if (time >= end) {
+        over = time - end;
+        cycles = (int)(over / duration);
+        float rest = over - cycles * duration;
+        return start + rest;
+    }
+    return time;
+}
+
+// Quaternions are (x, y, z, w), w the scalar part.
+
+// The rotation b followed by the rotation a. The result can't be one of the inputs.
+static inline void QuatMultiply(const COORD4* a, const COORD4* b, COORD4* result) {
+    result->x = a->x * b->w - a->y * b->z + a->z * b->y + a->w * b->x;
+    result->y = a->x * b->z + a->y * b->w - a->z * b->x + a->w * b->y;
+    result->z = -a->x * b->y + a->y * b->x + a->z * b->w + a->w * b->z;
+    result->w = -a->x * b->x - a->y * b->y - a->z * b->z + a->w * b->w;
+}
+
+// Scales a quaternion to length 1.
+static inline void QuatNormalize(COORD4& q) {
+    float scale = 1.0f / sqrtf(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    q.x *= scale;
+    q.y *= scale;
+    q.z *= scale;
+    q.w *= scale;
+}
+
+// Mixes two rotations the short way round: b counts as -b when it lies in the other half.
+static inline void QuatBlend(const COORD4& a, const COORD4& b, float weight, COORD4& result) {
+    if (a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w > 0.0f) {
+        result.x = a.x + weight * (b.x - a.x);
+        result.y = a.y + weight * (b.y - a.y);
+        result.z = a.z + weight * (b.z - a.z);
+        result.w = a.w + weight * (b.w - a.w);
+    } else {
+        result.x = a.x - weight * (b.x + a.x);
+        result.y = a.y - weight * (b.y + a.y);
+        result.z = a.z - weight * (b.z + a.z);
+        result.w = a.w - weight * (b.w + a.w);
+    }
+    QuatNormalize(result);
+}
+
+// Turns a point by a rotation.
+static inline void QuatRotatePoint(const COORD4& q, const COORD4& point, COORD4& result) {
+    float x2 = q.x + q.x;
+    float y2 = q.y + q.y;
+    float z2 = q.z + q.z;
+    float wx = q.w * x2;
+    float wy = q.w * y2;
+    float wz = q.w * z2;
+    float xx = q.x * x2;
+    float xy = q.x * y2;
+    float xz = q.x * z2;
+    float yy = q.y * y2;
+    float yz = q.y * z2;
+    float zz = q.z * z2;
+
+    result.x = point.x * (1.0f - (yy + zz)) + point.y * (xy - wz) + point.z * (xz + wy);
+    result.y = point.x * (xy + wz) + point.y * (1.0f - (xx + zz)) + point.z * (yz - wx);
+    result.z = point.x * (xz - wy) + point.y * (yz + wx) + point.z * (1.0f - (xx + yy));
+    result.w = 1.0f;
+}
+
+// The rotation about the y axis that takes one ground direction to another.
+static inline void QuatFromFacings(const float* from, const float* to, COORD4& result) {
+    float cosine = (from[0] * to[0] + from[1] * to[1]) /
+                   (sqrtf(from[0] * from[0] + from[1] * from[1]) *
+                    sqrtf(to[0] * to[0] + to[1] * to[1]));
+    float half = (cosine + 1.0f) * 0.5f;
+    result.x = 0.0f;
+    result.y = sqrtf(1.0f - half);
+    result.z = 0.0f;
+    result.w = sqrtf(half);
+    if (from[0] * to[1] - from[1] * to[0] > 0.0f) {
+        result.y = -result.y;
+    }
+}
+
+// Ends playback through the inherited lifetime base.
+inline FnAnim::~FnAnim() {
+}
+
+// Starts with no runs and no turn collected.
+FnRunBlender::FnRunBlender() {
+    mUnk04 = 0;
+    mPoseMaps = 0;
+    mPhaseTracks = 0;
+    mVelocityMaps = 0;
+    mWeight = 0.0f;
+    mNumRuns = 0;
+    mRunIndex = -100;
+    mFrequency = 1.0f;
+    mTime = 0.0f;
+    mTimeOffset = 0.0f;
+    mCycle = -100;
+    mAlignReady = 0;
+    mUnk7C = 0;
+    mPoses[0] = 0;
+    mPoses[1] = 0;
+    mVelocities[0] = 0;
+    mVelocities[1] = 0;
+    mKind = AnimTypeId::RunBlend;
+}
+
+// Gives back the players of the two runs in use, the shared pose memory and the lists of tracks.
+FnRunBlender::~FnRunBlender() {
+    if (mPoses[0] != 0) {
+        lbl_80626DD0->DeleteFnAnimAux(mPoses[0]);
+    }
+    if (mPoses[1] != 0) {
+        lbl_80626DD0->DeleteFnAnimAux(mPoses[1]);
+    }
+    if (mVelocities[0] != 0) {
+        lbl_80626DD0->DeleteFnAnimAux(mVelocities[0]);
+    }
+    if (mVelocities[1] != 0) {
+        lbl_80626DD0->DeleteFnAnimAux(mVelocities[1]);
+    }
+    if (mNumRuns != 0) {
+        GetScratchBuffer(0).FreeBuffer();
+    }
+    if (mPoseMaps != 0) {
+        lbl_80626DD0->FreeBlockAux(mPoseMaps);
+    }
+    if (mPhaseTracks != 0) {
+        lbl_80626DD0->FreeBlockAux(mPhaseTracks);
+    }
+    if (mVelocityMaps != 0) {
+        lbl_80626DD0->FreeBlockAux(mVelocityMaps);
+    }
+    if (mUnk7C != 0) {
+        lbl_80626DD0->FreeBlockAux(mUnk7C);
+    }
+}
+
+// The pose of the run at this time: both runs at the same point of their stride, mixed by the
+// weight, then turned by the turn of the cycles before.
+bool FnRunBlender::EvalSQT(float time, float* pose, const BoneMask*) {
+    mTime = time;
+    if (mPoses[0] == 0) {
+        SetWeight(0.0f);
+    }
+    time += mTimeOffset;
+    float time0 = mFrequency * mStepLengths[0] * time + mStartFrames[0];
+    float time1 = mFrequency * mStepLengths[1] * time + mStartFrames[1];
+    int cycle = CountCycles(time0, 0.0f, mPhaseTracks[mRunIndex]->mNumFrames - 1);
+    time0 = WrapTime(time0, 0.0f, mPhaseTracks[mRunIndex]->mNumFrames - 1);
+    time1 = WrapTime(time1, 0.0f, mPhaseTracks[mRunIndex + 1]->mNumFrames - 1);
+    mSkeleton->GetStillPose(pose, 0);
+    if (!mPoses[0]->EvalSQT(time0, pose, 0)) {
+        return false;
+    }
+    if (mWeight != 0.0f) {
+        float* second = (float*)GetScratchBuffer(0).mBuffer;
+        mSkeleton->GetStillPose(second, 0);
+        if (!mPoses[1]->EvalSQT(time1, second, 0)) {
+            return false;
+        }
+        FnPoseBlender::Blend(mSkeleton->GetBoneCount(), mWeight, pose, second, pose, 0);
+    }
+    AlignCycleBeginEnd(cycle);
+    AlignRootQ(pose);
+    return true;
+}
+
+// Picks the two runs on either side of the weight. Its whole part is the index of the first run,
+// its fraction how much the second one counts. A run that stays in use keeps its players. The time
+// offset moves along, so that the feet stay where they are in the step.
+void FnRunBlender::SetWeight(float weight) {
+    int index = (int)weight;
+    if (index < 0) {
+        index = 0;
+    }
+    if (index >= mNumRuns - 1) {
+        index = mNumRuns - 2;
+    }
+    mWeight = weight - index;
+    float oldFrequency;
+    if (index == mRunIndex) {
+        oldFrequency = mFrequency;
+        mFrequency = mWeight / mStepLengths[1] + (1.0f - mWeight) / mStepLengths[0];
+        mTimeOffset = oldFrequency / mFrequency * (mTime + mTimeOffset) - mTime;
+    } else {
+        if (index == mRunIndex + 1) {
+            lbl_80626DD0->DeleteFnAnimAux(mPoses[0]);
+            mPoses[0] = mPoses[1];
+            mPoses[1] = lbl_80626DD0->NewFnAnimAux(mPoseMaps[index + 1]);
+        } else if (index == mRunIndex - 1) {
+            lbl_80626DD0->DeleteFnAnimAux(mPoses[1]);
+            mPoses[1] = mPoses[0];
+            mPoses[0] = lbl_80626DD0->NewFnAnimAux(mPoseMaps[index]);
+        } else {
+            if (mPoses[0] != 0) {
+                lbl_80626DD0->DeleteFnAnimAux(mPoses[0]);
+            }
+            if (mPoses[1] != 0) {
+                lbl_80626DD0->DeleteFnAnimAux(mPoses[1]);
+            }
+            mPoses[0] = lbl_80626DD0->NewFnAnimAux(mPoseMaps[index]);
+            mPoses[1] = lbl_80626DD0->NewFnAnimAux(mPoseMaps[index + 1]);
+        }
+        if (mVelocityMaps != 0) {
+            if (index == mRunIndex + 1) {
+                lbl_80626DD0->DeleteFnAnimAux(mVelocities[0]);
+                mVelocities[0] = mVelocities[1];
+                mVelocities[1] = lbl_80626DD0->NewFnAnimAux(mVelocityMaps[index + 1]);
+            } else if (index == mRunIndex - 1) {
+                lbl_80626DD0->DeleteFnAnimAux(mVelocities[1]);
+                mVelocities[1] = mVelocities[0];
+                mVelocities[0] = lbl_80626DD0->NewFnAnimAux(mVelocityMaps[index]);
+            } else {
+                if (mVelocities[0] != 0) {
+                    lbl_80626DD0->DeleteFnAnimAux(mVelocities[0]);
+                }
+                if (mVelocities[1] != 0) {
+                    lbl_80626DD0->DeleteFnAnimAux(mVelocities[1]);
+                }
+                mVelocities[0] = lbl_80626DD0->NewFnAnimAux(mVelocityMaps[index]);
+                mVelocities[1] = lbl_80626DD0->NewFnAnimAux(mVelocityMaps[index + 1]);
+            }
+        }
+        if (mPhaseTracks[index]->mFlags & 1) {
+            mStartFrames[0] = mPhaseTracks[index]->mStartFrame;
+        } else {
+            mStartFrames[0] = mPhaseTracks[index]->mStartFrame + mPhaseTracks[index]->mStepLengths[0];
+        }
+        mStartFrames[1] = mPhaseTracks[index + 1]->mStartFrame;
+        if ((mPhaseTracks[index + 1]->mFlags & 1) == 0) {
+            mStartFrames[1] += mPhaseTracks[index + 1]->mStepLengths[0];
+        }
+        mRunIndex = index;
+        mStepLengths[0] =
+            (mPhaseTracks[index]->mStepLengths[0] + mPhaseTracks[index]->mStepLengths[1]) * 0.5f;
+        mStepLengths[1] = (mPhaseTracks[index + 1]->mStepLengths[0] +
+                           mPhaseTracks[index + 1]->mStepLengths[1]) *
+                          0.5f;
+        oldFrequency = mFrequency;
+        mFrequency = mWeight / mStepLengths[1] + (1.0f - mWeight) / mStepLengths[0];
+        mTimeOffset = oldFrequency / mFrequency * (mTime + mTimeOffset) - mTime;
+    }
+}
+
+// The ground speed of the run at this time, turned by the turn of the cycles before. Fails when
+// the set has no speed tracks.
+bool FnRunBlender::EvalVel2D(float time, float* velocity) {
+    mTime = time;
+    if (mVelocityMaps != 0) {
+        if (mVelocities[0] == 0) {
+            SetWeight(0.0f);
+        }
+        time += mTimeOffset;
+        float time0 = mFrequency * mStepLengths[0] * time + mStartFrames[0];
+        float time1 = mFrequency * mStepLengths[1] * time + mStartFrames[1];
+        int cycle = ::EAGLAnim::CountCycles(time0, 0.0f, mPhaseTracks[mRunIndex]->mNumFrames - 1);
+        time0 = ::EAGLAnim::WrapTime(time0, 0.0f, mPhaseTracks[mRunIndex]->mNumFrames - 1);
+        time1 = ::EAGLAnim::WrapTime(time1, 0.0f, mPhaseTracks[mRunIndex + 1]->mNumFrames - 1);
+        if (!BlendVel2D(time0, time1, velocity)) {
+            return false;
+        }
+        AlignCycleBeginEnd(cycle);
+        AlignVel2D(velocity);
+        return true;
+    }
+    return false;
+}
+
+// Finds the time at which the run reaches a point of the stride, going the same way as the input.
+// When it never does, the closest whole frame is the answer.
+bool FnRunBlender::FindMatchTime(const MatchPhaseInput& input, float& time) const {
+    int step = 1;
+    float target = input.mPhase;
+    float direction = input.mDirection;
+    PhaseValue phase;
+    int numFrames =
+        (int)(2.0f * (mStepLengths[0] + mWeight * (mStepLengths[1] - mStepLengths[0])));
+    if (input.mMaxTime > 0.0f && input.mMaxTime < numFrames) {
+        numFrames = (int)input.mMaxTime + 1;
+    }
+    ((FnRunBlender*)this)->EvalPhase(0.0f, phase);
+    float last = phase.mValue;
+    float best = target - last;
+    if (best < 0.0f) {
+        best = -best;
+    }
+    int bestFrame = 0;
+    for (int i = step; i < numFrames; i += step) {
+        ((FnRunBlender*)this)->EvalPhase(i, phase);
+        float current = phase.mValue;
+        if (last <= target && target <= current && (current - last) * direction >= 0.0f) {
+            if (current - last != 0.0f) {
+                time = ((target - last) / (current - last) + (i - 1)) * step;
+            } else {
+                time = (i - 1 + 0.5f) * step;
+            }
+            return true;
+        }
+        float difference = target - phase.mValue;
+        if (difference < 0.0f) {
+            difference = -difference;
+        }
+        if (difference < best) {
+            best = difference;
+            bestFrame = i;
+        }
+        last = current;
+    }
+    time = bestFrame;
+    return true;
+}
+
+// The track of a cycle starts facing the same way every time, so when a cycle ends the way it
+// turned the runner is added to mAlignQ, or taken off again when time runs backwards.
+void FnRunBlender::AlignCycleBeginEnd(int cycle) {
+    if (mAlignReady == 0) {
+        mCycle = -1;
+        mAlignQ.x = 0.0f;
+        mAlignQ.y = 0.0f;
+        mAlignQ.z = 0.0f;
+        mAlignQ.w = 1.0f;
+        mAlignReady = 1;
+    } else if (mCycle != cycle) {
+        COORD4 turn;
+        COORD4 sum;
+        float start[2];
+        float end[2];
+        BlendFacing(0.0f, 0.0f, start);
+        BlendFacing(mPhaseTracks[mRunIndex]->mNumFrames - 1,
+                    mPhaseTracks[mRunIndex + 1]->mNumFrames - 1, end);
+        QuatFromFacings(start, end, turn);
+        if (mCycle - 1 == cycle) {
+            turn.y = -turn.y;
+        }
+        QuatMultiply(&mAlignQ, &turn, &sum);
+        mAlignQ = sum;
+        mCycle = cycle;
+    }
+}
+
+// Turns a ground speed by the turn of the cycles before.
+void FnRunBlender::AlignVel2D(float* velocity) const {
+    COORD4 speed;
+    COORD4 turned;
+    speed.x = velocity[0];
+    speed.y = 0.0f;
+    speed.z = velocity[1];
+    speed.w = 1.0f;
+    QuatRotatePoint(mAlignQ, speed, turned);
+    velocity[0] = turned.x;
+    velocity[1] = turned.z;
+}
+
+// Mixes the two ground speeds by the weight. The mix of two directions is shorter than the
+// directions themselves, so its length is set to the mix of the two lengths.
+bool FnRunBlender::BlendVel2D(float time0, float time1, float* velocity) const {
+    float first[2];
+    float second[2];
+    if (!mVelocities[0]->EvalVel2D(time0, first)) {
+        return false;
+    }
+    if (mWeight != 0.0f) {
+        if (!mVelocities[1]->EvalVel2D(time1, second)) {
+            return false;
+        }
+        float firstWeight = 1.0f - mWeight;
+        velocity[0] = mWeight * second[0] + firstWeight * first[0];
+        velocity[1] = mWeight * second[1] + firstWeight * first[1];
+        float speed = sqrtf(velocity[0] * velocity[0] + velocity[1] * velocity[1]);
+        if (speed != 0.0f) {
+            float secondSpeed = sqrtf(second[0] * second[0] + second[1] * second[1]);
+            float firstSpeed = sqrtf(first[0] * first[0] + first[1] * first[1]);
+            float scale = (mWeight * secondSpeed + firstWeight * firstSpeed) / speed;
+            velocity[0] *= scale;
+            velocity[1] *= scale;
+        }
+    } else {
+        velocity[0] = first[0];
+        velocity[1] = first[1];
+    }
+    return true;
+}
+
+// Which way the root faces at these times of the two runs, as a ground direction.
+bool FnRunBlender::BlendFacing(float time0, float time1, float* facing) const {
+    float* pose = (float*)GetScratchBuffer(0).mBuffer;
+    if (!mPoses[0]->EvalSQT(time0, pose, 0)) {
+        return false;
+    }
+    COORD4 first = *(COORD4*)&pose[4];
+    COORD4 second;
+    COORD4 root;
+    if (mWeight != 0.0f) {
+        mSkeleton->GetStillPose(pose, 0);
+        if (!mPoses[1]->EvalSQT(time1, pose, 0)) {
+            return false;
+        }
+        second = *(COORD4*)&pose[4];
+        QuatBlend(first, second, mWeight, root);
+    } else {
+        root = first;
+    }
+    COORD4 axis = {0.0f, 1.0f, 0.0f, 1.0f};
+    COORD4 turned;
+    QuatRotatePoint(root, axis, turned);
+    facing[0] = turned.x;
+    facing[1] = turned.z;
+    return true;
+}
+
+// The rotation of the root at these times of the two runs. When a run has no pose the result is
+// left alone.
+void FnRunBlender::ComputeRootQ(float time0, float time1, COORD4& root) const {
+    float* pose = (float*)GetScratchBuffer(0).mBuffer;
+    if (!mPoses[0]->EvalSQT(time0, pose, 0)) {
+        return;
+    }
+    COORD4 first = *(COORD4*)&pose[4];
+    if (mWeight != 0.0f) {
+        mSkeleton->GetStillPose(pose, 0);
+        if (!mPoses[1]->EvalSQT(time1, pose, 0)) {
+            return;
+        }
+        COORD4 second = *(COORD4*)&pose[4];
+        QuatBlend(first, second, mWeight, root);
+    } else {
+        root = first;
+    }
+}
+
+// Turns the pose's root by the turn of the cycles before. The rotation follows the root's scale.
+void FnRunBlender::AlignRootQ(float* pose) const {
+    COORD4 turned;
+    QuatMultiply((COORD4*)&pose[4], &mAlignQ, &turned);
+    *(COORD4*)&pose[4] = turned;
+}
+
+// Brings a time outside the range back into it, whole ranges at a time.
+float FnRunBlender::WrapTime(float time, float start, float end) const {
+    float duration = end - start;
+    float over;
+    int cycles;
+    if (time < start) {
+        over = start - time;
+        cycles = (int)(over / duration);
+        float rest = over - cycles * duration;
+        return end - rest;
+    } else if (time >= end) {
+        over = time - end;
+        cycles = (int)(over / duration);
+        float rest = over - cycles * duration;
+        return start + rest;
+    }
+    return time;
+}
+
 // Counts root-motion cycles outside the active range of the run blend.
 int FnRunBlender::CountCycles(float time, float start, float end) const {
     float duration = end - start;
@@ -1047,9 +1787,9 @@ bool FnRunBlender::EvalPhase(float, PhaseValue&) {
     return false;
 }
 
-// Exposes the blended cycle duration for normalizing turn inputs.
-float FnRunBlender::GetCycleDuration() const {
-    return mCycleDuration;
+// How many steps the blended run takes in a frame.
+float FnRunBlender::GetFrequency() const {
+    return mFrequency;
 }
 
 // Samples the root rotation at the start of the run blend.
@@ -1059,9 +1799,265 @@ void FnRunBlender::ComputeStartRootQ(COORD4& root) const {
 
 // Samples the root rotation at the final frame of each selected track.
 void FnRunBlender::ComputeEndRootQ(COORD4& root) const {
-    const PhaseChannel* first = mPhaseTracks[mTrackIndex];
-    const PhaseChannel* second = mPhaseTracks[mTrackIndex + 1];
+    const PhaseChannel* first = mPhaseTracks[mRunIndex];
+    const PhaseChannel* second = mPhaseTracks[mRunIndex + 1];
     ComputeRootQ(first->mNumFrames - 1, second->mNumFrames - 1, root);
+}
+
+// Starts with no runs and no turn collected.
+FnTurnBlender::FnTurnBlender() {
+    mUnk04 = 0;
+    mRunBlenders = 0;
+    mWeight = 0.0f;
+    mNumRunBlenders = 0;
+    mRunIndex = -100;
+    mFrequency = 1.0f;
+    mTime = 0.0f;
+    mTimeOffset = 0.0f;
+    mCycle = -100;
+    mAlignReady = 0;
+    mRuns[0] = 0;
+    mRuns[1] = 0;
+    mKind = AnimTypeId::TurnBlend;
+}
+
+// Gives back the shared pose memory and the list of run blenders. The run blenders themselves
+// belong to someone else.
+FnTurnBlender::~FnTurnBlender() {
+    if (mNumRunBlenders != 0) {
+        GetScratchBuffer(1).FreeBuffer();
+    }
+    if (mRunBlenders != 0) {
+        lbl_80626DD0->FreeBlockAux(mRunBlenders);
+    }
+}
+
+// Picks the two run blenders on either side of the weight. Its whole part is the index of the
+// first, its fraction how much the second one counts. The time offset moves along, so that the
+// feet stay where they are in the step.
+void FnTurnBlender::SetWeight(float weight) {
+    int index = (int)weight;
+    if (index < 0) {
+        index = 0;
+    }
+    if (index >= mNumRunBlenders - 1) {
+        index = mNumRunBlenders - 2;
+    }
+    mWeight = weight - index;
+    float oldFrequency;
+    if (index == mRunIndex) {
+        oldFrequency = mFrequency;
+        mFrequency = mWeight / mStepLengths[1] + (1.0f - mWeight) / mStepLengths[0];
+        mTimeOffset = oldFrequency / mFrequency * (mTime + mTimeOffset) - mTime;
+    } else {
+        if (index == mRunIndex + 1) {
+            mRuns[0] = mRuns[1];
+            mRuns[1] = mRunBlenders[index + 1];
+        } else if (index == mRunIndex - 1) {
+            mRuns[1] = mRuns[0];
+            mRuns[0] = mRunBlenders[index];
+        } else {
+            mRuns[0] = mRunBlenders[index];
+            mRuns[1] = mRunBlenders[index + 1];
+        }
+        mRunIndex = index;
+        FnRunBlender* run = mRunBlenders[mRunIndex];
+        mStepLengths[0] = 1.0f / run->GetFrequency();
+        mTimeOffsets[0] = run->GetTimeOffset();
+        run = mRunBlenders[mRunIndex + 1];
+        mStepLengths[1] = 1.0f / run->GetFrequency();
+        mTimeOffsets[1] = run->GetTimeOffset();
+        oldFrequency = mFrequency;
+        mFrequency = mWeight / mStepLengths[1] + (1.0f - mWeight) / mStepLengths[0];
+        mTimeOffset = oldFrequency / mFrequency * (mTime + mTimeOffset) - mTime;
+    }
+}
+
+// The pose of the turn at this time: both run blenders at the same point of their stride, mixed
+// by the weight, then turned by the turn of the cycles before.
+bool FnTurnBlender::EvalSQT(float time, float* pose, const BoneMask*) {
+    mTime = time;
+    if (mRuns[0] == 0) {
+        SetWeight(0.0f);
+    }
+    time += mTimeOffset;
+    int cycle = CountCycles(time, 0.0f, 2.0f / mFrequency);
+    float time0 = mFrequency * mStepLengths[0] * time;
+    float time1 = mFrequency * mStepLengths[1] * time;
+    time0 = WrapTime(time0, 0.0f, 2.0f * mStepLengths[0]) - mTimeOffsets[0];
+    time1 = WrapTime(time1, 0.0f, 2.0f * mStepLengths[1]) - mTimeOffsets[1];
+    mSkeleton->GetStillPose(pose, 0);
+    if (!mRuns[0]->EvalSQT(time0, pose, 0)) {
+        return false;
+    }
+    if (mWeight != 0.0f) {
+        float* second = (float*)GetScratchBuffer(1).mBuffer;
+        mSkeleton->GetStillPose(second, 0);
+        if (!mRuns[1]->EvalSQT(time1, second, 0)) {
+            return false;
+        }
+        FnPoseBlender::Blend(mSkeleton->GetBoneCount(), mWeight, pose, second, pose, 0);
+    }
+    AlignCycleBeginEnd(cycle);
+    AlignRootQ(pose);
+    return true;
+}
+
+// The ground speed of the turn at this time, turned by the turn of the cycles before. The numbers
+// it prints are EA's.
+bool FnTurnBlender::EvalVel2D(float time, float* velocity) {
+    mTime = time;
+    if (mRuns[0] == 0) {
+        SetWeight(0.0f);
+    }
+    time += mTimeOffset;
+    int cycle = CountCycles(time, 0.0f, 2.0f / mFrequency);
+    printf("currTime: %g  offset: %g   cycle: %g\n", time, mTimeOffset, 1.0f / mFrequency);
+    printf("offset0: %g  offset1: %g\n", mTimeOffsets[0], mTimeOffsets[1]);
+    printf("cycle0: %g  cycle1: %g\n", mStepLengths[0], mStepLengths[1]);
+    float time0 = mFrequency * mStepLengths[0] * time;
+    float time1 = mFrequency * mStepLengths[1] * time;
+    printf("before offset t0: %g  t1: %g\n", time0, time1);
+    time0 = WrapTime(time0, 0.0f, 2.0f * mStepLengths[0]) - mTimeOffsets[0];
+    time1 = WrapTime(time1, 0.0f, 2.0f * mStepLengths[1]) - mTimeOffsets[1];
+    if (!BlendVel2D(time0, time1, velocity)) {
+        return false;
+    }
+    AlignCycleBeginEnd(cycle);
+    AlignVel2D(velocity);
+    return true;
+}
+
+// Mixes the two ground speeds by the weight. The mix of two directions is shorter than the
+// directions themselves, so its length is set to the mix of the two lengths.
+bool FnTurnBlender::BlendVel2D(float time0, float time1, float* velocity) const {
+    float first[2];
+    float second[2];
+    if (!mRuns[0]->EvalVel2D(time0, first)) {
+        return false;
+    }
+    if (mWeight != 0.0f) {
+        if (!mRuns[1]->EvalVel2D(time1, second)) {
+            return false;
+        }
+        float firstWeight = 1.0f - mWeight;
+        velocity[0] = mWeight * second[0] + firstWeight * first[0];
+        velocity[1] = mWeight * second[1] + firstWeight * first[1];
+        float speed = sqrtf(velocity[0] * velocity[0] + velocity[1] * velocity[1]);
+        if (speed != 0.0f) {
+            float secondSpeed = sqrtf(second[0] * second[0] + second[1] * second[1]);
+            float firstSpeed = sqrtf(first[0] * first[0] + first[1] * first[1]);
+            float scale = (mWeight * secondSpeed + firstWeight * firstSpeed) / speed;
+            velocity[0] *= scale;
+            velocity[1] *= scale;
+        }
+    } else {
+        velocity[0] = first[0];
+        velocity[1] = first[1];
+    }
+    return true;
+}
+
+// The track of a cycle starts facing the same way every time, so when a cycle ends the way it
+// turned the runner is added to mAlignQ, or taken off again when time runs backwards.
+void FnTurnBlender::AlignCycleBeginEnd(int cycle) {
+    if (mAlignReady == 0) {
+        mCycle = -1;
+        mAlignQ.x = 0.0f;
+        mAlignQ.y = 0.0f;
+        mAlignQ.z = 0.0f;
+        mAlignQ.w = 1.0f;
+        mAlignReady = 1;
+    } else if (mCycle != cycle) {
+        COORD4 turn;
+        COORD4 sum;
+        float start[2];
+        float end[2];
+        ComputeStartFacing(start);
+        ComputeEndFacing(end);
+        QuatFromFacings(start, end, turn);
+        if (mCycle - 1 == cycle) {
+            turn.y = -turn.y;
+        }
+        QuatMultiply(&mAlignQ, &turn, &sum);
+        mAlignQ = sum;
+        mCycle = cycle;
+        printf("turn align[%d] Q: %g %g %g %g\n\n", gTurnAlignCount++, mAlignQ.x, mAlignQ.y,
+               mAlignQ.z, mAlignQ.w);
+    }
+}
+
+// Turns a ground speed by the turn of the cycles before.
+void FnTurnBlender::AlignVel2D(float* velocity) const {
+    COORD4 speed;
+    COORD4 turned;
+    speed.x = velocity[0];
+    speed.y = 0.0f;
+    speed.z = velocity[1];
+    speed.w = 1.0f;
+    QuatRotatePoint(mAlignQ, speed, turned);
+    velocity[0] = turned.x;
+    velocity[1] = turned.z;
+}
+
+// Which way the root faces when the blend starts, as a ground direction.
+bool FnTurnBlender::ComputeStartFacing(float* facing) const {
+    COORD4 first;
+    COORD4 second;
+    COORD4 root;
+    mRuns[0]->ComputeStartRootQ(first);
+    mRuns[1]->ComputeStartRootQ(second);
+    QuatBlend(first, second, mWeight, root);
+    COORD4 axis = {0.0f, 1.0f, 0.0f, 1.0f};
+    COORD4 turned;
+    QuatRotatePoint(root, axis, turned);
+    facing[0] = turned.x;
+    facing[1] = turned.z;
+    printf("Facing: %g %g\n", facing[0], facing[1]);
+    return true;
+}
+
+// Which way the root faces when the blend ends, as a ground direction.
+bool FnTurnBlender::ComputeEndFacing(float* facing) const {
+    COORD4 first;
+    COORD4 second;
+    COORD4 root;
+    mRuns[0]->ComputeEndRootQ(first);
+    mRuns[1]->ComputeEndRootQ(second);
+    QuatBlend(first, second, mWeight, root);
+    COORD4 axis = {0.0f, 1.0f, 0.0f, 1.0f};
+    COORD4 turned;
+    QuatRotatePoint(root, axis, turned);
+    facing[0] = turned.x;
+    facing[1] = turned.z;
+    printf("Facing: %g %g\n", facing[0], facing[1]);
+    return true;
+}
+
+// Turns the pose's root by the turn of the cycles before. The rotation follows the root's scale.
+void FnTurnBlender::AlignRootQ(float* pose) const {
+    COORD4 turned;
+    QuatMultiply((COORD4*)&pose[4], &mAlignQ, &turned);
+    *(COORD4*)&pose[4] = turned;
+}
+
+// Brings a time outside the range back into it, whole ranges at a time.
+float FnTurnBlender::WrapTime(float time, float start, float end) const {
+    float duration = end - start;
+    float over;
+    int cycles;
+    if (time < start) {
+        over = start - time;
+        cycles = (int)(over / duration);
+        float rest = over - cycles * duration;
+        return end - rest;
+    } else if (time >= end) {
+        over = time - end;
+        cycles = (int)(over / duration);
+        float rest = over - cycles * duration;
+        return start + rest;
+    }
+    return time;
 }
 
 // Turn blends leave the caller's phase value unchanged.
@@ -1248,10 +2244,6 @@ FnStatelessF3::~FnStatelessF3() {
 FnPoseAnim::FnPoseAnim() {
     mKind = AnimTypeId::PalettePose;
     mKeyIndex = 0;
-}
-
-// Ends playback through the inherited lifetime base.
-inline FnAnim::~FnAnim() {
 }
 
 // The mapped player borrows its animation map.
