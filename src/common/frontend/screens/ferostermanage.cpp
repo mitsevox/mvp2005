@@ -14,6 +14,12 @@ void cFERosterManage::Init() {
     cFEMenuScreen::Init();
 }
 
+// Runs the selected entry of the menu.
+bool cFERosterManage::OnAccept(int pad) {
+    RunSelected();
+    return true;
+}
+
 // Moves up in the menu.
 bool cFERosterManage::OnUp(int pad) {
     mCell->OnUp();
@@ -36,6 +42,11 @@ bool cFERosterManage::OnDown(int pad) {
 bool cFERosterManage::OnDownReleased(int pad) {
     mCell->OnDownReleased();
     return true;
+}
+
+// A pick with the pointer runs the entry.
+bool cFERosterManage::OnPointer(cFEElement* element, int row, int column, int value) {
+    return RunSelected();
 }
 
 // The selection in the menu is lit only while the screen has the controller.

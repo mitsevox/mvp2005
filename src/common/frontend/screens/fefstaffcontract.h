@@ -30,6 +30,19 @@ public:
     virtual void Unk228(int value);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    void Unk804CA0A8();
+
+    // Goes to the screen that the layout calls BACK.
+    void GoBack();
+    // Makes the person the offer.
+    void MakeOffer();
+    // Asks whether to release the person.
+    void AskToRelease();
+    // What the selected row of the terms is: salary, term, or one of the buttons.
+    int GetSelectedButton();
+    // Whether the selection is on the button that signs the person or the one that releases the person.
+    bool IsOnButton(cFEElement* element);
+
 private:
     char mPad134[0xc]; // Not read yet.
     cFEText* mPayroll;

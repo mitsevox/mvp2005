@@ -1,13 +1,16 @@
 #include "common/frontend/screens/felineuppitching.h"
 
+#include "common/frontend/fegridgroup.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
+#include "unk/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFELineupPitching::cFELineupPitching(const char* name, bool visible, bool enabled, int x, int y,
                                      int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
     mUnk134 = 0;
-    mUnk138 = 0;
+    mLineup = 0;
     mCell1 = 0;
     mCell2 = 0;
     mTeamSpin = 0;
@@ -18,13 +21,57 @@ cFELineupPitching::cFELineupPitching(const char* name, bool visible, bool enable
     mUnk160 = 0;
     mUnk164 = 0;
     mUnk168 = 0;
-    mUnk16C = 0;
-    mUnk170 = -1;
-    mUnk174 = -1;
+    mActiveGrid = 0;
+    mPick1 = -1;
+    mPick2 = -1;
     mUnk240 = 0;
-    mUnk244 = 1;
+    mCanChangeTeam = true;
     mUnk248 = 1;
     mUnk24C = 0;
+}
+
+// Moves up in the list that is in use and shows the player there.
+bool cFELineupPitching::OnUp(int pad) {
+    mActiveGrid->OnUp();
+    ShowSelectedPlayer();
+    return true;
+}
+
+// Up was let go: the list that is in use stops scrolling.
+bool cFELineupPitching::OnUpReleased(int pad) {
+    mActiveGrid->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list that is in use and shows the player there.
+bool cFELineupPitching::OnDown(int pad) {
+    mActiveGrid->OnDown();
+    ShowSelectedPlayer();
+    return true;
+}
+
+// Down was let go: the list that is in use stops scrolling.
+bool cFELineupPitching::OnDownReleased(int pad) {
+    mActiveGrid->OnDownReleased();
+    return true;
+}
+
+// Goes over to the first list.
+bool cFELineupPitching::OnLeft(int pad) {
+    if (mActiveGrid != mCell1)
+        FrontendAudio::Get()->Play(155);
+    SetActiveGrid(mCell1);
+    ShowSelectedPlayer();
+    return false;
+}
+
+// Goes over to the second list.
+bool cFELineupPitching::OnRight(int pad) {
+    if (mActiveGrid != mCell2)
+        FrontendAudio::Get()->Play(156);
+    SetActiveGrid(mCell2);
+    ShowSelectedPlayer();
+    return false;
 }
 
 // Turns the team back.
@@ -49,4 +96,68 @@ bool cFELineupPitching::OnNext(int pad) {
 bool cFELineupPitching::OnNextReleased(int pad) {
     mTeamSpin->OnNextReleased();
     return true;
+}
+
+// Turns back the league, when the team can be changed, and shows its teams.
+bool cFELineupPitching::OnPrevious2(int pad) {
+    if (mCanChangeTeam) {
+        mLeagueSpin->OnPrevious(true);
+        OnLeagueChanged();
+        ShowSelectedPlayer();
+    }
+    return true;
+}
+
+// Stops turning back the league.
+bool cFELineupPitching::OnPrevious2Released(int pad) {
+    if (mCanChangeTeam) {
+        mLeagueSpin->OnPreviousReleased();
+        OnLeagueChanged();
+    }
+    return true;
+}
+
+// Turns on the league, when the team can be changed, and shows its teams.
+bool cFELineupPitching::OnNext2(int pad) {
+    if (mCanChangeTeam) {
+        mLeagueSpin->OnNext(true);
+        OnLeagueChanged();
+        ShowSelectedPlayer();
+    }
+    return true;
+}
+
+// Stops turning on the league.
+bool cFELineupPitching::OnNext2Released(int pad) {
+    if (mCanChangeTeam) {
+        mLeagueSpin->OnNextReleased();
+        OnLeagueChanged();
+    }
+    return true;
+}
+
+// A pick with the pointer: goes over to the list it is in, and picks the player there when that
+// does not clash with the player who is picked already.
+bool cFELineupPitching::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mCell1) {
+        if ((mPick1 == -1 && mPick2 == -1) || mPick1 == column)
+            PickFromList1(column);
+        SetActiveGrid(mCell1);
+    } else if (element == mCell2) {
+        if (mPick1 == -1 && (mPick2 == -1 || mPick2 == column))
+            PickFromList2(column);
+        SetActiveGrid(mCell2);
+    }
+    ShowSelectedPlayer();
+    return false;
+}
+
+// Shows another line-up of the team, from the top, with neither list lit.
+void cFELineupPitching::SetLineup(int lineup) {
+    mLineup = lineup;
+    mLineupList->SetIndex(lineup);
+    UpdateLists();
+    mActiveGrid->SetRow(0);
+    mCell1->SetHighlighted(false);
+    mCell2->SetHighlighted(false);
 }

@@ -39,11 +39,42 @@ public:
     virtual void Unk238();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    void ReleaseStaff();
+    int GetPosition();
+    void SetActiveGrid(cFEGridGroup* grid);
+    void UpdateCard();
+
+    // Lists the people without a job for the chosen position.
+    void UpdateUnsigned();
+    // Shows who has the chosen job on the team.
+    void UpdateTeamStaff();
+    // Fills the card with the selected person.
+    void ShowSelectedPerson();
+    // Writes how many of the jobs are filled and the money in the bank.
+    void UpdateCounts();
+    // Goes to the screen that signs the selected person, or on with the franchise after the draft.
+    void GoToContract();
+    // Goes back, or on when all the jobs are filled.
+    void GoBack();
+    // Asks whether to sign the selected person.
+    void AskToSign();
+    // Asks whether to release the person who has the job.
+    void AskToRelease();
+    // Asks whether to let the game fill the jobs.
+    void AskToFinish();
+    // Shows the ratings that go with the given position.
+    void ShowRatings(int position);
+
 private:
-    char mPad134[0x18]; // Not read yet.
+    int mUnk134;
+    int mUnk138;
+    int mUnk13C;
+    char mPad140[0x4]; // Not read yet.
+    int mTeamKey;
+    char mPad148[0x4]; // Not read yet.
     cFEGridGroup* mUnsignedGrid;
     cFEGridGroup* mTeamGrid;
-    char mPad154[0x4]; // Not read yet.
+    cFEGridGroup* mActiveGrid;
     cFESpinGroup* mPositionSpin;
     cFETextList* mPositionList;
     char mPad160[0xc]; // Not read yet.
@@ -55,7 +86,8 @@ private:
     cFEGroup* mScoutInfo;
     cFEGroup* mTrainerInfo;
     cFEShapeList* mTeamLogo;
-    char mPad18C[0x714]; // Not read yet.
+    int mTeamStaff;
+    char mPad190[0x710]; // Not read yet.
 };
 
 #endif

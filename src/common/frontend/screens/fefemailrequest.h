@@ -22,6 +22,10 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void Unk228(int value);
 
+    // Shows the player that the selected request is about.
+    void ShowSelectedRequest();
+    void Unk804AFCCC();
+
 private:
     char mPad134[0x4]; // Not read yet.
     cFEGridGroup* mCell;

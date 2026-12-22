@@ -1,6 +1,7 @@
 #include "common/frontend/screens/feleaders.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fespingroup.h"
 
 // Starts with nothing looked up or chosen.
 cFELeaders::cFELeaders(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -22,8 +23,41 @@ cFELeaders::cFELeaders(const char* name, bool visible, bool enabled, int x, int 
     mUnk168 = 0;
     mUnk16C = 0;
     mUnk170 = 0;
-    mUnk174 = 0;
+    mPlayerInfoBar = 0;
     mUnk380 = 0;
+}
+
+// Lists the leaders in the statistic of the selected column.
+void cFELeaders::ShowSelected(int value) {
+    ShowLeaders(mFranchiseGrid->GetColumn(), value);
+}
+
+// Moves left in the list of players, unless the player information bar is up.
+bool cFELeaders::OnLeft(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        mFranchiseGrid->OnLeft();
+    return true;
+}
+
+// Left was let go: the list of players stops scrolling.
+bool cFELeaders::OnLeftReleased(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        mFranchiseGrid->OnLeftReleased();
+    return true;
+}
+
+// Moves right in the list of players, unless the player information bar is up.
+bool cFELeaders::OnRight(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        mFranchiseGrid->OnRight();
+    return true;
+}
+
+// Right was let go: the list of players stops scrolling.
+bool cFELeaders::OnRightReleased(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        mFranchiseGrid->OnRightReleased();
+    return true;
 }
 
 // Moves up in the list of players.
@@ -47,5 +81,61 @@ bool cFELeaders::OnDown(int pad) {
 // Down was let go: the list of players stops scrolling.
 bool cFELeaders::OnDownReleased(int pad) {
     mFranchiseGrid->OnDownReleased();
+    return true;
+}
+
+// Turns back the league, unless the player information bar is up.
+bool cFELeaders::OnPrevious(int pad) {
+    if (!mPlayerInfoBar->mVisible && mUnk134 != 1)
+        mLeagueSpin->OnPrevious(true);
+    return true;
+}
+
+// Stops turning back the league.
+bool cFELeaders::OnPreviousReleased(int pad) {
+    if (!mPlayerInfoBar->mVisible && mUnk134 != 1)
+        mLeagueSpin->OnPreviousReleased();
+    return true;
+}
+
+// Turns on the league, unless the player information bar is up.
+bool cFELeaders::OnNext(int pad) {
+    if (!mPlayerInfoBar->mVisible && mUnk134 != 1)
+        mLeagueSpin->OnNext(true);
+    return true;
+}
+
+// Stops turning on the league.
+bool cFELeaders::OnNextReleased(int pad) {
+    if (!mPlayerInfoBar->mVisible && mUnk134 != 1)
+        mLeagueSpin->OnNextReleased();
+    return true;
+}
+
+// Turns back the kind of statistic, unless the player information bar is up.
+bool cFELeaders::OnPrevious2(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        mCategorySpin->OnPrevious(true);
+    return true;
+}
+
+// Stops turning back the kind of statistic.
+bool cFELeaders::OnPrevious2Released(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        mCategorySpin->OnPreviousReleased();
+    return true;
+}
+
+// Turns on the kind of statistic, unless the player information bar is up.
+bool cFELeaders::OnNext2(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        mCategorySpin->OnNext(true);
+    return true;
+}
+
+// Stops turning on the kind of statistic.
+bool cFELeaders::OnNext2Released(int pad) {
+    if (!mPlayerInfoBar->mVisible)
+        mCategorySpin->OnNextReleased();
     return true;
 }

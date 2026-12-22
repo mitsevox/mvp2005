@@ -28,14 +28,19 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    // Lists the credits of the category.
+    void UpdateList();
+    // Loads the pictures of the rows in view.
+    void UpdatePictures();
+
 private:
     cFEGroup* mUser;
     cFEText* mScreenTitle;
     cFEGridGroup* mCell;
     cFESpinGroup* mCategorySpin;
     int mUnk144;
-    int mUnk148;
-    int mUnk14C;
+    int mCategory;
+    int mFirstRow;
     int mUnk150;
 };
 

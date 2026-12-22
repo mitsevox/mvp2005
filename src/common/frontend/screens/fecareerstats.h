@@ -42,15 +42,34 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    void SetActiveList(int list);
+    void Refresh(int sort, int row, int column);
+    void Unk80506E70();
+    bool Unk80507CC8();
+    int GetOtherList(int list);
+    void Unk80507FB8();
+
+    // Lights the list in use.
+    void LightActiveList();
+    // Sorts the players by the given statistic.
+    void Sort(int sort, int row, int column);
+    bool Unk80507C38();
+    bool Unk80507C80();
+    // Offers the buttons that fit the list in use.
+    void UpdateNavBar();
+    // Puts the player information bar away and shows the scroll buttons of the list in use.
+    void HidePlayerInfo();
+
 private:
     char mPad134[0x8]; // Not read yet.
-    cFEGridGroup* mGrid;
-    cFEGridGroup* mGridGrid;
+    cFEGridGroup* mSortGrid;
+    cFEGridGroup* mPlayerGrid;
     cFESpinGroup* mSortSpin;
     cFESpinGroup* mScrollSpin;
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
-    char mPad154[0x98]; // Not read yet.
+    int mActiveList;
+    char mPad158[0x94]; // Not read yet.
 };
 
 #endif

@@ -25,6 +25,9 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void Unk230(int value, int value2);
 
+    // Shows the winner of a playoff series.
+    void ShowSeries(int series, int league);
+
 private:
     cFESpinGroup* mSeriesSpin;
     cFETextList* mSeriesList;

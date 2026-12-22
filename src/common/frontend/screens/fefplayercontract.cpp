@@ -2,10 +2,36 @@
 
 #include "common/frontend/fegridgroup.h"
 
+extern const int gInterestTexts[];
+
 // Has no state of its own.
 cFEFPlayerContract::cFEFPlayerContract(const char* name, bool visible, bool enabled, int x, int y,
                                        int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
+
+// Runs the command that was picked on the navigation bar. The accept button signs or releases the
+// player, depending on which of the two it stands on.
+void cFEFPlayerContract::OnNavBar(int command, int pad) {
+    switch (command) {
+    case 0:
+        GoBack();
+        break;
+    case 1:
+        MakeOffer();
+        break;
+    case 2:
+        AskToRelease();
+        break;
+    case 3:
+        int button = GetSelectedButton();
+        if (button == 4) {
+            OnNavBar(1, pad);
+        } else if (button == 5) {
+            OnNavBar(2, pad);
+        }
+        break;
+    }
+}
 
 // Moves up in the list of terms.
 bool cFEFPlayerContract::OnUp(int pad) {
@@ -59,4 +85,18 @@ bool cFEFPlayerContract::OnRightReleased(int pad) {
 void cFEFPlayerContract::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
     mCell->SetHighlighted(enabled);
+}
+
+// The text for a value: the table is in steps of five, or of four, from the highest down.
+int cFEFPlayerContract::Unk80476220(int value, bool byFive) {
+    return gInterestTexts[Unk80476134(value, byFive)];
+}
+
+// A pick with the pointer: signs or releases the player when it is on one of those two buttons.
+bool cFEFPlayerContract::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mCell && IsOnButton(element)) {
+        OnNavBar(3, 0);
+        return true;
+    }
+    return false;
 }

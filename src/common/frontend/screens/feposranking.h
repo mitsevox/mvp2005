@@ -42,13 +42,26 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    void SetActiveList(int list);
+    void Refresh(int position);
+    void Unk80459224();
+
+    // Lights the list in use and the arrows that go with it.
+    void LightActiveList();
+    void Unk80458BA4(int position);
+    // The number of the other one of the two lists.
+    int GetOtherList(int list);
+    void Unk8045AB6C();
+    void Unk8045AC2C();
+
 private:
     char mPad134[0x8]; // Not read yet.
     cFEGridGroup* mRankings;
     cFEGridGroup* mRoster;
     cFESpinGroup* mPositionSpin;
     cFESpinGroup* mRosterSpin;
-    char mPad14C[0x68c]; // Not read yet.
+    int mActiveList;
+    char mPad150[0x688]; // Not read yet.
 };
 
 #endif

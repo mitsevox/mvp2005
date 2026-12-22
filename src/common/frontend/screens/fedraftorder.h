@@ -33,18 +33,24 @@ public:
     virtual void Unk238();
     virtual void Unk240();
 
+    void Unk80448334();
+    // Clears the player information bar and offers it on the navigation bar again.
+    void HidePlayerInfo();
+    // Fills the list of rounds and the picks of the chosen one.
+    void UpdateRounds();
+
 private:
     cFEGridGroup* mPicks;
     char mPad138[0x4]; // Not read yet.
     cFETextList* mRoundList;
     cFESpinGroup* mRoundSpin;
-    int mUnk144;
+    cFEScreen* mPlayerInfoBar;
     int mUnk148;
     int mUnk14C;
     int mUnk150;
     char mPad154[0x8]; // Not read yet.
     int mUnk15C;
-    int mUnk160;
+    int mShownRounds;
 };
 
 #endif

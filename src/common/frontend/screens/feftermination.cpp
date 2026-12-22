@@ -1,5 +1,9 @@
 #include "common/frontend/screens/feftermination.h"
 
+#include "common/frontend/femanager.h"
+
+#include <string.h>
+
 // Has no state of its own.
 cFEFTermination::cFEFTermination(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
@@ -29,7 +33,22 @@ void cFEFTermination::Unk238() {}
 // Nothing to do.
 void cFEFTermination::Unk240() {}
 
+// The popup was closed: goes on to the next screen.
+void cFEFTermination::OnPopupClosed(int choice, cFEMenuScreen* screen) {
+    cFEManager::Get()->GoToNextScreen(screen);
+}
+
+// Always false.
+bool cFEFTermination::Unk804A334C(int choice, int screen) {
+    return false;
+}
+
 // Always false, as for any screen.
 bool cFEFTermination::Unk248(int value) {
     return false;
+}
+
+// Goes on to the offer of another team, or to the screen that says there is none.
+void cFEFTermination::GetNextScreen(char* name) {
+    strncpy(name, mHasOffer ? "JOBOFFER" : "NOJOBOFFER", 16);
 }

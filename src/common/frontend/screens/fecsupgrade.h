@@ -25,6 +25,9 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
 
+    // Shows the picture and the cost of the given level.
+    void ShowLevel(int level);
+
 private:
     cFEGridGroup* mLevels;
     cFEGroup* mInfo;
