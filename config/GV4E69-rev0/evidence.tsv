@@ -32669,7 +32669,6 @@ external	0x80324BF8	-	fn_80324BF8(const TimelineEvent*, int)	inferred	-	-	T3 (E6
 external	0x80324BA8	-	fn_80324BA8(const TimelineEvent*, int)	inferred	-	-	T3 (E6). QueueHitAndPlayReplay passes the event and 0 at 0x80168ED4. It returns whether 0x80324AE8 accepts the event and the base at event +0xC is 2, third.
 external	0x80324B58	-	fn_80324B58(const TimelineEvent*, int)	inferred	-	-	T3 (E6). QueueHitAndPlayReplay passes the event and 0 at 0x80168EE8. It returns whether 0x80324AE8 accepts the event and the base at event +0xC is 1, second.
 external	0x80324B0C	-	fn_80324B0C(const TimelineEvent*, int)	inferred	-	-	T3 (E6). QueueHitAndPlayReplay passes the event and 0 at 0x80168F04. It returns whether 0x80324AE8 accepts the event and the base at event +0xC is 0, first.
-external	0x80316BC0	-	fn_80316BC0(cRenderManager*, int)	inferred	-	-	T3 (E6). StartJumbotronScripts passes the render manager and 0 after it has shown view 0 (0x8015A228).
 external	0x802B2EE0	-	fn_802B2EE0(void*)	inferred	-	-	T3 (E6). StartJumbotronScripts passes the address of asset manager +0xAF4 at its end (0x8015A58C).
 external	0x8061BE30	-	lbl_8061BE30, no scripts on the big screen	inferred	-	-	T4 (E6). guess: StartJumbotronScripts returns at once when it is set.
 external	0x80620150	-	lbl_80620150, the big screen's viewport name	inferred	-	-	T3 (E6). StartJumbotronScripts passes the string to SetViewport of view 0.

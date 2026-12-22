@@ -23,6 +23,7 @@
 #include "common/assetmanager/assetmanager_io.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "realcore/realmem.h"
+#include "unk/debugtext.h"
 
 #include <cmath>
 #include <stdio.h>
@@ -46,7 +47,6 @@ int fn_80324BF8(const TimelineEvent* event, int);
 int fn_80324BA8(const TimelineEvent* event, int);
 int fn_80324B58(const TimelineEvent* event, int);
 int fn_80324B0C(const TimelineEvent* event, int);
-void fn_80316BC0(cRenderManager* renderer, int);
 void fn_802B2EE0(void*);
 void fn_80327214(cTimelineSamples* samples);
 int fn_8018240C(cStadium* stadium, int side);
@@ -569,7 +569,7 @@ void cScriptManager::StartJumbotronScripts()
     cPresentationView* view = mScene->GetLayer(0);
     view->SetViewport(lbl_80620150);
     view->mVisible = 1;
-    fn_80316BC0(lbl_8061FEDC, 0);
+    lbl_8061FEDC->Unk80316BC0(0);
     ScriptDispatchRequest choice = PickReplay(4);
     if (choice.mReason != REPLAY_NONE) {
         cScriptRequestList list;
@@ -1297,7 +1297,7 @@ void cScriptManager::StartWalkOff()
     if (MEM_largestunused(0) <= 0x1B7FF)
         return;
     int intensity = GetEndingIntensity();
-    Unk80303CA0("End of game intensity %d", 4.0f, 0.4f, 0.4f, intensity + 1);
+    ShowDebugText(4.0f, 0.4f, 0.4f, "End of game intensity %d", intensity + 1);
     if (intensity == 3)
         return;
     bool first = false;
@@ -2214,8 +2214,8 @@ void cScriptManager::UpdateDemo()
         cScriptRequestList list;
         list.AddById((ScriptId)mDemo.mScript, mDemo.mVariant + 1, 1, 0, mDemo.mSide, kNoArguments, 0);
         mScene->GetLayerPlayback(1)->Append(list);
-        Unk80303CA0(list.mRequests[0].mName, 4.0f, 0.25f, 0.25f);
-        Unk80303CA0("Cam %d", 4.0f, 0.25f, 0.28f, mDemo.mCamera);
+        ShowDebugText(4.0f, 0.25f, 0.25f, list.mRequests[0].mName);
+        ShowDebugText(4.0f, 0.25f, 0.28f, "Cam %d", mDemo.mCamera);
         lbl_80621518 = 1;
         lbl_80621528 = 1;
         lbl_8062152C = mDemo.mCamera + 1;
@@ -2625,7 +2625,7 @@ void cScriptManager::StartHomeRun(int celebrate)
     if (celebrate) {
         if (lbl_8061EA68->mUnk328) {
             int level = lbl_8061EA68->mUnk324;
-            Unk80303CA0("HomeRun Celebration level %d\n", 2.0f, 0.25f, 0.4f, level + 1);
+            ShowDebugText(2.0f, 0.25f, 0.4f, "HomeRun Celebration level %d\n", level + 1);
             switch (level) {
             case 1:
                 StartQueuedScript(SCRIPT_HOMERUN_VENU_LEVEL1, &list, 0, 10, 0);
@@ -2665,7 +2665,7 @@ int cScriptManager::GetEndingIntensity()
     cBackend* game = mScene->mBackend;
     if (lbl_80621520)
         return lbl_80621524;
-    if (game->mSettings->mAutoSkipScripts == 1)
+    if (game->mSettings->mIsDemo == 1)
         return mScene->mRandom->Random(4, "/mvp2004/source/common/script/scriptmanager.cpp", 5157);
     int winner;
     if (game->mGame.GetState()->mTeams[0].GetRuns() > game->mGame.GetState()->mTeams[1].GetRuns())
@@ -2713,7 +2713,7 @@ void cScriptManager::StartGameEnding()
         return;
     mScene->mBall->SetModelNoPose(1);
     int intensity = GetEndingIntensity();
-    Unk80303CA0("End of game intensity %d", 4.0f, 0.4f, 0.4f, intensity + 1);
+    ShowDebugText(4.0f, 0.4f, 0.4f, "End of game intensity %d", intensity + 1);
     cBackend* game = mScene->mBackend;
     bool winner = game->mGame.GetState()->mTeams[0].GetRuns() <= game->mGame.GetState()->mTeams[1].GetRuns();
     bool wonInTop = !winner && game->mGame.GetState()->mState.mBattingSide == TEAM_AWAY;
