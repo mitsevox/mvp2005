@@ -12,6 +12,29 @@ public:
     virtual int FileExists(const char* filename) = 0;
 };
 
+// What a registered member is, and so how its text is read.
+enum cTuningMemberType {
+    kTuningLabel = 0,       // text for the reader of the file, without a value
+    kTuningInt = 1,
+    kTuningByte = 2,
+    kTuningShort = 3,
+    kTuningBool = 4,
+    kTuningFloat = 5,
+    kTuningString = 6,
+    kTuningHash = 7,        // a name, stored as its hash
+    kTuningHashEnum = 8,    // the same, one of a list of names
+    kTuningByteEnum = 9,    // a number that stands for one of a list, in a byte
+    kTuningEnum = 10,       // the same in an int
+    kTuningReference = 11,  // the name of a record of certain types, stored as its hash
+    kTuningParsable = 12,   // read by the value's own Parse
+    kTuningNamedEnum = 13,  // one of a list of names, stored as its place in the list
+    kTuningIntTriple = 14,
+    kTuningBit = 15,        // one bit of an int, set or cleared
+    kTuningGroupStart = 16,
+    kTuningGroupEnd = 17,
+    kTuningColor = 18       // three numbers up to 255, stored as fractions
+};
+
 // Metadata for one named member while its tuning record is being registered.
 struct cTuningMemberRegistration {
     int mType;

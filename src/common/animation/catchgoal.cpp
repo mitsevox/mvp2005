@@ -310,7 +310,7 @@ int cCatchGoal::Update(cPlayer* player)
     }
     if (mFlag12)
         ShowDebugText(1.0f / 60.0f, 0.3f, 0.3f, "Fail To Catch Assignment");
-    if (player->mFlag71C_8000) {
+    if (player->mHeldOffWall) {
         if (FlatDistanceSquared(player->GetPosition(), GetCatchPoint()) > 9216.0f) {
             float time = ball->FindNextEventTime(0.0f, 3);
             if (time != -1.0f) {
@@ -807,7 +807,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
         int isFirst = selection[1] == lbl_8061EC9C[0];
         int result = node->PlayAhead(target, state, key, &left, pointCount, selection, points, 0,
                                      0, flags | 2);
-        if (!(result & 0x10000)) {
+        if (!(result & cAnimationNode::kReached)) {
             if (result & 1) {
                 if (isFirst) {
                     points[0] = target->GetPoint();

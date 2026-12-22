@@ -44,6 +44,8 @@ struct cNodePlace {
     cNodePlace() : mNext(0), mNode(-1) {}
     ~cNodePlace() {}
 
+    enum { kCount = 1400 }; // how many places are noted at most
+
     void SetHeading(float heading) { mHeading = (signed char)(heading * (127.0f / 3.14159265f)); }
     float GetHeading() const { return mHeading * (3.14159265f / 127.0f); }
 
@@ -55,7 +57,7 @@ struct cNodePlace {
     short mX;               // 0x8
     short mZ;               // 0xA
 };
-cNodePlace lbl_8069596C[1400];
+cNodePlace lbl_8069596C[cNodePlace::kCount];
 
 unsigned int lbl_80699B0C = HashString("cState", 0);
 unsigned int lbl_80699B10 = HashString("cSubContainer", 0);
@@ -140,7 +142,8 @@ float FindTransition(cTunables** connections, int count, cAnimInfo* info, unsign
 cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* info,
                                  unsigned int animName, float last, float fraction);
 
-// A quaternion that is kept as four plain numbers, for the functions that take a cQuat.
+// A quaternion that is kept as four plain numbers, for the functions that take a cQuat. The result
+// is the function's own copy, so it only lasts for the call it is passed to.
 inline const cQuat& AsQuat(COORD4 quat)
 {
     return *(cQuat*)&quat;
@@ -162,6 +165,8 @@ inline void MultiplyTurns(const COORD4& a, const COORD4& b, COORD4* turn)
     turn->w = -a.x * b.x - a.y * b.y - a.z * b.z + a.w * b.w;
 }
 
+// How alike two turns are: 1 for the same one, and below 0 when one of them goes the long way
+// round.
 inline float DotProduct(const COORD4& a, const COORD4& b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
@@ -170,7 +175,7 @@ inline float DotProduct(const COORD4& a, const COORD4& b)
 // Mixes two rotations, going the short way round, and makes the result a unit quaternion again.
 inline void BlendTurns(const COORD4& from, const COORD4& to, float t, COORD4* result)
 {
-    float dot;
+    float dot; // Not used.
     float fraction = t;
     float scale;
     if (DotProduct(from, to) > 0.0f) {
@@ -309,80 +314,80 @@ cTunables::~cTunables()
 // Exposes a Boolean value to the tuning system.
 void cTunables::AddBool(const char* name, bool* value, const char* range, const char* def)
 {
-    AddMember(4, 0, name, value, range, def, 0);
+    AddMember(kTuningBool, 0, name, value, range, def, 0);
 }
 
 // Exposes an integer value with its range and default text.
 void cTunables::AddInt(const char* name, int* value, const char* range, const char* def)
 {
-    AddMember(1, 0, name, value, range, def, 0);
+    AddMember(kTuningInt, 0, name, value, range, def, 0);
 }
 
 // Keeps small integer settings in their existing byte fields.
 void cTunables::AddByte(const char* name, char* value, const char* range, const char* def)
 {
-    AddMember(2, 0, name, value, range, def, 0);
+    AddMember(kTuningByte, 0, name, value, range, def, 0);
 }
 
 // Exposes a floating-point value with its range and default text.
 void cTunables::AddFloat(const char* name, float* value, const char* range, const char* def)
 {
-    AddMember(5, 0, name, value, range, def, 0);
+    AddMember(kTuningFloat, 0, name, value, range, def, 0);
 }
 
 // Adds a line of explanatory text without binding a value.
 void cTunables::AddLabel(const char* name, const char* text)
 {
-    AddMember(0, 0, name, 0, 0, text, 0);
+    AddMember(kTuningLabel, 0, name, 0, 0, text, 0);
 }
 
 // Registers text and, when provided, the destination buffer's limit.
 void cTunables::AddString(const char* name, char* value, int maxLength, const char* text)
 {
-    AddMember(6, 0, name, value, text, 0, maxLength);
+    AddMember(kTuningString, 0, name, value, text, 0, maxLength);
 }
 
 // A named reference accepts records from the supplied types.
 void cTunables::AddHash(const char* name, unsigned int* value, const char* typeNames)
 {
-    AddMember(11, 0, name, value, typeNames, 0, 0);
+    AddMember(kTuningReference, 0, name, value, typeNames, 0, 0);
 }
 
 // A name stored as a hash needs no list of type choices.
 void cTunables::AddHash(const char* name, unsigned int* value)
 {
-    AddMember(7, 0, name, value, 0, 0, 0);
+    AddMember(kTuningHash, 0, name, value, 0, 0, 0);
 }
 
 // The stored value is the selected name's hash.
 void cTunables::AddHashEnum(const char* name, unsigned int* value, const char* choices)
 {
-    AddMember(8, 0, name, value, choices, 0, 0);
+    AddMember(kTuningHashEnum, 0, name, value, choices, 0, 0);
 }
 
 // Registers an ordinal selection using the four-argument format.
 void cTunables::AddEnum(const char* name, int* value, const char* choices, const char* extra)
 {
-    AddMember(13, 0, name, value, choices, extra, 0);
+    AddMember(kTuningNamedEnum, 0, name, value, choices, extra, 0);
 }
 
 // Stores the chosen item's position in the choice list.
 void cTunables::AddEnum(const char* name, int* value, const char* choices)
 {
-    AddMember(10, 0, name, value, choices, 0, 0);
+    AddMember(kTuningEnum, 0, name, value, choices, 0, 0);
 }
 
 // Preserves a three-integer setting as one entry in the tuning text.
 void cTunables::AddIntTriple(const char* name, int* values)
 {
-    AddMember(14, 0, name, values, 0, 0, 0);
+    AddMember(kTuningIntTriple, 0, name, values, 0, 0, 0);
 }
 
 // Leaves text conversion to the registered value's parser.
 void cTunables::AddParsable(const char* kind, const char* name, cParsable* value,
                             const char* format)
 {
-    AddMember(12, kind, name, value, format, 0, 0);
+    AddMember(kTuningParsable, kind, name, value, format, 0, 0);
 }
 
 // Queries the record's name hook before forwarding the member registration.
@@ -412,7 +417,7 @@ void cTunables::EndGroup(const char* group)
 // Exposes an RGB triplet stored as normalized floats.
 void cTunables::AddColor(const char* name, COORD3* color)
 {
-    AddMember(0x12, 0, name, color, 0, 0, 0);
+    AddMember(kTuningColor, 0, name, color, 0, 0, 0);
 }
 
 // Reserves descriptors for the largest tuning record loaded this session.
@@ -515,7 +520,7 @@ void RecordTuningMember(const char*, int type, const char*, const char* name,
 // Starts a group in the registration workspace without binding a value.
 void RecordTuningGroupStart(const char*, const char* group)
 {
-    lbl_80624254[lbl_806EFC10].mType = 16;
+    lbl_80624254[lbl_806EFC10].mType = kTuningGroupStart;
     strcpy(lbl_80624254[lbl_806EFC10].mName, group);
     lbl_80624254[lbl_806EFC10].mValue = 0;
     lbl_80624254[lbl_806EFC10].mOptions = 0;
@@ -526,7 +531,7 @@ void RecordTuningGroupStart(const char*, const char* group)
 // Marks the end of a named group in the registration workspace.
 void RecordTuningGroupEnd(const char*, const char* group)
 {
-    lbl_80624254[lbl_806EFC10].mType = 17;
+    lbl_80624254[lbl_806EFC10].mType = kTuningGroupEnd;
     strcpy(lbl_80624254[lbl_806EFC10].mName, group);
     lbl_80624254[lbl_806EFC10].mValue = 0;
     lbl_80624254[lbl_806EFC10].mOptions = 0;
@@ -593,24 +598,24 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
         void* value = lbl_80624254[index].mValue;
         if (value) {
             switch (lbl_80624254[index].mType) {
-            case 1:
-            case 10:
+            case kTuningInt:
+            case kTuningEnum:
                 *(int*)lbl_80624254[index].mValue = atoi(text);
                 break;
-            case 2:
-            case 9:
+            case kTuningByte:
+            case kTuningByteEnum:
                 *(char*)lbl_80624254[index].mValue = atoi(text);
                 break;
-            case 3:
+            case kTuningShort:
                 *(short*)lbl_80624254[index].mValue = atoi(text);
                 break;
-            case 4:
+            case kTuningBool:
                 *(bool*)lbl_80624254[index].mValue = atoi(text) ? true : false;
                 break;
-            case 5:
+            case kTuningFloat:
                 *(float*)lbl_80624254[index].mValue = atof(text);
                 break;
-            case 6: {
+            case kTuningString: {
                 char* string = (char*)value;
                 int length = lbl_80624254[index].mLength;
                 if (length) {
@@ -622,12 +627,12 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                 }
                 break;
             }
-            case 7:
-            case 8:
-            case 11:
+            case kTuningHash:
+            case kTuningHashEnum:
+            case kTuningReference:
                 *(unsigned int*)lbl_80624254[index].mValue = HashString(text, 0);
                 break;
-            case 13: {
+            case kTuningNamedEnum: {
                 const char* choices = lbl_80624254[index].mOptions;
                 int choice = 0;
                 int length = strlen(text);
@@ -645,10 +650,10 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                 *(int*)lbl_80624254[index].mValue = choice;
                 break;
             }
-            case 12:
+            case kTuningParsable:
                 ((cParsable*)value)->Parse(text, strlen(text));
                 break;
-            case 14: {
+            case kTuningIntTriple: {
                 int first = 0;
                 int second = 0;
                 int third = 0;
@@ -658,7 +663,7 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                 ((int*)lbl_80624254[index].mValue)[2] = third;
                 break;
             }
-            case 18: {
+            case kTuningColor: {
                 float scale = 1.0f / 255.0f;
                 int red = 0;
                 int green = 0;
@@ -669,12 +674,12 @@ void SetTuningMember(unsigned int typeId, int index, const char* text)
                 ((float*)lbl_80624254[index].mValue)[2] = blue * scale;
                 break;
             }
-            case 15: {
+            case kTuningBit: {
                 int set = atoi(text);
                 int mask = atoi(lbl_80624254[index].mOptions);
                 if (set > 0)
                     *(int*)lbl_80624254[index].mValue |= mask;
-                else
+                else // Clears the whole word: the mask is negated with ! and not with ~.
                     *(int*)lbl_80624254[index].mValue &= !mask;
                 break;
             }
@@ -1038,8 +1043,9 @@ int cTunablesList::Table::FindValue(unsigned int nameHash)
 // member names, then each record's name and the text of its members.
 void cTunablesList::Table::Parse(const char* text, int length)
 {
+    enum { kValueCapacity = 30000 };
     if (text && length) {
-        char* value = new ((cMemHeap*)0x100) char[30000];
+        char* value = new ((cMemHeap*)0x100) char[kValueCapacity];
         const char* cursor = text;
         int copied = 0;
         while (text[length - 1] == '\n' || text[length - 1] == '\r')
@@ -1091,7 +1097,7 @@ void cTunablesList::Table::Parse(const char* text, int length)
                 for (int j = 0; j < valueCount; ++j) {
                     SplitToken(&cursor, &remaining, ' ', &token, &tokenLength);
                     int index = atoi(token);
-                    CopyToken(cursor, length, value, 30000, ';', &copied);
+                    CopyToken(cursor, length, value, kValueCapacity, ';', &copied);
                     cursor += copied + 1;
                     if (known)
                         SetTuningMember(typeId, mNames[index].mMemberIndex, value);
@@ -1101,7 +1107,7 @@ void cTunablesList::Table::Parse(const char* text, int length)
             }
         }
         mEntries->SortEntries();
-        delete value;
+        delete value; // Not delete[], though it is an array.
     }
 }
 
@@ -1294,6 +1300,7 @@ void cAnimationEventList::Parse(const char* text, int size)
     i = 0;
     while (i < mCount - 1) {
         if (mEntries[i].mTime > mEntries[i + 1].mTime) {
+            // Not a swap: both places get the later entry, and the earlier one is lost.
             cAnimationEventEntry entry;
             entry = mEntries[i + 1];
             mEntries[i + 1] = entry;
@@ -1312,9 +1319,9 @@ void cAnimationEventList::DispatchEvents(cWarpObject* target, const int* indices
 {
     int boundary = lbl_8062427C;
     for (int i = 0; i < count; ++i) {
-        if (indices[i] == -1) {
+        if (indices[i] == kEnded) {
             listener->HandleEvent(boundary, 0, 0);
-        } else if (indices[i] == -2) {
+        } else if (indices[i] == kStartedOver) {
             listener->HandleEvent(boundary, 0, 1);
         } else {
             cAnimationEvent* event = GetEvent(indices[i]);
@@ -1414,6 +1421,7 @@ int cAnimationNode::GetNodeAtTime(int node, unsigned int event, COORD3* position
             playback->mWeight = slot->mChoice.mWeights[i];
         }
     }
+    // The warps are gone through here and after the pose, but nothing is done with them.
     for (int i = 0; i < Slot::kWarpCount; ++i) {
     }
     if (!lbl_806242A0)
@@ -1635,7 +1643,7 @@ void cAnimationNode::Update(int flags)
     }
 
     mPlaybacks.mCount = 0;
-    int found[10];
+    int found[kFoundCapacity];
     int foundCount = 0;
     cAnimInfo* info = 0;
     float weights[2];
@@ -1727,8 +1735,8 @@ void cAnimationNode::Update(int flags)
         SetSlotAge(-1);
     }
 
-    int needsPlace = UpdateEvents(mPlaybacks.mEntries, mPlaybacks.mCount, &mEventIndex, found, 10,
-                                  &foundCount);
+    int needsPlace = UpdateEvents(mPlaybacks.mEntries, mPlaybacks.mCount, &mEventIndex, found,
+                                  kFoundCapacity, &foundCount);
     if (!mBodyPart) {
         bool showPose = needsPlace || (flags & cWarpObject::kWithHands);
         int poseFlags = cWarpObject::kMoving;
@@ -2079,7 +2087,7 @@ void cAnimationNode::StartSlot(float offset, unsigned int state, int mode, unsig
             slot->mChoice = choice;
     }
     bool atEvent = toEvent && toEvent != lbl_806242B0;
-    if (offset != 0.0f || atEvent || mode > 1) {
+    if (offset != 0.0f || atEvent || mode > cTransition::kDuringEvent) {
         if (slot->mChoice.mAssetCount > 0) {
             cAnimation* animation = slot->mChoice.mAssets[0]->GetAsset()->GetAnimation();
             if (animation) {
@@ -2093,14 +2101,14 @@ void cAnimationNode::StartSlot(float offset, unsigned int state, int mode, unsig
                         offset = 0.0f;
                     else
                         offset += events.GetEventTime(index);
-                    if (mode > 1) {
+                    if (mode > cTransition::kDuringEvent) {
                         eventTime = events.GetEventTime(index);
                         duration = events.GetEventDuration(index);
                     }
-                } else if (mode > 1) {
+                } else if (mode > cTransition::kDuringEvent) {
                     duration = frames;
                 }
-                if (mode > 1) {
+                if (mode > cTransition::kDuringEvent) {
                     float part;
                     if (fromEvent == lbl_806242B0) {
                         part = mSlots[(mSlot + 2) % 3].mTime;
@@ -2119,7 +2127,7 @@ void cAnimationNode::StartSlot(float offset, unsigned int state, int mode, unsig
                                 previousTime) /
                                previousDuration;
                     }
-                    if (mode == 3)
+                    if (mode == cTransition::kReverseProgress)
                         part = 1.0f - part;
                     offset += duration * part;
                 }
@@ -2272,7 +2280,7 @@ float FindTransition(cTunables** connections, int count, cAnimInfo* info, unsign
                 if (time > end) {
                     foundTransition = option;
                     found = candidates[j];
-                } else if (timeEnd >= start && option->GetBlendStart() > 0) {
+                } else if (timeEnd >= start && option->GetBlendStart() > cTransition::kAtEvent) {
                     time = start;
                     foundTransition = option;
                     found = candidates[j];
@@ -2296,7 +2304,7 @@ cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* in
                                  unsigned int animName, float last, float fraction)
 {
     cTransition* transition = connection->GetTransition(lbl_806242B0);
-    if ((!transition || transition->GetBlendStart() <= 0) && info) {
+    if ((!transition || transition->GetBlendStart() <= cTransition::kAtEvent) && info) {
         float frames = -1.0f;
         float start = 0.0f;
         float end = 0.0f;
@@ -2304,7 +2312,7 @@ cTransition* FindBlendTransition(cAnimationConnection* connection, cAnimInfo* in
         int i = events.GetCount();
         while (!transition && i--) {
             transition = connection->GetTransition(events.GetEventType(i));
-            if (!transition || transition->GetBlendStart() > 0) {
+            if (!transition || transition->GetBlendStart() > cTransition::kAtEvent) {
                 if (frames < 0.0f) {
                     frames = lbl_80624278->QueryAnimationDuration(animName);
                     start = last * frames;
@@ -2446,7 +2454,8 @@ void GetTransitionTimes(cAnimationConnection* connection, cTransition* transitio
                 if (time >= frame) {
                     *wait = time - frame;
                     found = 1;
-                } else if (transition->GetBlendStart() > 0 && frame < time + duration) {
+                } else if (transition->GetBlendStart() > cTransition::kAtEvent &&
+                           frame < time + duration) {
                     *wait = 0.0f;
                     found = 1;
                 }
@@ -2467,7 +2476,7 @@ void GetTransitionTimes(cAnimationConnection* connection, cTransition* transitio
         }
     } else if (transition) {
         found = 1;
-        if (transition->GetBlendStart() > 1) {
+        if (transition->GetBlendStart() > cTransition::kDuringEvent) {
             if (transition->GetFromEvent() == lbl_806242B0) {
                 duration = frames;
                 time = 0.0f;
@@ -2488,14 +2497,14 @@ void GetTransitionTimes(cAnimationConnection* connection, cTransition* transitio
             cAnimationEventList* nextEvents = &next->GetAnimInfo()->GetEvents();
             int index = nextEvents->FindEventType(transition->GetToEvent());
             *start = nextEvents->GetEventTime(index);
-            if (mode > 1)
+            if (mode > cTransition::kDuringEvent)
                 nextDuration = nextEvents->GetEventDuration(index);
-        } else if (mode > 1) {
+        } else if (mode > cTransition::kDuringEvent) {
             nextDuration = next->GetFrameCount();
         }
-        if (mode > 1 && frame >= time) {
+        if (mode > cTransition::kDuringEvent && frame >= time) {
             float part = (frame - time) / duration;
-            if (mode == 3)
+            if (mode == cTransition::kReverseProgress)
                 part = 1.0f - part;
             *start += nextDuration * part;
         }
@@ -2669,9 +2678,9 @@ void cAnimationNode::HandleEvent(int event, void* payload, int value)
 // The animations count by their share of the player's movement.
 float cAnimationNode::GetTimeToEvent(unsigned int event, int ignoreRate)
 {
-    float lengths[4];
-    float weights[4];
-    cAnimInfo* infos[4];
+    float lengths[kMovingCapacity];
+    float weights[kMovingCapacity];
+    cAnimInfo* infos[kMovingCapacity];
     float frame = 0.0f;
     float length = 0.0f;
     int first = -1;
@@ -2707,17 +2716,16 @@ float cAnimationNode::GetTimeToEvent(unsigned int event, int ignoreRate)
 }
 
 // Lists the events the playing animations reached this frame and starts a repeating animation over.
-// Returns whether one of the events needs a place. -2 in the list is the start of a repeat and -1
-// the end of an animation.
+// Returns whether one of the events needs a place.
 int cAnimationNode::UpdateEvents(cWarpPlayback* playbacks, int count, int* last, int* found,
                                  int capacity, int* foundCount)
 {
     if (!count)
         return 0;
 
-    float lengths[4];
-    float weights[4];
-    cAnimInfo* infos[4];
+    float lengths[kMovingCapacity];
+    float weights[kMovingCapacity];
+    cAnimInfo* infos[kMovingCapacity];
     int first = -1;
     int i;
     for (i = 0; i < count; ++i) {
@@ -2743,7 +2751,7 @@ int cAnimationNode::UpdateEvents(cWarpPlayback* playbacks, int count, int* last,
             *last = -1;
             to -= 1.0f;
             from -= 1.0f;
-            found[(*foundCount)++] = -2;
+            found[(*foundCount)++] = cAnimationEventList::kStartedOver;
             to = ClampBetween(0.0f, to, 1.0f);
             for (i = first; i < count; ++i)
                 playbacks[i].mFraction = to;
@@ -2761,7 +2769,7 @@ int cAnimationNode::UpdateEvents(cWarpPlayback* playbacks, int count, int* last,
                  (FindEvents(from, playbacks[first].mFraction, lengths, weights, infos,
                              count - first, last, found, capacity, foundCount, ended) != 0);
     if (ended)
-        found[(*foundCount)++] = -1;
+        found[(*foundCount)++] = cAnimationEventList::kEnded;
 
     if (first > 0) {
         if (playbacks[0].mInfo->GetPlayback()->mLoop > 0) {
@@ -2784,7 +2792,7 @@ int cAnimationNode::FindEvents(float from, float to, const float* lengths, const
 {
     int anyPlaced = 0;
     int done = 0;
-    cAnimationEventList* lists[4];
+    cAnimationEventList* lists[kMovingCapacity];
     int index;
     for (index = 0; index < count; ++index)
         lists[index] = &infos[index]->GetEvents();
@@ -3118,7 +3126,7 @@ void cConnection::ResolveTransitions()
         if (count) {
             do {
                 cTransition* transition = (cTransition*)transitions.GetAt(index);
-                mHasBlendTransitions = transition->GetBlendStart() > 0;
+                mHasBlendTransitions = transition->GetBlendStart() > cTransition::kAtEvent;
             } while (!mHasBlendTransitions && index--);
         }
     }
@@ -3184,7 +3192,7 @@ void cConduit::ResolveTransitions()
         if (count) {
             do {
                 cTransition* transition = (cTransition*)transitions.GetAt(index);
-                mHasBlendTransitions = transition->GetBlendStart() > 0;
+                mHasBlendTransitions = transition->GetBlendStart() > cTransition::kAtEvent;
             } while (!mHasBlendTransitions && index--);
         }
     }
@@ -3228,7 +3236,7 @@ cTransition::cTransition() : cTunables(lbl_80695964)
     mToOffset = 0.0f;
     mBlendDuration = 0.0f;
     mBlendFunction = 0;
-    mBlendStart = 0;
+    mBlendStart = kAtEvent;
     mToEvent = 0;
     mFromEvent = 0;
 }
@@ -3423,9 +3431,9 @@ int cAnimation::GetNodePositions(cChooseContext* context, int count, int* nodes,
                 }
                 short frame = (short)(time + 0.0001f);
                 if (Abs(time - frame) < 0.0001f && count == 1 && !(option & 2) &&
-                    lbl_806242BC + 1 < 1400) {
+                    lbl_806242BC + 1 < cNodePlace::kCount) {
                     if (!lbl_806242BC) {
-                        for (int i = 0; i < 1400; ++i)
+                        for (int i = 0; i < cNodePlace::kCount; ++i)
                             lbl_8069596C[i].mNode = -1;
                     }
                     index = lbl_806242BC;
@@ -3843,9 +3851,7 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
 }
 
 // Follows the graph from the state's animation to the asked one, as the player would, and then
-// plays on to the event. Bit 16 of the answer says that it got there: with 1 a step had no
-// connection and with 2 the time was up first. Without it 1 means that the event had passed, 2 that
-// the animation has no such event and 3 that there was nothing to play.
+// plays on to the event.
 int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event,
                               float* time, int count, int* nodes, COORD3* positions,
                               COORD3* angles, cAnimationEvent** foundEvent, int flags)
@@ -3929,7 +3935,7 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
         event = lbl_806242B8;
     next.mChoice.mAssetCount = 0;
 
-    float unused = 0.0f;
+    float unused = 0.0f; // Set in three places and never read.
     float start;
     float frames;
     MATRIX4 placement;
@@ -3943,8 +3949,8 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
     unsigned int kind = state->mKindId;
     cAnimation* current = 0;
     cAnimInfo* info = 0;
-    int result = 0x10000;
-    while (kind && kind != animation && (result & 0x10000) && !timeUp) {
+    int result = kReached;
+    while (kind && kind != animation && (result & kReached) && !timeUp) {
         cTunables* connections[4];
         cAnimationConnection* connection;
         cTransition* transition;
@@ -3964,19 +3970,19 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
             nextKind = connection->GetDestination(animation, mContext);
         } else {
             nextKind = animation;
-            result = 0x10001;
+            result = kReachedByCut;
             unused = 0.0f;
         }
         LoadSlot(nextKind, &next, mContext, 1, (int)state);
         if (!next.mChoice.mAssetCount) {
-            result = 3;
+            result = kNothingToPlay;
             break;
         }
         for (i = 0; i < Slot::kWarpCount; ++i)
             state->mWarps[i] = next.mWarps[i];
         cAnimation* nextAnimation = next.mChoice.mAssets[0]->GetAsset()->GetAnimation();
         if (choice && !choice->mAssetCount) {
-            result = 3;
+            result = kNothingToPlay;
             break;
         }
         if (connection) {
@@ -4021,7 +4027,7 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
             if (needsPlace) {
                 float to = floorf((frame + wait) * 10.0f + 0.5f) * 0.1f;
                 if (to >= frames)
-                    to = 9999.0f;
+                    to = cAnimation::kEnd;
                 *positions = gZeroCoord3;
                 angles->y = 0.0f;
                 if (adjusts)
@@ -4056,7 +4062,7 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
             if (!kind) {
                 unused = 0.0f;
                 LoadSlot(animation, &next, mContext, 1, (int)state);
-                result = 0x10001;
+                result = kReachedByCut;
                 state->mChoice = next.mChoice;
                 choice = &state->mChoice;
                 for (i = 0; i < Slot::kWarpCount; ++i)
@@ -4118,10 +4124,10 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
                     } else if (flags & kElseEnd) {
                         event = lbl_806242B4;
                     } else {
-                        result = 1;
+                        result = kPassed;
                     }
                 } else {
-                    result = 2;
+                    result = kNoEvent;
                 }
             }
             if (event == lbl_806242B4) {
@@ -4139,7 +4145,7 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
                         seconds *= GetRateFactor(fraction, wait / frames, choice->mFit.mRateStart,
                                                  choice->mFit.mRateEnd, choice->mFit.mRate);
                 }
-                float to = 9999.0f;
+                float to = cAnimation::kEnd;
                 if ((flags & kLimitTime) && elapsed + seconds > *time) {
                     float rest = *time - elapsed;
                     timeUp = 1;
@@ -4163,7 +4169,7 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
         }
     }
 
-    if (result & 0x10000) {
+    if (result & kReached) {
         if (needsPlace) {
             *positions = position;
             if ((flags & kOwnSpace) == 0) {
@@ -4175,6 +4181,8 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
                 MATRIX4_vect3mult3(positions, &state->mTransform.m, positions);
             }
             angles->y = heading;
+            // Asks for any other option, not for the lack of kOwnSpace as above: a caller that
+            // wants its own space and more still gets the heading on the field.
             if (flags & ~kOwnSpace) {
                 float facing =
                     -atan2f(state->mTransform.m.m44[0][2], state->mTransform.m.m44[0][0]);
@@ -4203,8 +4211,8 @@ int cAnimationNode::PlayAhead(cAnimationState* state, unsigned int animation, un
         }
     }
     *time = elapsed;
-    if (timeUp && result == 0x10000)
-        result = 0x10002;
+    if (timeUp && result == kReached)
+        result = kReachedTimeUp;
     return result;
 }
 
@@ -4494,7 +4502,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
 {
     float* pose = (flags & kAlternateBank) ? mShownPose : mPose;
     if (!count || gForceBindPoseAll || gForceBindPoseBody) {
-        if (!part) {
+        if (part == kBody) {
             mSkeleton->GetStillPose(pose, 0);
             if (gForceBindPoseBody)
                 return;
@@ -4507,9 +4515,9 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
     float total = 0.0f;
     float* workPose = 0;
     int mirrored = (flags & kAlternateBank) ? mContext->Unk80256C30() : mContext->Unk80256BFC();
-    if (!part)
+    if (part == kBody)
         mPlayback.Reset();
-    int slots[8];
+    int slots[cPlaybackList::kCapacity];
     COORD3 offset;
     if (!LoadAnimations(flags, playbacks, count, slots))
         return;
@@ -4523,10 +4531,8 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
         float last = length;
         if (playbacks[i].mInfo)
             settings = playbacks[i].mInfo->GetPlayback();
-        bool loops = false;
-        if (settings)
-            loops = settings->mLoop;
-        if (i == count - 1 && !part) {
+        bool loops = settings && settings->mLoop; // Not used: the test below asks again.
+        if (i == count - 1 && part == kBody) {
             workPose = pose;
         } else {
             workPose = lbl_806242D4[work];
@@ -4553,7 +4559,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
         if (mirror)
             mSkeleton->MirrorPose(0, lbl_80624278->GetTrajectoryNodeIndex(), workPose, workPose,
                                   true);
-        if (!part) {
+        if (part == kBody) {
             if (!playbacks[i].mStarted) {
                 COORD4 rotation;
                 GetBoneRotation(workPose, lbl_80624278->GetTrajectoryNodeIndex(), &rotation);
@@ -4617,7 +4623,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
             }
         }
         total += weight;
-        if (!part && settings) {
+        if (part == kBody && settings) {
             if (i == 0)
                 mPlayback.CopyFrom(settings);
             else if (i > 0)
@@ -4640,6 +4646,7 @@ void cWarpObject::Pose(cWarpPlayback* playbacks, int count, int flags, int part)
                  &workPose[lbl_80624278->Unk802CB768() * 12],
                  lbl_80624278->Unk802CB778() * 12 * sizeof(float));
     } else if (part == kHands) {
+        // Each hand is copied with the other one's count of bones; both have eight.
         if (gForceBindPoseHands || gForceBindPoseAll)
             mSkeleton->GetStillPose(workPose, 0);
         MEM_copy(&pose[lbl_80624278->GetRightThumbNodeIndex() * 12],
@@ -4680,7 +4687,7 @@ void cWarpObject::Advance(cWarpPlayback* playbacks, int count, int flags)
     if (!count)
         return;
     Slot* bank = (flags & kAlternateBank) ? mAlternateSlots : mSlots;
-    int slots[8];
+    int slots[cPlaybackList::kCapacity];
     LoadAnimations(flags, playbacks, count, slots);
     for (int i = 0; i < count; ++i) {
         int slot = slots[i];
@@ -4788,7 +4795,8 @@ void cWarpObject::EvalAnimation(EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* a
                     moved.z = end.z - before.z + after.z - begin.z;
                     SetBonePosition(pose, hips, moved);
                     return;
-                } else if (to > 0.0f) {
+                }
+                if (to > 0.0f) {
                     COORD3 after;
                     animation->EvalSQT(to, pose, 0);
                     GetBonePosition(pose, hips, &after);
@@ -5022,14 +5030,14 @@ float SplitTurn(int gradual, float weight, const COORD3& from, const COORD3& to,
     float angle;
     float share = lbl_80624274->Interpolate(0.0f, 1.0f, 0.0f, 0.0f, weight);
     if (cosine >= 0.999f) {
-        angle = 0.0f;
+        angle = 0.0f; // Not used on this path.
         eyesTurn->x = eyesTurn->y = eyesTurn->z = 0.0f;
         neckTurn->x = neckTurn->y = neckTurn->z = 0.0f;
         eyesTurn->w = neckTurn->w = 1.0f;
     } else {
         angle = acosf(cosine);
-        if (angle > 1.5707964f)
-            angle = 1.5707964f;
+        if (angle > 3.14159265f / 2.0f)
+            angle = 3.14159265f / 2.0f;
         float rest;
         if (weight < 0.5f)
             rest = lbl_80624274->Interpolate(0.0f, 1.0f, 0.0f, 0.0f, weight * 2.0f) - share * 0.8f;
@@ -5060,8 +5068,8 @@ void cWarpObject::LookAt(float weight, const COORD3& target, int hasLast, COORD3
     EAGL::Transform inverse;
     EAGL::Transform transform;
     GetBoneRotation(mShownPose, neck, &eyeTurn);
-    look = QuaternionToAngles(AsQuat(eyeTurn));
-    COORD4 eyes;
+    look = QuaternionToAngles(AsQuat(eyeTurn)); // Replaced below before it is used.
+    COORD4 eyes; // Worked out in each case, but the eyes of the pose are not turned.
     COORD3 ahead;
     COORD4 newHead;
     COORD4 newNeck;

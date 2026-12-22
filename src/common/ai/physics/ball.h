@@ -251,6 +251,13 @@ struct cBallTrackEntry {
     char mPad04[0x1C];   // 0x04 unmodeled fields, including the quaternion at +0x10
 };
 
+// What the ball is on. The ball has other states that are not named yet.
+enum eBallPlay {
+    kPlayHit = 1,
+    kPlayPitch = 2,
+    kPlayThrow = 3
+};
+
 // The ball in play: the actor at the scene's +0x6CC (constructor 0x80187190, which builds the
 // cAnimActor base first). The name is ours. In progress: only the fields accessed by the current
 // declarations and implementations are identified.
@@ -290,6 +297,7 @@ public:
     bool HasPitcherRatingKind();
     COORD3 GetUnkC04();
     void SetUnk4E8(float seconds);
+    void SetFlag4A4_1000000(int value) { mFlagBits.mFlag4A4_1000000 = value; }
     bool Unk8018AD20();
     void GetLaunchParameters(float& azimuth, float& elevation, float& speed);
     // How fast the pitch is, in miles an hour.
@@ -342,18 +350,19 @@ public:
     void Unk8018E4CC();
     int Unk8018B654();
     void Unk8018E8C4();
+    bool IsHit() const { return mUnk38C == kPlayHit; }
     int GetSurfaceGroup(int kind);
     int FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time);
 
     cPlayer* mAttachedPlayer; // 0x36C holder, or 0 during free motion
     int mUnk370;            // 0x370 reset when clearing a track
-    int mUnk374;            // 0x374 cleared on prediction reset
+    cPlayer* mUnk374;       // 0x374 who the throw is for, cleared on prediction reset
     cPlayer* mUnk378;       // 0x378 player supplied to the throw, cleared on prediction reset
     float mUnk37C;          // 0x37C cleared on prediction reset
     int mUnk380;            // 0x380 cleared on prediction reset
     float mUnk384;          // 0x384 cleared with the pending player
     int mPoseState;         // 0x388 saved pose state of the actor
-    int mUnk38C;            // 0x38C unknown use: the linear chooser compares it with 1
+    int mUnk38C;            // 0x38C what the ball is on (eBallPlay)
     int mUnk390;            // 0x390 previous value of mUnk38C
     int mUnk394;            // 0x394 supplied by the pitcher AI
     char mPad398[0x20];     // 0x398 layout unknown
@@ -369,7 +378,8 @@ public:
     float mLaunchAzimuth;   // 0x3FC launch direction in the horizontal plane
     float mLaunchElevation; // 0x400 launch angle above the horizontal plane
     float mLaunchSpeed;     // 0x404 launch speed
-    char mPad408[0x10];     // 0x408 layout unknown
+    char mPad408[0xC];      // 0x408 layout unknown
+    float mUnk414;          // 0x414 above 0 before a fielder is sent out to relay the ball
     float mUnk418;          // 0x418 added to the final entry's scalar
     float mUnk41C;          // 0x41C read by ball, batter, and animation code
     char mPad420[0x18];     // 0x420 layout unknown
@@ -382,7 +392,8 @@ public:
     union {
         unsigned int mFlags; // 0x4A4 packed state flags
         struct {
-            unsigned int : 8;
+            unsigned int : 7;
+            unsigned int mFlag4A4_1000000 : 1;
             unsigned int mFlag4A4_800000 : 1;
             unsigned int : 23;
         } mFlagBits;

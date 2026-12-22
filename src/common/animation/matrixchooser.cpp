@@ -299,7 +299,7 @@ int cMatrixChooser::FindRunSpeeds(cChooseContext* context, float* speeds) {
         cAnimAsset* asset;
         mList.GetEntry(i, &asset, &x, &y);
         cAnimation* animation = asset->GetAnimation();
-        animation->GetNodePosition(context, lbl_806EF9C7, 9999.0f, &hips, 0, 1);
+        animation->GetNodePosition(context, lbl_806EF9C7, cAnimation::kEnd, &hips, 0, 1);
         distance = FlatLength(hips);
         frames = animation->GetFrameCount();
         seconds = (frames - 1.0f) / animation->GetAnimInfo()->GetDataRate();

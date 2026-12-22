@@ -32,6 +32,9 @@ public:
 
 private:
     enum { TYPE_ID = 0xF8FAD63D, MARKER_KIND = 25 };
+
+public:
+    // The places the uniform gets dirty, then where it tears.
     bool mLeftButt;
     bool mRightButt;
     bool mLeftQuad;
@@ -101,6 +104,9 @@ public:
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 26; }
 
+    // Whether the bat goes back to the player's hands, not to where the marker is.
+    bool IsBatInHand() const { return mBatInHand; }
+
 private:
     enum { TYPE_ID = 0x9E3C3363 };
     bool mBatInHand;
@@ -121,6 +127,9 @@ public:
     virtual int GetTransformLimb();
     // Selects this marker’s notification code.
     virtual int GetMarkerKind() { return 9; }
+
+    // How hard the ball is thrown.
+    float GetThrowSpeedMPH() const { return mThrowSpeedMPH; }
 
 private:
     enum { TYPE_ID = 0x2F71A764 };
@@ -236,9 +245,18 @@ public:
     virtual void Dispatch(cWarpObject* source, cLibNode* listener, float time, float duration);
 
     // The settings the choosers weigh a catch by.
+    int GetCatchType() const { return mCatchType; }
+    int GetDifficulty() const { return mDifficulty; }
     float GetDirection() const { return mDirection; }
     float GetCatchSpread() const { return mCatchSpread; }
+    bool IsJuggle() const { return mJuggle; }
+    bool IsBackHand() const { return mBackHand; }
+    bool IsBareHand() const { return mBareHand; }
     bool IsOverShoulder() const { return mOverShoulder; }
+    bool IsDrop() const { return mDrop; }
+    // Whether the catch lasts for a time, and how long.
+    bool UsesDuration() const { return mUseDuration; }
+    float GetDuration() const { return mDuration; }
 
     enum { TYPE_ID = 0x971949A6 };
 
@@ -673,6 +691,11 @@ public:
     // Selects the notification for this marker.
     virtual int GetMarkerKind() { return MARKER_KIND; }
 
+    // Whether the head follows the ball, for how long, and how fast it turns to it.
+    bool IsHeadTracking() const { return mHeadTracking; }
+    float GetDurationSeconds() const { return mDurationSeconds; }
+    float GetSecondsToTurn() const { return mSecondsToTurn; }
+
 private:
     enum { MARKER_KIND = 32 };
     static const char* ClassName() { return "cHeadTracking"; }
@@ -695,6 +718,9 @@ public:
     virtual void Register();
     // Selects this marker's notification during playback.
     virtual int GetMarkerKind() { return MARKER_KIND; }
+
+    // How long the ball takes to get to the other hand.
+    float GetDurationSeconds() const { return mDurationSeconds; }
 
 private:
     enum { TYPE_ID = 0x54BEBC90, MARKER_KIND = 33 };
@@ -721,7 +747,7 @@ private:
     enum { TYPE_ID = 0xD76C1AC5, MARKER_KIND = 5 };
 };
 
-class cUmpire;
+class cPlayer;
 
 // What an audio trigger is for. The names are EA's, from the list that the tuning record offers; the
 // prefix is ours.
@@ -761,7 +787,7 @@ private:
 
 public:
     int mTriggerType; // 0x04 an AudioTriggerType
-    cUmpire* mUmpire; // 0x08 the umpire whose animation has the trigger
+    cPlayer* mPlayer; // 0x08 the player whose animation has the trigger
 };
 
 // Starts the paired move identified by its animation state.

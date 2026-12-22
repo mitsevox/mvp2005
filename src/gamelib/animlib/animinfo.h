@@ -29,8 +29,10 @@ public:
     cAnimationEvent* GetEvent(int index);
     // Returns the first event of this type or -1.
     int FindEventType(unsigned int type);
-    // Delivers the events at these indices to the listener, -1 and -2 being the animation's end
-    // and start. An event with a place first gets where its limb is.
+    // What a list of indices holds where an animation ended or a repeating one started over.
+    enum { kEnded = -1, kStartedOver = -2 };
+    // Delivers the events at these indices to the listener. An event with a place first gets where
+    // its limb is.
     void DispatchEvents(cWarpObject* target, const int* indices, int count, cNodeSource* nodes,
                         cLibNode* listener);
     int GetCount() const { return mCount; }

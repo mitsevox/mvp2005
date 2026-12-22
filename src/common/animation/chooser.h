@@ -254,6 +254,9 @@ public:
     // How the current animation is being played.
     cChoice GetPlayback() { return mSlots[mSlot].mChoice; }
 
+    // How many animations can move the player at once, and how many events a frame can reach.
+    enum { kMovingCapacity = 4, kFoundCapacity = 10 };
+
     void Reset();
     void Update(int flags);
     void SetActive(int active);
@@ -294,6 +297,15 @@ public:
         kElseEnd = 8,    // plays to the end of the animation if the event has passed
         kAdjust = 0x10,  // counts the warps of the animations and the fit of their choices
         kLimitTime = 0x20 // stops when *time, in seconds, is up
+    };
+    // What PlayAhead answers.
+    enum {
+        kReached = 0x10000, // the player got there
+        kReachedByCut = kReached + 1, // a step had no connection, so the next state just starts
+        kReachedTimeUp = kReached + 2, // the time was up first
+        kPassed = 1,        // the event had already passed
+        kNoEvent = 2,       // the animation has no such event
+        kNothingToPlay = 3
     };
     // Works out when and where playing on from *state, in this animation, reaches an event.
     int PlayAhead(cAnimationState* state, unsigned int animation, unsigned int event, float* time,
@@ -493,6 +505,7 @@ bool IsAnimationCode13To15(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode28Or29(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode30Or31(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode22Or25(cPlayer* player, cChooseTarget* target);
+bool IsAnimationCode22Or25Alternate(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode23Or26(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode3_4_7Or16(cPlayer* player, cChooseTarget* target);
 bool IsAnimationCode9Or11(cPlayer* player, cChooseTarget* target);

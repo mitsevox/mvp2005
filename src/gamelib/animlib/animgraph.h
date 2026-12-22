@@ -99,7 +99,13 @@ public:
     virtual cTunables* Create();
 
     static const char* GetTypeName() { return "cTransition"; }
-    // Positive when this record supplies an explicit blend start.
+    // When the blend may start, and where in the second animation.
+    enum {
+        kAtEvent = 0,        // when the first animation reaches its event
+        kDuringEvent = 1,    // at once if the event is under way
+        kSameProgress = 2,   // the same, as far into the second event as the first one is
+        kReverseProgress = 3 // the same, but as far from the end of the second event
+    };
     int GetBlendStart() const { return mBlendStart; }
     // The events of the two animations that come together in the blend, or 0.
     unsigned int GetFromEvent() const { return mFromEvent; }
@@ -142,9 +148,11 @@ public:
     virtual cAnimAsset* AssetSlot17() { return this; }
     virtual cAnimation* GetAnimation() { return this; }
 
-    // Works out where count nodes of the skeleton are at a time in the animation (9999 for its end),
-    // for the player the context belongs to. angles may be 0. Option 1 takes them from where the
-    // hips start, and 2 keeps the places from being noted. It always returns 1.
+    // The time that stands for the end of an animation.
+    enum { kEnd = 9999 };
+    // Works out where count nodes of the skeleton are at a time in the animation, for the player
+    // the context belongs to. angles may be 0. Option 1 takes them from where the hips start, and
+    // 2 keeps the places from being noted. It always returns 1.
     int GetNodePositions(cChooseContext* context, int count, int* nodes, float time,
                          COORD3* positions, float* angles, int option);
     // The same for one node.

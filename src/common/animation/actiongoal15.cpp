@@ -186,7 +186,7 @@ int cActionGoal17::FitStep(cPlayer* player)
                                                 &endDirection, 0, 2);
     int index = player->mScene->mUnk700->mUnk3A4->GetBoxPlaceIndex();
     COORD3 place = player->mScene->mUnk700->mUnk3A4->GetAdjustedBoxPlace(index);
-    if ((step & 0x10000) && (stand & 0x10000)) {
+    if ((step & cAnimationNode::kReached) && (stand & cAnimationNode::kReached)) {
         int frames = (int)(float)floor(time * 60.0f / gFrameStep + 0.5f);
         if (frames > 0) {
             COORD3 shift = Subtract(place, end);

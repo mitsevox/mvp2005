@@ -10,4 +10,5 @@ The percentages after the first row are `trial.py`'s; the kept form has 97.0% th
 | The list's text or the length declared in another order, or outside the loop | 97.0% | The same two registers. |
 | The step to the next choice as an index, as two additions, or before the count | 97.0% | The same two registers. |
 | The end of the list tested in an else | 92.9% | The branches move. |
-| The stores through one local for `mValue` | 75.1% | 263 instructions: the target reads the list again for each store. |
+| The choice (type 13) stored through the local `value` | 75.1% | 263 instructions: the target reads the list again for each store. |
+| Every store through the local `value` | 52.0% | 225 instructions, for the same reason. |
