@@ -491,8 +491,8 @@ void cRunnerWatch::Unk8024F810(int active, int unused, int slot, int mode)
 {
     if (mActive != 0)
         return;
-    mPlayer->mScene->mUnk700->mUnk3A4->mUnkE0.Unk801D865C();
-    if (mPlayer->mScene->mUnk700->mUnk3A4->mUnkE0.mUnk18 != 0) {
+    mPlayer->mScene->mUnk700->mUnk3A4->mOutcome.RecordBatterTarget();
+    if (mPlayer->mScene->mUnk700->mUnk3A4->mOutcome.mRunnerPutOut != 0) {
         Unk8024FAE0(active);
         return;
     }
@@ -519,11 +519,11 @@ void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
     if (mActive != 0)
         return;
     cAIManager* manager = mPlayer->mScene->mUnk700;
-    manager->mUnk3A4->mUnkE0.Unk801D865C();
+    manager->mUnk3A4->mOutcome.RecordBatterTarget();
     if (droppedStrike)
         manager->mUnk3A4->CheckForSacrificeFly(1);
     if ((misplay == MISPLAY_WILD_PITCH && manager->mRunnerAI->HasStealStarted() == 1)
-        || manager->mUnk3A4->mUnkE0.mUnk18 == 1
+        || manager->mUnk3A4->mOutcome.mRunnerPutOut == 1
         || manager->mFielderAI->GetTrackedFielderSlot() == mPlayer->mInt460) {
         Unk8024FAE0(misplay);
         return;
@@ -532,8 +532,8 @@ void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
         cPlayer* runner = mPlayer->mScene->GetPlayer(i + 9);
         if (runner != 0) {
             int outs = runner->mScene->mBackend->mGame.mState->mState.GetOuts();
-            int comingOuts = runner->mScene->mUnk700->mUnk3A4->mUnkE0.mUnk34;
-            if (droppedStrike && outs + comingOuts > 1) {
+            int missedOuts = runner->mScene->mUnk700->mUnk3A4->mOutcome.mMissedOuts;
+            if (droppedStrike && outs + missedOuts > 1) {
                 cPlayerPart58C& part = *runner;
                 part.SetRunningFlag(0);
                 mRunners[i].Watch(runner, part.Unk8035E318());
@@ -541,7 +541,7 @@ void cRunnerWatch::WatchRunners(int misplay, int droppedStrike)
                 mRunners[i].Watch(runner, runner->mTargetBase);
             }
             if (droppedStrike)
-                manager->mUnk3A4->mUnkE0.mUnk38 = 1;
+                manager->mUnk3A4->mOutcome.mReachedOnMisplay = 1;
             mActive = misplay;
         } else {
             mRunners[i].Reset();
@@ -553,7 +553,7 @@ void cRunnerWatch::Unk8024FAE0(int active)
 {
     if (mActive != 0)
         return;
-    mPlayer->mScene->mUnk700->mUnk3A4->mUnkE0.Unk801D865C();
+    mPlayer->mScene->mUnk700->mUnk3A4->mOutcome.RecordBatterTarget();
     for (int i = 0; i < 4; i++) {
         cPlayer* runner = mPlayer->mScene->GetPlayer(i + 9);
         if (runner != 0 && runner->IsLiveRunner() == 1) {
@@ -666,7 +666,7 @@ void cWatchedRunner::ChargeMisplay(int misplay)
     if (scene && scene->mBackend->mSettings && !scene->mBackend->mSettings->mFieldingErrors)
         errors = 0;
     if (errors == 1) {
-        scene->mUnk700->mUnk3A4->mUnkE0.RecordRunnerDestination(mRunner, mBaseReached);
+        scene->mUnk700->mUnk3A4->mOutcome.RecordRunnerDestination(mRunner, mBaseReached);
         cPlayer* fielder;
         if (player->mInt94 != -1 && player->mInt94 != player->mInt460)
             fielder = scene->GetLineupPlayer(player->mInt708, player->mInt94);

@@ -516,7 +516,7 @@ void cRunnerAI::StartBatterRunning() {
 // Sends the batter to first on a dropped third strike, when first is open or two are out.
 void cRunnerAI::OnPitchBounce() {
     cAIManager* manager = mManager;
-    if (manager->mUnk3A4->mUnk28C.Unk801D0294() &&
+    if (manager->mUnk3A4->mOffer.CountsAsSwing() &&
         manager->mUnk8.mStrikesBeforePitch == *lbl_8061B9C4 - 1) {
         bool firstTaken = GetScene()->GetPlayer(kSlotRunnerFirst) != 0;
         if (!firstTaken || GetScene()->mBackend->mGame.mState->mState.mOuts == 2) {
@@ -969,7 +969,7 @@ void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base, int) {
     int slot = runner->mSlot;
     mPrivate->mLeadTuning.ClearValues(slot);
     if (runner->mSlot == 9)
-        mManager->mUnk3A4->mUnkE0.mUnk30 = base;
+        mManager->mUnk3A4->mOutcome.mBaseReached = base;
     if (!movement.HasRunnerAheadForBase(base)) {
         movement.SetFlag04_3(0);
         if (GetScene()->GetControllerSlot(3) != -1) {
