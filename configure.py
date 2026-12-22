@@ -358,11 +358,11 @@ def StaticInitObject(status: bool, unit: str) -> Object:
     )
 
 
-def SndLib(objects: List[Object], lib_name: str = "snd") -> Dict[str, Any]:
+def SndLib(objects: List[Object], lib_name: str = "snd", includes: List[str] = []) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": PRODG_VERSION,
-        "cflags": cflags_snd,
+        "cflags": [*includes, *cflags_snd],
         "progress_category": "ealib",
         "objects": objects,
     }
@@ -708,12 +708,12 @@ config.libs = [
             Object(NonMatching, "realmemcard/gc_interface.cpp"),
             Object(Matching, "realmemcard/gc_public.cpp"),
             SnObject(Matching, "realmemcard/interfaceimp.cpp"),
-            Object(NonMatching, "realmemcard/locale.cpp"),
+            Object(Matching, "realmemcard/locale.cpp"),
             Object(Matching, "realmemcard/memcard_memvectors.cpp"),
             SnObject(Matching, "realmemcard/gc_blockcalculator.cpp"),
             SnObject(Matching, "realmemcard/gc_driver.cpp"),
             SnObject(Matching, "realmemcard/Unk803F13A0.cpp"),
-            Object(NonMatching, "realmemcard/Unk803F24E8.cpp"),
+            Object(Matching, "realmemcard/Unk803F24E8.cpp"),
         ],
     ),
     EaglLib(
@@ -998,14 +998,14 @@ config.libs = [
             Object(NonMatching, "gamelib/animlib/Unk8037B3AC.cpp"),
         ],
     ),
-    # EA's Csis library (libcsisgcz.a), linked after SND. Asm only; flags unmeasured, so SND's
-    # stand in until a file matches.
+    # EA's Csis library (libcsisgcz.a), linked after SND and built with the same flags.
     SndLib(
         [
-            Object(NonMatching, "csis/csis.cpp"),
+            StaticInitObject(Matching, "csis/csis.cpp"),
             Object(NonMatching, "csis/Unk803BA9DC.cpp"),
         ],
         "csis",
+        includes=["-I include/prodg"],
     ),
     DolphinLib(
         "ai",

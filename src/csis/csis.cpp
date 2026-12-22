@@ -2,17 +2,16 @@
 // The first Set wrapper's ownership remains provisional.
 #include "csis_internal.h"
 
+#include <dolphin/os.h>
 #include <string.h>
 
-#include "realcore/realsystem/osmutex.h"
-
-extern OSMutex lbl_806AA8A4;
-extern Csis::RegistryLink* lbl_806AA89C;
-extern EA::Allocator::IAllocator* lbl_806AA8A0;
-extern int lbl_80626DC0;
-extern unsigned short lbl_80626DC4;
-
 namespace Csis {
+
+static RegistryList sRegistries;
+static EA::Allocator::IAllocator* sAllocator;
+static OSMutex sMutex; // Held while the published interfaces are searched or changed.
+static bool sInitialized = false;
+static unsigned short sGeneration = 0; // The number in the latest handle key.
 
 // Resolves a function handle under the interface lock.
 Result FunctionHandle::Set(const InterfaceId* pInterfaceId)
@@ -27,28 +26,27 @@ Result FunctionHandle::Set(const InterfaceId* pInterfaceId)
 Result FunctionHandle::SetFast(const InterfaceId* pInterfaceId)
 {
     bool matchAnySystem = false;
-    for (;;) {
-        RegistryLink* pLink = lbl_806AA89C;
-        while (pLink) {
-            Registry* pRegistry = RegistryFromLink(pLink);
-            FunctionEntry* pTable = pRegistry->pFunctions;
-            int count = pRegistry->numFunctions;
-            if (pRegistry->systemCrc == pInterfaceId->systemCrc || matchAnySystem) {
-                for (int i = 0; i < count; ++i) {
-                    FunctionEntry* pEntry = &pTable[i];
-                    if (pInterfaceId->interfaceCrc == pEntry->key.parts.crc &&
-                        strcmp(pInterfaceId->pString, pEntry->name.pString) == 0) {
-                        mpPrivate = pEntry;
-                        mKey = pEntry->key.value;
-                        return RESULT_OK;
-                    }
+search:
+    RegistryLink* pLink = sRegistries.pHead;
+    while (pLink) {
+        Registry* pRegistry = RegistryFromLink(pLink);
+        FunctionEntry* pTable = pRegistry->pFunctions;
+        int count = pRegistry->numFunctions;
+        if (pRegistry->systemCrc == pInterfaceId->systemCrc || matchAnySystem) {
+            for (int i = 0; i < count; ++i) {
+                if (pInterfaceId->interfaceCrc == pTable[i].key.parts.crc &&
+                    strcmp(pInterfaceId->pString, pTable[i].name.pString) == 0) {
+                    mpPrivate = &pTable[i];
+                    mKey = pTable[i].key.value;
+                    return RESULT_OK;
                 }
             }
-            pLink = pRegistry->link.pNext;
         }
-        if (matchAnySystem)
-            break;
+        pLink = pRegistry->link.pNext;
+    }
+    if (!matchAnySystem) {
         matchAnySystem = true;
+        goto search;
     }
     return RESULT_ERR_NOTFOUND;
 }
@@ -85,28 +83,27 @@ Result ClassHandle::Set(const InterfaceId* pInterfaceId)
 Result ClassHandle::SetFast(const InterfaceId* pInterfaceId)
 {
     bool matchAnySystem = false;
-    for (;;) {
-        RegistryLink* pLink = lbl_806AA89C;
-        while (pLink) {
-            Registry* pRegistry = RegistryFromLink(pLink);
-            ClassEntry* pTable = pRegistry->pClasses;
-            int count = pRegistry->numClasses;
-            if (pRegistry->systemCrc == pInterfaceId->systemCrc || matchAnySystem) {
-                for (int i = 0; i < count; ++i) {
-                    ClassEntry* pEntry = &pTable[i];
-                    if (pInterfaceId->interfaceCrc == pEntry->key.parts.crc &&
-                        strcmp(pInterfaceId->pString, pEntry->name.pString) == 0) {
-                        mpPrivate = pEntry;
-                        mKey = pEntry->key.value;
-                        return RESULT_OK;
-                    }
+search:
+    RegistryLink* pLink = sRegistries.pHead;
+    while (pLink) {
+        Registry* pRegistry = RegistryFromLink(pLink);
+        ClassEntry* pTable = pRegistry->pClasses;
+        int count = pRegistry->numClasses;
+        if (pRegistry->systemCrc == pInterfaceId->systemCrc || matchAnySystem) {
+            for (int i = 0; i < count; ++i) {
+                if (pInterfaceId->interfaceCrc == pTable[i].key.parts.crc &&
+                    strcmp(pInterfaceId->pString, pTable[i].name.pString) == 0) {
+                    mpPrivate = &pTable[i];
+                    mKey = pTable[i].key.value;
+                    return RESULT_OK;
                 }
             }
-            pLink = pRegistry->link.pNext;
         }
-        if (matchAnySystem)
-            break;
+        pLink = pRegistry->link.pNext;
+    }
+    if (!matchAnySystem) {
         matchAnySystem = true;
+        goto search;
     }
     return RESULT_ERR_NOTFOUND;
 }
@@ -143,28 +140,27 @@ Result GlobalVariableHandle::Set(const InterfaceId* pInterfaceId)
 Result GlobalVariableHandle::SetFast(const InterfaceId* pInterfaceId)
 {
     bool matchAnySystem = false;
-    for (;;) {
-        RegistryLink* pLink = lbl_806AA89C;
-        while (pLink) {
-            Registry* pRegistry = RegistryFromLink(pLink);
-            VariableEntry* pTable = pRegistry->pVariables;
-            int count = pRegistry->numVariables;
-            if (pRegistry->systemCrc == pInterfaceId->systemCrc || matchAnySystem) {
-                for (int i = 0; i < count; ++i) {
-                    VariableEntry* pEntry = &pTable[i];
-                    if (pInterfaceId->interfaceCrc == pEntry->key.parts.crc &&
-                        strcmp(pInterfaceId->pString, pEntry->name.pString) == 0) {
-                        mpPrivate = pEntry;
-                        mKey = pEntry->key.value;
-                        return RESULT_OK;
-                    }
+search:
+    RegistryLink* pLink = sRegistries.pHead;
+    while (pLink) {
+        Registry* pRegistry = RegistryFromLink(pLink);
+        VariableEntry* pTable = pRegistry->pVariables;
+        int count = pRegistry->numVariables;
+        if (pRegistry->systemCrc == pInterfaceId->systemCrc || matchAnySystem) {
+            for (int i = 0; i < count; ++i) {
+                if (pInterfaceId->interfaceCrc == pTable[i].key.parts.crc &&
+                    strcmp(pInterfaceId->pString, pTable[i].name.pString) == 0) {
+                    mpPrivate = &pTable[i];
+                    mKey = pTable[i].key.value;
+                    return RESULT_OK;
                 }
             }
-            pLink = pRegistry->link.pNext;
         }
-        if (matchAnySystem)
-            break;
+        pLink = pRegistry->link.pNext;
+    }
+    if (!matchAnySystem) {
         matchAnySystem = true;
+        goto search;
     }
     return RESULT_ERR_NOTFOUND;
 }
@@ -193,15 +189,15 @@ void ClassData::SendParameters(Parameter* pParameters)
 // Installs the allocator used by CSIS instances.
 Result System::SetAllocator(EA::Allocator::IAllocator* pAllocator)
 {
-    lbl_806AA8A0 = pAllocator;
+    sAllocator = pAllocator;
     return RESULT_OK;
 }
 
 // Reports the installed allocator; a null pointer means initialization is incomplete.
 Result System::GetAllocator(EA::Allocator::IAllocator** ppAllocator)
 {
-    *ppAllocator = lbl_806AA8A0;
-    if (!lbl_806AA8A0)
+    *ppAllocator = sAllocator;
+    if (!sAllocator)
         return RESULT_ERR_UNINITIALIZED;
     return RESULT_OK;
 }
@@ -209,30 +205,30 @@ Result System::GetAllocator(EA::Allocator::IAllocator** ppAllocator)
 // Starts an empty interface registry and initializes its mutex.
 Result System::Init()
 {
-    OSInitMutex(&lbl_806AA8A4);
-    lbl_806AA89C = 0;
-    lbl_80626DC0 = 1;
+    OSInitMutex(&sMutex);
+    sRegistries.pHead = 0;
+    sInitialized = true;
     return RESULT_OK;
 }
 
 // Clears the system's initialized state.
 Result System::Restore()
 {
-    lbl_80626DC0 = 0;
+    sInitialized = false;
     return RESULT_OK;
 }
 
 // Takes the registry mutex before touching published interfaces or callbacks.
 Result System::Lock()
 {
-    OSLockMutex(&lbl_806AA8A4);
+    OSLockMutex(&sMutex);
     return RESULT_OK;
 }
 
 // Releases the registry mutex after updating or dispatching an interface.
 Result System::Unlock()
 {
-    OSUnlockMutex(&lbl_806AA8A4);
+    OSUnlockMutex(&sMutex);
     return RESULT_OK;
 }
 
@@ -240,34 +236,34 @@ Result System::Unlock()
 Result System::Subscribe(void* pInterface)
 {
     Registry* pRegistry = (Registry*)pInterface;
-    char* pBlob = (char*)pInterface;
     pRegistry->pFunctions = (FunctionEntry*)(pRegistry + 1);
     pRegistry->pClasses = (ClassEntry*)(pRegistry->pFunctions + pRegistry->numFunctions);
     pRegistry->pVariables = (VariableEntry*)(pRegistry->pClasses + pRegistry->numClasses);
 
+    // The names are stored as offsets into the block; they become addresses here.
     for (int i = 0; i < pRegistry->numFunctions; ++i) {
-        pRegistry->pFunctions[i].name.pString = pBlob + pRegistry->pFunctions[i].name.offset;
-        ++lbl_80626DC4;
-        if (lbl_80626DC4 >= 0x8000)
-            lbl_80626DC4 = 1;
-        pRegistry->pFunctions[i].key.parts.generation = lbl_80626DC4;
+        pRegistry->pFunctions[i].name.offset += (unsigned int)pInterface;
+        ++sGeneration;
+        if (sGeneration >= 0x8000)
+            sGeneration = 1;
+        pRegistry->pFunctions[i].key.parts.generation = sGeneration;
     }
     for (int i = 0; i < pRegistry->numClasses; ++i) {
-        pRegistry->pClasses[i].name.pString = pBlob + pRegistry->pClasses[i].name.offset;
-        ++lbl_80626DC4;
-        if (lbl_80626DC4 >= 0x8000)
-            lbl_80626DC4 = 1;
-        pRegistry->pClasses[i].key.parts.generation = lbl_80626DC4;
+        pRegistry->pClasses[i].name.offset += (unsigned int)pInterface;
+        ++sGeneration;
+        if (sGeneration >= 0x8000)
+            sGeneration = 1;
+        pRegistry->pClasses[i].key.parts.generation = sGeneration;
     }
     for (int i = 0; i < pRegistry->numVariables; ++i) {
-        pRegistry->pVariables[i].name.pString = pBlob + pRegistry->pVariables[i].name.offset;
-        ++lbl_80626DC4;
-        if (lbl_80626DC4 >= 0x8000)
-            lbl_80626DC4 = 1;
-        pRegistry->pVariables[i].key.parts.generation = lbl_80626DC4;
+        pRegistry->pVariables[i].name.offset += (unsigned int)pInterface;
+        ++sGeneration;
+        if (sGeneration >= 0x8000)
+            sGeneration = 1;
+        pRegistry->pVariables[i].key.parts.generation = sGeneration;
     }
 
-    LinkClient(lbl_806AA89C, &pRegistry->link);
+    LinkClient(sRegistries.pHead, &pRegistry->link);
     return RESULT_OK;
 }
 
@@ -281,7 +277,7 @@ Result System::Unsubscribe(void* pInterface)
         pRegistry->pClasses[i].key.value = -1;
     for (int i = 0; i < pRegistry->numVariables; ++i)
         pRegistry->pVariables[i].key.value = -1;
-    UnlinkClient(lbl_806AA89C, &pRegistry->link);
+    UnlinkClient(sRegistries.pHead, &pRegistry->link);
     return RESULT_OK;
 }
 
@@ -349,7 +345,7 @@ Result Class::CreateInstanceFast(ClassHandle* pClassHandle, void* pMemberData, C
     Result result = pClassHandle->Valid();
     if (result < 0)
         return result;
-    ClassData* pData = (ClassData*)lbl_806AA8A0->Alloc(sizeof(ClassData), NULLALLOCTVP);
+    ClassData* pData = (ClassData*)sAllocator->Alloc(sizeof(ClassData), NULLALLOCTVP);
     if (!pData)
         return RESULT_ERR_MEM;
 
@@ -386,7 +382,7 @@ Result Class::ReleaseFast()
         pClient = pNext;
     }
     if (--pData->refCount == 0)
-        lbl_806AA8A0->Free(pData, 0);
+        sAllocator->Free(pData, 0);
     return RESULT_OK;
 }
 
@@ -409,7 +405,7 @@ Result Class::DecRef()
 {
     ClassData* pData = (ClassData*)this;
     if (--pData->refCount == 0)
-        lbl_806AA8A0->Free(pData, 0);
+        sAllocator->Free(pData, 0);
     return RESULT_OK;
 }
 
@@ -466,7 +462,7 @@ Result Class::UnsubscribeDestructorFast(ClassDestructorClient* pClient)
     ClassData* pData = (ClassData*)this;
     UnlinkClient(pData->pDestructorClients, pClient);
     if (--pData->refCount == 0)
-        lbl_806AA8A0->Free(pData, 0);
+        sAllocator->Free(pData, 0);
     return RESULT_OK;
 }
 
@@ -485,7 +481,7 @@ Result Class::UnsubscribeMemberDataFast(MemberDataClient* pClient)
     ClassData* pData = (ClassData*)this;
     UnlinkClient(pData->pMemberClients, pClient);
     if (--pData->refCount == 0)
-        lbl_806AA8A0->Free(pData, 0);
+        sAllocator->Free(pData, 0);
     return RESULT_OK;
 }
 
