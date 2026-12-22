@@ -95,8 +95,3 @@ int cMoveGoal::UpdateReachMovement(cPlayer* player, int preserveSelection) {
     return status;
 }
 
-// Gets the scene of the player that owns this movement request.
-extern "C" cScene* GetMovementRequestScene(cMovementRequest* request)
-{
-    return request->mAction->mOwner->mScene;
-}

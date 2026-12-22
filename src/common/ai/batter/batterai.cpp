@@ -57,10 +57,6 @@ extern "C" {
 int fn_80389B34(cLibNode* node, int nodeIndex, COORD3* position, MATRIX3* rotation, COORD4* quat,
                 int kind);
 void fn_802D7B88(int controller, int kind, int frames, float strength);
-// Reads when an action's animation reaches an event, and, where asked, the position, the point and
-// the heading it has then.
-int fn_8027D3E8(cPlayerAction* action, int event, float* time, COORD3* position, COORD3* point,
-                float* heading);
 void InstallOwnedAction(cPlayerAction* action);
 void ReturnOwnedActionChain(cPlayerAction* action);
 // Drops the bat's broken pieces: from the hands' end, along the bat, for a left-handed batter or
@@ -732,7 +728,7 @@ void cBatterAI::FinishSwing(int reason) {
     first->StartGoal16()->SetUnk48(reason);
     action = first->mNext;
     cActionGoalUnk2* stand = action->StartStand();
-    fn_8027A898(stand, GetBatterFacing());
+    stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     InstallOwnedAction(first);
 }
@@ -2591,7 +2587,7 @@ int cBatterAI::CheckForStep() {
                 move->SetUnk48(2);
             action = action->mNext;
             cActionGoalUnk2* stand = action->StartStand();
-            fn_8027A898(stand, GetBatterFacing());
+            stand->SetDirection(GetBatterFacing());
             fn_80287DB8(stand, 9);
             InstallOwnedAction(first);
         }
@@ -2696,7 +2692,7 @@ void cBatterAI::AbortBunt() {
     }
     cPlayerAction* action = batter->TakePooledActions(1);
     cActionGoalUnk2* stand = action->StartStand();
-    fn_8027A898(stand, GetBatterFacing());
+    stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     InstallOwnedAction(action);
 }
@@ -2716,7 +2712,7 @@ void cBatterAI::CheckSwing() {
     cPlayerAction* first = batter->TakePooledActions(2);
     first->StartSwing()->SetUnk48(2);
     cActionGoalUnk2* stand = first->mNext->StartStand();
-    fn_8027A898(stand, GetBatterFacing());
+    stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     InstallOwnedAction(first);
     fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_CHECKSWING, 0, 0, 0);
@@ -2744,10 +2740,10 @@ void cBatterAI::StartSwing() {
     cPlayerAction* swing = action;
     action = action->mNext;
     cActionGoalUnk2* stand = action->StartStand();
-    fn_8027A898(stand, GetBatterFacing());
+    stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     float time = 0.0f;
-    fn_8027D3E8(swing, 9, &time, 0, 0, 0);
+    swing->PredictEvent(9, &time, 0, 0, 0);
     InstallOwnedAction(first);
     mSwing.mStartFrame = mScene->mFrameCount;
     mSwing.mSwingTime = time;
@@ -2868,11 +2864,11 @@ void cBatterAI::GetSwingEventTimes(cPlayer* batter, float* time8, float* time9, 
                                    float* time11, float* time12) {
     cPlayerAction* action = batter->TakePooledActions(1);
     action->StartSwing();
-    fn_8027D3E8(action, 8, time8, 0, 0, 0);
-    fn_8027D3E8(action, 9, time9, 0, 0, 0);
-    fn_8027D3E8(action, 10, time10, 0, 0, 0);
-    fn_8027D3E8(action, 11, time11, 0, 0, 0);
-    fn_8027D3E8(action, 12, time12, 0, 0, 0);
+    action->PredictEvent(8, time8, 0, 0, 0);
+    action->PredictEvent(9, time9, 0, 0, 0);
+    action->PredictEvent(10, time10, 0, 0, 0);
+    action->PredictEvent(11, time11, 0, 0, 0);
+    action->PredictEvent(12, time12, 0, 0, 0);
     ReturnOwnedActionChain(action);
 }
 

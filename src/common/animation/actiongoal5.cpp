@@ -3,7 +3,7 @@
 // Restores the default fielding selection before the action's parameters arrive.
 void cActionGoalUnk5::Reset()
 {
-    mKind = 3;
+    mEvent = 3;
     mAnimation = 1;
     mUnk4C = 0;
     mTargetPlayer = 0;
