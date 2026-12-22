@@ -491,7 +491,7 @@ float cBallActor::GetUnk41C()
 }
 
 // Queries the predicted path for a plane crossing and writes the point and time.
-int cBallActor::FindPlaneCrossing(const GeomPlane& plane, COORD3& position, float& time)
+int cBallActor::FindPlaneCrossing(const cPlane& plane, COORD3& position, float& time)
 {
     return mFlight->FindPlaneCrossing(plane, position, time);
 }
