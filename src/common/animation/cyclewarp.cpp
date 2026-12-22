@@ -27,6 +27,7 @@ void cCycleTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cChoos
             scale += playback[i].mWeight;
         if (scale != 0.0f) {
             float advance = 0.0f;
+            // From the sum of the shares to what makes them add up to one.
             scale = 1.0f / scale;
             for (int i = 0; i < count; i++)
                 advance += (playback[i].mFraction - playback[i].mLastFraction) * scale

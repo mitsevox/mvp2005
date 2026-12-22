@@ -263,8 +263,8 @@ bool cGoalMovement::HasUnkNodeKind() {
     return false;
 }
 
-// How the curved path to the destination leaves the player: the way they face, or straight at the
-// destination in the two animations that turn on the spot.
+// How the curved path to the destination leaves the player: straight at the destination, or the way
+// they face in the two animations that turn on the spot.
 COORD3 cGoalMovement::GetStartTangent(cPlayer* player, cChooseTarget* target, float speed) {
     COORD3 position;
     float heading;

@@ -9,6 +9,7 @@ void cClientGroupList::Update()
         ((cClientGroup*)node->mClient)->Update();
 }
 
+// Puts another group in this one, by priority.
 void cClientGroup::AddClient(cClientGroup* client, int priority)
 {
     mClients.Insert(client, priority);
@@ -22,8 +23,11 @@ void cClientGroup::UpdateClients(cClientGroup*, float time)
 }
 
 // Starts with room for capacity nodes and takes growth more each time they run out.
-cNodeList::cNodeList(int capacity, int growth) : mActive(0), mFree(0), mBlocks(0)
+cNodeList::cNodeList(int capacity, int growth)
 {
+    mActive = 0;
+    mFree = 0;
+    mBlocks = 0;
     mCapacity = 0;
     mFreeCount = 0;
     mGrowth = growth;

@@ -146,8 +146,8 @@ int cMoveGoal::Update(cPlayer* player)
     return 1;
 }
 
-// Raises dust as a runner slides at a base: from a third of the way between the first two marks of
-// the slide's animation until a third before the second.
+// Raises dust as a runner slides at a base. It starts a third of the way between the first two marks
+// of the slide's animation and stops a third of what is then left before the second.
 void cMoveGoal::StartBaseDust(cPlayer* player, cTPScene*, float elapsed)
 {
     if (!mFlag18 && IsAnimationCode14(player, 0)) {
@@ -166,10 +166,9 @@ void cMoveGoal::StartBaseDust(cPlayer* player, cTPScene*, float elapsed)
                 MeasureFromStart(player, animation, 0xF4E8B1B9, &end, 0, 0, 1);
                 start += (end - start) * 0.33f;
                 end -= (end - start) * 0.33f;
-                if (start > 0.0f) {
-                    if (IsNearBase(player->GetGroundPosition()) || IsNearBase(GetDestination()))
-                        player->StartDust(GetDestination(), start, end);
-                }
+                if (start > 0.0f
+                    && (IsNearBase(player->GetGroundPosition()) || IsNearBase(GetDestination())))
+                    player->StartDust(GetDestination(), start, end);
                 mFlag24 = 1;
             }
             break;
@@ -177,7 +176,8 @@ void cMoveGoal::StartBaseDust(cPlayer* player, cTPScene*, float elapsed)
     }
 }
 
-// Shakes the controller of the user whose runner is sliding, for as long as the slide goes on.
+// Shakes the controller of the user whose runner is sliding, for a quarter of the frames that the
+// slide still takes.
 void cMoveGoal::ShakeController(cPlayer* player, cTPScene* scene, float elapsed)
 {
     if (scene->mMode == 1 || !mHasDestination || mFlag23)
@@ -384,7 +384,7 @@ void cMoveGoal::PrepareMovementSelection(cPlayer* player, cChooseTarget* target)
         player->mRecord734.SetValue(kValue23, mRunRate);
         if (mFlag18 && !target)
             RollReach(player, player->mScene);
-        int home = mBase == 3;
+        int home = mBase == BASE_HOME;
         player->mRecord734.SetInUse(kValue30, home);
         mTimeCache->AddParameter(home);
         switch (mSelectedMode) {
@@ -394,6 +394,7 @@ void cMoveGoal::PrepareMovementSelection(cPlayer* player, cChooseTarget* target)
             mTimeCache->AddParameter(0);
             break;
         case 3:
+            // The same value as above.
             player->mRecord734.SetValue(kValue19, mTurn);
             break;
         case 14:
@@ -535,7 +536,7 @@ void cMoveGoal::MeasureWay(cPlayer* player, cChooseTarget* target, int)
         COORD3 position;
         GetStart(player, target, &position, &heading, 0, 0, 0, 0);
         COORD3 way = Subtract(GetDestination(), position);
-        mDistanceSquared = way.x * way.x + way.z * way.z;
+        mDistanceSquared = GroundLengthSquared(way);
         way.y = 0.0f;
         COORD3 ahead = HeadingDirection(heading);
         mDistanceAhead = DotProduct(ahead, way);
@@ -576,8 +577,8 @@ int cMoveGoal::AdjustReachMode(int mode, cPlayer* player, cChooseTarget* target)
             return 0;
     }
     int slot = player->mSlot;
-    if (slot > 8) {
-        if (slot <= 12) {
+    if (slot >= kSlotBatter) {
+        if (slot <= kSlotRunnerThird) {
             if (mode != 0 && mode != 20) {
                 unsigned int animation = GetAnimation(20, kind);
                 unsigned int key = GetEventType(5);
@@ -630,25 +631,22 @@ void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
 int cMoveGoal::ChooseReachModeFromFieldPosition(cPlayer* player)
 {
     COORD3 dugout = fn_801837F4(player->mScene->mStadium, player->mInt708);
-    COORD3 toDugout = Subtract(dugout, kBasePositions[3]);
-    COORD3 line = Subtract(kBasePositions[3], kBasePositions[2]);
+    COORD3 toDugout = Subtract(dugout, kBasePositions[BASE_HOME]);
+    COORD3 line = Subtract(kBasePositions[BASE_HOME], kBasePositions[BASE_THIRD]);
     COORD3 side = CrossProduct(line, toDugout);
-    int mode = 7;
-    if (side.y <= 0.0f)
-        mode = 8;
-    return mode;
+    return side.y <= 0.0f ? 8 : 7;
 }
 
-// Whether the catcher waits at home plate, within 2.25 feet of a spot 20 inches to its side. The way
-// they face is compared with a right angle, but the answer is not used.
+// Whether the catcher waits at home plate, within 2.25 feet of a spot 20 inches to its side. Whether
+// they face across the plate is worked out as well, but does not count.
 int cMoveGoal::IsCatcherAtPlate(cPlayer* catcher)
 {
     if (catcher && catcher->mSlot == 1) {
         float side = 20.0f;
         float reach = 2.25f;
-        Abs(AngleBetween(catcher->mNodes618[0]->GetHeading(), 1.5707964f));
+        int facing = Abs(AngleBetween(catcher->mNodes618[0]->GetHeading(), 1.5707964f)) < 0.7853982f;
         COORD3 position = catcher->GetPosition();
-        COORD3 plate = GetBasePosition(3);
+        COORD3 plate = GetBasePosition(BASE_HOME);
         plate.x += side;
         if ((plate.x - position.x) * (plate.x - position.x)
                 + (plate.z - position.z) * (plate.z - position.z)
@@ -682,7 +680,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
             COORD3 way = Subtract(destination, point);
             COORD3 reach = mTimeCache->GetPosition(0);
             float distance = FlatLength(way) - reach.z;
-            distance = distance < 0.0f ? 0.0f : distance;
+            distance = MAX(distance, 0.0f);
             float speed = mMovement->LimitSpeed(player, -1.0f, target);
             float runTime = distance / speed;
             target->PlaceAt(Subtract(GetDestination(), Scale(Normalize(way), reach.z)));

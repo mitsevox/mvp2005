@@ -43,7 +43,7 @@ void cSetPosRotWarp::Register() {
     AddBool("SetPos", &mSetPosition, 0, 0);
 }
 
-// Puts the player where the replay or the script asked, when the animation starts or starts over.
+// Puts the player at the place and the heading set for them, when the animation starts or starts over.
 void cSetPosRotWarp::Apply(cWarpPlayback* playback, cChoice* choice, cChooseContext* context,
                            cWarpObject*) {
     int count = choice->mAssetCount;

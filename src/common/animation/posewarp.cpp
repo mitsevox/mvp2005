@@ -122,8 +122,8 @@ void cHeadingWarp::Begin(cChoice*, cChooseContext* context) {
     }
 }
 
-// Turns the player's course by the frame's share of the turn asked for, about where they stood
-// when the frame began.
+// Takes the added turn back out of the player's course: turns the way covered in the frame, about
+// where they stood when it began, by the frame's own turn less all the steps added so far.
 void cHeadingWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* context, cWarpObject*)
 {
     if (!mEnabled)

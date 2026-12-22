@@ -247,6 +247,7 @@ int cActionGoal17::Update(cPlayer* player)
             }
             if (mUnk50 && node->mKindId == animation && node->GetPreviousAnimationKind() == 0) {
                 int current = player->mScene->mUnk700->mUnk3A4->GetBoxPlaceIndex();
+                // The middle place unless the batter is there already; the ends stay in the box.
                 int next = 1;
                 if (mUnk48 == 1) {
                     if (current == 0)

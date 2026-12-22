@@ -72,12 +72,12 @@ void cCaughtEvent::Set(cPlayer* player, int unk10, int kind, int unk14)
 // How a runner was put out: the roster indexes of the player and of up to two fielders, the base, and
 // how far from the nearest base the runner was.
 void cRunnerOutEvent::Set(int kind, unsigned char runner, int base, unsigned char thrower,
-                          unsigned char fielder, float baseDistanceSquared)
+                          unsigned char fielder, float baseDistance)
 {
     mRunnerIndex = runner;
     mThrowerIndex = thrower;
     mFielderIndex = fielder;
     mKind = kind;
-    mBaseDistanceSquared = baseDistanceSquared;
+    mBaseDistance = baseDistance;
     mBase = base;
 }
