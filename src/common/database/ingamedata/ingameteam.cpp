@@ -1930,7 +1930,7 @@ int cInGameTeam::HasPerfectGame(int rosterIndex)
 }
 
 // The player's place among the leaders in a batting category, or -1.
-int cInGameTeam::GetBattingRank(int rosterIndex, int field, int level) const
+int cInGameTeam::GetBattingRank(unsigned char rosterIndex, int field, int level) const
 {
     if (level == 1)
         return mPlayers.mEntries[rosterIndex].mSeasonBattingRanks[field];
