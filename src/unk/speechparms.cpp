@@ -10,6 +10,9 @@
 
 #include <math.h>
 
+// An angle in radians.
+#define DEGREES(angle) ((angle) * (3.14159265358979323846f / 180.0f))
+
 // What the lines have said about one subject, as bits. What a line says counts from the next line on.
 struct SaidBits {
     int mSaid;
@@ -31,14 +34,26 @@ extern float gThirdBasemanAngle;
 extern float gShortstopAngle;
 
 extern const float gInfieldDepth;
-extern const COORD3 gFirstBasePoint;
-extern const COORD3 gSecondBasePoint;
-extern const COORD3 gThirdBasePoint;
-extern const COORD3 gMoundPoint;
-extern const COORD3 gHomePlatePoint;
-extern const float gMoundRadius;
-extern const float gBaseRadius;
-extern const float gSecondBaseRadius;
+
+// The bases, the mound and the plate, in feet.
+static const COORD3 kFirstBasePoint = Scale(kBasePositions[0], 1.0f / 12.0f);
+static const COORD3 kSecondBasePoint = Scale(kBasePositions[1], 1.0f / 12.0f);
+static const COORD3 kThirdBasePoint = Scale(kBasePositions[2], 1.0f / 12.0f);
+static const COORD3 kMoundPoint = Scale(kMoundPosition, 1.0f / 12.0f);
+static const COORD3 kHomePlatePoint = Scale(kBasePositions[3], 1.0f / 12.0f);
+
+// How far each of them is from the corner of the field behind the plate, how near to it a ball counts as being
+// at it, and the two added up. A radius is what an angle of 5 degrees covers from there, 3 for second base.
+// Nothing reads the distances or the sums, and the last one adds the radius of first base.
+static const float kMoundDistance = Length(kMoundPoint);
+static const float kMoundRadius = kMoundDistance * tanf(DEGREES(5.0f));
+static const float kMoundFarSide = kMoundDistance + kMoundRadius;
+static const float kFirstBaseDistance = Length(kFirstBasePoint);
+static const float kBaseRadius = kFirstBaseDistance * tanf(DEGREES(5.0f));
+static const float kFirstBaseFarSide = kFirstBaseDistance + kBaseRadius;
+static const float kSecondBaseDistance = Length(kSecondBasePoint);
+static const float kSecondBaseRadius = kSecondBaseDistance * tanf(DEGREES(3.0f));
+static const float kSecondBaseFarSide = kSecondBaseDistance + kBaseRadius;
 
 // The fielder who gets to the ball first, and where and when.
 extern "C" cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
@@ -976,16 +991,16 @@ int BaseAreaToMask(const COORD3& point)
 {
     int mask = 0;
     float distance = Length(point);
-    if (distance <= gInfieldDepth && point.z > -gBaseRadius && point.x > -gBaseRadius) {
-        if (Length(Subtract(point, gFirstBasePoint)) <= gBaseRadius) {
+    if (distance <= gInfieldDepth && point.z > -kBaseRadius && point.x > -kBaseRadius) {
+        if (Length(Subtract(point, kFirstBasePoint)) <= kBaseRadius) {
             mask = 1;
-        } else if (Length(Subtract(point, gThirdBasePoint)) <= gBaseRadius) {
+        } else if (Length(Subtract(point, kThirdBasePoint)) <= kBaseRadius) {
             mask = 4;
-        } else if (Length(Subtract(point, gSecondBasePoint)) <= gSecondBaseRadius) {
+        } else if (Length(Subtract(point, kSecondBasePoint)) <= kSecondBaseRadius) {
             mask = 2;
-        } else if (Length(Subtract(point, gMoundPoint)) <= gMoundRadius) {
+        } else if (Length(Subtract(point, kMoundPoint)) <= kMoundRadius) {
             mask = 0x20;
-        } else if (Length(Subtract(point, gHomePlatePoint)) <= 9.0f) {
+        } else if (Length(Subtract(point, kHomePlatePoint)) <= 9.0f) {
             mask = 8;
         }
     }

@@ -287,13 +287,6 @@ symbol	Unk8001F764__9PlayState	0x8001F764
 symbol	Unk8001F788__9PlayState	0x8001F788
 symbol	Unk8001F904__9PlayState	0x8001F904
 symbol	Unk8001F90C__9PlayState	0x8001F90C
-symbol	Unk8001FA90__9PlayState	0x8001FA90
-symbol	Unk8001FAC4__9PlayState	0x8001FAC4
-symbol	Unk8001FAF8__9PlayState	0x8001FAF8
-symbol	Unk8001FB2C__9PlayState	0x8001FB2C
-symbol	Unk8001FB60__9PlayState	0x8001FB60
-symbol	Unk8001FB94__9PlayState	0x8001FB94
-symbol	Unk8001FBC4__9PlayState	0x8001FBC4
 symbol	Slot8__9cSndMixer	0x80020C3C
 symbol	Slot8__13cAudioAIMixer	0x800219BC
 symbol	Unk80024378__14BaseballSounds	0x80024378
@@ -359,7 +352,6 @@ symbol	OnUnk115__11CommentatoriP9PlayState	0x800548B8
 symbol	OnUnk120__11CommentatoriP9PlayState	0x80054924
 symbol	OnUnk125__11CommentatoriP9PlayState	0x80054948
 symbol	Unk8005695C__FP13SpeechRequest	0x8005695C
-symbol	Unk8005C250__12StreamPlayeri	0x8005C250
 symbol	Unk8006A1F4__8cBackend	0x8006A1F4
 symbol	Unk8006F918__15cGameConditionsi	0x8006F918
 symbol	GetUnk44__15cGameConditionsPi	0x8006F9EC
@@ -367,6 +359,7 @@ symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
 symbol	Unk80087B10__13cGameSettings	0x80087B10
 symbol	Unk80087D08__10cAtBatList	0x80087D08
 symbol	Unk80088020__9cPitchLogi	0x80088020
+symbol	Unk8009DC00__11cInGameTeamUcii	0x8009DC00
 symbol	ClientSlot5__7cSeason	0x800A1568
 symbol	Unk800A3DF4__7cSeason	0x800A3DF4
 symbol	ClientSlot5__15cOverlayManager	0x800ABC9C

@@ -3,6 +3,7 @@
 #ifndef UNK_SCENESOUNDS_H
 #define UNK_SCENESOUNDS_H
 
+#include "common/ai/general/basedirections.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
 #include "unk/ambientmixer.h"
@@ -703,11 +704,8 @@ extern const int gCrowdDepths[4];
 // The crowd's reactions to a play of the side that it is against.
 extern const int gOpposingCrowdKinds[NUM_CROWD_KINDS];
 
-extern COORD3 gMoundPosition; // In feet.
-extern const unsigned int gAudioAINameHash;
-extern const unsigned int gAmbientAudioNameHash;
-extern const COORD3 gMoundSpot; // On the ground.
-extern const float gPastMoundDistance; // In feet.
-extern const COORD3 gBasePoints[4]; // Where the bases are, first base first.
+// The pitcher's spot, in feet.
+static const COORD3 kMoundPositionInFeet = Scale(kMoundPosition, 1.0f / 12.0f);
+
 
 #endif

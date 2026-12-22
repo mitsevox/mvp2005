@@ -1,5 +1,8 @@
 #include "unk/unk_8000F598.h"
 
+#include "common/ai/general/basedirections.h"
+#include "unk/sndmixer.h"
+
 #include "common/assetmanager/assetmanager.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
@@ -16,6 +19,7 @@
 #include "unk/crowddatabase.cpp"
 #include "unk/crowdsounds.cpp"
 #include "unk/ambientmixer.cpp"
+#include "unk/tpevents.cpp"
 #include "unk/soundbank.cpp"
 #include "unk/speechparms.cpp"
 #include "unk/commentary.cpp"
@@ -42,6 +46,16 @@ EntryRing::~EntryRing()
     }
 }
 
+// Empties the history. Every entry keeps its place, and has no event.
+void EntryRing::Reset()
+{
+    mWrite = 0;
+    mRead = 0;
+    for (unsigned int i = 0; i < mCapacity; i++) {
+        mpEntries[i].Clear(i);
+    }
+}
+
 // Inserting into a full history discards its oldest entry.
 void EntryRing::Append(float timestamp, int key)
 {
@@ -57,7 +71,7 @@ RingEntry* EntryRing::Latest()
 {
     RingEntry* entry = 0;
     if (HasEntries()) {
-        entry = At(mWrite ? mWrite - 1 : mCapacity - 1);
+        entry = At(GetIndexBefore(mWrite));
     }
     return entry;
 }
@@ -93,7 +107,7 @@ RingEntry* EntryRing::Previous(const RingEntry* entry)
 {
     RingEntry* previous = 0;
     if (entry && mWrite != mRead) {
-        previous = At(entry->mIndex ? entry->mIndex - 1 : mCapacity - 1);
+        previous = At(GetIndexBefore(entry->mIndex));
     }
     return previous;
 }
@@ -117,14 +131,29 @@ RingEntry* EntryRing::FindLatest(int key, const unsigned int* firstIndex)
     return entry;
 }
 
-extern "C" void fn_80056D78(EntryRing* ring, RingEntry** stop, RingEntry** current);
+// The part of the history to search for the play that is on: from the newest entry back to the last play that was
+// left to the computer, or, without one, to the last start of a play.
+void EntryRing::FindPlayRange(RingEntry** stop, RingEntry** current)
+{
+    *stop = 0;
+    *current = Latest();
+    if (*current && (*current)->mKey != SPEECH_EVENT_AFTER_AUTO_PLAY) {
+        *stop = FindLatest(SPEECH_EVENT_AFTER_AUTO_PLAY, 0);
+    } else {
+        unsigned int previous = GetIndexBefore((*current)->mIndex);
+        *stop = FindLatest(SPEECH_EVENT_AFTER_AUTO_PLAY, &previous);
+    }
+    if (!*stop) {
+        *stop = FindLatest(SPEECH_EVENT_START_PLAY, 0);
+    }
+}
 
 // Searches backward from the current position through the boundary entry, inclusive.
 RingEntry* EntryRing::FindInLatestRange(int key)
 {
     RingEntry* stop;
     RingEntry* current;
-    fn_80056D78(this, &stop, &current);
+    FindPlayRange(&stop, &current);
     while (current && current->mKey != key && current != stop)
         current = Previous(current);
     if (current && current->mKey != key)
@@ -132,6 +161,14 @@ RingEntry* EntryRing::FindInLatestRange(int key)
     return current;
 }
 
+
+// Notes when a line was said, in the game's seconds.
+void RecordSpeechEvent(int event)
+{
+    if (lbl_80687604) {
+        lbl_80687604->Append(gFirstGameLoop->mScenes[0]->GetLiveTime(), event);
+    }
+}
 
 // Both histories must be clear of the requested key.
 bool IsKeyAbsentFromHistories(int key)
@@ -144,11 +181,11 @@ bool IsKeyAbsentFromHistories(int key)
 }
 
 #include "unk/speechdb.cpp"
+#include "unk/soundstream.cpp"
+#include "unk/songplayer.cpp"
+#include "unk/streamplayer.cpp"
 #include "unk/speechcandidates.cpp"
 #include "unk/speechconstraints.cpp"
-
-// Reads the archive header for the bank registration paths.
-void* ArchiveBankLoader::LoadArchiveHeader(const char* path)
-{
-    return LoadResourceArchiveHeader(path, 0);
-}
+#include "unk/virtualspeech.cpp"
+#include "unk/playernames.cpp"
+#include "unk/batterintros.cpp"

@@ -732,6 +732,7 @@ public:
     int GetCareerPitchingStat(int field, unsigned int row);
     float GetCareerPitchingAverage(int field, unsigned int row);
     int GetHandRating(int field, unsigned int row, int split);
+    int Unk8009DC00(unsigned char row, int category, int isSeason);
 
     // The three letters that stand for the club.
     void GetAbbreviation(char* text) { mTeamInfo.ReadText(2, 0, text); }

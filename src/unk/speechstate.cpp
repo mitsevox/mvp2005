@@ -16,10 +16,9 @@ extern "C" {
 // Whether the meter was stopped as well as it can be, and whether it was stopped outside the good part.
 bool fn_802F922C(cPitchMeter* meter);
 bool fn_802F92A4(cPitchMeter* meter);
-// Lists a pitcher's pitches and how well each is rated, and returns how many there are.
-int fn_800638F0(cBackend* game, cInGameState* state, int side, int playerID, int** pitches,
-                int** ratings);
 }
+
+int GetPitches(cBackend* game, cInGameTeam* teams, int side, int player, int** pitchTypes, int** pitchRatings);
 
 // The coldest and the warmest a month gets in a city, in degrees Fahrenheit.
 struct TemperatureRange {
@@ -827,9 +826,9 @@ int PlayState::GetGoodPitchCountMask()
     cBackend* game = mPitcher->mScene->mBackend;
     int* pitches;
     int* ratings;
-    int count = fn_800638F0(game, game->mGame.mState, mPitcher->mInt708,
-                            game->mGame.mState->GetTeam(mPitcher->mInt708)->GetPlayerAtPosition(POSITION_PITCHER),
-                            &pitches, &ratings);
+    int count = ::GetPitches(game, game->mGame.mState->mTeams, mPitcher->mInt708,
+                             game->mGame.mState->GetTeam(mPitcher->mInt708)->GetPlayerAtPosition(POSITION_PITCHER),
+                             &pitches, &ratings);
     int good = 0;
     for (int i = 0; i < count; i++) {
         if (ratings[i] > 80) {
@@ -1276,46 +1275,46 @@ int PlayState::GetHitsMask()
     return HitsToMask(mBatter->Unk80253F54(BATTING_HITS, 2, STATS_THIS_GAME));
 }
 
-// Statistic 0 of the batter's game so far. Which one it is is unknown, as with the next six.
-int PlayState::Unk8001FA90()
+// The home runs that the batter has hit in this game.
+int PlayState::GetBatterHomeRuns()
 {
-    return mBatter->Unk80253F0C(0, 2, STATS_THIS_GAME);
+    return mBatter->Unk80253F0C(BATTING_HOME_RUNS, 2, STATS_THIS_GAME);
 }
 
-// Statistic 1 of the batter's game so far.
-int PlayState::Unk8001FAC4()
+// The runs that the batter has batted in in this game.
+int PlayState::GetBatterRunsBattedIn()
 {
-    return mBatter->Unk80253F0C(1, 2, STATS_THIS_GAME);
+    return mBatter->Unk80253F0C(BATTING_RUNS_BATTED_IN, 2, STATS_THIS_GAME);
 }
 
-// Statistic 2 of the batter's game so far.
-int PlayState::Unk8001FAF8()
+// The singles that the batter has hit in this game.
+int PlayState::GetBatterSingles()
 {
-    return mBatter->Unk80253F0C(2, 2, STATS_THIS_GAME);
+    return mBatter->Unk80253F0C(BATTING_SINGLES, 2, STATS_THIS_GAME);
 }
 
-// Statistic 3 of the batter's game so far.
-int PlayState::Unk8001FB2C()
+// The doubles that the batter has hit in this game.
+int PlayState::GetBatterDoubles()
 {
-    return mBatter->Unk80253F0C(3, 2, STATS_THIS_GAME);
+    return mBatter->Unk80253F0C(BATTING_DOUBLES, 2, STATS_THIS_GAME);
 }
 
-// Statistic 4 of the batter's game so far.
-int PlayState::Unk8001FB60()
+// The triples that the batter has hit in this game.
+int PlayState::GetBatterTriples()
 {
-    return mBatter->Unk80253F0C(4, 2, STATS_THIS_GAME);
+    return mBatter->Unk80253F0C(BATTING_TRIPLES, 2, STATS_THIS_GAME);
 }
 
-// Statistic 1 of the batter's game so far, out of those that do not go by the pitcher's hand.
-int PlayState::Unk8001FB94()
+// The bases that the batter has stolen in this game.
+int PlayState::GetBatterSteals()
 {
-    return mBatter->Unk80253DB0(1, STATS_THIS_GAME);
+    return mBatter->Unk80253DB0(BATTING_STEALS, STATS_THIS_GAME);
 }
 
-// Statistic 3 of the same ones.
-int PlayState::Unk8001FBC4()
+// The runs that the batter has scored in this game.
+int PlayState::GetBatterRuns()
 {
-    return mBatter->Unk80253DB0(3, STATS_THIS_GAME);
+    return mBatter->Unk80253DB0(BATTING_RUNS, STATS_THIS_GAME);
 }
 
 // The batter's walks in this game, read out as a number.

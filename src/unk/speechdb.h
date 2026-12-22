@@ -4,9 +4,11 @@
 #include <string.h>
 
 #include "common/assetmanager/assetmanager.h"
+#include "common/script/scriptmanager.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
 #include "unk/speechrequest.h"
+#include "unk/unk_803249D4.h"
 
 // The database that decides which line the commentators may say when. It is read from the text tables of
 // AUDIO/SPEECHDB/SPEECHDB.BIG: lists of moments, categories, limits, trackers and lines, and tables that
@@ -896,7 +898,7 @@ public:
     // Remembers that a play starts, or that one the game played on its own is over.
     void RecordPlay(int started);
     // Remembers which replay is shown.
-    void RecordReplay(int reason, PlayState* state);
+    void RecordReplay(ReplayReason reason, PlayState* state);
 
     bool HasTrackerStorage() const;
     cSpeechTracker* FindTracker(int category, int kind);
@@ -1064,6 +1066,85 @@ private:
     float BatterFootspeed(int trigger, int category, PlayState* play);
     float PlayPitcherHasHisStuff(int trigger, int category, PlayState* play);
     float RegularSeason(int trigger, int category, PlayState* play);
+
+    // What each kind of comment that stands for more than one event says, in the order of their functions.
+    void SayOutfielderArmPowerCenter(SpeechRequest* request, PlayState* play);
+    void SayOutfielderArmPowerLeft(SpeechRequest* request, PlayState* play);
+    void SayOutfielderArmPowerRight(SpeechRequest* request, PlayState* play);
+    void SayBuntPreCc1(SpeechRequest* request, PlayState* play);
+    void SayBuntPreCc2(SpeechRequest* request, PlayState* play);
+    void SayHitBehindRunnerCcDefence(SpeechRequest* request, PlayState* play);
+    void SayHitBehindRunnerCcOffence(SpeechRequest* request, PlayState* play);
+    void SayStealPreCcBaseStealing(SpeechRequest* request, PlayState* play);
+    void SayStealPreCcOffence(SpeechRequest* request, PlayState* play);
+    void SaySacflyPreCc(SpeechRequest* request, PlayState* play);
+    void SayHitByPtch(SpeechRequest* request, PlayState* play);
+    void SayBuntWithPutout(SpeechRequest* request, PlayState* play);
+    void SayBuntForHitBunterPutoutCc(SpeechRequest* request, PlayState* play);
+    void SayBuntRunnerOut(SpeechRequest* request, PlayState* play);
+    void SayBatterCurrentSeasonStat(SpeechRequest* request, PlayState* play);
+    void SayBatterPreviousSeasonStat(SpeechRequest* request, PlayState* play);
+    void SayWildPitch(SpeechRequest* request, PlayState* play);
+    void SayGeneralRunScoredCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralCatchForOutCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralForcedOrTaggedOutCc(SpeechRequest* request, PlayState* play);
+    void SayHomePlateCollisionCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralSacrificeFlyCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralStealingCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralStrikeoutCc(SpeechRequest* request, PlayState* play);
+    void SayPitcherThreeHundredStrikeoutsInSeason(SpeechRequest* request, PlayState* play);
+    void SayNoHitterPossible(SpeechRequest* request, PlayState* play);
+    void SayMisexecutedSwingIntent(SpeechRequest* request, PlayState* play);
+    void SayGeneralHitAndOutcomeCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralDoubleplayCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralHitByPitchCc(SpeechRequest* request, PlayState* play);
+    void SayInfldrErrCatch(SpeechRequest* request, PlayState* play);
+    void SayBatterPrevStolenBases(SpeechRequest* request, PlayState* play);
+    void SayBatterPrevAvgHrRbi(SpeechRequest* request, PlayState* play);
+    void SayPitchIntroLevel1(SpeechRequest* request, PlayState* play);
+    void SayPitchIntroLtt(SpeechRequest* request, PlayState* play);
+    void SayBatterFootspeed(SpeechRequest* request, PlayState* play);
+    void SayGeneralFieldingHitBallCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralBuntingCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralPickedOffCc(SpeechRequest* request, PlayState* play);
+    void SayAllPostPlayCc(SpeechRequest* request, PlayState* play);
+    void SayStrikeoutFocusOnPitcher(SpeechRequest* request, PlayState* play);
+    void SayStrikeoutFocusOnBatter(SpeechRequest* request, PlayState* play);
+    void SayAllRunnerAdvancingCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralWalkCc(SpeechRequest* request, PlayState* play);
+    void SayStrikeFocusOnPitcher(SpeechRequest* request, PlayState* play);
+    void SayStrikeFocusOnBatter(SpeechRequest* request, PlayState* play);
+    void SayStrikeLttFocusOnPitcher(SpeechRequest* request, PlayState* play);
+    void SayStrikeLttFocusOnBatter(SpeechRequest* request, PlayState* play);
+    void SayStrikeoutCcFocusOnBatter(SpeechRequest* request, PlayState* play);
+    void SayStrikeoutCcFocusOnPitcher(SpeechRequest* request, PlayState* play);
+    void SayBallFocusOnPitcher(SpeechRequest* request, PlayState* play);
+    void SayBallFocusOnBatter(SpeechRequest* request, PlayState* play);
+    void SayBallLttFocusOnBatter(SpeechRequest* request, PlayState* play);
+    void SayBallLttFocusOnPitcher(SpeechRequest* request, PlayState* play);
+    void SayBallCcFocusOnBatter(SpeechRequest* request, PlayState* play);
+    void SayBallCcFocusOnPitcher(SpeechRequest* request, PlayState* play);
+    void SayStrikeCcFocusOnBatter(SpeechRequest* request, PlayState* play);
+    void SayStrikeCcFocusOnPitcher(SpeechRequest* request, PlayState* play);
+    void SayStrikeoutMissedBunt(SpeechRequest* request, PlayState* play);
+    void SayGeneralSafeInReplayCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralCutoffPlayNoOutCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralRbiCc(SpeechRequest* request, PlayState* play);
+    void SayGeneralRunScoredInReplayCc(SpeechRequest* request, PlayState* play);
+    void SayPitcherRatedPitch(SpeechRequest* request, PlayState* play);
+    void SayPitcherBestPitch(SpeechRequest* request, PlayState* play);
+    void SayPitcherPitchList(SpeechRequest* request, PlayState* play);
+    void SayPhaseOnePitcherComment(SpeechRequest* request, PlayState* play);
+    void SayPitcherEra(SpeechRequest* request, PlayState* play);
+    void SayCount(SpeechRequest* request, PlayState* play);
+    void SayCountLtt(SpeechRequest* request, PlayState* play);
+    void SayBatterCurrent2b(SpeechRequest* request, PlayState* play);
+    void SayBatterCurrent3b(SpeechRequest* request, PlayState* play);
+    void SayBatterCurrentHits(SpeechRequest* request, PlayState* play);
+    void SayBatterCurrentRunsScored(SpeechRequest* request, PlayState* play);
+    void SayBatterCurrentStolenBases(SpeechRequest* request, PlayState* play);
+    void SayBatterCurrentAvgHrRbi(SpeechRequest* request, PlayState* play);
+    void SayReplayedRunner(PlayState* play, TimelineEvent event);
 
     bool IsCloseGame(PlayState* play);
     float Invert(float score);
