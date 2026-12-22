@@ -110,9 +110,10 @@ public:
     const COORD3& GetPosition() const { return mPosition; }
     const cQuat& GetOrientation() const { return mOrientation; }
     int GetState() const { return mState; }
+    void SetPosition(const COORD3& position) { mPosition = position; }
     void SetState(int state) { mState = state; }
     // Moves the pose to position, in the air.
-    void SetPosition(const COORD3& position) { mPosition = position; mState = BALL_IN_AIR; }
+    void SetInAir(const COORD3& position) { mPosition = position; mState = BALL_IN_AIR; }
 
     cQuat mOrientation;  // 0x00
     COORD3 mPosition;    // 0x10
@@ -304,6 +305,8 @@ public:
     float FindPreviousEventTime(float time, int kind) {
         return mCurrent.FindPreviousEventTime(kind, time);
     }
+    int HasEvent(int kind) { return FindNextEventTime(0.0f, kind) >= 0.0f; }
+    void SetHeightAtFence(float height) { mHeightAtFence = height; }
     // Marks one of the three walls (held to 0..2) as the hard one.
     void SelectHardWall(int index);
     // 1 while what is predicted beyond time is short and the ball has not stopped.
