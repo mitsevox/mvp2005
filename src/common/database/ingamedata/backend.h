@@ -42,7 +42,7 @@ public:
 
     cPitchLog* mPitchLog;              // 0x00C the pitches that have been thrown
     float mAttendance;                 // 0x010 the part of the park that is full
-    int mFanInterest;                  // 0x014 how much the fans care about the home club, 0 to 10
+    int mFanInterest;                  // 0x014 how much the fans of the user's club care, up to 10; 11 at the all-star game
     float mVisitorStrength;            // 0x018 how good the visitors are, 0 to 1
     int mUnk1C;                        // 0x01C 0 and 1 have lines of their own when a game is
                                        //       introduced; 2 when built

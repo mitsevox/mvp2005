@@ -376,7 +376,6 @@ symbol	Unk80087B10__13cGameSettings	0x80087B10
 symbol	Unk80087D08__10cAtBatList	0x80087D08
 symbol	Unk80088020__9cPitchLogi	0x80088020
 symbol	ClientSlot5__7cSeason	0x800A1568
-symbol	GetDraftUnk3500__7cSeason	0x800A19C0
 symbol	Unk800A3DF4__7cSeason	0x800A3DF4
 symbol	ClientSlot5__10cFEManager	0x800B72E8
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0

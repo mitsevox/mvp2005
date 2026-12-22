@@ -26,7 +26,7 @@ void cInGameTeam::Setup(const cTeamSetup* setup, int ratingsOnly, int keep, floa
     LoadPitchingStaff();
     LoadLineup(setup->mLineupType);
     if (!keep)
-        RestPlayers(setup->mRestMode, setup->mRestDays);
+        RestPlayers(setup->mRestMode, setup->mSeasonPart);
     ApplyRatingBoost(boost);
 }
 
@@ -54,29 +54,28 @@ void cInGameTeam::SetupLineup(unsigned int teamID, unsigned int lineupType)
     LoadPlayers(0);
 }
 
-// Puts one pitcher on the club, for a practice.
-void cInGameTeam::SetupPitcher(unsigned int teamID, int playerID)
+// Puts one hitter on the club, for a practice.
+void cInGameTeam::SetupHitter(unsigned int teamID, int playerID)
 {
     Reset();
     mRecord.SetKey(teamID);
     mLineup.mType = 4;
     mLineup.mUnk24 = 1;
-    mPracticePitcherID = playerID;
+    mPracticeHitterID = playerID;
     AddToLineup(playerID);
     LoadPlayers(0);
 }
 
-// Puts one hitter on the club, for a practice, in the pitcher's place of the lineup; withCatcher
-// adds a catcher.
-void cInGameTeam::SetupHitter(unsigned int teamID, int playerID, int withCatcher)
+// Puts one pitcher on the club, for a practice; withCatcher adds a catcher.
+void cInGameTeam::SetupPitcher(unsigned int teamID, int playerID, int withCatcher)
 {
     Reset();
     mRecord.SetKey(teamID);
     mLineup.mType = 4;
     mLineup.mUnk24 = 2;
-    unsigned char hitter = mRosterCount;
-    mPlayers.mEntries[hitter].mPlayerID = playerID;
-    mLineup.mPositions[0] = hitter;
+    unsigned char pitcher = mRosterCount;
+    mPlayers.mEntries[pitcher].mPlayerID = playerID;
+    mLineup.mPositions[0] = pitcher;
     ++mRosterCount;
     if (withCatcher == 1) {
         unsigned char catcher = mRosterCount;
@@ -173,9 +172,9 @@ void cInGameTeam::Reset()
     mRosterCount = 0;
     mLineup.Reset();
     mRecord.Reset();
-    mPracticePitcherID = 0;
+    mPracticeHitterID = 0;
     mGameStakes = 0;
-    mUnkD74 = 0;
+    mStreak = 0;
     for (int j = 0; j < MAX_ROSTER_PLAYERS; ++j) {
         mPlayers.mEntries[j].mPlayerID = 0;
         mPlayers.mEntries[j].mStatus = ROSTER_USED;
@@ -1568,7 +1567,7 @@ void cInGameTeam::LoadPitchingStaff()
 }
 
 // Gives tired players the day off, as a manager would over a season.
-void cInGameTeam::RestPlayers(int mode, int days)
+void cInGameTeam::RestPlayers(int mode, int seasonPart)
 {
     if (mode == REST_NOBODY)
         return;
@@ -1576,22 +1575,22 @@ void cInGameTeam::RestPlayers(int mode, int days)
     case REST_NOBODY:
         break;
     case REST_TIRED_PLAYERS:
-        RestTiredPlayers(days);
+        RestTiredPlayers(seasonPart);
         break;
     case REST_BY_DURABILITY:
-        RestPlayersByDurability(days);
+        RestPlayersByDurability(seasonPart);
         break;
     }
     RestTiredStarter();
 }
 
 // Sits out up to two players, the least fresh first, each by his own chance.
-void cInGameTeam::RestTiredPlayers(int days)
+void cInGameTeam::RestTiredPlayers(int seasonPart)
 {
     unsigned char items[10];
     cPickListBase<unsigned char> rested(items, 10);
     int chances[NUM_LINEUP_POSITIONS];
-    GetRestChances(chances, days);
+    GetRestChances(chances, seasonPart);
     PlayerPosition position;
     while ((position = FindHighestChance(chances)) != POSITION_NONE && rested.GetCount() < 2) {
         if (int(fn_8056FFB0() * 100.0f) <= chances[position])
@@ -1601,9 +1600,9 @@ void cInGameTeam::RestTiredPlayers(int days)
 }
 
 // The chance in percent that the player at each position sits out.
-void cInGameTeam::GetRestChances(int* chances, int days)
+void cInGameTeam::GetRestChances(int* chances, int seasonPart)
 {
-    int column = Clamp((days - 1) / 2, 0, 5);
+    int column = Clamp((seasonPart - 1) / 2, 0, 5);
     for (PlayerPosition position = POSITION_PITCHER; position < NUM_LINEUP_POSITIONS; ++position) {
         if (position == POSITION_PITCHER) {
             chances[position] = 0;

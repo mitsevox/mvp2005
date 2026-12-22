@@ -13,7 +13,7 @@ struct sDefaultScore {
     int mScore;
 };
 
-// A new table has the scores of the people who made the game.
+// A new table has a name and a score in every place.
 cHighScores::cHighScores()
 {
     Reset();
@@ -110,7 +110,7 @@ int cHighScores::AddScore(const unsigned short* name, int difficulty, int score,
     return isAdded;
 }
 
-// Saves or loads the table. What is new isn't kept.
+// Saves or loads the table, without the best round and what is new.
 void cHighScores::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
     transfer.TransferBytes(cursor, mScores, sizeof(mScores));

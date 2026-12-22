@@ -2142,13 +2142,13 @@ void cAmbientAudioMixer::SayGoodbye(int entry)
     Speech_Unk2014();
 }
 
-// Says a line about the home team, with a number that is kept with the game.
+// Says a line about the home team and the club that comes to its park next.
 void cAmbientAudioMixer::AnnounceUnkA(int entry)
 {
     cBackend* game = mScene->mBackend;
     int team = game->mGame.mState->GetTeam(TEAM_HOME)->mTeamInfo.ReadInt(2, 0);
-    if (game->mGame.mState->mUnk1D50 > 0) {
-        Speech_Unk200F(team, game->mGame.mState->mUnk1D50);
+    if (game->mGame.mState->mNextVisitor > 0) {
+        Speech_Unk200F(team, game->mGame.mState->mNextVisitor);
     }
 }
 

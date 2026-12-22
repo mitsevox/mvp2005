@@ -309,7 +309,7 @@ struct cTeamSetup {
     unsigned int mTeamID;  // 0x00 database key of the club
     int mLineupType;       // 0x04 which of the club's saved lineups to use (cInGameLineup::mType)
     int mRestMode;         // 0x08 a RestMode
-    int mRestDays;         // 0x0C days of rest, which lower the chance of a player sitting out
+    int mSeasonPart;       // 0x0C an eSeasonPart, for the chances that a tired player sits out
 };
 
 // One player on the club. In progress: four bytes are unknown.
@@ -525,8 +525,8 @@ public:
     void Reset();
     void Setup(const cTeamSetup* setup, int ratingsOnly, int keep, float boost);
     void SetupLineup(unsigned int teamID, unsigned int lineupType);
-    void SetupPitcher(unsigned int teamID, int playerID);
-    void SetupHitter(unsigned int teamID, int playerID, int withCatcher);
+    void SetupHitter(unsigned int teamID, int playerID);
+    void SetupPitcher(unsigned int teamID, int playerID, int withCatcher);
     void SaveSnapshot();
     void RestoreSnapshot();
     void ResetGameData();
@@ -718,12 +718,12 @@ private:
     void LoadPlayers(int ratingsOnly);
     void LoadPitchingStaff();
     void LoadLineup(int type);
-    void RestPlayers(int mode, int days);
-    void RestTiredPlayers(int days);
-    void GetRestChances(int* chances, int days);
+    void RestPlayers(int mode, int seasonPart);
+    void RestTiredPlayers(int seasonPart);
+    void GetRestChances(int* chances, int seasonPart);
     PlayerPosition FindHighestChance(const int* chances);
     void RestPlayer(PlayerPosition position, int* chances, cPickListBase<unsigned char>& rested);
-    void RestPlayersByDurability(int days);
+    void RestPlayersByDurability(int seasonPart);
     void RestTiredStarter();
     int FindReplacement(PlayerPosition position, cPickListBase<unsigned char>& rested,
                         int allowAny);
@@ -763,12 +763,12 @@ public:
     cInGameBatterLine mBattersUsed[MAX_ROSTER_PLAYERS];   // 0x2B8
     unsigned char mRosterCount;                           // 0x3E4
     cInGamePlayers mPlayers;                              // 0x3E8
-    int mPracticePitcherID;                               // 0xD6C the pitcher of a practice
+    int mPracticeHitterID;                                // 0xD6C the hitter of a practice
     int mGameStakes;                                      // 0xD70 what a win is worth to the club: 1 a game
                                                           //       of the season, 2 of a playoff series, 4 of
                                                           //       the last one, and 1 more when it settles
                                                           //       the series
-    int mUnkD74;                                          // 0xD74 unknown use: cleared by Reset
+    int mStreak;                                          // 0xD74 games won in a row, or lost when below 0
     cInGameSnapshot mSnapshot;                            // 0xD78
     unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot
 };

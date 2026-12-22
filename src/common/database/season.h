@@ -272,7 +272,7 @@ struct cSeasonAwards {
     char mPad00[0x30];
 };
 
-// The draft of new players, or of the whole league when a dynasty starts with one. In progress.
+// The draft of new players, of the whole league (a fantasy draft) or of the staff. In progress.
 class cPlayerDraft {
 public:
     cPlayerDraft();
@@ -280,12 +280,13 @@ public:
 
     cPlayerList<3250> mPlayers;  // 0x00000 who can be picked
     cTeamList<130> mTurns;       // 0x032E0 the clubs, in the order they pick
-    cPickListOf<int, 40> mUnk3500; // 0x03500
+    cPickListOf<int, 40> mStaffTurns; // 0x03500 the organizations, in the order they pick staff
     char mPad35B8[0xD238];
     int mIsFantasy;              // 0x107F0 the whole league is drafted
-    int mPad107F4;
-    int mPickMode;               // 0x107F8 how the user takes part, 0 for not at all
-    char mPad107FC[0x3530];
+    int mIsStaff;                // 0x107F4 the staff is drafted
+    int mPickMode;               // 0x107F8 how the user takes part in the fantasy draft, 0 for not at all
+    int mStaffPickMode;          // 0x107FC and in the draft of the staff
+    char mPad10800[0x352C];
 };
 
 // How far the offseason is.
@@ -417,7 +418,7 @@ public:
     enum {
         START_RELOAD = 0x1,       // the rosters are read again
         START_UNK4 = 0x4,
-        START_DRAFT_SNAKE = 0x8,  // the three ways a draft goes round
+        START_DRAFT_SNAKE = 0x8,  // the three ways the fantasy draft goes round
         START_DRAFT_STRAIGHT = 0x10,
         START_DRAFT_RANDOM = 0x20
     };
@@ -449,7 +450,7 @@ public:
     cPlayerDraft* GetDraft() const;
     cPickList<int>* GetDraftPlayers();
     cPickList<int>* GetDraftTurns();
-    cPickList<int>* GetDraftUnk3500();
+    cPickList<int>* GetStaffDraftTurns();
     int IsOffseason() const;
     void PassOnFreeAgents();
     int GetOffseasonStage() const;
@@ -465,8 +466,8 @@ public:
     int IsScheduleOver();
 
     // Go from one part of the year to the next.
-    void Start(int kind, int flags, int draftMode, int fantasyDraftMode);
-    void StartDrafts(int flags, int draftMode, int fantasyDraftMode);
+    void Start(int kind, int flags, int fantasyDraftMode, int staffDraftMode);
+    void StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode);
     void End(int giveAwards);
     void SetUserOrganization(unsigned int organization);
     int GetAudioID(const char* name);
@@ -592,8 +593,8 @@ public:
     float mForcedStrength;        // 0xA0
     unsigned int mPlayer;         // 0xA4 the player the season stopped for
     DatabaseLinkRow mLinkRow;     // 0xA8
-    int mIsDraftPending;          // 0xD4 a draft waits for the user to choose a club
-    int mIsFantasyDraftPending;   // 0xD8
+    int mIsFantasyDraftPending;   // 0xD4 the fantasy draft waits for the user to choose a club
+    int mIsStaffDraftPending;     // 0xD8 the same for the draft of the staff
     int mUnkDC;                   // 0xDC
     int mUnkE0;                   // 0xE0
     int mUnkE4;                   // 0xE4
