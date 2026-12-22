@@ -2562,7 +2562,7 @@ void ListTeams(cPickList<int>* teams, unsigned int set)
             listed = team;
         if (manager->GetTeamLevel(team) == kTeamLevelMajor && (set & (TEAMS_UNK4000000 | TEAMS_UNK8000000))
             && manager->GetOrganization(team) == team) {
-            int unk = manager->ReadPayloadValueByKey(0x14, team);
+            int unk = manager->ReadPayloadValueByKey(ORG_SPRING, team);
             if (((set & TEAMS_UNK4000000) && unk == 0) || ((set & TEAMS_UNK8000000) && unk == 1))
                 listed = team;
         }

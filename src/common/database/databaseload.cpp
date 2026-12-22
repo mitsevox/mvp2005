@@ -106,7 +106,9 @@ unsigned int cDatabaseIndex::GetRowKey(int row) const
     unsigned int key = 0;
     int first = -1;
     int second = -1;
-    for (int i = 0, count = mLookup->GetCount(); i < count; ++i) {
+    int i = 0;
+    int count = mLookup->GetCount();
+    for (i = 0; i < count; ++i) {
         mLookup->GetValues(first, second, i);
         if (first == row) {
             key = mLookup->GetKeyAt(i);

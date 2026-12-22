@@ -62,9 +62,7 @@ void* fn_800D6FA0();
 int fn_800D7160(void* tuning, int game, int level, int isPlayoffs, int isSpringTraining, unsigned int team,
                 int numGames, cStandings* standings, int opponentKind);
 
-// The fields of the five staff tables that hold a rating.
-int fn_80085FB0();
-int fn_80085FB8(int index);
+// The fields of the coaches', the scouts' and the trainers' tables that hold a rating.
 int fn_8052DD18();
 int fn_8052DD20(int index);
 int fn_8053125C();
@@ -163,7 +161,6 @@ void fn_8056350C(unsigned int organization);
 
 float fn_8056FFB0();
 int fn_8032A278(int time);
-int fn_8032A2CC(int month, int year);
 int GregorianWeekday(int month, int day, int year);
 }
 
@@ -776,7 +773,7 @@ void cSeason::StartSpringTraining(int)
 
     unsigned int user = database->GetLabelRowWord(0);
     int count = database->CountPayloadRows();
-    if (database->ReadPayloadValueByKey(0xF, user) % 3 == 0) {
+    if (database->ReadPayloadValueByKey(ORG_NUMYEARSIN, user) % 3 == 0) {
         database->WritePayloadValueByKey(0x22, user, 0);
         for (int row = 0; row < count; ++row) {
             if (database->ReadPayloadIntByRow(0xE, row)) {
@@ -948,10 +945,10 @@ void cSeason::ReplaceLegends()
 void cSeason::ResetStaffRatings()
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    int numRatings0 = fn_80085FB0();
+    int numRatings0 = GetManagerRatingCount();
     for (unsigned int row = 0; row < database->CountTable0Rows(); ++row) {
         for (int field = 0; field < numRatings0; ++field)
-            database->WriteTable0IntByRow(fn_80085FB8(field), row, DYNASTY_STAFF_RATING);
+            database->WriteTable0IntByRow(GetManagerRatingColumn(field), row, DYNASTY_STAFF_RATING);
     }
     int numRatings1 = fn_8052DD18();
     for (unsigned int row = 0; row < database->CountTable1Rows(); ++row) {
@@ -1528,8 +1525,8 @@ void cSeason::StartDay()
                 mDaysToGo = 1;
         }
         PackedCalendarDate date = fn_80329FA0(day);
-        if (database->GetSavedGameOptions()->mUnk1D4 == 1 && date.month == lbl_806877AC.month
-            && date.day == lbl_806877AC.day && !mWasDeadlineShown) {
+        if (database->GetSavedGameOptions()->mUnk1D4 == 1 && date.month == kTradeDeadline.month
+            && date.day == kTradeDeadline.day && !mWasDeadlineShown) {
             mState = SEASON_STOPPED;
             mStop = SEASON_STOP_TRADE_DEADLINE;
             mWasDeadlineShown = 1;
@@ -1734,7 +1731,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     }
     unsigned int home = database->GetGameTeam(seasonGame, TEAM_HOME, level);
     unsigned int away = database->GetGameTeam(seasonGame, TEAM_AWAY, level);
-    int city = database->ReadLookupIntByKey(0, home);
+    int city = database->ReadLookupIntByKey(TEAM_LEAGUE, home);
     if (!calendar->IsAllStarGame(seasonGame, level)) {
         cSeasonData& data = mData;
         if (fn_80565FD4(data.mSchedule, city, seasonGame) == 1) {
@@ -2011,7 +2008,7 @@ void cSeason::ReportInjuries(int (*wasHurt)[2])
                 else
                     club = team;
                 int injury = database->ReadAuxiliaryIntByKey(0x1E, player);
-                int days = database->ReadAuxiliaryIntByKey(0x1F, player);
+                int days = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
                 if (injury && (days || injury != INJURY_SUSPENDED)) {
                     if (cFESettings::Get()->IsFranchise() && injury != INJURY_SUSPENDED && days != INJURY_FOR_GOOD) {
                         int row = database->GetPlayerRow(player);

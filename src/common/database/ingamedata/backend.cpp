@@ -3,6 +3,7 @@
 #include "common/database/ingamedata/pitchlog.h"
 
 #include "common/ai/scenes/scene.h"
+#include "common/database/leagues.h"
 #include "common/database/ownerfinances.h"
 #include "common/database/season.h"
 #include "gc/exception/gameloop.h"
@@ -37,6 +38,18 @@ void cBackend::Reset()
     if (lbl_8061FEDC)
         lbl_8061FEDC->GetClientPool()->ResetQueues();
     mRandomSeed = 0;
+}
+
+// A random number below range, from the numbers of this game.
+int cBackend::GetRandomNumber(int range, const char* file, int line)
+{
+    return mRandom.Random(range, file, line);
+}
+
+// The team at bat: the home team, 0, or the visitors, 1.
+int cBackend::GetTeamAtBat() const
+{
+    return GetBattingSide();
 }
 
 // Starts the same game over from the first pitch.
@@ -958,7 +971,8 @@ void cBackend::OnRunnerScores(cRunnerScoresEvent* event)
     unsigned char pitcher = fielding.mLineup.mPositions[POSITION_PITCHER];
     unsigned char batter = batting.GetCurrentBatterIndex();
     int found = 0;
-    for (unsigned int base = BASE_FIRST; base < BASE_HOME && !found; ++base) {
+    unsigned int base = BASE_FIRST;
+    for (base = BASE_FIRST; base < BASE_HOME && !found; ++base) {
         if (state->GetBaseRunner(FieldBase(base))->mRosterIndex == runner) {
             found = 1;
             unsigned char charged = state->GetBaseRunner(FieldBase(base))->mPitcherIndex;
@@ -1561,7 +1575,7 @@ cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0
 // Sets the defaults and makes the log of plays.
 cGameConditions::cGameConditions()
     : mPitchLog(0), mAttendance(1.0f), mFanInterest(0), mVisitorStrength(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
-      mPark(0x38), mClimate(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(lbl_806877AC), mTimeOfDay(0),
+      mPark(0x38), mClimate(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(kTradeDeadline), mTimeOfDay(0),
       mLevel(4), mSeasonGame(-1), mUnk8C(0), mUnk90(0.0f), mUnk94(0.0f), mUnk98(0.0f), mUnk9C(0.0f)
 {
     mShortGame = 0;
@@ -1585,8 +1599,8 @@ void cGameConditions::Reset()
     mTimeOfDay = 0;
     mUnk34 = 0;
     PackedCalendarDate date;
-    date.month = lbl_806877AC.month;
-    date.day = lbl_806877AC.day;
+    date.month = kTradeDeadline.month;
+    date.day = kTradeDeadline.day;
     date.year = 2005;
     mShortGame = 0;
     mDate = date;

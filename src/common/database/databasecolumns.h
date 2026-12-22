@@ -237,6 +237,14 @@ enum eTrainerAttrib {
     TRAINER_LEGSTRENGTH
 };
 
+// The texts of a team's row. The hash of the first is the team's key.
+enum eTeamText {
+    TEAMTEXT_ID,
+    TEAMTEXT_NAME,
+    TEAMTEXT_ABBREVIATION,
+    TEAMTEXT_CITY
+};
+
 // The columns of a team's row (0x80619848). The ones from TEAM_PINCHHITTER to TEAM_SUICIDESQUEEZE say how
 // its manager plays, and TEAM_VS_ANA to TEAM_VS_NL how it does against each club and league.
 enum eTeamAttrib {
