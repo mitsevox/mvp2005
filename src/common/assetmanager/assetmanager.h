@@ -447,11 +447,12 @@ public:
     void LoadLogoFile(const char* path, int memoryClass);
     void ReleaseShapeFile(const char* path, int releaseBuffer);
     void ReleaseAllShapes();
-    // The texture of the shape with a name, or of the stand-in for one that is missing. Sets isCached
-    // when it comes from the archive cache, which drops what is not used.
+    // The texture with a name, or the stand-in for one that is missing. Sets isCached when it comes from
+    // the archive cache, which drops what is not used.
     EAGL::TAR* FindShape(const char* name, int* isCached); // 0x802B0850
     void SetShapePalette(const char* name, int first, int count, const cFloatColor* colors);
     COORD4 GetShapeCoordinates(const char* name);      // 0x802B0ACC
+    EAGL::TAR* GetWhiteTexture() const { return mPreloadAssets.mWhiteTexture; }
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
     RenderModelSnapshot CopyFirstResourceModel(int index) const;
     RenderModelSnapshot CopySecondResourceModel(int index) const;
@@ -521,7 +522,7 @@ private:
         SHAPEFILE* mDefaultHelmetEnvMapShapeFile; // 0x44 (EA's name)
         SHAPEFILE* mBallShadowShapeFile; // (EA's name)
         int mUnk4C; // Not used by the code that is written so far.
-        EAGL::TAR* mWhiteTexture; // 0x50
+        EAGL::TAR* mWhiteTexture; // 0x50 what plain colours are drawn with
         EAGL::TAR* mBallShadowTexture;
         int mUnk58; // Not used by the code that is written so far.
         EAGL::TAR* mBallSpriteTexture; // 0x5C

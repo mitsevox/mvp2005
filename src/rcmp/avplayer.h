@@ -2,6 +2,7 @@
 #define RCMP_AVPLAYER_H
 
 #include "rcmpbase.h"
+#include <stddef.h>
 
 namespace RCMP {
 
@@ -30,7 +31,22 @@ public:
     enum LOAD_ENUM { LOAD_STREAM, LOAD_FILE_TO_MEMORY, LOAD_FROM_MEMORY };
     enum SOUND_ENUM { SOUND_ON, SOUND_OFF };
 
+    // Movie players live in the memory of whoever uses the library.
+    void* operator new(size_t size, const char* name = "")
+    {
+        return rcmp_sys.mAlloc(name, size, 0, 0, rcmp_sys.mAllocContext);
+    }
+    void operator delete(void* ptr) { rcmp_sys.mFree(ptr); }
+
     AV_PLAYER(const char* movie, int bufferSize, LOAD_ENUM loadMode, SOUND_ENUM soundMode);
+    ~AV_PLAYER();
+    // Starts the movie and returns its first picture. The pictures run ahead of the sound by the
+    // second number, in milliseconds.
+    FRAME* Start(unsigned int mode, int ahead);
+    // Whether the next picture is due.
+    bool IsTimeForDecode();
+    DECODER* GetVideoDecoder() const { return mVideoDecoder; }
+    float GetRequestedFrame() const { return mRequestedFrame; }
     FRAME* GetFrame(float frameNumber);
     int IsAudioFinished();
     int SyncedAudioTime();
