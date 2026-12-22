@@ -399,14 +399,25 @@ class cDatabaseTableManager;
 // The teams of all levels, the all-star and other special ones included.
 enum { NUM_TEAMS = 124 };
 
-// The clubs' rivals: each club's key with those of its three rivals. In progress.
+// The clubs' rivals: each club's key with those of its three rivals.
 class cTeamRivals {
 public:
     cTeamRivals(cDatabaseTableManager* database);
     virtual ~cTeamRivals();
 
+    unsigned int GetRival(unsigned int team, unsigned int rival) const;
+    unsigned int GetRivalAt(int index, unsigned int rival) const;
+    int IsRival(unsigned int team, unsigned int opponent) const;
+
 private:
-    unsigned int mRivals[NUM_TEAMS][4];
+    enum { kNumRivals = 3 };
+
+    struct Row {
+        unsigned int mTeam;
+        unsigned int mRivals[kNumRivals];
+    };
+
+    Row mTeams[NUM_TEAMS]; // 0x000
 };
 
 // The game's database: the players, teams, organizations, staff, schedules and profiles, each in a
@@ -453,7 +464,7 @@ public:
     void UpdateUnlockedPlayer(int profile, int player);
 
     void CarryOutTrade(const DatabaseLinkRow* trade);
-    unsigned int AddPlayer(const char* firstName, const char* lastName, int position);
+    unsigned int AddPlayer(const char* firstName, const char* lastName, int position, int secondPosition);
     int GetPlayerPosition(unsigned int playerID) const;
 
     void LoadSchedule(int level);
@@ -578,8 +589,11 @@ public:
     void ReleaseStaff(unsigned int staff, unsigned int organization);
     void DropLostPlayers(unsigned int organization);
     unsigned int CountTeamRows() const;
-    // The least a player earns, and what one step of a club's money is worth.
+    // The least a player earns, and what one step of a salary, of a staff salary and of a club's money is
+    // worth.
     float GetSalaryBase() const { return mSalaryBase; }
+    float GetSalaryStep() const { return mSalaryStep; }
+    float GetStaffSalaryStep() const { return mStaffSalaryStep; }
     float GetMoneyStep() const { return mMoneyStep; }
     float GetMoney(int steps) const;
     int GetMoneySteps(float money) const;

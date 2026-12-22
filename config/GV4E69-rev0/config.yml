@@ -227,6 +227,11 @@ add_relocations:
 - source: .text:0x80541808
   type: ha
   target: lbl_805FEE74
+# ChooseFreeAgent loads the high half of the list's table before it returns with no player; the low half
+# comes after the branches meet, and dtk does not follow it.
+- source: .text:0x8056217C
+  type: ha
+  target: _vt.t9cPickList1Zi
 # The box score prints a whole number in two branches that load the high half of the "%d" text and share
 # one load of the low half (ShowPitchers); dtk follows only the second.
 - source: .text:0x800E868C

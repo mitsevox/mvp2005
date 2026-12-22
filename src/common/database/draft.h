@@ -4,7 +4,11 @@
 #define DRAFT_H
 
 #include "common/database/databasetablemanager.h"
+#include "common/database/databasetuningstorage.h"
+#include "common/database/namelist.h"
 #include "common/database/picklist.h"
+#include "common/database/pitches.h"
+#include "common/database/playerposition.h"
 #include "common/database/staff.h"
 
 // The order the clubs pick in.
@@ -139,7 +143,7 @@ private:
     int SignStaff(int field, unsigned int member);
 };
 
-// Finds the players who make room for the new ones of the yearly draft. In progress.
+// Finds the players who make room for the new ones of the yearly draft.
 class cDraftPool {
 public:
     cDraftPool(cPickList<int>* players, cDatabaseTableManager* manager);
@@ -148,11 +152,62 @@ public:
     void Fill();
 
 private:
-    char mPad0000[0x7108];
+    enum { kMaxPlayers = 300, kMaxPitchers = 60, kMaxRows = 3250, kNumAges = 22, kFirstAge = 24, kLastAge = 45 };
+
+    void LoadOdds();
+    void RankPlayers();
+    void TakeFrom(const cPickList<int>* players, int extraYears);
+    int IsLeaving(int row, int extraYears, int isOldOnly);
+
+    unsigned int mNumRows;                      // 0x0000 of the table of players
+    int mDay;                                   // 0x0004
+    float mOdds[kNumAges][5];                   // 0x0008 by age and stars
+    int mIsTaken[kMaxRows];                     // 0x01C0 by row
+    float mOveralls[kMaxRows];                  // 0x3488 by row
+    float mBest[kNumAges][NUM_RATED_POSITIONS];  // 0x6750 the best overall of an age and position
+    float mWorst[kNumAges][NUM_RATED_POSITIONS]; // 0x6C20
+    cPickList<int>* mPlayers;                   // 0x70F0 those who go
+    cDatabaseTableManager* mManager;            // 0x70F4
+    cPlayerList<3250>* mFreeAgents;             // 0x70F8
+    int mNumPitchers;                           // 0x70FC of those who go
+    int mNumPlayers;                            // 0x7100
+    int mNumHitters;                            // 0x7104
 };
 
-// Makes up players. In progress.
-class cPlayerGenerator {
+// The tables that players are made from.
+class cPlayerGenTables {
+public:
+    cPlayerGenTables();
+
+protected:
+    cNameList mNames;                           // 0x00000
+    RatingDistributionTable mPower;             // 0x0E294
+    RatingDistributionTable mContact;           // 0x0EF1C
+    RatingDistributionTable mBaserunning;       // 0x0FBA4
+    RatingDistributionTable mFielding;          // 0x1082C
+    RatingDistributionTable mMovement;          // 0x114B4
+    RatingDistributionTable mStamina;           // 0x1213C
+    RatingDistributionTable mControl;           // 0x12DC4
+    BuntRatingTable mBunting;                   // 0x13A4C
+    HitterTendencyTable mHitterTendencies;      // 0x13B44
+    PickoffRatingTable mPickoff;                // 0x13C9C
+    RatingSeriesTable mPlatePitching;           // 0x13D44
+    RatingSeriesTable mDurability;              // 0x13D9C
+    PlateDisciplineTable mPlateDiscipline;      // 0x13DF4
+    EthnicityTable mEthnicities;                // 0x13F8C
+    HairStyleTable mHairStyles;                 // 0x14084
+    HeightTable mHeights;                       // 0x1412C
+    WeightTable mWeights;                       // 0x14218
+    BodyTypeTable mBodyTypes;                   // 0x14370
+    SecondaryPositionTable mSecondaryPositions; // 0x147A0
+    FastballVelocityTable mFastballSpeeds;      // 0x14AB8
+    KnuckleballVelocityTable mKnuckleballSpeeds; // 0x14C00
+    HotColdZoneTable mHotColdZones;             // 0x14C3C
+    PositionStarTable mPositions;               // 0x14D04
+};
+
+// Makes up players.
+class cPlayerGenerator : public cPlayerGenTables {
 public:
     cPlayerGenerator();
     ~cPlayerGenerator() {}
@@ -161,7 +216,72 @@ public:
     unsigned int Generate(unsigned int player, int newPotential);
 
 private:
-    char mPad00000[0x14ED4];
+    enum { kMaxPitchers = 1800, kNumPitches = 15 };
+
+    // The odds that a pitcher throws a pitch, and whether the one being made throws it already.
+    struct Pitch {
+        float mOdds;
+        int mIsUsed;
+    };
+
+    void ClearPitches();
+    int PickRating(int stars, int group, const RatingDistributionTable* table);
+    int PickRatingAtPosition(int stars, int position, const RatingDistributionTable* table);
+    int PickSmallRating(int stars, int position, const RatingDistributionTable* table);
+    float GetOddsLeft();
+    int PickPitchSpeed(int pitch, int stars);
+    int PickPitch();
+
+    Pitch mPitches[kNumPitches]; // 0x14E5C by ePitch; the first one is the fastball
+};
+
+// What the database keeps of a member of the staff: eight bytes, from which it makes up the rest when
+// the row is read. The bits without a name are random. The ratings are those of a stored manager, a
+// hitting coach, a pitching coach and a scout, in that order below; a trainer has only the first one.
+struct cStoredStaff {
+    union {
+        unsigned int mKey; // the database finds the row by the whole first word
+        struct {
+            unsigned char mBirthYear; // after the first year of the calendar
+            unsigned int mSalary : 6; // in steps
+            unsigned int mContractYears : 3;
+            unsigned int mIsRealLife : 1;
+            unsigned int : 4;
+            unsigned int mRating : 7;
+            unsigned int : 3;
+        };
+    };
+    union {
+        struct {
+            unsigned int : 2;
+            unsigned int mSecond : 7;
+            unsigned int : 4;
+            unsigned int mThird : 7;
+            unsigned int : 2;
+            unsigned int mFourth : 7;
+            unsigned int : 3;
+        } mCoach;
+        struct {
+            unsigned int mSecond : 7;
+            unsigned int : 1;
+            unsigned int mThird : 7;
+            unsigned int : 1;
+            unsigned int mFourth : 7;
+            unsigned int : 1;
+            unsigned int mFifth : 7;
+            unsigned int : 1;
+        } mPitchingCoach;
+        struct {
+            unsigned int : 1;
+            unsigned int mSecond : 7;
+            unsigned int : 1;
+            unsigned int mThird : 7;
+            unsigned int : 1;
+            unsigned int mFourth : 7;
+            unsigned int : 1;
+            unsigned int mFifth : 7;
+        } mScout;
+    };
 };
 
 // Makes up members of the staff, with random ratings or, for a dynasty, with fixed ones.
@@ -177,6 +297,27 @@ public:
     void CreateTrainer(int isForDynasty);
 
 private:
+    enum { kDynastyRating = 68 };
+
+    void MakeManager(cStoredStaff* row);
+    void MakeHittingCoach(cStoredStaff* row);
+    void MakePitchingCoach(cStoredStaff* row);
+    void MakeScout(cStoredStaff* row);
+    void MakeTrainer(cStoredStaff* row);
+    void SetManagerRatings(cStoredStaff* row);
+    void SetHittingCoachRatings(cStoredStaff* row);
+    void SetPitchingCoachRatings(cStoredStaff* row);
+    void SetScoutRatings(cStoredStaff* row);
+    void SetTrainerRatings(cStoredStaff* row);
+    void FillWithRandomBytes(void* row, int size);
+    int ChooseBirthYear(int youngest, int oldest);
+    int GetManagerSalary(const cStoredStaff* row);
+    int GetHittingCoachSalary(const cStoredStaff* row);
+    int GetPitchingCoachSalary(const cStoredStaff* row);
+    int GetScoutSalary(const cStoredStaff* row);
+    int GetTrainerSalary(const cStoredStaff* row);
+    int ChooseSalary(int rating, int lowest, int highest);
+
     cDatabaseTableManager* mManager; // 0x0
     int mYear;                       // 0x4
 };

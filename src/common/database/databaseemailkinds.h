@@ -2,6 +2,7 @@
 #define COMMON_DATABASE_DATABASEEMAILKINDS_H
 
 #include "common/database/databaseemail.h"
+#include "common/database/databasetablemanager.h"
 #include "common/database/seasoncalendar.h"
 
 class cInGameTeam;
@@ -41,10 +42,29 @@ enum DatabaseEmailEvent {
     kEmailEventMonthEnd
 };
 
-// In progress. Four ratings for every team of a level.
+// How the teams of a level rank: 1 is the best.
 struct DatabaseTeamRatings {
-    char mUnknown000[0x45c];
-    int mTeamCount; // 0x45C
+    // A team's rank at each strength.
+    struct Ranks {
+        unsigned char mBatting;
+        unsigned char mPitching;
+        unsigned char mFielding;
+        unsigned char mRunning;
+        unsigned char mOverall;
+    };
+
+    void Load(int level);
+    int GetBattingRank(unsigned int team) const;
+    int GetPitchingRank(unsigned int team) const;
+    int GetFieldingRank(unsigned int team) const;
+    int GetRunningRank(unsigned int team) const;
+    int GetOverallRank(unsigned int team) const;
+    int FindTeam(unsigned int team) const;
+    void Rank();
+
+    Ranks mRanks[NUM_TEAMS]; // 0x000
+    unsigned int mTeams[NUM_TEAMS]; // 0x26C their keys, in order
+    int mTeamCount;                 // 0x45C
 };
 
 // A scout's report on the next opponent. The player can ask for one on each of his four teams.
