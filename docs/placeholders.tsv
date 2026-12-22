@@ -37,6 +37,7 @@ class	cBatterAIUnk8	src/common/ai/batter/batterai.h
 class	cBatterAIUnkE0	src/common/ai/batter/batterai.h
 class	cBatterAIUnkPair	src/common/ai/batter/batterai.h
 class	cBatterAIUnkPoints	src/common/ai/batter/batterai.h
+class	cFEUnkSmartOptions	src/common/frontend/screens/feunksmartoptions.h
 class	cFielderAIUnkC4	src/common/ai/fielder/fielderaiprivate.h
 class	cPitcherAIUnk38	src/common/ai/pitcher/pitcherai.h
 class	cPitcherAIUnk440	src/common/ai/pitcher/pitcherai.h
@@ -168,7 +169,6 @@ declared	cFEGridGroup::Unk210	src/common/frontend/fegridgroup.h
 declared	cFEGridGroup::Unk238	src/common/frontend/fegridgroup.h
 declared	cFEGridGroup::Unk240	src/common/frontend/fegridgroup.h
 declared	cFEGridGroup::Unk250	src/common/frontend/fegridgroup.h
-declared	cFEGridGroup::Unk278	src/common/frontend/fegridgroup.h
 declared	cFEGridGroup::Unk280	src/common/frontend/fegridgroup.h
 declared	cFEGridGroup::Unk2B0	src/common/frontend/fegridgroup.h
 declared	cFEGridGroup::Unk2B8	src/common/frontend/fegridgroup.h
@@ -262,7 +262,6 @@ declared	cFEShape::Unk088	src/common/frontend/feshape.h
 declared	cFEShape::Unk0A8	src/common/frontend/feshape.h
 declared	cFEShapeList::Unk100	src/common/frontend/feshape.h
 declared	cFESpinGroup::Unk0B0	src/common/frontend/fespingroup.h
-declared	cFESpinGroup::Unk128	src/common/frontend/fespingroup.h
 declared	cFEStandings::Unk230	src/common/frontend/screens/festandings.h
 declared	cFEText::Unk030	src/common/frontend/fetext.h
 declared	cFEText::Unk0A8	src/common/frontend/fetext.h

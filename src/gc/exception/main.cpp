@@ -10,6 +10,7 @@
 #include "common/database/databaseindex.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
+#include "common/frontend/feoptionrow.h"
 #include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festatemachine.h"
@@ -131,8 +132,6 @@ void fn_800907A4(void* locale, int unk4, int unk5);
 void fn_800B8108();
 void fn_800B8150();
 void fn_800C5E28();
-void fn_805210A0();
-void fn_805210EC();
 void fn_80322450();
 void fn_803224C8();
 void fn_80329988();
@@ -224,7 +223,7 @@ void CreateGameSystems()
     fn_800B8108();
     FrontendAudio::Create();
     cFEStateMachine::Create();
-    fn_805210A0();
+    cFEOptionRows::Get();
     lbl_8062013C = new ((cMemHeap*)0) cPresentationTransition;
     lbl_80620140 = new ((cMemHeap*)0) Unk8031CD88;
     fn_80322450();
@@ -243,7 +242,7 @@ void DestroyGameSystems()
     fn_800B8150();
     FrontendAudio::Destroy();
     cFEStateMachine::Destroy();
-    fn_805210EC();
+    cFEOptionRows::Destroy();
     fn_803224C8();
     ReleaseResourceTagStore();
     DELETE_AND_CLEAR(lbl_8062013C);

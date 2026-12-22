@@ -43,6 +43,8 @@ public:
     int GetInGame() const { return mInGame; }
     void SetInGame(int inGame) { mInGame = inGame; }
 
+    cMemHeap* GetScreenHeap() const { return mScreenHeap; }
+
     // Has the front end show a mode of the game without starting it.
     void SetSubGameMode(int mode)
     {
@@ -63,7 +65,9 @@ public:
 private:
     static cFEManager* sManager;
 
-    char mPad24[0x94];
+    char mPad24[0x14];
+    cMemHeap* mScreenHeap; // 0x38 "FE Memory", what the open screens are built in
+    char mPad3C[0x7C];
     int mInGame;         // 0xB8 a game is on, or being loaded, rather than the front end
     char mPadBC[0x14];
     int mSubGameModeSet; // 0xD0
