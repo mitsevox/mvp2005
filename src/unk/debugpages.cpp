@@ -31,30 +31,18 @@
 #include "unk/native_render_api.h"
 #include "unk/particles.h"
 #include "unk/platformruntime.h"
+#include "unk/rain.h"
 
 int CheckControllerAvailable(int slot, int checkMode);
-struct cUnk8061FE10;
 
 // The numbers of the players' heads go from 1 up to this.
 enum { kHighestHead = 900 };
-
-// When it rains in the game.
-enum eRainPattern {
-    RAIN_NONE,
-    RAIN_SHOWER,
-    RAIN_LONG_SHOWER,
-    RAIN_WITHOUT_END,
-    NUM_RAIN_PATTERNS
-};
 
 extern "C" int fn_8033E958(const char* format, ...);
 extern "C" void fn_802C7720(void);
 const TextureSetProfile* GetTextureSetProfile(int index);
 void RegisterResourceTag(ResourceTagStore* store, const char* name, int value);
 
-extern "C" eRainPattern fn_8030EBC8(cUnk8061FE10* rain, eRainPattern pattern, int);
-
-extern cUnk8061FE10* lbl_8061FE10;
 extern ResourceTagStore* lbl_8061EA68;
 extern const int lbl_805C94A0[SCRIPT_COUNT]; // how many events each script needs
 extern int lbl_805C9758[SCRIPT_COUNT];       // how many variants each script has
@@ -130,7 +118,6 @@ extern bool gDrawParticles;
 extern bool gDrawPiPWindows;
 extern bool gDrawPitchTypeSelection;
 extern bool gDrawPlayers;
-extern bool gDrawRain;
 extern bool gDrawSelectedFielderIndicator;
 extern bool gDrawSky;
 extern bool gDrawSoftBatterShadow;
@@ -209,7 +196,6 @@ extern COORD2 gPitchTarget;
 extern float gPitchTuningIncrement;
 extern int gPlayerLODMax;
 extern bool gPoseToGlobalFirst;
-extern eRainPattern gRainPattern;
 extern int gReduceStreamBufferSize;
 extern bool gReloadCurrentPlayOnRestart;
 extern int gReplayActive;
@@ -2630,8 +2616,8 @@ void TestParticleSystem()
 // Gives the rain the pattern picked in the menu.
 void ChangeRainPattern()
 {
-    if (lbl_8061FE10)
-        gRainPattern = fn_8030EBC8(lbl_8061FE10, gRainPattern, 1);
+    if (gRain)
+        gRainPattern = gRain->SetPattern(gRainPattern, 1);
 }
 
 // Lays out the page.
