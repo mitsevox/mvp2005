@@ -1047,7 +1047,7 @@ cPlayerAction* PlaceFielderAction(cScene*, cPlayer* fielder, cFielderCommand* co
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, fn_801DCC1C(fielder, command->GetDestination()));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1061,7 +1061,7 @@ cPlayerAction* HoldFielderAction(cScene*, cPlayer* fielder, cFielderCommand* com
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1077,7 +1077,7 @@ cPlayerAction* TurnFielderAction(cScene*, cPlayer* fielder, cFielderCommand* com
     if (command->mMoveMode)
         mode = command->mMoveMode;
     move->SetMode(mode);
-    fn_8027A898(move, command->GetDirection());
+    move->SetDirection(command->GetDirection());
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
@@ -1086,7 +1086,7 @@ cPlayerAction* TurnFielderAction(cScene*, cPlayer* fielder, cFielderCommand* com
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1110,7 +1110,7 @@ cPlayerAction* RunFielderAction(cScene*, cPlayer* fielder, cFielderCommand* comm
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1126,7 +1126,7 @@ cPlayerAction* MoveFielderAction(cScene*, cPlayer* fielder, cFielderCommand* com
     if (command->mArrivalTime > 0.0f)
         move->SetUnk70(command->mArrivalTime);
     if (command->mHasDirection == 1)
-        fn_8027A898(move, command->GetDirection());
+        move->SetDirection(command->GetDirection());
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
@@ -1134,7 +1134,7 @@ cPlayerAction* MoveFielderAction(cScene*, cPlayer* fielder, cFielderCommand* com
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1147,7 +1147,7 @@ cPlayerAction* MoveFielderAction7(cScene*, cPlayer* fielder, cFielderCommand* co
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
     move->SetDestination(command->GetDestination());
-    fn_8027A898(move, command->GetDirection());
+    move->SetDirection(command->GetDirection());
     first->SetUnk38(2);
     first->SetUnk34(1);
     first->SetUnk40(4);
@@ -1156,7 +1156,7 @@ cPlayerAction* MoveFielderAction7(cScene*, cPlayer* fielder, cFielderCommand* co
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1170,7 +1170,7 @@ cPlayerAction* MoveFielderAction8(cScene*, cPlayer* fielder, cFielderCommand* co
     cMoveGoal* move = first->StartMove();
     move->SetDestination(command->GetDestination());
     move->SetMode(20);
-    fn_8027A898(move, command->GetDirection());
+    move->SetDirection(command->GetDirection());
     move->SetFlags13And14();
     first->SetUnk38(2);
     first->SetUnk34(2);
@@ -1180,7 +1180,7 @@ cPlayerAction* MoveFielderAction8(cScene*, cPlayer* fielder, cFielderCommand* co
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1193,7 +1193,7 @@ cPlayerAction* MoveFielderAction9(cScene*, cPlayer* fielder, cFielderCommand* co
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
     move->SetDestination(command->GetDestination());
-    fn_8027A898(move, command->GetDirection());
+    move->SetDirection(command->GetDirection());
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
@@ -1202,7 +1202,7 @@ cPlayerAction* MoveFielderAction9(cScene*, cPlayer* fielder, cFielderCommand* co
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1219,7 +1219,7 @@ cPlayerAction* ReturnToRubberAction(cScene*, cPlayer* fielder, cFielderCommand*)
     first->SetUnk40(10);
 
     cPlayerAction* action = first->mNext;
-    fn_8027A898(fn_80287DB8(action->StartStand(), 8), kMoundToHome);
+    fn_80287DB8(action->StartStand(), 8)->SetDirection(kMoundToHome);
     action->SetUnk38(1);
     action->SetUnk34(1);
     return first;
@@ -1233,8 +1233,8 @@ cPlayerAction* CoverBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comma
     cPlayerAction* action;
     if (command->GetUnk24() == 3 || command->GetUnk24() == 2) {
         cMoveGoal* move = first->StartMove();
-        fn_8027A898(move->SetDestination(command->GetDestination())->SetMode3(),
-                    command->GetDirection());
+        move->SetDestination(command->GetDestination())->SetMode3()
+            ->SetDirection(command->GetDirection());
         if (command->mTime > 0.0f) {
             float time = command->mTime - 0.4f;
             move->SetUnk70WithFlag19(time);
@@ -1245,7 +1245,7 @@ cPlayerAction* CoverBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comma
 
         action = first->mNext;
         cActionGoalUnk2* goal = action->StartStand();
-        fn_8027A898(fn_80287DB8(goal, 7), command->GetDirection());
+        fn_80287DB8(goal, 7)->SetDirection(command->GetDirection());
         goal->Unk80287E0C(command->mBase, command->GetDestination());
         action->SetUnk38(command->mUnk0C);
         action->SetUnk34(command->mUnk08);
@@ -1255,7 +1255,7 @@ cPlayerAction* CoverBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comma
         if (command->mBase != -1)
             move->SetMode1();
         if (command->mHasDirection == 1)
-            fn_8027A898(move, command->GetDirection());
+            move->SetDirection(command->GetDirection());
         if (command->mTime > 0.0f) {
             float time = command->mTime - 0.3f;
             move->SetUnk70WithFlag19(time);
@@ -1268,7 +1268,7 @@ cPlayerAction* CoverBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comma
         cActionGoalUnk2* goal = action->StartStand();
         fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
         if (command->mHasDirection == 1)
-            fn_8027A898(goal, command->GetDirection());
+            goal->SetDirection(command->GetDirection());
         action->SetUnk38(3);
         action->SetUnk34(command->mUnk08);
         action->SetUnk40(command->mUnk18);
@@ -1283,7 +1283,7 @@ cPlayerAction* FaceBallAction12(cScene* scene, cPlayer* fielder, cFielderCommand
     COORD3 direction = Subtract(scene->mBall->mPosition, position);
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
-    fn_8027A898(move, direction);
+    move->SetDirection(direction);
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
@@ -1291,7 +1291,7 @@ cPlayerAction* FaceBallAction12(cScene* scene, cPlayer* fielder, cFielderCommand
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, 1);
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     action->SetUnk38(4);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1305,7 +1305,7 @@ cPlayerAction* FaceBallAction13(cScene* scene, cPlayer* fielder, cFielderCommand
     COORD3 direction = Subtract(scene->mBall->mPosition, position);
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
-    fn_8027A898(move, direction);
+    move->SetDirection(direction);
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
@@ -1313,7 +1313,7 @@ cPlayerAction* FaceBallAction13(cScene* scene, cPlayer* fielder, cFielderCommand
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, 1);
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     action->SetUnk38(4);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1390,7 +1390,7 @@ cPlayerAction* CatchBallAction15(cScene*, cPlayer* fielder, cFielderCommand* com
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     return first;
 }
 
@@ -1416,7 +1416,7 @@ cPlayerAction* CatchBallAction(cScene*, cPlayer* fielder, cFielderCommand* comma
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, fn_801DCC1C(action->mOwner, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     return first;
 }
 
@@ -1443,7 +1443,7 @@ cPlayerAction* CatchBallAction20(cScene*, cPlayer* fielder, cFielderCommand* com
     cActionGoalUnk2* goal =
         fn_80287DB8(action->StartStand(), fn_801DCC1C(action->mOwner, gNoCoords));
     if (command->mHasDirection)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     return first;
 }
 
@@ -1468,7 +1468,7 @@ cPlayerAction* CatchBallAction21(cScene*, cPlayer* fielder, cFielderCommand* com
     cActionGoalUnk2* goal =
         fn_80287DB8(action->StartStand(), fn_801DCC1C(action->mOwner, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     return first;
 }
 
@@ -1479,7 +1479,7 @@ cPlayerAction* MoveFielderAction22(cScene*, cPlayer* fielder, cFielderCommand* c
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove()->SetDestination(command->GetDestination());
     if (command->mHasDirection == 1)
-        fn_8027A898(move, command->GetDirection());
+        move->SetDirection(command->GetDirection());
     if (command->mArrivalTime > 0.0f)
         move->SetUnk70WithFlag19(command->mArrivalTime);
     first->SetUnk38(command->mUnk0C);
@@ -1488,7 +1488,7 @@ cPlayerAction* MoveFielderAction22(cScene*, cPlayer* fielder, cFielderCommand* c
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     return first;
@@ -1510,7 +1510,7 @@ cPlayerAction* CatchBallAction23(cScene*, cPlayer* fielder, cFielderCommand* com
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     return first;
 }
 
@@ -1524,7 +1524,7 @@ cPlayerAction* ThrowToPlayerAction(cScene* scene, cPlayer* fielder, cFielderComm
     cActionGoalUnk5* throwGoal = action->StartThrow();
     throwGoal->SetDestination(point);
     throwGoal->SelectAnimation(command->mAnimation);
-    fn_8027A898(throwGoal, command->GetDirection());
+    throwGoal->SetDirection(command->GetDirection());
     if (command->GetUnk88() == 1 || command->GetUnk88() == 2)
         throwGoal->SetTargetPlayer(scene->GetPlayer(10));
     if (command->GetUnk88() != 4) {
@@ -1548,7 +1548,7 @@ cPlayerAction* ThrowToPointAction(cScene*, cPlayer* fielder, cFielderCommand* co
     cActionGoalUnk5* throwGoal = first->StartThrow();
     throwGoal->SetDestination(point);
     throwGoal->SelectAnimation(command->mAnimation);
-    fn_8027A898(throwGoal, command->GetDirection());
+    throwGoal->SetDirection(command->GetDirection());
     fielder->mInt8F0 = 2;
     fielder->mPos91C = point;
 
@@ -1575,7 +1575,7 @@ cPlayerAction* PlayAtBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comm
     if (!returnToBase && !inPlace) {
         cMoveGoal* move = action->StartMove();
         move->SetDestination(command->GetDestination());
-        fn_8027A898(move, command->GetDirection());
+        move->SetDirection(command->GetDirection());
         move->SetUnk38(command->mUnk0C);
         move->SetUnk34(command->mUnk08);
         float lead = 0.0f;
@@ -1629,7 +1629,7 @@ cPlayerAction* PlayAtBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comm
     }
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     return first;
 }
 
@@ -1662,7 +1662,7 @@ cPlayerAction* MoveAndCatchAction(cScene*, cPlayer* fielder, cFielderCommand* co
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(3);
     cMoveGoal* move = action->StartMove()->SetDestination(command->GetDestination());
-    fn_8027A898(move, command->GetDirection());
+    move->SetDirection(command->GetDirection());
     if (command->mTime > 0.0f) {
         float time = command->mTime - 0.4f;
         move->SetUnk70WithFlag19(time);
@@ -1703,7 +1703,7 @@ cPlayerAction* MoveAndCatchAction(cScene*, cPlayer* fielder, cFielderCommand* co
     action = action->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     return first;
 }
 
@@ -1713,11 +1713,11 @@ cPlayerAction* MeetPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* comm
     cPlayerAction* first = fielder->TakePooledActions(3);
     COORD3 destination = command->GetDestination();
     COORD3 direction = Subtract(command->mTargetPlayer->mPosition, destination);
-    fn_8027A898(first->StartMove()
-                    ->SetDestination(destination)
-                    ->SetUnk78(command->mTargetPlayer)
-                    ->SetMode(20),
-                direction);
+    first->StartMove()
+        ->SetDestination(destination)
+        ->SetUnk78(command->mTargetPlayer)
+        ->SetMode(20)
+        ->SetDirection(direction);
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(6);
@@ -1736,7 +1736,7 @@ cPlayerAction* MeetPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* comm
     last->SetUnk34(command->mUnk08);
     last->SetUnk40(command->mUnk18);
     if (command->mHasDirection)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     return first;
 }
 
@@ -1751,8 +1751,8 @@ cPlayerAction* FollowPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* co
     first->SetUnk40(6);
 
     cPlayerAction* action = first->mNext;
-    fn_8027A898(fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords)),
-                command->GetDirection());
+    fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords))
+        ->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1768,7 +1768,7 @@ cPlayerAction* RunToBaseAction32(cScene*, cPlayer* fielder, cFielderCommand* com
     cMoveGoal* move = action->StartMove();
     move->SetBase(command->mBase)->SetMode2();
     if (command->mHasDirection == 1)
-        fn_8027A898(move, command->GetDirection());
+        move->SetDirection(command->GetDirection());
     if (command->mMoveMode == 23)
         move->SetMode23();
     else if (command->mMoveMode == 22)
@@ -1782,10 +1782,10 @@ cPlayerAction* RunToBaseAction32(cScene*, cPlayer* fielder, cFielderCommand* com
     action = action->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1) {
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     } else {
         COORD3 direction = Subtract(kMoundPosition, GetBasePosition(command->mBase));
-        fn_8027A898(goal, direction);
+        goal->SetDirection(direction);
     }
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
@@ -1820,7 +1820,7 @@ cPlayerAction* AwaitBallAction(cScene* scene, cPlayer* fielder, cFielderCommand*
         move->SetMode3();
     else
         move->SetMode1();
-    fn_8027A898(move, direction);
+    move->SetDirection(direction);
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(11);
@@ -1832,7 +1832,7 @@ cPlayerAction* AwaitBallAction(cScene* scene, cPlayer* fielder, cFielderCommand*
         goal->Unk80287E0C(command->mBase, command->GetDestination());
     else
         goal->SetUnk50(command->mBase);
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1845,7 +1845,7 @@ cPlayerAction* MoveFielderAction34(cScene*, cPlayer* fielder, cFielderCommand* c
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove()->SetDestination(command->GetDestination());
     if (command->mHasDirection == 1)
-        fn_8027A898(move, command->GetDirection());
+        move->SetDirection(command->GetDirection());
     if (command->mArrivalTime > 0.0f)
         move->SetUnk70(command->mArrivalTime);
     first->SetUnk38(command->mUnk0C);
@@ -1855,7 +1855,7 @@ cPlayerAction* MoveFielderAction34(cScene*, cPlayer* fielder, cFielderCommand* c
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1868,7 +1868,7 @@ cPlayerAction* MoveFielderAction35(cScene*, cPlayer* fielder, cFielderCommand* c
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
     move->SetDestination(command->GetDestination());
-    fn_8027A898(move, command->GetDirection());
+    move->SetDirection(command->GetDirection());
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
@@ -1877,7 +1877,7 @@ cPlayerAction* MoveFielderAction35(cScene*, cPlayer* fielder, cFielderCommand* c
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, 1);
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1890,7 +1890,7 @@ cPlayerAction* MoveFielderAction36(cScene*, cPlayer* fielder, cFielderCommand* c
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
     move->SetDestination(command->GetDestination());
-    fn_8027A898(move, command->GetDirection());
+    move->SetDirection(command->GetDirection());
     first->SetUnk38(command->mUnk0C);
     first->SetUnk34(command->mUnk08);
     first->SetUnk40(command->mUnk18);
@@ -1899,7 +1899,7 @@ cPlayerAction* MoveFielderAction36(cScene*, cPlayer* fielder, cFielderCommand* c
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, 1);
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1912,7 +1912,7 @@ cPlayerAction* MoveFielderAction37(cScene*, cPlayer* fielder, cFielderCommand* c
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
     move->SetDestination(command->GetDestination());
-    fn_8027A898(move, command->GetDirection());
+    move->SetDirection(command->GetDirection());
     first->SetUnk38(2);
     first->SetUnk34(2);
     first->SetUnk40(10);
@@ -1921,7 +1921,7 @@ cPlayerAction* MoveFielderAction37(cScene*, cPlayer* fielder, cFielderCommand* c
     cActionGoalUnk2* goal = action->StartStand();
     fn_80287DB8(goal, fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1949,7 +1949,7 @@ cPlayerAction* PickUpBallAction39(cScene*, cPlayer* fielder, cFielderCommand* co
     action = action->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -1969,7 +1969,7 @@ cPlayerAction* MoveToBaseAction40(cScene*, cPlayer* fielder, cFielderCommand* co
     cPlayerAction* action = first->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);
@@ -2054,7 +2054,7 @@ cPlayerAction* RunToBaseAction44(cScene*, cPlayer* fielder, cFielderCommand* com
     move->SetUnk34(command->mUnk08);
     move->SetUnk40(6);
     if (command->mHasDirection == 1)
-        fn_8027A898(move, command->GetDirection());
+        move->SetDirection(command->GetDirection());
     if (command->mMoveMode == 22)
         move->SetMode22();
     else if (command->mMoveMode == 23)
@@ -2063,7 +2063,7 @@ cPlayerAction* RunToBaseAction44(cScene*, cPlayer* fielder, cFielderCommand* com
     action = action->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), fn_801DCC1C(fielder, gNoCoords));
     if (command->mHasDirection == 1)
-        fn_8027A898(goal, command->GetDirection());
+        goal->SetDirection(command->GetDirection());
     action->SetUnk38(command->mUnk0C);
     action->SetUnk34(command->mUnk08);
     action->SetUnk40(command->mUnk18);

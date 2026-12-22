@@ -744,8 +744,6 @@ void cPlayer::RefreshRunRates()
     mFloat720 = speed * 0.248f;
 }
 
-extern "C" bool fn_8027CFA8(cPlayerAction*, cPlayerAction*, cPlayer*, cChooseTarget*);
-
 // Puts the whole action chain back at the front of the shared free list.
 void cPlayer::ReturnPooledActions(cPlayerAction* actions)
 {
@@ -782,7 +780,7 @@ void cPlayer::SetActions(cPlayerAction* actions, int keep)
         cPlayerAction* newAction = newList;
         if (old) {
             while (oldAction && newAction) {
-                if (fn_8027CFA8(oldAction, newAction, this, 0)) {
+                if (oldAction->HasSameGoal(newAction, this, 0)) {
                     keepOldList = true;
                     matchedAny = true;
                     matchedOld = oldAction;
