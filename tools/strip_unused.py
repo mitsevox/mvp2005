@@ -59,12 +59,14 @@ def unit_ranges(unit):
 
 
 def target_symbols(unit):
-    """{section: set(names)} of the symbols symbols.txt names inside the unit's split ranges.
+    """({section: set(names)}, {section: set(names)}): the symbols symbols.txt names inside the unit's
+    split ranges, and all those it names in the sections the unit has no range for.
     Placeholder names (fn_/lbl_/...) are not kept: a symbol the DOL keeps must carry its real name."""
     ranges = unit_ranges(unit)
     if ranges is None:
-        return None
+        return None, None
     names = {sec: set() for sec in ranges}
+    unsplit = {}
     with open(os.path.join(ROOT, "config", VER, "symbols.txt")) as f:
         for line in f:
             m = re.match(r"^(\S+) = (\.\w+):0x([0-9A-Fa-f]+);", line)
@@ -73,9 +75,11 @@ def target_symbols(unit):
             name, sec, addr = m.group(1), m.group(2), int(m.group(3), 16)
             if re.match(r"^(fn|lbl|jumptable|gap)_", name):
                 continue
-            if any(start <= addr < end for start, end in ranges.get(sec, ())):
+            if sec not in ranges:
+                unsplit.setdefault(sec, set()).add(name)
+            elif any(start <= addr < end for start, end in ranges[sec]):
                 names[sec].add(name)
-    return names
+    return names, unsplit
 
 
 class Elf:
@@ -145,7 +149,7 @@ def main():
     ap.add_argument("object")
     args = ap.parse_args()
 
-    keep = target_symbols(args.unit)
+    keep, unsplit = target_symbols(args.unit)
     if keep is None:
         sys.exit(f"strip_unused: unit {args.unit} not in splits.txt")
 
@@ -219,6 +223,10 @@ def main():
         secname = elf.names[shndx]
         name = sym_name(s)
         if name in keep.get(secname, ()):
+            continue
+        # The two mode-code objects have no data ranges (refnames/datacuts.tsv says why), so data
+        # that symbols.txt names and a kept function uses stays.
+        if args.gcc and stype != STT_FUNC and refcount[i] and name in unsplit.get(secname, ()):
             continue
         if stype == STT_FUNC:
             removed.setdefault(shndx, []).append((s[1], s[1] + s[2]))
