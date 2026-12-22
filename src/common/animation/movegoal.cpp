@@ -24,14 +24,14 @@ void cMoveGoal::Reset() {
     mFlag16 = 0;
     mFlag15 = 0;
     mFlag14 = 0;
-    mUnk5C = -1000.0f;
-    mUnk60 = -1000.0f;
+    mRunRate = -1000.0f;
+    mTurn = -1000.0f;
     mSelectedMode = 26;
     mUnk78 = 0;
     mBase = -1;
-    mUnk64 = -1000.0f;
+    mDistanceAhead = -1000.0f;
     mUnk70 = -1.0f;
-    mUnk90 = 0;
+    mHasOffset = 0;
     mFlag13 = 0;
 }
 
