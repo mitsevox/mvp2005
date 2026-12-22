@@ -10,6 +10,7 @@ class cFEPopup;
 
 // 1 while the controllers are shared out, when their sticks move them and not the players.
 extern int lbl_8061EE14;
+// Says whether the controllers are being shared out.
 inline void SetSharing(int sharing) {
     lbl_8061EE14 = sharing;
 }

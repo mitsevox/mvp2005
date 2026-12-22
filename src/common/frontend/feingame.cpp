@@ -563,7 +563,7 @@ int FindLosingPitcher(cInGameTeam* team, int* playerID) {
 static int FindPitcherWith(int stat, cInGameTeam* team, int* playerID) {
     int found = false;
     for (int i = 0; i < team->mPitchersUsedCount; ++i) {
-        *playerID = GetPitcherUsed(team, i);
+        *playerID = team->mPitchersUsed[(unsigned char)i].mPlayerID;
         int row = team->FindRosterIndex(*playerID, true);
         if (team->GetPitchingStat(stat, row, STATS_THIS_GAME) > 0) {
             found = true;

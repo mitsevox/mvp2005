@@ -73,13 +73,13 @@ public:
     // of -1 leaves it to the box.
     void Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBackCallback mayLeave,
              int textId, int choiceCount, int width, int alignment, int choice1, int choice2,
-             int choice3, int choice4, int withDate, int isSaving);
+             int choice3, int choice4, int withDate, bool isSaving);
     // The same with the texts themselves.
     void Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBackCallback mayLeave,
              const unsigned short* text, int choiceCount, int width, int alignment,
              const unsigned short* choice1, const unsigned short* choice2,
              const unsigned short* choice3, const unsigned short* choice4, int withDate,
-             int isSaving);
+             bool isSaving);
     // The same with the look of a reward.
     void SetReward(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBackCallback mayLeave,
                    const unsigned short* text, int choiceCount, int width, int alignment,

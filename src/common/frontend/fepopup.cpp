@@ -222,7 +222,7 @@ void cFEPopup::SetKind(int kind, float seconds) {
 // Sets the box up with lines of the language file.
 void cFEPopup::Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBackCallback mayLeave,
                    int textId, int choiceCount, int width, int alignment, int choice1, int choice2,
-                   int choice3, int choice4, int withDate, int isSaving) {
+                   int choice3, int choice4, int withDate, bool isSaving) {
     Reset();
     mIsSaving = isSaving;
     SetKind(KIND_NORMAL, 0.0f);
@@ -254,7 +254,7 @@ void cFEPopup::Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBack
                    const unsigned short* text, int choiceCount, int width, int alignment,
                    const unsigned short* choice1, const unsigned short* choice2,
                    const unsigned short* choice3, const unsigned short* choice4, int withDate,
-                   int isSaving) {
+                   bool isSaving) {
     Reset();
     mIsSaving = isSaving;
     SetKind(KIND_NORMAL, 0.0f);
