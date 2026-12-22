@@ -27,6 +27,7 @@
 #include "gc/exception/positioniterator.h"
 #include "unk/audio.h"
 #include "unk/scenerender.h"
+#include "unk/speechdb.h"
 #include "unk/speechparms.h"
 #include "unk/speechstate.h"
 

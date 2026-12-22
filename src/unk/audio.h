@@ -30,33 +30,6 @@ private:
 
 class cSpeechDB;
 
-// In progress. The part of the commentary that holds the limits between kinds of hits and plays. The one
-// for the infield is kept in inches.
-class Unk80048A10
-{
-public:
-    Unk80048A10();
-    virtual ~Unk80048A10();
-
-    void StartGame();
-    void SetCloseFoulDistance(float distance) { mCloseFoulDistance = distance; }
-    void SetClosePlayOutDist(float distance) { mClosePlayOutDist = distance; }
-    void SetEasyPlayOutDist(float distance) { mEasyPlayOutDist = distance; }
-    void SetInField(float feet) { mInField = feet * 12.0f; }
-
-    cSpeechDB* GetSpeechDB() const { return mSpeechDB; }
-
-private:
-    char mPad000[0x9E4];
-    float mCloseFoulDistance;
-    float mClosePlayOutDist;
-    float mEasyPlayOutDist;
-    float mInField;
-    char mPad9F4[0xA8];
-    cSpeechDB* mSpeechDB;
-    char mPadAA0[0x40];
-};
-
 class PlayState;
 
 // What goes with a situation that the commentators may talk about. In progress: what the values mean
@@ -227,6 +200,49 @@ union SpeechDetails
     Throw mThrow;
     int mBase;
     int mPosition; // Of a fielder.
+};
+
+// Something that the commentators could talk about.
+struct Situation
+{
+    int mKind;
+    SpeechDetails mDetails;
+    char mPad38[0x10];
+};
+
+// In progress. The part of the commentary that holds the limits between kinds of hits and plays. The one
+// for the infield is kept in inches.
+class Unk80048A10
+{
+public:
+    Unk80048A10();
+    virtual ~Unk80048A10();
+
+    void StartGame();
+    void SetCloseFoulDistance(float distance) { mCloseFoulDistance = distance; }
+    void SetClosePlayOutDist(float distance) { mClosePlayOutDist = distance; }
+    void SetEasyPlayOutDist(float distance) { mEasyPlayOutDist = distance; }
+    void SetInField(float feet) { mInField = feet * 12.0f; }
+
+    cSpeechDB* GetSpeechDB() const { return mSpeechDB; }
+    void* GetUnkADC() const { return mUnkADC; }
+    // Looks for a situation of a kind from a place in the list to older ones. -1 when there is none.
+    int FindSituation(unsigned int from, int kind);
+    int GetCurrentSituation() const { return mCurrentSituation; }
+
+    Situation mSituations[35]; // The newest ones, in a ring.
+
+private:
+    int mCurrentSituation;
+    char mPad9DC[8];
+    float mCloseFoulDistance;
+    float mClosePlayOutDist;
+    float mEasyPlayOutDist;
+    float mInField;
+    char mPad9F4[0xA8];
+    cSpeechDB* mSpeechDB;
+    char mPadAA0[0x3C];
+    void* mUnkADC;
 };
 
 // In progress. Picks the lines the commentators say and queues them.

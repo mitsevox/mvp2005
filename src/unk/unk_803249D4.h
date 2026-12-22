@@ -24,14 +24,17 @@ struct TimelineEvent
         mPayload = payload;
     }
     bool SameKey(const TimelineEvent& other) const;
-    // Whether the umpire got the call wrong: its margin is negative.
-    bool IsBlownCall(int side) const;
 
     // Reports whether the record holds an event.
     bool IsSet() const { return mKind != TIMELINE_EVENT_NONE; }
     // Reports whether a bit of the word is on.
     bool HasFlag(int flag) const { return (mPayload & flag) != 0; }
 };
+
+// Whether a fielder dived or slid to catch the ball.
+bool IsDivingOrSlidingCatch(const TimelineEvent* event, int side);
+// Whether the umpire got the call wrong: its margin is negative.
+bool IsBlownCall(const TimelineEvent* event, int side);
 
 // An index entry stores a sample's data, frame, timestamp and byte length.
 struct TimelineIndex
