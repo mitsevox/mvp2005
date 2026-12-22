@@ -1003,6 +1003,7 @@ symbol	Unk228__12cFEStandingsi	0x8051052C
 symbol	Unk230__12cFEChampionsii	0x805174CC
 symbol	gUnk805B1CFC	0x805B1CFC
 symbol	gBigSizeUnk3	0x8061B944
+symbol	gUnk806279CC	0x806279CC
 symbol	gUnk8068C408	0x8068C408
 symbol	gUnk8068C410	0x8068C410
 symbol	gUnk806EF990	0x806EF990
@@ -1069,10 +1070,6 @@ unit	snd/Unk803B5A00.c	0x803B5A00
 unit	csis/Unk803BA9DC.cpp	0x803BA9DC
 unit	eagl/Unk803BD944.cpp	0x803BD944
 unit	eagl/Unk803D7868.cpp	0x803D7868
-unit	eagl/Unk803E3C08.cpp	0x803E3C08
-unit	eagl/Unk803E6FB8.cpp	0x803E6FB8
-unit	eagl/Unk803EA338.cpp	0x803EA338
-unit	eagl/Unk803EB000.cpp	0x803EB000
 unit	realgraph/realfont/Unk803EB558.cpp	0x803EB558
 unit	realgraph/realfont/Unk803EB6F4.cpp	0x803EB6F4
 unit	realcore/realmem/Unk803ED170.cpp	0x803ED170

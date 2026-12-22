@@ -142,7 +142,7 @@ public:
             ++list;
             int count = *list++;
             list += count;
-            list += (((const EAGLInternal::BitField*)list)->GetSizeInBytes() + 3) / 4;
+            list += (((const EAGLInternal::BitField*)list)->GetMemoryImageSize() + 3) / 4;
             name = (const char*)*list;
         }
         return ModelShape_iterator(list, mVariation);
@@ -170,7 +170,7 @@ public:
             ++mList;
             int count = *mList++;
             mList += count;
-            mList += (((const EAGLInternal::BitField*)mList)->GetSizeInBytes() + 3) / 4;
+            mList += (((const EAGLInternal::BitField*)mList)->GetMemoryImageSize() + 3) / 4;
             return *this;
         }
         bool operator!=(const ModelShape_iterator& other) const { return mList != other.mList; }
