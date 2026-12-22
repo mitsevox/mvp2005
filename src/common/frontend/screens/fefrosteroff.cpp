@@ -9,8 +9,6 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/feftopbar.h"
 
-// Shows what the roster of an organization still needs.
-
 // The screen that the accept button goes on to.
 extern const char* lbl_80621648;
 

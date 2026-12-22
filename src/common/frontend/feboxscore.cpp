@@ -150,7 +150,7 @@ void cFEBoxScore::Finish()
 }
 
 // Writes a line for every batter of a club, in the order they came up, and what they have together.
-// Somebody who came up without a position in the field was a pinch hitter.
+// Somebody listed in the pitcher's place who is no pitcher was a pinch hitter.
 void cFEBoxScore::ShowBatters(int side)
 {
     char text[200];

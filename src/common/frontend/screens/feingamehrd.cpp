@@ -11,8 +11,6 @@
 #include "common/frontend/feutil.h"
 #include "gc/exception/gameloop.h"
 
-// The short name of a position on the field.
-
 // The base does the work.
 cFEIngameHrd::cFEIngameHrd(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)

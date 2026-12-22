@@ -7,8 +7,6 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/febackimage.h"
 
-// Starts the season with the choices made in the menus.
-
 // The rows from top to bottom.
 static eFEOption sNewOwnerOptions[] = {
     OPTION_USER_PROFILE, OPTION_4D, OPTION_4E, OPTION_50, OPTION_4F, OPTION_51, OPTION_DIFFICULTY,

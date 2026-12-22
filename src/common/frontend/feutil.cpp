@@ -2399,7 +2399,8 @@ void StartNewSeason()
         SetDifficultyOptions(lbl_8061930C->GetSavedGameOptions());
 }
 
-// Starts the drafts of the season that is on, as they were set up in the menus.
+// Has the season set up its fantasy draft and its staff draft with the modes chosen in the menus. The
+// screens of a new season call it when the user goes back from them.
 void StartSeasonDrafts()
 {
     int flags = GetSeasonStartFlags();

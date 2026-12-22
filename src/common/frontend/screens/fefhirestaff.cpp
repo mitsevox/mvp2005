@@ -14,8 +14,6 @@
 #include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
 
-// Undoes the choice of a mode when the screens of a new season are left.
-
 // Stops loading pictures.
 void cFEFHireStaff::OnExit() {
     cFEMenuScreen::OnExit();

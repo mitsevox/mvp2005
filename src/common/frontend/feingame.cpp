@@ -23,8 +23,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// The letters of a position, such as "SS".
-
 static int FindPitcherWith(int stat, cInGameTeam* team, int* playerID);
 static int CountPlayersLeft(cTPScene* scene, int side, int pitchers);
 

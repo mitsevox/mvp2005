@@ -15,8 +15,6 @@
 
 #include <string.h>
 
-// Always 1.
-
 // Has the computer set the rosters of an organization.
 extern "C" void fn_8055EAFC(unsigned int organization);
 

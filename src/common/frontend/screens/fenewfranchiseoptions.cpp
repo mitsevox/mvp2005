@@ -6,8 +6,6 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
 
-// Starts the season with the choices made in the menus.
-
 // The rows from top to bottom.
 static eFEOption sNewFranchiseOptions[] = {
     OPTION_USER_PROFILE, OPTION_4D, OPTION_4E, OPTION_50, OPTION_DIFFICULTY, OPTION_INJURIES,

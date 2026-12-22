@@ -119,9 +119,7 @@ int cFESeasonOverlay::CheckAfterGames(bool mayQuit)
             unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
             unsigned int home = season->mMovedGame.mHome;
             unsigned int away = season->mMovedGame.mAway;
-            int isUsers = 0;
-            if (IsAffiliate(organization, home) || IsAffiliate(organization, away))
-                isUsers = 1;
+            bool isUsers = IsAffiliate(organization, home) || IsAffiliate(organization, away);
             if (isUsers) {
                 ShowRainout();
             } else {
@@ -197,7 +195,7 @@ void cFESeasonOverlay::ShowInjury()
     int injury = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);
     int days = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
     FormatPlayerName(name, player, FENAME_INITIAL);
-    int withDate = mMayQuit != 0;
+    bool withDate = mMayQuit != 0;
     if (injury == INJURY_SUSPENDED) {
         USTR_sprintf(text, lbl_8061977C->GetText(0x4647), name, days);
     } else {
@@ -315,7 +313,7 @@ void cFESeasonOverlay::ShowDisabledPlayer()
     FormatPlayerName(name, player, FENAME_INITIAL);
     cFEPopup* popup = GetPopup();
     int days = list == 0 ? 15 : 60;
-    int withDate = mMayQuit != 0;
+    bool withDate = mMayQuit != 0;
     USTR_sprintf(text, lbl_8061977C->GetText(0x45C5), name, days);
     popup->Set(this, OnDisabledPlayerAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(0x4557),
                lbl_8061977C->GetText(0x4558), 0, 0, withDate, false);
@@ -345,7 +343,7 @@ void cFESeasonOverlay::OnDisabledPlayerAnswer(int choice, cFEMenuScreen* owner)
 // Shows any other text, with nothing to do but to read it.
 void cFESeasonOverlay::ShowMessage(const unsigned short* text)
 {
-    int withDate = mMayQuit != 0;
+    bool withDate = mMayQuit != 0;
     GetPopup()->Set(this, OnMessageSeen, 0, text, 1, -1, 1, lbl_8061977C->GetText(0x26DE), 0, 0, 0, withDate,
                     false);
     GetPopup()->Open();
@@ -419,7 +417,8 @@ void cFESeasonOverlay::ShowSavedPopup()
     GetPopup()->Open();
 }
 
-// Shows one of two texts, for the regular season and for spring training. It is not known which.
+// Shows a text of its own for the regular season and one for spring training. If the user may quit, it
+// asks whether to go on; otherwise there is nothing to do but to read it.
 void cFESeasonOverlay::Unk320(int phase)
 {
     int textId = 0;
@@ -439,7 +438,8 @@ void cFESeasonOverlay::Unk320(int phase)
     GetPopup()->Open();
 }
 
-// The same with two other texts, and nothing to do but to read them.
+// Shows another text for each of the two phases, with nothing to do but to read it, and notes in the
+// settings that the phase has had it.
 void cFESeasonOverlay::Unk328(int phase)
 {
     int textId = 0;

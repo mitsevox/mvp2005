@@ -16,8 +16,6 @@
 
 #include <string.h>
 
-// Whether the user of a profile may wear the special uniform of a club.
-
 enum { NUM_JERSEY_NAMES = 433, NUM_LOCKED_JERSEYS = 119 };
 
 // How many panels show a uniform that is locked.

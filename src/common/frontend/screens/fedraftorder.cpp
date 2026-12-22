@@ -10,8 +10,6 @@
 #include "common/frontend/feutil.h"
 #include "unk/audio.h"
 
-// Undoes the choice of a mode when the screens of a new season are left.
-
 // Starts with nothing looked up or chosen.
 cFEDraftOrder::cFEDraftOrder(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)

@@ -16,8 +16,6 @@
 #include "realcore/realstd/ustr.h"
 #include "unk/audio.h"
 
-// Undoes the choice of a mode when the screens of a new season are left.
-
 // Remembers the position that was looked at.
 void cFEFDraftPlayer::OnExited() {
     int position = mPositionList->GetIndex();

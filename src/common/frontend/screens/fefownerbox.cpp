@@ -7,7 +7,6 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feutil.h"
 
-
 // Starts with nothing looked up or chosen.
 cFEFOwnerBox::cFEFOwnerBox(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)

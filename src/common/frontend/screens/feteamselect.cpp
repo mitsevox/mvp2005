@@ -20,7 +20,6 @@
 void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
 // Starts a season for the manager mode with a game of two clubs.
 void SetUpGame(unsigned int home, unsigned int away, int homeController, int awayController);
-// Puts some of the options where they belong for the difficulty of the game.
 // Two values of the weather of a park.
 extern "C" int fn_8014013C(int park);
 extern "C" int fn_8014014C(int park);

@@ -14,8 +14,6 @@
 #include "common/frontend/screens/fepausemenu.h"
 #include "common/script/scriptmanager.h"
 
-// The text id of what a player has.
-
 // The menu is found when the screen comes up.
 cFEIGRosterPOpt::cFEIGRosterPOpt(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)

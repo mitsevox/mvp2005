@@ -10,8 +10,6 @@
 
 #include <string.h>
 
-// Undoes the choice of a mode when the screens of a new season are left.
-
 // How well a team is liked in its town, from 0 to 1.
 extern "C" float fn_80551A80(unsigned int team, int);
 

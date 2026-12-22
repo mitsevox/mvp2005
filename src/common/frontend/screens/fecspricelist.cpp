@@ -25,8 +25,6 @@
 
 #include <stdio.h>
 
-// How many people came to the club's last home games, on average.
-
 // Takes the ledger and the seats of the user's club.
 cFECsPriceList::cFECsPriceList(cOwnerPrices* prices, const char* name, bool visible, bool enabled,
                                int x, int y, int width, int height, int layer)

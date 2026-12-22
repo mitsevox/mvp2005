@@ -4,7 +4,6 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/feutil.h"
 
-
 // Has no state of its own.
 cFEFNewLoad::cFEFNewLoad(const char* name, bool visible, bool enabled, int x, int y, int width,
                          int height, int layer)

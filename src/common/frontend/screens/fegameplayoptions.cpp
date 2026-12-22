@@ -4,8 +4,6 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
 
-// Sets the options that go with the easier of the two sides' difficulties.
-
 // The rows from top to bottom.
 static eFEOption sGameplayOptions[] = {
     OPTION_INNINGS, OPTION_MODE, OPTION_02, OPTION_04, OPTION_05, OPTION_06, OPTION_23, OPTION_24,
