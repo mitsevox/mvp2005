@@ -1848,7 +1848,7 @@ void cBallActor::Advance(int mode, float seconds)
         float distance = 0.0f;
         const float start = mLandingTime;
         const float end = mFlight->mEndTime;
-        nearest = FindNearestTime(mThrowTarget, 0, start, end, &distance);
+        nearest = FindNearestTime(mThrowTarget, start, end, 0, &distance);
         if (nearest < mFlight->mEndTime || !mFlight->IsWithinLimit(mFlightTime)) {
             mThrowTimeKnown = 1;
             mThrowTime = nearest;
@@ -2547,7 +2547,7 @@ void cBallActor::MeasureMeeting(float time, const COORD3& point, COORD3* meeting
 
 // When, between two times, the ball passes nearest to a point as seen from above, where it is then
 // and how far from the point. Both of those may be left out (0).
-float cBallActor::FindNearestTime(const COORD3& point, COORD3* meeting, float from, float to,
+float cBallActor::FindNearestTime(const COORD3& point, float from, float to, COORD3* meeting,
                                   float* distance)
 {
     const float kTries = 23.0f;

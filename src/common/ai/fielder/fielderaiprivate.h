@@ -239,7 +239,7 @@ public:
     bool IsFieldingControl197Active();
     bool Unk801E914C();
     bool IsFieldingControl199Active();
-    bool IsFieldingControl189Active();
+    bool IsFieldingControl189Active(int, COORD3*, float*);
     bool IsFieldingControl190Active();
     int GetPrimaryFielderSlot(int index);
     int GetSecondaryFielderSlot(int index);
@@ -264,6 +264,7 @@ public:
     void ChargeForBunt(cFielderCommandSet* commands);
     void ChargeCorner(cFielderCommandSet* commands, int slot);
     int ReadStickPoint(int slot, COORD3* point, float* push);
+    int Unk801E85D0(int, COORD3, COORD3*, float*, int*);
     bool ReadThrowBase(int slot, int* base, float* unused);
     int ReadPickoffInput(int, int* base, float*, int* safe);
     int WatchBaseControl(int slot, int ignoredBase);

@@ -460,7 +460,7 @@ public:
 
 class cPlayer;
 
-// The settings for how the fielders play the ball, all shared. In progress: only two of its values
+// The settings for how the fielders play the ball, all shared. In progress: only four of its values
 // have a known use; the others are named by address.
 class cPlayerFieldingTuning {
 public:
@@ -468,7 +468,9 @@ public:
     virtual ~cPlayerFieldingTuning() {}
 
     float GetAssistTimeScale() { return sAssistTimeScale; }
+    float GetStickAimCosine() { return sStickAimCosine; }
     float GetPlayTimeLimit() { return sPlayTimeLimit; }
+    float GetRelayFeet() { return sRelayFeet; }
 
     static float sUnkD55C;
     static float sUnkD560;
@@ -491,7 +493,7 @@ public:
     static float sUnkD5A4;
     static float sUnkD5A8;
     static float sUnkD5AC;
-    static float sUnkD5B0;
+    static float sStickAimCosine;
     static float sUnkD5B4;
     static float sPlayTimeLimit;
     static float sUnkD5BC;
@@ -508,7 +510,7 @@ public:
     static float sUnkD5E8;
     static float sUnkD5EC;
     static float sUnkD5F0;
-    static float sUnkD5F4;
+    static float sRelayFeet;
 };
 
 // The settings for how soon a fielder reacts to a batted ball, all shared. A fielding rating picks
