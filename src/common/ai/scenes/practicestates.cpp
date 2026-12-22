@@ -148,7 +148,7 @@ void cPracticeStartOfPlayState::Enter()
     mPitchDelay = 0;
     mResultSettled = 0;
     if (mScene->GetMode() == 3 &&
-        mScene->GetControllerSlot(!mScene->mUnk6F8->mRoster->mState.mBattingSide) == -1)
+        mScene->GetControllerSlot(!mScene->mBackend->mGame.mState->mState.mBattingSide) == -1)
         mPitchDelay = 60;
     mScene->mUnk700->mPitcherAI->mUnk7C = 0;
 }
@@ -167,7 +167,7 @@ void cPracticeStartOfPlayState::Update()
     cBallActor* ball = mScene->mBall;
     switch (mScene->GetMode()) {
     case 3:
-        if (mScene->GetControllerSlot(!mScene->mUnk6F8->mRoster->mState.mBattingSide) == -1)
+        if (mScene->GetControllerSlot(!mScene->mBackend->mGame.mState->mState.mBattingSide) == -1)
             lbl_8068BD78 = 135;
         else
             lbl_8068BD78 = 135;

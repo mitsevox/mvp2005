@@ -9,8 +9,6 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 
-class DatabaseCountedRecords;
-
 // The debug menu's pitch settings, by its own labels. "Pitch Type" replaces the picked pitch
 // unless it is 0.
 extern int gPitchType;

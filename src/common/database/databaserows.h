@@ -286,7 +286,9 @@ struct DatabaseCountedRecord {
     unsigned int mUnknownFlagBits : 24; // Remaining flags are unmodeled.
 };
 
-// In progress. This view exposes the last index and the owned record array.
+struct cPitchHistory;
+
+// The log of the pitches thrown in a game. In progress: most of its layout is unknown.
 class DatabaseCountedRecords {
 public:
     DatabaseCountedRecords();

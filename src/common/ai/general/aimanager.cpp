@@ -85,7 +85,7 @@ int cLineupSnapshot::CountRuns(int side)
 // Searches backward in the batting order for a player without an active slot.
 cPlayer* FindUnassignedLineupPlayer(cScene* scene)
 {
-    cInGameState* roster = scene->mUnk6F8->mRoster;
+    cInGameState* roster = scene->mBackend->mGame.mState;
     int side = 0;
     if (roster->mState.mBattingSide != 0)
         side = 1;
@@ -118,7 +118,7 @@ bool ReleaseRestoredRunner(cPlayer* runner)
     cPlayerPart58C& movement = *runner;
     int base = movement.Unk8035E318();
     if (unsigned(base) <= 2)
-        runner->mScene->mUnk6F8->mRoster->ClearBaseRunner((FieldBase)base);
+        runner->mScene->mBackend->mGame.mState->ClearBaseRunner((FieldBase)base);
     runner->mScene->AssignPlayerSlot(runner, 13);
     movement.SaveCurrentBase(true);
     runner->SetModelNoPose(1);
@@ -246,7 +246,7 @@ void cAIManager::RefreshRosterAssignments()
 // Returns how many pitchers are assigned to warm up for the selected side.
 int cAIManager::GetBullpenPitcherCount(int side)
 {
-    const cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+    const cInGameTeam& team = mScene->mBackend->mGame.mState->mTeams[side];
     return team.mBullpen.mPitchers.GetCount();
 }
 
@@ -255,7 +255,7 @@ void cAIManager::GetBullpenPitchers(int side, cPlayer** first, cPlayer** second)
 {
     *first = 0;
     *second = 0;
-    cInGameTeam& team = mScene->mUnk6F8->mRoster->mTeams[side];
+    cInGameTeam& team = mScene->mBackend->mGame.mState->mTeams[side];
     int count = team.mBullpen.mPitchers.GetCount();
     if (count > 0) {
         int playerID = team.GetBullpenPlayer(0);
@@ -321,7 +321,7 @@ int cAIManager::GetBatterRunning()
 // Converts the plate-appearance count to a pitch-selection table index.
 int cAIManager::GetPitchCountIndex()
 {
-    const cInGameState& roster = *mScene->mUnk6F8->mRoster;
+    const cInGameState& roster = *mScene->mBackend->mGame.mState;
     return roster.mState.mBalls + roster.mState.mStrikes * 4;
 }
 
@@ -346,7 +346,7 @@ void cAIManagerUnk8::OnPreparePitch()
 // Keeps the strike count that was in effect before the next pitch.
 void cAIManagerUnk8::SnapshotStrikeCount()
 {
-    mStrikesBeforePitch = mScene->mUnk6F8->mRoster->mState.mStrikes;
+    mStrikesBeforePitch = mScene->mBackend->mGame.mState->mState.mStrikes;
 }
 
 // Acknowledges the event while keeping the separate windup word.

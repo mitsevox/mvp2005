@@ -4,6 +4,8 @@
 #include "common/ai/scenes/scene.h"
 #include "common/database/databaseweightedrecords.h"
 #include "gc/exception/gameloop.h"
+#include "unk/native_render_api.h"
+#include "unk/native_render_model.h"
 
 // Builds the scorekeeper with a fresh game and default settings.
 cBackend::cBackend(cGameConditions* conditions) : mConditions(conditions), mSettings(0)
@@ -32,7 +34,7 @@ void cBackend::Reset()
     ClearPlay();
     if (lbl_8061FEDC)
         lbl_8061FEDC->GetClientPool()->ResetQueues();
-    mUnk24 = 0;
+    mRandomSeed = 0;
 }
 
 // Starts the same game over from the first pitch.
@@ -61,11 +63,11 @@ void cBackend::SetTimeOfDay(int timeOfDay)
 }
 
 // Whether both clubs are all-star teams.
-int cBackend::IsAllStarGame()
+int cBackend::IsAllStarGame() const
 {
     int allStars = 1;
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
-        cInGameTeam& team = mGame.GetState()->mTeams[side];
+        const cInGameTeam& team = mGame.GetState()->mTeams[side];
         if (!fn_80075808(team.mRecord.mKey))
             allStars = 0;
     }
@@ -73,7 +75,7 @@ int cBackend::IsAllStarGame()
 }
 
 // Whether this is the all-star game of a dynasty or owner mode season.
-int cBackend::IsSeasonAllStarGame()
+int cBackend::IsSeasonAllStarGame() const
 {
     if (mSettings->GetGameMode() == GAMEMODE_DYNASTYMODE
         || mSettings->GetGameMode() == GAMEMODE_OWNERMODE)
@@ -509,9 +511,11 @@ void cBackend::OnStartOfGame()
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side) {
         cInGameTeam& team = mGame.GetState()->mTeams[side];
         if (team.mRecord.mKey)
-            team.StartGame(mSettings->mUnk74, mSettings->mGameMode);
+            team.StartGame(mSettings->mSceneType, mSettings->mGameMode);
     }
-    if (mSettings->mUnk74 != 5 && mSettings->mUnk74 != 6 && mSettings->mUnk74 != 1
+    if (mSettings->mSceneType != kSceneTypeBattingMinigame
+        && mSettings->mSceneType != kSceneTypePitchingMinigame
+        && mSettings->mSceneType != kSceneTypeHomeRunShowdown
         && mSettings->mInningLimit < 9)
         mConditions->mShortGame = 1;
     mGameStarted = 1;
@@ -1200,7 +1204,7 @@ int cBackend::GetSuspensionDays(int playerID, int teamID)
     const float chance = 0.16f;
     float roll = fn_8056FFB0();
     int allowed = 0;
-    if (mSettings->mUnk24 == 1 || (mSettings->mUnk24 == 2 && !mConditions->mLevel))
+    if (mSettings->mSuspensions == 1 || (mSettings->mSuspensions == 2 && !mConditions->mLevel))
         allowed = 1;
     if (allowed == 1 && roll < chance) {
         float chances[2][3] = {{0.5f, 0.9f, 1.0f}, {0.0f, 0.8f, 1.0f}};
@@ -1247,7 +1251,7 @@ void cBackend::AddPlateAppearance()
     }
     if (!found) {
         int position;
-        if (!mSettings->mUnk74)
+        if (mSettings->mSceneType == kSceneTypeBaseball)
             position = batting.FindPositionByPlayer(playerID);
         else {
             cInGameTeam& team = mGame.GetState()->mTeams[battingSide];

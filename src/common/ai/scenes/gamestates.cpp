@@ -339,10 +339,10 @@ void cCleanUpPlayState::Enter()
 // The end of the game also ends its half-inning, so that step is passed through first.
 void cCleanUpPlayState::Update()
 {
-    if (mScene->GetBackend()->IsGameOver() == 1) {
+    if (mScene->mBackend->IsGameOver() == 1) {
         Select(kStateEndOfHalfInning);
         Select(kStateEndOfGame);
-    } else if (mScene->GetBackend()->IsHalfInningOver() == 1) {
+    } else if (mScene->mBackend->IsHalfInningOver() == 1) {
         Select(kStateEndOfHalfInning);
     } else {
         Select(kStateSetUpPlay);
@@ -369,7 +369,7 @@ cEndOfHalfInningState::cEndOfHalfInningState(cScene* scene)
 
 void cEndOfHalfInningState::Enter()
 {
-    if (!mScene->GetBackend()->IsGameOver())
+    if (!mScene->mBackend->IsGameOver())
         fn_80158FCC(mScene->mScriptManager);
 }
 
@@ -381,9 +381,9 @@ void cEndOfHalfInningState::Update()
 
 void cEndOfHalfInningState::Leave()
 {
-    if (mScene->GetBackend()->IsHalfInningOver() == 1) {
+    if (mScene->mBackend->IsHalfInningOver() == 1) {
         fn_8017BCB4(mScene->mUnk700);
-        if (!mScene->GetBackend()->IsGameOver())
+        if (!mScene->mBackend->IsGameOver())
             mScene->mUnk700->RefreshRosterAssignments();
     }
 }

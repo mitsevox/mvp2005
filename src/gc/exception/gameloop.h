@@ -6,6 +6,7 @@
 class cAssetManager;
 class cScene;
 struct TimelineChunk;
+class cBackend;
 
 // The loop's base: an interface with one call. In progress: nothing found so far makes that call
 // through a base pointer.
@@ -27,6 +28,9 @@ public:
     void Clear();
     int Count() const;
     void StartScenes();
+    // Load what one game needs, and let go of it again.
+    int LoadGameAssets(cBackend* setup);
+    void UnloadGameAssets(cBackend* setup);
     void Init();
     void UpdateInput();
     void TickScene(cScene* scene, int owner, int* timeAdvanced, int* ticked);
@@ -76,6 +80,9 @@ struct cFrameRates {
 extern cFrameRates gFrameRates;
 
 extern "C" {
+// Formats a line for the programmer and, when debugging is on, hands it to the function that prints it.
+int fn_8033E958(const char* format, ...);
+
 // Interval timers: 0 a whole frame, 1 the updates before drawing, 2 a whole frame for the frame rate.
 void MarkIntervalStart(int index);
 void MarkIntervalEnd(int index);

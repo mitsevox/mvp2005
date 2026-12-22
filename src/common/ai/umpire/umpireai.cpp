@@ -107,8 +107,8 @@ void cUmpireAI::ResetForGame() {
 
 // Clears the per-team marker before the umpire advances the pitch sequence.
 void cUmpireAI::ClearTeamPitchFlags() {
-    mScene->mUnk6F8->mRoster->mTeams[0].mUnk10C = 0;
-    mScene->mUnk6F8->mRoster->mTeams[1].mUnk10C = 0;
+    mScene->mBackend->mGame.mState->mTeams[0].mUnk10C = 0;
+    mScene->mBackend->mGame.mState->mTeams[1].mUnk10C = 0;
 }
 
 // Makes the current ball live and selects the umpire's state-four handling.

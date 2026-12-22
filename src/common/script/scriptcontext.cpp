@@ -13,9 +13,10 @@
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
-#include "common/developmentswitches.h"
+#include "common/inifile.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
+#include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include <stdio.h>
 #include <string.h>
@@ -80,8 +81,8 @@ cScriptPlayback::cScriptPlayback(cScene* scene, cPresentationView* view)
     mAutoSkipTime = -1.0f;
     for (int i = 0; i < 3; ++i)
         mContexts[i].Attach(scene, this, view);
-    mDisabled = IsDevelopmentSwitchOn("disable_scripting") ||
-                IsDevelopmentSwitchOn("stadium_viewer");
+    mDisabled = lbl_80621580->GetInt("disable_scripting", 0) ||
+                lbl_80621580->GetInt("stadium_viewer", 0);
     Reset();
 }
 
@@ -617,7 +618,7 @@ bool cScriptPlayback::StartNextRequest()
                 fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
             if (request.mDetails.mReason == 5) {
-                mTeamCanSkip[!mScene->mUnk6F8->mRoster->GetBattingSide()] = 0;
+                mTeamCanSkip[!mScene->mBackend->mGame.mState->GetBattingSide()] = 0;
             }
             if (request.mDetails.mReason == 31) {
                 mTeamCanSkip[0] = 0;
@@ -681,7 +682,7 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
         }
     }
     mScriptHash = scriptHash;
-    if (IsDevelopmentSwitchOn("demo_mode_button_through_scripts") ||
+    if (lbl_80621580->GetInt("demo_mode_button_through_scripts", 0) ||
         lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1)
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
@@ -884,7 +885,7 @@ cPlayer* cScriptCommandContext::FindActor(int selector)
         actor = GetScenePlayer(9);
         break;
     case SCRIPTACTOR_OFFENSE_ONDECKBATTER: {
-        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[scene->GetSide(3)];
         actor = fn_801A4A94(scene, team->GetBatter(team->GetUpcomingBatter(1)));
         break;
     }
@@ -1133,7 +1134,7 @@ void cScriptCommandContext::DrawScriptId(float* y)
     if (mScriptHash) {
         char text[32];
         sprintf(text, "Script ID: %X", mScriptHash);
-        Unk80303BC4(text, 0.44f, *y);
+        PrintDebugText(0.44f, *y, text);
     }
     *y += 0.04f;
 }

@@ -8,10 +8,8 @@
 #include "common/animation/animationevent.h"
 #include "common/database/databaserows.h"
 #include "common/database/ingamedata/ingamestate.h"
-#include "common/randomgenerator.h"
+#include "common/animation/randomgenerator.h"
 #include "unk/calendar.h"
-#include "unk/native_render_api.h"
-#include "unk/native_render_model.h"
 
 class cBackend;
 class DatabaseWeightSet;
@@ -138,8 +136,8 @@ public:
     void Restart();
     void SetDate(int level, int unk88, int day, int timeOfDay);
     void SetTimeOfDay(int timeOfDay);
-    int IsAllStarGame();
-    int IsSeasonAllStarGame();
+    int IsAllStarGame() const;
+    int IsSeasonAllStarGame() const;
     void Unk8006A1F4();
     int OwnsConditions();
     void ClaimConditions();
@@ -157,6 +155,32 @@ public:
     int IsUnderWay() const;
     void ClearGameOver();
     void Unk8006C038(int value);
+
+    // Starts the game's random numbers from seed.
+    void SetRandomSeed(unsigned int seed)
+    {
+        mRandomSeed = seed;
+        mRandom.SetSeed(seed);
+    }
+
+    static int GetOtherTeam(int team) { return team ^ 1; }
+    // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
+    // the field.
+    int GetTeamIndex(int side) const
+    {
+        if (side > 2) {
+            int batting = mGame.mState->GetBattingSide();
+            side = side == 3 ? batting : GetOtherTeam(batting);
+        }
+        return side;
+    }
+    // The side that plays against side.
+    static int GetOtherSide(int side)
+    {
+        if (side > 2)
+            return side == 3 ? 4 : 3;
+        return side == 0;
+    }
 
 private:
     void ClearPlay();
@@ -209,7 +233,7 @@ public:
     cGameConditions* mConditions;  // 0x0C
     cGameSettings* mSettings;      // 0x10
     cInGameData mGame;             // 0x14
-    int mUnk24;                    // 0x24 unknown use: 0 for a new game
+    unsigned int mRandomSeed;      // 0x24 what mRandom was started with
     cRandomGenerator mRandom;      // 0x28
     int mErrorMade;                // 0x44 the batter reached on an error
     int mErrorPosition;            // 0x48 the position of the fielder who made it, or -1

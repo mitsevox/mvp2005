@@ -1,4 +1,5 @@
-// randomgenerator.h: the game's random numbers. The path is ours.
+// randomgenerator.h: cRandomGenerator, the game's source of random numbers. The class and header
+// names are ours.
 #ifndef RANDOMGENERATOR_H
 #define RANDOMGENERATOR_H
 

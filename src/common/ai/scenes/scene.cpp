@@ -113,7 +113,7 @@ extern "C" float fn_80087ABC(cGameSettings* options, int selector, int profile);
 // The option controls the blend between tuning endpoints. Without options use the midpoint.
 float cScene::GetTuningBlend(int selector)
 {
-    cGameSettings* options = mUnk6F8->mGameOptions;
+    cGameSettings* options = mBackend->mSettings;
     if (!options)
         return 0.5f;
 
@@ -179,7 +179,7 @@ void cScene::ResetRosterPlayerScale()
 // The roster count bounds the search for available players on this side.
 int cScene::GetRosterCount(int side)
 {
-    const cInGameTeam& team = mUnk6F8->mRoster->mTeams[side];
+    const cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
     return team.mRosterCount;
 }
 
@@ -191,7 +191,7 @@ cPlayer* cScene::GetRosterPlayer(int side, int index)
 
     if (side > 2) {
         bool batting = false;
-        if (mUnk6F8->mRoster->mState.mBattingSide)
+        if (mBackend->mGame.mState->mState.mBattingSide)
             batting = true;
         side = side == 3 ? batting : !batting;
     }
@@ -206,12 +206,12 @@ cPlayer* cScene::GetLineupPlayer(int side, int index)
 {
     if (side > 2) {
         bool batting = false;
-        if (mUnk6F8->mRoster->mState.mBattingSide)
+        if (mBackend->mGame.mState->mState.mBattingSide)
             batting = true;
         side = side == 3 ? batting : !batting;
     }
 
-    const cInGameTeam& team = mUnk6F8->mRoster->mTeams[side];
+    const cInGameTeam& team = mBackend->mGame.mState->mTeams[side];
     index = team.mLineup.mPositions[index];
     if (index != 0xFF)
         return mRosterPlayers[side][index];
@@ -219,19 +219,19 @@ cPlayer* cScene::GetLineupPlayer(int side, int index)
         return 0;
 }
 
-extern "C" int fn_800A8898(cSceneUnk6F8* setup);
+extern "C" int fn_800A8898(cBackend* setup);
 
 // Finds the live player for a saved roster ID, with the team lookup's first-slot fallback.
 cPlayer* cScene::GetPlayerByID(int side, int playerID)
 {
     if (side > 2) {
         bool batting = false;
-        if (mUnk6F8->mRoster->mState.mBattingSide)
+        if (mBackend->mGame.mState->mState.mBattingSide)
             batting = true;
         side = side == 3 ? batting : !batting;
     }
 
-    int index = mUnk6F8->mRoster->mTeams[side].FindRosterIndex(playerID, 1);
+    int index = mBackend->mGame.mState->mTeams[side].FindRosterIndex(playerID, 1);
     cPlayer* player = 0;
     if (index != 0xFF)
         player = mRosterPlayers[side][index];
@@ -241,11 +241,11 @@ cPlayer* cScene::GetPlayerByID(int side, int playerID)
 // Wraps the batting order after a plate appearance and clears the pitch count.
 void cScene::AdvanceBattingOrder()
 {
-    cSceneUnk6F8* setup = mUnk6F8;
+    cBackend* setup = mBackend;
     int side = fn_800A8898(setup);
-    cInGameTeam& team = setup->mRoster->mTeams[side];
+    cInGameTeam& team = setup->mGame.mState->mTeams[side];
     team.mLineup.mOrder.Step();
-    setup->mRoster->ResetCount();
+    setup->mGame.mState->ResetCount();
 }
 
 // The camera of one of the scene's layers. A layer the scene did not open has none.
@@ -370,7 +370,7 @@ cBallActor* cScene::GetSelectedBall()
 // Scenarios keep their bullpen pairing when play would otherwise reset it.
 bool cScene::IsScenarioMode()
 {
-    const cGameSettings* options = mUnk6F8->mGameOptions;
+    const cGameSettings* options = mBackend->mSettings;
     return options && options->mGameMode == GAMEMODE_SCENARIOMODE;
 }
 

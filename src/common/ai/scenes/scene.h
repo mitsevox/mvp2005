@@ -13,7 +13,7 @@
 #include "common/ai/scenes/scenebase.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/gamesettings.h"
-#include "common/database/ingamedata/ingamestate.h"
+#include "common/database/ingamedata/backend.h"
 #include "unk/stateregistry.h"
 
 // The ballpark's collision geometry as the AI sees it. The class and member names are ours.
@@ -92,35 +92,10 @@ int IsControllerControlActive(int slot, int control);
 float ReadControllerAngle(int controller, int control);
 extern "C" float ReadControllerValue(int controller, int control);
 
-struct cPitchHistory;
-
-// The members of cBackend (common/database/ingamedata/backend.h) that game code reads through the
-// scene's +0x6F8. New code reaches the class itself with cScene::GetBackend.
-struct cSceneUnk6F8 {
-    static int GetOtherTeam(int team) { return team ^ 1; }
-    // Which team side means: 0 and 1 are the teams themselves, 3 the one at bat and 4 the one in
-    // the field.
-    int GetTeamIndex(int side) const
-    {
-        if (side > 2) {
-            int batting = mRoster->GetBattingSide();
-            side = side == 3 ? batting : GetOtherTeam(batting);
-        }
-        return side;
-    }
-    // The side that plays against side.
-    static int GetOtherSide(int side)
-    {
-        if (side > 2)
-            return side == 3 ? 4 : 3;
-        return side == 0;
-    }
-
-    char mPad0[0xC];             // 0x000 layout unknown
-    cGameConditions* mConditions; // 0x00C where and when the game is played
-    cGameSettings* mGameOptions; // 0x010 the settings of the game
-    cInGameState* mRoster;      // 0x014 both clubs and the situation
-};
+// The sizes of a scene's recording for replays: the long one, and the short one of the modes that
+// show none.
+extern const int lbl_805EBA38;
+extern const int lbl_805EBA3C;
 
 // An entry in the scene's pool of balls, allocated together at scene setup.
 struct cSceneBallSlot {
@@ -244,7 +219,7 @@ inline ePlayerSlot& operator++(ePlayerSlot& slot)
 // In progress: only the members that reconstructed code reads are declared.
 class cScene : public cSceneBase, public cStateRegistry {
 public:
-    cScene(cSceneUnk6F8* setup, int mode, int replayBufferSize, int unk748);
+    cScene(cBackend* setup, int mode, int replayBufferSize, int unk748);
     virtual ~cScene();
 
     virtual void ClientSlot5();
@@ -262,9 +237,6 @@ public:
     // The camera and the script playback of one of the scene's layers, or 0 without that layer.
     cPresentationCamera* GetLayerCamera(int layer);
     cScriptPlayback* GetLayerPlayback(int layer);
-
-    // The scorekeeper of the game played here.
-    cBackend* GetBackend() const { return (cBackend*)mUnk6F8; }
 
     // Something is keeping the scene's scripts from running.
     bool IsScriptHeld() const { return mUnk780 || mUnk784; }
@@ -295,7 +267,7 @@ public:
     char mPad6E8[0xC];          // 0x6E8 layout unknown
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
-    cSceneUnk6F8* mUnk6F8;       // 0x6F8 the scorekeeper
+    cBackend* mBackend;          // 0x6F8 the scorekeeper of the game played here
     int mSimulateToEndOfPlay;    // 0x6FC the current play is being simulated to its end
     cAIManager* mUnk700;         // 0x700 the scene's AI manager
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events
@@ -337,10 +309,10 @@ public:
 
     // The side at bat, 0 or 1, and the side in the field.
     unsigned char GetBattingSide() {
-        return mUnk6F8->mRoster->GetBattingSide();
+        return mBackend->mGame.mState->GetBattingSide();
     }
     int GetPitchingSide() {
-        return mUnk6F8->mRoster->mState.GetFieldingSide();
+        return mBackend->mGame.mState->mState.GetFieldingSide();
     }
 
     // The time played so far in seconds, whatever moment a replay shows.
@@ -350,7 +322,7 @@ public:
     int GetSide(int index)
     {
         if (index > 2) {
-            bool battingSide = mUnk6F8->mRoster->GetBattingSide();
+            bool battingSide = mBackend->mGame.mState->GetBattingSide();
             index = index == 3 ? battingSide : !battingSide;
         }
         return index;
@@ -395,13 +367,13 @@ public:
     bool Unk801A2400();
 
     // The team in the field, 0 or 1.
-    int GetDefendingSide() { return !mUnk6F8->mRoster->GetBattingSide(); }
+    int GetDefendingSide() { return !mBackend->mGame.mState->GetBattingSide(); }
     // A team index stands for itself. 3 is the batting side and any other value above 2 the
     // defending one.
     int ResolveSide(int side) {
         if (side > 2) {
             bool batting = false;
-            if (mUnk6F8->mRoster->mState.mBattingSide)
+            if (mBackend->mGame.mState->mState.mBattingSide)
                 batting = true;
             side = side == 3 ? batting : !batting;
         }

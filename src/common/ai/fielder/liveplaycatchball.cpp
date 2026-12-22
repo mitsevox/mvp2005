@@ -58,7 +58,7 @@ bool cLivePlayAI::IsBallHeldOrCatchImminent()
 // Supplies the outs in the current half-inning to the live-play decisions.
 int cLivePlayAI::GetOutCount()
 {
-    return mScene->mUnk6F8->mRoster->mState.mOuts;
+    return mScene->mBackend->mGame.mState->mState.mOuts;
 }
 
 // Whether the whole window fits before the ball event or the earlier recorded prediction.
@@ -80,22 +80,22 @@ bool cLivePlayAI::HasTimeBeforeBallEvent(float window)
 // Whether the scene's options select mode 1 for the live-play checks.
 bool cLivePlayAI::IsSceneOptionMode1()
 {
-    return mScene->mUnk6F8->mGameOptions->mMode == 1;
+    return mScene->mBackend->mSettings->mMode == 1;
 }
 
 // Whether the scene's options select mode 2 for the live-play checks.
 bool cLivePlayAI::IsSceneOptionMode2()
 {
-    return mScene->mUnk6F8->mGameOptions->mMode == 2;
+    return mScene->mBackend->mSettings->mMode == 2;
 }
 
 // Whether a user controls the team in the field.
 bool cLivePlayAI::IsUserFielding()
 {
-    cGameSettings* options = mScene->mUnk6F8->mGameOptions;
+    cGameSettings* options = mScene->mBackend->mSettings;
     if (options->mMode == 3)
         return false;
-    int side = mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     bool user = false;
     if (options->mControllerSlots[side] != -1)
         user = true;

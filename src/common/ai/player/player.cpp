@@ -518,7 +518,7 @@ void cPlayer::Init()
     SetDefaultAppearance();
     cScene* scene = mScene;
     if (scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
         int managerID = team->mRecord.mManagerID;
         if (managerID != 0 && managerID == mInt704)
             LoadManagerAppearance();
@@ -733,7 +733,7 @@ void cPlayer::RefreshRunRates()
 {
     cScene* scene = mScene;
     if (scene && scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
         if (mInt704 != team->mRecord.mManagerID)
             RefreshRunScale();
     }
@@ -1105,7 +1105,7 @@ inline char* ReadManagerName(cInGameTeam* const& team, int part, char* output)
 // Managers have no height, weight or hands there.
 void cPlayer::LoadManagerAppearance()
 {
-    cInGameTeam* team = &mScene->mUnk6F8->mRoster->mTeams[mInt708];
+    cInGameTeam* team = &mScene->mBackend->mGame.mState->mTeams[mInt708];
     mAppearance.mUniformFlagB4 = lbl_8061E978->GetTextureCache()->GetUnkB4(mInt708, 0);
     mAppearance.mOldUniform =
         fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 2003;
@@ -1227,8 +1227,8 @@ void cPlayer::RefreshHands()
         noTeam = mInt704 == 0;
     if (!noTeam) {
         int otherSide = mInt708 == 0;
-        cInGameTeam* otherTeam = &scene->mUnk6F8->mRoster->mTeams[otherSide];
-        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        cInGameTeam* otherTeam = &scene->mBackend->mGame.mState->mTeams[otherSide];
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
         if (fn_801A6DB8(scene)->mUnk74 && mInt460 == 0) {
             int batter = otherTeam->mLineup.mOrder.mValues[otherTeam->mLineup.mOrder.mPosition];
             if (otherTeam->GetHandRating(1, batter, 0) > otherTeam->GetHandRating(1, batter, 1))
@@ -1510,8 +1510,8 @@ void cPlayer::ClientSlot13()
 // who goes with the batting team and the umpires.
 int cPlayer::GetUpdateHalf()
 {
-    int fieldingSide = mScene->mUnk6F8->mRoster->mState.GetFieldingSide();
-    int battingSide = mScene->mUnk6F8->mRoster->mState.GetBattingSide();
+    int fieldingSide = mScene->mBackend->mGame.mState->mState.GetFieldingSide();
+    int battingSide = mScene->mBackend->mGame.mState->mState.GetBattingSide();
     int side = mInt708;
     int slot = mSlot;
     if (mModelNoPose)
@@ -1592,7 +1592,7 @@ void cPlayer::RefreshHandedness()
         if (scene->mMode == 1) {
             leftHanded = IsLeftHanded(mBatHand, mThrowHand);
         } else {
-            if (mSlot != 15 && scene->mUnk6F8->mRoster->mState.GetBattingSide() == mInt708)
+            if (mSlot != 15 && scene->mBackend->mGame.mState->mState.GetBattingSide() == mInt708)
                 leftHanded = mBatHand == 1;
             else
                 leftHanded = mThrowHand == 1;

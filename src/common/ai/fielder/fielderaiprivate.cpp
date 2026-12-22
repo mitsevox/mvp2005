@@ -337,7 +337,7 @@ void cFielderAIPrivate::ClearPlay()
 {
     mMode = 8;
     UpdateRunnerChecksForTransition();
-    if (mLivePlay->mScene->GetBackend()->IsHalfInningOver() == 1)
+    if (mLivePlay->mScene->mBackend->IsHalfInningOver() == 1)
         SendFieldersToDugout();
 }
 
@@ -366,8 +366,8 @@ void cFielderAIPrivate::Unk801DDF04()
 {
     if (mLivePlay->mBall->mAttachedPlayer != 0)
         mLivePlay->mBall->AttachToPlayer(0);
-    if (mLivePlay->mScene->GetBackend()->IsGameOver() == 0) {
-        int side = mLivePlay->mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
+    if (mLivePlay->mScene->mBackend->IsGameOver() == 0) {
+        int side = mLivePlay->mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
         COORD3 dugout = fn_801837F4(mLivePlay->mScene->mUnk6B8, side);
         for (cPositionIterator it(mLivePlay->mScene, POSITIONS_FIELDERS);
              it.GetPosition() != cPositionIterator::END; ++it) {
@@ -828,7 +828,7 @@ void cFielderAIPrivate::RunToDugout(cFielderCommand* command, cPlayer* fielder)
 {
     int pace = 1;
     COORD3 dugout = fn_801837F4(mLivePlay->mScene->mUnk6B8, fielder->mInt708);
-    if (mLivePlay->mScene->GetBackend()->IsGameOver() == 1)
+    if (mLivePlay->mScene->mBackend->IsGameOver() == 1)
         pace = 0;
     else if (FlatLengthSquared(Flatten(fielder->GetPosition())) > 1680.0f * 1680.0f)
         pace = 2;

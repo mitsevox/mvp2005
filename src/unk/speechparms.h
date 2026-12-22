@@ -9,7 +9,7 @@
 class cPlayer;
 class cScene;
 class PlayState;
-struct cSceneUnk6F8;
+class cBackend;
 
 int RoundToInt(float value);
 int RoundAverage(float average);
@@ -43,7 +43,7 @@ int PitchCountToMask(int pitches);
 int BuntToMask(const PlayState* play);
 bool IsTeamAhead(int team, const PlayState* play);
 bool IsScoreTied(const PlayState* play);
-bool IsMajorLeagueGame(const cSceneUnk6F8* game);
+bool IsMajorLeagueGame(const cBackend* game);
 int Unk8004390C(int value);
 int PitchLocationToMask(float x, float y, int hand);
 int RunnersToMask(cPlayer* first, cPlayer* second, cPlayer* third);
@@ -51,8 +51,8 @@ int PositionToMask(int position);
 int PitchZoneToMask(int zone, bool taken, bool unknown);
 int OutsToMask(int outs);
 int TimeOfDayToMask(int timeOfDay);
-int MatchupToMask(const cSceneUnk6F8* game);
-int SeriesGameToMask(int, int, int, const cSceneUnk6F8* game);
+int MatchupToMask(const cBackend* game);
+int SeriesGameToMask(int, int, int, const cBackend* game);
 int ThrowSpeedToMask(int speed);
 int FoulAreaToMask(int area, int distance, int unknown);
 int CompareToMask(int a, int b);

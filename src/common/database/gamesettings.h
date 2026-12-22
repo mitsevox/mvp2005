@@ -3,8 +3,11 @@
 #ifndef GAMESETTINGS_H
 #define GAMESETTINGS_H
 
+#include "common/animation/animactor.h"
+#include "common/assetmanager/texturesetsource.h"
+
 class cDatabaseTableManager;
-class cGameConditions;
+class cBackend;
 class cInGameState;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
@@ -36,56 +39,75 @@ enum eGameMode {
     NUM_GAMEMODES
 };
 
-// In progress: only the settings that matched code reads are declared.
+// What the scenes of a game play. In progress: the names after "TPGAMETYPE_" are EA's for the
+// pitching and the fielding minigame; the others are ours, from the text each prints.
+enum eSceneType {
+    kSceneTypeBaseball = 0,
+    kSceneTypeHomeRunShowdown = 1,
+    kSceneTypeUnk2 = 2,
+    kSceneTypeDuel = 3,
+    kSceneTypeBattingPractice = 4,
+    kSceneTypeBattingMinigame = 5,
+    kSceneTypePitchingMinigame = 6,
+    kSceneTypeFieldingMinigame = 7,
+    kSceneTypePitchingPractice = 8,
+    kSceneTypeScoutingReport = 9,
+    kSceneTypePreviewStadium = 10
+};
+
+// How loud the game's five sound channels are.
+struct cVolumeSettings {
+    // How loud a channel is, from 0 to 255.
+    unsigned int GetVolume(int channel) const { return mVolumes[channel]; }
+
+    unsigned char mVolumes[5];
+};
+
+// The mode, the teams and the rules of a game. In progress: the other settings are unknown.
 class cGameSettings {
 public:
     cGameSettings();
 
     int GetGameMode() const { return mGameMode; }
     bool IsMode2() const { return mMode == 2; }
-    int GetDifficulty(int side) const {
-        return mDifficulty[side];
-    }
 
+    // How hard the game is for a side, 0 or 1.
+    int GetDifficulty(int side) const { return mDifficulty[side]; }
+    void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
     // Stores the volume, from 0 to 1, as a byte.
     void SetVolume(int group, float volume);
 
-    char mPad000[4];     // 0x000 layout unknown
-    unsigned char mVolumes[5]; // 0x004 the volumes set in the options menu, by volume group
-    char mPad009[3];     // 0x009 layout unknown
-    int mMode;           // 0x00C mode compared by the live-play AI
-    int mUnk10;          // 0x010 unknown use: at 0 a pickoff leaves the runner no delay
-    int mDifficulty[2];  // 0x014 the difficulty each side's user plays at
-    int mInningLimit;    // 0x01C number of scheduled innings
-    int mUnk20;          // 0x020 players can be hurt when it is 1, or 2 (then see cSceneUnk6F8's
-                         //       +0x0C)
-    int mUnk24;          // 0x024 players can be suspended when it is 1, or 2 (as above)
-    int mFieldingErrors; // 0x028 fielders can misplay the ball
-    char mPad02C[0x40];  // 0x02C layout unknown
-    int mControllerSlots[2]; // 0x06C the controller that plays each team, or -1
-    int mUnk74;          // 0x074 what is played: 0 for a game, 1, 5 and 6 for the practices
-    char mPad078[0xA8];  // 0x078 layout unknown
-    int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out
-    char mPad124[0xD0];  // 0x124 layout unknown
-    int mUseRatingBoost; // 0x1F4 whether a game may raise or lower the clubs' ratings
-    char mPad1F8[0x34];  // 0x1F8 layout unknown
-    int mGameMode;       // 0x22C an eGameMode
-    char mPad230[0x170]; // 0x230 layout unknown
-};
-
-// The members of cBackend (common/database/ingamedata/backend.h) that the menus read. In progress.
-struct cGameSettingsSlot {
-    char mPad00[0xC];
-    cGameConditions* mConditions; // 0x0C
-    cGameSettings* mSettings;     // 0x10
-    cInGameState* mState;         // 0x14
+    char mPad000[4];
+    cVolumeSettings mVolumes;       // 0x004
+    char mPad009[3];
+    int mMode;                      // 0x00C mode compared by the live-play AI
+    int mUnk10;                     // 0x010 at 0 a pickoff leaves the runner no delay
+    int mDifficulty[2];             // 0x014 difficulty by side
+    int mInningLimit;               // 0x01C number of scheduled innings
+    int mInjuries;                  // 0x020 players can be hurt when it is 1, or 2 (then see
+                                    //       cGameConditions::mLevel)
+    int mSuspensions;               // 0x024 players can be suspended when it is 1, or 2 (as above)
+    int mFieldingErrors;            // 0x028 fielders can misplay the ball
+    char mPad02C[0x24];
+    int mUnk50;                     // 0x050 kept aside for the pitching minigame
+    char mPad054[0x18];
+    int mControllerSlots[2];        // 0x06C the controller that plays each team, or -1
+    int mSceneType;                 // 0x074 an eSceneType
+    TextureSetSource mUniforms[2];  // 0x078 what each side wears
+    char mPad088[0x98];
+    int mAutoSkipScripts;           // 0x120 scripts skip themselves when their time runs out
+    char mPad124[0xD0];
+    int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
+    char mPad1F8[0x34];
+    int mGameMode;                  // 0x22C an eGameMode
+    char mPad230[0x170];
 };
 
 // The settings of the game being played and the ones the menus edit. In progress.
 struct cGameSettingsStore {
     int mUnk0;
-    cGameSettingsSlot* mCurrent; // 0x4
-    cGameSettingsSlot* mMenu;    // 0x8
+    cBackend* mCurrent; // 0x4
+    cBackend* mMenu;    // 0x8
 };
 
 extern cGameSettingsStore* lbl_806192E0;
@@ -115,9 +137,17 @@ struct cSeasonPoints {
 extern "C" int fn_8056AA08(cSeasonCalendar* calendar, int day, int schedule);
 
 // The season being played: its calendar and what its teams have earned. In progress.
-class cSeason {
+class cSeason : public cAnimClient {
 public:
+    cSeason();
+    virtual ~cSeason();
+
     static cSeason* Get() { return sSeason; }
+    static void Destroy()
+    {
+        delete sSeason;
+        sSeason = 0;
+    }
 
     // The day that is played next (0x800A2AE8).
     int GetCurrentDay() const;
@@ -128,7 +158,7 @@ public:
 
     int IsLastDayOfMonth(int day) const { return fn_8056AA08(mCalendar, day, 0); }
 
-    char mPad00[0x28];
+    char mPad24[4];
     cSeasonCalendar* mCalendar; // 0x28
     char mPad2C[0x38];
     cSeasonPoints* mPoints;     // 0x64
