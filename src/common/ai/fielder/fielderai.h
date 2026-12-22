@@ -12,14 +12,14 @@ class cBallActor;
 class cGameEvent;
 class cPlayer;
 class cAIManager;
-class cScene;
+class cTPScene;
 
 // In progress: retail vtable 0x80660BF8. Only the owned private AI pointer is
 // modeled here. Objects are supplied by the manager.
 class cFielderAI : public cAIBase {
 public:
     virtual void EnterGame();
-    cFielderAI(cAIManager* manager, cScene* scene);
+    cFielderAI(cAIManager* manager, cTPScene* scene);
     virtual ~cFielderAI();
 
     void Reset();
@@ -79,7 +79,7 @@ public:
     void ClearPlayerFieldingRecords();
     void UpdateFielders();
     void OnGameEvent(int code, cGameEvent* event, int value);
-    cScene* GetScene();
+    cTPScene* GetScene();
     float EstimateFielderTravelTime(cPlayer* fielder);
     bool GetLiveBallCatchPoint(COORD3* position);
     // Supplies the cached point while its remaining time is positive.

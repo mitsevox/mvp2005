@@ -7,7 +7,7 @@
 #include "common/animation/animactor.h"
 #include "unk/stateregistry.h"
 
-class cScene;
+class cTPScene;
 
 // The debug menu's "Fast Forward CPU vs CPU" mode: the computer plays both sides at speed.
 enum eFastForwardGranularity {
@@ -47,10 +47,10 @@ enum eSceneState {
 // A registry state that works on a scene.
 class cSceneState : public cRegistryState {
 public:
-    cSceneState(int id, cScene* scene) : cRegistryState(id), mScene(scene) {}
+    cSceneState(int id, cTPScene* scene) : cRegistryState(id), mScene(scene) {}
 
 protected:
-    cScene* mScene; // 0x18
+    cTPScene* mScene; // 0x18
 };
 
 // The frontend object that is told about the scene's events and draws the screens over the game
@@ -58,7 +58,7 @@ protected:
 // declared. The class name is ours.
 class cOverlayManager : public cAnimClient {
 public:
-    cOverlayManager(cScene** scenes, int count);
+    cOverlayManager(cTPScene** scenes, int count);
     virtual ~cOverlayManager();
 
     // Whether it is the object that shows a game's screens, not a practice's.
@@ -83,25 +83,25 @@ public:
 // The screens of a game of baseball, and of the ballpark preview.
 class cGameScreens : public cOverlayManager {
 public:
-    cGameScreens(cScene** scenes, int count);
+    cGameScreens(cTPScene** scenes, int count);
 };
 
 // The screens of the home run showdown.
 class cHomeRunShowdownScreens : public cOverlayManager {
 public:
-    cHomeRunShowdownScreens(cScene** scenes, int count);
+    cHomeRunShowdownScreens(cTPScene** scenes, int count);
 };
 
 // The screens of batting practice and of the batting minigame.
 class cBattingScreens : public cOverlayManager {
 public:
-    cBattingScreens(cScene** scenes, int count);
+    cBattingScreens(cTPScene** scenes, int count);
 };
 
 // The screens of the pitching minigame.
 class cPitchingMinigameScreens : public cOverlayManager {
 public:
-    cPitchingMinigameScreens(cScene** scenes, int count);
+    cPitchingMinigameScreens(cTPScene** scenes, int count);
 
 private:
     char mPad448[0xAB0];
@@ -113,9 +113,9 @@ extern cOverlayManager* lbl_80619D10;
 extern "C" void fn_800AB9A8(cOverlayManager* screens, int shown);
 
 // The two kinds of scene, by mode: give the scene its states, and start it over from the first one.
-void AddPracticeStates(cScene* scene);
-void ResetPracticeStates(cScene* scene);
-void AddGameStates(cScene* scene);
-void ResetGameStates(cScene* scene);
+void AddPracticeStates(cTPScene* scene);
+void ResetPracticeStates(cTPScene* scene);
+void AddGameStates(cTPScene* scene);
+void ResetGameStates(cTPScene* scene);
 
 #endif

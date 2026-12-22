@@ -26,7 +26,7 @@ static inline void SetFrameRates(const cFrameRates& rates)
 
 // The layers are made by the scene that derives from this one.
 cSceneBase::cSceneBase()
-    : cAnimClient(0, 0), mSamples((cScene*)this)
+    : cAnimClient(0, 0), mSamples((cTPScene*)this)
 {
     mRandom = 0;
     mUnk558 = 0;

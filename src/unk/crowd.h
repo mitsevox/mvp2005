@@ -5,7 +5,7 @@
 
 #include "unk/soundbank.h"
 
-class cScene;
+class cTPScene;
 
 // How the crowd can react. EA's names, from gCrowdKinds; the CROWD_ prefix is ours.
 enum
@@ -632,7 +632,7 @@ public:
     void KeepExcited();
     void StopKeepExcited();
     void UpdateExcitement();
-    int AddScene(cScene* scene);
+    int AddScene(cTPScene* scene);
     void RemoveScene(int index);
     void SetCrowdLevel(int crowdLevel);
     void UpdateEnabled();
@@ -746,7 +746,7 @@ extern int gRollHeckles;
 
 // What the people in the stands are doing, in every scene that shows them.
 extern int gCrowdAnimation;
-extern cScene* gCrowdScenes[2];
+extern cTPScene* gCrowdScenes[2];
 extern int gCrowdAnimationFrames; // Left before they sit down again.
 extern int gLastCrowdStrength;
 extern int gLastCrowdKind;

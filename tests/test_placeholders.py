@@ -11,7 +11,7 @@ class OwnName(unittest.TestCase):
         self.assertEqual(own_name("Unk801D7FCC__14cBatterAIUnkE0"), "Unk801D7FCC")
 
     def test_class_members_belong_to_the_class(self):
-        self.assertIsNone(own_name("__16cPitcherAIUnk440P15cPitcherAIStateP10cPitcherAIP6cScene"))
+        self.assertIsNone(own_name("__16cPitcherAIUnk440P15cPitcherAIStateP10cPitcherAIP8cTPScene"))
         self.assertIsNone(own_name("_._16cPitcherAIUnk440"))
         self.assertIsNone(own_name("_vt.16cPitcherAIUnk440"))
 

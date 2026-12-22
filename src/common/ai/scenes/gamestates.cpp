@@ -21,13 +21,13 @@ int fn_8011AA4C();
 // The step the registry holds before the game starts.
 class cInitialState : public cSceneState {
 public:
-    cInitialState(cScene* scene);
+    cInitialState(cTPScene* scene);
     virtual void Enter() {}
     virtual void Update();
     virtual void Leave() {}
 };
 
-cInitialState::cInitialState(cScene* scene)
+cInitialState::cInitialState(cTPScene* scene)
     : cSceneState(kStateInitial, scene)
 {
 }
@@ -40,7 +40,7 @@ void cInitialState::Update()
 // Runs the scripts that introduce the game.
 class cStartOfGameState : public cSceneState {
 public:
-    cStartOfGameState(cScene* scene);
+    cStartOfGameState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
@@ -49,7 +49,7 @@ private:
     int mUpdates; // 0x1C updates since the step began
 };
 
-cStartOfGameState::cStartOfGameState(cScene* scene)
+cStartOfGameState::cStartOfGameState(cTPScene* scene)
     : cSceneState(kStateStartOfGame, scene)
 {
 }
@@ -83,13 +83,13 @@ void cStartOfGameState::Leave()
 // The teams have changed sides.
 class cStartOfHalfInningState : public cSceneState {
 public:
-    cStartOfHalfInningState(cScene* scene);
+    cStartOfHalfInningState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cStartOfHalfInningState::cStartOfHalfInningState(cScene* scene)
+cStartOfHalfInningState::cStartOfHalfInningState(cTPScene* scene)
     : cSceneState(kStateStartOfHalfInning, scene)
 {
 }
@@ -115,13 +115,13 @@ void cStartOfHalfInningState::Leave()
 // Runs the scripts between two half-innings.
 class cHalfInningIntroState : public cSceneState {
 public:
-    cHalfInningIntroState(cScene* scene);
+    cHalfInningIntroState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cHalfInningIntroState::cHalfInningIntroState(cScene* scene)
+cHalfInningIntroState::cHalfInningIntroState(cTPScene* scene)
     : cSceneState(kStateHalfInningIntro, scene)
 {
 }
@@ -145,13 +145,13 @@ void cHalfInningIntroState::Leave()
 // Puts the players in place for the next pitch and runs the scripts that lead up to it.
 class cSetUpPlayState : public cSceneState {
 public:
-    cSetUpPlayState(cScene* scene);
+    cSetUpPlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cSetUpPlayState::cSetUpPlayState(cScene* scene)
+cSetUpPlayState::cSetUpPlayState(cTPScene* scene)
     : cSceneState(kStateSetUpPlay, scene)
 {
 }
@@ -177,13 +177,13 @@ void cSetUpPlayState::Leave()
 // Waits for the pitcher to choose a pitch.
 class cStartOfPlayState : public cSceneState {
 public:
-    cStartOfPlayState(cScene* scene);
+    cStartOfPlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cStartOfPlayState::cStartOfPlayState(cScene* scene)
+cStartOfPlayState::cStartOfPlayState(cTPScene* scene)
     : cSceneState(kStateStartOfPlay, scene)
 {
 }
@@ -213,13 +213,13 @@ void cStartOfPlayState::Leave()
 // The pitch is on its way: waits for something to come of it.
 class cPitchState : public cSceneState {
 public:
-    cPitchState(cScene* scene);
+    cPitchState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cPitchState::cPitchState(cScene* scene)
+cPitchState::cPitchState(cTPScene* scene)
     : cSceneState(kStatePitch, scene)
 {
 }
@@ -241,13 +241,13 @@ void cPitchState::Leave()
 // The play goes on until the umpire has had time to make the call.
 class cLivePlayState : public cSceneState {
 public:
-    cLivePlayState(cScene* scene);
+    cLivePlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cLivePlayState::cLivePlayState(cScene* scene)
+cLivePlayState::cLivePlayState(cTPScene* scene)
     : cSceneState(kStateLivePlay, scene)
 {
 }
@@ -271,13 +271,13 @@ void cLivePlayState::Leave()
 // Records the play and runs the scripts that follow it.
 class cEndOfPlayState : public cSceneState {
 public:
-    cEndOfPlayState(cScene* scene);
+    cEndOfPlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cEndOfPlayState::cEndOfPlayState(cScene* scene)
+cEndOfPlayState::cEndOfPlayState(cTPScene* scene)
     : cSceneState(kStateEndOfPlay, scene)
 {
 }
@@ -307,13 +307,13 @@ void cEndOfPlayState::Leave()
 // Clears the play away and chooses what comes next.
 class cCleanUpPlayState : public cSceneState {
 public:
-    cCleanUpPlayState(cScene* scene);
+    cCleanUpPlayState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cCleanUpPlayState::cCleanUpPlayState(cScene* scene)
+cCleanUpPlayState::cCleanUpPlayState(cTPScene* scene)
     : cSceneState(kStateCleanUpPlay, scene)
 {
 }
@@ -343,13 +343,13 @@ void cCleanUpPlayState::Leave()
 // Runs the scripts that close a half-inning, then has the teams change sides.
 class cEndOfHalfInningState : public cSceneState {
 public:
-    cEndOfHalfInningState(cScene* scene);
+    cEndOfHalfInningState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 };
 
-cEndOfHalfInningState::cEndOfHalfInningState(cScene* scene)
+cEndOfHalfInningState::cEndOfHalfInningState(cTPScene* scene)
     : cSceneState(kStateEndOfHalfInning, scene)
 {
 }
@@ -378,16 +378,16 @@ void cEndOfHalfInningState::Leave()
 // The game is over: runs the closing scripts, then shows the result screens.
 class cEndOfGameState : public cSceneState {
 public:
-    cEndOfGameState(cScene* scene);
+    cEndOfGameState(cTPScene* scene);
     virtual void Enter();
     virtual void Update();
     virtual void Leave();
 
 private:
-    cScene* mGame; // 0x1C the same scene as the base's
+    cTPScene* mGame; // 0x1C the same scene as the base's
 };
 
-cEndOfGameState::cEndOfGameState(cScene* scene)
+cEndOfGameState::cEndOfGameState(cTPScene* scene)
     : cSceneState(kStateEndOfGame, scene), mGame(scene)
 {
 }
@@ -417,7 +417,7 @@ void cEndOfGameState::Leave()
 {
 }
 
-void AddGameStates(cScene* scene)
+void AddGameStates(cTPScene* scene)
 {
     scene->Append(new ((cMemHeap*)0) cInitialState(scene));
     scene->Append(new ((cMemHeap*)0) cStartOfGameState(scene));
@@ -433,7 +433,7 @@ void AddGameStates(cScene* scene)
     scene->Append(new ((cMemHeap*)0) cEndOfGameState(scene));
 }
 
-void ResetGameStates(cScene* scene)
+void ResetGameStates(cTPScene* scene)
 {
     scene->Select(kStateStartOfGame);
 }

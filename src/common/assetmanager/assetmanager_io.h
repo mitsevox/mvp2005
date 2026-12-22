@@ -4,7 +4,7 @@
 #include "realcore/realsystem/mutex.h"
 
 class cAssetManager;
-class cScene;
+class cTPScene;
 class ResourceLoaderRecord;
 struct ResourceModelVisibility;
 
@@ -64,7 +64,7 @@ struct ResourceArchiveCache {
 
 // In progress. A scene supplies successive times for resource updates.
 struct ResourcePoller {
-    ResourcePoller(cScene* scene);
+    ResourcePoller(cTPScene* scene);
 
     struct Track {
         int mFlags;
@@ -74,7 +74,7 @@ struct ResourcePoller {
 
     float previousTime;
     float elapsedTime;
-    cScene* scene;
+    cTPScene* scene;
     Track mTracks[3];
     Track* mActiveTrack; // The resource updater selects this track before reading it.
 };

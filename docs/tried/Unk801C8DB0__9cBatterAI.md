@@ -13,4 +13,4 @@ The branch form keeps the literal values and both call lines, the comparison and
 arithmetic. It allocates the saved receiver and integer-conversion constant to the
 opposite registers.
 
-Exact (100% objdiff) with the branch form with both draws through `cScene::RandomFloat`.
+Exact (100% objdiff) with the branch form with both draws through `cTPScene::RandomFloat`.

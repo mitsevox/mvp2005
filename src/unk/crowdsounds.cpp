@@ -519,7 +519,7 @@ void CrowdSounds::UpdateExcitement()
 }
 
 // Adds a scene whose stands show the crowd, and tells its place in the list.
-int CrowdSounds::AddScene(cScene* scene)
+int CrowdSounds::AddScene(cTPScene* scene)
 {
     int index = -1;
     for (int i = 0; i < 2; ++i) {

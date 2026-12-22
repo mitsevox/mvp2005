@@ -6,7 +6,7 @@
 #include "scriptevent.h"
 #include "scriptrequest.h"
 
-class cScene;
+class cTPScene;
 
 // What a replay shows. The script's listeners get it as the reason the script started.
 enum ReplayReason {
@@ -120,7 +120,7 @@ struct ScriptVariantWeights {
 // replays and keeps in mind what there is to show. In progress.
 class cScriptManager : public cLibNodeUser {
 public:
-    cScriptManager(cScene* scene);
+    cScriptManager(cTPScene* scene);
     virtual ~cScriptManager();
     virtual void OnEvent(int event, cGameEvent* payload, int value);
     virtual void Reset();
@@ -233,7 +233,7 @@ private:
     bool StartPinchRunnerSecond();
     bool StartPinchRunnerThird();
 
-    cScene* mScene;                  // 0x00C: associated game scene
+    cTPScene* mScene;                // 0x00C: associated game scene
     int mNewBatter;                  // 0x010: a new batter comes to the plate
     int mNewPitcher;                 // 0x014: a new pitcher comes to the mound
     int mManagerChangesPitcher;      // 0x018: the manager walks out for them
@@ -269,7 +269,7 @@ class cReplayCandidates {
     };
 
 public:
-    cReplayCandidates(cScene* scene) : mScene(scene) { Clear(); }
+    cReplayCandidates(cTPScene* scene) : mScene(scene) { Clear(); }
 
     // Empties the list.
     void Clear() { mCount = 0; }
@@ -279,7 +279,7 @@ public:
 private:
     int mCount;                         // 0x000
     Candidate mCandidates[10];          // 0x004
-    cScene* mScene;                     // 0x324
+    cTPScene* mScene;                   // 0x324
 };
 
 #endif

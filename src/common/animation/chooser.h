@@ -12,11 +12,11 @@
 #include "common/ai/player/player.h"
 #include <math.h>
 
-inline float cScene::RandomFloat(float top, const char* file, int line) {
+inline float cTPScene::RandomFloat(float top, const char* file, int line) {
     return mRandom->Random(1000000, file, line) * top * 0.000001f;
 }
 
-inline int cScene::Random(int range, const char* file, int line)
+inline int cTPScene::Random(int range, const char* file, int line)
 {
     return mRandom->Random(range, file, line);
 }
@@ -161,7 +161,7 @@ public:
     char mPad840[0x21];         // 0x840 through 0x860 unknown
     signed char mSlot;          // 0x861 the slot of the current animation
     char mPad862[0x1E];         // 0x862 through 0x87F unknown
-    cScene* mScene;             // 0x880
+    cTPScene* mScene;           // 0x880
     char mPad884[4];            // 0x884 word remains unresolved
     float mHeading;             // 0x888 heading in radians
 };

@@ -251,7 +251,7 @@ void cTimelineSamples::ActivateSecondaryBuffer()
 extern int gReplayActive;
 
 // A new owner binds the scene before it acquires sample storage.
-cTimelineSamples::cTimelineSamples(cScene* scene)
+cTimelineSamples::cTimelineSamples(cTPScene* scene)
     : mScene(scene)
 {
     mBuffers[0] = 0;

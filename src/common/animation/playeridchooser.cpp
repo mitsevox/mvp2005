@@ -144,7 +144,7 @@ int ICommonPlayerID::FindMatches(int count, int playerID) {
     return matches;
 }
 
-cAnimAsset* ICommonPlayerID::PickDefault(cScene* scene, int count) {
+cAnimAsset* ICommonPlayerID::PickDefault(cTPScene* scene, int count) {
     cPlayerIDList* ids = &mIDs;
     int defaults = ids->mNumDefaults;
     cAnimAsset* asset = 0;
@@ -160,7 +160,7 @@ cAnimAsset* ICommonPlayerID::PickDefault(cScene* scene, int count) {
     return asset;
 }
 
-cAnimAsset* ICommonPlayerID::PickMatch(cScene* scene, int count) {
+cAnimAsset* ICommonPlayerID::PickMatch(cTPScene* scene, int count) {
     cAnimAsset* asset = 0;
     int playerID;
     if (count == 1)
@@ -215,7 +215,7 @@ int cSignatureChooser::Choose(cChoice* choice, cChooseContext* context, int a, i
             asset = list->GetAt(0);
         } else {
             cPlayer* player = context->GetPlayer();
-            cScene* scene = player->mScene;
+            cTPScene* scene = player->mScene;
             int signature = 0;
             int fixed = 0;
             int fixedBatting = 0;

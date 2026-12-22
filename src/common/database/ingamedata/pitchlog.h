@@ -9,10 +9,10 @@
 
 class cPitchReleasedEvent;
 class cPlayer;
-class cScene;
+class cTPScene;
 
 // The scene of the game being played, or 0 when what is played is not a whole game.
-cScene* GetGameScene();
+cTPScene* GetGameScene();
 
 // What a pitch came to. The words after "PITCH_" are EA's (the text table at 0x805B4644).
 enum PitchResult {
@@ -237,7 +237,7 @@ private:
     int IsMirrored(int pitcherID, int side, int batterID) const;
     void FindObviousPitch();
     void UpdatePitchRepetition(int pitcherID, int batterID);
-    cScene* GetScene() const;
+    cTPScene* GetScene() const;
 };
 
 #endif

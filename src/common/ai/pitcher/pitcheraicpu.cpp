@@ -120,7 +120,7 @@ const char* gPitchRegionNames[11] = {
 
 // Picks a random point for the zone. The two zones for obvious balls are bands outside the plate,
 // further out for a better CPU; any other zone is a rectangle.
-void cPitcherAIUnkEntry::ChooseTarget(cScene* scene, COORD2* target, bool)
+void cPitcherAIUnkEntry::ChooseTarget(cTPScene* scene, COORD2* target, bool)
 {
     if (mZone == PITCHERZONE_OUTER_OBVIOUSBALL || mZone == PITCHERZONE_UIIW_OBVIOUSBALL) {
         float inner = 1.0f;
@@ -392,7 +392,7 @@ void cPitcherAIUnkList::SetBounds(COORD2 inner, COORD2 outer, cPitcherAIUnk440* 
 }
 
 // Initializes the list and associates this part with its owning pitcher and scene.
-cPitcherAIUnk440::cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cScene* scene)
+cPitcherAIUnk440::cPitcherAIUnk440(cPitcherAIState* state, cPitcherAI* ai, cTPScene* scene)
     : mList(scene)
 {
     mState = state;
@@ -567,7 +567,7 @@ bool cPitcherAIUnk440::ShouldPitchAround()
     bool pitchAround = false;
     cPlayer* batter = mScene->GetCurrentBatter();
     cPlayer* onDeck = mScene->GetUpcomingBatter(1, 1);
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     cBackend* game = scene->mBackend;
     if (onDeck && batter && game && onDeck->mInt460 != 0
         && game->mGame.mState->GetStrikes() < *lbl_8061B9C4 - 1
@@ -843,7 +843,7 @@ bool cPitcherAIUnk440::ShouldWalkBatter()
 // dangerous hitter up in a close game with first base open and an easier one on deck.
 bool cPitcherAIUnk440::IsWalkSituation()
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     cBackend* game = scene->mBackend;
     int lastInning = game->mSettings->mInningLimit - 1;
     int inningsLeft = lastInning - game->mGame.mState->GetInning();

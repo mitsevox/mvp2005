@@ -15,7 +15,7 @@ class cRunAttrib {
 public:
     float mDelay[4];         // 0x00 seconds each runner still waits, counted down by Update
     float mVariation[4][4];  // 0x10 four rolled values per runner
-    cScene* mScene;          // 0x50 the scene whose runners the values were rolled for
+    cTPScene* mScene;        // 0x50 the scene whose runners the values were rolled for
 
     cRunAttrib();
     ~cRunAttrib();
@@ -28,8 +28,8 @@ public:
     bool AnyDelayLeft();
     void RollDelays(float base);
     int RunnerIndex(cPlayer* runner);
-    void RollLate(cScene* scene);
-    void Roll(cScene* scene);
+    void RollLate(cTPScene* scene);
+    void Roll(cTPScene* scene);
     void Update();
     float GetDelay(cPlayer* runner);
 };

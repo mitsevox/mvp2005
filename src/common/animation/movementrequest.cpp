@@ -78,7 +78,7 @@ extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request)
 }
 
 // Follows the request's owning action to the scene containing its player.
-extern "C" cScene* GetMovementRequestScene(cMovementRequest* request)
+extern "C" cTPScene* GetMovementRequestScene(cMovementRequest* request)
 {
     return request->mAction->mOwner->mScene;
 }
@@ -223,7 +223,7 @@ extern "C" COORD3 GetMovementBasePoint(cMovementRequest*, int base)
 
 // Has the player's head follow the ball during a play. Before the ball is hit, all but
 // slots 1 and 14 look over home plate, and the head goes back to normal when the play is over.
-void cMovementRequest::WatchBall(cScene* scene, cPlayer* player, int options)
+void cMovementRequest::WatchBall(cTPScene* scene, cPlayer* player, int options)
 {
     if (scene->mMode == 1)
         return;
@@ -263,7 +263,7 @@ int cMovementRequest::IsTeammateNear(cPlayer* player, const COORD3& point)
     if (GetMovementRequestScene(this)->mMode == 9)
         return 0;
     int ownSlot = player->mSlot;
-    cScene* scene = player->mScene;
+    cTPScene* scene = player->mScene;
     for (int slot = 2; slot <= 8; slot++) {
         if (slot != ownSlot) {
             COORD3 position = scene->GetPlayer(slot)->GetPosition();

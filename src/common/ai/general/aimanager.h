@@ -162,7 +162,7 @@ private:
 };
 
 class cGameEvent;
-class cScene;
+class cTPScene;
 
 // The AI manager's injury state. Its caller supplies the receiver at manager offset 0x228.
 // In progress: the full purpose of the saved indices and the first count array is unresolved.
@@ -170,8 +170,8 @@ class cAIInjuryState {
 public:
     cAIInjuryState();
     void Init();
-    void Shutdown(cScene*);
-    void OnPlayCleared(cScene*);
+    void Shutdown(cTPScene*);
+    void OnPlayCleared(cTPScene*);
     int IsEventEnabled(int, int);
     void RecordInjury(int event);
     void ResetForPitch();
@@ -193,7 +193,7 @@ class cBackend;
 // outside the gameplay objects, and its name is unknown.
 class cUnk80649D70 {
 public:
-    cUnk80649D70(cScene* scene);
+    cUnk80649D70(cTPScene* scene);
     virtual ~cUnk80649D70();
 
     void OnEvent(int event, cGameEvent* payload, int value);
@@ -201,7 +201,7 @@ public:
     void Start();
 
     int mCue;       // 0x0 the audio system's number for it, or -1
-    cScene* mScene; // 0x4
+    cTPScene* mScene; // 0x4
     int mStarted;   // 0x8
 };
 
@@ -209,7 +209,7 @@ public:
 // take a fresh sample of it.
 class cAIEmotionState {
 public:
-    cAIEmotionState(cScene* scene);
+    cAIEmotionState(cTPScene* scene);
     virtual ~cAIEmotionState();
 
     void OnEvent(int event, cGameEvent* payload, int value);
@@ -242,7 +242,7 @@ private:
 
     static EventHandler sEventHandlers[10];
 
-    cScene* mScene;                // 0x000
+    cTPScene* mScene;              // 0x000
     cAIManager* mManager;          // 0x004
     cBackend* mBackend;          // 0x008
     cEmotionMixer* mMixer;         // 0x00C
@@ -274,10 +274,10 @@ private:
 // In progress: only the fields read or reset by the recovered methods are declared.
 class cLineupSnapshot {
 public:
-    cLineupSnapshot(cScene* scene);
+    cLineupSnapshot(cTPScene* scene);
     ~cLineupSnapshot();
 
-    void Init(cScene* scene);
+    void Init(cTPScene* scene);
     void Clear();
     int CountRuns(int side);
     // Puts the scene back to what was saved. Returns whether a player could not be found.
@@ -298,14 +298,14 @@ public:
     unsigned char mInning;              // 0x3B
     unsigned char mHalfInning;          // 0x3C chooses the batting side
     unsigned int mRandomState[6];       // 0x40 the scene's random number generator
-    cScene* mScene;                     // 0x58 scene to restore
+    cTPScene* mScene;                   // 0x58 scene to restore
 };
 
 // The steps of cLineupSnapshot::Restore.
 int GetLineupPlayerID(cPlayer* player);
-cPlayer* RestoreLineupPlayer(cScene* scene, int base, int slot, int playerID);
-cPlayer* RestoreBaseRunner(cScene* scene, int base, int slot, int playerID);
-cPlayer* RestoreBatter(cScene* scene, int playerID);
-int RestoreSituation(cScene* scene, cLineupSnapshot* snapshot);
+cPlayer* RestoreLineupPlayer(cTPScene* scene, int base, int slot, int playerID);
+cPlayer* RestoreBaseRunner(cTPScene* scene, int base, int slot, int playerID);
+cPlayer* RestoreBatter(cTPScene* scene, int playerID);
+int RestoreSituation(cTPScene* scene, cLineupSnapshot* snapshot);
 
 #endif

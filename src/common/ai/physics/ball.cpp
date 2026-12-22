@@ -447,7 +447,7 @@ int cBallActor::GetSurfaceGroup(int kind)
 // Consults the scene before updating a secondary ball in normal play.
 bool cBallActor::ShouldUpdateBall()
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (scene->mMode == 0 && scene->mBall != this && !scene->Unk801A2400())
         return false;
     return true;

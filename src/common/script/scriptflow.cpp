@@ -155,7 +155,7 @@ void cPlayManagerArgumentScript::Begin(cScriptCommandContext* context, int, floa
     if (!lbl_80621518) {
         const float medium = 0.33f;
         const float hot = 0.66f;
-        cScene* scene = context->mScene;
+        cTPScene* scene = context->mScene;
         cScriptManager* scripts = scene->mScriptManager;
         cAIManager* manager = scene->mUnk700;
         int side = manager->mArguingSide;
@@ -515,7 +515,7 @@ bool cWait::HasRecentEvent(const TimelineEvent* events, int count, float now)
 int cWait::Update(cScriptCommandContext* context, int, float, float, float time)
 {
     cPresentationView* view = context->mPresentationView;
-    cScene* scene = context->mScene;
+    cTPScene* scene = context->mScene;
     float now = view->GetTime();
     const cTimelineSamples& samples = scene->mSamples;
     TimelineEvent* events;

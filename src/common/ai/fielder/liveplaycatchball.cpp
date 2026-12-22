@@ -196,7 +196,7 @@ bool FielderTask::IsSkippedInBallTaskSearch()
 }
 
 // Starts with no play in progress.
-cLivePlayData::cLivePlayData(cScene* scene) : cDefensiveLineup(scene)
+cLivePlayData::cLivePlayData(cTPScene* scene) : cDefensiveLineup(scene)
 {
     Reset();
 }

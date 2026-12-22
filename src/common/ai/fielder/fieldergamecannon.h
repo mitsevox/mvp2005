@@ -8,7 +8,7 @@
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
 
-class cScene;
+class cTPScene;
 
 // One target the fielder throws at. It leaves the field for a second when it is hit.
 struct cThrowTarget {
@@ -27,7 +27,7 @@ class cThrowTargets : public cAnimClient {
 public:
     enum { kNumTargets = 5 };
 
-    cThrowTargets(cScene* scene);
+    cThrowTargets(cTPScene* scene);
     virtual ~cThrowTargets();
 
     // Knocks a target down when the ball goes through it, and puts it back a second later.
@@ -44,7 +44,7 @@ public:
 private:
     void Reset();
 
-    cScene* mScene;              // 0x024 the scene that owns the targets
+    cTPScene* mScene;            // 0x024 the scene that owns the targets
     cThrowTarget mTargets[kNumTargets]; // 0x028
     int mLastHit;                // 0x1A4 the target that is down, or -1
 };
@@ -54,7 +54,7 @@ class cFielderGameCannon : public cAnimClient {
 public:
     enum { kIdle, kTurning, kAimed };
 
-    cFielderGameCannon(cScene* scene);
+    cFielderGameCannon(cTPScene* scene);
     virtual ~cFielderGameCannon();
 
     // Turns the barrel while the cannon is taking aim.
@@ -75,7 +75,7 @@ private:
     int TurnBarrel();
     void Fire();
 
-    cScene* mScene;              // 0x24 the scene that owns the cannon
+    cTPScene* mScene;            // 0x24 the scene that owns the cannon
     COORD3 mPosition;            // 0x28 where it stands
     float mHeight;               // 0x34 height of the barrel's near end, in inches
     float mLength;               // 0x38 length of the barrel, in inches

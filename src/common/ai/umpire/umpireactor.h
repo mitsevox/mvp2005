@@ -29,7 +29,7 @@ public:
 // and primary table at 0x8065F0E8 identify the object. Its virtual overrides remain unresolved.
 class cUmpire : public cPlayer {
 public:
-    cUmpire(cScene* scene, int umpireIndex);
+    cUmpire(cTPScene* scene, int umpireIndex);
     unsigned char GetUmpireIndex();
     void StartPitchSignal();
     void StartLiveBallSignal();

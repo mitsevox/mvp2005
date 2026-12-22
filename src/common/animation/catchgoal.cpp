@@ -26,7 +26,7 @@ void fn_80280418(cCatchGoal* goal, cPlayer* player, cChooseTarget* start);
 int fn_802834E8(cCatchGoal* goal, cPlayer* player, cChooseTarget* target);
 void fn_80281A7C(cCatchGoal* goal, cPlayer* player, cChooseTarget* target);
 cPlayer* GetMovementRequestOwner(cMovementRequest* request);
-cScene* GetMovementRequestScene(cMovementRequest* request);
+cTPScene* GetMovementRequestScene(cMovementRequest* request);
 }
 
 // The kept glove positions of one group of catch animations.
@@ -288,7 +288,7 @@ cCatchGoal* cCatchGoal::SetFlag23(int enabled)
 // meets the ball. Returns 1 while it goes on, 2 when the fielder misses, and 0 at the end.
 int cCatchGoal::Update(cPlayer* player)
 {
-    cScene* scene = player->mScene;
+    cTPScene* scene = player->mScene;
     cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
     unsigned int kind = node->mKindId;
     float now = scene->GetFrameTime();
@@ -1037,7 +1037,7 @@ void cCatchGoal::SetHoldRunner(cPlayer* player)
 {
     player->mRecord734.SetInUse(kValue45, 0);
     if (mHasBasePlay && mBasePlay.mUnk2C == 2 && mUnkA0 == 0) {
-        cScene* scene = player->mScene;
+        cTPScene* scene = player->mScene;
         int force = 0;
         if (scene->mUnk700->mRunnerAI->GetLeadingRunnerBySlot()->mSlot == 9)
             force = 1;
@@ -1054,7 +1054,7 @@ void cCatchGoal::SetHoldRunner(cPlayer* player)
 
 // Picks 5 feet to one side, 5 to the other, or none, a third of the time each.
 #line 2772 "C:/mvp2004/source/common/animation/goals/catchgoal.cpp"
-float cCatchGoal::RollDrift(cScene* scene)
+float cCatchGoal::RollDrift(cTPScene* scene)
 {
     float drift = 0.0f;
     float roll = scene->RandomFloat(1.0f, __FILE__, __LINE__);
@@ -1149,7 +1149,7 @@ void cCatchGoal::ChooseHighCatch(cPlayer* player)
         if (GetCatchPoint().y > 48.0f) {
             if (angle > steep && mTimeLeft > wait) {
                 mFlag22 = 1;
-                cScene* scene = player->mScene;
+                cTPScene* scene = player->mScene;
                 mDriftX = RollDrift(scene);
                 if (Abs(mDriftX) > 0.0f)
                     mDriftZ = 0.0f;

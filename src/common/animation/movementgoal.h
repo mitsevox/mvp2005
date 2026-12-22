@@ -10,7 +10,7 @@ class cGoalMovement;
 class cChooseTarget;
 class cSceneObject;
 class cBallActor;
-class cScene;
+class cTPScene;
 class cAnimationTimeCache;
 
 // The common movement request fields set by the action initializer. In progress.
@@ -28,7 +28,7 @@ public:
     void GetStart(cPlayer* player, cChooseTarget* target, COORD3* position, float* heading,
                   float* speed, int* animationCode, unsigned int* kind,
                   unsigned int* previousKind);
-    void WatchBall(cScene* scene, cPlayer* player, int options);
+    void WatchBall(cTPScene* scene, cPlayer* player, int options);
     int IsTeammateNear(cPlayer* player, const COORD3& point);
     bool IsRunner(const cPlayer* player);
     bool IsRunnerSlot(int slot);

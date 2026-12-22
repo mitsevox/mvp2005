@@ -569,7 +569,7 @@ cTunables* cScriptViewport::Create()
 void cScriptViewport::Begin(cScriptCommandContext* context, int, float, float, float)
 {
     int visible = mVisible;
-    cScene* scene = context->mScene;
+    cTPScene* scene = context->mScene;
     if (visible) {
         scene->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
         fn_8031E1A0(scene->GetLayer(cSceneBase::kMainLayer), mViewport);
@@ -796,7 +796,7 @@ unsigned int cScriptReplay::GetTypeId()
 // the view goes back to the live game.
 void cScriptReplay::Begin(cScriptCommandContext* context, int, float, float, float)
 {
-    cScene* scene = context->mScene;
+    cTPScene* scene = context->mScene;
     cPresentationView* view = context->mPresentationView;
     const cTimelineSamples& samples = scene->mSamples;
     if (mSeek) {

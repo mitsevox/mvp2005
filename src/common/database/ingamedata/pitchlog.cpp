@@ -14,11 +14,11 @@
 int fn_8033E958(const char* format, ...);
 
 // The scene of the game being played, or 0 when what is played is not a whole game.
-cScene* GetGameScene()
+cTPScene* GetGameScene()
 {
     if (!gGameLoop)
         return 0;
-    cScene* scene = gFirstGameLoop->mScenes[0];
+    cTPScene* scene = gFirstGameLoop->mScenes[0];
     if (scene)
         return scene->mMode ? 0 : scene;
     return 0;
@@ -297,7 +297,7 @@ void cPitchLog::GetInningCounts(int* walks, int* hits, int* hitBatters)
     *hitBatters = 0;
     *hits = 0;
     *walks = 0;
-    cScene* scene = GetGameScene();
+    cTPScene* scene = GetGameScene();
     if (!scene)
         return;
     int side = scene->mBackend->mGame.mState->GetBattingSide();
@@ -403,7 +403,7 @@ int cPitchLog::IsMirrored(int pitcherID, int side, int batterID) const
 void cPitchLog::FindObviousPitch()
 {
     mObviousPitch = 0;
-    cScene* scene = GetGameScene();
+    cTPScene* scene = GetGameScene();
     if (!scene)
         return;
     int count = GetCount();
@@ -450,7 +450,7 @@ void cPitchLog::FindObviousPitch()
 // batter count twice as much as the others, and the ones to the same place more again.
 void cPitchLog::UpdatePitchRepetition(int pitcherID, int batterID)
 {
-    cScene* scene = GetGameScene();
+    cTPScene* scene = GetGameScene();
     if (!scene)
         return;
     unsigned int count = GetCount();
@@ -568,7 +568,7 @@ COORD2 cPitchLog::GetLocation(int index) const
 // A batter comes to the plate.
 void cPitchLog::OnNewBatter(int batterID)
 {
-    cScene* scene = GetGameScene();
+    cTPScene* scene = GetGameScene();
     if (scene) {
         mAtBats.StartAtBat(scene->mBackend->mGame.mState->GetBattingSide(), batterID, GetCount());
     }
@@ -722,7 +722,7 @@ void cPitchHistory::AddPlayResult(int side, int pitch, int result, COORD2 locati
 }
 
 // The scene of the game being played, or 0.
-cScene* cPitchLog::GetScene() const
+cTPScene* cPitchLog::GetScene() const
 {
     return GetGameScene();
 }

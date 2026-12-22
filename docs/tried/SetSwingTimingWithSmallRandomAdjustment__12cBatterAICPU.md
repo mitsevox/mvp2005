@@ -14,4 +14,4 @@ batteraicpu.cpp path and line 2084.
 The close form still assigns the two constants and the scene pointer to
 different volatile registers in the draw setup.
 
-Exact (100% objdiff) with the draw through `cScene::RandomFloat` inside `Interpolate`.
+Exact (100% objdiff) with the draw through `cTPScene::RandomFloat` inside `Interpolate`.

@@ -14,7 +14,7 @@
 cBullpenAI::~cBullpenAI() {}
 
 // Connects each of the five pitching pairs to the scene and resets their assignments.
-cBullpenAI::cBullpenAI(cAIManager* manager, cScene* scene) {
+cBullpenAI::cBullpenAI(cAIManager* manager, cTPScene* scene) {
     mManager = manager;
     mScene = scene;
     for (int i = 0; i < 5; ++i)

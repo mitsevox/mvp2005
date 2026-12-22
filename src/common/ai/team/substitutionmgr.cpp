@@ -30,7 +30,7 @@ void fn_801B445C(cSubstitutionMgr* manager, int side);
 }
 
 // Connects a team AI role to its managing AI and the scene it acts on.
-cTeamAI::cTeamAI(cAIManager* manager, cScene* scene) {
+cTeamAI::cTeamAI(cAIManager* manager, cTPScene* scene) {
     mManager = manager;
     mScene = scene;
 }
@@ -42,7 +42,7 @@ cTeamAI::~cTeamAI() {
 }
 
 // Starts a substitution role with empty lineup changes.
-cSubstitutionMgr::cSubstitutionMgr(cAIManager* manager, cScene* scene)
+cSubstitutionMgr::cSubstitutionMgr(cAIManager* manager, cTPScene* scene)
     : cTeamAI(manager, scene) {
     Init();
 }
@@ -77,7 +77,7 @@ void cSubstitutionMgr::ClearLineupChanges() {
 
 // Looks up the pending player by fixed club or the current batting or fielding club.
 cPlayer* cSubstitutionMgr::GetPendingLineupPlayer(int side, int slot) {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     int resolvedSide = side;
     if (side > 2) {
         int battingSide = 0;
@@ -93,7 +93,7 @@ cPlayer* cSubstitutionMgr::GetPendingLineupPlayer(int side, int slot) {
 // Saves a pending lineup player and starts the requested pitcher change first.
 void cSubstitutionMgr::SetPendingLineupPlayer(int side, int slot, cPlayer* player,
                                                bool requestPitcherChange) {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (side > 2) {
         int battingSide = 0;
         if (scene->mBackend->mGame.mState->mState.mBattingSide)
@@ -213,7 +213,7 @@ int cSubstitutionMgr::ApplySubstitution(cPlayer* outgoing, cPlayer* incoming) {
 }
 
 // Starts watching for changes to either club's batting order.
-cOffSubstitutionMgr::cOffSubstitutionMgr(cAIManager* manager, cScene* scene)
+cOffSubstitutionMgr::cOffSubstitutionMgr(cAIManager* manager, cTPScene* scene)
     : cSubstitutionMgr(manager, scene) {
     Init();
 }

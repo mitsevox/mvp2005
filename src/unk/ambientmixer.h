@@ -7,7 +7,7 @@
 #include "unk/soundbank.h"
 
 class cPlayer;
-class cScene;
+class cTPScene;
 
 // What the ambient mixer does a while after something has happened.
 enum
@@ -97,7 +97,7 @@ public:
 
     void StartPlay();
     void SetTeam(int side, int unk);
-    void Start(cScene* scene);
+    void Start(cTPScene* scene);
     void Stop();
     void SetBatter(cPlayer* batter);
     void SetPitcher(cPlayer* pitcher);
@@ -255,7 +255,7 @@ private:
     int mPitcherHeckleTicks;    // 0x100
     int mVendorTicks;           // 0x104
     int mRallyTicks;            // 0x108
-    cScene* mScene;             // 0x10C
+    cTPScene* mScene;           // 0x10C
     int mActive;                // 0x110
     int mLead;                  // 0x114 the runs that the home team is ahead
     float mIntensity;           // 0x118 the part of the game that has been played

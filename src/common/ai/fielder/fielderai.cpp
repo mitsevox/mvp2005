@@ -23,7 +23,7 @@ extern "C" float fn_8020E82C(cLivePlayAI* ai, cBallActor* ball, cPlayer* fielder
 extern "C" void fn_80222084(cLivePlayAI* fielder, COORD3* position, float* time, int option);
 
 // Makes the fielders' AI for a scene.
-cFielderAI::cFielderAI(cAIManager*, cScene* scene) : mPrivate(0)
+cFielderAI::cFielderAI(cAIManager*, cTPScene* scene) : mPrivate(0)
 {
     mPrivate = new ((cMemHeap*)0) cFielderAIPrivate(scene, this);
     Reset();
@@ -509,7 +509,7 @@ void cFielderAI::ClearPlayerFieldingRecords()
 }
 
 // Returns the scene used by the live-play AI.
-cScene* cFielderAI::GetScene()
+cTPScene* cFielderAI::GetScene()
 {
     return mPrivate->mScene;
 }

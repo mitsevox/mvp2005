@@ -44,7 +44,7 @@ static inline int NextPosition(int position)
 }
 
 // Starts at the first position of the set that the scene fills.
-cPositionIterator::cPositionIterator(cScene* scene, ePositionSet set)
+cPositionIterator::cPositionIterator(cTPScene* scene, ePositionSet set)
 {
     mScene = scene;
     mPosition = 0;

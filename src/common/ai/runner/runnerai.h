@@ -12,7 +12,7 @@ class cPickoffThrowEvent;
 class cPlayer;
 class cPlayerAction;
 class cRunnerAIPrivate;
-class cScene;
+class cTPScene;
 
 class cRunnerAI : public cAIBase {
 public:
@@ -25,11 +25,11 @@ public:
     int mUnk1C;                  // 0x1C cleared before and after reset
     int mUnk20;                  // 0x20 set to -1 on reset
 
-    cRunnerAI(cAIManager* manager, cScene* scene);
+    cRunnerAI(cAIManager* manager, cTPScene* scene);
     virtual void EnterGame();
     virtual ~cRunnerAI();
 
-    cScene* GetScene();
+    cTPScene* GetScene();
     void UpdateRunners();
     void SetRunFlag(int flag);
     void ClearAssignments();

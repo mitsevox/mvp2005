@@ -242,7 +242,7 @@ void cStadiumScoreboard::SelectGameVariant(int setting)
 void cStadiumScoreboard::RefreshInningDisplay()
 {
     fn_80185E38(this);
-    cScene* scene = (cScene*)mOwner;
+    cTPScene* scene = (cTPScene*)mOwner;
     SelectGameVariant(scene->mBackend->mGame.mState->mState.mInning);
 }
 

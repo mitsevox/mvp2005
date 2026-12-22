@@ -37,7 +37,7 @@ cRunnerAI::~cRunnerAI() {
 }
 
 // Builds the manager's runner AI with its own private state for this scene.
-cRunnerAI::cRunnerAI(cAIManager* manager, cScene* scene) {
+cRunnerAI::cRunnerAI(cAIManager* manager, cTPScene* scene) {
     mPrivate = new ((cMemHeap*)0) cRunnerAIPrivate(this, manager, scene);
     mManager = manager;
     Reset();
@@ -56,7 +56,7 @@ void cRunnerAI::Reset() {
 }
 
 // The scene that owns this baserunning AI.
-cScene* cRunnerAI::GetScene() {
+cTPScene* cRunnerAI::GetScene() {
     return mPrivate->mScene;
 }
 

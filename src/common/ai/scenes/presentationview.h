@@ -8,7 +8,7 @@
 
 class cCameraView;
 class cPresentationCamera;
-class cScene;
+class cTPScene;
 class cScriptPlayback;
 
 extern "C" void fn_803296AC();
@@ -33,7 +33,7 @@ class cPresentationView : public cPresentationViewBase {
 public:
     // viewport names the part of the screen the layer draws to. Without a scene the layer is flat,
     // as the menus are.
-    cPresentationView(cScene* scene, const char* viewport, int kind, EAGL::ViewPort* viewPort);
+    cPresentationView(cTPScene* scene, const char* viewport, int kind, EAGL::ViewPort* viewPort);
     virtual void SetScreenSize(float width, float height);
     virtual void BeginView();
     virtual void EndView();
@@ -41,9 +41,9 @@ public:
 
     // Give the layer something to run scripts with, and a camera: one the scripts move, or one that
     // stays on a base.
-    void CreatePlayback(cScene* scene);
-    void CreateCamera(cScene* scene);
-    void CreateBaseCamera(cScene* scene);
+    void CreatePlayback(cTPScene* scene);
+    void CreateCamera(cTPScene* scene);
+    void CreateBaseCamera(cTPScene* scene);
 
     // Returns the clock to zero and stops the layer's scripts.
     void Reset();
@@ -85,7 +85,7 @@ public:
     cCameraView* mCameraView;      // 0x0C where the layer is seen from
     cPresentationViewUnk10* mUnk10; // 0x10
     char mPad14[8];                // 0x14 layout unknown
-    cScene* mScene;                // 0x1C the scene the layer shows
+    cTPScene* mScene;              // 0x1C the scene the layer shows
     char mPad20[0x18];             // 0x20 layout unknown
     int mUnk38;                    // 0x38 unknown use: set, no reflections are drawn for the layer
     cPresentationCamera* mCamera;  // 0x3C camera for this layer

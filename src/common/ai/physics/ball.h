@@ -61,7 +61,7 @@ public:
 
 class cBallFlight;
 class cPlayer;
-class cScene;
+class cTPScene;
 
 // Where the ball is and how it is turned. In progress: what mUnk1C counts is not known.
 class cBallPose {
@@ -256,7 +256,7 @@ class cBallActor : public cAnimActor, public cLibNodeUser {
 public:
     // The scene is retained at +0x44C. A nonzero mode also allocates 120 0x20-byte objects
     // at +0xBFC and is passed on as the flight model's mode.
-    cBallActor(cScene* scene, int mode);
+    cBallActor(cTPScene* scene, int mode);
     virtual ~cBallActor();
     virtual void ClientSlot5();
     virtual int SavePose(unsigned int** stream);
@@ -369,7 +369,7 @@ public:
     float mUnk43C;          // 0x43C the same for the height of the pitch
     char mPad440[8];        // 0x440 layout unknown
     cBallFlight* mFlight;   // 0x448 the actor's flight model
-    cScene* mScene;         // 0x44C the containing scene
+    cTPScene* mScene;       // 0x44C the containing scene
     char mPad450[0x54];     // 0x450 layout unknown
     union {
         unsigned int mFlags; // 0x4A4 packed state flags

@@ -20,7 +20,7 @@ unsigned int GetInfieldJobIndex(unsigned int position) {
 }
 
 // Initializes the defensive choices before the teams take the field.
-cDefStrategyMgr::cDefStrategyMgr(cAIManager* manager, cScene* scene)
+cDefStrategyMgr::cDefStrategyMgr(cAIManager* manager, cTPScene* scene)
     : cTeamAI(manager, scene) {
     Init();
 }

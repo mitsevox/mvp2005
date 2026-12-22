@@ -1,4 +1,4 @@
-// scene.h: cScene, the scene the AI objects read the game's situation from. The class
+// scene.h: cTPScene, the scene the AI objects read the game's situation from. The class
 // name is ours, read from EA's file name scenes/scene.cpp (its asserts' __FILE__), which holds the
 // functions called on it; this header's own path is not in the binary.
 // In progress: the layout is unknown; only the members matched code reads are declared. Owner: the
@@ -33,7 +33,7 @@ public:
 
 class cBackend;
 class cRandomGenerator;
-class cScene;
+class cTPScene;
 class cAIManager;
 class cBatActor;
 class cBenchAI;
@@ -142,7 +142,7 @@ struct cSceneBallSlot {
 
 // Event state constructed within the AI manager. In progress: the other fields are unmodeled.
 struct cAIManagerUnk8 {
-    cAIManagerUnk8(cScene* scene, cAIManager* manager);
+    cAIManagerUnk8(cTPScene* scene, cAIManager* manager);
     virtual ~cAIManagerUnk8();
 
     void Reset();
@@ -155,7 +155,7 @@ struct cAIManagerUnk8 {
     void SnapshotStrikeCount();
     void ClearEventCode();
 
-    cScene* mScene;             // 0x00 scene supplying the current count
+    cTPScene* mScene;           // 0x00 scene supplying the current count
     cAIManager* mManager;       // 0x04 the manager that owns it
     int mStrikesBeforePitch;   // 0x08 strike count captured as the pitch countdown starts
     int mUnkC;                 // 0x0C set by the pitcher notifications
@@ -166,7 +166,7 @@ struct cAIManagerUnk8 {
 // The scene's AI manager, built at 0x8017A430. In progress: only the fields used here are modeled.
 class cAIManager : public cAIBase {
 public:
-    cAIManager(cScene* scene);
+    cAIManager(cTPScene* scene);
     virtual ~cAIManager();
 
     int GetEventCode();
@@ -282,7 +282,7 @@ private:
     void SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned int runs);
 
 public:
-    cScene* mScene;             // 0x004 the scene that owns this manager
+    cTPScene* mScene;           // 0x004 the scene that owns this manager
     cAIManagerUnk8 mUnk8;        // 0x008 event state
     cAIEmotionState mEmotions;   // 0x024 how tense the game is
     cAIInjuryState mInjuryState; // 0x228 tracks eligibility and counts by injury event
@@ -324,13 +324,13 @@ public:
 // only what pitcher code reads is declared.
 class cPitchMeter : public cAnimClient {
 public:
-    cPitchMeter(cScene* scene);
+    cPitchMeter(cTPScene* scene);
     virtual ~cPitchMeter();
 
     char mPad24[8];              // 0x024 layout unknown
     int mUnk2C;                  // 0x02C set when a play starts
     char mPad30[0x34];           // 0x030 layout unknown
-    cScene* mScene;              // 0x064 the scene that holds it
+    cTPScene* mScene;            // 0x064 the scene that holds it
     char mPad68[0x38];           // 0x068
     int mUnkA0;                  // 0x0A0
     int mUnkA4;                  // 0x0A4
@@ -373,10 +373,10 @@ inline ePlayerSlot& operator++(ePlayerSlot& slot)
 }
 
 // In progress: only the members that reconstructed code reads are declared.
-class cScene : public cSceneBase, public cSceneStateRegistry {
+class cTPScene : public cSceneBase, public cSceneStateRegistry {
 public:
-    cScene(cBackend* setup, int mode, int replayBufferSize, int unk748);
-    virtual ~cScene();
+    cTPScene(cBackend* setup, int mode, int replayBufferSize, int unk748);
+    virtual ~cTPScene();
 
     virtual void ClientSlot5();
     virtual void ClientSlot6();

@@ -9,4 +9,4 @@ The second draw and the rest of the timing calculation align in the focused comp
 remaining differences are in the two initial flag stores and the schedule of the first draw's
 input loads. The direct form is retained for comparison.
 
-Exact (100% objdiff) with two separate word stores and the draws through `cScene::RandomFloat` inside `Interpolate`.
+Exact (100% objdiff) with two separate word stores and the draws through `cTPScene::RandomFloat` inside `Interpolate`.

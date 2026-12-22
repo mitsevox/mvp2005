@@ -4,7 +4,7 @@
 
 #include "common/ai/player/player.h"
 
-class cScene;
+class cTPScene;
 
 // One sampled pose of the bat. In progress: only the validity word is modeled.
 struct cBatPoseSample {
@@ -29,7 +29,7 @@ public:
 // establish the fields shown here.
 class cBatActor : public cAnimActor, public cLibNodeUser {
 public:
-    cBatActor(cScene* scene);
+    cBatActor(cTPScene* scene);
     virtual ~cBatActor();
     void Init();
     void Reset();

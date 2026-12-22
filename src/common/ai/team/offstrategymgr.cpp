@@ -11,7 +11,7 @@ extern unsigned int gStealTuneName;
 extern unsigned int gHitNRunName;
 
 // Load the two tuning records for CPU offensive decisions and seed the opening state.
-cOffStrategyMgr::cOffStrategyMgr(cAIManager* manager, cScene* scene) : cTeamAI(manager, scene)
+cOffStrategyMgr::cOffStrategyMgr(cAIManager* manager, cTPScene* scene) : cTeamAI(manager, scene)
 {
     mHitNRunTunables = cHitNRunTunables::Get();
     mStealTunables = cStealTunables::Get();

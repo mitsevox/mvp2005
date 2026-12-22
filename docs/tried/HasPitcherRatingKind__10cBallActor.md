@@ -3,7 +3,7 @@
 The checks compare rating 0 of scene player 0 with the four codes observed
 at 0x801888E4–0x80188900. Their original meanings are unresolved.
 
-- Existing `cScene::GetPlayer` and `cPlayerRatings::Get` followed by the
+- Existing `cTPScene::GetPlayer` and `cPlayerRatings::Get` followed by the
   four equality tests compile to 23 instructions against 24, 72.3% alike in
   `trial.py` and 73.542% in objdiff.
 

@@ -10,7 +10,7 @@
 // and constructor at 0x801A9610 identify the team AI base.
 class cDefStrategyMgr : public cTeamAI {
 public:
-    cDefStrategyMgr(cAIManager* manager, cScene* scene);
+    cDefStrategyMgr(cAIManager* manager, cTPScene* scene);
     virtual ~cDefStrategyMgr();
 
     void Init();

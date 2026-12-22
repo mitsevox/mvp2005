@@ -19,7 +19,7 @@ cPlayer* fn_801B2944(cSubstitutionMgr* manager, cPlayer* player, int position,
 }
 
 // Sets up the defensive substitution state and the two teams' saved pitcher pairs.
-cDefSubstitutionMgr::cDefSubstitutionMgr(cAIManager* manager, cScene* scene)
+cDefSubstitutionMgr::cDefSubstitutionMgr(cAIManager* manager, cTPScene* scene)
     : cSubstitutionMgr(manager, scene) {
     Init();
 }

@@ -521,7 +521,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeDuel: {
         fn_8033E958("Batter/Pitcher duel!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 4, lbl_805EBA3C, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 4, lbl_805EBA3C, 0);
         gGameLoop->Add(scene);
         scene->mUnk558 = 1;
         break;
@@ -529,7 +529,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeBattingPractice: {
         fn_8033E958("Batting practice!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 5, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 5, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cBattingScreens(&scene, 1);
@@ -539,7 +539,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         lbl_8061B990 = setup->mSettings->mUnk50;
         fn_8033E958("TPGAMETYPE_PITCHINGMINIGAME!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 8, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 8, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cPitchingMinigameScreens(&scene, 1);
@@ -548,7 +548,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeBattingMinigame: {
         fn_8033E958("Batting MiniGame2!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 7, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 7, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cBattingScreens(&scene, 1);
@@ -557,7 +557,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeFieldingMinigame: {
         fn_8033E958("TPGAMETYPE_FIELDINGMINIGAME1!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 9, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 9, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         break;
@@ -565,7 +565,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypePitchingPractice: {
         fn_8033E958("Pitching practice!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 10, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 10, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         break;
@@ -573,7 +573,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeScoutingReport: {
         fn_8033E958("Scouting Report!\n");
         setup->SetRandomSeed(GetRandomSeed());
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 11, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 11, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         break;
@@ -601,10 +601,10 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         unsigned int seed = GetRandomSeed();
         setup->SetRandomSeed(seed);
         secondSetup->SetRandomSeed(~seed);
-        cScene* scenes[2];
-        scenes[0] = new ((cMemHeap*)0) cScene(setup, 2, lbl_805EBA3C, 0);
+        cTPScene* scenes[2];
+        scenes[0] = new ((cMemHeap*)0) cTPScene(setup, 2, lbl_805EBA3C, 0);
         gGameLoop->Add(scenes[0]);
-        scenes[1] = new ((cMemHeap*)0) cScene(secondSetup, 2, lbl_805EBA3C, 1);
+        scenes[1] = new ((cMemHeap*)0) cTPScene(secondSetup, 2, lbl_805EBA3C, 1);
         gGameLoop->Add(scenes[1]);
         new ((cMemHeap*)0) cHomeRunShowdownScreens(scenes, 2);
         break;
@@ -612,7 +612,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     case kSceneTypeBaseball: {
         fn_8033E958("Baseball mode!\n");
         int replayBufferSize = lbl_805EBA38;
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 0, replayBufferSize, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 0, replayBufferSize, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cGameScreens(&scene, 1);
@@ -620,7 +620,7 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
     }
     case kSceneTypePreviewStadium: {
         fn_8033E958("Preview Stadium mode!\n");
-        cScene* scene = new ((cMemHeap*)0) cScene(setup, 12, lbl_805EBA38, 0);
+        cTPScene* scene = new ((cMemHeap*)0) cTPScene(setup, 12, lbl_805EBA38, 0);
         scene->mUnk558 = 1;
         gGameLoop->Add(scene);
         new ((cMemHeap*)0) cGameScreens(&scene, 1);

@@ -90,14 +90,14 @@ public:
     int mEventCapacity;
 };
 
-class cScene;
+class cTPScene;
 class cPlayer;
 
 // Owns the primary and short-window sample stores. In progress.
 class cTimelineSamples
 {
 public:
-    cTimelineSamples(cScene* scene);
+    cTimelineSamples(cTPScene* scene);
     virtual ~cTimelineSamples();
     void AllocateBuffers(int byteCapacity);
     void Reset();
@@ -121,7 +121,7 @@ private:
     cTimelineSampleBuffer* mBuffers[2];
     unsigned char mPad08[0x4B0]; // Unrecovered state before the active buffer index.
     int mActiveBufferIndex;
-    cScene* mScene;
+    cTPScene* mScene;
     cPlayer* mPlayerBySlot[13];
 };
 

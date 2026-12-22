@@ -28,7 +28,7 @@ cTunables* cAssignOnDeckBatter::Create()
 // Sends the next batter in the line-up to the on-deck circle.
 void cAssignOnDeckBatter::Begin(cScriptCommandContext* context, int, float, float, float)
 {
-    cScene* scene = context->mScene;
+    cTPScene* scene = context->mScene;
     cInGameState* game = scene->mBackend->mGame.mState;
     int side = game->GetBattingSide();
     cInGameTeam* team = &game->mTeams[side];

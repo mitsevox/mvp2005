@@ -24,7 +24,7 @@ extern "C" int fn_801BCA0C(cUmpireAI* umpire, cPlayer* fielder);
 extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
 extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
 // Finds the point the ball will come from for a fielder waiting at a base.
-extern "C" int fn_801E1758(cScene* scene, cPlayer* fielder, cFielderCommand* command,
+extern "C" int fn_801E1758(cTPScene* scene, cPlayer* fielder, cFielderCommand* command,
                            COORD3* point);
 // The heading in radians of the camera a controller's user looks through.
 extern "C" float fn_802D7F40(int controller);
@@ -320,7 +320,7 @@ int FielderReadyStances::RollReady(int slot, int betweenPitches)
 }
 
 // Starts with every fielder idle and nobody on the ball.
-cFielderAIPrivate::cFielderAIPrivate(cScene* scene, cFielderAI* owner)
+cFielderAIPrivate::cFielderAIPrivate(cTPScene* scene, cFielderAI* owner)
     : cLivePlayData(scene), cLivePlayAI(scene), PickoffPlan(this),
       FielderReadyStances(this), mOwner(owner)
 {
@@ -1228,13 +1228,13 @@ void cFielderAIPrivate::RumbleForCatch(int controller, float speed)
 }
 
 // Commands 0, 1, 18 and 19 give the fielder nothing to do.
-cPlayerAction* NoFielderAction(cScene*, cPlayer*, cFielderCommand*)
+cPlayerAction* NoFielderAction(cTPScene*, cPlayer*, cFielderCommand*)
 {
     return 0;
 }
 
 // Command 2: puts the fielder at the destination at once and has them stand there.
-cPlayerAction* PlaceFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* PlaceFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     if (command->mHasDirection == 1) {
         float heading = GetHeading(command->GetDirection());
@@ -1255,7 +1255,7 @@ cPlayerAction* PlaceFielderAction(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 3: the fielder stands where they are.
-cPlayerAction* HoldFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* HoldFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action = fielder->TakePooledActions(1);
     cActionGoalUnk2* goal = action->StartStand();
@@ -1269,7 +1269,7 @@ cPlayerAction* HoldFielderAction(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Command 4: the fielder turns on the spot in the command's move mode, or mode 20 without one.
-cPlayerAction* TurnFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* TurnFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
@@ -1294,7 +1294,7 @@ cPlayerAction* TurnFielderAction(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Commands 5, 38 and 46: the fielder goes to the destination with movement goal 4, then stands.
-cPlayerAction* RunFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* RunFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMovementGoal4* move = first->StartMovement4();
@@ -1318,7 +1318,7 @@ cPlayerAction* RunFielderAction(cScene*, cPlayer* fielder, cFielderCommand* comm
 }
 
 // Command 6: the fielder goes to the destination by the arrival time, then stands.
-cPlayerAction* MoveFielderAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
@@ -1342,7 +1342,7 @@ cPlayerAction* MoveFielderAction(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Command 7: as command 9, but the move has its own fixed setup values.
-cPlayerAction* MoveFielderAction7(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction7(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
@@ -1364,7 +1364,7 @@ cPlayerAction* MoveFielderAction7(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 8: moves the fielder to the destination in mode 20 with fixed setup values.
-cPlayerAction* MoveFielderAction8(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction8(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
@@ -1388,7 +1388,7 @@ cPlayerAction* MoveFielderAction8(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 9: moves the fielder to the destination facing the command's direction, then stands.
-cPlayerAction* MoveFielderAction9(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction9(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
@@ -1410,7 +1410,7 @@ cPlayerAction* MoveFielderAction9(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 10: sends the player back to the pitcher's rubber, facing home.
-cPlayerAction* ReturnToRubberAction(cScene*, cPlayer* fielder, cFielderCommand*)
+cPlayerAction* ReturnToRubberAction(cTPScene*, cPlayer* fielder, cFielderCommand*)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     first->StartMovement4()->SetDestination(kMoundPosition)->SetDirection(kMoundToHome);
@@ -1427,7 +1427,7 @@ cPlayerAction* ReturnToRubberAction(cScene*, cPlayer* fielder, cFielderCommand*)
 
 // Command 11: sends the fielder to cover a base. For plays 2 and 3 they wait there reaching for
 // the ball, and the move ends 0.4 seconds before it arrives; for the others, 0.3 seconds before.
-cPlayerAction* CoverBaseAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CoverBaseAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cPlayerAction* action;
@@ -1477,7 +1477,7 @@ cPlayerAction* CoverBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comma
 }
 
 // Command 12: turns the fielder toward the ball and keeps them facing it.
-cPlayerAction* FaceBallAction12(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* FaceBallAction12(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
     const COORD3& position = fielder->mPosition;
     COORD3 direction = Subtract(scene->mBall->mPosition, position);
@@ -1499,7 +1499,7 @@ cPlayerAction* FaceBallAction12(cScene* scene, cPlayer* fielder, cFielderCommand
 }
 
 // Command 13: turns the fielder toward the ball and keeps them facing it.
-cPlayerAction* FaceBallAction13(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* FaceBallAction13(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
     const COORD3& position = fielder->mPosition;
     COORD3 direction = Subtract(scene->mBall->mPosition, position);
@@ -1522,7 +1522,7 @@ cPlayerAction* FaceBallAction13(cScene* scene, cPlayer* fielder, cFielderCommand
 
 // Command 14: catches the ball as it is moving at the catch time, with the animation picked by the
 // play.
-cPlayerAction* CatchBallAction14(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CatchBallAction14(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
@@ -1573,7 +1573,7 @@ cPlayerAction* CatchBallAction14(cScene* scene, cPlayer* fielder, cFielderComman
 }
 
 // Command 15: catches the ball at the catch point.
-cPlayerAction* CatchBallAction15(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CatchBallAction15(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     COORD3 point = command->GetCatchPoint();
@@ -1595,7 +1595,7 @@ cPlayerAction* CatchBallAction15(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Commands 16 and 17: catches the ball at the catch point with the command's catch options.
-cPlayerAction* CatchBallAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CatchBallAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cCatchGoal* catchGoal = first->StartCatch();
@@ -1621,7 +1621,7 @@ cPlayerAction* CatchBallAction(cScene*, cPlayer* fielder, cFielderCommand* comma
 }
 
 // Command 20: catches the ball with the two extra points that set catch flag 19.
-cPlayerAction* CatchBallAction20(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CatchBallAction20(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     COORD3 firstPoint = command->GetUnk4C();
@@ -1648,7 +1648,7 @@ cPlayerAction* CatchBallAction20(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Command 21: catches the ball with the two extra points that set catch flag 20.
-cPlayerAction* CatchBallAction21(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CatchBallAction21(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     COORD3 firstPoint = command->GetUnk4C();
@@ -1674,7 +1674,7 @@ cPlayerAction* CatchBallAction21(cScene*, cPlayer* fielder, cFielderCommand* com
 
 // Command 22: moves the fielder to the destination by the arrival time and leaves the movement
 // allowance alone.
-cPlayerAction* MoveFielderAction22(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction22(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove()->SetDestination(command->GetDestination());
@@ -1695,7 +1695,7 @@ cPlayerAction* MoveFielderAction22(cScene*, cPlayer* fielder, cFielderCommand* c
 }
 
 // Command 23: catches the ball at the catch point with catch flag 12 set.
-cPlayerAction* CatchBallAction23(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CatchBallAction23(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     COORD3 point = command->GetCatchPoint();
     cPlayerAction* first = fielder->TakePooledActions(2);
@@ -1716,7 +1716,7 @@ cPlayerAction* CatchBallAction23(cScene*, cPlayer* fielder, cFielderCommand* com
 
 // Command 25: throws to another player, who starts to watch for the ball. For values 1 and 2 the
 // throw also knows the runner from first.
-cPlayerAction* ThrowToPlayerAction(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* ThrowToPlayerAction(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
@@ -1741,7 +1741,7 @@ cPlayerAction* ThrowToPlayerAction(cScene* scene, cPlayer* fielder, cFielderComm
 }
 
 // Command 26: throws to a point on the field.
-cPlayerAction* ThrowToPointAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* ThrowToPointAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     COORD3 point = command->GetCatchPoint();
@@ -1760,7 +1760,7 @@ cPlayerAction* ThrowToPointAction(cScene*, cPlayer* fielder, cFielderCommand* co
 
 // Command 27: makes a play at a base. The fielder runs to the base unless the play is 1, 4 or 7,
 // then takes the ball. After play 7 they step onto the bag.
-cPlayerAction* PlayAtBaseAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* PlayAtBaseAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     int returnToBase = command->GetUnk24() == 7;
     int inPlace = command->GetUnk24() == 1 || command->GetUnk24() == 4;
@@ -1834,7 +1834,7 @@ cPlayerAction* PlayAtBaseAction(cScene*, cPlayer* fielder, cFielderCommand* comm
 }
 
 // Command 24: stands the fielder in pose 12.
-cPlayerAction* PoseFielderAction(cScene*, cPlayer* fielder, cFielderCommand*)
+cPlayerAction* PoseFielderAction(cTPScene*, cPlayer* fielder, cFielderCommand*)
 {
     cPlayerAction* action = fielder->TakePooledActions(1);
     fn_80287DB8(action->StartStand(), 12);
@@ -1842,7 +1842,7 @@ cPlayerAction* PoseFielderAction(cScene*, cPlayer* fielder, cFielderCommand*)
 }
 
 // Command 28: plays a throw animation with no target.
-cPlayerAction* ThrowAnimationAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* ThrowAnimationAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cActionGoalUnk5* throwGoal = first->StartThrow();
@@ -1857,7 +1857,7 @@ cPlayerAction* ThrowAnimationAction(cScene*, cPlayer* fielder, cFielderCommand* 
 
 // Command 29: sends the fielder to a base, then has them catch the ball there. The play picks how
 // the catch uses the base.
-cPlayerAction* MoveAndCatchAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveAndCatchAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(3);
@@ -1908,7 +1908,7 @@ cPlayerAction* MoveAndCatchAction(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 30: moves the fielder toward another player, then keeps pace with that player.
-cPlayerAction* MeetPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MeetPlayerAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(3);
     COORD3 destination = command->GetDestination();
@@ -1941,7 +1941,7 @@ cPlayerAction* MeetPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* comm
 }
 
 // Command 31: the fielder follows another player, then stands.
-cPlayerAction* FollowPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* FollowPlayerAction(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cActionGoal13* follow = first->StartPlayerMove();
@@ -1960,7 +1960,7 @@ cPlayerAction* FollowPlayerAction(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 32: runs the fielder to a base. Without a direction they end up facing the rubber.
-cPlayerAction* RunToBaseAction32(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* RunToBaseAction32(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
@@ -1994,7 +1994,7 @@ cPlayerAction* RunToBaseAction32(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Command 33: sends the fielder to a spot to wait for the ball, facing where it will come from.
-cPlayerAction* AwaitBallAction(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* AwaitBallAction(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
     COORD3 direction = command->GetDirection();
     COORD3 ballPoint = gZeroCoord3;
@@ -2040,7 +2040,7 @@ cPlayerAction* AwaitBallAction(cScene* scene, cPlayer* fielder, cFielderCommand*
 }
 
 // Command 34: as command 6, with the direction set before the arrival time.
-cPlayerAction* MoveFielderAction34(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction34(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove()->SetDestination(command->GetDestination());
@@ -2063,7 +2063,7 @@ cPlayerAction* MoveFielderAction34(cScene*, cPlayer* fielder, cFielderCommand* c
 }
 
 // Command 35: moves the fielder to the destination and leaves them in pose 1.
-cPlayerAction* MoveFielderAction35(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction35(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
@@ -2085,7 +2085,7 @@ cPlayerAction* MoveFielderAction35(cScene*, cPlayer* fielder, cFielderCommand* c
 }
 
 // Command 36: moves the fielder to the destination and leaves them in pose 1.
-cPlayerAction* MoveFielderAction36(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction36(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
@@ -2107,7 +2107,7 @@ cPlayerAction* MoveFielderAction36(cScene*, cPlayer* fielder, cFielderCommand* c
 }
 
 // Command 37: moves the fielder to the destination with fixed setup values.
-cPlayerAction* MoveFielderAction37(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveFielderAction37(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     cMoveGoal* move = first->StartMove();
@@ -2130,7 +2130,7 @@ cPlayerAction* MoveFielderAction37(cScene*, cPlayer* fielder, cFielderCommand* c
 
 // Command 39: a controlled fielder goes for the ball, by a point for setup value 6 and by a
 // direction for the others.
-cPlayerAction* PickUpBallAction39(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* PickUpBallAction39(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
@@ -2157,7 +2157,7 @@ cPlayerAction* PickUpBallAction39(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 40: moves the fielder to a spot and records the base it belongs to.
-cPlayerAction* MoveToBaseAction40(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* MoveToBaseAction40(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     fielder->cPlayerPart58C::mInt30 = command->mBase;
@@ -2177,7 +2177,7 @@ cPlayerAction* MoveToBaseAction40(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 41: catches the ball at the catch point. A faster fielder gets a different setup value.
-cPlayerAction* CatchBallAction41(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CatchBallAction41(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
@@ -2200,7 +2200,7 @@ cPlayerAction* CatchBallAction41(cScene*, cPlayer* fielder, cFielderCommand* com
 
 // Command 42: a controlled fielder goes for the ball. The pickup flag is passed on only while
 // nobody holds the ball.
-cPlayerAction* PickUpBallAction42(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* PickUpBallAction42(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
     cBallActor* ball = scene->mBall;
     COORD3 position = fielder->mPosition;
@@ -2222,7 +2222,7 @@ cPlayerAction* PickUpBallAction42(cScene* scene, cPlayer* fielder, cFielderComma
 }
 
 // Command 43: plays catch animation 14, at the catch point when there is a catch time.
-cPlayerAction* CatchBallAction43(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CatchBallAction43(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
@@ -2242,7 +2242,7 @@ cPlayerAction* CatchBallAction43(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Command 44: runs the fielder to a base in the command's move mode.
-cPlayerAction* RunToBaseAction44(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* RunToBaseAction44(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
@@ -2271,7 +2271,7 @@ cPlayerAction* RunToBaseAction44(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Command 45: a controlled fielder goes for the ball in the command's pickup mode.
-cPlayerAction* PickUpBallAction45(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* PickUpBallAction45(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* first = fielder->TakePooledActions(2);
     COORD3 position = fielder->mPosition;
@@ -2293,7 +2293,7 @@ cPlayerAction* PickUpBallAction45(cScene*, cPlayer* fielder, cFielderCommand* co
 }
 
 // Command 47: starts animation goal 16, then stands.
-cPlayerAction* StartGoal16Action(cScene*, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* StartGoal16Action(cTPScene*, cPlayer* fielder, cFielderCommand* command)
 {
     cPlayerAction* action;
     cPlayerAction* first = action = fielder->TakePooledActions(2);
@@ -2309,7 +2309,7 @@ cPlayerAction* StartGoal16Action(cScene*, cPlayer* fielder, cFielderCommand* com
 }
 
 // Builds the actions for one command code.
-typedef cPlayerAction* (*FielderActionCreator)(cScene* scene, cPlayer* fielder,
+typedef cPlayerAction* (*FielderActionCreator)(cTPScene* scene, cPlayer* fielder,
                                                cFielderCommand* command);
 
 // The creators by command code.
@@ -2365,7 +2365,7 @@ static FielderActionCreator sFielderActionCreators[] = {
 };
 
 // Turns a fielder's command into animation actions, unless it already carries some.
-cPlayerAction* CreateFielderAction(cScene* scene, cPlayer* fielder, cFielderCommand* command)
+cPlayerAction* CreateFielderAction(cTPScene* scene, cPlayer* fielder, cFielderCommand* command)
 {
     if (command->mAction)
         return command->mAction;
@@ -2590,7 +2590,7 @@ void cOutfieldStrategyCoords::RegisterCoords()
     EndGroup("RightField");
 }
 
-COORD3 cOutfieldStrategyCoords::GetCoords(cScene* scene, int position, int depthSetting)
+COORD3 cOutfieldStrategyCoords::GetCoords(cTPScene* scene, int position, int depthSetting)
 {
     int i = Index(position);
     if (mCache[i].Scene != scene || mCache[i].DepthSetting != depthSetting) {
@@ -2608,7 +2608,7 @@ int cOutfieldStrategyCoords::Index(int position)
     return OUTFIELD_CENTER;
 }
 
-COORD3 cOutfieldStrategyCoords::CalcCoords(cScene* scene, OutfieldSpot spot, int depthSetting)
+COORD3 cOutfieldStrategyCoords::CalcCoords(cTPScene* scene, OutfieldSpot spot, int depthSetting)
 {
     const float kRayLength = 6000.0f;
     const float kShallowest = 1800.0f;
@@ -2644,7 +2644,7 @@ COORD3 cOutfieldStrategyCoords::CalcCoords(cScene* scene, OutfieldSpot spot, int
     return coords;
 }
 
-cDefensiveAlignments::cDefensiveAlignments(cScene* scene) : mAlignmentScene(scene)
+cDefensiveAlignments::cDefensiveAlignments(cTPScene* scene) : mAlignmentScene(scene)
 {
     int i;
     for (i = 0; i < NUM_INFIELD_ALIGNMENTS; i++)

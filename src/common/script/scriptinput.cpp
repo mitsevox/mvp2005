@@ -20,7 +20,7 @@ extern "C" void fn_8031C6C0(cPresentationTransition*, int, int, int);
 void AdvanceControllerSamplesWithoutInput();
 
 // Lets the controllers skip the scripts of one scene.
-cScriptInput::cScriptInput(cScene* scene) : cAnimClient(0)
+cScriptInput::cScriptInput(cTPScene* scene) : cAnimClient(0)
 {
     mScene = scene;
 }
@@ -31,7 +31,7 @@ void cScriptInput::ClientSlot5()
 {
     bool allowed = !mScene->mReplay->IsActive() && !gFirstGameLoop->IsPaused() &&
                    gFirstGameLoop->GetExitCode() != 1;
-    int playing = mScene->GetLayerPlayback(cScene::kMainLayer)->GetPlaybackActive();
+    int playing = mScene->GetLayerPlayback(cTPScene::kMainLayer)->GetPlaybackActive();
     if (allowed && playing) {
         bool skip = IsSkipRequested();
         TeamSide side = GetManagerRequest();
@@ -39,8 +39,8 @@ void cScriptInput::ClientSlot5()
             AdvanceControllerSamplesWithoutInput();
             SkipScripts();
         }
-        if (skip && mScene->GetLayerPlayback(cScene::kMainLayer)->GetPlaybackActive() &&
-            !mScene->GetLayerPlayback(cScene::kMainLayer)->mQueue.HasLists())
+        if (skip && mScene->GetLayerPlayback(cTPScene::kMainLayer)->GetPlaybackActive() &&
+            !mScene->GetLayerPlayback(cTPScene::kMainLayer)->mQueue.HasLists())
             fn_8031C6C0(fn_8031C6A8(), 1, 12, 0);
         if (side != NUM_TEAM_SIDES)
             mScene->mUnk700->StartArgument(side, 0);
@@ -51,15 +51,15 @@ void cScriptInput::ClientSlot5()
 // may skip them pressed a button. With nobody playing any controller may skip.
 bool cScriptInput::IsSkipRequested()
 {
-    if (mScene->GetLayerPlayback(cScene::kMainLayer)->IsPlayingArgumentWalkup())
+    if (mScene->GetLayerPlayback(cTPScene::kMainLayer)->IsPlayingArgumentWalkup())
         return false;
     bool skip = false;
     int fielding = mScene->GetControllerSlot(4);
     int batting = mScene->GetControllerSlot(3);
     if (lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1 &&
-        mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime != -1.0f) {
-        mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime -= 1.0f;
-        skip = mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime < 0.0f;
+        mScene->GetLayerPlayback(cTPScene::kMainLayer)->mAutoSkipTime != -1.0f) {
+        mScene->GetLayerPlayback(cTPScene::kMainLayer)->mAutoSkipTime -= 1.0f;
+        skip = mScene->GetLayerPlayback(cTPScene::kMainLayer)->mAutoSkipTime < 0.0f;
     }
     if (fielding == -1 && batting == -1) {
         for (int slot = 0; slot < 4; ++slot) {
@@ -72,9 +72,9 @@ bool cScriptInput::IsSkipRequested()
     } else {
         bool fieldingCanSkip = false;
         bool battingCanSkip = false;
-        if (fielding != -1 && mScene->GetLayerPlayback(cScene::kMainLayer)->CanControllerSkip(4))
+        if (fielding != -1 && mScene->GetLayerPlayback(cTPScene::kMainLayer)->CanControllerSkip(4))
             fieldingCanSkip = true;
-        if (batting != -1 && mScene->GetLayerPlayback(cScene::kMainLayer)->CanControllerSkip(3))
+        if (batting != -1 && mScene->GetLayerPlayback(cTPScene::kMainLayer)->CanControllerSkip(3))
             battingCanSkip = true;
         if (fieldingCanSkip && (IsControllerControlActive(fielding, CONTROL_SKIP) ||
                                 IsControllerControlActive(fielding, CONTROL_SWING)))
@@ -90,7 +90,7 @@ bool cScriptInput::IsSkipRequested()
 // does.
 TeamSide cScriptInput::GetManagerRequest()
 {
-    if (mScene->GetLayer(cScene::kMainLayer)->mReplay) {
+    if (mScene->GetLayer(cTPScene::kMainLayer)->mReplay) {
         int controllers[2];
         controllers[TEAM_AWAY] = mScene->GetControllerSlot(1);
         controllers[TEAM_HOME] = mScene->GetControllerSlot(0);
@@ -108,14 +108,14 @@ TeamSide cScriptInput::GetManagerRequest()
 void cScriptInput::SkipScripts()
 {
     if (mScene->GetRules()->mSplitScreen) {
-        cScene* first = gFirstGameLoop->GetScene(0);
-        cScene* second = gFirstGameLoop->GetScene(1);
+        cTPScene* first = gFirstGameLoop->GetScene(0);
+        cTPScene* second = gFirstGameLoop->GetScene(1);
         if (first)
-            SkipPlayback(first->GetLayerPlayback(cScene::kMainLayer));
+            SkipPlayback(first->GetLayerPlayback(cTPScene::kMainLayer));
         if (second)
-            SkipPlayback(second->GetLayerPlayback(cScene::kMainLayer));
+            SkipPlayback(second->GetLayerPlayback(cTPScene::kMainLayer));
     } else {
-        SkipPlayback(mScene->GetLayerPlayback(cScene::kMainLayer));
+        SkipPlayback(mScene->GetLayerPlayback(cTPScene::kMainLayer));
         if (mScene->GetLayerPlayback(5)->GetPlaybackActive())
             SkipPlayback(mScene->GetLayerPlayback(5));
     }
@@ -127,7 +127,7 @@ void cScriptInput::SkipPlayback(cScriptPlayback* playback)
 {
     if (!playback->IsSkipPending()) {
         int delay = 4;
-        if (playback == playback->mScene->GetLayerPlayback(cScene::kMainLayer) && playback->IsTransitionNext()) {
+        if (playback == playback->mScene->GetLayerPlayback(cTPScene::kMainLayer) && playback->IsTransitionNext()) {
             playback->SkipTransition();
             delay = 27;
         }

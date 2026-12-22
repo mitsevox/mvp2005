@@ -10,7 +10,7 @@
 // The spectators in the stands ("CrowdRender", constructor 0x80306494).
 class cCrowdRender : public cAnimClient {
 public:
-    cCrowdRender(cScene* scene);
+    cCrowdRender(cTPScene* scene);
     virtual ~cCrowdRender();
 
     // Sits everyone down again for another game.
@@ -25,7 +25,7 @@ private:
 // The ballpark's flags ("FlagRender", constructor 0x80308D30).
 class cFlagRender : public cAnimClient {
 public:
-    cFlagRender(cScene* scene);
+    cFlagRender(cTPScene* scene);
     virtual ~cFlagRender();
 
 private:
@@ -35,7 +35,7 @@ private:
 // Dust, smoke and fireworks ("ParticleManager", constructor 0x8030CFF4).
 class cParticleManager : public cAnimClient {
 public:
-    cParticleManager(cScene* scene);
+    cParticleManager(cTPScene* scene);
     virtual ~cParticleManager();
 
     // Puts out everything that is burning or blowing.
@@ -49,7 +49,7 @@ private:
 // What they draw is unknown.
 class Unk8031A7CC : public cAnimClient {
 public:
-    Unk8031A7CC(cScene* scene);
+    Unk8031A7CC(cTPScene* scene);
     virtual ~Unk8031A7CC();
 
 private:
@@ -58,7 +58,7 @@ private:
 
 class Unk8031B4EC : public cAnimClient {
 public:
-    Unk8031B4EC(cScene* scene);
+    Unk8031B4EC(cTPScene* scene);
     virtual ~Unk8031B4EC();
 
 private:
@@ -68,7 +68,7 @@ private:
 // A client with one member of its own (constructor 0x802FF6B4). What it draws is unknown.
 class Unk802FF6B4 : public cAnimClient {
 public:
-    Unk802FF6B4(cScene* scene);
+    Unk802FF6B4(cTPScene* scene);
     virtual ~Unk802FF6B4();
 
     void Reset();
@@ -80,7 +80,7 @@ private:
 // Keeps the three small pictures of the bases in the scene's layers 2 to 4 (constructor 0x802FD1D4).
 class cSceneUnk724 : public cAnimClient {
 public:
-    cSceneUnk724(cScene* scene);
+    cSceneUnk724(cTPScene* scene);
     virtual ~cSceneUnk724();
 
 private:

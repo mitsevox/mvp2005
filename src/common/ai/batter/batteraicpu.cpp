@@ -30,7 +30,7 @@ struct cShowdownScore {
 };
 
 // The score of the side that bats in the scene.
-extern "C" cShowdownScore* fn_800ABDC4(cOverlayManager* overlays, cScene* scene);
+extern "C" cShowdownScore* fn_800ABDC4(cOverlayManager* overlays, cTPScene* scene);
 
 // The debug menu's own hot and cold zones for every batter, and whether they are used.
 extern int gOverrideBatterAttributes;
@@ -60,7 +60,7 @@ cBatterAICPU::cBatterAICPU()
 }
 
 // cBatterAI::Init's call: keeps the batter AI and the scene, and the scene's mUnk700.
-void cBatterAICPU::Unk801D03FC(cBatterAI* batterAI, cScene* scene)
+void cBatterAICPU::Unk801D03FC(cBatterAI* batterAI, cTPScene* scene)
 {
     mBatterAI = batterAI;
     mScene = scene;
@@ -177,7 +177,7 @@ void cBatterAICPU::DrawSwingForWidePitch()
 // The difficulty of the batting side in the other scene.
 int cBatterAICPU::GetOtherSceneDifficulty()
 {
-    cScene* scene = gGameLoop->GetScene(gGameLoop->GetScene(0) == mScene);
+    cTPScene* scene = gGameLoop->GetScene(gGameLoop->GetScene(0) == mScene);
     return scene->mBackend->mSettings->GetDifficulty(scene->GetBattingSide());
 }
 
@@ -641,7 +641,7 @@ void cBatterAICPU::AimSwing()
 // Draws the first CPU swing factor between 0.7 and 1.0 and clears the second.
 void cBatterAICPU::Unk801D34E4()
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     mPlan.mLeftRight =
 #line 1362
         Interpolate(0.7f, scene->RandomFloat(1.0f, __FILE__, __LINE__), 1.0f);
@@ -684,7 +684,7 @@ void cBatterAICPU::AimSacrifice()
 // Strategy bit 8 takes its empty-bases path only when none of the runner slots is occupied.
 bool cBatterAICPU::HasEmptyBasesStrategyFlag()
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     if (!scene->mUnk700->mOffStrategy->HasStrategyFlag(8))
         return false;
 
@@ -1075,7 +1075,7 @@ void cBatterAICPU::Unk801D5A50(float* a, float* b)
 // Triggers the selected CPU swing when its strategy or ordinary timing gate opens.
 int cBatterAICPU::SelectSwingAction(int* action, int* strategySwing, int* timingFlag)
 {
-    cScene* scene = mScene;
+    cTPScene* scene = mScene;
     bool strategy = scene->mUnk700->mOffStrategy->HasStrategyFlag(8);
     cBallActor* ball = scene->mBall;
     *strategySwing = 0;
@@ -1671,7 +1671,7 @@ void cBatterAIUnk8::Unk801D7AB4(int key, int value)
 
 // Fills in the batter's nine hot and cold zones: their ratings against the pitcher's hand, and
 // the boxes of a three by three grid over the strike zone, moved with the batter.
-void cBatterAIUnk8::SetUpZones(cScene* scene)
+void cBatterAIUnk8::SetUpZones(cTPScene* scene)
 {
     int hand = scene->GetLineupPlayer(4, 0)->IsRightHanded();
     cPlayer* batter = scene->GetCurrentBatter();
@@ -1701,7 +1701,7 @@ void cBatterAIUnk8::SetUpZones(cScene* scene)
 }
 
 // Built by the cBatterAI constructor with the scene it is given.
-cBatterAIUnkE0::cBatterAIUnkE0(cScene* scene)
+cBatterAIUnkE0::cBatterAIUnkE0(cTPScene* scene)
 {
     mScene = scene;
 }
