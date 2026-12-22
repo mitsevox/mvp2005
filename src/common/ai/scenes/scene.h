@@ -70,8 +70,8 @@ class cFlagRender;
 class cParticleManager;
 class Unk8019D014;
 class Unk802FF6B4;
-class Unk8031A7CC;
-class Unk8031B4EC;
+class cTextureAnims;
+class cGeometryAnims;
 
 namespace EAGL { class Irradiance; }
 namespace EAGLUtil { class SphereMapManager; }
@@ -454,8 +454,8 @@ public:
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
     cSceneUnk724* mUnk724;       // 0x724 keeps three views that each follow a runner
     Unk802FF6B4* mUnk728;        // 0x728
-    Unk8031A7CC* mUnk72C;        // 0x72C
-    Unk8031B4EC* mUnk730;        // 0x730
+    cTextureAnims* mTextureAnims;   // 0x72C
+    cGeometryAnims* mGeometryAnims; // 0x730
     cCrowdRender* mCrowd;        // 0x734 the rest of the spectators
     cParticleManager* mParticles; // 0x738 starts the ballpark's particle effects
     cFlagRender* mFlags;         // 0x73C

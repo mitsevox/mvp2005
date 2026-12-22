@@ -431,6 +431,8 @@ public:
     void* GetUnkAEC() { return mUnkAEC; }
     EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
+    // Whether the ballpark's textures are loaded.
+    bool HasShapes() const { return mShapeFiles[0] != 0; }
 
 private:
     friend class cAssetManager;
@@ -560,6 +562,7 @@ public:
     // The batting minigame's targets: one picture as they appear, and one they fade into.
     EAGL::TAR* GetTargetTexture() const { return mStadium.GetTargetTexture(); }
     EAGL::TAR* GetGrownTargetTexture() const { return mStadium.GetGrownTargetTexture(); }
+    bool HasStadiumShapes() const { return mStadium.HasShapes(); }
     void LoadFont(int font);
     int FindFont(const char* name) const;
     void ClearReservedFontSlot();

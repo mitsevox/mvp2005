@@ -50,7 +50,7 @@ void cBatMotion::TransformPosePoints(const cBatMotionPose* pose, COORD3* results
     transform.BuildRotate(pose->mAngle * sBatRadiansToDegrees,
                           pose->mAxis.x, pose->mAxis.y, pose->mAxis.z);
     transform.AppendTranslate(pose->mPosition.x, pose->mPosition.y, pose->mPosition.z);
-    transform.TransformPoints(mPointCount, mPoints, sizeof(COORD3), results, sizeof(COORD3));
+    transform.TransformPoints(mPointCount, (const COORD3*)mPoints, sizeof(COORD3), results, sizeof(COORD3));
 }
 
 // Orders sampled contacts so the earliest contact time is first.

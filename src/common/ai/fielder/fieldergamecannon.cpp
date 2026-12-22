@@ -19,16 +19,6 @@ extern "C" void fn_8018A930(cBallActor* ball, float time, int bounced, const COO
 extern "C" void fn_8018B738(cBallActor* ball, const COORD3& from, const COORD3& velocity,
                             const COORD3& spin, float time, float, float);
 
-static inline COORD4 MakeCoords(float x, float y, float z, float w)
-{
-    COORD4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    v.w = w;
-    return v;
-}
-
 cThrowTargets::cThrowTargets(cTPScene* scene) : cAnimClient(scene)
 {
     mScene = scene;

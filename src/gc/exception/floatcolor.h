@@ -51,6 +51,10 @@ public:
         mColor.w = CLAMP(alpha, 0.0f, 1.0f);
     }
 
+    // For a tuning record to register the colour and the alpha.
+    COORD3* GetRgbPointer() { return (COORD3*)&mColor; }
+    float* GetAlphaPointer() { return &mColor.w; }
+
     float GetAlpha() const { return mColor.w; }
     void SetAlpha(float alpha) { mColor.w = CLAMP(alpha, 0.0f, 1.0f); }
     void ScaleAlpha(float scale) { mColor.w *= scale; }

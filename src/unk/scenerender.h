@@ -36,45 +36,6 @@ private:
     char mPad24[0x70];
 };
 
-// Dust, smoke and fireworks ("ParticleManager", constructor 0x8030CFF4).
-class cParticleManager : public cAnimClient {
-public:
-    cParticleManager(cTPScene* scene);
-    virtual ~cParticleManager();
-    virtual void ClientSlot5();
-    virtual void Update();
-
-    // Puts out everything that is burning or blowing.
-    void Reset();
-
-private:
-    char mPad24[0x964];
-};
-
-// Two objects that draw ten things each, all off at first (constructors 0x8031A7CC and 0x8031B4EC).
-// What they draw is unknown.
-class Unk8031A7CC : public cAnimClient {
-public:
-    Unk8031A7CC(cTPScene* scene);
-    virtual ~Unk8031A7CC();
-    virtual void ClientSlot5();
-    virtual void Update();
-
-private:
-    char mPad24[0x118];
-};
-
-class Unk8031B4EC : public cAnimClient {
-public:
-    Unk8031B4EC(cTPScene* scene);
-    virtual ~Unk8031B4EC();
-    virtual void ClientSlot5();
-    virtual void Update();
-
-private:
-    char mPad24[0xC8];
-};
-
 // A client with one member of its own (constructor 0x802FF6B4). What it draws is unknown.
 class Unk802FF6B4 : public cAnimClient {
 public:

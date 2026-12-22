@@ -91,9 +91,9 @@ public:
     void TransformPosePoints(const cBatMotionPose* pose, COORD3* results);
 
     cBatMotionPose mPose;      // 0x00 pose from which each update starts
-    COORD3* mPoints;           // 0x5C local points transformed by the moving pose
-    COORD3* mPreviousPoints;   // 0x60 local points transformed by the previous pose
-    COORD3* mNextPoints;       // 0x64 local points transformed by the next pose
+    float (*mPoints)[3];       // 0x5C local points transformed by the moving pose
+    float (*mPreviousPoints)[3]; // 0x60 local points transformed by the previous pose
+    float (*mNextPoints)[3];   // 0x64 local points transformed by the next pose
     BatContact* mContacts;     // 0x68 swept contacts between the two poses
     unsigned int mPointCount;  // 0x6C number of points in the local array
     char mPad70[0x20];          // 0x70 unmodeled remainder before the vtable pointer

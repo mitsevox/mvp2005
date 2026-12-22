@@ -50,6 +50,7 @@
 #include "unk/actorrenderclient.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
+#include "unk/particles.h"
 #include "unk/unk_803249D4.h"
 #include <math.h>
 #include <stdio.h>
@@ -3442,8 +3443,6 @@ static inline float GetHeadingBetween(const COORD3& from, const COORD3& to)
 extern "C" {
 float fn_8024796C(cPlayer* player, cChooseTarget* start, int mode, int allowance, int option,
                   const float* heading, const float* rate, const COORD3* point, float distance);
-void fn_8030D1E4(void* particles, int kind, const COORD3* position, const COORD3* direction, int,
-                 float strength);
 }
 
 // How long the player would take to run to a point, in seconds, from the start given or, without
@@ -3816,7 +3815,7 @@ void cPlayer::StartDust(const COORD3& point, const float start, const float end)
 void cPlayer::AddDust(float time, int show)
 {
     cTPScene* scene = mScene;
-    void* particles = scene->mParticles;
+    cParticleManager* particles = scene->mParticles;
     COORD3 feet = GetGroundPosition();
     feet.y += gParticleYOffset;
     if (show && (!lbl_8061FE10 || !lbl_8061FE10->mUnk110)) {
@@ -3826,7 +3825,7 @@ void cPlayer::AddDust(float time, int show)
             strength = 0.0f;
         else if (inning == 1)
             strength = 0.4f;
-        fn_8030D1E4(particles, 11, &feet, &mDustDirection, 3, strength);
+        particles->Start(FX_DUSTSLIDE, &feet, &mDustDirection, 3, strength);
     }
     mDustOn = 1;
     mDustTime = time;

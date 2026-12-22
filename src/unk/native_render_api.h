@@ -5,6 +5,7 @@
 #include "realcore/realmath.h"
 #include "unk/loadingscreens.h"
 #include "unk/native_render_model.h"
+#include "unk/sharedrenderclient.h"
 
 namespace EAGL {
 class Device;
@@ -61,9 +62,6 @@ public:
 private:
     int mDepth;                            // 0x24 bits a pixel
 };
-
-extern "C" void fn_80319F68(cSharedRenderClient* client, EAGL::TAR* texture, COORD4 textureArea,
-                            COORD3 a, COORD3 b, COORD3 c, COORD3 d, EAGL::Colour color);
 
 // Holds the default view and the device's three framebuffer targets.
 struct RenderDeviceTargets
@@ -125,7 +123,7 @@ struct cDepthOfField
     {
         EAGL::Colour packed(color.PackRgba());
         if (mClient)
-            fn_80319F68(mClient, texture, textureArea, a, b, c, d, packed);
+            mClient->AddQuad(texture, textureArea, a, b, c, d, packed);
     }
 
     cSharedRenderClient* mClient;

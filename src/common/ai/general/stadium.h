@@ -71,6 +71,8 @@ public:
     void AddTransformMarker(void* resource, const COORD3& position, const char* name);
     void SetResourcePosition(const char* name, const COORD3& position);
     void InitWind();
+    // How the wind blows along the field.
+    COORD3 GetWind() const { return mWind; }
 
 private:
     void InitStadium();
@@ -97,7 +99,9 @@ private:
     int mTransformMarkerCount;                    // 0x1144
     char mPad1148[0x18];                           // 0x1148 other registration state
     cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
-    char mPad1B60[0x20C];                          // 0x1B60 other placement and configuration
+    char mPad1B60[0x1E4];                          // 0x1B60 other placement and configuration
+    COORD3 mWind;                                  // 0x1D44
+    char mPad1D50[0x1C];                           // 0x1D50 the rest of the wind
     int mDugoutSideOrder;                          // 0x1D6C selects the first side-relative position
     char mPad1D70[0x10];                           // 0x1D70 remaining stadium allocation
 };
