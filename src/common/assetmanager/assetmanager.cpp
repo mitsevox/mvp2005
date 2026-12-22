@@ -79,10 +79,6 @@ extern cRenderClientPool* lbl_8061FF44;
 // Counts the frames until the grain of an old film jumps to another place.
 extern int lbl_8061EAB0;
 
-// A list of 25 entries that is only cleared.
-extern int lbl_8061EA00[25];
-extern int lbl_8061EA64;
-
 void* FindRenderVariable(const char* name, bool& found);
 
 // The size of a file that every disc has: 0 when it can't be found.
@@ -2663,18 +2659,10 @@ void cStadiumAssets::LoadModel(ResourceLoaderHandle* handle, EAGL::Model** model
         handle->mLoader->Release();
 }
 
-// A list of up to 25 entries, which nothing fills or reads in this build.
-static inline void ClearList()
-{
-    lbl_8061EA64 = 0;
-    for (int i = 0; i < 25; ++i)
-        lbl_8061EA00[i] = 0;
-}
-
-// Forgets the list.
+// Forgets the list that nothing fills.
 void ClearUnk8061EA00()
 {
-    ClearList();
+    ClearUnk8061EA00List();
 }
 
 // Waits until a file is there. Gives up at once when it can't be fetched, which is always the case on this
@@ -3586,7 +3574,7 @@ void cStadiumAssets::Release()
     EAGL::DynamicLoader::UnRegisterVar("InstanceTexture");
     EAGL::DynamicLoader::UnRegisterVar("FlagTexture");
     mFileSizes.Clear();
-    ClearList();
+    ClearUnk8061EA00List();
     DELETE_AND_CLEAR(mTargetTexture);
     DELETE_AND_CLEAR(mBattingMiniModeCircleOfDeath1ShapeFile);
     DELETE_AND_CLEAR(mGrownTargetTexture);

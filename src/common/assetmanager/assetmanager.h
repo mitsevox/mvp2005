@@ -1155,6 +1155,18 @@ private:
 
 extern cAssetManager* lbl_8061E978;
 
+// A list of up to 25 entries, which nothing fills or reads in this build.
+extern int lbl_8061EA00[25];
+extern int lbl_8061EA64;
+
+// Forgets the list.
+inline void ClearUnk8061EA00List()
+{
+    lbl_8061EA64 = 0;
+    for (int i = 0; i < 25; ++i)
+        lbl_8061EA00[i] = 0;
+}
+
 // Puts the grain over the picture.
 inline void cFilmGrain::Start()
 {

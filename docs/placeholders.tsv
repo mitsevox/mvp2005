@@ -69,6 +69,7 @@ class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8061FE10	src/common/ai/player/player.cpp
 class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
+declared	ClearUnk8061EA00List	src/common/assetmanager/assetmanager.h
 declared	Commentary::HasUnk74	src/unk/audio.h
 declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
