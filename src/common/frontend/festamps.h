@@ -108,4 +108,29 @@ enum eFEStamp {
 };
 #undef FE_STAMP_ENUM
 
+// How the next screen behaves. A transition can set any number of these; the names are EA's, from
+// the text of its StampFlags field.
+#define FE_STAMP_FLAGS(CHOICE)                    \
+    CHOICE(SET_TO_DEFAULTS, 1 << 0)               \
+    CHOICE(ALLOW_TEAM_CHANGE, 1 << 1)             \
+    CHOICE(DISALLOW_TEAM_CHANGE, 1 << 2)          \
+    CHOICE(DISABLE_RIGHTBAR, 1 << 3)              \
+    CHOICE(ALLOW_GOING_BACK, 1 << 4)              \
+    CHOICE(DISALLOW_GOING_BACK, 1 << 5)           \
+    CHOICE(DISALLOW_LINEUP_CHANGE, 1 << 6)        \
+    CHOICE(CHECK_IF_TRANSACTIONS_ALLOWED, 1 << 7) \
+    CHOICE(LOCAL_ONLY, 1 << 8)                    \
+    CHOICE(SAVE_TO_DB_ON_ACCEPT, 1 << 9)          \
+    CHOICE(DO_NOT_RETRIEVE_FROM_DB, 1 << 10)      \
+    CHOICE(UPDATE_BACKEND, 1 << 11)               \
+    CHOICE(USE_EMPTY_STATE, 1 << 12)              \
+    CHOICE(IS_IN_DAILY_LOOP, 1 << 13)             \
+    CHOICE(IS_IN_APT, 1 << 14)
+
+#define FE_STAMP_FLAG_ENUM(name, value) FE_STAMP_FLAG_##name = value,
+enum eFEStampFlag {
+    FE_STAMP_FLAGS(FE_STAMP_FLAG_ENUM)
+};
+#undef FE_STAMP_FLAG_ENUM
+
 #endif

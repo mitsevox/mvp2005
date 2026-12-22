@@ -77,7 +77,8 @@ public:
     virtual void SetFirstVisibleColumn(int column);
     virtual int GetFirstVisibleRow() { return mFirstVisibleRow; }
     virtual void SetFirstVisibleRow(int row);
-    virtual void Unk278();
+    // How many rows and columns the whole table has; 0 for as many as there are cells.
+    virtual void SetTableSize(int rowCount, int columnCount);
     virtual void Unk280();
     virtual void SetVisibleRowCount(int count) { mVisibleRowCount = count; }
     virtual void SetVisibleColumnCount(int count) { mVisibleColumnCount = count; }

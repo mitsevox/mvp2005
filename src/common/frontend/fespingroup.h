@@ -19,7 +19,8 @@ public:
     // Tell the screen that the choice moved on or back.
     virtual void SpinNext();
     virtual void SpinPrevious();
-    virtual void Unk128();
+    // Moves every list of the group to the given entry.
+    virtual void SetIndex(int index);
 
     // The buttons, pressed and let go. A press clicks when playSound is set.
     virtual void OnNext(bool playSound);
