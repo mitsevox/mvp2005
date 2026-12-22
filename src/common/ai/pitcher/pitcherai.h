@@ -432,8 +432,8 @@ public:
         float mAccuracy;       // 0x18 copied to the pitch state during delivery
         float mUnk1C;          // 0x1C
         int mUnk20;            // 0x20 gates the lead-off response
-        char mPad24[4];       // 0x24 layout not yet read
-        int mUnk28;            // 0x28
+        int mUnk24;            // 0x24 1 when the runner beats the pickoff throw back
+        int mUnk28;            // 0x28 base of the pickoff the user asked for
         int mPitchout;         // 0x2C the user asked for a pitchout
         int mThrowAtBatter;    // 0x30 the user asked for a pitch at the batter
         int mUnk34;            // 0x34

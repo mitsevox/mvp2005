@@ -1,0 +1,497 @@
+// liveplaydata.h: what the parts of the live-play AI share. The names are ours.
+#ifndef LIVEPLAYDATA_H
+#define LIVEPLAYDATA_H
+
+#include "common/ai/fielder/fielderslotrules.h"
+#include "common/ai/fielder/liveplaytasks.h"
+#include "realcore/realmath.h"
+
+class cBallActor;
+class cFielderAIPrivate;
+class cPlayer;
+class cScene;
+
+// The position and arrival time stored for one of the nine defensive slots.
+// In progress: the purposes of the other reset fields remain open.
+struct FielderPositionRecord {
+    FielderPositionRecord() { Reset(); }
+    void Reset();
+
+    int mUnk0;                    // 0x00 cleared when starting a prediction
+    int mUnk4;                    // 0x04 cleared when starting a prediction
+    COORD3 mUnk8;                 // 0x08 starts at the field origin
+    float mUnk14;                 // 0x14 -1 when unset
+    float mUnk18;                 // 0x18 -1 when unset
+    int mUnk1C;                   // 0x1C -1 when unset
+    COORD3 mPosition;             // 0x20 in inches on the field
+    float mArrivalTime;           // 0x2C -1 until a prediction gives an arrival time
+    float mUnk30;                 // 0x30 -1 when unset
+    int mUnk34;                   // 0x34 -1 when unset
+    COORD3 mUnk38;                // 0x38 starts at the field origin
+    float mUnk44;                 // 0x44 -1 when unset
+    int mUnk48;                   // 0x48 -1 when unset
+    int mUnk4C;                   // 0x4C cleared when starting a prediction
+    float mUnk50;                 // 0x50 cleared when starting a prediction
+    float mUnk54;                 // 0x54 cleared when starting a prediction
+    int mUnk58;                   // 0x58 starts in state 3
+};
+
+// Two indices and two flags consulted when reevaluating the fielder's assignments.
+// In progress: the two assignments and flags have unresolved roles.
+struct FielderAssignmentState {
+    FielderAssignmentState() { Reset(); }
+    void Reset();
+
+    int mUnk0;                    // 0x00 -1 when unassigned
+    int mUnk4;                    // 0x04 -1 when unassigned
+    int mFlag;                    // 0x08 cleared on reset
+    int mOtherFlag;               // 0x0C cleared on reset
+};
+
+// What the live play knows about the runners, with one record for each of the field slots 9 through
+// 12 in every table. The name is ours. In progress: the roles of the leading words and the first
+// three tables are unknown.
+struct FielderRunnerSelection {
+    FielderRunnerSelection() { Reset(); }
+    virtual ~FielderRunnerSelection() {}
+    void Reset();
+
+    SavedRunnerRecord* GetSavedRunner(int slot) {
+        if (slot < 9 || slot > 12)
+            return 0;
+        return &mSavedRunners[slot - 9];
+    }
+
+    BaseTaskRecord2C* GetRunner(int slot) {
+        if (slot < 9 || slot > 12)
+            return 0;
+        return &mRunners[slot - 9];
+    }
+
+    int mUnk0;                   // 0x000 role unknown
+    int mUnk4;                   // 0x004 cleared on reset
+    int mUnk8;                   // 0x008 cleared on reset
+    int mUnkC;                   // 0x00C -1 on reset
+    int mUnk10;                  // 0x010 -1 on reset
+    int mUnk14;                  // 0x014 cleared on reset
+    int mUnk18;                  // 0x018 cleared on reset
+    BaseTaskRecord34 mUnk1C[4];  // 0x01C
+    BaseTaskRecord1C mUnkEC[4];  // 0x0EC
+    BaseTaskRecord14 mUnk15C[4]; // 0x15C
+    SavedRunnerRecord mSavedRunners[4]; // 0x1AC saved entries for field slots 9 through 12
+    FieldingTaskSlot mUnk2AC;    // 0x2AC unassigned after a reset
+    BaseTaskRecord2C mRunners[4]; // 0x2B4 records for field slots 9 through 12
+};
+
+// One entry on a fielder's live-play task list. In progress: most of its members have unknown roles.
+struct FielderTask {
+    FielderTask() { Reset(); }
+    ~FielderTask() {}
+    void Reset();
+
+    // Restores the options the AI starts from when it considers the task again.
+    void ResetOptions()
+    {
+        mUnkA4 = 1;
+        mUnk80 = 0.0f;
+        mUnk9C = 0;
+        mUnkAC = 0;
+    }
+    bool HasPriorityAssignment();
+    bool UsesCatchAnimation();
+    bool HasBallTarget();
+    bool IsSkippedInBallTaskSearch();
+
+    int mCode;                    // 0x00 code used to dispatch the task
+    int mUnk4;                    // 0x04 cleared when made
+    int mUnk8;                    // 0x08 2 when made
+    int mUnkC;                    // 0x0C 2 when made
+    int mUnk10;                   // 0x10 10 when made
+    int mUnk14;                   // 0x14 cleared when made
+    int mUnk18;                   // 0x18 cleared when made
+    int mTargetBase;              // 0x1C base used when rebuilding the assignment, or -1
+    int mUnk20;                   // 0x20 cleared when made
+    int mUnk24;                   // 0x24 cleared when made
+    cPlayer* mTargetPlayer;       // 0x28 player whose defensive slot supplies the target
+    COORD3 mUnk2C;                // 0x2C gNoCoords until set
+    COORD3 mUnk38;                // 0x38 gNoCoords until set
+    COORD3 mUnk44;                // 0x44 gNoCoords until set
+    COORD3 mUnk50;                // 0x50 gNoCoords until set
+    COORD3 mUnk5C;                // 0x5C gNoCoords until set
+    COORD3 mUnk68;                // 0x68 gNoCoords until set
+    COORD3 mUnk74;                // 0x74 gNoCoords until set
+    float mUnk80;                 // 0x80 cleared when resetting the first task's options
+    float mUnk84;                 // 0x84 cleared when made
+    float mUnk88;                 // 0x88 cleared when made
+    float mUnk8C;                 // 0x8C cleared when made
+    float mRemainingTime;         // 0x90 seconds before the assignment is rebuilt
+    int mUnk94;                   // 0x94 cleared when made
+    int mUnk98;                   // 0x98 cleared when made
+    int mUnk9C;                   // 0x9C cleared when resetting the first task's options
+    int mUnkA0;                   // 0xA0 cleared when made
+    int mUnkA4;                   // 0xA4 set to 1 when resetting the first task's options
+    int mUseSelectedCatchPoint;   // 0xA8 1 selects the shared catch point
+    int mUnkAC;                   // 0xAC cleared when resetting the first task's options
+    int mUnkB0;                   // 0xB0 cleared when made
+    int mUnkB4;                   // 0xB4 cleared when made
+    int mUnkB8;                   // 0xB8 cleared when made
+    int mUnkBC;                   // 0xBC cleared when made
+    int mUnkC0;                   // 0xC0 cleared when made
+    int mUnkC4;                   // 0xC4 cleared when made
+    int mUnkC8;                   // 0xC8 17 when made
+    int mUnkCC;                   // 0xCC -1 when made
+    int mUnkD0;                   // 0xD0 cleared when made
+    int mUnkD4;                   // 0xD4 cleared when made
+};
+
+// Up to six tasks, the first mCount of them in use. The name is ours.
+struct FielderTaskList {
+    FielderTaskList() : mCount(0) {}
+    void Clear()
+    {
+        for (int i = 0; i < mCount; i++)
+            mTasks[i].~FielderTask();
+        mCount = 0;
+    }
+
+    int mCount;                    // 0x00
+    FielderTask mTasks[6];         // 0x04
+};
+
+// One fielder's current tasks. The live-play AI walks the active prefix.
+struct FielderTaskRecord {
+    FielderTaskRecord() {}
+    // Ends every task on the list.
+    void Clear() { mList.Clear(); }
+
+    FielderTaskList mList;         // 0x00
+};
+
+// The nine fielders' task lists. The name is ours.
+struct FielderTaskLists {
+    FielderTaskLists() {}
+    FielderTaskRecord* Get(int slot) { return &mRecords[slot]; }
+    // Ends every fielder's tasks.
+    void Clear()
+    {
+        for (int slot = 0; slot < 9; slot++)
+            mRecords[slot].Clear();
+    }
+
+    FielderTaskRecord mRecords[9]; // 0x00 by defensive slot
+};
+
+// One of the options the live-play AI weighs when it gives out assignments. In progress: the
+// roles of its members are unknown.
+struct AssignmentOption {
+    AssignmentOption() { Clear(); }
+    virtual ~AssignmentOption() {}
+    void Clear()
+    {
+        mUnk0 = -1;
+        mUnk4 = 0;
+        mUnk8 = 0.0f;
+        mUnkC = 0.0f;
+        mUnk10 = 0.0f;
+    }
+
+    int mUnk0;                     // 0x00 -1 when unset
+    int mUnk4;                     // 0x04 cleared when unset
+    float mUnk8;                   // 0x08 0 when unset
+    float mUnkC;                   // 0x0C 0 when unset
+    float mUnk10;                  // 0x10 0 when unset
+};
+
+// The options for the current play, the first mCount of them in use. The name is ours.
+struct AssignmentOptionList {
+    AssignmentOptionList() : mCount(0) {}
+    void Clear()
+    {
+        for (int i = 0; i < mCount; i++)
+            mOptions[i].AssignmentOption::~AssignmentOption();
+        mCount = 0;
+    }
+
+    int mCount;                    // 0x00
+    AssignmentOption mOptions[9];  // 0x04
+};
+
+// The play chosen at a base. The name is ours.
+struct LivePlayAction {
+    LivePlayAction() { Reset(); }
+    void Reset()
+    {
+        mBase = -1;
+        mStealing = 0;
+        mSafe = 0;
+    }
+
+    int mBase;                     // 0x0 -1 when no base has been selected
+    int mStealing;                 // 0x4 set when a runner is stealing
+    int mSafe;                     // 0x8 set when the runner beats a pickoff throw back
+};
+
+// Where and when each fielder can reach the live ball, and how the fielders compare. The name is
+// ours. In progress: the members no reconstructed code tells apart keep their offsets.
+struct LivePlayPredictions {
+    LivePlayPredictions()
+    {
+        Reset();
+        ClearStealTargets();
+    }
+    void Reset();
+    // Forgets the steals at the bases. It also clears the two words past the list.
+    void ClearStealTargets()
+    {
+        mStealTargets[0] = mStealTargets[1] = mStealTargets[2] = mStealTargets[4] = mStealTargets[5] = 0;
+    }
+
+    int mUnk0;                     // 0x000 cleared on reset
+    int mUnk4;                     // 0x004 set once a fielder's position says so
+    int mUnk8;                     // 0x008 cleared on reset
+    float mUnkC;                   // 0x00C -1 on reset
+    FielderPositionRecord mPositions[9];    // 0x010 indexed by defensive slot
+    FielderAssignmentState mAssignments[9]; // 0x34C indexed by defensive slot
+    LivePlayRank mUnk3DC[9];       // 0x3DC
+    LivePlayRank mUnk448[9];       // 0x448 fielders sorted by time and distance
+    LivePlayRank mUnk4B4[9];       // 0x4B4
+    COORD3 mUnk520;                // 0x520
+    COORD3 mUnk52C;                // 0x52C
+    char mPad538[0xC];             // 0x538 role unknown
+    COORD3 mUnk544;                // 0x544
+    COORD3 mUnk550;                // 0x550
+    COORD3 mUnk55C;                // 0x55C
+    COORD3 mUnk568;                // 0x568
+    char mPad574[0xC];             // 0x574 role unknown
+    COORD3 mUnk580;                // 0x580
+    COORD3 mUnk58C;                // 0x58C
+    COORD3 mUnk598;                // 0x598
+    COORD3 mUnk5A4;                // 0x5A4
+    float mUnk5B0;                 // 0x5B0 -1 on reset
+    float mUnk5B4;                 // 0x5B4 0 on reset
+    float mUnk5B8;                 // 0x5B8 -1 on reset
+    float mUnk5BC;                 // 0x5BC -1 on reset
+    char mPad5C0[4];               // 0x5C0 role unknown
+    float mUnk5C4;                 // 0x5C4 -1 on reset
+    float mUnk5C8;                 // 0x5C8 -1 on reset
+    char mPad5CC[4];               // 0x5CC role unknown
+    float mBallEventTime;          // 0x5D0 scene time for a predicted ball event, or -1
+    float mUnk5D4;                 // 0x5D4 -1 on reset
+    float mUnk5D8;                 // 0x5D8 -1 on reset
+    float mUnk5DC;                 // 0x5DC -1 on reset
+    LivePlayAction mAction;        // 0x5E0
+    int mStealTargets[4];          // 0x5EC set for each base a runner is stealing
+};
+
+// The fielders on the ball. The name is ours.
+struct TrackedFielderSlots {
+    TrackedFielderSlots() { Clear(); }
+    virtual ~TrackedFielderSlots() {}
+    void Clear()
+    {
+        mAlternateValue = -1;
+        mTrackedValue = -1;
+        mTrackedSlot = -1;
+        mAlternateSlot = -1;
+    }
+
+    int mTrackedSlot;             // 0x00 -1 when unassigned
+    int mAlternateSlot;           // 0x04 -1 when unassigned
+    int mAlternateValue;          // 0x08 word recorded with the alternate slot
+    int mTrackedValue;            // 0x0C value returned for the tracked slot
+};
+
+// One more fielder sent to the play. The name is ours.
+struct AdditionalFielderSlot {
+    AdditionalFielderSlot() { Clear(); }
+    virtual ~AdditionalFielderSlot() {}
+    void Clear()
+    {
+        mValue = -1;
+        mSlot = -1;
+    }
+
+    int mSlot;                    // 0x00 -1 when unassigned
+    int mValue;                   // 0x04 word recorded with the slot
+};
+
+// One of the four entries of a list the live play clears between plays. The name is ours, and the
+// role is unknown.
+struct LivePlayUnk14 {
+    LivePlayUnk14() { Clear(); }
+    virtual ~LivePlayUnk14() {}
+    void Clear()
+    {
+        mUnk0 = 0;
+        mUnk4 = -1.0f;
+        mUnk8 = -1.0f;
+        mUnkC = 0;
+    }
+
+    int mUnk0;                    // 0x00 cleared on reset
+    float mUnk4;                  // 0x04 -1 on reset
+    float mUnk8;                  // 0x08 -99.0 on reset
+    int mUnkC;                    // 0x0C cleared on reset
+};
+
+// The list itself. The name is ours, and the role is unknown.
+struct LivePlayUnk58 {
+    LivePlayUnk58() { Clear(); }
+    virtual ~LivePlayUnk58() {}
+    void Clear()
+    {
+        for (int i = 0; i < 4; i++)
+            mEntries[i].Clear();
+        SetUnk50(0);
+    }
+    void SetUnk50(int value) { mUnk50 = value; }
+
+    LivePlayUnk14 mEntries[4];    // 0x00
+    int mUnk50;                   // 0x50 cleared on reset
+};
+
+// A pair of entries and a word. The name is ours, and the role is unknown.
+struct LivePlayUnk20 {
+    LivePlayUnk20() { Clear(); }
+    virtual ~LivePlayUnk20() {}
+
+    struct Entry {
+        Entry() { Clear(); }
+        void Clear()
+        {
+            mUnk0 = -1;
+            mUnk4 = -1;
+            mUnk8 = -1;
+        }
+
+        int mUnk0;                    // 0x00 -1 on reset
+        int mUnk4;                    // 0x04 -1 on reset
+        int mUnk8;                    // 0x08 -1 on reset
+    };
+
+    void Clear()
+    {
+        mEntries[0].Clear();
+        mEntries[1].Clear();
+        mUnk18 = 0;
+    }
+
+    Entry mEntries[2];            // 0x00
+    int mUnk18;                   // 0x18 cleared on reset
+};
+
+// The state of the current play: how it started, who is on it and who covers which base. The name
+// is ours. In progress: the members no reconstructed code tells apart keep their offsets.
+struct LivePlaySituation {
+    LivePlaySituation() { Reset(); }
+    virtual ~LivePlaySituation() {}
+    void Reset();
+
+    int mUnk0;                    // 0x000 live-play state code
+    int mUnk4;                    // 0x004 the way the live play started, 0 to 4
+    int mAssignmentOptionsActive; // 0x008 set while assignment options are active
+    int mUnkC;                    // 0x00C -1 on reset
+    int mUnk10;                   // 0x010 cleared when the ball holder takes the primary assignment
+    int mUnk14;                   // 0x014 flag checked alongside the live-play state
+    int mUnk18;                   // 0x018 set by assignment option bit 0
+    int mUnk1C;                   // 0x01C set by assignment option bit 2
+    int mUnk20;                   // 0x020 set by assignment option bit 3
+    int mUnk24;                   // 0x024 first flag in the paired state check
+    int mUnk28;                   // 0x028 set by assignment option bit 5
+    int mUnk2C;                   // 0x02C second flag in the paired state check
+    int mUnk30;                   // 0x030 also set by assignment option bit 2
+    int mUnk34;                   // 0x034 cleared on reset
+    int mUnk38;                   // 0x038 cleared on reset
+    int mUnk3C;                   // 0x03C cleared on reset
+    int mUnk40;                   // 0x040 a steal does not move the fielders while it is set
+    int mUnk44;                   // 0x044 cleared on reset
+    int mUnk48;                   // 0x048 cleared on reset
+    int mUnk4C;                   // 0x04C cleared on reset
+    int mUnk50;                   // 0x050 cleared when the ball holder takes the primary assignment
+    float mUnk54;                 // 0x054 role unknown
+    int mUnk58;                   // 0x058 cleared on reset
+    cPlayer* mHurtFielder;        // 0x05C the fielder the batted ball hurt, or 0
+    int mHurtKind;                // 0x060 1 or 2: which kind of injury
+    int mUnk64;                   // 0x064 cleared on reset
+    int mUnk68;                   // 0x068 1 on reset
+    int mUnk6C;                   // 0x06C cleared on reset
+    int mUnk70;                   // 0x070 cleared on reset
+    int mSelectedFielderSlot;     // 0x074 -1 when none is selected
+    float mUnk78;                 // 0x078 selected fielder time read by a catch goal
+    COORD3 mUnk7C;                // 0x07C starts at the field origin
+    int mUnk88;                   // 0x088 -1 on reset
+    float mUnk8C;                 // 0x08C -99.0 on reset
+    BaseFielderAssignments mBaseAssignments90; // 0x090 who covers each base
+    BaseFielderAssignments mBaseAssignmentsA4; // 0x0A4 cleared on reassignment
+    cCatchCandidates mCatchCandidates; // 0x0B8 who may catch the ball
+    TrackedFielderSlots mTracked;  // 0x188 who is on the ball
+    AdditionalFielderSlot mAdditional; // 0x19C
+    AssignmentOptionList mOptions; // 0x1A8 the options for the current play
+    FielderRunnerSelection mRunnerSelection; // 0x284 the runners
+    TaskSlotPair mUnk5EC;          // 0x5EC
+    LivePlayUnk58 mUnk5FC;         // 0x5FC
+    LivePlayUnk20 mUnk654;         // 0x654
+};
+
+// The ball and the nine fielders of the side in the field. The name is ours.
+class cDefensiveLineup {
+public:
+    cDefensiveLineup() : mScene(0) { ResetDefensiveRoster(); }
+    cDefensiveLineup(cScene* scene) : mScene(scene) { ResetDefensiveRoster(); }
+
+    cPlayer* GetDefender(int slot) const { return mDefenders[slot]; }
+    void SetDefender(int slot, cPlayer* player) { *(mDefenders + slot) = player; }
+    void LoadDefensiveRoster();
+    void ResetDefensiveRoster();
+
+    cScene* mScene;               // 0x00 the scene the play is in
+    cBallActor* mBall;            // 0x04 the ball in play
+    cPlayer* mDefenders[9];       // 0x08 by defensive slot
+};
+
+// Everything the parts of the live-play AI share about the play: the lineup, the situation, the
+// predictions and each fielder's tasks. The name is ours.
+class cLivePlayData : public cDefensiveLineup, public FielderSlotRules {
+public:
+    cLivePlayData() : mPlay(0), mFielderAI(0), mUnk3A68(0), mUnk3A6C(0) {}
+    cLivePlayData(cScene* scene);
+    virtual ~cLivePlayData() {}
+
+    void Reset();
+    void SetFielderAI(cFielderAIPrivate* ai);
+    void SelectTaskFielder(int slot);
+    int GetTaskCount(int slot) const { return mTasks.mRecords[slot].mList.mCount; }
+    FielderTaskRecord* GetTasks(int slot) { return mTasks.Get(slot); }
+    // Ends every fielder's tasks.
+    void ClearTasks() { mTasks.Clear(); }
+    void ClearUpdateCounts()
+    {
+        mUnk3A6C = 0;
+        mUnk3A68 = 0;
+    }
+    // Counts a new play, whose updates are counted afresh.
+    void AddPlay()
+    {
+        mUnk3A68++;
+        mUnk3A6C = 0;
+    }
+    int GetOutCount();
+    bool IsUserFielding();
+    void Unk80205684();
+    bool IsSceneOptionMode1();
+    bool IsSceneOptionMode2();
+    bool IsBallHeldOrCatchImminent();
+    bool HasTimeBeforeBallEvent(float window);
+
+    LivePlaySituation mSituation; // 0x0030 how the play stands
+    LivePlayPredictions mPredictions; // 0x06A8 who can reach the ball, and when
+    int mPlay;                    // 0x0CA4 the play the fielders cover, an index into gPlayCoverage
+    FielderTaskLists mTasks;      // 0x0CA8 what each fielder is to do
+    int mTaskFielderSlot;         // 0x3A5C the currently selected slot, -1 when reset
+    FielderTaskRecord* mTaskFielder;  // 0x3A60 selected record, 0 when reset
+    cFielderAIPrivate* mFielderAI; // 0x3A64 used for defensive positions and assignment lists
+    int mUnk3A68;                // 0x3A68 cleared with a roster change
+    int mUnk3A6C;                // 0x3A6C cleared with a roster change
+};
+
+#endif
