@@ -328,6 +328,8 @@ class cPitchMeter : public cAnimClient {
 public:
     cPitchMeter(cTPScene* scene);
     virtual ~cPitchMeter();
+    virtual void ClientSlot5();
+    virtual void Update();
 
     char mPad24[8];              // 0x024 layout unknown
     int mUnk2C;                  // 0x02C set when a play starts
@@ -642,6 +644,9 @@ public:
             return mPlayers[slot];
         return 0;
     }
+
+    // The runner in the slot that belongs to a base, or 0.
+    cPlayer* GetBaseRunner(int base) { return GetPlayer(BaseToRunnerSlot(base)); }
 
 private:
     void ThrowDebugBall();

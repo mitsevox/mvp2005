@@ -9,8 +9,6 @@
 class cFEHelpLayout : public cFELayout {
 public:
     cFEHelpLayout(const char* name);
-    // The help line goes with its screen.
-    virtual ~cFEHelpLayout() {}
 
     // Does what CallUntilUsed does.
     virtual void Unk030(int pad, ButtonFunction function);

@@ -486,7 +486,7 @@ void AudioSystem::ClientSlot5()
 }
 
 // For the debug menu's "Show Timer Ticks".
-void AudioSystem::ShowTimer()
+void AudioSystem::Update()
 {
     if (gShowTimerTicks == true) {
         PrintDebugText(0.05f, 0.3f, "Timer Ticks = %d", TIMER_getticks());

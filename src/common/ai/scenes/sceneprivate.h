@@ -20,6 +20,8 @@ class cColliderManager : public cAnimClient {
 public:
     cColliderManager(cTPScene* scene);
     virtual ~cColliderManager();
+    virtual void ClientSlot5();
+    virtual void Update();
     virtual void Slot17();
 
     void Reset();

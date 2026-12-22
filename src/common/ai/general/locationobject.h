@@ -9,7 +9,6 @@
 class cLocationObject : public cTunables {
 public:
     cLocationObject();
-    virtual ~cLocationObject();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();

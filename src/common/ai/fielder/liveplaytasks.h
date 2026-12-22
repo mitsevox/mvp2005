@@ -4,19 +4,21 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "realcore/realmath.h"
 
+class cLivePlayData;
 class cPlayer;
 
-// A slot held by the live-play task state. The name is ours.
-// In progress: only the stored value is known.
-class FieldingTaskSlot {
+// The live-play update a result was worked out in, so it is worked out once an update. The name is
+// ours.
+class LivePlayUpdateMark {
 public:
-    FieldingTaskSlot() { Clear(); }
-    virtual ~FieldingTaskSlot() {}
-    void Clear() { SetSlot(-1); }
-    void SetSlot(int slot) { mSlot = slot; }
+    LivePlayUpdateMark() { Clear(); }
+    virtual ~LivePlayUpdateMark() {}
+    void Clear() { SetUpdate(-1); }
+    void SetUpdate(int update) { mUpdate = update; }
+    int GetUpdate() { return mUpdate; }
 
 private:
-    int mSlot;                   // 0x00 -1 when unassigned
+    int mUpdate;                 // 0x00 -1 before the first one
 };
 
 // Up to three catch candidates and the index of the one the live-play AI is considering.
@@ -76,7 +78,7 @@ private:
     int mUnkB8;                  // 0xB8 cleared on selection reset
     int mUnkBC;                  // 0xBC cleared on selection reset
     int mUnkC0;                  // 0xC0 cleared on full reset
-    FieldingTaskSlot mUnkC4;      // 0xC4 unassigned after selection reset
+    LivePlayUpdateMark mUnkC4;    // 0xC4 cleared with the selection
 };
 
 // One entry in the four-record live-play task array. The name records its stride.
@@ -201,6 +203,51 @@ struct LivePlayRank {
     int mSlot;                   // 0x00 player or base slot
     float mScore;                // 0x04 primary sort value
     float mDistance;             // 0x08 distance used to break ties
+};
+
+// Slots or bases in order of a score. The name is ours.
+struct LivePlayRanking {
+    LivePlayRanking(cLivePlayData* data) : mData(data), mSorted(0) {}
+    virtual ~LivePlayRanking() {}
+
+    cLivePlayData* mData;        // 0x00 the play the ranking is about
+    int mSorted;                 // 0x04 set once the ranking is in order
+};
+
+// The nine fielders in order of their distance to a point. The name is ours.
+struct FielderRanking : public LivePlayRanking {
+    FielderRanking(cLivePlayData* data);
+    virtual ~FielderRanking() {}
+
+    void SortByBallDistance(int nearestFirst);
+    void SortByDistance(const COORD3& point, int nearestFirst);
+
+    LivePlayRank mRanks[9];      // 0x0C
+};
+
+// One base in a ranking of the bases.
+struct BaseRank {
+    BaseRank() { Reset(); }
+    void Reset()
+    {
+        mBase = -1;
+        mScore = -1.0f;
+        mDistance = 0.0f;
+    }
+
+    int mBase;                   // 0x00 -1 until set
+    float mScore;                // 0x04 primary sort value
+    float mDistance;             // 0x08 distance used to break ties
+};
+
+// The four bases in order of their distance from a fielder. The name is ours.
+struct BaseRanking : public LivePlayRanking {
+    BaseRanking(cLivePlayData* data);
+    virtual ~BaseRanking() {}
+
+    void SortByDistance(int slot);
+
+    BaseRank mRanks[4];          // 0x0C
 };
 
 // One base ranked by the discrete result of evaluating a play.

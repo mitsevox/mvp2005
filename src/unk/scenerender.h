@@ -12,6 +12,8 @@ class cCrowdRender : public cAnimClient {
 public:
     cCrowdRender(cTPScene* scene);
     virtual ~cCrowdRender();
+    virtual void ClientSlot5();
+    virtual void Update();
 
     // Sits everyone down again for another game.
     void Reset();
@@ -27,6 +29,8 @@ class cFlagRender : public cAnimClient {
 public:
     cFlagRender(cTPScene* scene);
     virtual ~cFlagRender();
+    virtual void ClientSlot5();
+    virtual void Update();
 
 private:
     char mPad24[0x70];
@@ -37,6 +41,8 @@ class cParticleManager : public cAnimClient {
 public:
     cParticleManager(cTPScene* scene);
     virtual ~cParticleManager();
+    virtual void ClientSlot5();
+    virtual void Update();
 
     // Puts out everything that is burning or blowing.
     void Reset();
@@ -51,6 +57,8 @@ class Unk8031A7CC : public cAnimClient {
 public:
     Unk8031A7CC(cTPScene* scene);
     virtual ~Unk8031A7CC();
+    virtual void ClientSlot5();
+    virtual void Update();
 
 private:
     char mPad24[0x118];
@@ -60,6 +68,8 @@ class Unk8031B4EC : public cAnimClient {
 public:
     Unk8031B4EC(cTPScene* scene);
     virtual ~Unk8031B4EC();
+    virtual void ClientSlot5();
+    virtual void Update();
 
 private:
     char mPad24[0xC8];
@@ -70,6 +80,8 @@ class Unk802FF6B4 : public cAnimClient {
 public:
     Unk802FF6B4(cTPScene* scene);
     virtual ~Unk802FF6B4();
+    virtual void ClientSlot5();
+    virtual void Update();
 
     void Reset();
 
@@ -82,6 +94,8 @@ class cSceneUnk724 : public cAnimClient {
 public:
     cSceneUnk724(cTPScene* scene);
     virtual ~cSceneUnk724();
+    virtual void ClientSlot5();
+    virtual void Update();
 
 private:
     char mPad24[0x4C];

@@ -77,6 +77,7 @@ enum eGameEvent {
     PLAYEREVENT_STEAL_PLAY_STARTED = 0x69,
     PLAYEREVENT_PICK_OFF_THROW = 0x6A,
     PLAYEREVENT_PICKEDOFFRUNNER = 0x6B,
+    PLAYEREVENT_CHASE_RUNNER = 0x6E,
     PLAYEREVENT_DROPPED_BALL = 0x73,
     PLAYEREVENT_CATCHER_DROPS_3RD_STRIKE = 0x74,
     PLAYEREVENT_INJURY = 0x76,
@@ -311,6 +312,34 @@ public:
 
     int mRunnerIndex;  // 0x8
     int mPitcherIndex; // 0xC
+};
+
+// The defense has started its play on a steal.
+class cStealPlayStartedEvent : public cGameEvent {
+public:
+    cStealPlayStartedEvent() : cGameEvent(PLAYEREVENT_STEAL_PLAY_STARTED) { mBase = -1; }
+    virtual ~cStealPlayStartedEvent() {}
+
+    void SetBase(int base) { mBase = base; }
+
+    int mBase; // 0x8 the base being stolen
+};
+
+// A fielder has begun to chase a runner.
+class cChaseRunnerEvent : public cGameEvent {
+public:
+    cChaseRunnerEvent() : cGameEvent(PLAYEREVENT_CHASE_RUNNER)
+    {
+        mFielder = 0;
+        mRunner = 0;
+    }
+    virtual ~cChaseRunnerEvent() {}
+
+    void SetRunner(cPlayer* runner);
+    void SetFielder(cPlayer* fielder);
+
+    cPlayer* mRunner;  // 0x8
+    cPlayer* mFielder; // 0xC
 };
 
 // A manager walks out to the umpire. Side 2 is neither team.
