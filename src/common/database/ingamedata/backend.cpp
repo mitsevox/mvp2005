@@ -40,18 +40,6 @@ void cBackend::Reset()
     mRandomSeed = 0;
 }
 
-// A random number below range, from the numbers of this game.
-int cBackend::GetRandomNumber(int range, const char* file, int line)
-{
-    return mRandom.Random(range, file, line);
-}
-
-// The team at bat: the home team, 0, or the visitors, 1.
-int cBackend::GetTeamAtBat() const
-{
-    return GetBattingSide();
-}
-
 // Starts the same game over from the first pitch.
 void cBackend::Restart()
 {
@@ -1598,10 +1586,7 @@ void cGameConditions::Reset()
     mClimate = 0;
     mTimeOfDay = 0;
     mUnk34 = 0;
-    PackedCalendarDate date;
-    date.month = kTradeDeadline.month;
-    date.day = kTradeDeadline.day;
-    date.year = 2005;
+    PackedCalendarDate date(kTradeDeadline.day, kTradeDeadline.month, 2005);
     mShortGame = 0;
     mDate = date;
     ClearLog();

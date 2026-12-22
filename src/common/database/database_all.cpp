@@ -12,6 +12,7 @@
 #include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/namelist.h"
+#include "common/deleteandclear.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
@@ -298,12 +299,6 @@ unsigned int DatabaseTableDescriptor::FindFreeKey(unsigned int firstKey, cHashTa
     while (HasKey(key) == true || (excluded && excluded->Find(index, key)))
         ++key;
     return key;
-}
-
-// The rows of the table by their keys.
-cHashTable* DatabaseTableDescriptor::GetLookup() const
-{
-    return mState;
 }
 
 // Adds a missing key at the next active index when the lookup has room.
@@ -2030,14 +2025,14 @@ void DatabaseWideRowIndex::WriteText(int field, unsigned int row, const char* te
 // Restores the stored field's numeric offset before converting it to float.
 float DatabaseWideRowIndex::ReadField3WithOffset(unsigned int row)
 {
-    float value = ReadInt(3, row) + 48;
+    float value = ReadInt(MANAGER_HEIGHT, row) + 48;
     return value;
 }
 
 // Restores the stored field's numeric offset before converting it to float.
 float DatabaseWideRowIndex::ReadField4WithOffset(unsigned int row)
 {
-    float value = ReadInt(4, row) + 100;
+    float value = ReadInt(MANAGER_WEIGHT, row) + 100;
     return value;
 }
 
@@ -4435,10 +4430,7 @@ void OpenNameList()
 // Frees them again.
 void CloseNameList()
 {
-    if (gNameList) {
-        delete gNameList;
-        gNameList = 0;
-    }
+    DELETE_AND_CLEAR(gNameList);
 }
 
 // Whether the names are in memory.
@@ -8975,7 +8967,7 @@ extern bool gOverridePitchAttributes;
 extern float gPitchAttributes;
 
 // Scores a pitch from its ratings, from 0 to 1. A fastball is judged by its speed and its control, any
-// other pitch by its movement and its control.
+// other pitch by its movement and its control. The description is never read.
 float ScorePitch(int type, float movement, float description, float control, float velocity)
 {
     if (gOverridePitchAttributes)
@@ -8990,7 +8982,8 @@ float ScorePitch(int type, float movement, float description, float control, flo
     return score;
 }
 
-// How good the pitcher's fastball is. Every pitcher has one.
+// How good the pitcher's fastball is. Every pitcher has one. This and the four below pass 0 for the
+// description, although the table has a column with it for every pitch.
 float DatabaseAuxiliaryMainRowIndex::ReadFastballScore(unsigned int row)
 {
     float movement = ReadNormalizedDatabaseField(this, PITCHATTRIB_FASTBALL_MOVEMENT, row);
@@ -9360,7 +9353,7 @@ void DatabaseTable1SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable1
 
     DatabaseTable1Index* sourceIndex = static_cast<DatabaseTable1Index*>(source->mIndex);
     for (int row = 0; row < source->GetRowCount(); ++row) {
-        if (sourceIndex->ReadInt(9, row) != 0)
+        if (sourceIndex->ReadInt(HITTINGCOACH_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -9379,7 +9372,7 @@ void DatabaseTable2SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable2
 
     DatabaseTable2Index* sourceIndex = static_cast<DatabaseTable2Index*>(source->mIndex);
     for (int row = 0; row < source->GetRowCount(); ++row) {
-        if (sourceIndex->ReadInt(9, row) != 0)
+        if (sourceIndex->ReadInt(PITCHINGCOACH_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -9398,7 +9391,7 @@ void DatabaseTable3SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable3
 
     DatabaseTable3Index* sourceIndex = static_cast<DatabaseTable3Index*>(source->mIndex);
     for (int row = 0; row < source->GetRowCount(); ++row) {
-        if (sourceIndex->ReadInt(3, row) != 0)
+        if (sourceIndex->ReadInt(SCOUT_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -9417,7 +9410,7 @@ void DatabaseTable4SecondaryDescriptor::PopulateFromPrimary(const DatabaseTable4
 
     DatabaseTable4Index* sourceIndex = static_cast<DatabaseTable4Index*>(source->mIndex);
     for (int row = 0; row < source->GetRowCount(); ++row) {
-        if (sourceIndex->ReadInt(6, row) != 0)
+        if (sourceIndex->ReadInt(TRAINER_LOADEDDB_NL, row) != 0)
             continue;
         unsigned int key = sourceIndex->GetRowKey(row);
         int first, second;
@@ -9486,9 +9479,10 @@ struct DatabaseTreeAttachment
     DatabaseTreeAttachmentPayload mPayload;
 };
 
-// The native tree uses fixed 24-byte nodes with a separate attachment chain.
+// The two colours of the nodes. No path from the root has two red nodes in a row.
 enum { NODE_BLACK, NODE_RED };
 
+// The native tree uses fixed 24-byte nodes with a separate attachment chain.
 struct DatabaseTreeNode
 {
     ~DatabaseTreeNode();
@@ -10411,3 +10405,21 @@ int cDatabaseTableManager::GetStoredReplacementRow() const
 #include "common/database/ingamedata/ingameteam.cpp"
 #include "common/database/season.cpp"
 #include "common/database/highscores.cpp"
+
+// The rows of the table by their keys.
+inline cHashTable* DatabaseTableDescriptor::GetLookup() const
+{
+    return mState;
+}
+
+// A random number below range, from the numbers of this game.
+inline int cBackend::GetRandomNumber(int range, const char* file, int line)
+{
+    return mRandom.Random(range, file, line);
+}
+
+// The team at bat: the home team, 0, or the visitors, 1.
+inline int cBackend::GetTeamAtBat() const
+{
+    return GetBattingSide();
+}
