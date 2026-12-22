@@ -3,6 +3,7 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
+#include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "unk/native_render_api.h"
 #include "unk/screeneffects.h"
@@ -19,9 +20,6 @@ extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
 extern "C" void fn_80328E50(int owner, int, int);
 // Starts one of the ballpark's particle effects.
 extern "C" void fn_8030D28C(cParticleManager* particles, int effect);
-// Sets off the crowd's camera flashes.
-extern "C" void fn_802B2518(void* crowd, int, float);
-extern void* lbl_8061EA74;
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -225,7 +223,7 @@ void cScriptCrowdCameraFlash::Begin(cScriptCommandContext* context, int, float, 
     if (view == context->mScene->GetLayer(cSceneBase::kMainLayer)) {
         const cTimelineSamples& samples = context->mScene->mSamples;
         if (samples.HasEvent(BALLEVENT_HOMERUN) || samples.HasEvent(BALLEVENT_STRIKEOUT))
-            fn_802B2518(lbl_8061EA74, 2, 300.0f);
+            gCameraFlashes->Start(2, 300.0f);
     }
 }
 
