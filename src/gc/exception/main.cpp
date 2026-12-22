@@ -160,7 +160,7 @@ extern const char* lbl_8061B9A8;
 extern int lbl_8061B988;
 extern int lbl_8061B9AC;
 extern int lbl_8061BE30;
-extern int lbl_8061CBD0;
+extern int gDisableCheckSwings;
 extern int lbl_80620338;
 extern int lbl_8062033C;
 extern int lbl_80620340;
@@ -342,7 +342,7 @@ void InitializeSystem(int argc, char** argv)
     lbl_80620338 = ini->GetInt("display_batting_swing_lines", 0);
     lbl_8062033C = ini->GetInt("display_batting_check_swing_lines", 0);
     lbl_80620340 = ini->GetInt("display_batting_bat_ball_contact_lines", 0);
-    lbl_8061CBD0 = ini->GetInt("disable_check_swings", 0);
+    gDisableCheckSwings = ini->GetInt("disable_check_swings", 0);
     lbl_8061BE30 = 1;
     AudioSystem::Get();
     DVDChangeDir("DATA");

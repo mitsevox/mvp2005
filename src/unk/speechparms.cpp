@@ -8,7 +8,7 @@
 #include <math.h>
 
 // What the batter means to do. 7 is a bunt for a hit.
-extern "C" int fn_803445A0(const cBatterAIUnkPair* pair);
+extern "C" int fn_803445A0(const cBatterOffer* pair);
 
 // What the lines have said about one subject, as bits. What a line says counts from the next line on.
 struct SaidBits {
@@ -484,7 +484,7 @@ int PitchCountToMask(int pitches)
 int BuntToMask(const PlayState* play)
 {
     int mask = 0;
-    if (fn_803445A0(&play->mPitcher->mScene->mUnk700->mUnk3A4->mUnk28C) == 7) {
+    if (fn_803445A0(&play->mPitcher->mScene->mUnk700->mUnk3A4->mOffer) == 7) {
         mask |= 8;
     } else {
         mask |= 0x10;

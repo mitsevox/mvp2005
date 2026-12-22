@@ -1,4 +1,4 @@
-# cBatterAI::Unk801CEB34 (0x801CEB34)
+# cBatterAI::GetBoxPlaceOffset (0x801CEB34)
 
 The body returns zero without a current batter. Otherwise it measures the horizontal
 length of the batter's +0x320 vector and of the point obtained through 0x801C34D0,

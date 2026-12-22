@@ -10,4 +10,4 @@ fields, and prepares the current base and up to two farther ones.
 
 The indexed form stays in the comparison-only runner object.
 
-Exact (100% objdiff) with the indexed records and an inline `Option::Set` for the two leading words.
+Exact (100% objdiff) with the indexed records and an inline `Status::Set` for the two leading words.
