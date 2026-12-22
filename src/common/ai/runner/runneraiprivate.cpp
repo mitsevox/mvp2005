@@ -2477,9 +2477,9 @@ void cRunnerAIPrivate::UpdateBatterBases() {
     mManager->mUnk3A4->mUnkE0.mUnk28 = lastSafe;
 }
 
-// The runner's first step when the ball is hit, before the fielders have settled who goes after it. A
-// forced runner goes on a grounder. On a ball off the ground only the runners from first and second
-// go, and on a low one only if it comes down well in front of the nearest infielder.
+// The runner's first step when the ball is hit, before the fielders have settled who goes after it.
+// A forced runner goes on a grounder. On a ball off the ground only the runners from first and
+// second go, and on a low one only if it comes down in front of the nearest infielder.
 inline void cRunnerAIPrivate::RunOnContact(cPlayer* runner, cRunnerCommand* command) {
     cBallActor* ball = mScene->mBall;
     if (ball->Unk8018B648()) {
@@ -2563,8 +2563,8 @@ inline void cRunnerAIPrivate::LeadOnFlyBall(cRunnerCommand* command, int base, f
     }
 }
 
-// What a runner does under a fly ball: hold, go back, tag up or lead off, by where a fielder meets the
-// ball and how long the throw behind the runner takes. caught is set when they read it as an out.
+// What a runner does under a fly ball: hold, go back, tag up or lead off, by where a fielder meets
+// the ball and how long the throw behind the runner takes. caught is set when they read it as an out.
 inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* command, bool caught) {
     cRunnerCommand* previous = mCommands.Get(runner->mSlot);
     if (previous->mState == RUNASSIGNMENT_TAGUP) {
@@ -2599,10 +2599,10 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
     float backTime = mRunnerAI->EstimateRunnerTime(runner->mSlot, base);
     float runTime = runner->GetRunTime(GetBasePosition(base), GetBasePosition(next), 4, 11, 0);
     COORD3 offset = Subtract(spot, fielder->GetPosition());
-    throwBack = mManager->mFielderAI->EstimateBallTransferTime(ball, fielder, base,
-                                                               GetBasePosition(base), &offset, 0, 0);
-    throwNext = mManager->mFielderAI->EstimateBallTransferTime(ball, fielder, next,
-                                                               GetBasePosition(base), &offset, 0, 0);
+    throwBack = mManager->mFielderAI->EstimateBallTransferTime(
+        ball, fielder, base, GetBasePosition(base), &offset, 0, 0);
+    throwNext = mManager->mFielderAI->EstimateBallTransferTime(
+        ball, fielder, next, GetBasePosition(base), &offset, 0, 0);
     float risk = GetRiskAllowance(runner, next, 1);
     if (next > 0)
         throwNext += risk;
@@ -2631,9 +2631,7 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
         LeadOnFlyBall(command, next, spare);
     } else {
         const float close = 0.25f;
-        bool go = false;
-        if (mBallRead != BALLREAD_CAUGHT || (caught && onFirst))
-            go = true;
+        bool go = mBallRead != BALLREAD_CAUGHT || (caught && onFirst);
         float margin = runTime - throwNext;
         float needed = movement.GetForceBase(0) == next ? 1.0f : 0.5f;
         int kind;
@@ -2675,8 +2673,8 @@ inline void cRunnerAIPrivate::RunOnFlyBall(cPlayer* runner, cRunnerCommand* comm
     }
 }
 
-// Picks the base the batter makes for while their fly ball is in the air: as far as the runners ahead
-// leave free. One who stops at first rounds it.
+// Picks the base the batter makes for while their fly ball is in the air: as far as the runners
+// ahead leave free. One who stops at first rounds it.
 inline void cRunnerAIPrivate::RunBatterOnFlyBall(cPlayer* batter, cRunnerCommand* command) {
     cPlayerPart58C& movement = *batter;
     cBallActor* ball = mScene->mBall;
@@ -2718,6 +2716,47 @@ inline void cRunnerAIPrivate::RunBatterOnFlyBall(cPlayer* batter, cRunnerCommand
                      command->mBase);
     if (ball->Unk8018B648())
         command->mUnk08 = 1;
+}
+
+// Has a runner act on a ball in the air by how they read it.
+inline void cRunnerAIPrivate::RunOnBallInAir(cPlayer* runner, cRunnerCommand* command) {
+    switch (mBallRead) {
+    case BALLREAD_NONE:
+        break;
+    case BALLREAD_ALLHOME:
+#line 3603
+        command->SetState(RUNASSIGNMENT_ADVANCE, __FILE__, __LINE__);
+        command->mUnk08 = 1;
+        command->mBase = 3;
+        break;
+    case BALLREAD_TWOOUT:
+        command->mBase = MinOf(runner->mTargetBase + 2, 3);
+        mRunnerTable.Add(runner->mSlot, RUNREASON_2OUTFLYBALL,
+                         mScene->mFrameCount * (1.0f / 60.0f), command->mBase);
+        break;
+    case BALLREAD_GOBACK:
+    case BALLREAD_NOTINPLAY:
+#line 3615
+        command->SetState(RUNASSIGNMENT_TAGUP, __FILE__, __LINE__);
+        command->mBase = runner->Unk8035E318();
+        break;
+    case BALLREAD_CONTACT:
+        RunOnContact(runner, command);
+        break;
+    case BALLREAD_FALLS:
+        UpdateTagUp(runner, command);
+        break;
+    case BALLREAD_MAYFALL:
+    case BALLREAD_MAYBECAUGHT:
+        if (mScene->mFrameCount * (1.0f / 60.0f) >= mDecideTime)
+            UpdateTagUp(runner, command);
+        else
+            RunOnFlyBall(runner, command, false);
+        break;
+    case BALLREAD_CAUGHT:
+        RunOnFlyBall(runner, command, true);
+        break;
+    }
 }
 
 // Reads a fly ball again that looked like being caught.
@@ -2842,47 +2881,6 @@ inline void cRunnerAIPrivate::ReadBallInPlay(cPlayer* runner, cRunnerCommand* co
         mBallRead = BALLREAD_CONTACT;
     else
         mBallRead = ReadFlyBall(runner, command, &mDecideTime);
-}
-
-// Has a runner act on a ball in the air by how they read it.
-inline void cRunnerAIPrivate::RunOnBallInAir(cPlayer* runner, cRunnerCommand* command) {
-    switch (mBallRead) {
-    case BALLREAD_NONE:
-        break;
-    case BALLREAD_ALLHOME:
-#line 3603
-        command->SetState(RUNASSIGNMENT_ADVANCE, __FILE__, __LINE__);
-        command->mUnk08 = 1;
-        command->mBase = 3;
-        break;
-    case BALLREAD_TWOOUT:
-        command->mBase = MinOf(runner->mTargetBase + 2, 3);
-        mRunnerTable.Add(runner->mSlot, RUNREASON_2OUTFLYBALL,
-                         mScene->mFrameCount * (1.0f / 60.0f), command->mBase);
-        break;
-    case BALLREAD_GOBACK:
-    case BALLREAD_NOTINPLAY:
-#line 3615
-        command->SetState(RUNASSIGNMENT_TAGUP, __FILE__, __LINE__);
-        command->mBase = runner->Unk8035E318();
-        break;
-    case BALLREAD_CONTACT:
-        RunOnContact(runner, command);
-        break;
-    case BALLREAD_FALLS:
-        UpdateTagUp(runner, command);
-        break;
-    case BALLREAD_MAYFALL:
-    case BALLREAD_MAYBECAUGHT:
-        if (mScene->mFrameCount * (1.0f / 60.0f) >= mDecideTime)
-            UpdateTagUp(runner, command);
-        else
-            RunOnFlyBall(runner, command, false);
-        break;
-    case BALLREAD_CAUGHT:
-        RunOnFlyBall(runner, command, true);
-        break;
-    }
 }
 
 // The distance along the ground from a runner to a base.

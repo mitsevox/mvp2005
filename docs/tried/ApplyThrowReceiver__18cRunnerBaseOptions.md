@@ -13,7 +13,7 @@ The percentages are from trial.py, except the objdiff figures.
 | The same with `mEnabled == 1` | 76.0%, 74 instructions. |
 | The same with the test and the throw in an inline of their own | 70.1%, 78 instructions; with an early return 76.3%, 76 instructions. |
 | The same with `IsThrowSlower(...) == true` | 82.1%, 75 instructions, but the target tests the result against 0. |
-| Indexed options and `Option::Set` | 92.5921% objdiff; 76.0%, 74 instructions against 76. |
+| Indexed options and a `Set` of the option itself | 92.5921% objdiff; 76.0%, 74 instructions against 76. |
 | `mEnabled` and `mState` stored one by one | 59.6%, 75 instructions. |
 | A pointer to the option | 50.7%, 70 instructions. |
 | `IsEnabled(i)` and `Disable(i, state)` on the options object, over `Set` | 76.0%, 74 instructions, the same code as the first row. |
