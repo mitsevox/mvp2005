@@ -2,6 +2,7 @@
 // played after another with no innings between them. The file name is ours: no path names the file,
 // and only the order of its functions and tables marks where it starts and ends.
 #include "common/ai/scenes/scenestates.h"
+#include "common/ai/fielder/fieldergamecannon.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/pitcher/pitcherai.h"
@@ -27,7 +28,6 @@ void fn_8017BB60(cAIManager* manager);
 void fn_8017BBF4(cAIManager* manager);
 void fn_8017BE28(cAIManager* manager);
 void fn_801A505C(cScene* scene);
-void fn_801DB020(cSceneUnk71C* drill);
 }
 
 // Frames from one practice pitch's result to the next pitch.
@@ -317,13 +317,13 @@ void cPracticeLivePlayState::Update()
             int over = 0;
             if (bounceTime > 0.0f && (flightTime > bounceTime + bounceLimit || dead == 1))
                 over = 1;
-            else if (mScene->mUnk718->IsUnk1A4Set() == 1)
+            else if (mScene->mThrowTargets->HasTargetDown() == 1)
                 over = 1;
             else if (distanceSquared > distanceLimit && timeSinceThrow > throwLimit)
                 over = 1;
             if (over == 1) {
                 Select(kStatePracticeEndOfPlay);
-                fn_801DB020(mScene->mUnk71C);
+                mScene->mGameCannon->PickShot();
             }
         } else if (ball->mUnk3F0 - ball->mFlightTime > 0.5f) {
             mFramesLeft = 40;
@@ -371,7 +371,7 @@ void cPracticeEndOfPlayState::Update()
     if (lbl_80619D10->IsPracticeOver())
         Select(kStatePracticeOver);
     if (mScene->GetMode() == 9) {
-        if (mScene->mUnk71C->mState != 2)
+        if (mScene->mGameCannon->IsAimed() == 0)
             return;
         fn_8017BB60(mScene->mUnk700);
     }

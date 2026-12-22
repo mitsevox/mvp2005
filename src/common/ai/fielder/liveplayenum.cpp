@@ -14,7 +14,7 @@ extern "C" int fn_802110F8(FielderPlaySelection* selection, int mode, cPlayer* r
 int FielderPlaySelection::FindQualifyingSavedRunner()
 {
     for (int slot = 12; slot >= 9; --slot) {
-        SavedRunnerRecord* runner = mPlay->mRunnerSelection.GetSavedRunner(slot);
+        SavedRunnerRecord* runner = mLivePlay->mRunnerSelection.GetSavedRunner(slot);
         if (runner->mKind == 2 && runner->mUnk14 == 1 && runner->mUnkC == 1 &&
             runner->mUnk8 < 14400.0f) {
             return runner->mSlot;
@@ -27,7 +27,7 @@ int FielderPlaySelection::FindQualifyingSavedRunner()
 int FielderPlaySelection::FindLastEligibleRunnerSlot()
 {
     for (int slot = 12; slot >= 9; --slot) {
-        if (mPlay->mRunnerSelection.GetRunner(slot)->mPlayer)
+        if (mLivePlay->mRunnerSelection.GetRunner(slot)->mPlayer)
             return slot;
     }
     return -1;
@@ -42,11 +42,11 @@ int FielderPlaySelection::ChooseMode4Action()
 // Mode 3 selects an action by base, using the second base when none was recorded.
 int FielderPlaySelection::ChooseMode3Action()
 {
-    int base = mPlay->mActionBase;
+    int base = mLivePlay->mPredictions.mAction.mBase;
     if (base == -1)
         base = 1;
 
-    if (mPlay->mActionTable != 1) {
+    if (mLivePlay->mPredictions.mAction.mTable != 1) {
         const int choices[4] = {63, 64, 65, 1};
         return choices[base];
     }
@@ -64,7 +64,7 @@ void FielderPlaySelection::EvaluateNoOutsPlay(int mode)
 // Stops at the first qualifying runner, starting with the lead runner.
 bool FielderPlaySelection::HasRunnerForTest(int mode)
 {
-    cRunnerAI* runners = mPlay->mScene->mUnk700->mRunnerAI;
+    cRunnerAI* runners = mLivePlay->mScene->mUnk700->mRunnerAI;
     bool result = false;
     for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
         if (MatchesRunnerTest(mode, runner) == 1) {
@@ -78,7 +78,7 @@ bool FielderPlaySelection::HasRunnerForTest(int mode)
 // Counts runners that satisfy the requested play test.
 int FielderPlaySelection::CountRunnersForTest(int mode)
 {
-    cRunnerAI* runners = mPlay->mScene->mUnk700->mRunnerAI;
+    cRunnerAI* runners = mLivePlay->mScene->mUnk700->mRunnerAI;
     int count = 0;
     for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
         if (MatchesRunnerTest(mode, runner) == 1)
@@ -90,7 +90,7 @@ int FielderPlaySelection::CountRunnersForTest(int mode)
 // Finds the first qualifying runner for a base and reports the runner when requested.
 bool FielderPlaySelection::HasRunnerForBaseTest(int mode, int base, cPlayer** selected)
 {
-    cRunnerAI* runners = mPlay->mScene->mUnk700->mRunnerAI;
+    cRunnerAI* runners = mLivePlay->mScene->mUnk700->mRunnerAI;
     bool result = false;
     for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
         if (fn_802110F8(this, mode, runner, base) == 1) {
@@ -128,7 +128,7 @@ int FielderPlaySelection::MatchesRunnerTest(int mode, cPlayer* player)
 // Finds the first runner eligible for tracking without a base command.
 cPlayer* FielderPlaySelection::FindLeadingRunnerWithoutBaseCommand()
 {
-    cRunnerAI* runners = mPlay->mScene->mUnk700->mRunnerAI;
+    cRunnerAI* runners = mLivePlay->mScene->mUnk700->mRunnerAI;
     cPlayer* result = 0;
     for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
         if (runner->Unk80254B60() == 1) {
@@ -142,7 +142,7 @@ cPlayer* FielderPlaySelection::FindLeadingRunnerWithoutBaseCommand()
 // Reports the first trackable runner and gives its destination base when available.
 int FielderPlaySelection::FindLeadingRunnerDestination(cPlayer** selected)
 {
-    cRunnerAI* runners = mPlay->mScene->mUnk700->mRunnerAI;
+    cRunnerAI* runners = mLivePlay->mScene->mUnk700->mRunnerAI;
     cPlayer* result = 0;
     for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner; runner = runners->GetRunnerBehind(runner, 0)) {
         if (runner->CanTrackBase() == 1) {
@@ -150,14 +150,13 @@ int FielderPlaySelection::FindLeadingRunnerDestination(cPlayer** selected)
             break;
         }
     }
-    if (result) {
-        *selected = result;
-        cPlayerPart58C* state = result;
-        if (state->Unk80254B60() == 1)
-            return state->Unk80255028();
-        int base = state->mTargetBase;
-        if (base <= 2)
-            return base + 1;
-    }
+    if (result == 0)
+        return -1;
+    *selected = result;
+    cPlayerPart58C* state = result;
+    if (state->Unk80254B60() == 1)
+        return state->Unk80255028();
+    if (state->mTargetBase <= 2)
+        return state->mTargetBase + 1;
     return -1;
 }

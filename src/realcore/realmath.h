@@ -73,6 +73,15 @@ extern const COORD3 gZeroCoord3;
 extern const COORD2 gZeroCoord2;
 
 // Vector arithmetic on COORD3. The names are ours; every use is inlined, so the binary keeps none.
+// The point (x, y, z).
+inline COORD3 MakeCoords(float x, float y, float z) {
+    COORD3 c;
+    c.x = x;
+    c.y = y;
+    c.z = z;
+    return c;
+}
+
 inline COORD3 Add(const COORD3& a, const COORD3& b) {
     COORD3 r;
     r.x = a.x + b.x;
@@ -146,6 +155,10 @@ inline void ScaleBy(COORD3& v, float s) {
 
 inline float DotProduct(const COORD3& a, const COORD3& b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+inline float LengthSquared(COORD3 v) {
+    return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
 inline float Length(const COORD3& v) {

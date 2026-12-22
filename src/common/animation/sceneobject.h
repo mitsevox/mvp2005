@@ -65,6 +65,14 @@ public:
         mAngles.y = y;
         mAngles.z = z;
     }
+
+    // Turns the object to a rotation, which it then holds as a quaternion.
+    void SetQuat(const cQuat& quat) {
+        mMatrixValid = 0;
+        mUseQuat = 1;
+        mQuat = quat;
+    }
+
     void SetScale(const COORD3& scale) {
         mMatrixValid = 0;
         mScale = scale;

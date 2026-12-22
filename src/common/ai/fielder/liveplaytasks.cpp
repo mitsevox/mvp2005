@@ -12,6 +12,7 @@ extern "C" void fn_802123D4(cFielderAIPrivate* fielder, int clearCoverage, int o
 extern "C" void fn_80212550(cFielderAIPrivate* fielder, const COORD3* point,
                              int taskMode, int taskOption, float first, float second);
 extern "C" bool fn_80215E94(cFielderAIPrivate* fielder, const cPlayer* player, const COORD3* point, int wide);
+extern "C" void fn_801E8A3C(cFielderAIPrivate* fielder, int slot, int option);
 extern "C" void fn_8021C24C(cFielderAIPrivate* fielder, cPlayer* player);
 extern "C" void fn_8021D5D4(cFielderAIPrivate* fielder, int slot, FielderTaskRecord* record);
 extern "C" bool fn_80226BC0(cFielderAIPrivate* fielder);
@@ -20,7 +21,7 @@ extern "C" void fn_80229EF8(cFielderAIPrivate* fielder, int slot, int base, int 
 // Applies the extra fielding check only when a controlled defender has an assignment.
 bool cFielderAIPrivate::PassesControlledFielderCheck()
 {
-    if (mLivePlay->Unk802055F4() == 1 && !mLivePlay->IsSceneOptionMode2()) {
+    if (mLivePlay->IsUserFielding() == 1 && !mLivePlay->IsSceneOptionMode2()) {
         cFielderAIPrivate* fielderAI = mLivePlay->mFielderAI;
         if (fielderAI->mPrimaryFielderCount != 0 || fielderAI->mSecondaryFielderCount != 0)
             return fn_80226BC0(this);
@@ -147,7 +148,7 @@ void BaseFielderAssignments::Clear(int base)
 // Unassigns every base before the live-play AI rebuilds its assignments.
 void BaseFielderAssignments::Reset()
 {
-    for (int base = 0; base < 4; ++base)
+    for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base)
         mSlots[base] = -1;
 }
 
@@ -155,7 +156,7 @@ void BaseFielderAssignments::Reset()
 int BaseFielderAssignments::FindLastAssignedBase(int slot)
 {
     int last = -1;
-    for (int base = 0; base < 4; ++base) {
+    for (FieldBase base = BASE_FIRST; base < NUM_BASES; ++base) {
         if (mSlots[base] == slot)
             last = base;
     }
@@ -265,10 +266,12 @@ int CompareLivePlayBaseRanks(const void* left, const void* right)
 {
     const LivePlayBaseRank* a = (const LivePlayBaseRank*)left;
     const LivePlayBaseRank* b = (const LivePlayBaseRank*)right;
-    int difference = (int)((unsigned int)a->mRank - (unsigned int)b->mRank);
+    int difference = a->mRank - b->mRank;
     if (difference < 0)
         return -1;
-    return difference > 0;
+    if (difference > 0)
+        return 1;
+    return 0;
 }
 
 // Sorts candidate slots by the primary score alone.
@@ -345,25 +348,21 @@ void cFielderAIPrivate::ResetFirstTaskOptions()
 {
     FielderTaskRecord* record = mLivePlay->mTaskFielder;
     if (record->mTaskCount > 0) {
-        FielderTask& task = record->mTasks[0];
-        task.mUnkA4 = 1;
-        task.mUnkAC = 0;
-        task.mUnk80 = 0.0f;
-        task.mUnk9C = 0;
+        record->mTasks[0].ResetOptions();
     }
 }
 
 // Marks the selected fielder and queues the task for the given base.
 void cFielderAIPrivate::AssignSelectedFielderToBase(int base)
 {
-    mLivePlay->mAssignments[mLivePlay->mTaskFielderSlot].mFlag = 1;
+    mLivePlay->mPredictions.mAssignments[mLivePlay->mTaskFielderSlot].mFlag = 1;
     QueueBaseCoverTask(base, 1);
 }
 
 // Records the selected fielder in the coverage table before queuing the task.
 void cFielderAIPrivate::AssignSelectedFielderToCoverBase(int base)
 {
-    mLivePlay->mAssignments[mLivePlay->mTaskFielderSlot].mFlag = 1;
+    mLivePlay->mPredictions.mAssignments[mLivePlay->mTaskFielderSlot].mFlag = 1;
     mLivePlay->mBaseAssignmentsC0.mSlots[base] = mLivePlay->mTaskFielderSlot;
     QueueBaseCoverTask(base, 1);
 }
@@ -401,6 +400,16 @@ void cFielderAIPrivate::AssignSelectedFielderToFirstBase(int value)
 {
     mLivePlay->mBaseAssignmentsC0.mSlots[0] = mLivePlay->mTaskFielderSlot;
     EvaluateAdditionalFielderTask(value);
+}
+
+// Sends the selected fielder to help at a base, and to back it up when a runner is near it.
+void cFielderAIPrivate::AssignSelectedFielderToSecondaryBase(int base)
+{
+    mLivePlay->mBaseAssignmentsD4.mSlots[base] = mLivePlay->mTaskFielderSlot;
+    if (HasRunnerForBaseTest(5, base, 0) == 1)
+        QueueAlternateBaseTask(base, 2, 3);
+    else
+        fn_80214F1C(this, 1, 2, -1.0f);
 }
 
 // Sends the selected outfielder to the backup point for its lineup position.
@@ -483,24 +492,15 @@ void cFielderAIPrivate::UpdateTimedFielderTask(int slot, FielderTaskRecord* reco
     }
 }
 
-// Restores the options used when the AI starts considering this task again.
-static inline void ResetTaskOptions(FielderTask& task)
-{
-    task.mUnkA4 = 1;
-    task.mUnkAC = 0;
-    task.mUnk80 = 0.0f;
-    task.mUnk9C = 0;
-}
-
 // Keeps the current options only while the assigned fielder still holds the ball for this slot.
 void cFielderAIPrivate::ResetTaskOptionsForOtherHolder(int slot, FielderTaskRecord* record)
 {
-    cLivePlayAI* play = mLivePlay;
-    cPlayer* defender = play->mDefenders[slot];
-    cPlayer* holder = play->mBall->mAttachedPlayer;
-    if (holder == defender && holder->mInt460 == slot)
-        return;
-    ResetTaskOptions(record->mTasks[0]);
+    cPlayer* defender = mLivePlay->GetDefender(slot);
+    cPlayer* holder = mLivePlay->mBall->mAttachedPlayer;
+    if (holder != defender)
+        record->mTasks[0].ResetOptions();
+    else if (holder->mInt460 != slot)
+        record->mTasks[0].ResetOptions();
 }
 
 // Queues alternate home-plate coverage when the pitcher is in the accepted animation states.
@@ -533,7 +533,7 @@ void cFielderAIPrivate::UpdateWhenBallHolderNotPrimary()
 // Clears the prior selections and gives the ball holder the primary assignment.
 bool cFielderAIPrivate::AssignBallHolderAsPrimary()
 {
-    if (!mLivePlay->Unk802055F4())
+    if (!mLivePlay->IsUserFielding())
         return false;
 
     float resetTime = -1.0f;
@@ -551,8 +551,76 @@ bool cFielderAIPrivate::AssignBallHolderAsPrimary()
 // Starts a fresh evaluation of the task before refreshing assignments for its fielder.
 void cFielderAIPrivate::ResetTaskOptionsAndRefreshAssignments(int slot, FielderTaskRecord* record)
 {
-    ResetTaskOptions(record->mTasks[0]);
+    record->mTasks[0].ResetOptions();
     RefreshFielderAssignments(slot, 0);
+}
+
+// Task 5 lasts until the fielder's runner watch ends.
+void cFielderAIPrivate::UpdateTask5(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mTasks[0];
+    cPlayer* fielder = mLivePlay->GetDefender(slot);
+    if (mLivePlay->IsUserFielding() == 1)
+        fn_801E8A3C(mLivePlay->mFielderAI, slot, -1);
+    if (fielder->mInt98 == 0)
+        task.ResetOptions();
+}
+
+// Task 15 counts how long it has run until a runner can be put out, and then plans the bases again.
+void cFielderAIPrivate::UpdateTask15(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mTasks[0];
+    task.mRemainingTime += 1.0f / 60.0f;
+    mLivePlay->mUnk30 = 7;
+    if (HasRunnerForTest(3) == 1) {
+        mLivePlay->mUnk19C = 0;
+        AssignBaseCovers(1);
+        RefreshFielderAssignments(slot, 0);
+    }
+}
+
+// Task 21 ends once a player other than its target has the ball.
+void cFielderAIPrivate::UpdateTask21(int, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mTasks[0];
+    cBallActor* ball = mLivePlay->mBall;
+    if (task.mUnkA4 == 1)
+        task.mUnkA4 = 0;
+    if (task.mTargetPlayer != 0 && ball->mAttachedPlayer != 0
+        && ball->mAttachedPlayer != task.mTargetPlayer)
+        task.ResetOptions();
+}
+
+// Task 31 waits for a runner who can be put out, and then plans the bases again.
+void cFielderAIPrivate::UpdateTask31(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mTasks[0];
+    if (task.mUnkA4 == 1)
+        task.mUnkA4 = 0;
+    if (HasRunnerForTest(3) == 1) {
+        AssignBaseCovers(1);
+        RefreshFielderAssignments(slot, 0);
+    }
+}
+
+// Task 39 starts over while the fielder is in one of two kinds of animation.
+void cFielderAIPrivate::UpdateTask39(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mTasks[0];
+    cPlayer* fielder = mLivePlay->GetDefender(slot);
+    if (IsAnimationCode13To15(fielder, 0) == 1 || Unk8026DB3C(fielder, 0) == 1)
+        task.ResetOptions();
+}
+
+// Whether any fielder is in one of the animations 20 to 27.
+bool cFielderAIPrivate::IsAnyFielderInCode20To27()
+{
+    for (cPositionIterator it(mLivePlay->mScene, POSITIONS_FIELDERS);
+         it.GetPosition() != cPositionIterator::END; ++it) {
+        if (IsAnimationCode20To27(mLivePlay->GetDefender(it.GetPosition()), 0))
+            return true;
+    }
+    return false;
 }
 
 // Task 45 leaves the fielder's current assignments in place.

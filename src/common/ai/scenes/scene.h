@@ -46,13 +46,17 @@ class cBatActor;
 class cUmpire;
 class cUmpireAI;
 class cSceneObject;
+struct cSceneUnk6B8;
 class cRunnerAI;
 class cFielderAI;
+class cFielderGameCannon;
+class cThrowTargets;
 
 // In progress: the prefix of a mode-specific scene rules record.
 struct cSceneRules {
     int mDifficulty;          // 0x00 the difficulty for a team nobody controls
-    char mPad4[0x10];         // 0x04 unresolved rule fields
+    int mUnk4;                // 0x04 set when the mode plays out live balls
+    char mPad8[0xC];          // 0x08 unresolved
     int mUnk14;               // 0x14 set where the runners keep going on a ball in play
     int mEnableBatterProgression; // 0x18
     char mPad1C[0x14];        // 0x1C unresolved rule fields through +0x2F
@@ -68,7 +72,8 @@ struct cSceneRules {
     int mUnk74;               // 0x74 the pitcher is nobody on the roster
     char mPad78[4];           // 0x78
     int mUnk7C;               // 0x7C pitches start without waiting for everyone to be in place
-    int mUnk80;               // 0x80 a pitcher in animation code 6 goes back to waiting
+    int mUnk80;               // 0x80 fielders keep their last command, and a pitcher in animation
+                              //      code 6 goes back to waiting
     int mAlwaysStretch;       // 0x84
 };
 
@@ -234,28 +239,16 @@ enum ePlayerSlot {
     kSlotBatter = 9,
     kSlotRunnerFirst = 10,
     kSlotRunnerSecond = 11,
-    kSlotRunnerThird = 12
+    kSlotRunnerThird = 12,
+    kSlotLast = 21
 };
 
-// What the scene's +0x718 points to in mode 9 (0x1A8 bytes, constructor 0x801D9774). In progress:
-// what it is and its other members are unknown.
-class cSceneUnk718 {
-public:
-    // Whether +0x1A4 holds an index.
-    int IsUnk1A4Set() const { return mUnk1A4 != -1; }
-
-private:
-    char mPad0[0x1A4];           // 0x000 layout unknown
-    int mUnk1A4;                 // 0x1A4 an index, or -1
-};
-
-// What the scene's +0x71C points to in mode 9 (0x6C bytes, constructor 0x801DA124): it picks where
-// the next throw goes. In progress: its other members are unknown.
-class cSceneUnk71C {
-public:
-    char mPad0[0x68];            // 0x00 layout unknown
-    int mState;                  // 0x68 1 once a throw is picked; the next play waits for 2
-};
+// The next slot. A walk ends one past the last.
+inline ePlayerSlot& operator++(ePlayerSlot& slot)
+{
+    slot = slot <= kSlotLast ? (ePlayerSlot)(slot + 1) : slot;
+    return slot;
+}
 
 // In progress: only the members that reconstructed code reads are declared.
 class cScene : public cSceneBase, public cStateRegistry {
@@ -294,7 +287,7 @@ public:
     cUmpire* mUmpires[4];       // 0x690 the four umpire actors
     cPlayer* mBullpenCatchers[2][2]; // 0x6A0 catchers by team and bullpen slot
     cPlayer* mTeamManagers[2];  // 0x6B0 the two team manager actors
-    char mPad6B8[4];            // 0x6B8 layout unknown
+    cSceneUnk6B8* mUnk6B8;      // 0x6B8 unknown use: the dugout lookup at 0x801837F4 reads it
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     cStadiumScoreboard* mScoreboard; // 0x6C0 stadium scoreboard
     char mPad6C4[8];             // 0x6C4 layout unknown
@@ -314,8 +307,8 @@ public:
     cSceneEventNode mSceneEventNode; // 0x704 delivers gameplay events
     cScriptManager* mScriptManager; // 0x710 starts the scripts that play between pitches
     cScriptInput* mScriptInput;  // 0x714 lets the controllers skip the scripts
-    cSceneUnk718* mUnk718;       // 0x718 built in mode 9 only
-    cSceneUnk71C* mUnk71C;       // 0x71C built in mode 9 only
+    cThrowTargets* mThrowTargets; // 0x718 the throwing practice's targets, built in mode 9 only
+    cFielderGameCannon* mGameCannon; // 0x71C the throwing practice's cannon, built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
     char mPad724[0x20];          // 0x724 layout unknown
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
@@ -330,6 +323,8 @@ public:
 
     // The kind of game or practice the scene plays.
     int GetMode() { return mMode; }
+    // Whether the scene is the game cannon practice, where the fielders throw at targets.
+    bool IsGameCannon() const { return mMode == 9; }
 
     // The controller assignment for the requested side, or -1 when no controller is assigned.
     // Indices 0..2 select assignment entries directly; 3 and 4 resolve the two game sides.
