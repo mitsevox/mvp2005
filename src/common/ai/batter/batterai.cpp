@@ -1189,7 +1189,7 @@ float cBatterAI::DrawHitDirection() {
 #line 3024
             direction += Interpolate(-9.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 12.0f);
         } else {
-            Unk80303CA0("Using different LR variance plan", 2.0f, 0.3f, 0.23f);
+            ShowDebugText(2.0f, 0.3f, 0.23f, "Using different LR variance plan");
             if (mSwing.mTimingShare >= 0.0f)
 #line 3034
                 direction = Interpolate(70.0f, mScene->RandomFloat(1.0f, __FILE__, __LINE__), 88.0f);
