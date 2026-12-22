@@ -30,7 +30,6 @@
 
 extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 extern "C" void fn_802CA3E4(void* skeletons);
-extern "C" void fn_802B0778(cAssetManager* manager);
 
 // Prints to the debug output; a retail game has none.
 extern "C" void fn_8033E884(const char* text);
@@ -211,7 +210,7 @@ void cFEManager::Purge()
     cFEPictureLoader::Get()->CancelLoads();
     fn_800C6624(fn_800C5E28());
     cFEPictureLoader::Get()->ReleaseFinished();
-    fn_802B0778(lbl_8061E978);
+    lbl_8061E978->ReleaseAllShapes();
     if (!sFirstMenus) {
         fn_800A18C0(cSeason::Get());
         lbl_8061977C->ReleaseSources(1, 0);

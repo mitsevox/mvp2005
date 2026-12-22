@@ -143,6 +143,12 @@ struct SHAPEHOTSPOTS {
     int count;
 };
 
+// One point of a picture. SHP_HOT_SPOTS keeps a list of them.
+struct SHAPEHOTSPOT {
+    int x;
+    int y;
+};
+
 // SHP_NAME starts its zero-terminated text after the common header word.
 struct SHAPENAME {
     unsigned int typeAndNext;
@@ -162,6 +168,9 @@ SHAPE* SHAPE_find(void* archive, const char* name);
 extern "C" SHAPE* SHAPE_create(int width, int height, int bpp, int clutbpp, int mipmaps, int memtype,
                                int commentSize, int metalSize);
 extern "C" void SHAPE_destroy(SHAPE* shape);
+extern "C" void* SHAPE_hotspots(SHAPE* shape);
+extern "C" unsigned int SHAPE_readpixel(const SHAPE* shape, int x, int y, int mip);
+extern "C" void SHAPE_writepixel(SHAPE* shape, int x, int y, int mip, unsigned int pixel);
 extern "C" int SHAPE_getpixeloffset(const SHAPE* shape, int x, int y, int mipmap);
 extern "C" void* SHAPE_getpixeladr(SHAPE* shape, int x, int y, int mipmap);
 extern "C" void* (*SHAPE_memalloc)(const char* name, int size, int flags, int alignment, int memtype);
@@ -188,6 +197,13 @@ inline const void* INLINESHAPE_data(const SHAPE* shp) {
 inline SHAPE* INLINESHAPE_pointer(void* shpfile, int shpindex) {
     SHAPEFILE* file = (SHAPEFILE*)shpfile;
     return (SHAPE*)((char*)file + file->tbl[shpindex].offset);
+}
+
+// The same shape as INLINESHAPE_pointer gives, by stepping a pointer through the table instead of
+// indexing it.
+inline SHAPE* GetShape(void* shpfile, int shpindex) {
+    SHAPEFILE* file = (SHAPEFILE*)shpfile;
+    return (SHAPE*)((char*)file + (file->tbl + shpindex)->offset);
 }
 
 // Follows a relative record link, returning null at the end of the chain.

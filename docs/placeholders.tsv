@@ -36,6 +36,7 @@ class	cActionGoal16	src/common/animation/movementgoal.h
 class	cActionGoal17	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h
+class	cActorRenderClientUnk80305B88	src/unk/actorrenderclient.h
 class	cBallFlightUnkAB4	src/common/ai/physics/ball.h
 class	cBallFlightUnkData	src/common/ai/physics/ball.h
 class	cBallFlightUnkRecord	src/common/ai/physics/ball.h
@@ -66,6 +67,8 @@ declared	DatabaseStandings::Unk10	src/common/database/teamrecords.h
 declared	DatabaseStandings::Unk18	src/common/database/teamrecords.h
 declared	DatabaseStandings::Unk30	src/common/database/teamrecords.h
 declared	DatabaseStandings::Unk38	src/common/database/teamrecords.h
+declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
+declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GCInterface::UpdateTaskUnk8	src/realmemcard/gc_interface.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
@@ -241,6 +244,7 @@ declared	cRenderManagerBase::Slot4	src/unk/native_render_api.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
+declared	cStadiumAssets::GetUnkAEC	src/common/assetmanager/assetmanager.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
 declared	cUserPickupBallGoal::GetUnk48	src/common/animation/userpickupballgoal.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
@@ -708,6 +712,7 @@ symbol	ChooserSlot13__13cRandomLoadedP7cChoiceP14cChooseContext	0x802ACB24
 symbol	ChooserSlot12__13cRandomLoadedP7cChoiceP14cChooseContexti	0x802ACB2C
 symbol	ChooserSlot13__20cShortestPathChooserP7cChoiceP14cChooseContext	0x802ACB7C
 symbol	ChooserSlot12__20cShortestPathChooserP7cChoiceP14cChooseContexti	0x802ACB84
+symbol	Unk802ACDB4__Fv	0x802ACDB4
 symbol	LoadUnk802B8F6C__FPCc	0x802B8F6C
 symbol	ReleaseUnk802B8FC0__Fv	0x802B8FC0
 symbol	LoadUnk802B9098__FPCc	0x802B9098
@@ -758,6 +763,7 @@ symbol	Unk14__12GeomMaterial	0x8035ED3C
 symbol	Unk18__12GeomMaterial	0x8035ED44
 symbol	Unk1C__12GeomMaterial	0x8035ED4C
 symbol	Unk20__12GeomMaterial	0x8035ED54
+symbol	Unk8035EE7C__Q28EAGLAnim17FnDefaultAnimBank	0x8035EE7C
 symbol	Unk08__16GeomIntersection	0x8035F590
 symbol	Unk08__22GeomIntersectionRecord	0x8035F60C
 symbol	Unk10__22GeomIntersectionRecord	0x8035F614

@@ -73,6 +73,7 @@ public:
     DynamicLoader(void* data, unsigned int length, SearchCallback search);
     DynamicLoader(void* data, unsigned int length, void* reloc, bool deferResolve, SearchCallback search);
     ~DynamicLoader();
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* pointer, unsigned int size) {
         EAGLInternal::EAGLFree(pointer, size);
     }
