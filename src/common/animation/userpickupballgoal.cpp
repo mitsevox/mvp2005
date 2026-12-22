@@ -124,6 +124,14 @@ float cUserPickupBallGoal::GetRunSpeed(cPlayer* player)
     return speed;
 }
 
+// Gives the points of the move being made, and leaves the choice of the next one open.
+void cUserPickupBallGoal::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
+                                         COORD3* points, int* selection, int pointCount)
+{
+    FillPoints(target, pointCount, selection, points);
+    target->mUnkD8 = 0;
+}
+
 // Carries the requested heading, running pace and fielding mode into this pickup.
 bool cUserPickupBallGoal::CopyOverrides(const cUserPickupBallGoal* other)
 {

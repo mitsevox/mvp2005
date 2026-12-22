@@ -65,7 +65,7 @@ cPlayerAction* cMovementRequest::GetNextAction()
 }
 
 // Gets the player that owns this movement request.
-extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request)
+extern "C" cPlayer* GetMovementRequestOwner(const cMovementRequest* request)
 {
     return request->mAction->mOwner;
 }
@@ -112,8 +112,7 @@ void cMovementRequest::MeasureFromStart(cPlayer* player, unsigned int animation,
     state.mFlags = cAnimationState::kHasTransform | cAnimationState::kHasTime
                  | cAnimationState::kHasKind;
     int flags = option ? 4 : 0;
-    player->mNodes618[0]->PlayAhead(&state, animation, event, time, position, angles, 0,
-                                    flags | 1);
+    player->mNodes618[0]->PlayAhead(&state, animation, event, time, position, angles, 0, flags | 1);
 }
 
 // The same from where the player stands and faces now, so the place it gives is on the field.

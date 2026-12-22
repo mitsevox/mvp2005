@@ -4,10 +4,13 @@
 #include "common/animation/matrixchooser.h"
 #include "common/clamp.h"
 #include "common/ai/fielder/fielderai.h"
+#include "common/ai/general/fieldpoints.h"
+#include "common/ai/general/stadium.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
+#include "eagl/transform.h"
 #include "gamelib/animlib/animgraph.h"
 #include "unk/debugtext.h"
 
@@ -16,12 +19,12 @@ unsigned int fn_80296998(cGoalMovement* movement, int, unsigned int);
 float fn_802958F4(cGoalMovement* movement, cPlayer* player, float speed, cChooseTarget* target);
 void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target, int event,
                  float time, COORD3* points, int* selection, int pointCount);
-// Of the catch goal: sets the measures its choosers read, corrects the catch to the ball's path,
-// and chooses the kind of catch.
-void fn_80280418(cCatchGoal* goal, cPlayer* player, cChooseTarget* start);
-int fn_802834E8(cCatchGoal* goal, cPlayer* player, cChooseTarget* target);
+extern const COORD3 gUnitY;
+// How long until the ball's path meets a point, looked for between two times. Also gives where.
+float fn_80191068(cBallActor* ball, const COORD3& point, COORD3* meeting, float from, float to, int);
+// Picks the kind of catch and where it is made.
 void fn_80281A7C(cCatchGoal* goal, cPlayer* player, cChooseTarget* target);
-cPlayer* GetMovementRequestOwner(cMovementRequest* request);
+cPlayer* GetMovementRequestOwner(const cMovementRequest* request);
 cTPScene* GetMovementRequestScene(cMovementRequest* request);
 }
 
@@ -32,7 +35,6 @@ struct cCatchPointList {
     unsigned int mLoaded : 1;   // 0x97
 };
 
-extern const COORD3 lbl_805DED28[];
 extern cCatchPointList gCatchPoints[];
 extern unsigned int lbl_806242B0;
 extern unsigned int lbl_806242B4;
@@ -45,6 +47,13 @@ extern int gNeverDropActive;
 extern float lbl_8061E6C8;
 extern float lbl_8061E6CC;
 extern float lbl_8061E6D0;
+extern float lbl_8061E6E4;
+extern float lbl_8061E6E8;
+extern float lbl_8061E6EC;
+extern float lbl_8061E6F0;
+extern float lbl_8061E6F4;
+extern float lbl_8061E6F8;
+extern float lbl_8061E6FC;
 
 // Clears the request for a new catch.
 void cCatchGoal::Reset()
@@ -284,13 +293,12 @@ cCatchGoal* cCatchGoal::SetFlag23(int enabled)
 // meets the ball. Returns 1 while it goes on, 2 when the fielder misses, and 0 at the end.
 int cCatchGoal::Update(cPlayer* player)
 {
-    cTPScene* scene = player->mScene;
     cAnimationNode* node = player->mNodes618[0];
+    cTPScene* scene = player->mScene;
     unsigned int kind = node->mKindId;
     float now = scene->GetFrameTime();
     COORD3 position = player->GetGroundPosition();
     cBallActor* ball = (cBallActor*)GetWatchedObject(player);
-    unsigned int state;
     if (mFlag10) {
         if (IsAnimationCode9Or11(player, 0) && ball) {
             COORD3 ballPosition = ball->GetPosition();
@@ -336,15 +344,15 @@ int cCatchGoal::Update(cPlayer* player)
         if (mRollingSpeedKind == 1)
             mFlag24 = 1;
         if (!mFlag11)
-            fn_80280418(this, player, 0);
+            SetChooserValues(player, 0);
         unsigned int key = GetEventKey(mEvent);
-        state = GetState(mAnimation, player, 0, 0, 0, 0);
+        unsigned int state = GetState(mAnimation, player, 0, 0, 0, 0);
         float time;
         cAnimationState start;
         time = 0.0f;
+        start.mFlags = cAnimationState::kHasTime | cAnimationState::kHasKind;
         start.mKindId = state;
         start.mTime = 0.0f;
-        start.mFlags = cAnimationState::kHasTime | cAnimationState::kHasKind;
         node->PlayAhead(&start, state, key, &time, 0);
         mTimeToCatch = time;
         if (mHasTime && mTimeToCatch >= 0.0f)
@@ -359,7 +367,7 @@ int cCatchGoal::Update(cPlayer* player)
             mFlag28 = 1;
         }
         if (!mFlag11)
-            fn_80280418(this, player, 0);
+            SetChooserValues(player, 0);
         SetReachPoints(mAnimation, player);
         if (mUnk7C == 4) {
             if (mAnimation != 12 && mAnimation != 13 && kind != 0xEA68D008 && kind != 0xBC3E4517
@@ -375,7 +383,7 @@ int cCatchGoal::Update(cPlayer* player)
     unsigned int first = 0;
     unsigned int second = 0;
     unsigned int before = 0;
-    state = GetState(mAnimation, player, 0, &first, &second, &before);
+    unsigned int state = GetState(mAnimation, player, 0, &first, &second, &before);
     mTimeToCatch = GetTimeToEvent(player, state);
     if (mHasTime && mUnk0C <= 2) {
         float rate = GetRateNeeded(player, now);
@@ -778,7 +786,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
     unsigned int state = GetState(mAnimation, player, target, 0, 0, &before);
     unsigned int key = GetEventKey(event);
     if (!mFlag11)
-        fn_80280418(this, player, target);
+        SetChooserValues(player, target);
     float left = 0.0f;
     if (before)
         node->PlayAhead(target, before, lbl_806242B4, &left, 2);
@@ -786,7 +794,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
         node->PlayAhead(target, state, lbl_806242B0, &left, 2);
     target->AddPlanTime(left);
     if (!mFlag11)
-        fn_80280418(this, player, target);
+        SetChooserValues(player, target);
     int flags = 0;
     left = 0.0f;
     if (time >= 0.0f) {
@@ -1020,10 +1028,138 @@ float cCatchGoal::GetTimeToEvent(cPlayer* player, unsigned int state)
 // Works the catch out, and once more when the first answer moved it.
 void cCatchGoal::Plan(cPlayer* player, cChooseTarget* target, cChooseTarget* start)
 {
-    fn_80280418(this, player, start);
-    if (fn_802834E8(this, player, target)) {
-        fn_80280418(this, player, start);
-        fn_802834E8(this, player, target);
+    SetChooserValues(player, start);
+    if (MeetBall(player, target)) {
+        SetChooserValues(player, start);
+        MeetBall(player, target);
+    }
+}
+
+// Gives the choosers and the time cache what they need to pick the animation of the catch: its
+// direction and height, how fast the player moves, and whether the ball is bobbled or dropped.
+void cCatchGoal::SetChooserValues(cPlayer* player, cChooseTarget* target)
+{
+    cTPScene* scene = player->mScene;
+    if (player->mSlot == 1)
+        player->mRecord734.SetInUse(kValue48, 1);
+    int inPlace = 0;
+    if (mUnk7C == 1 && IsBobbled())
+        inPlace = 1;
+    mTimeCache->ClearParameters();
+    float direction = 0.0f;
+    float facing = 0.0f;
+    if (mHasDirection && mHasDestination && (mBallSpeed == -1.0f || mBallSpeed > 88.0f)) {
+        COORD3 position = gZeroCoord3;
+        GetStart(player, target, &position, 0, 0, 0, 0, 0);
+        COORD3 way = Subtract(GetCatchPoint(), position);
+        direction = AngleBetween(Heading(GetDirection()), Heading(way));
+        facing = AngleBetween(direction, Heading(way));
+        if (mUnk7C == 1 && Abs(direction) > 0.7853982f)
+            inPlace = 1;
+    }
+    player->mRecord734.SetValue(kValueCatchDirection, direction);
+    mTimeCache->AddParameter(direction, 3.1415927f, -3.1415927f);
+    player->mRecord734.SetValue(kValueMedDistDirection, facing);
+    mTimeCache->AddParameter(facing, 3.1415927f, -3.1415927f);
+    float turn = 0.0f;
+    float heading;
+    float speed;
+    GetStart(player, target, 0, &heading, &speed, 0, 0, 0);
+    if (mHasDirection) {
+        float wanted = atan2f(mDirection.x, mDirection.z);
+        turn = AngleBetween(heading, wanted);
+    }
+    player->mRecord734.SetValue(kValue19, turn);
+    mTimeCache->AddParameter(turn, 3.1415927f, -3.1415927f);
+    player->mRecord734.SetValue(kValue23, speed);
+    mTimeCache->AddParameter(speed, 393.7008f, 0.0f);
+    player->mRecord734.SetValue(kValue46, -1000.0f);
+    player->mRecord734.SetValue(kValue47, -1000.0f);
+    if (mHasBasePlay && UsesThrowSpot()) {
+        COORD2 spot = GetThrowSpot(mBasePlay.mUnk20, mBasePlay.mUnk24, mBasePlay.mUnk28,
+                                   mBasePlay.mUnk2C);
+        if (mBasePlay.mUnk20 != 7) {
+            player->mRecord734.SetValue(kValue46, spot.x);
+            mTimeCache->AddParameter(spot.x, 2.0f, -2.0f);
+        }
+        player->mRecord734.SetValue(kValue47, spot.y);
+        mTimeCache->AddParameter(spot.y, 2.0f, -2.0f);
+        SetCacheAnimation(player, target);
+        mFlag11 = 1;
+    } else {
+        if (inPlace)
+            mUnk88 = 0.0f;
+        else if (mFlag9 && mUnk7C != 1)
+            mUnk88 = mDriftZ;
+        else
+            mUnk88 = GetSideStep(player, target);
+        player->mRecord734.SetValue(kValue07, mUnk88);
+        mTimeCache->AddParameter(mUnk88, 120.0f, -120.0f);
+        player->mRecord734.SetValue(kValue38, mDriftX);
+        mTimeCache->AddParameter(mDriftX, 120.0f, -120.0f);
+        float ground = 0.0f;
+        float height = 60.0f;
+        if (mHasDestination) {
+            cStadium* stadium = scene->mStadium;
+            ground = stadium->GetHeight(GetCatchPoint());
+            if (player->GetSlot() == 16 || player->GetSlot() == 15)
+                ground = player->mPosition.y;
+            height = GetCatchPoint().y;
+            if (height < 0.0f)
+                height = -height;
+            height -= ground;
+        }
+        player->mRecord734.SetValue(kValue06, height);
+        mTimeCache->AddParameter(height, 120.0f, 0.0f);
+        player->mRecord734.SetInUse(kValue39, mUnk94);
+        mTimeCache->AddParameter((unsigned char)mUnk94);
+        int kind;
+        switch (mAnimation) {
+        case 15:
+            kind = 0;
+            break;
+        case 23:
+            kind = 1;
+            break;
+        case 16:
+            kind = 10;
+            break;
+        case 17:
+            kind = 3;
+            break;
+        case 18:
+            kind = 4;
+            break;
+        case 19:
+            kind = 5;
+            break;
+        case 20:
+            kind = 6;
+            break;
+        case 21:
+            kind = 7;
+            break;
+        case 22:
+            kind = 8;
+            break;
+        default:
+            kind = -1;
+            break;
+        }
+        if (kind != -1)
+            player->mRecord734.SetInUse(kValue35, kind);
+        mTimeCache->AddParameter((unsigned char)kind);
+        int mistake = 0;
+        if (IsBobbled())
+            mistake = 5;
+        if (IsDropped())
+            mistake = 10;
+        player->mRecord734.SetInUse(kValue37, mistake);
+        mTimeCache->AddParameter((unsigned char)mistake);
+        player->mRecord734.SetInUse(kValue41, mRollingSpeedKind);
+        mTimeCache->AddParameter((unsigned char)mRollingSpeedKind);
+        SetCacheAnimation(player, target);
+        mFlag11 = 1;
     }
 }
 
@@ -1041,11 +1177,111 @@ void cCatchGoal::SetHoldRunner(cPlayer* player)
             force = 1;
         if (force) {
             float distance = FlatDistanceSquared(scene->GetPlayer(9)->GetGroundPosition(),
-                                                 lbl_805DED28[0]);
+                                                 kBasePositions[0]);
             if (distance > (lbl_8061E6D0 * 12.0f) * (lbl_8061E6D0 * 12.0f))
                 player->mRecord734.SetInUse(kValue45, 1);
         }
     }
+}
+
+// How far to one side of the player the ball comes, in inches, up to the longest step they have time
+// for.
+float cCatchGoal::GetSideStep(cPlayer* player, cChooseTarget* target)
+{
+    const float none = 0.0f;
+    if (!mHasDestination)
+        return none;
+    COORD3 position = gZeroCoord3;
+    float heading = 0.0f;
+    GetStart(player, target, &position, &heading, 0, 0, 0, 0);
+    position.y = 0.0f;
+    COORD3 point = GetCatchPointOnGround();
+    if (mAnimation == 2)
+        position = player->GetVec320();
+    if (mUnk7C != 1 && mHasDirection)
+        heading = Heading(mDirection);
+    int canStep = 0;
+    switch (mAnimation) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 12:
+    case 13:
+    case 26:
+    case 27:
+        break;
+    default:
+        canStep = 1;
+        break;
+    }
+    float most = 120.0f;
+    int isFielder = 1;
+    if (player->mSlot == 0)
+        isFielder = 0;
+    if (canStep) {
+        switch (mUnk7C) {
+        case 1: {
+            float distance = FlatLengthSquared(Subtract(position, GetCatchPoint()));
+            if (distance > 14400.0f)
+                return 0.0f;
+            if (mHasDirection) {
+                float way = Heading(Subtract(GetCatchPoint(), position));
+                float turn = Abs(AngleBetween(Heading(mDirection), way));
+                if (turn > 0.3926991f)
+                    return 0.0f;
+            }
+            break;
+        }
+        case 2:
+        case 3:
+        case 4: {
+            int isSlow = 0;
+            int isFast = 0;
+            int isFastest = 0;
+            if (mTimeLeft > 0.0f && mBallSpeed > 176.0f) {
+                float time = mTimeLeft;
+                if (time <= 0.0f) {
+                    isFast = 1;
+                    isFastest = 1;
+                } else {
+                    float speed = FlatLength(Subtract(position, GetCatchPoint())) / time;
+                    float slow = 50.0f;
+                    float fast = 85.0f;
+                    float fastest = 100.0f;
+                    if (speed > slow)
+                        isSlow = 1;
+                    if (speed > fast)
+                        isFast = 1;
+                    if (isFielder && speed > fastest)
+                        isFastest = 1;
+                }
+            }
+            float near = 24.0f;
+            float far = 48.0f;
+            if (!isSlow)
+                most = mFlag14 ? near : 0.0f;
+            else if (!isFast)
+                most = near;
+            else if (!isFastest)
+                most = far;
+            break;
+        }
+        }
+    }
+    float side = 0.0f;
+    if (most != 0.0f) {
+        COORD3 forward = HeadingDirection(heading);
+        COORD3 cross = CrossProduct(Subtract(point, position), forward);
+        float distance = Length(cross) / Length(forward);
+        side = distance * Sign(cross.y);
+        side = CLAMP(side, -most, most);
+    }
+    return side;
 }
 
 // Picks 5 feet to one side, 5 to the other, or none, a third of the time each.
@@ -1278,12 +1514,73 @@ void cCatchGoal::SetStart(cChooseTarget* start, cPlayer* player, cChooseTarget* 
         start->SetKind(kind);
 }
 
+// Moves the catch to where the ball's path meets the glove. Returns whether it moved.
+int cCatchGoal::MeetBall(cPlayer* player, cChooseTarget* target)
+{
+    cTPScene* scene = player->mScene;
+    int moved = 0;
+    float now = scene->GetFrameTime();
+    cBallActor* ball = scene->mBall;
+    const float window = 1.0f / 12.0f;
+    mTimeOffset = 0.0f;
+    mOffset = gZeroCoord3;
+    if (mHasDestination && !target && ball->mUnk38C == 1 && !mFlag22) {
+        float catchTime = GetCombinedTime();
+        COORD3 point = GetCatchPoint();
+        float left = catchTime - now;
+        unsigned int key = GetEventKey(mEvent);
+        COORD3 hand = mTimeCache->GetPosition(key);
+        if (mUnk7C == 1) {
+            if (!(mAnimation >= 17 && mAnimation <= 23)) {
+                const float reach = 18.0f;
+                if (point.y > hand.y + reach) {
+                    float time = left;
+                    COORD3 meeting = point;
+                    while (time <= left + window) {
+                        time += 1.0f / 60.0f;
+                        meeting = ball->Unk8018959C(time);
+                        if (meeting.y <= hand.y + reach)
+                            break;
+                    }
+                    if (meeting.y < point.y) {
+                        moved = 1;
+                        mTimeOffset = now + time - catchTime;
+                        mOffset = Subtract(meeting, point);
+                    }
+                }
+            }
+        } else if (mUnk7C == 2 || mUnk7C == 4) {
+            if (mAnimation >= 9 && mAnimation <= 10) {
+                if (IsAnimationCode3_4_7Or16(player, 0) || IsAnimationCode5(player, 0)) {
+                    COORD3 position = gZeroCoord3;
+                    float heading = 0.0f;
+                    GetStart(player, 0, &position, &heading, 0, 0, 0, 0);
+                    COORD3 glove;
+                    EAGL::Transform placement;
+                    COORD3 scale = player->mScale;
+                    placement.BuildSRT(scale.x, scale.y, scale.z, 0.0f, heading * 57.295773f,
+                                       0.0f, position.x, position.y, position.z);
+                    placement.TransformPoint(hand, glove);
+                    COORD3 meeting;
+                    float time = fn_80191068(ball, glove, &meeting, left - window, left + window, 0);
+                    if (time > left - window && time < left + window) {
+                        moved = 1;
+                        mTimeOffset = now + time - catchTime;
+                        mOffset = Subtract(meeting, point);
+                    }
+                }
+            }
+        }
+    }
+    return moved;
+}
+
 // Uses the explicit target point if supplied, otherwise a point from the fielding table.
 COORD3 cCatchGoal::GetCatchTargetPoint()
 {
     if (mUseTargetPoint)
         return mTargetPoint;
-    return lbl_805DED28[mUnkA0];
+    return kBasePositions[mUnkA0];
 }
 
 // Turns a player who waits for the ball towards the facing asked for, when they are more than 10
@@ -1459,6 +1756,257 @@ void cCatchGoal::SetBasePlay(const cBasePlaySetup& setup)
         break;
     }
     SetFacing(HeadingDirection(setup.mHeading), gZeroCoord3);
+}
+
+// Works out the catch of a play at a base before it is made: how many seconds it takes, where the
+// glove meets the throw, and for play 7 where the fielder stands. Returns 0 when the goal has
+// no play at a base.
+int cCatchGoal::GetCatchAtBase(float* time, COORD3* glove, int quick, COORD3* stand, int unused)
+{
+    if (!mHasBasePlay)
+        return 0;
+    int found = 0;
+    *time = 0.0f;
+    cPlayer* player = GetMovementRequestOwner(this);
+    COORD3 position = player->mPosition;
+    cAnimationNode* node = GetMovementRequestOwner(this)->mNodes618[0];
+    unsigned int kind = node->mKindId;
+    if (kind == GetPlayCatchState(mBasePlay.mUnk20)) {
+        cAnimationState state;
+        state.mFlags = 0;
+        unsigned int key = GetEventKey(mEvent);
+        if (mBasePlay.mUnk20 == 7) {
+            float left = 0.0f;
+            node->PlayAhead(&state, kind, key, &left, 0, 0, 0, 0x10);
+            found = 1;
+            *time = left;
+            float way = HeadingTo(position, mBasePlay.mUnk10);
+            float turn = AngleBetween(mBasePlay.mHeading, way);
+            COORD3 reach = GetCatchSpot(player, mBasePlay.mUnk20, mBasePlay.mUnk24,
+                                        mBasePlay.mUnk28, mBasePlay.mUnk2C, &turn, 0).mPoint;
+            *glove = mBasePlay.mUnk10;
+            glove->y = reach.y;
+        } else {
+            float left;
+            COORD3 points[2];
+            int nodes[2];
+            nodes[0] = lbl_806EF9C7;
+            nodes[1] = lbl_8061EC9C[0];
+            left = 0.0f;
+            node->PlayAhead(&state, kind, key, &left, 2, nodes, points, 0, 0, 0x10);
+            if (nodes[1] != lbl_8061EC9C[0]) {
+                found = 1;
+                *glove = points[1];
+                *time = left;
+            }
+        }
+    }
+    if (!found) {
+        if (mBasePlay.mUnk20 == 7) {
+            float way = HeadingTo(position, mBasePlay.mUnk10);
+            COORD3 direction = HeadingDirection(way);
+            float turn = AngleBetween(mBasePlay.mHeading, way);
+            cCatchSpot spot = GetCatchSpot(player, mBasePlay.mUnk20, mBasePlay.mUnk24,
+                                           mBasePlay.mUnk28, mBasePlay.mUnk2C, &turn, 0);
+            COORD3 reach = spot.mPoint;
+            *time = spot.mTime;
+            if (glove) {
+                *glove = mBasePlay.mUnk10;
+                glove->y = reach.y;
+            }
+            float distance = Sqrt(FlatDistanceSquared(position, mBasePlay.mUnk10));
+            float length = FlatLength(reach);
+            float part = distance / length;
+            part = CLAMP(part, 0.0f, 1.0f);
+            COORD3 feet = Subtract(mBasePlay.mUnk10, Scale(direction, length * part));
+            feet.y = 0.0f;
+            if (stand)
+                *stand = feet;
+            *time += GetTimeToReach(player, 0, feet, 7, quick, unused);
+        } else {
+            if (glove) {
+                COORD3 up = gUnitY;
+                COORD3 forward = HeadingDirection(mBasePlay.mHeading);
+                COORD3 side = Normalize(CrossProduct(up, forward));
+                cCatchSpot spot = GetCatchSpot(player, mBasePlay.mUnk20, mBasePlay.mUnk24,
+                                               mBasePlay.mUnk28, mBasePlay.mUnk2C, 0, 0);
+                COORD3 reach = spot.mPoint;
+                *time = spot.mTime;
+                *glove = Add(Add(mBasePlay.mBasePoint, Scale(forward, reach.z)),
+                             Scale(side, reach.x));
+                glove->y = reach.y;
+            }
+            *time += GetTimeToReach(player, 0, mBasePlay.mBasePoint, mBasePlay.mUnk20, quick,
+                                    unused);
+        }
+    }
+    return 1;
+}
+
+// How many seconds the player needs to get to a point and into the stance for a play at a base: the
+// start of the run, the turn, the run itself and, for the plays that end with one, a last step of 0.4
+// seconds.
+float cCatchGoal::GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 point, int play,
+                                 int quick, int)
+{
+    float time = 0.0f;
+    float speed = player->GetRunRate(mUnk38);
+    int hasLastStep;
+    switch (play) {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 8:
+        hasLastStep = 1;
+        break;
+    default:
+        hasLastStep = 0;
+        break;
+    }
+    COORD3 position = gZeroCoord3;
+    float heading = 0.0f;
+    float startSpeed = 0.0f;
+    unsigned int kind;
+    GetStart(player, target, &position, &heading, &startSpeed, 0, &kind, 0);
+    float distance = Sqrt(FlatDistanceSquared(position, point));
+    float way = Heading(Subtract(point, position));
+    float turn = AngleBetween(way, heading);
+    cAnimationState state;
+    state.mFlags = 0;
+    float settleTime = 0.0f;
+    player->mNodes618[0]->PlayAhead(&state, 0xA32A6AB4, lbl_806242B0, &settleTime, 0, 0, 0, 0);
+    state.mFlags = 0;
+    float startTime = 0.0f;
+    player->mNodes618[0]->PlayAhead(&state, 0x2D9F492A, lbl_806242B0, &startTime, 0, 0, 0, 0);
+    const float near = 12.0f;
+    int isSettled = settleTime < 0.05f;
+    int isStarted = startTime < 0.05f;
+    if (distance > near || (!isStarted && !isSettled)) {
+        float turnPart = 0.0f;
+        float stepPart = 0.0f;
+        float settlePart = 0.0f;
+        int settles = 0;
+        int turns = 0;
+        int steps = 0;
+        float left = 1.0f - player->mNodes618[0]->GetAnimationTime(0);
+        float part = 1.0f;
+        switch (kind) {
+        case 0x97F6F9F4:
+        case 0xC96D745B:
+        case 0xF469A7C1:
+            // Falls through, and the next line replaces the value at once.
+            settlePart = left;
+        case 0x7133B4CB:
+        case 0xDB410FF7:
+            settlePart = left * 1.5f;
+            settles = 1;
+            // Falls through: the turn comes after the settling.
+        case 0xA713FF5B:
+        case 0x3453C76B:
+        case 0x44D39191:
+        case 0xCA0C5FC1:
+            part = left;
+            if (!settles)
+                turns = 1;
+            // Falls through: how long the turn takes depends on its angle.
+        case 0x7942CA79:
+        case 0xB4F5C907:
+        case 0xEA68D008:
+        case 0xEFF17291: {
+            float share = Abs(turn) * 0.4774648f;
+            share = CLAMP(share, 0.5f, 1.0f);
+            turnPart = part * share;
+            break;
+        }
+        case 0x998C3D11:
+            steps = 1;
+            stepPart = left;
+            break;
+        default: {
+            float angle = 0.0f;
+            int shortStep = 0;
+            if (ShouldFinishTurn(player, target, point, point, 0, &angle, &shortStep,
+                                 3.141593f / 4.0f, 0)) {
+                float share = Abs(angle) * 0.4774648f;
+                share = CLAMP(share, 0.5f, 1.0f);
+                stepPart = left * share;
+            }
+            break;
+        }
+        }
+        if (quick && hasLastStep && settles)
+            return settleTime;
+        float extra = 0.0f;
+        if (IsAnimationCode28Or29(player, target) == 1)
+            extra = lbl_8061E6E4;
+        else if (IsAnimationCode22Or25Alternate(player, target) == 1
+                 || IsAnimationCode20(player, target) == 1)
+            extra = lbl_8061E6E8;
+        if (extra != 0.0f) {
+            time += left * extra;
+            part = 1.0f;
+            float share = Abs(turn) * 0.4774648f;
+            share = CLAMP(share, 0.5f, 1.0f);
+            turnPart = part * share;
+        }
+        if (settles && hasLastStep == 1) {
+            float off = Abs(AngleBetween(heading, way));
+            if (off < 0.7853982f) {
+                distance -= left * 70.8f;
+                distance = MAX(distance, 0.0f);
+            }
+        }
+        if (distance > 48.0f) {
+            distance -= turnPart * 48.0f;
+        } else {
+            float share = distance / 48.0f;
+            distance = 0.0f;
+            turnPart *= share;
+        }
+        distance = MAX(distance, 0.0f);
+        float settleLeft = 0.0f;
+        if (settles && settleTime > 0.0f)
+            settleLeft = settleTime;
+        else
+            settleLeft = settlePart * lbl_8061E6EC;
+        float turnLeft = 0.0f;
+        if (turns && startTime > 0.0f)
+            turnLeft = startTime;
+        else
+            turnLeft = turnPart * lbl_8061E6F0;
+        float stepLeft = 0.0f;
+        if (steps && startTime > 0.0f)
+            stepLeft = startTime;
+        else
+            stepLeft = stepPart * lbl_8061E6F4;
+        time += settleLeft;
+        time += turnLeft;
+        time += stepLeft;
+        if (turnPart > 0.0f || stepPart > 0.0f) {
+            float length = lbl_8061E6FC;
+            length = CLAMP(length, 0.0f, distance);
+            float rate = lbl_8061E6F8;
+            rate = CLAMP(rate, 0.0f, speed);
+            time += length / rate;
+            distance -= lbl_8061E6FC;
+            distance = MAX(distance, 0.0f);
+        }
+        if (hasLastStep) {
+            // The short way is meant to take a part of 0.4 seconds, but the distance is cleared
+            // first.
+            if (distance < 70.8f) {
+                distance = 0.0f;
+                time += distance / 70.8f * 0.4f;
+            } else {
+                distance -= 70.8f;
+                time += 0.4f;
+            }
+        }
+        time += distance / speed;
+    }
+    return time;
 }
 
 // Where the player catches the ball.
@@ -1699,6 +2247,55 @@ COORD2 cCatchGoal::GetSpot(int group, unsigned int sides, int spot, int miss)
         point.y += y;
     }
     return point;
+}
+
+// Where the glove catches a throw for a kind of play at a base, from the catch in the list that is
+// nearest to where the throw arrives, and how long that catch takes to get there.
+cCatchSpot cCatchGoal::GetCatchSpot(cPlayer* player, int play, unsigned int sides, int spot, int miss,
+                                    const float* heading, int)
+{
+    int group = GetCatchGroup(play);
+    const cCatchPointList& list = gCatchPoints[group];
+    int count = list.mCount;
+    COORD2 wanted = GetSpot(group, sides, spot, miss);
+    if (play == 7)
+    {
+        wanted.x = *heading * 0.15915494f + 0.5f;
+        wanted.x = CLAMP(wanted.x, 0.0f, 1.0f);
+    }
+    if (player->SceneSlot4())
+        wanted.x = 1.0f - wanted.x;
+    int best = -1;
+    float x;
+    float y;
+    float distance;
+    float nearest = 10.0f;
+    const float part = 1.0f / 255.0f;
+    for (int i = 0; i < count; i++) {
+        const cCatchPoint& entry = list.mPoints[i];
+        x = entry.mListX * part - wanted.x;
+        y = entry.mListY * part - wanted.y;
+        distance = x * x + y * y;
+        if (distance < nearest) {
+            nearest = distance;
+            best = i;
+        }
+    }
+    cCatchSpot result;
+    const float frame = 1.0f / 60.0f;
+    const float step = 2.0f;
+    result.mTime = gCatchPoints[group].mPoints[best].mTime * frame;
+    result.mPoint.x = gCatchPoints[group].mPoints[best].mX * step;
+    result.mPoint.y = gCatchPoints[group].mPoints[best].mY * step;
+    result.mPoint.z = gCatchPoints[group].mPoints[best].mZ * step;
+    if (spot >= 4 && spot <= 6) {
+        if (miss >= 2 && miss <= 3)
+            result.mPoint.y = -result.mPoint.y;
+    } else if (miss == 3) {
+        AddTo(result.mPoint, Scale(Scale(Normalize(result.mPoint), 1.0f), 12.0f));
+    }
+    MirrorPoint(player, &result.mPoint);
+    return result;
 }
 
 // Turns a point from the animations' right-handed fielder into one for this player: mirrored for a

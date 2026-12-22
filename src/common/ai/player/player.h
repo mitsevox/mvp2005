@@ -1378,6 +1378,9 @@ public:
         mValues[key][mInt190].i = v;
     }
 
+    // Sets key's value in use as SetInUse does, but always as a float, also when v is a whole number.
+    void SetValue(int key, float v) { SetInUse(key, v); }
+
     // Uses the set kept for planning until Restore, so that a plan leaves the live values alone.
     void UsePlan() {
         mInt194 = mInt190;

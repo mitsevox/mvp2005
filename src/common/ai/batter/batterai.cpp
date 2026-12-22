@@ -53,7 +53,6 @@ extern signed char lbl_806EF9C4;
 extern "C" {
 void fn_802D7B88(int controller, int kind, int frames, float strength);
 void InstallOwnedAction(cPlayerAction* action);
-void fn_80299B98(cPlayer* player, const COORD3& point, const float* heading);
 void ReturnOwnedActionChain(cPlayerAction* action);
 // Puts the ball at a point of its flight.
 void fn_8018C4D0(cBallActor* ball, const COORD3& position, int unknown, float start, float time,
@@ -596,7 +595,7 @@ void cBatterAI::SetUpBatter(cPlayer* batter) {
         batter->SetActions(0, 0);
     COORD3 facing = GetBatterFacing();
     float heading = GetHeading(facing);
-    fn_80299B98(batter, GetUsualBoxPlace(), &heading);
+    PlacePlayer(batter, GetUsualBoxPlace(), &heading);
     action = batter->TakePooledActions(1);
     cActionGoalUnk2* stand = action->StartStand();
     stand->SetDirection(facing);
@@ -942,7 +941,7 @@ void cBatterAI::FinishSwing(int reason) {
             batter->SetRunSpeed(59.05512f);
             action->StartGoal11()->SetActionKey(0x2D9F492A);
             action = action->mNext;
-            fn_802A2DC0(action->StartGoal9(), 1.0f);
+            action->StartGoal9()->SetLength(1.0f);
             action = action->mNext;
             action->StartGoal3()->SetUnk48(1);
             InstallOwnedAction(first);
