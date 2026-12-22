@@ -39847,3 +39847,4 @@ data	0x8061CBEC	0x8061CBF0	gLateSwingLimit	target	exact	exact	The float 0.85, lo
 data	0x8061CBF0	0x8061CBF4	gMixedSwingLimit	target	exact	exact	The float 0.9, loaded at 0x801D6DB8. gSwingLimitScale follows.
 data	0x8061CBF4	0x8061CBF8	gSwingLimitScale	target	exact	exact	The float 1.0, loaded at 0x801D6D50. The class name pointer read at 0x801D9730 follows.
 data	0x8061CBF8	0x8061CBFC	_14cBatterTunable.sClassName	target	exact	provisional	A pointer to "cBatterTunable" (0x805D2D88), loaded at 0x801D9730. The zero word after it is left unclaimed: nothing reads it, and it fills the object to the 8-byte boundary at 0x8061CC00 where the fielder object's .data starts.
+function	0x8035F720	0x8035F734	__21cPresentationViewBase	target	exact	exact	Existing start; the final return is at 0x8035F730.
