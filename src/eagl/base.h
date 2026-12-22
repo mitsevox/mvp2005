@@ -64,17 +64,17 @@ struct Colour {
     // The DWARF's Colour(unsigned int a) (0x33CF).
     Colour(unsigned int a = 0) : c(a) {}
     // Packs red, green, blue and alpha, from the top byte down (0x40F6).
-    Colour(FloatColour fc);
+    Colour(FloatColour c);
 
     // EAGL's allocator macro; the DWARF's __vn(size) and __vd(ptr, size).
     static void* operator new[](unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete[](void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 };
 
-inline Colour::Colour(FloatColour fc)
+inline Colour::Colour(FloatColour c)
 {
-    c = ((unsigned int)(fc.r * 255.0f) << 24) | ((unsigned int)(fc.g * 255.0f) << 16)
-        | ((unsigned int)(fc.b * 255.0f) << 8) | (unsigned int)(fc.a * 255.0f);
+    this->c = ((unsigned int)(c.r * 255.0f) << 24) | ((unsigned int)(c.g * 255.0f) << 16)
+              | ((unsigned int)(c.b * 255.0f) << 8) | (unsigned int)(c.a * 255.0f);
 }
 
 } // namespace EAGL
