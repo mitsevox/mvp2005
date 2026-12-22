@@ -724,7 +724,7 @@ int PlayState::GetPitcherStrengthsMask()
     const float greatFastball = 0.9f;
     const float goodFastball = 0.85f;
     const float poorFastball = 0.8f;
-    const float goodUnknown4 = 0.85f;
+    const float goodMovement = 0.85f;
     const float goodBreaking = 0.85f;
     const float goodPitch = 0.85f;
     const float greatPitch = 0.9f;
@@ -732,11 +732,11 @@ int PlayState::GetPitcherStrengthsMask()
     bool hasGoodFastball = false;
     bool hasPoorFastball = false;
     int greatCount = 0;
-    int unknown4Count = 0;
+    int movementCount = 0;
     int goodBreakingCount = 0;
     int goodCount = 0;
     for (int i = 0; i < count; i++) {
-        float unknown4 = entries[i].mUnk4;
+        float movement = entries[i].mMovement;
         float score = entries[i].GetBaseScore();
         int pitch = entries[i].mPitch;
         if (pitch == 15) {
@@ -751,8 +751,8 @@ int PlayState::GetPitcherStrengthsMask()
             }
         }
         if (pitch == 2 || pitch == 6 || pitch == 1) {
-            if (unknown4 >= goodUnknown4) {
-                unknown4Count++;
+            if (movement >= goodMovement) {
+                movementCount++;
             }
             if (score >= goodBreaking) {
                 goodBreakingCount++;
@@ -768,7 +768,7 @@ int PlayState::GetPitcherStrengthsMask()
     if (hasGreatFastball) {
         mask |= 0x802;
     }
-    if (hasGoodFastball && unknown4Count > 0) {
+    if (hasGoodFastball && movementCount > 0) {
         mask |= 0x80;
     }
     if (hasPoorFastball && goodBreakingCount > 0) {

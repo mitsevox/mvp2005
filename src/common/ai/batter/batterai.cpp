@@ -43,7 +43,7 @@ extern int lbl_8062034C;
 // The last hit's mSwing.mUnk30, for the debug menu.
 extern COORD2 lbl_80691DBC;
 // The world's up direction.
-extern const COORD3 lbl_806055C4;
+extern const COORD3 gUnitY;
 // Set while the batter AI looks ahead in the swing animation.
 extern int lbl_806242A0;
 // The direction an unturned object faces.
@@ -796,7 +796,7 @@ void cBatterAI::UpdateState5() {
 // Works out the two directions across the bat from the one along it: side is level, and up is at
 // right angles to both. A batter on the other side of the plate gets both turned over.
 void GetBatAxes(int leftHanded, const COORD3& along, COORD3* side, COORD3* up) {
-    *side = Normalize(CrossProduct(along, leftHanded ? lbl_806055C4 : Negate(lbl_806055C4)));
+    *side = Normalize(CrossProduct(along, leftHanded ? gUnitY : Negate(gUnitY)));
     *up = Normalize(CrossProduct(along, leftHanded ? Negate(*side) : *side));
 }
 
