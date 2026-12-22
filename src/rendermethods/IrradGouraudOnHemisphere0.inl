@@ -1,4 +1,4 @@
-// IrradGouraudOnHemisphere0.inl: the setup half of IrradGouraudOnHemisphere.cpp, which includes it.
+// The setup half of IrradGouraudOnHemisphere.cpp, which includes it.
 
 // Sets up the GPU for the draw and sends the primitive.
 static void CompBlock000IrradGouraudOnHemisphere(PCodeData& pcodedata, StaticData& staticdata) {

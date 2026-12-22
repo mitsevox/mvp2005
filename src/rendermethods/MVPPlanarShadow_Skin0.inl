@@ -1,4 +1,4 @@
-// MVPPlanarShadow_Skin0.inl: the setup half of MVPPlanarShadow_Skin.cpp, which includes it.
+// The setup half of MVPPlanarShadow_Skin.cpp, which includes it.
 
 // Sets up the GPU for the draw and sends the primitive.
 static void CompBlock000MVPPlanarShadow_Skin(PCodeData& pcodedata, StaticData& staticdata) {

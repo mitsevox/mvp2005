@@ -1,4 +1,4 @@
-// MVPLitTextureEnvIrrad0.inl: the setup half of MVPLitTextureEnvIrrad.cpp, which includes it.
+// The setup half of MVPLitTextureEnvIrrad.cpp, which includes it.
 
 // Sets up the GPU for the draw and sends the primitive.
 static void CompBlock000MVPLitTextureEnvIrrad(PCodeData& pcodedata, StaticData& staticdata) {

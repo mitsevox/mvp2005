@@ -1,4 +1,4 @@
-// MVPTextureAnimation0.inl: the setup half of MVPTextureAnimation.cpp, which includes it.
+// The setup half of MVPTextureAnimation.cpp, which includes it.
 
 // Sets up the GPU for the draw and sends the primitive.
 static void CompBlock000MVPTextureAnimation(PCodeData& pcodedata, StaticData& staticdata) {

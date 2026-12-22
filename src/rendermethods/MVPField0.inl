@@ -1,4 +1,4 @@
-// MVPField0.inl: the setup half of MVPField.cpp, which includes it.
+// The setup half of MVPField.cpp, which includes it.
 
 // Sets up the GPU for the draw and sends the primitive.
 static void CompBlock000MVPField(PCodeData& pcodedata, StaticData& staticdata) {

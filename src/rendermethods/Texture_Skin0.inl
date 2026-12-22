@@ -1,4 +1,4 @@
-// Texture_Skin0.inl: the setup half of Texture_Skin.cpp, which includes it.
+// The setup half of Texture_Skin.cpp, which includes it.
 
 // Sets up the GPU for the draw and sends the primitive.
 static void CompBlock000Texture_Skin(PCodeData& pcodedata, StaticData& staticdata) {

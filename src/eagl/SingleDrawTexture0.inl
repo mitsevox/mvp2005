@@ -1,4 +1,4 @@
-// SingleDrawTexture0.inl: the setup half of SingleDrawTexture.cpp, which includes it.
+// The setup half of SingleDrawTexture.cpp, which includes it.
 
 // Sets up the GPU for the draw and sends the primitive.
 static void CompBlock000SingleDrawTexture(PCodeData& pcodedata, StaticData& staticdata) {
