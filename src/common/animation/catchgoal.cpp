@@ -1557,7 +1557,7 @@ int cCatchGoal::MeetBall(cPlayer* player, cChooseTarget* target)
                     placement.TransformPoint(hand, glove);
                     COORD3 meeting;
                     float time =
-                        ball->FindNearestTime(glove, &meeting, left - window, left + window, 0);
+                        ball->FindNearestTime(glove, left - window, left + window, &meeting, 0);
                     if (time > left - window && time < left + window) {
                         moved = 1;
                         mTimeOffset = now + time - catchTime;

@@ -396,7 +396,7 @@ int cPause::Update(cScriptCommandContext* context, int, float start, float, floa
     if (view->mReplay) {
         float now = view->mTime;
         int lastFrame = context->mScene->mSamples.GetLastFrame(0);
-        if (view != context->mScene->GetLayer(5))
+        if (view != context->mScene->GetLayer(cTPScene::kInsetLayer))
             lastFrame -= 30;
         if ((int)(now * 60.0f) > lastFrame)
             return 1;

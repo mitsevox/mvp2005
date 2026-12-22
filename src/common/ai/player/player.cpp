@@ -68,6 +68,7 @@
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/particles.h"
+#include "unk/rain.h"
 #include "unk/unk_803249D4.h"
 #include <math.h>
 #include <stdio.h>
@@ -639,7 +640,7 @@ void cPlayer::Init()
     mShownLevel = 3;
     mDrawnLevel = 4;
     for (i = 0; i < 4; i++)
-        mArea[i] = 0;
+        mArea[i] = LIGHT_AREA_FIELD;
     mWallCheckPosition = gZeroCoord3;
     mBits71C = 0;
     mHeldOffWall = 0;
@@ -1824,8 +1825,8 @@ void cPlayer::Update()
                         isRight = SceneSlot5(track) == 0;
                     cBeastLight* light = cBeastLight::Get();
                     unsigned int area = mArea[choice->mPriority];
-                    if (area > 3)
-                        area = 0;
+                    if (area >= NUM_LIGHT_AREAS)
+                        area = LIGHT_AREA_FIELD;
                     if (!mIsNearMound)
                         lbl_8061FEDC->SetReferenceHeight(mPosition.y + 1.0f);
                     COORD4 colour = head->GetLight();
@@ -1835,7 +1836,7 @@ void cPlayer::Update()
                     cAnimActor::Update();
                     choice->mLastDrawn = lbl_8061E9F4;
                     mFaceTextures->mLastUsed = lbl_8061E9F4;
-                    if (mIsNearMound == 1 && view->mKind == 3)
+                    if (mIsNearMound == 1 && view->mKind == cPresentationView::kScreenView)
                         DrawMoundShadow();
                     if (isBallShown)
                         mShownBall->Draw(this);
@@ -1902,20 +1903,20 @@ void cPlayer::RefreshArea(int slot, const cAnimTrack* track, cPlayerChoice628* c
     int leftSide = track->mPosition.x <= 0.0f;
     switch (slot) {
     case 1:
-        mArea[choice->mPriority] = 0;
+        mArea[choice->mPriority] = LIGHT_AREA_FIELD;
         break;
     case 15:
     case 16:
-        mArea[choice->mPriority] = 1;
+        mArea[choice->mPriority] = LIGHT_AREA_BULLPEN;
         break;
     default:
         if (belowGround) {
             if (leftSide)
-                mArea[choice->mPriority] = 2;
+                mArea[choice->mPriority] = LIGHT_AREA_LEFT_DUGOUT;
             else
-                mArea[choice->mPriority] = 3;
+                mArea[choice->mPriority] = LIGHT_AREA_RIGHT_DUGOUT;
         } else {
-            mArea[choice->mPriority] = 0;
+            mArea[choice->mPriority] = LIGHT_AREA_FIELD;
         }
         break;
     }
@@ -2021,7 +2022,7 @@ void cPlayer::PrepareModel(int track)
                     cBeastLight* light = cBeastLight::Get();
                     if (lbl_80620164) {
                         EAGLUtil::SphereMapManager* maps = scene->mSphereMaps;
-                        scene->SetIrradiance(light->mIrradiance[0]);
+                        scene->SetIrradiance(light->mIrradiance[LIGHT_AREA_FIELD]);
 
                         float* values = 0;
                         const EAGL::Model::Variable* end;
@@ -2298,7 +2299,6 @@ void C_MTXLightPerspective(float m[3][4], float fovY, float aspect, float scaleS
                            float transS, float transT);
 // Builds the view of a camera that stands at from and looks at a point.
 void fn_8031682C(MATRIX4* view, const COORD3* from, const COORD3* at, const COORD3* up);
-void fn_80313738(cRenderManager* render, int on);
 }
 
 // The drawing state that a model's variable holds, if it is one that can be changed.
@@ -2392,7 +2392,7 @@ void cPlayer::DrawMoundShadow()
             cRenderManager* render = lbl_8061FEDC;
             LocalLightDirection = light;
             SetShadowColour(colour);
-            fn_80313738(render, 0);
+            render->SetFog(0);
             EAGL::Model::VariableTable::iterator first =
                 model->GetVariableTable().find_first("GeoPrimState::State");
             EAGL::Model::VariableTable::iterator end =
@@ -2409,7 +2409,7 @@ void cPlayer::DrawMoundShadow()
                 if (GetPrimState(it, state))
                     state->SetDepthTestMethod(EAGL::DTM_LESS);
             }
-            fn_80313738(lbl_8061FEDC, 1);
+            lbl_8061FEDC->SetFog(1);
             SetShadowColour(saved);
         }
 
@@ -2424,9 +2424,9 @@ void cPlayer::DrawMoundShadow()
         screen->BeginView();
         EAGL::Transform move;
         move.BuildTranslate(0.0f, gMoundShadowHeight, 0.0f);
-        fn_80313738(lbl_8061FEDC, 0);
+        lbl_8061FEDC->SetFog(0);
         mound->mShown.mModel->Draw(move.m);
-        fn_80313738(lbl_8061FEDC, 1);
+        lbl_8061FEDC->SetFog(1);
     }
 }
 
@@ -4144,11 +4144,6 @@ int cPlayer::GetNearestBase(float* distanceSquared)
     return FindNearestBase(mPosition, distanceSquared);
 }
 
-struct cUnk8061FE10 {
-    char mPad0[0x110];
-    int mUnk110;
-};
-extern cUnk8061FE10* lbl_8061FE10;
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 
 // How long an action that takes the player to a point would last, in seconds. 100,000 when no
@@ -4720,7 +4715,7 @@ void cPlayer::AddDust(float time, int show)
     cParticleManager* particles = scene->mParticles;
     COORD3 feet = GetGroundPosition();
     feet.y += gParticleYOffset;
-    if (show && (!lbl_8061FE10 || !lbl_8061FE10->mUnk110)) {
+    if (show && (!gRain || !gRain->IsShown())) {
         float strength = 1.0f;
         int inning = scene->mBackend->mGame.mState->mState.mInning;
         if (inning == 0)

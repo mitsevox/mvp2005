@@ -29,13 +29,16 @@ public:
     bool CopyOverrides(const cUserPickupBallGoal* other);
     float GetPickupDelay(const cPlayer* player);
     int GetUnk48() const { return mUnk48; }
+    float GetPickupTime() const { return mPickupTime; }
 
 private:
     int SelectRunup(cPlayer* player, cBallActor* ball, bool mode3Or4,
                     bool option1, bool option2);
 
     int mUnk48;                 // 0x48: 12 has the runners wait for a longer pickup
-    char mPad4C[0x14];          // 0x4C: other pickup data
+    char mPad4C[8];             // 0x4C: other pickup data
+    float mPickupTime;          // 0x54: the play time the ball is picked up at
+    char mPad58[8];             // 0x58: other pickup data
     int mUnk60;                 // 0x60: mode that disables reuse when set to 1
     char mPad64[4];             // 0x64: other selection state
     float mRunSpeedScale;       // 0x68: scale supplied to the player run-speed query
