@@ -15,8 +15,6 @@
 #include "unk/debugtext.h"
 
 extern "C" {
-void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target, int event,
-                 float time, COORD3* points, int* selection, int pointCount);
 extern const COORD3 gUnitY;
 // Picks the kind of catch and where it is made.
 void fn_80281A7C(cCatchGoal* goal, cPlayer* player, cChooseTarget* target);
@@ -753,7 +751,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
     if ((mUnk7C == 0 || mAnimation == 0) && !mUseAnimation) {
         ChooseCatch(player, target);
         if (mFlag10 && mMovement->mHasDestination) {
-            fn_802977FC(mMovement, player, target, 1, -1.0f, 0, 0, 0);
+            mMovement->SelectMovement(player, target, 1, -1.0f, 0, 0, 0);
             ChooseCatch(player, target);
         }
     }
@@ -774,7 +772,7 @@ void cCatchGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int even
             break;
         default:
             if (mUnk0C <= 3 && mMovement->mHasDestination)
-                fn_802977FC(mMovement, player, target, 1, time, points, selection, pointCount);
+                mMovement->SelectMovement(player, target, 1, time, points, selection, pointCount);
             break;
         }
     }
@@ -1324,7 +1322,7 @@ void cCatchGoal::ChooseCatch(cPlayer* player, cChooseTarget* target)
         mMovement->ClearResult();
         mMovement->SetDestination(Add(from, Scale(HeadingDirection(facing), 144.0f)));
         mMovement->mUnk38 = 2;
-        mMovement->mUnk58 = 7;
+        mMovement->mBarredModes = kModeStand | kModeTurn | kModeStep;
         mUnk0C = 1;
         mFlag10 = 1;
     } else {

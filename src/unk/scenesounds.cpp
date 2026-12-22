@@ -3,6 +3,7 @@
 #include "unk/scenesounds.h"
 
 #include "common/ai/batter/batterai.h"
+#include "common/ai/general/zeropoints.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/presentationview.h"
@@ -13,6 +14,9 @@
 
 // How an angle in radians becomes a number from 0 to 65535 for a full turn.
 #define TURN_STEPS (65535.0f / (2.0f * 3.14159265358979323846f))
+
+// The record of cAudioAIMixer that the game uses.
+static const unsigned int kAudioAINameHash = HashString("audioai", 0);
 
 // Starts with the limits of the field that the tuning record gives.
 SceneSounds::SceneSounds(int mode)
@@ -34,7 +38,7 @@ SceneSounds::SceneSounds(int mode)
         mScenes[i] = 0;
     }
     ClearCues();
-    mTuning = cAudioAIMixer::Find(gAudioAINameHash);
+    mTuning = cAudioAIMixer::Find(kAudioAINameHash);
     mCenterMinYaw = (90.0f - mTuning->GetCenterFieldYawWidth()) * 0.5f;
     mCenterMaxYaw = mTuning->GetCenterFieldYawWidth() + mCenterMinYaw;
     mGapMinYaw = mCenterMinYaw - mTuning->GetGapYawWidth();
@@ -305,7 +309,7 @@ int SceneSounds::GetHitKind(COORD3 landing, float azimuth, float elevation, floa
 int SceneSounds::GetHitType(COORD3 landing, int bunt, float elevation, float peak)
 {
     int hitType = -1;
-    float fromMound = FlatLength(Subtract(gMoundPosition, landing));
+    float fromMound = FlatLength(Subtract(kMoundPositionInFeet, landing));
     float distance = FlatLength(landing);
     float infield = mTuning->GetInField() + mTuning->GetPopUpInfieldExtension();
     if (bunt) {
@@ -330,7 +334,7 @@ int SceneSounds::GetHitType(COORD3 landing, int bunt, float elevation, float pea
 // How deep a hit goes: the infield, shallow, as far as the outfielders stand, or beyond them.
 int SceneSounds::GetHitDepth(COORD3 landing, int direction)
 {
-    float fromMound = FlatLength(Subtract(gMoundPosition, landing));
+    float fromMound = FlatLength(Subtract(kMoundPositionInFeet, landing));
     float distance = FlatLength(landing);
     if (fromMound <= mTuning->GetInField() || FlatLength(landing) <= mTuning->GetInField()) {
         return 0;
@@ -369,7 +373,7 @@ void SceneSounds::SetOutfielders(COORD3 left, COORD3 center, COORD3 right)
 int SceneSounds::GetHitDirection(COORD3 landing, int onGround, float azimuth)
 {
     float heading = GetHeading(landing) * 57.295773f;
-    float fromMound = FlatLength(Subtract(gMoundPosition, landing));
+    float fromMound = FlatLength(Subtract(kMoundPositionInFeet, landing));
     int direction;
     if (fromMound <= mTuning->GetInField() && onGround == 1) {
         if (azimuth <= mMiddleMinYaw && azimuth >= -55.0f) {
@@ -403,7 +407,7 @@ int SceneSounds::GetLandingArea(int obviousFoul, COORD3 landing, int direction, 
 {
     bool fair = landing.x >= 0.0f && landing.z >= 0.0f;
     float heading = GetHeading(landing) * 57.295773f;
-    float fromMound = FlatLength(Subtract(gMoundPosition, landing));
+    float fromMound = FlatLength(Subtract(kMoundPositionInFeet, landing));
     cBallActor* ball = scene->mBall;
     float standsTime = ball->FindNextEventTime(0.0f, 3);
     float fenceTime = ball->FindNextEventTime(0.0f, 10);

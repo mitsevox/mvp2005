@@ -66,6 +66,7 @@ public:
         return 0;
     }
     int GetAnimation() const { return mAnimation; }
+    int GetUnk7C() const { return mUnk7C; }
     int GetUnk9C() const { return mUnk9C; }
     int HasFlag13() const { return mFlag13; }
     int HasFlag17() const { return mFlag17; }

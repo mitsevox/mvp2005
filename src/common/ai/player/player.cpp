@@ -708,7 +708,7 @@ void cPlayer::Init()
     mFloat8E8 = 0.0f;
     mFloat8EC = 1.0f;
     mThrowKind = kThrowNone;
-    mThrowSelection = 0;
+    mThrowDifficulty = 0;
     mPos8F8 = gZeroCoord3;
     mFloat904 = 0.0f;
     mWatchedBall = 0;
@@ -4084,9 +4084,9 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         mScene->mUnk700->NotifyBullpenBallEvent(ball);
     } else if (mThrowKind == kThrowFielder) {
         cActionGoalUnk5* goal = GetThrow();
-        unsigned int selection = goal ? goal->GetSelectionForPlayer(this) : 0;
+        unsigned int difficulty = goal ? goal->GetThrowDifficultyForPlayer(this) : 0;
         const float lowDepth = 24.0f;
-        mThrowSelection = selection;
+        mThrowDifficulty = difficulty;
         int isLow = target.y < 0.0f && target.y > -lowDepth;
         int isTracked = 0;
         int slot = mScene->mUnk700->mFielderAI->GetTrackedFielderSlot();
@@ -4095,12 +4095,13 @@ int cPlayer::ReleaseBall(const COORD3& hand, float speedMPH)
         cThrowEvent event;
         event.mPlayer = this;
         event.mReceiver = receiver;
-        event.SetUnk10(selection * 0.25f);
+        event.SetUnk10(difficulty * 0.25f);
         event.mBall = ball;
         event.mIsLow = isLow;
         event.mIsTracked = isTracked;
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-        if (goal && (goal->GetAnimation() == 23 || goal->GetAnimation() == 24)) {
+        if (goal && (goal->GetAnimation() == ANIM_THROW_PIVOT_JUMP
+                     || goal->GetAnimation() == ANIM_THROW_JUMP)) {
             cSlideEvent slide;
             slide.mThrower = this;
             slide.SetUnkC(1);
