@@ -13,6 +13,7 @@
 #include "common/ai/physics/bat.h"
 #include "common/ai/fielder/fieldergamecannon.h"
 #include "common/ai/player/player.h"
+#include "common/ai/team/substitutionmgr.h"
 #include "common/ai/umpire/umpireactor.h"
 #include "common/animation/catchgoal.h"
 #include "common/animation/chooser.h"
@@ -1953,13 +1954,11 @@ void cTPScene::CreateSceneObjects()
     fn_8033E958("end cTPScene::CreateSceneObjects\n");
 }
 
-extern "C" void fn_801B2538(cTPScene* scene);
-
 void cTPScene::RefreshLineups()
 {
     RefreshLineup(TEAM_AWAY);
     RefreshLineup(TEAM_HOME);
-    fn_801B2538(this);
+    cSubstitutionMgr::SetStarterRelief(this);
 }
 
 // A player who takes someone's place sends them to the dugout, and leaves the base they were on.

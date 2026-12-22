@@ -6,6 +6,7 @@
 #include "common/ai/pitcher/pitcheraiprivate.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
+#include "common/ai/team/defsubstitutionmgr.h"
 #include "common/ai/physics/ball.h"
 #include "common/animation/chooser.h"
 #include "common/database/ingamedata/pitchlog.h"
@@ -418,9 +419,6 @@ float gCPUAccuracySpread = 0.12f;
 extern "C" int fn_800ADB5C(cPitchingGrid* grid, COORD2 point, int* column, int* row);
 // The pitch a cell asks for, or -1 outside the grid.
 extern "C" int fn_800ADF28(cPitchingGrid* grid, int column, int row);
-extern "C" int fn_801B38A8(cDefSubstitutionMgr* manager, int side, bool opponent);
-extern "C" int fn_801AD3C4(cDefSubstitutionMgr* manager, int side);
-extern "C" int fn_801B2834(cDefSubstitutionMgr* manager, cPlayer* pitcher);
 
 static const int gRecentPitches[4] = {0, 12, 8, 5};
 
@@ -466,9 +464,9 @@ int cPitcherAIUnk440::ChooseRegionEarly(const cPitchSituation& situation)
     chance += weights[difficulty] * swingRate;
 
     cDefSubstitutionMgr* substitutions = mScene->mUnk700->mDefSubstitution;
-    int runs = fn_801B38A8(substitutions, side, true);
-    if (runs > 0 && fn_801AD3C4(mScene->mUnk700->mDefSubstitution, side)
-        && fn_801B2834(substitutions, mScene->GetPlayer(kSlotPitcher)) > 120)
+    int runs = substitutions->GetSideInningRuns(side, true);
+    if (runs > 0 && mScene->mUnk700->mDefSubstitution->IsBullpenCold(side)
+        && substitutions->GetReplacementUrgency(mScene->GetPlayer(kSlotPitcher)) > 120)
         chance += runs * 0.2f;
     chance += GetBallChanceForBatter(situation);
     ScaleBallChance(&chance);
@@ -507,9 +505,9 @@ int cPitcherAIUnk440::ChooseRegionAhead(const cPitchSituation& situation)
     chance += weights[difficulty] * swingRate;
 
     cDefSubstitutionMgr* substitutions = mScene->mUnk700->mDefSubstitution;
-    int runs = fn_801B38A8(substitutions, side, true);
-    if (runs > 0 && fn_801AD3C4(substitutions, side)
-        && fn_801B2834(substitutions, mScene->GetPlayer(kSlotPitcher)) > 120)
+    int runs = substitutions->GetSideInningRuns(side, true);
+    if (runs > 0 && substitutions->IsBullpenCold(side)
+        && substitutions->GetReplacementUrgency(mScene->GetPlayer(kSlotPitcher)) > 120)
         chance += runs * 0.2f;
     chance += GetBallChanceForBatter(situation);
     ScaleBallChance(&chance);

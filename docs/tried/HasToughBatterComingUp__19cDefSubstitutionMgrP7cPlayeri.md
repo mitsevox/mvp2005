@@ -1,0 +1,9 @@
+# cDefSubstitutionMgr::HasToughBatterComingUp (0x801ADDFC)
+
+Looks through the next batters for one the pitcher should not face. The target sets the
+constant argument of the second call before it copies the other one. Here the two are the other
+way round.
+
+| Form | GV4E69-rev0 result |
+| --- | --- |
+| A loop over the coming batters | 97.53% objdiff, 98.8% in the trial compare. |

@@ -2,14 +2,36 @@
 // the scene and defense substitution routines and supply the fielder's alignment choices.
 #include "common/ai/team/defstrategymgr.h"
 
+#include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "gc/exception/basepositions.h"
+#include "gc/exception/floatcolor.h"
+#include "gc/exception/positioniterator.h"
+#include "unk/debugtext.h"
 
-extern "C" int lbl_80620388;          // debug defensive-strategy switch
-extern "C" unsigned int lbl_8062038C; // forced infield alignment
-extern "C" unsigned int lbl_80620390; // forced infield override
-extern "C" unsigned int lbl_806203A4; // forced outfield alignment
-extern "C" unsigned int lbl_806203A8; // forced outfield depth
+// The debug menu can force the defense's choices. Automatic leaves a choice alone.
+extern int gForceDefensiveStrategy;
+extern unsigned int gForcedInfieldAlignment;
+extern unsigned int gForcedInfieldOverride;
+extern unsigned int gForcedInfieldJobs[4];
+extern unsigned int gForcedOutfieldAlignment;
+extern unsigned int gForcedOutfieldDepth;
+extern int gShowDefensiveStrategy; // debug menu: the choices are shown when they are made
+
+// The text for each eOutfieldDepth: "Uncalculated", "Auto", "None", "Play Deep", "Play Shallow".
+extern const char* gOutfieldDepthNames[5];
+
+// The debug text for each choice.
+inline const char* GetInfieldAlignmentName(int alignment) {
+    return gInfieldAlignmentNames[alignment];
+}
+inline const char* GetInfieldOverrideName(int override) { return gInfieldOverrideNames[override]; }
+inline const char* GetOutfieldAlignmentName(int alignment) {
+    return gOutfieldAlignmentNames[alignment];
+}
+inline const char* GetOutfieldDepthName(int depth) { return gOutfieldDepthNames[depth]; }
 
 // Convert the four infield positions to job indices, defaulting to index zero.
 unsigned int GetInfieldJobIndex(unsigned int position) {
@@ -48,6 +70,30 @@ void cDefStrategyMgr::ResetForPlay() {
     Reset(0);
 }
 
+// Settles the defense before a pitch and tells the game when anything about it is new.
+void cDefStrategyMgr::SetUpForPlay() {
+    int oldInfield = GetInfieldAlignment();
+    int oldOverride = GetInfieldOverride();
+    int oldOutfield = GetOutfieldAlignment();
+    int oldDepth = GetOutfieldDepth();
+    ChooseDefaultAlignments();
+    int infield = GetInfieldAlignment();
+    int override = GetInfieldOverride();
+    int outfield = GetOutfieldAlignment();
+    int depth = GetOutfieldDepth();
+    if (oldInfield != infield || oldOverride != override || oldOutfield != outfield ||
+        oldDepth != depth) {
+        cNewDefensiveStrategyEvent event(0, oldInfield, infield, oldOverride, override, oldOutfield,
+                                         outfield, oldDepth, depth);
+        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    }
+    mPreviousInfield = infield;
+    mPreviousInfieldOverride = override;
+    mPreviousOutfield = outfield;
+    mPreviousOutfieldDepth = depth;
+    ResetCoverageOverride();
+}
+
 // Removes any coverage mode or base selection left by the previous play.
 void cDefStrategyMgr::ClearCoverageOverrideForPlay() {
     ResetCoverageOverride();
@@ -63,6 +109,19 @@ void cDefStrategyMgr::RefreshDefaultAlignments() {
     SetDefaultAlignments(1);
 }
 
+// Looks up where each of the seven behind the battery stands, with a white marker for the spot.
+void cDefStrategyMgr::CheckFielderSpots() {
+    cFielderAIPrivate* fielders = mManager->mFielderAI->mPrivate;
+    for (cPositionIterator it(mScene, POSITIONS_BEHIND_BATTERY);
+         it.GetPosition() != cPositionIterator::END; ++it) {
+        FielderSpot spot = fielders->GetSpot(it.GetPosition(), 1);
+        COORD3 position = spot.Coords;
+        cFloatColor color(255, 255, 255, 255);
+        float radius = 6.0f;
+        float height = 6.0f;
+    }
+}
+
 // Applies changes to coverage after the alignment change has been considered.
 void cDefStrategyMgr::UpdateForPlay() {
     DetectAlignmentChanges();
@@ -71,32 +130,32 @@ void cDefStrategyMgr::UpdateForPlay() {
 
 // Selects the fielding team's infield alignment, unless debug settings force a choice.
 int cDefStrategyMgr::GetInfieldAlignment() {
-    if (lbl_80620388 == 1 && lbl_8062038C > 1)
-        return lbl_8062038C;
+    if (gForceDefensiveStrategy == 1 && gForcedInfieldAlignment > 1)
+        return gForcedInfieldAlignment;
     int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     return ResolveInfieldAlignment(mInfieldAlignments[side]);
 }
 
 // Selects the fielding team's infield override for the current play.
 int cDefStrategyMgr::GetInfieldOverride() {
-    if (lbl_80620388 == 1 && lbl_80620390 > 1)
-        return lbl_80620390;
+    if (gForceDefensiveStrategy == 1 && gForcedInfieldOverride > 1)
+        return gForcedInfieldOverride;
     int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     return ResolveInfieldOverride(mInfieldOverrides[side]);
 }
 
 // Selects the fielding team's outfield alignment, including an explicit debug choice.
 int cDefStrategyMgr::GetOutfieldAlignment() {
-    if (lbl_80620388 == 1 && lbl_806203A4 > 1)
-        return lbl_806203A4;
+    if (gForceDefensiveStrategy == 1 && gForcedOutfieldAlignment > 1)
+        return gForcedOutfieldAlignment;
     int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     return ResolveOutfieldAlignment(mOutfieldAlignments[side]);
 }
 
 // Resolves the fielding team's outfield depth using its effective alignment.
 int cDefStrategyMgr::GetOutfieldDepth() {
-    if (lbl_80620388 == 1 && lbl_806203A8 > 1)
-        return lbl_806203A8;
+    if (gForceDefensiveStrategy == 1 && gForcedOutfieldDepth > 1)
+        return gForcedOutfieldDepth;
     int side = mScene->mBackend->mGame.mState->mState.mBattingSide == 0;
     int alignment = GetOutfieldAlignment();
     return ResolveOutfieldDepth(alignment, mOutfieldDepths[side]);
@@ -131,6 +190,33 @@ int cDefStrategyMgr::ResolveOutfieldDepth(int alignment, int depth) {
         return depth;
     }
     return 2;
+}
+
+// What an infielder does about the base next to them. Whoever covers the base that a play is on
+// for stands on it, even when the alignment has them elsewhere.
+int cDefStrategyMgr::GetFielderJob(int position) {
+    int job = kDutyNone;
+    unsigned int index = position - 2;
+    if (index <= 3) {
+        if (gForceDefensiveStrategy == 1) {
+            unsigned int forced = gForcedInfieldJobs[GetInfieldJobIndex(position)];
+            if (forced > 1)
+                return forced;
+        }
+        job = mInfieldJobs[index];
+        if (job <= kDutyCoverBase && mCoverageMode == 1) {
+            int covered = -1;
+            for (FieldBase base = BASE_FIRST; base <= BASE_HOME; ++base) {
+                if (GetCoverageFielder(base) == position)
+                    covered = base;
+            }
+            if (covered != -1 && covered <= BASE_THIRD &&
+                (mCoverageBase == -1 || mCoverageBase == covered) &&
+                GetBaseCoverageJob(covered) != 0)
+                job = kDutyOnBase;
+        }
+    }
+    return job;
 }
 
 // Records the team's alignment choice for the next play in the field.
@@ -195,6 +281,23 @@ int cDefStrategyMgr::GetCoverageJobIndex(int position) {
     return base;
 }
 
+// Second base belongs to whichever middle infielder stands nearer to it. When they are about as
+// far away, the one on the side the batter does not usually hit to takes it.
+int cDefStrategyMgr::GetMiddleCoverageFielder() {
+    cFielderAIPrivate* fielders = mManager->mFielderAI->mPrivate;
+    FielderSpot second = fielders->GetSpot(INFIELD_SECONDBASE, 0);
+    FielderSpot shortstop = fielders->GetSpot(INFIELD_SHORTSTOP, 0);
+    float secondDistance = FlatLengthSquared(Subtract(GetBasePosition(BASE_SECOND), second.Coords));
+    float shortstopDistance =
+        FlatLengthSquared(Subtract(GetBasePosition(BASE_SECOND), shortstop.Coords));
+    cPlayer* batter = mScene->GetCurrentBatter();
+    if (batter && Abs(secondDistance - shortstopDistance) < 57600.0f)
+        return batter->mAppearance.mBats == HAND_LEFT ? INFIELD_SHORTSTOP : INFIELD_SECONDBASE;
+    if (secondDistance > shortstopDistance)
+        return INFIELD_SHORTSTOP;
+    return INFIELD_SECONDBASE;
+}
+
 // Refreshes team alignment defaults and clears any active defensive assignments.
 void cDefStrategyMgr::Reset(int allTeams) {
     SetDefaultAlignments(allTeams);
@@ -204,6 +307,37 @@ void cDefStrategyMgr::Reset(int allTeams) {
     ResetCoverageOverride();
 }
 
+// Sends the fielders to their new spots when a manager changes the defense before the pitch.
+void cDefStrategyMgr::DetectAlignmentChanges() {
+    int infieldChanged = 0;
+    int overrideChanged = 0;
+    int outfieldChanged = 0;
+    int depthChanged = 0;
+    int infield = GetInfieldAlignment();
+    int override = GetInfieldOverride();
+    int outfield = GetOutfieldAlignment();
+    int depth = GetOutfieldDepth();
+    if (infield != mPreviousInfield && infield != 0 && mPreviousInfield != 0)
+        infieldChanged = 1;
+    if (override != mPreviousInfieldOverride && override != 0 && mPreviousInfieldOverride != 0)
+        overrideChanged = 1;
+    if (outfield != mPreviousOutfield && outfield != 0 && mPreviousOutfield != 0)
+        outfieldChanged = 1;
+    if (depth != mPreviousOutfieldDepth && depth != 0 && mPreviousOutfieldDepth != 0)
+        depthChanged = 1;
+    if (infieldChanged == 1 || overrideChanged == 1 || outfieldChanged == 1 || depthChanged == 1) {
+        mManager->PrepareFieldingForPlay();
+        cNewDefensiveStrategyEvent event(1, mPreviousInfield, infield, mPreviousInfieldOverride,
+                                         override, mPreviousOutfield, outfield,
+                                         mPreviousOutfieldDepth, depth);
+        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    }
+    mPreviousInfield = GetInfieldAlignment();
+    mPreviousInfieldOverride = GetInfieldOverride();
+    mPreviousOutfield = GetOutfieldAlignment();
+    mPreviousOutfieldDepth = GetOutfieldDepth();
+}
+
 // Starts both sides in the regular infield and outfield setup.
 void cDefStrategyMgr::ApplyStandardAlignments() {
     for (int side = 0; side < 2; ++side) {
@@ -211,6 +345,57 @@ void cDefStrategyMgr::ApplyStandardAlignments() {
         mOutfieldAlignments[side] = 2;
         mInfieldOverrides[side] = 2;
         mOutfieldDepths[side] = 2;
+    }
+}
+
+// Gives sides without a controller the automatic setting. A side that somebody plays keeps its own
+// choices, turned round when the new batter stands on the other side of the plate.
+void cDefStrategyMgr::SetDefaultAlignments(int allTeams) {
+    for (int side = 0; side < 2; ++side) {
+        int automatic = 1;
+        if (allTeams == 0)
+            automatic = mScene->GetControllerSlot(side) == -1;
+        if (automatic == 1) {
+            mInfieldAlignments[side] = kInfieldAutomatic;
+            mOutfieldAlignments[side] = kOutfieldAutomatic;
+            mInfieldOverrides[side] = kOverrideAutomatic;
+            mOutfieldDepths[side] = kDepthAutomatic;
+        } else {
+            cPlayer* batter = GetOpposingBatter(2);
+            if (batter) {
+                int infieldPairs[6][2] = { { 2, 3 },   { 4, 5 },   { 6, 7 },
+                                           { 10, 11 }, { 12, 13 }, { 15, 16 } };
+                int overridePairs[1][2] = { { 4, 5 } };
+                int outfieldPairs[5][2] = { { 2, 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 }, { 12, 13 } };
+                int from;
+                int to;
+                if (batter->Unk80256AF8() == 1) {
+                    from = 0;
+                    to = 1;
+                } else {
+                    from = 1;
+                    to = 0;
+                }
+                for (int i = 0; i < 6; ++i) {
+                    if (mInfieldAlignments[side] == infieldPairs[i][from]) {
+                        mInfieldAlignments[side] = infieldPairs[i][to];
+                        break;
+                    }
+                }
+                for (int i = 0; i < 1; ++i) {
+                    if (mInfieldOverrides[side] == overridePairs[i][from]) {
+                        mInfieldOverrides[side] = overridePairs[i][to];
+                        break;
+                    }
+                }
+                for (int i = 0; i < 5; ++i) {
+                    if (mOutfieldAlignments[side] == outfieldPairs[i][from]) {
+                        mOutfieldAlignments[side] = outfieldPairs[i][to];
+                        break;
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -226,14 +411,168 @@ void cDefStrategyMgr::ClearAlignments() {
     mPreviousOutfieldDepth = 0;
 }
 
-// Choose a depth adjustment only when the batter's value reaches one of its thresholds.
+// Reads the game and the live batter for what the automatic setting should do.
+void cDefStrategyMgr::ChooseDefaultAlignments() {
+    if (GetOpposingBatter(2)) {
+        mDefaultInfield = ChooseInfieldAlignment();
+        mDefaultInfieldOverride = ChooseInfieldOverride();
+        if (mDefaultInfield == kInfieldBuntSecondTaken &&
+            mDefaultInfieldOverride == kOverrideBaseHitBunt)
+            mDefaultInfieldOverride = kOverrideAutomatic;
+        mDefaultOutfield = ChooseOutfieldAlignment();
+        mDefaultOutfieldDepth = CalculateOutfieldDepth();
+        AssignInfieldJobs();
+    }
+    if (gDebugEnabled && gShowDefensiveStrategy) {
+        const float seconds = 5.0f;
+        char text[256];
+        const float x = 0.3f;
+        float y = 0.7f;
+        sprintf(text, "Infield Strategy: %d %s", GetInfieldAlignment(),
+                GetInfieldAlignmentName(GetInfieldAlignment()));
+        ShowDebugText(seconds, x, y, text);
+        sprintf(text, "Infield Override: %d %s", GetInfieldOverride(),
+                GetInfieldOverrideName(GetInfieldOverride()));
+        ShowDebugText(seconds, x, y += 0.04f, text);
+        sprintf(text, "Outfield Strategy: %d %s", GetOutfieldAlignment(),
+                GetOutfieldAlignmentName(GetOutfieldAlignment()));
+        ShowDebugText(seconds, x, y += 0.04f, text);
+        sprintf(text, "Outfield Adjustment: %d %s", GetOutfieldDepth(),
+                GetOutfieldDepthName(GetOutfieldDepth()));
+        ShowDebugText(seconds, x, y += 0.04f, text);
+    }
+}
+
+// Picks the infield's alignment. The situation comes first: a run at third late in a close game, a
+// bunt, a double play. Only then does the batter's own habit count.
+int cDefStrategyMgr::ChooseInfieldAlignment() {
+    int alignment = kInfieldUnset;
+    if (ShouldPlayInfieldIn() == 1)
+        alignment = kInfieldIn;
+    if (alignment == kInfieldUnset && ShouldExpectBunt()) {
+        bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
+        if (second)
+            alignment = kInfieldBuntSecondTaken;
+        else
+            alignment = IsOpposingBatterLeftHanded(2) == 1 ? kInfieldBunt + 1 : kInfieldBunt;
+    }
+    if (alignment == kInfieldUnset && ShouldPlayForDoublePlay() == 1)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kInfieldDoublePlay + 1
+                                                       : kInfieldDoublePlay;
+    if (alignment == kInfieldUnset && ShouldUseExtremeShift() == 1)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kInfieldExtremeShift + 1
+                                                       : kInfieldExtremeShift;
+    if (alignment == kInfieldUnset && ShouldUseSprayAlignment() == 1)
+        alignment = kInfieldSpray;
+    if (alignment == kInfieldUnset && ShouldUsePullHitterAlignment() == 1)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kInfieldPullHitter + 1
+                                                       : kInfieldPullHitter;
+    if (alignment == kInfieldUnset && IsSlapHitter() == 1)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kInfieldSlapHitter + 1
+                                                       : kInfieldSlapHitter;
+    if (alignment == kInfieldUnset)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kInfieldStandard + 1 : kInfieldStandard;
+    return alignment;
+}
+
+// Moves the corner infielders on top of the alignment: along the lines late in a close game, or in
+// for a batter who may bunt for a hit.
+int cDefStrategyMgr::ChooseInfieldOverride() {
+    int override = kOverrideNone;
+    if (mDefaultInfield < kInfieldBunt || mDefaultInfield > kInfieldBuntSecondTaken) {
+        if (ShouldGuardLines() == 1)
+            override = IsOpposingBatterLeftHanded(2) == 1 ? kOverrideGuardLines + 1
+                                                          : kOverrideGuardLines;
+    }
+    if (override == kOverrideNone && IsBaseHitBunter() == 1)
+        override = kOverrideBaseHitBunt;
+    return override;
+}
+
+// Picks the outfield's alignment the same way as the infield's.
+int cDefStrategyMgr::ChooseOutfieldAlignment() {
+    int alignment = kOutfieldUnset;
+    if (ShouldPlayOutfieldIn() == 1)
+        alignment = kOutfieldIn;
+    if (alignment == kOutfieldUnset && ShouldUseExtremeShift() == 1)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kOutfieldExtremeShift + 1
+                                                       : kOutfieldExtremeShift;
+    if (alignment == kOutfieldUnset && ShouldUseSprayAlignment() == 1)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kOutfieldSpray + 1 : kOutfieldSpray;
+    if (alignment == kOutfieldUnset && ShouldUsePullHitterAlignment() == 1)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kOutfieldPullHitter + 1
+                                                       : kOutfieldPullHitter;
+    if (alignment == kOutfieldUnset && IsSlapHitter() == 1)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kOutfieldSlapHitter + 1
+                                                       : kOutfieldSlapHitter;
+    if (alignment == kOutfieldUnset)
+        alignment = IsOpposingBatterLeftHanded(2) == 1 ? kOutfieldStandard + 1 : kOutfieldStandard;
+    return alignment;
+}
+
+// Sends the outfield back for a power hitter and brings it in for a light one.
 int cDefStrategyMgr::CalculateOutfieldDepth() {
-    int depth = 2;
-    if (IsBatterAdjustmentHigh() == 1)
-        depth = 3;
-    if (depth == 2 && IsBatterAdjustmentLow() == 1)
-        depth = 4;
+    int depth = kDepthNormal;
+    if (IsPowerHitter() == 1)
+        depth = kDepthPlayDeep;
+    if (depth == kDepthNormal && IsLightHitter() == 1)
+        depth = kDepthPlayShallow;
     return depth;
+}
+
+// The infield comes in to cut off the run at the plate: late, tied or one ahead, with a runner on
+// third and fewer than two out.
+int cDefStrategyMgr::ShouldPlayInfieldIn() {
+    int playIn = 0;
+    if (GetScheduledInningsRemaining() <= 2) {
+        int lead = GetLead(4);
+        if (lead >= 0 && lead <= 1) {
+            bool third = mScene->GetPlayer(kSlotRunnerThird) != 0;
+            if (third == 1 && GetOuts() <= 1)
+                playIn = 1;
+        }
+    }
+    return playIn;
+}
+
+// The outfield comes in only when a fly ball would end the game: the last inning, the home side at
+// bat, the score tied and the winning run on third with fewer than two out.
+int cDefStrategyMgr::ShouldPlayOutfieldIn() {
+    int playIn = 0;
+    if (GetScheduledInningsRemaining() <= 0 && GetFieldingSide() == 1 && GetLead(4) == 0) {
+        bool third = mScene->GetPlayer(kSlotRunnerThird) != 0;
+        if (third == 1 && GetOuts() <= 1)
+            playIn = 1;
+    }
+    return playIn;
+}
+
+// A runner on first and fewer than two out.
+int cDefStrategyMgr::ShouldPlayForDoublePlay() {
+    int play = 0;
+    bool first = mScene->mPlayers[kSlotRunnerFirst] != 0;
+    if (first == 1 && GetOuts() <= 1)
+        play = 1;
+    return play;
+}
+
+// Looks for a sacrifice. When it is only possible, a weak batter who can bunt settles it.
+int cDefStrategyMgr::ShouldExpectBunt() {
+    int expect = 0;
+    int outlook = GetBuntOutlook(0, 0);
+    if (outlook != kBuntUnlikely) {
+        if (outlook == kBuntExpected) {
+            expect = 1;
+        } else {
+            cPlayer* batter = GetOpposingBatter(2);
+            cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
+            float power = batter->GetBatterNormalized(LRATTRIB_POWER, pitcher->IsRightHanded());
+            float bunting = batter->GetNormalized(PLAYERATTRIB_BUNTING);
+            if (power <= 0.7f)
+                expect = bunting >= 0.6f;
+        }
+    }
+    return expect;
 }
 
 // Automatic strategy leaves the extreme shift disabled.
@@ -251,16 +590,70 @@ int cDefStrategyMgr::ShouldUsePullHitterAlignment() {
     return 0;
 }
 
-// Compare the live batter's adjustment with the high threshold for outfield depth.
-int cDefStrategyMgr::IsBatterAdjustmentHigh() {
+// A quick batter who makes contact and bunts well but does not hit the ball far.
+int cDefStrategyMgr::IsSlapHitter() {
+    int slapHitter = 0;
     cPlayer* batter = GetOpposingBatter(2);
-    return batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) >= 0.9f;
+    if (batter) {
+        cBattingRatings& ratings = batter->mBattingRatings;
+        if (ratings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) <= 0.8f &&
+            ratings.GetContact(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) >= 0.7f &&
+            batter->mFloat4C >= 0.9f)
+            slapHitter = ratings.GetBunting(batter->mScene, batter->mInt708) >= 0.8f;
+    }
+    return slapHitter;
 }
 
-// Compare the live batter's adjustment with the low threshold for outfield depth.
-int cDefStrategyMgr::IsBatterAdjustmentLow() {
+// A quick left-handed batter who bunts well, before the count makes a bunt too risky.
+int cDefStrategyMgr::IsBaseHitBunter() {
+    int bunter = 0;
     cPlayer* batter = GetOpposingBatter(2);
-    return batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) <= 0.35f;
+    if (batter && batter->Unk80256AF8() == 1) {
+        cBattingRatings& ratings = batter->mBattingRatings;
+        if (ratings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) <= 0.6f &&
+            ratings.GetContact(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) >= 0.8f &&
+            batter->mFloat4C >= 0.8f &&
+            ratings.GetBunting(batter->mScene, batter->mInt708) >= 0.8f) {
+            cInGameState* game = mScene->GetRoster();
+            if (game->GetStrikes() <= 1)
+                bunter = game->GetBalls() <= 2;
+        }
+    }
+    return bunter;
+}
+
+// Nobody in scoring position late in a one-run game: the corners take away the extra-base hit down
+// the line.
+int cDefStrategyMgr::ShouldGuardLines() {
+    int guard = 0;
+    if (GetScheduledInningsRemaining() <= 2) {
+        bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
+        bool third = mScene->GetPlayer(kSlotRunnerThird) != 0;
+        if (!second && !third) {
+            int lead = GetLead(4);
+            if (lead >= -1 && lead <= 1) {
+                cPlayer* batter = GetOpposingBatter(2);
+                if (batter->mBattingRatings.GetContact(batter->mPitcherHand, batter->mScene,
+                                                       batter->mInt708, 1) >= 0.6f)
+                    guard = 1;
+            }
+        }
+    }
+    return guard;
+}
+
+// A batter with enough power to send the outfield back.
+int cDefStrategyMgr::IsPowerHitter() {
+    cPlayer* batter = GetOpposingBatter(2);
+    return batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708,
+                                            1) >= 0.9f;
+}
+
+// A batter with so little power that the outfield can come in.
+int cDefStrategyMgr::IsLightHitter() {
+    cPlayer* batter = GetOpposingBatter(2);
+    return batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708,
+                                            1) <= 0.35f;
 }
 
 // Gives every infielder the same job before assigning individual bases to cover.
@@ -269,10 +662,76 @@ void cDefStrategyMgr::SetAllInfieldJobs(int job) {
         mInfieldJobs[position] = job;
 }
 
+// Passes each base's job on to the infielder who covers it. Only the first baseman holds a runner
+// on; at second and third the fielder stays close to the bag instead.
+void cDefStrategyMgr::AssignInfieldJobs() {
+    AssignBaseCoverageJobs();
+    SetAllInfieldJobs(kDutyNone);
+    int fielders[3];
+    for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base)
+        fielders[base] = GetInfieldJobIndex(GetCoverageFielder(base));
+    switch (GetBaseCoverageJob(BASE_FIRST)) {
+    case kDutyCoverBase:
+        mInfieldJobs[fielders[BASE_FIRST]] = kDutyCoverBase;
+        break;
+    case kDutyOnBase:
+        mInfieldJobs[fielders[BASE_FIRST]] = kDutyOnBase;
+        break;
+    default:
+        mInfieldJobs[fielders[BASE_FIRST]] = kDutyNone;
+        break;
+    }
+    switch (GetBaseCoverageJob(BASE_SECOND)) {
+    case kDutyCoverBase:
+    case kDutyOnBase:
+        mInfieldJobs[fielders[BASE_SECOND]] = kDutyCoverBase;
+        break;
+    default:
+        mInfieldJobs[fielders[BASE_SECOND]] = kDutyNone;
+        break;
+    }
+    switch (GetBaseCoverageJob(BASE_THIRD)) {
+    case kDutyCoverBase:
+    case kDutyOnBase:
+        mInfieldJobs[fielders[BASE_THIRD]] = kDutyCoverBase;
+        break;
+    default:
+        mInfieldJobs[fielders[BASE_THIRD]] = kDutyNone;
+        break;
+    }
+}
+
 // Clears the coverage job for each of the three bases.
 void cDefStrategyMgr::ClearBaseCoverageJobs() {
-    for (int base = 0; base < 3; ++base)
-        mBaseCoverageJobs[base] = 0;
+    for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base)
+        mBaseCoverageJobs[base] = kDutyUnset;
+}
+
+// Decides how closely each runner is held. One with the next base taken cannot steal it, and slow
+// ones are not worth a fielder.
+void cDefStrategyMgr::AssignBaseCoverageJobs() {
+    ClearBaseCoverageJobs();
+    for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+        cPlayer* runner = GetRunnerOnBase(base);
+        if (runner) {
+            bool blocked = false;
+            if (base <= BASE_SECOND)
+                blocked = GetRunnerOnBase(base + 1) != 0;
+            if (blocked == 1) {
+                mBaseCoverageJobs[base] = kDutyNone;
+            } else if (GetOuts() <= 1) {
+                if (runner->mFloat4C > 0.4f)
+                    mBaseCoverageJobs[base] = kDutyOnBase;
+                else
+                    mBaseCoverageJobs[base] = kDutyCoverBase;
+            } else {
+                if (runner->mFloat4C > 0.5f)
+                    mBaseCoverageJobs[base] = kDutyOnBase;
+                else
+                    mBaseCoverageJobs[base] = kDutyCoverBase;
+            }
+        }
+    }
 }
 
 // The defensive assignment code uses this setting when it chooses who covers a base.
@@ -282,12 +741,12 @@ int cDefStrategyMgr::GetBaseCoverageJob(int base) {
 
 // Restores the coverage state before any override or mode request.
 void cDefStrategyMgr::ResetCoverageOverride() {
-    mRequestedCoverageMode = 0;
-    mCoverageBase = -1;
-    mCoverageModeTime = 0.0f;
     mCoverageMode = 0;
     mCoverageOverride = 0;
     mOverrideBase = -1;
+    mRequestedCoverageMode = 0;
+    mCoverageModeTime = 0.0f;
+    mCoverageBase = -1;
 }
 
 // A manual base selection takes effect immediately. Other changes wait a fifth of a second.
