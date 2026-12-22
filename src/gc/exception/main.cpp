@@ -32,6 +32,7 @@
 #include "unk/audio.h"
 #include "unk/debugmenu.h"
 #include "unk/debugtext.h"
+#include "unk/gamesounds.h"
 #include "unk/movieplayer.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -109,7 +110,6 @@ void CheckBootProgressiveMode();
 void RefreshHeapFreeSpaceSamples();
 void RegisterFrontEndStates();
 void fn_800057F0();
-void fn_800308FC();
 void fn_8014B514();
 void RegisterScriptCommands();
 void StartResetPolling();
@@ -347,7 +347,7 @@ void InitializeSystem(int argc, char** argv)
     lbl_8061FEDC->mLoadingBar = 2;
     lbl_8061FEDC->SetLoadingBarArea(0.323f, 0.838f, 0.358f, 0.022f);
     lbl_8061FEDC->DrawLoadingProgress(2, 0.02f);
-    fn_800308FC();
+    GameSounds::Create();
     fn_8014B514();
     fn_802D3804();
     RegisterAnimationEvents();

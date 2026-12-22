@@ -17,12 +17,14 @@ class	TaskUnk8	src/realmemcard/gc_interface.h
 class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
 class	Unk80048A10	src/unk/audio.h
 class	Unk800A6D30	src/common/database/ingamedata/backend.h
+class	Unk800ABDC4	src/unk/minigamesounds.cpp
 class	Unk8019D014	src/common/ai/scenes/sceneprivate.h
 class	Unk802FF6B4	src/unk/scenerender.h
 class	Unk80308C74	src/unk/native_render_api.h
 class	Unk803193CC	src/gc/exception/main.cpp
 class	Unk8031A7CC	src/unk/scenerender.h
 class	Unk8031B4EC	src/unk/scenerender.h
+class	Unk8031C228	src/unk/minigamesounds.cpp
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
 class	Unk80357A80	src/gamelib/gamelibhooks.h
@@ -58,7 +60,6 @@ class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
 class	cSceneUnk724	src/unk/scenerender.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8061FE10	src/common/ai/player/player.cpp
-class	cUnk80649D70	src/common/ai/general/aimanager.h
 class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
 declared	Commentary::HasUnk74	src/unk/audio.h
@@ -72,6 +73,7 @@ declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GCInterface::UpdateTaskUnk8	src/realmemcard/gc_interface.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
+declared	SceneSounds::Slot4	src/unk/scenesounds.h
 declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
 declared	Unk802FF6B4::ClientSlot5	src/unk/scenerender.h
 declared	Unk8031A7CC::ClientSlot5	src/unk/scenerender.h
@@ -94,8 +96,10 @@ declared	cAnimationProvider::Unk802CB778	src/common/assetmanager/assetmanager.h
 declared	cAnimationProvider::Unk802CB790	src/common/assetmanager/assetmanager.h
 declared	cAnimationProvider::Unk802CB7A8	src/common/assetmanager/assetmanager.h
 declared	cAssetManager::GetUnk0AF4	src/common/assetmanager/assetmanager.h
+declared	cBallActor::GetUnk38C	src/common/ai/physics/ball.h
 declared	cCatchCandidates::ClearUnkB4	src/common/ai/fielder/liveplaytasks.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
+declared	cCaughtEvent::GetUnk44	src/common/ai/general/gameevent.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
 declared	cChooseContext::Unk8024DB58	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256B90	src/common/ai/player/player.h
@@ -256,7 +260,6 @@ symbol	Speech_UnkA002__Fi	0x8001B8F8
 symbol	ClientSlot5__11AudioSystem	0x8001C9B8
 symbol	Unk8001CD94__9PlayStateii	0x8001CD94
 symbol	Unk8001D204__9PlayStatei	0x8001D204
-symbol	Unk8001D75C__9PlayState	0x8001D75C
 symbol	Unk8001D7D0__9PlayState	0x8001D7D0
 symbol	Unk8001D850__9PlayState	0x8001D850
 symbol	Unk8001DDD8__9PlayState	0x8001DDD8
@@ -275,13 +278,20 @@ symbol	Unk8001FB94__9PlayState	0x8001FB94
 symbol	Unk8001FBC4__9PlayState	0x8001FBC4
 symbol	Slot8__9cSndMixer	0x80020C3C
 symbol	Slot8__13cAudioAIMixer	0x800219BC
+symbol	Unk80024378__14BaseballSounds	0x80024378
+symbol	Unk800244A8__14BaseballSoundsiii	0x800244A8
+symbol	Unk80026E7C__14BaseballSounds	0x80026E7C
+symbol	Slot4__14BaseballSoundsif	0x8002A2C4
+symbol	Slot4__11DerbySoundsif	0x80032164
+symbol	Slot4__13BattingSoundsif	0x8003382C
+symbol	Slot4__14PitchingSoundsif	0x800342D8
+symbol	Slot4__14FieldingSoundsif	0x80034954
 symbol	Slot8__18cAmbientAudioMixer	0x8003AA84
 symbol	AnnounceUnkE__18cAmbientAudioMixeri	0x8003EC7C
 symbol	CallUnk8__18cAmbientAudioMixer	0x8003F0D0
 symbol	AnnounceUnkA__18cAmbientAudioMixeri	0x80040108
 symbol	Unk800401AC__18cAmbientAudioMixer	0x800401AC
 symbol	Unk80043348__FUi	0x80043348
-symbol	Unk80043628__Fi	0x80043628
 symbol	Unk80043664__Fi	0x80043664
 symbol	Unk8004390C__Fi	0x8004390C
 symbol	Unk800446D8__Fffi	0x800446D8
@@ -321,6 +331,7 @@ symbol	Unk80046DCC__Ff	0x80046DCC
 symbol	Unk800471DC__Fiii	0x800471DC
 symbol	Unk80047218__Fi	0x80047218
 symbol	Unk800473D4__Fi	0x800473D4
+symbol	Unk8005C250__12StreamPlayeri	0x8005C250
 symbol	Unk8006A1F4__8cBackend	0x8006A1F4
 symbol	Unk8006C038__8cBackendi	0x8006C038
 symbol	Unk8006F918__15cGameConditionsi	0x8006F918
@@ -450,6 +461,7 @@ symbol	Unk8018AA98__Fi	0x8018AA98
 symbol	Unk8018AD20__10cBallActor	0x8018AD20
 symbol	Unk8018AD2C__10cBallActor	0x8018AD2C
 symbol	Unk8018B648__10cBallActor	0x8018B648
+symbol	Unk8018B654__10cBallActor	0x8018B654
 symbol	Unk8018CB68__10cBallActor	0x8018CB68
 symbol	Unk8018CBA4__10cBallActor	0x8018CBA4
 symbol	HasUnkZoneKind__10cBallActor	0x8018CF7C

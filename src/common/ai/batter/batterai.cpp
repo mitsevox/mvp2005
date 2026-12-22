@@ -285,9 +285,9 @@ void cBatterAI::OnPickoffThrow(const cPickoffThrowEvent*) {
 // The pitcher starts to wind up: the batter has offered nothing yet, or a bunt when the bat is
 // already squared, and the CPU batter guesses where the pitch will go.
 void cBatterAI::StartWindup() {
-    mOffer.Set(1, 0);
+    mOffer.Set(1, OFFER_NONE);
     if (mSwing.mKind == 2 && mOffer.mOpen)
-        mOffer.SetKind(4);
+        mOffer.SetKind(OFFER_BUNT);
     mCPU.StartWindup();
 }
 
@@ -3138,13 +3138,13 @@ void cBatterAI::AbortBunt() {
         if (ball->mUnk38C == 2) {
             const float lateTime = 0.2f;
             if (ball->GetUnk41C() - ball->mFlightTime >= lateTime) {
-                offer->ChangeKind(5);
+                offer->ChangeKind(OFFER_BUNT_PULLED_BACK);
                 fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
             } else {
-                offer->ChangeKind(6);
+                offer->ChangeKind(OFFER_BUNT_PULLED_BACK_TOO_LATE);
             }
         } else {
-            offer->ChangeKind(5);
+            offer->ChangeKind(OFFER_BUNT_PULLED_BACK);
             fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
         }
     }
@@ -3164,9 +3164,9 @@ void cBatterAI::CheckSwing() {
     if (mScene->mBall->mUnk38C == 2)
         mScene->mBall->SetUnk4B8(0, 0.0f, 0.0f, 0.0f);
     if (!mSwing.mBrokeStrikePlane)
-        mOffer.ChangeKind(3);
+        mOffer.ChangeKind(OFFER_CHECKED);
     else
-        mOffer.ChangeKind(2);
+        mOffer.ChangeKind(OFFER_CHECKED_TOO_LATE);
     cPlayerAction* first = batter->TakePooledActions(2);
     first->StartSwing()->SetUnk48(2);
     cActionGoalUnk2* stand = first->mNext->StartStand();
@@ -3186,13 +3186,13 @@ void cBatterAI::StartSwing() {
     cPlayerAction* action;
     first = action = batter->TakePooledActions(2);
     if (mSwing.mKind == 2) {
-        mOffer.ChangeKind(4);
+        mOffer.ChangeKind(OFFER_BUNT);
         action->StartSwing()->SetUnk48(1);
     } else {
         if (mSwing.mSwingClass == 5)
-            mOffer.ChangeKind(7);
+            mOffer.ChangeKind(OFFER_BUNT_OFF_SWING);
         else
-            mOffer.ChangeKind(1);
+            mOffer.ChangeKind(OFFER_SWING);
         action->StartSwing();
     }
     cPlayerAction* swing = action;
@@ -3442,15 +3442,15 @@ void cBatterAI::OnEndCheckSwing() {
 // pulled back in time.
 int cBatterOffer::CountsAsSwing() {
     switch (mKind) {
-    case 1:
-    case 2:
-    case 4:
-    case 6:
-    case 7:
+    case OFFER_SWING:
+    case OFFER_CHECKED_TOO_LATE:
+    case OFFER_BUNT:
+    case OFFER_BUNT_PULLED_BACK_TOO_LATE:
+    case OFFER_BUNT_OFF_SWING:
         return 1;
-    case 0:
-    case 3:
-    case 5:
+    case OFFER_NONE:
+    case OFFER_CHECKED:
+    case OFFER_BUNT_PULLED_BACK:
         return 0;
     }
     return 0;
@@ -3459,15 +3459,15 @@ int cBatterOffer::CountsAsSwing() {
 // Whether the batter bunted or showed bunt.
 int cBatterOffer::IsBunt() {
     switch (mKind) {
-    case 4:
-    case 5:
-    case 6:
-    case 7:
+    case OFFER_BUNT:
+    case OFFER_BUNT_PULLED_BACK:
+    case OFFER_BUNT_PULLED_BACK_TOO_LATE:
+    case OFFER_BUNT_OFF_SWING:
         return 1;
-    case 0:
-    case 1:
-    case 2:
-    case 3:
+    case OFFER_NONE:
+    case OFFER_SWING:
+    case OFFER_CHECKED_TOO_LATE:
+    case OFFER_CHECKED:
         return 0;
     }
     return 0;
@@ -3476,16 +3476,16 @@ int cBatterOffer::IsBunt() {
 // 0 for no offer, 1 for a swing of any sort, 2 for a squared bunt.
 int cBatterOffer::GetStyle() {
     switch (mKind) {
-    case 0:
+    case OFFER_NONE:
         return 0;
-    case 1:
-    case 2:
-    case 3:
-    case 7:
+    case OFFER_SWING:
+    case OFFER_CHECKED_TOO_LATE:
+    case OFFER_CHECKED:
+    case OFFER_BUNT_OFF_SWING:
         return 1;
-    case 4:
-    case 5:
-    case 6:
+    case OFFER_BUNT:
+    case OFFER_BUNT_PULLED_BACK:
+    case OFFER_BUNT_PULLED_BACK_TOO_LATE:
         return 2;
     }
     return 0;
@@ -3494,15 +3494,15 @@ int cBatterOffer::GetStyle() {
 // Whether the batter tried to check the swing, in time or not.
 int cBatterOffer::IsCheckedSwing() {
     switch (mKind) {
-    case 0:
-    case 1:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
+    case OFFER_NONE:
+    case OFFER_SWING:
+    case OFFER_BUNT:
+    case OFFER_BUNT_PULLED_BACK:
+    case OFFER_BUNT_PULLED_BACK_TOO_LATE:
+    case OFFER_BUNT_OFF_SWING:
         return 0;
-    case 2:
-    case 3:
+    case OFFER_CHECKED_TOO_LATE:
+    case OFFER_CHECKED:
         return 1;
     }
     return 0;

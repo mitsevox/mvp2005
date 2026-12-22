@@ -141,6 +141,7 @@ public:
     void Clear();
     void RecordReason(const cScriptRequestList& list);
     void ClearRecordedReasons();
+    void SetRecordReasons(int record);
 
     // Reports whether lists wait for the current scripts to finish.
     bool HasLists() const { return !IsEmpty(); }
