@@ -340,7 +340,7 @@ int cPlayer::GetDifficulty()
     if (mScene->mMode == 1)
         return 1;
     if (mScene->GetControllerSlot(mInt708) == -1)
-        return fn_801A6DB8(mScene)->mDifficulty;
+        return mScene->GetRules()->mDifficulty;
     return mScene->mBackend->mSettings->GetDifficulty(mInt708);
 }
 

@@ -36,7 +36,6 @@ extern "C" int fn_80076270(int stadium);
 // Which side of the screen the score overlay is on.
 extern "C" int fn_8011B5A4();
 extern int lbl_8061B3B8;
-extern "C" void fn_80316B8C(cRenderManager* manager, int);
 
 extern "C" void MEMCLASS_purge(int memoryClass);
 extern "C" int MEM_totalunused(int memoryClass);
@@ -153,7 +152,7 @@ void cFEScreenFactory::Init(int gameState)
     if (gameState != FE_GAMESTATE_INGAME && gameState != FE_GAMESTATE_TITLE)
         fn_800E2A58(0x500);
     lbl_8061FEDC->DrawLoadingProgress(4, 1.0f);
-    fn_80316B8C(lbl_8061FEDC, 4);
+    lbl_8061FEDC->Unk80316B8C(4);
     if (sFirstInit && gameState == FE_GAMESTATE_FRONTEND_START)
         sFirstInit = 0;
     else

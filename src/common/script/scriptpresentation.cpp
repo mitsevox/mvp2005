@@ -22,7 +22,7 @@ extern "C" void fn_80185D80(cStadiumScoreboard*);
 extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
 extern "C" void fn_80328E50(int owner, int, int);
 // Starts one of the ballpark's particle effects.
-extern "C" void fn_8030D28C(cSceneParticles* particles, int effect);
+extern "C" void fn_8030D28C(cParticleManager* particles, int effect);
 // Sets off the crowd's camera flashes.
 extern "C" void fn_802B2518(void* crowd, int, float);
 extern void* lbl_8061EA74;

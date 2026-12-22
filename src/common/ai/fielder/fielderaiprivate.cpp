@@ -96,7 +96,7 @@ int ChooseStandPose(cPlayer* fielder, const COORD3&)
             break;
         case INFIELD_CATCHER:
             if (fielder->mScene->mUnk700->mFielderAI->mPrivate->mSituation.mUnk38 == 1
-                || fn_801A6DB8(fielder->mScene)->mUnk4 == 0)
+                || fielder->mScene->GetRules()->mUnk4 == 0)
                 pose = 12;
             else
                 pose = playOver ? 5 : 1;
@@ -753,7 +753,7 @@ void cFielderAIPrivate::ChoosePitchReadyCommands(cFielderCommandSet* commands)
         if (fielder != 0)
             WaitForPitch(command, fielder);
     }
-    if (fn_801A6DB8(mScene)->mUnk4 == 1) {
+    if (mScene->GetRules()->mUnk4 == 1) {
         cBallActor* ball = mScene->mBall;
         cPlayer* pitcher = mScene->GetLineupPlayer(4, INFIELD_PITCHER);
         if (ball->mAttachedPlayer != pitcher) {
@@ -810,7 +810,7 @@ void cFielderAIPrivate::ChoosePitchCommands(cFielderCommandSet* commands)
 // Lets the live play decide what the fielders do, in the modes that play balls out.
 void cFielderAIPrivate::ChooseLivePlayCommands(cFielderCommandSet* commands)
 {
-    if (fn_801A6DB8(mScene)->mUnk4 == 1) {
+    if (mScene->GetRules()->mUnk4 == 1) {
         ResetFielderPickups();
         if (mScene->mUnk700->mUmpireAI->IsBallCallTimerExpired() == 1)
             UpdateRunnerChecksForTransition();
@@ -909,7 +909,7 @@ int cFielderAIPrivate::WaitForPitch(cFielderCommand* command, cPlayer* fielder)
             }
         }
     }
-    if (keepsCommand == true || fn_801A6DB8(mScene)->mUnk80) {
+    if (keepsCommand == true || mScene->GetRules()->mUnk80) {
         *command = *mCommands.Get(fielder->mInt460);
     } else if (state == 2) {
         command->mCode = 9;
@@ -1061,7 +1061,7 @@ void cFielderAIPrivate::UpdatePickoff()
 {
     mScene->mUnk700->mDefStrategy->SetCoverageOverride(0, -1);
     cPlayer* holder = mScene->mBall->mAttachedPlayer;
-    if (fn_801A37D8(mScene) == 0 && holder != 0 && holder->mInt460 == INFIELD_PITCHER
+    if (mScene->IsPlayHeld() == 0 && holder != 0 && holder->mInt460 == INFIELD_PITCHER
         && GetOutCount() <= 2 && mScene->mUnk700->mUmpireAI->GetDecisionPhase() != 2) {
         bool throwing = false;
         int base = -1;

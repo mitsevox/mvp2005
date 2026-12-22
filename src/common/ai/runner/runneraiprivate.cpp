@@ -19,6 +19,7 @@
 #include "common/animation/animationevent.h"
 #include "common/animation/catchgoal.h"
 #include "common/animation/userpickupballgoal.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "gc/exception/basepositions.h"
 #include "realcore/realmem.h"
 #include "unk/debugtext.h"
@@ -41,7 +42,6 @@ float fn_80379F1C(const COORD3& from, const COORD3& to, const COORD3& point, COO
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_801B5FC4(cSubstitutionMgr* manager, int side);
 void InstallOwnedAction(cPlayerAction* action);
-int fn_801A37D8(cScene* scene);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
 void fn_80299B98(cPlayer* player, const COORD3& position, const float* heading);
 cActionGoal12* fn_80289A4C(cActionGoal12* goal, const COORD3& destination, float value);
@@ -51,7 +51,6 @@ extern float lbl_8061E4E0[27];
 cActionGoal12* fn_80289944(cActionGoal12* goal, const int& base, int kind, float value);
 float fn_8024796C(cPlayer* player, float distance, int, int, int, int, const float*, int, int);
 float fn_80189D88(cBallActor* ball, cPlayer* fielder, const COORD3& from, const COORD3& to, float speed);
-void fn_8008801C(DatabaseCountedRecords* log, cPlayer* runner, cPlayer* catcher, int base, int safe);
 extern int gForceRunnerLeadoffLength;
 extern int gUmpireCall34Pending;
 extern cStolenBaseEvent lbl_8068BEF0;
@@ -3870,7 +3869,7 @@ void cSteals::NotifyBreak(cPlayer* runner) {
 void cSteals::FinishSteal(cPlayer* runner, int base, bool safe) {
     if (runner->mSlot != 9) {
         cPlayer* catcher = mScene->GetLineupPlayer(4, 1);
-        fn_8008801C(mScene->mBackend->mConditions->mPitchLog, runner, catcher, base, safe);
+        mScene->mBackend->mConditions->mPitchLog->OnStealAttempt(runner, catcher, base, safe);
         if (!mRecords[runner->mSlot - 9].mStolen && safe) {
             cPlayerPart58C& movement = *runner;
             int targetBase = movement.mTargetBase;
@@ -4527,7 +4526,7 @@ cRunnerUnkA10C::cRunnerUnkA10C() {
 // Lets the user pick a runner and move the leads, unless the scene has taken control away. The
 // leads can be moved only before the pitch and while it is on its way.
 void cRunnerAIPrivate::UpdateUserControl(int phase, cRunnerCommands* commands) {
-    if (fn_801A37D8(mScene))
+    if (mScene->IsPlayHeld())
         return;
 
     bool leads =

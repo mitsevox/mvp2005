@@ -133,6 +133,13 @@ inline COORD3 Scale(const COORD3& v, float s) {
     return r;
 }
 
+inline COORD2 MakeCoord2(float x, float y) {
+    COORD2 r;
+    r.x = x;
+    r.y = y;
+    return r;
+}
+
 inline COORD2 Scale(const COORD2& v, float s) {
     COORD2 r;
     r.x = v.x * s;
@@ -144,6 +151,13 @@ inline COORD2 Add(const COORD2& a, const COORD2& b) {
     COORD2 r;
     r.x = a.x + b.x;
     r.y = a.y + b.y;
+    return r;
+}
+
+inline COORD2 Subtract(const COORD2& a, const COORD2& b) {
+    COORD2 r;
+    r.x = a.x - b.x;
+    r.y = a.y - b.y;
     return r;
 }
 

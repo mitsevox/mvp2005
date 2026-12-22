@@ -1,5 +1,6 @@
 #include "common/database/databaseemail.h"
 #include "common/database/databaseemailkinds.h"
+#include "common/database/databaselocale.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
 #include "common/database/ingamedata/ingamestate.h"
@@ -1295,11 +1296,7 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
     ReleaseResourceArchiveBuffer(text, 6);
 }
 
-class DatabaseLocaleResources;
-extern DatabaseLocaleResources* lbl_8061977C;
-
 extern "C" {
-unsigned short* fn_80090880(DatabaseLocaleResources* resources, int textId);
 void fn_800DD44C(PackedCalendarDate* date, unsigned short* text, int style);
 unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
 void fn_80119F48(char* text, float value);
@@ -1369,8 +1366,8 @@ void DatabaseEmailKind::GetText(int part, const DatabaseCompactRow& email, unsig
     if (email.mReply) {
         textId = GetReplyTextId(part, email);
         if (part == 1) {
-            USTR_strcpy(text, fn_80090880(lbl_8061977C, 0x1D0A));
-            int length = USTR_strlen(fn_80090880(lbl_8061977C, 0x1D0A));
+            USTR_strcpy(text, lbl_8061977C->GetText(0x1D0A));
+            int length = USTR_strlen(lbl_8061977C->GetText(0x1D0A));
             limit -= length;
             text += length;
         }
@@ -1378,7 +1375,7 @@ void DatabaseEmailKind::GetText(int part, const DatabaseCompactRow& email, unsig
         textId = GetTextId(part, email);
     }
     DatabaseEmailReader reader(email);
-    reader.FormatText(fn_80090880(lbl_8061977C, textId), text, limit);
+    reader.FormatText(lbl_8061977C->GetText(textId), text, limit);
 }
 
 // Most emails show the player they are about.
@@ -1607,7 +1604,7 @@ static void WritePlayerName(unsigned short* text, const int* value)
     lbl_8061930C->ReadAuxiliaryTextByKey(1, *value, last);
     USTR_frombytes(firstText, (const unsigned char*)first);
     USTR_frombytes(lastText, (const unsigned char*)last);
-    USTR_substitute2(text, fn_80090880(lbl_8061977C, 0x1DB0), firstText, lastText);
+    USTR_substitute2(text, lbl_8061977C->GetText(0x1DB0), firstText, lastText);
 }
 
 // Writes a player's first initial and last name.
@@ -1624,7 +1621,7 @@ static void WritePlayerShortName(unsigned short* text, const int* value)
     first[3] = 0;
     USTR_frombytes(firstText, (const unsigned char*)first);
     USTR_frombytes(lastText, (const unsigned char*)last);
-    USTR_substitute2(text, fn_80090880(lbl_8061977C, 0x1DB0), firstText, lastText);
+    USTR_substitute2(text, lbl_8061977C->GetText(0x1DB0), firstText, lastText);
 }
 
 // Writes text field 3 of a team, or nothing for team 0.
@@ -1682,7 +1679,7 @@ static void WriteTextP(unsigned short* text, const int* value)
 {
     unsigned int textIds[9] = { 0xE74, 0xE75, 0xE76, 0xE77, 0xE78, 0xE79, 0xE7A, 0xE7B, 0xE7C };
     if ((unsigned int)*value < 9)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
 }
 
 // Writes the text for one of four codes.
@@ -1690,7 +1687,7 @@ static void WriteTextLowerP(unsigned short* text, const int* value)
 {
     unsigned int textIds[4] = { 0x1DB1, 0x1DB2, 0x1DB3, 0x1DB4 };
     if ((unsigned int)*value < 4)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
 }
 
 // Writes the name of one of the four league levels.
@@ -1698,7 +1695,7 @@ static void WriteLevelName(unsigned short* text, unsigned int level)
 {
     unsigned int textIds[4] = { 0x3FB7, 0x3FB8, 0x3FB9, 0x5975 };
     if (level < 4)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[level]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[level]));
 }
 
 // Writes a league level.
@@ -1718,7 +1715,7 @@ static void WriteTextX(unsigned short* text, const int* value)
 {
     unsigned int textIds[4] = { 0x1DB8, 0x1DB6, 0x1DB7, 0x1DB5 };
     if ((unsigned int)*value < 4)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
 }
 
 // Writes the text for one of nine codes, or nothing for any other.
@@ -1755,7 +1752,7 @@ static void WriteTextS(unsigned short* text, const int* value)
         break;
     }
     if (textId)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textId));
+        USTR_strcpy(text, lbl_8061977C->GetText(textId));
 }
 
 // Groups the S tag's nine codes into three texts.
@@ -1792,7 +1789,7 @@ static void WriteTextLowerS(unsigned short* text, const int* value)
         break;
     }
     if (textId)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textId));
+        USTR_strcpy(text, lbl_8061977C->GetText(textId));
 }
 
 // Writes the other wording of the X tag's four codes.
@@ -1800,28 +1797,28 @@ static void WriteTextLowerX(unsigned short* text, const int* value)
 {
     unsigned int textIds[4] = { 0x1DBC, 0x1DBA, 0x1DBB, 0x1DB9 };
     if ((unsigned int)*value < 4)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
 }
 
 // Writes one of two wordings.
 static void WriteTextM(unsigned short* text, const int* value)
 {
     unsigned int textIds[2] = { 0x1DC0, 0x1DC1 };
-    USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[(unsigned int)*value % 2]));
+    USTR_strcpy(text, lbl_8061977C->GetText(textIds[(unsigned int)*value % 2]));
 }
 
 // Writes one of three wordings.
 static void WriteTextLowerM(unsigned short* text, const int* value)
 {
     unsigned int textIds[3] = { 0x1DBD, 0x1DBE, 0x1DBF };
-    USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[(unsigned int)*value % 3]));
+    USTR_strcpy(text, lbl_8061977C->GetText(textIds[(unsigned int)*value % 3]));
 }
 
 // Writes the name of an injury.
 static void WriteInjury(unsigned short* text, const int* value)
 {
     if (*value <= 0x31)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, fn_800E6058(*value)));
+        USTR_strcpy(text, lbl_8061977C->GetText(fn_800E6058(*value)));
 }
 
 // Writes the text for one of eight codes.
@@ -1829,7 +1826,7 @@ static void WriteTextA(unsigned short* text, const int* value)
 {
     unsigned int textIds[8] = { 0x1DC2, 0x1DC3, 0x1DC4, 0x1DC5, 0x1DC6, 0x1DC7, 0x1DC8, 0x1DC9 };
     if ((unsigned int)*value < 8)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
 }
 
 // Writes the text for one of three codes.
@@ -1837,7 +1834,7 @@ static void WriteTextB(unsigned short* text, const int* value)
 {
     unsigned int textIds[3] = { 0x1DDD, 0x1DDE, 0x1DDF };
     if ((unsigned int)*value < 3)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
 }
 
 // Writes the text for one of twelve codes.
@@ -1847,7 +1844,7 @@ static void WriteTextLowerB(unsigned short* text, const int* value)
         0x1DE6, 0x1DE7, 0x1DE8, 0x1DE3, 0x1DE4, 0x1DE5, 0x1DE9, 0x1DEA, 0x1DEB, 0x1DEC, 0x1DED, 0x1DEE,
     };
     if ((unsigned int)*value < 12)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
 }
 
 // Writes the text for one of three codes.
@@ -1855,7 +1852,7 @@ static void WriteTextF(unsigned short* text, const int* value)
 {
     unsigned int textIds[3] = { 0x1DE0, 0x1DE1, 0x1DE2 };
     if ((unsigned int)*value < 3)
-        USTR_strcpy(text, fn_80090880(lbl_8061977C, textIds[*value]));
+        USTR_strcpy(text, lbl_8061977C->GetText(textIds[*value]));
 }
 
 // Writes a value kept in thousandths with two decimals, the way an earned run average reads.
@@ -1907,7 +1904,7 @@ static void WriteStaffHead(unsigned short* text, const int* value)
     lbl_8061930C->ReadTable0TextByKey(1, person, last);
     USTR_frombytes(firstText, (const unsigned char*)first);
     USTR_frombytes(lastText, (const unsigned char*)last);
-    USTR_substitute2(text, fn_80090880(lbl_8061977C, 0x1DB0), firstText, lastText);
+    USTR_substitute2(text, lbl_8061977C->GetText(0x1DB0), firstText, lastText);
 }
 
 // The tags an email's text can hold, each with the function that writes its value.
@@ -2079,7 +2076,7 @@ static inline void AddStaffName(DatabaseLocaleResources* resources, unsigned int
     DatabaseTextBuffer<128> line;
     DatabaseTextBuffer<64> name;
     fn_800DE538(name.GetText(), role, staff, 1);
-    USTR_sprintf(line.GetText(), fn_80090880(resources, 0x5C65), name.GetText(), text);
+    USTR_sprintf(line.GetText(), resources->GetText(0x5C65), name.GetText(), text);
     USTR_strcpy(text, line.GetText());
 }
 

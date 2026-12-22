@@ -1,5 +1,6 @@
 #include "common/frontend/screens/fesmartoptions.h"
 
+#include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
@@ -9,13 +10,8 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/screens/feunksmartoptions.h"
 
-class DatabaseLocaleResources;
-extern DatabaseLocaleResources* lbl_8061977C;
-
 int CheckControllerAvailable(int slot, int checkMode);
 
-// A line of the language file.
-extern "C" unsigned short* fn_80090880(DatabaseLocaleResources* resources, int textId);
 // Makes a shape as wide as a line of text.
 extern "C" void fn_800DD204(cFEText* text, cFEShape* shape);
 // Whether the screen about an unplugged controller looks at every controller.
@@ -71,7 +67,7 @@ cFEPopup* cFESmartOptions::GetPopup() {
 // Writes the title and its shadow, and fits the shape behind them.
 void cFESmartOptions::SetTitle(int textId) {
     cFEText* title = Get("TITLE", true)->AsText();
-    const unsigned short* text = fn_80090880(lbl_8061977C, textId);
+    const unsigned short* text = lbl_8061977C->GetText(textId);
     title->SetText(text);
     Get("TITLETEXTDROP", true)->AsText()->SetText(text);
     fn_800DD204(title, Get("SH1", true)->AsShape());

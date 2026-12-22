@@ -122,7 +122,7 @@ class cScriptManager : public cLibNodeUser {
 public:
     cScriptManager(cScene* scene);
     virtual ~cScriptManager();
-    virtual void OnEvent(int event, void* payload);
+    virtual void OnEvent(int event, cGameEvent* payload, int value);
     virtual void Reset();
     void ResetForNewScene();
     void Update();

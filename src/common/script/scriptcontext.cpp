@@ -28,8 +28,6 @@ extern int lbl_80621518;                      // The debug menu or the demo star
 extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" int fn_8011AA4C();
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
-extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
-extern "C" void fn_801A6820(cScene* scene);
 extern "C" void fn_802D7ADC();
 extern "C" void fn_8031E194(cPresentationView* view);
 extern "C" void fn_803295F0();
@@ -120,8 +118,8 @@ void cScriptPlayback::Cleanup()
     mTeamCanSkip[1] = 1;
     mTeam = 1;
     mArguments.Clear();
-    if (!fn_801A6DB8(mScene)->mSplitScreen && mScene->GetLayer(cScene::kMainLayer) == mView &&
-        !fn_801A4F40(mScene)) {
+    if (!mScene->GetRules()->mSplitScreen && mScene->GetLayer(cScene::kMainLayer) == mView &&
+        !mScene->SimulateToEndOfPlay()) {
         float shown = mView->GetTime();
         float now = mScene->GetLiveTime();
         if (now > shown)
@@ -151,7 +149,7 @@ void cScriptPlayback::Cleanup()
         Unk8016B148();
     if (lbl_80621518) {
         lbl_80621518 = 0;
-        fn_801A6820(mScene);
+        mScene->SetUpPlayAgain();
     }
     cScriptCleanupEvent event;
     event.mView = mView;
@@ -851,7 +849,7 @@ cPlayer* cScriptCommandContext::FindActor(int selector)
         break;
     case SCRIPTACTOR_OFFENSE_ONDECKBATTER: {
         cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[scene->GetSide(3)];
-        actor = fn_801A4A94(scene, team->GetBatter(team->GetUpcomingBatter(1)));
+        actor = scene->FindPlayer(team->GetBatter(team->GetUpcomingBatter(1)));
         break;
     }
     case SCRIPTACTOR_OFFENSE_RUNNERONFIRST:

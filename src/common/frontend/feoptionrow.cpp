@@ -28,7 +28,7 @@ extern "C" unsigned short* fn_800DE440(unsigned short* text, int playerID, int f
 int GetOption(eFEOption option, const cGameSettings* settings) {
     int side = 0;
     if (option >= OPTION_TUNING_0 && option <= OPTION_LAST_TUNING)
-        return fn_80087A88(settings, option - OPTION_TUNING_0, 0, true);
+        return settings->GetTuning(option - OPTION_TUNING_0, 0, true);
 
     switch (option) {
     case OPTION_INNINGS:
@@ -117,13 +117,13 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
     case OPTION_DIFFICULTY:
         return settings->mDifficulty[0];
     case OPTION_RUMBLE_1:
-        return fn_80086D34(settings, 0);
+        return settings->GetRumble(0);
     case OPTION_RUMBLE_2:
-        return fn_80086D34(settings, 1);
+        return settings->GetRumble(1);
     case OPTION_RUMBLE_3:
-        return fn_80086D34(settings, 2);
+        return settings->GetRumble(2);
     case OPTION_RUMBLE_4:
-        return fn_80086D34(settings, 3);
+        return settings->GetRumble(3);
     case OPTION_2F:
         return settings->mUnk15C[side];
     case OPTION_30:
@@ -175,7 +175,7 @@ int GetOption(eFEOption option, const cGameSettings* settings) {
 // The options that both sides share are stored for each of them.
 void SetOption(eFEOption option, cGameSettings* settings, int value) {
     if (option >= OPTION_TUNING_0 && option <= OPTION_LAST_TUNING) {
-        fn_80087A58(settings, option - OPTION_TUNING_0, value, 0, true);
+        settings->SetTuning(option - OPTION_TUNING_0, value, 0, true);
         return;
     }
 
@@ -309,16 +309,16 @@ void SetOption(eFEOption option, cGameSettings* settings, int value) {
         settings->mDifficulty[1] = value;
         break;
     case OPTION_RUMBLE_1:
-        fn_80086D24(settings, 0, value);
+        settings->SetRumble(0, value);
         break;
     case OPTION_RUMBLE_2:
-        fn_80086D24(settings, 1, value);
+        settings->SetRumble(1, value);
         break;
     case OPTION_RUMBLE_3:
-        fn_80086D24(settings, 2, value);
+        settings->SetRumble(2, value);
         break;
     case OPTION_RUMBLE_4:
-        fn_80086D24(settings, 3, value);
+        settings->SetRumble(3, value);
         break;
     case OPTION_2F:
         settings->mUnk15C[0] = value;

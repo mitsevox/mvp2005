@@ -20,12 +20,15 @@
 // In progress: only the ray test fielder code calls is declared.
 class cCollider {
 public:
+    virtual ~cCollider();
+
     // Casts a ray between the points from and to and returns the first hit in hit, in inches. The
     // other outputs are unknown; the fielder reads none of them.
     void CastRay(const COORD3* from, const COORD3* to, float*, COORD3* hit, COORD3*, float*, float*,
                  float);
 
     void* mUnk0;  // 0x0 passed on to the ray test (0x802C0888); what it points to is unknown
+    int mUnk4;    // 0x4 layout unknown
 };
 
 class cBackend;
@@ -38,7 +41,6 @@ class cBullpenAI;
 class cScriptInput;
 class cScriptManager;
 class cSceneReplay;
-class cSceneParticles;
 class cDefStrategyMgr;
 class cDefSubstitutionMgr;
 class cManagerArgumentTunables;
@@ -60,27 +62,53 @@ class cFielderAI;
 class cSceneUnk724;
 class cFielderGameCannon;
 class cThrowTargets;
+class cBatPhysicsActor;
+class cColliderManager;
+class cCrowdRender;
+class cFlagRender;
+class cParticleManager;
+class Unk8019D014;
+class Unk802FF6B4;
+class Unk8031A7CC;
+class Unk8031B4EC;
 
-// In progress: the prefix of a mode-specific scene rules record.
+namespace EAGL { class Irradiance; }
+namespace EAGLUtil { class SphereMapManager; }
+
+// What one kind of scene does and does not do. In progress: the members named mUnk are unknown.
 struct cSceneRules {
     int mDifficulty;          // 0x00 the difficulty for a team nobody controls
     int mUnk4;                // 0x04 set when the mode plays out live balls
-    char mPad8[0xC];          // 0x08 unresolved
+    int mUnk8;                // 0x08
+    int mUnkC;                // 0x0C
+    int mUnk10;               // 0x10
     int mUnk14;               // 0x14 set where the runners keep going on a ball in play
     int mEnableBatterProgression; // 0x18
     int mUnk1C;               // 0x1C the bat and the ball leave the players' hands between innings
-    char mPad20[0x10];        // 0x20 unresolved rule fields
+    // Whether the game's record keeps these events.
+    int mCountOuts;           // 0x20
+    int mCountStrikes;        // 0x24 strikes and fouls
+    int mCountBalls;          // 0x28
+    int mUnk2C;               // 0x2C
     int mUnk30;               // 0x30 puts every pitch in the batter's best zone
-    char mPad34[8];           // 0x34 unresolved rule fields
+    int mUnk34;               // 0x34
+    int mUnk38;               // 0x38
     int mUseDefaultPitches;   // 0x3C
     int mUnk40;               // 0x40 the CPU aims near the middle
     int mUnk44;               // 0x44 the CPU aims anywhere on the plate
     int mUnk48;               // 0x48 pitches tire the pitcher
-    char mPad4C[0x20];        // 0x4C
+    int mUnk4C;               // 0x4C
+    int mUnk50;               // 0x50
+    int mUnk54;               // 0x54
+    int mUnk58;               // 0x58
+    int mUnk5C;               // 0x5C
+    int mUnk60;               // 0x60
+    int mNegateFoulDistance;  // 0x64 a foul ball's distance counts below zero
+    float mUnk68;             // 0x68
     int mSplitScreen;         // 0x6C two players' scenes share the screen side by side
     int mUnk70;               // 0x70 players wear the uniform of the side the user plays for
     int mUnk74;               // 0x74 the pitcher is nobody on the roster
-    char mPad78[4];           // 0x78 one rule field is unresolved
+    int mUnk78;               // 0x78
     int mUnk7C;               // 0x7C pitches start without waiting for everyone to be in place, and
                               //      the batter never swings
     int mUnk80;               // 0x80 fielders keep their last command, and a pitcher in animation
@@ -88,13 +116,13 @@ struct cSceneRules {
     int mAlwaysStretch;       // 0x84
 };
 
-extern "C" const cSceneRules* fn_801A6DB8(cScene* scene);
-// Whether the scene's play is held: a replay, a pause or the debug setting.
-extern "C" int fn_801A37D8(cScene* scene);
 
 // The scene-owned event source begins with the retail cLibNodeUser prefix.
 // In progress: the scene writes its own event source vtable.
-class cSceneEventNode : public cLibNodeUser {};
+class cSceneEventNode : public cLibNodeUser {
+public:
+    virtual void OnEvent(int event, cGameEvent* payload, int value);
+};
 
 // Whether the assigned controller's enabled control is nonzero.
 int IsControllerControlActive(int slot, int control);
@@ -294,17 +322,25 @@ public:
 // constructor 0x802F42A4). The class name is ours: its code is in the unsplit text, next to the
 // function that registers the "PitchMeter" tuning record and its curves (0x802FBC7C). In progress:
 // only what pitcher code reads is declared.
-class cPitchMeter {
+class cPitchMeter : public cAnimClient {
 public:
-    char mPad0[0x2C];            // 0x000 a cAnimClient base (its constructor builds one) and
-                                 //       more; layout unknown
+    cPitchMeter(cScene* scene);
+    virtual ~cPitchMeter();
+
+    char mPad24[8];              // 0x024 layout unknown
     int mUnk2C;                  // 0x02C set when a play starts
     char mPad30[0x34];           // 0x030 layout unknown
     cScene* mScene;              // 0x064 the scene that holds it
     char mPad68[0x38];           // 0x068
     int mUnkA0;                  // 0x0A0
     int mUnkA4;                  // 0x0A4
+    char mPadA8[0x24];           // 0x0A8
+    int mUnkCC;                  // 0x0CC -1 unless the meter keeps the play waiting
+    char mPadD0[0x24];           // 0x0D0
 
+    void Reset();
+    // The meter keeps the play waiting.
+    bool IsWaiting() const { return mUnkCC != -1; }
     // Whether the size of the pitcher AI's +0x24 is no more than the "GoodAccuracyXlat" curve's
     // value at 1.
     bool IsGoodAccuracy();
@@ -324,6 +360,8 @@ enum ePlayerSlot {
     kSlotRunnerFirst = 10,
     kSlotRunnerSecond = 11,
     kSlotRunnerThird = 12,
+    kSlotDugout = 13,
+    kSlotOnDeck = 18,
     kSlotLast = 21
 };
 
@@ -335,7 +373,7 @@ inline ePlayerSlot& operator++(ePlayerSlot& slot)
 }
 
 // In progress: only the members that reconstructed code reads are declared.
-class cScene : public cSceneBase, public cStateRegistry {
+class cScene : public cSceneBase, public cSceneStateRegistry {
 public:
     cScene(cBackend* setup, int mode, int replayBufferSize, int unk748);
     virtual ~cScene();
@@ -348,23 +386,35 @@ public:
     virtual void ResetForNewScene();
     virtual void UpdateScripts();
     virtual void UpdateLayers();
-    virtual void OnEvent(int event, void* payload);
-    virtual void SceneSlotB8();
-    virtual void SceneSlotC0();
+    virtual void OnEvent(int event, cGameEvent* payload, int value);
+    // Puts everyone in the scene back to how they start a game.
+    virtual void ResetActors();
+    // Loads the textures of everyone who can be seen in the game's first moments, and holds the
+    // loading screen until the game may start.
+    virtual void LoadActorTextures();
 
     // The camera and the script playback of one of the scene's layers, or 0 without that layer.
     cPresentationCamera* GetLayerCamera(int layer);
     cScriptPlayback* GetLayerPlayback(int layer);
 
     // Something is keeping the scene's scripts from running.
-    bool IsScriptHeld() const { return mUnk780 || mUnk784; }
+    bool IsScriptHeld() const { return mManagerMenuOpen || mBullpenMenuOpen; }
 
     float BlendTuningValues(float low, float high, int selector);
     float GetTuningBlend(int selector);
+    // A random number from the bell curve with this mean and deviation.
+    float RandomNormal(float mean, float deviation);
     // Samples a spread around value and clamps the result to [0, 1].
     float RandomizeClampedValue(float value, float scale);
 
-    char mPad570[0x1C];          // 0x570 layout unknown
+    // The spectators in six parts of the ballpark, for the ballparks that have them.
+    cCrowdRender* mCrowd570;     // 0x570
+    cCrowdRender* mCrowd574;     // 0x574
+    cCrowdRender* mCrowd578;     // 0x578
+    cCrowdRender* mCrowd57C;     // 0x57C
+    cCrowdRender* mCrowd580;     // 0x580
+    cCrowdRender* mCrowd584;     // 0x584
+    EAGLUtil::SphereMapManager* mSphereMaps; // 0x588 the reflections on shiny surfaces
     int mControllerSlots[2];    // 0x58C controller assignments by team
     cPlayer* mRosterPlayers[2][25]; // 0x594 player objects by team and roster index
     cPlayer* mPlayers[13];       // 0x65C the players by field slot; 9..12 are the runners
@@ -374,7 +424,8 @@ public:
     cStadium* mStadium;         // 0x6B8 the ballpark
     cCollider* mCollider;        // 0x6BC the ballpark the fielders measure their spots against
     cStadiumScoreboard* mScoreboard; // 0x6C0 stadium scoreboard
-    char mPad6C4[8];             // 0x6C4 layout unknown
+    cCollider* mLightCollider;   // 0x6C4 the geometry that the ground's light is read from
+    Unk8019D014* mUnk6C8;        // 0x6C8 unknown use: only deleted, never made
     cBallActor* mBall;           // 0x6CC the ball in play
     int mBallPoolCursor;         // 0x6D0 start index when scanning the ball pool backwards
     int mSelectedBallSlot;      // 0x6D4 selected pool index, or -1 when no ball is selected
@@ -382,8 +433,9 @@ public:
     int mUnk6DC;                // 0x6DC unknown use: cleared by Reset
     cSceneBallSlot* mBallSlots; // 0x6E0 the ball pool
     cBatActor* mBat;            // 0x6E4 the bat in the batter's hands
-    cBatActor* mOnDeckBat;      // 0x6E8 the bat of the batter waiting on deck
-    char mPad6EC[8];            // 0x6EC layout unknown
+    cBatActor* mSecondBat;      // 0x6E8 the other half of a broken bat
+    cBatPhysicsActor* mBatPhysics; // 0x6EC a bat that flies on its own; this build makes none
+    const cSceneRules* mRules;  // 0x6F0 the rules of the scene's mode, 0 until someone asks
     int mMode;                   // 0x6F4 the scene's kind; batter compares it with 2 and 3, the
                                  //       signature chooser with 1
     cBackend* mBackend;          // 0x6F8 the scorekeeper of the game played here
@@ -396,29 +448,36 @@ public:
     cFielderGameCannon* mGameCannon; // 0x71C the throwing practice's cannon, built in mode 9 only
     cPitchMeter* mPitchMeter;    // 0x720 the pitching meter; the pitch checks ask it
     cSceneUnk724* mUnk724;       // 0x724 keeps three views that each follow a runner
-    char mPad728[0x10];          // 0x728 layout unknown
-    cSceneParticles* mParticles; // 0x738 starts the ballpark's particle effects
-    char mPad73C[8];             // 0x73C layout unknown
+    Unk802FF6B4* mUnk728;        // 0x728
+    Unk8031A7CC* mUnk72C;        // 0x72C
+    Unk8031B4EC* mUnk730;        // 0x730
+    cCrowdRender* mCrowd;        // 0x734 the rest of the spectators
+    cParticleManager* mParticles; // 0x738 starts the ballpark's particle effects
+    cFlagRender* mFlags;         // 0x73C
+    cAnimActor* mUnk740;         // 0x740 an actor that comes with the ballpark, or 0
     cSceneReplay* mReplay;       // 0x744 the instant replay the players start themselves
     int mUnk748;                 // 0x748 in a mini-game, which of the two players' scenes it is
-    char mPad74C[0x34];          // 0x74C layout unknown
-    // Unknown use: six flags cleared by Reset.
-    int mUnk780;                 // 0x780
-    int mUnk784;                 // 0x784
-    int mUnk788;                 // 0x788
-    int mUnk78C;                 // 0x78C
-    int mUnk790;                 // 0x790
-    int mUnk794;                 // 0x794
+    // The players of each side whose own animations are in memory.
+    cPlayer* mLoadedBatters[2][3]; // 0x74C oldest first
+    int mLoadedPitchers[2][3];   // 0x764 player identifiers
+    cColliderManager* mColliderManager; // 0x77C
+    // The managers' menus over the game: whether each one is open.
+    int mManagerMenuOpen;        // 0x780
+    int mBullpenMenuOpen;        // 0x784
+    int mManagerMenuSide;        // 0x788 the side that opened the manager menu
+    int mBenchMenuOpen;          // 0x78C
+    int mUnk790;                 // 0x790 unknown use: cleared by Reset
+    int mPinchHitMenuOpen;       // 0x794
 
     // The kind of game or practice the scene plays.
     int GetMode() { return mMode; }
     // Whether the scene is the game cannon practice, where the fielders throw at targets.
     bool IsGameCannon() const { return mMode == 9; }
     // While it is set the front end is drawn over the game.
-    bool IsUnk780() const
+    bool IsManagerMenuOpen() const
     {
         bool set = false;
-        if (mUnk780)
+        if (mManagerMenuOpen)
             set = true;
         return set;
     }
@@ -430,6 +489,8 @@ public:
     bool HasController(int index) {
         return GetControllerSlot(index) != -1;
     }
+    // Takes the controllers again from the game's setup, which the pause menu can change.
+    void CopyControllerSlots(int resetPitch);
     void ClearLatchedControls();
     // Read the shared control latch; callers still supply the controller slot.
     int GetLatchedControl(int controller, int action);
@@ -437,6 +498,9 @@ public:
     float BlendControllerTuningValues(int side, int cpuSelector, int humanSelector,
                                       float low, float high);
     int GetSideForController(int slot);
+
+    // Both clubs and the situation of the game.
+    cInGameState* GetRoster() { return mBackend->mGame.mState; }
 
     // The side at bat, 0 or 1, and the side in the field.
     unsigned char GetBattingSide() {
@@ -467,6 +531,8 @@ public:
 
     // Refresh the live role settings for the available players on both sides.
     void RefreshRosterPlayers();
+    // Tells the players of both sides which place of the lineup they fill.
+    void RefreshLineups();
     // Restore the neutral player scale for each occupied roster slot.
     void ResetRosterPlayerScale();
     // The player object at a team's roster index.
@@ -475,15 +541,23 @@ public:
     cPlayer* GetLineupPlayer(int side, int index);
     // Resolves a saved player identifier on the requested side to its live player.
     cPlayer* GetPlayerByID(int side, int playerID);
+    // The player with this identifier on either side, or 0.
+    cPlayer* FindPlayer(int playerID);
+    // The batter this many places after the current one, on the side at bat or on the other.
+    cPlayer* GetUpcomingBatter(int offset, int batting);
     // Moves the batting team to its next lineup position and clears the pitch count.
     void AdvanceBattingOrder();
     cPlayer* GetSinglePlayer();
     cPlayer* GetTeamManager(int group, int side);
+    // The batter who waits on deck. Sends one of the lineup there when nobody is.
+    cPlayer* GetOnDeckBatter();
     // Add this player to the scene in the requested slot.
     void AssignPlayerSlot(cPlayer* player, int slot);
     cPlayer* GetBullpenCatcher(int side, int slot);
 
     cUmpire* GetUmpire(int slot);
+    // Puts the ball away and brings in another one for the next pitch.
+    void BringInNextBall();
     cBallActor* ReserveBallFromPool();
     int GetBallSlot(const cBallActor* ball);
     cBallActor* GetBallAtSlot(int slot);
@@ -496,6 +570,46 @@ public:
     bool IsScenarioMode();
     bool HasRunnersOnBase();
     bool Unk801A2400();
+    // Stops every actor's animation before the animation memory is emptied.
+    void ReleaseAnimations();
+    // What the light collider's geometry is, or 0 without one.
+    void* GetLightGeometry();
+    // Draws the reflections for what one of the layers sees.
+    void UpdateSphereMap(int layer);
+    // Lights the actors by the ballpark's surroundings and its own colour.
+    void SetIrradiance(const EAGL::Irradiance& source);
+    // Whether the game is played from the programmer's own situation. Always false in this build.
+    int UsesDebugScenario();
+    // Runs the play to its end without showing it. Returns whether there was one to run.
+    int SimulateToEndOfPlay();
+    // Breaks the bat in two, from the hands' end along the bat, and sends the far half flying.
+    void BreakBat(const COORD3& handle, const COORD3& along, int leftHanded);
+    // Goes back to setting up the play when the pitch has not been thrown yet.
+    void SetUpPlayAgain();
+    // The rules of the scene's mode.
+    const cSceneRules* GetRules();
+    // Whether the play waits: for a manager's menu, the pitch meter or the debug setting.
+    int IsPlayHeld();
+    // Whether the main layer shows a live play, and not a replay or a script's camera.
+    int IsLivePlayShown();
+    // Whether the computer manages this side: nobody plays it, or they left it to the computer.
+    int IsManagedByCPU(int side);
+    // Whether the last play went the batting side's way: a run, or a runner on the way to another
+    // base with at most one out.
+    int DidBattingSideGain();
+    // The runners who have reached home but whose run has not been counted yet.
+    int CountRunnersAtHome();
+
+    // Load the animations that belong to these players, and let go of others' to make room.
+    void LoadBatterAnimations(cInGameTeam* team, int side, cPlayer* previous, cPlayer* batter,
+                              cPlayer* next);
+    void LoadPitcherAnimations(cInGameTeam* team, int side, int pitcher, int first, int second);
+
+    // Opens and closes the managers' menus.
+    void SetManagerMenuOpen(int open);
+    void SetBullpenMenuOpen(int open);
+    void SetBenchMenuOpen(int open);
+    void SetPinchHitMenuOpen(int open);
 
     // The team in the field, 0 or 1.
     int GetDefendingSide() { return !mBackend->mGame.mState->GetBattingSide(); }
@@ -526,6 +640,51 @@ public:
             return mPlayers[slot];
         return 0;
     }
+
+private:
+    void ThrowDebugBall();
+    // The controls the scene watches while someone moves the debug camera. Empty in this build.
+    void UpdateDebugControls();
+    void SampleControls();
+    // How far each hit ball has gone.
+    void UpdateHitDistances();
+    void CheckSimulateToEndOfPlay();
+    // The corners of a target on the ground, turned by the time it has been growing.
+    void GetTargetCorners(float size, float time, COORD3 center, COORD3* farRight, COORD3* nearRight,
+                          COORD3* farLeft, COORD3* nearLeft);
+    // The batting minigame's targets in the outfield.
+    void DrawHitTargets();
+    // What each part of the AI and the scene is doing, for the programmer.
+    void DrawDebugStates();
+    void ShowInset();
+    void HideInset();
+    bool NeedsTextures(cPlayer* player);
+
+    // The scene's actors, made once when the scene is.
+    void CreateSceneObjects();
+    void LoadLineupAnimations();
+    void CreateStadium();
+    void CreateBalls();
+    void CreateBats();
+    void CreateBatPhysics();
+    void CreateTeam(int side);
+    void CreateUmpires();
+    void CreateBullpenCatchers();
+    void CreateTeamManagers();
+    // The one player that the create-a-player screen shows.
+    void CreateAPlayer();
+    // Loads the animations that players' own choosers ask for before a play needs them.
+    void BuildCatchAndTagCaches();
+    void BuildCatchPoints();
+
+    // Puts the programmer's own pitcher on the mound of a debug scenario.
+    void SetDebugPitcher(int side);
+    void LoadDebugPitcher(int side);
+
+    void RefreshLineup(int side);
+    void FindRosterIndex(cPlayer* player, int side, int* index);
+    // Called when a player has changed slots. Empty in this build.
+    void OnSlotAssigned();
 };
 
 #endif

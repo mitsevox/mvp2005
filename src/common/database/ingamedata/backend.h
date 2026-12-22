@@ -12,35 +12,7 @@
 #include "unk/calendar.h"
 
 class cBackend;
-
-// What a pitch came to.
-enum PitchResult {
-    PITCH_STRIKE = 2,
-    PITCH_SWINGING_STRIKE = 3,
-    PITCH_BALL = 4,
-    PITCH_FOUL = 5,
-    PITCH_IN_PLAY = 6
-};
-
-// What a plate appearance came to.
-enum PlayResult {
-    PLAY_NONE = 0,
-    PLAY_ERROR = 1,
-    PLAY_FLY_OUT = 3,
-    PLAY_BATTER_TAGGED = 4,
-    PLAY_RUNNER_TAGGED = 5,
-    PLAY_UNK6 = 6,
-    PLAY_SINGLE = 8,
-    PLAY_DOUBLE = 9,
-    PLAY_TRIPLE = 10,
-    PLAY_HOME_RUN = 11,
-    PLAY_WALK = 12,
-    PLAY_INTENTIONAL_WALK = 13,
-    PLAY_HIT_BY_PITCH = 14,
-    PLAY_STRIKEOUT = 15,
-    PLAY_SACRIFICE = 16,
-    PLAY_UNK17 = 17
-};
+class cPitchLog;
 
 // Unknown: three sets of four lists of five short texts, and numbers that go with them. In
 // progress: the layout is unknown.
@@ -70,7 +42,7 @@ public:
     void Unk8006F918(int roll);
     int* GetUnk44(int* count);
 
-    DatabaseCountedRecords* mPitchLog; // 0x00C the pitches that have been thrown
+    cPitchLog* mPitchLog;              // 0x00C the pitches that have been thrown
     float mAttendance;                 // 0x010 the part of the park that is full
     int mFanInterest;                  // 0x014 how much the fans care about the home club, 0 to 10
     float mVisitorStrength;            // 0x018 how good the visitors are, 0 to 1
@@ -128,7 +100,7 @@ class cBackend : public cLibNodeUser {
 public:
     cBackend(cGameConditions* conditions);
     virtual ~cBackend();
-    virtual void OnEvent(int code, void* payload);
+    virtual void OnEvent(int code, cGameEvent* payload, int value);
 
     void Reset();
     void Restart();
@@ -244,16 +216,15 @@ public:
     int mGameStarted;              // 0x58
 };
 
+// The award fn_8053EB90 gives for the season's all-star game. The others are unknown.
+enum {
+    AWARD_ALL_STAR_GAME = 4
+};
+
 extern "C" {
-// The log of plays (its code is still to be matched).
-void fn_80353C60(DatabaseCountedRecords* log, int pitchResult);
-void fn_80353CB4(DatabaseCountedRecords* log, int playResult);
-void fn_80089164(DatabaseCountedRecords* log);
-void fn_80089108(DatabaseCountedRecords* log);
-void fn_80089094(DatabaseCountedRecords* log, int playerID);
-void fn_800881FC(DatabaseCountedRecords* log, int side, int pitcherID, int batterID,
-                 cPitchReleasedEvent* event);
-void fn_8008928C(DatabaseCountedRecords* log);
+// Picks the player for one of the season's awards (an AWARD_ value), and records who won it.
+int fn_8053EB90(cSeasonAwards* awards, int award);
+void fn_8053FCC4(cSeasonAwards* awards, int award, int playerID);
 
 // Whether this is one of the two all-star clubs, "AL" and "NL".
 int fn_80075808(unsigned int teamID);

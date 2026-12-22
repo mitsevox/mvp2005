@@ -2,6 +2,7 @@
 #define NATIVE_RENDER_MODEL_H
 
 #include "common/animation/animactor.h"
+#include "eagl/irradiance.h"
 #include "gamelib/tunables.h"
 #include "gc/exception/floatcolor.h"
 #include "realcore/realmath.h"
@@ -15,8 +16,9 @@ class cSharedRenderClient : public cAnimClient {
 public:
     cSharedRenderClient(int capacity);
 
-private:
-    char mPad24[0xD8]; // Unrecovered client storage.
+    char mPad24[4]; // Unrecovered client storage.
+    int mUnk28;     // 0x28 unknown use: set before a quad is drawn
+    char mPad2C[0xD0]; // Unrecovered client storage.
 };
 
 class cRenderClientPool : public cAnimClient {
@@ -89,8 +91,17 @@ public:
     virtual unsigned int GetTypeId();
     virtual cTunables* Create();
 
+    // The ballpark's record.
+    static cBeastLight* Get();
+
 private:
-    char mPad04[0x1158]; // Unrecovered light record.
+    char mPad04[0xC00]; // Unrecovered light record.
+
+public:
+    EAGL::Irradiance mIrradiance[4]; // 0xC04 the first lights a new scene
+
+private:
+    char mPadE84[0x2D8]; // Unrecovered light record.
 };
 
 class cBeastScalability : public cTunables {

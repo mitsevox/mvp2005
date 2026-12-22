@@ -17,10 +17,6 @@
 
 #include <stdlib.h>
 
-extern "C" {
-void fn_801A505C(cScene* scene);
-}
-
 // Frames from one practice pitch's result to the next pitch.
 extern int lbl_8068BD78;
 // Lets fielding practice go on without waiting for the catcher's animation.
@@ -57,7 +53,7 @@ void cPracticeStartState::Enter()
 void cPracticeStartState::Update()
 {
     if (!mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive()) {
-        if (fn_801A6DB8(mScene)->mSplitScreen) {
+        if (mScene->GetRules()->mSplitScreen) {
             gFirstGameLoop->GetScene(0)->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
             gFirstGameLoop->GetScene(0)->GetLayer(cSceneBase::kMainLayer)->SetViewport("hrdsplit1");
             gFirstGameLoop->GetScene(1)->GetLayer(cSceneBase::kMainLayer)->mVisible = 1;
@@ -349,9 +345,9 @@ void cPracticeEndOfPlayState::Enter()
 {
     if (mScene->GetMode() != 7 && mScene->GetMode() != 9) {
         cBallActor* ball = mScene->mBall;
-        fn_801A505C(mScene);
+        mScene->BringInNextBall();
         if (mScene->mBall == ball)
-            fn_801A505C(mScene);
+            mScene->BringInNextBall();
     }
     if (mScene->GetMode() != 9)
         mScene->mUnk700->FinishPlay();
