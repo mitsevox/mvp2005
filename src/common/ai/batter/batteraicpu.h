@@ -24,7 +24,7 @@ struct cBatterSwingPlan {
     int mChecksSwing; // 0x14 1 to hold the swing up
     int mCheckFrames; // 0x18 how many frames into the swing to do it
     int mChecksPastPlane; // 0x1C 1 to hold it up too late, with the bat across the plate
-    int mChargesMound;     // 0x20 1 to go for the pitcher who hit him
+    int mChargesMound;     // 0x20 1 to go for the pitcher who hit the batter
     float mChargeMoundTime; // 0x24 when, in seconds of the scene's time
 
     cBatterSwingPlan() {

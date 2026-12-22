@@ -229,8 +229,8 @@ void cBatterAI::OnPitchCountdownStarted() {
         SetUpBatter(batter);
 }
 
-// Works out where the batter stands: beside the plate, and a little to the front and the back of
-// the box.
+// Works out where the batter stands: the usual place beside the plate, and three inches farther
+// from it and nearer to it.
 void cBatterAI::SetUpBoxPoints() {
     COORD3 position = GetBoxPosition();
     COORD3 facing = Normalize(Scale(position, -1.0f));

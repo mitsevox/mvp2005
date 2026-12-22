@@ -303,7 +303,7 @@ public:
     float mTimingShare;     // 0x24 mTimingError as a share of the timing window, -1 to 1
     float mTimingError;     // 0x28 how early (above 0) or late the swing is, in seconds
     float mRate;            // 0x2C how fast the swing animation plays to meet the ball in time
-    COORD2 mSwingTarget;    // 0x30 where the bat goes over the plate, in the units of a pitch's target
+    COORD2 mSwingTarget;    // 0x30 where the bat crosses the plate, in the units of a pitch's target
     cPlane mPlane;          // 0x38 the upright plane the bat lies in as it meets the ball
     COORD3 mHandle;         // 0x48 the end of the bat the batter holds, as it meets the ball
     COORD3 mTip;            // 0x54 the other end

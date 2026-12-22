@@ -50,7 +50,8 @@ static const unsigned int gBatterTunablesName = HashString("batterai", 0);
 
 // The CPU batter's swings in mode 3. The middle of the up/down aim of a good swing.
 float gGoodSwingUpDown = 0.4f;
-// How far off the plate a pitch has to be to be taken, in half strike zones.
+// How far past the edge of the strike zone, to any side, a pitch has to be to be taken, in half
+// zones.
 float gTakePitchDistance = 0.3f;
 // The highest score a pitch may have for each kind of swing: on time, near enough, late, and any
 // of those. The scale moves them all.
@@ -1395,8 +1396,8 @@ void cBatterAICPU::ScorePitchForTiming(float* primary, float* secondary)
     *primary = *primary > 1.0f ? 1.0f : *primary >= 0.0f ? *primary : 0.0f;
 }
 
-// Times the swing, or takes the pitch when its second score, how far off the plate it is, is too
-// high.
+// Times the swing, or takes the pitch when its second score, how far it is past the edge of the
+// strike zone, is too high.
 void cBatterAICPU::TimeSwingOrTakePitch(float primary, float secondary)
 {
     if (secondary < gTakePitchDistance)
@@ -1436,8 +1437,8 @@ void cBatterAICPU::ChooseSwingTimingAdjustment(float primary, float secondary)
     }
 }
 
-// Times the CPU batter's swing in mode 3 from how hard the pitch is to hit. One off the plate may
-// be taken.
+// Times the CPU batter's swing in mode 3 from how hard the pitch is to hit. One outside the
+// strike zone may be taken.
 void cBatterAICPU::TimeSwingByPitchScore()
 {
     float primary = 0.0f;
@@ -1731,7 +1732,7 @@ void cAtBatOutcome::SetUpHalfInning()
     mMissedOuts = 0;
 }
 
-// Starts a new batter's turn with nothing happened yet. The outs that misplays have cost stay.
+// Clears what the last pitch came to, before each pitch. The outs that misplays have cost stay.
 void cAtBatOutcome::Reset()
 {
     mPlayEndCode = 6;
@@ -1759,7 +1760,8 @@ void cAtBatOutcome::EndPlay(int code)
 int cAtBatOutcome::IsAnyRunnerAdvancing()
 {
     int advancing = 0;
-    if ((mScene->mPlayers[9]->mFlag04_2 || mReachedOnMisplay) && (mSacrificeBunt || mSacrificeFly)) {
+    if ((mScene->mPlayers[9]->mFlag04_2 || mReachedOnMisplay) &&
+        (mSacrificeBunt || mSacrificeFly)) {
         cRunnerAI* runners = mScene->mUnk700->mRunnerAI;
         for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner;) {
             if (IsRunnerAdvancingBase(runner)) {
