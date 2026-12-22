@@ -111,6 +111,49 @@ struct DatabaseLabelRows {
     }
 };
 
+// What a batter did in one year with one club: totals, not averages. Each new game is added to the
+// ones before.
+struct cBattingYear {
+    unsigned int mAtBats : 10;
+    unsigned int mGames : 8;
+    unsigned int mSteals : 7;
+    unsigned int mCaughtStealing : 7;
+    unsigned int mHits : 9;
+    unsigned int mRunsBattedIn : 8;
+    unsigned int mRuns : 8;
+    unsigned int mHomeRuns : 7;
+    unsigned int mTotalBases : 9;
+    unsigned int mStrikeouts : 8;
+    unsigned int mWalks : 8;  // hit batters too
+    unsigned int mSacrificeFlies : 7;
+};
+
+// The same for a pitcher.
+struct cPitchingYear {
+    unsigned int mEarnedRuns : 8;
+    unsigned int mWalks : 8;
+    unsigned int mStrikeouts : 9;
+    unsigned int mGames : 7;
+    unsigned int mInnings : 9;
+    unsigned int mOuts : 2;  // outs past the last full inning
+    unsigned int mWins : 6;
+    unsigned int mLosses : 6;
+    unsigned int mHits : 9;
+    unsigned int mSaves : 7;
+    unsigned int mBlownSaves : 6;
+    unsigned int mHomeRuns : 6;
+    unsigned int mStarts : 6;
+    unsigned int : 7;  // not used here
+};
+
+// A player's year with one club, kept in the tree under his key, the year and that club. The
+// attachment's kind says which form it has: 1 for a batter, 2 for a pitcher.
+union DatabaseTreeAttachmentPayload {
+    unsigned int mWords[3];
+    cBattingYear mBatting;
+    cPitchingYear mPitching;
+};
+
 extern "C" {
 void WriteDatabaseScalar(DatabaseScalarStore* store, int field, unsigned int word);
 unsigned int ReadDatabaseScalar(const DatabaseScalarStore* store, int field);
@@ -281,42 +324,6 @@ struct DatabaseCompactRows {
             return mRows + index;
         return 0;
     }
-};
-
-// The record array stores two identifiers, a coordinate and packed flags.
-struct DatabaseCountedRecord {
-    int mFirstId;
-    int mSecondId;
-    COORD2 mCoordinates;
-    unsigned int mHighFlag : 1;
-    unsigned int mFourBitCode : 4;
-    unsigned int mThreeBitCode : 3;
-    unsigned int mUnknownFlagBits : 24; // Remaining flags are unmodeled.
-};
-
-struct cPitchHistory;
-
-// The log of the pitches thrown in a game. In progress: most of its layout is unknown.
-class DatabaseCountedRecords {
-public:
-    DatabaseCountedRecords();
-    int ResolveIndex(int index) const;
-    int GetSecondId(int index) const;
-    int GetFirstId(int index) const;
-    unsigned int GetThreeBitCode(int index) const;
-    unsigned int GetFourBitCode(int index) const;
-    COORD2 GetCoordinates(int index) const;
-
-    // The pitch being logged was wide on purpose and does not go in the history.
-    void SkipPitch() { mSkipPitch = 1; }
-
-    char mUnknown00[8]; // The active count at +4 is separate from the last index.
-    int mLastIndex;
-    char mHistoryStorage[0xF50]; // 0xC a cPitchHistory
-    DatabaseCountedRecord* mRecords;
-    char mPadF60[0x7EC]; // 0xF60 layout unknown
-    int mUnk174C;        // 0x174C set when the same pitch comes again and again
-    int mSkipPitch;      // 0x1750
 };
 
 // The list stores byte indexes into the row's shared word array.

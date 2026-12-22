@@ -14,6 +14,7 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/team/offstrategymgr.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "gc/exception/gameloop.h"
 #include <stdio.h>
 #include <string.h>
@@ -109,7 +110,7 @@ int cBatterAICPU::Unk801D0C30()
 // Whether the pitcher keeps throwing the same pitch; says so on screen when debug text is on.
 int cBatterAICPU::HasObviousRepeatPitch()
 {
-    int repeat = mScene->mBackend->mConditions->mPitchLog->mUnk174C;
+    int repeat = mScene->mBackend->mConditions->mPitchLog->mObviousPitch;
     if (repeat)
         Unk80303CA0("CPU sees obvious repeat pitch", 3.0f, 0.6f, 0.38f);
     return repeat;

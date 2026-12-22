@@ -8,8 +8,17 @@ struct TextureSetSource {
     TextureSetSource() : mSourceKey(0), mVariantKey(0) {}
     TextureSetSource(int sourceKey, int variantKey) : mSourceKey(sourceKey), mVariantKey(variantKey) {}
 
-    int mSourceKey;
-    int mVariantKey;
+    void SetVariantLetter(char letter);
+    // The names of the files that go with the uniform. The menus, the field and the lettering each
+    // have their own.
+    void GetTeamName(char* name) const;
+    void GetFileName(char* name) const;
+    void GetName(char* name) const;
+    void GetUniformFileName(char* name) const;
+    void GetFontFileName(char* name) const;
+
+    int mSourceKey;  // the club
+    int mVariantKey; // which of its uniforms
 };
 
 #endif

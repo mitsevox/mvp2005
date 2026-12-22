@@ -5,6 +5,8 @@
 
 #include "common/animation/animactor.h"
 #include "common/assetmanager/texturesetsource.h"
+#include "common/database/databaseindex.h"
+#include "common/database/gametuning.h"
 
 class cDatabaseTableManager;
 class cBackend;
@@ -75,18 +77,40 @@ struct cVolumeSettings {
     unsigned char mVolumes[5];
 };
 
-// The mode, the teams and the rules of a game. In progress: the other settings are unknown.
+// The mode, the teams and the rules of a game. In progress: the members named by offset are unknown.
 class cGameSettings {
 public:
+    enum {
+        NUM_CONTROLLERS = 4,
+        MAX_USER_NAME = 16, // with the zero at the end, like the next
+        MAX_MODE_NAME = 18,
+        NUM_DIFFICULTIES = 4 // rookie, pro, all-star and MVP
+    };
+
     cGameSettings();
 
+    // Takes the settings of another game, but not who plays it.
+    void CopyFrom(const cGameSettings* settings);
+    // Puts back the settings the game starts with. The sound and the rumble are only for the first time.
+    void Reset(int first);
+
     int GetGameMode() const { return mGameMode; }
+    void SetGameMode(int mode);
+    // What the scenes play in a mode.
+    int GetSceneType(int mode) const;
+    void SetModeName(const unsigned short* name);
     bool IsMode2() const { return mMode == 2; }
 
     // How hard the game is for a side, 0 or 1.
     int GetDifficulty(int side) const { return mDifficulty[side]; }
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
     int GetController(int side) const { return mControllerSlots[side]; }
+    // Gives a side a controller, or -1 for none, and its player a name.
+    void SetController(int side, int controller);
+    void SetUserName(int controller, const unsigned short* name);
+    // Whether a controller shakes.
+    void SetRumble(int controller, int rumble);
+    int GetRumble(int controller) const;
     int GetScenarioInning() const { return mScenarioInning; }
     int GetScenarioOuts() const { return mScenarioOuts; }
     int GetScenarioBalls() const { return mScenarioBalls; }
@@ -96,10 +120,20 @@ public:
     int GetScenarioPlayer(int player) const { return mScenarioPlayers[player]; }
     // Stores the volume, from 0 to 1, as a byte.
     void SetVolume(int group, float volume);
+    float GetVolume(int group) const { return mVolumes.GetVolume(group) / 255.0f; }
 
-    char mPad000[4];
+    // Picks the difficulty whose tuning is being edited.
+    void SetTuningDifficulty(int difficulty);
+    // A tuning setting, from 0 to 100, for the difficulty a side plays at or the one being edited.
+    void SetTuning(int tuning, int value, int side, int edited);
+    int GetTuning(int tuning, int side, int edited) const;
+    // A side's setting as a share, from 0 to 1.
+    float GetTuningShare(int tuning, int side) const;
+    void Unk80087B10();
+
+    int mUnk000;                    // 0x000
     cVolumeSettings mVolumes;       // 0x004
-    char mPad009[3];
+    short mUnk00A;                  // 0x00A
     int mMode;                      // 0x00C mode compared by the live-play AI
     int mUnk10;                     // 0x010 at 0 a pickoff leaves the runner no delay
     int mDifficulty[2];             // 0x014 difficulty by side
@@ -112,18 +146,23 @@ public:
     int mUnk30;                     // 0x030
     int mUnk34;                     // 0x034
     int mUnk38;                     // 0x038
-    char mPad03C[8];
+    int mUnk3C;                     // 0x03C
+    int mUnk40;                     // 0x040
     int mUnk44;                     // 0x044
     int mUnk48;                     // 0x048
     int mUnk4C;                     // 0x04C
     int mUnk50;                     // 0x050 kept aside for the pitching minigame
-    char mPad054[4];
-    int mRumble[4];                 // 0x058 whether each controller shakes
-    char mPad068[4];
+    int mUnk54;                     // 0x054
+    int mRumble[NUM_CONTROLLERS];   // 0x058 1 when the controller shakes
+    int mUnk68;                     // 0x068
     int mControllerSlots[2];        // 0x06C the controller that plays each team, or -1
     int mSceneType;                 // 0x074 an eSceneType
     TextureSetSource mUniforms[2];  // 0x078 what each side wears
-    char mPad088[0x98];
+    unsigned short mUserNames[NUM_CONTROLLERS][MAX_USER_NAME + 1]; // 0x088
+    short mUnk110[2];               // 0x110
+    int mUnk114;                    // 0x114
+    int mUnk118;                    // 0x118
+    int mUnk11C;                    // 0x11C
     int mAutoSkipScripts;           // 0x120 scripts skip themselves when their time runs out
     int mUnk124;                    // 0x124 to 0x150, each a choice of the options menus
     int mUnk128;                    // 0x128
@@ -167,11 +206,19 @@ public:
     int mUnk1EC;                    // 0x1EC
     int mUnk1F0;                    // 0x1F0
     int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
-    char mPad1F8[0x34];
+    float mUnk1F8;                  // 0x1F8
+    char mUnk1FC;                   // 0x1FC
+    int mUnk200;                    // 0x200
+    unsigned short mModeName[MAX_MODE_NAME + 1]; // 0x204
     int mGameMode;                  // 0x22C an eGameMode
     int mUnk230;                    // 0x230 a choice of the options menus
-    int mTuningDifficulty;          // 0x234 the difficulty whose tuning numbers are being edited
-    char mPad238[0x168];
+    int mTuningDifficulty;          // 0x234 the difficulty whose tuning is being edited
+    char mTuning[NUM_DIFFICULTIES][NUM_TUNINGS]; // 0x238 by eTuning, from 0 to 100
+
+    // Reads the settings from a saved game, or writes them to it.
+    virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+    // The same for the few that belong to the player and not to the game.
+    virtual void TransferPlayerSettings(char*& cursor, DatabaseBufferTransfer& transfer);
 };
 
 // The settings of the game being played and the ones the menus edit. In progress.
@@ -183,20 +230,7 @@ struct cGameSettingsStore {
 
 extern cGameSettingsStore* lbl_806192E0;
 
-// Sets the mode of one set of settings, and the lengths and name that go with it.
-extern "C" void fn_80086DFC(cGameSettings* settings, int mode);
-// Whether a controller shakes.
-extern "C" int fn_80086D34(const cGameSettings* settings, int pad);
-extern "C" void fn_80086D24(cGameSettings* settings, int pad, int rumble);
-// The numbers that tune the game, one set for each difficulty: those of a side's difficulty, or of
-// the one that is being edited.
-extern "C" int fn_80087A88(const cGameSettings* settings, int number, int side, int edited);
-extern "C" void fn_80087A58(cGameSettings* settings, int number, int value, int side, int edited);
-// Picks the difficulty that is being edited.
-extern "C" void fn_80087A50(cGameSettings* settings, int difficulty);
-// Does nothing in this build.
-extern "C" void fn_80087B10(cGameSettings* settings);
-// The same as fn_80086DFC for the database's own settings, and their mode.
+// SetGameMode for the database's own settings, and their mode.
 extern "C" void fn_8007FDD4(cDatabaseTableManager* manager, int mode);
 extern "C" int fn_8007FDF8(cDatabaseTableManager* manager);
 

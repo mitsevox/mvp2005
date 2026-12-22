@@ -140,8 +140,8 @@ void cFESetGameMode::Perform(const cFEExit&)
     if (IsSet()) {
         int mode = mMode;
         fn_8007FDD4(lbl_8061930C, mode);
-        fn_80086DFC(lbl_806192E0->mCurrent->mSettings, mode);
-        fn_80086DFC(lbl_806192E0->mMenu->mSettings, mode);
+        lbl_806192E0->mCurrent->mSettings->SetGameMode(mode);
+        lbl_806192E0->mMenu->mSettings->SetGameMode(mode);
         cFESettings::Get()->mData.SetToDefaults();
     }
 }

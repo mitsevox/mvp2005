@@ -5,7 +5,7 @@ class cDatabaseIndex;
 class DatabaseBufferTransfer;
 class DatabaseNodeTreeOwner;
 class DatabaseWeightCollection;
-struct DatabaseTreeAttachmentPayload;
+union DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
 class cHashTable;
 class cGameSettings;

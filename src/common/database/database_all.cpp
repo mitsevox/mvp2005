@@ -2,6 +2,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/database/databasedescriptorops.h"
 #include "common/database/databaseindex.h"
+#include "common/database/databaselocale.h"
 #include "common/database/databasepacking.h"
 #include "common/database/databasepairedrows.h"
 #include "common/database/databaserows.h"
@@ -9,17 +10,22 @@
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
+#include "realcore/realstd/locale.h"
 #include "realcore/realstd/ustr.h"
 #include "realcore/realsystem/synctask.h"
 #include "unk/calendar.h"
 #include "unk/platformruntime.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 extern cHashTable* lbl_80619300;
 extern unsigned int lbl_80619304;
 extern "C" cHashTable* fn_8052AE7C(cHashTable* hash);
+// The text files, in English, Spanish, Japanese and a test language, and the last text that was not found.
+extern const char* lbl_80619764[];
+extern unsigned short lbl_806877CC[];
 
 // Borrows the row lookup and initializes the shared column dictionary on first use.
 cDatabaseIndex::cDatabaseIndex(const char* sourceName, cHashTable* lookup, unsigned int rowCount)
@@ -1164,10 +1170,37 @@ bool cDatabaseTableManager::HasExtendedKey(unsigned int key) const
     return false;
 }
 
-extern "C" void fn_80083448(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int relatedKey,
-                            const DatabaseTreeAttachmentPayload& payload);
-extern "C" void fn_800835E8(DatabaseNodeTreeOwner* owner, int key, int attachmentKey, int relatedKey,
-                            const DatabaseTreeAttachmentPayload& payload);
+class DatabaseNodeTree;
+
+// The manager allocates this owner for the tree and its shared attachment pool.
+class DatabaseNodeTreeOwner
+{
+public:
+    DatabaseNodeTreeOwner();
+    virtual ~DatabaseNodeTreeOwner();
+    int ReadAttachmentKind1(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
+    int ReadAttachmentKind2(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
+    void WriteAttachmentKind1(int key, int attachmentKey, int relatedKey,
+                              const DatabaseTreeAttachmentPayload& input);
+    void WriteAttachmentKind2(int key, int attachmentKey, int relatedKey,
+                              const DatabaseTreeAttachmentPayload& input);
+    void MergeAttachmentKind1(int key, int attachmentKey, int relatedKey,
+                              const DatabaseTreeAttachmentPayload& input);
+    void MergeAttachmentKind2(int key, int attachmentKey, int relatedKey,
+                              const DatabaseTreeAttachmentPayload& input);
+    int SumAttachmentKind1(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
+    int SumAttachmentKind2(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
+    int CollectSortedAttachmentKeys(int key, unsigned short* output);
+    int CollectRelatedKeys(int nodeKey, int attachmentKey, unsigned int* output);
+    int CollectFilteredRelatedKeys(int nodeKey, int attachmentKey, int filter, unsigned int* output);
+    void LoadTreeArchive();
+    void EraseNode(int key);
+    void ResetTree();
+    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
+
+private:
+    DatabaseNodeTree* mTree;
+};
 
 // Normalizes the selected field in an auxiliary secondary row.
 float cDatabaseTableManager::GetAuxiliarySecondaryNormalizedFieldByRow(int field, unsigned int row, int secondary) const
@@ -1197,14 +1230,14 @@ int cDatabaseTableManager::HasIndexedRowPairFirstWord(unsigned int key, unsigned
 void cDatabaseTableManager::MergeTreeAttachmentKind1(int key, int attachmentKey, int relatedKey,
                                                          const DatabaseTreeAttachmentPayload& payload)
 {
-    fn_80083448(mNodeTreeOwner, key, (unsigned short)attachmentKey, relatedKey, payload);
+    mNodeTreeOwner->MergeAttachmentKind1(key, (unsigned short)attachmentKey, relatedKey, payload);
 }
 
 // Routes the packed attachment to its tree store with a 16-bit attachment key.
 void cDatabaseTableManager::MergeTreeAttachmentKind2(int key, int attachmentKey, int relatedKey,
                                                          const DatabaseTreeAttachmentPayload& payload)
 {
-    fn_800835E8(mNodeTreeOwner, key, (unsigned short)attachmentKey, relatedKey, payload);
+    mNodeTreeOwner->MergeAttachmentKind2(key, (unsigned short)attachmentKey, relatedKey, payload);
 }
 
 // The extended table uses its configured fallback when the key is missing.
@@ -4347,44 +4380,6 @@ void DatabaseExtendedPackedRowIndex::WriteInt(int field, unsigned int row, int v
     }
 }
 
-// Uses the last stored index for the -1 sentinel or a request above it.
-int DatabaseCountedRecords::ResolveIndex(int index) const
-{
-    if (index == -1 || index > mLastIndex)
-        index = mLastIndex;
-    return index;
-}
-
-// Reads the second identifier from the selected record.
-int DatabaseCountedRecords::GetSecondId(int index) const
-{
-    return mRecords[ResolveIndex(index)].mSecondId;
-}
-
-// Reads the first identifier from the selected record.
-int DatabaseCountedRecords::GetFirstId(int index) const
-{
-    return mRecords[ResolveIndex(index)].mFirstId;
-}
-
-// Reads the selected record’s three-bit code.
-unsigned int DatabaseCountedRecords::GetThreeBitCode(int index) const
-{
-    return mRecords[ResolveIndex(index)].mThreeBitCode;
-}
-
-// Reads the selected record’s four-bit code.
-unsigned int DatabaseCountedRecords::GetFourBitCode(int index) const
-{
-    return mRecords[ResolveIndex(index)].mFourBitCode;
-}
-
-// Copies the selected record’s coordinate into the caller’s result.
-COORD2 DatabaseCountedRecords::GetCoordinates(int index) const
-{
-    return mRecords[ResolveIndex(index)].mCoordinates;
-}
-
 // Copies the six record words and the byte array, leaving the word at +0x18 alone.
 DatabaseRecordBuffer& DatabaseRecordBuffer::CopyFrom(const DatabaseRecordBuffer& other)
 {
@@ -4943,21 +4938,6 @@ void DatabaseTable0SecondaryDescriptor::ReleaseStorage()
     }
 }
 
-// Owns the loaded locale buffers for database text.
-class DatabaseLocaleResources {
-public:
-    DatabaseLocaleResources();
-    ~DatabaseLocaleResources();
-    void ReleaseSources(int releasePrimary, int releaseSecondary);
-
-private:
-    int mLocaleIndex;
-    void* mPrimarySource;
-    void* mSecondarySource;
-};
-
-extern DatabaseLocaleResources* lbl_8061977C;
-
 // Allocates the shared locale owner when it is first needed.
 void InitializeDatabaseLocaleResources()
 {
@@ -4986,6 +4966,17 @@ DatabaseLocaleResources::~DatabaseLocaleResources()
     ReleaseSources(1, 1);
 }
 
+// Loads a text file into the first or the second buffer. A buffer in use stays as it is.
+void DatabaseLocaleResources::LoadSource(int localeIndex, int primary)
+{
+    void** source = primary ? &mPrimarySource : &mSecondarySource;
+    if (!*source) {
+        mLocaleIndex = localeIndex;
+        *source = fn_802B9300(lbl_80619764[localeIndex], 0, 14, 0);
+        LOCALE_create(*source, 1);
+    }
+}
+
 // Releases the selected buffers independently.
 void DatabaseLocaleResources::ReleaseSources(int releasePrimary, int releaseSecondary)
 {
@@ -4997,6 +4988,27 @@ void DatabaseLocaleResources::ReleaseSources(int releasePrimary, int releaseSeco
         MEM_free(mSecondarySource);
         mSecondarySource = 0;
     }
+}
+
+// Finds a text by its number, in the first buffer that is loaded. A number without a text gives a
+// blank one.
+const unsigned short* DatabaseLocaleResources::GetText(int textId) const
+{
+    const void* source = mPrimarySource;
+    if (!source)
+        source = mSecondarySource;
+    if (source) {
+        const unsigned short* text = LOCALE_getstr(source, textId);
+        if (!text) {
+            char message[128];
+            sprintf(message, " ");
+            USTR_frombytes(lbl_806877CC, (const unsigned char*)message);
+            return lbl_806877CC;
+        }
+        return text;
+    }
+    USTR_frombytes(lbl_806877CC, (const unsigned char*)"File Not Loaded");
+    return 0;
 }
 
 // Starts each owned index empty.
@@ -9103,12 +9115,6 @@ DatabaseTable4StorageRow* DatabaseTable4SecondaryDescriptor::InsertRow(unsigned 
     return &mIndex->GetRow(row)->CopyFrom(source);
 }
 
-// Native attachment copies transfer three whole words whose contents remain unresolved.
-struct DatabaseTreeAttachmentPayload
-{
-    unsigned int mWords[3];
-};
-
 // Native pool slots link a packed lookup key to a three-word payload.
 struct DatabaseTreeAttachment
 {
@@ -9172,32 +9178,6 @@ private:
     DatabaseTreeNode* mLastFound;
     DatabaseTreeNode mNodes[3750];
     unsigned int mNextNode;
-};
-
-// The manager allocates this owner for the tree and its shared attachment pool.
-class DatabaseNodeTreeOwner
-{
-public:
-    DatabaseNodeTreeOwner();
-    virtual ~DatabaseNodeTreeOwner();
-    int ReadAttachmentKind1(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
-    int ReadAttachmentKind2(int key, int attachmentKey, int relatedKey, DatabaseTreeAttachmentPayload& output);
-    void WriteAttachmentKind1(int key, int attachmentKey, int relatedKey,
-                              const DatabaseTreeAttachmentPayload& input);
-    void WriteAttachmentKind2(int key, int attachmentKey, int relatedKey,
-                              const DatabaseTreeAttachmentPayload& input);
-    int SumAttachmentKind1(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
-    int SumAttachmentKind2(int key, int attachmentKey, int filter, DatabaseTreeAttachmentPayload& output);
-    int CollectSortedAttachmentKeys(int key, unsigned short* output);
-    int CollectRelatedKeys(int nodeKey, int attachmentKey, unsigned int* output);
-    int CollectFilteredRelatedKeys(int nodeKey, int attachmentKey, int filter, unsigned int* output);
-    void LoadTreeArchive();
-    void EraseNode(int key);
-    void ResetTree();
-    void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
-
-private:
-    DatabaseNodeTree* mTree;
 };
 
 extern DatabaseTreeAttachment* lbl_80619324;
@@ -9539,6 +9519,63 @@ void DatabaseNodeTreeOwner::WriteAttachmentKind2(int key, int attachmentKey, int
             mTree->AddAttachment(key, attachmentKey, byteKey, attachment, 2);
         }
         attachment->mPayload = input;
+    }
+}
+
+// Adds a game's batting to a player's year with one club, or starts the year with it.
+void DatabaseNodeTreeOwner::MergeAttachmentKind1(int key, int attachmentKey, int relatedKey,
+                                                 const DatabaseTreeAttachmentPayload& input)
+{
+    if (input.mWords[0] || input.mWords[1] || input.mWords[2]) {
+        DatabaseTreeAttachmentPayload before;
+        if (ReadAttachmentKind1(key, attachmentKey, relatedKey, before)) {
+            DatabaseTreeAttachmentPayload total;
+            total.mBatting.mAtBats = before.mBatting.mAtBats + input.mBatting.mAtBats;
+            total.mBatting.mGames = before.mBatting.mGames + input.mBatting.mGames;
+            total.mBatting.mSteals = before.mBatting.mSteals + input.mBatting.mSteals;
+            total.mBatting.mCaughtStealing =
+                before.mBatting.mCaughtStealing + input.mBatting.mCaughtStealing;
+            total.mBatting.mHits = before.mBatting.mHits + input.mBatting.mHits;
+            total.mBatting.mRunsBattedIn =
+                before.mBatting.mRunsBattedIn + input.mBatting.mRunsBattedIn;
+            total.mBatting.mRuns = before.mBatting.mRuns + input.mBatting.mRuns;
+            total.mBatting.mHomeRuns = before.mBatting.mHomeRuns + input.mBatting.mHomeRuns;
+            total.mBatting.mTotalBases = before.mBatting.mTotalBases + input.mBatting.mTotalBases;
+            total.mBatting.mStrikeouts = before.mBatting.mStrikeouts + input.mBatting.mStrikeouts;
+            total.mBatting.mWalks = before.mBatting.mWalks + input.mBatting.mWalks;
+            total.mBatting.mSacrificeFlies =
+                before.mBatting.mSacrificeFlies + input.mBatting.mSacrificeFlies;
+            WriteAttachmentKind1(key, attachmentKey, relatedKey, total);
+        } else {
+            WriteAttachmentKind1(key, attachmentKey, relatedKey, input);
+        }
+    }
+}
+
+// Adds a game's pitching to a player's year with one club, or starts the year with it. Blown saves,
+// home runs and starts are left out of the sum, so those three get whatever the stack held.
+void DatabaseNodeTreeOwner::MergeAttachmentKind2(int key, int attachmentKey, int relatedKey,
+                                                 const DatabaseTreeAttachmentPayload& input)
+{
+    if (input.mWords[0] || input.mWords[1] || input.mWords[2]) {
+        DatabaseTreeAttachmentPayload before;
+        if (ReadAttachmentKind2(key, attachmentKey, relatedKey, before)) {
+            DatabaseTreeAttachmentPayload total;
+            unsigned int outs = before.mPitching.mOuts + input.mPitching.mOuts;
+            total.mPitching.mEarnedRuns = before.mPitching.mEarnedRuns + input.mPitching.mEarnedRuns;
+            total.mPitching.mWalks = before.mPitching.mWalks + input.mPitching.mWalks;
+            total.mPitching.mInnings =
+                before.mPitching.mInnings + input.mPitching.mInnings + outs / 3;
+            total.mPitching.mOuts = outs % 3;
+            total.mPitching.mStrikeouts = before.mPitching.mStrikeouts + input.mPitching.mStrikeouts;
+            total.mPitching.mGames = before.mPitching.mGames + input.mPitching.mGames;
+            total.mPitching.mWins = before.mPitching.mWins + input.mPitching.mWins;
+            total.mPitching.mLosses = before.mPitching.mLosses + input.mPitching.mLosses;
+            total.mPitching.mSaves = before.mPitching.mSaves + input.mPitching.mSaves;
+            WriteAttachmentKind2(key, attachmentKey, relatedKey, total);
+        } else {
+            WriteAttachmentKind2(key, attachmentKey, relatedKey, input);
+        }
     }
 }
 
@@ -9950,4 +9987,6 @@ int cDatabaseTableManager::GetStoredReplacementRow() const
 
 #include "common/database/ingamedata/backend.cpp"
 #include "common/database/ingamedata/ingamestate.cpp"
+#include "common/database/gamesettings.cpp"
+#include "common/database/ingamedata/pitchlog.cpp"
 #include "common/database/ingamedata/ingameteam.cpp"
