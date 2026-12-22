@@ -27,6 +27,7 @@ public:
 
     // Finds the records the entries name, once.
     void Resolve();
+    int GetCount() const { return mNumAssets; }
     // The name hash of entry index's animation; 0 when there is no such entry.
     unsigned int GetAnimName(int index);
     // Entry index's animation and weight; false when there is no such entry.

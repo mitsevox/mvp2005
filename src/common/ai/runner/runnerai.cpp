@@ -22,7 +22,6 @@ extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
 float fn_801DBFA8(cFielderAI* fielder, int base);
 cMoveGoal* fn_8028B260(cMoveGoal* goal, int side, const COORD3* point);
-cMovementRequest* fn_802A2DC0(cMovementRequest* goal, float seconds);
 void fn_8025480C(cPlayerPart58C* movement, int base);
 extern float lbl_8061E4D4;
 extern int* lbl_8061B9C4;

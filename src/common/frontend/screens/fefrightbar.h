@@ -24,10 +24,31 @@ public:
     virtual void Unk230(int value, int value2);
     virtual void Unk238();
 
+    bool IsRegularSeason();
+    bool IsOwner();
+    cFEGroup* GetArt();
+    cFEGroup* GetOtherArt();
+    cFEGroup* GetOtherTop();
+
+    // Shows the panel that was chosen.
+    void ShowPanel();
+    // Finds the pictures of the panel for an owner and for a manager; the one that fits the franchise
+    // comes first.
+    void FindArt();
+    // Finds the top of the panel for an owner and for a manager; the one that fits the franchise comes
+    // first.
+    void FindTop();
+
 private:
     char mPad134[0x4]; // Not read yet.
     int mUnk138;
-    char mPad13C[0x1c]; // Not read yet.
+    char mPad13C[0x4]; // Not read yet.
+    int mPanel;
+    char mPad144[0x4]; // Not read yet.
+    cFEGroup* mArt;
+    cFEGroup* mOtherArt;
+    cFEGroup* mTop;
+    cFEGroup* mOtherTop;
 };
 
 #endif

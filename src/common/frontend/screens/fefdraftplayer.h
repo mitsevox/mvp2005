@@ -49,6 +49,27 @@ public:
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 
+    void Unk8045FCAC();
+    void HideTeamRatings();
+    int GetUnsignedPlayer(int row);
+
+    // Fills the panel with the selected player.
+    void ShowSelectedPlayer();
+    // Lights the given list and makes it the one in use.
+    void SetActiveGrid(cFEElement* element);
+    // Goes to the screen that the layout calls ADVANCE, with the selected player.
+    void GoToPlayer();
+    void Unk804617C8();
+    void Unk80461910();
+    void Unk80461A14();
+    // Goes to the screen that the layout calls ADVANCE, with the contract of the selected player.
+    void GoToContract();
+    void Unk80461BF8();
+    // Goes to the screen that the layout calls OPTION2, with the selected player.
+    void GoToOption2();
+    void Unk80461DB8();
+    void Unk80461E5C();
+
 private:
     int mUnk134;
     char mPad138[0xc]; // Not read yet.
@@ -67,7 +88,8 @@ private:
     cFEText* mPlayerCount;
     cFEText* mPitcherCount;
     cFEText* mBank;
-    char mPad184[0x6610]; // Not read yet.
+    char mPad184[0x32e4]; // Not read yet.
+    int mUnsignedPlayers[3275];
     cFEText* mNameText;
     cFEText* mBatsThrowsText;
     cFEText* mAgeText;

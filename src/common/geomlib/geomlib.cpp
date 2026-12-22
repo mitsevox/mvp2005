@@ -4,9 +4,10 @@
 // and "Initialising GeomLib". The asserts' __LINE__ values are EA's, set with #line. Built inside
 // geomlib_all.cpp (geomlib is one unit). Its place there (the map's edges are open): from the
 // constructor at 0x802E377C, after geomgroup.cpp's Prepare, to the loader's end before
-// geommesh.cpp's first function (0x802E4B98). The loader (0x802E3FC4) is not
-// written yet.
+// geommesh.cpp's first function (0x802E4B98).
 #include "common/geomlib/geomlib.h"
+
+#include "common/geomlib/geomfile.h"
 
 // The first library built is the one everything uses.
 GeomLib::GeomLib() {
@@ -137,4 +138,165 @@ Geom* GeomLib::Load(GeomFileHeader* file, bool canTransform, GeomNameLookup look
     file->mShapes = (char*)file + (int)file->mShapes;
     mNameLookup = lookup;
     return LoadShape(file, file->mShapes, canTransform);
+}
+
+// Makes the shape at `shape`, and the shapes inside it, from the file. The file's own copy is
+// changed as it is read: offsets become pointers, and names become the numbers mNameLookup gives.
+// A mesh's faces all take the mesh's material, where a hull's faces keep their own.
+Geom* GeomLib::LoadShape(GeomFileHeader* file, char* shape, bool canTransform) {
+    Geom* geom = 0;
+    int id;
+    int material;
+    int tag;
+    int value;
+    int* children;
+    int i;
+    GeomShapeHeader* header = (GeomShapeHeader*)shape;
+    mNameLookup(1, file->mStrings + header->mMaterial, &id, &material);
+    const char* name = file->mStrings + header->mName;
+    mNameLookup(2, name, &tag, &value);
+    switch (header->mKind) {
+    case 'GGRP': {
+        GeomGroupShape* def = (GeomGroupShape*)(shape + sizeof(GeomShapeHeader));
+        GeomGroup* group;
+        geom = group = new GeomGroup;
+#line 283
+        GEOM_ASSERT(geom != 0);
+        group->AllocChildren(def->NumChildren());
+        children = def->Children();
+        for (i = 0; i < def->NumChildren(); i++) {
+            group->Child(i) = LoadShape(file, shape + children[i], canTransform);
+            group->Child(i)->mParent = group;
+        }
+        group->UpdateBounds();
+        break;
+    }
+    case 'SKEL': {
+        GeomSkeletonShape* def = (GeomSkeletonShape*)(shape + sizeof(GeomShapeHeader));
+        GeomSkeleton* skeleton;
+        geom = skeleton = new GeomSkeleton;
+#line 309
+        GEOM_ASSERT(geom != 0);
+        skeleton->SetBones(def->Bones(), def->NumBones());
+#line 315
+        GEOM_ASSERT(mNameLookup != 0);
+        for (i = 0; i < def->NumBones(); i++) {
+            mNameLookup(0, file->mStrings + def->Bone(i).mJoint, &id, &value);
+            def->Bone(i).mJoint = id;
+            def->Bone(i).mGeom = LoadShape(file, shape + (int)def->Bone(i).mGeom, canTransform);
+            def->Bone(i).mGeom->mParent = skeleton;
+        }
+        skeleton->UpdateBounds();
+        break;
+    }
+    case 'MESH': {
+        GeomMeshData* data = (GeomMeshData*)(shape + sizeof(GeomShapeHeader));
+        data->RefCount() = 0;
+        data->Points() = (GeomVec4*)(shape + (int)data->Points());
+        data->Faces() = (GeomMeshFace*)(shape + (int)data->Faces());
+        data->PointIndices() = (short*)(shape + (int)data->PointIndices());
+        data->PlaneIndices() = (short*)(shape + (int)data->PlaneIndices());
+        data->Planes() = (GeomPlane*)(shape + (int)data->Planes());
+        GeomMeshFace* face = data->Faces();
+        for (int j = 0; j < data->NumFaces(); j++) {
+            mNameLookup(1, file->mStrings + (int)face->mMaterial, &id, &value);
+            face->mMaterial = (GeomMaterial*)value;
+            face->mMaterial = (GeomMaterial*)material;
+            face->mPoints = data->PointIndices() + (int)face->mPoints;
+            face->mEdgePlanes = data->PlaneIndices() + (int)face->mEdgePlanes;
+            face++;
+        }
+        GeomMesh* mesh = new GeomMesh;
+        geom = mesh;
+#line 367
+        GEOM_ASSERT(mesh != 0);
+        mesh->Set(data, canTransform, &gUnitScale);
+        break;
+    }
+    case 'HULL': {
+        GeomMeshData* data = (GeomMeshData*)(shape + sizeof(GeomShapeHeader));
+        data->RefCount() = 0;
+        data->Points() = (GeomVec4*)(shape + (int)data->Points());
+        data->Faces() = (GeomMeshFace*)(shape + (int)data->Faces());
+        data->PointIndices() = (short*)(shape + (int)data->PointIndices());
+        data->PlaneIndices() = (short*)(shape + (int)data->PlaneIndices());
+        data->Planes() = (GeomPlane*)(shape + (int)data->Planes());
+        GeomMeshFace* face = data->Faces();
+        for (int j = 0; j < data->NumFaces(); j++) {
+            mNameLookup(1, file->mStrings + (int)face->mMaterial, &id, &value);
+            face->mMaterial = (GeomMaterial*)value;
+            face->mPoints = data->PointIndices() + (int)face->mPoints;
+            face->mEdgePlanes = data->PlaneIndices() + (int)face->mEdgePlanes;
+            face++;
+        }
+        GeomMesh* mesh = new GeomMesh;
+        geom = mesh;
+#line 404
+        GEOM_ASSERT(mesh != 0);
+        mesh->Set(data, canTransform, &gUnitScale);
+        break;
+    }
+    case 'SPHG': {
+        GeomSphereGroupShape* def = (GeomSphereGroupShape*)(shape + sizeof(GeomShapeHeader));
+        GeomSphereSet* set = (GeomSphereSet*)def;
+        GeomSphereGroup* spheres = new GeomSphereGroup;
+        geom = spheres;
+#line 417
+        GEOM_ASSERT(spheres != 0);
+        set->mNumSpheres = def->NumSpheres();
+        set->mSpheres = def->Spheres();
+        spheres->Set(set, canTransform, &gUnitScale);
+        break;
+    }
+    case 'SPHM': {
+        GeomSphereMeshShape* def = (GeomSphereMeshShape*)(shape + sizeof(GeomShapeHeader));
+        GeomSphereMesh* pair = new GeomSphereMesh;
+        geom = pair;
+#line 435
+        GEOM_ASSERT(pair != 0);
+        children = def->Children();
+        pair->mFirst = LoadShape(file, shape + children[0], canTransform);
+        pair->mFirst->mParent = pair;
+        pair->mSecond = LoadShape(file, shape + children[1], canTransform);
+        pair->mSecond->mParent = pair;
+        break;
+    }
+    case 'CONE': {
+        GeomConeShape* def = (GeomConeShape*)(shape + sizeof(GeomShapeHeader));
+        GeomCone* cone;
+        geom = cone = new GeomCone;
+#line 460
+        GEOM_ASSERT(cone != 0);
+        v4copy(&cone->LocalBase(), def->Base());
+        v4copy(&cone->LocalAxis(), def->Axis());
+        cone->mLength = def->Length();
+        cone->SetRadius(0, def->Radius(0));
+        cone->SetRadius(1, def->Radius(1));
+        cone->mEndType[0] = 2;
+        cone->mEndType[1] = 2;
+        cone->mMaterial = (GeomMaterial*)material;
+        cone->CopySphereProperties();
+        break;
+    }
+    case 'OBB ': {
+        GeomObbShape* def = (GeomObbShape*)(shape + sizeof(GeomShapeHeader));
+        GeomObb* obb = new GeomObb;
+        geom = obb;
+#line 485
+        GEOM_ASSERT(obb != 0);
+        obb->Set(def->Matrix(), GeomVec4(def->HalfSize(), 1.0f));
+        obb->mChild = LoadShape(file, def->Child(), canTransform);
+        break;
+    }
+    default:
+#line 500
+        GEOM_ASSERT(false);
+        break;
+    }
+    geom->mUserValue = (int)name;
+    geom->mUserTag = tag;
+    geom->mMaterial = (GeomMaterial*)material;
+    geom->Transform(&gIdentityMatrix, true);
+    geom->Transform(&gIdentityMatrix, true);
+    return geom;
 }

@@ -9,12 +9,11 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
 #include "common/frontend/festatemachine.h"
+#include "unk/audio.h"
 
 #include <string.h>
 
-// The game's sound player and the movie player behind the menus.
-extern "C" void* fn_8001BC4C();
-extern "C" void fn_8001BDAC(void* player, int sound);
+// The movie player behind the menus.
 extern "C" void* fn_800B8144();
 extern "C" void fn_800B82D0(void* player, int movie, int immediate);
 // Two steps of putting the default database in place.
@@ -267,7 +266,7 @@ bool cFEChangeSoundFX::IsSet() const
 void cFEChangeSoundFX::Perform(const cFEExit& exit)
 {
     if (exit.mQuiet == 0)
-        fn_8001BDAC(fn_8001BC4C(), mSound);
+        FrontendAudio::Get()->Play(mSound);
 }
 
 // The switch, then the name of a sound.

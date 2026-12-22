@@ -1,9 +1,12 @@
 #include "common/frontend/screens/fefgameover.h"
 
+#include "common/database/gamesettings.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
 #include <string.h>
+
+extern "C" void fn_800A2030(cSeason* season, int);
 
 // Has no state of its own.
 cFEFGameOver::cFEFGameOver(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -41,6 +44,13 @@ void cFEFGameOver::Unk238() {}
 
 // Nothing to do.
 void cFEFGameOver::Unk240() {}
+
+// The accept button: starts the next season and goes on.
+bool cFEFGameOver::OnAccept(int pad) {
+    fn_800A2030(cSeason::Get(), 1);
+    cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
 
 // Always false, as for any screen.
 bool cFEFGameOver::Unk248(int value) {

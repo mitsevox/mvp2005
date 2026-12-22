@@ -9,6 +9,7 @@ class cFEGridGroup;
 class cFEShapeList;
 class cFEText;
 class cFETextList;
+class cFEVScroll;
 
 // The franchise's league news: reports, all-star voting, award races and transactions. In progress.
 class cFEFLeagueNews : public cFEMenuScreen {
@@ -39,6 +40,19 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void GetNextScreen(char* name);
 
+    void SetTopic(int topic);
+    void SetAwardRaces(bool all);
+
+    void Unk80466F94();
+    void Unk804673EC();
+    void Unk80468490();
+    void Unk80468628();
+    void Unk80469274();
+    void Unk80469C8C();
+    // Lists the votes for the all-star teams.
+    void ShowAllStarVoting();
+    void Unk8046B390(int race);
+
 private:
     char mPad134[0x4]; // Not read yet.
     cFEGroup* mPage;
@@ -46,7 +60,7 @@ private:
     cFEGroup* mAllStarVoting;
     cFEGroup* mRaces;
     cFEGroup* mVScroll;
-    char mPad14C[0x4]; // Not read yet.
+    cFEGroup* mActivePage;
     cFEShapeList* mTeamLogos;
     cFETextList* mTeamList;
     cFESpinGroup* mLeagueSpin;
@@ -54,16 +68,21 @@ private:
     cFESpinGroup* mRaceSpin;
     cFETextList* mRaceList;
     cFETextList* mLeagueList;
-    int mUnk16C;
+    cFEVScroll* mActiveScroll;
     cFEGridGroup* mMvpRaceGrid;
     cFEGridGroup* mAwardsGrid;
     cFEGridGroup* mTransactionsGrid;
-    char mPad17C[0x4]; // Not read yet.
+    cFEGridGroup* mActiveGrid;
     cFEGroup* mAllStarTitles;
     cFEText* mStatement;
-    char mPad188[0x80]; // Not read yet.
-    int mUnk208;
-    int mUnk20C;
+    cFEElement* mVoteColumn1;
+    cFEElement* mVoteColumn2;
+    cFEElement* mVoteColumn3;
+    cFEElement* mVoteColumn4;
+    cFEElement* mVoteColumn5;
+    char mPad19C[0x6c]; // Not read yet.
+    int mTopic;
+    bool mShowVotes;
     int mUnk210;
     char mPad214[0x8]; // Not read yet.
 };

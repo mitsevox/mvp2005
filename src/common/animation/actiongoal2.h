@@ -12,6 +12,7 @@ public:
     void Reset();
     void SetUnk50(int value);
     void Unk80287E0C(int value, const COORD3& point);
+    bool IsUnk4CSet() const { return mUnk4C == 1; }
 
 private:
     unsigned int mKey;   // 0x48: key used to identify equivalent action requests

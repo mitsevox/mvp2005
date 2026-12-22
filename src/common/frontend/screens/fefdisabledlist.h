@@ -30,8 +30,16 @@ public:
     virtual void Unk230(int value, int value2);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    bool Unk8045D5A8();
+
+    void Unk8045C79C();
+    // Fills the card with the selected player and what is known about the injury.
+    void ShowSelectedPlayer();
+    // Offers the buttons that fit the selected row.
+    void UpdateNavBar();
+
 private:
-    char mPad134[0x4]; // Not read yet.
+    int mTeam;
     int mUnk138;
     int mUnk13C;
     int mUnk140;

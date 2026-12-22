@@ -9,6 +9,7 @@
 class cAIManager;
 class cFielderAIPrivate;
 class cBallActor;
+class cGameEvent;
 class cPlayer;
 class cScene;
 
@@ -72,8 +73,11 @@ public:
     COORD3 GetPredictedFielderPosition(int slot);
     float GetPredictedFielderArrivalTime(int slot);
     void RecordRecentFielder(cPlayer* player);
+    void ForgetRecentFielders();
     void RefreshPlayerFieldingRecords(cPlayer* player);
     void ClearPlayerFieldingRecords();
+    void UpdateFielders();
+    void OnGameEvent(int code, cGameEvent* event, int value);
     cScene* GetScene();
     float EstimateFielderTravelTime(cPlayer* fielder);
     bool GetLiveBallCatchPoint(COORD3* position);

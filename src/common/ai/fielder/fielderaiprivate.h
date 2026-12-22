@@ -6,10 +6,13 @@
 
 #include <math.h>
 
+#include "common/ai/fielder/fielderai.h"
+#include "common/ai/fielder/liveplayenum.h"
 #include "common/ai/fielder/liveplaytasks.h"
 #include "common/ai/general/fieldpoints.h"
 #include "gamelib/tunables.h"
 #include "realcore/realmath.h"
+#include "realcore/realmem.h"
 #include "common/ai/scenes/scene.h"
 #include "common/ai/team/defstrategymgr.h"
 
@@ -256,6 +259,16 @@ struct FielderRunnerSelection {
 
 // One entry on a fielder's live-play task list. In progress: most of the payload is unmodeled.
 struct FielderTask {
+    ~FielderTask() {}
+
+    // Restores the options the AI starts from when it considers the task again.
+    void ResetOptions()
+    {
+        mUnkA4 = 1;
+        mUnk80 = 0.0f;
+        mUnk9C = 0;
+        mUnkAC = 0;
+    }
     bool HasPriorityAssignment();
     bool UsesCatchAnimation();
     bool HasBallTarget();
@@ -281,8 +294,92 @@ struct FielderTask {
 
 // One fielder's current tasks. The live-play AI walks the active prefix.
 struct FielderTaskRecord {
+    // Ends every task on the list.
+    void Clear()
+    {
+        for (int i = 0; i < mTaskCount; i++)
+            mTasks[i].~FielderTask();
+        mTaskCount = 0;
+    }
+
     int mTaskCount;                // 0x00 number of active task records
     FielderTask mTasks[6];         // 0x04 active and unused task entries
+};
+
+// One of the options the live-play AI weighs when it gives out assignments. In progress: only the
+// size and the vtable are known.
+struct AssignmentOption {
+    virtual ~AssignmentOption() {}
+
+    char mPad0[0x14];              // 0x00 layout unknown
+};
+
+// The options for the current play, the first mCount of them in use. The name is ours.
+struct AssignmentOptionList {
+    void Clear()
+    {
+        for (int i = 0; i < mCount; i++)
+            mOptions[i].AssignmentOption::~AssignmentOption();
+        mCount = 0;
+    }
+
+    int mCount;                    // 0x00
+    AssignmentOption mOptions[9];  // 0x04
+};
+
+// The play chosen at a base. The name is ours.
+struct LivePlayAction {
+    void Reset()
+    {
+        mBase = -1;
+        mTable = 0;
+        mUnk8 = 0;
+    }
+
+    int mBase;                     // 0x0 -1 when no base has been selected
+    int mTable;                    // 0x4 chooses the action table for mode 3
+    int mUnk8;                     // 0x8 role unknown
+};
+
+// Where and when each fielder can reach the live ball, and how the fielders compare. The name is
+// ours. In progress: the members no reconstructed code tells apart keep their offsets.
+struct LivePlayPredictions {
+    void Reset();
+
+    int mUnk0;                     // 0x000 cleared on reset
+    int mUnk4;                     // 0x004 set once a fielder's position says so
+    int mUnk8;                     // 0x008 cleared on reset
+    float mUnkC;                   // 0x00C -1 on reset
+    FielderPositionRecord mPositions[9];    // 0x010 indexed by defensive slot
+    FielderAssignmentState mAssignments[9]; // 0x34C indexed by defensive slot
+    LivePlayRank mUnk3DC[9];       // 0x3DC
+    LivePlayRank mUnk448[9];       // 0x448 fielders sorted by time and distance
+    LivePlayRank mUnk4B4[9];       // 0x4B4
+    COORD3 mUnk520;                // 0x520
+    COORD3 mUnk52C;                // 0x52C
+    char mPad538[0xC];             // 0x538 role unknown
+    COORD3 mUnk544;                // 0x544
+    COORD3 mUnk550;                // 0x550
+    COORD3 mUnk55C;                // 0x55C
+    COORD3 mUnk568;                // 0x568
+    char mPad574[0xC];             // 0x574 role unknown
+    COORD3 mUnk580;                // 0x580
+    COORD3 mUnk58C;                // 0x58C
+    COORD3 mUnk598;                // 0x598
+    COORD3 mUnk5A4;                // 0x5A4
+    float mUnk5B0;                 // 0x5B0 -1 on reset
+    float mUnk5B4;                 // 0x5B4 0 on reset
+    float mUnk5B8;                 // 0x5B8 -1 on reset
+    float mUnk5BC;                 // 0x5BC -1 on reset
+    char mPad5C0[4];               // 0x5C0 role unknown
+    float mUnk5C4;                 // 0x5C4 -1 on reset
+    float mUnk5C8;                 // 0x5C8 -1 on reset
+    char mPad5CC[4];               // 0x5CC role unknown
+    float mBallEventTime;          // 0x5D0 scene time for a predicted ball event, or -1
+    float mUnk5D4;                 // 0x5D4 -1 on reset
+    float mUnk5D8;                 // 0x5D8 -1 on reset
+    float mUnk5DC;                 // 0x5DC -1 on reset
+    LivePlayAction mAction;        // 0x5E0
 };
 
 // Position tests used by live play when choosing defenders and covering bases.
@@ -292,6 +389,7 @@ public:
     int IsOutfieldSlot(int slot);
     bool IsOutsideOutfield(int slot);
     bool IsInfieldCoverageSlot(int base, int slot);
+    bool IsInInfield(const COORD3& point);
 };
 
 // Live-play state accessed by the private fielder AI. The name follows EA's liveplayai.cpp path.
@@ -300,9 +398,21 @@ class cLivePlayAI {
 public:
     void SetFielderAI(cFielderAIPrivate* ai);
     void SelectTaskFielder(int slot);
+    cPlayer* GetDefender(int slot) const { return mDefenders[slot]; }
+    void SetDefender(int slot, cPlayer* player) { *(mDefenders + slot) = player; }
+    int GetTaskCount(int slot) const { return mTasks[slot].mTaskCount; }
+    FielderTaskRecord* GetTasks(int slot) { return &mTasks[slot]; }
+    void LoadDefensiveRoster();
     void ResetDefensiveRoster();
+    // Ends every fielder's tasks.
+    void ClearTasks()
+    {
+        for (int slot = 0; slot < 9; slot++)
+            mTasks[slot].Clear();
+    }
     int GetOutCount();
-    bool Unk802055F4();
+    bool IsUserFielding();
+    void Unk80205684();
     bool IsSceneOptionMode1();
     bool IsSceneOptionMode2();
     bool IsBallHeldOrCatchImminent();
@@ -313,7 +423,7 @@ public:
     cPlayer* mDefenders[9];       // 0x008 defensive lineup players by slot
     char mPad2C[0x30 - 0x2C];     // 0x02C layout before the state code is unknown
     int mUnk30;                   // 0x030 live-play state code
-    char mPad34[4];              // 0x034 unresolved live-play state
+    int mUnk34;                   // 0x034 the way the live play started, 0 to 4
     int mAssignmentOptionsActive; // 0x038 set while assignment options are active
     char mPad3C[4];              // 0x03C unresolved live-play state
     int mUnk40;                   // 0x040 cleared when the ball holder takes the primary assignment
@@ -325,7 +435,9 @@ public:
     int mUnk58;                   // 0x058 set by assignment option bit 5
     int mUnk5C;                   // 0x05C second flag in the paired state check
     int mUnk60;                   // 0x060 also set by assignment option bit 2
-    char mPad64[0x80 - 0x64];     // 0x064 unresolved live-play state
+    char mPad64[0x70 - 0x64];     // 0x064 unresolved live-play state
+    int mUnk70;                   // 0x070 a steal does not move the fielders while it is set
+    char mPad74[0x80 - 0x74];     // 0x074 unresolved live-play state
     int mUnk80;                   // 0x080 cleared when the ball holder takes the primary assignment
     char mPad84[0xA4 - 0x84];     // 0x084..0x0A3 layout before the selected fielder is unresolved
     int mSelectedFielderSlot;     // 0x0A4 -1 when none is selected
@@ -334,7 +446,9 @@ public:
     BaseFielderAssignments mBaseAssignmentsC0; // 0x0C0 four-word prefix indexed by base
     char mPadD0[0xD4 - 0xD0];    // 0x0D0 retail vtable slot completing the first assignment record
     BaseFielderAssignments mBaseAssignmentsD4; // 0x0D4 four-word prefix cleared on reassignment
-    char mPadE4[0x1B8 - 0xE4];    // 0x0E4 second record's retail vtable slot, then unknown state
+    char mPadE4[0x19C - 0xE4];    // 0x0E4 second record's retail vtable slot, then unknown state
+    int mUnk19C;                  // 0x19C cleared when task 15 gives out new assignments
+    char mPad1A0[0x1B8 - 0x1A0];  // 0x1A0 unresolved live-play state
     int mTrackedFielderSlot;      // 0x1B8 -1 when unassigned
     int mAlternateFielderSlot;    // 0x1BC -1 when unassigned
     int mUnk1C0;                  // 0x1C0 word recorded with the alternate slot
@@ -342,17 +456,13 @@ public:
     char mPad1C8[4];              // 0x1C8..0x1CB role of the word before the third slot is unknown
     int mUnk1CC;                  // 0x1CC separate assignment slot, -1 when unassigned
     int mUnk1D0;                  // 0x1D0 word recorded with the third slot
-    char mPad1D4[0x2B4 - 0x1D4]; // 0x1D4 other state before runner selection is unmodeled
+    char mPad1D4[4];              // 0x1D4 unresolved live-play state
+    AssignmentOptionList mOptions; // 0x1D8 the options for the current play
     FielderRunnerSelection mRunnerSelection; // 0x2B4 runner selection through the four records
-    char mPad618[0x6B8 - 0x618];  // 0x618 runner subsection's retail vtable, then unknown state
-    FielderPositionRecord mPositions[9];  // 0x6B8 indexed by defensive slot
-    FielderAssignmentState mAssignments[9]; // 0x9F4 indexed by defensive slot
-    char mPadA84[0xC78 - 0xA84]; // 0xA84 state before the predicted event time is unmodeled
-    float mPredictedBallEventTime; // 0xC78 scene time for a predicted ball event
-    char mPadC7C[0xC88 - 0xC7C]; // 0xC7C state before the action base is unmodeled
-    int mActionBase;              // 0xC88 -1 when no base has been selected
-    int mActionTable;             // 0xC8C chooses the action table for mode 3
-    char mPadC90[0xCA8 - 0xC90];  // 0xC90 state before the task records is unmodeled
+    char mPad618[0x6A8 - 0x618];  // 0x618 runner subsection's retail vtable, then unknown state
+    LivePlayPredictions mPredictions; // 0x6A8 who can reach the ball, and when
+    char mPadC94[0xCA4 - 0xC94];  // 0xC94 state before the task records is unmodeled
+    int mUnkCA4;                  // 0xCA4 cleared on reset
     FielderTaskRecord mTasks[9];   // 0xCA8 indexed by defensive slot
     int mTaskFielderSlot;         // 0x3A5C the currently selected slot, -1 when reset
     FielderTaskRecord* mTaskFielder;  // 0x3A60 selected record, 0 when reset
@@ -364,6 +474,13 @@ public:
 // Fielding state reset before pitching and after a lead command. In progress: the two reset
 // floats and the word paired with them have unresolved roles.
 struct FieldingState {
+    void Reset()
+    {
+        mUnk8 = 0;
+        mSlot = -1;
+        mUnk10 = 0.0f;
+        mUnk14 = 0.0f;
+    }
     bool HasCoverageOverrideTimeElapsed();
     bool HasBaseCoverageTimeElapsed();
 
@@ -392,18 +509,66 @@ struct cFielderAIUnkC4 {
     cPlayer* mControlledFielder; // 0x20 compared against the defending lineup
 };
 
+// The last two fielders who had the ball. The name is ours.
+struct RecentFielders {
+    void Reset()
+    {
+        mSlot = -1;
+        mPreviousSlot = -1;
+    }
+    void Record(int slot)
+    {
+        if (slot != mSlot) {
+            mPreviousSlot = mSlot;
+            mSlot = slot;
+        }
+    }
+
+    int mSlot;          // 0x00 -1 until a player is recorded
+    int mPreviousSlot;  // 0x04 -1 until a second player is recorded
+};
+
+// Which fielders have settled into the ready stance for the pitch. The names are ours.
+struct FielderReadyStances {
+    void Reset();
+    void SetReady(int slot, int ready) { *(mReady + slot) = ready; }
+    int RollReady(int slot, int betweenPitches);
+
+    cFielderAIPrivate* mOwner;  // 0x00 assigned by the fielding AI constructor
+    float mFrames;               // 0x04 frames spent waiting, counted once per fielder
+    int mReady[9];               // 0x08 by defensive slot; picks the standing pose
+};
+
 // The assignment options prefix used by the private fielder AI.
 struct FieldingAssignmentOptions {
     void EnableOptions(int mask);
     void Disable();
+    void Begin();
 
     cLivePlayAI* mLivePlay;  // 0x00 shared live-play state
     float mScheduledTime;  // 0x04 time updated when the option list is built
 };
 
+// Works out where and when each fielder meets the live ball. The name is ours.
+struct FieldingPredictor {
+    void ResetPositions();
+
+    cLivePlayAI* mLivePlay;  // 0x00 shared live-play state
+};
+
 // What one fielder is to do next, turned into animation actions by CreateFielderAction. The name
 // is ours. In progress: the members no reconstructed code tells apart keep their offsets.
 struct cFielderCommand {
+    cFielderCommand() { Reset(); }
+    void Reset();
+
+    void SetDirection(const COORD3& direction)
+    {
+        mDirection = direction;
+        SetHasDirection(1);
+    }
+    void SetHasDirection(int hasDirection) { mHasDirection = hasDirection; }
+
     COORD3 GetDestination() { return mDestination; }
     COORD3 GetCatchPoint() { return mCatchPoint; }
     COORD3 GetVelocity() { return mVelocity; }
@@ -449,10 +614,66 @@ struct cFielderCommand {
     int mUnkA8;              // 0xA8 role unknown
 };
 
+// Puts every value back to that of a command with nothing to do.
+inline void cFielderCommand::Reset()
+{
+    mCode = 0;
+    mUnk08 = 2;
+    mUnk0C = 2;
+    mAnimation = 0;
+    mMoveMode = 0;
+    mBase = -1;
+    mDestination = gZeroCoord3;
+    mUnk18 = 5;
+    mTargetPlayer = 0;
+    mAction = 0;
+    mTime = 0.0f;
+    mCatchPoint = gZeroCoord3;
+    mVelocity = gZeroCoord3;
+    mDirection = gZeroCoord3;
+    mUnk4C = gZeroCoord3;
+    mUnk58 = gZeroCoord3;
+    mHasDirection = 0;
+    mArrivalTime = -1.0f;
+    mRunSpeed = 0.0f;
+    mUnk9C = 17;
+    mUnkA0 = -1;
+    mUnk80 = 0;
+    mUnk84 = 0;
+    mUnk88 = 0;
+    mUnk24 = 0;
+    mUnk8C = 0;
+    mUnk90 = 0;
+    mUnk94 = 0;
+    mUnk98 = 0;
+    mUnkA4 = 0;
+    mUnkA8 = 0;
+}
+
+// Builds the actions for a command, from the table of creators by command code.
+cPlayerAction* CreateFielderAction(cScene* scene, cPlayer* fielder, cFielderCommand* command);
+
+// Whether the player catches the ball within a frame.
+bool IsCatchDue(cPlayer* player);
+
+// The nine fielders' commands. The name is ours.
+struct cFielderCommandSet {
+    cFielderCommandSet& operator=(const cFielderCommandSet& other)
+    {
+        if (this != &other)
+            MEM_copy(this, &other, sizeof(*this));
+        return *this;
+    }
+
+    cFielderCommand* Get(int slot) { return &mCommands[slot]; }
+
+    cFielderCommand mCommands[9];  // by defensive slot
+};
+
 // The fielder AI's private state. The name follows EA's source path and the offsets come from the
 // selection methods. In progress: the alignment base, parts of the live-play state and the
 // fielder selection lists are known.
-class cFielderAIPrivate : public cDefensiveAlignments {
+class cFielderAIPrivate : public cDefensiveAlignments, public FielderPlaySelection {
 public:
     void Reset();
     void ResetForPlay();
@@ -465,6 +686,35 @@ public:
     void ClearPlay();
     void Unk801DDF04();
     void Unk801DE028();
+    bool AreFieldersInPlace();
+    bool IsRunnerPlayAtBase(cPlayer* fielder, int base);
+    void ChooseCommands();
+    void PerformCommand(cFielderCommand* command, cPlayer* fielder);
+    void PerformCommands();
+    // Replaces the commands the fielders act on.
+    void SetCommands(const cFielderCommandSet& commands) { mCommands = commands; }
+    void ResetCommands(cFielderCommandSet* commands);
+    void SendFieldersToDugout();
+    void ChooseDugoutCommands(cFielderCommandSet* commands);
+    void ChooseBetweenPitchCommands(cFielderCommandSet* commands, int beforePitch);
+    void ChoosePitchReadyCommands(cFielderCommandSet* commands);
+    void ChooseWindupCommands(cFielderCommandSet* commands);
+    void ChoosePitchCommands(cFielderCommandSet* commands);
+    void ChooseLivePlayCommands(cFielderCommandSet* commands);
+    void ChooseDeadBallCommands(cFielderCommandSet* commands);
+    void ChooseMode4Commands(cFielderCommandSet* commands);
+    void MoveToSpot(cFielderCommand* command, cPlayer* fielder, int spotMode);
+    void RunToDugout(cFielderCommand* command, cPlayer* fielder);
+    int WaitForPitch(cFielderCommand* command, cPlayer* fielder);
+    void WaitForRelease(cFielderCommand* command, cPlayer* fielder);
+    void HoldReadyStance(cFielderCommand* command, cPlayer* fielder);
+    int FaceHome(cFielderCommand* command, cPlayer* fielder);
+    int ReturnToSpot(cFielderCommand* command, cPlayer* fielder);
+    int GetSpotState(cPlayer* fielder, const COORD3& spot);
+    bool IsNearSpot(cPlayer* fielder, const COORD3& spot);
+    COORD3 GetFacing(cPlayer* fielder, const COORD3& point, int target);
+    void RumbleForCatch(int controller, float speed);
+    void ResetFielderPickups();
     void RestoreRecentFielderFlag();
     float GetCachedFieldingDistance();
     bool PassesMode7Check();
@@ -622,6 +872,25 @@ public:
     void Unk801F67E0();
 
 private:
+    void UpdateFielders();
+    void ChooseGameCannonCommands();
+    int ReadFieldingDirection(COORD3* direction);
+    void Unk801EA36C(cBallActor* ball, cPlayer* fielder);
+    bool StartLivePlay();
+    bool RestartLivePlay();
+    void PredictBattedBall();
+    void StartLivePlay3();
+    void StartLivePlay2();
+    void StartLivePlay4();
+    void PredictBallInPlay();
+    void AssignBaseCovers(int option);
+    bool IsOneFielderBusyAtMost();
+    void Unk801F1CA0();
+    void Unk801F7EA4();
+    void NotifyRunnerWatches(int reason);
+    bool IsHardHitBall(int unused, COORD3 velocity);
+    float GetBallDistanceFromHome();
+    bool IsAnyFielderInCode20To27();
     void ResetFirstTaskOptions();
     void AssignSelectedFielderToBase(int base);
     void AssignSelectedFielderToCoverBase(int base);
@@ -646,18 +915,22 @@ private:
     bool AssignBallHolderAsPrimary();
     void ResetTaskOptionsAndRefreshAssignments(int slot, FielderTaskRecord* record);
     void UpdateTask45(int slot, FielderTaskRecord* record);
+    void UpdateTask5(int slot, FielderTaskRecord* record);
+    void UpdateTask15(int slot, FielderTaskRecord* record);
+    void UpdateTask21(int slot, FielderTaskRecord* record);
+    void UpdateTask31(int slot, FielderTaskRecord* record);
+    void UpdateTask39(int slot, FielderTaskRecord* record);
 
     friend class cFielderAI;
     friend struct FieldingState;
+    friend struct FielderReadyStances;
 
     // The scene constructor stays private while the remaining virtual bases are unresolved.
     cFielderAIPrivate(cScene* scene);
 
-    cLivePlayAI* mLivePlay;        // 0x09C live-play state with the scene at +0
     FieldingAssignmentOptions mAssignmentOptions; // 0x0A0 live-play assignment options
-    char mPadA8[4];               // 0x0A8 unresolved live-play state
-    int mRecentFielderSlot;       // 0x0AC -1 until a player is recorded
-    int mPreviousFielderSlot;     // 0x0B0 -1 until a second player is recorded
+    FieldingPredictor mPredictor; // 0x0A8 works out who can reach the ball
+    RecentFielders mRecentFielders; // 0x0AC the last two fielders on the ball
     char mPadB4[4];               // 0x0B4 unresolved live-play state
     int mUnkB8;                   // 0x0B8 cleared when processing the ball holder
     int mUnkBC;                   // 0x0BC flag with an unknown purpose
@@ -668,15 +941,16 @@ private:
     float mElapsedFieldingTime;      // 0x0F8 time accumulated during fielding
     char mPadFC[0x11C - 0xFC];    // 0x0FC unresolved live-play state
     FieldingState mFieldingState; // 0x11C paired with the runner's lead command
-    char mPad134[0x160 - 0x134];   // 0x134 unresolved live-play state
+    FielderReadyStances mReadyStances; // 0x134 who stands ready for the pitch
     float mControlInput;          // 0x160 last reading from the fielding controller
     char mPad164[4];             // 0x164 unresolved live-play state
     int mMode;                    // 0x168 controls the mode dispatch
-    char mPad16C[0x778 - 0x16C];  // 0x16C unresolved bases and state
+    cFielderCommandSet mCommands; // 0x16C the commands last given to the fielders
     float mMode4Countdown;        // 0x778 time remaining in mode 4
-    char mPad77C[0x78C - 0x77C];  // 0x77C unresolved live-play state
+    COORD3 mPitchCatchPoint;      // 0x77C where the pitch reaches the catcher, in inches
+    int mPitchPending;            // 0x788 set at the release until the catcher has reacted
     int mUnk78C;                  // 0x78C fielder state code consulted by the AI manager
-    char mPad790[0x794 - 0x790];  // 0x790 unresolved live-play state
+    float mPitchCatchTime;        // 0x790 scene time in seconds of the catch, or -99
     int mSecondaryFielderCount;    // 0x794
     int mPrimaryFielderCount;      // 0x798
     int mSecondaryFielderSlots[3]; // 0x79C
@@ -684,5 +958,10 @@ private:
     int mFieldingDistanceCached;  // 0x7B4 zero until the distance has been computed
     float mFieldingDistance;      // 0x7B8 negative when the cached distance is unavailable
 };
+
+inline void cFielderAI::ForgetRecentFielders()
+{
+    mPrivate->mRecentFielders.Reset();
+}
 
 #endif

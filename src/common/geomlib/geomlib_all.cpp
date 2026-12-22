@@ -29,6 +29,7 @@ void Geom::CopyProperties(const Geom* src) {
 #include "common/geomlib/geomsphere.cpp"
 #include "common/geomlib/geomspheregroup.cpp"
 #include "common/geomlib/geomspheremesh.cpp"
+#include "common/geomlib/obbtoobb.cpp"
 #include "common/geomlib/raytocone.cpp"
 #include "common/geomlib/raytomesh.cpp"
 #include "common/geomlib/raytoobb.cpp"

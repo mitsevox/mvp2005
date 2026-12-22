@@ -105,7 +105,7 @@ void cStartOfHalfInningState::Enter()
 {
     mScene->mUnk700->SetUpHalfInning();
     cStartOfHalfInningEvent event(&mScene->mSceneEventNode);
-    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_PRE_SETUP_INNING, 0, 0, 0);
 }
 
@@ -206,7 +206,7 @@ void cStartOfPlayState::Update()
     bool pitchStarted = false;
     cPitcherAI* pitcher = mScene->mUnk700->mPitcherAI;
     cPitcherAI::DeliveryInput* delivery = pitcher->GetDelivery();
-    if (pitcher->GetUnk8() == 2 || (delivery->mUnk0 && delivery->mPitch) || delivery->mUnk30)
+    if (pitcher->GetUnk8() == 2 || (delivery->mUnk0 && delivery->mPitch) || delivery->mThrowAtBatter)
         pitchStarted = true;
     int event = mScene->mUnk700->GetEventCode();
     if (pitchStarted || event)
@@ -292,7 +292,7 @@ cEndOfPlayState::cEndOfPlayState(cScene* scene)
 void cEndOfPlayState::Enter()
 {
     cSafeBaseDeterminedEvent event(mScene->mPlayers[9]);
-    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     mScene->mUnk700->FinishPlay();
     if (!gFastForward)
         fn_8015A5A4(mScene->mScriptManager);

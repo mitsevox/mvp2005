@@ -2,9 +2,15 @@
 // manager's calls place this group. The original private/public file edge is open.
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/umpire/umpireai.h"
+
+extern int lbl_8061F8F8;
+
+// Remembers which base the player in control is about to throw to, or -1 for none.
+static inline void SetThrowBase(int base) { lbl_8061F8F8 = base; }
 
 extern "C" COORD3 fn_801F2FE0(cFielderAIPrivate* fielder, cBallActor* ball, cPlayer* player,
                               int job, int team, int context);
@@ -26,6 +32,26 @@ void cFielderAI::Reset()
     mPrivate->Reset();
 }
 
+// Moves the fielders on by one frame.
+void cFielderAI::UpdateFielders()
+{
+    cBallActor* ball = GetScene()->mBall;
+    if (!HasLivePlayState() || ball->mAttachedPlayer != 0)
+        SetThrowBase(-1);
+    mPrivate->UpdateFielders();
+}
+
+// Has the fielders react when the batted ball hurts the pitcher.
+void cFielderAI::OnGameEvent(int code, cGameEvent* event, int)
+{
+    if (code == PLAYEREVENT_EXTREME_INJURY) {
+        cExtremeInjuryEvent* injury = (cExtremeInjuryEvent*)event;
+        cPlayer* player = injury->mPlayer;
+        int mode = injury->mUnkC != 0 ? 1 : 2;
+        mPrivate->SetRunnerEvent(player, mode);
+    }
+}
+
 // Restores the initial state for the manager's restart.
 void cFielderAI::Restart()
 {
@@ -37,15 +63,19 @@ void cFielderAI::EnterGame()
 {
 }
 
+// Destroys the private AI it owns.
+cFielderAI::~cFielderAI()
+{
+    delete mPrivate;
+}
+
 // Returns the defending player at the head of the primary list, or 0 for an empty list.
 cPlayer* cFielderAI::GetFirstPrimaryFielder()
 {
-    cFielderAIPrivate* state = mPrivate;
-    if (state->mPrimaryFielderCount == 0)
+    if (mPrivate->mPrimaryFielderCount == 0)
         return 0;
-    int slot = state->GetPrimaryFielderSlot(0);
-    cScene* scene = GetScene();
-    return scene->GetLineupPlayer(4, slot);
+    int slot = mPrivate->GetPrimaryFielderSlot(0);
+    return GetScene()->GetLineupPlayer(4, slot);
 }
 
 // While the ball is in state 1, the runner's fielding check requires fielding state 3.
@@ -322,11 +352,8 @@ bool cFielderAI::IsBallControlImminent()
 void cFielderAI::ResetInactiveFieldingState()
 {
     FieldingState* state = &mPrivate->mFieldingState;
-    if (state->mSlot == -1) {
-        state->mUnk8 = 0;
-        state->mUnk14 = 0.0f;
-        state->mUnk10 = 0.0f;
-    }
+    if (state->mSlot == -1)
+        state->Reset();
 }
 
 // With no controller assigned to the defense, clear both controlled-fielder lists.
@@ -368,7 +395,7 @@ int cFielderAI::GetTrackedFielderSlot()
 // Checks whether the scene has a fielding slot for its current team and state.
 bool cFielderAI::HasSceneFieldingSlot()
 {
-    return mPrivate->mLivePlay->Unk802055F4();
+    return mPrivate->mLivePlay->IsUserFielding();
 }
 
 // Tests the scene option used for live-play mode 1.
@@ -386,27 +413,20 @@ bool cFielderAI::IsLivePlaySceneState2()
 // The predicted spot used to measure how far the fielder still has to travel.
 COORD3 cFielderAI::GetPredictedFielderPosition(int slot)
 {
-    return mPrivate->mLivePlay->mPositions[slot].mPosition;
+    return mPrivate->mLivePlay->mPredictions.mPositions[slot].mPosition;
 }
 
 // The predicted arrival time compared with the player and ball clocks.
 float cFielderAI::GetPredictedFielderArrivalTime(int slot)
 {
-    return mPrivate->mLivePlay->mPositions[slot].mArrivalTime;
+    return mPrivate->mLivePlay->mPredictions.mPositions[slot].mArrivalTime;
 }
 
 // The ball actor records the new fielder, preserving the previous distinct slot.
 void cFielderAI::RecordRecentFielder(cPlayer* player)
 {
-    if (player != 0) {
-        cFielderAIPrivate* state = mPrivate;
-        int slot = player->mInt460;
-        int recent = state->mRecentFielderSlot;
-        if (slot != recent) {
-            state->mPreviousFielderSlot = recent;
-            state->mRecentFielderSlot = slot;
-        }
-    }
+    if (player != 0)
+        mPrivate->mRecentFielders.Record(player->mInt460);
 }
 
 // Refreshes the private live-play entries for the player stepping through this state.

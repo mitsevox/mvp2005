@@ -1,0 +1,72 @@
+// fecssetup.h: CSSETUP, one of the menu screens. The factory (0x800BCF98) builds cFECsSetup for
+// that name.
+#ifndef FECSSETUP_H
+#define FECSSETUP_H
+
+#include "common/frontend/fescreen.h"
+
+class DatabaseIdList;
+class DatabaseWeightCollection;
+class cFEGridGroup;
+class cFEShape;
+class cFEText;
+class cFETextButton;
+class cFETextList;
+
+// One part of the stadium: the options for it, and the spin group and list that show them.
+struct sStadiumPart {
+    void Clear() {
+        mOptions = 0;
+        mSpin = 0;
+        mList = 0;
+    }
+
+    DatabaseIdList* mOptions;
+    cFESpinGroup* mSpin;
+    cFETextList* mList;
+};
+
+// The set-up of the user's own stadium: its name, a picture of it and what it is built from. In
+// progress.
+class cFECsSetup : public cFEMenuScreen {
+public:
+    cFECsSetup(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
+               int layer);
+    virtual ~cFECsSetup() {}
+
+    virtual void Init();
+    virtual void Update();
+    virtual void OnEnter();
+    virtual void OnExit();
+    virtual void OnExited();
+    virtual bool OnUp(int pad);
+    virtual bool OnUpReleased(int pad);
+    virtual bool OnDown(int pad);
+    virtual bool OnDownReleased(int pad);
+    virtual bool OnLeft(int pad);
+    virtual bool OnLeftReleased(int pad);
+    virtual bool OnRight(int pad);
+    virtual bool OnRightReleased(int pad);
+    virtual void OnNavBar(int command, int pad);
+    virtual void OnSpin(cFESpinGroup* spin, bool next);
+
+    static void OnNameEntered(const unsigned short* name, int screen);
+
+    // Lights the arrows of the selected part of the stadium.
+    void ShowSelectedPart(int part);
+    // Takes the name that the user gave the stadium.
+    void SetName(const unsigned short* name);
+
+private:
+    cFEShape* mPicture;
+    cFEText* mTitle;
+    cFETextButton* mRename;
+    cFEGridGroup* mSetup;
+    DatabaseWeightCollection* mCollection;
+    int mUnk148;
+    int mUnk14C;
+    int mUnk150;
+    sStadiumPart mParts[13];
+};
+
+#endif

@@ -1,0 +1,45 @@
+// fevideooptions.h: VIDEOOPTIONS, one of the menu screens. The factory (0x800BCF98) builds
+// cFEVideoOptions for that name.
+#ifndef FEVIDEOOPTIONS_H
+#define FEVIDEOOPTIONS_H
+
+#include "common/frontend/fescreen.h"
+
+class cFEGridGroup;
+class cFEPopup;
+
+// The options for the picture. In progress.
+class cFEVideoOptions : public cFEMenuScreen {
+public:
+    cFEVideoOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
+                    int height, int layer);
+    virtual ~cFEVideoOptions();
+
+    virtual void Update();
+    virtual void OnEnter();
+    virtual bool OnAccept(int pad);
+    virtual bool OnBack(int pad);
+    virtual bool OnButton2(int pad);
+    virtual bool OnUp(int pad);
+    virtual bool OnUpReleased(int pad);
+    virtual bool OnDown(int pad);
+    virtual bool OnDownReleased(int pad);
+    virtual bool OnLeft(int pad);
+    virtual bool OnLeftReleased(int pad);
+    virtual bool OnRight(int pad);
+    virtual bool OnRightReleased(int pad);
+    virtual bool Unk248(int value);
+    virtual void GetNextScreen(char* name);
+
+    void Unk804DE138();
+    void Unk804DE13C();
+    static void Unk804DE558();
+
+private:
+    char mPad134[0x4c]; // Not read yet.
+    cFEGridGroup* mCell;
+    cFEPopup* mPopup;
+    char mPad188[0x14]; // Not read yet.
+};
+
+#endif

@@ -1385,7 +1385,7 @@ void cInGameTeam::ApplyRatingBoost(float boost)
 {
     if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining())
         return;
-    if (!fn_8007FE04(lbl_8061930C)->mUseRatingBoost)
+    if (!lbl_8061930C->GetSavedGameOptions()->mUseRatingBoost)
         return;
     float scale = boost * 0.1f;
     scale = scale * 0.7f;

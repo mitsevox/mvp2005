@@ -2,6 +2,7 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fepictureloader.h"
 
 // Starts with nothing looked up or chosen.
 cFEFDisabledList::cFEFDisabledList(const char* name, bool visible, bool enabled, int x, int y,
@@ -27,9 +28,43 @@ cFEFDisabledList::cFEFDisabledList(const char* name, bool visible, bool enabled,
     mNavBar = 0;
 }
 
+// Makes room for nine pictures of players.
+void cFEFDisabledList::Init() {
+    cFEMenuScreen::Init();
+    cFEPictureLoader::Get()->SetSlotCount(9);
+}
+
+// Stops loading pictures.
+void cFEFDisabledList::OnExit() {
+    cFEPictureLoader::Get()->CancelLoads();
+}
+
 // Goes on to the next screen.
 bool cFEFDisabledList::OnBack(int pad) {
     cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Moves up in the list of players. When the first player is reached, the heading above them is
+// scrolled into view first.
+bool cFEFDisabledList::OnUp(int pad) {
+    mCell->OnUp();
+    if (mCell->GetRow() == 1) {
+        mCell->Unk328(0, true);
+        mCell->SetRow(0);
+        mCell->Unk328(0, false);
+        mCell->SetRow(1);
+    }
+    UpdateNavBar();
+    ShowSelectedPlayer();
+    return true;
+}
+
+// Moves down in the list of players and shows the one there.
+bool cFEFDisabledList::OnDown(int pad) {
+    mCell->OnDown();
+    UpdateNavBar();
+    ShowSelectedPlayer();
     return true;
 }
 
@@ -42,5 +77,18 @@ bool cFEFDisabledList::OnUpReleased(int pad) {
 // Down was let go: the list of players stops scrolling.
 bool cFEFDisabledList::OnDownReleased(int pad) {
     mCell->OnDownReleased();
+    return true;
+}
+
+// Shows the disabled list of another team.
+void cFEFDisabledList::Unk230(int value, int value2) {
+    mTeam = value2;
+    Unk8045C79C();
+    ShowSelectedPlayer();
+    UpdateNavBar();
+}
+
+// Always true.
+bool cFEFDisabledList::Unk8045D5A8() {
     return true;
 }

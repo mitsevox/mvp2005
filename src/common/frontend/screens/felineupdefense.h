@@ -40,9 +40,26 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    void SetLineup(int lineup);
+    void PickFromList1(int row);
+    void PickFromList2(int row);
+
+    // Gives the team logo and name the chosen league, and shows the team that is then selected.
+    void OnLeagueChanged();
+    // Shows the player of the selected row in the player information bar.
+    void ShowSelectedPlayer();
+    // Lights the given list and makes it the one in use.
+    void SetActiveGrid(cFEGridGroup* grid);
+    // Fills both lists from the database.
+    void UpdateLists();
+    // Puts the given player of the bench at the position of the given fielder.
+    void SwapWithBench(int fielder, int player);
+    // Swaps the positions of two fielders.
+    void SwapFielders(int from, int to);
+
 private:
     int mUnk134;
-    int mUnk138;
+    int mLineup;
     cFEGridGroup* mCell1;
     cFEGridGroup* mCell2;
     cFESpinGroup* mTeamSpin;
@@ -54,10 +71,11 @@ private:
     int mUnk15C;
     int mUnk160;
     int mUnk164;
-    int mUnk168;
-    int mUnk16C;
-    int mUnk170;
-    char mPad174[0xc8]; // Not read yet.
+    cFEGridGroup* mActiveGrid;
+    int mPick1;
+    int mPick2;
+    char mPad174[0x64]; // Not read yet.
+    int mBenchPlayers[25];
     int mUnk23C;
     int mUnk240;
     char mPad244[0x4]; // Not read yet.

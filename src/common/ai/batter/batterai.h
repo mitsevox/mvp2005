@@ -7,6 +7,7 @@
 
 #include "common/ai/batter/batteraicpu.h"
 #include "common/ai/general/aibase.h"
+#include "common/ai/general/fieldpoints.h"
 #include "realcore/realmath.h"
 
 class cPickoffThrowEvent;
@@ -67,6 +68,11 @@ struct cBatterAIUnkPair {
     void SetB(int b) {
         mB = b;
     }
+    // Sets mB only while mA is on.
+    void ChangeB(int b) {
+        if (mA)
+            mB = b;
+    }
     int GetA() const;
     int Unk801D0294();
     int Unk801D02E0();
@@ -109,18 +115,17 @@ public:
     void RefreshRunnerMovement(cPlayer* runner, int force);
     void UpdateBatterRunningFlag(cPlayer* runner);
     bool IsRunnerAdvancingBase(cPlayer* runner);
+    int IsAnyRunnerAdvancing();
     int HasNoTargetBase();
 };
 
-// A plane kept in cSwingRecord: the points p with mNormal . p + mDistance == 0. The name is ours.
-struct cSwingPlane {
-    COORD3 mNormal;     // 0x0
-    float mDistance;    // 0xC
-};
+// The corelib plane helpers.
+float SignedPlaneOffset(const COORD3& point, const cPlane& plane);
+extern "C" cPlane fn_80379C80(const COORD3& a, const COORD3& b, const COORD3& c);
 
 // One of the three samples of the swing path kept in cSwingRecord. In progress: the name is ours.
 struct cSwingSample {
-    cSwingPlane mPlane; // 0x00
+    cPlane mPlane;      // 0x00
     COORD3 mUnk10;      // 0x10
     COORD3 mUnk1C;      // 0x1C
     COORD3 mUnk28;      // 0x28
@@ -157,11 +162,11 @@ public:
     COORD3 mUnkB4;              // 0x0B4
     COORD3 mUnkC0;              // 0x0C0
     COORD3 mUnkCC;              // 0x0CC
-    cSwingPlane mUnkD8;         // 0x0D8
+    cPlane mUnkD8;              // 0x0D8
     COORD3 mUnkE8;              // 0x0E8
     COORD3 mUnkF4;              // 0x0F4
     COORD3 mUnk100;             // 0x100
-    cSwingPlane mUnk10C;        // 0x10C
+    cPlane mUnk10C;             // 0x10C
     COORD3 mUnk11C;             // 0x11C
     COORD3 mUnk128;             // 0x128
     char mPad134[0xF0];         // 0x134
@@ -190,7 +195,7 @@ public:
     float mUnk3A0;              // 0x3A0
     float mPitchTypeAngle;      // 0x3A4 degrees; mPitchTypeUpDown before its limits
     COORD3 mContactNormal;      // 0x3A8
-    COORD3 mUnk3B4;             // 0x3B4
+    COORD3 mLaunchSpin;         // 0x3B4
     char mPad3C0[4];            // 0x3C0
 
     // Clears the record before a new pitch.
@@ -256,11 +261,95 @@ public:
         mLaunchElevation = 0.0f;
         mUnk388 = 0.0f;
         mLaunchSpeed = 0.0f;
-        mUnk3B4 = gZeroCoord3;
+        mLaunchSpin = gZeroCoord3;
     }
 };
 
 extern cSwingRecord gSwingRecord;
+
+// What the batter is doing with this pitch: the kind of swing, how it was aimed and timed, and what
+// it did to the ball. State 0 of the batter AI clears it. In progress: the name is ours, and the
+// offset names are members whose meaning is not yet read.
+class cBatterSwing {
+public:
+    int mResolved;          // 0x00 1 once the swing's result has been worked out
+    int mKind;              // 0x04 0 for no swing, 1 for a swing, 2 for squaring to bunt
+    int mUnk8;              // 0x08 1 or 2 for pushing a low or high inside pitch, 3 or 4 for
+                            //      pulling a low or high outside one, 5 for a bunt off a swing,
+                            //      0 for none of them; the signature chooser reads it too
+    int mUnkC;              // 0x0C 1 makes the swing's result 5
+    int mUnk10;             // 0x10 5 until a choice of launch is made; selects the batting draw
+    unsigned int mStartFrame; // 0x14 the scene's frame count as the swing began
+    float mSwingTime;       // 0x18 seconds from the start of the animation to meeting the ball
+    float mLeftRight;       // 0x1C the left/right input
+    float mUpDown;          // 0x20 the up/down input
+    float mTimingShare;     // 0x24 mTimingError as a share of the timing window, -1 to 1
+    float mTimingError;     // 0x28 how early (above 0) or late the swing is, in seconds
+    float mRate;            // 0x2C how fast the swing animation plays to meet the ball in time
+    COORD2 mUnk30;          // 0x30 Unk801CB344 clears it
+    cPlane mPlane;          // 0x38 the upright plane the bat lies in as it meets the ball
+    COORD3 mHandle;         // 0x48 the end of the bat the batter holds, as it meets the ball
+    COORD3 mTip;            // 0x54 the other end
+    float mContactTime;     // 0x60 the scene time, in seconds, the bat meets the ball
+    COORD3 mBatContact;     // 0x64 the point of the bat nearest the ball
+    COORD3 mBallContact;    // 0x70 where the ball is hit
+    COORD3 mUnk7C;          // 0x7C where the ball crosses mPlane
+    int mResult;            // 0x88 what the swing does: 6 for a hit, 4 when there is no pitch to
+                            //      hit, the others for a miss
+    int mHitBall;           // 0x8C 1 when the swing hits the ball
+    COORD3 mLaunchVelocity; // 0x90 the ball's velocity off the bat, inches per second
+    COORD3 mLaunchSpin;     // 0x9C the ball's spin off the bat
+    int mMissed;            // 0xA8 OnSwingMissed sets 1
+    int mUnkAC;             // 0xAC Unk801CE9CC sets 1
+    float mPitchTypeUpDown; // 0xB0 the up/down input the pitch type asks for
+    float mPitchLocationUpDown; // 0xB4 the up/down input the pitch location asks for
+    float mDesiredUpDown;   // 0xB8 the two weighed together, consumed by the launch angle draw
+    float mContactFactors[6]; // 0xBC in the order of cBatterTunable's ContactQualityFactors
+    int mUnkD4;             // 0xD4 Unk801D0288 sets 1
+    float mBatShare;        // 0xD8 how far along the bat the ball meets it, 0 at the hands and 1 at
+                            //      the tip; 0.8 is the best spot
+
+    cBatterSwing() {
+        Reset();
+    }
+
+    // Clears the swing before a new pitch.
+    void Reset() {
+        mResolved = 0;
+        mKind = 0;
+        mUnkC = 0;
+        mUnk10 = 5;
+        mStartFrame = 0;
+        mLeftRight = 0.0f;
+        mUpDown = 0.0f;
+        mTimingShare = 0.0f;
+        mTimingError = 0.0f;
+        mRate = 1.0f;
+        mUnk30 = gZeroCoord2;
+        mSwingTime = 0.0f;
+        mContactTime = 0.0f;
+        mBatContact = gZeroCoord3;
+        mBallContact = gZeroCoord3;
+        mPlane.mDistance = 0.0f;
+        mPlane.mNormal = gZeroCoord3;
+        mHandle = gZeroCoord3;
+        mTip = gZeroCoord3;
+        mUnk7C = gZeroCoord3;
+        mResult = 6;
+        mHitBall = 0;
+        mLaunchVelocity = gZeroCoord3;
+        mLaunchSpin = gZeroCoord3;
+        mMissed = 0;
+        mUnkAC = 0;
+        mPitchTypeUpDown = 0.0f;
+        mPitchLocationUpDown = 0.0f;
+        mDesiredUpDown = 0.0f;
+        mUnkD4 = 0;
+        mBatShare = 0.0f;
+        for (int i = 0; i < 6; i++)
+            mContactFactors[i] = 0.0f;
+    }
+};
 
 // The batter's AI, made by the AI manager (0x2E4 bytes, vtable 0x806606E0). It runs the CPU
 // batter through mCPU and reads the game's situation from mScene.
@@ -270,46 +359,17 @@ public:
     cBatterAIUnk8 mUnk8;    // 0x008
     cBatterAIUnkE0 mUnkE0;  // 0x0E0
     cBatterTunable* mTunable; // 0x11C the batter's tuning record
-    char mPad120[4];        // 0x120 a member built by fn_8035B200, layout not yet read
-    int mUnk124;            // 0x124 compared with 2
-    int mUnk128;            // 0x128 5 for a bunt; the signature chooser reads it too
-    char mPad12C[4];       // 0x12C layout not yet read
-    int mUnk130;            // 0x130 selects the batting draw
-    char mPad134[8];        // 0x134 layout not yet read
-    float mUnk13C;          // 0x13C first component before choosing its sign
-    float mUnk140;          // 0x140 second component
-    float mTimingShare;     // 0x144 mTimingError as a share of the timing window, -1 to 1
-    float mTimingError;     // 0x148 how early (above 0) or late the swing is, in seconds
-    char mPad14C[4];        // 0x14C layout not yet read
-    COORD2 mUnk150;         // 0x150 Unk801CB344 clears it
-    COORD3 mUnk158;         // 0x158 normal rotated for the swing launch
-    char mPad164[4];        // 0x164 layout not yet read
-    COORD3 mUnk168;         // 0x168 first point on the normal's axis
-    COORD3 mUnk174;         // 0x174 second point on the normal's axis
-    float mUnk180;          // 0x180 scene time used for the velocity sample
-    char mPad184[0x24];     // 0x184 layout not yet read
-    int mUnk1A8;            // 0x1A8 fn_801CD2CC acts on it: 0 to 3, or 4
-    int mHitBall;           // 0x1AC fn_801C8790 sets 1 when the swing hits the ball
-    COORD3 mUnk1B0;         // 0x1B0 reflected and scaled launch vector
-    char mPad1BC[0xC];      // 0x1BC layout not yet read
-    int mUnk1C8;            // 0x1C8 OnSwingMissed sets 1
-    int mUnk1CC;            // 0x1CC Unk801CE9CC sets 1
-    float mPitchTypeUpDown; // 0x1D0 the up/down input the pitch type asks for
-    float mPitchLocationUpDown; // 0x1D4 the up/down input the pitch location asks for
-    float mDesiredUpDown;   // 0x1D8 the two weighed together, consumed by the launch angle draw
-    float mContactFactors[6]; // 0x1DC in the order of cBatterTunable's ContactQualityFactors
-    int mUnk1F4;            // 0x1F4 Unk801D0288 sets 1
-    char mPad1F8[4];        // 0x1F8 layout not yet read
+    cBatterSwing mSwing;    // 0x120 the swing at this pitch
     float mPitchContact;    // 0x1FC the batter's ability against this pitch, the ContactAttr4Pitch
                             //       factor
-    char mPad200[4];        // 0x200 layout not yet read
+    int mUnk200;            // 0x200 mSwing's result, kept after the swing is cleared
     cScene* mScene;         // 0x204
     int mState;             // 0x208 Init sets 10
     cBatterAICPU mCPU;      // 0x20C
-    int mUnk288;            // 0x288 a code the state machine (fn_801C4530) acts on in state 4
+    int mUnk288;            // 0x288 a code UpdateState acts on in state 4
     cBatterAIUnkPair mUnk28C; // 0x28C
     float mWaitUntil;       // 0x294 the scene time, in seconds, state 7 waits for; 0 for none
-    char mPad298[4];        // 0x298 layout not yet read
+    int mUnk298;            // 0x298 1 once mUnk29C's second points are set for this batter
     cBatterAIUnkPoints mUnk29C[3]; // 0x29C
 
     virtual void EnterGame();
@@ -337,22 +397,56 @@ public:
     void OnEvent8017B83C(int unused);
     void SetState(int state);
     bool StartWait(float seconds);
+    void ShakeController(int controller);
+    void ResolveSwing();
+    void ResolveSquaredBunt();
+    int CheckForSwing();
+    void ReadSwingStick(float* x, float* y);
+    void CheckSwingChoice();
+    void JudgeTiming();
+    void ChooseSwing();
+    void FindContactPoint();
+    void DrawLaunchSpin();
+    void JudgeBuntTiming();
+    void PlaceSquaredContact();
+    void LaunchSquaredBunt();
     bool IsBatterKind();
-    void Unk801CF1BC();
+    void OnBallPutInPlay();
+    void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
+    void UpdateState();
+    int UpdateSwing();
+    void SetBoxPositions(cPlayer* batter);
+    bool IsWaitOver();
+    int CheckForStep();
+    void FinishSwing(int reason);
+    void StartSwing();
+    void CheckSwing();
+    void HitBall(float timing, float leftRight);
+    void MaybeBreakBat(const COORD3& velocity);
+    void LaunchCheckedSwing();
+    float DrawBatShare(float quality);
+    float GetBatRadius(float share);
+    void AbortBunt();
     void Unk801C2284();
     void Unk801C3330();
     float GetStoredSwingTime();
     void Unk801C33B0(COORD3* a, COORD3* b);
-    COORD3 Unk801C342C();
+    COORD3 GetBatterFacing();
     COORD3 Unk801C34D0();
     float Unk801C34F4();
     float Unk801C36AC();
     int Unk801C3E28();
     float GetSwingReplayTime(int i);
     void DrawSwingRecordText();
-    void Unk801C4F98();
+    void CheckBallHitsBat();
     void UpdateState6();
     void UpdateState5();
+    void PlaceBat(cPlayer* batter, const COORD3& position, const MATRIX3& rotation,
+                  COORD3* handle, COORD3* tip, COORD3* along, COORD3* side, COORD3* up);
+    bool GetBatAtTime(cPlayer* batter, float time, COORD3* handle, COORD3* tip,
+                      COORD3* along, COORD3* side, COORD3* up);
+    cPlane GetBatPlane(cPlayer* batter, COORD3* handle, COORD3* tip);
+    bool GetUprightBatPlane(cPlane* plane, float time, COORD3* handle, COORD3* tip);
     bool IsTimingInWindow();
     float DrawBuntDirection();
     float DrawBuntElevation(float quality);
@@ -362,16 +456,14 @@ public:
     void HitSwing();
     void Unk801CB324();
     void Unk801CB344();
-    // Unread; named for their callers Unk801CB324, HitBunt, HitSwing and Unk801CEADC.
-    void Unk801CB360();
+    void MissBall();
     void LaunchBunt(float value);
     void LaunchSwing(float value);
     float GetBuntQuality();
     float GetSwingQuality();
-    void Unk801CB8B0(float value);
+    void PlaceContact(float quality);
     float Unk801CEB34();
     float GetSwingTimingOffset(float value);
-    // Unread; named for its caller Unk801C5D20.
     COORD3 Unk801C5C70(const COORD3& a, const COORD3& b);
     COORD3 GetBallVelocityAtSwingTime();
     bool IsBatterNearPoint();
@@ -415,7 +507,7 @@ public:
     void ReadSwingDirection(float* x, float* y);
     void GetTimingWindows(float* low, float* high, float* inaccurate);
     float GetTimingWindow();
-    bool Unk801CF96C(float value, float* result);
+    int Unk801CF96C(float time, float* result);
     void ApplyBallCrossingOffsets(float first, float second, float third);
     void GetSwingEventTimes(cPlayer* batter, float* first, float* second, float* third,
                             float* fourth, float* fifth);

@@ -188,6 +188,10 @@ public:
     }
     cInGameTeam* GetTeam(int side) { return &mTeams[side]; }
 
+    int GetInning() const { return mState.mInning; }
+    int GetOuts() const { return mState.mOuts; }
+    int GetStrikes() const { return mState.mStrikes; }
+
     // The side at bat, as an index into the teams.
     bool GetBattingSide() const
     {

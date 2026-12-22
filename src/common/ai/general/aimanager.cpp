@@ -62,11 +62,7 @@ extern "C" void fn_801BB544(cUmpireAI* umpire, int hitByPitch, int intentional);
 extern "C" void fn_801BB994(cUmpireAI* umpire);
 extern "C" void fn_801BB800(cUmpireAI* umpire, int event, cBallActor* ball, cPlayer* player, int detail);
 extern "C" void fn_801C2544(cBatterAI* batter);
-extern "C" void fn_801C2C64(cBatterAI* batter);
-extern "C" void fn_801C2F28(cBatterAI* batter, cPlayer* runner, cPlayer* fielder, int reason);
 extern "C" void fn_801C30F8(cBatterAI* batter);
-extern "C" void fn_801DBDD0(cFielderAI* fielder);
-extern "C" void fn_801DBE30(cFielderAI* fielder, int event, cGameEvent* payload, int value);
 extern "C" void fn_803295F0();
 extern "C" void fn_80339F60(cUnk806204F0* unknown);
 
@@ -75,7 +71,7 @@ extern const float lbl_805EBA08;          // and for a play at a base
 extern int gReloadCurrentPlayOnRestart;   // debug menu: a restart goes back to the last play
 extern int lbl_8061F92C;                  // holds the AI still
 extern cUnk806204F0* lbl_806204F0;
-extern int gDebugHitVariance;             // debug menu: how hits vary, 0 for not at all
+extern int gDebugHitVariance;             // debug menu: hits vary, 1 at random, 2 step by step
 extern int gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
 extern cLineupSnapshot gLastPlaySnapshot; // the situation at the start of the last play
 
@@ -239,7 +235,7 @@ void cAIManager::Update()
                 }
             }
         }
-        fn_801DBDD0(mFielderAI);
+        mFielderAI->UpdateFielders();
         mDefSubstitution->UpdateForPlay();
         mOffSubstitution->UpdateForPlay();
     }
@@ -532,7 +528,7 @@ void cAIManager::WalkBatter(int hitByPitch, int intentional)
         mUmpireAI->StopPlateUmpireTracking();
 
     cWalkEvent event;
-    int pitcherWalks = mPitcherAI->mDelivery.mUnk2C || intentional;
+    int pitcherWalks = mPitcherAI->mDelivery.mPitchout || intentional;
     cPlayer* batter = mScene->mPlayers[9];
     cPlayer* pitcher = mScene->mPlayers[0];
     event.Set(batter->mInt704, pitcher->mInt704, pitcherWalks, hitByPitch, mPitcherAI->GetTarget(),
@@ -594,7 +590,7 @@ void cAIManager::OnBallPutInPlay()
     mFielderAI->Unk801DBC6C();
     mRunnerAI->OnBallPutInPlay();
     mPitcherAI->Unk8023590C();
-    fn_801C2C64(mUnk3A4);
+    mUnk3A4->OnBallPutInPlay();
 }
 
 // Tells the runners and the fielders that a runner has a new base to run to.
@@ -609,7 +605,7 @@ void cAIManager::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 {
     mFielderAI->OnRunnerRemoved(runner, fielder, reason);
     mRunnerAI->RemoveRunner(runner, fielder, reason);
-    fn_801C2F28(mUnk3A4, runner, fielder, reason);
+    mUnk3A4->OnRunnerRemoved(runner, fielder, reason);
     mOffStrategy->OnRunnerRemoved(runner, fielder, reason);
 }
 
@@ -1137,7 +1133,7 @@ void cAIManager::VisitMound(int byPlayer)
         result = kMoundVisitHurt;
     } else {
 #line 2123
-        int row = scene->RandomInt(4, __FILE__, __LINE__);
+        int row = scene->Random(4, __FILE__, __LINE__);
 #line 2125
         float roll = scene->RandomFloat(1.0f, __FILE__, __LINE__);
         for (int i = 0; i < 3; ++i) {
@@ -1147,7 +1143,8 @@ void cAIManager::VisitMound(int byPlayer)
             }
         }
 #line 2138
-        if (scene->RandomInt(100, __FILE__, __LINE__) < 25)
+        unsigned int percent = scene->Random(100, __FILE__, __LINE__);
+        if (percent < 25)
             boost = large;
     }
     switch (result) {
@@ -1426,7 +1423,7 @@ void cAIManager::RefreshRunRates()
 void cAIManager::OnEvent(int event, cGameEvent* payload, int value)
 {
     mPitcherAI->HandleEvent(event, payload, value);
-    fn_801DBE30(mFielderAI, event, payload, value);
+    mFielderAI->OnGameEvent(event, payload, value);
     mEmotions.OnEvent(event, payload, value);
     switch (event) {
     case BASEBALLEVENT_START_OF_HALF_INNING:

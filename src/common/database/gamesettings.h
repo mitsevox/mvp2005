@@ -51,7 +51,7 @@ class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
     bool IsMode2() const { return mMode == 2; }
-    int GetController(int side) const { return mControllers[side]; }
+    int GetController(int side) const { return mControllerSlots[side]; }
     int GetDifficulty(int side) const { return mDifficulty[side]; }
     int GetScenarioInning() const { return mScenarioInning; }
     int GetScenarioOuts() const { return mScenarioOuts; }
@@ -61,7 +61,12 @@ public:
     int GetScenarioPitcherStamina(int side) const { return mScenarioPitcherStamina[side]; }
     int GetScenarioPlayer(int player) const { return mScenarioPlayers[player]; }
 
-    char mPad000[0xC];   // 0x000 layout unknown
+    // Stores the volume, from 0 to 1, as a byte.
+    void SetVolume(int group, float volume);
+
+    char mPad000[4];     // 0x000 layout unknown
+    unsigned char mVolumes[5]; // 0x004 the volumes set in the options menu, by volume group
+    char mPad009[3];     // 0x009 layout unknown
     int mMode;           // 0x00C mode compared by the live-play AI
     int mUnk10;          // 0x010 unknown use: at 0 a pickoff leaves the runner no delay
     int mDifficulty[2];  // 0x014 the difficulty each side's user plays at
@@ -71,7 +76,7 @@ public:
     char mPad024[4];     // 0x024 layout unknown
     int mFieldingErrors; // 0x028 fielders can misplay the ball
     char mPad02C[0x40];  // 0x02C layout unknown
-    int mControllers[2]; // 0x06C the controller that plays each side, or -1
+    int mControllerSlots[2]; // 0x06C the controller that plays each team, or -1
     char mPad074[0xAC];  // 0x074 layout unknown
     int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out
     char mPad124[0x70];  // 0x124 layout unknown
@@ -92,9 +97,18 @@ public:
     int mGameMode;       // 0x22C an eGameMode
 };
 
+// The ballpark a game is played in. In progress: only what the choice of the crowd's sounds reads.
+struct BallparkInfo {
+    char mPad00[0x10];   // 0x00 layout unknown
+    float mAttendance;   // 0x10 the part of the ballpark that is full
+    char mPad14[0x28];   // 0x14 layout unknown
+    int mCapacity;       // 0x3C
+};
+
 // The holder of one set of settings. In progress.
 struct cGameSettingsSlot {
-    char mPad00[0x10];
+    char mPad00[0xC];
+    BallparkInfo* mBallpark;  // 0x0C
     cGameSettings* mSettings; // 0x10
 };
 
