@@ -4,7 +4,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFECsUpgradeMenu::cFECsUpgradeMenu(const char* name, bool visible, bool enabled, int x, int y,
@@ -19,7 +19,7 @@ cFECsUpgradeMenu::cFECsUpgradeMenu(const char* name, bool visible, bool enabled,
 // Makes room for nine pictures and finds the menu and the details next to it.
 void cFECsUpgradeMenu::Init() {
     cFEMenuScreen::Init();
-    cFEPictureLoader::Get()->SetSlotCount(9);
+    cOnDemandManager::Get()->SetFileLimit(9);
     mMenu = Get("MENU", true)->AsGridGroup();
     mInfo = Get("INFO", true)->AsGroup();
 }
@@ -37,7 +37,7 @@ void cFECsUpgradeMenu::OnEnter() {
 // Stops loading pictures.
 void cFECsUpgradeMenu::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Moves down in the menu and shows the part there.

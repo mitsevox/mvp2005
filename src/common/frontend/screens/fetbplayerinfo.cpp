@@ -1,7 +1,7 @@
 #include "common/frontend/screens/fetbplayerinfo.h"
 
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
 
@@ -37,13 +37,13 @@ void cFETbPlayerInfo::Init() {
     mTeamLogo = root->GetPath("TEAMLOGO")->AsShapeList();
     mFace->SetVisible(false);
     Hide();
-    cFEPictureLoader::Get()->SetSlotCount(9);
+    cOnDemandManager::Get()->SetFileLimit(9);
 }
 
 // Stops loading pictures.
 void cFETbPlayerInfo::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Has nothing of its own to do each frame.

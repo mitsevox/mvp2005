@@ -14,7 +14,7 @@
 #include "common/deleteandclear.h"
 #include "common/frontend/femovieplayer.h"
 #include "common/frontend/feoptionrow.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festatemachine.h"
 #include "common/geomlib/geomlib.h"
@@ -130,7 +130,6 @@ void fn_80070E80();
 void fn_8007295C(cDatabaseTableManager* manager);
 void fn_800766B8(cDatabaseTableManager* manager, int unk);
 void fn_800A152C();
-void fn_800C5E28();
 void fn_80322450();
 void fn_803224C8();
 void fn_80329988();
@@ -441,8 +440,8 @@ void StartUp(int argc, char** argv)
     lbl_8061FF64->Slot2();
     fn_80329988();
     fn_80329AA8();
-    cFEPictureLoader::Get();
-    fn_800C5E28();
+    cOnDemandManager::Get();
+    cFEPictureFader::Get();
     fn_8033E958("...done.\n");
     cFESettings::Get();
     lbl_8061977C->LoadSource(1, 0);

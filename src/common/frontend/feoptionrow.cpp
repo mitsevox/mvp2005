@@ -8,6 +8,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "unk/audio.h"
 
 #include <stdio.h>
@@ -20,9 +21,6 @@ static const int sTuningLabels[] = {
     18274, 18274, 18274, 18274, 18274, 18274, 18274, 18274, 18274, 18274, 18274, 18274, 18274,
     18274
 };
-
-// Writes a player's name; flags pick what goes into it.
-extern "C" unsigned short* fn_800DE440(unsigned short* text, int playerID, int flags);
 
 // Every option of the game's settings has its own member; the tuning numbers are a table.
 int GetOption(eFEOption option, const cGameSettings* settings) {
@@ -823,7 +821,7 @@ void cFEPlayerRow::Store() {
 void cFEPlayerRow::ShowName() {
     unsigned short name[128];
     if (mPlayerID && lbl_8061930C->HasAuxiliaryKey(mPlayerID)) {
-        fn_800DE440(name, mPlayerID, 1);
+        FormatPlayerName(name, mPlayerID, FENAME_INITIAL);
         GetTextList()->SetText(name);
     } else {
         GetTextList()->SetTextId(1367);

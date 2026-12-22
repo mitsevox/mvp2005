@@ -5,10 +5,8 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feshape.h"
+#include "common/frontend/feutil.h"
 #include "unk/audio.h"
-
-// Fills the panel with the details of a profile.
-extern "C" void fn_800E26B4(int profile, cFEGroup* panel);
 
 // Starts with nothing looked up or chosen.
 cFEUserProfiles::cFEUserProfiles(const char* name, bool visible, bool enabled, int x, int y,
@@ -32,7 +30,7 @@ void cFEUserProfiles::OnEnter() {
     navBar->AddBack(1);
     navBar->Add(0, 16, 0);
     int profile = lbl_8061930C->GetSelectedStoredRow();
-    fn_800E26B4(profile, Get("INFO", true)->AsGroup());
+    ShowProfile(profile, Get("INFO", true)->AsGroup());
     mActions->SetSelection(0, 0);
     mActions->SetHighlighted(true);
     if (profile != -1) {

@@ -8,12 +8,11 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/screens/feunksmartoptions.h"
 
 int CheckControllerAvailable(int slot, int checkMode);
 
-// Makes a shape as wide as a line of text.
-extern "C" void fn_800DD204(cFEText* text, cFEShape* shape);
 // Whether the screen about an unplugged controller looks at every controller.
 extern "C" void fn_801389A4(cFEScreen* screen, bool playersOnly);
 // Whether a controller can shake.
@@ -70,7 +69,7 @@ void cFESmartOptions::SetTitle(int textId) {
     const unsigned short* text = lbl_8061977C->GetText(textId);
     title->SetText(text);
     Get("TITLETEXTDROP", true)->AsText()->SetText(text);
-    fn_800DD204(title, Get("SH1", true)->AsShape());
+    PlaceTitle(title, Get("SH1", true)->AsShape());
 }
 
 // A row by its place in the menu.

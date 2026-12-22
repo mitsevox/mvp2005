@@ -7,30 +7,19 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-// The league a team of the menus plays in, and the team at a place of the table.
-extern "C" int fn_800E1990(int team);
-extern "C" int fn_800E1ADC(int place);
-// The names of a team in the language file, the name of its stadium, and that of a stadium.
-extern "C" int fn_800E18F8(int team);
-extern "C" int fn_800E1930(int team);
-extern "C" int fn_800E1968(int team);
-extern "C" int fn_800E197C(int team);
-extern "C" int fn_800E18B0(int team);
-extern "C" int fn_800E1B68(int stadium);
 // The team at home in a stadium, and whether the stadium has none.
 extern "C" int fn_80076104(int stadium, int unk1, int unk2);
 extern "C" int fn_80075EF4(int stadium);
 // The prize that unlocks a stadium, or -1, and whether it is given to everyone.
 extern "C" int fn_8013BBF0(int stadium);
 extern "C" int fn_80141710(int prize);
-// Writes an amount of money and returns the text.
-extern "C" unsigned short* fn_800DF254(unsigned short* text, float amount, int unk1, int unk2);
 
 // A list starts without entries and is not a range of numbers.
 cFETextList::cFETextList(const char* name, int depth, bool visible, bool enabled, int x, int y,
@@ -55,7 +44,7 @@ void cFETextList::Refresh()
     unsigned short money[100];
     if (mIsNumber) {
         if (strcmp(mFormat, "$") == 0) {
-            fn_800DF254(money, mNumber, 0, 3);
+            FormatMoney(money, mNumber, 0, 3);
             cFEText::SetText(money);
         } else {
             sprintf(text, mFormat, mNumber);
@@ -211,11 +200,11 @@ int cFETextList::GetTeamTextKind()
         while (true) {
             if (team >= 124)
                 break;
-            int text0 = fn_800E18F8(team);
-            int text1 = fn_800E1930(team);
-            int text2 = fn_800E1968(team);
-            int text3 = fn_800E18B0(team);
-            int text4 = fn_800E197C(team);
+            int text0 = GetTeamName0Id(team);
+            int text1 = GetTeamName1Id(team);
+            int text2 = GetTeamName2Id(team);
+            int text3 = GetTeamStadiumNameId(team);
+            int text4 = GetTeamCityId(team);
             if (textId == text0) {
                 mTeamTextKind = FETEAMTEXT_0;
                 break;
@@ -243,16 +232,16 @@ int cFETextList::GetTeamText(int kind, int team)
 {
     switch (kind) {
     case FETEAMTEXT_0:
-        return fn_800E18F8(team);
+        return GetTeamName0Id(team);
     case FETEAMTEXT_1:
-        return fn_800E1930(team);
+        return GetTeamName1Id(team);
     case FETEAMTEXT_STADIUM:
-        return fn_800E18B0(team);
+        return GetTeamStadiumNameId(team);
     case FETEAMTEXT_4:
-        return fn_800E197C(team);
+        return GetTeamCityId(team);
     case FETEAMTEXT_2:
     default:
-        return fn_800E1968(team);
+        return GetTeamName2Id(team);
     }
 }
 
@@ -293,7 +282,7 @@ void cFETextList::AddTeams(bool byTable)
             team = i;
             break;
         case true:
-            team = fn_800E1ADC(i);
+            team = GetTeamInList(i);
             break;
         }
         if (!HasExtraTeams()) {
@@ -320,7 +309,7 @@ void cFETextList::AddTeams(bool byTable)
                     continue;
             }
         }
-        if (fn_800E1990(team) == GetLeague()) {
+        if (GetTeamLeague(team) == GetLeague()) {
             int textId = GetTeamText(kind, team);
             unsigned int key = cFESettings::GetTeamKey(team);
             Add(textId, key);
@@ -400,9 +389,9 @@ void cFETextList::AddStadiums(bool byTeam, bool withExtras, bool hideLocked)
         }
         int textId;
         if (!byTeam || fn_80075EF4(stadium))
-            textId = fn_800E1B68(stadium);
+            textId = GetStadiumNameId(stadium);
         else
-            textId = fn_800E1930(fn_80076104(stadium, 0, 0));
+            textId = GetTeamName1Id(fn_80076104(stadium, 0, 0));
         Add(textId, stadium);
     }
 }

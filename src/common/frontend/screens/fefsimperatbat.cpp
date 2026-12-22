@@ -1,13 +1,13 @@
 #include "common/frontend/screens/fefsimperatbat.h"
 
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/ondemandmanager.h"
 #include "unk/audio.h"
 
 // Puts away the pictures and the noise of the crowd.
 void cFEFsimperatbat::OnExit() {
     cFESettings::Get()->mData.mUnk648 = 0;
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
     FrontendAudio::Get()->StopCrowd();
 }
 
