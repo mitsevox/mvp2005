@@ -6,18 +6,13 @@
 #include "common/database/ingamedata/ingamestate.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 
 #include <stdio.h>
 #include <string.h>
 
 // How a list of teams looks for its pictures: 0 at once, 1 whenever it draws, 2 as it did before.
 extern int lbl_8061AC54;
-
-// The league a team of the menus plays in, its number in the names of its pictures, and the team at a
-// place of the table.
-extern "C" int fn_800E1990(int team);
-extern "C" int fn_800E1AC8(int team);
-extern "C" int fn_800E1ADC(int place);
 
 // A list starts without pictures.
 cFEShapeList::cFEShapeList(const char* name, int depth, bool visible, bool enabled, int x, int y,
@@ -139,7 +134,7 @@ void cFEShapeList::AddTeam(int team)
     char texture[16];
     char letter = GetTextureAt(0)[0];
     unsigned int key = cFESettings::GetTeamKey(team);
-    sprintf(texture, "%c%03d", letter, fn_800E1AC8(team));
+    sprintf(texture, "%c%03d", letter, GetTeamPicture(team));
     Add(texture, key, true);
 }
 
@@ -148,7 +143,7 @@ void cFEShapeList::AddTeamByKey(unsigned int key)
 {
     char texture[16];
     char letter = GetTextureAt(0)[0];
-    sprintf(texture, "%c%03d", letter, fn_800E1AC8(cFESettings::FindTeam(key)));
+    sprintf(texture, "%c%03d", letter, GetTeamPicture(cFESettings::FindTeam(key)));
     Add(texture, key, true);
 }
 
@@ -174,7 +169,7 @@ void cFEShapeList::AddTeams(bool byTable)
             team = i;
             break;
         case true:
-            team = fn_800E1ADC(i);
+            team = GetTeamInList(i);
             break;
         }
         if (!HasExtraTeams()) {
@@ -201,10 +196,10 @@ void cFEShapeList::AddTeams(bool byTable)
                     continue;
             }
         }
-        if (fn_800E1990(team) == GetLeague()) {
+        if (GetTeamLeague(team) == GetLeague()) {
             char texture[16];
             unsigned int key = cFESettings::GetTeamKey(team);
-            sprintf(texture, "%c%03d", letter, fn_800E1AC8(team));
+            sprintf(texture, "%c%03d", letter, GetTeamPicture(team));
             Add(texture, key, mFind);
         }
     }

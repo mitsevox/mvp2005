@@ -2,7 +2,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFECsUpgrade::cFECsUpgrade(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -19,7 +19,7 @@ cFECsUpgrade::cFECsUpgrade(const char* name, bool visible, bool enabled, int x, 
 // Stops loading pictures.
 void cFECsUpgrade::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Moves down in the list of levels and shows the one there.

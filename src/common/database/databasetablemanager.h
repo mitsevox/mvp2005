@@ -797,6 +797,23 @@ int fn_80075094(const cDatabaseTableManager* manager, int field, int playerID, i
 int fn_8007AE84(const cDatabaseTableManager* manager, int field, int row, int value);
 int fn_8007AE38(const cDatabaseTableManager* manager, int field, int row, int value);
 
+// The same three for a player who is given by key: a general rating, the player's face, and a
+// rating that depends on the opponent's hand.
+int fn_8007AD34(const cDatabaseTableManager* manager, int field, unsigned int key, int value);
+int fn_8007A984(const cDatabaseTableManager* manager, unsigned int key);
+int fn_8007ADD0(const cDatabaseTableManager* manager, int field, unsigned int key, int value);
+
+// The score of a game in one of the lists of paired rows, for its first or second club: the runs in
+// one inning, then the runs, hits and errors of the whole game.
+int fn_8007FC40(const cDatabaseTableManager* manager, unsigned int row, int element,
+                unsigned char inning, int array);
+int fn_8007FD2C(const cDatabaseTableManager* manager, unsigned int row, int element, int array);
+int fn_8007FD54(const cDatabaseTableManager* manager, unsigned int row, int element, int array);
+int fn_8007FD7C(const cDatabaseTableManager* manager, unsigned int row, int element, int array);
+
+// Empties one of the four lists that follow the lists of paired rows.
+void fn_800766B8(cDatabaseTableManager* manager, int array);
+
 // Whether a player with this rated position can play a position, then the same for a player with a
 // first and a second one.
 int fn_8007668C(int position, int ratedPosition);

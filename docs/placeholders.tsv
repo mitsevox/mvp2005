@@ -169,6 +169,7 @@ declared	cFEScreen::Unk260	src/common/frontend/fescreen.h
 declared	cFEScreen::Unk268	src/common/frontend/fescreen.h
 declared	cFEScreen::Unk270	src/common/frontend/fescreen.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
+declared	cFEScreenData::SetUnk4C4	src/common/frontend/fesettings.h
 declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnkBit6	src/common/frontend/feshape.h
 declared	cFEShape::Unk0A8	src/common/frontend/feshape.h
@@ -404,6 +405,7 @@ symbol	Unk200__9cFELayouti	0x80145668
 symbol	Unk208__9cFELayouti	0x801456B8
 symbol	Unk080__11cFEItemListb	0x80145720
 symbol	Unk098__11cFEItemList	0x80145730
+symbol	Unk030__16cFECreditsRecord	0x80145C20
 symbol	Unk030__12cFEGridGroup	0x8014628C
 symbol	Unk0A8__7cFERectf	0x80146404
 symbol	Slot8__13cBeastGlobals	0x8014827C

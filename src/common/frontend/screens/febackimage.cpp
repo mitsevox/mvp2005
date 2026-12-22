@@ -1,11 +1,8 @@
 #include "common/frontend/screens/febackimage.h"
 
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 
 #include <string.h>
-
-extern "C" void* fn_800C5E28();
-extern "C" void fn_800C618C(void* movie);
 
 // Starts with nothing looked up or chosen.
 cFEBackImage::cFEBackImage(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -30,8 +27,8 @@ void cFEBackImage::SetPicture(const char* name) {
     mHasNewPicture = true;
 }
 
-// Stops the movie and the loading of pictures.
+// Stops the fading and the loading of pictures.
 void cFEBackImage::OnExit() {
-    fn_800C618C(fn_800C5E28());
-    cFEPictureLoader::Get()->CancelLoads();
+    cFEPictureFader::Get()->Stop();
+    cOnDemandManager::Get()->CancelLoads();
 }

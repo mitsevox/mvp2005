@@ -3,7 +3,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
@@ -149,5 +149,5 @@ void cFEFTeamGoals::SetEnabled(bool enabled) {
 // Stops loading pictures.
 void cFEFTeamGoals::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }

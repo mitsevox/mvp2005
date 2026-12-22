@@ -1,7 +1,7 @@
 #include "common/frontend/screens/fefpromotedemote.h"
 
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fespingroup.h"
 #include "unk/audio.h"
 
@@ -30,13 +30,13 @@ cFEFPromoteDemote::cFEFPromoteDemote(const char* name, bool visible, bool enable
 // Makes room for nine pictures of players.
 void cFEFPromoteDemote::Init() {
     cFEMenuScreen::Init();
-    cFEPictureLoader::Get()->SetSlotCount(9);
+    cOnDemandManager::Get()->SetFileLimit(9);
 }
 
 // Stops loading pictures.
 void cFEFPromoteDemote::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Moves up in the list that is in use and shows the player there.

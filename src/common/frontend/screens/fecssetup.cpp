@@ -3,7 +3,7 @@
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 
 // No part is chosen yet.
 cFECsSetup::cFECsSetup(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -35,7 +35,7 @@ void cFECsSetup::Update() {
 // Stops loading pictures.
 void cFECsSetup::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // The keyboard was closed: hands the new name of the stadium to the screen.

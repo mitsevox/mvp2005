@@ -1,7 +1,7 @@
 #include "common/frontend/screens/fefemailitem.h"
 
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with no email to show.
 cFEFEmailItem::cFEFEmailItem(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -18,5 +18,5 @@ void cFEFEmailItem::Init() {
 // Stops loading pictures.
 void cFEFEmailItem::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }

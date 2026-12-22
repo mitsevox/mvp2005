@@ -6,8 +6,7 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
-
-extern "C" void fn_800E29CC(int profile);
+#include "common/frontend/feutil.h"
 
 // Starts with nothing looked up or chosen.
 cFEUserProfEdit::cFEUserProfEdit(const char* name, bool visible, bool enabled, int x, int y,
@@ -43,7 +42,7 @@ void cFEUserProfEdit::OnPopupClosed(int choice, int popup) {
 
 // Asks the memory card to save the profile.
 void cFEUserProfEdit::SaveProfile() {
-    fn_800E29CC(mProfile);
+    PrepareProfileSave(mProfile);
 }
 
 // The selection in the list of entries is lit only while the screen has the controller.

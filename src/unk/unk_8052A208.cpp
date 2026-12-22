@@ -7,6 +7,7 @@
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/playersort.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 #include "common/spline.h"
 #include "common/database/databaseindex.h"
 #include "common/database/databasepacking.h"
@@ -1297,12 +1298,10 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
 }
 
 extern "C" {
-void fn_800DD44C(PackedCalendarDate* date, unsigned short* text, int style);
 unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
 void fn_80119F48(char* text, float value);
 void fn_80119FF0(char* text, float value);
 int fn_800E6058(int injury);
-void fn_800DFF0C(unsigned short* text, const unsigned short* suffix);
 int fn_8057CED4(unsigned int team, unsigned int otherTeam);
 }
 
@@ -1344,7 +1343,7 @@ void DatabaseEmailKind::GetSenderText(const DatabaseCompactRow& email, unsigned 
 void DatabaseEmailKind::GetDateText(const DatabaseCompactRow& email, unsigned short* text) const
 {
     PackedCalendarDate date = fn_80329FA0(email.mTiming.mDay);
-    fn_800DD44C(&date, text, 2);
+    FormatDate(&date, text, FEDATE_MONTH_AND_DAY);
 }
 
 // Writes the subject line.
@@ -1981,7 +1980,7 @@ void DatabaseEmailReader::FormatText(const unsigned short* source, unsigned shor
                 if (found) {
                     *output = 0;
                     kEmailTags[tag].mWrite(text, &value);
-                    fn_800DFF0C(output, text);
+                    AppendText(output, text);
                     output += USTR_strlen(text);
                     continue;
                 }
@@ -2026,8 +2025,6 @@ int fn_800A3C98(cSeason* season, int game, unsigned int team);
 DatabaseStandings* fn_800A3AB0(cSeason* season);
 float fn_800A39C4(cSeason* season, unsigned int team);
 int fn_800A4EA4(cSeason* season);
-unsigned short* fn_800DE538(unsigned short* text, int staffField, unsigned int staff, int style);
-unsigned int fn_800E4584(unsigned int row, int role, int level);
 void fn_80535360(cPickList<int>* players, unsigned int organization);
 void fn_80535650(cPickList<int>* players, unsigned int team);
 void fn_80535A1C(cPickList<int>* players, unsigned int organization);
@@ -2075,7 +2072,7 @@ static inline void AddStaffName(DatabaseLocaleResources* resources, unsigned int
 {
     DatabaseTextBuffer<128> line;
     DatabaseTextBuffer<64> name;
-    fn_800DE538(name.GetText(), role, staff, 1);
+    FormatPersonName(name.GetText(), role, staff, FENAME_INITIAL);
     USTR_sprintf(line.GetText(), resources->GetText(0x5C65), name.GetText(), text);
     USTR_strcpy(text, line.GetText());
 }
@@ -2938,17 +2935,17 @@ void DatabaseEmailMinorsReport::SendPitchers(unsigned int organization)
     unsigned int player = playersAAA.Get();
     int role = GetPitcherRole(player);
     DatabasePackedCodesRow emailAAA(GetKind(), player, (short)(averageAAA * 1000.0f), (short)totalAAA,
-                                 fn_800E4584(organization, 0, 1), (signed char)role, 1, 0, 0, 0);
+                                 GetStaffMember(organization, 0, 1), (signed char)role, 1, 0, 0, 0);
     Send(&emailAAA, 0, 0, 0);
     player = playersAA.Get();
     role = GetPitcherRole(player);
     DatabasePackedCodesRow emailAA(GetKind(), player, (short)(averageAA * 1000.0f), (short)totalAA,
-                                 fn_800E4584(organization, 0, 2), (signed char)role, 2, 0, 0, 0);
+                                 GetStaffMember(organization, 0, 2), (signed char)role, 2, 0, 0, 0);
     Send(&emailAA, 0, 0, 0);
     player = playersA.Get();
     role = GetPitcherRole(player);
     DatabasePackedCodesRow emailA(GetKind(), player, (short)(averageA * 1000.0f), (short)totalA,
-                                 fn_800E4584(organization, 0, 3), (signed char)role, 3, 0, 0, 0);
+                                 GetStaffMember(organization, 0, 3), (signed char)role, 3, 0, 0, 0);
     Send(&emailA, 0, 0, 0);
 }
 
@@ -2983,13 +2980,13 @@ void DatabaseEmailMinorsReport::SendHitters(unsigned int organization)
     int totalA = fn_800739E0(manager, 0, playersA.Get(), 4, 2);
     float averageA = fn_80073C10(manager, 2, playersA.Get(), 4, 2);
     DatabasePackedCodesRow emailAAA(GetKind(), playersAAA.Get(), (short)(averageAAA * 1000.0f), (short)totalAAA,
-                                 fn_800E4584(organization, 0, 1), 0, 1, 0, 0, 0);
+                                 GetStaffMember(organization, 0, 1), 0, 1, 0, 0, 0);
     Send(&emailAAA, 0, 0, 0);
     DatabasePackedCodesRow emailAA(GetKind(), playersAA.Get(), (short)(averageAA * 1000.0f), (short)totalAA,
-                                 fn_800E4584(organization, 0, 2), 0, 2, 0, 0, 0);
+                                 GetStaffMember(organization, 0, 2), 0, 2, 0, 0, 0);
     Send(&emailAA, 0, 0, 0);
     DatabasePackedCodesRow emailA(GetKind(), playersA.Get(), (short)(averageA * 1000.0f), (short)totalA,
-                                 fn_800E4584(organization, 0, 3), 0, 3, 0, 0, 0);
+                                 GetStaffMember(organization, 0, 3), 0, 3, 0, 0, 0);
     Send(&emailA, 0, 0, 0);
 }
 
@@ -3043,8 +3040,8 @@ void DatabaseEmailRosterAdvice::SendDemotion(unsigned int organization)
     if (cFESettings::Get()->IsDynasty()) {
         rating = PickWeighted(0, 1, 2, 0.6f, 0.3f, 0.1f);
     } else {
-        unsigned int firstStaff = fn_800E4584(organization, 0, 0);
-        unsigned int secondStaff = fn_800E4584(organization, 0, 1);
+        unsigned int firstStaff = GetStaffMember(organization, 0, 0);
+        unsigned int secondStaff = GetStaffMember(organization, 0, 1);
         int skill = (int)((lbl_8061930C->ReadTable0IntByKey(0x12, firstStaff)
                            + lbl_8061930C->ReadTable0IntByKey(0x15, firstStaff)
                            + lbl_8061930C->ReadTable0IntByKey(0x12, secondStaff)
@@ -3090,7 +3087,8 @@ void DatabaseEmailRosterAdvice::SendDemotion(unsigned int organization)
         if (player) {
             int level = fn_80078A38(manager, fn_80077BC4(manager, player));
             int newLevel = level + 1;
-            DatabasePackedCodesRow email(kEmailRosterAdvice, player, 0, fn_800E4584(organization, 0, level),
+            DatabasePackedCodesRow email(kEmailRosterAdvice, player, 0,
+                                         GetStaffMember(organization, 0, level),
                                          (signed char)level, (signed char)newLevel, 0, 0, 0);
             Send(&email, 0, 0, 0);
         }
@@ -3137,7 +3135,8 @@ void DatabaseEmailRosterAdvice::SendPromotion(unsigned int organization)
         if (player) {
             int level = fn_80078A38(manager, fn_80077BC4(manager, player));
             int newLevel = level - 1;
-            DatabasePackedCodesRow email(kEmailRosterAdvice, player, 0, fn_800E4584(organization, 0, level),
+            DatabasePackedCodesRow email(kEmailRosterAdvice, player, 0,
+                                         GetStaffMember(organization, 0, level),
                                          (signed char)level, (signed char)newLevel, 0, 0, 0);
             Send(&email, 0, 0, 0);
         }
@@ -3252,7 +3251,7 @@ void DatabaseEmailPlayerReport::SendUnasked(unsigned int organization, int sende
                     && !WasPlayerEmailed(player, kEmailPlayerReport)) {
                     unsigned int staff = 0;
                     if (sender == 0)
-                        staff = fn_800E4584(organization, 0, level);
+                        staff = GetStaffMember(organization, 0, level);
                     DatabasePackedCodesRow email(kEmailPlayerReport, player, team, staff, (signed char)level,
                                                  (signed char)reason, (signed char)sender, 0, 0);
                     Send(&email, 0, 0, 0);
@@ -3338,7 +3337,7 @@ int DatabaseEmailPlayerReport::SendReply(int slot, int day)
         }
     }
     int level = fn_80078A38(manager, team);
-    DatabasePackedCodesRow email(kEmailPlayerReport, player, team, fn_800E4584(row, 0, level),
+    DatabasePackedCodesRow email(kEmailPlayerReport, player, team, GetStaffMember(row, 0, level),
                                  (signed char)reason, (signed char)level, (signed char)slot, answer, 0);
     Send(&email, 0, 1, slot);
     ClearReplies();
@@ -3644,15 +3643,16 @@ void DatabaseEmailLineupAdvice::SendPlayer(unsigned int organization, int isPitc
         float innings = fn_80074754(manager, 1, player, set) + fn_80074754(manager, 2, player, set) * 0.1f;
         short inningCode = (short)(innings * 10.0f);
         DatabasePackedCodesRow email(kEmailLineupAdvice, player, earnedRunCode, inningCode,
-                                     fn_800E4584(organization, role == 1 ? 2 : 0, level), (signed char)role,
-                                     (signed char)level, 0, 0, 0);
+                                     GetStaffMember(organization, role == 1 ? 2 : 0, level),
+                                     (signed char)role, (signed char)level, 0, 0, 0);
         Send(&email, 0, 0, 0);
     } else {
         float average = fn_80073C10(manager, 2, player, set, 2);
         short averageCode = (short)(average * 1000.0f);
         short atBats = fn_800739E0(manager, 0xB, player, set, 2);
         DatabasePackedCodesRow email(kEmailLineupAdvice, player, averageCode, atBats,
-                                     fn_800E4584(organization, 0, level), 0, (signed char)level, 0, 0, 0);
+                                     GetStaffMember(organization, 0, level), 0,
+                                     (signed char)level, 0, 0, 0);
         Send(&email, 0, 0, 0);
     }
 }
@@ -4674,7 +4674,7 @@ void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
             fn_80552BE0(player, manager->ReadAuxiliaryIntByKey(0x1B, player), &reason);
             int level = fn_80078A38(manager, team);
             DatabasePackedCodesRow email(kEmailMoraleReport, player, 0,
-                                         fn_800E4584(manager->GetLabelRowWord(0), 0, level),
+                                         GetStaffMember(manager->GetLabelRowWord(0), 0, level),
                                          (signed char)reason, (signed char)level, 0, 0, 0);
             Send(&email, 0, 0, 0);
         }
@@ -4714,8 +4714,8 @@ void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
             } while (!isFound && players.GetCount() != 0);
             if (isFound) {
                 DatabasePackedCodesRow email(kEmailMoraleReport, player, other,
-                                             fn_800E4584(manager->GetLabelRowWord(0), 0, level), 0,
-                                             (signed char)level, 0, 0, 0);
+                                             GetStaffMember(manager->GetLabelRowWord(0), 0, level),
+                                             0, (signed char)level, 0, 0, 0);
                 Send(&email, 0, 0, 0);
             }
         }
@@ -8024,8 +8024,6 @@ int GetFanInterest(unsigned int team)
     return interest;
 }
 
-
-
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
 {
@@ -11070,7 +11068,6 @@ extern "C" void AppendDatabasePayloadEntry(DatabasePayloadStore* store, int, uns
 {
     AppendDatabasePayloadRowEntry(store->GetRowArray(), firstWord, secondWord, thirdWord, fifthWord, fourthWord);
 }
-
 
 extern "C" void fn_8052E504(DatabasePayloadRow* row);
 

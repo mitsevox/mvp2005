@@ -2,7 +2,7 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFEFDisabledList::cFEFDisabledList(const char* name, bool visible, bool enabled, int x, int y,
@@ -31,12 +31,12 @@ cFEFDisabledList::cFEFDisabledList(const char* name, bool visible, bool enabled,
 // Makes room for nine pictures of players.
 void cFEFDisabledList::Init() {
     cFEMenuScreen::Init();
-    cFEPictureLoader::Get()->SetSlotCount(9);
+    cOnDemandManager::Get()->SetFileLimit(9);
 }
 
 // Stops loading pictures.
 void cFEFDisabledList::OnExit() {
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Goes on to the next screen.

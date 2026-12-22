@@ -2,7 +2,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "unk/audio.h"
@@ -12,7 +12,7 @@ extern "C" void fn_8007C328(cDatabaseTableManager* manager, int staff, unsigned 
 // Stops loading pictures.
 void cFEFHireStaff::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Runs the command that was picked on the navigation bar, when the staff is that of the user's own

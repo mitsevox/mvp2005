@@ -2,7 +2,7 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "unk/unk_8043FDB8.h"
 
 // Set in the build for the magazine disc.
@@ -17,13 +17,13 @@ void cFEMainMenu::Init() {
     cFEMenuScreen::Init();
     fn_8007FDD4(lbl_8061930C, 0);
     if (gOdmTest)
-        cFEPictureLoader::Get()->SetSlotCount(9);
+        cOnDemandManager::Get()->SetFileLimit(9);
 }
 
 // Stops loading the faces.
 void cFEMainMenu::OnExit() {
     if (gOdmTest)
-        cFEPictureLoader::Get()->CancelLoads();
+        cOnDemandManager::Get()->CancelLoads();
 }
 
 // Draws a random number and does nothing with it.

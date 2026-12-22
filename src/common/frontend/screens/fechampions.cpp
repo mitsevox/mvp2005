@@ -1,7 +1,7 @@
 #include "common/frontend/screens/fechampions.h"
 
 #include "common/database/databasetablemanager.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fespingroup.h"
 
 // Starts with nothing looked up or chosen.
@@ -22,7 +22,7 @@ void cFEChampions::Unk230(int value, int value2) {
 // Stops loading pictures.
 void cFEChampions::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Turns the series back.

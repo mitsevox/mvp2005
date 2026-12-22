@@ -53,6 +53,13 @@ public:
     void SetUnk064(int value, int key);
 
     void SetUnk074(int value);
+    void SetUnk4C4(int a, int b, int c, const unsigned short* text)
+    {
+        mUnk4C4 = a;
+        mUnk4C8 = b;
+        mUnk4CC = c;
+        mUnk4D0 = (int)text;
+    }
     int GetUnk074();
     void SetUnk07C(int a, int b);
     void GetUnk07C(int* a, int* b);

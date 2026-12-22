@@ -1,7 +1,7 @@
 #include "common/frontend/screens/feftodaysgame.h"
 
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/feshape.h"
 
 // Starts with nothing looked up or chosen.
@@ -38,7 +38,7 @@ void cFEFTodaysGame::Init() {
 // Stops loading pictures.
 void cFEFTodaysGame::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Hides the picture of a player that does not belong to what the screen shows now.

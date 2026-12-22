@@ -535,10 +535,17 @@ public:
 
     // The roster. An index is a place in mPlayers; NO_ROSTER_INDEX stands for nobody.
     unsigned char FindRosterIndex(int playerID, int useFirst);
+    unsigned char GetRosterIndex(int playerID) { return FindRosterIndex(playerID, 1); }
+    int GetPlayerID(unsigned char rosterIndex) { return mPlayers.mEntries[rosterIndex].mPlayerID; }
     int GetPlayerStatus(unsigned int rosterIndex);
+    bool IsAvailable(unsigned char rosterIndex) { return GetPlayerStatus(rosterIndex) == 0; }
     void SetPlayerStatus(unsigned int rosterIndex, int status);
     int IsPitcher(unsigned char rosterIndex);
     int IsPlayerPitcher(int playerID);
+    char* GetPlayerText(int field, unsigned char rosterIndex, char* text)
+    {
+        return mPlayers.mPlayerRatings.ReadText(field, rosterIndex, text);
+    }
     int GetPrimaryPosition(unsigned char rosterIndex)
     {
         return mPlayers.mPlayerRatings.ReadInt(PLAYER_POSITION, rosterIndex);
@@ -636,6 +643,12 @@ public:
     void ChangePitcher(int playerID, int runs, int opponentRuns, int inning, int runnersOnBase);
 
     // The pitching staff.
+    // The roster indexes of the pitchers, by their job.
+    unsigned char GetStarter(unsigned char place) { return mStaff.mStarters[place]; }
+    unsigned char GetLongReliever(unsigned char place) { return mStaff.mLongRelievers[place]; }
+    unsigned char GetMiddleReliever(unsigned char place) { return mStaff.mMiddleRelievers[place]; }
+    unsigned char GetSetupMan(unsigned char place) { return mStaff.mSetupMen[place]; }
+    unsigned char GetCloser(unsigned char place) { return mStaff.mClosers[place]; }
     int IsStarter(int playerID);
     int IsLongReliever(int playerID);
     int IsMiddleReliever(int playerID);
@@ -689,6 +702,9 @@ public:
     int GetCareerPitchingStat(int field, unsigned int row);
     float GetCareerPitchingAverage(int field, unsigned int row);
     int GetHandRating(int field, unsigned int row, int split);
+
+    // The three letters that stand for the club.
+    void GetAbbreviation(char* text) { mTeamInfo.ReadText(2, 0, text); }
 
     void AddBatterUsed(int playerID, int position, int unk4)
     {

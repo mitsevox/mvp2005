@@ -1,6 +1,6 @@
 #include "common/frontend/screens/fetrophyroom.h"
 
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
@@ -21,7 +21,7 @@ cFETrophyRoom::cFETrophyRoom(const char* name, bool visible, bool enabled, int x
 // Makes room for nine pictures and finds the elements that show a trophy and its history.
 void cFETrophyRoom::Init() {
     cFEMenuScreen::Init();
-    cFEPictureLoader::Get()->SetSlotCount(9);
+    cOnDemandManager::Get()->SetFileLimit(9);
     mUser = Get("USER", true)->AsGroup();
     mTrophySpin = Get("SPIN", true)->AsSpinGroup();
     mTrophyList = mTrophySpin->Get("TROPHY", true)->AsTextList();

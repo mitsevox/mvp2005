@@ -1,14 +1,14 @@
 #include "common/frontend/screens/fefdraftplayer.h"
 
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fespingroup.h"
 #include "unk/audio.h"
 
 // Stops loading pictures.
 void cFEFDraftPlayer::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Runs the command that was picked on the navigation bar.

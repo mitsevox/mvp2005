@@ -1,7 +1,7 @@
 #include "common/frontend/screens/fecreditscheck.h"
 
 #include "common/frontend/fegridgroup.h"
-#include "common/frontend/fepictureloader.h"
+#include "common/frontend/ondemandmanager.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 
@@ -83,8 +83,8 @@ bool cFECreditsCheck::OnRightReleased(int pad) {
 void cFECreditsCheck::OnSpin(cFESpinGroup* spin, bool next) {
     if (spin == mCategorySpin) {
         mCategory = spin->Get("CATEGORY", true)->AsTextList()->GetValue();
-        cFEPictureLoader::Get()->CancelLoads();
-        cFEPictureLoader::Get()->SetSlotCount(9);
+        cOnDemandManager::Get()->CancelLoads();
+        cOnDemandManager::Get()->SetFileLimit(9);
         mUnk150 = -1;
         UpdateList();
         UpdatePictures();

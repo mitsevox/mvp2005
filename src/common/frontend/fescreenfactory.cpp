@@ -12,6 +12,7 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festatemachine.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "gc/exception/bigfilesizes.h"
 #include "gc/exception/gameloop.h"
 #include "gamelib/gamelib.h"
@@ -23,9 +24,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// Loads the shapes of an archive, whose textures go into the given memory.
-extern "C" void fn_800E2C80(const char* archive, int memory);
-extern "C" void fn_800E2A58(int memory);
 extern "C" void fn_800AB498(cOverlayManager* screens);
 // Whether a stadium is one that is played with the other set of overlays.
 extern "C" int fn_80076270(int stadium);
@@ -146,7 +144,7 @@ void cFEScreenFactory::Init(int gameState)
         LoadLayouts(gameState);
     }
     if (gameState != FE_GAMESTATE_INGAME && gameState != FE_GAMESTATE_TITLE)
-        fn_800E2A58(0x500);
+        LoadLogos(0x500);
     lbl_8061FEDC->DrawLoadingProgress(4, 1.0f);
     lbl_8061FEDC->Unk80316B8C(4);
     if (sFirstInit && gameState == FE_GAMESTATE_FRONTEND_START)
@@ -163,9 +161,9 @@ void cFEScreenFactory::InitFirst(int gameState)
         lbl_8061E978->LoadFont(22);
         lbl_8061E978->LoadFont(21);
         lbl_8061E978->LoadFont(23);
-        fn_800E2C80("frontend/feonly.big", 0x400);
-        fn_800E2C80("frontend/shared.big", 0x400);
-        fn_800E2C80("frontend/sushared.big", 0x500);
+        LoadShapeArchive("frontend/feonly.big", 0x400);
+        LoadShapeArchive("frontend/shared.big", 0x400);
+        LoadShapeArchive("frontend/sushared.big", 0x500);
         CreateHeap(1125);
         mHeapSize = 1125 * 1024;
         LoadLayouts(FE_GAMESTATE_FRONTEND_START);
@@ -290,34 +288,34 @@ void LoadShapes(int gameState)
     char file[64];
     switch (gameState) {
     case FE_GAMESTATE_TITLE:
-        fn_800E2C80("frontend/suonly.big", 0x400);
-        fn_800E2C80("frontend/splash.big", 0x400);
-        fn_800E2C80("frontend/sushared.big", 0x400);
+        LoadShapeArchive("frontend/suonly.big", 0x400);
+        LoadShapeArchive("frontend/splash.big", 0x400);
+        LoadShapeArchive("frontend/sushared.big", 0x400);
         break;
     case FE_GAMESTATE_FRONTEND:
-        fn_800E2C80("frontend/feonly.big", 0x400);
-        fn_800E2C80("frontend/shared.big", 0x400);
+        LoadShapeArchive("frontend/feonly.big", 0x400);
+        LoadShapeArchive("frontend/shared.big", 0x400);
     case FE_GAMESTATE_FRONTEND_START:
-        fn_800E2C80("frontend/feonlycm.big", 0x400);
+        LoadShapeArchive("frontend/feonlycm.big", 0x400);
         break;
     case FE_GAMESTATE_INGAME: {
         if (fn_80076270(lbl_806192E0->mGames[0]->mConditions->mStadium))
-            fn_800E2C80("frontend/coopov.big", 0x400);
+            LoadShapeArchive("frontend/coopov.big", 0x400);
         else
-            fn_800E2C80("frontend/igonly.big", 0x400);
-        fn_800E2C80("frontend/shared.big", 0x400);
+            LoadShapeArchive("frontend/igonly.big", 0x400);
+        LoadShapeArchive("frontend/shared.big", 0x400);
         int miniGame = lbl_806192E0->mGames[0]->mSettings->mSceneType;
         switch (miniGame) {
         case kSceneTypeHomeRunShowdown:
         case kSceneTypePitcherShowdown:
         case kSceneTypeDuel:
-            fn_800E2C80("frontend/hrsonly.big", 0x400);
+            LoadShapeArchive("frontend/hrsonly.big", 0x400);
             break;
         case kSceneTypeBattingMinigame:
-            fn_800E2C80("frontend/minibat.big", 0x400);
+            LoadShapeArchive("frontend/minibat.big", 0x400);
             break;
         case kSceneTypePitchingMinigame:
-            fn_800E2C80("frontend/minipit.big", 0x400);
+            LoadShapeArchive("frontend/minipit.big", 0x400);
             break;
         }
         sprintf(file, "igshapes/igcrsr.%s", "gsh");
