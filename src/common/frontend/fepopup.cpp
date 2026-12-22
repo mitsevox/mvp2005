@@ -52,7 +52,7 @@ cFEPopup::~cFEPopup() {
 
 // The layouts with pictures say where the box may be. The others leave it the whole screen.
 void cFEPopup::Init() {
-    cFEOverlay::Init();
+    cFEScreen::Init();
     mAreaWidth = cFEManager::Get()->GetScreenWidth();
     mAreaHeight = cFEManager::Get()->GetScreenHeight();
     if (Find("ART", true)) {

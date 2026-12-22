@@ -64,6 +64,9 @@ public:
         mSubGameMode = mode;
     }
 
+    bool GetUnkC0() const { return mUnkC0; }
+    void SetUnkC0(bool value) { mUnkC0 = value; }
+
     // The layout that is up, as one with a help line.
     cFEHelpLayout* GetHelpLayout() { return (cFEHelpLayout*)mLayout; }
 

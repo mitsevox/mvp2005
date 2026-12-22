@@ -106,7 +106,7 @@ public:
     virtual void Unk230(int value, int value2) {}
     virtual void Unk238() {}
     virtual void Unk240() {}
-    virtual bool Unk248(int value) { return false; }
+    virtual bool Unk248(cFEElement* element) { return false; }
     // The pointer picked an element of the screen; row and column are the cell of a grid.
     virtual bool OnPointer(cFEElement* element, int row, int column, int value) { return false; }
     virtual bool Unk258(cFEElement* element, int row, int column, int value) { return false; }

@@ -49,7 +49,7 @@ bool cFEFBankrupt::OnAccept(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEFBankrupt::Unk248(int value) {
+bool cFEFBankrupt::Unk248(cFEElement* element) {
     return false;
 }
 

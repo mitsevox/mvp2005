@@ -68,7 +68,7 @@ public:
     float mUnk9C;                      // 0x09C
     cHighScores mHighScores;           // 0x0A0
     unsigned short mScoreName[9];      // 0x5EC whose name goes on the list of high scores
-    bool mShortGame;                   // 0x600 1 when the game is set to fewer than nine innings
+    bool mShortGame;                   // 0x600 1 when the game has fewer than nine innings, or its score no longer counts
 };
 
 // The game in progress and the pitchers of record. In progress: one member is unknown.
@@ -99,6 +99,7 @@ public:
     cBackend(cGameConditions* conditions);
     virtual ~cBackend();
     virtual void OnEvent(int code, cGameEvent* payload, int value);
+    cGameSettings* GetSettings() const { return mSettings; }
 
     void Reset();
     void Restart();

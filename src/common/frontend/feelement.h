@@ -91,6 +91,7 @@ public:
 
     bool IsVisible() const { return mVisible; }
     bool IsEnabled() const { return mEnabled; }
+    eFEElementType GetElementType() const { return mType; }
 
     // The element as what its type says it is.
     cFEScreen* AsScreen();             // 0x800C8030
