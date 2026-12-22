@@ -129,29 +129,6 @@ RingEntry* EntryRing::FindInLatestRange(int key)
     return current;
 }
 
-// A category's range encodes the first slot and one past the last slot.
-cSpeechTracker* cSpeechDB::FindTracker(int category, int selector)
-{
-    unsigned int range = mTrackerIndex.mpRanges[category];
-    int first = range >> 16;
-    int end = range & 0xFFFF;
-    for (int index = first; index < end; ++index) {
-        if (mTrackerIndex.mpSelectors[index] == selector) {
-            return mpTrackers[index];
-        }
-    }
-    return 0;
-}
-
-// Tracker traversal is available once the tracker array has been allocated.
-bool cSpeechDB::HasTrackerStorage() const
-{
-    if (mpTrackers) {
-        return true;
-    }
-    return false;
-}
-
 extern EntryRing* lbl_80687600;
 extern EntryRing* lbl_80687604;
 
@@ -164,6 +141,10 @@ bool IsKeyAbsentFromHistories(int key)
     }
     return !found;
 }
+
+#include "unk/speechdb.cpp"
+#include "unk/speechcandidates.cpp"
+#include "unk/speechconstraints.cpp"
 
 // Reads the archive header for the bank registration paths.
 void* ArchiveBankLoader::LoadArchiveHeader(const char* path)

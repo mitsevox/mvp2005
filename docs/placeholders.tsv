@@ -71,6 +71,7 @@ declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	SceneSounds::Slot4	src/unk/scenesounds.h
 declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
+declared	Unk80048A10::GetUnkADC	src/unk/audio.h
 declared	Unk802FF6B4::ClientSlot5	src/unk/scenerender.h
 declared	Unk8031A7CC::ClientSlot5	src/unk/scenerender.h
 declared	Unk8031B4EC::ClientSlot5	src/unk/scenerender.h
@@ -697,6 +698,7 @@ symbol	HasUnkNodeKind__13cGoalMovement	0x8028F848
 symbol	SetUnk60__19cUserPickupBallGoali	0x8029B6F0
 symbol	IsUnkCCZero__19cUserPickupBallGoal	0x8029D7C4
 symbol	Slot8__9cHandAnim	0x802A8D24
+symbol	SetUnk10__24cDoublePlayPossibleEventf	0x802A9B84
 symbol	SceneSlot4__10cAnimActor	0x802AB810
 symbol	SceneSlot5__10cAnimActori	0x802AB818
 symbol	ChooserSlot13__7cRandomP7cChoiceP14cChooseContext	0x802AC850
