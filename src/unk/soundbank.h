@@ -128,13 +128,14 @@ public:
     void SetVolume(int percent, int volume);
     int StartEvent(int sound, int parm1, int parm2, int parm3, int parm4);
     void UpdateEvent(int sound, int slot, int parm1, int parm2, int parm3, int parm4);
-    void StopEvent(int sound, int slot);
+    void StopEvent(int sound, int slot, int parm1, int parm2, int parm3, int parm4);
     void RegisterInterfaces();
     void SetMasterVolume(int percent);
     void UnloadGameBanks();
 
     void Enable() { mEnabled = true; }
     bool AreInterfacesRegistered() const { return mInterfacesRegistered; }
+    int GetCommonCrowdLevel() const { return mCommonCrowdLevel; }
     bool IsReady() const
     {
         return mEnabled == true && mState >= AUDIO_STATE_PARTIAL;
@@ -253,6 +254,25 @@ static inline int ToAudioState(int state)
         return AUDIO_STATE_LOADED;
     case AUDIO_STATE_NONE:
         return AUDIO_STATE_NONE;
+    case AUDIO_STATE_FAILED:
+        return AUDIO_STATE_FAILED;
+    default:
+        return AUDIO_STATE_FAILED;
+    }
+}
+
+// The same again, in the order that EnterMode reports.
+static inline int ToReportedState(int state)
+{
+    switch (state) {
+    case AUDIO_STATE_OFF:
+        return AUDIO_STATE_OFF;
+    case AUDIO_STATE_NONE:
+        return AUDIO_STATE_NONE;
+    case AUDIO_STATE_PARTIAL:
+        return AUDIO_STATE_PARTIAL;
+    case AUDIO_STATE_LOADED:
+        return AUDIO_STATE_LOADED;
     case AUDIO_STATE_FAILED:
         return AUDIO_STATE_FAILED;
     default:

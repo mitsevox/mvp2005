@@ -719,8 +719,8 @@ static inline Csis::Result Set_gIntensity(int value)
 {
     if (value < 0) {
         value = 0;
-    } else if (value > 0x7fff) {
-        value = 0x7fff;
+    } else if (value > 1000) {
+        value = 1000;
     }
     return Csis::GlobalVariable::Set(&gIntensityHandle, &value);
 }
@@ -729,8 +729,8 @@ static inline Csis::Result Set_gTension(int value)
 {
     if (value < 0) {
         value = 0;
-    } else if (value > 0x7fff) {
-        value = 0x7fff;
+    } else if (value > 1000) {
+        value = 1000;
     }
     return Csis::GlobalVariable::Set(&gTensionHandle, &value);
 }

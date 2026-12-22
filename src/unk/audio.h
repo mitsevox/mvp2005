@@ -3,6 +3,7 @@
 
 #include "Allocator/iallocator.h"
 #include "common/animation/animactor.h"
+#include "unk/crowd.h"
 #include "unk/soundbank.h"
 
 class cSndMixer;
@@ -83,6 +84,50 @@ private:
     int mState;
 };
 
+// The sets of recordings that are streamed from the disc. EA's names, from gStreamInfo.
+enum
+{
+    STREAM_PBP_SPEECH,
+    STREAM_PA_SPEECH,
+    STREAM_CHANTS,
+    STREAM_BROADCAST_MUSIC,
+    STREAM_RALLY,
+    STREAM_HOMERUN_SFX,
+    STREAM_PLAYER_CHATTER,
+    STREAM_STADIUM_SPEC_SFX,
+    NUM_STREAMS
+};
+
+// They share two channels: the play-by-play has one, and all the others take turns on the second.
+enum
+{
+    STREAM_CHANNEL_SPEECH,
+    STREAM_CHANNEL_MUSIC
+};
+
+// What a channel is doing.
+enum
+{
+    STREAM_STOPPED,
+    STREAM_PLAYING,
+    STREAM_FADING,
+    STREAM_NO_CHANNEL
+};
+
+// The files of one set of recordings, and how they are streamed.
+struct StreamInfo
+{
+    char mName[21];
+    char mPaths[5][35];
+    int mSpeechChannel;
+    int mHoldTime;
+    int mUnkCC;
+    int mUnkD0;
+    int mChannel;
+};
+
+extern const StreamInfo gStreamInfo[NUM_STREAMS];
+
 // In progress. Plays the sounds that are streamed from the disc.
 class StreamPlayer
 {
@@ -94,31 +139,13 @@ public:
     void Update();
     void Stop();
     void Destroy();
+    int GetStream(int channel);
+    void FadeOut(int channel, int milliseconds);
+    int GetState(int channel);
 
     void Enable() { mEnabled = true; }
 
 private:
-    bool mEnabled;
-};
-
-// In progress. The sounds of the crowd in the stands.
-class CrowdSounds
-{
-public:
-    static CrowdSounds* Get();
-    void Start();
-    int EnterMode(int mode);
-    void LeaveMode(int mode);
-    void Update();
-    void Destroy();
-    void StartNoise(int mode);
-    void StopNoise(bool stopGameStart);
-    void SetIntensity(float intensity, bool apply);
-
-    void Enable() { mEnabled = true; }
-
-private:
-    char mPad00[0x5288];
     bool mEnabled;
 };
 
@@ -243,7 +270,6 @@ extern PlayerNames* gPlayerNames;
 
 extern int gAudioMode;
 extern int gAudioStartDelay;
-extern bool gCrowdSoundsReady;
 extern const int gCrowdReactionKinds[4];
 
 #endif

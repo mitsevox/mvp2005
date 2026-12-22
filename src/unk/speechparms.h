@@ -57,7 +57,7 @@ int ThrowSpeedToMask(int speed);
 int FoulAreaToMask(int area, int distance, int unknown);
 int CompareToMask(int a, int b);
 int PositionToBit(int position);
-int Unk80044820();
+int Unk80044820(int side);
 int BoolToMask(int value);
 int Unk80044D00(unsigned int value);
 int Unk80044D14(unsigned int value);
