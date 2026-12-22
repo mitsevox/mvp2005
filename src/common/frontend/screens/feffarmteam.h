@@ -3,6 +3,7 @@
 #ifndef FEFFARMTEAM_H
 #define FEFFARMTEAM_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -62,7 +63,7 @@ private:
     cFESpinGroup* mTeamSpin;
     cFEShapeList* mTeamLogos;
     cFENavBar* mNavBar;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     int mTeam;
     int mUnk154;
     char mPad158[0x170]; // Not read yet.

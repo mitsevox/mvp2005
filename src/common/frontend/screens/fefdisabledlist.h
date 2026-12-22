@@ -3,6 +3,7 @@
 #ifndef FEFDISABLEDLIST_H
 #define FEFDISABLEDLIST_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -58,7 +59,7 @@ private:
     cFEText* mInjuryTime;
     cFEText* mListTime;
     cFEText* mListTimeLeft;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
     char mPad1F4[0x14]; // Not read yet.
 };

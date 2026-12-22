@@ -3,6 +3,7 @@
 #ifndef FEINDCAREERSTATS_H
 #define FEINDCAREERSTATS_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -34,14 +35,15 @@ public:
     void Unk8050A8DC();
     void Leave();
     void Unk8050A970();
-    void Unk8050A9F0();
+    void TogglePlayerInfo();
 
 private:
     cFEGridGroup* mCell;
     char mPad138[0x8]; // Not read yet.
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
-    char mPad148[0xc]; // Not read yet.
+    char mPad148[0x8]; // Not read yet.
+    int mUnk150;
     int mUnk154;
     int mUnk158;
 };

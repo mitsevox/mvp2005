@@ -263,6 +263,10 @@ inline int GetFieldGroup(PlayerPosition position)
 
 // How a club is to be set up for a game.
 struct cTeamSetup {
+    cTeamSetup() {}
+    cTeamSetup(unsigned int team, int lineupType, int restMode, int seasonPart)
+        : mTeamID(team), mLineupType(lineupType), mRestMode(restMode), mSeasonPart(seasonPart) {}
+
     unsigned int mTeamID;  // 0x00 database key of the club
     int mLineupType;       // 0x04 which of the club's saved lineups to use (cInGameLineup::mType)
     int mRestMode;         // 0x08 a RestMode
@@ -648,6 +652,8 @@ public:
 
     // The lineup.
     void SetPitcher(int playerID);
+    // Takes one of the club's saved lineups.
+    void LoadLineup(int type);
     void SwapLineupSpots(unsigned int first, unsigned int second);
     int FindLineupSpot(int rosterIndex);
     unsigned char GetUpcomingBatter(int offset);
@@ -663,6 +669,11 @@ public:
 
     // The pitching staff.
     // The roster indexes of the pitchers, by their job.
+    int GetStarterCount() { return mStaff.mStarters.GetCount(); }
+    int GetLongRelieverCount() { return mStaff.mLongRelievers.GetCount(); }
+    int GetMiddleRelieverCount() { return mStaff.mMiddleRelievers.GetCount(); }
+    int GetCloserCount() { return mStaff.mClosers.GetCount(); }
+    int GetSetupManCount() { return mStaff.mSetupMen.GetCount(); }
     unsigned char GetStarter(unsigned char place) { return mStaff.mStarters[place]; }
     unsigned char GetLongReliever(unsigned char place) { return mStaff.mLongRelievers[place]; }
     unsigned char GetMiddleReliever(unsigned char place) { return mStaff.mMiddleRelievers[place]; }
@@ -753,7 +764,6 @@ private:
     void LoadRoster();
     void LoadPlayers(int ratingsOnly);
     void LoadPitchingStaff();
-    void LoadLineup(int type);
     void RestPlayers(int mode, int seasonPart);
     void RestTiredPlayers(int seasonPart);
     void GetRestChances(int* chances, int seasonPart);

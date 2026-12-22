@@ -8,8 +8,8 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 
-// The text that rates a team's owner.
-extern "C" int fn_8059897C(unsigned int team);
+// The text for how much the fans of a club care, which rates its owner.
+int GetFanInterestText(unsigned int team);
 
 // Finds the parts of the panel that depend on the kind of franchise.
 void cFEFRightBar::Init() {
@@ -129,7 +129,7 @@ void cFEFRightBar::ShowPanel() {
 // Shows the rating of the user as an owner in words.
 void cFEFRightBar::ShowOwnerRating() {
     unsigned int team = lbl_8061930C->GetLabelRowWord(0);
-    int textId = fn_8059897C(lbl_8061930C->ReadPayloadIntByKey(0, team));
+    int textId = GetFanInterestText(lbl_8061930C->ReadPayloadIntByKey(ORG_TEAM_MLB, team));
     Get("OWNERRATINGVAL", true)->AsText()->SetTextId(textId);
 }
 

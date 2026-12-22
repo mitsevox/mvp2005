@@ -1,7 +1,9 @@
 #include "common/frontend/screens/fefsplashb.h"
 
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
 
 #include <string.h>
 
@@ -15,6 +17,27 @@ cFEFSplashB::cFEFSplashB(const char* name, bool visible, bool enabled, int x, in
 // Has nothing of its own to find in the layout.
 void cFEFSplashB::Init() {
     cFEMenuScreen::Init();
+}
+
+// Shows the arrangement of the mode: a dynasty or the owner mode.
+void cFEFSplashB::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->Add(1, 6668);
+    navBar->Add(0, 6669);
+    if (cFESettings::Get()->IsDynasty()) {
+        cFEGroup* group = Get("DYNASTY", true)->AsGroup();
+        group->GetPath("RIGHTBAR/RIGHTBARBOTTOM/TODAYSGAME/GAMETODAY/OPPLOGO")
+            ->AsShapeList()
+            ->SelectTeam(cFESettings::GetTeamKey(18), false);
+        group->SetVisible(true);
+        Get("OWNERMODE", true)->SetVisible(false);
+    } else {
+        Get("DYNASTY", true)->SetVisible(false);
+        Get("OWNERMODE", true)->SetVisible(true);
+    }
+    mUnk134 = FindAnim("DYNASTYKA");
 }
 
 // Has nothing of its own to put away.

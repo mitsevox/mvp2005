@@ -3,6 +3,7 @@
 #ifndef FEFTODAYSGAME_H
 #define FEFTODAYSGAME_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -50,7 +51,7 @@ private:
     int mUnk210;
     char mPad214[0x4]; // Not read yet.
     int mUnk218;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEGridGroup* mLineupGrid;
     cFESpinGroup* mSpin;
     cFEGridGroup* mMatchupGrid;

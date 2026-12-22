@@ -124,6 +124,12 @@ public:
     cOwnerLedger* GetLedger() { return mLedger; }
     cOwnerAttendance* GetAttendance() { return mAttendance; }
     cConcessionStands* GetStands() { return mStands; }
+    cOwnerStaff* GetStaff() { return mStaff; }
+    cSouvenirStores* GetStores() { return mStores; }
+    cOwnerPromotions* GetPromotions() { return mPromotions; }
+    cTicketPrices* GetTicketPrices() { return mTicketPrices; }
+    cConcessionPrices* GetConcessionPrices() { return mConcessionPrices; }
+    cSouvenirPrices* GetSouvenirPrices() { return mSouvenirPrices; }
 
 private:
     cOwnerLedger* mLedger;               // 0x00

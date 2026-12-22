@@ -7,8 +7,8 @@
 cFEFOfferStatus::cFEFOfferStatus(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mPlayerInfoBar = 0;
     mTbPlayerInfo = 0;
+    mPlayerInfoBar = 0;
     mNavBar = 0;
     mCell = 0;
 }

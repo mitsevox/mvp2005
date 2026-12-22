@@ -60,6 +60,24 @@ void cFEGameModes::OnManagerAnswer(int choice, cFEMenuScreen* owner) {
     }
 }
 
+// The next screen is the one the selected row is named after. The build for the disc of a magazine
+// goes back instead.
+void cFEGameModes::GetNextScreen(char* name) {
+    if (gOdmTest) {
+        strncpy(name, "BACK", 16);
+    } else {
+        strncpy(name,
+                Get("MENU", true)
+                    ->AsGridGroup()
+                    ->GetSelectedCell()
+                    ->GetType(FEELEMENT_BUTTON, true)
+                    ->mName,
+                16);
+        if (!strcmp(name, "MVPONLINE"))
+            strncpy(name, "MVPONLINE_R", 16);
+    }
+}
+
 // Moves up in the menu.
 bool cFEGameModes::OnUp(int pad) {
     Get("MENU", true)->AsGridGroup()->OnUp();

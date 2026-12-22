@@ -9,7 +9,7 @@
 void cFEFRetirement::Init() {
     cFEMenuScreen::Init();
     mCell = Get("CELL", true)->AsGridGroup();
-    mPlayerInfoBar = cFEManager::Get()->GetScreen("PLAYERINFOBAR");
+    mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
     mBatPitchStats = cFEManager::Get()->GetScreen("BATPITCHSTATS");
 }
 

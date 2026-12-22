@@ -177,6 +177,7 @@ public:
     // The part of the upgrades that has been built, from 0 to 1.
     float GetRating();
     int IsBuilt() const { return mIsBuilt; }
+    int IsFullyUpgraded() const { return mIsFullyUpgraded; }
 
 private:
     cStadiumNames mName;             // 0x000

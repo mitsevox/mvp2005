@@ -99,13 +99,11 @@ void cFEBullpen::ShowPitcher(int place, cPlayer* player) {
     pitcher->mNumber->SetText(number);
     float warmth = player->GetWarmth();
     if (warmth < 1.0f) {
-        cFloatColor color(9, 162, 0, 255);
-        pitcher->mReadinessBar->AsRect()->SetFillColor(color);
+        pitcher->mReadinessBar->AsRect()->SetFillColor(cFloatColor(9, 162, 0, 255));
         SetMeterBarValue(pitcher->mReadinessBar, pitcher->mReadinessBarWidth, warmth);
         pitcher->mReadinessText->AsText()->SetTextId(17000);
     } else {
-        cFloatColor color(162, 9, 0, 255);
-        pitcher->mReadinessBar->AsRect()->SetFillColor(color);
+        pitcher->mReadinessBar->AsRect()->SetFillColor(cFloatColor(162, 9, 0, 255));
         SetMeterBarValue(pitcher->mReadinessBar, pitcher->mReadinessBarWidth,
                          player->GetEffectiveStamina());
         pitcher->mReadinessText->AsText()->SetTextId(22275);

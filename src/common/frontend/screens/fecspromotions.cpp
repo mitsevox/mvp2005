@@ -1,9 +1,13 @@
 #include "common/frontend/screens/fecspromotions.h"
 
+#include "common/database/databasetablemanager.h"
+#include "common/database/ownerfinances.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
 #include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
@@ -20,10 +24,37 @@ cFECsPromotions::cFECsPromotions(const char* name, bool visible, bool enabled, i
     mTitle = 0;
 }
 
+// Finds the parts of the layout.
+void cFECsPromotions::Init() {
+    cFEMenuScreen::Init();
+    mDate = Get("DATE", true)->AsText();
+    mToggle = Get("TOGGLE", true)->AsSpinGroup();
+    mInfo = Get("INFO", true)->AsGroup();
+    mGrid = Get("GRID", true)->AsGridGroup();
+    mPromotions = lbl_8061930C->GetOwnerFinances()->GetPromotions();
+    mPicture = mInfo->Get("PIC", true)->AsShape();
+    mTitle = mInfo->Get("TITLE", true)->AsText();
+    cOnDemandManager::Get()->SetFileLimit(9);
+}
+
 // Stops loading pictures.
 void cFECsPromotions::OnExit() {
     cFEMenuScreen::OnExit();
     cOnDemandManager::Get()->CancelLoads();
+}
+
+// The answer to the question whether to hold the promotion.
+void cFECsPromotions::OnBookAnswer(int choice, cFEMenuScreen* owner) {
+    cFECsPromotions* screen = (cFECsPromotions*)owner;
+    if (choice == 1)
+        screen->Unk804C1100();
+}
+
+// Shows the picture and the name of the selected promotion.
+void cFECsPromotions::ShowSelectedPromotion() {
+    int promotion = mGrid->GetRow();
+    cOnDemandManager::Get()->LoadPromotion(mPicture, promotion);
+    mTitle->SetTextId(mPromotions->GetItem(promotion)->mName);
 }
 
 // Another promotion was selected: shows it.

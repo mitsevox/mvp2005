@@ -3,6 +3,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "unk/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFEIndCareerStats::cFEIndCareerStats(const char* name, bool visible, bool enabled, int x, int y,
@@ -17,7 +18,7 @@ cFEIndCareerStats::cFEIndCareerStats(const char* name, bool visible, bool enable
 // Looks up the bar with the player's details.
 void cFEIndCareerStats::Init() {
     cFEMenuScreen::Init();
-    mPlayerInfoBar = cFEManager::Get()->GetScreen("PLAYERINFOBAR");
+    mPlayerInfoBar = (cFEPlayerInfoBar*)cFEManager::Get()->GetScreen("PLAYERINFOBAR");
 }
 
 // Has nothing of its own to put away.
@@ -35,7 +36,7 @@ void cFEIndCareerStats::OnNavBar(int command, int pad) {
         Unk8050A970();
         break;
     case 2:
-        Unk8050A9F0();
+        TogglePlayerInfo();
         break;
     }
 }
@@ -117,4 +118,19 @@ void cFEIndCareerStats::Leave() {
     cFEScreenName name;
     name = "BACK";
     cFEManager::Get()->GoToScreen(name.mText, this);
+}
+
+// Opens the player information bar with the player, or closes it.
+void cFEIndCareerStats::TogglePlayerInfo() {
+    if (!mPlayerInfoBar->GetPlayer2()) {
+        mPlayerInfoBar->SetPlayer2(mUnk150);
+        mPlayerInfoBar->SelectSide(1, false);
+        mNavBar->Add(3, 14242, 2);
+        mCell->SetEnabled(false);
+    } else {
+        mPlayerInfoBar->SetPlayer2(0);
+        mNavBar->Add(3, 6703, 2);
+        mCell->SetEnabled(true);
+    }
+    FrontendAudio::Get()->Play(163);
 }

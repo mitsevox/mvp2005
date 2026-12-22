@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFEPlayerInfoBar;
 
 // The players of a league or a team, ranked at one position. In progress.
 class cFEPosRanking : public cFEMenuScreen {
@@ -52,12 +53,13 @@ public:
     int GetOtherList(int list);
     void Unk8045AB6C();
     void Unk8045AC2C();
-    bool Unk80459F14();
-    bool Unk80459F5C();
+    bool HasPlayer1();
+    bool HasPlayer2();
     bool StepActiveGrid();
 
 private:
-    char mPad134[0x8]; // Not read yet.
+    char mPad134[0x4]; // Not read yet.
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEGridGroup* mRankings;
     cFEGridGroup* mRoster;
     cFESpinGroup* mPositionSpin;

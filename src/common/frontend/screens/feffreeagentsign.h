@@ -7,6 +7,7 @@
 
 class cFEGridGroup;
 class cFEText;
+class Unk80548934;
 
 // The franchise menu for the time in which free agents are signed. In progress.
 class cFEFFreeAgentSign : public cFEMenuScreen {
@@ -26,7 +27,7 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
     static void AskToFinish(cFEMenuScreen* screen);
-    static void OnFreeAgentsDone(int choice, int screen);
+    static void OnFreeAgentsDone(int cancelled, int value);
 
     // Looks for what the team still needs before the season can go on.
     void CheckRequirements();
@@ -36,14 +37,16 @@ public:
     static void Unk8046488C(int choice, cFEMenuScreen* owner);
     void AskEndSigning();
     static void Unk80464A0C(int choice, cFEMenuScreen* owner);
-    static void OnSimulationDone(int unused1, int unused2);
+    static void OnSimulationDone(int cancelled, int value);
+    void PlayNextRound();
+    static void WaitForNextStage();
 
 private:
     char mPad134[0x4]; // Not read yet.
     cFEGridGroup* mCell;
     cFEText* mStatus;
-    int mUnk140;
-    int mUnk144;
+    int mRound;
+    Unk80548934* mBids;
 };
 
 #endif

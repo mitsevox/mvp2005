@@ -17,6 +17,8 @@ public:
     virtual bool OnAccept(int pad);
     virtual bool OnBack(int pad);
 
+    static void MoveDone();
+
 private:
     int mUnk134;
 };

@@ -28,6 +28,15 @@ void cFEFTeamBudget::OnExit() {
     cFEMenuScreen::OnExit();
 }
 
+// Another player was selected: shows the player.
+void cFEFTeamBudget::OnGridMove(cFEGridGroup* grid) {
+    if (grid == mCell) {
+        if (mPlayerInfoBar->GetPlayer1())
+            mPlayerInfoBar->SetPlayer1(mUnk164[mCell->GetRow()]);
+        Unk8049DE70();
+    }
+}
+
 // Moves up in the list of players.
 bool cFEFTeamBudget::OnUp(int pad) {
     mCell->OnUp();

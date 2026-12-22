@@ -4,6 +4,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
+#include "unk/audio.h"
 
 // Runs the command that was picked on the navigation bar.
 void cFESearchTbs::OnNavBar(int command, int pad) {
@@ -30,7 +31,7 @@ void cFESearchTbs::OnNavBar(int command, int pad) {
 void cFESearchTbs::OnGridMove(cFEGridGroup* grid) {
     if (grid == mCell) {
         Unk804AB774();
-        Unk804AB860();
+        UpdateNavBar();
     }
 }
 
@@ -111,4 +112,30 @@ void cFESearchTbs::GoBack() {
     cFEScreenName name;
     name = "BACK";
     cFEManager::Get()->GoToScreen(name.mText, this);
+}
+
+// Closes the player information bar and frees the spinner again.
+void cFESearchTbs::HidePlayerInfo() {
+    FrontendAudio::Get()->Play(157);
+    mPlayerInfoBar->SetPlayer2(0);
+    UpdateNavBar();
+    mSpin->SetEnabled(true);
+}
+
+// Offers what can be done with a player of the list, if the search found any.
+void cFESearchTbs::UpdateNavBar() {
+    if (mUnk150) {
+        mNavBar->Add(0, 16, 1);
+        if (!mPlayerInfoBar->GetPlayer2()) {
+            mNavBar->Add(3, 6703, 3);
+            mNavBar->Add(2, 8218, 2);
+        } else {
+            mNavBar->Add(3, 14242, 4);
+            mNavBar->Remove(2);
+        }
+    } else {
+        mNavBar->Remove(0);
+        mNavBar->Remove(3);
+        mNavBar->Remove(2);
+    }
 }

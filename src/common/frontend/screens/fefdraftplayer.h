@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFEPlayerInfoBar;
 class cFEPopup;
 class cFEShapeList;
 class cFEText;
@@ -61,8 +62,8 @@ public:
     // Goes to the screen that the layout calls ADVANCE, with the selected player.
     void GoToPlayer();
     void AskLeave();
-    void Unk80461910();
-    void Unk80461A14();
+    void AskDraft();
+    void AskSign();
     // Goes to the screen that the layout calls ADVANCE, with the contract of the selected player.
     void GoToContract();
     void Unk80461BF8();
@@ -78,10 +79,15 @@ public:
     void Unk80460E70();
     void DraftPlayer(int player);
     void SetLeague(int league);
+    static void Unk8045F760(int choice, cFEMenuScreen* owner);
+    int IsPlayerInfoShown();
+    // The questions of the screen have to be answered.
+    static bool MayNotLeave() { return false; }
 
 private:
     int mUnk134;
-    char mPad138[0x8]; // Not read yet.
+    char mPad138[0x4]; // Not read yet.
+    int mUnk13C;
     int mTeam;
     cFEGridGroup* mUnsignedGrid;
     cFEGridGroup* mTeamGrid;
@@ -94,7 +100,8 @@ private:
     cFEGroup* mRookiePotential;
     cFEGridGroup* mPitcherPotential;
     cFEGridGroup* mBatterPotential;
-    char mPad170[0x8]; // Not read yet.
+    char mPad170[0x4]; // Not read yet.
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEText* mPlayerCount;
     cFEText* mPitcherCount;
     cFEText* mBank;

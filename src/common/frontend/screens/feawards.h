@@ -3,6 +3,7 @@
 #ifndef FEAWARDS_H
 #define FEAWARDS_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -66,7 +67,7 @@ private:
     cFEShapeList* mBigTeamLogo;
     cFEShapeList* mTeamBar;
     cFEGroup* mTeamInfo;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     int mWinners[AWARD_ROW_COUNT]; // By row of the table; 0 until it is looked up.
     int mAwardCount;
     int mAwards[15];

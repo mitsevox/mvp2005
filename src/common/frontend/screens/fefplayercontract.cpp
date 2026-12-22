@@ -5,6 +5,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
+#include "common/frontend/fetext.h"
 
 extern const int gInterestTexts[];
 
@@ -126,6 +127,37 @@ void cFEFPlayerContract::OnReleaseAnswer(int choice, cFEMenuScreen* owner) {
         screen->ReleasePlayer();
 }
 
+// Which of the six cells is selected: the salary, the term, the status, the level, or one of the
+// two buttons.
+int cFEFPlayerContract::GetSelectedButton() {
+    cFEGroup* group = mCell->GetSelectedCell();
+    if (group->Find("SALARY", true))
+        return 0;
+    if (group->Find("TERM", true))
+        return 1;
+    if (group->Find("STATUS", true))
+        return 2;
+    if (group->Find("LEVEL", true))
+        return 3;
+    if (group->Find("RESIGNPLAYERST", true))
+        return 4;
+    // The last button is what is left, whether or not it is found.
+    if (group->Find("RELEASEPLAYERST", true))
+        return 5;
+    return 5;
+}
+
+// Whether one of the two buttons is selected and not a part of the offer.
+bool cFEFPlayerContract::IsOnButton(cFEElement* element) {
+    switch (GetSelectedButton()) {
+    case 4:
+    case 5:
+        return true;
+    default:
+        return false;
+    }
+}
+
 // The accept button is offered only on a row with a button.
 void cFEFPlayerContract::OnGridMove(cFEGridGroup* grid) {
     if (grid == mCell) {
@@ -143,4 +175,12 @@ bool cFEFPlayerContract::OnPointer(cFEElement* element, int row, int column, int
         return true;
     }
     return false;
+}
+
+// Another level was chosen: the lowest salary goes with it.
+void cFEFPlayerContract::OnSpin(cFESpinGroup* spin, bool next) {
+    float salary = mSalaryList->GetNumber();
+    float lowest = mLevelList->GetIndex() != 3 ? lbl_8061930C->mSalaryBase : 300000.0f;
+    mSalaryList->SetRange("$", lowest, mSalaryList->GetLastNumber(), mSalaryList->GetStep());
+    mSalaryList->SetNumber(salary < lowest ? lowest : salary);
 }

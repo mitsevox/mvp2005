@@ -3,6 +3,7 @@
 #ifndef FEFRETIREMENT_H
 #define FEFRETIREMENT_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -30,7 +31,7 @@ public:
 
 private:
     cFEGridGroup* mCell;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEScreen* mBatPitchStats;
     char mPad140[0x32e8]; // Not read yet.
 };

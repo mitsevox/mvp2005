@@ -3,6 +3,7 @@
 #ifndef FEFPROMOTEDEMOTE_H
 #define FEFPROMOTEDEMOTE_H
 
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
@@ -55,14 +56,19 @@ public:
     void Unk80487D44(int value, int value2);
     void Unk804881F4();
     static void OnMoveAnswer(int choice, cFEMenuScreen* owner);
-    void Unk8048856C();
-    void Unk804886DC();
+    void AskMoveRight();
+    void AskMoveLeft();
     void Unk80488A14();
     void Unk80488B74();
+    void Unk80486650();
+    bool IsActivePlayerShown();
+    int IsPlayerInfoShown();
+    static void Unk8048884C(int choice, cFEMenuScreen* owner);
+    static void Unk80488930(int choice, cFEMenuScreen* owner);
 
 private:
     cFENavBar* mNavBar;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEGridGroup* mLeftGrid;
     cFEGridGroup* mRightGrid;
     cFEGroup* mLeftInfo;

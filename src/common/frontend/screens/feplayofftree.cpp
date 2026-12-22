@@ -1,7 +1,19 @@
 #include "common/frontend/screens/feplayofftree.h"
 
-#include "common/frontend/ondemandmanager.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
+#include "common/frontend/screens/feplayoffs.h"
+
+// Shows the trophy of a league and the games of its playoffs.
+void cFEPlayoffTree::ShowLeague(int year, int round, int league) {
+    Get("TROPHY", true)->SetVisible(false);
+    int award = GetPlayoffTrophy(league);
+    cOnDemandManager::Get()->LoadAward(Get("TROPHY", true)->AsShape(), award);
+    mLeagueList->SelectValue(league);
+    Unk8050B220(year, round, league);
+}
 
 // Stops loading pictures.
 void cFEPlayoffTree::OnExit() {

@@ -4,6 +4,7 @@
 #define FEFEMAILITEM_H
 
 #include "common/database/databaserows.h"
+#include "common/frontend/feplayerinfobar.h"
 #include "common/frontend/fescreen.h"
 
 class cFENavBar;
@@ -31,7 +32,7 @@ public:
 
 private:
     cFENavBar* mNavBar;
-    cFEScreen* mPlayerInfoBar;
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFEGroup* mWithoutPicture;
     int mUnk140;
     DatabaseCompactRow mEmail;

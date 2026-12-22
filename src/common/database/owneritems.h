@@ -40,6 +40,7 @@ public:
     int CanAfford(int index, int count);
     Item* GetItem(int index);
     void ClearCounts();
+    int GetItemCount() { return mItemCount; }
 
 protected:
     cOwnerLedger* mLedger;
@@ -188,6 +189,7 @@ public:
 
     float GetPrice(int index);
     void SetPrice(int index, float price);
+    int GetCount() { return mCount; }
 
 protected:
     cOwnerLedger* mLedger;

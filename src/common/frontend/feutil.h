@@ -88,6 +88,8 @@ int GetPitchType(int pitch, unsigned int player);
 float GetPitchRating(int pitch, unsigned int player);
 int GetPitchByRank(int rank, unsigned int player);
 
+// Shows in the group's meter how the fans of the user's club feel.
+void ShowFanHappiness(cFEGroup* group); // 0x800E5380
 char* DropLeadingZero(char* text);
 unsigned short* FormatMoney(unsigned short* text, float amount, int showCents, int digits);
 unsigned short* FormatMoney(unsigned short* text, int amount, int showCents, int digits);
@@ -122,7 +124,7 @@ int GetTeamName2IdByKey(unsigned int key);
 int GetTeamName2Id(int team);
 int GetTeamCityId(int team);
 int GetTeamLeague(int team);
-int IsMajorLeagueTeam(int team);
+bool IsMajorLeagueTeam(int team);
 void FormatTeamAndLeague(unsigned int key, unsigned short* text);
 int GetTeamPicture(int team);
 int GetTeamInList(int place);

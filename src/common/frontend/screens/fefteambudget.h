@@ -7,6 +7,7 @@
 
 class cFEGridGroup;
 class cFENavBar;
+class cFEPlayerInfoBar;
 class cFEText;
 class cFETextList;
 
@@ -40,6 +41,7 @@ public:
 
     void UpdateNavBar();
     void ClearPlayers();
+    void Unk8049DE70();
 
 private:
     char mPad134[0x4]; // Not read yet.
@@ -47,7 +49,7 @@ private:
     cFEText* mBudget;
     cFEText* mPayroll;
     cFEText* mBank;
-    char mPad148[0x4]; // Not read yet.
+    cFEPlayerInfoBar* mPlayerInfoBar;
     cFENavBar* mNavBar;
     char mPad150[0x4]; // Not read yet.
     cFESpinGroup* mLeagueSpin;
