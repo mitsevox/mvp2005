@@ -6,8 +6,11 @@
 #define GAMEEVENT_H
 
 #include "common/animation/animationevent.h"
+#include "unk/unk_803249D4.h"
 
 class cPlayer;
+
+extern const TimelineEvent lbl_805EBA10; // an event that never happened
 
 enum eGameEvent {
     BASEBALLEVENT_START_OF_GAME = 0x2A,
@@ -36,6 +39,11 @@ enum eGameEvent {
     BALLEVENT_FOUL = 0x45,
     BALLEVENT_FAIR = 0x47,
     BALLEVENT_BALL = 0x48,
+    BALLEVENT_PITCH_WILD = 0x4B,
+    BALLEVENT_PITCH_PASSEDBALL = 0x4C,
+    BALLEVENT_PITCH_PITCHOUT = 0x4D,
+    BALLEVENT_PITCH_INDIRT = 0x4E,
+    BALLEVENT_PITCH_INDIRT_WILD = 0x4F,
     STATEVENT_PITCH_WILD = 0x53,
     STATEVENT_PITCH_PASSEDBALL = 0x54,
     STATEVENT_PITCH_DROPPED3RDSTRIKE = 0x55,
@@ -47,6 +55,7 @@ enum eGameEvent {
     PLAYEREVENT_ATTEMPTS_STOLENBASE = 0x5E,
     PLAYEREVENT_STOLENBASE = 0x5F,
     PLAYEREVENT_RUNNER_SCORES = 0x61,
+    PLAYEREVENT_RUNNER_REACHED_BASE = 0x62,
     PLAYEREVENT_BATTER_MISEXECUTE_SWING = 0x64,
     PLAYEREVENT_BATTER_SWING_MISS = 0x65,
     PLAYEREVENT_BATTER_BUNT_ABORT = 0x66,
@@ -71,6 +80,13 @@ enum eGameEvent {
     PLAYEREVENT_PITCHING_MILESTONE = 0x91,
     TEAMEVENT_PLAYER_SUBSTITUTION = 0x93,
     TEAMEVENT_PLAYER_DOUBLESWITCH = 0x94,
+    TEAMEVENT_FIELDER_SWITCH = 0x95,
+    TEAMEVENT_BULLPENPLAYERCHANGE = 0x97,
+    TEAMEVENT_MOUND_VISIT = 0x98,
+    TEAMEVENT_MANAGER_APPROACHES_UMP = 0x99,
+    TEAMEVENT_MANAGER_KICKS_IT_UP_A_NOTCH = 0x9A,
+    TEAMEVENT_MANAGER_ARGUES_CALL_WITH_UMP = 0x9B,
+    FE_EVENT_RETURNING_TO_INGAME = 0x9F,
 
     SCRIPTEVENT_SCRIPTSTART = 0xA4,
     SCRIPTEVENT_SCRIPTERCLEANUP = 0xA6,
@@ -98,10 +114,12 @@ public:
     cLibNode* mSource; // 0x8 the node that raised it
 };
 
-// The side at bat has made its three outs.
+// The half-inning is over.
 class cEndOfHalfInningEvent : public cGameEvent {
 public:
-    cEndOfHalfInningEvent() : cGameEvent(BASEBALLEVENT_END_OF_HALF_INNING) {}
+    cEndOfHalfInningEvent(cLibNode* source)
+        : cGameEvent(BASEBALLEVENT_END_OF_HALF_INNING), mSource(source) {}
+    virtual ~cEndOfHalfInningEvent() {}
 
     cLibNode* mSource; // 0x8 the node that raised it
 };
@@ -133,17 +151,28 @@ public:
     float mTime;                    // 0x1C
 };
 
-// The batter has been given first base.
+// The batter is given first base.
 class cWalkEvent : public cGameEvent {
 public:
-    cWalkEvent() : cGameEvent(UMPIREEVENT_WALK) {}
+    cWalkEvent() : cGameEvent(UMPIREEVENT_WALK), mIntentional(0), mBlownCall(0) {}
+    virtual ~cWalkEvent() {}
 
-    int mBatterID;     // 0x08
-    int mPitcherID;    // 0x0C
-    int mIntentional;  // 0x10
-    int mHitByPitch;   // 0x14
-    COORD2 mLocation;  // 0x18 where the pitch crossed the plate
-    cPlayer* mPlayer;  // 0x20
+    void Set(int batter, int pitcher, int intentional, int hitByPitch, const COORD2& target,
+             int blownCall) {
+        mTarget = target;
+        mBatter = batter;
+        mPitcher = pitcher;
+        mIntentional = intentional;
+        mHitByPitch = hitByPitch;
+        mBlownCall = blownCall;
+    }
+
+    int mBatter;      // 0x08 roster identifiers
+    int mPitcher;     // 0x0C
+    int mIntentional; // 0x10
+    int mHitByPitch;  // 0x14
+    COORD2 mTarget;   // 0x18 where the pitcher aimed
+    int mBlownCall;   // 0x20 the umpire got the last pitch wrong
 };
 
 // The pitch has left the pitcher's hand. In progress: what the last members are is unknown.
@@ -220,6 +249,120 @@ public:
 
     int mRunnerIndex;  // 0x8
     int mPitcherIndex; // 0xC
+};
+
+// A manager walks out to the umpire. Side 2 is neither team.
+class cManagerApproachesUmpEvent : public cGameEvent {
+public:
+    cManagerApproachesUmpEvent()
+        : cGameEvent(TEAMEVENT_MANAGER_APPROACHES_UMP), mSide(2), mCall(lbl_805EBA10), mByCPU(0) {}
+
+    void Set(int side, TimelineEvent call, int byCPU) {
+        mSide = side;
+        mCall = call;
+        mByCPU = byCPU;
+    }
+
+    int mSide;           // 0x08
+    TimelineEvent mCall; // 0x0C the call to argue
+    int mByCPU;          // 0x24
+};
+
+// The manager has had their say.
+class cManagerArguesCallEvent : public cGameEvent {
+public:
+    cManagerArguesCallEvent() : cGameEvent(TEAMEVENT_MANAGER_ARGUES_CALL_WITH_UMP), mSide(2) {}
+
+    void Set(float heat, int side) {
+        mHeat = heat;
+        mSide = side;
+    }
+
+    float mHeat; // 0x08 how far it went, 0 to 1
+    int mSide;   // 0x0C
+};
+
+// What the pitching coach's talk did for the pitcher.
+enum eMoundVisitResult { kMoundVisitHelped, kMoundVisitHurt, kMoundVisitNoChange };
+
+// Someone comes out to talk to the pitcher.
+class cMoundVisitEvent : public cGameEvent {
+public:
+    cMoundVisitEvent() : cGameEvent(TEAMEVENT_MOUND_VISIT), mResult(kMoundVisitNoChange), mByPlayer(0) {}
+
+    void Set(int result, int byPlayer) {
+        mResult = result;
+        mByPlayer = byPlayer;
+    }
+
+    int mResult;   // 0x08 one of eMoundVisitResult
+    int mByPlayer; // 0x0C
+};
+
+// Two players come in at once and trade places in the batting order.
+class cDoubleSwitchEvent : public cGameEvent {
+public:
+    cDoubleSwitchEvent(cPlayer* firstOut, cPlayer* firstIn, cPlayer* secondOut, cPlayer* secondIn,
+                       unsigned char firstPlace, unsigned char secondPlace)
+        : cGameEvent(TEAMEVENT_PLAYER_DOUBLESWITCH), mFirstOut(firstOut), mFirstIn(firstIn),
+          mSecondOut(secondOut), mSecondIn(secondIn), mFirstPlace(firstPlace),
+          mSecondPlace(secondPlace) {}
+
+    cPlayer* mFirstOut;         // 0x08
+    cPlayer* mFirstIn;          // 0x0C
+    cPlayer* mSecondOut;        // 0x10
+    cPlayer* mSecondIn;         // 0x14
+    unsigned char mFirstPlace;  // 0x18 the new places in the batting order
+    unsigned char mSecondPlace; // 0x19
+};
+
+// One player comes in for another.
+class cPlayerSubstitutionEvent : public cGameEvent {
+public:
+    cPlayerSubstitutionEvent()
+        : cGameEvent(TEAMEVENT_PLAYER_SUBSTITUTION), mOut(0), mIn(0), mDetail(0) {}
+    cPlayerSubstitutionEvent(cPlayer* out, cPlayer* in, int detail)
+        : cGameEvent(TEAMEVENT_PLAYER_SUBSTITUTION), mOut(out), mIn(in), mDetail(detail) {}
+
+    int mPosition; // 0x08 the fielding position that changes hands
+    cPlayer* mOut; // 0x0C
+    cPlayer* mIn;  // 0x10
+    int mDetail;   // 0x14 passed on from the substitution
+};
+
+// A player has entered the game, which counts as a game played at the position.
+class cPlayerGamesEvent : public cGameEvent {
+public:
+    cPlayerGamesEvent()
+        : cGameEvent(PLAYEREVENT_STATISTIC_GAMES), mPosition(-1), mPlayerID(0), mSide(0) {}
+    virtual ~cPlayerGamesEvent() {}
+
+    int mPosition; // 0x08
+    int mPlayerID; // 0x0C roster identifier
+    int mSide;     // 0x10
+};
+
+// Two fielders have traded positions.
+class cFielderSwitchEvent : public cGameEvent {
+public:
+    cFielderSwitchEvent(cPlayer* first, cPlayer* second, int firstPosition, int secondPosition)
+        : cGameEvent(TEAMEVENT_FIELDER_SWITCH), mFirst(first), mSecond(second),
+          mFirstPosition(firstPosition), mSecondPosition(secondPosition) {}
+
+    cPlayer* mFirst;     // 0x08
+    cPlayer* mSecond;    // 0x0C
+    int mFirstPosition;  // 0x10 the position each of them now plays
+    int mSecondPosition; // 0x14
+};
+
+// A pitcher starts to warm up.
+class cBullpenPlayerChangeEvent : public cGameEvent {
+public:
+    cBullpenPlayerChangeEvent(int added, cPlayer* pitcher)
+        : cGameEvent(TEAMEVENT_BULLPENPLAYERCHANGE), mAdded(added), mPitcher(pitcher) {}
+
+    int mAdded;        // 0x08
+    cPlayer* mPitcher; // 0x0C
 };
 
 // The play is over and the bases it settled belong to their runners.
@@ -455,16 +598,6 @@ public:
     int mBatterID; // 0xC
 };
 
-// A player has entered the game.
-class cGamesEvent : public cGameEvent {
-public:
-    cGamesEvent() : cGameEvent(PLAYEREVENT_STATISTIC_GAMES) {}
-
-    int mPosition; // 0x08 the position he takes
-    int mPlayerID; // 0x0C
-    int mSide;     // 0x10
-};
-
 // A record has been broken or is near.
 class cPitchingMilestoneEvent : public cGameEvent {
 public:
@@ -487,30 +620,6 @@ public:
     int mRemaining; // 0x0C how far the batter is from it, negative past it
     int mUnk10;     // 0x10 whether the record's second number is 1
     int mPlayerID;  // 0x14
-};
-
-// One player has replaced another. In progress: one member is unknown.
-class cSubstitutionEvent : public cGameEvent {
-public:
-    cSubstitutionEvent() : cGameEvent(TEAMEVENT_PLAYER_SUBSTITUTION) {}
-
-    int mPosition;     // 0x08
-    cPlayer* mLeaving; // 0x0C
-    cPlayer* mEntering; // 0x10
-    int mUnk14;        // 0x14
-};
-
-// Two players have been replaced at once. In progress: two members are unknown.
-class cDoubleSwitchEvent : public cGameEvent {
-public:
-    cDoubleSwitchEvent() : cGameEvent(TEAMEVENT_PLAYER_DOUBLESWITCH) {}
-
-    cPlayer* mFirstLeaving;   // 0x08
-    cPlayer* mFirstEntering;  // 0x0C
-    cPlayer* mSecondLeaving;  // 0x10
-    cPlayer* mSecondEntering; // 0x14
-    unsigned char mUnk18;     // 0x18
-    unsigned char mUnk19;     // 0x19
 };
 
 // Reads the record an event carries, or returns 0 when the event came without one of its own.

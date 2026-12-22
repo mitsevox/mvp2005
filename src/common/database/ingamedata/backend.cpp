@@ -169,7 +169,7 @@ void cBackend::OnEvent(int code, void* payload)
         OnAssist(GAME_EVENT(cAssistEvent, payload, code));
         break;
     case PLAYEREVENT_STATISTIC_GAMES:
-        OnGames(GAME_EVENT(cGamesEvent, payload, code));
+        OnGames(GAME_EVENT(cPlayerGamesEvent, payload, code));
         break;
     case BASEBALLEVENT_START_OF_GAME:
         OnStartOfGame();
@@ -199,7 +199,7 @@ void cBackend::OnEvent(int code, void* payload)
         OnWildPitch();
         break;
     case TEAMEVENT_PLAYER_SUBSTITUTION:
-        OnSubstitution(GAME_EVENT(cSubstitutionEvent, payload, code));
+        OnSubstitution(GAME_EVENT(cPlayerSubstitutionEvent, payload, code));
         break;
     case TEAMEVENT_PLAYER_DOUBLESWITCH:
         OnDoubleSwitch(GAME_EVENT(cDoubleSwitchEvent, payload, code));
@@ -969,7 +969,7 @@ void cBackend::OnAssist(cAssistEvent* event)
 }
 
 // A player enters the game. It counts once as a game played.
-void cBackend::OnGames(cGamesEvent* event)
+void cBackend::OnGames(cPlayerGamesEvent* event)
 {
     cInGameTeam& team = mGame.GetState()->mTeams[event->mSide];
     unsigned char row = team.FindRosterIndex(event->mPlayerID, 1);
@@ -1020,9 +1020,9 @@ void cBackend::OnSacrificeHit(cSacrificeHitEvent* event)
 }
 
 // A club that has run out of substitutes gets no more injuries.
-void cBackend::OnSubstitution(cSubstitutionEvent* event)
+void cBackend::OnSubstitution(cPlayerSubstitutionEvent* event)
 {
-    int side = event->mEntering->mInt708;
+    int side = event->mIn->mInt708;
     if (!mGame.GetState()->mTeams[side].HasBenchAndBullpen())
         mGame.GetState()->mTeams[side].mInjuriesLeft = 0;
 }
@@ -1030,7 +1030,7 @@ void cBackend::OnSubstitution(cSubstitutionEvent* event)
 // The same after two players are replaced at once.
 void cBackend::OnDoubleSwitch(cDoubleSwitchEvent* event)
 {
-    int side = event->mSecondEntering->mInt708;
+    int side = event->mSecondIn->mInt708;
     if (!mGame.GetState()->mTeams[side].HasBenchAndBullpen())
         mGame.GetState()->mTeams[side].mInjuriesLeft = 0;
 }

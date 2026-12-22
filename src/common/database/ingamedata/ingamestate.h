@@ -13,6 +13,14 @@ enum TeamSide {
     NUM_TEAM_SIDES
 };
 
+// The club a side plays against. Sides above the two clubs come in a pair of their own.
+inline int GetOpponent(int side)
+{
+    if (side > NUM_TEAM_SIDES)
+        return side == 3 ? 4 : 3;
+    return side == 0;
+}
+
 inline TeamSide operator++(TeamSide& side)
 {
     side = side < NUM_TEAM_SIDES ? TeamSide(side + 1) : side;
@@ -169,7 +177,16 @@ public:
     void ResetCount();
     void ResetSituation();
 
-    cInGameTeam* GetTeam(int team) { return &mTeams[team]; }
+    int CountBaseRunners()
+    {
+        int runners = 0;
+        for (FieldBase base = BASE_FIRST; base <= BASE_THIRD; ++base) {
+            if (GetBaseRunner(base)->mRosterIndex != NO_ROSTER_INDEX)
+                ++runners;
+        }
+        return runners;
+    }
+    cInGameTeam* GetTeam(int side) { return &mTeams[side]; }
 
     int GetInning() const { return mState.mInning; }
     int GetOuts() const { return mState.mOuts; }

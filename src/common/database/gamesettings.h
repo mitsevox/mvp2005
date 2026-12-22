@@ -39,6 +39,18 @@ enum eGameMode {
     NUM_GAMEMODES
 };
 
+// The players a scenario puts in place.
+enum eScenarioPlayer {
+    kScenarioFirstPitcher,
+    kScenarioSecondPitcher,
+    kScenarioBatter,
+    kScenarioNextBatter,
+    kScenarioRunnerFirst,
+    kScenarioRunnerSecond,
+    kScenarioRunnerThird,
+    kScenarioPlayerCount
+};
+
 // What the scenes of a game play. In progress: the names after "TPGAMETYPE_" are EA's for the
 // pitching and the fielding minigame; the others are ours, from the text each prints.
 enum eSceneType {
@@ -74,6 +86,14 @@ public:
     // How hard the game is for a side, 0 or 1.
     int GetDifficulty(int side) const { return mDifficulty[side]; }
     void SetDifficulty(int side, int difficulty) { mDifficulty[side] = difficulty; }
+    int GetController(int side) const { return mControllerSlots[side]; }
+    int GetScenarioInning() const { return mScenarioInning; }
+    int GetScenarioOuts() const { return mScenarioOuts; }
+    int GetScenarioBalls() const { return mScenarioBalls; }
+    int GetScenarioStrikes() const { return mScenarioStrikes; }
+    int GetScenarioRuns(int side) const { return mScenarioRuns[side]; }
+    int GetScenarioPitcherStamina(int side) const { return mScenarioPitcherStamina[side]; }
+    int GetScenarioPlayer(int player) const { return mScenarioPlayers[player]; }
     // Stores the volume, from 0 to 1, as a byte.
     void SetVolume(int group, float volume);
 
@@ -96,7 +116,19 @@ public:
     TextureSetSource mUniforms[2];  // 0x078 what each side wears
     char mPad088[0x98];
     int mAutoSkipScripts;           // 0x120 scripts skip themselves when their time runs out
-    char mPad124[0xD0];
+    char mPad124[0x70];
+
+    // Where a scenario starts. Counts are of the game before it.
+    int mScenarioInning;            // 0x194 from 1
+    int mScenarioBottom;            // 0x198 the home side is at bat
+    int mScenarioOuts;              // 0x19C
+    int mScenarioBalls;             // 0x1A0
+    int mScenarioStrikes;           // 0x1A4
+    int mScenarioPitcherStamina[2]; // 0x1A8 percent
+    int mScenarioRuns[2];           // 0x1B0 each side's score
+    int mScenarioPlayers[kScenarioPlayerCount]; // 0x1B8 roster identifiers, by eScenarioPlayer
+
+    char mPad1D4[0x20];
     int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
     char mPad1F8[0x34];
     int mGameMode;                  // 0x22C an eGameMode

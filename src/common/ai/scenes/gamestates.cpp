@@ -22,13 +22,6 @@ void fn_80158FCC(cScriptManager* scripts);
 void fn_801593F8(cScriptManager* scripts);
 void fn_8015A5A4(cScriptManager* scripts);
 void fn_80166E40(cScriptManager* scripts);
-void fn_8017AFA0(cAIManager* manager);
-void fn_8017B0D8(cAIManager* manager);
-void fn_8017B238(cAIManager* manager);
-void fn_8017BB60(cAIManager* manager);
-void fn_8017BBF4(cAIManager* manager);
-void fn_8017BCB4(cAIManager* manager);
-void fn_8017BE28(cAIManager* manager);
 }
 
 // The step the registry holds before the game starts.
@@ -70,8 +63,8 @@ cStartOfGameState::cStartOfGameState(cScene* scene)
 void cStartOfGameState::Enter()
 {
     if (fn_8011AA4C() != 10) {
-        mScene->mUnk700->Update();
-        fn_8017AFA0(mScene->mUnk700);
+        mScene->mUnk700->EnterGame();
+        mScene->mUnk700->SetUpHalfInning();
         mUpdates = 0;
     }
 }
@@ -109,7 +102,7 @@ cStartOfHalfInningState::cStartOfHalfInningState(cScene* scene)
 
 void cStartOfHalfInningState::Enter()
 {
-    fn_8017AFA0(mScene->mUnk700);
+    mScene->mUnk700->SetUpHalfInning();
     cStartOfHalfInningEvent event(&mScene->mSceneEventNode);
     fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_PRE_SETUP_INNING, 0, 0, 0);
@@ -171,7 +164,7 @@ cSetUpPlayState::cSetUpPlayState(cScene* scene)
 
 void cSetUpPlayState::Enter()
 {
-    fn_8017B0D8(mScene->mUnk700);
+    mScene->mUnk700->SetUpPlay();
     mScene->mScriptManager->StopScenePlayback();
     fn_801593F8(mScene->mScriptManager);
 }
@@ -203,7 +196,7 @@ cStartOfPlayState::cStartOfPlayState(cScene* scene)
 
 void cStartOfPlayState::Enter()
 {
-    fn_8017B238(mScene->mUnk700);
+    mScene->mUnk700->StartPlay();
 }
 
 // An event, such as a pickoff throw, starts the play without a pitch.
@@ -299,8 +292,8 @@ void cEndOfPlayState::Enter()
 {
     cSafeBaseDeterminedEvent event(mScene->mPlayers[9]);
     fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
-    fn_8017BB60(mScene->mUnk700);
-    if (!lbl_80620860)
+    mScene->mUnk700->FinishPlay();
+    if (!gFastForward)
         fn_8015A5A4(mScene->mScriptManager);
     if (!mScene->GetLayerCamera(cSceneBase::kMainLayer)->Slot9() &&
         !mScene->GetLayerPlayback(cSceneBase::kMainLayer)->GetPlaybackActive())
@@ -333,7 +326,7 @@ cCleanUpPlayState::cCleanUpPlayState(cScene* scene)
 
 void cCleanUpPlayState::Enter()
 {
-    fn_8017BBF4(mScene->mUnk700);
+    mScene->mUnk700->CleanUpPlay();
 }
 
 // The end of the game also ends its half-inning, so that step is passed through first.
@@ -382,7 +375,7 @@ void cEndOfHalfInningState::Update()
 void cEndOfHalfInningState::Leave()
 {
     if (mScene->mBackend->IsHalfInningOver() == 1) {
-        fn_8017BCB4(mScene->mUnk700);
+        mScene->mUnk700->EndHalfInning();
         if (!mScene->mBackend->IsGameOver())
             mScene->mUnk700->RefreshRosterAssignments();
     }
@@ -405,14 +398,14 @@ cEndOfGameState::cEndOfGameState(cScene* scene)
 {
 }
 
-// A game that stops during its recording first catches the clock up with the last frame.
+// A game that ends while it is fast-forwarding first catches the clock up with the last frame.
 void cEndOfGameState::Enter()
 {
-    if (lbl_80620860) {
-        lbl_80620860 = 0;
+    if (gFastForward) {
+        gFastForward = 0;
         mGame->SetTime(mGame->mFrameCount * (1.0f / 60.0f));
     }
-    fn_8017BE28(mGame->mUnk700);
+    mGame->mUnk700->EndGame();
     mScene->mScriptManager->StopScenePlayback();
     fn_8037893C(&mGame->mSceneEventNode, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
     lbl_80619D10->Finish(0);

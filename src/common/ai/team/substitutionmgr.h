@@ -15,13 +15,16 @@ public:
     virtual ~cSubstitutionMgr();
 
     void Init();
-    void Update();
+    void EnterGame();
     void UpdateForPlay();
     cPlayer* ChooseOtherPlayer(cPlayer* recommended, cPlayer* first, cPlayer* second);
     int GetScheduledInningsRemaining();
     int IsAtOrBelowLimit(int value, int limit);
     int GetFieldingSide();
     unsigned char GetOuts();
+    int FindPendingLineupSlot(cPlayer* player);
+    // Whether the player is already waiting to enter the game.
+    bool IsPending(cPlayer* player) { return FindPendingLineupSlot(player) != 0xFF; }
 
 protected:
     virtual void ResetLineupChanges();
@@ -46,7 +49,6 @@ protected:
     int IsNegative(int value);
     cPlayer* GetPendingLineupPlayer(int side, int slot);
     void SetPendingLineupPlayer(int side, int slot, cPlayer* player, bool requestPitcherChange);
-    int FindPendingLineupSlot(cPlayer* player);
     int EvaluateAvailablePitcher(cPlayer* player);
     cPlayer* FindOtherBullpenPitcher(cPlayer* pitcher);
     int GetReliefPitcherBand(cPlayer* player);
@@ -134,7 +136,6 @@ public:
     void Slot8();
     static cManagerArgumentTunables* Get();
 
-private:
     float mMinimumCloseCallTimeDelta;
     float mProbabilityOnCloseCalls;
     float mProbabilityOnBlownCalls;

@@ -34,7 +34,7 @@ void cDefStrategyMgr::Init() {
 }
 
 // Restores the four standard alignment choices for both sides.
-void cDefStrategyMgr::Update() {
+void cDefStrategyMgr::EnterGame() {
     ApplyStandardAlignments();
 }
 

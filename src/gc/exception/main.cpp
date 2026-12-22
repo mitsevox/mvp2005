@@ -183,7 +183,7 @@ extern Unk803193CC* lbl_8068F1F8;
 extern Unk803193CC* lbl_8061FF64;
 extern cControllerSystem* lbl_8061B984;
 extern int lbl_8061B9B8;
-extern int lbl_8061C688;
+extern int gReloadCurrentPlayOnRestart;
 extern int lbl_8061FE20;
 extern int lbl_8061D45C;
 extern const char* lbl_80620150;
@@ -690,7 +690,7 @@ void EndGame()
     lbl_8061FE20 = 0;
     GetResourceMemoryPools()->SetPoolMode(0);
     EnterFrontendMode();
-    lbl_8061C688 = 0;
+    gReloadCurrentPlayOnRestart = 0;
 }
 
 // Plays the same game again from the start.

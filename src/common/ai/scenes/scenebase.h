@@ -53,7 +53,7 @@ public:
     float GetTime();
     // How long the game has run, in seconds.
     float GetFrameTime() { return mFrameCount * (1.0f / 60.0f); }
-    // Places the main layer's clock, unless a replay has paused the game.
+    // Places the main layer's clock, unless the game is fast-forwarding.
     void SetTime(float time);
     // Sets how many frames the main layer's clock moves for each frame drawn.
     void SetRate(float rate);

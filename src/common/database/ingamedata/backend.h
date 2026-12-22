@@ -209,10 +209,10 @@ private:
     void OnPutOut(cPutOutEvent* event);
     void OnError(cErrorEvent* event);
     void OnAssist(cAssistEvent* event);
-    void OnGames(cGamesEvent* event);
+    void OnGames(cPlayerGamesEvent* event);
     void OnPickedOffRunner(cPickedOffRunnerEvent* event);
     void OnSacrificeHit(cSacrificeHitEvent* event);
-    void OnSubstitution(cSubstitutionEvent* event);
+    void OnSubstitution(cPlayerSubstitutionEvent* event);
     void OnDoubleSwitch(cDoubleSwitchEvent* event);
     void OnWildPitch();
     void OnDroppedThirdStrike();
