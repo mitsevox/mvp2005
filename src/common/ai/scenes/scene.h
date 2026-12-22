@@ -641,6 +641,9 @@ public:
         return 0;
     }
 
+    // The runner in the slot that belongs to a base, or 0.
+    cPlayer* GetBaseRunner(int base) { return GetPlayer(BaseToRunnerSlot(base)); }
+
 private:
     void ThrowDebugBall();
     // The controls the scene watches while someone moves the debug camera. Empty in this build.

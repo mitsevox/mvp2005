@@ -1046,6 +1046,7 @@ public:
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
     bool GetFlag04_2() { return mFlag04_2; }
+    bool GetFlag04_3() { return mFlag04_3; }
     int GetTargetBase() { return mTargetBase; }
     // Whether the runner is bound for the base they already have.
     bool IsStaying() { return mInt30 == mTargetBase; }
