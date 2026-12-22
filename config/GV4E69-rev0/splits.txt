@@ -170,93 +170,220 @@ unk/unk_80328234.cpp:
 	.rodata     start:0x805EBAC0 end:0x805F3568
 	.bss        start:0x80691614 end:0x80691DFC
 
-spch/Unk806243E0.cpp:
-	.data       start:0x806243E0 end:0x80624494
-	.bss        start:0x8069B7B8 end:0x8069BF40
-
 linkonce/pool.s:
 	.text       start:0x803414A4 end:0x80365C10
 
 rendermethods/InstanceCrowd.cpp:
 	.text       start:0x80365C10 end:0x803666EC
+	.ctordtor   start:0x805A2C48 end:0x805A2C4C align:4
+	.rodata     start:0x80602ED0 end:0x80603040
+	.data       start:0x80622E38 end:0x80622EF8
+	.bss        start:0x80693C98 end:0x80693CAC
+	.sbss       start:0x806EFA0C end:0x806EFA20 align:4 common
 
 rendermethods/Texture.cpp:
 	.text       start:0x803666EC end:0x80367140
+	.ctordtor   start:0x805A2C4C end:0x805A2C50 align:4
+	.rodata     start:0x80603040 end:0x80603178
+	.data       start:0x80622EF8 end:0x80622FB0
+	.bss        start:0x80693CAC end:0x80693CC0
+	.sbss       start:0x806EFA20 end:0x806EFA34 align:4 common
 
 rendermethods/Texture_Skin.cpp:
 	.text       start:0x80367140 end:0x80367658
+	.ctordtor   start:0x805A2C50 end:0x805A2C54 align:4
+	.rodata     start:0x80603178 end:0x806032EC
+	.data       start:0x80622FB0 end:0x80623080
+	.bss        start:0x80693CC0 end:0x80693CD4
+	.sbss       start:0x806EFA34 end:0x806EFA48 align:4 common
 
 rendermethods/LitTextureEnvIrrad.cpp:
 	.text       start:0x80367658 end:0x803682A8
+	.ctordtor   start:0x805A2C54 end:0x805A2C58 align:4
+	.rodata     start:0x806032EC end:0x8060346C
+	.data       start:0x80623080 end:0x80623148
+	.bss        start:0x80693CD4 end:0x80693CE8
+	.sbss       start:0x806EFA48 end:0x806EFA5C align:4 common
 
 rendermethods/LitTextureEnvIrrad_Skin.cpp:
 	.text       start:0x803682A8 end:0x80368E64
+	.ctordtor   start:0x805A2C58 end:0x805A2C5C align:4
+	.rodata     start:0x8060346C end:0x8060361C
+	.data       start:0x80623148 end:0x80623230
+	.bss        start:0x80693CE8 end:0x80693CFC
+	.sbss       start:0x806EFA5C end:0x806EFA74 align:4 common
 
 rendermethods/SingleDrawGouraud.cpp:
 	.text       start:0x80368E64 end:0x80369878
+	.ctordtor   start:0x805A2C5C end:0x805A2C60 align:4
+	.rodata     start:0x8060361C end:0x8060372C
+	.data       start:0x80623230 end:0x806232E0
+	.bss        start:0x80693CFC end:0x80693D10
+	.sbss       start:0x806EFA74 end:0x806EFA90 align:4 common
 
 rendermethods/IrradGouraudOnHemisphere.cpp:
 	.text       start:0x80369878 end:0x8036A490
+	.ctordtor   start:0x805A2C60 end:0x805A2C64 align:4
+	.rodata     start:0x8060372C end:0x80603858
+	.data       start:0x806232E0 end:0x80623398
+	.bss        start:0x80693D10 end:0x80693D24
+	.sbss       start:0x806EFA90 end:0x806EFAA4 align:4 common
 
 rendermethods/MVPField.cpp:
 	.text       start:0x8036A490 end:0x8036AEE4
+	.ctordtor   start:0x805A2C64 end:0x805A2C68 align:4
+	.rodata     start:0x80603858 end:0x8060399C
+	.data       start:0x80623398 end:0x80623450
+	.bss        start:0x80693D24 end:0x80693D38
+	.sbss       start:0x806EFAA4 end:0x806EFAB8 align:4 common
 
 rendermethods/MVPInstanceFlag.cpp:
 	.text       start:0x8036AEE4 end:0x8036BECC
+	.ctordtor   start:0x805A2C68 end:0x805A2C6C align:4
+	.rodata     start:0x8060399C end:0x80603B90
+	.data       start:0x80623450 end:0x80623528
+	.bss        start:0x80693D38 end:0x80693D4C
+	.sbss       start:0x806EFAB8 end:0x806EFACC align:4 common
 
 rendermethods/MVPLitTextureEnvIrrad.cpp:
 	.text       start:0x8036BECC end:0x8036CC08
+	.ctordtor   start:0x805A2C6C end:0x805A2C70 align:4
+	.rodata     start:0x80603B90 end:0x80603D5C
+	.data       start:0x80623528 end:0x80623600
+	.bss        start:0x80693D4C end:0x80693D60
+	.sbss       start:0x806EFACC end:0x806EFAE0 align:4 common
 
 rendermethods/MVPLitTextureEnvIrrad_Skin.cpp:
 	.text       start:0x8036CC08 end:0x8036D8AC
+	.ctordtor   start:0x805A2C70 end:0x805A2C74 align:4
+	.rodata     start:0x80603D5C end:0x80603F58
+	.data       start:0x80623600 end:0x806236F8
+	.bss        start:0x80693D60 end:0x80693D74
+	.sbss       start:0x806EFAE0 end:0x806EFAF8 align:4 common
 
 rendermethods/MVPLitTexture2EnvIrrad_Skin.cpp:
 	.text       start:0x8036D8AC end:0x8036E65C
+	.ctordtor   start:0x805A2C74 end:0x805A2C78 align:4
+	.rodata     start:0x80603F58 end:0x80604194
+	.data       start:0x806236F8 end:0x80623800
+	.bss        start:0x80693D74 end:0x80693D88
+	.sbss       start:0x806EFAF8 end:0x806EFB10 align:4 common
 
 rendermethods/MVPLitTextureEnvIrradEnvmap_Skin.cpp:
 	.text       start:0x8036E65C end:0x8036F44C
+	.ctordtor   start:0x805A2C78 end:0x805A2C7C align:4
+	.rodata     start:0x80604194 end:0x806043BC
+	.data       start:0x80623800 end:0x80623908
+	.bss        start:0x80693D88 end:0x80693D9C
+	.bss        start:0x806E4678 end:0x806E4684 align:4 common
+	.sbss       start:0x806EFB10 end:0x806EFB20 align:4 common
 
 rendermethods/MVPNet.cpp:
 	.text       start:0x8036F44C end:0x8036FEA0
+	.ctordtor   start:0x805A2C7C end:0x805A2C80 align:4
+	.rodata     start:0x806043BC end:0x806044FC
+	.data       start:0x80623908 end:0x806239C0
+	.bss        start:0x80693D9C end:0x80693DB0
+	.sbss       start:0x806EFB20 end:0x806EFB34 align:4 common
 
 rendermethods/MVPAdditiveForwardTexture.cpp:
 	.text       start:0x8036FEA0 end:0x803708F4
+	.ctordtor   start:0x805A2C80 end:0x805A2C84 align:4
+	.rodata     start:0x806044FC end:0x80604650
+	.data       start:0x806239C0 end:0x80623A78
+	.bss        start:0x80693DB0 end:0x80693DC4
+	.sbss       start:0x806EFB34 end:0x806EFB48 align:4 common
 
 rendermethods/MVPForwardTexture.cpp:
 	.text       start:0x803708F4 end:0x80371348
+	.ctordtor   start:0x805A2C84 end:0x805A2C88 align:4
+	.rodata     start:0x80604650 end:0x8060479C
+	.data       start:0x80623A78 end:0x80623B30
+	.bss        start:0x80693DC4 end:0x80693DD8
+	.sbss       start:0x806EFB48 end:0x806EFB5C align:4 common
 
 rendermethods/MVPJumbo.cpp:
 	.text       start:0x80371348 end:0x80371D9C
+	.ctordtor   start:0x805A2C88 end:0x805A2C8C align:4
+	.rodata     start:0x8060479C end:0x806048F0
+	.data       start:0x80623B30 end:0x80623BE8
+	.bss        start:0x80693DD8 end:0x80693DEC
+	.sbss       start:0x806EFB5C end:0x806EFB70 align:4 common
 
 rendermethods/MVPPlanarShadow.cpp:
 	.text       start:0x80371D9C end:0x803728E8
+	.ctordtor   start:0x805A2C8C end:0x805A2C90 align:4
+	.rodata     start:0x806048F0 end:0x80604A2C
+	.data       start:0x80623BE8 end:0x80623CA0
+	.bss        start:0x80693DEC end:0x80693E00
+	.sbss       start:0x806EFB70 end:0x806EFB84 align:4 common
 
 rendermethods/MVPPlanarShadow_Skin.cpp:
 	.text       start:0x803728E8 end:0x80372F60
+	.ctordtor   start:0x805A2C90 end:0x805A2C94 align:4
+	.rodata     start:0x80604A2C end:0x80604BD0
+	.data       start:0x80623CA0 end:0x80623D78
+	.bss        start:0x80693E00 end:0x80693E14
+	.sbss       start:0x806EFB84 end:0x806EFB98 align:4 common
 
 rendermethods/MVPProjectiveShadow.cpp:
 	.text       start:0x80372F60 end:0x80373AD8
+	.ctordtor   start:0x805A2C94 end:0x805A2C98 align:4
+	.rodata     start:0x80604BD0 end:0x80604D60
+	.data       start:0x80623D78 end:0x80623E48
+	.bss        start:0x80693E14 end:0x80693E28
+	.sbss       start:0x806EFB98 end:0x806EFBAC align:4 common
 
 rendermethods/MVPFieldTextureAnimation.cpp:
 	.text       start:0x80373AD8 end:0x80374588
+	.ctordtor   start:0x805A2C98 end:0x805A2C9C align:4
+	.rodata     start:0x80604D60 end:0x80604ECC
+	.data       start:0x80623E48 end:0x80623F08
+	.bss        start:0x80693E28 end:0x80693E3C
+	.sbss       start:0x806EFBAC end:0x806EFBC0 align:4 common
 
 rendermethods/MVPCrowdScrollTexture.cpp:
 	.text       start:0x80374588 end:0x80375038
+	.ctordtor   start:0x805A2C9C end:0x805A2CA0 align:4
+	.rodata     start:0x80604ECC end:0x80605040
+	.data       start:0x80623F08 end:0x80623FC8
+	.bss        start:0x80693E3C end:0x80693E50
+	.sbss       start:0x806EFBC0 end:0x806EFBD4 align:4 common
 
 rendermethods/MVPTextureAnimation.cpp:
 	.text       start:0x80375038 end:0x80375AE8
+	.ctordtor   start:0x805A2CA0 end:0x805A2CA4 align:4
+	.rodata     start:0x80605040 end:0x806051A4
+	.data       start:0x80623FC8 end:0x80624088
+	.bss        start:0x80693E50 end:0x80693E64
+	.sbss       start:0x806EFBD4 end:0x806EFBE8 align:4 common
 
 rendermethods/MVPFieldTextureAnimationAdd.cpp:
 	.text       start:0x80375AE8 end:0x80376598
+	.ctordtor   start:0x805A2CA4 end:0x805A2CA8 align:4
+	.rodata     start:0x806051A4 end:0x80605310
+	.data       start:0x80624088 end:0x80624148
+	.bss        start:0x80693E64 end:0x80693E78
+	.sbss       start:0x806EFBE8 end:0x806EFBFC align:4 common
 
 rendermethods/MVPTextureAnimationAdd.cpp:
 	.text       start:0x80376598 end:0x80377048
+	.ctordtor   start:0x805A2CA8 end:0x805A2CAC align:4
+	.rodata     start:0x80605310 end:0x80605478
+	.data       start:0x80624148 end:0x80624208
+	.bss        start:0x80693E78 end:0x80693E8C
+	.sbss       start:0x806EFBFC end:0x806EFC10 align:4 common
+
+spch/Unk806243E0.cpp:
+	.data       start:0x806243E0 end:0x80624494
+	.bss        start:0x8069B7B8 end:0x8069BF40
 
 gamelib/corelib/Unk80377048.cpp:
 	.text       start:0x80377048 end:0x8037B3AC
 
 gamelib/animlib/Unk8037B3AC.cpp:
 	.text       start:0x8037B3AC end:0x8038BC58
+	.sbss       start:0x806EFC10 end:0x806EFC28 align:4 common
 
 rcmp/hwvideodisplaylist.cpp:
 	.text       start:0x8038BC58 end:0x8038C788
@@ -793,6 +920,9 @@ eagl/spheremapmanager.cpp:
 
 eagl/model.cpp:
 	.text       start:0x803D6144 end:0x803D7830
+	.ctordtor   start:0x805A2CCC end:0x805A2CD0 align:4
+	.rodata     start:0x8060AC70 end:0x8060AD70
+	.bss        start:0x806AA900 end:0x806AA90C
 
 eagl/platform_model.cpp:
 	.text       start:0x803D7830 end:0x803D7868
@@ -810,7 +940,7 @@ eagl/device_cmn.cpp:
 	.text       start:0x803D7ED4 end:0x803D8234
 	.ctordtor   start:0x805A2CD4 end:0x805A2CD8 align:4
 	.rodata     start:0x8060AF74 end:0x8060B110
-	.bss        start:0x806AA910 end:0x806AA91C
+	.bss        start:0x806AA910 end:0x806AA91C align:4
 
 eagl/rendercontext.cpp:
 	.text       start:0x803D8234 end:0x803D9FE8
@@ -877,15 +1007,20 @@ eagl/profiler_cmn.cpp:
 
 eagl/fonteagl.cpp:
 	.text       start:0x803E3280 end:0x803E3C08
+	.sbss       start:0x806EFC28 end:0x806EFC30 align:4 common
 
 eagl/pcode.cpp:
 	.text       start:0x803E3C08 end:0x803E4164
+	.rodata     start:0x8060CA28 end:0x8060CA40
+	.data       start:0x8062C650 end:0x8062C65C
 
 eagl/irradiance.cpp:
 	.text       start:0x803E4164 end:0x803E4964
 
 eagl/singledraw.cpp:
 	.text       start:0x803E4964 end:0x803E6FB8
+	.rodata     start:0x8060CAC8 end:0x8060CC24
+	.bss        start:0x806AAB5C end:0x806AAB6C align:4
 
 eagl/base.cpp:
 	.text       start:0x803E6FB8 end:0x803E7008
@@ -911,8 +1046,17 @@ eagl/sympool.cpp:
 eagl/bitfield.cpp:
 	.text       start:0x803EA2C4 end:0x803EA338
 
+eagl/Unk803EA338.s:
+	.text       start:0x803EA338 end:0x803EA500
+
 eagl/SingleDrawTexture.cpp:
-	.text       start:0x803EA338 end:0x803EAF50
+	.text       start:0x803EA500 end:0x803EAF50
+	.ctordtor   start:0x805A2D0C end:0x805A2D10 align:4
+	.rodata     start:0x8060D970 end:0x8060DABC
+	.data       start:0x8062C688 end:0x8062C750
+	.bss        start:0x806AABD0 end:0x806AABE4
+	.bss        start:0x806EE938 end:0x806EE950 align:4 common
+	.sbss       start:0x806EFC30 end:0x806EFC3C align:4 common
 
 eagl/symbolinit.cpp:
 	.text       start:0x803EAF50 end:0x803EAFE4

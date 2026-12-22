@@ -1,0 +1,106 @@
+// SingleDrawTexture.cpp: the render method of that name in EA's graphics library
+// (libeaglSNz.a(SingleDrawTexture.o) in the FIFA 2005 and UEFA CL 04-05 maps). Draws the textured
+// shapes of EAGL's SingleDraw calls: the texture times the vertex colours.
+#include "rendermethods/rendermethods.h"
+#include "eagl/SingleDrawTexture.h"
+
+static char* SingleDrawTexture_FieldNames[] = {
+    "Parameters", "MVMatrix", "Coordinates", "Colours", "UV", "Texture", "State", 0
+};
+static int SingleDrawTexture_FieldSizes[] = {
+    sizeof(int[4]), sizeof(MATRIX4), sizeof(COORD3), sizeof(Colour), sizeof(COORD2), sizeof(TAR),
+    sizeof(GeoPrimState)
+};
+
+int GeoPrim_SingleDrawTexture::gIdentifier;
+void* GeoPrim_SingleDrawTexture::gVolatileData[3];
+void* GeoPrim_SingleDrawTexture::gLastVolatileSource[3];
+int GeoPrim_SingleDrawTexture::gNumVolatiles = 3;
+void* GeoPrim_SingleDrawTexture::gNoUploadsConstantSize[1];
+void* GeoPrim_SingleDrawTexture::gNoUploadsVariableSize[1];
+unsigned char GeoPrim_SingleDrawTexture::gDefaultPCode[] = {
+    TEXTURE_CHANGED, 0, SETUP_VOLATILES, 2, 12, 3, 4, 4, 8, 0xFF, 0xFF, nil, nil
+};
+
+#include "eagl/SingleDrawTexture0.inl"
+
+// Draws one primitive: works out what changed since the last one, describes the vertex
+// data to GX and draws it.
+static void RenderSingleDrawTexture(GeoPrim* pGeoPrim) {
+    static StaticData staticdata = {0};
+    PCodeData pcodedata;
+    pcodedata.identifier = &GeoPrim_SingleDrawTexture::gIdentifier;
+    pcodedata.defaultPCode = GeoPrim_SingleDrawTexture::gDefaultPCode;
+    pcodedata.numVolatiles = GeoPrim_SingleDrawTexture::gNumVolatiles;
+    pcodedata.lastVolatileSource = GeoPrim_SingleDrawTexture::gLastVolatileSource;
+    pcodedata.volatileData = GeoPrim_SingleDrawTexture::gVolatileData;
+    pcodedata.noUploadsConstantSize = GeoPrim_SingleDrawTexture::gNoUploadsConstantSize;
+    pcodedata.noUploadsVariableSize = GeoPrim_SingleDrawTexture::gNoUploadsVariableSize;
+    ProcessPCode(pcodedata, pGeoPrim, -1);
+    if (pcodedata.firstPacket) {
+        GXColor white = {255, 255, 255, 255};
+        GXSetChanAmbColor(GX_COLOR0A0, white);
+        GXSetChanMatColor(GX_COLOR0A0, white);
+        TevStage::ResetToDefault();
+        TARExtension::ResetTexCoordGens();
+    }
+    if (pcodedata.newRenderMethod ||
+        pcodedata.use8bitIndices[10] != staticdata.prevUse8bitIndices[10] ||
+        pcodedata.use8bitIndices[14] != staticdata.prevUse8bitIndices[14] ||
+        pcodedata.use8bitIndices[16] != staticdata.prevUse8bitIndices[16]) {
+        pcodedata.useFastDisplayList = false;
+        GXClearVtxDesc();
+        staticdata.prevUse8bitIndices[10] = pcodedata.use8bitIndices[10];
+        if (pcodedata.use8bitIndices[10])
+            GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
+        else
+            GXSetVtxDesc(GX_VA_POS, GX_INDEX16);
+        staticdata.prevUse8bitIndices[14] = pcodedata.use8bitIndices[14];
+        if (pcodedata.use8bitIndices[14])
+            GXSetVtxDesc(GX_VA_CLR0, GX_INDEX8);
+        else
+            GXSetVtxDesc(GX_VA_CLR0, GX_INDEX16);
+        staticdata.prevUse8bitIndices[16] = pcodedata.use8bitIndices[16];
+        if (pcodedata.use8bitIndices[16])
+            GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+        else
+            GXSetVtxDesc(GX_VA_TEX0, GX_INDEX16);
+    }
+    if (pcodedata.newRenderMethod) {
+        GeoPrimStateExtension::SetAttributeFormat(0, GCA_VA_POS, GCCC_POS_XYZ, GCCT_F32, 0);
+        GeoPrimStateExtension::SetAttributeFormat(0, GCA_VA_CLR0, GCCC_CLR_RGBA, GCCT_RGBA8, 0);
+        GeoPrimStateExtension::SetAttributeFormat(0, GCA_VA_TEX0, GCCC_TEX_ST, GCCT_F32, 0);
+        TARExtension::SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
+                                     GX_PTIDENTITY);
+        TARExtension::SetNumTexGens(1);
+        GXSetNumChans(1);
+        staticdata.vertexFormat = Coordinates | Colour0 | UV0;
+        staticdata.nVertComponents = 3;
+        staticdata.implicitDisplayList = true;
+        GeoPrimStateExtension::SetCurrentVertex(Coordinates | Colour0 | UV0, Custom);
+        staticdata.hasColours = true;
+    }
+    DeviceExtension::AssertValidMemAddress(GeoPrim_SingleDrawTexture::gVolatileData[0],
+                                           "ASSERT - Coordinate address is out of bounds\n");
+    RenderMethod::SetArray(GX_VA_POS, GeoPrim_SingleDrawTexture::gVolatileData[0], sizeof(COORD3));
+    DeviceExtension::AssertValidMemAddress(GeoPrim_SingleDrawTexture::gVolatileData[1],
+                                           "ASSERT - Colour address is out of bounds\n");
+    RenderMethod::SetArray(GX_VA_CLR0, GeoPrim_SingleDrawTexture::gVolatileData[1], sizeof(Colour));
+    DeviceExtension::AssertValidMemAddress(GeoPrim_SingleDrawTexture::gVolatileData[2],
+                                           "ASSERT - Texture0 UV address is out of bounds\n");
+    RenderMethod::SetArray(GX_VA_TEX0, GeoPrim_SingleDrawTexture::gVolatileData[2], sizeof(COORD2));
+    CompBlock000SingleDrawTexture(pcodedata, staticdata);
+    // Undo the steps ProcessPCode took for the current variation.
+    if (pcodedata.variationStrides) {
+        while (*pcodedata.variationStrides == VARIATION_STRIDE) {
+            pcodedata.pairs[pcodedata.variationStrides[1]].data =
+                (char*)pcodedata.pairs[pcodedata.variationStrides[1]].data -
+                *(int*)(pcodedata.variationStrides + 2) * CurrentVariation;
+            pcodedata.variationStrides += 6;
+        }
+    }
+}
+
+RenderMethod rm_SingleDrawTexture(RenderSingleDrawTexture, SingleDrawTexture_FieldNames,
+                                  SingleDrawTexture_FieldSizes,
+                                  "SingleDrawTexture");

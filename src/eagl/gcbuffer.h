@@ -33,6 +33,13 @@ public:
         return true;
     }
 
+    // Moves on to the next multiple of an alignment.
+    void Align(int alignment) {
+        int past = mposasint & (alignment - 1);
+        if (past)
+            mposasint = mposasint + alignment - past;
+    }
+
     char* mbegin;
     union {
         char* mcurpos;

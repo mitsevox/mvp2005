@@ -13,7 +13,7 @@
 namespace EAGL {
 
 class GCBuffer;
-class GeoPrim;
+struct GeoPrim;
 
 // A named way to draw a primitive (0xFD4A). Each one links itself into a list when it is built;
 // the device walks that list when it starts and when it is destroyed.
