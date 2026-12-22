@@ -37,6 +37,7 @@ class	cActionGoal16	src/common/animation/movementgoal.h
 class	cActionGoal17	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h
+class	cActorRenderClientUnk80305B88	src/unk/actorrenderclient.h
 class	cBallFlightUnkAB4	src/common/ai/physics/ball.h
 class	cBallFlightUnkData	src/common/ai/physics/ball.h
 class	cBallFlightUnkRecord	src/common/ai/physics/ball.h
@@ -62,6 +63,8 @@ class	cUnk80649D70	src/common/ai/general/aimanager.h
 class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
 declared	Commentary::HasUnk74	src/unk/audio.h
+declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
+declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GCInterface::UpdateTaskUnk8	src/realmemcard/gc_interface.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
@@ -248,6 +251,7 @@ declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
 declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk70	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
+declared	cStadiumAssets::GetUnkAEC	src/common/assetmanager/assetmanager.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
 declared	cUserPickupBallGoal::GetUnk48	src/common/animation/userpickupballgoal.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
@@ -537,14 +541,19 @@ symbol	SetUnkBC__11cLivePlayAI	0x801E9BFC
 symbol	Unk801EA03C__11cLivePlayAIP7cPlayerT1i	0x801EA03C
 symbol	Unk801EA36C__11cLivePlayAIP10cBallActorP7cPlayer	0x801EA36C
 symbol	Unk801EA458__11cLivePlayAI	0x801EA458
+symbol	Unk801F174C__11cLivePlayAIi	0x801F174C
 symbol	Unk801F1CA0__11cLivePlayAI	0x801F1CA0
+symbol	Unk801F492C__11cLivePlayAIRC6COORD3PC6COORD3f	0x801F492C
+symbol	Unk801F4EF4__11cLivePlayAIii	0x801F4EF4
 symbol	Unk801F5E18__11cLivePlayAI	0x801F5E18
 symbol	Unk801F5EF0__11cLivePlayAI	0x801F5EF0
 symbol	Unk801F67E0__11cLivePlayAI	0x801F67E0
 symbol	Unk801F683C__11cLivePlayAIP7cPlayer	0x801F683C
 symbol	Unk801F7EA4__11cLivePlayAI	0x801F7EA4
 symbol	Unk801F7F60__25FieldingAssignmentOptionsii	0x801F7F60
+symbol	Unk801FB084__25FieldingAssignmentOptions	0x801FB084
 symbol	Unk80205684__13cLivePlayData	0x80205684
+symbol	Unk802099F8__17FieldingPredictori	0x802099F8
 symbol	Unk8020D028__16FielderSlotRulesP7cPlayerG6COORD3T2	0x8020D028
 symbol	ClearUnk20__16cCatchCandidates	0x80211D14
 symbol	GetUnk4__16cCatchCandidates	0x80211DB8
@@ -553,6 +562,15 @@ symbol	GetUnk8__16cCatchCandidates	0x80211DE0
 symbol	GetUnk18__16cCatchCandidates	0x80211DF4
 symbol	GetUnk1C__16cCatchCandidates	0x80211E08
 symbol	GetUnk20__16cCatchCandidates	0x80211E1C
+symbol	Unk802138AC__11cLivePlayAIfii	0x802138AC
+symbol	Unk802142C8__11cLivePlayAIi	0x802142C8
+symbol	Unk80215F40__11cLivePlayAIP7cPlayeriiiPi	0x80215F40
+symbol	Unk80216014__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216014
+symbol	Unk80216134__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216134
+symbol	Unk8021638C__11cLivePlayAIP7cPlayeriii	0x8021638C
+symbol	Unk8021646C__11cLivePlayAIP7cPlayeriii	0x8021646C
+symbol	Unk8021A4A0__11cLivePlayAIi	0x8021A4A0
+symbol	Unk80229E50__11cLivePlayAIiiii	0x80229E50
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
 symbol	Unk80232084__15cPitcherAIState	0x80232084
@@ -718,6 +736,7 @@ symbol	ChooserSlot13__13cRandomLoadedP7cChoiceP14cChooseContext	0x802ACB24
 symbol	ChooserSlot12__13cRandomLoadedP7cChoiceP14cChooseContexti	0x802ACB2C
 symbol	ChooserSlot13__20cShortestPathChooserP7cChoiceP14cChooseContext	0x802ACB7C
 symbol	ChooserSlot12__20cShortestPathChooserP7cChoiceP14cChooseContexti	0x802ACB84
+symbol	Unk802ACDB4__Fv	0x802ACDB4
 symbol	LoadUnk802B8F6C__FPCc	0x802B8F6C
 symbol	ReleaseUnk802B8FC0__Fv	0x802B8FC0
 symbol	LoadUnk802B9098__FPCc	0x802B9098
@@ -772,6 +791,7 @@ symbol	Unk14__12GeomMaterial	0x8035ED3C
 symbol	Unk18__12GeomMaterial	0x8035ED44
 symbol	Unk1C__12GeomMaterial	0x8035ED4C
 symbol	Unk20__12GeomMaterial	0x8035ED54
+symbol	Unk8035EE7C__Q28EAGLAnim17FnDefaultAnimBank	0x8035EE7C
 symbol	Unk08__16GeomIntersection	0x8035F590
 symbol	Unk08__22GeomIntersectionRecord	0x8035F60C
 symbol	Unk10__22GeomIntersectionRecord	0x8035F614
