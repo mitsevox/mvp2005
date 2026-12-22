@@ -484,7 +484,7 @@ void cPitcherAIUnk440::ScaleBallChance(float* chance)
     const float offsets[4] = {-0.6f, -0.5f, -0.3f, -0.2f};
     int side = !mScene->mBackend->mGame.mState->mState.mBattingSide;
     int difficulty = mScene->mBackend->mSettings->GetDifficulty(side);
-    float scale = mScene->GetPlayer(kSlotPitcher)->BlendTuningValues(0.0f, 2.0f, 2);
+    float scale = mScene->GetPlayer(kSlotPitcher)->BlendTuningValues(2, 0.0f, 2.0f);
     scale += offsets[difficulty];
     *chance *= scale;
 }
@@ -1115,7 +1115,7 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
     if (pitcher && arm.mRoleOrNone == PITCHERROLE_STARTER)
         low = starterLows;
     if (difficulty == 0)
-        highs[0] = pitcher->BlendTuningValues(0.5f, 1.0f, 62);
+        highs[0] = pitcher->BlendTuningValues(62, 0.5f, 1.0f);
     effectiveness = Interpolate(low[difficulty], effectiveness, highs[difficulty]);
 
     const float wildChances[4] = {0.09f, 0.06f, 0.04f, 0.02f};

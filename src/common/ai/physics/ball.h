@@ -262,6 +262,8 @@ public:
     virtual int SavePose(unsigned int** stream);
     virtual void ClearTrack(int track);
     virtual void SetModelNoPose(int noPose);
+    // Called by the player who has it in their hand while they are drawn.
+    virtual void Draw(cPlayer* player);
 
     // Puts the ball back to how it starts a game, in nobody's hands.
     void Init();

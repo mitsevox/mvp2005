@@ -14,6 +14,8 @@ public:
     bool HasFog() const { return mFog; }
     // The catcher is drawn further back.
     bool IsCatcherMoved() const { return mCatcherPosOride; }
+    bool IsCatcherHidden() const { return mHideCatcher; }
+    bool AreCatcherLegsHidden() const { return mHideCatcherLegs; }
 
 private:
     // EA's names, from Register.

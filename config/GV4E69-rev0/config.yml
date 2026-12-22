@@ -51,6 +51,14 @@ add_relocations:
 - source: .text:0x803D80BC
   type: ha
   target: _Q212EAGLInternal13DevicePrivate.gpCurrentContext
+# cPlayer::Update prints a debug line in five switch cases, each loading the high half of the 0.1 at
+# lbl_805D8FC8 before a jump to shared code; dtk follows only the case that falls into it.
+- source: .text:0x802406F0
+  type: ha
+  target: lbl_805D8FC8
+- source: .text:0x8024070C
+  type: ha
+  target: lbl_805D8FC8
 # SetLeadTarget loads the high half of the 1.6 at lbl_805DB1B4 in two branches that share one load of
 # the low half; dtk follows only the second.
 - source: .text:0x8025E34C

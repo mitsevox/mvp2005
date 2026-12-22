@@ -2616,7 +2616,8 @@ COORD3 cOutfieldStrategyCoords::CalcCoords(cTPScene* scene, OutfieldSpot spot, i
     COORD3 hit;
     COORD3 coords;
     COORD3 outVec;
-    float sinAngle, cosAngle, fence, range, dist, outA, outC, depth, outB;
+    float sinAngle, cosAngle, fence, range, dist, outA, outC, depth;
+    int outB;
 
     sinAngle = sinf(spot.AngleDeg * (M_PI / 180.0f));
     cosAngle = cosf(spot.AngleDeg * (M_PI / 180.0f));

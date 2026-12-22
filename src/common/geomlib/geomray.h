@@ -1,10 +1,15 @@
 // geomray.h: GeomRay, the collision shape for a thick ray (a line from a start point, with a
-// radius). The folder is geomray.cpp's (EA's path string); this header's own path is not in the
-// binary.
+// radius). EA's path: "C:/mvp2004/source/common/geomlib/geomray.h" (0x805D7E30).
 #ifndef GEOMRAY_H
 #define GEOMRAY_H
 
 #include "common/geomlib/geom.h"
+
+// This header's path in the assert below. The game's code finds the header on the include path,
+// which starts with the drive; the library's own code finds it beside its sources.
+#ifndef GEOMRAY_PATH
+#define GEOMRAY_PATH "C:/mvp2004/source/common/geomlib/geomray.h"
+#endif
 
 // A ray with a radius, from a start point along a direction for up to mMaxLength.
 class GeomRay : public Geom {
@@ -44,7 +49,7 @@ public:
     // Sets the untransformed ray: from start along dir (w must be 0), radius thick, reaching
     // maxLength (a ray of no length reaches nowhere).
     void Set(const COORD4& start, const COORD4& dir, float radius, float maxLength) {
-#line 145 "/mvp2004/source/common/geomlib/geomray.h"
+#line 145 GEOMRAY_PATH
         GEOM_ASSERT(dir.w == 0.0f);
         v4copy(&mLocalStart, start);
         v4copy(&mLocalDir, dir);

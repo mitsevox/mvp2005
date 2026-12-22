@@ -24,8 +24,8 @@ public:
 
     // Casts a ray between the points from and to and returns the first hit in hit, in inches. The
     // other outputs are unknown; the fielder reads none of them.
-    void CastRay(const COORD3* from, const COORD3* to, float*, COORD3* hit, COORD3*, float*, float*,
-                 float);
+    int CastRay(const COORD3* from, const COORD3* to, float*, COORD3* hit, COORD3*, int*, float*,
+                float);
 
     void* mUnk0;  // 0x0 passed on to the ray test (0x802C0888); what it points to is unknown
     int mUnk4;    // 0x4 layout unknown
@@ -402,7 +402,7 @@ public:
     // Something is keeping the scene's scripts from running.
     bool IsScriptHeld() const { return mManagerMenuOpen || mBullpenMenuOpen; }
 
-    float BlendTuningValues(float low, float high, int selector);
+    float BlendTuningValues(int selector, float low, float high);
     float GetTuningBlend(int selector);
     // A random number from the bell curve with this mean and deviation.
     float RandomNormal(float mean, float deviation);

@@ -65,7 +65,7 @@ public:
     cTimelineSamples mSamples;   // 0x050 what a replay plays back
     int mUnk548;                 // 0x548 cleared by Reset
     cPresentationView* mDrawnLayer; // 0x54C the layer being drawn
-    int mUnk550;                 // 0x550 cleared by Reset
+    int mDrawnTrack;             // 0x550 the track of the players the drawn layer shows
     cRandomGenerator* mRandom;   // 0x554 the generator the choosers draw from
     int mUnk558;                 // 0x558 cleared by the constructor
     int mUnk55C;                 // 0x55C cleared by Reset
