@@ -12,11 +12,11 @@ bool BitField::GetBit(int bit) const {
 }
 
 // How many bytes this bit field takes, its count included.
-int BitField::GetSizeInBytes() const {
-    return GetSizeInBytes(mNumBits);
+int BitField::GetMemoryImageSize() const {
+    return GetMemoryImageSize(mNumBits);
 }
 
 // How many bytes a bit field of the given number of bits takes, its count included.
-int BitField::GetSizeInBytes(int numBits) {
+int BitField::GetMemoryImageSize(int numBits) {
     return (numBits + 7) / 8 + sizeof(unsigned short);
 }

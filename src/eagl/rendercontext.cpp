@@ -170,7 +170,7 @@ void RenderContext::EndFrame() {
 void RenderContextPrivate::BreakPtCallback(unsigned int) {
     if (!gUseVSyncCallback) {
         gWaitingForEndFrameToken = false;
-        Device* device = Device::GetCurrentDevice();
+        Device* device = Device::Get();
         RenderContextPrivate& privateState = device->GetCurrentRenderContext()->mPrivate;
         if (!gEndFrameProcessed || !gUseVSyncCallback) {
             gDrawsDone = false;
@@ -199,7 +199,7 @@ void RenderContextPrivate::VSyncCallback(unsigned long) {
     if (!gDrawsDone)
         return;
 
-    Device* device = Device::GetCurrentDevice();
+    Device* device = Device::Get();
     RenderContextPrivate& privateState = device->GetCurrentRenderContext()->mPrivate;
     if (gEndFrameProcessed && gUseVSyncCallback)
         return;
@@ -226,7 +226,7 @@ void RenderContextPrivate::SetRenderContextStates() {
     GeoPrimStateExtension::gCullClockwise = mCullClockwise;
     GeoPrimStateExtension::gZWritesEnable = mZWritesEnable;
     GeoPrimStateExtension::SetRenderContextStates();
-    if (lbl_80627324) {
+    if (RenderContextExtensionBase::gEnableDestinationAlpha) {
         GXSetDither(mDitherEnable ? GX_TRUE : GX_FALSE);
     }
 }
@@ -237,11 +237,11 @@ void RenderContext::BeginFrame() {
     ++RenderContextPrivate::gBeginEndNestLevel;
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
-    Device::GetCurrentDevice()->mPrivate.SetCurrentRenderContext(this);
+    Device::Get()->mPrivate.SetCurrentRenderContext(this);
     GeoPrimStateExtension::gCullClockwise = privateState.mCullClockwise;
     GeoPrimStateExtension::gZWritesEnable = privateState.mZWritesEnable;
     GeoPrimStateExtension::SetRenderContextStates();
-    if (lbl_80627324) {
+    if (RenderContextExtensionBase::gEnableDestinationAlpha) {
         GXSetDither(privateState.mDitherEnable ? GX_TRUE : GX_FALSE);
     }
     ViewPortExtension::gpFirstViewPort = 0;
@@ -252,7 +252,7 @@ void RenderContextPrivate::ReceiveToken(unsigned short token) {
     if (token == 0x8000) {
         gWaitingForEndFrameToken = false;
     } else {
-        gCurrentToken = token;
+        gLastToken = token;
         if ((token & 0xF000) == 0x4000) {
             u32 topIn, topOut, bottomIn, bottomOut, cleared, copyClocks;
             unsigned int index = token & 0xFFF;
@@ -344,7 +344,7 @@ int RenderContext::GetColourDepth() const {
 }
 
 // Chooses whether to synchronize this screen with vertical blanking.
-void RenderContext::SetSyncOnVBL(bool enable) {
+void RenderContext::SetSyncToVBL(bool enable) {
     mPrivate.mSyncOnVBL = enable;
     RenderContextPrivate::gUseVSyncCallback = enable;
 }
@@ -444,25 +444,25 @@ void RenderContextExtensionBase::SetFogTableMode(FogTableMode mode) {
 }
 
 // Moves the start of the fog toward or away from the camera.
-void RenderContextExtensionBase::SetFogStartZ(float startZ) {
+void RenderContextExtensionBase::SetFogStart(float startZ) {
     mFogStartZ = startZ;
     EnactFogSettings();
 }
 
 // Sets the far distance used by the fog curve.
-void RenderContextExtensionBase::SetFogEndZ(float endZ) {
+void RenderContextExtensionBase::SetFogEnd(float endZ) {
     mFogEndZ = endZ;
     EnactFogSettings();
 }
 
 // Sets the active view's fog colour.
-void RenderContextExtensionBase::SetFogColour(const Colour& colour) {
+void RenderContextExtensionBase::SetFogColour(Colour colour) {
     mFogColour = colour;
     EnactFogSettings();
 }
 
 // Sets whether the active view corrects fog for position across the screen.
-void RenderContextExtensionBase::SetFogRangeAdjust(bool enable) {
+void RenderContextExtensionBase::SetFogRangeAdjustEnable(bool enable) {
     mFogRangeAdjust = enable;
     EnactFogSettings();
 }
@@ -475,48 +475,48 @@ void RenderContextExtensionBase::EnactFogSettings() const {
 }
 
 // The global bias used to override a texture's mipmap level selection.
-bool RenderContextExtensionBase::GetOverrideMipmapLODBias(float& bias) {
+bool RenderContextExtensionBase::GetMipmapLODBiasOverride(float& bias) {
     bias = gOverrideMipmapLODBias;
     return true;
 }
 
 // The global texture filter override.
-bool RenderContextExtensionBase::GetOverrideFilterMode(FilterModeOverride& mode) {
+bool RenderContextExtensionBase::GetFilterModeOverride(FilterModeOverride& mode) {
     mode = gOverrideFilterMode;
     return true;
 }
 
 // The global alpha-write override.
-bool RenderContextExtensionBase::GetOverrideAlphaWrites(AlphaWritesOverride& mode) {
+bool RenderContextExtensionBase::GetAlphaWritesOverride(AlphaWritesOverride& mode) {
     mode = gOverrideAlphaWrites;
     return true;
 }
 
 // The global mipmap filter override.
-bool RenderContextExtensionBase::GetOverrideMipMapMode(MipMapModeOverride& mode) {
+bool RenderContextExtensionBase::GetMipMapModeOverride(MipMapModeOverride& mode) {
     mode = gOverrideMipMapMode;
     return true;
 }
 
 // The global upper limit on texture anisotropy.
-void RenderContextExtensionBase::GetOverrideMaxAniso(AnisotropyOverride& maxAniso) {
+void RenderContextExtensionBase::GetMaxAnisotropyOverride(AnisotropyOverride& maxAniso) {
     maxAniso = gOverrideMaxAniso;
 }
 
 // Gives a copy operation both the screen buffer and its video mode.
-void RenderContextExtension::GetFrameBuffer(void*& buffer, GXRenderModeObj*& renderMode) const {
+void RenderContextExtension::GetXFBInformation(void*& buffer, GXRenderModeObj*& renderMode) const {
     buffer = mpBaseObject->mPrivate.mFrameBuffer;
     renderMode = mpBaseObject->mPrivate.mRenderMode;
 }
 
 // Controls whether the display copy clears the embedded frame buffer.
-void EAGL::EnableScreenClear(bool enable) {
-    RenderContextExtension::gDoScreenClear = enable ? GX_TRUE : GX_FALSE;
+void RenderContextExtension::SetScreenClearOptimization(bool enable) {
+    gDoScreenClear = enable ? GX_TRUE : GX_FALSE;
 }
 
 // Whether presenting this screen also clears the embedded frame buffer.
-bool EAGL::IsScreenClearEnabled() {
-    return RenderContextExtension::gDoScreenClear == GX_TRUE;
+bool RenderContextExtension::GetScreenClearOptimization() {
+    return gDoScreenClear == GX_TRUE;
 }
 
 // Sets the command buffer capacity before the frame buffers are initialized.
@@ -533,13 +533,13 @@ void RenderContextExtension::SetEFBCopy(int left, int top, int width, int height
 }
 
 // Sets the preferred video mode and vertical overscan adjustment.
-void RenderContextExtension::SetRenderMode(GXRenderModeObj* mode, unsigned short overscanY) {
-    RenderContextPrivate::gRenderMode = mode;
+void RenderContextExtension::SetRenderMode(GXRenderModeObj& mode, unsigned short overscanY) {
+    RenderContextPrivate::gRenderMode = &mode;
     RenderContextPrivate::gOverScanYAdjust = overscanY;
 }
 
 // Whether the renderer inserts GPU debug tokens.
-bool RenderContextExtension::IsDebugTokenEnabled() {
+bool RenderContextExtension::GetDebugTokenEnable() {
     return gIsDebugTokenEnabled;
 }
 

@@ -24,13 +24,10 @@ extern ViewPort* gFontView;
 extern EAGLInternal::ProjectionType gFontProjectionType;
 
 // Keeps the primitive settings used while drawing glyphs.
-GeoPrimState gFontState;
+GeoPrimState EAGLFont::savestate;
 
-} // namespace EAGL
-
-using namespace EAGL;
-
-static FontFormat textureFormats[] = {
+// The GX format of each direct-colour font atlas.
+FontFormat TexConvTable[] = {
     {GX_TF_I4, GSH_L_4},
     {GX_TF_I8, GSH_L_8},
     {GX_TF_IA4, GSH_AL_44},
@@ -41,16 +38,22 @@ static FontFormat textureFormats[] = {
     {GX_TF_CMPR, GSH_DXT1},
 };
 
-static FontFormat clutFormats[] = {
+// The GX format of each font palette.
+FontFormat CLUTConvTable[] = {
     {GX_TL_IA8, GSH_CLUT_AL_88},
     {GX_TL_RGB565, GSH_CLUT_RGB_565},
     {GX_TL_RGB5A3, GSH_CLUT_5A3},
 };
 
-static FontFormat indexedTextureFormats[] = {
+// The GX format of each palettized font atlas.
+FontFormat ITexConvTable[] = {
     {GX_TF_C4, GSH_P_4},
     {GX_TF_C8, GSH_P_8},
 };
+
+} // namespace EAGL
+
+using namespace EAGL;
 
 // Reads a GX float written into a font's state word.
 inline float EAGLFont::GetFloatState(const int* states, FontState state) {
@@ -116,8 +119,8 @@ void EAGLFont::createfont(FONT* font) {
     // Font atlases use the texture and palette formats listed above.
     if (!clut) {
         unsigned int format;
-        for (format = 0; format < sizeof(textureFormats) / sizeof(textureFormats[0]); ++format) {
-            if (textureFormats[format].shapeType == shape->type) {
+        for (format = 0; format < sizeof(TexConvTable) / sizeof(TexConvTable[0]); ++format) {
+            if (TexConvTable[format].shapeType == shape->type) {
                 break;
             }
         }
@@ -126,18 +129,18 @@ void EAGLFont::createfont(FONT* font) {
         }
         FontTexture* texture = (FontTexture*)states[TEXTURE];
         GXInitTexObj(&texture->mTexObj, (void*)INLINESHAPE_data(shape), shape->width, shape->height,
-                     (GXTexFmt)textureFormats[format].format, GX_CLAMP, GX_CLAMP, GX_FALSE);
+                     (GXTexFmt)TexConvTable[format].format, GX_CLAMP, GX_CLAMP, GX_FALSE);
     } else {
         unsigned int format;
-        for (format = 0; format < sizeof(indexedTextureFormats) / sizeof(indexedTextureFormats[0]); ++format) {
-            if (indexedTextureFormats[format].shapeType == shape->type) {
+        for (format = 0; format < sizeof(ITexConvTable) / sizeof(ITexConvTable[0]); ++format) {
+            if (ITexConvTable[format].shapeType == shape->type) {
                 break;
             }
         }
         unsigned char clutType = clut->type;
         unsigned int paletteFormat;
-        for (paletteFormat = 0; paletteFormat < sizeof(clutFormats) / sizeof(clutFormats[0]); ++paletteFormat) {
-            if (clutFormats[paletteFormat].shapeType == clutType) {
+        for (paletteFormat = 0; paletteFormat < sizeof(CLUTConvTable) / sizeof(CLUTConvTable[0]); ++paletteFormat) {
+            if (CLUTConvTable[paletteFormat].shapeType == clutType) {
                 break;
             }
         }
@@ -147,9 +150,9 @@ void EAGLFont::createfont(FONT* font) {
         FontTexture* texture = (FontTexture*)states[TEXTURE];
         GXTlutObj* tlut = &texture->mTlutObj;
         GXInitTexObjCI(&texture->mTexObj, (void*)INLINESHAPE_data(shape), shape->width, shape->height,
-                       (GXCITexFmt)indexedTextureFormats[format].format, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
+                       (GXCITexFmt)ITexConvTable[format].format, GX_CLAMP, GX_CLAMP, GX_FALSE, GX_TLUT0);
         GXInitTlutObj(tlut, (void*)INLINESHAPE_data(clut),
-                      (GXTlutFmt)clutFormats[paletteFormat].format, clut->width);
+                      (GXTlutFmt)CLUTConvTable[paletteFormat].format, clut->width);
     }
 
     ((FontTexture*)states[TEXTURE])->mShape = shape;
@@ -160,10 +163,10 @@ void EAGLFont::createfont(FONT* font) {
 void EAGLFont::startdraw(FONT* font) {
     float unused, width, height;
     int* states = font->states;
-    Device* device = Device::GetCurrentDevice();
+    Device* device = Device::Get();
     RenderContextBase* context = device->GetCurrentContext();
     gFontView = context->GetCurrentViewPort();
-    gFontState.EXTENSION_OBJ.mState = GeoPrimStateExtension::gCurrentState;
+    savestate.EXTENSION_OBJ.mState = GeoPrimStateExtension::gCurrentState;
 
     GeoPrimState drawState;
     drawState.SetPrimitiveType(PT_QUADLIST);
@@ -237,5 +240,5 @@ void EAGLFont::enddraw(FONT*) {
             GXSetProjection(gFontView->mPrivate.mProjection, GX_ORTHOGRAPHIC);
     }
     GeoPrimStateExtension::InvalidateGlobalCachedState();
-    gFontState.EXTENSION_OBJ.Use();
+    savestate.EXTENSION_OBJ.Use();
 }

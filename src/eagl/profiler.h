@@ -72,7 +72,7 @@ public:
 
     Profiler(ProfilerRegion& region);
     ~Profiler();
-    void StartProfileSection();
+    void OpenProfileSection();
     void CloseProfileSection();
     static void ProcessProfile();
     // Reads the low hardware timebase word.

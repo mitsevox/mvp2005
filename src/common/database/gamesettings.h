@@ -3,7 +3,11 @@
 #ifndef GAMESETTINGS_H
 #define GAMESETTINGS_H
 
+#include "unk/calendar.h"
+
 class cDatabaseTableManager;
+class cInGameState;
+struct cSceneUnkUnkC;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
 enum eGameMode {
@@ -70,12 +74,24 @@ public:
     int mGameMode;       // 0x22C an eGameMode
 };
 
-// The ballpark a game is played in. In progress: only what the choice of the crowd's sounds reads.
+// Where and when a game is played. In progress: the name is ours and most of the layout is unknown.
 struct BallparkInfo {
-    char mPad00[0x10];   // 0x00 layout unknown
+    char mPad00[0xC];    // 0x00 layout unknown
+    cSceneUnkUnkC* mPitchLog; // 0x0C the pitches that have been thrown
     float mAttendance;   // 0x10 the part of the ballpark that is full
-    char mPad14[0x28];   // 0x14 layout unknown
+    char mPad14[8];      // 0x14 layout unknown
+    int mUnk1C;          // 0x1C 0 and 1 have lines of their own when a game is introduced
+    char mPad20[4];      // 0x20 layout unknown
+    int mUnk24;          // 0x24
+    int mBallparkID;     // 0x28
+    int mClimate;        // 0x2C which city's temperatures the game has
+    char mPad30[0xC];    // 0x30 layout unknown
     int mCapacity;       // 0x3C
+    char mPad40[0x3C];   // 0x40 layout unknown
+    PackedCalendarDate mDate; // 0x7C
+    int mTimeOfDay;      // 0x80
+    int mLevel;          // 0x84 0 the major leagues, then the minors
+    int mUnk88;          // 0x88
 };
 
 // The holder of one set of settings. In progress.
@@ -83,6 +99,7 @@ struct cGameSettingsSlot {
     char mPad00[0xC];
     BallparkInfo* mBallpark;  // 0x0C
     cGameSettings* mSettings; // 0x10
+    cInGameState* mState;     // 0x14
 };
 
 // The settings of the game being played and the ones the menus edit. In progress.
