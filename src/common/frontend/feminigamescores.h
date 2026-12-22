@@ -26,7 +26,7 @@ struct cPitchingScores {
 
     char mPad0[0xAC];                    // 0x0 layout unknown
     int mPitchPoints[NUM_ROUND_PITCHES]; // 0xAC what each pitch of the round brought in
-    char mPadD4[0x4];                    // 0xD4 layout unknown
+    int mPitchCount;                     // 0xD4 the pitches thrown in the round
     int mTimed;                          // 0xD8 1 when the round is played against the clock
     char mPadDC[0x34];                   // 0xDC layout unknown
     int mRoundPoints;                    // 0x110
@@ -56,7 +56,7 @@ void fn_800B2390(cPitchingScores* scores);
 int fn_800B1FCC(cPitchingScores* scores);
 int fn_800B21C0(cPitchingScores* scores);
 int fn_800B2204(cPitchingScores* scores);
-// The seconds that a round against the clock starts with.
+// A number of points in a round against the clock, measured against those that the round asks for.
 int fn_800B2048(cPitchingScores* scores);
 // The text id of a kind of pitch.
 int fn_800B3150(cPitchingScores* scores, int kind);

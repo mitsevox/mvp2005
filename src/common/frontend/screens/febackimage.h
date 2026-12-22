@@ -21,6 +21,7 @@ public:
     virtual void OnExit();
 
     void SetPicture(const char* name);
+    void SetUnk14C(int value) { mUnk14C = value; }
 
 private:
     char mPictureName[12];

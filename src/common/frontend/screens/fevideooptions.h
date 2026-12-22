@@ -28,7 +28,7 @@ public:
     virtual bool OnLeftReleased(int pad);
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
     virtual void GetNextScreen(char* name);
 
     void Unk804DE138();

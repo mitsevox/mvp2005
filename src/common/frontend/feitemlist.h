@@ -47,6 +47,7 @@ public:
     // Fills the list with the teams of another league, 0 for the majors to 3 for Single-A, and shows
     // the one that showed there last.
     void SetLeague(int league, bool byTable); // 0x800D0074
+    int GetLeague() const { return mLeague; }
 
 protected:
     bool HasExtraTeams() const { return mExtraTeams; }
@@ -57,7 +58,6 @@ protected:
         AddTeams(false);
     }
     bool Wraps() const { return mWraps; }
-    int GetLeague() const { return mLeague; }
 
 private:
     int mIndex;

@@ -79,6 +79,6 @@ bool cFEBoxScores::OnDownReleased(int pad) {
 }
 
 // Always false, as for any screen.
-bool cFEBoxScores::Unk248(int value) {
+bool cFEBoxScores::Unk248(cFEElement* element) {
     return false;
 }

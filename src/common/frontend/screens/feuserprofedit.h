@@ -9,6 +9,7 @@ class cFEPopup;
 class cFEGridGroup;
 class cFENavBar;
 class cFEShapeList;
+class cFETKeyboard;
 class cFETextButton;
 class cFETextList;
 
@@ -36,12 +37,12 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
     void Unk804E8B40();
-    static void OnPopupClosed(int choice, int popup);
+    static void OnTypingCancelled();
     void SaveProfile();
     void ShowInfo();
     void Unk804E8780();
     bool Unk804E8A30(const unsigned short*);
-    static void OnNameEntered(const unsigned short* text, int unused);
+    static void OnNameEntered(const unsigned short* text);
     void SetProfileName(const unsigned short* name);
     static void OnActivateAnswer(int choice, cFEMenuScreen* owner);
     void Unk804E8E54(int value);
@@ -54,7 +55,7 @@ private:
     cFESpinGroup* mTeamSpin;
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
-    cFEScreen* mKeyboard;
+    cFETKeyboard* mKeyboard;
     cFEPopup* mPopup;
     int mUnk154;
     cFETextList* mTeamList;

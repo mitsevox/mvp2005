@@ -112,6 +112,7 @@ public:
     // Gives a side a controller, or -1 for none, and its player a name.
     void SetController(int side, int controller);
     void SetUserName(int controller, const unsigned short* name);
+    const unsigned short* GetUserName(int controller) const { return mUserNames[controller]; }
     // Whether a controller shakes.
     void SetRumble(int controller, int rumble);
     int GetRumble(int controller) const;

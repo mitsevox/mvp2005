@@ -24,7 +24,7 @@ public:
     virtual bool OnRight(int pad);
     virtual bool OnRightReleased(int pad);
     virtual void OnNavBar(int command, int pad);
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
     // Lists what the points of the selected row were given for.

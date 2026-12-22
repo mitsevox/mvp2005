@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFETKeyboard;
 class cFETextList;
 
 // Makes a new player or changes one: the name, the looks, the skills, the pitches and the zones a
@@ -38,7 +39,7 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void Unk240();
-    virtual bool Unk248(int value);
+    virtual bool Unk248(cFEElement* element);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 
@@ -55,7 +56,7 @@ public:
     static bool MayNotLeave() { return false; }
 
 private:
-    cFEScreen* mKeyboard;
+    cFETKeyboard* mKeyboard;
     char mPad138[0x4cc]; // Not read yet.
     cFESpinGroup* mAttribSpin;
     char mPad608[0x10]; // Not read yet.

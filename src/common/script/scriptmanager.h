@@ -180,6 +180,8 @@ public:
     bool StartPinchRunners();
     void StopScenePlayback();
 
+    int IsNewPitcher() const { return mNewPitcher; }
+
 private:
     void StartJumbotronScripts();
     void IgnoreScriptEvent(int id, cGameEvent* event);

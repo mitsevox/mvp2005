@@ -35,6 +35,7 @@ public:
     // The file a movie is in. The text is overwritten by the next call.
     const char* GetPath(int movie);
 
+    int IsPaused() const { return mPaused; }
     // Remembers the movie that is playing, for the way back from a game.
     void KeepMenuMovie() { mMenuMovie = mMovie; }
 

@@ -277,10 +277,11 @@ public:
     void SetUpBullpenFieldPair();
     // Replace the on-field player and send the resulting roster-change notifications.
     int SubstitutePlayer(int side, cPlayer* incoming, cPlayer* outgoing, int eventDetail);
+    // Has every player work out anew how fast they run.
+    void RefreshRunRates();
 
 private:
     void Clear();
-    void RefreshRunRates();
     void SaveLineup(cLineupSnapshot* snapshot);
     int RestoreLineup();
     void SetUpScenario();
