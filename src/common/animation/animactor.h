@@ -163,7 +163,7 @@ struct cAnimTrack {
     COORD3 mPosition;           // 0x00 the blended position
     unsigned int mNoPose : 1;   // 0x0C either stream had no pose
     unsigned int mMode : 3;     //      the from stream's mode
-    unsigned int mFlag : 1;     //      cleared by Reset; not read by matched code
+    int mFlag : 1;              //      a player in it is left-handed
     float mWeight;              // 0x10 how far from mFrom to mTo, 0 to 1
     int mFrame;                 // 0x14 the from stream's frame, -1 when empty
     const unsigned int* mFrom;  // 0x18

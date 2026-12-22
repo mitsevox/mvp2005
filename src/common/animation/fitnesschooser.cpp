@@ -22,7 +22,6 @@ float fn_8037A06C(const COORD3* start, const COORD3* end, const COORD3* otherSta
 void fn_8018C4D0(cBallActor* ball, const COORD3* position, int, float, float time, float);
 int fn_8024B99C(cPlayer* player, const COORD3* from, const COORD3* to, COORD3* wall, COORD3* normal,
                 int* hit);
-void fn_80244D4C(cPlayer* player, int count, int* nodes, COORD3* positions, float time);
 void MATRIX4_multyrot(const MATRIX4* matrix, float turns, MATRIX4* result);
 }
 
@@ -757,7 +756,7 @@ void cFitnessChooser::PredictNodes(cChooseContext* context, float time, int coun
 
         float at = from;
         while (at < to + step) {
-            fn_80244D4C(player, count, nodes, positions, at - now);
+            player->GetNodesAtTime(at - now, count, nodes, positions);
             pose = &lbl_8068D5E4[index].mSamples[next];
             pose->Pack(count, positions);
             if (++next == cNodePrediction::SAMPLE_COUNT)
@@ -897,7 +896,7 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
     bool first = true;
     cPlayer* player = context->GetPlayer();
     int count = mAnimations.GetAnimationCount();
-    cPlayer* runner = (cPlayer*)player->mInt928;
+    cPlayer* runner = player->mTagRunner;
     COORD3 tagPoints[3];
     COORD3 now[cPackedPose::NODE_COUNT];
     COORD3 later[cPackedPose::NODE_COUNT];
@@ -936,7 +935,7 @@ void cFitnessChooser::FindBestTag(cChooseContext* context, cChoice* choice) {
         position = player->mPosition;
         onBase = FindBaseWithRunner(player, runner, &base, &side, &baseDistance);
         if (onBase) {
-            fn_80244D4C(runner, cPackedPose::NODE_COUNT, nodes, later, 0.1f);
+            runner->GetNodesAtTime(0.1f, cPackedPose::NODE_COUNT, nodes, later);
             COORD3 basePosition = GetBasePosition(base);
             distance = GetPoseDistance(&single, &basePosition, later, 0);
             if (distance < 1296.0f)

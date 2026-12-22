@@ -7,6 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/runner/runattrib.h"
 #include "common/ai/fielder/fielderaiprivate.h"
@@ -14,10 +15,17 @@
 #include "common/animation/chooser.h"
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/assetmanager.h"
+#include "common/camera/presentationcamera.h"
+#include "common/geomlib/geom.h"
+#include "common/spline.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "gamelib/gamelib.h"
 #include "gc/exception/basepositions.h"
+#include "unk/debugtext.h"
+#include "unk/native_render_api.h"
+#include "unk/unk_803249D4.h"
 #include <math.h>
+#include <stdio.h>
 
 // The highest rating, and the highest level of a rating kept on the level scale.
 #define MAX_RATING 99
@@ -27,6 +35,32 @@
 static const int sLevelRatings[] = {
     0, 10, 20, 30, 40, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 99, 101
 };
+
+// What each rating gains in the majors and in the minor leagues, by slot.
+static int sMajorLeagueBoosts[NUM_ATTRS] = { 0 };
+static int sMinorLeagueBoosts[NUM_ATTRS] = {
+    0, 20, 20, 10, 0, 20, 30, 0, 0, 0, 15, 15, 0, 20, 25
+};
+
+cAttributeOverride gAttributeOverride;
+cAttributeBoost gAttributeBoost;
+
+// Two zero points this file holds and does not read.
+#include "common/ai/general/zeropoints.h"
+
+// The settings every player shares. The records hold nothing: the numbers are their classes' own.
+static cPlayerFieldingTuning sFieldingTuning;
+static cPlayerModelScaleTuning sModelScaleTuning;
+static cThrowMeterTunables sThrowMeterTunables;
+static cPlayerRatingThresholdTuning sRatingThresholdTuning;
+static cPlayerAttributeBlendTuning sAttributeBlendTuning;
+static cPlayerTuningUnkCCF0 sTuningUnkCCF0;
+static cPlayerThrowRatingTuning sThrowRatingTuning;
+static cPlayerTuningUnkCCF8 sPickoffTuning;
+static cPlayerInjuryTuning sInjuryTuning;
+
+// The error a throw picks up along the throw meter.
+static cSpline sThrowErrorSpline;
 
 // The slot a pitcher rating id adjusts: ids 4, 9, 14, 19 and 24 are control, 0 and 27 stamina.
 int cAttributeModifier::PitcherSlot(int id)
@@ -249,6 +283,38 @@ cAttributeBoost::cAttributeBoost()
     SetOn(0);
 }
 
+// How high a league is: the majors, then the three levels of the minors.
+enum eLeagueLevel {
+    LEAGUELEVEL_MAJORS,
+    LEAGUELEVEL_AAA,
+    LEAGUELEVEL_AA,
+    LEAGUELEVEL_A
+};
+
+extern "C" int fn_80084114(int league);
+
+// Sets the boosts for a new game: none for the majors and the same table for every minor league.
+void cAttributeBoost::StartGame(cScene* scene)
+{
+    mBoosts[0] = sMajorLeagueBoosts;
+    mBoosts[1] = sMinorLeagueBoosts;
+    mBoosts[2] = sMinorLeagueBoosts;
+    mBoosts[3] = sMinorLeagueBoosts;
+    cInGameState* game = scene->mBackend->mGame.mState;
+    int home = game->mTeams[0].mTeamInfo.ReadInt(0, 0);
+    int away = game->mTeams[1].mTeamInfo.ReadInt(0, 0);
+    if (home == 10)
+        home = 0;
+    if (away == 10)
+        away = 0;
+    int homeLevel = fn_80084114(home);
+    int awayLevel = fn_80084114(away);
+    eLeagueLevel homeBoost = CLAMP((eLeagueLevel)homeLevel, LEAGUELEVEL_MAJORS, LEAGUELEVEL_A);
+    eLeagueLevel awayBoost = CLAMP((eLeagueLevel)awayLevel, LEAGUELEVEL_MAJORS, LEAGUELEVEL_A);
+    mLevel = homeBoost > awayBoost ? awayBoost : homeBoost;
+    mActive = mLevel >= LEAGUELEVEL_AAA && mLevel <= LEAGUELEVEL_A;
+}
+
 // The boost for slot on team side's rating; a level slot moves by the level the boost falls in.
 int cAttributeBoost::Adjust(int slot, int value, int side)
 {
@@ -306,7 +372,7 @@ void cTeamAttributeModifier::Set(int slot, int value)
 cPlayer::cPlayer(cScene* scene, int int704, int int708, char byte70C)
     : cPlayerActor(3, scene), cPlayerPitcher(this), cPlayerRunnerWatch(this),
       cPlayerStatistics(this), cPlayerRatings(this), cPlayerPart58C(this), mInt704(int704),
-      mInt708(int708), mByte70C(byte70C), mPartA0C(this)
+      mInt708(int708), mByte70C(byte70C), mBattingRatings(this)
 {
     gPlayerCount++;
     mActions = 0;
@@ -358,7 +424,7 @@ void cPlayer::Init()
     cPlayerPitcher::Reset();
     cPlayerRunnerWatch::Reset();
     cPlayerPart58C::Reset();
-    mPartA0C.Reset();
+    mBattingRatings.Reset();
     m5F4.Reset();
     mFloat614 = 0.0f;
     mFlag71C_1000 = 0;
@@ -373,7 +439,7 @@ void cPlayer::Init()
     mFlag71C_8000 = 0;
     mFlag71C_4000 = 0;
     mFlag71C_2000 = 0;
-    mFlag71C_400 = 0;
+    mHasLastLookPoint = 0;
     mFlag71C_200 = 0;
     mFloat720 = 65.26f;
     mFloat724 = 157.7f;
@@ -444,7 +510,7 @@ void cPlayer::Init()
     mInt914 = 0;
     mPlayer918 = 0;
     mPos91C = gNoCoords;
-    mInt928 = 0;
+    mTagRunner = 0;
     mInt92C = 15;
     mInt930 = 0;
     mInt938 = 0;
@@ -466,35 +532,35 @@ void cPlayer::Init()
     }
     mBatHand = 0;
     mThrowHand = 0;
-    mIntA04 = 0;
+    mPitcherHand = 0;
     mLeftHanded = 0;
     mFloatABC = 0.0f;
     mFloatAC0 = 0.0f;
-    mIntAC4 = 0;
-    mFloatAC8 = -1.0f;
-    mFloatACC = -1.0f;
-    mFloatAD0 = -1.0f;
-    mPosAD4 = gZeroCoord3;
-    mIntAE0 = 0;
-    mFloatAE4 = -1.0f;
-    mIntAE8 = 0;
-    mPosAEC = gZeroCoord3;
-    mPosAEC.y = -1000.0f;
-    mPosAF8 = gZeroCoord3;
-    mIntB04 = 0;
-    mIntB08 = 0;
-    mIntB0C = 8;
-    mFlagB3C_0 = 0;
-    mFloatB10 = 0.0f;
-    mFloatB14 = 0.0f;
-    mFloatB18 = -1.0f;
-    mIntB1C = 0;
-    mPosB20 = gZeroCoord3;
+    mDustOn = 0;
+    mDustStart = -1.0f;
+    mDustEnd = -1.0f;
+    mDustTime = -1.0f;
+    mDustDirection = gZeroCoord3;
+    mQueuedAnimation = 0;
+    mQueuedTime = -1.0f;
+    mAnimationQueued = 0;
+    mLookPoint = gZeroCoord3;
+    mLookPoint.y = -1000.0f;
+    mLastLookPoint = gZeroCoord3;
+    mLookObject = 0;
+    mLookKind = LOOK_KIND_NONE;
+    mLookState = LOOK_NONE;
+    mLookAtBall = 0;
+    mLookTime = 0.0f;
+    mLookDuration = 0.0f;
+    mLookTimeLeft = -1.0f;
+    mLookSide = 0;
+    mShownLookPoint = gZeroCoord3;
     mPosB2C = gZeroCoord3;
-    mFloatB38 = 0.0f;
-    mFlagB3C_1 = 0;
-    mFlagB3C_2 = 0;
-    mFlagB3C_3 = 0;
+    mShownLookWeight = 0.0f;
+    mShownLookAtBall = 0;
+    mLookOverShoulder = 0;
+    mWatchingBall = 0;
     mBreakBatCheat = 0;
     mFlagB3C_5 = 0;
     mPowerHitterCheat = 0;
@@ -639,10 +705,10 @@ bool cPlayer::GetBatterAnimationPosition(COORD3* position)
     return false;
 }
 
-// Sets up the transition using the ball currently owned by the scene.
-void cPlayer::SetSceneBallTransition(float duration, int options)
+// Turns the player's head to the ball in play and keeps it on it.
+void cPlayer::LookAtBall(float duration, int overShoulder)
 {
-    fn_80249B40(this, mScene->mBall, duration, options, 1);
+    LookAt(mScene->mBall, duration, overShoulder, 1);
 }
 
 // Blends from the saved first value while its frame counter is active.
@@ -671,13 +737,13 @@ float cPlayer::BlendCounter8E0(float value)
     return value;
 }
 
-// Records the start time before running the player's pending update.
-void cPlayer::BeginPendingUpdate(int mode)
+// Has the player play an animation as soon as they can.
+void cPlayer::QueueAnimation(int mode)
 {
-    mIntAE0 = mode;
-    mFloatAE4 = mScene->GetFrameTime();
-    mIntAE8 = 1;
-    Unk80249750();
+    mQueuedAnimation = mode;
+    mQueuedTime = mScene->GetFrameTime();
+    mAnimationQueued = 1;
+    PlayQueuedAnimation();
 }
 
 // Asks the scene's runner AI to complete this player's lead with the given style.
@@ -737,7 +803,7 @@ void cPlayer::RefreshRunRates()
         if (mInt704 != team->mRecord.mManagerID)
             RefreshRunScale();
     }
-    float speed = Unk80249070();
+    float speed = GetRunSpeed();
     mFloat72C = speed;
     mFloat728 = speed * 0.838f;
     mFloat724 = speed * 0.599f;
@@ -911,10 +977,10 @@ void cPlayer::SetRecord5F4(float value, int value4, int value8, int valueC, int 
     m5F4.mInt1C = value1C;
 }
 
-// Updates the value at +0xB18 independently of the paired state at +0xB10 and +0xB14.
-void cPlayer::SetFloatB18(float value)
+// The player stops looking after so many seconds.
+void cPlayer::SetLookTimeLeft(float value)
 {
-    mFloatB18 = value;
+    mLookTimeLeft = value;
 }
 
 // Advances the +0x8D4 counter until it reaches its stored limit.
@@ -1055,7 +1121,7 @@ int cPlayer::Unk8023EB80(int index)
 float cPlayer::GetScaledRunSpeed(float scale)
 {
     float low = 0.0f;
-    float high = Unk80249070();
+    float high = GetRunSpeed();
     float speed = low + scale * (high - low);
     return speed;
 }
@@ -1066,7 +1132,7 @@ void cPlayer::Unk8024C0D0()
     RefreshRunScale();
     Unk802526D8();
     RefreshRunnerRatings();
-    mPartA0C.RefreshRatings();
+    mBattingRatings.RefreshRatings();
 }
 
 // The year of the uniform a side's player wears.
@@ -1237,10 +1303,10 @@ void cPlayer::RefreshHands()
             mThrowHand = mSlot == 1 ? 0 : mAppearance.mThrows;
         }
         if (otherTeam->mLineup.mPositions[POSITION_PITCHER] != NO_ROSTER_INDEX)
-            mIntA04 = otherTeam->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadInt(
+            mPitcherHand = otherTeam->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadInt(
                 PLAYERATTRIB_THROWS, otherTeam->mLineup.mPositions[POSITION_PITCHER]);
         else
-            mIntA04 = 1;
+            mPitcherHand = 1;
         mBatHand = mAppearance.mBats;
         if (mBatHand == 2) {
             if (fn_801A6DB8(scene)->mUnk74 && mSlot == 9) {
@@ -1250,7 +1316,7 @@ void cPlayer::RefreshHands()
                 else
                     mBatHand = 1;
             } else {
-                mBatHand = mIntA04 == 1 ? 0 : 1;
+                mBatHand = mPitcherHand == 1 ? 0 : 1;
             }
         }
     } else {
@@ -1356,74 +1422,107 @@ void cPlayer::SetDefaultAppearance()
     mShownAppearance = mAppearance;
 }
 
-// Runs the player's pending update when the state at +0xAE8 is active.
-void cPlayer::Unk80249724()
+// Plays the animation that waits for the player, if there is one.
+void cPlayer::UpdateQueuedAnimation()
 {
-    if (mIntAE8 != 0)
-        Unk80249750();
+    if (mAnimationQueued != 0)
+        PlayQueuedAnimation();
 }
 
-// Tests the player states that the runner permits at this transition.
-int cPlayer::IsModeB0CInRange()
+// Plays the animation that was asked for: at once where the one playing leaves room for it, or a
+// sixth of a second later. It plays faster the longer it has waited.
+void cPlayer::PlayQueuedAnimation()
+{
+    cPlayerNode618* node = (cPlayerNode618*)mNodes618[0];
+    float now = mScene->GetFrameTime();
+    float speed = -1.0f;
+    float length = 2.0f / 3.0f;
+    float wait = 1.0f / 6.0f;
+    int ready = 0;
+    if (now > mQueuedTime + wait) {
+        ready = 1;
+        speed = wait / length + 1.0f;
+    } else {
+        unsigned int kind = node->mKindId;
+        if (IsAnimationCode3_4_7Or16(this, 0) && kind != 0x58A2B20F && kind != 0xB4F5C907 &&
+            node->GetPreviousAnimationKind() == 0) {
+            ready = 1;
+            speed = (now - mQueuedTime) / length + 1.0f;
+        }
+    }
+    if (ready) {
+        speed = CLAMP(speed, 1.0f, 1.5f);
+        SetPlaySpeed(speed);
+        node->Unk803814A4(4.0f, mQueuedAnimation, 1);
+        mAnimationQueued = 0;
+        mQueuedTime = -1.0f;
+        mQueuedAnimation = 0;
+    } else if (IsAnimationCode30(this, 0)) {
+        node->Unk803814A4(4.0f, 0xEA68D008, 1);
+    }
+}
+
+// Whether there is something the player looks at.
+int cPlayer::IsLooking()
 {
     int active = 0;
-    switch (mIntB0C) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
+    switch (mLookState) {
+    case LOOK_TURNING_TO:
+    case LOOK_TURNING_BACK:
+    case LOOK_ON:
+    case LOOK_LOSING:
+    case LOOK_FINDING:
+    case LOOK_BEHIND:
         active = 1;
         break;
     }
     return active;
 }
 
-// Changes the flag before refreshing the player's state.
-void cPlayer::SetFlagB3C3(int enabled)
+// Has the player's head follow the ball in play, or stop doing so.
+void cPlayer::SetWatchingBall(int enabled)
 {
-    mFlagB3C_3 = enabled;
-    Unk80249D64(enabled);
+    mWatchingBall = enabled;
+    EnableLook(enabled);
 }
 
-// Moves the player's current mode between enabled and disabled states.
-void cPlayer::Unk80249D64(int enabled)
+// Turns the player's head to what there is to look at, or back from it.
+void cPlayer::EnableLook(int enabled)
 {
     if (enabled) {
-        switch (mIntB0C) {
-        case 2:
-            mIntB0C = 1;
+        switch (mLookState) {
+        case LOOK_TURNING_BACK:
+            mLookState = LOOK_TURNING_TO;
             break;
-        case 0:
-            mIntB0C = 1;
-            mFloatB10 = 0.0f;
+        case LOOK_OFF:
+            mLookState = LOOK_TURNING_TO;
+            mLookTime = 0.0f;
             break;
         }
     } else {
-        switch (mIntB0C) {
-        case 1:
-        case 4:
-        case 5:
-            mIntB0C = 2;
+        switch (mLookState) {
+        case LOOK_TURNING_TO:
+        case LOOK_LOSING:
+        case LOOK_FINDING:
+            mLookState = LOOK_TURNING_BACK;
             break;
-        case 3:
-            mIntB0C = 2;
-            mFloatB10 = mFloatB14;
+        case LOOK_ON:
+            mLookState = LOOK_TURNING_BACK;
+            mLookTime = mLookDuration;
             break;
-        case 6:
-            mIntB0C = 0;
+        case LOOK_BEHIND:
+            mLookState = LOOK_OFF;
             break;
         }
     }
 }
 
-// Keeps the rate proportional when the reference scale changes.
-void cPlayer::ScaleRateB10(float scale)
+// Changes how long the head takes to turn, leaving it turned as far as it is.
+void cPlayer::SetLookDuration(float scale)
 {
-    if (scale != mFloatB14) {
-        mFloatB10 *= scale / mFloatB14;
-        mFloatB14 = scale;
+    if (scale != mLookDuration) {
+        mLookTime *= scale / mLookDuration;
+        mLookDuration = scale;
     }
 }
 
@@ -1462,14 +1561,6 @@ float cPlayer::BlendControlTuningValues(int cpuSelector, int userSelector, float
         result = BlendTuningValues(low, high, userSelector);
     return result;
 }
-
-extern cPlayerFieldingTuning lbl_8068CCDC;
-extern cThrowMeterTunables lbl_8068CCE4;
-extern cPlayerRatingThresholdTuning lbl_8068CCE8;
-extern cPlayerAttributeBlendTuning lbl_8068CCEC;
-extern cPlayerThrowRatingTuning lbl_8068CCF4;
-extern cPlayerTuningUnkCCF8 lbl_8068CCF8;
-extern cPlayerInjuryTuning lbl_8068CCFC;
 
 // Finds the nearest base in the field plane, with optional squared distance.
 int cPlayer::GetNearestBase(float* distanceSquared)
@@ -1602,7 +1693,7 @@ void cPlayer::RefreshHandedness()
 // Whether the player is left-handed in the pose a track is showing.
 int cPlayer::SceneSlot5(int track)
 {
-    return GetTrack(track)->mFlag;
+    return GetTrack(track)->mFlag != 0;
 }
 
 // Whether the player is good enough for the best moves: true but for a bench player, and for one
@@ -1943,8 +2034,6 @@ float cPlayer::GetModelScaleFactor() const
     return mModelScaleFactor;
 }
 
-extern cPlayerModelScaleTuning lbl_8068CCE0;
-
 // Scales the model uniformly from the player's size in inches.
 void cPlayer::SetModelScaleFromSize(float sizeInches)
 {
@@ -1957,7 +2046,7 @@ void cPlayer::SetModelScaleFromSize(float sizeInches)
 // Identifies the player's shared model-scale tuning record.
 cPlayerModelScaleTuning* cPlayer::GetModelScaleTuning()
 {
-    return &lbl_8068CCE0;
+    return &sModelScaleTuning;
 }
 
 // Returns the heading as the yaw of an otherwise unrotated orientation.
@@ -2284,43 +2373,43 @@ float cPlayer::ApplyRunSkillScale(float speed)
 // Supplies the settings shared by the fielder's position and pursuit checks.
 cPlayerFieldingTuning* cPlayer::GetFieldingTuning()
 {
-    return &lbl_8068CCDC;
+    return &sFieldingTuning;
 }
 
 // Supplies the settings used by the player's rating threshold checks.
 cPlayerRatingThresholdTuning* cPlayer::GetRatingThresholdTuning()
 {
-    return &lbl_8068CCE8;
+    return &sRatingThresholdTuning;
 }
 
 // Supplies the settings associated with the player's attribute blend.
 cPlayerAttributeBlendTuning* cPlayer::GetAttributeBlendTuning()
 {
-    return &lbl_8068CCEC;
+    return &sAttributeBlendTuning;
 }
 
 // Supplies the shared throw-rating settings.
 cPlayerThrowRatingTuning* cPlayer::GetThrowRatingTuning()
 {
-    return &lbl_8068CCF4;
+    return &sThrowRatingTuning;
 }
 
 // Supplies the shared settings consulted by the pitching adjustment.
 cPlayerTuningUnkCCF8* cPlayer::GetPitchingAdjustmentTuning()
 {
-    return &lbl_8068CCF8;
+    return &sPickoffTuning;
 }
 
 // Supplies the shared registration for player injury settings.
 cPlayerInjuryTuning* cPlayer::GetInjuryTuning()
 {
-    return &lbl_8068CCFC;
+    return &sInjuryTuning;
 }
 
 // Returns the shared throw-meter settings for this player.
 cThrowMeterTunables* cPlayer::GetThrowMeterTunables()
 {
-    return &lbl_8068CCE4;
+    return &sThrowMeterTunables;
 }
 
 // The current game's blend factor for the requested tuning value.
@@ -2465,7 +2554,7 @@ void cPlayerActor::Init()
     mAppearance.Reset();
     mShownAppearance.Reset();
     mInt448 = 0;
-    mInt450 = 0;
+    mHeldBall = 0;
     mInt454 = 0;
     mSlot = -1;
     mInt45C = -1;
@@ -2504,4 +2593,914 @@ void cPlayerAppearance::Reset()
     ClearDirt();
     mUniformFlagB4 = 0;
     mOldUniform = 0;
+}
+
+extern signed char lbl_806EF9C6;
+extern bool gDisplayNames;
+extern int lbl_8068CD0C;
+extern int lbl_8061D394;
+extern int lbl_8061D2B0;
+extern float lbl_8061D488;
+
+extern "C" {
+COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
+int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
+COORD3 fn_8031EE20(cPresentationView* view, const COORD3& position);
+int fn_8037F2C4(cPlayerNode618* node, char** lines, int count);
+int fn_8037EDFC(cPlayerNode618* node, int bone, int, COORD3* position, MATRIX3* rotation,
+                float time, float rate);
+bool fn_80245868(cPlayer* player, const COORD3* hand, int kind, int value8, int valueC, int value10,
+                 int value14, int value18, int value1C, int delayed);
+}
+
+extern float gParticleStartDelay;
+extern float gParticleEndDelay;
+extern float gParticleYOffset;
+extern float lbl_8061D4C4;
+struct cUnk8061FE10 {
+    char mPad0[0x110];
+    int mUnk110;
+};
+extern cUnk8061FE10* lbl_8061FE10;
+extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
+
+// Where a run starts.
+static inline COORD3 GetStartPosition(cChooseTarget* start)
+{
+    COORD3 position = start->GetPosition();
+    return position;
+}
+
+// How far apart two points are along the ground.
+static inline float FlatDistance(const COORD3& a, const COORD3& b)
+{
+    return Sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
+}
+
+// The heading along the ground from one point to another.
+static inline float GetHeadingBetween(const COORD3& from, const COORD3& to)
+{
+    return atan2f(to.x - from.x, to.z - from.z);
+}
+
+// How the difficulty and the speed sliders change how fast the player runs: 0.8 to 1.2 times their
+// speed. 1 for players who don't run in a game.
+float cPlayer::GetRunSkillScale()
+{
+    cScene* scene = mScene;
+    if (scene->mMode == 1)
+        return 1.0f;
+    int slot = mSlot;
+    if (slot < 0 || slot > 13 || !scene)
+        return 1.0f;
+    int fielder = slot >= 0 && slot < NUM_INFIELDERS + NUM_OUTFIELDERS;
+    int runner = slot >= 9 && slot <= 12;
+    int cpu = scene->GetControllerSlot(mInt708) == -1;
+    if (cpu)
+        GetUserDifficulty();
+    else
+        GetDifficulty();
+    int outfielder = slot >= NUM_INFIELDERS && slot < NUM_INFIELDERS + NUM_OUTFIELDERS;
+    float scale = 1.0f;
+    if (fielder) {
+        if (cpu) {
+            if (outfielder) {
+                scale = GetTuningBlend(TUNING_CPU_OUTFIELDER_SPEED);
+                const float change[4] = { -0.1f, -0.1f, -0.05f, -0.0f };
+                scale += change[GetDifficulty()];
+            } else {
+                scale = GetTuningBlend(TUNING_CPU_INFIELDER_SPEED);
+                const float change[4] = { -0.3f, -0.3f, -0.3f, -0.25f };
+                scale += change[GetDifficulty()];
+            }
+        } else if (outfielder) {
+            if (mScene->mUnk700->mFielderAI->IsLivePlaySceneState1()) {
+                scale = GetTuningBlend(TUNING_OUTFIELDER_ASSISTED_SPEED);
+                const float change = 0.05f;
+                scale += change;
+            } else {
+                scale = GetTuningBlend(TUNING_OUTFIELDER_MANUAL_SPEED);
+                const float change = 0.2f;
+                scale += change;
+            }
+        } else {
+            if (mScene->mUnk700->mFielderAI->IsLivePlaySceneState1()) {
+                scale = GetTuningBlend(TUNING_INFIELDER_ASSISTED_SPEED);
+            } else {
+                scale = GetTuningBlend(TUNING_INFIELDER_MANUAL_SPEED);
+                const float change = 0.2f;
+                scale += change;
+            }
+        }
+    } else if (runner) {
+        if (cpu)
+            scale = GetTuningBlend(TUNING_CPU_BASERUNNING_SPEED);
+        else
+            scale = GetTuningBlend(TUNING_BASERUNNING_SPEED);
+    }
+    scale = Interpolate(0.8f, scale, 1.2f);
+    return scale;
+}
+
+// Counts down to a catch that was put off, and tries it with the left hand where it is by then. A
+// ball already in hand calls it off.
+void cPlayer::UpdateDelayedCatch(cPlayer* player)
+{
+    if (player->m5F4.mFloat0 > 0.0f) {
+        if (player->mHeldBall && player->mHeldBall->mAttachedPlayer) {
+            player->m5F4.mFloat0 = 0.0f;
+        } else {
+            player->m5F4.mFloat0 -= 1.0f;
+            mInt938 = 1;
+            COORD3 hand;
+            player->mNodeAB8->GetNode(lbl_806EF9C6, &hand, 0, 0);
+            if (hand.y < 0.0f)
+                hand.y = 0.0f;
+            TryCatch(&hand, player->m5F4.mInt4, player->m5F4.mInt8, player->m5F4.mIntC,
+                     player->m5F4.mInt10, player->m5F4.mInt14, player->m5F4.mInt18,
+                     player->m5F4.mInt1C, 1);
+        }
+    }
+}
+
+// Works out how high the ground is where the player starts.
+void cPlayer::RefreshGroundHeight()
+{
+    COORD3 position = mPosition;
+    position.y = 0.0f;
+    float height = 0.0f;
+    if (mScene->mMode == 1)
+        return;
+    if (mSlot == 15) {
+        height = fn_80183A44(mScene->mStadium, mInt708, 0).y;
+    } else if (mSlot == 16) {
+        if (position.x > 0.0f || position.z > 0.0f)
+            height = fn_80183A44(mScene->mStadium, mInt708, 2).y;
+    } else if (mSlot == 13 || mSlot == 17) {
+        int standing = 1;
+        for (cPlayerAction* action = mActions; action; action = action->mNext) {
+            if (action->mKind == 4) {
+                standing = 0;
+                break;
+            }
+        }
+        if (standing) {
+            position = GetVec320();
+            cStadium* stadium = mScene->mStadium;
+            float floor = 0.0f;
+            int found = 0;
+            if ((unsigned int)mInt708 <= 1 && stadium) {
+                COORD3 spot = position;
+                found = fn_801850B4(stadium, &spot, mInt708, &floor);
+            }
+            if (found)
+                height = floor;
+        }
+    } else if (mSlot == 9) {
+        height = -0.5f;
+    }
+    mFloat624 = height;
+}
+
+// Writes lines of text on the screen over the player, one under the other.
+void cPlayer::DrawTextOverPlayer(float x, float y, int count, char** lines, int centred)
+{
+    cScene* scene = mScene;
+    COORD3 position = GetPose()->mPosition;
+    if (count > 0) {
+        COORD3 screen = fn_8031EE20(scene->GetLayer(1), position);
+        for (int i = 0; i < count; i++) {
+            static const float lineHeight = 0.03f;
+            COORD3 corner = screen;
+            cRenderManager* render = lbl_8061FEDC;
+            if (centred)
+                corner.x -= render->MeasureTextWidthFraction((unsigned char*)lines[i]) * 0.5f;
+            PrintDebugText(corner.x, corner.y, lines[i]);
+            screen.y += lineHeight;
+        }
+    }
+}
+
+// Writes what the debug settings ask for over the player: their name, the animations they are
+// playing and the detail level of their model.
+void cPlayer::DrawDebugText()
+{
+    cScene* scene = mScene;
+    int show = 1;
+    int count = 0;
+    int centred = 0;
+    char text[32][80];
+    char* lines[32];
+    for (int i = 0; i < 32; i++)
+        lines[i] = text[i];
+    if (show) {
+        if (gDisplayNames && mSlot != 14 && mSlot != 17) {
+            CopyRosterName(1, lines[count]);
+            count = 1;
+            centred = 1;
+        }
+        if (lbl_8068CD0C) {
+            count += fn_8037F2C4((cPlayerNode618*)mNodes618[lbl_8068CD0C - 1], &lines[count], 32 - count);
+            centred = 0;
+        }
+    }
+    cSceneUnk54C* view = scene->mUnk54C;
+    int level = scene->mUnk550;
+    int hidden = 0;
+    if (view)
+        hidden = view->mUnk10->mUnk14;
+    if (!hidden && view->mUnk54 != 1) {
+        if (lbl_8061D394) {
+            sprintf(lines[0], "LOD: %d", mRec65C[level].mInt4);
+            DrawTextOverPlayer(0.0f, 0.0f, 1, lines, 1);
+            centred = 0;
+        }
+        if (count)
+            DrawTextOverPlayer(0.0f, 0.0f, count, lines, centred);
+    }
+}
+
+// Empties a track of the player's animation. Where nobody is playing, the track keeps the place the
+// player stands in.
+void cPlayer::ClearTrack(int track)
+{
+    ResetTrack(track);
+    if (mScene->mMode != 1) {
+        SetNoPose(1);
+        mInt45C = 13;
+    }
+    if (mModelNoPose == 0 && (mSlot == 13 || mSlot == 17 || mSlot == 16 || lbl_8061D2B0)) {
+        cAnimTrack* empty = &mTracks[track];
+        empty->mWeight = 0.0f;
+        empty->mNoPose = 0;
+        empty->mPosition = mPosition;
+        empty->mFrame = mSlot;
+        empty->mFlag = SceneSlot4();
+    }
+}
+
+// Where the player's hips will be the given time from now.
+COORD3 cPlayer::GetHipsAtTime(float time)
+{
+    COORD3 position = gNoCoords;
+    int node = lbl_806EF9C7;
+    GetNodesAtTime(time, 1, &node, &position);
+    return position;
+}
+
+// Works out where some nodes of the player's skeleton will be the given time from now, going by the
+// actions the player has lined up.
+void cPlayer::GetNodesAtTime(float time, int count, int* nodes, COORD3* positions)
+{
+    if (mActions) {
+        cChooseTarget target(this);
+        ((cPlayerAction*)FindActionChainLast(mActions))->Predict(2, &target, time, positions, nodes, count);
+    }
+}
+
+// Where the bat will be in the player's hands the given time into the swing. Returns whether the
+// player has a swing to look at.
+int cPlayer::GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rotation)
+{
+    cPlayerNode618* node = (cPlayerNode618*)mNodes618[0];
+    if (node->mKindId != 0x53CFCF84 && node->mKindId != 0x294A8535)
+        return 0;
+    return fn_8037EDFC(node, lbl_806EF9C4, 0, position, rotation, time, rate);
+}
+
+// Whether the ball still comes in time for the catch the player is waiting to make. The answer is
+// good for one try.
+bool cPlayer::TakeCatchWindow()
+{
+    if (mInt914) {
+        mInt914 = 0;
+        if (!mActions)
+            return false;
+        cMovementRequest* goal = mActions->GetGoal();
+        if (mActions->mSkip == 1)
+            goal = mActions->mNext->GetGoal();
+        if (mCatchGoal910) {
+            cPlayerAction* action = goal->mAction;
+            void* data = action->mKind == 6 ? action->mPayload : 0;
+            if (data && (cCatchGoal*)goal != mCatchGoal910)
+                return false;
+        }
+        float now = mScene->GetFrameTime();
+        return now <= mFloat90C;
+    }
+    return false;
+}
+
+// Tries to catch the ball with a hand.
+bool cPlayer::TryCatch(const COORD3* hand, int kind, int value8, int valueC, int value10,
+                       int value14, int value18, int value1C, int delayed)
+{
+    return fn_80245868(this, hand, kind, value8, valueC, value10, value14, value18, value1C, delayed);
+}
+
+// Whether a try at a catch is made at once, not one that was put off.
+bool cPlayer::IsImmediateCatch(int kind, int value8, int valueC, int value10, int value14,
+                             int value18, int value1C, int delayed)
+{
+    return delayed == 0;
+}
+
+extern "C" {
+float fn_8024796C(cPlayer* player, cChooseTarget* start, int mode, int allowance, int option,
+                  const float* heading, const float* rate, const COORD3* point, float distance);
+void fn_8030D1E4(void* particles, int kind, const COORD3* position, const COORD3* direction, int,
+                 float strength);
+}
+
+// Puts the tag on the runner the player is after, if they are within reach of point: 6 feet.
+int cPlayer::TagRunner(const COORD3& point)
+{
+    cPlayer* runner = mTagRunner;
+    if (runner) {
+        if (Length(Subtract(point, runner->mPosition)) < 72.0f) {
+            Unk8024A674(runner);
+            runner->Unk80255058();
+        }
+    }
+    return 1;
+}
+
+// How long an action that takes the player to a point would last, in seconds. 100,000 when no
+// animation gets them there.
+float cPlayer::GetActionTime(const COORD3& point, int value38, int value40)
+{
+    float time;
+    cPlayerAction* action = TakePooledActions(1);
+    action->StartMovement4()->SetDestination(point);
+    action->SetUnk38(value38);
+    action->SetUnk40(value40);
+    if (!action->PredictEvent(&time, 0, 0, 0))
+        time = 100000.0f;
+    ReturnOwnedActionChain(action);
+    return time;
+}
+
+// How long the player would take to run to a point, in seconds, from the start given or, without
+// one, from where they are. The turn at the start only counts when the point is over 2 feet away.
+float cPlayer::GetRunTime(cChooseTarget* start, const COORD3& point, int mode, int allowance,
+                          int option)
+{
+    COORD3 from = gZeroCoord3;
+    if (start)
+        from = GetStartPosition(start);
+    else
+        from = mPosition;
+    float distance = FlatDistance(from, point);
+    if (distance > 24.0f) {
+        float heading = GetHeadingBetween(from, point);
+        return fn_8024796C(this, start, mode, allowance, option, &heading, 0, &point, distance);
+    }
+    return fn_8024796C(this, start, mode, allowance, option, 0, 0, &point, distance);
+}
+
+// The same between two points.
+float cPlayer::GetRunTime(const COORD3& from, const COORD3& point, int mode, int allowance,
+                          int option)
+{
+    float distance = FlatDistance(from, point);
+    if (distance > 24.0f) {
+        float heading = GetHeadingBetween(from, point);
+        return fn_8024796C(this, 0, mode, allowance, option, &heading, 0, &point, distance);
+    }
+    return fn_8024796C(this, 0, mode, allowance, option, 0, 0, &point, distance);
+}
+
+// The same from where the player is.
+float cPlayer::GetRunTime(const COORD3& point, int mode, int allowance)
+{
+    return GetRunTime(mPosition, point, mode, allowance, 0);
+}
+
+// How fast the player runs right now: their speed grows from slow to fast as they get going. A
+// batter who has just left for first can get a head start from the tuning settings.
+float cPlayer::GetRunSpeed()
+{
+    float fast = GetFastRunSpeed();
+    float slow = GetSlowRunSpeed();
+    cPlayerPart58C* running = this;
+    float progress = running->mFloat4C;
+    if (mSlot == 9 && running->mTargetBase < 0) {
+        cAIManager* manager = mScene->mUnk700;
+        if (manager && manager->mRunnerAI->ShouldBoostBatterRunner()) {
+            float alternate = GetAlternateRunSpeed();
+            float slowest = alternate - (fast - alternate);
+            float boosted = BlendTuningValues(slowest, fast, 63);
+            slow = boosted;
+        }
+    }
+    if (progress < 0.4f)
+        progress = 0.4f;
+    float speed = Interpolate(slow, progress, fast);
+    return ApplyRunSkillScale(speed);
+}
+
+// Sets up the dust the player kicks up on the way to a point, between two times from now.
+void cPlayer::StartDust(const COORD3& point, float start, float end)
+{
+    COORD3 from = GetGroundPosition();
+    float now = mScene->GetFrameTime();
+    COORD3 way = Subtract(point, from);
+    mDustDirection = way;
+    mDustStart = start + gParticleStartDelay + now;
+    mDustEnd = end + gParticleEndDelay + now;
+    if (mDustEnd <= mDustStart)
+        mDustEnd = mDustStart + 0.1f;
+}
+
+// Puts one more puff of dust at the player's feet. There is none in the first inning, and less of it
+// in the second.
+void cPlayer::AddDust(float time, int show)
+{
+    cScene* scene = mScene;
+    void* particles = scene->mParticles;
+    COORD3 feet = GetGroundPosition();
+    feet.y += gParticleYOffset;
+    if (show && (!lbl_8061FE10 || !lbl_8061FE10->mUnk110)) {
+        float strength = 1.0f;
+        int inning = scene->mBackend->mGame.mState->mState.mInning;
+        if (inning == 0)
+            strength = 0.0f;
+        else if (inning == 1)
+            strength = 0.4f;
+        fn_8030D1E4(particles, 11, &feet, &mDustDirection, 3, strength);
+    }
+    mDustOn = 1;
+    mDustTime = time;
+}
+
+// Keeps the dust going while its time lasts, a puff every so often.
+void cPlayer::UpdateDust()
+{
+    if (!mScene->mParticles)
+        return;
+    float now = mScene->GetFrameTime();
+    if (mDustOn == 0) {
+        if (mDustStart > 0.0f && now >= mDustStart)
+            AddDust(now, 1);
+    } else if (now > mDustTime + lbl_8061D4C4) {
+        if (now < mDustEnd) {
+            AddDust(now, 0);
+        } else {
+            mDustOn = 0;
+            mDustStart = -1.0f;
+            mDustEnd = -1.0f;
+        }
+    }
+}
+
+// Where a player looks, packed into one word of a recorded pose.
+union cPackedLook {
+    struct {
+        unsigned char mWeight : 7;  // how far the head has turned, 0 to 127
+        unsigned int mAtBall : 1;   // the player looks right at the ball
+        unsigned char mDistance;    // of the point, in units of 4 inches
+        signed char mHeading;       // to the point, 127 for half a turn
+        signed char mPitch;
+    };
+    unsigned int mWord;
+};
+
+// Packs a look from one place at a point.
+void PackLook(COORD3 point, COORD3 from, int atBall, cPackedLook* look, float weight)
+{
+    const float angleScale = 127.0f / 3.1415927f;
+    look->mAtBall = atBall;
+    float amount = weight * 127.0f;
+    look->mWeight = (unsigned char)CLAMP(amount, 0.0f, 127.0f);
+    COORD3 way = Subtract(point, from);
+    COORD3 flat = way;
+    flat.y = 0.0f;
+    float heading = AngleBetween(atan2f(way.x, way.z), 0.0f);
+    float pitch = AngleBetween(atan2f(way.y, Length(flat)), 0.0f);
+    const float distance = Length(way) * 0.25f;
+    look->mDistance = (unsigned char)CLAMP(distance, 0.0f, 255.0f);
+    const float turn = heading * angleScale;
+    look->mHeading = (signed char)CLAMP(turn, -127.0f, 127.0f);
+    const float tilt = pitch * angleScale;
+    look->mPitch = (signed char)CLAMP(tilt, -127.0f, 127.0f);
+}
+
+// Works out the point from a packed look and the place it is looked at from.
+void UnpackLook(cPackedLook look, COORD3 from, COORD3* point, float* weight, int* atBall)
+{
+    const float weightScale = 1.0f / 127.0f;
+    const float angleScale = 3.1415927f / 127.0f;
+    *atBall = look.mAtBall;
+    *weight = look.mWeight * weightScale;
+    *weight = CLAMP(*weight, 0.0f, 1.0f);
+    float heading = look.mHeading * angleScale;
+    float pitch = look.mPitch * angleScale;
+    float distance = look.mDistance * 4.0f;
+    float cosHeading = cosf(heading);
+    float sinHeading = sinf(heading);
+    float cosPitch = cosf(pitch);
+    float sinPitch = sinf(pitch);
+    COORD3 way;
+    way.x = sinHeading * cosPitch;
+    way.z = cosHeading * cosPitch;
+    way.y = sinPitch;
+    ScaleBy(way, distance);
+    *point = Add(from, way);
+}
+
+// The start of a player's recorded pose.
+union cPlayerPoseHeader {
+    struct {
+        unsigned int mNoPose : 1;
+        int mMode : 3;
+        int mSlot : 8;      // the field slot
+        int mLeftHanded : 1;
+        unsigned int mHoldsBall : 1;
+        int mBallSlot : 8;  // the ball the player holds
+        unsigned int : 10;
+    };
+    unsigned int mWord;
+};
+
+// What follows the player's position in the recorded pose.
+struct cPlayerPoseState {
+    unsigned int : 7;
+    unsigned int mLooking : 1;      // the words after this one say where
+    unsigned int mHasLastLook : 1;
+    unsigned int : 1;
+    unsigned int mBit10 : 1;
+    unsigned int mDirtLeftButt : 1;
+    unsigned int mDirtRightButt : 1;
+    unsigned int mDirtLeftQuad : 1;
+    unsigned int mDirtRightQuad : 1;
+    unsigned int mDirtLeftShin : 1;
+    unsigned int mDirtRightShin : 1;
+    unsigned int mDirtChest : 1;
+    unsigned int mRipBackLeft : 1;
+    unsigned int mRipBackRight : 1;
+    unsigned int mRipFrontLeft : 1;
+    unsigned int mRipFrontRight : 1;
+    unsigned int mAnimations0 : 3;  // how many animations each of the player's nodes is playing
+    unsigned int mAnimations1 : 3;
+    unsigned int mAnimations2 : 3;
+    unsigned int : 1;
+};
+
+extern "C" {
+int fn_80382C8C(cLibNode* node);
+int fn_80382C94(cLibNode* node);
+void fn_8037FE00(cLibNode* node, unsigned int** stream);
+}
+
+static inline void WritePosition(unsigned int** stream, COORD3 position)
+{
+    *(float*)(*stream)++ = position.x;
+    *(float*)(*stream)++ = position.y;
+    *(float*)(*stream)++ = position.z;
+}
+
+static inline void ReadPosition(const unsigned int** stream, COORD3* position)
+{
+    position->x = *(const float*)(*stream)++;
+    position->y = *(const float*)(*stream)++;
+    position->z = *(const float*)(*stream)++;
+}
+
+// Records the player's pose for this frame: where they stand, where they look, how dirty they are
+// and what their animations are doing. Players off the field are left out.
+int cPlayer::SavePose(unsigned int** stream)
+{
+    if (mModelNoPose == 0 &&
+        !((mSlot == 13 || mSlot == 17 || mSlot == 16 || lbl_8061D2B0) && !mFlag71C_1000)) {
+        cPlayerPoseHeader header;
+        header.mNoPose = mModelNoPose;
+        header.mMode = 0;
+        header.mSlot = mSlot;
+        header.mLeftHanded = SceneSlot4();
+        COORD3 place = GetVec320();
+        place.y = GetVec32C().y;
+        cPlayerPoseState state;
+        if (mLookState == LOOK_OFF || mLookState == LOOK_BEHIND || mLookState == LOOK_NONE) {
+            state.mLooking = 0;
+            state.mHasLastLook = mHasLastLookPoint;
+        } else {
+            state.mLooking = 1;
+            state.mHasLastLook = mHasLastLookPoint;
+        }
+        state.mDirtLeftButt = mAppearance.mDirtLeftButt;
+        state.mDirtRightButt = mAppearance.mDirtRightButt;
+        state.mDirtLeftQuad = mAppearance.mDirtLeftQuad;
+        state.mDirtRightQuad = mAppearance.mDirtRightQuad;
+        state.mDirtLeftShin = mAppearance.mDirtLeftShin;
+        state.mDirtRightShin = mAppearance.mDirtRightShin;
+        state.mDirtChest = mAppearance.mDirtChest;
+        state.mRipBackLeft = mAppearance.mRipBackLeft;
+        state.mRipBackRight = mAppearance.mRipBackRight;
+        state.mRipFrontLeft = mAppearance.mRipFrontLeft;
+        state.mRipFrontRight = mAppearance.mRipFrontRight;
+        cPackedLook look;
+        cPackedLook lastLook;
+        look.mWord = 0;
+        lastLook.mWord = 0;
+        if (state.mLooking) {
+            float weight;
+            if (mLookState == LOOK_ON)
+                weight = 1.0f;
+            else
+                weight = mLookTime / mLookDuration;
+            if (mLookKind == LOOK_KIND_OBJECT && mLookSide == 0)
+                mLookPoint = mLookObject->mPosition;
+            int atBall = 0;
+            if (mLookAtBall)
+                atBall = mLookSide == 0;
+            PackLook(mLookPoint, mPosition, atBall, &look, weight);
+            if (state.mHasLastLook)
+                PackLook(mLastLookPoint, mPosition, 0, &lastLook, 0.0f);
+        }
+        if (mHeldBall) {
+            header.mHoldsBall = 1;
+            header.mBallSlot = mScene->GetBallSlot(mHeldBall);
+        } else {
+            header.mHoldsBall = 0;
+            header.mBallSlot = 0;
+        }
+        cLibNode** nodes = mNodes618;
+        cLibNode* node0 = nodes[0];
+        state.mAnimations0 = fn_80382C8C(node0);
+        cLibNode* node1 = nodes[1];
+        state.mAnimations1 = fn_80382C8C(node1);
+        cLibNode* node2 = nodes[2];
+        state.mAnimations2 = fn_80382C8C(node2);
+        if (fn_80382C94(node0))
+            state.mBit10 = 1;
+        else
+            state.mBit10 = 0;
+        unsigned int* out = (unsigned int*)((TimelineChunk*)*stream)->GetData();
+        *out++ = header.mWord;
+        WritePosition(&out, mPosition);
+        *(COORD3*)out = place;
+        out += 3;
+        *(cPlayerPoseState*)out++ = state;
+        if (state.mLooking) {
+            *out++ = look.mWord;
+            if (state.mHasLastLook)
+                *out++ = lastLook.mWord;
+        }
+        fn_8037FE00(node0, &out);
+        fn_8037FE00(node1, &out);
+        fn_8037FE00(node2, &out);
+        *stream = out;
+        return 1;
+    }
+    return 0;
+}
+
+// Points a track at the two recorded poses it is between, and places the player between them. With
+// the animations off, the track gets the place the player stands in.
+void cPlayer::SetTrack(int track, const unsigned int* from, const unsigned int* to, float weight)
+{
+    cAnimTrack* shown = &mTracks[track];
+    int oldSlot = shown->mFrame;
+    int wasLeftHanded = shown->mFlag;
+    if (lbl_8061D2B0) {
+        shown->mWeight = weight;
+        shown->mNoPose = 0;
+        shown->mPosition = mPosition;
+        shown->mFrame = mSlot;
+        if (oldSlot != shown->mFrame)
+            MarkSlot6A4(track);
+        shown->mFlag = SceneSlot4();
+        if (wasLeftHanded != shown->mFlag)
+            MarkSlot6A4(track);
+        mInt45C = shown->mFrame;
+    } else {
+        shown->mWeight = weight;
+        const unsigned int* fromData;
+        const unsigned int* toData;
+        const unsigned int** fromStream = &fromData;
+        const unsigned int** toStream = &toData;
+        fromData = (const unsigned int*)((TimelineChunk*)from)->GetData();
+        toData = (const unsigned int*)((TimelineChunk*)to)->GetData();
+        cPlayerPoseHeader fromHeader;
+        fromHeader.mWord = *fromData++;
+        cPlayerPoseHeader toHeader;
+        toHeader.mWord = *toData++;
+        shown->mNoPose = 0;
+        shown->mFrame = fromHeader.mSlot;
+        if (oldSlot != shown->mFrame)
+            MarkSlot6A4(track);
+        shown->mFlag = weight < 0.5f ? fromHeader.mLeftHanded : toHeader.mLeftHanded;
+        if (wasLeftHanded != shown->mFlag)
+            MarkSlot6A4(track);
+        COORD3 fromPosition = gZeroCoord3;
+        COORD3 toPosition = gZeroCoord3;
+        ReadPosition(fromStream, &fromPosition);
+        ReadPosition(toStream, &toPosition);
+        COORD3 position =
+            Add(fromPosition, Scale(Subtract(toPosition, fromPosition), weight));
+        if (track == 1) {
+            mPose.SetPosition(position);
+            mPose.SetScale(mScale);
+        }
+        shown->mPosition = position;
+        shown->mFrom = from;
+        shown->mTo = to;
+        mInt45C = shown->mFrame;
+    }
+}
+
+// Places the player's model where a track has them. In the main view the catcher stands back a
+// little while the camera is close behind them, and the pitcher moves with the ball as a replay is
+// steered by hand.
+void cPlayer::ApplyTrack(int track)
+{
+    cAnimTrack* shown = &mTracks[track];
+    mNoPose = shown->mNoPose;
+    COORD3 position = shown->mPosition;
+    if (track == 1) {
+        if (shown->mFrame == 1 && !mScene->mReplay->IsActive()) {
+            cPresentationCamera* camera = mScene->GetLayerCamera(1);
+            if (camera && camera->GetUnkA0() && camera->GetUnkA0()->mUnk4) {
+                position.x -= lbl_8061D488 * 12.0f;
+                position.z -= lbl_8061D488 * 12.0f;
+                shown->mPosition = position;
+            }
+        }
+        if (shown->mFrame == 0 && mScene->mReplay->IsManual())
+            AddTo(position, mScene->mBall->GetUnkC04());
+    }
+    mPose.SetPosition(position);
+    mPose.SetScale(mScale);
+}
+
+// Turns the player's head to a point on the field.
+void cPlayer::LookAt(COORD3 point, float duration, int overShoulder)
+{
+    mLookTimeLeft = -1.0f;
+    mLookKind = LOOK_KIND_POINT;
+    mLookSide = 0;
+    mLookOverShoulder = overShoulder;
+    mLookAtBall = 0;
+    if (mLookState == LOOK_OFF || mLookState == LOOK_BEHIND || mLookState == LOOK_NONE) {
+        mLastLookPoint = gZeroCoord3;
+        mHasLastLookPoint = 0;
+    } else if (LengthSquared(Subtract(point, mLookPoint)) < 3600.0f) {
+        SetLookDuration(duration);
+        mLookPoint = point;
+        return;
+    } else if (mLookState != LOOK_ENDING) {
+        mLastLookPoint = mLookPoint;
+        mHasLastLookPoint = 1;
+    }
+    mLookState = LOOK_TURNING_TO;
+    mLookTime = 0.0f;
+    mLookDuration = duration;
+    mLookPoint = point;
+}
+
+// Turns the player's head to something and keeps it on it. With nothing to look at, the head turns
+// back.
+void cPlayer::LookAt(cSceneObject* object, float duration, int overShoulder, int atBall)
+{
+    mLookTimeLeft = -1.0f;
+    mLookSide = 0;
+    mLookOverShoulder = overShoulder;
+    if (object) {
+        if (mLookState == LOOK_OFF || mLookState == LOOK_BEHIND || mLookState == LOOK_NONE) {
+            mLastLookPoint = gZeroCoord3;
+            mHasLastLookPoint = 0;
+        } else if (mLookKind == LOOK_KIND_OBJECT && object == mLookObject) {
+            SetLookDuration(duration);
+            return;
+        } else if (mLookState != LOOK_ENDING) {
+            mLastLookPoint = mLookPoint;
+            mHasLastLookPoint = 1;
+        }
+        mLookState = LOOK_TURNING_TO;
+        mLookTime = 0.0f;
+        mLookDuration = duration;
+        mLookObject = object;
+        mLookPoint = object->mPosition;
+        mLookKind = LOOK_KIND_OBJECT;
+        mLookAtBall = atBall;
+    } else if (mLookState != LOOK_NONE) {
+        if (mLookState == LOOK_OFF || mLookState == LOOK_BEHIND) {
+            mLookKind = LOOK_KIND_NONE;
+            mLookTime = 0.0f;
+            mLookAtBall = 0;
+        } else if (duration != 0.0f) {
+            float part = mLookTime / mLookDuration;
+            part = ClampBetween(0.0f, part, 1.0f);
+            mLookDuration = duration;
+            mLookTime = part * mLookDuration;
+        }
+        mLookState = LOOK_ENDING;
+    }
+}
+
+// The heading of a direction along the ground, in radians.
+static inline float Heading(const COORD3& direction)
+{
+    return atan2f(direction.x, direction.z);
+}
+
+extern float lbl_8061D4C8;
+extern float lbl_8061D4CC;
+extern int lbl_8061D2B4;
+extern "C" void fn_8038AC30(cPoseNode* node, float weight, const COORD3& point, int,
+                            COORD3* angles);
+
+// Moves the player's look on by a frame. A player does not look at what is behind them: the head
+// turns back until it is in front again, unless they look over their shoulder at it.
+void cPlayer::UpdateLook()
+{
+    if (mLookTimeLeft >= 0.0f) {
+        mLookTimeLeft -= lbl_8061D4C8;
+        if (mLookTimeLeft < 0.0f) {
+            mLookTimeLeft = -1.0f;
+            if (mLookState != LOOK_ENDING && mLookState != LOOK_NONE) {
+                if (mLookState == LOOK_OFF)
+                    return;
+                EnableLook(0);
+            }
+        }
+    }
+    if (mLookState == LOOK_OFF || mLookState == LOOK_NONE)
+        return;
+    if (mLookKind == LOOK_KIND_OBJECT)
+        mLookPoint = mLookObject->mPosition;
+    if (mLookOverShoulder) {
+        float facing = ((cPlayerNode618*)mNodes618[0])->GetHeading();
+        COORD3 ground = GetGroundPosition();
+        float heading = Heading(Subtract(mLookPoint, ground));
+        float turn = AngleBetween(heading, facing - 3.1415927f);
+        if (fabsval(turn) < lbl_8061D4CC * (3.14159265358979323846f / 180.0f)) {
+            if (mLookSide == 0)
+                mLookSide = turn < 0.0f ? 1 : 2;
+            float side = mLookSide == 2 ? -1.5707964f : 1.5707964f;
+            float distance = 480.0f;
+            AddTo(mLookPoint, Scale(HeadingToDirection(facing + side), distance));
+        } else {
+            mLookSide = 0;
+        }
+    }
+    if (mLookState != LOOK_ENDING && mLookState != LOOK_TURNING_BACK) {
+        const COORD3& position = mPosition;
+        COORD3 way = Subtract(mLookPoint, position);
+        COORD3 facing;
+        facing.z = cosf(((cPlayerNode618*)mNodes618[0])->GetHeading());
+        facing.y = 0.0f;
+        facing.x = sinf(((cPlayerNode618*)mNodes618[0])->GetHeading());
+        float ahead = DotProduct(Normalize(way), facing);
+        if (!mLookOverShoulder) {
+            float distance = way.x * way.x + way.z * way.z;
+            if (ahead < 0.0f || distance < 1296.0f) {
+                if (mLookState != LOOK_TURNING_BACK && mLookState != LOOK_BEHIND)
+                    mLookState = LOOK_LOSING;
+            } else if (ahead > 0.25f && distance > 2304.0f) {
+                if (mLookState == LOOK_LOSING || mLookState == LOOK_BEHIND)
+                    mLookState = LOOK_FINDING;
+            }
+        }
+    }
+    if (mLookState == LOOK_TURNING_BACK || mLookState == LOOK_ENDING || mLookState == LOOK_LOSING)
+        mLookTime -= lbl_8061D4C8;
+    else if (mLookState == LOOK_TURNING_TO || mLookState == LOOK_FINDING)
+        mLookTime += lbl_8061D4C8;
+    if (mLookTime < 0.0f) {
+        if (mLookState == LOOK_LOSING) {
+            mLookState = LOOK_BEHIND;
+        } else if (mLookState == LOOK_ENDING) {
+            mLookKind = LOOK_KIND_NONE;
+            mLookState = LOOK_NONE;
+            mLookAtBall = 0;
+        } else {
+            mLookState = LOOK_OFF;
+        }
+        mHasLastLookPoint = 0;
+        mLookTime = 0.0f;
+    } else if (mLookTime > mLookDuration) {
+        mLookTime = mLookDuration;
+        mLookState = LOOK_ON;
+        mHasLastLookPoint = 0;
+    }
+}
+
+// Turns the head of the model being drawn to what the player looks at.
+void cPlayer::ShowLook()
+{
+    if (lbl_8061D2B4)
+        return;
+    cScene* scene = mScene;
+    int hidden = mFlag71C_1000;
+    if (scene->mReplay->IsActive() || scene->mUnk54C->mReplay)
+        hidden = 0;
+    if (mShownLookWeight != 0.0f && !hidden) {
+        cBallActor* ball = scene->mBall;
+        if (ball && mShownLookAtBall) {
+            fn_8038AC30(mNodeAB8, mShownLookWeight, ball->GetTrackPosition(1), 0, &mPosB2C);
+        } else {
+            fn_8038AC30(mNodeAB8, mShownLookWeight, mShownLookPoint, 0, &mPosB2C);
+        }
+    }
 }

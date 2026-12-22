@@ -79,7 +79,7 @@ float cRunAttrib::RollValue(cPlayer* runner) {
 #line 113 "/mvp2004/source/common/ai/runner/runattrib.cpp"
     float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
-    if (runner->mIntA04 == 1)
+    if (runner->mPitcherHand == 1)
         roll = MAX(roll - 0.05f, 0.0f);
     if (pitcher->GetPitcherNormalized(PITCHATTRIB_PICKOFF) >= 0.9f)
         roll = MAX(roll - 0.05f, 0.0f);

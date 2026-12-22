@@ -2,12 +2,15 @@
 // File: EA's path string "/mvp2004/source/common/ai/player/playerpitcher.cpp" (asserts' __FILE__),
 // the last of the player object's files in path order (docs/filemap.md). Built inside
 // player_all.cpp. Its start is open; its first __FILE__ reference is at 0x80252A94.
+#include "common/ai/general/gameevent.h"
 #include "common/ai/player/player.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/runner/runneraiprivate.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/umpire/umpireai.h"
 #include "common/animation/chooser.h"
 #include "common/frontend/fesettings.h"
+#include "gamelib/gamelib.h"
 
 // The hook after entering pitching state 2 is empty in retail.
 void cPlayerPitcher::Unk802526D4()
@@ -668,24 +671,26 @@ float cPlayerRatings::GetPitcherNormalized(int attribute)
     return NormalizeDatabaseFieldValue(&team->mPlayers.mPitcherRatings, attribute, value);
 }
 
+extern "C" void fn_801BD3BC(cUmpireAI* umpire, cPlayer* fielder, cPlayer* runner);
+
 void cPlayerPart58C::Reset()
 {
-    mFloat14 = 0.0f;
+    mLateTagTime = 0.0f;
     mFlag04_0 = 0;
     mFlag04_1 = 0;
     mFlag04_2 = 0;
     mFlag04_3 = 0;
-    mFloat0C = 0.0f;
-    mFloat08 = 0.0f;
+    mLateSafeTime = 0.0f;
+    mSafeTime = 0.0f;
     mFloat48 = 0.0f;
-    mFloat18 = 0.0f;
-    mInt1C = -1;
-    mInt20 = 0;
-    mInt10 = -1;
-    mInt24 = 0;
+    mLateOutTime = 0.0f;
+    mLateOutBase = -1;
+    mLateOutFielder = 0;
+    mLateSafeBase = -1;
+    mCallBlown = 0;
     mInt3C = -1;
     mTargetBase = -1;
-    mInt34 = -1;
+    mTagUpBase = -1;
     mInt5B4 = 26;
     mInt30 = -1;
     mInt2C = -1;
@@ -704,8 +709,19 @@ void cPlayerPart58C::RefreshRunScale()
 // Saves the base calculated for this runner and the requested state bit.
 void cPlayerPart58C::SaveCurrentBase(bool enabled)
 {
-    mInt2C = mPlayer->Unk80254EA4(0);
+    mInt2C = mPlayer->GetForceBase(0);
     mFlag04_2 = enabled;
+}
+
+// Notes the base the runner has to touch before moving on. Clearing it means they have, and the
+// game's listeners are told they tagged up.
+void cPlayerPart58C::SetTagUpBase(int base)
+{
+    if (base == -1 && mTagUpBase >= 0 && mTagUpBase <= 2 && !mFlag04_2) {
+        cRunnerTaggedUpEvent event(mPlayer, mTagUpBase);
+        fn_8037893C(&mPlayer->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    }
+    mTagUpBase = base;
 }
 
 // The base after the runner's current slot or after its active target.
@@ -737,13 +753,28 @@ int cPlayerPart58C::IsDoneRunning()
     return HasScored() || IsOut();
 }
 
+// Whether the runner is part of the play. The batter only becomes one when the ball is in play, they
+// have been given first base, or they have started to run.
+int cPlayerPart58C::IsLiveRunner()
+{
+    if (mFlag04_2 || IsDoneRunning() || mPlayer->mModelNoPose)
+        return 0;
+    if (mPlayer->mSlot == 9) {
+        cUmpireAI* umpire = mPlayer->mScene->mUnk700->mUmpireAI;
+        if (!umpire->GetBallPutInPlay() && !umpire->GetBatterAwardedFirst()
+            && !mPlayer->mScene->mUnk700->GetBatterRunning())
+            return 0;
+    }
+    return 1;
+}
+
 // An eligible runner can be tracked once it has a base or leaves the home-base animation.
 int cPlayerPart58C::CanTrackBase()
 {
     int canTrack;
-    if (Unk80254984()) {
+    if (IsLiveRunner()) {
         canTrack = 1;
-        if (mInt34 == -1)
+        if (mTagUpBase == -1)
             canTrack = !IsBatterAnimationAtHome();
     } else {
         canTrack = 0;
@@ -751,11 +782,27 @@ int cPlayerPart58C::CanTrackBase()
     return canTrack;
 }
 
+// Whether a throw to get the runner still makes sense: they are not safe yet, or have been for less
+// than 0.4 seconds.
+int cPlayerPart58C::CanStillBeOut()
+{
+    if ((CanTrackBase() == 1 || IsDoneRunning()) && !mFlag04_2) {
+        float safeTime = mSafeTime;
+        if (safeTime <= 0.0f)
+            return 1;
+        const float grace = 0.4f;
+        float elapsed = mPlayer->mScene->GetFrameTime() - safeTime;
+        if (elapsed < grace)
+            return 1;
+    }
+    return 0;
+}
+
 // Tests tracking eligibility before asking whether the AI has a base command.
 bool cPlayerPart58C::Unk80254B60()
 {
     if (CanTrackBase()) {
-        if (mFloat08 == 0.0f || mInt30 != mInt3C) {
+        if (mSafeTime == 0.0f || mInt30 != mInt3C) {
             if (mInt40 == -1) {
                 cPlayer& runner = (cPlayer&)*this;
                 return mPlayer->mScene->mUnk700->mRunnerAI->HasBaseCommand(&runner) == false;
@@ -763,6 +810,105 @@ bool cPlayerPart58C::Unk80254B60()
         }
     }
     return false;
+}
+
+// Whether it is worth chasing the runner: they are more than 20 feet from any base, or 10 from one
+// that is not their own; the ball is nearer that base than they are; or another runner is going for
+// the same base. The other runner's distance is measured into the wrong variable, so it always
+// passes the test against 20 feet.
+int cPlayerPart58C::CanBeChased()
+{
+    if (Unk80254B60()) {
+        const float farDistance = 240.0f * 240.0f;
+        const float nearDistance = 120.0f * 120.0f;
+        float distance = 0.0f;
+        int base = mInt30;
+        int nearest = mPlayer->GetNearestBase(&distance);
+        float ballDistance = FlatDistanceSquared(mPlayer->mScene->mBall->mPosition,
+                                                 kBasePositions[nearest]);
+        float runnerDistance = FlatDistanceSquared(mPlayer->mPosition, kBasePositions[nearest]);
+        if (base != nearest && distance > nearDistance)
+            return 1;
+        if (distance > farDistance)
+            return 1;
+        if (ballDistance < runnerDistance)
+            return 1;
+        if (IsAnimationCode16(mPlayer, 0) == 1)
+            return 1;
+        cRunnerAI* runners = mPlayer->mScene->mUnk700->mRunnerAI;
+        for (cPlayer* runner = runners->GetLeadingRunnerBySlot(); runner;
+             runner = runners->GetRunnerBehind(runner, 0)) {
+            cPlayerPart58C& other = *runner;
+            if (&other != this) {
+                int otherBase = other.mInt30;
+                float otherDistance = 0.0f;
+                int otherNearest = runner->GetNearestBase(&distance);
+                if (otherNearest == nearest && otherBase == nearest && otherDistance < farDistance)
+                    return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// Marks the player as running or not. When it is the batter, the club's record of who is on first
+// is brought up to date with them and the pitcher they face.
+void cPlayerPart58C::SetRunningFlag(int enabled)
+{
+    if (RunnerSlotToBase(mPlayer->mSlot) >= 0 && enabled != mFlag04_0) {
+        cScene* scene = mPlayer->mScene;
+        if (scene) {
+            cPlayer* pitcher =
+                scene->GetLineupPlayer(cBackend::GetOtherSide(mPlayer->mInt708), 0);
+            if (pitcher) {
+                cInGameState* game = scene->mBackend->mGame.mState;
+                if (game && mPlayer->mSlot == 9) {
+                    int earned = enabled ? 1 : 0;
+                    int pitcherIndex = pitcher->mByte70C;
+                    game->SetBaseRunner((FieldBase)RunnerSlotToBase(9), mPlayer->mByte70C,
+                                        pitcherIndex, earned);
+                }
+            }
+        }
+    }
+    mFlag04_0 = enabled;
+}
+
+// The base where a fielder with the ball puts this runner out without a tag: the one they must go
+// back and touch, or the next one when every runner behind them has to come on. -1 for none.
+int cPlayerPart58C::GetForceBase(int beforeContact)
+{
+    int base = -1;
+    if (!mFlag04_2 && mPlayer && (mPlayer->mSlot >= 9 && mPlayer->mSlot <= 12)) {
+        cUmpireAI* umpire = mPlayer->mScene->mUnk700->mUmpireAI;
+        int running = 0;
+        if (beforeContact || umpire->GetBallPutInPlay()
+            || mPlayer->mScene->mUnk700->GetBatterRunning())
+            running = 1;
+        if (running) {
+            if (mTagUpBase >= 0 && mTagUpBase <= 2) {
+                base = mTagUpBase;
+            } else {
+                int next = RunnerSlotToBase(mPlayer->mSlot + 1);
+                if (mTargetBase >= next) {
+                    base = -1;
+                } else if (mPlayer->mSlot == 9) {
+                    base = next;
+                } else {
+                    cRunnerAI* runners = mPlayer->mScene->mUnk700->mRunnerAI;
+                    cPlayer* runner = runners->GetRunnerBehind(mPlayer, 1);
+                    while (runner && !runner->mFlag04_2) {
+                        if (runner->mSlot == 9) {
+                            base = next;
+                            break;
+                        }
+                        runner = runners->GetRunnerBehind(runner, 1);
+                    }
+                }
+            }
+        }
+    }
+    return base;
 }
 
 // Asks the runner AI which base this player can advance to.
@@ -785,6 +931,51 @@ extern "C" void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base,
     player->mScene->mUnk700->OnRunnerBaseEvent(player, base, 7);
 }
 
+// Tells the game's listeners that the runner is at a base, how they got there, and how long ago when
+// the umpire's call on it was late.
+void cPlayerPart58C::RaiseReachedBase(int base, int oldBase)
+{
+    int how;
+    switch (mInt5B4) {
+    case 0:
+    case 3:
+    case 7:
+    case 26:
+        how = 6;
+        break;
+    case 1:
+    case 2:
+    case 4:
+    case 19:
+    case 20:
+    default:
+        how = 6;
+        break;
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+        how = 5;
+        break;
+    case 17:
+        how = 4;
+        break;
+    case 18:
+        how = 2;
+        break;
+    }
+    cRunnerReachedBaseEvent event;
+    event.Set(base, mPlayer, how, mTargetBase != oldBase);
+    cPlayerPart58C& movement = *mPlayer;
+    if (movement.mLateOutTime != 0.0f)
+        event.SetCallDelay(mPlayer->mScene->GetFrameTime() - movement.GetLateOutPlayTime());
+    else if (movement.mLateTagTime != 0.0f)
+        event.SetCallDelay(mPlayer->mScene->GetFrameTime() - movement.GetLateTagPlayTime());
+    fn_8037893C(&mPlayer->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+}
+
 // Looks ahead for a tracked runner assigned the requested base.
 int cPlayerPart58C::HasRunnerAheadForBase(int base)
 {
@@ -792,7 +983,7 @@ int cPlayerPart58C::HasRunnerAheadForBase(int base)
     int found = 0;
     while (runner != 0) {
         cPlayerPart58C& other = *runner;
-        if (other.Unk80254984() && other.mInt3C == base) {
+        if (other.IsLiveRunner() && other.mInt3C == base) {
             found = 1;
             break;
         }
@@ -807,43 +998,149 @@ void cPlayerPart58C::SetTimedRunAction(float delay)
     mFloat48 = mPlayer->mScene->GetFrameTime() + delay;
 }
 
-// Returns the first stored run time with the umpire's window applied.
-float cPlayerPart58C::GetUnk0CWithWindow()
+// Makes base the one the runner goes for, unless a runner ahead has it. For a player who is not on
+// the bases it is only noted.
+void cPlayerPart58C::SetTargetBase(int base, int update)
 {
-    if (mFloat0C != 0.0f)
-        return mFloat0C - mTunables50->mTimeWindowSecs;
+    if (mPlayer->mSlot >= 9 && mPlayer->mSlot <= 12) {
+        if (!HasRunnerAheadForBase(base)) {
+            int oldBase = mTargetBase;
+            mInt3C = base;
+            mTargetBase = base;
+            if (mPlayer->mSlot == 9 && oldBase == -1 && base == 0)
+                mPlayer->RefreshRunRates();
+            if (update && oldBase != base)
+                RaiseReachedBase(base, oldBase);
+        }
+    } else {
+        mPlayer->mInt730 = base;
+    }
+}
+
+// Notes that the runner is safe, or no longer is. A runner made safe while the umpire owes a late
+// out call has that call made at once.
+void cPlayerPart58C::SetSafe(bool safe)
+{
+    if (safe) {
+        if (mSafeTime == 0.0f && mLateSafeTime == 0.0f) {
+            mSafeTime = mPlayer->mScene->GetFrameTime();
+            if (mLateTagTime != 0.0f)
+                Unk80303CA0("Blown Tag Call", 4.0f, 0.1f, 0.8f);
+            if (mLateOutTime != 0.0f)
+                mPlayer->mScene->mUnk700->mUmpireAI->ResolveBaseOut(mLateOutBase, mLateOutFielder);
+        }
+    } else {
+        mSafeTime = 0.0f;
+    }
+}
+
+// The umpire will be late to call the runner safe at base, or no longer owes the call.
+void cPlayerPart58C::SetLateSafeCall(int pending, int base)
+{
+    if (pending) {
+        if (mLateSafeTime == 0.0f && !mCallBlown) {
+            mLateSafeTime = mPlayer->mScene->GetFrameTime() + mTunables50->mTimeWindowSecs;
+            mLateSafeBase = base;
+            mCallBlown = 1;
+        }
+    } else {
+        mLateSafeTime = 0.0f;
+        mLateSafeBase = -1;
+    }
+}
+
+// Calls the runner safe when the late call is due.
+void cPlayerPart58C::UpdateLateSafeCall()
+{
+    if (mLateSafeTime != 0.0f && mPlayer->mScene->GetFrameTime() > mLateSafeTime) {
+        SetLateSafeCall(0, -1);
+        SetSafe(true);
+    }
+}
+
+// Returns the first stored run time with the umpire's window applied.
+float cPlayerPart58C::GetLateSafePlayTime()
+{
+    if (mLateSafeTime != 0.0f)
+        return mLateSafeTime - mTunables50->mTimeWindowSecs;
     return -1.0f;
+}
+
+// The umpire will be late to see a tag on the runner, or no longer has one to call.
+void cPlayerPart58C::SetLateTagCall(int pending)
+{
+    if (pending) {
+        if (mLateTagTime == 0.0f && !mCallBlown) {
+            mLateTagTime = mPlayer->mScene->GetFrameTime() + mTunables50->mTimeWindowSecs;
+            mCallBlown = 1;
+        }
+    } else {
+        mLateTagTime = 0.0f;
+    }
+}
+
+// Has the umpire rule on the tag when the late call is due, unless the runner is safe by then.
+void cPlayerPart58C::UpdateLateTagCall()
+{
+    if (mLateTagTime != 0.0f && mPlayer->mScene->GetFrameTime() > mLateTagTime
+        && mSafeTime == 0.0f) {
+        fn_801BD3BC(mPlayer->mScene->mUnk700->mUmpireAI, mPlayer->mScene->mBall->mAttachedPlayer,
+                    mPlayer);
+        SetLateTagCall(0);
+    }
 }
 
 // Returns the second stored run time with the umpire's window applied.
-float cPlayerPart58C::GetUnk14WithWindow()
+float cPlayerPart58C::GetLateTagPlayTime()
 {
-    if (mFloat14 != 0.0f)
-        return mFloat14 - mTunables50->mTimeWindowSecs;
+    if (mLateTagTime != 0.0f)
+        return mLateTagTime - mTunables50->mTimeWindowSecs;
     return -1.0f;
+}
+
+// The umpire will be late to call the runner out at base, or no longer owes the call.
+void cPlayerPart58C::SetLateOutCall(int pending, int base, cPlayer* fielder)
+{
+    if (pending) {
+        if (mLateOutTime == 0.0f && !mCallBlown) {
+            mLateOutTime = mPlayer->mScene->GetFrameTime() + mTunables50->mTimeWindowSecs;
+            mLateOutBase = base;
+            mLateOutFielder = fielder;
+            mCallBlown = 1;
+        }
+    } else {
+        mLateOutTime = 0.0f;
+        mLateOutBase = -1;
+        mLateOutFielder = 0;
+    }
+}
+
+// Calls the runner out when the late call is due.
+void cPlayerPart58C::UpdateLateOutCall()
+{
+    if (mLateOutTime != 0.0f && mPlayer->mScene->GetFrameTime() > mLateOutTime) {
+        int base = mLateOutBase;
+        cPlayer* fielder = mLateOutFielder;
+        SetLateOutCall(0, -1, 0);
+        mPlayer->mScene->mUnk700->mUmpireAI->ResolveBaseOut(base, fielder);
+    }
 }
 
 // Returns the third stored run time with the umpire's window applied.
-float cPlayerPart58C::GetUnk18WithWindow()
+float cPlayerPart58C::GetLateOutPlayTime()
 {
-    if (mFloat18 != 0.0f)
-        return mFloat18 - mTunables50->mTimeWindowSecs;
+    if (mLateOutTime != 0.0f)
+        return mLateOutTime - mTunables50->mTimeWindowSecs;
     return -1.0f;
-}
-
-extern "C" {
-void fn_80255784(cPlayerPart58C* movement, int enabled, int base, int state);
-void fn_802554BC(cPlayerPart58C* movement, int enabled, int base);
-void fn_8025561C(cPlayerPart58C* movement, int enabled);
 }
 
 // Clears the timing state and all three runner timers.
 void cPlayerPart58C::ClearRunTimers()
 {
-    mInt24 = 0;
-    fn_80255784(this, 0, -1, 0);
-    fn_802554BC(this, 0, -1);
-    fn_8025561C(this, 0);
+    mCallBlown = 0;
+    SetLateOutCall(0, -1, 0);
+    SetLateSafeCall(0, -1);
+    SetLateTagCall(0);
 }
 
 // Stores the move to use when the runner state is next examined.
