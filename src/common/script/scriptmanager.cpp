@@ -2718,7 +2718,7 @@ void cScriptManager::StartGameEnding()
     event.SetView(0);
     event.SetTeam(2);
     event.SetReason(4);
-    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
 }
 
 // Ends a game: the pitcher, both dugouts and, in the biggest celebration, everybody on the field

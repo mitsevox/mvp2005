@@ -20,6 +20,7 @@
 #include "common/animation/catchgoal.h"
 #include "common/animation/userpickupballgoal.h"
 #include "common/database/ingamedata/pitchlog.h"
+#include "gamelib/corelib/geometry.h"
 #include "gc/exception/basepositions.h"
 #include "realcore/realmem.h"
 #include "unk/debugtext.h"
@@ -39,7 +40,6 @@ cPlayerAction* CreateLeadOffRetreatAction(cTPScene* scene, cPlayer* runner,
 cPlayerAction* CreateFlyBallAction(cTPScene* scene, cPlayer* runner, cRunnerCommand* command);
 
 extern "C" {
-float fn_80379F1C(const COORD3& from, const COORD3& to, const COORD3& point, COORD3& nearest);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 int fn_801B5FC4(cSubstitutionMgr* manager, int side);
 void InstallOwnedAction(cPlayerAction* action);
@@ -1962,7 +1962,7 @@ int cRunnerAIPrivate::ChooseSlide(cRunnerCommand* command, float margin) {
             COORD3 nearest;
             COORD3 ball;
             GetBallFieldingPoint(&ball);
-            fn_80379F1C(from, to, ball, nearest);
+            DistanceToLine(from, to, ball, nearest);
             COORD3 right = gZeroCoord3;
             switch (move) {
             case 0:
@@ -3093,7 +3093,7 @@ void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
 void cRunnerAIPrivate::NotifyPossiblePlayEnd() {
     if (!(mPlayFlags & 0x40000000u)) {
         mPlayFlags |= 0x40000000u;
-        fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_END, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_END, 0, 0, 0);
     }
     mPlayFlags &= ~0x20000000u;
 }
@@ -3102,7 +3102,7 @@ void cRunnerAIPrivate::NotifyPossiblePlayEnd() {
 void cRunnerAIPrivate::NotifyPossiblePlayRestart() {
     if (mPlayFlags & 0x40000000u) {
         mPlayFlags &= ~0x40000000u;
-        fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_RESTART, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_POSSIBLE_PLAY_RESTART, 0, 0, 0);
     }
     mPlayFlags |= 0x20000000u;
 }
@@ -3859,7 +3859,7 @@ void cSteals::NotifyBreak(cPlayer* runner) {
     int i = runner->mSlot - 9;
     if (!mRecords[i].mNotified) {
         cStealAttemptEvent event(runner, runner->cPlayerPart58C::mInt30);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mRecords[i].mNotified = 1;
     }
 }
@@ -3884,7 +3884,7 @@ void cSteals::FinishSteal(cPlayer* runner, int base, bool safe) {
                     lbl_8068BEF0 = event;
                     gUmpireCall34Pending = 1;
                 } else {
-                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 }
             }
         }
@@ -4508,7 +4508,7 @@ bool cRunAssignments::SetState(cPlayer* runner, int state) {
     }
     if (posted) {
         mRunners[i].mState = state;
-        fn_8037893C(&runner->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&runner->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
     return posted;
 }
@@ -4952,19 +4952,19 @@ void cRunnerAIPrivate::NotifyCommandChanges(cRunnerCommands* commands) {
                         mLeadTuning.ClearValues(slot);
                     cRunnerAdvanceEvent event;
                     event.Set(command->mBase, command->mRunner);
-                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 } else if (turned) {
                     if (command->mBase != previous->mBase) {
                         mLeadTuning.ClearValues(slot);
                         cRunnerRetreatEvent event;
                         event.Set(command->mBase, command->mRunner);
-                        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                     }
                 } else if (command->mState == RUNASSIGNMENT_USERSTOP &&
                            previous->mState == RUNASSIGNMENT_ADVANCE) {
                     cRunnerStopEvent event;
                     event.Set(command->mRunner);
-                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 }
             }
         }

@@ -325,7 +325,7 @@ void cUmpireDecision::CheckPitcherAfterHitByPitch(cPlayer* batter) {
 // Latches and dispatches the warning about hitting batters.
 void cUmpireDecision::SignalDecisionCue() {
     mUnk30 = 1;
-    fn_8037893C(&mScene->mSceneEventNode, UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, UMPIREEVENT_TEAMS_WARNED_ABOUT_HITTING_BATTERS, 0, 0, 0);
 }
 
 // Opens a fresh ruling and gives the plate umpire the live-ball cue.
@@ -344,7 +344,7 @@ void cUmpireAI::BeginLiveBall(cBallActor* ball) {
 
 // Alerts the scene and the umpire actor that the batter may run on the third strike.
 void cUmpireAI::SignalDroppedThirdStrike(cBallActor*) {
-    fn_8037893C(&mScene->mSceneEventNode, STATEVENT_PITCH_DROPPED3RDSTRIKE, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, STATEVENT_PITCH_DROPPED3RDSTRIKE, 0, 0, 0);
     mSignals->SignalDroppedThirdStrike();
 }
 
@@ -372,7 +372,7 @@ void cUmpireDecision::UseLiveBallRuling(cBallActor* ball) {
     mDecisionPhase = 1;
     mPlayEndCode = 6;
     if (ball->mUnk38C == 1)
-        fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_FAIR, 0, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_FAIR, 0, 0, 0);
 }
 
 // Ends the play immediately when the umpire rules the ball dead.

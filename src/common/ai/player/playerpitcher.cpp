@@ -379,7 +379,7 @@ void cPlayerStatistics::CreditFieldingChance()
     cFieldingChanceEvent data;
     data.SetTime(mPlayer->mScene->GetFrameTime());
     data.SetFielder(mPlayer->mInt460);
-    fn_8037893C(&mPlayer->mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+    RaiseEvent(&mPlayer->mScene->mSceneEventNode, data.mCode, &data, 0, 0);
 }
 
 // Credits the player with putting runner out.
@@ -389,7 +389,7 @@ void cPlayerStatistics::CreditPutOut(cPlayer* runner)
     data.SetTime(mPlayer->mScene->GetFrameTime());
     data.SetFielder(mPlayer->mInt460);
     data.SetRunner(runner->mInt460);
-    fn_8037893C(&mPlayer->mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+    RaiseEvent(&mPlayer->mScene->mSceneEventNode, data.mCode, &data, 0, 0);
     CreditFieldingChance();
 }
 
@@ -401,7 +401,7 @@ void cPlayerStatistics::CreditAssist(cPlayer* runner, cPlayer* fielder)
     data.SetFielder(mPlayer->mInt460);
     data.SetRunner(runner->mInt460);
     data.SetPutOutFielder(fielder->mInt460);
-    fn_8037893C(&mPlayer->mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+    RaiseEvent(&mPlayer->mScene->mSceneEventNode, data.mCode, &data, 0, 0);
     CreditFieldingChance();
 }
 
@@ -412,20 +412,20 @@ void cPlayerStatistics::ChargeError(cPlayer* runner)
     data.SetTime(mPlayer->mScene->GetFrameTime());
     data.SetFielder(mPlayer->mInt460);
     data.SetRunner(runner->mInt460);
-    fn_8037893C(&mPlayer->mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+    RaiseEvent(&mPlayer->mScene->mSceneEventNode, data.mCode, &data, 0, 0);
     CreditFieldingChance();
 }
 
 // Charges the pitcher with a wild pitch that let a runner move up.
 void cPlayerStatistics::ChargeWildPitch(cPlayer* runner)
 {
-    fn_8037893C(&mPlayer->mScene->mSceneEventNode, STATEVENT_PITCH_WILD, 0, 0, 0);
+    RaiseEvent(&mPlayer->mScene->mSceneEventNode, STATEVENT_PITCH_WILD, 0, 0, 0);
 }
 
 // Charges the catcher with a passed ball that let a runner move up.
 void cPlayerStatistics::ChargePassedBall(cPlayer* runner)
 {
-    fn_8037893C(&mPlayer->mScene->mSceneEventNode, STATEVENT_PITCH_PASSEDBALL, 0, 0, 0);
+    RaiseEvent(&mPlayer->mScene->mSceneEventNode, STATEVENT_PITCH_PASSEDBALL, 0, 0, 0);
 }
 
 // Finds the columns of one of the pitcher's five pitches, by its place in their row or by its type.
@@ -718,7 +718,7 @@ void cPlayerPart58C::SetTagUpBase(int base)
 {
     if (base == -1 && mTagUpBase >= 0 && mTagUpBase <= 2 && !mFlag04_2) {
         cRunnerTaggedUpEvent event(mPlayer, mTagUpBase);
-        fn_8037893C(&mPlayer->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mPlayer->mScene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
     mTagUpBase = base;
 }
@@ -978,7 +978,7 @@ void cPlayerPart58C::RaiseReachedBase(int base, int oldBase)
         event.SetCallDelay(mPlayer->mScene->GetFrameTime() - movement.GetLateOutPlayTime());
     else if (movement.mLateTagTime != 0.0f)
         event.SetCallDelay(mPlayer->mScene->GetFrameTime() - movement.GetLateTagPlayTime());
-    fn_8037893C(&mPlayer->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+    RaiseEvent(&mPlayer->mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
 }
 
 // Looks ahead for a tracked runner assigned the requested base.

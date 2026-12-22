@@ -1845,13 +1845,13 @@ void cBatterAIUnkE0::SendAtBatResult()
             } else if (mSacrificeFly) {
                 event.Set(SACRIFICE_FLY, batterID);
             }
-            fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
         } else if (!mSacrificeFly && !mSacrificeBunt) {
             COORD2 target = mScene->mUnk700->mPitcherAI->GetTarget();
             cHitResultEvent event(HIT_NONE, batterID, pitcherID, target);
             if (mScene->mUnk700->GetBatterRunning() == 1) {
                 if (batter->mSafeTime != 0.0f)
-                    fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
                 return;
             }
             int result = GetAtBatResult();
@@ -1860,7 +1860,7 @@ void cBatterAIUnkE0::SendAtBatResult()
                 event.mPitcherID = pitcherID;
                 event.mResult = result;
                 event.mLocation = target;
-                fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
             }
         }
     }

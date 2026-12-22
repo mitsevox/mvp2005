@@ -153,7 +153,7 @@ void cScriptPlayback::Cleanup()
     }
     cScriptCleanupEvent event;
     event.mView = mView;
-    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
 }
 
 // Releases the animation banks recorded by this context.
@@ -578,7 +578,7 @@ bool cScriptPlayback::StartNextRequest()
                 cScriptStartEvent event(request.mDetails.mReason, mView,
                                             request.mDetails.mTeam,
                                             request.mScriptId);
-                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
             if (request.mDetails.mReason == 5) {
                 mTeamCanSkip[!mScene->mBackend->mGame.mState->GetBattingSide()] = 0;

@@ -72,8 +72,6 @@ void fn_8018C4D0(cBallActor* ball, const COORD3& position, int unknown, float st
                  float end);
 // How tall the batter's model is, 1 for the usual height or without a batter.
 float fn_801C17EC(cBallActor* ball);
-// How far a point is from a line through two others, and where on the line is nearest to it.
-float fn_80379F1C(const COORD3& from, const COORD3& to, const COORD3& point, COORD3& nearest);
 // Sends the ball off the bat.
 void fn_8018B738(cBallActor* ball, const COORD3& contact, float time, const COORD3& velocity,
                  const COORD3& spin, float timing, float leftRight);
@@ -255,7 +253,7 @@ void cBatterAI::OnNewBatter() {
         if (pitcher)
             pitcherIndex = (unsigned char)pitcher->mByte70C;
         cNewBatterEvent event(batterIndex, pitcherIndex);
-        fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
         mUnk288 = 0;
     }
     cInGameTeam* lineup = mScene->mBackend->mGame.mState->GetTeam(side);
@@ -775,7 +773,7 @@ void cBatterAI::UpdateState() {
         mSwing.Reset();
         if (Unk801C3E68()) {
             cBatterReadyEvent event(mScene->GetCurrentBatter());
-            fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             SetState(1);
         }
         break;
@@ -983,7 +981,7 @@ void cBatterAI::CheckBallHitsBat() {
     crossing -= ball->mFlightTime;
     if (crossing >= 0.0f && crossing < 1.0f / 60.0f) {
         COORD3 nearest;
-        float distance = fn_80379F1C(handle, tip, position, nearest);
+        float distance = DistanceToLine(handle, tip, position, nearest);
         if (distance < 3.0f) {
             float length = Length(Subtract(handle, tip));
             float fromHandle = Length(Subtract(handle, nearest));
@@ -1000,7 +998,7 @@ void cBatterAI::CheckBallHitsBat() {
                 mSwing.mTip = tip;
                 LaunchCheckedSwing();
                 HitBall(0.0f, 0.0f);
-                fn_8037893C(&mScene->mSceneEventNode, BALLEVENT_CHECKSWINGCONTACT, 0, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, BALLEVENT_CHECKSWINGCONTACT, 0, 0, 0);
                 gSwingRecord.mUnkB4 = nearest;
                 gSwingRecord.mUnkA8 = position;
                 gSwingRecord.mUnkC0 = handle;
@@ -1071,7 +1069,7 @@ cPlane cBatterAI::GetBatPlane(cPlayer* batter, COORD3* handle, COORD3* tip) {
     plane.mNormal = gZeroCoord3;
     COORD3 ground = *handle;
     ground.y = 0.0f;
-    plane = fn_80379C80(*handle, ground, *tip);
+    plane = MakePlane(*handle, ground, *tip);
     return plane;
 }
 
@@ -1639,14 +1637,14 @@ void cBatterAI::CheckSwingChoice() {
                 else
                     mSwing.mUnk8 = 1;
                 cBatterMisexecuteSwingEvent event(0);
-                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             } else if (outside) {
                 if (target.y > 0.0f)
                     mSwing.mUnk8 = 4;
                 else
                     mSwing.mUnk8 = 3;
                 cBatterMisexecuteSwingEvent event(1);
-                fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
         }
     }
@@ -2168,7 +2166,7 @@ void cBatterAI::MissBall() {
             gSwingRecord.mSamples[i].mUnk28 = tip;
             gSwingRecord.mSamples[i].mUnk1C = handle;
             COORD3 nearest;
-            float distance = fn_80379F1C(handle, tip, mSwing.mUnk7C, nearest);
+            float distance = DistanceToLine(handle, tip, mSwing.mUnk7C, nearest);
             if (distance > reach)
                 return;
             float length = Length(Subtract(handle, tip));
@@ -2762,7 +2760,7 @@ int cBatterAI::UpdateSwing() {
                     float pitchX = GetAdjustedPitchTarget().x;
                     float leftRight = mSwing.mLeftRight;
                     cBatterSwingsAtPitchEvent event(window, error, pitchX, leftRight);
-                    fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
+                    RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
                 }
             } else if (mSwing.mKind == 2) {
                 ResolveSquaredBunt();
@@ -2920,7 +2918,7 @@ void cBatterAI::OnSwingMissed() {
     if (mSwing.mKind != 2) {
         mSwing.mMissed = 1;
         if (!mSwing.mHitBall)
-            fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_SWING_MISS, 0, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_SWING_MISS, 0, 0, 0);
     }
 }
 
@@ -3131,13 +3129,13 @@ void cBatterAI::AbortBunt() {
             const float lateTime = 0.2f;
             if (ball->GetUnk41C() - ball->mFlightTime >= lateTime) {
                 pair->ChangeB(5);
-                fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
             } else {
                 pair->ChangeB(6);
             }
         } else {
             pair->ChangeB(5);
-            fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
+            RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_BATTER_BUNT_ABORT, 0, 0, 0);
         }
     }
     cPlayerAction* action = batter->TakePooledActions(1);
@@ -3165,7 +3163,7 @@ void cBatterAI::CheckSwing() {
     stand->SetDirection(GetBatterFacing());
     fn_80287DB8(stand, 9);
     InstallOwnedAction(first);
-    fn_8037893C(&mScene->mSceneEventNode, PLAYEREVENT_CHECKSWING, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, PLAYEREVENT_CHECKSWING, 0, 0, 0);
 }
 
 // Starts the batter's swing or bunt animation, with the stance to follow it, and notes when it
@@ -3212,7 +3210,7 @@ bool cBatterAI::GetUprightBatPlane(cPlane* plane, float time, COORD3* handle, CO
         return false;
     COORD3 ground = *handle;
     ground.y = 0.0f;
-    *plane = fn_80379C80(*handle, ground, *tip);
+    *plane = MakePlane(*handle, ground, *tip);
     return true;
 }
 

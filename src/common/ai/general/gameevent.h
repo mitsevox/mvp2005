@@ -1,5 +1,5 @@
 // gameevent.h: the codes a scene's event node raises as a game is played, and the records some of
-// them carry. fn_8037893C (animationevent.h) raises one. The names are EA's: the binary keeps a table of all 199 codes (0x80620DF4) next to a
+// them carry. RaiseEvent (animationevent.h) raises one. The names are EA's: the binary keeps a table of all 199 codes (0x80620DF4) next to a
 // table of their names (0x80621110). In progress: only the codes that reconstructed code raises, and
 // the ones between them, are listed. This header's own path is not in the binary.
 #ifndef GAMEEVENT_H

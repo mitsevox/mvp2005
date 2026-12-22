@@ -9,7 +9,8 @@ class cLibNode {
 public:
     cLibNode();
     virtual ~cLibNode();
-    virtual void Slot2();
+    // Hears an event raised on a node this one is linked to. A plain node ignores it.
+    virtual void HandleEvent(int event, void* payload, int value) {}
 
     void DetachLinks();
     void ClearLinks();
@@ -30,9 +31,12 @@ public:
     cLibNodeUser() {}
     virtual ~cLibNodeUser() {}
     // Passes the event on to OnEvent.
-    virtual void Slot2();
+    virtual void HandleEvent(int event, void* payload, int value);
     // event is an eGameEvent; what payload and value hold depends on it.
     virtual void OnEvent(int event, cGameEvent* payload, int value);
 };
+
+// Tells every node linked to source about an event, and then listener, if there is one.
+void RaiseEvent(cLibNode* source, int event, void* payload, int value, cLibNode* listener);
 
 #endif

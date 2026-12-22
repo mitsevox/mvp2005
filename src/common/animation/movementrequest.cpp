@@ -8,6 +8,7 @@
 #include "common/animation/sceneobject.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/umpire/umpireai.h"
+#include "gamelib/corelib/geometry.h"
 
 extern "C" {
 int fn_80386110(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
@@ -17,8 +18,6 @@ void fn_8038614C(cPlayerNode618* node, cAnimationState* state, unsigned int anim
                  int flags);
 bool fn_80381E9C(cPlayerNode618* node, unsigned int animation, bool, unsigned int);
 int fn_8033E958(const char* format, ...);
-// The point on the line from start to end nearest to point.
-COORD3 fn_80379530(const COORD3* start, const COORD3* end, const COORD3* point, float, float, int);
 }
 
 extern unsigned int lbl_806242B0;
@@ -493,7 +492,7 @@ unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int cat
                         far = 1;
                 } else {
                     int between = 0;
-                    float distance = fn_8037AC20(&position, &runnerPosition, &basePosition, 1,
+                    float distance = DistanceToGroundSegment(position, runnerPosition, basePosition, 1,
                                                  &between);
                     if (!between || distance > (feet * 12.0f) * (feet * 12.0f)) {
                         atBase = 1;
@@ -1046,7 +1045,7 @@ int cMovementRequest::IsChasingRunner(cPlayer* fielder, cPlayer* runner)
     COORD3 runnerPosition = runner->GetPosition();
     COORD3 fromPosition = GetBasePosition(from);
     COORD3 basePosition = GetBasePosition(base);
-    COORD3 nearest = fn_80379530(&fromPosition, &basePosition, &position, 0.0f, 0.0f, 0);
+    COORD3 nearest = NearestPointOnSegment(fromPosition, basePosition, position, 0.0f, 0.0f, 0);
     if (IsSamePoint(nearest, fromPosition) || IsSamePoint(nearest, basePosition))
         return 0;
     float distance = FlatDistanceSquared(nearest, position);

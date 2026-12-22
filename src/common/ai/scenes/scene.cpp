@@ -2041,7 +2041,7 @@ void cTPScene::BreakBat(const COORD3& handle, const COORD3& along, int leftHande
     mSecondBat->SetBatKind(3);
     mSecondBat->mUnk380 = mBat->mUnk380 > 7 ? 7 : mBat->mUnk380;
     fn_8019A5E0(mSecondBat, handle, along, leftHanded);
-    fn_8037893C(&mSceneEventNode, BATEVENT_BROKEN_BAT, 0, 0, 0);
+    RaiseEvent(&mSceneEventNode, BATEVENT_BROKEN_BAT, 0, 0, 0);
 }
 
 void cTPScene::SetUpPlayAgain()
@@ -2291,7 +2291,7 @@ int cTPScene::IsManagedByCPU(int side)
 // Everyone who listens to the scene hears it as if the scene itself had raised it.
 void cSceneEventNode::OnEvent(int event, cGameEvent* payload, int value)
 {
-    fn_8037893C(this, event, payload, value, 0);
+    RaiseEvent(this, event, payload, value, 0);
 }
 
 // Slots 10 through 12 hold the runners on first, second and third.

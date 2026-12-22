@@ -98,8 +98,8 @@ void cStartOfHalfInningState::Enter()
 {
     mScene->mUnk700->SetUpHalfInning();
     cStartOfHalfInningEvent event(&mScene->mSceneEventNode);
-    fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
-    fn_8037893C(&mScene->mSceneEventNode, BASEBALLEVENT_PRE_SETUP_INNING, 0, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_PRE_SETUP_INNING, 0, 0, 0);
 }
 
 void cStartOfHalfInningState::Update()
@@ -285,7 +285,7 @@ cEndOfPlayState::cEndOfPlayState(cTPScene* scene)
 void cEndOfPlayState::Enter()
 {
     cSafeBaseDeterminedEvent event(mScene->mPlayers[9]);
-    fn_8037893C(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
+    RaiseEvent(&mScene->mSceneEventNode, event.GetCode(), &event, 0, 0);
     mScene->mUnk700->FinishPlay();
     if (!gFastForward)
         mScene->mScriptManager->StartPostPlayScripts();
@@ -401,7 +401,7 @@ void cEndOfGameState::Enter()
     }
     mGame->mUnk700->EndGame();
     mScene->mScriptManager->StopScenePlayback();
-    fn_8037893C(&mGame->mSceneEventNode, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
+    RaiseEvent(&mGame->mSceneEventNode, BASEBALLEVENT_END_OF_GAME, 0, 0, 0);
     lbl_80619D10->Finish(0);
     mGame->mScriptManager->StartGameEnding();
 }

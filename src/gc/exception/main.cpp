@@ -111,7 +111,6 @@ void fn_800308FC();
 void fn_8014B514();
 void RegisterScriptCommands();
 void StartResetPolling();
-void fn_80377048();
 void fn_802D3804();
 void fn_802D75D4(cCameraView* view);
 void fn_802D7AC4(int port, int player);
@@ -279,7 +278,7 @@ void InitializeSystem(int argc, char** argv)
 
     static Unk8065D448 table;
     lbl_80624230 = &table;
-    fn_80377048();
+    InitHeapPools();
     static cGameTuningArchiveAccess tuningAccess;
     lbl_8062426C = &tuningAccess;
     static cGameCurveInterpolator interpolator;

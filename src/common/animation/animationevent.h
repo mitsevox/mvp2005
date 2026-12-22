@@ -3,9 +3,9 @@
 
 #include "gamelib/tunables.h"
 #include "common/animation/sceneobject.h"
+#include "gamelib/animlib/warpslots.h"
 
 class cLibNode;
-class cWarpObject;
 
 // Retail vtables and callers establish the shared event interfaces below.
 // The event class and new method names are inferred.
@@ -45,10 +45,6 @@ public:
     // Supplies the kind specific to this marker class.
     virtual int GetMarkerKind() = 0;
 };
-
-// Delivers an event to the source chain and an optional listener.
-extern "C" void fn_8037893C(void* source, int event, void* payload,
-                            int eventValue, cLibNode* listener);
 
 // An event that carries a position and orientation for playback.
 class cAnimationTransformEvent : public cAnimationEvent {

@@ -101,7 +101,7 @@ void cPlayer::ApplyInjury(int event)
 
     if (injury) {
         cInjuryEvent data(injury, minDays, maxDays, mInt704, mInt708);
-        fn_8037893C(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+        RaiseEvent(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
     }
     mIntB6C = injury;
 }
@@ -295,7 +295,7 @@ void cPlayer::RollComebackerInjury(float speed, int spot)
                 if (extreme == 1)
                     data.SetUnkC(1);
                 ApplyInjury(injury);
-                fn_8037893C(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
+                RaiseEvent(&mScene->mSceneEventNode, data.mCode, &data, 0, 0);
             }
         }
     }

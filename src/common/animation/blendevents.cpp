@@ -113,7 +113,7 @@ void cFacialAnim::Register()
 // Passes the selected animation state to the event listeners.
 void cFacialAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
+    RaiseEvent(target, MARKER_KIND, this, mAnimState, listener);
 }
 
 extern const char lbl_805DE83C[];
@@ -142,9 +142,9 @@ void cHatAnim::Register()
 void cHatAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float duration)
 {
     if (!mLaunchHat)
-        fn_8037893C(target, MARKER_KIND, this, (int)duration * 2, listener);
+        RaiseEvent(target, MARKER_KIND, this, (int)duration * 2, listener);
     else
-        fn_8037893C(target, LAUNCH_MARKER_KIND, this, (int)duration * 2, listener);
+        RaiseEvent(target, LAUNCH_MARKER_KIND, this, (int)duration * 2, listener);
 }
 
 // Starts with no selected hand animation.
@@ -177,7 +177,7 @@ void cHandAnim::Slot8()
 // Sends the hand animation state to the event listeners.
 void cHandAnim::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, mAnimState, listener);
+    RaiseEvent(target, MARKER_KIND, this, mAnimState, listener);
 }
 
 // Registers the marker with its runtime tuning type.
@@ -194,7 +194,7 @@ cTunables* cHandAnimIdle::Create()
 // Sends the marker without an extra numeric value.
 void cHandAnimIdle::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+    RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
 // Registers the marker with its runtime tuning type.
@@ -211,7 +211,7 @@ cTunables* cHandAnimClosed::Create()
 // Sends the marker without an extra numeric value.
 void cHandAnimClosed::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+    RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
 // Registers the marker with its runtime tuning type.
@@ -228,7 +228,7 @@ cTunables* cHandAnimHoldBall::Create()
 // Sends the marker without an extra numeric value.
 void cHandAnimHoldBall::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+    RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
 // Registers the marker with its runtime tuning type.
@@ -246,7 +246,7 @@ cTunables* cHeadTracking::Create()
 // Sends the marker without an extra numeric value.
 void cHeadTracking::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
-    fn_8037893C(target, MARKER_KIND, this, 0, listener);
+    RaiseEvent(target, MARKER_KIND, this, 0, listener);
 }
 
 extern const char lbl_805DE7F4[];

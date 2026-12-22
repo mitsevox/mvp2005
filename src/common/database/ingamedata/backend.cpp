@@ -801,7 +801,7 @@ void cBackend::OnStartOfHalfInning(cStartOfHalfInningEvent* event)
     mGame.GetState()->ResetCount();
     mGame.GetState()->mState.mOuts = 0;
     if (mGame.GetState()->mState.mBattingSide == TEAM_AWAY)
-        fn_8037893C(event->mSource, BASEBALLEVENT_START_OF_INNING, 0, 0, 0);
+        RaiseEvent(event->mSource, BASEBALLEVENT_START_OF_INNING, 0, 0, 0);
 }
 
 // The play is over: the log may take the next pitch into its history.
@@ -826,7 +826,7 @@ void cBackend::OnEndOfHalfInning(cEndOfHalfInningEvent* event)
         mGame.GetState()->ResetCount();
         mGame.GetState()->mState.mOuts = 0;
         if (mGame.GetState()->mState.GetFieldingSide() == 1) {
-            fn_8037893C(event->mSource, BASEBALLEVENT_END_OF_INNING, 0, 0, 0);
+            RaiseEvent(event->mSource, BASEBALLEVENT_END_OF_INNING, 0, 0, 0);
             mGame.GetState()->mState.mBattingSide = TEAM_AWAY;
         } else {
             mGame.GetState()->mState.mBattingSide = TEAM_HOME;
@@ -1400,7 +1400,7 @@ void cBackend::CheckPitchingRecord(int rosterIndex, int record)
     if (near && gGameLoop->Count() > 0) {
         cTPScene* scene = gGameLoop->GetScene(0);
         cPitchingMilestoneEvent event(record, remaining, unk);
-        fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
 }
 
@@ -1463,7 +1463,7 @@ void cBackend::CheckBattingRecord(int rosterIndex, int record)
     if (near && gGameLoop->Count() > 0) {
         cTPScene* scene = gGameLoop->GetScene(0);
         cBattingMilestoneEvent event(record, remaining, unk, playerID);
-        fn_8037893C(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
+        RaiseEvent(&scene->mSceneEventNode, event.mCode, &event, 0, 0);
     }
 }
 

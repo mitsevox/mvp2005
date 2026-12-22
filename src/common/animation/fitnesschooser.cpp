@@ -8,17 +8,13 @@
 #include "common/clamp.h"
 #include "gamelib/gamelib.h"
 #include "gamelib/animlib/animinfo.h"
+#include "gamelib/corelib/geometry.h"
 #include "eagl/transform.h"
 #include "realcore/realmath.h"
 #include <cmath>
 #include <stdlib.h>
 
 extern "C" {
-float fn_8037AF10(const COORD3* point, const COORD3* start, const COORD3* end, int, int);
-float fn_8037AC20(const COORD3* point, const COORD3* from, const COORD3* to, int flat,
-                  int* between);
-float fn_8037A06C(const COORD3* start, const COORD3* end, const COORD3* otherStart,
-                  const COORD3* otherEnd, float* fraction, float* otherFraction);
 void fn_8018C4D0(cBallActor* ball, const COORD3* position, int, float, float time, float);
 int fn_8024B99C(cPlayer* player, const COORD3* from, const COORD3* to, COORD3* wall, COORD3* normal,
                 int* hit);
@@ -589,7 +585,7 @@ void cFitnessChooser::FitCatch(cChooseContext* context, cChoice* choice) {
             float bottom = glove.y - lbl_8061E678;
             if ((ballStart.y > bottom && ballEnd.y < top) ||
                 (ballEnd.y > bottom && ballStart.y < top)) {
-                distance = fn_8037AC20(&glove, &ballStart, &ballEnd, 1, 0);
+                distance = DistanceToGroundSegment(glove, ballStart, ballEnd, 1, 0);
                 if (distance < reach) {
                     score = 1.0f - distance / reach;
                     if (score > bestScore) {
@@ -795,7 +791,7 @@ void cFitnessChooser::PredictNodes(cChooseContext* context, float time, int coun
 
 // The squared distance from point to the segment from start to end, when that is under nearest.
 static float GetNearer(float nearest, const COORD3* point, const COORD3* start, const COORD3* end) {
-    float distance = fn_8037AF10(point, start, end, 1, 0);
+    float distance = DistanceToSegment(*point, *start, *end, 1, 0);
     if (distance < nearest)
         nearest = distance;
     return nearest;
@@ -811,14 +807,14 @@ static float GetPoseDistance(int* single, const COORD3* point, const COORD3* nod
     *single = nodes[0].x == nodes[5].x && nodes[0].z == nodes[5].z;
     if (*single) {
         if (others) {
-            nearest = fn_8037AC20(point, nodes, others, 1, 0);
+            nearest = DistanceToGroundSegment(*point, *nodes, *others, 1, 0);
         } else {
             nearest = (nodes->x - point->x) * (nodes->x - point->x) +
                       (nodes->z - point->z) * (nodes->z - point->z);
         }
     } else if (others) {
         for (int i = 0; i < 6; i++) {
-            distance = fn_8037AF10(point, &nodes[i], &others[i], 1, 0);
+            distance = DistanceToSegment(*point, nodes[i], others[i], 1, 0);
             if (distance < nearest)
                 nearest = distance;
         }
@@ -859,11 +855,11 @@ static float GetPoseDistance(int* single, const COORD3* start, const COORD3* end
             flatOther = *nodes;
             flatOther.y = 1.0f;
         }
-        nearest = fn_8037A06C(&flatStart, &flatEnd, &flatNode, &flatOther, fraction,
+        nearest = SegmentDistanceSquared(flatStart, flatEnd, flatNode, flatOther, fraction,
                               &otherFraction);
     } else if (others) {
         for (int i = 0; i < 6; i++) {
-            distance = fn_8037A06C(start, end, &nodes[i], &others[i], &along, &otherFraction);
+            distance = SegmentDistanceSquared(*start, *end, nodes[i], others[i], &along, &otherFraction);
             if (distance < nearest) {
                 nearest = distance;
                 *fraction = along;
@@ -872,7 +868,7 @@ static float GetPoseDistance(int* single, const COORD3* start, const COORD3* end
     } else {
         for (int i = 1; i < 6; i++) {
             const COORD3* from = i > 3 ? &nodes[1] : &nodes[0];
-            distance = fn_8037A06C(start, end, from, &others[i], &along, &otherFraction);
+            distance = SegmentDistanceSquared(*start, *end, *from, others[i], &along, &otherFraction);
             if (distance < nearest) {
                 nearest = distance;
                 *fraction = along;

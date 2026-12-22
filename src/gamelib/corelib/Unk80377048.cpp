@@ -3,6 +3,8 @@
 #include "common/animation/sceneobject.h"
 #include "common/animation/chooser.h"
 #include "common/database/databaseindex.h"
+#include "gamelib/corelib/geometry.h"
+#include "common/database/picklist.h"
 #include "gamelib/corelib/hashtable.h"
 #include "gamelib/corelib/heapregistry.h"
 #include "gamelib/corelib/libnodelinks.h"
@@ -14,8 +16,78 @@
 #include "stdlib.h"
 #include "string.h"
 
-void* MemoryXAlloc(void* context, const char* name, unsigned int size, cMemHeap* heap);
+extern void (*lbl_80624248)();
+
+void* MemoryXAlloc(int tag, const char* name, unsigned int size, cMemHeap* heap);
+int ReportDiagnostic(const char* format, ...);
 void FreeHeapBlock(void* block);
+
+// Starts the heap pools. This build has none to start.
+void InitHeapPools()
+{
+}
+
+// Takes a small block from a heap slot's pool, or a larger one from the slot's heap itself. The
+// default heap is the last resort.
+void* AllocateFromHeapSlot(int tag, const char* name, unsigned int size, int slot, int usePool)
+{
+    if (!HasHeapRegistry()) {
+        return MemoryXAlloc(tag, name, size, (cMemHeap*)MEMORY_DEFAULT_HEAP);
+    }
+    cHeapRegistry* registry = GetHeapRegistry();
+    cAllocationPool* pool = 0;
+    cMemHeap* heap = registry->GetHeap(slot);
+    if (usePool) {
+        pool = registry->GetPool(slot);
+    }
+    void* block;
+    if (pool && size <= registry->GetPoolLimit(slot)) {
+        block = pool->Allocate(size);
+    } else {
+        block = MEM_allocz(name, size, (int)heap);
+    }
+    if (!block) {
+        block = MEM_allocz(name, size, MEMORY_DEFAULT_HEAP);
+    }
+    return block;
+}
+
+// Allocates from the pool of the heap the caller chose, or straight from that heap when it has no
+// pool, and fills a fresh block with a pattern that shows up when it is read too early.
+void* MemoryXAlloc(int tag, const char* name, unsigned int size, cMemHeap* heap)
+{
+    if (heap && !((int)heap & MEMORY_DEFAULT_HEAP) && HasHeapRegistry() == 1) {
+        int slot = GetHeapRegistry()->FindHeapSlot(heap);
+        if (slot != -1) {
+            return AllocateFromHeapSlot(tag, name, size, slot, 1);
+        }
+    }
+    void* block = MEM_allocz(name, size, (int)heap);
+    if (!block) {
+        ReportDiagnostic("MemoryXAlloc(%s) OUT OF MEMORY\n", name);
+    }
+    MEM_fill(block, 0xBB55BB55, size);
+    if (lbl_80624248) {
+        lbl_80624248();
+    }
+    return block;
+}
+
+// Gives a block back to the pool it came from, or to the heap after overwriting it.
+void FreeHeapBlock(void* block)
+{
+    if (block) {
+        if (HasHeapRegistry() == 1) {
+            cAllocationPool* pool = GetHeapRegistry()->FindPool(block);
+            if (pool) {
+                pool->Free(block);
+                return;
+            }
+        }
+        MEM_fill(block, 0xAA55AA55, MEM_getblocksize(block));
+        MEM_free(block);
+    }
+}
 
 // New objects without an explicit heap use the library's default heap.
 void* operator new(unsigned int size)
@@ -53,7 +125,6 @@ void* operator new[](unsigned int size, cMemHeap* heap)
     return MemoryXAlloc(0, 0, size, heap);
 }
 
-extern cHeapRegistry* lbl_8062421C;
 extern int (*lbl_80624220)(const char*);
 extern char lbl_80693E8C[1024];
 
@@ -77,6 +148,21 @@ cAllocationPool* cHeapRegistry::GetPool(int index)
 int cHeapRegistry::GetKey(int index)
 {
     return mKeys[index];
+}
+
+// Finds the pool that owns a block, or 0 when the block came from a heap.
+cAllocationPool* cHeapRegistry::FindPool(const void* block)
+{
+    if (!mPoolState) {
+        return 0;
+    }
+    for (unsigned int key = 0; key < mCount; ++key) {
+        cAllocationPool* pool = GetPool(FindSlot(key));
+        if (pool && pool->Contains(block)) {
+            return pool;
+        }
+    }
+    return 0;
 }
 
 // Finds the first slot that holds the requested table key.
@@ -115,6 +201,12 @@ int cHeapRegistry::FindHeapSlot(cMemHeap* heap)
 unsigned int cHeapRegistry::GetPoolLimit(int)
 {
     return 0x2300;
+}
+
+// Releases the array the object owns.
+Unk80377798::~Unk80377798()
+{
+    delete[] mUnk10;
 }
 
 // Stores the location supplied for this choice.
@@ -181,6 +273,26 @@ int ReportDiagnostic(const char* format, ...)
         lbl_80624220(lbl_80693E8C);
     }
     return 0;
+}
+
+// Allocates an independent copy of another table's backing entries.
+cHashTable::cHashTable(const cHashTable& input, cMemHeap* heap, const char*, int)
+{
+    mAllowDuplicates = input.mAllowDuplicates;
+    mCapacity = input.mCapacity;
+    mEntries = (Entry*)new (heap) char[mCapacity * sizeof(Entry)];
+    mCount = input.mCount;
+    MEM_copy(mEntries, input.mEntries, mCapacity * sizeof(Entry));
+}
+
+// An empty table with room for a fixed number of keys.
+cHashTable::cHashTable(int capacity, cMemHeap* heap, int allowDuplicates, const char*, int)
+{
+    mAllowDuplicates = allowDuplicates;
+    mCapacity = capacity;
+    mEntries = (Entry*)new (heap) char[capacity * sizeof(Entry)];
+    mUnsortedCount = 0;
+    mCount = 0;
 }
 
 // Releases the backing entries allocated for this table.
@@ -437,6 +549,53 @@ void cHashTable::ReadFromBuffer(char*& cursor)
     Transfer(cursor, reader);
 }
 
+// Writes the table's room, its count and every entry, the unused ones as zeros, or reads them back
+// into the table one by one.
+void cHashTable::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    if (transfer.GetMode() == 1) {
+        unsigned int capacity, count;
+        count = mCount;
+        capacity = mCapacity;
+        int first, second;
+        int hash = 0;
+        first = 0;
+        second = 0;
+        transfer.TransferBytes(cursor, &capacity, 4);
+        transfer.TransferBytes(cursor, &count, 4);
+        memset(cursor, 0, capacity * sizeof(Entry));
+        for (unsigned int i = 0; i < capacity; ++i) {
+            if (i < count) {
+                GetValues(first, second, i);
+                hash = mEntries[i].mHash;
+            } else {
+                hash = first = second = 0;
+            }
+            transfer.TransferBytes(cursor, &hash, 4);
+            transfer.TransferBytes(cursor, &first, 4);
+            transfer.TransferBytes(cursor, &second, 4);
+        }
+    } else if (transfer.GetMode() == 0) {
+        int capacity, count;
+        capacity = count = 0;
+        int i = 0;
+        int hash = 0, first = 0, second = 0;
+        if (!transfer.GetSkipCopy()) {
+            mCount = 0;
+        }
+        ReadCursorBytes(cursor, &capacity, 4);
+        ReadCursorBytes(cursor, &count, 4);
+        for (i = 0; i < capacity; ++i) {
+            transfer.TransferBytes(cursor, &hash, 4);
+            transfer.TransferBytes(cursor, &first, 4);
+            transfer.TransferBytes(cursor, &second, 4);
+            if (hash && !transfer.GetSkipCopy()) {
+                SetEntry(first, second, (unsigned int)hash);
+            }
+        }
+    }
+}
+
 extern cLibNodeLink lbl_806E4684[1024];
 
 void ClearLibNodeLink(int index);
@@ -501,11 +660,11 @@ int FindFreeLibNodeLink()
 // Marks a slot reusable and clears its neighbor and reciprocal indices.
 void ClearLibNodeLink(int index)
 {
-    lbl_806E4684[index].mReciprocal = -1;
-    lbl_806E4684[index].mNode = 0;
     lbl_806E4684[index].mFree = 1;
     lbl_806E4684[index].mNext = -1;
     lbl_806E4684[index].mPrevious = -1;
+    lbl_806E4684[index].mReciprocal = -1;
+    lbl_806E4684[index].mNode = 0;
 }
 
 // Reconnects the adjoining slots before returning this slot to the pool.
@@ -547,6 +706,17 @@ static int InsertLibNodeLink(int* head, cLibNode* node)
     return index;
 }
 
+// Tells every node linked to this one about an event, and then the one more listener, if any.
+void RaiseEvent(cLibNode* source, int event, void* payload, int value, cLibNode* listener)
+{
+    for (int link = source->mInt04; link != -1; link = lbl_806E4684[link].mNext) {
+        lbl_806E4684[link].mNode->HandleEvent(event, payload, value);
+    }
+    if (listener) {
+        listener->HandleEvent(event, payload, value);
+    }
+}
+
 // Adds the incoming half of a connection and remembers the opposite slot.
 int AddIncomingLibNodeLink(cLibNode* node, cLibNode* source, int outgoingLink)
 {
@@ -566,6 +736,11 @@ void ConnectLibNodes(cLibNode* source, cLibNode* destination)
     int outgoing = InsertLibNodeLink(&source->mInt00, destination);
     int incoming = AddIncomingLibNodeLink(destination, source, outgoing);
     lbl_806E4684[outgoing].mReciprocal = incoming;
+}
+
+// Taking one connection apart does nothing in this build.
+void DisconnectLibNodes(cLibNode*, cLibNode*)
+{
 }
 
 // Advances the incoming head if the released slot was first in that list.
@@ -642,6 +817,60 @@ void CopyToken(const char* str, int len, char* token, int capacity, char sep, in
     }
 }
 
+// Copies the text up to a separator string. Output keeps its last byte for the terminator.
+void CopyTextToSeparator(const char* text, unsigned int size, char* output, int capacity,
+                         const char* separator, unsigned int separatorLength, unsigned int* copied)
+{
+    if (size && capacity && separatorLength <= size) {
+        *copied = 0;
+        int full = 0;
+        int found = 0;
+        while (!found || !full) {
+            const char* next = text + *copied;
+            if (!*next || !strncmp(next, separator, separatorLength)) {
+                break;
+            }
+            if (*copied == capacity) {
+                --*copied;
+            }
+            output[*copied] = text[*copied];
+            ++*copied;
+        }
+        if (*copied) {
+            memcpy(output, text, *copied);
+        }
+        output[*copied] = '\0';
+    }
+}
+
+// Copies the text up to the first of several separator characters.
+void CopyTextToAnySeparator(const char* text, unsigned int size, char* output, unsigned int capacity,
+                            const char* separators, unsigned int separatorCount, int* copied)
+{
+    if (size && capacity) {
+        *copied = 0;
+        int full = 0;
+        int found = 0;
+        while ((!found || !full) && *copied < capacity - 1) {
+            const char* next = text + *copied;
+            for (unsigned int i = 0; i <= separatorCount; ++i) {
+                if (*next == separators[i]) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (found) {
+                break;
+            }
+            ++*copied;
+        }
+        if (*copied) {
+            memcpy(output, text, *copied);
+        }
+        output[*copied] = '\0';
+    }
+}
+
 // Returns a view into the next token. A skipped separator does not count against the token budget.
 void SplitToken(const char** str, int* len, char sep, const char** token, int* tokenLen)
 {
@@ -702,13 +931,12 @@ void FindTokenSeparator(const char** str, unsigned int len, char sep)
 void SkipPastToken(const char** str, unsigned int len, const char* token, unsigned int tokenLen)
 {
     int found = 0;
-    unsigned int i = 0;
-    while (i + tokenLen < len) {
+    unsigned int i;
+    for (i = 0; !found && i + tokenLen < len; ++i) {
         if (strncmp(*str + i, token, tokenLen) == 0) {
             found = 1;
             break;
         }
-        ++i;
     }
     if (found) {
         *str += i + tokenLen;
@@ -718,20 +946,21 @@ void SkipPastToken(const char** str, unsigned int len, const char* token, unsign
 // Drops the non-graphic prefix at the requested offset and returns the bytes skipped.
 unsigned int ShiftToGraphicText(char* str, unsigned int len, unsigned int start)
 {
-    while (start < len && ((unsigned char)str[start] < '!' || (unsigned char)str[start] > '~')) {
+    unsigned int i;
+    for (i = start; i < len && ((unsigned char)str[i] < '!' || (unsigned char)str[i] > '~'); ++i) {
         ++start;
     }
     if (start == 0) {
         return 0;
     }
 
-    unsigned int dst = 0;
-    for (unsigned int src = start; src < len; ++src, ++dst) {
-        if ((str[dst] = str[src]) == '\0') {
+    i = 0;
+    for (unsigned int src = start; src < len; ++src, ++i) {
+        if ((str[i] = str[src]) == '\0') {
             break;
         }
     }
-    str[dst] = '\0';
+    str[i] = '\0';
     return start;
 }
 
@@ -773,11 +1002,14 @@ unsigned int ReadHexNumber(const char* str, int len)
     int hasPrefix = 0;
     for (; str < end; ch = *++str) {
         if (ch >= '0' && ch <= '9') {
-            value = value * 16 + (ch - '0');
+            value <<= 4;
+            value += ch - '0';
         } else if (ch >= 'a' && ch <= 'f') {
-            value = value * 16 + (ch - 'a' + 10);
+            value <<= 4;
+            value += ch - 'a' + 10;
         } else if (ch >= 'A' && ch <= 'F') {
-            value = value * 16 + (ch - 'A' + 10);
+            value <<= 4;
+            value += ch - 'A' + 10;
         } else if (ch == 'x' && value == 0 && !hasPrefix) {
             hasPrefix = 1;
         } else {
@@ -829,6 +1061,12 @@ cQuat::cQuat()
     w = 0.0f;
 }
 
+// Takes the four components as they stand.
+cQuat::cQuat(const COORD4& q)
+{
+    *(COORD4*)this = q;
+}
+
 // Copies the full stored rotation.
 cQuat::cQuat(const cQuat& q)
 {
@@ -844,6 +1082,14 @@ cQuat::cQuat(float xValue, float yValue, float zValue, float wValue)
     w = wValue;
 }
 
+// The four-part vector with v's parts and w.
+// Supplies the vector part as a point and the scalar beside it.
+cQuat::cQuat(float scalar, const COORD3& vector)
+{
+    COORD4 value = { vector.x, vector.y, vector.z, scalar };
+    *(COORD4*)this = value;
+}
+
 // Computes a factorial and prints the base factor to standard output.
 int Factorial(int n)
 {
@@ -857,12 +1103,362 @@ int Factorial(int n)
     return result;
 }
 
+// The point on the segment from start to end that is nearest to point. time, if given, gets the
+// value that goes with that place, between startTime and endTime.
+COORD3 NearestPointOnSegment(const COORD3& start, const COORD3& end, const COORD3& point,
+                             float startTime, float endTime, float* time)
+{
+    COORD3 direction = Subtract(end, start);
+    float length = Length(direction);
+    float inverse = 1.0f / length;
+    ScaleBy(direction, inverse);
+    COORD3 offset = Subtract(point, start);
+    float along = DotProduct(offset, direction);
+    if (along < 0.0f) {
+        if (time) {
+            *time = startTime;
+        }
+        return start;
+    }
+    if (along <= length) {
+        if (time) {
+            *time = startTime + (endTime - startTime) * along * inverse;
+        }
+        return Add(start, Scale(direction, along));
+    }
+    if (time) {
+        *time = endTime;
+    }
+    return end;
+}
+
+// Which side of zero a distance is on: 1, -1, or 0 for zero itself.
+inline float SideOfZero(float value)
+{
+    if (value > 0.0f) {
+        return 1.0f;
+    }
+    if (value < 0.0f) {
+        return -1.0f;
+    }
+    return 0.0f;
+}
+
+// Finds where the path between two points goes through a plane, and when. Reports 0 when both
+// points are on the same side; point is then the nearer of the two.
+int FindSegmentPlaneCrossing(const COORD3& start, const COORD3& end, const cPlane& plane, COORD3& point,
+                             float startTime, float endTime, float* time)
+{
+    COORD3 origin = Scale(plane.mNormal, plane.mDistance);
+    float startOffset = DotProduct(Subtract(start, origin), plane.mNormal);
+    float endOffset = DotProduct(Subtract(end, origin), plane.mNormal);
+    if (SideOfZero(startOffset) != SideOfZero(endOffset)) {
+        float fraction = -startOffset / (endOffset - startOffset);
+        point = Add(start, Scale(Subtract(end, start), fraction));
+        if (time) {
+            *time = startTime + (endTime - startTime) * fraction;
+        }
+        return 1;
+    } else if (Abs(startOffset) < Abs(endOffset)) {
+        point = start;
+        if (time) {
+            *time = startTime;
+        }
+    } else {
+        point = end;
+        if (time) {
+            *time = endTime;
+        }
+    }
+    return 0;
+}
+
 // How far the point is in front of the plane, below 0 behind it.
 float SignedPlaneOffset(const COORD3& point, const cPlane& plane)
 {
     float offset = point.x * plane.mNormal.x + point.y * plane.mNormal.y +
                    point.z * plane.mNormal.z - plane.mDistance;
     return offset;
+}
+
+// The plane through a point, facing along normal, which need not be a unit vector.
+cPlane MakePlane(const COORD3& point, const COORD3& normal)
+{
+    cPlane plane;
+    plane.mNormal = Normalize(normal);
+    plane.mDistance = DotProduct(point, plane.mNormal);
+    return plane;
+}
+
+// The plane through three points.
+cPlane MakePlane(const COORD3& a, const COORD3& b, const COORD3& c)
+{
+    COORD3 first = Subtract(b, a);
+    COORD3 second = Subtract(c, a);
+    return MakePlane(a, CrossProduct(first, second));
+}
+
+// The turn by angle around an axis of any length.
+cQuat QuatFromAxisAngle(const COORD3& axis, float angle)
+{
+    cQuat q(cosf(angle * 0.5f), Scale(Normalize(axis), sinf(angle * 0.5f)));
+    return q;
+}
+
+// How far a point is from the endless line through two others. nearest gets the point on the line
+// it is measured to.
+float DistanceToLine(const COORD3& start, const COORD3& end, const COORD3& point, COORD3& nearest)
+{
+    COORD3 direction = Subtract(end, start);
+    float along = (direction.x * point.x - direction.x * start.x) +
+                  (direction.y * point.y - direction.y * start.y) +
+                  (direction.z * point.z - direction.z * start.z);
+    along /= direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
+    nearest.x = start.x + along * (end.x - start.x);
+    nearest.y = start.y + along * (end.y - start.y);
+    nearest.z = start.z + along * (end.z - start.z);
+    return Length(Subtract(point, nearest));
+}
+
+// The square of the distance between two segments. The squared distance is a quadratic in the two
+// fractions, so its lowest point is found first and then moved to the edge of the unit square it
+// is outside of.
+float SegmentDistanceSquared(const COORD3& start, const COORD3& end, const COORD3& otherStart,
+                             const COORD3& otherEnd, float* along, float* otherAlong)
+{
+    COORD3 offset = Subtract(start, otherStart);
+    COORD3 direction = Subtract(end, start);
+    COORD3 otherDirection = Subtract(otherEnd, otherStart);
+    float a00 = DotProduct(direction, direction);
+    float a01 = -DotProduct(direction, otherDirection);
+    float a11 = DotProduct(otherDirection, otherDirection);
+    float b0 = DotProduct(direction, offset);
+    float c = DotProduct(offset, offset);
+    float determinant = Abs(a00 * a11 - a01 * a01);
+    float b1;
+    float distance;
+    float slope;
+
+    if (determinant >= 0.0001f) {
+        b1 = -DotProduct(offset, otherDirection);
+        *along = a01 * b1 - a11 * b0;
+        *otherAlong = a01 * b0 - a00 * b1;
+        if (*along >= 0.0f) {
+            if (*along <= determinant) {
+                if (*otherAlong >= 0.0f) {
+                    if (*otherAlong <= determinant) {
+                        // Both nearest points are inside their segments.
+                        float inverse = 1.0f / determinant;
+                        *along *= inverse;
+                        *otherAlong *= inverse;
+                        distance = *along * (a00 * *along + a01 * *otherAlong + 2.0f * b0) +
+                                   *otherAlong * (a01 * *along + a11 * *otherAlong + 2.0f * b1) + c;
+                    } else {
+                        *otherAlong = 1.0f;
+                        slope = a01 + b0;
+                        if (slope >= 0.0f) {
+                            *along = 0.0f;
+                            distance = a11 + 2.0f * b1 + c;
+                        } else if (-slope >= a00) {
+                            *along = 1.0f;
+                            distance = a00 + a11 + c + 2.0f * (b1 + slope);
+                        } else {
+                            *along = -slope / a00;
+                            distance = slope * *along + a11 + 2.0f * b1 + c;
+                        }
+                    }
+                } else {
+                    *otherAlong = 0.0f;
+                    if (b0 >= 0.0f) {
+                        *along = 0.0f;
+                        distance = c;
+                    } else if (-b0 >= a00) {
+                        *along = 1.0f;
+                        distance = a00 + 2.0f * b0 + c;
+                    } else {
+                        *along = -b0 / a00;
+                        distance = b0 * *along + c;
+                    }
+                }
+            } else {
+                if (*otherAlong >= 0.0f) {
+                    if (*otherAlong <= determinant) {
+                        *along = 1.0f;
+                        slope = a01 + b1;
+                        if (slope >= 0.0f) {
+                            *otherAlong = 0.0f;
+                            distance = a00 + 2.0f * b0 + c;
+                        } else if (-slope >= a11) {
+                            *otherAlong = 1.0f;
+                            distance = a00 + a11 + c + 2.0f * (b0 + slope);
+                        } else {
+                            *otherAlong = -slope / a11;
+                            distance = slope * *otherAlong + a00 + 2.0f * b0 + c;
+                        }
+                    } else {
+                        slope = a01 + b0;
+                        if (-slope <= a00) {
+                            *otherAlong = 1.0f;
+                            if (slope >= 0.0f) {
+                                *along = 0.0f;
+                                distance = a11 + 2.0f * b1 + c;
+                            } else {
+                                *along = -slope / a00;
+                                distance = slope * *along + a11 + 2.0f * b1 + c;
+                            }
+                        } else {
+                            *along = 1.0f;
+                            slope = a01 + b1;
+                            if (slope >= 0.0f) {
+                                *otherAlong = 0.0f;
+                                distance = a00 + 2.0f * b0 + c;
+                            } else if (-slope >= a11) {
+                                *otherAlong = 1.0f;
+                                distance = a00 + a11 + c + 2.0f * (b0 + slope);
+                            } else {
+                                *otherAlong = -slope / a11;
+                                distance = slope * *otherAlong + a00 + 2.0f * b0 + c;
+                            }
+                        }
+                    }
+                } else {
+                    if (-b0 < a00) {
+                        *otherAlong = 0.0f;
+                        if (b0 >= 0.0f) {
+                            *along = 0.0f;
+                            distance = c;
+                        } else {
+                            *along = -b0 / a00;
+                            distance = b0 * *along + c;
+                        }
+                    } else {
+                        *along = 1.0f;
+                        slope = a01 + b1;
+                        if (slope >= 0.0f) {
+                            *otherAlong = 0.0f;
+                            distance = a00 + 2.0f * b0 + c;
+                        } else if (-slope >= a11) {
+                            *otherAlong = 1.0f;
+                            distance = a00 + a11 + c + 2.0f * (b0 + slope);
+                        } else {
+                            *otherAlong = -slope / a11;
+                            distance = slope * *otherAlong + a00 + 2.0f * b0 + c;
+                        }
+                    }
+                }
+            }
+        } else {
+            if (*otherAlong >= 0.0f) {
+                if (*otherAlong <= determinant) {
+                    *along = 0.0f;
+                    if (b1 >= 0.0f) {
+                        *otherAlong = 0.0f;
+                        distance = c;
+                    } else if (-b1 >= a11) {
+                        *otherAlong = 1.0f;
+                        distance = a11 + 2.0f * b1 + c;
+                    } else {
+                        *otherAlong = -b1 / a11;
+                        distance = b1 * *otherAlong + c;
+                    }
+                } else {
+                    slope = a01 + b0;
+                    if (slope < 0.0f) {
+                        *otherAlong = 1.0f;
+                        if (-slope >= a00) {
+                            *along = 1.0f;
+                            distance = a00 + a11 + c + 2.0f * (b1 + slope);
+                        } else {
+                            *along = -slope / a00;
+                            distance = slope * *along + a11 + 2.0f * b1 + c;
+                        }
+                    } else {
+                        *along = 0.0f;
+                        if (b1 >= 0.0f) {
+                            *otherAlong = 0.0f;
+                            distance = c;
+                        } else if (-b1 >= a11) {
+                            *otherAlong = 1.0f;
+                            distance = a11 + 2.0f * b1 + c;
+                        } else {
+                            *otherAlong = -b1 / a11;
+                            distance = b1 * *otherAlong + c;
+                        }
+                    }
+                }
+            } else {
+                if (b0 < 0.0f) {
+                    *otherAlong = 0.0f;
+                    if (-b0 >= a00) {
+                        *along = 1.0f;
+                        distance = a00 + 2.0f * b0 + c;
+                    } else {
+                        *along = -b0 / a00;
+                        distance = b0 * *along + c;
+                    }
+                } else {
+                    *along = 0.0f;
+                    if (b1 >= 0.0f) {
+                        *otherAlong = 0.0f;
+                        distance = c;
+                    } else if (-b1 >= a11) {
+                        *otherAlong = 1.0f;
+                        distance = a11 + 2.0f * b1 + c;
+                    } else {
+                        *otherAlong = -b1 / a11;
+                        distance = b1 * *otherAlong + c;
+                    }
+                }
+            }
+        }
+    } else {
+        // The segments are parallel.
+        if (a01 > 0.0f) {
+            // They point in opposite directions.
+            if (b0 >= 0.0f) {
+                *along = 0.0f;
+                *otherAlong = 0.0f;
+                distance = c;
+            } else if (-b0 <= a00) {
+                *along = -b0 / a00;
+                *otherAlong = 0.0f;
+                distance = b0 * *along + c;
+            } else {
+                b1 = -DotProduct(offset, otherDirection);
+                *along = 1.0f;
+                slope = a00 + b0;
+                if (-slope >= a01) {
+                    *otherAlong = 1.0f;
+                    distance = a00 + a11 + c + 2.0f * (a01 + b0 + b1);
+                } else {
+                    *otherAlong = -slope / a01;
+                    distance = a00 + 2.0f * b0 + c + *otherAlong * (a11 * *otherAlong + 2.0f * (a01 + b1));
+                }
+            }
+        } else {
+            // They point the same way.
+            if (-b0 >= a00) {
+                *along = 1.0f;
+                *otherAlong = 0.0f;
+                distance = a00 + 2.0f * b0 + c;
+            } else if (b0 <= 0.0f) {
+                *along = -b0 / a00;
+                *otherAlong = 0.0f;
+                distance = b0 * *along + c;
+            } else {
+                b1 = -DotProduct(offset, otherDirection);
+                *along = 0.0f;
+                if (b0 >= -a01) {
+                    *otherAlong = 1.0f;
+                    distance = a11 + 2.0f * b1 + c;
+                } else {
+                    *otherAlong = -b0 / a01;
+                    distance = c + *otherAlong * (2.0f * b1 + a11 * *otherAlong);
+                }
+            }
+        }
+    }
+    return Abs(distance);
 }
 
 // Applies the quaternion's rotation to the vector in place.
@@ -900,8 +1496,108 @@ COORD3 QuaternionToAngles(const cQuat& rotation)
     return angles;
 }
 
+// How far a point is from a segment along the ground. squared asks for the square of the distance;
+// between, if given, tells whether the nearest place is inside the segment and not one of its ends.
+float DistanceToGroundSegment(const COORD3& point, const COORD3& start, const COORD3& end, int squared,
+                              int* between)
+{
+    COORD3 offset = Subtract(point, start);
+    COORD3 direction = Subtract(end, start);
+    float distance;
+    float along = offset.x * direction.x + offset.z * direction.z;
+    if (along <= 0.0f) {
+        distance = offset.x * offset.x + offset.z * offset.z;
+        if (!squared) {
+            distance = Sqrt(distance);
+        }
+        if (between) {
+            *between = 0;
+        }
+    } else {
+        float lengthSquared = direction.x * direction.x + direction.z * direction.z;
+        if (along >= lengthSquared) {
+            offset = Subtract(point, end);
+            distance = offset.x * offset.x + offset.z * offset.z;
+            if (!squared) {
+                distance = Sqrt(distance);
+            }
+            if (between) {
+                *between = 0;
+            }
+        } else {
+            COORD3 side;
+            side.x = direction.z;
+            side.y = 0.0f;
+            side.z = -direction.x;
+            side = Normalize(side);
+            distance = side.x * offset.x + side.z * offset.z;
+            if (squared) {
+                distance *= distance;
+            } else if (distance < 0.0f) {
+                distance = -distance;
+            }
+            if (between) {
+                *between = 1;
+            }
+        }
+    }
+    return distance;
+}
+
+// The same in three dimensions.
+float DistanceToSegment(const COORD3& point, const COORD3& start, const COORD3& end, int squared,
+                        int* between)
+{
+    COORD3 offset = Subtract(point, start);
+    COORD3 direction = Subtract(end, start);
+    float distance;
+    float along = offset.x * direction.x + offset.z * direction.z + offset.y * direction.y;
+    if (along <= 0.0f) {
+        if (between) {
+            *between = 0;
+        }
+    } else {
+        float lengthSquared = DotProduct(direction, direction);
+        if (along >= lengthSquared) {
+            offset = Subtract(point, end);
+            if (between) {
+                *between = 0;
+            }
+        } else {
+            ScaleBy(direction, along / lengthSquared);
+            SubtractFrom(offset, direction);
+            if (between) {
+                *between = 1;
+            }
+        }
+    }
+    distance = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+    if (!squared) {
+        distance = Sqrt(distance);
+    }
+    return distance;
+}
+
 // Releases the owned array.
 cOwnedArrayStorage::~cOwnedArrayStorage()
 {
     delete[] mArray;
 }
+
+// Lets go of the commands made so far.
+cTokenizedCommandFactory::~cTokenizedCommandFactory()
+{
+    delete[] mBuffer;
+    if (mCommands) {
+        cTokenizedCommand* command;
+        while ((command = mCommands) != 0) {
+            mCommands = command->mNext;
+            delete command;
+        }
+    }
+}
+
+// The identity rotation.
+cQuat gIdentityQuat(1.0f, gZeroCoord3);
+// The rotation of an object that has none yet.
+cQuat gZeroQuat(gZeroCoord4);

@@ -17,7 +17,10 @@ extern "C" void fn_8037D768(cSceneObject* object);
 class cQuat {
 public:
     cQuat();
+    cQuat(const COORD4& q);
     cQuat(float xValue, float yValue, float zValue, float wValue);
+    // The scalar and the vector part.
+    cQuat(float scalar, const COORD3& vector);
     cQuat(const cQuat& q);
 
     float x, y, z, w;
