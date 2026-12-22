@@ -2,9 +2,9 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFECreditsCheck::cFECreditsCheck(const char* name, bool visible, bool enabled, int x, int y,
@@ -101,8 +101,8 @@ bool cFECreditsCheck::OnPointer(cFEElement* element, int row, int column, int va
 void cFECreditsCheck::OnSpin(cFESpinGroup* spin, bool next) {
     if (spin == mCategorySpin) {
         mCategory = spin->Get("CATEGORY", true)->AsTextList()->GetValue();
-        cFEPictureLoader::Get()->CancelLoads();
-        cFEPictureLoader::Get()->SetSlotCount(9);
+        cOnDemandManager::Get()->CancelLoads();
+        cOnDemandManager::Get()->SetFileLimit(9);
         mUnk150 = -1;
         UpdateList();
         UpdatePictures();

@@ -3,8 +3,8 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Starts with nothing looked up or chosen.
 cFECsPromotions::cFECsPromotions(const char* name, bool visible, bool enabled, int x, int y,
@@ -23,7 +23,7 @@ cFECsPromotions::cFECsPromotions(const char* name, bool visible, bool enabled, i
 // Stops loading pictures.
 void cFECsPromotions::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Another promotion was selected: shows it.

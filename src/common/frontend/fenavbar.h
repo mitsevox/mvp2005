@@ -91,7 +91,4 @@ private:
     Command mSavedCommands[4];
 };
 
-// Offers the user profile that is in use on a bar, with its name, or the choice of one.
-void AddProfileButton(cFENavBar* navBar, int command); // 0x800E25E0
-
 #endif

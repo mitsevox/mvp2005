@@ -2,13 +2,12 @@
 
 #include "common/database/databasetablemanager.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/feplayerdata.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
 
 // Loads the clubs and players of the disc again.
 extern "C" void fn_8007295C(cDatabaseTableManager* manager);
-// Has the front end load what comes after the menus.
-extern "C" void fn_800DB5F4();
 
 // The rows from top to bottom.
 static eFEOption sManagerOptions[] = {OPTION_INJURIES, OPTION_FIELDING_ERRORS, OPTION_14};
@@ -44,7 +43,7 @@ void cFEManagerOptions::Start() {
 
 // The menu is gone.
 void cFEManagerOptions::OnExited() {
-    fn_800DB5F4();
+    StartSeason();
 }
 
 // Loads the clubs and players of the disc once.

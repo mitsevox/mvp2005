@@ -10,10 +10,12 @@
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/frontend/febutton.h"
 #include "common/frontend/feminigamescores.h"
+#include "common/frontend/feplayerdata.h"
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/screens/fepausemenu.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
@@ -22,12 +24,8 @@
 #include <stdio.h>
 #include <string.h>
 
-// Writes a player's name; the bits of flags say in what form.
-extern "C" void fn_800DE274(unsigned short* text, cPlayer* player, int flags);
 // The letters of a position, such as "SS".
 extern "C" const char* fn_800E5E4C(int position);
-// A rating of a player of a side, from the game or from the database without one.
-extern "C" int fn_800DBAE0(cInGameState* state, int rating, int side, int playerID);
 
 static int FindPitcherWith(int stat, cInGameTeam* team, int* playerID);
 static int CountPlayersLeft(cTPScene* scene, int side, int pitchers);
@@ -115,7 +113,7 @@ void ShowNumber(int number, cFEGroup* group, const char* name) {
 // The first and last name, or the last name behind the first letter of the first.
 void ShowPlayerName(cPlayer* player, cFEGroup* group, const char* name, bool shortName) {
     unsigned short text[100];
-    fn_800DE274(text, player, shortName ? 1 : 0);
+    FormatPlayerName(text, player, shortName ? FENAME_INITIAL : 0);
     group->Get(name, true)->AsText()->SetText(text);
 }
 
@@ -168,11 +166,11 @@ void ShowOnBaseAverage(cPlayer* player, cFEGroup* group, const char* name) {
 
 // The rating for speed, from the game that is on if there is one.
 void ShowSpeed(cPlayer* player, cFEGroup* group, const char* name) {
-    cInGameState* state = 0;
+    cInGameTeam* teams = 0;
     if (GetSceneAt(0) && GetSceneAt(0)->mBackend)
-        state = GetSceneAt(0)->mBackend->mGame.GetState();
-    ShowNumber(fn_800DBAE0(state, PLAYERATTRIB_SPEED, player->mInt708, player->mInt704), group,
-               name);
+        teams = GetSceneAt(0)->mBackend->mGame.GetState()->mTeams;
+    ShowNumber(GetPlayerAttribute(teams, PLAYERATTRIB_SPEED, player->mInt708, player->mInt704),
+               group, name);
 }
 
 // Games the pitcher was in.

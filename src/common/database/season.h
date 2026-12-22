@@ -51,7 +51,7 @@ enum eHonor {
 enum eSeasonKind {
     SEASON_DYNASTY,
     SEASON_OWNER,
-    SEASON_UNK2,
+    SEASON_MANAGER, // the season that manager mode is played in
     SEASON_NONE
 };
 
@@ -395,6 +395,7 @@ public:
     // What a season starts with, a bit for each.
     enum {
         START_RELOAD = 0x1,       // the rosters are read again
+        START_UNK2 = 0x2,         // given for manager mode, and read by nothing
         START_UNK4 = 0x4,
         START_DRAFT_SNAKE = 0x8,  // the three ways the fantasy draft goes round
         START_DRAFT_STRAIGHT = 0x10,
@@ -444,7 +445,7 @@ public:
     int IsScheduleOver();
 
     // Go from one part of the year to the next.
-    void Start(int kind, int flags, int fantasyDraftMode, int staffDraftMode);
+    void Start(int kind, int flags, int fantasyDraftMode, int staffDraftMode, int numGames);
     void StartDrafts(int flags, int fantasyDraftMode, int staffDraftMode);
     void End(int giveAwards);
     void SetUserOrganization(unsigned int organization);

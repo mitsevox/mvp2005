@@ -2,10 +2,10 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Lists every award once; no winner is known yet.
 cFEAwards::cFEAwards(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -42,7 +42,7 @@ cFEAwards::cFEAwards(const char* name, bool visible, bool enabled, int x, int y,
 // Stops loading pictures.
 void cFEAwards::OnExit() {
     cFEMenuScreen::OnExit();
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Another award or another kind of award was chosen: shows its winners.

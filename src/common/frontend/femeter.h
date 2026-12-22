@@ -11,5 +11,7 @@ void SetMeterValue(cFEGroup* group, float value); // 0x800DC580
 float GetMeterValue(cFEGroup* group);             // 0x800DC77C
 // The same for the bar itself, which is so wide when it is full.
 void SetMeterBarValue(cFEElement* bar, float width, float value); // 0x800DC50C
+// The same for an upright bar.
+void SetMeterBarHeight(cFEElement* bar, float height, float value); // 0x800DC728
 
 #endif

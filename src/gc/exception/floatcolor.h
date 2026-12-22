@@ -14,6 +14,16 @@ inline COORD4 operator*(const COORD4& v, float s)
     return r;
 }
 
+inline COORD4 operator+(const COORD4& a, const COORD4& b)
+{
+    COORD4 r;
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+    r.w = a.w + b.w;
+    return r;
+}
+
 inline COORD4 operator-(const COORD4& a, const COORD4& b)
 {
     COORD4 r;
@@ -57,6 +67,11 @@ private:
 inline cFloatColor operator*(const cFloatColor& color, float scale)
 {
     return cFloatColor(color.GetColor() * scale, 1.0f);
+}
+
+inline cFloatColor operator+(const cFloatColor& a, const cFloatColor& b)
+{
+    return cFloatColor(a.GetColor() + b.GetColor(), 1.0f);
 }
 
 inline cFloatColor operator-(const cFloatColor& a, const cFloatColor& b)

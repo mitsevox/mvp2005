@@ -151,8 +151,8 @@ bool cFEDemo::Update()
     if (mIdleStart == -1 && mGameStart == -1)
         return false;
     if (IsIdle()) {
-        sSceneSoakRuns = 0;
         sSceneSoak = 0;
+        sSceneSoakRuns = 0;
         if (IsChance(0.5f))
             PrepareMiniGame();
         else

@@ -620,8 +620,9 @@ int cSeason::IsScheduleOver()
 
 // Starts a season of a kind. The flags say which rosters it starts with and how its fantasy draft
 // goes round; the two modes say how the user takes part in the fantasy draft and in the draft of
-// the staff, 0 for not at all. With no draft to hold, the offseason is over at once.
-void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMode)
+// the staff, 0 for not at all. With no draft to hold, the offseason is over at once. The number of
+// games is not used.
+void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMode, int)
 {
     cDatabaseTableManager* database = lbl_8061930C;
     cSeasonData& data = mData;
@@ -689,7 +690,7 @@ void cSeason::Start(int kind, int flags, int fantasyDraftMode, int staffDraftMod
     }
     if (!hasStaffDraft && !hasFantasyDraft)
         EndOffseason();
-    if (mKind != SEASON_UNK2)
+    if (mKind != SEASON_MANAGER)
         fn_80077CF8(database);
     fn_80564E6C(data.mSchedule);
     mDay = mFirstDay = lbl_8061930C->GetPairedRowBoundaryKey();
@@ -1866,7 +1867,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
     float strengthDifference = 0.0f;
     cTeamSetup homeSetup;
     cTeamSetup awaySetup;
-    if (mKind == SEASON_UNK2) {
+    if (mKind == SEASON_MANAGER) {
         homeRestMode = REST_NOBODY;
         awayRestMode = REST_NOBODY;
     } else if (!isSimulated) {
@@ -1925,7 +1926,7 @@ int cSeason::SetUpGame(int level, int isSimulated, int hasFanInterest)
         if (strcmp(name, "murdoch") == 0)
             game->mConditions->mUnk8C = 1;
     }
-    if (mKind != SEASON_UNK2 && IsUserGame(level) == 1) {
+    if (mKind != SEASON_MANAGER && IsUserGame(level) == 1) {
         if (hasFanInterest == 1)
             SetFanInterest();
         else
@@ -2001,7 +2002,7 @@ void cSeason::SetInnings()
     case SEASON_OWNER:
         options->mInningLimit = 9;
         break;
-    case SEASON_UNK2:
+    case SEASON_MANAGER:
         options->mInningLimit = 9;
         options->mUnk1EC = 0;
         break;

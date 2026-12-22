@@ -7,6 +7,7 @@
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/screens/fenotifiedsimprog.h"
 
 #include <string.h>

@@ -8,15 +8,10 @@
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "realcore/realstd/ustr.h"
 
 #include <stdio.h>
-
-// Turns the small letters of a text into capitals.
-extern "C" void fn_800DFF5C(unsigned short* text);
-
-// Uses a stored profile, or none for -1, with a controller.
-extern "C" void fn_800E2944(int profile, int pad);
 
 // How many letters the keyboard takes.
 extern "C" void fn_8013D164(cFEScreen* keyboard, int maxLength);
@@ -25,8 +20,6 @@ extern "C" void fn_8013D164(cFEScreen* keyboard, int maxLength);
 extern "C" void fn_8013D4CC(cFEScreen* keyboard, void (*onDone)(const unsigned short*, int),
                             void (*onCancel)(int, int), const unsigned short* text, int maxLength,
                             int, int, int);
-
-extern "C" void fn_800E29CC(int profile);
 
 // Starts with nothing looked up or chosen.
 cFEUserProfEdit::cFEUserProfEdit(const char* name, bool visible, bool enabled, int x, int y,
@@ -83,7 +76,7 @@ void cFEUserProfEdit::OnNameEntered(const unsigned short* text, int unused) {
     unsigned short name[100];
     cFEUserProfEdit* screen = (cFEUserProfEdit*)cFEManager::Get()->FindScreen("USERPROFEDIT");
     USTR_strcpy(name, text);
-    fn_800DFF5C(name);
+    CapitalizeText(name);
     screen->SetEnabled(true);
     screen->SetVisible(true);
     if (USTR_strlen(name) > 0 && !screen->Unk804E8A30(name))
@@ -113,7 +106,7 @@ void cFEUserProfEdit::OnActivateAnswer(int choice, cFEMenuScreen* owner) {
     screen->SetVisible(true);
     screen->mUnk16C = 0;
     if (!choice)
-        fn_800E2944(screen->mProfile, screen->mUnk160);
+        UseProfile(screen->mProfile, screen->mUnk160);
     if (screen->mUnk168)
         name = "SAVE";
     else
@@ -147,7 +140,7 @@ void cFEUserProfEdit::OnSaveAnswer(int choice, cFEMenuScreen* owner) {
 
 // Asks the memory card to save the profile.
 void cFEUserProfEdit::SaveProfile() {
-    fn_800E29CC(mProfile);
+    PrepareProfileSave(mProfile);
 }
 
 // The selection in the list of entries is lit only while the screen has the controller.

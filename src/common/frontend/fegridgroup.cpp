@@ -10,6 +10,7 @@
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "realcore/realstd/ustr.h"
+#include "realcore/realsystem/synctask.h"
 #include "unk/audio.h"
 
 #include <stdio.h>
@@ -17,7 +18,6 @@
 #include <string.h>
 
 extern "C" int fn_802D7EE4(int slot);
-extern "C" void SYNCTASK_run(int unk);
 
 // The sounds of the selection moving back and on.
 enum {

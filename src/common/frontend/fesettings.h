@@ -56,6 +56,13 @@ public:
     void SetUnk064(int value, int key);
 
     void SetUnk074(int value);
+    void SetUnk4C4(int a, int b, int c, const unsigned short* text)
+    {
+        mUnk4C4 = a;
+        mUnk4C8 = b;
+        mUnk4CC = c;
+        mUnk4D0 = text;
+    }
     int GetUnk074();
     void SetUnk07C(int a, int b);
     void GetUnk07C(int* a, int* b);
@@ -114,11 +121,11 @@ public:
     int mUnk4C4;
     int mUnk4C8;
     int mUnk4CC;
-    int mUnk4D0;
+    const unsigned short* mUnk4D0;
     int mUnk4D4;
     int mUnk4D8;
     int mUnk4DC;
-    int mUnk4E0;
+    DatabaseStoredRow* mUnk4E0;
     int mUnk4E4;
     int mUnk4E8;
     int mUnk4EC;

@@ -4,21 +4,21 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
-#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/ondemandmanager.h"
 
 // Finds the options and remembers whether the boost for the visiting team was on.
 void cFEFsimperinning::Init() {
     cFEMenuScreen::Init();
-    cFEPictureLoader::Get()->SetSlotCount(9);
+    cOnDemandManager::Get()->SetFileLimit(9);
     mOptions = Get("OPTIONS", false)->AsGroup();
     mUnk164 = lbl_806192E0->mGames[0]->mGame.mState->mRatingBoost[0];
 }
 
 // Stops loading pictures.
 void cFEFsimperinning::OnExit() {
-    cFEPictureLoader::Get()->CancelLoads();
+    cOnDemandManager::Get()->CancelLoads();
 }
 
 // Turns the speed back, down to the slowest, or moves left among the moments to step in.

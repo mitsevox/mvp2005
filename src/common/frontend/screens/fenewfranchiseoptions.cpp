@@ -4,11 +4,10 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fepopup.h"
 #include "common/frontend/fesettings.h"
+#include "common/frontend/feutil.h"
 
 // Loads the clubs and players of the disc again.
 extern "C" void fn_8007295C(cDatabaseTableManager* manager);
-// Uses a stored profile, or none for -1, with a controller.
-extern "C" void fn_800E2944(int profile, int pad);
 // Starts the season with the choices made in the menus.
 extern "C" void fn_800E49DC();
 
@@ -44,7 +43,7 @@ bool cFENewFranchiseOptions::OnAccept(int pad) {
 void cFENewFranchiseOptions::Start() {
     int pad = cFESettings::Get()->mData.mController;
     cFESmartOptions::OnAccept(pad);
-    fn_800E2944(FindRow(OPTION_USER_PROFILE)->GetValue(), pad);
+    UseProfile(FindRow(OPTION_USER_PROFILE)->GetValue(), pad);
     cFEScreenName name;
     name = "ADVANCE";
     cFEManager::Get()->GoToScreen(name, this);
