@@ -390,6 +390,9 @@ public:
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }
     EAGL::TAR* GetJumbotronTexture() const { return mJumbotronTexture; }
+    ResourceArchiveCache* GetArchiveCache() { return &mArchiveCache; }
+    // The skeletons are not modeled yet, so this is only where they start.
+    void* GetSkeletonCache() { return mUnknown125E0; }
     int GetMowPattern() const { return mMowPattern; }
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();

@@ -1,0 +1,79 @@
+// felayout.h: cFELayout, the screens that are up together: one layout file from the disc, read by
+// the screen factory. The class name follows EA's file kind (.fel, "layout big file"); the path and
+// the other names are ours (evidence.tsv).
+#ifndef FELAYOUT_H
+#define FELAYOUT_H
+
+#include "common/frontend/fescreen.h"
+
+class cFELayout {
+public:
+    // The functions of a screen that a layout calls on its screens.
+    typedef void (cFEScreen::*ScreenFunction)();
+    typedef cFEScreen::ButtonFunction ButtonFunction;
+
+    cFELayout(const char* name);
+    virtual ~cFELayout();
+
+    virtual void AddScreen(cFEScreen* screen);
+    // Goes from the last screen to the first and stops at the first enabled one that used the
+    // button.
+    virtual void CallUntilUsed(int pad, ButtonFunction function);
+    virtual void CallAll(ScreenFunction function);
+    virtual void Unk028(ScreenFunction function);
+
+    // Calls each screen's own Init, once after the file is read.
+    void InitScreens() { CallAll(&cFEScreen::Init); }
+    void Draw() { CallAll(&cFEScreen::Draw); }
+    // Before and after a frame's work.
+    void BeginFrame() { CallAll(&cFEScreen::Unk238); }
+    void EndFrame() { CallAll(&cFEScreen::Unk240); }
+
+    // The buttons. pad is the controller that pressed or let go of one.
+    void OnAccept(int pad) { CallUntilUsed(pad, &cFEScreen::OnAccept); }
+    void OnBack(int pad) { CallUntilUsed(pad, &cFEScreen::OnBack); }
+    void OnButton2(int pad) { CallUntilUsed(pad, &cFEScreen::OnButton2); }
+    void OnButton3(int pad) { CallUntilUsed(pad, &cFEScreen::OnButton3); }
+    void OnButton4(int pad) { CallUntilUsed(pad, &cFEScreen::OnButton4); }
+    void OnUp(int pad) { CallUntilUsed(pad, &cFEScreen::OnUp); }
+    void OnUpReleased(int pad) { CallUntilUsed(pad, &cFEScreen::OnUpReleased); }
+    void OnDown(int pad) { CallUntilUsed(pad, &cFEScreen::OnDown); }
+    void OnDownReleased(int pad) { CallUntilUsed(pad, &cFEScreen::OnDownReleased); }
+    void OnLeft(int pad) { CallUntilUsed(pad, &cFEScreen::OnLeft); }
+    void OnLeftReleased(int pad) { CallUntilUsed(pad, &cFEScreen::OnLeftReleased); }
+    void OnRight(int pad) { CallUntilUsed(pad, &cFEScreen::OnRight); }
+    void OnRightReleased(int pad) { CallUntilUsed(pad, &cFEScreen::OnRightReleased); }
+    void OnPrevious(int pad) { CallUntilUsed(pad, &cFEScreen::OnPrevious); }
+    void OnPreviousReleased(int pad) { CallUntilUsed(pad, &cFEScreen::OnPreviousReleased); }
+    void OnNext(int pad) { CallUntilUsed(pad, &cFEScreen::OnNext); }
+    void OnNextReleased(int pad) { CallUntilUsed(pad, &cFEScreen::OnNextReleased); }
+    void OnPrevious2(int pad) { CallUntilUsed(pad, &cFEScreen::OnPrevious2); }
+    void OnPrevious2Released(int pad) { CallUntilUsed(pad, &cFEScreen::OnPrevious2Released); }
+    void OnNext2(int pad) { CallUntilUsed(pad, &cFEScreen::OnNext2); }
+    void OnNext2Released(int pad) { CallUntilUsed(pad, &cFEScreen::OnNext2Released); }
+    void Unk1F0(int pad) { CallUntilUsed(pad, &cFEScreen::Unk1F0); }
+    void Unk1F8(int pad) { CallUntilUsed(pad, &cFEScreen::Unk1F8); }
+    void Unk200(int pad) { CallUntilUsed(pad, &cFEScreen::Unk200); }
+    void Unk208(int pad) { CallUntilUsed(pad, &cFEScreen::Unk208); }
+    void Unk210(int pad) { CallUntilUsed(pad, &cFEScreen::Unk210); }
+
+    // The screen with this name; 0 when the layout has none.
+    cFEScreen* FindScreen(const char* name);
+    cFEScreen* GetScreen(const char* name);
+    // Runs each screen's own update.
+    void Update();
+    // The screens come up, and go away.
+    void OnEnter();
+    void OnExit();
+    // The first element with this name on any of the screens.
+    cFEElement* FindElement(const char* name);
+
+protected:
+    int mUnk000;
+    int mUnk004;
+    char mName[44];
+    cFEScreen* mScreens[100]; // 0x034
+    int mNumScreens;          // 0x1C4
+};
+
+#endif

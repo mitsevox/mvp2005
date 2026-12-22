@@ -38,7 +38,13 @@ public:
 
 private:
     int mKeepPrimary; // A reset preserves the primary queues while this is set.
-    char mPad28[0xF0]; // Other pool state before the queue counts.
+    char mPad28[4]; // Other pool state.
+
+public:
+    int mUnk2C; // Cleared before the front end draws.
+
+private:
+    char mPad30[0xE8]; // Other pool state before the queue counts.
     int mPrimaryCount;
     int mAlternateCount;
     int mTextCount;

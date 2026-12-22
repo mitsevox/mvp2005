@@ -24,7 +24,7 @@ cFEGameplayOptions::cFEGameplayOptions(const char* name, bool visible, bool enab
 
 // Until the player has kept options of their own, they follow the difficulty.
 void cFEGameplayOptions::OnEnter() {
-    cGameSettings* settings = lbl_806192E0->mCurrent->mSettings;
+    cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
     if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SET_TO_DEFAULTS) {
         if (!AreOptionsKept()) {
             cGameSettings* saved = lbl_8061930C->GetSavedGameOptions();

@@ -650,7 +650,7 @@ void cScriptCommandContext::EnterScript(unsigned int scriptHash, bool replace)
     }
     mScriptHash = scriptHash;
     if (lbl_80621580->GetInt("demo_mode_button_through_scripts", 0) ||
-        lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1)
+        lbl_806192E0->mGames[0]->mSettings->mIsDemo == 1)
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime = -1.0f;
 }
 

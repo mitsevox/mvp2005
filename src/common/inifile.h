@@ -24,6 +24,13 @@ public:
         return true;
     }
 
+    // Whether the file has the option and gives it a number other than 0.
+    bool IsOn(const char* name) const
+    {
+        int value;
+        return Read(name, &value) && value != 0;
+    }
+
     // The option's number, or the given one when the file has none.
     int GetInt(const char* name, int value) const
     {
