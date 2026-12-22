@@ -19,7 +19,6 @@
 #include "gc/exception/basepositions.h"
 #include <math.h>
 
-
 // The highest rating, and the highest level of a rating kept on the level scale.
 #define MAX_RATING 99
 #define MAX_LEVEL 15
@@ -519,9 +518,9 @@ void cPlayer::Init()
     SetDefaultAppearance();
     cScene* scene = mScene;
     if (scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
-        int int1A0 = team->mInt1A0;
-        if (int1A0 != 0 && int1A0 == mInt704)
+        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        int managerID = team->mRecord.mManagerID;
+        if (managerID != 0 && managerID == mInt704)
             LoadManagerAppearance();
         else {
             LoadAppearance();
@@ -734,8 +733,8 @@ void cPlayer::RefreshRunRates()
 {
     cScene* scene = mScene;
     if (scene && scene->mMode != 1 && mInt708 != 2 && mInt704 != 0) {
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
-        if (mInt704 != team->mInt1A0)
+        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        if (mInt704 != team->mRecord.mManagerID)
             RefreshRunScale();
     }
     float speed = Unk80249070();
@@ -1097,16 +1096,16 @@ void cPlayer::SetGenericAppearance()
 }
 
 // Copies one of the names of a team's manager into output.
-inline char* ReadManagerName(cSceneTeam* const& team, int part, char* output)
+inline char* ReadManagerName(cInGameTeam* const& team, int part, char* output)
 {
-    return team->mManagerRecord.DatabaseWideRowIndex::ReadText(part, 0, output);
+    return team->mManager.DatabaseWideRowIndex::ReadText(part, 0, output);
 }
 
 // Makes the player look like the manager of their team, from the manager's row in the database.
 // Managers have no height, weight or hands there.
 void cPlayer::LoadManagerAppearance()
 {
-    cSceneTeam* team = &mScene->mUnk6F8->mRoster->mTeams[mInt708];
+    cInGameTeam* team = &mScene->mUnk6F8->mRoster->mTeams[mInt708];
     mAppearance.mUniformFlagB4 = lbl_8061E978->GetTextureCache()->GetUnkB4(mInt708, 0);
     mAppearance.mOldUniform =
         fn_802C41A0(lbl_8061E978->GetTextureCache(), mInt708, mSlot, 0) <= 2003;
@@ -1228,27 +1227,27 @@ void cPlayer::RefreshHands()
         noTeam = mInt704 == 0;
     if (!noTeam) {
         int otherSide = mInt708 == 0;
-        cSceneTeam* otherTeam = &scene->mUnk6F8->mRoster->mTeams[otherSide];
-        cSceneTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
+        cInGameTeam* otherTeam = &scene->mUnk6F8->mRoster->mTeams[otherSide];
+        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[mInt708];
         if (fn_801A6DB8(scene)->mUnk74 && mInt460 == 0) {
-            int batter = otherTeam->mBattingOrder.mRosterIndices[otherTeam->mBattingOrder.mPosition];
-            if (fn_80099570(otherTeam, 1, batter, 0) > fn_80099570(otherTeam, 1, batter, 1))
+            int batter = otherTeam->mLineup.mOrder.mValues[otherTeam->mLineup.mOrder.mPosition];
+            if (otherTeam->GetHandRating(1, batter, 0) > otherTeam->GetHandRating(1, batter, 1))
                 mThrowHand = 1;
             else
                 mThrowHand = 0;
         } else {
             mThrowHand = mSlot == 1 ? 0 : mAppearance.mThrows;
         }
-        if (otherTeam->mLineup[0] != 0xFF)
-            mIntA04 = otherTeam->mBatterRecords.DatabaseExtendedMainRowIndex::ReadInt(
-                PLAYERATTRIB_THROWS, otherTeam->mLineup[0]);
+        if (otherTeam->mLineup.mPositions[POSITION_PITCHER] != NO_ROSTER_INDEX)
+            mIntA04 = otherTeam->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadInt(
+                PLAYERATTRIB_THROWS, otherTeam->mLineup.mPositions[POSITION_PITCHER]);
         else
             mIntA04 = 1;
         mBatHand = mAppearance.mBats;
         if (mBatHand == 2) {
             if (fn_801A6DB8(scene)->mUnk74 && mSlot == 9) {
-                int batter = team->mBattingOrder.mRosterIndices[team->mBattingOrder.mPosition];
-                if (fn_80099570(team, 1, batter, 0) > fn_80099570(team, 1, batter, 1))
+                int batter = team->mLineup.mOrder.mValues[team->mLineup.mOrder.mPosition];
+                if (team->GetHandRating(1, batter, 0) > team->GetHandRating(1, batter, 1))
                     mBatHand = 0;
                 else
                     mBatHand = 1;

@@ -701,7 +701,7 @@ void cRunnerAI::PlayPickoff(cPlayer* runner, int safe, int leaning) {
         delay = runner->BlendTuningValues(0.25f, -0.75f, 0x47);
     }
     delay += throwTime - runnerTime;
-    SceneGameOptions* options = GetScene()->mUnk6F8->mGameOptions;
+    cGameSettings* options = GetScene()->mUnk6F8->mGameOptions;
     if (delay < 0.0f || (options && !options->mUnk10))
         delay = 0.0f;
     mPrivate->mPickoffDelay.Start(delay);

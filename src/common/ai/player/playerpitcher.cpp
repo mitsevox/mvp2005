@@ -9,31 +9,6 @@
 #include "common/animation/chooser.h"
 #include "common/frontend/fesettings.h"
 
-// The roster routines read a stat for one player in the selected team record.
-extern "C" {
-int fn_80097620(cSceneTeam*, int, unsigned char, int);
-int fn_8009764C(cSceneTeam*, int, unsigned char, int);
-float fn_80097678(cSceneTeam*, int, unsigned char, int);
-int fn_80097A9C(cSceneTeam*, int, unsigned char, int, int);
-float fn_80097B60(cSceneTeam*, int, unsigned char, int, int);
-int fn_80097EA4(cSceneTeam*, int, unsigned char, int, int);
-float fn_80097F68(cSceneTeam*, int, unsigned char, int, int);
-int fn_800983C8(cSceneTeam*, int, unsigned char);
-int fn_8009841C(cSceneTeam*, int, unsigned char);
-float fn_80098470(cSceneTeam*, int, unsigned char);
-int fn_8009896C(cSceneTeam*, int, unsigned char, int);
-float fn_800989C8(cSceneTeam*, int, unsigned char, int);
-int fn_80098C68(cSceneTeam*, int, unsigned char, int);
-float fn_80098CC4(cSceneTeam*, int, unsigned char, int);
-// Whether the team's roster lists the pitcher as a starter, in long relief, in middle relief, as the
-// setup man or as the closer.
-int fn_80097318(cSceneTeam* team, int rosterId);
-int fn_80097380(cSceneTeam* team, int rosterId);
-int fn_800973E8(cSceneTeam* team, int rosterId);
-int fn_80097450(cSceneTeam* team, int rosterId);
-int fn_800974B8(cSceneTeam* team, int rosterId);
-}
-
 // The hook after entering pitching state 2 is empty in retail.
 void cPlayerPitcher::Unk802526D4()
 {
@@ -64,8 +39,8 @@ void cPlayerPitcher::LimitSavedStamina()
     float stamina = mPlayer->GetPitcherRating(PITCHATTRIB_CURRENT_STAMINA_NL);
     if (stamina > capacity) {
         int boost = gAttributeBoost.AdjustPitcherAttribute(PITCHATTRIB_CURRENT_STAMINA_NL, 0, 0);
-        cSceneTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
-        team->mPitcherRecords.DatabaseAuxiliaryMainRowIndex::WriteInt(
+        cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+        team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::WriteInt(
             PITCHATTRIB_CURRENT_STAMINA_NL, (unsigned char)mPlayer->mByte70C,
             (int)(stamina - boost + 0.5f));
     }
@@ -127,8 +102,8 @@ void cPlayerPitcher::RefreshEntryLead()
         int side = mPlayer->mInt708;
         cSceneUnk6F8* game = mPlayer->mScene->mUnk6F8;
         side = game->GetTeamIndex(side);
-        mEntryLead = game->mRoster->GetTeam(side)->GetScore();
-        mEntryLead -= game->mRoster->GetTeam(cSceneUnk6F8::GetOtherSide(side))->GetScore();
+        mEntryLead = game->mRoster->GetTeam(side)->GetRuns();
+        mEntryLead -= game->mRoster->GetTeam(cSceneUnk6F8::GetOtherSide(side))->GetRuns();
     }
 }
 
@@ -190,8 +165,8 @@ void cPlayerPitcher::Tire(float amount)
     gAttributeBoost.mActive = 0;
     float rated = mPlayer->GetPitcherRating(PITCHATTRIB_STAMINA);
     gAttributeBoost.mActive = 1;
-    cSceneTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
-    team->mPitcherRecords.DatabaseAuxiliaryMainRowIndex::WriteInt(
+    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::WriteInt(
         PITCHATTRIB_CURRENT_STAMINA_NL, (unsigned char)mPlayer->mByte70C,
         (int)(rated * mStaminaFraction + 0.5f));
 }
@@ -218,17 +193,17 @@ void cPlayerPitcher::SetMoundVisitBoost(float boost)
 
 // Finds a pitcher in their team's lists: starters, then middle and long relief, then the setup man
 // and the closer. One in none of the lists keeps role.
-static inline int FindRole(cSceneTeam* team, int player, int role)
+static inline int FindRole(cInGameTeam* team, int player, int role)
 {
-    if (fn_80097318(team, player))
+    if (team->IsStarter(player))
         role = PITCHERROLE_STARTER;
-    else if (fn_800973E8(team, player))
+    else if (team->IsMiddleReliever(player))
         role = PITCHERROLE_MIDDLE_RELIEF;
-    else if (fn_80097380(team, player))
+    else if (team->IsLongReliever(player))
         role = PITCHERROLE_LONG_RELIEF;
-    else if (fn_80097450(team, player))
+    else if (team->IsSetupMan(player))
         role = PITCHERROLE_SETUP;
-    else if (fn_800974B8(team, player))
+    else if (team->IsCloser(player))
         role = PITCHERROLE_CLOSER;
     return role;
 }
@@ -490,119 +465,119 @@ int cPlayerRatings::FindPitch(const int* index, const int* type, cPitchColumns* 
 int cPlayerRatings::Unk80253DB0(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097620(team, category, (unsigned char)player->mByte70C, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetBattingStat(category, (unsigned char)player->mByte70C, split);
 }
 
 // Reads a second family of integer stats from the selected roster split.
 int cPlayerRatings::Unk80253DF4(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_8009764C(team, category, (unsigned char)player->mByte70C, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetPitchingStat(category, (unsigned char)player->mByte70C, split);
 }
 
 // Reads a floating-point stat from the selected roster split.
 float cPlayerRatings::Unk80253E38(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097678(team, category, (unsigned char)player->mByte70C, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetPitchingAverage(category, (unsigned char)player->mByte70C, split);
 }
 
 // Reads an integer stat from the selected record group and split.
 int cPlayerRatings::Unk80253E7C(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097A9C(team, category, (unsigned char)player->mByte70C, group, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetPitchingSplitStat(category, (unsigned char)player->mByte70C, group, split);
 }
 
 // Reads a floating-point stat from the selected record group and split.
 float cPlayerRatings::Unk80253EC4(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097B60(team, category, (unsigned char)player->mByte70C, group, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetPitchingSplitAverage(category, (unsigned char)player->mByte70C, group, split);
 }
 
 // Reads a second family of integer stats from the selected record group and split.
 int cPlayerRatings::Unk80253F0C(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097EA4(team, category, (unsigned char)player->mByte70C, group, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetBattingSplitStat(category, (unsigned char)player->mByte70C, group, split);
 }
 
 // Reads a second family of floating-point stats from the selected record group and split.
 float cPlayerRatings::Unk80253F54(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80097F68(team, category, (unsigned char)player->mByte70C, group, split);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetBattingSplitAverage(category, (unsigned char)player->mByte70C, group, split);
 }
 
 // Adds the integer stat across both roster splits.
 int cPlayerRatings::Unk80253F9C(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_800983C8(team, category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonBattingStat(category, (unsigned char)player->mByte70C);
 }
 
 // Adds the second family's integer stat across both roster splits.
 int cPlayerRatings::Unk80253FDC(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_8009841C(team, category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonPitchingStat(category, (unsigned char)player->mByte70C);
 }
 
 // Reads a floating-point stat using both roster splits.
 float cPlayerRatings::Unk8025401C(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80098470(team, category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonPitchingAverage(category, (unsigned char)player->mByte70C);
 }
 
 // Adds the selected record group's integer stat across both roster splits.
 int cPlayerRatings::Unk8025405C(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_8009896C(team, category, (unsigned char)player->mByte70C, group);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonPitchingSplitStat(category, (unsigned char)player->mByte70C, group);
 }
 
 // Reads the selected record group's floating-point stat using both roster splits.
 float cPlayerRatings::Unk802540A0(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_800989C8(team, category, (unsigned char)player->mByte70C, group);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonPitchingSplitAverage(category, (unsigned char)player->mByte70C, group);
 }
 
 // Adds the second family's integer stat for the selected group across both roster splits.
 int cPlayerRatings::Unk802540E4(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80098C68(team, category, (unsigned char)player->mByte70C, group);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonBattingSplitStat(category, (unsigned char)player->mByte70C, group);
 }
 
 // Reads the second family's floating-point stat for the selected group across both roster splits.
 float cPlayerRatings::Unk80254128(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return fn_80098CC4(team, category, (unsigned char)player->mByte70C, group);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->GetSeasonBattingSplitAverage(category, (unsigned char)player->mByte70C, group);
 }
 
 // The rating with the menu's override, the minor-league boost and the team's own change applied.
 int cPlayerRatings::Get(int attribute)
 {
-    cSceneTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
-    int value = team->mBatterRecords.DatabaseExtendedMainRowIndex::ReadInt(
+    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    int value = team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadInt(
         attribute, (unsigned char)mPlayer->mByte70C);
     gAttributeOverride.ModifyPlayerAttribute(attribute, &value, mPlayer->mInt708, 0);
     gAttributeBoost.ModifyPlayerAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -614,8 +589,8 @@ int cPlayerRatings::Get(int attribute)
 // boost and the team's own change applied.
 int cPlayerRatings::GetBatterRating(int attribute, int hand)
 {
-    cSceneTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
-    int value = fn_80099570(team, attribute, (unsigned char)mPlayer->mByte70C, hand);
+    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    int value = team->GetHandRating(attribute, (unsigned char)mPlayer->mByte70C, hand);
     gAttributeOverride.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
     gAttributeBoost.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
     team->mAttributeModifier.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -626,23 +601,23 @@ int cPlayerRatings::GetBatterRating(int attribute, int hand)
 char* cPlayerRatings::CopyRosterName(int part, char* output)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return team->mBatterRecords.DatabaseExtendedMainRowIndex::ReadText(part, (unsigned char)player->mByte70C, output);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadText(part, (unsigned char)player->mByte70C, output);
 }
 
 // Reads the selected floating-point value from the batter roster collection.
 float cPlayerRatings::GetBatterRecordFloat(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return team->mBatterRecords.DatabaseExtendedMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
 }
 
 // A pitching rating with the same changes applied.
 int cPlayerRatings::GetPitcherRating(int attribute)
 {
-    cSceneTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
-    int value = team->mPitcherRecords.DatabaseAuxiliaryMainRowIndex::ReadInt(
+    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    int value = team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::ReadInt(
         attribute, (unsigned char)mPlayer->mByte70C);
     gAttributeOverride.ModifyPitcherAttribute(attribute, &value, mPlayer->mInt708, 0);
     gAttributeBoost.ModifyPitcherAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -654,43 +629,43 @@ int cPlayerRatings::GetPitcherRating(int attribute)
 float cPlayerRatings::GetPitcherRecordFloat(int category)
 {
     cPlayer* player = mPlayer;
-    cSceneTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
-    return team->mPitcherRecords.DatabaseAuxiliaryMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
+    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    return team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
 }
 
 // GetBatterRating as a fraction of the most the column can hold.
 float cPlayerRatings::GetBatterNormalized(int attribute, int hand)
 {
-    cSceneTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
-    int value = fn_80099570(team, attribute, (unsigned char)mPlayer->mByte70C, hand);
+    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    int value = team->GetHandRating(attribute, (unsigned char)mPlayer->mByte70C, hand);
     gAttributeOverride.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
     gAttributeBoost.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
     team->mAttributeModifier.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
-    return NormalizeDatabaseFieldValue(team->mBatterHandRecords[hand], attribute, value);
+    return NormalizeDatabaseFieldValue(team->mPlayers.mHandRatings[hand], attribute, value);
 }
 
 // Get as a fraction of the most the column can hold.
 float cPlayerRatings::GetNormalized(int attribute)
 {
-    cSceneTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
-    int value = team->mBatterRecords.DatabaseExtendedMainRowIndex::ReadInt(
+    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    int value = team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadInt(
         attribute, (unsigned char)mPlayer->mByte70C);
     gAttributeOverride.ModifyPlayerAttribute(attribute, &value, mPlayer->mInt708, 0);
     gAttributeBoost.ModifyPlayerAttribute(attribute, &value, mPlayer->mInt708, 0);
     team->mAttributeModifier.ModifyPlayerAttribute(attribute, &value, mPlayer->mInt708, 0);
-    return NormalizeDatabaseFieldValue(&team->mBatterRecords, attribute, value);
+    return NormalizeDatabaseFieldValue(&team->mPlayers.mPlayerRatings, attribute, value);
 }
 
 // GetPitcherRating as a fraction of the most the column can hold.
 float cPlayerRatings::GetPitcherNormalized(int attribute)
 {
-    cSceneTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
-    int value = team->mPitcherRecords.DatabaseAuxiliaryMainRowIndex::ReadInt(
+    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    int value = team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::ReadInt(
         attribute, (unsigned char)mPlayer->mByte70C);
     gAttributeOverride.ModifyPitcherAttribute(attribute, &value, mPlayer->mInt708, 0);
     gAttributeBoost.ModifyPitcherAttribute(attribute, &value, mPlayer->mInt708, 0);
     team->mAttributeModifier.ModifyPitcherAttribute(attribute, &value, mPlayer->mInt708, 0);
-    return NormalizeDatabaseFieldValue(&team->mPitcherRecords, attribute, value);
+    return NormalizeDatabaseFieldValue(&team->mPlayers.mPitcherRatings, attribute, value);
 }
 
 void cPlayerPart58C::Reset()

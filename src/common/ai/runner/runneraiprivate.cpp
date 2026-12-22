@@ -844,7 +844,7 @@ void cRunnerAIPrivate::ResetRunnersOnBase() {
 // Restores each occupied base from the batting club's recorded runners.
 void cRunnerAIPrivate::RestoreRunnersFromRoster() {
     for (int base = 0; base < 3; ++base) {
-        int rosterIndex = fn_80081CF8(mScene->mUnk6F8->mRoster, base)->mRosterIndex;
+        int rosterIndex = mScene->mUnk6F8->mRoster->GetBaseRunner((FieldBase)base)->mRosterIndex;
         if (rosterIndex == 0xFF)
             continue;
         int side = 0;
