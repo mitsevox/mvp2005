@@ -13,6 +13,11 @@ struct PackedCalendarDate {
     unsigned char day;
     unsigned short year;
 
+    PackedCalendarDate() {}
+    PackedCalendarDate(int dayOfMonth, int monthOfYear, int calendarYear)
+        : month(monthOfYear), day(dayOfMonth), year(calendarYear)
+    {
+    }
     // The first day of no month, for one that is set after it.
     void Reset()
     {
@@ -29,9 +34,6 @@ struct PackedCalendarDate {
         year = 0;
     }
 };
-
-// The trade deadline: July 31, 2005.
-extern PackedCalendarDate lbl_806877AC;
 
 extern "C" int HoursAndMinutesToMinutes(HoursAndMinutes time);
 extern "C" PackedCalendarDate fn_80329FA0(int ordinalDay);
