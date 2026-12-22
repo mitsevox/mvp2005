@@ -17,6 +17,13 @@
 #include "string.h"
 
 extern void (*lbl_80624248)();
+extern int (*lbl_80624220)(const char*);
+extern char lbl_80693E8C[1024];
+extern const float lbl_80605708;
+extern unsigned int lbl_80624224;
+extern const char lbl_80605504[];
+extern cLibNodeLink lbl_806E4684[1024];
+extern const float lbl_806056B8;
 
 void* MemoryXAlloc(int tag, const char* name, unsigned int size, cMemHeap* heap);
 int ReportDiagnostic(const char* format, ...);
@@ -125,9 +132,6 @@ void* operator new[](unsigned int size, cMemHeap* heap)
     return MemoryXAlloc(0, 0, size, heap);
 }
 
-extern int (*lbl_80624220)(const char*);
-extern char lbl_80693E8C[1024];
-
 // Returns the active pool registry. A null pointer means pool routing is disabled.
 cHeapRegistry* GetHeapRegistry()
 {
@@ -144,12 +148,6 @@ cAllocationPool* cHeapRegistry::GetPool(int index)
     return mTable->Get(key)->mPool;
 }
 
-// Gets the table key associated with a registry slot.
-int cHeapRegistry::GetKey(int index)
-{
-    return mKeys[index];
-}
-
 // Finds the pool that owns a block, or 0 when the block came from a heap.
 cAllocationPool* cHeapRegistry::FindPool(const void* block)
 {
@@ -163,6 +161,12 @@ cAllocationPool* cHeapRegistry::FindPool(const void* block)
         }
     }
     return 0;
+}
+
+// Gets the table key associated with a registry slot.
+int cHeapRegistry::GetKey(int index)
+{
+    return mKeys[index];
 }
 
 // Finds the first slot that holds the requested table key.
@@ -209,49 +213,6 @@ Unk80377798::~Unk80377798()
     delete[] mUnk10;
 }
 
-// Stores the location supplied for this choice.
-void cAnimationState::SetPosition(const COORD3& position)
-{
-    mTransform.m.m44[3][0] = position.x;
-    mTransform.m.m44[3][1] = position.y;
-    mTransform.m.m44[3][2] = position.z;
-}
-
-// Returns a three-component copy of the location.
-COORD3 cAnimationState::GetPosition()
-{
-    COORD3 position;
-    position.x = mTransform.m.m44[3][0];
-    position.y = mTransform.m.m44[3][1];
-    position.z = mTransform.m.m44[3][2];
-    return position;
-}
-
-extern const float lbl_80605708;
-
-// Rebuilds the three basis vectors for this heading in radians.
-void cAnimationState::SetHeading(float heading)
-{
-    float sine = sinf(heading);
-    float cosine = cosf(heading);
-    mTransform.m.m44[0][0] = cosine;
-    mTransform.m.m44[0][1] = 0.0f;
-    mTransform.m.m44[0][2] = -sine;
-    mTransform.m.m44[1][0] = 0.0f;
-    mTransform.m.m44[1][1] = lbl_80605708;
-    mTransform.m.m44[1][2] = 0.0f;
-    mTransform.m.m44[2][0] = sine;
-    mTransform.m.m44[2][1] = 0.0f;
-    mTransform.m.m44[2][2] = cosine;
-}
-
-// Reads the heading in radians from the first axis.
-float cAnimationState::GetHeading()
-{
-    float heading = -atan2f(mTransform.m.m44[0][2], mTransform.m.m44[0][0]);
-    return heading;
-}
-
 // The default diagnostic destination is standard output.
 int PrintDiagnostic(const char* text)
 {
@@ -275,6 +236,12 @@ int ReportDiagnostic(const char* format, ...)
     return 0;
 }
 
+// Releases the backing entries allocated for this table.
+cHashTable::~cHashTable()
+{
+    delete[] mEntries;
+}
+
 // Allocates an independent copy of another table's backing entries.
 cHashTable::cHashTable(const cHashTable& input, cMemHeap* heap, const char*, int)
 {
@@ -293,12 +260,6 @@ cHashTable::cHashTable(int capacity, cMemHeap* heap, int allowDuplicates, const 
     mEntries = (Entry*)new (heap) char[capacity * sizeof(Entry)];
     mUnsortedCount = 0;
     mCount = 0;
-}
-
-// Releases the backing entries allocated for this table.
-cHashTable::~cHashTable()
-{
-    delete[] mEntries;
 }
 
 // Finds the first matching hash and the number of entries sharing it.
@@ -339,8 +300,6 @@ int cHashTable::Search(unsigned int hash, int& index)
     index = (last + first + 1) >> 1;
     return 0;
 }
-
-extern unsigned int lbl_80624224;
 
 // Preserves signed-hash ordering when adding a key. Duplicates append to their run.
 int cHashTable::InsertHash(unsigned int hash)
@@ -388,8 +347,6 @@ void cHashTable::Remove(unsigned int hash)
 void cHashTable::RecordKey(int, const char*, int)
 {
 }
-
-extern const char lbl_80605504[];
 
 // Inserts a precomputed hash and records its payload words.
 void cHashTable::SetEntry(int first, int second, unsigned int hash)
@@ -596,10 +553,28 @@ void cHashTable::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     }
 }
 
-extern cLibNodeLink lbl_806E4684[1024];
-
-void ClearLibNodeLink(int index);
-void ReleaseLibNodeLink(int index);
+// Names with an explicit length also stop at a NUL. With no length, an empty name has ID 0.
+unsigned int HashString(const char* str, int len)
+{
+    unsigned int hash = 5381;
+    int ch = *str;
+    if (len) {
+        while (ch != 0 && len != 0) {
+            hash = hash * 33 + ch;
+            --len;
+            ch = *++str;
+        }
+        return hash;
+    }
+    if (ch) {
+        do {
+            hash = hash * 33 + ch;
+            ch = *++str;
+        } while (ch);
+        return hash;
+    }
+    return 0;
+}
 
 // A new node starts without incoming or outgoing links.
 cLibNode::cLibNode()
@@ -630,6 +605,9 @@ void cLibNode::DetachLinks()
     }
     ClearLinks();
 }
+
+void ClearLibNodeLink(int index);
+void ReleaseLibNodeLink(int index);
 
 // A list head of -1 marks an unlinked node.
 void cLibNode::ClearLinks()
@@ -761,62 +739,6 @@ void cLibNode::RemoveOutgoingLink(int index)
     ReleaseLibNodeLink(index);
 }
 
-// Names with an explicit length also stop at a NUL. With no length, an empty name has ID 0.
-unsigned int HashString(const char* str, int len)
-{
-    unsigned int hash = 5381;
-    int ch = *str;
-    if (len) {
-        while (ch != 0 && len != 0) {
-            hash = hash * 33 + ch;
-            --len;
-            ch = *++str;
-        }
-        return hash;
-    }
-    if (ch) {
-        do {
-            hash = hash * 33 + ch;
-            ch = *++str;
-        } while (ch);
-        return hash;
-    }
-    return 0;
-}
-
-// Measures a token up to the requested separator or the string terminator.
-void MeasureToken(const char* str, char sep, int* len)
-{
-    const char* end = str;
-    while (*end != sep && *end) {
-        ++end;
-    }
-    *len = end - str;
-}
-
-// Copies up to the separator or the destination limit. Capacity includes the NUL.
-void CopyToken(const char* str, int len, char* token, int capacity, char sep, int* tokenLen)
-{
-    if (len && capacity) {
-        int full = 0;
-        const char* cursor = str;
-        *tokenLen = 0;
-        while (*cursor && !full && *cursor != sep) {
-            ++cursor;
-            if (++*tokenLen == capacity) {
-                full = 1;
-            }
-        }
-        if (full) {
-            --*tokenLen;
-        }
-        if (*tokenLen) {
-            memcpy(token, str, *tokenLen);
-        }
-        token[*tokenLen] = '\0';
-    }
-}
-
 // Copies the text up to a separator string. Output keeps its last byte for the terminator.
 void CopyTextToSeparator(const char* text, unsigned int size, char* output, int capacity,
                          const char* separator, unsigned int separatorLength, unsigned int* copied)
@@ -868,6 +790,39 @@ void CopyTextToAnySeparator(const char* text, unsigned int size, char* output, u
             memcpy(output, text, *copied);
         }
         output[*copied] = '\0';
+    }
+}
+
+// Measures a token up to the requested separator or the string terminator.
+void MeasureToken(const char* str, char sep, int* len)
+{
+    const char* end = str;
+    while (*end != sep && *end) {
+        ++end;
+    }
+    *len = end - str;
+}
+
+// Copies up to the separator or the destination limit. Capacity includes the NUL.
+void CopyToken(const char* str, int len, char* token, int capacity, char sep, int* tokenLen)
+{
+    if (len && capacity) {
+        int full = 0;
+        const char* cursor = str;
+        *tokenLen = 0;
+        while (*cursor && !full && *cursor != sep) {
+            ++cursor;
+            if (++*tokenLen == capacity) {
+                full = 1;
+            }
+        }
+        if (full) {
+            --*tokenLen;
+        }
+        if (*tokenLen) {
+            memcpy(token, str, *tokenLen);
+        }
+        token[*tokenLen] = '\0';
     }
 }
 
@@ -1037,21 +992,6 @@ void SkipTextLine(const char** str, unsigned int* len)
     }
 }
 
-// Returns the angle in radians, or zero for very short vectors or nearly equal directions.
-float AngleBetweenVectors(const COORD3& first, const COORD3& second)
-{
-    float firstLength = v3length(&first);
-    float secondLength = v3length(&second);
-    if (firstLength <= 0.000001f || secondLength <= 0.000001f)
-        return 0.0f;
-
-    float cosine = (first.x * second.x + first.y * second.y + first.z * second.z) /
-                   (firstLength * secondLength);
-    if (!(cosine <= 0.9999 || cosine >= 1.0001))
-        return 0.0f;
-    return acosf(cosine);
-}
-
 // The default quaternion is the all-zero value used for an unset rotation.
 cQuat::cQuat()
 {
@@ -1088,6 +1028,14 @@ cQuat::cQuat(float scalar, const COORD3& vector)
 {
     COORD4 value = { vector.x, vector.y, vector.z, scalar };
     *(COORD4*)this = value;
+}
+
+// Applies the quaternion's rotation to the vector in place.
+void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector)
+{
+    EAGL::Transform transform;
+    transform.BuildQT(rotation.x, rotation.y, rotation.z, rotation.w, 0.0f, 0.0f, 0.0f);
+    transform.TransformPoint(vector, vector);
 }
 
 // Computes a factorial and prints the base factor to standard output.
@@ -1461,12 +1409,19 @@ float SegmentDistanceSquared(const COORD3& start, const COORD3& end, const COORD
     return Abs(distance);
 }
 
-// Applies the quaternion's rotation to the vector in place.
-void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector)
+// Returns the angle in radians, or zero for very short vectors or nearly equal directions.
+float AngleBetweenVectors(const COORD3& first, const COORD3& second)
 {
-    EAGL::Transform transform;
-    transform.BuildQT(rotation.x, rotation.y, rotation.z, rotation.w, 0.0f, 0.0f, 0.0f);
-    transform.TransformPoint(vector, vector);
+    float firstLength = v3length(&first);
+    float secondLength = v3length(&second);
+    if (firstLength <= 0.000001f || secondLength <= 0.000001f)
+        return 0.0f;
+
+    float cosine = (first.x * second.x + first.y * second.y + first.z * second.z) /
+                   (firstLength * secondLength);
+    if (!(cosine <= 0.9999 || cosine >= 1.0001))
+        return 0.0f;
+    return acosf(cosine);
 }
 
 // Extracts the X-axis angle using the animation library's axis convention.
@@ -1479,8 +1434,6 @@ float QuaternionRoll(const cQuat& rotation)
     float angle = atan2f(xx + yy - zz - ww, 2.0f * (rotation.y * rotation.z + rotation.x * rotation.w));
     return angle;
 }
-
-extern const float lbl_806056B8;
 
 // Converts the quaternion to the animation library's three angles in radians.
 COORD3 QuaternionToAngles(const cQuat& rotation)
@@ -1576,6 +1529,47 @@ float DistanceToSegment(const COORD3& point, const COORD3& start, const COORD3& 
         distance = Sqrt(distance);
     }
     return distance;
+}
+
+// Stores the location supplied for this choice.
+void cAnimationState::SetPosition(const COORD3& position)
+{
+    mTransform.m.m44[3][0] = position.x;
+    mTransform.m.m44[3][1] = position.y;
+    mTransform.m.m44[3][2] = position.z;
+}
+
+// Returns a three-component copy of the location.
+COORD3 cAnimationState::GetPosition()
+{
+    COORD3 position;
+    position.x = mTransform.m.m44[3][0];
+    position.y = mTransform.m.m44[3][1];
+    position.z = mTransform.m.m44[3][2];
+    return position;
+}
+
+// Rebuilds the three basis vectors for this heading in radians.
+void cAnimationState::SetHeading(float heading)
+{
+    float sine = sinf(heading);
+    float cosine = cosf(heading);
+    mTransform.m.m44[0][0] = cosine;
+    mTransform.m.m44[0][1] = 0.0f;
+    mTransform.m.m44[0][2] = -sine;
+    mTransform.m.m44[1][0] = 0.0f;
+    mTransform.m.m44[1][1] = lbl_80605708;
+    mTransform.m.m44[1][2] = 0.0f;
+    mTransform.m.m44[2][0] = sine;
+    mTransform.m.m44[2][1] = 0.0f;
+    mTransform.m.m44[2][2] = cosine;
+}
+
+// Reads the heading in radians from the first axis.
+float cAnimationState::GetHeading()
+{
+    float heading = -atan2f(mTransform.m.m44[0][2], mTransform.m.m44[0][0]);
+    return heading;
 }
 
 // Releases the owned array.
