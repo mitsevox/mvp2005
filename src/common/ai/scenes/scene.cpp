@@ -2013,16 +2013,14 @@ void cTPScene::OnSlotAssigned()
 {
 }
 
-extern "C" void fn_8019A5E0(cBatActor* bat, const COORD3& handle, COORD3 along, int leftHanded);
-
 // The batter keeps the handle. A second bat, in the shape of the barrel, flies away.
 void cTPScene::BreakBat(const COORD3& handle, const COORD3& along, int leftHanded)
 {
-    mBat->SetBatKind(2);
+    mBat->SetBatKind(BAT_BROKEN_HANDLE);
     mSecondBat->SetModelNoPose(0);
-    mSecondBat->SetBatKind(3);
-    mSecondBat->mUnk380 = mBat->mUnk380 > 7 ? 7 : mBat->mUnk380;
-    fn_8019A5E0(mSecondBat, handle, along, leftHanded);
+    mSecondBat->SetBatKind(BAT_BROKEN_BARREL);
+    mSecondBat->mBatColour = mBat->mBatColour > 7 ? 7 : mBat->mBatColour;
+    mSecondBat->BreakOff(handle, along, leftHanded);
     RaiseEvent(&mSceneEventNode, BATEVENT_BROKEN_BAT, 0, 0, 0);
 }
 

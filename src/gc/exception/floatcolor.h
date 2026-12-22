@@ -14,6 +14,15 @@ inline COORD4 operator*(const COORD4& v, float s)
     return r;
 }
 
+inline COORD4& operator*=(COORD4& v, float s)
+{
+    v.x *= s;
+    v.y *= s;
+    v.z *= s;
+    v.w *= s;
+    return v;
+}
+
 inline COORD4 operator+(const COORD4& a, const COORD4& b)
 {
     COORD4 r;

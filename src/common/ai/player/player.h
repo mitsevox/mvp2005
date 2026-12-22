@@ -1852,12 +1852,6 @@ public:
     void PlaceBodyShapes(GeomSkeleton* shapes, const EAGL::Transform* place);
     GeomIntersection* FindHit(const COORD3& from, const COORD3& to, GeomIntersectionList* hits,
                               int ignoreGroup3, int ignoreGroup0);
-    // The animation track, the number limited to 0..6.
-    cAnimTrack* GetTrack(int track)
-    {
-        track = CLAMP(track, 0, 6);
-        return &mTracks[track];
-    }
     // The half of the players this one is updated with: each half is updated every other frame.
     int GetUpdateHalf();
     void RefreshGroundHeight();

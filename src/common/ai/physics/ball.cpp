@@ -48,7 +48,6 @@ extern "C" float lbl_8061C9E0;
 extern "C" float lbl_8061C9E4;
 extern "C" float lbl_8061C9E8;
 extern "C" float lbl_8061C9EC;
-extern "C" const COORD4 lbl_806055F8;
 extern "C" float lbl_8061CA14;
 extern "C" const cBallSurface lbl_805D0070;
 extern "C" const cBallWall lbl_805D0084;
@@ -3246,7 +3245,7 @@ void cBallState::AccelerateStep()
             spin = Scale(spin, kept);
             SetSpin(spin);
         } else if (spinSpeed > 30.0f && mAction == BALL_PITCHED) {
-            COORD4 side = lbl_806055F8;
+            COORD4 side = kUnitX4;
             COORD4 turned;
             cSceneObject object;
             object.SetQuat(mPose.mOrientation);

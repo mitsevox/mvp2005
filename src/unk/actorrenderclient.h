@@ -43,6 +43,20 @@ private:
     int mUnk194;        // 0x194 not read yet
 };
 
+// Draws a bat (vtable 0x80665C38), in the hand of the player who holds it if there is one.
+class cBatRenderClient : public cActorRenderClient {
+public:
+    cBatRenderClient(int kind, cAnimActor* actor, void* owner);
+    virtual ~cBatRenderClient();
+};
+
+// Draws the shadow of a bat on the ground (vtable 0x80665BF8).
+class cBatShadowRenderClient : public cActorRenderClient {
+public:
+    cBatShadowRenderClient(int kind, cAnimActor* actor, void* owner);
+    virtual ~cBatShadowRenderClient();
+};
+
 // Draws the ball, which has no pose (vtable 0x80665BB8).
 class cBallRenderClient : public cActorRenderClient {
 public:

@@ -532,6 +532,7 @@ public:
     void SetShapeCoordinates(const char* name, const COORD4* coordinates);
     RenderModelSnapshot CopyFirstResourceModel(int index) const;
     RenderModelSnapshot CopySecondResourceModel(int index) const;
+    RenderModelSnapshot CopyBatShadowModel() const { return mModelBanks.CopyBatShadow(); }
 
     void PrimeArchiveRecord(const char* name, int load);
     void AllocateArchiveBuffers();

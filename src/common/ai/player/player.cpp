@@ -836,7 +836,7 @@ void cPlayer::ClientSlot5()
         cBatActor* bat = mScene->mBat;
         if (bat->mPlayer == this) {
             int colour = mAppearance.mBatColour;
-            bat->mUnk380 = colour > 7 ? 7 : colour;
+            bat->mBatColour = colour > 7 ? 7 : colour;
         }
         AdvanceCounter8D4();
         AdvanceCounter8E0();
@@ -940,7 +940,6 @@ COORD3 fn_80183A44(cStadium* stadium, int side, int spot);
 int fn_801850B4(cStadium* stadium, const COORD3* position, int side, float* height);
 int fn_8037EDFC(cAnimationNode* node, int bone, int, COORD3* position, MATRIX3* rotation,
                 float time, float rate);
-void fn_8019A998(cBatActor* bat);
 void fn_801BA4A8(cUmpireAI* umpire, const void* event);
 }
 
@@ -1681,8 +1680,8 @@ void cPlayer::Update()
             cBatActor* bat = scene->mBat;
             cBatActor* secondBat = scene->mSecondBat;
             int isBallShown = mShownBall != 0;
-            int hasBat = bat && bat->mUnk36C == this;
-            int hasSecondBat = secondBat && secondBat->mUnk36C == this;
+            int hasBat = bat && bat->mDrawnPlayer == this;
+            int hasSecondBat = secondBat && secondBat->mDrawnPlayer == this;
             if (choice) {
                 int isFar = choice->mPriority == 3;
                 if (gDisplayLodStats) {
@@ -1911,7 +1910,7 @@ void cPlayer::PrepareModel(int track)
             if (isDrawn) {
                 cBatActor* bat = scene->mBat;
                 int isBallShown = mShownBall != 0;
-                int hasBat = bat && bat->mUnk36C == this;
+                int hasBat = bat && bat->mDrawnPlayer == this;
 
                 mShownLevel = GetShownLevel(current);
                 if (mShownLevel != 4) {
@@ -3364,7 +3363,7 @@ void cPlayer::OnEvent(int event, cGameEvent* payload, int value)
             COORD3 position;
             cQuat orientation;
             accessory->GetTransform(&position, &orientation);
-            fn_8019A998(mScene->mBat);
+            mScene->mBat->Drop();
         }
         isHandled = 1;
         break;

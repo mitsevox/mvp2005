@@ -13,7 +13,7 @@ extern "C" void fn_80305C88(RenderModelSnapshot* model, int);
 // Retains the model, group bindings and variable ranges copied to a render instance.
 class RenderModelSnapshot {
 public:
-    virtual ~RenderModelSnapshot();
+    virtual ~RenderModelSnapshot() {}
 
     // Loads a model, with the textures in shapes when there are any.
     void Load(ResourceLoaderHandle* handle, const char* path, SHAPEFILE* shapes, int memoryClass);
@@ -55,6 +55,7 @@ class ResourceModelBanks {
 public:
     RenderModelSnapshot CopyFirst(int index) const;
     RenderModelSnapshot CopySecond(int index) const;
+    RenderModelSnapshot CopyBatShadow() const { return mBatShadow; }
 
 private:
     void* mArchive;
@@ -62,8 +63,8 @@ private:
     RenderModelSnapshot mFirst[8];
     ResourceLoaderHandle mSecondLoader;
     RenderModelSnapshot mSecond[8];
-    ResourceLoaderHandle mExtraLoader;
-    RenderModelSnapshot mExtra;
+    ResourceLoaderHandle mBatShadowLoader;
+    RenderModelSnapshot mBatShadow;
 };
 
 // In progress. The model's group setup owns one visibility word per group.
