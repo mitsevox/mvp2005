@@ -40,7 +40,7 @@ private:
     int mIsSingleGame;    // 0xDC the game belongs to no season: its own averages are shown
     int mIsTournament;    // 0xE0
     int mIsAllStarGame;   // 0xE4 the same as mIsSingleGame for a season's all-star game
-    int mRound;           // 0xE8 the round of the playoffs, or -1
+    int mRound;           // 0xE8 the round of the playoffs, or -1; the season's menus set 5 for any
 
 public:
     int mSides[2];        // 0xEC the clubs to show, first to last

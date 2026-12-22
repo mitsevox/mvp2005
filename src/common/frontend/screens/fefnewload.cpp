@@ -13,7 +13,7 @@ cFEFNewLoad::cFEFNewLoad(const char* name, bool visible, bool enabled, int x, in
 // Forgets what was picked the last time.
 void cFEFNewLoad::Init() {
     cFEMenuScreen::Init();
-    ClearSeasonChoices();
+    ClearSeasonEndsShown();
 }
 
 // Has nothing of its own to do each frame.

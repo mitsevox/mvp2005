@@ -15,7 +15,7 @@ cFEFSelectStadium::cFEFSelectStadium(const char* name, bool visible, bool enable
 // Forgets what was picked the last time.
 void cFEFSelectStadium::Init() {
     cFEMenuScreen::Init();
-    ClearSeasonChoices();
+    ClearSeasonEndsShown();
 }
 
 // The navigation bar offers the back button and the accept button.

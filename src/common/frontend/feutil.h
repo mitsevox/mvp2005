@@ -186,7 +186,7 @@ bool IsEmailInFolder(int folder, const DatabaseCompactRow* email);
 int CountEmails(int folder);
 int GetEmailIcon(int picture);
 
-void ClearSeasonChoices();
+void ClearSeasonEndsShown();
 void StartNewSeason();
 void StartSeasonDrafts();
 void ShowRosterRequirements(unsigned int organization, cFEGroup* panel);

@@ -18,7 +18,7 @@
 // The most rows either table can have, and the longest line of notes.
 enum { MAX_BOXSCORE_ROWS = 250, MAX_NOTE_LENGTH = 62 };
 
-// The first and the last column of the table with the numbers.
+// Two columns of the table with the numbers: the one the title of the table stands in, and the last.
 enum { BOXSCORE_COLUMN_TITLE = 4, BOXSCORE_COLUMN_AVERAGE = 8 };
 
 // The columns of what the batters did, with what the club has altogether.
@@ -81,7 +81,6 @@ cFEBoxScore::~cFEBoxScore()
 // picture has 720 lines.
 void cFEBoxScore::Init(cFEGridGroup* names, cFEGridGroup* cells, cBackend* game, int isRecorded)
 {
-    int dashes;
     mNames = names;
     mCells = cells;
     mGame = game;
@@ -90,6 +89,7 @@ void cFEBoxScore::Init(cFEGridGroup* names, cFEGridGroup* cells, cBackend* game,
     mIsSingleGame = !cFESettings::Get()->IsFranchise();
     mIsTournament = cFESettings::Get()->IsTournament();
     mIsAllStarGame = game->IsSeasonAllStarGame();
+    int dashes;
     if (cFEManager::Get()->GetInGame()) {
         mRound = cFESettings::Get()->mSeries.mRound;
         dashes = 100;
@@ -159,23 +159,22 @@ void cFEBoxScore::ShowBatters(int side)
     cFEGridGroup* cells = mCells;
     cInGameTeam* team = mGame->GetTeam(side);
     int& row = mRow;
-    int i;
     int column;
-    for (i = 0; i < 6; i++)
+    for (int i = 0; i < 6; i++)
         sBattingColumns[i].mTotal = 0;
 
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
     row++;
     team->GetName(text);
     names->SetCellText(row, 0, text, FEELEMENT_TEXT);
-    cells->SetCellText(row, 4, lbl_8061977C->GetText(0x3754), FEELEMENT_TEXT);
+    cells->SetCellText(row, BOXSCORE_COLUMN_TITLE, lbl_8061977C->GetText(0x3754), FEELEMENT_TEXT);
     if (!mIsSingleGame && !mIsAllStarGame) {
         if (mIsTournament)
-            cells->SetCellText(row, 8, lbl_8061977C->GetText(0x39EB), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x39EB), FEELEMENT_TEXT);
         else if (mRound > -1)
-            cells->SetCellText(row, 8, lbl_8061977C->GetText(0x3A69), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x3A69), FEELEMENT_TEXT);
         else
-            cells->SetCellText(row, 8, lbl_8061977C->GetText(0x3755), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x3755), FEELEMENT_TEXT);
     }
     row++;
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
@@ -188,19 +187,18 @@ void cFEBoxScore::ShowBatters(int side)
     cells->SetCellText(row, 5, lbl_8061977C->GetText(0x199E), FEELEMENT_TEXT);
     cells->SetCellText(row, 6, lbl_8061977C->GetText(0x200D), FEELEMENT_TEXT);
     cells->SetCellText(row, 7, lbl_8061977C->GetText(0x200C), FEELEMENT_TEXT);
-    cells->SetCellText(row, 8, lbl_8061977C->GetText(0x196A), FEELEMENT_TEXT);
+    cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x196A), FEELEMENT_TEXT);
     row++;
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
     row++;
 
     int count = team->mBattersUsedCount;
-    for (i = 0; i < count; i++) {
-        unsigned char batter = i;
-        int player = team->mBattersUsed[batter].mPlayerID;
+    for (int i = 0; i < count; i++) {
+        int player = team->mBattersUsed[(unsigned char)i].mPlayerID;
         int index = team->FindRosterIndex(player, 1);
         FormatPlayerName(name, mGame, side, player, FENAME_INITIAL);
         names->SetCellText(row, 0, name, FEELEMENT_TEXT);
-        int position = team->mBattersUsed[batter].mPosition;
+        int position = team->mBattersUsed[(unsigned char)i].mPosition;
         if (position == POSITION_PITCHER) {
             int ownPosition = team->mPlayers.mPlayerRatings.ReadInt(PLAYERATTRIB_PRIMARY_POSITION, index);
             if (ownPosition == POSITION_PITCHER || ownPosition == POSITION_RELIEVER)
@@ -238,7 +236,7 @@ void cFEBoxScore::ShowBatters(int side)
             average = team->GetBattingSplitAverage(BATTING_AVERAGE, index, ALL_STAT_SPLITS, STATS_SEASON);
         FormatAverage(text, average);
         USTR_frombytes(name, (const unsigned char*)text);
-        cells->SetCellText(row, 8, name, FEELEMENT_TEXT);
+        cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, name, FEELEMENT_TEXT);
         row++;
     }
 
@@ -488,8 +486,8 @@ void cFEBoxScore::ShowPitchers(int side)
     char title[200];
     cFEGridGroup* names = mNames;
     cFEGridGroup* cells = mCells;
-    int isSingleGame = mIsSingleGame;
     cInGameTeam* team = mGame->GetTeam(side);
+    int isSingleGame = mIsSingleGame;
     int isAllStarGame = mIsAllStarGame;
     int isTournament = mIsTournament;
     int round = mRound;
@@ -499,14 +497,14 @@ void cFEBoxScore::ShowPitchers(int side)
     row++;
     team->GetName(title);
     names->SetCellText(row, 0, title, FEELEMENT_TEXT);
-    cells->SetCellText(row, 4, lbl_8061977C->GetText(0x3754), FEELEMENT_TEXT);
+    cells->SetCellText(row, BOXSCORE_COLUMN_TITLE, lbl_8061977C->GetText(0x3754), FEELEMENT_TEXT);
     if (!isSingleGame) {
         if (isTournament)
-            cells->SetCellText(row, 8, lbl_8061977C->GetText(0x39EB), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x39EB), FEELEMENT_TEXT);
         else if (round > -1)
-            cells->SetCellText(row, 8, lbl_8061977C->GetText(0x3A69), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x3A69), FEELEMENT_TEXT);
         else
-            cells->SetCellText(row, 8, lbl_8061977C->GetText(0x3755), FEELEMENT_TEXT);
+            cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x3755), FEELEMENT_TEXT);
     }
     row++;
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
@@ -519,7 +517,7 @@ void cFEBoxScore::ShowPitchers(int side)
     cells->SetCellText(row, 5, lbl_8061977C->GetText(0x197A), FEELEMENT_TEXT);
     cells->SetCellText(row, 6, lbl_8061977C->GetText(0x200C), FEELEMENT_TEXT);
     cells->SetCellText(row, 7, lbl_8061977C->GetText(0x1849), FEELEMENT_TEXT);
-    cells->SetCellText(row, 8, lbl_8061977C->GetText(0x196D), FEELEMENT_TEXT);
+    cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, lbl_8061977C->GetText(0x196D), FEELEMENT_TEXT);
     row++;
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);
     row++;
@@ -557,7 +555,7 @@ void cFEBoxScore::ShowPitchers(int side)
             losses = team->GetPitchingStat(PITCHING_LOSSES, index, STATS_SEASON);
             saves = team->GetPitchingStat(PITCHING_SAVES, index, STATS_SEASON);
         }
-        int decision = ' ';
+        char decision = ' ';
         char record[20] = "";
         if (won > 0)
             decision = 'W';
@@ -579,8 +577,8 @@ void cFEBoxScore::ShowPitchers(int side)
         USTR_frombytes(name, (const unsigned char*)line);
         names->SetCellText(row, 0, name, FEELEMENT_TEXT);
 
+        float average;
         for (int column = 0; column < 7; column++) {
-            float average;
             switch (columns[column].mKind) {
             case PITCHINGCOLUMN_STAT: {
                 int stat = columns[column].mStat;
@@ -612,7 +610,7 @@ void cFEBoxScore::ShowPitchers(int side)
             }
             cells->SetCellText(row, columns[column].mColumn, text, FEELEMENT_TEXT);
         }
-        float average = 0.0f;
+        average = 0.0f;
         if (isSingleGame || isAllStarGame)
             average = team->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, index, STATS_THIS_GAME);
         else if (!mIsRecorded || cFESettings::Get()->IsFranchise())
@@ -620,7 +618,7 @@ void cFEBoxScore::ShowPitchers(int side)
         else
             average = team->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, index, STATS_SEASON);
         FormatEarnedRunAverage(text, average);
-        cells->SetCellText(row, 8, text, FEELEMENT_TEXT);
+        cells->SetCellText(row, BOXSCORE_COLUMN_AVERAGE, text, FEELEMENT_TEXT);
         row++;
     }
     names->SetCellText(row, 0, mDashes, FEELEMENT_TEXT);

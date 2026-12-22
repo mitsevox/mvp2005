@@ -149,6 +149,18 @@ public:
     char mPad14[0x108];
 };
 
+// What keeps a club from playing.
+enum eRosterProblem {
+    ROSTER_OK,
+    ROSTER_TOO_FEW_STARTERS,
+    ROSTER_NO_CLOSER,
+    ROSTER_TOO_FEW_HITTERS,
+    ROSTER_POSITION_OPEN, // a lineup has nobody for one of its positions
+    ROSTER_TOO_SMALL,
+    ROSTER_DISABLED_TOO_LONG, // somebody may leave the disabled list
+    ROSTER_OVER_BUDGET
+};
+
 // What a day of roster moves came to.
 enum eRosterMovesResult {
     ROSTER_MOVES_DONE,

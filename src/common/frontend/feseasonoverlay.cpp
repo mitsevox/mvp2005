@@ -191,15 +191,13 @@ void cFESeasonOverlay::ShowInjury()
 {
     unsigned short name[100];
     unsigned short text[200];
-    int withDate = 1;
     cSeason* season = cSeason::Get();
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int player = season->GetPlayer();
     int injury = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, player);
     int days = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, player);
     FormatPlayerName(name, player, FENAME_INITIAL);
-    if (!mMayQuit)
-        withDate = 0;
+    int withDate = mMayQuit != 0;
     if (injury == INJURY_SUSPENDED) {
         USTR_sprintf(text, lbl_8061977C->GetText(0x4647), name, days);
     } else {
@@ -216,8 +214,8 @@ void cFESeasonOverlay::ShowInjury()
                      lbl_8061977C->GetText(GetInjuryTextId(injury)), days);
     }
     GetPopup()->Set(this, OnInjuryAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(0x4557),
-                lbl_8061977C->GetText(0x4558), 0, 0, withDate, false);
-    mPopup->Open();
+                    lbl_8061977C->GetText(0x4558), 0, 0, withDate, false);
+    GetPopup()->Open();
 }
 
 // Goes on, or leaves for the screen where the player's place on the roster can be filled.
@@ -253,15 +251,15 @@ void cFESeasonOverlay::ShowHealedPlayer()
     int injury = season->GetHealedInjury();
     unsigned int team = database->GetPlayerTeam(player);
     FormatPlayerName(name, player, FENAME_INITIAL);
-    cFEPopup* popup = mPopup;
+    cFEPopup* popup = GetPopup();
     if (injury == INJURY_SUSPENDED)
         USTR_sprintf(text, lbl_8061977C->GetText(0x4648), name);
     else
         USTR_sprintf(text, lbl_8061977C->GetText(0x45C3), name);
-    int isDisabled = 0;
+    bool isDisabled = false;
     for (int list = 0; list <= 1; list++) {
         if (database->IsDisabledPlayer(team, list, player)) {
-            isDisabled = 1;
+            isDisabled = true;
             break;
         }
     }
@@ -311,17 +309,13 @@ void cFESeasonOverlay::ShowDisabledPlayer()
 {
     unsigned short name[100];
     unsigned short text[1000];
-    int days = 60;
     cSeason* season = cSeason::Get();
     unsigned int player = season->GetListedPlayer();
     int list = season->GetDisabledList();
     FormatPlayerName(name, player, FENAME_INITIAL);
-    cFEPopup* popup = mPopup;
-    if (list == 0)
-        days = 15;
-    int withDate = 1;
-    if (!mMayQuit)
-        withDate = 0;
+    cFEPopup* popup = GetPopup();
+    int days = list == 0 ? 15 : 60;
+    int withDate = mMayQuit != 0;
     USTR_sprintf(text, lbl_8061977C->GetText(0x45C5), name, days);
     popup->Set(this, OnDisabledPlayerAnswer, 0, text, 2, -1, 1, lbl_8061977C->GetText(0x4557),
                lbl_8061977C->GetText(0x4558), 0, 0, withDate, false);
@@ -351,12 +345,10 @@ void cFESeasonOverlay::OnDisabledPlayerAnswer(int choice, cFEMenuScreen* owner)
 // Shows any other text, with nothing to do but to read it.
 void cFESeasonOverlay::ShowMessage(const unsigned short* text)
 {
-    int withDate = 1;
-    if (!mMayQuit)
-        withDate = 0;
+    int withDate = mMayQuit != 0;
     GetPopup()->Set(this, OnMessageSeen, 0, text, 1, -1, 1, lbl_8061977C->GetText(0x26DE), 0, 0, 0, withDate,
-                false);
-    mPopup->Open();
+                    false);
+    GetPopup()->Open();
 }
 
 // Tells that the clubs of the all-star game are chosen.
@@ -364,22 +356,22 @@ void cFESeasonOverlay::ShowAllStars()
 {
     if (!mMayQuit) {
         GetPopup()->Set(this, OnMessageSeen, 0, 0x11CA, 1, -1, 1, 0x26DE, 0, 0, 0, 0, false);
-        mPopup->Open();
+        GetPopup()->Open();
     } else {
         GetPopup()->Set(this, OnContinueAnswer, 0, 0x11CA, 2, -1, 1, 0x1A81, 0x1A80, 0, 0, 1, false);
-        mPopup->Open();
+        GetPopup()->Open();
     }
 }
 
-// Tells that the day after which no club may trade is near.
+// Tells about the day after which no club may trade.
 void cFESeasonOverlay::ShowTradeDeadline()
 {
     if (!mMayQuit) {
         GetPopup()->Set(this, OnMessageSeen, 0, 0xFFA, 1, -1, 1, 0x26DE, 0, 0, 0, 0, false);
-        mPopup->Open();
+        GetPopup()->Open();
     } else {
         GetPopup()->Set(this, OnContinueAnswer, 0, 0xFFA, 2, -1, 1, 0x1A81, 0x1A80, 0, 0, 1, false);
-        mPopup->Open();
+        GetPopup()->Open();
     }
 }
 
@@ -394,7 +386,7 @@ void cFESeasonOverlay::ShowTradeOffer()
     unsigned int count1 = CountDatabaseLinkSectionWords(trade, 1);
     fn_80523824(screen, this, 1, OnTradeOfferAnswer, organization0, organization1, MAX(count0, count1));
     for (int side = 0; side <= 1; side++) {
-        bool isSecond = side ? true : false;
+        bool isSecond = side;
         for (unsigned int i = 0; i < CountDatabaseLinkSectionWords(trade, side); i++)
             fn_80523C94(screen, GetDatabaseLinkSectionWord(trade, side, i), isSecond, i,
                         GetDatabaseLinkSectionKey(trade, side));
@@ -406,7 +398,7 @@ void cFESeasonOverlay::ShowTradeOffer()
 void cFESeasonOverlay::ShowRosters()
 {
     cSeason* season = cSeason::Get();
-    cFEPopup* popup = mPopup;
+    cFEPopup* popup = GetPopup();
     mTeam = 0;
     mProblem = 0;
     if (season->CheckUserRosters(&mTeam, &mProblem)) {
@@ -423,8 +415,8 @@ void cFESeasonOverlay::ShowRosters()
 // Shows the box that another one took the place of.
 void cFESeasonOverlay::ShowSavedPopup()
 {
-    fn_80132630(mPopup, 0);
-    mPopup->Open();
+    fn_80132630(GetPopup(), 0);
+    GetPopup()->Open();
 }
 
 // Shows one of two texts, for the regular season and for spring training. It is not known which.
@@ -444,7 +436,7 @@ void cFESeasonOverlay::Unk320(int phase)
     else
         GetPopup()->Set(this, OnContinueAnswer, 0, textId, 2, -1, 1, 0x1A81, 0x1A80, 0, 0, 1, false);
     cFESettings::Get()->mData.mUnk558 = 1;
-    mPopup->Open();
+    GetPopup()->Open();
 }
 
 // The same with two other texts, and nothing to do but to read them.
@@ -462,7 +454,7 @@ void cFESeasonOverlay::Unk328(int phase)
         break;
     }
     GetPopup()->Set(this, OnMessageSeen, 0, textId, 1, -1, 1, 0x26DE, 0, 0, 0, 0, false);
-    mPopup->Open();
+    GetPopup()->Open();
 }
 
 // Tells that a game is rained out, and the day it has moved to if it has one.
@@ -494,11 +486,11 @@ void cFESeasonOverlay::ShowRainout()
     }
     if (!mMayQuit) {
         GetPopup()->Set(this, OnMessageSeen, 0, text, 1, -1, 1, locale->GetText(0x26DE), 0, 0, 0, 0, false);
-        mPopup->Open();
+        GetPopup()->Open();
     } else {
         GetPopup()->Set(this, OnContinueAnswer, 0, text, 2, -1, 1, locale->GetText(0x1A81),
                     locale->GetText(0x1A80), 0, 0, 1, false);
-        mPopup->Open();
+        GetPopup()->Open();
     }
 }
 
@@ -549,11 +541,11 @@ void cFESeasonOverlay::ShowLastDay()
     }
     if (!mMayQuit) {
         GetPopup()->Set(this, OnMessageSeen, 0, text, 1, -1, 1, locale->GetText(0x26DE), 0, 0, 0, 0, false);
-        mPopup->Open();
+        GetPopup()->Open();
     } else {
         GetPopup()->Set(this, OnContinueAnswer, 0, text, 2, -1, 1, locale->GetText(0x1A81),
                     locale->GetText(0x1A80), 0, 0, 1, false);
-        mPopup->Open();
+        GetPopup()->Open();
     }
 }
 
@@ -561,7 +553,7 @@ void cFESeasonOverlay::ShowLastDay()
 void cFESeasonOverlay::ShowEndOfRegularSeason()
 {
     GetPopup()->Set(this, OnEndSeen, 0, 0x3886, 1, -1, 1, 0x26DE, 0, 0, 0, 0, false);
-    mPopup->Open();
+    GetPopup()->Open();
     cFESettings::Get()->mData.mWasSeasonEndShown = 1;
 }
 
@@ -569,7 +561,7 @@ void cFESeasonOverlay::ShowEndOfRegularSeason()
 void cFESeasonOverlay::ShowEndOfPlayoffs()
 {
     GetPopup()->Set(this, OnEndSeen, 0, 0x3887, 1, -1, 1, 0x26DE, 0, 0, 0, 0, false);
-    mPopup->Open();
+    GetPopup()->Open();
     cFESettings::Get()->mData.mWasPlayoffsEndShown = 1;
 }
 
@@ -577,14 +569,14 @@ void cFESeasonOverlay::ShowEndOfPlayoffs()
 void cFESeasonOverlay::ShowSpringTraining()
 {
     GetPopup()->Set(this, OnMessageSeen, 0, 0x488D, 1, -1, 1, 0x26DE, 0, 0, 0, 0, false);
-    mPopup->Open();
+    GetPopup()->Open();
 }
 
 // Tells that spring training is over, once a season.
 void cFESeasonOverlay::ShowEndOfSpringTraining()
 {
     GetPopup()->Set(this, OnEndSeen, 0, 0x3885, 1, 300, 1, 0x26DE, 0, 0, 0, 0, false);
-    mPopup->Open();
+    GetPopup()->Open();
     cFESettings::Get()->mData.mWasSpringTrainingEndShown = 1;
 }
 
@@ -601,12 +593,12 @@ void cFESeasonOverlay::OnTradeOfferAnswer(int choice, cFEMenuScreen* owner)
         overlay->AcceptTrade();
         break;
     case 0:
-        overlay->mPopup->ClearSaved();
+        overlay->GetPopup()->ClearSaved();
         season->Resume(1);
         break;
     case 2:
         overlay->ReviewTrade();
-        overlay->mPopup->ClearSaved();
+        overlay->GetPopup()->ClearSaved();
         break;
     }
 }
@@ -617,14 +609,14 @@ void cFESeasonOverlay::ShowTrade()
     unsigned short text[1000];
     FormatTrade(text, &cSeason::Get()->mTradeOffer);
     GetPopup()->Set(this, OnTradeSeen, 0, text, 1, -1, 1, lbl_8061977C->GetText(0x26DE), 0, 0, 0, 0, false);
-    mPopup->Open();
+    GetPopup()->Open();
 }
 
 // Looks at the rosters, which the trade has changed.
 void cFESeasonOverlay::OnTradeSeen(int choice, cFEMenuScreen* owner)
 {
     cFESeasonOverlay* overlay = (cFESeasonOverlay*)owner;
-    overlay->mPopup->ClearSaved();
+    overlay->GetPopup()->ClearSaved();
     overlay->ShowRosters();
 }
 
@@ -709,16 +701,16 @@ void cFESeasonOverlay::OnContinueAnswer(int choice, cFEMenuScreen* owner)
     }
 }
 
-// Gives the screen where a problem of a roster can be put right.
+// Gives the screen where a problem of a roster can be put right. The other problems have none.
 const char* cFESeasonOverlay::GetRosterScreen(int problem)
 {
     switch (problem) {
-    case 1:
-    case 2:
+    case ROSTER_TOO_FEW_STARTERS:
+    case ROSTER_NO_CLOSER:
         return "FIXROSTERSPIT";
-    case 4:
+    case ROSTER_POSITION_OPEN:
         return "FIXROSTERSBAT";
-    case 6:
+    case ROSTER_DISABLED_TOO_LONG:
         return "FIXROSTERSDL";
     }
     return "";
@@ -752,7 +744,7 @@ void cFESeasonOverlay::ShowOwnerNews()
     else
         GetPopup()->Set(this, OnOwnerNewsAnswer, 0, text, 3, -1, 1, lbl_8061977C->GetText(0x1A81),
                     lbl_8061977C->GetText(0x1A80), lbl_8061977C->GetText(0x59F9), 0, 0, false);
-    mPopup->Open();
+    GetPopup()->Open();
 }
 
 // Goes on, goes back to the screen before, or turns the owner's news off and goes on.

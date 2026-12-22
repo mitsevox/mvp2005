@@ -68,10 +68,11 @@ void cFEOverlay::SetClosed(bool closed)
         SetVisible(false);
     } else {
         cFELayout* layout = cFEManager::Get()->GetLayout();
+        cFEScreen* screen = 0;
         int count = layout->GetNumScreens();
         mDisabledCount = 0;
         for (int i = 0; i < count; ++i) {
-            cFEScreen* screen = layout->GetScreenAt(i);
+            screen = layout->GetScreenAt(i);
             if (screen != this && screen->IsEnabled()
                 && (cFEManager::Get()->GetInGame() || screen != fn_80142410())) {
                 mDisabledScreens[mDisabledCount] = screen;

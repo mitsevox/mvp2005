@@ -510,7 +510,8 @@ unsigned short* FormatPlayerName(unsigned short* text, unsigned int player, int 
     GetPlayerAttributeText(teams, PLAYER_LAST_NAME, side, player, last);
     char position[32] = { 0 };
     if (flags & FENAME_POSITION)
-        strcpy(position, GetPositionName(GetPlayerAttribute(teams, PLAYERATTRIB_PRIMARY_POSITION, side, player)));
+        strcpy(position,
+               GetPositionName(GetPlayerAttribute(teams, PLAYERATTRIB_PRIMARY_POSITION, side, player)));
     return FormatName(text, first, last, flags,
                       GetPlayerAttribute(teams, PLAYERATTRIB_JERSEYNUM, side, player), position);
 }
@@ -2100,28 +2101,28 @@ void FormatRosterProblem(unsigned int key, int problem, unsigned short* text)
 
     int textId;
     switch (problem) {
-    case 0:
+    case ROSTER_OK:
         textId = 0x44CB;
         break;
-    case 1:
+    case ROSTER_TOO_FEW_STARTERS:
         textId = 0x44CC;
         break;
-    case 2:
+    case ROSTER_NO_CLOSER:
         textId = 0x44CD;
         break;
-    case 3:
+    case ROSTER_TOO_FEW_HITTERS:
         textId = 0x44CE;
         break;
-    case 4:
+    case ROSTER_POSITION_OPEN:
         textId = 0x44CF;
         break;
-    case 5:
+    case ROSTER_TOO_SMALL:
         textId = 0x44D0;
         break;
-    case 6:
+    case ROSTER_DISABLED_TOO_LONG:
         textId = 0x4629;
         break;
-    case 7:
+    case ROSTER_OVER_BUDGET:
         textId = 0x484C;
         break;
     default:
@@ -2130,7 +2131,7 @@ void FormatRosterProblem(unsigned int key, int problem, unsigned short* text)
     }
 
     const unsigned short* message = lbl_8061977C->GetText(textId);
-    if (problem == 5) {
+    if (problem == ROSTER_TOO_SMALL) {
         int limit = -1;
         switch (level) {
         case kTeamLevelMajor:
@@ -2337,8 +2338,8 @@ int GetEmailIcon(int picture)
     return 0;
 }
 
-// Forgets the four choices that a new season of the menus starts without.
-void ClearSeasonChoices()
+// Forgets which ends of the season have been shown, for the next season.
+void ClearSeasonEndsShown()
 {
     cFESettings::Get()->mData.ClearSeasonEndsShown();
 }
@@ -2460,16 +2461,15 @@ void ShowMoney(cFEGroup* group, unsigned int organization)
     unsigned short text[100];
     cDatabaseTableManager* database = lbl_8061930C;
     cFEText* bank = group->Get("BANK", true)->AsText();
-    float money;
     if (cFESettings::Get()->IsDynasty()) {
-        money = database->GetMoneyLeft(organization);
+        float money = database->GetMoneyLeft(organization);
         FormatMoney(text, money, 0, 3);
         if (database->GetSavedGameOptions()->mUsesBudget == 1)
             bank->SetText(text);
         else
             bank->SetTextId(0x1A4B);
     } else {
-        money = database->GetOwnerFinances()->GetLedger()->GetBalance();
+        float money = database->GetOwnerFinances()->GetLedger()->GetBalance();
         FormatMoney(text, money, 0, 0);
         bank->SetText(text);
     }
@@ -2630,16 +2630,16 @@ float GetClubValue()
     cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
     cOwnerStadium* stadium = lbl_8061930C->GetOwnerStadium();
     float value = finances->GetLedger()->GetBalance();
-    int i;
-    for (i = 0; i < finances->GetStores()->GetItemCount(); i++)
+    for (int i = 0; i < finances->GetStores()->GetItemCount(); i++)
         value += finances->GetStores()->GetUnitResaleValue(i) * finances->GetStores()->GetCount(i);
-    for (i = 0; i < finances->GetStands()->GetItemCount(); i++)
+    for (int i = 0; i < finances->GetStands()->GetItemCount(); i++)
         value += finances->GetStands()->GetUnitResaleValue(i) * finances->GetStands()->GetCount(i);
-    for (i = 0; i < finances->GetStaff()->GetItemCount(); i++)
+    for (int i = 0; i < finances->GetStaff()->GetItemCount(); i++)
         value += finances->GetStaff()->GetUnitResaleValue(i) * finances->GetStaff()->GetCount(i);
     for (int upgrade = 0; upgrade < kNumStadiumUpgrades; upgrade++) {
-        for (i = 0; i < stadium->GetUpgrade(upgrade)->GetItemCount(); i++)
-            value += stadium->GetUpgrade(upgrade)->GetUnitResaleValue(i) * stadium->GetUpgrade(upgrade)->GetCount(i);
+        for (int i = 0; i < stadium->GetUpgrade(upgrade)->GetItemCount(); i++)
+            value += stadium->GetUpgrade(upgrade)->GetUnitResaleValue(i)
+                     * stadium->GetUpgrade(upgrade)->GetCount(i);
     }
     return value;
 }
@@ -2690,12 +2690,10 @@ int GetMiniGame(int stamp)
 int GetContractYearsTextId(unsigned int player)
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    bool hasContracts = false;
     bool isFranchise = cFESettings::Get()->IsFranchise();
     bool isOwner = cFESettings::Get()->IsOwner();
     bool usesBudget = database->GetSavedGameOptions()->mUsesBudget == 1;
-    if (isFranchise && (usesBudget || isOwner))
-        hasContracts = true;
+    bool hasContracts = isFranchise && (usesBudget || isOwner);
     int years = database->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player);
     if (years <= 0 || !hasContracts)
         return 0x1A47;
@@ -2799,12 +2797,20 @@ int GetHandTextId(int hand)
     return 0x2B34;
 }
 
-// Unlocks everything there is for the profile in use, for testing.
+// Unlocks everything there is for the profile in use. Nothing calls it.
 void UnlockEverythingAndUniform()
 {
     UnlockEverything();
     UnlockSpecialUniform(lbl_8061930C->GetSelectedStoredRow());
 }
+
+// How many rewards of each kind a profile can unlock.
+enum {
+    NUM_UNLOCKABLE_JERSEYS = 119,
+    NUM_UNLOCKABLE_STADIUMS = 15,
+    NUM_LEGENDS = 63,
+    NUM_ALL_STAR_TEAMS = 2
+};
 
 // Unlocks every reward of the profile in use: the legends join the rosters at once.
 void UnlockEverything()
@@ -2812,16 +2818,15 @@ void UnlockEverything()
     cDatabaseTableManager* database = lbl_8061930C;
     int profile = database->GetSelectedStoredRow();
     if (profile != -1) {
-        int i;
-        for (i = 0; i < 0x77; i++)
+        for (int i = 0; i < NUM_UNLOCKABLE_JERSEYS; i++)
             database->TrySetRowPrimaryFlag(profile, i, 1);
-        for (i = 0; i < 15; i++)
+        for (int i = 0; i < NUM_UNLOCKABLE_STADIUMS; i++)
             database->TrySetRowSecondaryFlag(profile, i, 1);
-        for (i = 0; i < 0x3F; i++) {
+        for (int i = 0; i < NUM_LEGENDS; i++) {
             database->TrySetRowExtendedFlag(profile, i, 1);
             database->UpdateUnlockedPlayer(profile, i);
         }
-        for (i = 0; i < 2; i++)
+        for (int i = 0; i < NUM_ALL_STAR_TEAMS; i++)
             database->TrySetRowTailFlag(profile, i, 1);
         database->TrySetRowAuxiliaryFlag(profile, 0, 1);
         database->MarkStoredRowDirty(profile);
@@ -2832,11 +2837,9 @@ void UnlockEverything()
 void UnlockUniform(int profile, int team)
 {
     cDatabaseTableManager* database = lbl_8061930C;
-    if (profile != -1 && !IsUniformUnlocked(profile, team)) {
-        if (team == SPECIAL_UNIFORM_TEAM) {
-            database->SetRowStatusFlag(profile, 0);
-            database->MarkStoredRowDirty(profile);
-        }
+    if (profile != -1 && !IsUniformUnlocked(profile, team) && team == SPECIAL_UNIFORM_TEAM) {
+        database->SetRowStatusFlag(profile, 0);
+        database->MarkStoredRowDirty(profile);
     }
 }
 
@@ -2846,10 +2849,9 @@ int IsUniformUnlocked(int profile, int team)
     cDatabaseTableManager* database = lbl_8061930C;
     if (profile == -1)
         return 0;
-    int isUnlocked = 0;
     if (team == SPECIAL_UNIFORM_TEAM)
-        isUnlocked = database->GetRowFlag60Bit8(profile, 0);
-    return isUnlocked;
+        return database->GetRowFlag60Bit8(profile, 0);
+    return 0;
 }
 
 // Unlocks the one special uniform there is for a profile.
@@ -2875,32 +2877,32 @@ void LowerText(char* text)
 void SetDifficultyOptions(cGameSettings* settings)
 {
     switch (MIN(settings->mDifficulty[1], settings->mDifficulty[0])) {
-    case 0:
-        settings->mMode = 2;
+    case DIFFICULTY_ROOKIE:
+        settings->mMode = FIELDING_MODE_ASSISTED;
         settings->mShowPitchTrail = 1;
         settings->mUnk148 = 0;
         settings->mUnk14C = 0;
         settings->mUnk188 = 1;
         settings->mUnk10 = 1;
         break;
-    case 1:
-        settings->mMode = 1;
+    case DIFFICULTY_PRO:
+        settings->mMode = FIELDING_MODE_MANUAL;
         settings->mShowPitchTrail = 1;
         settings->mUnk148 = 0;
         settings->mUnk14C = 1;
         settings->mUnk188 = 1;
         settings->mUnk10 = 1;
         break;
-    case 2:
-        settings->mMode = 1;
+    case DIFFICULTY_ALLSTAR:
+        settings->mMode = FIELDING_MODE_MANUAL;
         settings->mShowPitchTrail = 0;
         settings->mUnk148 = 1;
         settings->mUnk14C = 1;
         settings->mUnk188 = 0;
         settings->mUnk10 = 0;
         break;
-    case 3:
-        settings->mMode = 0;
+    case DIFFICULTY_MVP:
+        settings->mMode = FIELDING_MODE_MVP;
         settings->mShowPitchTrail = 0;
         settings->mUnk148 = 1;
         settings->mUnk14C = 1;
