@@ -23,7 +23,6 @@ extern "C" {
 void InstallOwnedAction(cPlayerAction* action);
 float fn_801DBFA8(cFielderAI* fielder, int base);
 cMoveGoal* fn_8028B260(cMoveGoal* goal, int side, const COORD3* point);
-void fn_8025480C(cPlayerPart58C* movement, int base);
 extern float lbl_8061E4D4;
 }
 
@@ -321,7 +320,7 @@ cPlayer* cRunnerAI::GetRunnerBehind(cPlayer* runner, int adjacentOnly) {
         behind = mPrivate->GetRunnerBehind(slot);
     } else {
         behind = mPrivate->GetRunnerBehind(slot);
-        while (!behind || !((cPlayerPart58C&)*behind).Unk80254984()) {
+        while (!behind || !((cPlayerPart58C&)*behind).IsLiveRunner()) {
             --slot;
             if (slot >= 9 && slot <= 12)
                 behind = GetScene()->GetPlayer(slot);
@@ -329,7 +328,7 @@ cPlayer* cRunnerAI::GetRunnerBehind(cPlayer* runner, int adjacentOnly) {
                 break;
         }
     }
-    if (behind && behind->mSlot == 9 && !behind->cPlayerPart58C::Unk80254984())
+    if (behind && behind->mSlot == 9 && !behind->cPlayerPart58C::IsLiveRunner())
         behind = 0;
     return behind;
 }
@@ -399,7 +398,7 @@ cPlayer* cRunnerAI::FindRunnerForMovementBase(int base) {
     int slot = 9;
     do {
         cPlayer* runner = GetScene()->GetPlayer(slot);
-        if (runner && runner->Unk80254EA4(0) == base)
+        if (runner && runner->GetForceBase(0) == base)
             return runner;
     } while (++slot <= 12);
     return 0;
@@ -415,9 +414,9 @@ void cRunnerAI::SetRunOutState(int state) {
             int running = movement.mFlag04_2;
             if (!running) {
                 if (movement.mInt3C == base) {
-                    fn_8025480C(&movement, -1);
+                    movement.SetTagUpBase(-1);
                 } else {
-                    fn_8025480C(&movement, base);
+                    movement.SetTagUpBase(base);
                     if (movement.mInt44 == 1)
                         movement.mInt44 = running;
                 }
@@ -589,7 +588,7 @@ void cRunnerAI::StartOfPlay() {
                 runner->ClearPooledPlayerActions();
             cPlayerPart58C& movement = *runner;
             movement.mInt44 = 0;
-            fn_8025480C(&movement, -1);
+            movement.SetTagUpBase(-1);
             movement.SetFlag04_1(0);
             movement.ClearRunTimers();
         }
@@ -768,7 +767,7 @@ bool cRunnerAI::HasRunnerEligibleForBasePlay() {
     for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
          runner = GetRunnerBehind(runner, 0)) {
         cPlayerPart58C& movement = *runner;
-        if (movement.Unk80254984()) {
+        if (movement.IsLiveRunner()) {
             found = true;
             break;
         }
@@ -851,9 +850,9 @@ void cRunnerAI::TurnRundownRunner() {
 // Checks the first-base runner against the fielding estimate before requesting the runner's out movement.
 void cRunnerAI::CheckFirstRunnerForOut() {
     cPlayer* runner = GetScene()->mPlayers[10];
-    if (runner && runner->Unk80254984()) {
+    if (runner && runner->IsLiveRunner()) {
         int reason = 1;
-        if (runner->Unk80254EA4(0) == 1)
+        if (runner->GetForceBase(0) == 1)
             reason = 4;
         if (IsFirstRunnerNearSecondForOut(runner, reason)) {
             float time = 0.0f;
@@ -977,7 +976,7 @@ void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base, int) {
             if (mPrivate->mBaseCache.GetBase(slot) == base)
                 mPrivate->mBaseCache.SetBase(slot, base);
             bool special = ((cPlayerNode618*)runner->mNodes618[0])->mKindId == 0x998C3D11;
-            if (movement.mInt30 < base && !special && movement.mInt34 == -1 &&
+            if (movement.mInt30 < base && !special && movement.mTagUpBase == -1 &&
                 !mPrivate->IsCodeSixBallInPlay()) {
                 movement.mInt30 = base;
                 mPrivate->mBaseCache.SetBase(slot, base);
@@ -1004,7 +1003,7 @@ void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base, int) {
         runner->SetTargetBase(base, 1);
     }
     mPrivate->mSteals.SetDestination(runner, base);
-    if (base == 3 && movement.mInt34 == -1 && !movement.IsOut() && !movement.HasScored())
+    if (base == 3 && movement.mTagUpBase == -1 && !movement.IsOut() && !movement.HasScored())
         movement.mInt44 = 1;
     if (runner->HasNoController() == 1) {
         cOffStrategyMgr* strategy = GetScene()->mUnk700->mOffStrategy;
@@ -1055,7 +1054,7 @@ float cRunnerAI::EstimateRunnerTime(int slot, int base) {
         return 0.0f;
     cPlayerPart58C& movement = *runner;
     if (movement.HasScored() || movement.IsOut() || movement.mFlag04_2 ||
-        (movement.mFloat08 != 0.0f && base == movement.mInt3C))
+        (movement.mSafeTime != 0.0f && base == movement.mInt3C))
         return 0.0f;
     cPlayer* holder = GetScene()->mBall->mAttachedPlayer;
     float time;

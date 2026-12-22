@@ -393,7 +393,7 @@ void cFielderAIPrivate::PreparePitch()
     Unk801DD98C(1);
     cPlayer* catcher = mDefenders[INFIELD_CATCHER];
     if (catcher != 0)
-        catcher->SetSceneBallTransition(0.2f, 0);
+        catcher->LookAtBall(0.2f, 0);
 }
 
 // Selects the live-play dispatch for mode 7.

@@ -114,6 +114,7 @@ public:
     int* mBoosts[4];    // 0x10 per level, NUM_ATTRS values each (set when a game starts)
 
     cAttributeBoost();
+    void StartGame(cScene* scene);
     virtual int IsActive() { return mActive; }
     virtual int Adjust(int slot, int value, int side);
 
@@ -508,6 +509,7 @@ struct cPlayerAppearance {
 
 // The scene: the game's state of play every player reads (batter's class; the scene header is not
 // in this tree yet).
+class cBallActor;
 class cScene;
 class cCatchGoal;
 class cActorModelPart;
@@ -564,7 +566,7 @@ extern int gMajorInjuries[NUM_INJURIES][10];
 class cPlayerInjuryTuning {
 public:
     cPlayerInjuryTuning();
-    virtual ~cPlayerInjuryTuning();
+    virtual ~cPlayerInjuryTuning() {}
 
     float GetMajorChance() { return sMajorChance; }
     float GetLongAbsenceChance() { return sLongAbsenceChance; }
@@ -616,6 +618,9 @@ public:
 // The shared model-scale settings. In progress: instance fields are unknown.
 class cPlayerModelScaleTuning {
 public:
+    cPlayerModelScaleTuning() {}
+    virtual ~cPlayerModelScaleTuning() {}
+
     static float sReferenceSizeFeet;
 };
 
@@ -644,7 +649,7 @@ public:
                                         //       replay shows the dirt as it was
     int mInt448;            // 0x448 unknown use: Init clears it
     cScene* mScene;         // 0x44C the scene the player is in
-    int mInt450;            // 0x450 unknown use: Init clears it
+    cBallActor* mHeldBall;  // 0x450 the ball in the player's hand, or 0
     int mInt454;            // 0x454 unknown use: Init clears it
     int mSlot;              // 0x458 the player's slot (9 to 12 are the batter-runner and the
                             //       runners, per the runner code), -1 for none
@@ -654,11 +659,13 @@ public:
 };
 
 class cPlayer;
+
 // The settings for how the fielders play the ball, all shared. In progress: only these two of its
 // values have a known use.
 class cPlayerFieldingTuning {
 public:
-    virtual ~cPlayerFieldingTuning();
+    cPlayerFieldingTuning() {}
+    virtual ~cPlayerFieldingTuning() {}
 
     float GetAssistTimeScale() { return sAssistTimeScale; }
     float GetPlayTimeLimit() { return sPlayTimeLimit; }
@@ -666,11 +673,13 @@ public:
     static float sAssistTimeScale;
     static float sPlayTimeLimit;
 };
+
 // The settings for how soon a fielder reacts to a batted ball, all shared. A fielding rating picks
 // one of four bands, the odds for that band pick another, and that one picks the delay.
 class cPlayerRatingThresholdTuning {
 public:
-    virtual ~cPlayerRatingThresholdTuning();
+    cPlayerRatingThresholdTuning() {}
+    virtual ~cPlayerRatingThresholdTuning() {}
 
     const float* GetOdds(int band) { return sOdds[band]; }
     const float* GetDelays() { return sDelays; }
@@ -693,7 +702,8 @@ public:
 // chances, in percent, that they tip, drop or bobble it, or dive for it, by rating band.
 class cPlayerAttributeBlendTuning {
 public:
-    virtual ~cPlayerAttributeBlendTuning();
+    cPlayerAttributeBlendTuning() {}
+    virtual ~cPlayerAttributeBlendTuning() {}
 
     const float* GetBandLimits() { return sBandLimits; }
     float GetTipChance(int band, int catchKind) { return sTipChances[band][catchKind]; }
@@ -713,14 +723,14 @@ public:
 class cPlayerTuningUnkCCF0 {
 public:
     cPlayerTuningUnkCCF0();
-    virtual ~cPlayerTuningUnkCCF0();
+    virtual ~cPlayerTuningUnkCCF0() {}
 };
 
 // The settings object consulted before reading the throw-rating band and scale tables.
 class cPlayerThrowRatingTuning {
 public:
     cPlayerThrowRatingTuning();
-    virtual ~cPlayerThrowRatingTuning();
+    virtual ~cPlayerThrowRatingTuning() {}
 
     const float* GetBandLimits() { return sBandLimits; }
     const float* GetScales() { return sScales; }
@@ -733,7 +743,7 @@ public:
 class cPlayerTuningUnkCCF8 {
 public:
     cPlayerTuningUnkCCF8();
-    virtual ~cPlayerTuningUnkCCF8();
+    virtual ~cPlayerTuningUnkCCF8() {}
 
     const float* GetBandLimits() { return sBandLimits; }
     const float* GetPickoffChances() { return sPickoffChances; }
@@ -848,9 +858,8 @@ struct cWatchedRunner {
     // The runner has reached base (0x8024FE3C).
     void Reached(int base);
 
-    // Unknown update of the watched runner: it may clear the record or mark the base reached.
-    // Returns mState (0x8024FD38).
-    int Unk8024FD38(int arg);
+    // Follows the runner for a frame and returns mState (0x8024FD38).
+    int Update(int stopped);
 
     void ChargeMisplay(int misplay);
 
@@ -870,13 +879,11 @@ public:
     // Inactive, with every watched runner cleared (0x8024F7C8).
     void Reset();
 
-    // Unknown: called as a pitch gets past the catcher, and does nothing while the watch is
-    // active (0x8024F930).
-    void Unk8024F930(int code, int detail);
+    // Follows every runner for a frame, and is done when none of them is left (0x8024FBEC).
+    void Unk8024FBEC(int stopped);
 
-    // Calls Unk8024FD38(arg) on each record; when none returned nonzero, clears mActive
-    // (0x8024FBEC).
-    void Unk8024FBEC(int arg);
+    // Starts watching for a misplay whose runners may be on their way already (0x8024F930).
+    void WatchRunners(int misplay, int droppedStrike);
 
     // Clears the watch; its argument is unused (0x8024FC74).
     void Unk8024FC74(int unused);
@@ -892,7 +899,7 @@ public:
     void Unk8024F810(int active, int unused, int slot, int mode);
 
     // When inactive: calls Unk801D865C on the batter's AI's +0xE0, then watches each runner
-    // whose +0x58C part's Unk80254984 returns 1 (going to its mTargetBase, or to Unk80255028
+    // whose +0x58C part's IsLiveRunner returns 1 (going to its mTargetBase, or to Unk80255028
     // when the part's +0x08 is 0), storing active in mActive; clears the other records
     // (0x8024FAE0).
     void Unk8024FAE0(int active);
@@ -925,8 +932,10 @@ public:
     void StartEmptySlotWindow();
     int GetTimedSlot();
     bool HasEmptySlotWindow();
-    float Unk802503B0(float distance, float value);
-    float Unk802503E8(float, float, float);
+    float GetHardestThrowSpeed(float distance, float speed);
+    float GetSoftestThrowSpeed(float distance, float speed);
+    float GetThrowSpeed(float meter, float distance, float speed);
+    int GetPivotSide();
     void SetUnk9C(int value);
     void NotifyFieldingEvent();
 
@@ -1042,7 +1051,11 @@ public:
 // Finds the blown-call tuning record by its type and name hashes.
 cBlownCallTunables* GetBlownCallTunables();
 
-// A part of the player at +0x58C. In progress: only the player it belongs to is known.
+// The player as a base runner: where they are going, whether they are safe, and the umpire's calls
+// on them that are still to come.
+//
+// The umpire can blow a call. The call is right in the end, but comes late: the time it is due is
+// kept, and the runner is only made safe, tagged or out when it has passed.
 class cPlayerPart58C {
 public:
     cPlayerPart58C(cPlayer* player) : mPlayer(player) {}
@@ -1051,8 +1064,9 @@ public:
     // Clears the part; Init calls it (0x802546E4).
     void Reset();
 
-    // Unknown; returns 0 or 1 (0x80254984).
-    int Unk80254984();
+    // Whether the runner is in the play: not off the bases, and for the batter, on their way to
+    // first.
+    int IsLiveRunner();
 
     // Unknown; returns what 0x80258740 returns for the AI manager's +0x3B4 (0x80255028).
     int Unk80255028();
@@ -1062,6 +1076,8 @@ public:
     int IsBatterAnimationAtHome();
     int CanTrackBase();
     bool Unk80254B60();
+    int CanStillBeOut();
+    int CanBeChased();
     int HasRunnerAheadForBase(int base);
     void Unk80255058();
     void ClearRunTimers();
@@ -1070,11 +1086,24 @@ public:
     void SaveCurrentBase(bool enabled);
     // Changes the running bit and refreshes the batting runner's recorded status.
     void SetRunningFlag(int enabled);
-    int Unk80254EA4(int);
+    // Sets the base the runner has to touch before moving on, -1 once they have.
+    void SetTagUpBase(int base);
+    int GetForceBase(int beforeContact);
     void SetTimedRunAction(float delay);
-    float GetUnk0CWithWindow();
-    float GetUnk14WithWindow();
-    float GetUnk18WithWindow();
+    float GetLateSafePlayTime();
+    float GetLateTagPlayTime();
+    float GetLateOutPlayTime();
+
+    // Marks the runner safe on the base they are at, or no longer safe.
+    void SetSafe(bool safe);
+    // The three calls the umpire can be late with: set or cleared by the first of each pair, and
+    // made by the second when their time comes.
+    void SetLateSafeCall(int pending, int base);
+    void UpdateLateSafeCall();
+    void SetLateTagCall(int pending);
+    void UpdateLateTagCall();
+    void SetLateOutCall(int pending, int base, cPlayer* fielder);
+    void UpdateLateOutCall();
 
     // The base the player's slot stands for (RunnerSlotToBase). An inline, defined in
     // playerpitcher.cpp after the part's Reset; pooled copy 0x8035E318.
@@ -1088,6 +1117,7 @@ public:
     // Makes base the one the runner goes for, unless a runner ahead has it; update passes the
     // change on when it is a new base.
     void SetTargetBase(int base, int update);
+    void RaiseReachedBase(int base, int oldBase);
 
     bool HasScored() { return mInt44 == 1; }
     bool IsOut() { return mInt44 == 2; }
@@ -1103,18 +1133,18 @@ public:
     unsigned int mFlag04_2 : 1;     //      unknown use: 0 after Reset
     unsigned int mFlag04_3 : 1;     //      unknown use: 0 after Reset
     unsigned int mBits04_4 : 28;    //      unknown: not read by matched code
-    float mFloat08;         // 0x08 unknown use: 0 after Reset
-    float mFloat0C;         // 0x0C unknown use: 0 after Reset
-    int mInt10;             // 0x10 unknown use: -1 after Reset
-    float mFloat14;         // 0x14 unknown use: 0 after Reset
-    float mFloat18;         // 0x18 unknown use: 0 after Reset
-    int mInt1C;             // 0x1C unknown use: -1 after Reset
-    int mInt20;             // 0x20 unknown use: 0 after Reset
-    int mInt24;             // 0x24 unknown use: 0 after Reset
+    float mSafeTime;        // 0x08 when the runner became safe on a base, 0 while they are not
+    float mLateSafeTime;    // 0x0C when a late safe call is due, 0 for none
+    int mLateSafeBase;      // 0x10 the base it is about, -1 for none
+    float mLateTagTime;     // 0x14 when a late tag call is due, 0 for none
+    float mLateOutTime;     // 0x18 when a late out call is due, 0 for none
+    int mLateOutBase;       // 0x1C the base it is about, -1 for none
+    cPlayer* mLateOutFielder; // 0x20 the fielder it is credited to
+    int mCallBlown;         // 0x24 1 once a call on this runner is late: one a play
     int mInt5B4;            // 0x28 (player +0x5B4) unknown use: 26 after Reset
     int mInt2C;             // 0x2C unknown use: -1 after Reset
     int mInt30;             // 0x30 unknown use: -1 after Reset
-    int mInt34;             // 0x34 unknown use: -1 after Reset
+    int mTagUpBase;         // 0x34 the base the runner must touch before moving on, -1 for none
     int mTargetBase;        // 0x38 the base the runner watch passes to Watch; -1 after Reset
     int mInt3C;             // 0x3C unknown use: -1 after Reset
     int mInt40;             // 0x40 unknown use: -1 after Reset
@@ -1125,9 +1155,6 @@ public:
 };
 
 extern "C" {
-void fn_80249B40(cPlayer* player, cSceneObject* referenceObject, float duration,
-                 int flag1, int flag2);
-void fn_802553BC(cPlayerPart58C* movement, bool active);
 void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update);
 }
 
@@ -1250,6 +1277,22 @@ public:
 
     int mInt00;             // 0x00 outgoing link-list head
     int mInt04;             // 0x04 incoming link-list head
+};
+
+// Tells where the nodes of a skeleton are.
+class cNodeSource {
+public:
+    virtual ~cNodeSource();
+    // Any of the three results can be left out.
+    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat) = 0;
+};
+
+// The node that holds a model's finished pose (vtables 0x80684A30 and 0x80684A50). In progress: the
+// layout after its bases is unknown.
+class cPoseNode : public cLibNode, public cNodeSource {
+public:
+    virtual ~cPoseNode();
+    virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat);
 };
 
 // The class the player's +0x5E4 part is (its code is outside the gameplay objects, 0x8034439C).
@@ -1465,91 +1508,122 @@ public:
     int mInt194;            // 0x194 mInt190 as it was before UsePlan
 };
 
-// Seven values at +0x0C of each +0xA0C record, cleared when built. In progress: their use is
-// unknown.
-struct cRecordA0CSub0C {
-    cRecordA0CSub0C() {
-        mFloat00 = 0.0f;
-        mFloat04 = 0.0f;
-        mFloat08 = 0.0f;
-        mFloat0C = 0.0f;
-        mFloat10 = 0.0f;
-        mFloat14 = 0.0f;
-        mFloat18 = 0.0f;
+// Where the player's batted balls go and how they are hit, each from 0 to 1. Named by the roster
+// columns they are read from (eLRAttrib). No matched code reads them.
+struct cHitChances {
+    cHitChances() {
+        mLeftField = 0.0f;
+        mCenterField = 0.0f;
+        mRightField = 0.0f;
+        mHomeRun = 0.0f;
+        mFlyBall = 0.0f;
+        mLineDrive = 0.0f;
+        mGroundBall = 0.0f;
     }
 
-    float mFloat00;         // 0x00 unknown use: 0 when built
-    float mFloat04;         // 0x04 unknown use: 0 when built
-    float mFloat08;         // 0x08 unknown use: 0 when built
-    float mFloat0C;         // 0x0C unknown use: 0 when built
-    float mFloat10;         // 0x10 unknown use: 0 when built
-    float mFloat14;         // 0x14 unknown use: 0 when built
-    float mFloat18;         // 0x18 unknown use: 0 when built
+    float mLeftField;       // 0x00
+    float mCenterField;     // 0x04
+    float mRightField;      // 0x08
+    float mHomeRun;         // 0x0C
+    float mFlyBall;         // 0x10
+    float mLineDrive;       // 0x14
+    float mGroundBall;      // 0x18
 };
 
-// One of the two records in the player's +0xA0C part. In progress: its use is unknown.
-struct cPlayerRecordA0C {
-    cPlayerRecordA0C() { Reset(); }
+// How the player bats against pitchers of one hand. The three arrays are indexed by the group of
+// the pitch: fastball, hard breaking ball, slow breaking ball.
+struct cBattingHandRatings {
+    cBattingHandRatings() { Reset(); }
 
-    // Clears the record but +0x0C..+0x27 (inline; the out-of-line copy is 0x8035DEAC).
+    // Clears the record but for the hit chances (inline; the out-of-line copy is 0x8035DEAC).
     void Reset() {
-        mFloat00 = 0.0f;
-        mFloat04 = 0.0f;
+        mPower = 0.0f;
+        mContact = 0.0f;
         mFloat08 = 0.0f;
         for (int i = 0; i < 3; i++) {
-            mInt28[i] = 0;
-            mInt34[i] = 0;
-            mInt40[i] = 0;
+            mChase[i] = 0;
+            mTake[i] = 0;
+            mMiss[i] = 0;
         }
     }
 
-    float mFloat00;         // 0x00 unknown use: 0 after Reset
-    float mFloat04;         // 0x04 unknown use: 0 after Reset
-    float mFloat08;         // 0x08 unknown use: 0 after Reset
-    cRecordA0CSub0C mSub0C; // 0x0C cleared when built
-    int mInt28[3];          // 0x28 unknown use: 0 after Reset
-    int mInt34[3];          // 0x34 unknown use: 0 after Reset
-    int mInt40[3];          // 0x40 unknown use: 0 after Reset
+    float mPower;             // 0x00 0 to 1
+    float mContact;           // 0x04 0 to 1
+    float mFloat08;           // 0x08 unknown use: 0 after Reset
+    cHitChances mHitChances;  // 0x0C cleared when built
+    int mChase[3];            // 0x28 how often the player swings at a ball off the plate
+    int mTake[3];             // 0x34 how often the player lets a strike go by
+    int mMiss[3];             // 0x40 how often the player swings and misses
 };
 
 // The tuning record registered under "Throw_Meter". The error curve lives separately.
 class cThrowMeterTunables : public cTunables {
 public:
     cThrowMeterTunables();
-    virtual ~cThrowMeterTunables();
+    virtual ~cThrowMeterTunables() {}
     virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
+    virtual const char* GetName() { return sClassName; }
+    virtual unsigned int GetTypeId() { return 0x4DACE415; }
     virtual cTunables* Create();
-    virtual void Slot8();
+    // The throw meter has no extra work for this tuning hook.
+    virtual void Slot8() {}
+
+    float GetHighestMeter() { return sHighestMeter; }
+
+private:
+    static const char* sClassName; // the name the game looks the settings up by
+    static float sHighestMeter;    // the most the throw meter counts for
 };
 
-// A part at +0xA0C of the player (constructor 0x8024EA50). In progress: its use is unknown.
-class cPlayerPartA0C {
+// The player's batting ratings, by the hand of the pitcher they face.
+class cBattingRatings {
 public:
-    cPlayerPartA0C(cPlayer* player);
+    cBattingRatings(cPlayer* player);
 
-    // Clears both of the part's records; Init calls it (0x8024EAE4).
+    // Clears the ratings; Init calls it (0x8024EAE4).
     void Reset();
+    // Reads the ratings from the roster, all of them or those against pitchers of one hand.
     void RefreshRatings();
-    void Unk8024EBE0(int);
-    // Unknown (0x8024F048). The linear chooser calls it with 1 and with 0, then the scene, the
-    // player's +0x708 and 1, and compares the larger result with 0.8.
-    float Unk8024F048(int, cScene* scene, int, int);
-    // Inputs queried by the batter AI when choosing its response.
-    float Unk8024EF40(cScene*, int);
-    float Unk8024F20C(int, cScene*, int, int);
-    virtual ~cPlayerPartA0C() {}
+    void RefreshHand(int hand);
+    // The player's power and contact, 0 to 1. The settings of the game and how often the pitcher
+    // has repeated a pitch change them, unless they are asked for on paper.
+    float GetPower(int hand, cScene* scene, int team, int onPaper);
+    float GetContact(int hand, cScene* scene, int team, int onPaper);
+    // How well the player bunts, 0 to 1.
+    float GetBunting(cScene* scene, int team);
+    int GetChaseChance(int hand, cScene* scene, int group);
+    int GetTakeChance(int hand, cScene* scene, int group);
+    virtual ~cBattingRatings() {}
 
-    cPlayerRecordA0C mRecords[2];   // 0x00
-    float mFloat98;         // 0x98 unknown use: 0 after Reset
-    float mFloat9C;         // 0x9C unknown use: 0 after Reset
-    cPlayer* mPlayer;       // 0xA0 the player it belongs to
+    cBattingHandRatings mRecords[2]; // 0x00 against right-handers, then left-handers
+    float mBunting;         // 0x98 0 to 1
+    float mPlateDiscipline; // 0x9C 0 to 1; not read by matched code
+    cPlayer* mPlayer;       // 0xA0 the player they belong to
 };
 
 // Frames since the last update (1 at 60 Hz); timers count down by gFrameStep / 60 seconds.
 // Read across the game code; declared here until its owner is known.
 extern int gFrameStep;
+
+// What a player looks at.
+enum eLookKind {
+    LOOK_KIND_NONE,
+    LOOK_KIND_POINT,
+    LOOK_KIND_OBJECT
+};
+
+// How far a player has got with turning their head to it.
+enum eLookState {
+    LOOK_OFF,           // there is something to look at, but they do not
+    LOOK_TURNING_TO,
+    LOOK_TURNING_BACK,  // to LOOK_OFF
+    LOOK_ON,
+    LOOK_LOSING,        // it went behind them
+    LOOK_FINDING,       // it is in front of them again
+    LOOK_BEHIND,
+    LOOK_ENDING,        // to LOOK_NONE
+    LOOK_NONE
+};
 
 // What a fielder has to react to, worked out from the ball as it leaves the bat.
 struct cBallReaction {
@@ -1672,10 +1746,15 @@ public:
     cPlayerAction* TakePooledActions(int count);
     void ClearPooledPlayerActions();
     bool GetBatterAnimationPosition(COORD3* position);
-    void SetSceneBallTransition(float duration, int options);
+    // Turning the player's head. A look takes duration seconds to come and go.
+    void LookAt(COORD3 point, float duration, int overShoulder);
+    void LookAt(cSceneObject* object, float duration, int overShoulder, int atBall);
+    void LookAtBall(float duration, int overShoulder);
+    void UpdateLook();
+    void ShowLook();
     float BlendCounter8D4(float value);
     float BlendCounter8E0(float value);
-    void BeginPendingUpdate(int mode);
+    void QueueAnimation(int mode);
     void CompleteRunnerLead(int style);
     COORD3 GetHeadingVector();
     float GetMovementRange(int allowance, int squareDistance);
@@ -1696,9 +1775,30 @@ public:
 
     void ResetRunningState();
     void MarkSlot6A4(int slot);
+    void UpdateDelayedCatch(cPlayer* player);
+    bool TryCatch(const COORD3* hand, int kind, int value8, int valueC, int value10, int value14,
+                  int value18, int value1C, int delayed);
+    bool IsImmediateCatch(int kind, int value8, int valueC, int value10, int value14, int value18,
+                        int value1C, int delayed);
+    bool TakeCatchWindow();
+    int TagRunner(const COORD3& point);
+    float GetActionTime(const COORD3& point, int value38, int value40);
+    float GetRunTime(cChooseTarget* start, const COORD3& point, int mode, int allowance,
+                     int option);
+    float GetRunTime(const COORD3& from, const COORD3& point, int mode, int allowance, int option);
+    float GetRunTime(const COORD3& point, int mode, int allowance);
+    void StartDust(const COORD3& point, float start, float end);
+    void AddDust(float time, int show);
+    void UpdateDust();
+    void GetNodesAtTime(float time, int count, int* nodes, COORD3* positions);
+    COORD3 GetHipsAtTime(float time);
+    int GetBatAtTime(float time, float rate, COORD3* position, MATRIX3* rotation);
+    void DrawDebugText();
+    void DrawTextOverPlayer(float x, float y, int count, char** lines, int centred);
     void SetRecord5F4(float value, int value4, int value8, int valueC, int value10,
                       int value14, int value18, int value1C);
-    void SetFloatB18(float value);
+    // The player stops looking after so many seconds.
+    void SetLookTimeLeft(float value);
     void AdvanceCounter8D4();
     void AdvanceCounter8E0();
     // Whether the player's head is modelled on the real one.
@@ -1710,7 +1810,7 @@ public:
     float GetFastRunSpeed();
     float GetSlowRunSpeed();
     float GetAlternateRunSpeed();
-    float Unk80249070();
+    float GetRunSpeed();
     float GetScaledRunSpeed(float scale);
     // How fast the player is moving over the ground now, in inches a second.
     float GetSpeed() const { return Sqrt(mFloat8E8) / (gFrameStep * (1.0f / 60.0f)); }
@@ -1729,12 +1829,13 @@ public:
     }
     int Unk8023EB80(int index);
     void Unk802456C8(float delay, int active, cCatchGoal* goal);
-    void Unk80249724();
-    void Unk80249750();
-    int IsModeB0CInRange();
-    void Unk80249D64(int enabled);
-    void SetFlagB3C3(int enabled);
-    void ScaleRateB10(float scale);
+    void UpdateQueuedAnimation();
+    void PlayQueuedAnimation();
+    // Whether there is something the player looks at.
+    int IsLooking();
+    void EnableLook(int enabled);
+    void SetWatchingBall(int enabled);
+    void SetLookDuration(float duration);
     void Unk8024A674(cPlayer*);
     static int GetBodyType(unsigned int boneProfile);
 
@@ -1826,6 +1927,8 @@ public:
 
     // Sets how fast the player runs, in inches a second.
     void SetRunSpeed(float speed) { mRecord734.SetInUse(kValue01, speed); }
+    // How fast the next animation plays, 1 for its own speed.
+    void SetPlaySpeed(float speed) { mRecord734.SetInUse(kValue09, speed); }
     // Sets the four values at +0x720..+0x72C from one the player computes (0x802491D8).
     void RefreshRunRates();
 
@@ -1963,7 +2066,7 @@ public:
     unsigned int mFlag71C_2000 : 1; //       unknown use: 0 after Init
     unsigned int mFlag71C_1000 : 1; //       unknown use: 0 after Init
     unsigned int mAnimFixed : 1;    //       animation weight lists use their fixed index
-    unsigned int mFlag71C_400 : 1;  //       unknown use: 0 after Init
+    unsigned int mHasLastLookPoint : 1; //   mLastLookPoint is set
     unsigned int mFlag71C_200 : 1;  //       unknown use: 0 after Init
     unsigned int mBits71C_0 : 9;    //       unknown: not read by matched code
     float mFloat720;            // 0x720 unknown use: 65.26 after Init; RefreshRunRates sets all four
@@ -1991,7 +2094,7 @@ public:
     int mInt914;                // 0x914 unknown use: 0 after Init
     cPlayer* mPlayer918;        // 0x918 unknown use: 0 after Init; Unk8024D178 sets it
     COORD3 mPos91C;             // 0x91C unknown use: gNoCoords after Init
-    int mInt928;                // 0x928 unknown use: 0 after Init
+    cPlayer* mTagRunner;        // 0x928 the runner the player is trying to tag, or 0
     int mInt92C;                // 0x92C unknown use: 15 after Init
     int mInt930;                // 0x930 unknown use: 0 after Init
     // The base-running goal of the first action; 0 when there is none.
@@ -2013,37 +2116,40 @@ public:
     COORD3 mPos99C[8];          // 0x99C unknown use: zero after Init
     int mBatHand;               // 0x9FC the hand the player bats with: 0 right, 1 left
     int mThrowHand;             // 0xA00 the hand the player throws with
-    int mIntA04;                // 0xA04 the hand the other team's pitcher throws with
+    int mPitcherHand;           // 0xA04 the hand the other team's pitcher throws with
     int mLeftHanded;            // 0xA08 left-handed in the current slot
-    cPlayerPartA0C mPartA0C;    // 0xA0C
+    cBattingRatings mBattingRatings; // 0xA0C
     float mModelScaleFactor;    // 0xAB4 factor used for all three model axes
-    cLibNode* mNodeAB8;         // 0xAB8 unknown use: deleted with the player
+    cPoseNode* mNodeAB8;        // 0xAB8 the pose the player's model shows
     float mFloatABC;            // 0xABC unknown use: 0 after Init
     float mFloatAC0;            // 0xAC0 unknown use: 0 after Init
-    int mIntAC4;                // 0xAC4 unknown use: 0 after Init
-    float mFloatAC8;            // 0xAC8 unknown use: -1 after Init
-    float mFloatACC;            // 0xACC unknown use: -1 after Init
-    float mFloatAD0;            // 0xAD0 unknown use: -1 after Init
-    COORD3 mPosAD4;             // 0xAD4 unknown use: zero after Init
-    int mIntAE0;                // 0xAE0 unknown use: 0 after Init
-    float mFloatAE4;            // 0xAE4 unknown use: -1 after Init
-    int mIntAE8;                // 0xAE8 unknown use: 0 after Init
-    COORD3 mPosAEC;             // 0xAEC unknown use: (0, -1000, 0) after Init
-    COORD3 mPosAF8;             // 0xAF8 unknown use: zero after Init
-    int mIntB04;                // 0xB04 unknown use: 0 after Init
-    int mIntB08;                // 0xB08 unknown use: 0 after Init
-    int mIntB0C;                // 0xB0C unknown use: 8 after Init
-    float mFloatB10;            // 0xB10 unknown use: 0 after Init
-    float mFloatB14;            // 0xB14 unknown use: 0 after Init
-    float mFloatB18;            // 0xB18 unknown use: -1 after Init
-    int mIntB1C;                // 0xB1C unknown use: 0 after Init
-    COORD3 mPosB20;             // 0xB20 unknown use: zero after Init
-    COORD3 mPosB2C;             // 0xB2C unknown use: zero after Init
-    float mFloatB38;            // 0xB38 unknown use: 0 after Init
-    unsigned int mFlagB3C_0 : 1;    // 0xB3C unknown use: 0 after Init, as are the seven after it
-    unsigned int mFlagB3C_1 : 1;
-    unsigned int mFlagB3C_2 : 1;
-    unsigned int mFlagB3C_3 : 1;
+    int mDustOn;                // 0xAC4 the player is kicking up dust
+    float mDustStart;           // 0xAC8 when the dust starts and ends, -1 for none
+    float mDustEnd;             // 0xACC
+    float mDustTime;            // 0xAD0 when the last puff was added, -1 for none
+    COORD3 mDustDirection;      // 0xAD4 the way the player goes while they kick it up
+    int mQueuedAnimation;       // 0xAE0 the animation the player plays as soon as they can, or 0
+    float mQueuedTime;          // 0xAE4 when it was asked for, -1 for none
+    int mAnimationQueued;       // 0xAE8
+    // Where the player looks. The point is one on the field, or an object's place.
+    COORD3 mLookPoint;          // 0xAEC (0, -1000, 0) after Init
+    COORD3 mLastLookPoint;      // 0xAF8 where they looked before, while the head turns away from it
+    cSceneObject* mLookObject;  // 0xB04 set when mLookKind is LOOK_KIND_OBJECT
+    int mLookKind;              // 0xB08 an eLookKind
+    int mLookState;             // 0xB0C an eLookState
+    float mLookTime;            // 0xB10 how far the head has turned: seconds out of mLookDuration
+    float mLookDuration;        // 0xB14
+    float mLookTimeLeft;        // 0xB18 seconds until the player stops looking, -1 for no limit
+    int mLookSide;              // 0xB1C the shoulder they look over at what is right behind them: 1,
+                                //       2, or 0 when it is not
+    // The look of the recorded pose being shown.
+    COORD3 mShownLookPoint;     // 0xB20
+    COORD3 mPosB2C;             // 0xB2C unknown use: zero after Init; passed on with that look
+    float mShownLookWeight;     // 0xB38 how far the head has turned, 0 to 1
+    unsigned int mLookAtBall : 1;       // 0xB3C the object is the ball
+    unsigned int mShownLookAtBall : 1;
+    unsigned int mLookOverShoulder : 1; //       look at the point even when it is behind
+    unsigned int mWatchingBall : 1;     //       the head follows the ball in play
     // The cheats of the players CheckSpecialNames looks for. The debug menu can give the first and
     // the third to everybody.
     unsigned int mBreakBatCheat : 1;    // breaks the bat when they hit; the bat is half as long
