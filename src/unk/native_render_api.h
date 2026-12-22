@@ -2,37 +2,65 @@
 #define NATIVE_RENDER_API_H
 
 #include "realcore/realmath.h"
+#include "unk/loadingscreens.h"
 #include "unk/native_render_model.h"
 
 namespace EAGL {
+class Device;
+class DrawGouraud;
+class DynamicLoader;
+class Model;
+class RenderContext;
 class TAR;
+class TextureRenderContext;
+class ViewPort;
 }
 
 class cFloatColor;
 class cPresentationView;
-class cRenderClientPool;
+struct SHAPE;
+struct SHAPEFILE;
 class cStadiumComponentFlags;
 
 extern "C" void SetRenderCollectionComponentFlag(cStadiumComponentFlags* destination, int slot,
                                                   int flag);
 
-// In progress. This target owns the texture passed to the framebuffer copy helper.
+// A texture the game draws into, such as the crowd's shadow. The game draws it in the corner of the
+// screen before the picture itself, so what the screen held there is kept and put back.
 class RenderTargetBuffers
 {
 public:
+    RenderTargetBuffers();
     ~RenderTargetBuffers();
+    // Makes the textures and the view that is drawn through. The last two are not used.
+    int Create(unsigned int width, unsigned int height, int depth, int, int);
+    int Release();
+    // Keeps what the corner of the screen holds before the texture is drawn there.
     void CaptureFramebuffer();
+    // Takes the finished texture from the corner of the screen and puts back what was there.
+    void FinishFramebuffer();
+    void CopyFramebuffer(EAGL::TAR* texture);
+    EAGL::TAR* GetTexture() const { return mTexture; }
 
 private:
-    char mPad00[0x10]; // The viewport, context, and two shape pointers precede the capture texture.
-    EAGL::TAR* mpCaptureTexture;
-    char mPad14[0x14]; // Remaining native target state initialized and released by the retained helpers.
+    EAGL::ViewPort* mViewPort;             // 0x00
+    EAGL::TextureRenderContext* mContext;  // 0x04
+    SHAPE* mTextureShape;                  // 0x08 the pictures the two textures are made from
+    SHAPE* mCaptureShape;                  // 0x0C
+    EAGL::TAR* mpCaptureTexture;           // 0x10
+    EAGL::TAR* mTexture;                   // 0x14
+    EAGL::TAR* mUnk18;                     // 0x18 never made, only passed on and freed
+    int mWidth;                            // 0x1C
+    int mHeight;                           // 0x20
+    int mDepth;                            // 0x24 bits a pixel
 };
 
 // Holds the default view and the device's three framebuffer targets.
 struct RenderDeviceTargets
 {
-    char mPad00[0x0C]; // The device, render context, and the unresolved word before the default view.
+    EAGL::Device* mpDevice;
+    EAGL::RenderContext* mpContext;
+    char mPad08[4]; // Unresolved.
     cPresentationView* mpDefaultView;
     RenderTargetBuffers mTextureTargets[3];
 };
@@ -55,6 +83,7 @@ struct cDepthOfFieldBlend
 // draws through. In progress.
 struct cDepthOfField
 {
+    cDepthOfField();
     ~cDepthOfField();
     // Take the shared client, and let go of it.
     void Initialize();
@@ -72,6 +101,32 @@ struct cDepthOfField
 
     cSharedRenderClient* mClient;
     cDepthOfFieldBlend mState;
+};
+
+// Part of the render manager that nothing reads. In progress.
+class Unk80308C74
+{
+public:
+    Unk80308C74();
+    virtual ~Unk80308C74();
+
+private:
+    struct Entry
+    {
+        COORD3 mUnk0;
+        COORD3 mUnkC;
+    };
+
+public:
+    Entry mEntries[6];
+    char mPad90[0x24]; // Never set.
+    int mUnkB4;
+    int mUnkB8;
+    int mUnkBC;
+    int mUnkC0;
+    int mUnkC4;
+    int mUnkC8;
+    int mUnkCC;
 };
 
 // Turns the effect off.
@@ -116,42 +171,101 @@ public:
     void ShowFrontendLoadingScreen();
     // Draws the loading bar this full, from 0 to 1, if this is the bar being used.
     void DrawLoadingProgress(int bar, float progress);
+    // What is drawn while depth writes are off lies flat over the picture.
+    void DisableDepthWrites();
+    void EnableDepthWrites();
+    bool GetDepthWrites();
+    // Every picture is drawn between these two. Every caller passes 3.
+    void BeginPicture(int mode);
+    void EndPicture(int mode);
+    // Keep a copy of the picture that is on the screen, draw it again, and free it.
+    void SavePicture();
+    void DrawSavedPicture();
+    void ReleaseSavedPicture();
+    // Shows a message on a black screen, over moving lines if they are asked for.
+    void ShowMessage(const unsigned short* message, int drawLines);
     // Places the loading bar on the screen, in fractions of its width and height.
     void SetLoadingBarArea(float left, float top, float width, float height);
     void Unk80316B88(int bar);
+    void Unk80316BC0(int);
     void RestoreScreenClear();
-    void Unk80313B44();
+    // Makes the texture that the shadows under the players are drawn into.
+    void CreateTextureTarget();
     void Unk80313BCC();
     void ReleaseTextureTarget();
+    // Change the picture between progressive scan and interlaced. The screen stays black until
+    // ShowScreen.
+    void SetProgressiveScan();
+    void SetInterlacedScan();
+    void ShowScreen();
     cPresentationView* GetDefaultView();
     float MeasureTextHeightFraction(const unsigned char* text) const;
     float MeasureTextWidthFraction(const unsigned char* text) const;
     // Draw on the screen, with positions as fractions of its width and height.
     void DrawLine(COORD2 from, COORD2 to, cFloatColor color);
     void DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor color);
+    // Draw text in one of the asset manager's fonts, white or tan.
+    void DrawText(const unsigned short* text, float x, float y, int white, int fontIndex);
+    void DrawText(const char* text, float x, float y, int white, int fontIndex);
+    void DrawColouredText(const char* text, float x, float y, unsigned int colour, int fontIndex);
+    void DrawTextAtPixel(int x, int y, const char* text, int white, int fontIndex);
+    // Draws a texture on its own picture, positions as fractions of the screen.
+    void DrawTexture(EAGL::TAR* texture, float x, float y, float width, float height, int whole, int clear);
+    void DrawSwingNumbersBox();
+    EAGL::ViewPort* NewViewPort();
+    void DeleteViewPort(EAGL::ViewPort* viewPort);
+    // The size of what is drawn to: the screen, or a texture while one is the target.
+    unsigned int GetTargetWidth() const { return mTargetIsTexture ? mTextureWidth : mRenderWidth; }
+    unsigned int GetTargetHeight() const { return mTargetIsTexture ? mTextureHeight : mRenderHeight; }
     int GetWideAspectMode() const { return mWideAspectMode; }
     int GetWideAspectOverride() const { return mWideAspectOverride; }
+    EAGL::RenderContext* GetRenderContext() const { return mpTargets->mpContext; }
+    RenderTargetBuffers& GetTextureTarget(int index) { return mpTargets->mTextureTargets[index]; }
     cDepthOfField& GetDepthOfField() { return mDepthOfField; }
     cRenderClientPool* GetClientPool() { return mClientPool; }
 
 private:
-    char mPad04[0x10]; // Unresolved state.
+    // Sets the size of the picture and starts showing it, in progressive scan if the player chose it
+    // and the television takes it.
+    void SetUpScreen(int width, int height, int colourDepth, int zDepth, bool waitForRefresh);
+    void RegisterRenderStates();
+    void Unk80312DA8();
+    void Unk80312DAC(int);
+    void InitShapeDraw();
+    void DrawMovingLines();
+
+    SHAPE* mSavedPictureShape; // 0x04
+    EAGL::TAR* mSavedPicture; // 0x08
+    EAGL::DrawGouraud* mShapeDraw; // 0x0C what lines and triangles are drawn with
+    int mShapeDrawReady;           // 0x10
     int mRenderWidth;
     int mRenderHeight;
-    char mPad1C[0x18]; // Unmodeled state before the device targets.
+    int mColourDepth;     // 0x1C bits a pixel
+    int mUnk20;
+    int mUnk24;
+    int mTargetIsTexture; // 0x28
+    int mTextureWidth;    // 0x2C
+    int mTextureHeight;   // 0x30
 
 public:
     int mUnk34; // 0x34 cleared when a game is loaded
 
 private:
     RenderDeviceTargets* mpTargets;
-    cRenderClientPool* mClientPool; // 0x3C
+    cRenderClientPool* mClientPool; // 0x3C what textures are drawn through
 
 public:
     cDepthOfField mDepthOfField; // 0x40
 
 private:
-    char mPad58[0x184]; // Unmodeled state between the depth of field and the loading bar.
+    EAGL::TAR* mBackBufferCopy; // 0x58 a copy of the picture so far, for effects that bend it
+    EAGL::DrawGouraud* mUnk5C;  // 0x5C made at start-up, nothing draws with it
+    int mDepthWrites; // 0x60 whether what is drawn is written to the depth buffer
+    int mUnk64;
+    char mPad68[0x98]; // 0x68 never set at start-up
+    Unk80308C74 mUnk100; // 0x100
+    EAGL::TAR* mLoadingBarTexture; // 0x1D4
+    void* mLoadingBarShapes;       // 0x1D8 the file the texture is made from
 
 public:
     int mLoadingBar; // 0x1DC the loading bar that progress is drawn for, 0 when nothing loads
@@ -161,7 +275,10 @@ private:
     float mLoadingBarTop;
     float mLoadingBarWidth;
     float mLoadingBarHeight;
-    char mPad1F0[0x14]; // Unmodeled state before the aspect controls.
+    cLoadingScreenManager mLoadingScreens; // 0x1F0
+    int mUnk1F8;
+    int mUnk1FC;
+    int mUnk200;
     int mWideAspectMode;
     int mWideAspectOverride;
 };

@@ -10,6 +10,7 @@ class cCameraTunables;
 // camera constructor identifies the cSceneObject base and its derived table at 0x80664788.
 class cCameraView : public cSceneObject {
 public:
+    cCameraView(cAnimActor* trackedActor);
     virtual ~cCameraView();
     float GetProjectionScale() const;
     cAnimActor* GetTrackedActor() const;

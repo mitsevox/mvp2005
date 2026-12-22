@@ -229,12 +229,12 @@ void cFielderGameCannon::ClientSlot13()
         stand[1] = MakeCoords(mPosition.x - 6.0f, mPosition.y, mPosition.z + 6.0f, 1.0f);
         stand[2] = MakeCoords(mPosition.x + 6.0f, mPosition.y + mHeight, mPosition.z - 6.0f, 1.0f);
         stand[3] = MakeCoords(mPosition.x - 6.0f, mPosition.y + mHeight, mPosition.z + 6.0f, 1.0f);
-        draw.AddVertex((const COORD3&)stand[0], light);
-        draw.AddVertex((const COORD3&)stand[1], light);
-        draw.AddVertex((const COORD3&)stand[2], light);
-        draw.AddVertex((const COORD3&)stand[1], light);
-        draw.AddVertex((const COORD3&)stand[2], light);
-        draw.AddVertex((const COORD3&)stand[3], light);
+        draw.AddVertex(stand[0], light);
+        draw.AddVertex(stand[1], light);
+        draw.AddVertex(stand[2], light);
+        draw.AddVertex(stand[1], light);
+        draw.AddVertex(stand[2], light);
+        draw.AddVertex(stand[3], light);
 
         COORD4 barrel[4];
         COORD3 base = Add(mPosition, MakeCoords(0.0f, mHeight, 0.0f));
@@ -242,12 +242,12 @@ void cFielderGameCannon::ClientSlot13()
         barrel[1] = MakeCoords(base.x - 6.0f, base.y, base.z + 6.0f, 1.0f);
         barrel[2] = MakeCoords(mMuzzle.x + 6.0f, mMuzzle.y, mMuzzle.z - 6.0f, 1.0f);
         barrel[3] = MakeCoords(mMuzzle.x - 6.0f, mMuzzle.y, mMuzzle.z + 6.0f, 1.0f);
-        draw.AddVertex((const COORD3&)barrel[0], dark);
-        draw.AddVertex((const COORD3&)barrel[1], dark);
-        draw.AddVertex((const COORD3&)barrel[2], dark);
-        draw.AddVertex((const COORD3&)barrel[1], dark);
-        draw.AddVertex((const COORD3&)barrel[2], dark);
-        draw.AddVertex((const COORD3&)barrel[3], dark);
+        draw.AddVertex(barrel[0], dark);
+        draw.AddVertex(barrel[1], dark);
+        draw.AddVertex(barrel[2], dark);
+        draw.AddVertex(barrel[1], dark);
+        draw.AddVertex(barrel[2], dark);
+        draw.AddVertex(barrel[3], dark);
         draw.End();
         draw.InternalFlush();
     }

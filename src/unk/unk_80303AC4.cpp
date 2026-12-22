@@ -8,6 +8,11 @@
 #include "realgraph/realfont/font.h"
 #include "unk/native_render_api.h"
 
+#include "unk/debugtext.cpp"
+#include "unk/loadingscreens.cpp"
+#include "unk/rendermanager.cpp"
+#include "unk/renderstates.cpp"
+
 // Allocates and marks the requested range before returning it to the render device.
 extern "C" void* AllocateRenderMemory(unsigned int size, const char* name)
 {
@@ -190,6 +195,13 @@ extern "C" void ReleaseSharedRenderClient()
     }
 }
 
+// Starts with the effect off.
+cDepthOfField::cDepthOfField()
+{
+    mClient = 0;
+    SetFrom(0);
+}
+
 // Releases the shared client before the slot's owner is destroyed.
 cDepthOfField::~cDepthOfField()
 {
@@ -264,27 +276,22 @@ void cActorModel::Release()
     }
 }
 
-extern "C" {
-int fn_8031228C(RenderTargetBuffers* buffer);
-void fn_803123E0(RenderTargetBuffers* buffer, EAGL::TAR* texture);
-}
-
 // Releases the resources attached to this target when its owning array is destroyed.
 RenderTargetBuffers::~RenderTargetBuffers()
 {
-    fn_8031228C(this);
+    Release();
 }
 
 // Reuses the target's capture texture for each framebuffer copy.
 void RenderTargetBuffers::CaptureFramebuffer()
 {
-    fn_803123E0(this, mpCaptureTexture);
+    CopyFramebuffer(mpCaptureTexture);
 }
 
 // Releases the first framebuffer target during graphics teardown.
 void cRenderManager::ReleaseTextureTarget()
 {
-    fn_8031228C(&mpTargets->mTextureTargets[0]);
+    mpTargets->mTextureTargets[0].Release();
 }
 
 // The default view owns the viewport used when no separate view is selected.

@@ -3,11 +3,12 @@
 #include "eagl/profiler.h"
 #include "eagl/singledraw.h"
 #include "eagl/viewport.h"
-#include "realcore/realsystem/inittmr.h"
 #include "realgraph/realfont/font.h"
 
 using namespace EAGL;
 
+// The timer's ticks since it was started. EAGL counts them unsigned, the game's header signed.
+extern "C" unsigned int TIMER_getticks();
 // The timer's ticks per second, set by TIMER_init.
 extern int lbl_806EEADC;
 
