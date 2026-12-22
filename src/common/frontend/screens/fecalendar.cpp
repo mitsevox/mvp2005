@@ -488,7 +488,7 @@ void cFECalendar::OnNavBar(int command, int pad) {
     case -2: {
         cFEScreenName name;
         name = "BACK";
-        cFEManager::Get()->GoToScreen(name, this);
+        cFEManager::Get()->GoToScreen(name.mText, this);
         break;
     }
     case -1: {

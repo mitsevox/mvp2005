@@ -1,5 +1,5 @@
-// feeditdeleteplayer.h: EDITDELETEPLAYER, one of the menu screens. The factory (0x800BCF98) builds
-// cFEEditDeletePlayer for that name.
+// feeditdeleteplayer.h: EDITDELETEPLAYE, one of the menu screens. The factory (0x800BCF98) builds
+// cFEEditDeletePlayer for that name, which is cut off in the game.
 #ifndef FEEDITDELETEPLAYER_H
 #define FEEDITDELETEPLAYER_H
 

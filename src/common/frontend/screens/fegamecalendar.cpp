@@ -34,7 +34,7 @@
 
 extern "C" {
 // Whether the organization won the World Series.
-int fn_805562B8(unsigned int team);
+int fn_805562B8(unsigned int organization);
 }
 
 // The buttons of the bar below the calendar.
