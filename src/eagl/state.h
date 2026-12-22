@@ -122,6 +122,49 @@ enum GCCompType {
     GCCT_RGBA8 = 5,
 };
 
+// EAGL's copy of GX's blend modes (0xA227).
+enum GCBlendMode {
+    GCBM_NONE = 0,
+    GCBM_BLEND = 1,
+    GCBM_LOGIC = 2,
+    GCBM_SUBTRACT = 3,
+    GCBM_MAX = 4,
+};
+
+// EAGL's copy of GX's blend factors (0xA298).
+enum GCBlendFactor {
+    GCBL_ZERO = 0,
+    GCBL_ONE = 1,
+    GCBL_SRCCLR = 2,
+    GCBL_INVSRCCLR = 3,
+    GCBL_SRCALPHA = 4,
+    GCBL_INVSRCALPHA = 5,
+    GCBL_DSTALPHA = 6,
+    GCBL_INVDSTALPHA = 7,
+    GCBL_DSTCLR = 2,
+    GCBL_INVDSTCLR = 3,
+};
+
+// EAGL's copy of GX's blend logic operations (0xA36F).
+enum GCLogicOp {
+    GCLO_CLEAR = 0,
+    GCLO_AND = 1,
+    GCLO_REVAND = 2,
+    GCLO_COPY = 3,
+    GCLO_INVAND = 4,
+    GCLO_NOOP = 5,
+    GCLO_XOR = 6,
+    GCLO_OR = 7,
+    GCLO_NOR = 8,
+    GCLO_EQUIV = 9,
+    GCLO_INV = 10,
+    GCLO_REVOR = 11,
+    GCLO_INVCOPY = 12,
+    GCLO_INVOR = 13,
+    GCLO_NAND = 14,
+    GCLO_SET = 15,
+};
+
 // Primitive identifiers in the state-property parser. Negative values describe modes GX lacks.
 enum PrimitiveType {
     PT_POINTLIST = 0xB8,
@@ -238,6 +281,8 @@ public:
     GeoPrimState();
     ~GeoPrimState();
 
+    // EAGL's allocator macro.
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* ptr, unsigned int size) {
         EAGLInternal::EAGLFree(ptr, size);
     }
@@ -262,8 +307,8 @@ public:
 namespace EAGLInternal {
 
 // What the dynamic loader calls to build and destroy the primitive states in a loaded object.
-void* RuntimeAllocGeoPrimStateConstructor(const char* name, EAGL::DynamicLoader* loader,
-                                          int& count, bool& found, const char* params);
+void* RuntimeAllocGeoPrimStateConstructor(const char* properties, EAGL::DynamicLoader* loader,
+                                          int& count, bool& isUnique, const char* name);
 void RuntimeAllocGeoPrimStateDestructor(void* object, int);
 
 } // namespace EAGLInternal

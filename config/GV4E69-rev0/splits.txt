@@ -824,6 +824,9 @@ eagl/state.cpp:
 
 eagl/tar.cpp:
 	.text       start:0x803DBFF4 end:0x803DDCD4
+	.ctordtor   start:0x805A2CE8 end:0x805A2CEC align:4
+	.rodata     start:0x8060C418 end:0x8060C6E0
+	.data       start:0x8062BB70 end:0x8062BC04
 
 eagl/tevstage.cpp:
 	.text       start:0x803DDCD4 end:0x803DE414
@@ -908,6 +911,7 @@ eagl/symbolinit.cpp:
 
 eagl/gcbuffer.cpp:
 	.text       start:0x803EAFE4 end:0x803EB000
+	.rodata     start:0x8060DB98 end:0x8060DBB0
 
 eagl/SkinGenerateMatrices.cpp:
 	.text       start:0x803EB000 end:0x803EB2AC
