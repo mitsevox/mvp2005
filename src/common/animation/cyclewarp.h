@@ -1,5 +1,4 @@
-// cCycleTimeWarp takes its name from its retail tuning record. In progress: the playback
-// adjustment is declared for the warp interface.
+// cCycleTimeWarp takes its name from its retail tuning record.
 #ifndef CYCLEWARP_H
 #define CYCLEWARP_H
 
@@ -18,7 +17,7 @@ public:
     virtual unsigned int GetTypeId() { return 0x395EE741; }
     virtual cTunables* Create();
 
-    virtual void AdjustTime(cWarpPlayback* playback, cWarpPlaybackState* state,
+    virtual void AdjustTime(cWarpPlayback* playback, cChoice* choice,
                             cChooseContext* context);
 
 private:

@@ -20,8 +20,8 @@ public:
     void SetDirection(COORD3 direction);
     cPlayerAction* GetNextAction();
     float GetUnk38Fraction();
-    void MeasureFromStart(cPlayer* player, unsigned int animation, unsigned int event, float* time,
-                          COORD3* position, COORD3* angles, int option);
+    int MeasureFromStart(cPlayer* player, unsigned int animation, unsigned int event, float* time,
+                         COORD3* position, COORD3* angles, int option);
     int MeasureFromPlayer(cPlayer* player, unsigned int animation, unsigned int event, float* time,
                           COORD3* position, float* heading, int option);
     void FillPoints(cChooseTarget* target, int count, int* selection, COORD3* points);
@@ -66,6 +66,8 @@ public:
     void PassUnk34(int value);
     void PassUnk38(int value);
     void PassUnk40(int value);
+    void PassFlag12(int value);
+    void PassFlag13(int value);
     void PassUseUnk7C(int value);
     void PassUnk7C(float value);
     void SetUnk34(int value) { mUnk34 = value; }
@@ -129,6 +131,8 @@ public:
     int GetMovementSetup();
     int ClearAlternateMovement();
     int ClearAlternateMovementForSelection();
+    float LimitSpeed(cPlayer* player, float speed, cChooseTarget* target);
+    unsigned int GetAnimationForMode(int mode, unsigned int kind);
 
     cMovementRequest* mGoal; // 0x48: the goal that asked for the movement
     int mUnk4C;          // 0x4C: movement selection result
@@ -145,7 +149,7 @@ public:
     float mUnk84;        // 0x84: movement measure used in request comparison
     float mUnk88;        // 0x88: initially 0
     char mPad8C[0xC];   // 0x8C: remaining movement state
-    int mUnk98;          // 0x98: initially 0
+    cPlayer* mUnk98;     // 0x98: the player a fielder moves with, 0 at first
     char mPad9C[0xBC];  // 0x9C: remaining movement state
     float mUnk158;       // 0x158: initially 0
     float mUnk15C;       // 0x15C: initially 0
@@ -164,13 +168,23 @@ public:
     unsigned int mUnkFlag11 : 1;
     unsigned int mUseUnk74 : 1;
     unsigned int mUseUnk80 : 1;
-    unsigned int mUnkFlags15 : 3;
+    unsigned int mUnkFlags15 : 2;
+    unsigned int mUnkFlag17 : 1;
     unsigned int mUseUnk7C : 1;
     unsigned int mFlag13 : 1;
     unsigned int mFlag12 : 1;
     unsigned int : 12;
 
 private:
+    COORD3 GetStartTangent(cPlayer* player, cChooseTarget* target, float speed);
+    COORD3 GetEndTangent(cPlayer* player, cChooseTarget* target, float speed);
+    COORD3 MakeTangent(float heading, float speed, float distance);
+    void SetStartTime(cPlayer* player);
+    int GetGait(cPlayer* player, float speed);
+    float GetHeadingToDestination(cPlayer* player, cChooseTarget* target);
+    float GetFinalHeading(cPlayer* player, cChooseTarget* target, float heading);
+    float GetHeadingAfterStep(COORD3 from, COORD3 to, float heading, float step);
+    float GetTurnForCurvature(float curvature);
     int SelectMovementForPlayer(cPlayer* player);
     int EvaluateMode64(cPlayer* player);
     int SelectMovementForCurrentAnimation(cPlayer* player);
@@ -184,6 +198,8 @@ private:
 inline void cMovementRequest::PassUnk34(int value) { mMovement->mUnk34 = value; }
 inline void cMovementRequest::PassUnk38(int value) { mMovement->mUnk38 = value; }
 inline void cMovementRequest::PassUnk40(int value) { mMovement->mUnk40 = value; }
+inline void cMovementRequest::PassFlag12(int value) { mMovement->mFlag12 = value; }
+inline void cMovementRequest::PassFlag13(int value) { mMovement->mFlag13 = value; }
 inline void cMovementRequest::PassUseUnk7C(int value) { mMovement->mUseUnk7C = value; }
 inline void cMovementRequest::PassUnk7C(float value) { mMovement->mUnk7C = value; }
 
@@ -347,6 +363,9 @@ public:
     int GetUnk4C() const { return mUnk4C; }
 
 private:
+    int FitStep(cPlayer* player);
+    void Finish();
+
     int mUnk48;            // 0x48: 1, 2 or 3, supplied by the batter's AI; cleared at reset
     int mUnk4C;            // 0x4C: cleared at reset
     int mUnk50;            // 0x50: cleared at reset
