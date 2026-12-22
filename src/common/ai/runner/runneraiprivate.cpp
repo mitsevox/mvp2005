@@ -762,22 +762,22 @@ cPlayerAction* CreateRunnerCommandAction(cTPScene* scene, cPlayer* runner, cRunn
 
 // What the runners' codes are called, for EA's debug output. Nothing in the game reads the names.
 // The ball reads (eBallRead):
-const char* gBallReadNames[] = {
+static const char* sBallReadNames[] = {
     "UNCLASSIFIED", "OBVIOUSHR", "TWOOUT",     "OBVIOUSFOUL", "FORCETAGUP",
     "OBVIOUSMISS",  "MISS",      "NEARMISS",   "NOSOLUTION",  "CAUGHT",
 };
 // The plays ahead of a runner (ePlayAhead):
-const char* gPlayAheadNames[] = {
+static const char* sPlayAheadNames[] = {
     "UNCLASSIFIED",   "HELD_CLOSE",    "PLAY_BASE",    "CLOSE_PLAY",   "THROW_2_PITCHER",
     "TIME_REMAINING", "TO_INFIELDER",  "NEAR_FIELDER", "THROW_2_BASE", "TIME_2_BASE",
 };
 // The phases of a play (eRunPhase):
-const char* gRunPhaseNames[] = {
+static const char* sRunPhaseNames[] = {
     "NONE",       "STARTPLAY",  "PREPITCH", "PICKOFF",  "WINDUP",
     "PITCHINAIR", "BALLINPLAY", "FOULBALL", "ENDPITCH", "ENDPLAY",
 };
 // What a runner is told to do (eRunAssignment):
-const char* gRunAssignmentNames[] = {
+static const char* sRunAssignmentNames[] = {
     "NONE",
     "USERSTOP",
     "LEADOFFSTATIONARY",
@@ -1976,7 +1976,7 @@ bool cRunnerAIPrivate::StartRequestedAdvance(cPlayer* runner, cRunnerCommand* co
     return false;
 }
 
-// Computes the runner's per-play value on its first request and returns whether it was set.
+// Whether there is a play ahead of the runner, looking for one if none was noted yet.
 bool cRunnerAIPrivate::IsPlayAhead(cPlayer* runner) {
     if (!runner)
         return false;
@@ -1985,17 +1985,17 @@ bool cRunnerAIPrivate::IsPlayAhead(cPlayer* runner) {
     return GetPlayAhead(runner) != PLAYAHEAD_UNCLASSIFIED;
 }
 
-// Returns the saved code for this runner, or 0 when none has been assigned.
+// The play ahead noted for the runner.
 inline int cRunnerAIPrivate::GetPlayAhead(cPlayer* runner) {
     return mPlayAhead[runner->mSlot - 9];
 }
 
-// Records a code for this runner during the play.
+// Notes the play ahead of the runner.
 void cRunnerAIPrivate::SetPlayAhead(cPlayer* runner, int value) {
     mPlayAhead[runner->mSlot - 9] = value;
 }
 
-// Clears these per-runner values at the start of play.
+// Forgets the plays ahead of all the runners.
 void cRunnerAIPrivate::ClearPlayAhead() {
     for (int i = 0; i < 4; i++)
         mPlayAhead[i] = PLAYAHEAD_UNCLASSIFIED;
@@ -4711,7 +4711,7 @@ void cSteals::RecordBreak(cPlayer* runner) {
 }
 
 // Why a runner was given a base (eRunReason), for EA's debug output like the other name lists.
-const char* gRunReasonNames[] = {
+static const char* sRunReasonNames[] = {
     "NONE",    "FORCE",         "USER",        "USERSTOP", "TIMEBASED",
     "FLYBALL", "BATTERFLYBALL", "2OUTFLYBALL", "TAGUP",
 };

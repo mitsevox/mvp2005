@@ -52,8 +52,8 @@ enum eBallRead {
     BALLREAD_OBVIOUSFOUL = 3,  // foul: back to the base
     BALLREAD_FORCETAGUP = 4,   // back to the base, found while reading the flight
     BALLREAD_OBVIOUSMISS = 5,  // no one will catch it
-    BALLREAD_MISS = 6,         // it will likely fall
-    BALLREAD_NEARMISS = 7,     // it will likely be caught
+    BALLREAD_MISS = 6,         // a fielder comes up short
+    BALLREAD_NEARMISS = 7,     // a fielder comes up only just short
     BALLREAD_NOSOLUTION = 8,   // just hit, and the fielders have not settled who goes after it
     BALLREAD_CAUGHT = 9        // it will be caught
 };
