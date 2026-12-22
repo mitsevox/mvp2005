@@ -60,6 +60,9 @@ public:
     // The screen with this name; 0 when the layout has none.
     cFEScreen* FindScreen(const char* name);
     cFEScreen* GetScreen(const char* name);
+    // The screens, in the order they were added.
+    int GetNumScreens() const { return mNumScreens; }
+    cFEScreen* GetScreenAt(int index) const { return mScreens[index]; }
     // Runs each screen's own update.
     void Update();
     // The screens come up, and go away.

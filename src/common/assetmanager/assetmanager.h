@@ -1155,11 +1155,4 @@ inline void ClearUnk8061EA00List()
         lbl_8061EA00[i] = 0;
 }
 
-// Puts the grain over the picture.
-inline void cFilmGrain::Start()
-{
-    mIsOn = 1;
-    mTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("noiz"));
-}
-
 #endif

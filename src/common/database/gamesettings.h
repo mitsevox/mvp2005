@@ -81,6 +81,17 @@ struct cVolumeSettings {
     unsigned char mVolumes[5];
 };
 
+// How hard the game is. The names are those of the four tuning profiles.
+enum eDifficulty { DIFFICULTY_ROOKIE, DIFFICULTY_PRO, DIFFICULTY_ALLSTAR, DIFFICULTY_MVP };
+
+// How much of the fielding the user does. The names are those of the debug menu.
+enum eFieldingMode {
+    FIELDING_MODE_MVP,
+    FIELDING_MODE_MANUAL,
+    FIELDING_MODE_ASSISTED,
+    FIELDING_MODE_AUTOMATIC
+};
+
 // When a designated hitter bats for the pitcher: in the home games of a league, in all or in none.
 enum { DH_AMERICAN_LEAGUE, DH_NATIONAL_LEAGUE, DH_ALWAYS, DH_NEVER, NUM_DH_RULES };
 
@@ -144,9 +155,9 @@ public:
     int mUnk000;                    // 0x000
     cVolumeSettings mVolumes;       // 0x004
     unsigned short mSongs;          // 0x00A the songs the menus may play, a bit for each
-    int mMode;                      // 0x00C mode compared by the live-play AI
+    int mMode;                      // 0x00C how the user fields, an eFieldingMode
     int mUnk10;                     // 0x010 at 0 a pickoff leaves the runner no delay
-    int mDifficulty[2];             // 0x014 difficulty by side
+    int mDifficulty[2];             // 0x014 difficulty by side, an eDifficulty
     int mInningLimit;               // 0x01C number of scheduled innings
     int mInjuries;                  // 0x020 players can be hurt when it is 1, or 2 (then see
                                     //       cGameConditions::mLevel)

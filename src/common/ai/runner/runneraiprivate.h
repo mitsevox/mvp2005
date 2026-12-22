@@ -73,9 +73,6 @@ enum ePlayAhead {
     PLAYAHEAD_TIME_2_BASE = 9
 };
 
-// The following base, capped at home (3).
-int NextBase(int base);
-
 bool IsBaseMove(int move);
 
 // A whole number from 0 to range - 1 from the scene's generator.

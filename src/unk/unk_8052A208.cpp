@@ -1642,10 +1642,6 @@ void PlayerNameTable::LoadFromText(const char* path)
     ReleaseResourceArchiveBuffer(text, 6);
 }
 
-extern "C" {
-int fn_800E6058(int injury);
-}
-
 // Transfers the slot state and the email it accompanies.
 void DatabaseEmailSlot::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
@@ -2158,7 +2154,7 @@ static void WriteTextLowerM(unsigned short* text, const int* value)
 static void WriteInjury(unsigned short* text, const int* value)
 {
     if (*value <= 0x31)
-        USTR_strcpy(text, lbl_8061977C->GetText(fn_800E6058(*value)));
+        USTR_strcpy(text, lbl_8061977C->GetText(GetInjuryTextId(*value)));
 }
 
 // Writes the text for one of eight codes.
@@ -8332,7 +8328,7 @@ void cPlayerDemands::Ask(unsigned int team, unsigned int player, float* salary, 
     unsigned int organization = manager->GetOrganization(team);
     int tier;
     if (organization)
-        tier = manager->ReadLookupIntByKey(TEAM_PAYROLLTIER, manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
+        tier = manager->ReadLookupIntByKey(TEAM_PAYROLL_TIER, manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
     else
         tier = 4 - stars;
     mLowestRole = GetWantedRole(player, stars, age, tier).mRole;
@@ -9366,7 +9362,7 @@ void cTeamRanking::StoreTiers(int isStrength) const
     int size = count / kNumTiers;
     for (int i = 0; i < count; ++i) {
         int tier = i / size;
-        manager->WriteLookupIntByKey(isStrength ? TEAM_STRENGTHTIER : TEAM_PAYROLLTIER, mTeams[i], tier);
+        manager->WriteLookupIntByKey(isStrength ? TEAM_STRENGTH_TIER : TEAM_PAYROLL_TIER, mTeams[i], tier);
     }
 }
 
@@ -9669,7 +9665,7 @@ float cTradeTeam::GetAverageValue(int position, unsigned int count) const
     float average = 0.0f;
     float values[25];
     cPickListBase<float> best(values, 25);
-    int tier = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLLTIER, mTeam);
+    int tier = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, mTeam);
     unsigned int players = mPlayerCount;
     for (i = 0; i < players; ++i) {
         float value = GetPlayerValue(i, tier);

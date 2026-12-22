@@ -11,6 +11,7 @@
 #include "common/frontend/fescreenanim.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/festamps.h"
+#include "common/frontend/feutil.h"
 #include "common/frontend/ondemandmanager.h"
 #include "common/frontend/screens/fecontrollerselect.h"
 #include "common/frontend/screens/fesmartoptions.h"
@@ -18,8 +19,6 @@
 
 // Starts a season for the manager mode with a game of two clubs.
 void SetUpGame(unsigned int home, unsigned int away, int homeController, int awayController);
-// Puts some of the options where they belong for the difficulty of the game.
-extern "C" void fn_800E63A4(cGameSettings* settings);
 // Two values of the weather of a park.
 extern "C" int fn_8014013C(int park);
 extern "C" int fn_8014014C(int park);
@@ -185,7 +184,7 @@ void cFETeamSelect::OnConfirm()
     else if (mHomePanels.GetController() == 5 || mHomePanels.GetController() == -1)
         settings->SetDifficulty(TEAM_HOME, settings->GetDifficulty(TEAM_AWAY));
     if (cFESettings::Get()->IsPlayNow() == 1 && !AreOptionsKept())
-        fn_800E63A4(settings);
+        SetDifficultyOptions(settings);
     if (cFESettings::Get()->IsPlayNow() == 1)
         game->OnStartOfGame();
 }

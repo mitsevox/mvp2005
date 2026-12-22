@@ -3,6 +3,7 @@
 #ifndef FETWOTEAMSCREEN_H
 #define FETWOTEAMSCREEN_H
 
+#include "common/frontend/fepanelscreen.h"
 #include "common/frontend/screens/fepanelstack.h"
 
 // The user of each side goes through the panels of that side. A user without an opponent does the

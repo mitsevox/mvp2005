@@ -7,9 +7,6 @@
 #include "common/frontend/feutil.h"
 #include "common/frontend/screens/febackimage.h"
 
-// Starts the season with the choices made in the menus.
-extern "C" void fn_800E49DC();
-
 // The rows from top to bottom.
 static eFEOption sNewOwnerOptions[] = {
     OPTION_USER_PROFILE, OPTION_4D, OPTION_4E, OPTION_50, OPTION_4F, OPTION_51, OPTION_DIFFICULTY,
@@ -56,7 +53,7 @@ void cFENewOwnerOptions::Start() {
 
 // The season starts when the menu is gone.
 void cFENewOwnerOptions::OnExited() {
-    fn_800E49DC();
+    StartNewSeason();
 }
 
 // The player can have the clubs and players of the disc back.
@@ -70,7 +67,7 @@ void cFENewOwnerOptions::DoWork() {
 // Lets the box close.
 void cFENewOwnerOptions::OnWaitOver(cFEMenuScreen* screen) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    popup->Unk2A8(0);
+    popup->SetCloseSound(0);
     popup->EndWait();
 }
 
