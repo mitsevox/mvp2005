@@ -1185,6 +1185,10 @@ public:
     cMoveGoal* StartMove() { Start(10); return (cMoveGoal*)mPayload; }
     cActionGoal12* StartGoal12() { Start(12); return (cActionGoal12*)mPayload; }
     cActionGoal11* StartGoal11() { Start(11); return (cActionGoal11*)mPayload; }
+    void StartAnimation(unsigned int animation) {
+        Start(11);
+        ((cActionGoal11*)mPayload)->SetActionKey(animation);
+    }
     cActionGoal13* StartPlayerMove() { Start(13); return (cActionGoal13*)mPayload; }
     cUserPickupBallGoal* StartPickup() { Start(14); return (cUserPickupBallGoal*)mPayload; }
     cActionGoal16* StartGoal16() { Start(16); return (cActionGoal16*)mPayload; }

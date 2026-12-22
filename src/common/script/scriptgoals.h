@@ -4,6 +4,8 @@
 #include "common/script/scriptcommand.h"
 #include "realcore/realmath.h"
 
+class cPlayer;
+
 // Sets the animation style and movement rules for a scripted idle.
 class cScriptIdleGoal : public cScriptCommand {
 public:
@@ -68,6 +70,9 @@ public:
 
 private:
     enum { TYPE_ID = 0x710FFB15 };
+
+    void StartRun(cPlayer* player);
+
     bool mRunToDugout;             // +0x04: use the dugout as the destination
     COORD3 mDestination;           // +0x08: authored destination
     bool mBaseDestination;         // +0x14: use a base as the destination

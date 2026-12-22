@@ -4,6 +4,10 @@
 #include "common/script/scriptpresentation.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
+#include "common/animation/chooser.h"
+
+// How many variants each script comes in.
+extern const int lbl_805C9758[SCRIPT_COUNT];
 
 // Skips script selection for the four scene modes that bypass this path.
 bool cScriptManager::AllowsScriptMode(int mode)
@@ -115,18 +119,45 @@ void ScriptSelectionCandidateList::Add(int id, int selector, const ScriptDispatc
     }
 }
 
-// Queues the script with the request's additional option.
-void cScriptManager::QueueWithOption(int id, void* context, const ScriptDispatchRequest& request)
+// Adds a script to the list in one of its variants, picked by their weights when it has them.
+void cScriptManager::StartQueuedScript(ScriptId id, cScriptRequestList* list, int unk8, int reason,
+                                       int team, ScriptDispatchArguments arguments)
 {
-    ScriptDispatchArguments args = request.mArguments;
-    StartQueuedScript(id, context, 0, request.mOption, 0, &args);
+    int count = lbl_805C9758[id];
+    int variant = -1;
+    if (mVariantWeights[id]) {
+        if (count <= 0)
+            return;
+        float pick = mScene->RandomFloat(1.0f, "/mvp2004/source/common/script/scriptmanager.cpp", 309);
+        float total = 0.0f;
+        for (int i = 0; i < count - 1; ++i) {
+            if (total < pick) {
+                if (mVariantWeights[id]->mWeights[i] + total > pick)
+                    variant = i;
+                total += mVariantWeights[id]->mWeights[i];
+            }
+        }
+    } else {
+        variant = mScene->mRandom->Random(count, "/mvp2004/source/common/script/scriptmanager.cpp", 333);
+    }
+    if (variant == -1)
+        variant = count - 1;
+    variant = CLAMP(variant, 0, count - 1);
+    list->AddById(id, variant + 1, unk8, reason, team, arguments, 0);
+}
+
+// Queues the script with the request's additional option.
+void cScriptManager::QueueWithOption(ScriptId id, cScriptRequestList* list,
+                                     const ScriptDispatchRequest& request)
+{
+    StartQueuedScript(id, list, 0, request.mOption, 0, request.mArguments);
 }
 
 // Queues the same script settings without the additional option.
-void cScriptManager::QueueWithoutOption(int id, void* context, const ScriptDispatchRequest& request)
+void cScriptManager::QueueWithoutOption(ScriptId id, cScriptRequestList* list,
+                                        const ScriptDispatchRequest& request)
 {
-    ScriptDispatchArguments args = request.mArguments;
-    StartQueuedScript(id, context, 0, 0, 0, &args);
+    StartQueuedScript(id, list, 0, 0, 0, request.mArguments);
 }
 
 // Collects the scripts for the current scene before its event processing.
