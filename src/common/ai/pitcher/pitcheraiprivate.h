@@ -86,14 +86,14 @@ inline float GetHittableMinY(cBatterAI* batter)
 {
     if (gLockHittableRegionsToStrikeZone)
         return -1.0f;
-    return batter->Unk801CDA6C();
+    return batter->GetBatterMinY();
 }
 
 inline float GetHittableMaxY(cBatterAI* batter)
 {
     if (gLockHittableRegionsToStrikeZone)
         return 1.0f;
-    return batter->Unk801CDA78();
+    return batter->GetBatterMaxY();
 }
 
 #endif

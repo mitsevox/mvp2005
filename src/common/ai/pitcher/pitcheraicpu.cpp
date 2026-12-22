@@ -319,9 +319,9 @@ void cPitcherAIUnkList::RebuildZoneLists()
     mHotCount = 0;
     mWarmCount = 0;
     mColdCount = 0;
-    cBatterAIUnk8& preferences = mScene->mUnk700->mUnk3A4->mUnk8;
+    cHotColdZones& preferences = mScene->mUnk700->mUnk3A4->mZones;
     for (int cell = 2; cell <= 10; ++cell) {
-        int tier = preferences.Unk801D7A3C(cell);
+        int tier = preferences.GetRating(cell);
         int zone = preferences.mUnk24[cell - 2];
         mEntries[GetEntryIndex(cell)].mPreferenceTier = tier;
         if (tier == -1)
