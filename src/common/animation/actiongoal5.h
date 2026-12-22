@@ -22,6 +22,8 @@ public:
     float GetSelectionTime();
 
 private:
+    int UpdateAnimationC331A6BF(cPlayer* player);
+    unsigned int GetEventKey(int event);
     int GetSelectionForPlayer(cPlayer* player);
     void ReadSelection(float* time, int* selection);
 

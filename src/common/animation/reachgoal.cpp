@@ -10,20 +10,37 @@ extern "C" unsigned int lbl_806242B4;
 
 // Evaluates the holder-dependent reach option once for this goal.
 void cMoveGoal::RollReach(cPlayer*, cTPScene* scene) {
-    if ((mFlags & 0x00010000) == 0) {
+    if (!mFlag16) {
         cChooseContext* holder = scene->mBall->mAttachedPlayer;
         if (holder) {
             float threshold = 0.8f + holder->GetPlayer()->mFielding * 0.18f;
-            cRandomGenerator* random = GetMovementRequestScene(this)->mRandom;
-            float range = 1.0f;
 #line 1361 "C:/mvp2004/source/common/animation/goals/reachgoal.cpp"
-            unsigned int draw = random->Random(1000000, __FILE__, __LINE__);
-            if ((float)draw * range * 0.000001f > threshold) {
-                mFlags |= 0x00020000;
-            }
+            if (GetMovementRequestScene(this)->RandomFloat(1.0f, __FILE__, __LINE__) > threshold)
+                mFlag17 = 1;
         }
-        mFlags |= 0x00010000;
+        mFlag16 = 1;
     }
+}
+
+// Prepares the reach mode and repeats selection if the resulting mode changed.
+void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
+    if (mFlag15)
+        mMode = ChooseReachModeFromFieldPosition(player);
+
+    int mode = mMode;
+    if ((unsigned int)mode <= 1) {
+        if (mMovement->mUnk0C > 1 && mMovement->mUnk4C == 8)
+            mode = 20;
+        if (mFlag20)
+            mode = 20;
+    }
+
+    mSelectedMode = mode;
+    PrepareMovementSelection(player, target);
+    mSelectedMode = AdjustReachMode(mode, player, target);
+    if (mSelectedMode != mode)
+        PrepareMovementSelection(player, target);
+    player->SetMoveId(mSelectedMode);
 }
 
 // Chooses the animation event type for the reach mode. Other modes leave it unspecified.
@@ -45,27 +62,6 @@ unsigned int cMoveGoal::GetEventType(int mode) {
         break;
     }
     return type;
-}
-
-// Prepares the reach mode and repeats selection if the resulting mode changed.
-void cMoveGoal::ApplyReachMode(cPlayer* player, cChooseTarget* target) {
-    if (mFlags & 0x8000)
-        mMode = ChooseReachModeFromFieldPosition(player);
-
-    int mode = mMode;
-    if ((unsigned int)mode <= 1) {
-        if (mMovement->mUnk0C > 1 && mMovement->mUnk4C == 8)
-            mode = 20;
-        if (mFlags & 0x100000)
-            mode = 20;
-    }
-
-    mSelectedMode = mode;
-    PrepareMovementSelection(player, target);
-    mSelectedMode = AdjustReachMode(mode, player, target);
-    if (mSelectedMode != mode)
-        PrepareMovementSelection(player, target);
-    player->SetMoveId(mSelectedMode);
 }
 
 // Checks whether the player's current animation needs the reach movement path.
@@ -94,4 +90,3 @@ int cMoveGoal::UpdateReachMovement(cPlayer* player, int preserveSelection) {
     }
     return status;
 }
-

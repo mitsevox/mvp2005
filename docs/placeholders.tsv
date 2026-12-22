@@ -183,6 +183,7 @@ declared	cFielderCommand::GetUnk58	src/common/ai/fielder/fielderaiprivate.h
 declared	cFielderCommand::GetUnk88	src/common/ai/fielder/fielderaiprivate.h
 declared	cFlagRender::ClientSlot5	src/unk/scenerender.h
 declared	cGoalMovement::GetUnk74	src/common/animation/movementgoal.h
+declared	cGoalMovement::SetUnk78	src/common/animation/movementgoal.h
 declared	cHeapRegistryTable::Slot2	src/gamelib/corelib/heapregistry.h
 declared	cHotColdZones::SetUnk24	src/common/ai/batter/batterai.h
 declared	cMovementRequest::GetUnk38	src/common/animation/movementgoal.h
