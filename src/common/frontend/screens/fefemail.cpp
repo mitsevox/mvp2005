@@ -2,6 +2,24 @@
 
 #include "common/frontend/fegridgroup.h"
 
+int CountEmails(int folder);
+
+// The titles are lit only while the screen has the controller, and so are the messages when there
+// are any.
+void cFEFEmail::SetEnabled(bool enabled) {
+    cFEMenuScreen::SetEnabled(enabled);
+    if (enabled) {
+        if (CountEmails(mFolder) > 0)
+            mCell->SetHighlighted(true);
+        else
+            mCell->SetHighlighted(false);
+        mTitles->SetHighlighted(true);
+    } else {
+        mCell->SetHighlighted(false);
+        mTitles->SetHighlighted(false);
+    }
+}
+
 // Moves up in the list of messages.
 bool cFEFEmail::OnUp(int pad) {
     mCell->OnUp();

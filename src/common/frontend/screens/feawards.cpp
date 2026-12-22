@@ -1,6 +1,9 @@
 #include "common/frontend/screens/feawards.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fepictureloader.h"
+#include "common/frontend/feshape.h"
+#include "common/frontend/fespingroup.h"
 
 // Lists every award once; no winner is known yet.
 cFEAwards::cFEAwards(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -32,6 +35,22 @@ cFEAwards::cFEAwards(const char* name, bool visible, bool enabled, int x, int y,
     }
     for (int row = 0; row < AWARD_ROW_COUNT; row++)
         mWinners[row] = 0;
+}
+
+// Stops loading pictures.
+void cFEAwards::OnExit() {
+    cFEMenuScreen::OnExit();
+    cFEPictureLoader::Get()->CancelLoads();
+}
+
+// Another award or another kind of award was chosen: shows its winners.
+void cFEAwards::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mAwardSpin) {
+        UpdateAwards();
+        ShowWinner();
+    } else if (spin == mCategorySpin) {
+        ShowWinner();
+    }
 }
 
 // Moves left in the menu.
@@ -80,4 +99,17 @@ bool cFEAwards::OnDown(int pad) {
 bool cFEAwards::OnDownReleased(int pad) {
     mMenu->OnDownReleased();
     return true;
+}
+
+// Looks up who won an award, unless that was done before.
+void cFEAwards::FindWinnerOnce(int award, int unused) {
+    if (!mWinners[award])
+        mWinners[award] = FindWinner(award);
+}
+
+// Gives the logos and the bar of the screen the team of the winner.
+void cFEAwards::SetTeam(int team) {
+    mTeamLogo->SelectTeam(team, false);
+    mBigTeamLogo->SelectTeam(team, false);
+    mTeamBar->SelectTeam(team, false);
 }

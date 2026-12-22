@@ -1,6 +1,10 @@
 #include "common/frontend/screens/fefinances.h"
 
+#include "common/database/gamesettings.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
 
 // Starts with nothing looked up or chosen.
 cFEFinances::cFEFinances(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -11,6 +15,22 @@ cFEFinances::cFEFinances(const char* name, bool visible, bool enabled, int x, in
 
 // Has nothing of its own to give back.
 cFEFinances::~cFEFinances() {}
+
+// The navigation bar offers the back button and the accept button. Only the first entry of the menu
+// is open during spring training.
+void cFEFinances::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack(0);
+    navBar->AddAccept(1);
+    mCell = Get("CELL", true)->AsGridGroup();
+    if (cFESettings::Get()->IsFranchise() && cSeason::Get()->IsSpringTraining()) {
+        mCell->Unk328(1, false);
+        mCell->Unk328(2, false);
+        mCell->Unk328(3, false);
+    }
+}
 
 // Has nothing of its own to do each frame.
 void cFEFinances::Update() {

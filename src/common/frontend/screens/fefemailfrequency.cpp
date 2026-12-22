@@ -1,6 +1,8 @@
 #include "common/frontend/screens/fefemailfrequency.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 
 // Starts with nothing looked up or chosen.
 cFEFEmailFrequency::cFEFEmailFrequency(const char* name, bool visible, bool enabled, int x, int y,
@@ -14,6 +16,16 @@ cFEFEmailFrequency::cFEFEmailFrequency(const char* name, bool visible, bool enab
 void cFEFEmailFrequency::Init() {
     cFEMenuScreen::Init();
     mCell = Get("CELL", true)->AsGridGroup();
+}
+
+// Offers the way back and the button that changes how often a message is sent, and fills the list.
+void cFEFEmailFrequency::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->GetScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack(0);
+    navBar->Add(0, 6666, 2);
+    UpdateList();
 }
 
 // Remembers that something was changed.

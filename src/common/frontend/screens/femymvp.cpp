@@ -1,6 +1,8 @@
 #include "common/frontend/screens/femymvp.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 
 // Starts with nothing looked up or chosen.
 cFEMyMvp::cFEMyMvp(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -31,4 +33,9 @@ bool cFEMyMvp::OnDown(int pad) {
 bool cFEMyMvp::OnDownReleased(int pad) {
     mMenu->OnDownReleased();
     return true;
+}
+
+// Offers the user profile on the navigation bar.
+void cFEMyMvp::Unk290() {
+    AddProfileButton((cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR"), 0);
 }

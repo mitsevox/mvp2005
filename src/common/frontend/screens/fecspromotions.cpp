@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fecspromotions.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fespingroup.h"
 
 // Starts with nothing looked up or chosen.
@@ -15,6 +16,17 @@ cFECsPromotions::cFECsPromotions(const char* name, bool visible, bool enabled, i
     mGrid = 0;
     mPicture = 0;
     mTitle = 0;
+}
+
+// Stops loading pictures.
+void cFECsPromotions::OnExit() {
+    cFEMenuScreen::OnExit();
+    cFEPictureLoader::Get()->CancelLoads();
+}
+
+// Another promotion was selected: shows it.
+void cFECsPromotions::Unk228(int value) {
+    ShowSelectedPromotion();
 }
 
 // Up was let go: the list of promotions stops scrolling.

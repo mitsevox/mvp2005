@@ -1,16 +1,19 @@
 #include "common/frontend/screens/feuserprofedit.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 
+extern "C" void fn_800E29CC(int profile);
+
 // Starts with nothing looked up or chosen.
 cFEUserProfEdit::cFEUserProfEdit(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mUnk134 = -1;
+    mProfile = -1;
     mCell = 0;
     mConsoleName = 0;
     mTeamSpin = 0;
@@ -27,6 +30,21 @@ cFEUserProfEdit::cFEUserProfEdit(const char* name, bool visible, bool enabled, i
 
 // Nothing to do.
 void cFEUserProfEdit::Unk240() {}
+
+// Does nothing.
+void cFEUserProfEdit::Unk804E8B40() {}
+
+// The popup was closed: gives the controller back to the screen.
+void cFEUserProfEdit::OnPopupClosed(int choice, int popup) {
+    cFEScreen* screen = cFEManager::Get()->FindScreen("USERPROFEDIT");
+    screen->SetEnabled(true);
+    screen->SetVisible(true);
+}
+
+// Asks the memory card to save the profile.
+void cFEUserProfEdit::SaveProfile() {
+    fn_800E29CC(mProfile);
+}
 
 // The selection in the list of entries is lit only while the screen has the controller.
 void cFEUserProfEdit::SetEnabled(bool enabled) {

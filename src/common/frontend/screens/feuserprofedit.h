@@ -34,8 +34,12 @@ public:
     virtual void Unk240();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    void Unk804E8B40();
+    static void OnPopupClosed(int choice, int popup);
+    void SaveProfile();
+
 private:
-    int mUnk134;
+    int mProfile;
     cFEGridGroup* mCell;
     cFETextButton* mConsoleName;
     cFESpinGroup* mTeamSpin;

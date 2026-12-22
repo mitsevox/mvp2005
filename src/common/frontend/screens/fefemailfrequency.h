@@ -28,6 +28,9 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
 
+    // Fills the list with how often each kind of message is sent.
+    void UpdateList();
+
 private:
     cFEGridGroup* mCell;
     int mUnk138;

@@ -1,6 +1,7 @@
 #include "common/frontend/screens/feftodaysgame.h"
 
 #include "common/frontend/femanager.h"
+#include "common/frontend/fepictureloader.h"
 #include "common/frontend/feshape.h"
 
 // Starts with nothing looked up or chosen.
@@ -34,6 +35,12 @@ void cFEFTodaysGame::Init() {
     cFEMenuScreen::Init();
 }
 
+// Stops loading pictures.
+void cFEFTodaysGame::OnExit() {
+    cFEMenuScreen::OnExit();
+    cFEPictureLoader::Get()->CancelLoads();
+}
+
 // Hides the picture of a player that does not belong to what the screen shows now.
 void cFEFTodaysGame::Update() {
     cFEMenuScreen::Update();
@@ -48,3 +55,6 @@ bool cFEFTodaysGame::OnBack(int pad) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
 }
+
+// Does nothing: there is nothing to do after the popup.
+void cFEFTodaysGame::Unk804A7284(int choice, int screen) {}

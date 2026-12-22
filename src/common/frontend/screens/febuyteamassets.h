@@ -5,6 +5,8 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEGridGroup;
+
 // The things that the owner can buy for the team. In progress.
 class cFEBuyTeamAssets : public cFEMenuScreen {
 public:
@@ -22,7 +24,7 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
 private:
-    int mUnk134;
+    cFEGridGroup* mGrid;
 };
 
 #endif

@@ -22,7 +22,7 @@ public:
     virtual void GetNextScreen(char* name);
 
 private:
-    int mUnk134;
+    bool mGoingBack;
 };
 
 #endif

@@ -38,6 +38,11 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    void ShowSelected(int value);
+
+    // Lists the leaders in the given statistic.
+    void ShowLeaders(int statistic, int value);
+
 private:
     int mUnk134;
     int mUnk138;
@@ -55,7 +60,7 @@ private:
     int mUnk168;
     int mUnk16C;
     int mUnk170;
-    int mUnk174;
+    cFEScreen* mPlayerInfoBar;
     char mPad178[0x208]; // Not read yet.
     int mUnk380;
 };

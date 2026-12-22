@@ -30,10 +30,12 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    void Unk8050A8DC();
+
 private:
     cFEGridGroup* mCell;
     char mPad138[0x8]; // Not read yet.
-    cFEScreen* mUnk140;
+    cFEScreen* mPlayerInfoBar;
     int mUnk144;
     char mPad148[0xc]; // Not read yet.
     int mUnk154;

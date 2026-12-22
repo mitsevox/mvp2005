@@ -28,11 +28,28 @@ public:
     virtual void Unk240();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    void SetTeam(int team);
+    int GetTeam();
+    cFEGridGroup* GetActiveGrid();
+    void UpdateLists();
+
+    // Lights the given list and makes it the one in use.
+    void SetActiveGrid(cFEGridGroup* grid);
+    // Fills the list of the players of the team.
+    void UpdateTeam();
+    // Fills the list of the players who are offered.
+    void UpdateBlock();
+    void Unk804A8750();
+    // Offers the buttons that fit the list in use.
+    void UpdateNavBar();
+
 private:
     char mPad134[0xc]; // Not read yet.
     cFEGridGroup* mTeam;
     cFEGridGroup* mBlock;
-    char mPad148[0xc0]; // Not read yet.
+    int mTeamKey;
+    char mPad14C[0xb8]; // Not read yet.
+    cFEGridGroup* mActiveGrid;
 };
 
 #endif

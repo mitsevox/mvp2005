@@ -1,6 +1,13 @@
 #include "common/frontend/screens/feplayofftree.h"
 
+#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fespingroup.h"
+
+// Stops loading pictures.
+void cFEPlayoffTree::OnExit() {
+    cFEMenuScreen::OnExit();
+    cFEPictureLoader::Get()->CancelLoads();
+}
 
 // Turns the league back.
 bool cFEPlayoffTree::OnPrevious(int pad) {
