@@ -135,6 +135,7 @@ public:
     void Play(int source);
     void Stop(int source);
     void SetSongOn(int song, bool on);
+    bool IsSongOn(int song); // 0x8005B9B0
     void SetVolume(int percent);
 
     void Enable() { mEnabled = true; }

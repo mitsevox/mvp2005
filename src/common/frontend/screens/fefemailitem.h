@@ -3,7 +3,10 @@
 #ifndef FEFEMAILITEM_H
 #define FEFEMAILITEM_H
 
+#include "common/database/databaserows.h"
 #include "common/frontend/fescreen.h"
+
+class cFENavBar;
 
 // One message of the franchise's inbox, with or without a picture. In progress.
 class cFEFEmailItem : public cFEMenuScreen {
@@ -18,10 +21,11 @@ public:
     virtual void OnNavBar(int command, int pad);
 
 private:
-    char mPad134[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
     cFEScreen* mUnk138;
     cFEGroup* mWithoutPicture;
-    char mPad140[0x1c]; // Not read yet.
+    int mUnk140;
+    DatabaseCompactRow mEmail;
 };
 
 #endif
