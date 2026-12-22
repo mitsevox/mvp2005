@@ -15,21 +15,38 @@ extern "C" void fn_803296AC();
 
 namespace EAGL { class ViewPort; }
 
-// What the renderer needs of a layer. In progress: what the slots do is unknown.
+// What the renderer asks of a layer.
 class cPresentationViewBase {
 public:
-    virtual void Slot1() = 0;
-    virtual void Slot2() = 0;
-    virtual void Slot3() = 0;
+    virtual void SetScreenSize(float width, float height) = 0;
+    virtual void BeginView() = 0;
+    virtual void EndView() = 0;
+};
+
+// What a layer's +0x10 points to. In progress: its type and every other member are unknown.
+struct cPresentationViewUnk10 {
+    char mPad00[0x14];
+    int mUnk14;                    // 0x14 unknown use: no debug text over the players when set
 };
 
 class cPresentationView : public cPresentationViewBase {
 public:
-    cPresentationView(cScene* scene, const char* viewport, int unk54, EAGL::ViewPort* viewPort);
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
+    // viewport names the part of the screen the layer draws to. Without a scene the layer is flat,
+    // as the menus are.
+    cPresentationView(cScene* scene, const char* viewport, int kind, EAGL::ViewPort* viewPort);
+    virtual void SetScreenSize(float width, float height);
+    virtual void BeginView();
+    virtual void EndView();
     virtual ~cPresentationView();
+
+    // Give the layer something to run scripts with, and a camera: one the scripts move, or one that
+    // stays on a base.
+    void CreatePlayback(cScene* scene);
+    void CreateCamera(cScene* scene);
+    void CreateBaseCamera(cScene* scene);
+
+    // Returns the clock to zero and stops the layer's scripts.
+    void Reset();
     // Selects the part of the screen the layer draws to by the name of its viewport record.
     void SetViewport(const char* name);
     // Moves the layer's clock to the next frame, stopping at the last frame recorded when the
@@ -42,6 +59,12 @@ public:
     const float GetTime()
     {
         return mReplay || !mTimeSource ? mTime : mTimeSource->GetTime();
+    }
+
+    // How far the layer's clock moves each frame, in seconds.
+    const float GetRate()
+    {
+        return mReplay || !mTimeSource ? mRate : mTimeSource->GetRate();
     }
 
     // Switches the layer between the live game and a replay.
@@ -60,16 +83,19 @@ public:
     int mVisible;                  // 0x04 whether the layer is drawn
     EAGL::ViewPort* mViewPort;     // 0x08 the renderer's viewport
     cCameraView* mCameraView;      // 0x0C where the layer is seen from
-    char mPad10[0xC];              // 0x10 layout unknown
+    cPresentationViewUnk10* mUnk10; // 0x10
+    char mPad14[8];                // 0x14 layout unknown
     cScene* mScene;                // 0x1C the scene the layer shows
-    char mPad20[0x1C];             // 0x20 layout unknown
+    char mPad20[0x18];             // 0x20 layout unknown
+    int mUnk38;                    // 0x38 unknown use: set, no reflections are drawn for the layer
     cPresentationCamera* mCamera;  // 0x3C camera for this layer
     cScriptPlayback* mPlayback;    // 0x40 runs the camera and actor scripts of this layer
     int mReplay;                   // 0x44 the clock runs over recorded frames
     cPresentationView* mTimeSource; // 0x48 the layer whose clock this one follows
     float mTime;                   // 0x4C seconds
     float mRate;                   // 0x50 seconds the clock moves each frame
-    char mPad54[0x60];             // 0x54 layout unknown
+    int mKind;                     // 0x54 the constructor's third argument
+    char mPad58[0x5C];             // 0x58 layout unknown
 };
 
 #endif

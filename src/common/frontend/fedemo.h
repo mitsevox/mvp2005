@@ -4,16 +4,10 @@
 #ifndef FEDEMO_H
 #define FEDEMO_H
 
+#include "common/assetmanager/texturesetsource.h"
+
 class cGameSettings;
 class cScene;
-
-// One of a team's uniforms, by the numbers the uniform files have.
-struct cUniformChoice {
-    cUniformChoice() : mTeam(0), mUniform(0) {}
-
-    int mTeam;    // 0x0 the place in the team list
-    int mUniform; // 0x4
-};
 
 class cFEDemo {
 public:
@@ -51,7 +45,7 @@ private:
     void PrepareSoloGame(int gameMode);
     void PrepareShowdown(int gameMode);
 
-    cUniformChoice PickUniform(int team);
+    TextureSetSource PickUniform(int team);
     int PickRandomStadium();
     int PickUserStadium();
     int PickAnyStadium();

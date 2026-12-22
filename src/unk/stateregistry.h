@@ -38,16 +38,27 @@ public:
     void Select(int id);
     void Clear();
     int GetCurrentID() const { return mCurrent->mId; }
+    cRegistryState* GetCurrent() const { return mCurrent; }
     // Whether a scene's current state is one where no pitch can be thrown: the set-up and the wrap-up
     // steps of a play, a half inning, a game or a practice. The numbers are eSceneState's.
     int IsBetweenPlays();
     // The id of the state receiving updates.
     int GetCurrentId() { return mCurrent->mId; }
+    // Tells the state receiving updates that an event has happened.
+    void SendEvent(int event)
+    {
+        if (mCurrent)
+            mCurrent->OnEvent(event, 0, 0);
+    }
 
 private:
     cRegistryState* mHead;
     cRegistryState* mCurrent;
     char mPad08[4]; // Unknown word before the registry's virtual table pointer.
+};
+
+// The registry the scenes and their overlays are built on. It adds nothing to the general one.
+class cSceneStateRegistry : public cStateRegistry {
 };
 
 #endif

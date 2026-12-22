@@ -35,11 +35,11 @@ public:
     cAnimClient(int kind, void* owner);
     virtual ~cAnimClient();
 
-    // Vtable slots 2..16 (_vt.10cAnimActor.11cAnimClient). The ones the actor overrides are named
-    // for what its versions do; the others are unknown.
+    // Vtable slots 2..16 (_vt.10cAnimActor.11cAnimClient). SetName keeps a name for debugging. The
+    // ones the actor overrides are named for what its versions do; the others are unknown.
     virtual void ClientSlot2();
     virtual void ClientSlot3();
-    virtual void ClientSlot4();
+    virtual void SetName(const char* name);
     virtual void ClientSlot5();
     virtual void ClientSlot6();
     virtual void ClientSlot7();

@@ -7,6 +7,7 @@
 #include "common/ai/player/player.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/scenes/scene.h"
+#include "common/ai/scenes/presentationview.h"
 #include "common/ai/scenes/sceneprivate.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/runner/runattrib.h"
@@ -1166,12 +1167,12 @@ void cPlayer::DrawDebugText()
             centred = 0;
         }
     }
-    cSceneUnk54C* view = scene->mUnk54C;
+    cPresentationView* view = scene->mDrawnLayer;
     int level = scene->mUnk550;
     int hidden = 0;
     if (view)
         hidden = view->mUnk10->mUnk14;
-    if (!hidden && view->mUnk54 != 1) {
+    if (!hidden && view->mKind != 1) {
         if (lbl_8061D394) {
             sprintf(lines[0], "LOD: %d", mRec65C[level].mInt4);
             DrawTextOverPlayer(0.0f, 0.0f, 1, lines, 1);
@@ -1766,7 +1767,7 @@ void cPlayer::ApplyTrack(int track)
                 shown->mPosition = position;
             }
         }
-        if (shown->mFrame == 0 && mScene->mReplay->IsManual())
+        if (shown->mFrame == 0 && mScene->mReplay->IsQuick())
             AddTo(position, mScene->mBall->GetUnkC04());
     }
     mPose.SetPosition(position);
@@ -2609,7 +2610,7 @@ void cPlayer::ShowLook()
         return;
     cScene* scene = mScene;
     int hidden = mFlag71C_1000;
-    if (scene->mReplay->IsActive() || scene->mUnk54C->mReplay)
+    if (scene->mReplay->IsActive() || scene->mDrawnLayer->mReplay)
         hidden = 0;
     if (mShownLookWeight != 0.0f && !hidden) {
         cBallActor* ball = scene->mBall;
@@ -2870,7 +2871,7 @@ void cPlayer::RefreshHands()
         int otherSide = mInt708 == 0;
         cInGameTeam* otherTeam = &scene->mBackend->mGame.mState->mTeams[otherSide];
         cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[mInt708];
-        if (fn_801A6DB8(scene)->mUnk74 && mInt460 == 0) {
+        if (scene->GetRules()->mUnk74 && mInt460 == 0) {
             int batter = otherTeam->mLineup.mOrder.mValues[otherTeam->mLineup.mOrder.mPosition];
             if (otherTeam->GetHandRating(1, batter, 0) > otherTeam->GetHandRating(1, batter, 1))
                 mThrowHand = 1;
@@ -2886,7 +2887,7 @@ void cPlayer::RefreshHands()
             mPitcherHand = 1;
         mBatHand = mAppearance.mBats;
         if (mBatHand == 2) {
-            if (fn_801A6DB8(scene)->mUnk74 && mSlot == 9) {
+            if (scene->GetRules()->mUnk74 && mSlot == 9) {
                 int batter = team->mLineup.mOrder.mValues[team->mLineup.mOrder.mPosition];
                 if (team->GetHandRating(1, batter, 0) > team->GetHandRating(1, batter, 1))
                     mBatHand = 0;

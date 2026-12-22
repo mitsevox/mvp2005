@@ -10,8 +10,6 @@
 #include <string.h>
 
 extern unsigned int lbl_8061BE20;
-extern "C" int fn_801A4F40(cScene* scene);
-
 extern int lbl_80621518;           // The debug menu or the demo started the script.
 
 // Retires a lone skippable action before appending the scripted action.
@@ -111,7 +109,7 @@ void cSimToEndOfPlay::Slot8()
 // Requests end-of-play simulation through the scene's current state.
 void cSimToEndOfPlay::Begin(cScriptCommandContext* context, int, float, float, float)
 {
-    fn_801A4F40(context->mScene);
+    context->mScene->SimulateToEndOfPlay();
 }
 
 // Holds the script until the scene clears the simulation flag.

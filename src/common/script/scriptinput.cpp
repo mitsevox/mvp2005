@@ -107,7 +107,7 @@ TeamSide cScriptInput::GetManagerRequest()
 // together.
 void cScriptInput::SkipScripts()
 {
-    if (fn_801A6DB8(mScene)->mSplitScreen) {
+    if (mScene->GetRules()->mSplitScreen) {
         cScene* first = gFirstGameLoop->GetScene(0);
         cScene* second = gFirstGameLoop->GetScene(1);
         if (first)

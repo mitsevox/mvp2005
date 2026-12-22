@@ -6,6 +6,8 @@
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/fielder/fielderslotrules.h"
 #include "common/ai/batter/batterai.h"
+#include "common/ai/scenes/presentationview.h"
+#include "common/camera/cameraview.h"
 #include "unk/debugtext.h"
 #include <stdlib.h>
 
@@ -194,14 +196,14 @@ static float SnapToRange(float value, float min, float max) {
     return value;
 }
 
-// True when the ball is farther than the player from the object the scene's +0x54C record points to.
+// True when the ball is farther than the player from the camera of the layer being drawn.
 int cLinearChooser::IsPlayerCloser(cChooseContext* context) {
     cPlayer* player = context->GetPlayer();
     cScene* scene = player->mScene;
-    cSceneObject* target = scene->mUnk54C->mUnkC;
+    cCameraView* camera = scene->mDrawnLayer->mCameraView;
     COORD3 from = scene->mBall->mPosition;
-    float ballDistance = Length(Subtract(from, target->mPosition));
-    float playerDistance = Length(Subtract(player->mPosition, target->mPosition));
+    float ballDistance = Length(Subtract(from, camera->mPosition));
+    float playerDistance = Length(Subtract(player->mPosition, camera->mPosition));
     return ballDistance > playerDistance;
 }
 

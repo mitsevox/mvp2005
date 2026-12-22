@@ -64,7 +64,6 @@ private:
     cPlayer* mLineupChanges[2][9];  // 0x14 pending players by side and batting-order slot
 };
 
-extern "C" int fn_801A7130(cScene* scene, int side);
 extern "C" void fn_801B25E4(cSubstitutionMgr* manager, int side);
 
 // The offensive substitution role, allocated beside the defensive role by the AI manager.

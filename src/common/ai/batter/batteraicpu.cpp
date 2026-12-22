@@ -15,6 +15,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/ai/team/offstrategymgr.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "gc/exception/gameloop.h"
 #include "unk/debugtext.h"
 #include <stdio.h>
@@ -233,7 +234,7 @@ void cBatterAICPU::ReadPitch(COORD2* target, COORD2* expected)
 // Whether the pitcher keeps throwing the same pitch; says so on screen when debug text is on.
 int cBatterAICPU::HasObviousRepeatPitch()
 {
-    int repeat = mScene->mBackend->mConditions->mPitchLog->mUnk174C;
+    int repeat = mScene->mBackend->mConditions->mPitchLog->mObviousPitch;
     if (repeat)
         ShowDebugText(3.0f, 0.6f, 0.38f, "CPU sees obvious repeat pitch");
     return repeat;
@@ -324,7 +325,7 @@ float cBatterAICPU::GetZoneScore(const COORD2& point)
 {
     float score = 0.0f;
     int zone = mBatterAI->mUnk8.Unk801D7A3C(mBatterAI->mUnk8.Unk801D7998(point));
-    if (fn_801A6DB8(mScene)->mUnk30)
+    if (mScene->GetRules()->mUnk30)
         zone = 2;
     switch (zone) {
     case -1:
@@ -1776,7 +1777,7 @@ int cBatterAIUnkE0::GetAtBatResult()
     } else if (mUnk18 && !batter->GetFlag04_2()) {
         result = HIT_FIELDERS_CHOICE;
     } else if (mUnk18 && batter->GetFlag04_2() == 1 && batter->GetTargetBase() == -1) {
-        result = HIT_UNK9;
+        result = HIT_DOUBLE_PLAY;
     } else {
         int reached = batter->GetTargetBase();
         if (batter->GetFlag04_2())
@@ -1829,7 +1830,7 @@ void cBatterAIUnkE0::SendAtBatResult()
             mUnk38 = 0;
     }
 
-    if (fn_801A6DB8(mScene)->mEnableBatterProgression
+    if (mScene->GetRules()->mEnableBatterProgression
         && (mScene->mUnk700->mUmpireAI->GetBallPutInPlay() || mScene->mUnk700->GetBatterRunning())) {
         int pitcherID = 0;
         cPlayer* batter = mScene->mPlayers[kSlotBatter];

@@ -16,6 +16,7 @@
 #include "common/animation/actiongoal2.h"
 #include "common/animation/animationevent.h"
 #include "common/animation/catchgoal.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "gc/exception/basepositions.h"
 #include "unk/debugtext.h"
 
@@ -35,7 +36,6 @@ extern "C" {
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
-int fn_801A37D8(cScene* scene);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
 void fn_80299B98(cPlayer* player, const COORD3& position, const float& heading);
 void fn_8025D4A4(cRunnerAIPrivate* owner, int phase);
@@ -50,7 +50,6 @@ void fn_8025FDA4(cRunnerAIPrivate* owner, cRunnerCommand* command, float margin)
 void fn_8026112C(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command);
 bool fn_8025F474(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command, int);
 void fn_80264378(cRunnerAIPrivate* owner, cRunnerCommands* commands, int);
-void fn_8008801C(DatabaseCountedRecords* log, cPlayer* runner, cPlayer* catcher, int base, int safe);
 extern int gForceRunnerLeadoffLength;
 extern int gUmpireCall34Pending;
 extern cStolenBaseEvent lbl_8068BEF0;
@@ -1860,7 +1859,7 @@ void cSteals::NotifyBreak(cPlayer* runner) {
 void cSteals::FinishSteal(cPlayer* runner, int base, bool safe) {
     if (runner->mSlot != 9) {
         cPlayer* catcher = mScene->GetLineupPlayer(4, 1);
-        fn_8008801C(mScene->mBackend->mConditions->mPitchLog, runner, catcher, base, safe);
+        mScene->mBackend->mConditions->mPitchLog->OnStealAttempt(runner, catcher, base, safe);
         if (!mRecords[runner->mSlot - 9].mStolen && safe) {
             cPlayerPart58C& movement = *runner;
             int targetBase = movement.mTargetBase;
@@ -2301,7 +2300,7 @@ cRunnerUnkA10C::cRunnerUnkA10C() {
 // Lets the user pick a runner and move the leads, unless the scene has taken control away. The
 // leads can be moved only before the pitch and while it is on its way.
 void cRunnerAIPrivate::UpdateUserControl(int phase, cPlayer* runner) {
-    if (fn_801A37D8(mScene))
+    if (mScene->IsPlayHeld())
         return;
 
     bool leads =

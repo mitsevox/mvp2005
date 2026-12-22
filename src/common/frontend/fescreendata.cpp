@@ -8,11 +8,11 @@ extern "C" void ClearDatabaseLinkRow(DatabaseLinkRow* row);
 // Reads the payload value a team keeps under one of its keys.
 extern "C" int fn_8057CF60(int index, unsigned int team);
 
-// Every choice at its default. mUnk568 is the one member that SetToDefaults leaves alone.
+// Every choice at its default. mController is the one member that SetToDefaults leaves alone.
 cFEScreenData::cFEScreenData()
 {
     SetToDefaults();
-    mUnk568 = -1;
+    mController = -1;
 }
 
 // Called when a game mode is picked, so that a mode starts with no choices left from another.

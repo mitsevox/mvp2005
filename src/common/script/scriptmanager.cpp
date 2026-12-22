@@ -21,6 +21,7 @@
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "realcore/realmem.h"
 #include "unk/debugtext.h"
@@ -50,10 +51,6 @@ int fn_80324B0C(const TimelineEvent* event, int);
 void fn_802B2EE0(void*);
 void fn_80327214(cTimelineSamples* samples);
 int fn_8018240C(cStadium* stadium, int side);
-int fn_801A4F40(cScene* scene);
-int fn_801A7130(cScene* scene, int side);
-// How the last time at bat ended: 8 to 11 are the hits, a home run last.
-int fn_80088280(DatabaseCountedRecords* log);
 // Whether a pitcher has thrown a no-hitter, and whether it was a perfect game.
 int fn_8009DA60(cInGameTeam* team, int rosterIndex);
 int fn_8009DB0C(cInGameTeam* team, int rosterIndex);
@@ -1702,12 +1699,12 @@ void cScriptManager::StartWalk()
     cScriptRequestList list;
     list.Clear();
     if (mScene->mUnk700->mUmpireAI->GetBlownCall())
-        fn_801A4F40(mScene);
+        mScene->SimulateToEndOfPlay();
     else
         list.Add("walk_live", 0, 0, 0, 0, kNoArguments, 0);
     mScene->GetLayerPlayback(1)->Append(list);
     if (mScene->GetLayerPlayback(1)->mDisabled)
-        fn_801A4F40(mScene);
+        mScene->SimulateToEndOfPlay();
 }
 
 // Allows a scene cue while neither of the two playback layers is active.
@@ -1909,9 +1906,8 @@ void cScriptManager::RouteAlternateScriptEvent(int id, cGameEvent*)
 }
 
 // Chooses the event route for the scene mode.
-void cScriptManager::OnEvent(int event, void* payload)
+void cScriptManager::OnEvent(int event, cGameEvent* payload, int)
 {
-    cGameEvent* data = (cGameEvent*)payload;
     switch (mScene->mMode) {
     case 2:
     case 3:
@@ -1920,15 +1916,15 @@ void cScriptManager::OnEvent(int event, void* payload)
     case 8:
     case 10:
     case 11:
-        IgnoreScriptEvent(event, data);
+        IgnoreScriptEvent(event, payload);
         break;
     case 6:
     case 7:
-        RouteAlternateScriptEvent(event, data);
+        RouteAlternateScriptEvent(event, payload);
         break;
     case 0:
     default:
-        RouteDefaultScriptEvent(event, data);
+        RouteDefaultScriptEvent(event, payload);
         break;
     }
 }
@@ -2067,7 +2063,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         cPlayer* pitcher = GAME_EVENT(cBullpenPlayerChangeEvent, event, id)->mPitcher;
         if (pitcher) {
             int side = pitcher->mInt708;
-            if (fn_801A7130(mScene, side) && !pitcher->mIntB74) {
+            if (mScene->IsManagedByCPU(side) && !pitcher->mIntB74) {
                 pitcher->mIntB74 = 1;
                 if (side == 0)
                     mBullpenStarted[0] = 1;
@@ -2655,7 +2651,7 @@ void cScriptManager::StartHomeRun(int celebrate)
         QueueReplay(choice, &list);
     mScene->GetLayerPlayback(1)->Append(list);
     if (mScene->GetLayerPlayback(1)->mDisabled)
-        fn_801A4F40(mScene);
+        mScene->SimulateToEndOfPlay();
 }
 
 // How big a celebration ends the game, 0 to 3. A close game, a last at-bat that is a home run and fans
@@ -2680,7 +2676,7 @@ int cScriptManager::GetEndingIntensity()
         size = 1;
     if (fanInterest > 7)
         size = 2;
-    bool homeRun = fn_80088280(mScene->mBackend->mConditions->mPitchLog) == 11;
+    bool homeRun = mScene->mBackend->mConditions->mPitchLog->GetLastPlayResult() == PLAY_HOME_RUN;
     int lead = abs(game->mGame.GetState()->mTeams[0].GetRuns() - game->mGame.GetState()->mTeams[1].GetRuns());
     int ending = 0;
     if (lead <= 2) {

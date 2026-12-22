@@ -149,7 +149,8 @@ public:
     int mUnk55C;
     int mUnk560;
     int mUnk564;
-    int mUnk568;
+    int mController;              // 0x568 the controller that opened what is shown, a menu or a
+                                  //       replay, or -1 for any
     char mPad56C[8];              // not set by the code matched so far
     int mUnk574;
     int mUnk578;
