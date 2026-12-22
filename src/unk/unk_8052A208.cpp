@@ -1,7 +1,7 @@
-#include "common/ai/scenes/scene.h"
 #include "common/database/databaseemail.h"
 #include "common/database/databaseemailkinds.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/ingameteam.h"
 #include "common/frontend/fesettings.h"
 #include "common/spline.h"
 #include "common/database/databaseindex.h"
@@ -1300,8 +1300,6 @@ void fn_800DD44C(PackedCalendarDate* date, unsigned short* text, int style);
 unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
 void fn_80119F48(char* text, float value);
 void fn_80119FF0(char* text, float value);
-unsigned int fn_80075948(cDatabaseTableManager* manager, unsigned int person);
-int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
 int fn_800E6058(int injury);
 void fn_800DFF0C(unsigned short* text, const unsigned short* suffix);
 int fn_8057CED4(unsigned int team, unsigned int otherTeam);
@@ -2009,12 +2007,7 @@ extern int lbl_80622DC4;
 class DatabaseStandings;
 
 extern "C" {
-int fn_80073710(const cDatabaseTableManager* manager, int category, unsigned int player, int set);
-int fn_800739E0(const cDatabaseTableManager* manager, int category, unsigned int player, int set, int group);
-float fn_80073C10(const cDatabaseTableManager* manager, int category, unsigned int player, int set, int group);
-int fn_80074754(const cDatabaseTableManager* manager, int category, unsigned int player, int set);
 float fn_800748D4(const cDatabaseTableManager* manager, int category, unsigned int player, int set);
-int fn_80075094(const cDatabaseTableManager* manager, int category, unsigned int player, int set, int group);
 int fn_80076A24(const cDatabaseTableManager* manager, unsigned int team);
 int fn_80077238(const cDatabaseTableManager* manager, unsigned int team, int set);
 int fn_80077320(const cDatabaseTableManager* manager, unsigned int team, int set);
@@ -2023,20 +2016,9 @@ float fn_8007824C(unsigned int player, int unk1);
 void fn_80078E10(const cDatabaseTableManager* manager, unsigned int home, unsigned int away, int unk3,
                  int* homeLineup, int* awayLineup);
 int fn_8007A0D0(const cDatabaseTableManager* manager, unsigned int team);
-int fn_8007A270(const cDatabaseTableManager* manager, unsigned int player);
-unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int team, int lineup, int index);
-unsigned int fn_8007F24C(const cDatabaseTableManager* manager, unsigned int team, unsigned char index);
 int fn_80083FC0(int level);
-int fn_80084014(int level, int unk1);
 int fn_8008FE14(int role);
 int fn_8009005C(int skill, float roll);
-int fn_800968C0(cSceneTeam* team, int playerID, int fallbackToFirst);
-int fn_80097620(cSceneTeam* team, int category, unsigned char player, int split);
-int fn_8009764C(cSceneTeam* team, int category, unsigned char player, int split);
-int fn_80097A9C(cSceneTeam* team, int category, unsigned char player, int group, int split);
-int fn_80097EA4(cSceneTeam* team, int category, unsigned char player, int group, int split);
-float fn_80097F68(cSceneTeam* team, int category, unsigned char player, int group, int split);
-int fn_800A2E90(cSeason* season);
 int fn_800A2EB4(cSeason* season);
 DatabaseStandings* fn_800A3AB0(cSeason* season);
 int fn_800A4EA4(cSeason* season);
@@ -2047,7 +2029,6 @@ void fn_80535360(cPickList<int>* players, unsigned int organization);
 void fn_80535650(cPickList<int>* players, unsigned int team);
 void fn_80535A1C(cPickList<int>* players, unsigned int organization);
 void fn_80535C64(cPickList<int>* players, unsigned int organization);
-void fn_805371C4(cPickList<int>* teams, int filter);
 void fn_80538BF8(cPickList<int>* players, int rating, unsigned int team);
 void fn_80538CD8(cPickList<int>* players, int rating, cPickList<int>* source);
 unsigned int fn_8053E8B8(cSeasonAwards* awards, cPickList<int>* teams, int unk1, float* value);
@@ -2333,7 +2314,7 @@ unsigned int DatabaseEmailKind::PickPlayer(cPickList<int>& players, int kind) co
 // Tests whether the player is on one of the four teams of an organization.
 int DatabaseEmailKind::IsPlayerInOrganization(unsigned int player, unsigned int team) const
 {
-    cPickListOf<int, 120> players;
+    cPlayerList<120> players;
     fn_80535360(&players, team);
     unsigned int count = players.GetCount();
     players.First();
@@ -2357,7 +2338,7 @@ void DatabaseEmailPlayerAwards::SendAwards(unsigned int team)
     int level = fn_80078A38(manager, team);
     int league = lbl_8061930C->ReadLookupIntByKey(0, team);
     if (level == 0 && !mBlocked) {
-        cPickListOf<int, 130> teams;
+        cTeamList<130> teams;
         if (league == 0)
             fn_805371C4(&teams, 0x70000007);
         else if (league == 1)
@@ -2498,12 +2479,12 @@ int DatabaseEmailTeamNews::WasSent(int code, int first, int second) const
 }
 
 // Tells the player that his team won the championship, or lost its last series.
-int DatabaseEmailTeamNews::SendSeries(cSceneTeam* first, cSceneTeam* second)
+int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second)
 {
     if (fn_800A2EB4(cSeason::Get()) || lbl_80622DC4) {
-        unsigned int team = first->mTeam;
+        unsigned int team = first->mRecord.mKey;
         cDatabaseTableManager* manager = lbl_8061930C;
-        unsigned int otherTeam = second->mTeam;
+        unsigned int otherTeam = second->mRecord.mKey;
         unsigned int organization = manager->GetLabelRowWord(0);
         int level = fn_80078A38(manager, team);
         int winsNeeded;
@@ -2853,8 +2834,8 @@ void DatabaseEmailRosterAdvice::SendDemotion(unsigned int organization)
     if (mBlocked)
         return;
     cDatabaseTableManager* manager = lbl_8061930C;
-    cPickListOf<int, 40> players;
-    cPickListOf<int, 120> allPlayers;
+    cPlayerList<40> players;
+    cPlayerList<120> allPlayers;
     int rating;
     if (cFESettings::Get()->IsDynasty()) {
         rating = PickWeighted(0, 1, 2, 0.6f, 0.3f, 0.1f);
@@ -2928,8 +2909,8 @@ void DatabaseEmailRosterAdvice::SendPromotion(unsigned int organization)
         rating = PickBySkill((int)(lbl_8061930C->ReadTable0IntByKey(0x12, staff)
                                    + lbl_8061930C->ReadTable0IntByKey(0x15, staff) * 0.5f));
     }
-    cPickListOf<int, 40> players;
-    cPickListOf<int, 120> allPlayers;
+    cPlayerList<40> players;
+    cPlayerList<120> allPlayers;
     fn_80535A1C(&allPlayers, organization);
     fn_80538CD8(&players, rating, &allPlayers);
     unsigned int player;
@@ -3046,8 +3027,8 @@ void DatabaseEmailPlayerReport::SendUnasked(unsigned int organization, int sende
     if (mBlocked)
         return;
     fn_80552638(1);
-    cPickListOf<int, 40> players;
-    cPickListOf<int, 40> teamPlayers;
+    cPlayerList<40> players;
+    cPlayerList<40> teamPlayers;
     cDatabaseTableManager* manager = lbl_8061930C;
     int reason = 3;
     for (DatabaseTeamLevel level = kTeamLevelMajor; level <= kTeamLevelA; ++level) {
@@ -3364,8 +3345,8 @@ unsigned int DatabaseEmailTradeAdvice::FindPlayer(unsigned int organization, uns
         rating = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
     else
         rating = PickBySkill(lbl_8061930C->ReadTable3IntByKey(0xE, staff));
-    cPickListOf<int, 130> teams;
-    cPickListOf<int, 40> players;
+    cTeamList<130> teams;
+    cPlayerList<40> players;
     fn_805371C4(&teams, filter);
     unsigned int position = teams.PickPosition();
     unsigned int team = teams[position];
@@ -3492,8 +3473,8 @@ unsigned int DatabaseEmailLineupAdvice::FindPlayer(unsigned int organization, in
                                   + lbl_8061930C->ReadTable2IntByKey(0xF, staff))
                                  / 3);
     }
-    cPickListOf<int, 40> players;
-    cPickListOf<int, 120> allPlayers;
+    cPlayerList<40> players;
+    cPlayerList<120> allPlayers;
     fn_80535A1C(&allPlayers, organization);
     fn_80538CD8(&players, rating, &allPlayers);
     int count = players.GetCount();
@@ -3894,7 +3875,7 @@ int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
         staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
-    if (!fn_800A2E90(cSeason::Get()))
+    if (!cSeason::Get()->IsRegularSeason())
         return 0;
     int division = lbl_8061930C->ReadLookupIntByKey(1, team);
     DatabaseStandingList* standings = fn_800A3AB0(cSeason::Get())->GetDivision(division);
@@ -4255,10 +4236,10 @@ void DatabaseEmailLeaderNews::Reset()
 }
 
 // After a major league game, checks the season totals of everyone who added to one.
-void DatabaseEmailLeaderNews::SendGame(cSceneTeam* team)
+void DatabaseEmailLeaderNews::SendGame(cInGameTeam* team)
 {
     cDatabaseTableManager* manager = lbl_8061930C;
-    unsigned int teamRow = team->mTeam;
+    unsigned int teamRow = team->mRecord.mKey;
     int level = fn_80078A38(manager, teamRow);
     if (level != 0 || mBlocked)
         return;
@@ -4274,27 +4255,27 @@ void DatabaseEmailLeaderNews::SendGame(cSceneTeam* team)
     int players = team->mRosterCount;
     for (i = 0; i < players; ++i) {
         unsigned char index = i;
-        unsigned int player = team->mPlayers[index].mPlayer;
-        if (fn_80097EA4(team, 0, index, 2, 0))
+        unsigned int player = team->mPlayers.mEntries[index].mPlayerID;
+        if (team->GetBattingSplitStat(0, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
             SendTotal(0, player, team, fn_800739E0(manager, 0, player, 1, 2), games);
-        if (fn_80097EA4(team, 1, index, 2, 0))
+        if (team->GetBattingSplitStat(1, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
             SendTotal(1, player, team, fn_800739E0(manager, 1, player, 1, 2), games);
-        if (fn_80097620(team, 1, index, 0))
+        if (team->GetBattingStat(1, index, STATS_THIS_GAME))
             SendTotal(2, player, team, fn_80073710(manager, 1, player, 1), games);
-        int total = (int)fn_80097F68(team, 0, index, 2, 0);
+        int total = (int)team->GetBattingSplitAverage(BATTING_HITS, index, ALL_STAT_SPLITS, STATS_THIS_GAME);
         if (total) {
             total = (int)fn_80073C10(manager, 0, player, 1, 2);
             SendTotal(3, player, team, total, games);
         }
-        if (fn_80097EA4(team, 3, index, 2, 0))
+        if (team->GetBattingSplitStat(3, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
             SendTotal(4, player, team, fn_800739E0(manager, 3, player, 1, 2), games);
-        if (fn_80097EA4(team, 4, index, 2, 0))
+        if (team->GetBattingSplitStat(4, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
             SendTotal(5, player, team, fn_800739E0(manager, 4, player, 1, 2), games);
-        if (fn_80097A9C(team, 2, index, 2, 0))
+        if (team->GetPitchingSplitStat(PITCHING_STRIKEOUTS, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
             SendTotal(6, player, team, fn_80075094(manager, 2, player, 1, 2), games);
-        if (fn_8009764C(team, 3, index, 0))
+        if (team->GetPitchingStat(3, index, STATS_THIS_GAME))
             SendTotal(7, player, team, fn_80074754(manager, 3, player, 1), games);
-        if (fn_8009764C(team, 7, index, 0))
+        if (team->GetPitchingStat(7, index, STATS_THIS_GAME))
             SendTotal(8, player, team, fn_80074754(manager, 7, player, 1), games);
     }
 }
@@ -4313,10 +4294,10 @@ const DatabaseLeaderSteps kLeaderSteps[9] = {
 };
 
 // Sends a total that has reached a round number, along with what it is on pace for.
-int DatabaseEmailLeaderNews::SendTotal(int category, unsigned int player, cSceneTeam* team, int total,
+int DatabaseEmailLeaderNews::SendTotal(int category, unsigned int player, cInGameTeam* team, int total,
                                        int games)
 {
-    if (fn_80078A38(lbl_8061930C, team->mTeam) == 0 && total > mBest[category]) {
+    if (fn_80078A38(lbl_8061930C, team->mRecord.mKey) == 0 && total > mBest[category]) {
         unsigned int staff = 0;
         if (cFESettings::Get()->IsOwner())
             staff = lbl_8061930C->ReadPayloadReferenceByKey(fn_8008FE14(6), lbl_8061930C->GetLabelRowWord(0));
@@ -4365,13 +4346,13 @@ DatabaseEmailLeaderNews::Projection DatabaseEmailLeaderNews::GetProjection(int c
 }
 
 // Projects a hitter's total from his at bats, the current game included.
-int DatabaseEmailLeaderNews::ProjectBatting(unsigned int player, int total, cSceneTeam* team, int games) const
+int DatabaseEmailLeaderNews::ProjectBatting(unsigned int player, int total, cInGameTeam* team, int games) const
 {
-    unsigned int teamRow = team->mTeam;
-    int index = fn_800968C0(team, player, 1);
+    unsigned int teamRow = team->mRecord.mKey;
+    int index = team->FindRosterIndex(player, 1);
     cDatabaseTableManager* manager = lbl_8061930C;
     int current = fn_800739E0(manager, 0xB, player, 1, 2);
-    current += fn_80097EA4(team, 0xB, index, 2, 0);
+    current += team->GetBattingSplitStat(0xB, (unsigned char)index, ALL_STAT_SPLITS, STATS_THIS_GAME);
     int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
     if (played > 0) {
         float projected = current * ((float)games / played);
@@ -4382,13 +4363,13 @@ int DatabaseEmailLeaderNews::ProjectBatting(unsigned int player, int total, cSce
 }
 
 // Projects a pitcher's total from his innings, the current game included.
-int DatabaseEmailLeaderNews::ProjectPitching(unsigned int player, int total, cSceneTeam* team, int games) const
+int DatabaseEmailLeaderNews::ProjectPitching(unsigned int player, int total, cInGameTeam* team, int games) const
 {
-    unsigned int teamRow = team->mTeam;
-    int index = fn_800968C0(team, player, 1);
+    unsigned int teamRow = team->mRecord.mKey;
+    int index = team->FindRosterIndex(player, 1);
     cDatabaseTableManager* manager = lbl_8061930C;
     int current = fn_80074754(manager, 1, player, 1);
-    current += fn_8009764C(team, 1, index, 0);
+    current += team->GetPitchingStat(PITCHING_INNINGS, (unsigned char)index, STATS_THIS_GAME);
     int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
     if (played > 0) {
         float projected = current * ((float)games / played);
@@ -4399,10 +4380,10 @@ int DatabaseEmailLeaderNews::ProjectPitching(unsigned int player, int total, cSc
 }
 
 // Projects a total from the games the pitcher was in.
-int DatabaseEmailLeaderNews::ProjectWins(unsigned int player, int total, cSceneTeam* team, int games) const
+int DatabaseEmailLeaderNews::ProjectWins(unsigned int player, int total, cInGameTeam* team, int games) const
 {
     cDatabaseTableManager* manager = lbl_8061930C;
-    unsigned int teamRow = team->mTeam;
+    unsigned int teamRow = team->mRecord.mKey;
     int current = fn_80074754(manager, 0, player, 1) + 1;
     int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
     if (played > 0) {

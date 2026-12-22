@@ -34,19 +34,33 @@ enum eGameMode {
     NUM_GAMEMODES
 };
 
-// In progress: only the mode is known.
+// In progress: only the settings that matched code reads are declared.
 class cGameSettings {
 public:
     int GetGameMode() const { return mGameMode; }
+    bool IsMode2() const { return mMode == 2; }
+    int GetDifficulty(int side) const {
+        return mDifficulty[side];
+    }
 
-    char mPad000[0x2C];
-    int mUnk2C;        // 0x02C
-    char mPad030[0xF0];
-    int mUnk120;       // 0x120
-    char mPad124[0xB0];
-    int mUnk1D4;       // 0x1D4
-    char mPad1D8[0x54];
-    int mGameMode;     // 0x22C an eGameMode
+    char mPad000[0xC];   // 0x000 layout unknown
+    int mMode;           // 0x00C mode compared by the live-play AI
+    int mUnk10;          // 0x010 unknown use: at 0 a pickoff leaves the runner no delay
+    int mDifficulty[2];  // 0x014 the difficulty each side's user plays at
+    int mInningLimit;    // 0x01C number of scheduled innings
+    int mUnk20;          // 0x020 players can be hurt when it is 1, or 2 (then see cSceneUnk6F8's
+                         //       +0x0C)
+    char mPad024[4];     // 0x024 layout unknown
+    int mFieldingErrors; // 0x028 fielders can misplay the ball
+    int mUnk2C;          // 0x02C
+    char mPad030[0xF0];  // 0x030 layout unknown
+    int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out
+    char mPad124[0xB0];  // 0x124 layout unknown
+    int mUnk1D4;         // 0x1D4
+    char mPad1D8[0x1C];  // 0x1D8 layout unknown
+    int mUseRatingBoost; // 0x1F4 whether a game may raise or lower the clubs' ratings
+    char mPad1F8[0x34];  // 0x1F8 layout unknown
+    int mGameMode;       // 0x22C an eGameMode
 };
 
 // The holder of one set of settings. In progress.
@@ -69,7 +83,6 @@ extern "C" void fn_80086DFC(cGameSettings* settings, int mode);
 // The same for the database's own settings, and their mode.
 extern "C" void fn_8007FDD4(cDatabaseTableManager* manager, int mode);
 extern "C" int fn_8007FDF8(cDatabaseTableManager* manager);
-extern "C" cGameSettings* fn_8007FE04(cDatabaseTableManager* manager);
 
 class cSeasonCalendar;
 struct cSeasonAwards;
@@ -99,6 +112,8 @@ public:
     int GetCurrentDay() const;
     // Whether the day played now is a spring training day (0x800A2E6C).
     bool IsSpringTraining() const;
+    // Whether it is a regular season day (0x800A2E90).
+    bool IsRegularSeason() const;
 
     int IsLastDayOfMonth(int day) const { return fn_8056AA08(mCalendar, day, 0); }
 

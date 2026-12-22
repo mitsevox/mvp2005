@@ -18,7 +18,13 @@ public:
     }
 
 private:
-    struct InstanceState;
+    friend class Model;
+
+    // Whether one copy is drawn, and with which texture variation.
+    struct InstanceState {
+        int mIsVisible;
+        short mVariation;
+    };
 
     // One name-indexed array override for the instance's model.
     struct InstanceVariable {
@@ -38,8 +44,6 @@ private:
     int mDrawCount;
     int mUnk1C; // Initialized to 10000; its consumer is unresolved.
 };
-
-extern "C" void fn_803D6C84(Model* model, ModelInstance* instance, int first, int count);
 
 } // namespace EAGL
 

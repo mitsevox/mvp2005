@@ -58,7 +58,7 @@ bool cScriptInput::IsSkipRequested()
     bool skip = false;
     int fielding = mScene->GetControllerSlot(4);
     int batting = mScene->GetControllerSlot(3);
-    if (lbl_806192E0->mSetup->mGameOptions->mAutoSkipScripts == 1 &&
+    if (lbl_806192E0->mCurrent->mSettings->mAutoSkipScripts == 1 &&
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime != -1.0f) {
         mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime -= 1.0f;
         skip = mScene->GetLayerPlayback(cScene::kMainLayer)->mAutoSkipTime < 0.0f;

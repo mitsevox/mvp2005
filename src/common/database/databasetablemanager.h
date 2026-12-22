@@ -7,6 +7,7 @@ class DatabaseNodeTreeOwner;
 struct DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
 class cHashTable;
+class cGameSettings;
 struct DatabaseStoredRow;
 struct DatabaseStoredRowPayload;
 struct DatabaseStoredRows;
@@ -699,6 +700,9 @@ private:
     ExtendedDescriptor mExtendedTable; // 0x1C0
     DatabaseNodeTreeOwner* mNodeTreeOwner; // 0x1E8
     int mPrimaryStorageActive; // 0x1EC
+
+public:
+    int mUnk1F0; // 0x1F0 unknown use: 1 while a club's players are copied for a game
 };
 
 // In progress. Owns the auxiliary indexes and their key table.
@@ -725,6 +729,68 @@ private:
 };
 
 extern cDatabaseTableManager* lbl_8061930C;
+
+// Readers of the database whose bodies are not written yet. A key names a club or a player; a row is
+// a place in a table; the statistics take a field, a level of play and, for the split ones, the
+// opponent's hand.
+extern "C" {
+// The settings of the game being set up.
+cGameSettings* fn_8007FE04(const cDatabaseTableManager* manager);
+
+// A club's level of play (0 for the majors), its organization, and the set of statistics a level
+// uses, for this season or the last.
+int fn_80078A38(const cDatabaseTableManager* manager, unsigned int key);
+unsigned int fn_80075948(const cDatabaseTableManager* manager, unsigned int key);
+int fn_80084014(int level, int thisSeason);
+
+// The players of a club: by place on the roster, in a saved batting order (as an ID, then as a
+// roster index), at a position, and in the four relief roles.
+int fn_8007F24C(const cDatabaseTableManager* manager, unsigned int key, unsigned char position);
+unsigned int fn_8007DF5C(const cDatabaseTableManager* manager, unsigned int key, unsigned int section,
+                         unsigned int position);
+unsigned char fn_8007DFF4(const cDatabaseTableManager* manager, unsigned int key,
+                          unsigned int section, unsigned int position);
+int fn_8007DDC8(const cDatabaseTableManager* manager, unsigned int key, int section, int position);
+unsigned int fn_8007E74C(const cDatabaseTableManager* manager, unsigned int key,
+                         unsigned int position);
+unsigned int fn_8007EA4C(const cDatabaseTableManager* manager, unsigned int key,
+                         unsigned int position);
+unsigned int fn_8007ED4C(const cDatabaseTableManager* manager, unsigned int key,
+                         unsigned int position);
+unsigned int fn_8007F04C(const cDatabaseTableManager* manager, unsigned int key,
+                         unsigned int position);
+
+// A player's row, his row as a pitcher (-1 when he is none), and whether he is a pitcher by trade.
+int fn_8007A11C(const cDatabaseTableManager* manager, unsigned int key);
+int fn_8007A168(const cDatabaseTableManager* manager, unsigned int key);
+int fn_8007A270(const cDatabaseTableManager* manager, unsigned int key);
+
+// Statistics by row: batting, pitching, then the same split by hand.
+int fn_80073914(const cDatabaseTableManager* manager, int field, int row, int level);
+int fn_80074FC8(const cDatabaseTableManager* manager, int field, int row, int level);
+int fn_80074428(const cDatabaseTableManager* manager, int field, int row, int level, int split);
+int fn_80075684(const cDatabaseTableManager* manager, int field, int row, int level, int split);
+
+// Statistics by player: batting split by hand, its averages, batting, pitching, and pitching split
+// by hand.
+int fn_800739E0(const cDatabaseTableManager* manager, int field, int playerID, int level, int split);
+float fn_80073C10(const cDatabaseTableManager* manager, int field, int playerID, int level,
+                  int split);
+int fn_80073710(const cDatabaseTableManager* manager, int field, int playerID, int level);
+int fn_80074754(const cDatabaseTableManager* manager, int field, int playerID, int level);
+int fn_80075094(const cDatabaseTableManager* manager, int field, int playerID, int level, int split);
+
+// A rating with the player's current condition taken into account: one that depends on the
+// opponent's hand, then a general one.
+int fn_8007AE84(const cDatabaseTableManager* manager, int field, int row, int value);
+int fn_8007AE38(const cDatabaseTableManager* manager, int field, int row, int value);
+
+// Whether a player with this rated position can play a position, then the same for a player with a
+// first and a second one.
+int fn_8007668C(int position, int ratedPosition);
+int fn_80076644(int position, int primaryPosition, int secondaryPosition);
+}
+
 extern "C" void ReadDatabaseCursorBytes(cDatabaseTableManager* manager, char*& cursor, void* bytes,
                                         unsigned int width);
 

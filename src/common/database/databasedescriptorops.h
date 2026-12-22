@@ -1169,19 +1169,20 @@ private:
 
 // In progress. This record owns the inline bytes used by the database buffer helpers.
 struct DatabaseRecordBuffer {
+    DatabaseRecordBuffer() { Reset(); }
     void Reset();
     void SetKey(unsigned int key);
     void ClearBytes();
     DatabaseRecordBuffer& CopyFrom(const DatabaseRecordBuffer& other);
 
-    unsigned int mKey;
-    int mCachedValue;
-    unsigned int mUnknown08;
-    unsigned int mUnknown0C;
-    unsigned int mUnknown10;
+    unsigned int mKey;          // 0x00 database key of the club
+    int mLevel;                 // 0x04 the club's level of play, 0 for the majors
+    unsigned int mManagerID;    // 0x08 the club's manager
+    unsigned int mInFirstPlace; // 0x0C 1 when the club leads its division
+    unsigned int mInLastPlace;  // 0x10 1 when it is at the bottom
     unsigned int mUnknown14;
-    char mUnknown18[4];
-    char mBytes[128];
+    int mUnknown18;             // 0x18 unknown use: the third column of the club's record
+    unsigned char mBytes[128];  // 0x1C runs scored in each inning
 };
 
 

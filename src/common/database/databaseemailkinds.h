@@ -3,7 +3,7 @@
 
 #include "common/database/databaseemail.h"
 
-struct cSceneTeam;
+class cInGameTeam;
 
 // The sixteen kinds of email, by the number an email stores.
 enum DatabaseEmailKindId {
@@ -131,15 +131,15 @@ public:
     virtual int GetTextId(int part, const DatabaseCompactRow& email) const;
 
     // The total a player would reach by the end of the season at the present rate.
-    typedef int (DatabaseEmailLeaderNews::*Projection)(unsigned int player, int total, cSceneTeam* team,
+    typedef int (DatabaseEmailLeaderNews::*Projection)(unsigned int player, int total, cInGameTeam* team,
                                                      int games) const;
 
-    void SendGame(cSceneTeam* team);
-    int SendTotal(int category, unsigned int player, cSceneTeam* team, int total, int games);
+    void SendGame(cInGameTeam* team);
+    int SendTotal(int category, unsigned int player, cInGameTeam* team, int total, int games);
     Projection GetProjection(int category) const;
-    int ProjectBatting(unsigned int player, int total, cSceneTeam* team, int games) const;
-    int ProjectPitching(unsigned int player, int total, cSceneTeam* team, int games) const;
-    int ProjectWins(unsigned int player, int total, cSceneTeam* team, int games) const;
+    int ProjectBatting(unsigned int player, int total, cInGameTeam* team, int games) const;
+    int ProjectPitching(unsigned int player, int total, cInGameTeam* team, int games) const;
+    int ProjectWins(unsigned int player, int total, cInGameTeam* team, int games) const;
 
 private:
     unsigned short mBest[9]; // The highest total sent so far, by category.
@@ -156,7 +156,7 @@ public:
     virtual unsigned int GetPlayer(const DatabaseCompactRow& email) const { return 0; }
     virtual int GetTextId(int part, const DatabaseCompactRow& email) const;
 
-    int SendSeries(cSceneTeam* first, cSceneTeam* second);
+    int SendSeries(cInGameTeam* first, cInGameTeam* second);
     int WereGoalsSent() const;
     void SendGoals(unsigned int team, unsigned int strength);
     void SendWelcome(int isFirst);

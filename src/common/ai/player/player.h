@@ -9,11 +9,9 @@
 #include "common/animation/animactor.h"
 #include "common/animation/movementgoal.h"
 #include "common/assetmanager/resource_model_banks.h"
+#include "common/clamp.h"
 #include "gamelib/tunables.h"
 #include "unk/native_render_resources.h"
-
-// x limited to lo..hi; x is evaluated up to three times.
-#define CLAMP(x, lo, hi) ((x) > (hi) ? (hi) : (x) < (lo) ? (lo) : (x))
 
 // The runner slot associated with a base (0 is first, 3 is home).
 int BaseToRunnerSlot(int base);
