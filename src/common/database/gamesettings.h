@@ -53,7 +53,9 @@ public:
     char mPad024[4];     // 0x024 layout unknown
     int mFieldingErrors; // 0x028 fielders can misplay the ball
     int mUnk2C;          // 0x02C
-    char mPad030[0xF0];  // 0x030 layout unknown
+    char mPad030[0x3C];  // 0x030 layout unknown
+    int mControllerSlots[2]; // 0x06C the controller that plays each team, or -1
+    char mPad074[0xAC];  // 0x074 layout unknown
     int mAutoSkipScripts; // 0x120 scripts skip themselves when their time runs out
     char mPad124[0xB0];  // 0x124 layout unknown
     int mUnk1D4;         // 0x1D4
