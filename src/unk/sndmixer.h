@@ -1,6 +1,7 @@
 #ifndef UNK_SNDMIXER_H
 #define UNK_SNDMIXER_H
 
+#include "gamelib/gamelib.h"
 #include "gamelib/tunables.h"
 #include "unk/volumes.h"
 
@@ -145,6 +146,7 @@ public:
     float PopFlyDirectDist;
 };
 
-extern const unsigned int gMixerNameHash;
+// The mixer record that the game uses.
+static const unsigned int kMixerNameHash = HashString("test", 0);
 
 #endif

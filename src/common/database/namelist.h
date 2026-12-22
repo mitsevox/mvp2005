@@ -3,24 +3,29 @@
 #ifndef COMMON_DATABASE_NAMELIST_H
 #define COMMON_DATABASE_NAMELIST_H
 
-// The names of names.csv, held in memory while they are needed.
-struct cNameList {
-    enum { MAX_NAMES = 2000, FIRST_NAME_SIZE = 11, LAST_NAME_SIZE = 14 };
+// The names of names.csv, held in memory while they are needed. The database and the generator of players
+// each have a list.
+class cNameList {
+public:
+    // Reads the names from the disc.
+    void Load(const char* path);
+    // Picks a first and a last name at random.
+    void PickName(char* first, unsigned int firstSize, char* last, unsigned int lastSize) const;
+    // Copies the first name at one place and the last name at another, cut to the room for them.
+    void CopyName(char* first, unsigned int firstSize, unsigned int firstIndex, char* last,
+                  unsigned int lastSize, unsigned int lastIndex) const;
+    int GetCount() const { return mCount; }
 
-    char mFirstNames[MAX_NAMES][FIRST_NAME_SIZE];  // 0x0000
-    char mLastNames[MAX_NAMES][LAST_NAME_SIZE];    // 0x55F0
-    int mUnkC350[MAX_NAMES];                       // 0xC350 1 for a first name that 0x80534EA0 gives with
-                                                   //        the last name of the same place
-    int mCount;                                    // 0xE290
+private:
+    enum { kMaxNames = 2000, kFirstNameLength = 10, kLastNameLength = 13 };
+
+    void LoadFromText(const char* path);
+
+    char mFirstNames[kMaxNames][kFirstNameLength + 1]; // 0x0000
+    char mLastNames[kMaxNames][kLastNameLength + 1];   // 0x55F0
+    int mIsPair[kMaxNames];                            // 0xC350 the last name goes with the first
+    unsigned int mCount;                               // 0xE290
 };
-
-extern "C" {
-// Reads the names from the disc.
-void fn_80534E80(cNameList* list, const char* fileName);
-// Copies the first name at one place and the last name at another, cut to the room for them.
-void fn_80534F64(const cNameList* list, char* firstName, int firstSize, int first, char* lastName, int lastSize,
-                 int last);
-}
 
 void OpenNameList();
 void CloseNameList();

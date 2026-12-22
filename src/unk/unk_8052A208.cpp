@@ -4,6 +4,7 @@
 #include "common/database/databaselocale.h"
 #include "common/database/gamesettings.h"
 #include "common/database/mvppoints.h"
+#include "common/database/freeagents.h"
 #include "common/database/seasoncalendar.h"
 #include "common/database/teamrecords.h"
 #include "common/database/tradeteam.h"
@@ -13,6 +14,7 @@
 #include "common/database/playersort.h"
 #include "common/database/season.h"
 #include "common/frontend/feingame.h"
+#include "common/deleteandclear.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feutil.h"
 #include "common/spline.h"
@@ -27,6 +29,7 @@
 #include "common/database/owneritems.h"
 #include "common/database/ownerledger.h"
 #include "common/database/ownerstadium.h"
+#include "realcore/realmath.h"
 #include "realcore/realmem.h"
 #include "realcore/realsystem/synctask.h"
 #include "realcore/realstd/ustr.h"
@@ -43,32 +46,53 @@
 #include <stdlib.h>
 #include <string.h>
 
+// The larger of two numbers.
+inline float Max(float a, float b)
+{
+    return a > b ? a : b;
+}
+
+// The smaller of two numbers.
+inline float Min(float a, float b)
+{
+    return a > b ? b : a;
+}
+
+// contract.csv has been read.
+extern int gIsContractTableLoaded;
+extern ContractTable gContractTable;
+extern cRandomGenerator gDatabaseRandom;
+
+void SetSwingRatings(unsigned int player);
+void ScaleDatabaseParts(int* first, int* second, int* third, int total);
+
 extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
 
-// Zones are zero, and both splits even, until hczone.csv is read.
+// The zones are zero and the percentages even, until hczone.csv is read.
 void HotColdZoneTable::Clear()
 {
-    for (unsigned int bats = 0; bats < 2; ++bats) {
-        for (unsigned int throws = 0; throws < 2; ++throws) {
+    for (unsigned int split = 0; split < 2; ++split) {
+        for (unsigned int bats = 0; bats < 2; ++bats) {
             for (unsigned int tier = 0; tier < 3; ++tier) {
                 for (unsigned int zone = 0; zone < 9; ++zone) {
-                    mEntries[bats][throws][tier].mZones[zone] = 0;
-                    mEntries[bats][throws][tier].mFirstSplit[0] = 33;
-                    mEntries[bats][throws][tier].mFirstSplit[1] = 34;
-                    mEntries[bats][throws][tier].mFirstSplit[2] = 33;
-                    mEntries[bats][throws][tier].mFlag = 0;
-                    mEntries[bats][throws][tier].mSecondSplit[0] = 33;
-                    mEntries[bats][throws][tier].mSecondSplit[1] = 33;
-                    mEntries[bats][throws][tier].mSecondSplit[2] = 33;
+                    mEntries[split][bats][tier].mZones[zone] = 0;
+                    mEntries[split][bats][tier].mFields[0] = 33;
+                    mEntries[split][bats][tier].mFields[1] = 34;
+                    mEntries[split][bats][tier].mFields[2] = 33;
+                    mEntries[split][bats][tier].mHomeRuns = 0;
+                    mEntries[split][bats][tier].mHits[0] = 33;
+                    mEntries[split][bats][tier].mHits[1] = 33;
+                    mEntries[split][bats][tier].mHits[2] = 33;
                 }
             }
         }
     }
 }
 
-// Each line gives both hands and an L, M or H rating tier, then nine zones and seven values.
+// Each line gives the pitcher's hand, the batter's and an L, M or H rating tier, then nine zones and seven
+// percentages.
 void HotColdZoneTable::LoadFromText(const char* path)
 {
     int length = 0;
@@ -85,17 +109,17 @@ void HotColdZoneTable::LoadFromText(const char* path)
         while (cursor < end) {
             char hand;
             if ((hand = *cursor) == 'r' || hand == 'R' || hand == 'l' || hand == 'L') {
-                int bats;
+                int split;
                 if (hand == 'r' || hand == 'R')
-                    bats = 1;
+                    split = 1;
                 else
-                    bats = 0;
+                    split = 0;
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
-                int throws = 0;
+                int bats = 0;
                 if (*cursor != 'r' && *cursor != 'R')
-                    throws = 1;
+                    bats = 1;
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
@@ -110,43 +134,43 @@ void HotColdZoneTable::LoadFromText(const char* path)
                     ++cursor;
                     int value = atoi(cursor);
                     int clamped = value > 2 ? 2 : (value < 0 ? 0 : value);
-                    mEntries[bats][throws][tier].mZones[zone] = clamped;
+                    mEntries[split][bats][tier].mZones[zone] = clamped;
                 }
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
-                int first = atoi(cursor);
+                int left = atoi(cursor);
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
-                int second = atoi(cursor);
+                int center = atoi(cursor);
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
-                int third = atoi(cursor);
+                int right = atoi(cursor);
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
-                int flag = atoi(cursor);
+                int homeRuns = atoi(cursor);
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
-                int fourth = atoi(cursor);
+                int flyBalls = atoi(cursor);
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
-                int fifth = atoi(cursor);
+                int lineDrives = atoi(cursor);
                 while (cursor < end && *cursor != ',')
                     ++cursor;
                 ++cursor;
-                int sixth = atoi(cursor);
-                mEntries[bats][throws][tier].mFirstSplit[0] = first;
-                mEntries[bats][throws][tier].mFirstSplit[1] = second;
-                mEntries[bats][throws][tier].mFirstSplit[2] = third;
-                mEntries[bats][throws][tier].mFlag = flag;
-                mEntries[bats][throws][tier].mSecondSplit[0] = fourth;
-                mEntries[bats][throws][tier].mSecondSplit[1] = fifth;
-                mEntries[bats][throws][tier].mSecondSplit[2] = sixth;
+                int groundBalls = atoi(cursor);
+                mEntries[split][bats][tier].mFields[0] = left;
+                mEntries[split][bats][tier].mFields[1] = center;
+                mEntries[split][bats][tier].mFields[2] = right;
+                mEntries[split][bats][tier].mHomeRuns = homeRuns;
+                mEntries[split][bats][tier].mHits[0] = flyBalls;
+                mEntries[split][bats][tier].mHits[1] = lineDrives;
+                mEntries[split][bats][tier].mHits[2] = groundBalls;
             }
             while (*cursor != '\n' && cursor < end)
                 ++cursor;
@@ -167,109 +191,109 @@ static inline int GetRatingTier(int rating)
     return tier;
 }
 
-// Reads one of the nine zones, stored as 0, 1 or 2. A pitching hand above one falls back to the
-// batter's own hand.
-int HotColdZoneTable::GetZone(int bats, int throws, int rating, int zone) const
+// Reads one of the nine zones, stored as 0, 1 or 2, by the hand of the pitcher and the one of the batter. A
+// switch hitter counts as one who bats from the pitcher's own side.
+int HotColdZoneTable::GetZone(int split, int bats, int rating, int zone) const
 {
     int tier = GetRatingTier(rating);
-    if (throws > 1) {
-        if (bats == 1)
-            throws = 0;
+    if (bats > 1) {
+        if (split == 1)
+            bats = 0;
         else
-            throws = 1;
+            bats = 1;
     }
-    return mEntries[bats][throws][tier].mZones[zone];
+    return mEntries[split][bats][tier].mZones[zone];
 }
 
-// Reads the first value of the first three-way split.
-int HotColdZoneTable::GetFirstSplitLeft(int bats, int throws, int rating) const
+// How many percent of the balls go to left field.
+int HotColdZoneTable::GetLeftFieldPercent(int split, int bats, int rating) const
 {
     int tier = GetRatingTier(rating);
-    if (throws > 1) {
-        if (bats == 1)
-            throws = 0;
+    if (bats > 1) {
+        if (split == 1)
+            bats = 0;
         else
-            throws = 1;
+            bats = 1;
     }
-    return mEntries[bats][throws][tier].mFirstSplit[0];
+    return mEntries[split][bats][tier].mFields[0];
 }
 
-// Reads the middle value of the first three-way split.
-int HotColdZoneTable::GetFirstSplitCenter(int bats, int throws, int rating) const
+// How many go to center field.
+int HotColdZoneTable::GetCenterFieldPercent(int split, int bats, int rating) const
 {
     int tier = GetRatingTier(rating);
-    if (throws > 1) {
-        if (bats == 1)
-            throws = 0;
+    if (bats > 1) {
+        if (split == 1)
+            bats = 0;
         else
-            throws = 1;
+            bats = 1;
     }
-    return mEntries[bats][throws][tier].mFirstSplit[1];
+    return mEntries[split][bats][tier].mFields[1];
 }
 
-// Reads the last value of the first three-way split.
-int HotColdZoneTable::GetFirstSplitRight(int bats, int throws, int rating) const
+// How many go to right field.
+int HotColdZoneTable::GetRightFieldPercent(int split, int bats, int rating) const
 {
     int tier = GetRatingTier(rating);
-    if (throws > 1) {
-        if (bats == 1)
-            throws = 0;
+    if (bats > 1) {
+        if (split == 1)
+            bats = 0;
         else
-            throws = 1;
+            bats = 1;
     }
-    return mEntries[bats][throws][tier].mFirstSplit[2];
+    return mEntries[split][bats][tier].mFields[2];
 }
 
-// Reads the single value between the two splits.
-int HotColdZoneTable::GetFlag(int bats, int throws, int rating) const
+// How many percent are home runs.
+int HotColdZoneTable::GetHomeRunPercent(int split, int bats, int rating) const
 {
     int tier = GetRatingTier(rating);
-    if (throws > 1) {
-        if (bats == 1)
-            throws = 0;
+    if (bats > 1) {
+        if (split == 1)
+            bats = 0;
         else
-            throws = 1;
+            bats = 1;
     }
-    return mEntries[bats][throws][tier].mFlag;
+    return mEntries[split][bats][tier].mHomeRuns;
 }
 
-// Reads the first value of the second three-way split.
-int HotColdZoneTable::GetSecondSplitLeft(int bats, int throws, int rating) const
+// How many percent are fly balls.
+int HotColdZoneTable::GetFlyBallPercent(int split, int bats, int rating) const
 {
     int tier = GetRatingTier(rating);
-    if (throws > 1) {
-        if (bats == 1)
-            throws = 0;
+    if (bats > 1) {
+        if (split == 1)
+            bats = 0;
         else
-            throws = 1;
+            bats = 1;
     }
-    return mEntries[bats][throws][tier].mSecondSplit[0];
+    return mEntries[split][bats][tier].mHits[0];
 }
 
-// Reads the middle value of the second three-way split.
-int HotColdZoneTable::GetSecondSplitCenter(int bats, int throws, int rating) const
+// How many are line drives.
+int HotColdZoneTable::GetLineDrivePercent(int split, int bats, int rating) const
 {
     int tier = GetRatingTier(rating);
-    if (throws > 1) {
-        if (bats == 1)
-            throws = 0;
+    if (bats > 1) {
+        if (split == 1)
+            bats = 0;
         else
-            throws = 1;
+            bats = 1;
     }
-    return mEntries[bats][throws][tier].mSecondSplit[1];
+    return mEntries[split][bats][tier].mHits[1];
 }
 
-// Reads the last value of the second three-way split.
-int HotColdZoneTable::GetSecondSplitRight(int bats, int throws, int rating) const
+// How many are ground balls.
+int HotColdZoneTable::GetGroundBallPercent(int split, int bats, int rating) const
 {
     int tier = GetRatingTier(rating);
-    if (throws > 1) {
-        if (bats == 1)
-            throws = 0;
+    if (bats > 1) {
+        if (split == 1)
+            bats = 0;
         else
-            throws = 1;
+            bats = 1;
     }
-    return mEntries[bats][throws][tier].mSecondSplit[2];
+    return mEntries[split][bats][tier].mHits[2];
 }
 
 // Clears the fourteen row values and their five associated floats.
@@ -721,13 +745,13 @@ void HitterTendencyTable::LoadFromText(const char* path)
 }
 
 // Replaces all four fields in the selected mixed row.
-void EthnicityTable::SetRow(unsigned int index, unsigned int ethnicity, unsigned int second,
-                            unsigned int third, float value)
+void EthnicityTable::SetRow(unsigned int index, unsigned int ethnicity, unsigned int skinTone,
+                            unsigned int face, float value)
 {
     mRows[index].mEthnicity = ethnicity;
     mRows[index].mValue = value;
-    mRows[index].mWord8 = second;
-    mRows[index].mWordC = third;
+    mRows[index].mSkinTone = skinTone;
+    mRows[index].mFace = face;
 }
 
 // Reads the float that accompanies a stored record.
@@ -757,8 +781,8 @@ void EthnicityTable::Clear()
     for (unsigned int index = 0; index < 15; ++index) {
         mRows[index].mEthnicity = 0;
         mRows[index].mValue = 0.0f;
-        mRows[index].mWord8 = 0;
-        mRows[index].mWordC = 0;
+        mRows[index].mSkinTone = 0;
+        mRows[index].mFace = 0;
     }
 }
 
@@ -1303,6 +1327,316 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
             while (cursor < end && *cursor != '\n')
                 ++cursor;
             ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 6);
+}
+
+// Reads contract.csv, the first time it is needed.
+void ContractTable::Load(const char* path)
+{
+    if (!gIsContractTableLoaded) {
+        LoadProgressBuffer();
+        gIsContractTableLoaded = 1;
+        LoadFromText(path);
+        ReleaseProgressBuffer();
+    }
+}
+
+// Ages below 18 use the first row. The last row allowed is for 62, though the table ends at 45.
+static inline unsigned int GetContractRow(int age)
+{
+    unsigned int row = age > 18 ? age - 18 : 0;
+    if (row > 44)
+        row = 44;
+    return row;
+}
+
+// Stores the first of three salaries, in steps. Nothing known reads them.
+void ContractTable::SetFirstSalary(int age, int stars, int steps)
+{
+    mEntries[GetContractRow(age)][stars].mSalaries[0] = steps;
+}
+
+// Stores the second one.
+void ContractTable::SetSecondSalary(int age, int stars, int steps)
+{
+    mEntries[GetContractRow(age)][stars].mSalaries[1] = steps;
+}
+
+// Stores the third one.
+void ContractTable::SetThirdSalary(int age, int stars, int steps)
+{
+    mEntries[GetContractRow(age)][stars].mSalaries[2] = steps;
+}
+
+// Stores how many years a player asks for.
+void ContractTable::SetYears(int age, int stars, int years)
+{
+    mEntries[GetContractRow(age)][stars].mYears = years;
+}
+
+// Stores the fewest years a player takes.
+void ContractTable::SetFewestYears(int age, int stars, int years)
+{
+    mEntries[GetContractRow(age)][stars].mFewestYears = years;
+}
+
+// Stores the most years a player takes.
+void ContractTable::SetMostYears(int age, int stars, int years)
+{
+    mEntries[GetContractRow(age)][stars].mMostYears = years;
+}
+
+// How many years a player asks for.
+int ContractTable::GetYears(int age, int stars) const
+{
+    return mEntries[GetContractRow(age)][stars].mYears;
+}
+
+// The fewest years a player takes.
+int ContractTable::GetFewestYears(int age, int stars) const
+{
+    return mEntries[GetContractRow(age)][stars].mFewestYears;
+}
+
+// The most years a player takes.
+int ContractTable::GetMostYears(int age, int stars) const
+{
+    return mEntries[GetContractRow(age)][stars].mMostYears;
+}
+
+// Clears every entry.
+void ContractTable::Clear()
+{
+    for (unsigned int row = 0; row < kNumAges; ++row) {
+        for (unsigned int stars = 0; stars < 5; ++stars) {
+            mEntries[row][stars].mSalaries[0] = 0;
+            mEntries[row][stars].mSalaries[1] = 0;
+            mEntries[row][stars].mSalaries[2] = 0;
+            mEntries[row][stars].mYears = 0;
+            mEntries[row][stars].mFewestYears = 0;
+            mEntries[row][stars].mMostYears = 0;
+        }
+    }
+}
+
+// Each line gives an age and a star rating, then three salaries, the years a player asks for and the
+// fewest and most that are taken.
+void ContractTable::LoadFromText(const char* path)
+{
+    float base = lbl_8061930C->GetSalaryBase();
+    float step = lbl_8061930C->GetSalaryStep();
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0x100, 7, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int age = atoi(cursor);
+            if (age) {
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int stars = atoi(cursor) - 1;
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int first = (int)((atoi(cursor) - base) / step);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int second = (int)((atoi(cursor) - base) / step);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int third = (int)((atoi(cursor) - base) / step);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int years = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int fewestYears = atoi(cursor);
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int mostYears = atoi(cursor);
+                SetFirstSalary(age, stars, CLAMP(first, 0, 255));
+                SetSecondSalary(age, stars, CLAMP(second, 0, 255));
+                SetThirdSalary(age, stars, CLAMP(third, 0, 255));
+                SetYears(age, stars, years);
+                SetFewestYears(age, stars, fewestYears);
+                SetMostYears(age, stars, mostYears);
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 7);
+}
+
+// The odds that a club gives a player of an age and star rating a new contract. Ages out of the table
+// use its first or last row.
+float ResignTable::GetValue(int age, int stars) const
+{
+    age -= 18;
+    if (age < 0)
+        age = 0;
+    if (age > kNumAges - 1)
+        age = kNumAges - 1;
+    if (stars < 0)
+        stars = 0;
+    if (stars > 4)
+        stars = 4;
+    float value = mValues[age][stars];
+    value = MAX(MIN(value, 1.0f), 0.0f);
+    return value;
+}
+
+// Clears the odds.
+void ResignTable::Clear()
+{
+    for (int row = 0; row < kNumAges; ++row)
+        for (int column = 0; column < 5; ++column)
+            mValues[row][column] = 0.0f;
+}
+
+// Each line gives an age, a star rating and the odds in percent.
+void ResignTable::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0, 0xE, &length);
+    char* end = text + length;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        char c = *++cursor;
+        while (cursor < end) {
+            while (cursor < end && (c < '0' || c > '9') && c != '-')
+                c = *++cursor;
+            int age = atoi(cursor);
+            if (age) {
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int stars = atoi(cursor) - 1;
+                if (stars < 0)
+                    stars = 0;
+                if (stars > 4)
+                    stars = 4;
+                while (cursor < end && *cursor != ',')
+                    ++cursor;
+                ++cursor;
+                int percent = atoi(cursor);
+                unsigned int row = age - 18;
+                if (row > kNumAges - 1)
+                    row = kNumAges - 1;
+                float value = percent * 0.01f;
+                value = MAX(MIN(value, 1.0f), 0.0f);
+                mValues[row][stars] = value;
+            }
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+        }
+    }
+    ReleaseResourceArchiveBuffer(text, 0xE);
+}
+
+// Reads the names from a file.
+void cNameList::Load(const char* path)
+{
+    LoadFromText(path);
+}
+
+// Picks a first and a last name at random. Some first names always bring the last name beside them.
+void cNameList::PickName(char* first, unsigned int firstSize, char* last, unsigned int lastSize) const
+{
+    unsigned int firstIndex = mCount ? rand() % mCount : 0;
+    unsigned int lastIndex = mCount ? rand() % mCount : 0;
+    if (mIsPair[firstIndex] == 1)
+        lastIndex = firstIndex;
+    CopyName(first, firstSize, firstIndex, last, lastSize, lastIndex);
+}
+
+// Copies a first and a last name, cut to the room there is.
+void cNameList::CopyName(char* first, unsigned int firstSize, unsigned int firstIndex, char* last,
+                         unsigned int lastSize, unsigned int lastIndex) const
+{
+    if (strlen(mFirstNames[firstIndex]) >= firstSize) {
+        strncpy(first, mFirstNames[firstIndex], firstSize - 1);
+        first[firstSize - 1] = 0;
+    } else {
+        strcpy(first, mFirstNames[firstIndex]);
+    }
+    if (strlen(mLastNames[lastIndex]) >= lastSize) {
+        strncpy(last, mLastNames[lastIndex], lastSize - 1);
+        last[lastSize - 1] = 0;
+    } else {
+        strcpy(last, mLastNames[lastIndex]);
+    }
+}
+
+// Each line gives a first and a last name, and whether the two belong together.
+void cNameList::LoadFromText(const char* path)
+{
+    int length = 0;
+    char* text = (char*)fn_802B9300(path, 0, 6, &length);
+    char* end = text + length;
+    mCount = 0;
+    if (text && length > 0) {
+        char* cursor = text;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        ++cursor;
+        while (cursor < end) {
+            char c = *cursor;
+            while ((c < 'a' || c > 'z') && (c < 'A' || c > 'Z'))
+                c = *++cursor;
+            char* first = cursor;
+            while (c != ',' && cursor < end)
+                c = *++cursor;
+            int firstLength = cursor - first;
+            c = *++cursor;
+            char* last = cursor;
+            while (c != ',' && cursor < end)
+                c = *++cursor;
+            int lastLength = cursor - last;
+            ++cursor;
+            int isPair = atoi(cursor);
+            while (cursor < end && *cursor != '\n')
+                ++cursor;
+            ++cursor;
+            if (firstLength <= kFirstNameLength) {
+                strncpy(mFirstNames[mCount], first, firstLength);
+                mFirstNames[mCount][firstLength] = 0;
+            } else {
+                strncpy(mFirstNames[mCount], first, kFirstNameLength);
+                mFirstNames[mCount][kFirstNameLength] = 0;
+            }
+            if (lastLength <= kLastNameLength) {
+                strncpy(mLastNames[mCount], last, lastLength);
+                mLastNames[mCount][lastLength] = 0;
+            } else {
+                strncpy(mLastNames[mCount], last, kLastNameLength);
+                mLastNames[mCount][kLastNameLength] = 0;
+            }
+            if (isPair)
+                mIsPair[mCount] = 1;
+            else
+                mIsPair[mCount] = 0;
+            ++mCount;
+            if (mCount >= kMaxNames)
+                break;
         }
     }
     ReleaseResourceArchiveBuffer(text, 6);
@@ -2014,11 +2348,6 @@ void fn_80552638(int isOn);
 int fn_80552BE0(unsigned int player, int position, int* reason);
 int fn_8055207C(float strength);
 int fn_80552D98();
-void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
-int fn_8055ADD4(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AE1C(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AE68(DatabaseTeamRatings* ratings, unsigned int team);
-int fn_8055AEB4(DatabaseTeamRatings* ratings, unsigned int team);
 }
 
 // Text with its own storage.
@@ -2048,15 +2377,6 @@ static inline float RandomFraction()
 extern "C" {
 void fn_80542FCC();
 int fn_80545BB8(DatabaseLinkRow* trade, int unk);
-int fn_8055AF00(DatabaseTeamRatings* ratings, unsigned int team);
-// Whether a team is one of the three rivals of another.
-int fn_8055B078(cTeamRivals* rivals, unsigned int team, unsigned int opponent);
-}
-
-// The larger of two numbers.
-inline float Max(float a, float b)
-{
-    return a > b ? a : b;
 }
 
 extern "C" {
@@ -2064,11 +2384,28 @@ int strcasecmp(const char* first, const char* second);
 void fn_8055F5A0(unsigned int team);
 // The position a club needs most.
 int fn_8056087C(unsigned int team);
-void fn_80563F3C(cPlayerDemands* demands, unsigned int team, unsigned int player, float* salary, int* years,
-                 int* unk8, int unk1, int unk2);
-void fn_80564ABC(cStaffDemands* demands, unsigned int organization, unsigned int member, int position,
-                 float* salary, int* years, int isUser);
+// Whether a player would earn his place in a team.
+int fn_8055F104(unsigned int team, unsigned int player, int unk, int* unk2);
 }
+
+// What a free agent without an offer is said to have.
+extern int gNoOfferStatus;
+extern cContract gNoOfferContract;
+extern unsigned int gNoOfferTeam;
+// How far down its list a club's choice of a free agent is: 1 to 10, where 0 would be the best player.
+extern const char kChoiceRanks[26];
+
+// The free agent a club would like to have, and what the player asks for.
+struct cFreeAgentChoice {
+    int mIndex;           // 0x00 the place in the list
+    int mUnk04;
+    unsigned int mPlayer; // 0x08
+    cContract mContract;  // 0x0C
+};
+
+int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank, cFreeAgentChoice* choice);
+int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned int team, float salary,
+                       unsigned int years, int role, int isUser, int level);
 
 // EA's short names of the thirty clubs, twice.
 extern const char* kOrganizationNames[30];
@@ -4592,21 +4929,21 @@ int cPlayerDraft::Pick(unsigned int player)
         manager->AddTeamPlayer(team, player);
         cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
         float salary;
-        int years;
-        int unk;
-        fn_80563F3C(demands, team, player, &salary, &years, &unk, 1, 1);
+        unsigned int years;
+        int role;
+        demands->Ask(team, player, &salary, &years, &role, 1, 1);
         cContract now;
         cContract next;
         cContract wanted;
         next.mSalary = salary;
         next.mYears = years;
-        next.mRole = unk;
+        next.mRole = role;
         now.mSalary = manager->GetSalary(manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
         now.mYears = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player);
-        now.mRole = unk;
-        wanted.mSalary = demands->mUnk08;
-        wanted.mYears = demands->mUnk10;
-        wanted.mRole = demands->mUnk18;
+        now.mRole = role;
+        wanted.mSalary = demands->mLowestSalary;
+        wanted.mYears = demands->mFewestYears;
+        wanted.mRole = demands->mLowestRole;
         lbl_8061930C->SetContractAdjustments(player, &now, &next, &wanted);
     }
     if (mPicksLeft > 0) {
@@ -4747,7 +5084,7 @@ void cPlayerDraft::FillUserStaff(int)
         int table = GetStaffKind(empty[i]);
         ListFreeStaff(&staff, table);
         SortStaffByRating(&staff, table, 1);
-        fn_80564ABC(demands, organization, staff[0], empty[i], &offer.mSalary, &offer.mYears, 1);
+        demands->Ask(organization, staff[0], empty[i], &offer.mSalary, &offer.mYears, 1);
         manager->HireStaff(staff[0], organization, empty[i], &offer, &offer, &offer);
     }
     for (i = 0; i < numExpired; ++i) {
@@ -4758,10 +5095,10 @@ void cPlayerDraft::FillUserStaff(int)
         if (staff.GetCount() != 0
             && manager->GetStaffRating(table, staff[0]) > manager->GetStaffRating(table, member)) {
             manager->ReleaseStaff(member, organization);
-            fn_80564ABC(demands, organization, staff[0], expired[i], &offer.mSalary, &offer.mYears, 1);
+            demands->Ask(organization, staff[0], expired[i], &offer.mSalary, &offer.mYears, 1);
             manager->HireStaff(staff[0], organization, expired[i], &offer, &offer, &offer);
         } else {
-            fn_80564ABC(demands, organization, member, expired[i], &offer.mSalary, &offer.mYears, 1);
+            demands->Ask(organization, member, expired[i], &offer.mSalary, &offer.mYears, 1);
             manager->ExtendStaffContract(member, expired[i], &offer, &offer, &offer, organization);
         }
     }
@@ -5073,8 +5410,8 @@ int cPlayerDraft::PickStaff(int field)
         cStaffOffer offer;
         int position = GetFieldStaffPosition(field);
         int table = GetStaffKind(position);
-        fn_80564ABC(cSeason::Get()->GetStaffDemands(), mStaffTurns.GetPicked(), current, position,
-                    &offer.mSalary, &offer.mYears, 0);
+        cSeason::Get()->GetStaffDemands()->Ask(mStaffTurns.GetPicked(), current, position, &offer.mSalary,
+                                               &offer.mYears, 0);
         SetStaffSalarySteps(table, current, manager->GetStaffSalarySteps(offer.mSalary));
         SetStaffContractYears(table, current, offer.mYears);
         result = 0;
@@ -5090,8 +5427,8 @@ int cPlayerDraft::SignStaff(int field, unsigned int member)
         cDatabaseTableManager* manager = lbl_8061930C;
         cStaffOffer offer;
         int position = GetFieldStaffPosition(field);
-        fn_80564ABC(cSeason::Get()->GetStaffDemands(), mStaffTurns.GetPicked(), member, position,
-                    &offer.mSalary, &offer.mYears, 0);
+        cSeason::Get()->GetStaffDemands()->Ask(mStaffTurns.GetPicked(), member, position, &offer.mSalary,
+                                               &offer.mYears, 0);
         int code = manager->GetStaffSalarySteps(offer.mSalary);
         int table = GetStaffKind(position);
         SetStaffSalarySteps(table, member, code);
@@ -5251,6 +5588,1224 @@ void cPlayerDraft::SetOrder()
     ListMajorLeagueTeams(&mTurns);
     for (int turn = 0; turn < numTeams; ++turn)
         mTurns.Set(turn, order[turn]);
+}
+
+// Starts with no offer.
+cFreeAgentOffer::cFreeAgentOffer()
+{
+    Clear();
+}
+
+// Takes a club's offer when it is a higher salary, or when the club changes its own offer.
+void cFreeAgentOffer::Improve(unsigned int team, unsigned int player, int round, const cContract& contract)
+{
+    if (mContract.mSalary < contract.mSalary || team == mTeam) {
+        mTeam = team;
+        mPlayer = player;
+        mContract = contract;
+        mRound = round;
+        mStatus = OFFER_OPEN;
+    }
+}
+
+// Says what has become of the offer.
+void cFreeAgentOffer::SetStatus(int status)
+{
+    mStatus = status;
+}
+
+// Keeps what the user has offered, for the menus.
+void cFreeAgentOffer::SetUserContract(const cContract& contract)
+{
+    mUserContract = contract;
+}
+
+// Forgets the offer. What the user offered stays.
+void cFreeAgentOffer::Clear()
+{
+    mPlayer = 0;
+    mContract.mSalary = 0.0f;
+    mContract.mRole = 0;
+    mContract.mYears = 0;
+    mTeam = 0;
+    mRound = 0;
+    mStatus = OFFER_OPEN;
+}
+
+// Starts without offers.
+cFreeAgentOffers::cFreeAgentOffers()
+{
+    Clear();
+}
+
+// Forgets all the offers and ends the round.
+void cFreeAgentOffers::Clear()
+{
+    for (int i = 0; i < kMaxOffers; ++i)
+        mOffers[i].Clear();
+    mCount = 0;
+    mRound.Clear();
+}
+
+// Takes an offer out of the list and closes the gap.
+void cFreeAgentOffers::RemoveOffer(int index)
+{
+    if (index < mCount) {
+        int last = mCount - 1;
+        int i;
+        for (i = index; i < last; ++i)
+            mOffers[i] = mOffers[i + 1];
+        mOffers[i].Clear();
+        --mCount;
+    }
+}
+
+// Takes out all the offers with a status.
+void cFreeAgentOffers::RemoveOffers(int status)
+{
+    for (int i = mCount - 1; i >= 0; --i) {
+        if (mOffers[i].GetStatus() == status)
+            RemoveOffer(i);
+    }
+}
+
+// The place of a player's offer in the list, or -1.
+int cFreeAgentOffers::FindOffer(unsigned int player) const
+{
+    for (int i = 0; i < kMaxOffers; ++i) {
+        if (mOffers[i].GetPlayer() == player)
+            return i;
+    }
+    return -1;
+}
+
+// Makes a player an offer and returns its place in the list. A full list loses the offers that were
+// accepted, or else those that are closed, or else the first one.
+int cFreeAgentOffers::AddOffer(unsigned int team, unsigned int player, const cContract& contract, int round,
+                               int isUser)
+{
+    if (mCount == kMaxOffers) {
+        RemoveOffers(OFFER_ACCEPTED);
+        if (mCount == kMaxOffers) {
+            RemoveOffers(OFFER_CLOSED);
+            if (mCount == kMaxOffers)
+                RemoveOffer(0);
+        }
+    }
+    int index = FindOffer(player);
+    if (index == -1)
+        index = mCount++;
+    mOffers[index].Improve(team, player, round, contract);
+    if (isUser)
+        mOffers[index].SetUserContract(contract);
+    return index;
+}
+
+// Takes back what an organization offered a player. The list keeps the offer when it is another
+// club's by now.
+void cFreeAgentOffers::WithdrawOffer(unsigned int player, unsigned int organization)
+{
+    int index = FindOffer(player);
+    if (index != -1) {
+        cContract none;
+        none.mSalary = 0.0f;
+        none.mYears = 0;
+        mOffers[index].SetUserContract(none);
+        if (organization == GetTeam(index))
+            RemoveOffer(index);
+    }
+}
+
+// Whether a player has an offer.
+int cFreeAgentOffers::HasOffer(unsigned int player) const
+{
+    return FindOffer(player) != -1;
+}
+
+// What has become of a player's offer.
+const int& cFreeAgentOffers::GetPlayerStatus(unsigned int player) const
+{
+    int index = FindOffer(player);
+    if (index != -1)
+        return mOffers[index].GetStatus();
+    return gNoOfferStatus;
+}
+
+// The contract that a player is offered.
+const cContract& cFreeAgentOffers::GetPlayerContract(unsigned int player) const
+{
+    int index = FindOffer(player);
+    if (index != -1)
+        return mOffers[index].GetContract();
+    return gNoOfferContract;
+}
+
+// The team that has made a player's offer, or 0.
+unsigned int cFreeAgentOffers::GetPlayerTeam(unsigned int player) const
+{
+    int index = FindOffer(player);
+    if (index != -1)
+        return mOffers[index].GetTeam();
+    return gNoOfferTeam;
+}
+
+// The team that has made an offer.
+unsigned int cFreeAgentOffers::GetTeam(int index) const
+{
+    return mOffers[index].GetTeam();
+}
+
+// The player who has an offer.
+unsigned int cFreeAgentOffers::GetPlayer(int index) const
+{
+    return mOffers[index].GetPlayer();
+}
+
+// What has become of an offer.
+const int& cFreeAgentOffers::GetStatus(int index) const
+{
+    return mOffers[index].GetStatus();
+}
+
+// The contract that is offered.
+const cContract& cFreeAgentOffers::GetContract(int index) const
+{
+    return mOffers[index].GetContract();
+}
+
+// What the user offered the player last.
+const cContract& cFreeAgentOffers::GetUserContract(int index) const
+{
+    return mOffers[index].GetUserContract();
+}
+
+// The round an offer was made in.
+const int& cFreeAgentOffers::GetRound(int index) const
+{
+    return mOffers[index].GetRound();
+}
+
+// Starts a round of offers.
+void cFreeAgentOffers::StartRound(int round)
+{
+    mRound.Start(round);
+    mRound.mPlayers.Clear();
+}
+
+// Plays the next stage of the round. First the players answer. An offer from this round waits, an older
+// one is the likelier to get its answer the more rounds it has waited, and in the last round every one
+// does. Then the clubs of the computer each look at a player, five times. A club acts only on a player who
+// has an offer from another club. While that one is open it tries to outbid it half of the time, as far
+// as its money goes. When it is over the club signs the player for the least he takes.
+void cFreeAgentOffers::Update()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
+    int round = mRound.GetRound();
+    cPlayerList<3250>* players = &mRound.mPlayers;
+    switch (mRound.mStage) {
+    case STAGE_ANSWER: {
+        int count = mCount;
+        bool hasAnswers = false;
+        for (int i = 0; i < count; ++i) {
+            if (GetStatus(i) != OFFER_OPEN)
+                continue;
+            int waitChance = (64 >> (round - GetRound(i))) + 15;
+            if (round == kLastRound)
+                waitChance = 0;
+            if (rand() % 64 >= waitChance) {
+                cContract contract = GetContract(i);
+                unsigned int team = GetTeam(i);
+                unsigned int player = GetPlayer(i);
+                float markup = 0.0f;
+                float salary;
+                unsigned int years;
+                int role;
+                demands->Ask(team, player, &salary, &years, &role, 1, 0);
+                if (demands->IsAcceptable(player, team, contract.mSalary, contract.mYears, contract.mRole, markup)
+                    && SignOrExtendPlayer(demands, player, team, contract.mSalary, contract.mYears,
+                                          contract.mRole, 0, 0) == 0) {
+                    mOffers[i].SetStatus(manager->GetOrganization(team) == manager->GetLabelRowWord(0)
+                                             ? OFFER_ACCEPTED
+                                             : OFFER_CLOSED);
+                    hasAnswers |= true;
+                } else {
+                    mOffers[i].SetStatus(OFFER_CLOSED);
+                    hasAnswers |= true;
+                }
+            }
+        }
+        mRound.SetHasAnswers(hasAnswers);
+        mRound.mPlayers.Clear();
+        ListFreeAgents(&mRound.mPlayers, 0);
+        break;
+    }
+    case STAGE_OFFER:
+    case STAGE_OFFER + 1:
+    case STAGE_OFFER + 2:
+    case STAGE_OFFER + 3:
+    case STAGE_LAST_OFFER: {
+        unsigned int numOrganizations = manager->CountPayloadRows();
+        unsigned int numUsers = manager->CountLabelRows();
+        for (unsigned int row = 0; row < numOrganizations; ++row) {
+            SYNCTASK_run(0);
+            if (!manager->ReadPayloadIntByRow(ORG_IS_FRANCHISE, row))
+                continue;
+            unsigned int organization = manager->GetPayloadRowKey(row);
+            unsigned int team = manager->ReadPayloadReferenceByRow(ORG_TEAM_MLB, row);
+            int isUser = 0;
+            for (unsigned int i = 0; i < numUsers; ++i) {
+                if (organization == manager->GetLabelRowWord(i)) {
+                    isUser = 1;
+                    break;
+                }
+            }
+            if (isUser)
+                continue;
+            cFreeAgentChoice choice;
+            if (!ChooseFreeAgent(organization, players, kChoiceRanks[rand() % 26], &choice))
+                continue;
+            float salary;
+            unsigned int years;
+            int role;
+            demands->Ask(team, choice.mPlayer, &salary, &years, &role, 1, 0);
+            int hasOffer = HasOffer(choice.mPlayer);
+            if (hasOffer && GetPlayerStatus(choice.mPlayer) == OFFER_OPEN
+                && GetTeam(FindOffer(choice.mPlayer)) != team) {
+                if (rand() % 4 & 1) {
+                    float moneyLeft = manager->GetMoneyLeft(organization);
+                    if (salary <= GetPlayerContract(choice.mPlayer).mSalary) {
+                        choice.mContract = GetPlayerContract(choice.mPlayer);
+                        float raised = choice.mContract.mSalary + rand() % 3 * manager->GetSalaryBase();
+                        if (raised > salary * 2.5f)
+                            raised = salary * 2.5f;
+                        choice.mContract.mSalary = raised;
+                        if (choice.mContract.mSalary > manager->GetMaximumSalary())
+                            choice.mContract.mSalary = manager->GetMaximumSalary();
+                    } else {
+                        choice.mContract.mSalary = salary;
+                    }
+                    float lowest = demands->mLowestSalary;
+                    if (choice.mContract.mSalary < lowest)
+                        choice.mContract.mSalary = lowest;
+                    if (choice.mContract.mSalary < moneyLeft)
+                        AddOffer(team, choice.mPlayer, choice.mContract, round, 0);
+                }
+            } else if (hasOffer && GetTeam(FindOffer(choice.mPlayer)) != team) {
+                if (demands->IsAcceptable(choice.mPlayer, team, demands->mLowestSalary, demands->mFewestYears,
+                                          demands->mLowestRole, 0.0f)
+                    && SignOrExtendPlayer(demands, choice.mPlayer, team, demands->mLowestSalary,
+                                          demands->mFewestYears, demands->mLowestRole, 0, 0) == 0)
+                    players->Remove(choice.mIndex);
+            }
+        }
+        break;
+    }
+    case STAGE_DONE:
+        break;
+    }
+    ++mRound.mStage;
+}
+
+// Signs a player for a team: a free agent gets a new contract, and one who has a team has his own
+// extended. The menus go through the season. Returns 0 when it is done.
+int SignOrExtendPlayer(cPlayerDemands* demands, unsigned int player, unsigned int team, float salary,
+                       unsigned int years, int role, int isUser, int level)
+{
+    cContract contract;
+    cContract demand;
+    cContract lowest;
+    contract.mSalary = salary;
+    contract.mYears = years;
+    contract.mRole = role;
+    demand.mSalary = demands->mSalary;
+    demand.mYears = demands->mYears;
+    demand.mRole = demands->mRole;
+    lowest.mSalary = demands->mLowestSalary;
+    lowest.mYears = demands->mFewestYears;
+    lowest.mRole = demands->mLowestRole;
+    if (isUser)
+        return cSeason::Get()->SignPlayer(player, contract.mSalary, years, level);
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int organization = manager->GetOrganization(team);
+    return manager->GetPlayerTeam(player)
+               ? manager->ExtendContract(player, &contract, &demand, &lowest)
+               : manager->SignPlayer(player, organization, &contract, &demand, &lowest, level);
+}
+
+// Where a pitch breaks to, in eight directions: 0 is up and 4 down, 1 to 3 go to one side, and 5 to 7 to
+// the other, that of a right-hander's slider. Curves and screwballs get one of three by chance.
+int ChooseBreakDirection(int throws, int pitch)
+{
+    int direction;
+    int turn;
+    switch (pitch) {
+    case PITCH_CURVE:
+        direction = 2;
+        if (throws == HAND_RIGHT)
+            direction = 4;
+        turn = rand() % 3;
+        direction += turn;
+        break;
+    case PITCH_SCREWBALL:
+        direction = 4;
+        if (throws == HAND_RIGHT)
+            direction = 2;
+        turn = rand() % 3;
+        direction += turn;
+        break;
+    case PITCH_SLIDER:
+        direction = 2;
+        if (throws == HAND_RIGHT)
+            direction = 6;
+        break;
+    case PITCH_CHANGEUP:
+    case PITCH_KNUCKLE:
+    case PITCH_SINKER:
+    case PITCH_SPLITFINGER:
+        direction = 4;
+        break;
+    case PITCH_TWOSEAM:
+        direction = 3;
+        if (throws == HAND_RIGHT)
+            direction = 5;
+        break;
+    case PITCH_CUTTER:
+        direction = 1;
+        if (throws == HAND_RIGHT)
+            direction = 7;
+        break;
+    default:
+        direction = 0;
+        break;
+    }
+    return direction;
+}
+
+// Reads the tables from the disc.
+cPlayerGenTables::cPlayerGenTables()
+{
+    mNames.Load("names.csv");
+    mPower.Fill("power.csv");
+    mContact.Fill("contact.csv");
+    mBaserunning.Fill("baserun.csv");
+    mFielding.Fill("fielding.csv");
+    mMovement.Fill("movement.csv");
+    mStamina.Fill("stamina.csv");
+    mControl.Fill("control.csv");
+    mBunting.Fill("buntgen.csv");
+    mHitterTendencies.Fill("hittend.csv");
+    mPickoff.Fill("pickoff.csv");
+    mPlatePitching.Fill("platepit.csv");
+    mDurability.Fill("durable.csv");
+    mPlateDiscipline.Fill("discipli.csv");
+    mEthnicities.Fill("ethnic.csv");
+    mHairStyles.Fill("hair.csv");
+    mHeights.Fill("height.csv");
+    mWeights.Fill("weight.csv");
+    mBodyTypes.Fill("body.csv");
+    mSecondaryPositions.Fill("secpos.csv");
+    mFastballSpeeds.Fill("4sfbvel.csv");
+    mKnuckleballSpeeds.Fill("knuckle.csv");
+    mHotColdZones.Fill("hczone.csv");
+    mPositions.Fill("star.csv");
+}
+
+// Marks every pitch as one that the pitcher does not throw yet.
+inline void cPlayerGenerator::ClearPitches()
+{
+    for (unsigned int i = 0; i < kNumPitches; ++i)
+        mPitches[i].mIsUsed = 0;
+}
+
+// Sets how common each pitch is, in percent.
+cPlayerGenerator::cPlayerGenerator()
+{
+    ClearPitches();
+    mPitches[PITCHTYPE_NONE].mOdds = 100.0f;
+    mPitches[PITCH_CHANGEUP].mOdds = 80.0f;
+    mPitches[PITCH_CURVE].mOdds = 90.0f;
+    mPitches[PITCH_KNUCKLE].mOdds = 5.0f;
+    mPitches[PITCH_SCREWBALL].mOdds = 5.0f;
+    mPitches[PITCH_SINKER].mOdds = 30.0f;
+    mPitches[PITCH_SLIDER].mOdds = 50.0f;
+    mPitches[PITCH_SPLITFINGER].mOdds = 50.0f;
+    mPitches[PITCH_TWOSEAM].mOdds = 95.0f;
+    mPitches[PITCH_CUTTER].mOdds = 10.0f;
+    mPitches[PITCH_CIRCLECHANGE].mOdds = 5.0f;
+    mPitches[PITCH_FORKBALL].mOdds = 5.0f;
+    mPitches[PITCH_KNUCKLECURVE].mOdds = 5.0f;
+    mPitches[PITCH_PALMBALL].mOdds = 5.0f;
+    mPitches[PITCH_SLURVE].mOdds = 5.0f;
+}
+
+// The lowest rating of each step of five.
+const unsigned char kRatingSteps[20] = {
+    0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95
+};
+
+// Makes a player: draws everything from the tables, and writes it to the rows of the player or to those
+// of a new one. The stars are kept unless new ones are asked for, and a pitcher stays one.
+unsigned int cPlayerGenerator::Generate(unsigned int player, int newPotential)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int key = player;
+    unsigned int i;
+    int position = POSITION_FIRST_BASE;
+    int secondary;
+    int stars = 0;
+    float roll;
+    float roll2;
+    if (newPotential == 1 || key == 0) {
+        // The position is drawn only after this, so everyone's stars come from the row of the first basemen.
+        roll = GetRandomFraction();
+        roll2 = 0.0f;
+        for (i = 0; i < 5; ++i) {
+            roll2 += mPositions.GetValue(position, i);
+            if (roll < roll2) {
+                stars = i;
+                break;
+            }
+        }
+    } else {
+        stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, key);
+    }
+    if (player == 0) {
+        int tries = 0;
+        do {
+            roll2 = GetRandomFraction();
+            ++tries;
+            roll = 0.0f;
+            for (i = 0; i < NUM_RATED_POSITIONS; ++i) {
+                roll += mPositions.GetRowValue(i);
+                if (roll2 < roll) {
+                    position = i;
+                    break;
+                }
+            }
+            if (tries > 10) {
+                position = POSITION_FIRST_BASE;
+                break;
+            }
+        } while (manager->CountExtendedTableRows() >= kMaxPitchers
+                 && (position == POSITION_PITCHER || position == POSITION_RELIEVER));
+        roll2 = GetRandomFraction();
+        secondary = mSecondaryPositions.PickPosition(position, roll2);
+    } else {
+        position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+        secondary = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, player);
+        if (position != POSITION_PITCHER && position != POSITION_RELIEVER) {
+            do {
+                roll2 = GetRandomFraction();
+                roll = 0.0f;
+                for (i = 0; i < NUM_RATED_POSITIONS; ++i) {
+                    roll += mPositions.GetRowValue(i);
+                    if (roll2 < roll) {
+                        position = i;
+                        break;
+                    }
+                }
+            } while (position == POSITION_PITCHER || position == POSITION_RELIEVER);
+            roll2 = GetRandomFraction();
+            secondary = mSecondaryPositions.PickPosition(position, roll2);
+        } else {
+            secondary = position == POSITION_PITCHER ? POSITION_RELIEVER : POSITION_PITCHER;
+        }
+    }
+    ClearPitches();
+
+    char firstName[128];
+    char lastName[128];
+    mNames.PickName(firstName, sizeof(firstName), lastName, sizeof(lastName));
+    if (player == 0)
+        key = manager->AddPlayer(firstName, lastName, position, secondary);
+    manager->ClearPlayerRow(key);
+    if (manager->HasExtendedKey(key) == true)
+        manager->ClearPitcherRow(key);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, key, position);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SECONDARY_POSITION, key, secondary);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, key, stars);
+    manager->WriteAuxiliaryTextByKey(PLAYERTEXT_FIRSTNAME, key, firstName);
+    manager->WriteAuxiliaryTextByKey(PLAYERTEXT_LASTNAME, key, lastName);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_AUDIOID, key, cSeason::Get()->GetAudioID(lastName));
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PHOTO, key, 2);
+
+    // Nobody gets 42, which the league has retired.
+    int number;
+    do {
+        roll2 = GetRandomFraction();
+        number = CLAMP((int)(roll2 * 99.0f), 0, 99);
+    } while (number == 42);
+    roll2 = GetRandomFraction();
+    int ditty = CLAMP((int)(roll2 * 6.0f), 0, 6);
+    int throws = HAND_RIGHT;
+    if (position == POSITION_FIRST_BASE || position == POSITION_LEFT_FIELD || position == POSITION_CENTER_FIELD
+        || position == POSITION_RIGHT_FIELD || position == POSITION_PITCHER || position == POSITION_RELIEVER) {
+        roll = GetRandomFraction();
+        if (roll < 0.35f)
+            throws = HAND_LEFT;
+    }
+    roll = GetRandomFraction();
+    int bats = roll > 0.4f ? HAND_RIGHT : roll > 0.1f ? HAND_LEFT : HAND_BOTH;
+    roll = GetRandomFraction();
+    unsigned int age = 18 + rand() % 3;
+    roll = GetRandomFraction();
+    int extraDays = rand() % 365;
+    int days = (int)(age * 365.25f) + extraDays;
+    int birthday = manager->GetGameDay(0, 0) - days;
+    roll = GetRandomFraction();
+    unsigned int row = mHeights.PickRow(roll);
+    int height = mHeights.GetInches(row);
+    int build = mHeights.GetBuild(row);
+    roll = GetRandomFraction();
+    int weight = mWeights.GetPounds(build, mWeights.PickRow(build, roll)) + rand() % 9;
+    int bodyType = mBodyTypes.GetBodyType(weight, height);
+    int boneProfile;
+    if (bodyType == 0)
+        boneProfile = 25 + rand() % 1;
+    else if (bodyType == 1)
+        boneProfile = 27 + rand() % 7;
+    else
+        boneProfile = 35 + rand() % 2;
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BONEPROFILE, key, boneProfile);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_JERSEYNUM, key, number);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BIRTHDAY, key, birthday);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_HEIGHT, key, height - 48);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_WEIGHT, key, weight - 100);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BODYTYPE, key, bodyType);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BATS, key, bats);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_THROWS, key, throws);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_DITTY, key, ditty);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_HIDDEN, key, 0);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SALARY, key, 0);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, key, 0);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_INJURYTYPE, key, 0);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_INJURYDURATION, key, 0);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_ENERGYLEVEL, key,
+                                    manager->GetAuxiliaryFieldMaximum(PLAYERATTRIB_ENERGYLEVEL));
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PLAYEDTODAY, key, 0);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, key, rand() % 4);
+
+    // The equipment and the face.
+    int catcherMask = GetRandomFraction() >= 0.5f;
+    int battingGloves = GetRandomFraction() < 0.9f;
+    int socks = GetRandomFraction() >= 0.9f;
+    int gloveColour = rand() % 4;
+    int batColour = rand() % 8;
+    int shinGuard = GetRandomFraction() >= 0.5f;
+    int elbowGuard = GetRandomFraction() >= 0.5f;
+    roll = GetRandomFraction();
+    int wristBand = roll < 0.5f ? 2 : roll < 0.75f ? 1 : 0;
+    roll = GetRandomFraction();
+    int facialHair = 0;
+    if (roll < 0.5f)
+        facialHair = 0;
+    else if (roll < 0.53f)
+        facialHair = 1;
+    else if (roll < 0.56f)
+        facialHair = 2;
+    else if (roll < 0.59f)
+        facialHair = 3;
+    else if (roll < 0.62f)
+        facialHair = 4;
+    else if (roll < 0.65f)
+        facialHair = 5;
+    else if (roll < 0.9f)
+        facialHair = 6;
+    else if (roll < 0.95f)
+        facialHair = 7;
+    else
+        facialHair = 8;
+    int hairColour = 0;
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_CATCHERMASK, key, catcherMask);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BATGLOVE, key, battingGloves);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SOCKS, key, socks);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_FIELDGLOVECOLOUR, key, gloveColour);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BATCOLOUR, key, batColour);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SHINGUARD, key, shinGuard);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_ELBOWGUARD, key, elbowGuard);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_WRISTBAND, key, wristBand);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_FACIALHAIR, key, facialHair);
+    roll = GetRandomFraction();
+    row = mEthnicities.PickRow(roll);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SKIN_TONE, key, mEthnicities.GetSkinTone(row));
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_FACE, key, mEthnicities.GetFace(row) + 901);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_FACE2004STYLE, key, 0);
+    roll = GetRandomFraction();
+    int ethnicity = mEthnicities.GetEthnicity(row);
+    if (ethnicity == 1) {
+        if (roll < 0.1f)
+            hairColour = 4;
+        else if (roll < 0.4f)
+            hairColour = 5;
+    } else if (ethnicity == 2) {
+        if (roll < 0.05f)
+            hairColour = 1;
+        else if (roll < 0.15f)
+            hairColour = 2;
+        else if (roll < 0.2f)
+            hairColour = 3;
+        else if (roll < 0.6f)
+            hairColour = 4;
+        else if (roll < 0.9f)
+            hairColour = 5;
+    }
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_HAIRCOLOUR, key, hairColour);
+    roll = GetRandomFraction();
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_HAIRSTYLE, key, mHairStyles.PickStyle(ethnicity, roll));
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SWINGTYPE, key, rand() % 2);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BATTINGSTANCE, key, rand() % 4);
+
+    // The abilities. The odds of the bunts go by the power. Bunts, pickoffs and breaks are stored as a
+    // quarter of the rating less nine.
+    int speed = PickRatingAtPosition(stars, position, &mBaserunning);
+    int throwStrength = PickSmallRating(stars, position, &mFielding);
+    int throwAccuracy = PickSmallRating(stars, position, &mFielding);
+    int fielding = PickSmallRating(stars, position, &mFielding);
+    int range = PickSmallRating(stars, position, &mFielding);
+    int durability = PickSmallRating(stars, position, &mFielding);
+    int discipline = PickSmallRating(stars, position, &mContact);
+    int stealing = PickSmallRating(stars, position, &mBaserunning);
+    int baserunning = PickSmallRating(stars, position, &mBaserunning);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_SPEED, key, speed);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_THROWSTRENGTH, key, throwStrength);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_THROWACCURACY, key, throwAccuracy);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_FIELDING, key, fielding);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_RANGE, key, range);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_DURABILITY, key, durability);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_PLATEDISCIPLINE, key, discipline);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_STEALING_AGGRESSIVE, key, stealing);
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BASERUNNING, key, baserunning);
+    int power = PickRatingAtPosition(stars, position, &mPower);
+    int contact = PickRatingAtPosition(stars, position, &mContact);
+    int column = 2;
+    if (power < 59)
+        column = 0;
+    else if (power < 79)
+        column = 1;
+    roll = GetRandomFraction();
+    unsigned int step = mBunting.PickBucket(column, roll);
+    int extra = rand() % 5;
+    int bunting = kRatingSteps[step] + extra;
+    bunting = bunting / 4 - 9;
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_BUNTING, key, bunting);
+    if (bats == HAND_RIGHT) {
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, key, SPLIT_RIGHT, contact);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, key, SPLIT_RIGHT, power);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, key, SPLIT_LEFT,
+                                                 (int)CLAMP((float)(contact - 10), 36.0f, 100.0f));
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, key, SPLIT_LEFT,
+                                                 (int)CLAMP((float)(power - 10), 36.0f, 100.0f));
+    } else if (bats == HAND_LEFT) {
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, key, SPLIT_LEFT, contact);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, key, SPLIT_LEFT, power);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, key, SPLIT_RIGHT,
+                                                 (int)CLAMP((float)(contact - 10), 36.0f, 100.0f));
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, key, SPLIT_RIGHT,
+                                                 (int)CLAMP((float)(power - 10), 36.0f, 100.0f));
+    } else {
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, key, SPLIT_LEFT, contact);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, key, SPLIT_LEFT, power);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CONTACT, key, SPLIT_RIGHT, contact);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_POWER, key, SPLIT_RIGHT, power);
+    }
+    // All the zones but the last one.
+    for (i = 0; i < 8; ++i) {
+        int column = LRATTRIB_HIT_UL + i;
+        for (unsigned int split = 0; split < NUM_STAT_SPLITS; ++split) {
+            int zone = mHotColdZones.GetZone(split, bats, contact, i);
+            manager->WriteAuxiliarySecondaryIntByKey(column, key, split, zone);
+        }
+    }
+    for (i = 0; i < NUM_STAT_SPLITS; ++i) {
+        int homeRuns = mHotColdZones.GetHomeRunPercent(i, bats, contact);
+        int center = mHotColdZones.GetCenterFieldPercent(i, bats, contact);
+        int left = mHotColdZones.GetLeftFieldPercent(i, bats, contact);
+        int right = mHotColdZones.GetRightFieldPercent(i, bats, contact);
+        int flyBalls = mHotColdZones.GetFlyBallPercent(i, bats, contact);
+        int lineDrives = mHotColdZones.GetLineDrivePercent(i, bats, contact);
+        int groundBalls = mHotColdZones.GetGroundBallPercent(i, bats, contact);
+        ScaleDatabaseParts(&left, &right, &center, 100);
+        ScaleDatabaseParts(&flyBalls, &lineDrives, &groundBalls, 100);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_LF_PCT, key, i, left);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CF_PCT, key, i, center);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_RF_PCT, key, i, right);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_HR_PCT, key, i, homeRuns);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_FB_PCT, key, i, flyBalls);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_LD_PCT, key, i, lineDrives);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_GB_PCT, key, i, groundBalls);
+    }
+    SetSwingRatings(key);
+
+    if (manager->HasExtendedKey(key)) {
+        int group = position == POSITION_PITCHER ? RATING_GROUP_STARTER_PITCHES : RATING_GROUP_RELIEVER_PITCHES;
+        int stamina = PickRating(stars, group, &mStamina);
+        int pickoff = PickRating(stars, RATING_GROUP_PITCHER, &mFielding);
+        pickoff = pickoff / 4 - 9;
+        manager->WriteExtendedIntByKey(PITCHATTRIB_STAMINA, key, stamina);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_CURRENT_STAMINA_NL, key, stamina);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PICKOFF, key, pickoff);
+        int delivery = 1;
+        roll = GetRandomFraction();
+        if (throws == HAND_RIGHT) {
+            if (roll < 0.2f)
+                delivery = 0;
+            else if (roll < 0.3f)
+                delivery = 2;
+            else if (roll < 0.35f)
+                delivery = 3;
+        } else {
+            if (roll < 0.05f)
+                delivery = 0;
+            else if (roll < 0.35f)
+                delivery = 2;
+            else if (roll < 0.4f)
+                delivery = 3;
+        }
+        manager->WriteExtendedIntByKey(PITCHATTRIB_PITCHER_DELIVERY, key, delivery);
+        unsigned int numPitches = 2;
+        roll = GetRandomFraction();
+        if (position == POSITION_PITCHER) {
+            if (roll < 0.05f)
+                numPitches = 2;
+            else if (roll < 0.5f)
+                numPitches = 3;
+            else if (roll < 0.85f)
+                numPitches = 4;
+            else
+                numPitches = 5;
+        } else {
+            if (roll < 0.35f)
+                numPitches = 2;
+            else if (roll < 0.85f)
+                numPitches = 3;
+            else
+                numPitches = 4;
+        }
+        int movement = PickRating(stars, group, &mMovement);
+        int direction = ChooseBreakDirection(throws, PITCHTYPE_NONE);
+        int control = PickRating(stars, group, &mControl);
+        movement = movement / 4 - 9;
+        roll = GetRandomFraction();
+        int velocity = mFastballSpeeds.PickSpeed(stars, roll);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_FASTBALL_MOVEMENT, key, movement);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_FASTBALL_DESCRIPTION, key, direction);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_FASTBALL_CONTROL, key, control);
+        manager->WriteExtendedIntByKey(PITCHATTRIB_FASTBALL_VELOCITY, key, velocity);
+        mPitches[PITCHTYPE_NONE].mIsUsed = 1;
+        if (numPitches > 1) {
+            int pitch = PickPitch();
+            int movement = PickRating(stars, group, &mMovement);
+            int direction = ChooseBreakDirection(throws, pitch);
+            int control = PickRating(stars, group, &mControl);
+            int velocity = PickPitchSpeed(pitch, stars);
+            movement = movement / 4 - 9;
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_TYPE, key, pitch);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_MOVEMENT, key, movement);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_DESCRIPTION, key, direction);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_CONTROL, key, control);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_VELOCITY, key, velocity);
+        } else {
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH2_MOVEMENT, key, 0);
+        }
+        if (numPitches > 2) {
+            int pitch = PickPitch();
+            int movement = PickRating(stars, group, &mMovement);
+            int direction = ChooseBreakDirection(throws, pitch);
+            int control = PickRating(stars, group, &mControl);
+            int velocity = PickPitchSpeed(pitch, stars);
+            movement = movement / 4 - 9;
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH3_TYPE, key, pitch);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH3_MOVEMENT, key, movement);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH3_DESCRIPTION, key, direction);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH3_CONTROL, key, control);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH3_VELOCITY, key, velocity);
+        }
+        if (numPitches > 3) {
+            int pitch = PickPitch();
+            int movement = PickRating(stars, group, &mMovement);
+            int direction = ChooseBreakDirection(throws, pitch);
+            int control = PickRating(stars, group, &mControl);
+            int velocity = PickPitchSpeed(pitch, stars);
+            movement = movement / 4 - 9;
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH4_TYPE, key, pitch);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH4_MOVEMENT, key, movement);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH4_DESCRIPTION, key, direction);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH4_CONTROL, key, control);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH4_VELOCITY, key, velocity);
+        }
+        if (numPitches > 4) {
+            int pitch = PickPitch();
+            int movement = PickRating(stars, group, &mMovement);
+            int direction = ChooseBreakDirection(throws, pitch);
+            int control = PickRating(stars, group, &mControl);
+            int velocity = PickPitchSpeed(pitch, stars);
+            movement = movement / 4 - 9;
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH5_TYPE, key, pitch);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH5_MOVEMENT, key, movement);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH5_DESCRIPTION, key, direction);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH5_CONTROL, key, control);
+            manager->WriteExtendedIntByKey(PITCHATTRIB_PITCH5_VELOCITY, key, velocity);
+        }
+    }
+    manager->WriteAuxiliaryIntByKey(PLAYERATTRIB_OFFERCOUNT, key, 0);
+    return key;
+}
+
+// Draws a rating from a table of odds, by the stars of the player and a group of positions.
+int cPlayerGenerator::PickRating(int stars, int group, const RatingDistributionTable* table)
+{
+    float roll = GetRandomFraction();
+    unsigned int step = table->PickBucket(stars, group, roll);
+    int extra = rand() % 5;
+    return kRatingSteps[step] + extra;
+}
+
+// The same for a position: the tables put those that are alike together.
+int cPlayerGenerator::PickRatingAtPosition(int stars, int position, const RatingDistributionTable* table)
+{
+    int group = RATING_GROUP_OTHER;
+    if (position == POSITION_THIRD_BASE || position == POSITION_CATCHER)
+        group = RATING_GROUP_THIRD_BASE_CATCHER;
+    else if (position == POSITION_PITCHER || position == POSITION_RELIEVER)
+        group = RATING_GROUP_PITCHER;
+    else if (position == POSITION_LEFT_FIELD)
+        group = RATING_GROUP_LEFT_FIELD;
+    else if (position == POSITION_FIRST_BASE)
+        group = RATING_GROUP_FIRST_BASE;
+    else if (position == POSITION_RIGHT_FIELD)
+        group = RATING_GROUP_RIGHT_FIELD;
+    return PickRating(stars, group, table);
+}
+
+// The same for the ratings that go up to 15.
+int cPlayerGenerator::PickSmallRating(int stars, int position, const RatingDistributionTable* table)
+{
+    float rating = PickRatingAtPosition(stars, position, table);
+    return (int)(rating * 0.16f);
+}
+
+// The odds of all the pitches that the pitcher does not throw yet.
+float cPlayerGenerator::GetOddsLeft()
+{
+    float odds = 0.0f;
+    for (unsigned int i = 0; i < kNumPitches; ++i) {
+        if (!mPitches[i].mIsUsed)
+            odds += mPitches[i].mOdds;
+    }
+    return odds;
+}
+
+// Draws the speed of a pitch, in miles an hour: a fastball's, less a few for eight of the others. The
+// knuckleball has a table of its own. The circle change, forkball, knuckle curve, palmball and slurve keep
+// the speed of a fastball.
+int cPlayerGenerator::PickPitchSpeed(int pitch, int stars)
+{
+    float roll = GetRandomFraction();
+    int speed = mFastballSpeeds.PickSpeed(stars, roll);
+    switch (pitch) {
+    case PITCH_CHANGEUP:
+    case PITCH_CURVE:
+        speed -= 10 + rand() % 7;
+        break;
+    case PITCH_KNUCKLE:
+        speed = mKnuckleballSpeeds.PickSpeed(roll);
+        break;
+    case PITCH_SCREWBALL:
+    case PITCH_SLIDER:
+    case PITCH_SPLITFINGER:
+        speed -= 7 + rand() % 3;
+        break;
+    case PITCH_SINKER:
+    case PITCH_CUTTER:
+        speed -= 5 + rand() % 3;
+        break;
+    case PITCH_TWOSEAM:
+        speed -= 3 + rand() % 3;
+        break;
+    }
+    return speed;
+}
+
+// Draws one more pitch for the pitcher by the odds, and marks it. When the draw finds none it is the last
+// one that is left.
+int cPlayerGenerator::PickPitch()
+{
+    int pitch = PITCH_CHANGEUP;
+    float roll = GetRandomFraction();
+    float sum = 0.0f;
+    float total = GetOddsLeft();
+    unsigned int i;
+    for (i = PITCH_CHANGEUP; i < kNumPitches; ++i) {
+        if (!mPitches[i].mIsUsed) {
+            sum += mPitches[i].mOdds / total;
+            if (roll < sum) {
+                pitch = i;
+                mPitches[i].mIsUsed = 1;
+                break;
+            }
+        }
+    }
+    if (i >= kNumPitches) {
+        for (int j = PITCH_SLURVE; j > 0; --j) {
+            if (!mPitches[j].mIsUsed) {
+                pitch = j;
+                mPitches[j].mIsUsed = 1;
+                break;
+            }
+        }
+    }
+    return pitch;
+}
+
+// Ages count from the year of the game's day.
+cStaffGenerator::cStaffGenerator(cDatabaseTableManager* manager)
+{
+    mYear = 0;
+    mManager = manager;
+    int day = manager->GetGameDay(0, 0);
+    mYear = GetDayDate(day).year;
+}
+
+// Adds a made-up manager to the database.
+void cStaffGenerator::CreateManager(int isForDynasty)
+{
+    cStoredStaff row;
+    MakeManager(&row);
+    switch (isForDynasty) {
+    case 0:
+        break;
+    case 1:
+        SetManagerRatings(&row);
+        break;
+    }
+    mManager->InsertTable0StorageRow(row.mKey, (const DatabaseCompactIndexRow*)&row);
+}
+
+// Adds a made-up hitting coach to the database.
+void cStaffGenerator::CreateHittingCoach(int isForDynasty)
+{
+    cStoredStaff row;
+    MakeHittingCoach(&row);
+    switch (isForDynasty) {
+    case 0:
+        break;
+    case 1:
+        SetHittingCoachRatings(&row);
+        break;
+    }
+    mManager->InsertTable1StorageRow(row.mKey, &row);
+}
+
+// Adds a made-up pitching coach to the database.
+void cStaffGenerator::CreatePitchingCoach(int isForDynasty)
+{
+    cStoredStaff row;
+    MakePitchingCoach(&row);
+    switch (isForDynasty) {
+    case 0:
+        break;
+    case 1:
+        SetPitchingCoachRatings(&row);
+        break;
+    }
+    mManager->InsertTable2StorageRow(row.mKey, &row);
+}
+
+// Adds a made-up scout to the database.
+void cStaffGenerator::CreateScout(int isForDynasty)
+{
+    cStoredStaff row;
+    MakeScout(&row);
+    switch (isForDynasty) {
+    case 0:
+        break;
+    case 1:
+        SetScoutRatings(&row);
+        break;
+    }
+    mManager->InsertTable3StorageRow(row.mKey, &row);
+}
+
+// Adds a made-up trainer to the database.
+void cStaffGenerator::CreateTrainer(int isForDynasty)
+{
+    cStoredStaff row;
+    MakeTrainer(&row);
+    switch (isForDynasty) {
+    case 0:
+        break;
+    case 1:
+        SetTrainerRatings(&row);
+        break;
+    }
+    mManager->InsertTable4StorageRow(row.mKey, &row);
+}
+
+// Fills in the row of a manager: 40 to 54 years old, and without a contract.
+void cStaffGenerator::MakeManager(cStoredStaff* row)
+{
+    MEM_clear(row, sizeof(*row));
+    FillWithRandomBytes(row, sizeof(*row));
+    row->mBirthYear = ChooseBirthYear(40, 55);
+    row->mSalary = GetManagerSalary(row);
+    row->mContractYears = 0;
+    row->mIsRealLife = 0;
+}
+
+// Fills in the row of a hitting coach: 35 to 54 years old, and without a contract.
+void cStaffGenerator::MakeHittingCoach(cStoredStaff* row)
+{
+    MEM_clear(row, sizeof(*row));
+    FillWithRandomBytes(row, sizeof(*row));
+    row->mBirthYear = ChooseBirthYear(35, 55);
+    row->mSalary = GetHittingCoachSalary(row);
+    row->mContractYears = 0;
+    row->mIsRealLife = 0;
+}
+
+// Fills in the row of a pitching coach: 35 to 54 years old, and without a contract.
+void cStaffGenerator::MakePitchingCoach(cStoredStaff* row)
+{
+    MEM_clear(row, sizeof(*row));
+    FillWithRandomBytes(row, sizeof(*row));
+    row->mBirthYear = ChooseBirthYear(35, 55);
+    row->mSalary = GetPitchingCoachSalary(row);
+    row->mContractYears = 0;
+    row->mIsRealLife = 0;
+}
+
+// Fills in the row of a scout: 35 to 54 years old, and without a contract.
+void cStaffGenerator::MakeScout(cStoredStaff* row)
+{
+    MEM_clear(row, sizeof(*row));
+    FillWithRandomBytes(row, sizeof(*row));
+    row->mBirthYear = ChooseBirthYear(35, 55);
+    row->mSalary = GetScoutSalary(row);
+    row->mContractYears = 0;
+    row->mIsRealLife = 0;
+}
+
+// Fills in the row of a trainer: 35 to 54 years old, and without a contract.
+void cStaffGenerator::MakeTrainer(cStoredStaff* row)
+{
+    MEM_clear(row, sizeof(*row));
+    FillWithRandomBytes(row, sizeof(*row));
+    row->mBirthYear = ChooseBirthYear(35, 55);
+    row->mSalary = GetTrainerSalary(row);
+    row->mContractYears = 0;
+    row->mIsRealLife = 0;
+}
+
+// Gives a manager the ratings of a dynasty.
+void cStaffGenerator::SetManagerRatings(cStoredStaff* row)
+{
+    row->mIsRealLife = 1;
+    row->mRating = kDynastyRating;
+    row->mCoach.mSecond = kDynastyRating;
+    row->mCoach.mThird = kDynastyRating;
+    row->mCoach.mFourth = kDynastyRating;
+}
+
+// Gives a hitting coach the ratings of a dynasty. The fourth one stays random.
+void cStaffGenerator::SetHittingCoachRatings(cStoredStaff* row)
+{
+    row->mIsRealLife = 1;
+    row->mRating = kDynastyRating;
+    row->mCoach.mSecond = kDynastyRating;
+    row->mCoach.mThird = kDynastyRating;
+}
+
+// Gives a pitching coach the ratings of a dynasty.
+void cStaffGenerator::SetPitchingCoachRatings(cStoredStaff* row)
+{
+    row->mIsRealLife = 1;
+    row->mRating = kDynastyRating;
+    row->mPitchingCoach.mSecond = kDynastyRating;
+    row->mPitchingCoach.mThird = kDynastyRating;
+    row->mPitchingCoach.mFourth = kDynastyRating;
+    row->mPitchingCoach.mFifth = kDynastyRating;
+}
+
+// Gives a scout the ratings of a dynasty.
+void cStaffGenerator::SetScoutRatings(cStoredStaff* row)
+{
+    row->mIsRealLife = 1;
+    row->mRating = kDynastyRating;
+    row->mScout.mSecond = kDynastyRating;
+    row->mScout.mThird = kDynastyRating;
+    row->mScout.mFourth = kDynastyRating;
+    row->mScout.mFifth = kDynastyRating;
+}
+
+// Gives a trainer the ratings of a dynasty.
+void cStaffGenerator::SetTrainerRatings(cStoredStaff* row)
+{
+    row->mIsRealLife = 1;
+    row->mRating = kDynastyRating;
+}
+
+// Fills a row with random bytes.
+void cStaffGenerator::FillWithRandomBytes(void* row, int size)
+{
+    unsigned char* bytes = (unsigned char*)row;
+    for (int i = 0; i < size; ++i) {
+        float roll = GetRandomFraction();
+        *bytes = (unsigned int)(roll * 256.0f);
+        ++bytes;
+    }
+}
+
+// Picks an age from the youngest to one below the oldest and returns the year of birth as the database
+// stores it.
+int cStaffGenerator::ChooseBirthYear(int youngest, int oldest)
+{
+    float roll = GetRandomFraction();
+    int age = youngest + (int)(roll * (oldest - youngest));
+    int year = mYear - age - GetDayDate(1).year;
+    return CLAMP(year, 0, 255);
+}
+
+// What a manager earns, in steps.
+int cStaffGenerator::GetManagerSalary(const cStoredStaff* row)
+{
+    return ChooseSalary((row->mRating + row->mCoach.mSecond + row->mCoach.mThird + row->mCoach.mFourth) / 4, 1, 20);
+}
+
+// What a hitting coach earns, in steps.
+int cStaffGenerator::GetHittingCoachSalary(const cStoredStaff* row)
+{
+    return ChooseSalary((row->mRating + row->mCoach.mSecond + row->mCoach.mThird) / 3, 1, 10);
+}
+
+// What a pitching coach earns, in steps.
+int cStaffGenerator::GetPitchingCoachSalary(const cStoredStaff* row)
+{
+    return ChooseSalary((row->mRating + row->mPitchingCoach.mSecond + row->mPitchingCoach.mThird
+                         + row->mPitchingCoach.mFourth + row->mPitchingCoach.mFifth) / 5, 1, 10);
+}
+
+// What a scout earns, in steps.
+int cStaffGenerator::GetScoutSalary(const cStoredStaff* row)
+{
+    return ChooseSalary((row->mRating + row->mScout.mSecond + row->mScout.mThird + row->mScout.mFourth
+                         + row->mScout.mFifth) / 5, 0, 4);
+}
+
+// What a trainer earns, in steps.
+int cStaffGenerator::GetTrainerSalary(const cStoredStaff* row)
+{
+    return ChooseSalary(row->mRating, 0, 2);
+}
+
+// A salary between the lowest and the highest by a rating, which is first moved by a random number from
+// -16 to 15.
+int cStaffGenerator::ChooseSalary(int rating, int lowest, int highest)
+{
+    int change = (int)(GetRandomFraction() * 2.0f * 16.0f) - 16;
+    int moved = rating + change;
+    int value = CLAMP(moved, 0, 127);
+    return lowest + value * (highest - lowest) / 127;
 }
 
 // The goals of the club of an organization.
@@ -6060,6 +7615,914 @@ void cTeamGoals::GetProgressText(int slot, unsigned short* text)
     }
 }
 
+// Reads the odds that a club keeps its players.
+cOffseasonTeam::cOffseasonTeam()
+{
+    mResignOdds.Load("database\\resign.csv");
+}
+
+// Takes the players that a club has on a day.
+void cOffseasonTeam::Load(unsigned int team, int day)
+{
+    mToday = day;
+    cTradeTeam::Load(team, day, 1);
+}
+
+// Gives the players whose contracts are over new ones, or releases them, the ones with the most stars
+// first. The odds are by age and stars. When the game has budgets, the club has to have the salary and two
+// million more. With nobody left on the team only the money counts.
+void cOffseasonTeam::ResignPlayers()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int count = mPlayerCount;
+    unsigned int organization = manager->GetOrganization(mTeam);
+    cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
+    for (unsigned int stars = 4; stars < 5; --stars) {
+        for (unsigned int i = 0; i < count; ++i) {
+            int row = mPlayers[i].mRow;
+            if (manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_STARPOWER, row) != stars)
+                continue;
+            if (manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_CONTRACT_LENGTH, row) != 0)
+                continue;
+            const float reserve = 2000000.0f;
+            float money = manager->GetMoneyLeft(organization) - reserve;
+            int age = (unsigned int)(mToday - manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_BIRTHDAY, row)) / 365;
+            float roll = GetRandomFraction();
+            unsigned int player = mPlayers[i].mPlayer;
+            float odds = mResignOdds.GetValue(age, stars);
+            if (manager->CountTeamPlayers(mTeam) == 0)
+                odds = 1.0f;
+            float salary;
+            unsigned int years;
+            int role;
+            demands->Ask(mTeam, player, &salary, &years, &role, 0, 0);
+            salary = demands->mSalary;
+            int canPay = manager->GetSavedGameOptions()->mUsesBudget ? salary <= money : 1;
+            if (canPay && roll < odds) {
+                manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_SALARY, row, manager->GetSalarySteps(salary));
+                manager->WriteAuxiliaryIntByRow(PLAYERATTRIB_CONTRACT_LENGTH, row, years);
+            } else {
+                manager->ReleasePlayer(mPlayers[i].mPlayer, 0);
+            }
+        }
+    }
+}
+
+// The whole number nearest to a value that is not negative.
+static inline unsigned int RoundToNearest(const float& value)
+{
+    return (unsigned int)(value + 0.5f);
+}
+
+// How a batter swings, by the kind of pitch: the better his discipline, the less he chases and misses and
+// the more he takes. It is the same against both hands.
+void SetSwingRatings(unsigned int player)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int discipline = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PLATEDISCIPLINE, player);
+    unsigned int chaseFastball = RoundToNearest(discipline * -0.6f + 14.0f);
+    unsigned int chaseSlowBreak = RoundToNearest(discipline * -0.6f + 12.0f);
+    unsigned int chaseHardBreak = RoundToNearest(discipline * (-2.0f / 3.0f) + 10.0f);
+    unsigned int takeFastball = RoundToNearest(discipline * 0.6f + 6.0f);
+    unsigned int takeSlowBreak = RoundToNearest(discipline * (11.0f / 15.0f) + 4.0f);
+    unsigned int takeHardBreak = RoundToNearest(discipline * 0.6f + 2.0f);
+    unsigned int missFastball = RoundToNearest(discipline * -0.6f + 10.0f);
+    unsigned int missSlowBreak = RoundToNearest(discipline * (-2.0f / 3.0f) + 12.0f);
+    unsigned int missHardBreak = RoundToNearest(discipline * -0.6f + 15.0f);
+    for (unsigned int split = 0; split < NUM_STAT_SPLITS; ++split) {
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CHASEFB, player, split, chaseFastball);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CHASESLOWBREAK, player, split, chaseSlowBreak);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_CHASEHARDBREAK, player, split, chaseHardBreak);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_TAKEFB, player, split, takeFastball);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_TAKESLOWBREAK, player, split, takeSlowBreak);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_TAKEHARDBREAK, player, split, takeHardBreak);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_MISSFB, player, split, missFastball);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_MISSSLOWBREAK, player, split, missSlowBreak);
+        manager->WriteAuxiliarySecondaryIntByKey(LRATTRIB_MISSHARDBREAK, player, split, missHardBreak);
+    }
+}
+
+// Orders keys of teams.
+static int CompareTeamKeys(const void* first, const void* second)
+{
+    return *(const unsigned int*)first - *(const unsigned int*)second;
+}
+
+// A team by its place in the list, with one of its strengths.
+struct cTeamStrength {
+    int mTeam;
+    float mValue;
+};
+
+// Orders teams with the strongest first.
+static int CompareStrongest(const void* first, const void* second)
+{
+    const cTeamStrength* a = (const cTeamStrength*)first;
+    const cTeamStrength* b = (const cTeamStrength*)second;
+    if (b->mValue < a->mValue)
+        return -1;
+    if (b->mValue > a->mValue)
+        return 1;
+    return 0;
+}
+
+// Orders teams with the lowest number first.
+static int CompareLowest(const void* first, const void* second)
+{
+    const cTeamStrength* a = (const cTeamStrength*)first;
+    const cTeamStrength* b = (const cTeamStrength*)second;
+    if (b->mValue > a->mValue)
+        return -1;
+    if (b->mValue < a->mValue)
+        return 1;
+    return 0;
+}
+
+// Ranks the teams by each strength, and overall by the sum of the ranks, where batting and pitching count
+// four times.
+void DatabaseTeamRatings::Rank()
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cTeamStrength* batting = new ((cMemHeap*)0x100) cTeamStrength[mTeamCount];
+    cTeamStrength* pitching = new ((cMemHeap*)0x100) cTeamStrength[mTeamCount];
+    cTeamStrength* fielding = new ((cMemHeap*)0x100) cTeamStrength[mTeamCount];
+    cTeamStrength* running = new ((cMemHeap*)0x100) cTeamStrength[mTeamCount];
+    cTeamStrength* overall = new ((cMemHeap*)0x100) cTeamStrength[mTeamCount];
+    int i;
+    for (i = 0; i < mTeamCount; ++i) {
+        unsigned int team = mTeams[i];
+        batting[i].mTeam = i;
+        pitching[i].mTeam = i;
+        fielding[i].mTeam = i;
+        running[i].mTeam = i;
+        manager->GetTeamStrengths(team, &batting[i].mValue, &pitching[i].mValue, &fielding[i].mValue,
+                                  &running[i].mValue);
+        overall[i].mValue = 0.0f;
+    }
+    qsort(batting, mTeamCount, sizeof(cTeamStrength), CompareStrongest);
+    qsort(pitching, mTeamCount, sizeof(cTeamStrength), CompareStrongest);
+    qsort(fielding, mTeamCount, sizeof(cTeamStrength), CompareStrongest);
+    qsort(running, mTeamCount, sizeof(cTeamStrength), CompareStrongest);
+    for (i = 0; i < mTeamCount; ++i) {
+        mRanks[batting[i].mTeam].mBatting = i + 1;
+        overall[batting[i].mTeam].mTeam = batting[i].mTeam;
+        overall[batting[i].mTeam].mValue += (i + 1) * 4;
+        mRanks[pitching[i].mTeam].mPitching = i + 1;
+        overall[pitching[i].mTeam].mTeam = pitching[i].mTeam;
+        overall[pitching[i].mTeam].mValue += (i + 1) * 4;
+        mRanks[fielding[i].mTeam].mFielding = i + 1;
+        overall[fielding[i].mTeam].mTeam = fielding[i].mTeam;
+        overall[fielding[i].mTeam].mValue += i + 1;
+        mRanks[running[i].mTeam].mRunning = i + 1;
+        overall[running[i].mTeam].mTeam = running[i].mTeam;
+        overall[running[i].mTeam].mValue += i + 1;
+    }
+    qsort(overall, mTeamCount, sizeof(cTeamStrength), CompareLowest);
+    for (i = 0; i < mTeamCount; ++i)
+        mRanks[overall[i].mTeam].mOverall = i + 1;
+    DELETE_AND_CLEAR(overall);
+    DELETE_AND_CLEAR(running);
+    DELETE_AND_CLEAR(fielding);
+    DELETE_AND_CLEAR(pitching);
+    DELETE_AND_CLEAR(batting);
+}
+
+// Ranks the teams of a level, those of its leagues only.
+void DatabaseTeamRatings::Load(int level)
+{
+    unsigned int set = GetLevelTeams(level) | TEAMS_IN_LEAGUES;
+    cTeamList<130> teams;
+    ListTeams(&teams, set);
+    int count = teams.GetCount();
+    teams.Rewind();
+    for (int i = 0; i < count; ++i) {
+        mTeams[i] = teams.GetPicked();
+        teams.Step();
+    }
+    mTeamCount = count;
+    qsort(mTeams, count, sizeof(mTeams[0]), CompareTeamKeys);
+    Rank();
+}
+
+// The place of a team in the list, or -1.
+int DatabaseTeamRatings::FindTeam(unsigned int team) const
+{
+    const unsigned int* found = (const unsigned int*)bsearch(&team, mTeams, mTeamCount, sizeof(mTeams[0]), CompareTeamKeys);
+    if (!found)
+        return -1;
+    return ((const char*)found - (const char*)mTeams) / sizeof(mTeams[0]);
+}
+
+// A team's rank at each strength, 1 for the best and 0 for a team that is not in the list.
+int DatabaseTeamRatings::GetBattingRank(unsigned int team) const
+{
+    int index = FindTeam(team);
+    return index != -1 ? mRanks[index].mBatting : 0;
+}
+
+int DatabaseTeamRatings::GetPitchingRank(unsigned int team) const
+{
+    int index = FindTeam(team);
+    return index != -1 ? mRanks[index].mPitching : 0;
+}
+
+int DatabaseTeamRatings::GetFieldingRank(unsigned int team) const
+{
+    int index = FindTeam(team);
+    return index != -1 ? mRanks[index].mFielding : 0;
+}
+
+int DatabaseTeamRatings::GetRunningRank(unsigned int team) const
+{
+    int index = FindTeam(team);
+    return index != -1 ? mRanks[index].mRunning : 0;
+}
+
+int DatabaseTeamRatings::GetOverallRank(unsigned int team) const
+{
+    int index = FindTeam(team);
+    return index != -1 ? mRanks[index].mOverall : 0;
+}
+
+// The rivals of each club, by their places in the list of names.
+extern const int kTeamRivals[NUM_TEAMS][3];
+
+// Turns the list of rivals into keys.
+cTeamRivals::cTeamRivals(cDatabaseTableManager* database)
+{
+    for (int i = 0; i < NUM_TEAMS; ++i) {
+        mTeams[i].mTeam = HashTableKey(sTeamNames[i]);
+        for (int j = 0; j < kNumRivals; ++j)
+            mTeams[i].mRivals[j] = HashTableKey(sTeamNames[kTeamRivals[i][j]]);
+    }
+}
+
+// One of the three rivals of a team, or 0.
+unsigned int cTeamRivals::GetRival(unsigned int team, unsigned int rival) const
+{
+    if (rival < kNumRivals) {
+        for (int i = 0; i < NUM_TEAMS; ++i) {
+            if (mTeams[i].mTeam == team)
+                return mTeams[i].mRivals[rival];
+        }
+    }
+    return 0;
+}
+
+// The same for a team by its place in the list of names.
+unsigned int cTeamRivals::GetRivalAt(int index, unsigned int rival) const
+{
+    if (rival < kNumRivals && index < NUM_TEAMS)
+        return mTeams[index].mRivals[rival];
+    return 0;
+}
+
+// Whether the opponent is one of the team's rivals.
+int cTeamRivals::IsRival(unsigned int team, unsigned int opponent) const
+{
+    for (int i = 0; i < NUM_TEAMS; ++i) {
+        if (mTeams[i].mTeam == team) {
+            for (int j = 0; j < kNumRivals; ++j) {
+                if (mTeams[i].mRivals[j] == opponent)
+                    return 1;
+            }
+            break;
+        }
+    }
+    return 0;
+}
+
+// Reads what the choice needs: the odds, the overalls and the free agents.
+cDraftPool::cDraftPool(cPickList<int>* players, cDatabaseTableManager* manager)
+{
+    mNumRows = 0;
+    mDay = 0;
+    mPlayers = players;
+    mManager = manager;
+    mFreeAgents = 0;
+    mNumPitchers = 0;
+    mNumPlayers = 0;
+    mNumHitters = 0;
+    mNumRows = mManager->CountAuxiliaryTableRows();
+    mDay = mManager->GetGameDay(0, 0);
+    LoadOdds();
+    RankPlayers();
+    MEM_clear(mIsTaken, sizeof(mIsTaken));
+    if (!mFreeAgents)
+        mFreeAgents = new ((cMemHeap*)0x100) cPlayerList<3250>;
+    ListFreeAgents(mFreeAgents, 0);
+}
+
+// Lets go of the list of free agents.
+cDraftPool::~cDraftPool()
+{
+    DELETE_AND_CLEAR(mFreeAgents);
+}
+
+// Takes players out of the database by the odds: free agents, the clubs' players from the majors down, and
+// then anybody else until 300 have gone. In that last step only old players still go once there are 300, or
+// more than 60 pitchers. After it the worse half of the free agents is tried again, as if 24 years older.
+void cDraftPool::Fill()
+{
+    mPlayers->Clear();
+    mNumPlayers = 0;
+    mNumPitchers = 0;
+    mNumHitters = 0;
+    unsigned int i = 0;
+    cTeamList<130> teams;
+    cPlayerList<3250> players;
+    unsigned int sets[4] = {TEAMS_MAJORS, TEAMS_AAA, TEAMS_AA, TEAMS_A};
+    int extraYears[4] = {0, 6, 10, 14};
+    if (mNumPlayers < kMaxPlayers)
+        TakeFrom(mFreeAgents, 5);
+    for (; i < 4; ++i) {
+        ListTeams(&teams, sets[i]);
+        for (unsigned int j = 0; j < teams.GetCount(); ++j) {
+            ListTeamPlayers(&players, teams[j]);
+            TakeFrom(&players, extraYears[i]);
+        }
+    }
+    int isOldOnly = 0;
+    if (mNumPlayers >= kMaxPlayers)
+        isOldOnly = 1;
+    for (unsigned int row = 1; row < mNumRows; ++row) {
+        if (mIsTaken[row] || mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, row))
+            continue;
+        int isPitcher = 0;
+        int position = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_PRIMARY_POSITION, row);
+        if (position == POSITION_PITCHER || position == POSITION_RELIEVER)
+            isPitcher = 1;
+        if (isPitcher && mNumPitchers > kMaxPitchers)
+            isOldOnly = 1;
+        if (IsLeaving(row, 5, isOldOnly)) {
+            unsigned int player = mManager->FindAuxiliaryKeyByFirstValue(row);
+            mPlayers->Append(player);
+            mIsTaken[row] = 1;
+            if (isPitcher)
+                ++mNumPitchers;
+            else
+                ++mNumHitters;
+            mNumPlayers = mNumHitters + mNumPitchers;
+            mManager->EraseTreeNode(player);
+            if (mNumPlayers >= kMaxPlayers)
+                break;
+        }
+    }
+    SortByOverall(mFreeAgents, 0);
+    cPlayerList<3250> worst;
+    unsigned int half = mFreeAgents->GetCount() / 2;
+    for (i = 0; i < half; ++i)
+        worst.Append((*mFreeAgents)[i]);
+    TakeFrom(&worst, 24);
+}
+
+// Reads the odds of leaving from retire.csv: a line for each age, a column for each number of stars.
+void cDraftPool::LoadOdds()
+{
+    unsigned int stars = 0;
+    int length = 0;
+    unsigned int row = 0;
+    char* text = (char*)fn_802B9300("retire.csv", 0x100, 6, &length);
+    char* end = text + length;
+    char* cursor = text;
+    while (*cursor != '\n' && cursor < end)
+        ++cursor;
+    ++cursor;
+    while ((*cursor < '0' || *cursor > '9') && cursor < end)
+        ++cursor;
+    while (cursor < end) {
+        for (stars = 0; stars < 5; ++stars) {
+            while (*cursor != ',')
+                ++cursor;
+            ++cursor;
+            float odds = atoi(cursor) * 0.01f;
+            mOdds[row][stars] = odds;
+        }
+        ++row;
+        while (*cursor != '\n' && cursor < end)
+            ++cursor;
+        while ((*cursor < '0' || *cursor > '9') && cursor < end)
+            ++cursor;
+    }
+    ReleaseResourceArchiveBuffer(text, 7);
+}
+
+// Works out every player's overall, and the best and the worst one of each age and position.
+void cDraftPool::RankPlayers()
+{
+    unsigned int row;
+    for (row = 0; row < kNumAges; ++row) {
+        for (unsigned int position = 0; position < NUM_RATED_POSITIONS; ++position) {
+            mBest[row][position] = 0.0f;
+            mWorst[row][position] = 1.0f;
+        }
+    }
+    for (row = 1; row < mNumRows; ++row) {
+        unsigned int days = mDay - mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_BIRTHDAY, row);
+        unsigned int age = days / 365 - kFirstAge;
+        mOveralls[row] = GetPlayerOverall(mManager->FindAuxiliaryKeyByFirstValue(row), 0);
+        if (age < kNumAges) {
+            int position = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_PRIMARY_POSITION, row);
+            if (mOveralls[row] < mWorst[age][position])
+                mWorst[age][position] = mOveralls[row];
+            if (mOveralls[row] > mBest[age][position])
+                mBest[age][position] = mOveralls[row];
+        }
+    }
+}
+
+// Goes through a list and takes those who leave. The extra years make them older than they are.
+void cDraftPool::TakeFrom(const cPickList<int>* players, int extraYears)
+{
+    for (unsigned int i = 0; i < players->GetCount(); ++i) {
+        unsigned int player = (*players)[i];
+        int row = mManager->GetPlayerRow(player);
+        int isHidden = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_HIDDEN, row);
+        if (mIsTaken[row] || isHidden)
+            continue;
+        int position = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_PRIMARY_POSITION, row);
+        int isPitcher = position == POSITION_PITCHER || position == POSITION_RELIEVER;
+        int isOldOnly = isPitcher && mNumPitchers > kMaxPitchers;
+        if (IsLeaving(row, extraYears, isOldOnly)) {
+            mPlayers->Append(player);
+            mIsTaken[row] = 1;
+            if (isPitcher)
+                ++mNumPitchers;
+            else
+                ++mNumHitters;
+            mManager->EraseTreeNode(player);
+            mNumPlayers = mNumPitchers + mNumHitters;
+        }
+    }
+}
+
+// Whether a player leaves. When only the old ones do, he has to be over 40, with a chance of a fifth for
+// each year more. Otherwise nobody goes below 24 and everybody from 45. In between the odds are those for
+// his age and stars, or one in two with a long injury, and the better he is among those of his age and
+// position the lower they get.
+int cDraftPool::IsLeaving(int row, int extraYears, int isOldOnly)
+{
+    int age = (unsigned int)(mDay - mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_BIRTHDAY, row)) / 365;
+    if (isOldOnly) {
+        if (age < 40)
+            return 0;
+        float odds = (age - 40) * 0.2f;
+        float roll = GetRandomFraction();
+        return roll < odds;
+    }
+    int years = age + extraYears;
+    if (years < kFirstAge)
+        return 0;
+    if (years >= kLastAge)
+        return 1;
+    int injury = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_INJURYTYPE, row);
+    int duration = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_INJURYDURATION, row);
+    int isInjured = injury && duration > 100;
+    int place = years - kFirstAge;
+    int stars = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_STARPOWER, row);
+    float odds = 0.0f;
+    int position = mManager->ReadAuxiliaryIntByRow(PLAYERATTRIB_PRIMARY_POSITION, row);
+    place = Min(place, kNumAges - 1);
+    if (isInjured)
+        odds = 0.5f;
+    else if (years >= kFirstAge)
+        odds = mOdds[place][stars];
+    else
+        odds = 0.0f;
+    float roll = GetRandomFraction();
+    float worst = mWorst[place][position];
+    float best = mBest[place][position];
+    float range = best - worst;
+    float share = range > 0.0f ? (mOveralls[row] - worst) / range : 1.0f;
+    odds *= 1.0f - share;
+    return roll < odds;
+}
+
+// Finds a club the free agent to go for: of those it can pay, the one whose place by overall is the
+// rank, which counts from 0 for the best, or the last one. Returns whether he would earn his place in the
+// team, or 0 when it can pay none.
+int ChooseFreeAgent(unsigned int organization, cPickList<int>* players, int rank, cFreeAgentChoice* choice)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPlayerDemands* demands = cSeason::Get()->GetPlayerDemands();
+    float moneyLeft = manager->GetMoneyLeft(organization);
+    unsigned int team = manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization);
+    cPlayerList<3250> affordable;
+    affordable.AppendList(*players);
+    float salary;
+    unsigned int years;
+    int role;
+    for (int i = affordable.GetCount() - 1; i >= 0; --i) {
+        demands->Ask(team, affordable[i], &salary, &years, &role, 1, 0);
+        if (salary > moneyLeft)
+            affordable.Remove(i);
+    }
+    if (affordable.GetCount() == 0)
+        return 0;
+    if (rank >= (int)affordable.GetCount())
+        rank = affordable.GetCount() - 1;
+    SortByOverall(&affordable, 1);
+    choice->mPlayer = affordable[rank];
+    choice->mIndex = players->Find(choice->mPlayer);
+    demands->Ask(team, choice->mPlayer, &choice->mContract.mSalary, &choice->mContract.mYears, &role, 1, 0);
+    choice->mContract.mRole = role;
+    int unused;
+    return fn_8055F104(team, choice->mPlayer, 0, &unused);
+}
+
+// A salary is stored as a number of steps of 33,000 dollars over 100,000. These work in thousands.
+static inline float GetLowestThousands() { return 100.0f; }
+static inline float GetThousandsPerStep() { return 33.0f; }
+static inline float GetHighestThousands() { return GetLowestThousands() + GetThousandsPerStep() * 255.0f; }
+
+static inline float StepsToThousands(int steps)
+{
+    return GetLowestThousands() + GetThousandsPerStep() * steps;
+}
+
+static inline int ThousandsToSteps(float thousands)
+{
+    return (int)((thousands - GetLowestThousands()) / GetThousandsPerStep());
+}
+
+// The natural logarithm, the exponential and a power.
+inline float Log(float x) { return log(x); }
+inline float Exp(float x) { return exp(x); }
+inline float Pow(float base, float exponent)
+{
+    return Exp(Log(base) * exponent);
+}
+
+// What a player of a position is worth by his overall, in thousands of dollars. The manager and the age are
+// not used.
+float GetMarketValue(cDatabaseTableManager* manager, float overall, int age, int position)
+{
+    float value = 0.0f;
+    if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
+        float rank = 1200.0f - (overall - 0.1f) * 1200.0f;
+        rank = CLAMP(rank, 0.0f, 1200.0f);
+        value = Exp(8.5f - rank * rank * 5.5e-06f);
+    } else if (position >= POSITION_CATCHER && position <= POSITION_SHORTSTOP) {
+        float rank = 1200.0f - (overall + 0.05f) * 1200.0f;
+        rank = CLAMP(rank, 0.0f, 1200.0f);
+        value = Exp(9.5f - Sqrt(rank) * 0.1836772f);
+    } else {
+        float rank = 1200.0f - (overall + 0.05f) * 1200.0f;
+        rank = CLAMP(rank, 0.0f, 1200.0f);
+        value = Exp(9.0f - Sqrt(rank) * 0.1474583f);
+    }
+    float highest = GetHighestThousands();
+    value = CLAMP(value, 0.0f, highest);
+    return value;
+}
+
+// The same as a stored salary.
+int GetMarketSalarySteps(cDatabaseTableManager* manager, float overall, int age, int position)
+{
+    return ThousandsToSteps(GetMarketValue(manager, overall, age, position));
+}
+
+// How much of the way from his salary to what he is worth a player of a position asks for.
+float GetRaiseShare(int position)
+{
+    float share;
+    if (position == POSITION_PITCHER || position == POSITION_RELIEVER)
+        share = 0.55f;
+    else if (position >= POSITION_CATCHER && position <= POSITION_SHORTSTOP)
+        share = 0.27f;
+    else
+        share = 0.41f;
+    return share;
+}
+
+// A polynomial of the fourth degree in the age, plus the stars times another one, plus a half to round.
+float SolveRoleCurve(int stars, int age, const float* terms)
+{
+    float value = 0.0f;
+    float x = stars;
+    float y = age;
+    float y2 = y * y;
+    float y3 = y2 * y;
+    float y4 = y2 * y2;
+    value += terms[0];
+    value += terms[1] * y;
+    value += terms[2] * y2;
+    value += terms[3] * y3;
+    value += terms[4] * y4;
+    value += terms[5] * x;
+    value += terms[6] * x * y;
+    value += terms[7] * x * y2;
+    value += terms[8] * x * y3;
+    value += terms[9] * x * y4;
+    return value + 0.5f;
+}
+
+extern const float kHitterRoleCurves[4][10];
+extern const char kHitterRoles[12];
+extern const float kStarterRoleCurves[4][10];
+extern const char kStarterRoles[9];
+extern const float kRelieverRoleCurves[4][10];
+extern const char kRelieverRoles[4];
+
+// The role that a player wants. A curve over his stars and age, which goes by the tier of the club, gives a
+// place in a list of roles. A reliever's place moves by one with few or many stars. Of a hitter's roles 4
+// and 8 become the next one.
+cRole GetWantedRole(unsigned int player, int stars, int age, int tier)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int curves[6] = {0, 0, 1, 2, 2, 2};
+    int curve = curves[tier];
+    int x = Min(Max(1, stars + 1), 5);
+    int y = Min(Max(18, age), 44);
+    int shift = 0;
+    const float* terms;
+    const char* roles;
+    int count;
+    if (manager->IsPitcher(player)) {
+        if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player) == POSITION_PITCHER) {
+            terms = kStarterRoleCurves[curve];
+            roles = kStarterRoles;
+            count = sizeof(kStarterRoles);
+        } else {
+            terms = kRelieverRoleCurves[curve];
+            roles = kRelieverRoles;
+            if (x <= 1)
+                shift = -1;
+            else if (x > 2)
+                shift = 1;
+            count = sizeof(kRelieverRoles);
+        }
+    } else {
+        terms = kHitterRoleCurves[curve];
+        roles = kHitterRoles;
+        count = sizeof(kHitterRoles);
+    }
+    int place = (int)SolveRoleCurve(x, y, terms) + shift;
+    // EA's mistake: the last place is the count, one past the end of the list.
+    place = CLAMP(place, 0, count);
+    int role = roles[place];
+    if (!manager->IsPitcher(player) && (role == 8 || role == 4))
+        ++role;
+    return role;
+}
+
+// Starts without a player.
+cPlayerDemands::cPlayerDemands()
+{
+    mPlayer = 0;
+    Clear();
+}
+
+// Works out what a player asks of a team: his salary, the years and his role, and the least he takes of
+// each.
+void cPlayerDemands::Ask(unsigned int team, unsigned int player, float* salary, unsigned int* years,
+                         int* role, int isAnyLevel, int isForTeam)
+{
+    gContractTable.Load("contract.csv");
+    cDatabaseTableManager* manager = lbl_8061930C;
+    unsigned int days = manager->GetGameDay(0, 0) - manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_BIRTHDAY, player);
+    int age = Min((int)(days / 365), 44);
+    int stars = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_STARPOWER, player);
+    if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player) == 0)
+        age = 18;
+    float overall = GetPlayerOverall(player, 0);
+    float current = StepsToThousands(manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
+    int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
+    float worth = GetMarketValue(manager, overall, age, position);
+    mSalary = (worth - current) * GetRaiseShare(position) + current;
+    float percent = 0.0f;
+    float base = GetDemandSeed(player) & 3;
+    switch (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PERSONALITY, player)) {
+    case 3:
+        percent = base + 7.0f;
+        break;
+    case 2:
+        percent = base + 4.0f;
+        break;
+    case 1:
+        percent = base + 2.0f;
+        break;
+    case 0:
+    default:
+        percent = base;
+        break;
+    }
+    percent *= 0.01f;
+    mLowestSalary = mSalary - mSalary * percent;
+    mLowestSalary = Max(mLowestSalary, GetLowestThousands());
+    mLowestSalary = StepsToThousands(ThousandsToSteps(mLowestSalary));
+    if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player) && !isForTeam) {
+        if (mSalary < current)
+            mSalary = current;
+        if (mLowestSalary < current)
+            mLowestSalary = current;
+    }
+    mLowestSalary = manager->GetSalary(ThousandsToSteps(mLowestSalary));
+    // EA's mistake: GetSalary takes steps and this passes thousands, so the limit is far above any salary.
+    float highest = GetHighestThousands();
+    mSalary = Min(Max(mSalary, GetLowestThousands()), manager->GetSalary((int)highest));
+    mSalary = manager->GetSalary(ThousandsToSteps(mSalary));
+    int fewest = gContractTable.GetFewestYears(age, stars);
+    int most = gContractTable.GetMostYears(age, stars);
+    int wanted = gContractTable.GetYears(age, stars);
+    *years = wanted;
+    mFewestYears = fewest;
+    mMostYears = most;
+    mYears = wanted;
+    unsigned int organization = manager->GetOrganization(team);
+    int tier;
+    if (organization)
+        tier = manager->ReadLookupIntByKey(TEAM_PAYROLL_TIER, manager->ReadPayloadIntByKey(ORG_TEAM_MLB, organization));
+    else
+        tier = 4 - stars;
+    mLowestRole = GetWantedRole(player, stars, age, tier).mRole;
+    unsigned int seed = GetDemandSeed(player) * cSeason::Get()->GetDay();
+    int betterTier = Max(0, tier - (int)(seed & 1));
+    int betterStars = Min(stars + (int)(seed >> 2 & 1), 4);
+    int betterAge = age <= 30 ? age + (31 - age) / 3 : 30;
+    mRole = GetWantedRole(player, betterStars, betterAge, betterTier).mRole;
+    int numRoles = manager->IsPitcher(player) ? 5 : 4;
+    int wantedLevel = mRole / numRoles;
+    int roleInLevel = mRole % numRoles;
+    int lowestInLevel = mLowestRole % numRoles;
+    int level = 0;
+    unsigned int club;
+    if (isAnyLevel)
+        club = 0;
+    else if (isForTeam)
+        club = team;
+    else
+        club = manager->GetPlayerTeam(player);
+    if (club) {
+        switch (manager->GetTeamLevel(club)) {
+        case kTeamLevelMajor:
+            level = 0;
+            break;
+        case kTeamLevelAAA:
+            level = 1;
+            break;
+        case kTeamLevelAA:
+            level = 2;
+            break;
+        case kTeamLevelA:
+            level = 3;
+            break;
+        }
+        level = Min(wantedLevel, level);
+    } else {
+        level = wantedLevel;
+    }
+    if (overall < 0.5f && level <= 1)
+        level = 2;
+    if (overall < 0.4f && level <= 2)
+        level = 3;
+    if (level == 0) {
+        mSalary = Max(mSalary, 300000.0f);
+        mLowestSalary = Max(mLowestSalary, 300000.0f);
+    }
+    mRole = roleInLevel + level * numRoles;
+    mLowestRole = lowestInLevel + level * numRoles;
+    if (manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player)) {
+        int promised = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PROMISEDROLE, player);
+        if (mLowestRole > promised)
+            mLowestRole = promised;
+        if (mRole > promised)
+            mRole = promised;
+    }
+    if (mRole > mLowestRole)
+        mRole = mLowestRole;
+    *role = mRole;
+    mPlayer = player;
+    *salary = mSalary;
+}
+
+// Whether the player takes a contract. The least he takes goes up by the markup. Fewer years than he
+// wants have to bring in all what the middle length would, each year too many takes half as much salary
+// again, and each step below his lowest role 30 percent more.
+int cPlayerDemands::IsAcceptable(unsigned int player, unsigned int team, float salary, unsigned int years,
+                                 int role, float markup) const
+{
+    const float kPenalty = 0.3f;
+    bool isEnough = false;
+    bool isLongEnough = false;
+    bool isGoodRole = false;
+    if (mPlayer == player) {
+        // EA's mistake again: thousands where GetSalary takes steps.
+        float highest = lbl_8061930C->GetSalary((int)GetHighestThousands());
+        float least = MIN(mLowestSalary * (markup + 1.0f), highest);
+        isEnough = salary >= least;
+        if (years >= mFewestYears && years <= mMostYears) {
+            isLongEnough = true;
+        } else if (years < mFewestYears) {
+            int middle = (mMostYears - mFewestYears) / 2 + mFewestYears;
+            float wanted = least * middle;
+            float offered = salary * years;
+            if (offered >= wanted)
+                isLongEnough = true;
+        } else if (years > mMostYears) {
+            float extra = years - mMostYears;
+            const float kRate = 1.5f;
+            float factor = Pow(kRate, extra);
+            float wanted = least * factor;
+            if (salary >= wanted)
+                isLongEnough = true;
+        }
+        if (role > mLowestRole) {
+            float factor = (role - mLowestRole) * kPenalty + 1.0f;
+            float wanted = least * factor;
+            if (salary >= wanted)
+                isGoodRole = true;
+        } else {
+            isGoodRole = true;
+        }
+    }
+    return isEnough && isLongEnough && isGoodRole;
+}
+
+// Takes the salaries of the players in Single-A away.
+void ClearSingleASalaries()
+{
+    cTeamList<130> teams;
+    ListTeams(&teams, TEAMS_A);
+    int numTeams = teams.GetCount();
+    for (int i = 0; i < numTeams; ++i) {
+        unsigned int team = teams[i];
+        cPlayerList<40> players;
+        ListTeamPlayers(&players, team);
+        int numPlayers = players.GetCount();
+        for (int j = 0; j < numPlayers; ++j)
+            lbl_8061930C->WriteAuxiliaryIntByKey(PLAYERATTRIB_SALARY, players[j], 0);
+    }
+}
+
+// Starts without anybody.
+cStaffDemands::cStaffDemands()
+{
+    mYears = 0;
+    mStaff = 0;
+    mSalary = 0.0f;
+    mLowestSalary = 0.0f;
+}
+
+// The ratings that get the same pay.
+struct cRatingBand {
+    float mLowest;
+    float mHighest;
+};
+// What they are paid in a job.
+struct cSalaryRange {
+    float mLowest;
+    float mHighest;
+};
+extern const cRatingBand kRatingBands[11];
+extern const cSalaryRange kStaffSalaries[10][11];
+
+// Works out what a manager, a coach, a scout or a trainer asks for in a job: a salary from the range for
+// the rating, which changes from day to day, but no less than the current one, and two to six years.
+void cStaffDemands::Ask(unsigned int organization, unsigned int staff, int position, float* salary, int* years,
+                        int isUser)
+{
+    cDatabaseTableManager* manager = lbl_8061930C;
+    int kind = GetStaffKind(position);
+    float rating = manager->GetStaffRating(kind, staff);
+    float current = manager->GetStaffSalary(GetStaffSalarySteps(kind, staff));
+    int band = 10;
+    while (band >= 0 && rating < kRatingBands[band].mLowest)
+        --band;
+    mLowestSalary = kStaffSalaries[position][band].mLowest;
+    float step = manager->GetStaffSalaryStep();
+    float difference = kStaffSalaries[position][band].mHighest - mLowestSalary;
+    unsigned int day = cSeason::Get()->GetDay();
+    unsigned int steps = (int)(difference / step + 0.5f);
+    unsigned int seed = GetDemandSeed(staff);
+    mSalary = (day % steps) * step + mLowestSalary;
+    mYears = (day + seed) % 5 + 2;
+    if (mSalary < current)
+        mSalary = current;
+    *salary = mSalary;
+    *years = mYears;
+    mStaff = staff;
+}
+
+// Whether a member of the staff takes a contract. Every year more than asked for makes up for a tenth of
+// the salary.
+int cStaffDemands::IsAcceptable(unsigned int organization, unsigned int staff, int position, float salary,
+                                unsigned int years, float markup) const
+{
+    int isAcceptable = 0;
+    if (mStaff == staff) {
+        if (salary >= mSalary) {
+            isAcceptable = 1;
+        } else if (years > mYears) {
+            float factor = (int)(years - mYears) * 0.1f + 1.0f;
+            float offered = salary * factor;
+            if (offered >= mSalary)
+                isAcceptable = 1;
+        }
+    }
+    return isAcceptable;
+}
+
 // Adds the games of a series to the schedule of a level. The better team is at home in the first and
 // the last games, except that it opens a series of three, and one of the two kinds of five, on the road.
 void cScheduleBuilder::AddPlayoffSeries(int level, int length, unsigned int higher,
@@ -6184,7 +8647,7 @@ int cSeasonCalendar::FindGame(unsigned int game, int search, int state, int leve
             && manager->ReadLookupIntByKey(1, GetOpponent(level, i, team)) != division)
             continue;
         if (opponents == kOpponentRival
-            && !fn_8055B078(manager->GetTeamRivals(), team, GetOpponent(level, i, team)))
+            && !manager->GetTeamRivals()->IsRival(team, GetOpponent(level, i, team)))
             continue;
         if (side != NUM_TEAM_SIDES && mSchedules[level]->GetTeam(i, side == TEAM_HOME ? 0 : 1) != team)
             continue;
@@ -6700,6 +9163,13 @@ int cSeasonCalendar::AddAllStarGame(int month, int* games, int count, int limit,
     return total;
 }
 
+// A random number from zero up to one.
+float GetRandomFraction()
+{
+    float fraction = gDatabaseRandom.Random(1000000, 0, 0) * 0.000001f;
+    return fraction;
+}
+
 // Counts the wins and losses in the games that fit, up to a number of games, and the share won. A team
 // without a game has a share of 1.
 void GetTeamRecord(int* wins, int* losses, float* share, unsigned int game, int search, unsigned int team,
@@ -6897,7 +9367,7 @@ void cTeamRanking::StoreTiers(int isStrength) const
     int size = count / kNumTiers;
     for (int i = 0; i < count; ++i) {
         int tier = i / size;
-        manager->WriteLookupIntByKey(isStrength ? 0x37 : 0x36, mTeams[i], tier);
+        manager->WriteLookupIntByKey(isStrength ? TEAM_STRENGTH_TIER : TEAM_PAYROLL_TIER, mTeams[i], tier);
     }
 }
 
@@ -6917,9 +9387,9 @@ void cTeamRanking::SortByWins(int thisSeason)
 void cTeamRanking::SortByStrength()
 {
     DatabaseTeamRatings ratings;
-    fn_8055AC44(&ratings, 0);
+    ratings.Load(kTeamLevelMajor);
     for (unsigned int i = 0; i < mTeams.GetCount(); ++i) {
-        float value = float(fn_8055AF00(&ratings, mTeams[i]));
+        float value = float(ratings.GetOverallRank(mTeams[i]));
         mValues[i] = -value;
     }
     Sort();
@@ -7200,7 +9670,7 @@ float cTradeTeam::GetAverageValue(int position, unsigned int count) const
     float average = 0.0f;
     float values[25];
     cPickListBase<float> best(values, 25);
-    int tier = lbl_8061930C->ReadLookupIntByKey(0x36, mTeam);
+    int tier = lbl_8061930C->ReadLookupIntByKey(TEAM_PAYROLL_TIER, mTeam);
     unsigned int players = mPlayerCount;
     for (i = 0; i < players; ++i) {
         float value = GetPlayerValue(i, tier);
@@ -9940,7 +12410,7 @@ int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply
     int grade = 0;
     unsigned int staff = 0;
     DatabaseTeamRatings ratings;
-    fn_8055AC44(&ratings, level);
+    ratings.Load(level);
     int bonus = 0;
     if (cFESettings::Get()->IsOwner()) {
         if (level == kTeamLevelMajor)
@@ -9956,7 +12426,7 @@ int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply
     }
     switch (rand() % 4) {
     case 0: {
-        int rating = fn_8055AE1C(&ratings, team) + bonus;
+        int rating = ratings.GetPitchingRank(team) + bonus;
         if (rating <= 10) {
             grade = 0;
             result = 0;
@@ -9970,7 +12440,7 @@ int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply
         break;
     }
     case 1: {
-        int rating = fn_8055ADD4(&ratings, team) + bonus;
+        int rating = ratings.GetBattingRank(team) + bonus;
         if (rating <= 10) {
             grade = 0;
             result = 3;
@@ -9984,7 +12454,7 @@ int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply
         break;
     }
     case 2: {
-        int rating = fn_8055AEB4(&ratings, team) + bonus;
+        int rating = ratings.GetRunningRank(team) + bonus;
         if (rating <= 10) {
             grade = 0;
             result = 6;
@@ -9998,7 +12468,7 @@ int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply
         break;
     }
     case 3: {
-        int rating = fn_8055AE68(&ratings, team) + bonus;
+        int rating = ratings.GetFieldingRank(team) + bonus;
         if (rating <= 10) {
             grade = 0;
             result = 9;
@@ -10023,19 +12493,19 @@ int DatabaseEmailScoutingReport::PickBestRating(unsigned int team, int bonus, in
 {
     int report = 5;
     DatabaseTeamRatings ratings;
-    fn_8055AC44(&ratings, lbl_8061930C->GetTeamLevel(team));
-    *rating = fn_8055ADD4(&ratings, team) + bonus;
-    int value = fn_8055AE1C(&ratings, team) + bonus;
+    ratings.Load(lbl_8061930C->GetTeamLevel(team));
+    *rating = ratings.GetBattingRank(team) + bonus;
+    int value = ratings.GetPitchingRank(team) + bonus;
     if (value > *rating) {
         *rating = value;
         report = 4;
     }
-    value = fn_8055AE68(&ratings, team) + bonus;
+    value = ratings.GetFieldingRank(team) + bonus;
     if (value > *rating) {
         *rating = value;
         report = 6;
     }
-    value = fn_8055AEB4(&ratings, team) + bonus;
+    value = ratings.GetRunningRank(team) + bonus;
     if (value > *rating) {
         *rating = value;
         report = 7;
@@ -10048,19 +12518,19 @@ int DatabaseEmailScoutingReport::PickWorstRating(unsigned int team, int bonus, i
 {
     int report = 1;
     DatabaseTeamRatings ratings;
-    fn_8055AC44(&ratings, lbl_8061930C->GetTeamLevel(team));
-    *rating = fn_8055ADD4(&ratings, team) + bonus;
-    int value = fn_8055AE1C(&ratings, team) + bonus;
+    ratings.Load(lbl_8061930C->GetTeamLevel(team));
+    *rating = ratings.GetBattingRank(team) + bonus;
+    int value = ratings.GetPitchingRank(team) + bonus;
     if (value < *rating) {
         *rating = value;
         report = 0;
     }
-    value = fn_8055AE68(&ratings, team) + bonus;
+    value = ratings.GetFieldingRank(team) + bonus;
     if (value < *rating) {
         *rating = value;
         report = 3;
     }
-    value = fn_8055AEB4(&ratings, team) + bonus;
+    value = ratings.GetRunningRank(team) + bonus;
     if (value < *rating) {
         *rating = value;
         report = 2;
@@ -10803,12 +13273,6 @@ int DatabaseEmailOwnerNews::GetCode(const DatabaseCompactRow& email) const
 
 extern "C" {
 extern const int* lbl_80622DD0;
-}
-
-// The smaller and the larger of two values.
-inline float Min(float a, float b)
-{
-    return a > b ? b : a;
 }
 
 // What a new price does to the sales: a part that is always the same and a random one on top.

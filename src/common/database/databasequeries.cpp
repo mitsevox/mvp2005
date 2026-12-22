@@ -861,8 +861,9 @@ void cDatabaseTableManager::CarryOutTrade(const DatabaseLinkRow* trade)
 }
 
 // Adds a player that the game has made up, with a key from the name and the first free number
-// after it. Pitchers get a row in the pitchers' table too.
-unsigned int cDatabaseTableManager::AddPlayer(const char* firstName, const char* lastName, int position)
+// after it. Pitchers get a row in the pitchers' table too. The second position is not used.
+unsigned int cDatabaseTableManager::AddPlayer(const char* firstName, const char* lastName, int position,
+                                              int secondPosition)
 {
     unsigned int playerID = mAuxiliaryTable.FindFreeKey(HashScopedTableKey(firstName, lastName), 0);
     mAuxiliaryTable.InsertKey(playerID);

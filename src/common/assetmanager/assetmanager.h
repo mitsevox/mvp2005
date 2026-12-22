@@ -78,6 +78,10 @@ int CountStadiumColliders(const char* text);
 StadiumColliders* ReadStadiumColliders(const char* text);
 StadiumShadow* ReadStadiumShadow(const char* text);
 
+// Keep progress.big, the archive with contract.csv and the tables like it, in memory and let go of it.
+void LoadProgressBuffer();
+void ReleaseProgressBuffer();
+
 extern "C" void fn_80308B5C(RenderModelCollection* collection);
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" int GetResourceFileSize(const char* path);

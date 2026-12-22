@@ -4424,7 +4424,7 @@ void OpenNameList()
 {
     if (!gNameList)
         gNameList = new ((cMemHeap*)0x100) cNameList;
-    fn_80534E80(gNameList, "names.csv");
+    gNameList->Load("names.csv");
 }
 
 // Frees them again.
@@ -4443,8 +4443,8 @@ int IsNameListOpen()
 void PickName(char* firstName, int firstSize, int firstNumber, char* lastName, int lastSize, int lastNumber)
 {
     if (IsNameListOpen() == 1)
-        fn_80534F64(gNameList, firstName, firstSize, firstNumber % gNameList->mCount, lastName, lastSize,
-                    lastNumber % gNameList->mCount);
+        gNameList->CopyName(firstName, firstSize, firstNumber % gNameList->GetCount(), lastName, lastSize,
+                            lastNumber % gNameList->GetCount());
 }
 
 // Turns a number from 0 to 127 into a rating from 36 to 99, for a manager who is made up.
