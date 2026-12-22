@@ -77,10 +77,6 @@ declared	cActionGoal17::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk2::IsUnk4CSet	src/common/animation/actiongoal2.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
-declared	cAnimAsset::AssetSlot11	src/common/animation/chooser.h
-declared	cAnimAsset::AssetSlot13	src/common/animation/chooser.h
-declared	cAnimAsset::AssetSlot14	src/common/animation/chooser.h
-declared	cAnimAsset::AssetSlot15	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot16	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot17	src/common/animation/chooser.h
 declared	cAnimAsset::AssetSlot19	src/common/animation/chooser.h
@@ -95,6 +91,10 @@ declared	cAnimClient::ClientSlot4	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot5	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot6	src/common/animation/animactor.h
 declared	cAnimClient::ClientSlot7	src/common/animation/animactor.h
+declared	cAnimRecord::AssetSlot11	src/common/animation/chooser.h
+declared	cAnimRecord::AssetSlot13	src/common/animation/chooser.h
+declared	cAnimRecord::AssetSlot14	src/common/animation/chooser.h
+declared	cAnimRecord::AssetSlot15	src/common/animation/chooser.h
 declared	cAnimation::AnimationSlot26	src/gamelib/animlib/animgraph.h
 declared	cAnimationProvider::Slot2	src/common/assetmanager/assetmanager.h
 declared	cAnimationProvider::Unk802CB768	src/common/assetmanager/assetmanager.h
@@ -1015,6 +1015,8 @@ symbol	Unk228__12cFEStandingsi	0x8051052C
 symbol	Unk230__12cFEChampionsii	0x805174CC
 symbol	gUnk805B1CFC	0x805B1CFC
 symbol	gBigSizeUnk3	0x8061B944
+symbol	gUnk8061D18C	0x8061D18C
+symbol	gUnk8061D190	0x8061D190
 symbol	gUnk806279CC	0x806279CC
 symbol	gUnk8068C408	0x8068C408
 symbol	gUnk8068C410	0x8068C410
