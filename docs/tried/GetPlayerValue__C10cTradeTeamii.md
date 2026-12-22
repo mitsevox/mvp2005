@@ -11,6 +11,8 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | The manager in a local, first or before the salary | 92.6%, 121 instructions. |
 | The sum in a local | 10.5%, 126 instructions. |
 | The sum in an inline helper | 92.6%, 121 instructions; 13.0%, 126, when the helper takes the 255 as a float. |
+| Without the fifth value, `other`, which nothing reads | 31.1%, 123 instructions. |
+| The fifth value times its weight in the last sum | 55.9%, 126 instructions. |
 | A reference to the player | 35.1%, 118 instructions. |
 | The weights before the values in the last sum | 86.0%, 121 instructions. |
 | The salary before the age in the last sum | 89.3%, 121 instructions. |

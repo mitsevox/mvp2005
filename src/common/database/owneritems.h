@@ -125,10 +125,10 @@ class cOwnerPromotions : public cOwnerItems {
 public:
     // Something given away at one home game.
     struct Promotion {
-        Promotion() : mDay(0), mIsOnlyGame(1), mLots(0), mItem(kNumPromotions) {}
+        Promotion() : mDay(0), mIsFirstGame(1), mLots(0), mItem(kNumPromotions) {}
 
         int mDay;
-        int mIsOnlyGame; // IsOnlyGame
+        int mIsFirstGame; // IsFirstGameOfDay
         int mLots;
         int mItem;
     };
@@ -155,8 +155,8 @@ public:
 private:
     // How often an item was given away before a game.
     int CountEarlier(int game, int item);
-    // Whether the club plays no other game that day.
-    int IsOnlyGame(int game, int day);
+    // Whether the club has not played before on the day of the game.
+    int IsFirstGameOfDay(int game, int day);
 
     Promotion mPromotions[kMaxScheduledPromotions]; // 0x020
     int mLastPromotion;                             // 0x540

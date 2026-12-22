@@ -118,7 +118,8 @@ void fn_804EADC4(cSeasonPoints* points, int profile, int difficulty);
 void fn_804EADD4(cSeasonPoints* points, int profile, int goal, int value);
 // The profile that a controller plays with, or -1.
 int fn_8007DA34(cDatabaseTableManager* manager, int controller);
-int fn_80075F1C(int uniform, int isMinors, int isSpecial);
+// The team whose ballpark a stadium is.
+int fn_80075F1C(int stadium, int isMinors, int isSpecial);
 int fn_8009DA60(cInGameTeam* team, int rosterIndex);
 int fn_8009DB0C(cInGameTeam* team, int rosterIndex);
 }
@@ -267,7 +268,7 @@ public:
 int AwardGoals(cPointsGoal* const* goals);
 void DeleteGoals(cPointsGoal* const* goals);
 
-// A win over one club.
+// A win over one club in its own ballpark.
 class cBeatTeamGoal : public cPointsGoal {
 public:
     cBeatTeamGoal(cPointsGame* game, int goal, const char* team)

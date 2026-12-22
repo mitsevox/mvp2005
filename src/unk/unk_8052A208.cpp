@@ -2111,7 +2111,7 @@ extern const char* lbl_80622810;
 extern const char* lbl_80622814;
 
 // Adds the games of a series to the schedule of a level. The better team is at home in the first and
-// the last games of a long series, but opens a series of three or five on the road.
+// the last games, except that it opens a series of three, and one of the two kinds of five, on the road.
 void cScheduleBuilder::AddPlayoffSeries(int level, int length, unsigned int higher,
                                         unsigned int lower, int flag)
 {
@@ -3274,7 +3274,7 @@ float cTradeTeam::GetAverageValue(int position, unsigned int count) const
     return average;
 }
 
-// Loads the team, then others of its level taken at random, until there are six or 126 tries are over.
+// Loads the team, then others of its level taken at random, until there are six or 127 tries are over.
 // A team that finds no other gets the player's own team in the majors.
 void cTradeTeams::Load(unsigned int team)
 {
@@ -3422,8 +3422,9 @@ cPointsGame::~cPointsGame()
 {
 }
 
-// Gives the points for a game that a player won or lost against the computer: eight innings or more, at
-// full length. A win also counts against some clubs, and in the minor leagues.
+// Gives the points for a game that a player won or lost against the computer, if it was at full
+// length and reached the ninth inning. A win over one of 16 clubs in its own ballpark gives more, and so
+// does a win in the minor leagues.
 int AwardGame(int side)
 {
     cFullGamePoints game(side);
@@ -3584,7 +3585,7 @@ int AwardHomeRunShowdown(int side)
     counts = counts && game.mIsFullLength;
     if (!counts)
         return 0;
-    int opponentID = game.mOpponent.mTeam->mPracticePitcherID;
+    int opponentID = game.mOpponent.mTeam->mPracticeHitterID;
     cPointsGoal* const goals[] = {
         new ((cMemHeap*)0x100) cBeatPlayerGoal(&game, GOAL_SHOWDOWN_DOWD, "Jon", "Dowd", opponentID),
         new ((cMemHeap*)0x100) cBeatPlayerGoal(&game, GOAL_SHOWDOWN_BURNITZ, "Jeromy", "Burnitz",
@@ -3668,7 +3669,8 @@ int AwardPitcherShowdown(int side)
     return 1;
 }
 
-// Gives the points for what the players of a side did, whoever won and however short the game was.
+// Gives the points for what the players of a side did, whoever won and whoever the opponent was. The game
+// need not reach the ninth inning, but one that was set to be short still gives none.
 int AwardGameStatistics(int side)
 {
     cFullGamePoints game(side);
@@ -5530,8 +5532,9 @@ void DatabaseEmailScoutingReport::SendGameReport(int day, unsigned int team, int
         return;
     int game = calendar->FindGame(day, team);
     unsigned int opponent = calendar->GetOpponent(0, game, team);
-    int last = calendar->FindGame(game, 1, 0, 0, team, 0, 2, level, 0x1A);
-    if (last != -1) {
+    int last = calendar->FindGame(game, kSearchBackward, kGamePlayed, kTeamLevelMajor, team, kOpponentAny,
+                                  NUM_TEAM_SIDES, level, kNoDivision);
+    if (last != kNoGame) {
         unsigned int lastOpponent = calendar->GetOpponent(0, last, team);
         if (opponent == lastOpponent || lastOpponent == team)
             return;
@@ -7692,7 +7695,7 @@ void cOwnerFinances::UpdateMinorsPayroll()
 }
 
 // Books what the fans paid at the game that was just played, when the club was at home and the game
-// has not been booked before. An opening day in a neutral ballpark can count as a home game too.
+// has not been booked before. An all-star game can count as a home game too.
 void cOwnerFinances::RecordGame()
 {
     if (cFESettings::Get()->IsOwner() != true)
@@ -8166,7 +8169,7 @@ float cOwnerLedger::GetExpectedRevenue(int account)
             perGame += GetAverageRevenue(account, item);
             daily += mYearlyRevenue[account][item].mAmount / mSeasonDays;
         }
-        int gamesLeft = cSeason::Get()->mCalendar->GetSeasonLength(0) - GetGameCount();
+        int gamesLeft = cSeason::Get()->mCalendar->GetSeasonLength(TEAM_HOME) - GetGameCount();
         total = total + perGame * gamesLeft + daily * (mSeasonDays - mDaysPassed);
     }
     return total;
@@ -8177,7 +8180,7 @@ float cOwnerLedger::GetExpectedRevenue(int account, int item)
 {
     float total = GetRevenue(account, item);
     if (!fn_800A2EB4(cSeason::Get())) {
-        int gamesLeft = cSeason::Get()->mCalendar->GetSeasonLength(0) - GetGameCount();
+        int gamesLeft = cSeason::Get()->mCalendar->GetSeasonLength(TEAM_HOME) - GetGameCount();
         total = total + GetAverageRevenue(account, item) * gamesLeft
             + mYearlyRevenue[account][item].mAmount / mSeasonDays * (mSeasonDays - mDaysPassed);
     }
@@ -8353,11 +8356,11 @@ int cOwnerLedger::FindGameAgainst(int team, int index, int isBefore)
     while (!isFound && index >= 0) {
         int visitors;
         if (!fn_800A2EB4(cSeason::Get())) {
-            int day = database->GetPairedRowTag(mGames[index].mGame, 0, 0);
-            visitors = calendar->GetOpponent(0, mGames[index].mGame, day);
+            int home = database->GetPairedRowTag(mGames[index].mGame, 0, 0);
+            visitors = calendar->GetOpponent(0, mGames[index].mGame, home);
         } else {
-            int day = database->GetPairedRowTag(mPlayoffGames[index].mGame, 0, 0);
-            visitors = calendar->GetOpponent(0, mPlayoffGames[index].mGame, day);
+            int home = database->GetPairedRowTag(mPlayoffGames[index].mGame, 0, 0);
+            visitors = calendar->GetOpponent(0, mPlayoffGames[index].mGame, home);
         }
         if (visitors == team)
             break;
@@ -9119,7 +9122,7 @@ void cOwnerPromotions::ClearSchedule()
 {
     for (int i = 0; i < kMaxScheduledPromotions; ++i) {
         mPromotions[i].mDay = -1;
-        mPromotions[i].mIsOnlyGame = 1;
+        mPromotions[i].mIsFirstGame = 1;
         mPromotions[i].mLots = 0;
         mPromotions[i].mItem = kNumPromotions;
     }
@@ -9127,7 +9130,7 @@ void cOwnerPromotions::ClearSchedule()
 }
 
 // Returns how strong the visitors of a home game were, or how strong they are now. Everybody wants
-// to see the opening day.
+// to see the all-star game.
 float cOwnerPromotions::GetVisitorStrength(int game)
 {
     float strength = 0.0f;
@@ -9172,7 +9175,7 @@ int cOwnerPromotions::HasPromotion(int game)
 {
     int day = lbl_8061930C->GetPairedRowSortKey(game, 0);
     for (int i = 0; i <= mLastPromotion; ++i) {
-        if (day == mPromotions[i].mDay && mPromotions[i].mIsOnlyGame == IsOnlyGame(game, day))
+        if (day == mPromotions[i].mDay && mPromotions[i].mIsFirstGame == IsFirstGameOfDay(game, day))
             return 1;
     }
     return 0;
@@ -9184,7 +9187,7 @@ cOwnerPromotions::Promotion* cOwnerPromotions::GetPromotion(int game)
 {
     int day = lbl_8061930C->GetPairedRowSortKey(game, 0);
     for (int i = 0; i <= mLastPromotion; ++i) {
-        if (day == mPromotions[i].mDay && mPromotions[i].mIsOnlyGame == IsOnlyGame(game, day))
+        if (day == mPromotions[i].mDay && mPromotions[i].mIsFirstGame == IsFirstGameOfDay(game, day))
             return &mPromotions[i];
     }
     return &mPromotions[-1];
@@ -9197,7 +9200,7 @@ void cOwnerPromotions::Schedule(int item, int lots, int game)
     cOwnerItems::Buy(item, -1.0f, -1.0f, lots);
     ++mLastPromotion;
     mPromotions[mLastPromotion].mDay = day;
-    mPromotions[mLastPromotion].mIsOnlyGame = IsOnlyGame(game, day);
+    mPromotions[mLastPromotion].mIsFirstGame = IsFirstGameOfDay(game, day);
     mPromotions[mLastPromotion].mLots = lots;
     mPromotions[mLastPromotion].mItem = item;
 }
@@ -9270,7 +9273,7 @@ int cOwnerPromotions::CountEarlier(int game, int item)
     int isFound = 0;
     for (int i = mLastPromotion; i >= 0; --i) {
         if (!isFound) {
-            isFound = day == mPromotions[i].mDay && mPromotions[i].mIsOnlyGame == IsOnlyGame(game, day);
+            isFound = day == mPromotions[i].mDay && mPromotions[i].mIsFirstGame == IsFirstGameOfDay(game, day);
         } else if (item == mPromotions[i].mItem && mPromotions[i].mLots > 0) {
             ++count;
         }
@@ -9278,22 +9281,23 @@ int cOwnerPromotions::CountEarlier(int game, int item)
     return count;
 }
 
-// Tells whether the club plays no other game that day. It says no only when both the game before
-// and the one after are on the same day, so the two games of a doubleheader look alike.
-int cOwnerPromotions::IsOnlyGame(int game, int day)
+// Tells whether a game is the first of its day for the club: the second game of a doubleheader is not.
+int cOwnerPromotions::IsFirstGameOfDay(int game, int day)
 {
     cDatabaseTableManager* database = lbl_8061930C;
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
-    int nextDay = 0;
     int previousDay = 0;
+    int currentDay = 0;
     unsigned int team = database->GetPairedRowTag(game, 0, 0);
-    int previous = calendar->FindGame(game, 0, 2, 0, team, 0, 2, 0, 0x1A);
-    int next = calendar->FindGame(game, 1, 2, 0, team, 0, 2, 0, 0x1A);
-    if (next != -1)
-        nextDay = database->GetPairedRowSortKey(next, 0);
-    if (previous != -1)
+    int current = calendar->FindGame(game, kSearchForward, kGameAnyState, kTeamLevelMajor, team,
+                                     kOpponentAny, NUM_TEAM_SIDES, 0, kNoDivision);
+    int previous = calendar->FindGame(game, kSearchBackward, kGameAnyState, kTeamLevelMajor, team,
+                                      kOpponentAny, NUM_TEAM_SIDES, 0, kNoDivision);
+    if (previous != kNoGame)
         previousDay = database->GetPairedRowSortKey(previous, 0);
-    if (day == nextDay && day == previousDay)
+    if (current != kNoGame)
+        currentDay = database->GetPairedRowSortKey(current, 0);
+    if (day == previousDay && day == currentDay)
         return 0;
     return 1;
 }
@@ -9473,8 +9477,8 @@ void cOwnerNews::CheckConcessionStands()
     }
 }
 
-// Asks for souvenir stores after 75 days, and in later years at the opening and three days into the
-// season, as long as there are none.
+// Asks for souvenir stores after 75 days, and in later years at the all-star game and three days
+// into the season, as long as there are none.
 void cOwnerNews::CheckSouvenirStores()
 {
     cSeason* season = cSeason::Get();
@@ -9493,7 +9497,7 @@ void cOwnerNews::CheckSouvenirStores()
     }
 }
 
-// Asks for a promotion at the home opener.
+// Asks for a promotion on the day of the all-star game.
 void cOwnerNews::CheckPromotions()
 {
     cSeason* season = cSeason::Get();
@@ -9510,7 +9514,7 @@ void cOwnerNews::CheckPromotions()
     }
 }
 
-// Asks for staff on the first day of later years and at the home opener, as long as there is none.
+// Asks for staff on the first day of later years and at the all-star game, as long as there is none.
 void cOwnerNews::CheckStaff()
 {
     cSeason* season = cSeason::Get();
@@ -9598,7 +9602,7 @@ cOwnerAttendance::cOwnerAttendance() {}
 
 // Decides how many fans come to the game that is set up, section by section. The ticket price fills
 // a part of the seats, and the club's record, the fans' interest, the visitors, a promotion and the
-// playoffs make it more or less. The opening day does not depend on the clubs.
+// playoffs make it more or less. The all-star game does not depend on the clubs.
 float cOwnerAttendance::Fill()
 {
     int capacity = 0;
@@ -9610,13 +9614,13 @@ float cOwnerAttendance::Fill()
     float total = 0.0f;
     unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
     unsigned int visitors = setup->mGame.mState->mTeams[1].mRecord.mKey;
-    int isOpeningDay = cSeason::Get()->mCalendar->IsAllStarGame(setup->mConditions->mSeasonGame, 0);
+    int isAllStarGame = cSeason::Get()->mCalendar->IsAllStarGame(setup->mConditions->mSeasonGame, 0);
     float percentage = fn_80551A80(team, 0) * 100.0f;
     float winning = 1.0f;
-    if (!isOpeningDay)
+    if (!isAllStarGame)
         winning = GetWinningFactor(percentage);
     float visitor = 1.0f;
-    if (!isOpeningDay) {
+    if (!isAllStarGame) {
         float strength = fn_800A5A1C(cSeason::Get(), visitors);
         visitor = GetVisitorFactor(strength);
     }

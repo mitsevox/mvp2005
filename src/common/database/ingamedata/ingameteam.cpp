@@ -61,7 +61,7 @@ void cInGameTeam::SetupPitcher(unsigned int teamID, int playerID)
     mRecord.SetKey(teamID);
     mLineup.mType = 4;
     mLineup.mUnk24 = 1;
-    mPracticePitcherID = playerID;
+    mPracticeHitterID = playerID;
     AddToLineup(playerID);
     LoadPlayers(0);
 }
@@ -173,7 +173,7 @@ void cInGameTeam::Reset()
     mRosterCount = 0;
     mLineup.Reset();
     mRecord.Reset();
-    mPracticePitcherID = 0;
+    mPracticeHitterID = 0;
     mGameStakes = 0;
     mUnkD74 = 0;
     for (int j = 0; j < MAX_ROSTER_PLAYERS; ++j) {
