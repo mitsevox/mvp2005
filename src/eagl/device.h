@@ -3,8 +3,8 @@
 // from the DWARF in the disc's libmatd.a (InstanceCrowd.o .debug offsets; all 25 objects agree).
 // That DWARF leaves out member functions that are not inline, so the methods declared are the ones
 // the matched code needs. Left out: the inline members whose bodies it does not record
-// (DeviceExtension's AssertValidMemAddress, and Device's operator new, new[], delete[] and the
-// debug and placement new overloads).
+// (DeviceExtension's AssertValidMemAddress, and Device's operator new[], delete[] and the debug and
+// placement new overloads).
 #ifndef EAGL_DEVICE_H
 #define EAGL_DEVICE_H
 
@@ -66,7 +66,8 @@ public:
     static bool gGameLink;
     static const int DEFAULT_BASE_VERBOSITY;
 
-    // EAGL's allocator macro; the DWARF's __dl(ptr, size).
+    // EAGL's allocator macro; the DWARF's __nw(size) and __dl(ptr, size).
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 
     Device();

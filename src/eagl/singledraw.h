@@ -99,6 +99,7 @@ public:
         AddVertex((const COORD3&)coordinate, colour);
     }
     void InternalFlush();
+    void Flush() { InternalFlush(); }
     void SetState(GeoPrimState& state);
     GeoPrimState* GetState();
     void SetModelMatrix(MATRIX4& matrix);
@@ -120,6 +121,7 @@ class DrawTextured {
 public:
     DrawTextured();
     ~DrawTextured();
+    static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
 
     bool Init();
