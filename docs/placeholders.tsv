@@ -467,6 +467,9 @@ symbol	Unk8006C038__8cBackendi	0x8006C038
 symbol	Unk8006F918__15cGameConditionsi	0x8006F918
 symbol	GetUnk44__15cGameConditionsPi	0x8006F9EC
 symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
+symbol	Unk80087B10__13cGameSettings	0x80087B10
+symbol	Unk80087D08__10cAtBatList	0x80087D08
+symbol	Unk80088020__9cPitchLogi	0x80088020
 symbol	ClientSlot5__10cFEManager	0x800B72E8
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0
 symbol	SetUnk000__13cFEScreenDataiii	0x800C1FC8

@@ -21,6 +21,7 @@
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "gamelib/corelib/libnodelinks.h"
 #include "realcore/realmem.h"
 #include "unk/debugtext.h"
@@ -50,8 +51,6 @@ int fn_80324B0C(const TimelineEvent* event, int);
 void fn_802B2EE0(void*);
 void fn_80327214(cTimelineSamples* samples);
 int fn_8018240C(cStadium* stadium, int side);
-// How the last time at bat ended: 8 to 11 are the hits, a home run last.
-int fn_80088280(DatabaseCountedRecords* log);
 // Whether a pitcher has thrown a no-hitter, and whether it was a perfect game.
 int fn_8009DA60(cInGameTeam* team, int rosterIndex);
 int fn_8009DB0C(cInGameTeam* team, int rosterIndex);
@@ -2677,7 +2676,7 @@ int cScriptManager::GetEndingIntensity()
         size = 1;
     if (fanInterest > 7)
         size = 2;
-    bool homeRun = fn_80088280(mScene->mBackend->mConditions->mPitchLog) == 11;
+    bool homeRun = mScene->mBackend->mConditions->mPitchLog->GetLastPlayResult() == PLAY_HOME_RUN;
     int lead = abs(game->mGame.GetState()->mTeams[0].GetRuns() - game->mGame.GetState()->mTeams[1].GetRuns());
     int ending = 0;
     if (lead <= 2) {

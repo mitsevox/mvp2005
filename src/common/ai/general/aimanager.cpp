@@ -21,6 +21,7 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/animation/animationevent.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "common/frontend/fesettings.h"
 #include "common/main/processorclock.h"
 #include "common/script/scriptcommandcontext.h"
@@ -1210,7 +1211,7 @@ int cAIManager::MakeDoubleSwitch(int side, cPlayer* firstIn, cPlayer* firstOut, 
             if (firstIn && secondIn) {
                 cPlayer* batter = mScene->GetCurrentBatter();
                 if (firstIn == batter || secondIn == batter)
-                    fn_80089094(mScene->mBackend->mConditions->mPitchLog, batter->mInt704);
+                    mScene->mBackend->mConditions->mPitchLog->OnNewBatter(batter->mInt704);
             }
         } else {
             status = 1;

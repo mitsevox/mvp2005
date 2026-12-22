@@ -433,8 +433,6 @@ float cScene::BlendTuningValues(float low, float high, int selector)
     return value;
 }
 
-extern "C" float fn_80087ABC(cGameSettings* options, int selector, int profile);
-
 // The option controls the blend between tuning endpoints. Without options use the midpoint.
 float cScene::GetTuningBlend(int selector)
 {
@@ -442,7 +440,7 @@ float cScene::GetTuningBlend(int selector)
     if (!options)
         return 0.5f;
 
-    float blend = fn_80087ABC(options, selector, 0);
+    float blend = options->GetTuningShare(selector, 0);
     switch (selector) {
     case 24:
         blend += 0.1f;

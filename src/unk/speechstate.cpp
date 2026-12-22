@@ -1,4 +1,5 @@
 // Reads the parameters of the spoken lines out of the state of the play. The file's name is ours.
+#include "common/database/ingamedata/pitchlog.h"
 #include "unk/speechstate.h"
 
 #include <stdlib.h>
@@ -20,8 +21,6 @@ int fn_800638F0(cBackend* game, cInGameState* state, int side, int playerID, int
                 int** ratings);
 // The ballpark that a number belongs to. Each of the 56 has up to three.
 int fn_80075E7C(int number);
-// How many pitches a pitcher has thrown.
-int fn_8008838C(DatabaseCountedRecords* log, int pitcherID, int side);
 }
 
 // The coldest and the warmest a month gets in a city, in degrees Fahrenheit.
@@ -960,9 +959,9 @@ int PlayState::GetPitcherControlMask()
 {
     int mask = 0;
     cScene* scene = mPitcher->mScene;
-    DatabaseCountedRecords* log = scene->mBackend->mConditions->mPitchLog;
+    cPitchLog* log = scene->mBackend->mConditions->mPitchLog;
     int side = scene->GetPlayer(kSlotPitcher)->mInt708;
-    int pitchCount = fn_8008838C(log, mPitcher->mInt704, side);
+    int pitchCount = log->GetPlayerPitchCount(mPitcher->mInt704, side);
     if (mUnk2F8[side] > 1 && pitchCount > 20) {
         int hits = 0;
         int walks = 0;

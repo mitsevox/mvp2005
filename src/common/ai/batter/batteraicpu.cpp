@@ -15,6 +15,7 @@
 #include "common/ai/scenes/scene.h"
 #include "common/ai/scenes/scenestates.h"
 #include "common/ai/team/offstrategymgr.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "gc/exception/gameloop.h"
 #include "unk/debugtext.h"
 #include <stdio.h>
@@ -233,7 +234,7 @@ void cBatterAICPU::ReadPitch(COORD2* target, COORD2* expected)
 // Whether the pitcher keeps throwing the same pitch; says so on screen when debug text is on.
 int cBatterAICPU::HasObviousRepeatPitch()
 {
-    int repeat = mScene->mBackend->mConditions->mPitchLog->mUnk174C;
+    int repeat = mScene->mBackend->mConditions->mPitchLog->mObviousPitch;
     if (repeat)
         ShowDebugText(3.0f, 0.6f, 0.38f, "CPU sees obvious repeat pitch");
     return repeat;
@@ -1776,7 +1777,7 @@ int cBatterAIUnkE0::GetAtBatResult()
     } else if (mUnk18 && !batter->GetFlag04_2()) {
         result = HIT_FIELDERS_CHOICE;
     } else if (mUnk18 && batter->GetFlag04_2() == 1 && batter->GetTargetBase() == -1) {
-        result = HIT_UNK9;
+        result = HIT_DOUBLE_PLAY;
     } else {
         int reached = batter->GetTargetBase();
         if (batter->GetFlag04_2())
