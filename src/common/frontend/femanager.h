@@ -45,6 +45,8 @@ public:
     int GetInGame() const { return mInGame; }
     void SetInGame(int inGame) { mInGame = inGame; }
 
+    cMemHeap* GetScreenHeap() const { return mScreenFactory.GetHeap(); }
+
     // Has the front end show a mode of the game without starting it.
     void SetSubGameMode(int mode)
     {

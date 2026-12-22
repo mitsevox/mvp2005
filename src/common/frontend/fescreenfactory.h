@@ -7,6 +7,7 @@
 #define FESCREENFACTORY_H
 
 class cFELayout;
+class cMemHeap;
 
 class cFEScreenFactory {
 public:
@@ -26,6 +27,9 @@ public:
     // How far an element is turned, in radians. Files up to version 77 give a number of quarter
     // turns, later ones degrees.
     float ReadAngle(int value, int version);
+
+    // "FE Memory", what the open screens are built in.
+    cMemHeap* GetHeap() const { return (cMemHeap*)mHeap; }
 
 private:
     void LoadLayouts(int gameState);

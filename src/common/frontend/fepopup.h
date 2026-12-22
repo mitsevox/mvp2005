@@ -7,6 +7,10 @@
 
 // What a popup calls when the player has picked one of its lines.
 typedef void (*cFEPopupCallback)(int choice, cFEMenuScreen* owner);
+// What it asks when the player wants to leave it without picking one.
+typedef bool (*cFEPopupBackCallback)();
+// What a popup that has the player wait calls.
+typedef void (*cFEPopupWaitCallback)(cFEMenuScreen* owner);
 
 // The screens that lie over another one (POPUP, AUTOCOMPLETE, TRADECONFIRM). In progress: virtual
 // functions named by their slot are not read yet.
@@ -42,12 +46,22 @@ public:
     virtual int Unk2E0();
 
     // Sets the box up; Open shows it. The texts are ids in the language file, 0 for none.
-    void Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupCallback callback2E0,
+    void Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBackCallback mayLeave,
              int textId, int choiceCount, int unk, int selected, int choice1, int choice2,
              int choice3, int choice4, int unkSize, int unk30C); // 0x80131F34
 
+    // The same for a box without a choice, which shows for at least so many seconds: onFrame is
+    // called in every frame, onTimeUp when the time is over. The box closes and calls onDone once
+    // EndWait has been called.
+    void SetWait(cFEMenuScreen* owner, cFEPopupWaitCallback onFrame, cFEPopupWaitCallback onDone,
+                 cFEPopupWaitCallback onTimeUp, int textId, int unk, float seconds,
+                 int unk324); // 0x80132438
+    void EndWait() { mWaitOver = true; }
+
 private:
-    char mPad14C[0xCCC]; // The callbacks, the texts and the state of the box, not read yet.
+    char mPad14C[0x1C8]; // The callbacks and the texts, not read yet.
+    bool mWaitOver;      // 0x314
+    char mPad318[0xB00]; // The state of the box, not read yet.
 };
 
 #endif

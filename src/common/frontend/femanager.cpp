@@ -61,10 +61,6 @@ extern "C" int fn_805560A8(unsigned int row, int level);
 extern "C" int fn_8007DA34(cDatabaseTableManager* manager, int user);
 extern "C" void fn_800804D8(cDatabaseTableManager* manager);
 
-// What a side's button does: the settings hold a set of 89 for each side.
-extern "C" signed char fn_80087A88(cGameSettings* settings, int control, int side, int);
-extern "C" void fn_80087A50(cGameSettings* settings, int);
-extern "C" void fn_80087A58(cGameSettings* settings, int control, int button, int side, int);
 extern "C" int fn_80086DD8(cGameSettings* settings, int mode);
 
 // The points that a user earned in the finished game, by the kind of game.
@@ -406,11 +402,11 @@ void cFEManager::Init(int gameState)
                 settings = lbl_806192E0->mGames[0]->mSettings;
             cGameSettings* saved = lbl_8061930C ? lbl_8061930C->GetSavedGameOptions() : 0;
             if (settings && saved) {
-                for (int control = 0; control < 89; ++control) {
+                for (int number = 0; number < 89; ++number) {
                     for (eFESide side = FE_SIDE_AWAY; side < FE_NUM_SIDES; ++side) {
-                        int button = fn_80087A88(settings, control, side, 0);
+                        int value = fn_80087A88(settings, number, side, 0);
                         fn_80087A50(saved, settings->mDifficulty[side]);
-                        fn_80087A58(saved, control, button, side, 1);
+                        fn_80087A58(saved, number, value, side, 1);
                     }
                 }
             }

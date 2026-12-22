@@ -548,6 +548,15 @@ public:
         return mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, rosterIndex);
     }
 
+    void SetPitcherRating(int field, unsigned int rosterIndex, int value)
+    {
+        mPlayers.mPitcherRatings.WriteInt(field, rosterIndex, value);
+    }
+    void SetPlayerRating(int field, unsigned int rosterIndex, int value)
+    {
+        mPlayers.mPlayerRatings.WriteInt(field, rosterIndex, value);
+    }
+
     // The batter up now. The player's id comes from the roster entry the index picks.
     int GetCurrentBatterID() { return mPlayers.mEntries[GetCurrentBatterIndex()].mPlayerID; }
     unsigned char GetCurrentBatterIndex() { return mLineup.mOrder.GetPicked(); }
