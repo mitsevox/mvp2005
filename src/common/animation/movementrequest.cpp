@@ -713,22 +713,22 @@ int cPlayerAction::Update()
 }
 
 // These goals keep the move being made: they give its points and leave the target as planned.
-inline void cActionGoal1::SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
-                                         int* selection, int pointCount, float)
+inline void cActionGoal1::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
+                                         COORD3* points, int* selection, int pointCount)
 {
     FillPoints(target, pointCount, selection, points);
     target->mUnkD8 = 1;
 }
 
-inline void cActionGoal3::SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
-                                         int* selection, int pointCount, float)
+inline void cActionGoal3::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
+                                         COORD3* points, int* selection, int pointCount)
 {
     FillPoints(target, pointCount, selection, points);
     target->mUnkD8 = 1;
 }
 
-inline void cActionGoal8::SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
-                                         int* selection, int pointCount, float)
+inline void cActionGoal8::SelectMovement(cPlayer*, cChooseTarget* target, int, float,
+                                         COORD3* points, int* selection, int pointCount)
 {
     FillPoints(target, pointCount, selection, points);
     target->mUnkD8 = 1;
@@ -742,75 +742,75 @@ void cPlayerAction::SelectMovement(cChooseTarget* target, int event, float time,
     switch (mKind) {
     case 0:
         ((cActionGoal0*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 1:
         ((cActionGoal1*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 2:
         ((cActionGoalUnk2*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 3:
         ((cActionGoal3*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 4:
         ((cMovementGoal4*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 12:
         ((cActionGoal12*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 10:
         ((cMoveGoal*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 13:
         ((cActionGoal13*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 11:
         ((cActionGoal11*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 5:
         ((cActionGoalUnk5*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 6:
         ((cCatchGoal*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 7:
         ((cActionGoal7*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 8:
         ((cActionGoal8*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 9:
         ((cActionGoal9*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 14:
         ((cUserPickupBallGoal*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 15:
         ((cActionGoal15*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 16:
         ((cActionGoal16*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     case 17:
         ((cActionGoal17*)mPayload)
-            ->SelectMovement(player, target, event, points, selection, pointCount, time);
+            ->SelectMovement(player, target, event, time, points, selection, pointCount);
         break;
     }
 }

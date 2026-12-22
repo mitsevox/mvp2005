@@ -14,8 +14,8 @@ class cMoveGoal : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     bool HasSameGoal(const cMoveGoal* other, cPlayer* player);
     int IsFinished(cPlayer* player);
     bool HasFlag18() const { return (mFlags & 0x40000) != 0; }

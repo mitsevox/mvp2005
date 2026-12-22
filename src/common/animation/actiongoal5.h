@@ -11,8 +11,8 @@ class cActionGoalUnk5 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     bool HasSameGoal(const cActionGoalUnk5* other);
     cActionGoalUnk5* SetDestination(COORD3 destination);
     void SetTargetPlayer(cPlayer* player);
