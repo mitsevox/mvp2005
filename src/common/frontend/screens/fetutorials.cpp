@@ -4,6 +4,8 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
+extern "C" void fn_800E2BAC();
+
 // Has no state of its own.
 cFETutorials::cFETutorials(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)
@@ -39,6 +41,13 @@ bool cFETutorials::OnDown(int pad) {
 // Down was let go: the menu stops scrolling.
 bool cFETutorials::OnDownReleased(int pad) {
     Get("CELL", true)->AsGridGroup()->OnDownReleased();
+    return true;
+}
+
+// Starts the tutorial that is selected.
+bool cFETutorials::OnAccept(int pad) {
+    fn_800E2BAC();
+    cFEManager::Get()->GoToNextScreen(this);
     return true;
 }
 

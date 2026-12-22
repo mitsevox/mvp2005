@@ -7,6 +7,30 @@ cFEFStaffContract::cFEFStaffContract(const char* name, bool visible, bool enable
                                      int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
 
+// Runs the command that was picked on the navigation bar. The accept button signs or releases the
+// person, depending on which of the two it stands on.
+void cFEFStaffContract::OnNavBar(int command, int pad) {
+    switch (command) {
+    case 0:
+        GoBack();
+        break;
+    case 1:
+        MakeOffer();
+        break;
+    case 2:
+        AskToRelease();
+        break;
+    case 3:
+        int button = GetSelectedButton();
+        if (button == 4) {
+            OnNavBar(1, pad);
+        } else if (button == 5) {
+            OnNavBar(2, pad);
+        }
+        break;
+    }
+}
+
 // Moves up in the list of terms.
 bool cFEFStaffContract::OnUp(int pad) {
     mCell->OnUp();
@@ -59,4 +83,16 @@ bool cFEFStaffContract::OnRightReleased(int pad) {
 void cFEFStaffContract::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
     mCell->SetHighlighted(enabled);
+}
+
+// Does nothing.
+void cFEFStaffContract::Unk804CA0A8() {}
+
+// A pick with the pointer: signs or releases the person when it is on one of those two buttons.
+bool cFEFStaffContract::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mCell && IsOnButton(element)) {
+        OnNavBar(3, 0);
+        return true;
+    }
+    return false;
 }

@@ -33,6 +33,9 @@ public:
     virtual void Unk228(int value);
     virtual void Unk230(int value, int value2);
 
+    // Lists the teams of the group with their records.
+    void UpdateStandings();
+
 private:
     cFESpinGroup* mTeamSpin;
     cFETextList* mTeamList;

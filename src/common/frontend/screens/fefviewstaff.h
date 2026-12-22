@@ -57,6 +57,20 @@ public:
     virtual void GetNextScreen(char* name);
 
     eStaffPosition GetSelectedPosition();
+    void OnPicked(cFEElement* element);
+
+    // Lists the staff of the team.
+    void UpdateList();
+    // Fills the card with the selected person.
+    void ShowSelectedPerson();
+    // Offers the buttons that fit the franchise and the jobs that are filled.
+    void UpdateNavBar();
+    // Goes back to the screen the user came from.
+    void GoBack();
+    // Goes to the screen that the layout calls RESIGN, with the selected person.
+    void GoToContract();
+    // Goes to the screen that the layout calls ORGINFO.
+    void GoToOrganization();
 
 private:
     int mUnk134;

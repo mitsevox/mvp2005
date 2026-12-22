@@ -25,6 +25,9 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    // Fills the table with the statistics of the profile.
+    void UpdateStats();
+
 private:
     int mUnk134;
     cFEGridGroup* mStats;

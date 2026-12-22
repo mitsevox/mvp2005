@@ -1,5 +1,6 @@
 #include "common/frontend/screens/feftopbar.h"
 
+#include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
@@ -22,6 +23,23 @@ void cFEFTopBar::Init() {
     mLeagueSpin = Get("LEAGUESG", true)->AsSpinGroup();
     mLeagueList = mLeagueSpin->Get("LEAGUE", true)->AsTextList();
     mLeagueSpin->SetVisible(mHasLeague);
+}
+
+// Shows the team, or hides the bar outside a franchise.
+void cFEFTopBar::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    if (!cFESettings::Get()->IsFranchise()) {
+        SetVisible(false);
+        SetEnabled(false);
+    } else {
+        ShowTeam();
+    }
+}
+
+// Another league was chosen: tells the other screens.
+void cFEFTopBar::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mLeagueSpin)
+        OnLeagueChanged();
 }
 
 // Turns back the league, when there is one to choose.

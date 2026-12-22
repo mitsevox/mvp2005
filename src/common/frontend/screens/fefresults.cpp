@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefresults.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fepictureloader.h"
 
 // Starts with nothing looked up or chosen.
 cFEFResults::cFEFResults(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -8,6 +9,17 @@ cFEFResults::cFEFResults(const char* name, bool visible, bool enabled, int x, in
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
     mUnk134 = 0;
     mUnk138 = 0;
+}
+
+// Makes room for nine pictures of players.
+void cFEFResults::Init() {
+    cFEMenuScreen::Init();
+    cFEPictureLoader::Get()->SetSlotCount(9);
+}
+
+// Stops loading pictures.
+void cFEFResults::OnExit() {
+    cFEPictureLoader::Get()->CancelLoads();
 }
 
 // Moves left in the menu.

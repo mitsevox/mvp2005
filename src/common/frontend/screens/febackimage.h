@@ -19,11 +19,13 @@ public:
     virtual void OnEnter();
     virtual void OnExit();
 
+    void SetPicture(const char* name);
+
 private:
-    char mPad134[0xc]; // Not read yet.
+    char mPictureName[12];
     cFEShape* mShape1;
     cFEShape* mShape2;
-    int mUnk148;
+    bool mHasNewPicture;
     int mUnk14C;
     int mUnk150;
     int mUnk154;

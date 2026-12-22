@@ -24,6 +24,9 @@ public:
     virtual bool OnDownReleased(int pad);
     virtual void OnNavBar(int command, int pad);
 
+    // Shows the given part of the stadium and what its next level costs.
+    void ShowPart(int part);
+
 private:
     cFEGridGroup* mMenu;
     cFEGroup* mInfo;

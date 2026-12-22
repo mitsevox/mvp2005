@@ -22,6 +22,8 @@ public:
     virtual bool OnButton2(int pad);
     virtual bool OnButton3(int pad);
 
+    void SetUnk15C(int value);
+
 private:
     char mPad134[0xc]; // Not read yet.
     cFEGridGroup* mPersonCell;
@@ -30,7 +32,13 @@ private:
     cFEText* mCategory1Text2;
     cFEText* mCategory2Text3;
     cFEText* mCategory2Text4;
-    char mPad158[0xec]; // Not read yet.
+    char mPad158[0x4]; // Not read yet.
+    int mUnk15C;
+    char mPad160[0x4]; // Not read yet.
+    int mNextFrame;
+    char mPad168[0x10]; // Not read yet.
+    int mCanSkip;
+    char mPad17C[0xc8]; // Not read yet.
 };
 
 #endif

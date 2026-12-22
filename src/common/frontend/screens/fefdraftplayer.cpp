@@ -1,7 +1,48 @@
 #include "common/frontend/screens/fefdraftplayer.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fepictureloader.h"
 #include "common/frontend/fespingroup.h"
+#include "unk/audio.h"
+
+// Stops loading pictures.
+void cFEFDraftPlayer::OnExit() {
+    cFEMenuScreen::OnExit();
+    cFEPictureLoader::Get()->CancelLoads();
+}
+
+// Runs the command that was picked on the navigation bar.
+void cFEFDraftPlayer::OnNavBar(int command, int pad) {
+    switch (command) {
+    case 0:
+        GoToPlayer();
+        break;
+    case 1:
+        Unk804617C8();
+        break;
+    case 2:
+        Unk80461910();
+        break;
+    case 3:
+        Unk80461A14();
+        break;
+    case 4:
+        GoToContract();
+        break;
+    case 5:
+        Unk80461BF8();
+        break;
+    case 6:
+        GoToOption2();
+        break;
+    case 7:
+        Unk80461DB8();
+        break;
+    case 8:
+        Unk80461E5C();
+        break;
+    }
+}
 
 // Moves up in the list that is in use.
 bool cFEFDraftPlayer::OnUp(int pad) {
@@ -27,8 +68,24 @@ bool cFEFDraftPlayer::OnDownReleased(int pad) {
     return true;
 }
 
+// Goes over to the players nobody has taken yet.
+bool cFEFDraftPlayer::OnLeft(int pad) {
+    if (mActiveGrid != mUnsignedGrid)
+        FrontendAudio::Get()->Play(155);
+    SetActiveGrid(mUnsignedGrid);
+    return false;
+}
+
 // Leaves the button alone.
 bool cFEFDraftPlayer::OnLeftReleased(int pad) {
+    return false;
+}
+
+// Goes over to the players of the team.
+bool cFEFDraftPlayer::OnRight(int pad) {
+    if (mActiveGrid != mTeamGrid)
+        FrontendAudio::Get()->Play(156);
+    SetActiveGrid(mTeamGrid);
     return false;
 }
 
@@ -110,10 +167,41 @@ bool cFEFDraftPlayer::OnNext2Released(int pad) {
     return false;
 }
 
+// A pick with the pointer: goes over to the list it is in, or runs the command to let the game
+// finish the draft.
+bool cFEFDraftPlayer::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mUnsignedGrid) {
+        SetActiveGrid(element);
+    } else if (element == mTeamGrid) {
+        SetActiveGrid(element);
+    } else if (element == Get("AUTOFINISH", true)->AsGridGroup()) {
+        OnNavBar(7, -1);
+    }
+    return false;
+}
+
+// Another player was selected: shows the panel.
+void cFEFDraftPlayer::Unk228(int value) {
+    ShowSelectedPlayer();
+}
+
+// Does nothing.
+void cFEFDraftPlayer::Unk8045FCAC() {}
+
 // The selection in the list that is in use is lit only while the screen has the controller.
 void cFEFDraftPlayer::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
     mActiveGrid->SetHighlighted(enabled);
+}
+
+// Hides the ratings of the team.
+void cFEFDraftPlayer::HideTeamRatings() {
+    mTeamRatings->SetVisible(false);
+}
+
+// The player in one row of the list of players nobody has taken yet.
+int cFEFDraftPlayer::GetUnsignedPlayer(int row) {
+    return mUnsignedPlayers[row];
 }
 
 // Does what the back button of the navigation bar does.

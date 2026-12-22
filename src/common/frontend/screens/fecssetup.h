@@ -50,6 +50,13 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
 
+    static void OnNameEntered(const unsigned short* name, int screen);
+
+    // Lights the arrows of the selected part of the stadium.
+    void ShowSelectedPart(int part);
+    // Takes the name that the user gave the stadium.
+    void SetName(const unsigned short* name);
+
 private:
     cFEShape* mPicture;
     cFEText* mTitle;

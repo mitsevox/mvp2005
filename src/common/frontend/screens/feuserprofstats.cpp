@@ -1,6 +1,9 @@
 #include "common/frontend/screens/feuserprofstats.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fespingroup.h"
 
 // Starts with nothing looked up or chosen.
 cFEUserProfStats::cFEUserProfStats(const char* name, bool visible, bool enabled, int x, int y,
@@ -9,6 +12,17 @@ cFEUserProfStats::cFEUserProfStats(const char* name, bool visible, bool enabled,
     mUnk134 = 0;
     mStats = 0;
     mSpin = 0;
+}
+
+// Offers the way back, finds the table and fills it.
+void cFEUserProfStats::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack();
+    mStats = Get("STATS", true)->AsGridGroup();
+    mSpin = mStats->Get("SG1", true)->AsSpinGroup();
+    UpdateStats();
 }
 
 // Moves up in the table of statistics.
