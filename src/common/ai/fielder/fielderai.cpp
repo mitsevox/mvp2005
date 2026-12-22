@@ -12,14 +12,6 @@ extern "C" bool fn_801EA4D0(cLivePlayAI* ai, cPlayer* fielder);
 extern "C" void fn_801F1ED8(cLivePlayAI* fielder, int base, float* first, float* second, int slot);
 extern "C" COORD3 fn_801F2A44(cLivePlayAI* ai, cBallActor* ball, cPlayer* player, int base,
                               float* time);
-extern "C" COORD3 fn_801F2FE0(cLivePlayAI* fielder, cBallActor* ball, cPlayer* player,
-                              int job, int team, int context);
-extern "C" int fn_80221E1C(cLivePlayAI* ai);
-extern "C" bool fn_801F30B8(cLivePlayAI* ai, COORD3* point, float* secondsRemaining);
-extern "C" bool fn_801F316C(cLivePlayAI* fielder);
-extern "C" float fn_8020E82C(cLivePlayAI* ai, cBallActor* ball, cPlayer* fielder, int mode,
-                             const COORD3& point, int approach, int runnerSlot,
-                             const COORD3* throwOffset);
 extern "C" void fn_80222084(cLivePlayAI* fielder, COORD3* position, float* time, int option);
 
 // Makes the fielders' AI for a scene.
@@ -330,7 +322,7 @@ bool cFielderAI::GetLiveBallCatchPoint(COORD3* position)
 // Supplies the cached point while its remaining time is positive.
 bool cFielderAI::GetTimedFieldingPoint(COORD3* point, float* secondsRemaining)
 {
-    return fn_801F30B8(mPrivate, point, secondsRemaining);
+    return mPrivate->GetTimedFieldingPoint(point, secondsRemaining);
 }
 
 // While the ball is in state 1, the runner's fielding check requires fielding state 3.
@@ -389,7 +381,7 @@ COORD3 cFielderAI::GetLivePlayCoveragePoint(cBallActor* ball, cPlayer* player, i
 COORD3 cFielderAI::GetCoverageJobSpot(cBallActor* ball, cPlayer* player, int job, int team,
                                      int context)
 {
-    return fn_801F2FE0(mPrivate, ball, player, job, team, context);
+    return mPrivate->GetCoverageJobSpot(ball, player, job, team, context);
 }
 
 // Gives the runner AI the expected time and position for control of the ball.
@@ -430,7 +422,7 @@ void cFielderAI::FindFirstCatch(cPlayer** fielder, COORD3* point, float* time)
         *point = gNoCoords;
         *time = 120000.0f;
         if (GetScene()->mBall->mAttachedPlayer == 0) {
-            int slot = fn_80221E1C(mPrivate);
+            int slot = mPrivate->ChooseFirstCatchSlot();
             if (slot != -1) {
                 *fielder = GetScene()->GetLineupPlayer(4, slot);
                 mPrivate->GetFielderPrediction(slot, point, time);
@@ -446,17 +438,18 @@ void cFielderAI::GetPredictedBallControl(COORD3* position, float* time, int opti
 }
 
 // Estimates the fielding action and subsequent ball travel as one duration.
-float cFielderAI::EstimateBallTransferTime(cBallActor* ball, cPlayer* fielder, int mode,
+float cFielderAI::EstimateBallTransferTime(cBallActor* ball, cPlayer* fielder, int base,
                                           const COORD3& point, const COORD3* throwOffset,
-                                          int approach, int runnerSlot)
+                                          int hurry, int kind)
 {
-    return fn_8020E82C(mPrivate, ball, fielder, mode, point, approach, runnerSlot, throwOffset);
+    return mPrivate->EstimateBallTransferTime(ball, fielder, base, point, hurry, kind,
+                                              throwOffset);
 }
 
 // Checks whether the predicted play is valid and close enough in time.
 bool cFielderAI::IsBallControlImminent()
 {
-    return fn_801F316C(mPrivate);
+    return mPrivate->IsBallControlImminent();
 }
 
 // The predicted spot used to measure how far the fielder still has to travel.
