@@ -12,6 +12,34 @@ class cStadiumComponentSource;
 // The file name of each ballpark, by day and by night.
 enum { NUM_STADIUM_ASSETS = 87 };
 extern const char* gStadiumAssetNames[NUM_STADIUM_ASSETS];
+
+// Some of the stadiums, by their places and names in the list of stadium files. A place that has a
+// day and a night version is two stadiums.
+enum eStadium {
+    STADIUM_CROSDAY = 6,
+    STADIUM_FORBDAY = 10,
+    STADIUM_GRIFDAY = 12,
+    STADIUM_SBCPDAY = 19,
+    STADIUM_POLODAY = 23,
+    STADIUM_SHIBDAY = 27,
+    STADIUM_SPOTDAY = 29,
+    STADIUM_VENUDAY = 34, // Owner mode's ballpark, by day and by night.
+    STADIUM_A002DAY = 35,
+    STADIUM_MIN1DAY = 37, // The batting mini-game's.
+    STADIUM_MIN2DAY = 38,
+    STADIUM_FENCDAY = 39,
+    STADIUM_SBCPNITE = 57,
+    STADIUM_SAFENITE = 62,
+    STADIUM_OLYMDOME = 71,
+    STADIUM_TROPDOME = 72,
+    STADIUM_HIRANITE = 77,
+    STADIUM_AAA2NITE = 79,
+    STADIUM_AAA3NITE = 80,
+    STADIUM_AA01NITE = 81,
+    STADIUM_AA03NITE = 83,
+    STADIUM_VENUNITE = 85
+};
+
 void CopyStadiumAssetName(char* output, int stadium);
 
 // In progress: a named ballpark resource used to attach a scene position.
@@ -50,6 +78,8 @@ class cStadium;
 extern "C" float fn_8018514C(cStadium* stadium, COORD3 point, COORD3* normal);
 // The way into a side's dugout.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
+// Sets the colour behind the scene.
+extern "C" void fn_8018542C(cStadium* stadium, int);
 
 // An animated ballpark. In progress: resource registrations and lighting state.
 class cStadium : public cAnimActor {
@@ -71,6 +101,13 @@ public:
     void AddTransformMarker(void* resource, const COORD3& position, const char* name);
     void SetResourcePosition(const char* name, const COORD3& position);
     void InitWind();
+    void SetLightPosition(const COORD3& position) { mLightPosition = position; }
+    void SetNetGroup(void* group) { mNetGroup = group; }
+    void GetWind(float& speed, float& direction) const
+    {
+        speed = mWindSpeed;
+        direction = mWindDirection;
+    }
 
 private:
     void InitStadium();
@@ -86,9 +123,10 @@ private:
     void UpdateComponentFlag(int component, cStadiumComponentFlags* destination,
                              cStadiumComponentSource* source, bool publish);
 
-    char mPad360[0x10];                            // 0x360 other stadium state not read here
+    int mUnk360;                                   // 0x360 set by fn_8018542C
+    COORD3 mLightPosition;                         // 0x364 of the light that throws the shadows
     EAGL::Colour mIrradianceColour;                 // 0x370 stadium's lighting contribution
-    char mPad374[0x4];                             // 0x374 other in-game stadium state
+    void* mNetGroup;                               // 0x374 the group of the net's model that moves
     float mNetScale;                               // 0x378 scale from the stadium net model
     cStadiumResource mNamedResources[8];           // 0x37C
     int mModelMarkerCount;                         // 0x53C
@@ -97,7 +135,10 @@ private:
     int mTransformMarkerCount;                    // 0x1144
     char mPad1148[0x18];                           // 0x1148 other registration state
     cStadiumTransformMarker mTransformMarkers[16]; // 0x1160
-    char mPad1B60[0x20C];                          // 0x1B60 other placement and configuration
+    char mPad1B60[0x1FC];                          // 0x1B60 other placement and configuration
+    float mWindSpeed;                              // 0x1D5C
+    float mWindDirection;                          // 0x1D60
+    char mPad1D64[0x8];                            // 0x1D64
     int mDugoutSideOrder;                          // 0x1D6C selects the first side-relative position
     char mPad1D70[0x10];                           // 0x1D70 remaining stadium allocation
 };

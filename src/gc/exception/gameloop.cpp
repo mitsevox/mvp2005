@@ -54,7 +54,6 @@ void fn_802D75D4(cCameraView* camera);
 void fn_803289C0(int owner);
 void fn_803289F0(int owner);
 
-void fn_802B8388(cAssetManager* manager);
 void fn_8033E884(const char* message);
 void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
@@ -378,7 +377,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     }
 
     int stadium = setup->mConditions->mStadium;
-    fn_802B8388(lbl_8061E978);
+    lbl_8061E978->CreateJumbotronTexture();
     gIsPitcherShowdown = sceneType == kSceneTypePitcherShowdown;
     lbl_8061B930 = sceneType == kSceneTypeHomeRunShowdown;
     assetManager->LoadStadium(stadium, setup->mConditions->mAttendance);

@@ -48,13 +48,11 @@ int fn_80324BF8(const TimelineEvent* event, int);
 int fn_80324BA8(const TimelineEvent* event, int);
 int fn_80324B58(const TimelineEvent* event, int);
 int fn_80324B0C(const TimelineEvent* event, int);
-void fn_802B2EE0(void*);
 void fn_80327214(cTimelineSamples* samples);
 int fn_8018240C(cStadium* stadium, int side);
 // Whether a pitcher has thrown a no-hitter, and whether it was a perfect game.
 int fn_8009DA60(cInGameTeam* team, int rosterIndex);
 int fn_8009DB0C(cInGameTeam* team, int rosterIndex);
-void fn_802B2ED0(void* unk, int);
 }
 
 // How many variants each script comes in.
@@ -576,7 +574,7 @@ void cScriptManager::StartJumbotronScripts()
     cScriptRequestList list;
     StartQueuedScript(SCRIPT_JUMBOTRON_CAMERA_LOOP, &list, 0, 0, 0);
     view->mPlayback->Append(list);
-    fn_802B2EE0(lbl_8061E978->GetUnk0AF4());
+    lbl_8061E978->GetJumbotronPicture()->Stop();
 }
 
 // Starts the scripts that follow a play: a hit batter, a checked swing, celebrations and the play's
@@ -2022,7 +2020,7 @@ void cScriptManager::RouteDefaultScriptEvent(int id, cGameEvent* event)
         samples.Append(id, now, -1, -1, 0.0f, 0);
         if (GAME_EVENT(cOverWallEvent, event, id)->mRuling == 1) {
             samples.Append(BALLEVENT_HOMERUN, now, -1, -1, 0.0f, 0);
-            fn_802B2ED0(lbl_8061E978->GetUnk0AF4(), 0);
+            lbl_8061E978->GetJumbotronPicture()->Start(0);
             mHomeRunTime = scene->GetLiveTime() + 2.0f;
         }
         break;

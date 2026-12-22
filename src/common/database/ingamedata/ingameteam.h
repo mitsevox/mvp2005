@@ -99,7 +99,8 @@ enum PlayerRating {
     PLAYER_FATIGUE = 28,  // in sixteenths of a point
     PLAYER_FRESHNESS = 29,
     PLAYER_INJURY = 30,
-    PLAYER_INJURY_DAYS = 31
+    PLAYER_INJURY_DAYS = 31,
+    PLAYER_BATTING_ANIMATIONS = 33
 };
 
 // Names among the columns of text.
@@ -136,6 +137,7 @@ enum PitcherRating {
     PITCHER_FOURTH_PITCH = 19,
     PITCHER_PITCH5_MOVEMENT = 22,
     PITCHER_FIFTH_PITCH = 24,
+    PITCHER_ANIMATIONS = 26,
     PITCHER_ENERGY = 27
 };
 
@@ -561,6 +563,16 @@ public:
     int GetSecondaryPosition(unsigned char rosterIndex)
     {
         return mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, rosterIndex);
+    }
+
+    // The numbers of the animations that only one player has.
+    int GetBatterAnimations(unsigned int rosterIndex)
+    {
+        return mPlayers.mPlayerRatings.ReadInt(PLAYER_BATTING_ANIMATIONS, rosterIndex);
+    }
+    int GetPitcherAnimations(unsigned int rosterIndex)
+    {
+        return mPlayers.mPitcherRatings.ReadInt(PITCHER_ANIMATIONS, rosterIndex);
     }
 
     void SetPitcherRating(int field, unsigned int rosterIndex, int value)

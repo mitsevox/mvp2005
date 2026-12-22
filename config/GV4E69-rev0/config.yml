@@ -151,6 +151,11 @@ add_relocations:
 - source: .text:0x801B2590
   type: ha
   target: gStarterRelief
+# cStadiumAssets::Load loads the high half of lbl_8061E978 here in one branch, and the low half comes
+# after the branches meet; dtk does not follow it.
+- source: .text:0x802B6694
+  type: ha
+  target: lbl_8061E978
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

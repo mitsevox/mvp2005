@@ -5,18 +5,19 @@
 #include "unk/native_render_resources.h"
 
 class RenderModelSnapshot;
-struct SHAPEFILE;
 
-extern "C" void fn_80305C30(RenderModelSnapshot* model, SHAPEFILE* shapes, int memoryClass, int);
+// Finds the model's groups whose names start with one of these.
+extern "C" void fn_80305C30(RenderModelSnapshot* model, const char* const* names, int count, int);
 extern "C" void fn_80305C88(RenderModelSnapshot* model, int);
 
 // Retains the model, group bindings and variable ranges copied to a render instance.
 class RenderModelSnapshot {
 public:
-    virtual ~RenderModelSnapshot();
+    RenderModelSnapshot() : mModel(0), mFirst0(0), mEnd0(0), mFirst1(0), mEnd1(0), mFirst2(0), mEnd2(0) {}
+    virtual ~RenderModelSnapshot() {}
 
-    // Loads a model, with the textures in shapes when there are any.
-    void Load(ResourceLoaderHandle* handle, const char* path, SHAPEFILE* shapes, int memoryClass);
+    // Loads a model, and finds the groups with these names when there are any.
+    void Load(ResourceLoaderHandle* handle, const char* path, const char* const* names, int count);
     void SetModel(EAGL::Model* model)
     {
         mModel = 0;
@@ -32,6 +33,9 @@ public:
             fn_80305C88(this, 0);
         }
     }
+
+    // Finds the groups whose names start with one of these.
+    void FindGroups(const char* const* names, int count, int unk) { fn_80305C30(this, names, count, unk); }
 
     RenderModelGroupSlots* GetGroupSlots() { return &mGroupSlots; }
 
@@ -53,6 +57,8 @@ private:
 // Stores the two indexed model lists and their loaders beside the shared archive.
 class ResourceModelBanks {
 public:
+    ResourceModelBanks();
+    ~ResourceModelBanks();
     RenderModelSnapshot CopyFirst(int index) const;
     RenderModelSnapshot CopySecond(int index) const;
 
@@ -66,10 +72,18 @@ private:
     RenderModelSnapshot mExtra;
 };
 
-// In progress. The model's group setup owns one visibility word per group.
+// Which groups of one of the ballpark's models are shown. In a ballpark of owner mode a group belongs
+// to one of the choices: its entry has the name of a tag and the value it is made for.
 struct ResourceModelVisibility {
-    char mUnknown00[0xC]; // The tag-map state lies before the visibility allocation.
-    int* mGroupFlags;
+    struct Entry {
+        int mValue;
+        char mName[16];
+    };
+
+    int mEntryCount;
+    Entry* mEntries;
+    int* mGroupEntries; // For each of the model's groups, the number of its entry.
+    int* mIsHidden;     // For each entry, whether its tag now has another value.
 };
 
 #endif

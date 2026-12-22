@@ -2,6 +2,7 @@
 #define ASSET_MANAGER_H
 
 #include "common/ai/general/stadium.h"
+#include "common/animation/animactor.h"
 #include "common/assetmanager/texturesetsource.h"
 #include "gamelib/animlib/animationprovider.h"
 #include "gamelib/corelib/hashtable.h"
@@ -13,6 +14,7 @@ namespace EAGL { class Model; class TAR; }
 class cFloatColor;
 class cBallActor;
 class cBeastLight;
+class cInGameTeam;
 class cCollider;
 class cPlayer;
 class cStadium;
@@ -28,6 +30,85 @@ class cMemHeap;
 class Geom;
 struct GeomFileHeader;
 
+// One of the pictures in the ballpark that change with time, from its file tanim.csv. In progress.
+struct Unk8031AC48 {
+    char mName[40];
+    int mUnk28;
+    int mUnk2C;
+    char mPad30[8]; // Not used by the code that is written so far.
+    int mUnk38;
+    int mUnk3C;
+
+    Unk8031AC48();
+    void Clear()
+    {
+        mUnk3C = 0;
+        strcpy(mName, "");
+    }
+};
+
+// One of the models in the ballpark that move, from its file ganim.csv. In progress.
+struct Unk8031B880 {
+    char mName[32];
+    char mPad20[0x108]; // Not used by the code that is written so far.
+
+    Unk8031B880();
+    ~Unk8031B880();
+    void Release();
+};
+
+// The triangles of the ballpark's walls, from its file wall.dat.
+struct StadiumWalls {
+    struct Triangle {
+        COORD3 mCorners[3];
+    };
+
+    int mCount;
+    Triangle mTriangles[1];
+};
+
+// The triangles of what else the ball can hit, from its file coll.dat.
+struct StadiumColliders {
+    struct Triangle {
+        COORD3 mCorners[3];
+        int mKind;
+    };
+
+    int mCount;
+    Triangle mTriangles[1];
+};
+
+// The triangles of the ground that lies in the ballpark's shadow, from its file shadow.dat.
+struct StadiumShadow {
+    struct Triangle {
+        struct Corner {
+            COORD3 mPosition;
+            int mUnk0C; // the file's fourth number
+        };
+
+        Corner mCorners[3];
+    };
+
+    int mCount;
+    Triangle mTriangles[1];
+};
+
+// The walls and what else the ball bounces off, from the ballpark's files wall.dat and coll.dat. In progress.
+class Unk802BE478 {
+public:
+    Unk802BE478(StadiumWalls* walls, StadiumColliders* colliders);
+    ~Unk802BE478();
+
+private:
+    char mPad00[0x1B0]; // In progress.
+};
+
+StadiumWalls* ReadStadiumWalls(const char* text);
+int CountStadiumColliders(const char* text);
+StadiumColliders* ReadStadiumColliders(const char* text);
+StadiumShadow* ReadStadiumShadow(const char* text);
+
+extern "C" void fn_80308B5C(RenderModelCollection* collection);
 extern "C" int ResourceFileExists(const char* path, int mode);
 extern "C" int GetResourceFileSize(const char* path);
 extern "C" void* LoadResourceArchiveHeader(const char* path, int flags);
@@ -322,6 +403,7 @@ struct AssetTextureCacheRecord {
 // In progress. The binding calls and flag readers establish the observed prefix.
 class cAssetTextureCache {
 public:
+    cAssetTextureCache();
     virtual ~cAssetTextureCache();
     void ReleaseCacheRecords();
     void AllocateCacheRecords(int count);
@@ -384,6 +466,7 @@ private:
 // In progress. Holds the packed block array and the staging images for the cache.
 class cPackedAssetCache {
 public:
+    cPackedAssetCache();
     void ResetCachedResources();
     void AllocateBuffers(int useSmallCache);
     void ReleaseBuffers();
@@ -419,35 +502,428 @@ private:
     EAGLAnim::Skeleton* mSkeleton;
 };
 
+// A model of the spectators and the fifteen variables that move their pictures to another seat.
+struct CrowdModelBinding {
+    CrowdModelBinding() : mModel(0) { Clear(); }
+
+    void Clear()
+    {
+        mModel = 0;
+        for (int i = 0; i < 15; ++i)
+            mUVOffsets[i] = 0;
+    }
+
+    EAGL::Model* mModel;
+    void* mUVOffsets[15];
+};
+
+// A model that moves, with its own texture file.
+struct StadiumAnimatedModel {
+    StadiumAnimatedModel() : mShapeFile(0), mImage(0), mLoader(0), mModel(0) {}
+
+    SHAPEFILE* mShapeFile;
+    void* mImage;
+    EAGL::DynamicLoader* mLoader;
+    EAGL::Model* mModel;
+};
+
+// The flashes of the spectators' cameras. Up to 256 of them each go through four states.
+class cCameraFlashes : public cAnimClient {
+public:
+    cCameraFlashes(cTPScene* scene);
+    virtual void ClientSlot5();
+    virtual void Update();
+
+    void Start(int amount, float duration);
+    void Stop();
+
+    EAGL::TAR* mTexture; // 0x24
+
+private:
+    enum { kFlashCount = 256 };
+    enum { kModeOff = 1, kModeOn = 2 };
+    enum { kStateFree = 1, kStateStarting = 2, kStateLit = 4, kStateCooling = 8 };
+
+    // Starts one more flash if one of them is free.
+    void AddFlash()
+    {
+        if (mActiveCount < mMaximum) {
+            int flash = -1;
+            for (int i = 0; i < mMaximum; ++i) {
+                if (mStates[i] & kStateFree) {
+                    flash = i;
+                    break;
+                }
+            }
+            if (flash != -1) {
+                mStates[flash] = kStateStarting;
+                ++mActiveCount;
+            }
+        }
+    }
+
+    int mActiveCount; // 0x28
+    int mMaximum; // 0x2C
+    int mStates[kFlashCount]; // 0x30
+    float mWaits[kFlashCount]; // 0x430 the frames before a flash that is over is free again
+    float mStartTimes[kFlashCount]; // 0x830
+    int mFlashesPerFrame; // 0xC30
+    COORD3 mPositions[kFlashCount]; // 0xC34
+    float mSizes[kFlashCount]; // 0x1834 the frames since a flash was lit
+    float mLastTime; // 0x1C34 of the scene, or -1 before the first frame
+    float mElapsed; // 0x1C38
+    int mMode; // 0x1C3C
+    float mDuration; // 0x1C40 in frames
+    float mPlayed; // 0x1C44 in frames
+    cTPScene* mScene; // 0x1C48
+};
+
+// The flashes of the scene that is loaded.
+extern cCameraFlashes* gCameraFlashes;
+
+void CreateCameraFlashes(cTPScene* scene);
+void ReleaseCameraFlashes();
+
+// The groups of the ballpark's models that depend on a tag.
+struct StadiumModelVisibility {
+    StadiumModelVisibility();
+
+    ResourceModelVisibility mRemovable;
+    ResourceModelVisibility mJumbotron;
+    ResourceModelVisibility mCamAligned;
+    ResourceModelVisibility mNet;
+    ResourceModelVisibility mAlphaBlend;
+    ResourceModelVisibility mColourAdd;
+    ResourceModelVisibility mBackground0;
+    ResourceModelVisibility mBackground1;
+    ResourceModelVisibility mBackground2;
+    ResourceModelVisibility mTrack;
+    ResourceModelVisibility mUserAligned;
+};
+
+// The picture on the big screen after a home run: for half a minute two of the ballpark's own
+// pictures take turns.
+class cJumbotronPicture {
+public:
+    cJumbotronPicture();
+    void Load();
+    // Picks the picture for the time now. Returns 0 when the screen shows the game.
+    int Update();
+    void Start(int);
+    void Stop();
+    void Release();
+
+private:
+    friend class cStadiumAssets;
+    enum { kPictureCount = 1 };
+
+    void SetPicture(int index, EAGL::TAR* picture) { mPictures[index] = picture; }
+
+    int mIsShown;
+    float mUnk04; // Set to -1 and not used since.
+    float mUnk08; // These three are set to 0 and not used since.
+    float mUnk0C;
+    float mUnk10;
+
+public:
+    float mTime; // 0x14 the scene's time
+
+private:
+    float mStartTime; // 0x18 or -1 when nothing is celebrated
+    int mUnk1C; // Set to 0 and not used since.
+    int mUnk20; // Given to Start and not used since.
+    EAGL::TAR* mTitleTexture; // 0x24
+    EAGL::TAR* mTexture; // 0x28 the one of the two that is shown
+    SHAPE* mShape; // 0x2C its picture
+    SHAPE* mTitleShape; // 0x30
+    SHAPE* mPictureShape; // 0x34
+    EAGL::TAR* mPictures[kPictureCount]; // 0x38
+};
+
+// The grain and flicker of an old film, which lie over the picture in the ballparks of the past.
+class cFilmGrain {
+public:
+    cFilmGrain() { Reset(); }
+
+    void Reset();
+    void ClearQueue();
+    void Release();
+    void Draw();
+    void Start();
+    void Stop() { mIsOn = 0; }
+    int IsOn() const { return mIsOn; }
+
+private:
+    friend class cStadiumAssets;
+
+    float mPhase; // 0x00 of the flicker, up to a full turn
+    float mSpeed; // 0x04
+    float mLastTime; // 0x08
+    float mElapsed; // 0x0C
+    COORD2 mTextureCorners[4]; // 0x10
+    cTPScene* mScene; // 0x30
+    EAGL::TAR* mTexture; // 0x34
+    int mIsOn; // 0x38
+};
+
+// How big the ballpark's files are, for the memory budget.
+struct StadiumFileSizes {
+    StadiumFileSizes() { Clear(); }
+
+    void Clear()
+    {
+        mModels = 0;
+        mAnimatedModels = 0;
+        mTextures = 0;
+    }
+
+    int mModels;
+    int mAnimatedModels;
+    int mTextures;
+};
+
 // In progress: what is loaded for the ballpark of a game.
 class cStadiumAssets {
 public:
+    cStadiumAssets()
+        : mStadium(32), mStadiumModel(0), mSkyModel(0), mJumbotronModel(0), mNetModel(0), mCameramenModel(0),
+          mFieldModel(0),
+          mShadowModel(0), mUnk1E0(0), mUnk1F0(0), mCamAlignedModel(0), mRemovableModel(0), mTrackModel(0),
+          mAlphaBlendModel(0), mColourAddModel(0), mCrowdSection0Unk0C(0), mCrowdSection1Unk0C(0),
+          mCrowdSection2Unk0C(0), mCrowdSection3Unk0C(0), mCrowdSection4Unk0C(0), mCrowdSection5Unk0C(0),
+          mBackground0Model(0), mBackground1Model(0),
+          mBackground2Model(0), mUserAlignedModel(0), mCollision(0), mShadowMap(0), mStadiumShapeFile(0),
+          mFieldShapeFile(0), mCrowdShapeFile(0), mSkyShapeFile(0), mDirtShapeFile(0), mLogoShapeFile(0),
+          mStadiumInfo(0), mRemapInfo(0), mBackground0ShapeFile(0), mBackground1ShapeFile(0), mBackground2ShapeFile(0),
+          mFlashPositionCount(0), mFlashPositions(0), mAnimatedModelCount(0), mTargetTexture(0),
+          mBattingMiniModeCircleOfDeath1ShapeFile(0), mGrownTargetTexture(0),
+          mBattingMiniModeCircleOfDeath2ShapeFile(0)
+    {
+        Release();
+        fn_80308B5C(&mCrowdInstances);
+    }
+    ~cStadiumAssets() { Release(); }
+
+    // Goes through the values of the tags, one a second.
+    void StepModelTags();
+    // Shows what belongs to the choices made for the ballpark.
+    void ShowTaggedGroups();
     cStadium* CreateStadium(cTPScene* scene, cCollider** collider, cStadiumScoreboard** scoreboard,
                             cAnimActor** actor);
     int Load(int stadium, float attendance);
     void LoadLighting(int stadium);
     void Release();
 
-    void* GetUnkAEC() { return mUnkAEC; }
+    int GetStadium() const { return mStadium; }
+    cJumbotronPicture* GetJumbotronPicture() { return &mJumbotronPicture; }
+    int IsJumbotronPictureShown() const { return mJumbotronPicture.mIsShown; }
+    SHAPE* GetJumbotronShape() const { return mJumbotronPicture.mShape; }
     EAGL::TAR* GetTargetTexture() const { return mTargetTexture; }
     EAGL::TAR* GetGrownTargetTexture() const { return mGrownTargetTexture; }
 
 private:
     friend class cAssetManager;
+    friend class cCameraFlashes;
+    friend struct ResourceTagStore;
 
-    char mUnknown0000[0xAEC]; // Unmodeled fields.
-    char mUnkAEC[0x24]; // Told when a home run goes over the wall (0x802B2ED0).
-    char mUnknown0B10[0x2B40]; // Unmodeled fields before the shape files.
-    SHAPEFILE* mShapeFiles[6]; // 0x3650 the textures of the ballpark's models
-    char mUnknown3668[0x84]; // Unmodeled fields before the target's textures.
+    void LoadAnimatedModel(const char* path, const char* textures, StadiumAnimatedModel* model);
+    ResourceModelVisibility* FindModelVisibility(const char* name);
+    void ReadModelTags(const char* text, unsigned int length);
+    void ReadGroupEntries(const char* text, unsigned int length);
+    void ReleaseModelTags();
+    COORD3 GetDefaultLightPosition(int stadium);
+    void LoadModel(ResourceLoaderHandle* handle, EAGL::Model** model, const int* sizes, int file, void* relocations,
+                   EAGLAnim::Skeleton** skeleton, SHAPEFILE** shapes, int release);
+    void ReadCrowdPlacement(const char* text);
+
+    // The files in the archive of a ballpark, in the order of the list in Load. The relocations are given up
+    // once the models are made.
+    enum {
+        kFileStadiumTextures,
+        kFileFieldTextures,
+        kFileCrowdTextures,
+        kFileSkyTextures,
+        kFileStadiumModel,
+        kFileStadiumRelocations,
+        kFileSkyModel,
+        kFileSkyRelocations,
+        kFileJumbotronModel,
+        kFileJumbotronRelocations,
+        kFileCameramenModel,
+        kFileCameramenRelocations,
+        kFileFieldModel,
+        kFileFieldRelocations,
+        kFileShadowModel,
+        kFileShadowRelocations,
+        kFileWalls,
+        kFileCrowdModel,
+        kFileCrowdRelocations,
+        kFileNetModel,
+        kFileNetRelocations,
+        kFileColliders,
+        kFileStadiumInfo,
+        kFileCrowdPlacement,
+        kFileCrowdInstancesModel,
+        kFileCrowdInstancesRelocations,
+        kFileFlagsModel,
+        kFileFlagsRelocations,
+        kFileTextureAnimations,
+        kFileModelAnimations,
+        kFileFlagPlacement,
+        kFileShadow,
+        kFileCamAlignedModel,
+        kFileCamAlignedRelocations,
+        kFileRemovableModel,
+        kFileRemovableRelocations,
+        kFileRemapInfo,
+        kFileAlphaBlendModel,
+        kFileAlphaBlendRelocations,
+        kFileColourAddModel,
+        kFileColourAddRelocations,
+        kFileCrowdSection0Model,
+        kFileCrowdSection0Relocations,
+        kFileCrowdSection1Model,
+        kFileCrowdSection1Relocations,
+        kFileCrowdSection2Model,
+        kFileCrowdSection2Relocations,
+        kFileCrowdSection3Model,
+        kFileCrowdSection3Relocations,
+        kFileCrowdSection4Model,
+        kFileCrowdSection4Relocations,
+        kFileCrowdSection5Model,
+        kFileCrowdSection5Relocations,
+        kFileBackground0Model,
+        kFileBackground0Relocations,
+        kFileBackground1Model,
+        kFileBackground1Relocations,
+        kFileBackground2Model,
+        kFileBackground2Relocations,
+        kFileBackground0Textures,
+        kFileBackground1Textures,
+        kFileBackground2Textures,
+        kFileTrackModel,
+        kFileTrackRelocations,
+        kFileDirtTextures2,
+        kFileDirtTextures0,
+        kFileDirtTextures1,
+        kFileLogoTextures0,
+        kFileLogoTextures1,
+        kFileLogoTextures2,
+        kFileFlashPositions,
+        kFileUserAlignedModel,
+        kFileUserAlignedRelocations,
+        kFileCount
+    };
+
+    int IsFileUsed(int file);
+    void FindCrowdUVOffsets(CrowdModelBinding* binding);
+
+    int mStadium; // 0x0000
+    int mTagsPending; // 0x0004 the tags of the models are still to be read
+    ResourceLoaderHandle mStadiumLoader;
+    EAGL::Model* mStadiumModel; // 0x0014
+    ResourceLoaderHandle mSkyLoader;
+    EAGL::Model* mSkyModel; // 0x0024
+    ResourceLoaderHandle mCrowdLoader;
+    CrowdModelBinding mCrowdModel; // 0x0034 the spectators far away
+    RenderModelCollection mCrowdInstances; // 0x0074 the spectators close by
+    ResourceLoaderHandle mJumbotronLoader;
+    EAGL::Model* mJumbotronModel; // 0x0190
+    ResourceLoaderHandle mNetLoader;
+    EAGL::Model* mNetModel; // 0x01A0
+    ResourceLoaderHandle mCameramenLoader;
+    EAGL::Model* mCameramenModel; // 0x01B0
+    ResourceLoaderHandle mFieldLoader;
+    EAGL::Model* mFieldModel; // 0x01C0
+    ResourceLoaderHandle mShadowLoader;
+    EAGL::Model* mShadowModel; // 0x01D0
+    ResourceLoaderHandle mCrowdInstancesLoader;
+    EAGL::Model* mUnk1E0; // 0x01E0 cleared and never set
+    ResourceLoaderHandle mFlagsLoader;
+    EAGL::Model* mUnk1F0; // 0x01F0 cleared and never set
+    RenderModelBinding mFlags; // 0x01F4
+    ResourceLoaderHandle mCamAlignedLoader;
+    EAGL::Model* mCamAlignedModel; // 0x0228
+    ResourceLoaderHandle mRemovableLoader;
+    EAGL::Model* mRemovableModel; // 0x0238
+    ResourceLoaderHandle mTrackLoader;
+    EAGL::Model* mTrackModel; // 0x0248
+    ResourceLoaderHandle mAlphaBlendLoader;
+    EAGL::Model* mAlphaBlendModel; // 0x0258
+    ResourceLoaderHandle mColourAddLoader;
+    EAGL::Model* mColourAddModel; // 0x0268
+    // The spectators of the six stands that owner mode can add: flat ones, and those that are models.
+    ResourceLoaderHandle mCrowdSection0Loader; // 0x026C
+    EAGL::Model* mCrowdSection0Unk0C; // cleared and never set
+    CrowdModelBinding mCrowdSection0Model;
+    RenderModelCollection mCrowdSection0Instances;
+    ResourceLoaderHandle mCrowdSection1Loader; // 0x03CC
+    EAGL::Model* mCrowdSection1Unk0C; // cleared and never set
+    CrowdModelBinding mCrowdSection1Model;
+    RenderModelCollection mCrowdSection1Instances;
+    ResourceLoaderHandle mCrowdSection2Loader; // 0x052C
+    EAGL::Model* mCrowdSection2Unk0C; // cleared and never set
+    CrowdModelBinding mCrowdSection2Model;
+    RenderModelCollection mCrowdSection2Instances;
+    ResourceLoaderHandle mCrowdSection3Loader; // 0x068C
+    EAGL::Model* mCrowdSection3Unk0C; // cleared and never set
+    CrowdModelBinding mCrowdSection3Model;
+    RenderModelCollection mCrowdSection3Instances;
+    ResourceLoaderHandle mCrowdSection4Loader; // 0x07EC
+    EAGL::Model* mCrowdSection4Unk0C; // cleared and never set
+    CrowdModelBinding mCrowdSection4Model;
+    RenderModelCollection mCrowdSection4Instances;
+    ResourceLoaderHandle mCrowdSection5Loader; // 0x094C
+    EAGL::Model* mCrowdSection5Unk0C; // cleared and never set
+    CrowdModelBinding mCrowdSection5Model;
+    RenderModelCollection mCrowdSection5Instances;
+    ResourceLoaderHandle mBackground0Loader;
+    EAGL::Model* mBackground0Model; // 0x0AB8
+    ResourceLoaderHandle mBackground1Loader;
+    EAGL::Model* mBackground1Model; // 0x0AC8
+    ResourceLoaderHandle mBackground2Loader;
+    EAGL::Model* mBackground2Model; // 0x0AD8
+    ResourceLoaderHandle mUserAlignedLoader;
+    EAGL::Model* mUserAlignedModel; // 0x0AE8
+    cJumbotronPicture mJumbotronPicture; // 0x0AEC
+    Unk8031AC48 mTextureAnimations[80]; // 0x0B28
+    Unk8031B880 mModelAnimations[20]; // 0x1F28
+    Unk802BE478* mCollision; // 0x3648 the walls and what else the ball bounces off
+    ResourceByteStorage* mShadowMap; // 0x364C
+    SHAPEFILE* mStadiumShapeFile; // 0x3650 the textures of the ballpark's models
+    SHAPEFILE* mFieldShapeFile;
+    SHAPEFILE* mCrowdShapeFile;
+    SHAPEFILE* mSkyShapeFile;
+    SHAPEFILE* mDirtShapeFile; // These two only in owner mode's ballpark.
+    SHAPEFILE* mLogoShapeFile;
+    char* mStadiumInfo; // 0x3668 the text with where things are
+    char* mRemapInfo; // 0x366C the text with the entries of the models' groups
+    SHAPEFILE* mBackground0ShapeFile; // 0x3670
+    SHAPEFILE* mBackground1ShapeFile;
+    SHAPEFILE* mBackground2ShapeFile;
+    int mFlashPositionCount; // 0x367C where the spectators' cameras can flash
+    COORD3* mFlashPositions;
+    int mUnk3684; // Not used by the code that is written so far.
+    int mAnimatedModelCount; // 0x3688
+    StadiumAnimatedModel mAnimatedModels[5];
+    StadiumFileSizes mFileSizes; // 0x36DC
+    int mTextureMemory; // 0x36E8 what the textures take up
     EAGL::TAR* mTargetTexture; // 0x36EC
-    char mUnknown36F0[4]; // Not used by the code that is written so far.
+    SHAPEFILE* mBattingMiniModeCircleOfDeath1ShapeFile; // 0x36F0 (EA's name)
     EAGL::TAR* mGrownTargetTexture; // 0x36F4
+    SHAPEFILE* mBattingMiniModeCircleOfDeath2ShapeFile; // 0x36F8 (EA's name)
+    int mTextureAnimationCount; // 0x36FC
+    int mModelAnimationCount; // 0x3700
+    StadiumModelVisibility mVisibility; // 0x3704
+    cFilmGrain mFilmGrain; // 0x37B4
 };
 
 // In progress. The slot searches establish the three array bases and strides.
 class cAssetManager : public cAnimationProvider {
     friend class cStadiumAssets;
+    friend class cCameraFlashes;
+    friend class cJumbotronPicture;
+    friend struct ResourceTagStore;
 
 public:
     cAssetManager();
@@ -549,13 +1025,23 @@ public:
     void ReleaseAllTrackedAnimationBanks();
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     cPackedAssetCache* GetPackedAssetCache() { return &mPackedAssetCache; }
-    void* GetUnk0AF4() { return mStadium.GetUnkAEC(); }
+    cJumbotronPicture* GetJumbotronPicture() { return mStadium.GetJumbotronPicture(); }
     FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }
     EAGL::TAR* GetJumbotronTexture() const { return mJumbotronTexture; }
     ResourceArchiveCache* GetArchiveCache() { return &mArchiveCache; }
     cAssetSkeletonCache* GetSkeletonCache() { return &mSkeletonCache; }
+    // The big screen shows the game: the texture for it, and a copy of the picture into it.
+    void CreateJumbotronTexture();
+    void ReleaseJumbotronTexture();
+    void CaptureJumbotronPicture();
+    // The animations that only one player has: a batter's stance and swing, a pitcher's delivery.
+    void RetainBatterAnimations(cInGameTeam* team, int playerID);
+    void RetainPitcherAnimations(cInGameTeam* team, int playerID);
+    void ReleaseBatterAnimations(cInGameTeam* team, int playerID);
+    void ReleasePitcherAnimations(cInGameTeam* team, int playerID);
+    void PrepareHead(const AssetTextureKey* key);
     int GetMowPattern() const { return mMowPattern; }
     // The batting minigame's targets: one picture as they appear, and one they fade into.
     EAGL::TAR* GetTargetTexture() const { return mStadium.GetTargetTexture(); }
@@ -575,6 +1061,8 @@ private:
     // The font that is always in memory and not in a file.
     enum { kReservedFont = 22 };
 
+    enum { kShapeCount = 1475, kResourceCount = 150, kTextureCount = 1450, kFontCount = 30 };
+
     void RegisterShapes(SHAPE* first, int file, int index, ResourceLoadGroup* group);
     bool RegisterAnimationBank(const char* name, int storage, int permanent);
     bool AcquireAnimationInstances(unsigned int hash, float* duration, EAGLAnim::FnAnim** animation,
@@ -582,32 +1070,46 @@ private:
     void ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAnim* animation, EAGLAnim::FnAnim* auxiliary);
 
     struct TrackedAnimationBank {
+        TrackedAnimationBank() : mReferences(0) {}
+
         int mReferences;
         char mName[32];
     };
 
-    struct PreloadedModel {
-        EAGL::Model* mModel;
-        ResourceLoaderHandle mLoader;
-    };
-
     // What is in memory from the start of the game to its end. The name is ours, after the member's.
     struct PreloadAssets {
+        PreloadAssets()
+            : mBallShapeFile(0), mBallModel(0), mUnk14Model(0), mUnk24Model(0), mUnk34Model(0),
+              mDefaultHelmetEnvMapShapeFile(0), mBallShadowShapeFile(0), mUnk4C(0), mWhiteTexture(0),
+              mBallShadowTexture(0), mUnk58(0), mBallSpriteTexture(0), mWhiteShapeFile(0), mBallSpriteFile(0)
+        {
+        }
+        ~PreloadAssets();
+
         SHAPEFILE* mBallShapeFile;
-        PreloadedModel mBall;
-        PreloadedModel mUnk14[3]; // Unknown use.
+        EAGL::Model* mBallModel;
+        ResourceLoaderHandle mBallLoader;
+        // Three more models that no code loads.
+        EAGL::Model* mUnk14Model;
+        ResourceLoaderHandle mUnk14Loader;
+        EAGL::Model* mUnk24Model;
+        ResourceLoaderHandle mUnk24Loader;
+        EAGL::Model* mUnk34Model;
+        ResourceLoaderHandle mUnk34Loader;
         SHAPEFILE* mDefaultHelmetEnvMapShapeFile; // 0x44 (EA's name)
         SHAPEFILE* mBallShadowShapeFile; // (EA's name)
-        int mUnk4C; // Not used by the code that is written so far.
+        SHAPEFILE* mUnk4C; // The code only releases these two.
         EAGL::TAR* mWhiteTexture; // 0x50 what plain colours are drawn with
         EAGL::TAR* mBallShadowTexture;
-        int mUnk58; // Not used by the code that is written so far.
+        EAGL::TAR* mUnk58;
         EAGL::TAR* mBallSpriteTexture; // 0x5C
         SHAPEFILE* mWhiteShapeFile;
         SHAPEFILE* mBallSpriteFile; // (EA's name)
     };
 
     struct ShapeEntry {
+        ShapeEntry() : mShape(0) {}
+
         // Makes the slot free again.
         void Clear() { mShape = 0; }
 
@@ -619,25 +1121,24 @@ private:
 
     int mMowPattern; // 0x0004 the pattern that the ballpark's grass is mowed in
     cStadiumAssets mStadium;
-    char mUnknown3700[0xF8]; // Unmodeled fields before the lighting names.
     char mStadiumLighting[NUM_STADIUM_ASSETS][9]; // 0x37F8 the file with the light of each ballpark
     int mBankListLoaded;
     PreloadAssets mPreloadAssets; // 0x3B0C
     HANDLE_def* mAnimationArchive;
     cHashTable mAnimationIndex;
     cHashTable mLoaderIndex;
-    char mUnknown3BA8[4]; // Unknown word before the retained banks.
+    int mUnk3BA8; // Set to 0 and not used since.
     TrackedAnimationBank mTrackedBanks[32];
-    ShapeEntry mShapes[1475];
-    void* mResources[150];
-    EAGL::TAR* mTextures[1450];
+    ShapeEntry mShapes[kShapeCount];
+    void* mResources[kResourceCount];
+    EAGL::TAR* mTextures[kTextureCount];
     cHashTable mShapeIndex;
     cHashTable mResourceIndex;
     ResourceArchiveCache mArchiveCache; // 0xFAB0
     char mUnknown11E08[8]; // Unmodeled fields before the font buffers.
-    void* mFontBuffers[30];
-    FONT* mFonts[30];
-    unsigned int mFontNames[30]; // The hashed names of the fonts.
+    void* mFontBuffers[kFontCount];
+    FONT* mFonts[kFontCount];
+    unsigned int mFontNames[kFontCount]; // The hashed names of the fonts.
     cAssetTextureCache mTextureCache;
     cPackedAssetCache mPackedAssetCache;
     cAssetSkeletonCache mSkeletonCache; // 0x125E0
@@ -647,11 +1148,18 @@ private:
     HANDLE_def* mHeadArchive;
     HANDLE_def* mFontArchive;
     HANDLE_def* mMiscModelArchive;
-    char mUnknown18714[4]; // Unmodeled word after the mounted archive handles.
+    int mUnk18714; // Set to 0 and not used since.
     EAGL::TAR* mJumbotronTexture; // 0x18718 the picture on the stadium's big screen
-    char mUnknown1871C[4]; // Unmodeled word at the end.
+    SHAPE* mJumbotronShape;
 };
 
 extern cAssetManager* lbl_8061E978;
+
+// Puts the grain over the picture.
+inline void cFilmGrain::Start()
+{
+    mIsOn = 1;
+    mTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("noiz"));
+}
 
 #endif
