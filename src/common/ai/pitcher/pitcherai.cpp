@@ -39,9 +39,9 @@ void RotateVectorByQuaternion(const cQuat& rotation, COORD3& vector);
 float GetPitchSpeedFactor(float speed, int difficulty, cTPScene* scene, int side);
 
 // Stops the pitcher's update while set.
-extern int lbl_8061EDCC;
+extern bool gStadiumViewer;
 // Scales every pitch's speed.
-extern float lbl_8062080C;
+extern float gOverallPitchSpeedMod;
 
 // By side: how many pitches its pitcher has thrown, read when the pitch countdown starts again.
 int gPitchSelectionPitchCounts[2] = {0, 0};
@@ -1246,7 +1246,7 @@ float GetPitchSpeedFactor(float speed, int difficulty, cTPScene* scene, int side
     float lowFactor = cSkillTunables::GetPitchSpeedFactorMin(difficulty);
     float highFactor = cSkillTunables::GetPitchSpeedFactorMax(difficulty);
     float factor = Interpolate(lowFactor, position, highFactor);
-    factor *= lbl_8062080C;
+    factor *= gOverallPitchSpeedMod;
     float option = scene->mBackend->mSettings->GetTuningShare(TUNING_PITCHSPEED, side);
     option = Interpolate(0.85f, option, 1.15f);
     factor *= option;
@@ -1802,7 +1802,7 @@ void cPitcherAI::UpdateState3()
 // Steps the pitcher through one frame of picking, winding up and delivering a pitch.
 void cPitcherAI::UpdateDelivery()
 {
-    if (lbl_8061EDCC || !mState->mUnk18 || GetScene()->IsBetweenPlays())
+    if (gStadiumViewer || !mState->mUnk18 || GetScene()->IsBetweenPlays())
         return;
     switch (mState->mUnk8) {
     case 0:

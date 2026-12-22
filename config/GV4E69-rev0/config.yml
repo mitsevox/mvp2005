@@ -204,3 +204,7 @@ block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as
 # the address of logf's first constant (ef_log .sdata2, 0x806F0000). It is not a pointer.
 - source: .data:0x80646230
+# The grey of a menu line that does not fit, 0x80606060, happens to be the address of a string
+# (DrawLabel). It is a colour, not a pointer.
+- source: .text:0x8032D988
+- source: .text:0x8032D990

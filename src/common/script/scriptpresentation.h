@@ -144,6 +144,12 @@ public:
     virtual cTunables* Create();
     static cDepthOfFieldParameters* Find(unsigned int name);
 
+    void SetIsActive(bool isActive) { mIsActive = isActive; }
+    void SetFocalLength(float focalLength) { mFocalLength = focalLength; }
+    void SetAperture(float aperture) { mAperture = aperture; }
+    void SetFocusDistance(float focusDistance) { mFocusDistance = focusDistance; }
+    void SetBlurStrength(float blurStrength) { mBlurStrength = blurStrength; }
+
 private:
     void Reset();
 

@@ -36,8 +36,8 @@ struct cCatchPointList {
 extern cCatchPointList gCatchPoints[];
 extern unsigned int lbl_806242B0;
 extern unsigned int lbl_806242B4;
-extern int gBobbleHitBallActive;
-extern int gDropHitBallActive;
+extern bool gBobbleHitBallActive;
+extern bool gDropHitBallActive;
 extern int gAlwaysBobbleActive;
 extern int gAlwaysDropActive;
 extern int gNeverBobbleActive;

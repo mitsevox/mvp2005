@@ -37,7 +37,7 @@ public:
     void Snap() { mSnap = 1; }
 
     int mDebugCameraOn; // Someone flies the camera by hand.
-    char mPad10[0x4]; // Camera state preceding the script's camera.
+    int mAssignmentsCameraOn; // The camera shows what every fielder has been told to do.
 
 private:
     int mCameraOverridden;
@@ -55,7 +55,11 @@ private:
     char mPad78[0x20]; // Camera state preceding the named request.
     int mUseNamedCamera;
     unsigned int mCameraKey;
-    int mRequestPending;
+
+public:
+    int mShowName; // Whether the name of the camera is shown.
+
+private:
     char mCameraName[32];
     char mPadC4[0x84]; // Unmodeled camera state.
     int mSnap;

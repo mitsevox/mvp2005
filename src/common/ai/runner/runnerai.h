@@ -22,7 +22,7 @@ public:
     cAIManager* mManager;        // 0x10 manager passed at construction
     int mUnk14;                  // 0x14 cleared with the reference runner
     cPlayer* mUnk18;             // 0x18 reference player supplied by the fielder
-    int mUnk1C;                  // 0x1C cleared before and after reset
+    bool mRunAuditor;            // 0x1C the debug menu's "Run Auditor"; nothing found so far reads it
     int mUnk20;                  // 0x20 set to -1 on reset
 
     cRunnerAI(cAIManager* manager, cTPScene* scene);

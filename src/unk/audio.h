@@ -339,6 +339,9 @@ struct StreamInfo
 
 extern const StreamInfo gStreamInfo[NUM_STREAMS];
 
+// The debug menu's switches, one for each set of recordings.
+extern bool gStreamEnabled[NUM_STREAMS];
+
 // In progress. Plays the sounds that are streamed from the disc.
 class StreamPlayer
 {
@@ -354,6 +357,8 @@ public:
     void FadeOut(int channel, int milliseconds);
     int GetState(int channel);
     void Unk8005C250(int mode);
+    // How much of the disc's time a stream takes for itself, from 0 to 1.
+    void SetGreedy(int channel, float greedy);
 
     void Enable() { mEnabled = true; }
 

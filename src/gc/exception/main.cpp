@@ -32,7 +32,7 @@
 #include "realcore/realsystem/inittmr.h"
 #include "unk/audio.h"
 #include "unk/beastscalability.h"
-#include "unk/debugmenu.h"
+#include "unk/debugpages.h"
 #include "unk/debugtext.h"
 #include "unk/gamesounds.h"
 #include "unk/movieplayer.h"
@@ -113,7 +113,6 @@ void fn_80071F48();
 void fn_80072B98(cDatabaseTableManager* manager);
 void fn_80072B60(cDatabaseTableManager* manager);
 void REAL_addexit(void (*callback)());
-void fn_80337598();
 void fn_80070E38();
 void fn_80070E80();
 void fn_8007295C(cDatabaseTableManager* manager);
@@ -131,6 +130,7 @@ void EnsureRenderClientPool(int alternate);
 void RegisterAnimationEvents();
 void RegisterAnimationRecords();
 int QueryControllerManagerStatus(int* status);
+void ReadHeadLooks();
 
 // The parts of the database that a game has no use for, a bit each.
 static const unsigned int kMenuSections = 0x3531311;
@@ -140,20 +140,20 @@ static const int kMainHeapSize = 0x181BE0;
 extern char* lbl_806EF9C0;
 extern unsigned int g_nDvdDiscSize;
 extern unsigned char lbl_8068A3CC[0x1000];
-extern int lbl_8061B88C;
+extern bool gDrawFPSCounter;
 extern const char* lbl_8061B9A8;
 extern int lbl_8061B988;
 extern int lbl_8061B9AC;
-extern int lbl_8061BE30;
+extern bool gDisableJumbotronContent;
 extern int gDisableCheckSwings;
-extern int lbl_80620338;
-extern int lbl_8062033C;
-extern int lbl_80620340;
-extern int lbl_80621548;
+extern bool gDisplaySwingLines;
+extern bool gDisplayCheckSwingLines;
+extern bool gDisplayBatBallContactLines;
+extern bool gDisplayStadiumMarkers;
 extern unsigned int lbl_8061B9B0;
 extern char* lbl_8061B9B4;
 extern int lbl_8061B9A4;
-extern int lbl_8061B994;
+extern int gRandomSeed;
 extern int lbl_8061B990;
 extern int lbl_8061FF3C;
 extern int lbl_806221E0;
@@ -162,9 +162,9 @@ extern cCollisionResource* lbl_8068DA4C;
 extern cLevelOfDetail* lbl_8068F1F8;
 extern cControllerSystem* lbl_8061B984;
 extern int lbl_8061B9B8;
-extern int gReloadCurrentPlayOnRestart;
+extern bool gReloadCurrentPlayOnRestart;
 extern int lbl_8061FE20;
-extern int lbl_8061D45C;
+extern bool gOrbitCamera;
 extern const char* lbl_80620150;
 extern cGameLoop* lbl_80624270;
 
@@ -240,8 +240,8 @@ void CreateMainHeap()
 // the whole program needs behind the first loading picture.
 void InitializeSystem(int argc, char** argv)
 {
-    int unkB88C = lbl_8061B88C;
-    lbl_8061B88C = 0;
+    bool drawFPSCounter = gDrawFPSCounter;
+    gDrawFPSCounter = false;
     g_nDvdDiscSize = 0x80000000;
     OSInit();
     DVDInit();
@@ -280,7 +280,7 @@ void InitializeSystem(int argc, char** argv)
     FILESYS_init(32, 0x800, 48);
     GetResourceMemoryPools();
     CreateMainHeap();
-    lbl_8061B88C = unkB88C;
+    gDrawFPSCounter = drawFPSCounter;
     fn_8033E958("Beast memory initialized\n");
     fn_8033E958("total free mem: %d\n", MEM_totalunused(0));
     SetMemoryTags(95, 50, 60, 70, 110);
@@ -320,13 +320,13 @@ void InitializeSystem(int argc, char** argv)
     lbl_8061FEDC->ShowBootScreen();
 
     fn_8033E958("About to instantiate singletons!\n");
-    lbl_80621548 = ini->GetInt("display_stadium_markers", 0);
-    lbl_80620334 = ini->GetInt("display_batting_swing_calcs", 0);
-    lbl_80620338 = ini->GetInt("display_batting_swing_lines", 0);
-    lbl_8062033C = ini->GetInt("display_batting_check_swing_lines", 0);
-    lbl_80620340 = ini->GetInt("display_batting_bat_ball_contact_lines", 0);
+    gDisplayStadiumMarkers = ini->GetInt("display_stadium_markers", 0);
+    gDisplaySwingCalcs = ini->GetInt("display_batting_swing_calcs", 0);
+    gDisplaySwingLines = ini->GetInt("display_batting_swing_lines", 0);
+    gDisplayCheckSwingLines = ini->GetInt("display_batting_check_swing_lines", 0);
+    gDisplayBatBallContactLines = ini->GetInt("display_batting_bat_ball_contact_lines", 0);
     gDisableCheckSwings = ini->GetInt("disable_check_swings", 0);
-    lbl_8061BE30 = 1;
+    gDisableJumbotronContent = true;
     AudioSystem::Get();
     DVDChangeDir("DATA");
     lbl_8061FEDC->mLoadingBar = 2;
@@ -449,14 +449,14 @@ void RunFrontend()
     fn_8033E958("  Referencing INI file for the first time.\n");
     fn_8033E958("  Run Frontend...\n");
     if (lbl_80621580->GetInt("use_ini_seed", 0))
-        lbl_8061B994 = lbl_80621580->GetInt("random_seed_to_use", 0);
+        gRandomSeed = lbl_80621580->GetInt("random_seed_to_use", 0);
     else
-        lbl_8061B994 = GetRandomSeed();
-    srand(lbl_8061B994);
+        gRandomSeed = GetRandomSeed();
+    srand(gRandomSeed);
     fn_8033E958("  Enter normal frontend.\n");
     fn_80072B60(lbl_8061930C);
     if (gDebugEnabled)
-        fn_80337598();
+        ReadHeadLooks();
 
     if (lbl_8061B9A4) {
         while (lbl_8061FF3C + 240 > TIMER_getticks()) {
@@ -630,7 +630,7 @@ int StartGame()
         return 0;
     cSkillTunables::CacheProfiles();
     CreateScenes(setup, lbl_806192E0->mGames[1]);
-    if (lbl_8061D45C)
+    if (gOrbitCamera)
         gFirstGameLoop->GetScene(0)->GetLayerCamera(1)->RequestNamedCamera(1, "HeadViewer");
     gGameLoop->mPaused = 0;
     EnableControllerRumble();

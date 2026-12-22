@@ -66,16 +66,16 @@ extern int lbl_8061C3AC;
 // Set for a script that the demo or the debug menu starts, and for a chosen camera, which is the word
 // after it, counted from 1.
 extern int lbl_80621518;
-extern int lbl_80621528;
-extern int lbl_8062152C;
+extern bool gOverRideCameraSelection;
+extern int gCameraSelection;
 // Keeps the big screen from showing scripts when set.
-extern int lbl_8061BE30;
+extern bool gDisableJumbotronContent;
 extern const char* lbl_80620150;
 // Whether the script demo runs.
-extern int lbl_8062151C;
+extern bool gScriptDemoLoopOn;
 // Whether how big the game's end is comes from the word after it.
-extern int lbl_80621520;
-extern int lbl_80621524;
+extern bool gOverRideGameIntensity;
+extern int gGameIntensity;
 extern ResourceTagStore* lbl_8061EA68;
 // The number an event is recorded with when nothing was measured for it.
 extern const float lbl_805EBA00;
@@ -282,7 +282,7 @@ void cScriptManager::StartPracticeEnding()
 // Starts the scripts that open a game: both teams take the field and the first players are shown.
 void cScriptManager::StartGameIntro()
 {
-    bool show = !gOverrideHead;
+    bool show = gOverrideHead == false;
     if (mScene->mBackend->IsUnderWay() == 1)
         show = false;
     if (show) {
@@ -559,7 +559,7 @@ void cScriptManager::StartCheckSwingCall(int swung, int strikeout)
 // Shows a long replay of the last play on the park's big screen, and then its camera loop.
 void cScriptManager::StartJumbotronScripts()
 {
-    if (lbl_8061BE30)
+    if (gDisableJumbotronContent)
         return;
     cPresentationView* view = mScene->GetLayer(0);
     view->SetViewport(lbl_80620150);
@@ -1175,7 +1175,7 @@ void cScriptManager::QueueFollowUpScript(ScriptId id, cScriptRequestList* list, 
 // Queues the scripts of a replay between the wipes that open and close it.
 void cScriptManager::QueueReplay(ScriptDispatchRequest choice, cScriptRequestList* list)
 {
-    list->Add("ar_transition_in", 0, 0, 0, 0, kNoArguments, 1);
+    list->AddTransitionIn();
     switch (choice.mReason) {
     case REPLAY_HIT_BY_PITCH:
         QueueReplayScript(SCRIPT_AR_HIT_BY_PITCH, list, choice);
@@ -1283,7 +1283,7 @@ void cScriptManager::QueueReplay(ScriptDispatchRequest choice, cScriptRequestLis
         QueueReplayScript(SCRIPT_AR_DOUBLE_PLAY, list, choice);
         break;
     }
-    list->Add("ar_transition_out", 0, 0, 0, 0, kNoArguments, 1);
+    list->AddTransitionOut();
 }
 
 // Ends a game won in its last at-bat: the batter crosses the plate, then both dugouts take it in.
@@ -2165,7 +2165,7 @@ void cScriptManager::OnScriptStart(cScriptStartEvent* event)
 void cScriptManager::StopDemo()
 {
     mDemo.Reset();
-    lbl_8062151C = 0;
+    gScriptDemoLoopOn = false;
     lbl_8061C3A4 = -1;
     lbl_8061C3A8 = 0;
 }
@@ -2179,9 +2179,9 @@ void cScriptManager::LogDemo(const char*)
 // each to the demo's log. The scripts use the park the game is played in.
 void cScriptManager::UpdateDemo()
 {
-    if (!lbl_8062151C && mDemo.mActive)
+    if (!gScriptDemoLoopOn && mDemo.mActive)
         StopDemo();
-    if (!lbl_8062151C)
+    if (!gScriptDemoLoopOn)
         return;
     if (!mDemo.mActive) {
         mDemo.Reset();
@@ -2211,8 +2211,8 @@ void cScriptManager::UpdateDemo()
         ShowDebugText(4.0f, 0.25f, 0.25f, list.mRequests[0].mName);
         ShowDebugText(4.0f, 0.25f, 0.28f, "Cam %d", mDemo.mCamera);
         lbl_80621518 = 1;
-        lbl_80621528 = 1;
-        lbl_8062152C = mDemo.mCamera + 1;
+        gOverRideCameraSelection = true;
+        gCameraSelection = mDemo.mCamera + 1;
         char dugout[50];
         if (mDemo.mSide == 0)
             strcpy(dugout, "home");
@@ -2657,8 +2657,8 @@ void cScriptManager::StartHomeRun(int celebrate)
 int cScriptManager::GetEndingIntensity()
 {
     cBackend* game = mScene->mBackend;
-    if (lbl_80621520)
-        return lbl_80621524;
+    if (gOverRideGameIntensity)
+        return gGameIntensity;
     if (game->mSettings->mIsDemo == 1)
         return mScene->mRandom->Random(4, "/mvp2004/source/common/script/scriptmanager.cpp", 5157);
     int winner;

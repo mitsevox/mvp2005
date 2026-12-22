@@ -163,7 +163,7 @@ extern ResourceTagStore* lbl_8061EA68;
 
 // The debug switch that goes through the values of the tags: whether it is on, the value it has reached
 // and the frames since then.
-extern int lbl_80621578;
+extern bool gCycleGeometry;
 extern int lbl_8061EA6C;
 extern int lbl_8061EA70;
 
@@ -1848,7 +1848,7 @@ void ResourceTagStore::CullModel(EAGL::Model* model, ResourceModelVisibility* vi
 {
     if (mUnk328) {
         int count = model->GetGroupCount();
-        if (lbl_80621578)
+        if (gCycleGeometry)
             lbl_8061E978->mStadium.StepModelTags();
         for (int i = 0; i < count; ++i) {
             EAGL::Model::Group* group = model->GetGroup(i);
@@ -2457,7 +2457,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
 
     float windSpeed = 0.0f;
     float windDirection = 0.0f;
-    stadium->GetWind(windSpeed, windDirection);
+    stadium->GetBaseWind(windSpeed, windDirection);
     fn_80308FF4(flags, windSpeed);
     if (scene->mParticles)
         scene->mParticles->LoadSystems();

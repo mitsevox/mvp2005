@@ -279,10 +279,10 @@ public:
     int SubstitutePlayer(int side, cPlayer* incoming, cPlayer* outgoing, int eventDetail);
     // Has every player work out anew how fast they run.
     void RefreshRunRates();
+    void SaveLineup(cLineupSnapshot* snapshot);
 
 private:
     void Clear();
-    void SaveLineup(cLineupSnapshot* snapshot);
     int RestoreLineup();
     void SetUpScenario();
     // Puts the runners on the bases they reached.

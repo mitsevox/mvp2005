@@ -93,8 +93,8 @@ struct cDepthOfFieldBlend
     const cDepthOfFieldParameters* mFrom;
     const cDepthOfFieldParameters* mTo;
     float mBlend;
-    int mUnkC;
-    int mUnk10;
+    const cDepthOfFieldParameters* mForced; // the debug menu's, in place of the two above
+    bool mVisualize; // the debug menu's "Visualize DOF"
 };
 
 // The render manager's depth of field: the settings in use, and the shared render client the effect
@@ -116,6 +116,10 @@ struct cDepthOfField
     }
     void SetTo(const cDepthOfFieldParameters* parameters) { mState.mTo = parameters; }
     void SetBlend(float blend) { mState.mBlend = blend; }
+    // Uses these settings whatever the scripts ask for, or no longer.
+    void Force(int on, const cDepthOfFieldParameters* parameters);
+    bool GetVisualize() const { return mState.mVisualize; }
+    void SetVisualize(bool visualize) { mState.mVisualize = visualize; }
 
     // Draws a texture on four points in the world.
     void DrawQuad(EAGL::TAR* texture, COORD4 textureArea, COORD3 a, COORD3 b, COORD3 c, COORD3 d,
@@ -162,8 +166,8 @@ inline void cDepthOfFieldBlend::Clear()
     mFrom = 0;
     mTo = 0;
     mBlend = 0.0f;
-    mUnkC = 0;
-    mUnk10 = 0;
+    mForced = 0;
+    mVisualize = false;
 }
 
 // The part of the render manager that other libraries call. In progress: what the slots do is
@@ -258,9 +262,9 @@ public:
     void DrawLine(COORD2 from, COORD2 to, cFloatColor color);
     void DrawTriangle(COORD2 a, COORD2 b, COORD2 c, cFloatColor color);
     // Draw text in one of the asset manager's fonts, white or tan.
-    void DrawText(const unsigned short* text, float x, float y, int white, int fontIndex);
-    void DrawText(const char* text, float x, float y, int white, int fontIndex);
-    void DrawColouredText(const char* text, float x, float y, unsigned int colour, int fontIndex);
+    void DrawText(float x, float y, const unsigned short* text, int white, int fontIndex);
+    void DrawText(float x, float y, const char* text, int white, int fontIndex);
+    void DrawColouredText(float x, float y, const char* text, unsigned int colour, int fontIndex);
     void DrawTextAtPixel(int x, int y, const char* text, int white, int fontIndex);
     // Draws a texture on its own picture, positions as fractions of the screen.
     void DrawTexture(EAGL::TAR* texture, float x, float y, float width, float height, int whole, int clear);

@@ -72,6 +72,9 @@ public:
     void Slot8();
     static cManagerArgumentTunables* Get();
 
+    void SetMinimumCloseCallTimeDelta(float seconds) { mMinimumCloseCallTimeDelta = seconds; }
+    void SetProbabilityOnCloseCalls(float probability) { mProbabilityOnCloseCalls = probability; }
+
     float mMinimumCloseCallTimeDelta;
     float mProbabilityOnCloseCalls;
     float mProbabilityOnBlownCalls;

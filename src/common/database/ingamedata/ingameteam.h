@@ -632,6 +632,15 @@ public:
         return steals;
     }
 
+    // The hits of the club in this game.
+    int GetHits()
+    {
+        int hits = 0;
+        for (unsigned char row = 0; row < mRosterCount; ++row)
+            hits += (int)GetBattingSplitAverage(BATTING_HITS, row, ALL_STAT_SPLITS, STATS_THIS_GAME);
+        return hits;
+    }
+
     // What a player has done in this game.
     int GetGrandSlams(int rosterIndex) const { return mPlayers.mEntries[rosterIndex].mGrandSlams; }
     int GetStealsOfHome(int rosterIndex) const { return mPlayers.mEntries[rosterIndex].mStealsOfHome; }
@@ -766,6 +775,9 @@ public:
         ++mBattersUsedCount;
     }
 
+    // An argument of the manager moves some of the team's ratings by this much.
+    void SetMoodBoost(int boost);
+
 private:
     void AddToLineup(int playerID);
     int IsInList(const cPickListBase<unsigned char>& list, int playerID);
@@ -818,7 +830,8 @@ public:
     int mUnk10C;                                          // 0x10C cleared by the umpire at the
                                                           //       start of the pitch sequence
     int mUnk110;                                          // 0x110 keeps a manager without a controller from arguing
-    int mUnk114;                                          // 0x114 unknown use: 0 for a new game
+    int mMoodBoost;                                       // 0x114 how far an argument of the manager moves
+                                                          //       the team's ratings
     cTeamAttributeModifier mAttributeModifier;            // 0x118 changes to ratings in this game
     cInGameLineup mLineup;                                // 0x164
     DatabaseRecordBuffer mRecord;                         // 0x198 the club's key and line score

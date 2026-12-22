@@ -210,6 +210,6 @@ private:
 };
 
 // Whether the textures of the ballpark move. The debug menu turns it off.
-extern int gAnimateTextures;
+extern bool gAnimateTextures;
 
 #endif

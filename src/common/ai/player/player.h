@@ -74,7 +74,7 @@ struct cAttributeSet {
 // slots above, and ids with no slot are left alone. side is the team (0 or 1).
 class cAttributeModifier {
 public:
-    int mOn;    // 0x00 the debug menu's on switch
+    bool mOn;   // 0x00 the debug menu's on switch
 
     cAttributeModifier();
 
@@ -83,9 +83,9 @@ public:
     virtual int AdjustPlayerAttribute(int id, int value, int side);
     virtual int AdjustBatterAttribute(int id, int value, int side);
     virtual int Adjust(int slot, int value, int side) = 0;
-    virtual int IsOn();
+    virtual bool IsOn();
 
-    void SetOn(int on);
+    void SetOn(bool on);
     int PitcherSlot(int id);
     int PlayerSlot(int id);
     int BatterSlot(int id);
@@ -102,7 +102,7 @@ class cAttributeOverride : public cAttributeModifier {
 public:
     cAttributeSet mSets[2];  // 0x08 home team, then away team
     int mUnk80;              // 0x80 unknown: no matched code reads it
-    int mActive;             // 0x84
+    bool mActive;            // 0x84
 
     cAttributeOverride();
     virtual int IsActive() { return mActive; }
@@ -116,7 +116,7 @@ public:
 // teams' levels.
 class cAttributeBoost : public cAttributeModifier {
 public:
-    int mActive;        // 0x08 the level is 1 to 3
+    bool mActive;       // 0x08 the level is 1 to 3
     int mLevel;         // 0x0C 0 to 3
     int* mBoosts[4];    // 0x10 per level, NUM_ATTRS values each (set when a game starts)
 
@@ -131,7 +131,7 @@ public:
 };
 
 // Debug menu: every fielder gets every dive in.
-extern int gEverybodyCanAlwaysDive;
+extern bool gEverybodyCanAlwaysDive;
 
 // The menu's override and the minor-league boost the game applies.
 extern cAttributeOverride gAttributeOverride;
@@ -348,19 +348,20 @@ enum { HEAD_PART_HAIR };
 #define LAST_FREE_BONE_PROFILE 25
 
 // The debug menu's "Override Player Head": every player wears one chosen head.
-extern int gOverrideHead;
+extern bool gOverrideHead;
 extern int gOverrideHeadIndex;
 
 // The debug menu's "Everybody Break Bat Cheat Player": every player has the break-bat cheat.
-extern int lbl_80620378;
+extern bool gEverybodyBreakBatCheatPlayer;
 // The debug menu's "Everybody Power Hitter Cheat Player": every player has the power hitter cheat.
-extern int lbl_8062037C;
+extern bool gEverybodyPowerHitterCheatPlayer;
 
 // Nonzero while the game's debug features are on.
 extern int gDebugEnabled;
 
-// Whether a head is modelled as it was in the 2004 game.
-extern "C" int fn_80337844(int head);
+// A head's skin tone, and whether it is modelled as it was in the 2004 game.
+int GetHeadSkinTone(int head);
+int GetHeadFace2004Style(int head);
 
 // How the player wears their trousers. In progress: only the last is known.
 enum eSocks {
@@ -488,7 +489,7 @@ enum eInjury {
 
 // The debug switch that makes every injury roll succeed, and the one for each kind.
 extern int gForceInjuries;
-extern int gForceInjury[NUM_INJURIES];
+extern bool gForceInjury[NUM_INJURIES];
 
 // The injuries each event can cause, up to ten each: the minor ones and the major ones.
 extern int gMinorInjuries[NUM_INJURIES][10];
@@ -1823,7 +1824,7 @@ public:
         if (gOverrideHead) {
             mAppearance.mFace = gOverrideHeadIndex;
             if (gDebugEnabled)
-                mAppearance.mFace2004Style = fn_80337844(gOverrideHeadIndex);
+                mAppearance.mFace2004Style = GetHeadFace2004Style(gOverrideHeadIndex);
         }
     }
 
@@ -1984,14 +1985,14 @@ public:
     void Unk8023ECD4(int index, COORD3* point);
     // Whether the player breaks the bat when they hit, by their own cheat or the debug menu's.
     int HasBreakBatCheat() const {
-        if (lbl_80620378)
+        if (gEverybodyBreakBatCheatPlayer)
             return 1;
         return mBreakBatCheat;
     }
     // Whether the player is a power hitter whatever their ratings, by their own cheat or the debug
     // menu's.
     int HasPowerHitterCheat() const {
-        if (lbl_8062037C)
+        if (gEverybodyPowerHitterCheatPlayer)
             return 1;
         return mPowerHitterCheat;
     }
