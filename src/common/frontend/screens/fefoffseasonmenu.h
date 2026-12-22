@@ -26,6 +26,12 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 
+    void Unk80473440();
+    void Unk80473560();
+    static void OnSimulationDone(cFEFOffSeasonMenu* screen, int unused);
+    static void OnSimulateAnswer(int choice, cFEMenuScreen* owner);
+    static void OnNextPhaseAnswer(int choice, cFEMenuScreen* owner);
+
 private:
     cFEGridGroup* mCell;
     cFEPopup* mPopup;

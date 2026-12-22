@@ -4,6 +4,8 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
+#include <string.h>
+
 // Starts with nothing looked up or chosen.
 cFESetPricing::cFESetPricing(const char* name, bool visible, bool enabled, int x, int y, int width,
                              int height, int layer)
@@ -57,4 +59,23 @@ bool cFESetPricing::OnDownReleased(int pad) {
 bool cFESetPricing::OnPointer(cFEElement* element, int row, int column, int value) {
     OnNavBar(1, 0);
     return true;
+}
+// Leaves, or opens the screen of the selected row.
+void cFESetPricing::OnNavBar(int command, int pad) {
+    cFEScreenName name;
+    switch (command) {
+    case 0:
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    case 1:
+        GetNextScreen(name.mText);
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+}
+
+// Every row's button is named after the screen it opens.
+void cFESetPricing::GetNextScreen(char* name) {
+    strncpy(name, mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName, 16);
 }

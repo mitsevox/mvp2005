@@ -1,12 +1,27 @@
 #include "common/frontend/screens/fefteambudget.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
 
 // Has no state of its own.
 cFEFTeamBudget::cFEFTeamBudget(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
+
+// Offers what can be done with a player, as long as there is one.
+void cFEFTeamBudget::UpdateNavBar() {
+    mNavBar->Attach(this);
+    mNavBar->AddBack(0);
+    if (mUnk164[0]) {
+        mNavBar->Add(0, 14322, 1);
+        mNavBar->Add(3, 6703, 2);
+        mNavBar->Add(2, 8218, 4);
+    } else {
+        mNavBar->Remove(0);
+        mNavBar->Remove(3);
+    }
+}
 
 // Has nothing of its own to put away.
 void cFEFTeamBudget::OnExit() {
@@ -35,6 +50,21 @@ bool cFEFTeamBudget::OnDown(int pad) {
 bool cFEFTeamBudget::OnDownReleased(int pad) {
     mCell->OnDownReleased();
     return true;
+}
+
+// The pointer picks a player and opens the player's card.
+bool cFEFTeamBudget::Unk258(cFEElement* element, int row, int column, int value) {
+    if (element == mCell) {
+        mCell->SetRow(column);
+        OnNavBar(2, 0);
+    }
+    return false;
+}
+
+// Forgets the players of the list.
+void cFEFTeamBudget::ClearPlayers() {
+    for (int i = 0; i < 29; i++)
+        mUnk164[i] = 0;
 }
 
 // The selection in the list of players is lit only while the screen has the controller.

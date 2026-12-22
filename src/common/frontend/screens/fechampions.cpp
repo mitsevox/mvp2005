@@ -1,7 +1,9 @@
 #include "common/frontend/screens/fechampions.h"
 
 #include "common/database/databasetablemanager.h"
+#include "common/frontend/femanager.h"
 #include "common/frontend/fepictureloader.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 
 // Starts with nothing looked up or chosen.
@@ -23,6 +25,20 @@ void cFEChampions::Unk230(int value, int value2) {
 void cFEChampions::OnExit() {
     cFEMenuScreen::OnExit();
     cFEPictureLoader::Get()->CancelLoads();
+}
+
+// Goes on, except from the champion of a tournament.
+bool cFEChampions::OnAccept(int pad) {
+    if (cFESettings::Get()->mStamp != 47 || !cFESettings::Get()->IsTournament())
+        cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Leaves the screen; that only works with stamp 47.
+bool cFEChampions::OnBack(int pad) {
+    if (cFESettings::Get()->mStamp == 47)
+        cFEManager::Get()->GoToNextScreen(this);
+    return true;
 }
 
 // Turns the series back.

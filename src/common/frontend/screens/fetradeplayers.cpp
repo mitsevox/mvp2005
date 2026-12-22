@@ -1,12 +1,17 @@
 #include "common/frontend/screens/fetradeplayers.h"
 
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fepopup.h"
 #include "common/frontend/fespingroup.h"
+
+#include <string.h>
 
 // Starts with nothing looked up or chosen.
 cFETradePlayers::cFETradePlayers(const char* name, bool visible, bool enabled, int x, int y,
                                  int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mUnk2A8 = 0;
+    mSide = 0;
     mUnk2AC = 1;
     mUnk2B4 = 0;
 }
@@ -16,6 +21,35 @@ void cFETradePlayers::Init() {
     cFEMenuScreen::Init();
 }
 
+// Says what the screen is for and shows it that way.
+void cFETradePlayers::SetMode(int mode) {
+    mUnk2AC = mode;
+    Unk805140D8();
+}
+
+// Shows both sides of the trade again.
+void cFETradePlayers::ShowBothTeams() {
+    Unk80514DB0(&mUser);
+    Unk80514DB0(&mOpp);
+    Unk805140D8();
+}
+
+// Asks first whether to leave when players are picked, else leaves.
+bool cFETradePlayers::OnBack(int pad) {
+    if (mUnk2A4) {
+        cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
+        popup->Set(this, Unk805169BC, MayNotLeave, 14572, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+        popup->Unk2A0(1);
+        popup->Open();
+    } else {
+        cFEManager::Get()->GoToNextScreen(this);
+    }
+    return true;
+}
+
+// Nothing has to be done once the message is closed.
+void cFETradePlayers::OnMessageClosed(int unused1, int unused2) {}
+
 // Takes the button and does nothing with it.
 bool cFETradePlayers::OnLeftReleased(int pad) {
     return true;
@@ -23,6 +57,30 @@ bool cFETradePlayers::OnLeftReleased(int pad) {
 
 // Takes the button and does nothing with it.
 bool cFETradePlayers::OnRightReleased(int pad) {
+    return true;
+}
+
+// Moves up in the list of the side in use.
+bool cFETradePlayers::OnUp(int pad) {
+    mSide->mRosterGrid->OnUp();
+    return true;
+}
+
+// Up was let go: the list stops scrolling.
+bool cFETradePlayers::OnUpReleased(int pad) {
+    mSide->mRosterGrid->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list of the side in use.
+bool cFETradePlayers::OnDown(int pad) {
+    mSide->mRosterGrid->OnDown();
+    return true;
+}
+
+// Down was let go: the list stops scrolling.
+bool cFETradePlayers::OnDownReleased(int pad) {
+    mSide->mRosterGrid->OnDownReleased();
     return true;
 }
 
@@ -65,35 +123,61 @@ bool cFETradePlayers::OnNextReleased(int pad) {
 // Turns back the league of the team whose list is in use.
 bool cFETradePlayers::OnPrevious2(int pad) {
     if (!mUnk2AC) {
-        mOppLeagueSpin->OnPrevious(true);
+        mOpp.mLeagueSpin->OnPrevious(true);
     } else {
         if (mUnk2AC == 1)
-            mUserLeagueSpin->OnPrevious(true);
+            mUser.mLeagueSpin->OnPrevious(true);
     }
     return false;
 }
 
 // Stops turning both leagues back.
 bool cFETradePlayers::OnPrevious2Released(int pad) {
-    mOppLeagueSpin->OnPreviousReleased();
-    mUserLeagueSpin->OnPreviousReleased();
+    mOpp.mLeagueSpin->OnPreviousReleased();
+    mUser.mLeagueSpin->OnPreviousReleased();
     return false;
 }
 
 // Turns on the league of the team whose list is in use.
 bool cFETradePlayers::OnNext2(int pad) {
     if (!mUnk2AC) {
-        mOppLeagueSpin->OnNext(true);
+        mOpp.mLeagueSpin->OnNext(true);
     } else {
         if (mUnk2AC == 1)
-            mUserLeagueSpin->OnNext(true);
+            mUser.mLeagueSpin->OnNext(true);
     }
     return false;
 }
 
 // Stops turning both leagues on.
 bool cFETradePlayers::OnNext2Released(int pad) {
-    mOppLeagueSpin->OnNextReleased();
-    mUserLeagueSpin->OnNextReleased();
+    mOpp.mLeagueSpin->OnNextReleased();
+    mUser.mLeagueSpin->OnNextReleased();
     return false;
+}
+// Nothing has to be done once the message is closed.
+void cFETradePlayers::OnRefusalClosed(int choice, cFEMenuScreen* owner) {}
+
+// The answer to the question whether to make the trade.
+void cFETradePlayers::OnTradeAnswer(int choice, cFETradePlayers* screen) {
+    if (choice == 1)
+        screen->Unk8051667C();
+}
+
+// Whether a player is picked on either side.
+bool cFETradePlayers::HasPicks() {
+    return Unk80516A3C() || Unk80516A84();
+}
+
+// Goes back where the screen was opened from outside the menus; else the layout decides.
+void cFETradePlayers::GetNextScreen(char* name) {
+    name[0] = 0;
+    if (mUnk2C0)
+        strcpy(name, "BACK");
+}
+
+// The list of the side in use is lit only while the screen has the controller.
+void cFETradePlayers::SetEnabled(bool enabled) {
+    cFEMenuScreen::SetEnabled(enabled);
+    mSide->mRosterGrid->SetHighlighted(enabled);
 }

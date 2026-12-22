@@ -42,16 +42,37 @@ public:
 
     // Shows the goals of the chosen team.
     void ShowTeam();
+    void Unk8049E830(int value);
+    void ShowNextButton(const unsigned short* text);
+    void ShowForChoice();
+    void Unk8049F2E4();
+    void ShowForNewSeason();
+    void ShowForMonth();
+    void ShowForNewJob();
+    void Unk8049FC58(int value);
+    int FindTeamAtLevel(int level, int organization);
+    void StartChoice(int unused1, int unused2);
+    static void OnRefuseAnswer(int choice, cFEMenuScreen* owner);
+    static void OnWaitOver(int unused1, int unused2);
 
 private:
-    char mPad134[0x8]; // Not read yet.
+    int mUnk134;
+    int mUnk138;
     int mUnk13C;
-    char mPad140[0x8]; // Not read yet.
+    int mUnk140;
+    int mUnk144;
     int mUnk148;
     bool mCanChangeTeam;
-    char mPad150[0x1c]; // Not read yet.
+    int mUnk150;
+    int mUnk154;
+    int mUnk158;
+    int mUnk15C;
+    int mUnk160;
+    int mUnk164;
+    char mPad168[0x4]; // Not read yet.
     int mUnk16C;
-    char mPad170[0x8]; // Not read yet.
+    int mUnk170;
+    int mUnk174;
     int mTeam;
     int mUnk17C;
     cFEGroup* mLeftBarMlb;

@@ -6,7 +6,10 @@
 #include "common/database/picklist.h"
 #include "common/frontend/fescreen.h"
 
+class cFEFTopBar;
 class cFEGridGroup;
+class cFENavBar;
+class cFEPopup;
 class cFEShapeList;
 class cFEText;
 class cFETextList;
@@ -47,7 +50,6 @@ public:
 
     // Lists the people without a job for the chosen position.
     void UpdateUnsigned();
-    // Shows who has the chosen job on the team.
     void UpdateTeamStaff();
     // Fills the card with the selected person.
     void ShowSelectedPerson();
@@ -61,10 +63,21 @@ public:
     void AskToSign();
     // Asks whether to release the person who has the job.
     void AskToRelease();
-    // Asks whether to let the game fill the jobs.
     void AskToFinish();
     // Shows the ratings that go with the given position.
     void ShowRatings(int position);
+    static void OnHireAnswer(int choice, cFEMenuScreen* owner);
+    static void OnAutoFinishAnswer(int choice, cFEMenuScreen* owner);
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
+    int Unk804C60A4();
+    void Unk804C60F4(int value);
+    void ShowOrganization(int organization);
+    void ShowTeam(int team);
+    void FillPositions();
+    void Unk804C6D00(cFEGridGroup* grid, int row, int staff, int role);
+    void Unk804C6F08();
+    // The questions of the screen have to be answered.
+    static bool MayNotLeave() { return false; }
 
 private:
     int mUnk134;
@@ -78,7 +91,9 @@ private:
     cFEGridGroup* mActiveGrid;
     cFESpinGroup* mPositionSpin;
     cFETextList* mPositionList;
-    char mPad160[0xc]; // Not read yet.
+    cFEPopup* mPopup;
+    cFENavBar* mNavBar;
+    cFEFTopBar* mTopBar;
     cFEText* mStaffCount;
     cFEText* mBank;
     cFEGroup* mPitchingInfo;

@@ -4,6 +4,8 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
+#include <string.h>
+
 // Has no state of its own.
 cFERmStatsMenu::cFERmStatsMenu(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
@@ -49,6 +51,13 @@ bool cFERmStatsMenu::OnAccept(int pad) {
     return true;
 }
 
+// Leaves the screen the way it was entered.
+bool cFERmStatsMenu::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
+
 // Moves up in the menu.
 bool cFERmStatsMenu::OnUp(int pad) {
     mCell->OnUp();
@@ -77,4 +86,9 @@ bool cFERmStatsMenu::OnDownReleased(int pad) {
 bool cFERmStatsMenu::OnPointer(cFEElement* element, int row, int column, int value) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// Every row's button is named after the screen it opens.
+void cFERmStatsMenu::GetNextScreen(char* name) {
+    strcpy(name, mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName);
 }

@@ -27,10 +27,16 @@ public:
 
     // Loads, saves, deletes or resets the rosters, as the selected entry says.
     bool RunSelected();
+    static void OnResetAnswer(int choice, cFEMenuScreen* owner);
+    static void OnAutoRosterAnswer(int choice, cFEMenuScreen* owner);
+    // Nothing has to be done once the message is closed.
+    static void OnResetClosed(int choice, cFEMenuScreen* owner) {}
+    // The message about the rosters has to be answered.
+    static bool MayNotLeave() { return false; }
 
 private:
     cFEGridGroup* mCell;
-    char mPad138[0x64]; // Not read yet.
+    char mUnk138[100];
     int mUnk19C;
 };
 

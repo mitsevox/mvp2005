@@ -1,6 +1,10 @@
 #include "common/frontend/screens/feuserprofselect.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fesettings.h"
+
+// Fills the panel with the details of a profile.
+extern "C" void fn_800E26B4(int profile, cFEGroup* panel);
 
 // Starts with nothing looked up or chosen.
 cFEUserProfSelect::cFEUserProfSelect(const char* name, bool visible, bool enabled, int x, int y,
@@ -9,6 +13,33 @@ cFEUserProfSelect::cFEUserProfSelect(const char* name, bool visible, bool enable
     mProfiles = 0;
     mInfo = 0;
     mUnk13C = 0;
+}
+
+// Finds the lists. What the screen is for depends on where it was opened from.
+void cFEUserProfSelect::Init() {
+    cFEMenuScreen::Init();
+    mProfiles = Get("PROFILES", true)->AsGridGroup();
+    mProfiles->SetHighlightsRow(true);
+    mInfo = Get("INFO", true)->AsGroup();
+    if (cFESettings::Get()->mStamp == 77) {
+        mUnk13C = 1;
+    } else if (cFESettings::Get()->mStampFlags & 0x200) {
+        mUnk13C = 2;
+    }
+}
+
+// The profile in the selected row, or -1 for a new one: where a profile can be made, that is the
+// first row.
+int cFEUserProfSelect::GetSelectedProfile() {
+    if (!mUnk13C)
+        return mProfiles->GetRow() - 1;
+    return mProfiles->GetRow();
+}
+
+// Shows the profile that is now selected.
+void cFEUserProfSelect::OnGridMove(cFEGridGroup* grid) {
+    if (grid == mProfiles)
+        fn_800E26B4(GetSelectedProfile(), mInfo);
 }
 
 // Moves up in the list of profiles.

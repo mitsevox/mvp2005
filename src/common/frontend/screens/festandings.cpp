@@ -1,5 +1,7 @@
 #include "common/frontend/screens/festandings.h"
 
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 
 // Starts with nothing looked up or chosen.
@@ -25,6 +27,69 @@ void cFEStandings::OnSpin(cFESpinGroup* spin, bool next) {
 
 // Nothing to do.
 void cFEStandings::OnGridMove(cFEGridGroup* grid) {}
+
+// Another league was chosen: shows its table from the first column on.
+void cFEStandings::Unk230(int value, int value2) {
+    mCell->SetColumn(mCell->GetFirstColumn());
+    Unk8051095C();
+    UpdateStandings();
+}
+
+// Moves left in the table; the screen's version 23 has nothing to select.
+bool cFEStandings::OnLeft(int pad) {
+    if (cFESettings::Get()->mStamp != 23)
+        mCell->OnLeft();
+    return true;
+}
+
+// Left was let go: the table stops turning.
+bool cFEStandings::OnLeftReleased(int pad) {
+    if (cFESettings::Get()->mStamp != 23)
+        mCell->OnLeftReleased();
+    return true;
+}
+
+// Moves right in the table.
+bool cFEStandings::OnRight(int pad) {
+    if (cFESettings::Get()->mStamp != 23)
+        mCell->OnRight();
+    return true;
+}
+
+// Right was let go: the table stops turning.
+bool cFEStandings::OnRightReleased(int pad) {
+    if (cFESettings::Get()->mStamp != 23)
+        mCell->OnRightReleased();
+    return true;
+}
+
+// Moves up in the table.
+bool cFEStandings::OnUp(int pad) {
+    if (cFESettings::Get()->mStamp != 23)
+        mCell->OnUp();
+    return true;
+}
+
+// Up was let go: the table stops scrolling.
+bool cFEStandings::OnUpReleased(int pad) {
+    if (cFESettings::Get()->mStamp != 23)
+        mCell->OnUpReleased();
+    return true;
+}
+
+// Moves down in the table.
+bool cFEStandings::OnDown(int pad) {
+    if (cFESettings::Get()->mStamp != 23)
+        mCell->OnDown();
+    return true;
+}
+
+// Down was let go: the table stops scrolling.
+bool cFEStandings::OnDownReleased(int pad) {
+    if (cFESettings::Get()->mStamp != 23)
+        mCell->OnDownReleased();
+    return true;
+}
 
 // Turns the group of teams back.
 bool cFEStandings::OnPrevious(int pad) {

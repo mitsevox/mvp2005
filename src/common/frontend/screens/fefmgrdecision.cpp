@@ -1,11 +1,24 @@
 #include "common/frontend/screens/fefmgrdecision.h"
 
+#include "common/database/gamesettings.h"
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fepopup.h"
+#include "common/frontend/fesettings.h"
 #include "common/frontend/screens/fenotifiedsimprog.h"
 
 #include <string.h>
+
+// Whether the season has come to its end.
+extern "C" int fn_800A1A6C(cSeason* season);
+
+// Settles whose turn it is when nobody has been chosen yet.
+void cFEFMgrDecision::Init() {
+    cFEMenuScreen::Init();
+    if (!cFESettings::Get()->mData.GetUnk644())
+        cFESettings::Get()->mData.SetUnk644ToCurrent();
+}
 
 // Opens the screen that plays the days, for the day that is on.
 void cFEFMgrDecision::Unk8046D9E8() {
@@ -52,6 +65,79 @@ bool cFEFMgrDecision::OnBack(int pad) {
     return true;
 }
 
+// Asks one more question before the day begins; the first choice goes on with it.
+void cFEFMgrDecision::AskBeforeDay() {
+    mPopup->Unk2A0(0);
+    mPopup->Set(this, Unk8046E354, 0, 19790, 2, -1, 1, 1000, 1001, 0, 0, 0, 0);
+    mPopup->Open();
+}
+
+// Asks what to do about the rosters before the day begins: leave them to the user, or have the
+// computer set them.
+void cFEFMgrDecision::AskRosters() {
+    mPopup->Unk2A0(0);
+    mPopup->Set(this, Unk8046E39C, 0, 23752, 3, -1, 1, 1000, 1001, 19878, 0, 0, 0);
+    mPopup->Open();
+}
+
+// Remembers who pressed the button, and runs the selected command.
+bool cFEFMgrDecision::OnAccept(int pad) {
+    cFESettings::Get()->mData.mController = pad;
+    Unk8046DC84();
+    return true;
+}
+
+// The pointer runs the command it is on, if that is on offer.
+bool cFEFMgrDecision::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element != mFranchiseGrid)
+        return false;
+    if (mFranchiseGrid->GetCell(column, value)->mEnabled) {
+        Unk8046DC84();
+        return true;
+    }
+    return false;
+}
+
+// Asks whether to leave the season, in the words of the mode that is played.
+void cFEFMgrDecision::AskToQuit() {
+    int textId = 8;
+    if (cFESettings::Get()->IsDynasty()) {
+        textId = 20410;
+    } else if (cFESettings::Get()->IsOwner()) {
+        textId = 22336;
+    }
+    mPopup->Unk2A0(1);
+    mPopup->Set(this, Unk8046EC60, MayNotLeave, textId, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    mPopup->Open();
+}
+
+// Asks whether to simulate the playoffs.
+void cFEFMgrDecision::AskSimulatePlayoffs() {
+    mPopup->Unk2A0(1);
+    mPopup->Set(this, Unk8046EFB8, 0, 14610, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    mPopup->Open();
+}
+
+// Asks whether to go on once the regular season is over.
+void cFEFMgrDecision::AskEndSeason() {
+    mPopup->Unk2A0(1);
+    mPopup->Set(this, Unk8046ED34, 0, 14802, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    mPopup->Open();
+}
+
+// The same once the playoffs are over.
+void cFEFMgrDecision::AskEndPlayoffs() {
+    mPopup->Unk2A0(1);
+    mPopup->Set(this, Unk8046ED34, 0, 14791, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+    mPopup->Open();
+}
+
+// Simulates the playoffs and shows how they ended.
+void cFEFMgrDecision::SimulatePlayoffs() {
+    SetNextScreen("PLAYOFFEND");
+    mSimulation->Unk804705F0(0, 1, -1);
+}
+
 // Has the days up to the next game of the user simulated.
 void cFEFMgrDecision::Unk8046F048() {
     mSimulation->Unk804704EC(0, 1, 2, -1);
@@ -60,6 +146,45 @@ void cFEFMgrDecision::Unk8046F048() {
 // Has one day simulated.
 void cFEFMgrDecision::Unk8046F07C() {
     mSimulation->Unk80470558(0, 1, 1, -1);
+}
+
+// Goes on to the off-season of the mode that is played.
+void cFEFMgrDecision::StartOffseason() {
+    if (cFESettings::Get()->IsDynasty())
+        SetNextScreen("OFFSEASON");
+    else
+        SetNextScreen("OM_OFFSEASON");
+    SetUnk130(1);
+    mSimulation->Unk8049A6C4();
+}
+
+// Goes on to the playoffs.
+void cFEFMgrDecision::StartPlayoffs() {
+    SetNextScreen("BEGINPLAYOFFS");
+    SetUnk130(1);
+    mSimulation->Unk8049A760();
+}
+
+// Simulates what is left and shows how the players have come on.
+void cFEFMgrDecision::ShowPlayerProgress() {
+    SetNextScreen("PLAYERPROGRESS");
+    SetUnk130(1);
+    mSimulation->Unk8049A7E4();
+}
+
+// The simulation is over: goes on, to the end of the season when that was the last day of a
+// dynasty.
+void cFEFMgrDecision::OnSimulationDone(int unused, int finished) {
+    cFEFMgrDecision* screen = (cFEFMgrDecision*)cFEManager::Get()->GetScreen("FMGRDECISION");
+    if (finished) {
+        if (cFESettings::Get()->IsDynasty()) {
+            cFEScreenName name;
+            screen->GetNextScreen(name.mText);
+            if (!strcmp(name.mText, "ENDDAY") && fn_800A1A6C(cSeason::Get()))
+                screen->SetNextScreen("SEASONEND");
+        }
+        cFEManager::Get()->GoToNextScreen(screen);
+    }
 }
 
 // Picks the screen to go on to; 0 keeps the one picked before.
@@ -72,6 +197,15 @@ void cFEFMgrDecision::SetNextScreen(const char* name) {
 void cFEFMgrDecision::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
     mFranchiseGrid->SetHighlighted(enabled);
+}
+
+// The first command opens the profiles.
+void cFEFMgrDecision::OnNavBar(int command, int pad) {
+    if (!command) {
+        cFEScreenName name;
+        name = "PROFILES";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    }
 }
 
 // Offers the user profile on the navigation bar.

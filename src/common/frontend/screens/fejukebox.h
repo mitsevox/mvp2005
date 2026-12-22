@@ -38,11 +38,14 @@ public:
     bool IsSongOn(int songs, int song);
     // Shows on or off in a song's row.
     void ShowSong(int row);
+    void RestoreSongs();
+    static void OnDiscardAnswer(int choice, cFEMenuScreen* owner);
 
 private:
     bool mChanged;
     cFEGridGroup* mCell;
     unsigned short mSongsOn; // one bit for each song that is played
+    unsigned short mSongsBefore;
 };
 
 #endif

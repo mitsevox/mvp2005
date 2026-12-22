@@ -3,6 +3,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
 
 // Starts with nothing looked up or chosen.
 cFEOptions::cFEOptions(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -27,6 +28,20 @@ void cFEOptions::OnEnter() {
 // Has nothing of its own to do each frame.
 void cFEOptions::Update() {
     cFEMenuScreen::Update();
+}
+
+// Remembers who pressed the button, and opens the selected menu.
+bool cFEOptions::OnAccept(int pad) {
+    cFESettings::Get()->mData.mController = pad;
+    cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Leaves the screen the way it was entered.
+bool cFEOptions::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
 }
 
 // Moves up in the menu.

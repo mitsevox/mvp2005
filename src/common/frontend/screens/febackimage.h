@@ -5,6 +5,7 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEScreenAnim;
 class cFEShape;
 class cFEShapeList;
 
@@ -30,8 +31,8 @@ private:
     int mUnk150;
     int mUnk154;
     int mUnk158;
-    int mUnk15C;
-    int mUnk160;
+    cFEScreenAnim* mUnk15C;
+    cFEScreenAnim* mUnk160;
     cFEShapeList* mMultiFade;
     int mUnk168;
 };

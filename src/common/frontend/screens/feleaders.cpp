@@ -1,6 +1,7 @@
 #include "common/frontend/screens/feleaders.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
 
 // Starts with nothing looked up or chosen.
@@ -19,7 +20,7 @@ cFELeaders::cFELeaders(const char* name, bool visible, bool enabled, int x, int 
     mStatList = 0;
     mLeagueList = 0;
     mFranchiseGrid = 0;
-    mUnk164 = 0;
+    mNavBar = 0;
     mUnk168 = 0;
     mUnk16C = 0;
     mUnk170 = 0;
@@ -138,4 +139,13 @@ bool cFELeaders::OnNext2Released(int pad) {
     if (!mPlayerInfoBar->mVisible)
         mCategorySpin->OnNextReleased();
     return true;
+}
+
+// The pointer picks a player and opens the player's card.
+bool cFELeaders::Unk258(cFEElement* element, int row, int column, int value) {
+    if (element == mFranchiseGrid) {
+        mFranchiseGrid->SetRow(column);
+        OnNavBar(2, GetId());
+    }
+    return false;
 }

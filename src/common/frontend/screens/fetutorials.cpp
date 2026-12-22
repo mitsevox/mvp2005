@@ -4,6 +4,8 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
+#include <string.h>
+
 extern "C" void fn_800E2BAC();
 
 // Has no state of its own.
@@ -51,8 +53,26 @@ bool cFETutorials::OnAccept(int pad) {
     return true;
 }
 
+// Leaves the screen the way it was entered.
+bool cFETutorials::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
+
 // The pointer picks what is lit: goes on to the next screen.
 bool cFETutorials::OnPointer(cFEElement* element, int row, int column, int value) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// Every row's button is named after the screen it opens.
+void cFETutorials::GetNextScreen(char* name) {
+    strncpy(name,
+            Get("CELL", true)
+                ->AsGridGroup()
+                ->GetSelectedCell()
+                ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                ->mName,
+            16);
 }

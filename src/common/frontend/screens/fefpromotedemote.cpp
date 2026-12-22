@@ -1,7 +1,11 @@
 #include "common/frontend/screens/fefpromotedemote.h"
 
+#include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
 #include "common/frontend/fepictureloader.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "unk/audio.h"
 
@@ -9,8 +13,8 @@
 cFEFPromoteDemote::cFEFPromoteDemote(const char* name, bool visible, bool enabled, int x, int y,
                                      int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mUnk134 = 0;
-    mUnk138 = 0;
+    mNavBar = 0;
+    mPlayerInfoBar = 0;
     mLeftGrid = 0;
     mRightGrid = 0;
     mLeftInfo = 0;
@@ -37,6 +41,38 @@ void cFEFPromoteDemote::Init() {
 void cFEFPromoteDemote::OnExit() {
     cFEMenuScreen::OnExit();
     cFEPictureLoader::Get()->CancelLoads();
+}
+
+// Goes back to the depth chart when that opened the screen.
+bool cFEFPromoteDemote::OnBack(int pad) {
+    cFEScreenName name;
+    if (cFESettings::Get()->mData.mUnk590)
+        name = "DEPTHCHART";
+    else
+        name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
+}
+
+// Another pair of levels or another organization was chosen: shows its two rosters.
+void cFEFPromoteDemote::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mPromotionSpin) {
+        if (!next) {
+            if (mUnk250 - 1 >= 0)
+                mUnk250--;
+            else
+                mUnk250 = 5;
+        } else if (mUnk250 + 1 <= 5) {
+            mUnk250++;
+        } else {
+            mUnk250 = 0;
+        }
+    } else if (spin == mOrganizationSpin) {
+        mUnk254 = fn_80075948(lbl_8061930C, cFESettings::GetTeamKey(mTeamLogos->GetIndex()));
+    }
+    Unk80486800();
+    Unk80486D7C();
+    ShowSelectedPlayer();
 }
 
 // Moves up in the list that is in use and shows the player there.
@@ -127,6 +163,77 @@ bool cFEFPromoteDemote::OnNext2(int pad) {
 bool cFEFPromoteDemote::OnNext2Released(int pad) {
     mOrganizationSpin->OnNextReleased();
     return false;
+}
+
+// Picks a player from the left roster or puts the player back. With a player picked on both sides
+// the two change places. While the other roster has room the player can also be moved there alone.
+void cFEFPromoteDemote::PickFromLeft(int row) {
+    if (mUnk164[0] && mUnk164[row]) {
+        FrontendAudio::Get()->Play(163);
+        if (mUnk154 == -1) {
+            if (mUnk158 == -1) {
+                mUnk154 = row;
+                mLeftGrid->SetCellSelected(row, 1, true);
+                if (lbl_8061930C->GetIndexedRowWordCount(mUnk25C) <= 24)
+                    Unk8048856C();
+                else
+                    Unk80488A14();
+            } else {
+                mUnk154 = row;
+                Unk804881F4();
+            }
+        } else if (row == mUnk154) {
+            mLeftGrid->SetCellSelected(row, 1, false);
+            mUnk154 = -1;
+        } else {
+            mLeftGrid->SetCellSelected(mUnk154, 1, false);
+            mUnk154 = row;
+            mLeftGrid->SetCellSelected(row, 1, true);
+            Unk80488A14();
+        }
+    }
+}
+
+// The same for the right roster.
+void cFEFPromoteDemote::PickFromRight(int row) {
+    if (mUnk1C8[0] && mUnk1C8[row]) {
+        FrontendAudio::Get()->Play(163);
+        if (mUnk158 == -1) {
+            if (mUnk154 == -1) {
+                mUnk158 = row;
+                mRightGrid->SetCellSelected(row, 1, true);
+                if (lbl_8061930C->GetIndexedRowWordCount(mUnk258) <= 24)
+                    Unk804886DC();
+                else
+                    Unk80488B74();
+            } else {
+                mUnk158 = row;
+                Unk804881F4();
+            }
+        } else if (row == mUnk158) {
+            mRightGrid->SetCellSelected(row, 1, false);
+            mUnk158 = -1;
+        } else {
+            mRightGrid->SetCellSelected(mUnk158, 1, false);
+            mUnk158 = row;
+            mRightGrid->SetCellSelected(row, 1, true);
+            Unk80488B74();
+        }
+    }
+}
+
+// The answer to the question whether to move the players: with no the last pick is taken back.
+void cFEFPromoteDemote::OnMoveAnswer(int choice, cFEMenuScreen* owner) {
+    cFEFPromoteDemote* screen = (cFEFPromoteDemote*)owner;
+    screen->mLeftGrid->SetEnabled(true);
+    screen->mRightGrid->SetEnabled(true);
+    if (!choice) {
+        screen->Unk80487D44(screen->mUnk154, screen->mUnk158);
+    } else if (screen->mActiveGrid == screen->mLeftGrid) {
+        screen->mUnk154 = -1;
+    } else {
+        screen->mUnk158 = -1;
+    }
 }
 
 // Does nothing: there is nothing to do after the popup.

@@ -30,6 +30,7 @@ public:
 
     // Fills the list with how often each kind of message is sent.
     void UpdateList();
+    static void Unk804B0504(int choice, cFEMenuScreen* owner);
 
 private:
     cFEGridGroup* mCell;

@@ -2,6 +2,7 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fesettings.h"
 #include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
@@ -124,6 +125,12 @@ bool cFEFFarmTeam::OnNextReleased(int pad) {
 // Always 0.
 int cFEFFarmTeam::Unk804637F4() {
     return 0;
+}
+
+// The message was closed: the selection is lit again.
+void cFEFFarmTeam::OnMessageClosed(int choice, cFEMenuScreen* owner) {
+    cFEFFarmTeam* screen = (cFEFFarmTeam*)owner;
+    screen->mSelectedGrid->SetHighlighted(true);
 }
 
 // The selection in the list that is in use is lit only while the screen has the controller.

@@ -1,6 +1,8 @@
 #include "common/frontend/screens/felineupbatting.h"
 
+#include "common/database/databasetablemanager.h"
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/feshape.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
 #include "unk/audio.h"
@@ -17,9 +19,9 @@ cFELineupBatting::cFELineupBatting(const char* name, bool visible, bool enabled,
     mLeagueSpin = 0;
     mLineupList = 0;
     mLeagueList = 0;
-    mUnk15C = 0;
-    mUnk160 = 0;
-    mUnk164 = 0;
+    mNavBar = 0;
+    mPlayerInfoBar = 0;
+    mBatPitchInfo = 0;
     mActiveGrid = 0;
     mPick1 = -1;
     mPick2 = -1;
@@ -39,6 +41,17 @@ bool cFELineupBatting::OnAccept(int pad) {
     } else if (mActiveGrid == mCell2 && mActiveGrid->GetRowCount() > 0) {
         PickFromList2(row);
     }
+    return true;
+}
+
+// Goes on to the next of the team's batting orders.
+bool cFELineupBatting::OnButton2(int pad) {
+    if (!mUnk240 || Unk8044C48C() == 1)
+        return false;
+    FrontendAudio::Get()->Play(163);
+    mLineupList->Next();
+    SetLineup(mLineupList->GetIndex());
+    ShowSelectedPlayer();
     return true;
 }
 
@@ -142,6 +155,33 @@ bool cFELineupBatting::OnNext2Released(int pad) {
     return true;
 }
 
+// Gives the team logo and name the chosen league, and shows the team that is then selected.
+void cFELineupBatting::OnLeagueChanged() {
+    int league = mLeagueList->GetIndex();
+    mTeamLogo->SetLeague(league, true);
+    mTeamName->SetLeague(league, true);
+    Unk8044B454(mTeamLogo->GetTeam());
+}
+
+// Another team or league was chosen: shows that team and its selected player.
+void cFELineupBatting::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mTeamSpin) {
+        Unk8044B454(mTeamName->GetTeam());
+    } else if (spin == mLeagueSpin) {
+        int league = mLeagueList->GetIndex();
+        mTeamLogo->SetLeague(league, true);
+        mTeamName->SetLeague(league, true);
+        Unk8044B454(mTeamLogo->GetTeam());
+    }
+    ShowSelectedPlayer();
+}
+
+// Shows the given team and its selected player.
+void cFELineupBatting::Unk230(int value, int team) {
+    Unk8044B454(team);
+    ShowSelectedPlayer();
+}
+
 // A pick with the pointer: goes over to the list it is in, and picks the player there when that
 // does not clash with the player who is picked already.
 bool cFELineupBatting::OnPointer(cFEElement* element, int row, int column, int value) {
@@ -166,4 +206,37 @@ void cFELineupBatting::SetLineup(int lineup) {
     mActiveGrid->SetRow(0);
     mCell1->SetHighlighted(false);
     mCell2->SetHighlighted(false);
+}
+
+// Picks a player from the bench, puts the player back when it is the same one again, or swaps with
+// the player who is already picked in the batting order. The first empty place of the order cannot
+// be selected meanwhile.
+void cFELineupBatting::PickFromList2(int row) {
+    FrontendAudio::Get()->Play(163);
+    if (mPick2 == -1) {
+        if (mPick1 == -1) {
+            mPick2 = row;
+            mCell2->SetCellSelected(row, 1, true);
+            int count = lbl_8061930C->GetIndexedRowSectionMappingCapacity(mUnk134, mLineup);
+            for (int i = 0; i < count; i++) {
+                if (!lbl_8061930C->GetIndexedRowSectionMapping(mUnk134, mLineup, i)) {
+                    mCell1->SetRowEnabled(i, false);
+                    SetActiveGrid(mCell2);
+                    mUnk174 = i;
+                }
+            }
+        } else {
+            Unk8044C314(mPick1, row);
+        }
+    } else if (row == mPick2) {
+        mCell2->SetCellSelected(row, 1, false);
+        mPick2 = -1;
+        mCell1->SetRowEnabled(mUnk174, true);
+        mCell1->SetRow(mUnk174);
+        SetActiveGrid(mCell2);
+    } else {
+        mCell2->SetCellSelected(mPick2, 1, false);
+        mPick2 = row;
+        mCell2->SetCellSelected(row, 1, true);
+    }
 }

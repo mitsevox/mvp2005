@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEText;
 class cFETextList;
 
@@ -37,16 +38,22 @@ public:
     virtual void OnGridMove(cFEGridGroup* grid);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    void UpdateNavBar();
+    void ClearPlayers();
+
 private:
     char mPad134[0x4]; // Not read yet.
     cFEGridGroup* mCell;
     cFEText* mBudget;
     cFEText* mPayroll;
     cFEText* mBank;
-    char mPad148[0xc]; // Not read yet.
+    char mPad148[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
+    char mPad150[0x4]; // Not read yet.
     cFESpinGroup* mLeagueSpin;
     cFETextList* mLeagueList;
-    char mPad15C[0x1e0]; // Not read yet.
+    char mPad15C[0x8]; // Not read yet.
+    int mUnk164[118];
 };
 
 #endif

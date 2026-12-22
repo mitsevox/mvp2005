@@ -5,6 +5,9 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
+// -1 once the games have been shown again; 0 asks for it.
+extern int lbl_8062164C;
+
 // Starts with nothing looked up or chosen.
 cFEDaysGames::cFEDaysGames(const char* name, bool visible, bool enabled, int x, int y, int width,
                            int height, int layer)
@@ -13,8 +16,8 @@ cFEDaysGames::cFEDaysGames(const char* name, bool visible, bool enabled, int x, 
     mUnk180 = 0;
     mUnk184 = 0;
     mGameGrid = 0;
-    mUnk18C = 0;
-    mUnk190 = 0;
+    mSimProg = 0;
+    mPopup = 0;
     mSchedule = 4;
 }
 
@@ -22,6 +25,13 @@ cFEDaysGames::cFEDaysGames(const char* name, bool visible, bool enabled, int x, 
 void cFEDaysGames::Init() {
     mGameGrid = Get("GAMEGRID", true)->AsGridGroup();
     cFEMenuScreen::Init();
+}
+
+// Forgets the games of the day.
+void cFEDaysGames::ClearGames() {
+    for (int i = 0; i < 18; i++)
+        mGames[i] = -1;
+    mGameCount = 0;
 }
 
 // Shows the games of another schedule.
@@ -99,4 +109,22 @@ bool cFEDaysGames::OnDown(int pad) {
 bool cFEDaysGames::OnDownReleased(int pad) {
     mGameGrid->OnDownReleased();
     return true;
+}
+// Shows the games again when that was asked for, and goes to the game once one is to be played.
+void cFEDaysGames::Unk240() {
+    if (!lbl_8062164C) {
+        lbl_8062164C = -1;
+        ShowGames(mGameGrid->GetRow(), mSchedule);
+        if (mUnk180) {
+            cFEScreenName name;
+            name = "PLAY";
+            cFEManager::Get()->GoToScreen(name.mText, this);
+        }
+    }
+}
+
+// Another game was selected: the navigation bar offers what can be done with it.
+void cFEDaysGames::OnGridMove(cFEGridGroup* grid) {
+    if (grid == mGameGrid)
+        UpdateNavBar();
 }

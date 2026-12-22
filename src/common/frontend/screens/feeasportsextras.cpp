@@ -4,6 +4,14 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
+#include <string.h>
+
+// Starts the tutorial or the credits that are selected.
+extern "C" void fn_800E2BAC(void);
+
+// The page of the advertisers was visited.
+extern "C" void fn_800E2C08(void);
+
 // Starts with nothing looked up or chosen.
 cFEEaSportsExtras::cFEEaSportsExtras(const char* name, bool visible, bool enabled, int x, int y,
                                      int width, int height, int layer)
@@ -45,6 +53,27 @@ bool cFEEaSportsExtras::OnDownReleased(int pad) {
     return true;
 }
 
+// The credits and the page of the advertisers count as visited; then the selected screen opens.
+bool cFEEaSportsExtras::OnAccept(int pad) {
+    if (!strcmp(Get("CELL", true)
+                    ->AsGridGroup()
+                    ->GetSelectedCell()
+                    ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                    ->mName,
+                "CREDITS")) {
+        fn_800E2BAC();
+    } else if (!strcmp(Get("CELL", true)
+                           ->AsGridGroup()
+                           ->GetSelectedCell()
+                           ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                           ->mName,
+                       "PRESENTS")) {
+        fn_800E2C08();
+    }
+    cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
 // Goes back.
 bool cFEEaSportsExtras::OnBack(int pad) {
     mGoingBack = true;
@@ -56,4 +85,16 @@ bool cFEEaSportsExtras::OnBack(int pad) {
 bool cFEEaSportsExtras::OnPointer(cFEElement* element, int row, int column, int value) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// Every row's button is named after the screen it opens. On the way back the layout decides.
+void cFEEaSportsExtras::GetNextScreen(char* name) {
+    if (!mGoingBack)
+        strncpy(name,
+                Get("CELL", true)
+                    ->AsGridGroup()
+                    ->GetSelectedCell()
+                    ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                    ->mName,
+                16);
 }

@@ -7,7 +7,15 @@
 
 class cFEGridGroup;
 class cFENavBar;
+class cFENotifiedSimProg;
 class cFEPopup;
+
+// One game of the day.
+struct cGameChoice {
+    int mUnk0;
+    int mUnk4;
+    int mState; // 1 once it can be played, 2 when it is over, -1 when nothing is left to do
+};
 
 // The games of the day when a franchise has several users: each game gets its own choice between
 // playing and simulating. In progress.
@@ -35,22 +43,36 @@ public:
     void SetUnk1AC(int value);
 
     void Unk8047B15C();
+    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
+    static void OnPopupClosed(cFEFPlayOrSimMulti* screen, int unused);
+    void UpdateNavBar();
+    bool AreAllGamesDone();
+    int FindGameToPlay();
+    static void OnSimulationDone(int finished, int unused);
+    void Unk8047A46C();
+    void ClearGames();
+    void ShowGames();
+    void Unk8047ABBC(cFEGroup* cell, int value, int value2);
+    void ShowTeam(cFEGroup* group, int team, int game, int side);
 
 private:
     int mGameCount;
     int mUnk138;
     int mUnk13C;
-    char mPad140[0x6c]; // Not read yet.
+    char mPad140[0x4]; // Not read yet.
+    int mUnk144;
+    int mUnk148;
+    cGameChoice mGames[8];
     int mUnk1AC;
     int mUnk1B0;
     int mUnk1B4;
     int mUnk1B8;
     int mUnk1BC;
     cFEGridGroup* mGameGrid;
-    int mUnk1C4;
+    cFENotifiedSimProg* mSimProg;
     cFENavBar* mNavBar;
     cFEPopup* mPopup;
-    char mPad1D0[0x4]; // Not read yet.
+    int mUnk1D0;
 };
 
 #endif
