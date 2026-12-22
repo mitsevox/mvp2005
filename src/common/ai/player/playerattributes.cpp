@@ -81,7 +81,7 @@ bool cPlayer::RollCatchTip(int catchKind)
 // never beat them.
 bool cPlayer::RollCleanCatch(int catchKind)
 {
-    if (!mScene || (mScene->mUnk6F8->mSettings && !mScene->mUnk6F8->mSettings->mFieldingErrors))
+    if (!mScene || (mScene->mBackend->mSettings && !mScene->mBackend->mSettings->mFieldingErrors))
         return true;
     float speed = Length(mScene->mBall->Unk80189618(0.0f));
     const float slowest = 352.0f;
@@ -90,7 +90,7 @@ bool cPlayer::RollCleanCatch(int catchKind)
 
     float fielding = mFielding;
     int band = GetFieldingBand(fielding);
-    bool easy = mFlag71C_4000 && !mScene->mUnk6F8->mSettings->IsMode2();
+    bool easy = mFlag71C_4000 && !mScene->mBackend->mSettings->IsMode2();
     float chance = 0.0f;
     if (easy)
         chance = GetAttributeBlendTuning()->GetEasyTipChance(band, catchKind);
@@ -131,7 +131,7 @@ bool cPlayer::Unk8024E468()
 // Rolls whether the fielder bobbles a ball hit to them.
 bool cPlayer::RollBobble()
 {
-    if (!mScene || (mScene->mUnk6F8->mSettings && !mScene->mUnk6F8->mSettings->mFieldingErrors))
+    if (!mScene || (mScene->mBackend->mSettings && !mScene->mBackend->mSettings->mFieldingErrors))
         return false;
     float fielding = mFielding;
     int band = GetFieldingBand(fielding);
@@ -147,7 +147,7 @@ bool cPlayer::RollBobble()
 // Rolls whether the fielder drops a ball hit to them.
 bool cPlayer::RollDrop()
 {
-    if (!mScene || (mScene->mUnk6F8->mSettings && !mScene->mUnk6F8->mSettings->mFieldingErrors))
+    if (!mScene || (mScene->mBackend->mSettings && !mScene->mBackend->mSettings->mFieldingErrors))
         return false;
     float fielding = mFielding;
     int band = GetFieldingBand(fielding);
@@ -429,7 +429,7 @@ void cWatchedRunner::ChargeMisplay(int misplay)
     cPlayer* player = mWatch->mPlayer;
     cScene* scene = player->mScene;
     int errors = 1;
-    if (scene && scene->mUnk6F8->mSettings && !scene->mUnk6F8->mSettings->mFieldingErrors)
+    if (scene && scene->mBackend->mSettings && !scene->mBackend->mSettings->mFieldingErrors)
         errors = 0;
     if (errors == 1) {
         scene->mUnk700->mUnk3A4->mUnkE0.RecordRunnerDestination(mRunner, mBaseReached);

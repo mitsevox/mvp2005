@@ -21,6 +21,13 @@ struct DatabaseCompactRows;
 struct DatabasePayloadStore;
 struct DatabaseIndexedRowStore;
 struct DatabaseScalarStore;
+class DatabaseWeightSet;
+
+// In progress: only the second word is known.
+struct DatabaseParkItems {
+    int mUnk0;
+    DatabaseWeightSet* mUnk4; // 0x4 nine rows of thirteen items
+};
 
 // Common descriptor owner for the lookup table. Derived descriptors own their row indexes.
 class DatabaseTableDescriptor {
@@ -656,6 +663,7 @@ public:
         cDatabaseIndex* mTailIndex;
     };
 
+    DatabaseParkItems* GetParkItems() { return mParkItems; }
     DatabaseWeightCollection* GetWeightCollection() { return mWeightCollection; }
 
 private:
@@ -680,7 +688,8 @@ private:
     DatabaseCompactRows* mCompactRows; // 0x20
     char mUnknown024[4]; // Unresolved word before the scalar store.
     DatabaseScalarStore* mScalarStore; // 0x28
-    char mUnknown02C[8]; // Unresolved fields before the weight collection.
+    char mUnknown02C[4]; // Unresolved word before the park items.
+    DatabaseParkItems* mParkItems; // 0x30
     DatabaseWeightCollection* mWeightCollection; // 0x34
     DatabaseIndexedDescriptorView mPayloadTable; // 0x38
     cDatabaseIndex* mSecondaryPayloadIndex; // 0x44

@@ -242,7 +242,7 @@ void FrontendAudio::SetGroupVolume(int group, float volume, bool save)
         gFrontendAudio->mpMixer->SetGroupVolume(group, volume);
         if (save) {
             if (cFEManager::Get()->GetInGame()) {
-                GetSceneAt(0)->mUnk6F8->mSettings->SetVolume(group, volume);
+                GetSceneAt(0)->mBackend->mSettings->SetVolume(group, volume);
             } else {
                 lbl_8061930C->GetSavedGameOptions()->SetVolume(group, volume);
             }

@@ -65,7 +65,7 @@ enum RosterStatus {
     ROSTER_AVAILABLE,
     ROSTER_INJURED,
     ROSTER_USED,
-    ROSTER_UNK3
+    ROSTER_EJECTED
 };
 
 // What GetLineupProblem finds wrong.
@@ -74,8 +74,8 @@ enum LineupProblem {
     LINEUP_HITTER_PITCHING,
     LINEUP_PITCHER_INJURED,
     LINEUP_FIELDER_INJURED,
-    LINEUP_PITCHER_UNK3,
-    LINEUP_FIELDER_UNK3
+    LINEUP_PITCHER_EJECTED,
+    LINEUP_FIELDER_EJECTED
 };
 
 // How the club rests its players before a game.
@@ -89,12 +89,34 @@ enum RestMode {
 enum PlayerRating {
     PLAYER_POSITION = 5,
     PLAYER_SECOND_POSITION = 6,
+    PLAYER_BATS = 8,    // a PlayerHand
+    PLAYER_THROWS = 9,  // the same
     PLAYER_FIELDING_1 = 14,
     PLAYER_FIELDING_2 = 15,
     PLAYER_FIELDING_3 = 16,
     PLAYER_DURABILITY = 18,
+    PLAYER_FATIGUE = 28,  // in sixteenths of a point
     PLAYER_FRESHNESS = 29,
-    PLAYER_INJURY = 30
+    PLAYER_INJURY = 30,
+    PLAYER_INJURY_DAYS = 31
+};
+
+// Names among the columns of text.
+enum PlayerText {
+    PLAYER_FIRST_NAME = 0,
+    PLAYER_LAST_NAME = 1
+};
+
+// The injury code of a player who is not hurt but suspended.
+enum {
+    INJURY_SUSPENDED = 0x31
+};
+
+// The hand a player bats or throws with.
+enum PlayerHand {
+    HAND_RIGHT,
+    HAND_LEFT,
+    HAND_BOTH
 };
 
 // Columns of a pitcher's ratings that game code uses by name. Each of the five pitches has a run of
@@ -111,15 +133,28 @@ enum PitcherRating {
 
 // Batting statistics kept as one number a player.
 enum BattingStat {
-    BATTING_GAMES = 0
+    BATTING_GAMES = 0,
+    BATTING_STEALS = 1,
+    BATTING_CAUGHT_STEALING = 2,
+    BATTING_RUNS = 3,
+    NUM_BATTING_STATS
 };
 
 // Batting statistics kept apart for each pitching hand: whole numbers, then averages.
 enum BattingSplitStat {
+    BATTING_HOME_RUNS = 0,
+    BATTING_RUNS_BATTED_IN = 1,
+    BATTING_SINGLES = 2,
+    BATTING_DOUBLES = 3,
+    BATTING_TRIPLES = 4,
     BATTING_STRIKEOUTS = 5,
     BATTING_WALKS = 6,
+    BATTING_INTENTIONAL_WALKS = 7,
     BATTING_SACRIFICE_FLIES = 8,
-    BATTING_HIT_BY_PITCH = 10
+    BATTING_SACRIFICE_BUNTS = 9,
+    BATTING_HIT_BY_PITCH = 10,
+    BATTING_PLATE_APPEARANCES = 11,
+    NUM_BATTING_SPLIT_STATS
 };
 
 enum BattingSplitAverage {
@@ -132,14 +167,47 @@ enum BattingSplitAverage {
     BATTING_ON_BASE_PLUS_SLUGGING = 6
 };
 
+// Batting statistics of a career.
+enum CareerBattingStat {
+    CAREER_GAMES = 0,
+    CAREER_AT_BATS = 1,
+    CAREER_HITS = 2,
+    CAREER_HOME_RUNS = 3,
+    CAREER_RUNS_BATTED_IN = 4,
+    CAREER_RUNS = 5,
+    CAREER_STEALS = 6
+};
+
+// Pitching statistics of a career.
+enum CareerPitchingStat {
+    CAREER_PITCHER_GAMES = 0,
+    CAREER_EARNED_RUNS = 1,
+    CAREER_LOSSES = 2,
+    CAREER_WINS = 3,
+    CAREER_SAVES = 4,
+    CAREER_PITCHER_WALKS = 5,
+    CAREER_PITCHER_STRIKEOUTS = 6,
+    CAREER_INNINGS = 7,
+    CAREER_OUTS = 8
+};
+
 // Pitching statistics kept as one number a pitcher: whole numbers, then averages.
 enum PitchingStat {
     PITCHING_GAMES = 0,
     PITCHING_INNINGS = 1,
     PITCHING_OUTS = 2,  // outs past the last full inning
-    PITCHING_LOSSES = 3,
-    PITCHING_WINS = 4,
-    PITCHING_EARNED_RUNS = 6
+    PITCHING_WINS = 3,
+    PITCHING_LOSSES = 4,
+    PITCHING_RUNS = 5,
+    PITCHING_EARNED_RUNS = 6,
+    PITCHING_SAVES = 7,
+    PITCHING_BLOWN_SAVES = 8,
+    PITCHING_STARTS = 9,
+    PITCHING_COMPLETE_GAMES = 10,
+    PITCHING_SHUTOUTS = 11,
+    PITCHING_PICKOFFS = 12,
+    PITCHING_WILD_PITCHES = 13,
+    NUM_PITCHING_STATS
 };
 
 enum PitchingAverage {
@@ -153,9 +221,17 @@ enum PitchingAverage {
 // Pitching statistics kept apart for each batting hand: whole numbers, then averages.
 enum PitchingSplitStat {
     PITCHING_WALKS = 0,
+    PITCHING_INTENTIONAL_WALKS = 1,
     PITCHING_STRIKEOUTS = 2,
     PITCHING_HIT_BATTERS = 3,
-    PITCHING_SACRIFICE_FLIES = 8
+    PITCHING_SINGLES = 4,
+    PITCHING_DOUBLES = 5,
+    PITCHING_TRIPLES = 6,
+    PITCHING_HOME_RUNS = 7,
+    PITCHING_SACRIFICE_FLIES = 8,
+    PITCHING_SACRIFICE_BUNTS = 9,
+    PITCHING_BATTERS_FACED = 10,
+    NUM_PITCHING_SPLIT_STATS
 };
 
 enum PitchingSplitAverage {
@@ -166,6 +242,14 @@ enum PitchingSplitAverage {
     PITCHING_OPPONENT_ON_BASE = 4,
     PITCHING_OPPONENT_SLUGGING = 5,
     PITCHING_OPPONENT_ON_BASE_PLUS_SLUGGING = 6
+};
+
+// Fielding statistics.
+enum FieldingStat {
+    FIELDING_PUT_OUTS = 0,
+    FIELDING_ERRORS = 1,
+    FIELDING_ASSISTS = 2,
+    NUM_FIELDING_STATS
 };
 
 // The share value is of total, or 0 without a total.
@@ -233,11 +317,11 @@ struct cInGameRosterEntry {
 
     int mPlayerID;                                         // 0x00 0 for an empty place
     int mStatus;                                           // 0x04 a RosterStatus
-    unsigned char mUnk08;                                  // 0x08 unknown use: 0 for a new game
-    unsigned char mUnk09;                                  // 0x09 the same
-    unsigned char mUnk0A;                                  // 0x0A the same
-    unsigned char mUnk0B;                                  // 0x0B the same
-    unsigned char mPositionsPlayed[NUM_LINEUP_POSITIONS];  // 0x0C cleared for a new game
+    unsigned char mGrandSlams;                             // 0x08 in this game, as all to 0x0B
+    unsigned char mInsideTheParkHomeRuns;                  // 0x09
+    unsigned char mStealsOfHome;                           // 0x0A
+    unsigned char mRunnersThrownOutAtHome;                 // 0x0B outs he made or threw for
+    unsigned char mPositionsPlayed[NUM_LINEUP_POSITIONS];  // 0x0C half-innings at each position
 
     // His place among the league's top ten in each category, or -1 outside it. The season ranks are
     // filled in the dynasty and owner modes only.
@@ -276,7 +360,7 @@ struct cInGamePitcherLine {
     int mPlayerID;                 // 0x0
     unsigned char mFirstInning;    // 0x4 inning he entered in
     unsigned char mLastInning;     // 0x5 inning he left in
-    unsigned char mLead;           // 0x6 his club's lead when he left
+    signed char mLead;             // 0x6 his club's lead when he left
     unsigned char mRunnersOnBase;  // 0x7 runners on base when he entered
 };
 
@@ -462,13 +546,71 @@ public:
         return mPlayers.mPlayerRatings.ReadInt(PLAYER_SECOND_POSITION, rosterIndex);
     }
 
+    // The batter up now. The player's id comes from the roster entry the index picks.
+    int GetCurrentBatterID() { return mPlayers.mEntries[GetCurrentBatterIndex()].mPlayerID; }
+    unsigned char GetCurrentBatterIndex() { return mLineup.mOrder.GetPicked(); }
+
+    // The hands the players use, which decide the split a statistic goes to.
+    int GetBattingHand(unsigned int row)
+    {
+        return mPlayers.mPlayerRatings.ReadInt(PLAYER_BATS, row);
+    }
+    int GetThrowingHand(unsigned int row)
+    {
+        return mPlayers.mPlayerRatings.ReadInt(PLAYER_THROWS, row);
+    }
+
+    // The runs the club has scored, in one inning and over all of them. An inning is counted from 0.
+    int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
+    void SetInningRuns(unsigned char inning, int runs) { mRecord.mBytes[inning] = runs; }
+    int GetRuns() const
+    {
+        int runs = 0;
+        for (int inning = 0; inning < 128; ++inning)
+            runs += GetInningRuns(inning);
+        return runs;
+    }
+
+    void AddRun(unsigned char inning)
+    {
+        if (mRecord.mBytes[inning] < 255)
+            ++mRecord.mBytes[inning];
+    }
+
+    // Each counts one more of a statistic in this game.
+    void AddBattingStat(int field, unsigned int row)
+    {
+        mPlayers.mStats[STATS_THIS_GAME].mBatting.WriteInt(
+            field, row, mPlayers.mStats[STATS_THIS_GAME].mBatting.ReadInt(field, row) + 1);
+    }
+    void AddPitchingStat(int field, unsigned int row)
+    {
+        mPlayers.mStats[STATS_THIS_GAME].mPitching.WriteInt(
+            field, row, mPlayers.mStats[STATS_THIS_GAME].mPitching.ReadInt(field, row) + 1);
+    }
+    void AddFieldingStat(int field, unsigned int row)
+    {
+        mPlayers.mStats[STATS_THIS_GAME].mFielding.WriteInt(
+            field, row, mPlayers.mStats[STATS_THIS_GAME].mFielding.ReadInt(field, row) + 1);
+    }
+    void AddBattingSplitStat(int field, unsigned int row, int split)
+    {
+        int count = mPlayers.mStats[STATS_THIS_GAME].mBattingSplits[split]->ReadInt(field, row);
+        mPlayers.mStats[STATS_THIS_GAME].mBattingSplits[split]->WriteInt(field, row, count + 1);
+    }
+    void AddPitchingSplitStat(int field, unsigned int row, int split)
+    {
+        int count = mPlayers.mStats[STATS_THIS_GAME].mPitchingSplits[split]->ReadInt(field, row);
+        mPlayers.mStats[STATS_THIS_GAME].mPitchingSplits[split]->WriteInt(field, row, count + 1);
+    }
+
     // A number from the manager's row.
     int GetManagerInt(int field) { return mManager.DatabaseWideRowIndex::ReadInt(field, 0); }
 
     // The lineup.
     void SetPitcher(int playerID);
     void SwapLineupSpots(unsigned int first, unsigned int second);
-    unsigned char FindLineupSpot(int rosterIndex);
+    int FindLineupSpot(int rosterIndex);
     unsigned char GetUpcomingBatter(int offset);
     int GetBatter(unsigned char spot);
     int GetPlayerAtPosition(PlayerPosition position);
@@ -479,16 +621,6 @@ public:
     void AssignPosition(unsigned char rosterIndex, int position);
     void Substitute(unsigned char rosterIndex, int position);
     void ChangePitcher(int playerID, int runs, int opponentRuns, int inning, int runnersOnBase);
-
-    // The runs the club has scored, in one inning and over all of them.
-    int GetInningRuns(unsigned char inning) const { return mRecord.mBytes[inning]; }
-    int GetRuns() const
-    {
-        int runs = 0;
-        for (int inning = 0; inning < 128; ++inning)
-            runs += GetInningRuns(inning);
-        return runs;
-    }
 
     // The pitching staff.
     int IsStarter(int playerID);
@@ -511,6 +643,17 @@ public:
     void SetBattingStat(int field, unsigned int row, int value, int set);
     void SetPitchingStat(int field, unsigned int row, int value, int set);
     void SetPitchingSplitStat(int field, unsigned int row, int split, int value, int set);
+    void AddPitchingStat(int field, unsigned char row, int amount, int set)
+    {
+        cInGameStatSet& stats = mPlayers.mStats[set];
+        stats.mPitching.WriteInt(field, row, stats.mPitching.ReadInt(field, row) + amount);
+    }
+    void AddPitchingSplitStat(int field, unsigned char row, int split, int amount, int set)
+    {
+        cInGameStatSet& stats = mPlayers.mStats[set];
+        int value = stats.mPitchingSplits[split]->ReadInt(field, row);
+        stats.mPitchingSplits[split]->WriteInt(field, row, value + amount);
+    }
     void AddPitcherOut(unsigned int row);
     int GetBattingStat(int field, unsigned int row, int set);
     int GetPitchingStat(int field, unsigned int row, int set);
@@ -533,6 +676,14 @@ public:
     int GetCareerPitchingStat(int field, unsigned int row);
     float GetCareerPitchingAverage(int field, unsigned int row);
     int GetHandRating(int field, unsigned int row, int split);
+
+    void AddBatterUsed(int playerID, int position, int unk4)
+    {
+        mBattersUsed[mBattersUsedCount].mPlayerID = playerID;
+        mBattersUsed[mBattersUsedCount].mPosition = position;
+        mBattersUsed[mBattersUsedCount].mUnk4 = unk4;
+        ++mBattersUsedCount;
+    }
 
 private:
     void AddToLineup(int playerID);
@@ -586,7 +737,7 @@ public:
     int mUnk108;                                          // 0x108 requests the bench placement flag
     int mUnk10C;                                          // 0x10C cleared by the umpire at the
                                                           //       start of the pitch sequence
-    int mUnk110;                                          // 0x110 unknown use: 0 for a new game
+    int mUnk110;                                          // 0x110 keeps a manager without a controller from arguing
     int mUnk114;                                          // 0x114 unknown use: 0 for a new game
     cTeamAttributeModifier mAttributeModifier;            // 0x118 changes to ratings in this game
     cInGameLineup mLineup;                                // 0x164
@@ -599,7 +750,7 @@ public:
     unsigned char mRosterCount;                           // 0x3E4
     cInGamePlayers mPlayers;                              // 0x3E8
     int mPracticePitcherID;                               // 0xD6C the pitcher of a practice
-    int mUnkD70;                                          // 0xD70 unknown use: cleared by Reset
+    int mArguments;                                       // 0xD70 times the manager has argued
     int mUnkD74;                                          // 0xD74 unknown use: cleared by Reset
     cInGameSnapshot mSnapshot;                            // 0xD78
     unsigned char mSavedStamina[MAX_ROSTER_PLAYERS];      // 0xE48 part of the snapshot

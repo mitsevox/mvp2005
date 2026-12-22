@@ -81,7 +81,8 @@ void cPitcherAIUnkEntry::ChooseTarget(cScene* scene, COORD2* target, bool)
     if (mZone == PITCHERZONE_OUTER_OBVIOUSBALL || mZone == PITCHERZONE_UIIW_OBVIOUSBALL) {
         float inner = 1.0f;
         float width = 0.0f;
-        int difficulty = scene->mUnk6F8->mSettings->GetDifficulty(scene->mUnk6F8->mRoster->mState.GetFieldingSide());
+        int difficulty = scene->mBackend->mSettings->GetDifficulty(
+            scene->mBackend->mGame.mState->mState.GetFieldingSide());
         const float inners[4] = {1.1f, 1.1f, 1.15f, 1.2f};
         const float widths[4] = {0.4f, 0.4f, 0.4f, 0.4f};
         if (mZone == PITCHERZONE_UIIW_OBVIOUSBALL) {
@@ -368,13 +369,12 @@ void cPitcherAIUnk440::Reset()
 
 extern float lbl_8061D220;
 
-extern const int* lbl_8061B9C4;
 // Finds the cell that holds a point. Returns whether there is one.
 extern "C" int fn_800ADB5C(cPitchingGrid* grid, COORD2 point, int* column, int* row);
 // The pitch a cell asks for, or -1 outside the grid.
 extern "C" int fn_800ADF28(cPitchingGrid* grid, int column, int row);
 extern "C" cPlayer* fn_801A4B7C(cScene* scene, int offset, int batting);
-extern "C" float fn_80088518(cGameLog* log, int side, int* count, int limit);
+extern "C" float fn_80088518(DatabaseCountedRecords* log, int side, int* count, int limit);
 extern "C" int fn_801B38A8(cDefSubstitutionMgr* manager, int side, bool opponent);
 extern "C" int fn_801AD3C4(cDefSubstitutionMgr* manager, int side);
 extern "C" int fn_801B2834(cDefSubstitutionMgr* manager, cPlayer* pitcher);
@@ -407,11 +407,11 @@ int cPitcherAIUnk440::ChooseRegionEarly(const cPitchSituation& situation)
         {0.5f, 0.43f, 0.35f, 0.0f},
         {0.52f, 0.45f, 0.37f, 0.0f},
     };
-    int side = !mScene->mUnk6F8->mRoster->mState.mBattingSide;
-    int difficulty = mScene->mUnk6F8->mSettings->GetDifficulty(side);
+    int side = !mScene->mBackend->mGame.mState->mState.mBattingSide;
+    int difficulty = mScene->mBackend->mSettings->GetDifficulty(side);
     float chance = chances[difficulty][situation.mBalls];
     int swings = 0;
-    float swingRate = fn_80088518(mScene->mUnk6F8->mInfo->mLog, side, &swings, gRecentPitches[difficulty]);
+    float swingRate = fn_80088518(mScene->mBackend->mConditions->mPitchLog, side, &swings, gRecentPitches[difficulty]);
     const float weights[4] = {0.0f, 0.1f, 0.15f, 0.25f};
     chance += weights[difficulty] * swingRate;
 
@@ -432,8 +432,8 @@ int cPitcherAIUnk440::ChooseRegionEarly(const cPitchSituation& situation)
 void cPitcherAIUnk440::ScaleBallChance(float* chance)
 {
     const float offsets[4] = {-0.6f, -0.5f, -0.3f, -0.2f};
-    int side = !mScene->mUnk6F8->mRoster->mState.mBattingSide;
-    int difficulty = mScene->mUnk6F8->mSettings->GetDifficulty(side);
+    int side = !mScene->mBackend->mGame.mState->mState.mBattingSide;
+    int difficulty = mScene->mBackend->mSettings->GetDifficulty(side);
     float scale = mScene->GetPlayer(kSlotPitcher)->BlendTuningValues(0.0f, 2.0f, 2);
     scale += offsets[difficulty];
     *chance *= scale;
@@ -448,11 +448,11 @@ int cPitcherAIUnk440::ChooseRegionAhead(const cPitchSituation& situation)
         {0.47f, 0.45f, 0.32f, 0.05f},
         {0.5f, 0.46f, 0.32f, 0.05f},
     };
-    int side = !mScene->mUnk6F8->mRoster->mState.mBattingSide;
-    int difficulty = mScene->mUnk6F8->mSettings->GetDifficulty(side);
+    int side = !mScene->mBackend->mGame.mState->mState.mBattingSide;
+    int difficulty = mScene->mBackend->mSettings->GetDifficulty(side);
     float chance = chances[difficulty][situation.mBalls];
     int swings = 0;
-    float swingRate = fn_80088518(mScene->mUnk6F8->mInfo->mLog, side, &swings, gRecentPitches[difficulty]);
+    float swingRate = fn_80088518(mScene->mBackend->mConditions->mPitchLog, side, &swings, gRecentPitches[difficulty]);
     const float weights[4] = {0.0f, 0.1f, 0.15f, 0.25f};
     chance += weights[difficulty] * swingRate;
 
@@ -480,11 +480,11 @@ int cPitcherAIUnk440::ChooseRegionTwoBalls(const cPitchSituation& situation)
         return PITCHREGION_RANDOMINZONE;
 
     const float chances[3] = {0.2f, 0.3f, 0.4f};
-    int side = !mScene->mUnk6F8->mRoster->mState.mBattingSide;
-    int difficulty = mScene->mUnk6F8->mSettings->GetDifficulty(side);
+    int side = !mScene->mBackend->mGame.mState->mState.mBattingSide;
+    int difficulty = mScene->mBackend->mSettings->GetDifficulty(side);
     float chance = chances[situation.mStrikes];
     int swings = 0;
-    float swingRate = fn_80088518(mScene->mUnk6F8->mInfo->mLog, side, &swings, gRecentPitches[difficulty]);
+    float swingRate = fn_80088518(mScene->mBackend->mConditions->mPitchLog, side, &swings, gRecentPitches[difficulty]);
     const float weights[4] = {0.0f, 0.1f, 0.15f, 0.25f};
     chance += weights[difficulty] * swingRate;
     chance += GetBallChanceForBatter(situation);
@@ -518,11 +518,11 @@ bool cPitcherAIUnk440::ShouldPitchAround()
     cPlayer* batter = mScene->GetCurrentBatter();
     cPlayer* onDeck = fn_801A4B7C(mScene, 1, 1);
     cScene* scene = mScene;
-    cGameSetup* game = scene->mUnk6F8;
+    cBackend* game = scene->mBackend;
     if (onDeck && batter && game && onDeck->mInt460 != 0
-        && game->mRoster->GetStrikes() < *lbl_8061B9C4 - 1
-        && game->mRoster->GetOuts() > 0 && game->mRoster->GetInning() > 5
-        && abs(game->mRoster->GetTeam(0)->GetRuns() - game->mRoster->GetTeam(1)->GetRuns()) <= 3) {
+        && game->mGame.mState->GetStrikes() < *lbl_8061B9C4 - 1
+        && game->mGame.mState->GetOuts() > 0 && game->mGame.mState->GetInning() > 5
+        && abs(game->mGame.mState->GetTeam(0)->GetRuns() - game->mGame.mState->GetTeam(1)->GetRuns()) <= 3) {
         bool first = scene->GetPlayer(kSlotRunnerFirst) != 0;
         bool second = scene->GetPlayer(kSlotRunnerSecond) != 0;
         bool third = scene->GetPlayer(kSlotRunnerThird) != 0;
@@ -695,7 +695,7 @@ bool cPitcherAIUnk440::MissesZone()
     missChance = missChance > 0.15f ? 0.15f : missChance < 0.0f ? 0.0f : missChance;
     if (recent > chance)
         missChance = chance * 0.5f;
-    else if (arm.mIsPitching && mScene->mUnk6F8->mRoster->mState.mBalls == 3)
+    else if (arm.mIsPitching && mScene->mBackend->mGame.mState->mState.mBalls == 3)
         missChance = chance + 0.33f;
 #line 1202
     float roll = mScene->RandomFloat(1.0f, __FILE__, __LINE__);
@@ -733,7 +733,7 @@ bool cPitcherAIUnk440::ChooseAim(COORD2* target)
     int pickTarget = 1;
     int pitch = mAI->GetUnkC();
     cPlayer* pitcher = mScene->GetLineupPlayer(4, 0);
-    cGameSetup* game = mScene->mUnk6F8;
+    cBackend* game = mScene->mBackend;
     if (game->mSettings->GetDifficulty(pitcher->mInt708) == 0) {
         *target = ChooseEasyAim();
         if (Unk8018AA44(pitch) && target->y > 0.0f)
@@ -745,8 +745,8 @@ bool cPitcherAIUnk440::ChooseAim(COORD2* target)
         bool first = mScene->GetPlayer(kSlotRunnerFirst) != 0;
         bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
         bool third = mScene->GetPlayer(kSlotRunnerThird) != 0;
-        cPitchSituation situation(batter, first, second, third, game->mRoster->mState.mBalls,
-                                  game->mRoster->mState.mStrikes);
+        cPitchSituation situation(batter, first, second, third, game->mGame.mState->mState.mBalls,
+                                  game->mGame.mState->mState.mStrikes);
         int region = gHotColdZoneLock == PITCHREGION_NONE ? ChooseRegion(situation) : gHotColdZoneLock;
 #line 1296
         if (region == PITCHREGION_BALL && mScene->Random(100, __FILE__, __LINE__) < 50
@@ -777,7 +777,7 @@ bool cPitcherAIUnk440::ChooseAim(COORD2* target)
 // around him instead.
 bool cPitcherAIUnk440::ShouldWalkBatter()
 {
-    int inning = mScene->mUnk6F8->mRoster->mState.mInning;
+    int inning = mScene->mBackend->mGame.mState->mState.mInning;
     bool pitchAround = ShouldPitchAround();
     bool walk = IsWalkSituation();
     if (pitchAround && !walk)
@@ -794,16 +794,16 @@ bool cPitcherAIUnk440::ShouldWalkBatter()
 bool cPitcherAIUnk440::IsWalkSituation()
 {
     cScene* scene = mScene;
-    cGameSetup* game = scene->mUnk6F8;
+    cBackend* game = scene->mBackend;
     int lastInning = game->mSettings->mInningLimit - 1;
-    int inningsLeft = lastInning - game->mRoster->GetInning();
-    int strikes = game->mRoster->GetStrikes();
-    int outs = game->mRoster->GetOuts();
+    int inningsLeft = lastInning - game->mGame.mState->GetInning();
+    int strikes = game->mGame.mState->GetStrikes();
+    int outs = game->mGame.mState->GetOuts();
     bool first = scene->GetPlayer(kSlotRunnerFirst) != 0;
     bool second = scene->GetPlayer(kSlotRunnerSecond) != 0;
     bool third = scene->GetPlayer(kSlotRunnerThird) != 0;
-    int runs = game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetRuns();
-    int opponentRuns = game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetRuns();
+    int runs = game->mGame.mState->GetTeam(game->mGame.mState->mState.GetFieldingSide())->GetRuns();
+    int opponentRuns = game->mGame.mState->GetTeam(game->mGame.mState->GetBattingSide())->GetRuns();
     int lead = runs - opponentRuns;
     bool tied = runs == opponentRuns;
     cPlayer* player = mScene->GetCurrentBatter();
@@ -818,7 +818,7 @@ bool cPitcherAIUnk440::IsWalkSituation()
         return false;
     if (strikes == 2)
         return false;
-    if (inningsLeft <= 0 && mScene->mUnk6F8->mRoster->mState.mBattingSide == 0 && tied && outs == 0
+    if (inningsLeft <= 0 && mScene->mBackend->mGame.mState->mState.mBattingSide == 0 && tied && outs == 0
         && (third || (second && !first)))
         return true;
 
@@ -832,7 +832,7 @@ bool cPitcherAIUnk440::IsWalkSituation()
         margin--;
     if (third == true)
         margin--;
-    if (game->mRoster->GetInning() > 4 && abs(lead) <= 3) {
+    if (game->mGame.mState->GetInning() > 4 && abs(lead) <= 3) {
         const float greatContact = 0.98f;
         const float greatPower = 0.98f;
         if (!first && !second && !third) {
@@ -875,19 +875,19 @@ float cPitcherAIUnk440::GetUnkZero()
 // spare the ball.
 bool cPitcherAIUnk440::ShouldPitchOut()
 {
-    cGameSetup* game = mScene->mUnk6F8;
+    cBackend* game = mScene->mBackend;
     int lastInning = game->mSettings->mInningLimit - 1;
-    int inningsLeft = lastInning - game->mRoster->GetInning();
+    int inningsLeft = lastInning - game->mGame.mState->GetInning();
     if (inningsLeft <= 5
-        && abs(game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetRuns()
-               - game->mRoster->GetTeam(game->mRoster->GetBattingSide())->GetRuns()) <= 3) {
+        && abs(game->mGame.mState->GetTeam(game->mGame.mState->mState.GetFieldingSide())->GetRuns()
+               - game->mGame.mState->GetTeam(game->mGame.mState->GetBattingSide())->GetRuns()) <= 3) {
         cPlayer* runner = mScene->mPlayers[kSlotRunnerFirst];
         if (runner && runner->mFloat4C > 0.7f) {
             bool second = mScene->GetPlayer(kSlotRunnerSecond) != 0;
             bool third = mScene->GetPlayer(kSlotRunnerThird) != 0;
             if (!second && !third) {
-                int balls = game->mRoster->mState.mBalls;
-                int strikes = game->mRoster->mState.mStrikes;
+                int balls = game->mGame.mState->mState.mBalls;
+                int strikes = game->mGame.mState->mState.mStrikes;
                 if (balls == 0) {
                     if (strikes == 2) {
 #line 1726
@@ -969,7 +969,7 @@ void cPitcherAIUnk440::ChoosePitch(int* pitch)
 #line 1874
         if (mScene->Random(100, __FILE__, __LINE__) < percents[mState->mUnk38.GetGroup2Count(side)])
             mState->mUnk38.ChooseOtherGroupPitch(side, &entry);
-        else if (mScene->mUnk6F8->mRoster->mState.mBalls == 3)
+        else if (mScene->mBackend->mGame.mState->mState.mBalls == 3)
             mState->mUnk38.ChooseCloseScorePitch(side, &entry);
         else
             mState->mUnk38.ChoosePitch(side, &entry);
@@ -1053,7 +1053,7 @@ void cPitcherAIUnk440::RollDelivery(int pitch)
     mState->mUnk38.FindPitchEntry(side, pitch, &entry);
     cPlayer* pitcher = mScene->GetLineupPlayer(side, 0);
     cPlayerPitcher& arm = *pitcher;
-    int difficulty = mScene->mUnk6F8->mSettings->GetDifficulty(pitcher->mInt708);
+    int difficulty = mScene->mBackend->mSettings->GetDifficulty(pitcher->mInt708);
     float stamina = arm.GetEffectiveStamina();
     float effectiveness = SampleStaminaAdjustment(pitch) + stamina;
     effectiveness = effectiveness > 1.0f ? 1.0f : effectiveness < 0.0f ? 0.0f : effectiveness;
@@ -1160,7 +1160,7 @@ void cPitcherAIUnk440::PrepareForBatter()
     mList.RebuildZoneLists();
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
     if (pitcher && mScene->GetControllerSlot(pitcher->mInt708) == -1
-        && fn_80088234(mScene->mUnk6F8->mInfo->mLog, mScene->GetPlayer(kSlotPitcher)->mInt708) > 5)
+        && fn_80088234(mScene->mBackend->mConditions->mPitchLog, mScene->GetPlayer(kSlotPitcher)->mInt708) > 5)
         mState->mUnk38.Refresh(pitcher->mInt708);
 }
 
@@ -1197,7 +1197,7 @@ void cPitcherAIUnk440::ChooseDefaultPitch(int* pitch)
 #line 2266
     int roll = mScene->Random(100, __FILE__, __LINE__);
     const int* limits = limits0;
-    switch (mScene->mUnk6F8->mSettings->GetDifficulty(battingSide)) {
+    switch (mScene->mBackend->mSettings->GetDifficulty(battingSide)) {
     case 1:
         limits = limits1;
         break;

@@ -209,9 +209,17 @@ struct DatabaseCompactRow {
     virtual ~DatabaseCompactRow() {}
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     void Clear();
-    void SetExpiry(unsigned short expiry);
+    void SetExpiry(int expiry);
     unsigned short GetDay() const { return mTiming.mDay; }
     void SetReply() { mReply = 1; }
+    int GetKind() const { return mKind; }
+    unsigned int GetFirstWord() const { return mWords[0]; }
+    unsigned int GetSecondWord() const { return mWords[1]; }
+    unsigned int GetThirdWord() const { return mWords[2]; }
+    int GetCodeX() const { return mCodeX; }
+    int GetCodeY() const { return mCodeY; }
+    int GetCodeU() const { return mCodeU; }
+    int GetCodeV() const { return mCodeV; }
     // An injury takes both the X and Y codes, the low six bits first.
     int GetInjury() const
     {
@@ -247,13 +255,13 @@ struct DatabasePackedCodesRow : DatabaseCompactRow {
                            unsigned int thirdWord, signed char second, signed char third,
                            signed char fourth, signed char fifth, int timing);
     DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                           unsigned int thirdWord, unsigned int codes, unsigned int fourth,
-                           unsigned int fifth, int timing);
-    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                           unsigned int secondWordHigh, unsigned int thirdWord,
-                           unsigned int codes, unsigned int fourth, signed char fifth, int timing);
-    DatabasePackedCodesRow(int first, unsigned int firstWord, unsigned int secondWord,
-                           unsigned int secondWordHigh, unsigned int thirdWord,
+                           unsigned int thirdWord, short codes, signed char fourth,
+                           signed char fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, short secondWord,
+                           short secondWordHigh, unsigned int thirdWord,
+                           short codes, signed char fourth, signed char fifth, int timing);
+    DatabasePackedCodesRow(int first, unsigned int firstWord, short secondWord,
+                           short secondWordHigh, unsigned int thirdWord,
                            signed char second, signed char third, signed char fourth,
                            signed char fifth, int timing);
     virtual ~DatabasePackedCodesRow();
@@ -286,20 +294,29 @@ struct DatabaseCountedRecord {
     unsigned int mUnknownFlagBits : 24; // Remaining flags are unmodeled.
 };
 
-// In progress. This view exposes the last index and the owned record array.
+struct cPitchHistory;
+
+// The log of the pitches thrown in a game. In progress: most of its layout is unknown.
 class DatabaseCountedRecords {
 public:
+    DatabaseCountedRecords();
     int ResolveIndex(int index) const;
     int GetSecondId(int index) const;
     int GetFirstId(int index) const;
     unsigned int GetThreeBitCode(int index) const;
     unsigned int GetFourBitCode(int index) const;
     COORD2 GetCoordinates(int index) const;
-private:
+
+    // The pitch being logged was wide on purpose and does not go in the history.
+    void SkipPitch() { mSkipPitch = 1; }
+
     char mUnknown00[8]; // The active count at +4 is separate from the last index.
     int mLastIndex;
-    char mUnknown0C[0xF50]; // Other owner storage is unmodeled.
+    char mHistoryStorage[0xF50]; // 0xC a cPitchHistory
     DatabaseCountedRecord* mRecords;
+    char mPadF60[0x7EC]; // 0xF60 layout unknown
+    int mUnk174C;        // 0x174C set when the same pitch comes again and again
+    int mSkipPitch;      // 0x1750
 };
 
 // The list stores byte indexes into the row's shared word array.

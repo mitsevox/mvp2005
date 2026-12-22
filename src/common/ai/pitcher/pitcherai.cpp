@@ -20,8 +20,6 @@
 // result.
 #define PITCH_CHECK(cond) ((void)(cond))
 
-// Starts a play without a pitch and tells every AI.
-extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
 // Moves a player straight to a point and a heading.
 extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float* heading);
 // Scores a pitch against the pitches a side has thrown.
@@ -393,7 +391,7 @@ void cPitcherAIUnk38::PitchTable::Refresh(int side)
             mPitch = 0;
         }
     };
-    cPitchHistory* history = (cPitchHistory*)mState->mScene->mUnk6F8->mInfo->mLog->mHistoryStorage;
+    cPitchHistory* history = (cPitchHistory*)mState->mScene->mBackend->mConditions->mPitchLog->mHistoryStorage;
     Record records[5];
     PitchEntry entry;
     cPlayer* batter = mState->mScene->GetCurrentBatter();
@@ -1017,7 +1015,7 @@ cPlayerAction* cPitcherAIState::CreateWindupActions()
 
     action = action->mNext;
     cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     return first;
 }
 
@@ -1047,7 +1045,7 @@ bool cPitcherAIState::Unk80232084()
         cPlayer* runner = mScene->GetPlayer(12);
         if (runner && runner->cPlayerPart58C::mInt30 == 3
             && (IsAnimationCode9Or11(runner, 0) || IsAnimationCode12(runner, 0))) {
-            int balls = mScene->mUnk6F8->mRoster->mState.mBalls;
+            int balls = mScene->mBackend->mGame.mState->mState.mBalls;
             const float chances[4] = {0.6f, 0.5f, 0.25f, 0.0f};
 #line 1640
             if (mScene->RandomFloat(1.0f, __FILE__, __LINE__) < chances[balls])
@@ -1081,7 +1079,7 @@ int cPitcherAIState::UpdatePitchSelection()
         cPitcherAI::DeliveryInput& input = mAI->mDelivery;
         if (controller == -1) {
             if (mUnk440.ShouldWalkBatter()) {
-                fn_8017B6C0(mScene->mUnk700, 0, 1);
+                mScene->mUnk700->WalkBatter(0, 1);
                 SetUnk8(4);
             } else {
                 int pitchout = mUnk440.WantsPitchout();
@@ -1174,7 +1172,7 @@ void cPitcherAIState::PrepareDelivery()
         }
         cPlayerAction* action = pitcher->TakePooledActions(1);
         cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
-        fn_8027A898(goal, GetPitchDirection());
+        goal->SetDirection(GetPitchDirection());
         InstallOwnedAction(action);
     }
     mAI->mDelivery.Reset();
@@ -1187,8 +1185,8 @@ void cPitcherAIState::OnPitcherSubstitution(int side, cPlayer* incoming, cPlayer
     SetUnk8(0);
     RefreshPitcher(side, false);
     int status =
-        mScene->mUnk6F8->mRoster->mTeams[side].GetPlayerStatus((unsigned char)outgoing->mByte70C);
-    if (status == ROSTER_INJURED || status == ROSTER_UNK3) {
+        mScene->mBackend->mGame.mState->mTeams[side].GetPlayerStatus((unsigned char)outgoing->mByte70C);
+    if (status == ROSTER_INJURED || status == ROSTER_EJECTED) {
         cPlayerPitcher& pitching = *incoming;
         pitching.StartEntry();
         pitching.mFlag44_2 = 1;
@@ -1212,7 +1210,7 @@ void cPitcherAI::RefreshBullpenPitchers(int side)
 {
     int first = 0;
     int second = 0;
-    cInGameTeam* team = &GetScene()->mUnk6F8->mRoster->mTeams[side];
+    cInGameTeam* team = &GetScene()->mBackend->mGame.mState->mTeams[side];
     int pitcher = GetScene()->GetLineupPlayer(side, 0)->mInt704;
     int count = team->mBullpen.mPitchers.GetCount();
     if (count > 0)
@@ -1234,7 +1232,7 @@ float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side)
     float highFactor = cSkillTunables::GetPitchSpeedFactorMax(difficulty);
     float factor = Interpolate(lowFactor, position, highFactor);
     factor *= lbl_8062080C;
-    float option = fn_80087ABC(scene->mUnk6F8->mSettings, 1, side);
+    float option = fn_80087ABC(scene->mBackend->mSettings, 1, side);
     option = Interpolate(0.85f, option, 1.15f);
     factor *= option;
     return factor;
@@ -1684,7 +1682,7 @@ void cPitcherAI::UpdateState0()
         mState->SetUnk8(1);
         if (!mUnk80)
             mUnk6C = GetScene()->GetLiveTime();
-        if (lbl_80620860)
+        if (gFastForward)
             mState->mCountdown.Start(0.1f);
         else if (GetScene()->mMode == 7)
             mState->mCountdown.Start(lbl_8061D188);
@@ -1816,14 +1814,14 @@ void cPitcherAI::UpdateSecondary()
 }
 
 // Sets the +0x44 flag on the AI manager's event 0x3D.
-void cPitcherAI::HandleEvent(int event)
+void cPitcherAI::HandleEvent(int event, cGameEvent*, int)
 {
     if (event == 0x3D)
         mDelivery.mDeliveryReady = 1;
 }
 
 // Clears the state's +0x8 value and refreshes both sides.
-void cPitcherAI::Update()
+void cPitcherAI::EnterGame()
 {
     mState->SetUnk8(0);
     mState->RefreshPitcher(0, true);
@@ -1908,7 +1906,7 @@ float cPitcherAI::GetPitchDelay()
             pairing = batter == -1 ? 0 : 1;
         else
             pairing = batter == -1 ? 2 : 3;
-        const cInGameState* roster = GetScene()->mUnk6F8->mRoster;
+        const cInGameState* roster = GetScene()->mBackend->mGame.mState;
         int balls = roster->mState.mBalls;
         int strikes = roster->mState.mStrikes;
         bool newBatter = balls == 0 && strikes == 0;
@@ -1947,7 +1945,7 @@ void cPitcherAI::StartPitchCountdown()
 }
 
 // Moves the pitcher into state 3 and marks the shared event pending.
-void cPitcherAI::OnEvent8017B4A0(int)
+void cPitcherAI::OnPickoffThrow(const cPickoffThrowEvent*)
 {
     mState->SetUnk8(3);
     cAIManagerUnk8& event = mManager->mUnk8;
@@ -1988,7 +1986,7 @@ void cPitcherAI::NotifyRosterPitchers(int amount, int value, int skipCurrent)
 
 // Marks the shared event for the play the manager reports at 0x8017B5F4 and clears the ball
 // actor's pitch scalar.
-void cPitcherAI::OnEvent8017B5F4()
+void cPitcherAI::OnEvent8017B5F4(int)
 {
     SetUnk60(1);
     if (fn_801A6DB8(GetScene())->mUnk14) {
@@ -2030,7 +2028,7 @@ void cPitcherAI::OnEndOfPlay()
     cPlayer* pitcher = GetScene()->GetPlayer(kSlotPitcher);
     if (pitcher) {
         int side = pitcher->mInt708;
-        gPitchSelectionPitchCounts[side] = fn_80088234(GetScene()->mUnk6F8->mInfo->mLog, side);
+        gPitchSelectionPitchCounts[side] = fn_80088234(GetScene()->mBackend->mConditions->mPitchLog, side);
     }
 }
 

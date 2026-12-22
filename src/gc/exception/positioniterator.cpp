@@ -97,7 +97,7 @@ void cPositionIterator::Restart()
         lineup = LINEUP_PITCHER;
         break;
     }
-    int noHitter = mScene->mUnk6F8->mRoster->GetTeam(0)->UsesDesignatedHitter() != 1;
+    int noHitter = mScene->mBackend->mGame.mState->GetTeam(0)->UsesDesignatedHitter() != 1;
     mInScene = &sSceneMasks[lineup];
     mInLineup = &sLineupMasks[noHitter];
     mInSet = &sSetMasks[mSet];

@@ -57,7 +57,6 @@ extern int lbl_80621518;                      // A manager is arguing with the u
 extern "C" void fn_80031088(GameSounds* sounds);
 extern "C" void fn_800AB9A8(cOverlayManager* overlays, int message);
 extern "C" int fn_8011AA4C();
-extern "C" void fn_8017C75C(cAIManager* manager, cPlayer* player);
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" cPlayer* fn_801A4A94(cScene* scene, int playerID);
 extern "C" void fn_801A6820(cScene* scene);
@@ -617,7 +616,7 @@ bool cScriptPlayback::StartNextRequest()
                 fn_8037893C(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
             }
             if (request.mDetails.mReason == 5) {
-                mTeamCanSkip[!mScene->mUnk6F8->mRoster->GetBattingSide()] = 0;
+                mTeamCanSkip[!mScene->mBackend->mGame.mState->GetBattingSide()] = 0;
             }
             if (request.mDetails.mReason == 31) {
                 mTeamCanSkip[0] = 0;
@@ -884,7 +883,7 @@ cPlayer* cScriptCommandContext::FindActor(int selector)
         actor = GetScenePlayer(9);
         break;
     case SCRIPTACTOR_OFFENSE_ONDECKBATTER: {
-        cInGameTeam* team = &scene->mUnk6F8->mRoster->mTeams[scene->GetSide(3)];
+        cInGameTeam* team = &scene->mBackend->mGame.mState->mTeams[scene->GetSide(3)];
         actor = fn_801A4A94(scene, team->GetBatter(team->GetUpcomingBatter(1)));
         break;
     }
@@ -1054,7 +1053,7 @@ void cScriptCommandContext::ReleaseActor(cPlayer* actor)
         actor->mNodes618[0]->Unk803814A4(0.0f, 0, 0);
         actor->mFlag71C_1000 = 0;
         if (mScene->mUnk700)
-            fn_8017C75C(actor->mScene->mUnk700, actor);
+            actor->mScene->mUnk700->RefreshPlayer(actor);
     }
 }
 

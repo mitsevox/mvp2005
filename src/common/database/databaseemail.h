@@ -2,6 +2,7 @@
 #define COMMON_DATABASE_DATABASEEMAIL_H
 
 #include "common/database/databaserows.h"
+#include "common/database/picklist.h"
 
 // The text ids of an email's three parts.
 struct DatabaseEmailText {
@@ -102,7 +103,7 @@ public:
     void GetBodyText(const DatabaseCompactRow& email, unsigned short* text, int limit) const;
     int HasAction(const DatabaseCompactRow& email) const;
     int GetActionButton(const DatabaseCompactRow& email, int* textId, const char** name) const;
-    int IsSlotAsked(int slot) const { return GetSlot(slot)->IsAsked(); }
+    bool IsSlotAsked(int slot) const { return GetSlot(slot)->IsAsked(); }
     void Ask(int slot, int day, int choice);
     void ClearSlots();
     void ClearReplies();
@@ -114,6 +115,8 @@ protected:
     int Send(DatabasePackedCodesRow* email, int day, int isReply, int slot);
     int PickText(int part, DatabaseEmailText text) const;
     int WasPlayerEmailed(unsigned int player, int kind) const;
+    int PickBySkill(int skill) const;
+    unsigned int PickPlayer(cPickList<int>& players, int kind) const;
     int GetPitcherRole(unsigned int player) const;
     int PickWeighted(int first, int second, int third, float firstOdds, float secondOdds, float thirdOdds) const;
     int IsPlayerInOrganization(unsigned int player, unsigned int team) const;

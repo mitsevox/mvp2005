@@ -54,7 +54,7 @@ extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer*
         direction = lbl_8068CDF0;
         break;
     }
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     fn_80287DB8(goal, 10);
 }
 
@@ -77,7 +77,7 @@ extern "C" void ConfigureRunnerBaseDirection(cActionGoalUnk2* goal, cPlayer* run
         break;
     }
     fn_80287DB8(goal, 11)->mUnk38 = 3;
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
 }
 
 // An idle command leaves the runner's current action alone.
@@ -121,7 +121,7 @@ extern "C" cPlayerAction* CreateRunnerFollowupDirectionAction(cScene*, cPlayer* 
 // Applies the runner state after an update and ends the play when the half-inning is over.
 extern "C" void UpdateRunnerPlayFlag(cRunnerAIPrivate* owner, int state)
 {
-    int outs = owner->mScene->mUnk6F8->mRoster->mState.mOuts;
+    int outs = owner->mScene->mBackend->mGame.mState->mState.mOuts;
     if (outs > 2) {
         owner->SetPhase(RUNPHASE_ENDPLAY);
         owner->mRunnerAI->SetRunFlag(1);
@@ -347,7 +347,7 @@ bool cRunnerAIPrivate::IsRunnerExcludedFromBaseSearch(cPlayer* runner) {
     if (state == 2)
         return true;
     cScene* scene = mScene;
-    int outs = scene->mUnk6F8->mRoster->mState.mOuts;
+    int outs = scene->mBackend->mGame.mState->mState.mOuts;
     if (outs > 2)
         return true;
     if (state == 1) {
@@ -411,11 +411,11 @@ void cRunnerAIPrivate::ResetRunnersOnBase() {
 // Restores each occupied base from the batting club's recorded runners.
 void cRunnerAIPrivate::RestoreRunnersFromRoster() {
     for (int base = 0; base < 3; ++base) {
-        int rosterIndex = mScene->mUnk6F8->mRoster->GetBaseRunner((FieldBase)base)->mRosterIndex;
+        int rosterIndex = mScene->mBackend->mGame.mState->GetBaseRunner((FieldBase)base)->mRosterIndex;
         if (rosterIndex == 0xFF)
             continue;
         int side = 0;
-        if (mScene->mUnk6F8->mRoster->mState.mBattingSide)
+        if (mScene->mBackend->mGame.mState->mState.mBattingSide)
             side = 1;
         cPlayer* runner = mScene->GetRosterPlayer(side, rosterIndex);
         if (!runner)

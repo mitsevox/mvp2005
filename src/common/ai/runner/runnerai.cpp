@@ -25,7 +25,6 @@ float fn_801DBFA8(cFielderAI* fielder, int base);
 cMoveGoal* fn_8028B260(cMoveGoal* goal, int side, const COORD3* point);
 void fn_8025480C(cPlayerPart58C* movement, int base);
 extern float lbl_8061E4D4;
-extern int* lbl_8061B9C4;
 extern const COORD3 lbl_8068CDCC;
 extern const COORD3 lbl_8068CE08;
 extern const COORD3 lbl_805DBA04[4];
@@ -99,8 +98,8 @@ void cRunnerAI::SetRunFlag(int flag) {
     }
 }
 
-// Starts a fresh play phase for the baserunning AI.
-void cRunnerAI::Update() {
+// Starts a fresh play phase when the game is entered.
+void cRunnerAI::EnterGame() {
     mPrivate->StartPlay();
 }
 
@@ -159,7 +158,7 @@ bool cRunnerAI::HasRunnerBaseCacheEntry(cPlayer* runner) {
 
 // Whether any runner can track a base before the third out.
 bool cRunnerAI::HasRunnerTrackingBase() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+    if (GetScene()->mBackend->mGame.mState->mState.mOuts == 3)
         return false;
     bool found = false;
     for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
@@ -175,7 +174,7 @@ bool cRunnerAI::HasRunnerTrackingBase() {
 
 // Whether a runner is available for a new base command in this half-inning.
 bool cRunnerAI::HasRunnerAvailableForBaseCommand() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+    if (GetScene()->mBackend->mGame.mState->mState.mOuts == 3)
         return false;
     bool found = false;
     for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
@@ -191,7 +190,7 @@ bool cRunnerAI::HasRunnerAvailableForBaseCommand() {
 
 // Whether any runner meets the movement eligibility check before the third out.
 bool cRunnerAI::HasRunnerEligibleForBasePlay() {
-    if (GetScene()->mUnk6F8->mRoster->mState.mOuts == 3)
+    if (GetScene()->mBackend->mGame.mState->mState.mOuts == 3)
         return false;
     bool found = false;
     for (cPlayer* runner = GetLeadingRunnerBySlot(); runner;
@@ -285,19 +284,19 @@ int cRunnerAI::RunPastSecondForOut(cPlayer* runner, int) {
         else
             actions = action = runner->TakePooledActions(2);
         action->mKind = 10;
-        fn_8027C728(action);
+        action->Reset();
         cMoveGoal* goal = (cMoveGoal*)action->mPayload;
         goal->SetBase(1);
         goal->mUnk38 = 4;
-        fn_8027A898(goal, lbl_8068CDCC);
+        goal->SetDirection(lbl_8068CDCC);
         goal->SetRunningMode(move);
 
         action = action->mNext;
         action->mKind = 9;
-        fn_8027C728(action);
+        action->Reset();
         cMovementRequest* wait = fn_802A2DC0((cMovementRequest*)action->mPayload, 0.2f);
         wait->mUnk38 = 1;
-        fn_8027A898(wait, lbl_8068CDCC);
+        wait->SetDirection(lbl_8068CDCC);
 
         action = action->mNext;
         if (movement.mFlag04_2)
@@ -339,7 +338,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
     if (stand) {
         actions = runner->TakePooledActions(3);
         actions->mKind = 9;
-        fn_8027C728(actions);
+        actions->Reset();
         fn_802A2DC0((cMovementRequest*)actions->mPayload, 0.2f)->mUnk38 = 1;
         SetDugoutExit(runner, actions->mNext);
         runner->AppendActions(actions, 0);
@@ -350,18 +349,18 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
     if (pastFirst) {
         actions = runner->TakePooledActions(4);
         actions->mKind = 10;
-        fn_8027C728(actions);
+        actions->Reset();
         cMoveGoal* goal = (cMoveGoal*)actions->mPayload;
         COORD3 point = Add(GetBasePosition(0), Scale(Scale(lbl_8068CE08, 10.0f), 12.0f));
         goal->SetDestination(point);
-        fn_8027A898(goal, lbl_8068CE08);
+        goal->SetDirection(lbl_8068CE08);
         goal->mUnk38 = 1;
 
         action = actions->mNext;
         action->mKind = 9;
-        fn_8027C728(action);
+        action->Reset();
         cMovementRequest* wait = fn_802A2DC0((cMovementRequest*)action->mPayload, 0.2f);
-        fn_8027A898(wait, lbl_8068CE08);
+        wait->SetDirection(lbl_8068CE08);
         wait->mUnk38 = 1;
         action = action->mNext;
     } else if (pastSecond) {
@@ -370,7 +369,7 @@ void cRunnerAI::RemoveRunnerFromPlay(cPlayer* runner, int reason) {
     } else if (reason == 1) {
         actions = runner->TakePooledActions(3);
         actions->mKind = 10;
-        fn_8027C728(actions);
+        actions->Reset();
         action = actions->mNext;
     } else {
         actions = runner->TakePooledActions(2);
@@ -527,7 +526,7 @@ void cRunnerAI::OnPitchBounce() {
     if (manager->mUnk3A4->mUnk28C.Unk801D0294() &&
         manager->mUnk8.mStrikesBeforePitch == *lbl_8061B9C4 - 1) {
         bool firstTaken = GetScene()->GetPlayer(kSlotRunnerFirst) != 0;
-        if (!firstTaken || GetScene()->mUnk6F8->mRoster->mState.mOuts == 2) {
+        if (!firstTaken || GetScene()->mBackend->mGame.mState->mState.mOuts == 2) {
             mPrivate->SetPhase(RUNPHASE_BALLINPLAY);
             mPrivate->AddCurrentBatter();
         }
@@ -713,7 +712,7 @@ void cRunnerAI::PlayPickoff(cPlayer* runner, int safe, int leaning) {
         delay = runner->BlendTuningValues(0.25f, -0.75f, 0x47);
     }
     delay += throwTime - runnerTime;
-    cGameSettings* settings = GetScene()->mUnk6F8->mSettings;
+    cGameSettings* settings = GetScene()->mBackend->mSettings;
     if (delay < 0.0f || (settings && !settings->mUnk10))
         delay = 0.0f;
     mPrivate->mPickoffDelay.Start(delay);
@@ -822,7 +821,7 @@ void cRunnerAI::CheckFirstRunnerForOut() {
             reason = 4;
         if (IsFirstRunnerNearSecondForOut(runner, reason)) {
             float time = 0.0f;
-            fn_8027D390(runner->GetFirstAction(), &time, 0, 0, 0);
+            runner->GetFirstAction()->PredictEvent(&time, 0, 0, 0);
             float estimate = mPrivate->mFieldContext.GetFieldingEstimate(1);
             if (time + 0.2f > estimate)
                 RunPastSecondForOut(runner, reason);
@@ -896,7 +895,7 @@ void cRunnerAI::GetBasePair(cPlayer* runner, int* current, int* next) {
 
 // Updates the plan of a runner who has got to a base: whether they go on, and what the runners
 // behind them may now do.
-void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base) {
+void cRunnerAI::OnRunnerAtBase(cPlayer* runner, int base, int) {
     cPlayerPart58C& movement = *runner;
     if (movement.mFlag04_2 || GetScene()->mMode || base == -1 ||
         mManager->mUmpireAI->GetPlayEndCode() == 5)

@@ -129,7 +129,7 @@ class cOffStrategyMgr : public cTeamAI {
 public:
     cOffStrategyMgr(cAIManager* manager, cScene* scene);
     virtual ~cOffStrategyMgr();
-    virtual void Update();
+    virtual void EnterGame();
 
     void Init();
     void ResetForPlay();

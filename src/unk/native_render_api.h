@@ -221,6 +221,7 @@ public:
     EAGL::RenderContext* GetRenderContext() const { return mpTargets->mpContext; }
     RenderTargetBuffers& GetTextureTarget(int index) { return mpTargets->mTextureTargets[index]; }
     cDepthOfField& GetDepthOfField() { return mDepthOfField; }
+    cRenderClientPool* GetClientPool() { return mClientPool; }
 
 private:
     // Sets the size of the picture and starts showing it, in progressive scan if the player chose it

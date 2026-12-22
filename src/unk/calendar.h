@@ -14,6 +14,9 @@ struct PackedCalendarDate {
     unsigned short year;
 };
 
+// The first day of the calendar.
+extern PackedCalendarDate lbl_806877AC;
+
 extern "C" int HoursAndMinutesToMinutes(HoursAndMinutes time);
 extern "C" PackedCalendarDate fn_80329FA0(int ordinalDay);
 

@@ -39,7 +39,7 @@ void cPlayerPitcher::LimitSavedStamina()
     float stamina = mPlayer->GetPitcherRating(PITCHATTRIB_CURRENT_STAMINA_NL);
     if (stamina > capacity) {
         int boost = gAttributeBoost.AdjustPitcherAttribute(PITCHATTRIB_CURRENT_STAMINA_NL, 0, 0);
-        cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+        cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
         team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::WriteInt(
             PITCHATTRIB_CURRENT_STAMINA_NL, (unsigned char)mPlayer->mByte70C,
             (int)(stamina - boost + 0.5f));
@@ -57,7 +57,7 @@ void cPlayerPitcher::RefreshStaminaFraction()
 // mode.
 void cPlayerPitcher::RefreshStamina()
 {
-    if (mPlayer->mScene->mUnk6F8->mSettings) {
+    if (mPlayer->mScene->mBackend->mSettings) {
         LimitSavedStamina();
         if (cFESettings::Get()->IsFranchise())
             mStamina = mPlayer->GetPitcherRating(PITCHATTRIB_CURRENT_STAMINA_NL);
@@ -100,10 +100,10 @@ void cPlayerPitcher::RefreshEntryLead()
     mEntryLead = 0;
     if (HasPitchProfile()) {
         int side = mPlayer->mInt708;
-        cGameSetup* game = mPlayer->mScene->mUnk6F8;
+        cBackend* game = mPlayer->mScene->mBackend;
         side = game->GetTeamIndex(side);
-        mEntryLead = game->mRoster->GetTeam(side)->GetRuns();
-        mEntryLead -= game->mRoster->GetTeam(cGameSetup::GetOtherSide(side))->GetRuns();
+        mEntryLead = game->mGame.mState->GetTeam(side)->GetRuns();
+        mEntryLead -= game->mGame.mState->GetTeam(cBackend::GetOtherSide(side))->GetRuns();
     }
 }
 
@@ -165,7 +165,7 @@ void cPlayerPitcher::Tire(float amount)
     gAttributeBoost.mActive = 0;
     float rated = mPlayer->GetPitcherRating(PITCHATTRIB_STAMINA);
     gAttributeBoost.mActive = 1;
-    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::WriteInt(
         PITCHATTRIB_CURRENT_STAMINA_NL, (unsigned char)mPlayer->mByte70C,
         (int)(rated * mStaminaFraction + 0.5f));
@@ -214,14 +214,14 @@ int cPlayerPitcher::GetRole(int none)
 {
     if (mPlayer->mInt708 == 2 || !mPlayer->mInt704 || mPlayer->mScene->mMode != 0)
         return PITCHERROLE_STARTER;
-    return FindRole(mPlayer->mScene->mUnk6F8->mRoster->GetTeam(mPlayer->mInt708),
+    return FindRole(mPlayer->mScene->mBackend->mGame.mState->GetTeam(mPlayer->mInt708),
                     mPlayer->mInt704, none);
 }
 
 // Saves the inning the pitcher comes in.
 void cPlayerPitcher::StartEntry()
 {
-    mEntryInning = mPlayer->mScene->mUnk6F8->mRoster->mState.mInning;
+    mEntryInning = mPlayer->mScene->mBackend->mGame.mState->mState.mInning;
     mInt38 = 0;
 }
 
@@ -337,7 +337,7 @@ int cPlayer::GetDifficulty()
         return 1;
     if (mScene->GetControllerSlot(mInt708) == -1)
         return fn_801A6DB8(mScene)->mDifficulty;
-    return mScene->mUnk6F8->mSettings->GetDifficulty(mInt708);
+    return mScene->mBackend->mSettings->GetDifficulty(mInt708);
 }
 
 // The difficulty this player gives a user: the other team's choice when nobody controls this one.
@@ -352,7 +352,7 @@ int cPlayer::GetUserDifficulty()
         side = 1;
     else if (side == 1)
         side = 0;
-    return mScene->mUnk6F8->mSettings->GetDifficulty(side);
+    return mScene->mBackend->mSettings->GetDifficulty(side);
 }
 
 // How much help the user gets in lining up a fielder.
@@ -465,7 +465,7 @@ int cPlayerRatings::FindPitch(const int* index, const int* type, cPitchColumns* 
 int cPlayerRatings::Unk80253DB0(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetBattingStat(category, (unsigned char)player->mByte70C, split);
 }
 
@@ -473,7 +473,7 @@ int cPlayerRatings::Unk80253DB0(int category, int split)
 int cPlayerRatings::Unk80253DF4(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetPitchingStat(category, (unsigned char)player->mByte70C, split);
 }
 
@@ -481,7 +481,7 @@ int cPlayerRatings::Unk80253DF4(int category, int split)
 float cPlayerRatings::Unk80253E38(int category, int split)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetPitchingAverage(category, (unsigned char)player->mByte70C, split);
 }
 
@@ -489,7 +489,7 @@ float cPlayerRatings::Unk80253E38(int category, int split)
 int cPlayerRatings::Unk80253E7C(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetPitchingSplitStat(category, (unsigned char)player->mByte70C, group, split);
 }
 
@@ -497,7 +497,7 @@ int cPlayerRatings::Unk80253E7C(int category, int group, int split)
 float cPlayerRatings::Unk80253EC4(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetPitchingSplitAverage(category, (unsigned char)player->mByte70C, group, split);
 }
 
@@ -505,7 +505,7 @@ float cPlayerRatings::Unk80253EC4(int category, int group, int split)
 int cPlayerRatings::Unk80253F0C(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetBattingSplitStat(category, (unsigned char)player->mByte70C, group, split);
 }
 
@@ -513,7 +513,7 @@ int cPlayerRatings::Unk80253F0C(int category, int group, int split)
 float cPlayerRatings::Unk80253F54(int category, int group, int split)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetBattingSplitAverage(category, (unsigned char)player->mByte70C, group, split);
 }
 
@@ -521,7 +521,7 @@ float cPlayerRatings::Unk80253F54(int category, int group, int split)
 int cPlayerRatings::Unk80253F9C(int category)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonBattingStat(category, (unsigned char)player->mByte70C);
 }
 
@@ -529,7 +529,7 @@ int cPlayerRatings::Unk80253F9C(int category)
 int cPlayerRatings::Unk80253FDC(int category)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonPitchingStat(category, (unsigned char)player->mByte70C);
 }
 
@@ -537,7 +537,7 @@ int cPlayerRatings::Unk80253FDC(int category)
 float cPlayerRatings::Unk8025401C(int category)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonPitchingAverage(category, (unsigned char)player->mByte70C);
 }
 
@@ -545,7 +545,7 @@ float cPlayerRatings::Unk8025401C(int category)
 int cPlayerRatings::Unk8025405C(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonPitchingSplitStat(category, (unsigned char)player->mByte70C, group);
 }
 
@@ -553,7 +553,7 @@ int cPlayerRatings::Unk8025405C(int category, int group)
 float cPlayerRatings::Unk802540A0(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonPitchingSplitAverage(category, (unsigned char)player->mByte70C, group);
 }
 
@@ -561,7 +561,7 @@ float cPlayerRatings::Unk802540A0(int category, int group)
 int cPlayerRatings::Unk802540E4(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonBattingSplitStat(category, (unsigned char)player->mByte70C, group);
 }
 
@@ -569,14 +569,14 @@ int cPlayerRatings::Unk802540E4(int category, int group)
 float cPlayerRatings::Unk80254128(int category, int group)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->GetSeasonBattingSplitAverage(category, (unsigned char)player->mByte70C, group);
 }
 
 // The rating with the menu's override, the minor-league boost and the team's own change applied.
 int cPlayerRatings::Get(int attribute)
 {
-    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     int value = team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadInt(
         attribute, (unsigned char)mPlayer->mByte70C);
     gAttributeOverride.ModifyPlayerAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -589,7 +589,7 @@ int cPlayerRatings::Get(int attribute)
 // boost and the team's own change applied.
 int cPlayerRatings::GetBatterRating(int attribute, int hand)
 {
-    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     int value = team->GetHandRating(attribute, (unsigned char)mPlayer->mByte70C, hand);
     gAttributeOverride.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
     gAttributeBoost.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -601,7 +601,7 @@ int cPlayerRatings::GetBatterRating(int attribute, int hand)
 char* cPlayerRatings::CopyRosterName(int part, char* output)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadText(part, (unsigned char)player->mByte70C, output);
 }
 
@@ -609,14 +609,14 @@ char* cPlayerRatings::CopyRosterName(int part, char* output)
 float cPlayerRatings::GetBatterRecordFloat(int category)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
 }
 
 // A pitching rating with the same changes applied.
 int cPlayerRatings::GetPitcherRating(int attribute)
 {
-    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     int value = team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::ReadInt(
         attribute, (unsigned char)mPlayer->mByte70C);
     gAttributeOverride.ModifyPitcherAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -629,14 +629,14 @@ int cPlayerRatings::GetPitcherRating(int attribute)
 float cPlayerRatings::GetPitcherRecordFloat(int category)
 {
     cPlayer* player = mPlayer;
-    cInGameTeam* team = &player->mScene->mUnk6F8->mRoster->mTeams[player->mInt708];
+    cInGameTeam* team = &player->mScene->mBackend->mGame.mState->mTeams[player->mInt708];
     return team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::ReadFloat(category, (unsigned char)player->mByte70C);
 }
 
 // GetBatterRating as a fraction of the most the column can hold.
 float cPlayerRatings::GetBatterNormalized(int attribute, int hand)
 {
-    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     int value = team->GetHandRating(attribute, (unsigned char)mPlayer->mByte70C, hand);
     gAttributeOverride.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
     gAttributeBoost.ModifyBatterAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -647,7 +647,7 @@ float cPlayerRatings::GetBatterNormalized(int attribute, int hand)
 // Get as a fraction of the most the column can hold.
 float cPlayerRatings::GetNormalized(int attribute)
 {
-    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     int value = team->mPlayers.mPlayerRatings.DatabaseExtendedMainRowIndex::ReadInt(
         attribute, (unsigned char)mPlayer->mByte70C);
     gAttributeOverride.ModifyPlayerAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -659,7 +659,7 @@ float cPlayerRatings::GetNormalized(int attribute)
 // GetPitcherRating as a fraction of the most the column can hold.
 float cPlayerRatings::GetPitcherNormalized(int attribute)
 {
-    cInGameTeam* team = &mPlayer->mScene->mUnk6F8->mRoster->mTeams[mPlayer->mInt708];
+    cInGameTeam* team = &mPlayer->mScene->mBackend->mGame.mState->mTeams[mPlayer->mInt708];
     int value = team->mPlayers.mPitcherRatings.DatabaseAuxiliaryMainRowIndex::ReadInt(
         attribute, (unsigned char)mPlayer->mByte70C);
     gAttributeOverride.ModifyPitcherAttribute(attribute, &value, mPlayer->mInt708, 0);
@@ -776,15 +776,13 @@ void cPlayerPart58C::Unk80255058()
 {
 }
 
-extern "C" void fn_8017BA50(cAIManager* manager, cPlayer* player, int base, int event);
-
 // Records the runner's target base and tells the AI manager about the change.
 extern "C" void SetRunnerTargetBaseAndNotify(cPlayerPart58C* movement, int base, int update)
 {
     movement->mTargetBase = base;
     movement->SetTargetBase(base, update);
     cPlayer* player = movement->mPlayer;
-    fn_8017BA50(player->mScene->mUnk700, player, base, 7);
+    player->mScene->mUnk700->OnRunnerBaseEvent(player, base, 7);
 }
 
 // Looks ahead for a tracked runner assigned the requested base.

@@ -87,6 +87,7 @@ unk/unk_80175810.cpp:
 common/ai/ai_all.cpp:
 	.text       start:0x80176620 end:0x801C19B4
 	.rodata     start:0x805CB6D8 end:0x805D0C10
+	.data       start:0x8061C678 end:0x8061CBC0
 	.bss        start:0x8068BD34 end:0x8068C358
 
 common/ai/batter/batter_all.cpp:
@@ -139,6 +140,7 @@ unk/unk_802D73E8.cpp:
 common/geomlib/geomlib_all.cpp:
 	.text       start:0x802DE370 end:0x802F3ABC
 	.rodata     start:0x805E51C8 end:0x805E5940
+	.data       start:0x8061F680 end:0x8061F694
 	.bss        start:0x8068DF38 end:0x8068DFB4
 
 unk/unk_802F3ABC.cpp:
