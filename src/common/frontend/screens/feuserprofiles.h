@@ -30,9 +30,11 @@ public:
     virtual void OnNavBar(int command, int pad);
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
+    void CloseReplace(bool picked);
+
 private:
     cFEGridGroup* mActions;
-    int mUnk138;
+    int mSlot;
     cFEShapeList* mGradient;
     cFEGridGroup* mCell;
     cFEGroup* mReplace;

@@ -1,6 +1,7 @@
 #include "common/frontend/screens/fefviewstaff.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fepictureloader.h"
 
 // Starts with nothing looked up or chosen.
 cFEFViewStaff::cFEFViewStaff(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -30,6 +31,27 @@ cFEFViewStaff::cFEFViewStaff(const char* name, bool visible, bool enabled, int x
 // Has nothing of its own to do each frame.
 void cFEFViewStaff::Update() {
     cFEMenuScreen::Update();
+}
+
+// Stops loading pictures.
+void cFEFViewStaff::OnExit() {
+    cFEMenuScreen::OnExit();
+    cFEPictureLoader::Get()->CancelLoads();
+}
+
+// Runs the command that was picked on the navigation bar.
+void cFEFViewStaff::OnNavBar(int command, int pad) {
+    switch (command) {
+    case 0:
+        GoBack();
+        break;
+    case 1:
+        GoToContract();
+        break;
+    case 2:
+        GoToOrganization();
+        break;
+    }
 }
 
 // Moves up in the list of staff.
@@ -76,6 +98,18 @@ bool cFEFViewStaff::OnNextReleased(int pad) {
     return false;
 }
 
+// A pick with the pointer shows the person there.
+bool cFEFViewStaff::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == mCell)
+        OnPicked(element);
+    return false;
+}
+
+// Follows what the navigation bar should offer.
+void cFEFViewStaff::Unk240() {
+    UpdateNavBar();
+}
+
 // Leaves the name alone: the layout decides.
 void cFEFViewStaff::GetNextScreen(char* name) {}
 
@@ -110,4 +144,17 @@ eStaffPosition cFEFViewStaff::GetSelectedPosition() {
         return STAFF_TRAINER;
     }
     return STAFF_TRAINER;
+}
+
+// Another team was chosen: lists its staff and shows the selected person.
+void cFEFViewStaff::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mStaff) {
+        UpdateList();
+        ShowSelectedPerson();
+    }
+}
+
+// Shows the person who was picked.
+void cFEFViewStaff::OnPicked(cFEElement* element) {
+    ShowSelectedPerson();
 }

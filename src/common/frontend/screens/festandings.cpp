@@ -17,6 +17,12 @@ cFEStandings::cFEStandings(const char* name, bool visible, bool enabled, int x, 
     mUnk15C = 0;
 }
 
+// Another group of teams was chosen: lists its standings.
+void cFEStandings::OnSpin(cFESpinGroup* spin, bool next) {
+    if (spin == mTeamSpin)
+        UpdateStandings();
+}
+
 // Nothing to do.
 void cFEStandings::Unk228(int value) {}
 

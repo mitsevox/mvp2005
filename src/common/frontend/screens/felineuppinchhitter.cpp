@@ -1,6 +1,8 @@
 #include "common/frontend/screens/felineuppinchhitter.h"
 
+#include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "unk/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFELineupPinchHitter::cFELineupPinchHitter(const char* name, bool visible, bool enabled, int x,
@@ -12,9 +14,9 @@ cFELineupPinchHitter::cFELineupPinchHitter(const char* name, bool visible, bool 
     mUnk140 = 0;
     mUnk144 = 0;
     mUnk148 = 0;
-    mUnk14C = 0;
-    mUnk150 = -1;
-    mUnk154 = -1;
+    mActiveGrid = 0;
+    mPick1 = -1;
+    mPick2 = -1;
     mUnk220 = 0;
     mUnk224 = 0;
     mUnk228 = 0;
@@ -26,6 +28,52 @@ bool cFELineupPinchHitter::OnBack(int pad) {
     if (!mUnk228 || !mUnk22C)
         cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// Moves up in the list that is in use and shows the player there.
+bool cFELineupPinchHitter::OnUp(int pad) {
+    mActiveGrid->OnUp();
+    ShowSelectedPlayer();
+    return true;
+}
+
+// Up was let go: the list that is in use stops scrolling.
+bool cFELineupPinchHitter::OnUpReleased(int pad) {
+    mActiveGrid->OnUpReleased();
+    return true;
+}
+
+// Moves down in the list that is in use and shows the player there.
+bool cFELineupPinchHitter::OnDown(int pad) {
+    mActiveGrid->OnDown();
+    ShowSelectedPlayer();
+    return true;
+}
+
+// Down was let go: the list that is in use stops scrolling.
+bool cFELineupPinchHitter::OnDownReleased(int pad) {
+    mActiveGrid->OnDownReleased();
+    return true;
+}
+
+// Goes over to the first list.
+bool cFELineupPinchHitter::OnLeft(int pad) {
+    if (mActiveGrid != mCell1)
+        FrontendAudio::Get()->Play(155);
+    SetActiveGrid(mCell1);
+    ShowSelectedPlayer();
+    return false;
+}
+
+// Goes over to the second list, unless the screen keeps to the first.
+bool cFELineupPinchHitter::OnRight(int pad) {
+    if (!mUnk220) {
+        if (mActiveGrid != mCell2)
+            FrontendAudio::Get()->Play(156);
+        SetActiveGrid(mCell2);
+        ShowSelectedPlayer();
+    }
+    return false;
 }
 
 // Takes the button and does nothing with it.
@@ -66,4 +114,46 @@ bool cFELineupPinchHitter::OnNext2(int pad) {
 // Takes the button and does nothing with it.
 bool cFELineupPinchHitter::OnNext2Released(int pad) {
     return true;
+}
+
+// Picks a player of the first list to be swapped. With somebody of the second list picked already,
+// the two change places. Picking the same player again puts the player back.
+void cFELineupPinchHitter::PickFromList1(int row) {
+    FrontendAudio::Get()->Play(163);
+    if (mPick1 == -1) {
+        if (mPick2 == -1) {
+            mPick1 = row;
+            mCell1->Unk2D0(row, 1, true);
+        } else {
+            SwapPlayers(row, mPick2);
+        }
+    } else if (row == mPick1) {
+        mCell1->Unk2D0(row, 1, false);
+        mPick1 = -1;
+    } else {
+        mCell1->Unk2D0(mPick1, 1, false);
+        mPick1 = row;
+        mCell1->Unk2D0(row, 1, true);
+    }
+}
+
+// Picks a player of the second list to be swapped. With somebody of the first list picked already,
+// the two change places. Picking the same player again puts the player back.
+void cFELineupPinchHitter::PickFromList2(int row) {
+    FrontendAudio::Get()->Play(163);
+    if (mPick2 == -1) {
+        if (mPick1 == -1) {
+            mPick2 = row;
+            mCell2->Unk2D0(row, 1, true);
+        } else {
+            SwapPlayers(mPick1, row);
+        }
+    } else if (row == mPick2) {
+        mCell2->Unk2D0(row, 1, false);
+        mPick2 = -1;
+    } else {
+        mCell2->Unk2D0(mPick2, 1, false);
+        mPick2 = row;
+        mCell2->Unk2D0(row, 1, true);
+    }
 }

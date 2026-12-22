@@ -2,6 +2,7 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 
 // Has no state of its own.
 cFERmStatsMenu::cFERmStatsMenu(const char* name, bool visible, bool enabled, int x, int y,
@@ -11,6 +12,16 @@ cFERmStatsMenu::cFERmStatsMenu(const char* name, bool visible, bool enabled, int
 // Has nothing of its own to find in the layout.
 void cFERmStatsMenu::Init() {
     cFEMenuScreen::Init();
+}
+
+// Finds the menu. The navigation bar offers the accept button and the back button.
+void cFERmStatsMenu::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    mCell = Get("CELL", true)->AsGridGroup();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddAccept();
+    navBar->AddBack();
 }
 
 // Has nothing of its own to do each frame.

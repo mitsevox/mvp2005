@@ -43,6 +43,16 @@ public:
     virtual bool OnRightReleased(int pad);
     virtual void OnSpin(cFESpinGroup* spin, bool next);
 
+    void FindWinnerOnce(int award, int unused);
+    void SetTeam(int team);
+
+    // Lists the awards of the chosen kind.
+    void UpdateAwards();
+    // Shows the player or team that won the chosen award.
+    void ShowWinner();
+    // Looks up who won an award.
+    int FindWinner(int award);
+
 private:
     int mUnk134;
     cFEGridGroup* mMenu;

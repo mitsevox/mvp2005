@@ -1,12 +1,13 @@
 #include "common/frontend/screens/fefplayorsimmulti.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/fetext.h"
 
 // Starts with nothing looked up or chosen.
 cFEFPlayOrSimMulti::cFEFPlayOrSimMulti(const char* name, bool visible, bool enabled, int x, int y,
                                        int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mUnk134 = 0;
+    mGameCount = 0;
     mUnk138 = 0;
     mUnk13C = -1;
     mUnk1AC = 0;
@@ -19,6 +20,30 @@ cFEFPlayOrSimMulti::cFEFPlayOrSimMulti(const char* name, bool visible, bool enab
     mNavBar = 0;
 }
 
+// Shows a user whose team has no game that day: hides the teams, the scores and the choice between
+// playing and simulating, and writes the reason instead.
+void cFEFPlayOrSimMulti::ShowNoGame(int row) {
+    mGameGrid->GetCell(row, 0)
+        ->AsGroup()
+        ->GetPath("CELL/X0Y0/PLAY")
+        ->AsTextButton()
+        ->SetVisible(false);
+    mGameGrid->GetCell(row, 0)
+        ->AsGroup()
+        ->GetPath("CELL/X1Y0/SIM")
+        ->AsTextButton()
+        ->SetVisible(false);
+    mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("CELL/X0Y0/SILVERFRAME")->SetVisible(false);
+    mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("CELL/X1Y0/SILVERFRAME")->SetVisible(false);
+    mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("GAME/VS")->SetVisible(false);
+    mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("GAME/TIME")->SetVisible(false);
+    mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("CELL/X0Y0/SCORE")->AsText()->SetVisible(false);
+    mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("CELL/X1Y0/SCORE")->AsText()->SetVisible(false);
+    mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("GAME/WINLOSS")->AsTextList()->SetVisible(true);
+    mGameGrid->GetCell(row, 0)->AsGroup()->GetPath("GAME/WINLOSS")->AsTextList()->SetTextId(20293);
+    mGameGrid->GetCell(row, 0)->AsGroup()->Get("CELL", true)->AsGridGroup()->SetEnabled(false);
+}
+
 // The selection in the list of games is lit only while the screen has the controller.
 void cFEFPlayOrSimMulti::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
@@ -26,6 +51,11 @@ void cFEFPlayOrSimMulti::SetEnabled(bool enabled) {
         mGameGrid->SetHighlighted(true);
     else
         mGameGrid->SetHighlighted(false);
+}
+
+// Takes the value that the popup of the screen hands back.
+void cFEFPlayOrSimMulti::SetUnk1AC(int value) {
+    mUnk1AC = value;
 }
 
 // Left moves between play and simulate for the selected game.
@@ -55,4 +85,40 @@ bool cFEFPlayOrSimMulti::OnRightReleased(int pad) {
 // Remembers which game is selected.
 void cFEFPlayOrSimMulti::Unk238() {
     mUnk1B8 = mGameGrid->GetRow();
+}
+
+// Moves up in the list of games and lights the choice of the game there.
+bool cFEFPlayOrSimMulti::OnUp(int pad) {
+    if (mGameGrid->GetRow() > 0) {
+        mGameGrid->OnUp();
+        Unk8047B15C();
+    }
+    return true;
+}
+
+// Up was let go: the list of games stops scrolling.
+bool cFEFPlayOrSimMulti::OnUpReleased(int pad) {
+    if (mGameGrid->GetRow() > 0) {
+        mGameGrid->OnUpReleased();
+        Unk8047B15C();
+    }
+    return true;
+}
+
+// Moves down in the list of games and lights the choice of the game there.
+bool cFEFPlayOrSimMulti::OnDown(int pad) {
+    if (mGameGrid->GetRow() < mGameCount - 1) {
+        mGameGrid->OnDown();
+        Unk8047B15C();
+    }
+    return true;
+}
+
+// Down was let go: the list of games stops scrolling.
+bool cFEFPlayOrSimMulti::OnDownReleased(int pad) {
+    if (mGameGrid->GetRow() < mGameCount - 1) {
+        mGameGrid->OnDownReleased();
+        Unk8047B15C();
+    }
+    return true;
 }

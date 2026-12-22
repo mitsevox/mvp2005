@@ -9,6 +9,12 @@ cFEFSelectStadium::cFEFSelectStadium(const char* name, bool visible, bool enable
                                      int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {}
 
+// Forgets what was picked the last time.
+void cFEFSelectStadium::Init() {
+    cFEMenuScreen::Init();
+    fn_800E49A4();
+}
+
 // The navigation bar offers the back button and the accept button.
 void cFEFSelectStadium::OnEnter() {
     cFEMenuScreen::OnEnter();

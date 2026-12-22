@@ -28,8 +28,15 @@ public:
     virtual void OnSpin(cFESpinGroup* spin, bool next);
     virtual void Unk228(int value);
 
+    void ToggleSelectedSong();
+    static bool Unk804E2108(int choice, int screen);
+
+    // Puts a song on the list of songs that are played, or takes it off.
+    void ToggleSong(int row);
+
 private:
-    char mPad134[0x50]; // Not read yet.
+    char mPad134[0x4c]; // Not read yet.
+    bool mChanged;
     cFEGridGroup* mCell;
     char mPad188[0x4]; // Not read yet.
 };

@@ -42,6 +42,29 @@ public:
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
+    void SortBySelected();
+    void ShowNextStats();
+    static int GetStatsPeriod(int page);
+    static int Unk8050544C(int kind, int row);
+
+    // Gives the teams of the chosen league to the choice of the team.
+    void OnLeagueChanged();
+    // Writes which statistics are shown.
+    void UpdateTitle();
+    // Lists the players of the chosen team and sorts them as before.
+    void OnTeamChanged();
+    // Lists the players and their statistics.
+    void UpdateList(int keepRow);
+    // Sorts the players by the given column.
+    void SortByColumn(int column);
+    // Shows the selected player in the panel.
+    void ShowSelectedPlayer();
+    void Unk80504D88();
+    // Goes to the screen that the layout calls BACK.
+    void GoBack();
+    void Unk80504F14();
+    static int Unk80505400(int kind, int row);
+
 private:
     cFEGridGroup* mCell;
     cFESpinGroup* mTeamSpin;
@@ -51,13 +74,13 @@ private:
     cFETextList* mLeagueList;
     char mPad14C[0x4]; // Not read yet.
     int mUnk150;
-    cFEScreen* mUnk154;
+    cFEScreen* mPlayerInfoBar;
     int mUnk158;
     char mPad15C[0x80]; // Not read yet.
     int mUnk1DC;
     int mUnk1E0;
     int mUnk1E4;
-    char mPad1E8[0x4]; // Not read yet.
+    int mStatsPage;
 };
 
 #endif
