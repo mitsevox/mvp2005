@@ -30,7 +30,7 @@ enum eStadiumAnimEnd {
     seLOOP,     // 'l' starts again
     sePINGPONG, // 'p' goes back
     seONCE,     // 'o' stops
-    seSTAY      // 's' stays where it is; for a model only
+    seSTAY      // 's' stays in its place when it is over; for a model only
 };
 
 enum {
@@ -148,7 +148,7 @@ public:
     COORD3 mPoints[MAX_POINTS]; // 0x2C
     int mNumPoints;             // 0x11C
     cAnimActor* mActor;         // 0x120
-    float mRestTime;            // 0x124 the time shown before a start and after the end, always 0
+    float mRestTime;            // 0x124 the time shown for a model that stays when it is over, always 0
 };
 
 // A geometry animation that the game started.

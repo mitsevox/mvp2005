@@ -115,7 +115,7 @@ cGeometryAnimRecord::~cGeometryAnimRecord()
 }
 
 // Moves the models that were started, then the ones that always move. A model that is not started
-// waits at the start of its path. One that stays at its end is never over.
+// waits at the start of its path. One that stays when it is over is never marked as over.
 void cGeometryAnims::ClientSlot5()
 {
     float time = ((cTPScene*)mOwner)->GetFrameTime();
@@ -155,7 +155,9 @@ static inline void GetFacingAngles(const COORD3& direction, COORD3* angles)
 }
 
 // Puts a model where it is at a time. It takes the same time for each leg of the path, and turns
-// from the direction of one leg to that of the next while it goes along the first.
+// from the direction of one leg to that of the next while it goes along the first. atEnd is meant for
+// the end of the path, but the number of the leg wraps round to the first, so the model stands on the
+// second point. That is the end only when the path has two points.
 void cGeometryAnims::Show(cGeometryAnimRecord* record, float time, int atEnd)
 {
     float direction = record->GetDirection(time);
@@ -283,7 +285,7 @@ void cGeometryAnims::ApplyTrack(int track)
     }
 }
 
-// An animation that goes once or stays at its end has an end, when it has gone along the path.
+// An animation that goes once, or once and then stays, has an end, when it has gone along the path.
 bool cStartedGeometryAnim::IsOver(float time)
 {
     if (!mIsOver) {

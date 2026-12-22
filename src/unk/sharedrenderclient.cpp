@@ -122,8 +122,7 @@ void cSharedRenderClient::Draw(void* scene)
     int first = 0;
     int last = GROUPS_PER_SCENE - 1;
     int remove = 0;
-    int index = FindAnimOwnerSlot(scene) - 1;
-    if (index > 0) {
+    if (FindAnimOwnerSlot(scene) - 1 > 0) {
         first = GROUPS_PER_SCENE;
         last = GROUPS_PER_SCENE * 2 - 1;
         remove = GROUPS_PER_SCENE;
