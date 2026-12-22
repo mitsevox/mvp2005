@@ -70,7 +70,7 @@ public:
     float mUnk98;                      // 0x098
     float mUnk9C;                      // 0x09C
     Unk800A6D30 mUnkA0;                // 0x0A0
-    int mShortGame;                    // 0x600 1 when the game is set to fewer than nine innings
+    bool mShortGame;                   // 0x600 1 when the game is set to fewer than nine innings
 };
 
 // The game in progress and the pitchers of record. In progress: one member is unknown.
