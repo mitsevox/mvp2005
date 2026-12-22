@@ -12,7 +12,7 @@ namespace Realmc {
 void GCInterface::TrcStartGame(const StartGameInfo& settings) {
     CheckVersion();
     mpMutex->Lock();
-    TaskTrcStartGame& task = lbl_806AAEB0;
+    TaskTrcStartGame& task = gTaskTrcStartGame;
     task.Clear();
     task.TaskTrc::Init(true);
     task.mCard = settings.mCard;
@@ -24,7 +24,7 @@ void GCInterface::TrcStartGame(const StartGameInfo& settings) {
 // Queues the public card-presence request for the selected slot.
 void GCInterface::TrcCardExists(const CardID& card) {
     mpMutex->Lock();
-    TaskTrc& task = lbl_806AAF2C;
+    TaskTrc& task = gTaskTrcCardExists;
     task.Clear();
     task.TaskTrc::Init(true);
     task.mCard = card;
@@ -35,7 +35,7 @@ void GCInterface::TrcCardExists(const CardID& card) {
 // Queues a capacity query and attaches the selected slot to its result.
 void GCInterface::TrcGetCardInfo(const CardID& card) {
     mpMutex->Lock();
-    TaskTrcGetCardInfo& task = lbl_806AAF58;
+    TaskTrcGetCardInfo& task = gTaskTrcGetCardInfo;
     task.Clear();
     task.TaskTrc::Init(true);
     task.mCard = card;
@@ -49,7 +49,7 @@ void GCInterface::TrcGetCardInfo(const CardID& card) {
 void GCInterface::TrcLoadFile(const CardID& card, const FileInfo& file) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    TaskTrcLoadFile& task = lbl_806AB010;
+    TaskTrcLoadFile& task = gTaskTrcLoadFile;
     task.Clear();
     task.TaskTrc::Init(true);
     task.mCard = selectedCard;
@@ -62,7 +62,7 @@ void GCInterface::TrcLoadFile(const CardID& card, const FileInfo& file) {
 void GCInterface::TrcSaveFile(const CardID& card, const FileInfo& file) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    TaskTrcSaveFile& task = lbl_806AAF90;
+    TaskTrcSaveFile& task = gTaskTrcSaveFile;
     task.Clear();
     task.TaskTrc::Init(true);
     task.mCard = selectedCard;
@@ -76,7 +76,7 @@ void GCInterface::TrcSaveFile(const CardID& card, const FileInfo& file) {
 void GCInterface::TrcListFiles(const CardID& card, const FileInfo& file) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    TaskTrcListFiles& task = lbl_806AB0DC;
+    TaskTrcListFiles& task = gTaskTrcListFiles;
     task.Clear();
     task.TaskTrc::Init(true);
     task.mCard = selectedCard;
@@ -90,7 +90,7 @@ void GCInterface::TrcListFiles(const CardID& card, const FileInfo& file) {
 void GCInterface::TrcDeleteFile(const CardID& card, const FileInfo& file) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    TaskTrcDeleteFile& task = lbl_806AB074;
+    TaskTrcDeleteFile& task = gTaskTrcDeleteFile;
     task.Clear();
     task.TaskTrc::Init(true);
     task.mCard = selectedCard;
@@ -126,7 +126,7 @@ unsigned short* GCInterface::GetCardName(const CardID& card, unsigned short* buf
 void GCInterface::CardExists(const CardID& card) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    TaskCardExists& task = lbl_806AB158;
+    TaskCardExists& task = gTaskCardExists;
     task.GcTask::Init(true);
     task.mCard = selectedCard;
     task.mUnk20 = 0;
@@ -138,7 +138,7 @@ void GCInterface::CardExists(const CardID& card) {
 void GCInterface::GetCardInfo(const CardID& card) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    GcTask& task = lbl_806AB17C;
+    GcTask& task = gTaskGetCardInfo;
     task.GcTask::Init(true);
     task.mCard = selectedCard;
     task.mTaskManager->StartTask(&task);
@@ -149,7 +149,7 @@ void GCInterface::GetCardInfo(const CardID& card) {
 void GCInterface::Mount(const CardID& card) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    GcTask& task = lbl_806AB19C;
+    GcTask& task = gTaskMount;
     task.GcTask::Init(true);
     task.mCard = selectedCard;
     task.mTaskManager->StartTask(&task);
@@ -160,7 +160,7 @@ void GCInterface::Mount(const CardID& card) {
 void GCInterface::Unmount(const CardID& card) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    GcTask& task = lbl_806AB1BC;
+    GcTask& task = gTaskUnmount;
     task.GcTask::Init(true);
     task.mCard = selectedCard;
     task.mTaskManager->StartTask(&task);
@@ -171,7 +171,7 @@ void GCInterface::Unmount(const CardID& card) {
 void GCInterface::OpenFile(const CardID& card, const FileInfo& file, FileOpenMode mode) {
     mpMutex->Lock();
     const CardID selectedCard = card;
-    TaskOpen& task = lbl_806AB1DC;
+    TaskOpen& task = gTaskOpen;
     task.GcTask::Init(true);
     task.mCard = selectedCard;
     task.mFileInfo = &file;
@@ -183,7 +183,7 @@ void GCInterface::OpenFile(const CardID& card, const FileInfo& file, FileOpenMod
 // Queues closure of an open memory-card descriptor.
 void GCInterface::CloseFile(OpenFileDescriptor* file) {
     mpMutex->Lock();
-    TaskFileHandle& task = lbl_806AB204;
+    TaskFileHandle& task = gTaskCloseFile;
     task.GcTask::Init(true);
     task.mFile = file;
     task.mTaskManager->StartTask(&task);
@@ -193,7 +193,7 @@ void GCInterface::CloseFile(OpenFileDescriptor* file) {
 // Queues a read into the caller's buffer.
 void GCInterface::Read(OpenFileDescriptor* file, void* buffer, int count) {
     mpMutex->Lock();
-    TaskTransfer& task = lbl_806AB228;
+    TaskTransfer& task = gTaskRead;
     task.GcTask::Init(true);
     task.mFile = file;
     task.mBuffer = buffer;
@@ -206,7 +206,7 @@ void GCInterface::Read(OpenFileDescriptor* file, void* buffer, int count) {
 // Queues a write from the caller's buffer.
 void GCInterface::Write(OpenFileDescriptor* file, void* buffer, int count) {
     mpMutex->Lock();
-    TaskTransfer& task = lbl_806AB258;
+    TaskTransfer& task = gTaskWrite;
     task.GcTask::Init(true);
     task.mFile = file;
     task.mBuffer = buffer;
@@ -219,7 +219,7 @@ void GCInterface::Write(OpenFileDescriptor* file, void* buffer, int count) {
 // Queues a new cursor position for the open descriptor.
 void GCInterface::Seek(OpenFileDescriptor* file, int offset, SeekFrom from) {
     mpMutex->Lock();
-    TaskSeek& task = lbl_806AB288;
+    TaskSeek& task = gTaskSeek;
     task.GcTask::Init(true);
     task.mFile = file;
     task.mOffset = offset;
@@ -231,7 +231,7 @@ void GCInterface::Seek(OpenFileDescriptor* file, int offset, SeekFrom from) {
 // Queues a flush of pending writes on the open descriptor.
 void GCInterface::Flush(OpenFileDescriptor* file) {
     mpMutex->Lock();
-    TaskFileHandle& task = lbl_806AB2B4;
+    TaskFileHandle& task = gTaskFlush;
     task.GcTask::Init(true);
     task.mFile = file;
     task.mTaskManager->StartTask(&task);
@@ -241,7 +241,7 @@ void GCInterface::Flush(OpenFileDescriptor* file) {
 // Queues deletion of the named file from the selected slot.
 void GCInterface::DeleteFile(const CardID& card, const char*, const char* fileName) {
     mpMutex->Lock();
-    TaskDeleteFile& task = lbl_806AB2D8;
+    TaskDeleteFile& task = gTaskDeleteFile;
     const CardID selectedCard = card;
     task.GcTask::Init(true);
     task.mCard = selectedCard;
@@ -253,7 +253,7 @@ void GCInterface::DeleteFile(const CardID& card, const char*, const char* fileNa
 // Queues a change of attributes for the named file.
 void GCInterface::SetFileAttribute(const CardID& card, const char*, const char* fileName, FileAttribute attributes) {
     mpMutex->Lock();
-    TaskSetAttribute& task = lbl_806AB31C;
+    TaskSetAttribute& task = gTaskSetAttribute;
     const CardID selectedCard = card;
     task.GcTask::Init(true);
     task.mCard = selectedCard;
@@ -266,7 +266,7 @@ void GCInterface::SetFileAttribute(const CardID& card, const char*, const char* 
 // Queues a fresh directory search on the selected card.
 void GCInterface::FindFile(const CardID& card, const char*, const char* fileName) {
     mpMutex->Lock();
-    TaskFind& task = lbl_806AB364;
+    TaskFind& task = gTaskFind;
     const CardID selectedCard = card;
     task.GcTask::Init(true);
     task.mCard = selectedCard;
