@@ -9,7 +9,7 @@ extern "C" bool fn_80381E9C(cPlayerNode618*, unsigned int, bool, unsigned int);
 extern "C" cPlayer* GetMovementRequestOwner(cMovementRequest* request);
 extern "C" bool fn_8028F610(cGoalMovement* request, cPlayer* player);
 extern "C" void fn_802977FC(cGoalMovement* request, cPlayer* player, cChooseTarget* target,
-                            int event, COORD3* points, int* selection, int pointCount, float time);
+                            int event, float time, COORD3* points, int* selection, int pointCount);
 extern "C" bool fn_802987C8(cGoalMovement* request, cGoalMovement* other, cPlayer* player, cChooseTarget* target);
 
 // Clears the base target and options when an action starts using movement kind 4.
@@ -103,18 +103,18 @@ int cMovementGoal4::Update(cPlayer* player) {
 }
 
 // Selects a movement for the animation target unless the owning action skips selection.
-void cMovementGoal4::SelectMovement(cPlayer* player, cChooseTarget* target, int event,
-                                    COORD3* points, int* selection, int pointCount, float time) {
+void cMovementGoal4::SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                                    COORD3* points, int* selection, int pointCount) {
     if (mAction->mSkip) {
         target->mUnkD8 = 1;
     } else {
         if (event == 1) {
             event = mEvent;
         }
-        mMovement->mUnk38 = mUnk38;
-        mMovement->mUnk34 = mUnk34;
-        mMovement->mUnk40 = mUnk40;
-        fn_802977FC(mMovement, player, target, event, points, selection, pointCount, time);
+        PassUnk38(mUnk38);
+        PassUnk34(mUnk34);
+        PassUnk40(mUnk40);
+        fn_802977FC(mMovement, player, target, event, time, points, selection, pointCount);
     }
 }
 
@@ -125,7 +125,7 @@ bool cMovementGoal4::HasSameMovement(const cMovementGoal4& other, cPlayer* playe
 
 // Initializes the inner movement selection and its optional values for a new animation action.
 void cGoalMovement::Reset() {
-    mFlag13 = mUnkFlags14 = mUseUnk80 = mUseUnk74 = 0;
+    mFlag13 = mUseUnk7C = mUnkFlags15 = mUseUnk80 = mUseUnk74 = 0;
     mUnkMode = -1;
     mAlternateMovement = mSuppressAlternateMovement = 0;
     mUnk7C = -1.0f;
@@ -368,8 +368,8 @@ void cActionGoal13::Reset() {
 }
 
 // Supplies the default movement points and clears the skipped-selection flag.
-void cActionGoal13::SelectMovement(cPlayer*, cChooseTarget* target, int, COORD3* points,
-                                   int* selection, int pointCount, float) {
+void cActionGoal13::SelectMovement(cPlayer*, cChooseTarget* target, int, float, COORD3* points,
+                                   int* selection, int pointCount) {
     FillPoints(target, pointCount, selection, points);
     target->mUnkD8 = 0;
 }

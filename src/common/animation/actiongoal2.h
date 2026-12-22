@@ -9,8 +9,8 @@ class cActionGoalUnk2 : public cMovementRequest {
 public:
     void Reset();
     int Update(cPlayer* player);
-    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
-                        int* selection, int pointCount, float time);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, float time,
+                        COORD3* points, int* selection, int pointCount);
     bool HasSameGoal(const cActionGoalUnk2& other);
     void SetUnk50(int value);
     void Unk80287E0C(int value, const COORD3& point);
