@@ -1,0 +1,38 @@
+// fetrophyroom.h: TROPHYROOM, one of the menu screens. The factory (0x800BCF98) builds
+// cFETrophyRoom for that name.
+#ifndef FETROPHYROOM_H
+#define FETROPHYROOM_H
+
+#include "common/frontend/fescreen.h"
+
+class cFEShape;
+class cFEText;
+class cFETextList;
+
+// The trophies of a user profile, one at a time. In progress.
+class cFETrophyRoom : public cFEMenuScreen {
+public:
+    cFETrophyRoom(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
+                  int layer);
+
+    virtual void Init();
+    virtual void OnEnter();
+    virtual bool OnBack(int pad);
+    virtual bool OnLeft(int pad);
+    virtual bool OnLeftReleased(int pad);
+    virtual bool OnRight(int pad);
+    virtual bool OnRightReleased(int pad);
+    virtual void OnSpin(cFESpinGroup* spin, bool next);
+
+private:
+    cFEGroup* mUser;
+    cFESpinGroup* mTrophySpin;
+    cFETextList* mTrophyList;
+    cFEText* mDescription;
+    cFEShape* mTrophyShape;
+    cFEGroup* mHistory;
+    cFEGroup* mTotal;
+    char mPad150[0x8]; // Not read yet.
+};
+
+#endif
