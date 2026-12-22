@@ -16,6 +16,7 @@ The percentages are from trial.py, except the first row's objdiff figure.
 | `isPitcher == 1`, or `== true` with a bool, on one of the tests | 99.3%, 275 instructions; that test then compares with 1. |
 | `!isPitcher` first, or a switch, for the two counts | 89.7%, 276 instructions. |
 | The sum of the pitchers and the hitters the other way round | 90.0%, 276 instructions. |
+| `i` set to 0 in its first loop | 74.0%, 276 instructions. |
 | An index for each loop | 73.7%, 276 instructions. |
 | An inline function that takes an `int` or a `bool` and counts the player | 90.1% to 90.7%; with an `unsigned char` 100%, but TakeFrom, which counts in the same way, then has 92 instructions of 95 (62.0%). |
 | `(unsigned char)` on the second test | 100%, but nothing gives the cast a reason. |

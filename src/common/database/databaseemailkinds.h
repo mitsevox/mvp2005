@@ -63,8 +63,8 @@ struct DatabaseTeamRatings {
     void Rank();
 
     Ranks mRanks[NUM_TEAMS]; // 0x000
-    int mTeams[NUM_TEAMS];   // 0x26C their keys, in order
-    int mTeamCount;          // 0x45C
+    unsigned int mTeams[NUM_TEAMS]; // 0x26C their keys, in order
+    int mTeamCount;                 // 0x45C
 };
 
 // A scout's report on the next opponent. The player can ask for one on each of his four teams.

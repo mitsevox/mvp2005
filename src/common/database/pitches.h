@@ -2,8 +2,8 @@
 #ifndef COMMON_DATABASE_PITCHES_H
 #define COMMON_DATABASE_PITCHES_H
 
-// The pitches by their code, after EA's names for them. The fastball that every pitcher has goes without a
-// code.
+// The pitches by their code, after EA's names for them. Code 0 is EA's "none"; the player generator uses it
+// for the fastball that every pitcher has.
 enum ePitch {
     PITCHTYPE_NONE,
     PITCH_CHANGEUP,

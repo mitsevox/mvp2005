@@ -215,7 +215,7 @@ public:
     unsigned int Generate(unsigned int player, int newPotential);
 
 private:
-    enum { kMaxPitchers = 1800 };
+    enum { kMaxPitchers = 1800, kNumPitches = 15 };
 
     // The odds that a pitcher throws a pitch, and whether the one being made throws it already.
     struct Pitch {
@@ -231,24 +231,26 @@ private:
     int PickPitchSpeed(int pitch, int stars);
     int PickPitch();
 
-    Pitch mPitches[PITCH_FASTBALL]; // 0x14E5C the first one is the fastball
+    Pitch mPitches[kNumPitches]; // 0x14E5C by ePitch; the first one is the fastball
 };
 
 // What the database keeps of a member of the staff: eight bytes, from which it makes up the rest when
 // the row is read. The bits without a name are random. The ratings are those of a stored manager, a
 // hitting coach, a pitching coach and a scout, in that order below; a trainer has only the first one.
 struct cStoredStaff {
-    unsigned int GetKey() const { return *(const unsigned int*)this; }
-
-    unsigned char mBirthYear; // after the first year of the calendar
-    unsigned int mSalary : 6; // in steps
-    unsigned int mContractYears : 3;
-    unsigned int mIsRealLife : 1;
-    unsigned int : 4;
-    unsigned int mRating : 7;
-    unsigned int : 3;
     union {
-        unsigned int mWord;
+        unsigned int mKey; // the database finds the row by the whole first word
+        struct {
+            unsigned char mBirthYear; // after the first year of the calendar
+            unsigned int mSalary : 6; // in steps
+            unsigned int mContractYears : 3;
+            unsigned int mIsRealLife : 1;
+            unsigned int : 4;
+            unsigned int mRating : 7;
+            unsigned int : 3;
+        };
+    };
+    union {
         struct {
             unsigned int : 2;
             unsigned int mSecond : 7;

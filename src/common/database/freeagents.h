@@ -85,9 +85,7 @@ private:
             mHasAnswers = 0;
             mRound = round;
         }
-        int GetStage() const { return mStage; }
         int GetRound() const { return mRound; }
-        cPlayerList<3250>* GetPlayers() { return &mPlayers; }
         void SetHasAnswers(int hasAnswers) { mHasAnswers = hasAnswers; }
 
         int mStage;                 // 0x0
