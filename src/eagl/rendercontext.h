@@ -77,17 +77,17 @@ public:
     bool mFogRangeAdjust;            // 0x14
     RenderContextBase* mpBaseObject; // 0x18
 
-    static VerbosityControl sVerbosityControl;
-    static bool gEnableDestinationAlpha;
-    static bool gVisibilityTestStarted;
-    static float gOverrideMipmapLODBias;
-    static FilterModeOverride gOverrideFilterMode;
-    static AlphaWritesOverride gOverrideAlphaWrites;
-    static bool gConstDestAlphaEnable;
-    static unsigned char gConstDestAlphaValue;
-    static MipMapModeOverride gOverrideMipMapMode;
-    static AnisotropyOverride gOverrideMaxAniso;
-    static const int DEFAULT_BASE_VERBOSITY;
+    static VerbosityControl sVerbosityControl EAGL_DATA;
+    static bool gEnableDestinationAlpha EAGL_DATA;
+    static bool gVisibilityTestStarted EAGL_DATA;
+    static float gOverrideMipmapLODBias EAGL_DATA;
+    static FilterModeOverride gOverrideFilterMode EAGL_DATA;
+    static AlphaWritesOverride gOverrideAlphaWrites EAGL_DATA;
+    static bool gConstDestAlphaEnable EAGL_DATA;
+    static unsigned char gConstDestAlphaValue EAGL_DATA;
+    static MipMapModeOverride gOverrideMipMapMode EAGL_DATA;
+    static AnisotropyOverride gOverrideMaxAniso EAGL_DATA;
+    static const int DEFAULT_BASE_VERBOSITY EAGL_DATA;
 
     RenderContextExtensionBase(RenderContextBase* baseObject);
     virtual ~RenderContextExtensionBase(); // vtable pointer at 0x1C
@@ -113,14 +113,14 @@ public:
     RenderContext* mpBaseObject; // 0x20
     GXGamma mGamma;              // 0x24
 
-    static VerbosityControl sVerbosityControl;
-    static unsigned char gDoScreenClear;
-    static bool gIsDebugTokenEnabled;
-    static GCBuffer* gVolatileBuffers[2];
-    static unsigned int gVolatileBufferSize;
-    static int gCurrentVolatileBuffer;
-    static bool gDataStuffing;
-    static const int DEFAULT_BASE_VERBOSITY;
+    static VerbosityControl sVerbosityControl EAGL_DATA;
+    static unsigned char gDoScreenClear EAGL_DATA;
+    static bool gIsDebugTokenEnabled EAGL_DATA;
+    static GCBuffer* gVolatileBuffers[2] EAGL_DATA;
+    static unsigned int gVolatileBufferSize EAGL_DATA;
+    static int gCurrentVolatileBuffer EAGL_DATA;
+    static bool gDataStuffing EAGL_DATA;
+    static const int DEFAULT_BASE_VERBOSITY EAGL_DATA;
 
     RenderContextExtension(RenderContext* baseObject);
     virtual ~RenderContextExtension();
@@ -200,7 +200,7 @@ public:
         unsigned int mToken;          // 0x4
         GPBreakCallback mCallback;    // 0x8
 
-        static volatile bool gBreakSet;
+        static volatile bool gBreakSet EAGL_DATA;
 
         void ProcessGPBreak();
         bool ReleaseGPBreak(GPBreak& next);
@@ -234,34 +234,34 @@ public:
     bool mZWritesEnable;             // 0xAC
     bool mDitherEnable;              // 0xB0
 
-    static volatile unsigned int gWaitForGPULoops;
-    static volatile unsigned int gFIFOFullLoops;
-    static float gCyclesPerIdleLoop;
-    static int gBeginEndNestLevel;
-    static volatile bool gEndFrameProcessed;
-    static volatile unsigned short gCurrentToken;
-    static unsigned short gBreakToken;
-    static int gBreakTokenCount;
-    static volatile unsigned short gLastToken;
-    static volatile unsigned int gFrameCycles;
-    static volatile unsigned int gLastCycleCount;
-    static unsigned int gCPUFrequency;
-    static volatile bool gDrawsDone;
-    static volatile bool gUseVSyncCallback;
-    static bool gEnableDebugTrap;
-    static int gVSyncCallbackRefCount;
-    static OSMessageQueue gMessageQueue;
-    static void* gMessages[]; // the DWARF's bound is not a constant
-    static GXRenderModeObj* gRenderMode;
-    static unsigned short gOverScanYAdjust;
-    static bool gFrameBuffersInitialized;
-    static volatile bool gWaitingForEndFrameToken;
+    static volatile unsigned int gWaitForGPULoops EAGL_DATA;
+    static volatile unsigned int gFIFOFullLoops EAGL_DATA;
+    static float gCyclesPerIdleLoop EAGL_DATA;
+    static int gBeginEndNestLevel EAGL_DATA;
+    static volatile bool gEndFrameProcessed EAGL_DATA;
+    static volatile unsigned short gCurrentToken EAGL_DATA;
+    static unsigned short gBreakToken EAGL_DATA;
+    static int gBreakTokenCount EAGL_DATA;
+    static volatile unsigned short gLastToken EAGL_DATA;
+    static volatile unsigned int gFrameCycles EAGL_DATA;
+    static volatile unsigned int gLastCycleCount EAGL_DATA;
+    static unsigned int gCPUFrequency EAGL_DATA;
+    static volatile bool gDrawsDone EAGL_DATA;
+    static volatile bool gUseVSyncCallback EAGL_DATA;
+    static bool gEnableDebugTrap EAGL_DATA;
+    static int gVSyncCallbackRefCount EAGL_DATA;
+    static OSMessageQueue gMessageQueue EAGL_DATA;
+    static void* gMessages[] EAGL_DATA; // the DWARF's bound is not a constant
+    static GXRenderModeObj* gRenderMode EAGL_DATA;
+    static unsigned short gOverScanYAdjust EAGL_DATA;
+    static bool gFrameBuffersInitialized EAGL_DATA;
+    static volatile bool gWaitingForEndFrameToken EAGL_DATA;
     static volatile unsigned short gPixPassedZTest[4096];
     static volatile unsigned short gPixSubmitted[4096];
     static volatile char gVisibilityValid[4096];
-    static GPBreak gGPBreaklist[128];
-    static volatile int gGPBreakPointHead;
-    static volatile int gGPBreakPointTail;
+    static GPBreak gGPBreaklist[128] EAGL_DATA;
+    static volatile int gGPBreakPointHead EAGL_DATA;
+    static volatile int gGPBreakPointTail EAGL_DATA;
 
     RenderContextPrivate(EAGL::RenderContext* baseObject);
     virtual ~RenderContextPrivate();

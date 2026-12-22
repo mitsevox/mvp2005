@@ -21,6 +21,12 @@ eagl/model.cpp	.rodata	leftover	0x8060ACCC	0x8060ACD0	int 4, a verbosity constan
 eagl/model.cpp	.rodata	leftover	0x8060ACD0	0x8060ACE4	floats 1, 0 and the string DisplayList, before DynamicModel's constants
 eagl/model.cpp	.rodata	leftover	0x8060AD08	0x8060AD28	string "Dynamic Model DrawArray list", between DynamicModel's two list names
 eagl/model.cpp	.rodata	leftover	0x8060AD48	0x8060AD70	string "Dynamic Model Draw" and two int-to-float doubles, after the last string our code uses
+eagl/rendercontext.cpp	.rodata	leftover	0x8060B144	0x8060B180	the text of an assert on the external frame buffer's address, of a function the linker dropped between DrawMotionBlurPoly and EndFrame
+eagl/rendercontext.cpp	.rodata	leftover	0x8060B1E0	0x8060B404	the text of EAGL's 'has been deprecated' warning, version 4.09.00, and the names given to it by three dropped functions: SetPS2StyleOverBright, GetPS2StyleOverBright and StartDataStuffing with one argument
+eagl/rendercontext.cpp	.rodata	leftover	0x8060B710	0x8060B82C	the names given to the same warning by the dropped functions SetFogParameters, GetFogParameters and GetMaxAnisotropy, and 10 float constants of dropped functions
+eagl/rendercontext.cpp	.rodata	leftover	0x8060B834	0x8060B858	strings End Frame and Wait for GP and an int-to-float double, of a function the linker dropped
+eagl/rendercontext.cpp	.rodata	leftover	0x8060B86C	0x8060B874	floats 3.99 and -4 of a dropped function
+eagl/rendercontext.cpp	.data	leftover	0x8062735C	0x80627374	six zero words, where the compiler puts statics declared inside functions: one for each of the six dropped functions that warn that they are deprecated, by their names in this object's strings
 eagl/singledraw.cpp	.rodata	leftover	0x8060CB04	0x8060CB24	strings PreMorph, Morph and ClearMorph, of an unused header inline that no source names (evidence.tsv 0x8060ACAC); the same three are in 37 other places
 eagl/state.cpp	.rodata	leftover	0x8060C408	0x8060C418	string "Set State" and the padding after it, behind the last string our code uses
 eagl/transform.cpp	.rodata	leftover	0x8060C700	0x8060C714	floats 0, 1 and 1 degree in radians, 0, 1, of functions the linker dropped before BuildRotate

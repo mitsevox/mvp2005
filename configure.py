@@ -394,8 +394,8 @@ cflags_game_os = ["-Os", "-G0", "-ffloat-store", "-ffast-math"]
 # inlining does) has them there in the original, and at -O2 none does; the functions measured before
 # that at -O2 give the same bytes (docs/compiler.md "EAGL").
 cflags_eagl = ["-O3", "-G0"]
-# EAGLAnim, EAGL's animation library (eagl/Unk803BD944.cpp), measures at -O2: 187 of its functions
-# are exact there and 152 at -O3 (docs/compiler.md "EAGL").
+# EAGLAnim, EAGL's animation library (eagl/Unk803BD944.cpp), measures at -O2: 215 of its functions
+# are exact there and 180 at -O3 (docs/compiler.md "EAGL").
 cflags_eaglanim = ["-O2", "-G0"]
 # EA's realcore libraries were built apart from the game. librealsystemz.a measures at -O2 with
 # small data on, librealmathz.a without -ffloat-store; the other four (realfile, realmem,
@@ -723,7 +723,7 @@ config.libs = [
             GameObject(Matching, "eagl/platform_model.cpp"),
             GameObject(Matching, "eagl/device.cpp"),
             GameObject(Matching, "eagl/device_cmn.cpp"),
-            Object(NonMatching, "eagl/rendercontext.cpp"),
+            GameObject(Matching, "eagl/rendercontext.cpp"),
             GameObject(Matching, "eagl/rendercontext_cmn.cpp"),
             GameObject(Matching, "eagl/rendermethod.cpp"),
             GameObject(Matching, "eagl/state.cpp"),
