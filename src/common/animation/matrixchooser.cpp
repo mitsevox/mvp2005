@@ -319,11 +319,9 @@ int cMatrixChooser::FindRunSpeeds(cChooseContext* context, float* speeds) {
     return count;
 }
 
-extern "C" float fn_8028F220(cPlayer* player, int index, int);
-
 float GetRunSpeedRatio(cChooseContext* context) {
     cPlayer* player = context->GetPlayer();
-    float full = fn_8028F220(player, 4, 0);
+    float full = GetRunAnimationSpeed(player, 4, 0);
     float top = player->GetRunSpeed();
     if (top < 39.370083f)
         top = kFullRunSpeed;

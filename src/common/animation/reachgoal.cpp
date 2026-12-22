@@ -681,7 +681,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
             COORD3 reach = mTimeCache->GetPosition(0);
             float distance = FlatLength(way) - reach.z;
             distance = distance < 0.0f ? 0.0f : distance;
-            float speed = fn_802958F4(mMovement, player, -1.0f, target);
+            float speed = mMovement->LimitSpeed(player, -1.0f, target);
             float runTime = distance / speed;
             target->PlaceAt(Subtract(GetDestination(), Scale(Normalize(way), reach.z)));
             target->Face(Heading(way));

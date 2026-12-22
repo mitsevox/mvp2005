@@ -133,6 +133,8 @@ public:
     int GetMovementSetup();
     int ClearAlternateMovement();
     int ClearAlternateMovementForSelection();
+    float LimitSpeed(cPlayer* player, float speed, cChooseTarget* target);
+    unsigned int GetAnimationForMode(int mode, unsigned int kind);
 
     cMovementRequest* mGoal; // 0x48: the goal that asked for the movement
     int mUnk4C;          // 0x4C: movement selection result
@@ -168,13 +170,23 @@ public:
     unsigned int mUnkFlag11 : 1;
     unsigned int mUseUnk74 : 1;
     unsigned int mUseUnk80 : 1;
-    unsigned int mUnkFlags15 : 3;
+    unsigned int mUnkFlags15 : 2;
+    unsigned int mUnkFlag17 : 1;
     unsigned int mUseUnk7C : 1;
     unsigned int mFlag13 : 1;
     unsigned int mFlag12 : 1;
     unsigned int : 12;
 
 private:
+    COORD3 GetStartTangent(cPlayer* player, cChooseTarget* target, float speed);
+    COORD3 GetEndTangent(cPlayer* player, cChooseTarget* target, float speed);
+    COORD3 MakeTangent(float heading, float speed, float distance);
+    void SetStartTime(cPlayer* player);
+    int GetGait(cPlayer* player, float speed);
+    float GetHeadingToDestination(cPlayer* player, cChooseTarget* target);
+    float GetFinalHeading(cPlayer* player, cChooseTarget* target, float heading);
+    float GetHeadingAfterStep(COORD3 from, COORD3 to, float heading, float step);
+    float GetTurnForCurvature(float curvature);
     int SelectMovementForPlayer(cPlayer* player);
     int EvaluateMode64(cPlayer* player);
     int SelectMovementForCurrentAnimation(cPlayer* player);
