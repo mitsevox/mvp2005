@@ -702,8 +702,9 @@ bool cLivePlayAI::Unk802142C8(int base)
     return false;
 }
 
-// Whether the first baseman, chosen for the next task, runs to home plate to cover it: a runner is
-// on the way to third, and the ball is met more than 160 feet from home and nobody has it.
+// Whether the first baseman, chosen for the next task, runs to home plate to cover it. Third has to
+// be some runner's next base, the ball met more than 160 feet from home, and nobody may have the
+// ball unless its mUnk38C is 1.
 bool cLivePlayAI::ShouldFirstBasemanCover(int base)
 {
     if (mTaskFielderSlot != INFIELD_FIRSTBASE || base != BASE_HOME)
@@ -1508,8 +1509,9 @@ void cLivePlayAI::UpdateTask7(int slot, FielderTaskRecord* record)
     UpdateTask2(slot, record);
 }
 
-// Task 2 is a throw to a base. It is called off when the ball gets away, when the user presses the
-// button for it, or when the computer's fielder has nobody to throw out.
+// Task 2 is a throw to a base. Up to three frames before the release it is called off while the
+// ball's mUnk4E8 time is still to come, when the user presses the button for it, or when
+// ShouldCancelThrow passes for the computer's fielder.
 void cLivePlayAI::UpdateTask2(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -1565,8 +1567,9 @@ void cLivePlayAI::UpdateTask2(int slot, FielderTaskRecord* record)
     }
 }
 
-// Task 12 is a catch. With the ball in hand the fielder makes the play at the base they had in
-// mind. A ball that slows down, or is overdue by 0.3 seconds, sends them after it again.
+// Task 12 is a catch. With the ball in hand the fielder makes the play at the task's base when its
+// kind is 7, and gets a new job for any other. A ball slower than five miles an hour, one overdue
+// by 0.3 seconds or one whose mUnk38C is 4 sends them after it again.
 void cLivePlayAI::UpdateTask12(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -1661,8 +1664,8 @@ void cLivePlayAI::ResetTaskOptionsForOtherHolder(int slot, FielderTaskRecord* re
         record->mList.mTasks[0].ResetOptions();
 }
 
-// Task 13 chases a loose ball until someone has it. Until then the user can call for a base, the
-// one within 12 feet of the ball aside.
+// Task 13 chases a loose ball until someone has it. Until then the user can call for a base, but
+// not for one within 12 feet of where the ball is met.
 void cLivePlayAI::UpdateTask13(int slot, FielderTaskRecord*)
 {
     cBallActor* ball = mBall;
@@ -1885,8 +1888,9 @@ void cLivePlayAI::UpdateTask21(int, FielderTaskRecord* record)
         task.ResetOptions();
 }
 
-// Task 23 watches the ball. The fielder turns to it or to the player who has it, and goes after it
-// when it has been loose for a while and nobody does.
+// Task 23 watches the ball. The fielder turns to it, to the player who has it or to whom that player
+// throws to. When the computer runs the defense, the nearest fielder is sent after a ball that has
+// flown for half a second and landed while nobody saw to it.
 void cLivePlayAI::UpdateTask23(int slot, FielderTaskRecord* record)
 {
     cBallActor* ball = GetBall();
@@ -1925,9 +1929,9 @@ void cLivePlayAI::UpdateTask23(int slot, FielderTaskRecord* record)
     }
 }
 
-// Task 33 holds the ball while the next play is not clear. The fielder thinks again every third
-// update, and acts at once unless the runner bound for home has to wait for a catch. That wait
-// ends after four seconds.
+// Task 33 looks the runner on third back before the play on another runner. The fielder thinks
+// again every third update and goes on with the play once there is no need to look, or after four
+// seconds.
 void cLivePlayAI::UpdateTask33(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -1941,7 +1945,7 @@ void cLivePlayAI::UpdateTask33(int slot, FielderTaskRecord* record)
         Unk802099F8(0);
         ChooseCatch(0, 0);
         cPlayer* runner = 0;
-        if (!CanCatchForHomeOut(&runner) || task.mRemainingTime >= limit) {
+        if (!ShouldLookRunnerBack(&runner) || task.mRemainingTime >= limit) {
             mSituation.mUnk6C = 1;
             AssignBaseCovers(1);
             RefreshFielderAssignments(slot, 1);
@@ -1949,8 +1953,8 @@ void cLivePlayAI::UpdateTask33(int slot, FielderTaskRecord* record)
     }
 }
 
-// Task 37 stands still for a while. The fielder faces the ball, or waits out the task's time when
-// they have it.
+// Task 37 stands still for a while. The fielder faces the ball. When they have it they get a new job
+// once the task's time is up, or at once when the catch candidates' mUnkB8 is 0.
 void cLivePlayAI::UpdateTask37(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -1971,7 +1975,8 @@ void cLivePlayAI::UpdateTask37(int slot, FielderTaskRecord* record)
 
 // Task 24 takes the ball to a base to put a runner out. The task is over once the fielder has
 // touched the base or the runner cannot be put out. A computer's fielder who would lose the race
-// from far off goes for the runner instead.
+// goes for the runner instead, when they are over six feet from the base and within eight feet of
+// the line to it.
 void cLivePlayAI::UpdateTask24(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -2029,7 +2034,9 @@ void cLivePlayAI::UpdateTask24(int slot, FielderTaskRecord* record)
     CoverTargetBase(slot, &task);
 }
 
-// Task 25 tags a runner. The task is over once the tag is made or the runner cannot be put out.
+// Task 25 tags a runner. The task is over once the tag is made or the runner cannot be put out. It
+// is also given up when the runner is not in animation 14 or 19 and no longer runs for the base, or
+// does so slower than five miles an hour.
 void cLivePlayAI::UpdateTask25(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -2149,7 +2156,8 @@ bool cLivePlayAI::IsAnyFielderInCode20To27()
     return false;
 }
 
-// Whether somebody has the ball or goes for it, or the computer does not run the defense.
+// Whether somebody has the ball or goes for it. It is also true when the computer does not run the
+// defense and after end codes 0 to 2.
 bool cLivePlayAI::IsBallAttended()
 {
     if (mScene->GetControllerSlot(4) != -1 || mScene->mBall->mAttachedPlayer
@@ -2287,8 +2295,8 @@ void cLivePlayAI::UpdateTask31(int slot, FielderTaskRecord* record)
     }
 }
 
-// Task 9 catches a fly ball. When the time of the catch passes without one, somebody is sent
-// after the ball.
+// Task 9 catches a fly ball. When the catch was planned for no sooner than the ball was to come
+// down, and the ball now comes down no sooner than the catch, somebody is sent after it.
 void cLivePlayAI::UpdateTask9(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -2328,8 +2336,8 @@ void cLivePlayAI::UpdateTask9(int slot, FielderTaskRecord* record)
     }
 }
 
-// Task 10 fields a ground ball. A ball that has stayed close for long enough is put in the
-// fielder's glove. When the time of the pickup passes without one, somebody is sent after the ball.
+// Task 10 fields a ground ball. Once the situation's mUnk58 is over 5, a ball within five feet of
+// the fielder is put in their glove. Somebody is sent after the ball as in task 9.
 void cLivePlayAI::UpdateTask10(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];
@@ -2434,8 +2442,8 @@ void cLivePlayAI::UpdateTask15(int slot, FielderTaskRecord* record)
     }
 }
 
-// Task 30 walks the fielder to a spot. Close to it the fielder gives up their place in the
-// defense, and with no more than one fielder still busy the play is over.
+// Task 30 walks the fielder to a spot. Within six feet of it the fielder gives up their place in
+// the defense, and with no more than one fielder still busy the play is over.
 void cLivePlayAI::UpdateTask30(int slot, FielderTaskRecord* record)
 {
     FielderTask& task = record->mList.mTasks[0];

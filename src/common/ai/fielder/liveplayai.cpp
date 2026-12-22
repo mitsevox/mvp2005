@@ -741,18 +741,20 @@ bool cLivePlayAI::FirstTaskUsesSelectedCatchPoint(int slot)
     return false;
 }
 
-// Whether the runner bound for home has to wait for a fly ball that will be in the air long
-// enough. Gives that runner in selected.
-bool cLivePlayAI::CanCatchForHomeOut(cPlayer** selected)
+// Whether the fielder with the ball looks the runner on third back before the play on another
+// runner. With at most one out they do when the other runner is forced or has to tag up and there
+// are 0.6 seconds to spare, or 0.9 seconds in one kind of animation. Gives the runner in selected.
+bool cLivePlayAI::ShouldLookRunnerBack(cPlayer** selected)
 {
-    BaseTaskRecord2C& record = mSituation.mRunnerSelection.mRunners[BASE_HOME];
+    BaseTaskRecord2C& record =
+        mSituation.mRunnerSelection.mRunners[kSlotRunnerThird - kSlotBatter];
     if (record.mPlayer) {
         if (record.mPlayer == mSituation.mCatchCandidates.GetFielder())
             return false;
         if (mScene->mBackend->mGame.mState->GetOuts() <= 1) {
             if (mSituation.mCatchCandidates.GetUnk20() == 1)
                 return false;
-            if (mSituation.mRunnerSelection.mSavedRunners[BASE_HOME].mUnk1C) {
+            if (mSituation.mRunnerSelection.mSavedRunners[kSlotRunnerThird - kSlotBatter].mUnk1C) {
                 cPlayer* runner = mSituation.mCatchCandidates.GetFielder();
                 if (runner) {
                     cPlayerPart58C* base = runner;
@@ -1008,10 +1010,10 @@ void cLivePlayAI::SetAlternateFielderValue(int value)
 }
 
 // Chooses the base a cutoff man throws to, or -1 when the play needs none: while the ball is nearer
-// to home plate than second base is, or on its way to somebody. A runner from third who can be put
-// out at home comes first. A runner from second, and then one from first, draws the throw to their
-// next base if they can be put out there, and else to the base after it. With no runners it is
-// second base.
+// to home plate than second base is or on its way to somebody, after end codes 0 to 2, and while
+// the runner AI's mUnkC is set. A runner from third who can be put out at home comes first. A
+// runner from second, and then one from first, draws the throw to their next base if they can be
+// put out there, and else to the base after it. With no runners it is second base.
 int cLivePlayAI::ChooseCutoffBase()
 {
     if (mScene->mUnk700->mRunnerAI->mUnkC != 0)
@@ -1243,8 +1245,8 @@ void cLivePlayAI::Unk801F67E0()
 }
 
 // Checks a fielder's catch once, when the ball will fly as far as the point they are to catch it
-// at. If it passes more than a foot and a half from that point, they catch it where it comes
-// closest instead.
+// at. If it passes more than a foot and a half from that point and the fielder is not in animations
+// 20 to 27, they catch it where it comes closest instead.
 void cLivePlayAI::AdjustCatchPoint(cPlayer* fielder)
 {
     cBallActor* ball = mBall;

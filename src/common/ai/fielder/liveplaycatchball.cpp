@@ -9,8 +9,8 @@ extern "C" int fn_80205688(FieldingPredictor* predictor);
 extern "C" void fn_80205A5C(FieldingPredictor* predictor, int mode);
 extern "C" void fn_80205FA8(FieldingPredictor* predictor, int mode);
 
-// Finds somebody to cover the base of a fielder who goes for the batted ball, when a runner may
-// come to it.
+// Finds somebody to cover the base of a fielder who goes for the batted ball, when it is some
+// runner's next base. When Unk801EA458 passes, a runner who has reached it counts too.
 void cLivePlayAI::CoverBaseLeftForBall(int slot, const COORD3* point, float)
 {
     if (mSituation.mUnk0 != 1)

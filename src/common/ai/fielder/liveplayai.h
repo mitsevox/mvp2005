@@ -390,7 +390,7 @@ protected:
     int ChaseLooseBall(int slot);
     bool IsFreeToCover(int slot, int base);
     void SelectFielderCatchPoint(int slot);
-    bool CanCatchForHomeOut(cPlayer** selected);
+    bool ShouldLookRunnerBack(cPlayer** selected);
     int FindNearestBase(const COORD3* point, float* distance);
     int ChooseCutoffBase();
     void UpdateRunnerWatches();
