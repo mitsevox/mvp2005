@@ -3,6 +3,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "common/frontend/feutil.h"
 
 #include <string.h>
 
@@ -14,7 +15,7 @@ cFEFSelectStadium::cFEFSelectStadium(const char* name, bool visible, bool enable
 // Forgets what was picked the last time.
 void cFEFSelectStadium::Init() {
     cFEMenuScreen::Init();
-    fn_800E49A4();
+    ClearSeasonEndsShown();
 }
 
 // The navigation bar offers the back button and the accept button.
