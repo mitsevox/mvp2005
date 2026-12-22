@@ -15,10 +15,6 @@
 
 extern "C" int lbl_806AAB5C;
 
-// The display list the next render method fills, and its size.
-extern unsigned char* gpDisplayList;
-extern int gDisplayListSize;
-
 extern EAGL::RenderMethod rm_SingleDrawGouraud;
 extern EAGL::RenderMethod rm_SingleDrawTexture;
 

@@ -7,6 +7,10 @@
 #include "eagl/state.h"
 #include "realcore/realmath.h"
 
+// The display list the next render method fills, and its size.
+extern unsigned char* gpDisplayList;
+extern int gDisplayListSize;
+
 namespace EAGL {
 
 class DynamicModel;
