@@ -20,8 +20,8 @@ public:
     cPlayer* FindLeadingRunnerWithoutBaseCommand();
     int FindLeadingRunnerDestination(cPlayer** selected);
 
-private:
-    cLivePlayAI* mPlay; // 0x00 live play shared with the private fielder AI
+protected:
+    cLivePlayAI* mLivePlay; // 0x00 live play shared with the private fielder AI
 };
 
 #endif

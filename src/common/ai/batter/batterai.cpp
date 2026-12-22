@@ -2844,7 +2844,7 @@ int cBatterAI::Unk801CF96C(float time, float* result) {
         int found = ball->FindPlaneCrossing(plane, point, crossing);
         if (found) {
             cPlane diagonal;
-            diagonal.mNormal = Normalize(MakeCoord3(1.0f, 0.0f, 1.0f));
+            diagonal.mNormal = Normalize(MakeCoords(1.0f, 0.0f, 1.0f));
             diagonal.mDistance = 0.0f;
             *result = SignedPlaneOffset(point, diagonal);
         }
