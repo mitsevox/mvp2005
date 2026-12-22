@@ -2913,7 +2913,7 @@ void cBatterAI::JudgeTiming() {
         cPlayerNode618* node = (cPlayerNode618*)batter->mNodes618[0];
         bool cached = node->GetPreviousAnimationKind() == 0x18A18DEB;
         if (!cached) {
-            Unk80303CA0("Using non-cached values for swing", 2.0f, 0.3f, 0.2f);
+            ShowDebugText(2.0f, 0.3f, 0.2f, "Using non-cached values for swing");
             GetSwingEventTimes(batter, &first, &second, &third, &fourth, &fifth);
         }
         float middle = second;

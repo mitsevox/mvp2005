@@ -51,12 +51,13 @@ enum eScenarioPlayer {
     kScenarioPlayerCount
 };
 
-// What the scenes of a game play. In progress: the names after "TPGAMETYPE_" are EA's for the
-// pitching and the fielding minigame; the others are ours, from the text each prints.
+// What the scenes of a game play. The names after "TPGAMETYPE_" are EA's for the pitching and the
+// fielding minigame. The others are ours, from the text each prints or from the game mode that it
+// belongs to (the table at 0x80619418).
 enum eSceneType {
     kSceneTypeBaseball = 0,
     kSceneTypeHomeRunShowdown = 1,
-    kSceneTypeUnk2 = 2,
+    kSceneTypePitcherShowdown = 2,
     kSceneTypeDuel = 3,
     kSceneTypeBattingPractice = 4,
     kSceneTypeBattingMinigame = 5,
@@ -81,6 +82,7 @@ public:
     cGameSettings();
 
     int GetGameMode() const { return mGameMode; }
+    int GetSceneType() const { return mSceneType; }
     bool IsMode2() const { return mMode == 2; }
 
     // How hard the game is for a side, 0 or 1.
@@ -99,7 +101,8 @@ public:
 
     char mPad000[4];
     cVolumeSettings mVolumes;       // 0x004
-    char mPad009[3];
+    char mPad009[1];
+    unsigned short mSongs;          // 0x00A the songs the menus may play, a bit for each
     int mMode;                      // 0x00C mode compared by the live-play AI
     int mUnk10;                     // 0x010 at 0 a pickoff leaves the runner no delay
     int mDifficulty[2];             // 0x014 difficulty by side
@@ -124,7 +127,8 @@ public:
     int mSceneType;                 // 0x074 an eSceneType
     TextureSetSource mUniforms[2];  // 0x078 what each side wears
     char mPad088[0x98];
-    int mAutoSkipScripts;           // 0x120 scripts skip themselves when their time runs out
+    int mIsDemo;                    // 0x120 the game plays by itself: scripts skip themselves when
+                                    //       their time runs out
     int mUnk124;                    // 0x124 to 0x150, each a choice of the options menus
     int mUnk128;                    // 0x128
     int mUnk12C;                    // 0x12C
@@ -145,7 +149,7 @@ public:
     int mUnk17C[2];                 // 0x17C
     int mUnk184;                    // 0x184 to 0x190, each a choice of the options menus
     int mUnk188;                    // 0x188
-    int mUnk18C;                    // 0x18C
+    int mUnk18C;                    // 0x18C which of two pitching games
     int mUnk190;                    // 0x190
 
     // Where a scenario starts. Counts are of the game before it.
@@ -174,11 +178,11 @@ public:
     char mPad238[0x168];
 };
 
-// The settings of the game being played and the ones the menus edit. In progress.
+// The games that can be on at once. The first is the only one but in the home run derby and the
+// pitcher showdown, where the second player's game is the other. In progress.
 struct cGameSettingsStore {
     int mUnk0;
-    cBackend* mCurrent; // 0x4
-    cBackend* mMenu;    // 0x8
+    cBackend* mGames[2]; // 0x4
 };
 
 extern cGameSettingsStore* lbl_806192E0;

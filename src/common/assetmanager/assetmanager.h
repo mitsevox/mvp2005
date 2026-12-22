@@ -388,6 +388,12 @@ public:
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     void* GetUnk0AF4() { return mUnk0AF4; }
     FONT* GetReservedFont() const { return mFonts[22]; }
+    FONT* GetFont(int index) const { return mFonts[index]; }
+    EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }
+    EAGL::TAR* GetJumbotronTexture() const { return mJumbotronTexture; }
+    ResourceArchiveCache* GetArchiveCache() { return &mArchiveCache; }
+    // The skeletons are not modeled yet, so this is only where they start.
+    void* GetSkeletonCache() { return mUnknown125E0; }
     int GetMowPattern() const { return mMowPattern; }
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
@@ -431,12 +437,14 @@ private:
     cPackedAssetCache mPackedAssetCache;
     char mUnknown125E0[0x4910]; // Existing skeleton cache storage before the model banks.
     ResourceModelBanks mModelBanks;
-    char mUnknown18700[4]; // Unmodeled word before the mounted archive handles.
+    EAGL::TAR* mSpecularTexture; // 0x18700 what the shine on the models is drawn with
     HANDLE_def* mModelArchive;
     HANDLE_def* mHeadArchive;
     HANDLE_def* mFontArchive;
     HANDLE_def* mMiscModelArchive;
-    char mUnknown18714[0xC]; // Unmodeled fields after the mounted archive handles.
+    char mUnknown18714[4]; // Unmodeled word after the mounted archive handles.
+    EAGL::TAR* mJumbotronTexture; // 0x18718 the picture on the stadium's big screen
+    char mUnknown1871C[4]; // Unmodeled word at the end.
 };
 
 extern cAssetManager* lbl_8061E978;

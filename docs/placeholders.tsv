@@ -13,6 +13,7 @@ class	StatelessF3	src/eagl/eaglanim.h
 class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
 class	Unk80048A10	src/unk/audio.h
 class	Unk800A6D30	src/common/database/ingamedata/backend.h
+class	Unk80308C74	src/unk/native_render_api.h
 class	Unk803193CC	src/gc/exception/main.cpp
 class	Unk8031CD88	src/unk/screeneffects.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
@@ -68,6 +69,7 @@ declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk08	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geom.h
+declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
 declared	Unk803579C0::Slot3	src/gamelib/gamelibhooks.h
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
 declared	Unk8065D448::Slot3	src/gc/exception/main.cpp
@@ -208,6 +210,7 @@ declared	cFEIndCareerStats::Unk258	src/common/frontend/screens/feindcareerstats.
 declared	cFEItemList::Unk080	src/common/frontend/feitemlist.h
 declared	cFEItemList::Unk098	src/common/frontend/feitemlist.h
 declared	cFEJukebox::Unk228	src/common/frontend/screens/fejukebox.h
+declared	cFELayout::Unk210	src/common/frontend/felayout.h
 declared	cFELeaders::Unk240	src/common/frontend/screens/feleaders.h
 declared	cFELeaders::Unk258	src/common/frontend/screens/feleaders.h
 declared	cFELineupBatting::Unk230	src/common/frontend/screens/felineupbatting.h
@@ -221,7 +224,6 @@ declared	cFELineupPitching::Unk258	src/common/frontend/screens/felineuppitching.
 declared	cFEMainMenu::Unk1F0	src/common/frontend/screens/femainmenu.h
 declared	cFEMainMenu::Unk240	src/common/frontend/screens/femainmenu.h
 declared	cFEMainMenu::Unk290	src/common/frontend/screens/femainmenu.h
-declared	cFEManager::Unk800B66CC	src/common/frontend/femanager.h
 declared	cFEMenuScreen::GetUnk130	src/common/frontend/fescreen.h
 declared	cFEMenuScreen::SetUnk130	src/common/frontend/fescreen.h
 declared	cFEMenuScreen::Unk290	src/common/frontend/fescreen.h
@@ -258,6 +260,7 @@ declared	cFEScreen::Unk268	src/common/frontend/fescreen.h
 declared	cFEScreen::Unk270	src/common/frontend/fescreen.h
 declared	cFEScreenData::GetUnk644	src/common/frontend/fesettings.h
 declared	cFESearchTbs::Unk228	src/common/frontend/screens/fesearchtbs.h
+declared	cFESettings::SetUnk698	src/common/frontend/fesettings.h
 declared	cFEShape::SetUnk6C	src/common/frontend/feshape.h
 declared	cFEShape::Unk088	src/common/frontend/feshape.h
 declared	cFEShape::Unk0A8	src/common/frontend/feshape.h
@@ -330,6 +333,12 @@ declared	cPresentationCamera::Slot5	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot6	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot7	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot9	src/common/camera/presentationcamera.h
+declared	cPresentationView::Slot1	src/common/ai/scenes/presentationview.h
+declared	cPresentationView::Slot2	src/common/ai/scenes/presentationview.h
+declared	cPresentationView::Slot3	src/common/ai/scenes/presentationview.h
+declared	cPresentationViewBase::Slot1	src/common/ai/scenes/presentationview.h
+declared	cPresentationViewBase::Slot2	src/common/ai/scenes/presentationview.h
+declared	cPresentationViewBase::Slot3	src/common/ai/scenes/presentationview.h
 declared	cRenderManagerBase::Slot1	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot2	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot3	src/unk/native_render_api.h
@@ -337,6 +346,7 @@ declared	cRenderManagerBase::Slot4	src/unk/native_render_api.h
 declared	cScene::ClientSlot5	src/common/ai/scenes/scene.h
 declared	cScene::ClientSlot6	src/common/ai/scenes/scene.h
 declared	cScene::ClientSlot7	src/common/ai/scenes/scene.h
+declared	cScene::IsUnk780	src/common/ai/scenes/scene.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
 symbol	Speech_Unk6075__Fii	0x8001AA84
@@ -451,6 +461,7 @@ symbol	Unk8006C038__8cBackendi	0x8006C038
 symbol	Unk8006F918__15cGameConditionsi	0x8006F918
 symbol	GetUnk44__15cGameConditionsPi	0x8006F9EC
 symbol	Unk80081088__12cInGameStateUiUiii	0x80081088
+symbol	ClientSlot5__10cFEManager	0x800B72E8
 symbol	ResetUnk000__13cFEScreenData	0x800C1FA0
 symbol	SetUnk000__13cFEScreenDataiii	0x800C1FC8
 symbol	GetUnk000__13cFEScreenDataPiN21	0x800C1FD8
@@ -471,6 +482,15 @@ symbol	ResetUnk020__13cFEScreenData	0x800C2100
 symbol	SetUnk59C__13cFEScreenDataPCii	0x800C218C
 symbol	SetUnk644ToCurrent__13cFEScreenData	0x800C2210
 symbol	GetUnk644__C13cFEScreenData	0x800C2248
+symbol	Unk028__9cFELayoutPM9cFEScreenFP9cFEScreen_v	0x800C6B5C
+symbol	GetUnk02C__7cFEDemoP13cGameSettings	0x800DA12C
+symbol	PickRandomUnk02C__7cFEDemoP13cGameSettings	0x800DA134
+symbol	PickUnk02C__7cFEDemoP13cGameSettings	0x800DA16C
+symbol	Unk030__13cFEHelpLayoutiPM9cFEScreenFP9cFEScreeni_b	0x800ED590
+symbol	Unk1F0__9cFELayouti	0x801455C8
+symbol	Unk1F8__9cFELayouti	0x80145618
+symbol	Unk200__9cFELayouti	0x80145668
+symbol	Unk208__9cFELayouti	0x801456B8
 symbol	Slot8__13cBeastGlobals	0x8014827C
 symbol	Unk801498B8__FP8cBackend	0x801498B8
 symbol	Unk801498BC__Fv	0x801498BC
@@ -870,11 +890,12 @@ symbol	Unk802CB7A8__13cAssetManager	0x802CB7A8
 symbol	Slot8__16cPadInputManagerii	0x802D8624
 symbol	Slot9__16cPadInputManagerii	0x802D890C
 symbol	Slot4__16cPadInputManager	0x802DE340
-symbol	Unk80303CA0__FPCcfffe	0x80303CA0
 symbol	ClientSlot5__10cDebugText	0x80303F28
-symbol	Unk80313B44__14cRenderManager	0x80313B44
+symbol	Unk80312DA8__14cRenderManager	0x80312DA8
+symbol	Unk80312DAC__14cRenderManageri	0x80312DAC
 symbol	Unk80313BCC__14cRenderManager	0x80313BCC
 symbol	Unk80316B88__14cRenderManageri	0x80316B88
+symbol	Unk80316BC0__14cRenderManageri	0x80316BC0
 symbol	Slot2__11Unk803193CC	0x8031945C
 symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8

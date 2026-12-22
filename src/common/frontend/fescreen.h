@@ -36,6 +36,11 @@ public:
 // virtual functions named by their slot are not read yet.
 class cFEScreen : public cFEGroup {
 public:
+    // One of a screen's button functions. pad is the controller, and the answer is whether the
+    // screen used the button.
+    typedef bool (cFEScreen::*ButtonFunction)(int pad);
+    bool CallButton(int pad, ButtonFunction function) { return (this->*function)(pad); }
+
     cFEScreen(const char* name, bool visible, bool enabled, int x, int y, int width, int height,
               int layer);
     virtual ~cFEScreen();
