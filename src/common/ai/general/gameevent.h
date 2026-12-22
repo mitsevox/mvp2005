@@ -19,11 +19,33 @@ enum eGameEvent {
     ANIMEVENT_SWING_BREAKS_STRIKEPLANE = 0x01,
     ANIMEVENT_SWING_SWEETSPOT = 0x03,
     ANIMEVENT_SWING_COMPLETE = 0x04,
+    ANIMEVENT_SWING_END_CHECK_SWING = 0x05,
+    ANIMEVENT_RELEASEBALL = 0x09,
+    ANIMEVENT_CATCHBALL = 0x0A,
+    ANIMEVENT_BLEND = 0x0B,
     ANIMEVENT_SLIDE = 0x0C,
     ANIMEVENT_LEFT = 0x0D,
     ANIMEVENT_RIGHT = 0x0E,
     ANIMEVENT_STARTSWING = 0x10,
+    ANIMEVENT_FACIALANIM = 0x12,
+    ANIMEVENT_HATANIM = 0x13,
+    ANIMEVENT_HANDANIM = 0x15,
+    ANIMEVENT_HANDANIM_IDLE = 0x16,
+    ANIMEVENT_HANDANIM_CLOSED = 0x17,
+    ANIMEVENT_HANDANIM_HOLDBALL = 0x18,
+    ANIMEVENT_DIRTEVENT = 0x19,
+    ANIMEVENT_ACCESSORIZE = 0x1A,
+    ANIMEVENT_TAGRUNNER = 0x1C,
+    ANIMEVENT_BEGINWARP = 0x1E,
+    ANIMEVENT_ENDWARP = 0x1F,
+    ANIMEVENT_HEADTRACKING = 0x20,
+    ANIMEVENT_SWITCHBALLHAND = 0x21,
     ANIMEVENT_AUDIOTRIGGER = 0x22,
+    ANIMEVENT_LAUNCHTWOMANMOVE = 0x23,
+    ANIMEVENT_DROPBALL = 0x24,
+    ANIMEVENT_NOPLAYERCOLLISIONS = 0x25,
+    ANIMEVENT_LOOSEBALL = 0x26,
+    ANIMEVENT_CHANGEACTIONSTATE = 0x28,
     ANIMEVENT_SIGNATUREHOMERUNTOFIRSTCELEBRATION = 0x29,
 
     BASEBALLEVENT_START_OF_GAME = 0x2A,
@@ -124,6 +146,7 @@ enum eGameEvent {
     PLAYEREVENT_HOMEPLATECOLLISION = 0x8C,
     PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY = 0x8D,
     PLAYEREVENT_BATTERSWINGSATPITCH = 0x8E,
+    PLAYEREVENT_ACTIONSTICKCATCH = 0x8F,
     PLAYEREVENT_BATTING_MILESTONE = 0x90,
     PLAYEREVENT_PITCHING_MILESTONE = 0x91,
     TEAMEVENT_NEW_DEFENSIVE_STRATEGY = 0x92,
@@ -753,14 +776,24 @@ public:
 // A fielder throws the ball.
 class cThrowEvent : public cGameEvent {
 public:
-    cThrowEvent();
+    cThrowEvent() : cGameEvent(PLAYEREVENT_THROW)
+    {
+        mPlayer = 0;
+        mReceiver = 0;
+        mUnk10 = 0.0f;
+        mBall = 0;
+        mIsLow = 0;
+        mIsTracked = 0;
+    }
+
+    void SetUnk10(float value) { mUnk10 = value; }
 
     cPlayer* mPlayer;           // 0x08
     cPlayer* mReceiver;         // 0x0C who the throw is for
-    int mUnk10;                 // 0x10
+    float mUnk10;               // 0x10 a quarter of the throwing animation's number
     cBallActor* mBall;          // 0x14
-    int mUnk18;                 // 0x18 two flags the replays keep
-    int mUnk1C;                 // 0x1C
+    int mIsLow;                 // 0x18 the throw ends up to two feet under the ground
+    int mIsTracked;             // 0x1C the receiver is the fielder the fielding AI tracks
 };
 
 // A fielder catches the ball or fails to.
@@ -769,36 +802,42 @@ public:
     cCaughtEvent() : cGameEvent(PLAYEREVENT_CAUGHT)
     {
         mUnk24 = 0;
-        mUnk3C = 0;
-        mUnk28 = 0;
-        mUnk2C = 0;
-        mUnk30 = 0;
-        mUnk34 = 0;
-        mUnk38 = 0;
-        mUnk40 = -1;
-        mUnk44 = -1;
+        mIsOut = 0;
+        mIsJuggle = 0;
+        mIsBackHand = 0;
+        mIsBareHand = 0;
+        mIsOverShoulder = 0;
+        mIsOverhead = 0;
+        mOutBase = -1;
+        mNearestBase = -1;
     }
 
-    void Set(cPlayer* player, int unk10, int kind, int unk14);
     cPlayer* GetPlayer() const { return mPlayer; }
-    int GetUnk44() const { return mUnk44; }
+    int GetNearestBase() const { return mNearestBase; }
+
+    // Records the fielder, who threw the ball, how it was caught and what play the ball was on.
+    void Set(cPlayer* player, cPlayer* thrower, int kind, int play);
+    void SetDifficulty(float value) { mDifficulty = value; }
+    void SetDistance(float value) { mDistance = value; }
+    void SetCaught(int caught) { mCaught = caught; }
+    void SetIsOverhead(int value) { mIsOverhead = value; }
 
     int mKind;                  // 0x08 what kind of catch it was
     cPlayer* mPlayer;           // 0x0C
-    int mUnk10;                 // 0x10
-    int mUnk14;                 // 0x14 why it was not caught: 1 to 4
-    float mUnk18;               // 0x18
-    float mUnk1C;               // 0x1C a measure the replays keep
+    cPlayer* mThrower;          // 0x10
+    int mPlay;                  // 0x14 what the ball was on (eBallPlay)
+    float mDifficulty;          // 0x18 0 for a routine catch to 1 for an extreme one
+    float mDistance;            // 0x1C from the ball to the hand
     int mCaught;                // 0x20
-    int mUnk24;                 // 0x24 flags the replays keep
-    int mUnk28;                 // 0x28
-    int mUnk2C;                 // 0x2C
-    int mUnk30;                 // 0x30
-    int mUnk34;                 // 0x34
-    int mUnk38;                 // 0x38
-    int mUnk3C;                 // 0x3C
-    int mUnk40;                 // 0x40
-    int mUnk44;                 // 0x44 a number the replays keep
+    int mUnk24;                 // 0x24 a flag the replays keep
+    int mIsJuggle;              // 0x28
+    int mIsBackHand;            // 0x2C
+    int mIsBareHand;            // 0x30
+    int mIsOverShoulder;        // 0x34
+    int mIsOverhead;            // 0x38 missed because the ball was too high
+    int mIsOut;                 // 0x3C somebody is out by the catch
+    int mOutBase;               // 0x40 at which base, or -1
+    int mNearestBase;           // 0x44 the base within 6 feet of the fielder, or -1
 };
 
 // The ball is thrown to the base a runner is stealing.
@@ -823,12 +862,26 @@ public:
 // A fielder drops the ball.
 class cDroppedBallEvent : public cGameEvent {
 public:
-    cDroppedBallEvent();
+    cDroppedBallEvent() : cGameEvent(PLAYEREVENT_DROPPED_BALL)
+    {
+        mPlayer = 0;
+    }
+    virtual ~cDroppedBallEvent() {}
+
+    void SetCaught(int caught) { mCaught = caught; }
+    void SetIsTip(int value) { mIsTip = value; }
 
     cPlayer* mPlayer;           // 0x08
     int mCaught;                // 0x0C the replays take it for a catch when set
-    int mUnk10;                 // 0x10
-    int mUnk14;                 // 0x14
+    int mIsTip;                 // 0x10 it glanced off the glove
+    int mIsDive;                // 0x14 set for a tip alone
+};
+
+// A fielder the player steers with the action stick catches the ball.
+class cActionStickCatchEvent : public cGameEvent {
+public:
+    cActionStickCatchEvent() : cGameEvent(PLAYEREVENT_ACTIONSTICKCATCH) {}
+    virtual ~cActionStickCatchEvent() {}
 };
 
 // The ball hits a player.
@@ -845,10 +898,11 @@ public:
 // A runner runs into the catcher.
 class cHomePlateCollisionEvent : public cGameEvent {
 public:
-    cHomePlateCollisionEvent();
+    cHomePlateCollisionEvent() : cGameEvent(PLAYEREVENT_HOMEPLATECOLLISION) {}
+    virtual ~cHomePlateCollisionEvent() {}
 
     cPlayer* mRunner;           // 0x08
-    int mUnkC;                  // 0x0C
+    cPlayer* mCatcher;          // 0x0C
 };
 
 // The pitcher breaks a rule of the delivery.
@@ -888,13 +942,15 @@ public:
     int mSurface; // 0x08 what the ball hit
 };
 
-// A runner slides into a fielder to break up a double play.
+// A runner slides at a fielder who throws, to break up a double play.
 class cSlideEvent : public cGameEvent {
 public:
-    cSlideEvent();
+    cSlideEvent() : cGameEvent(PLAYEREVENT_SLIDE_TO_KILL_DOUBLEPLAY) {}
 
-    cPlayer* mRunner;           // 0x08
-    int mUnkC;                  // 0x0C a flag the replays keep
+    void SetUnkC(int value) { mUnkC = value; }
+
+    cPlayer* mThrower;          // 0x08 the fielder the runner slides at
+    int mUnkC;                  // 0x0C a flag the replays keep: ReleaseBall sets it to 1
 };
 
 // Somebody is thrown out of the game, for the audio.

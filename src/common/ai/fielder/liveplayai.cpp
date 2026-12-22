@@ -35,8 +35,6 @@ extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
 extern "C" int fn_801F1DB4(cLivePlayAI* ai, const COORD3& point, int option);
 extern "C" void fn_801EF59C(cLivePlayAI* ai, int option);
 extern "C" void fn_802296D0(cLivePlayAI* ai, int option);
-extern "C" float fn_8024796C(cPlayer* player, float distance, int, int, int, int,
-                              const float* heading, const float* speed, int);
 extern "C" float fn_80191068(cBallActor* ball, const COORD3& point, COORD3* nearest, float start,
                              float end, float* distance);
 extern "C" bool fn_801F4580(cLivePlayAI* ai, cPlayer* runner, int base);
@@ -314,7 +312,7 @@ float cLivePlayAI::EstimateFielderTravelTime(cPlayer* fielder)
     float distance = Sqrt(FlatDistanceSquared(from, mPredictions.mUnk52C));
     distance = distance >= 0.0f ? distance : 0.0f;
     float speed = fielder->GetFastRunSpeed();
-    return fn_8024796C(fielder, distance, 0, 3, 10, 1, &heading, &speed, 0);
+    return fielder->GetRunTime(distance, 0, 3, 10, 1, &heading, &speed, 0);
 }
 
 // Finds the fielder nearest a point who is not one of the players given, or 0.
@@ -947,7 +945,7 @@ cPlayer* cLivePlayAI::GetBallPlayerFor(cBallActor* ball, cPlayer* player)
         if (target == player)
             target = GetDefender(INFIELD_PITCHER);
     } else if (ball->mUnk38C == 3) {
-        cPlayer* receiver = (cPlayer*)ball->mUnk374;
+        cPlayer* receiver = ball->mUnk374;
         target = receiver == player ? ball->mUnk378 : receiver;
     } else if (mSituation.mSelectedFielderSlot != -1) {
         target = GetDefender(mSituation.mSelectedFielderSlot);
@@ -1132,7 +1130,7 @@ int cLivePlayAI::Unk801F4EF4(int base, int slot)
     cBallActor* ball = mScene->mBall;
     int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
     if (coverSlot != -1 && ball->mUnk378 == GetDefender(slot) &&
-        (cPlayer*)ball->mUnk374 == GetDefender(coverSlot))
+        ball->mUnk374 == GetDefender(coverSlot))
         return 0;
     if (base == 3 && slot != INFIELD_CATCHER)
         return CountRunnersForTest(3) > 1;

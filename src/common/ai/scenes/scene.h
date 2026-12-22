@@ -181,7 +181,7 @@ public:
     void OnBallPutInPlay();
     void OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason);
     void OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail);
-    void OnRunnerPlayEvent(int event, cPlayer* player, cPlayer* runner);
+    void OnRunnerPlayEvent(int event, cBallActor* ball, cPlayer* player);
     void RefreshRosterAssignments();
     void ResetFieldingAndPitchCountdown();
     int GetWindupEvent();

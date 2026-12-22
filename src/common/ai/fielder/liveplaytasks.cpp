@@ -960,7 +960,7 @@ bool cLivePlayAI::IsMiddleInfielderReceiving(cPlayer* player, int wide)
     if (ball->mAttachedPlayer == player) {
         if (ball->mUnk390 != 3)
             return false;
-    } else if (ball->mUnk38C != 3 || (cPlayer*)ball->mUnk374 != player) {
+    } else if (ball->mUnk38C != 3 || ball->mUnk374 != player) {
         return false;
     }
     return true;
@@ -1703,11 +1703,11 @@ void cLivePlayAI::UpdateTask6(int slot, FielderTaskRecord* record)
     }
     if (ball->mUnk38C == 3) {
         if (ball->mUnk380 == 1) {
-            if ((cPlayer*)ball->mUnk374 != fielder) {
+            if (ball->mUnk374 != fielder) {
                 SelectTaskFielder(slot);
                 ClearSelectedTasks(0, 0);
                 QueueTask41();
-                if ((cPlayer*)ball->mUnk374 == ball->mUnk378) {
+                if (ball->mUnk374 == ball->mUnk378) {
                     if (IsUserFielding() == 1)
                         fn_801EC944(this, ball->mUnk378->mInt460);
                     else
@@ -1800,9 +1800,8 @@ void cLivePlayAI::UpdateTask36(int slot, FielderTaskRecord*)
     } else if (ball->mAttachedPlayer == 0 && ball->mUnk374) {
         SelectTaskFielder(slot);
         if (mSituation.mBaseAssignments90.mSlots[BASE_HOME]
-            == ((cPlayer*)ball->mUnk374)->mInt460) {
-            if (IsUserFielding() == 1
-                && ((cPlayer*)ball->mUnk374)->mInt460 == INFIELD_CATCHER) {
+            == ball->mUnk374->mInt460) {
+            if (IsUserFielding() == 1 && ball->mUnk374->mInt460 == INFIELD_CATCHER) {
                 ClearSelectedTasks(0, 0);
                 QueueTask48(BASE_HOME, ball->mUnk378);
             } else {
@@ -1861,7 +1860,7 @@ bool cLivePlayAI::CanRunnerBeatThrowHome()
     cBallActor* ball = mBall;
     if (mSituation.mRunnerSelection.mUnk18 == 1)
         return false;
-    if (mSituation.mBaseAssignments90.mSlots[BASE_HOME] != ((cPlayer*)ball->mUnk374)->mInt460)
+    if (mSituation.mBaseAssignments90.mSlots[BASE_HOME] != ball->mUnk374->mInt460)
         return false;
     cPlayer* runner = 0;
     if (!HasRunnerForBaseTest(2, BASE_HOME, &runner))
@@ -2516,7 +2515,7 @@ bool cLivePlayAI::QueuePitcherAlternateHomeTask()
 bool cLivePlayAI::FollowThrowToBase(int slot)
 {
     cBallActor* ball = mScene->mBall;
-    cPlayer* receiver = (cPlayer*)ball->mUnk374;
+    cPlayer* receiver = ball->mUnk374;
     if (ball->mAttachedPlayer == 0 && receiver) {
         int base = mSituation.mBaseAssignments90.FindLastAssignedBase(receiver->mInt460);
         SelectTaskFielder(slot);

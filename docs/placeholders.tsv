@@ -59,7 +59,6 @@ class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
 class	cSceneUnk724	src/unk/scenerender.h
-class	cSub5F4	src/common/ai/player/player.h
 class	cUnk8061FE10	src/common/ai/player/player.cpp
 class	cUnkPrices	src/common/database/owneritems.h
 declared	Candidate::ClearUnk20	src/common/ai/fielder/liveplaytasks.h
@@ -86,6 +85,7 @@ declared	cActionGoal17::GetUnk4C	src/common/animation/movementgoal.h
 declared	cActionGoal17::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk2::IsUnk4CSet	src/common/animation/actiongoal2.h
+declared	cActionGoalUnk5::GetUnk54	src/common/animation/actiongoal5.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
 declared	cActorModelPart::Slot2	src/common/animation/animactor.h
 declared	cActorModelPart::Slot3	src/common/animation/animactor.h
@@ -106,7 +106,6 @@ declared	cBallActor::GetUnk38C	src/common/ai/physics/ball.h
 declared	cCatchCandidates::ClearUnkB4	src/common/ai/fielder/liveplaytasks.h
 declared	cCatchCandidates::GetUnkB8	src/common/ai/fielder/liveplaytasks.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
-declared	cCaughtEvent::GetUnk44	src/common/ai/general/gameevent.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256B90	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256B98	src/common/ai/player/player.h
@@ -195,6 +194,7 @@ declared	cPlayerAction::SetUnk34	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk38	src/common/ai/player/player.h
 declared	cPlayerAction::SetUnk40	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
+declared	cPlayerRunnerWatch::HasUnk94	src/common/ai/player/player.h
 declared	cPoseNode::PoseSlot9	src/gamelib/animlib/posenode.h
 declared	cPresentationCamera::Slot10	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot3	src/common/camera/presentationcamera.h
@@ -216,12 +216,14 @@ declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
 declared	cSceneUnk724::ClientSlot5	src/unk/scenerender.h
 declared	cSharedRenderClient::ClientSlot5	src/unk/native_render_model.h
+declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
 declared	cStadiumAssets::GetUnkAEC	src/common/assetmanager/assetmanager.h
 declared	cStadiumScoreboard::ClientSlot5	src/common/ai/general/stadium.h
 declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
 declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
+declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
 declared	cUserPickupBallGoal::GetUnk48	src/common/animation/userpickupballgoal.h
 declared	cUserPickupBallGoal::GetUnk60	src/common/animation/userpickupballgoal.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
