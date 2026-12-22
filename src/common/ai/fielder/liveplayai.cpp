@@ -20,7 +20,6 @@
 #include "gamelib/corelib/geometry.h"
 #include "gc/exception/positioniterator.h"
 
-extern "C" void fn_801EB200(cLivePlayAI* ai, cFielderCommandSet* commands);
 extern "C" void fn_801EBEE8(cLivePlayAI* ai, cFielderCommandSet* commands);
 extern "C" void fn_801EDEF4(cLivePlayAI* ai, int base, int option);
 extern "C" void fn_801F0194(cLivePlayAI* fielder, int slot, int option);
@@ -36,6 +35,10 @@ extern "C" int fn_801F1DB4(cLivePlayAI* ai, const COORD3& point, int option);
 extern "C" void fn_801EF59C(cLivePlayAI* ai, int option);
 extern "C" void fn_802296D0(cLivePlayAI* ai, int option);
 extern "C" bool fn_801F4580(cLivePlayAI* ai, cPlayer* runner, int base);
+extern "C" void fn_8021AA44(cLivePlayAI* ai, int base, int slot);
+extern "C" void fn_8022C778(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
+extern "C" void fn_8022D304(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
+extern float lbl_8061D02C;
 int CompareAssignmentOptions(const void* left, const void* right);
 extern "C" void fn_801F8E50(FieldingAssignmentOptions* options);
 extern "C" void fn_801F91AC(FieldingAssignmentOptions* options);
@@ -235,7 +238,7 @@ int cLivePlayAI::UpdateLivePlay(cFielderCommandSet* commands)
             AssignFirstTasks(commands);
             break;
         case 3:
-            fn_801EB200(this, commands);
+            UpdateTasks(commands);
             mUnk3A6C++;
             break;
         }
@@ -512,6 +515,216 @@ void cLivePlayAI::AssignFirstTasks(cFielderCommandSet* commands)
     mSituation.mUnk5FC.Clear();
 }
 
+// Runs every fielder's first task for one frame. A task that is over makes room for the next one,
+// and a fielder with none left gets task 41. A hurt fielder who is over seven feet from the ball,
+// or whose injury is of kind 1, drops out of the play.
+void cLivePlayAI::UpdateTasks(cFielderCommandSet* commands)
+{
+    float now = mScene->GetFrameTime();
+    Unk801F7EA4();
+    UpdatePlayTimeLimit();
+    UpdateFielderOnBall();
+    const float interval = 29.0f / 60.0f;
+    float last = mSituation.mCatchCandidates.mUnk0;
+    if (last + interval < now && last > 0.0f) {
+        UpdateRunnerWatches();
+        FinishRunnerWatches();
+        mSituation.mCatchCandidates.SetUnk0(mScene->GetFrameTime());
+    }
+    if (IsUserFielding() == 1)
+        mBaseControls.ClearReleasedBaseControl();
+    for (cPositionIterator it(mScene, POSITIONS_FIELDERS);
+         it.GetPosition() != cPositionIterator::END; ++it) {
+        cPlayer* fielder = GetDefender(it.GetPosition());
+        FielderTaskRecord* record = GetTasks(it.GetPosition());
+        cFielderAIUnkC4* controls = &mBaseControls;
+        if (fielder == controls->mControlledFielder && controls->mUnkC > 0.0f)
+            controls->mUnkC -= gFrameStep * (1.0f / 60.0f);
+        if (fielder->mFlag71C_1000)
+            continue;
+        if (mSituation.mHurtFielder == fielder && mSituation.mUnk64 == 0) {
+            int base = mSituation.mBaseAssignments90.FindLastAssignedBase(it.GetPosition());
+            if (base != -1) {
+                mSituation.mBaseAssignments90.Clear(base);
+                fn_801EDEF4(this, base, 0);
+            }
+            int backup = mSituation.mBaseAssignmentsA4.FindLastAssignedBase(it.GetPosition());
+            if (backup != -1)
+                mSituation.mBaseAssignmentsA4.Clear(backup);
+            cBallActor* ball = mScene->mBall;
+            float distance = FlatDistanceSquared(fielder->mPosition, ball->mPosition);
+            const float far = 84.0f * 84.0f;
+            if (distance > far || mSituation.mHurtKind == 1) {
+                mSituation.mUnk64 = 1;
+                if (ball->mAttachedPlayer == 0 && ball->mAction != 3)
+                    ChaseLooseBall(it.GetPosition());
+                SelectTaskFielder(it.GetPosition());
+                ClearBothBaseAssignments(it.GetPosition());
+                ClearSelectedTasks(1, 1);
+                QueueHurtTask(mSituation.mHurtKind);
+            }
+        }
+        if (record->mList.mCount) {
+            FielderTask& task = record->mList.mTasks[0];
+            if (task.mUnk9C == 1) {
+                switch (task.mCode) {
+                case 0:
+                    task.mUnk80 = 0.001f;
+                    break;
+                case 1:
+                    break;
+                case 2:
+                    UpdateTask2(it.GetPosition(), record);
+                    break;
+                case 3:
+                    RebuildBaseTaskWithTargetPlayer(it.GetPosition(), record);
+                    break;
+                case 7:
+                    UpdateTask7(it.GetPosition(), record);
+                    break;
+                case 12:
+                    UpdateTask12(it.GetPosition(), record);
+                    break;
+                case 8:
+                    UpdateTimedFielderTask(it.GetPosition(), record);
+                    break;
+                case 5:
+                    UpdateTask5(it.GetPosition(), record);
+                    break;
+                case 4:
+                    ResetTaskOptionsForOtherHolder(it.GetPosition(), record);
+                    break;
+                case 13:
+                    UpdateTask13(it.GetPosition(), record);
+                    break;
+                case 14:
+                    UpdateTask14(it.GetPosition(), record);
+                    break;
+                case 15:
+                    UpdateTask15(it.GetPosition(), record);
+                    break;
+                case 6:
+                    UpdateTask6(it.GetPosition(), record);
+                    break;
+                case 9:
+                    UpdateTask9(it.GetPosition(), record);
+                    break;
+                case 10:
+                    UpdateTask10(it.GetPosition(), record);
+                    break;
+                case 11:
+                    UpdateTask11(it.GetPosition(), record);
+                    break;
+                case 16:
+                    UpdateTask16(it.GetPosition(), record);
+                    break;
+                case 17:
+                    UpdateTask17(it.GetPosition(), record);
+                    break;
+                case 18:
+                    UpdateTask18(it.GetPosition(), record);
+                    break;
+                case 19:
+                    UpdateTask19(it.GetPosition(), record);
+                    break;
+                case 20:
+                    UpdateTask20(it.GetPosition(), record);
+                    break;
+                case 21:
+                    UpdateTask21(it.GetPosition(), record);
+                    break;
+                case 23:
+                    UpdateTask23(it.GetPosition(), record);
+                    break;
+                case 24:
+                    UpdateTask24(it.GetPosition(), record);
+                    break;
+                case 25:
+                    UpdateTask25(it.GetPosition(), record);
+                    break;
+                case 26:
+                    UpdateTask26(it.GetPosition(), record);
+                    break;
+                case 27:
+                    UpdateTask27(it.GetPosition(), record);
+                    break;
+                case 28:
+                    UpdateTask28(it.GetPosition(), record);
+                    break;
+                case 29:
+                    UpdateTask29(it.GetPosition(), record);
+                    break;
+                case 30:
+                    UpdateTask30(it.GetPosition(), record);
+                    break;
+                case 31:
+                    UpdateTask31(it.GetPosition(), record);
+                    break;
+                case 32:
+                    UpdateTask32(it.GetPosition(), record);
+                    break;
+                case 33:
+                    UpdateTask33(it.GetPosition(), record);
+                    break;
+                case 34:
+                    UpdateTask34(it.GetPosition(), record);
+                    break;
+                case 35:
+                    UpdateTask35(it.GetPosition(), record);
+                    break;
+                case 36:
+                    UpdateTask36(it.GetPosition(), record);
+                    break;
+                case 37:
+                    UpdateTask37(it.GetPosition(), record);
+                    break;
+                case 38:
+                    break;
+                case 39:
+                    UpdateTask39(it.GetPosition(), record);
+                    break;
+                case 41:
+                    UpdateTask41(it.GetPosition(), record);
+                    break;
+                case 42:
+                    UpdateTask42(it.GetPosition(), record);
+                    break;
+                case 43:
+                    UpdateTask43(it.GetPosition(), record);
+                    break;
+                case 44:
+                    ResetTaskOptionsAndRefreshAssignments(it.GetPosition(), record);
+                    break;
+                case 45:
+                    UpdateTask45(it.GetPosition(), record);
+                    break;
+                case 46:
+                    UpdateTask46(it.GetPosition(), record);
+                    break;
+                case 47:
+                    UpdateTask47(it.GetPosition(), record);
+                    break;
+                case 48:
+                    fn_8022C778(this, it.GetPosition(), record);
+                    break;
+                case 49:
+                    fn_8022D304(this, it.GetPosition(), record);
+                    break;
+                }
+            }
+            if (task.mUnk80 >= 0.0f && now > task.mUnk80
+                && EndTask(record, it.GetPosition()) == 1)
+                record->mList.RemoveFirst();
+        } else {
+            SelectTaskFielder(it.GetPosition());
+            ClearBothBaseAssignments(it.GetPosition());
+            QueueTask41();
+        }
+    }
+    fn_801EBEE8(this, commands);
+    Unk801F1CA0();
+}
+
 // Works out from scratch who can field a batted ball.
 void cLivePlayAI::PredictBattedBall()
 {
@@ -566,6 +779,67 @@ void cLivePlayAI::CoverPlay(int play)
     (this->*cover)();
     if (play != 1)
         mScene->mUnk700->mPitcherAI->ClearUnk18();
+}
+
+// Called when a fielder's first task has run out of time. Returns whether it comes off their list.
+// A catch gets more time while the ball will pass within 30 inches of where it is to be caught, and
+// else somebody is sent after the ball. After a chase or a pickup the user's fielders are given out
+// again, and the computer's fielder goes after the ball once more. Task 42 goes on.
+bool cLivePlayAI::EndTask(FielderTaskRecord* record, int slot)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    if (task.UsesCatchAnimation() == 1) {
+        float end = 0.0f;
+        bool waiting = false;
+        cPlayer* fielder = GetDefender(slot);
+        cBallActor* ball = mBall;
+        if (fielder->mActions) {
+            cCatchGoal* goal = fielder->mActions->GetCatch();
+            if (goal && goal->mUnk0C == 4) {
+                float left = goal->GetPlayTime();
+                if (left > 0.0f) {
+                    const float near = 30.0f * 30.0f;
+                    COORD3 point = ball->GetPositionAfter(left);
+                    COORD3 catchPoint = task.mUnk44;
+                    if (LengthSquared(Subtract(point, catchPoint)) < near) {
+                        waiting = true;
+                        end = task.mUnk84 + left + lbl_8061D02C;
+                    }
+                }
+            }
+        }
+        if (waiting == 1)
+            task.mUnk80 = end;
+        else
+            ChaseLooseBall(slot);
+        return false;
+    }
+    if (task.mCode == 42)
+        return false;
+    if (task.mCode == 13 || task.mCode == 10 || task.mCode == 11) {
+        if (task.mCode == 13) {
+            cBallActor* ball = mBall;
+            if (ball->mAttachedPlayer == 0
+                && (ball->GetAction() == BALL_LOOSE || ball->GetAction() == BALL_THROWN)) {
+                COORD3 position = ball->mPosition;
+                COORD3 direction = Normalize(GetGroundPoint(ball->GetVelocityAfter(0.0f)));
+                if (IsHeadedFor(position, direction, task.mUnk44, 0, 0) == false)
+                    UpdateRunnerWatchForBallState(GetDefender(slot), ball);
+            }
+        }
+        if (IsUserFielding() == 1) {
+            fn_801EC944(this, slot);
+        } else {
+            record->Clear();
+            ChaseLooseBall(slot);
+        }
+        return false;
+    }
+    if (task.mCode == 43) {
+        cPlayer* fielder = GetDefender(slot);
+        return true;
+    }
+    return true;
 }
 
 // Sends somebody after a ball that is loose. Slot is the fielder who lost it, or -1 for the one
@@ -692,6 +966,44 @@ bool cLivePlayAI::IsFreeToCover(int slot, int base)
     return false;
 }
 
+// Lets the user's fielder with the ball take over a base from the fielder who covers it, once they
+// have been within eleven feet of it for 1.5 seconds, or at once with a runner close to it.
+bool cLivePlayAI::GiveBaseToBallHolder(int base, int slot)
+{
+    bool given = false;
+    if (IsUserFielding() == 1) {
+        cPlayer* holder = mBall->mAttachedPlayer;
+        if (holder) {
+            int holderSlot = holder->mInt460;
+            if (mFielderAI->HasActivePrimaryFielderSlot(holderSlot) == 1 && holderSlot != slot) {
+                COORD3 basePoint = kBasePositions[base];
+                COORD3 here = GetGroundPoint(holder->GetHipsAtTime(0.2f));
+                float distance = FlatLengthSquared(Subtract(basePoint, here));
+                if (distance < 360.0f * 360.0f) {
+                    int near = -1;
+                    if (distance < 132.0f * 132.0f)
+                        near = base;
+                    cPlayerRunnerWatch* watch = holder;
+                    watch->SetUnk9C(near);
+                    float wait = 0.0f;
+                    if (!mScene->mUnk700->mRunnerAI->FindClosestRunnerToBase(base))
+                        wait = 1.5f;
+                    if (watch->mInt9C == base
+                        && mScene->GetFrameTime() - watch->mFloatA0 >= wait) {
+                        mSituation.mBaseAssignments90.Clear(base);
+                        mSituation.mBaseAssignments90.SetSlot(base, holderSlot);
+                        given = true;
+                        SelectTaskFielder(slot);
+                        ClearSelectedTasks(1, 0);
+                        fn_8021AA44(this, base, holderSlot);
+                    }
+                }
+            }
+        }
+    }
+    return given;
+}
+
 // Releases the last base assigned to the fielder and reports whether an assignment existed.
 bool cLivePlayAI::ClearFielderBaseAssignment(int slot)
 {
@@ -702,6 +1014,36 @@ bool cLivePlayAI::ClearFielderBaseAssignment(int slot)
         mSituation.mBaseAssignmentsA4.Clear(base);
     }
     return cleared;
+}
+
+// Whether a fielder may take over a base: when they cover it already, or its coverer is after a ball
+// that is to be caught over 12 feet from it.
+bool cLivePlayAI::CanTakeBase(int base, int slot)
+{
+    bool can = false;
+    int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
+    if (coverSlot == slot) {
+        can = true;
+    } else if (coverSlot != -1) {
+        FielderTaskList& tasks = GetTasks(coverSlot)->mList;
+        FielderTask* task = 0;
+        int i;
+        for (i = 0; i < tasks.mCount; i++) {
+            task = &tasks.mTasks[i];
+            if (task->IsSkippedInBallTaskSearch() != 1)
+                break;
+        }
+        if (i < tasks.mCount && task->HasBallTarget() == 1) {
+            COORD3 point = gNoCoords;
+            if (task->mUseSelectedCatchPoint == 1)
+                point = mSituation.mUnk7C;
+            else
+                point = task->mUnk44;
+            if (FlatDistanceSquared(point, GetBasePosition(base)) > 144.0f * 144.0f)
+                can = true;
+        }
+    }
+    return can;
 }
 
 // Notes when and where the fielder the user now controls meets the ball. When somebody has the ball
@@ -1265,7 +1607,7 @@ void cLivePlayAI::AdjustCatchPoint(cPlayer* fielder)
     if (moved < away)
         return;
     COORD3 nearest = gZeroCoord3;
-    passTime = ball->FindNearestTime(task.mUnk44, &nearest, start, end, &distance);
+    passTime = ball->FindNearestTime(task.mUnk44, start, end, &nearest, &distance);
     task.mUnkC4 = 1;
     const float reach = 18.0f;
     if (distance > reach && !IsAnimationCode20To27(fielder, 0)) {

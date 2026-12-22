@@ -11,7 +11,7 @@ extern "C" void fn_80205FA8(FieldingPredictor* predictor, int mode);
 
 // Finds somebody to cover the base of a fielder who goes for the batted ball, when it is some
 // runner's next base. When Unk801EA458 passes, a runner who has reached it counts too.
-void cLivePlayAI::CoverBaseLeftForBall(int slot, const COORD3* point, float)
+void cLivePlayAI::CoverBaseLeftForBall(int slot, float, const COORD3* point)
 {
     if (mSituation.mUnk0 != 1)
         return;

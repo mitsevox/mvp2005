@@ -465,7 +465,7 @@ public:
 
 class cPlayer;
 
-// The settings for how the fielders play the ball, all shared. In progress: only these two of its
+// The settings for how the fielders play the ball, all shared. In progress: only these four of its
 // values have a known use.
 class cPlayerFieldingTuning {
 public:
@@ -473,10 +473,14 @@ public:
     virtual ~cPlayerFieldingTuning() {}
 
     float GetAssistTimeScale() { return sAssistTimeScale; }
+    float GetStickAimCosine() { return sStickAimCosine; }
     float GetPlayTimeLimit() { return sPlayTimeLimit; }
+    float GetRelayFeet() { return sRelayFeet; }
 
     static float sAssistTimeScale;
+    static float sStickAimCosine;
     static float sPlayTimeLimit;
+    static float sRelayFeet;
 };
 
 // The settings for how soon a fielder reacts to a batted ball, all shared. A fielding rating picks

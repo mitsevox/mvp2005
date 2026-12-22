@@ -158,6 +158,13 @@ struct FielderTaskList {
             mTasks[i].~FielderTask();
         mCount = 0;
     }
+    // Takes the first task off the list.
+    void RemoveFirst()
+    {
+        mCount--;
+        for (int i = 0; i < mCount; i++)
+            mTasks[i] = mTasks[i + 1];
+    }
     // Puts one more task on the list, which is emptied first when it is full.
     FielderTask* Add()
     {

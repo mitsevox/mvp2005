@@ -69,9 +69,11 @@ public:
     int GetUnk20();
     void ClearUnkB4() { mUnkB4 = 0; }
     int GetUnkB8() { return mUnkB8; }
+    void SetUnk0(float value) { mUnk0 = value; }
 
 private:
     friend class FieldingPredictor;
+    friend class cLivePlayAI;
 
     float mUnk0;                 // 0x00 -99.0 on full reset
     int mCount;                  // 0x04 number of current candidates

@@ -397,7 +397,7 @@ protected:
     void FinishRunnerWatches();
     bool ShouldCancelThrow(cPlayer* fielder, FielderTask* task);
     void AdjustCatchPoint(cPlayer* fielder);
-    void CoverBaseLeftForBall(int slot, const COORD3* point, float);
+    void CoverBaseLeftForBall(int slot, float, const COORD3* point);
     void HaveFielderCoverFor(int slot, int base, int leavingSlot, const COORD3*);
     void QueueTask27(const COORD3* point, float first, float second, int taskMode, int taskOption);
     void QueueTask29(int taskMode, int taskOption);
@@ -438,6 +438,32 @@ protected:
     void QueueTask46(int base, cPlayer* runner);
     void QueueTask47(cPlayer* runner);
     void QueueTask48(int base, cPlayer* thrower);
+    void UpdateTasks(cFielderCommandSet* commands);
+    bool EndTask(FielderTaskRecord* record, int slot);
+    bool GiveBaseToBallHolder(int base, int slot);
+    bool CanTakeBase(int base, int slot);
+    void QueueTask35(const COORD3* point, int base, int first, int second);
+    void QueueTask36(const COORD3* point, int base, int first, int second);
+    void QueueTask33(cPlayer* runner);
+    void UpdateTask16(int slot, FielderTaskRecord* record);
+    void UpdateTask17(int slot, FielderTaskRecord* record);
+    void UpdateTask18(int slot, FielderTaskRecord* record);
+    void UpdateTask19(int slot, FielderTaskRecord* record);
+    void UpdateTask20(int slot, FielderTaskRecord* record);
+    void UpdateTask26(int slot, FielderTaskRecord* record);
+    void UpdateTask29(int slot, FielderTaskRecord* record);
+    void UpdateTask34(int slot, FielderTaskRecord* record);
+    void UpdateTask41(int slot, FielderTaskRecord* record);
+    void FindOutfielderJob(int slot, FielderTaskRecord* record);
+    void FindCatcherJob(int slot, FielderTaskRecord* record);
+    void Unk802186FC(COORD3 target, int base, int hurry, int option);
+    void Unk80229EF8(int slot, int base, int otherSlot, int option);
+    void UpdateTask42(int slot, FielderTaskRecord* record);
+    void UpdateTask43(int slot, FielderTaskRecord* record);
+    void UpdateTask46(int slot, FielderTaskRecord* record);
+    void UpdateTask47(int slot, FielderTaskRecord* record);
+    void UpdateSelectedCatchTime(int slot);
+    void UpdateFielderOnBall();
 
     friend class cFielderAI;
 

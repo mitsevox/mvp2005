@@ -3,6 +3,7 @@
 // is not in the binary. The __LINE__ values are EA's, set with #line.
 #include "common/ai/fielder/liveplaytasks.h"
 #include "common/ai/fielder/fielderaiprivate.h"
+#include "common/ai/fielder/fieldergamecannon.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
@@ -11,6 +12,8 @@
 #include "common/ai/umpire/umpireai.h"
 #include "common/animation/animationmarkers.h"
 #include "common/animation/chooser.h"
+#include "common/animation/userpickupballgoal.h"
+#include "common/clamp.h"
 #include "gamelib/corelib/geometry.h"
 #include "gc/exception/floatcolor.h"
 #include "gc/exception/positioniterator.h"
@@ -19,23 +22,46 @@ extern "C" int fn_801E8C1C(cFielderAIPrivate* ai, int slot, int* base, cPlayer**
 extern "C" int fn_801E8EF4(cFielderAIPrivate* ai, int slot, cPlayer** runner);
 extern "C" void fn_80201864(cLivePlayAI* ai);
 extern "C" float fn_80218DCC(cLivePlayAI* ai, cPlayer* fielder, cPlayer* receiver, int option);
-extern "C" COORD3 fn_801E7478(cLivePlayAI* ai, int base, int slot, COORD3 ball);
+extern "C" void fn_801F1260(cLivePlayAI* ai, int slot);
 extern "C" bool fn_801E8810(cFielderAIPrivate* ai, float time, int slot, int base, float* push);
+extern "C" bool fn_801EED68(cLivePlayAI* ai, int base, int slot);
+extern "C" void fn_80206B08(FieldingPredictor* predictor);
+extern "C" bool fn_801EFD98(cLivePlayAI* ai, cPlayer** runner);
+extern "C" void fn_80209AC0(FieldingPredictor* predictor, int option);
+extern "C" void fn_80208C84(FieldingPredictor* predictor, int sliding, int option);
+extern "C" bool fn_801F5394(cLivePlayAI* ai, cPlayer* fielder, COORD3* move, float* push);
 extern "C" int fn_801EC944(cLivePlayAI* ai, int slot);
 extern "C" void fn_801F7B60(cLivePlayAI* ai, cPlayer* fielder, int base, FielderTask* task);
+extern "C" int fn_80210A90(cLivePlayAI* ai, cPlayer* thrower, cPlayer* fielder, int unk, int kind,
+                           int option, int base, int flag, COORD3 point, COORD3 facing,
+                           float* time, COORD3* hand, int a, int b);
 extern "C" void fn_80212AC0(cLivePlayAI* ai, COORD3* point, COORD3* facing);
 extern "C" void fn_801BCD3C(cUmpireAI* umpire, cBallActor* ball, cPlayer* fielder, int unused);
 extern int lbl_8061D138;
 extern "C" void fn_8021AA44(cLivePlayAI* ai, int base, int slot);
-extern "C" bool fn_8020CDA0(FielderSlotRules* rules, COORD3* point);
+extern "C" void fn_8021B6EC(cLivePlayAI* ai, int mode, int option);
+extern "C" void fn_80223A58(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
+extern "C" void fn_80224228(cLivePlayAI* ai, int slot, FielderTask* task);
+extern "C" void fn_80224630(cLivePlayAI* ai, int slot, FielderTask* task);
+extern "C" void fn_80228C1C(cLivePlayAI* ai);
+extern "C" void fn_80218AF8(cLivePlayAI* ai, int kind, int base, int option, int unk, int flag,
+                            COORD3 point, COORD3 hand, float time, COORD3 facing, int a);
 extern "C" void fn_8021A53C(cLivePlayAI* ai, const COORD3* from, const COORD3* to);
 extern "C" int fn_80225970(cLivePlayAI* ai, float* time);
 extern "C" bool fn_80226BC0(cLivePlayAI* fielder);
 extern "C" bool fn_802280E0(cLivePlayAI* ai, int slot);
 extern "C" int fn_802283E0(cLivePlayAI* ai, int check);
-extern "C" void fn_8022AB14(cLivePlayAI* ai, int slot, FielderTaskRecord* record);
 extern "C" void fn_802296D0(cLivePlayAI* ai, int option);
-extern "C" void fn_80229EF8(cLivePlayAI* fielder, int slot, int base, int otherSlot, int option);
+
+// The play time at which a player's action picks the ball up, or -1 when they are not picking it up.
+static inline float GetPickupTime(cPlayer* player)
+{
+    cPlayerAction* action = player->GetFirstAction();
+    cUserPickupBallGoal* goal = action ? action->GetPickup() : 0;
+    if (goal != 0)
+        return goal->GetPickupTime();
+    return -1.0f;
+}
 
 // Whether two points differ in any coordinate.
 static inline bool Differs(const COORD3& a, const COORD3& b)
@@ -110,23 +136,6 @@ FielderRanking::FielderRanking(cLivePlayData* data) : LivePlayRanking(data)
         (mRanks + it.GetPosition())->mScore = 0.0f;
         (mRanks + it.GetPosition())->mDistance = 0.0f;
     }
-}
-
-// A point on the ground.
-static inline COORD3 MakeGroundPoint(const float& x, const float& z)
-{
-    COORD3 ground = { 0.0f };
-    ground.x = x;
-    ground.z = z;
-    return ground;
-}
-
-// The point on the ground below another.
-static inline COORD3 GetGroundPoint(const COORD3& point)
-{
-    COORD3 ground;
-    ground = MakeGroundPoint(point.x, point.z);
-    return ground;
 }
 
 // Sorts by the distance to where the ball will be under control.
@@ -834,6 +843,52 @@ void cLivePlayAI::QueueTask32()
     task->mUnk50 = kMoundToHome;
 }
 
+// Has the selected fielder wait at a spot, facing it, to relay the throw to a base.
+void cLivePlayAI::QueueTask35(const COORD3* point, int base, int first, int second)
+{
+    cPlayer* fielder = GetDefender(mTaskFielderSlot);
+    FielderTask* task = mTaskFielder->Add();
+    task->mCode = 35;
+    task->mUnk80 = -1.0f;
+    task->mUnk4 = 12;
+    task->mUnkC = second;
+    task->mUnk8 = first;
+    task->mTargetBase = base;
+    task->mUnk9C = 1;
+    task->mUnk8C = 0.0f;
+    task->mUnk24 = 1;
+    task->mUnk38 = *point;
+    task->mUnk38.y = 0.0f;
+    task->mUnk44 = *point;
+    task->mUnk94 = 1;
+    task->mUnk50 = Subtract(*point, fielder->mPosition);
+    task->mUnk50.y = 0.0f;
+    task->mRemainingTime = 0.0f;
+}
+
+// Has the selected fielder wait at a spot, facing it, behind the one who relays the throw to a base.
+void cLivePlayAI::QueueTask36(const COORD3* point, int base, int first, int second)
+{
+    cPlayer* fielder = GetDefender(mTaskFielderSlot);
+    FielderTask* task = mTaskFielder->Add();
+    task->mCode = 36;
+    task->mUnk80 = -1.0f;
+    task->mUnk4 = 13;
+    task->mUnkC = second;
+    task->mUnk8 = first;
+    task->mTargetBase = base;
+    task->mUnk9C = 1;
+    task->mUnk8C = 0.0f;
+    task->mUnk24 = 1;
+    task->mUnk38 = *point;
+    task->mUnk38.y = 0.0f;
+    task->mUnk44 = *point;
+    task->mUnk94 = 1;
+    task->mUnk50 = Subtract(*point, fielder->mPosition);
+    task->mUnk50.y = 0.0f;
+    task->mRemainingTime = 0.0f;
+}
+
 // How far a fielder deep in the field has to throw: 1 for a throw within 170 feet, 2 for a longer
 // one, 0 for a fielder within 160 feet of home plate.
 int cLivePlayAI::GetThrowDepth(cPlayer* player, COORD3 point)
@@ -1224,7 +1279,7 @@ bool cLivePlayAI::QueueTask18(int base)
     SetAlternateFielderSlot(mTaskFielderSlot);
     SetAlternateFielderValue(base);
     SetTrackedFielderValue(base);
-    COORD3 spot = fn_801E7478(this, base, mTaskFielderSlot, point);
+    COORD3 spot = GetCutoffSpot(base, mTaskFielderSlot, point);
     FielderTask* task = mTaskFielder->Add();
     task->SetCode(18, 35);
     task->mUnk9C = 1;
@@ -1423,6 +1478,25 @@ void cLivePlayAI::QueueHurtTask(int kind)
     task->mUnkD4 = kind;
 }
 
+// Has the selected fielder stand and look a runner back to their base.
+void cLivePlayAI::QueueTask33(cPlayer* runner)
+{
+    cPlayer* fielder = GetDefender(mTaskFielderSlot);
+    FielderTask* task = mTaskFielder->Add();
+    task->SetCode(33, 4);
+    task->mUnk9C = 1;
+    task->mUnk88 = -1.0f;
+    task->mUnk80 = -1.0f;
+    task->mUnkC = 2;
+    task->mUnk8 = 1;
+    task->mUnk10 = 4;
+    task->mUnk38 = Flatten(fielder->GetPosition());
+    task->mRemainingTime = 99.0f;
+    task->mUnk94 = 1;
+    task->mTargetPlayer = runner;
+    task->mUnk50 = Subtract(Flatten(runner->GetPosition()), Flatten(fielder->GetPosition()));
+}
+
 // Has the selected fielder hold still for so many seconds, facing the ball, or second base when
 // they have it. With no time to wait they get a new job at once.
 void cLivePlayAI::QueueTask37(float time)
@@ -1493,7 +1567,7 @@ void cLivePlayAI::RebuildBaseTaskWithTargetPlayer(int slot, FielderTaskRecord* r
     FielderTask& task = record->mList.mTasks[0];
     SelectTaskFielder(slot);
     ClearSelectedTasks(0, 1);
-    fn_80229EF8(this, slot, task.mTargetBase, task.mTargetPlayer->mInt460, 0);
+    Unk80229EF8(slot, task.mTargetBase, task.mTargetPlayer->mInt460, 0);
     QueueTask41();
 }
 
@@ -1847,6 +1921,288 @@ void cLivePlayAI::UpdateTask14(int slot, FielderTaskRecord* record)
     }
 }
 
+// Task 16 covers a base. A fielder who finds another one covering it takes over when they get there
+// no later, and else backs the base up or gets task 41. The task ends when the ball's holder takes
+// the base, when the fielder has the ball and when the first baseman is needed at home plate. The
+// pitcher stays out of the way at home while the catcher is in animation 33 or 34.
+void cLivePlayAI::UpdateTask16(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    if (task.mUnkA4 == 1)
+        task.mUnkA4 = 0;
+    int base = task.mTargetBase;
+    int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
+    if (coverSlot == -1) {
+        mSituation.mBaseAssignments90.SetSlot(base, slot);
+    } else if (coverSlot != slot) {
+        COORD3 spot = GetBaseCoverSpot(base, ball, fielder, 0);
+        cPlayer* cover = GetDefender(coverSlot);
+        float time = fielder->GetActionTime(spot, 4, 10);
+        float coverTime = cover->GetActionTime(spot, 4, 10);
+        if (coverTime < time) {
+            int backup = mSituation.mBaseAssignmentsA4.GetSlot(base);
+            if ((slot != INFIELD_PITCHER && backup == -1) || backup == slot) {
+                SelectTaskFielder(slot);
+                ClearBothBaseAssignments(slot);
+                ClearSelectedTasks(1, 1);
+                QueueAlternateBaseTask(base, 2, 3);
+            } else {
+                SelectTaskFielder(slot);
+                ClearBothBaseAssignments(slot);
+                ClearSelectedTasks(1, 0);
+                QueueTask41();
+            }
+            return;
+        }
+        int backup = mSituation.mBaseAssignmentsA4.GetSlot(base);
+        SelectTaskFielder(coverSlot);
+        ClearBothBaseAssignments(coverSlot);
+        ClearSelectedTasks(1, 1);
+        if ((backup == -1 || backup == slot)
+            && (coverSlot != INFIELD_FIRSTBASE || base != BASE_FIRST))
+            QueueAlternateBaseTask(base, 2, 3);
+        else
+            QueueTask41();
+        ClearBothBaseAssignments(slot);
+        mSituation.mBaseAssignments90.SetSlot(base, slot);
+    }
+    if (GiveBaseToBallHolder(base, slot) == 1) {
+        mPredictions.mAssignments[slot].mFlag = 0;
+        return;
+    }
+    if (ball->mAttachedPlayer == fielder) {
+        RefreshFielderAssignments(slot, 0);
+        return;
+    }
+    if (slot == INFIELD_PITCHER && base == BASE_HOME) {
+        cPlayer* catcher = GetDefender(INFIELD_CATCHER);
+        if (IsAnimationCode33(catcher, 0) == 1 || IsAnimationCode34(catcher, 0) == 1) {
+            task.mUnk38 = MakeCoords(180.0f, 0.0f, 180.0f);
+            return;
+        }
+    }
+    if (slot == INFIELD_FIRSTBASE) {
+        int selected = mTaskFielderSlot;
+        mTaskFielderSlot = INFIELD_FIRSTBASE;
+        if (ShouldFirstBasemanCover(BASE_HOME) == 1) {
+            SelectTaskFielder(INFIELD_FIRSTBASE);
+            ClearSelectedTasks(0, 0);
+            ClearAdditionalFielderSlot(INFIELD_FIRSTBASE);
+            AssignSelectedFielderToFirstBase(3);
+            QueuePitcherAlternateHomeTask();
+            mTaskFielderSlot = selected;
+            return;
+        }
+        mTaskFielderSlot = selected;
+    }
+    fn_80224228(this, slot, &task);
+}
+
+// Task 17 backs up a base. The fielder takes the base over when its coverer goes for a ball that is
+// not near it. Once the play's mUnk40 is set, except in state 5, they also do when nobody covers
+// it, or when they would be there over a second before a coverer who is over ten feet away. The
+// shortstop and the second baseman may leave to relay the ball.
+void cLivePlayAI::UpdateTask17(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    int base = task.mTargetBase;
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    COORD3 spot = GetBasePosition(base);
+    if (task.mUnkA4 == 1) {
+        task.mUnk38 = gNoCoords;
+        task.mUnkA4 = 0;
+    }
+    if (ball->mAttachedPlayer == fielder) {
+        ClearBothBaseAssignments(slot);
+        RefreshFielderAssignments(slot, 0);
+        return;
+    }
+    if (CanTakeBase(base, slot) == 1) {
+        mSituation.mBaseAssignments90.Clear(base);
+        SelectTaskFielder(slot);
+        ClearBothBaseAssignments(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(1, 1);
+        if (mSituation.mUnk20 && slot == INFIELD_PITCHER && mSituation.mSelectedFielderSlot == 1)
+            QueueWatchTask(1.2f, 2, 3);
+        QueueBaseCoverTask(base, 1);
+        return;
+    }
+    if (mSituation.mUnk40 == 1 && mSituation.mUnk0 != 5) {
+        int coverSlot = mSituation.mBaseAssignments90.GetSlot(base);
+        bool take = false;
+        if (coverSlot == -1) {
+            take = true;
+        } else {
+            COORD3 basePoint = kBasePositions[base];
+            cPlayer* cover = GetDefender(coverSlot);
+            float distance = FlatLengthSquared(Subtract(cover->mPosition, spot));
+            const float far = 120.0f * 120.0f;
+            if (distance > far) {
+                float time = fielder->GetActionTime(basePoint, 4, 10);
+                float coverTime = cover->GetActionTime(basePoint, 4, 10);
+                if (time + 1.0f < coverTime)
+                    take = true;
+            }
+        }
+        if (take == 1) {
+            ClearBothBaseAssignments(coverSlot);
+            SelectTaskFielder(slot);
+            ClearBothBaseAssignments(slot);
+            ClearSelectedTasks(1, 0);
+            QueueBaseCoverTask(base, 1);
+            return;
+        }
+    }
+    if ((slot == INFIELD_SHORTSTOP || slot == INFIELD_SECONDBASE) && QueueRelayTask(slot) == 1)
+        return;
+    fn_80224630(this, slot, &task);
+}
+
+// Task 18 comes out to relay a throw. Within a foot of the spot the fielder waits for the ball
+// (task 35). The spot moves when another base becomes the one to throw to. Once the ball is thrown
+// they may follow it to a base instead.
+void cLivePlayAI::UpdateTask18(int slot, FielderTaskRecord* record)
+{
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    if (record == 0 || ball == 0 || fielder == 0)
+        return;
+    FielderTask* task = &record->mList.mTasks[0];
+    if (task == 0)
+        return;
+    if (task->mUnkA4 == 1) {
+        bool ready = !IsAnimationCode22Or25Alternate(fielder, 0);
+        if (ready != 1)
+            return;
+        SetTrackedFielderSlot(slot);
+        ClearAlternateFielderSlot(slot);
+        task->mUnkA4 = 0;
+    }
+    int base;
+    const float far = 1980.0f * 1980.0f;
+    float distance = GroundLengthSquared(ball->mPosition);
+    if (ball->mThrower && FollowThrowToBase(slot) == 1)
+        return;
+    if (!GetLiveBallCatchPoint(&task->mUnk44) && mSituation.mUnk3C == 1) {
+        if (ball->mAttachedPlayer) {
+            task->mUnk44 = ball->mAttachedPlayer->mPosition;
+            if (distance > far)
+                base = -1;
+        } else {
+            task->mUnk44 = ball->mPosition;
+        }
+    }
+    TrackedFielderSlots* tracked = 0;
+    base = -1;
+    TrackedFielderSlots* slots = &mSituation.mTracked;
+    if (slots->mTrackedSlot == slot) {
+        tracked = slots;
+        base = tracked->mTrackedValue;
+    }
+    COORD3 here = fielder->GetPosition();
+    COORD3 spot = task->mUnk38;
+    const float near = 12.0f * 12.0f;
+    if (FlatDistanceSquared(here, spot) < near) {
+        SelectTaskFielder(slot);
+        ClearBothBaseAssignments(slot);
+        ClearSelectedTasks(1, 0);
+        QueueTask35(&here, base, 3, 3);
+        return;
+    }
+    int next;
+    if (ball->mAction != 3 || ball->mReceiver != fielder)
+        next = -1;
+    if (base != -1) {
+        SelectTaskFielder(slot);
+        next = ChooseCutoffBase();
+        if (next != -1)
+            base = next;
+    }
+    if (tracked && tracked->mTrackedValue != base) {
+        tracked->mTrackedValue = base;
+        task->mTargetBase = base;
+        task->mUnk38 = GetCutoffSpot(base, slot, task->mUnk44);
+        task->mUnk38.y = 0.0f;
+    }
+    task->mUnk94 = 1;
+    task->mUnk50 = Subtract(task->mUnk44, task->mUnk38);
+    task->mUnk50.y = 0.0f;
+}
+
+// Task 19 stands in line behind the relay man for a throw home, when the ball is over 140 feet from
+// the plate. Within a foot of the spot the fielder waits there (task 36). Once an infielder has the
+// ball, or a throw goes to somebody who does not cover home, they cover first base, or get task 41
+// when it has a coverer. When the throw goes to the one who does, they back home plate up.
+void cLivePlayAI::UpdateTask19(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    if (task.mUnkA4 == 1) {
+        if (!GetLiveBallCatchPoint(&task.mUnk44) && mSituation.mUnk3C == 1) {
+            if (ball->mAttachedPlayer)
+                task.mUnk44 = ball->mAttachedPlayer->mPosition;
+            else
+                task.mUnk44 = ball->mPosition;
+        }
+        float far = 1680.0f * 1680.0f;
+        float distance = FlatDistanceSquared(kBasePositions[BASE_HOME], task.mUnk44);
+        if (distance > far) {
+            task.mUnk38 = GetTrailSpot(BASE_HOME, slot, task.mUnk44);
+            task.mUnkA4 = 0;
+        } else {
+            task.mUnk38 = fielder->mPosition;
+        }
+    }
+    if (ball->mAttachedPlayer && ball->mAttachedPlayer->IsInfieldSlot() == 1) {
+        SelectTaskFielder(slot);
+        ClearBothBaseAssignments(slot);
+        ClearSelectedTasks(1, 0);
+        if (mSituation.mBaseAssignments90.GetSlot(BASE_FIRST) == -1)
+            QueueBaseCoverTask(BASE_FIRST, 1);
+        else
+            QueueTask41();
+    }
+    if (task.mUnkA4 == 1)
+        return;
+    COORD3 here = fielder->GetPosition();
+    COORD3 spot = task.mUnk38;
+    const float near = 12.0f * 12.0f;
+    if (FlatDistanceSquared(here, spot) < near) {
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(0, 0);
+        QueueTask36(&here, BASE_HOME, 3, 3);
+        return;
+    }
+    if (ball->mAction == 3 && ball->mReceiver != fielder) {
+        SelectTaskFielder(slot);
+        if (mSituation.mBaseAssignments90.GetSlot(BASE_HOME) == ball->mReceiver->mInt460) {
+            if (IsUserFielding() == 1 && ball->mReceiver->mInt460 == INFIELD_CATCHER) {
+                ClearSelectedTasks(0, 0);
+                QueueTask48(BASE_HOME, ball->mThrower);
+            } else {
+                ClearSelectedTasks(0, 1);
+                QueueTask20(BASE_HOME, ball->mThrower);
+            }
+            QueueTask41();
+        } else {
+            ClearAdditionalFielderSlot(slot);
+            ClearSelectedTasks(0, 0);
+            if (mSituation.mBaseAssignments90.GetSlot(BASE_FIRST) == -1)
+                QueueBaseCoverTask(BASE_FIRST, 1);
+            else
+                QueueTask41();
+        }
+    }
+    task.mUnk94 = 1;
+    task.mUnk50 = Subtract(task.mUnk44, task.mUnk38);
+    task.mUnk50.y = 0.0f;
+}
+
 // Whether a runner beats the throw that is on its way to home plate. With nobody to put out there
 // it is true.
 bool cLivePlayAI::CanRunnerBeatThrowHome()
@@ -1867,6 +2223,113 @@ bool cLivePlayAI::CanRunnerBeatThrowHome()
     else
         margin = 0.0f;
     return ballTime >= runnerTime + margin;
+}
+
+// Task 20 backs up the player a throw is meant for. The fielder goes to where the ball will pass
+// them in the next 3.5 seconds, when they can be there within 0.4 seconds of it and that is neither
+// within 30 feet of the player nor over 9.5 feet up. While the ball is more than a second away they
+// cut it off if a runner would beat it home. In the last second they step seven feet aside when it
+// would pass within five feet of them.
+void cLivePlayAI::UpdateTask20(int slot, FielderTaskRecord* record)
+{
+    cPlayer* fielder = GetDefender(slot);
+    FielderTask& task = record->mList.mTasks[0];
+    cBallActor* ball = mBall;
+    cPlayer* receiver = task.mTargetPlayer;
+    if (task.mUnkA4 == 1) {
+        if (ball->mAttachedPlayer != receiver) {
+            task.mUnkA4 = 0;
+            const float window = 3.5f;
+            float time = -1.0f;
+            float offset = -1.0f;
+            float from = 0.0f;
+            float to = from + window;
+            COORD3 here = Flatten(fielder->mPosition);
+            COORD3 point = gZeroCoord3;
+            time = ball->FindNearestTime(here, from, to, &point, &offset);
+            const float high = 114.0f;
+            const float close = 360.0f * 360.0f;
+            float distance = GroundLengthSquared(Subtract(point, Flatten(receiver->mPosition)));
+            bool useful = point.y <= high;
+            if (distance < close)
+                useful = false;
+            if (useful == 1) {
+                float arrival = fielder->GetFieldingTime(point, &point, 3, 9, 0, 0);
+                const float margin = 0.4f;
+                if (arrival > time + margin) {
+                    useful = false;
+                } else {
+                    task.mUnk84 = mScene->GetFrameTime() + time;
+                    task.mUnk44 = point;
+                    task.mUnk38 = point;
+                    task.mUnk38.y = 0.0f;
+                }
+            }
+            if (!useful) {
+                SelectTaskFielder(slot);
+                ClearSelectedTasks(0, 0);
+                QueueTask41();
+            }
+        }
+    } else {
+        const float late = 1.0f;
+        float now = mScene->GetFrameTime();
+        if (now < task.mUnk84 - late) {
+            float left = task.mUnk84 - late;
+            left -= now;
+            if (CanRunnerBeatThrowHome() == 1) {
+                SelectTaskFielder(mSituation.mSelectedFielderSlot);
+                ClearSelectedTasks(0, 1);
+                QueueTask41();
+                SelectTaskFielder(slot);
+                ClearBothBaseAssignments(slot);
+                ClearSelectedTasks(1, 0);
+                COORD3 point = task.mUnk44;
+                float ballTime = task.mUnk84 - mScene->GetFrameTime();
+                float arrival = fielder->GetFieldingTime(point, &point, 3, 9, 0, 0);
+                float spare = ballTime - arrival;
+                const float enough = 0.5f;
+                int kind;
+                if (spare < enough)
+                    kind = 7;
+                else if (GetTrackedFielderSlot() == slot)
+                    kind = 8;
+                else
+                    kind = 1;
+                cPlayer* thrower = ball->mThrower;
+                COORD3 facing =
+                    Subtract(gZeroCoord3, Normalize(ball->GetVelocityAfter(0.0f)));
+                float catchTime = 0.0f;
+                COORD3 hand = gNoCoords;
+                fn_80210A90(this, thrower, fielder, -1, kind, 17, -1, 0, point, facing, &catchTime,
+                            &hand, 0, 0);
+                float time = ballTime < catchTime ? catchTime : ballTime;
+                fn_80218AF8(this, kind, -1, 17, -1, 0, point, hand, time, facing, 0);
+                mScene->mUnk700->mRunnerAI->SetReferencePlayer(fielder);
+                return;
+            }
+        } else {
+            float left = CLAMP(task.mUnk84 - mScene->GetFrameTime(), 0.0f, 999.0f);
+            COORD3 here = fielder->GetHipsAtTime(left);
+            float offset = 0.0f;
+            ball->FindNearestTime(here, 0.0f, 4.0f, 0, &offset);
+            if (offset < 60.0f) {
+                COORD3 up = { 0.0f, 1.0f, 0.0f };
+                COORD3 velocity = ball->GetVelocityAfter(0.0f);
+                COORD3 side = CrossProduct(up, velocity);
+                side.y = 0.0f;
+                side = Normalize(side);
+                const float step = 84.0f;
+                side = Scale(side, step);
+                AddTo(task.mUnk38, side);
+                task.mUnkC = 4;
+                task.mUnk8 = 3;
+            }
+        }
+    }
+    task.mUnk94 = 1;
+    task.mUnk50 = Subtract(Flatten(ball->mPosition), Flatten(fielder->mPosition));
+    task.mUnk50.y = 0.0f;
 }
 
 // Task 21 ends once a player other than its target has the ball.
@@ -1942,6 +2405,84 @@ void cLivePlayAI::UpdateTask33(int slot, FielderTaskRecord* record)
             mSituation.mUnk6C = 1;
             AssignBaseCovers(1);
             RefreshFielderAssignments(slot, 1);
+        }
+    }
+}
+
+// Task 34 walks the ball in while no play is worth making. Every third update the fielder thinks
+// again about the runners, and starts a play when there is one.
+void cLivePlayAI::UpdateTask34(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    cPlayer* fielder = GetDefender(slot);
+    cPlayer* runner = task.mTargetPlayer;
+    if (runner) {
+        task.mUnk38 = runner->mPosition;
+        if (!runner->Unk80254B60())
+            task.mTargetPlayer = FindLeadingRunnerWithoutBaseCommand();
+    }
+    float distance = FlatLengthSquared(Subtract(kMoundPosition, fielder->mPosition));
+    if (HasRunnerForTest(3) == 1 && distance > 1140.0f * 1140.0f) {
+        if (task.mTargetPlayer) {
+            task.mUnk4 = 31;
+            task.mUnkC = 3;
+            task.mUnk8 = 2;
+        } else {
+            task.mUnk4 = 5;
+            task.mUnkC = 3;
+            task.mUnk8 = 1;
+        }
+    } else if (HasRunnerForTest(4) == 1) {
+        if (task.mTargetPlayer && MatchesRunnerTest(4, task.mTargetPlayer) == 1) {
+            task.mUnk4 = 31;
+            task.mUnkC = 2;
+            task.mUnk8 = 2;
+        } else {
+            task.mUnk4 = 5;
+            task.mUnkC = 2;
+            task.mUnk8 = 1;
+        }
+    } else {
+        task.mUnk4 = 3;
+        task.mUnkC = 2;
+    }
+    if (task.mUnk4 == 31) {
+        ClearBothBaseAssignments(slot);
+        AssignBaseCovers(0);
+    }
+    task.mRemainingTime += 1.0f;
+    if (task.mRemainingTime >= 3.0f) {
+        int play = mScene->mUnk700->mRunnerAI->mUnkC;
+        if (HasRunnerForTest(3) == 1) {
+            mSituation.mCatchCandidates.mUnkB4 = mSituation.mUnk34 = 0;
+            play = 0;
+        }
+        task.mRemainingTime = 0.0f;
+        Unk802099F8(0);
+        ChooseCatch(0, 0);
+        int base = mSituation.mCatchCandidates.GetFielderSlot();
+        if (play == 1 || mSituation.mCatchCandidates.mUnkB4 == 1) {
+            ClearTrackedFielderSlot(slot);
+            fn_801F1260(this, slot);
+        } else {
+            bool start = false;
+            if (base != -1 && mSituation.mCatchCandidates.mUnkB8 == 0
+                && mSituation.mRunnerSelection.mUnk8 == 1)
+                start = true;
+            float limit = 0.5f;
+            if (mSituation.mUnk68 == 3 && mSituation.mCatchCandidates.GetFielderSlot() == 3) {
+                limit += 0.3f;
+                if (mSituation.mRunnerSelection.mUnk18 == 1)
+                    start = true;
+            }
+            if (task.mUnk4 == 31
+                && task.mTargetPlayer != mSituation.mCatchCandidates.GetFielder()
+                && mSituation.mCatchCandidates.GetUnk8() > limit)
+                start = false;
+            if (start == 1) {
+                AssignBaseCovers(1);
+                RefreshFielderAssignments(slot, 1);
+            }
         }
     }
 }
@@ -2093,6 +2634,127 @@ void cLivePlayAI::RaiseChaseRunner(cPlayer* fielder, cPlayer* runner)
     }
 }
 
+// Task 26 is a rundown: the fielder with the ball chases a runner caught between bases. They run on
+// while they are nearer to the base than the runner, would get there first, are in animation 30 or
+// 31, or the runner moves slower than 5 miles an hour. Otherwise they may throw to the man at the
+// base. Every half second there is a one in five chance of it, a little more when the runner pulls
+// away and less when they gain, if they run faster than 5 miles an hour, are 10 to 30 feet behind
+// the runner and the runner has over 20 feet to go. They throw for certain once the runner is
+// within a distance of the base that is partly luck and partly how far the fielder is beaten. The
+// chase is dropped when the runner is safe or no longer caught, or when another runner is the
+// better play.
+void cLivePlayAI::UpdateTask26(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    cPlayer* fielder = GetDefender(slot);
+    const float pause = 0.5f;
+    if (task.mUnkA4 == 1) {
+        task.mRemainingTime = pause;
+        task.mUnkA4 = 0;
+    }
+    if (!IsAnimationCode15(task.mTargetPlayer, 0))
+        task.mUnk4 = 31;
+    bool drop = false;
+    if (task.mRemainingTime <= 0.0f)
+        fn_80209AC0(this, 0);
+    if (mSituation.mRunnerSelection.mUnk18 > 1) {
+        int last = FindLastEligibleRunnerSlot();
+        if (last != task.mTargetPlayer->mSlot) {
+            BaseTaskRecord2C* other = mSituation.mRunnerSelection.GetRunner(last);
+            if (other->mUnk10 != 0 && other->mUnk20 > 0.1f)
+                drop = true;
+        }
+    }
+    cPlayer* runner = task.mTargetPlayer;
+    if (!runner->Unk80254B60() || runner->IsSafe() || drop == 1) {
+        mSituation.mUnk654.Clear();
+        mSituation.mUnk40 = 0;
+        mSituation.mUnk44 = 0;
+        runner->SetFlag04_3(0);
+        RefreshFielderAssignments(slot, 0);
+        return;
+    }
+    cPlayer* caught = 0;
+    if (fn_801EFD98(this, &caught) == 1)
+        runner = caught;
+    int base = runner->Unk80255028();
+    int cover = mSituation.mBaseAssignments90.GetSlot(base);
+    bool keepRunning = false;
+    float runnerTime = mScene->mUnk700->mRunnerAI->EstimateRunnerTime(runner->mSlot, base);
+    COORD3 spot = kBasePositions[base];
+    float fielderTime = fielder->GetRunTime(kBasePositions[base], task.mUnkC, 10);
+    float runnerDistance = GroundLengthSquared(Subtract(spot, runner->mPosition));
+    float fielderDistance = GroundLengthSquared(Subtract(spot, fielder->mPosition));
+    float gap = GroundLengthSquared(Subtract(fielder->mPosition, runner->mPosition));
+    float runnerSpeed = Sqrt(runner->mFloat8E8) / (gFrameStep * (1.0f / 60.0f));
+    float fielderSpeed = Sqrt(fielder->mFloat8E8) / (gFrameStep * (1.0f / 60.0f));
+    if (fielderDistance < runnerDistance)
+        keepRunning = true;
+    else if (fielderTime < runnerTime)
+        keepRunning = true;
+    else if (IsAnimationCode30Or31(fielder, 0))
+        keepRunning = true;
+    else if (runnerSpeed < 5.0f * 17.6f)
+        keepRunning = true;
+    if (keepRunning == 1)
+        return;
+    const float far = 240.0f * 240.0f;
+    const float nearest = 120.0f * 120.0f;
+    const float farthest = 360.0f * 360.0f;
+    if (runnerDistance > far && gap > nearest && gap < farthest && fielderSpeed > 5.0 * 17.6f
+        && task.mRemainingTime <= 0.0f) {
+        task.mRemainingTime = pause;
+        float chance = 20.0f;
+        float gain = fielderSpeed - runnerSpeed;
+        if (gain < -2.0f * 17.6f)
+            chance += 5.0f;
+        else if (gain > 2.0f * 17.6f)
+            chance -= 5.0f;
+#line 6817 "/mvp2004/source/common/ai/fielder/liveplaytasks.cpp"
+        if (mScene->RandomFloat(100.0f, __FILE__, __LINE__) < chance) {
+            SelectTaskFielder(slot);
+            ClearSelectedTasks(0, 0);
+            Unk80229EF8(slot, base, cover, 1);
+            QueueTask26(runner);
+            QueueTask41();
+            return;
+        }
+    } else {
+        task.mRemainingTime -= 1.0f / 60.0f;
+    }
+    if (cover == -1) {
+        AssignBaseCovers(0);
+        cover = mSituation.mBaseAssignments90.GetSlot(base);
+    }
+    if (cover != -1) {
+        float coverDistance =
+            GroundLengthSquared(Subtract(spot, GetDefender(cover)->mPosition));
+        if (fielderDistance < coverDistance)
+            cover = -1;
+    }
+    float range = 0.0f;
+    if (base != runner->GetTargetBase()) {
+#line 6862 "/mvp2004/source/common/ai/fielder/liveplaytasks.cpp"
+        float feet = mScene->RandomFloat(10.0f, __FILE__, __LINE__) + 40.0f;
+        range = feet * 12.0f * (feet * 12.0f);
+    } else {
+#line 6868 "/mvp2004/source/common/ai/fielder/liveplaytasks.cpp"
+        float feet = mScene->RandomFloat(15.0f, __FILE__, __LINE__) + 25.0f;
+        range = feet * 12.0f * (feet * 12.0f);
+    }
+    float beaten = CLAMP(1.0f - runnerTime / fielderTime, 0.0f, 1.0f);
+    float extra = beaten * 420.0f * (beaten * 420.0f);
+    range += extra;
+    if (cover != -1 && cover != slot && runnerDistance < range) {
+        SelectTaskFielder(slot);
+        ClearBothBaseAssignments(slot);
+        AssignBaseCovers(0);
+        ClearSelectedTasks(1, 0);
+        Unk80229EF8(slot, base, cover, 0);
+        QueueTask41();
+    }
+}
+
 // Task 27 works out when the fielder will be done with their part of the play.
 void cLivePlayAI::UpdateTask27(int slot, FielderTaskRecord* record)
 {
@@ -2112,7 +2774,7 @@ void cLivePlayAI::UpdateTask28(int slot, FielderTaskRecord* record)
     FielderTask& task = record->mList.mTasks[0];
     cBallActor* ball = mBall;
     if (task.mUnkA4 == 1) {
-        CoverBaseLeftForBall(slot, &task.mUnk44, task.mUnk84);
+        CoverBaseLeftForBall(slot, task.mUnk84, &task.mUnk44);
         task.mUnkA4 = 0;
     }
     if (ball->mAttachedPlayer) {
@@ -2276,6 +2938,105 @@ int cLivePlayAI::ChooseFirstCatchSlot()
     return best;
 }
 
+// Task 29 is an outfielder backing up a teammate on the ball. They face it and watch. Once the ball
+// has slowed below 10 miles an hour and in half a second will be under 5 feet up and within 100
+// feet, the nearest of those backing up takes over when they can be there more than 0.1 seconds
+// sooner than the fielder who goes for it. That fielder keeps it while the user moves them or
+// anyone is in one of the animations 20 to 27. When somebody has the ball they wait half a second
+// to two and a half before the next job.
+void cLivePlayAI::UpdateTask29(int slot, FielderTaskRecord* record)
+{
+    const float slow = 10.0f;
+    const float low = 60.0f;
+    const float ahead = 0.5f;
+    const float near = 1200.0f * 1200.0f;
+    const float shortest = 0.5f;
+    const float spread = 2.0f;
+    FielderTask& task = record->mList.mTasks[0];
+    cBallActor* ball = GetBall();
+    cPlayer* fielder = GetDefender(slot);
+    if (task.mUnkA4 == 1)
+        task.mUnkA4 = 0;
+    if (ball->mAttachedPlayer != 0) {
+#line 7361 "/mvp2004/source/common/ai/fielder/liveplaytasks.cpp"
+        float wait = mScene->RandomFloat(spread, __FILE__, __LINE__) + shortest;
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(0, 0);
+        QueueWatchTask(wait, 1, 2);
+        QueueTask41();
+        return;
+    }
+    if (mPredictions.mUnk5D4 > 0.0f && mPredictions.mUnk5D4 < mScene->GetFrameTime()) {
+        SelectTaskFielder(slot);
+        ClearBothBaseAssignments(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(1, 1);
+        QueueWatchTask(-1.0f, 1, 2);
+        return;
+    }
+    if (mUnkB8 != 0)
+        return;
+    bool take = false;
+    float speed = Length(ball->GetVelocityAfter(0.0f)) * (1.0f / 17.6f);
+    COORD3 point = ball->GetPositionAfter(ahead);
+    if (!IsAnyFielderInCode20To27() && speed < slow && point.y < low) {
+        COORD3 spot = point;
+        spot.y = 0.0f;
+        float distance = LengthSquared(Subtract(spot, Flatten(fielder->mPosition)));
+        bool controlled = PassesControlledFielderCheck();
+        if (distance < near && !controlled) {
+            FielderRanking ranking(this);
+            ranking.SortByBallDistance(1);
+            bool nearest = true;
+            int i = 0;
+            do {
+                int other = ranking.mRanks[i].mSlot;
+                if (GetTasks(other)->mList.mTasks[0].mCode == 29) {
+                    if (other != slot)
+                        nearest = false;
+                    break;
+                }
+            } while (++i < 9);
+            if (nearest == 1) {
+                cPlayer* chaser = GetDefender(mSituation.mSelectedFielderSlot);
+                float arrival = EstimateFielderArrivalTime(fielder, &point, 3);
+                float chaserArrival = EstimateFielderArrivalTime(chaser, &point, 3);
+                if (arrival < chaserArrival - 0.1f)
+                    take = true;
+            }
+        }
+    }
+    if (take == 1) {
+        mUnkB8 = 1;
+        if (IsUserFielding() == 1 && !IsSceneOptionMode2()) {
+            if (mFielderAI->mSecondaryFielderCount == 0 && mFielderAI->IsSceneOptionMode2())
+                SwitchFielder(slot, 1);
+        } else {
+            ResetPositions();
+            fn_80206B08(this);
+            fn_80208C84(this, 0, 0);
+            int previous = mSituation.mSelectedFielderSlot;
+            SelectTaskFielder(slot);
+            ClearBothBaseAssignments(slot);
+            ClearTrackedFielderSlot(slot);
+            ClearSelectedTasks(1, 1);
+            fn_80201864(this);
+            FielderRanking ranking(this);
+            ranking.SortByBallDistance(1);
+            SelectTaskFielder(previous);
+            ClearSelectedTasks(1, 1);
+            if (ranking.mRanks[0].mSlot == previous || ranking.mRanks[1].mSlot == previous)
+                QueueTask29(3, 4);
+            else
+                QueueTask41();
+        }
+    } else {
+        task.mUnk50 = Subtract(ball->mPosition, fielder->mPosition);
+        task.mUnk50.y = 0.0f;
+        TrimOutfieldBackups();
+    }
+}
+
 // Task 31 waits for a runner who can be put out, and then plans the bases again.
 void cLivePlayAI::UpdateTask31(int slot, FielderTaskRecord* record)
 {
@@ -2295,7 +3056,7 @@ void cLivePlayAI::UpdateTask9(int slot, FielderTaskRecord* record)
     FielderTask& task = record->mList.mTasks[0];
     cBallActor* ball = mBall;
     if (task.mUnkA4 == 1) {
-        CoverBaseLeftForBall(slot, &task.mUnk44, task.mUnk84);
+        CoverBaseLeftForBall(slot, task.mUnk84, &task.mUnk44);
         task.mUnkA4 = 0;
     }
     if (IsSceneOptionMode2() == 1)
@@ -2336,7 +3097,7 @@ void cLivePlayAI::UpdateTask10(int slot, FielderTaskRecord* record)
     FielderTask& task = record->mList.mTasks[0];
     cBallActor* ball = mBall;
     if (task.mUnkA4) {
-        CoverBaseLeftForBall(slot, &task.mUnk44, task.mUnk84);
+        CoverBaseLeftForBall(slot, task.mUnk84, &task.mUnk44);
         task.mUnkA4 = 0;
     }
     if (IsSceneOptionMode2() == 1)
@@ -2388,7 +3149,7 @@ void cLivePlayAI::UpdateTask11(int slot, FielderTaskRecord* record)
     FielderTask& task = record->mList.mTasks[0];
     cBallActor* ball = mBall;
     if (task.mUnkA4 == 1) {
-        CoverBaseLeftForBall(slot, &task.mUnk44, task.mUnk84);
+        CoverBaseLeftForBall(slot, task.mUnk84, &task.mUnk44);
         task.mUnkA4 = 0;
     }
     if (IsSceneOptionMode2() == 1)
@@ -2420,6 +3181,63 @@ void cLivePlayAI::UpdateTask39(int slot, FielderTaskRecord* record)
     cPlayer* fielder = GetDefender(slot);
     if (IsAnimationCode13To15(fielder, 0) == 1 || Unk8026DB3C(fielder, 0) == 1)
         task.ResetOptions();
+}
+
+// Task 41 has nothing to do yet. The fielder faces the ball, or whoever it was thrown to, and every
+// 0.2 seconds looks for a job that suits their position. With the ball they get one at once, and
+// when the play is over they only watch.
+void cLivePlayAI::UpdateTask41(int slot, FielderTaskRecord* record)
+{
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    if (mScene->mMode == 9) {
+        if (ball->mAttachedPlayer == fielder)
+            RefreshFielderAssignments(slot, 0);
+        else
+            SwitchFielder(slot, 0);
+        return;
+    }
+    if (ball->mAttachedPlayer == fielder) {
+        AssignBaseCovers(1);
+        RefreshFielderAssignments(slot, 0);
+        return;
+    }
+    if (mSituation.mUnk0 == 5 || mSituation.mUnk0 == 6 || mSituation.mUnk0 == 7
+        || ball->IsHomeRun() == 1 || ball->IsFoul() == 1) {
+        SelectTaskFielder(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(0, 1);
+        fn_8021B6EC(this, 1, 1);
+        QueueWatchTask(-1.0f, 1, 2);
+        return;
+    }
+    if ((slot == INFIELD_SHORTSTOP || slot == INFIELD_SECONDBASE) && QueueRelayTask(slot) == 1)
+        return;
+    FielderTask& task = record->mList.mTasks[0];
+    task.mUnk94 = 1;
+    COORD3 point = gNoCoords;
+    if (ball->mAttachedPlayer || ball->mReceiver == 0)
+        point = ball->mPosition;
+    else
+        point = ball->mReceiver->mPosition;
+    task.mUnk50 = Subtract(point, Flatten(fielder->mPosition));
+    if (task.mRemainingTime > mScene->GetFrameTime())
+        return;
+    const float wait = 0.2f;
+    task.mRemainingTime = mScene->GetFrameTime() + wait;
+    switch (slot) {
+    case NUM_INFIELDERS + OUTFIELD_LEFT:
+    case NUM_INFIELDERS + OUTFIELD_CENTER:
+    case NUM_INFIELDERS + OUTFIELD_RIGHT:
+        FindOutfielderJob(slot, record);
+        break;
+    case INFIELD_CATCHER:
+        FindCatcherJob(INFIELD_CATCHER, record);
+        break;
+    default:
+        fn_80223A58(this, slot, record);
+        break;
+    }
 }
 
 // Task 15 counts how long it has run until a runner can be put out, and then plans the bases again.
@@ -2455,6 +3273,74 @@ void cLivePlayAI::UpdateTask30(int slot, FielderTaskRecord* record)
     }
 }
 
+// Gives an outfielder something to do: the base they are down for, else a place behind the play
+// while the ball is still loose. With neither they watch.
+void cLivePlayAI::FindOutfielderJob(int slot, FielderTaskRecord*)
+{
+    SelectTaskFielder(slot);
+    int base = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
+    if (base != -1) {
+        mSituation.mBaseAssignments90.Clear(base);
+        ClearSelectedTasks(0, 0);
+        QueueBaseCoverTask(base, 1);
+        return;
+    }
+    base = mSituation.mBaseAssignmentsA4.FindLastAssignedBase(slot);
+    if (base != -1) {
+        mSituation.mBaseAssignmentsA4.Clear(base);
+        ClearSelectedTasks(0, 0);
+        QueueAlternateBaseTask(base, 2, 3);
+        return;
+    }
+    bool backUp = false;
+    if ((mSituation.mUnk0 == 1 || mSituation.mUnk0 == 2) && mSituation.mSelectedFielderSlot != -1
+        && mScene->mBall->mAttachedPlayer == 0
+        && mPredictions.mPositions[slot].mUnk48 <= 1)
+        backUp = true;
+    if (backUp == 1) {
+        ClearSelectedTasks(1, 1);
+        QueueTask29(3, 4);
+    } else {
+        ClearSelectedTasks(1, 1);
+        fn_8021B6EC(this, 1, 1);
+        QueueWatchTask(-1.0f, 1, 2);
+    }
+}
+
+// Sends the catcher to home plate: to cover it, or to back it up when somebody else does. The one
+// who backed it up comes off when they are after the ball, and gets task 41 when they have no task.
+void cLivePlayAI::FindCatcherJob(int slot, FielderTaskRecord*)
+{
+    int coverSlot = mSituation.mBaseAssignments90.GetSlot(BASE_HOME);
+    if (coverSlot == slot || coverSlot == -1) {
+        SelectTaskFielder(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearBothBaseAssignments(slot);
+        ClearSelectedTasks(1, 1);
+        QueueBaseCoverTask(BASE_HOME, 1);
+        return;
+    }
+    int backup = mSituation.mBaseAssignmentsA4.GetSlot(BASE_HOME);
+    if (backup != -1) {
+        FielderTaskRecord* tasks = GetTasks(backup);
+        if (tasks && tasks->mList.mCount != 0) {
+            int code = tasks->mList.mTasks[0].mCode;
+            if (code == 12 || code == 13)
+                mSituation.mBaseAssignmentsA4.Clear(BASE_HOME);
+        } else {
+            SelectTaskFielder(backup);
+            ClearBothBaseAssignments(backup);
+            ClearSelectedTasks(1, 0);
+            QueueTask41();
+        }
+    }
+    SelectTaskFielder(slot);
+    ClearTrackedFielderSlot(slot);
+    ClearBothBaseAssignments(slot);
+    ClearSelectedTasks(1, 1);
+    QueueAlternateBaseTask(BASE_HOME, 2, 3);
+}
+
 // Records the fielder at their task's base. A fielder within 11 feet of it takes over from the one
 // who covers it.
 void cLivePlayAI::CoverTargetBase(int slot, FielderTask* task)
@@ -2487,7 +3373,7 @@ bool cLivePlayAI::FindSpotOffBaseLines(int slot, COORD3* spot)
 {
     COORD3 here = Flatten(GetDefender(slot)->GetPosition());
     *spot = here;
-    if (!fn_8020CDA0(this, spot))
+    if (!KeepNearMound(spot))
         *spot = Unk801F492C(*spot, spot, 168.0f);
     const float near = 24.0f * 24.0f;
     return FlatDistanceSquared(here, *spot) > near;
@@ -2521,6 +3407,55 @@ bool cLivePlayAI::FollowThrowToBase(int slot)
         }
     }
     return false;
+}
+
+// Looks after the fielder on the ball for a frame. The user may switch to another fielder while the
+// ball is loose, though in state 3 only once it goes slower than 42 miles an hour. A hit ball that
+// the computer's selected fielder is not after is chased.
+void cLivePlayAI::UpdateFielderOnBall()
+{
+    if (mScene->mMode == 9)
+        return;
+    UpdateAssistTime();
+    if (IsUserFielding() && mPlay != 1) {
+        UpdateWhenBallHolderNotPrimary();
+        if (mSituation.mUnk54 <= 0.0f) {
+            cBallActor* ball = mBall;
+            float speed = Length(ball->GetVelocityAfter(0.0f));
+            int state = mSituation.mUnk0;
+            bool slow = state == 3 && speed < 42.0f * 17.6f;
+            if (ball->mAttachedPlayer == 0) {
+                if (state != 3 || slow) {
+                    if (slow)
+                        mSituation.mUnk0 = 2;
+                    bool switched = UpdateFielderSwitch();
+                    if (slow && !switched)
+                        mSituation.mUnk0 = state;
+                    fn_80228C1C(this);
+                }
+            } else {
+                mTimes.mElapsed = 2.0f;
+            }
+        } else {
+            mSituation.mUnk54 -= 1.0f / 60.0f;
+        }
+    }
+    if ((!IsUserFielding() || IsSceneOptionMode2() == 1) && mBall->mAttachedPlayer == 0
+        && mBall->mAction == 1 && mSituation.mSelectedFielderSlot != -1) {
+        FielderTaskList& tasks = GetTasks(mSituation.mSelectedFielderSlot)->mList;
+        bool catching = false;
+        FielderTask* task = 0;
+        int i;
+        for (i = 0; i < tasks.mCount; i++) {
+            task = &tasks.mTasks[i];
+            if (task->IsSkippedInBallTaskSearch() != 1)
+                break;
+        }
+        if (i < tasks.mCount && task && task->UsesCatchAnimation() == 1)
+            catching = true;
+        if (!catching)
+            ChaseLooseBall(mSituation.mSelectedFielderSlot);
+    }
 }
 
 // Updates assignments when the ball holder lacks an active primary fielding slot.
@@ -2760,7 +3695,7 @@ void cLivePlayAI::QueueTask43(int start)
     task->mUseSelectedCatchPoint = 1;
     task->mUnk80 = -1.0f;
     if (start == 1)
-        fn_8022AB14(this, mTaskFielderSlot, mTaskFielder);
+        UpdateTask43(mTaskFielderSlot, mTaskFielder);
 }
 
 // Rates how pressing a throw to another fielder is: 2 for an outfielder with little on it, 1 or 0
@@ -2843,6 +3778,240 @@ void cLivePlayAI::EnterLivePlayState6(int, FielderTaskRecord*)
     mSituation.mUnk0 = 6;
 }
 
+// Task 43 is the fielder with the ball under the user's control. The user can tag or chase a
+// runner, throw to a base or to the fielder they chose, or run with the ball. Left alone, the
+// fielder stands and faces the base for the next out, or the mound. When the ball is not theirs or
+// the user no longer controls them they get another job.
+void cLivePlayAI::UpdateTask43(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    if (task.mUnkA4 == 1)
+        task.mUnkA4 = 0;
+    if (ball->mAttachedPlayer != fielder) {
+        SelectTaskFielder(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(0, 1);
+        QueueTask41();
+        return;
+    }
+    if (!mFielderAI->HasActivePrimaryFielderSlot(slot)) {
+        SelectTaskFielder(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(0, 1);
+        RefreshFielderAssignments(slot, 0);
+        return;
+    }
+    if (GetOutCount() > 2) {
+        EndPlayForThirdOut(slot);
+        return;
+    }
+    int play = mScene->mUnk700->mRunnerAI->mUnkC;
+    int covered = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
+    if (covered != -1)
+        bool released = fn_801EED68(this, covered, slot);
+    if (ApplyUserBaseCommand(slot) == 1)
+        return;
+    COORD3 point;
+    float push;
+    int pushed = mFielderAI->ReadStickPoint(slot, &point, &push);
+    if (pushed == 1) {
+        COORD3 move = Subtract(point, fielder->mPosition);
+        if (fn_801F5394(this, fielder, &move, &push) == 1)
+            point = Add(fielder->mPosition, move);
+    }
+    int base = -1;
+    float unused = 0.0f;
+    int chosen = mFielderAI->ReadThrowBase(slot, &base, &unused);
+    int timed = fielder->GetTimedSlot();
+    if (timed != -1 && !ball->IsLooseInHand()) {
+        base = timed;
+        chosen = 1;
+    }
+    if ((mFielderAI->IsFieldingControl197Active() == 1 && GetTrackedFielderSlot() != -1)
+        || fielder->HasEmptySlotWindow() == 1) {
+        fielder->Unk80250244();
+        if (mScene->mMode == 9) {
+            COORD3 target = mScene->mThrowTargets->GetTargetForBase(base);
+            SelectTaskFielder(slot);
+            ClearSelectedTasks(0, 0);
+            int hurry = fielder->IsSelectionWindowOpen() == 1 ? 0 : 1;
+            Unk802186FC(target, -1, hurry, 0);
+            QueueTask41();
+        } else {
+            SelectTaskFielder(slot);
+            ClearSelectedTasks(0, 0);
+            Unk80229EF8(slot, -1, GetTrackedFielderSlot(), 0);
+            QueueTask41();
+        }
+    } else if (chosen == 1) {
+        if (mScene->mMode == 9) {
+            COORD3 target = mScene->mThrowTargets->GetTargetForBase(base);
+            SelectTaskFielder(slot);
+            ClearSelectedTasks(0, 0);
+            int hurry = fielder->IsSelectionWindowOpen() == 1 ? 0 : 1;
+            Unk802186FC(target, base, hurry, 0);
+            QueueTask41();
+        } else {
+            int cover = mSituation.mBaseAssignments90.GetSlot(base);
+            SelectTaskFielder(slot);
+            ClearSelectedTasks(0, 0);
+            Unk80229EF8(slot, base, cover, 0);
+            QueueTask41();
+        }
+    } else if (pushed == 1) {
+        task.mUnk4 = 39;
+        task.mUnkC = 4;
+        task.mUnk8 = 3;
+        task.mUnk10 = 5;
+        task.mUnk38 = point;
+        task.mUnk8C = push;
+        task.mUnk50 = Subtract(point, fielder->mPosition);
+        task.mUnk94 = 1;
+        task.mRemainingTime = 0.0f;
+    } else {
+        task.mUnk4 = 39;
+        task.mUnkC = 4;
+        task.mUnk8 = 3;
+        task.mUnk10 = 10;
+        task.mUnk38 = Flatten(fielder->mPosition);
+        task.mUnk8C = 0.0f;
+        int next = mSituation.mCatchCandidates.GetFielderSlot();
+        COORD3 point = gNoCoords;
+        if (next == -1)
+            point = kMoundPosition;
+        else
+            point = GetBasePosition(next);
+        task.mUnk50 = Subtract(point, Flatten(fielder->mPosition));
+        task.mUnk94 = 1;
+    }
+    if (play == 1 && chosen == 0)
+        EnterLivePlayState6(slot, record);
+}
+
+// Task 42 is a fielder without the ball under the user's control. They go where the stick points,
+// or stand and face the ball. On the first update somebody takes over the base they leave. When
+// someone gets the ball, the side is retired or the user no longer plays the field, the fielder
+// gets another job. Also notes a hit that will drop in: with over 0.8 seconds left, the fielder on
+// it comes more than 0.8 seconds too late and the first catch anyone can make is after it lands.
+void cLivePlayAI::UpdateTask42(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    if (task.mUnkA4 == 1 && (mSituation.mBaseAssignments90.GetSlot(BASE_FIRST) != -1
+            || mSituation.mBaseAssignments90.GetSlot(BASE_SECOND) != -1
+            || mSituation.mBaseAssignments90.GetSlot(BASE_THIRD) != -1
+            || mSituation.mBaseAssignments90.GetSlot(BASE_HOME) != -1)) {
+        FielderPositionRecord& prediction = mPredictions.mPositions[slot];
+        if (prediction.mUnk0 == 1)
+            CoverBaseLeftForBall(slot, prediction.mUnk14, &prediction.mUnk8);
+        else
+            CoverBaseLeftForBall(slot, prediction.mUnk44, &prediction.mUnk38);
+        task.mUnkA4 = 0;
+    }
+    if (!IsUserFielding()) {
+        int state = mSituation.mUnk0;
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(1, 1);
+        QueueTask41();
+        ChaseLooseBall(slot);
+        mSituation.mUnk0 = state;
+        return;
+    }
+    if (GetOutCount() > 2) {
+        EndPlayForThirdOut(slot);
+        return;
+    }
+    UpdateSelectedCatchTime(slot);
+    mFielderAI->WatchBaseControl(slot, -1);
+    if (ball->mAttachedPlayer != 0) {
+        SelectTaskFielder(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(0, 1);
+        if (ball->mAttachedPlayer->mInt460 == slot)
+            RefreshFielderAssignments(slot, 0);
+        else
+            QueueTask41();
+        return;
+    }
+    if ((mPredictions.mUnk0 == 1 || mPredictions.mUnk4 == 1) && mPredictions.mUnk8 == 0
+        && mSituation.mSelectedFielderSlot != -1) {
+        float left = mPredictions.mUnk5CC - mScene->GetFrameTime();
+        float arrival = GetDefender(mSituation.mSelectedFielderSlot)
+                            ->GetFieldingTime(mSituation.mUnk7C, &mSituation.mUnk7C, 3, 10, 0, 0);
+        if (left > 0.8f) {
+            const float margin = 0.8f;
+            if (left + margin < arrival) {
+                cPlayer* catcher;
+                COORD3 point;
+                float time;
+                mScene->mUnk700->mFielderAI->FindFirstCatch(&catcher, &point, &time);
+                float wait = time - mScene->GetFrameTime();
+                float landing = ball->GetFirstSelectedEventTime(0) - ball->mFlightTime;
+                if (landing > 0.0f && wait > landing)
+                    mPredictions.mUnk8 = 1;
+            }
+        }
+    }
+    int base = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
+    if (base != -1)
+        bool released = fn_801EED68(this, base, slot);
+    COORD3 point;
+    float push;
+    int pushed = mFielderAI->ReadStickPoint(slot, &point, &push);
+    COORD3 catchPoint = gZeroCoord3;
+    float catchTime = 0.0f;
+    int unk = 0;
+    int catching = mFielderAI->Unk801E85D0(slot, point, &catchPoint, &catchTime, &unk);
+    COORD3 unusedPoint = gZeroCoord3;
+    float unusedPush = 0.0f;
+    if (mFielderAI->IsFieldingControl189Active(slot, &unusedPoint, &unusedPush) == 1)
+        task.mUnkB0 = 1;
+    else
+        task.mUnkB0 = 0;
+    if (pushed == 1) {
+        COORD3 move = Subtract(point, Flatten(fielder->mPosition));
+        if (fn_801F5394(this, fielder, &move, &push) == 1)
+            point = Add(Flatten(fielder->mPosition), move);
+    }
+    if (catching == 1) {
+        task.mUnk4 = 42;
+        task.mUnkC = 4;
+        task.mUnk8 = 3;
+        task.mUnk44 = catchPoint;
+        task.mUnk84 = mScene->GetFrameTime() + catchTime;
+        if (pushed == 1) {
+            task.mUnk38 = point;
+            task.mUnk8C = push;
+            task.mUnk50 = Subtract(point, Flatten(fielder->mPosition));
+            task.mUnk94 = 1;
+        } else {
+            task.mUnk38 = Flatten(fielder->mPosition);
+            task.mUnk8C = 0.0f;
+            task.mUnk50 = Subtract(ball->mPosition, fielder->mPosition);
+            task.mUnk94 = 1;
+        }
+    } else if (pushed == 1) {
+        task.mUnk4 = 39;
+        task.mUnkC = 4;
+        task.mUnk8 = 3;
+        task.mUnk38 = point;
+        task.mUnk8C = push;
+        task.mUnk50 = Subtract(point, Flatten(fielder->mPosition));
+        task.mUnk94 = 1;
+    } else {
+        task.mUnk4 = 39;
+        task.mUnkC = 4;
+        task.mUnk8 = 3;
+        task.mUnk38 = Flatten(fielder->mPosition);
+        task.mUnk8C = 0.0f;
+        task.mUnk50 = Subtract(ball->mPosition, fielder->mPosition);
+        task.mUnk94 = 1;
+    }
+}
+
 // Starts a fresh evaluation of the task before refreshing assignments for its fielder.
 void cLivePlayAI::ResetTaskOptionsAndRefreshAssignments(int slot, FielderTaskRecord* record)
 {
@@ -2853,4 +4022,196 @@ void cLivePlayAI::ResetTaskOptionsAndRefreshAssignments(int slot, FielderTaskRec
 // Task 45 leaves the fielder's current assignments in place.
 void cLivePlayAI::UpdateTask45(int, FielderTaskRecord*)
 {
+}
+
+// Task 46 runs the ball to a base for the user. On the way to second for the runner from first,
+// with at most one out, the fielder also gets ready to turn the double play. The user can throw on
+// the way; within 10 feet of second they step on it first and throw from there. The run ends when
+// the user lets go of the stick or turns it over 45 degrees from the base, when the fielder starts
+// another action, and when the play at the base is made.
+void cLivePlayAI::UpdateTask46(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    if (ball->mAttachedPlayer != fielder) {
+        SelectTaskFielder(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(0, 1);
+        QueueTask41();
+        if (ball->mAttachedPlayer == 0)
+            Unk801EA36C(ball, fielder);
+        return;
+    }
+    if (!mFielderAI->HasActivePrimaryFielderSlot(slot)) {
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(0, 1);
+        QueueTask24(task.mTargetBase, task.mTargetPlayer, 0);
+        return;
+    }
+    if (GetOutCount() > 2) {
+        EndPlayForThirdOut(slot);
+        return;
+    }
+    bool turning = false;
+    if (task.mTargetBase == BASE_SECOND && task.mTargetPlayer->mSlot == kSlotRunnerFirst
+        && !task.mTargetPlayer->IsSafe() && mScene->mBackend->mGame.mState->GetOuts() <= 1
+        && task.mTargetPlayer->GetNextBase(false) == BASE_SECOND)
+        turning = true;
+    if (turning == 1) {
+        task.mUnk18 = ChooseDoublePlayTurn(fielder, task.mTargetPlayer);
+        task.mUnk94 = 1;
+        task.mUnk50 = Normalize(Subtract(kBasePositions[BASE_FIRST], kBasePositions[BASE_SECOND]));
+    } else {
+        task.mUnk18 = 2;
+    }
+    if (mFielderAI->IsRunnerPlayAtBase(fielder, task.mTargetBase) == 1) {
+        mSituation.mUnk10 = 0;
+        fielder->mInt730 = -1;
+        task.ResetOptions();
+        if (fielder == ball->mAttachedPlayer) {
+            record->mList.Clear();
+            RefreshFielderAssignments(slot, 0);
+            return;
+        }
+    }
+    if (mSituation.mUnk10 == 1)
+        return;
+    int play = mScene->mUnk700->mRunnerAI->mUnkC;
+    bool stop;
+    COORD3 stick;
+    const float deadZone = 0.1f;
+    if (mFielderAI->ReadStickDirection(&stick, deadZone) == 1) {
+        COORD3 way = Subtract(kBasePositions[task.mTargetBase], Flatten(fielder->mPosition));
+        way = Normalize(way);
+        float along = DotProduct(stick, way);
+        if (along > fielder->GetFieldingTuning()->GetStickAimCosine()) {
+            if (Unk8026DB3C(fielder, 0) && !IsAnimationCode20(fielder, 0))
+                stop = true;
+            else
+                stop = false;
+        } else {
+            stop = true;
+        }
+    } else {
+        stop = true;
+    }
+    int base = -1;
+    float unused = 0.0f;
+    if (mFielderAI->ReadThrowBase(slot, &base, &unused) == 1) {
+        const float near = 120.0f * 120.0f;
+        if (turning == 1
+            && FlatDistanceSquared(fielder->mPosition, kBasePositions[BASE_SECOND]) <= near) {
+            int cover = mSituation.mBaseAssignments90.GetSlot(base);
+            SelectTaskFielder(slot);
+            ClearSelectedTasks(0, 0);
+            QueueTask24(BASE_SECOND, task.mTargetPlayer, task.mUnk18);
+            QueueTask3(slot, base, cover);
+            QueueTask41();
+        } else {
+            int cover = mSituation.mBaseAssignments90.GetSlot(base);
+            SelectTaskFielder(slot);
+            ClearSelectedTasks(0, 0);
+            Unk80229EF8(slot, base, cover, 0);
+            QueueTask41();
+        }
+    } else if (stop == 1) {
+        RefreshFielderAssignments(slot, 0);
+    } else if (play == 1) {
+        EnterLivePlayState6(slot, record);
+    }
+}
+
+// Task 47 has the user's fielder chase a runner with the ball. The user picks the runner with the
+// stick and can switch to running at a base, throw, or give the chase up.
+void cLivePlayAI::UpdateTask47(int slot, FielderTaskRecord* record)
+{
+    FielderTask& task = record->mList.mTasks[0];
+    cPlayer* fielder = GetDefender(slot);
+    cBallActor* ball = mBall;
+    cPlayer* runner = task.mTargetPlayer;
+    if (ball->mAttachedPlayer != fielder) {
+        SelectTaskFielder(slot);
+        ClearTrackedFielderSlot(slot);
+        ClearSelectedTasks(0, 1);
+        QueueTask41();
+        if (ball->mAttachedPlayer == 0)
+            Unk801EA36C(ball, fielder);
+        return;
+    }
+    if (!mFielderAI->HasActivePrimaryFielderSlot(slot)) {
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(0, 1);
+        RefreshFielderAssignments(slot, 0);
+        return;
+    }
+    if (GetOutCount() > 2) {
+        EndPlayForThirdOut(slot);
+        return;
+    }
+    int runBase = -1;
+    cPlayer* runBaseRunner = 0;
+    if (fn_801E8C1C(mFielderAI, slot, &runBase, &runBaseRunner) == 1) {
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(0, 0);
+        QueueTask46(runBase, runBaseRunner);
+        return;
+    }
+    int covered = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
+    if (covered != -1)
+        bool released = fn_801EED68(this, covered, slot);
+    int play = mScene->mUnk700->mRunnerAI->mUnkC;
+    int chasing = fn_801E8EF4(mFielderAI, slot, &runner);
+    if (runner != task.mTargetPlayer)
+        task.mTargetPlayer = runner;
+    COORD3 point = gNoCoords;
+    float push = -1.0f;
+    int pushed = mFielderAI->ReadStickPoint(slot, &point, &push);
+    int base = -1;
+    float unused = -1.0f;
+    int chosen = mFielderAI->ReadThrowBase(slot, &base, &unused);
+    int stop = mFielderAI->IsFieldingControl199Active();
+    if (stop == 1 && !IsAnimationCode11(fielder, 0))
+        stop = 0;
+    int cover = mSituation.mBaseAssignments90.GetSlot(base);
+    if (chosen == 1) {
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(0, 0);
+        Unk80229EF8(slot, base, cover, 0);
+        QueueTask41();
+    } else if (stop == 1) {
+        SelectTaskFielder(slot);
+        ClearSelectedTasks(0, 0);
+        Unk80229EF8(slot, base, cover, 1);
+        QueueTask41();
+    } else if (chasing == 0) {
+        mSituation.mUnk654.Clear();
+        mSituation.mUnk40 = 0;
+        mSituation.mUnk44 = 0;
+        runner->SetFlag04_3(0);
+        task.ResetOptions();
+        RefreshFielderAssignments(slot, 0);
+    } else {
+        task.mUnkC = 4;
+        task.mUnk8 = 3;
+        task.mUnk38 = point;
+        task.mUnk8C = push;
+        task.mUnk50 = Subtract(Flatten(runner->mPosition), Flatten(fielder->mPosition));
+        task.mUnk94 = 1;
+    }
+    if (play == 1 && chosen == 0)
+        EnterLivePlayState6(slot, record);
+}
+
+// When the user's fielder is picking the ball up, makes the moment and the place of it the ones the
+// play works from.
+void cLivePlayAI::UpdateSelectedCatchTime(int slot)
+{
+    cPlayer* fielder = GetDefender(slot);
+    float time = GetPickupTime(fielder);
+    if (time > 0.0f) {
+        mSituation.mSelectedFielderSlot = slot;
+        mSituation.mUnk78 = time;
+        mSituation.mUnk7C = mBall->GetPositionAfter(mSituation.mUnk78 - mScene->GetFrameTime());
+    }
 }

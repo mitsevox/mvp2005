@@ -94,6 +94,7 @@ declared	cBackend::SetUnk98	src/common/database/ingamedata/backend.h
 declared	cBackend::SetUnk9C	src/common/database/ingamedata/backend.h
 declared	cCatchCandidates::ClearUnkB4	src/common/ai/fielder/liveplaytasks.h
 declared	cCatchCandidates::GetUnkB8	src/common/ai/fielder/liveplaytasks.h
+declared	cCatchCandidates::SetUnk0	src/common/ai/fielder/liveplaytasks.h
 declared	cCatchGoal::GetUnk9C	src/common/animation/catchgoal.h
 declared	cChooseContext::IsUnk71CPositive	src/common/ai/player/player.h
 declared	cChooseContext::Unk80256B90	src/common/ai/player/player.h
@@ -531,6 +532,7 @@ symbol	Unk801DDE04__17cFielderAIPrivate	0x801DDE04
 symbol	Unk801DDF04__17cFielderAIPrivate	0x801DDF04
 symbol	Unk801DE028__17cFielderAIPrivate	0x801DE028
 symbol	Slot8__23cOutfieldStrategyCoords	0x801E68F0
+symbol	Unk801E85D0__17cFielderAIPrivateiG6COORD3P6COORD3PfPi	0x801E85D0
 symbol	Unk801E914C__17cFielderAIPrivate	0x801E914C
 symbol	SetUnkBC__11cLivePlayAI	0x801E9BFC
 symbol	Unk801EA03C__11cLivePlayAIP7cPlayerT1i	0x801EA03C
@@ -562,8 +564,10 @@ symbol	Unk80216014__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216014
 symbol	Unk80216134__11cLivePlayAIP7cPlayerG6COORD3iiii	0x80216134
 symbol	Unk8021638C__11cLivePlayAIP7cPlayeriii	0x8021638C
 symbol	Unk8021646C__11cLivePlayAIP7cPlayeriii	0x8021646C
+symbol	Unk802186FC__11cLivePlayAIG6COORD3iii	0x802186FC
 symbol	Unk8021A4A0__11cLivePlayAIi	0x8021A4A0
 symbol	Unk80229E50__11cLivePlayAIiiii	0x80229E50
+symbol	Unk80229EF8__11cLivePlayAIiiii	0x80229EF8
 symbol	SetUnk60__10cPitcherAIi	0x8022F174
 symbol	SetUnk8__15cPitcherAIStatei	0x8022F2B8
 symbol	Unk80232084__15cPitcherAIState	0x80232084
