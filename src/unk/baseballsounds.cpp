@@ -3877,14 +3877,14 @@ void BaseballSounds::SayPastMound()
     }
 }
 
-// The fielder who may catch the ball calls for it.
+// A fielder calls for the ball at the base where the next out may be, if that out is of kind 1.
 void BaseballSounds::CallForBall()
 {
     LivePlaySituation* situation = mScenes[0]->mUnk700->mFielderAI->GetPrivate()->GetSituation();
     if (situation) {
-        cCatchCandidates* candidates = &situation->mCatchCandidates;
-        if (candidates->GetUnk4() == 1 && candidates->GetFielderSlot() != -1) {
-            mAmbience->CallThrow(candidates->GetFielderSlot());
+        cOutCandidates* candidates = &situation->mOutCandidates;
+        if (candidates->GetUnk4() == 1 && candidates->GetBase() != -1) {
+            mAmbience->CallThrow(candidates->GetBase());
         }
     }
 }

@@ -11,7 +11,7 @@ extern "C" void fn_80205FA8(FieldingPredictor* predictor, int mode);
 
 // Finds somebody to cover the base of a fielder who goes for the batted ball, when it is some
 // runner's next base. When Unk801EA458 passes, a runner who has reached it counts too.
-void cLivePlayAI::CoverBaseLeftForBall(int slot, const COORD3* point, float)
+void cLivePlayAI::CoverBaseLeftForBall(int slot, float, const COORD3* point)
 {
     if (mSituation.mUnk0 != 1)
         return;
@@ -349,19 +349,19 @@ void cLivePlayData::Unk80205684()
 
 // Chooses the runner whose fly ball or force the fielders play for. It is chosen once an update
 // unless again is set.
-void FieldingPredictor::ChooseCatch(int, int again)
+void FieldingPredictor::ChooseOut(int, int again)
 {
-    if (mSituation.mCatchCandidates.mUnkC4.GetUpdate() == mUnk3A6C && !again)
+    if (mSituation.mOutCandidates.mUnkC4.GetUpdate() == mUnk3A6C && !again)
         return;
-    mSituation.mCatchCandidates.mUnkC4.SetUpdate(mUnk3A6C);
-    mSituation.mCatchCandidates.mUnkC0 = again;
-    if (mSituation.mCatchCandidates.GetNextFielderSlot() != -1) {
+    mSituation.mOutCandidates.mUnkC4.SetUpdate(mUnk3A6C);
+    mSituation.mOutCandidates.mUnkC0 = again;
+    if (mSituation.mOutCandidates.GetNextBase() != -1) {
         if (again == 1)
-            mSituation.mCatchCandidates.mCurrent++;
+            mSituation.mOutCandidates.mCurrent++;
         return;
     }
-    mSituation.mCatchCandidates.ClearUnk20();
-    mSituation.mCatchCandidates.ResetSelection();
+    mSituation.mOutCandidates.ClearUnk20();
+    mSituation.mOutCandidates.ResetSelection();
     mSituation.mUnk68 = fn_80205688(this);
     switch (GetOutCount()) {
     case 0:
@@ -374,14 +374,14 @@ void FieldingPredictor::ChooseCatch(int, int again)
         fn_80205FA8(this, mSituation.mUnk68);
         break;
     default:
-        mSituation.mCatchCandidates.mUnkB4 = 1;
+        mSituation.mOutCandidates.mUnkB4 = 1;
         break;
     }
-    for (int i = 0; i < mSituation.mCatchCandidates.mCount; i++) {
-        if (mSituation.mCatchCandidates.mEntries[i].mUnk4 == 2) {
+    for (int i = 0; i < mSituation.mOutCandidates.mCount; i++) {
+        if (mSituation.mOutCandidates.mEntries[i].mUnk4 == 2) {
             SavedRunnerRecord* saved = mSituation.mRunnerSelection.GetSavedRunner(
-                mSituation.mCatchCandidates.mEntries[i].mFielder->mSlot);
-            mSituation.mCatchCandidates.mEntries[i].mCatchPoint = saved->mPoint;
+                mSituation.mOutCandidates.mEntries[i].mRunner->mSlot);
+            mSituation.mOutCandidates.mEntries[i].mPoint = saved->mPoint;
         }
     }
 }
