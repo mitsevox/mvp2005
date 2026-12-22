@@ -249,7 +249,15 @@ public:
     float mUnk680;
     int mUnk684;
     cFESeries mSeries;     // 0x688
-    char mPad698[8];
+    int mUnk698;
+    int mUnk69C;
+
+    void SetSeries(cFESeries series) { mSeries = series; }
+    void SetUnk698(int a, int b)
+    {
+        mUnk698 = a;
+        mUnk69C = b;
+    }
 };
 
 #endif

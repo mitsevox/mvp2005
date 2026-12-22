@@ -835,7 +835,7 @@ void cFEPlayerRow::ShowName() {
 void cFEPlayerRow::OnSpin(int direction) {
     int step = 0;
     cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
-    cBackend* game = lbl_806192E0->mCurrent;
+    cBackend* game = lbl_806192E0->mGames[0];
     switch (direction) {
     case 0:
         step = -1;

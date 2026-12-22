@@ -143,11 +143,11 @@ void cFESmartOptions::OnEnter() {
     cFEOptionRow::sGrid = GetGrid();
     RefreshRows();
     if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_DO_NOT_RETRIEVE_FROM_DB) {
-        cFEOptionRow::sSettings = lbl_806192E0->mCurrent->mSettings;
+        cFEOptionRow::sSettings = lbl_806192E0->mGames[0]->mSettings;
         LoadRows();
     } else {
         LoadSavedRows();
-        cFEOptionRow::sSettings = lbl_806192E0->mCurrent->mSettings;
+        cFEOptionRow::sSettings = lbl_806192E0->mGames[0]->mSettings;
     }
     GetNavBar()->Attach(this);
     GetNavBar()->Add(1, 6667);
@@ -332,7 +332,7 @@ void cFESmartOptions::SetPlayersOnly(bool playersOnly) {
         fn_801389A4(unplugged, playersOnly);
     mPlayersOnly = playersOnly;
     if (playersOnly) {
-        cGameSettings* settings = lbl_806192E0->mCurrent->mSettings;
+        cGameSettings* settings = lbl_806192E0->mGames[0]->mSettings;
         mPads[1] = settings->mControllerSlots[0];
         mPads[0] = settings->mControllerSlots[1];
     } else {

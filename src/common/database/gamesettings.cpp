@@ -110,7 +110,7 @@ void cGameSettings::Reset(int first)
         SetVolume(1, 0.8f);
         SetVolume(4, 0.8f);
         SetVolume(2, 0.8f);
-        mUnk00A = -1;
+        mSongs = 0xFFFF;
         for (int i = 0; i < NUM_CONTROLLERS; ++i)
             mRumble[i] = 1;
     }
@@ -154,7 +154,7 @@ void cGameSettings::Reset(int first)
     for (int i = 0; i < NUM_CONTROLLERS; ++i)
         SetUserName(i, noName);
 
-    mAutoSkipScripts = 0;
+    mIsDemo = 0;
     mUnk114 = 0;
     mUnk3C = 1;
     mUnk118 = 1;
@@ -387,7 +387,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mUnk114, sizeof(mUnk114));
     transfer.TransferBytes(cursor, &mUnk118, sizeof(mUnk118));
     transfer.TransferBytes(cursor, &mUnk11C, sizeof(mUnk11C));
-    transfer.TransferBytes(cursor, &mAutoSkipScripts, sizeof(mAutoSkipScripts));
+    transfer.TransferBytes(cursor, &mIsDemo, sizeof(mIsDemo));
     transfer.TransferBytes(cursor, &mUnk124, sizeof(mUnk124));
     transfer.TransferBytes(cursor, &mUnk128, sizeof(mUnk128));
     transfer.TransferBytes(cursor, &mUnk12C, sizeof(mUnk12C));
@@ -436,7 +436,7 @@ void cGameSettings::TransferPlayerSettings(char*& cursor, DatabaseBufferTransfer
 {
     transfer.TransferBytes(cursor, &mUnk000, sizeof(mUnk000));
     transfer.TransferBytes(cursor, &mVolumes, sizeof(mVolumes));
-    transfer.TransferBytes(cursor, &mUnk00A, sizeof(mUnk00A));
+    transfer.TransferBytes(cursor, &mSongs, sizeof(mSongs));
 }
 
 // Picks the difficulty whose tuning is being edited.

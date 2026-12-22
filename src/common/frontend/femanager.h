@@ -1,34 +1,33 @@
 // femanager.h: cFEManager, which runs the front end: it moves from state to state, opens the
-// screen each state names and passes the pads' buttons to it. The class name is EA's
-// ("cFEManager::Init"); the path and the other names are ours (evidence.tsv).
+// layout each state names and passes the pads' buttons to its screens. The class name and
+// mScreenFactory are EA's ("cFEManager::Init() before mScreenFactory.Init"); the path and the other
+// names are ours (evidence.tsv).
 #ifndef FEMANAGER_H
 #define FEMANAGER_H
 
 #include "common/animation/animactor.h"
+#include "common/frontend/fedemo.h"
+#include "common/frontend/fescreenfactory.h"
 #include "gamelib/gamelib.h"
 
+class cFELayout;
 class cFEMenuScreen;
 class cFEScreen;
+class cFEState;
 
 class cFEManager : public cAnimClient {
 public:
-    // What the menus are loaded for.
-    enum {
-        kStageBoot = 0,      // the screens shown while the program starts
-        kStageMainMenu = 1,
-        kStageAfterGame = 2,
-        kStageGame = 3       // the menus of a game that is being played
-    };
-
     cFEManager();
     virtual ~cFEManager();
 
+    virtual void ClientSlot5();
+    virtual void Update();
     // Deletes the one manager.
-    virtual void Unk800B66CC();
-    // Loads the menus for one stage of the program and opens their first screen.
-    virtual void Init(int stage);
+    virtual void Destroy();
+    // Loads what a part of the game (eFEGameState) needs and opens its first layout.
+    virtual void Init(int gameState);
     // Lets go of everything Init loaded.
-    virtual void Shutdown();
+    virtual void Purge();
 
     // The one manager, created on first use.
     static cFEManager* Get()
@@ -38,12 +37,15 @@ public:
         return sManager;
     }
 
+    // Finishes what Init leaves out the first time the menus come up.
+    void PostInit(int gameState);
+
     // Whether the menus are the ones of a game that is being played.
     bool IsInGame() const { return mInGame == 1; }
     int GetInGame() const { return mInGame; }
     void SetInGame(int inGame) { mInGame = inGame; }
 
-    cMemHeap* GetScreenHeap() const { return mScreenHeap; }
+    cMemHeap* GetScreenHeap() const { return mScreenFactory.GetHeap(); }
 
     // Has the front end show a mode of the game without starting it.
     void SetSubGameMode(int mode)
@@ -58,20 +60,56 @@ public:
 
     // Leaves for the screen that the screen itself names.
     void GoToNextScreen(cFEMenuScreen* screen);
-    // Leaves for the named screen. An empty name takes the one that belongs to the button pressed.
-    // Does nothing while a change of screen is already under way.
+    // Leaves for the state that a control leads to. An empty name takes the one that belongs to the
+    // button pressed. Does nothing while a change of state is already under way.
     void GoToScreen(const char* name, cFEMenuScreen* screen);
+    // Leaves the game for the menus.
+    void ForceQuit();
+
+    // Whether a pad's button is down, by its number in the table of buttons.
+    bool IsButton(int pad, int button);
+
+    static cFEManager* sManager;
+    static int sFrameCount; // frames of the front end since it was last set up
+    static int sDrawOnce;   // draw the next frame whatever the game shows
 
 private:
-    static cFEManager* sManager;
+    // Adds the finished game to the records of the users who played it.
+    void RecordResult();
+    // The state a part of the game starts with.
+    cFEState* GetFirstState(int gameState);
+    // Gives the users the points they earned in the finished game. False when there are none.
+    bool AwardPoints();
 
-    char mPad24[0x14];
-    cMemHeap* mScreenHeap; // 0x38 "FE Memory", what the open screens are built in
-    char mPad3C[0x7C];
-    int mInGame;         // 0xB8 a game is on, or being loaded, rather than the front end
-    char mPadBC[0x14];
-    int mSubGameModeSet; // 0xD0
-    int mSubGameMode;    // 0xD4
+    void ChangeState();
+    void LeaveGameState(int gameState);
+    void EnterGameState(int gameState);
+    void OpenLayout(const char* name);
+    void CheckButtons();
+    // Hands the game about to be played what the menus chose.
+    void PrepareGame();
+
+    void RestoreSubGameMode();
+    // Sets the mini game that belongs to a game mode.
+    void SetMiniGame(int gameMode);
+
+    cFEDemo mDemo;                   // 0x24
+    cFEScreenFactory mScreenFactory; // 0x38
+    cFELayout* mLayout;              // 0xA0 the screens that are up
+    cFEState* mState;                // 0xA4
+    cFEState* mPreviousState;        // 0xA8
+    int mTransition;                 // 0xAC the way that was taken from one to the other
+    int mStateChanged;               // 0xB0 mState is new and its layout is not open yet
+    int mInMenus;                    // 0xB4
+
+    bool mInGame;                    // 0xB8 a game is on, or being loaded, rather than the front end
+    bool mIsDemo;                    // 0xBC the game being played is a demonstration
+    bool mUnkC0;                     // 0xC0 set when the front end's screens change outside a game
+    float mPixelWidth;               // 0xC4 one pixel, with the screen 640 by 480
+    float mPixelHeight;              // 0xC8
+    int mKeepDrawing;                // 0xCC
+    int mSubGameModeSet;             // 0xD0
+    int mSubGameMode;                // 0xD4
 };
 
 #endif
