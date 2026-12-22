@@ -66,8 +66,9 @@ public:
     cScript();
     virtual ~cScript();
     virtual void Register();
-    virtual const char* GetName();
-    virtual unsigned int GetTypeId();
+    // The name the script records are registered under in the tuning list, and its key there.
+    virtual const char* GetName() { return "cScript"; }
+    virtual unsigned int GetTypeId() { return 0x916112DD; }
     virtual cTunables* Create();
     virtual void Slot8();
 

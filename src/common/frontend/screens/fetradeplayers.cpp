@@ -39,7 +39,7 @@ bool cFETradePlayers::OnBack(int pad) {
     if (mUnk2A4) {
         cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
         popup->Set(this, Unk805169BC, MayNotLeave, 14572, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
-        popup->Unk2A0(1);
+        popup->SetOpenSound(1);
         popup->Open();
     } else {
         cFEManager::Get()->GoToNextScreen(this);

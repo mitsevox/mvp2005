@@ -7,10 +7,8 @@
 #include "common/frontend/fesettings.h"
 #include "common/frontend/fespingroup.h"
 #include "common/frontend/fetext.h"
+#include "common/frontend/feutil.h"
 #include "unk/audio.h"
-
-// Undoes the choice of a mode when the screens of a new season are left.
-extern "C" void fn_800E4B70(void);
 
 // Starts with nothing looked up or chosen.
 cFEDraftOrder::cFEDraftOrder(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -55,7 +53,7 @@ void cFEDraftOrder::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
     cFEDraftOrder* screen = (cFEDraftOrder*)owner;
     if (choice) {
         if (!screen->mUnk150 && (screen->mUnk154 == 1 || cFESettings::Get()->mData.mUnk580))
-            fn_800E4B70();
+            StartSeasonDrafts();
         cFEScreenName name;
         name = "BACK";
         cFEManager::Get()->GoToScreen(name.mText, screen);

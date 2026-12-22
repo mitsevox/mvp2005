@@ -83,6 +83,14 @@ public:
     void SetUnk644ToCurrent();
     int GetUnk644() const;
 
+    void ClearSeasonEndsShown()
+    {
+        mWasSeasonEndShown = 0;
+        mUnk514 = 0;
+        mWasPlayoffsEndShown = 0;
+        mWasSpringTrainingEndShown = 0;
+    }
+
     // Values one screen leaves for the next.
     void SetUnk648(int value) { mUnk648 = value; }
     void SetUnk65C(int value) { mUnk65C = value; }
@@ -141,10 +149,10 @@ public:
     int mUnk504;
     int mUnk508;
     int mUnk50C;
-    int mUnk510;
+    int mWasSeasonEndShown;
     int mUnk514;
-    int mUnk518;
-    int mUnk51C;
+    int mWasPlayoffsEndShown;
+    int mWasSpringTrainingEndShown;
     int mUnk520;
     int mUnk524;
     int mUnk528;

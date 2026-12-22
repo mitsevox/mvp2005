@@ -5135,24 +5135,6 @@ int cAnimationEvent::Slot10()
     return 1;
 }
 
-// Supplies the class name used by the shared tuning system.
-const char* cAnimInfo::GetName()
-{
-    return GetTypeName();
-}
-
-// The registry keys these records by the hash of their class name.
-unsigned int cAnimInfo::GetTypeId()
-{
-    return lbl_8069593C;
-}
-
-// Names the playback settings class for registration and lookup.
-const char* cAnimInfo::GetTypeName()
-{
-    return "cAnimInfo";
-}
-
 // A base chooser does not make this alternate selection.
 int cChooser::ChooserSlot12(cChoice*, cChooseContext*, int)
 {
