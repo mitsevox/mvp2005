@@ -1665,7 +1665,7 @@ void cAnimationNode::Update(int flags)
                 do {
                     warp = mSlots[slot].mWarps[j];
                     if (warp && mSlots[slot].mChoice.mAssetCount > 0)
-                        warp->Begin((cWarpPlaybackState*)&mSlots[slot].mChoice, mContext);
+                        warp->Begin(&mSlots[slot].mChoice, mContext);
                     ++j;
                 } while (warp && j < Slot::kWarpCount);
                 hasWarps = hasWarps || j > 1;
@@ -1717,8 +1717,8 @@ void cAnimationNode::Update(int flags)
                     if (warp) {
                         int index = playbackIndices[i];
                         if (mSlots[slot].mChoice.mAssetCount > 0)
-                            warp->AdjustTime(&mPlaybacks.mEntries[index],
-                                             (cWarpPlaybackState*)&mSlots[slot].mChoice, mContext);
+                            warp->AdjustTime(&mPlaybacks.mEntries[index], &mSlots[slot].mChoice,
+                                             mContext);
                     }
                     ++j;
                 } while (warp && j < Slot::kWarpCount);
@@ -1752,9 +1752,8 @@ void cAnimationNode::Update(int flags)
                     if (warp) {
                         int index = playbackIndices[i];
                         if (mSlots[slot].mChoice.mAssetCount > 0)
-                            warp->Apply(&mPlaybacks.mEntries[index],
-                                        (cWarpPlaybackState*)&mSlots[slot].mChoice, mContext,
-                                        mPose);
+                            warp->Apply(&mPlaybacks.mEntries[index], &mSlots[slot].mChoice,
+                                        mContext, mPose);
                     }
                     ++j;
                 } while (warp && j < Slot::kWarpCount);
