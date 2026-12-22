@@ -12,4 +12,10 @@ inline T Clamp(T value, T low, T high)
     return CLAMP(value, low, high);
 }
 
+// The same with the value between its limits.
+inline float ClampBetween(float low, float value, float high)
+{
+    return CLAMP(value, low, high);
+}
+
 #endif

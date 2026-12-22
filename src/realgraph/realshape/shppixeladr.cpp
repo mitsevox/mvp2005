@@ -9,10 +9,10 @@ static inline int GetPixelOffset(const SHAPE* shape, int x, int y, int mipmap) {
     int width = shape->width;
     int height = shape->height;
     int blockX = x;
-    int bpp = SHAPE_depth(shape);
     int blockY = y;
     int pixelOffset = 0;
     int mipOffset = 0;
+    int bpp = SHAPE_depth(shape);
     if (bpp == 15) {
         bpp = 16;
     }
@@ -23,18 +23,15 @@ static inline int GetPixelOffset(const SHAPE* shape, int x, int y, int mipmap) {
         bpp = 64;
     }
 
-    int level = 0;
-    if (level < mipmap) {
-        do {
-            mipOffset = (mipOffset + 31) & ~31;
-            mipOffset += width * height * bpp;
-            if (width > 1) {
-                width >>= 1;
-            }
-            if (height > 1) {
-                height >>= 1;
-            }
-        } while (++level < mipmap);
+    for (int level = 0; level < mipmap; ++level) {
+        mipOffset = (mipOffset + 31) & ~31;
+        mipOffset += width * height * bpp;
+        if (width > 1) {
+            width >>= 1;
+        }
+        if (height > 1) {
+            height >>= 1;
+        }
     }
 
     if (shape->type == GSH_DXT1) {
@@ -47,7 +44,8 @@ static inline int GetPixelOffset(const SHAPE* shape, int x, int y, int mipmap) {
     } else {
         pixelOffset = blockY * ((width * bpp + 7) & ~7) + blockX * bpp;
     }
-    return pixelOffset + mipOffset;
+    pixelOffset += mipOffset;
+    return pixelOffset;
 }
 
 // Return the bit offset, preserving the nibble selector of an indexed pixel.

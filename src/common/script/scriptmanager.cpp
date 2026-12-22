@@ -2431,14 +2431,14 @@ void cScriptManager::OnStolenBase(cStolenBaseEvent* event, float now)
         samples.Append(PLAYEREVENT_STOLENBASE, now, runner->mSlot, event->mBase, 0.0f, 0);
 }
 
-// Records a runner who made it to a base and how close the play was.
+// Records a runner who made it to a base and how late the umpire's call on it was.
 void cScriptManager::OnRunnerReachedBase(cRunnerReachedBaseEvent* event, float now)
 {
     cTimelineSamples& samples = mScene->mSamples;
-    float margin = lbl_805EBA00;
-    if (event->mMargin >= 0.0f)
-        margin = -event->mMargin;
-    samples.Append(PLAYEREVENT_RUNNER_REACHED_BASE, now, event->mRunner->mSlot, event->mBase, margin, 0);
+    float delay = lbl_805EBA00;
+    if (event->mCallDelay >= 0.0f)
+        delay = -event->mCallDelay;
+    samples.Append(PLAYEREVENT_RUNNER_REACHED_BASE, now, event->mRunner->mSlot, event->mBase, delay, 0);
 }
 
 // Records a catch or a miss with what is known about it. What the catcher misses within a tenth of a
