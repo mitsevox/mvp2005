@@ -440,7 +440,7 @@ void cAIManager::PrepareFieldingForPlay()
 }
 
 // Selects the fielding AI's mode seven.
-void cAIManager::SetFieldingMode7()
+void cAIManager::SetFieldingMode7(int)
 {
     mFielderAI->EnterMode7();
 }

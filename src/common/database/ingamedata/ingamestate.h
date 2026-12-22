@@ -42,6 +42,13 @@ inline FieldBase operator++(FieldBase& base)
     return base;
 }
 
+// The base before. A walk back ends one before first.
+inline FieldBase operator--(FieldBase& base)
+{
+    base = base > -1 ? FieldBase(base - 1) : base;
+    return base;
+}
+
 // The rows of the batting records.
 enum BattingRecord {
     RECORD_CAREER_HITS,

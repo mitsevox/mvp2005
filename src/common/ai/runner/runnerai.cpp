@@ -917,7 +917,7 @@ void cRunnerCommands::Reset(cRunnerAIPrivate* owner) {
 void cRunnerAI::CompleteLead(cPlayer* runner, int style) {
     mPrivate->CompleteLeadCommand(runner, style);
     if (style != 0)
-        mManager->mFielderAI->ResetInactiveFieldingState();
+        mManager->mFielderAI->ResetUnusedPickoffPlan();
 }
 
 // The current phase of the baserunning play.
