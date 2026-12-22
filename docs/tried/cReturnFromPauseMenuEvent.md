@@ -35,3 +35,8 @@ they do not:
   empty `do {} while (0)` there gives all 52 instructions of StoreAndResume, because GCC 2.95 does
   not carry an address across the end of a loop. That is what a debug macro leaves when it is
   compiled to nothing. Nothing in the binary shows such a macro, so the code does not have it.
+- The same empty loop in the constructor of the event, so in every function that makes one: eight of
+  the nine match (`cFEIngameCtrlrMenu::OnNavBar` 98.6%), but `cFEIngameBoxScore::OnButton4` and
+  `cFEIGRosterPOpt::Pick`, which match without it, no longer do (91.7% and 95.7%). Those two raise
+  the event without a screen name before it. In the constructor of `cGameEvent` it breaks more than
+  fifty functions. So whatever it is stands in the code of the nine, not in the event.
