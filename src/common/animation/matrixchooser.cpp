@@ -3,7 +3,7 @@
 // the end of the object (0x802AC7E8). EA's file for it is not known.
 #include "common/animation/matrixchooser.h"
 #include "common/ai/batter/batterai.h"
-#include "common/animation/blendevents.h"
+#include "common/animation/animationmarkers.h"
 #include "common/clamp.h"
 #include "gamelib/animlib/animgraph.h"
 #include "gamelib/animlib/animinfo.h"

@@ -2,8 +2,7 @@
 // chooser's (0x80275F24..0x80279758). EA's file for it is not known.
 #include "common/animation/fitnesschooser.h"
 #include "common/ai/runner/runattrib.h"
-#include "common/animation/blendevents.h"
-#include "common/animation/exitevents.h"
+#include "common/animation/animationmarkers.h"
 #include "common/animation/movementgoal.h"
 #include "common/ai/physics/ball.h"
 #include "common/clamp.h"

@@ -1,6 +1,6 @@
 // Blend, slide, base-contact and direction markers identified by their retail tuning names.
 // Their original source paths inside the animation unity object are unknown.
-#include "common/animation/blendevents.h"
+#include "common/animation/animationmarkers.h"
 
 // Registers the first blend point under its class hash.
 cBlend1::cBlend1() : cAnimationMarker(TYPE_ID)
@@ -197,12 +197,6 @@ void cHandAnimIdle::Dispatch(cWarpObject* target, cLibNode* listener, float, flo
     fn_8037893C(target, MARKER_KIND, this, 0, listener);
 }
 
-// Supplies the class name from the tuning data.
-const char* cHandAnimIdle::ClassName()
-{
-    return "cHandAnimIdle";
-}
-
 // Registers the marker with its runtime tuning type.
 cHandAnimClosed::cHandAnimClosed() : cAnimationMarker(lbl_8068D5D4)
 {
@@ -218,12 +212,6 @@ cTunables* cHandAnimClosed::Create()
 void cHandAnimClosed::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
     fn_8037893C(target, MARKER_KIND, this, 0, listener);
-}
-
-// Supplies the class name from the tuning data.
-const char* cHandAnimClosed::ClassName()
-{
-    return "cHandAnimClosed";
 }
 
 // Registers the marker with its runtime tuning type.
@@ -243,12 +231,6 @@ void cHandAnimHoldBall::Dispatch(cWarpObject* target, cLibNode* listener, float,
     fn_8037893C(target, MARKER_KIND, this, 0, listener);
 }
 
-// Supplies the class name from the tuning data.
-const char* cHandAnimHoldBall::ClassName()
-{
-    return "cHandAnimHoldBall";
-}
-
 // Registers the marker with its runtime tuning type.
 cHeadTracking::cHeadTracking() : cAnimationMarker(lbl_8068D5DC),
       mHeadTracking(true), mDurationSeconds(1.0f), mSecondsToTurn(1.0f)
@@ -265,12 +247,6 @@ cTunables* cHeadTracking::Create()
 void cHeadTracking::Dispatch(cWarpObject* target, cLibNode* listener, float, float)
 {
     fn_8037893C(target, MARKER_KIND, this, 0, listener);
-}
-
-// Supplies the class name from the tuning data.
-const char* cHeadTracking::ClassName()
-{
-    return "cHeadTracking";
 }
 
 extern const char lbl_805DE7F4[];
@@ -297,12 +273,6 @@ cEndSlide::cEndSlide() : cAnimationMarker(lbl_8068D5C0)
 cTunables* cEndSlide::Create()
 {
     return new (gMainHeap) cEndSlide;
-}
-
-// Supplies the name used to identify the tuning record.
-const char* cEndSlide::ClassName()
-{
-    return "cEndSlide";
 }
 
 // Registers this marker's type with the animation tuning system.

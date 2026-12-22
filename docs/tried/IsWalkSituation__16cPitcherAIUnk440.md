@@ -37,5 +37,17 @@ Other forms, all with the plain tests:
 | flags as int, char or unsigned char | 252 / 255 | 86.4% |
 | the flags from a `HasRunner` inline returning bool, int or unsigned char | 254 to 266 / 255 | up to 93.9% with `!first == true` |
 
+Batch 3 (2026-12-22, pitcher lane), the same measure:
+
+| Source form | Trial instructions | Normalized trial similarity |
+| --- | ---: | ---: |
+| every mix of `x`, `x == true`, `x != false` and `!x`, `x == false`, `x != true` over the five places that test `first`, with `!first == true` as a fourth choice for the `else if` (647 mixes) | 255 / 255 | up to 98.0%, the `first == true && ...` row above |
+| an inline `BasesLoaded(first, second, third)` taking and returning bool, int or unsigned char, `else if (!first == true)` | 257 to 261 / 255 | up to 97.7% |
+| an inline `FirstOpen(first)` in the loaded test and the `else if`, the same types | 257 / 255 | up to 97.7% |
+| `bool firstOpen = !first;` for the walk test and the `else if` | 255 / 255 | 97.3% |
+| the margin or the last block in an inline of its own | - | 69% to 93.9% |
+| each flag of the loaded test and the `else if` through an inline that takes bool and returns unsigned char | 255 / 255 | 100%, not committed: a helper with no other purpose |
+| the same inline in all five places | 256 / 255 | 98.6% |
+
 One `player` variable for the batter and then the player on deck is settled: it is allocated for the
 whole function and takes r31, as in the target.
