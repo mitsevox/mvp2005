@@ -1262,7 +1262,7 @@ void cInGameTeam::SetPitchingRank(int count, const int* leaders, unsigned char r
 void cInGameTeam::LoadLeagueRanks()
 {
     int teamIDs[MAX_LEAGUE_TEAMS];
-    cPickListOf<int, 40> teams;
+    cTeamList<40> teams;
     int level = mRecord.mLevel;
     fn_805371C4(&teams, fn_80539A84(level));
     int count = teams.GetCount();
@@ -1279,7 +1279,7 @@ void cInGameTeam::LoadLeagueRanks()
 // Ranks the club's players against the teams' in fourteen categories.
 void cInGameTeam::LoadLevelRanks(int level, const int* teams, int teamCount)
 {
-    cPickListOf<int, MAX_LEAGUE_PLAYERS> players;
+    cPlayerList<MAX_LEAGUE_PLAYERS> players;
     int leaders[NUM_LEADERS];
     float values[MAX_LEAGUE_PLAYERS];
     cDatabaseTableManager* database = lbl_8061930C;

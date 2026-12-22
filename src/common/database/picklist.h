@@ -7,6 +7,7 @@
 #include "common/database/databaseindex.h"
 #include "realcore/realmem.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 // Writes size bytes to a saved-game stream and moves the cursor past them.
@@ -134,13 +135,24 @@ public:
         mValues[index] = value;
     }
 
-    void RemoveAt(unsigned int index)
+    // Takes one value out and closes the gap. Returns the value.
+    T RemoveAt(unsigned int index)
     {
+        T value = (*this)[index];
         if (index < mCount) {
             for (unsigned int i = index; i < mCount; ++i)
                 mValues[i] = mValues[i + 1];
             --mCount;
         }
+        return value;
+    }
+
+    // The place of a value chosen at random.
+    unsigned int PickPosition() const
+    {
+        if (mCount != 0)
+            return rand() % mCount;
+        return 0;
     }
 
     T* mValues;              // 0x0 the owner's array
@@ -182,6 +194,28 @@ public:
 
 protected:
     T mStorage[N];  // 0x18
+};
+
+// A list with room for N teams.
+template <int N>
+class cTeamList : public cPickList<int> {
+public:
+    cTeamList() : cPickList<int>(mStorage, N) {}
+    virtual ~cTeamList() {}
+
+protected:
+    int mStorage[N];  // 0x18
+};
+
+// A list with room for N players.
+template <int N>
+class cPlayerList : public cPickList<int> {
+public:
+    cPlayerList() : cPickList<int>(mStorage, N) {}
+    virtual ~cPlayerList() {}
+
+protected:
+    int mStorage[N];  // 0x18
 };
 
 // Fills list with the IDs of the teams in a set.
