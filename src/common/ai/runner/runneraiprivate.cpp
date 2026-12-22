@@ -94,7 +94,7 @@ extern "C" void ConfigureRunnerAction10Direction(cActionGoalUnk2* goal, cPlayer*
         direction = kThirdToHome;
         break;
     }
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     fn_80287DB8(goal, 10);
 }
 
@@ -117,7 +117,7 @@ extern "C" void ConfigureRunnerBaseDirection(cActionGoalUnk2* goal, cPlayer* run
         break;
     }
     fn_80287DB8(goal, 11)->mUnk38 = 3;
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
 }
 
 // An idle command leaves the runner's current action alone.
@@ -151,7 +151,7 @@ cPlayerAction* CreateFoulBallAction(cScene* scene, cPlayer* runner, cRunnerComma
         goal->mUnk38 = 1;
         action = action->mNext;
         cActionGoalUnk2* stand = action->StartStand();
-        fn_8027A898(stand, direction);
+        stand->SetDirection(direction);
         fn_80287DB8(stand, 10);
     } else {
         goal->SetBase(runner->mTargetBase);
@@ -201,7 +201,7 @@ cPlayerAction* CreateLeadOffEndPitchAction(cScene*, cPlayer* runner, cRunnerComm
     cActionGoalUnk2* stand = action->mNext->StartStand();
     ConfigureRunnerBaseDirection(stand, runner);
     COORD3 direction = stand->GetDirection();
-    fn_8027A898(goal, direction);
+    goal->SetDirection(direction);
     command->mUnk34 = 2;
     return action;
 }
@@ -218,7 +218,7 @@ cPlayerAction* CreateLeadOffAdvAction(cScene* scene, cPlayer* runner, cRunnerCom
     cActionGoalUnk2* stand = action->mNext->StartStand();
     ConfigureRunnerBaseDirection(stand, runner);
     if (stand->mHasDirection)
-        fn_8027A898(goal, stand->GetDirection());
+        goal->SetDirection(stand->GetDirection());
     command->mUnk34 = 2;
     scene->mUnk700->mPitcherAI->OnRunnerIncreasesLead();
     return action;
@@ -235,7 +235,7 @@ cPlayerAction* CreateLeadOffRetAction(cScene*, cPlayer* runner, cRunnerCommand* 
     cActionGoalUnk2* stand = action->mNext->StartStand();
     ConfigureRunnerBaseDirection(stand, runner);
     if (stand->mHasDirection)
-        fn_8027A898(goal, stand->GetDirection());
+        goal->SetDirection(stand->GetDirection());
     command->mUnk34 = 0;
     return action;
 }

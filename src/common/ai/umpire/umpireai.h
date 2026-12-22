@@ -74,7 +74,7 @@ private:
 class cUmpireAI : public cAIBase {
 public:
     cUmpireAI(cAIManager* manager, cScene* scene);
-    void Update();
+    void EnterGame();
     virtual ~cUmpireAI();
 
     void Reset();
@@ -99,6 +99,8 @@ public:
     bool HasBallPutInPlayOrAwardedBase();
     int GetBallPutInPlay();
     int GetBatterAwardedFirst();
+    // Whether the umpire got the last pitch wrong.
+    int GetBlownCall() const { return mBlownCall; }
     int HasPitchBounced();
     int HasCatcherMissedPitch();
     int GetPlayEndCode();

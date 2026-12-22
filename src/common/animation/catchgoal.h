@@ -20,6 +20,11 @@ struct cBasePlaySetup {
 // catchgoal.cpp path in retail. In progress: only the fields used here are modeled.
 class cCatchGoal : public cMovementRequest {
 public:
+    void Reset();
+    int Update(cPlayer* player);
+    void SelectMovement(cPlayer* player, cChooseTarget* target, int event, COORD3* points,
+                        int* selection, int pointCount, float time);
+    bool HasSameGoal(const cCatchGoal* other);
     cCatchGoal* SetDestination(const COORD3& destination);
     cCatchGoal* SelectAnimation(int animation);
     cCatchGoal* SetFlag16(int enabled);

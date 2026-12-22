@@ -345,7 +345,7 @@ public:
     char mPad398[0x20];     // 0x398 layout unknown
     COORD2 mZonePoint;      // 0x3B8 default point for zone queries
     char mPad3C0[0x10];     // 0x3C0 layout unknown
-    COORD3 mUnk3D0;         // 0x3D0 a point on the field the runners measure from
+    COORD3 mUnk3D0;         // 0x3D0 where the fielders look during a throw
     char mPad3DC[0xC];      // 0x3DC layout unknown
     float mUnk3E8;          // 0x3E8 divisor for the batter's pitch-speed calculation
     char mPad3EC[4];        // 0x3EC layout unknown
