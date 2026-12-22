@@ -11,7 +11,6 @@
 #define EAGL_RENDERCONTEXT_H
 
 #include "eagl/base.h"
-#include "eagl/renderclear.h"
 #include <dolphin/gx/GXEnum.h>
 #include <dolphin/gx/GXFifo.h>
 #include <dolphin/gx/GXStruct.h>
@@ -95,17 +94,17 @@ public:
 
     void SetFogEnable(bool enable);
     void SetFogTableMode(FogTableMode mode);
-    void SetFogStartZ(float startZ);
-    void SetFogEndZ(float endZ);
-    void SetFogColour(const Colour& colour);
-    void SetFogRangeAdjust(bool enable);
+    void SetFogStart(float startZ);
+    void SetFogEnd(float endZ);
+    void SetFogColour(Colour colour);
+    void SetFogRangeAdjustEnable(bool enable);
     void EnactFogSettings() const;
 
-    static bool GetOverrideMipmapLODBias(float& bias);
-    static bool GetOverrideFilterMode(FilterModeOverride& mode);
-    static bool GetOverrideAlphaWrites(AlphaWritesOverride& mode);
-    static bool GetOverrideMipMapMode(MipMapModeOverride& mode);
-    static void GetOverrideMaxAniso(AnisotropyOverride& maxAniso);
+    static bool GetMipmapLODBiasOverride(float& bias);
+    static bool GetFilterModeOverride(FilterModeOverride& mode);
+    static bool GetAlphaWritesOverride(AlphaWritesOverride& mode);
+    static bool GetMipMapModeOverride(MipMapModeOverride& mode);
+    static void GetMaxAnisotropyOverride(AnisotropyOverride& maxAniso);
 };
 
 // The screen's extension: its gamma and the volatile command buffers (0x60D6).
@@ -134,10 +133,12 @@ public:
     static void StartDataStuffing(void* dest, unsigned int numbytes);
     static void StuffData(const void* data, unsigned int size);
     static void StopDataStuffing();
-    void GetFrameBuffer(void*& buffer, GXRenderModeObj*& renderMode) const;
+    void GetXFBInformation(void*& buffer, GXRenderModeObj*& renderMode) const;
     void SetFifoSize(unsigned int size);
-    void SetRenderMode(GXRenderModeObj* mode, unsigned short overscanY);
-    static bool IsDebugTokenEnabled();
+    void SetRenderMode(GXRenderModeObj& mode, unsigned short overscanY);
+    static bool GetDebugTokenEnable();
+    static void SetScreenClearOptimization(bool enable);
+    static bool GetScreenClearOptimization();
     static void SendDebugToken();
     void SetEFBCopy(int left, int top, int width, int height, int textureWidth,
                     int textureHeight, GXTexFmt format, unsigned char mipmap);
@@ -149,15 +150,15 @@ public:
 class TextureRenderContextExtension : public RenderContextExtensionBase {
 public:
     TextureRenderContext* mpBaseObject; // 0x20
-    bool mOverridePixelFormat;         // 0x24
-    int mPixelFormat;                   // 0x28
+    bool mOverrideDestinationAlpha;     // 0x24
+    bool mDestinationAlphaEnable;       // 0x28
 
     static VerbosityControl sVerbosityControl EAGL_DATA;
     static const int DEFAULT_BASE_VERBOSITY;
 
     TextureRenderContextExtension(TextureRenderContext* baseObject);
     virtual ~TextureRenderContextExtension();
-    int GetPixelFormat() const;
+    bool GetDestinationAlphaEnable() const;
 };
 
 } // namespace EAGL
@@ -344,7 +345,7 @@ public:
     virtual ~RenderContext();
     void SetSize(float width, float height);
     int GetColourDepth() const;
-    void SetSyncOnVBL(bool enable);
+    void SetSyncToVBL(bool enable);
     bool SetZWritesEnable(bool enable);
     bool GetZWritesEnable(bool& enable) const;
 };
@@ -371,19 +372,9 @@ public:
     virtual void GetSize(float& width, float& height) const;
     virtual ~TextureRenderContext();
     bool SetZWritesEnable(bool enable);
-    bool SetTexture(TAR* texture);
+    bool SetupFrameBuffers(TAR* texture, TAR* unused);
 };
 
-// Whether presenting the screen also clears the embedded frame buffer.
-bool IsScreenClearEnabled();
-
 } // namespace EAGL
-
-namespace EAGLInternal {
-
-// The pixel-format selection shared by screen and texture rendering.
-extern "C" int lbl_80627324;
-
-} // namespace EAGLInternal
 
 #endif

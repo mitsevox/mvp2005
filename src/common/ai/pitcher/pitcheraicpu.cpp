@@ -411,7 +411,7 @@ int cPitcherAIUnk440::ChooseRegionEarly(const cPitchSituation& situation)
     int difficulty = mScene->mUnk6F8->mGameOptions->GetDifficulty(side);
     float chance = chances[difficulty][situation.mBalls];
     int swings = 0;
-    float swingRate = fn_80088518(mScene->mUnk6F8->mUnkC->mUnkC, side, &swings, gRecentPitches[difficulty]);
+    float swingRate = fn_80088518(mScene->mUnk6F8->mBallpark->mPitchLog, side, &swings, gRecentPitches[difficulty]);
     const float weights[4] = {0.0f, 0.1f, 0.15f, 0.25f};
     chance += weights[difficulty] * swingRate;
 
@@ -452,7 +452,7 @@ int cPitcherAIUnk440::ChooseRegionAhead(const cPitchSituation& situation)
     int difficulty = mScene->mUnk6F8->mGameOptions->GetDifficulty(side);
     float chance = chances[difficulty][situation.mBalls];
     int swings = 0;
-    float swingRate = fn_80088518(mScene->mUnk6F8->mUnkC->mUnkC, side, &swings, gRecentPitches[difficulty]);
+    float swingRate = fn_80088518(mScene->mUnk6F8->mBallpark->mPitchLog, side, &swings, gRecentPitches[difficulty]);
     const float weights[4] = {0.0f, 0.1f, 0.15f, 0.25f};
     chance += weights[difficulty] * swingRate;
 
@@ -484,7 +484,7 @@ int cPitcherAIUnk440::ChooseRegionTwoBalls(const cPitchSituation& situation)
     int difficulty = mScene->mUnk6F8->mGameOptions->GetDifficulty(side);
     float chance = chances[situation.mStrikes];
     int swings = 0;
-    float swingRate = fn_80088518(mScene->mUnk6F8->mUnkC->mUnkC, side, &swings, gRecentPitches[difficulty]);
+    float swingRate = fn_80088518(mScene->mUnk6F8->mBallpark->mPitchLog, side, &swings, gRecentPitches[difficulty]);
     const float weights[4] = {0.0f, 0.1f, 0.15f, 0.25f};
     chance += weights[difficulty] * swingRate;
     chance += GetBallChanceForBatter(situation);
@@ -1160,7 +1160,7 @@ void cPitcherAIUnk440::PrepareForBatter()
     mList.RebuildZoneLists();
     cPlayer* pitcher = mScene->GetPlayer(kSlotPitcher);
     if (pitcher && mScene->GetControllerSlot(pitcher->mInt708) == -1
-        && fn_80088234(mScene->mUnk6F8->mUnkC->mUnkC, mScene->GetPlayer(kSlotPitcher)->mInt708) > 5)
+        && fn_80088234(mScene->mUnk6F8->mBallpark->mPitchLog, mScene->GetPlayer(kSlotPitcher)->mInt708) > 5)
         mState->mUnk38.Refresh(pitcher->mInt708);
 }
 

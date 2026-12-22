@@ -29,11 +29,11 @@ ViewPort::ViewPort(RenderContextBase* renderContext) : EXTENSION_OBJ(this), mPri
 }
 
 // Turns on or off the automatic sphere check that culls objects outside the view.
-void ViewPort::SetAutomaticBoundingSphereCheck(int enable) {
+void ViewPort::SetEnableModelSphereCull(int enable) {
     mflag_automatic_bounding_sphere_check = enable;
 }
 
-int ViewPort::GetAutomaticBoundingSphereCheck() const {
+int ViewPort::GetEnableModelSphereCull() {
     return mflag_automatic_bounding_sphere_check;
 }
 
@@ -41,7 +41,7 @@ ViewPort::~ViewPort() {
 }
 
 // The perspective settings SetPerspective was last given.
-void ViewPort::GetPerspective(float& fov, float& aspect, float& nearPlane, float& farPlane) const {
+void ViewPort::GetFrustum(float& fov, float& aspect, float& nearPlane, float& farPlane) const {
     fov = mPrivate.mFrustum.mFOV;
     aspect = mPrivate.mFrustum.mAspect;
     nearPlane = mPrivate.mFrustum.mNearPlane;
@@ -54,7 +54,7 @@ ProjectionType ViewPort::GetProjectionType() const {
 }
 
 // The colour ClearViewPort fills the view with.
-void ViewPort::SetBackgroundColour(const Colour& colour) {
+void ViewPort::SetBackgroundColour(Colour colour) {
     mPrivate.mBackgroundColour = colour;
 }
 

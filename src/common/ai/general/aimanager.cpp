@@ -768,7 +768,7 @@ void cAIManager::SetUpScenario()
     snapshot.mPitchers[0].mStaminaPercent = options->GetScenarioPitcherStamina(0);
     snapshot.mPitchers[1].mRosterID = options->GetScenarioPlayer(kScenarioSecondPitcher);
     snapshot.mPitchers[1].mStaminaPercent = options->GetScenarioPitcherStamina(1);
-    setup->mUnkC->mUnk600 = 1;
+    setup->mBallpark->mUnk600 = 1;
     snapshot.Restore();
 }
 
@@ -1221,7 +1221,7 @@ int cAIManager::MakeDoubleSwitch(int side, cPlayer* firstIn, cPlayer* firstOut, 
             if (firstIn && secondIn) {
                 cPlayer* batter = mScene->GetCurrentBatter();
                 if (firstIn == batter || secondIn == batter)
-                    fn_80089094(mScene->mUnk6F8->mUnkC->mUnkC, batter->mInt704);
+                    fn_80089094(mScene->mUnk6F8->mBallpark->mPitchLog, batter->mInt704);
             }
         } else {
             status = 1;
@@ -1851,8 +1851,7 @@ cAIEmotionState::cAIEmotionState(cScene* scene)
         mTeamMatchup = home.mTeamInfo.ReadInt(matchup, 0);
 
     if (cFESettings::Get()->IsFranchise() == 1 || cFESettings::Get()->IsTournament() == 1) {
-        cFESeriesGame series;
-        cFESettings::Get()->GetSeriesGame(&series);
+        cFESeries series = cFESettings::Get()->mSeries;
         switch (series.mRound) {
         case -1:
             mAllStarGame = fn_8006A1B4(setup);

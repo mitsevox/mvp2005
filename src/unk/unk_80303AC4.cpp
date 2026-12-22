@@ -1,6 +1,6 @@
 #include "common/assetmanager/assetmanager.h"
 #include "eagl/Unk803D7868.h"
-#include "eagl/renderclear.h"
+#include "eagl/rendercontext.h"
 #include "gamelib/gamelib.h"
 #include "native_render_model.h"
 #include "native_render_resources.h"
@@ -26,7 +26,7 @@ extern "C" void FreeRenderMemory(void* memory, unsigned int)
 // Restores clearing the embedded framebuffer on subsequent presentation.
 extern "C" void RestoreScreenClear()
 {
-    EAGL::EnableScreenClear(true);
+    EAGL::RenderContextExtension::SetScreenClearOptimization(true);
 }
 
 extern int lbl_8061F96C;

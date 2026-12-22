@@ -106,15 +106,6 @@ struct cSceneUnkUnkC {
     char mPad10[0x173C];         // 0x0010 layout unknown
     int mUnk174C;                // 0x174C set when the same pitch comes again and again
 };
-// What the scene setup's +0x0C points to. In progress: what it is and its other members are unknown.
-struct cSceneUnk6F8UnkC {
-    char mPad0[0xC];             // 0x000 layout unknown
-    cSceneUnkUnkC* mUnkC;        // 0x00C the pitch history; told when the batter changes
-    char mPad10[0x74];           // 0x010 layout unknown
-    int mUnk84;                  // 0x084 nonzero: no injuries when the settings' +0x20 is 2
-    char mPad88[0x578];          // 0x088 layout unknown
-    int mUnk600;                 // 0x600 set when a scenario starts
-};
 
 // What the scene's +0x6F8 points to. In progress: its original type name and other fields
 // remain unknown.
@@ -139,7 +130,7 @@ struct cSceneUnk6F8 {
     }
 
     char mPad0[0xC];             // 0x000 layout unknown
-    cSceneUnk6F8UnkC* mUnkC;     // 0x00C unknown use: the injury check and the CPU batter read it
+    BallparkInfo* mBallpark;     // 0x00C where and when the game is played
     cGameSettings* mGameOptions; // 0x010 the settings of the game
     cInGameState* mRoster;       // 0x014 both clubs and the situation
     int mWinningPitcher;         // 0x018 roster identifiers

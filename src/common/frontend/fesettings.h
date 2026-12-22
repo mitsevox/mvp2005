@@ -17,6 +17,13 @@ struct cFEDate {
     unsigned short mYear;
 };
 
+// The playoff series the game belongs to.
+struct cFESeries {
+    int mRound;      // -1 no playoffs, 0 division series, 1 championship series, 2 World Series
+    int mWins[2];    // the games each of the two teams has won
+    int mLength;     // the most games it can take
+};
+
 // The choices made in the menus, read by the next screen. In progress: members are named as the
 // screens that use them are matched.
 class cFEScreenData {
@@ -184,15 +191,6 @@ public:
     int mUnk668;
 };
 
-// Where a franchise or tournament game stands in the playoffs. In progress: three members are
-// unknown.
-struct cFESeriesGame {
-    int mRound; // 0x0 -1 in the regular season, 2 for the World Series
-    int mUnk4;  // 0x4
-    int mUnk8;  // 0x8
-    int mUnkC;  // 0xC
-};
-
 // The front end's one block of shared settings, and what it knows about the game that is on.
 class cFESettings {
 public:
@@ -236,9 +234,6 @@ public:
     bool IsManagerMode();
     bool IsNetworkGame();
 
-    // The game that is on, as part of a playoff series.
-    void GetSeriesGame(cFESeriesGame* game) const { *game = mSeriesGame; }
-
     static unsigned int GetDefaultTeamKey();
     // The team the user plays with.
     static unsigned int GetUserTeamKey();
@@ -253,8 +248,8 @@ public:
     unsigned int mTeamKey; // 0x67C
     float mUnk680;
     int mUnk684;
-    cFESeriesGame mSeriesGame; // 0x688
-    char mPad698[8];           // 0x698 layout unknown
+    cFESeries mSeries;     // 0x688
+    char mPad698[8];
 };
 
 #endif

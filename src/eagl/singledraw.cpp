@@ -13,13 +13,14 @@
 #include <dolphin/os/OSCache.h>
 #include <string.h>
 
-extern "C" {
-extern int lbl_806AAB5C;
-extern void* lbl_8062C660;
-extern int lbl_8062C664;
-extern EAGL::RenderMethod lbl_80693CFC;
-extern EAGL::RenderMethod lbl_806AABD0;
-}
+extern "C" int lbl_806AAB5C;
+
+// The display list the next render method fills, and its size.
+extern unsigned char* gpDisplayList;
+extern int gDisplayListSize;
+
+extern EAGL::RenderMethod rm_SingleDrawGouraud;
+extern EAGL::RenderMethod rm_SingleDrawTexture;
 
 namespace EAGL {
 
@@ -238,15 +239,15 @@ bool DrawArray::Draw(int count)
         mBatchCount = (count - mBatchOverlap - 1) / mBatchStep + 1;
         if (mpCommandBuffer->mPrimitive == -1 ||
             *(unsigned char*)&mpCommandBuffer->mPrimitive == (unsigned char)mPrimitiveType) {
-            lbl_8062C660 = mpCommandBuffer;
-            lbl_8062C664 = sizeof(*mpCommandBuffer);
+            gpDisplayList = (unsigned char*)mpCommandBuffer;
+            gDisplayListSize = sizeof(*mpCommandBuffer);
         }
         for (int i = 0; i < mBatchCount; ++i) {
             SetUpGeoPrim(i);
             mpModel->Draw();
         }
-        lbl_8062C660 = 0;
-        lbl_8062C664 = 0;
+        gpDisplayList = 0;
+        gDisplayListSize = 0;
         result = true;
     }
     return result;
@@ -265,13 +266,13 @@ inline SingleDrawGeoPrim::SingleDrawGeoPrim(RenderMethod* method)
     bool exported;
     mpRenderMethod = method;
     mpcode = 0;
-    mModelViewMatrix.mpData = DynamicLoader::SearchSymbol("EAGL::ViewPort::gpModelViewMatrix", exported);
+    mModelViewMatrix.mpData = DynamicLoader::GetRegisteredVar("EAGL::ViewPort::gpModelViewMatrix", exported);
     mModelViewMatrix.mCount = 1;
 }
 
 // Gives the colour buffer its render method and state.
 DrawGouraud::DrawGouraud()
-    : mpCoordinates(0), mpColours(0), mVertexCount(0), mPrimitive(PT_POINTLIST), mGeoPrim(&lbl_80693CFC)
+    : mpCoordinates(0), mpColours(0), mVertexCount(0), mPrimitive(PT_POINTLIST), mGeoPrim(&rm_SingleDrawGouraud)
 {
 }
 
@@ -376,7 +377,7 @@ void DrawGouraud::SetModelMatrix(MATRIX4& matrix)
 // Gives the texture buffers their render method and state.
 DrawTextured::DrawTextured()
     : mpCoordinates(0), mpColours(0), mpTexCoords(0), mVertexCount(0), mPrimitive(PT_TRIANGLESTRIP),
-      mGeoPrim(&lbl_806AABD0)
+      mGeoPrim(&rm_SingleDrawTexture)
 {
 }
 

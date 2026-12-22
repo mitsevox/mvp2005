@@ -109,7 +109,7 @@ int cBatterAICPU::Unk801D0C30()
 // Whether the pitcher keeps throwing the same pitch; says so on screen when debug text is on.
 int cBatterAICPU::HasObviousRepeatPitch()
 {
-    int repeat = mScene->mUnk6F8->mUnkC->mUnkC->mUnk174C;
+    int repeat = mScene->mUnk6F8->mBallpark->mPitchLog->mUnk174C;
     if (repeat)
         Unk80303CA0("CPU sees obvious repeat pitch", 3.0f, 0.6f, 0.38f);
     return repeat;
