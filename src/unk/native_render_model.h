@@ -106,7 +106,8 @@ private:
 };
 
 // The light that reaches a surface from each direction, as the 30 coefficients that
-// Irradiance::InitByHarmonics takes for each of four lights. The text separates them with commas.
+// Irradiance::InitByHarmonics takes. There is a set for the sky, for the stadium, for the ground and,
+// it seems, for particles. The text separates them with commas.
 class cIrradCoefficients : public cParsable {
 public:
     cIrradCoefficients();

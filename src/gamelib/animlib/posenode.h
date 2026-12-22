@@ -13,7 +13,7 @@ public:
     virtual int GetNode(int node, COORD3* position, MATRIX3* rotation, COORD4* quat) = 0;
 };
 
-// The node that holds a model's finished pose (vtables 0x80684A30 and 0x80684A50). In progress: the
+// The node that holds a model's finished pose (vtables 0x80685118 and 0x80685138). In progress: the
 // layout after its bases is unknown.
 class cPoseNode : public cLibNode, public cNodeSource {
 public:

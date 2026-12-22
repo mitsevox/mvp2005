@@ -33,7 +33,7 @@ public:
     virtual ~cActorRenderClientUnk80305B88();
 
 private:
-    int mUnk198;
+    int mUnk198; // The constructor clears it. Its use is not known yet.
 };
 
 #endif

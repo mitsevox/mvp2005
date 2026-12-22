@@ -1,8 +1,9 @@
 // assetmanager.cpp: what the game loads for itself: the ballpark, the players, their animations, and
 // the pictures and fonts of the menus. EA's file (/mvp2004/source/common/assetmanager/assetmanager.cpp,
-// the asserts' __FILE__). It opens the assetmanager object. The asserts reach from 0x802AD0AC to
-// cStadiumAssets::Load, which ends at 0x802B7A28. The methods of the same two classes go on to
-// 0x802B8B34, where the archive buffers start; that this is the end of the file is not proven.
+// the asserts' __FILE__). The asserts reach from LoadPreloadAssets at 0x802ACFB0 to
+// cStadiumAssets::Load, which ends at 0x802B7A28. Neither end of the file is proven: the object's first
+// functions, from 0x802ACDB4, and the methods of the same two classes up to 0x802B8B34, where the
+// archive buffers start, are kept with it.
 // In progress: the constructor, the destructor and most of 0x802B0EE0..0x802B8548 are not written.
 #include "common/assetmanager/assetmanager.h"
 #include "common/assetmanager/assetmanager_io.h"
@@ -50,7 +51,7 @@ extern "C" void DCStoreRange(void* address, unsigned int size);
 
 void* FindRenderVariable(const char* name, bool& found);
 
-// The sizes of a file that every disc has: 0 when it can't be found.
+// The size of a file that every disc has: 0 when it can't be found.
 extern int lbl_8061E9FC;
 
 // The game is one of the home run showdowns, or one of the pitcher showdowns.
@@ -90,7 +91,7 @@ extern "C" void fn_802BACDC(ResourceModelBanks* banks);
 extern "C" void fn_802C4294(cAssetTextureCache* cache);
 extern "C" void fn_802C8008(cPackedAssetCache* cache);
 extern "C" void fn_80314D60(EAGL::Model* model);
-extern "C" void fn_80310E1C(cBeastLight* light, int index, float* key, float* fill, float* back, float* ambient);
+extern "C" void fn_80310E1C(cBeastLight* light, int place, float* sky, float* stadium, float* ground, float* particle);
 extern "C" void fn_802C8058(cPackedAssetCache* cache);
 extern "C" void fn_802BB074(ResourceModelBanks* banks);
 
@@ -105,13 +106,6 @@ extern "C" void fn_802B1D44(ResourceTagStore* store);
 // The headings of a bank's list, and the folder of the animation files.
 static const char kBankFilesTag[] = "[Files]";
 static const char kAnimationFolder[] = "anims";
-
-// The shape with a number in a file.
-inline SHAPE* GetShape(void* file, int index)
-{
-    SHAPEFILE* shapes = (SHAPEFILE*)file;
-    return (SHAPE*)((char*)shapes + (shapes->tbl + index)->offset);
-}
 
 // Does nothing. The lights call it after a change.
 void Unk802ACDB4()
@@ -248,25 +242,25 @@ RenderModelSnapshot cAssetManager::CopySecondResourceModel(int index) const
 // light comes from each direction is in the ballpark's file, or else it is that of a usual day.
 void cAssetManager::SetActorLighting(cBeastLight* light)
 {
-    float key[30] = {
+    float sky[30] = {
         0.83079f, 0.780053f, 0.78749f, -0.297504f, -0.27716f, -0.2791f, 0.297504f, 0.27716f, 0.2791f,
         -0.093602f, -0.121243f, -0.185147f, 0.013673f, 0.013974f, 0.018555f, 0.026298f, 0.022253f, 0.01812f,
         0.141975f, 0.101139f, 0.036673f, 0.017345f, 0.016303f, 0.017624f, 1.164234f, 1.086512f, 1.087862f,
         0.2389f, 0.168361f, 0.059417f,
     };
-    float fill[30] = {
+    float stadium[30] = {
         0.093503f, 0.095682f, 0.090417f, 0.036437f, 0.038479f, 0.035124f, -0.036437f, -0.038479f, -0.035124f,
         0.042586f, 0.045389f, 0.038057f, 0.000331f, 0.000292f, 0.000354f, -0.019343f, -0.017127f, -0.021726f,
         -0.000359f, -0.000364f, -0.000333f, 0.000562f, 0.000593f, 0.000541f, 0.036034f, 0.031307f, 0.036335f,
         0.00024f, 0.00035f, 0.000263f,
     };
-    float back[30] = {
+    float ground[30] = {
         0.858506f, 1.071645f, 0.79654f, -0.045408f, -0.046821f, -0.043976f, 0.045408f, 0.046821f, 0.043976f,
         -0.02717f, -0.029572f, -0.027989f, -0.000174f, -0.000258f, -0.000035f, 0.012617f, 0.019319f, 0.008762f,
         -0.008309f, -0.006249f, -0.003352f, -0.000718f, -0.00073f, -0.000643f, -0.911498f, -1.1388f, -0.858297f,
         -0.017935f, -0.014804f, -0.008828f,
     };
-    float ambient[30] = {0.0f};
+    float particle[30] = {0.0f};
 
     cBeastLight* stadiumLight;
     if (light)
@@ -274,24 +268,25 @@ void cAssetManager::SetActorLighting(cBeastLight* light)
     else
         stadiumLight = cBeastLight::Get();
     if (stadiumLight) {
-        float* keyBlock;
-        float* fillBlock;
-        float* backBlock;
-        float* ambientBlock;
+        float* skyBlock;
+        float* stadiumBlock;
+        float* groundBlock;
+        float* particleBlock;
         cBeastIrradBlock* blocks = (cBeastIrradBlock*)cTunablesList::Get()->Find(0xC22CAFD4, gIrradBlockName, 0);
         if (blocks) {
-            keyBlock = blocks->mIrradCoefficients.mValues[0];
-            fillBlock = blocks->mIrradCoefficients.mValues[1];
-            backBlock = blocks->mIrradCoefficients.mValues[2];
-            ambientBlock = blocks->mIrradCoefficients.mValues[3];
+            skyBlock = blocks->mIrradCoefficients.mValues[0];
+            stadiumBlock = blocks->mIrradCoefficients.mValues[1];
+            groundBlock = blocks->mIrradCoefficients.mValues[2];
+            particleBlock = blocks->mIrradCoefficients.mValues[3];
         } else {
-            keyBlock = key;
-            fillBlock = fill;
-            backBlock = back;
-            ambientBlock = ambient;
+            skyBlock = sky;
+            stadiumBlock = stadium;
+            groundBlock = ground;
+            particleBlock = particle;
         }
+        // The field, the bullpens and each of the dugouts have a light of their own.
         for (unsigned int i = 0; i < 4; ++i)
-            fn_80310E1C(stadiumLight, i, keyBlock, fillBlock, backBlock, ambientBlock);
+            fn_80310E1C(stadiumLight, i, skyBlock, stadiumBlock, groundBlock, particleBlock);
         fn_802C8058(&mPackedAssetCache);
         fn_802BB074(&mModelBanks);
         fn_80314D60(mPreloadAssets.mBall.mModel);
@@ -457,7 +452,7 @@ cUmpire* cAssetManager::CreateUmpire(cTPScene* scene, int umpireIndex, cTPScene*
 bool cAssetManager::HasLoadedAnimation(unsigned int hash)
 {
     int value = mAnimationIndex.GetFirstValue(hash);
-    return value != -1 && reinterpret_cast<ResourceRegistryEntry*>(value)->mHandles[0] != 0;
+    return value != -1 && ((ResourceRegistryEntry*)value)->mHandles[0] != 0;
 }
 
 // Loads the bank on demand and allocates its playback instances.
@@ -466,7 +461,7 @@ bool cAssetManager::AcquireAnimationInstances(unsigned int hash, float* duration
 {
     int index = mAnimationIndex.GetFirstValue(hash);
     if (index != -1) {
-        ResourceRegistryEntry* entry = reinterpret_cast<ResourceRegistryEntry*>(index);
+        ResourceRegistryEntry* entry = (ResourceRegistryEntry*)index;
         if (!entry->mHandles[0])
             LoadAnimationBankFile(entry->mLoaderRecord->GetName(), 0);
 
@@ -486,7 +481,7 @@ void cAssetManager::ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAni
     int index = mAnimationIndex.GetFirstValue(hash);
     ResourceLoaderRecord* record = 0;
     if (index != -1)
-        record = reinterpret_cast<ResourceRegistryEntry*>(index)->mLoaderRecord;
+        record = ((ResourceRegistryEntry*)index)->mLoaderRecord;
 
     if (animation)
         lbl_80626DD0->DeleteFnAnimAux(animation);
@@ -500,7 +495,7 @@ void cAssetManager::ReleaseAnimationInstances(unsigned int hash, EAGLAnim::FnAni
 float cAssetManager::GetAnimationDuration(unsigned int hash)
 {
     int value = mAnimationIndex.GetFirstValue(hash);
-    float duration = reinterpret_cast<ResourceRegistryEntry*>(value)->mDuration;
+    float duration = ((ResourceRegistryEntry*)value)->mDuration;
     return duration;
 }
 
@@ -715,9 +710,9 @@ bool cAssetManager::LoadAnimationBankFile(const char* name, int permanent)
     EAGL::DynamicLoader::Symbol symbol;
     bool found = true;
     while (found && (found = loader->GetNextSymbol(EAGL::DynamicLoader::AnimBankType, index, symbol))) {
-        EAGLAnim::AnimBank* data = (EAGLAnim::AnimBank*)symbol.data;
+        EAGLAnim::AnimBank* animations = (EAGLAnim::AnimBank*)symbol.data;
         EAGLAnim::FnDefaultAnimBank bank;
-        bank.SetAnimBank(data);
+        bank.SetAnimBank(animations);
         int count = bank.GetNumAnims();
         record->mAnimationCount = count;
         if (count > 0) {
@@ -819,9 +814,9 @@ bool cAssetManager::UnloadAnimationBankFile(const char* name, int permanent)
     EAGL::DynamicLoader::Symbol symbol;
     bool found = true;
     while (found && (found = loader->GetNextSymbol(EAGL::DynamicLoader::AnimBankType, index, symbol))) {
-        EAGLAnim::AnimBank* data = (EAGLAnim::AnimBank*)symbol.data;
+        EAGLAnim::AnimBank* animations = (EAGLAnim::AnimBank*)symbol.data;
         EAGLAnim::FnDefaultAnimBank bank;
-        bank.SetAnimBank(data);
+        bank.SetAnimBank(animations);
         int count = bank.GetNumAnims();
         for (int i = 0; i < count; ++i) {
             char* animationName = bank.GetAnimName(i);
@@ -1307,8 +1302,9 @@ void cAssetManager::ReleaseOwnedFonts()
     }
 }
 
-// The number of the font with a name, or the first one's when there is none. A name can end in a
-// language, which does not count.
+// The number of the font with a name, or the first one's when there is none. The language at the end
+// of the name does not count. A name without one is never copied, so what is looked up then is
+// whatever the buffer holds.
 int cAssetManager::FindFont(const char* name) const
 {
     char font[32];

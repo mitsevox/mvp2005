@@ -365,7 +365,7 @@ private:
     SHAPEFILE* mShapeFiles[6]; // 0x3650 the textures of the ballpark's models
     char mUnknown3668[0x84]; // Unmodeled fields before the target's textures.
     EAGL::TAR* mTargetTexture; // 0x36EC
-    char mUnknown36F0[4];
+    char mUnknown36F0[4]; // Not used by the code that is written so far.
     EAGL::TAR* mGrownTargetTexture; // 0x36F4
 };
 
@@ -472,7 +472,7 @@ public:
     void ReleaseAllTrackedAnimationBanks();
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     void* GetUnk0AF4() { return mStadium.GetUnkAEC(); }
-    FONT* GetReservedFont() const { return mFonts[22]; }
+    FONT* GetReservedFont() const { return mFonts[kReservedFont]; }
     FONT* GetFont(int index) const { return mFonts[index]; }
     EAGL::TAR* GetSpecularTexture() const { return mSpecularTexture; }
     EAGL::TAR* GetJumbotronTexture() const { return mJumbotronTexture; }
@@ -513,17 +513,17 @@ private:
         ResourceLoaderHandle mLoader;
     };
 
-    // What is in memory from the start of the game to its end (EA's name).
+    // What is in memory from the start of the game to its end. The name is ours, after the member's.
     struct PreloadAssets {
         SHAPEFILE* mBallShapeFile;
         PreloadedModel mBall;
         PreloadedModel mUnk14[3]; // Unknown use.
         SHAPEFILE* mDefaultHelmetEnvMapShapeFile; // 0x44 (EA's name)
         SHAPEFILE* mBallShadowShapeFile; // (EA's name)
-        int mUnk4C;
+        int mUnk4C; // Not used by the code that is written so far.
         EAGL::TAR* mWhiteTexture; // 0x50
         EAGL::TAR* mBallShadowTexture;
-        int mUnk58;
+        int mUnk58; // Not used by the code that is written so far.
         EAGL::TAR* mBallSpriteTexture; // 0x5C
         SHAPEFILE* mWhiteShapeFile;
         SHAPEFILE* mBallSpriteFile; // (EA's name)

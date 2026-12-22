@@ -105,7 +105,7 @@ private:
 
     char mPad00[4]; // Leading bank metadata outside the lookup and load callback.
     int mNumAnims;
-    int mUnk08;
+    int mUnk08; // FnDefaultAnimBank only passes it on. Its meaning is not known yet.
     char mPad0C[4]; // Bank data outside the animation directory.
     AnimMemoryMap** mAnims;
     char** mAnimNames;

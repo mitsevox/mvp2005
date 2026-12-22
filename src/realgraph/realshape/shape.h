@@ -199,6 +199,13 @@ inline SHAPE* INLINESHAPE_pointer(void* shpfile, int shpindex) {
     return (SHAPE*)((char*)file + file->tbl[shpindex].offset);
 }
 
+// The same shape as INLINESHAPE_pointer gives, by stepping a pointer through the table instead of
+// indexing it.
+inline SHAPE* GetShape(void* shpfile, int shpindex) {
+    SHAPEFILE* file = (SHAPEFILE*)shpfile;
+    return (SHAPE*)((char*)file + (file->tbl + shpindex)->offset);
+}
+
 // Follows a relative record link, returning null at the end of the chain.
 inline SHAPE* NextShape(SHAPE* shape) {
     const int offset = shape->next;
