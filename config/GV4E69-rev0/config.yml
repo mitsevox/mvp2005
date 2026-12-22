@@ -80,6 +80,11 @@ add_relocations:
 - source: .text:0x8039C128
   type: ha
   target: lbl_80608574
+# GetFanInterest rounds a number up or down. Both branches load the high half of the constant that
+# the shared end uses; dtk follows only the second.
+- source: .text:0x80598258
+  type: ha
+  target: lbl_806010F0
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

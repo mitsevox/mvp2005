@@ -711,7 +711,7 @@ void cFEManager::PrepareGame()
         unsigned int row = lbl_8061930C->GetLabelRowWord(0);
         int payload = fn_8057CF60(row, level);
         if (fn_800A2EB4(cSeason::Get())) {
-            fn_804CE2AC(game->mConditions->mUnk88, level);
+            fn_804CE2AC(game->mConditions->mSeasonGame, level);
             cFESettings::Get()->SetUnk698(4, payload);
         } else {
             cFESeries none;

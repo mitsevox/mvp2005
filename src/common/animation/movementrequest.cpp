@@ -31,10 +31,6 @@ extern signed char lbl_8061EC9C[];  // the nodes a move is measured by
 // The larger of a and b.
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-static inline float Abs(float x) {
-    return fabsf(x);
-}
-
 static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b) {
     return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
 }

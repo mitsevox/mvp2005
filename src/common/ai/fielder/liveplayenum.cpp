@@ -121,7 +121,7 @@ bool FielderSlotRules::IsInfieldCoverageSlot(int base, int slot)
 // Whether a point is on the infield, within 95 feet of the pitcher's rubber.
 bool FielderSlotRules::IsInInfield(const COORD3& point)
 {
-    return FlatLengthSquared(Subtract(point, kMoundPosition)) < 1140.0f * 1140.0f;
+    return GroundLengthSquared(Subtract(point, kMoundPosition)) < 1140.0f * 1140.0f;
 }
 
 // Estimates the fielder's arrival time when moving toward and facing the same point.

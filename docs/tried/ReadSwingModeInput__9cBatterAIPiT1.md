@@ -14,3 +14,6 @@ leaves both outputs untouched.
 The target shares the final mode-only store between the primary control and
 the default alternate case. The direct source emits that store separately.
 The negated time comparison retains the target's unordered path as well.
+
+Exact (100% objdiff) with `found = 1;` as the last statement of each arm, after the stores through the
+two pointers, and one return at the end.

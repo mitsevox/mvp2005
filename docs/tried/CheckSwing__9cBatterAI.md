@@ -15,6 +15,8 @@ them the other way round.
 | Two early returns in place of one | 86.7%, 75 of 75 |
 | The ball in a local | 86.7%, 75 of 75 |
 | `ChangeB(mSwing.mUnkAC ? 2 : 3)` | 73.1%, 70 of 75 |
+| An action local declared before or after `first` | 86.7% |
+| The walk started from the second action | 82.7% |
 
 The four sister functions that queue an action and then the stance (`FinishSwing`, `CheckForStep`,
 `AbortBunt`, `StartSwing`) match with the same calls, so the inlines are not in doubt.

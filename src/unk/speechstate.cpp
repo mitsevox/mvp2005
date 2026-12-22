@@ -471,7 +471,7 @@ int PlayState::GetSeriesGameMask()
     const cBackend* game = mPitcher->mScene->mBackend;
     return SeriesGameToMask(game->mGame.mState->mTeams[TEAM_HOME].mRecord.mKey,
                             game->mGame.mState->mTeams[TEAM_AWAY].mRecord.mKey,
-                            game->mConditions->mUnk88, game);
+                            game->mConditions->mSeasonGame, game);
 }
 
 // What the two teams are to each other, such as rivals in a division.

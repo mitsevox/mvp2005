@@ -192,8 +192,8 @@ void cGameSettings::Reset(int first)
     mUnk1D8 = 1;
     mUnk1DC = 1;
     mUnk1E0 = 1;
-    mUnk1E4 = 1;
-    mUnk1E8 = 1;
+    mBudgetDifficulty = 1;
+    mHasOwnerNews = 1;
     mUnk1EC = 1;
     mUnk1F0 = 1;
     mUseRatingBoost = 1;
@@ -414,8 +414,8 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mUnk1D8, sizeof(mUnk1D8));
     transfer.TransferBytes(cursor, &mUnk1DC, sizeof(mUnk1DC));
     transfer.TransferBytes(cursor, &mUnk1E0, sizeof(mUnk1E0));
-    transfer.TransferBytes(cursor, &mUnk1E4, sizeof(mUnk1E4));
-    transfer.TransferBytes(cursor, &mUnk1E8, sizeof(mUnk1E8));
+    transfer.TransferBytes(cursor, &mBudgetDifficulty, sizeof(mBudgetDifficulty));
+    transfer.TransferBytes(cursor, &mHasOwnerNews, sizeof(mHasOwnerNews));
     transfer.TransferBytes(cursor, &mUnk1EC, sizeof(mUnk1EC));
     transfer.TransferBytes(cursor, &mUnk1F0, sizeof(mUnk1F0));
     transfer.TransferBytes(cursor, &mUseRatingBoost, sizeof(mUseRatingBoost));

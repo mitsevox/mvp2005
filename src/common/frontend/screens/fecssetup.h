@@ -5,8 +5,8 @@
 
 #include "common/frontend/fescreen.h"
 
-class DatabaseIdList;
-class DatabaseWeightCollection;
+class cStadiumOptions;
+class cOwnerStadium;
 class cFEGridGroup;
 class cFEShape;
 class cFEText;
@@ -21,7 +21,7 @@ struct sStadiumPart {
         mList = 0;
     }
 
-    DatabaseIdList* mOptions;
+    cStadiumOptions* mOptions;
     cFESpinGroup* mSpin;
     cFETextList* mList;
 };
@@ -62,7 +62,7 @@ private:
     cFEText* mTitle;
     cFETextButton* mRename;
     cFEGridGroup* mSetup;
-    DatabaseWeightCollection* mCollection;
+    cOwnerStadium* mCollection;
     int mUnk148;
     int mUnk14C;
     int mUnk150;

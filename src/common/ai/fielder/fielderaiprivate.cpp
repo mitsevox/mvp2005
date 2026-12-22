@@ -57,7 +57,7 @@ static inline int ReadBaseControl(int controller)
 extern const float gRubberDistance;
 
 // The squared length of a vector's ground part (x and z).
-static inline float FlatLengthSquared(const COORD3& v)
+static inline float GroundLengthSquared(const COORD3& v)
 {
     return v.x * v.x + v.z * v.z;
 }
@@ -74,12 +74,6 @@ static inline cActionGoalUnk2* GetStandGoal(cPlayerAction* action)
     if (action != 0)
         return action->mKind == 2 ? (cActionGoalUnk2*)action->mPayload : 0;
     return 0;
-}
-
-// The heading of a direction along the ground, in radians.
-static inline float GetHeading(const COORD3& direction)
-{
-    return atan2f(direction.x, direction.z);
 }
 
 // Picks the standing pose for a fielder from their slot and the state of the play. The point is
@@ -885,10 +879,10 @@ void cFielderAIPrivate::RunToDugout(cFielderCommand* command, cPlayer* fielder)
     COORD3 dugout = fn_801837F4(mScene->mStadium, fielder->mInt708);
     if (mScene->mBackend->IsGameOver() == 1)
         pace = 0;
-    else if (FlatLengthSquared(Flatten(fielder->GetPosition())) > 1680.0f * 1680.0f)
+    else if (GroundLengthSquared(Flatten(fielder->GetPosition())) > 1680.0f * 1680.0f)
         pace = 2;
     else if (fielder->mInt460 == INFIELD_PITCHER
-             && FlatLengthSquared(Flatten(fielder->GetPosition())) < gRubberDistance * gRubberDistance)
+             && GroundLengthSquared(Flatten(fielder->GetPosition())) < gRubberDistance * gRubberDistance)
         pace = 0;
     command->mCode = 38;
     command->SetDestination(dugout);
@@ -906,7 +900,7 @@ int cFielderAIPrivate::WaitForPitch(cFielderCommand* command, cPlayer* fielder)
         cFielderCommand* last = mCommands.Get(fielder->mInt460);
         if (last->mCode == 2) {
             const float tolerance = 6.0f * 6.0f;
-            float distance = FlatLengthSquared(Subtract(last->GetDestination(), spot.Coords));
+            float distance = GroundLengthSquared(Subtract(last->GetDestination(), spot.Coords));
             if (distance < tolerance) {
                 COORD3 lastFacing = last->GetDirection();
                 COORD3 facing = GetFacing(fielder, spot.Coords, spot.mUnkC);

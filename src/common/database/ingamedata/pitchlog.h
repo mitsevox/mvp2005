@@ -200,15 +200,15 @@ public:
     int GetPitchCount(int side) const;
     int GetPlayerPitchCount(int pitcherID, int side) const;
     int GetLastPlayResult() const;
-    int GetHitBatterCount() const;
+    int CountHitBatters() const;
     int GetBattersHitByPitcher(int side, int pitcherID) const;
     void GetInningCounts(int* walks, int* hits, int* hitBatters);
     float GetChaseRate(int side, int* swings, int limit) const;
     int GetAtBatCount(int side, int batterID) const;
     cAtBat* GetAtBat(int side, int number, int batterID);
-    void GetAverageLocation(int side, int* count, float* location);
-    float GetPredictabilityShare() const;
-    float GetPredictability() const;
+    void GetAveragePitchSide(int side, int* count, float* location);
+    float GetPitchRepetition() const;
+    float GetPitchRepetitionFactor() const;
 
     // One pitch: its index, or -1 for the last.
     int ResolveIndex(int index) const;
@@ -229,14 +229,14 @@ public:
     cPitchRecord* mPitches; // 0x0F5C
     cAtBatList mAtBats;     // 0x0F60
     int mPitchPending;      // 0x1744 the last pitch is not in the history yet
-    float mPredictability;  // 0x1748 1.0 to 1.2: how much the last pitch was like those before it
+    float mPitchRepetition;  // 0x1748 1.0 to 1.2, more for each recent pitch like the last one
     int mObviousPitch;      // 0x174C the same pitch comes again and again
     int mSkipPitch;         // 0x1750
 
 private:
     int IsMirrored(int pitcherID, int side, int batterID) const;
     void FindObviousPitch();
-    void UpdatePredictability(int pitcherID, int batterID);
+    void UpdatePitchRepetition(int pitcherID, int batterID);
     cScene* GetScene() const;
 };
 

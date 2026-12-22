@@ -220,7 +220,7 @@ void cPitchLog::AddPitch(int side, int pitcherID, int batterID, COORD2 location,
     int last = mLastIndex;
     mPitches[last].mInStrikeZone = IsInStrikeZone(location);
     mAtBats.AddPitch(side, batterID, mLastIndex);
-    UpdatePredictability(pitcherID, batterID);
+    UpdatePitchRepetition(pitcherID, batterID);
     FindObviousPitch();
     mSkipPitch = 0;
 }
@@ -254,7 +254,7 @@ int cPitchLog::GetLastPlayResult() const
 }
 
 // The batters hit by a pitch, by either club.
-int cPitchLog::GetHitBatterCount() const
+int cPitchLog::CountHitBatters() const
 {
     int count = 0;
     unsigned int total = mAtBats.GetCount();
@@ -354,7 +354,7 @@ int cPitchLog::GetAtBatCount(int side, int batterID) const
 
 // Where a club's pitches cross the plate on average, from side to side, and how many there are.
 // Location grows towards the outside for a right-handed batter and a left-handed one alike.
-void cPitchLog::GetAverageLocation(int side, int* count, float* location)
+void cPitchLog::GetAveragePitchSide(int side, int* count, float* location)
 {
     if (GetGameScene()) {
         int thrown = 0;
@@ -448,7 +448,7 @@ void cPitchLog::FindObviousPitch()
 
 // Works out how much the last pitch was like the pitcher's last few of its kind. Those to the same
 // batter count twice as much as the others, and the ones to the same place more again.
-void cPitchLog::UpdatePredictability(int pitcherID, int batterID)
+void cPitchLog::UpdatePitchRepetition(int pitcherID, int batterID)
 {
     cScene* scene = GetGameScene();
     if (!scene)
@@ -494,23 +494,23 @@ void cPitchLog::UpdatePredictability(int pitcherID, int batterID)
     }
     const float perSameBatter = 0.02f;
     const float perOther = 0.01f;
-    mPredictability = 1.0f + sameBatter * perSameBatter + others * perOther;
-    mPredictability = CLAMP(mPredictability, 1.0f, 1.2f);
+    mPitchRepetition = 1.0f + sameBatter * perSameBatter + others * perOther;
+    mPitchRepetition = CLAMP(mPitchRepetition, 1.0f, 1.2f);
     if (scene->GetControllerSlot(scene->GetPitchingSide()) == -1)
-        mPredictability = 1.0f;
+        mPitchRepetition = 1.0f;
 }
 
-// How predictable the pitcher has been, from 0 to 1.
-float cPitchLog::GetPredictabilityShare() const
+// How much the pitcher has been repeating the same pitch, from 0 to 1.
+float cPitchLog::GetPitchRepetition() const
 {
-    float share = (mPredictability - 1.0f) / (1.2f - 1.0f);
+    float share = (mPitchRepetition - 1.0f) / (1.2f - 1.0f);
     return share;
 }
 
-// How predictable the pitcher has been, from 1.0 to 1.2.
-float cPitchLog::GetPredictability() const
+// The same from 1.0 to 1.2, which the batter's power and contact are multiplied by.
+float cPitchLog::GetPitchRepetitionFactor() const
 {
-    return mPredictability;
+    return mPitchRepetition;
 }
 
 // A batter's plate appearance by its number, the first being 0, or 0 when there is none.
@@ -614,7 +614,7 @@ void cPitchLog::Clear()
     mCount = 0;
     mLastIndex = 0;
     mPitchPending = 1;
-    mPredictability = 1.0f;
+    mPitchRepetition = 1.0f;
     mAtBats.Clear();
 }
 

@@ -2,17 +2,22 @@
 #include "common/database/databaseemailkinds.h"
 #include "common/database/databaselocale.h"
 #include "common/database/gamesettings.h"
+#include "common/database/ingamedata/backend.h"
+#include "common/database/ingamedata/ingamestate.h"
 #include "common/database/ingamedata/ingameteam.h"
+#include "common/database/playersort.h"
 #include "common/frontend/fesettings.h"
 #include "common/spline.h"
 #include "common/database/databaseindex.h"
-#include "common/database/databasepackedarray.h"
 #include "common/database/databasepacking.h"
 #include "common/database/databasepairedrows.h"
 #include "common/database/databasetuningstorage.h"
 #include "common/database/databaserows.h"
 #include "common/database/databasetablemanager.h"
-#include "common/database/databaseweightedrecords.h"
+#include "common/database/ownerfinances.h"
+#include "common/database/owneritems.h"
+#include "common/database/ownerledger.h"
+#include "common/database/ownerstadium.h"
 #include "realcore/realmem.h"
 #include "realcore/realstd/ustr.h"
 #include "common/database/databasedescriptorops.h"
@@ -29,7 +34,6 @@
 extern const char lbl_805FE454[];
 extern const float lbl_805FE458;
 extern const float lbl_805FE45C;
-extern const float lbl_80600CA0;
 
 // Zones are zero, and both splits even, until hczone.csv is read.
 void HotColdZoneTable::Clear()
@@ -2000,24 +2004,27 @@ unsigned int DatabaseEmailReader::GetPlayer() const
 
 extern cSpline gPlayerRatingSpline;
 extern int lbl_80622DC4;
+extern int lbl_80622DC8;
 
 class DatabaseStandings;
 
 extern "C" {
-float fn_800748D4(const cDatabaseTableManager* manager, int category, unsigned int player, int set);
 int fn_80076A24(const cDatabaseTableManager* manager, unsigned int team);
 int fn_80077238(const cDatabaseTableManager* manager, unsigned int team, int set);
 int fn_80077320(const cDatabaseTableManager* manager, unsigned int team, int set);
 float fn_80077A18(const cDatabaseTableManager* manager, unsigned int team, int set);
-float fn_8007824C(unsigned int player, int unk1);
 void fn_80078E10(const cDatabaseTableManager* manager, unsigned int home, unsigned int away, int unk3,
                  int* homeLineup, int* awayLineup);
 int fn_8007A0D0(const cDatabaseTableManager* manager, unsigned int team);
 int fn_80083FC0(int level);
 int fn_8008FE14(int role);
 int fn_8009005C(int skill, float roll);
+// Whether the playoffs are on.
 int fn_800A2EB4(cSeason* season);
+float fn_800A5A1C(cSeason* season, unsigned int team);
+int fn_800A3C98(cSeason* season, int game, unsigned int team);
 DatabaseStandings* fn_800A3AB0(cSeason* season);
+float fn_800A39C4(cSeason* season, unsigned int team);
 int fn_800A4EA4(cSeason* season);
 unsigned short* fn_800DE538(unsigned short* text, int staffField, unsigned int staff, int style);
 unsigned int fn_800E4584(unsigned int row, int role, int level);
@@ -2025,13 +2032,17 @@ void fn_80535360(cPickList<int>* players, unsigned int organization);
 void fn_80535650(cPickList<int>* players, unsigned int team);
 void fn_80535A1C(cPickList<int>* players, unsigned int organization);
 void fn_80535C64(cPickList<int>* players, unsigned int organization);
+void fn_80536C5C(cPickList<int>* players, unsigned int team);
 void fn_80538BF8(cPickList<int>* players, int rating, unsigned int team);
 void fn_80538CD8(cPickList<int>* players, int rating, cPickList<int>* source);
 unsigned int fn_8053E8B8(cSeasonAwards* awards, cPickList<int>* teams, int unk1, float* value);
 unsigned int fn_8053E96C(cSeasonAwards* awards, cPickList<int>* teams, int unk1, float* value);
+float fn_805520E4(unsigned int player, float* unk1, float* unk2, float* unk3, float* unk4);
 void fn_80552638(int isOn);
 int fn_80552BE0(unsigned int player, int position, int* reason);
+int fn_8055207C(float strength);
 int fn_80552D98();
+int fn_805560A8(unsigned int organization, int level);
 void fn_8055AC44(DatabaseTeamRatings* ratings, int level);
 int fn_8055ADD4(DatabaseTeamRatings* ratings, unsigned int team);
 int fn_8055AE1C(DatabaseTeamRatings* ratings, unsigned int team);
@@ -2040,6 +2051,12 @@ int fn_8055AEB4(DatabaseTeamRatings* ratings, unsigned int team);
 int fn_8056A2F8(cSeasonCalendar* calendar, unsigned int game, int unk2, int unk3, int level, unsigned int team,
                 int unk6, int unk7, unsigned int opponent, int unk9);
 unsigned int fn_8056A5F4(cSeasonCalendar* calendar, int level, int game, unsigned int team);
+unsigned int fn_8056A8E0(cSeasonCalendar* calendar, int day, int level);
+int fn_8056AD54(cSeasonCalendar* calendar, int level);
+int fn_8056AAE4(cSeasonCalendar* calendar, int day, int level);
+int fn_8056AC44(cSeasonCalendar* calendar, int game, int level);
+int fn_8056B840(cSeasonCalendar* calendar, int level);
+int fn_8056B87C(cSeasonCalendar* calendar);
 int fn_8056B628(cSeasonCalendar* calendar, int day, unsigned int team);
 int fn_8056B658(cSeasonCalendar* calendar, int day, unsigned int team);
 int fn_8056B7D0(cSeasonCalendar* calendar);
@@ -2190,6 +2207,108 @@ int DatabaseEmailInbox::RollChance(int percent) const
     if (rand() % 100 < percent)
         return 1;
     return 0;
+}
+
+// Called when something happens in the season, with an event and the day. Each kind of email has
+// its own days. The scouts and coaches have more advice as the season goes on, and little in April.
+int DatabaseEmailInbox::Update(int event, int day)
+{
+    cBackend* game = lbl_806192E0->mGames[0];
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cSeason* season = cSeason::Get();
+    if (event == kEmailEventGamePlayed) {
+        PackedCalendarDate today = fn_80329FA0(season->GetCurrentDay());
+        if (today.month - 1 > 8 || lbl_80622DC4) {
+            int isDynasty = fn_8007FDF8(lbl_8061930C) == GAMEMODE_DYNASTYMODE;
+            if (mTeamNews.SendSeries(game->mGame.mState->GetTeam(0), game->mGame.mState->GetTeam(1), isDynasty))
+                mFanMail.SendTeamLetter();
+        }
+    } else if (event == kEmailEventDay) {
+        UpdateKinds(day);
+    }
+    if (event == kEmailEventNone || !season->IsRegularSeason())
+        return 1;
+    unsigned int organization = manager->GetLabelRowWord(0);
+    cSeasonCalendar* calendar = season->mCalendar;
+    unsigned int majorTeam = manager->ReadPayloadIntByKey(0, organization);
+    unsigned int team1 = manager->ReadPayloadIntByKey(1, organization);
+    unsigned int team2 = manager->ReadPayloadIntByKey(2, organization);
+    unsigned int team3 = manager->ReadPayloadIntByKey(3, organization);
+    PackedCalendarDate date = fn_80329FA0(day);
+    int chances[12] = { 0, 0, 0, 0, 30, 40, 60, 80, 90, 0, 0, 0 };
+    int month = date.month - 1;
+    int chance = chances[month];
+    int isApril = month == 3;
+    switch (event) {
+    case kEmailEventGamePlayed:
+        date = fn_80329FA0(season->GetCurrentDay());
+        if (date.month - 1 <= 7 || (date.month - 1 == 8 && date.day <= 14)) {
+            mLeaderNews.SendGame(game->mGame.mState->GetTeam(0));
+            mLeaderNews.SendGame(game->mGame.mState->GetTeam(1));
+        }
+        break;
+    case kEmailEventDay:
+        mScoutingReport.SendGameReport(day, majorTeam, 0);
+        if (lbl_80622DC8)
+            mFanMail.SendLetter();
+        UpdateKinds(day);
+        break;
+    case kEmailEventMonday:
+        if (!isApril)
+            mPlayerReport.SendUnasked(organization, 0);
+        if (RollChance(chance))
+            mTradeAdvice.SendPlayer(organization);
+        break;
+    case kEmailEventWednesday:
+        if (!isApril)
+            mPlayerReport.SendUnasked(organization, 1);
+        break;
+    case kEmailEventFriday:
+        if (RollChance(chance))
+            mLineupAdvice.SendPlayer(organization, 1);
+        if (RollChance(chance))
+            mLineupAdvice.SendPlayer(organization, 0);
+        if (!isApril)
+            mPlayerReport.SendUnasked(organization, 2);
+        break;
+    case kEmailEventSunday:
+        if (fn_80329FA0(season->GetCurrentDay()).month > 7)
+            mPlayerAwards.SendAwards(majorTeam);
+        break;
+    case kEmailEventFifteenth:
+        if (!isApril)
+            mMoraleReport.CheckTeam(majorTeam);
+        mTeamNews.SendRatingWarning(organization);
+        if (RollChance(30))
+            mFanMail.SendLetter();
+        break;
+    case kEmailEventTwentieth:
+        if (!isApril) {
+            mMoraleReport.CheckTeam(team1);
+            mRosterAdvice.SendPromotion(organization);
+        }
+        break;
+    case kEmailEventMonthEnd: {
+        int allStarGame = fn_8056AD54(calendar, 0);
+        if (allStarGame != -1 && fn_8056A8E0(calendar, season->GetCurrentDay(), 0) > allStarGame
+            && fn_80329FA0(season->GetCurrentDay()).month <= 7)
+            mPlayerAwards.SendAwards(majorTeam);
+        if (!isApril) {
+            mRosterAdvice.SendDemotion(organization);
+            mMoraleReport.CheckTeam(team2);
+        }
+        mDisabledListAdvice.CheckTeam(majorTeam);
+        mDisabledListAdvice.CheckTeam(team1);
+        mDisabledListAdvice.CheckTeam(team2);
+        mDisabledListAdvice.CheckTeam(team3);
+        if (date.month >= 4 && date.month <= 8) {
+            mMinorsReport.SendHitters(organization);
+            mMinorsReport.SendPitchers(organization);
+        }
+        break;
+    }
+    }
+    return 1;
 }
 
 // Removes the emails that were read and have run out.
@@ -2475,7 +2594,7 @@ int DatabaseEmailTeamNews::WasSent(int code, int first, int second) const
 }
 
 // Tells the player that his team won the championship, or lost its last series.
-int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second)
+int DatabaseEmailTeamNews::SendSeries(cInGameTeam* first, cInGameTeam* second, int isDynasty)
 {
     if (fn_800A2EB4(cSeason::Get()) || lbl_80622DC4) {
         unsigned int team = first->mRecord.mKey;
@@ -2784,6 +2903,94 @@ int DatabaseEmailInjuryNews::CheckAction(const DatabaseCompactRow& email) const
 // Has nothing of its own to set up.
 DatabaseEmailMinorsReport::DatabaseEmailMinorsReport()
 {
+}
+
+// Reports the pitcher with the most strikeouts on each of the three farm teams.
+void DatabaseEmailMinorsReport::SendPitchers(unsigned int organization)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPlayerList<40> playersAAA;
+    cPlayerList<40> playersAA;
+    cPlayerList<40> playersA;
+    unsigned int teamAAA = manager->ReadPayloadIntByKey(1, organization);
+    unsigned int teamAA = manager->ReadPayloadIntByKey(2, organization);
+    unsigned int teamA = manager->ReadPayloadIntByKey(3, organization);
+    fn_80536C5C(&playersAAA, teamAAA);
+    SortByPitchingAverage(playersAAA, 1, 2, 0);
+    SortByPitchingSplit(playersAAA, 2, 2, 2, 1);
+    playersAAA.Rewind();
+    int totalAAA = fn_80075094(manager, 2, playersAAA.Get(), 2, 2);
+    float averageAAA = fn_800748D4(manager, 1, playersAAA.Get(), 2);
+    fn_80536C5C(&playersAA, teamAA);
+    SortByPitchingAverage(playersAA, 1, 3, 0);
+    SortByPitchingSplit(playersAA, 2, 3, 2, 1);
+    playersAA.Rewind();
+    int totalAA = fn_80075094(manager, 2, playersAA.Get(), 3, 2);
+    float averageAA = fn_800748D4(manager, 1, playersAA.Get(), 3);
+    fn_80536C5C(&playersA, teamA);
+    SortByPitchingAverage(playersA, 1, 4, 0);
+    SortByPitchingSplit(playersA, 2, 4, 2, 1);
+    playersA.Rewind();
+    int totalA = fn_80075094(manager, 2, playersA.Get(), 4, 2);
+    float averageA = fn_800748D4(manager, 1, playersA.Get(), 4);
+    unsigned int player = playersAAA.Get();
+    int role = GetPitcherRole(player);
+    DatabasePackedCodesRow emailAAA(GetKind(), player, (short)(averageAAA * 1000.0f), (short)totalAAA,
+                                 fn_800E4584(organization, 0, 1), (signed char)role, 1, 0, 0, 0);
+    Send(&emailAAA, 0, 0, 0);
+    player = playersAA.Get();
+    role = GetPitcherRole(player);
+    DatabasePackedCodesRow emailAA(GetKind(), player, (short)(averageAA * 1000.0f), (short)totalAA,
+                                 fn_800E4584(organization, 0, 2), (signed char)role, 2, 0, 0, 0);
+    Send(&emailAA, 0, 0, 0);
+    player = playersA.Get();
+    role = GetPitcherRole(player);
+    DatabasePackedCodesRow emailA(GetKind(), player, (short)(averageA * 1000.0f), (short)totalA,
+                                 fn_800E4584(organization, 0, 3), (signed char)role, 3, 0, 0, 0);
+    Send(&emailA, 0, 0, 0);
+}
+
+// Reports the hitter with the most home runs on each of the three farm teams.
+void DatabaseEmailMinorsReport::SendHitters(unsigned int organization)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    cPlayerList<40> playersAAA;
+    cPlayerList<40> playersAA;
+    cPlayerList<40> playersA;
+    unsigned int teamAAA = manager->ReadPayloadIntByKey(1, organization);
+    unsigned int teamAA = manager->ReadPayloadIntByKey(2, organization);
+    unsigned int teamA = manager->ReadPayloadIntByKey(3, organization);
+    fn_80535650(&playersAAA, teamAAA);
+    SortByBattingAverage(playersAAA, 2, 2, 2, 1);
+    SortByBattingSplit(playersAAA, 0, 2, 2, 1);
+    playersAAA.Rewind();
+    int totalAAA = fn_800739E0(manager, 0, playersAAA.Get(), 2, 2);
+    float averageAAA = fn_80073C10(manager, 2, playersAAA.Get(), 2, 2);
+    fn_80535650(&playersAA, teamAA);
+    SortByBattingAverage(playersAA, 2, 3, 2, 1);
+    SortByBattingSplit(playersAA, 0, 3, 2, 1);
+    playersAA.Rewind();
+    int totalAA = fn_800739E0(manager, 0, playersAA.Get(), 3, 2);
+    float averageAA = fn_80073C10(manager, 2, playersAA.Get(), 3, 2);
+    fn_80535650(&playersA, teamA);
+    SortByBattingAverage(playersA, 2, 4, 2, 1);
+    SortByBattingSplit(playersA, 0, 4, 2, 1);
+    playersA.Rewind();
+    int totalA = fn_800739E0(manager, 0, playersA.Get(), 4, 2);
+    float averageA = fn_80073C10(manager, 2, playersA.Get(), 4, 2);
+    DatabasePackedCodesRow emailAAA(GetKind(), playersAAA.Get(), (short)(averageAAA * 1000.0f), (short)totalAAA,
+                                 fn_800E4584(organization, 0, 1), 0, 1, 0, 0, 0);
+    Send(&emailAAA, 0, 0, 0);
+    DatabasePackedCodesRow emailAA(GetKind(), playersAA.Get(), (short)(averageAA * 1000.0f), (short)totalAA,
+                                 fn_800E4584(organization, 0, 2), 0, 2, 0, 0, 0);
+    Send(&emailAA, 0, 0, 0);
+    DatabasePackedCodesRow emailA(GetKind(), playersA.Get(), (short)(averageA * 1000.0f), (short)totalA,
+                                 fn_800E4584(organization, 0, 3), 0, 3, 0, 0, 0);
+    Send(&emailA, 0, 0, 0);
 }
 
 // Pitchers have two texts, by the day, and hitters one.
@@ -4437,6 +4644,85 @@ DatabaseEmailMoraleReport::DatabaseEmailMoraleReport()
 {
 }
 
+// When the team wins too little, its unhappiest player complains. When it wins a lot, its happiest
+// player and another happy one are reported together.
+void DatabaseEmailMoraleReport::CheckTeam(unsigned int team)
+{
+    if (mBlocked)
+        return;
+    cDatabaseTableManager* manager = lbl_8061930C;
+    if (!manager->GetSavedGameOptions()->mUseRatingBoost)
+        return;
+    float percentage = fn_800A39C4(cSeason::Get(), team);
+    if (percentage <= 0.4f) {
+        unsigned int player = 0;
+        fn_80552638(1);
+        int isFound = 0;
+        float lowest = 10000000.0f;
+        int count = manager->GetIndexedRowWordCount(team);
+        for (int i = 0; i < count; ++i) {
+            unsigned int candidate = fn_8007F24C(manager, team, i);
+            float morale = fn_805520E4(candidate, 0, 0, 0, 0);
+            if (morale < lowest && !WasPlayerEmailed(candidate, kEmailMoraleReport)) {
+                player = candidate;
+                isFound = 1;
+                lowest = morale;
+            }
+        }
+        if (isFound) {
+            int reason = 3;
+            fn_80552BE0(player, manager->ReadAuxiliaryIntByKey(0x1B, player), &reason);
+            int level = fn_80078A38(manager, team);
+            DatabasePackedCodesRow email(kEmailMoraleReport, player, 0,
+                                         fn_800E4584(manager->GetLabelRowWord(0), 0, level),
+                                         (signed char)reason, (signed char)level, 0, 0, 0);
+            Send(&email, 0, 0, 0);
+        }
+        fn_80552638(0);
+    } else if (percentage >= 0.6f) {
+        unsigned int player = 0;
+        fn_80552638(1);
+        int isFound = 0;
+        float highest = 0.0f;
+        int count = manager->GetIndexedRowWordCount(team);
+        for (int i = 0; i < count; ++i) {
+            unsigned int candidate = fn_8007F24C(manager, team, i);
+            float morale = fn_805520E4(candidate, 0, 0, 0, 0);
+            if (manager->ReadAuxiliaryIntByKey(0x1B, candidate) == 3 && morale > highest && morale >= 60.0f
+                && !WasPlayerEmailed(candidate, kEmailMoraleReport)) {
+                player = candidate;
+                isFound = 1;
+                highest = morale;
+            }
+        }
+        if (isFound) {
+            int level = fn_80078A38(manager, team);
+            isFound = 0;
+            cPlayerList<40> players;
+            int other;
+            float morale = 0.0f;
+            fn_80535650(&players, team);
+            do {
+                other = players.RemoveAt(players.PickPosition());
+                if (other != player) {
+                    morale = fn_805520E4(other, 0, 0, 0, 0);
+                    if (morale >= 50.0f) {
+                        isFound = 1;
+                        break;
+                    }
+                }
+            } while (!isFound && players.GetCount() != 0);
+            if (isFound) {
+                DatabasePackedCodesRow email(kEmailMoraleReport, player, other,
+                                             fn_800E4584(manager->GetLabelRowWord(0), 0, level), 0,
+                                             (signed char)level, 0, 0, 0);
+                Send(&email, 0, 0, 0);
+            }
+        }
+        fn_80552638(0);
+    }
+}
+
 // Comes from the manager of the team, or from the player himself.
 int DatabaseEmailMoraleReport::GetTextId(int part, const DatabaseCompactRow& email) const
 {
@@ -4793,6 +5079,2952 @@ int DatabaseEmailOwnerNews::GetCode(const DatabaseCompactRow& email) const
         return code;
     return 0;
 }
+
+extern "C" {
+extern const int* lbl_80622DD0;
+}
+
+// The smaller and the larger of two values.
+inline float Min(float a, float b)
+{
+    return a > b ? b : a;
+}
+
+inline float Max(float a, float b)
+{
+    return a > b ? a : b;
+}
+
+inline int Min(int a, int b)
+{
+    return a > b ? b : a;
+}
+
+// What a new price does to the sales: a part that is always the same and a random one on top.
+struct PriceEffect {
+    float mSpread;
+    float mBase;
+    int mExtra;
+};
+
+extern "C" {
+// By how many steps food and drinks are below or above their usual price.
+extern const PriceEffect lbl_80601B70[10];
+extern const PriceEffect lbl_80601BE8[12];
+// The same for souvenirs, by the kind of souvenir: one table for any lower price, and one for each
+// step above.
+extern const PriceEffect lbl_80601C78[2];
+extern const int lbl_80601C90[kNumSouvenirs];
+extern const PriceEffect lbl_80601CC8[8][2];
+// Which part of the seats a ticket price fills, by section and by how many steps it is above the lowest.
+extern const PriceEffect lbl_80601D88[kNumSeatSections][21];
+// Which part of the fans buys each good at its usual price.
+extern float lbl_806E0328[kNumConcessions];
+extern float lbl_806E035C[kNumSouvenirs];
+// How much stands, staff, stores and the stadium count in the rating of the ballpark.
+extern float lbl_806E03A0[4];
+// What a larger or a smaller payroll brings, as a part of the change.
+extern float lbl_806EF9B8;
+extern float lbl_806EF9BC;
+// How many fans come, by the club's record from bad to good,
+extern float lbl_806E02D8;
+extern float lbl_806E02DC;
+extern float lbl_806E02E0;
+extern float lbl_806E02E4;
+extern float lbl_806E02E8;
+extern float lbl_806E02EC;
+extern float lbl_806E02F0;
+extern float lbl_806E02F4;
+extern float lbl_806E02F8;
+// by how much the fans care,
+extern float lbl_806E02FC;
+extern float lbl_806E0300;
+extern float lbl_806E0304;
+extern float lbl_806E0308;
+extern float lbl_806E030C;
+extern float lbl_806E0310;
+// and by the strength of the visitors.
+extern float lbl_806E0314;
+extern float lbl_806E0318;
+extern float lbl_806E031C;
+extern float lbl_806E0320;
+extern float lbl_806E0324;
+// Values that replace the attendance and the fans' interest while the game is tested.
+extern int lbl_80622DD4;
+extern float lbl_80622DD8[kNumSeatSections];
+extern int lbl_80622DEC;
+extern int lbl_80622DF0;
+
+// What the players of an organization earn in a year: all of them, the major league and the minors.
+float fn_80079E74(cDatabaseTableManager* manager, unsigned int organization);
+float fn_80079CF8(cDatabaseTableManager* manager, unsigned int organization);
+float fn_80079BF8(cDatabaseTableManager* manager, unsigned int organization);
+int fn_80075CF0(int team, int day);
+void fn_80551A04(char*& cursor, DatabaseBufferTransfer& transfer);
+float fn_80551A80(unsigned int team, int unk1);
+int fn_805986F8(unsigned int team);
+float fn_80598764();
+float fn_8059889C(unsigned int team);
+}
+
+// Sets up the choices for the look of the ballpark, and what each level of an upgrade costs.
+cOwnerStadium::cOwnerStadium(cOwnerLedger* ledger)
+    : mScoreboard(ledger, kOwnerExpenseScoreboard, 0.3f, 0x14DC),
+      mCelebration(ledger, kOwnerExpenseCelebration, 0.3f, 0x14DE),
+      mLighting(ledger, kOwnerExpenseLighting, 0.3f, 0x14E0), mLogo(ledger, kOwnerExpenseLogo, 0.3f, 0x14E1),
+      mRestaurant(ledger, kOwnerExpenseRestaurant, 0.3f, 0x14E2), mSeats(ledger, kOwnerExpenseSeats, 0.3f, 0x14DD), mIsBuilt(0),
+      mIsFullyUpgraded(0), mStoredKey(0)
+{
+    mName.AddOption(0x264);
+    mName.AddOption(0x157C);
+    mName.AddOption(0x157D);
+    mName.AddOption(0x157E);
+    mName.AddOption(0x157F);
+    mName.AddOption(0x1580);
+    mName.AddOption(0x1581);
+    mName.AddOption(0x1582);
+    mName.AddOption(0x1583);
+    mName.AddOption(0x1584);
+    mName.AddOption(0x1585);
+    mName.AddOption(0x1586);
+    mName.AddOption(0x1587);
+    mName.AddOption(0x1588);
+    mName.AddOption(0x1589);
+    mName.AddOption(0x158A);
+    mName.AddOption(0x158B);
+
+    mBackground.SetTitle(0x15E0);
+    mBackground.AddOption(0x14F0);
+    mBackground.AddOption(0x14F1);
+    mBackground.AddOption(0x14F2);
+
+    mWallHeight.SetTitle(0x15E2);
+    mWallHeight.AddOption(0x14F6);
+    mWallHeight.AddOption(0x14F7);
+    mWallHeight.AddOption(0x14F8);
+    mWallHeight.AddOption(0x14F9);
+
+    mUnkC8.SetTitle(0x15E3);
+    mUnkC8.AddOption(0x1500);
+    mUnkC8.AddOption(0x1502);
+    mUnkC8.AddOption(0x1501);
+
+    mUnkEC.SetTitle(0x15EA);
+    mUnkEC.AddOption(0x1509);
+    mUnkEC.AddOption(0x150A);
+    mUnkEC.AddOption(0x150B);
+
+    mUnk110.SetTitle(0x15E6);
+    mUnk110.AddOption(0x14FD);
+    mUnk110.AddOption(0x14FF);
+    mUnk110.AddOption(0x14FC);
+
+    mUnk134.SetTitle(0x15E5);
+    mUnk134.AddOption(0x14FD);
+    mUnk134.AddOption(0x14FC);
+    mUnk134.AddOption(0x14FE);
+
+    mUnk158.SetTitle(0x15EB);
+    mUnk158.AddOption(0x150F);
+    mUnk158.AddOption(0x1510);
+    mUnk158.AddOption(0x1511);
+
+    mGrass.SetTitle(0x15E1);
+    mGrass.AddOption(0x14F3);
+    mGrass.AddOption(0x14F4);
+    mGrass.AddOption(0x14F5);
+
+    mMowPattern.SetTitle(0x15E4);
+    mMowPattern.AddOption(0x14FA);
+    mMowPattern.AddOption(0x14FB);
+
+    mDirt.SetTitle(0x15E8);
+    mDirt.AddOption(0x1506);
+    mDirt.AddOption(0x1507);
+    mDirt.AddOption(0x1508);
+
+    mBattersBox.SetTitle(0x15E7);
+    mBattersBox.AddOption(0x1503);
+    mBattersBox.AddOption(0x1504);
+    mBattersBox.AddOption(0x1505);
+
+    mFieldLogo.SetTitle(0x15E9);
+    mFieldLogo.AddOption(0x150C);
+    mFieldLogo.AddOption(0x150D);
+    mFieldLogo.AddOption(0x150E);
+
+    mScoreboard.AddLevel(0x1518, 0x151E, 0.0f, 0.0f, 1);
+    mScoreboard.AddLevel(0x1519, 0x151F, 2.5f, 0.5f, 1);
+    mScoreboard.AddLevel(0x151A, 0x1520, 5.0f, 1.0f, 1);
+    mScoreboard.AddLevel(0x151B, 0x1521, 10.0f, 2.0f, 1);
+    mScoreboard.AddLevel(0x151C, 0x1522, 15.0f, 3.0f, 1);
+    mScoreboard.AddLevel(0x151D, 0x1523, 20.0f, 4.0f, 1);
+    mScoreboard.BuyLevel(0, -1.0f, -1.0f);
+
+    mCelebration.AddLevel(0x4B3, 0xBBC, 0.0f, 0.0f, 1);
+    mCelebration.AddLevel(0x1531, 0x1537, 1.0f, 0.2f, 1);
+    mCelebration.AddLevel(0x1532, 0x1538, 2.0f, 0.4f, 1);
+    mCelebration.AddLevel(0x1533, 0x1539, 3.0f, 0.6f, 1);
+    mCelebration.AddLevel(0x1534, 0x153A, 4.0f, 0.8f, 1);
+    mCelebration.AddLevel(0x1535, 0x153B, 5.0f, 1.0f, 1);
+    mCelebration.BuyLevel(0, -1.0f, -1.0f);
+
+    mLighting.AddLevel(0x153D, 0x1543, 0.0f, 0.0f, 1);
+    mLighting.AddLevel(0x153E, 0x1544, 2.0f, 0.2f, 1);
+    mLighting.AddLevel(0x153F, 0x1545, 3.0f, 0.4f, 1);
+    mLighting.AddLevel(0x1540, 0x1546, 4.0f, 0.6f, 1);
+    mLighting.AddLevel(0x1541, 0x1547, 5.0f, 0.8f, 1);
+    mLighting.BuyLevel(0, -1.0f, -1.0f);
+
+    mLogo.AddLevel(0x4B3, 0xBBC, 0.0f, 0.0f, 1);
+    mLogo.AddLevel(0x1549, 0x154F, 1.0f, 0.2f, 1);
+    mLogo.AddLevel(0x154A, 0x1550, 2.0f, 0.4f, 1);
+    mLogo.AddLevel(0x154B, 0x1551, 3.0f, 0.6f, 1);
+    mLogo.AddLevel(0x154C, 0x1552, 4.0f, 0.8f, 1);
+    mLogo.AddLevel(0x154D, 0x1553, 5.0f, 1.0f, 1);
+    mLogo.BuyLevel(0, -1.0f, -1.0f);
+
+    mRestaurant.AddLevel(0x4B3, 0xBBC, 0.0f, 0.0f, 1);
+    mRestaurant.AddLevel(0x1555, 0x155B, 1.0f, 0.2f, 1);
+    mRestaurant.AddLevel(0x1556, 0x155C, 2.0f, 0.4f, 1);
+    mRestaurant.AddLevel(0x1557, 0x155D, 5.0f, 1.0f, 1);
+    mRestaurant.AddLevel(0x1558, 0x155E, 7.5f, 1.5f, 1);
+    mRestaurant.AddLevel(0x1559, 0x155F, 10.0f, 2.0f, 1);
+    mRestaurant.BuyLevel(0, -1.0f, -1.0f);
+
+    mSeats.AddLevel(0x1524, 0x152A, 0.0f, 1.0f, 20000);
+    mSeats.AddLevel(0x1525, 0x152B, 4.0f, 6.0f, 5000);
+    mSeats.AddLevel(0x1526, 0x152C, 10.0f, 5.0f, 8000);
+    mSeats.AddLevel(0x1527, 0x152D, 20.0f, 12.0f, 9050);
+    mSeats.AddLevel(0x1528, 0x152E, 30.0f, 10.0f, 10000);
+    mSeats.AddLevel(0x1529, 0x152F, 40.0f, 4.0f, 13000);
+    mSeats.BuyLevel(0, -1.0f, -1.0f);
+}
+
+// Picks the first option of every part but two, and starts every upgrade over.
+void cOwnerStadium::SetDefaults()
+{
+    mIsBuilt = 1;
+    for (int part = 0; part < kNumStadiumParts; ++part)
+        GetOptions(part)->SelectFirst();
+    mUnk134.SetSelection(1);
+    mGrass.SetSelection(2);
+    for (int upgrade = 0; upgrade < kNumStadiumUpgrades; ++upgrade)
+        GetUpgrade(upgrade)->BuyFirstLevel();
+    mIsFullyUpgraded = 0;
+}
+
+// Forgets the ballpark of the last career.
+void cOwnerStadium::ResetState()
+{
+    mStoredKey = 0;
+    mIsBuilt = 0;
+}
+
+// Remembers when every upgrade has reached its last level.
+void cOwnerStadium::CheckFullyUpgraded()
+{
+    if (!mIsFullyUpgraded) {
+        for (int upgrade = 0; upgrade < kNumStadiumUpgrades; ++upgrade) {
+            if (GetUpgrade(upgrade)->GetNextLevel() != -1)
+                return;
+        }
+        mIsFullyUpgraded = 1;
+    }
+}
+
+// Saves the club that the ballpark belongs to.
+void cOwnerStadium::SetStoredKey(int key)
+{
+    mStoredKey = key;
+}
+
+// Returns the choices for one part of the ballpark, in the order of the screen.
+cStadiumOptions* cOwnerStadium::GetOptions(int index)
+{
+    switch (index) {
+    case 0:
+        return &mName;
+    case 1:
+        return &mBackground;
+    case 2:
+        return &mWallHeight;
+    case 3:
+        return &mUnkC8;
+    case 4:
+        return &mUnkEC;
+    case 5:
+        return &mUnk110;
+    case 6:
+        return &mUnk134;
+    case 7:
+        return &mUnk158;
+    case 8:
+        return &mGrass;
+    case 9:
+        return &mMowPattern;
+    case 10:
+        return &mDirt;
+    case 11:
+        return &mBattersBox;
+    case 12:
+        return &mFieldLogo;
+    default:
+        return &mName;
+    }
+}
+
+// Returns one of the six parts that can be built up, in the order of the screen.
+cStadiumUpgrade* cOwnerStadium::GetUpgrade(int index)
+{
+    switch (index) {
+    case 0:
+        return &mScoreboard;
+    case 1:
+        return &mSeats;
+    case 2:
+        return &mCelebration;
+    case 3:
+        return &mLighting;
+    case 4:
+        return &mLogo;
+    case 5:
+        return &mRestaurant;
+    default:
+        return &mScoreboard;
+    }
+}
+
+// Saves or loads the choices, the upgrades and the ballpark's state.
+void cOwnerStadium::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    mName.Transfer(cursor, transfer);
+    mBackground.Transfer(cursor, transfer);
+    mWallHeight.Transfer(cursor, transfer);
+    mUnkC8.Transfer(cursor, transfer);
+    mUnkEC.Transfer(cursor, transfer);
+    mUnk110.Transfer(cursor, transfer);
+    mUnk134.Transfer(cursor, transfer);
+    mUnk158.Transfer(cursor, transfer);
+    mGrass.Transfer(cursor, transfer);
+    mMowPattern.Transfer(cursor, transfer);
+    mDirt.Transfer(cursor, transfer);
+    mBattersBox.Transfer(cursor, transfer);
+    mFieldLogo.Transfer(cursor, transfer);
+    mScoreboard.Transfer(cursor, transfer);
+    mCelebration.Transfer(cursor, transfer);
+    mLighting.Transfer(cursor, transfer);
+    mLogo.Transfer(cursor, transfer);
+    mRestaurant.Transfer(cursor, transfer);
+    mSeats.Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, &mIsBuilt, sizeof(mIsBuilt));
+    transfer.TransferBytes(cursor, &mIsFullyUpgraded, sizeof(mIsFullyUpgraded));
+    transfer.TransferBytes(cursor, &mStoredKey, sizeof(mStoredKey));
+}
+
+// Counts the levels that were built on top of the first ones; all 29 make a full rating.
+float cOwnerStadium::GetRating()
+{
+    const float levelRating = 1.0f / 29.0f;
+    float rating = 0.0f;
+    int levels = 0;
+    for (int upgrade = 0; upgrade < kNumStadiumUpgrades; ++upgrade) {
+        cStadiumUpgrade* item = GetUpgrade(upgrade);
+        if (item->GetLevel() > 0)
+            levels += item->GetLevel();
+    }
+    rating = levels * levelRating;
+    rating = Max(Min(rating, 1.0f), 0.0f);
+    return rating;
+}
+
+// Selects the first option the way the player does.
+void cStadiumOptions::SelectFirst()
+{
+    SetSelection(0);
+}
+
+// Returns zero when there is no such option.
+int cStadiumOptions::GetStoredOption(const int* options, int index)
+{
+    if (index >= 0 && index < Count()) {
+        return options[index];
+    }
+    return 0;
+}
+
+// Saves or loads which option is selected.
+void cStadiumOptions::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mSelection, sizeof(mSelection));
+}
+
+// Starts without a typed name and without names to choose from.
+cStadiumNames::cStadiumNames()
+{
+    ClearTypedName();
+    for (int i = 0; i < kNumStadiumNames; ++i)
+        mOptions[i] = 0;
+}
+
+// Keeps the name that the user typed.
+void cStadiumNames::SetTypedName(const unsigned short* name)
+{
+    USTR_strcpy(mTypedName, name);
+    mTypedName[20] = 0;
+}
+
+// Adds a name if there is still room for it.
+void cStadiumNames::AddOption(int option)
+{
+    if (Count() < kNumStadiumNames) {
+        mOptions[Count()] = option;
+        ++mCount;
+    }
+}
+
+// Returns the text of a name.
+int cStadiumNames::GetOption(int index)
+{
+    return GetStoredOption(mOptions, index);
+}
+
+// Puts the invitation to type a name where the name goes.
+void cStadiumNames::ClearTypedName()
+{
+    USTR_frombytes(mTypedName, (const unsigned char*)"Create Own Name");
+    mTypedName[19] = 0;
+}
+
+// Forgets the typed name as well.
+void cStadiumNames::SelectFirst()
+{
+    ClearTypedName();
+    cStadiumOptions::SelectFirst();
+}
+
+// Saves or loads the typed name after the selection.
+void cStadiumNames::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cStadiumOptions::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mTypedName, sizeof(mTypedName));
+}
+
+// Starts without options.
+cStadiumOptionList::cStadiumOptionList()
+{
+    for (int i = 0; i < kMaxStadiumOptions; ++i)
+        mOptions[i] = 0;
+}
+
+// Adds an option if there is still room for it.
+void cStadiumOptionList::AddOption(int option)
+{
+    if (Count() < kMaxStadiumOptions) {
+        mOptions[Count()] = option;
+        ++mCount;
+    }
+}
+
+// Returns the text of an option.
+int cStadiumOptionList::GetOption(int index)
+{
+    return GetStoredOption(mOptions, index);
+}
+
+// Makes room for six levels, none of which is there yet.
+cStadiumUpgradeBase::cStadiumUpgradeBase(cOwnerLedger* ledger, int account, float resaleRate, short name)
+    : cOwnerItems(ledger, account, kMaxUpgradeLevels, resaleRate, name), mLevelCount(0)
+{
+}
+
+// Adds a level that the owner can buy once.
+void cStadiumUpgradeBase::AddLevel(int name, int description, float price, float yearlyCost, int limit)
+{
+    if (mLevelCount < *lbl_80622DD0) {
+        const float million = 1000000.0f;
+        price *= million;
+        yearlyCost *= million;
+        cOwnerItems::SetItem(mLevelCount, price, yearlyCost, name, 1, limit);
+        mDescriptions[mLevelCount].mText = description;
+        ++mLevelCount;
+    }
+}
+
+// Returns what the owner gets for giving up a level.
+float cStadiumUpgradeBase::GetLevelResaleValue(int level)
+{
+    return cOwnerItems::GetResaleValue(level, 1);
+}
+
+// Tells whether the upgrade has such a level.
+int cStadiumUpgradeBase::IsLevelValid(int level)
+{
+    if (level >= 0 && level < mLevelCount)
+        return 1;
+    return 0;
+}
+
+// Returns the text that describes a level, or the first level's.
+cStadiumUpgradeBase::Description* cStadiumUpgradeBase::GetDescription(int level)
+{
+    if (IsLevelValid(level))
+        return &mDescriptions[level];
+    return mDescriptions;
+}
+
+// Returns the level that has been built.
+int cStadiumUpgrade::GetLevel()
+{
+    return mLevel;
+}
+
+// Returns the level that can be built next, or -1 after the last one.
+int cStadiumUpgrade::GetNextLevel()
+{
+    if (mLevel + 1 >= mLevelCount)
+        return -1;
+    return mLevel + 1;
+}
+
+// Starts at the lowest level.
+cStadiumUpgrade::cStadiumUpgrade(cOwnerLedger* ledger, int account, float resaleRate, int name)
+    : cStadiumUpgradeBase(ledger, account, resaleRate, name), mLevel(0)
+{
+}
+
+// Adds up the yearly costs of a level and the ones below it.
+float cStadiumUpgrade::GetTotalYearlyCost(int level)
+{
+    if (IsLevelValid(level)) {
+        float total = 0.0f;
+        for (int i = 0; i <= level; ++i) {
+            total += GetItem(i)->mYearlyCost;
+        }
+        return total;
+    }
+    return 0.0f;
+}
+
+// Buys the first level once, and any other level only after the one below it.
+void cStadiumUpgrade::BuyLevel(int level, float price, float yearlyCost)
+{
+    if (IsLevelValid(level)) {
+        int canBuy = 0;
+        if (level == 0)
+            canBuy = !GetCount(0);
+        else if (level == mLevel + 1)
+            canBuy = 1;
+
+        if (canBuy) {
+            mLevel = level;
+            cOwnerItems::Buy(level, price, yearlyCost, 1);
+        }
+    }
+}
+
+// Sells the highest level that was built. The first one stays.
+void cStadiumUpgrade::SellLevel(int level)
+{
+    if (IsLevelValid(level) && level != 0 && level == mLevel) {
+        cOwnerItems::Sell(level, 1);
+        --mLevel;
+    }
+}
+
+// Goes back to the first level.
+void cStadiumUpgrade::BuyFirstLevel()
+{
+    Reset();
+    BuyLevel(0, -1.0f, -1.0f);
+    mLevel = 0;
+}
+
+// Saves or loads the level after what was bought.
+void cStadiumUpgrade::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cOwnerItems::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, &mLevel, sizeof(mLevel));
+}
+
+// Takes away every level, the first one too.
+void cStadiumUpgrade::Reset()
+{
+    ClearCounts();
+    mLevel = -1;
+}
+
+// Sets how many seats each section can have. They cost nothing on their own.
+cSeatSections::cSeatSections(cOwnerLedger* ledger, float resaleRate, int name)
+    : cOwnerItems(ledger, kOwnerExpenseSeatSections, kNumSeatSections, resaleRate, name)
+{
+    SetItem(0, 0.0f, 0.0f, 0x1612, 16000, 1);
+    SetItem(1, 0.0f, 0.0f, 0x1613, 24000, 1);
+    SetItem(2, 0.0f, 0.0f, 0x1614, 2000, 1);
+    SetItem(3, 0.0f, 0.0f, 0x1615, 23000, 1);
+    SetItem(4, 0.0f, 0.0f, 0x1616, 50, 1);
+}
+
+// Takes all the seats away.
+void cSeatSections::Reset()
+{
+    ClearCounts();
+}
+
+// Sets how many seats each level adds, by section.
+cSeatingUpgrade::cSeatingUpgrade(cOwnerLedger* ledger, int account, float resaleRate, int name)
+    : cStadiumUpgrade(ledger, kOwnerExpenseSeats, resaleRate, name), mSections(0)
+{
+    mSections = new ((cMemHeap*)0) cSeatSections(ledger, 0.5f, name);
+    for (int level = 0; level < kMaxUpgradeLevels; ++level) {
+        for (int section = 0; section < kNumSeatSections; ++section)
+            mSeats[level][section] = 0;
+    }
+    mSeats[0][0] = 12000;
+    mSeats[0][1] = 8000;
+    mSeats[1][1] = 3000;
+    mSeats[1][2] = 2000;
+    mSeats[2][3] = 8000;
+    mSeats[3][1] = 3000;
+    mSeats[3][3] = 6000;
+    mSeats[3][4] = 50;
+    mSeats[4][0] = 4000;
+    mSeats[4][1] = 6000;
+    mSeats[5][1] = 4000;
+    mSeats[5][3] = 9000;
+}
+
+// Deletes the seat sections.
+cSeatingUpgrade::~cSeatingUpgrade()
+{
+    if (mSections) {
+        delete mSections;
+        mSections = 0;
+    }
+}
+
+// Adds the level's seats to the sections.
+void cSeatingUpgrade::BuyLevel(int level, float price, float yearlyCost)
+{
+    cStadiumUpgrade::BuyLevel(level, price, yearlyCost);
+    for (int section = 0; section < kNumSeatSections; ++section) {
+        if (mSeats[level][section] > 0)
+            mSections->Buy(section, -1.0f, -1.0f, mSeats[level][section]);
+    }
+}
+
+// Takes the level's seats away from the sections.
+void cSeatingUpgrade::SellLevel(int level)
+{
+    cStadiumUpgrade::SellLevel(level);
+    for (int section = 0; section < kNumSeatSections; ++section) {
+        if (mSeats[level][section] > 0)
+            mSections->Sell(section, mSeats[level][section]);
+    }
+}
+
+// Returns how many seats a section has now.
+int cSeatingUpgrade::GetSectionSeats(int section)
+{
+    return mSections->GetCount(section);
+}
+
+// Adds up the seats of a level and the ones below it.
+int cSeatingUpgrade::GetCapacity(int level)
+{
+    int total = 0;
+    for (int i = 0; i <= level; ++i) {
+        for (int section = 0; section < kNumSeatSections; ++section) {
+            total += mSeats[i][section];
+        }
+    }
+    return total;
+}
+
+// Goes back to the seats of the first level.
+void cSeatingUpgrade::BuyFirstLevel()
+{
+    Reset();
+    cStadiumUpgrade::BuyFirstLevel();
+}
+
+// Takes away every level and all the seats.
+void cSeatingUpgrade::Reset()
+{
+    cStadiumUpgrade::Reset();
+    mSections->Reset();
+}
+
+// Saves or loads the sections after the levels.
+void cSeatingUpgrade::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cStadiumUpgrade::Transfer(cursor, transfer);
+    mSections->Transfer(cursor, transfer);
+}
+
+// Opens the club's business. Nothing is booked yet.
+cOwnerFinances::cOwnerFinances()
+    : mLedger(0), mStands(0), mStaff(0), mStores(0), mPromotions(0), mTicketPrices(0), mConcessionPrices(0),
+      mSouvenirPrices(0), mUnk20(0), mDay(-1), mNews(0), mAttendance(0), mNextPayrollDay(0), mPayrollRevenue(0.0f),
+      mLastPayrollDay(0), mWasWarned(0), mUnkB8(0.0f), mPayroll(0.0f), mHasStartingBalance(0)
+{
+    for (int year = 0; year < kMaxOwnerYears; ++year)
+        mYearBalances[year] = 0.0f;
+    if (!mLedger)
+        mLedger = new ((cMemHeap*)0) cOwnerLedger;
+    if (!mStaff)
+        mStaff = new ((cMemHeap*)0) cOwnerStaff(mLedger, 0.3f, 0x574F);
+    if (!mStands)
+        mStands = new ((cMemHeap*)0) cConcessionStands(mLedger, 0.3f, 0x577E);
+    if (!mConcessionPrices)
+        mConcessionPrices = new ((cMemHeap*)0) cConcessionPrices(mStands, mLedger, 0x577F);
+    if (!mStores)
+        mStores = new ((cMemHeap*)0) cSouvenirStores(mLedger, 0.3f, 0x583A);
+    if (!mSouvenirPrices)
+        mSouvenirPrices = new ((cMemHeap*)0) cSouvenirPrices(mStores, mLedger, 0x583B);
+    if (!mUnk20)
+        mUnk20 = new ((cMemHeap*)0) cUnkPrices(mLedger, 0x5C6D);
+    if (!mTicketPrices)
+        mTicketPrices = new ((cMemHeap*)0) cTicketPrices(mLedger, 0x14C9);
+    if (!mPromotions)
+        mPromotions = new ((cMemHeap*)0) cOwnerPromotions(mLedger, 0x14CC);
+    if (!mNews)
+        mNews = new ((cMemHeap*)0) cOwnerNews;
+    if (!mAttendance)
+        mAttendance = new ((cMemHeap*)0) cOwnerAttendance;
+}
+
+// Closes the business, the last part first.
+cOwnerFinances::~cOwnerFinances()
+{
+    if (mAttendance) {
+        delete mAttendance;
+        mAttendance = 0;
+    }
+    if (mNews) {
+        delete mNews;
+        mNews = 0;
+    }
+    if (mPromotions) {
+        delete mPromotions;
+        mPromotions = 0;
+    }
+    if (mTicketPrices) {
+        delete mTicketPrices;
+        mTicketPrices = 0;
+    }
+    if (mUnk20) {
+        delete mUnk20;
+        mUnk20 = 0;
+    }
+    if (mSouvenirPrices) {
+        delete mSouvenirPrices;
+        mSouvenirPrices = 0;
+    }
+    if (mStores) {
+        delete mStores;
+        mStores = 0;
+    }
+    if (mConcessionPrices) {
+        delete mConcessionPrices;
+        mConcessionPrices = 0;
+    }
+    if (mStands) {
+        delete mStands;
+        mStands = 0;
+    }
+    if (mStaff) {
+        delete mStaff;
+        mStaff = 0;
+    }
+    if (mLedger) {
+        delete mLedger;
+        mLedger = 0;
+    }
+}
+
+// Gives the club its first money: nothing, 2 million, 5 million or 3 percent of the payroll, by the
+// budget difficulty. From then on the days are booked, starting before the first game of any league.
+void cOwnerFinances::SetStartingBalance(unsigned int organization)
+{
+    if (cFESettings::Get()->IsOwner() != true || mHasStartingBalance)
+        return;
+    cDatabaseTableManager* database = lbl_8061930C;
+    float payroll = fn_80079E74(database, database->GetLabelRowWord(0));
+    float balance = 0.0f;
+    switch (database->GetSavedGameOptions()->mBudgetDifficulty) {
+    case 0:
+        balance = 0.0f;
+        break;
+    case 1:
+        balance = 2000000.0f;
+        break;
+    case 2:
+        balance = 5000000.0f;
+        break;
+    default:
+        balance = payroll * 0.03f;
+        break;
+    }
+    mLedger->SetStartingBalance(balance);
+    mHasStartingBalance = 1;
+    mWasWarned = 0;
+    int first = database->GetPairedRowSortKey(0, 0);
+    database->CountPairedRows(0);
+    for (int league = 0; league < 4; ++league) {
+        int count = database->CountPairedRows(league);
+        if (count > 0) {
+            int day = database->GetPairedRowSortKey(0, league);
+            if (day < first)
+                first = day;
+        }
+    }
+    mDay = first;
+}
+
+// Starts a season without promotions, and with the payrolls of the day.
+void cOwnerFinances::StartSeason()
+{
+    if (cFESettings::Get()->IsOwner() != true)
+        return;
+    cSeason* season = cSeason::Get();
+    unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+    mPromotions->ClearSchedule();
+    mLedger->StartSeason();
+    if (season->IsRegularSeason()) {
+        UpdatePayrollRevenue(1);
+        UpdatePayroll();
+        UpdateMinorsPayroll();
+    }
+    mWasWarned = 0;
+    if (!mHasStartingBalance)
+        SetStartingBalance(organization);
+}
+
+// Writes down how much money the club has at the end of a year.
+void cOwnerFinances::SaveYearBalance()
+{
+    if (cFESettings::Get()->IsOwner() != true)
+        return;
+    if (mDay != 0) {
+        int year = fn_80329FA0(mDay).year - kFirstOwnerYear;
+        if (year >= 0)
+            mYearBalances[year] = mLedger->GetBalance();
+    }
+}
+
+// Does nothing when a season ends.
+void cOwnerFinances::EndSeason() {}
+
+// Goes back to a club without money that owns nothing.
+void cOwnerFinances::Reset()
+{
+    if (cFESettings::Get()->IsOwner() != true)
+        return;
+    mUnkB8 = 0.0f;
+    mPayroll = 0.0f;
+    for (int year = 0; year < kMaxOwnerYears; ++year)
+        mYearBalances[year] = 0.0f;
+    mLedger->SetStartingBalance(0.0f);
+    mLedger->Reset();
+    mNews->Reset();
+    mStands->Reset();
+    mStores->Reset();
+    mTicketPrices->ResetPrices();
+    mConcessionPrices->ResetPrices();
+    mSouvenirPrices->ResetPrices();
+    mStaff->Reset();
+    mPromotions->Reset();
+    mHasStartingBalance = 0;
+    mWasWarned = 0;
+}
+
+// Books what the major league players earn in a year.
+void cOwnerFinances::UpdatePayroll()
+{
+    if (cFESettings::Get()->IsOwner() != true)
+        return;
+    cDatabaseTableManager* database = lbl_8061930C;
+    unsigned int organization = database->GetLabelRowWord(0);
+    mLedger->ClearYearlyExpense(kOwnerExpensePayroll);
+    float payroll = fn_80079CF8(database, organization);
+    mLedger->AddExpense(payroll, kOwnerExpensePayroll, 0, 1);
+}
+
+// Books what the minor league players earn in a year.
+void cOwnerFinances::UpdateMinorsPayroll()
+{
+    if (cFESettings::Get()->IsOwner() != true)
+        return;
+    cDatabaseTableManager* database = lbl_8061930C;
+    unsigned int organization = database->GetLabelRowWord(0);
+    mLedger->ClearYearlyExpense(kOwnerExpenseMinorsPayroll);
+    float payroll = fn_80079BF8(database, organization);
+    mLedger->AddExpense(payroll, kOwnerExpenseMinorsPayroll, 0, 1);
+}
+
+// Books what the fans paid at the game that was just played, when the club was at home and the game
+// has not been booked before. An opening day in a neutral ballpark can count as a home game too.
+void cOwnerFinances::RecordGame()
+{
+    if (cFESettings::Get()->IsOwner() != true)
+        return;
+    cSeason* season = cSeason::Get();
+    if (!season->IsRegularSeason() && !fn_800A2EB4(season))
+        return;
+    cBackend* setup = lbl_806192E0->mGames[0];
+    cDatabaseTableManager* database = lbl_8061930C;
+    unsigned int home = fn_80075948(database, setup->mGame.mState->mTeams[0].mRecord.mKey);
+    unsigned int organization = database->GetLabelRowWord(0);
+    int game = setup->mConditions->mSeasonGame;
+    if (setup->mConditions->mLevel != 0)
+        return;
+    for (int index = 0; index < mLedger->GetGameCount(); ++index) {
+        if (mLedger->GetGame(index) == game)
+            return;
+    }
+    int isHome = organization == home;
+    if (!isHome) {
+        if (fn_8056AC44(season->mCalendar, game, 0)) {
+            int team = cFESettings::FindTeam(database->ReadPayloadIntByKey(0, organization));
+            if (fn_80075CF0(team, season->GetCurrentDay()))
+                isHome = 1;
+        }
+    }
+    if (isHome) {
+        int last = mLedger->GetLastGame();
+        int lastGame = last >= 0 ? mLedger->GetGame(last) : -1;
+        if (game > lastGame || fn_800A2EB4(season)) {
+            mLedger->RecordGame(game);
+            mTicketPrices->RecordSales();
+            mConcessionPrices->RecordSales();
+            mSouvenirPrices->RecordSales();
+        }
+    }
+    if (database->UsesPairedRowFallback(0))
+        mPromotions->ClearSchedule();
+}
+
+// Books every day since the last one that was booked.
+void cOwnerFinances::PassDays()
+{
+    if (cFESettings::Get()->IsOwner() != true)
+        return;
+    cSeason* season = cSeason::Get();
+    int day = season->GetDay();
+    while (day > mDay) {
+        if (season->IsRegularSeason() || fn_800A2EB4(season))
+            mLedger->PassDay();
+        ++mDay;
+    }
+}
+
+// Saves or loads the whole business.
+void cOwnerFinances::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mDay, sizeof(mDay));
+    mLedger->Transfer(cursor, transfer);
+    mStaff->Transfer(cursor, transfer);
+    mStands->Transfer(cursor, transfer);
+    mConcessionPrices->Transfer(cursor, transfer);
+    mTicketPrices->Transfer(cursor, transfer);
+    mUnk20->Transfer(cursor, transfer);
+    mStores->Transfer(cursor, transfer);
+    mSouvenirPrices->Transfer(cursor, transfer);
+    mPromotions->Transfer(cursor, transfer);
+    fn_80551A04(cursor, transfer);
+    mNews->Transfer(cursor, transfer);
+    mAttendance->Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mYearBalances, sizeof(mYearBalances));
+    transfer.TransferBytes(cursor, &mNextPayrollDay, sizeof(mNextPayrollDay));
+    transfer.TransferBytes(cursor, &mPayrollRevenue, sizeof(mPayrollRevenue));
+    transfer.TransferBytes(cursor, &mLastPayrollDay, sizeof(mLastPayrollDay));
+    transfer.TransferBytes(cursor, &mWasWarned, sizeof(mWasWarned));
+    transfer.TransferBytes(cursor, &mUnkB8, sizeof(mUnkB8));
+    transfer.TransferBytes(cursor, &mPayroll, sizeof(mPayroll));
+    transfer.TransferBytes(cursor, &mHasStartingBalance, sizeof(mHasStartingBalance));
+}
+
+// Sends the owner's messages of the day. Returns the alert to show, if any.
+int cOwnerFinances::UpdateNews()
+{
+    return mNews->Update();
+}
+
+// Weighs what the club has built against what it could build.
+float cOwnerFinances::GetBallparkRating()
+{
+    float rating = 0.0f;
+    cDatabaseTableManager* database = lbl_8061930C;
+    rating = lbl_806E03A0[0] * mStands->GetRating() + lbl_806E03A0[1] * mStaff->GetRating()
+        + lbl_806E03A0[2] * mStores->GetRating() + lbl_806E03A0[3] * database->GetOwnerStadium()->GetRating();
+    rating = Max(Min(rating, 1.0f), 0.0f);
+    return rating;
+}
+
+// Returns a text of the alert that waits.
+int cOwnerFinances::TakeAlert(int isTitle)
+{
+    return mNews->TakeAlert(isTitle);
+}
+
+// Returns how much money the club had at the end of a year.
+float cOwnerFinances::GetYearBalance(int year)
+{
+    int index = year - kFirstOwnerYear;
+    if (index < 0)
+        return 0.0f;
+    return mYearBalances[index];
+}
+
+// Looks at the payroll once a week. A payroll above 45.5 million brings money in the first year,
+// and later a payroll that has changed by 4 million does: the fans follow the players.
+void cOwnerFinances::UpdatePayrollRevenue(int isNewSeason)
+{
+    if (cFESettings::Get()->IsOwner() != true || cSeason::Get()->IsRegularSeason() != true)
+        return;
+    if (isNewSeason || !mNextPayrollDay || mNextPayrollDay - cSeason::Get()->GetCurrentDay() <= 0) {
+        cDatabaseTableManager* database = lbl_8061930C;
+        DatabaseEmailInbox* inbox = database->GetEmailInbox();
+        cSeason* season = cSeason::Get();
+        unsigned int organization = database->GetLabelRowWord(0);
+        float excess = 0.0f;
+        float payroll = fn_80079E74(database, organization);
+        if (payroll > 45500000.0f)
+            excess = payroll - 45500000.0f;
+        float change = payroll - mPayroll;
+        float revenue = 0.0f;
+        cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+        if (cSeason::Get()->GetCurrentDay() == fn_8056B87C(calendar)
+            && fn_80329FA0(cSeason::Get()->GetDay()).year == kFirstOwnerYear) {
+            float first = excess * 0.6f;
+            float second = excess * 0.25f;
+            float third = excess * 0.15f;
+            mLedger->ClearYearlyRevenue(kOwnerRevenuePayroll, 0);
+            mLedger->ClearYearlyRevenue(kOwnerRevenuePayroll, 1);
+            mLedger->ClearYearlyRevenue(kOwnerRevenuePayroll, 2);
+            mLedger->AddRevenue(kOwnerRevenuePayroll, 0, first, 0, 0, 1);
+            mLedger->AddRevenue(kOwnerRevenuePayroll, 1, second, 0, 0, 1);
+            mLedger->AddRevenue(kOwnerRevenuePayroll, 2, third, 0, 0, 1);
+            mPayrollRevenue = 0.0f;
+            mPayroll = payroll;
+        } else if (change > 4000000.0f || change < -4000000.0f) {
+            if (change > 0.0f)
+                revenue = change * lbl_806EF9B8;
+            else
+                revenue = change * lbl_806EF9BC;
+            if (!mWasWarned && cSeason::Get()->GetCurrentDay() != fn_8056B87C(calendar)) {
+                inbox->SendOwnerNews(10);
+                mWasWarned = 1;
+            }
+            mPayrollRevenue = revenue / 7.0f;
+            mPayroll = payroll;
+            float first = mPayrollRevenue * 0.6f;
+            float second = mPayrollRevenue * 0.25f;
+            float third = mPayrollRevenue * 0.15f;
+            mLedger->AddRevenue(kOwnerRevenuePayroll, 0, first, 0, 0, 1);
+            mLedger->AddRevenue(kOwnerRevenuePayroll, 1, second, 0, 0, 1);
+            mLedger->AddRevenue(kOwnerRevenuePayroll, 2, third, 0, 0, 1);
+        } else {
+            mPayrollRevenue = 0.0f;
+        }
+        mNextPayrollDay = cSeason::Get()->GetCurrentDay() + 7;
+        mLastPayrollDay = cSeason::Get()->GetCurrentDay();
+    } else if (mPayrollRevenue != 0.0f && mLastPayrollDay < cSeason::Get()->GetCurrentDay()) {
+        float first = mPayrollRevenue * 0.6f;
+        float second = mPayrollRevenue * 0.25f;
+        float third = mPayrollRevenue * 0.15f;
+        mLedger->AddRevenue(kOwnerRevenuePayroll, 0, first, 0, 0, 1);
+        mLedger->AddRevenue(kOwnerRevenuePayroll, 1, second, 0, 0, 1);
+        mLedger->AddRevenue(kOwnerRevenuePayroll, 2, third, 0, 0, 1);
+        mLastPayrollDay = cSeason::Get()->GetCurrentDay();
+    }
+}
+
+// Starts without money and without games.
+cOwnerLedger::cOwnerLedger()
+    : mLastGame(-1), mLastPlayoffGame(-1), mBalance(0.0f), mStartingBalance(0.0f), mSeasonDays(-1),
+      mDaysPassed(-1)
+{
+    Reset();
+}
+
+// Books an expense. A yearly amount is paid day by day, anything else leaves the bank now.
+void cOwnerLedger::AddExpense(float amount, int account, int item, int isYearly)
+{
+    if (isYearly) {
+        mYearlyExpenses[account][item].mAmount += amount;
+    } else {
+        mExpenses[account][item] += amount;
+        mBalance -= amount;
+    }
+}
+
+// Returns the last home game of the regular season, or of the playoffs once they have begun.
+int cOwnerLedger::GetLastGame()
+{
+    if (fn_800A2EB4(cSeason::Get()))
+        return mLastPlayoffGame;
+    return mLastGame;
+}
+
+// Returns how many home games were played in the regular season, or in the playoffs.
+int cOwnerLedger::GetGameCount()
+{
+    int last;
+    if (!fn_800A2EB4(cSeason::Get()))
+        last = mLastGame;
+    else
+        last = mLastPlayoffGame;
+    return last + 1;
+}
+
+// Pays money back, or lowers a yearly amount.
+void cOwnerLedger::RemoveExpense(float amount, int account, int item, int isYearly)
+{
+    if (isYearly)
+        mYearlyExpenses[account][item].mAmount -= amount;
+    else
+        mBalance += amount;
+}
+
+// Clears all yearly expenses of an account.
+void cOwnerLedger::ClearYearlyExpense(int account)
+{
+    for (int item = 0; item < kNumLedgerItems; ++item)
+        mYearlyExpenses[account][item].mAmount = 0.0f;
+}
+
+// Clears one yearly revenue.
+void cOwnerLedger::ClearYearlyRevenue(int account, int item)
+{
+    mYearlyRevenue[account][item].mAmount = 0.0f;
+}
+
+// Books what the last home game sold of an item, or a yearly revenue.
+void cOwnerLedger::AddRevenue(int account, int item, float price, int available, int sold, int isYearly)
+{
+    if (isYearly) {
+        mYearlyRevenue[account][item].mAmount += price;
+    } else if (!fn_800A2EB4(cSeason::Get())) {
+        mSales[mLastGame][account][item].mPrice = price;
+        mSales[mLastGame][account][item].mAvailable = available;
+        mSales[mLastGame][account][item].mSold = sold;
+        mBalance += price * sold;
+    } else {
+        mPlayoffSales[mLastPlayoffGame][account][item].mPrice = price;
+        mPlayoffSales[mLastPlayoffGame][account][item].mAvailable = available;
+        mPlayoffSales[mLastPlayoffGame][account][item].mSold = sold;
+        mBalance += price * sold;
+    }
+}
+
+// Clears every account and goes back to the starting balance.
+void cOwnerLedger::Reset()
+{
+    int account, item;
+    for (account = 0; account < kNumOwnerExpenses; ++account) {
+        for (item = 0; item < kNumLedgerItems; ++item)
+            mYearlyExpenses[account][item].mAmount = 0.0f;
+    }
+    for (account = 0; account < kNumOwnerRevenues; ++account) {
+        for (item = 0; item < kNumLedgerItems; ++item)
+            mYearlyRevenue[account][item].mAmount = 0.0f;
+    }
+    ClearYear();
+    mBalance = mStartingBalance;
+}
+
+// Clears what was spent and earned this year, and the games.
+void cOwnerLedger::ClearYear()
+{
+    int i, j, k;
+    for (i = 0; i < kNumOwnerExpenses; ++i) {
+        for (j = 0; j < kNumLedgerItems; ++j)
+            mExpenses[i][j] = 0.0f;
+    }
+    for (i = 0; i < kNumOwnerRevenues; ++i) {
+        for (j = 0; j < kNumLedgerItems; ++j)
+            mRevenue[i][j] = 0.0f;
+    }
+    for (i = 0; i < kMaxHomeGames; ++i) {
+        for (j = 0; j < kNumOwnerRevenues; ++j) {
+            for (k = 0; k < kNumLedgerItems; ++k) {
+                mSales[i][j][k].mPrice = 0.0f;
+                mSales[i][j][k].mAvailable = 0;
+                mSales[i][j][k].mSold = 0;
+            }
+        }
+        mGames[i].mGame = -1;
+        mGames[i].mVisitorStrength = -1.0f;
+        mGames[i].mFanInterest = 0;
+        mGames[i].mAttendance = -1;
+    }
+    for (i = 0; i < kMaxPlayoffHomeGames; ++i) {
+        for (j = 0; j < kNumOwnerRevenues; ++j) {
+            for (k = 0; k < kNumLedgerItems; ++k) {
+                mPlayoffSales[i][j][k].mPrice = 0.0f;
+                mPlayoffSales[i][j][k].mAvailable = 0;
+                mPlayoffSales[i][j][k].mSold = 0;
+            }
+        }
+        mPlayoffGames[i].mGame = -1;
+        mPlayoffGames[i].mVisitorStrength = -1.0f;
+        mPlayoffGames[i].mFanInterest = 0;
+        mPlayoffGames[i].mAttendance = -1;
+    }
+    mDaysPassed = 0;
+    mLastGame = -1;
+    mLastPlayoffGame = -1;
+    mAverageAttendance = -1;
+    mAveragePlayoffAttendance = -1;
+}
+
+// Clears the year. The season lasts from the first game day to the last one of any league.
+void cOwnerLedger::StartSeason()
+{
+    ClearYear();
+    cDatabaseTableManager* database = lbl_8061930C;
+    int first = database->GetPairedRowSortKey(0, 0);
+    int last = database->GetPairedRowSortKey(database->CountPairedRows(0) - 1, 0);
+    for (int league = 0; league < 4; ++league) {
+        int count = database->CountPairedRows(league);
+        if (count > 0) {
+            int day = database->GetPairedRowSortKey(0, league);
+            if (day < first)
+                first = day;
+            day = database->GetPairedRowSortKey(count - 1, league);
+            if (day > last)
+                last = day;
+        }
+    }
+    mSeasonDays = last - first + 1;
+}
+
+// Gives the club its money for a new career.
+void cOwnerLedger::SetStartingBalance(float balance)
+{
+    mStartingBalance = balance;
+    mBalance = balance;
+}
+
+// Spreads the yearly expenses and revenues over the days of the season.
+void cOwnerLedger::BookDay()
+{
+    int account, item;
+    float expense = 0.0f;
+    for (account = 0; account < kNumOwnerExpenses; ++account) {
+        for (item = 0; item < kNumLedgerItems; ++item) {
+            expense = mYearlyExpenses[account][item].mAmount / mSeasonDays;
+            mExpenses[account][item] += expense;
+            mBalance -= expense;
+        }
+    }
+    float revenue = 0.0f;
+    for (account = 0; account < kNumOwnerRevenues; ++account) {
+        for (item = 0; item < kNumLedgerItems; ++item) {
+            revenue = mYearlyRevenue[account][item].mAmount / mSeasonDays;
+            mRevenue[account][item] += revenue;
+            mBalance += revenue;
+        }
+    }
+}
+
+// Books a day of the regular season, or of the playoffs while the club is still in them.
+void cOwnerLedger::PassDay()
+{
+    if (cSeason::Get()->IsRegularSeason()) {
+        BookDay();
+        if (mDaysPassed < mSeasonDays)
+            ++mDaysPassed;
+    } else if (fn_800A2EB4(cSeason::Get())) {
+        int state = fn_805560A8(lbl_8061930C->GetLabelRowWord(0), 0);
+        if (state != 2 && state != 0)
+            BookDay();
+    }
+}
+
+// Adds up what an account has spent.
+float cOwnerLedger::GetExpense(int account)
+{
+    float total = 0.0f;
+    for (int item = 0; item < kNumLedgerItems; ++item)
+        total += mExpenses[account][item];
+    return total;
+}
+
+// Returns what was spent on one item.
+float cOwnerLedger::GetExpense(int account, int item)
+{
+    return mExpenses[account][item];
+}
+
+// Adds up what an account has earned, at the games and day by day.
+float cOwnerLedger::GetRevenue(int account)
+{
+    int game, item;
+    float total = 0.0f;
+    for (game = 0; game <= mLastGame; ++game) {
+        for (item = 0; item < kNumLedgerItems; ++item) {
+            Sale& sale = mSales[game][account][item];
+            total += sale.mPrice * sale.mSold;
+        }
+    }
+    for (item = 0; item < kNumLedgerItems; ++item)
+        total += mRevenue[account][item];
+    if (fn_800A2EB4(cSeason::Get())) {
+        for (game = 0; game <= mLastPlayoffGame; ++game) {
+            for (item = 0; item < kNumLedgerItems; ++item) {
+                Sale& sale = mPlayoffSales[game][account][item];
+                total += sale.mPrice * sale.mSold;
+            }
+        }
+    }
+    return total;
+}
+
+// Adds up what one item has earned.
+float cOwnerLedger::GetRevenue(int account, int item)
+{
+    int game;
+    float total = 0.0f;
+    for (game = 0; game <= mLastGame; ++game) {
+        Sale& sale = mSales[game][account][item];
+        total += sale.mPrice * sale.mSold;
+    }
+    total += mRevenue[account][item];
+    if (fn_800A2EB4(cSeason::Get())) {
+        for (game = 0; game <= mLastPlayoffGame; ++game) {
+            Sale& sale = mPlayoffSales[game][account][item];
+            total += sale.mPrice * sale.mSold;
+        }
+    }
+    return total;
+}
+
+// Adds what the days that are left will cost.
+float cOwnerLedger::GetExpectedExpense(int account)
+{
+    float total = GetExpense(account);
+    float daily = 0.0f;
+    if (!fn_800A2EB4(cSeason::Get())) {
+        for (int item = 0; item < kNumLedgerItems; ++item)
+            daily += mYearlyExpenses[account][item].mAmount / mSeasonDays;
+        total += daily * (mSeasonDays - mDaysPassed);
+    }
+    return total;
+}
+
+// The same for one item.
+float cOwnerLedger::GetExpectedExpense(int account, int item)
+{
+    float total = GetExpense(account, item);
+    if (!fn_800A2EB4(cSeason::Get())) {
+        float daily = mYearlyExpenses[account][item].mAmount / mSeasonDays;
+        total += daily * (mSeasonDays - mDaysPassed);
+    }
+    return total;
+}
+
+// Adds what the home games and the days that are left will bring.
+float cOwnerLedger::GetExpectedRevenue(int account)
+{
+    int item = 0;
+    float perGame = 0.0f;
+    float daily = 0.0f;
+    float total = GetRevenue(account);
+    if (!fn_800A2EB4(cSeason::Get())) {
+        for (item = 0; item < kNumLedgerItems; ++item) {
+            perGame += GetAverageRevenue(account, item);
+            daily += mYearlyRevenue[account][item].mAmount / mSeasonDays;
+        }
+        int gamesLeft = fn_8056B840(cSeason::Get()->mCalendar, 0) - GetGameCount();
+        total = total + perGame * gamesLeft + daily * (mSeasonDays - mDaysPassed);
+    }
+    return total;
+}
+
+// The same for one item.
+float cOwnerLedger::GetExpectedRevenue(int account, int item)
+{
+    float total = GetRevenue(account, item);
+    if (!fn_800A2EB4(cSeason::Get())) {
+        int gamesLeft = fn_8056B840(cSeason::Get()->mCalendar, 0) - GetGameCount();
+        total = total + GetAverageRevenue(account, item) * gamesLeft
+            + mYearlyRevenue[account][item].mAmount / mSeasonDays * (mSeasonDays - mDaysPassed);
+    }
+    return total;
+}
+
+// Adds up what an account costs on a day of the season.
+float cOwnerLedger::GetDailyExpense(int account)
+{
+    float total = 0.0f;
+    for (int item = 0; item < kNumLedgerItems; ++item)
+        total += mYearlyExpenses[account][item].mAmount / mSeasonDays;
+    return total;
+}
+
+// Returns what one item costs on a day of the season.
+float cOwnerLedger::GetDailyExpense(int account, int item)
+{
+    float daily = mYearlyExpenses[account][item].mAmount / mSeasonDays;
+    return daily;
+}
+
+// Adds up what an account brings on a day of the season.
+float cOwnerLedger::GetDailyRevenue(int account)
+{
+    float total = 0.0f;
+    for (int item = 0; item < kNumLedgerItems; ++item)
+        total += mYearlyRevenue[account][item].mAmount / mSeasonDays;
+    return total;
+}
+
+// Returns what one item brings on a day of the season.
+float cOwnerLedger::GetDailyRevenue(int account, int item)
+{
+    float daily = mYearlyRevenue[account][item].mAmount / mSeasonDays;
+    return daily;
+}
+
+// Saves or loads the whole ledger.
+void cOwnerLedger::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, mYearlyExpenses, sizeof(mYearlyExpenses));
+    transfer.TransferBytes(cursor, mYearlyRevenue, sizeof(mYearlyRevenue));
+    transfer.TransferBytes(cursor, mExpenses, sizeof(mExpenses));
+    transfer.TransferBytes(cursor, mRevenue, sizeof(mRevenue));
+    transfer.TransferBytes(cursor, mSales, sizeof(mSales));
+    transfer.TransferBytes(cursor, mPlayoffSales, sizeof(mPlayoffSales));
+    transfer.TransferBytes(cursor, mGames, sizeof(mGames));
+    transfer.TransferBytes(cursor, mPlayoffGames, sizeof(mPlayoffGames));
+    transfer.TransferBytes(cursor, &mLastGame, sizeof(mLastGame));
+    transfer.TransferBytes(cursor, &mLastPlayoffGame, sizeof(mLastPlayoffGame));
+    transfer.TransferBytes(cursor, &mBalance, sizeof(mBalance));
+    transfer.TransferBytes(cursor, &mStartingBalance, sizeof(mStartingBalance));
+    transfer.TransferBytes(cursor, &mSeasonDays, sizeof(mSeasonDays));
+    transfer.TransferBytes(cursor, &mDaysPassed, sizeof(mDaysPassed));
+    transfer.TransferBytes(cursor, &mAverageAttendance, sizeof(mAverageAttendance));
+    transfer.TransferBytes(cursor, &mAveragePlayoffAttendance, sizeof(mAveragePlayoffAttendance));
+}
+
+// Returns where a home game is in the calendar, or -1 when it has not been played.
+int cOwnerLedger::GetGame(int index)
+{
+    if (!fn_800A2EB4(cSeason::Get())) {
+        if (index >= 0 && index <= mLastGame)
+            return mGames[index].mGame;
+    } else {
+        if (index >= 0 && index <= mLastPlayoffGame)
+            return mPlayoffGames[index].mGame;
+    }
+    return -1;
+}
+
+// Averages what an item earned over the home games of the regular season.
+float cOwnerLedger::GetAverageRevenue(int account, int item)
+{
+    float total = 0.0f;
+    for (int game = 0; game <= mLastGame; ++game) {
+        Sale sale = mSales[game][account][item];
+        total += sale.mPrice * sale.mSold;
+    }
+    if (mLastGame >= 0)
+        total /= mLastGame + 1;
+    return total;
+}
+
+// Averages what an item earned over the last home games.
+float cOwnerLedger::GetAverageRevenue(int account, int item, int games)
+{
+    float total = 0.0f;
+    for (int game = 0; game < games; ++game) {
+        Sale sale = mSales[mLastGame - game][account][item];
+        total += sale.mPrice * sale.mSold;
+    }
+    total /= games;
+    return total;
+}
+
+// Averages the part that was sold. Games that had none of the item do not count.
+int cOwnerLedger::GetAveragePercentSold(int account, int item)
+{
+    int game = 0;
+    float total = 0.0f;
+    int without = 0;
+    for (game = 0; game <= mLastGame; ++game) {
+        Sale sale = mSales[game][account][item];
+        if (sale.mAvailable > 0)
+            total += sale.mSold * 100 / sale.mAvailable;
+        else
+            ++without;
+    }
+    if (mLastGame - without >= 0)
+        total /= mLastGame - without + 1;
+    else
+        total = 0.0f;
+    return (int)total;
+}
+
+// The same for the last home games. The games that had none of the item still count in the divisor.
+int cOwnerLedger::GetAveragePercentSold(int account, int item, int games)
+{
+    int game = 0;
+    float total = 0.0f;
+    int without = 0;
+    for (game = 0; game < games; ++game) {
+        Sale sale = mSales[mLastGame - game][account][item];
+        if (sale.mAvailable > 0)
+            total += sale.mSold * 100 / sale.mAvailable;
+        else
+            ++without;
+    }
+    if (games - without > 0)
+        total /= games;
+    else
+        total = 0.0f;
+    return (int)total;
+}
+
+// Returns what a home game sold of an item.
+cOwnerLedger::Sale* cOwnerLedger::GetSale(int account, int item, int game)
+{
+    if (!fn_800A2EB4(cSeason::Get()))
+        return &mSales[game][account][item];
+    return &mPlayoffSales[game][account][item];
+}
+
+// Adds up everything that a home game sold.
+float cOwnerLedger::GetGameRevenue(int game)
+{
+    int account, item;
+    float total = 0.0f;
+    if (!fn_800A2EB4(cSeason::Get())) {
+        for (account = 0; account < kNumOwnerRevenues; ++account) {
+            for (item = 0; item < kNumLedgerItems; ++item)
+                total += mSales[game][account][item].mSold * mSales[game][account][item].mPrice;
+        }
+    } else {
+        for (account = 0; account < kNumOwnerRevenues; ++account) {
+            for (item = 0; item < kNumLedgerItems; ++item)
+                total += mPlayoffSales[game][account][item].mSold * mPlayoffSales[game][account][item].mPrice;
+        }
+    }
+    return total;
+}
+
+// Goes back until the visitors were the team. Returns -1 when they have not come yet.
+int cOwnerLedger::FindGameAgainst(int team, int index, int isBefore)
+{
+    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+    cDatabaseTableManager* database = lbl_8061930C;
+    if (isBefore)
+        --index;
+    int isFound = 0;
+    while (!isFound && index >= 0) {
+        int visitors;
+        if (!fn_800A2EB4(cSeason::Get())) {
+            int day = database->GetPairedRowTag(mGames[index].mGame, 0, 0);
+            visitors = fn_8056A5F4(calendar, 0, mGames[index].mGame, day);
+        } else {
+            int day = database->GetPairedRowTag(mPlayoffGames[index].mGame, 0, 0);
+            visitors = fn_8056A5F4(calendar, 0, mPlayoffGames[index].mGame, day);
+        }
+        if (visitors == team)
+            break;
+        --index;
+    }
+    return index;
+}
+
+// Adds a home game, and brings the average attendance up to date.
+void cOwnerLedger::RecordGame(int game)
+{
+    cBackend* setup = lbl_806192E0->mGames[0];
+    int attendance = lbl_8061930C->GetOwnerFinances()->mAttendance->GetTotal();
+    if (!fn_800A2EB4(cSeason::Get())) {
+        ++mLastGame;
+        mGames[mLastGame].mGame = game;
+        int fanInterest = setup->mConditions->mFanInterest;
+        mGames[mLastGame].mFanInterest = fanInterest;
+        mGames[mLastGame].mVisitorStrength = setup->mConditions->mVisitorStrength;
+        mGames[mLastGame].mAttendance = attendance;
+    } else {
+        ++mLastPlayoffGame;
+        mPlayoffGames[mLastPlayoffGame].mGame = game;
+        int fanInterest = setup->mConditions->mFanInterest;
+        mPlayoffGames[mLastPlayoffGame].mFanInterest = fanInterest;
+        mPlayoffGames[mLastPlayoffGame].mVisitorStrength = setup->mConditions->mVisitorStrength;
+        mPlayoffGames[mLastPlayoffGame].mAttendance = attendance;
+    }
+    if (cSeason::Get()->IsRegularSeason()) {
+        if (mLastGame <= 0)
+            mAverageAttendance = attendance;
+        else
+            mAverageAttendance = (mAverageAttendance * mLastGame + attendance) / (mLastGame + 1);
+    } else if (fn_800A2EB4(cSeason::Get())) {
+        if (mLastPlayoffGame <= 0)
+            mAveragePlayoffAttendance = attendance;
+        else
+            mAveragePlayoffAttendance
+                = (mAveragePlayoffAttendance * mLastPlayoffGame + attendance) / (mLastPlayoffGame + 1);
+    }
+}
+
+// Tells whether a game of the calendar was played at home.
+bool cOwnerLedger::HasGame(int game)
+{
+    return FindGame(game) >= 0;
+}
+
+// Finds the home game that was played at a place in the calendar.
+int cOwnerLedger::FindGame(int game)
+{
+    int found = -1;
+    int index = 0;
+    if (!fn_800A2EB4(cSeason::Get())) {
+        for (; index <= mLastGame; ++index) {
+            if (game == mGames[index].mGame) {
+                found = index;
+                break;
+            }
+        }
+    } else {
+        for (; index <= mLastPlayoffGame; ++index) {
+            if (game == mPlayoffGames[index].mGame) {
+                found = index;
+                break;
+            }
+        }
+    }
+    return found;
+}
+
+// Returns how much the fans cared about the club at a home game.
+int cOwnerLedger::GetFanInterest(int game)
+{
+    int index = FindGame(game);
+    if (!fn_800A2EB4(cSeason::Get()))
+        return mGames[index].mFanInterest;
+    return mPlayoffGames[index].mFanInterest;
+}
+
+// Returns how strong the visitors of a home game were.
+float cOwnerLedger::GetVisitorStrength(int game)
+{
+    int index = FindGame(game);
+    if (!fn_800A2EB4(cSeason::Get()))
+        return mGames[index].mVisitorStrength;
+    return mPlayoffGames[index].mVisitorStrength;
+}
+
+// Returns how many fans came to a home game.
+int cOwnerLedger::GetAttendance(int game)
+{
+    int index = FindGame(game);
+    if (!fn_800A2EB4(cSeason::Get()))
+        return mGames[index].mAttendance;
+    return mPlayoffGames[index].mAttendance;
+}
+
+// Returns how many fans come to a home game, in the regular season or in the playoffs.
+int cOwnerLedger::GetAverageAttendance()
+{
+    if (fn_800A2EB4(cSeason::Get()))
+        return mAveragePlayoffAttendance;
+    return mAverageAttendance;
+}
+
+// Lists the jobs in the ballpark. They all cost the same.
+cOwnerStaff::cOwnerStaff(cOwnerLedger* ledger, float resaleRate, int name)
+    : cOwnerItems(ledger, kOwnerExpenseStaff, kNumStaffJobs, resaleRate, name)
+{
+    SetJob(0, 250000.0f, 125000.0f, 0x5750, 1, 1, 50, 0x5751);
+    SetJob(1, 250000.0f, 125000.0f, 0x5752, 1, 1, 50, 0x5753);
+    SetJob(2, 250000.0f, 125000.0f, 0x5754, 1, 1, 50, 0x5755);
+    SetJob(3, 250000.0f, 125000.0f, 0x5756, 1, 1, 50, 0x5757);
+    SetJob(4, 250000.0f, 125000.0f, 0x5758, 1, 1, 50, 0x5759);
+    SetJob(5, 250000.0f, 125000.0f, 0x575A, 1, 1, 50, 0x575B);
+}
+
+// Lets everybody go.
+void cOwnerStaff::Reset()
+{
+    ClearCounts();
+}
+
+// Returns what else is known about a job.
+cOwnerStaff::Job* cOwnerStaff::GetJob(int index)
+{
+    return &mJobs[index];
+}
+
+// Sets a job's cost, name and description.
+void cOwnerStaff::SetJob(int index, float price, float yearlyCost, int name, int limit, int lotSize, int rating,
+                         int description)
+{
+    cOwnerItems::SetItem(index, price, yearlyCost, name, limit, lotSize);
+    mJobs[index].mDescription = description;
+    mJobs[index].mRating = rating;
+}
+
+// Counts the jobs that are filled.
+float cOwnerStaff::GetRating()
+{
+    const float jobShare = 1.0f / kNumStaffJobs;
+    float rating = 0.0f;
+    int filled = 0;
+    for (int job = 0; job < kNumStaffJobs; ++job) {
+        if (GetCount(job) > 0)
+            ++filled;
+    }
+    rating = filled * jobShare;
+    rating = Max(Min(rating, 1.0f), 0.0f);
+    return rating;
+}
+
+// Reads what the shop sells, and starts with nothing bought.
+cOwnerItems::cOwnerItems(cOwnerLedger* ledger, int account, int count, float resaleRate, int name)
+    : mLedger(ledger), mAccount(account), mResaleRate(resaleRate), mName(name), mItems(0), mItemCount(count),
+      mCounts(0)
+{
+    mItems = new ((cMemHeap*)0) Item[count];
+    if (!mCounts)
+        mCounts = new ((cMemHeap*)0) int[mItemCount];
+    for (int i = 0; i < mItemCount; ++i)
+        mCounts[i] = 0;
+}
+
+// Releases the items and what the owner has of them.
+cOwnerItems::~cOwnerItems()
+{
+    mLedger = 0;
+    if (mItems) {
+        delete[] mItems;
+        mItems = 0;
+    }
+    if (mCounts) {
+        delete[] mCounts;
+        mCounts = 0;
+    }
+}
+
+// Returns what one item brings when it is sold.
+float cOwnerItems::GetUnitResaleValue(int index)
+{
+    return mItems[index].mPrice * mResaleRate;
+}
+
+// Returns how many come in one lot.
+int cOwnerItems::GetLotSize(int index)
+{
+    return mItems[index].mLotSize;
+}
+
+// Returns how many the owner has.
+int cOwnerItems::GetCount(int index)
+{
+    return mCounts[index];
+}
+
+// Returns how many more the owner can have.
+int cOwnerItems::GetCountLeft(int index)
+{
+    return mItems[index].mLimit - mCounts[index];
+}
+
+// Tells whether the bank balance is enough. What costs nothing can always be bought.
+int cOwnerItems::CanAfford(int index, int count)
+{
+    return mLedger->GetBalance() + 0.1f >= mItems[index].mPrice * count || mItems[index].mPrice * count <= 0.0f;
+}
+
+// Books the price now and the yearly cost for every year.
+void cOwnerItems::Buy(int index, float price, float yearlyCost, int count)
+{
+    float totalPrice = price * count;
+    if (totalPrice < 0.0f)
+        totalPrice = mItems[index].mPrice * count;
+    float totalYearlyCost = yearlyCost * count;
+    if (totalYearlyCost < 0.0f)
+        totalYearlyCost = mItems[index].mYearlyCost * count;
+    mLedger->AddExpense(totalPrice, mAccount, index, 0);
+    mLedger->AddExpense(totalYearlyCost, mAccount, index, 1);
+    mCounts[index] += count;
+}
+
+// Gives back a part of the price and stops the yearly cost.
+void cOwnerItems::Sell(int index, int count)
+{
+    float totalPrice = mItems[index].mPrice * mResaleRate * count;
+    float totalYearlyCost = mItems[index].mYearlyCost * count;
+    mLedger->RemoveExpense(totalPrice, mAccount, index, 0);
+    mLedger->RemoveExpense(totalYearlyCost, mAccount, index, 1);
+    mCounts[index] -= count;
+}
+
+// Returns what a number of items bring when they are sold.
+float cOwnerItems::GetResaleValue(int index, int count)
+{
+    return mItems[index].mPrice * mResaleRate * count;
+}
+
+// Saves or loads how many of each the owner has. A save can hold fewer kinds.
+void cOwnerItems::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    int mode = transfer.GetMode();
+    if (mode == 0) {
+        int count = 0;
+        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
+        if (!transfer.GetSkipCopy())
+            mItemCount = count;
+        transfer.TransferBytes(cursor, mCounts, count * sizeof(*mCounts));
+    } else {
+        transfer.TransferBytes(cursor, &mItemCount, sizeof(mItemCount));
+        transfer.TransferBytes(cursor, mCounts, mItemCount * sizeof(*mCounts));
+    }
+}
+
+// Returns what is known about an item.
+cOwnerItems::Item* cOwnerItems::GetItem(int index)
+{
+    return &mItems[index];
+}
+
+// Sets an item's price, yearly cost, name and limits.
+void cOwnerItems::SetItem(int index, float price, float yearlyCost, int name, int limit, int lotSize)
+{
+    mItems[index].mLotSize = lotSize;
+    mItems[index].mPrice = price;
+    mItems[index].mYearlyCost = yearlyCost;
+    mItems[index].mLimit = limit;
+    mItems[index].mName = name;
+}
+
+// Takes everything away without paying it back.
+void cOwnerItems::ClearCounts()
+{
+    for (int i = 0; i < mItemCount; ++i) {
+        mCounts[i] = 0;
+    }
+}
+
+// Starts without a price range.
+// Makes room for the prices and their ranges.
+cOwnerPrices::cOwnerPrices(cOwnerLedger* ledger, int count, int name)
+    : mLedger(ledger), mCount(count), mPrices(0), mRanges(0)
+{
+    mName = name;
+    mPrices = new ((cMemHeap*)0) float[count];
+    if (!mRanges)
+        mRanges = new ((cMemHeap*)0) Range[count];
+}
+
+// Releases the prices and their ranges.
+cOwnerPrices::~cOwnerPrices()
+{
+    if (mPrices) {
+        delete[] mPrices;
+        mPrices = 0;
+    }
+    if (mRanges) {
+        delete[] mRanges;
+        mRanges = 0;
+    }
+}
+
+// Returns what the fans pay now.
+float cOwnerPrices::GetPrice(int index)
+{
+    return mPrices[index];
+}
+
+// Changes what the fans pay.
+void cOwnerPrices::SetPrice(int index, float price)
+{
+    mPrices[index] = price;
+}
+
+// Saves or loads the prices.
+void cOwnerPrices::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
+    transfer.TransferBytes(cursor, mPrices, mCount * sizeof(*mPrices));
+}
+
+// Returns the prices that can be asked for something.
+cOwnerPrices::Range* cOwnerPrices::GetRange(int index)
+{
+    return &mRanges[index];
+}
+
+// Sets the prices that can be asked for something, and its name.
+void cOwnerPrices::SetRange(int index, float defaultPrice, float step, float highest, float lowest, int name)
+{
+    mRanges[index].mDefault = defaultPrice;
+    mRanges[index].mStep = step;
+    mRanges[index].mHighest = highest;
+    mRanges[index].mLowest = lowest;
+    mRanges[index].mName = name;
+}
+
+// Goes back to the prices the game suggests.
+void cOwnerPrices::ResetPrices()
+{
+    for (int index = 0; index < mCount; ++index)
+        SetPrice(index, GetRange(index)->mDefault);
+}
+
+// Lists the stands, and how much of each good one of them has for a game.
+cConcessionStands::cConcessionStands(cOwnerLedger* ledger, float resaleRate, int name)
+    : cOwnerItems(ledger, kOwnerExpenseConcessionStands, kNumConcessionStands, resaleRate, name)
+{
+    for (int stand = 0; stand < kNumConcessionStands; ++stand) {
+        for (int good = 0; good < kNumConcessions; ++good)
+            mStock[stand][good] = 0;
+    }
+    mStock[7][11] = 9600;
+    mStock[7][8] = 32000;
+    mStock[7][2] = 13000;
+    mStock[8][7] = 13200;
+    mStock[8][12] = 46000;
+    mStock[8][11] = 9600;
+    mStock[8][3] = 6500;
+    mStock[6][0] = 16000;
+    mStock[6][4] = 9100;
+    mStock[6][10] = 20000;
+    mStock[5][9] = 13000;
+    mStock[5][6] = 2600;
+    mStock[5][5] = 9100;
+    mStock[5][0] = 16000;
+    mStock[2][4] = 9100;
+    mStock[3][5] = 9100;
+    mStock[4][2] = 13000;
+    mStock[1][1] = 4000;
+    mStock[0][6] = 2600;
+    Reset();
+    SetItem(0, 200000.0f, 200000.0f, 0x5778, 4, 1);
+    SetItem(1, 400000.0f, 300000.0f, 0x5779, 4, 1);
+    SetItem(3, 800000.0f, 800000.0f, 0x5776, 4, 1);
+    SetItem(2, 700000.0f, 700000.0f, 0x5775, 4, 1);
+    SetItem(4, 1000000.0f, 1000000.0f, 0x5777, 4, 1);
+    SetItem(5, 2000000.0f, 2200000.0f, 0x5773, 1, 1);
+    SetItem(6, 2000000.0f, 2200000.0f, 0x5772, 1, 1);
+    SetItem(7, 2400000.0f, 2200000.0f, 0x5770, 1, 1);
+    SetItem(8, 2400000.0f, 2400000.0f, 0x5771, 1, 1);
+}
+
+// Takes all the stands away.
+void cConcessionStands::Reset()
+{
+    ClearCounts();
+}
+
+// Adds up what all the stands have.
+int cConcessionStands::GetStock(int good)
+{
+    int total = 0;
+    int stand = 0;
+    for (stand = 0; stand < kNumConcessionStands; ++stand)
+        total += GetCount(stand) * mStock[stand][good];
+    return total;
+}
+
+// Returns what the stands of one kind have.
+int cConcessionStands::GetStock(int good, int stand)
+{
+    return mStock[stand][good] * GetCount(stand);
+}
+
+// Returns what a single stand of the kind has.
+int cConcessionStands::GetStandStock(int good, int stand)
+{
+    return mStock[stand][good];
+}
+
+// Compares the stands that were built with how many there can be.
+float cConcessionStands::GetRating()
+{
+    float rating = 0.0f;
+    int built = 0;
+    int limit = 0;
+    for (int index = 0; index < kNumConcessionStands; ++index) {
+        limit += GetItem(index)->mLimit;
+        if (GetCount(index) > 0)
+            built += GetCount(index);
+    }
+    rating = (float)built / limit;
+    rating = Max(Min(rating, 1.0f), 0.0f);
+    return rating;
+}
+
+// Sets the prices that can be asked for food and drinks.
+cConcessionPrices::cConcessionPrices(cConcessionStands* stands, cOwnerLedger* ledger, int name)
+    : cOwnerPrices(ledger, kNumConcessions, name), mStands(stands)
+{
+    SetRange(0, 3.5f, 0.5f, 9.0f, 1.0f, 0x5762);
+    SetRange(1, 4.0f, 0.5f, 9.0f, 1.0f, 0x5763);
+    SetRange(2, 3.5f, 0.5f, 9.0f, 1.0f, 0x5764);
+    SetRange(3, 3.5f, 0.5f, 9.0f, 1.0f, 0x5765);
+    SetRange(4, 3.0f, 0.5f, 9.0f, 1.0f, 0x5766);
+    SetRange(5, 4.5f, 0.5f, 9.0f, 1.0f, 0x5767);
+    SetRange(6, 4.0f, 0.5f, 9.0f, 1.0f, 0x5768);
+    SetRange(7, 6.0f, 0.5f, 9.0f, 1.0f, 0x5769);
+    SetRange(8, 5.5f, 0.5f, 9.0f, 1.0f, 0x576A);
+    SetRange(9, 4.0f, 0.5f, 9.0f, 1.0f, 0x576B);
+    SetRange(10, 5.0f, 0.5f, 9.0f, 1.0f, 0x576C);
+    SetRange(11, 4.5f, 0.5f, 9.0f, 1.0f, 0x576D);
+    SetRange(12, 4.5f, 0.5f, 9.0f, 1.0f, 0x576F);
+    ResetPrices();
+}
+
+// Sells food and drinks to the fans of the last home game. A part of them buys each good, more when
+// it is cheaper than usual and fewer when it is dearer, as long as the stands have some left.
+void cConcessionPrices::RecordSales()
+{
+    int attendance = mLedger->GetAttendance(mLedger->GetGame(mLedger->GetLastGame()));
+    for (int good = 0; good < kNumConcessions; ++good) {
+        int stock = mStands->GetStock(good);
+        if (stock > 0) {
+            int sold = 0;
+            float difference = GetPrice(good) - GetRange(good)->mDefault;
+            if (difference == 0.0f) {
+                sold = (int)(attendance * lbl_806E0328[good]);
+            } else if (difference > 0.0f) {
+                int step = (int)(difference * 2.0f) - 1;
+                float wanted = lbl_806E0328[good] * attendance;
+                const PriceEffect& effect = lbl_80601BE8[step];
+                float change = rand() % 100;
+                change *= 0.01f;
+                change *= effect.mSpread;
+                sold = (int)(wanted
+                             - lbl_806E0328[good]
+                                 * (change + effect.mBase + effect.mExtra) * attendance);
+            } else if (difference < 0.0f) {
+                int step = (int)(difference * -2.0f) - 1;
+                const PriceEffect& effect = lbl_80601B70[step];
+                float change = rand() % 100;
+                change *= 0.01f;
+                change *= effect.mSpread;
+                sold = (int)(lbl_806E0328[good]
+                             * (change + effect.mBase + effect.mExtra) * attendance);
+            }
+            sold = Min(sold, stock);
+            mLedger->AddRevenue(kOwnerRevenueConcessions, good, GetPrice(good), stock, sold, 0);
+        }
+    }
+}
+
+// Returns the prices that can be asked for a good. The last one depends on where the club plays.
+cOwnerPrices::Range* cConcessionPrices::GetRange(int index)
+{
+    if (cFESettings::Get()->IsOwner() && index == kNumConcessions - 1) {
+        unsigned int organization = lbl_8061930C->GetLabelRowWord(0);
+        SetLocalGood(cFESettings::FindTeam(lbl_8061930C->ReadPayloadIntByKey(0, organization)));
+    }
+    return cOwnerPrices::GetRange(index);
+}
+
+// Goes back to the prices the game suggests.
+void cConcessionPrices::ResetPrices()
+{
+    for (int index = 0; index < mCount; ++index)
+        SetPrice(index, cOwnerPrices::GetRange(index)->mDefault);
+}
+
+// Gives the last good the name of what the team's ballpark is known for.
+void cConcessionPrices::SetLocalGood(int team)
+{
+    const int teams[30] = {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 29, 17, 18, 19, 20, 21, 22, 23,
+        24, 25, 26, 27, 28
+    };
+    const int names[30] = {
+        0x580D, 0x580E, 0x580F, 0x5810, 0x5811, 0x5812, 0x5813, 0x5814, 0x5815, 0x5816, 0x5817,
+        0x5818, 0x5819, 0x581A, 0x581B, 0x581C, 0x581D, 0x581E, 0x581F, 0x5820, 0x5821, 0x5822,
+        0x5823, 0x5824, 0x5825, 0x5826, 0x5827, 0x5828, 0x5829, 0x582A
+    };
+    for (int i = 0; i < 30; ++i) {
+        if (team == teams[i]) {
+            cOwnerPrices::SetRange(kNumConcessions - 1, 4.5f, 0.5f, 9.0f, 1.0f, names[i]);
+            break;
+        }
+    }
+}
+
+// Lists the stores, and how much of each good one of them has for a game.
+cSouvenirStores::cSouvenirStores(cOwnerLedger* ledger, float resaleRate, int name)
+    : cOwnerItems(ledger, kOwnerExpenseSouvenirStores, kNumSouvenirStores, resaleRate, name)
+{
+    for (int store = 0; store < kNumSouvenirStores; ++store) {
+        for (int good = 0; good < kNumSouvenirs; ++good)
+            mStock[store][good] = 0;
+    }
+    mStock[4][0] = 130;
+    mStock[4][1] = 320;
+    mStock[4][2] = 130;
+    mStock[3][3] = 130;
+    mStock[3][4] = 660;
+    mStock[3][5] = 2600;
+    mStock[5][6] = 2600;
+    mStock[5][7] = 1300;
+    mStock[5][8] = 960;
+    mStock[2][9] = 1300;
+    mStock[2][10] = 1950;
+    mStock[2][11] = 1300;
+    mStock[1][12] = 960;
+    mStock[0][13] = 660;
+    Reset();
+    SetItem(4, 900000.0f, 1000000.0f, 0x583C, 1, 1);
+    SetItem(3, 500000.0f, 500000.0f, 0x583D, 1, 1);
+    SetItem(5, 800000.0f, 800000.0f, 0x583E, 1, 1);
+    SetItem(2, 300000.0f, 300000.0f, 0x583F, 1, 1);
+    SetItem(1, 200000.0f, 200000.0f, 0x5840, 1, 1);
+    SetItem(0, 200000.0f, 100000.0f, 0x5841, 1, 1);
+}
+
+// Takes all the stores away.
+void cSouvenirStores::Reset()
+{
+    ClearCounts();
+}
+
+// Adds up what all the stores have.
+int cSouvenirStores::GetStock(int good)
+{
+    int total = 0;
+    int store = 0;
+    for (store = 0; store < kNumSouvenirStores; ++store)
+        total += GetCount(store) * mStock[store][good];
+    return total;
+}
+
+// Returns what the stores of one kind have.
+int cSouvenirStores::GetStock(int good, int store)
+{
+    return mStock[store][good] * GetCount(store);
+}
+
+// Returns what a single store of the kind has.
+int cSouvenirStores::GetStoreStock(int good, int store)
+{
+    return mStock[store][good];
+}
+
+// Compares the stores that were built with how many there can be.
+float cSouvenirStores::GetRating()
+{
+    float rating = 0.0f;
+    int built = 0;
+    int limit = 0;
+    for (int index = 0; index < kNumSouvenirStores; ++index) {
+        limit += GetItem(index)->mLimit;
+        if (GetCount(index) > 0)
+            built += GetCount(index);
+    }
+    rating = (float)built / limit;
+    rating = Max(Min(rating, 1.0f), 0.0f);
+    return rating;
+}
+
+// Sets the prices that can be asked for souvenirs.
+cSouvenirPrices::cSouvenirPrices(cSouvenirStores* stores, cOwnerLedger* ledger, int name)
+    : cOwnerPrices(ledger, kNumSouvenirs, name), mStores(stores)
+{
+    SetRange(0, 170.0f, 10.0f, 230.0f, 100.0f, 0x582C);
+    SetRange(1, 120.0f, 10.0f, 170.0f, 70.0f, 0x582D);
+    SetRange(2, 220.0f, 10.0f, 280.0f, 150.0f, 0x582E);
+    SetRange(3, 110.0f, 10.0f, 160.0f, 60.0f, 0x582F);
+    SetRange(4, 30.0f, 5.0f, 50.0f, 10.0f, 0x5830);
+    SetRange(5, 12.0f, 1.0f, 20.0f, 5.0f, 0x5831);
+    SetRange(6, 18.0f, 1.0f, 25.0f, 10.0f, 0x5832);
+    SetRange(7, 15.0f, 1.0f, 20.0f, 5.0f, 0x5833);
+    SetRange(8, 20.0f, 5.0f, 50.0f, 10.0f, 0x5834);
+    SetRange(9, 13.0f, 1.0f, 17.0f, 5.0f, 0x5835);
+    SetRange(10, 5.0f, 1.0f, 10.0f, 3.0f, 0x5836);
+    SetRange(11, 7.0f, 1.0f, 12.0f, 3.0f, 0x5837);
+    SetRange(12, 27.0f, 1.0f, 35.0f, 20.0f, 0x5838);
+    SetRange(13, 22.0f, 1.0f, 30.0f, 15.0f, 0x5839);
+    ResetPrices();
+}
+
+// Sells souvenirs to the fans of the last home game, the same way as food and drinks. Cheap and
+// expensive souvenirs react differently to a new price.
+void cSouvenirPrices::RecordSales()
+{
+    int attendance = mLedger->GetAttendance(mLedger->GetGame(mLedger->GetLastGame()));
+    float wanted = 0.0f;
+    for (int good = 0; good < kNumSouvenirs; ++good) {
+        int sold = 0;
+        wanted = lbl_806E035C[good] * attendance;
+        float difference = GetPrice(good) - GetRange(good)->mDefault;
+        int step = (int)(difference / GetRange(good)->mStep - 1.0);
+        int stock = mStores->GetStock(good);
+        if (stock > 0) {
+            if (difference == 0.0f) {
+                sold = (int)(wanted + 0.5f);
+            } else if (difference < 0.0f) {
+                const PriceEffect& effect = lbl_80601C78[lbl_80601C90[good]];
+                float change = rand() % 100 / 100.0f * effect.mSpread + effect.mBase + effect.mExtra;
+                sold = (int)(wanted * change + 0.5f);
+            } else if (difference > 0.0f) {
+                const PriceEffect& effect = lbl_80601CC8[step][lbl_80601C90[good]];
+                float change = rand() % 100 / 100.0f * effect.mSpread + effect.mBase + effect.mExtra;
+                sold = (int)(wanted - wanted * change + 0.5f);
+            }
+            sold = Min(sold, stock);
+            mLedger->AddRevenue(kOwnerRevenueSouvenirs, good, GetPrice(good), stock, sold, 0);
+        }
+    }
+}
+
+// Sets the prices that can be asked for a seat in each section. The suites come last.
+cTicketPrices::cTicketPrices(cOwnerLedger* ledger, int name) : cOwnerPrices(ledger, kNumSeatSections, name)
+{
+    SetRange(0, 50.0f, 5.0f, 90.0f, 10.0f, 0x1612);
+    SetRange(1, 25.0f, 5.0f, 70.0f, 5.0f, 0x1613);
+    SetRange(2, 35.0f, 5.0f, 80.0f, 10.0f, 0x1614);
+    SetRange(3, 15.0f, 1.0f, 25.0f, 5.0f, 0x1615);
+    SetRange(4, 3000.0f, 500.0f, 7000.0f, 500.0f, 0x1616);
+    ResetPrices();
+}
+
+// Books the tickets of the last home game. The ones that were given away are spread over the
+// sections by size, except for the suites, and bring no money.
+void cTicketPrices::RecordSales()
+{
+    int seats[kNumSeatSections];
+    int section = 0;
+    int capacity = 0;
+    cSeatingUpgrade* seating = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
+    cOwnerAttendance* attendance = lbl_8061930C->GetOwnerFinances()->mAttendance;
+    int game = mLedger->GetGame(mLedger->GetLastGame());
+    int free[kNumSeatSections] = { 0 };
+    float shares[kNumSeatSections];
+    for (section = 0; section < kNumSeatSections; ++section) {
+        seats[section] = seating->GetSectionSeats(section);
+        capacity += seats[section];
+    }
+    for (int section = 0; section < kNumSeatSections - 1; ++section)
+        shares[section] = (float)seats[section] / (float)capacity;
+    cOwnerPromotions* promotions = lbl_8061930C->GetOwnerFinances()->mPromotions;
+    if (promotions->HasPromotion(game)) {
+        cOwnerPromotions::Promotion* promotion = promotions->GetPromotion(game);
+        if (promotion->mItem == kPromotionFreeTickets) {
+            int tickets = promotion->mLots * promotions->GetLotSize(kPromotionFreeTickets);
+            int left = tickets;
+            for (int section = 0; section < kNumSeatSections - 1; ++section) {
+                free[section] = (int)(shares[section] * tickets + 0.5f);
+                left -= free[section];
+            }
+            if (left > 0)
+                free[1] -= left;
+            else if (left < 0)
+                free[0] -= left;
+            free[4] = 0;
+        }
+    }
+    if (capacity > 0) {
+        for (section = 0; section < kNumSeatSections; ++section) {
+            int sold = attendance->GetSection(section) - free[section];
+            if (sold < 0)
+                sold = 0;
+            mLedger->AddRevenue(kOwnerRevenueTickets, section, GetPrice(section), seats[section], sold, 0);
+        }
+    }
+}
+
+// Returns how many steps the price of a section is above the lowest one.
+int cTicketPrices::GetPriceStep(int section)
+{
+    float lowest = GetRange(section)->mLowest;
+    float price = GetPrice(section);
+    float step = GetRange(section)->mStep;
+    return (int)((price - lowest) / step);
+}
+
+// Sets three prices of 1 that nothing uses.
+cUnkPrices::cUnkPrices(cOwnerLedger* ledger, int name) : cOwnerPrices(ledger, 3, name)
+{
+    SetRange(0, 1.0f, 1.0f, 1.0f, 1.0f, 0x5C6E);
+    SetRange(1, 1.0f, 1.0f, 1.0f, 1.0f, 0x5C6F);
+    SetRange(2, 1.0f, 1.0f, 1.0f, 1.0f, 0x5C70);
+    ResetPrices();
+}
+
+// These prices sell nothing.
+void cUnkPrices::RecordSales() {}
+
+// Lists what can be given away. A lot is 1000 pieces and 10 lots is the most.
+cOwnerPromotions::cOwnerPromotions(cOwnerLedger* ledger, int name)
+    : cOwnerItems(ledger, kOwnerExpensePromotions, kNumPromotions, 0.0f, name)
+{
+    SetItem(0, 2000.0f, 0.0f, 0x5847, 10000, 1000);
+    SetItem(1, 5000.0f, 0.0f, 0x5848, 10000, 1000);
+    SetItem(2, 3500.0f, 0.0f, 0x5849, 10000, 1000);
+    SetItem(3, 15000.0f, 0.0f, 0x584A, 10000, 1000);
+    SetItem(4, 30000.0f, 0.0f, 0x584B, 10000, 1000);
+    SetItem(5, 10000.0f, 0.0f, 0x584C, 10000, 1000);
+    SetItem(6, 3000.0f, 0.0f, 0x584D, 10000, 1000);
+    SetItem(7, 10000.0f, 0.0f, 0x584E, 10000, 1000);
+    SetItem(8, 15000.0f, 0.0f, 0x584F, 10000, 1000);
+    SetItem(9, 4000.0f, 0.0f, 0x5850, 10000, 1000);
+    SetItem(10, 20000.0f, 0.0f, 0x5851, 10000, 1000);
+    SetItem(11, 8000.0f, 0.0f, 0x5852, 10000, 1000);
+    SetItem(12, 30000.0f, 0.0f, 0x5853, 10000, 1000);
+    SetItem(13, 0.0f, 0.0f, 0x5854, 10000, 1000);
+    SetItem(14, 15000.0f, 0.0f, 0x5856, 10000, 1000);
+    SetItem(15, 4000.0f, 0.0f, 0x5857, 10000, 1000);
+    Reset();
+}
+
+// Takes everything away and forgets the plans.
+void cOwnerPromotions::Reset()
+{
+    ClearSchedule();
+    ClearCounts();
+}
+
+// Forgets which games have a promotion.
+void cOwnerPromotions::ClearSchedule()
+{
+    for (int i = 0; i < kMaxScheduledPromotions; ++i) {
+        mPromotions[i].mDay = -1;
+        mPromotions[i].mIsOnlyGame = 1;
+        mPromotions[i].mLots = 0;
+        mPromotions[i].mItem = kNumPromotions;
+    }
+    mLastPromotion = -1;
+}
+
+// Returns how strong the visitors of a home game were, or how strong they are now. Everybody wants
+// to see the opening day.
+float cOwnerPromotions::GetVisitorStrength(int game)
+{
+    float strength = 0.0f;
+    if (mLedger->HasGame(game)) {
+        strength = mLedger->GetVisitorStrength(game);
+    } else if (fn_8056AC44(cSeason::Get()->mCalendar, game, 0)) {
+        strength = 1.0f;
+    } else {
+        cDatabaseTableManager* database = lbl_8061930C;
+        unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
+        unsigned int visitors = fn_8056A5F4(cSeason::Get()->mCalendar, 0, game, team);
+        strength = fn_800A5A1C(cSeason::Get(), visitors);
+    }
+    return strength;
+}
+
+// Returns how many fans came to a home game, or 0 when it has not been played.
+int cOwnerPromotions::GetAttendance(int game)
+{
+    int attendance = 0;
+    if (mLedger->HasGame(game))
+        attendance = mLedger->GetAttendance(game);
+    return attendance;
+}
+
+// Returns how much the fans cared about the club at a home game, or how much they do now.
+int cOwnerPromotions::GetFanInterest(int game)
+{
+    int interest = 0;
+    if (mLedger->HasGame(game)) {
+        interest = mLedger->GetFanInterest(game);
+    } else {
+        cDatabaseTableManager* database = lbl_8061930C;
+        unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
+        interest = fn_800A3C98(cSeason::Get(), game, team);
+    }
+    return interest;
+}
+
+// Tells whether something is given away at a game.
+int cOwnerPromotions::HasPromotion(int game)
+{
+    int day = lbl_8061930C->GetPairedRowSortKey(game, 0);
+    for (int i = 0; i <= mLastPromotion; ++i) {
+        if (day == mPromotions[i].mDay && mPromotions[i].mIsOnlyGame == IsOnlyGame(game, day))
+            return 1;
+    }
+    return 0;
+}
+
+// Returns what is given away at a game. Without a promotion it returns the place in front of the
+// first one, so ask HasPromotion before.
+cOwnerPromotions::Promotion* cOwnerPromotions::GetPromotion(int game)
+{
+    int day = lbl_8061930C->GetPairedRowSortKey(game, 0);
+    for (int i = 0; i <= mLastPromotion; ++i) {
+        if (day == mPromotions[i].mDay && mPromotions[i].mIsOnlyGame == IsOnlyGame(game, day))
+            return &mPromotions[i];
+    }
+    return &mPromotions[-1];
+}
+
+// Buys lots of an item and plans to give them away at a game.
+void cOwnerPromotions::Schedule(int item, int lots, int game)
+{
+    int day = lbl_8061930C->GetPairedRowSortKey(game, 0);
+    cOwnerItems::Buy(item, -1.0f, -1.0f, lots);
+    ++mLastPromotion;
+    mPromotions[mLastPromotion].mDay = day;
+    mPromotions[mLastPromotion].mIsOnlyGame = IsOnlyGame(game, day);
+    mPromotions[mLastPromotion].mLots = lots;
+    mPromotions[mLastPromotion].mItem = item;
+}
+
+// Schedule buys the promotions.
+void cOwnerPromotions::Buy(int index, float price, float yearlyCost, int count) {}
+
+// A promotion cannot be sold again.
+void cOwnerPromotions::Sell(int index, int count) {}
+
+// Saves or loads what the owner has and the plans.
+void cOwnerPromotions::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    cOwnerItems::Transfer(cursor, transfer);
+    transfer.TransferBytes(cursor, mPromotions, sizeof(mPromotions));
+    transfer.TransferBytes(cursor, &mLastPromotion, sizeof(mLastPromotion));
+}
+
+// Returns how many more fans a promotion brings, as a part of the seats. Few pieces, an item that
+// was given away before and strong visitors make it less.
+float cOwnerPromotions::GetAttendanceBoost(int game)
+{
+    float boost = 0.0f;
+    if (HasPromotion(game)) {
+        Promotion* promotion = GetPromotion(game);
+        const float lowest[kNumPromotions] = {
+            0.08f, 0.08f, 0.08f, 0.12f, 0.2f, 0.1f, 0.08f, 0.1f, 0.12f, 0.08f, 0.15f, 0.08f, 0.2f, 0.2f, 0.12f, 0.2f
+        };
+        const float highest[kNumPromotions] = {
+            0.1f, 0.1f, 0.1f, 0.15f, 0.3f, 0.12f, 0.1f, 0.12f, 0.15f, 0.1f, 0.2f, 0.1f, 0.3f, 0.3f, 0.15f, 0.3f
+        };
+        // How often an item can be given away before the fans have enough of it.
+        const int repeats[kNumPromotions] = { 4, 2, 3, 1, 1, 1, 4, 2, 1, 3, 1, 2, 1, 2, 1, 2 };
+        boost = lowest[promotion->mItem];
+        boost += rand() % 100 / 100.0f * (highest[promotion->mItem] - lowest[promotion->mItem]);
+        int pieces = promotion->mLots * GetLotSize(promotion->mItem);
+        if (pieces <= 3000)
+            boost = boost * (pieces / 30) * 0.01f;
+        int earlier = CountEarlier(game, promotion->mItem);
+        if (earlier > repeats[promotion->mItem]) {
+            earlier -= repeats[promotion->mItem];
+            const float factors[kNumPromotions] = {
+                0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.75f, 0.5f, 0.75f
+            };
+            for (int i = 0; i < earlier; ++i)
+                boost *= factors[promotion->mItem];
+        }
+        switch (fn_8055207C(GetVisitorStrength(game))) {
+        case 0:
+            break;
+        case 1:
+            boost *= 0.9f;
+            break;
+        case 2:
+            boost *= 0.8f;
+            break;
+        case 3:
+            boost *= 0.5f;
+            break;
+        }
+    }
+    return boost;
+}
+
+// Counts how often an item was planned before the promotion of a game.
+int cOwnerPromotions::CountEarlier(int game, int item)
+{
+    int count = 0;
+    int day = lbl_8061930C->GetPairedRowSortKey(game, 0);
+    int isFound = 0;
+    for (int i = mLastPromotion; i >= 0; --i) {
+        if (!isFound) {
+            isFound = day == mPromotions[i].mDay && mPromotions[i].mIsOnlyGame == IsOnlyGame(game, day);
+        } else if (item == mPromotions[i].mItem && mPromotions[i].mLots > 0) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+// Tells whether the club plays no other game that day. It says no only when both the game before
+// and the one after are on the same day, so the two games of a doubleheader look alike.
+int cOwnerPromotions::IsOnlyGame(int game, int day)
+{
+    cDatabaseTableManager* database = lbl_8061930C;
+    cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
+    int nextDay = 0;
+    int previousDay = 0;
+    unsigned int team = database->GetPairedRowTag(game, 0, 0);
+    int previous = fn_8056A2F8(calendar, game, 0, 2, 0, team, 0, 2, 0, 0x1A);
+    int next = fn_8056A2F8(calendar, game, 1, 2, 0, team, 0, 2, 0, 0x1A);
+    if (next != -1)
+        nextDay = database->GetPairedRowSortKey(next, 0);
+    if (previous != -1)
+        previousDay = database->GetPairedRowSortKey(previous, 0);
+    if (day == nextDay && day == previousDay)
+        return 0;
+    return 1;
+}
+
+// Has told the owner nothing yet.
+cOwnerNews::cOwnerNews()
+    : mLastDay(0), mDebtCount(0), mDebtDay(0), mLargeDebtCount(0), mLargeDebtDay(0), mHasUpgrades(0),
+      mHasConcessionStands(0), mHasSouvenirStores(0), mHasStaff(0), mHadPromotion(0)
+{
+}
+
+// Forgets what the owner has been told.
+void cOwnerNews::Reset()
+{
+    mDebtCount = 0;
+    mDebtDay = 0;
+    mLargeDebtCount = 0;
+    mLargeDebtDay = 0;
+    mHadLargeRevenue = 0;
+    mLargeRevenueDay = 0;
+    mHasUpgrades = 0;
+    mHasConcessionStands = 0;
+    mHasSouvenirStores = 0;
+    mHasStaff = 0;
+    mHadPromotion = 0;
+    mLastDay = 0;
+}
+
+// Looks once a day at the ballpark and the money and writes to the owner about them. In spring
+// training only the second year's first day has news.
+int cOwnerNews::Update()
+{
+    if (cSeason::Get()->IsRegularSeason() && cFESettings::Get()->IsOwner()) {
+        int isOn = lbl_8061930C->GetSavedGameOptions()->mHasOwnerNews;
+        unsigned int day = cSeason::Get()->GetDay();
+        if (isOn == 1 && mLastDay < day) {
+            mLastDay = day;
+            if (!mHasUpgrades)
+                CheckUpgrades();
+            if (!mHasConcessionStands)
+                CheckConcessionStands();
+            if (!mHasSouvenirStores)
+                CheckSouvenirStores();
+            CheckPromotions();
+            if (!mHasStaff)
+                CheckStaff();
+            int alert = CheckDebt();
+            if (!alert)
+                alert = CheckGameRevenue();
+            if (alert) {
+                mAlert = alert;
+                return alert;
+            }
+            SendSeasonNews();
+        }
+    } else if (cSeason::Get()->IsSpringTraining() && cFESettings::Get()->IsOwner()) {
+        unsigned int day = cSeason::Get()->GetDay();
+        if (mLastDay < day) {
+            mLastDay = day;
+            if (fn_80329FA0(cSeason::Get()->GetDay()).year == kFirstOwnerYear + 1) {
+                int daysIn = day - fn_8056B87C(cSeason::Get()->mCalendar);
+                if (daysIn == 1)
+                    lbl_8061930C->GetEmailInbox()->SendOwnerNews(18);
+            }
+        }
+    }
+    return 0;
+}
+
+// Returns a text of the alert that waits.
+int cOwnerNews::TakeAlert(int isTitle)
+{
+    switch (mAlert) {
+    case kAlertDebt:
+        mAlert = kAlertNone;
+        if (isTitle)
+            return 0x594B;
+        return 0x594C;
+    case kAlertLargeDebt:
+        mAlert = kAlertNone;
+        if (isTitle)
+            return 0x594D;
+        return 0x594E;
+    case kAlertLargeRevenue:
+        mAlert = kAlertNone;
+        return 0x59FA;
+    case kAlertNone:
+        return 0;
+    }
+    return 0;
+}
+
+// Warns the owner when the club owes 5 or 10 million.
+int cOwnerNews::CheckDebt()
+{
+    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->mLedger;
+    cSeason* season = cSeason::Get();
+    int calendarYear = fn_80329FA0(season->GetDay()).year;
+    short year = calendarYear - kFirstOwnerYear;
+    float balance = ledger->GetBalance();
+    if (balance < -10000000.0f) {
+        if (year == mLargeDebtCount) {
+            inbox->SendOwnerNews(4);
+            if (mLargeDebtCount)
+                ++mLargeDebtCount;
+        }
+        if (!mLargeDebtCount) {
+            ++mLargeDebtCount;
+            mLargeDebtDay = season->GetDay();
+            mAlert = kAlertLargeDebt;
+            return kAlertLargeDebt;
+        }
+    } else if (balance < -5000000.0f) {
+        if (year == mDebtCount) {
+            inbox->SendOwnerNews(3);
+            if (mDebtCount)
+                ++mDebtCount;
+        }
+        if (!mDebtCount) {
+            ++mDebtCount;
+            mDebtDay = season->GetDay();
+            mAlert = kAlertDebt;
+            return kAlertDebt;
+        }
+    }
+    return 0;
+}
+
+// Praises the owner once, when a home game brings more than 5 million.
+int cOwnerNews::CheckGameRevenue()
+{
+    cOwnerLedger* ledger = lbl_8061930C->GetOwnerFinances()->mLedger;
+    float revenue = 0.0f;
+    if (ledger->GetLastGame() >= 0)
+        revenue = ledger->GetGameRevenue(ledger->GetLastGame());
+    if (revenue > 5000000.0f && !mHadLargeRevenue) {
+        mHadLargeRevenue = 1;
+        mLargeRevenueDay = cSeason::Get()->GetDay();
+        mAlert = kAlertLargeRevenue;
+        return kAlertLargeRevenue;
+    }
+    return 0;
+}
+
+// Asks for a better ballpark on the first day of every later year, as long as nothing was built.
+void cOwnerNews::CheckUpgrades()
+{
+    cSeason* season = cSeason::Get();
+    cDatabaseTableManager* database = lbl_8061930C;
+    DatabaseEmailInbox* inbox = database->GetEmailInbox();
+    int year = fn_80329FA0(season->GetDay()).year - kFirstOwnerYear;
+    if (year > 0 && season->GetDay() == fn_8056B87C(season->mCalendar)) {
+        for (int i = 0; i < kNumStadiumUpgrades; ++i) {
+            if (database->GetOwnerStadium()->GetUpgrade(i)->GetLevel() > 0)
+                mHasUpgrades = 1;
+        }
+        if (!mHasUpgrades)
+            inbox->SendOwnerNews(5);
+    }
+}
+
+// Asks for food stands after 30 and 120 days, as long as there are none.
+void cOwnerNews::CheckConcessionStands()
+{
+    cSeason* season = cSeason::Get();
+    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    int daysIn = season->GetDay() - fn_8056B87C(season->mCalendar);
+    if (daysIn == 30 || daysIn == 120) {
+        for (int stand = 0; stand < kNumConcessionStands; ++stand) {
+            if (finances->mStands->GetCount(stand) > 0)
+                mHasConcessionStands = 1;
+        }
+        if (!mHasConcessionStands)
+            inbox->SendOwnerNews(6);
+    }
+}
+
+// Asks for souvenir stores after 75 days, and in later years at the opening and three days into the
+// season, as long as there are none.
+void cOwnerNews::CheckSouvenirStores()
+{
+    cSeason* season = cSeason::Get();
+    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    int daysIn = season->GetDay() - fn_8056B87C(season->mCalendar);
+    int year = fn_80329FA0(season->GetDay()).year - kFirstOwnerYear;
+    if ((year == 0 && daysIn == 75)
+        || (year > 0 && (fn_8056AAE4(season->mCalendar, cSeason::Get()->GetDay(), 0) || daysIn == 3))) {
+        for (int store = 0; store < kNumSouvenirStores; ++store) {
+            if (finances->mStores->GetCount(store) > 0)
+                mHasSouvenirStores = 1;
+        }
+        if (!mHasSouvenirStores)
+            inbox->SendOwnerNews(7);
+    }
+}
+
+// Asks for a promotion at the home opener.
+void cOwnerNews::CheckPromotions()
+{
+    cSeason* season = cSeason::Get();
+    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    int hasPromotion = 0;
+    if (fn_8056AAE4(season->mCalendar, season->GetDay(), 0)) {
+        for (int item = 0; item < kNumPromotions; ++item) {
+            if (finances->mPromotions->GetCount(item) > 0)
+                hasPromotion = 1;
+        }
+        if (!hasPromotion)
+            inbox->SendOwnerNews(8);
+    }
+}
+
+// Asks for staff on the first day of later years and at the home opener, as long as there is none.
+void cOwnerNews::CheckStaff()
+{
+    cSeason* season = cSeason::Get();
+    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+    int year = fn_80329FA0(season->GetDay()).year - kFirstOwnerYear;
+    if (year > 0
+        && (season->GetDay() == fn_8056B87C(season->mCalendar) || fn_8056AAE4(season->mCalendar, season->GetDay(), 0))) {
+        for (int job = 0; job < kNumStaffJobs; ++job) {
+            if (finances->mStaff->GetCount(job) > 0)
+                mHasStaff = 1;
+        }
+        if (!mHasStaff)
+            inbox->SendOwnerNews(9);
+    }
+}
+
+// Saves or loads what the owner has been told.
+void cOwnerNews::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mAlert, sizeof(mAlert));
+    transfer.TransferBytes(cursor, &mDebtCount, sizeof(mDebtCount));
+    transfer.TransferBytes(cursor, &mDebtDay, sizeof(mDebtDay));
+    transfer.TransferBytes(cursor, &mLargeDebtCount, sizeof(mLargeDebtCount));
+    transfer.TransferBytes(cursor, &mLargeDebtDay, sizeof(mLargeDebtDay));
+    transfer.TransferBytes(cursor, &mHadLargeRevenue, sizeof(short));
+    transfer.TransferBytes(cursor, &mLargeRevenueDay, sizeof(mLargeRevenueDay));
+    transfer.TransferBytes(cursor, &mHasStaff, sizeof(mHasStaff));
+    transfer.TransferBytes(cursor, &mHasUpgrades, sizeof(mHasUpgrades));
+    transfer.TransferBytes(cursor, &mHasConcessionStands, sizeof(mHasConcessionStands));
+    transfer.TransferBytes(cursor, &mHasSouvenirStores, sizeof(mHasSouvenirStores));
+    transfer.TransferBytes(cursor, &mHadPromotion, sizeof(mHadPromotion));
+    transfer.TransferBytes(cursor, &mLastDay, sizeof(mLastDay));
+}
+
+// Sends the messages that belong to a day of the season: the welcome in the first week, the first
+// promotion, and the ones about losing money.
+void cOwnerNews::SendSeasonNews()
+{
+    cSeason* season = cSeason::Get();
+    cSeasonCalendar* calendar = season->mCalendar;
+    DatabaseEmailInbox* inbox = lbl_8061930C->GetEmailInbox();
+    unsigned int firstDay = fn_8056B87C(calendar);
+    unsigned int day = season->GetDay();
+    int daysIn = day - firstDay;
+    unsigned int year = fn_80329FA0(day).year - kFirstOwnerYear;
+    if (day > firstDay && !mHadPromotion) {
+        cDatabaseTableManager* database = lbl_8061930C;
+        int yesterday = day - 1;
+        unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
+        int game = fn_8056B658(calendar, yesterday, team);
+        if (game != -1) {
+            if (lbl_8061930C->GetOwnerFinances()->mPromotions->HasPromotion(game) == 1) {
+                inbox->SendOwnerNews(17);
+                mHadPromotion = 1;
+            }
+        }
+    }
+    if (year == 0) {
+        if (daysIn == 0) {
+            inbox->SendOwnerNews(1);
+            inbox->SendOwnerNews(2);
+            inbox->SendOwnerNews(15);
+        } else if (daysIn == 1) {
+            inbox->SendOwnerNews(16);
+        } else if (daysIn == 2) {
+            inbox->SendOwnerNews(12);
+        } else if (daysIn == 4) {
+            inbox->SendOwnerNews(11);
+        }
+    } else if (year == 1 && daysIn == 0 && season->IsRegularSeason() == true) {
+        cOwnerFinances* finances = lbl_8061930C->GetOwnerFinances();
+        if (finances->mLedger->GetBalance() < 0.0f
+            && finances->mLedger->GetBalance() - finances->GetYearBalance(0) < 0.0f)
+            inbox->SendOwnerNews(13);
+    }
+    if (fn_8056AAE4(calendar, day - 1, 0) && year <= 2
+        && lbl_8061930C->GetOwnerFinances()->mLedger->GetBalance() < 0.0f)
+        inbox->SendOwnerNews(14);
+}
+
+// Starts without fans.
+cOwnerAttendance::cOwnerAttendance() {}
+
+// Decides how many fans come to the game that is set up, section by section. The ticket price fills
+// a part of the seats, and the club's record, the fans' interest, the visitors, a promotion and the
+// playoffs make it more or less. The opening day does not depend on the clubs.
+float cOwnerAttendance::Fill()
+{
+    int capacity = 0;
+    cSeatingUpgrade* seating = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
+    cDatabaseTableManager* database = lbl_8061930C;
+    cTicketPrices* tickets = database->GetOwnerFinances()->mTicketPrices;
+    cBackend* setup = lbl_806192E0->mGames[0];
+    float filled = 0.0f;
+    float total = 0.0f;
+    unsigned int team = database->ReadPayloadIntByKey(0, database->GetLabelRowWord(0));
+    unsigned int visitors = setup->mGame.mState->mTeams[1].mRecord.mKey;
+    int isOpeningDay = fn_8056AC44(cSeason::Get()->mCalendar, setup->mConditions->mSeasonGame, 0);
+    float percentage = fn_80551A80(team, 0) * 100.0f;
+    float winning = 1.0f;
+    if (!isOpeningDay)
+        winning = GetWinningFactor(percentage);
+    float visitor = 1.0f;
+    if (!isOpeningDay) {
+        float strength = fn_800A5A1C(cSeason::Get(), visitors);
+        visitor = GetVisitorFactor(strength);
+    }
+    float interest = GetInterestFactor(setup->mConditions->mFanInterest);
+    float promotion =
+        database->GetOwnerFinances()->mPromotions->GetAttendanceBoost(mGame = setup->mConditions->mSeasonGame) + 1.0f;
+    float playoffs = GetPlayoffFactor();
+    float share = 0.0f;
+    for (int section = 0; section < kNumSeatSections; ++section) {
+        mSections[section] = 0;
+        int seats = seating->GetSectionSeats(section);
+        if (seats > 0) {
+            int step = tickets->GetPriceStep(section);
+            share = rand() % 100 / 100.0f * lbl_80601D88[section][step].mSpread + lbl_80601D88[section][step].mBase;
+            int buyers = (int)(seats * share + 0.5f);
+            int interested = (int)(buyers * interest + 0.5f);
+            int loyal = (int)(interested * winning + 0.5f);
+            int promoted = (int)(loyal * promotion + 0.5f);
+            int curious = (int)(promoted * visitor + 0.5f);
+            int fans = (int)(curious * playoffs + 0.5f);
+            mSections[section] = fans;
+            mSections[section] = Min(mSections[section], seats);
+        }
+        total += mSections[section];
+        capacity += seats;
+        if (lbl_80622DD4)
+            mSections[section] = (int)(seats * lbl_80622DD8[section]);
+    }
+    filled = total / capacity;
+    return filled;
+}
+
+// More fans come when the club wins.
+float cOwnerAttendance::GetWinningFactor(float percentage)
+{
+    if (percentage <= 20.0)
+        return lbl_806E02D8;
+    if (percentage <= 30.0f)
+        return lbl_806E02DC;
+    if (percentage <= 44.0f)
+        return lbl_806E02E0;
+    if (percentage <= 55.0f)
+        return lbl_806E02E4;
+    if (percentage <= 65.0f)
+        return lbl_806E02E8;
+    if (percentage <= 75.0f)
+        return lbl_806E02EC;
+    if (percentage <= 85.0f)
+        return lbl_806E02F0;
+    if (percentage <= 94.0f)
+        return lbl_806E02F4;
+    return lbl_806E02F8;
+}
+
+// More fans come when they care about the club.
+float cOwnerAttendance::GetInterestFactor(int fanInterest)
+{
+    if (fanInterest <= 2)
+        return lbl_806E02FC;
+    if (fanInterest <= 4)
+        return lbl_806E0300;
+    if (fanInterest == 5)
+        return lbl_806E0304;
+    if (fanInterest <= 8)
+        return lbl_806E0308;
+    if (fanInterest <= 10)
+        return lbl_806E030C;
+    return lbl_806E0310;
+}
+
+// More fans come when the visitors are strong.
+float cOwnerAttendance::GetVisitorFactor(float strength)
+{
+    if (strength <= 0.38f)
+        return lbl_806E0314;
+    if (strength <= 0.54f)
+        return lbl_806E0318;
+    if (strength <= 0.68f)
+        return lbl_806E031C;
+    if (strength <= 0.88f)
+        return lbl_806E0320;
+    return lbl_806E0324;
+}
+
+// Saves or loads the last home game's fans.
+void cOwnerAttendance::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
+{
+    transfer.TransferBytes(cursor, &mGame, sizeof(mGame));
+    transfer.TransferBytes(cursor, mSections, sizeof(mSections));
+}
+
+// More fans come in every round of the playoffs.
+float cOwnerAttendance::GetPlayoffFactor()
+{
+    float factor = 1.0f;
+    if (fn_800A2EB4(cSeason::Get())) {
+        int round = fn_8057CE00(0);
+        if (round == 0)
+            factor += 0.12f;
+        else if (round == 1)
+            factor += 0.2f;
+        else if (round == 2)
+            factor += 0.3f;
+    }
+    return factor;
+}
+
+// Rounds to the nearest whole number.
+inline float Round(const float& value)
+{
+    return (float)(int)(value > 0.0f ? value + 0.5f : value - 0.5f);
+}
+
+// Returns how much the fans care about a team, from 0 to 10. A club that owes more than 10 million
+// never gets above 4.
+int GetFanInterest(unsigned int team)
+{
+    int interest;
+    if (!lbl_80622DEC) {
+        interest = fn_805986F8(team);
+        float change = fn_80598764() + fn_8059889C(team);
+        change = Round(change);
+        interest += (int)change;
+    } else {
+        interest = lbl_80622DF0;
+    }
+    if (interest > 10)
+        interest = 10;
+    else if (interest < 0)
+        interest = 0;
+    if (interest > 4 && !lbl_80622DEC
+        && lbl_8061930C->GetOwnerFinances()->GetLedger()->GetBalance() < -10000000.0f)
+        interest = 4;
+    return interest;
+}
+
+
 
 // Clears the tag and both stored values.
 void DatabasePairedRowValue::Clear()
@@ -5444,426 +8676,6 @@ void DatabasePayloadRowIndex::Transfer(char*& cursor, DatabaseBufferTransfer& tr
 unsigned int DatabasePayloadRowIndex::CalculateChecksum() const
 {
     return MEM_crc32(this, sizeof(*this));
-}
-
-// Reads one unit of the slot's stored weight.
-float DatabaseWeightSlots::ReadWeight(int index)
-{
-    return DatabaseWeightSet::GetScaledWeight(index, 1);
-}
-
-// Admits only the signed positions already populated with IDs.
-int DatabaseWeightSlots::IsIndexValid(int index)
-{
-    if (index >= 0 && index < mUsedCount)
-        return 1;
-    return 0;
-}
-
-// Uses the first ID slot when the requested position is outside the occupied range.
-int* DatabaseWeightSlots::GetIdSlot(int index)
-{
-    if (IsIndexValid(index))
-        return &mIds[index];
-    return mIds;
-}
-
-// Returns the final selected position.
-int DatabaseWeightSelection::GetIndex()
-{
-    return mIndex;
-}
-
-// Reports -1 when there is no next occupied position.
-int DatabaseWeightSelection::GetNextIndex()
-{
-    if (mIndex + 1 >= mUsedCount)
-        return -1;
-    return mIndex + 1;
-}
-
-// Sums the second weight from the first record through the selected position.
-float DatabaseWeightSelection::SumWeights(int index)
-{
-    if (IsIndexValid(index)) {
-        float total = 0.0f;
-        for (int i = 0; i <= index; ++i) {
-            total += GetRecord(i)->mOtherWeight;
-        }
-        return total;
-    }
-    return 0.0f;
-}
-
-// Extends the selection in order and keeps the first position from being applied twice.
-void DatabaseWeightSelection::AppendSelection(int index, float first, float second)
-{
-    if (IsIndexValid(index)) {
-        int canAppend = 0;
-        if (index == 0)
-            canAppend = !GetSavedValue(0);
-        else if (index == mIndex + 1)
-            canAppend = 1;
-
-        if (canAppend) {
-            mIndex = index;
-            DatabaseWeightSet::AddWeight(index, first, second, 1);
-        }
-    }
-}
-
-// Removes the final nonzero selection and moves back one position.
-void DatabaseWeightSelection::RemoveSelection(int index)
-{
-    if (IsIndexValid(index) && index != 0 && index == mIndex) {
-        DatabaseWeightSet::RemoveWeight(index, 1);
-        --mIndex;
-    }
-}
-
-// Transfers the saved counts before the current selection index.
-void DatabaseWeightSelection::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    DatabaseWeightSet::Transfer(cursor, transfer);
-    transfer.TransferBytes(cursor, &mIndex, sizeof(mIndex));
-}
-
-// Clears the saved counts and returns the selection to its empty state.
-void DatabaseWeightSelection::ResetIndex()
-{
-    ClearSavedValues();
-    mIndex = -1;
-}
-
-// Reads the saved count from the companion for the same position.
-int DatabaseWeightBundle::GetCompanionValue(int index)
-{
-    return mCompanion->GetSavedValue(index);
-}
-
-// Sums the five values per row through the requested last row.
-int DatabaseWeightBundle::SumStoredValues(int lastRow)
-{
-    int total = 0;
-    for (int i = 0; i <= lastRow; ++i) {
-        for (int j = 0; j < 5; ++j) {
-            total += mStoredValues[i][j];
-        }
-    }
-    return total;
-}
-
-// Returns the first stored weight after applying the set's scale.
-float DatabaseWeightSet::GetWeight(int index)
-{
-    return mRecords[index].mWeight * mScale;
-}
-
-// Returns the selected record's integer multiplier.
-int DatabaseWeightSet::GetRecordMultiplier(int index)
-{
-    return mRecords[index].mMultiplier;
-}
-
-// Returns the saved count for the indexed record.
-int DatabaseWeightSet::GetSavedValue(int index)
-{
-    return mSavedValues[index];
-}
-
-// Subtracts the saved count from the count in the backing record.
-int DatabaseWeightSet::GetValueDelta(int index)
-{
-    return mRecords[index].mValue - mSavedValues[index];
-}
-
-// Scales the first record weight by the supplied signed count.
-float DatabaseWeightSet::GetScaledWeight(int index, int count)
-{
-    return mRecords[index].mWeight * mScale * count;
-}
-
-// Transfers the saved-count array using the count from the active cursor mode.
-void DatabaseWeightSet::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    int mode = transfer.GetMode();
-    if (mode == 0) {
-        int count = 0;
-        ReadDatabaseCursorBytes(lbl_8061930C, cursor, &count, sizeof(count));
-        if (!transfer.GetSkipCopy())
-            mCount = count;
-        transfer.TransferBytes(cursor, mSavedValues, count * sizeof(*mSavedValues));
-    } else {
-        transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
-        transfer.TransferBytes(cursor, mSavedValues, mCount * sizeof(*mSavedValues));
-    }
-}
-
-// Returns the backing record for the requested position.
-DatabaseWeightSet::Record* DatabaseWeightSet::GetRecord(int index)
-{
-    return &mRecords[index];
-}
-
-// Stores the full weight pair and its three integer fields.
-void DatabaseWeightSet::SetRecord(int index, float weight, float otherWeight, int tag, int value, int multiplier)
-{
-    mRecords[index].mMultiplier = multiplier;
-    mRecords[index].mWeight = weight;
-    mRecords[index].mOtherWeight = otherWeight;
-    mRecords[index].mValue = value;
-    mRecords[index].mTag = tag;
-}
-
-// Clears the saved counts for every allocated record.
-void DatabaseWeightSet::ClearSavedValues()
-{
-    for (int i = 0; i < mCount; ++i) {
-        mSavedValues[i] = 0;
-    }
-}
-
-// Returns the ID supplied when the weighted set was constructed.
-int DatabaseWeightSet::GetId()
-{
-    return mId;
-}
-
-// Uses the primary ID list when the index is outside the secondary lists.
-DatabaseIdList* DatabaseWeightCollection::GetIdList(int index)
-{
-    switch (index) {
-    case 0:
-        return &mPrimaryIds;
-    case 1:
-        return &mSecondaryIds[0];
-    case 2:
-        return &mSecondaryIds[1];
-    case 3:
-        return &mSecondaryIds[2];
-    case 4:
-        return &mSecondaryIds[3];
-    case 5:
-        return &mSecondaryIds[4];
-    case 6:
-        return &mSecondaryIds[5];
-    case 7:
-        return &mSecondaryIds[6];
-    case 8:
-        return &mSecondaryIds[7];
-    case 9:
-        return &mSecondaryIds[8];
-    case 10:
-        return &mSecondaryIds[9];
-    case 11:
-        return &mSecondaryIds[10];
-    case 12:
-        return &mSecondaryIds[11];
-    default:
-        return &mPrimaryIds;
-    }
-}
-
-// Uses the first weighted selection when the index has no assigned selection.
-DatabaseWeightSelection* DatabaseWeightCollection::GetWeightSelection(int index)
-{
-    switch (index) {
-    case 0:
-        return &mWeightSelections[0];
-    case 1:
-        return &mWeightBundle;
-    case 2:
-        return &mWeightSelections[1];
-    case 3:
-        return &mWeightSelections[2];
-    case 4:
-        return &mWeightSelections[3];
-    case 5:
-        return &mWeightSelections[4];
-    default:
-        return &mWeightSelections[0];
-    }
-}
-
-// Resets the primary selection before resetting its companion.
-void DatabaseWeightBundle::ResetIndex()
-{
-    DatabaseWeightSelection::ResetIndex();
-    mCompanion->ResetIndex();
-}
-
-// Transfers the primary selection and then the companion through the same cursor.
-void DatabaseWeightBundle::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    DatabaseWeightSelection::Transfer(cursor, transfer);
-    mCompanion->Transfer(cursor, transfer);
-}
-
-// Starts an unused sample definition with zero values and a zero tag.
-inline SampledRecordArray::Record::Record() : mTag(0)
-{
-    mValue = lbl_80600CA0;
-    mSecond = lbl_80600CA0;
-    mThird = lbl_80600CA0;
-    mFourth = lbl_80600CA0;
-}
-
-// Allocates the float samples and their corresponding definitions.
-SampledRecordArray::SampledRecordArray(DatabaseSampleContext* context, int count, int tag)
-    : mContext(context), mCount(count), mSamples(0), mRecords(0)
-{
-    mTag = tag;
-    mSamples = new ((cMemHeap*)0) float[count];
-    if (!mRecords)
-        mRecords = new ((cMemHeap*)0) Record[count];
-}
-
-// Releases the samples before releasing their definitions.
-SampledRecordArray::~SampledRecordArray()
-{
-    if (mSamples) {
-        delete[] mSamples;
-        mSamples = 0;
-    }
-    if (mRecords) {
-        delete[] mRecords;
-        mRecords = 0;
-    }
-}
-
-// Returns the cached float for a sample index.
-float SampledRecordArray::GetSample(int index)
-{
-    return mSamples[index];
-}
-
-// Replaces one cached float without changing its source record.
-void SampledRecordArray::SetSample(int index, float value)
-{
-    mSamples[index] = value;
-}
-
-// Refreshes each cached sample from the first value in its virtual record.
-void SampledRecordArray::RefreshSamples()
-{
-    for (int index = 0; index < mCount; ++index)
-        SetSample(index, GetRecord(index)->mValue);
-}
-
-// Transfers the sample count before the corresponding float values.
-void SampledRecordArray::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    transfer.TransferBytes(cursor, &mCount, sizeof(mCount));
-    transfer.TransferBytes(cursor, mSamples, mCount * sizeof(*mSamples));
-}
-
-// Returns the tag supplied when the sample array was created.
-int SampledRecordArray::GetTag()
-{
-    return mTag;
-}
-
-// Returns the backing record for a sample index.
-SampledRecordArray::Record* SampledRecordArray::GetRecord(int index)
-{
-    return &mRecords[index];
-}
-
-// Updates all five fields of one sample definition.
-void SampledRecordArray::SetRecord(int index, float value, float second, float third, float fourth, int tag)
-{
-    mRecords[index].mValue = value;
-    mRecords[index].mSecond = second;
-    mRecords[index].mThird = third;
-    mRecords[index].mFourth = fourth;
-    mRecords[index].mTag = tag;
-}
-
-// Returns zero when the selected position is outside the stored IDs.
-int DatabaseIdList::GetStoredId(const int* ids, int index)
-{
-    if (index >= 0 && index < Count()) {
-        return ids[index];
-    }
-    return 0;
-}
-
-// Persists the selected list position through the shared cursor.
-void DatabaseIdList::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    transfer.TransferBytes(cursor, &mSelection, sizeof(mSelection));
-}
-
-// Selects the first slot through the list's normal selection validation.
-void DatabaseIdList::SelectFirst()
-{
-    SetSelection(0);
-}
-
-extern "C" void fn_8058F774(DatabaseLongIdList* list);
-
-// Restores the label, then requests selection of the first slot.
-void DatabaseLongIdList::SelectFirst()
-{
-    fn_8058F774(this);
-    DatabaseIdList::SelectFirst();
-}
-
-// Transfers the base selection followed by the long list's label and metadata.
-void DatabaseLongIdList::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    DatabaseIdList::Transfer(cursor, transfer);
-    transfer.TransferBytes(cursor, mTransferState, sizeof(mTransferState));
-}
-
-// Appends the ID only if the 17-entry list has room.
-void DatabaseLongIdList::AppendId(int id)
-{
-    if (Count() < 17) {
-        mIds[Count()] = id;
-        ++mCount;
-    }
-}
-
-// Uses the long list's slots for the bounded ID lookup.
-int DatabaseLongIdList::GetId(int index)
-{
-    return GetStoredId(mIds, index);
-}
-
-// Appends the ID only if the four-entry list has room.
-void DatabaseShortIdList::AppendId(int id)
-{
-    if (Count() < 4) {
-        mIds[Count()] = id;
-        ++mCount;
-    }
-}
-
-// Uses the short list's slots for the bounded ID lookup.
-int DatabaseShortIdList::GetId(int index)
-{
-    return GetStoredId(mIds, index);
-}
-
-// Count is the number of occupied ID slots.
-int DatabaseIdList::Count()
-{
-    return mCount;
-}
-
-// Returns the stored position within the list.
-int DatabaseIdList::GetSelection()
-{
-    return mSelection;
-}
-
-// Leaves the current selection in place if the requested position is invalid.
-void DatabaseIdList::SetSelection(int index)
-{
-    if (index >= 0 && index < Count()) {
-        mSelection = index;
-    }
 }
 
 // Clears an allocated compact row without changing its key.
@@ -9358,72 +12170,6 @@ extern "C" unsigned int ReadDatabaseIndexedRowFourthListWord(const DatabaseIndex
     const unsigned char* index = position + row->mLists[3].mIndexes;
     const unsigned int* value = *index + row->mWords;
     return *value;
-}
-
-// Releases the owned record and saved-count arrays.
-DatabaseWeightSet::~DatabaseWeightSet()
-{
-    mContext = 0;
-    if (mRecords) {
-        delete[] mRecords;
-        mRecords = 0;
-    }
-    if (mSavedValues) {
-        delete[] mSavedValues;
-        mSavedValues = 0;
-    }
-}
-
-// Resets the row history and the saved weight counts together.
-void DatabaseWeightedRowStore::ResetIndex()
-{
-    ResetRows();
-    ClearSavedValues();
-}
-
-// Restores the empty rows and marks the row history empty.
-void DatabaseWeightedRowStore::ResetRows()
-{
-    for (int row = 0; row < 82; ++row) {
-        mRows[row].mSortKey = -1;
-        mRows[row].mDerivedIndex = 1;
-        mRows[row].mAppliedCount = 0;
-        mRows[row].mWeightIndex = 16;
-    }
-    mLastIndex = -1;
-}
-
-// Transfers the weighted set, its stored rows, and the last occupied index.
-void DatabaseWeightedRowStore::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
-{
-    DatabaseWeightSet::Transfer(cursor, transfer);
-    transfer.TransferBytes(cursor, mRows, sizeof(mRows));
-    transfer.TransferBytes(cursor, &mLastIndex, sizeof(mLastIndex));
-}
-
-// Clears the initialized flag and the cached row key.
-void DatabaseWeightCollection::ResetState()
-{
-    mStoredKey = 0;
-    mInitialized = 0;
-}
-
-// Latches exhaustion once none of the six selections has another index.
-void DatabaseWeightCollection::CheckSelectionsExhausted()
-{
-    if (!mSelectionsExhausted) {
-        for (int index = 0; index < 6; ++index) {
-            if (GetWeightSelection(index)->GetNextIndex() != -1)
-                return;
-        }
-        mSelectionsExhausted = 1;
-    }
-}
-
-// Saves the row key associated with the current weighted collection.
-void DatabaseWeightCollection::SetStoredKey(int key)
-{
-    mStoredKey = key;
 }
 
 // Rounds a value relative to its origin to the nearest tenth-step index.
