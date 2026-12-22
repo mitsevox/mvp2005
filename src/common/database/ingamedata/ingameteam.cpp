@@ -3,6 +3,7 @@
 // functions run from 0x800962B4 to 0x8009DA60; neither end is marked by a file name in the binary.
 #include "common/database/ingamedata/ingameteam.h"
 
+#include "common/database/teamrecords.h"
 #include "common/frontend/fesettings.h"
 
 // Starts empty, with one injury allowed.
@@ -60,7 +61,7 @@ void cInGameTeam::SetupPitcher(unsigned int teamID, int playerID)
     mRecord.SetKey(teamID);
     mLineup.mType = 4;
     mLineup.mUnk24 = 1;
-    mPracticePitcherID = playerID;
+    mPracticeHitterID = playerID;
     AddToLineup(playerID);
     LoadPlayers(0);
 }
@@ -172,7 +173,7 @@ void cInGameTeam::Reset()
     mRosterCount = 0;
     mLineup.Reset();
     mRecord.Reset();
-    mPracticePitcherID = 0;
+    mPracticeHitterID = 0;
     mGameStakes = 0;
     mUnkD74 = 0;
     for (int j = 0; j < MAX_ROSTER_PLAYERS; ++j) {
@@ -1195,7 +1196,7 @@ void cInGameTeam::LoadStandings()
     int teamID = record.mKey;
     int level = record.mLevel;
     if (cFESettings::Get()->IsFranchise() == 1 && cSeason::Get()->IsRegularSeason() == 1) {
-        const cStandingList& standings = fn_8057CFA8(database->ReadLookupIntByKey(1, teamID), 0);
+        const cStandingList& standings = GetDivisionStandings(database->ReadLookupIntByKey(1, teamID), 0);
         int last = standings.mCount - 1;
         record.mInFirstPlace = teamID == standings[0].mTeamID;
         record.mInLastPlace = teamID == standings[last].mTeamID;

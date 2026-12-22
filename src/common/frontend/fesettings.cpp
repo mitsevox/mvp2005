@@ -11,7 +11,7 @@
 #include "gamelib/gamelib.h"
 
 // The database's team codes: the majors, their two leagues, the minors, legends and heroes.
-static const char* sTeamNames[] = {
+const char* sTeamNames[] = {
     "Ana", "Ari", "Atl", "Bal", "Bos", "ChC", "CWS", "Cin", "Cle", "Col", "Det", "Fla", "Hou", "KC",
     "LA", "Mil", "Min", "NYM", "NYY", "Oak", "Phi", "Pit", "SD", "SF", "Sea", "StL", "TB", "Tex",
     "Tor", "Was", "AL", "NL", "Alb", "Buf", "Cha", "CS", "Cls", "Dur", "Fre", "Ind", "Iow", "LV",
