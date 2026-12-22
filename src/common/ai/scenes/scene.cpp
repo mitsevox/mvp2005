@@ -1378,8 +1378,6 @@ cPlayer* cTPScene::GetLineupPlayer(int side, int index)
         return 0;
 }
 
-extern "C" int fn_800A8898(cBackend* setup);
-
 // Finds the live player for a saved roster ID, with the team lookup's first-slot fallback.
 cPlayer* cTPScene::GetPlayerByID(int side, int playerID)
 {
@@ -1453,7 +1451,7 @@ cUmpire* cTPScene::GetUmpire(int slot)
 void cTPScene::AdvanceBattingOrder()
 {
     cBackend* setup = mBackend;
-    int side = fn_800A8898(setup);
+    int side = setup->GetTeamAtBat();
     cInGameTeam& team = setup->mGame.mState->mTeams[side];
     team.mLineup.mOrder.Step();
     setup->mGame.mState->ResetCount();
@@ -1926,8 +1924,6 @@ void cTPScene::FindRosterIndex(cPlayer* player, int side, int* index)
     *index = NO_ROSTER_INDEX;
 }
 
-extern "C" int fn_800A8874(cBackend* setup, int range, const char* file, int line);
-
 void cTPScene::CreateSceneObjects()
 {
     gAttributeBoost.StartGame(this);
@@ -1936,7 +1932,7 @@ void cTPScene::CreateSceneObjects()
     CreateBats();
     CreateBatPhysics();
     CreateStadium();
-    mBackend->mConditions->Unk8006F918(fn_800A8874(mBackend, 100, 0, 0));
+    mBackend->mConditions->Unk8006F918(mBackend->GetRandomNumber(100, 0, 0));
     for (TeamSide side = TEAM_HOME; side < NUM_TEAM_SIDES; ++side)
         CreateTeam(side);
     CreateTeamManagers();

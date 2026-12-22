@@ -44,9 +44,6 @@ int fn_80324B58(const TimelineEvent* event, int);
 int fn_80324B0C(const TimelineEvent* event, int);
 void fn_80327214(cTimelineSamples* samples);
 int fn_8018240C(cStadium* stadium, int side);
-// Whether a pitcher has thrown a no-hitter, and whether it was a perfect game.
-int fn_8009DA60(cInGameTeam* team, int rosterIndex);
-int fn_8009DB0C(cInGameTeam* team, int rosterIndex);
 }
 
 // How many variants each script comes in.
@@ -2682,7 +2679,7 @@ int cScriptManager::GetEndingIntensity()
         return 3;
     cInGameTeam* team = &game->mGame.GetState()->mTeams[winner];
     int pitcher = team->mLineup.mPositions[POSITION_PITCHER];
-    if (fn_8009DA60(team, pitcher) || fn_8009DB0C(team, pitcher))
+    if (team->HasNoHitter(pitcher) || team->HasPerfectGame(pitcher))
         return 2;
     const int intensities[5][3][4] = {
         { { 0, 1, 1, 1 }, { 0, 1, 1, 1 }, { 0, 1, 1, 1 } },
