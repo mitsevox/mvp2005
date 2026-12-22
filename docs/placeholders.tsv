@@ -15,6 +15,7 @@ class	cAIManagerUnk8	src/common/ai/scenes/scene.h
 class	cActionGoal11	src/common/animation/movementgoal.h
 class	cActionGoal13	src/common/animation/movementgoal.h
 class	cActionGoal16	src/common/animation/movementgoal.h
+class	cActionGoal17	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h
 class	cBallFlightUnkAB4	src/common/ai/physics/ball.h
@@ -60,7 +61,10 @@ declared	GeomIntersectionRecord::Unk18	src/common/geomlib/geom.h
 declared	SetUnk8061AC54	src/common/frontend/femanager.cpp
 declared	SetUnk80620424	src/common/frontend/femanager.cpp
 declared	Unk80357A5C::Slot1	src/gc/exception/gameloop.h
+declared	cActionGoal0::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoal16::SetUnk48	src/common/animation/movementgoal.h
+declared	cActionGoal17::SetUnk48	src/common/animation/movementgoal.h
+declared	cActionGoal3::SetUnk48	src/common/animation/movementgoal.h
 declared	cActionGoalUnk2::IsUnk4CSet	src/common/animation/actiongoal2.h
 declared	cActionGoalUnk5::SetUnk60	src/common/animation/actiongoal5.h
 declared	cAnimAsset::AssetSlot11	src/common/animation/chooser.h
@@ -518,13 +522,11 @@ symbol	Slot8__18cBlownCallTunables	0x801C194C
 symbol	Unk801C2284__9cBatterAI	0x801C2284
 symbol	Unk801C3330__9cBatterAI	0x801C3330
 symbol	Unk801C33B0__9cBatterAIP6COORD3T1	0x801C33B0
-symbol	Unk801C342C__9cBatterAI	0x801C342C
 symbol	Unk801C34D0__9cBatterAI	0x801C34D0
 symbol	Unk801C34F4__9cBatterAI	0x801C34F4
 symbol	Unk801C36AC__9cBatterAI	0x801C36AC
 symbol	Unk801C3E28__9cBatterAI	0x801C3E28
 symbol	Unk801C3E68__9cBatterAI	0x801C3E68
-symbol	Unk801C4F98__9cBatterAI	0x801C4F98
 symbol	Unk801C5C70__9cBatterAIRC6COORD3T1	0x801C5C70
 symbol	Unk801C5D20__9cBatterAIRC6COORD3T1	0x801C5D20
 symbol	Unk801C5D74__9cBatterAI	0x801C5D74
@@ -537,8 +539,6 @@ symbol	Unk801C72FC__9cBatterAIfff	0x801C72FC
 symbol	Unk801C8DB0__9cBatterAI	0x801C8DB0
 symbol	Unk801CB324__9cBatterAI	0x801CB324
 symbol	Unk801CB344__9cBatterAI	0x801CB344
-symbol	Unk801CB360__9cBatterAI	0x801CB360
-symbol	Unk801CB8B0__9cBatterAIf	0x801CB8B0
 symbol	UpdateUnk150__9cBatterAI	0x801CBE08
 symbol	ReadBatterUnk8024F20C__9cBatterAI	0x801CBE74
 symbol	ReadBatterUnk8024F048__9cBatterAI	0x801CBEBC
@@ -550,7 +550,6 @@ symbol	Unk801CEA44__9cBatterAIi	0x801CEA44
 symbol	Unk801CEA90__9cBatterAIi	0x801CEA90
 symbol	Unk801CEADC__9cBatterAI	0x801CEADC
 symbol	Unk801CEB34__9cBatterAI	0x801CEB34
-symbol	Unk801CF1BC__9cBatterAI	0x801CF1BC
 symbol	Unk801CF96C__9cBatterAIfPf	0x801CF96C
 symbol	Unk801D0288__9cBatterAI	0x801D0288
 symbol	Unk801D0294__16cBatterAIUnkPair	0x801D0294
@@ -561,6 +560,9 @@ symbol	Unk801D03FC__12cBatterAICPUP9cBatterAIP6cScene	0x801D03FC
 symbol	Unk801D043C__12cBatterAICPU	0x801D043C
 symbol	Unk801D04C0__12cBatterAICPU	0x801D04C0
 symbol	Unk801D0C30__12cBatterAICPU	0x801D0C30
+symbol	Unk801D0C38__12cBatterAICPUP6COORD2T1	0x801D0C38
+symbol	Unk801D15C0__12cBatterAICPURC6COORD2	0x801D15C0
+symbol	Unk801D1994__12cBatterAICPURC6COORD2	0x801D1994
 symbol	Unk801D34E4__12cBatterAICPU	0x801D34E4
 symbol	Unk801D5914__12cBatterAICPUii	0x801D5914
 symbol	Unk801D5974__12cBatterAICPU	0x801D5974
@@ -909,6 +911,8 @@ symbol	Unk240__14cFERmStatsMenu	0x804FF4F8
 symbol	Unk228__17cFEIndCareerStatsi	0x8050A8E8
 symbol	Unk228__12cFEStandingsi	0x8051052C
 symbol	gBigSizeUnk3	0x8061B944
+symbol	gUnk8068C408	0x8068C408
+symbol	gUnk8068C410	0x8068C410
 unit	unk/unk_800034A0.cpp	0x800034A0
 unit	unk/unk_800042B0.cpp	0x800042B0
 unit	unk/unk_800057D8.cpp	0x800057D8
