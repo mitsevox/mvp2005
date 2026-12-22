@@ -83,7 +83,7 @@ struct ResourceModelVisibility {
     int mEntryCount;
     Entry* mEntries;
     int* mGroupEntries; // For each of the model's groups, the number of its entry.
-    int* mIsHidden;     // For each entry, whether its tag now has another value.
+    int* mIsHidden;     // For each entry, whether its groups are hidden.
 };
 
 #endif

@@ -504,17 +504,19 @@ private:
 
 // A model of the spectators and the fifteen variables that move their pictures to another seat.
 struct CrowdModelBinding {
+    enum { kUVOffsetCount = 15 };
+
     CrowdModelBinding() : mModel(0) { Clear(); }
 
     void Clear()
     {
         mModel = 0;
-        for (int i = 0; i < 15; ++i)
+        for (int i = 0; i < kUVOffsetCount; ++i)
             mUVOffsets[i] = 0;
     }
 
     EAGL::Model* mModel;
-    void* mUVOffsets[15];
+    void* mUVOffsets[kUVOffsetCount];
 };
 
 // A model that moves, with its own texture file.
@@ -687,9 +689,8 @@ class cStadiumAssets {
 public:
     cStadiumAssets()
         : mStadium(32), mStadiumModel(0), mSkyModel(0), mJumbotronModel(0), mNetModel(0), mCameramenModel(0),
-          mFieldModel(0),
-          mShadowModel(0), mUnk1E0(0), mUnk1F0(0), mCamAlignedModel(0), mRemovableModel(0), mTrackModel(0),
-          mAlphaBlendModel(0), mColourAddModel(0), mCrowdSection0Unk0C(0), mCrowdSection1Unk0C(0),
+          mFieldModel(0), mShadowModel(0), mUnk1E0(0), mUnk1F0(0), mCamAlignedModel(0), mRemovableModel(0),
+          mTrackModel(0), mAlphaBlendModel(0), mColourAddModel(0), mCrowdSection0Unk0C(0), mCrowdSection1Unk0C(0),
           mCrowdSection2Unk0C(0), mCrowdSection3Unk0C(0), mCrowdSection4Unk0C(0), mCrowdSection5Unk0C(0),
           mBackground0Model(0), mBackground1Model(0),
           mBackground2Model(0), mUserAlignedModel(0), mCollision(0), mShadowMap(0), mStadiumShapeFile(0),
@@ -815,6 +816,9 @@ private:
         kFileCount
     };
 
+    // How many pictures and models can move in a ballpark.
+    enum { kMaximumTextureAnimations = 80, kMaximumModelAnimations = 20 };
+
     int IsFileUsed(int file);
     void FindCrowdUVOffsets(CrowdModelBinding* binding);
 
@@ -886,8 +890,8 @@ private:
     ResourceLoaderHandle mUserAlignedLoader;
     EAGL::Model* mUserAlignedModel; // 0x0AE8
     cJumbotronPicture mJumbotronPicture; // 0x0AEC
-    Unk8031AC48 mTextureAnimations[80]; // 0x0B28
-    Unk8031B880 mModelAnimations[20]; // 0x1F28
+    Unk8031AC48 mTextureAnimations[kMaximumTextureAnimations]; // 0x0B28
+    Unk8031B880 mModelAnimations[kMaximumModelAnimations]; // 0x1F28
     Unk802BE478* mCollision; // 0x3648 the walls and what else the ball bounces off
     ResourceByteStorage* mShadowMap; // 0x364C
     SHAPEFILE* mStadiumShapeFile; // 0x3650 the textures of the ballpark's models
@@ -1119,7 +1123,7 @@ private:
         COORD4 mCoordinates; // The corners of the picture in the texture: x, y to z, w.
     };
 
-    int mMowPattern; // 0x0004 the pattern that the ballpark's grass is mowed in
+    int mMowPattern; // 0x0004 the pattern that the ballpark's grass is mowed in, kMowPattern0 to kMowPatternNone
     cStadiumAssets mStadium;
     char mStadiumLighting[NUM_STADIUM_ASSETS][9]; // 0x37F8 the file with the light of each ballpark
     int mBankListLoaded;
@@ -1156,14 +1160,15 @@ private:
 extern cAssetManager* lbl_8061E978;
 
 // A list of up to 25 entries, which nothing fills or reads in this build.
-extern int lbl_8061EA00[25];
+enum { kUnk8061EA00Count = 25 };
+extern int lbl_8061EA00[kUnk8061EA00Count];
 extern int lbl_8061EA64;
 
 // Forgets the list.
 inline void ClearUnk8061EA00List()
 {
     lbl_8061EA64 = 0;
-    for (int i = 0; i < 25; ++i)
+    for (int i = 0; i < kUnk8061EA00Count; ++i)
         lbl_8061EA00[i] = 0;
 }
 

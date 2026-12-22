@@ -383,7 +383,7 @@ cAssetManager::cAssetManager()
       mResourceIndex(kResourceCount, 0, 0, __FILE__, __LINE__)
 {
     mBankListLoaded = 0;
-    mMowPattern = 4;
+    mMowPattern = kMowPatternNone;
     mUnk3BA8 = 0;
     mJumbotronTexture = 0;
     mJumbotronShape = 0;
@@ -1475,14 +1475,8 @@ cAssetManager::PreloadAssets::~PreloadAssets()
         ReleaseResourceArchiveBuffer(mDefaultHelmetEnvMapShapeFile, 1);
         mDefaultHelmetEnvMapShapeFile = 0;
     }
-    if (mBallShadowTexture) {
-        delete mBallShadowTexture;
-        mBallShadowTexture = 0;
-    }
-    if (mUnk58) {
-        delete mUnk58;
-        mUnk58 = 0;
-    }
+    DELETE_AND_CLEAR(mBallShadowTexture);
+    DELETE_AND_CLEAR(mUnk58);
     if (mBallShadowShapeFile) {
         ReleaseResourceArchiveBuffer(mBallShadowShapeFile, 1);
         mBallShadowShapeFile = 0;
@@ -1495,14 +1489,8 @@ cAssetManager::PreloadAssets::~PreloadAssets()
         ReleaseResourceArchiveBuffer(mWhiteShapeFile, 1);
         mWhiteShapeFile = 0;
     }
-    if (mWhiteTexture) {
-        delete mWhiteTexture;
-        mWhiteTexture = 0;
-    }
-    if (mBallSpriteTexture) {
-        delete mBallSpriteTexture;
-        mBallSpriteTexture = 0;
-    }
+    DELETE_AND_CLEAR(mWhiteTexture);
+    DELETE_AND_CLEAR(mBallSpriteTexture);
     if (mBallSpriteFile) {
         ReleaseResourceArchiveBuffer(mBallSpriteFile, 1);
         mBallSpriteFile = 0;
@@ -1537,7 +1525,7 @@ void cStadiumAssets::LoadAnimatedModel(const char* path, const char* textures, S
     mFileSizes.mAnimatedModels += modelSize + textureSize;
 }
 
-// The groups of the model with a name in the ballpark's file flags.csv.
+// The groups of the model with a name in the ballpark's file stadium.ifo.
 ResourceModelVisibility* cStadiumAssets::FindModelVisibility(const char* name)
 {
     if (!strcmp(name, "Removable"))
@@ -1565,7 +1553,7 @@ ResourceModelVisibility* cStadiumAssets::FindModelVisibility(const char* name)
     return 0;
 }
 
-// Reads flags.csv: for each of the ballpark's models, the tags its groups depend on and the value that
+// Reads the end of stadium.ifo: for each of the ballpark's models, the tags its groups depend on and the value that
 // each entry is made for.
 void cStadiumAssets::ReadModelTags(const char* text, unsigned int length)
 {
@@ -1595,7 +1583,7 @@ void cStadiumAssets::ReadModelTags(const char* text, unsigned int length)
     }
 }
 
-// Reads remap.ifo: for each group of the ballpark's models, the number of its entry in flags.csv.
+// Reads remap.ifo: for each group of the ballpark's models, the number of its entry in stadium.ifo.
 void cStadiumAssets::ReadGroupEntries(const char* text, unsigned int length)
 {
     char buffer[16];
@@ -1612,7 +1600,7 @@ void cStadiumAssets::ReadGroupEntries(const char* text, unsigned int length)
             ReadDelimitedIntInRange(&cursor, &remaining, &count, 0, 0x7FFFFFFF, '\n');
             if (count)
                 mVisibility.mCamAligned.mGroupEntries = new ((cMemHeap*)0) int[count];
-            for (; group < count; ++group)
+            for (group = 0; group < count; ++group)
                 ReadDelimitedIntInRange(&cursor, &remaining, &mVisibility.mCamAligned.mGroupEntries[group], 0,
                                         0x7FFFFFFF, '\n');
         }
@@ -1728,7 +1716,8 @@ void ReleaseResourceTagStore()
     }
 }
 
-// The ballpark of owner mode before anything is chosen for it.
+// The ballpark of owner mode before anything is chosen for it. The size of the celebration is set twice, and
+// the name is spelled twice: SetStadiumName does it already.
 void ResourceTagStore::SetDefaults()
 {
     mUnknown304 = 0;
@@ -1750,7 +1739,7 @@ void ResourceTagStore::SetDefaults()
     SetStadiumName("mvp stadium");
     SpellStadiumName();
     mUnk3E4 = 0;
-    mMowPattern = 1;
+    mMowPattern = kMowPattern1;
     mUnk324 = 1;
     mDirt = 1;
     mFieldLogo = 2;
@@ -1792,18 +1781,19 @@ void ResourceTagStore::CullRemovableModel()
 }
 
 // Finds the picture of each letter in the texture with the alphabet: eight to a row, from a to z. The
-// name stands in the middle of the sign, and what is left over stays blank.
+// name stands in the middle of the sign, and what is left over stays blank. Each place is made blank first,
+// and the ones without a letter once more.
 void ResourceTagStore::SpellStadiumName()
 {
     int length = strlen(mStadiumName);
-    int blanks = 20 - length;
+    int blanks = kStadiumNameLength - length;
     blanks >>= 1;
     int blankColumn = 7;
     int blankRow = 3;
     int next = 0;
     if (blanks <= 0)
         blanks = 0;
-    for (int i = 0; i < 20; ++i) {
+    for (int i = 0; i < kStadiumNameLength; ++i) {
         mNameLetters[i * 2] = blankColumn;
         mNameLetters[i * 2 + 1] = blankRow;
         if (blanks-- <= 0) {
@@ -1826,8 +1816,8 @@ void ResourceTagStore::SpellStadiumName()
     }
 }
 
-// Goes through the values of the tags, one a second, and shows the groups made for each. A switch that
-// this build leaves off turns it on.
+// Goes through the values of the tags, one a second, and shows the groups made for each, while the debug
+// switch is on.
 void cStadiumAssets::StepModelTags()
 {
     ResourceTagStore* store = lbl_8061EA68;
@@ -1862,7 +1852,7 @@ void cStadiumAssets::StepModelTags()
     }
 }
 
-// Shows each group of a model whose tag has its value and whose box the camera can see.
+// Of the groups that the choices leave shown, shows the ones whose box the camera can see.
 void ResourceTagStore::CullModel(EAGL::Model* model, ResourceModelVisibility* visibility)
 {
     if (mUnk328) {
@@ -1938,7 +1928,8 @@ void cCameraFlashes::Stop()
 }
 
 // Starts new flashes at places in the stands, draws the ones that are lit as they grow, and lets the ones
-// that are over wait before they flash again.
+// that are over wait before they flash again. The mode is tested twice in a row, and the number of places once
+// more after the return for none.
 void cCameraFlashes::Update()
 {
     if (mMode & kModeOn) {
@@ -2011,14 +2002,9 @@ void CreateCameraFlashes(cTPScene* scene)
 // Lets go of the flashes with the scene.
 void ReleaseCameraFlashes()
 {
-    if (gCameraFlashes && gCameraFlashes->mTexture) {
-        delete gCameraFlashes->mTexture;
-        gCameraFlashes->mTexture = 0;
-    }
-    if (gCameraFlashes) {
-        delete gCameraFlashes;
-        gCameraFlashes = 0;
-    }
+    if (gCameraFlashes)
+        DELETE_AND_CLEAR(gCameraFlashes->mTexture);
+    DELETE_AND_CLEAR(gCameraFlashes);
 }
 
 // No pictures yet.
@@ -2106,15 +2092,13 @@ void cJumbotronPicture::Release()
         delete mPictures[i];
         SetPicture(i, 0);
     }
-    if (mTitleTexture) {
-        delete mTitleTexture;
-        mTitleTexture = 0;
-    }
+    DELETE_AND_CLEAR(mTitleTexture);
 }
 
 // Shows the groups of a model that belong to the choices made for the ballpark. Most groups are shown from
 // their value up, so that a better choice keeps what the one before it had. With useStep the value is
-// the one that StepModelTags has reached instead.
+// the one that StepModelTags has reached instead. The third argument is 1 in every call and isn't looked
+// at.
 void ResourceTagStore::ShowTaggedGroups(EAGL::Model* model, ResourceModelVisibility* visibility, int, int useStep)
 {
     if (!mUnk328)
@@ -2490,6 +2474,7 @@ cStadium* cStadiumAssets::CreateStadium(cTPScene* scene, cCollider** collider, c
         && (mStadium == STADIUM_SAFENITE || mStadium == STADIUM_SBCPDAY || mStadium == STADIUM_SBCPNITE
             || mStadium == STADIUM_A002DAY))
         fn_8030E560(scene, stadium, mStadium);
+    // The scene has been used all along, so it can't be missing here.
     if (scene && scene->mMode != 2 && scene->mMode != 3) {
         CreateCameraFlashes(scene);
         gCameraFlashes->mTexture = new EAGL::TAR(lbl_8061E978->FindStadiumShape("flar"));
@@ -2616,8 +2601,9 @@ COORD3 cStadiumAssets::GetDefaultLightPosition(int)
     return position;
 }
 
-// Adds up what the textures of a file take of the video memory. A picture whose name starts with
-// "stcs" stands for the ones that its hot spots give the sizes of.
+// Adds up how much memory the textures of a file take. A picture whose name starts with "stcs" stands for
+// the ones that its hot spots give the sizes of. Only the last such picture's number of them gets into the
+// sum. The size of the file isn't looked at.
 int GetShapeFileMemory(SHAPEFILE* file, int)
 {
     char sheetPrefix[] = "stcs";
@@ -2988,34 +2974,36 @@ int cStadiumAssets::Load(int stadium, float attendance)
         field = lbl_8061EAA4;
     if (lbl_8061EAA8)
         sky = lbl_8061EAAC;
-    if (lbl_8061E978->mMowPattern != 4) {
-        if (lbl_8061E978->mMowPattern == 0)
+    // The second and third field have other patterns in owner mode's ballpark than in the rest. The first three
+    // patterns stay from one ballpark to the next.
+    if (lbl_8061E978->mMowPattern != kMowPatternNone) {
+        if (lbl_8061E978->mMowPattern == kMowPattern0)
             field = 0;
-        if (lbl_8061E978->mMowPattern == 2)
+        if (lbl_8061E978->mMowPattern == kMowPattern2)
             field = 1;
-        if (lbl_8061E978->mMowPattern == 1)
+        if (lbl_8061E978->mMowPattern == kMowPattern1)
             field = 2;
     }
     if (store->mUnk328) {
-        if (store->mMowPattern == 0)
+        if (store->mMowPattern == kMowPattern0)
             field = 0;
-        if (store->mMowPattern == 1)
+        if (store->mMowPattern == kMowPattern1)
             field = 1;
         if (store->mUnk3E4)
             field = 2;
         if (field == 0)
-            lbl_8061E978->mMowPattern = 0;
+            lbl_8061E978->mMowPattern = kMowPattern0;
         if (field == 1)
-            lbl_8061E978->mMowPattern = 1;
+            lbl_8061E978->mMowPattern = kMowPattern1;
         if (field == 2)
-            lbl_8061E978->mMowPattern = 3;
+            lbl_8061E978->mMowPattern = kMowPattern3;
     } else {
         if (field == 0)
-            lbl_8061E978->mMowPattern = 0;
+            lbl_8061E978->mMowPattern = kMowPattern0;
         if (field == 1)
-            lbl_8061E978->mMowPattern = 2;
+            lbl_8061E978->mMowPattern = kMowPattern2;
         if (field == 2)
-            lbl_8061E978->mMowPattern = 1;
+            lbl_8061E978->mMowPattern = kMowPattern1;
     }
     for (i = 0; i < kFileCount; ++i) {
         if (IsFileUsed(i)) {
@@ -3109,6 +3097,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
             mDirtShapeFile = (SHAPEFILE*)images[kFileDirtTextures0];
         if (dirt == 1)
             mDirtShapeFile = (SHAPEFILE*)images[kFileDirtTextures1];
+        // This is the same file again.
         if (store->mUnk3E4 && dirt == 0)
             mDirtShapeFile = (SHAPEFILE*)images[kFileDirtTextures0];
         int logo = store->mFieldLogo;
@@ -3137,7 +3126,7 @@ int cStadiumAssets::Load(int stadium, float attendance)
     unsigned int remaining = strlen(flashText);
     int count = 0;
     ReadDelimitedIntInRange(&cursor, &remaining, &count, 0, 0x400, '\n');
-    mFlashPositionCount = count;
+    mFlashPositionCount = count; // The loop below cuts it to 16 bits, though it is never above 0x400.
     mFlashPositions = new ((cMemHeap*)0) COORD3[count];
     for (i = 0; i < (short)count; ++i) {
         ReadDelimitedFloat(&cursor, &remaining, &mFlashPositions[i].x, ',');
@@ -3416,7 +3405,7 @@ void cStadiumAssets::LoadLighting(int stadium)
 // Finds the variables that move the crowd's pictures, one for each row of seats and side of the ballpark.
 void cStadiumAssets::FindCrowdUVOffsets(CrowdModelBinding* binding)
 {
-    for (int i = 0; i < 15; ++i)
+    for (int i = 0; i < CrowdModelBinding::kUVOffsetCount; ++i)
         binding->mUVOffsets[i] = 0;
     EAGL::Model::Variable_iterator begin = binding->mModel->Variable_begin();
     EAGL::Model::Variable_iterator end = binding->mModel->Variable_end();
@@ -3439,7 +3428,7 @@ void cStadiumAssets::FindCrowdUVOffsets(CrowdModelBinding* binding)
         "currently_an_invalid_name",
     };
     for (EAGL::Model::Variable_iterator variable = begin; variable.mVariable != end.mVariable; ++variable.mVariable) {
-        for (int i = 0; i < 15; ++i) {
+        for (int i = 0; i < CrowdModelBinding::kUVOffsetCount; ++i) {
             if (!strcasecmp(variable.mVariable->mName, names[i]))
                 variable.mVariable->GetModifiableValue(binding->mUVOffsets[i]);
         }
@@ -3447,7 +3436,8 @@ void cStadiumAssets::FindCrowdUVOffsets(CrowdModelBinding* binding)
 }
 
 // Lets go of all that Load has made for the ballpark. With the user-aligned model it is the loader of the
-// warning track that is released once more; the model's own follows further down.
+// warning track that is released once more; the model's own follows further down. The text with where things
+// are and the field's textures are let go of twice.
 void cStadiumAssets::Release()
 {
     ResourceTagStore* store = lbl_8061EA68;
@@ -3464,9 +3454,9 @@ void cStadiumAssets::Release()
     DELETE_AND_CLEAR(mStadiumInfo);
     DELETE_AND_CLEAR(mRemapInfo);
     int i;
-    for (i = 0; i < 20; ++i)
+    for (i = 0; i < kMaximumModelAnimations; ++i)
         mModelAnimations[i].Release();
-    for (i = 0; i < 80; ++i)
+    for (i = 0; i < kMaximumTextureAnimations; ++i)
         mTextureAnimations[i].Clear();
     if (mStadiumModel)
         mStadiumModel = 0;
@@ -3709,7 +3699,8 @@ void cAssetManager::ReleaseTrackedAnimationBank(char* name)
     }
 }
 
-// Loads the animations of one batter, such as his stance and his swing.
+// Loads the animations of one batter, such as the stance and the swing. The second bank is number 0 for
+// everyone.
 void cAssetManager::RetainBatterAnimations(cInGameTeam* team, int playerID)
 {
     char name[32];
@@ -3719,7 +3710,7 @@ void cAssetManager::RetainBatterAnimations(cInGameTeam* team, int playerID)
     RetainTrackedAnimationBank(name);
 }
 
-// Loads the animations of one pitcher, such as his delivery.
+// Loads the animations of one pitcher, such as the delivery.
 void cAssetManager::RetainPitcherAnimations(cInGameTeam* team, int playerID)
 {
     char name[32];
