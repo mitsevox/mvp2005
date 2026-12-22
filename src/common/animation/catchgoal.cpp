@@ -4,6 +4,7 @@
 #include "common/animation/matrixchooser.h"
 #include "common/clamp.h"
 #include "common/ai/fielder/fielderai.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/ai/general/stadium.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
@@ -41,7 +42,6 @@ struct cCatchPointList {
     unsigned int mLoaded : 1;   // 0x97
 };
 
-extern const COORD3 gBasePoints[];
 extern cCatchPointList gCatchPoints[];
 extern unsigned int lbl_806242B0;
 extern unsigned int lbl_806242B4;
@@ -1184,7 +1184,7 @@ void cCatchGoal::SetHoldRunner(cPlayer* player)
             force = 1;
         if (force) {
             float distance = FlatDistanceSquared(scene->GetPlayer(9)->GetGroundPosition(),
-                                                 gBasePoints[0]);
+                                                 kBasePositions[0]);
             if (distance > (lbl_8061E6D0 * 12.0f) * (lbl_8061E6D0 * 12.0f))
                 player->mRecord734.SetInUse(kValue45, 1);
         }
@@ -1587,7 +1587,7 @@ COORD3 cCatchGoal::GetCatchTargetPoint()
 {
     if (mUseTargetPoint)
         return mTargetPoint;
-    return gBasePoints[mUnkA0];
+    return kBasePositions[mUnkA0];
 }
 
 // Turns a player who waits for the ball towards the facing asked for, when they are more than 10

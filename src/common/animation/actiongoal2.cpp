@@ -1,6 +1,7 @@
 #include "common/animation/actiongoal2.h"
 #include "common/animation/chooser.h"
 #include "common/animation/sceneobject.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
@@ -160,7 +161,7 @@ unsigned int cActionGoalUnk2::GetAnimation(cPlayer* player, int pose)
         if (ball->mUnk38C == 2) {
             COORD3 position = ball->GetPosition();
             position.y = 0.0f;
-            float distance = LengthSquared(Subtract(position, gBasePoints[3]));
+            float distance = LengthSquared(Subtract(position, kBasePositions[3]));
             if (distance < 9216.0f) {
                 animation = 0x0AB6992B;
                 break;
@@ -288,7 +289,7 @@ COORD3 cActionGoalUnk2::GetPoint() const
 {
     if (mHasPoint == 1)
         return mPoint;
-    return gBasePoints[mUnk50];
+    return kBasePositions[mUnk50];
 }
 
 // How far off the way the goal faces the player may stand, in radians.

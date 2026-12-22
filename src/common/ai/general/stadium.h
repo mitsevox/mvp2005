@@ -9,6 +9,11 @@ class cTPScene;
 class cStadiumComponentFlags;
 class cStadiumComponentSource;
 
+// The file name of each ballpark, by day and by night.
+enum { NUM_STADIUM_ASSETS = 87 };
+extern const char* gStadiumAssetNames[NUM_STADIUM_ASSETS];
+void CopyStadiumAssetName(char* output, int stadium);
+
 // In progress: a named ballpark resource used to attach a scene position.
 struct cStadiumResource {
     void* mResource;

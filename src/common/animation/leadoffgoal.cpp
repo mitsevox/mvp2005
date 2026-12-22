@@ -2,6 +2,7 @@
 // the base or back towards it, and sends them back to it.
 #include "common/animation/chooser.h"
 #include "common/animation/movementgoal.h"
+#include "common/ai/general/fieldpoints.h"
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/clamp.h"
@@ -267,7 +268,7 @@ void cActionGoal12::SelectMovement(cPlayer* player, cChooseTarget* target, int e
         event = mEvent;
     float left = 0.0f;
     float heading;
-    COORD3 base = gBasePoints[player->mTargetBase];
+    COORD3 base = kBasePositions[player->mTargetBase];
     SetChooserValues(player);
     switch (mMove) {
     case kMoveTurn:

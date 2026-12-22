@@ -15,7 +15,7 @@ static const unsigned int kCameraBasicTypeId = 0xB38E54D3;
 
 // Combines the camera's projection multiplier and adjustment into the effective scale.
 float cCameraView::GetProjectionScale() const {
-    return (mProjectionScale / (1.0f - mProjectionOffset)) * mProjectionRatio;
+    return (mProjectionScale / (1.0f - mLetterbox)) * mProjectionRatio;
 }
 
 // Supplies the actor currently tracked by this view.
@@ -262,6 +262,14 @@ extern "C" float GetRenderAspectScale()
     if (lbl_8061FEDC->GetWideAspectMode() || lbl_8061FEDC->GetWideAspectOverride())
         return 4.0f / 3.0f;
     return 1.0f;
+}
+
+// The width of the whole picture for its height.
+extern "C" float GetRenderAspect()
+{
+    if (lbl_8061FEDC->GetWideAspectMode() || lbl_8061FEDC->GetWideAspectOverride())
+        return 16.0f / 9.0f;
+    return 4.0f / 3.0f;
 }
 
 // Keeps a bounded name and hashes the full name for the next camera lookup.

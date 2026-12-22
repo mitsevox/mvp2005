@@ -23,7 +23,6 @@ class	Unk80308C74	src/unk/native_render_api.h
 class	Unk803193CC	src/gc/exception/main.cpp
 class	Unk8031A7CC	src/unk/scenerender.h
 class	Unk8031B4EC	src/unk/scenerender.h
-class	Unk8031CD88	src/unk/screeneffects.h
 class	Unk803579C0	src/gamelib/gamelibhooks.h
 class	Unk80357A5C	src/gc/exception/gameloop.h
 class	Unk80357A80	src/gamelib/gamelibhooks.h
@@ -37,12 +36,10 @@ class	cActionGoal16	src/common/animation/movementgoal.h
 class	cActionGoal17	src/common/animation/movementgoal.h
 class	cActionGoalUnk2	src/common/animation/actiongoal2.h
 class	cActionGoalUnk5	src/common/animation/actiongoal5.h
+class	cActorRenderClientUnk80305B88	src/unk/actorrenderclient.h
 class	cBallFlightUnkAB4	src/common/ai/physics/ball.h
 class	cBallFlightUnkData	src/common/ai/physics/ball.h
 class	cBallFlightUnkRecord	src/common/ai/physics/ball.h
-class	cCameraUnk64	src/common/camera/presentationcamera.h
-class	cCameraUnkA0	src/common/camera/presentationcamera.h
-class	cCameraUnkC	src/common/camera/presentationcamera.h
 class	cFEUnkSmartOptions	src/common/frontend/screens/feunksmartoptions.h
 class	cFielderAIUnkC4	src/common/ai/fielder/liveplayai.h
 class	cPitcherAIUnk38	src/common/ai/pitcher/pitcherai.h
@@ -57,7 +54,6 @@ class	cPlayerRecord734	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF0	src/common/ai/player/player.h
 class	cPlayerTuningUnkCCF8	src/common/ai/player/player.h
 class	cPlayerValue734	src/common/ai/player/player.h
-class	cPresentationViewUnk10	src/common/ai/scenes/presentationview.h
 class	cRunnerUnkA10C	src/common/ai/runner/runneraiprivate.h
 class	cSceneUnk724	src/unk/scenerender.h
 class	cSub5F4	src/common/ai/player/player.h
@@ -69,6 +65,8 @@ declared	Commentary::HasUnk74	src/unk/audio.h
 declared	DatabaseStandings::Unk08	src/unk/unk_8052A208.cpp
 declared	DatabaseStandings::Unk10	src/unk/unk_8052A208.cpp
 declared	DatabaseStandings::Unk18	src/unk/unk_8052A208.cpp
+declared	FnAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
+declared	FnDefaultAnimBank::Unk8035EE7C	src/eagl/eaglanim.h
 declared	GCInterface::UpdateTaskUnk8	src/realmemcard/gc_interface.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
@@ -231,7 +229,6 @@ declared	cPlayerActor::Unk8023E674	src/common/ai/player/player.h
 declared	cPlayerActor::Unk8023F298	src/common/ai/player/player.h
 declared	cPlayerActor::Unk802414A0	src/common/ai/player/player.h
 declared	cPlayerActor::Unk802419E0	src/common/ai/player/player.h
-declared	cPresentationCamera::GetUnkA0	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot10	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot3	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot4	src/common/camera/presentationcamera.h
@@ -246,6 +243,7 @@ declared	cRenderManagerBase::Slot4	src/unk/native_render_api.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
+declared	cStadiumAssets::GetUnkAEC	src/common/assetmanager/assetmanager.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
 declared	cUserPickupBallGoal::GetUnk48	src/common/animation/userpickupballgoal.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
@@ -713,6 +711,7 @@ symbol	ChooserSlot13__13cRandomLoadedP7cChoiceP14cChooseContext	0x802ACB24
 symbol	ChooserSlot12__13cRandomLoadedP7cChoiceP14cChooseContexti	0x802ACB2C
 symbol	ChooserSlot13__20cShortestPathChooserP7cChoiceP14cChooseContext	0x802ACB7C
 symbol	ChooserSlot12__20cShortestPathChooserP7cChoiceP14cChooseContexti	0x802ACB84
+symbol	Unk802ACDB4__Fv	0x802ACDB4
 symbol	LoadUnk802B8F6C__FPCc	0x802B8F6C
 symbol	ReleaseUnk802B8FC0__Fv	0x802B8FC0
 symbol	LoadUnk802B9098__FPCc	0x802B9098
@@ -737,6 +736,9 @@ symbol	Unk80316B88__14cRenderManageri	0x80316B88
 symbol	Unk80316B8C__14cRenderManageri	0x80316B8C
 symbol	Unk80316BC0__14cRenderManageri	0x80316BC0
 symbol	Slot2__11Unk803193CC	0x8031945C
+symbol	ClientSlot5__23cPresentationTransition	0x8031C714
+symbol	ClientSlot5__14cPictureCopier	0x8031CE10
+symbol	Slot8__9cViewport	0x8031DBAC
 symbol	Slot1__14cRenderManager	0x803239C4
 symbol	Slot2__14cRenderManager	0x803239E8
 symbol	Slot3__14cRenderManager	0x80323A0C
@@ -760,6 +762,7 @@ symbol	Unk14__12GeomMaterial	0x8035ED3C
 symbol	Unk18__12GeomMaterial	0x8035ED44
 symbol	Unk1C__12GeomMaterial	0x8035ED4C
 symbol	Unk20__12GeomMaterial	0x8035ED54
+symbol	Unk8035EE7C__Q28EAGLAnim17FnDefaultAnimBank	0x8035EE7C
 symbol	Unk08__16GeomIntersection	0x8035F590
 symbol	Unk08__22GeomIntersectionRecord	0x8035F60C
 symbol	Unk10__22GeomIntersectionRecord	0x8035F614

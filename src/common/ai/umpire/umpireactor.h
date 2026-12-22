@@ -50,7 +50,6 @@ public:
     void TrackLivePlayActors();
 
 private:
-    char mPadB7C[4];            // 0xB7C ownership of the gap before the actor fields is unknown
     float mTrackingDelay;       // 0xB80 frames until the next tracked-play update
     float mCallDelay;           // 0xB84 delay checked by the motion helper
     cUmpireMotion* mMotion;     // 0xB88 owned signal and movement helper

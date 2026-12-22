@@ -72,9 +72,6 @@ extern EAGL::Transform TextureProjectionMatrix;
 // The other name the models use for the picture on the stadium's big screen.
 extern const char* lbl_8061FE8C;
 
-// Finds a picture in the stadium's files by its four-letter name.
-extern "C" SHAPE* fn_802AFA54(cAssetManager* assets, const char* name);
-
 // The speech library's events, which a loaded file can also name.
 extern char lbl_8068E674[0x1C];
 extern "C" int fn_803BCE64(void* table, const char* name, int* value);
@@ -152,11 +149,11 @@ void* FindRenderVariable(const char* name, bool& found)
     if (strcmp(name, "gShadowColour") == 0)
         value = &gShadowColour;
     if (strcmp(name, "texture_refl") == 0) {
-        SHAPE* shape = fn_802AFA54(lbl_8061E978, "refl");
+        SHAPE* shape = lbl_8061E978->FindStadiumShape("refl");
         value = new EAGL::TAR(shape);
     }
     if (strcmp(name, "texture_fdtl") == 0) {
-        SHAPE* shape = fn_802AFA54(lbl_8061E978, "fdtl");
+        SHAPE* shape = lbl_8061E978->FindStadiumShape("fdtl");
         value = new EAGL::TAR(shape);
     }
     if (strcmp(name, "ProjectiveTextureTAR") == 0)
