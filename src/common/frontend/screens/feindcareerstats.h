@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 
 // The career of one player, season by season. In progress.
 class cFEIndCareerStats : public cFEMenuScreen {
@@ -31,12 +32,15 @@ public:
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
 
     void Unk8050A8DC();
+    void Leave();
+    void Unk8050A970();
+    void Unk8050A9F0();
 
 private:
     cFEGridGroup* mCell;
     char mPad138[0x8]; // Not read yet.
     cFEScreen* mPlayerInfoBar;
-    int mUnk144;
+    cFENavBar* mNavBar;
     char mPad148[0xc]; // Not read yet.
     int mUnk154;
     int mUnk158;

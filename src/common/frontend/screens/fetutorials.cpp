@@ -4,6 +4,9 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
+#include <string.h>
+
+// Empties the cache of loaded archives.
 extern "C" void fn_800E2BAC();
 
 // Has no state of its own.
@@ -44,10 +47,17 @@ bool cFETutorials::OnDownReleased(int pad) {
     return true;
 }
 
-// Starts the tutorial that is selected.
+// Opens the tutorial that is selected, once the loaded archives are dropped.
 bool cFETutorials::OnAccept(int pad) {
     fn_800E2BAC();
     cFEManager::Get()->GoToNextScreen(this);
+    return true;
+}
+
+// Leaves the screen the way it was entered.
+bool cFETutorials::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
     return true;
 }
 
@@ -55,4 +65,15 @@ bool cFETutorials::OnAccept(int pad) {
 bool cFETutorials::OnPointer(cFEElement* element, int row, int column, int value) {
     cFEManager::Get()->GoToNextScreen(this);
     return true;
+}
+
+// Every row's button is named after the screen it opens.
+void cFETutorials::GetNextScreen(char* name) {
+    strncpy(name,
+            Get("CELL", true)
+                ->AsGridGroup()
+                ->GetSelectedCell()
+                ->GetType(FEELEMENT_TEXT_BUTTON, true)
+                ->mName,
+            16);
 }

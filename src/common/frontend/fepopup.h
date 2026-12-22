@@ -106,6 +106,11 @@ public:
     // The next sound is left out.
     void SkipSound();
 
+    // Callbacks for Set: one keeps the box until it is answered, the other does nothing with the
+    // answer.
+    static bool MayAlwaysStay();
+    static void IgnoreAnswer(int choice, cFEMenuScreen* owner);
+
 private:
     enum { KIND_NORMAL, KIND_REWARD, KIND_WAIT };
 
@@ -136,8 +141,6 @@ private:
     void SetMayLeave(cFEPopupBackCallback mayLeave);
     bool IsPadAllowed(int pad);
     void Reset();
-    static bool MayAlwaysStay();
-    void Unk80134854();
     void Center();
 
     char mPad14C[0x190]; // Not read by the code matched so far.

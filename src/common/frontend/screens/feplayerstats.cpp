@@ -2,6 +2,7 @@
 
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 #include "common/frontend/fespingroup.h"
 #include "unk/audio.h"
 
@@ -11,9 +12,9 @@ extern "C" int fn_80084014(int kind, int row);
 cFEPlayerStats::cFEPlayerStats(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
-    mUnk150 = 0;
+    mBatPitchStats = 0;
     mPlayerInfoBar = 0;
-    mUnk158 = 0;
+    mNavBar = 0;
     mUnk1DC = 0;
     mUnk1E0 = -1;
     mUnk1E4 = 0;
@@ -148,6 +149,15 @@ bool cFEPlayerStats::OnNext2Released(int pad) {
     return true;
 }
 
+// The pointer picks a player and opens the player's card. The first row holds the headings.
+bool cFEPlayerStats::Unk258(cFEElement* element, int row, int column, int value) {
+    if (element == mCell && column > 0) {
+        mCell->SetRow(column);
+        OnNavBar(2, GetId());
+    }
+    return false;
+}
+
 // Another team or another league was chosen: lists its players.
 void cFEPlayerStats::OnSpin(cFESpinGroup* spin, bool next) {
     if (spin == mTeamSpin) {
@@ -160,6 +170,13 @@ void cFEPlayerStats::OnSpin(cFESpinGroup* spin, bool next) {
 // Another player was selected: shows the panel.
 void cFEPlayerStats::OnGridMove(cFEGridGroup* grid) {
     ShowSelectedPlayer();
+}
+
+// Leaves the screen.
+void cFEPlayerStats::GoBack() {
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
 }
 
 // Sorts the players by the selected column.

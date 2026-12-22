@@ -5,6 +5,8 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEPopup;
+
 // The main menu of the game. In progress.
 class cFEMainMenu : public cFEMenuScreen {
 public:
@@ -30,9 +32,16 @@ public:
     virtual void Unk290();
 
     void Unk804DEA24();
+    static void OnQuitAnswer(int choice, cFEMenuScreen* owner);
+    void AskForProfile();
+    static void OnProfileAnswer(int choice, cFEMenuScreen* owner);
+    // The question whether to quit has to be answered.
+    static bool MayNotLeave() { return false; }
 
 private:
-    char mPad134[0x28]; // Not read yet.
+    cFEPopup* mPopup;
+    cFEDemo mDemo;
+    char mPad14C[0x10]; // Not read yet.
 };
 
 #endif

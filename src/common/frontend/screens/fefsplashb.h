@@ -5,6 +5,8 @@
 
 #include "common/frontend/fescreen.h"
 
+class cFEScreenAnim;
+
 // The title that franchise mode or owner mode opens with. In progress.
 class cFEFSplashB : public cFEMenuScreen {
 public:
@@ -24,7 +26,7 @@ public:
     virtual void GetNextScreen(char* name);
 
 private:
-    int mUnk134;
+    cFEScreenAnim* mUnk134;
 };
 
 #endif

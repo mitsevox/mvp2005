@@ -29,12 +29,11 @@ public:
     void UpdateList();
     // Fills the card with the selected player and the suspension.
     void ShowSelectedPlayer();
-    // Offers the buttons that fit what is shown.
     void UpdateNavBar();
 
 private:
     int mTeam;
-    char mPad138[0x64]; // Not read yet.
+    int mUnk138[25];
     cFEGridGroup* mCell;
     cFENavBar* mNavBar;
     cFEScreen* mPlayerInfoBar;

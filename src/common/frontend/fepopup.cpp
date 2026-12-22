@@ -416,8 +416,8 @@ bool cFEPopup::MayAlwaysStay() {
     return false;
 }
 
-// Empty in the game.
-void cFEPopup::Unk80134854() {}
+// Does nothing with the answer, for a box that only tells something.
+void cFEPopup::IgnoreAnswer(int choice, cFEMenuScreen* owner) {}
 
 // Up to four boxes can be kept. Only a box with an owner is.
 bool cFEPopup::Save() {

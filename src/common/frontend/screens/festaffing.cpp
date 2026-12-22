@@ -1,6 +1,11 @@
 #include "common/frontend/screens/festaffing.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
+#include "common/frontend/fesettings.h"
+
+#include <string.h>
 
 // Starts with nothing looked up or chosen.
 cFEStaffing::cFEStaffing(const char* name, bool visible, bool enabled, int x, int y, int width,
@@ -11,6 +16,17 @@ cFEStaffing::cFEStaffing(const char* name, bool visible, bool enabled, int x, in
 
 // Has nothing of its own to give back.
 cFEStaffing::~cFEStaffing() {}
+
+// Starts at the first position when the staff is hired.
+void cFEStaffing::OnEnter() {
+    cFEMenuScreen::OnEnter();
+    cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
+    navBar->Attach(this);
+    navBar->AddBack(0);
+    navBar->AddAccept(1);
+    mCell = Get("CELL", true)->AsGridGroup();
+    cFESettings::Get()->mData.mUnk030 = 0;
+}
 
 // Moves up in the menu.
 bool cFEStaffing::OnUp(int pad) {
@@ -40,4 +56,24 @@ bool cFEStaffing::OnDownReleased(int pad) {
 bool cFEStaffing::OnPointer(cFEElement* element, int row, int column, int value) {
     OnNavBar(1, 0);
     return true;
+}
+
+// Leaves, or opens the screen of the selected row.
+void cFEStaffing::OnNavBar(int command, int pad) {
+    cFEScreenName name;
+    switch (command) {
+    case 0:
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    case 1:
+        GetNextScreen(name.mText);
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+}
+
+// Every row's button is named after the screen it opens.
+void cFEStaffing::GetNextScreen(char* name) {
+    strncpy(name, mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName, 16);
 }

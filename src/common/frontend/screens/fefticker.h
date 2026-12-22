@@ -26,7 +26,8 @@ private:
     int mTopic;
     char mPad138[0x4]; // Not read yet.
     cFEText* mScrollText;
-    char mPad140[0xfa8]; // Not read yet.
+    char mPad140[0xfa4]; // Not read yet.
+    int mUnk10E4;
 };
 
 #endif

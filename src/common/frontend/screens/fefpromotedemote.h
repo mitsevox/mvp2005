@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
@@ -47,10 +48,21 @@ public:
     void ShowSelectedPlayer();
     // Lights the given list and makes it the one in use.
     void SetActiveGrid(cFEGridGroup* grid);
+    void Unk80486800();
+    void Unk80486D7C();
+    void PickFromLeft(int row);
+    void PickFromRight(int row);
+    void Unk80487D44(int value, int value2);
+    void Unk804881F4();
+    static void OnMoveAnswer(int choice, cFEMenuScreen* owner);
+    void Unk8048856C();
+    void Unk804886DC();
+    void Unk80488A14();
+    void Unk80488B74();
 
 private:
-    int mUnk134;
-    int mUnk138;
+    cFENavBar* mNavBar;
+    cFEScreen* mPlayerInfoBar;
     cFEGridGroup* mLeftGrid;
     cFEGridGroup* mRightGrid;
     cFEGroup* mLeftInfo;
@@ -61,7 +73,8 @@ private:
     int mUnk158;
     int mUnk15C;
     int mUnk160;
-    char mPad164[0xc8]; // Not read yet.
+    int mUnk164[25];
+    int mUnk1C8[25];
     cFEShapeList* mLeftLogos;
     cFEShapeList* mLeftLogos2;
     cFEShapeList* mRightLogos;
@@ -71,7 +84,7 @@ private:
     cFESpinGroup* mOrganizationSpin;
     cFETextList* mTeamNames;
     cFEShapeList* mTeamLogos;
-    char mPad250[0x4]; // Not read yet.
+    int mUnk250;
     int mUnk254;
     int mUnk258;
     int mUnk25C;
