@@ -13,7 +13,6 @@ namespace EAGLAnim {
 extern "C" ScratchBuffer lbl_806AA8BC[3];
 extern "C" MemoryPoolManager* lbl_80626DCC;
 extern "C" char* lbl_80627284;
-extern "C" const char lbl_8060D1B4[];
 
 // Returns a bone's still pose with homogeneous scale and translation.
 void Skeleton::GetBoneStillPose(int bone, StillPose* output) const {
@@ -63,7 +62,7 @@ void Initializer::InitInternal(unsigned int poolSize, bool) {
     }
     lbl_80626DD0->InitAux(poolSize);
     lbl_80627284 = static_cast<char*>(EAGLInternal::EAGLMalloc(1, 0));
-    EAGL::DynamicLoader::gConsPool.AddType(lbl_8060D1B4, AnimBank::Constructor,
+    EAGL::DynamicLoader::gConsPool.AddType(EAGL::DynamicLoader::AnimBankType, AnimBank::Constructor,
                                          AnimBank::Destructor);
 }
 
@@ -104,7 +103,7 @@ void FreeScratchBuffers() {
 
 // Removes animation-bank loading and releases the storage owned by the animation library.
 void Initializer::CleanupInternal() {
-    EAGL::DynamicLoader::gConsPool.RemoveType(lbl_8060D1B4);
+    EAGL::DynamicLoader::gConsPool.RemoveType(EAGL::DynamicLoader::AnimBankType);
     FreeScratchBuffers();
     if (lbl_80627284 != 0) {
         EAGLInternal::EAGLFree(lbl_80627284, 1);

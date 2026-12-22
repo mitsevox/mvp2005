@@ -14,6 +14,7 @@ public:
     const unsigned short* GetText(int textId) const;
     // Whether the text is the one for the games. The menus have a file of their own.
     bool IsGameText() const { return mLocaleIndex != 0; }
+    int GetLocaleIndex() const { return mLocaleIndex; }
 
 private:
     int mLocaleIndex;

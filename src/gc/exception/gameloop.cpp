@@ -55,10 +55,6 @@ void fn_803289C0(int owner);
 void fn_803289F0(int owner);
 
 void fn_802B8388(cAssetManager* manager);
-void fn_802AE398(cAssetManager* manager, int stadium, float attendance);
-void fn_802AE42C(cAssetManager* manager);
-void fn_802AE474(cAssetManager* manager, const TextureSetSource* source);
-void fn_802AE4C0(cAssetManager* manager, const TextureSetSource* source);
 void fn_8033E884(const char* message);
 void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
@@ -385,18 +381,18 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     fn_802B8388(lbl_8061E978);
     lbl_8061B92C = sceneType == kSceneTypePitcherShowdown;
     lbl_8061B930 = sceneType == kSceneTypeHomeRunShowdown;
-    fn_802AE398(assetManager, stadium, setup->mConditions->mAttendance);
+    assetManager->LoadStadium(stadium, setup->mConditions->mAttendance);
 
     TextureSetSource first = setup->mSettings->mUniforms[0];
     TextureSetSource second = setup->mSettings->mUniforms[1];
     lbl_8061FEDC->DrawLoadingProgress(1, 6.0f / 17.0f);
     lbl_8061FEDC->DrawLoadingProgress(3, 6.0f / 10.5f);
     lbl_8061FEDC->DrawLoadingProgress(5, 6.0f / 11.3f);
-    fn_802AE474(assetManager, &first);
+    assetManager->BindFirstTextureSet(&first);
     lbl_8061FEDC->DrawLoadingProgress(1, 6.9f / 17.0f);
     lbl_8061FEDC->DrawLoadingProgress(3, 6.9f / 10.5f);
     lbl_8061FEDC->DrawLoadingProgress(5, 6.9f / 11.3f);
-    fn_802AE4C0(assetManager, &second);
+    assetManager->BindSecondTextureSet(&second);
 
     int useAlternateBank;
     switch (setup->mConditions->mStadium) {
@@ -435,7 +431,7 @@ void cGameLoop::UnloadGameAssets(cBackend* setup)
     lbl_8061FEDC->ReleaseTextureTarget();
     cTunablesList::Get()->ClearOverrides();
     assetManager->ClearTextureCaches();
-    fn_802AE42C(assetManager);
+    assetManager->ReleaseStadium();
     assetManager->ReleaseTextureCaches();
     assetManager->UnmountMiscModelArchive();
     assetManager->UnmountModelArchives();
