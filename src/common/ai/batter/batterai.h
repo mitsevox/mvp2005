@@ -10,6 +10,7 @@
 #include "common/ai/general/fieldpoints.h"
 #include "realcore/realmath.h"
 
+class cPickoffThrowEvent;
 class cScene;
 class cPlayer;
 class cPlayerAction;
@@ -371,7 +372,8 @@ public:
     int mUnk298;            // 0x298 1 once mUnk29C's second points are set for this batter
     cBatterAIUnkPoints mUnk29C[3]; // 0x29C
 
-    virtual void Update();
+    virtual void EnterGame();
+    cBatterAI(cAIManager* manager, cScene* scene);
     virtual ~cBatterAI();
 
     void Reset();
@@ -383,7 +385,7 @@ public:
     void DisableBatterModelPoseInMode3();
     // Returns whether it requested the current batter's transition before the next pitch.
     bool Unk801C3E68();
-    void OnEvent8017B4A0(int unused);
+    void OnPickoffThrow(const cPickoffThrowEvent* event);
     void OnEvent8017B4F8();
     void OnEvent8017B5F4(int flag);
     void OnEvent8017B658(int value);
@@ -543,6 +545,8 @@ public:
 
 private:
     bool CanSetUpBatter(cPlayer* batter);
+
+public:
     void SetUpBatter(cPlayer* batter);
 };
 

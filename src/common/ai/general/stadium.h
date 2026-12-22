@@ -54,6 +54,7 @@ public:
     void AddModelMarker(void* resource, const COORD3& position, const char* name);
     void AddTransformMarker(void* resource, const COORD3& position, const char* name);
     void SetResourcePosition(const char* name, const COORD3& position);
+    void InitWind();
 
 private:
     void InitStadium();
@@ -63,7 +64,6 @@ private:
     void LoadAdditionalMarkers();
     bool ReadMarkerPosition(unsigned int nameHash, COORD3& position);
     bool ReadMarkerLocation(unsigned int nameHash, cStadiumLocation& location);
-    void InitWind();
     void UpdateWind();
     void SetNetScale(float scale);
     bool IsPositiveXZTriangle(const COORD3& a, const COORD3& b, const COORD3& c);

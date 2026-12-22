@@ -54,6 +54,7 @@ class	cRecordA0CSub0C	src/common/ai/player/player.h
 class	cSceneUnk54C	src/common/ai/scenes/scenebase.h
 class	cSub5F4	src/common/ai/player/player.h
 class	cUnk80619D10	src/common/ai/scenes/scenestates.h
+class	cUnk80649D70	src/common/ai/general/aimanager.h
 class	cUnk8065F9B0	src/common/animation/linearchooser.h
 declared	Commentary::HasUnk74	src/unk/audio.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geom.h
@@ -737,6 +738,7 @@ symbol	Unk8024F20C__14cPlayerPartA0CiP6cSceneii	0x8024F20C
 symbol	Unk8024F59C__Fi	0x8024F59C
 symbol	Unk8024F5CC__Fi	0x8024F5CC
 symbol	Unk8024F810__12cRunnerWatchiiii	0x8024F810
+symbol	Unk8024F930__12cRunnerWatchii	0x8024F930
 symbol	Unk8024FAE0__12cRunnerWatchi	0x8024FAE0
 symbol	Unk8024FBEC__12cRunnerWatchi	0x8024FBEC
 symbol	Unk8024FC74__12cRunnerWatchi	0x8024FC74

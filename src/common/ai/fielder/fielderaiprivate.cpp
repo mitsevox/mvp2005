@@ -23,7 +23,7 @@ extern "C" int fn_8006BDCC(cGameSetup* setup);
 // Whether the game is over with the side now at bat ahead.
 extern "C" int fn_8006BE18(cGameSetup* game);
 // Where a team's players leave the field. 0x801837F4 picks between two located objects by side.
-extern "C" COORD3 fn_801837F4(cSceneUnk6B8* stadium, int side);
+extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
 extern "C" void fn_80286FAC(cPlayer* pitcher);
 extern "C" void fn_801DF7A0(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* catcher);
 extern "C" void fn_801DFFEC(cFielderAIPrivate* ai, cFielderCommand* command, cPlayer* fielder);
@@ -370,7 +370,7 @@ void cFielderAIPrivate::Unk801DDF04()
         mLivePlay->mBall->AttachToPlayer(0);
     if (fn_8006BE18(mLivePlay->mScene->mUnk6F8) == 0) {
         int side = mLivePlay->mScene->mUnk6F8->mRoster->mState.mBattingSide == 0;
-        COORD3 dugout = fn_801837F4(mLivePlay->mScene->mUnk6B8, side);
+        COORD3 dugout = fn_801837F4(mLivePlay->mScene->mStadium, side);
         for (cPositionIterator it(mLivePlay->mScene, POSITIONS_FIELDERS);
              it.GetPosition() != cPositionIterator::END; ++it) {
             cPlayer* player = mLivePlay->mScene->GetLineupPlayer(side, it.GetPosition());
@@ -829,7 +829,7 @@ void cFielderAIPrivate::MoveToSpot(cFielderCommand* command, cPlayer* fielder, i
 void cFielderAIPrivate::RunToDugout(cFielderCommand* command, cPlayer* fielder)
 {
     int pace = 1;
-    COORD3 dugout = fn_801837F4(mLivePlay->mScene->mUnk6B8, fielder->mInt708);
+    COORD3 dugout = fn_801837F4(mLivePlay->mScene->mStadium, fielder->mInt708);
     if (fn_8006BE18(mLivePlay->mScene->mUnk6F8) == 1)
         pace = 0;
     else if (FlatLengthSquared(Flatten(fielder->GetPosition())) > 1680.0f * 1680.0f)

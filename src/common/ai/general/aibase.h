@@ -8,7 +8,7 @@
 // In progress: its name is ours and its own data, if any, is unknown.
 class cAIBase {
 public:
-    virtual void Update() = 0;
+    virtual void EnterGame() = 0;
 };
 
 #endif
