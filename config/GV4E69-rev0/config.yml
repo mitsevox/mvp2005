@@ -151,6 +151,11 @@ add_relocations:
 - source: .text:0x801B2590
   type: ha
   target: gStarterRelief
+# The all-star scores load the high half of 9.0's address before a jump to the code that reads it;
+# dtk follows only the position that falls into it.
+- source: .text:0x80541808
+  type: ha
+  target: lbl_805FEE74
 
 block_relocations:
 # A table of 16-bit values (0x80646038, 0x200 bytes) whose halves 0x806F, 0x0000 happen to read as

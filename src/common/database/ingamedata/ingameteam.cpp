@@ -1265,7 +1265,7 @@ void cInGameTeam::LoadLeagueRanks()
     int teamIDs[MAX_LEAGUE_TEAMS];
     cTeamList<40> teams;
     int level = mRecord.mLevel;
-    fn_805371C4(&teams, fn_80539A84(level));
+    ListTeams(&teams, GetLevelTeams(level));
     int count = teams.GetCount();
     for (int i = 0; i < count; ++i) {
         teamIDs[i] = teams.Get();
@@ -1286,62 +1286,62 @@ void cInGameTeam::LoadLevelRanks(int level, const int* teams, int teamCount)
     cDatabaseTableManager* database = lbl_8061930C;
     unsigned int count = database->GetIndexedRowWordCount(mRecord.mKey);
     unsigned char row;
-    SortByBattingSplit(database, players, values, teams, teamCount, 1, level, 0);
+    SortByBattingSplit(database, players, values, teams, teamCount, 1, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 0, level);
-    SortByBattingTotal(database, players, values, teams, teamCount, 3, level, 0);
+    SortByBattingTotal(database, players, values, teams, teamCount, 3, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 1, level);
-    SortByBattingAverage(database, players, values, teams, teamCount, 0, level, 0);
+    SortByBattingAverage(database, players, values, teams, teamCount, 0, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 3, level);
-    SortByBattingTotal(database, players, values, teams, teamCount, 1, level, 0);
+    SortByBattingTotal(database, players, values, teams, teamCount, 1, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 2, level);
-    SortByBattingSplit(database, players, values, teams, teamCount, 3, level, 0);
+    SortByBattingSplit(database, players, values, teams, teamCount, 3, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 4, level);
-    SortByBattingSplit(database, players, values, teams, teamCount, 4, level, 0);
+    SortByBattingSplit(database, players, values, teams, teamCount, 4, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 5, level);
     if (cFESettings::Get()->IsFranchise())
-        SortByBattingAverage(database, players, values, teams, teamCount, 2, level, fn_80538DD8);
+        SortByBattingAverage(database, players, values, teams, teamCount, 2, level, IsRegularHitter, 1);
     else
-        SortByBattingAverage(database, players, values, teams, teamCount, 2, level, 0);
+        SortByBattingAverage(database, players, values, teams, teamCount, 2, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 6, level);
-    SortByBattingSplit(database, players, values, teams, teamCount, 0, level, 0);
+    SortByBattingSplit(database, players, values, teams, teamCount, 0, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetBattingRank(NUM_LEADERS, leaders, row, 7, level);
-    SortByPitchingTotal(database, players, values, teams, teamCount, 3, level, 0);
+    SortByPitchingTotal(database, players, values, teams, teamCount, 3, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetPitchingRank(NUM_LEADERS, leaders, row, 1, level);
-    SortByPitchingTotal(database, players, values, teams, teamCount, 4, level, 0);
+    SortByPitchingTotal(database, players, values, teams, teamCount, 4, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetPitchingRank(NUM_LEADERS, leaders, row, 2, level);
-    SortByPitchingTotal(database, players, values, teams, teamCount, 7, level, 0);
+    SortByPitchingTotal(database, players, values, teams, teamCount, 7, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetPitchingRank(NUM_LEADERS, leaders, row, 0, level);
-    SortByPitchingSplit(database, players, values, teams, teamCount, 2, level, 0);
+    SortByPitchingSplit(database, players, values, teams, teamCount, 2, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetPitchingRank(NUM_LEADERS, leaders, row, 4, level);
-    SortByPitchingSplit(database, players, values, teams, teamCount, 0, level, 0);
+    SortByPitchingSplit(database, players, values, teams, teamCount, 0, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetPitchingRank(NUM_LEADERS, leaders, row, 3, level);
-    SortByPitchingTotal(database, players, values, teams, teamCount, 1, level, 0);
+    SortByPitchingTotal(database, players, values, teams, teamCount, 1, level, 0, 1);
     GetLeaders(players, leaders, NUM_LEADERS);
     for (row = 0; row < count; ++row)
         SetPitchingRank(NUM_LEADERS, leaders, row, 5, level);
