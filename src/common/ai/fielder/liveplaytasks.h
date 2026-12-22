@@ -21,14 +21,15 @@ private:
     int mUpdate;                 // 0x00 -1 before the first one
 };
 
-// Up to three catch candidates and the index of the one the live-play AI is considering.
-// The name is ours. In progress: the roles of the surrounding state words are unresolved.
-class cCatchCandidates {
+// Up to three outs the fielders may go for, each a runner and a base, and the index of the one the
+// live-play AI is considering. The name is ours.
+// In progress: the roles of the surrounding state words are unresolved.
+class cOutCandidates {
 public:
-    cCatchCandidates() { ResetSelection(); }
-    virtual ~cCatchCandidates() {}
+    cOutCandidates() { ResetSelection(); }
+    virtual ~cOutCandidates() {}
 
-    // One candidate for fielding a live ball. The name is ours.
+    // One out the fielders may go for. The name is ours.
     // In progress: the meanings of some result fields are unknown.
     struct Candidate {
         Candidate()
@@ -39,28 +40,28 @@ public:
         void Reset();
         void ClearUnk20() { mUnk20 = 0; }
 
-        int mFielderSlot;        // 0x00 -1 if there is no candidate
-        int mUnk4;               // 0x04 candidate category
-        float mUnk8;             // 0x08 result compared against a fielding threshold
+        int mBase;               // 0x00 where to get the runner, -1 if there is no candidate
+        int mUnk4;               // 0x04 the kind of out
+        float mUnk8;             // 0x08 compared with a number of seconds, 99.0 on reset
         int mUnkC;               // 0x0C candidate result cleared on reset
         int mUnk10;              // 0x10 result value tested against 1
         int mUnk14;              // 0x14 candidate result cleared on reset
         int mUnk18;              // 0x18 result value tested against 1
         int mUnk1C;              // 0x1C result value tested against 1
-        int mUnk20;              // 0x20 result value reset before reconsidering the catch
-        cPlayer* mFielder;       // 0x24 0 until a player object is assigned
+        int mUnk20;              // 0x20 result value cleared when the outs are worked out anew
+        cPlayer* mRunner;        // 0x24 0 if there is no candidate
         int mUnk28;              // 0x28 candidate field cleared to -1 on reset
-        COORD3 mCatchPoint;      // 0x2C in inches, gNoCoords when unset
+        COORD3 mPoint;           // 0x2C the saved runner's point for kind 2, else gNoCoords
     };
 
     void Reset();
     void ResetSelection();
 
     void ClearUnk20();
-    cPlayer* GetFielder();
-    COORD3 GetCatchPoint();
-    int GetFielderSlot();
-    int GetNextFielderSlot();
+    cPlayer* GetRunner();
+    COORD3 GetPoint();
+    int GetBase();
+    int GetNextBase();
     int GetUnk4();
     int GetUnk10();
     float GetUnk8();
@@ -69,9 +70,11 @@ public:
     int GetUnk20();
     void ClearUnkB4() { mUnkB4 = 0; }
     int GetUnkB8() { return mUnkB8; }
+    void SetUnk0(float value) { mUnk0 = value; }
 
 private:
     friend class FieldingPredictor;
+    friend class cLivePlayAI;
 
     float mUnk0;                 // 0x00 -99.0 on full reset
     int mCount;                  // 0x04 number of current candidates
