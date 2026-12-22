@@ -12,6 +12,11 @@ struct ScriptDispatchRequest {
     ScriptDispatchArguments mArguments; // 0x04: argument block
 };
 
+// How likely each variant of a script is.
+struct ScriptVariantWeights {
+    float* mWeights; // one per variant, adding up to 1
+};
+
 // In progress. Only the scene reference and the script selection state are modeled.
 class cScriptManager : public cLibNode {
 public:
@@ -27,10 +32,11 @@ public:
     int SelectCloseGameScriptB();
     int SelectEventScriptA(const ScriptEventSelection& event);
     int SelectEventScriptB(const ScriptEventSelection& event);
-    void QueueWithOption(int id, void* context, const ScriptDispatchRequest& request);
-    void QueueWithoutOption(int id, void* context, const ScriptDispatchRequest& request);
-    void StartQueuedScript(int id, void* context, int arg3, int option, int arg5,
-                           const ScriptDispatchArguments* args);
+    void QueueWithOption(ScriptId id, cScriptRequestList* list, const ScriptDispatchRequest& request);
+    void QueueWithoutOption(ScriptId id, cScriptRequestList* list,
+                            const ScriptDispatchRequest& request);
+    void StartQueuedScript(ScriptId id, cScriptRequestList* list, int unk8, int reason, int team,
+                           ScriptDispatchArguments arguments = lbl_8068B828);
     void CollectCurrentSceneScripts();
     bool AreScenePlaybackLayersIdle();
     bool AreScenePlaybackLayersIdleForCue8();
@@ -51,6 +57,8 @@ private:
     int mSelectionSlots[7][25];      // 0x050: selected entries by group and index
     int mSelectionCounts[7];         // 0x30C: selections made in each group
     int mSelectionWord328;          // 0x328: cleared with the selection counts
+    char mPad32C[0x10];             // 0x32C..0x33B: unmodeled manager state
+    ScriptVariantWeights* mVariantWeights[SCRIPT_COUNT]; // 0x33C: null for a script whose variants are equally likely
 };
 
 // Script event arguments read by the two alternate selection tables.
