@@ -14,6 +14,7 @@
 #include "gc/exception/gameloop.h"
 #include "realcore/realsystem/inittmr.h"
 #include "realcore/realsystem/mutex.h"
+#include "unk/animclientregistry.h"
 #include "unk/audio.h"
 #include "unk/native_render_api.h"
 #include "unk/padinputmanager.h"
@@ -50,11 +51,7 @@ unsigned int CPU_detect();
 
 // Lets the controllers know which way the camera faces.
 void fn_802D75D4(cCameraView* camera);
-// Updates everything registered with an owner, and records the result for replays.
-void fn_803289C0(int owner);
-void fn_803289F0(int owner);
-
-void fn_8033E884(const char* message);
+void TraceProgress(const char* message);
 void EnsureRenderClientPool(int alternate);
 void ReleaseRenderClientPool();
 }
@@ -78,7 +75,7 @@ cGameLoop::cGameLoop()
     if (!gFirstGameLoop)
         gFirstGameLoop = this;
     mSampleScratch = (TimelineChunk*)new ((cMemHeap*)0) char[7500];
-    mSampleBuffer = new ((cMemHeap*)0) char[7500];
+    mPoseScratch = (TimelineChunk*)new ((cMemHeap*)0) char[7500];
     for (int i = 0; i < 3; ++i)
         mScenes[i] = 0;
 }
@@ -214,7 +211,7 @@ void cGameLoop::UpdateInput()
     fn_802D75D4(camera);
     MUTEX_unlock(&gControllerMutex);
     ++gInputUpdatesFinished;
-    fn_803289C0(0);
+    UpdateAnimOwner(0);
     if (mBlankFrames > 0)
         --mBlankFrames;
 }
@@ -230,7 +227,7 @@ void cGameLoop::TickScene(cTPScene* scene, int owner, int* timeAdvanced, int* ti
         lbl_8061EDF8->Slot4();
         gRunningGameUpdate = 1;
         float before = time;
-        fn_803289C0(owner);
+        UpdateAnimOwner(owner);
         gRunningGameUpdate = 0;
         time = scene->GetTime();
         if (before != time) {
@@ -238,7 +235,7 @@ void cGameLoop::TickScene(cTPScene* scene, int owner, int* timeAdvanced, int* ti
             *timeAdvanced = 1;
         }
         if ((scene->mFrameCount & 1) == 0)
-            fn_803289F0(owner);
+            RecordAnimOwner(owner);
     }
 }
 
@@ -261,7 +258,7 @@ int cGameLoop::Run()
     gInputUpdatesFinished = 0;
     gInputUpdatesStarted = 0;
     gPendingInputUpdates = 0;
-    fn_8033E958("top of game loop!\n");
+    ReportDebugMessage("top of game loop!\n");
     if (!cFEManager::Get()->GetInGame())
         CheckBigFileLimit();
     if (!gControllerMutexCreated) {
@@ -269,7 +266,7 @@ int cGameLoop::Run()
         gControllerMutexCreated = 1;
     }
     Init();
-    fn_8033E958("after init!\n");
+    ReportDebugMessage("after init!\n");
     ResetFrameStatistics();
     while (!mExitCode) {
         PollControllers();
@@ -416,7 +413,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
         assetManager->BindOverrideTextureSet(&source);
     }
     assetManager->AllocateTextureCaches(0);
-    fn_8033E884("end of LoadGameAssets");
+    TraceProgress("end of LoadGameAssets");
     return 1;
 }
 

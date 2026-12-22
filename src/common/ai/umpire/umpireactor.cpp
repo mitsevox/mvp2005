@@ -16,10 +16,10 @@
 #include "common/animation/movegoal.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
+#include "unk/animclientregistry.h"
 #include "unk/debugtext.h"
 
 extern "C" void InstallOwnedAction(cPlayerAction* action);
-extern "C" void fn_803295F0();
 
 static inline bool IsSamePoint(const COORD3& a, const COORD3& b) {
     return a.x == b.x && a.y == b.y && a.z == b.z;
@@ -415,7 +415,7 @@ void cUmpire::SignalOut(COORD3 position, cPlayer* runner, int isClose) {
         mMotion->Signal(position, UMPIRE_SIGNAL_OUT_CLOSE);
     else
         mMotion->Signal(position, UMPIRE_SIGNAL_OUT);
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // Calls a runner safe, once for each runner. There is no signal while the batter walks.

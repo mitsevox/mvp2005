@@ -164,7 +164,7 @@ void cFEFinanceTrends::UpdateGraph() {
         mGraph.SetBar(0, game, value);
 
         PackedCalendarDate date =
-            fn_80329FA0(lbl_8061930C->GetGameDay(mLedger->GetGame(game), 0));
+            GetDayDate(lbl_8061930C->GetGameDay(mLedger->GetGame(game), 0));
         if (month != date.month && !cSeason::Get()->IsPlayoffs()) {
             mGraph.SetBarName(GetMonthAbbreviationId(date.month - 1), game);
             month = date.month;

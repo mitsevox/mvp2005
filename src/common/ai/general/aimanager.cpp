@@ -30,6 +30,7 @@
 #include "common/script/scriptcommandcontext.h"
 #include "gc/exception/gameloop.h"
 #include "realcore/realmem.h"
+#include "unk/animclientregistry.h"
 #include "unk/debugpages.h"
 #include <stdlib.h>
 
@@ -40,7 +41,6 @@ extern "C" void fn_80176F4C(cBullpenAI* bullpen);
 extern "C" void fn_80178CF8(cBenchAI* bench);
 extern "C" void fn_80179D90(cTPScene* scene);
 extern "C" void fn_8017A1FC(cTPScene* scene);
-extern "C" void fn_803295F0();
 
 extern const float lbl_805EBA04;          // the margin of a call that anyone could see, for a pitch
 extern const float lbl_805EBA08;          // and for a play at a base
@@ -322,7 +322,7 @@ void cAIManager::SetUpHalfInning()
     mBenchAI->RefreshBench();
     mVisitInning = -1;
     RefreshRunRates();
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // Clears the pair on the field during a regular scene reset.
@@ -352,7 +352,7 @@ void cAIManager::SetUpPlay()
     mBenchAI->ResetForPlay();
     mUnk418 = 0;
     RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_SETUP_PLAY, 0, 0, 0);
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // Another batter has come up.
@@ -371,7 +371,7 @@ void cAIManager::OnBatterChange()
     mBenchAI->OnBatterChange();
     mVisitBatter = 0;
     RefreshRunRates();
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // The players are ready and the pitcher may throw. In a full game the situation is saved here.
@@ -411,7 +411,7 @@ void cAIManager::StartPlay()
     mScene->ReleaseAnimations();
     if (mScene->mMode == 0)
         SaveLineup(&gLastPlaySnapshot);
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // Refreshes defensive positioning, starts fielding mode four, and clears the pitcher state.
@@ -610,7 +610,7 @@ void cAIManager::FinishPlay()
     RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_END_OF_PLAY, 0, 0, 0);
     mInjuryState.OnPlayCleared(mScene);
     mScene->ReleaseAnimations();
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // Settles the runners and the batting order before the next play is set up.
@@ -630,7 +630,7 @@ void cAIManager::CleanUpPlay()
     }
     RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_CLEANUP_PLAY, 0, 0, 0);
     mScene->ReleaseAnimations();
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // The side is out. The bat and the ball are put away while the teams change places.
@@ -650,7 +650,7 @@ void cAIManager::EndHalfInning()
     }
     cEndOfHalfInningEvent event(&mScene->mSceneEventNode);
     RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // Updates pitcher tracking and clears runner assignments when the roster is refreshed.
@@ -660,7 +660,7 @@ void cAIManager::RefreshRosterAssignments()
         mDefSubstitution->NotifyRosterPitchers();
     mRunnerAI->ClearAssignments();
     mBullpenAI->AdvancePitcherCounters();
-    fn_803295F0();
+    RefreshAnimClients();
 }
 
 // The game is over: takes the ball away and the players off the field.
@@ -1510,10 +1510,10 @@ int cAIManager::ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPl
         event.mPosition = position;
         event.mDetail = eventDetail;
         RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-        fn_803295F0();
+        RefreshAnimClients();
         return 1;
     }
-    fn_803295F0();
+    RefreshAnimClients();
     return 0;
 }
 

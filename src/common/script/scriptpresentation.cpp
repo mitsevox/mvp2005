@@ -5,6 +5,7 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
+#include "unk/animclientregistry.h"
 #include "unk/native_render_api.h"
 #include "unk/particles.h"
 #include "unk/screeneffects.h"
@@ -16,8 +17,6 @@ extern "C" void fn_802D59C0(cPresentationCamera*, int, unsigned int);
 extern "C" void fn_802D5A64(cPresentationCamera*, int, unsigned int, unsigned int,
                            const cCameraHandheldSettings*, float, float, float,
                            float, float, float, int);
-extern "C" int GetRegisteredAnimOwnerIndex(cAnimClient* client);
-extern "C" void fn_80328E50(int owner, int, int);
 
 // Starts without selected cameras, damping, a duration override or a blend curve.
 cBlendCameras::cBlendCameras() : cScriptCommand(0xFFA19369)
@@ -826,7 +825,7 @@ void cScriptReplay::Begin(cScriptCommandContext* context, int, float, float, flo
         if (time >= last)
             time = last;
         view->SetTime(time);
-        fn_80328E50(GetRegisteredAnimOwnerIndex(scene), -1, 0);
+        PoseAnimOwner(GetRegisteredAnimOwnerIndex(scene), -1, 0);
     } else {
         view->SetReplay(0);
         view->SetTime(scene->GetLiveTime() + 0.5f);

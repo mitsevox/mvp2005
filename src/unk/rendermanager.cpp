@@ -500,7 +500,7 @@ void cRenderManager::EndPicture(int mode)
         if (gForceVSyncOff != lbl_8061FF10) {
             lbl_8061FF10 = gForceVSyncOff;
             mpTargets->mpContext->SetSyncToVBL(!gForceVSyncOff);
-            fn_8033E958("%d Switching it\n", lbl_8061E9F4);
+            ReportDebugMessage("%d Switching it\n", lbl_8061E9F4);
         }
     }
 }
@@ -983,7 +983,7 @@ void cRenderManager::DrawLoadingProgress(int bar, float progress)
     }
     if (mLoadingBar == bar) {
         static int startTime = TIMER_getticks();
-        fn_8033E958("DrawLoadingProgress: %d, %.3f @ %.3f seconds\n", bar, progress,
+        ReportDebugMessage("DrawLoadingProgress: %d, %.3f @ %.3f seconds\n", bar, progress,
                     (float)(TIMER_getticks() - startTime) / (float)TIMER_getfrequency());
         EAGL::TAR* texture = mLoadingBarTexture;
         if (progress > 1.0f)

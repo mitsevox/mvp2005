@@ -23,6 +23,7 @@
 #include "eagl/tevstage.h"
 #include "gc/exception/floatcolor.h"
 #include "unk/actorrenderclient.h"
+#include "unk/animclientregistry.h"
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -30,7 +31,6 @@
 #include "unk/scenerender.h"
 #include <math.h>
 
-extern "C" int FindAnimOwnerSlot(void* owner);
 // The tuning of throws and of the way the ball is turned in the hand.
 extern cBallTunables* gBallTuning;
 // Whether the ball of a replay looks for the samples that the play left.

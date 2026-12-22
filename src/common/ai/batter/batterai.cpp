@@ -56,9 +56,7 @@ void InstallOwnedAction(cPlayerAction* action);
 void ReturnOwnedActionChain(cPlayerAction* action);
 }
 
-// Two zero vectors that no batter code reads.
-static COORD2 gUnk8068C408 = gZeroCoord2;
-static COORD3 gUnk8068C410 = gZeroCoord3;
+#include "common/ai/general/zeropoints.h"
 
 // The power a hit's share of the top speed is raised to.
 float gHitSpeedCurve = 1.05f;

@@ -136,7 +136,7 @@ public:
     virtual ~cCPUDecisionsPage() {}
     virtual void Enter();
     virtual void Leave();
-    virtual void HandleButton(int button);
+    virtual void HandleButton(int button) { cMenuPages::HandleButton(button); }
 
 private:
     cMenuYesNo mAlwaysPickoff; // 0x2E0
@@ -149,7 +149,7 @@ public:
     virtual ~cCatchPerformancePage() {}
     virtual void Enter();
     virtual void Leave();
-    virtual void HandleButton(int button);
+    virtual void HandleButton(int button) { cMenuPages::HandleButton(button); }
 
 private:
     cMenuYesNo mMissNextBall;           // 0x2E0
