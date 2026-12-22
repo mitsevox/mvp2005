@@ -228,10 +228,10 @@ void cInGameTeam::ResetGameData()
             mPlayers.mStats[STATS_THIS_GAME].mBattingSplits[split]->ClearRow(row);
         }
     }
-    mUnk104 = 1.0f;
-    mUnk108 = 0;
-    mUnk10C = 0;
-    mUnk110 = 0;
+    mUmpirePatience = 1.0f;
+    mManagerEjected = 0;
+    mArguedPitch = 0;
+    mArguedInning = 0;
     mMoodBoost = 0;
     mAttributeModifier.Reset();
 }

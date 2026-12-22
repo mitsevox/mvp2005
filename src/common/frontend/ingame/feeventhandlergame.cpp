@@ -163,8 +163,8 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         if (overWall) {
             if (mScreen) {
                 if (overWall->mRuling == cOverWallEvent::RULING_HOME_RUN) {
-                    if (overWall->mUnk10 == 1)
-                        ShowMessage(FE_MESSAGE_HOME_RUN_2, TEAM_AT_BAT);
+                    if (overWall->mGrandSlam == 1)
+                        ShowMessage(FE_MESSAGE_GRAND_SLAM, TEAM_AT_BAT);
                     else
                         ShowMessage(FE_MESSAGE_HOME_RUN, TEAM_AT_BAT);
                 } else if (overWall->mRuling == cOverWallEvent::RULING_GROUND_RULE_DOUBLE) {
@@ -188,7 +188,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
         break;
     case BALLEVENT_STRIKEOUT: {
         cStrikeoutEvent* strikeout = GAME_EVENT(cStrikeoutEvent, payload, BALLEVENT_STRIKEOUT);
-        if (!strikeout->mDropped) {
+        if (!strikeout->mBlownCall) {
             if (mScreen) {
                 ShowMessage(FE_MESSAGE_STRIKEOUT, TEAM_IN_FIELD);
             } else {
@@ -231,7 +231,7 @@ int cFEEventHandlerGame::OnEvent(int event, cGameEvent* payload, int value) {
     case UMPIREEVENT_RUNNEROUT: {
         ++mOuts;
         cRunnerOutEvent* out = GAME_EVENT(cRunnerOutEvent, payload, event);
-        if (out->GetKind() != OUT_STRIKEOUT && out->GetKind() != OUT_FOUL_FLY) {
+        if (out->GetKind() != OUT_STRIKEOUT && out->GetKind() != OUT_INFIELD_FLY) {
             if (mScreen) {
                 ShowMessage(FE_MESSAGE_OUT, TEAM_IN_FIELD);
             } else {

@@ -270,6 +270,8 @@ public:
     bool HasFieldingDisplayTimeExpired();
     float GetElapsedFieldingTime();
     void ClearRecentFielderSlots();
+    // The slot of the fielder who had the ball before the last one, or -1.
+    int GetPreviousFielderSlot() const { return mRecentFielders.mPreviousSlot; }
     void SetUnkBC();
     int GetTrackedFielderValue(int slot);
     int GetTrackedFielderSlot();

@@ -761,15 +761,13 @@ void cPlayerPart58C::SetLateTagCall(int pending)
     }
 }
 
-extern "C" void fn_801BD3BC(cUmpireAI* umpire, cPlayer* fielder, cPlayer* runner);
-
 // Has the umpire rule on the tag when the late call is due, unless the runner is safe by then.
 void cPlayerPart58C::UpdateLateTagCall()
 {
     if (mLateTagTime != 0.0f && mPlayer->mScene->GetFrameTime() > mLateTagTime
         && mSafeTime == 0.0f) {
-        fn_801BD3BC(mPlayer->mScene->mUnk700->mUmpireAI, mPlayer->mScene->mBall->mAttachedPlayer,
-                    mPlayer);
+        mPlayer->mScene->mUnk700->mUmpireAI->RuleTagOut(mPlayer->mScene->mBall->mAttachedPlayer,
+                                                        mPlayer);
         SetLateTagCall(0);
     }
 }

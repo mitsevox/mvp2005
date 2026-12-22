@@ -12,6 +12,7 @@
 #include "common/ai/fielder/fielderai.h"
 #include "common/ai/general/gameevent.h"
 #include "common/ai/general/stadium.h"
+#include "common/ai/general/zeropoints.h"
 #include "common/ai/physics/bat.h"
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/team/defstrategymgr.h"
@@ -34,29 +35,21 @@
 #include <stdlib.h>
 
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
-extern unsigned int lbl_8068BE9C; // name hash of the mixer in use
 extern "C" void fn_80176884(cBullpenAI* bullpen);
 extern "C" void fn_80176C4C(cBullpenAI* bullpen);
 extern "C" void fn_80176F4C(cBullpenAI* bullpen);
 extern "C" void fn_80178CF8(cBenchAI* bench);
 extern "C" void fn_80179D90(cTPScene* scene);
 extern "C" void fn_8017A1FC(cTPScene* scene);
-extern "C" void fn_801BAB5C(cUmpireAI* umpire);
-extern "C" int fn_801BAC74(cUmpireAI* umpire, int side, float heat, TimelineEvent* call);
-extern "C" void fn_801BAE90(cUmpireAI* umpire);
-extern "C" void fn_801BAF08(cUmpireAI* umpire);
-extern "C" void fn_801BAFA4(cUmpireAI* umpire);
-extern "C" void fn_801BB1E0(cUmpireAI* umpire);
-extern "C" void fn_801BB544(cUmpireAI* umpire, int hitByPitch, int intentional);
-extern "C" void fn_801BB994(cUmpireAI* umpire);
-extern "C" void fn_801BB800(cUmpireAI* umpire, int event, cBallActor* ball, cPlayer* player, int detail);
 
 extern const float lbl_805EBA04;          // the margin of a call that anyone could see, for a pitch
 extern const float lbl_805EBA08;          // and for a play at a base
 extern bool gReloadCurrentPlayOnRestart;  // debug menu: a restart goes back to the last play
 extern int lbl_8061F92C;                  // holds the AI still
 extern bool gDifferentRandomWhenReloading; // debug menu: the play goes another way each time
-extern cLineupSnapshot gLastPlaySnapshot; // the situation at the start of the last play
+
+// The situation at the start of the last play.
+cLineupSnapshot gLastPlaySnapshot(0);
 
 // Builds every part of the AI for a scene.
 cAIManager::cAIManager(cTPScene* scene)
@@ -200,7 +193,7 @@ void cAIManager::Update()
     if (!mScene->IsBetweenPlays()) {
         if (mScene->mMode == 0)
             mRunnerAI->RefreshLeadTuning();
-        fn_801BAB5C(mUmpireAI);
+        mUmpireAI->Update();
         mBenchAI->UpdateFrame();
         if (mScene->mMode == 0) {
             if (mScene->mBackend->mGame.mState->mState.GetOuts() <= 2) {
@@ -372,7 +365,7 @@ void cAIManager::OnBatterChange()
         mDefSubstitution->CheckPitcherSubstitutions();
         mOffSubstitution->CheckBattingOrderChange();
     }
-    fn_801BAE90(mUmpireAI);
+    mUmpireAI->OnBatterChange();
     mFielderAI->ClearWindupState();
     mRunnerAI->ClearWindupAssignment();
     mBenchAI->OnBatterChange();
@@ -406,7 +399,7 @@ void cAIManager::StartPlay()
         mDefSubstitution->ApplyPendingPitcherChanges();
         mOffSubstitution->PrepareForNextPitch();
     }
-    fn_801BAFA4(mUmpireAI);
+    mUmpireAI->StartPlay();
     mFielderAI->PreparePitch();
     mRunnerAI->StartOfPlay();
     mBenchAI->RefreshForPitch();
@@ -439,7 +432,7 @@ void cAIManager::SetFieldingMode7(int)
 // The pitcher has thrown to a base.
 void cAIManager::OnPickoffThrow(const cPickoffThrowEvent* event)
 {
-    mUmpireAI->UseLiveBallStateFour();
+    mUmpireAI->OnPickoffThrow();
     mRunnerAI->OnPickoffThrow(event);
     mPitcherAI->OnPickoffThrow(event);
     mUnk3A4->OnPickoffThrow(event);
@@ -478,7 +471,7 @@ void cAIManager::OnPitchBounce()
 // Tells every part of the AI of a moment the fielders report. In progress: which moment it is.
 void cAIManager::OnEvent8017B5F4(int stealing)
 {
-    fn_801BB1E0(mUmpireAI);
+    mUmpireAI->JudgePitch(stealing);
     mFielderAI->EnterMode7Unless8(stealing);
     mRunnerAI->OnEvent8017B5F4(stealing);
     mPitcherAI->OnEvent8017B5F4(stealing);
@@ -501,7 +494,7 @@ void cAIManager::WalkBatter(int hitByPitch, int intentional)
 {
     if (intentional == 1)
         RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_UNCONVENTIONAL_START_OF_PLAY, 0, 0, 0);
-    fn_801BB544(mUmpireAI, hitByPitch, intentional);
+    mUmpireAI->WalkBatter(hitByPitch, intentional);
     mFielderAI->EnterMode8IfRequested(hitByPitch, intentional);
     mRunnerAI->OnBatterRunDecision(hitByPitch, intentional);
     mPitcherAI->OnEvent8017B6C0(hitByPitch, intentional);
@@ -594,7 +587,7 @@ void cAIManager::OnRunnerRemoved(cPlayer* runner, cPlayer* fielder, int reason)
 // Gives the umpire the ball event and the player involved in it.
 void cAIManager::OnBallPlayEvent(int event, cBallActor* ball, cPlayer* player, int detail)
 {
-    fn_801BB800(mUmpireAI, event, ball, player, detail);
+    mUmpireAI->OnBallPlayEvent(event, ball, player, detail);
 }
 
 // Tells the fielders that the ball was knocked off its path or dropped, and by which player if one
@@ -612,7 +605,7 @@ void cAIManager::FinishPlay()
     mUnk3A4->OnEndOfPlay();
     mRunnerAI->ClearPlay();
     mPitcherAI->OnEndOfPlay();
-    fn_801BB994(mUmpireAI);
+    mUmpireAI->FinishPlay();
     mUnk410 = 0;
     RaiseEvent(&mScene->mSceneEventNode, BASEBALLEVENT_END_OF_PLAY, 0, 0, 0);
     mInjuryState.OnPlayCleared(mScene);
@@ -643,7 +636,7 @@ void cAIManager::CleanUpPlay()
 // The side is out. The bat and the ball are put away while the teams change places.
 void cAIManager::EndHalfInning()
 {
-    fn_801BAF08(mUmpireAI);
+    mUmpireAI->EndHalfInning();
     mPitcherAI->ClearUnkCAndUnk18();
     mFielderAI->Unk801DBD5C();
     mRunnerAI->RemoveRunnersFromPlay();
@@ -959,7 +952,7 @@ bool cAIManager::CanVisitMound()
 bool cAIManager::CanArgue(int side)
 {
     cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
-    if (!team->mUnk108 && !team->mUnk10C && mArgumentSide == 2) {
+    if (!team->mManagerEjected && !team->mArguedPitch && mArgumentSide == 2) {
         if (!mScene->mSamples.GetCachedPlayer(kSlotBatter))
             return false;
         return true;
@@ -1046,7 +1039,7 @@ bool cAIManager::ShouldCPUArgue(int side)
     if (!CanArgue(side) || mArgumentSide != 2 || team->mGameStakes > 1
         || team->GetRuns() - other->GetRuns() > 3)
         return false;
-    if (team->mUnk110)
+    if (team->mArguedInning)
         return false;
     TimelineEvent call = FindDisputedCall(side);
     if (!call.IsSet() || call.mKind == BALLEVENT_BALL || call.mKind == BALLEVENT_STRIKE)
@@ -1092,7 +1085,7 @@ void cAIManager::FinishArgument(float heat, int* umpireResult, int* playerResult
     cManagerArguesCallEvent event;
     event.Set(heat, mArguingSide);
     RaiseEvent(&mScene->mSceneEventNode, event.mCode, &event, 0, 0);
-    *umpireResult = fn_801BAC74(mUmpireAI, mArguingSide, heat, &mDisputedCall);
+    *umpireResult = mUmpireAI->EndArgument(mArguingSide, heat, &mDisputedCall);
     *playerResult = mBenchAI->ApplyArgumentRatingAdjustment(mArguingSide, heat, &mDisputedCall);
     mArgumentHeat = 0.0f;
     mArguingSide = 2;
@@ -1739,6 +1732,9 @@ cAIEmotionState::EventHandler cAIEmotionState::sEventHandlers[10] = {
 // The mixer tag used to file its registered knobs.
 static const char* gEmotionMixerTag = "emo";
 
+// The name the mixer in use is filed under.
+static unsigned int gEmotionMixerName = HashString("emotion", 0);
+
 // Enrolls the record under the emotion mixer's tuning type.
 cEmotionMixer::cEmotionMixer() : cTunables(0xEF8A9748)
 {
@@ -1822,7 +1818,7 @@ cAIEmotionState::cAIEmotionState(cTPScene* scene)
       mUnk44(0.0f), mUnk48(0), mLastSample(-1), mUnk1E0(0), mStadiumIntensity(0), mTeamMatchup(0),
       mAllStarGame(0), mRegularGame(0), mPlayOffs(0), mWorldSeries(0), mUnk1FC(0)
 {
-    mMixer = cEmotionMixer::Find(lbl_8068BE9C);
+    mMixer = cEmotionMixer::Find(gEmotionMixerName);
 
     cBackend* setup = mScene->mBackend;
     cInGameTeam& home = setup->mGame.mState->mTeams[TEAM_HOME];

@@ -199,11 +199,12 @@ declared	cRenderManagerBase::Slot4	src/unk/native_render_api.h
 declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
 declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
+declared	cScenePair::PairSlot17	src/common/ai/scenes/scenepair.h
+declared	cScenePair::PairSlot18	src/common/ai/scenes/scenepair.h
 declared	cSceneUnk724::ClientSlot5	src/unk/scenerender.h
 declared	cSlideEvent::SetUnkC	src/common/ai/general/gameevent.h
 declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
-declared	cStadiumScoreboard::ClientSlot5	src/common/ai/general/stadium.h
 declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
 declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cThrowEvent::SetUnk10	src/common/ai/general/gameevent.h
@@ -455,6 +456,7 @@ symbol	Unk80178720__12cBullpenPair	0x80178720
 symbol	Unk80178944__12cBullpenPair	0x80178944
 symbol	Slot8__13cEmotionMixer	0x8017F424
 symbol	ClientSlot5__8cStadium	0x8018255C
+symbol	ClientSlot5__18cStadiumScoreboard	0x801868D4
 symbol	ClientSlot5__10cBallActor	0x801873A4
 symbol	Slot11__10cBallActor	0x80188F90
 symbol	Unk8018AA44__Fi	0x8018AA44
@@ -471,8 +473,7 @@ symbol	ClientSlot5__8cTPScene	0x801A292C
 symbol	Unk801AE75C__15cOffStrategyMgr	0x801AE75C
 symbol	Slot8__14cStealTunables	0x801B0ACC
 symbol	Slot8__16cHitNRunTunables	0x801B108C
-symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0
-symbol	Unk801BCFA8__9cUmpireAIiP7cPlayer	0x801BCFA8
+symbol	ClientSlot5__7cUmpire	0x801B6A4C
 symbol	ClientSlot5__10cSceneBase	0x801C156C
 symbol	GetUnkA8__10cSceneBase	0x801C1578
 symbol	GetUnkB0__10cSceneBase	0x801C1580
