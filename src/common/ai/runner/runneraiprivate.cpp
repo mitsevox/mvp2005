@@ -34,7 +34,6 @@ cPlayerAction* CreateFlyBallAction(cScene* scene, cPlayer* runner, cRunnerComman
 extern "C" {
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
-void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
 int fn_801A37D8(cScene* scene);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
@@ -1551,7 +1550,7 @@ void cRunnerFieldContext::UpdateFieldingEstimateContext() {
 
     cPlayer* selected = mFielder->GetSelectedFielder();
     if (selected && HasFlag12Catch(selected)) {
-        fn_801DC988(mFielder, &mCatch.mFielder, &mCatch.mPoint, &mCatch.mTime);
+        mFielder->FindFirstCatch(&mCatch.mFielder, &mCatch.mPoint, &mCatch.mTime);
         if (mCatch.mFielder && !HasFlag12Catch(mCatch.mFielder))
             mCatch.mUnk18 = 1;
     }

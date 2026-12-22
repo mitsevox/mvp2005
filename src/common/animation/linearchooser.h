@@ -16,18 +16,6 @@ struct cLinearEntry {
     float mMax;              // 0xC
 };
 
-// The object with the vtable at 0x8065F9B0, which holds only its destructor. It has no data: the
-// linear chooser and the fielder code build one on the stack (a vtable store and nothing else)
-// and call 0x8020D028 on it. Stand-in until the code that owns it is read.
-class cUnk8065F9B0 {
-public:
-    cUnk8065F9B0() {}
-    virtual ~cUnk8065F9B0() {}
-
-    // Returns a point from player and the two points (0x8020D028).
-    COORD3 Unk8020D028(cPlayer* player, COORD3 from, COORD3 to);
-};
-
 // The animations a cLinearChooser picks among, read from text: a count, then count
 // "name,min,unused,max" entries, then the value a player with fixed animations uses, each ended
 // by '#'.
