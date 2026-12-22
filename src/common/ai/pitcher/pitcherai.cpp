@@ -16,6 +16,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+// A debug check of the pitcher's own numbers. The release build works out the condition and drops the
+// result.
+#define PITCH_CHECK(cond) ((void)(cond))
+
 // Starts a play without a pitch and tells every AI.
 extern "C" void fn_8017B6C0(cAIManager* manager, int, int);
 // Moves a player straight to a point and a heading.
@@ -439,7 +443,7 @@ void cPitcherAIUnk38::PitchTable::Update()
         mAll[i].mWeight = score / sum;
         total += mAll[i].mWeight;
     }
-    abs(total - 1.0f);
+    PITCH_CHECK(abs(total - 1.0f) < 0.01f);
 
     if (mCloseScoreCount > 0) {
         sum = 0.0f;
@@ -459,7 +463,7 @@ void cPitcherAIUnk38::PitchTable::Update()
             mCloseScores[i].mWeight = score / sum;
             total += mCloseScores[i].mWeight;
         }
-        abs(total - 1.0f);
+        PITCH_CHECK(abs(total - 1.0f) < 0.01f);
     }
     if (mGroup2Count > 0) {
         sum = 0.0f;
@@ -479,7 +483,7 @@ void cPitcherAIUnk38::PitchTable::Update()
             mGroup2[i].mWeight = score / sum;
             total += mGroup2[i].mWeight;
         }
-        abs(total - 1.0f);
+        PITCH_CHECK(abs(total - 1.0f) < 0.01f);
     }
     if (mGroup1Count > 0) {
         sum = 0.0f;
@@ -499,7 +503,7 @@ void cPitcherAIUnk38::PitchTable::Update()
             mGroup1[i].mWeight = score / sum;
             total += mGroup1[i].mWeight;
         }
-        abs(total - 1.0f);
+        PITCH_CHECK(abs(total - 1.0f) < 0.01f);
     }
 }
 
