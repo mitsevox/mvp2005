@@ -13,6 +13,7 @@ class	LivePlayUnk14	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk20	src/common/ai/fielder/liveplaydata.h
 class	LivePlayUnk58	src/common/ai/fielder/liveplaydata.h
 class	StatelessF3	src/eagl/eaglanim.h
+class	TaskUnk8	src/realmemcard/gc_interface.h
 class	Unk4	src/common/ai/pitcher/pitcheraiprivate.h
 class	Unk80048A10	src/unk/audio.h
 class	Unk800A6D30	src/common/database/ingamedata/backend.h
@@ -72,6 +73,7 @@ declared	Commentary::HasUnk74	src/unk/audio.h
 declared	DatabaseStandings::Unk08	src/unk/unk_8052A208.cpp
 declared	DatabaseStandings::Unk10	src/unk/unk_8052A208.cpp
 declared	DatabaseStandings::Unk18	src/unk/unk_8052A208.cpp
+declared	GCInterface::UpdateTaskUnk8	src/realmemcard/gc_interface.h
 declared	GeomIntersection::Unk08	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk10	src/common/geomlib/geom.h
 declared	GeomIntersection::Unk18	src/common/geomlib/geom.h
@@ -248,7 +250,11 @@ declared	cRenderManagerBase::Slot1	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot2	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot3	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot4	src/unk/native_render_api.h
+declared	cRunnerCommand::GetUnk20	src/common/ai/runner/runassignment.h
+declared	cRunnerCommand::SetUnk18	src/common/ai/runner/runassignment.h
+declared	cRunnerCommand::SetUnk1C	src/common/ai/runner/runassignment.h
 declared	cSubContainer::SubContainerSlot23	src/gamelib/animlib/animgraph.h
+declared	cUserPickupBallGoal::GetUnk48	src/common/animation/userpickupballgoal.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
 symbol	Speech_Unk6075__Fii	0x8001AA84
 symbol	Speech_Unk6077__Fiii	0x8001AAE0
@@ -702,14 +708,13 @@ symbol	Unk802591CC__9cRunnerAIPCv	0x802591CC
 symbol	Unk8025E55C__16cRunnerAIPrivateP7cPlayer	0x8025E55C
 symbol	SetUnk4C4__16cRunnerAIPrivateP7cPlayeri	0x8025F860
 symbol	ClearUnk4C4__16cRunnerAIPrivate	0x8025F878
-symbol	Unk802649B4__16cRunnerAIPrivate	0x802649B4
 symbol	Unk80265858__16cRunnerAIPrivate	0x80265858
 symbol	Unk80265878__16cRunnerAIPrivatePCv	0x80265878
 symbol	Unk8026587C__16cRunnerAIPrivate	0x8026587C
 symbol	Unk80265A80__16cRunnerAIPrivate	0x80265A80
 symbol	Unk80265EA4__16cRunnerAIPrivate	0x80265EA4
 symbol	Unk802665DC__19cRunnerFieldContextiii	0x802665DC
-symbol	Unk8026774C__19cRunnerFieldContextRC6COORD3f	0x8026774C
+symbol	Unk8026774C__19cRunnerFieldContextG6COORD3f	0x8026774C
 symbol	GetUnk4C4__16cRunnerAIPrivateP7cPlayer	0x8026BE3C
 symbol	ClientSlot5__10cAnimActor	0x8026CA58
 symbol	Unk8026DB3C__FP7cPlayerP13cChooseTarget	0x8026DB3C
@@ -836,6 +841,7 @@ symbol	ChooserSlot12__8cChooserP7cChoiceP14cChooseContexti	0x8038B860
 symbol	ChooserSlot14__8cChooserP7cChoiceP14cChooseContext	0x8038B868
 symbol	ChooserSlot15__8cChooser	0x8038B89C
 symbol	ChooserSlot16__8cChooseri	0x8038B8A4
+symbol	UpdateTaskUnk8__Q26Realmc11GCInterface	0x803F4EE4
 symbol	Unk238__13cFEDraftOrder	0x804481C0
 symbol	Unk240__13cFEDraftOrder	0x80448214
 symbol	Unk80448334__13cFEDraftOrder	0x80448334
@@ -1022,6 +1028,7 @@ unit	realcore/realmem/Unk803ED95C.cpp	0x803ED95C
 unit	realcore/realmem/Unk803EDF10.cpp	0x803EDF10
 unit	realcore/realmem/Unk803EE5A0.cpp	0x803EE5A0
 unit	realmemcard/Unk803F13A0.cpp	0x803F13A0
+unit	realmemcard/Unk803F24E8.cpp	0x803F24E8
 unit	realcore/realfile/Unk803FC190.cpp	0x803FC190
 unit	realcore/realfile/Unk803FC798.cpp	0x803FC798
 unit	realcore/realsystem/Unk80400498.cpp	0x80400498

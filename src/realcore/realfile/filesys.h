@@ -21,7 +21,7 @@ union FileOpToken {
 struct FILEOPERATION_def {
     FileOpToken token;
     int canceled;
-    int status;
+    volatile int status;
     int error;
     int priority;
     void* callbackData;
@@ -74,6 +74,9 @@ extern unsigned char* lbl_806EEAAC;
 extern unsigned int lbl_806EEAA8;
 
 extern "C" {
+int FILESYS_overhead(int handles, int queueSize, int operations);
+int FILESYS_init(int handles, int queueSize, int operations);
+int FILESYS_initadr(int handles, int queueSize, int operations, void* arena);
 int FILESYS_getopts(FILESYSOPTS* opts);
 int FILESYS_setopts(const FILESYSOPTS* opts);
 int FILESYS_opstatus(FILEOP op);

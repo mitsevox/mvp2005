@@ -44,5 +44,5 @@ void GeomSphere::Prepare() {
         v4copy(&mSweep, GeomVec4(0.0f, -1.0f, 0.0f, 0.0f));
     mRay.Set(mPrevCenter, mSweep, mRadius, mSweepLength);
     mRay.Material() = Material();
-    mRay.Transform(&gIdentityMatrix, true);
+    mRay.Transform(&gIdentityMatrix.matrix, true);
 }

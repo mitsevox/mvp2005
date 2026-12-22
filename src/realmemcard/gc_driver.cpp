@@ -10,6 +10,28 @@ namespace Realmc {
 
 enum { SportsBioCard = 1 };
 
+// Room for one title line in the card menu.
+enum { kMenuLineSize = 32 };
+
+// Takes the mount area and one buffered sector from the game's allocator, starts the card library and
+// remembers the disc's game and company codes, which mark the game's own saves on a card.
+GCDriver::GCDriver(const SystemInterface& system) {
+    mAllocator = system.mAllocator;
+    mSectorSize = lbl_806EEA80;
+    lbl_806EEA84 = 0;
+    lbl_806EEA88 = 0;
+    mMountWorkArea = mAllocator->Alloc(CARD_WORKAREA_SIZE,
+                                       EA::TagValuePair(EA::Allocator::ATT_NAME, "Memcard Work Area") +
+                                           EA::TagValuePair(EA::Allocator::ATT_ALIGNMENT, 32));
+    mSectorBuffer = (char*)mAllocator->Alloc(mSectorSize,
+                                             EA::TagValuePair(EA::Allocator::ATT_NAME, "Memcard I/O Buffer") +
+                                                 EA::TagValuePair(EA::Allocator::ATT_ALIGNMENT, 32));
+    CARDInit();
+    DVDDiskID* disk = DVDGetCurrentDiskID();
+    strncpy(mGameName, disk->gameName, 4);
+    strncpy(mCompany, disk->company, 2);
+}
+
 // Returns the SDK mount area and buffered sector to the installed allocator.
 GCDriver::~GCDriver() {
     mAllocator->Free(mMountWorkArea, 0);
@@ -69,76 +91,6 @@ CardResult GCDriver::CardExists(const CardID& card) {
         result = CardWrongDevice;
     }
     return result;
-}
-
-// Sets the save's directory status so the card menu can show its banner and animated icon.
-int GCDriver::SetHeaderInfo(GcFileDescriptor* file) {
-    memset(&file->mStatus, 0, sizeof(file->mStatus));
-    const BannerInfo* banner = file->mFile.mBanner;
-    const unsigned int commentAddress = sizeof(file->mFile.mSize);
-    CARDSetCommentAddress(&file->mStatus, commentAddress);
-    CARDSetIconAddress(&file->mStatus, commentAddress + CARD_COMMENT_SIZE);
-
-    if (banner) {
-        if (!banner->mFormat) {
-            CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_RGB5A3);
-        } else {
-            CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_C8);
-        }
-    } else {
-        CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_NONE);
-    }
-
-    int count = file->mFile.mIcon->mFrameCount;
-    if (count < CARD_ICON_MAX) {
-        CARDSetIconFormat(&file->mStatus, count, CARD_STAT_ICON_NONE);
-        CARDSetIconSpeed(&file->mStatus, count, CARD_STAT_SPEED_END);
-    }
-
-    const int CARD_STAT_ANIM_MASK = 4;
-    if (file->mFile.mIcon->mAnimation == 2) {
-        CARDSetIconAnim(&file->mStatus, CARD_STAT_ANIM_MASK);
-    } else if (file->mFile.mIcon->mAnimation == 1) {
-        CARDSetIconAnim(&file->mStatus, 0);
-    }
-
-    CARDStat* status = &file->mStatus;
-    int i = 0;
-    if (i < count) {
-        const IconInfo* icon = file->mFile.mIcon;
-        do {
-            if (!icon->mPaletteEncoding) {
-                CARDSetIconFormat(&file->mStatus, i, CARD_STAT_ICON_RGB5A3);
-            } else {
-                CARDSetIconFormat(&file->mStatus, i, CARD_STAT_ICON_C8);
-            }
-            switch (file->mFile.mIcon->mFrameSpeed[i]) {
-            case 1:
-                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_SLOW);
-                break;
-            case 2:
-                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_MIDDLE);
-                break;
-            case 3:
-                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_FAST);
-                break;
-            default:
-                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_MIDDLE);
-                break;
-            }
-        } while (++i < count);
-    }
-
-    int result;
-    do {
-        result = CARDSetStatus(file->mCard.mChannel, file->mFileNumber, status);
-        lbl_806EEA34->Yield(1);
-    } while (result == CARD_RESULT_BUSY);
-
-    if (ConvertCardResult(result) != CardReady) {
-        return -1;
-    }
-    return 0;
 }
 
 // Rounds the payload and metadata up to complete sectors. The optional output is the metadata size.
@@ -286,9 +238,9 @@ CardResult GCDriver::OpenFile(const CardID& card, const FileInfo* file, FileOpen
         } else {
             result = DeleteFile(card, file);
             if (result != CardIOError) {
-                blocks *= mSectorSize;
+                unsigned int fileSize = blocks * mSectorSize;
                 do {
-                    sdkResult = CARDCreate(card.mChannel, file->mName, blocks, &descriptor->mCardFile);
+                    sdkResult = CARDCreate(card.mChannel, file->mName, fileSize, &descriptor->mCardFile);
                     lbl_806EEA34->Yield(1);
                 } while (sdkResult == CARD_RESULT_BUSY);
             } else {
@@ -325,7 +277,9 @@ CardResult GCDriver::OpenFile(const CardID& card, const FileInfo* file, FileOpen
         } else {
             descriptor->mBuffered = 1;
             if (mode & FileOpenCreate) {
-                if (WriteHeaderData(descriptor) != CardReady || SetHeaderInfo(descriptor) == -1) {
+                if (WriteHeaderData(descriptor) != CardReady) {
+                    result = CardFatalError;
+                } else if (SetHeaderInfo(descriptor) == -1) {
                     result = CardFatalError;
                 }
             } else {
@@ -337,6 +291,79 @@ CardResult GCDriver::OpenFile(const CardID& card, const FileInfo* file, FileOpen
                 *openedFile = 0;
             }
         }
+    }
+    return result;
+}
+
+// Writes the header that precedes the game's data in a save file: the size, the two title lines of the
+// card menu, the banner and icon pictures, and the byte sum that VerifyHeaderChecksum compares.
+CardResult GCDriver::WriteHeaderData(GcFileDescriptor* file) {
+    CardResult result = CardReady;
+    FileInfo& info = file->mFile;
+    if (WriteFile(file, &info.mSize, sizeof(info.mSize), 0) == CardFatalError) {
+        result = CardFatalError;
+    }
+
+    unsigned int fileSize = info.mSize;
+    int checksum = 0;
+    signed char* data = (signed char*)&fileSize;
+    for (int i = 0; i < (int)sizeof(fileSize); ++i) {
+        checksum += *data++;
+    }
+
+    char line[kMenuLineSize];
+    int length = info.mTitleLength;
+    if (length > kMenuLineSize) {
+        length = kMenuLineSize;
+    }
+    memset(line, 0, sizeof(line));
+    memcpy(line, info.mTitle, length);
+    if (WriteFile(file, line, sizeof(line), 0) == CardFatalError) {
+        result = CardFatalError;
+    }
+    data = (signed char*)line;
+    for (int i = 0; i < kMenuLineSize; ++i) {
+        checksum += *data++;
+    }
+
+    length = info.mCommentLength;
+    if (length > kMenuLineSize) {
+        length = kMenuLineSize;
+    }
+    memset(line, 0, sizeof(line));
+    memcpy(line, info.mComment, length);
+    if (WriteFile(file, line, sizeof(line), 0) == CardFatalError) {
+        result = CardFatalError;
+    }
+    data = (signed char*)line;
+    for (int i = 0; i < kMenuLineSize; ++i) {
+        checksum += *data++;
+    }
+
+    if (info.mBanner) {
+        unsigned int size = GetBannerSize(&info);
+        if (WriteFile(file, info.mBanner->mPayload, size, 0) == CardFatalError) {
+            result = CardFatalError;
+        }
+        data = info.mBanner->mPayload;
+        for (unsigned int i = 0; i < size; ++i) {
+            checksum += *data++;
+        }
+    }
+
+    if (info.mIcon) {
+        unsigned int size = GetIconSize(&info);
+        if (WriteFile(file, info.mIcon->mPayload, size, 0) == CardFatalError) {
+            result = CardFatalError;
+        }
+        data = info.mIcon->mPayload;
+        for (unsigned int i = 0; i < size; ++i) {
+            checksum += *data++;
+        }
+    }
+
+    if (WriteFile(file, &checksum, sizeof(checksum), 0) == CardFatalError) {
+        result = CardFatalError;
     }
     return result;
 }
@@ -388,7 +415,8 @@ CardResult GCDriver::WriteFile(OpenFileDescriptor* file, void* buffer, int count
             descriptor->mWritePending = 0;
             descriptor->mCardOffset += mSectorSize;
             descriptor->mBufferOffset = 0;
-            if (GetFileBlocks(descriptor->mCard, &descriptor->mFile, 0) * mSectorSize < (unsigned int)descriptor->mCardOffset) {
+            if (GetFileBlocks(descriptor->mCard, &descriptor->mFile, 0) * mSectorSize <
+                (unsigned int)descriptor->mCardOffset) {
                 do {
                     sdkResult = CARDRead(&descriptor->mCardFile, mSectorBuffer, mSectorSize, descriptor->mCardOffset);
                     lbl_806EEA34->Yield(1);
@@ -428,6 +456,76 @@ CardResult GCDriver::FlushWriteBuffer(OpenFileDescriptor* file) {
     }
     descriptor->mWritePending = 0;
     return result;
+}
+
+// Sets the save's directory status so the card menu can show its banner and animated icon.
+int GCDriver::SetHeaderInfo(GcFileDescriptor* file) {
+    memset(&file->mStatus, 0, sizeof(file->mStatus));
+    const BannerInfo* banner = file->mFile.mBanner;
+    const unsigned int commentAddress = sizeof(file->mFile.mSize);
+    CARDSetCommentAddress(&file->mStatus, commentAddress);
+    CARDSetIconAddress(&file->mStatus, commentAddress + CARD_COMMENT_SIZE);
+
+    if (banner) {
+        if (!banner->mFormat) {
+            CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_RGB5A3);
+        } else {
+            CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_C8);
+        }
+    } else {
+        CARDSetBannerFormat(&file->mStatus, CARD_STAT_BANNER_NONE);
+    }
+
+    int count = file->mFile.mIcon->mFrameCount;
+    if (count < CARD_ICON_MAX) {
+        CARDSetIconFormat(&file->mStatus, count, CARD_STAT_ICON_NONE);
+        CARDSetIconSpeed(&file->mStatus, count, CARD_STAT_SPEED_END);
+    }
+
+    const int CARD_STAT_ANIM_MASK = 4;
+    if (file->mFile.mIcon->mAnimation == 2) {
+        CARDSetIconAnim(&file->mStatus, CARD_STAT_ANIM_MASK);
+    } else if (file->mFile.mIcon->mAnimation == 1) {
+        CARDSetIconAnim(&file->mStatus, 0);
+    }
+
+    CARDStat* status = &file->mStatus;
+    int i = 0;
+    if (i < count) {
+        const IconInfo* icon = file->mFile.mIcon;
+        do {
+            if (!icon->mPaletteEncoding) {
+                CARDSetIconFormat(&file->mStatus, i, CARD_STAT_ICON_RGB5A3);
+            } else {
+                CARDSetIconFormat(&file->mStatus, i, CARD_STAT_ICON_C8);
+            }
+            switch (file->mFile.mIcon->mFrameSpeed[i]) {
+            case 1:
+                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_SLOW);
+                break;
+            case 2:
+                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_MIDDLE);
+                break;
+            case 3:
+                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_FAST);
+                break;
+            default:
+                CARDSetIconSpeed(&file->mStatus, i, CARD_STAT_SPEED_MIDDLE);
+                break;
+            }
+        } while (++i < count);
+    }
+
+    int result;
+    do {
+        result = CARDSetStatus(file->mCard.mChannel, file->mFileNumber, status);
+        lbl_806EEA34->Yield(1);
+    } while (result == CARD_RESULT_BUSY);
+
+    if (ConvertCardResult(result) != CardReady) {
+        return -1;
+    }
+    return 0;
 }
 
 // Reads logical file bytes from sectors, with a null destination advancing the cursor.
@@ -820,51 +918,6 @@ CardResult GCDriver::VerifyHeaderChecksum(GcFileDescriptor* file) {
         }
     }
     return result;
-}
-
-// Resets the common metadata before the slot is reused.
-inline void CmnFileDescriptor::ResetFileState() {
-    memset(&mFile, 0, sizeof(mFile));
-    mMode = FileOpenDefault;
-    mOpen = 0;
-}
-
-// Takes a copy of the new file's metadata before the SDK opens it.
-inline void CmnFileDescriptor::SetFileState(const CardID& card, const FileInfo& file, FileOpenMode mode) {
-    mCard = card;
-    mFile = file;
-    mMode = mode;
-    mOpen = 0;
-}
-
-// Discards the previous file metadata and resets the descriptor for reuse.
-void CmnFileDescriptor::Clear() {
-    ResetFileState();
-}
-
-// Copies the metadata so the handle does not depend on the caller retaining it.
-void CmnFileDescriptor::Init(const CardID& card, const FileInfo& file, FileOpenMode mode) {
-    SetFileState(card, file, mode);
-}
-
-// Clears the SDK handle and resets the buffering state before opening another file.
-void GcFileDescriptor::Clear() {
-    ResetFileState();
-    mFileNumber = 0;
-    memset(&mCardFile, 0, sizeof(mCardFile));
-    mReadPending = 1;
-    mSportsBioError = 0;
-    mBufferOffset = 0;
-    mCardOffset = 0;
-    mWritePending = 0;
-    mHeaderSize = 0;
-    mBuffered = 0;
-}
-
-// Resets the platform state before saving the new card, file and mode.
-void GcFileDescriptor::Init(const CardID& card, const FileInfo& file, FileOpenMode mode) {
-    Clear();
-    SetFileState(card, file, mode);
 }
 
 }

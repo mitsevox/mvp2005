@@ -35,12 +35,10 @@ struct ThreadDelay {
     SIGNAL signal;
 };
 
-// In progress. CPU_detect writes two words followed by the processor's name.
+// The processor's clock in Hz and its name, filled in by CPU_detect.
 struct CPUInfo {
-    unsigned int unknown00; // CPU_detect clears this word. Its purpose is unresolved.
-    unsigned int clock;
-    char name[14];
-    unsigned char mPad16[2]; // The two bytes after the observed name are unresolved.
+    unsigned long long clock;
+    char name[16];
 };
 
 extern "C" {

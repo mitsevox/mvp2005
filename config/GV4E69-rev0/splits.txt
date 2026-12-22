@@ -1062,31 +1062,44 @@ realmemcard/gc_interface.cpp:
 
 realmemcard/gc_public.cpp:
 	.text       start:0x803F00FC end:0x803F13A0
-	.rodata     start:0x8060E388 end:0x8060E38C
+	.rodata     start:0x8060E388 end:0x8060E3AC
 
 realmemcard/Unk803F13A0.cpp:
-	.text       start:0x803F13A0 end:0x803F6754
+	.text       start:0x803F13A0 end:0x803F24E8
+	.rodata     start:0x8060E3AC end:0x8060E3D0
+	.bss        start:0x806AB5B8 end:0x806AB5D4
+	.sbss       start:0x806EF464 end:0x806EF468
+
+realmemcard/Unk803F24E8.cpp:
+	.text       start:0x803F24E8 end:0x803F6754
 
 realmemcard/interfaceimp.cpp:
 	.text       start:0x803F6754 end:0x803F6AD8
+	.rodata     start:0x8060E3F8 end:0x8060E5E0
 
 realmemcard/locale.cpp:
 	.text       start:0x803F6AD8 end:0x803F6F48
 
 realmemcard/memcard_memvectors.cpp:
 	.text       start:0x803F6F48 end:0x803F7004
+	.sdata      start:0x806EEA74 end:0x806EEA78
 
 realmemcard/gc_blockcalculator.cpp:
 	.text       start:0x803F7004 end:0x803F713C
+	.rodata     start:0x8060E5E0 end:0x8060E640
 
 realmemcard/gc_driver.cpp:
 	.text       start:0x803F713C end:0x803F93F4
+	.rodata     start:0x8060E640 end:0x8060E700
 
 realcore/realfile/filesys.cpp:
 	.text       start:0x803F93F4 end:0x803FACFC
+	.rodata     start:0x8060E700 end:0x8060E7B8
 
 realcore/realfile/filesysopts.cpp:
 	.text       start:0x803FACFC end:0x803FAE94
+	.ctordtor   start:0x805A2D18 end:0x805A2D1C align:4
+	.bss        start:0x806ADE8C end:0x806ADEA0
 
 realcore/realfile/hlafile.cpp:
 	.text       start:0x803FAE94 end:0x803FB954
@@ -1115,9 +1128,11 @@ realcore/realfile/syncfile.cpp:
 
 realcore/realfile/filedev.cpp:
 	.text       start:0x803FEE70 end:0x803FF850
+	.rodata     start:0x8060E7D4 end:0x8060E818
 
 realcore/realsystem/inittmr.cpp:
 	.text       start:0x803FF850 end:0x803FFA60
+	.rodata     start:0x8060E818 end:0x8060E830
 
 realcore/realsystem/memcopy.cpp:
 	.text       start:0x803FFA60 end:0x803FFC58
@@ -1142,6 +1157,7 @@ realcore/realsystem/Unk80400498.cpp:
 
 realcore/realsystem/cpudetect.cpp:
 	.text       start:0x804004D0 end:0x80400520
+	.rodata     start:0x8060E854 end:0x8060E864
 
 realcore/realsystem/crc.cpp:
 	.text       start:0x80400520 end:0x80400560
@@ -1213,6 +1229,10 @@ realcore/realmath/mat4math.cpp:
 
 realcore/realmath/Unk80402570.cpp:
 	.text       start:0x80402570 end:0x804027DC
+	.ctordtor   start:0x805A2D1C end:0x805A2D20 align:4
+	.rodata     start:0x8060E90C end:0x8060E914
+	.bss        start:0x806B97D8 end:0x806B9950
+	.sbss       start:0x806EF480 end:0x806EF488
 
 realcore/realmath/random.cpp:
 	.text       start:0x804027DC end:0x804028E4
@@ -1244,6 +1264,7 @@ realcore/realstd/ustrcore.cpp:
 
 realcore/realstd/ustrspf.cpp:
 	.text       start:0x80403534 end:0x80403DE4
+	.rodata     start:0x8060E9A8 end:0x8060E9D0
 
 realcore/realstd/Unk80403DE4.cpp:
 	.text       start:0x80403DE4 end:0x80403E78

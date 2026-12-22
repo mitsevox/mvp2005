@@ -1,9 +1,15 @@
 // The encoder precedes the identified RefPack decoder objects. Its original file is unresolved.
-extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
-                           int windowSize, int mode);
+#include "../realmem.h"
+
+#include <string.h>
+
+extern "C" void* MEM_allocsize(int size);
 
 extern int lbl_806EEB08;
+extern int lbl_806EEB0C;
 extern int lbl_806EEB10;
+extern int* lbl_806EEB14;
+extern int* lbl_806EEB18;
 
 // Bounds a potential back-reference by the available input length.
 extern "C" unsigned int RefPackMatchLength(const unsigned char* left, const unsigned char* right,
@@ -15,10 +21,198 @@ extern "C" unsigned int RefPackMatchLength(const unsigned char* left, const unsi
     return length;
 }
 
+// Mixes the three bytes at a position into a hash.
+#define HASH(bytes)                                                                      \
+    (((((unsigned int)(bytes)[0] << 16) | (unsigned char)~(bytes)[2]) ^                   \
+      ((unsigned int)((bytes)[1] ^ 0xAA) << 8)) % (unsigned int)lbl_806EEB0C)
+
+// Packs the data after its header and returns the packed size. A null destination only counts.
+// Earlier positions with the same hash are chained through a window of recent positions.
+extern "C" int fn_80401044(const unsigned char* input, int length, char* packed,
+                           int windowSize, int quick) {
+    unsigned int runLength;
+    const unsigned char* literalStart = input;
+    unsigned char* output = (unsigned char*)packed;
+    int write = 1;
+    unsigned int literals = 0;
+    const unsigned char* current = literalStart;
+    int position;
+    int hash;
+    int* heads;
+    int* previous;
+
+    if (!output) {
+        write = 0;
+    }
+    if (lbl_806EEB14) {
+        heads = lbl_806EEB14;
+    } else {
+        heads = (int*)MEM_allocsize(lbl_806EEB0C * sizeof(int));
+    }
+    if (!heads) {
+        return 0;
+    }
+    if (lbl_806EEB18) {
+        previous = lbl_806EEB18;
+    } else {
+        previous = (int*)MEM_allocsize(lbl_806EEB08 * sizeof(int));
+    }
+    if (!previous) {
+        return 0;
+    }
+    memset(heads, -1, lbl_806EEB0C * sizeof(int));
+
+    length -= 4;
+    while (length >= 0) {
+        unsigned int bestOffset = 0;
+        unsigned int bestLength = 2;
+        unsigned int bestCost = 2;
+        unsigned int maxLength = length < 1028 ? length : 1028;
+        hash = HASH(current);
+        position = heads[hash];
+        int oldest = current - input - (lbl_806EEB08 - 1);
+        if (oldest < 0) {
+            oldest = 0;
+        }
+        while (position >= oldest) {
+            const unsigned char* candidate = input + position;
+            if (current[bestLength] == candidate[bestLength]) {
+                runLength = RefPackMatchLength(current, candidate, maxLength);
+                if (runLength > bestLength) {
+                    unsigned int offset = current - 1 - candidate;
+                    unsigned int cost;
+                    if (offset < 1024 && runLength <= 10) {
+                        cost = 2;
+                    } else if (offset < 16384 && runLength <= 67) {
+                        cost = 3;
+                    } else {
+                        cost = 4;
+                    }
+                    if (runLength - cost + 4 > bestLength - bestCost + 4) {
+                        bestLength = runLength;
+                        bestCost = cost;
+                        bestOffset = offset;
+                        if (bestLength >= 1028) {
+                            break;
+                        }
+                    }
+                }
+            }
+            position = previous[position & (lbl_806EEB08 - 1)];
+        }
+        if (bestCost >= bestLength || length < 4) {
+            position = current - input;
+            previous[position & (lbl_806EEB08 - 1)] = heads[hash];
+            heads[hash] = position;
+            literals++;
+            current++;
+            length--;
+        } else {
+            length -= bestLength;
+            while (literals > 3) {
+                runLength = literals & ~3;
+                if (runLength > 112) {
+                    runLength = 112;
+                }
+                literals -= runLength;
+                if (write) {
+                    *output++ = 0xE0 + (runLength >> 2) - 1;
+                    memcpy(output, literalStart, runLength);
+                } else {
+                    output++;
+                }
+                literalStart += runLength;
+                output += runLength;
+            }
+            if (bestCost == 2) {
+                if (write) {
+                    *output++ = ((bestOffset >> 8) << 5) + ((bestLength - 3) << 2) + literals;
+                    *output++ = bestOffset;
+                } else {
+                    output += 2;
+                }
+            } else if (bestCost == 3) {
+                if (write) {
+                    *output++ = 0x80 + (bestLength - 4);
+                    *output++ = (literals << 6) + (bestOffset >> 8);
+                    *output++ = bestOffset;
+                } else {
+                    output += 3;
+                }
+            } else {
+                if (write) {
+                    *output++ = 0xC0 + ((bestOffset >> 16) << 4) + (((bestLength - 5) >> 8) << 2) + literals;
+                    *output++ = bestOffset >> 8;
+                    *output++ = bestOffset;
+                    *output++ = bestLength - 5;
+                } else {
+                    output += 4;
+                }
+            }
+            if (literals) {
+                if (write) {
+                    memcpy(output, literalStart, literals);
+                }
+                output += literals;
+                literals = 0;
+            }
+            if (quick) {
+                position = current - input;
+                previous[position & (lbl_806EEB08 - 1)] = heads[hash];
+                heads[hash] = position;
+                current += bestLength;
+            } else {
+                for (int i = 0; i < (int)bestLength; i++) {
+                    hash = HASH(current);
+                    position = current - input;
+                    previous[position & (lbl_806EEB08 - 1)] = heads[hash];
+                    heads[hash] = position;
+                    current++;
+                }
+            }
+            literalStart = current;
+        }
+    }
+    length += 4;
+    literals += length;
+    while (literals > 3) {
+        runLength = literals & ~3;
+        if (runLength > 112) {
+            runLength = 112;
+        }
+        literals -= runLength;
+        if (write) {
+            *output++ = 0xE0 + (runLength >> 2) - 1;
+            memcpy(output, literalStart, runLength);
+        } else {
+            output++;
+        }
+        literalStart += runLength;
+        output += runLength;
+    }
+    if (write) {
+        *output = 0xFC + literals;
+    }
+    output++;
+    if (literals) {
+        if (write) {
+            memcpy(output, literalStart, literals);
+        }
+        output += literals;
+    }
+    if (!lbl_806EEB14) {
+        MEM_free(heads);
+    }
+    if (!lbl_806EEB18) {
+        MEM_free(previous);
+    }
+    return (char*)output - packed;
+}
+
 // Adds the short or extended size header. A null destination counts bytes without writing.
 extern "C" int RefPackEncode(const unsigned char* input, int length, char* packed) {
     int windowSize = lbl_806EEB08;
-    int mode = lbl_806EEB10;
+    int quick = lbl_806EEB10;
     int headerSize;
     unsigned int lengthBits = length;
     if (length > 0xFFFFFF) {
@@ -44,7 +238,7 @@ extern "C" int RefPackEncode(const unsigned char* input, int length, char* packe
         headerSize = 5;
     }
     return headerSize + fn_80401044(input, length, packed ? packed + headerSize : 0,
-                                    windowSize, mode);
+                                    windowSize, quick);
 }
 
 // Lets the caller measure the encoded data before providing a destination.

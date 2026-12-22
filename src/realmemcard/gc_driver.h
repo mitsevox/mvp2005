@@ -7,6 +7,7 @@
 namespace Realmc {
 
 struct FindInfoStruct;
+struct SystemInterface;
 
 // Realmc results shared by the SDK wrappers, with values recovered from ConvertCardResult.
 enum CardResult {
@@ -19,6 +20,8 @@ enum CardResult {
 // Identifies the physical slot and the card access type.
 class CardID {
 public:
+    CardID() : mChannel(0), mType(0) {}
+
     unsigned short mChannel;
     unsigned short mType;
 };
@@ -41,12 +44,22 @@ struct BannerInfo {
 // In progress. These 0x30 bytes are copied into each open descriptor.
 class FileInfo {
 public:
+    FileInfo()
+        : mName(0), mSize(0), mUnk08(0), mTitle(0), mTitleLength(0), mComment(0), mCommentLength(0), mIcon(0),
+          mBanner(0), mUnk24(0), mUnk28(0), mUnk2C(0) {}
+
     char* mName;
     unsigned int mSize;
-    char mPad08[0x14]; // Other file metadata before the icon pointer remains unrecovered.
+    int mUnk08; // Role of the word before the title is unresolved.
+    char* mTitle; // The two lines that the GameCube's card menu shows for the save.
+    int mTitleLength;
+    char* mComment;
+    int mCommentLength;
     IconInfo* mIcon;
     BannerInfo* mBanner;
-    char mPad24[0xC]; // Unrecovered fields following the banner pointer.
+    int mUnk24; // Roles of the three words after the banner pointer are unresolved.
+    int mUnk28;
+    int mUnk2C;
 };
 
 enum FileOpenMode {
@@ -61,44 +74,16 @@ enum SeekFrom {
 // The driver forwards the low byte to the SDK. The Realmc enumerator names remain unknown.
 enum FileAttribute {};
 
+// Marks a handle that this library opened. The first two bytes spell RM.
+enum { kFileSignature = 0x524D4306 };
+
 // Common handle prefix passed across the memory-card interface.
 class OpenFileDescriptor {
 public:
+    OpenFileDescriptor() : mFileNumber(0) {}
+
     int mFileNumber;
     unsigned int mSignature;
-};
-
-// Shared open-file state and initializer slots from the retail descriptor tables.
-class CmnFileDescriptor : public OpenFileDescriptor {
-public:
-    virtual void Clear();
-    virtual void Init(const CardID& card, const FileInfo& file, FileOpenMode mode);
-
-    CardID mCard;
-    FileInfo mFile;
-    FileOpenMode mMode;
-    unsigned int mOpen;
-
-protected:
-    void ResetFileState();
-    void SetFileState(const CardID& card, const FileInfo& file, FileOpenMode mode);
-};
-
-// GameCube open-file state, including the SDK handle and sector cursors.
-class GcFileDescriptor : public CmnFileDescriptor {
-public:
-    virtual void Clear();
-    virtual void Init(const CardID& card, const FileInfo& file, FileOpenMode mode);
-
-    CARDFileInfo mCardFile;
-    CARDStat mStatus;
-    int mBufferOffset;
-    int mCardOffset;
-    unsigned int mHeaderSize;
-    int mWritePending;
-    int mSportsBioError;
-    int mReadPending;
-    int mBuffered;
 };
 
 // Base of the GameCube driver. The retail table exposes a virtual destructor.
@@ -113,9 +98,82 @@ public:
     virtual ~DriverBase() {}
 };
 
+// Shared open-file state and initializer slots from the retail descriptor tables.
+class CmnFileDescriptor : public OpenFileDescriptor {
+public:
+    CmnFileDescriptor() {
+        mSignature = kFileSignature;
+        Clear();
+    }
+
+    // Discards the previous file metadata and resets the descriptor for reuse.
+    virtual void Clear() {
+        memset(&mFile, 0, sizeof(mFile));
+        mMode = FileOpenDefault;
+        mOpen = 0;
+    }
+
+    // Copies the metadata so the handle does not depend on the caller retaining it.
+    virtual void Init(const CardID& card, const FileInfo& file, FileOpenMode mode) {
+        mCard = card;
+        mFile = file;
+        mMode = mode;
+        mOpen = 0;
+    }
+
+    CardID mCard;
+    FileInfo mFile;
+    FileOpenMode mMode;
+    unsigned int mOpen;
+};
+
+// GameCube open-file state, including the SDK handle and sector cursors.
+class GcFileDescriptor : public CmnFileDescriptor {
+public:
+    GcFileDescriptor() {
+        Clear();
+    }
+
+    // Clears the SDK handle and resets the buffering state before opening another file.
+    virtual void Clear() {
+        CmnFileDescriptor::Clear();
+        mFileNumber = 0;
+        memset(&mCardFile, 0, sizeof(mCardFile));
+        mBufferOffset = 0;
+        mCardOffset = 0;
+        mWritePending = 0;
+        mHeaderSize = 0;
+        mBuffered = 0;
+        mSportsBioError = 0;
+        mReadPending = 1;
+    }
+
+    // Resets the platform state before saving the new card, file and mode.
+    virtual void Init(const CardID& card, const FileInfo& file, FileOpenMode mode) {
+        Clear();
+        CmnFileDescriptor::Init(card, file, mode);
+    }
+
+    CARDFileInfo mCardFile;
+    CARDStat mStatus;
+    int mBufferOffset;
+    int mCardOffset;
+    unsigned int mHeaderSize;
+    int mWritePending;
+    int mSportsBioError;
+    int mReadPending;
+    int mBuffered;
+};
+
 // In progress. The GameCube driver owns the open-file slots and card buffers.
 class GCDriver : public DriverBase {
 public:
+    explicit GCDriver(const SystemInterface& system);
+
+    static void* operator new(unsigned int size) {
+        return AllocateMemSize(0, size, 0, 0, 0);
+    }
+
     virtual ~GCDriver();
     CardResult ConvertCardResult(int result);
     CardResult CardExists(const CardID& card);
