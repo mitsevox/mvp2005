@@ -154,12 +154,14 @@ What the EA-library pass left between the game code and libsn's FSasync.c, 0x803
 (2,963 functions), is split into units, `.text` only. Each has a `unit` row in `evidence.tsv`.
 
 - **The linkonce pool**, 0x803414A4..0x80365C10 (1,649 functions): one unit, `linkonce/pool.s`
-  (docs/compiler.md "Compiler-made functions"). It is not one EA object: ngcld kept one copy of each
-  weak function, in the link order of the objects that emitted them. It splits by owning object once
-  those objects are split.
+  (docs/compiler.md "Compiler-made functions"). It has no source of its own: its compiled side is
+  gathered from the other objects (`tools/linkonce_pool.py`). It is not one EA object: ngcld kept
+  one copy of each weak function, in the link order of the objects that emitted them. It splits by
+  owning object once those objects are split.
 - **25 EAGL render methods**, 0x80365C10..0x80377048, 4 functions each, ending in a static
   initializer. Each static constructor registers the method with EAGL::RenderMethod under a name
-  string ("Texture_Skin", "MVPField"), and the unit takes that name (`rendermethods/`).
+  string ("Texture_Skin", "MVPField"), which is also the file's name in the disc's `libmatz.a`
+  (docs/disc-inspection.md). All 25 link from `src/rendermethods/`.
 - **gamelib**, two static-init runs: corelib 0x80377048..0x8037B3AC and animlib
   0x8037B3AC..0x8038BC58, named by the `libraries/gamelib/source/` paths in their data. Each may
   be one unit or several files; only their edges are claimed.

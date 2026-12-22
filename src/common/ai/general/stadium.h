@@ -107,6 +107,8 @@ class cStadiumScoreboard : public cAnimClient {
 public:
     cStadiumScoreboard(cTPScene* scene);
     virtual ~cStadiumScoreboard();
+    virtual void ClientSlot5();
+    virtual void Update();
     void Reset();
     void SelectGameVariant(int setting);
     void RefreshInningDisplay();

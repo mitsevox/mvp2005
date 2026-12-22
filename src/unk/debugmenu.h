@@ -47,6 +47,8 @@ class cDebugMenuDisplay : public cAnimClient {
 public:
     cDebugMenuDisplay(cMenuPages* menu, int unk308);
     virtual ~cDebugMenuDisplay();
+    virtual void ClientSlot5();
+    virtual void Update();
 
 private:
     char mPad24[0x2E8];

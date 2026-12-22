@@ -138,7 +138,6 @@ private:
 class cDepthOfFieldParameters : public cTunables {
 public:
     cDepthOfFieldParameters();
-    virtual ~cDepthOfFieldParameters();
     virtual void Register();
     virtual const char* GetName();
     virtual unsigned int GetTypeId();

@@ -3,8 +3,7 @@
 // from the DWARF in the disc's libmatd.a (InstanceCrowd.o .debug offsets; all 25 objects agree).
 // That DWARF leaves out member functions that are not inline, so the methods declared are the ones
 // the matched code needs. Left out: the inline members whose bodies it does not record
-// (DeviceExtension's AssertValidMemAddress, and Device's operator new[], delete[] and the debug and
-// placement new overloads).
+// (Device's operator new[], delete[] and the debug and placement new overloads).
 #ifndef EAGL_DEVICE_H
 #define EAGL_DEVICE_H
 
@@ -26,6 +25,10 @@ struct DeviceExtension {
     ~DeviceExtension();
     TextureRenderContext* NewTextureRenderContext();
     void DeleteTextureRenderContext(TextureRenderContext* textureRenderContext);
+
+    // Debug builds log the message when an address is outside the console's memory. The game's
+    // build checks nothing, but the callers' messages are still in it.
+    static void AssertValidMemAddress(void* address, char* message) {}
 };
 
 } // namespace EAGL

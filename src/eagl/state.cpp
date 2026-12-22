@@ -661,10 +661,9 @@ void GeoPrimStateExtension::GetCurrentVertex(unsigned int& format, unsigned int&
 }
 
 // Sets the storage format for one vertex attribute.
-void GeoPrimStateExtension::SetAttributeFormat(int formatnumber, GCAttr attribute, GCCompCnt count,
-                                               GCCompType type, unsigned char frac) {
-    GXSetVtxAttrFmt((GXVtxFmt)formatnumber, (GXAttr)attribute, (GXCompCnt)count, (GXCompType)type,
-                   frac);
+void GeoPrimStateExtension::SetAttributeFormat(int formatnumber, GXAttr attribute, GXCompCnt count,
+                                               GXCompType type, unsigned char frac) {
+    GXSetVtxAttrFmt((GXVtxFmt)formatnumber, attribute, count, type, frac);
 }
 
 // Restores ordinary depth comparisons after a coplanar draw.

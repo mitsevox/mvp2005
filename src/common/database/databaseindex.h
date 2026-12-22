@@ -6,6 +6,7 @@ class cHashTable;
 // In progress. The binary index transfer uses this shared byte cursor interface.
 class DatabaseBufferTransfer {
 public:
+    DatabaseBufferTransfer() : mSkipCopy(0) {}
     // Transfers a byte span and advances the caller's cursor by its length.
     virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size) = 0;
     // The native reader reports zero and the native writer reports one.
@@ -21,7 +22,6 @@ private:
 // Copies a binary stream into the destination spans as its cursor advances.
 class DatabaseBufferReader : public DatabaseBufferTransfer {
 public:
-    DatabaseBufferReader();
     virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size);
     virtual int GetMode() const;
 };
@@ -29,7 +29,6 @@ public:
 // Writes the supplied spans to a binary stream as its cursor advances.
 class DatabaseBufferWriter : public DatabaseBufferTransfer {
 public:
-    DatabaseBufferWriter();
     virtual void TransferBytes(char*& cursor, void* bytes, unsigned int size);
     virtual int GetMode() const;
 };

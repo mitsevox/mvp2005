@@ -85,6 +85,17 @@ extern int gMaterialsReady;
 // The name a new shape starts with, "unnamed".
 extern const char* gGeomDefaultName;
 
+// A vector whose copy is written component by component.
+struct GeomCoord4 : public COORD4 {
+    GeomCoord4& operator=(const GeomCoord4& v) {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+        w = v.w;
+        return *this;
+    }
+};
+
 // GeomLib's vector maths on realmath's plain COORD4 and COORD3 structs. All names here are ours
 // (T4): everything inlines, no v4 function is linked in MVP or the FIFA 2005 map, and the
 // libmatd.a DWARF, which records realmath's inline DegToRad, records no vector inline, so these
@@ -292,13 +303,10 @@ inline void v3subfrom(COORD3* r, const COORD3& v) {
 
 // An axis-aligned bounding box.
 struct GeomBox {
-    COORD4 mMin;  // 0x00
-    COORD4 mMax;  // 0x10
+    GeomCoord4 mMin;  // 0x00
+    GeomCoord4 mMax;  // 0x10
     COORD4& Min() { return mMin; }
     COORD4& Max() { return mMax; }
-    // Defined out of line (0x8035F4EC).
-    GeomBox& operator=(const GeomBox& box);
-
     // Whether the boxes overlap on all three axes. Touching faces do not count.
     bool Overlaps(const GeomBox& box) const {
         return mMin.x < box.mMax.x && mMax.x > box.mMin.x &&
@@ -357,27 +365,31 @@ struct GeomBox {
     }
 };
 
-// A plane: the points p with n.x*p.x + n.y*p.y + n.z*p.z + d == 0 (a, b, c, d = n.x, n.y, n.z, d).
-struct GeomPlane {
-    float a, b, c, d;
-    float& D() { return d; }
-    const float& D() const { return d; }
-    // The normal (a, b, c).
+// A plane: the points p with x*p.x + y*p.y + z*p.z + w == 0. x, y and z are its normal.
+struct GeomPlane : public GeomCoord4 {
+    float& D() { return w; }
+    const float& D() const { return w; }
+    // The normal (x, y, z).
     COORD3& Normal() { return *(COORD3*)this; }
     const COORD3& Normal() const { return *(const COORD3*)this; }
-    // Defined out of line (0x8035F4E4, 0x8035F47C).
+    // Defined out of line (0x8035F4E4).
     GeomPlane();
     GeomPlane(float a, float b, float c, float d) {
         Set(a, b, c, d);
     }
-    // Sets the four coefficients and returns the plane. Defined out of line (0x8035F4A4).
-    GeomPlane& Set(float a, float b, float c, float d);
-    GeomPlane& operator=(const GeomPlane& plane);
+    // Sets the four coefficients and returns the plane.
+    GeomPlane& Set(float a, float b, float c, float d) {
+        x = a;
+        y = b;
+        z = c;
+        w = d;
+        return *this;
+    }
 };
 
 // How far the point p is in front of the plane.
 inline float PlaneDistance(const GeomPlane& plane, const COORD4& p) {
-    return plane.a * p.x + plane.b * p.y + plane.c * p.z + plane.d * p.w;
+    return plane.x * p.x + plane.y * p.y + plane.z * p.z + plane.w * p.w;
 }
 
 // The plane with normal n through the point p.
@@ -388,9 +400,9 @@ inline GeomPlane PlaneThrough(const COORD4& n, const COORD4& p) {
 // The plane's normal (a, b, c) times m, the normal a row vector.
 inline GeomVec3 v3mult(const GeomPlane& plane, const MATRIX3& m) {
     const COORD3* rows = &m3row(m, 0);
-    return GeomVec3(rows[0].x * plane.a + rows[1].x * plane.b + rows[2].x * plane.c,
-                    rows[0].y * plane.a + rows[1].y * plane.b + rows[2].y * plane.c,
-                    rows[0].z * plane.a + rows[1].z * plane.b + rows[2].z * plane.c);
+    return GeomVec3(rows[0].x * plane.x + rows[1].x * plane.y + rows[2].x * plane.z,
+                    rows[0].y * plane.x + rows[1].y * plane.y + rows[2].y * plane.z,
+                    rows[0].z * plane.x + rows[1].z * plane.y + rows[2].z * plane.z);
 }
 
 // The plane's normal turned by m, the normal a row vector.
@@ -411,7 +423,7 @@ inline GeomVec4 v4rotate(const COORD4& v, const MATRIX4& m) {
 inline GeomPlane TransformPlane(const GeomPlane& plane, const MATRIX4& m) {
     GeomPlane r;
     v3copy(&r.Normal(), v3mult(plane.Normal(), m));
-    r.d = plane.D() - v3dot(v4xyz(m4row(m, 3)), r.Normal());
+    r.D() = plane.D() - v3dot(v4xyz(m4row(m, 3)), r.Normal());
     return r;
 }
 
@@ -517,6 +529,11 @@ public:
     char mPad50[0xC];         // unknown: 0x50..0x5B, member count and types not read yet
     // 0x5C vtable
 
+    static void* operator new(unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
+    static void operator delete(void* block) { gGeomLibHost->Free(block); }
+    static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
+    static void operator delete[](void* block) { gGeomLibHost->Free(block); }
+
     Geom() {
         Parent() = 0;
         Name() = gGeomDefaultName;
@@ -527,10 +544,10 @@ public:
     }
 
     // Brings the shape up to date for the intersection tests (they call it while mPrepared is 0).
-    virtual void Prepare();
+    virtual void Prepare() { mPrepared = 1; }
     virtual ~Geom() {}
     // Frees what the shape owns.
-    virtual void Release();
+    virtual void Release() {}
     // Makes a new copy of the shape scaled by scale.
     virtual Geom* Clone(const COORD4* scale) = 0;
     // Sets the shape to src (a shape of the same type) scaled by scale.
@@ -547,11 +564,6 @@ public:
     void SetFirstTransform(bool first);
     // Gives this shape src's properties that are not geometry (what a clone inherits).
     void CopyProperties(const Geom* src);
-
-    static void* operator new(unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
-    static void operator delete(void* block) { gGeomLibHost->Free(block); }
-    static void* operator new[](unsigned int size) { return gGeomLibHost->Alloc(size, "X"); }
-    static void operator delete[](void* block) { gGeomLibHost->Free(block); }
 };
 
 inline Geom*& Geom::Parent() { return mParent; }
@@ -570,7 +582,8 @@ class GeomIntersection {
 public:
     GeomIntersection* mNext; // 0x00 next result in the list
     GeomIntersection* mPrev; // 0x04 previous result in the list
-    char mPad08[4];          // unknown: 0x08..0x0B; Clear zeroes the byte at 0x08
+    char mUnk08;             // 0x08 cleared when built; no reader found yet
+    char mPad09[3];          // unknown: 0x09..0x0B
     float mDistance;         // 0x0C what a list is sorted by, smallest first
     Geom* mShapeA;           // 0x10 the shapes that touch
     Geom* mShapeB;           // 0x14
@@ -606,9 +619,13 @@ public:
     GeomMaterial*& MaterialA() { return mMaterialA; }
     GeomMaterial*& MaterialB() { return mMaterialB; }
 
-    // Clears the words at 0x00, 0x04, 0x18 and 0x1C and the byte at 0x08. Defined out of line
-    // (0x8035F598).
-    void Clear();
+    // Clears the words at 0x00, 0x04, 0x18 and 0x1C and the byte at 0x08.
+    void Clear() {
+        mUnk08 = 0;
+        mUnk18 = 0;
+        mUnk1C = 0;
+        mNext = mPrev = 0;
+    }
 };
 
 // One result in GeomLib's pool (0x90 bytes). In progress.
@@ -622,7 +639,7 @@ public:
     float& Depth() { return mDepth; }
 
     GeomIntersectionRecord() : GeomIntersection(1, 0) {
-        Plane().a = Plane().b = Plane().c = Plane().d = 0.0f;
+        Plane().x = Plane().y = Plane().z = Plane().w = 0.0f;
     }
     // Defined in the header, written out of line by the unit (0x8035F5B8).
     virtual ~GeomIntersectionRecord() {}
