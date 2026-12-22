@@ -3810,7 +3810,7 @@ void cLivePlayAI::UpdateTask43(int slot, FielderTaskRecord* record)
     int play = mScene->mUnk700->mRunnerAI->mUnkC;
     int covered = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
     if (covered != -1)
-        bool released = fn_801EED68(this, covered, slot);
+        fn_801EED68(this, covered, slot);
     if (ApplyUserBaseCommand(slot) == 1)
         return;
     COORD3 point;
@@ -3957,7 +3957,7 @@ void cLivePlayAI::UpdateTask42(int slot, FielderTaskRecord* record)
     }
     int base = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
     if (base != -1)
-        bool released = fn_801EED68(this, base, slot);
+        fn_801EED68(this, base, slot);
     COORD3 point;
     float push;
     int pushed = mFielderAI->ReadStickPoint(slot, &point, &push);
@@ -4159,7 +4159,7 @@ void cLivePlayAI::UpdateTask47(int slot, FielderTaskRecord* record)
     }
     int covered = mSituation.mBaseAssignments90.FindLastAssignedBase(slot);
     if (covered != -1)
-        bool released = fn_801EED68(this, covered, slot);
+        fn_801EED68(this, covered, slot);
     int play = mScene->mUnk700->mRunnerAI->mUnkC;
     int chasing = fn_801E8EF4(mFielderAI, slot, &runner);
     if (runner != task.mTargetPlayer)
