@@ -11,6 +11,7 @@
 #include "common/database/ingamedata/ingameteam.h"
 #include "common/database/playersort.h"
 #include "common/database/season.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/fesettings.h"
 #include "common/spline.h"
 #include "common/database/databaseindex.h"
@@ -1304,8 +1305,6 @@ void KnuckleballVelocityTable::LoadFromText(const char* path)
 extern "C" {
 void fn_800DD44C(PackedCalendarDate* date, unsigned short* text, int style);
 unsigned int fn_80077BC4(cDatabaseTableManager* manager, unsigned int player);
-void fn_80119F48(char* text, float value);
-void fn_80119FF0(char* text, float value);
 int fn_800E6058(int injury);
 void fn_800DFF0C(unsigned short* text, const unsigned short* suffix);
 }
@@ -1593,7 +1592,7 @@ static void WriteNumber(unsigned short* text, const int* value)
 static void WriteHundredths(unsigned short* text, const int* value)
 {
     char number[8];
-    fn_80119FF0(number, *(const float*)value);
+    FormatEarnedRunAverage(number, *(const float*)value);
     USTR_decodehex(text, (const unsigned char*)number);
 }
 
@@ -1864,7 +1863,7 @@ static void WriteEarnedRunAverage(unsigned short* text, const int* value)
 {
     float scaled = *value * 0.001f;
     char number[8];
-    fn_80119FF0(number, scaled);
+    FormatEarnedRunAverage(number, scaled);
     USTR_decodehex(text, (const unsigned char*)number);
 }
 
@@ -1873,7 +1872,7 @@ static void WriteBattingAverage(unsigned short* text, const int* value)
 {
     float scaled = *value * 0.001f;
     char number[8];
-    fn_80119F48(number, scaled);
+    FormatAverage(number, scaled);
     USTR_decodehex(text, (const unsigned char*)number);
 }
 
@@ -3027,9 +3026,10 @@ int cTeamRanking::GetLastTeam(int tier) const
     return mTeams[place];
 }
 
-// The number of games in the schedule tells how far the playoffs are: 20 with the first round, 34 with
-// the second. Series 0 and 3 are of the lower round.
-int GetPlayoffRound(int series)
+// The number of games in the majors' schedule tells how far the playoffs are: 20 with the first round,
+// 34 with the second. The majors and Single-A play a round before the one that the other two levels
+// start with.
+int GetPlayoffRound(int level)
 {
     cSeason* season = cSeason::Get();
     if (season->IsRegularSeason() == 1 || season->IsSpringTraining() == 1)
@@ -3037,11 +3037,11 @@ int GetPlayoffRound(int series)
     if (season->IsPlayoffs() == 1 && season->ArePlayoffsOver() != 1) {
         int games = lbl_8061930C->CountPairedRows(0);
         if (games == 20) {
-            if (series == 0 || series == 3)
+            if (level == kTeamLevelMajor || level == kTeamLevelA)
                 return 0;
             return 1;
         }
-        if (games == 34 && (series == 0 || series == 3))
+        if (games == 34 && (level == kTeamLevelMajor || level == kTeamLevelA))
             return 1;
         return 2;
     }

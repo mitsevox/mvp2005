@@ -9,19 +9,13 @@
 #include "common/ai/scenes/scene.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/ingamedata/backend.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/fesettings.h"
 #include "unk/audio.h"
 #include "unk/crowd.h"
 #include "unk/speechparms.h"
 
 #include <stdlib.h>
-
-extern "C" {
-// The pitcher of a club who gets the save, the win or the loss. 0 if there is none.
-int fn_8011B5D8(cInGameTeam* team, int* playerID);
-int fn_8011B604(cInGameTeam* team, int* playerID);
-int fn_8011B630(cInGameTeam* team, int* playerID);
-}
 
 // The clubs that have chants or sounds of their own, by the numbers that the recordings go by.
 enum
@@ -2078,7 +2072,7 @@ void cAmbientAudioMixer::AnnounceLosingPitcher(int entry)
     int side = homeRuns > awayRuns;
     cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
     int playerID = 0;
-    if (fn_8011B630(team, &playerID)) {
+    if (FindLosingPitcher(team, &playerID)) {
         cPlayer* pitcher = mScene->GetPlayerByID(side, playerID);
         if (pitcher) {
             int number = pitcher->Get(PLAYERATTRIB_AUDIOID);
@@ -2100,7 +2094,7 @@ void cAmbientAudioMixer::AnnounceWinningPitcher(int entry)
     int side = homeRuns <= awayRuns;
     cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
     int playerID = 0;
-    if (fn_8011B604(team, &playerID)) {
+    if (FindWinningPitcher(team, &playerID)) {
         cPlayer* pitcher = mScene->GetPlayerByID(side, playerID);
         if (pitcher) {
             int number = pitcher->Get(PLAYERATTRIB_AUDIOID);
@@ -2122,7 +2116,7 @@ void cAmbientAudioMixer::AnnounceSavingPitcher(int entry)
     int side = homeRuns <= awayRuns;
     cInGameTeam* team = mScene->mBackend->mGame.mState->GetTeam(side);
     int playerID = 0;
-    if (fn_8011B5D8(team, &playerID)) {
+    if (FindSavingPitcher(team, &playerID)) {
         cPlayer* pitcher = mScene->GetPlayerByID(side, playerID);
         if (pitcher) {
             int number = pitcher->Get(PLAYERATTRIB_AUDIOID);

@@ -277,11 +277,13 @@ private:
     void RecordRunnerBase(cPlayer* runner, FieldBase base);
     int ReplacePlayer(int side, cPlayer* incoming, cPlayer* fielder, cPlayer* batter,
                       int eventDetail);
-    int GetLineupProblem(int side, int* playerID);
     void SetUpScenarioStats(int fromStart);
     void SetUpPitcherStats(int side, unsigned int runsAllowed, unsigned int runs);
 
 public:
+    // What keeps a side's lineup from taking the field, 0 when nothing does.
+    int GetLineupProblem(int side, int* playerID);
+
     cTPScene* mScene;           // 0x004 the scene that owns this manager
     cAIManagerUnk8 mUnk8;        // 0x008 event state
     cAIEmotionState mEmotions;   // 0x024 how tense the game is

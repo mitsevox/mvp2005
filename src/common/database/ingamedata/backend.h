@@ -124,6 +124,8 @@ public:
     int IsUnderWay() const;
     void ClearGameOver();
     void Unk8006C038(int value);
+    // The game starts, or is about to: the option menus of the minigames call this too.
+    void OnStartOfGame();
 
     // Starts the game's random numbers from seed.
     void SetRandomSeed(unsigned int seed)
@@ -169,7 +171,6 @@ private:
     void OnInjury(cInjuryEvent* event);
     void OnEjection(cEjectionEvent* event);
     void OnRunnerOut(cRunnerOutEvent* event);
-    void OnStartOfGame();
     void OnStartOfHalfInning(cStartOfHalfInningEvent* event);
     void OnEndOfPlay();
     void OnEndOfHalfInning(cEndOfHalfInningEvent* event);
