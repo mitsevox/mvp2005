@@ -17,6 +17,7 @@
 #include "common/animation/animationevent.h"
 #include "common/animation/catchgoal.h"
 #include "gc/exception/basepositions.h"
+#include "unk/debugtext.h"
 
 #include <string.h>
 
@@ -33,7 +34,6 @@ cPlayerAction* CreateFlyBallAction(cScene* scene, cPlayer* runner, cRunnerComman
 extern "C" {
 void fn_8025F89C(cRunnerAIPrivate* owner, cPlayer* runner);
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
-void fn_801DC988(cFielderAI* fielder, cPlayer** selected, COORD3* point, float* time);
 void InstallOwnedAction(cPlayerAction* action);
 int fn_801A37D8(cScene* scene);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
@@ -856,7 +856,7 @@ void cRunnerAIPrivate::RestoreRunnersFromRoster() {
 
         cPlayerPart58C& movement = *runner;
         movement.SaveCurrentBase(false);
-        fn_802553BC(&movement, false);
+        movement.SetSafe(false);
         movement.mInt30 = currentBase;
         movement.mFlag04_3 = 0;
         SetRunnerTargetBaseAndNotify(&movement, currentBase, 0);
@@ -922,16 +922,16 @@ void cRunnerAIPrivate::UpdateBallWatch() {
             if (isBatter && umpire->HasBallPutInPlayOrAwardedBase()) {
                 float distance = DistanceSquaredToBase(runner, 3);
                 if (distance < 14400.0f)
-                    runner->Unk80249D64(0);
+                    runner->EnableLook(0);
             }
             int mode = command->mUnk34;
             if (mode == 0) {
-                runner->Unk80249D64(0);
-            } else if (watch && !(mode == 2 && runner->IsModeB0CInRange())) {
+                runner->EnableLook(0);
+            } else if (watch && !(mode == 2 && runner->IsLooking())) {
                 if (mode == 2) {
-                    runner->SetSceneBallTransition(0.2f, 1);
+                    runner->LookAtBall(0.2f, 1);
                     command->mUnk34 = 2;
-                    runner->Unk80249D64(1);
+                    runner->EnableLook(1);
                 }
             } else if (command->mUnk34 == 2 && IsCodeSixBallInPlay()) {
                 int state = command->GetState();
@@ -1022,10 +1022,10 @@ bool cRunnerAIPrivate::GetThrowReceiver(cPlayer** receiver) {
 // the one the user picked, or wherever the timing of the play allows.
 void cRunnerAIPrivate::UpdateTagUp(cPlayer* runner, cRunnerCommand* command) {
     cPlayerPart58C& movement = *runner;
-    int forced = movement.Unk80254EA4(0);
+    int forced = movement.GetForceBase(0);
     if (mSteals.mAnyBroke)
         forced = -1;
-    int base = movement.mInt34;
+    int base = movement.mTagUpBase;
     if (base != -1) {
         command->mBase = base;
 #line 3130
@@ -1150,9 +1150,9 @@ void cRunnerAIPrivate::UpdateFollowingRunners(cRunnerCommands* commands, int unk
                  ahead = mRunnerAI->Unk80257DFC(ahead, false)) {
                 if (runner && ahead) {
                     cPlayerPart58C& movement = *runner;
-                    if (movement.Unk80254984()) {
+                    if (movement.IsLiveRunner()) {
                         cPlayerPart58C& aheadMovement = *ahead;
-                        if (aheadMovement.Unk80254984()) {
+                        if (aheadMovement.IsLiveRunner()) {
                             int base = aheadMovement.mInt30;
                             if (movement.mInt30 > base && mRunnerAI->GetAdvanceBase(runner) >= base) {
                                 movement.mInt30 = base;
@@ -1205,7 +1205,7 @@ void cRunnerAIPrivate::UpdateSelectedRunner() {
             if (push <= 0.4f) {
                 cPlayer* batter = mScene->GetCurrentBatter();
                 if (mSelectedRunner->mSlot != 10 || !mSelectedRunner->mFlag04_2 || !batter ||
-                    batter->Unk80254EA4(0) || IsAnimationCode14Or19(mSelectedRunner, 0)) {
+                    batter->GetForceBase(0) || IsAnimationCode14Or19(mSelectedRunner, 0)) {
                     cPlayerPart58C& movement = *mSelectedRunner;
                     if (movement.IsOut() || movement.HasScored() || movement.mFlag04_2 ||
                         mSelectedRunner->mSlot == 13) {
@@ -1281,7 +1281,7 @@ void cRunnerAIPrivate::RestoreRunnerToBase(cPlayer* runner) {
     cPlayerPart58C& movement = *runner;
     int base = RunnerSlotToBase(runner->mSlot);
     movement.mInt30 = base;
-    fn_8025480C(&movement, -1);
+    movement.SetTagUpBase(-1);
     movement.mInt44 = 0;
     SetRunnerTargetBaseAndNotify(&movement, base, 0);
     runner->SetPosition(GetBasePosition(base));
@@ -1550,7 +1550,7 @@ void cRunnerFieldContext::UpdateFieldingEstimateContext() {
 
     cPlayer* selected = mFielder->GetSelectedFielder();
     if (selected && HasFlag12Catch(selected)) {
-        fn_801DC988(mFielder, &mCatch.mFielder, &mCatch.mPoint, &mCatch.mTime);
+        mFielder->FindFirstCatch(&mCatch.mFielder, &mCatch.mPoint, &mCatch.mTime);
         if (mCatch.mFielder && !HasFlag12Catch(mCatch.mFielder))
             mCatch.mUnk18 = 1;
     }
@@ -1686,7 +1686,7 @@ bool cRunnerFieldContext::Unk8026774C(const COORD3& position, float distance) {
 float cRunnerFieldContext::GetScaledRunnerSpeed(cPlayer* runner, float scale) {
     float value = 12000.0f;
     if (runner) {
-        float speed = runner->Unk80249070();
+        float speed = runner->GetRunSpeed();
         value = speed * scale;
     }
     return value;
@@ -1746,8 +1746,8 @@ int cRunnerFieldContext::WillFlyBallBeCaught() {
                 if (reach < distance) {
                     reaches = false;
                     COORD2 where = {0.18f, 0.08f};
-                    Unk80303CA0("Derek says: Please Dump DebugHit if Flyball Caught #2", 4.0f, where.x,
-                                where.y);
+                    ShowDebugText(4.0f, where.x, where.y,
+                                  "Derek says: Please Dump DebugHit if Flyball Caught #2");
                 }
             }
             if (reaches && landing >= 0.0f && time >= 0.0f && time < landing)
@@ -1928,7 +1928,7 @@ void cSteals::RefreshActiveSteals() {
     for (int i = 1; i <= 3; ++i) {
         cPlayer* runner = mRecords[i].mRunner;
         if (runner) {
-            if (runner->Unk80254EA4(1) != -1)
+            if (runner->GetForceBase(1) != -1)
                 ResetRunner(i);
             else
                 anyBroke = 1;
@@ -2086,7 +2086,7 @@ cRunnerBaseOptions::cRunnerBaseOptions(cRunnerAIPrivate* owner, cPlayer* runner,
     if (mOptions[2].mBase > 3)
         mOptions[2].mBase = 3;
 
-    if (movement.Unk80254EA4(0) != -1 &&
+    if (movement.GetForceBase(0) != -1 &&
         (mOptions[0].mBase != 0 || !runner || runner->mSlot != 9)) {
         mOptions[0].Set(0, 7);
     }
@@ -2105,14 +2105,14 @@ void cRunnerBaseOptions::ExcludeOccupiedBases() {
         float distance;
         if (movement.mTargetBase == currentBase ||
             (currentBase == behind->GetNearestBase(&distance) &&
-             !(distance >= 129600.0f) && movement.mInt34 == -1)) {
+             !(distance >= 129600.0f) && movement.mTagUpBase == -1)) {
             currentBaseFree = false;
         }
     }
 
     if (!currentBaseFree && IsAnimationCode3_4_7Or16(mRunner, 0)) {
         cPlayerPart58C& movement = *mRunner;
-        if (movement.mInt3C == mOptions[0].mBase && movement.Unk80254EA4(0) == -1 &&
+        if (movement.mInt3C == mOptions[0].mBase && movement.GetForceBase(0) == -1 &&
             mRunner->HasController()) {
             currentBaseFree = true;
         }
@@ -2175,7 +2175,7 @@ void cRunnerBaseOptions::ApplyThrowReceiver() {
     cPlayer* receiver = 0;
     if (!mOwner->GetThrowReceiver(&receiver))
         return;
-    if (mRunner->Unk80254EA4(0) != -1)
+    if (mRunner->GetForceBase(0) != -1)
         return;
     if (mRunner == mOwner->mRunnerAI->GetLeadingRunnerBySlot())
         return;

@@ -21,12 +21,10 @@ unsigned int Var16Point(const unsigned char *pixels, int pitch)
     }
     return (16 * sumOfSquares - sum * sum) >> 8;
 }
+#include "criticalpath.h"
 #include "pb_globals.h"
+#include "loopfilter.h"
 #include "vputil.h"
-
-extern void (*lbl_806EF3A4)(int, unsigned char *, int);
-extern void (*lbl_806EF3A0)(int, unsigned char *, int);
-
 
 // Copy the motion-compensated reference neighborhood and filter its crossed block edges.
 void VP6_PredictFiltered(PB_INSTANCE *pbi, const unsigned char *reference, int motionX, int motionY)

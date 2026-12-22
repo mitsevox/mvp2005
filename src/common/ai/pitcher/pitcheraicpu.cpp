@@ -438,7 +438,7 @@ float cPitcherAIUnk440::GetBallChanceForBatter(const cPitchSituation& situation)
 {
     float chance = 0.0f;
     cPlayer* batter = situation.mBatter;
-    if (batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) > 0.9f)
+    if (batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) > 0.9f)
         chance += 0.03f;
     if (situation.mBatter->mFloat4C > 0.95f)
         chance -= 0.06f;
@@ -526,7 +526,7 @@ int cPitcherAIUnk440::ChooseRegionTwoBalls(const cPitchSituation& situation)
     if (MissesZone())
         return PITCHREGION_BALL;
     cPlayer* batter = situation.mBatter;
-    if (batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) > 0.9f
+    if (batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) > 0.9f
         && (situation.mRunnerOnSecond || situation.mRunnerOnThird))
         return PITCHREGION_RANDOMINZONE;
 
@@ -553,7 +553,7 @@ int cPitcherAIUnk440::ChooseRegionThreeBalls(const cPitchSituation& situation)
         return PITCHREGION_BALL;
     cPlayer* batter = mScene->mPlayers[kSlotBatter];
     int region;
-    if (batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) < 0.9f
+    if (batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) < 0.9f
         && situation.mStrikes == 0)
         region = PITCHREGION_DOWNTHEMIDDLE;
     else
@@ -579,8 +579,8 @@ bool cPitcherAIUnk440::ShouldPitchAround()
         bool third = scene->GetPlayer(kSlotRunnerThird) != 0;
         if ((second || third) && !first) {
             const float good = 0.75f;
-            if (batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) >= good
-                && onDeck->mPartA0C.Unk8024F048(onDeck->mIntA04, onDeck->mScene, onDeck->mInt708, 1) < good)
+            if (batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) >= good
+                && onDeck->mBattingRatings.GetPower(onDeck->mPitcherHand, onDeck->mScene, onDeck->mInt708, 1) < good)
                 pitchAround = true;
         }
     }
@@ -858,11 +858,11 @@ bool cPitcherAIUnk440::IsWalkSituation()
     int lead = runs - opponentRuns;
     bool tied = runs == opponentRuns;
     cPlayer* player = mScene->GetCurrentBatter();
-    float contact = player->mPartA0C.Unk8024F048(player->mIntA04, player->mScene, player->mInt708, 1);
-    float power = player->mPartA0C.Unk8024F20C(player->mIntA04, player->mScene, player->mInt708, 1);
+    float power = player->mBattingRatings.GetPower(player->mPitcherHand, player->mScene, player->mInt708, 1);
+    float contact = player->mBattingRatings.GetContact(player->mPitcherHand, player->mScene, player->mInt708, 1);
     player = fn_801A4B7C(mScene, 1, 1);
-    float onDeckContact = player->mPartA0C.Unk8024F048(player->mIntA04, player->mScene, player->mInt708, 1);
-    float onDeckPower = player->mPartA0C.Unk8024F20C(player->mIntA04, player->mScene, player->mInt708, 1);
+    float onDeckPower = player->mBattingRatings.GetPower(player->mPitcherHand, player->mScene, player->mInt708, 1);
+    float onDeckContact = player->mBattingRatings.GetContact(player->mPitcherHand, player->mScene, player->mInt708, 1);
     int position = player->mInt460;
 
     if (first && second && third)
@@ -874,7 +874,7 @@ bool cPitcherAIUnk440::IsWalkSituation()
         return true;
 
     bool easierOnDeck = false;
-    if ((contact > 0.74f || power > 0.74f) && onDeckContact < 0.8f && onDeckPower < 0.8f)
+    if ((power > 0.74f || contact > 0.74f) && onDeckPower < 0.8f && onDeckContact < 0.8f)
         easierOnDeck = true;
     int margin = lead - 1;
     if (first)
@@ -884,23 +884,23 @@ bool cPitcherAIUnk440::IsWalkSituation()
     if (third == true)
         margin--;
     if (game->mGame.mState->GetInning() > 4 && abs(lead) <= 3) {
-        const float greatContact = 0.98f;
         const float greatPower = 0.98f;
+        const float greatContact = 0.98f;
         if (!first && !second && !third) {
-            if (contact < greatContact || power < greatPower)
+            if (power < greatPower || contact < greatContact)
                 return false;
             return true;
         } else if (!first) {
             if (margin == 0) {
-                if (contact < 0.98f || power < 0.98f)
+                if (power < 0.98f || contact < 0.98f)
                     return false;
                 return true;
             } else if (margin == -1) {
-                if (contact < 0.98f || power < 0.98f)
+                if (power < 0.98f || contact < 0.98f)
                     return false;
                 return true;
             } else {
-                if (contact > 0.94f && power > 0.94f)
+                if (power > 0.94f && contact > 0.94f)
                     return true;
                 if (outs == 0 && second && third && easierOnDeck)
                     return true;

@@ -9,6 +9,7 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
 #include "gamelib/animlib/animgraph.h"
+#include "unk/debugtext.h"
 
 extern "C" {
 void fn_80381B38(cPlayerNode618* node);
@@ -306,7 +307,7 @@ int cCatchGoal::Update(cPlayer* player)
         mUnk0C = 1;
     }
     if (mFlag12)
-        Unk80303CA0("Fail To Catch Assignment", 1.0f / 60.0f, 0.3f, 0.3f);
+        ShowDebugText(1.0f / 60.0f, 0.3f, 0.3f, "Fail To Catch Assignment");
     if (player->mFlag71C_8000) {
         if (FlatDistanceSquared(player->GetPosition(), GetCatchPoint()) > 9216.0f) {
             float time = ball->FindNextEventTime(0.0f, 3);
@@ -333,8 +334,8 @@ int cCatchGoal::Update(cPlayer* player)
                 return 1;
         }
         if (mAnimation != 8 && ball) {
-            player->SetFlagB3C3(1);
-            player->SetSceneBallTransition(0.2f, 1);
+            player->SetWatchingBall(1);
+            player->LookAtBall(0.2f, 1);
         }
         if (mRollingSpeedKind == 1)
             mFlag24 = 1;

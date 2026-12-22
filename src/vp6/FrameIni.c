@@ -35,19 +35,17 @@ void VP6_DeleteFragmentInfo(PB_INSTANCE *pbi)
     }
     pbi->macroblockStorageAllocation = 0;
     pbi->macroblockStorage = 0;
-    if (pbi->macroblockWordTableAllocation != 0) {
-        duck_free(pbi->macroblockWordTableAllocation);
+    if (pbi->macroblockMotionAllocation != 0) {
+        duck_free(pbi->macroblockMotionAllocation);
     }
-    pbi->macroblockWordTableAllocation = 0;
-    pbi->macroblockWordTable = 0;
-    if (pbi->macroblockByteTableAllocation != 0) {
-        duck_free(pbi->macroblockByteTableAllocation);
+    pbi->macroblockMotionAllocation = 0;
+    pbi->macroblockMotion = 0;
+    if (pbi->macroblockModesAllocation != 0) {
+        duck_free(pbi->macroblockModesAllocation);
     }
-    pbi->macroblockByteTableAllocation = 0;
-    pbi->macroblockByteTable = 0;
+    pbi->macroblockModesAllocation = 0;
+    pbi->macroblockModes = 0;
 }
-
-#define ALIGN32(p) (((unsigned long)(p) + 31) & ~31UL)
 
 // Size the work tables for the new frame and leave them clear on allocation failure.
 int VP6_AllocateFragmentInfo(PB_INSTANCE *pbi)
@@ -55,7 +53,7 @@ int VP6_AllocateFragmentInfo(PB_INSTANCE *pbi)
     VP6_DeleteFragmentInfo(pbi);
 
     if ((pbi->fragmentScratchAllocation = duck_malloc(0x300 + 32, 0)) != 0) {
-        pbi->fragmentScratch = (unsigned char *)ALIGN32(pbi->fragmentScratchAllocation);
+        pbi->fragmentScratch = (short *)ALIGN32(pbi->fragmentScratchAllocation);
         if ((pbi->aboveContextYAllocation = duck_malloc(pbi->yBlocksAcross * 16 + 160, 0)) != 0) {
             pbi->aboveContextY = (BLOCK_CONTEXT *)ALIGN32(pbi->aboveContextYAllocation);
             if ((pbi->aboveContextUAllocation = duck_malloc((pbi->yBlocksAcross / 2) * 16 + 160, 0)) != 0) {
@@ -64,10 +62,10 @@ int VP6_AllocateFragmentInfo(PB_INSTANCE *pbi)
                     pbi->aboveContextV = (BLOCK_CONTEXT *)ALIGN32(pbi->aboveContextVAllocation);
                     if ((pbi->macroblockStorageAllocation = duck_malloc(pbi->macroblockCount + 32, 0)) != 0) {
                         pbi->macroblockStorage = (unsigned char *)ALIGN32(pbi->macroblockStorageAllocation);
-                        if ((pbi->macroblockByteTableAllocation = duck_malloc(pbi->macroblockCount + 32, 0)) != 0) {
-                            pbi->macroblockByteTable = (unsigned char *)ALIGN32(pbi->macroblockByteTableAllocation);
-                            if ((pbi->macroblockWordTableAllocation = duck_malloc(pbi->macroblockCount * sizeof(unsigned int) + 32, 0)) != 0) {
-                                pbi->macroblockWordTable = (unsigned int *)ALIGN32(pbi->macroblockWordTableAllocation);
+                        if ((pbi->macroblockModesAllocation = duck_malloc(pbi->macroblockCount + 32, 0)) != 0) {
+                            pbi->macroblockModes = (signed char *)ALIGN32(pbi->macroblockModesAllocation);
+                            if ((pbi->macroblockMotionAllocation = duck_malloc(pbi->macroblockCount * sizeof(MOTION_VECTOR) + 32, 0)) != 0) {
+                                pbi->macroblockMotion = (MOTION_VECTOR *)ALIGN32(pbi->macroblockMotionAllocation);
                                 if ((pbi->blockWordTableAllocation = duck_malloc(pbi->blockCount * sizeof(unsigned int) + 32, 0)) != 0) {
                                     pbi->blockWordTable = (unsigned int *)ALIGN32(pbi->blockWordTableAllocation);
                                     return 1;
@@ -98,13 +96,13 @@ void VP6_DeleteFrameInfo(PB_INSTANCE *pbi)
     if (pbi->postprocessFrameAllocation != 0) {
         duck_free(pbi->postprocessFrameAllocation);
     }
-    pbi->postprocessFrameAllocation = 0;
     pbi->currentFrameAllocation = 0;
     pbi->goldenFrameAllocation = 0;
     pbi->lastFrameAllocation = 0;
     pbi->currentFrame = 0;
     pbi->goldenFrame = 0;
     pbi->lastFrame = 0;
+    pbi->postprocessFrameAllocation = 0;
 }
 
 // Keep three aligned picture buffers with enough room to step across the frame border.
@@ -132,44 +130,42 @@ extern const int lbl_80608AC8[][2];
 // Rebuild the block geometry and prediction surfaces after changing the video dimensions.
 int VP6_InitFrameDetails(PB_INSTANCE *pbi)
 {
-    unsigned int width, height;
-    unsigned int yBytes, uvBytes, yBorderedBytes, uvBorderedBytes;
     unsigned int frameBytes;
     int i;
 
     if (pbi->cpuFree != 0) {
         VP6_SetPbParam(pbi, PBC_SET_CPU_FREE, pbi->cpuFree);
     }
-    width = pbi->config.width;
-    height = pbi->config.height;
-    pbi->config.yPitch = width + 96;
+
+    pbi->config.yPitch = pbi->config.width + 96;
     pbi->config.uvPitch = (int)pbi->config.yPitch / 2;
-    pbi->yPlaneOffset = 0;
-    pbi->yBorderedOffset = 0;
-    pbi->yBlocksAcross = width / pbi->config.blockWidth;
-    pbi->yBlocksDown = height / pbi->config.blockHeight;
-    pbi->yBlockCount = pbi->yBlocksAcross * pbi->yBlocksDown;
-    yBorderedBytes = pbi->config.yPitch * (height + 96);
-    yBytes = width * height;
+
+    pbi->yPlaneBytes = pbi->config.width * pbi->config.height;
+    pbi->uvPlaneBytes = pbi->yPlaneBytes / 4;
+    pbi->yBlocksAcross = pbi->config.width / pbi->config.blockWidth;
+    pbi->yBlocksDown = pbi->config.height / pbi->config.blockHeight;
+    pbi->yBlockCount = pbi->yBlocksDown * pbi->yBlocksAcross;
     pbi->blockCount = pbi->yBlockCount * 3 / 2;
     pbi->uvBlockCount = pbi->yBlockCount / 4;
-    uvBorderedBytes = yBorderedBytes / 4;
-    uvBytes = yBytes / 4;
-    pbi->vPlaneOffset = yBytes + uvBytes;
-    pbi->vBorderedOffset = yBorderedBytes + uvBorderedBytes;
-    pbi->yPlaneBytes = yBytes;
-    pbi->uvPlaneBytes = uvBytes;
-    pbi->yBorderedBytes = yBorderedBytes;
-    pbi->uvBorderedBytes = uvBorderedBytes;
-    pbi->uPlaneOffset = yBytes;
-    pbi->uBorderedOffset = yBorderedBytes;
-    frameBytes = yBorderedBytes + 2 * uvBorderedBytes;
-    pbi->macroblockRows = height / 16 + 6 + (height % 16 != 0);
-    pbi->macroblockColumns = width / 16 + 6 + (width % 16 != 0);
+
+    pbi->yBorderedBytes = pbi->config.yPitch * (pbi->config.height + 96);
+    pbi->uvBorderedBytes = pbi->yBorderedBytes / 4;
+    frameBytes = pbi->yBorderedBytes + 2 * pbi->uvBorderedBytes;
+
+    pbi->yPlaneOffset = 0;
+    pbi->uPlaneOffset = pbi->yPlaneBytes;
+    pbi->vPlaneOffset = pbi->yPlaneBytes + pbi->uvPlaneBytes;
+    pbi->yBorderedOffset = 0;
+    pbi->uBorderedOffset = pbi->yBorderedBytes;
+    pbi->vBorderedOffset = pbi->yBorderedBytes + pbi->uvBorderedBytes;
+
+    pbi->macroblockRows = pbi->config.height / 16 + 6 + (pbi->config.height % 16 != 0);
+    pbi->macroblockColumns = pbi->config.width / 16 + 6 + (pbi->config.width % 16 != 0);
     pbi->macroblockCount = pbi->macroblockRows * pbi->macroblockColumns;
     for (i = 0; i < 12; ++i) {
         pbi->motionNeighborOffsets[i] = lbl_80608AC8[i][0] * pbi->macroblockColumns + lbl_80608AC8[i][1];
     }
+
     ChangePostProcConfiguration(pbi->postProc, &pbi->config);
     if (!VP6_AllocateFragmentInfo(pbi)) {
         return 0;
@@ -181,7 +177,7 @@ int VP6_InitFrameDetails(PB_INSTANCE *pbi)
     if (pbi->unknownBuffer264 == 0 && pbi->outputWidth != 0 &&
         (pbi->config.width != pbi->outputWidth || pbi->config.height != pbi->outputHeight)) {
         pbi->unknownBuffer264Allocation = duck_malloc(
-            ((pbi->outputHeight + 32) * 3) * (pbi->outputWidth + 32) / 2 + 32, 0);
+            3 * (pbi->outputWidth + 32) * (pbi->outputHeight + 32) / 2 + 32, 0);
         pbi->unknownBuffer264 = (unsigned char *)ALIGN32(pbi->unknownBuffer264Allocation);
     }
     return 1;

@@ -71,7 +71,6 @@ float fn_80379F1C(const COORD3& from, const COORD3& to, const COORD3& point, COO
 // Sends the ball off the bat.
 void fn_8018B738(cBallActor* ball, const COORD3& contact, float time, const COORD3& velocity,
                  const COORD3& spin, float timing, float leftRight);
-int fn_80244DC4(cPlayer* player, COORD3* position, MATRIX3* rotation, float time, float blend);
 }
 
 // Two zero vectors that no batter code reads.
@@ -425,7 +424,7 @@ bool cBatterAI::Unk801C3E68() {
     if (batter) {
         unsigned int kind = ((cPlayerNode618*)batter->mNodes618[0])->mKindId;
         if (IsBatterKind() || kind == 0x94C34DBD || kind == 0x18A18DEB) {
-            fn_80249B40(batter, 0, 0.2f, 0, 0);
+            batter->LookAt(0, 0.2f, 0, 0);
             return true;
         }
     }
@@ -849,7 +848,7 @@ bool cBatterAI::GetBatAtTime(cPlayer* batter, float time, COORD3* handle, COORD3
         time = 0.0f;
     MATRIX3 rotation;
     COORD3 position = gZeroCoord3;
-    if (fn_80244DC4(batter, &position, &rotation, time, mSwing.mRate)) {
+    if (batter->GetBatAtTime(time, mSwing.mRate, &position, &rotation)) {
         PlaceBat(batter, position, rotation, handle, tip, along, side, up);
         lbl_806242A0 = 0;
         return true;
@@ -1149,7 +1148,7 @@ void cBatterAI::CheckSwingChoice() {
     mSwing.mUnk8 = 0;
     cBallActor* ball = mScene->mBall;
     cPlayer* batter = mScene->GetCurrentBatter();
-    float rating = ReadBatterUnk8024F20C();
+    float rating = ReadBatterContact();
     float limit = Interpolate(0.35f, rating, 0.9f);
     if (HasNoBatterPad())
         limit *= 0.9f;
@@ -1801,17 +1800,17 @@ void cBatterAI::UpdateUnk150() {
     mSwing.mUnk30.y = mSwing.mUpDown;
 }
 
-// Reads the first of the two player-record adjustments used for batting.
-float cBatterAI::ReadBatterUnk8024F20C() {
+// The batter's contact rating against the pitcher they face.
+float cBatterAI::ReadBatterContact() {
     cPlayer* batter = mScene->GetCurrentBatter();
-    float adjustment = batter->mPartA0C.Unk8024F20C(batter->mIntA04, batter->mScene, batter->mInt708, 0);
+    float adjustment = batter->mBattingRatings.GetContact(batter->mPitcherHand, batter->mScene, batter->mInt708, 0);
     return adjustment;
 }
 
-// Reads the second of the two player-record adjustments used for batting.
-float cBatterAI::ReadBatterUnk8024F048() {
+// The batter's power rating against the pitcher they face.
+float cBatterAI::ReadBatterPower() {
     cPlayer* batter = mScene->GetCurrentBatter();
-    float adjustment = batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 0);
+    float adjustment = batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 0);
     return adjustment;
 }
 
@@ -1950,12 +1949,12 @@ void cBatterAI::UpdatePitchContact() {
         mPitchContact = 0.0f;
         return;
     }
-    float rating = ReadBatterUnk8024F20C();
+    float rating = ReadBatterContact();
     float accuracy = GetPitchAccuracyAdjustment();
     float effectiveness = GetClampedPitchEffectiveness();
     float attribute = GetClampedPitchScore();
     gSwingRecord.mUnk68 = rating;
-    gSwingRecord.mUnk6C = ReadBatterUnk8024F048();
+    gSwingRecord.mUnk6C = ReadBatterPower();
     gSwingRecord.mPitchAttribs[1] = accuracy;
     gSwingRecord.mPitchAttribs[0] = effectiveness;
     gSwingRecord.mPitchAttribs[2] = attribute;
@@ -2101,7 +2100,7 @@ float cBatterAI::GetBuntAbility() {
     float result = 0.0f;
     cPlayer* batter = mScene->GetCurrentBatter();
     if (batter) {
-        float adjustment = batter->mPartA0C.Unk8024EF40(batter->mScene, batter->mInt708);
+        float adjustment = batter->mBattingRatings.GetBunting(batter->mScene, batter->mInt708);
         result = CLAMP(adjustment, 0.0f, 1.0f);
     }
     return result;
@@ -2913,7 +2912,7 @@ void cBatterAI::JudgeTiming() {
         cPlayerNode618* node = (cPlayerNode618*)batter->mNodes618[0];
         bool cached = node->GetPreviousAnimationKind() == 0x18A18DEB;
         if (!cached) {
-            Unk80303CA0("Using non-cached values for swing", 2.0f, 0.3f, 0.2f);
+            ShowDebugText(2.0f, 0.3f, 0.2f, "Using non-cached values for swing");
             GetSwingEventTimes(batter, &first, &second, &third, &fourth, &fifth);
         }
         float middle = second;

@@ -280,8 +280,9 @@ realcore build. Whether the small-data limit is the default 8 or smaller is not 
 
 **realgraph (2026-12-01, `librealshapez.a` and `librealfontz.a`, EA's shape-image and font
 libraries):** they come from their own tree beside realcore (the maps' `src/lib/gc/realgraph/lib/`)
-and measure the same, `-O2` with small data on and without `-ffloat-store` (`cflags_realgraph`).
-Measured the same way; the numbers are in the `compiler` rows:
+and measure `-O2 -fno-strength-reduce` with small data on and without `-ffloat-store`
+(`cflags_realgraph`). The first functions tried could not tell `-fno-strength-reduce` apart; the
+numbers are in the `compiler` rows:
 
 | Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -ffloat-store` | `-O2 -fno-strength-reduce` |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -296,22 +297,33 @@ compiled from one scratch file, `-O3` inlines that call (26/67) and `-O2` keeps 
 `fn_803EB6F8` itself is 14/14). So realshape alone pins `-O2` with small data. realfont rules out
 `-Os`, `-G0` and `-ffloat-store` itself and carries `-O2` over `-O3` from realshape.
 
-**vp6 (2026-12-01, `libvp6decodez.a`, On2's VP6 video decoder as EA built it, mostly C):** from the
-maps' `src/lib/gc/vp6/lib/` (UEFA's map only; FIFA 2005 does not link it). `-O2` with small data on,
-without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`), every flag excluded by the
-library's own code (the `compiler` row for `vp6` has the details):
+With every file written (2026-12-21), 64 functions are exact at `-O2 -fno-strength-reduce` and 54
+without `-fno-strength-reduce`: the ten that need it have loops that scale the index on every pass.
+The rest of the numbers are in realshape's `compiler` row.
 
-| Function | `-O2` | `-O2 -G0` | `-Os` | `-O3` | `-O2 -fno-strength-reduce` | `-O2 -ffloat-store` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `fn_80396DF0` (quantize.c, create) | 27/27 | 27/27 | 27/27 | 11/27 | 27/27 | 27/27 |
-| `fn_80396DA8` (quantize.c, delete) | 18/18 | 18/18 | 18/18 | 7/18 | 18/18 | 18/18 |
-| `fn_80396B50` (postproc.c, scan-order table) | 15/15 | 15/15 | 8/15 | 15/15 | 6/15 | 15/15 |
-| `fn_80396328` (postproc.c, gaussian) | 28/28 | 28/28 | 28/28 | 28/28 | 28/28 | 8/28 |
-| `fn_80398484` (DSystemDependant.c) | 4/4 | 5 instructions | 4/4 | 4/4 | - | - |
+**vp6 (2026-12-22, `libvp6decodez.a`, On2's VP6 video decoder as EA built it, mostly C):** from the
+maps' `src/lib/gc/vp6/lib/` (UEFA's map only; FIFA 2005 does not link it). `-O2 -mps-float` with small
+data on, without `-ffloat-store` or `-fno-strength-reduce` (`cflags_vp6`). The whole library is
+written, so the flags are measured on it: how many of the 157 functions compiled from C are exact.
+
+| Flags | Exact |
+| --- | --- |
+| `-O2 -mps-float` | 156 |
+| `-O2` | 154 |
+| `-O2 -mps-float -ffloat-store` | 154 |
+| `-O2 -mps-float -fno-strength-reduce` | 96 |
+| `-O3 -mps-float` | 129 |
+| `-O2 -G0 -mps-float` | 122 |
+| `-Os -mps-float` | 69 |
+
+`-mps-float` makes the compiler reserve sixteen bytes of stack for each floating-point register it
+saves; `gaussian` and `PlaneAddNoise_C`, the two functions that save any, need it. The function that is
+not exact is `VP6_ConfigureMvEntropyDecoder`. Two more, the inverse transforms `IDctSlow_GC` and
+`IDct10_GC`, are assembly by hand and say nothing about the flags.
 
 quantize.c's create calls its delete, and its delete calls the buffer free, each defined earlier in
 the same file, with `bl` (0x80396E44, 0x80396DC8); `-O3` inlines both. The library's one C++ file,
-allocator.cpp, is assumed to share the flags. EA SND, linked right after it, uses other flags
+allocator.cpp, is exact with the same flags. EA SND, linked right after it, uses other flags
 (`cflags_snd` in configure.py, with `-fno-strength-reduce`).
 
 **rcmp (2026-12-01, EA's movie and audio player: `librcmpz.a`, `librcmpavz.a`, `librcmpvdz.a`,
@@ -337,11 +349,16 @@ same flags (the `compiler` row for `snd`). The remaining map-split files use tha
 as a working hypothesis.
 
 **realmemcard and spch (2026-12-01, EA's memory card library `librealmemcardz.a` and speech
-library `libspchz.a`, each its own package):** the functions small enough to try settle only small
-data. realmemcard's memcard_memvectors.cpp reads its allocator pointer through r13, so small data
-was on (`cflags_realmemcard`, `-O2`). spch's sptick.c reads its tick hook with `lis`, so small
-data was off (`cflags_spch`, `-O2 -G0`). Neither tells `-O2` from `-Os` or `-O3`; `-O2` is assumed
-from the other EA libraries. The `compiler` rows have the counts.
+library `libspchz.a`, each its own package):** realmemcard's memcard_memvectors.cpp reads its
+allocator pointer through r13, so small data was on (`cflags_realmemcard`, `-O2`). The functions tried
+there do not tell `-O2` from `-Os` or `-O3`; `-O2` is assumed from the other EA libraries.
+
+spch is measured over all of its 116 functions (2026-12-21, `cflags_spch`). It is C++, and like
+realgraph its loops scale their index on every pass:
+
+| `-O2 -G0 -fno-strength-reduce` | the same with `-ffloat-store` | with small data on | with strength reduction | `-O3` | `-Os` |
+| --- | --- | --- | --- | --- | --- |
+| 116 | 116 | 81 | 70 | 87 | 41 |
 
 ### Asset manager
 

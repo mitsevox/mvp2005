@@ -254,13 +254,13 @@ int cDefStrategyMgr::ShouldUsePullHitterAlignment() {
 // Compare the live batter's adjustment with the high threshold for outfield depth.
 int cDefStrategyMgr::IsBatterAdjustmentHigh() {
     cPlayer* batter = GetOpposingBatter(2);
-    return batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) >= 0.9f;
+    return batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) >= 0.9f;
 }
 
 // Compare the live batter's adjustment with the low threshold for outfield depth.
 int cDefStrategyMgr::IsBatterAdjustmentLow() {
     cPlayer* batter = GetOpposingBatter(2);
-    return batter->mPartA0C.Unk8024F048(batter->mIntA04, batter->mScene, batter->mInt708, 1) <= 0.35f;
+    return batter->mBattingRatings.GetPower(batter->mPitcherHand, batter->mScene, batter->mInt708, 1) <= 0.35f;
 }
 
 // Gives every infielder the same job before assigning individual bases to cover.

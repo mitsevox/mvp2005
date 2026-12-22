@@ -1,25 +1,33 @@
 #ifndef VP6_CRITICALPATH_H
 #define VP6_CRITICALPATH_H
 
-#include "boolhuff.h"
-
-struct PB_INSTANCE;
+#include "pb_globals.h"
 
 int VP6_DecodeBool(BOOL_CODER *br, unsigned int probability);
 int VP6_DecodeBool128(BOOL_CODER *br);
 int nDecodeBool(BOOL_CODER *br, unsigned int probability);
 
-void fn_803A2DEC(struct PB_INSTANCE *pbi, short *dest, unsigned int block);
-void VP6_ReconstructBlock(struct PB_INSTANCE *pbi, unsigned int block);
+int VP6_DecodeBlockMode(PB_INSTANCE *pbi);
+int VP6_DecodeMode(PB_INSTANCE *pbi, int lastMode, int context);
+void VP6_decodeModeAndMotionVector(PB_INSTANCE *pbi, unsigned int row, unsigned int column);
+void VP6_decodeMotionVector(PB_INSTANCE *pbi, MOTION_VECTOR *motion, int mode);
+void VP6_FindNearestandNextNearest(PB_INSTANCE *pbi, unsigned int row, unsigned int column, int frame, int *type);
+void VP6_PredictFilteredBlock(PB_INSTANCE *pbi, short *dest, unsigned int block);
+void VP6_DecodeBlock(PB_INSTANCE *pbi, unsigned int row, unsigned int column, unsigned int block);
+void VP6_DecodeMacroBlock(PB_INSTANCE *pbi, unsigned int row, unsigned int column);
+void VP6_ReconstructBlock(PB_INSTANCE *pbi, unsigned int block);
 
-void IDct1_GC(const short *coefficients, const short *quant, unsigned int *output);
-void fn_803A3998(const short *coefficients, const short *quant, unsigned int *output);
-void fn_803A32CC(const short *coefficients, const short *quant, unsigned int *output);
-void fn_803A31C0(short *block, unsigned char *dest, const short *residual, int pitch);
-void fn_803A3214(short *block, unsigned char *dest, const unsigned char *reference,
+unsigned int Var16Point(const unsigned char *pixels, int pitch);
+void VP6_PredictFiltered(PB_INSTANCE *pbi, const unsigned char *reference, int motionX, int motionY);
+
+void IDct1_GC(const short *coefficients, const short *quant, short *residual);
+void IDct10_GC(const short *coefficients, const short *quant, short *residual);
+void IDctSlow_GC(const short *coefficients, const short *quant, short *residual);
+void ScalarReconIntra_GC(short *block, unsigned char *dest, const short *residual, int pitch);
+void ScalarReconInter_GC(short *block, unsigned char *dest, const unsigned char *reference,
                   const short *residual, int pitch);
-void fn_803A3270(const short *prediction, const short *residual, unsigned char *dest, int pitch);
-void fn_803A3D4C(const unsigned char *source, short *dest, int pitch);
+void ReconBlock_GC(const short *prediction, const short *residual, unsigned char *dest, int pitch);
+void UnpackBlock_GC(const unsigned char *source, short *dest, int pitch);
 
 void FilterBlock1dBil_GC(const unsigned char *source, short *dest, int pitch, int step,
                         const int *weights);

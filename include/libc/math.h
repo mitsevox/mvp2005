@@ -115,6 +115,7 @@ long __fpclassifyd(double x);
 #define fpclassify(x) (sizeof(x) == sizeof(float) ? __fpclassifyf((float)(x)) : __fpclassifyd((double)(x)))
 #define isfinite(x) ((fpclassify(x) > FP_INFINITE))
 
+#if defined(__cplusplus) || defined(__MWERKS__)
 inline float fmodf(float x, float m)
 {
     float a = fabsf(m);
@@ -127,6 +128,7 @@ inline float fmodf(float x, float m)
         return x - m * c;
     }
 }
+#endif
 
 #if defined(__cplusplus) && !defined(__MWERKS__)
 }

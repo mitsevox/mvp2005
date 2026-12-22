@@ -1,22 +1,121 @@
-// Catch timing and scene option checks used by the live-play AI. The file path follows the
-// fielding unity object's catch-ball diagnostics. The precise inner text boundaries remain open.
+// liveplaycatchball.cpp: predicts who catches the ball, and keeps what the live-play AI shares (EA's
+// /mvp2004/source/common/ai/fielder/liveplaycatchball.cpp, first named at 0x802027B0). The edge
+// with liveplayenum.cpp, first named at 0x80207B00, is not in the binary.
 #include "common/ai/fielder/fielderaiprivate.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/player/player.h"
 
-extern "C" float fn_801F2668(cFielderAIPrivate* fielder, cPlayer** player, COORD3* position, int option);
-
-// Estimates when a fielder can control the ball and reports the corresponding field position.
-float cFielderAIPrivate::EstimateBallControlTime(COORD3* position)
+// Invalidates the time and slot values before starting a new fielding prediction.
+void FielderPositionRecord::Reset()
 {
-    cPlayer* player;
-    return fn_801F2668(this, &player, position, -1);
+    mUnk0 = 0;
+    mUnk4 = 0;
+    mUnk8 = gZeroCoord3;
+    mUnk14 = -1.0f;
+    mUnk18 = -1.0f;
+    mUnk1C = -1;
+    mArrivalTime = -1.0f;
+    mPosition = gZeroCoord3;
+    mUnk30 = -1.0f;
+    mUnk34 = -1;
+    mUnk38 = gZeroCoord3;
+    mUnk44 = -1.0f;
+    mUnk48 = -1;
+    mUnk4C = 0;
+    mUnk50 = 0.0f;
+    mUnk54 = 0.0f;
+    mUnk58 = 3;
 }
 
-// Estimates the fielder's arrival time when moving toward and facing the same point.
-float cFielderAIPrivate::EstimateFielderArrivalTime(cPlayer* player, const COORD3* point, int mode)
+// Clears both assignment indices and resets the paired flags.
+void FielderAssignmentState::Reset()
 {
-    return fn_80248488(player, point, point, mode, 9, 0, 0);
+    mUnk0 = -1;
+    mUnk4 = -1;
+    mFlag = 0;
+    mOtherFlag = 0;
+}
+
+// Forgets every prediction: who can reach the ball, when, and what they would do with it.
+void LivePlayPredictions::Reset()
+{
+    mUnk0 = 0;
+    mUnk4 = 0;
+    mUnk8 = 0;
+    mUnk5B4 = 0.0f;
+    for (int slot = 0; slot < 9; slot++) {
+        mPositions[slot].Reset();
+        mAssignments[slot].Reset();
+        mUnk448[slot].Reset();
+        mUnk3DC[slot].Reset();
+        mUnk4B4[slot].Reset();
+    }
+    mUnkC = -1.0f;
+    mUnk5B8 = -1.0f;
+    mUnk5BC = -1.0f;
+    mUnk5C4 = -1.0f;
+    mBallEventTime = -1.0f;
+    mUnk5C8 = -1.0f;
+    mUnk5DC = -1.0f;
+    mUnk5D4 = -1.0f;
+    mUnk5D8 = -1.0f;
+    mUnk5B0 = -1.0f;
+    mUnk520 = gZeroCoord3;
+    mUnk52C = gZeroCoord3;
+    mUnk544 = gZeroCoord3;
+    mUnk550 = gZeroCoord3;
+    mUnk55C = gZeroCoord3;
+    mUnk568 = gZeroCoord3;
+    mUnk580 = gZeroCoord3;
+    mUnk58C = gZeroCoord3;
+    mUnk598 = gZeroCoord3;
+    mUnk5A4 = gZeroCoord3;
+    mAction.Reset();
+}
+
+// Goes back to a task with no target.
+void FielderTask::Reset()
+{
+    mCode = 0;
+    mUnk80 = -1.0f;
+    mUnk84 = 0.0f;
+    mUnk4 = 0;
+    mUnk8 = 2;
+    mUnk14 = 0;
+    mUnk18 = 0;
+    mUnkC = 2;
+    mTargetBase = -1;
+    mUnk20 = 0;
+    mUnk24 = 0;
+    mUnkC0 = 0;
+    mUnkC4 = 0;
+    mUnkB4 = 0;
+    mUnkB8 = 0;
+    mUnkBC = 0;
+    mUnk9C = 0;
+    mUnk94 = 0;
+    mUnk98 = 0;
+    mUseSelectedCatchPoint = 0;
+    mUnkAC = 0;
+    mUnkA0 = 0;
+    mUnk10 = 10;
+    mUnkA4 = 1;
+    mUnkB0 = 0;
+    mTargetPlayer = 0;
+    mUnk88 = 0.0f;
+    mUnkC8 = 17;
+    mRemainingTime = 0.0f;
+    mUnk8C = 0.0f;
+    mUnkCC = -1;
+    mUnkD0 = 0;
+    mUnk2C = gNoCoords;
+    mUnk44 = gNoCoords;
+    mUnk50 = gNoCoords;
+    mUnk38 = gNoCoords;
+    mUnk5C = gNoCoords;
+    mUnk68 = gNoCoords;
+    mUnk74 = gNoCoords;
+    mUnkD4 = 0;
 }
 
 // Whether the active task takes precedence when the AI considers another assignment.
@@ -47,22 +146,105 @@ bool FielderTask::HasPriorityAssignment()
     return false;
 }
 
-// The ball is already held or the selected fielder's catch time is less than one second away.
-bool cLivePlayAI::IsBallHeldOrCatchImminent()
+// Identifies the task codes for which the fielding AI checks a catch animation.
+bool FielderTask::UsesCatchAnimation()
 {
-    if (mBall->mAttachedPlayer != 0 || mUnkA8 - mScene->mFrameCount * (1.0f / 60.0f) < 1.0f)
+    switch (mCode) {
+    case 9:
+    case 10:
+    case 11:
+    case 49:
         return true;
-    return false;
+    default:
+        return false;
+    }
+}
+
+// Identifies tasks that supply a target for the live ball.
+bool FielderTask::HasBallTarget()
+{
+    switch (mCode) {
+    case 9:
+    case 10:
+    case 11:
+    case 28:
+    case 29:
+    case 42:
+    case 44:
+    case 45:
+    case 49:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Identifies the entries skipped before the AI examines the next ball task.
+bool FielderTask::IsSkippedInBallTaskSearch()
+{
+    switch (mCode) {
+    case 0:
+    case 1:
+    case 23:
+    case 37:
+    case 38:
+    case 41:
+        return true;
+    default:
+        return false;
+    }
+}
+
+// Starts with no play in progress.
+cLivePlayData::cLivePlayData(cScene* scene) : cDefensiveLineup(scene)
+{
+    Reset();
+}
+
+// Ends the play: the lineup, the situation, the predictions and every task.
+void cLivePlayData::Reset()
+{
+    ResetDefensiveRoster();
+    mPlay = 0;
+    mUnk3A68 = 0;
+    mUnk3A6C = 0;
+    mTaskFielderSlot = -1;
+    mTaskFielder = 0;
+    mSituation.Reset();
+    mPredictions.Reset();
+    ClearTasks();
+}
+
+// Shares the fielding AI's defensive positioning and alignment tables with live play.
+void cLivePlayData::SetFielderAI(cFielderAIPrivate* ai)
+{
+    mFielderAI = ai;
 }
 
 // Supplies the outs in the current half-inning to the live-play decisions.
-int cLivePlayAI::GetOutCount()
+int cLivePlayData::GetOutCount()
 {
     return mScene->mBackend->mGame.mState->mState.mOuts;
 }
 
+// Selects the defensive slot whose queued tasks the live-play AI is processing.
+void cLivePlayData::SelectTaskFielder(int slot)
+{
+    mTaskFielderSlot = slot;
+    FielderTaskRecord* tasks = mTasks.mRecords;
+    mTaskFielder = tasks + slot;
+}
+
+// The ball is already held or the selected fielder's catch time is less than one second away.
+bool cLivePlayData::IsBallHeldOrCatchImminent()
+{
+    if (mBall->mAttachedPlayer != 0 || mSituation.mUnk78 - mScene->mFrameCount * (1.0f / 60.0f) < 1.0f)
+        return true;
+    return false;
+}
+
 // Whether the whole window fits before the ball event or the earlier recorded prediction.
-bool cLivePlayAI::HasTimeBeforeBallEvent(float window)
+bool cLivePlayData::HasTimeBeforeBallEvent(float window)
 {
     cBallActor* ball = mBall;
     float eventTime = ball->FindNextEventTime(ball->mFlightTime, 11);
@@ -77,20 +259,8 @@ bool cLivePlayAI::HasTimeBeforeBallEvent(float window)
     return false;
 }
 
-// Whether the scene's options select mode 1 for the live-play checks.
-bool cLivePlayAI::IsSceneOptionMode1()
-{
-    return mScene->mBackend->mSettings->mMode == 1;
-}
-
-// Whether the scene's options select mode 2 for the live-play checks.
-bool cLivePlayAI::IsSceneOptionMode2()
-{
-    return mScene->mBackend->mSettings->mMode == 2;
-}
-
 // Whether a user controls the team in the field.
-bool cLivePlayAI::IsUserFielding()
+bool cLivePlayData::IsUserFielding()
 {
     cGameSettings* options = mScene->mBackend->mSettings;
     if (options->mMode == 3)
@@ -102,7 +272,19 @@ bool cLivePlayAI::IsUserFielding()
     return user;
 }
 
+// Whether the scene's options select mode 1 for the live-play checks.
+bool cLivePlayData::IsSceneOptionMode1()
+{
+    return mScene->mBackend->mSettings->mMode == 1;
+}
+
+// Whether the scene's options select mode 2 for the live-play checks.
+bool cLivePlayData::IsSceneOptionMode2()
+{
+    return mScene->mBackend->mSettings->mMode == 2;
+}
+
 // Called when a throw's length can't be worked out. The game does nothing here.
-void cLivePlayAI::Unk80205684()
+void cLivePlayData::Unk80205684()
 {
 }

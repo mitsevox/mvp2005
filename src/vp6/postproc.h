@@ -9,7 +9,10 @@ typedef struct VP6_POSTPROC_CONFIG {
     unsigned int uvPitch;
     unsigned int blockWidth;
     unsigned int blockHeight;
-    unsigned char unknown_18[0x10]; // Configuration between block dimensions and scaling mode.
+    int horizontalScale;
+    int horizontalRatio;
+    int verticalScale;
+    int verticalRatio;
     unsigned int scaleMode;
     int interlaced;
     unsigned int scaledWidth;
@@ -19,10 +22,11 @@ typedef struct VP6_POSTPROC_CONFIG {
 // In progress. Retail setup and processing establish the modes and buffer pairs.
 typedef struct VP6_POSTPROC_INSTANCE {
     int version;
-    unsigned char unknown_04[4]; // Layout before the postprocessing level is unknown.
+    int frameType;
     int level;
     int frameQIndex;
-    unsigned char unknown_10[8]; // Layout before the fragment descriptors is unknown.
+    const unsigned char *decodedFrame;
+    unsigned char *output;
     const unsigned char *fragmentInfo;
     unsigned int fragmentInfoStride;
     unsigned int codedMask;
@@ -59,14 +63,38 @@ typedef struct VP6_POSTPROC_INSTANCE {
 extern const int *lbl_806EF454;
 extern const int *lbl_806EF448;
 extern const int *lbl_806EF44C;
+extern const int *lbl_806EF450;
+extern int lbl_8069C6A8[64];
+extern int *(*lbl_806EF3F0)(POSTPROC_INSTANCE *postProc, int limit);
 extern int *(*lbl_806EF3F4)(POSTPROC_INSTANCE *postProc, int limit);
+extern void (*lbl_806EF400)(const POSTPROC_INSTANCE *postProc, int black, int white, unsigned char *dest,
+                            const unsigned char *source);
+extern void (*lbl_806EF404)(const unsigned char *source, unsigned char *dest, int width, int height,
+                            int pitch);
+extern void (*lbl_806EF408)(unsigned char *start, unsigned int width, unsigned int height, int pitch,
+                            int qIndex);
+
+void PostProcMachineSpecificConfig(unsigned int version);
+void ClampLevels_C(const POSTPROC_INSTANCE *postProc, int black, int white, unsigned char *dest,
+                   const unsigned char *source);
+void CFastDeInterlace(const unsigned char *source, unsigned char *dest, int width, int height, int pitch);
+void PlaneAddNoise_C(unsigned char *start, unsigned int width, unsigned int height, int pitch, int qIndex);
 
 void InitPostProcessing(const int *lumaScale, const int *chromaScale, const int *legacyScale,
                         unsigned int version);
 POSTPROC_INSTANCE *CreatePostProcInstance(const VP6_POSTPROC_CONFIG *config);
 void ChangePostProcConfiguration(POSTPROC_INSTANCE *postProc, const VP6_POSTPROC_CONFIG *config);
+int AllocatePostProcBuffers(POSTPROC_INSTANCE *postProc);
 void DeletePostProcInstance(POSTPROC_INSTANCE **postProc);
+void SetPPInterlacedMode(POSTPROC_INSTANCE *postProc, int interlaced);
+void SetDeInterlaceMode(POSTPROC_INSTANCE *postProc, int enabled);
 void SetAddNoiseMode(POSTPROC_INSTANCE *postProc, int enabled);
+void PostProcess(POSTPROC_INSTANCE *postProc, int version, int frameType, int level, int frameQIndex,
+                 const unsigned char *decodedFrame, unsigned char *output,
+                 const unsigned char *fragmentInfo, unsigned int fragmentInfoStride,
+                 unsigned int codedMask);
+void DeringFrame(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsigned char *dest);
+void DeringFrameInterlaced(POSTPROC_INSTANCE *postProc, const unsigned char *source, unsigned char *dest);
 void UpdateUMVBorder(const POSTPROC_INSTANCE *postProc, unsigned char *frame);
 
 #endif

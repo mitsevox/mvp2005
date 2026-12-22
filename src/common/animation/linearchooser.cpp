@@ -4,7 +4,9 @@
 #include "common/animation/linearchooser.h"
 #include "common/ai/physics/ball.h"
 #include "common/ai/fielder/fielderai.h"
+#include "common/ai/fielder/fielderslotrules.h"
 #include "common/ai/batter/batterai.h"
+#include "unk/debugtext.h"
 #include <stdlib.h>
 
 // In progress: cLinearChooser::sName ("cLinearChooser", 0x8061E670) belongs here; the object's
@@ -547,11 +549,11 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
         }
         COORD3 position = player->mPosition;
         int side = Side(position, spot) < 0.0f;
-        cUnk8065F9B0 line;
+        FielderSlotRules rules;
         COORD3 from = spot;
         COORD3 land = ball->Unk8018959C(ball->Unk8018A214());
         if (Differs(from, land)) {
-            COORD3 closest = line.Unk8020D028(player, from, land);
+            COORD3 closest = rules.Unk8020D028(player, from, land);
             const float range = 1296.0f;
             if (FlatLengthSquared(Subtract(position, closest)) < range)
                 side = 2;
@@ -868,17 +870,17 @@ int cLinearChooser::Choose(cChoice* choice, cChooseContext* context, int a, int 
                 obvious = 1;
             else {
                 float rating =
-                    player->mPartA0C.Unk8024F048(1, player->mScene, player->mInt708, 1) >
-                            player->mPartA0C.Unk8024F048(0, player->mScene, player->mInt708, 1)
-                        ? player->mPartA0C.Unk8024F048(1, player->mScene, player->mInt708, 1)
-                        : player->mPartA0C.Unk8024F048(0, player->mScene, player->mInt708, 1);
+                    player->mBattingRatings.GetPower(1, player->mScene, player->mInt708, 1) >
+                            player->mBattingRatings.GetPower(0, player->mScene, player->mInt708, 1)
+                        ? player->mBattingRatings.GetPower(1, player->mScene, player->mInt708, 1)
+                        : player->mBattingRatings.GetPower(0, player->mScene, player->mInt708, 1);
                 if (rating > 0.8f)
                     obvious = 1;
             }
         }
         if (obvious && ball->Unk8018B648()) {
-            Unk80303CA0("OBVIOUS HOME RUN", 4.0f, 0.3f, 0.5f);
-            Unk80303CA0("  CELEBRATION   ", 4.0f, 0.3f, 0.55f);
+            ShowDebugText(4.0f, 0.3f, 0.5f, "OBVIOUS HOME RUN");
+            ShowDebugText(4.0f, 0.3f, 0.55f, "  CELEBRATION   ");
             value = 1.0f;
         }
         mState = 1;
