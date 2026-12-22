@@ -6,9 +6,10 @@
 #include "common/animation/animactor.h"
 #include "common/animation/randomgenerator.h"
 #include "common/assetmanager/texturesetsource.h"
+#include "unk/calendar.h"
 
 class cDatabaseTableManager;
-struct cInGameState;
+class cInGameState;
 
 // The kinds of game. The names are EA's (the choices of the transition records' SetGameMode).
 enum eGameMode {
@@ -83,7 +84,7 @@ public:
     int mDifficulty[2];             // 0x014 difficulty by side
     int mInningLimit;               // 0x01C number of scheduled innings
     int mInjuries;                  // 0x020 players can be hurt when it is 1, or 2 (then see
-                                    //       cGameInfo::mUnk84)
+                                    //       cGameInfo::mLevel)
     char mPad024[4];
     int mFieldingErrors;            // 0x028 fielders can misplay the ball
     char mPad02C[0x24];
@@ -113,15 +114,21 @@ struct cGameLog {
 // Where and when a game is played, and what has happened in it so far. In progress.
 struct cGameInfo {
     char mPad00[0xC];
-    cGameLog* mLog;   // 0x0C
-    float mAttendance; // 0x10 the part of the ballpark that is full
-    char mPad14[0x10];
-    int mStadium;     // 0x24 the ballpark's number
-    int mUnk28;       // 0x28
-    char mPad2C[0x10];
-    int mCapacity;    // 0x3C how many people the ballpark holds
-    char mPad40[0x44];
-    int mUnk84;       // 0x84 nonzero: no injuries when the settings' mInjuries is 2
+    cGameLog* mLog;      // 0x0C
+    float mAttendance;   // 0x10 the part of the ballpark that is full
+    char mPad14[8];
+    int mUnk1C;          // 0x1C 0 and 1 have lines of their own when a game is introduced
+    char mPad20[4];
+    int mStadium;        // 0x24 which stadium's models and textures are loaded
+    int mBallparkID;     // 0x28
+    int mClimate;        // 0x2C which city's temperatures the game has
+    char mPad30[0xC];
+    int mCapacity;       // 0x3C how many people the ballpark holds
+    char mPad40[0x3C];
+    PackedCalendarDate mDate; // 0x7C
+    int mTimeOfDay;      // 0x80
+    int mLevel;          // 0x84 0 the major leagues, then the minors
+    int mUnk88;          // 0x88
 };
 
 // Everything a game is set up with, and what is kept while it is played. In progress.

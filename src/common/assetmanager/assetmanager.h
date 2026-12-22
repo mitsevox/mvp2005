@@ -387,6 +387,7 @@ public:
     void ReleaseAllTrackedAnimationBanks();
     cAssetTextureCache* GetTextureCache() { return &mTextureCache; }
     FONT* GetReservedFont() const { return mFonts[22]; }
+    int GetMowPattern() const { return mMowPattern; }
     void ClearReservedFontSlot();
     void ReleaseOwnedFonts();
 
@@ -406,7 +407,8 @@ private:
         COORD4 mCoordinates;
     };
 
-    char mUnknown0004[0x3B04]; // Unmodeled fields before the bank status.
+    int mMowPattern; // 0x0004 the pattern that the ballpark's grass is mowed in
+    char mUnknown0008[0x3B00]; // Unmodeled fields before the bank status.
     int mBankListLoaded;
     char mUnknown3B0C[0x6C]; // Unknown fields before the animation index.
     cHashTable mAnimationIndex;

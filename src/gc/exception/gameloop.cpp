@@ -376,7 +376,7 @@ int cGameLoop::LoadGameAssets(cGameSetup* setup)
     } else if (sceneType == kSceneTypeBaseball || sceneType == kSceneTypePreviewStadium) {
         lbl_8061FEDC->DrawLoadingProgress(1, 1.0f / 17.0f);
         int audioMode = AUDIOMODE_BASEBALL;
-        if (setup->mInfo->mUnk28 == 55)
+        if (setup->mInfo->mBallparkID == 55)
             audioMode = AUDIOMODE_CREATE_BALLPARK;
         AudioSystem::Get()->EnterMode(audioMode);
     }
@@ -453,7 +453,7 @@ void cGameLoop::UnloadGameAssets(cGameSetup* setup)
     } else if (sceneType == kSceneTypeFieldingMinigame) {
         AudioSystem::Get()->LeaveMode(AUDIOMODE_FMG);
     } else if (sceneType == kSceneTypeBaseball || sceneType == kSceneTypePreviewStadium) {
-        if (setup->mInfo->mUnk28 == 55)
+        if (setup->mInfo->mBallparkID == 55)
             AudioSystem::Get()->LeaveMode(AUDIOMODE_CREATE_BALLPARK);
         else
             AudioSystem::Get()->LeaveMode(AUDIOMODE_BASEBALL);

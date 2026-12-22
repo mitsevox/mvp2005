@@ -24,7 +24,7 @@ bool cPlayer::CanRollInjury()
     cGameSetup* game = mScene->mUnk6F8;
     if (mScene->mMode == 0 &&
         (game->mSettings->mInjuries == 1 ||
-         (game->mSettings->mInjuries == 2 && !game->mInfo->mUnk84)) &&
+         (game->mSettings->mInjuries == 2 && !game->mInfo->mLevel)) &&
         game->mRoster->mTeams[side].mInjuriesLeft)
         return true;
     return false;
