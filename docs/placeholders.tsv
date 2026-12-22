@@ -120,6 +120,7 @@ declared	cColliderManager::Slot17	src/common/ai/scenes/sceneprivate.h
 declared	cCrowdRender::ClientSlot5	src/unk/scenerender.h
 declared	cDebugMenuDisplay::ClientSlot5	src/unk/debugmenu.h
 declared	cExtremeInjuryEvent::SetUnkC	src/common/ai/general/gameevent.h
+declared	cFEBackImage::SetUnk14C	src/common/frontend/screens/febackimage.h
 declared	cFECreateaplayer::Unk240	src/common/frontend/screens/fecreateaplayer.h
 declared	cFECreateaplayer::Unk248	src/common/frontend/screens/fecreateaplayer.h
 declared	cFEDepthchart::Unk248	src/common/frontend/screens/fedepthchart.h
@@ -140,6 +141,8 @@ declared	cFELineupPinchHitter::Unk258	src/common/frontend/screens/felineuppinchh
 declared	cFELineupPinchRunner::Unk258	src/common/frontend/screens/felineuppinchrunner.h
 declared	cFELineupPitching::Unk258	src/common/frontend/screens/felineuppitching.h
 declared	cFEMainMenu::Unk240	src/common/frontend/screens/femainmenu.h
+declared	cFEManager::GetUnkC0	src/common/frontend/femanager.h
+declared	cFEManager::SetUnkC0	src/common/frontend/femanager.h
 declared	cFEPlayerStats::Unk240	src/common/frontend/screens/feplayerstats.h
 declared	cFEPlayoffTree::Unk230	src/common/frontend/screens/feplayofftree.h
 declared	cFEPointsSummary::Unk248	src/common/frontend/screens/fepointssummary.h
@@ -198,6 +201,9 @@ declared	cPresentationCamera::Slot5	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot6	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot7	src/common/camera/presentationcamera.h
 declared	cPresentationCamera::Slot9	src/common/camera/presentationcamera.h
+declared	cRecordCallbackDriver::GetUnk118	src/unk/unk_8016FF40.h
+declared	cRecordCallbackDriver::SetUnk48	src/unk/unk_8016FF40.h
+declared	cRecordCallbackDriver::SetUnk4C	src/unk/unk_8016FF40.h
 declared	cRenderClientPool::ClientSlot5	src/unk/native_render_model.h
 declared	cRenderManagerBase::Slot1	src/unk/native_render_api.h
 declared	cRenderManagerBase::Slot2	src/unk/native_render_api.h
@@ -212,6 +218,8 @@ declared	cSplitSeasonStandings::Unk68	src/common/database/standings.h
 declared	cSplitSeasonStandings::Unk78	src/common/database/standings.h
 declared	cStadiumAssets::GetUnkAEC	src/common/assetmanager/assetmanager.h
 declared	cStadiumScoreboard::ClientSlot5	src/common/ai/general/stadium.h
+declared	cTextRecordSource::GetUnk04	src/unk/unk_8016FF40.h
+declared	cTextRecordSource::GetUnk08	src/unk/unk_8016FF40.h
 declared	cUserPickupBallGoal::GetUnk48	src/common/animation/userpickupballgoal.h
 declared	cUserPickupBallGoal::GetUnk60	src/common/animation/userpickupballgoal.h
 symbol	Speech_UnkC000__Fii	0x8001AA24
@@ -381,6 +389,11 @@ symbol	Unk0B8__9cFEScreeni	0x800ED144
 symbol	Unk030__13cFEHelpLayoutiPM9cFEScreenFP9cFEScreeni_b	0x800ED590
 symbol	Unk238__17cFEIngameBoxScore	0x800ED930
 symbol	Unk240__17cFEIngameBoxScore	0x800ED9BC
+symbol	Unk238__15cFEIngameReplay	0x80107DB0
+symbol	Unk248__15cFEIngameReplayi	0x80107DD0
+symbol	Unk248__17cFEIGMiniSettingsi	0x80117838
+symbol	Unk238__12cFETKeyboard	0x8013C23C
+symbol	Unk0B8__12cFETKeyboardi	0x8013D1F8
 symbol	Unk030__10cFEElement	0x8014439C
 symbol	Unk0A8__10cFEElementf	0x80144450
 symbol	Unk0D0__10cFEElementi	0x8014447C
@@ -442,6 +455,7 @@ symbol	Slot8__15cSimToEndOfPlay	0x8016F57C
 symbol	Slot8__23cScriptStopSavingReplay	0x8016F618
 symbol	Slot8__23cScriptCrowdCameraFlash	0x8016F668
 symbol	Slot8__13cSpawnProcess	0x8016FAB8
+symbol	Unk801722D0__21cRecordCallbackDriver	0x801722D0
 symbol	Unk80177C74__12cBullpenPairi	0x80177C74
 symbol	Unk80178720__12cBullpenPair	0x80178720
 symbol	Unk80178944__12cBullpenPair	0x80178944
