@@ -1051,6 +1051,19 @@ void cCatchGoal::SetHoldRunner(cPlayer* player)
     }
 }
 
+// Picks 5 feet to one side, 5 to the other, or none, a third of the time each.
+#line 2772 "C:/mvp2004/source/common/animation/goals/catchgoal.cpp"
+float cCatchGoal::RollDrift(cScene* scene)
+{
+    float drift = 0.0f;
+    float roll = scene->RandomFloat(1.0f, __FILE__, __LINE__);
+    if (roll < 0.33f)
+        drift = -60.0f;
+    if (roll > 0.66f)
+        drift = 60.0f;
+    return drift;
+}
+
 // Chooses the catch from where the player will be once the animation they are in is over. A player
 // in one that runs on first gets a move of 12 feet straight ahead.
 void cCatchGoal::ChooseCatch(cPlayer* player, cChooseTarget* target)
@@ -1089,19 +1102,6 @@ void cCatchGoal::ChooseCatch(cPlayer* player, cChooseTarget* target)
         fn_80281A7C(this, player, 0);
         mFlag10 = 0;
     }
-}
-
-// Picks 5 feet to one side, 5 to the other, or none, a third of the time each.
-#line 2772 "C:/mvp2004/source/common/animation/goals/catchgoal.cpp"
-float cCatchGoal::RollDrift(cScene* scene)
-{
-    float drift = 0.0f;
-    float roll = scene->RandomFloat(1.0f, __FILE__, __LINE__);
-    if (roll < 0.33f)
-        drift = -60.0f;
-    if (roll > 0.66f)
-        drift = 60.0f;
-    return drift;
 }
 
 // Notes how near the catch is, from the square of the distance to it: an outfielder's is near
