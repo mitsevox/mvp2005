@@ -160,7 +160,8 @@ int FieldingPredictor::ChooseMode3Action()
     return choices[base];
 }
 
-// The base a runner is stealing, home first. A runner on third counts as going home.
+// The base a runner is stealing, looking from home back. With a runner already on that base, or on
+// first when nobody is stealing, it gives home.
 int FieldingPredictor::FindStealBase()
 {
     int result = -1;
@@ -583,26 +584,17 @@ int FielderPlaySelection::MatchesRunnerBaseTest(int mode, cPlayer* runner, int b
     switch (mode) {
     case 0: {
         cPlayerPart58C& state = *runner;
-        bool qualifies = false;
-        if (state.IsSafe())
-            qualifies = state.mInt3C == base;
-        return qualifies;
+        return state.IsSafe() && state.mInt3C == base;
     }
     case 1: {
         cPlayerPart58C& state = *runner;
-        bool qualifies = false;
-        if (state.IsSafe() && state.mInt3C == base && base != BASE_HOME &&
-            base == state.mTargetBase && state.mInt5B4 != 17)
-            qualifies = true;
-        return qualifies;
+        return state.IsSafe() && state.mInt3C == base && base != BASE_HOME &&
+               base == state.mTargetBase && state.mInt5B4 != 17;
     }
     case 2: {
         cPlayerPart58C& state = *runner;
-        bool qualifies = false;
-        if (state.Unk80254B60() == 1 &&
-            (state.mInt30 == base || state.Unk80255028() == base))
-            qualifies = true;
-        return qualifies;
+        return state.Unk80254B60() == 1 &&
+               (state.mInt30 == base || state.Unk80255028() == base);
     }
     case 3: {
         cPlayerPart58C& state = *runner;
@@ -663,8 +655,8 @@ cPlayer* FielderPlaySelection::FindLeadingRunnerWithoutBaseCommand()
     return result;
 }
 
-// Whether a runner is close enough to a base to be put out there: just off it and going back, or
-// well on the way to it.
+// Whether a runner can be put out at a base: they have left it, or are on their way to it. How far
+// along they have to be depends on where they are bound.
 int FielderPlaySelection::IsRunnerNearBase(cPlayer* runner, int base)
 {
     bool near = false;

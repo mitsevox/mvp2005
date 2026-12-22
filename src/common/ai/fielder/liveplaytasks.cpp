@@ -291,8 +291,8 @@ int cCatchCandidates::GetUnk20()
     return mEntries[mCurrent].mUnk20;
 }
 
-// Sorts the assignment options: 7 first and 1 next, each by time. Times within a hundredth of a
-// second of each other go by distance.
+// Sorts the assignment options: 7 always first, then 1, then the rest. The last two go by time, or
+// by distance when the times are within a hundredth of a second of each other.
 int CompareAssignmentOptions(const void* left, const void* right)
 {
     const AssignmentOption* a = (const AssignmentOption*)left;
@@ -766,7 +766,7 @@ int cLivePlayAI::Unk80215F40(cPlayer* player, int, int, int kind, int* choice)
     cPlayer* runner = mScene->mPlayers[kSlotRunnerFirst];
     if (runner == 0 || runner->mSafeTime != 0.0f || (kind != 1 && kind != 2))
         return 0;
-    IsAnimationCode32(player, 0);
+    bool code32 = IsAnimationCode32(player, 0);
     if (Unk8026DB3C(player, 0) == 1 && ChooseDoublePlayTurn(player, runner) == 23)
         *choice = 4;
     else if (kind == 1)
@@ -776,7 +776,7 @@ int cLivePlayAI::Unk80215F40(cPlayer* player, int, int, int kind, int* choice)
     return 1;
 }
 
-// Whether a fielder can flip the ball to a point close by.
+// Whether a fielder can flip the ball to a point within 120 feet.
 bool cLivePlayAI::Unk80216014(cPlayer* player, COORD3 point, int depth, int user, int hurry,
                               int wide)
 {
@@ -792,8 +792,8 @@ bool cLivePlayAI::Unk80216014(cPlayer* player, COORD3 point, int depth, int user
     return DistanceSquared(target, position) <= reach;
 }
 
-// Whether a fielder close to the target can toss the ball without a full throw, going by the
-// animation they are in.
+// Whether a fielder within 125 feet of the target can toss the ball without a full throw, going by
+// the animation they are in.
 bool cLivePlayAI::Unk80216134(cPlayer* player, COORD3 point, int depth, int user, int hurry,
                               int wide)
 {
@@ -919,8 +919,8 @@ int cLivePlayAI::Unk8021646C(cPlayer* player, int hurry, int depth, int wide)
     return animation;
 }
 
-// Chooses how a fielder throws to a point: a pickoff, a pitchout or a tag play has its own
-// animation, and any other throw goes by the distance and the time there is.
+// Chooses how a fielder throws to a point. A pickoff and a few other kinds of throw have their own
+// animations, and the rest go by the distance and the time there is.
 int cLivePlayAI::ChooseThrowAnimation(cPlayer* player, COORD3 target, int base, int hurry,
                                       int kind)
 {
@@ -1215,7 +1215,8 @@ bool cLivePlayAI::IsAnyFielderInCode20To27()
     return false;
 }
 
-// Sends home the outfielders backing up the play that it can do without, farthest first.
+// Moves the outfielders backing up the play that it can do without to the backup points, farthest
+// first.
 void cLivePlayAI::TrimOutfieldBackups()
 {
     int count = 0;
