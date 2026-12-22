@@ -18,6 +18,7 @@
 #include "common/camera/presentationcamera.h"
 #include "common/animation/sceneobject.h"
 #include "eagl/transform.h"
+#include "unk/debugtext.h"
 
 // Timing overrides and batter data kept in the original object.
 extern int lbl_8062036C;
@@ -678,9 +679,9 @@ bool cBatterAI::IsBatterNearPoint() {
 // asks for it.
 void cBatterAI::DrawSwingRecordText() {
     if (lbl_8061CBC8) {
-        Unk80303BC4("T  %.2f", 0.85f, 0.22f, gSwingRecord.mContactFactors[0]);
-        Unk80303BC4("LR  %.2f", 0.85f, 0.25f, gSwingRecord.mContactFactors[3]);
-        Unk80303BC4("Q  %.2f", 0.85f, 0.28f, gSwingRecord.mContactQuality);
+        PrintDebugText(0.85f, 0.22f, "T  %.2f", gSwingRecord.mContactFactors[0]);
+        PrintDebugText(0.85f, 0.25f, "LR  %.2f", gSwingRecord.mContactFactors[3]);
+        PrintDebugText(0.85f, 0.28f, "Q  %.2f", gSwingRecord.mContactQuality);
     }
 }
 

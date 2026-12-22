@@ -187,7 +187,7 @@ private:
 };
 
 class cAIManager;
-struct cSceneUnk6F8;
+struct cGameSetup;
 
 // The audio cue that follows the intensity of the game (vtable 0x80649D70). In progress: its code is
 // outside the gameplay objects, and its name is unknown.
@@ -244,7 +244,7 @@ private:
 
     cScene* mScene;                // 0x000
     cAIManager* mManager;          // 0x004
-    cSceneUnk6F8* mSetup;          // 0x008
+    cGameSetup* mSetup;          // 0x008
     cEmotionMixer* mMixer;         // 0x00C
     cUnk80649D70 mCue;             // 0x010 told the intensity and the events
     float mBaseIntensity;          // 0x020 from the kind of game and the two teams

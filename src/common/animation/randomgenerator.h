@@ -1,5 +1,5 @@
-// randomgenerator.h: cRandomGenerator. The class and header names are ours. The folder is that of
-// EA's tp.h, whose path the scene's own draws carry.
+// randomgenerator.h: cRandomGenerator, the game's source of random numbers. The class and header
+// names are ours.
 #ifndef RANDOMGENERATOR_H
 #define RANDOMGENERATOR_H
 

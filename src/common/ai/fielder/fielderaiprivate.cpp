@@ -19,9 +19,9 @@
 #include "common/animation/userpickupballgoal.h"
 #include "gc/exception/positioniterator.h"
 
-extern "C" int fn_8006BDCC(cSceneUnk6F8* setup);
+extern "C" int fn_8006BDCC(cGameSetup* setup);
 // Whether the game is over with the side now at bat ahead.
-extern "C" int fn_8006BE18(cSceneUnk6F8* game);
+extern "C" int fn_8006BE18(cGameSetup* game);
 // Where a team's players leave the field. 0x801837F4 picks between two located objects by side.
 extern "C" COORD3 fn_801837F4(cStadium* stadium, int side);
 extern "C" void fn_80286FAC(cPlayer* pitcher);

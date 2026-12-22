@@ -391,7 +391,7 @@ void cPitcherAIUnk38::PitchTable::Refresh(int side)
             mPitch = 0;
         }
     };
-    cPitchHistory* history = (cPitchHistory*)mState->mScene->mUnk6F8->mBallpark->mPitchLog->mHistoryStorage;
+    cPitchHistory* history = (cPitchHistory*)mState->mScene->mUnk6F8->mInfo->mLog->mHistoryStorage;
     Record records[5];
     PitchEntry entry;
     cPlayer* batter = mState->mScene->GetCurrentBatter();
@@ -1232,7 +1232,7 @@ float GetPitchSpeedFactor(float speed, int difficulty, cScene* scene, int side)
     float highFactor = cSkillTunables::GetPitchSpeedFactorMax(difficulty);
     float factor = Interpolate(lowFactor, position, highFactor);
     factor *= lbl_8062080C;
-    float option = fn_80087ABC(scene->mUnk6F8->mGameOptions, 1, side);
+    float option = fn_80087ABC(scene->mUnk6F8->mSettings, 1, side);
     option = Interpolate(0.85f, option, 1.15f);
     factor *= option;
     return factor;
@@ -2028,7 +2028,7 @@ void cPitcherAI::OnEndOfPlay()
     cPlayer* pitcher = GetScene()->GetPlayer(kSlotPitcher);
     if (pitcher) {
         int side = pitcher->mInt708;
-        gPitchSelectionPitchCounts[side] = fn_80088234(GetScene()->mUnk6F8->mBallpark->mPitchLog, side);
+        gPitchSelectionPitchCounts[side] = fn_80088234(GetScene()->mUnk6F8->mInfo->mLog, side);
     }
 }
 

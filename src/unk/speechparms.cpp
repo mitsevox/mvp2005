@@ -10,7 +10,7 @@
 // What the batter means to do. 7 is a bunt for a hit.
 extern "C" int fn_803445A0(const cBatterAIUnkPair* pair);
 // Whether the franchise is in spring training.
-extern "C" int fn_8006A1B4(const cSceneUnk6F8* game);
+extern "C" int fn_8006A1B4(const cGameSetup* game);
 
 // What the lines have said about one subject, as bits. What a line says counts from the next line on.
 struct SaidBits {
@@ -513,8 +513,8 @@ int BuntToMask(const PlayState* play)
 // Whether a team, numbered 0 and 1 or 3 and 4, has more runs than the team it plays.
 bool IsTeamAhead(int team, const PlayState* play)
 {
-    cSceneUnk6F8* game = play->mPitcher->mScene->mUnk6F8;
-    int other = cSceneUnk6F8::GetOtherSide(team);
+    cGameSetup* game = play->mPitcher->mScene->mUnk6F8;
+    int other = cGameSetup::GetOtherSide(team);
     int runs = game->mRoster->GetTeam(team)->GetRuns();
     int otherRuns = game->mRoster->GetTeam(other)->GetRuns();
     return runs > otherRuns;
@@ -523,16 +523,16 @@ bool IsTeamAhead(int team, const PlayState* play)
 // Whether both teams have the same number of runs.
 bool IsScoreTied(const PlayState* play)
 {
-    cSceneUnk6F8* game = play->mPitcher->mScene->mUnk6F8;
+    cGameSetup* game = play->mPitcher->mScene->mUnk6F8;
     int homeRuns = game->mRoster->GetTeam(TEAM_HOME)->GetRuns();
     int awayRuns = game->mRoster->GetTeam(TEAM_AWAY)->GetRuns();
     return homeRuns == awayRuns;
 }
 
 // Whether the game is played in the major leagues.
-bool IsMajorLeagueGame(const cSceneUnk6F8* game)
+bool IsMajorLeagueGame(const cGameSetup* game)
 {
-    return game->mBallpark->mLevel == 0;
+    return game->mInfo->mLevel == 0;
 }
 
 // One bit for each case from 0 to 2. GetPitchQualityMask passes whether a pitch is an ordinary one.
@@ -745,17 +745,17 @@ int TimeOfDayToMask(int timeOfDay)
 
 // Who plays whom, for the line that introduces the game: two clubs of one league or of two, and
 // which round of the playoffs it is.
-int MatchupToMask(const cSceneUnk6F8* game)
+int MatchupToMask(const cGameSetup* game)
 {
     cInGameTeam* home = game->mRoster->GetTeam(TEAM_HOME);
     cInGameTeam* away = game->mRoster->GetTeam(TEAM_AWAY);
     int mask = 0;
     int homeLeague = home->mTeamInfo.ReadInt(0, 0);
     int awayLeague = away->mTeamInfo.ReadInt(0, 0);
-    bool isMajors = game->mBallpark->mLevel == 0;
-    bool isTripleA = game->mBallpark->mLevel == 1;
-    bool isDoubleA = game->mBallpark->mLevel == 2;
-    bool isSingleA = game->mBallpark->mLevel == 3;
+    bool isMajors = game->mInfo->mLevel == 0;
+    bool isTripleA = game->mInfo->mLevel == 1;
+    bool isDoubleA = game->mInfo->mLevel == 2;
+    bool isSingleA = game->mInfo->mLevel == 3;
     if (!cFESettings::Get()->IsTournament()) {
         if (isMajors) {
             if (homeLeague == 1 && awayLeague == 1) {
@@ -836,9 +836,9 @@ int MatchupToMask(const cSceneUnk6F8* game)
     if (home->mRecord.mKey == away->mRecord.mKey) {
         mask = 0x1000;
     }
-    if (game->mBallpark->mUnk1C == 0) {
+    if (game->mInfo->mUnk1C == 0) {
         mask = 0x200000;
-    } else if (game->mBallpark->mUnk1C == 1) {
+    } else if (game->mInfo->mUnk1C == 1) {
         mask = 0x800000;
     }
     return mask;
@@ -846,7 +846,7 @@ int MatchupToMask(const cSceneUnk6F8* game)
 
 // Which game of a playoff series it is, and which round. Outside the major leagues only the
 // championship series and the World Series have lines.
-int SeriesGameToMask(int, int, int, const cSceneUnk6F8* game)
+int SeriesGameToMask(int, int, int, const cGameSetup* game)
 {
     int mask = 0;
     int round = -1;
@@ -1092,7 +1092,7 @@ int GameProgressToMask(unsigned int inningLimit, unsigned int inning)
 // Which part of the inning it is, for the line that sums up the inning.
 int InningStateToMask(const PlayState* play)
 {
-    return InningStateToMask(play->mPitcher->mScene->mUnk6F8->mGameOptions->mInningLimit, play->mInning,
+    return InningStateToMask(play->mPitcher->mScene->mUnk6F8->mSettings->mInningLimit, play->mInning,
                              play->mHalf, play->mOuts);
 }
 
@@ -1769,7 +1769,7 @@ int EntryPositionToMask(cPlayer* player, unsigned int inningLimit, unsigned int 
 {
     cScene* scene = player->mScene;
     int side = player->mInt708;
-    cSceneUnk6F8* game = scene->mUnk6F8;
+    cGameSetup* game = scene->mUnk6F8;
     int position = player->mInt460;
     int playerID = player->mInt704;
     int slot = player->mSlot;
@@ -2698,7 +2698,7 @@ int Unk80047218(int value)
 // bat is behind.
 int GameTensionToMask(const cScene* scene)
 {
-    cSceneUnk6F8* game = scene->mUnk6F8;
+    cGameSetup* game = scene->mUnk6F8;
     int homeRuns = game->mRoster->GetTeam(TEAM_HOME)->GetRuns();
     int awayRuns = game->mRoster->GetTeam(TEAM_AWAY)->GetRuns();
     int fieldingRuns = game->mRoster->GetTeam(game->mRoster->mState.GetFieldingSide())->GetRuns();
@@ -2707,7 +2707,7 @@ int GameTensionToMask(const cScene* scene)
     int difference = homeRuns - awayRuns;
     if ((difference < 0 ? -difference : difference) <= 3) {
         mask = 1;
-        if ((float)(game->mRoster->mState.mInning + 1) / (float)game->mGameOptions->mInningLimit > 0.66f) {
+        if ((float)(game->mRoster->mState.mInning + 1) / (float)game->mSettings->mInningLimit > 0.66f) {
             mask = 8;
         }
     } else if (fieldingRuns > battingRuns) {
@@ -2771,8 +2771,8 @@ int SeasonStatToMask(int stat)
 // Tied, the home team could win with its next run, or the team at bat is one run behind.
 int ScoreSituationToMask(const PlayState* play)
 {
-    cSceneUnk6F8* game = play->mPitcher->mScene->mUnk6F8;
-    unsigned int inningLimit = game->mGameOptions->mInningLimit;
+    cGameSetup* game = play->mPitcher->mScene->mUnk6F8;
+    unsigned int inningLimit = game->mSettings->mInningLimit;
     int homeRuns = game->mRoster->GetTeam(TEAM_HOME)->GetRuns();
     int awayRuns = game->mRoster->GetTeam(TEAM_AWAY)->GetRuns();
     int mask = 0;
