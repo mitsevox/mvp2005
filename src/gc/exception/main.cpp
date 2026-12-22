@@ -109,7 +109,7 @@ void fn_800057F0();
 void fn_800308FC();
 void fn_8014B514();
 void RegisterScriptCommands();
-void fn_80316B90();
+void StartResetPolling();
 void fn_80377048();
 void fn_802D3804();
 void fn_802D75D4(cCameraView* view);
@@ -163,7 +163,6 @@ extern int lbl_8061B988;
 extern int lbl_8061B9AC;
 extern int lbl_8061BE30;
 extern int lbl_8061CBD0;
-extern int lbl_80620334;
 extern int lbl_80620338;
 extern int lbl_8062033C;
 extern int lbl_80620340;
@@ -295,7 +294,7 @@ void InitializeSystem(int argc, char** argv)
     fn_8033E958("Threads initialized.\n");
     TIMER_init(60);
     fn_8033E958("UPDATEhz = %d\n", 60);
-    fn_80316B90();
+    StartResetPolling();
 
     FILESYSOPTS options;
     options.size = sizeof(options);
@@ -487,7 +486,7 @@ void RunFrontend()
         fn_80337598();
 
     if (lbl_8061B9A4) {
-        while (lbl_8061FF3C + 240 > (int)TIMER_getticks()) {
+        while (lbl_8061FF3C + 240 > TIMER_getticks()) {
         }
         cFEManager::Get()->Init(FE_GAMESTATE_TITLE);
         gGameLoop->Run();

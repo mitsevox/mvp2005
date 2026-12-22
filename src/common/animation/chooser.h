@@ -302,8 +302,6 @@ int GetRightStickOctant(int slot, int relative);
 int GetLeftStickOctant(int slot, int relative);
 // Where a base is on the field: 0 to 2 for first to third, anything else for home plate.
 COORD3 GetBasePosition(int base);
-// Unknown library code (0x80303CA0, unsplit): takes a string, three floats and variable arguments.
-void Unk80303CA0(const char* text, float, float, float, ...);
 
 // The flat direction of a heading (radians), with y up.
 static inline COORD3 HeadingDirection(float heading) {
