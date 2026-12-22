@@ -11,7 +11,7 @@ namespace Realmc {
 
 class TaskManager;
 
-// Identifies the card request being serviced. The work of request 8 is unresolved.
+// Identifies the card request being serviced.
 enum TaskID {
     kTaskTrcStartGame = 1,
     kTaskTrcCardExists = 2,
@@ -20,7 +20,7 @@ enum TaskID {
     kTaskTrcSaveFile = 5,
     kTaskTrcDeleteFile = 6,
     kTaskTrcListFiles = 7,
-    kTaskUnk8 = 8,
+    kTaskTrcMountCard = 8,
     kTaskTrcMountCardOperation = 9,
     kTaskCardExists = 10,
     kTaskGetCardInfo = 11,
@@ -40,6 +40,13 @@ enum TaskID {
 
 // In progress. Identifies the operation reported to the card menu.
 enum TaskReplyID {
+    kReplyTrcStartGame = 1,
+    kReplyTrcCardExists = 2,
+    kReplyTrcGetCardInfo = 3,
+    kReplyTrcLoadFile = 4,
+    kReplyTrcSaveFile = 5,
+    kReplyTrcDeleteFile = 6,
+    kReplyTrcListFiles = 7,
     kReplyCardExists = 8,
     kReplyGetCardInfo = 9,
     kReplyFindComplete = 12,
@@ -53,8 +60,12 @@ enum TaskReplyID {
     kReplyFlush = 20,
     kReplyMount = 21,
     kReplyUnmount = 22,
+    kReplyOurFile = 23, // A save of this game is on the card. The game says whether it is to be replaced.
     kReplyMessage = 24, // A dialog for the player: a text and the buttons under it.
-    kReplyFileFound = 25
+    kReplyFileFound = 25,
+    kReplyReadFile = 26, // The save is open: the game reads it now.
+    kReplyWriteFile = 27, // The save is open: the game writes it now.
+    kReplyVerifyFile = 28 // The game checks what it has read.
 };
 
 // In progress. The worker translates platform results into card menu results.
@@ -62,6 +73,7 @@ enum TaskResult {
     kTaskSuccess = 0,
     kTaskFailure = 1,
     kTaskMissingCard = 2,
+    kTaskCardRemoved = 3,
     kTaskCardEncoding = 4,
     kTaskCardIOError = 5,
     kTaskWrongDevice = 6,
@@ -70,18 +82,146 @@ enum TaskResult {
     kTaskInsufficientSpace = 9,
     kTaskTransferNoFile = 10,
     kTaskNoFile = 11,
-    kTaskCardBroken = 14,
-    kTaskFileLimit = 23
+    kTaskFileDamaged = 14,
+    kTaskReadError = 15,
+    kTaskCancelled = 20,
+    kTaskDeleted = 21,
+    kTaskFileLimit = 23,
+    kTaskNoCard = 24,
+    kTaskManageCard = 26,
+    kTaskPending = 0xFFFFFFFF
 };
 
 // Controls how long the worker waits before replacing a card prompt.
 struct MessageWait {
-    MessageWait() : mWaiting(false), mElapsed(0), mDuration(0), mUnk0C(0) {}
+    MessageWait() : mWaiting(false), mElapsed(0), mDuration(0), mSeconds(0) {}
 
     bool mWaiting;
     unsigned int mElapsed;
     unsigned int mDuration;
-    int mUnk0C; // Set to 3 when the interface starts. Its meaning is unresolved.
+    int mSeconds; // How long each text stays up.
+
+    // Puts the text up: the request holds until it has been read or the player skips it.
+    void Start() {
+        mWaiting = true;
+        mElapsed = 0;
+        mDuration = mSeconds * 1000;
+    }
+
+    // Lets the request go on once the text has been up long enough.
+    bool IsDone() {
+        if (mWaiting) {
+            if (mDuration < mElapsed) {
+                mWaiting = false;
+                return true;
+            }
+            return false;
+        }
+        return true;
+    }
+};
+
+// Where the worker is in a request. The numbers are shared by every kind of request, so EA kept them
+// in one list. A dialog has two: one that puts it up and one that waits for the button.
+enum TaskState {
+    kStateStart = 0,
+    kStateFoundFileAnswer = 5,
+    kStateFindFirst = 12,
+    kStateFindNext = 13,
+    kStateListFiles = 14,
+    kStateFoundOurFile = 15,
+    kStateGetFreeSpace = 20,
+    kStateGetCardInfo = 23,
+    kStateNoCard = 24,
+    kStateNoCardAnswer = 25,
+    kStateCheckSpace = 26,
+    kStateCheckSpaceDone = 27,
+    kStateNoSpaceAnswer = 30,
+    kStateFormatDone = 61,
+    kStateAskOverwrite = 62,
+    kStateOverwriteAnswer = 63,
+    kStateFormatAnswer = 65,
+    kStateWriteFile = 68,
+    kStateWriteFileDone = 69,
+    kStateSaveFailed = 71,
+    kStateSaveFailedAnswer = 72,
+    kStateLoading = 76,
+    kStateReadFile = 77,
+    kStateVerifyFile = 79,
+    kStateVerifyFileDone = 80,
+    kStateOpenFile = 81,
+    kStateAskDelete = 87,
+    kStateDeleteAnswer = 88,
+    kStateDeleteFile = 89,
+    kStateDeleteOldBackup = 94,
+    kStateNoticeAnswer = 97,
+    kStateLoadNotice = 100,
+    kStateMount = 101,
+    kStateMountDone = 102,
+    kStateOption = 103,
+    kStateMountCardDone = 105,
+    kStateFormatFailedAnswer = 106,
+    kStateFindCardAnswer = 107,
+    kStateMountFailedAnswer = 108,
+    kStateSaveNotice = 110,
+    kStateCountOurFile = 111,
+    kStateLoadFailed = 114,
+    kStateLoadFailedAnswer = 115,
+    kStateDeleteFailed = 116,
+    kStateDeleteFailedAnswer = 117,
+    kStateCardRemoved = 118,
+    kStateCardRemovedAnswer = 119,
+    kStateFinish = 123,
+    kStateReply = 124
+};
+
+// The buttons a dialog can offer, one bit each.
+enum MessageOption {
+    kOptionNone = 0,
+    kOptionRetry = 1,
+    kOptionFormatDamaged = 2,
+    kOptionContinue = 4,
+    kOptionUnk8 = 8,
+    kOptionManageCard = 0x10, // Only while the game starts: leaves for the console's own card screen.
+    kOptionDelete = 0x20,
+    kOptionFormat = 0x40,
+    kOptionNo = 0x80,
+    kOptionYes = 0x100,
+    kOptionOK = 0x200
+};
+
+// The game's text for each button and each dialog.
+enum MessageText {
+    kTextRetry = 3,
+    kTextContinue = 4,
+    kTextManageCard = 6,
+    kTextFormat = 7,
+    kTextDelete = 8,
+    kTextUnk9 = 9, // Goes with kOptionUnk8, which no dialog offers.
+    kTextNo = 10,
+    kTextYes = 11,
+    kTextOK = 12,
+    kTextNoCard = 13,
+    kTextWrongDevice = 14,
+    kTextDamagedCard = 15,
+    kTextCardError = 16,
+    kTextNoSpace = 17,
+    kTextNoSpaceWithBackup = 18,
+    kTextNoSpaceNoSizes = 19,
+    kTextAskOverwrite = 20,
+    kTextSaveNotice = 21,
+    kTextSaving = 22,
+    kTextSaveFailed = 23,
+    kTextFileDamaged = 24,
+    kTextLoadNotice = 25,
+    kTextLoading = 26,
+    kTextLoadFailed = 27,
+    kTextAskFormat = 28,
+    kTextFormatting = 29,
+    kTextAskDelete = 30,
+    kTextDeleting = 31,
+    kTextDeleteFailed = 32,
+    kTextCardRemoved = 34
 };
 
 // In progress. Shared state carried by every retail card task.
@@ -90,22 +230,22 @@ public:
     Task(TaskManager* taskManager, TaskID taskID) {
         mTaskID = taskID;
         mTaskManager = taskManager;
-        mState = 0;
-        mUnk0C = 0;
+        mState = kStateStart;
+        mStep = kStateStart;
     }
 
     // Moves the request to its next step.
-    void SetState(int state) {
+    void SetState(TaskState state) {
         mState = state;
-        mUnk0C = 0;
+        mStep = kStateStart;
     }
 
     TaskManager* mTaskManager;
-    int mTaskID;
-    int mState; // Where the worker is in the request.
-    int mUnk0C; // Meaning of the word reset with each new state is unresolved.
+    TaskID mTaskID;
+    TaskState mState; // Where the worker is in the request.
+    TaskState mStep; // Where it is inside that state: a dialog goes up first, then waits for its answer.
 
-    virtual void Init(bool flag) = 0;
+    virtual void Init(bool wantsReply) = 0;
 };
 
 // Remembers the tasks waiting for a nested one to finish.
@@ -145,7 +285,7 @@ public:
             mTaskStack.Push(mCurrentTask);
         }
         mCurrentTask = task;
-        task->SetState(0);
+        task->SetState(kStateStart);
         if (IsPublicTrcTask(task)) {
             ++mPublicTrcCount;
         }
@@ -227,17 +367,17 @@ public:
     }
 
     // Gives each request a fresh card selection and completion state.
-    virtual void Init(bool flag) {
+    virtual void Init(bool wantsReply) {
         mCard.mChannel = 0;
-        mUnk18 = -1;
-        mUnk1C = flag;
-        mState = 0;
+        mResult = kTaskPending;
+        mWantsReply = wantsReply;
+        mState = kStateStart;
     }
 
 protected:
     CardID mCard;
-    int mUnk18; // Meaning of the word initialized to -1 is unresolved.
-    bool mUnk1C; // The purpose of the flag supplied to Init is unresolved.
+    TaskResult mResult; // How the request ended.
+    bool mWantsReply; // Set for a request from the game. One that the worker makes itself gets no reply.
 };
 
 // In progress. Adds the state shared by the card menu's TRC requests.
@@ -250,41 +390,21 @@ public:
     }
 
     // Clears the specific TRC request before its common card state is set up.
-    virtual void Init(bool flag) {
+    virtual void Init(bool wantsReply) {
         Clear();
-        GcTask::Init(flag);
+        GcTask::Init(wantsReply);
     }
     // Drops state carried over from the previous TRC request.
     virtual void Clear() {
-        mUnk20 = 0;
-        mUnk24 = 0;
-        mUnk28 = 0;
+        mOpenFile = 0;
+        mMounted = false;
+        mFileOpen = false;
     }
 
 protected:
-    int mUnk20; // Request-specific use of these three reset words remains unresolved.
-    int mUnk24;
-    int mUnk28;
-};
-
-// In progress. Startup settings supplied to the card interface, on top of the save file's own description.
-struct StartGameInfo : public FileInfo {
-    StartGameInfo() {
-        mUnk30 = 0;
-        mUnk3C = 0;
-        mUnk40 = 0;
-        mUnk44 = 0;
-        mUnk48 = 0;
-        mUnk38 = 0;
-    }
-
-    int mUnk30; // Roles of the other startup settings are unresolved.
-    CardID mCard;
-    int mUnk38;
-    int mUnk3C;
-    int mUnk40;
-    int mUnk44;
-    int mUnk48;
+    OpenFileDescriptor* mOpenFile; // The save being loaded. A save request keeps its own.
+    bool mMounted; // Whether the request has to unmount the card when it ends.
+    bool mFileOpen; // Whether it has to close the save.
 };
 
 // In progress. Card capacity returned by a TRC get-card-info request.
@@ -294,13 +414,33 @@ struct CardInfo {
     int mFreeFiles;
 };
 
+// In progress. Startup settings supplied to the card interface, on top of the save file's own description.
+struct StartGameInfo : public FileInfo {
+    StartGameInfo() {
+        mBlocksNeeded = 0;
+        mBackupName = 0;
+        mFilesNeeded = 0;
+        mBackupBlocks = 0;
+        mUsesBackup = false;
+        mSearchSlots = false;
+    }
+
+    unsigned int mBlocksNeeded; // The room that all the saves of the game take.
+    CardID mCard;
+    bool mSearchSlots; // Whether to take the first card in either slot.
+    char* mBackupName; // A save is written under this name first, then renamed over the old one.
+    unsigned int mFilesNeeded;
+    unsigned int mBackupBlocks;
+    bool mUsesBackup;
+};
+
 // Holds the public card-presence request.
 class TaskTrcCardExists : public TaskTrc {
 public:
     explicit TaskTrcCardExists(TaskManager* taskManager) : TaskTrc(taskManager, kTaskTrcCardExists) {
-        mUnk20 = 0;
-        mUnk24 = 0;
-        mUnk28 = 0;
+        mOpenFile = 0;
+        mMounted = false;
+        mFileOpen = false;
     }
 };
 
@@ -317,12 +457,12 @@ public:
     virtual void Clear() {
         TaskTrc::Clear();
         memset(&mStartGameInfo, 0, sizeof(mStartGameInfo));
-        mUnk78 = 0;
+        mStartResult = kTaskSuccess;
     }
 
 private:
     StartGameInfo mStartGameInfo;
-    int mUnk78; // Meaning of the final cleared word is unresolved.
+    TaskResult mStartResult; // What the reply tells the game.
 };
 
 // In progress. Holds the card information returned to the caller.
@@ -359,11 +499,11 @@ public:
         memset(&mFileInfo, 0, sizeof(mFileInfo));
         mUnk5C = 0;
         mUnk60 = 0;
-        mUnk64 = 0;
+        mSaveFile = 0;
         mUnk68 = 0;
         mSavedFileName = 0;
-        mUnk70 = 15;
-        mUnk74 = 0;
+        mOpenResult = CardFatalError;
+        mOption = kOptionNone;
         mUnk78 = 0;
         mUnk7C = 0;
     }
@@ -372,11 +512,11 @@ private:
     FileInfo mFileInfo;
     int mUnk5C; // Roles of the cleared save request words are unresolved.
     int mUnk60;
-    int mUnk64;
+    OpenFileDescriptor* mSaveFile;
     int mUnk68;
-    const char* mSavedFileName;
-    int mUnk70;
-    int mUnk74;
+    char* mSavedFileName; // The name asked for, while the save is written under the backup's name.
+    CardResult mOpenResult;
+    MessageOption mOption; // The button the player chose.
     int mUnk78;
     int mUnk7C;
 };
@@ -394,7 +534,7 @@ public:
     virtual void Clear() {
         TaskTrc::Clear();
         memset(&mFileInfo, 0, sizeof(mFileInfo));
-        mUnk24 = 0;
+        mMounted = false;
     }
 
 private:
@@ -416,15 +556,15 @@ public:
     virtual void Clear() {
         TaskTrc::Clear();
         memset(&mFileInfo, 0, sizeof(mFileInfo));
-        mUnk20 = 0;
+        mOpenFile = 0;
         mUnk5C = 0;
-        mUnk60 = 15;
+        mDeleteResult = CardFatalError;
     }
 
 private:
     FileInfo mFileInfo;
-    int mUnk5C; // Roles of these cleared load request words are unresolved.
-    int mUnk60;
+    int mUnk5C; // Role of this cleared load request word is unresolved.
+    CardResult mDeleteResult; // A save that cannot be read can be deleted from the same dialog.
 };
 
 // In progress. Holds the file and options for a TRC delete request.
@@ -441,34 +581,25 @@ public:
         TaskTrc::Clear();
         memset(&mFileInfo, 0, sizeof(mFileInfo));
         mUnk5C = 0;
-        mUnk60 = 15;
-        mUnk64 = 0;
+        mDeleteResult = CardFatalError;
+        mOption = kOptionNone;
     }
 
 private:
     FileInfo mFileInfo;
-    int mUnk5C; // Roles of the cleared delete request words are unresolved.
-    int mUnk60;
-    int mUnk64;
+    int mUnk5C; // Role of this cleared delete request word is unresolved.
+    CardResult mDeleteResult;
+    MessageOption mOption; // The button the player chose.
 };
 
-// In progress. Delivers a memory-card task result and its localized message.
-struct Message {
-    Message() {
-        mTaskID = 0;
-        mTaskResult = 0;
-    }
-
-    int mTaskID;
-    int mTaskResult;
-    int mLocalizationID;
+// In progress. What a reply carries besides the outcome. Each kind of reply fills in its own part.
+struct MessageData {
+    int mLocalizationID; // A MessageText.
     unsigned short* mLocalizedMessage;
     int mOptionCount;
     int mOptionIDs[4];
     unsigned short* mOptionText[4];
-    CardID mCard;
-    int mFreeBlocks;
-    int mFreeFiles;
+    CardInfo mCardInfo; // The card that the reply is about, and its free space.
     const char* mFoundFileName; // The file that a search found: its name, size, time and owner.
     unsigned int mFoundLength;
     unsigned int mFoundTime;
@@ -478,7 +609,19 @@ struct Message {
     const char* mOpenFileName;
     int mBytesRead;
     int mBytesWritten;
-    char mPad64[8]; // Other card reply payload remains unresolved.
+    char mPad5C[8]; // Other card reply payload remains unresolved.
+};
+
+// Delivers a memory-card task result and its localized message.
+struct Message {
+    Message() {
+        mTaskID = 0;
+        mTaskResult = 0;
+    }
+
+    int mTaskID;
+    int mTaskResult;
+    MessageData mData;
     int mFormatArgCount;
     unsigned int mFormatArgs[7];
 };
@@ -530,79 +673,82 @@ public:
     const unsigned short* GetSlotLetter(int channel);
 
     // Each LC_SetMessage makes this reply a localized dialog: its text, the values the text names,
-    // and the buttons it offers. The format gives each value as a string or a number.
+    // and the buttons it offers. The format gives each value as a string or a number. The task only
+    // decides whether the button for the console's card screen may show, so some callers name another
+    // request than their own.
     void LC_SetMessage(int message, int options, int taskID) {
         Clear();
         mTaskID = kReplyMessage;
-        mLocalizationID = message;
+        mData.mLocalizationID = message;
         mFormatArgCount = 0;
         LC_SetOptions(options, taskID, 0);
     }
 
-    void LC_SetMessage(int message, int options, int taskID, const CardID& card) {
+    void LC_SetMessage(int message, int options, int taskID, int slot) {
         Clear();
         mTaskID = kReplyMessage;
-        mLocalizationID = message;
+        mData.mLocalizationID = message;
         mFormatArgCount = 1;
-        mFormatArgs[0] = (unsigned int)GetSlotLetter(card.mChannel);
+        mFormatArgs[0] = (unsigned int)GetSlotLetter(slot);
         LC_SetOptions(options, taskID, "s");
     }
 
-    void LC_SetMessage(int message, int options, int taskID, const CardID& card, const unsigned short* text1) {
+    void LC_SetMessage(int message, int options, int slot, const unsigned short* text1, int taskID) {
         Clear();
         mTaskID = kReplyMessage;
-        mLocalizationID = message;
+        mData.mLocalizationID = message;
         mFormatArgCount = 2;
-        mFormatArgs[0] = (unsigned int)GetSlotLetter(card.mChannel);
+        mFormatArgs[0] = (unsigned int)GetSlotLetter(slot);
         mFormatArgs[1] = (unsigned int)text1;
         LC_SetOptions(options, taskID, "ss");
     }
 
     void LC_SetMessage(int message, int options, int taskID, const unsigned short* text1,
-                       const unsigned short* text2, const CardID& card) {
+                       const unsigned short* text2, int slot) {
         Clear();
         mTaskID = kReplyMessage;
-        mLocalizationID = message;
+        mData.mLocalizationID = message;
         mFormatArgCount = 3;
         mFormatArgs[0] = (unsigned int)text1;
         mFormatArgs[1] = (unsigned int)text2;
-        mFormatArgs[2] = (unsigned int)GetSlotLetter(card.mChannel);
+        mFormatArgs[2] = (unsigned int)GetSlotLetter(slot);
         LC_SetOptions(options, taskID, "sss");
     }
 
     void LC_SetMessage(int message, int options, int taskID, const unsigned short* text1,
-                       const unsigned short* text2, const unsigned short* text3, const CardID& card) {
+                       const unsigned short* text2, const unsigned short* text3, int slot) {
         Clear();
         mTaskID = kReplyMessage;
-        mLocalizationID = message;
+        mData.mLocalizationID = message;
         mFormatArgCount = 4;
         mFormatArgs[0] = (unsigned int)text1;
         mFormatArgs[1] = (unsigned int)text2;
         mFormatArgs[2] = (unsigned int)text3;
-        mFormatArgs[3] = (unsigned int)GetSlotLetter(card.mChannel);
+        mFormatArgs[3] = (unsigned int)GetSlotLetter(slot);
         LC_SetOptions(options, taskID, "ssss");
     }
 
-    void LC_SetMessage(int message, int options, int taskID, const CardID& card, const unsigned short* text1,
-                       int number1, int number2) {
+    void LC_SetMessage(int message, int options, int slot, const unsigned short* text1,
+                       int number1, int number2, int taskID) {
         Clear();
         mTaskID = kReplyMessage;
-        mLocalizationID = message;
+        mData.mLocalizationID = message;
         mFormatArgCount = 4;
-        mFormatArgs[0] = (unsigned int)GetSlotLetter(card.mChannel);
+        mFormatArgs[0] = (unsigned int)GetSlotLetter(slot);
         mFormatArgs[1] = (unsigned int)text1;
         mFormatArgs[2] = number1;
         mFormatArgs[3] = number2;
         LC_SetOptions(options, taskID, "ssdd");
     }
 
-    void LC_SetMessage(int message, int options, int taskID, const CardID& card, const unsigned short* text1,
-                       int number1, int number2, const unsigned short* text2, int number3, int number4) {
+    void LC_SetMessage(int message, int options, int slot, const unsigned short* text1,
+                       int number1, int number2, const unsigned short* text2, int number3, int number4,
+                       int taskID) {
         Clear();
         mTaskID = kReplyMessage;
-        mLocalizationID = message;
+        mData.mLocalizationID = message;
         mFormatArgCount = 7;
-        mFormatArgs[0] = (unsigned int)GetSlotLetter(card.mChannel);
+        mFormatArgs[0] = (unsigned int)GetSlotLetter(slot);
         mFormatArgs[1] = (unsigned int)text1;
         mFormatArgs[2] = number1;
         mFormatArgs[3] = number2;
@@ -641,29 +787,108 @@ struct TaskUnmount : public GcTask {
     explicit TaskUnmount(TaskManager* taskManager) : GcTask(taskManager, kTaskUnmount) {}
 };
 
-// In progress. The work of this request is unresolved.
-class TaskUnk8 : public TaskTrc {
-public:
-    explicit TaskUnk8(TaskManager* taskManager) : TaskTrc(taskManager, kTaskUnk8) {}
+// Gets a card ready for another request. The player can put one in, or have a damaged one formatted.
+class TaskTrcMountCard : public TaskTrc {
+    friend class GCInterface;
 
-    char mUnk2C[0x14];
+public:
+    explicit TaskTrcMountCard(TaskManager* taskManager) : TaskTrc(taskManager, kTaskTrcMountCard) {}
+
+    // Forgets the last card and takes the slot and the request that this one is for.
+    void Setup(const CardID& card, TaskID askingTask) {
+        GcTask::Init(false);
+        mCard = card;
+        mAskingTask = askingTask;
+        mFormatResult = CardFatalError;
+        mOption = kOptionNone;
+        mCardReady = false;
+        mCardRemoved = false;
+    }
+
+private:
+    MessageOption mOption; // The button the player chose.
+    CardResult mFormatResult;
+    TaskID mAskingTask; // The request that needs the card.
+    bool mCardReady;
+    bool mCardRemoved;
 };
 
-// In progress. Mounts a card on behalf of another request.
+// Finds the card and mounts it, and tells the player what is wrong when it cannot.
 class TaskTrcMountCardOperation : public TaskTrc {
+    friend class GCInterface;
+
 public:
     explicit TaskTrcMountCardOperation(TaskManager* taskManager) : TaskTrc(taskManager, kTaskTrcMountCardOperation) {}
 
-    char mUnk2C[0x1C];
+    // Forgets the last card and takes the slot and the request that this one is for.
+    void Setup(const CardID& card, TaskID askingTask) {
+        GcTask::Init(false);
+        mCard = card;
+        mAskingTask = askingTask;
+        mMountResult = CardUnknownError;
+        mOption = kOptionNone;
+        mMounted = false;
+        mFoundCard = false;
+        mWrongDevice = false;
+        mCardReady = false;
+        mCardError = false;
+    }
+
+private:
+    MessageOption mOption; // The button the player chose.
+    TaskID mAskingTask; // The request that needs the card.
+    CardResult mMountResult;
+    bool mFoundCard;
+    bool mWrongDevice; // Something other than a memory card is in the slot.
+    bool mCardReady;
+    bool mCardError;
 };
 
-// In progress. Checks that a file fits on the card before it is saved.
+// Checks that a save fits on the card, counting the room of the ones that it replaces.
 class TaskTrcCheckSpace : public TaskTrc {
+    friend class GCInterface;
+
 public:
     explicit TaskTrcCheckSpace(TaskManager* taskManager) : TaskTrc(taskManager, kTaskTrcCheckSpace) {}
 
+    // Clears the counts of the last check and takes the save and the request that this one is for.
+    void Start(bool wantsReply, const CardID& card, const FileInfo& file, TaskID askingTask) {
+        GcTask::Init(wantsReply);
+        mCard = card;
+        mFileInfo = file;
+        mAskingTask = askingTask;
+        mOption = kOptionNone;
+        mFileExists = false;
+        mFreeBlocks = 0;
+        mOurBlocks = 0;
+        mBlocksMissing = 0;
+        mFreeFiles = 0;
+        mOurFiles = 0;
+        mFilesMissing = 0;
+        mFoundFile = 0;
+        mBlocksNeeded = 0;
+        mFilesNeeded = 0;
+        mBackupBlocks = 0;
+        mBackupFiles = 0;
+        mTaskManager->StartTask(this);
+    }
+
+private:
     FileInfo mFileInfo;
-    char mUnk5C[0x38];
+    TaskID mAskingTask; // The request that saves.
+    MessageOption mOption; // The button the player chose.
+    GCMessage* mFoundFile; // The save found last on the card.
+    int mFreeBlocks;
+    unsigned int mOurBlocks; // The room of the saves that will be replaced.
+    unsigned int mBlocksMissing; // What is needed beyond that room.
+    int mFreeFiles;
+    unsigned int mOurFiles;
+    unsigned int mFilesMissing;
+    unsigned int mBlocksNeeded;
+    unsigned int mFilesNeeded;
+    unsigned int mBackupBlocks;
+    unsigned int mBackupFiles;
+    bool mFileExists; // Whether the card already has a save with this name.
 };
 
 // Carries the file metadata and mode until the open request runs.
@@ -787,8 +1012,8 @@ public:
     virtual void ClearTask();
 
     static unsigned short* GetCardName(const CardID& card, unsigned short* buffer, int length);
-    static int ConvertUmsgToOption(UserMessage message, int options, TaskID taskID);
-    CardResult CheckCard(const CardID& card);
+    static MessageOption ConvertUmsgToOption(UserMessage message, int options, TaskID taskID);
+    static CardResult CheckCard(const CardID& card);
 
     static TaskManager mTaskManager;
     static BlockCalculatorImp mBlockCalculator;
@@ -803,7 +1028,7 @@ private:
     static void UpdateTaskTrcSaveFile();
     static void UpdateTaskTrcDeleteFile();
     static void UpdateTaskTrcListFiles();
-    static void UpdateTaskUnk8();
+    static void UpdateTaskTrcMountCard();
     static void UpdateTaskTrcMountCardOperation();
     static void UpdateTaskTrcCheckSpace();
     static void UpdateTaskCardExists();
@@ -825,39 +1050,39 @@ private:
 }
 
 // One request of each kind, reused every time the game asks for it.
-extern Realmc::TaskTrcStartGame lbl_806AAEB0;
-extern Realmc::TaskTrcCardExists lbl_806AAF2C;
-extern Realmc::TaskTrcGetCardInfo lbl_806AAF58;
-extern Realmc::TaskTrcSaveFile lbl_806AAF90;
-extern Realmc::TaskTrcLoadFile lbl_806AB010;
-extern Realmc::TaskTrcDeleteFile lbl_806AB074;
-extern Realmc::TaskTrcListFiles lbl_806AB0DC;
-extern Realmc::TaskCardExists lbl_806AB158;
-extern Realmc::TaskGetCardInfo lbl_806AB17C;
-extern Realmc::TaskMount lbl_806AB19C;
-extern Realmc::TaskUnmount lbl_806AB1BC;
-extern Realmc::TaskOpen lbl_806AB1DC;
-extern Realmc::TaskFileHandle lbl_806AB204;
-extern Realmc::TaskTransfer lbl_806AB228;
-extern Realmc::TaskTransfer lbl_806AB258;
-extern Realmc::TaskSeek lbl_806AB288;
-extern Realmc::TaskFileHandle lbl_806AB2B4;
-extern Realmc::TaskDeleteFile lbl_806AB2D8;
-extern Realmc::TaskSetAttribute lbl_806AB31C;
-extern Realmc::TaskFind lbl_806AB364;
-extern Realmc::TaskUnk8 lbl_806AB3AC;
-extern Realmc::TaskTrcMountCardOperation lbl_806AB3EC;
-extern Realmc::TaskTrcCheckSpace lbl_806AB434;
+extern Realmc::TaskTrcStartGame gTaskTrcStartGame;
+extern Realmc::TaskTrcCardExists gTaskTrcCardExists;
+extern Realmc::TaskTrcGetCardInfo gTaskTrcGetCardInfo;
+extern Realmc::TaskTrcSaveFile gTaskTrcSaveFile;
+extern Realmc::TaskTrcLoadFile gTaskTrcLoadFile;
+extern Realmc::TaskTrcDeleteFile gTaskTrcDeleteFile;
+extern Realmc::TaskTrcListFiles gTaskTrcListFiles;
+extern Realmc::TaskCardExists gTaskCardExists;
+extern Realmc::TaskGetCardInfo gTaskGetCardInfo;
+extern Realmc::TaskMount gTaskMount;
+extern Realmc::TaskUnmount gTaskUnmount;
+extern Realmc::TaskOpen gTaskOpen;
+extern Realmc::TaskFileHandle gTaskCloseFile;
+extern Realmc::TaskTransfer gTaskRead;
+extern Realmc::TaskTransfer gTaskWrite;
+extern Realmc::TaskSeek gTaskSeek;
+extern Realmc::TaskFileHandle gTaskFlush;
+extern Realmc::TaskDeleteFile gTaskDeleteFile;
+extern Realmc::TaskSetAttribute gTaskSetAttribute;
+extern Realmc::TaskFind gTaskFind;
+extern Realmc::TaskTrcMountCard gTaskTrcMountCard;
+extern Realmc::TaskTrcMountCardOperation gTaskTrcMountCardOperation;
+extern Realmc::TaskTrcCheckSpace gTaskTrcCheckSpace;
 
-extern Realmc::MessageWait lbl_806AAD9C;
-extern Realmc::FindReply lbl_806AADFC;
-extern Realmc::GCMessage lbl_806AB4C8;
-extern int lbl_806EEA20;
-extern int lbl_806EEA24;
+extern Realmc::MessageWait gMessageWait;
+extern Realmc::FindReply gFindReply;
+extern Realmc::GCMessage gReply;
+extern bool gReadFailed; // Set by a transfer, for the save or load request that waits for it.
+extern bool gWriteFailed;
 extern int lbl_806EEA28;
-extern Realmc::UserMessage lbl_806EEA30;
-extern Realmc::MutexInterface* lbl_806EEA38;
-extern int lbl_806EEA3C;
+extern Realmc::UserMessage gUserMessage;
+extern Realmc::MutexInterface* gWorkerMutex;
+extern bool gStopWorker;
 extern Realmc::GCMessage* lbl_806EEA40;
 
 #endif
