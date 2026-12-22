@@ -18,6 +18,7 @@
 #include "common/database/seasoncalendar.h"
 #include "common/database/staff.h"
 #include "common/frontend/fesettings.h"
+#include "common/ai/general/stadium.h"
 #include "common/assetmanager/assetmanager.h"
 #include "unk/calendar.h"
 
@@ -35,9 +36,6 @@ enum { ROWS_PER_TURN = 32 };
 
 // The best starters of a rotation, who count the most.
 enum { NUM_TOP_STARTERS = 3 };
-
-// When a designated hitter bats for the pitcher.
-enum { DH_AMERICAN_LEAGUE, DH_NATIONAL_LEAGUE, DH_ALWAYS };
 
 enum { MAX_JERSEY_NUMBER = 99 };
 
@@ -63,14 +61,8 @@ inline int YearsToDays(unsigned int years) { return int(years * 365.25f); }
 enum {
     FIRST_NEUTRAL_BALLPARK = 30,
     FIRST_MINOR_LEAGUE_BALLPARK = 46,
-    OWNER_BALLPARK = 55,
-    NUM_BALLPARKS,
-    FIRST_MINOR_LEAGUE_STADIUM = 78,
-    LAST_MINOR_LEAGUE_STADIUM = 83,
-    FIRST_UNLISTED_STADIUM = 37,
-    LAST_UNLISTED_STADIUM = 38,
-    UNLISTED_BALLPARK = 52,
-    NUM_TEAMS = 124,
+    MINIGAME_BALLPARK = 52,
+    NUM_BALLPARKS = PARK_OWNER + 1,
     MINOR_LEAGUE_TEAM = 41,
     NUM_ALL_STAR_BALLPARKS = 32
 };
@@ -106,7 +98,7 @@ void fn_8052BBA4(DatabasePairedRowArray* schedule, int unk);
 void fn_8052BF14(DatabasePairedRowArray* schedule, int game, cBackend* backend);
 }
 
-// A batting statistic of a player. The years before are added up from the tree of careers.
+// A batting statistic of a player. A minor league one is added up from the tree of careers.
 int cDatabaseTableManager::GetBattingStat(int stat, unsigned int playerID, int set) const
 {
     if (set <= STATS_THIS_YEAR) {
@@ -139,8 +131,8 @@ int cDatabaseTableManager::GetBattingStatByRow(int stat, unsigned int row, int s
     return value;
 }
 
-// A batting statistic of a player against one hand, or against both. The years before are not kept
-// apart by hand, and leave out some of the statistics.
+// A batting statistic of a player against one hand, or against both. The minor league ones are not
+// kept apart by hand, and some of them are not kept at all.
 int cDatabaseTableManager::GetBattingSplitStat(int stat, unsigned int playerID, int set, int split) const
 {
     if (set <= STATS_THIS_YEAR) {
@@ -149,7 +141,7 @@ int cDatabaseTableManager::GetBattingSplitStat(int stat, unsigned int playerID, 
         return ReadBattingSplit(stat, playerID, set, SPLIT_LEFT)
             + ReadBattingSplit(stat, playerID, set, SPLIT_RIGHT);
     }
-    if (CanSumYears(split) == 1) {
+    if (HasCareerSplit(split) == 1) {
         DatabaseTreeAttachmentPayload year;
         mNodeTreeOwner->SumAttachmentKind1(playerID, GetYear(), GetStatSetLevel(set), year);
         switch (stat) {
@@ -233,7 +225,7 @@ float cDatabaseTableManager::GetBattingAverage(int average, unsigned int playerI
                 break;
             }
         }
-    } else if (CanSumYears(split) == 1) {
+    } else if (HasCareerSplit(split) == 1) {
         DatabaseTreeAttachmentPayload year;
         mNodeTreeOwner->SumAttachmentKind1(playerID, GetYear(), GetStatSetLevel(set), year);
         switch (average) {
@@ -256,6 +248,7 @@ float cDatabaseTableManager::GetBattingAverage(int average, unsigned int playerI
             value = year.mBatting.GetSlugging();
             break;
         case BATTING_ON_BASE_PLUS_SLUGGING:
+            // Both averages have half a thousandth added to round them. One is taken off again.
             value = year.mBatting.GetOnBase() + year.mBatting.GetSlugging() - 0.0005f;
             break;
         case BATTING_WALKS_DRAWN:
@@ -277,7 +270,7 @@ int cDatabaseTableManager::GetBattingSplitStatByRow(int stat, unsigned int row, 
     return GetBattingSplitStatByRow(stat, row, set, SPLIT_LEFT) + GetBattingSplitStatByRow(stat, row, set, SPLIT_RIGHT);
 }
 
-// A pitching statistic of a player. The years before leave out some of them.
+// A pitching statistic of a player. Some of them are not kept for the minor leagues.
 int cDatabaseTableManager::GetPitchingStat(int stat, unsigned int playerID, int set) const
 {
     if (set <= STATS_THIS_YEAR) {
@@ -445,7 +438,7 @@ int cDatabaseTableManager::GetPitchingSplitStat(int stat, unsigned int playerID,
         return ReadPitchingSplit(stat, playerID, set, SPLIT_RIGHT)
             + ReadPitchingSplit(stat, playerID, set, SPLIT_LEFT);
     }
-    if (CanSumYears(split) == 1) {
+    if (HasCareerSplit(split) == 1) {
         DatabaseTreeAttachmentPayload year;
         mNodeTreeOwner->SumAttachmentKind2(playerID, GetYear(), GetStatSetLevel(set), year);
         switch (stat) {
@@ -511,8 +504,8 @@ float cDatabaseTableManager::GetPitchingSplitAverage(int average, unsigned int p
             }
         }
     } else {
-        // Nothing is done with the answer.
-        CanSumYears(split);
+        // There is no such average for the minor leagues, so nothing uses the answer.
+        int hasCareer = HasCareerSplit(split);
     }
     return value;
 }
@@ -525,7 +518,8 @@ int cDatabaseTableManager::GetPitchingSplitStatByRow(int stat, unsigned int row,
             return mExtendedTable.mGroups[set].mSubindexes[split]->ReadInt(stat, row);
         return GetPitchingSplitStat(stat, FindExtendedKeyBySecondValue(row), set, split);
     }
-    return GetPitchingSplitStatByRow(stat, row, set, SPLIT_LEFT) + GetPitchingSplitStatByRow(stat, row, set, SPLIT_RIGHT);
+    return GetPitchingSplitStatByRow(stat, row, set, SPLIT_LEFT)
+        + GetPitchingSplitStatByRow(stat, row, set, SPLIT_RIGHT);
 }
 
 // Whether the organization of a team plays in this season.
@@ -688,9 +682,9 @@ int GetStadiumBallpark(int stadium)
                 return ballpark;
         }
     }
-    // Two more models of a minor league ballpark, which are in none of the lists.
-    if (stadium == FIRST_UNLISTED_STADIUM || stadium == LAST_UNLISTED_STADIUM)
-        return UNLISTED_BALLPARK;
+    // The two of the minigames are in none of the lists. They count as a minor league ballpark.
+    if (stadium == STADIUM_MIN1DAY || stadium == STADIUM_MIN2DAY)
+        return MINIGAME_BALLPARK;
     return 0;
 }
 
@@ -703,7 +697,7 @@ int IsNeutralBallpark(int ballpark)
 // Whether a ballpark is one of the nine that the minor league clubs share.
 int IsMinorLeagueBallpark(int ballpark)
 {
-    return ballpark >= FIRST_MINOR_LEAGUE_BALLPARK && ballpark < OWNER_BALLPARK;
+    return ballpark >= FIRST_MINOR_LEAGUE_BALLPARK && ballpark < PARK_OWNER;
 }
 
 // The team whose ballpark a stadium model is of, or 0. The flags ask for the first team in a
@@ -730,7 +724,7 @@ int GetStadiumTeam(int stadium, int isNeutral, int isMinors)
     }
     if (isNeutral && IsNeutralStadium(stadium))
         return 0;
-    if (isMinors && stadium >= FIRST_MINOR_LEAGUE_STADIUM && stadium <= LAST_MINOR_LEAGUE_STADIUM)
+    if (isMinors && stadium >= STADIUM_AAA1NITE && stadium <= STADIUM_AA03NITE)
         return MINOR_LEAGUE_TEAM;
     return 0;
 }
@@ -785,22 +779,22 @@ int IsNeutralStadium(int stadium)
 {
     int isNeutral = 0;
     switch (stadium) {
-    case 6:
-    case 10:
-    case 12:
-    case 23:
-    case 27:
-    case 29:
-    case 39:
-    case 65:
-    case 69:
-    case 71:
-    case 73:
-    case 74:
-    case 75:
-    case 76:
-    case 77:
-    case 86:
+    case STADIUM_CROSDAY:
+    case STADIUM_FORBDAY:
+    case STADIUM_GRIFDAY:
+    case STADIUM_POLODAY:
+    case STADIUM_SHIBDAY:
+    case STADIUM_SPOTDAY:
+    case STADIUM_FENCDAY:
+    case STADIUM_TIGRNITE:
+    case STADIUM_ASTRDOME:
+    case STADIUM_OLYMDOME:
+    case STADIUM_VETEDAY:
+    case STADIUM_QUALNITE:
+    case STADIUM_CLEVDAY:
+    case STADIUM_METPNITE:
+    case STADIUM_HIRANITE:
+    case STADIUM_CINEDAY:
         isNeutral = 1;
         break;
     }
@@ -813,14 +807,14 @@ int UsesCoopOverlays(int stadium)
 {
     int usesCoop = 0;
     switch (stadium) {
-    case 6:
-    case 10:
-    case 12:
-    case 23:
-    case 27:
-    case 29:
-    case 39:
-    case 76:
+    case STADIUM_CROSDAY:
+    case STADIUM_FORBDAY:
+    case STADIUM_GRIFDAY:
+    case STADIUM_POLODAY:
+    case STADIUM_SHIBDAY:
+    case STADIUM_SPOTDAY:
+    case STADIUM_FENCDAY:
+    case STADIUM_METPNITE:
         usesCoop = 1;
         break;
     }
@@ -987,7 +981,7 @@ void cDatabaseTableManager::RecordMiniGameAward(cBackend* game)
     }
 }
 
-// The games a team has won in a row, or lost when it is below 0. A club outside the leagues has none.
+// The games a team has won in a row, or lost when it is below 0. A team in no league has none.
 int cDatabaseTableManager::GetStreak(unsigned int teamID) const
 {
     int level = GetTeamLevel(teamID);
@@ -1302,13 +1296,15 @@ float CalculateOverall(const PlayerOverall* player)
         break;
     }
     case POSITION_CATCHER:
-        overall = (player->mContact[1] * 2.0f + player->mContact[0]) / 3.0f * 0.25f + (player->mPower[1] * 2.0f + player->mPower[0]) / 3.0f * 0.3f + player->mArmAccuracy * 0.15f
+        overall = (player->mContact[1] * 2.0f + player->mContact[0]) / 3.0f * 0.25f
+            + (player->mPower[1] * 2.0f + player->mPower[0]) / 3.0f * 0.3f + player->mArmAccuracy * 0.15f
             + player->mArmStrength * 0.15f + (player->mStarPower + 1) / 6.0f * 0.15f;
         break;
     case POSITION_FIRST_BASE:
     case POSITION_LEFT_FIELD:
     case POSITION_DESIGNATED_HITTER:
-        overall = (player->mContact[1] * 2.0f + player->mContact[0]) / 3.0f * 0.4f + (player->mPower[1] * 2.0f + player->mPower[0]) / 3.0f * 0.45f
+        overall = (player->mContact[1] * 2.0f + player->mContact[0]) / 3.0f * 0.4f
+            + (player->mPower[1] * 2.0f + player->mPower[0]) / 3.0f * 0.45f
             + (player->mStarPower + 1) / 6.0f * 0.15f;
         break;
     case POSITION_SECOND_BASE:
@@ -1317,12 +1313,14 @@ float CalculateOverall(const PlayerOverall* player)
     case POSITION_OUTFIELD:
     case POSITION_INFIELD:
     case POSITION_UTILITY:
-        overall = (player->mContact[1] * 2.0f + player->mContact[0]) / 3.0f * 0.3f + (player->mPower[1] * 2.0f + player->mPower[0]) / 3.0f * 0.2f + player->mSpeed * 0.15f
+        overall = (player->mContact[1] * 2.0f + player->mContact[0]) / 3.0f * 0.3f
+            + (player->mPower[1] * 2.0f + player->mPower[0]) / 3.0f * 0.2f + player->mSpeed * 0.15f
             + player->mFielding * 0.1f + player->mArmAccuracy * 0.1f + (player->mStarPower + 1) / 6.0f * 0.15f;
         break;
     case POSITION_THIRD_BASE:
     case POSITION_RIGHT_FIELD:
-        overall = (player->mContact[1] * 2.0f + player->mContact[0]) / 3.0f * 0.3f + (player->mPower[1] * 2.0f + player->mPower[0]) / 3.0f * 0.3f + player->mFielding * 0.1f
+        overall = (player->mContact[1] * 2.0f + player->mContact[0]) / 3.0f * 0.3f
+            + (player->mPower[1] * 2.0f + player->mPower[0]) / 3.0f * 0.3f + player->mFielding * 0.1f
             + player->mArmStrength * 0.15f + (player->mStarPower + 1) / 6.0f * 0.15f;
         break;
     }
@@ -1367,26 +1365,33 @@ float GetPlayerOverall(unsigned int playerID, cBackend* backend)
         player.mPosition = team->GetPrimaryPosition(row);
         player.mStarPower = team->GetPlayerRating(PLAYERATTRIB_STARPOWER, row);
     }
+    // The game always has its two clubs, so this is never true.
     if (backend && !team)
         return 1.0f;
     if (player.mPosition == POSITION_PITCHER || player.mPosition == POSITION_RELIEVER) {
         if (database) {
             int pitcherRow = database->GetPitcherRow(playerID);
             player.mStamina = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_STAMINA, pitcherRow);
-            player.mFastballVelocity = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_FASTBALL_VELOCITY, pitcherRow);
-            player.mFastballControl = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_FASTBALL_CONTROL, pitcherRow);
+            player.mFastballVelocity =
+                database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_FASTBALL_VELOCITY, pitcherRow);
+            player.mFastballControl =
+                database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_FASTBALL_CONTROL, pitcherRow);
             player.mPitchTypes[0] = database->ReadExtendedIntByRow(PITCHATTRIB_PITCH2_TYPE, pitcherRow);
             player.mPitchControl[0] = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH2_CONTROL, pitcherRow);
-            player.mPitchMovement[0] = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH2_MOVEMENT, pitcherRow);
+            player.mPitchMovement[0] =
+                database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH2_MOVEMENT, pitcherRow);
             player.mPitchTypes[1] = database->ReadExtendedIntByRow(PITCHATTRIB_PITCH3_TYPE, pitcherRow);
             player.mPitchControl[1] = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH3_CONTROL, pitcherRow);
-            player.mPitchMovement[1] = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH3_MOVEMENT, pitcherRow);
+            player.mPitchMovement[1] =
+                database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH3_MOVEMENT, pitcherRow);
             player.mPitchTypes[2] = database->ReadExtendedIntByRow(PITCHATTRIB_PITCH4_TYPE, pitcherRow);
             player.mPitchControl[2] = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH4_CONTROL, pitcherRow);
-            player.mPitchMovement[2] = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH4_MOVEMENT, pitcherRow);
+            player.mPitchMovement[2] =
+                database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH4_MOVEMENT, pitcherRow);
             player.mPitchTypes[3] = database->ReadExtendedIntByRow(PITCHATTRIB_PITCH5_TYPE, pitcherRow);
             player.mPitchControl[3] = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH5_CONTROL, pitcherRow);
-            player.mPitchMovement[3] = database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH5_MOVEMENT, pitcherRow);
+            player.mPitchMovement[3] =
+                database->GetExtendedNormalizedFieldByRow(PITCHATTRIB_PITCH5_MOVEMENT, pitcherRow);
         } else if (team) {
             player.mStamina = team->GetPitcherNormalized(PITCHATTRIB_STAMINA, row);
             player.mFastballVelocity = team->GetPitcherNormalized(PITCHATTRIB_FASTBALL_VELOCITY, row);
@@ -1409,7 +1414,8 @@ float GetPlayerOverall(unsigned int playerID, cBackend* backend)
             player.mPower[0] = database->GetAuxiliarySecondaryNormalizedFieldByRow(LRATTRIB_POWER, row, SPLIT_LEFT);
             player.mPower[1] = database->GetAuxiliarySecondaryNormalizedFieldByRow(LRATTRIB_POWER, row, SPLIT_RIGHT);
             player.mContact[0] = database->GetAuxiliarySecondaryNormalizedFieldByRow(LRATTRIB_CONTACT, row, SPLIT_LEFT);
-            player.mContact[1] = database->GetAuxiliarySecondaryNormalizedFieldByRow(LRATTRIB_CONTACT, row, SPLIT_RIGHT);
+            player.mContact[1] =
+                database->GetAuxiliarySecondaryNormalizedFieldByRow(LRATTRIB_CONTACT, row, SPLIT_RIGHT);
             player.mArmStrength = database->GetAuxiliaryNormalizedFieldByRow(PLAYERATTRIB_THROWSTRENGTH, row);
             player.mArmAccuracy = database->GetAuxiliaryNormalizedFieldByRow(PLAYERATTRIB_THROWACCURACY, row);
             player.mSpeed = database->GetAuxiliaryNormalizedFieldByRow(PLAYERATTRIB_SPEED, row);
@@ -1651,7 +1657,7 @@ int cDatabaseTableManager::SignPlayerWithTeam(unsigned int playerID, unsigned in
                                               const cContract* lowest)
 {
     cSeason* season = cSeason::Get();
-    if (GetSavedGameOptions()->mUnk1E0 == 1) {
+    if (GetSavedGameOptions()->mUsesBudget == 1) {
         if (GetSalarySteps(contract->mSalary) > GetMoneySteps(GetMoneyLeft(GetOrganization(teamID))))
             return SIGNING_TOO_EXPENSIVE;
     }
@@ -1676,7 +1682,7 @@ int cDatabaseTableManager::ExtendContract(unsigned int playerID, const cContract
     cSeason* season = cSeason::Get();
     unsigned int team = GetPlayerTeam(playerID);
     if (team != 0) {
-        if (GetSavedGameOptions()->mUnk1E0 == 1) {
+        if (GetSavedGameOptions()->mUsesBudget == 1) {
             int oldSalary = ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, playerID);
             int raise = GetSalarySteps(contract->mSalary) - oldSalary;
             int moneyLeft = GetMoneySteps(GetMoneyLeft(GetOrganization(team)));
@@ -1715,6 +1721,7 @@ void cDatabaseTableManager::ReleasePlayer(unsigned int playerID, unsigned int te
                     float secondYear = ReadPayloadValueByKey(ORG_PENALTY2, organization) * mMoneyStep;
                     float thirdYear = ReadPayloadValueByKey(ORG_PENALTY3, organization) * mMoneyStep;
                     float fourthYear = ReadPayloadValueByKey(ORG_PENALTY4, organization) * mMoneyStep;
+                    // The years are more than 0 here; the test above has seen to it.
                     if (years > 0)
                         thisYear += salary * 0.5f;
                     if (years > 1)
@@ -1723,6 +1730,8 @@ void cDatabaseTableManager::ReleasePlayer(unsigned int playerID, unsigned int te
                         thirdYear += salary * 0.2f;
                     if (years > 3)
                         fourthYear += salary * 0.1f;
+                    // Half a dollar is added before the division into steps, where it rounds nothing. Half a
+                    // step after it was probably meant.
                     WritePayloadValueByKey(ORG_PENALTY1, organization, int((thisYear + 0.5f) / mMoneyStep));
                     WritePayloadValueByKey(ORG_PENALTY2, organization, int((secondYear + 0.5f) / mMoneyStep));
                     WritePayloadValueByKey(ORG_PENALTY3, organization, int((thirdYear + 0.5f) / mMoneyStep));
@@ -1748,6 +1757,7 @@ void cDatabaseTableManager::SetContractAdjustments(unsigned int playerID, const 
         morale = 0;
     WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTVALUEADJ, playerID, morale);
     int roles = Min(Max(lowest->mRole - contract->mRole, -2), 2);
+    // The table gives each place back as it is: the worst role, two below the promise, is 0.
     const int roleMorale[5] = {0, 1, 2, 3, 4};
     WriteAuxiliaryIntByKey(PLAYERATTRIB_CONTRACTROLEADJ, playerID, roleMorale[roles + 2]);
 }
@@ -1812,7 +1822,8 @@ float cDatabaseTableManager::GetStaffPayroll(unsigned int organization) const
     float payroll = 0.0f;
     for (eStaffTable kind = STAFF_TABLE_MANAGERS; kind <= STAFF_TABLE_TRAINERS; ++kind) {
         for (int i = 0, count = CountStaffPositions(kind); i < count; ++i) {
-            unsigned int staff = database->ReadPayloadReferenceByKey(GetStaffField(GetStaffPosition(kind, i)), organization);
+            unsigned int staff = database->ReadPayloadReferenceByKey(GetStaffField(GetStaffPosition(kind, i)),
+                                                                     organization);
             if (staff != 0 && GetStaffContractYears(kind, staff) > 0)
                 payroll += ::GetStaffSalary(kind, staff);
         }
@@ -1828,10 +1839,8 @@ float cDatabaseTableManager::GetPlayerPayroll(unsigned int organization) const
     ListOrganizationPlayers(&players, organization);
     for (unsigned int i = 0, count = players.GetCount(); i < count; ++i) {
         unsigned int player = players[i];
-        if (HasPlayer(player)) {
-            if (ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player) > 0)
-                payroll += GetSalary(ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
-        }
+        if (HasPlayer(player) && ReadAuxiliaryIntByKey(PLAYERATTRIB_CONTRACT_LENGTH, player) > 0)
+            payroll += GetSalary(ReadAuxiliaryIntByKey(PLAYERATTRIB_SALARY, player));
     }
     float penalty = GetPenalty(organization, 0);
     payroll += penalty;
@@ -1952,7 +1961,7 @@ void cDatabaseTableManager::ResetPitcherEnergy()
 // How fresh a player is. He stays as fresh as can be when the game leaves tiredness out.
 int cDatabaseTableManager::GetFreshness(unsigned int playerID) const
 {
-    if (mSettings->mUnk1F0 == 1) {
+    if (mSettings->mPlayersTire == 1) {
         cDatabaseIndex* index = mAuxiliaryTable.mIndex;
         return index->ReadInt(PLAYERATTRIB_ENERGYLEVEL, index->FindIndexOrDefault(playerID));
     }
@@ -1962,7 +1971,7 @@ int cDatabaseTableManager::GetFreshness(unsigned int playerID) const
 // The same for the player in a row.
 int cDatabaseTableManager::GetFreshnessByRow(unsigned int row) const
 {
-    if (mSettings->mUnk1F0 == 1)
+    if (mSettings->mPlayersTire == 1)
         return mAuxiliaryTable.mIndex->ReadInt(PLAYERATTRIB_ENERGYLEVEL, row);
     return mAuxiliaryTable.mIndex->GetFieldMaximum(PLAYERATTRIB_ENERGYLEVEL);
 }
@@ -2025,22 +2034,22 @@ int cDatabaseTableManager::GetYear() const
     return year;
 }
 
-// Whether a statistic against a hand can come from the years before. They are not split by hand:
-// during a game the first hand stands for both.
-int cDatabaseTableManager::CanSumYears(int split) const
+// Whether the tree of careers can answer for a split. It does not keep the hands apart: both together
+// are there, and while a club's players are copied for a game the first hand stands for both.
+int cDatabaseTableManager::HasCareerSplit(int split) const
 {
-    int canSum = 0;
+    int hasCareer = 0;
     switch (split) {
     case SPLIT_LEFT:
     case SPLIT_RIGHT:
-        if (mUnk1F0 == 1 && split == SPLIT_LEFT)
-            canSum = 1;
+        if (mIsCopyingPlayers == 1 && split == SPLIT_LEFT)
+            hasCareer = 1;
         break;
     case ALL_STAT_SPLITS:
-        canSum = 1;
+        hasCareer = 1;
         break;
     }
-    return canSum;
+    return hasCareer;
 }
 
 // The player on a team, other than one, who wears a number; 0 for nobody.
@@ -2517,9 +2526,9 @@ void cDatabaseTableManager::GetTeamStrengths(unsigned int teamID, float* hitting
         float overall = GetPlayerOverall(player, 0);
         float weight;
         if (IsPitcher(player)) {
-            int place = FindDatabaseIndexedRowSequenceWord(rows->GetRow(teamID), player);
+            unsigned int place = FindDatabaseIndexedRowSequenceWord(rows->GetRow(teamID), player);
             if (place != -1)
-                weight = (unsigned int)place < NUM_TOP_STARTERS ? 4.0f : 3.0f;
+                weight = place < NUM_TOP_STARTERS ? 4.0f : 3.0f;
             else
                 weight = 1.0f;
             if (rows->CountRelievers(teamID, RELIEF_CLOSER)

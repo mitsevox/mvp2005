@@ -183,7 +183,7 @@ void CreateGameSystems()
     cDatabaseTableManager::Create();
     InitializeDatabaseLocaleResources();
     lbl_8061930C->LoadRosters();
-    lbl_8061930C->LoadSchedule(0);
+    lbl_8061930C->LoadSchedule(kTeamLevelMajor);
     cGameSettingsStore::Create();
     cSeason::Create();
     gGameLoop = new ((cMemHeap*)0) cGameLoop;

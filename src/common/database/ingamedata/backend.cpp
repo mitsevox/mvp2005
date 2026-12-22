@@ -632,10 +632,10 @@ void cBackend::ClearGameOver()
     mGameOver = 0;
 }
 
-// Hands a number and the scorekeeper to code that is still to be matched.
-float cBackend::Unk8006C038(int value)
+// A player's overall rating as he is in this game.
+float cBackend::GetPlayerOverall(int playerID)
 {
-    return GetPlayerOverall(value, this);
+    return ::GetPlayerOverall(playerID, this);
 }
 
 // Forgets the last plate appearance, and that the game has started or ended.

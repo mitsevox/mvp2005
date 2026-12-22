@@ -1422,7 +1422,7 @@ void FormatTeamAndLeague(unsigned int key, unsigned short* text)
 {
     unsigned short line[32];
     DatabaseLocaleResources* locale = lbl_8061977C;
-    int league = GetLeagueLevel(lbl_8061930C->ReadLookupIntByKey(0, key));
+    int league = GetLeagueLevel(lbl_8061930C->ReadLookupIntByKey(TEAM_LEAGUE, key));
     USTR_substitute2(line, locale->GetText(0x2337), locale->GetText(GetTeamName1IdByKey(key)),
                      locale->GetText(GetLevelText(league)));
     USTR_strcpy(text, line);

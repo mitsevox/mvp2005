@@ -80,7 +80,7 @@ void cInGameTeam::SetupPitcher(unsigned int teamID, int playerID, int withCatche
     ++mRosterCount;
     if (withCatcher == 1) {
         unsigned char catcher = mRosterCount;
-        mPlayers.mEntries[catcher].mPlayerID = lbl_8061930C->GetFielder(teamID, 1, 1);
+        mPlayers.mEntries[catcher].mPlayerID = lbl_8061930C->GetFielder(teamID, LINEUP_VS_RIGHT, POSITION_CATCHER);
         mLineup.mPositions[1] = catcher;
         ++mRosterCount;
     }
@@ -1082,7 +1082,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             mTeamInfo.WriteInt(row, 0, database->ReadLookupIntByKey(row, teamID));
         for (row = 0; row < 4; ++row)
             mTeamRecord.WriteInt(row, 0, database->ReadLookupPairIntByKey(row, teamID, 1));
-        int reference = level == 0 ? 4 : 5;
+        int reference = level == kTeamLevelMajor ? ORG_MLB_MANAGER : ORG_MINORS_MANAGER;
         record.mManagerID =
             database->ReadPayloadReferenceByKey(reference, database->GetOrganization(teamID));
         for (row = 0; row < 2; ++row) {
@@ -1101,7 +1101,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
     mPlayers.mStats[STATS_THIS_GAME].mPitchingSplits[0]->ClearRows();
     mPlayers.mCareerBatting.ClearRows();
     mPlayers.mCareerPitching.ClearRows();
-    database->mUnk1F0 = 1;
+    database->mIsCopyingPlayers = 1;
     unsigned int count = mRosterCount;
     for (row = 0; row < count; ++row) {
         int player = database->GetPlayerRow(mPlayers.mEntries[row].mPlayerID);
@@ -1120,7 +1120,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             for (i = 0; i < 4; ++i) {
                 if (statLevel == 1)
                     mPlayers.mStats[STATS_LAST_SEASON].mBatting.WriteInt(
-                        i, row, database->GetBattingStatByRow(i, player, 0));
+                        i, row, database->GetBattingStatByRow(i, player, STATS_LAST_YEAR));
                 mPlayers.mStats[STATS_SEASON].mBatting.WriteInt(
                     i, row, database->GetBattingStatByRow(i, player, statLevel));
             }
@@ -1128,7 +1128,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
                 value = 0;
                 if (statLevel == 1) {
                     if (pitcher != -1)
-                        value = database->GetPitchingStatByRow(i, pitcher, 0);
+                        value = database->GetPitchingStatByRow(i, pitcher, STATS_LAST_YEAR);
                     mPlayers.mStats[STATS_LAST_SEASON].mPitching.WriteInt(i, row, value);
                 }
                 value = pitcher != -1 ? database->GetPitchingStatByRow(i, pitcher, statLevel) : 0;
@@ -1144,7 +1144,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             for (i = 0; i < 12; ++i) {
                 for (j = 0; j < NUM_STAT_SPLITS; ++j) {
                     if (statLevel == 1) {
-                        value = database->GetBattingSplitStatByRow(i, player, 0, j);
+                        value = database->GetBattingSplitStatByRow(i, player, STATS_LAST_YEAR, j);
                         mPlayers.mStats[STATS_LAST_SEASON].mBattingSplits[j]->WriteInt(i, row,
                                                                                        value);
                     }
@@ -1155,7 +1155,9 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             for (i = 0; i < 11; ++i) {
                 for (j = 0; j < NUM_STAT_SPLITS; ++j) {
                     if (statLevel == 1) {
-                        value = pitcher != -1 ? database->GetPitchingSplitStatByRow(i, pitcher, 1, j) : 0;
+                        // EA's slip: this year's numbers go into last season's set. The other statistics
+                        // above take last year's.
+                        value = pitcher != -1 ? database->GetPitchingSplitStatByRow(i, pitcher, STATS_THIS_YEAR, j) : 0;
                         mPlayers.mStats[STATS_LAST_SEASON].mPitchingSplits[j]->WriteInt(i, row,
                                                                                         value);
                     }
@@ -1184,7 +1186,7 @@ void cInGameTeam::LoadPlayers(int ratingsOnly)
             mPlayers.mPitcherRatings.WriteInt(i, row, value);
         }
     }
-    database->mUnk1F0 = 0;
+    database->mIsCopyingPlayers = 0;
 }
 
 // In the regular season, notes whether the club is first or last in its division. A major-league

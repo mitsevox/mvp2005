@@ -95,7 +95,8 @@ bool cTeamAI::CanPlayPosition(cPlayer* player, int position) {
     if (player == 0)
         return false;
     bool eligible = false;
-    if (position == -1 || ::CanPlayPosition(position, player->Get(5), player->Get(6)))
+    if (position == -1 || ::CanPlayPosition(position, player->Get(PLAYERATTRIB_PRIMARY_POSITION),
+                                              player->Get(PLAYERATTRIB_SECONDARY_POSITION)))
         eligible = true;
     return eligible;
 }
@@ -105,7 +106,7 @@ bool cTeamAI::CanPlayPrimaryPosition(cPlayer* player, int position) {
     if (player == 0)
         return false;
     bool eligible = false;
-    if (position == -1 || ::CanPlayPosition(position, player->Get(5), 14))
+    if (position == -1 || ::CanPlayPosition(position, player->Get(PLAYERATTRIB_PRIMARY_POSITION), NUM_RATED_POSITIONS))
         eligible = true;
     return eligible;
 }

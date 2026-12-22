@@ -19,7 +19,8 @@ enum PlayerPosition {
     POSITION_RELIEVER = 10,
     POSITION_OUTFIELD = 11,
     POSITION_INFIELD = 12,
-    POSITION_UTILITY = 13
+    POSITION_UTILITY = 13,
+    NUM_RATED_POSITIONS
 };
 
 #define POSITION_NONE PlayerPosition(-1)

@@ -122,7 +122,7 @@ void cGameSettings::Reset(int first)
     mInjuries = 1;
     mSuspensions = 1;
     mFieldingErrors = 1;
-    mUnk2C = 0;
+    mDesignatedHitterRule = 0;
     mUnk30 = 1;
     mUnk34 = 1;
     mUnk38 = 1;
@@ -190,11 +190,11 @@ void cGameSettings::Reset(int first)
     mUnk1D4 = 1;
     mUnk1D8 = 1;
     mUnk1DC = 1;
-    mUnk1E0 = 1;
+    mUsesBudget = 1;
     mBudgetDifficulty = 1;
     mHasOwnerNews = 1;
     mUnk1EC = 1;
-    mUnk1F0 = 1;
+    mPlayersTire = 1;
     mUseRatingBoost = 1;
     mUnk1F8 = 0.0f;
     mTuningDifficulty = 1;
@@ -366,7 +366,7 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mInjuries, sizeof(mInjuries));
     transfer.TransferBytes(cursor, &mSuspensions, sizeof(mSuspensions));
     transfer.TransferBytes(cursor, &mFieldingErrors, sizeof(mFieldingErrors));
-    transfer.TransferBytes(cursor, &mUnk2C, sizeof(mUnk2C));
+    transfer.TransferBytes(cursor, &mDesignatedHitterRule, sizeof(mDesignatedHitterRule));
     transfer.TransferBytes(cursor, &mUnk30, sizeof(mUnk30));
     transfer.TransferBytes(cursor, &mUnk34, sizeof(mUnk34));
     transfer.TransferBytes(cursor, &mUnk38, sizeof(mUnk38));
@@ -412,11 +412,11 @@ void cGameSettings::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
     transfer.TransferBytes(cursor, &mUnk1D4, sizeof(mUnk1D4));
     transfer.TransferBytes(cursor, &mUnk1D8, sizeof(mUnk1D8));
     transfer.TransferBytes(cursor, &mUnk1DC, sizeof(mUnk1DC));
-    transfer.TransferBytes(cursor, &mUnk1E0, sizeof(mUnk1E0));
+    transfer.TransferBytes(cursor, &mUsesBudget, sizeof(mUsesBudget));
     transfer.TransferBytes(cursor, &mBudgetDifficulty, sizeof(mBudgetDifficulty));
     transfer.TransferBytes(cursor, &mHasOwnerNews, sizeof(mHasOwnerNews));
     transfer.TransferBytes(cursor, &mUnk1EC, sizeof(mUnk1EC));
-    transfer.TransferBytes(cursor, &mUnk1F0, sizeof(mUnk1F0));
+    transfer.TransferBytes(cursor, &mPlayersTire, sizeof(mPlayersTire));
     transfer.TransferBytes(cursor, &mUseRatingBoost, sizeof(mUseRatingBoost));
     transfer.TransferBytes(cursor, &mUnk1F8, sizeof(mUnk1F8));
     transfer.TransferBytes(cursor, &mUnk1FC, sizeof(mUnk1FC));

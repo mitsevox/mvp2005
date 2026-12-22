@@ -81,11 +81,13 @@ struct cVolumeSettings {
     unsigned char mVolumes[5];
 };
 
+// When a designated hitter bats for the pitcher: in the home games of a league, in all or in none.
+enum { DH_AMERICAN_LEAGUE, DH_NATIONAL_LEAGUE, DH_ALWAYS, DH_NEVER, NUM_DH_RULES };
+
 // The mode, the teams and the rules of a game. In progress: the members named by offset are unknown.
 class cGameSettings {
 public:
     enum {
-        NUM_CONTROLLERS = 4,
         MAX_USER_NAME = 16, // with the zero at the end, like the next
         MAX_MODE_NAME = 18,
         NUM_DIFFICULTIES = 4 // rookie, pro, all-star and MVP
@@ -148,8 +150,8 @@ public:
                                     //       cGameConditions::mLevel)
     int mSuspensions;               // 0x024 players can be suspended when it is 1, or 2 (as above)
     int mFieldingErrors;            // 0x028 fielders can misplay the ball
-    int mUnk2C;                     // 0x02C to 0x04C, each a choice of the options menus
-    int mUnk30;                     // 0x030
+    int mDesignatedHitterRule;      // 0x02C when he bats for the pitcher, a DH_ number
+    int mUnk30;                     // 0x030 to 0x04C, each a choice of the options menus
     int mUnk34;                     // 0x034
     int mUnk38;                     // 0x038
     int mUnk3C;                     // 0x03C
@@ -207,11 +209,11 @@ public:
     int mUnk1D4;                    // 0x1D4 to 0x1F0, each a choice of the options menus
     int mUnk1D8;                    // 0x1D8
     int mUnk1DC;                    // 0x1DC
-    int mUnk1E0;                    // 0x1E0
+    int mUsesBudget;                // 0x1E0 a contract has to fit in what the club has left
     int mBudgetDifficulty;          // 0x1E4 how much money an owner starts with, 0 to 3
     int mHasOwnerNews;              // 0x1E8 the owner gets messages
     int mUnk1EC;                    // 0x1EC
-    int mUnk1F0;                    // 0x1F0
+    int mPlayersTire;               // 0x1F0 how fresh the players are counts
     int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
     float mUnk1F8;                  // 0x1F8
     char mUnk1FC;                   // 0x1FC

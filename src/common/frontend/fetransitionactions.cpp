@@ -334,7 +334,7 @@ void cFEActionList::Perform(const cFEExit&)
         if (mActions & (1 << 1)) {
             lbl_8061930C->ClearLinkAndCompactRows();
             lbl_8061930C->LoadRosters();
-            lbl_8061930C->LoadSchedule(0);
+            lbl_8061930C->LoadSchedule(kTeamLevelMajor);
         }
     }
 }

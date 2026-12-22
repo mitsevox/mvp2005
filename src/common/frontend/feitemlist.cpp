@@ -77,7 +77,7 @@ void cFEItemList::SetLeague(int league, bool byTable)
                 SelectValue(0);
             } else {
                 cDatabaseTableManager* database = lbl_8061930C;
-                if (!database->ReadPayloadValueByKey(14, database->GetOrganization(value))) {
+                if (!database->ReadPayloadValueByKey(ORG_IS_FRANCHISE, database->GetOrganization(value))) {
                     SetIndex(0);
                 } else {
                     int field = GetLevelTeamField(mLeague);

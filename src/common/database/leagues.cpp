@@ -99,11 +99,11 @@ int GetLevelStatSet(int level, int isThisYear)
     case kTeamLevelMajor:
         return isThisYear == 1 ? STATS_THIS_YEAR : STATS_LAST_YEAR;
     case kTeamLevelAAA:
-        return STATS_THIS_YEAR + kTeamLevelAAA;
+        return STATS_AAA;
     case kTeamLevelAA:
-        return STATS_THIS_YEAR + kTeamLevelAA;
+        return STATS_AA;
     case kTeamLevelA:
-        return STATS_THIS_YEAR + kTeamLevelA;
+        return STATS_A;
     }
     return STATS_THIS_YEAR;
 }
@@ -255,7 +255,8 @@ int GetLeagueShortText(int league)
     return 0;
 }
 
-// The all-star team of a league.
+// The all-star team of a league. Any other league gets the American League's as well, so the first
+// test changes nothing.
 unsigned int GetAllStarTeam(int league)
 {
     if (league == LEAGUE_AMERICAN)
@@ -265,7 +266,7 @@ unsigned int GetAllStarTeam(int league)
     return HashTableKey(gAmericanLeagueName);
 }
 
-// The all-star team that it plays against.
+// The all-star team that it plays against. Here too the first test and the last line give the same.
 unsigned int GetAllStarOpponent(int league)
 {
     if (league == LEAGUE_AMERICAN)
@@ -522,11 +523,11 @@ int GetStatSetLevel(int set)
     case STATS_LAST_YEAR:
     case STATS_THIS_YEAR:
         return kTeamLevelMajor;
-    case STATS_THIS_YEAR + kTeamLevelAAA:
+    case STATS_AAA:
         return kTeamLevelAAA;
-    case STATS_THIS_YEAR + kTeamLevelAA:
+    case STATS_AA:
         return kTeamLevelAA;
-    case STATS_THIS_YEAR + kTeamLevelA:
+    case STATS_A:
         return kTeamLevelA;
     }
     return kTeamLevelMajor;

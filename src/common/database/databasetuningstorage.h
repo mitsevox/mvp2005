@@ -32,13 +32,15 @@ public:
     void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     DatabaseQuantizedValues* GetColumn(unsigned int column)
     {
-        if (column < 25)
+        if (column < NUM_COLUMNS)
             return &mValues[column];
         return 0;
     }
 
 private:
-    DatabaseQuantizedValues mValues[25];
+    enum { NUM_COLUMNS = 25 };
+
+    DatabaseQuantizedValues mValues[NUM_COLUMNS];
 };
 
 // A .csv table the random player generator rolls against.

@@ -121,12 +121,12 @@ unsigned int cDatabaseIndex::GetRowKey(int row) const
 // written the same way. The row of a key that the table has already is written over.
 void cDatabaseIndex::LoadFromText()
 {
-    if (strlen(mUnknown00) == 0 || CalculateChecksum() == mChecksum)
+    if (strlen(mSourceName) == 0 || CalculateChecksum() == mChecksum)
         return;
 
     ClearRows();
     char path[MAX_TEXT_PATH];
-    strcpy(path, mUnknown00);
+    strcpy(path, mSourceName);
     int length = 0;
     char* text = (char*)fn_802B9300(path, 0x100, 4, &length);
     fn_8033E958("Data ptr value is 0x%08X", text);
@@ -155,6 +155,7 @@ void cDatabaseIndex::LoadFromText()
         while (position < end && !(next >= '0' && next <= '9') && next != '-')
             next = *++position;
 
+        // The second number that is kept with a key, which nothing uses here.
         int unused = 0;
         int row = -1;
         while (position < end) {
@@ -264,7 +265,7 @@ cDatabaseTableManager::cDatabaseTableManager()
       mTable4Storage(50),
       mNodeTreeOwner(0),
       mPrimaryStorageActive(0),
-      mUnk1F0(0),
+      mIsCopyingPlayers(0),
       mSalaryBase(100000.0f),
       mSalaryStep(100000.0f),
       mStaffSalaryBase(50000.0f),
@@ -491,6 +492,7 @@ unsigned int cDatabaseTableManager::TransferSections(char* buffer, unsigned int 
 
     unsigned int used = cursor - buffer;
     if (transfer.GetMode() == 0) {
+        // The size that the file was written with is read, but nothing compares it.
         unsigned int saved = 0;
         CopySize(&saved, cursor, sizeof(saved));
     } else {

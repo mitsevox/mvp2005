@@ -56,10 +56,10 @@ private:
     unsigned int PickAnyTeam(int side);
     unsigned int PickNextTeam(int side);
     unsigned int PickTeam(int side);
-    // The settings' own number or a random one, for what the teams' line-ups are made with.
-    int GetUnk02C(cGameSettings* settings);
-    int PickRandomUnk02C(cGameSettings* settings);
-    int PickUnk02C(cGameSettings* settings);
+    // The designated hitter rule of the settings or a random one.
+    int GetDesignatedHitterRule(cGameSettings* settings);
+    int PickRandomDesignatedHitterRule(cGameSettings* settings);
+    int PickDesignatedHitterRule(cGameSettings* settings);
     int PickTimeOfDay();
 
     // Puts a player of the team at bat on a base, as the scene's player with this number.

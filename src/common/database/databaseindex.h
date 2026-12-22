@@ -53,8 +53,8 @@ public:
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     virtual unsigned int CalculateChecksum() const = 0;
 
-    // Descriptor preparation reads and replaces this inline source name.
-    char* GetSourceName() { return mUnknown00; }
+    // The text file that the table is loaded from.
+    char* GetSourceName() { return mSourceName; }
     void ClearRows();
     int FindIndex(unsigned int key) const;
     int FindIndexOrDefault(unsigned int key) const;
@@ -67,7 +67,7 @@ protected:
     unsigned int GetRowCapacity() const { return mRowCapacity; }
 
 private:
-    char mUnknown00[0x10]; // Starts with the inline source name. Its capacity and trailing bytes are unresolved.
+    char mSourceName[0x10]; // The text file that the table is loaded from.
     cHashTable* mLookup;
 
 protected:

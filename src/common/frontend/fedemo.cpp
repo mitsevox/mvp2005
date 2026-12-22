@@ -23,7 +23,7 @@ extern int lbl_8061B88C;
 // The step of a soak test of the scripted scenes.
 extern int lbl_8062151C;
 
-enum { FRAMES_PER_SECOND = 60, NUM_TEAMS = 124 };
+enum { FRAMES_PER_SECOND = 60 };
 
 // The soak test of the scripted scenes, which nothing turns on, and whether its scenes run now.
 static int sSceneSoak = 0;
@@ -391,28 +391,28 @@ unsigned int cFEDemo::PickTeam(int side)
     return PickRandomTeam(side);
 }
 
-// The number the user's settings have.
-int cFEDemo::GetUnk02C(cGameSettings* settings)
+// The designated hitter rule of the user's settings.
+int cFEDemo::GetDesignatedHitterRule(cGameSettings* settings)
 {
-    return settings->mUnk2C;
+    return settings->mDesignatedHitterRule;
 }
 
-// One of the four numbers there are.
-int cFEDemo::PickRandomUnk02C(cGameSettings* settings)
+// One of the four rules.
+int cFEDemo::PickRandomDesignatedHitterRule(cGameSettings* settings)
 {
-    return rand() % 4;
+    return rand() % NUM_DH_RULES;
 }
 
 // The user's settings are kept when the user's team is.
-int cFEDemo::PickUnk02C(cGameSettings* settings)
+int cFEDemo::PickDesignatedHitterRule(cGameSettings* settings)
 {
     switch (mChoice) {
     case DEMO_CHOICE_RANDOM:
     case DEMO_CHOICE_NEXT:
-        return PickRandomUnk02C(settings);
+        return PickRandomDesignatedHitterRule(settings);
     case DEMO_CHOICE_USER:
     default:
-        return GetUnk02C(settings);
+        return GetDesignatedHitterRule(settings);
     }
 }
 

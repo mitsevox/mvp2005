@@ -612,7 +612,7 @@ int cSubstitutionMgr::CanSpareAtBat(cPlayer* pitcher, int relaxed) {
         (IsAtOrBelowLimit(innings, 2) && IsWithinMaximum(-2, lead))) {
         canSpare = 0;
     } else if (relaxed && IsWithinMaximum(3, lead)) {
-        float overall = mScene->mBackend->Unk8006C038(pitcher->mInt704);
+        float overall = mScene->mBackend->GetPlayerOverall(pitcher->mInt704);
         if (overall < 0.85f && IsAtOrBelowLimit(innings, 2))
             canSpare = 0;
     }

@@ -2617,7 +2617,7 @@ void ListDraftOrder(cPickList<int>* teams)
     ListTeams(&leagues[1], TEAMS_IN_LEAGUES | TEAMS_NATIONAL_LEAGUE);
     SortByLookupPair(leagues[0], 5, 1, 0);
     SortByLookupPair(leagues[1], 5, 1, 0);
-    PackedCalendarDate date = fn_80329FA0(manager->GetGameDay(0, 0));
+    PackedCalendarDate date = fn_80329FA0(manager->GetGameDay(0, kTeamLevelMajor));
     int first = 0;
     int second = 1;
     if (date.year & 1) {
@@ -3681,28 +3681,36 @@ unsigned int cSeasonAwards::PickPlayoffMVP(cPickList<int>* teams)
                 int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
                 float value = 0.0f;
                 if (position == POSITION_PITCHER || position == POSITION_RELIEVER) {
-                    int wins = manager->GetPitchingStat(PITCHING_WINS, player, 1);
-                    int innings = manager->GetPitchingStat(PITCHING_INNINGS, player, 1);
-                    int saves = manager->GetPitchingStat(PITCHING_SAVES, player, 1);
-                    int shutouts = manager->GetPitchingStat(PITCHING_SHUTOUTS, player, 1);
-                    int runs = manager->GetPitchingStat(PITCHING_EARNED_RUNS, player, 1);
-                    int strikeouts = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, 1, ALL_STAT_SPLITS);
-                    int walks = manager->GetPitchingSplitStat(PITCHING_WALKS, player, 1, ALL_STAT_SPLITS);
-                    float hits = manager->GetPitchingSplitAverage(PITCHING_HITS, player, 1, ALL_STAT_SPLITS);
+                    int wins = manager->GetPitchingStat(PITCHING_WINS, player, STATS_THIS_YEAR);
+                    int innings = manager->GetPitchingStat(PITCHING_INNINGS, player, STATS_THIS_YEAR);
+                    int saves = manager->GetPitchingStat(PITCHING_SAVES, player, STATS_THIS_YEAR);
+                    int shutouts = manager->GetPitchingStat(PITCHING_SHUTOUTS, player, STATS_THIS_YEAR);
+                    int runs = manager->GetPitchingStat(PITCHING_EARNED_RUNS, player, STATS_THIS_YEAR);
+                    int strikeouts = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, STATS_THIS_YEAR,
+                                                                   ALL_STAT_SPLITS);
+                    int walks = manager->GetPitchingSplitStat(PITCHING_WALKS, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
+                    float hits = manager->GetPitchingSplitAverage(PITCHING_HITS, player, STATS_THIS_YEAR,
+                                                                  ALL_STAT_SPLITS);
                     value = wins * 15 + innings + strikeouts * 2 + saves * 10 + shutouts * 20 - walks - runs * 2
                             - hits;
                 } else {
-                    int singles = manager->GetBattingSplitStat(BATTING_SINGLES, player, 1, ALL_STAT_SPLITS);
-                    int doubles = manager->GetBattingSplitStat(BATTING_DOUBLES, player, 1, ALL_STAT_SPLITS);
-                    int triples = manager->GetBattingSplitStat(BATTING_TRIPLES, player, 1, ALL_STAT_SPLITS);
-                    int homeRuns = manager->GetBattingSplitStat(BATTING_HOME_RUNS, player, 1, ALL_STAT_SPLITS);
-                    int runs = manager->GetBattingStat(BATTING_RUNS, player, 1);
-                    int caught = manager->GetBattingStat(BATTING_CAUGHT_STEALING, player, 1);
+                    int singles = manager->GetBattingSplitStat(BATTING_SINGLES, player, STATS_THIS_YEAR,
+                                                               ALL_STAT_SPLITS);
+                    int doubles = manager->GetBattingSplitStat(BATTING_DOUBLES, player, STATS_THIS_YEAR,
+                                                               ALL_STAT_SPLITS);
+                    int triples = manager->GetBattingSplitStat(BATTING_TRIPLES, player, STATS_THIS_YEAR,
+                                                               ALL_STAT_SPLITS);
+                    int homeRuns = manager->GetBattingSplitStat(BATTING_HOME_RUNS, player, STATS_THIS_YEAR,
+                                                                ALL_STAT_SPLITS);
+                    int runs = manager->GetBattingStat(BATTING_RUNS, player, STATS_THIS_YEAR);
+                    int caught = manager->GetBattingStat(BATTING_CAUGHT_STEALING, player, STATS_THIS_YEAR);
                     int errors = manager->ReadAuxiliarySlotIntByKey(FIELDING_ERRORS, player, 1);
-                    int strikeouts = manager->GetBattingSplitStat(BATTING_STRIKEOUTS, player, 1, ALL_STAT_SPLITS);
-                    int runsBattedIn = manager->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, 1, ALL_STAT_SPLITS);
-                    int walks = manager->GetBattingSplitStat(BATTING_WALKS, player, 1, ALL_STAT_SPLITS);
-                    int steals = manager->GetBattingStat(BATTING_STEALS, player, 1);
+                    int strikeouts = manager->GetBattingSplitStat(BATTING_STRIKEOUTS, player, STATS_THIS_YEAR,
+                                                                  ALL_STAT_SPLITS);
+                    int runsBattedIn = manager->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, STATS_THIS_YEAR,
+                                                                    ALL_STAT_SPLITS);
+                    int walks = manager->GetBattingSplitStat(BATTING_WALKS, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
+                    int steals = manager->GetBattingStat(BATTING_STEALS, player, STATS_THIS_YEAR);
                     value = singles + doubles * 2 + triples * 3 + homeRuns * 4 + walks + runsBattedIn * 3 + steals * 2
                             + runs * 3 - caught - strikeouts - errors * 2;
                 }
@@ -5212,7 +5220,7 @@ void cPlayerDraft::SetOrder()
             }
         }
     }
-    PackedCalendarDate date = fn_80329FA0(manager->GetGameDay(0, 0));
+    PackedCalendarDate date = fn_80329FA0(manager->GetGameDay(0, kTeamLevelMajor));
     int isNationalFirst;
     if ((date.year & 1) == 0) {
         isNationalFirst = 1;
@@ -6347,7 +6355,7 @@ int cSeasonCalendar::IsDayPlayed(int day, int level) const
     unsigned int last = FindLastGame(day, level);
     if (first != kNoGame && last != kNoGame) {
         if (!cSeason::Get()->IsPlayoffs()) {
-            while (!manager->GetGameTeam(last, 1, level)) {
+            while (!manager->GetGameTeam(last, TEAM_AWAY, level)) {
                 --last;
                 if (last < first)
                     return 1;
@@ -6384,7 +6392,7 @@ int cSeasonCalendar::FindAllStarGame(int level) const
 {
     cDatabaseTableManager* manager = lbl_8061930C;
     if (level == kTeamLevelMajor) {
-        unsigned int count = manager->CountGames(0);
+        unsigned int count = manager->CountGames(kTeamLevelMajor);
         for (unsigned int i = 0; i < count; ++i) {
             if (IsAllStarGame(i, level) == 1)
                 return i;
@@ -6820,28 +6828,28 @@ int LeadsLeague(int team, int lead)
             value = CountRoadWins(other);
             break;
         case kLeadHomeRuns:
-            value = manager->GetTeamHomeRuns(other, 1);
+            value = manager->GetTeamHomeRuns(other, STATS_THIS_YEAR);
             break;
         case kLeadBattingAverage:
-            average = manager->GetTeamBattingAverage(other, 1);
+            average = manager->GetTeamBattingAverage(other, STATS_THIS_YEAR);
             break;
         case kLeadSteals:
-            value = manager->GetTeamSteals(other, 1);
+            value = manager->GetTeamSteals(other, STATS_THIS_YEAR);
             break;
         case kLeadSaves:
-            value = manager->GetTeamSaves(other, 1);
+            value = manager->GetTeamSaves(other, STATS_THIS_YEAR);
             break;
         case kLeadStrikeouts:
-            value = manager->GetTeamStrikeouts(other, 1);
+            value = manager->GetTeamStrikeouts(other, STATS_THIS_YEAR);
             break;
         case kLeadFewestErrors:
-            value = -manager->GetTeamErrors(other, 1);
+            value = -manager->GetTeamErrors(other, STATS_THIS_YEAR);
             break;
         case kLeadCompleteGames:
-            value = manager->GetTeamCompleteGames(other, 1);
+            value = manager->GetTeamCompleteGames(other, STATS_THIS_YEAR);
             break;
         case kLeadShutouts:
-            value = manager->GetTeamShutouts(other, 1);
+            value = manager->GetTeamShutouts(other, STATS_THIS_YEAR);
             break;
         }
         if (lead == kLeadBattingAverage) {
@@ -6996,7 +7004,7 @@ int GetPlayoffRound(int level)
     if (season->IsRegularSeason() == 1 || season->IsSpringTraining() == 1)
         return -1;
     if (season->IsPlayoffs() == 1 && season->ArePlayoffsOver() != 1) {
-        int games = lbl_8061930C->CountGames(0);
+        int games = lbl_8061930C->CountGames(kTeamLevelMajor);
         if (games == 20) {
             if (level == kTeamLevelMajor || level == kTeamLevelA)
                 return 0;
@@ -7106,7 +7114,7 @@ void cTradeTeam::Load(unsigned int team, int day, int withInjured)
         mPlayers[i].mAge = (unsigned int)(day - birthday) / 365;
         mPlayers[i].mDurability = manager->GetAuxiliaryNormalizedFieldByKey(0x12, player);
         mPlayers[i].mTradeRating = GetPlayerOverall(player, 0);
-        mPlayers[i].mSalary = manager->GetSalary(manager->ReadAuxiliaryIntByRow(0x18, row));
+        mPlayers[i].mSalary = manager->GetSalary(manager->ReadAuxiliaryIntByRow(PLAYERATTRIB_SALARY, row));
         mPlayers[i].mContractYears = manager->ReadAuxiliaryIntByRow(0x19, row);
         mPlayers[i].mGrade = manager->ReadAuxiliaryIntByRow(0x16, row);
         mPlayers[i].mIsOnTradeBlock = 0;
@@ -8146,22 +8154,24 @@ void DatabaseEmailPlayerAwards::SendAwards(unsigned int team)
         unsigned int pitcher = awards->PickCyYoung(&teams, 1, &value);
         unsigned int player = awards->PickMVP(&teams, 1, &value);
         int role = GetPitcherRole(player);
-        float average = manager->GetPitchingAverage(1, pitcher, 1);
-        short strikeouts = manager->GetPitchingSplitStat(2, pitcher, 1, 2);
+        float average = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, pitcher, STATS_THIS_YEAR);
+        short strikeouts = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, pitcher, STATS_THIS_YEAR,
+                                                         ALL_STAT_SPLITS);
         {
             DatabasePackedCodesRow email(GetKind(), pitcher, (short)(average * 1000.0f), 0, 0, strikeouts, 0, 1,
                                          0);
             Send(&email, 0, 0, 0);
         }
         if (manager->IsPitcher(player)) {
-            float average = manager->GetPitchingAverage(1, player, 1);
-            short strikeouts = manager->GetPitchingSplitStat(2, player, 1, 2);
+            float average = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, STATS_THIS_YEAR);
+            short strikeouts = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, STATS_THIS_YEAR,
+                                                             ALL_STAT_SPLITS);
             DatabasePackedCodesRow email(GetKind(), player, (short)(average * 1000.0f), strikeouts, 0,
                                          (signed char)role, 0, 0, 0, 0);
             Send(&email, 0, 0, 0);
         } else {
-            int runs = manager->GetBattingSplitStat(1, player, 1, 2);
-            short homeRuns = manager->GetBattingSplitStat(0, player, 1, 2);
+            int runs = manager->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
+            short homeRuns = manager->GetBattingSplitStat(BATTING_HOME_RUNS, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
             DatabasePackedCodesRow email(GetKind(), player, (short)runs, homeRuns, 0, (signed char)role, 0, 0,
                                          0, 0);
             Send(&email, 0, 0, 0);
@@ -8413,7 +8423,7 @@ void DatabaseEmailDisabledListAdvice::CheckTeam(unsigned int team)
     unsigned int staff = 0;
     int level = manager->GetTeamLevel(team);
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(9), lbl_8061930C->GetLabelRowWord(0));
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_TRAINER), lbl_8061930C->GetLabelRowWord(0));
     int count = manager->CountTeamPlayers(team);
     for (int i = 0; i < count; ++i) {
         unsigned int player = manager->GetTeamPlayer(team, i);
@@ -8601,23 +8611,23 @@ void DatabaseEmailMinorsReport::SendPitchers(unsigned int organization)
     unsigned int teamAA = manager->ReadPayloadIntByKey(2, organization);
     unsigned int teamA = manager->ReadPayloadIntByKey(3, organization);
     ListPitchers(&playersAAA, teamAAA);
-    SortByPitchingAverage(playersAAA, 1, 2, 0);
-    SortByPitchingSplit(playersAAA, 2, 2, 2, 1);
+    SortByPitchingAverage(playersAAA, PITCHING_EARNED_RUN_AVERAGE, STATS_AAA, 0);
+    SortByPitchingSplit(playersAAA, PITCHING_STRIKEOUTS, STATS_AAA, ALL_STAT_SPLITS, 1);
     playersAAA.Rewind();
-    int totalAAA = manager->GetPitchingSplitStat(2, playersAAA.Get(), 2, 2);
-    float averageAAA = manager->GetPitchingAverage(1, playersAAA.Get(), 2);
+    int totalAAA = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, playersAAA.Get(), STATS_AAA, ALL_STAT_SPLITS);
+    float averageAAA = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, playersAAA.Get(), STATS_AAA);
     ListPitchers(&playersAA, teamAA);
-    SortByPitchingAverage(playersAA, 1, 3, 0);
-    SortByPitchingSplit(playersAA, 2, 3, 2, 1);
+    SortByPitchingAverage(playersAA, PITCHING_EARNED_RUN_AVERAGE, STATS_AA, 0);
+    SortByPitchingSplit(playersAA, PITCHING_STRIKEOUTS, STATS_AA, ALL_STAT_SPLITS, 1);
     playersAA.Rewind();
-    int totalAA = manager->GetPitchingSplitStat(2, playersAA.Get(), 3, 2);
-    float averageAA = manager->GetPitchingAverage(1, playersAA.Get(), 3);
+    int totalAA = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, playersAA.Get(), STATS_AA, ALL_STAT_SPLITS);
+    float averageAA = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, playersAA.Get(), STATS_AA);
     ListPitchers(&playersA, teamA);
-    SortByPitchingAverage(playersA, 1, 4, 0);
-    SortByPitchingSplit(playersA, 2, 4, 2, 1);
+    SortByPitchingAverage(playersA, PITCHING_EARNED_RUN_AVERAGE, STATS_A, 0);
+    SortByPitchingSplit(playersA, PITCHING_STRIKEOUTS, STATS_A, ALL_STAT_SPLITS, 1);
     playersA.Rewind();
-    int totalA = manager->GetPitchingSplitStat(2, playersA.Get(), 4, 2);
-    float averageA = manager->GetPitchingAverage(1, playersA.Get(), 4);
+    int totalA = manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, playersA.Get(), STATS_A, ALL_STAT_SPLITS);
+    float averageA = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, playersA.Get(), STATS_A);
     unsigned int player = playersAAA.Get();
     int role = GetPitcherRole(player);
     DatabasePackedCodesRow emailAAA(GetKind(), player, (short)(averageAAA * 1000.0f), (short)totalAAA,
@@ -8648,23 +8658,23 @@ void DatabaseEmailMinorsReport::SendHitters(unsigned int organization)
     unsigned int teamAA = manager->ReadPayloadIntByKey(2, organization);
     unsigned int teamA = manager->ReadPayloadIntByKey(3, organization);
     ListTeamPlayers(&playersAAA, teamAAA);
-    SortByBattingAverage(playersAAA, 2, 2, 2, 1);
-    SortByBattingSplit(playersAAA, 0, 2, 2, 1);
+    SortByBattingAverage(playersAAA, BATTING_AVERAGE, STATS_AAA, ALL_STAT_SPLITS, 1);
+    SortByBattingSplit(playersAAA, BATTING_HOME_RUNS, STATS_AAA, ALL_STAT_SPLITS, 1);
     playersAAA.Rewind();
-    int totalAAA = manager->GetBattingSplitStat(0, playersAAA.Get(), 2, 2);
-    float averageAAA = manager->GetBattingAverage(2, playersAAA.Get(), 2, 2);
+    int totalAAA = manager->GetBattingSplitStat(BATTING_HOME_RUNS, playersAAA.Get(), STATS_AAA, ALL_STAT_SPLITS);
+    float averageAAA = manager->GetBattingAverage(BATTING_AVERAGE, playersAAA.Get(), STATS_AAA, ALL_STAT_SPLITS);
     ListTeamPlayers(&playersAA, teamAA);
-    SortByBattingAverage(playersAA, 2, 3, 2, 1);
-    SortByBattingSplit(playersAA, 0, 3, 2, 1);
+    SortByBattingAverage(playersAA, BATTING_AVERAGE, STATS_AA, ALL_STAT_SPLITS, 1);
+    SortByBattingSplit(playersAA, BATTING_HOME_RUNS, STATS_AA, ALL_STAT_SPLITS, 1);
     playersAA.Rewind();
-    int totalAA = manager->GetBattingSplitStat(0, playersAA.Get(), 3, 2);
-    float averageAA = manager->GetBattingAverage(2, playersAA.Get(), 3, 2);
+    int totalAA = manager->GetBattingSplitStat(BATTING_HOME_RUNS, playersAA.Get(), STATS_AA, ALL_STAT_SPLITS);
+    float averageAA = manager->GetBattingAverage(BATTING_AVERAGE, playersAA.Get(), STATS_AA, ALL_STAT_SPLITS);
     ListTeamPlayers(&playersA, teamA);
-    SortByBattingAverage(playersA, 2, 4, 2, 1);
-    SortByBattingSplit(playersA, 0, 4, 2, 1);
+    SortByBattingAverage(playersA, BATTING_AVERAGE, STATS_A, ALL_STAT_SPLITS, 1);
+    SortByBattingSplit(playersA, BATTING_HOME_RUNS, STATS_A, ALL_STAT_SPLITS, 1);
     playersA.Rewind();
-    int totalA = manager->GetBattingSplitStat(0, playersA.Get(), 4, 2);
-    float averageA = manager->GetBattingAverage(2, playersA.Get(), 4, 2);
+    int totalA = manager->GetBattingSplitStat(BATTING_HOME_RUNS, playersA.Get(), STATS_A, ALL_STAT_SPLITS);
+    float averageA = manager->GetBattingAverage(BATTING_AVERAGE, playersA.Get(), STATS_A, ALL_STAT_SPLITS);
     DatabasePackedCodesRow emailAAA(GetKind(), playersAAA.Get(), (short)(averageAAA * 1000.0f), (short)totalAAA,
                                  GetStaffMember(organization, 0, 1), 0, 1, 0, 0, 0);
     Send(&emailAAA, 0, 0, 0);
@@ -8761,10 +8771,11 @@ void DatabaseEmailRosterAdvice::SendDemotion(unsigned int organization)
         player = players[i];
         int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
         int set = GetLevelStatSet(manager->GetTeamLevel(manager->GetPlayerTeam(player)), 1);
-        if (((position == 0 || position == 10) && manager->GetPitchingStat(0, player, set) > 9
-             && manager->GetPitchingAverage(1, player, set) > 7.0f)
-            || (manager->GetBattingAverage(2, player, set, 2) < 0.25f
-                && manager->GetBattingSplitStat(0xB, player, set, 2) > 99))
+        if (((position == POSITION_PITCHER || position == POSITION_RELIEVER)
+            && manager->GetPitchingStat(PITCHING_GAMES, player, set) > 9
+             && manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set) > 7.0f)
+            || (manager->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS) < 0.25f
+                && manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, set, ALL_STAT_SPLITS) > 99))
             continue;
         players.RemoveAt(i);
     }
@@ -8792,7 +8803,8 @@ void DatabaseEmailRosterAdvice::SendPromotion(unsigned int organization)
         potential = PickWeighted(2, 3, 4, 0.15f, 0.35f, 0.5f);
     } else {
         unsigned int staff =
-            lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(7), lbl_8061930C->GetLabelRowWord(0));
+            lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
+                                                    lbl_8061930C->GetLabelRowWord(0));
         potential = PickBySkill((int)(lbl_8061930C->ReadTable0IntByKey(0x12, staff)
                                    + lbl_8061930C->ReadTable0IntByKey(0x15, staff) * 0.5f));
     }
@@ -8808,10 +8820,11 @@ void DatabaseEmailRosterAdvice::SendPromotion(unsigned int organization)
         PackedCalendarDate date = fn_80329FA0(manager->GetCurrentDay());
         int year = date.year;
         unsigned short birthYear = (unsigned short)manager->ReadAuxiliaryFloatByKey(PLAYER_BIRTH_YEAR, player);
-        if (((position == 0 || position == 10) && manager->GetPitchingStat(0, player, set) > 9
-             && manager->GetPitchingAverage(1, player, set) < 4.0f)
-            || (manager->GetBattingAverage(2, player, set, 2) >= 0.3f
-                && manager->GetBattingSplitStat(0xB, player, set, 2) > 99)
+        if (((position == POSITION_PITCHER || position == POSITION_RELIEVER)
+            && manager->GetPitchingStat(PITCHING_GAMES, player, set) > 9
+             && manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set) < 4.0f)
+            || (manager->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS) >= 0.3f
+                && manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, set, ALL_STAT_SPLITS) > 99)
             || year - birthYear <= 25)
             continue;
         players.RemoveAt(i);
@@ -9162,7 +9175,8 @@ void DatabaseEmailTradeAdvice::SendPlayer(unsigned int organization)
         return;
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(7), lbl_8061930C->GetLabelRowWord(0));
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
+                                                        lbl_8061930C->GetLabelRowWord(0));
     cDatabaseTableManager* manager = lbl_8061930C;
     unsigned int player = FindPlayer(organization, staff, 0.15f, 0.35f, 0.5f);
     int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
@@ -9262,12 +9276,12 @@ unsigned int DatabaseEmailTradeAdvice::FindPlayer(unsigned int organization, uns
         player = players[position];
         players.RemoveAt(position);
         int fieldPosition = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
-        if (fieldPosition != 10 && !WasPlayerEmailed(player, kEmailTradeAdvice)) {
-            if (fieldPosition == 0) {
-                float innings = manager->GetPitchingStat(1, player, set);
+        if (fieldPosition != POSITION_RELIEVER && !WasPlayerEmailed(player, kEmailTradeAdvice)) {
+            if (fieldPosition == POSITION_PITCHER) {
+                float innings = manager->GetPitchingStat(PITCHING_INNINGS, player, set);
                 if (innings >= 10.0f)
                     isFound = 1;
-            } else if (manager->GetBattingSplitStat(0xB, player, set, 2) > 29) {
+            } else if (manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, set, ALL_STAT_SPLITS) > 29) {
                 isFound = 1;
             }
         }
@@ -9324,18 +9338,19 @@ void DatabaseEmailLineupAdvice::SendPlayer(unsigned int organization, int isPitc
     int role = GetPitcherRole(player);
     int set = GetLevelStatSet(level, 1);
     if (isPitcher) {
-        float earnedRuns = manager->GetPitchingAverage(1, player, set);
+        float earnedRuns = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set);
         short earnedRunCode = (short)(earnedRuns * 1000.0f);
-        float innings = manager->GetPitchingStat(1, player, set) + manager->GetPitchingStat(2, player, set) * 0.1f;
+        float innings = manager->GetPitchingStat(PITCHING_INNINGS, player, set)
+            + manager->GetPitchingStat(PITCHING_OUTS, player, set) * 0.1f;
         short inningCode = (short)(innings * 10.0f);
         DatabasePackedCodesRow email(kEmailLineupAdvice, player, earnedRunCode, inningCode,
                                      GetStaffMember(organization, role == 1 ? 2 : 0, level),
                                      (signed char)role, (signed char)level, 0, 0, 0);
         Send(&email, 0, 0, 0);
     } else {
-        float average = manager->GetBattingAverage(2, player, set, 2);
+        float average = manager->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS);
         short averageCode = (short)(average * 1000.0f);
-        short atBats = manager->GetBattingSplitStat(0xB, player, set, 2);
+        short atBats = manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, set, ALL_STAT_SPLITS);
         DatabasePackedCodesRow email(kEmailLineupAdvice, player, averageCode, atBats,
                                      GetStaffMember(organization, 0, level), 0,
                                      (signed char)level, 0, 0, 0);
@@ -9353,7 +9368,8 @@ unsigned int DatabaseEmailLineupAdvice::FindPlayer(unsigned int organization, in
         potential = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
     } else {
         unsigned int staff =
-            lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(5), lbl_8061930C->GetLabelRowWord(0));
+            lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_PITCHINGCOACH),
+                                                    lbl_8061930C->GetLabelRowWord(0));
         if (!staff)
             potential = PickWeighted(2, 3, 4, firstOdds, secondOdds, thirdOdds);
         else
@@ -9375,10 +9391,11 @@ unsigned int DatabaseEmailLineupAdvice::FindPlayer(unsigned int organization, in
         unsigned int player = players[i];
         int position = manager->ReadAuxiliaryIntByKey(PLAYERATTRIB_PRIMARY_POSITION, player);
         int set = GetLevelStatSet(manager->GetTeamLevel(manager->GetPlayerTeam(player)), 1);
-        if ((isPitcher && (position == 0 || position == 10) && manager->GetPitchingStat(1, player, set) >= innings
-             && manager->GetPitchingAverage(1, player, set) <= 3.5f)
-            || (!isPitcher && manager->GetBattingAverage(2, player, set, 2) >= 0.29f
-                && manager->GetBattingAverage(1, player, set, 2) >= atBats))
+        if ((isPitcher && (position == POSITION_PITCHER || position == POSITION_RELIEVER)
+            && manager->GetPitchingStat(PITCHING_INNINGS, player, set) >= innings
+            && manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, player, set) <= 3.5f)
+            || (!isPitcher && manager->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS) >= 0.29f
+                && manager->GetBattingAverage(BATTING_AT_BATS, player, set, ALL_STAT_SPLITS) >= atBats))
             continue;
         players.RemoveAt(i);
     }
@@ -9730,9 +9747,10 @@ int DatabaseEmailScoutingReport::SendStrengthReport(unsigned int team)
     unsigned int staff = 0;
     int bonus = 0;
     if (cFESettings::Get()->IsOwner()) {
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(6), lbl_8061930C->GetLabelRowWord(0));
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        lbl_8061930C->GetLabelRowWord(0));
         if (staff)
-            bonus = (RollSkill(lbl_8061930C->ReadTable3IntByKey(0xE, staff), RandomFraction()) - 2) * -5;
+            bonus = (RollSkill(lbl_8061930C->ReadTable3IntByKey(SCOUT_POTENTIAL, staff), RandomFraction()) - 2) * -5;
         else
             bonus = 0;
     }
@@ -9764,7 +9782,8 @@ int DatabaseEmailScoutingReport::SendStandingReport(unsigned int team, int level
         return 0;
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(6), lbl_8061930C->GetLabelRowWord(0));
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        lbl_8061930C->GetLabelRowWord(0));
     if (!cSeason::Get()->IsRegularSeason())
         return 0;
     int division = lbl_8061930C->ReadLookupIntByKey(1, team);
@@ -9796,19 +9815,21 @@ int DatabaseEmailScoutingReport::SendHitterReport(int game, unsigned int team, i
         return 0;
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(6), lbl_8061930C->GetLabelRowWord(0));
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        lbl_8061930C->GetLabelRowWord(0));
     cDatabaseTableManager* manager = lbl_8061930C;
     int set = GetLevelStatSet(level, 1);
-    unsigned int away = manager->GetGameTeam(game, 0, level);
-    unsigned int home = manager->GetGameTeam(game, 1, level);
-    int homeLineup;
+    unsigned int home = manager->GetGameTeam(game, TEAM_HOME, level);
+    unsigned int away = manager->GetGameTeam(game, TEAM_AWAY, level);
     int awayLineup;
-    manager->GetGameLineupTypes(home, away, manager->GetSavedGameOptions()->mUnk2C, &homeLineup, &awayLineup);
-    int lineup = homeLineup;
-    unsigned int opponent = home;
+    int homeLineup;
+    manager->GetGameLineupTypes(away, home, manager->GetSavedGameOptions()->mDesignatedHitterRule, &awayLineup,
+                                &homeLineup);
+    int lineup = awayLineup;
+    unsigned int opponent = away;
     if (opponent == team) {
-        lineup = awayLineup;
-        opponent = away;
+        lineup = homeLineup;
+        opponent = home;
     }
     unsigned int starter = manager->GetNextStarter(opponent);
     unsigned int best = 0;
@@ -9817,15 +9838,16 @@ int DatabaseEmailScoutingReport::SendHitterReport(int game, unsigned int team, i
     int count = manager->CountBatters(opponent, lineup);
     for (int i = 0; i < count; ++i) {
         unsigned int player = manager->GetBatter(opponent, lineup, i);
-        average = manager->GetBattingAverage(2, player, set, 2);
+        average = manager->GetBattingAverage(BATTING_AVERAGE, player, set, ALL_STAT_SPLITS);
         if (average > bestAverage) {
             bestAverage = average;
             best = player;
         }
     }
     if (bestAverage <= 0.3f) {
-        float earnedRuns = manager->GetPitchingAverage(1, starter, set);
-        float innings = manager->GetPitchingStat(1, starter, set) + manager->GetPitchingStat(2, starter, set) * 0.1f;
+        float earnedRuns = manager->GetPitchingAverage(PITCHING_EARNED_RUN_AVERAGE, starter, set);
+        float innings = manager->GetPitchingStat(PITCHING_INNINGS, starter, set)
+            + manager->GetPitchingStat(PITCHING_OUTS, starter, set) * 0.1f;
         DatabasePackedCodesRow email(kEmailScoutingReport, starter, (short)(earnedRuns * 1000.0f),
                                      (short)(innings * 10.0f), staff, 1,
                                      (signed char)manager->GetTeamRow(opponent), 3, 0, 0);
@@ -9845,7 +9867,8 @@ int DatabaseEmailScoutingReport::SendStarterReport(int game, unsigned int team)
     unsigned int staff = 0;
     unsigned int starter = manager->GetNextStarter(team);
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(6), lbl_8061930C->GetLabelRowWord(0));
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        lbl_8061930C->GetLabelRowWord(0));
     unsigned int next = 0;
     for (int i = 0; i <= 4; ++i) {
         if (starter == manager->GetStarter(team, i)) {
@@ -9869,10 +9892,12 @@ int DatabaseEmailScoutingReport::SendPitchingReport(unsigned int team, int level
         return 0;
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner()) {
-        if (level == 0)
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(4), lbl_8061930C->GetLabelRowWord(0));
+        if (level == kTeamLevelMajor)
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_PITCHINGCOACH),
+                                                            lbl_8061930C->GetLabelRowWord(0));
         else
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(5), lbl_8061930C->GetLabelRowWord(0));
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_PITCHINGCOACH),
+                                                            lbl_8061930C->GetLabelRowWord(0));
     }
     int set = GetLevelStatSet(level, 1);
     float average = lbl_8061930C->GetTeamEarnedRunAverage(team, set);
@@ -9897,10 +9922,12 @@ int DatabaseEmailScoutingReport::SendBattingReport(unsigned int team, int level,
         return 0;
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner()) {
-        if (level == 0)
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(2), lbl_8061930C->GetLabelRowWord(0));
+        if (level == kTeamLevelMajor)
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_HITTINGCOACH),
+                                                            lbl_8061930C->GetLabelRowWord(0));
         else
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(3), lbl_8061930C->GetLabelRowWord(0));
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_HITTINGCOACH),
+                                                            lbl_8061930C->GetLabelRowWord(0));
     }
     cDatabaseTableManager* manager = lbl_8061930C;
     int set = GetLevelStatSet(level, 1);
@@ -9924,12 +9951,14 @@ int DatabaseEmailScoutingReport::SendRatingReport(unsigned int team, int isReply
     fn_8055AC44(&ratings, level);
     int bonus = 0;
     if (cFESettings::Get()->IsOwner()) {
-        if (level == 0)
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(6), lbl_8061930C->GetLabelRowWord(0));
+        if (level == kTeamLevelMajor)
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                            lbl_8061930C->GetLabelRowWord(0));
         else
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(7), lbl_8061930C->GetLabelRowWord(0));
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MINORS_SCOUT),
+                                                            lbl_8061930C->GetLabelRowWord(0));
         if (staff)
-            bonus = (RollSkill(lbl_8061930C->ReadTable3IntByKey(0xE, staff), RandomFraction()) - 2) * -5;
+            bonus = (RollSkill(lbl_8061930C->ReadTable3IntByKey(SCOUT_POTENTIAL, staff), RandomFraction()) - 2) * -5;
         else
             bonus = 0;
     }
@@ -10131,42 +10160,52 @@ void DatabaseEmailLeaderNews::SendGame(cInGameTeam* team)
     cDatabaseTableManager* manager = lbl_8061930C;
     unsigned int teamRow = team->mRecord.mKey;
     int level = manager->GetTeamLevel(teamRow);
-    if (level != 0 || mBlocked)
+    if (level != kTeamLevelMajor || mBlocked)
         return;
-    int count = manager->CountGames(0);
+    int count = manager->CountGames(kTeamLevelMajor);
     int games = 0;
     int i;
     for (i = 0; i < count; ++i) {
-        unsigned int away = manager->GetGameTeam(i, 0, level);
-        unsigned int home = manager->GetGameTeam(i, 1, level);
-        if (teamRow == away || teamRow == home)
+        unsigned int home = manager->GetGameTeam(i, TEAM_HOME, level);
+        unsigned int away = manager->GetGameTeam(i, TEAM_AWAY, level);
+        if (teamRow == home || teamRow == away)
             ++games;
     }
     int players = team->mRosterCount;
     for (i = 0; i < players; ++i) {
         unsigned char index = i;
         unsigned int player = team->mPlayers.mEntries[index].mPlayerID;
-        if (team->GetBattingSplitStat(0, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
-            SendTotal(0, player, team, manager->GetBattingSplitStat(0, player, 1, 2), games);
-        if (team->GetBattingSplitStat(1, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
-            SendTotal(1, player, team, manager->GetBattingSplitStat(1, player, 1, 2), games);
-        if (team->GetBattingStat(1, index, STATS_THIS_GAME))
-            SendTotal(2, player, team, manager->GetBattingStat(1, player, 1), games);
+        if (team->GetBattingSplitStat(BATTING_HOME_RUNS, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
+            SendTotal(LEADER_HOME_RUNS, player, team,
+                      manager->GetBattingSplitStat(BATTING_HOME_RUNS, player, STATS_THIS_YEAR, ALL_STAT_SPLITS), games);
+        if (team->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
+            SendTotal(LEADER_RUNS_BATTED_IN, player, team,
+                      manager->GetBattingSplitStat(BATTING_RUNS_BATTED_IN, player, STATS_THIS_YEAR, ALL_STAT_SPLITS),
+                      games);
+        if (team->GetBattingStat(BATTING_STEALS, index, STATS_THIS_GAME))
+            SendTotal(LEADER_STEALS, player, team, manager->GetBattingStat(BATTING_STEALS, player, STATS_THIS_YEAR),
+                      games);
         int total = (int)team->GetBattingSplitAverage(BATTING_HITS, index, ALL_STAT_SPLITS, STATS_THIS_GAME);
         if (total) {
-            total = (int)manager->GetBattingAverage(0, player, 1, 2);
-            SendTotal(3, player, team, total, games);
+            total = (int)manager->GetBattingAverage(BATTING_HITS, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
+            SendTotal(LEADER_HITS, player, team, total, games);
         }
-        if (team->GetBattingSplitStat(3, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
-            SendTotal(4, player, team, manager->GetBattingSplitStat(3, player, 1, 2), games);
-        if (team->GetBattingSplitStat(4, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
-            SendTotal(5, player, team, manager->GetBattingSplitStat(4, player, 1, 2), games);
+        if (team->GetBattingSplitStat(BATTING_DOUBLES, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
+            SendTotal(LEADER_DOUBLES, player, team,
+                      manager->GetBattingSplitStat(BATTING_DOUBLES, player, STATS_THIS_YEAR, ALL_STAT_SPLITS), games);
+        if (team->GetBattingSplitStat(BATTING_TRIPLES, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
+            SendTotal(LEADER_TRIPLES, player, team,
+                      manager->GetBattingSplitStat(BATTING_TRIPLES, player, STATS_THIS_YEAR, ALL_STAT_SPLITS), games);
         if (team->GetPitchingSplitStat(PITCHING_STRIKEOUTS, index, ALL_STAT_SPLITS, STATS_THIS_GAME))
-            SendTotal(6, player, team, manager->GetPitchingSplitStat(2, player, 1, 2), games);
-        if (team->GetPitchingStat(3, index, STATS_THIS_GAME))
-            SendTotal(7, player, team, manager->GetPitchingStat(3, player, 1), games);
-        if (team->GetPitchingStat(7, index, STATS_THIS_GAME))
-            SendTotal(8, player, team, manager->GetPitchingStat(7, player, 1), games);
+            SendTotal(LEADER_STRIKEOUTS, player, team,
+                      manager->GetPitchingSplitStat(PITCHING_STRIKEOUTS, player, STATS_THIS_YEAR, ALL_STAT_SPLITS),
+                      games);
+        if (team->GetPitchingStat(PITCHING_WINS, index, STATS_THIS_GAME))
+            SendTotal(LEADER_WINS, player, team, manager->GetPitchingStat(PITCHING_WINS, player, STATS_THIS_YEAR),
+                      games);
+        if (team->GetPitchingStat(PITCHING_SAVES, index, STATS_THIS_GAME))
+            SendTotal(LEADER_SAVES, player, team, manager->GetPitchingStat(PITCHING_SAVES, player, STATS_THIS_YEAR),
+                      games);
     }
 }
 
@@ -10178,7 +10217,7 @@ struct DatabaseLeaderSteps {
 };
 
 // One row for each kind of total.
-const DatabaseLeaderSteps kLeaderSteps[9] = {
+const DatabaseLeaderSteps kLeaderSteps[NUM_LEADER_TOTALS] = {
     { 10, 60, 1 },  { 50, 150, 10 },  { 30, 60, 5 },  { 100, 200, 10 }, { 25, 50, 5 },
     { 10, 15, 1 },  { 100, 250, 10 }, { 10, 20, 1 },  { 30, 40, 5 },
 };
@@ -10190,7 +10229,8 @@ int DatabaseEmailLeaderNews::SendTotal(int category, unsigned int player, cInGam
     if (lbl_8061930C->GetTeamLevel(team->mRecord.mKey) == 0 && total > mBest[category]) {
         unsigned int staff = 0;
         if (cFESettings::Get()->IsOwner())
-            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(6), lbl_8061930C->GetLabelRowWord(0));
+            staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                            lbl_8061930C->GetLabelRowWord(0));
         mBest[category] = total;
         unsigned short count = total;
         bool isLate = count >= kLeaderSteps[category].mFrom && count % kLeaderSteps[category].mLateStep == 0;
@@ -10212,23 +10252,23 @@ int DatabaseEmailLeaderNews::SendTotal(int category, unsigned int player, cInGam
 DatabaseEmailLeaderNews::Projection DatabaseEmailLeaderNews::GetProjection(int category) const
 {
     switch (category) {
-    case 0:
+    case LEADER_HOME_RUNS:
         return &DatabaseEmailLeaderNews::ProjectBatting;
-    case 1:
+    case LEADER_RUNS_BATTED_IN:
         return &DatabaseEmailLeaderNews::ProjectBatting;
-    case 2:
+    case LEADER_STEALS:
         return &DatabaseEmailLeaderNews::ProjectBatting;
-    case 3:
+    case LEADER_HITS:
         return &DatabaseEmailLeaderNews::ProjectBatting;
-    case 4:
+    case LEADER_DOUBLES:
         return &DatabaseEmailLeaderNews::ProjectBatting;
-    case 5:
+    case LEADER_TRIPLES:
         return &DatabaseEmailLeaderNews::ProjectBatting;
-    case 6:
+    case LEADER_STRIKEOUTS:
         return &DatabaseEmailLeaderNews::ProjectPitching;
-    case 7:
+    case LEADER_WINS:
         return &DatabaseEmailLeaderNews::ProjectWins;
-    case 8:
+    case LEADER_SAVES:
         return &DatabaseEmailLeaderNews::ProjectWins;
     default:
         return 0;
@@ -10241,8 +10281,9 @@ int DatabaseEmailLeaderNews::ProjectBatting(unsigned int player, int total, cInG
     unsigned int teamRow = team->mRecord.mKey;
     int index = team->FindRosterIndex(player, 1);
     cDatabaseTableManager* manager = lbl_8061930C;
-    int current = manager->GetBattingSplitStat(0xB, player, 1, 2);
-    current += team->GetBattingSplitStat(0xB, (unsigned char)index, ALL_STAT_SPLITS, STATS_THIS_GAME);
+    int current = manager->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, player, STATS_THIS_YEAR, ALL_STAT_SPLITS);
+    current += team->GetBattingSplitStat(BATTING_PLATE_APPEARANCES, (unsigned char)index, ALL_STAT_SPLITS,
+                                         STATS_THIS_GAME);
     int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
     if (played > 0) {
         float projected = current * ((float)games / played);
@@ -10258,7 +10299,7 @@ int DatabaseEmailLeaderNews::ProjectPitching(unsigned int player, int total, cIn
     unsigned int teamRow = team->mRecord.mKey;
     int index = team->FindRosterIndex(player, 1);
     cDatabaseTableManager* manager = lbl_8061930C;
-    int current = manager->GetPitchingStat(1, player, 1);
+    int current = manager->GetPitchingStat(PITCHING_INNINGS, player, STATS_THIS_YEAR);
     current += team->GetPitchingStat(PITCHING_INNINGS, (unsigned char)index, STATS_THIS_GAME);
     int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
     if (played > 0) {
@@ -10274,7 +10315,7 @@ int DatabaseEmailLeaderNews::ProjectWins(unsigned int player, int total, cInGame
 {
     cDatabaseTableManager* manager = lbl_8061930C;
     unsigned int teamRow = team->mRecord.mKey;
-    int current = manager->GetPitchingStat(0, player, 1) + 1;
+    int current = manager->GetPitchingStat(PITCHING_GAMES, player, STATS_THIS_YEAR) + 1;
     int played = (int)manager->ReadLookupPairFloatByKey(2, teamRow, 1);
     if (played > 0) {
         float projected = current * ((float)games / played);
@@ -10493,7 +10534,8 @@ void DatabaseEmailTradeBlockNews::SendPlayer(unsigned int player, unsigned int t
     }
     unsigned int staff = 0;
     if (cFESettings::Get()->IsOwner())
-        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(6), lbl_8061930C->GetLabelRowWord(0));
+        staff = lbl_8061930C->ReadPayloadReferenceByKey(GetStaffField(STAFF_MLB_SCOUT),
+                                                        lbl_8061930C->GetLabelRowWord(0));
     int first = rand() % 2;
     int second;
     if (cFESettings::Get()->IsDynasty()) {
@@ -11541,8 +11583,9 @@ void cOwnerFinances::SetStartingBalance(unsigned int organization)
     mLedger->SetStartingBalance(balance);
     mHasStartingBalance = 1;
     mWasWarned = 0;
-    int first = database->GetGameDay(0, 0);
-    database->CountGames(0);
+    int first = database->GetGameDay(0, kTeamLevelMajor);
+    // Nothing uses this count. The ledger's StartSeason begins the same way and does.
+    int games = database->CountGames(kTeamLevelMajor);
     for (int league = 0; league < 4; ++league) {
         int count = database->CountGames(league);
         if (count > 0) {
@@ -11673,7 +11716,7 @@ void cOwnerFinances::RecordGame()
             mSouvenirPrices->RecordSales();
         }
     }
-    if (database->IsScheduleOver(0))
+    if (database->IsScheduleOver(kTeamLevelMajor))
         mPromotions->ClearSchedule();
 }
 
@@ -11957,8 +12000,8 @@ void cOwnerLedger::StartSeason()
 {
     ClearYear();
     cDatabaseTableManager* database = lbl_8061930C;
-    int first = database->GetGameDay(0, 0);
-    int last = database->GetGameDay(database->CountGames(0) - 1, 0);
+    int first = database->GetGameDay(0, kTeamLevelMajor);
+    int last = database->GetGameDay(database->CountGames(kTeamLevelMajor) - 1, kTeamLevelMajor);
     for (int league = 0; league < 4; ++league) {
         int count = database->CountGames(league);
         if (count > 0) {
@@ -12297,10 +12340,10 @@ int cOwnerLedger::FindGameAgainst(int team, int index, int isBefore)
     while (!isFound && index >= 0) {
         int visitors;
         if (!cSeason::Get()->IsPlayoffs()) {
-            int home = database->GetGameTeam(mGames[index].mGame, 0, 0);
+            int home = database->GetGameTeam(mGames[index].mGame, TEAM_HOME, kTeamLevelMajor);
             visitors = calendar->GetOpponent(0, mGames[index].mGame, home);
         } else {
-            int home = database->GetGameTeam(mPlayoffGames[index].mGame, 0, 0);
+            int home = database->GetGameTeam(mPlayoffGames[index].mGame, TEAM_HOME, kTeamLevelMajor);
             visitors = calendar->GetOpponent(0, mPlayoffGames[index].mGame, home);
         }
         if (visitors == team)
@@ -13114,7 +13157,7 @@ int cOwnerPromotions::GetFanInterest(int game)
 // Tells whether something is given away at a game.
 int cOwnerPromotions::HasPromotion(int game)
 {
-    int day = lbl_8061930C->GetGameDay(game, 0);
+    int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
     for (int i = 0; i <= mLastPromotion; ++i) {
         if (day == mPromotions[i].mDay && mPromotions[i].mIsFirstGame == IsFirstGameOfDay(game, day))
             return 1;
@@ -13126,7 +13169,7 @@ int cOwnerPromotions::HasPromotion(int game)
 // first one, so ask HasPromotion before.
 cOwnerPromotions::Promotion* cOwnerPromotions::GetPromotion(int game)
 {
-    int day = lbl_8061930C->GetGameDay(game, 0);
+    int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
     for (int i = 0; i <= mLastPromotion; ++i) {
         if (day == mPromotions[i].mDay && mPromotions[i].mIsFirstGame == IsFirstGameOfDay(game, day))
             return &mPromotions[i];
@@ -13137,7 +13180,7 @@ cOwnerPromotions::Promotion* cOwnerPromotions::GetPromotion(int game)
 // Buys lots of an item and plans to give them away at a game.
 void cOwnerPromotions::Schedule(int item, int lots, int game)
 {
-    int day = lbl_8061930C->GetGameDay(game, 0);
+    int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
     cOwnerItems::Buy(item, -1.0f, -1.0f, lots);
     ++mLastPromotion;
     mPromotions[mLastPromotion].mDay = day;
@@ -13210,7 +13253,7 @@ float cOwnerPromotions::GetAttendanceBoost(int game)
 int cOwnerPromotions::CountEarlier(int game, int item)
 {
     int count = 0;
-    int day = lbl_8061930C->GetGameDay(game, 0);
+    int day = lbl_8061930C->GetGameDay(game, kTeamLevelMajor);
     int isFound = 0;
     for (int i = mLastPromotion; i >= 0; --i) {
         if (!isFound) {
@@ -13229,15 +13272,15 @@ int cOwnerPromotions::IsFirstGameOfDay(int game, int day)
     cSeasonCalendar* calendar = cSeason::Get()->mCalendar;
     int previousDay = 0;
     int currentDay = 0;
-    unsigned int team = database->GetGameTeam(game, 0, 0);
+    unsigned int team = database->GetGameTeam(game, TEAM_HOME, kTeamLevelMajor);
     int current = calendar->FindGame(game, kSearchForward, kGameAnyState, kTeamLevelMajor, team,
                                      kOpponentAny, NUM_TEAM_SIDES, 0, kNoDivision);
     int previous = calendar->FindGame(game, kSearchBackward, kGameAnyState, kTeamLevelMajor, team,
                                       kOpponentAny, NUM_TEAM_SIDES, 0, kNoDivision);
     if (previous != kNoGame)
-        previousDay = database->GetGameDay(previous, 0);
+        previousDay = database->GetGameDay(previous, kTeamLevelMajor);
     if (current != kNoGame)
-        currentDay = database->GetGameDay(current, 0);
+        currentDay = database->GetGameDay(current, kTeamLevelMajor);
     if (day == previousDay && day == currentDay)
         return 0;
     return 1;

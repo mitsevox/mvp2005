@@ -25,19 +25,27 @@ enum eStadium {
     STADIUM_SPOTDAY = 29,
     STADIUM_VENUDAY = 34, // Owner mode's ballpark, by day and by night.
     STADIUM_A002DAY = 35,
-    STADIUM_MIN1DAY = 37, // The batting mini-game's.
-    STADIUM_MIN2DAY = 38,
+    STADIUM_MIN1DAY = 37, // The batting minigame's.
+    STADIUM_MIN2DAY = 38, // A minigame's too, by its name.
     STADIUM_FENCDAY = 39,
     STADIUM_SBCPNITE = 57,
     STADIUM_SAFENITE = 62,
+    STADIUM_TIGRNITE = 65,
+    STADIUM_ASTRDOME = 69,
     STADIUM_OLYMDOME = 71,
     STADIUM_TROPDOME = 72,
+    STADIUM_VETEDAY = 73,
+    STADIUM_QUALNITE = 74,
+    STADIUM_CLEVDAY = 75,
+    STADIUM_METPNITE = 76,
     STADIUM_HIRANITE = 77,
+    STADIUM_AAA1NITE = 78,
     STADIUM_AAA2NITE = 79,
     STADIUM_AAA3NITE = 80,
     STADIUM_AA01NITE = 81,
     STADIUM_AA03NITE = 83,
-    STADIUM_VENUNITE = 85
+    STADIUM_VENUNITE = 85,
+    STADIUM_CINEDAY = 86
 };
 
 void CopyStadiumAssetName(char* output, int stadium);

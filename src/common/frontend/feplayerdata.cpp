@@ -317,9 +317,9 @@ void SetUpGame(unsigned int homeTeam, unsigned int awayTeam, int homeController,
     cFESettings::Get()->mData.SetUnk600(0);
     cFESettings::Get()->mData.mUnk608 = 0;
     int day = season->GetCurrentDay();
-    database->ClearSchedule(0);
-    database->AddGame(0, homeTeam, awayTeam, day, 0, 0);
-    database->AddGame(0, homeTeam, awayTeam, day, 0, 0);
+    database->ClearSchedule(kTeamLevelMajor);
+    database->AddGame(kTeamLevelMajor, homeTeam, awayTeam, day, 0, 0);
+    database->AddGame(kTeamLevelMajor, homeTeam, awayTeam, day, 0, 0);
     bool allStar = IsAllStarTeam(awayTeam) == 1 && IsAllStarTeam(homeTeam) == 1;
     season->SetUpUserGame(0, 0, !allStar);
     settings->SetController(TEAM_HOME, homeController);
@@ -332,8 +332,8 @@ void ClearSeason()
     if (sSeasonStarted) {
         cDatabaseTableManager* database = lbl_8061930C;
         database->ClearLabelRows();
-        database->ClearSchedule(0);
-        database->LoadSchedule(0);
+        database->ClearSchedule(kTeamLevelMajor);
+        database->LoadSchedule(kTeamLevelMajor);
         sSeasonStarted = 0;
     }
 }

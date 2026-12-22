@@ -395,6 +395,9 @@ enum {
 
 class cDatabaseTableManager;
 
+// The teams of all levels, the all-star and other special ones included.
+enum { NUM_TEAMS = 124 };
+
 // The clubs' rivals: each club's key with those of its three rivals. In progress.
 class cTeamRivals {
 public:
@@ -402,7 +405,7 @@ public:
     virtual ~cTeamRivals();
 
 private:
-    unsigned int mRivals[124][4];
+    unsigned int mRivals[NUM_TEAMS][4];
 };
 
 // The game's database: the players, teams, organizations, staff, schedules and profiles, each in a
@@ -431,7 +434,7 @@ public:
     // The year of the season, and whether a split statistic can come from the years a player has
     // behind him.
     int GetYear() const;
-    int CanSumYears(int split) const;
+    int HasCareerSplit(int split) const;
 
     // The rosters as the disc has them, and the tables of the staff while the menus need them.
     void LoadRosters();
@@ -1021,7 +1024,7 @@ private:
     int mPrimaryStorageActive; // 0x1EC
 
 public:
-    int mUnk1F0; // 0x1F0 unknown use: 1 while a club's players are copied for a game
+    int mIsCopyingPlayers; // 0x1F0 1 while a club's players are copied for a game
     float mSalaryBase; // 0x1F4 a salary is this plus the stored byte times the step
     float mSalaryStep; // 0x1F8
     float mStaffSalaryBase; // 0x1FC the same for the staff
@@ -1032,11 +1035,14 @@ public:
 
 extern cDatabaseTableManager* lbl_8061930C;
 
-// The sets of statistics a player can be asked about. A set above the first two is what the player
-// did this year at a level: the majors have two sets, the others one each.
+// The sets of statistics a player can be asked about: last year and this year in the majors, and this
+// year at each level of the minors.
 enum DatabaseStatSet {
     STATS_LAST_YEAR,
-    STATS_THIS_YEAR
+    STATS_THIS_YEAR,
+    STATS_AAA,
+    STATS_AA,
+    STATS_A
 };
 
 // The parts of the database that TransferSections can save, a bit for each.

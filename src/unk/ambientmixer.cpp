@@ -1248,7 +1248,7 @@ void cAmbientAudioMixer::IntroduceBatter(int entry)
     }
     int position = mBatter->mInt460;
     if (!position
-        && !CanPlayPosition(0, mBatter->Get(PLAYERATTRIB_PRIMARY_POSITION),
+        && !CanPlayPosition(POSITION_PITCHER, mBatter->Get(PLAYERATTRIB_PRIMARY_POSITION),
                         mBatter->Get(PLAYERATTRIB_SECONDARY_POSITION))) {
         position = -1;
     }

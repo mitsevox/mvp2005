@@ -34,7 +34,7 @@ cDatabaseIndex::cDatabaseIndex(const char* sourceName, cHashTable* lookup, unsig
       mChecksum(0),
       mRowCapacity(rowCount)
 {
-    strcpy(mUnknown00, sourceName);
+    strcpy(mSourceName, sourceName);
     if (!lbl_80619300) {
         cHashTable* storage = (cHashTable*)operator new(sizeof(cHashTable), (cMemHeap*)0);
         lbl_80619300 = fn_8052AE7C(storage);
@@ -5751,7 +5751,8 @@ unsigned int cDatabaseTableManager::CountLinkRowSectionValues(unsigned int row, 
 }
 
 // Reads a section value, returning zero for an absent row or value.
-unsigned int cDatabaseTableManager::GetLinkRowSectionValue(unsigned int row, unsigned int section, unsigned char index) const
+unsigned int cDatabaseTableManager::GetLinkRowSectionValue(unsigned int row, unsigned int section,
+                                                           unsigned char index) const
 {
     return GetDatabaseLinkRowSectionWord(mLinkRows, row, section, index);
 }
@@ -5929,7 +5930,8 @@ unsigned int cDatabaseTableManager::GetStarter(unsigned int teamID, unsigned int
 // The roster place of the pitcher at a place in the rotation.
 unsigned char cDatabaseTableManager::GetStarterIndex(unsigned int teamID, unsigned int place) const
 {
-    return static_cast<unsigned char>(DatabaseIndexedRowGetSequenceIndex(mKeyLookupTable.mIndexedRows->GetRow(teamID), place));
+    return static_cast<unsigned char>(
+        DatabaseIndexedRowGetSequenceIndex(mKeyLookupTable.mIndexedRows->GetRow(teamID), place));
 }
 
 // The pitcher who starts the next game, or 0 for none.
@@ -6073,7 +6075,9 @@ void cDatabaseTableManager::RemoveSetupMan(unsigned int teamID, unsigned int pla
 // Whether a player is on the roster of a team.
 bool cDatabaseTableManager::IsOnTeam(unsigned int playerID, unsigned int teamID) const
 {
-    return static_cast<unsigned char>(FindDatabaseIndexedRowByteIndex(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID)) != 0xFF;
+    return static_cast<unsigned char>(
+               FindDatabaseIndexedRowByteIndex(mKeyLookupTable.mIndexedRows->GetRow(teamID), playerID))
+        != NO_ROSTER_INDEX;
 }
 
 // Takes a player off a team's roster and out of its lineups and lists.
@@ -6121,7 +6125,8 @@ int cDatabaseTableManager::IsOnTradeBlock(unsigned int teamID, unsigned int play
 }
 
 // Puts a player on one of the two disabled lists of a team, from a day on, if there is room.
-int cDatabaseTableManager::AddDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID, unsigned int day)
+int cDatabaseTableManager::AddDisabledPlayer(unsigned int teamID, unsigned int list, unsigned int playerID,
+                                             unsigned int day)
 {
     return IndexedRowAppendPair(mKeyLookupTable.mIndexedRows->GetRow(teamID), list, playerID, day);
 }
@@ -8682,7 +8687,8 @@ float DatabaseRow28Index::ReadFloat(int, unsigned int)
 }
 
 // The roster place of the player at a position in a lineup, or 0xFF for none.
-unsigned char cDatabaseTableManager::GetFielderIndex(unsigned int teamID, unsigned int lineup, unsigned int position) const
+unsigned char cDatabaseTableManager::GetFielderIndex(unsigned int teamID, unsigned int lineup,
+                                                     unsigned int position) const
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);
@@ -8747,7 +8753,8 @@ int cDatabaseTableManager::CountClosers(unsigned int teamID) const
 }
 
 // Sets the position of the player who bats at a place in a lineup.
-void cDatabaseTableManager::SetBatterPosition(unsigned int teamID, unsigned int lineup, unsigned int spot, unsigned int position)
+void cDatabaseTableManager::SetBatterPosition(unsigned int teamID, unsigned int lineup, unsigned int spot,
+                                              unsigned int position)
 {
     const DatabaseIndexedRowStore* rows = mKeyLookupTable.mIndexedRows;
     int index = rows->FindRowIndex(teamID);

@@ -105,12 +105,8 @@ struct DatabaseStoredRows {
     }
     void SetControllerProfile(int controller, int profile)
     {
-        if (profile < (int)mCount) {
-            if (controller > -1) {
-                if (controller < NUM_CONTROLLERS)
-                    mControllerProfiles[controller] = profile;
-            }
-        }
+        if (profile < (int)mCount && controller > -1 && controller < NUM_CONTROLLERS)
+            mControllerProfiles[controller] = profile;
     }
 
     // The profile that a saved game replaces, or the one in use.
@@ -438,6 +434,9 @@ enum {
     NUM_TEAM_LINEUPS
 };
 
+// The place on a roster of somebody who is not on it.
+enum { NO_ROSTER_INDEX = 0xFF };
+
 // The starting pitchers who take turns.
 enum { NUM_ROTATION_PLACES = 5 };
 
@@ -567,10 +566,10 @@ extern "C" unsigned int ReadDatabaseIndexedRowCurrentWord(const DatabaseIndexedR
 // The player at a position in a lineup, or 0 for none. The pitcher is the next starter.
 inline unsigned int DatabaseIndexedRow::GetFielder(unsigned int lineup, int position) const
 {
-    if (position == 0)
+    if (position == POSITION_PITCHER)
         return ReadDatabaseIndexedRowCurrentWord(this);
     unsigned int index = mSections[lineup].mIndexes[position];
-    if (index != 0xFF) {
+    if (index != NO_ROSTER_INDEX) {
         return mPlayers[index];
     }
     return 0;
@@ -734,7 +733,7 @@ inline void DatabaseIndexedRow::SetFielder(unsigned int lineup, unsigned int pos
         unsigned char index = IndexedRowFindBackingWord(this, playerID);
         SetDatabaseIndexedRowSectionIndex(this, lineup, position, index);
     } else {
-        SetDatabaseIndexedRowSectionIndex(this, lineup, position, 0xFF);
+        SetDatabaseIndexedRowSectionIndex(this, lineup, position, NO_ROSTER_INDEX);
     }
 }
 

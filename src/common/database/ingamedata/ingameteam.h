@@ -23,7 +23,6 @@ enum {
     MAX_LEAGUE_PLAYERS = 3250,
     NUM_LINEUP_SPOTS = 9,
     NUM_LEADERS = 10,
-    NO_ROSTER_INDEX = 0xFF,
     SPLIT_LEFT = 0,   // against left-handers
     SPLIT_RIGHT = 1,
     NUM_STAT_SPLITS = 2,
