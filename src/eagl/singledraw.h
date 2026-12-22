@@ -94,8 +94,10 @@ public:
     void Begin(PrimitiveType type);
     void End();
     void AddVertex(const COORD3& coordinate, const Colour& colour);
-    // Adds a vertex whose w is not used.
-    void AddVertex(const COORD4& coordinate, const Colour& colour) { AddVertex((const COORD3&)coordinate, colour); }
+    // The same for a position with its w set, which the draw ignores.
+    void AddVertex(const COORD4& coordinate, const Colour& colour) {
+        AddVertex((const COORD3&)coordinate, colour);
+    }
     void InternalFlush();
     void Flush() { InternalFlush(); }
     void SetState(GeoPrimState& state);

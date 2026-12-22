@@ -344,10 +344,10 @@ public:
     virtual void EndFrame();
     virtual void GetSize(float& width, float& height) const;
     virtual ~RenderContext();
+    int SetupFrameBuffers();
     void SetSize(float width, float height);
     int GetColourDepth() const;
     void SetSyncToVBL(bool enable);
-    void SetupFrameBuffers();
     bool SetZWritesEnable(bool enable);
     bool GetZWritesEnable(bool& enable) const;
 };

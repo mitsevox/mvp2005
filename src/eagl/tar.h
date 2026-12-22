@@ -89,8 +89,8 @@ public:
     unsigned char mLODBiasClamp;
     int mHasTlut;
 
-    static VerbosityControl sVerbosityControl;
-    static TexGens gTexGens;
+    static VerbosityControl sVerbosityControl EAGL_DATA;
+    static TexGens gTexGens EAGL_DATA;
     static int gNumTexGens;
     static const int DEFAULT_BASE_VERBOSITY;
 
@@ -123,6 +123,7 @@ public:
     TAR(const TAR& other);
     ~TAR();
     static void* operator new(unsigned int size) { return EAGLInternal::EAGLMalloc(size, 0); }
+    static void* operator new(unsigned int, void* ptr) { return ptr; }
     static void operator delete(void* ptr, unsigned int size) { EAGLInternal::EAGLFree(ptr, size); }
     void Use();
     const SHAPE* GetShape() const;
@@ -145,11 +146,25 @@ struct RuntimeTARSlot {
     unsigned char mUnknown58[8];
 };
 
+// A texture as a loaded object stores it, before TARConstructor builds the TAR in its place. The
+// roles of the other words are unknown.
+struct TARRecord {
+    int mUnknown00;
+    char mShapeName[4]; // 0x04
+    int mUnknown08[5];
+    int mClampModeU;    // 0x1C
+    int mClampModeV;    // 0x20
+    int mUnknown24;
+    int mHasClut;       // 0x28
+    char mClutName[4];  // 0x2C
+    int mUnknown30[10];
+};
+
 // What the dynamic loader calls to build and destroy the texture archives in a loaded object.
 void TARConstructor(void* object, EAGL::DynamicLoader* loader, const char* name);
 void TARDestructor(void* ptr);
-void* RuntimeAllocTARConstructor(const char* name, EAGL::DynamicLoader* loader, int& count,
-                                 bool& found, const char* params);
+void* RuntimeAllocTARConstructor(const char* properties, EAGL::DynamicLoader* loader, int& count,
+                                 bool& isUnique, const char* name);
 void RuntimeAllocTARDestructor(void* ptr, int count);
 
 } // namespace EAGLInternal

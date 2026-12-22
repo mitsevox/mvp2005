@@ -310,14 +310,14 @@ void DynamicModel::Draw() {
 // Finds the exclusive end of the entries sharing a name prefix.
 Model::VariableTable::iterator Model::VariableTable::find_end(const char* prefix) const {
     const Variable* variable = end().mVariable;
-    const Variable* beforeBegin = mVariables - 1;
+    const Variable* beforeBegin = begin().mVariable - 1;
     while (--variable != beforeBegin) {
         if (strncmp(prefix, variable->mName, strlen(prefix)) == 0) {
             ++variable;
             return iterator(variable);
         }
     }
-    return end();
+    return iterator(end().mVariable);
 }
 
 // Optimizes a freshly loaded model before the renderer tracks its first draw.
@@ -398,16 +398,12 @@ void DynamicModel::SetModelMatrix(MATRIX4& matrix) {
 
 // Finds the first variable whose name starts with the prefix.
 Model::VariableTable::iterator Model::VariableTable::find_first(const char* prefix) const {
-    const Variable* variable = mVariables;
-    iterator last = end();
-    if (variable != last.mVariable) {
-        do {
-            const char* name = variable->mName;
-            if (strncmp(prefix, name, strlen(prefix)) == 0)
-                break;
-            ++variable;
-            last = end();
-        } while (variable != last.mVariable);
+    const Variable* variable;
+    for (variable = begin().mVariable;; ++variable) {
+        if (variable == end().mVariable)
+            break;
+        if (strncmp(prefix, variable->mName, strlen(prefix)) == 0)
+            break;
     }
     return iterator(variable);
 }

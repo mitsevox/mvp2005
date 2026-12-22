@@ -709,7 +709,7 @@ config.libs = [
             GameObject(Matching, "eagl/rendercontext_cmn.cpp"),
             GameObject(Matching, "eagl/rendermethod.cpp"),
             Object(NonMatching, "eagl/state.cpp"),
-            Object(NonMatching, "eagl/tar.cpp"),
+            GameObject(Matching, "eagl/tar.cpp"),
             GameObject(Matching, "eagl/tevstage.cpp"),
             GameObject(NonMatching, "eagl/transform.cpp"),
             GameObject(Matching, "eagl/texturerc.cpp"),
