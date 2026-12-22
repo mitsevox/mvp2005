@@ -4,16 +4,15 @@
 #include "common/ai/player/player.h"
 #include "common/ai/scenes/scene.h"
 #include "common/script/scriptmanager.h"
+#include "common/script/scriptstatics.h"
 #include "common/animation/movementgoal.h"
 #include "gamelib/gamelib.h"
 #include <string.h>
 
 extern unsigned int lbl_8061BE20;
-extern unsigned int lbl_8068B7D0;
-extern unsigned int lbl_8068B7D8;
 extern "C" int fn_801A4F40(cScene* scene);
 
-extern int lbl_80621518;           // A manager is arguing with the umpire.
+extern int lbl_80621518;           // The debug menu or the demo started the script.
 
 // Retires a lone skippable action before appending the scripted action.
 void SubmitScriptAction(cPlayer* player, cPlayerAction* action)
@@ -26,7 +25,7 @@ void SubmitScriptAction(cPlayer* player, cPlayerAction* action)
 }
 
 // Leaves the name of the script to start unset.
-cSpawnProcess::cSpawnProcess() : cScriptCommand(lbl_8068B7D8), mScript(0)
+cSpawnProcess::cSpawnProcess() : cScriptCommand(gSpawnProcessType), mScript(0)
 {
 }
 
@@ -51,7 +50,7 @@ const char* cSpawnProcess::GetName()
 // Uses the script registry's cached command id.
 unsigned int cSpawnProcess::GetTypeId()
 {
-    return lbl_8068B7D8;
+    return gSpawnProcessType;
 }
 
 // Allocates a script-start command on the main heap.
@@ -72,7 +71,7 @@ void cSpawnProcess::Begin(cScriptCommandContext* context, int, float, float, flo
 }
 
 // Initializes the end-of-play command's tuning record.
-cSimToEndOfPlay::cSimToEndOfPlay() : cScriptCommand(lbl_8068B7D0)
+cSimToEndOfPlay::cSimToEndOfPlay() : cScriptCommand(gSimToEndOfPlayType)
 {
 }
 
@@ -95,7 +94,7 @@ const char* cSimToEndOfPlay::GetName()
 // Uses the script registry's cached command id.
 unsigned int cSimToEndOfPlay::GetTypeId()
 {
-    return lbl_8068B7D0;
+    return gSimToEndOfPlayType;
 }
 
 // Allocates an end-of-play command on the main heap.

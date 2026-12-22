@@ -15,7 +15,6 @@ int fn_80386110(cPlayerNode618* node, cAnimationState* state, unsigned int anima
 void fn_8038614C(cPlayerNode618* node, cAnimationState* state, unsigned int animation,
                  unsigned int event, float* time, COORD3* position, COORD3* angles, COORD3*,
                  int flags);
-void fn_80249958(cPlayer* player, COORD3 point, float duration, int);
 bool fn_80381E9C(cPlayerNode618* node, unsigned int animation, bool, unsigned int);
 int fn_8033E958(const char* format, ...);
 // The point on the line from start to end nearest to point.
@@ -31,10 +30,6 @@ extern signed char lbl_8061EC9C[];  // the nodes a move is measured by
 
 // The larger of a and b.
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-static inline float Abs(float x) {
-    return fabsf(x);
-}
 
 static inline float FlatDistanceSquared(const COORD3& a, const COORD3& b) {
     return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
@@ -239,24 +234,24 @@ void cMovementRequest::WatchBall(cScene* scene, cPlayer* player, int options)
     int inPlay = scene->mUnk700->mUmpireAI->GetBallPutInPlay();
     int slot = player->mSlot;
     if (calling || !moving) {
-        if (player->mFlagB3C_3) {
-            fn_80249B40(player, 0, 0.2f, 0, 0);
-            player->SetFlagB3C3(0);
+        if (player->mWatchingBall) {
+            player->LookAt(0, 0.2f, 0, 0);
+            player->SetWatchingBall(0);
         }
-    } else if (player->mInt450 == 0) {
-        player->SetFlagB3C3(1);
+    } else if (player->mHeldBall == 0) {
+        player->SetWatchingBall(1);
         cBallActor* ball = scene->mBall;
         if (ball->mUnk38C == 3 && (cPlayer*)ball->mUnk374 != player) {
-            fn_80249958(player, ball->mUnk3D0, 0.2f, 0);
+            player->LookAt(ball->mUnk3D0, 0.2f, 0);
         } else if (inPlay == 0 && slot != 1 && slot != 14) {
             COORD3 point = gZeroCoord3;
             point.y = 36.0f;
-            fn_80249958(player, point, 0.2f, 0);
+            player->LookAt(point, 0.2f, 0);
         } else {
             float duration = 0.2f;
             if (ball->mUnk38C == 1 && slot != 1 && slot != 14)
                 duration = 0.001f;
-            player->SetSceneBallTransition(duration, options);
+            player->LookAtBall(duration, options);
         }
     }
 }
@@ -462,7 +457,7 @@ unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int cat
 {
     cPlayerNode618* node = (cPlayerNode618*)player->mNodes618[0];
     unsigned int playing = node->mUnk83C;
-    if (player->mIntAE8 == 0 && runner && runner->mModelNoPose == 0 && playing != 0x8CFF6EBE
+    if (player->mAnimationQueued == 0 && runner && runner->mModelNoPose == 0 && playing != 0x8CFF6EBE
         && playing != 0xC7BBCB74 && playing != 0x7455EBC7 && playing != 0x2F83EEFC
         && playing != 0x7BEFBEB9 && playing != 0x15EA1EBD && playing != 0xA87C30D2
         && playing != 0x4F7CB175 && playing != 0x9EF2CB16) {
@@ -509,7 +504,7 @@ unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int cat
                 }
             }
         }
-        player->mInt928 = (int)runner;
+        player->mTagRunner = runner;
         bool played = false;
         cChooseCache& cache = gChooseCache;
         if (!cache.FindOwner(player)) {
@@ -540,7 +535,7 @@ unsigned int cMovementRequest::PlayTag(cPlayer* player, cPlayer* runner, int cat
         }
         if (played) {
             runner->SetTimedRunAction(0.6f);
-            fn_80249B40(player, 0, 0.2f, 0, 0);
+            player->LookAt(0, 0.2f, 0, 0);
             return node->mUnk83C;
         }
     }
@@ -1041,7 +1036,7 @@ int cMovementRequest::IsChasingRunner(cPlayer* fielder, cPlayer* runner)
 {
     cPlayerPart58C& running = *runner;
     int base = running.Unk80255028();
-    if (base == running.Unk80254EA4(0))
+    if (base == running.GetForceBase(0))
         return 0;
     int target = running.mTargetBase;
     if (target == 3)

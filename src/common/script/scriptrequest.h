@@ -32,7 +32,7 @@ struct ScriptDispatchArguments {
 };
 
 // The arguments of a script that needs none.
-extern const ScriptDispatchArguments lbl_8068B828;
+extern const ScriptDispatchArguments kNoArguments;
 
 // What the script is for and whom it shows.
 struct ScriptRequestDetails {

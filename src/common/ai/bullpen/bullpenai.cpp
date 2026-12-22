@@ -201,7 +201,7 @@ void cBullpenPair::OnBallEvent(cBallActor* ball) {
 // Tests the pitcher's readiness near the assigned warm-up spot.
 bool cBullpenPair::CanBeginPitch() {
     cPlayer* pitcher = mPitcher;
-    if (pitcher->mInt450) {
+    if (pitcher->mHeldBall) {
         float dx = pitcher->mPosition.x - mUnk10.x;
         float dz = pitcher->mPosition.z - mUnk10.z;
         if (dx * dx + dz * dz < 144.0f && IsAnimationCode7(pitcher, 0))
@@ -231,7 +231,7 @@ void cBullpenPair::AdvancePitch() {
         }
         break;
     case 3:
-        if (mCatcher->mInt450 || mUnk4 < 0.0f) {
+        if (mCatcher->mHeldBall || mUnk4 < 0.0f) {
             mBall->AttachToPlayer(mCatcher);
             Unk80177C74(4);
         }
@@ -243,7 +243,7 @@ void cBullpenPair::AdvancePitch() {
         }
         break;
     case 5:
-        if (mPitcher->mInt450 || mUnk4 < 0.0f) {
+        if (mPitcher->mHeldBall || mUnk4 < 0.0f) {
             mBall->AttachToPlayer(mPitcher);
             Unk80177C74(1);
         }

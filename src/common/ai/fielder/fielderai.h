@@ -11,6 +11,7 @@ class cFielderAIPrivate;
 class cBallActor;
 class cGameEvent;
 class cPlayer;
+class cAIManager;
 class cScene;
 
 // In progress: retail vtable 0x80660BF8. Only the owned private AI pointer is
@@ -51,14 +52,14 @@ public:
     void GetPredictedBallControl(COORD3* position, float* time, int option);
     bool IsBallControlImminent();
     void ClearAssignmentsWithoutController();
-    void ResetInactiveFieldingState();
+    void ResetUnusedPickoffPlan();
     cPlayer* GetSelectedFielder();
     cPlayer* GetFirstPrimaryFielder();
     bool AllowsRunnerFieldingCheck();
     bool HasLivePlayState();
     bool PassesLivePlayModeCheck();
     bool HasBothLivePlayFlags();
-    bool HasActiveFieldingState();
+    bool HasPickoffPlan();
     int GetMode();
     bool IsMode3_5Or6();
     float GetCachedUnk7B8();
@@ -82,6 +83,7 @@ public:
     float EstimateFielderTravelTime(cPlayer* fielder);
     bool GetLiveBallCatchPoint(COORD3* position);
     // Supplies the cached point while its remaining time is positive.
+    void FindFirstCatch(cPlayer** fielder, COORD3* point, float* time);
     bool GetTimedFieldingPoint(COORD3* point, float* secondsRemaining);
     bool CanReachFieldingPlay(cPlayer* fielder);
     COORD3 GetLivePlayCoveragePoint(cBallActor* ball, cPlayer* player, int base);
@@ -95,6 +97,8 @@ public:
     void UpdateRunnerWatchForFlight(cPlayer* fielder, cBallActor* ball);
 
 private:
+    friend int ChooseStandPose(cPlayer* fielder, const COORD3&);
+
     cFielderAIPrivate* mPrivate;  // 0x04 owned fielding state
 };
 

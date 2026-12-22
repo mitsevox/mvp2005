@@ -29,6 +29,8 @@ struct TimelineEvent
 
     // Reports whether the record holds an event.
     bool IsSet() const { return mKind != TIMELINE_EVENT_NONE; }
+    // Reports whether a bit of the word is on.
+    bool HasFlag(int flag) const { return (mPayload & flag) != 0; }
 };
 
 // An index entry stores a sample's data, frame, timestamp and byte length.

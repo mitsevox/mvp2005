@@ -8,11 +8,9 @@ void ClampLevels_C(const POSTPROC_INSTANCE *postProc, int black, int white,
     int row, column, i;
     int width = postProc->horizontalFragments * 8;
     int height = postProc->verticalFragments * 8;
+    unsigned char *destRow = dest + postProc->yOffset;
+    const unsigned char *sourceRow = source + postProc->yOffset;
     unsigned int pitch = postProc->yPitch;
-    unsigned int offset = postProc->yOffset;
-
-    dest += offset;
-    source += offset;
 
     for (i = 0; i < 256; ++i) {
         level[i] = i;
@@ -24,8 +22,8 @@ void ClampLevels_C(const POSTPROC_INSTANCE *postProc, int black, int white,
 
     for (row = 0; row < height; ++row) {
         for (column = 0; column < width; ++column)
-            dest[column] = level[source[column]];
-        dest += pitch;
-        source += pitch;
+            destRow[column] = level[sourceRow[column]];
+        destRow += pitch;
+        sourceRow += pitch;
     }
 }

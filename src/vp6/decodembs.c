@@ -1,5 +1,37 @@
+#include "criticalpath.h"
+#include "decodemode.h"
+#include "decodemv.h"
+#include "dframer.h"
 #include "pb_globals.h"
+#include "tokenentropy.h"
 #include <string.h>
+
+// Odds that each probability is resent, for DC tokens, scan bands, zero runs and AC tokens.
+extern const unsigned char lbl_80608F70[2][11];
+extern const unsigned char lbl_80608F88[64];
+extern const unsigned char lbl_80608FC8[2][14];
+extern const unsigned char lbl_80609000[3][2][6][11];
+// Starting values on a key frame: zero runs, then the scan bands of a normal and an interlaced picture.
+extern const unsigned char lbl_80608FE4[2][14];
+extern const unsigned char lbl_80609338[64];
+extern const unsigned char lbl_80609378[64];
+// Starting values on a key frame: coding modes, then the four sets of motion vector probabilities.
+extern const unsigned char lbl_80608A38[4][2][10];
+extern const unsigned char lbl_806EFC50[2];
+extern const unsigned char lbl_80608AAA[2][7];
+extern const unsigned char lbl_806EFC54[2];
+extern const unsigned char lbl_80608AB8[2][8];
+// Scan band of each coefficient position.
+extern const int lbl_80608574[65];
+
+// A token's smallest value, and the probabilities of the extra bits added to it.
+typedef struct {
+    unsigned short base;
+    short extraBits;
+    unsigned char probability[12];
+} TOKEN_VALUE;
+
+extern const TOKEN_VALUE lbl_806084B4[12];
 
 #define PROBABILITY(a, b) (((a) * (b)) >> 8)
 
@@ -103,7 +135,7 @@ void ConvertBoolTrees(PB_INSTANCE *pbi)
     for (previous = 0; previous < 3; ++previous) {
         for (plane = 0; plane < 2; ++plane) {
             for (band = 0; band < 6; ++band) {
-                const unsigned char *probability = &pbi->acProbability[plane * 3 * 6 * 11 + previous * 6 * 11 + band * 11];
+                const unsigned char *probability = &pbi->acProbability[AC_PROBABILITY(plane, previous, band, 0)];
                 BoolTreeToHuffCodes(probability, pbi->acHuffFrequency[previous][plane][band]);
                 VP6_BuildHuffTree(pbi->acHuffTree[previous][plane][band], pbi->acHuffFrequency[previous][plane][band], 12);
                 VP6_BuildHuffLookupTable(pbi->acHuffTree[previous][plane][band], pbi->acHuffLookup[previous][plane][band]);
@@ -112,6 +144,67 @@ void ConvertBoolTrees(PB_INSTANCE *pbi)
             }
         }
     }
+}
+
+// Read the frame's changes to the coefficient probabilities and to the scan order. A key frame gives
+// every token it does not resend the last value sent for that branch of the tree.
+void VP6_ConfigureEntropyDecoder(PB_INSTANCE *pbi, int frameType)
+{
+    unsigned int plane, band, i, j;
+    int previous;
+    unsigned char last[11];
+
+    memset(last, 128, sizeof(last));
+
+    for (plane = 0; plane < 2; ++plane) {
+        for (i = 0; i < 11; ++i) {
+            if (nDecodeBool(&pbi->br, lbl_80608F70[plane][i])) {
+                last[i] = VP6_bitread(&pbi->br, 7) << 1;
+                last[i] += (last[i] == 0);
+                pbi->dcProbability[plane][i] = last[i];
+            } else if (frameType == 0) {
+                pbi->dcProbability[plane][i] = last[i];
+            }
+        }
+    }
+
+    if (frameType == 0)
+        memcpy(pbi->zeroRunProbability, lbl_80608FE4, sizeof(pbi->zeroRunProbability));
+
+    if (nDecodeBool(&pbi->br, 128)) {
+        for (i = 1; i < 64; ++i) {
+            if (nDecodeBool(&pbi->br, lbl_80608F88[i]))
+                pbi->scanBands[i] = VP6_bitread(&pbi->br, 4);
+        }
+        BuildScanOrder(pbi, pbi->scanBands);
+    }
+
+    for (i = 0; i < 2; ++i) {
+        for (j = 0; j < 14; ++j) {
+            if (nDecodeBool(&pbi->br, lbl_80608FC8[i][j])) {
+                pbi->zeroRunProbability[i][j] = VP6_bitread(&pbi->br, 7) << 1;
+                pbi->zeroRunProbability[i][j] += (pbi->zeroRunProbability[i][j] == 0);
+            }
+        }
+    }
+
+    for (previous = 0; previous < 3; ++previous) {
+        for (plane = 0; plane < 2; ++plane) {
+            for (band = 0; band < 6; ++band) {
+                for (i = 0; i < 11; ++i) {
+                    if (nDecodeBool(&pbi->br, lbl_80609000[previous][plane][band][i])) {
+                        last[i] = VP6_bitread(&pbi->br, 7) << 1;
+                        last[i] += (last[i] == 0);
+                        pbi->acProbability[AC_PROBABILITY(plane, previous, band, i)] = last[i];
+                    } else if (frameType == 0) {
+                        pbi->acProbability[AC_PROBABILITY(plane, previous, band, i)] = last[i];
+                    }
+                }
+            }
+        }
+    }
+
+    VP6_ConfigureContexts(pbi);
 }
 
 // Start a macroblock row with no prediction history to its left.
@@ -164,5 +257,241 @@ void VP6_ResetAboveContext(PB_INSTANCE *pbi)
         pbi->lastDCY[i] = 0;
         pbi->lastDCU[i] = 0;
         pbi->lastDCV[i] = 0;
+    }
+}
+
+// Read a coefficient's sign, a bit with even odds, without the cost of a call.
+static inline int ReadSign(BOOL_CODER *br)
+{
+    unsigned int range = br->range;
+    unsigned int value = br->value;
+    int count = br->count;
+    unsigned int split = (range + 1) >> 1;
+    unsigned int bigSplit = split << 24;
+    int sign;
+
+    sign = value >= bigSplit;
+    range = sign ? range - split : split;
+    if (sign)
+        value -= bigSplit;
+
+    value += value;
+    range += range;
+    if (--count == 0) {
+        count = 8;
+        value |= br->buffer[br->pos];
+        ++br->pos;
+    }
+
+    br->count = count;
+    br->value = value;
+    br->range = range;
+    return sign;
+}
+
+// Decode one block's coefficients with the arithmetic decoder, each token's odds coming from the size of
+// the one before it. Returns how much of the block the inverse transform has to look at.
+int VP6_ReadTokensPredictA(PB_INSTANCE *pbi, short *coefficients, unsigned int plane, BLOCK_CONTEXT *above,
+                           BLOCK_CONTEXT *left)
+{
+    const unsigned int *scanOrder = pbi->quantizer->scanOrder;
+    const unsigned char *acProbability = &pbi->acProbability[AC_PROBABILITY(plane, 0, 0, 0)];
+    const unsigned char *probability;
+    const unsigned char *context;
+    const unsigned char *zeroRun;
+    BOOL_CODER *br;
+    unsigned char position;
+    int token, previous;
+    int value, bits, nonzero, sign;
+    unsigned int run;
+
+    if (pbi->separateCoefficients || pbi->profile == 0)
+        br = &pbi->coefficientBr;
+    else
+        br = &pbi->br;
+
+    // The DC coefficient's odds depend on whether the blocks above and to the left had one.
+    probability = pbi->dcProbability[plane];
+    context = pbi->dcContextProbability[plane][left->hasNonzeroDC + above->hasNonzeroDC];
+
+    if (!nDecodeBool(br, context[0])) {
+        previous = 0;
+        above->hasNonzeroDC = left->hasNonzeroDC = 0;
+    } else {
+        above->hasNonzeroDC = left->hasNonzeroDC = 1;
+        if (nDecodeBool(br, context[2])) {
+            previous = 2;
+            if (nDecodeBool(br, context[3])) {
+                if (nDecodeBool(br, probability[6])) {
+                    if (nDecodeBool(br, probability[8]))
+                        token = 9 + nDecodeBool(br, probability[10]);
+                    else
+                        token = 7 + nDecodeBool(br, probability[9]);
+                } else {
+                    token = 5 + nDecodeBool(br, probability[7]);
+                }
+
+                value = lbl_806084B4[token].base;
+                bits = lbl_806084B4[token].extraBits;
+                do {
+                    value += nDecodeBool(br, lbl_806084B4[token].probability[bits]) << bits;
+                    --bits;
+                } while (bits >= 0);
+
+                sign = ReadSign(br);
+                coefficients[0] = (value ^ -sign) + sign;
+            } else {
+                if (nDecodeBool(br, context[4]))
+                    token = 3 + nDecodeBool(br, probability[5]);
+                else
+                    token = 2;
+
+                sign = ReadSign(br);
+                coefficients[0] = (token ^ -sign) + sign;
+            }
+        } else {
+            previous = 1;
+            sign = ReadSign(br);
+            coefficients[0] = (1 ^ -sign) + sign;
+        }
+    }
+
+    position = 1;
+    do {
+        probability = acProbability + AC_PROBABILITY(0, previous, lbl_80608574[position], 0);
+
+        // The block cannot end straight after a zero, so that branch is not sent.
+        if (position > 1 && previous == 0)
+            nonzero = 1;
+        else
+            nonzero = nDecodeBool(br, probability[0]);
+
+        if (!nonzero) {
+            if (!nDecodeBool(br, probability[1])) {
+                ++position;
+                break;
+            }
+
+            previous = 0;
+            zeroRun = pbi->zeroRunProbability[0];
+            if (position > 5)
+                zeroRun = pbi->zeroRunProbability[1];
+
+            if (!nDecodeBool(br, zeroRun[0])) {
+                if (!nDecodeBool(br, zeroRun[1]))
+                    run = 1 + nDecodeBool(br, zeroRun[2]);
+                else
+                    run = 3 + nDecodeBool(br, zeroRun[3]);
+            } else if (!nDecodeBool(br, zeroRun[4])) {
+                if (!nDecodeBool(br, zeroRun[5]))
+                    run = 5 + nDecodeBool(br, zeroRun[6]);
+                else
+                    run = 7 + nDecodeBool(br, zeroRun[7]);
+            } else {
+                run = nDecodeBool(br, zeroRun[8]);
+                run += nDecodeBool(br, zeroRun[9]) << 1;
+                run += nDecodeBool(br, zeroRun[10]) << 2;
+                run += nDecodeBool(br, zeroRun[11]) << 3;
+                run += nDecodeBool(br, zeroRun[12]) << 4;
+                run += nDecodeBool(br, zeroRun[13]) << 5;
+                run += 9;
+            }
+            position += run;
+        } else {
+            if (nDecodeBool(br, probability[2])) {
+                previous = 2;
+                if (nDecodeBool(br, probability[3])) {
+                    if (nDecodeBool(br, probability[6])) {
+                        if (nDecodeBool(br, probability[8]))
+                            token = 9 + nDecodeBool(br, probability[10]);
+                        else
+                            token = 7 + nDecodeBool(br, probability[9]);
+                    } else {
+                        token = 5 + nDecodeBool(br, probability[7]);
+                    }
+
+                    value = lbl_806084B4[token].base;
+                    bits = lbl_806084B4[token].extraBits;
+                    do {
+                        value += nDecodeBool(br, lbl_806084B4[token].probability[bits]) << bits;
+                        --bits;
+                    } while (bits >= 0);
+
+                    sign = ReadSign(br);
+                    coefficients[scanOrder[pbi->coefficientScan[position]]] = (value ^ -sign) + sign;
+                } else {
+                    if (nDecodeBool(br, probability[4]))
+                        token = 3 + nDecodeBool(br, probability[5]);
+                    else
+                        token = 2;
+
+                    sign = ReadSign(br);
+                    coefficients[scanOrder[pbi->coefficientScan[position]]] = (token ^ -sign) + sign;
+                }
+            } else {
+                previous = 1;
+                sign = ReadSign(br);
+                coefficients[scanOrder[pbi->coefficientScan[position]]] = (1 ^ -sign) + sign;
+            }
+            ++position;
+        }
+    } while (position < 64);
+
+    --position;
+    return pbi->coefficientScanLimit[position];
+}
+
+// Decode every macroblock of a frame, after loading or updating the probabilities they are coded with.
+// The outer three macroblocks on each side are border and are not in the stream.
+void VP6_DecodeFrameMbs(PB_INSTANCE *pbi)
+{
+    unsigned int row, column, i;
+    unsigned int rows = pbi->macroblockRows;
+    unsigned int columns = pbi->macroblockColumns;
+
+    if (pbi->frameType != 0) {
+        VP6_DecodeModeProbs(pbi);
+        VP6_ConfigureMvEntropyDecoder(pbi, pbi->frameType);
+        pbi->lastMode = 0;
+    } else {
+        memcpy(pbi->modeProbability, lbl_80608A38, sizeof(pbi->modeProbability));
+        memcpy(pbi->mvShortProbability, lbl_806EFC50, sizeof(pbi->mvShortProbability));
+        memcpy(pbi->mvShortTreeProbability, lbl_80608AAA, sizeof(pbi->mvShortTreeProbability));
+        memcpy(pbi->mvSignProbability, lbl_806EFC54, sizeof(pbi->mvSignProbability));
+        memcpy(pbi->mvLongBitProbability, lbl_80608AB8, sizeof(pbi->mvLongBitProbability));
+        memset(pbi->unknown_67c[0], 128, sizeof(pbi->unknown_67c[0]));
+        memset(pbi->unknown_67c[1], 128, sizeof(pbi->unknown_67c[1]));
+        memset(pbi->macroblockModes, 1, pbi->macroblockCount);
+
+        if (pbi->config.interlaced == 1)
+            memcpy(pbi->scanBands, lbl_80609378, sizeof(pbi->scanBands));
+        else
+            memcpy(pbi->scanBands, lbl_80609338, sizeof(pbi->scanBands));
+        BuildScanOrder(pbi, pbi->scanBands);
+    }
+
+    VP6_ConfigureEntropyDecoder(pbi, pbi->frameType);
+
+    for (i = 0; i < 64; ++i)
+        pbi->mergedScanOrder[i] = pbi->quantizer->scanOrder[pbi->coefficientScan[i]];
+
+    if (pbi->useHuffman)
+        ConvertBoolTrees(pbi);
+
+    if (pbi->config.interlaced == 1)
+        pbi->interlacedProbability = (unsigned char)VP6_bitread(&pbi->br, 8);
+
+    VP6_ResetAboveContext(pbi);
+    memset(pbi->fragmentScratch, 0, 6 * 64 * sizeof(short));
+
+    pbi->dcRunLength[0] = 0;
+    pbi->dcRunLength[1] = 0;
+    pbi->acRunLength[0] = 0;
+    pbi->acRunLength[1] = 0;
+
+    for (row = 3; row < rows - 3; ++row) {
+        VP6_ResetLeftContext(pbi);
+        for (column = 3; column < columns - 3; ++column)
+            VP6_DecodeMacroBlock(pbi, row, column);
     }
 }

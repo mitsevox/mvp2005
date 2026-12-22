@@ -168,6 +168,10 @@ unk/unk_80328234.cpp:
 	.rodata     start:0x805EBAC0 end:0x805F3568
 	.bss        start:0x80691614 end:0x80691DFC
 
+spch/Unk806243E0.cpp:
+	.data       start:0x806243E0 end:0x80624494
+	.bss        start:0x8069B7B8 end:0x8069BF40
+
 linkonce/pool.s:
 	.text       start:0x803414A4 end:0x80365C10
 
@@ -296,49 +300,49 @@ rcmp/maddeca.cpp:
 rcmp/madidct.cpp:
 	.text       start:0x80390EC0 end:0x803912F8
 
-spch/Unk803912F8.c:
+spch/Unk803912F8.cpp:
 	.text       start:0x803912F8 end:0x80391C68
 
-spch/spchevnt.c:
+spch/spchevnt.cpp:
 	.text       start:0x80391C68 end:0x80392B6C
 
-spch/Unk80392B6C.c:
+spch/Unk80392B6C.cpp:
 	.text       start:0x80392B6C end:0x80392BF4
 
-spch/spchinit.c:
+spch/spchinit.cpp:
 	.text       start:0x80392BF4 end:0x80392C94
 
-spch/Unk80392C94.c:
+spch/Unk80392C94.cpp:
 	.text       start:0x80392C94 end:0x803943A8
 
-spch/spchpick.c:
+spch/spchpick.cpp:
 	.text       start:0x803943A8 end:0x80394CD4
 
-spch/Unk80394CD4.c:
+spch/Unk80394CD4.cpp:
 	.text       start:0x80394CD4 end:0x80394EE4
 
-spch/spchrand.c:
+spch/spchrand.cpp:
 	.text       start:0x80394EE4 end:0x803950B4
 
-spch/Unk803950B4.c:
+spch/Unk803950B4.cpp:
 	.text       start:0x803950B4 end:0x80395250
 
-spch/spchrslv.c:
+spch/spchrslv.cpp:
 	.text       start:0x80395250 end:0x80395298
 
-spch/Unk80395298.c:
+spch/Unk80395298.cpp:
 	.text       start:0x80395298 end:0x8039539C
 
-spch/spchrule.c:
+spch/spchrule.cpp:
 	.text       start:0x8039539C end:0x80395774
 
-spch/spchsamp.c:
+spch/spchsamp.cpp:
 	.text       start:0x80395774 end:0x8039582C
 
-spch/sptick.c:
+spch/sptick.cpp:
 	.text       start:0x8039582C end:0x80395864
 
-spch/Unk80395864.c:
+spch/Unk80395864.cpp:
 	.text       start:0x80395864 end:0x803959D8
 
 vp6/allocator.cpp:
@@ -350,15 +354,18 @@ vp6/pb_globals.c:
 
 vp6/postproc.c:
 	.text       start:0x80395E18 end:0x80396ADC
+	.rodata     start:0x80607418 end:0x80607468
 
 vp6/quantize.c:
 	.text       start:0x80396ADC end:0x80396E5C
+	.rodata     start:0x80608068 end:0x80608268
 
 vp6/simpledeblocker.c:
 	.text       start:0x80396E5C end:0x80397270
 
 vp6/vfwpbdll_if.c:
 	.text       start:0x80397270 end:0x80397AB0
+	.rodata     start:0x80608490 end:0x806084B4
 
 vp6/vputil.c:
 	.text       start:0x80397AB0 end:0x80398324
@@ -942,6 +949,8 @@ realgraph/realfont/fontkern.cpp:
 
 realgraph/realfont/Unk803EB6F4.cpp:
 	.text       start:0x803EB6F4 end:0x803EB6F8
+	.data       start:0x8062C76C end:0x8062C7A0
+	.sdata      start:0x806EE9D8 end:0x806EE9E0
 
 realgraph/realshape/creates.cpp:
 	.text       start:0x803EB6F8 end:0x803EBC70

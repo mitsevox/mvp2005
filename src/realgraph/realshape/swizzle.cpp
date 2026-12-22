@@ -28,8 +28,8 @@ void GC_swizzle16(const unsigned char* source, int width, int height, int pitch,
         const int sourceRow = y * pitch;
         for (int x = 0; x < width; ++x) {
             const int tile = (x >> 3) + tileRow;
-            const int pixel = (x & 7) + row;
-            dest[(tile << 5) + pixel] = source[x + sourceRow];
+            const int offset = (tile << 5) + ((x & 7) + row);
+            dest[offset] = source[x + sourceRow];
         }
     }
 }
@@ -43,8 +43,8 @@ void GC_swizzle8(const unsigned char* source, int width, int height, int pitch, 
         const int sourceRow = y * pitch;
         for (int x = 0; x < width; ++x) {
             const int tile = (x >> 3) + tileRow;
-            const int pixel = (x & 7) + row;
-            dest[(tile << 5) + pixel] = source[x + sourceRow];
+            const int offset = (tile << 5) + ((x & 7) + row);
+            dest[offset] = source[x + sourceRow];
         }
     }
 }
@@ -59,8 +59,8 @@ void GC_swizzle4(const unsigned char* source, int width, int height, int pitch, 
         const int sourceRow = y * pitch;
         for (int x = 0; x < width; ++x) {
             const int tile = (x >> 2) + tileRow;
-            const int pixel = (x & 3) + row;
-            dest[(tile << 5) + pixel] = source[x + sourceRow];
+            const int offset = (tile << 5) + ((x & 3) + row);
+            dest[offset] = source[x + sourceRow];
         }
     }
 }

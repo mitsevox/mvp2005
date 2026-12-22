@@ -135,9 +135,9 @@ public:
     int mUnk130;                    // 0x130
     int mUnk134;                    // 0x134
     int mUnk138;                    // 0x138
-    int mUnk13C;                    // 0x13C
+    int mReplaySetting;             // 0x13C how often plays are replayed, 0 for never
     int mUnk140;                    // 0x140
-    int mUnk144;                    // 0x144
+    int mUnk144;                    // 0x144 1 turns off the replay of a missed swing
     int mUnk148;                    // 0x148
     int mUnk14C;                    // 0x14C
     int mUnk150;                    // 0x150
@@ -166,8 +166,8 @@ public:
     int mUnk1D8;                    // 0x1D8
     int mUnk1DC;                    // 0x1DC
     int mUnk1E0;                    // 0x1E0
-    int mUnk1E4;                    // 0x1E4
-    int mUnk1E8;                    // 0x1E8
+    int mBudgetDifficulty;          // 0x1E4 how much money an owner starts with, 0 to 3
+    int mHasOwnerNews;              // 0x1E8 the owner gets messages
     int mUnk1EC;                    // 0x1EC
     int mUnk1F0;                    // 0x1F0
     int mUseRatingBoost;            // 0x1F4 whether a game may raise or lower the clubs' ratings
@@ -238,6 +238,8 @@ public:
 
     // The day that is played next (0x800A2AE8).
     int GetCurrentDay() const;
+    // The day that is played now.
+    int GetDay() const { return mDay; }
     // Whether the day played now is a spring training day (0x800A2E6C).
     bool IsSpringTraining() const;
     // Whether it is a regular season day (0x800A2E90).
@@ -251,6 +253,8 @@ public:
     cSeasonAwards* mAwards;     // 0x5C
     char mPad60[4];
     cSeasonPoints* mPoints;     // 0x64
+    char mPad68[0x1C];
+    int mDay;                   // 0x84 the day that is played now
 
 private:
     static cSeason* sSeason;

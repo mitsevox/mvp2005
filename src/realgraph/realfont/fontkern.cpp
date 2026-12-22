@@ -5,9 +5,8 @@
 // Finds the adjustment for the preceding code in a glyph's own records.
 const FONTKERN* FONT_findkern16(int count, const FONTKERN* kern, int previouscode) {
     for (int i = 0; i < count; ++i) {
-        const FONTKERN* entry = &kern[i];
-        if (entry->previouscode == previouscode) {
-            return entry;
+        if (kern[i].previouscode == previouscode) {
+            return &kern[i];
         }
     }
     return 0;
@@ -16,9 +15,8 @@ const FONTKERN* FONT_findkern16(int count, const FONTKERN* kern, int previouscod
 // Finds a pair in the font-wide table, where the records carry both codes.
 const FONTKERN* FONT_findkern12(int count, const FONTKERN* kern, int previouscode, int code) {
     for (int i = 0; i < count; ++i) {
-        const FONTKERN* entry = &kern[i];
-        if (entry->previouscode == previouscode && entry->code == code) {
-            return entry;
+        if (kern[i].previouscode == previouscode && kern[i].code == code) {
+            return &kern[i];
         }
     }
     return 0;

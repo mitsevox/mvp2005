@@ -2,7 +2,7 @@
 #include "common/database/ingamedata/backend.h"
 
 #include "common/ai/scenes/scene.h"
-#include "common/database/databaseweightedrecords.h"
+#include "common/database/ownerfinances.h"
 #include "gc/exception/gameloop.h"
 #include "unk/native_render_api.h"
 #include "unk/native_render_model.h"
@@ -48,11 +48,11 @@ void cBackend::Restart()
 }
 
 // Sets the day the game is played on and its place in the schedule.
-void cBackend::SetDate(int level, int unk88, int day, int timeOfDay)
+void cBackend::SetDate(int level, int seasonGame, int day, int timeOfDay)
 {
     mConditions->mDate = fn_80329FA0(day);
     mConditions->mLevel = level;
-    mConditions->mUnk88 = unk88;
+    mConditions->mSeasonGame = seasonGame;
     mConditions->mTimeOfDay = timeOfDay;
 }
 
@@ -1288,9 +1288,9 @@ cInGameData::cInGameData() : mState(0), mWinningPitcherID(0), mLosingPitcherID(0
 
 // Sets the defaults and makes the log of plays.
 cGameConditions::cGameConditions()
-    : mPitchLog(0), mAttendance(1.0f), mUnk14(0), mUnk18(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
+    : mPitchLog(0), mAttendance(1.0f), mFanInterest(0), mVisitorStrength(0.0f), mUnk1C(2), mBackend(0), mStadium(0x57),
       mPark(0x38), mClimate(4), mUnk30(0x1F), mUnk34(0x10), mUnk38(0), mDate(lbl_806877AC), mTimeOfDay(0),
-      mLevel(4), mUnk88(-1), mUnk8C(0), mUnk90(0.0f), mUnk94(0.0f), mUnk98(0.0f), mUnk9C(0.0f)
+      mLevel(4), mSeasonGame(-1), mUnk8C(0), mUnk90(0.0f), mUnk94(0.0f), mUnk98(0.0f), mUnk9C(0.0f)
 {
     mShortGame = 0;
     if (!mPitchLog)
@@ -1337,20 +1337,19 @@ void cGameConditions::SetStadium(int stadium)
     mUnk40 = 0;
     mUnk78 = 0;
     if (mPark == PARK_OWNER) {
-        if (lbl_8061930C->GetWeightCollection()->IsInitialized()) {
-            mUnk78 = lbl_8061930C->GetWeightCollection()->GetIdList(0)->GetSelection();
-            DatabaseWeightBundle* seats =
-                (DatabaseWeightBundle*)lbl_8061930C->GetWeightCollection()->GetWeightSelection(1);
+        if (lbl_8061930C->GetOwnerStadium()->IsBuilt()) {
+            mUnk78 = lbl_8061930C->GetOwnerStadium()->GetOptions(0)->GetSelection();
+            cSeatingUpgrade* seats = (cSeatingUpgrade*)lbl_8061930C->GetOwnerStadium()->GetUpgrade(1);
             int i;
             for (i = 0; i < 5; ++i)
-                mCapacity += seats->GetCompanionValue(i);
+                mCapacity += seats->GetSectionSeats(i);
             int found[13];
             for (i = 0; i < 13; ++i)
                 found[i] = 0;
             for (i = 0; i < 13; ++i) {
                 for (int j = 0; j < 9; ++j) {
-                    if (lbl_8061930C->GetParkItems()->mUnk4->GetSavedValue(j) > 0
-                        && fn_805948D0(lbl_8061930C->GetParkItems()->mUnk4, i, j) > 0
+                    if (lbl_8061930C->GetOwnerFinances()->GetStands()->GetCount(j) > 0
+                        && lbl_8061930C->GetOwnerFinances()->GetStands()->GetStandStock(i, j) > 0
                         && !found[i]) {
                         found[i] = 1;
                         mUnk44[mUnk40] = i;
