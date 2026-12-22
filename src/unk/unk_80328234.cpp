@@ -468,6 +468,18 @@ extern "C" int lbl_806202F0;
 
 extern "C" void RegisterAnimOwner(cAnimClient* client);
 
+// A client of the given kind, listed with that kind unless it is 0.
+cAnimClient::cAnimClient(int kind, void* owner) : mRegistrationKind(0)
+{
+    InitializeRegistration(kind, owner);
+}
+
+// A client of kind 19, for the classes that name no kind.
+cAnimClient::cAnimClient(void* owner) : mRegistrationKind(0)
+{
+    InitializeRegistration(19, owner);
+}
+
 // Registers the owner and adds the client when its registration kind is nonzero.
 void cAnimClient::InitializeRegistration(int kind, void* owner)
 {
@@ -475,6 +487,14 @@ void cAnimClient::InitializeRegistration(int kind, void* owner)
     mOwner = owner;
     if (kind && mRegistrationKind == 0) {
         RegisterKind(kind);
+    }
+}
+
+// Takes the client off its list.
+cAnimClient::~cAnimClient()
+{
+    if (mRegistrationKind) {
+        Unregister();
     }
 }
 

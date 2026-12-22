@@ -21,7 +21,8 @@ struct Unk80357A80 {
     int mUnk8;
 };
 
-// A table the game gives the library. In progress: nothing in this build reads it.
+// A table the game gives the library. In progress: it has ten more virtual functions, and nothing in
+// this build reads it.
 class Unk803579C0 {
 public:
     virtual Unk80357A80* GetEntry(int index) = 0;

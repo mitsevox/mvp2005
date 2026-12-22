@@ -9,7 +9,7 @@ class cLibNode {
 public:
     cLibNode();
     virtual ~cLibNode();
-    virtual void Slot2();
+    virtual void Slot2(int event, cGameEvent* payload, int value);
 
     void DetachLinks();
     void ClearLinks();
@@ -30,9 +30,9 @@ public:
     cLibNodeUser() {}
     virtual ~cLibNodeUser() {}
     // Passes the event on to OnEvent.
-    virtual void Slot2();
+    virtual void Slot2(int event, cGameEvent* payload, int value) { OnEvent(event, payload, value); }
     // event is an eGameEvent; what payload and value hold depends on it.
-    virtual void OnEvent(int event, cGameEvent* payload, int value);
+    virtual void OnEvent(int event, cGameEvent* payload, int value) {}
 };
 
 #endif

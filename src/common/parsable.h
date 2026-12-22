@@ -9,8 +9,6 @@
 // classes built on it declare their own virtual destructors.
 class cParsable {
 public:
-    cParsable();
-
     // Reads the value from text, size bytes long, replacing what it held.
     virtual void Parse(const char* text, int size) = 0;
 };
