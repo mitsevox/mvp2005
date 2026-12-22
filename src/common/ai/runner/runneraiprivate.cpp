@@ -42,7 +42,6 @@ cPlayerAction* CreateFlyBallAction(cTPScene* scene, cPlayer* runner, cRunnerComm
 
 extern "C" {
 cPlayer* fn_801DC1CC(cFielderAI* fielder, COORD3* point, float* time);
-int fn_801B5FC4(cSubstitutionMgr* manager, int side);
 void InstallOwnedAction(cPlayerAction* action);
 cPlayer* fn_802FDA84(cSceneUnk724* insets, int index);
 extern float lbl_8061E4D8;
@@ -3638,7 +3637,7 @@ float cRunnerAIPrivate::GetRiskAllowance(cPlayer* runner, int base, int nextOut)
     const float outScales[3] = { 0.8f, 1.4f, 2.0f };
     cDefSubstitutionMgr* substitution = mManager->mDefSubstitution;
     if (substitution->IsAtOrBelowLimit(substitution->GetScheduledInningsRemaining(), 0) &&
-        fn_801B5FC4(substitution, 3) < -1)
+        substitution->GetLead(3) < -1)
         outs = 0;
     float allowance = closeness * armScale;
     allowance *= outScales[outs];

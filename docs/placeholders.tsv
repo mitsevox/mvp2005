@@ -473,6 +473,7 @@ symbol	Unk801A2400__8cTPScene	0x801A2400
 symbol	ClientSlot6__8cTPScene	0x801A27E4
 symbol	ClientSlot7__8cTPScene	0x801A2890
 symbol	ClientSlot5__8cTPScene	0x801A292C
+symbol	Unk801AE75C__15cOffStrategyMgr	0x801AE75C
 symbol	Slot8__14cStealTunables	0x801B0ACC
 symbol	Slot8__16cHitNRunTunables	0x801B108C
 symbol	Unk801B9EC0__15cUmpireDecision	0x801B9EC0

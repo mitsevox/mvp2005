@@ -104,6 +104,7 @@ enum eGameEvent {
     PLAYEREVENT_BATTERSWINGSATPITCH = 0x8E,
     PLAYEREVENT_BATTING_MILESTONE = 0x90,
     PLAYEREVENT_PITCHING_MILESTONE = 0x91,
+    TEAMEVENT_NEW_DEFENSIVE_STRATEGY = 0x92,
     TEAMEVENT_PLAYER_SUBSTITUTION = 0x93,
     TEAMEVENT_PLAYER_DOUBLESWITCH = 0x94,
     TEAMEVENT_FIELDER_SWITCH = 0x95,
@@ -408,6 +409,27 @@ public:
     cPlayer* mSecondIn;         // 0x14
     unsigned char mFirstPlace;  // 0x18 the new places in the batting order
     unsigned char mSecondPlace; // 0x19
+};
+
+// The defense lines up another way than before.
+class cNewDefensiveStrategyEvent : public cGameEvent {
+public:
+    cNewDefensiveStrategyEvent(int byManager, int oldInfield, int infield, int oldOverride,
+                               int override, int oldOutfield, int outfield, int oldDepth, int depth)
+        : cGameEvent(TEAMEVENT_NEW_DEFENSIVE_STRATEGY), mByManager(byManager),
+          mOldInfield(oldInfield), mInfield(infield), mOldOverride(oldOverride),
+          mOverride(override), mOldOutfield(oldOutfield), mOutfield(outfield), mOldDepth(oldDepth),
+          mDepth(depth) {}
+
+    int mByManager;   // 0x08 0 when the setup for a play chose it, 1 when it changed after that
+    int mOldInfield;  // 0x0C the alignments as cDefStrategyMgr numbers them, before and after
+    int mInfield;     // 0x10
+    int mOldOverride; // 0x14
+    int mOverride;    // 0x18
+    int mOldOutfield; // 0x1C
+    int mOutfield;    // 0x20
+    int mOldDepth;    // 0x24
+    int mDepth;       // 0x28
 };
 
 // One player comes in for another.
