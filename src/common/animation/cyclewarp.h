@@ -1,5 +1,4 @@
-// cCycleTimeWarp takes its name from its retail tuning record. In progress: the playback
-// adjustment is declared for the warp interface.
+// cCycleTimeWarp takes its name from its retail tuning record.
 #ifndef CYCLEWARP_H
 #define CYCLEWARP_H
 

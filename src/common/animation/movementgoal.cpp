@@ -308,10 +308,9 @@ int cGoalMovement::Update(cPlayer* player) {
 void cGoalMovement::SetStartTime(cPlayer* player) {
     if (mUnk70 > 0.0f)
         return;
-    if (mUnk70 != 0.0f)
-        return;
-    if (IsAnimationCode3_4_7Or16(player, 0) || IsAnimationCode20(player, 0)
-        || IsAnimationCode28(player, 0)) {
+    if (mUnk70 == 0.0f
+        && (IsAnimationCode3_4_7Or16(player, 0) || IsAnimationCode20(player, 0)
+            || IsAnimationCode28(player, 0))) {
         float now = player->mScene->GetLiveTime();
         float speed = mUnk78;
         mUnk78 = (player->mFloat728 + player->mFloat724) * 0.5f;
@@ -361,10 +360,8 @@ float cGoalMovement::LimitSpeed(cPlayer* player, float speed, cChooseTarget* tar
     float fastest = player->mFloat72C;
     if (mUnk7C > 0.0f)
         fastest = mUnk7C;
-    if (mUnk4C != 2 && mUnk4C != 4) {
-        if (mUnk78 > 0.0f)
-            slowest = mUnk78;
-    }
+    if (mUnk4C != 2 && mUnk4C != 4 && mUnk78 > 0.0f)
+        slowest = mUnk78;
     if (mUnkFlag17) {
         if (!mUseUnk7C && !target)
             fastest *= 1.15f;
@@ -380,7 +377,8 @@ float cGoalMovement::LimitSpeed(cPlayer* player, float speed, cChooseTarget* tar
     return result;
 }
 
-// Which of the player's gaits a speed falls to: 0 a walk, 1 a jog, 2 a run.
+// Which of the player's gaits a speed falls to: 0 a walk, 1 a jog, 2 a run. The speed at which a run
+// would become a sprint is worked out as well, but nothing uses it.
 int cGoalMovement::GetGait(cPlayer* player, float speed) {
     float walk = player->mFloat720;
     float jog = player->mFloat724;
@@ -432,10 +430,8 @@ float cGoalMovement::GetFinalHeading(cPlayer* player, cChooseTarget* target, flo
 
 // The heading from one point to another once the player has taken a step the way they face.
 float cGoalMovement::GetHeadingAfterStep(COORD3 from, COORD3 to, float heading, float step) {
-    if (step != 0.0f) {
-        COORD3 way = Scale(HeadingDirection(heading), step);
-        AddTo(from, way);
-    }
+    if (step != 0.0f)
+        AddTo(from, Scale(HeadingDirection(heading), step));
     float result = GetHeading(Subtract(to, from));
     return result;
 }

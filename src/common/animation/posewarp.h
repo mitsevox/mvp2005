@@ -5,7 +5,7 @@
 #include "realcore/realmath.h"
 
 // Locks an authored limb while shifting the player's pose. Retail names the class through
-// the name query and tuning registry. In progress: the pose adjustment is external.
+// the name query and tuning registry.
 class cLimbLockWarp : public cAnimationWarp {
 public:
     cLimbLockWarp();
@@ -32,7 +32,7 @@ private:
 };
 
 // Applies heading correction during playback. Retail names the class through the name query
-// and tuning registry. In progress: the per-pose adjustment is external.
+// and tuning registry.
 class cHeadingWarp : public cAnimationWarp {
 public:
     cHeadingWarp();
@@ -60,7 +60,7 @@ private:
 extern "C" const char* lbl_8061E89C;
 
 // Applies translation correction during playback. Retail names the class through the name
-// query and tuning registry. In progress: the per-pose adjustment is external.
+// query and tuning registry.
 class cTranslationWarp : public cAnimationWarp {
 public:
     cTranslationWarp();

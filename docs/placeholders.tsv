@@ -169,7 +169,9 @@ declared	cMovementRequest::GetUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUnk34	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUnk38	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUnk40	src/common/animation/movementgoal.h
+declared	cMovementRequest::PassUnk54	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUnk7C	src/common/animation/movementgoal.h
+declared	cMovementRequest::PassUnk98	src/common/animation/movementgoal.h
 declared	cMovementRequest::PassUseUnk7C	src/common/animation/movementgoal.h
 declared	cMovementRequest::RaiseUnk0C	src/common/animation/movementgoal.h
 declared	cMovementRequest::SetUnk34	src/common/animation/movementgoal.h
@@ -698,6 +700,7 @@ symbol	HasUnkNodeKind__13cGoalMovement	0x8028F848
 symbol	SetUnk60__19cUserPickupBallGoali	0x8029B6F0
 symbol	IsUnkCCZero__19cUserPickupBallGoal	0x8029D7C4
 symbol	Slot8__9cHandAnim	0x802A8D24
+symbol	SetUnk10__24cDoublePlayPossibleEventf	0x802A9B84
 symbol	SceneSlot4__10cAnimActor	0x802AB810
 symbol	SceneSlot5__10cAnimActori	0x802AB818
 symbol	ChooserSlot13__7cRandomP7cChoiceP14cChooseContext	0x802AC850

@@ -130,7 +130,7 @@ void cHeadingWarp::Apply(cWarpPlayback*, cChoice*, cChooseContext* context, cWar
         return;
     cPlayer* player = context->GetPlayer();
     if (player->mInt95C < player->mInt958) {
-        COORD4 way = MakePoint(Subtract(player->mPosition, mStartPosition), 0.0f);
+        COORD4 way = MakePoint(Subtract(player->mPosition, mStartPosition), 1.0f);
         float turn = AngleBetween(player->mNodes618[0]->GetHeading(), mStartHeading);
         cSceneObject frame;
         frame.SetHeadingAngle(turn - player->mFloat954 * player->mInt95C);

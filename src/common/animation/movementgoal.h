@@ -66,8 +66,6 @@ public:
     void PassUnk34(int value);
     void PassUnk38(int value);
     void PassUnk40(int value);
-    void PassUnk54(int value);
-    void PassUnk98(cPlayer* player);
     void PassFlag12(int value);
     void PassFlag13(int value);
     void PassUseUnk7C(int value);
@@ -200,8 +198,6 @@ private:
 inline void cMovementRequest::PassUnk34(int value) { mMovement->mUnk34 = value; }
 inline void cMovementRequest::PassUnk38(int value) { mMovement->mUnk38 = value; }
 inline void cMovementRequest::PassUnk40(int value) { mMovement->mUnk40 = value; }
-inline void cMovementRequest::PassUnk54(int value) { mMovement->mUnk54 = value; }
-inline void cMovementRequest::PassUnk98(cPlayer* player) { mMovement->mUnk98 = player; }
 inline void cMovementRequest::PassFlag12(int value) { mMovement->mFlag12 = value; }
 inline void cMovementRequest::PassFlag13(int value) { mMovement->mFlag13 = value; }
 inline void cMovementRequest::PassUseUnk7C(int value) { mMovement->mUseUnk7C = value; }

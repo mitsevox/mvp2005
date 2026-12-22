@@ -226,9 +226,9 @@ int cMoveGoal::IsFinished(cPlayer* player, cChooseTarget* target)
     return 0;
 }
 
-// Whether the mode's animation can start now: the player still has the ground it covers ahead of
-// them, faces the point and would not run past it more than two feet off, and is not already in one
-// of the animations that end a run.
+// Whether the mode's animation can start now: it covers the ground that is left to within a foot, the
+// player faces the point to within 45 degrees and would pass it by less than two feet, and they are
+// not in an animation that has to end first.
 bool cMoveGoal::CanStartAnimation(cPlayer* player)
 {
     COORD3 reach = mTimeCache->GetPosition(0);
@@ -252,6 +252,7 @@ bool cMoveGoal::CanStartAnimation(cPlayer* player)
                 return false;
             }
         }
+        // The first five have to end first. Any other animation can go over into the mode's.
         switch (kind) {
         case 0x7133B4CB:
         case 0x97F6F9F4:
@@ -278,7 +279,7 @@ bool cMoveGoal::CanStartAnimation(cPlayer* player)
     return false;
 }
 
-// The animation for a mode. The second argument, the player's own animation, is not used.
+// The animation for a mode. Callers also give the animation the player is in, which is not read.
 unsigned int cMoveGoal::GetAnimation(int mode, unsigned int)
 {
     unsigned int animation = 0;
@@ -526,7 +527,7 @@ void cMoveGoal::RollReach(cPlayer*, cTPScene* scene) {
 }
 
 // Measures the way to the goal's point: how far it is, how far ahead of the player, and by how much
-// they would miss it running straight on. The last argument is not used.
+// they would miss it running straight on. The last argument, set the first time, is not read.
 void cMoveGoal::MeasureWay(cPlayer* player, cChooseTarget* target, int)
 {
     if (mHasDestination) {
@@ -638,7 +639,8 @@ int cMoveGoal::ChooseReachModeFromFieldPosition(cPlayer* player)
     return mode;
 }
 
-// Whether the catcher waits at home plate, within 2.25 feet of a spot 20 inches to its side.
+// Whether the catcher waits at home plate, within 2.25 feet of a spot 20 inches to its side. The way
+// they face is compared with a right angle, but the answer is not used.
 int cMoveGoal::IsCatcherAtPlate(cPlayer* catcher)
 {
     if (catcher && catcher->mSlot == 1) {
@@ -797,6 +799,7 @@ void cMoveGoal::SelectMovement(cPlayer* player, cChooseTarget* target, int event
     } else {
         node->PlayAhead(target, animation, key, &left, flags | 2);
     }
+    // Without a time to stop at, the plan ends on the goal's point.
     bool openEnded = time < 0.0f;
     if (openEnded && mHasDestination)
         target->PlaceAt(GetDestination());
@@ -852,7 +855,7 @@ void cMoveGoal::PrepareReachDestination(cPlayer* player)
         mMovement->SetUnk78(rate);
     }
     if (mFlag14) {
-        PassUnk54(8);
+        mMovement->mUnk54 = 8;
         PassFlag12(mFlag13);
     }
 }
@@ -914,7 +917,8 @@ bool cMoveGoal::HasSameGoal(const cMoveGoal* other, cPlayer* player)
             if (mMode != other->GetMode())
                 return false;
             if (other->mHasDirection && mHasDirection
-                && Abs(AngleBetween(Heading(other->mDirection), Heading(mDirection))) >= 0.2617994f)
+                && Abs(AngleBetween(Heading(other->mDirection), Heading(mDirection)))
+                    >= 3.141593f / 12.0f)
                 return false;
         }
         if (other->mFlag20) {

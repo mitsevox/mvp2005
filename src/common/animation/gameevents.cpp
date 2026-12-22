@@ -3,32 +3,38 @@
 #include "common/ai/general/gameevent.h"
 #include "common/ai/player/player.h"
 
+// The base the runner is after.
 void cStealThrowEvent::SetBase(int base)
 {
     mBase = base;
 }
 
+// The base the pitcher throws to.
 void cPickoffThrowEvent::SetBase(int base)
 {
     mBase = base;
 }
 
+// The two runners the fielders could get out.
 void cDoublePlayPossibleEvent::SetRunners(cPlayer* first, cPlayer* second)
 {
     mFirstRunner = first;
     mSecondRunner = second;
 }
 
+// Unknown use: a number that goes with the two runners.
 void cDoublePlayPossibleEvent::SetUnk10(float value)
 {
     mUnk10 = value;
 }
 
+// The runner who is chased.
 void cChaseRunnerEvent::SetRunner(cPlayer* runner)
 {
     mRunner = runner;
 }
 
+// The fielder who chases them.
 void cChaseRunnerEvent::SetFielder(cPlayer* fielder)
 {
     mFielder = fielder;
@@ -54,6 +60,7 @@ void cRunnerReachedBaseEvent::Set(int base, cPlayer* runner, int how, int change
     mChanged = changed;
 }
 
+// Who caught what kind of ball, and two numbers whose use is unknown.
 void cCaughtEvent::Set(cPlayer* player, int unk10, int kind, int unk14)
 {
     mPlayer = player;
@@ -62,6 +69,7 @@ void cCaughtEvent::Set(cPlayer* player, int unk10, int kind, int unk14)
     mUnk14 = unk14;
 }
 
+// How a runner was put out: who threw, who tagged, at which base and how far from it.
 void cRunnerOutEvent::Set(int kind, unsigned char runner, int base, unsigned char thrower,
                           unsigned char fielder, float baseDistance)
 {

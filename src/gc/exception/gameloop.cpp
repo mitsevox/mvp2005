@@ -67,7 +67,7 @@ extern int lbl_8061B928;
 extern int gIsPitcherShowdown;
 extern int lbl_8061B930;
 extern int lbl_8061B934;
-extern int lbl_8061E770[2];
+extern int gRunSpeedsMeasured[2];
 extern int lbl_8061EE14;
 
 // The loop starts with no scenes. The first one made is also the one the rest of the game asks for.
@@ -348,7 +348,7 @@ int cGameLoop::LoadGameAssets(cBackend* setup)
     renderManager->mDepthOfField.Initialize();
     renderManager->CreateTextureTarget();
     for (int i = 0; i < 2; ++i)
-        lbl_8061E770[i] = 0;
+        gRunSpeedsMeasured[i] = 0;
 
     cAssetManager* assetManager = lbl_8061E978;
     assetManager->MountModelArchives();

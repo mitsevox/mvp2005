@@ -1,5 +1,5 @@
 // The rotation and placement warp classes take their names from the retail tuning records.
-// Several playback methods are still in progress.
+// In progress: cFudgePosRotWarp::Fit is declared only.
 #ifndef ROTATIONWARP_H
 #define ROTATIONWARP_H
 

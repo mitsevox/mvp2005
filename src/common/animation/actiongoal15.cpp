@@ -169,7 +169,8 @@ void cActionGoal17::Reset()
 }
 
 // Shares what the step is still short of its place in the box over the frames left before the feet
-// land. Returns 1 once they have.
+// land: by a longer or shorter stride along an axis on which the step covers more than 10 feet, else by
+// moving the player over. Returns 1 once the feet have landed.
 int cActionGoal17::FitStep(cPlayer* player)
 {
     cChooseTarget target(player);
@@ -195,11 +196,11 @@ int cActionGoal17::FitStep(cPlayer* player)
             COORD3 planned = Subtract(end, position);
             float stretchX = 1.0f;
             float stretchZ = 1.0f;
-            if (Abs(planned.x) > 0.01f) {
+            if (Abs(planned.x) > 120.0f) {
                 shift.x = 0.0f;
                 stretchX = wanted.x / planned.x;
             }
-            if (Abs(planned.z) > 0.01f) {
+            if (Abs(planned.z) > 120.0f) {
                 shift.z = 0.0f;
                 stretchZ = wanted.z / planned.z;
             }

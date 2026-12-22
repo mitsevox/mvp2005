@@ -144,8 +144,8 @@ cGenericTimeWarp::~cGenericTimeWarp()
 {
 }
 
-// Mode 0 plays a run at the speed the player covers the ground. Mode 1 plays a pitch so that the
-// ball leaves the hand on a whole frame.
+// Mode 0 plays a run at the speed the player covers the ground, as a share of 10 metres a second.
+// Mode 1 plays a pitch so that the ball leaves the hand on a whole frame.
 void cGenericTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cChooseContext* context)
 {
     cPlayer* player = context->GetPlayer();
@@ -153,7 +153,7 @@ void cGenericTimeWarp::AdjustTime(cWarpPlayback* playback, cChoice* choice, cCho
         return;
     switch (mMode) {
     case 0: {
-        float speed = player->mRecord734.Get(kValue01) * 0.00254f;
+        float speed = player->mRecord734.Get(kValue01) / 393.7008f;
         float ratio = GetRunSpeedRatio(player);
         float rate = speed / ratio;
         float scale = player->mModelScaleFactor;

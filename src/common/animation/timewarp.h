@@ -4,8 +4,8 @@
 #include "common/animation/animationwarp.h"
 #include "realcore/realmath.h"
 
-// A swing playback warp. In progress: retail supplies the class and tuning names;
-// the playback routine and the warp inputs are still being recovered.
+// Speeds a swing up or slows it down so that the bat gets to the ball in time. Retail supplies the
+// class and tuning names. The two limits are read from the tuning data, but AdjustTime has its own.
 class cSwingTimeWarp : public cAnimationWarp {
 public:
     cSwingTimeWarp();
@@ -25,8 +25,8 @@ private:
     float mMaxWarpPercent;
 };
 
-// A time warp bounded by two animation events. In progress: retail supplies the
-// class name and the start/end settings; the playback inputs remain incomplete.
+// Changes the speed between two animation events. Retail supplies the class name and the start and
+// end settings.
 class cTimeWarp : public cAnimationWarp {
 public:
     cTimeWarp();
@@ -46,8 +46,8 @@ private:
     unsigned int mEnd;
 };
 
-// Selects between scaling run speed and timing a pitch release. In progress:
-// retail supplies the class name and the knobs used by the playback routine.
+// Selects between scaling run speed and timing a pitch release. Retail
+// supplies the class name and the settings.
 class cGenericTimeWarp : public cAnimationWarp {
 public:
     cGenericTimeWarp();
@@ -67,8 +67,7 @@ private:
     int mMode;
 };
 
-// Adjusts a repeating animation in time and space. In progress: retail supplies
-// the class and switch names; the playback hooks are partially understood.
+// Adjusts a repeating animation in time and space. Retail supplies the class and switch names.
 class cCycleTimeSpaceWarp : public cAnimationWarp {
 public:
     cCycleTimeSpaceWarp();
