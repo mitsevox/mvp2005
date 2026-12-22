@@ -104,6 +104,7 @@ void cFETradeBlock::UpdateLists() {
     UpdateTeam();
     UpdateBlock();
 }
+
 // The answer to the question whether to put the player on the block.
 void cFETradeBlock::OnAddAnswer(int choice, cFEMenuScreen* owner) {
     cFETradeBlock* screen = (cFETradeBlock*)owner;

@@ -28,9 +28,9 @@ public:
 
     void Unk80473440();
     void Unk80473560();
-    static void OnSimulationDone(cFEFOffSeasonMenu* screen, int unused);
+    static void OnFinished(cFEMenuScreen* screen);
     static void OnSimulateAnswer(int choice, cFEMenuScreen* owner);
-    static void OnNextPhaseAnswer(int choice, cFEMenuScreen* owner);
+    static void OnQuitAnswer(int choice, cFEMenuScreen* owner);
 
 private:
     cFEGridGroup* mCell;

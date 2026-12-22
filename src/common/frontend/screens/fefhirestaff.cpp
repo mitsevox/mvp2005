@@ -203,9 +203,8 @@ int cFEFHireStaff::GetPosition() {
 void cFEFHireStaff::UpdateTeamStaff() {
     int field = fn_8008FE14(GetPosition());
     int role = fn_8008FD78(GetPosition());
-    int staff = lbl_8061930C->ReadPayloadReferenceByKey(field, mTeamKey);
-    mTeamStaff = staff;
-    Unk804C6D00(mTeamGrid, 0, staff, role);
+    mTeamStaff = lbl_8061930C->ReadPayloadReferenceByKey(field, mTeamKey);
+    Unk804C6D00(mTeamGrid, 0, mTeamStaff, role);
     mTeamGrid->SetHighlighted(true);
     if (mActiveGrid != mTeamGrid)
         mTeamGrid->SetHighlighted(false);

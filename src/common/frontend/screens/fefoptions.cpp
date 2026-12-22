@@ -42,7 +42,7 @@ void cFEFOptions::OnEnter() {
     navBar->AddBack();
     navBar->AddAccept();
     cFEText* text = cFEManager::Get()->GetScreen("TITLETEXT")->Get("TITLE", true)->AsText();
-    if (cFESettings::Get()->mStamp == 1) {
+    if (cFESettings::Get()->mStamp == FE_STAMP_TRANSACTIONS) {
         mCell = GetPath("TRANSACTIONS/TRANSACTGRID")->AsGridGroup();
         Get("ROSTERS", true)->SetVisible(false);
         Get("SPRINGROSTERS", true)->SetVisible(false);
@@ -138,6 +138,7 @@ void cFEFOptions::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
     mCell->SetHighlighted(enabled);
 }
+
 // Asks whether to let the computer set the rosters.
 void cFEFOptions::AskAutoRosters() {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");

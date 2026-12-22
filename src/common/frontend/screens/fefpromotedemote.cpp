@@ -174,7 +174,7 @@ void cFEFPromoteDemote::PickFromLeft(int row) {
             if (mUnk158 == -1) {
                 mUnk154 = row;
                 mLeftGrid->SetCellSelected(row, 1, true);
-                if (lbl_8061930C->GetIndexedRowWordCount(mUnk25C) <= 24)
+                if (lbl_8061930C->GetIndexedRowWordCount(mUnk25C) < 25)
                     Unk8048856C();
                 else
                     Unk80488A14();
@@ -202,7 +202,7 @@ void cFEFPromoteDemote::PickFromRight(int row) {
             if (mUnk154 == -1) {
                 mUnk158 = row;
                 mRightGrid->SetCellSelected(row, 1, true);
-                if (lbl_8061930C->GetIndexedRowWordCount(mUnk258) <= 24)
+                if (lbl_8061930C->GetIndexedRowWordCount(mUnk258) < 25)
                     Unk804886DC();
                 else
                     Unk80488B74();

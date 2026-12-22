@@ -5,7 +5,7 @@
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
 
-// Goes on to the next part of the season.
+// Ends the season of the franchise and gets the clubs ready for the next one.
 extern "C" void fn_800A2030(cSeason* season, int);
 
 // Starts with nothing looked up or chosen.
@@ -42,7 +42,7 @@ bool cFEFOwnerRetire::OnDownReleased(int pad) {
     return true;
 }
 
-// The only command goes on with the season.
+// The only command ends the season of the franchise and goes on to the ADVANCE screen.
 void cFEFOwnerRetire::OnNavBar(int command, int pad) {
     if (!command) {
         fn_800A2030(cSeason::Get(), 0);

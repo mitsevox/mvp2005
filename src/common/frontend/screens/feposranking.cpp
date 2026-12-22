@@ -100,8 +100,9 @@ bool cFEPosRanking::OnNext2(int pad) {
 bool cFEPosRanking::OnNext2Released(int pad) {
     return false;
 }
+
 // Moves the list in use on by itself where it can.
-bool cFEPosRanking::StepActiveGrid(int unused) {
+bool cFEPosRanking::StepActiveGrid() {
     if (!mActiveList)
         return Unk80459F14();
     if (mActiveList == 1)

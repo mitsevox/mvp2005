@@ -51,9 +51,9 @@ public:
     void ShowForNewJob();
     void Unk8049FC58(int value);
     int FindTeamAtLevel(int level, int organization);
-    void StartChoice(int unused1, int unused2);
+    void StartChoice();
     static void OnRefuseAnswer(int choice, cFEMenuScreen* owner);
-    static void OnWaitOver(int unused1, int unused2);
+    static void OnWaitOver(cFEMenuScreen* screen);
 
 private:
     int mUnk134;

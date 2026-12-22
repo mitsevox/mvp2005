@@ -83,7 +83,8 @@ void cFEFTopBar::LockLeague(bool locked) {
     mLeagueSpin->SetVisible(!locked);
     mHasLeague = !locked;
 }
-// Hides the team and shows the league alone.
+
+// Hides the team and the league, which can then not be changed either.
 void cFEFTopBar::HideTeam() {
     mTeamName->SetVisible(false);
     mTeamNameShadow->SetVisible(false);

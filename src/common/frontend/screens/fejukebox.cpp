@@ -109,7 +109,7 @@ bool cFEJukebox::OnRightReleased(int pad) {
 
 // Turns the nine songs on and off again as they were when the screen opened.
 void cFEJukebox::RestoreSongs() {
-    for (unsigned int song = 0; song <= 8; song++)
+    for (unsigned int song = 0; song < 9; song++)
         SongPlayer::Get()->SetSongOn(song, IsSongOn(mSongsBefore, song));
 }
 

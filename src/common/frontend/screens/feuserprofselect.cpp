@@ -21,9 +21,9 @@ void cFEUserProfSelect::Init() {
     mProfiles = Get("PROFILES", true)->AsGridGroup();
     mProfiles->SetHighlightsRow(true);
     mInfo = Get("INFO", true)->AsGroup();
-    if (cFESettings::Get()->mStamp == 77) {
+    if (cFESettings::Get()->mStamp == FE_STAMP_EDIT) {
         mUnk13C = 1;
-    } else if (cFESettings::Get()->mStampFlags & 0x200) {
+    } else if (cFESettings::Get()->mStampFlags & FE_STAMP_FLAG_SAVE_TO_DB_ON_ACCEPT) {
         mUnk13C = 2;
     }
 }

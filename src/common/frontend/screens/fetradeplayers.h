@@ -67,7 +67,7 @@ public:
     void SetMode(int mode);
     void ShowBothTeams();
     void Unk80514DB0(cTradeSide* side);
-    static void OnMessageClosed(int unused1, int unused2);
+    static void OnPlayerInfoClosed(int unused1, int unused2);
     void Unk8051667C();
     static void OnRefusalClosed(int choice, cFEMenuScreen* owner);
     static void OnTradeAnswer(int choice, cFETradePlayers* screen);

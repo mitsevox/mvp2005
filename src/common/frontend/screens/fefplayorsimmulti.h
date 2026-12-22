@@ -43,7 +43,7 @@ public:
     void SetUnk1AC(int value);
 
     void Unk8047B15C();
-    static void OnLeaveAnswer(int choice, cFEMenuScreen* owner);
+    static void OnSkipAnswer(int choice, cFEMenuScreen* owner);
     static void OnPopupClosed(cFEFPlayOrSimMulti* screen, int unused);
     void UpdateNavBar();
     bool AreAllGamesDone();

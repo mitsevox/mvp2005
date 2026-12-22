@@ -43,11 +43,13 @@ void cFECreateaplayer::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
 // that is made here than for one of the game.
 bool cFECreateaplayer::OnBack(int pad) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
-    int textId = 14999;
+    int textId;
     gOverrideHatDecision = lbl_806221F8;
     gWearingHat = lbl_806221FC;
     if (mMode != 1)
         textId = 14958;
+    else
+        textId = 14999;
     popup->Set(this, OnLeaveAnswer, MayNotLeave, textId, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
     popup->Open();
     return true;
@@ -167,7 +169,7 @@ void cFECreateaplayer::OpenKeyboard() {
 // Names the way out: one for a changed player, one for a new one.
 void cFECreateaplayer::GetNextScreen(char* name) {
     name[0] = 0;
-    if (cFESettings::Get()->mStamp == 46)
+    if (cFESettings::Get()->mStamp == FE_STAMP_EDITCREATEDPLAYER)
         strcpy(name, "DONEEDIT");
     else
         strcpy(name, "DONECREATE");

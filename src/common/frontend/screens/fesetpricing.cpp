@@ -60,6 +60,7 @@ bool cFESetPricing::OnPointer(cFEElement* element, int row, int column, int valu
     OnNavBar(1, 0);
     return true;
 }
+
 // Leaves, or opens the screen of the selected row.
 void cFESetPricing::OnNavBar(int command, int pad) {
     cFEScreenName name;

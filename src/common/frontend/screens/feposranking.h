@@ -54,7 +54,7 @@ public:
     void Unk8045AC2C();
     bool Unk80459F14();
     bool Unk80459F5C();
-    bool StepActiveGrid(int unused);
+    bool StepActiveGrid();
 
 private:
     char mPad134[0x8]; // Not read yet.

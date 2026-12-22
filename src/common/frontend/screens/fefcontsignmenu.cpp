@@ -8,8 +8,8 @@
 #include "common/frontend/fepopup.h"
 #include "common/frontend/screens/feautocomplete.h"
 
-// Closes a round of signings of the season; the number says whether the computer goes on with it.
-extern "C" void fn_800A2F9C(cSeason* season, int);
+// Handles the event the season has stopped at.
+extern "C" int fn_800A2F9C(cSeason* season, int);
 
 // Releases the players of an organization who have no contract.
 extern "C" void fn_80560A24(unsigned int organization);

@@ -78,6 +78,7 @@ bool cFEFEmail::OnRightReleased(int pad) {
     mTitles->OnRightReleased();
     return true;
 }
+
 // Asks whether to delete the selected message, or every message of the folder.
 void cFEFEmail::AskDelete(cFEMenuScreen* owner, int all) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->GetScreen("POPUP");
@@ -124,7 +125,7 @@ void cFEFEmail::ShowFolderTitles() {
     unsigned short title[128];
     unsigned short format[16];
     unsigned short number[16];
-    for (int i = 0; i <= 3; i++) {
+    for (int i = 0; i < 4; i++) {
         int count = CountEmails(i);
         USTR_strcpy(title, lbl_8061977C->GetText(Unk804ACAFC(i)));
         if (count) {
@@ -156,12 +157,12 @@ bool cFEFEmail::OnPointer(cFEElement* element, int row, int column, int value) {
         name = "EMAILITEM";
         Unk804ACD0C(column);
         cFEManager::Get()->GoToScreen(name.mText, this);
-    } else {
-        if (element != mTitles)
-            return false;
+    } else if (element == mTitles) {
         mTitles->GetCell(0, mFolder)->SetHighlighted(false);
         mFolder = value;
         Unk804AC564();
+    } else {
+        return false;
     }
     return true;
 }

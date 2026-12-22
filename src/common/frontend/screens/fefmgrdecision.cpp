@@ -65,7 +65,8 @@ bool cFEFMgrDecision::OnBack(int pad) {
     return true;
 }
 
-// Asks one more question before the day begins; the first choice goes on with it.
+// Asks one more question before the day begins. Both answers go on with it; the first also turns an
+// option of the saved game off.
 void cFEFMgrDecision::AskBeforeDay() {
     mPopup->Unk2A0(0);
     mPopup->Set(this, Unk8046E354, 0, 19790, 2, -1, 1, 1000, 1001, 0, 0, 0, 0);

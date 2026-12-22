@@ -49,9 +49,9 @@ void cFEFPlayOrSimMulti::ShowNoGame(int row) {
     mGameGrid->GetCell(row, 0)->AsGroup()->Get("CELL", true)->AsGridGroup()->SetEnabled(false);
 }
 
-// The answer to the question how to leave: with the first choice nothing happens, with the second
-// the games that are left are done with first.
-void cFEFPlayOrSimMulti::OnLeaveAnswer(int choice, cFEMenuScreen* owner) {
+// The answer to the question that comes when games before the selected one are still open: with no,
+// one of the settings that OnNavBar changed is put back; with yes, those games are done first.
+void cFEFPlayOrSimMulti::OnSkipAnswer(int choice, cFEMenuScreen* owner) {
     cFEFPlayOrSimMulti* screen = (cFEFPlayOrSimMulti*)owner;
     int column = screen->Get("GAMEGRID", true)
                      ->AsGridGroup()
@@ -79,7 +79,7 @@ void cFEFPlayOrSimMulti::OnPopupClosed(cFEFPlayOrSimMulti* screen, int unused) {
 }
 
 // Offers what can be done with the selected game: play or simulate it, see its result, or nothing.
-// Once no game is left to play only going on is offered.
+// Once no game is left to play, going on is offered beside the result.
 void cFEFPlayOrSimMulti::UpdateNavBar() {
     int game = mGameGrid->GetRow();
     mNavBar->Attach(this);

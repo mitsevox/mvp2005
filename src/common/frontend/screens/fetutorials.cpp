@@ -6,6 +6,7 @@
 
 #include <string.h>
 
+// Empties the cache of loaded archives.
 extern "C" void fn_800E2BAC();
 
 // Has no state of its own.
@@ -46,7 +47,7 @@ bool cFETutorials::OnDownReleased(int pad) {
     return true;
 }
 
-// Starts the tutorial that is selected.
+// Opens the tutorial that is selected, once the loaded archives are dropped.
 bool cFETutorials::OnAccept(int pad) {
     fn_800E2BAC();
     cFEManager::Get()->GoToNextScreen(this);

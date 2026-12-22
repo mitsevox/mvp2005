@@ -108,6 +108,7 @@ void cFEMainMenu::SetEnabled(bool enabled) {
     cFEMenuScreen::SetEnabled(enabled);
     Get("CELL", true)->AsGridGroup()->SetHighlighted(enabled);
 }
+
 // The first command opens the profiles, the second a screen for testing stadiums.
 void cFEMainMenu::OnNavBar(int command, int pad) {
     if (!command) {

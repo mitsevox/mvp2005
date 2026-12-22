@@ -18,7 +18,7 @@
 // The field of an organization that holds its team at a level.
 extern "C" int fn_80083FC0(int level);
 
-// Goes on to the next part of the season.
+// Ends the season of the franchise and gets the clubs ready for the next one.
 extern "C" void fn_800A2030(cSeason* season, int);
 
 // Gives the user another team.
@@ -260,7 +260,7 @@ void cFEFTeamGoals::SelectTeamShapes(int team) {
 }
 
 // The goals were turned down: the user may choose a team again.
-void cFEFTeamGoals::StartChoice(int unused1, int unused2) {
+void cFEFTeamGoals::StartChoice() {
     mUnk140 = 0;
     mUnk144 = 1;
     mCanChangeTeam = true;
@@ -326,6 +326,7 @@ void cFEFTeamGoals::OnExit() {
     cFEMenuScreen::OnExit();
     cFEPictureLoader::Get()->CancelLoads();
 }
+
 // Goes on: an owner hires the staff next, a manager goes back to the page the screen started with.
 void cFEFTeamGoals::OnNavBar(int command, int pad) {
     if (!command) {
@@ -343,8 +344,8 @@ void cFEFTeamGoals::OnNavBar(int command, int pad) {
     }
 }
 
-// The time of the waiting box is over: it may close, and the season goes on.
-void cFEFTeamGoals::OnWaitOver(int unused1, int unused2) {
+// The time of the waiting box is over: it may close, and the season of the franchise ends.
+void cFEFTeamGoals::OnWaitOver(cFEMenuScreen* screen) {
     cFEPopup* popup = (cFEPopup*)cFEManager::Get()->FindScreen("POPUP");
     popup->Unk2A8(0);
     popup->EndWait();

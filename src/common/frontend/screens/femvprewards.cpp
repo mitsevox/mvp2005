@@ -66,6 +66,7 @@ bool cFEMvpRewards::OnRightReleased(int pad) {
     mCell->OnRightReleased();
     return true;
 }
+
 // The pointer works like the accept button.
 bool cFEMvpRewards::OnPointer(cFEElement* element, int row, int column, int value) {
     OnAccept(GetId());
@@ -77,7 +78,7 @@ void cFEMvpRewards::Unk240() {
     int column = mCell->GetColumn();
     if (mUnk13C != column) {
         mUnk13C = column;
-        for (int i = 1; i <= 4; i++)
+        for (int i = 1; i < 5; i++)
             mCell->GetCell(0, i)->Get("UNLOCKED", true)->SetVisible(i == mUnk13C);
     }
 }

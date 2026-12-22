@@ -169,7 +169,7 @@ void cFEFViewStaff::UpdateNavBar() {
         mNavBar->Remove(1);
     else
         mNavBar->AddBack(0);
-    if (cFESettings::Get()->mStamp == 19)
+    if (cFESettings::Get()->mStamp == FE_STAMP_TEAMGOALSMODE_ORGANIZATION_INFO)
         mNavBar->Add(2, 19874, 2);
     else
         mNavBar->Add(0, 23302, 1);

@@ -30,7 +30,7 @@ public:
     virtual void Unk238();
     virtual bool OnPointer(cFEElement* element, int row, int column, int value);
 
-    float Unk804920B8(int value);
+    void Unk804920B8(int value);
     void CheerPlay();
     void Unk804983A8();
     void Unk80498580();

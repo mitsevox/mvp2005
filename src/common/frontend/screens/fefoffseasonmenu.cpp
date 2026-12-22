@@ -8,7 +8,7 @@
 
 #include <string.h>
 
-// Goes on to the next part of the season.
+// Ends the season of the franchise and gets the clubs ready for the next one.
 extern "C" void fn_800A2030(cSeason* season, int);
 
 // Starts with nothing looked up or chosen.
@@ -70,9 +70,9 @@ void cFEFOffSeasonMenu::GetNextScreen(char* name) {
     strncpy(name, mCell->GetSelectedCell()->GetType(FEELEMENT_TEXT_BUTTON, true)->mName, 16);
 }
 
-// The days are over: the menu is brought up to date.
-void cFEFOffSeasonMenu::OnSimulationDone(cFEFOffSeasonMenu* screen, int unused) {
-    screen->Unk80473560();
+// AUTOCOMPLETE has finished its job: the menu is brought up to date.
+void cFEFOffSeasonMenu::OnFinished(cFEMenuScreen* screen) {
+    ((cFEFOffSeasonMenu*)screen)->Unk80473560();
 }
 
 // The answer to the question whether to simulate on.
@@ -87,8 +87,9 @@ void cFEFOffSeasonMenu::OnSimulateAnswer(int choice, cFEMenuScreen* owner) {
     }
 }
 
-// The answer to the question whether to go on: with yes the next phase of the off-season begins.
-void cFEFOffSeasonMenu::OnNextPhaseAnswer(int choice, cFEMenuScreen* owner) {
+// The answer to the question of the last row, which leaves the off-season: with yes the season of
+// the franchise ends and the next screen opens.
+void cFEFOffSeasonMenu::OnQuitAnswer(int choice, cFEMenuScreen* owner) {
     switch (choice) {
     case 0:
         break;

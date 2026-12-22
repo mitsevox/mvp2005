@@ -48,7 +48,7 @@ public:
     bool IsPitcherInMode0();
     bool IsPitcherInMode2();
     void SetPlayer(int mode, int player);
-    float Unk804FBF58();
+    void Unk804FBF58();
     void Unk804FC260();
     void UpdatePitchRows();
     // The question of OnBack has to be answered.

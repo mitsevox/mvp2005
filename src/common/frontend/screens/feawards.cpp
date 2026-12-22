@@ -103,9 +103,9 @@ bool cFEAwards::OnDownReleased(int pad) {
     return true;
 }
 
-// Goes on. With stamp 47 that needs an award to be shown.
+// Goes on. When the awards were opened from the menu that needs an award to be shown.
 bool cFEAwards::OnAccept(int pad) {
-    if (cFESettings::Get()->mStamp == 47) {
+    if (cFESettings::Get()->mStamp == FE_STAMP_AWARDS_OFF_MENU) {
         if (mUnk134 > -1)
             cFEManager::Get()->GoToNextScreen(this);
     } else {
@@ -114,9 +114,9 @@ bool cFEAwards::OnAccept(int pad) {
     return true;
 }
 
-// Leaves the screen; that only works with stamp 47.
+// Leaves the screen; that only works when the awards were opened from the menu.
 bool cFEAwards::OnBack(int pad) {
-    if (cFESettings::Get()->mStamp == 47)
+    if (cFESettings::Get()->mStamp == FE_STAMP_AWARDS_OFF_MENU)
         cFEManager::Get()->GoToNextScreen(this);
     return true;
 }

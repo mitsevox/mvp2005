@@ -110,6 +110,7 @@ bool cFEDaysGames::OnDownReleased(int pad) {
     mGameGrid->OnDownReleased();
     return true;
 }
+
 // Shows the games again when that was asked for, and goes to the game once one is to be played.
 void cFEDaysGames::Unk240() {
     if (!lbl_8062164C) {

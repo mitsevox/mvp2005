@@ -12,7 +12,7 @@
 
 #include <stdio.h>
 
-// Hides bad words in a text.
+// Turns the small letters of a text into capitals.
 extern "C" void fn_800DFF5C(unsigned short* text);
 
 // Uses a stored profile, or none for -1, with a controller.
@@ -53,7 +53,7 @@ void cFEUserProfEdit::OnEnter() {
     mNavBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");
     mNavBar->Attach(this);
     mNavBar->AddBack(1);
-    if (cFESettings::Get()->mStamp != 77)
+    if (cFESettings::Get()->mStamp != FE_STAMP_EDIT)
         mNavBar->Add(0, 16, 0);
     fn_8013D164(mKeyboard, 8);
     Unk804E8780();
@@ -77,7 +77,8 @@ void cFEUserProfEdit::ShowInfo() {
 // Does nothing.
 void cFEUserProfEdit::Unk804E8B40() {}
 
-// The keyboard was closed with a name: takes it, if it is not empty and no other profile has it.
+// The keyboard was closed with a name: takes it in capitals, if it is not empty and no other
+// profile has it.
 void cFEUserProfEdit::OnNameEntered(const unsigned short* text, int unused) {
     unsigned short name[100];
     cFEUserProfEdit* screen = (cFEUserProfEdit*)cFEManager::Get()->FindScreen("USERPROFEDIT");

@@ -6,10 +6,10 @@
 
 #include <string.h>
 
-// Starts the tutorial or the credits that are selected.
+// Empties the cache of loaded archives.
 extern "C" void fn_800E2BAC(void);
 
-// The page of the advertisers was visited.
+// Drops the pictures of the menus, then empties the cache of loaded archives.
 extern "C" void fn_800E2C08(void);
 
 // Starts with nothing looked up or chosen.
@@ -53,7 +53,8 @@ bool cFEEaSportsExtras::OnDownReleased(int pad) {
     return true;
 }
 
-// The credits and the page of the advertisers count as visited; then the selected screen opens.
+// Opens the selected screen. For the credits and the page of the advertisers the loaded archives
+// are dropped first; the latter drops the pictures of the menus too.
 bool cFEEaSportsExtras::OnAccept(int pad) {
     if (!strcmp(Get("CELL", true)
                     ->AsGridGroup()

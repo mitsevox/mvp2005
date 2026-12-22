@@ -29,14 +29,15 @@ void cFEChampions::OnExit() {
 
 // Goes on, except from the champion of a tournament.
 bool cFEChampions::OnAccept(int pad) {
-    if (cFESettings::Get()->mStamp != 47 || !cFESettings::Get()->IsTournament())
+    if (cFESettings::Get()->mStamp != FE_STAMP_AWARDS_OFF_MENU ||
+        !cFESettings::Get()->IsTournament())
         cFEManager::Get()->GoToNextScreen(this);
     return true;
 }
 
-// Leaves the screen; that only works with stamp 47.
+// Leaves the screen; that only works when the awards were opened from the menu.
 bool cFEChampions::OnBack(int pad) {
-    if (cFESettings::Get()->mStamp == 47)
+    if (cFESettings::Get()->mStamp == FE_STAMP_AWARDS_OFF_MENU)
         cFEManager::Get()->GoToNextScreen(this);
     return true;
 }

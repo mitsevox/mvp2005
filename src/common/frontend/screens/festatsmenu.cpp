@@ -25,7 +25,7 @@ void cFEStatsMenu::Init() {
 }
 
 // Shows the menu of the franchise. In the playoffs the row of the leaders has another text; in
-// spring training the bar at the top shows the team instead of the league.
+// spring training the bar at the top is hidden.
 void cFEStatsMenu::OnEnter() {
     cFEMenuScreen::OnEnter();
     cFENavBar* navBar = (cFENavBar*)cFEManager::Get()->FindScreen("NAVBAR");

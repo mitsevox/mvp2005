@@ -11,8 +11,7 @@ void cFEFsimperatbat::OnExit() {
     FrontendAudio::Get()->StopCrowd();
 }
 
-// Has the crowd react to the play: one way when the home team is on the right side of it, another
-// way when not.
+// Has the crowd cheer when mUnk184 and mUnk140 are both set or both clear, and sigh when not.
 void cFEFsimperatbat::CheerPlay() {
     if ((!mUnk184 && !mUnk140) || (mUnk184 == 1 && mUnk140))
         FrontendAudio::Get()->PlayCrowdReaction(0, mUnk180, 0);
@@ -26,7 +25,7 @@ void cFEFsimperatbat::Unk804983A8() {}
 // Nothing is left of what it did.
 void cFEFsimperatbat::Unk80498580() {}
 
-// The message was closed: the screen shows the batters and pitchers again.
+// The popup was closed: the screen changes to its mode 1.
 void cFEFsimperatbat::OnPopupClosed(int choice, cFEMenuScreen* owner) {
     cFEFsimperatbat* screen = (cFEFsimperatbat*)owner;
     screen->Unk804920B8(1);

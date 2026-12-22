@@ -209,8 +209,8 @@ void cFELineupBatting::SetLineup(int lineup) {
 }
 
 // Picks a player from the bench, puts the player back when it is the same one again, or swaps with
-// the player who is already picked in the batting order. The first empty place of the order cannot
-// be selected meanwhile.
+// the player who is already picked in the batting order. The empty places of the order cannot be
+// selected meanwhile; the last of them is kept, to be selected again.
 void cFELineupBatting::PickFromList2(int row) {
     FrontendAudio::Get()->Play(163);
     if (mPick2 == -1) {

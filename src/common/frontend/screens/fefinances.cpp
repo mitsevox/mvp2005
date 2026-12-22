@@ -68,6 +68,7 @@ bool cFEFinances::OnPointer(cFEElement* element, int row, int column, int value)
     OnNavBar(1, 0);
     return true;
 }
+
 // Leaves, or opens the screen of the selected row.
 void cFEFinances::OnNavBar(int command, int pad) {
     cFEScreenName name;

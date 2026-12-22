@@ -24,6 +24,7 @@ void cFEFEmailItem::OnExit() {
     cFEMenuScreen::OnExit();
     cFEPictureLoader::Get()->CancelLoads();
 }
+
 // The hash of a player's name.
 int cFEFEmailItem::GetNameHash(int row) {
     char name[104];
@@ -38,7 +39,7 @@ void cFEFEmailItem::OnDeleteAnswer(int choice, cFEMenuScreen* owner) {
     case 0:
         break;
     case 1:
-        cFESettings::Get()->mData.mUnk060 = choice;
+        cFESettings::Get()->mData.mUnk060 = 1;
         owner->SetUnk130(1);
         owner->OnNavBar(0, 0);
         break;

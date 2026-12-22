@@ -47,8 +47,8 @@ bool cFETradePlayers::OnBack(int pad) {
     return true;
 }
 
-// Nothing has to be done once the message is closed.
-void cFETradePlayers::OnMessageClosed(int unused1, int unused2) {}
+// Nothing has to be done once the bar with the player's details is closed.
+void cFETradePlayers::OnPlayerInfoClosed(int unused1, int unused2) {}
 
 // Takes the button and does nothing with it.
 bool cFETradePlayers::OnLeftReleased(int pad) {
@@ -155,6 +155,7 @@ bool cFETradePlayers::OnNext2Released(int pad) {
     mUser.mLeagueSpin->OnNextReleased();
     return false;
 }
+
 // Nothing has to be done once the message is closed.
 void cFETradePlayers::OnRefusalClosed(int choice, cFEMenuScreen* owner) {}
 
@@ -169,7 +170,7 @@ bool cFETradePlayers::HasPicks() {
     return Unk80516A3C() || Unk80516A84();
 }
 
-// Goes back where the screen was opened from outside the menus; else the layout decides.
+// Goes back once the user has said yes to the question of the back button; else the layout decides.
 void cFETradePlayers::GetNextScreen(char* name) {
     name[0] = 0;
     if (mUnk2C0)

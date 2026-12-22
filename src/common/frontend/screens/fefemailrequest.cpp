@@ -4,7 +4,7 @@
 
 // Fills one of the ten rows of the list.
 void cFEFEmailRequest::SetRow(int row, int value, int kind) {
-    if (row <= 9) {
+    if (row < 10) {
         mRows[row].mValue = value;
         mRows[row].mKind = kind;
     }
