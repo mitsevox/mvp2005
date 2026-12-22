@@ -481,7 +481,7 @@ int PitchCountToMask(int pitches)
 int BuntToMask(const PlayState* play)
 {
     int mask = 0;
-    if (play->mPitcher->mScene->mUnk700->mUnk3A4->mOffer.GetKind() == 7) {
+    if (play->mPitcher->mScene->mUnk700->mUnk3A4->mOffer.GetKind() == OFFER_BUNT_OFF_SWING) {
         mask |= 8;
     } else {
         mask |= 0x10;

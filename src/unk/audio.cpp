@@ -6,6 +6,7 @@
 
 #include "common/ai/scenes/scene.h"
 #include "common/database/databasetablemanager.h"
+#include "common/frontend/feingame.h"
 #include "common/frontend/femanager.h"
 #include "gamelib/gamelib.h"
 #include "realcore/realmem.h"
@@ -13,9 +14,6 @@
 #include "unk/debugtext.h"
 #include "unk/native_render_api.h"
 #include "unk/speechevents.h"
-
-// Finds one of the first three scenes in the pool.
-cTPScene* GetSceneAt(unsigned int slot);
 
 extern "C" int TIMER_getticks();
 extern "C" int SNDSYS_vectortoreal();

@@ -85,7 +85,7 @@ int SceneSounds::GetCrowdKind(int scene, int kind)
 }
 
 // What is done when the time of each cue has come.
-DerbySounds::CueInfo DerbySounds::sCues[5] = {
+DerbySounds::CueInfo DerbySounds::sCues[NUM_CUE_HANDLERS] = {
     { CUE_HIT_REACTION, &DerbySounds::PlayHitReaction },
     { CUE_HIT, &DerbySounds::PlayHit },
     { CUE_STRIKE, &DerbySounds::PlayStrikeReaction },
@@ -475,7 +475,7 @@ void DerbySounds::OnCatch(int scene, cGameEvent* payload)
         int volume = (int)(float)floor(speed) + 12;
         PlayCatch(mScenes[scene], position, 2, volume);
     }
-    if (player && position == 1 && mStruck[scene] == true) {
+    if (player && position == POSITION_CATCHER && mStruck[scene] == true) {
         CrowdSounds::React(GetCrowdKind(scene, CROWD_OH), CROWD_HIGH, 0);
     }
 }
@@ -513,7 +513,7 @@ void DerbySounds::Update()
         for (int i = 0; i < NUM_SOUND_CUES; ++i) {
             if (mCues[i].mTicks) {
                 if (--mCues[i].mTicks == 0) {
-                    for (int j = 0; j < 5; ++j) {
+                    for (int j = 0; j < NUM_CUE_HANDLERS; ++j) {
                         if (sCues[j].mAction == mCues[i].mAction) {
                             (this->*sCues[j].mFunction)(i);
                             break;
@@ -609,7 +609,7 @@ void DerbySounds::PlayStrikeoutReaction(int cue)
 }
 
 // What is done when the time of each cue has come.
-BattingSounds::CueInfo BattingSounds::sCues[5] = {
+BattingSounds::CueInfo BattingSounds::sCues[NUM_CUE_HANDLERS] = {
     { CUE_HIT_REACTION, &BattingSounds::PlayHitReaction },
     { CUE_HIT, &BattingSounds::PlayHit },
     { CUE_STRIKE, &BattingSounds::PlayStrikeReaction },
@@ -618,8 +618,8 @@ BattingSounds::CueInfo BattingSounds::sCues[5] = {
 };
 
 // Where the foul poles stand.
-static COORD2 sRightFoulPole = { 4642.594f, -716.3998f };
-static COORD2 sLeftFoulPole = { -716.52026f, 4642.208f };
+static COORD2 sLeftFoulPole = { 4642.594f, -716.3998f };
+static COORD2 sRightFoulPole = { -716.52026f, 4642.208f };
 
 // Starts without scenes.
 BattingSounds::BattingSounds(int mode) : SceneSounds(mode)
@@ -846,17 +846,17 @@ void BattingSounds::OnTargetCollision(int scene, cGameEvent* payload)
         break;
     case TARGET_WALL: {
         bool past = false;
-        float rightPole = atan2f(sRightFoulPole.x, sRightFoulPole.y);
         float leftPole = atan2f(sLeftFoulPole.x, sLeftFoulPole.y);
+        float rightPole = atan2f(sRightFoulPole.x, sRightFoulPole.y);
         float heading = atan2f(position.x, position.z);
-        float wallTime = ball->FindNextEventTime(0.0f, 3);
-        if (wallTime > 0.0f) {
-            COORD3 wall = ball->Unk8018959C(wallTime - ball->mFlightTime);
+        float standsTime = ball->FindNextEventTime(0.0f, 3);
+        if (standsTime > 0.0f) {
+            COORD3 stands = ball->Unk8018959C(standsTime - ball->mFlightTime);
             float ballDistance = FlatLength(position);
-            float wallDistance = FlatLength(wall);
-            past = ballDistance > wallDistance;
+            float standsDistance = FlatLength(stands);
+            past = ballDistance > standsDistance;
         }
-        if (leftPole <= heading && heading <= rightPole) {
+        if (rightPole <= heading && heading <= leftPole) {
             if (past) {
                 SoundBankManager::Get()->Play(SOUND_ball_hit_ground, distance, angle, speed, 0);
             } else {
@@ -1105,7 +1105,7 @@ void BattingSounds::Update()
             for (int i = 0; i < NUM_SOUND_CUES; ++i) {
                 if (mCues[i].mTicks) {
                     if (--mCues[i].mTicks == 0) {
-                        for (int j = 0; j < 5; ++j) {
+                        for (int j = 0; j < NUM_CUE_HANDLERS; ++j) {
                             if (sCues[j].mAction == mCues[i].mAction) {
                                 (this->*sCues[j].mFunction)(i);
                                 break;
@@ -1166,7 +1166,7 @@ void BattingSounds::PlayStrikeoutReaction(int cue)
 }
 
 // What is done when the time of each cue has come.
-PitchingSounds::CueInfo PitchingSounds::sCues[1] = {
+PitchingSounds::CueInfo PitchingSounds::sCues[NUM_CUE_HANDLERS] = {
     { CUE_START, &PitchingSounds::Start }
 };
 
@@ -1274,15 +1274,13 @@ int PitchingSounds::CountScenes()
 void PitchingSounds::OnEvent(int scene, int event, cGameEvent* payload, int value)
 {
     if (mScenes[scene]) {
-        int speed = 0;
         switch (event) {
         case ANIMEVENT_AUDIOTRIGGER:
             OnAudioTrigger(scene, payload);
             break;
         case BALLEVENT_PITCH_RELEASED:
             mBallActors[scene] = mScenes[scene]->mBall;
-            speed = (int)mBallActors[scene]->GetPitchSpeed();
-            PlayPitch(mScenes[scene], mBallActors[scene], speed);
+            PlayPitch(mScenes[scene], mBallActors[scene], (int)mBallActors[scene]->GetPitchSpeed());
             break;
         case PLAYEREVENT_CAUGHT:
             OnCatch(scene, payload);
@@ -1388,7 +1386,7 @@ void PitchingSounds::Update()
         for (int i = 0; i < NUM_SOUND_CUES; ++i) {
             if (mCues[i].mTicks) {
                 if (--mCues[i].mTicks == 0) {
-                    for (int j = 0; j < 1; ++j) {
+                    for (int j = 0; j < NUM_CUE_HANDLERS; ++j) {
                         if (sCues[j].mAction == mCues[i].mAction) {
                             (this->*sCues[j].mFunction)(i);
                             break;
@@ -1415,7 +1413,7 @@ void PitchingSounds::StartGame()
 }
 
 // What is done when the time of each cue has come.
-FieldingSounds::CueInfo FieldingSounds::sCues[1] = {
+FieldingSounds::CueInfo FieldingSounds::sCues[NUM_CUE_HANDLERS] = {
     { CUE_START, &FieldingSounds::Start }
 };
 
@@ -1591,7 +1589,7 @@ void FieldingSounds::Update()
             for (int i = 0; i < NUM_SOUND_CUES; ++i) {
                 if (mCues[i].mTicks) {
                     if (--mCues[i].mTicks == 0) {
-                        for (int j = 0; j < 1; ++j) {
+                        for (int j = 0; j < NUM_CUE_HANDLERS; ++j) {
                             if (sCues[j].mAction == mCues[i].mAction) {
                                 (this->*sCues[j].mFunction)(i);
                                 break;

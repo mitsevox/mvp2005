@@ -276,7 +276,7 @@ BaseballSounds::BaseballSounds()
         mReady = true;
         mCrowd = (BaseballCrowd*)CrowdSounds::Get()->GetPlayer(AUDIOMODE_CREATE_BALLPARK);
     }
-    mPitchedBall = new ((cMemHeap*)0) PitchedBall;
+    mSavedBall = new ((cMemHeap*)0) SavedBall;
     mAmbience = cAmbientAudioMixer::Find(gAmbientAudioNameHash);
     mUnk6F8 = 0;
 }
@@ -285,8 +285,8 @@ BaseballSounds::BaseballSounds()
 BaseballSounds::~BaseballSounds()
 {
     Commentary::Get()->Stop();
-    StreamPlayer::Get()->FadeOut(0, 300);
-    StreamPlayer::Get()->FadeOut(1, 300);
+    StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_SPEECH, 300);
+    StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_MUSIC, 300);
     StreamPlayer::Get()->FadeOut(3, 300);
     CrowdSounds::Get()->StopNoise(true);
     mScenes[0] = 0;
@@ -294,7 +294,7 @@ BaseballSounds::~BaseballSounds()
     mEmotions = 0;
     mCrowd = 0;
     DetachLinks();
-    delete mPitchedBall;
+    delete mSavedBall;
 }
 
 // Listens to the scene of the game. There is only one. Returns 0, or -1 when there is a scene already.
@@ -310,11 +310,11 @@ int BaseballSounds::AddScene(cTPScene* scene)
         mEmotions = &scene->mUnk700->mEmotions;
         ConnectLibNodes(this, &scene->mSceneEventNode);
         ConnectLibNodes(this, scene->mBat);
-        int away = mBackend->mGame.mState->mTeams[1].mRecord.mKey;
-        int home = mBackend->mGame.mState->mTeams[0].mRecord.mKey;
+        int away = mBackend->mGame.mState->mTeams[TEAM_AWAY].mRecord.mKey;
+        int home = mBackend->mGame.mState->mTeams[TEAM_HOME].mRecord.mKey;
         mAmbience->Start(scene);
         mAmbience->SetBatter(scene->GetCurrentBatter());
-        mAmbience->SetPitcher(scene->GetLineupPlayer(scene->mBackend->mGame.mState->mState.GetFieldingSide(), 0));
+        mAmbience->SetPitcher(scene->GetLineupPlayer(scene->mBackend->mGame.mState->mState.GetFieldingSide(), POSITION_PITCHER));
         mAmbience->SetTeam(0, home);
         mAmbience->SetTeam(1, away);
     }
@@ -359,7 +359,7 @@ void BaseballSounds::OnPitchInitiated()
     mUnk700 = 0;
     float time = mScenes[0]->GetLastFrameTime();
     Say(0x13, time);
-    for (int i = 0; i <= 8; ++i) {
+    for (int i = POSITION_PITCHER; i <= POSITION_RIGHT_FIELD; ++i) {
         cPlayer* player = mScenes[0]->GetLineupPlayer(mState.mPitcher->mInt708, i);
         if (player) {
             mState.mFielders[i] = player->GetPosition();
@@ -403,8 +403,8 @@ void BaseballSounds::OnPitchReleased()
     mState.mUnk410 = 0;
     mTargetSaved = 0;
     PlayThrow(mScenes[0], ball, true, (int)ball->GetPitchSpeed());
-    mPitchedBall->mUnk0 = ball->GetUnk38C();
-    mPitchedBall->mPoseState = ball->GetPoseState();
+    mSavedBall->mKind = ball->GetUnk38C();
+    mSavedBall->mPoseState = ball->GetPoseState();
     AddCue(CUE_SAVE_PITCH_SPEED, 5, 0);
     mAmbience->PlayPitch();
 }
@@ -463,9 +463,9 @@ void BaseballSounds::OnFoul()
             mCrowd->PlayFoulContact(mState.mBattingSide, 0, GetCrowdArea(mState.mHitDepth, mState.mInStands), 1,
                                     mState.mCatchable, mState.mFlightTicks, GetCrowdSituation());
         }
-        if (mState.mFoul && mCrowd) {
+        if (mState.mObviousFoul && mCrowd) {
             mCrowd->PlayFoulContact(mState.mBattingSide, mState.mHitType,
-                                    GetCrowdArea(mState.mHitDepth, mState.mInStands), mState.mFoul,
+                                    GetCrowdArea(mState.mHitDepth, mState.mInStands), mState.mObviousFoul,
                                     mState.mCatchable, mState.mFlightTicks, GetCrowdSituation());
         }
         if (mState.mHitType == 0) {
@@ -595,7 +595,7 @@ void BaseballSounds::JudgeHit()
     }
     SaveSwing();
     mState.mUnk404 = batterAI->GetTimingBand();
-    mState.mFoul = ball->Unk8018AD20();
+    mState.mObviousFoul = ball->Unk8018AD20();
     mState.mUnk3D8 = ball->Unk8018B648();
     mState.mHitDistance = FlatLength(mState.mLanding);
     mState.mFlightTicks = (unsigned int)(flightTime * 60.0f);
@@ -603,7 +603,7 @@ void BaseballSounds::JudgeHit()
     mState.mHitSide = GetHitDirection(mState.mLanding, mState.mHitType == 0, azimuth);
     mState.mHitDepth = GetHitDepth(mState.mLanding, mState.mHitSide);
     mState.mCatchDepth = GetHitDepth(mState.mCatchPoint, mState.mHitSide);
-    mState.mLandingArea = GetLandingArea(mState.mFoul, mState.mLanding, mState.mHitSide, mState.mHitDepth, azimuth,
+    mState.mLandingArea = GetLandingArea(mState.mObviousFoul, mState.mLanding, mState.mHitSide, mState.mHitDepth, azimuth,
                                          mScenes[0]);
     mState.mHitKind = GetHitKind(mState.mLanding, azimuth, elevation, speed, peak, mState.mHitType,
                                  mState.mBatter->Unk80256AF8(), mState.mHitDepth);
@@ -634,8 +634,8 @@ void BaseballSounds::JudgeHit()
     if (mState.mUnk3D8 && (mState.mLanding.z < margin || mState.mLanding.x < margin)) {
         mState.mUnk3D8 = 0;
     }
-    mPitchedBall->mUnk0 = ball->GetUnk38C();
-    mPitchedBall->mPoseState = ball->GetPoseState();
+    mSavedBall->mKind = ball->GetUnk38C();
+    mSavedBall->mPoseState = ball->GetPoseState();
     mAmbience->PlayContact();
     FindCatcher(peak, flightTime);
     float fenceTime = ball->FindNextEventTime(0.0f, 10);
@@ -684,7 +684,7 @@ void BaseballSounds::JudgeHit()
             AddCue(CUE_PAST_MOUND, (unsigned int)(time * 60.0f), 0);
             canSay = false;
         }
-        float time = FindFirstBaseTime();
+        float time = FindPastInfieldTime();
         if (time > 0.0f) {
             AddCue(CUE_BALL_THROUGH, (unsigned int)(time * 60.0f), 0);
         }
@@ -693,14 +693,14 @@ void BaseballSounds::JudgeHit()
     if (mState.mCatchable == 1 && mState.mHitDepth == 0) {
         sayTime = mScenes[0]->GetLastFrameTime() + 0.2f;
     } else if ((mState.mHitDepth == 1 || mState.mHitDepth == 2 || mState.mHitDepth == 3) && mState.mHitType <= 1) {
-        sayTime = mScenes[0]->GetLastFrameTime() + FindFirstBaseTime();
+        sayTime = mScenes[0]->GetLastFrameTime() + FindPastInfieldTime();
     }
     if (mState.mInStands && mState.mNearLine && canSay) {
         Say(0x12, sayTime);
         canSay = false;
         mUnkE0 = 1;
     }
-    if (!mState.mFoul) {
+    if (!mState.mObviousFoul) {
         if (mCrowd) {
             mCrowd->PlayHitContact(mState.mBattingSide, mState.mHitType, GetCrowdDepth(mState.mHitDepth),
                                    mState.mCatchable, mState.mFlightTicks, GetCrowdSituation());
@@ -714,12 +714,12 @@ void BaseballSounds::JudgeHit()
         mUnkE0 = 1;
         if (mCrowd) {
             mCrowd->PlayFoulContact(mState.mBattingSide, mState.mHitType,
-                                    GetCrowdArea(mState.mHitDepth, mState.mInStands), mState.mFoul,
+                                    GetCrowdArea(mState.mHitDepth, mState.mInStands), mState.mObviousFoul,
                                     mState.mCatchable, mState.mFlightTicks, GetCrowdSituation());
         }
         if (mState.mHitType == 0) {
             AddCue(CUE_FOUL_GROUNDER, 20, 0);
-        } else if (mState.mFoul) {
+        } else if (mState.mObviousFoul) {
             Say(0x10, mScenes[0]->GetLastFrameTime());
         } else {
             Say(0x10, mScenes[0]->GetLastFrameTime() + catchTime - 0.2f);
@@ -733,7 +733,7 @@ void BaseballSounds::JudgeHit()
             mAmbience->PlayFoul(mState.mCatchable, behindPlate, mState.mFlightTicks, inStands);
         }
     }
-    if ((mState.mFair || !mState.mFoul) && mState.mHitDepth == 3 && mCrowd) {
+    if ((mState.mFair || !mState.mObviousFoul) && mState.mHitDepth == 3 && mCrowd) {
         if (mState.mBattingSide == 0) {
             mCrowd->StartExcited();
         } else {
@@ -747,12 +747,12 @@ void BaseballSounds::JudgeHit()
                 HitKindToMask(mState.mHitKind));
 }
 
-// When the ball gets to the middle infielder, or to the runner's fielder in the infield.
-float BaseballSounds::FindFirstBaseTime()
+// When the ball has gone six feet past the second baseman, or past the infielder who can catch it.
+float BaseballSounds::FindPastInfieldTime()
 {
-    float distance = Length(mScenes[0]->GetLineupPlayer(4, 3)->GetPosition()) * (1.0f / 12.0f) + 6.0f;
+    float distance = Length(mScenes[0]->GetLineupPlayer(4, POSITION_SECOND_BASE)->GetPosition()) * (1.0f / 12.0f) + 6.0f;
     if (mUnk718) {
-        if (mUnk718->mInt460 >= 2 && mUnk718->mInt460 <= 5) {
+        if (mUnk718->mInt460 >= POSITION_FIRST_BASE && mUnk718->mInt460 <= POSITION_SHORTSTOP) {
             distance = Length(mUnk718->GetPosition()) * (1.0f / 12.0f);
             distance += 6.0f;
         }
@@ -764,14 +764,14 @@ float BaseballSounds::FindFirstBaseTime()
 float BaseballSounds::FindBallTime(float distance)
 {
     cBallActor* ball = mScenes[0]->mBall;
-    int found = 0;
+    bool found = false;
     float ballDistance = 0.0f;
     float time = 0.3f;
     float end = ball->Unk8018A214();
     do {
         ballDistance = Length(ball->Unk8018959C(time)) * (1.0f / 12.0f);
         if (ballDistance >= distance) {
-            found = 1;
+            found = true;
             break;
         }
         time += 0.1f;
@@ -812,7 +812,7 @@ void BaseballSounds::SaveCatch(cCaughtEvent* event)
     mDetails.mCatch.mKind = event->mKind;
     mDetails.mCatch.mUnk0C = 0;
     mDetails.mCatch.mRunnerForced = 0;
-    mDetails.mCatch.mPitch = mPitchedBall->mUnk0;
+    mDetails.mCatch.mBallKind = mSavedBall->mKind;
     mDetails.mCatch.mUnk2C = event->mUnk3C;
     if (mDetails.mCatch.mKind == 6 || mDetails.mCatch.mKind == 8) {
         mDetails.mCatch.mUnk24 = 0;
@@ -821,7 +821,7 @@ void BaseballSounds::SaveCatch(cCaughtEvent* event)
         mUnk108 = 1;
     }
     cPlayer* player = event->mPlayer;
-    if (player && player->IsInfieldSlot() && mPitchedBall->mUnk0 == 3 && event->mUnk44 != -1
+    if (player && player->IsInfieldSlot() && mSavedBall->mKind == 3 && event->mUnk44 != -1
         && player->mScene->mUnk700->mRunnerAI->FindRunnerForMovementBase(event->mUnk44)) {
         mDetails.mCatch.mRunnerForced = 1;
         if (event->mUnk40 == -1) {
@@ -883,17 +883,18 @@ void BaseballSounds::OnCaught()
                     AddCue(CUE_FORCE_PLAY, 20, 0);
                 }
             }
-            if (mPitchedBall->mPoseState == 3 || mPitchedBall->mPoseState == 4) {
+            if (mSavedBall->mPoseState == 3 || mSavedBall->mPoseState == 4) {
                 float time = ball->mFlightTime - 1.0f / 60.0f;
                 float speed = Length(ball->mFlight->SampleVelocity(time)) * (1.0f / 17.6f);
                 int mph = (int)(float)floor(speed);
-                PlayCatch(mScenes[0], position, mPitchedBall->mUnk0, mph);
+                PlayCatch(mScenes[0], position, mSavedBall->mKind, mph);
             }
-            switch (mPitchedBall->mUnk0) {
+            switch (mSavedBall->mKind) {
             case 1:
-                if (mPitchedBall->mPoseState != 3) {
-                    int catcher = event->mPlayer->mInt460;
-                    if ((mState.mHitType == 0 || mState.mHitKind == HIT_WEAK_LINE_DRIVE) && (catcher >= 0 && catcher <= 5)
+                if (mSavedBall->mPoseState != 3) {
+                    int fielderPosition = event->mPlayer->mInt460;
+                    if ((mState.mHitType == 0 || mState.mHitKind == HIT_WEAK_LINE_DRIVE)
+                        && (fielderPosition >= POSITION_PITCHER && fielderPosition <= POSITION_SHORTSTOP)
                         && mState.mFair == 1 && !mUnkE0) {
                         mDetails.mStop.mPlayer = event->mPlayer;
                         mDetails.mStop.mUnk08 = event->mUnk18;
@@ -907,19 +908,20 @@ void BaseballSounds::OnCaught()
                     }
                     if ((mState.mHitType == 0 || mState.mHitType == 1) && (unknown > 0.5f || kind == 6)) {
                         if (mState.mBattingSide == 1) {
-                            CrowdSounds::React(7, 1, 0);
+                            CrowdSounds::React(CROWD_CHEER, CROWD_MED, 0);
                         } else {
-                            CrowdSounds::React(3, 1, 0);
+                            CrowdSounds::React(CROWD_OH, CROWD_MED, 0);
                         }
                     }
-                    if ((mState.mHitType == 2 || (catcher >= 6 && catcher <= 8))
+                    if ((mState.mHitType == 2
+                         || (fielderPosition >= POSITION_LEFT_FIELD && fielderPosition <= POSITION_RIGHT_FIELD))
                         && mScenes[0]->mBackend->mSettings->GetController(mState.mBattingSide == 0) != -1) {
                         AddCue(CUE_CALL_FOR_BALL, 2, 0);
                     }
                 }
                 break;
             case 2:
-                if (position == 1) {
+                if (position == POSITION_CATCHER) {
                     cPlayerAction* action = event->mPlayer->mActions;
                     if (action) {
                         cCatchGoal* goal = action->GetCatch();
@@ -937,8 +939,8 @@ void BaseballSounds::OnCaught()
                 StopFullCount();
                 break;
             }
-            mPitchedBall->mUnk0 = ball->GetUnk38C();
-            mPitchedBall->mPoseState = ball->GetPoseState();
+            mSavedBall->mKind = ball->GetUnk38C();
+            mSavedBall->mPoseState = ball->GetPoseState();
             mUnkF0 = 1;
             if (mState.mBattingSide == 1 && (kind == 3 || kind == 6)) {
                 mAmbience->ChooseChantForCatch(event->mPlayer);
@@ -969,7 +971,7 @@ void BaseballSounds::OnCaught()
         if (miss == 1 && !mState.mInStands) {
             cBallActor* sceneBall = mScenes[0]->mBall;
             float distance = Length(Subtract(player->GetPosition(), sceneBall->GetPosition())) * (1.0f / 12.0f);
-            if (event->mPlayer->mInt460 != 1 && distance <= 15.0f && !mUnk110) {
+            if (event->mPlayer->mInt460 != POSITION_CATCHER && distance <= 15.0f && !mUnk110) {
                 mUnk110 = 1;
                 if (mState.mFair == 1 && !mUnkE0) {
                     SaveMiss(event);
@@ -1081,8 +1083,8 @@ void BaseballSounds::OnThrow()
         ++mState.mThrows;
         mThrower = thrower;
         mReceiver = event->mReceiver;
-        mPitchedBall->mUnk0 = ball->GetUnk38C();
-        mPitchedBall->mPoseState = ball->GetPoseState();
+        mSavedBall->mKind = ball->GetUnk38C();
+        mSavedBall->mPoseState = ball->GetPoseState();
         if (event->mUnk1C) {
             mUnk114 = 1;
         }
@@ -1150,7 +1152,7 @@ void BaseballSounds::OnBallCollide()
 {
     cBallActor* ball = mScenes[0]->mBall;
     Say(0x37, mScenes[0]->GetLastFrameTime());
-    if (mPitchedBall->mUnk0 == 1) {
+    if (mSavedBall->mKind == 1) {
         if (mUnkF8 == 1 && !mState.mInStands) {
             COORD3 position = Scale(ball->GetPosition(), 1.0f / 12.0f);
             if (position.x >= 0.0f && position.z >= 0.0f) {
@@ -1173,15 +1175,15 @@ void BaseballSounds::OnBallCollide()
                 Say(0x1F, mScenes[0]->GetLastFrameTime());
                 if (mCrowd) {
                     mCrowd->PlayLandFoul(mState.mBattingSide, mState.mHitType,
-                                         GetCrowdArea(mState.mHitDepth, mState.mInStands), mState.mFoul);
+                                         GetCrowdArea(mState.mHitDepth, mState.mInStands), mState.mObviousFoul);
                 }
             }
         }
-    } else if (mPitchedBall->mUnk0 == 2) {
+    } else if (mSavedBall->mKind == 2) {
         StopFullCount();
     }
-    mPitchedBall->mUnk0 = ball->GetUnk38C();
-    mPitchedBall->mPoseState = ball->GetPoseState();
+    mSavedBall->mKind = ball->GetUnk38C();
+    mSavedBall->mPoseState = ball->GetPoseState();
     mUnkF8 = 0;
 }
 
@@ -1193,7 +1195,7 @@ void BaseballSounds::Start()
         Commentary::Get()->Stop();
         int mode = AUDIOMODE_BASEBALL;
         CrowdSounds::Get()->StopNoise(true);
-        if (mBackend->mConditions->mPark == 0x37) {
+        if (mBackend->mConditions->mPark == PARK_OWNER) {
             mode = AUDIOMODE_CREATE_BALLPARK;
         }
         StreamPlayer::Get()->Unk8005C250(mode);
@@ -1220,8 +1222,7 @@ void BaseballSounds::OnEnterGame()
     Reset();
 }
 
-// Remembers how far out the outfielders stand, for the next hit. They go in from left to right, but
-// SetOutfielders takes them from right to left.
+// Remembers how far out the outfielders stand, for the next hit.
 void BaseballSounds::SaveOutfielders()
 {
     COORD3 left = mScenes[0]->GetLineupPlayer(mScenes[0]->mBackend->mGame.mState->mState.GetFieldingSide(), POSITION_LEFT_FIELD)->GetPosition();
@@ -1315,7 +1316,7 @@ void BaseballSounds::OnRunnerOut()
                 mState.mPlayOuts[out].mBase = -1;
             }
         }
-        if (mScenes[0]->mBall->mAttachedPlayer->mInt460 == 1) {
+        if (mScenes[0]->mBall->mAttachedPlayer->mInt460 == POSITION_CATCHER) {
             Say(0x14, mScenes[0]->GetLastFrameTime() + 0.2f);
         } else {
             Say(0x14, mScenes[0]->GetLastFrameTime());
@@ -1337,7 +1338,7 @@ void BaseballSounds::OnRunnerOut()
                     Say(0x14, mScenes[0]->GetLastFrameTime());
                 }
             }
-            if (mPitchedBall->mUnk0 == 3 && mPitchedBall->mPoseState == 4) {
+            if (mSavedBall->mKind == 3 && mSavedBall->mPoseState == 4) {
                 mDetails.mPlayer = mState.mPlayOuts[out].mFielder;
                 if (mState.mPlayOuts[out].mClose) {
                     Say(0x68, mScenes[0]->GetLastFrameTime() + 0.9f);
@@ -1363,7 +1364,7 @@ void BaseballSounds::OnRunnerOut()
             mCrowd->PlaySteal(mState.mBattingSide, 0, GetCrowdSituation());
         }
         mDetails.mOut.mIndex = out;
-        if (mScenes[0]->mBall->mAttachedPlayer->mInt460 == 1) {
+        if (mScenes[0]->mBall->mAttachedPlayer->mInt460 == POSITION_CATCHER) {
             Say(0x1C, mScenes[0]->GetLastFrameTime() + 0.2f);
         } else {
             Say(0x1C, mScenes[0]->GetLastFrameTime());
@@ -1395,11 +1396,8 @@ void BaseballSounds::OnRunnerOut()
     }
     mAmbience->SetRunners(GetRunnerOnFirst(mScenes[0]) != 0, GetRunnerOnSecond(mScenes[0]) != 0,
                           GetRunnerOnThird(mScenes[0]) != 0);
-    mAmbience->SetScore(mBackend->mGame.mState->mTeams[0].GetRuns(), mBackend->mGame.mState->mTeams[1].GetRuns());
-    int unknown = 0;
-    if (mState.mPlayOuts[out].mKind == OUT_CAUGHT_STEALING && mState.mPlayOuts[out].mRunner != mUnk71C) {
-        unknown = 1;
-    }
+    mAmbience->SetScore(mBackend->mGame.mState->mTeams[TEAM_HOME].GetRuns(), mBackend->mGame.mState->mTeams[TEAM_AWAY].GetRuns());
+    int unknown = mState.mPlayOuts[out].mKind == OUT_CAUGHT_STEALING && mState.mPlayOuts[out].mRunner != mUnk71C;
     if (unknown) {
         unknown = 0;
         for (i = 0; i < mState.mRunnerCount; ++i) {
@@ -1415,7 +1413,7 @@ void BaseballSounds::OnRunnerOut()
     mAmbience->PlayOut(mState.mOuts, putOut, mState.mPlayOuts[out].mRunner, mState.mPlayOuts[out].mClose, unknown,
                        mState.mPlayOuts[out].mBase, mState.mThrows);
     cPlayer* thrower = mScenes[0]->mBall->mUnk378;
-    if (thrower && (thrower->mInt460 >= 6 && thrower->mInt460 <= 8)) {
+    if (thrower && (thrower->mInt460 >= POSITION_LEFT_FIELD && thrower->mInt460 <= POSITION_RIGHT_FIELD)) {
         mAmbience->PlayGreatThrow();
     }
     if (mCrowd) {
@@ -1465,7 +1463,7 @@ void BaseballSounds::OnRunnerScores()
     ++mState.mUnk310[side];
     cRunnerScoresEvent* event = GAME_EVENT(cRunnerScoresEvent, mPayload, PLAYEREVENT_RUNNER_SCORES);
     cPlayer* runner = mScenes[0]->GetRosterPlayer(mState.mBattingSide, event->mRunnerIndex);
-    int tied = mBackend->mGame.mState->mTeams[0].GetRuns() == mBackend->mGame.mState->mTeams[1].GetRuns();
+    int tied = mBackend->mGame.mState->mTeams[TEAM_HOME].GetRuns() == mBackend->mGame.mState->mTeams[TEAM_AWAY].GetRuns();
     int gameOver = mScenes[0]->mBackend->IsGameOver();
     int hasOuts = mState.mOutsOnPlay > 0;
     if (mCrowd) {
@@ -1474,7 +1472,7 @@ void BaseballSounds::OnRunnerScores()
     }
     mScorer = runner;
     AddCue(CUE_RUN_SCORED, 1, 0);
-    mAmbience->SetScore(mBackend->mGame.mState->mTeams[0].GetRuns(), mBackend->mGame.mState->mTeams[1].GetRuns());
+    mAmbience->SetScore(mBackend->mGame.mState->mTeams[TEAM_HOME].GetRuns(), mBackend->mGame.mState->mTeams[TEAM_AWAY].GetRuns());
     mAmbience->PlayRunScored();
     mPayload = 0;
 }
@@ -1540,7 +1538,7 @@ void BaseballSounds::StartInning()
         RemoveCue(CUE_PLAY_SETTLED, 0);
         RemoveCue(CUE_NEXT_PLAY, 0);
         RemoveCue(CUE_CHECK_PLAY_END, 0);
-        mState.mPitcher = mScenes[0]->GetLineupPlayer(cBackend::GetOtherTeam(mScenes[0]->mBackend->GetBattingSide()), 0);
+        mState.mPitcher = mScenes[0]->GetLineupPlayer(cBackend::GetOtherTeam(mScenes[0]->mBackend->GetBattingSide()), POSITION_PITCHER);
         if (mScenes[0]->mFrameCount >= mInningFrame && mScenes[0]->mFrameCount >= mPlayFrame) {
             mInningFrame = 0;
             mUnk120 = 1;
@@ -1630,12 +1628,12 @@ void BaseballSounds::StartPlay()
         }
         ResetPlay();
         mUnk118 = 0;
-        mPitchedBall->mUnk0 = ball->mUnk38C;
-        mPitchedBall->mPoseState = ball->mPoseState;
+        mSavedBall->mKind = ball->mUnk38C;
+        mSavedBall->mPoseState = ball->mPoseState;
         mAmbience->SetPitcher(mState.mPitcher);
         mAmbience->SetRunners(GetRunnerOnFirst(mScenes[0]) != 0, GetRunnerOnSecond(mScenes[0]) != 0,
                               GetRunnerOnThird(mScenes[0]) != 0);
-        mAmbience->SetScore(mBackend->mGame.mState->mTeams[0].GetRuns(), mBackend->mGame.mState->mTeams[1].GetRuns());
+        mAmbience->SetScore(mBackend->mGame.mState->mTeams[TEAM_HOME].GetRuns(), mBackend->mGame.mState->mTeams[TEAM_AWAY].GetRuns());
         mAmbience->SetInning(mBackend->mGame.mState->mState.mInning + 1, mBackend->mSettings->mInningLimit);
         mAmbience->StartPlay();
         Say(0x15, mScenes[0]->GetLastFrameTime());
@@ -1656,7 +1654,8 @@ void BaseballSounds::OnPlayRestart()
     }
 }
 
-// Ends a play: everything that still waits for its time happens now.
+// Ends a play. The checks for the end of the play are dropped, and everything else that still waits for its
+// time happens now.
 void BaseballSounds::FinishPlay()
 {
     if (FindCue(CUE_CHECK_PLAY_END, 0, 0) == true) {
@@ -1711,8 +1710,7 @@ void BaseballSounds::QueueNextPlay()
 void BaseballSounds::GoToNextPlay()
 {
     if (mScenes[0] && mScenes[0]->mBackend->IsGameOver() && !mUnk7F4) {
-        bool found = FindCue(CUE_GAME_OVER, 0, 0);
-        if (!found) {
+        if (!FindCue(CUE_GAME_OVER, 0, 0)) {
             RemoveCue(CUE_CHECK_PLAY_END, 0);
             RemoveCue(CUE_PLAY_SETTLED, 0);
             mUnk6FC = 0;
@@ -2016,7 +2014,7 @@ void BaseballSounds::OnBall()
 void BaseballSounds::SayBall()
 {
     if (!mHitByPitch) {
-        int walks = mState.mPitcher->Unk80253E7C(0, 2, 0);
+        int walks = mState.mPitcher->Unk80253E7C(PITCHING_WALKS, ALL_STAT_SPLITS, STATS_THIS_GAME);
         if (mState.mBalls != 4) {
             if (mCrowd) {
                 if (!mState.mStealAttempts) {
@@ -2082,7 +2080,7 @@ void BaseballSounds::OnWalk()
 // Tells how the batter came to be given first base.
 void BaseballSounds::SayWalk()
 {
-    int walks = mState.mPitcher->Unk80253E7C(0, 2, 0);
+    int walks = mState.mPitcher->Unk80253E7C(PITCHING_WALKS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     if (!mHitByPitch) {
         if (mCrowd) {
             mCrowd->PlayWalk(mState.mBattingSide, CountRunnersOn(mScenes[0]), GetCrowdSituation());
@@ -2102,7 +2100,7 @@ void BaseballSounds::SayWalk()
         Say(0x1A, mScenes[0]->GetLastFrameTime());
     }
     if (mHitByPitch == 1) {
-        int hitBatters = mState.mPitcher->Unk80253E7C(3, 2, 0);
+        int hitBatters = mState.mPitcher->Unk80253E7C(PITCHING_HIT_BATTERS, ALL_STAT_SPLITS, STATS_THIS_GAME);
         mAmbience->PlayHitByPitch(hitBatters);
     } else if (mIntentional == 1) {
         mAmbience->PlayIntentionalWalk();
@@ -2142,15 +2140,15 @@ void BaseballSounds::Slot4(int scene, float value)
 // Who is winning, as the crowd counts it.
 int BaseballSounds::GetCrowdSituation()
 {
-    unsigned int home = mBackend->mGame.mState->mTeams[0].GetRuns();
-    unsigned int away = mBackend->mGame.mState->mTeams[1].GetRuns();
-    int situation = 0;
+    unsigned int home = mBackend->mGame.mState->mTeams[TEAM_HOME].GetRuns();
+    unsigned int away = mBackend->mGame.mState->mTeams[TEAM_AWAY].GetRuns();
+    int situation = CROWD_EARLY_CLOSE;
     if (home >= away + 4) {
-        situation = 2;
+        situation = CROWD_HOME_BIG_LEAD;
     } else if (away >= home + 4) {
-        situation = 3;
+        situation = CROWD_AWAY_BIG_LEAD;
     } else if ((float)(mBackend->mGame.mState->mState.mInning + 1) / (float)mBackend->mSettings->mInningLimit > 0.66f) {
-        situation = 1;
+        situation = CROWD_LATE_CLOSE;
     }
     return situation;
 }
@@ -2244,7 +2242,7 @@ void BaseballSounds::FindCatcher(float peak, float flightTime)
         }
     }
     if (!mState.mCatchable) {
-        for (position = 0; position < POSITION_LEFT_FIELD; ++position) {
+        for (position = POSITION_PITCHER; position < POSITION_LEFT_FIELD; ++position) {
             fielder = mScenes[0]->GetLineupPlayer(4, position);
             CheckCatcher(fielder, peak, flightTime);
             if (mState.mCatchable == 1) {
@@ -2254,8 +2252,10 @@ void BaseballSounds::FindCatcher(float peak, float flightTime)
     }
 }
 
-// Whether a fielder can catch the hit. An outfielder can when it comes down close enough, an infielder when
-// they reach it at a height of a foot or less, and anyone when it goes straight up.
+// Whether a fielder can catch the hit. An outfielder can when they can run to where it lands before it comes
+// down. An infielder or the pitcher can when the run to the point where they are expected to catch it takes
+// less time than is left until then, and the point is no more than 12 feet up. Anyone can when it goes
+// straight up.
 void BaseballSounds::CheckCatcher(cPlayer* fielder, float peak, float flightTime)
 {
     int position = fielder->mInt460;
@@ -2271,7 +2271,7 @@ void BaseballSounds::CheckCatcher(cPlayer* fielder, float peak, float flightTime
             mUnk718 = fielder;
             mState.mCatchable = 1;
         }
-    } else if ((mState.mHitType >= 0 && mState.mHitType <= 2) && position != 1) {
+    } else if ((mState.mHitType >= 0 && mState.mHitType <= 2) && position != POSITION_CATCHER) {
         if (time > catchDistance / mTuning->GetInFielderRunSpeed() && catchPoint.y <= 12.0f) {
             mUnk718 = fielder;
             mState.mCatchable = 1;
@@ -2335,7 +2335,7 @@ void BaseballSounds::OnStealAttempt()
         }
     }
     AddCue(CUE_STEAL_ATTEMPT, 30, 0);
-    CrowdSounds::React(10, 1, 290);
+    CrowdSounds::React(CROWD_ANTICIPATION, CROWD_MED, 290);
 }
 
 // Tells of the first runner who has tried to steal and is not told of yet.
@@ -2641,8 +2641,8 @@ void BaseballSounds::OnRunnerStop()
     mPayload = 0;
 }
 
-// What a run comes from, as the crowd tells it: 0 for nothing special, 1 a home run, 2 a walk, 3 an error, and
-// 4 for a runner on the way when the ball was hit.
+// What a run comes from, as the crowd database lists it: 0 a hit, 1 a home run, 2 a walk, 3 an error, and 4 a
+// batter who was hit by the pitch.
 int BaseballSounds::GetScoringKind(cPlayer* runner)
 {
     int kind = 0;
@@ -2745,11 +2745,11 @@ void BaseballSounds::OnHitByBall()
             Say(0x48, mScenes[0]->GetLastFrameTime());
         } else if (mLastHitPlayer->mInt708 == mState.mBatter->mInt708) {
             Say(0x48, mScenes[0]->GetLastFrameTime());
-        } else if (mScenes[0]->mBall->mPoseState == 3 && mDetails.mBallHit.mPlayer->mInt460 == 1 && !mState.mFair) {
+        } else if (mScenes[0]->mBall->mPoseState == 3 && mDetails.mBallHit.mPlayer->mInt460 == POSITION_CATCHER && !mState.mFair) {
             Say(0x48, mScenes[0]->GetLastFrameTime());
         } else if (mDetails.mBallHit.mSpeed * (1.0f / 17.6f) >= 70.0f) {
             Say(0x48, mScenes[0]->GetLastFrameTime() + 0.4f);
-            if (mState.mBattingSide == 0 && mPitchedBall->mUnk0 == 1 && event->mPlayer->mInt460 == 0) {
+            if (mState.mBattingSide == 0 && mSavedBall->mKind == 1 && event->mPlayer->mInt460 == POSITION_PITCHER) {
                 mAmbience->SetBatterHit();
             }
         } else if (event->mPlayer->mSlot == 0) {
@@ -2802,10 +2802,10 @@ void BaseballSounds::OnOverWall()
         break;
     case 4:
         Say(0x1F, mScenes[0]->GetLastFrameTime());
-        if (!mState.mFoul) {
+        if (!mState.mObviousFoul) {
             if (mCrowd) {
                 mCrowd->PlayLandFoul(mState.mBattingSide, mState.mHitType,
-                                     GetCrowdArea(mState.mHitDepth, mState.mInStands), mState.mFoul);
+                                     GetCrowdArea(mState.mHitDepth, mState.mInStands), mState.mObviousFoul);
             }
         }
         break;
@@ -2830,7 +2830,7 @@ void BaseballSounds::OnError()
     ++mState.mErrors[fielder->mInt708];
     Say(0x38, mScenes[0]->GetLastFrameTime());
     mAmbience->PlayError(position);
-    int errors = mScenes[0]->mBackend->mGame.mState->mTeams[fielder->mInt708].GetFieldingStat(1, fielder->mByte70C, 0);
+    int errors = mScenes[0]->mBackend->mGame.mState->mTeams[fielder->mInt708].GetFieldingStat(FIELDING_ERRORS, fielder->mByte70C, STATS_THIS_GAME);
     mAmbience->PlayFieldingError(errors);
     mPayload = 0;
 }
@@ -2877,7 +2877,7 @@ void BaseballSounds::StartBatter()
 {
     mState.mBatter = mScenes[0]->GetCurrentBatter();
     mState.mInning = mBackend->mGame.mState->mState.mInning + 1;
-    mState.mPitcher = mScenes[0]->GetLineupPlayer(mState.mBattingSide == 0, 0);
+    mState.mPitcher = mScenes[0]->GetLineupPlayer(mState.mBattingSide == 0, POSITION_PITCHER);
     mState.mBattingSide = mScenes[0]->mBackend->GetBattingSide();
     ++mState.mUnk3C;
     mState.mLastPitch = -1;
@@ -2905,7 +2905,7 @@ void BaseballSounds::StartBatter()
     mAmbience->SetBattingSide(mScenes[0]->mBackend->GetBattingSide());
     mAmbience->SetRunners(GetRunnerOnFirst(mScenes[0]) != 0, GetRunnerOnSecond(mScenes[0]) != 0,
                           GetRunnerOnThird(mScenes[0]) != 0);
-    mAmbience->SetScore(mBackend->mGame.mState->mTeams[0].GetRuns(), mBackend->mGame.mState->mTeams[1].GetRuns());
+    mAmbience->SetScore(mBackend->mGame.mState->mTeams[TEAM_HOME].GetRuns(), mBackend->mGame.mState->mTeams[TEAM_AWAY].GetRuns());
     mAmbience->StartBatter(mState.mBatter);
     AddCue(CUE_NEW_BATTER, 138, 0);
     mUnk6E0 = 1;
@@ -3018,16 +3018,16 @@ void BaseballSounds::OnUmpireSignal()
         if (!mScenes[0]->mUnk700->mUmpireAI->GetBlownCall()) {
             if (!mUnkFC) {
                 switch (umpire->GetNearestBase(0)) {
-                case 0:
+                case BASE_FIRST:
                     call = UMPIRE_CALL_FIRST_BASE;
                     break;
-                case 1:
+                case BASE_SECOND:
                     call = UMPIRE_CALL_SECOND_BASE;
                     break;
-                case 2:
+                case BASE_THIRD:
                     call = UMPIRE_CALL_THIRD_BASE;
                     break;
-                case 3:
+                case BASE_HOME:
                     call = UMPIRE_CALL_HOME_PLATE;
                     break;
                 }
@@ -3044,16 +3044,16 @@ void BaseballSounds::OnUmpireSignal()
         break;
     case UMPIRE_SIGNAL_SAFE_CLOSE:
         switch (umpire->GetNearestBase(0)) {
-        case 0:
+        case BASE_FIRST:
             call = UMPIRE_CALL_FIRST_BASE;
             break;
-        case 1:
+        case BASE_SECOND:
             call = UMPIRE_CALL_SECOND_BASE;
             break;
-        case 2:
+        case BASE_THIRD:
             call = UMPIRE_CALL_THIRD_BASE;
             break;
-        case 3:
+        case BASE_HOME:
             call = UMPIRE_CALL_HOME_PLATE;
             break;
         }
@@ -3061,7 +3061,7 @@ void BaseballSounds::OnUmpireSignal()
         break;
     case UMPIRE_SIGNAL_FOUL_LEFT:
     case UMPIRE_SIGNAL_FOUL_RIGHT:
-        if (!mState.mFoul) {
+        if (!mState.mObviousFoul) {
             PlayUmpireCall(mScenes[0], umpire, UMPIRE_CALL_FOUL);
         }
         break;
@@ -3217,8 +3217,8 @@ void BaseballSounds::OnScriptStart()
             cFESeries series = cFESettings::Get()->mSeries;
             if (mScenes[0] && mScenes[0]->mBackend) {
                 cBackend* backend = mScenes[0]->mBackend;
-                int home = backend->mGame.mState->mTeams[0].GetRuns() + mScenes[0]->CountRunnersAtHome();
-                int away = backend->mGame.mState->mTeams[1].GetRuns();
+                int home = backend->mGame.mState->mTeams[TEAM_HOME].GetRuns() + mScenes[0]->CountRunnersAtHome();
+                int away = backend->mGame.mState->mTeams[TEAM_AWAY].GetRuns();
                 int decided = 0;
                 int winner = home <= away;
                 if ((winner == 0 && series.mWins[1] + 1 == series.mLength / 2 + 1)
@@ -3435,7 +3435,7 @@ void BaseballSounds::OnHitResult()
     Say(0x54, mScenes[0]->GetLastFrameTime());
     cHitResultEvent* event = GAME_EVENT(cHitResultEvent, mPayload, PLAYEREVENT_HITRESULT);
     int result = event->mResult;
-    int hits = (int)mState.mPitcher->Unk80253EC4(0, 2, 0);
+    int hits = mState.mPitcher->Unk80253EC4(PITCHING_HITS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     switch (result) {
     case HIT_SINGLE:
     case HIT_DOUBLE:
@@ -3549,7 +3549,7 @@ void BaseballSounds::OnSubstitution()
     mPlayerOut = event->mOut;
     mPlayerPosition = event->mPosition;
     mPlayerIn = event->mIn;
-    if (mPlayerPosition == 0) {
+    if (mPlayerPosition == POSITION_PITCHER) {
         int side = mPlayerOut->mInt708;
         mState.mUnk364 = mState.mUnk290[side];
         mState.mUnk360 = mState.mUnk310[side];
@@ -3560,7 +3560,7 @@ void BaseballSounds::OnSubstitution()
     if (mPlayerIn == mState.mBatter) {
         mUnkE8 = 0;
     }
-    if (mPlayerIn->mInt460 == 0) {
+    if (mPlayerIn->mInt460 == POSITION_PITCHER) {
         int side = mPlayerIn->mInt708;
         ResetPitcher(side);
         mState.mUnk290[side] = 0;
@@ -3725,7 +3725,7 @@ void BaseballSounds::OnDodgePitch()
     if (mCrowd) {
         mCrowd->PlayHitByPitch(mState.mBattingSide, 0, GetCrowdSituation());
     }
-    int hitBatters = mState.mPitcher->Unk80253E7C(3, 2, 0);
+    int hitBatters = mState.mPitcher->Unk80253E7C(PITCHING_HIT_BATTERS, ALL_STAT_SPLITS, STATS_THIS_GAME);
     mAmbience->PlayNearlyHitByPitch(hitBatters);
 }
 
@@ -3806,7 +3806,7 @@ void BaseballSounds::SayLineupChanges()
         mDetails.mSubstitution.mIn = mPlayerIn;
         mDetails.mSubstitution.mOut = mPlayerOut;
         Say(0x6A, mScenes[0]->GetLastFrameTime());
-        if (mPlayerIn->mInt460 == 0) {
+        if (mPlayerIn->mInt460 == POSITION_PITCHER) {
             int starter = mScenes[0]->mBackend->mGame.mState->GetTeam(mPlayerOut->mInt708)->mPitchersUsed[0].mPlayerID;
             int runs = mPlayerOut->Unk80253DF4(5, 0);
             if (starter == mPlayerOut->mInt704) {
@@ -3953,10 +3953,10 @@ void BaseballSounds::StartGame()
     mUnk700 = 0;
     mUnk6F0 = 0;
     mAmbience->Reset();
-    int away = mBackend->mGame.mState->mTeams[1].mRecord.mKey;
-    int home = mBackend->mGame.mState->mTeams[0].mRecord.mKey;
+    int away = mBackend->mGame.mState->mTeams[TEAM_AWAY].mRecord.mKey;
+    int home = mBackend->mGame.mState->mTeams[TEAM_HOME].mRecord.mKey;
     mAmbience->SetBatter(mScenes[0]->GetCurrentBatter());
-    mAmbience->SetPitcher(mScenes[0]->GetLineupPlayer(mScenes[0]->mBackend->GetFieldingSide(), 0));
+    mAmbience->SetPitcher(mScenes[0]->GetLineupPlayer(mScenes[0]->mBackend->GetFieldingSide(), POSITION_PITCHER));
     mAmbience->SetTeam(0, home);
     mAmbience->SetTeam(1, away);
     StopFullCount();
@@ -3965,7 +3965,7 @@ void BaseballSounds::StartGame()
         int mode = AUDIOMODE_BASEBALL;
         Commentary::Get()->Stop();
         Commentary::Get()->StartGame();
-        if (mBackend->mConditions->mPark == 0x37) {
+        if (mBackend->mConditions->mPark == PARK_OWNER) {
             mode = AUDIOMODE_CREATE_BALLPARK;
         }
         CrowdSounds::Get()->Reload(mode);
@@ -4100,7 +4100,7 @@ void BaseballSounds::ResetPlay()
     mUnk71C = 0;
     mLastHitPlayer = 0;
     mUnk724 = 0;
-    mState.mOfferKind = 0;
+    mState.mOfferKind = OFFER_NONE;
     mState.mHitDistance = 0.0f;
     mState.mLanding = gBasePoints[BASE_HOME];
     mState.mCatchPoint = gBasePoints[BASE_HOME];
@@ -4122,14 +4122,14 @@ void BaseballSounds::ResetPlay()
     mState.mInning = mBackend->mGame.mState->mState.mInning + 1;
     mState.mHalf = mBackend->mGame.mState->mState.GetFieldingSide();
     mState.mBattingSide = mScenes[0]->mBackend->GetBattingSide();
-    mState.mPitcher = mScenes[0]->GetLineupPlayer(cBackend::GetOtherTeam(mState.mBattingSide), 0);
+    mState.mPitcher = mScenes[0]->GetLineupPlayer(cBackend::GetOtherTeam(mState.mBattingSide), POSITION_PITCHER);
     mState.mAtWall = 0;
     mState.mCloseToWall = 0;
     mState.mInStands = 0;
     mState.mUnk4C = 0;
     mState.mUnk400 = 0;
-    mPitchedBall->mUnk0 = 0;
-    mPitchedBall->mPoseState = 0;
+    mSavedBall->mKind = 0;
+    mSavedBall->mPoseState = 0;
     UpdateRunners();
     mState.mOutsOnPlay = 0;
     if (mBackend->mGame.mState->mState.mOuts == 0) {
@@ -4160,7 +4160,7 @@ void BaseballSounds::ResetHalfInning()
     mState.mUnk8 = 0;
     mState.mUnk3C = 0;
     mState.mLead = 0;
-    mState.mPitcher = mScenes[0]->GetLineupPlayer(0, 0);
+    mState.mPitcher = mScenes[0]->GetLineupPlayer(0, POSITION_PITCHER);
     mState.mBatter = mScenes[0]->GetCurrentBatter();
     mState.mBattingSide = mScenes[0]->mBackend->GetBattingSide();
     mUnk714 = 0;
@@ -4195,8 +4195,8 @@ void BaseballSounds::Reset()
     mUnk6C0 = FlatLength(*fn_8019CF24(mScenes[0]->mCollider)) * (1.0f / 12.0f);
     mUnk6C4 = FlatLength(*fn_8019CF30(mScenes[0]->mCollider)) * (1.0f / 12.0f);
     ResetHalfInning();
-    StreamPlayer::Get()->FadeOut(0, 300);
-    StreamPlayer::Get()->FadeOut(1, 300);
+    StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_SPEECH, 300);
+    StreamPlayer::Get()->FadeOut(STREAM_CHANNEL_MUSIC, 300);
     StreamPlayer::Get()->FadeOut(3, 300);
     mUnk704 = 0;
 }
@@ -4245,7 +4245,7 @@ void BaseballSounds::ResetPitcher(int side)
 void BaseballSounds::ReplacePlayer(int event, cPlayer* in, cPlayer* out)
 {
     if (out == mState.mPitcher) {
-        mState.mPitcher = mScenes[0]->GetLineupPlayer(mState.mBattingSide == 0, 0);
+        mState.mPitcher = mScenes[0]->GetLineupPlayer(mState.mBattingSide == 0, POSITION_PITCHER);
     }
     if (out == mState.mBatter) {
         mState.mBatter = mScenes[0]->GetCurrentBatter();

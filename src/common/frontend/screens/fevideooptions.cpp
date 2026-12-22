@@ -31,6 +31,18 @@ bool cFEVideoOptions::OnAccept(int pad) {
     return true;
 }
 
+// Asks first when something was changed, else leaves the screen.
+bool cFEVideoOptions::OnBack(int pad) {
+    if (mUnk198) {
+        mPopup->Set(this, Unk804DE55C, MayNotLeave, 13156, 2, -1, 1, 1001, 1000, 0, 0, 0, 0);
+        mPopup->Open();
+    } else {
+        cFEScreenName name;
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    }
+    return true;
+}
+
 // Puts the options back.
 bool cFEVideoOptions::OnButton2(int pad) {
     FrontendAudio::Get()->Play(157);

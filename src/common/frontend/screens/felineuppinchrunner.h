@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
@@ -46,6 +47,7 @@ public:
     void SetActiveGrid(cFEGridGroup* grid);
     // Puts the given player of the second list into the game for the given one of the first.
     void SwapPlayers(int row1, int row2);
+    int Unk8048157C();
 
 private:
     int mUnk134;
@@ -55,9 +57,9 @@ private:
     cFESpinGroup* mLeagueSpin;
     cFEShapeList* mTeamLogo;
     cFETextList* mTeamName;
-    int mUnk150;
-    int mUnk154;
-    int mUnk158;
+    cFENavBar* mNavBar;
+    cFEScreen* mPlayerInfoBar;
+    cFEScreen* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;

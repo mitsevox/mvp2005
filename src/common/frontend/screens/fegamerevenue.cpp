@@ -3,6 +3,7 @@
 #include "common/frontend/fegridgroup.h"
 #include "common/frontend/femanager.h"
 #include "common/frontend/fenavbar.h"
+#include "unk/audio.h"
 
 // Starts with nothing looked up or chosen.
 cFEGameRevenue::cFEGameRevenue(const char* name, bool visible, bool enabled, int x, int y,
@@ -23,6 +24,34 @@ void cFEGameRevenue::OnEnter() {
     mGrid = Get("GRID", true)->AsGridGroup();
     mGrid->SetHighlightsRow(true);
     ShowPage(0);
+}
+
+// Leaves, changes between the two pages, or opens the books of the day.
+void cFEGameRevenue::OnNavBar(int command, int pad) {
+    switch (command) {
+    case 0: {
+        cFEScreenName name;
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    case 1:
+        ShowPage(1);
+        FrontendAudio::Get()->Play(157);
+        mNavBar->Add(0, 14322, 2);
+        break;
+    case 2:
+        ShowPage(0);
+        FrontendAudio::Get()->Play(157);
+        mNavBar->Add(0, 22525, 1);
+        break;
+    case 3: {
+        cFEScreenName name;
+        name = "DAILY_FINANCE";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+        break;
+    }
+    }
 }
 
 // Moves down in the list of amounts.

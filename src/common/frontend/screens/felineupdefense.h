@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEShapeList;
 class cFETextList;
 
@@ -44,7 +45,6 @@ public:
     void PickFromList1(int row);
     void PickFromList2(int row);
 
-    // Gives the team logo and name the chosen league, and shows the team that is then selected.
     void OnLeagueChanged();
     // Shows the player of the selected row in the player information bar.
     void ShowSelectedPlayer();
@@ -56,6 +56,8 @@ public:
     void SwapWithBench(int fielder, int player);
     // Swaps the positions of two fielders.
     void SwapFielders(int from, int to);
+    void Unk80453D84(int team);
+    int Unk80454D9C();
 
 private:
     int mUnk134;
@@ -68,9 +70,9 @@ private:
     cFETextList* mTeamName;
     cFETextList* mLineupList;
     cFETextList* mLeagueList;
-    int mUnk15C;
-    int mUnk160;
-    int mUnk164;
+    cFENavBar* mNavBar;
+    cFEScreen* mPlayerInfoBar;
+    cFEScreen* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;

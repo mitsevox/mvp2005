@@ -49,10 +49,12 @@ public:
     // Lights the list in use and the arrows that go with it.
     void LightActiveList();
     void Unk80458BA4(int position);
-    // The number of the other one of the two lists.
     int GetOtherList(int list);
     void Unk8045AB6C();
     void Unk8045AC2C();
+    bool Unk80459F14();
+    bool Unk80459F5C();
+    bool StepActiveGrid();
 
 private:
     char mPad134[0x8]; // Not read yet.

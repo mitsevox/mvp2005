@@ -78,7 +78,7 @@ union SpeechDetails
         int mUnk24;
         int mAfterWall; // The ball has just come off the wall or the ground beside the fielder.
         int mUnk2C;
-        int mPitch;
+        int mBallKind; // As SavedBall::mKind had it before the catch.
     };
     // How a fielder missed it.
     struct Miss

@@ -6,7 +6,14 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEText;
+
+// The pages of the credits. In progress.
+struct cCreditsPages {
+    char mPad0[0xb90]; // Not read yet.
+    int mPageCount;
+};
 
 // The people who made the game, and its songs. In progress.
 class cFECredits : public cFEMenuScreen {
@@ -23,20 +30,26 @@ public:
     virtual bool OnButton3(int pad);
 
     void SetUnk15C(int value);
+    void NextPage();
+    void Unk804EBCB4();
 
 private:
-    char mPad134[0xc]; // Not read yet.
+    cCreditsPages* mPages;
+    char mPad138[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
     cFEGridGroup* mPersonCell;
     cFEGridGroup* mSongCell;
     cFEText* mCategory1Text1;
     cFEText* mCategory1Text2;
     cFEText* mCategory2Text3;
     cFEText* mCategory2Text4;
-    char mPad158[0x4]; // Not read yet.
+    int mPage;
     int mUnk15C;
     char mPad160[0x4]; // Not read yet.
     int mNextFrame;
-    char mPad168[0x10]; // Not read yet.
+    char mPad168[0x4]; // Not read yet.
+    int mStopped;
+    char mPad170[0x8]; // Not read yet.
     int mCanSkip;
     char mPad17C[0xc8]; // Not read yet.
 };

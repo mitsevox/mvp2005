@@ -14,6 +14,7 @@
 #include "common/animation/chooser.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
+#include "common/frontend/feingame.h"
 #include "common/inifile.h"
 #include "gc/exception/gameloop.h"
 #include "unk/audio.h"
@@ -26,7 +27,6 @@
 extern const char* lbl_80620150;              // Name of the viewport that fills the screen.
 extern int lbl_80621518;                      // The debug menu or the demo started the script.
 
-extern "C" int fn_8011AA4C();
 extern "C" void fn_80185DE8(cStadiumScoreboard* scoreboard);
 extern "C" void fn_802D7ADC();
 extern "C" void fn_803295F0();
@@ -139,7 +139,7 @@ void cScriptPlayback::Cleanup()
         lbl_8061FEDC->Unk80316BC0(1);
     if (mScene->GetLayer(cTPScene::kMainLayer) == mView) {
         lbl_8061FEDC->GetDepthOfField().SetFrom(0);
-        if (fn_8011AA4C() != 10)
+        if (GetSceneType() != kSceneTypePreviewStadium)
             mScene->mUnk700->mBenchAI->ReleaseOnDeckBatter();
     }
     if (mScene->mScoreboard)

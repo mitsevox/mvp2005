@@ -20,9 +20,18 @@ public:
     virtual void OnExit();
     virtual void OnNavBar(int command, int pad);
 
+    int GetNameHash(int row);
+    static void OnDeleteAnswer(int choice, cFEMenuScreen* owner);
+    void AskDelete();
+    void Unk804AE660();
+    void Unk804AE71C();
+    void Unk804AE920();
+    // Nothing has to be done once a message is closed.
+    static void OnMessageClosed(int choice, cFEMenuScreen* owner) {}
+
 private:
     cFENavBar* mNavBar;
-    cFEScreen* mUnk138;
+    cFEScreen* mPlayerInfoBar;
     cFEGroup* mWithoutPicture;
     int mUnk140;
     DatabaseCompactRow mEmail;

@@ -1,6 +1,8 @@
 #ifndef CATCHGOAL_H
 #define CATCHGOAL_H
 
+#include "common/animation/animtimecache.h"
+#include "common/animation/chooser.h"
 #include "common/animation/movementgoal.h"
 
 // What a play at a base hands its catch goal. The name is ours. In progress: the kinds of play and
@@ -14,6 +16,12 @@ struct cBasePlaySetup {
     int mUnk24;           // 0x24: value supplied by the fielding command
     int mUnk28;           // 0x28: value supplied by the fielding command
     int mUnk2C;           // 0x2C: value supplied by the fielding command
+};
+
+// Where the glove catches a throw, from the player, and how many seconds after the animation starts.
+struct cCatchSpot {
+    COORD3 mPoint;        // 0x00
+    float mTime;          // 0x0C
 };
 
 // The fielding catch goal built inside an animation action. Its name follows the
@@ -74,6 +82,7 @@ public:
     float GetTimeToSpare();
     float GetPlayTime();
     int IsWaitOver();
+    int GetCatchAtBase(float* time, COORD3* glove, int quick, COORD3* stand, int unused);
     static void LoadCatchPoints(cPlayer* player);
     static void RepositionCatches(cPlayer* player, unsigned int state);
 
@@ -99,6 +108,46 @@ private:
     float GetTimeToEvent(cPlayer* player, unsigned int state);
     void Plan(cPlayer* player, cChooseTarget* target, cChooseTarget* start);
     void ChooseCatch(cPlayer* player, cChooseTarget* target);
+    void SetChooserValues(cPlayer* player, cChooseTarget* target);
+    // Whether the catch chosen is the one the play at the base throws to.
+    int UsesThrowSpot() const {
+        int uses = 0;
+        switch (mBasePlay.mUnk20) {
+        case 1:
+            break;
+        case 2:
+            uses = mAnimation == 1;
+            break;
+        case 3:
+            uses = mAnimation == 1;
+            break;
+        case 4:
+        case 5:
+        case 6:
+            uses = 1;
+            break;
+        case 7:
+            uses = mAnimation == 11;
+            break;
+        case 8:
+            uses = mAnimation == 12;
+            break;
+        }
+        return uses;
+    }
+    // Asks the time cache about the animation of the catch, after the one the plan starts from.
+    void SetCacheAnimation(cPlayer* player, cChooseTarget* target) {
+        unsigned int from = 0;
+        if (target)
+            from = target->mKindId;
+        unsigned int state = GetState(mAnimation, player, target, 0, 0, 0);
+        unsigned int key = GetEventKey(mEvent);
+        if (mAnimation == 1)
+            mTimeCache->SetAnimation(from, state, key, 0xFA52B1B5);
+        else
+            mTimeCache->SetAnimation(from, state, key, 0);
+    }
+    float GetSideStep(cPlayer* player, cChooseTarget* target);
     void SetHoldRunner(cPlayer* player);
     float RollDrift(cTPScene* scene);
     void CheckNear(cPlayer* player, float distanceSquared);
@@ -112,7 +161,10 @@ private:
     void SetStart(cChooseTarget* start, cPlayer* player, cChooseTarget* target,
                   unsigned int kind, const COORD3* position, const float* heading,
                   const float* speed);
+    int MeetBall(cPlayer* player, cChooseTarget* target);
     int CheckFacing(cPlayer* player);
+    float GetTimeToReach(cPlayer* player, cChooseTarget* target, COORD3 point, int play, int quick,
+                         int);
     int IsBobbled();
     int IsDropped();
     int IsAtChest();
@@ -121,6 +173,8 @@ private:
     static int GetCatchGroup(int play);
     static COORD2 GetThrowSpot(int play, unsigned int sides, int spot, int miss);
     static COORD2 GetSpot(int group, unsigned int sides, int spot, int miss);
+    static cCatchSpot GetCatchSpot(cPlayer* player, int play, unsigned int sides, int spot,
+                                   int miss, const float* heading, int);
     static void MirrorPoint(cPlayer* player, COORD3* point);
 
     cBasePlaySetup mBasePlay; // 0x48: the play at a base, copied in by SetBasePlay

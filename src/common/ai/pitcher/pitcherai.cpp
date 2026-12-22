@@ -22,10 +22,6 @@
 // result.
 #define PITCH_CHECK(cond) ((void)(cond))
 
-// Moves a player straight to a point and a heading.
-extern "C" void fn_80299B98(cPlayer* player, const COORD3* position, const float* heading);
-// Reads how long an action's animation takes. Returns whether it is known.
-extern "C" int fn_8028B068(cMovementRequest* goal, float* time);
 extern "C" void InstallOwnedAction(cPlayerAction* action);
 extern "C" void ReturnOwnedActionChain(cPlayerAction* action);
 // Scores a pitch from its ratings.
@@ -1187,7 +1183,7 @@ void cPitcherAIState::PrepareDelivery()
         if (mScene->mMode == 8) {
             COORD3 direction = GetPitchDirection();
             heading = atan2f(direction.x, direction.z);
-            fn_80299B98(pitcher, &kMoundPosition, &heading);
+            PlacePlayer(pitcher, kMoundPosition, &heading);
         }
         cPlayerAction* action = pitcher->TakePooledActions(1);
         cActionGoalUnk2* goal = fn_80287DB8(action->StartStand(), 8);
@@ -2211,11 +2207,11 @@ int cPitcherAI::GetWindupTime(float* time)
     int known = 0;
     cPlayerAction* action = mState->CreateWindupActions();
     if (action) {
-        cMovementRequest* goal = 0;
+        cActionGoal1* goal = 0;
         if (action->mKind == 1)
-            goal = (cMovementRequest*)action->mPayload;
+            goal = (cActionGoal1*)action->mPayload;
         if (goal)
-            known = fn_8028B068(goal, time);
+            known = goal->GetReleaseTime(time);
         ReturnOwnedActionChain(action);
     }
     return known;

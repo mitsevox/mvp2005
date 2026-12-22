@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 class cFEText;
 class cFETextList;
 
@@ -32,7 +33,6 @@ public:
 
     void Unk804CA0A8();
 
-    // Goes to the screen that the layout calls BACK.
     void GoBack();
     // Makes the person the offer.
     void MakeOffer();
@@ -53,7 +53,7 @@ private:
     char mPad154[0x8]; // Not read yet.
     cFEText* mAsking1;
     cFEText* mAsking2;
-    char mPad164[0x4]; // Not read yet.
+    cFENavBar* mNavBar;
 };
 
 #endif

@@ -1,6 +1,8 @@
 #include "common/frontend/screens/fefstaffcontract.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fenavbar.h"
 
 // Has no state of its own.
 cFEFStaffContract::cFEFStaffContract(const char* name, bool visible, bool enabled, int x, int y,
@@ -85,8 +87,25 @@ void cFEFStaffContract::SetEnabled(bool enabled) {
     mCell->SetHighlighted(enabled);
 }
 
+// Leaves the screen.
+void cFEFStaffContract::GoBack() {
+    cFEScreenName name;
+    name = "BACK";
+    cFEManager::Get()->GoToScreen(name.mText, this);
+}
+
 // Does nothing.
 void cFEFStaffContract::Unk804CA0A8() {}
+
+// The accept button is offered only on a row with a button.
+void cFEFStaffContract::OnGridMove(cFEGridGroup* grid) {
+    if (grid == mCell) {
+        if (IsOnButton(grid))
+            mNavBar->Add(0, 16, 3);
+        else
+            mNavBar->Remove(0);
+    }
+}
 
 // A pick with the pointer: signs or releases the person when it is on one of those two buttons.
 bool cFEFStaffContract::OnPointer(cFEElement* element, int row, int column, int value) {

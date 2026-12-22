@@ -10,6 +10,22 @@ class cFEShapeList;
 class cFEText;
 class cFETextList;
 
+// One side of a trade: a team with its roster, what it offers and its money. In progress.
+struct cTradeSide {
+    char mPad0[0x8c]; // The lists of players, not read yet.
+    cFEGroup* mRosterGroup;
+    cFEGroup* mOfferGroup;
+    cFEGridGroup* mRosterGrid; // 0x94
+    cFEGridGroup* mOfferGrid;
+    cFEText* mUnk9C;
+    cFESpinGroup* mTeamSpin; // 0xA0
+    cFEShapeList* mTeamLogo;
+    cFETextList* mTeamName;
+    cFESpinGroup* mLeagueSpin; // 0xAC
+    cFETextList* mLeagueList;
+    cFEText* mBank;
+};
+
 // A trade between the user's team and another one: the two rosters, the two offers and the money.
 // In progress.
 class cFETradePlayers : public cFEMenuScreen {
@@ -47,37 +63,32 @@ public:
     virtual bool Unk258(cFEElement* element, int row, int column, int value);
     virtual void GetNextScreen(char* name);
 
+    void Unk805140D8();
+    void SetMode(int mode);
+    void ShowBothTeams();
+    void Unk80514DB0(cTradeSide* side);
+    static void OnPlayerInfoClosed(int unused1, int unused2);
+    void Unk8051667C();
+    static void OnRefusalClosed(int choice, cFEMenuScreen* owner);
+    static void OnTradeAnswer(int choice, cFETradePlayers* screen);
+    static void Unk805169BC(int choice, cFEMenuScreen* owner);
+    bool Unk80516A3C();
+    bool Unk80516A84();
+    bool HasPicks();
+    // The questions of the screen have to be answered.
+    static bool MayNotLeave() { return false; }
+
 private:
-    char mPad134[0x8c]; // Not read yet.
-    cFEGroup* mUserRosterGroup;
-    cFEGroup* mUserOfferGroup;
-    cFEGridGroup* mUserRosterGrid;
-    cFEGridGroup* mUserOfferGrid;
-    cFEText* mE1;
-    cFESpinGroup* mUserTeamSpin;
-    cFEShapeList* mUserTeamLogo;
-    cFETextList* mUserTeamName;
-    cFESpinGroup* mUserLeagueSpin;
-    cFETextList* mUserLeagueList;
-    cFEText* mUserBank;
-    char mPad1EC[0x8c]; // Not read yet.
-    cFEGroup* mOppRosterGroup;
-    cFEGroup* mOppOfferGroup;
-    cFEGridGroup* mOppRosterGrid;
-    cFEGridGroup* mOppOfferGrid;
-    cFEText* mE9999;
-    cFESpinGroup* mOppTeamSpin;
-    cFEShapeList* mOppTeamLogo;
-    cFETextList* mOppTeamName;
-    cFESpinGroup* mOppLeagueSpin;
-    cFETextList* mOppLeagueList;
-    cFEText* mOppBank;
-    char mPad2A4[0x4]; // Not read yet.
-    int mUnk2A8;
+    cTradeSide mUser;
+    cTradeSide mOpp;
+    int mUnk2A4;
+    cTradeSide* mSide; // The side in use.
     int mUnk2AC;
     char mPad2B0[0x4]; // Not read yet.
     int mUnk2B4;
-    char mPad2B8[0x10]; // Not read yet.
+    char mPad2B8[0x8]; // Not read yet.
+    int mUnk2C0;
+    char mPad2C4[0x4]; // Not read yet.
 };
 
 #endif

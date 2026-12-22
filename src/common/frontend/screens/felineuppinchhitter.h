@@ -6,6 +6,7 @@
 #include "common/frontend/fescreen.h"
 
 class cFEGridGroup;
+class cFENavBar;
 
 // CONFLINEUP2 with the PINCH_HITTER or DEFENSIVE_SUB stamp: puts a player from the bench into the
 // game. In progress.
@@ -45,14 +46,15 @@ public:
     void SetActiveGrid(cFEGridGroup* grid);
     // Puts the given player of the second list into the game for the given one of the first.
     void SwapPlayers(int row1, int row2);
+    int Unk8047F450();
 
 private:
     int mUnk134;
     cFEGridGroup* mCell1;
     cFEGridGroup* mCell2;
-    int mUnk140;
-    int mUnk144;
-    int mUnk148;
+    cFENavBar* mNavBar;
+    cFEScreen* mPlayerInfoBar;
+    cFEScreen* mBatPitchInfo;
     cFEGridGroup* mActiveGrid;
     int mPick1;
     int mPick2;

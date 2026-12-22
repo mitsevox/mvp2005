@@ -20,9 +20,9 @@ SceneSounds::SceneSounds(int mode)
     mMode = mode;
     mLastScene = -1;
     mTuning = 0;
-    mRightFielderDepth = 290.0f;
-    mCenterFielderDepth = 290.0f;
     mLeftFielderDepth = 290.0f;
+    mCenterFielderDepth = 290.0f;
+    mRightFielderDepth = 290.0f;
     mCenterMinYaw = 30.0f;
     mCenterMaxYaw = 60.0f;
     mMiddleMinYaw = 38.0f;
@@ -117,7 +117,7 @@ void SceneSounds::PlayCatch(cTPScene* scene, int position, int kind, int speed)
     int distance;
     int angle;
     GetDirection(scene, &distance, &angle, scene->mBall->GetPosition());
-    if (position == 1 && kind == 2) {
+    if (position == POSITION_CATCHER && kind == 2) {
         SoundBankManager::Get()->Play(SOUND_backcatcher_catch_pitch, distance, angle, speed, 0);
     } else {
         SoundBankManager::Get()->Play(SOUND_reg_catch, distance, angle, speed, 0);
@@ -264,9 +264,9 @@ int SceneSounds::GetHitKind(COORD3 landing, float azimuth, float elevation, floa
             float curve = Abs(heading - azimuth);
             if (curve >= mTuning->GetMaxCurveOnStrtHit()) {
                 if ((heading > azimuth && leftHanded == 1) || (heading < azimuth && leftHanded == 0)) {
-                    kind = HIT_HOOK;
-                } else {
                     kind = HIT_SLICE;
+                } else {
+                    kind = HIT_HOOK;
                 }
             }
         }
@@ -332,7 +332,6 @@ int SceneSounds::GetHitDepth(COORD3 landing, int direction)
 {
     float fromMound = FlatLength(Subtract(gMoundPosition, landing));
     float distance = FlatLength(landing);
-    int depth;
     if (fromMound <= mTuning->GetInField() || FlatLength(landing) <= mTuning->GetInField()) {
         return 0;
     }
@@ -342,10 +341,10 @@ int SceneSounds::GetHitDepth(COORD3 landing, int direction)
     float deep = 0.0f;
     switch (direction) {
     case 0:
-        deep = mLeftFielderDepth + mTuning->GetMidDeepByondOutflder();
+        deep = mRightFielderDepth + mTuning->GetMidDeepByondOutflder();
         break;
     case 2:
-        deep = mRightFielderDepth + mTuning->GetMidDeepByondOutflder();
+        deep = mLeftFielderDepth + mTuning->GetMidDeepByondOutflder();
         break;
     case 1:
         deep = mCenterFielderDepth + mTuning->GetMidDeepByondOutflder();
@@ -354,22 +353,18 @@ int SceneSounds::GetHitDepth(COORD3 landing, int direction)
         deep = mCenterFielderDepth + mTuning->GetMidDeepByondOutflder();
         break;
     }
-    depth = 3;
-    if (distance <= deep) {
-        depth = 2;
-    }
-    return depth;
+    return distance <= deep ? 2 : 3;
 }
 
 // Remembers how far out the outfielders stand.
-void SceneSounds::SetOutfielders(COORD3 right, COORD3 center, COORD3 left)
+void SceneSounds::SetOutfielders(COORD3 left, COORD3 center, COORD3 right)
 {
-    mRightFielderDepth = FlatLength(right) * (1.0f / 12.0f);
-    mCenterFielderDepth = FlatLength(center) * (1.0f / 12.0f);
     mLeftFielderDepth = FlatLength(left) * (1.0f / 12.0f);
+    mCenterFielderDepth = FlatLength(center) * (1.0f / 12.0f);
+    mRightFielderDepth = FlatLength(right) * (1.0f / 12.0f);
 }
 
-// Which field a hit goes to: left, center, right, or none of them. A line drive through the infield is
+// Which field a hit goes to: right, center, left, or none of them. A line drive through the infield is
 // told by the way it leaves the bat.
 int SceneSounds::GetHitDirection(COORD3 landing, int onGround, float azimuth)
 {
@@ -400,24 +395,25 @@ int SceneSounds::GetHitDirection(COORD3 landing, int onGround, float azimuth)
     return direction;
 }
 
-// The part of the ballpark that a hit comes down in, counted from the foul ground in left field to the
-// foul ground in right field, and then the ground behind the plate.
-int SceneSounds::GetLandingArea(int outOfReach, COORD3 landing, int direction, int depth, float azimuth,
+// The part of the ballpark that a hit comes down in, counted from the foul ground in right field to the
+// foul ground in left field, and then the ground behind the plate. Foul ground counts as two areas, one for a
+// ball that was foul from the start and one for a ball that could still have been fair.
+int SceneSounds::GetLandingArea(int obviousFoul, COORD3 landing, int direction, int depth, float azimuth,
                                 cTPScene* scene)
 {
     bool fair = landing.x >= 0.0f && landing.z >= 0.0f;
     float heading = GetHeading(landing) * 57.295773f;
     float fromMound = FlatLength(Subtract(gMoundPosition, landing));
     cBallActor* ball = scene->mBall;
-    float wallTime = ball->FindNextEventTime(0.0f, 3);
+    float standsTime = ball->FindNextEventTime(0.0f, 3);
     float fenceTime = ball->FindNextEventTime(0.0f, 10);
     float groundTime = ball->FindNextEventTime(0.0f, 11);
-    COORD3 wall = { -1.0f, -1.0f, -1.0f };
+    COORD3 barrier = { -1.0f, -1.0f, -1.0f };
     if (depth == 3) {
-        if (wallTime > 0.0f && wallTime < groundTime) {
-            wall = ball->Unk8018959C(wallTime - ball->GetFlightTime());
+        if (standsTime > 0.0f && standsTime < groundTime) {
+            barrier = ball->Unk8018959C(standsTime - ball->GetFlightTime());
         } else if (fenceTime > 0.0f && fenceTime < groundTime) {
-            wall = ball->Unk8018959C(fenceTime - ball->GetFlightTime());
+            barrier = ball->Unk8018959C(fenceTime - ball->GetFlightTime());
         }
     }
     int area;
@@ -432,7 +428,7 @@ int SceneSounds::GetLandingArea(int outOfReach, COORD3 landing, int direction, i
                 area = 4;
             }
         } else {
-            area = outOfReach == 0;
+            area = obviousFoul == 0;
         }
         break;
     case 1:
@@ -449,14 +445,14 @@ int SceneSounds::GetLandingArea(int outOfReach, COORD3 landing, int direction, i
             }
         } else {
             area = 9;
-            if (outOfReach) {
+            if (obviousFoul) {
                 area = 10;
             }
         }
         break;
     case 3:
         area = 11;
-        if (outOfReach) {
+        if (obviousFoul) {
             area = 12;
         }
         break;

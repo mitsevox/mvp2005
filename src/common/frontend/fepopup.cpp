@@ -1,0 +1,483 @@
+#include "common/frontend/fepopup.h"
+
+#include "common/database/databaselocale.h"
+#include "common/frontend/feframe.h"
+#include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
+#include "common/frontend/fesettings.h"
+#include "common/frontend/fetext.h"
+#include "realcore/realstd/ustr.h"
+#include "unk/audio.h"
+
+unsigned int ReadPadBackendWord();
+
+// Nothing is asked yet.
+cFEPopup::cFEPopup(const char* name, bool visible, bool enabled, int x, int y, int width,
+                   int height, int layer)
+    : cFEOverlay(name, false, enabled, x, y, width, height, layer) {
+    mCallback = 0;
+    mMayLeave = 0;
+    mOnDone = 0;
+    mOnFrame = 0;
+    mOnTimeUp = 0;
+    mPad = PAD_ANY;
+    mAnswerPad = -1;
+    mKind = KIND_NORMAL;
+    mChoiceCount = 0;
+    mWidth = 0;
+    mEndFrame = 0;
+    mSeconds = 0.0f;
+    mUnk310 = 0;
+    mWaitOver = false;
+    mDrawn = 0;
+    mSkipSound = 0;
+    mAlignment = 1;
+    mText = 0;
+    mSavedCount = 0;
+    mAreaX = 0;
+    mAreaY = 0;
+    mAreaWidth = 0;
+    mAreaHeight = 0;
+    SetEnabled(false);
+    SetVisible(false);
+}
+
+// Lets go of the text and of the kept boxes.
+cFEPopup::~cFEPopup() {
+    if (!HasNoSaved())
+        ClearSaved();
+    if (mText)
+        delete mText;
+}
+
+// The layouts with pictures say where the box may be. The others leave it the whole screen.
+void cFEPopup::Init() {
+    cFEOverlay::Init();
+    mAreaWidth = cFEManager::Get()->GetScreenWidth();
+    mAreaHeight = cFEManager::Get()->GetScreenHeight();
+    if (Find("ART", true)) {
+        cFEGroup* group = Get("POPUPGRP", true)->AsGroup();
+        mAreaX = group->mX;
+        mAreaY = group->mY;
+        mAreaWidth = group->mWidth;
+        mAreaHeight = group->mHeight;
+    }
+}
+
+// Nothing of its own.
+void cFEPopup::OnEnter() {
+    cFEOverlay::OnEnter();
+}
+
+// Remembers that the player has seen it: the time of a box that waits starts then.
+void cFEPopup::Draw() {
+    cFEOverlay::Draw();
+    if (IsVisible())
+        mDrawn = 1;
+}
+
+// During a game the button picks a line as well.
+bool cFEPopup::OnButton4(int pad) {
+    bool used;
+    if (!cFEManager::Get()->GetInGame()) {
+        used = false;
+    } else {
+        OnAccept(pad);
+        used = true;
+    }
+    return used;
+}
+
+// Picks the selected line. A box that only tells something can be closed while the game saves.
+bool cFEPopup::OnAccept(int pad) {
+    bool used = false;
+    if (IsPadAllowed(pad) && mKind != KIND_WAIT && mChoiceCount > 0) {
+        mUnk310 = 0;
+        Choose(Get("GRID", true)->AsGridGroup()->GetRow(), pad);
+        used = true;
+    } else if (IsPadAllowed(pad) && mKind != KIND_WAIT && mIsSaving) {
+        mUnk310 = 0;
+        Choose(0, pad);
+        used = true;
+    }
+    return used;
+}
+
+// The answer comes from the controller that may give it.
+void cFEPopup::ChooseSelected() {
+    if (mChoiceCount > 0) {
+        mUnk310 = 0;
+        Choose(Get("GRID", true)->AsGridGroup()->GetRow(), mPad);
+    }
+}
+
+// Closes the box if its owner lets it go without an answer.
+bool cFEPopup::OnBack(int pad) {
+    if (IsPadAllowed(pad) && mKind != KIND_WAIT && Leave()) {
+        if (!mSkipSound && Unk2D8())
+            FrontendAudio::Get()->Play(160);
+        mSkipSound = 0;
+        Unk2C8(true);
+    }
+    return true;
+}
+
+// Hides the box and hands the owner the answer.
+void cFEPopup::Choose(int choice, int pad) {
+    mAnswerPad = pad;
+    Unk2C8(true);
+    if (!mSkipSound && Unk2D8())
+        FrontendAudio::Get()->Play(157);
+    mSkipSound = 0;
+    mCallback(choice, mOwner);
+}
+
+// Asks the owner first.
+bool cFEPopup::Leave() {
+    bool left;
+    if (!mMayLeave()) {
+        left = false;
+    } else {
+        Close();
+        left = true;
+    }
+    return left;
+}
+
+// Moves the selection.
+bool cFEPopup::OnUp(int pad) {
+    bool used = false;
+    if (IsPadAllowed(pad)) {
+        Get("GRID", true)->AsGridGroup()->OnUp();
+        used = true;
+    }
+    return used;
+}
+
+// The selection stops.
+bool cFEPopup::OnUpReleased(int pad) {
+    bool used = false;
+    if (IsPadAllowed(pad)) {
+        Get("GRID", true)->AsGridGroup()->OnUpReleased();
+        used = true;
+    }
+    return used;
+}
+
+// Moves the selection.
+bool cFEPopup::OnDown(int pad) {
+    bool used = false;
+    if (IsPadAllowed(pad)) {
+        Get("GRID", true)->AsGridGroup()->OnDown();
+        used = true;
+    }
+    return used;
+}
+
+// The selection stops.
+bool cFEPopup::OnDownReleased(int pad) {
+    bool used = false;
+    if (IsPadAllowed(pad)) {
+        Get("GRID", true)->AsGridGroup()->OnDownReleased();
+        used = true;
+    }
+    return used;
+}
+
+// Picks the line under the pointer.
+bool cFEPopup::OnPointer(cFEElement* element, int row, int column, int value) {
+    if (element == Get("GRID", true)->AsGridGroup()) {
+        Choose(column, -1);
+        return true;
+    }
+    return false;
+}
+
+// Shows the parts of the layout that belong to a kind of box. A box that waits is seen for at least
+// a fifth of a second.
+void cFEPopup::SetKind(int kind, float seconds) {
+    mKind = kind;
+    if (Find("ART", true)) {
+        switch (mKind) {
+        case KIND_NORMAL:
+            Get("NORMAL", true)->SetVisible(true);
+            Get("REWARD", true)->SetVisible(false);
+            Get("SAVEANIM", true)->SetVisible(mIsSaving);
+            break;
+        case KIND_REWARD:
+            Get("NORMAL", true)->SetVisible(false);
+            Get("REWARD", true)->SetVisible(true);
+            Get("SAVEANIM", true)->SetVisible(false);
+            break;
+        case KIND_WAIT:
+            Get("NORMAL", true)->SetVisible(true);
+            Get("REWARD", true)->SetVisible(false);
+            Get("SAVEANIM", true)->SetVisible(seconds > 0.0f);
+            mSeconds = MAX(seconds, 0.2f);
+            break;
+        }
+    }
+}
+
+// Sets the box up with lines of the language file.
+void cFEPopup::Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBackCallback mayLeave,
+                   int textId, int choiceCount, int width, int alignment, int choice1, int choice2,
+                   int choice3, int choice4, int withDate, bool isSaving) {
+    Reset();
+    mIsSaving = isSaving;
+    SetKind(KIND_NORMAL, 0.0f);
+    SetEnabled(false);
+    SetVisible(false);
+    mCallback = callback;
+    SetMayLeave(mayLeave);
+    SetOwner(owner);
+    cFEGridGroup* grid = Get("GRID", true)->AsGridGroup();
+    grid->SetRowCount(choiceCount, false);
+    grid->Init();
+    mAlignment = alignment;
+    mChoiceCount = choiceCount;
+    SetTexts(textId ? lbl_8061977C->GetText(textId) : 0, choiceCount,
+             choice1 ? lbl_8061977C->GetText(choice1) : 0,
+             choice2 ? lbl_8061977C->GetText(choice2) : 0,
+             choice3 ? lbl_8061977C->GetText(choice3) : 0,
+             choice4 ? lbl_8061977C->GetText(choice4) : 0, withDate);
+    ShowTexts();
+    if (Find("ART", true))
+        Arrange(1, 25, 4, 12, 12, 12, width);
+    else
+        Arrange(0, 25, 12, 12, 12, 0, width);
+    Center();
+}
+
+// Sets the box up with texts.
+void cFEPopup::Set(cFEMenuScreen* owner, cFEPopupCallback callback, cFEPopupBackCallback mayLeave,
+                   const unsigned short* text, int choiceCount, int width, int alignment,
+                   const unsigned short* choice1, const unsigned short* choice2,
+                   const unsigned short* choice3, const unsigned short* choice4, int withDate,
+                   bool isSaving) {
+    Reset();
+    mIsSaving = isSaving;
+    SetKind(KIND_NORMAL, 0.0f);
+    SetEnabled(false);
+    SetVisible(false);
+    mCallback = callback;
+    SetMayLeave(mayLeave);
+    SetOwner(owner);
+    cFEGridGroup* grid = Get("GRID", true)->AsGridGroup();
+    grid->SetRowCount(choiceCount, false);
+    grid->Init();
+    mAlignment = alignment;
+    mChoiceCount = choiceCount;
+    SetTexts(text, choiceCount, choice1, choice2, choice3, choice4, withDate);
+    ShowTexts();
+    if (Find("ART", true))
+        Arrange(1, 25, 4, 12, 12, 12, width);
+    else
+        Arrange(0, 25, 12, 12, 12, 0, width);
+    Center();
+}
+
+// Only the look is different.
+void cFEPopup::SetReward(cFEMenuScreen* owner, cFEPopupCallback callback,
+                         cFEPopupBackCallback mayLeave, const unsigned short* text, int choiceCount,
+                         int width, int alignment, const unsigned short* choice1,
+                         const unsigned short* choice2, const unsigned short* choice3,
+                         const unsigned short* choice4, int withDate) {
+    Set(owner, callback, mayLeave, text, choiceCount, width, alignment, choice1, choice2, choice3,
+        choice4, withDate, 0);
+    SetKind(KIND_REWARD, 0.0f);
+}
+
+// A box without lines.
+void cFEPopup::SetWait(cFEMenuScreen* owner, cFEPopupWaitCallback onFrame,
+                       cFEPopupWaitCallback onDone, cFEPopupWaitCallback onTimeUp, int textId,
+                       int width, float seconds, int alignment) {
+    Reset();
+    SetEnabled(false);
+    SetVisible(false);
+    SetKind(KIND_WAIT, seconds);
+    mOnDone = onDone;
+    mOnFrame = onFrame;
+    mOnTimeUp = onTimeUp;
+    SetOwner(owner);
+    cFEGridGroup* grid = Get("GRID", true)->AsGridGroup();
+    grid->SetRowCount(0, false);
+    grid->Init();
+    mAlignment = alignment;
+    mChoiceCount = 0;
+    SetTexts(textId ? lbl_8061977C->GetText(textId) : 0, 0, 0, 0, 0, 0, 0);
+    ShowTexts();
+    if (Find("ART", true))
+        Arrange(1, 25, 4, 12, 12, 12, width);
+    else
+        Arrange(0, 25, 12, 12, 12, 0, width);
+    Center();
+}
+
+// Fills the text and the lines. A blank keeps the text's place when there is none.
+void cFEPopup::ShowTexts() {
+    cFEText* text = Get("MAINTEXT", true)->AsText();
+    text->SetAlignment(mAlignment);
+    if (mText)
+        text->SetText(mText);
+    else
+        text->SetText(" ");
+    Get("OPTION0", true)->AsTextButton()->SetText(mChoiceTexts[0]);
+    Get("OPTION1", true)->AsTextButton()->SetText(mChoiceTexts[1]);
+    Get("OPTION2", true)->AsTextButton()->SetText(mChoiceTexts[2]);
+    Get("OPTION3", true)->AsTextButton()->SetText(mChoiceTexts[3]);
+}
+
+// Shows the box with its first line selected.
+void cFEPopup::Open() {
+    ReadPadBackendWord();
+    if (!mSkipSound && Unk2D0())
+        FrontendAudio::Get()->Play(157);
+    mSkipSound = 0;
+    Unk2C8(false);
+    if (Find("ART", true))
+        Get("FRAME", true)->AsFrame()->SetHighlighted(true);
+    cFEGridGroup* grid = Get("GRID", true)->AsGridGroup();
+    grid->SetRow(0);
+    grid->SetHighlighted(true);
+}
+
+// Hides the box, and the sign that the game is saving with it.
+void cFEPopup::Close() {
+    if (mShowsSaving) {
+        cFEElement* saving = FindPath("POPUPGRP/SAVEANIM");
+        if (saving)
+            saving->SetVisible(false);
+        mShowsSaving = 0;
+    }
+    mAnswerPad = -1;
+    cFEOverlay::Close();
+}
+
+// A box whose owner does not say has to be answered.
+void cFEPopup::SetMayLeave(cFEPopupBackCallback mayLeave) {
+    if (mayLeave)
+        mMayLeave = mayLeave;
+    else
+        mMayLeave = MayAlwaysStay;
+}
+
+// Whether a controller may answer.
+bool cFEPopup::IsPadAllowed(int pad) {
+    if (mPad == PAD_OWNER) {
+        int owner = cFESettings::Get()->mData.mController;
+        return pad == owner || owner == -1;
+    }
+    return mPad == PAD_ANY || pad == mPad;
+}
+
+// Forgets the last question, and closes its box if it is still up.
+void cFEPopup::Reset() {
+    mCallback = 0;
+    mMayLeave = 0;
+    mOnDone = 0;
+    mOnFrame = 0;
+    mOnTimeUp = 0;
+    SetKind(KIND_NORMAL, 0.0f);
+    mEndFrame = 0;
+    mWaitOver = false;
+    mIsSaving = false;
+    if (mEnabled)
+        Close();
+}
+
+// Runs a box that waits. Its time starts when it has been drawn.
+void cFEPopup::Update() {
+    if (mEnabled) {
+        cFEOverlay::Update();
+        if (mKind == KIND_WAIT) {
+            if (mSeconds > 0.0f && !mDrawn)
+                return;
+            if (mSeconds > 0.0f && mDrawn == 1 && mEndFrame <= 0)
+                mEndFrame = cFEManager::sFrameCount + (int)(mSeconds * 60.0f);
+            if (mWaitOver == true) {
+                if (cFEManager::sFrameCount >= mEndFrame) {
+                    if (mOnDone)
+                        mOnDone(mOwner);
+                    cFEOverlay::Close();
+                }
+            } else {
+                if (cFEManager::sFrameCount >= mEndFrame && mOnTimeUp && mDrawn == 1)
+                    mOnTimeUp(mOwner);
+                if (mOnFrame && mDrawn == 1)
+                    mOnFrame(mOwner);
+            }
+        }
+    }
+}
+
+// What a box asks when its owner does not say.
+bool cFEPopup::MayAlwaysStay() {
+    return false;
+}
+
+// Does nothing with the answer, for a box that only tells something.
+void cFEPopup::IgnoreAnswer(int choice, cFEMenuScreen* owner) {}
+
+// Up to four boxes can be kept. Only a box with an owner is.
+bool cFEPopup::Save() {
+    if (!mOwner) {
+        SkipSound();
+        return false;
+    }
+    if (!mText)
+        mText = new ((cMemHeap*)0x100) unsigned short[1];
+    mSaved[mSavedCount].mText = new ((cMemHeap*)0x100) unsigned short[USTR_strlen(mText) + 1];
+    USTR_strcpy(mSaved[mSavedCount].mText, mText);
+    mSaved[mSavedCount].mChoiceCount = mChoiceCount;
+    if (mChoiceCount > 0)
+        USTR_strcpy(mSaved[mSavedCount].mChoiceTexts[0], mChoiceTexts[0]);
+    if (mChoiceCount > 1)
+        USTR_strcpy(mSaved[mSavedCount].mChoiceTexts[1], mChoiceTexts[1]);
+    if (mChoiceCount > 2)
+        USTR_strcpy(mSaved[mSavedCount].mChoiceTexts[2], mChoiceTexts[2]);
+    if (mChoiceCount > 3)
+        USTR_strcpy(mSaved[mSavedCount].mChoiceTexts[3], mChoiceTexts[3]);
+    mSaved[mSavedCount].mOwner = mOwner;
+    mSaved[mSavedCount].mCallback = mCallback;
+    mSaved[mSavedCount].mMayLeave = mMayLeave;
+    mSaved[mSavedCount].mOnDone = mOnDone;
+    mSaved[mSavedCount].mOnFrame = mOnFrame;
+    mSaved[mSavedCount].mWidth = mWidth;
+    mSaved[mSavedCount].mAlignment = mAlignment;
+    mSaved[mSavedCount].mKind = mKind;
+    mSaved[mSavedCount].mSeconds = mSeconds;
+    ++mSavedCount;
+    SkipSound();
+    return true;
+}
+
+// Lets go of their texts.
+bool cFEPopup::ClearSaved() {
+    for (int i = 0; i < mSavedCount; ++i) {
+        if (mSaved[i].mText)
+            delete mSaved[i].mText;
+        MEM_fill(&mSaved[i], 0, sizeof(Saved));
+    }
+    mSavedCount = 0;
+    return true;
+}
+
+// Whether no box is kept.
+bool cFEPopup::HasNoSaved() {
+    return mSavedCount == 0;
+}
+
+// Used when one box follows another.
+void cFEPopup::SkipSound() {
+    mSkipSound = 1;
+}
+
+// Puts the box in the middle of its area.
+void cFEPopup::Center() {
+    cFEGroup* group = Get("POPUPGRP", true)->AsGroup();
+    int width = group->mWidth;
+    int height = group->mHeight;
+    group->SetX(mAreaX + (mAreaWidth - width) / 2);
+    group->SetY(mAreaY + (mAreaHeight - height) / 2);
+}

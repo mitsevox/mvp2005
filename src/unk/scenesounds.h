@@ -20,9 +20,9 @@ enum
     NUM_SOUND_PROPS = 3
 };
 
-// What a listener does a while after something has happened. The minigames use the ones for a hit, a
-// strike and the start, and a full game all but the first two of those. Nothing happens for the two that are
-// named by number.
+// What a listener does a while after something has happened. A full game has a function for each but
+// CUE_HIT, CUE_HIT_REACTION and CUE_START, which are for the minigames; those also use CUE_STRIKE. Nothing
+// happens for the two that are named by number.
 enum
 {
     CUE_NONE = -1,
@@ -84,7 +84,7 @@ enum
 // What the umpire calls out. The sound event is given the number.
 enum
 {
-    UMPIRE_CALL_FIRST_BASE = 1, // By the base that the runner is nearest to, as the next three.
+    UMPIRE_CALL_FIRST_BASE = 1, // Safe, by the base that the umpire stands nearest to, as the next three.
     UMPIRE_CALL_SECOND_BASE,
     UMPIRE_CALL_THIRD_BASE,
     UMPIRE_CALL_HOME_PLATE,
@@ -146,9 +146,9 @@ protected:
                    int leftHanded, int depth);
     int GetHitType(COORD3 landing, int bunt, float elevation, float peak);
     int GetHitDepth(COORD3 landing, int direction);
-    void SetOutfielders(COORD3 right, COORD3 center, COORD3 left);
+    void SetOutfielders(COORD3 left, COORD3 center, COORD3 right);
     int GetHitDirection(COORD3 landing, int onGround, float azimuth);
-    int GetLandingArea(int outOfReach, COORD3 landing, int direction, int depth, float azimuth, cTPScene* scene);
+    int GetLandingArea(int obviousFoul, COORD3 landing, int direction, int depth, float azimuth, cTPScene* scene);
     int GetHitStrength(int hitType, int speed);
 
     bool AddCue(int action, int ticks, int scene);
@@ -163,9 +163,9 @@ protected:
     cTPScene* mScenes[NUM_SOUND_SCENES]; // 0x80
     cAudioAIMixer* mTuning;              // 0x8C the limits between kinds of hits
     // How far the outfielders stand from the plate, in feet.
-    float mRightFielderDepth;            // 0x90
+    float mLeftFielderDepth;             // 0x90
     float mCenterFielderDepth;           // 0x94
-    float mLeftFielderDepth;             // 0x98
+    float mRightFielderDepth;            // 0x98
     float mCenterMinYaw;                 // 0x9C center field, in degrees from the first base line
     float mCenterMaxYaw;                 // 0xA0
     float mMiddleMinYaw;                 // 0xA4 up the middle
@@ -197,7 +197,11 @@ private:
         int mAction;
         void (DerbySounds::*mFunction)(int cue);
     };
-    static CueInfo sCues[5];
+    enum
+    {
+        NUM_CUE_HANDLERS = 5
+    };
+    static CueInfo sCues[NUM_CUE_HANDLERS];
 
     void StartLater(int scene);
     int CountScenes();
@@ -257,7 +261,11 @@ private:
         int mAction;
         void (BattingSounds::*mFunction)(int cue);
     };
-    static CueInfo sCues[5];
+    enum
+    {
+        NUM_CUE_HANDLERS = 5
+    };
+    static CueInfo sCues[NUM_CUE_HANDLERS];
 
     void StartLater(int scene);
     int CountScenes();
@@ -316,7 +324,11 @@ private:
         int mAction;
         void (PitchingSounds::*mFunction)(int cue);
     };
-    static CueInfo sCues[1];
+    enum
+    {
+        NUM_CUE_HANDLERS = 1
+    };
+    static CueInfo sCues[NUM_CUE_HANDLERS];
 
     void StartLater(int scene);
     int CountScenes();
@@ -357,7 +369,11 @@ private:
         int mAction;
         void (FieldingSounds::*mFunction)(int cue);
     };
-    static CueInfo sCues[1];
+    enum
+    {
+        NUM_CUE_HANDLERS = 1
+    };
+    static CueInfo sCues[NUM_CUE_HANDLERS];
 
     void StartLater(int scene);
     int CountScenes();
@@ -374,10 +390,11 @@ private:
     int mButtonHeld;                      // 0x0D4
 };
 
-// What the crowd knew about the ball when the pitch was thrown. In progress.
-struct PitchedBall
+// How the listener last saw the ball. It is brought up to date when the ball is pitched, hit, thrown or
+// caught and when it hits something, so that an event can still tell what came before it.
+struct SavedBall
 {
-    int mUnk0;
+    int mKind; // 1 a hit, 2 a pitch, 3 a throw
     int mPoseState;
 };
 
@@ -432,7 +449,7 @@ private:
     int GetCrowdSituation();
     void StopFullCount();
     void JudgeHit();
-    float FindFirstBaseTime();
+    float FindPastInfieldTime();
     float FindBallTime(float distance);
     void SaveMiss(cCaughtEvent* event);
     void SaveCatch(cCaughtEvent* event);
@@ -618,7 +635,7 @@ private:
     unsigned int mPlayFrame;       // 0x128
     SpeechDetails mDetails;        // 0x12C goes with what is said
     PlayState mState;              // 0x160
-    PitchedBall* mPitchedBall;     // 0x6B8
+    SavedBall* mSavedBall;         // 0x6B8
     cGameEvent* mPayload;          // 0x6BC the event that is handled now
     float mUnk6C0;                 // 0x6C0
     float mUnk6C4;                 // 0x6C4
@@ -665,7 +682,7 @@ private:
     cPlayer* mSwitchedFirst;       // 0x7B0 the two fielders who traded places last
     cPlayer* mSwitchedSecond;      // 0x7B4
     cPlayer* mWarmupPitcher;       // 0x7B8 the pitcher who warms up
-    cPlayer* mLastFielder;         // 0x7BC the fielder of the last catch or miss
+    cPlayer* mLastFielder;         // 0x7BC the fielder who last missed the ball; a catch clears it
     cPlayer* mThrower;             // 0x7C0 who threw the ball last
     cPlayer* mReceiver;            // 0x7C4 and who the throw was for
     int mUnk7C8;                   // 0x7C8

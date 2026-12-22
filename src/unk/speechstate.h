@@ -36,7 +36,7 @@ struct PlayOut {
 struct ThrownPitch {
     int mPitchout;    // 0x00 thrown as a pitchout
     int mUnk4;        // 0x04
-    int mAimedOutside; // 0x08 the target is outside the strike zone
+    int mAimedOutside; // 0x08 the target is nine inches or more outside the strike zone
     int mUnkC;        // 0x0C
     COORD2 mTarget;   // 0x10
     COORD2 mTargetFromBatter; // 0x18 the same, turned around for a left-handed batter
@@ -57,8 +57,8 @@ enum
     HIT_ROLLER,
     HIT_LINE_DRIVE,
     HIT_WEAK_LINE_DRIVE,
-    HIT_HOOK,
     HIT_SLICE,
+    HIT_HOOK,
     HIT_FLY_BALL,
     HIT_BLOOP,
     HIT_HIGH_FLY_BALL,
@@ -200,7 +200,7 @@ public:
     int GetReliefAwards();
     int GetYearsInLeague();
 
-    bool IsBunt() const { return mOfferKind >= 4 && mOfferKind <= 7; }
+    bool IsBunt() const { return mOfferKind >= OFFER_BUNT && mOfferKind <= OFFER_BUNT_OFF_SWING; }
 
     unsigned char mInning; // 0x000
     unsigned char mHalf;   // 0x001 0 the top of the inning, 1 the bottom
@@ -274,7 +274,7 @@ public:
     int mStrikes;          // 0x3D0
     int mTwoStrikeFouls;   // 0x3D4
     int mUnk3D8;           // 0x3D8
-    int mFoul;             // 0x3DC as the ball itself has it
+    int mObviousFoul;      // 0x3DC the ball itself knew at the hit that it would be foul
     int mAtWall;           // 0x3E0 the hit lands close to the wall
     int mCloseToWall;      // 0x3E4 closer still
     int mFair;             // 0x3E8 where the hit lands
@@ -285,7 +285,7 @@ public:
     int mNearLine;         // 0x3FC it lands beside a line
     int mUnk400;           // 0x400
     int mUnk404;           // 0x404
-    int mOfferKind;        // 0x408 what the batter offered at the pitch: a cBatterOffer kind, 4 to 7 for a bunt
+    int mOfferKind;        // 0x408 what the batter offered at the pitch: a cBatterOffer kind
     int mUnk40C;           // 0x40C
     int mUnk410;           // 0x410
     int mUnk414;           // 0x414
@@ -300,7 +300,7 @@ public:
     int mHitType;          // 0x448 on the ground, on a line, high, straight up, or a bunt
     int mHitDepth;         // 0x44C 0 in the infield, to 3 deep in the outfield
     int mCatchDepth;       // 0x450 the same for where the ball will be caught
-    int mHitSide;          // 0x454 from left to right field
+    int mHitSide;          // 0x454 from right to left field
     int mLandingArea;      // 0x458 between which fielders it lands
     int mHitStrength;      // 0x45C
     cPlayer* mFielder;     // 0x460 who goes for it

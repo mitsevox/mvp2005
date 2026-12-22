@@ -1,12 +1,20 @@
 #include "common/frontend/screens/fefgenoptions.h"
 
 #include "common/frontend/fegridgroup.h"
+#include "common/frontend/femanager.h"
 
 // Starts with nothing looked up or chosen.
 cFEFGenOptions::cFEFGenOptions(const char* name, bool visible, bool enabled, int x, int y,
                                int width, int height, int layer)
     : cFEMenuScreen(name, visible, enabled, x, y, width, height, layer) {
     mCell = 0;
+}
+
+// Leaves the screen the way it was entered.
+bool cFEFGenOptions::OnBack(int pad) {
+    cFEScreenName name;
+    cFEManager::Get()->GoToScreen(name.mText, this);
+    return true;
 }
 
 // Moves up in the menu.

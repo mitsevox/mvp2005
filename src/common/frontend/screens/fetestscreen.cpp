@@ -15,3 +15,12 @@ void cFETestScreen::OnEnter() {
     mNavBar->Attach(this);
     mNavBar->AddBack(0);
 }
+
+// The first command leaves the screen.
+void cFETestScreen::OnNavBar(int command, int pad) {
+    cFEScreenName name;
+    if (!command) {
+        name = "BACK";
+        cFEManager::Get()->GoToScreen(name.mText, this);
+    }
+}

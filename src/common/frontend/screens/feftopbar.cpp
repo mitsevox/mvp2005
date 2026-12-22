@@ -83,3 +83,18 @@ void cFEFTopBar::LockLeague(bool locked) {
     mLeagueSpin->SetVisible(!locked);
     mHasLeague = !locked;
 }
+
+// Hides the team and the league, which can then not be changed either.
+void cFEFTopBar::HideTeam() {
+    mTeamName->SetVisible(false);
+    mTeamNameShadow->SetVisible(false);
+    mTeamLogo->SetVisible(false);
+    Get("FC2", true)->SetVisible(false);
+    LockLeague(true);
+}
+
+// Shows the user's team, while the bar is on the screen.
+void cFEFTopBar::ShowTeam() {
+    if (mVisible)
+        Unk804A77AC(cFESettings::Get()->mData.GetUnk600Payload());
+}

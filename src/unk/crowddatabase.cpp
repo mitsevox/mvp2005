@@ -644,7 +644,7 @@ void CrowdDatabaseReader::LoadLandFoulTable(CrowdLandFoulTable& table, const cha
             int side;
             int hitType;
             int area;
-            int foul;
+            int obvious;
             if (!ReadSide(&side, &text, &length)) {
                 SkipTextLine(&text, &length);
                 continue;
@@ -657,11 +657,11 @@ void CrowdDatabaseReader::LoadLandFoulTable(CrowdLandFoulTable& table, const cha
                 SkipTextLine(&text, &length);
                 continue;
             }
-            if (!ReadYesNo(&foul, &text, &length)) {
+            if (!ReadYesNo(&obvious, &text, &length)) {
                 SkipTextLine(&text, &length);
                 continue;
             }
-            if (!ReadReaction(&table.mReactions[side][hitType][area][foul], &text, &length)) {
+            if (!ReadReaction(&table.mReactions[side][hitType][area][obvious], &text, &length)) {
                 SkipTextLine(&text, &length);
             }
         }
@@ -726,7 +726,7 @@ void CrowdDatabaseReader::LoadFoulContactTable(CrowdFoulContactTable& table, con
             int side;
             int hitType;
             int area;
-            int foul;
+            int obvious;
             int catchable;
             int situation;
             if (!ReadSide(&side, &text, &length)) {
@@ -741,7 +741,7 @@ void CrowdDatabaseReader::LoadFoulContactTable(CrowdFoulContactTable& table, con
                 SkipTextLine(&text, &length);
                 continue;
             }
-            if (!ReadYesNo(&foul, &text, &length)) {
+            if (!ReadYesNo(&obvious, &text, &length)) {
                 SkipTextLine(&text, &length);
                 continue;
             }
@@ -753,7 +753,7 @@ void CrowdDatabaseReader::LoadFoulContactTable(CrowdFoulContactTable& table, con
                 SkipTextLine(&text, &length);
                 continue;
             }
-            if (!ReadReaction(&table.mReactions[side][hitType][area][foul][catchable][situation], &text,
+            if (!ReadReaction(&table.mReactions[side][hitType][area][obvious][catchable][situation], &text,
                               &length)) {
                 SkipTextLine(&text, &length);
             }
