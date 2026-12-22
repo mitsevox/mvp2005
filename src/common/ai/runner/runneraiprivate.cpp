@@ -16,6 +16,7 @@
 #include "common/animation/actiongoal2.h"
 #include "common/animation/animationevent.h"
 #include "common/animation/catchgoal.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "gc/exception/basepositions.h"
 #include "unk/debugtext.h"
 
@@ -50,7 +51,6 @@ void fn_8025FDA4(cRunnerAIPrivate* owner, cRunnerCommand* command, float margin)
 void fn_8026112C(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command);
 bool fn_8025F474(cRunnerAIPrivate* owner, cPlayer* runner, cRunnerCommand* command, int);
 void fn_80264378(cRunnerAIPrivate* owner, cRunnerCommands* commands, int);
-void fn_8008801C(DatabaseCountedRecords* log, cPlayer* runner, cPlayer* catcher, int base, int safe);
 extern int gForceRunnerLeadoffLength;
 extern int gUmpireCall34Pending;
 extern cStolenBaseEvent lbl_8068BEF0;
@@ -1860,7 +1860,7 @@ void cSteals::NotifyBreak(cPlayer* runner) {
 void cSteals::FinishSteal(cPlayer* runner, int base, bool safe) {
     if (runner->mSlot != 9) {
         cPlayer* catcher = mScene->GetLineupPlayer(4, 1);
-        fn_8008801C(mScene->mBackend->mConditions->mPitchLog, runner, catcher, base, safe);
+        mScene->mBackend->mConditions->mPitchLog->OnStealAttempt(runner, catcher, base, safe);
         if (!mRecords[runner->mSlot - 9].mStolen && safe) {
             cPlayerPart58C& movement = *runner;
             int targetBase = movement.mTargetBase;

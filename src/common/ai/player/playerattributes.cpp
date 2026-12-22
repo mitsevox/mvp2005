@@ -12,13 +12,13 @@
 #include "common/ai/runner/runnerai.h"
 #include "common/ai/scenes/scene.h"
 #include "common/animation/chooser.h"
+#include "common/database/ingamedata/pitchlog.h"
 #include "common/spline.h"
 
 extern const float lbl_8061DC50;
 extern "C" cBallTunables* lbl_8068BF0C;
 
 extern "C" void fn_801BA4AC(cUmpireAI* umpire);
-extern "C" float fn_80088EA4(DatabaseCountedRecords* pitches);
 extern int gOverrideBatterAttributes;
 extern float lbl_8062030C;
 extern float lbl_80620310;
@@ -321,7 +321,7 @@ float cBattingRatings::GetPower(int hand, cScene* scene, int team, int onPaper)
         }
         tuning = Interpolate(0.8f, tuning, 1.2f);
         power *= tuning;
-        familiarity = fn_80088EA4(scene->mBackend->mConditions->mPitchLog);
+        familiarity = scene->mBackend->mConditions->mPitchLog->GetPitchRepetitionFactor();
         familiarity = CLAMP(familiarity, 1.0f, 1.25f);
         power *= familiarity;
     }
@@ -350,7 +350,7 @@ float cBattingRatings::GetContact(int hand, cScene* scene, int team, int onPaper
         tuning = Interpolate(0.8f, tuning, 1.2f);
         contact *= tuning;
         contact = CLAMP(contact, 0.0f, 1.0f);
-        familiarity = fn_80088EA4(scene->mBackend->mConditions->mPitchLog);
+        familiarity = scene->mBackend->mConditions->mPitchLog->GetPitchRepetitionFactor();
         familiarity = CLAMP(familiarity, 1.0f, 1.25f);
         contact *= familiarity;
     }

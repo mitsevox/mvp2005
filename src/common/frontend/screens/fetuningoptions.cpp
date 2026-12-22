@@ -29,7 +29,7 @@ void cFETuningOptions::OnEnter() {
     cFEUnkSmartOptions::OnEnter();
     SetTitle(1399);
     CopyNumbers(LOAD_NUMBERS);
-    fn_80087A50(cFEOptionRow::sSettings, 1);
+    cFEOptionRow::sSettings->SetTuningDifficulty(1);
     LoadRows();
     Get("DIFFTEXT", true)->AsTextList()->SetIndex(1);
     ShowDifficulty();
@@ -37,12 +37,13 @@ void cFETuningOptions::OnEnter() {
 
 // Tells the saved settings, which do nothing about it.
 void cFETuningOptions::OnExit() {
-    fn_80087B10(lbl_8061930C->GetSavedGameOptions());
+    lbl_8061930C->GetSavedGameOptions()->Unk80087B10();
 }
 
 // Saves the numbers of all difficulties.
 bool cFETuningOptions::OnAccept(int pad) {
-    fn_80087A50(lbl_8061930C->GetSavedGameOptions(), cFEOptionRow::sSettings->mTuningDifficulty);
+    lbl_8061930C->GetSavedGameOptions()->SetTuningDifficulty(
+        cFEOptionRow::sSettings->mTuningDifficulty);
     bool used = cFEUnkSmartOptions::OnAccept(pad);
     CopyNumbers(SAVE_NUMBERS);
     return used;
@@ -81,8 +82,8 @@ void cFETuningOptions::CopyNumbers(eCopy direction) {
     for (int difficulty = 0; difficulty < 4; ++difficulty) {
         cGameSettings* saved = lbl_8061930C->GetSavedGameOptions();
         cGameSettings* settings = cFEOptionRow::sSettings;
-        fn_80087A50(saved, difficulty);
-        fn_80087A50(settings, difficulty);
+        saved->SetTuningDifficulty(difficulty);
+        settings->SetTuningDifficulty(difficulty);
         switch (direction) {
         case SAVE_NUMBERS:
             LoadRows();
@@ -100,7 +101,7 @@ void cFETuningOptions::CopyNumbers(eCopy direction) {
 void cFETuningOptions::ShowDifficulty() {
     StoreRows();
     cGameSettings* settings = cFEOptionRow::sSettings;
-    fn_80087A50(settings, Get("DIFFTEXT", true)->AsTextList()->GetIndex());
+    settings->SetTuningDifficulty(Get("DIFFTEXT", true)->AsTextList()->GetIndex());
     LoadRows();
     RefreshRows();
 }

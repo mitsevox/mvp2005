@@ -6,6 +6,7 @@
 #include "common/ai/scenes/scenestates.h"
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
+#include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/database/ingamedata/backend.h"
@@ -23,13 +24,6 @@
 #include "unk/native_render_model.h"
 
 #include <string.h>
-
-class DatabaseLocaleResources {
-public:
-    void ReleaseSources(int releasePrimary, int releaseSecondary);
-};
-extern DatabaseLocaleResources* lbl_8061977C;
-extern "C" void fn_800907A4(DatabaseLocaleResources* resources, int locale, int primary);
 
 extern "C" void ResetResourceLoadGroups(ResourceArchiveCache* cache);
 extern "C" void fn_802CA3E4(void* skeletons);
@@ -60,8 +54,6 @@ extern "C" int fn_805560A8(unsigned int row, int level);
 // The database row of a user.
 extern "C" int fn_8007DA34(cDatabaseTableManager* manager, int user);
 extern "C" void fn_800804D8(cDatabaseTableManager* manager);
-
-extern "C" int fn_80086DD8(cGameSettings* settings, int mode);
 
 // The points that a user earned in the finished game, by the kind of game.
 extern "C" int fn_8057E070(int side);
@@ -395,18 +387,18 @@ void cFEManager::Init(int gameState)
         mIsDemo = GetSceneAt(0)->mBackend->mSettings->mIsDemo == 1;
         sButtonsInDemo = lbl_80621580->GetInt("allow_demo_pause", 0);
     } else {
-        fn_800907A4(lbl_8061977C, 0, 1);
+        lbl_8061977C->LoadSource(0, 1);
         if (gameState == FE_GAMESTATE_FRONTEND) {
             cGameSettings* settings = 0;
             if (lbl_806192E0->mGames[0])
                 settings = lbl_806192E0->mGames[0]->mSettings;
             cGameSettings* saved = lbl_8061930C ? lbl_8061930C->GetSavedGameOptions() : 0;
             if (settings && saved) {
-                for (int number = 0; number < 89; ++number) {
+                for (int number = 0; number < NUM_TUNINGS; ++number) {
                     for (eFESide side = FE_SIDE_AWAY; side < FE_NUM_SIDES; ++side) {
-                        int value = fn_80087A88(settings, number, side, 0);
-                        fn_80087A50(saved, settings->mDifficulty[side]);
-                        fn_80087A58(saved, number, value, side, 1);
+                        int value = settings->GetTuning(number, side, 0);
+                        saved->SetTuningDifficulty(settings->mDifficulty[side]);
+                        saved->SetTuning(number, value, side, 1);
                     }
                 }
             }
@@ -742,9 +734,9 @@ void cFEManager::PrepareGame()
     if (cFESettings::Get()->IsTournament() == true)
         game->Reset();
     if (cFESettings::Get()->IsExhibition() == true || cFESettings::Get()->IsNetworkGame() == true)
-        fn_80086DFC(settings, GAMEMODE_PLAYNOW);
+        settings->SetGameMode(GAMEMODE_PLAYNOW);
     else
-        fn_80086DFC(settings, fn_8007FDF8(lbl_8061930C));
+        settings->SetGameMode(fn_8007FDF8(lbl_8061930C));
     if (mSubGameModeSet)
         SetMiniGame(mSubGameMode);
     if (game->mConditions->mStadium == 0x22 || game->mConditions->mStadium == 0x55)
@@ -777,7 +769,7 @@ void cFEManager::RestoreSubGameMode()
 void cFEManager::SetMiniGame(int gameMode)
 {
     cGameSettings* settings = lbl_8061930C->GetSavedGameOptions();
-    int miniGame = fn_80086DD8(settings, gameMode);
+    int miniGame = settings->GetSceneType(gameMode);
     settings->mSceneType = miniGame;
     lbl_806192E0->mGames[0]->mSettings->mSceneType = miniGame;
     lbl_806192E0->mGames[1]->mSettings->mSceneType = miniGame;

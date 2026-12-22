@@ -16,8 +16,6 @@
 #include <stdlib.h>
 
 const TextureSetProfile* FindTextureSetProfile(int sourceKey, int variantKey);
-// The path of a uniform's file.
-extern "C" void fn_80086078(const cUniformChoice* choice, char* path);
 // The stadium a team plays in, and the one that is the same place at a time of the day.
 extern "C" int fn_80075D80(int team);
 extern "C" int fn_80076058(int stadium, int timeOfDay);
@@ -197,16 +195,16 @@ inline bool HasProfile(int team, int uniform)
 }
 
 // Picks until the disc has the uniform's file and the game knows its colours.
-cUniformChoice cFEDemo::PickUniform(int team)
+TextureSetSource cFEDemo::PickUniform(int team)
 {
     char path[64] = "";
     int uniform = 0;
-    cUniformChoice choice;
+    TextureSetSource choice;
     do {
         uniform = rand() % 15;
-        choice.mTeam = team;
-        choice.mUniform = uniform;
-        fn_80086078(&choice, path);
+        choice.mSourceKey = team;
+        choice.mVariantKey = uniform;
+        choice.GetFileName(path);
     } while (!FILESYS_existssync(path, 100) || !HasProfile(team, uniform));
     return choice;
 }

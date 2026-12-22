@@ -8,6 +8,7 @@
 #include "common/assetmanager/assetmanager.h"
 #include "common/camera/presentationcamera.h"
 #include "common/database/databaseindex.h"
+#include "common/database/databaselocale.h"
 #include "common/database/databasetablemanager.h"
 #include "common/database/gamesettings.h"
 #include "common/frontend/femovieplayer.h"
@@ -120,8 +121,6 @@ void fn_80071F48();
 void fn_800A59F0(cSeason* season);
 void fn_80072B98(cDatabaseTableManager* manager);
 void fn_80072B60(cDatabaseTableManager* manager);
-void fn_80086278(cGameSettings* settings, const cGameSettings* from);
-void fn_80086EC0(cGameSettings* settings, int side, int controller);
 void REAL_addexit(void (*callback)());
 void fn_80337598();
 void fn_80070E38();
@@ -129,7 +128,6 @@ void fn_80070E80();
 void fn_8007295C(cDatabaseTableManager* manager);
 void fn_800766B8(cDatabaseTableManager* manager, int unk);
 void fn_800A152C();
-void fn_800907A4(void* locale, int unk4, int unk5);
 void fn_800C5E28();
 void fn_80322450();
 void fn_803224C8();
@@ -184,7 +182,6 @@ extern int gReloadCurrentPlayOnRestart;
 extern int lbl_8061FE20;
 extern int lbl_8061D45C;
 extern const char* lbl_80620150;
-extern void* lbl_8061977C;
 extern cAssetManager* lbl_80624278;
 extern cGameLoop* lbl_80624270;
 
@@ -456,7 +453,7 @@ void StartUp(int argc, char** argv)
     fn_800C5E28();
     fn_8033E958("...done.\n");
     cFESettings::Get();
-    fn_800907A4(lbl_8061977C, 1, 0);
+    lbl_8061977C->LoadSource(1, 0);
     ReleasePurgeArchiveBuffer();
     cFEManager::Get();
     lbl_8061FEDC->DrawLoadingProgress(2, 1.0f);
@@ -587,17 +584,17 @@ void CreateScenes(cBackend* setup, cBackend* secondSetup)
         fn_8033E958("Homerun Showdown Mode!\n");
         cGameSettings* settings = setup->mSettings;
         cGameSettings* secondSettings = secondSetup->mSettings;
-        fn_80086278(secondSettings, settings);
+        secondSettings->CopyFrom(settings);
         int firstController = settings->mControllerSlots[0];
         int secondController = settings->mControllerSlots[1];
         int firstDifficulty = settings->GetDifficulty(0);
         int secondDifficulty = settings->GetDifficulty(1);
-        fn_80086EC0(settings, 0, -1);
-        fn_80086EC0(settings, 1, secondController);
+        settings->SetController(0, -1);
+        settings->SetController(1, secondController);
         settings->SetDifficulty(1, secondDifficulty);
         settings->SetDifficulty(0, 1);
-        fn_80086EC0(secondSettings, 0, -1);
-        fn_80086EC0(secondSettings, 1, firstController);
+        secondSettings->SetController(0, -1);
+        secondSettings->SetController(1, firstController);
         secondSettings->SetDifficulty(0, 1);
         secondSettings->SetDifficulty(1, firstDifficulty);
 

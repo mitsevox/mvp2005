@@ -180,7 +180,7 @@ enum RunnerOutKind {
     OUT_FLY = 5,
     OUT_STRIKEOUT = 6,
     OUT_FOUL_FLY = 7,
-    OUT_UNK8 = 8
+    OUT_UMPIRE_RULING = 8
 };
 
 // The umpire has called a runner or the batter out. In progress: two members are unknown.
@@ -737,7 +737,7 @@ enum HitResult {
     HIT_INSIDE_THE_PARK_HOME_RUN,
     HIT_ERROR,
     HIT_FIELDERS_CHOICE,
-    HIT_UNK9
+    HIT_DOUBLE_PLAY
 };
 
 // The batter has reached base, or has not.

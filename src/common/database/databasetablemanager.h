@@ -7,7 +7,7 @@ class DatabaseNodeTreeOwner;
 class DatabaseEmailInbox;
 class cOwnerFinances;
 class cOwnerStadium;
-struct DatabaseTreeAttachmentPayload;
+union DatabaseTreeAttachmentPayload;
 class DatabasePairedRowArray;
 class cHashTable;
 class cGameSettings;
