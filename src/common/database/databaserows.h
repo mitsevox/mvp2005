@@ -248,42 +248,40 @@ unsigned int GetDatabaseSecondLinkListTag(const DatabaseLinkStore* store, unsign
 // In progress. The linked operations manage five payload words and the native vtable at +0x14.
 struct DatabaseCompactRow {
     DatabaseCompactRow() { Clear(); }
-    DatabaseCompactRow(const DatabaseCompactRow& row);
     virtual ~DatabaseCompactRow() {}
     virtual void Transfer(char*& cursor, DatabaseBufferTransfer& transfer);
     void Clear();
     void SetExpiry(int expiry);
     unsigned short GetDay() const { return mTiming.mDay; }
-    void SetReply() { mReply = 1; }
-    int GetKind() const { return mKind; }
-    unsigned int GetFirstWord() const { return mWords[0]; }
-    unsigned int GetSecondWord() const { return mWords[1]; }
-    unsigned int GetThirdWord() const { return mWords[2]; }
-    int GetCodeX() const { return mCodeX; }
-    int GetCodeY() const { return mCodeY; }
-    int GetCodeU() const { return mCodeU; }
-    int GetCodeV() const { return mCodeV; }
+    void SetReply() { mFlags.mReply = 1; }
+    int GetKind() const { return mFlags.mKind; }
+    unsigned int GetFirstWord() const { return mFirstWord; }
+    unsigned int GetSecondWord() const { return mSecondWord; }
+    unsigned int GetThirdWord() const { return mThirdWord; }
+    int GetCodeX() const { return mFlags.mCodeX; }
+    int GetCodeY() const { return mFlags.mCodeY; }
+    int GetCodeU() const { return mFlags.mCodeU; }
+    int GetCodeV() const { return mFlags.mCodeV; }
     // An injury takes both the X and Y codes, the low six bits first.
     int GetInjury() const
     {
-        int low = mCodeX;
-        int high = mCodeY;
+        int low = mFlags.mCodeX;
+        int high = mFlags.mCodeY;
         return (high << 6) | low;
     }
 
-    unsigned int mWords[3]; // Opaque payload words.
-    union {
-        unsigned int mFlags;
-        struct {
-            unsigned int mExpires : 1;
-            unsigned int mReply : 1;
-            unsigned int mKind : 6;
-            unsigned int mCodeX : 6;
-            unsigned int mCodeY : 6;
-            unsigned int mCodeU : 6;
-            unsigned int mCodeV : 6;
-        };
-    };
+    unsigned int mFirstWord; // Three opaque payload words.
+    unsigned int mSecondWord;
+    unsigned int mThirdWord;
+    struct Flags {
+        unsigned int mExpires : 1;
+        unsigned int mReply : 1;
+        unsigned int mKind : 6;
+        unsigned int mCodeX : 6;
+        unsigned int mCodeY : 6;
+        unsigned int mCodeU : 6;
+        unsigned int mCodeV : 6;
+    } mFlags;
     struct Timing {
         unsigned short mDay;
         unsigned short mExpiry;
@@ -307,7 +305,6 @@ struct DatabasePackedCodesRow : DatabaseCompactRow {
                            short secondWordHigh, unsigned int thirdWord,
                            signed char second, signed char third, signed char fourth,
                            signed char fifth, int timing);
-    virtual ~DatabasePackedCodesRow();
 };
 
 // The thirty-two compact rows begin after the active count.

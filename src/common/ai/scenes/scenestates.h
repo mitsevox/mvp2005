@@ -60,6 +60,8 @@ class cOverlayManager : public cAnimClient {
 public:
     cOverlayManager(cTPScene** scenes, int count);
     virtual ~cOverlayManager();
+    virtual void ClientSlot5();
+    virtual void Update();
 
     // Whether it is the object that shows a game's screens, not a practice's.
     virtual int Slot17();

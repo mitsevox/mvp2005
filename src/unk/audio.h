@@ -205,6 +205,7 @@ public:
     AudioSystem();
     virtual ~AudioSystem();
     virtual void ClientSlot5();
+    virtual void Update();
 
     static AudioSystem* Get();
     void Destroy();
@@ -212,7 +213,6 @@ public:
     void Start();
     int EnterMode(int mode);
     void LeaveMode(int mode);
-    static void ShowTimer();
     bool Init();
     void AddState(int* total, int state);
     bool IsModeReady(int mode);

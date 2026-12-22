@@ -52,7 +52,7 @@ GeomIntersection* RayToMesh(Geom* a, Geom* b, GeomIntersectionList* results) {
                 v4copy(&result->mPoint, v4mult(result->mPoint, matrix));
                 v4copy(&result->mPoints[0], v4mult(result->mPoints[0], matrix));
                 if (mesh->mUniformScale) {
-                    result->mPlane.d *= scale.x;
+                    result->mPlane.w *= scale.x;
                     v4mul(result->mPoint, scale);
                     v4mul(result->mPoints[0], scale);
                 }

@@ -203,7 +203,6 @@ public:
     cSpline ContQualInfluence;                        // 0x1D4 contact quality -> ball speed
 
     cBatterTunable();
-    virtual ~cBatterTunable() {}
     virtual void Register();
     virtual const char* GetName() { return sClassName; }
     virtual unsigned int GetTypeId() { return 0xC12D4655; }

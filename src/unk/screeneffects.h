@@ -10,6 +10,8 @@ class cPresentationTransition : public cAnimClient {
 public:
     cPresentationTransition();
     virtual ~cPresentationTransition();
+    virtual void ClientSlot5();
+    virtual void Update();
 
     // Shows no transition.
     void Stop();
@@ -30,6 +32,8 @@ class Unk8031CD88 : public cAnimClient {
 public:
     Unk8031CD88();
     virtual ~Unk8031CD88();
+    virtual void ClientSlot5();
+    virtual void Update();
 
 private:
     int mUnk24; // 0x24

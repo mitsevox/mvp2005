@@ -1363,7 +1363,7 @@ void DatabaseEmailKind::GetBodyText(const DatabaseCompactRow& email, unsigned sh
 void DatabaseEmailKind::GetText(int part, const DatabaseCompactRow& email, unsigned short* text, int limit) const
 {
     int textId;
-    if (email.mReply) {
+    if (email.mFlags.mReply) {
         textId = GetReplyTextId(part, email);
         if (part == 1) {
             USTR_strcpy(text, lbl_8061977C->GetText(0x1D0A));
@@ -1414,7 +1414,7 @@ int DatabaseEmailKind::CheckAction(const DatabaseCompactRow& email) const
 {
     if (HasAction(email)) {
         int checks[16] = { 0, 6, 1, 1, 1, 0, 1, 0, 2, 0, 1, 0, 0, 0, 0, 0 };
-        int check = checks[email.mKind];
+        int check = checks[email.mFlags.mKind];
         if (check) {
             DatabaseEmailReader reader(email);
             unsigned int player = reader.GetPlayer();
@@ -1521,7 +1521,7 @@ int DatabaseEmailKind::WasPlayerEmailed(unsigned int player, int kind) const
     cDatabaseTableManager* manager = lbl_8061930C;
     for (int row = manager->CountCompactRows() - 1; row >= 0; --row) {
         const DatabaseCompactRow* email = manager->GetCompactRow(row);
-        if (kind == email->mKind) {
+        if (kind == email->mFlags.mKind) {
             DatabaseEmailReader reader(*email);
             if (reader.GetPlayer() == player)
                 return 1;
@@ -1945,34 +1945,34 @@ void DatabaseEmailReader::FormatText(const unsigned short* source, unsigned shor
                 int found = 1;
                 switch (*++format) {
                 case 'X':
-                    value = mEmail.mWords[0];
+                    value = mEmail.mFirstWord;
                     break;
                 case 'Y':
-                    value = mEmail.mWords[1];
+                    value = mEmail.mSecondWord;
                     break;
                 case 'U':
-                    value = mEmail.mWords[1] & 0xFFFF;
+                    value = mEmail.mSecondWord & 0xFFFF;
                     break;
                 case 'V':
-                    value = (int)mEmail.mWords[1] >> 16;
+                    value = (int)mEmail.mSecondWord >> 16;
                     break;
                 case 'Z':
-                    value = mEmail.mWords[2];
+                    value = mEmail.mThirdWord;
                     break;
                 case 'x':
-                    value = mEmail.mCodeX;
+                    value = mEmail.mFlags.mCodeX;
                     break;
                 case 'y':
-                    value = mEmail.mCodeY;
+                    value = mEmail.mFlags.mCodeY;
                     break;
                 case 'z':
                     value = mEmail.GetInjury();
                     break;
                 case 'u':
-                    value = mEmail.mCodeU;
+                    value = mEmail.mFlags.mCodeU;
                     break;
                 case 'v':
-                    value = mEmail.mCodeV;
+                    value = mEmail.mFlags.mCodeV;
                     break;
                 default:
                     found = 0;
@@ -1997,9 +1997,9 @@ void DatabaseEmailReader::FormatText(const unsigned short* source, unsigned shor
 // Gives the player the email is about, or 0 when it is not about a player.
 unsigned int DatabaseEmailReader::GetPlayer() const
 {
-    if (!lbl_8061930C->HasAuxiliaryKey(mEmail.mWords[0]))
+    if (!lbl_8061930C->HasAuxiliaryKey(mEmail.mFirstWord))
         return 0;
-    return mEmail.mWords[0];
+    return mEmail.mFirstWord;
 }
 
 extern cSpline gPlayerRatingSpline;
@@ -3419,7 +3419,7 @@ int DatabaseEmailPlayerReport::GetPicture(const DatabaseCompactRow& email) const
     int picture = 7;
     bool hasLevel = false;
     int level = 0;
-    if (email.mReply) {
+    if (email.mFlags.mReply) {
         hasLevel = true;
         level = reader.mEmail.GetCodeU();
     } else {
@@ -9150,9 +9150,9 @@ unsigned int DatabaseSecondaryPayloadRowIndex::CalculateChecksum() const
 // Clears the row payload while keeping its dispatch table.
 void DatabaseCompactRow::Clear()
 {
-    mWords[0] = 0;
-    mWords[1] = 0;
-    mWords[2] = 0;
+    mFirstWord = 0;
+    mSecondWord = 0;
+    mThirdWord = 0;
     MEM_clear(&mFlags, sizeof(mFlags));
     MEM_clear(&mTiming, sizeof(mTiming));
 }
@@ -9160,9 +9160,9 @@ void DatabaseCompactRow::Clear()
 // Transfers each payload word through the native cursor.
 void DatabaseCompactRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfer)
 {
-    transfer.TransferBytes(cursor, &mWords[0], sizeof(mWords[0]));
-    transfer.TransferBytes(cursor, &mWords[1], sizeof(mWords[1]));
-    transfer.TransferBytes(cursor, &mWords[2], sizeof(mWords[2]));
+    transfer.TransferBytes(cursor, &mFirstWord, sizeof(mFirstWord));
+    transfer.TransferBytes(cursor, &mSecondWord, sizeof(mSecondWord));
+    transfer.TransferBytes(cursor, &mThirdWord, sizeof(mThirdWord));
     transfer.TransferBytes(cursor, &mFlags, sizeof(mFlags));
     transfer.TransferBytes(cursor, &mTiming, sizeof(mTiming));
 }
@@ -9171,7 +9171,7 @@ void DatabaseCompactRow::Transfer(char*& cursor, DatabaseBufferTransfer& transfe
 void DatabaseCompactRow::SetExpiry(int expiry)
 {
     mTiming.mExpiry = expiry;
-    mFlags |= 0x80000000;
+    mFlags.mExpires = 1;
 }
 
 // Resets the store and the payload of every slot.

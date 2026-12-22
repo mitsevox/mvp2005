@@ -7,7 +7,6 @@
 // Retains the model, group bindings and variable ranges copied to a render instance.
 class RenderModelSnapshot {
 public:
-    RenderModelSnapshot(const RenderModelSnapshot&);
     virtual ~RenderModelSnapshot();
 
     RenderModelGroupSlots* GetGroupSlots() { return &mGroupSlots; }
@@ -15,13 +14,16 @@ public:
     EAGL::Model* mModel;
 
 private:
-    struct VariableRange {
-        EAGL::Model::VariableTable::iterator mFirst;
-        EAGL::Model::VariableTable::iterator mEnd;
-    };
+    typedef EAGL::Model::VariableTable::iterator VariableIterator;
 
     RenderModelGroupSlots mGroupSlots;
-    VariableRange mRanges[3];
+    // Three runs of the model's variables, each from its first to past its last.
+    VariableIterator mFirst0;
+    VariableIterator mEnd0;
+    VariableIterator mFirst1;
+    VariableIterator mEnd1;
+    VariableIterator mFirst2;
+    VariableIterator mEnd2;
 };
 
 // Stores the two indexed model lists and their loaders beside the shared archive.

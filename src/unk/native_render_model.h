@@ -15,6 +15,8 @@ class TAR;
 class cSharedRenderClient : public cAnimClient {
 public:
     cSharedRenderClient(int capacity);
+    virtual void ClientSlot5();
+    virtual void Update();
 
     char mPad24[4]; // Unrecovered client storage.
     int mUnk28;     // 0x28 unknown use: set before a quad is drawn
@@ -24,6 +26,8 @@ public:
 class cRenderClientPool : public cAnimClient {
 public:
     cRenderClientPool(int, int, int, int);
+    virtual void ClientSlot5();
+    virtual void Update();
     void SetKeepPrimary(int keep);
     void ResetQueues();
     void ClearQueues();
